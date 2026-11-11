@@ -13,9 +13,9 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1538 decisions (census stamp a6392e3b62f93874, 2026-11-11) · 1243 bugs (309 open / 932 closed / 2 held; highest OPEN = BUG-1400) · 72 open tasks (MUST 10 / SHOULD 56 / WORTH 6; OWNER-moved 0, pipeline-moved 72; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1539 decisions (census stamp 2d70354ee2f5408d, 2026-11-11) · 1243 bugs (309 open / 932 closed / 2 held; highest OPEN = BUG-1400) · 72 open tasks (MUST 10 / SHOULD 56 / WORTH 6; OWNER-moved 0, pipeline-moved 72; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1538 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 802 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1538, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1539 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 803 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1539, D-2987/BUG-765)
 >
 > Open BUGS by severity (population = the census's 309 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 76 · 🟨 MED 170 · 🟩 LOW 48 · UNLABELLED 0 (BUG-757) of 309 open.
 >
@@ -12325,3 +12325,67 @@ The cycle underneath: the membership rail still imports this writer for the one 
 smell this record works around rather than repairs — the fix moves `normalized_id` and the registry path into
 `scripts/lib`, where both sides can stand on it. Also untouched: the register's pre-existing dangling citations
 (owner-gated), and the narrative block, whose log leg resolves D- ids only.
+# D-3443 — the identity I said did not exist was already on disk, one register over
+
+## The claim I published, and why it was wrong
+
+D-3441's rationale closed with a measurement and an inference:
+
+> on four records whose source still exists, `sha256` and `size_kb` describe the OUTPUT .md and not the input,
+> **so no content join exists today.**
+
+The measurement is true. I checked four records whose source file is still on disk: the digest matches the `.md`, not
+the `.epub`. What I did not do was ask whether some *other* register had already taken the source's digest — and the
+ingest door had, for every single row it ever admitted.
+
+## What the door actually holds
+
+`governance/evidence/ADMISSION_APPLIED_*.jsonl`, measured today:
+
+```
+22 receipt files, 1,212 rows
+  applied 444 | already_applied 246 | failed 293 | skipped 118
+  duplicate_of_admitted 68 | run 22 | summary 16 | deferred 3 | refused 2
+every applied row carries: source (absolute path), source_sha256, md_target, container_target, key
+550 distinct source digests on record
+424 of 444 admitted artefacts are present on disk, 20 are not
+```
+
+So a content join **exists**, and it identifies a source by bytes rather than by a lower-cased stem. The funnel had
+been scanning directories and joining names while the answer sat in a receipt journal.
+
+## Why I did not build the field
+
+Because building it would have been the whole point of this repository's one-home rule, inverted. A `source_sha256`
+on the stage-0 record would be a second home for a fact the door already owns — and the two would disagree the first
+time a conversion ran without passing through the door. The identity is **read from its home, never copied to a
+second**. Stage 0 gains nothing.
+
+## What the dashboard shows now
+
+```
+door   444 source(s) ADMITTED by the ingest door, of 1,212 receipt row(s); 424 have their
+       artefact on disk, 20 do not, and 550 source digest(s) are on record - the door is the
+       ONE home of a source's identity (a stage-0 record's sha256 is its OUTPUT's)
+```
+
+With one honest limit printed rather than swallowed: only **153 of the 444** admitted sources resolve under
+`source_epub_dir`/`source_pdf_dir`, measured by *resolved* path so symlinked Dropbox roots cannot inflate it. The
+door reads a broader library than the two roots the dashboard counts. Printing "1,281 library files" beside "444
+admitted" without that sentence would be BUG-1397 over again, one register over.
+
+## What this does and does not measure
+
+It closes the **conversion funnel**: the 20 admitted-without-artefact rows are now a measured list; the 1,140
+never-converted names can be checked against admission rather than re-derived by name; and the corpus pass has a
+worklist it can be held to.
+
+It does **not** close the coverage cell. The door identifies a source *file* and an artefact; the store's provenance
+names a *work*. Nothing yet joins those two, so `coverage` keeps printing UNMEASURED with its reason. I would rather
+carry that cell open than invent the one number the function exists to stop inventing.
+
+## Controls
+
+Eight, hermetic — they write their own receipt fixture (one artefact present, one absent, one not applied) instead of
+reading the world. That distinction cost me five dead mutations earlier today: a control that reads live registers
+tests the weather, not the gate.

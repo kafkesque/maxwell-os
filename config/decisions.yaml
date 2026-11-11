@@ -36282,7 +36282,7 @@ decisions:
     against a 1,365-line checkpoint. One unexplained record is a gap a later reader has to explain, and a rail that cannot see a missing record is the class BUG-1030 calls an unverified path. WHAT REMAINS
     UNMEASURED AND WHY IT IS PRINTED RATHER THAN GUESSED: the share of the corpus REPRESENTED in the store. A row''s provenance names a WORK, a conversion record names a FILE, and the two do not join. The
     remedy is not a better join but a missing FIELD, and it is MEASURED rather than assumed: on four records whose source still exists, `sha256` and `size_kb` describe the OUTPUT .md and not the input,
-    so no content join exists today. Disclosure of an absent number beats an invented one (D-3273).'
+    so no content join exists IN A CONVERSION RECORD. Disclosure of an absent number beats an invented one (D-3273).'
   consequence: 'ON THE DASHBOARD: `Sources:` and `Corpus:` are separate lines in their own units, the `books_available` key is gone, and the new distance box prints the funnel in six rows - 1,562 distinct
     source names (1,281 library file(s) + 445 source file(s) kept in the corpus folder, 156 names in both homes); 422 of 1,562 converted FROM a source, 1,140 never converted, 2 conversions whose source
     is gone; 1,365 stage-0 records as 425 conversion + 940 reprocess; and the store''s 918 named works of which 396 resolve by name to a stage-0 record. Runtime is unchanged at 1.58 s. ON THE RAILS: 40
@@ -36346,3 +36346,43 @@ decisions:
   files:
   - scripts/recompute_decision_summary.py
   - scripts/check_decision_membership.py
+- id: D-3443
+  date: '2026-11-11'
+  state: ACTIVE
+  category: ONE HOME FOR A SOURCE'S IDENTITY / MEASUREMENT UNITS (BUG-1397, D-3441, D-3407, D-2646)
+  title: THE INGEST DOOR IS THE ONE HOME OF A SOURCE-S IDENTITY - its receipts already carry `source_sha256` for every applied row, so the funnel reads the door and stage 0 gains NO second digest field
+  decision: 'THREE ORDERS, and the second is a REFUSAL recorded as a decision rather than as an omission. (1) THE FUNNEL READS THE DOOR. `pipeline/status.py` gains `measure_admission()`, which measures
+    the ingest receipts (`governance/evidence/ADMISSION_APPLIED_*.jsonl`) and reports, in their own units: receipt rows by state, how many sources were ADMITTED, how many have their artefact on disk and
+    how many do not, how many distinct source digests are on record, and how many admitted sources sit under the two CONFIGURED roots - the last reported as a JOIN QUALITY, never as a total, because the
+    door''s library is broader than the roots this stage declares. It is a row in the distance box (BUG-1397''s shape: every number carries its own unit) and it carries 8 known-answer controls writing its
+    own fixture, so it is hermetic (D-2676: a control that reads the world outside its fixture tests the weather - MEASURED 2026-11-11, that mistake killed five declared mutations for one sitting). (2)
+    STAGE 0 GAINS NO SOURCE-DIGEST FIELD. MEASURED 2026-11-11: the door writes `source_sha256`, the absolute `source` path and the `md_target` on all 444 applied rows, with 550 distinct digests on record
+    - while a stage-0 record''s `sha256` and `size_kb` describe the OUTPUT .md (verified on four records whose source still exists). A second digest field at stage 0 would be two homes for one fact and
+    they would disagree on the first day a conversion ran without going through the door (C21/D-2646). The identity is READ from its one home, never copied to a second. (3) THE RECORD THAT OVERSTATED THE
+    GAP IS CORRECTED BY THE DECLARED AMEND ROUTE, licensed by this record (D-2972): D-3441''s rationale concluded from a TRUE measurement (a conversion record does not carry its source''s digest) a FALSE
+    generalisation ("no content join exists today"), and this record is the evidence that one does.'
+  rationale: 'WHY THE MEASUREMENT HAD TO MOVE BEFORE THE CORPUS PASS RAN. The next wall-clock-bound unattended act is 1,140 source names from their conversion. If it runs on the current registers, every
+    record it writes carries the same shape that produced BUG-1398 - a name join that cannot be an identity - and there would be 1,140 more of them. The door''s receipts are the register that already answers
+    "was this SOURCE read, hashed, and given an artefact target", so the worklist can be taken from a reading rather than a walk. MEASURED 2026-11-11 on the live tree: 22 receipt files, 1,212 rows - applied
+    444, already_applied 246, failed 293, skipped 118, duplicate_of_admitted 68, run 22, summary 16, deferred 3, refused 2 - with 424 of the 444 admitted artefacts present on disk and 20 absent, which is
+    a WORKLIST of 20 rather than a question. WHY THE OVER-BROAD CLAIM MATTERED ENOUGH TO AMEND: the sentence was about to cost a duplicate field. A locally-true measurement was generalised to "no content
+    join exists today", and the next session would have built the field that already exists one register over - the exact future tax the owner''s standing rule asks to be found BEFORE it is paid. A published
+    record is evidence; an over-broad one is evidence that points at the wrong act, which is worse than a gap. WHY THE JOIN QUALITY IS PRINTED AND NOT THE COMPLEMENT: 153 of the 444 admitted sources resolve
+    under `source_epub_dir`/`source_pdf_dir` (measured by RESOLVED path, so symlinked Dropbox roots cannot inflate it), so "the library" the dashboard counts and "the library the door reads" are not the
+    same set. Reporting 1,281 library files beside 444 admitted without that sentence would be BUG-1397 over again, one register over.'
+  consequence: 'ON THE DASHBOARD: the distance box gains a `door` row - 444 admitted of 1,212 receipt rows, 424 artefacts present, 20 absent, 550 source digests, and the one-home note; the selftest reads
+    47 controls and the admission limb''s own 8 are hermetic. ON THE WORKLIST: the 20 admitted-without-artefact rows are now a measured list, not an inference, and the 1,140 never-converted names can be
+    checked AGAINST admission instead of being re-derived by name. ON WHAT IS STILL UNMEASURED, named so it cannot be mistaken for done: the share of the corpus REPRESENTED IN THE STORE. The door identifies
+    a source FILE and an artefact; the store''s provenance names a WORK, and no register yet joins those two. This record closes the CONVERSION funnel, not the coverage cell, and the cell continues to print
+    UNMEASURED with its reason. ON THE ORDER OF WORK THAT REMAINS: the corpus pass can now be launched against a measured worklist, and its progress is checkable at the door rather than guessed from a directory
+    walk. NOT DONE: no field was added to stage 0, no receipt was rewritten, and no row of the store was touched.'
+  bugs:
+  - BUG-1397
+  related:
+  - D-3441
+  - D-3407
+  - D-3437
+  files:
+  - pipeline/status.py
+  does_not_supersede:
+  - D-3441

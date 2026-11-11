@@ -130,6 +130,12 @@ SOURCE_FORMATS = (".epub", ".pdf", ".mobi", ".docx", ".doc", ".rtf", ".txt", ".p
 COVERAGE_UNMEASURED = ("provenance names in the store do not resolve to conversion records by name, so the share "
                        "of the corpus REPRESENTED in the store cannot be computed from the current registers")
 
+#: THE DOOR'S OWN RECEIPTS (D-3407). One file per act, named by the applier, never by a second convention. The
+#: selector is a GLOB on the declared prefix because the applier writes a new file per run (MEASURED 2026-11-11:
+#: 12 receipt files, 1,212 rows, 444 `applied`), and a fixed name would read one run and report it as the whole
+#: history.
+ADMISSION_RECEIPTS_GLOB = "governance/evidence/ADMISSION_APPLIED_*.jsonl"
+
 #: The distance box's geometry, declared once so the renderer and its control cannot disagree about it.
 BOX_WIDTH = 78
 BOX_LABEL_WIDTH = 10
@@ -239,11 +245,90 @@ def _box_lines(title: str, rows: list[tuple[str, str]], width: int = BOX_WIDTH,
     return out
 
 
+def measure_admission(receipts: "Path | None" = None, root: Path | None = None,
+                      configured_roots: "tuple[Path, ...] | None" = None) -> dict:
+    """Measure what the INGEST DOOR admitted, from its own receipts rather than from a directory walk (D-3443).
+
+    WHY THE DOOR AND NOT THE DISK. The door's receipts are the only register that says a source was READ, hashed and
+    given an artefact target: MEASURED 2026-11-11, 1,212 receipts, 444 `applied`, every applied row carrying
+    `source_sha256`, its absolute `source` and its `md_target`. A stage-0 record does NOT carry the source's digest
+    (its `sha256` describes the .md it wrote - measured on four records whose source still exists), so the content
+    identity lives HERE. Reading it is the difference between a name join and an identity join.
+
+    THE HONEST LIMIT, measured rather than assumed: the door's library is BROADER than the two configured roots
+    (230 of the 444 applied sources sit under `source_epub_dir`/`source_pdf_dir`; the rest come from roots this
+    stage does not declare), so `under_configured_roots` is reported as a JOIN QUALITY and never as a total.
+
+    Args:
+        receipts: a directory or a single receipt file; defaults to the declared receipts home.
+        root: the repository root the declared glob is resolved against; defaults to this file's root.
+        configured_roots: the library roots the join quality is measured against; defaults to the configured
+            epub/pdf roots. Injected so a control can prove the join against a fixture instead of the world.
+
+    Returns:
+        Counts by state, the artefact-presence split, and the join quality against the configured roots.
+    """
+    base = Path(root) if root is not None else Path(__file__).resolve().parent.parent
+    #: THE DECLARED GLOB IS RESOLVED AS DECLARED (a relative path under the root), which is what makes the constant
+    #: above a PATH rather than a file name restated in two shapes. A caller that names a directory gets that
+    #: directory's own receipts; a caller that names a file gets that file - the control fixtures need both.
+    given = Path(receipts) if receipts is not None else base
+    if given.is_dir() and receipts is None:
+        files = sorted(base.glob(ADMISSION_RECEIPTS_GLOB))
+    elif given.is_dir():
+        files = sorted(given.glob(ADMISSION_RECEIPTS_GLOB.split("/")[-1]))
+    else:
+        files = [given]
+    states: dict[str, int] = {}
+    applied: list[dict] = []
+    digests: set[str] = set()
+    for path in files:
+        if not path.is_file():
+            continue
+        for line in path.read_text(encoding="utf-8", errors="replace").splitlines():
+            if not line.strip():
+                continue
+            try:
+                record = json.loads(line)
+            except json.JSONDecodeError:
+                continue
+            if not isinstance(record, dict) or "state" not in record:
+                continue
+            state = str(record.get("state") or "(blank)")
+            states[state] = states.get(state, 0) + 1
+            if str(record.get("source_sha256") or ""):
+                digests.add(str(record["source_sha256"]))
+            if state == "applied":
+                applied.append(record)
+    present = 0
+    under_roots = 0
+    roots = (SOURCE_EPUB_DIR, SOURCE_PDF_DIR) if configured_roots is None else tuple(configured_roots)
+    configured = [Path(p).resolve() for p in roots]
+    for record in applied:
+        target = str(record.get("md_target") or "")
+        if target and Path(target).exists():
+            present += 1
+        source = Path(str(record.get("source") or ""))
+        if source and any(str(source.resolve()).startswith(str(c)) for c in configured):
+            under_roots += 1
+    return {
+        "receipt_files": len([p for p in files if p.is_file()]),
+        "receipt_rows": sum(states.values()),
+        "by_state": dict(sorted(states.items())),
+        "admitted": len(applied),
+        "admitted_artefact_present": present,
+        "admitted_artefact_absent": len(applied) - present,
+        "admitted_source_digests": len(digests),
+        "admitted_under_configured_roots": under_roots,
+    }
+
+
 def measure_funnel(
     library_roots: tuple[Path, ...] | None = None,
     corpus_dir: Path | None = None,
     checkpoint: Path | None = None,
     db_path: Path | None = None,
+    receipts: "Path | None" = None,
 ) -> dict:
     """Measure the corpus funnel, each stage in its OWN unit against its OWN denominator (T-366, BUG-1397).
 
@@ -371,6 +456,7 @@ def measure_funnel(
         "store_works_unjoinable": len(store_names - staged),
         "store_coverage": "UNMEASURED",
         "store_coverage_reason": COVERAGE_UNMEASURED,
+        "admission": measure_admission(receipts=receipts),
     }
 
 
@@ -463,6 +549,12 @@ def get_status(json_output: bool = False) -> dict:
                     f"{funnel['reprocess_records']:,} re-processed an .md - a reprocess is NOT a conversion"),
         ("1-6", f"chunks {status['stages']['1_chunk']:,}  facts {status['stages']['2_extract']:,}  "
                 f"merged {status['stages']['4_merge']:,}  verified {status['stages']['5_verify']:,}"),
+        ("door", f"{funnel['admission']['admitted']:,} source(s) ADMITTED by the ingest door, of "
+                 f"{funnel['admission']['receipt_rows']:,} receipt row(s); "
+                 f"{funnel['admission']['admitted_artefact_present']:,} have their artefact on disk, "
+                 f"{funnel['admission']['admitted_artefact_absent']:,} do not, and "
+                 f"{funnel['admission']['admitted_source_digests']:,} source digest(s) are on record - the door is "
+                 f"the ONE home of a source's identity (a stage-0 record's sha256 is its OUTPUT's)"),
         ("store", f"{funnel['store_works_named']:,} work(s) named; "
                   f"{funnel['store_works_resolving_to_a_stage0_record']:,} resolve by name to a stage-0 record, "
                   f"{funnel['store_works_unjoinable']:,} do not"),
@@ -590,6 +682,30 @@ def selftest() -> int:
               str((got["never_converted"], got["sources_with_a_conversion"])))
         check("funnel.store_coverage_reason is printed, not assumed", bool(got["store_coverage_reason"]), "")
 
+        #: THE DOOR'S RECEIPTS (D-3443). Hermetic: three rows written here, one artefact present, one absent, one
+        #: not applied at all - so the limb is proved to count STATES and to look for the artefact, not to trust a
+        #: state name alone.
+        evidence = base / "evidence"
+        evidence.mkdir()
+        artefact = base / "corpus" / "D.md"
+        receipt_file = evidence / "ADMISSION_APPLIED_TEST.jsonl"
+        receipt_file.write_text("\n".join(json.dumps(row) for row in (
+            {"state": "applied", "source": str(base / "lib" / "epub" / "A.epub"),
+             "source_sha256": "a" * 64, "md_target": str(artefact)},
+            {"state": "applied", "source": str(base / "elsewhere" / "Z.pdf"),
+             "source_sha256": "b" * 64, "md_target": str(base / "corpus" / "gone.md")},
+            {"state": "failed", "source": str(base / "lib" / "epub" / "B.epub")},
+        )) + "\n", encoding="utf-8")
+        door = measure_admission(receipts=evidence,
+                                  configured_roots=(base / "lib" / "epub", base / "lib" / "pdf"))
+        for key, want in (("receipt_files", 1), ("receipt_rows", 3), ("admitted", 2),
+                          ("admitted_artefact_present", 1), ("admitted_artefact_absent", 1),
+                          ("admitted_source_digests", 2), ("admitted_under_configured_roots", 1)):
+            check(f"admission.{key} == {want!r}", door.get(key) == want, repr(door.get(key)))
+        check("an absent receipt home is ZEROS, not an exception",
+              measure_admission(receipts=base / "no-such-home").get("admitted") == 0,
+              repr(measure_admission(receipts=base / "no-such-home")))
+
         empty = measure_funnel(library_roots=(base / "nope",), corpus_dir=base / "nope",
                                checkpoint=base / "nope.jsonl", db_path=base / "nope.db")
         check("a missing root, checkpoint and store are ZEROS, not an exception",
@@ -602,6 +718,9 @@ def selftest() -> int:
     check("the LIVE buckets partition the configured checkpoint",
           live["conversion_records"] + live["reprocess_records"] == count_jsonl(STAGE_CHECKPOINTS[0]),
           str((live["conversion_records"], live["reprocess_records"], count_jsonl(STAGE_CHECKPOINTS[0]))))
+    check("the live admission limb is SELF-CONSISTENT (present + absent == admitted, true even at zero)",
+          live["admission"]["admitted_artefact_present"] + live["admission"]["admitted_artefact_absent"]
+          == live["admission"]["admitted"], repr(live["admission"]))
     check("the live reading resolves and its name units partition",
           live["never_converted"] + live["sources_with_a_conversion"] == live["distinct_source_names"]
           and live["store_works_resolving_to_a_stage0_record"] + live["store_works_unjoinable"]

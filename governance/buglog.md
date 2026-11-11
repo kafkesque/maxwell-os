@@ -8,7 +8,7 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1529 decisions (census stamp 091df1c6764ee0a9, 2026-11-11) · 1234 bugs (307 open / 925 closed / 2 held; highest OPEN = BUG-1385) · 72 open tasks (MUST 10 / SHOULD 56 / WORTH 6; OWNER-moved 0, pipeline-moved 72; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1529 decisions (census stamp 091df1c6764ee0a9, 2026-11-11) · 1235 bugs (307 open / 926 closed / 2 held; highest OPEN = BUG-1392) · 72 open tasks (MUST 10 / SHOULD 56 / WORTH 6; OWNER-moved 0, pipeline-moved 72; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1529 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 795 · ⚖ ratified 160 | closed: ✅ resolved 446 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1529, D-2987/BUG-765)
 >
@@ -42385,3 +42385,104 @@ repair had to satisfy — a record restating them a fifth time would be a second
 MEASURED BY: T-313 increment 2 (which found it), the seat census (which quoted the label), and the probe that
 asserted the seven digests rather than assuming them.
 SUPERSEDES NOTHING. CLOSES BUG-1383.
+## BUG-1385 (MED, FIXED 2026-11-11 — REPO-SIDE: THE TIER GUARD PRICES RESIDENCY AT THE MACHINE'S OWN BUDGET, SO AN UNHOLDABLE HOLDER CANNOT BE DRAWN) — AND THE "1.3 GB OVER" THAT JUSTIFIED IT WAS A UNIT-MIXED MARGIN
+
+WHAT LANDED. `tools/eval_suites.py#tier_residency()` prices every GRANT-holder at the tier, and
+`#_residency_admitted()` subtracts the REFUSED ones from `_tier_grants`' holder set, so `suite_lc_deep` can no longer
+send a 135,168-token tier to a holder this machine cannot be RESIDENT at. The numbers it needs are now DECLARED with
+provenance per candidate: `kv_kib_per_token` + `kv_source` in config/hardware_profile.yaml, on the 5 rows that have a
+measured figure (the four carrying a 262,144 grant, plus gpt-oss-20b). A row with no measured line carries NO field,
+and the guard reports it as NOT PRICED — a gap NAMED, never counted as a pass (D-3038).
+
+THE ARITHMETIC, MEASURED 2026-11-11 FROM THIS MACHINE'S OWN DERIVATIONS (budget 43.2 GiB = the LOWEST of 23 quiet
+ceiling samples in governance/ceiling_readings.jsonl; KV reserve 8.0 GiB DERIVED; prefill-safe 26.6 GiB = 43.2 x 0.8
+- 8.0):
+
+  | holder                    | weights (on disk) | KV @135,168 | total  | margin | verdict |
+  |---------------------------|-------------------|-------------|--------|--------|---------|
+  | Qwen3.8-27B-MTP4          | 15.17 GiB         | 8.25 GiB    | 23.42  | +3.18  | FITS    |
+  | Qwen3.8-27B-MLX-4bit      | 14.95 GiB         | 8.25 GiB    | 23.20  | +3.40  | FITS    |
+  | Qwen3.6-35B-A3B-6bit      | 27.07 GiB         | 2.58 GiB    | 29.65  | -3.05  | REFUSED |
+  | Qwen3.6-35B-A3B-oQ4e-mtp  | 20.61 GiB         | 2.58 GiB    | 23.19  | +3.41  | FITS    |
+
+THE MARGIN CORRECTED IN PLACE (D-3038 — the superseded sentence is QUOTED, never rewritten). The OPEN block wrote
+"It is 1.3 GB over". That compares 29.8 (GiB) against "28.56 GB", which IS 26.6 GiB — one budget written in two
+units. In ONE unit this holder is 29.65 GiB against 26.6 GiB: 3.05 GiB over, not 1.3. The conclusion (does not fit)
+is unchanged, the MARGIN was understated by 2.3x, and the margin is the entire subject of this bug. Second unit-mixed
+arithmetic corrected in two sittings (BUG-257's "24.5k" was the first).
+
+WHY THE TEST IS LIVE AND NOT A BAN (the design decision, and it is the bug's future tax). The budget MOVES with the
+machine: 26.6 GiB is the LOWEST quiet sample of a window whose observed range is 43.2-60.7 GiB. A hardcoded "6bit is
+forbidden" would be right today, wrong tomorrow, and would read as a property of the HOLDER when it is a property of
+the BUDGET SAMPLE (D-3273). So the guard recomputes through the SAME two derivations the role resolver plans a seat
+on — `usable_gb_for(effective_budget(planning))` — with no literal in it. On a machine whose budget rises above
+29.65 GiB the guard admits the holder again, by measurement rather than by edit.
+
+THE HIDDEN CONFLICT FOUND BEFORE ANY EDIT, AND IT WAS ONE LAYER OVER. `_tier_grants` was a SECOND admissibility home
+beside `scripts/hardware_calibrate.py`, which already computes `fits` (WEIGHTS against the prefill-safe budget, with
+the same `model_bytes` reading from the serving dir). Two answers to "can this machine hold it" would drift. The fix
+CONSUMES the one derivation instead of restating 0.8 / 8.0 (C12/C21/D-2646), and the register is parsed ONCE per
+call through `_seat_register()` rather than twice. The second half of that conflict is named and NOT silently
+resolved: the resolver's `fits` is weights-ONLY ("KV excluded", by D-3196's own words), and this test adds KV. They
+are different quantities and both are now stated: D-3196 measured RETENTION (0.14-0.29 GiB at 32K, the cache pages);
+BUG-1382 measured RESERVATION (+2.50 GB for 135,309 tokens). A residency guard is about the reservation. That
+reconciliation is in the config beside the field, not only here.
+
+THE KV FIGURE IS QUOTED, NOT DERIVED, AND THE DERIVATION WAS MEASURED WRONG. `2 x layers x kv_heads x head_dim x 2`
+reproduces the engine's own "Model info set ... Estimated memory per 64-token block" line BYTE-EXACTLY when `layers`
+is the line's own "N KVCache" count — and is 2x TOO HIGH when config.json's num_hidden_layers is used instead,
+because gpt-oss-20b keeps a cache in 12 of its 24 layers ("24 layers (12 KVCache, rotating 12x@128)"). A
+config-only table would have published an assumption as a measurement (BUG-794) on 4 of 9 rows, silently.
+
+WHAT DID NOT MOVE, PROVED RATHER THAN ASSERTED (BUG-1123: a moved fixture digest orphans every stored row).
+`_instrument_fp`: lc_deep c519e1318c82b276, lc_reasoning 3ee3094cec56056a, niah 0e56eaca2731ff6b — all UNCHANGED,
+and the deep tier still builds 3 items at 135,168 tokens with its own 2400 s ceiling. Refusing a HOLDER cannot change
+an item byte, which is exactly why the residency test had to live here and not in the builder.
+
+CONTROLS: 10/10 (`python3 tools/eval_suites.py --selftest`, 0.6 s, no engine, no network, no writes) — the three
+declared KV figures reproduce the engine's own MB/64 lines; every grant-holder is PRICED or explicitly NOT PRICED;
+no verdict contradicts its own margin; a priced total is weights + KV and never weights alone; NOT PRICED is exactly
+the set with no measured figure; at the MEASURED 26.6 GiB budget exactly ONE holder is refused and it is the one the
+bug named; the tier stays buildable (3 of 4); and a budget NO holder fits admits NOTHING and names every refusal.
+The controls are INVERTED from the declared budget terms, so a machine that changes its own derivation moves them
+instead of silently testing nothing. Ladder line added (BUG-492: a control nothing runs is a comment) and mutation
+`the_residency_comparison_is_load_bearing` declared and proved from the DECLARED strings before the slow gate ran
+(find occurs exactly once, mutated rc=1, declared marker present, restored bytes identical, baseline green).
+
+WHAT THIS DOES NOT DO, PRICED AND HANDED FORWARD RATHER THAN BUNDLED (D-3038) — filed as BUG-1392. The WEIGHT half is
+a LOWER BOUND, so a REFUSAL is sound and an ADMISSION is not a promise. MEASURED 2026-11-10: the oQ4e load that
+served the deep tier reported `actual: 25.37GB` against 20.61 GiB on disk — 4.76 GiB of runtime overhead — and at
+admission the engine sat at 28.92 GB, ABOVE this budget, with nothing idle left to evict, so it throttled the
+prefill chunk instead of refusing. A build-time test cannot see that; only a per-load reading can.
+
+SUPERSEDES NOTHING. CLOSES BUG-1385's repo-side limb.
+
+## BUG-1392 (MED, OPEN 2026-11-11) — THE RESIDENCY PREDICATE IS A LOWER BOUND, SO A HOLDER CAN PASS IT AND STILL FORCE A PREFILL THROTTLE: the number that decides is only knowable AFTER a load
+
+FOUND BY MEASURING THE FIX, not by reviewing it. BUG-1385's guard now refuses a holder that cannot fit at all
+(29.65 GiB against a 26.6 GiB budget). It cannot refuse the holder that fits ON PAPER and does not fit IN FACT,
+because the only figure that knows is printed by the engine at load time.
+
+THE THREE MEASUREMENTS THAT MAKE THIS A BUG AND NOT A PESSIMISM.
+  1. `Loaded model: Qwen3.6-35B-A3B-oQ4e-mtp (actual: 25.37GB, local estimate: 21.64GB, full model: 21.64GB)` —
+     25.37 GB of engine-reported residency for an artifact that is 20.61 GiB on disk. The engine's own estimate and
+     its own actual differ by 3.73 GB on one load.
+  2. `Estimated memory per 64-token block: 1.25 MB` predicts +2.58 GB at 135,168 tokens; the engine RESERVED
+     +2.50 GB for 135,309. The KV half is predictable to 3%; the WEIGHT half is not.
+  3. `Prefill throttled for <request>: chunk 4096 -> 1824 (usage 28.92GB ...)` preceded by `No idle model evicted for
+     request <id>; scheduler will fall ...`. The engine sat ABOVE the prefill-safe budget with nothing to evict and
+     degraded throughput rather than refusing — so the predicate a guard needs is not "fits" but "fits and does not
+     force a throttle".
+
+THE REMEDY, SCOPED. (a) Record the per-load `actual` at admission — the harness already parses the engine log's
+`Loaded model` line for other purposes, so this is a reader and a receipt, not a new instrument; (b) a draw whose
+admission line precedes a `Prefill throttled` for its own request id is re-drawn or refused WITH THE THROTTLE NAMED,
+so the row cannot read as a model failure. Neither is taken here: both need a live load to validate, and a rule
+minted from one load's overhead (4.76 GiB) would be a magic margin (C20) — the first reading of it must be a
+measured distribution over the four grant-holders, not a single delta.
+
+WHAT THIS DOES NOT DO. It does not weaken the landed guard: a lower-bound refusal is always correct, it is only
+incomplete. And it does not make the deep tier cheap — one 135,168-token prefill is 27.0 minutes at 83.5 tok/s.
+
+Related: BUG-1385 (the limb this one continues), BUG-1382 (the throttle this one refuses to let a row hide),
+D-3196 (retention is not reservation), D-3273, D-3427, D-3038.

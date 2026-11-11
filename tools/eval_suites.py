@@ -479,6 +479,33 @@ def _size_claim(prompt: str, tokens: int, cpt: float) -> tuple[int, str]:
                        "claims (BUG-794/BUG-1383)")
 
 
+_GIB = 2 ** 30   # one GiB in bytes: the unit every residency figure in this file is priced in (BUG-1385)
+
+
+def _seat_register() -> dict:
+    """The seat register, parsed ONCE for every legality question in this module (C21, BUG-1385).
+
+    WHY A READER AND NOT TWO PARSES. The moment a SECOND legality test was added - the grant test and the
+    residency test below - two call sites would each open `config/hardware_profile.yaml`, and two parses of one
+    file are two chances for one of them to read a different file than the other (D-2646: one fact, one home).
+    The window between them is real: `scripts/hardware_calibrate.py --write` rewrites this register.
+
+    Returns:
+        The parsed register document (never None - an empty document is a register with no candidates).
+
+    Raises:
+        RuntimeError: the register is absent or unreadable - a legality check that cannot read the register
+            must not pass by default (C16).
+    """
+    import yaml  # local import: optional dependency for this suite only
+
+    path = ROOT / "config" / "hardware_profile.yaml"
+    try:
+        return yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+    except Exception as exc:  # noqa: BLE001 - re-raised with the path named
+        raise RuntimeError("seat register unreadable: " + str(path) + ": " + type(exc).__name__) from exc
+
+
 def _tier_grants(tokens: int, max_tokens: int) -> dict[str, int]:
     """The candidate ids whose DECLARED GRANT can hold this tier (BUG-257, BUG-1380/BUG-1381).
 
@@ -499,13 +526,7 @@ def _tier_grants(tokens: int, max_tokens: int) -> dict[str, int]:
         RuntimeError: the register is absent or unreadable - a legality check that cannot read the
             register must not pass by default (C16).
     """
-    import yaml  # local import: optional dependency for this suite only
-
-    path = ROOT / "config" / "hardware_profile.yaml"
-    try:
-        doc = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
-    except Exception as exc:  # noqa: BLE001 - re-raised with the path named
-        raise RuntimeError("seat register unreadable: " + str(path) + ": " + type(exc).__name__) from exc
+    doc = _seat_register()
     need = int(tokens) + int(max_tokens)
     out: dict[str, int] = {}
     for row in doc.get("candidates") or []:
@@ -515,6 +536,180 @@ def _tier_grants(tokens: int, max_tokens: int) -> dict[str, int]:
         if isinstance(grant, int) and not isinstance(grant, bool) and grant >= need:
             out[str(row.get("model"))] = grant
     return out
+
+
+def _budget_terms(doc: dict) -> tuple[float, float]:
+    """The prefill-safe budget's OWN terms: (residency fraction, KV reserve GiB) - readable ANYWHERE (BUG-1385).
+
+    WHY THIS EXISTS. A CONTROL must be able to price a budget this machine is not currently in, and it must be able
+    to do so in a FIXTURE that carries no `governance/ceiling_readings.jsonl` at all. So the two terms are read HERE,
+    from the config alone, through the same `kv_reserve` derivation the budget uses - and never restated as 0.8 or
+    8.0 in a test (C12). An empty or absent value is returned as 0.0 and the CALLER decides what that means; a
+    fraction of 0.0 makes every inversion indeterminate, which is a refusal, not a default.
+
+    Args:
+        doc: the parsed seat register.
+
+    Returns:
+        (fraction, reserve_gib).
+    """
+    if str(ROOT / "scripts") not in sys.path:
+        sys.path.append(str(ROOT / "scripts"))
+    import hardware_calibrate as hc
+
+    reserve = hc.kv_reserve(doc)
+    fraction = float((doc.get("memory") or {}).get("max_resident_fraction") or 0.0)
+    return fraction, round(float(reserve.get("gb") or 0.0), 1)
+
+
+def tier_residency(tokens: int, max_tokens: int, budget_gib: float | None = None) -> dict:
+    """WHICH GRANT-HOLDERS CAN BE **RESIDENT** AT THIS TIER, priced in the machine's own numbers (BUG-1385).
+
+    THE SECOND QUESTION. `_tier_grants` answers the GRANT question - may this request be SENT to that id - and
+    MEASURED 2026-11-10 that is not the same question as whether this machine can HOLD the KV it implies. The
+    guard's holder set included `Qwen3.6-35B-A3B-6bit`, which does not fit, and the guard could not see it.
+    There are THREE quantities, not two: BUG-1380 established that a GRANTED window is not an ARTIFACT window,
+    and this is a GRANTED window that is not a HOLDABLE one.
+
+    WHAT IS COMPARED, AND WHY EACH HALF IS A DIFFERENT KIND OF NUMBER (D-3273).
+      * WEIGHTS are a MEASURED on-disk artifact size (`hardware_calibrate.model_bytes`, the same reading the role
+        resolver's `fits` verdict uses). It is a LOWER BOUND on what a load costs: MEASURED 2026-11-10, this
+        artifact's engine `actual` was 25.37 GB against a harvested 20.78-21.57 GB range and a 20.61 GiB disk
+        size. So a REFUSAL on this number is sound; an ADMISSION is not a promise.
+      * KV is the artifact's declared `kv_kib_per_token`, QUOTED from the engine's own `Model info set` line. It
+        is a RESERVATION at request time (the engine reserved +2.50 GB for 135,309 tokens), NOT the RETENTION
+        D-3196 measured (0.14-0.29 GiB at 32K) - the cache pages, so retention is far smaller than reservation,
+        and a residency guard is about the reservation.
+      * THE BUDGET is `usable_gb_for(effective_budget(planning))` - the SAME two derivations the role resolver
+        plans a seat on (C12/C21). No literal lives here, and the number MOVES with the machine, which is the
+        point: a holder that fits at 43.2 GiB does not fit at 26.6 GiB, so a hardcoded ban would be right today
+        and wrong tomorrow.
+
+    WHAT IT REFUSES. A holder whose PRICED total exceeds the prefill-safe budget. A holder with no measured KV
+    figure is NOT PRICED - it keeps the grant test and is NAMED, never silently counted as a pass (D-3038); its
+    clearing act is one load, whose log line is the figure this register quotes.
+
+    Args:
+        tokens: the tier's prompt size.
+        max_tokens: the tier's answer budget, which the request carries beside the prompt.
+        budget_gib: CONTROL ONLY - a caller-supplied planning budget, so a known-answer control can price a
+            budget this machine is not currently in. Production never passes it.
+
+    Returns:
+        {"budget_gib", "usable_gib", "reserve_gib", "fraction", "basis", "rows"} where each row is
+        {"model", "grant", "weights_gib", "kv_gib", "total_gib", "margin_gib", "verdict"} and `verdict` is
+        "FITS" | "REFUSED" | "NOT PRICED". The budget's own TERMS are returned (`reserve_gib`, `fraction`) so a
+        control can invert the derivation instead of restating `0.8` or `8.0` (C12).
+
+    Raises:
+        RuntimeError: the register, the budget or the tier is unreadable - a residency test that cannot read its
+            instrument must not pass by default (C16).
+    """
+    import os
+
+    # LAZY, and named: `scripts/hardware_calibrate.py` puts `scripts/` on sys.path for its own flat imports, so
+    # importing it at module scope would move this module's import order under another package's bootstrap
+    # (BUG-875's capture). Importing it AT CALL TIME keeps every name in this file already bound (C21).
+    if str(ROOT / "scripts") not in sys.path:
+        sys.path.append(str(ROOT / "scripts"))  # APPEND, never insert: a stranger's `tools/` sibling wins first
+    import hardware_calibrate as hc
+
+    doc = _seat_register()
+    if budget_gib is None:
+        try:
+            replay = hc.replay_budget(doc, {})
+        except KeyError as exc:  # the fallback branch needs a hardware reading this caller does not have
+            raise RuntimeError(
+                "the planning budget could not be replayed from governance/ceiling_readings.jsonl ("
+                + str(exc) + "): a residency test that cannot read its budget must not pass (C16)"
+            ) from exc
+        planning = replay.get("planning") or {}
+        if planning.get("gb") is None:
+            raise RuntimeError(
+                "the planning budget replayed to no value (code " + str(planning.get("code"))
+                + "): a residency test with no budget must not pass (C16)"
+            )
+        raw = float(planning["gb"])
+        basis = (
+            str(planning.get("code")) + " over " + str(planning.get("quiet_n")) + " quiet sample(s) replayed "
+            "from " + str(replay.get("receipt"))
+        )
+    else:
+        raw = float(budget_gib)
+        basis = "INJECTED by a control - never by production"
+    budget = hc.effective_budget(doc, raw)
+    usable = hc.usable_gb_for(doc, budget)
+    fraction, reserve_gib = _budget_terms(doc)
+    root = Path(os.path.expanduser(str((doc.get("detect") or {}).get("paths", {}).get("models_root") or "")))
+    need = int(tokens) + int(max_tokens)
+    rows: list[dict] = []
+    for cand in doc.get("candidates") or []:
+        if not isinstance(cand, dict):
+            continue
+        grant = (cand.get("served_ctx") or {}).get("tokens")
+        if not isinstance(grant, int) or isinstance(grant, bool) or grant < need:
+            continue  # the GRANT test already excludes it; this table prices the survivors
+        name = str(cand.get("model"))
+        nbytes = hc.model_bytes(root, name) if str(root) else None
+        kv_kib = cand.get("kv_kib_per_token")
+        kv_gib = (
+            round(float(kv_kib) * 1024 * int(tokens) / _GIB, 2)
+            if isinstance(kv_kib, (int, float)) and not isinstance(kv_kib, bool)
+            else None
+        )
+        weights_gib = round(nbytes / _GIB, 2) if nbytes else None
+        total_gib = (
+            round(weights_gib + kv_gib, 2)
+            if (weights_gib is not None and kv_gib is not None)
+            else None
+        )
+        margin_gib = round(usable - total_gib, 2) if total_gib is not None else None
+        if total_gib is None:
+            verdict = "NOT PRICED"
+        elif total_gib > usable:
+            verdict = "REFUSED"
+        else:
+            verdict = "FITS"
+        rows.append(
+            {
+                "model": name,
+                "grant": grant,
+                "weights_gib": weights_gib,
+                "kv_gib": kv_gib,
+                "total_gib": total_gib,
+                "margin_gib": margin_gib,
+                "verdict": verdict,
+            }
+        )
+    return {
+        "budget_gib": budget,
+        "usable_gib": usable,
+        "reserve_gib": reserve_gib,
+        "fraction": fraction,
+        "basis": basis,
+        "rows": rows,
+    }
+
+
+def _residency_admitted(
+    grants: dict[str, int], residency: dict
+) -> tuple[dict[str, int], list[dict]]:
+    """The GRANT-holders MINUS the holders this machine cannot be RESIDENT at (BUG-1385).
+
+    One subtraction, in one place, so a control can drive it with a table priced at a budget this machine is
+    not currently in: the whole point of the residency test is that it REFUSES once the budget has moved, and a
+    control that can only run at today's budget is a control that cannot fail today.
+
+    Args:
+        grants: `_tier_grants`' answer - model -> granted window.
+        residency: `tier_residency`' answer for the same tier.
+
+    Returns:
+        (admitted grants, the REFUSED rows), the second returned so the caller can refuse BY NAME.
+    """
+    refused = [row for row in residency.get("rows") or [] if row.get("verdict") == "REFUSED"]
+    refused_ids = {str(row["model"]) for row in refused}
+    return {model: grant for model, grant in grants.items() if model not in refused_ids}, refused
 
 
 def suite_lc_deep() -> list[dict]:
@@ -550,6 +745,23 @@ def suite_lc_deep() -> list[dict]:
             + " output) is above EVERY candidate's granted window - a tier nobody can hold is unmeasurable, "
             "and building it would spend one refused call per model to learn what "
             "config/hardware_profile.yaml#candidates already says (BUG-257)")
+    # THE GRANT IS NOT THE RESIDENCY (BUG-1385). MEASURED 2026-11-11 on this machine's own derivations: the
+    # prefill-safe budget is 26.6 GiB (43.2 GiB planning x 0.8 - an 8.0 GiB KV reserve), and Qwen3.6-35B-A3B-6bit
+    # prices at 27.07 GiB of measured on-disk weights + 2.58 GiB of KV at this tier = 29.65 GiB - 3.05 GiB OVER.
+    # The grant test alone admitted it, and the failure mode of an admitted holder that does not fit is not a
+    # clean refusal: it is an eviction of whatever else was resident, a long exclusive prefill, then a cancel
+    # (BUG-1382's own log). So the holder set is the GRANT-holders MINUS the REFUSED ones, and a tier that loses
+    # every holder is refused BY NAME rather than built.
+    residency = tier_residency(tokens, budget)
+    grants, refused = _residency_admitted(grants, residency)
+    if not grants:
+        raise RuntimeError(
+            "every GRANT-holder for the " + _LONG_CONTEXT_TIER + " tier is REFUSED on residency at a "
+            + str(residency["usable_gib"]) + " GiB prefill-safe budget: " + ", ".join(
+                str(row["model"]) + " (" + str(row["total_gib"]) + " GiB, over by "
+                + str(round(-float(row["margin_gib"] or 0), 2)) + ")" for row in refused
+            ) + " - a tier no holder can be RESIDENT at is unmeasurable here, and sending it would evict the pool "
+            "and cancel mid-prefill rather than answer (BUG-1385)")
     # THE PROMPT IS SIZED THROUGH THIS FILLER'S MEASURED RATE, NOT THROUGH THE BUILDER'S OLD CONSTANT. MEASURED
     # 2026-11-10: `FILLER` is 188 chars, and the builder's historical 22 tokens/sentence implies 8.5 chars/token
     # while this filler's measured rate is 5.77 (config/eval_integrity.yaml#eval_filler, counted by the server on a
@@ -1151,3 +1363,148 @@ RETIRED_MODELS: set[str] = {"Qwen3.8-27B-OptiQ-4bit", "Ornith-1.5-9B-OptiQ-4bit"
                              "Ornith-1.5-35B-A3B-REAP-19B", "Ornith-1.5-9B-MLX-8bit"}
 
 
+def selftest() -> int:
+    """Known-answer controls for the tier's RESIDENCY test (BUG-1385, D-2676: a rule nobody can see go RED).
+
+    THE LOAD-BEARING CONTROL IS THE THIRD ONE. It prices the tier at the budget BUG-1385 measured (26.6 GiB
+    prefill-safe = 43.2 GiB planning x 0.8 - an 8.0 GiB KV reserve) and asserts that exactly ONE grant-holder is
+    refused, by name: `Qwen3.6-35B-A3B-6bit`, at 27.07 GiB of measured weights + 2.58 GiB of KV. A guard that
+    silently stops refusing it - because the comparison was neutered, or because a weight or KV figure drifted -
+    reds HERE instead of admitting an unholdable holder into a 80-minute prefill (BUG-1382's cancelled episode).
+
+    THE CONTROLS ARE INVERTED FROM THE DECLARED BUDGET TERMS, never from a second copy of 0.8 or 8.0 (C12), so a
+    machine that changes its own derivation moves these controls with it instead of silently testing nothing.
+
+    Returns:
+        0 when every control passes, 1 when any fails.
+    """
+    fails: list[str] = []
+
+    def check(name: str, ok: bool, detail: str = "") -> None:
+        print(("  PASS  " if ok else "  FAIL  ") + name + ("" if ok or not detail else "  [" + detail + "]"))
+        if not ok:
+            fails.append(name)
+
+    tier = _regime_tier(_LONG_CONTEXT_TIER)
+    tokens, budget = int(tier["tokens"]), int(tier["max_tokens"])
+    # THE TERMS COME FROM THE CONFIG, not from a successful budget derivation: a FIXTURE carries no
+    # governance/ceiling_readings.jsonl (config/rail_mutations.yaml#fixture declares its inputs), and a control that
+    # could only run where a receipt happens to exist would be a control the mutation gate never exercises.
+    frac, reserve = _budget_terms(_seat_register())
+    if not frac:
+        print("  FAIL  the register declares no max_resident_fraction, so no budget can be inverted")
+        return 1
+    try:
+        live: dict | None = tier_residency(tokens, budget)
+    except RuntimeError as exc:  # no receipt here: the LIVE invariants are SKIPPED, never claimed as passing
+        live = None
+        print("  SKIP  the LIVE budget is not derivable here (" + str(exc)[:110] + ")")
+
+    def at_usable(target: float) -> dict:
+        """The table this machine WOULD produce with `target` GiB prefill-safe - by inverting its own terms."""
+        return tier_residency(tokens, budget, budget_gib=round((target + reserve) / frac, 2))
+
+    # 1. THE UNIT CONVERSION, AGAINST THE ENGINE'S OWN QUOTED LINES (not against a re-derivation).
+    for kib, mb in {20.0: 1.25, 24.0: 1.50, 64.0: 4.00}.items():
+        got = round(kib * 1024 * 64 / 2 ** 20, 2)
+        check(
+            "the declared " + str(kib) + " KiB/token reproduces the engine's own " + str(mb)
+            + " MB per 64-token block",
+            got == mb,
+            "got " + str(got),
+        )
+
+    # 2. INTERNAL CONSISTENCY AT THE LIVE BUDGET - invariants that must hold at ANY budget. SKIPPED, never passed,
+    #    where the budget cannot be derived: a check that cannot run must say so (D-3034's shape applied to a test).
+    if live is None:
+        print("  SKIP  the four live invariants (no derivable budget on this tree)")
+    else:
+        rows = live["rows"]
+        check(
+            "every grant-holder is PRICED or explicitly NOT PRICED",
+            bool(rows) and all(r["verdict"] in {"FITS", "REFUSED", "NOT PRICED"} for r in rows),
+        )
+        check(
+            "no verdict contradicts its own margin (D-3273)",
+            all(
+                (r["verdict"] == "REFUSED") == (r["margin_gib"] is not None and r["margin_gib"] < 0)
+                for r in rows
+            ),
+        )
+        check(
+            "a priced holder's total is weights + KV, never weights alone",
+            all(
+                r["total_gib"] is None
+                or abs(r["total_gib"] - (r["weights_gib"] + r["kv_gib"])) < 0.005
+                for r in rows
+            ),
+        )
+        unpriced_rows = [r for r in rows if r["kv_gib"] is None]
+        unpriced_declared = [
+            c
+            for c in (_seat_register().get("candidates") or [])
+            if isinstance(c, dict)
+            and isinstance((c.get("served_ctx") or {}).get("tokens"), int)
+            and int((c.get("served_ctx") or {}).get("tokens") or 0) >= tokens + budget
+            and not isinstance(c.get("kv_kib_per_token"), (int, float))
+        ]
+        check(
+            "NOT PRICED is exactly the grant-holders with NO measured KV figure (a gap NAMED, not bundled)",
+            len(unpriced_rows) == len(unpriced_declared),
+            str(len(unpriced_rows)) + " unpriced vs " + str(len(unpriced_declared)) + " undeclared",
+        )
+
+    # 3. THE MEASURED KNOWN ANSWER - the bug's own budget, and the bug's own holder.
+    known = at_usable(26.6)
+    priced = {str(r["model"]): r for r in known["rows"] if r["verdict"] != "NOT PRICED"}
+    if "Qwen3.6-35B-A3B-6bit" not in priced:
+        # THE ARTIFACT BYTES ARE THE HOST'S, not the repository's: on a host without ~/.omlx/models this control
+        # cannot be priced, and saying so is the only honest option (a green here would be a claim about a machine
+        # that was never measured).
+        print("  SKIP  the 26.6 GiB refusal control (no readable artifact bytes for Qwen3.6-35B-A3B-6bit here)")
+    else:
+        refused = sorted(str(r["model"]) for r in known["rows"] if r["verdict"] == "REFUSED")
+        check(
+            "at the MEASURED 26.6 GiB prefill-safe budget exactly ONE holder is REFUSED, and it is the one the "
+            "bug measured",
+            refused == ["Qwen3.6-35B-A3B-6bit"],
+            str(refused),
+        )
+        check(
+            "at that budget the tier stays BUILDABLE (three holders still fit)",
+            len(known["rows"]) - len(refused) == 3,
+            str(len(known["rows"]) - len(refused)) + " of " + str(len(known["rows"])) + " admitted",
+        )
+
+    # 4. THE TIER CAN BE REFUSED WHOLE, BY NAME - the state that must never be built and sent.
+    tight = at_usable(20.0)
+    admitted, refused_rows = _residency_admitted(_tier_grants(tokens, budget), tight)
+    check(
+        "a budget NO holder fits admits NOTHING and names every refusal (the guard can go RED)",
+        not admitted and len(refused_rows) == len(tight["rows"]) and bool(tight["rows"]),
+        str(len(refused_rows)) + " refused of " + str(len(tight["rows"])) + ", admitted " + str(len(admitted)),
+    )
+
+    where = (
+        str(len(live["rows"])) + " holder(s) at a " + str(live["usable_gib"]) + " GiB prefill-safe budget ("
+        + live["basis"] + ")"
+        if live is not None
+        else "no live budget on this tree: only the injected controls ran"
+    )
+    print("  ----  residency: " + where + "; " + str(len(fails)) + " control(s) failed")
+    return 1 if fails else 0
+
+
+def main(argv: list[str]) -> int:
+    """The ONE door this module has: its controls. The suites themselves are built by the harness."""
+    if argv[:1] == ["--selftest"]:
+        return selftest()
+    print(
+        "usage: python3 tools/eval_suites.py --selftest"
+        "   (this module is a library: tools/model_eval_suite.py builds the suites)"
+    )
+    return 2
+
+
+if __name__ == "__main__":
+    raise SystemExit(main(sys.argv[1:]))

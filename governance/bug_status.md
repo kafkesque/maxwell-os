@@ -2,7 +2,7 @@
 
 Re-derive with `python3 scripts/bug_status.py` (source: `governance/buglog.md`).
 
-**307 open** / 925 closed / 2 held of 1234 ids.
+**307 open** / 926 closed / 2 held of 1235 ids.
 C15 append-to-handoffs required: **True** (threshold 5).
 
 **DIVERGENT 0** open id(s) whose OWN last paragraph claims a
@@ -317,7 +317,7 @@ closure that no header event records (BUG-481). They stay counted OPEN - the hea
 | BUG-1380 | (HIGH, OPEN 2026-11-10) — THE REGISTER SAYS gpt-oss CAN TAKE 131,072 TOKENS AND THE ENGINE REFUSES 32,866: NOTHING CONTESTS A DECLARED | 3 |
 | BUG-1382 | (HIGH, OPEN 2026-11-10) — A 135K-TOKEN PREFILL STARVES THE WHOLE ENGINE FOR QUARTER OF AN HOUR AND LOGS NOTHING WHILE IT DOES: the operator | 2 |
 | BUG-1384 | (MED, OPEN 2026-11-10) — A HANDOFF RESTATED A TASK STATE FROM MEMORY AND OFFERED A 14 GB RE-DOWNLOAD OF BYTES THE OWNER HAD ALREADY ORDERED | 1 |
-| BUG-1385 | (MED, OPEN 2026-11-10) — THE LONG-CONTEXT TIER'S LEGALITY GUARD CHECKS THE GRANT AND NOT THE RESIDENCY, SO IT APPROVES A HOLDER THAT CANNOT | 2 |
+| BUG-1392 | (MED, OPEN 2026-11-11) — THE RESIDENCY PREDICATE IS A LOWER BOUND, SO A HOLDER CAN PASS IT AND STILL FORCE A PREFILL THROTTLE: the number | 1 |
 
 **HELD 2** id(s) the owner has DECIDED not to work now. They are
 not repaired and not hidden: they leave `open` so the burndown means what it says, and they

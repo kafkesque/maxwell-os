@@ -300,6 +300,18 @@ roles:
 # A candidate that is not served at all declares `tokens: null` WITH a reason — a declared absence, never an
 # absence (D-2957). MEASURED (one read of /v1/models/status, 2026-11-10T17:46): the same instant as the
 # `max_model_len` this repo's served-window reader already consumes.
+#: `kv_kib_per_token` + `kv_source` (BUG-1385, added 2026-11-11): the KV cost of ONE token of context for this
+#: artifact, and where the figure came from. THE ENGINE'S OWN `Model info set: ... Estimated memory per 64-token
+#: block: X MB` LINE IS THE AUTHORITY, and it is QUOTED in `kv_source` rather than re-derived, because a derivation
+#: from config.json is measurably wrong: MEASURED 2026-11-11, `2 x layers x kv_heads x head_dim x 2` reproduces the
+#: engine's line BYTE-EXACTLY when `layers` is the line's own "N KVCache" count and is 2x TOO HIGH when config.json's
+#: num_hidden_layers is used instead - gpt-oss-20b keeps a cache in 12 of its 24 layers ("24 layers (12 KVCache,
+#: rotating 12x@128)"). A field derived the second way would have been an assumption published as a measurement
+#: (BUG-794), which is the defect class this field exists to close.
+#: THIS IS A RESERVATION, NOT A RETENTION, and it does not contradict memory.kv_headroom_source: the engine PAGES
+#: its cache, so what it RETAINS at 32K is 0.14-0.29 GiB (D-3196, measured), while what it RESERVES for a 135K
+#: prefill is ~2.5 GB (MEASURED, BUG-1382: "the engine reserved +2.50 GB for 135,309 tokens"). Residency is decided
+#: by the RESERVATION. A row with no measured line carries NO field: absent means NOT PRICED, never zero.
 candidates:
 - model: Qwen3.8-27B-MTP4
   family: qwen
@@ -307,6 +319,8 @@ candidates:
   kind: dense
   moe_active_fraction: 1.0
   served_ctx: {tokens: 262144, artifact_ctx: 262144, measured_at: '2026-11-10T17:46'}
+  kv_kib_per_token: 64.0            # = 4.00 MB per 64-token block
+  kv_source: 'engine "Model info set" line, 4.00 MB / 64-token block (quoted in BUG-1382 amendment, 2026-11-10)'
   why: 27B hybrid (3 linear_attention + 1 full_attention per 4 layers) with the published MTP head attached; MEASURED 1.54x decode over the same checkpoint without it (D-3177)
   roles:
   - brain
@@ -325,6 +339,8 @@ candidates:
   kind: dense
   moe_active_fraction: 1.0
   served_ctx: {tokens: 262144, artifact_ctx: 262144, measured_at: '2026-11-10T17:46'}
+  kv_kib_per_token: 64.0            # = 4.00 MB per 64-token block (same architecture as -MTP4)
+  kv_source: 'engine "Model info set" line, 4.00 MB / 64-token block (quoted in BUG-1382 amendment, 2026-11-10)'
   why: the same checkpoint WITHOUT mtp.* weights; kept as the control, not as a production brain
   roles: []
   min_ctx:
@@ -340,6 +356,8 @@ candidates:
   kind: moe
   moe_active_fraction: 0.086
   served_ctx: {tokens: 262144, artifact_ctx: 262144, measured_at: '2026-11-10T17:46'}
+  kv_kib_per_token: 20.0            # = 1.25 MB per 64-token block
+  kv_source: 'engine "Model info set" line, 1.25 MB / 64-token block (quoted in BUG-1382 amendment, 2026-11-10)'
   why: '35B total / ~3B active MoE, 262144 canonical ctx. MEASURED 2026-10-30 WITH
     verifier.thinking_off_models applied: R5 review gate PASS acc=0.9583 margin=+0.4583
     false_approve=0.0 unparsed=0 (gpt-oss acc=0.875 unparsed=0 on the IDENTIFIED cell - the 0.9167/0.0000
@@ -368,6 +386,8 @@ candidates:
   kind: moe
   moe_active_fraction: 0.086
   served_ctx: {tokens: 262144, artifact_ctx: 262144, measured_at: '2026-11-10T17:46'}
+  kv_kib_per_token: 20.0            # = 1.25 MB per 64-token block; MEASURED against its own load
+  kv_source: 'engine "Model info set: 40 layers (10 KVCache), 2 KV heads, 16 Q heads, 256 head_dim ... 1.25 MB / 64-token block" (server.log, 2026-11-11); the same 20 KB/token predicts the +2.50 GB the engine RESERVED for 135,309 tokens to within 3% (BUG-1382)'
   why: "'35B total / ~3B active MoE, 262144 canonical ctx, 6.46 GiB cheaper than its 6-bit sibling. SPEED, measured 2026-10-31 under the seat fixture echo-v1: decode 55.48 tok/s, prefill 356.55 tok/s, median of n=3 cold-prompt readings, against 43.15 / 348.16 tok/s (n=3) for Qwen3.6-35B-A3B-6bit on the SAME instrument \u2014 28.57% decode. GATES, both already run ON THIS ARTIFACT (not inherited from the sibling): plan_quality PASS acc=0.875 margin=+0.375 false_approve=0.0 n=24 (instrument NOT RECORDED \u2014 the 2026-10-30 row predates the stamp); r5_review PASS acc=0.875 margin=+0.375 false_approve=0.0417 (ceiling 0.1) n=24 \u2014 the plain review SEAT is nonetheless BARRED by lineage (generator Qwen3-Coder, BUG-1116/D-3176), a policy bar on top of a mechanical pass. AGAINST ITS SIBLING ON PLAN: 0.875 vs 0.9167 (n=24) \u2014 LOWER by 0.0417 inside the same pass band, which is the number to read before adopting it as the planner: the resolver ranks gate PASSERS by SPEED, so an accuracy trade inside the pass band is invisible to the ranking. THIS ROW REPLACES A WITHDRAWN VERDICT: the earlier rejection rested on 'decode 13.8/12.75/53.04/13.19, ~2x wall time', and three of those four rows were taken while a second probe overlapped (engine log 16:17:06 / 16:17:08, completions 2.4 s apart inside 15.79/18.19 s generations), so the server's generation bucket carried a neighbour's work \u2014 the BUG-1143 limb (a) defect, withdrawn in BUG-1143 / D-3276. CORRECTION OF THIS ROW (mint-time, kept rather than tidied): it first declared that no gate had ever been run on this artifact. That was FALSE \u2014 I counted the LINES naming it in the benches (1) instead of the receipt's own n (24). The sentence above is the reading. Owner word 2026-10-31: 'add oQ4e-mtp as candidate'."
   roles: [brain, plan, analyze]
   min_ctx: {brain: 32768, review: 32768, code: 32768, plan: 131072, analyze: 131072, classify: 8192}
@@ -380,6 +400,8 @@ candidates:
   #: `HTTP 400: Prompt is too long: 32866 tokens > 32768 maximum context length` (2026-11-10), and whose
   #: namespaced twin accepted a 50,179-token prompt. Its `analyze` candidacy is REFUSED by this grant.
   served_ctx: {tokens: 32768, artifact_ctx: 131072, measured_at: '2026-11-10T17:46'}
+  kv_kib_per_token: 24.0            # = 1.50 MB per 64-token block
+  kv_source: 'engine "Model info set: 24 layers (12 KVCache, rotating 12x@128), 8 KV heads, 64 Q heads, 64 head_dim ... 1.50 MB / 64-token block" (server.log, 2026-11-11). THE 12-OF-24 IS THE POINT: config.json declares 24 layers, so a config-only derivation would DOUBLE this figure'
   why: MoE ~3.6B active of 20.9B; the only model that has PASSED the R5 verdict gate (false_approve 0.0)
   roles:
   - brain

@@ -1910,3 +1910,26 @@ mutations:
       byte copy) while the bytes presented as STAGED are not, so the refusal can only come from reading the index.
       That is the property a future refactor is most likely to lose (a "simplification" to write_guard.style_faults
       would read the worktree, pass, and reopen this bug one layer over) and the only one no green run can notice.
+
+  #: BUG-1385 (added 2026-11-11). The tier guard's residency test has ONE decisive line, and every positive control
+  #: survives it being neutered: a table where every holder FITS still satisfies "no verdict contradicts its own
+  #: margin", still prices weights + KV, and still leaves the tier buildable. So the oracle must be the control that
+  #: asserts a REFUSAL at the budget the bug measured (26.6 GiB prefill-safe) and asserts WHICH holder it refuses.
+  #: The mutation removes the comparison, not the arithmetic: `elif False` turns the comparison into a constant, so a
+  #: green run afterwards is the signature of a guard that has stopped deciding anything.
+  - id: the_residency_comparison_is_load_bearing
+    subject: tools/eval_suites.py
+    op: replace
+    find: '        elif total_gib > usable:'
+    replace: '        elif False:  # MUTATION (D-2676): the residency comparison stops deciding anything'
+    runner: tools/eval_suites.py
+    runner_args: [--selftest]
+    expect: red
+    mutated_rc: 1
+    marker: '  FAIL  at the MEASURED 26.6 GiB prefill-safe budget exactly ONE holder is REFUSED, and it is the one the bug measured'
+    why: >-
+      BUG-1385. The tier guard tested the GRANT and not the RESIDENCY, so it admitted Qwen3.6-35B-A3B-6bit - 27.07
+      GiB of measured on-disk weights plus 2.58 GiB of KV at the deep tier, 3.05 GiB over the machine's own 26.6 GiB
+      prefill-safe budget - and an admitted holder that does not fit does not refuse cleanly: it evicts the pool, runs
+      a ~27-minute exclusive prefill, and cancels (BUG-1382's own log). The property a future edit is most likely to
+      lose is that the comparison DECIDES, so the mutation makes it constant and the control's refusal must vanish.

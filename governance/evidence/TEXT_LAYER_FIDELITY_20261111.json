@@ -1,0 +1,2061 @@
+{
+ "act": "THE TEXT-LAYER FIDELITY READING",
+ "authority": "BUG-1409",
+ "generated": "2026-11-11T22:38:23+00:00",
+ "method": "pdftotext -f 1 -l N over the declared window (stage0.text_layer.probe_pages=2, min_chars=100) and a 12-page window; every row of the population, no sample (D-3414)",
+ "declared_window": {
+  "probe_pages": 2,
+  "min_chars": 100
+ },
+ "counts": {
+  "REFUSED-NAME | no_text_in_12_pages": 30,
+  "REFUSED-NAME | text_PAST_the_declared_window": 56,
+  "REFUSED-NAME | text_on_the_declared_window": 66,
+  "duplicate_of_admitted | text_on_the_declared_window": 13,
+  "skipped | no_text_in_12_pages": 45,
+  "skipped | text_PAST_the_declared_window": 42,
+  "skipped | text_on_the_declared_window": 3
+ },
+ "rows": [
+  {
+   "rel": "books/pdf/DOMAIN 1 Substrate — Mind, Math, Meaning/cognition+perception/53481411-De-Re-Metallica-1556-Agricola.pdf",
+   "kind": "pdf",
+   "receipt_state": "skipped",
+   "chars_pages_1_2": 38,
+   "chars_pages_1_12": 7217,
+   "verdict": "text_PAST_the_declared_window"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 1 Substrate — Mind, Math, Meaning/cognition+perception/GodMan_10236902.pdf",
+   "kind": "pdf",
+   "receipt_state": "skipped",
+   "chars_pages_1_2": 0,
+   "chars_pages_1_12": 10392,
+   "verdict": "text_PAST_the_declared_window"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 1 Substrate — Mind, Math, Meaning/cognition+perception/communication-design-principles-methods-and-practice.pdf",
+   "kind": "pdf",
+   "receipt_state": "skipped",
+   "chars_pages_1_2": 73,
+   "chars_pages_1_12": 3936,
+   "verdict": "text_PAST_the_declared_window"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 1 Substrate — Mind, Math, Meaning/cognition+perception/godmanwordmadefl00carerich.pdf",
+   "kind": "pdf",
+   "receipt_state": "skipped",
+   "chars_pages_1_2": 7,
+   "chars_pages_1_12": 2461,
+   "verdict": "text_PAST_the_declared_window"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 1 Substrate — Mind, Math, Meaning/semiotics+meaning/Peirce-C-S-Logic-Semiotic.pdf",
+   "kind": "pdf",
+   "receipt_state": "skipped",
+   "chars_pages_1_2": 0,
+   "chars_pages_1_12": 0,
+   "verdict": "no_text_in_12_pages"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 1 Substrate — Mind, Math, Meaning/semiotics+meaning/robert c holub reception theory.pdf",
+   "kind": "pdf",
+   "receipt_state": "skipped",
+   "chars_pages_1_2": 16,
+   "chars_pages_1_12": 12860,
+   "verdict": "text_PAST_the_declared_window"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 2 Design/A_Dictionary_Of_Color_Combinations_Various2011.pdf",
+   "kind": "pdf",
+   "receipt_state": "skipped",
+   "chars_pages_1_2": 13,
+   "chars_pages_1_12": 5083,
+   "verdict": "text_PAST_the_declared_window"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 2 Design/Draplin Design Co. (Aaron James Draplin) (Z-Library).pdf",
+   "kind": "pdf",
+   "receipt_state": "skipped",
+   "chars_pages_1_2": 0,
+   "chars_pages_1_12": 7894,
+   "verdict": "text_PAST_the_declared_window"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 2 Design/On Tyranny, Graphic Edition (Timothy Snyder) (Z-Library).pdf",
+   "kind": "pdf",
+   "receipt_state": "skipped",
+   "chars_pages_1_2": 0,
+   "chars_pages_1_12": 14945,
+   "verdict": "text_PAST_the_declared_window"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 2 Design/communication+design/Blender_Pro_Tips_Modeling_and_Texturing_like_a_Professional_in_Blender.pdf",
+   "kind": "pdf",
+   "receipt_state": "skipped",
+   "chars_pages_1_2": 67,
+   "chars_pages_1_12": 7813,
+   "verdict": "text_PAST_the_declared_window"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 2 Design/communication+design/Challenge3 - AdvancedKeying.pdf",
+   "kind": "pdf",
+   "receipt_state": "skipped",
+   "chars_pages_1_2": 0,
+   "chars_pages_1_12": 0,
+   "verdict": "no_text_in_12_pages"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 2 Design/communication+design/Closing the Loop Systems Thinking for Designers (Sheryl Cababa) (Z-Library).pdf",
+   "kind": "pdf",
+   "receipt_state": "skipped",
+   "chars_pages_1_2": 78,
+   "chars_pages_1_12": 10872,
+   "verdict": "text_PAST_the_declared_window"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 2 Design/communication+design/Info_We_Trust_How_to_Inspire_the_World_with_Data.pdf",
+   "kind": "pdf",
+   "receipt_state": "skipped",
+   "chars_pages_1_2": 66,
+   "chars_pages_1_12": 5353,
+   "verdict": "text_PAST_the_declared_window"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 2 Design/communication+design/The Psychology Behind Design.pdf",
+   "kind": "pdf",
+   "receipt_state": "skipped",
+   "chars_pages_1_2": 0,
+   "chars_pages_1_12": 0,
+   "verdict": "no_text_in_12_pages"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 2 Design/communication+design/Visualizing Financial Data_Julie Rodriguez, Piotr Kaczmarek_liber3.pdf",
+   "kind": "pdf",
+   "receipt_state": "skipped",
+   "chars_pages_1_2": 0,
+   "chars_pages_1_12": 10500,
+   "verdict": "text_PAST_the_declared_window"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 2 Design/communication+design/_Principles of three dimensional design._Wucius Wong_liber3.pdf",
+   "kind": "pdf",
+   "receipt_state": "skipped",
+   "chars_pages_1_2": 54,
+   "chars_pages_1_12": 13407,
+   "verdict": "text_PAST_the_declared_window"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 2 Design/communication+design/_principles-of-two-dimensional-design-by-wucius-wong_compress.pdf",
+   "kind": "pdf",
+   "receipt_state": "skipped",
+   "chars_pages_1_2": 0,
+   "chars_pages_1_12": 0,
+   "verdict": "no_text_in_12_pages"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 2 Design/practice+process/How to Use Graphic Design to Sell Things, Explain Things, Make Things Look Better, Make People Laugh, Make People Cry, and… (Michael Bierut).pdf",
+   "kind": "pdf",
+   "receipt_state": "skipped",
+   "chars_pages_1_2": 6,
+   "chars_pages_1_12": 18685,
+   "verdict": "text_PAST_the_declared_window"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 2 Design/practice+process/The Rules We Break Lessons in Play, Thinking, and Design (Eric Zimmerman) (Z-Library).pdf",
+   "kind": "pdf",
+   "receipt_state": "skipped",
+   "chars_pages_1_2": 0,
+   "chars_pages_1_12": 7098,
+   "verdict": "text_PAST_the_declared_window"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 2 Design/practice+process/The_Creative_Act_A_Way_of_Being_Rick_Rubin_2023_Penguin_Publishing.pdf",
+   "kind": "pdf",
+   "receipt_state": "skipped",
+   "chars_pages_1_2": 0,
+   "chars_pages_1_12": 4903,
+   "verdict": "text_PAST_the_declared_window"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 2 Design/visual+fundamentals/ saul bass.pdf",
+   "kind": "pdf",
+   "receipt_state": "skipped",
+   "chars_pages_1_2": 9,
+   "chars_pages_1_12": 14653,
+   "verdict": "text_PAST_the_declared_window"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 2 Design/visual+fundamentals/**Bringhurst, Robert - The Elements of Typographic Style.pdf",
+   "kind": "pdf",
+   "receipt_state": "skipped",
+   "chars_pages_1_2": 0,
+   "chars_pages_1_12": 11279,
+   "verdict": "text_PAST_the_declared_window"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 2 Design/visual+fundamentals/Designing Type_Karen Cheng_liber3.pdf",
+   "kind": "pdf",
+   "receipt_state": "skipped",
+   "chars_pages_1_2": 34,
+   "chars_pages_1_12": 13300,
+   "verdict": "text_PAST_the_declared_window"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 2 Design/visual+fundamentals/Grid Systems in Graphic Design Raster Systeme Fur Die Visuele Gestaltung (German and English Edition)_Josef Muller-Brockmann_liber3.pdf",
+   "kind": "pdf",
+   "receipt_state": "skipped",
+   "chars_pages_1_2": 0,
+   "chars_pages_1_12": 0,
+   "verdict": "no_text_in_12_pages"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 2 Design/visual+fundamentals/How to create typefaces from sketch to screen (Cristóbal Henestrosa Matus, José Scaglione) (Z-Library).pdf",
+   "kind": "pdf",
+   "receipt_state": "skipped",
+   "chars_pages_1_2": 0,
+   "chars_pages_1_12": 0,
+   "verdict": "no_text_in_12_pages"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 2 Design/visual+fundamentals/Manovich-Lev_The_Language_of_the_New_Media.pdf",
+   "kind": "pdf",
+   "receipt_state": "skipped",
+   "chars_pages_1_2": 0,
+   "chars_pages_1_12": 0,
+   "verdict": "no_text_in_12_pages"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 2 Design/visual+fundamentals/The Art of Color Scripting.pdf",
+   "kind": "pdf",
+   "receipt_state": "skipped",
+   "chars_pages_1_2": 0,
+   "chars_pages_1_12": 0,
+   "verdict": "no_text_in_12_pages"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 3 Art + Computational Media/FABE, M (2004) CLOSELY WATCHED FILMS- AN INTRODUCTION TO THE ART OF NARRATIVE FILM TECHNIQue.pdf",
+   "kind": "pdf",
+   "receipt_state": "skipped",
+   "chars_pages_1_2": 21,
+   "chars_pages_1_12": 6917,
+   "verdict": "text_PAST_the_declared_window"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 3 Art + Computational Media/generative+art+creative+coding/Art_Fundamentals_2nd_edition_Light,_shape,_color,_3DTotal_Publishing.pdf",
+   "kind": "pdf",
+   "receipt_state": "skipped",
+   "chars_pages_1_2": 0,
+   "chars_pages_1_12": 0,
+   "verdict": "no_text_in_12_pages"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 3 Art + Computational Media/glitch+media+art/Animal Painting and Anatomy (Frank Calderon) (Z-Library).pdf",
+   "kind": "pdf",
+   "receipt_state": "skipped",
+   "chars_pages_1_2": 0,
+   "chars_pages_1_12": 0,
+   "verdict": "no_text_in_12_pages"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 3 Art + Computational Media/glitch+media+art/Charles_Bargue_Drawing_Course_text.pdf",
+   "kind": "pdf",
+   "receipt_state": "skipped",
+   "chars_pages_1_2": 95,
+   "chars_pages_1_12": 28009,
+   "verdict": "text_PAST_the_declared_window"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 3 Art + Computational Media/glitch+media+art/Color and Light - James Gurney.pdf",
+   "kind": "pdf",
+   "receipt_state": "skipped",
+   "chars_pages_1_2": 0,
+   "chars_pages_1_12": 0,
+   "verdict": "no_text_in_12_pages"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 3 Art + Computational Media/glitch+media+art/Constructive Anatomy.pdf",
+   "kind": "pdf",
+   "receipt_state": "skipped",
+   "chars_pages_1_2": 81,
+   "chars_pages_1_12": 1594,
+   "verdict": "text_PAST_the_declared_window"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 3 Art + Computational Media/glitch+media+art/Draw 50 Animals ( PDFDrive.com ).pdf",
+   "kind": "pdf",
+   "receipt_state": "skipped",
+   "chars_pages_1_2": 0,
+   "chars_pages_1_12": 0,
+   "verdict": "no_text_in_12_pages"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 3 Art + Computational Media/glitch+media+art/FORCE - Drawing Human Anatomy - 1E (2016).pdf",
+   "kind": "pdf",
+   "receipt_state": "skipped",
+   "chars_pages_1_2": 21,
+   "chars_pages_1_12": 5437,
+   "verdict": "text_PAST_the_declared_window"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 3 Art + Computational Media/glitch+media+art/Gary Faigin - The Artist's Complete Guide To Facial Expression.pdf",
+   "kind": "pdf",
+   "receipt_state": "skipped",
+   "chars_pages_1_2": 0,
+   "chars_pages_1_12": 0,
+   "verdict": "no_text_in_12_pages"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 3 Art + Computational Media/glitch+media+art/How to Draw Cars the Hot Wheels Way (Scott Robertson) (Z-Library).pdf",
+   "kind": "pdf",
+   "receipt_state": "skipped",
+   "chars_pages_1_2": 0,
+   "chars_pages_1_12": 0,
+   "verdict": "no_text_in_12_pages"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 3 Art + Computational Media/glitch+media+art/Justin_R_Martin_Poses_For_Artists_Original_Character_Workbook_Volume.pdf",
+   "kind": "pdf",
+   "receipt_state": "skipped",
+   "chars_pages_1_2": 0,
+   "chars_pages_1_12": 0,
+   "verdict": "no_text_in_12_pages"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 3 Art + Computational Media/glitch+media+art/Perspective  - Drawing Perspective Made Easy.pdf",
+   "kind": "pdf",
+   "receipt_state": "skipped",
+   "chars_pages_1_2": 0,
+   "chars_pages_1_12": 0,
+   "verdict": "no_text_in_12_pages"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 3 Art + Computational Media/glitch+media+art/Perspective_Drawing_Handbook-JosephDAmelio.pdf",
+   "kind": "pdf",
+   "receipt_state": "skipped",
+   "chars_pages_1_2": 0,
+   "chars_pages_1_12": 0,
+   "verdict": "no_text_in_12_pages"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 3 Art + Computational Media/glitch+media+art/Sample_Draw_and_animate_your_manga_characters_The_Complete_Guide.pdf",
+   "kind": "pdf",
+   "receipt_state": "skipped",
+   "chars_pages_1_2": 0,
+   "chars_pages_1_12": 9753,
+   "verdict": "text_PAST_the_declared_window"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 3 Art + Computational Media/glitch+media+art/Sketching for the Absolute Beginner.pdf",
+   "kind": "pdf",
+   "receipt_state": "skipped",
+   "chars_pages_1_2": 0,
+   "chars_pages_1_12": 0,
+   "verdict": "no_text_in_12_pages"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 3 Art + Computational Media/glitch+media+art/[Mike_Mattesi]_Force_Dynamic_Life_Drawing_for_Ani(b-ok.org).pdf",
+   "kind": "pdf",
+   "receipt_state": "skipped",
+   "chars_pages_1_2": 5,
+   "chars_pages_1_12": 11076,
+   "verdict": "text_PAST_the_declared_window"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 3 Art + Computational Media/glitch+media+art/[Mike_Mattesi]_Force_The_Key_to_Capturing_Life_Th(b-ok.org).pdf",
+   "kind": "pdf",
+   "receipt_state": "skipped",
+   "chars_pages_1_2": 0,
+   "chars_pages_1_12": 0,
+   "verdict": "no_text_in_12_pages"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 3 Art + Computational Media/glitch+media+art/[Walter_Foster_Creative_Team,_Walter_Foster_Publis(b-ok.xyz).pdf",
+   "kind": "pdf",
+   "receipt_state": "skipped",
+   "chars_pages_1_2": 0,
+   "chars_pages_1_12": 0,
+   "verdict": "no_text_in_12_pages"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 3 Art + Computational Media/glitch+media+art/how to draw locomotives.pdf",
+   "kind": "pdf",
+   "receipt_state": "skipped",
+   "chars_pages_1_2": 66,
+   "chars_pages_1_12": 5302,
+   "verdict": "text_PAST_the_declared_window"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 3 Art + Computational Media/glitch+media+art/the-natural-way-to-draw-kimon-nicolaides.pdf",
+   "kind": "pdf",
+   "receipt_state": "skipped",
+   "chars_pages_1_2": 0,
+   "chars_pages_1_12": 0,
+   "verdict": "no_text_in_12_pages"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 3 Art + Computational Media/glitch+media+art/yanBOOK.pdf",
+   "kind": "pdf",
+   "receipt_state": "skipped",
+   "chars_pages_1_2": 0,
+   "chars_pages_1_12": 0,
+   "verdict": "no_text_in_12_pages"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 4 Business/Business guide.pdf",
+   "kind": "pdf",
+   "receipt_state": "skipped",
+   "chars_pages_1_2": 0,
+   "chars_pages_1_12": 0,
+   "verdict": "no_text_in_12_pages"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 4 Business/organizations+leadership/100M Offers How To Make Offers So Good People Feel Stupid Saying No (Alex Hormozi) (Z-Library).pdf",
+   "kind": "pdf",
+   "receipt_state": "skipped",
+   "chars_pages_1_2": 102,
+   "chars_pages_1_12": 102,
+   "verdict": "text_on_the_declared_window"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 4 Business/practice+economics/Made by James (James Martin  Made by James) (Z-Library).pdf",
+   "kind": "pdf",
+   "receipt_state": "skipped",
+   "chars_pages_1_2": 0,
+   "chars_pages_1_12": 6156,
+   "verdict": "text_PAST_the_declared_window"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 4 Business/practice+economics/Shaughnessy, Adrian - How to be a Graphic Designer without Losing your Soul 150dpi.pdf",
+   "kind": "pdf",
+   "receipt_state": "skipped",
+   "chars_pages_1_2": 0,
+   "chars_pages_1_12": 0,
+   "verdict": "no_text_in_12_pages"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 5 Personal Practice/habits+behavior+change/Behavior Operations Manual (Chase Hughes) (Z-Library).pdf",
+   "kind": "pdf",
+   "receipt_state": "skipped",
+   "chars_pages_1_2": 0,
+   "chars_pages_1_12": 0,
+   "verdict": "no_text_in_12_pages"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 5 Personal Practice/habits+behavior+change/The Behavior Operations Manual Neuro-Cognitive Intelligence (Chase Hughes) (Z-Library).pdf",
+   "kind": "pdf",
+   "receipt_state": "skipped",
+   "chars_pages_1_2": 0,
+   "chars_pages_1_12": 0,
+   "verdict": "no_text_in_12_pages"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 5 Personal Practice/mood+therapy/Cosmic Trigger The Final Secret of the Illuminati (Robert Anton Wilson) (Z-Library).pdf",
+   "kind": "pdf",
+   "receipt_state": "skipped",
+   "chars_pages_1_2": 0,
+   "chars_pages_1_12": 8166,
+   "verdict": "text_PAST_the_declared_window"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 5 Personal Practice/mood+therapy/Men's Sexual Health - Fitness for Satisfying Sex By Barry W. McCarthy.pdf",
+   "kind": "pdf",
+   "receipt_state": "skipped",
+   "chars_pages_1_2": 60,
+   "chars_pages_1_12": 5561,
+   "verdict": "text_PAST_the_declared_window"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 5 Personal Practice/mood+therapy/Quantum Psychology (Robert Anton Wilson) (Z-Library).pdf",
+   "kind": "pdf",
+   "receipt_state": "skipped",
+   "chars_pages_1_2": 0,
+   "chars_pages_1_12": 0,
+   "verdict": "no_text_in_12_pages"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 5 Personal Practice/productivity+execution/'Make Electronics by Charles Platt.pdf.pdf'.pdf",
+   "kind": "pdf",
+   "receipt_state": "skipped",
+   "chars_pages_1_2": 58,
+   "chars_pages_1_12": 13638,
+   "verdict": "text_PAST_the_declared_window"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 5 Personal Practice/productivity+execution/Atomic_Habits_Tiny_Changes,_Remarkable_Results_James_Clear_PDF.pdf",
+   "kind": "pdf",
+   "receipt_state": "skipped",
+   "chars_pages_1_2": 0,
+   "chars_pages_1_12": 13253,
+   "verdict": "text_PAST_the_declared_window"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 5 Personal Practice/productivity+execution/Circuit-bending build your own alien instruments (Reed Ghazala) (Z-Library).pdf",
+   "kind": "pdf",
+   "receipt_state": "skipped",
+   "chars_pages_1_2": 62,
+   "chars_pages_1_12": 10495,
+   "verdict": "text_PAST_the_declared_window"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 5 Personal Practice/productivity+execution/Encyclopedia of Electronic Components Volume 1.pdf",
+   "kind": "pdf",
+   "receipt_state": "skipped",
+   "chars_pages_1_2": 39,
+   "chars_pages_1_12": 29469,
+   "verdict": "text_PAST_the_declared_window"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 5 Personal Practice/productivity+execution/Sansui-AV-77-Service-Manual.pdf",
+   "kind": "pdf",
+   "receipt_state": "skipped",
+   "chars_pages_1_2": 0,
+   "chars_pages_1_12": 0,
+   "verdict": "no_text_in_12_pages"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 5 Personal Practice/productivity+execution/What's_Your_Dream_Find_Your_Passion,_Love_Your_Work_and_Build_a.pdf",
+   "kind": "pdf",
+   "receipt_state": "skipped",
+   "chars_pages_1_2": 0,
+   "chars_pages_1_12": 9579,
+   "verdict": "text_PAST_the_declared_window"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 5 Personal Practice/productivity+execution/kupdf.com_how-to-test-almost-everything-electronic-3rd-ed.pdf",
+   "kind": "pdf",
+   "receipt_state": "skipped",
+   "chars_pages_1_2": 0,
+   "chars_pages_1_12": 0,
+   "verdict": "no_text_in_12_pages"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 5 Personal Practice/productivity+execution/oreilly-make-more-electronics-2014.pdf",
+   "kind": "pdf",
+   "receipt_state": "skipped",
+   "chars_pages_1_2": 36,
+   "chars_pages_1_12": 13571,
+   "verdict": "text_PAST_the_declared_window"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 5 Personal Practice/productivity+execution/the-orgone-accumulator-handbook.pdf",
+   "kind": "pdf",
+   "receipt_state": "skipped",
+   "chars_pages_1_2": 0,
+   "chars_pages_1_12": 0,
+   "verdict": "no_text_in_12_pages"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 6 AI + Computing/210912-LB-Network-Map.pdf",
+   "kind": "pdf",
+   "receipt_state": "skipped",
+   "chars_pages_1_2": 87,
+   "chars_pages_1_12": 87,
+   "verdict": "no_text_in_12_pages"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 6 AI + Computing/programming/Designing_the_Internet_of_Things.pdf",
+   "kind": "pdf",
+   "receipt_state": "skipped",
+   "chars_pages_1_2": 0,
+   "chars_pages_1_12": 13501,
+   "verdict": "text_PAST_the_declared_window"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 6 AI + Computing/programming/KRUMM, J. (2009) UBIQUITOUS COMPUTING FUNDAMENTALS- CRC PRESS, 1st ed. .pdf",
+   "kind": "pdf",
+   "receipt_state": "skipped",
+   "chars_pages_1_2": 33,
+   "chars_pages_1_12": 9759,
+   "verdict": "text_PAST_the_declared_window"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 6 AI + Computing/programming/Processing- A Programming Handbook for Visual Designers and Artists, 2 edition.pdf",
+   "kind": "pdf",
+   "receipt_state": "skipped",
+   "chars_pages_1_2": 39,
+   "chars_pages_1_12": 207,
+   "verdict": "text_PAST_the_declared_window"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 6 AI + Computing/programming/SkienaTheAlgorithmDesignManual.pdf",
+   "kind": "pdf",
+   "receipt_state": "skipped",
+   "chars_pages_1_2": 110,
+   "chars_pages_1_12": 110,
+   "verdict": "text_on_the_declared_window"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 6 AI + Computing/programming/[Matt_Pearson]_Generative_Art(BookFi.org).pdf",
+   "kind": "pdf",
+   "receipt_state": "skipped",
+   "chars_pages_1_2": 113,
+   "chars_pages_1_12": 113,
+   "verdict": "text_on_the_declared_window"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 6 AI + Computing/programming/_OceanofPDF.com_clean-code.pdf",
+   "kind": "pdf",
+   "receipt_state": "skipped",
+   "chars_pages_1_2": 51,
+   "chars_pages_1_12": 20230,
+   "verdict": "text_PAST_the_declared_window"
+  },
+  {
+   "rel": "journals_notes/DOMAIN 1 Substrate — Mind, Math, Meaning/semiotics/kupdf.net_semiotics.pdf",
+   "kind": "pdf",
+   "receipt_state": "skipped",
+   "chars_pages_1_2": 40,
+   "chars_pages_1_12": 87,
+   "verdict": "no_text_in_12_pages"
+  },
+  {
+   "rel": "journals_notes/DOMAIN 2 Design/Typography/ThePrinciplesoftheNewTypography.pdf",
+   "kind": "pdf",
+   "receipt_state": "skipped",
+   "chars_pages_1_2": 0,
+   "chars_pages_1_12": 0,
+   "verdict": "no_text_in_12_pages"
+  },
+  {
+   "rel": "journals_notes/DOMAIN 2 Design/design-notes/pdf/Sound design/Acustic.pdf",
+   "kind": "pdf",
+   "receipt_state": "skipped",
+   "chars_pages_1_2": 0,
+   "chars_pages_1_12": 0,
+   "verdict": "no_text_in_12_pages"
+  },
+  {
+   "rel": "journals_notes/DOMAIN 2 Design/design-notes/pdf/Sound design/Automation.pdf",
+   "kind": "pdf",
+   "receipt_state": "skipped",
+   "chars_pages_1_2": 0,
+   "chars_pages_1_12": 0,
+   "verdict": "no_text_in_12_pages"
+  },
+  {
+   "rel": "journals_notes/DOMAIN 2 Design/design-notes/pdf/Sound design/Editing.pdf",
+   "kind": "pdf",
+   "receipt_state": "skipped",
+   "chars_pages_1_2": 0,
+   "chars_pages_1_12": 0,
+   "verdict": "no_text_in_12_pages"
+  },
+  {
+   "rel": "journals_notes/DOMAIN 2 Design/design-notes/pdf/Sound design/Kerdesek.pdf",
+   "kind": "pdf",
+   "receipt_state": "skipped",
+   "chars_pages_1_2": 0,
+   "chars_pages_1_12": 0,
+   "verdict": "no_text_in_12_pages"
+  },
+  {
+   "rel": "journals_notes/DOMAIN 2 Design/design-notes/pdf/Sound design/Mastering.pdf",
+   "kind": "pdf",
+   "receipt_state": "skipped",
+   "chars_pages_1_2": 0,
+   "chars_pages_1_12": 0,
+   "verdict": "no_text_in_12_pages"
+  },
+  {
+   "rel": "journals_notes/DOMAIN 2 Design/design-notes/pdf/Sound design/Mixing.pdf",
+   "kind": "pdf",
+   "receipt_state": "skipped",
+   "chars_pages_1_2": 0,
+   "chars_pages_1_12": 0,
+   "verdict": "no_text_in_12_pages"
+  },
+  {
+   "rel": "journals_notes/DOMAIN 2 Design/design-notes/pdf/Sound design/Notebook7.pdf",
+   "kind": "pdf",
+   "receipt_state": "skipped",
+   "chars_pages_1_2": 0,
+   "chars_pages_1_12": 0,
+   "verdict": "no_text_in_12_pages"
+  },
+  {
+   "rel": "journals_notes/DOMAIN 2 Design/design-notes/pdf/Sound design/Notebook8.pdf",
+   "kind": "pdf",
+   "receipt_state": "skipped",
+   "chars_pages_1_2": 0,
+   "chars_pages_1_12": 0,
+   "verdict": "no_text_in_12_pages"
+  },
+  {
+   "rel": "journals_notes/DOMAIN 2 Design/design-notes/pdf/Sound design/Notebook9.pdf",
+   "kind": "pdf",
+   "receipt_state": "skipped",
+   "chars_pages_1_2": 0,
+   "chars_pages_1_12": 0,
+   "verdict": "no_text_in_12_pages"
+  },
+  {
+   "rel": "journals_notes/DOMAIN 2 Design/design-notes/pdf/Sound design/Signal processing.pdf",
+   "kind": "pdf",
+   "receipt_state": "skipped",
+   "chars_pages_1_2": 0,
+   "chars_pages_1_12": 0,
+   "verdict": "no_text_in_12_pages"
+  },
+  {
+   "rel": "journals_notes/DOMAIN 4 Business/business-notes/Educational Material/Resource Library/People/Cap Table/Cap-Table.pdf",
+   "kind": "pdf",
+   "receipt_state": "duplicate_of_admitted",
+   "chars_pages_1_2": 2513,
+   "chars_pages_1_12": 2513,
+   "verdict": "text_on_the_declared_window"
+  },
+  {
+   "rel": "journals_notes/DOMAIN 4 Business/business-notes/Educational Material/[Michael Janda] The Ultimate Freelance Course by Michael Janda/2 Selling Creative Services/Module 03- Capabilities Decks/M03L03-CAPABILITIES-AGENCY-OVERVIEW-JANDA-V1 Folder/CAPABILITIES-AGENCY-OVERVIEW-JANDA-V1 Folder/CAPABILITIES-AGENCY-OVERVIEW-JANDA-V1.pdf",
+   "kind": "pdf",
+   "receipt_state": "duplicate_of_admitted",
+   "chars_pages_1_2": 1127,
+   "chars_pages_1_12": 1127,
+   "verdict": "text_on_the_declared_window"
+  },
+  {
+   "rel": "journals_notes/DOMAIN 4 Business/business-notes/Educational Material/[Michael Janda] The Ultimate Freelance Course by Michael Janda/2 Selling Creative Services/Module 03- Capabilities Decks/M03L04-CAPABILITIES-LOGODESIGN-JANDA-V1 Folder/CAPABILITIES-LOGODESIGN-JANDA-V1 Folder/CAPABILITIES-LOGODESIGN-JANDA-V1.pdf",
+   "kind": "pdf",
+   "receipt_state": "duplicate_of_admitted",
+   "chars_pages_1_2": 1531,
+   "chars_pages_1_12": 1531,
+   "verdict": "text_on_the_declared_window"
+  },
+  {
+   "rel": "journals_notes/DOMAIN 4 Business/business-notes/Educational Material/[Michael Janda] The Ultimate Freelance Course by Michael Janda/2 Selling Creative Services/Module 03- Capabilities Decks/M03L05-CAPABILITIES-PRINT-JANDA-V1 Folder/CAPABILITIES-PRINT-JANDA-V1 Folder/CAPABILITIES-PRINT-JANDA-V1.pdf",
+   "kind": "pdf",
+   "receipt_state": "duplicate_of_admitted",
+   "chars_pages_1_2": 1545,
+   "chars_pages_1_12": 1545,
+   "verdict": "text_on_the_declared_window"
+  },
+  {
+   "rel": "journals_notes/DOMAIN 4 Business/business-notes/Educational Material/[Michael Janda] The Ultimate Freelance Course by Michael Janda/2 Selling Creative Services/Module 03- Capabilities Decks/M03L06-CAPABILITIES-WEBSITE-JANDA-V1 Folder/CAPABILITIES-WEBSITE-JANDA-V1 Folder/CAPABILITIES-WEBSITE-JANDA-V1.pdf",
+   "kind": "pdf",
+   "receipt_state": "duplicate_of_admitted",
+   "chars_pages_1_2": 1466,
+   "chars_pages_1_12": 1466,
+   "verdict": "text_on_the_declared_window"
+  },
+  {
+   "rel": "journals_notes/DOMAIN 4 Business/business-notes/Educational Material/[Michael Janda] The Ultimate Freelance Course by Michael Janda/2 Selling Creative Services/Module 03- Capabilities Decks/M03L07-CAPABILITIES-GENERIC-JANDA-V1 Folder/CAPABILITIES-GENERIC-JANDA-V1 Folder/CAPABILITIES-GENERIC-JANDA-V1.pdf",
+   "kind": "pdf",
+   "receipt_state": "duplicate_of_admitted",
+   "chars_pages_1_2": 1710,
+   "chars_pages_1_12": 1710,
+   "verdict": "text_on_the_declared_window"
+  },
+  {
+   "rel": "journals_notes/DOMAIN 4 Business/business-notes/Educational Material/[Michael Janda] The Ultimate Freelance Course by Michael Janda/2 Selling Creative Services/Module 03- Capabilities Decks/M03L08-CASESTUDY-TROPOLIS-JANDA-V1 Folder/CASESTUDY-TROPOLIS-JANDA-V1 Folder/CASESTUDY-TROPOLIS-JANDA-V1.pdf",
+   "kind": "pdf",
+   "receipt_state": "duplicate_of_admitted",
+   "chars_pages_1_2": 678,
+   "chars_pages_1_12": 678,
+   "verdict": "text_on_the_declared_window"
+  },
+  {
+   "rel": "journals_notes/DOMAIN 4 Business/business-notes/Educational Material/[Michael Janda] The Ultimate Freelance Course by Michael Janda/2 Selling Creative Services/Module 03- Capabilities Decks/M03L09-CASESTUDY-GENERIC-JANDA-V1 Folder/CASESTUDY-GENERIC-JANDA-V1 Folder/CASESTUDY-GENERIC-JANDA-V1.pdf",
+   "kind": "pdf",
+   "receipt_state": "duplicate_of_admitted",
+   "chars_pages_1_2": 737,
+   "chars_pages_1_12": 737,
+   "verdict": "text_on_the_declared_window"
+  },
+  {
+   "rel": "journals_notes/DOMAIN 4 Business/business-notes/Educational Material/[Michael Janda] The Ultimate Freelance Course by Michael Janda/5 Project Management for Creatives/Module 05- Milestone Deliveries/DELIVERY-IDENTITY-JANDA-V1 Folder/DELIVERY-IDENTITY-JANDA-V1 Folder/DELIVERY-IDENTITY-JANDA-V1.pdf",
+   "kind": "pdf",
+   "receipt_state": "duplicate_of_admitted",
+   "chars_pages_1_2": 1308,
+   "chars_pages_1_12": 1308,
+   "verdict": "text_on_the_declared_window"
+  },
+  {
+   "rel": "journals_notes/DOMAIN 4 Business/business-notes/Educational Material/[Michael Janda] The Ultimate Freelance Course by Michael Janda/5 Project Management for Creatives/Module 05- Milestone Deliveries/DELIVERY-PRINT-JANDA-V1 Folder/DELIVERY-PRINT-JANDA-V1 Folder/DELIVERY-PRINT-JANDA-V1.pdf",
+   "kind": "pdf",
+   "receipt_state": "duplicate_of_admitted",
+   "chars_pages_1_2": 869,
+   "chars_pages_1_12": 869,
+   "verdict": "text_on_the_declared_window"
+  },
+  {
+   "rel": "journals_notes/DOMAIN 4 Business/business-notes/Educational Material/[Michael Janda] The Ultimate Freelance Course by Michael Janda/5 Project Management for Creatives/Module 05- Milestone Deliveries/DELIVERY-PROJECTTITLE-JANDA-V1.pdf",
+   "kind": "pdf",
+   "receipt_state": "duplicate_of_admitted",
+   "chars_pages_1_2": 134,
+   "chars_pages_1_12": 134,
+   "verdict": "text_on_the_declared_window"
+  },
+  {
+   "rel": "journals_notes/DOMAIN 4 Business/business-notes/Educational Material/[Michael Janda] The Ultimate Freelance Course by Michael Janda/5 Project Management for Creatives/Module 05- Milestone Deliveries/DELIVERY-WEBSITE-JANDA-V1 Folder/DELIVERY-WEBSITE-JANDA-V1 Folder/DELIVERY-WEBSITE-JANDA-V1.pdf",
+   "kind": "pdf",
+   "receipt_state": "duplicate_of_admitted",
+   "chars_pages_1_2": 1231,
+   "chars_pages_1_12": 1231,
+   "verdict": "text_on_the_declared_window"
+  },
+  {
+   "rel": "journals_notes/DOMAIN 4 Business/business-notes/pdf/SEO-for-Beginners.pdf",
+   "kind": "pdf",
+   "receipt_state": "skipped",
+   "chars_pages_1_2": 0,
+   "chars_pages_1_12": 3992,
+   "verdict": "text_PAST_the_declared_window"
+  },
+  {
+   "rel": "journals_notes/DOMAIN 4 Business/business-notes/pdf/business plan/Business guide.pdf",
+   "kind": "pdf",
+   "receipt_state": "skipped",
+   "chars_pages_1_2": 0,
+   "chars_pages_1_12": 0,
+   "verdict": "no_text_in_12_pages"
+  },
+  {
+   "rel": "journals_notes/DOMAIN 4 Business/reports/SEO-Trends-2021.pdf",
+   "kind": "pdf",
+   "receipt_state": "skipped",
+   "chars_pages_1_2": 0,
+   "chars_pages_1_12": 4121,
+   "verdict": "text_PAST_the_declared_window"
+  },
+  {
+   "rel": "journals_notes/DOMAIN 4 Business/reports/State of Independence 2021 Report.pdf",
+   "kind": "pdf",
+   "receipt_state": "skipped",
+   "chars_pages_1_2": 0,
+   "chars_pages_1_12": 0,
+   "verdict": "no_text_in_12_pages"
+  },
+  {
+   "rel": "journals_notes/DOMAIN 4 Business/reports/WEF_Future_of_Jobs_2020.pdf",
+   "kind": "pdf",
+   "receipt_state": "duplicate_of_admitted",
+   "chars_pages_1_2": 1383,
+   "chars_pages_1_12": 1383,
+   "verdict": "text_on_the_declared_window"
+  },
+  {
+   "rel": "journals_notes/DOMAIN 5 Personal Practice/hustle/Refund Bible 2023🧑🏽‍💻/Amazon Refund Sauce 🙎🏿‍♂️/AMAZON REFUND.pdf",
+   "kind": "pdf",
+   "receipt_state": "skipped",
+   "chars_pages_1_2": 86,
+   "chars_pages_1_12": 10801,
+   "verdict": "text_PAST_the_declared_window"
+  },
+  {
+   "rel": "books/pdf/AI for Creatives_ Unlocking Expressive Digital Potential -- Vivian Ching & Dinesh Mothi -- 2025 -- CRC Press -- 90daed3d00e4db212134b1bf798f3fd8 -- Anna’s Archive.pdf",
+   "kind": "pdf",
+   "receipt_state": "REFUSED-NAME",
+   "chars_pages_1_2": 2342,
+   "chars_pages_1_12": 2342,
+   "verdict": "text_on_the_declared_window"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 0 Systems + Decision/execution+operations/Decisive _ how to make better choices in life and work -- Heath, Chip, author, Heath, Dan, 1973- author -- Toronto, Ontario, 2013 -- Toronto _ Random -- 9780307361134 -- 79fefad7327f5ccd9c2a3807455cd4c2 -- Anna’s Archive.pdf",
+   "kind": "pdf",
+   "receipt_state": "REFUSED-NAME",
+   "chars_pages_1_2": 1345,
+   "chars_pages_1_12": 1345,
+   "verdict": "text_on_the_declared_window"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 0 Systems + Decision/execution+operations/LLM Design Patterns_ A Practical Guide to Building Robust -- Ken Huang -- Expert Insight, 1, 2025 -- Packt Publishing -- isbn13 9781836207030 -- c0e80f07a55a4a78b9a6c0735670de5d -- Anna’s Archive.pdf",
+   "kind": "pdf",
+   "receipt_state": "REFUSED-NAME",
+   "chars_pages_1_2": 93,
+   "chars_pages_1_12": 11570,
+   "verdict": "text_PAST_the_declared_window"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 0 Systems + Decision/execution+operations/The Decision Book Fifty Models for Strategic Thinking by Mikael Krogerus, Roman Tschäppeler (z-lib.org).pdf",
+   "kind": "pdf",
+   "receipt_state": "REFUSED-NAME",
+   "chars_pages_1_2": 0,
+   "chars_pages_1_12": 11829,
+   "verdict": "text_PAST_the_declared_window"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 0 Systems + Decision/mental+models+epistemology/Mental Models At Work The 16 Most Valuable Thinking Tools For Effective Work Performance (Thinknetic) (z-library.sk, 1lib.sk, z-lib.sk) (1).pdf",
+   "kind": "pdf",
+   "receipt_state": "REFUSED-NAME",
+   "chars_pages_1_2": 100,
+   "chars_pages_1_12": 100,
+   "verdict": "text_on_the_declared_window"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 0 Systems + Decision/mental+models+epistemology/Mental Models At Work The 16 Most Valuable Thinking Tools For Effective Work Performance (Thinknetic) (z-library.sk, 1lib.sk, z-lib.sk).pdf",
+   "kind": "pdf",
+   "receipt_state": "REFUSED-NAME",
+   "chars_pages_1_2": 100,
+   "chars_pages_1_12": 100,
+   "verdict": "text_on_the_declared_window"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 0 Systems + Decision/mental+models+epistemology/Nonsense A Handbook of Logical Fallacies (Robert J. Gula) (z-library.sk, 1lib.sk, z-lib.sk) (1).pdf",
+   "kind": "pdf",
+   "receipt_state": "REFUSED-NAME",
+   "chars_pages_1_2": 0,
+   "chars_pages_1_12": 0,
+   "verdict": "no_text_in_12_pages"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 0 Systems + Decision/mental+models+epistemology/Nonsense A Handbook of Logical Fallacies (Robert J. Gula) (z-library.sk, 1lib.sk, z-lib.sk).pdf",
+   "kind": "pdf",
+   "receipt_state": "REFUSED-NAME",
+   "chars_pages_1_2": 0,
+   "chars_pages_1_12": 0,
+   "verdict": "no_text_in_12_pages"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 0 Systems + Decision/mental+models+epistemology/Seeking Wisdom From Darwin to Munger (Peter Bevelin) (z-library.sk, 1lib.sk, z-lib.sk).pdf",
+   "kind": "pdf",
+   "receipt_state": "REFUSED-NAME",
+   "chars_pages_1_2": 0,
+   "chars_pages_1_12": 18409,
+   "verdict": "text_PAST_the_declared_window"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 0 Systems + Decision/systems+complexity/Complex Adaptive Systems_ An Introduction to Computational -- Miller, John H_; Page, Scott E_ -- Princeton studies in complexity, Course Book, 2009 -- 9780691127026 -- 021dd4817ab9bc9630b737c64add4441 -- Anna’s Archive.pdf",
+   "kind": "pdf",
+   "receipt_state": "REFUSED-NAME",
+   "chars_pages_1_2": 1337,
+   "chars_pages_1_12": 1337,
+   "verdict": "text_on_the_declared_window"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 0 Systems + Decision/systems+complexity/Philosophy of Complex Systems (Cliff A. Hooker, Dov M. Gabbay etc.) (z-library.sk, 1lib.sk, z-lib.sk).pdf",
+   "kind": "pdf",
+   "receipt_state": "REFUSED-NAME",
+   "chars_pages_1_2": 29,
+   "chars_pages_1_12": 9525,
+   "verdict": "text_PAST_the_declared_window"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 0 Systems + Decision/systems+complexity/The Art of Problem Solving_ Accompanied by Ackoff_'s Fables_Russell L. Ackoff_liber3.pdf",
+   "kind": "pdf",
+   "receipt_state": "REFUSED-NAME",
+   "chars_pages_1_2": 255,
+   "chars_pages_1_12": 255,
+   "verdict": "text_on_the_declared_window"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 0 Systems + Decision/systems+complexity/Understanding Complexity - The Great Courses - Lecture -- Scott E Page; Teaching Company -- Great courses (DVD), Chantilly, Va, ©2009 -- The Teaching -- 9781598035605 -- 0c7629c1a9ba5989a6b8d102e96be3ff -- Anna’s Archive.pdf",
+   "kind": "pdf",
+   "receipt_state": "REFUSED-NAME",
+   "chars_pages_1_2": 1833,
+   "chars_pages_1_12": 1833,
+   "verdict": "text_on_the_declared_window"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 1 Substrate — Mind, Math, Meaning/Attribution theory from a neuropsychological perspective (z-lib.org).pdf",
+   "kind": "pdf",
+   "receipt_state": "REFUSED-NAME",
+   "chars_pages_1_2": 9147,
+   "chars_pages_1_12": 9147,
+   "verdict": "text_on_the_declared_window"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 1 Substrate — Mind, Math, Meaning/cognition+perception/Alan Chapman - Advanced Magick for Beginners (2008) - libgen.li.pdf",
+   "kind": "pdf",
+   "receipt_state": "REFUSED-NAME",
+   "chars_pages_1_2": 1380,
+   "chars_pages_1_12": 1380,
+   "verdict": "text_on_the_declared_window"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 1 Substrate — Mind, Math, Meaning/cognition+perception/Daniel Pinchbeck - Breaking Open the Head_ A Psychedelic Journey into the Heart of Contemporary Shamanism (2003) - libgen.li.pdf",
+   "kind": "pdf",
+   "receipt_state": "REFUSED-NAME",
+   "chars_pages_1_2": 0,
+   "chars_pages_1_12": 0,
+   "verdict": "no_text_in_12_pages"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 1 Substrate — Mind, Math, Meaning/cognition+perception/International Encyclopedia of Unified Science by Neurath, Otto Carnap, Rudolf Morris, Charles (eds.) (z-lib.org).pdf",
+   "kind": "pdf",
+   "receipt_state": "REFUSED-NAME",
+   "chars_pages_1_2": 95,
+   "chars_pages_1_12": 6630,
+   "verdict": "text_PAST_the_declared_window"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 1 Substrate — Mind, Math, Meaning/cognition+perception/LSD and the Divine Scientist _ The Final Thoughts and -- Albert Hofmann [Hofmann, Albert] -- Simon & Schuster, Rochester, Vermont, 2013 -- Inner -- 9780802776402 -- 545ce306c10f4fb6d66352dd12d87186 -- Anna’s Archive.pdf",
+   "kind": "pdf",
+   "receipt_state": "REFUSED-NAME",
+   "chars_pages_1_2": 2816,
+   "chars_pages_1_12": 2816,
+   "verdict": "text_on_the_declared_window"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 1 Substrate — Mind, Math, Meaning/cognition+perception/Learning LangChain (Mayo Oshin, Nuno Campos) (z-library.sk, 1lib.sk, z-lib.sk).pdf",
+   "kind": "pdf",
+   "receipt_state": "REFUSED-NAME",
+   "chars_pages_1_2": 656,
+   "chars_pages_1_12": 656,
+   "verdict": "text_on_the_declared_window"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 1 Substrate — Mind, Math, Meaning/cognition+perception/Malaclypse The Younger, Omar Khayyam Ravenhurst - Principia Discordia, Or, How I Found Goddess and What I Did to Her When I Found Her_ The Magnum Opiate of Malaclypse the Younger (1980, Loompanics Unlimited) - libgen.li.pdf",
+   "kind": "pdf",
+   "receipt_state": "REFUSED-NAME",
+   "chars_pages_1_2": 2476,
+   "chars_pages_1_12": 2476,
+   "verdict": "text_on_the_declared_window"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 1 Substrate — Mind, Math, Meaning/cognition+perception/Michael Pollan - How to Change Your Mind_ What the New Science of Psychedelics Teaches Us About Consciousness, Dying, Addiction, Depression, and (2018, PENGUIN PRESS) - libgen.li.pdf",
+   "kind": "pdf",
+   "receipt_state": "REFUSED-NAME",
+   "chars_pages_1_2": 135,
+   "chars_pages_1_12": 135,
+   "verdict": "text_on_the_declared_window"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 1 Substrate — Mind, Math, Meaning/cognition+perception/Mike Ma - Harassment Architecture (2019, Mike Ma) - libgen.li.pdf",
+   "kind": "pdf",
+   "receipt_state": "REFUSED-NAME",
+   "chars_pages_1_2": 0,
+   "chars_pages_1_12": 9729,
+   "verdict": "text_PAST_the_declared_window"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 1 Substrate — Mind, Math, Meaning/cognition+perception/Muraresku, Brian C. - The Immortality Key_ The Secret History of the Religion With No Name (2020, St. Martin's Publishing Group) - libgen.li.pdf",
+   "kind": "pdf",
+   "receipt_state": "REFUSED-NAME",
+   "chars_pages_1_2": 0,
+   "chars_pages_1_12": 11626,
+   "verdict": "text_PAST_the_declared_window"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 1 Substrate — Mind, Math, Meaning/cognition+perception/Robert Shea, Robert Anton Wilson - The Illuminatus! Trilogy (1983, Dell) - libgen.li.pdf",
+   "kind": "pdf",
+   "receipt_state": "REFUSED-NAME",
+   "chars_pages_1_2": 5389,
+   "chars_pages_1_12": 5389,
+   "verdict": "text_on_the_declared_window"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 1 Substrate — Mind, Math, Meaning/cognition+perception/Virginia Haze and K. Mandrake - The Psilocybin Mushroom Bible (2016, Green Candy Press) - libgen.li.pdf",
+   "kind": "pdf",
+   "receipt_state": "REFUSED-NAME",
+   "chars_pages_1_2": 0,
+   "chars_pages_1_12": 0,
+   "verdict": "no_text_in_12_pages"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 1 Substrate — Mind, Math, Meaning/cognition+perception/Where Reincarnation and Biology Intersect -- Ian Stevenson -- Westport, Conn, Connecticut, 1997 -- Greenwood Publishing Group, Incorporated -- 9780275951887 -- 38c58ca401fdacd3d0d6404bce827cce -- Anna’s Archive.pdf",
+   "kind": "pdf",
+   "receipt_state": "REFUSED-NAME",
+   "chars_pages_1_2": 64,
+   "chars_pages_1_12": 3350,
+   "verdict": "text_PAST_the_declared_window"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 1 Substrate — Mind, Math, Meaning/cognition+perception/[H._J._Eysenck]_Genius__The_Natural_History_of_Cre(z-lib.org).pdf",
+   "kind": "pdf",
+   "receipt_state": "REFUSED-NAME",
+   "chars_pages_1_2": 739,
+   "chars_pages_1_12": 739,
+   "verdict": "text_on_the_declared_window"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 1 Substrate — Mind, Math, Meaning/cognition+perception/the-orgone-accumulator-handbook-construction-plans--annas-archive.pdf",
+   "kind": "pdf",
+   "receipt_state": "REFUSED-NAME",
+   "chars_pages_1_2": 0,
+   "chars_pages_1_12": 0,
+   "verdict": "no_text_in_12_pages"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 1 Substrate — Mind, Math, Meaning/mathematics+geometry/Build a Mathematical Mind - Even If You Think You Can't Have -- Albert Rutherford -- 2023 -- Albert Rutherford -- b435ff30445d7a332b11dfec591da533 -- Anna’s Archive.pdf",
+   "kind": "pdf",
+   "receipt_state": "REFUSED-NAME",
+   "chars_pages_1_2": 188,
+   "chars_pages_1_12": 188,
+   "verdict": "text_on_the_declared_window"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 1 Substrate — Mind, Math, Meaning/mathematics+geometry/Geometry of Design Studies in Proportion and Composition by Kimberly Elam (z-lib.org).pdf",
+   "kind": "pdf",
+   "receipt_state": "REFUSED-NAME",
+   "chars_pages_1_2": 0,
+   "chars_pages_1_12": 0,
+   "verdict": "no_text_in_12_pages"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 1 Substrate — Mind, Math, Meaning/semiotics+meaning/*Nina_N_rgaard,_Beatrix_Busse,_Roc_o_Montoro]_Ke(z-lib.org).pdf",
+   "kind": "pdf",
+   "receipt_state": "REFUSED-NAME",
+   "chars_pages_1_2": 23,
+   "chars_pages_1_12": 15374,
+   "verdict": "text_PAST_the_declared_window"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 1 Substrate — Mind, Math, Meaning/semiotics+meaning/[Christian_Mosbaek_Johannessen;_Theo_van_Leeuwen]_(z-lib.org).pdf",
+   "kind": "pdf",
+   "receipt_state": "REFUSED-NAME",
+   "chars_pages_1_2": 1433,
+   "chars_pages_1_12": 1433,
+   "verdict": "text_on_the_declared_window"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 1 Substrate — Mind, Math, Meaning/semiotics+meaning/[Ga_kowski,_Artur;_Kopytowska,_Monika_Weronika]_C(z-lib.org).pdf",
+   "kind": "pdf",
+   "receipt_state": "REFUSED-NAME",
+   "chars_pages_1_2": 0,
+   "chars_pages_1_12": 10378,
+   "verdict": "text_PAST_the_declared_window"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 1 Substrate — Mind, Math, Meaning/semiotics+meaning/[Roland_Barthes;__Annette_Lavers_(sel._and_transl.(z-lib.org).pdf",
+   "kind": "pdf",
+   "receipt_state": "REFUSED-NAME",
+   "chars_pages_1_2": 0,
+   "chars_pages_1_12": 15393,
+   "verdict": "text_PAST_the_declared_window"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 1 Substrate — Mind, Math, Meaning/semiotics+meaning/[T._L._Short]_Peirce's_Theory_of_Signs(z-lib.org).pdf",
+   "kind": "pdf",
+   "receipt_state": "REFUSED-NAME",
+   "chars_pages_1_2": 135,
+   "chars_pages_1_12": 135,
+   "verdict": "text_on_the_declared_window"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 2 Design/The Visual Display of Quantitative Information, 2e, 5th -- Edward R_ Tufte -- 2nd ed, Cheshire, Conn, ©2001 -- Graphics Press -- 9780961392147 -- e465e34149d5664a24d7d4010902eea3 -- Anna’s Archive.pdf",
+   "kind": "pdf",
+   "receipt_state": "REFUSED-NAME",
+   "chars_pages_1_2": 0,
+   "chars_pages_1_12": 0,
+   "verdict": "no_text_in_12_pages"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 2 Design/[0961392126] [9780961392123] Visual Explanations_ Images and -- Edward R Tufte; Dmitry Krasny -- 4th print_, with revisions, Apr_ 2000, Cheshire, -- 9780961392123 -- eaab68ed8e7623a90d14cca5bbad6dba -- Anna’s Archive.pdf",
+   "kind": "pdf",
+   "receipt_state": "REFUSED-NAME",
+   "chars_pages_1_2": 0,
+   "chars_pages_1_12": 0,
+   "verdict": "no_text_in_12_pages"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 2 Design/communication+design/1,000 Icons, Symbols, and Pictograms Visual Communication for Every Language by Blackcoffee Design Inc (z-lib.org).pdf",
+   "kind": "pdf",
+   "receipt_state": "REFUSED-NAME",
+   "chars_pages_1_2": 0,
+   "chars_pages_1_12": 0,
+   "verdict": "no_text_in_12_pages"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 2 Design/communication+design/A smile in the mind _ witty thinking in graphic design -- Beryl McAlhone & David Stuart; [Forew_ by Edward de Bono; -- Revised & updated_, London, -- 9780714838120 -- 99ad8cd473a8443092702396e3be8938 -- Anna’s Archive.pdf",
+   "kind": "pdf",
+   "receipt_state": "REFUSED-NAME",
+   "chars_pages_1_2": 1801,
+   "chars_pages_1_12": 1801,
+   "verdict": "text_on_the_declared_window"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 2 Design/communication+design/Beautiful Visualization_ Looking at Data Through the Eyes of Experts_Julie Steele, Noah Iliinsky_liber3.pdf",
+   "kind": "pdf",
+   "receipt_state": "REFUSED-NAME",
+   "chars_pages_1_2": 0,
+   "chars_pages_1_12": 7908,
+   "verdict": "text_PAST_the_declared_window"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 2 Design/communication+design/Better Data Visualizations A Guide for Scholars, Researchers, and Wonks (Jonathan Schwabish) (z-lib.org).pdf",
+   "kind": "pdf",
+   "receipt_state": "REFUSED-NAME",
+   "chars_pages_1_2": 0,
+   "chars_pages_1_12": 0,
+   "verdict": "no_text_in_12_pages"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 2 Design/communication+design/Beyond Visual Metaphor A New Typology of Visual Rhetoric in Advertising (Phillips, Barbara J. McQuarrie, Edward F) (z-library.sk, 1lib.sk, z-lib.sk).pdf",
+   "kind": "pdf",
+   "receipt_state": "REFUSED-NAME",
+   "chars_pages_1_2": 2905,
+   "chars_pages_1_12": 2905,
+   "verdict": "text_on_the_declared_window"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 2 Design/communication+design/Culture Jamming, Hacking, Slashing and Sniping in the Empire of Signs (Mark Dery) (z-library.sk, 1lib.sk, z-lib.sk).pdf",
+   "kind": "pdf",
+   "receipt_state": "REFUSED-NAME",
+   "chars_pages_1_2": 2099,
+   "chars_pages_1_12": 2099,
+   "verdict": "text_on_the_declared_window"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 2 Design/communication+design/Culture jam (Kalle Lasn) (z-library.sk, 1lib.sk, z-lib.sk) (1).pdf",
+   "kind": "pdf",
+   "receipt_state": "REFUSED-NAME",
+   "chars_pages_1_2": 1516,
+   "chars_pages_1_12": 1516,
+   "verdict": "text_on_the_declared_window"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 2 Design/communication+design/Culture jam (Kalle Lasn) (z-library.sk, 1lib.sk, z-lib.sk).pdf",
+   "kind": "pdf",
+   "receipt_state": "REFUSED-NAME",
+   "chars_pages_1_2": 350,
+   "chars_pages_1_12": 350,
+   "verdict": "text_on_the_declared_window"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 2 Design/communication+design/Data Sketches -- Nadieh Bremer; Shirley Wu -- 1c73ce115742a856647e07e70421f24b -- Anna’s Archive.pdf",
+   "kind": "pdf",
+   "receipt_state": "REFUSED-NAME",
+   "chars_pages_1_2": 13,
+   "chars_pages_1_12": 6321,
+   "verdict": "text_PAST_the_declared_window"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 2 Design/communication+design/Dear Data (Giorgia Lupi Stefanie Posavec) (z-lib.org).pdf",
+   "kind": "pdf",
+   "receipt_state": "REFUSED-NAME",
+   "chars_pages_1_2": 0,
+   "chars_pages_1_12": 12404,
+   "verdict": "text_PAST_the_declared_window"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 2 Design/communication+design/Design Anarchy (Kalle Lasn) (z-library.sk, 1lib.sk, z-lib.sk).pdf",
+   "kind": "pdf",
+   "receipt_state": "REFUSED-NAME",
+   "chars_pages_1_2": 0,
+   "chars_pages_1_12": 105,
+   "verdict": "text_PAST_the_declared_window"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 2 Design/communication+design/Envisioning Information (Edward R. Tufte) (z-lib.org).pdf",
+   "kind": "pdf",
+   "receipt_state": "REFUSED-NAME",
+   "chars_pages_1_2": 1221,
+   "chars_pages_1_12": 1221,
+   "verdict": "text_on_the_declared_window"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 2 Design/communication+design/Graphic Design School The Principles and Practice of Graphic Design by David Dabner Sandra Stewart Eric Zempol (z-lib.org).pdf",
+   "kind": "pdf",
+   "receipt_state": "REFUSED-NAME",
+   "chars_pages_1_2": 1050,
+   "chars_pages_1_12": 1050,
+   "verdict": "text_on_the_declared_window"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 2 Design/communication+design/How charts lie  getting smarter about visual information , How charts lie  getting smarter about visual information (Cairo, Alberto, 1974- author, Cairo, Alberto etc.) (z-library.sk, 1lib.sk, z-lib.sk).pdf",
+   "kind": "pdf",
+   "receipt_state": "REFUSED-NAME",
+   "chars_pages_1_2": 355,
+   "chars_pages_1_12": 355,
+   "verdict": "text_on_the_declared_window"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 2 Design/communication+design/Information Dashboard Design (Stephen Few) (z-library.sk, 1lib.sk, z-lib.sk).pdf",
+   "kind": "pdf",
+   "receipt_state": "REFUSED-NAME",
+   "chars_pages_1_2": 206,
+   "chars_pages_1_12": 206,
+   "verdict": "text_on_the_declared_window"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 2 Design/communication+design/Interactive Data Visualization for the Web_ An Introduction to Designing with D3_Scott Murray_liber3.pdf",
+   "kind": "pdf",
+   "receipt_state": "REFUSED-NAME",
+   "chars_pages_1_2": 0,
+   "chars_pages_1_12": 11093,
+   "verdict": "text_PAST_the_declared_window"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 2 Design/communication+design/Laws of UX - Using Psychology to Design Better Products  Services (Jon Yablonski) (z-library.sk, 1lib.sk, z-lib.sk).pdf",
+   "kind": "pdf",
+   "receipt_state": "REFUSED-NAME",
+   "chars_pages_1_2": 79,
+   "chars_pages_1_12": 14115,
+   "verdict": "text_PAST_the_declared_window"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 2 Design/communication+design/Refactoring UI by Steve Schoger, Adam Wathan (z-lib.org).pdf",
+   "kind": "pdf",
+   "receipt_state": "REFUSED-NAME",
+   "chars_pages_1_2": 0,
+   "chars_pages_1_12": 7373,
+   "verdict": "text_PAST_the_declared_window"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 2 Design/communication+design/Storytelling with Data A Data Visualization Guide for Business Professionals by Cole Nussbaumer Knaflic (z-lib.org).pdf",
+   "kind": "pdf",
+   "receipt_state": "REFUSED-NAME",
+   "chars_pages_1_2": 0,
+   "chars_pages_1_12": 6303,
+   "verdict": "text_PAST_the_declared_window"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 2 Design/communication+design/Structural Packaging Design Your Own Boxes and 3D Forms (Paul Jackson) (z-library.sk, 1lib.sk, z-lib.sk).pdf",
+   "kind": "pdf",
+   "receipt_state": "REFUSED-NAME",
+   "chars_pages_1_2": 69,
+   "chars_pages_1_12": 11941,
+   "verdict": "text_PAST_the_declared_window"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 2 Design/communication+design/The Animators Survival Kit by Richard Williams (z-lib.org).pdf",
+   "kind": "pdf",
+   "receipt_state": "REFUSED-NAME",
+   "chars_pages_1_2": 0,
+   "chars_pages_1_12": 0,
+   "verdict": "no_text_in_12_pages"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 2 Design/communication+design/The Functional Art - An Introduction to Information Graphics and Visualization (Alberto Cairo) (z-lib.org).pdf",
+   "kind": "pdf",
+   "receipt_state": "REFUSED-NAME",
+   "chars_pages_1_2": 92,
+   "chars_pages_1_12": 15575,
+   "verdict": "text_PAST_the_declared_window"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 2 Design/communication+design/The UX Book Process and Guidelines for Ensuring a Quality User Experience (Rex Hartson  Pardha S. Pyla [Hartson etc.) (z-library.sk, 1lib.sk, z-lib.sk).pdf",
+   "kind": "pdf",
+   "receipt_state": "REFUSED-NAME",
+   "chars_pages_1_2": 1636,
+   "chars_pages_1_12": 1636,
+   "verdict": "text_on_the_declared_window"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 2 Design/communication+design/The Visual Display of Quantitative Information (Edward R. Tufte) (z-library.sk, 1lib.sk, z-lib.sk).pdf",
+   "kind": "pdf",
+   "receipt_state": "REFUSED-NAME",
+   "chars_pages_1_2": 0,
+   "chars_pages_1_12": 0,
+   "verdict": "no_text_in_12_pages"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 2 Design/communication+design/The Visual Story Creating the Visual Structure of Film, TV, and Digital Media-3rd Edition (Bruce Block) (z-library.sk, 1lib.sk, z-lib.sk).pdf",
+   "kind": "pdf",
+   "receipt_state": "REFUSED-NAME",
+   "chars_pages_1_2": 2414,
+   "chars_pages_1_12": 2414,
+   "verdict": "text_on_the_declared_window"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 2 Design/communication+design/The package design book 3 (Wiedemann, Julius, editor) (z-library.sk, 1lib.sk, z-lib.sk).pdf",
+   "kind": "pdf",
+   "receipt_state": "REFUSED-NAME",
+   "chars_pages_1_2": 210,
+   "chars_pages_1_12": 210,
+   "verdict": "text_on_the_declared_window"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 2 Design/communication+design/Understanding Comics _ The Invisible Art -- McCloud, Scott -- May 17, 1994 -- Perfection Learning Corporation -- 9781627652735 -- e1b6e267038e23e60154501582d5be59 -- Anna’s Archive.pdf",
+   "kind": "pdf",
+   "receipt_state": "REFUSED-NAME",
+   "chars_pages_1_2": 171,
+   "chars_pages_1_12": 171,
+   "verdict": "text_on_the_declared_window"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 2 Design/communication+design/Visual Complexity Mapping Patterns Of Information (Manuel Lima) (z-lib.org).pdf",
+   "kind": "pdf",
+   "receipt_state": "REFUSED-NAME",
+   "chars_pages_1_2": 0,
+   "chars_pages_1_12": 11126,
+   "verdict": "text_PAST_the_declared_window"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 2 Design/communication+design/Visual Explanations - Images and Quantities, Evidence and Narrative (Edward R. Tufte) (z-lib.org).pdf",
+   "kind": "pdf",
+   "receipt_state": "REFUSED-NAME",
+   "chars_pages_1_2": 0,
+   "chars_pages_1_12": 0,
+   "verdict": "no_text_in_12_pages"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 2 Design/communication+design/Visual Thinking for Information Design (Colin Ware) (z-library.sk, 1lib.sk, z-lib.sk).pdf",
+   "kind": "pdf",
+   "receipt_state": "REFUSED-NAME",
+   "chars_pages_1_2": 2990,
+   "chars_pages_1_12": 2990,
+   "verdict": "text_on_the_declared_window"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 2 Design/communication+design/Visualization Analysis and Design (Tamara Munzner) (z-lib.org).pdf",
+   "kind": "pdf",
+   "receipt_state": "REFUSED-NAME",
+   "chars_pages_1_2": 2922,
+   "chars_pages_1_12": 2922,
+   "verdict": "text_on_the_declared_window"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 2 Design/communication+design/[Philip_B._Meggs;_Alston_W._Purvis]_Meggs__History(z-lib.org).pdf",
+   "kind": "pdf",
+   "receipt_state": "REFUSED-NAME",
+   "chars_pages_1_2": 1,
+   "chars_pages_1_12": 15846,
+   "verdict": "text_PAST_the_declared_window"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 2 Design/communication+design/_Visual Explanations Images and Quantities, Evidence and Narrative (Edward Rolf Tufte) (z-library.sk, 1lib.sk, z-lib.sk).pdf",
+   "kind": "pdf",
+   "receipt_state": "REFUSED-NAME",
+   "chars_pages_1_2": 0,
+   "chars_pages_1_12": 0,
+   "verdict": "no_text_in_12_pages"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 2 Design/communication+design/_[Christian_Leborg]_Visual_Grammar_(Design_Briefs)(z-lib.org).pdf",
+   "kind": "pdf",
+   "receipt_state": "REFUSED-NAME",
+   "chars_pages_1_2": 0,
+   "chars_pages_1_12": 0,
+   "verdict": "no_text_in_12_pages"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 2 Design/communication+design/practical applications of dynamic symmetry (jay hambidge) (z-library.sk, 1lib.sk, z-lib.sk).pdf",
+   "kind": "pdf",
+   "receipt_state": "REFUSED-NAME",
+   "chars_pages_1_2": 75,
+   "chars_pages_1_12": 1098,
+   "verdict": "text_PAST_the_declared_window"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 2 Design/practice+process/Making Ideas Happen Overcoming the Obstacles Between Vision and Reality by Scott Belsky (z-lib.org).pdf",
+   "kind": "pdf",
+   "receipt_state": "REFUSED-NAME",
+   "chars_pages_1_2": 0,
+   "chars_pages_1_12": 15317,
+   "verdict": "text_PAST_the_declared_window"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 2 Design/practice+process/[Patrick_Van_Der_Pijl,_Justin_Lokitz,_Lisa_Kay_Sol(z-lib.org).pdf",
+   "kind": "pdf",
+   "receipt_state": "REFUSED-NAME",
+   "chars_pages_1_2": 0,
+   "chars_pages_1_12": 6529,
+   "verdict": "text_PAST_the_declared_window"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 2 Design/visual+fundamentals/*[Rob_Carter,_Philip_B._Meggs,_Ben_Day,_Sandra_Maxa(z-lib.org).pdf",
+   "kind": "pdf",
+   "receipt_state": "REFUSED-NAME",
+   "chars_pages_1_2": 0,
+   "chars_pages_1_12": 11694,
+   "verdict": "text_PAST_the_declared_window"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 2 Design/visual+fundamentals/Color  a workshop for artists and designers by Hornung, David (z-lib.org).pdf",
+   "kind": "pdf",
+   "receipt_state": "REFUSED-NAME",
+   "chars_pages_1_2": 56,
+   "chars_pages_1_12": 14512,
+   "verdict": "text_PAST_the_declared_window"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 2 Design/visual+fundamentals/Color Design Workbook A Real World Guide to Using Color in Graphic Design by AdamsMorioka (z-lib.org).pdf",
+   "kind": "pdf",
+   "receipt_state": "REFUSED-NAME",
+   "chars_pages_1_2": 0,
+   "chars_pages_1_12": 0,
+   "verdict": "no_text_in_12_pages"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 2 Design/visual+fundamentals/Color and design by DeLong, Marilyn Revell Martinson, Barbara (z-lib.org).pdf",
+   "kind": "pdf",
+   "receipt_state": "REFUSED-NAME",
+   "chars_pages_1_2": 77,
+   "chars_pages_1_12": 7095,
+   "verdict": "text_PAST_the_declared_window"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 2 Design/visual+fundamentals/Design Is Storytelling (COOPER HEWITT) -- Ellen Lupton; Cooper-Hewitt Museum -- 1, US, 2017 -- Cooper Hewitt, Smithsonian Design Museum -- 9781942303190 -- ce3cbfa9619ac85fb4b2936bf23d97c9 -- Anna’s Archive.pdf",
+   "kind": "pdf",
+   "receipt_state": "REFUSED-NAME",
+   "chars_pages_1_2": 0,
+   "chars_pages_1_12": 0,
+   "verdict": "no_text_in_12_pages"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 2 Design/visual+fundamentals/Design The Key Concepts (D. J. Huppatz) (z-library.sk, 1lib.sk, z-lib.sk) (1).pdf",
+   "kind": "pdf",
+   "receipt_state": "REFUSED-NAME",
+   "chars_pages_1_2": 6,
+   "chars_pages_1_12": 8565,
+   "verdict": "text_PAST_the_declared_window"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 2 Design/visual+fundamentals/Interacting with Color A Practical Guide to Josef Albers’s Color Experiments (Fritz Horstman) (z-library.sk, 1lib.sk, z-lib.sk).pdf",
+   "kind": "pdf",
+   "receipt_state": "REFUSED-NAME",
+   "chars_pages_1_2": 0,
+   "chars_pages_1_12": 0,
+   "verdict": "no_text_in_12_pages"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 2 Design/visual+fundamentals/Interaction of Color by Josef Albers (z-lib.org).pdf",
+   "kind": "pdf",
+   "receipt_state": "REFUSED-NAME",
+   "chars_pages_1_2": 185,
+   "chars_pages_1_12": 185,
+   "verdict": "text_on_the_declared_window"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 2 Design/visual+fundamentals/Laying the Foundations (Andrew Couldwell) (z-library.sk, 1lib.sk, z-lib.sk).pdf",
+   "kind": "pdf",
+   "receipt_state": "REFUSED-NAME",
+   "chars_pages_1_2": 155,
+   "chars_pages_1_12": 155,
+   "verdict": "text_on_the_declared_window"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 2 Design/visual+fundamentals/Layout Essentials Revised And Updated 100 Design Principles For Using Grids by Beth Tondreau (z-lib.org).pdf",
+   "kind": "pdf",
+   "receipt_state": "REFUSED-NAME",
+   "chars_pages_1_2": 0,
+   "chars_pages_1_12": 9214,
+   "verdict": "text_PAST_the_declared_window"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 2 Design/visual+fundamentals/Making sense of color management (Craig Hockenberry) (z-library.sk, 1lib.sk, z-lib.sk).pdf",
+   "kind": "pdf",
+   "receipt_state": "REFUSED-NAME",
+   "chars_pages_1_2": 79,
+   "chars_pages_1_12": 11039,
+   "verdict": "text_PAST_the_declared_window"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 2 Design/visual+fundamentals/Paul Rand _ a designer's art -- [by Paul Rand; afterword by Steven Heller] -- First Princeton Architectural Press edition, reprinted, New -- Princeton -- 9781616894863 -- 2e88b396d185f95c7cf24947113a0eae -- Anna’s Archive.pdf",
+   "kind": "pdf",
+   "receipt_state": "REFUSED-NAME",
+   "chars_pages_1_2": 5,
+   "chars_pages_1_12": 7569,
+   "verdict": "text_PAST_the_declared_window"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 2 Design/visual+fundamentals/The Art of Looking Sideways (Alan Fletcher) (z-library.sk, 1lib.sk, z-lib.sk).pdf",
+   "kind": "pdf",
+   "receipt_state": "REFUSED-NAME",
+   "chars_pages_1_2": 2070,
+   "chars_pages_1_12": 2070,
+   "verdict": "text_on_the_declared_window"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 2 Design/visual+fundamentals/The Elements of Typographic Style (Robert Bringhurst) (z-library.sk, 1lib.sk, z-lib.sk).pdf",
+   "kind": "pdf",
+   "receipt_state": "REFUSED-NAME",
+   "chars_pages_1_2": 0,
+   "chars_pages_1_12": 11279,
+   "verdict": "text_PAST_the_declared_window"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 2 Design/visual+fundamentals/Theory of Type Design -- Gerard Unger -- Rotterdam, 2018 -- NAi Uitgevers _ Publishers Stichting; Nai010 Publishers; -- 9789462084407 -- 24ef04cc8951b2c53db2fa38ecf9b093 -- Anna’s Archive.pdf",
+   "kind": "pdf",
+   "receipt_state": "REFUSED-NAME",
+   "chars_pages_1_2": 22,
+   "chars_pages_1_12": 11737,
+   "verdict": "text_PAST_the_declared_window"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 2 Design/visual+fundamentals/Type Specific_ Designing Custom Fonts for Function and Identity_Charlotte Rivers_liber3.pdf",
+   "kind": "pdf",
+   "receipt_state": "REFUSED-NAME",
+   "chars_pages_1_2": 0,
+   "chars_pages_1_12": 0,
+   "verdict": "no_text_in_12_pages"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 2 Design/visual+fundamentals/Why design matters _ conversations with the world's most -- Debbie Millman; Roxane Gay; Timothy Ferriss -- New York, NY _, 2021 -- Harper Design, An -- 9780062872968 -- 7c31b8f3c1602885ea58e8e5cf7de128 -- Anna’s Archive.pdf",
+   "kind": "pdf",
+   "receipt_state": "REFUSED-NAME",
+   "chars_pages_1_2": 1767,
+   "chars_pages_1_12": 1767,
+   "verdict": "text_on_the_declared_window"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 2 Design/visual+fundamentals/[Betty_Edwards]_Color_by_Betty_Edwards__A_Course_i(z-lib.org).pdf",
+   "kind": "pdf",
+   "receipt_state": "REFUSED-NAME",
+   "chars_pages_1_2": 0,
+   "chars_pages_1_12": 0,
+   "verdict": "no_text_in_12_pages"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 2 Design/visual+fundamentals/[Bruno_Munari]_The_Circle__Discovery_of_the_Circle(z-lib.org).pdf",
+   "kind": "pdf",
+   "receipt_state": "REFUSED-NAME",
+   "chars_pages_1_2": 267,
+   "chars_pages_1_12": 267,
+   "verdict": "text_on_the_declared_window"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 2 Design/visual+fundamentals/[Ellen_Lupton]_Type_on_Screen__A_Critical_Guide_fo(z-lib.org).pdf",
+   "kind": "pdf",
+   "receipt_state": "REFUSED-NAME",
+   "chars_pages_1_2": 2,
+   "chars_pages_1_12": 15392,
+   "verdict": "text_PAST_the_declared_window"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 2 Design/visual+fundamentals/[Ilene_Strizver]_Type_Rules__The_Designer's_Guide_(z-lib.org).pdf",
+   "kind": "pdf",
+   "receipt_state": "REFUSED-NAME",
+   "chars_pages_1_2": 0,
+   "chars_pages_1_12": 13498,
+   "verdict": "text_PAST_the_declared_window"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 2 Design/visual+fundamentals/[Marshall,_Lindsey;_Meachem,_Lester]_How_to_use_ty(z-lib.org).pdf",
+   "kind": "pdf",
+   "receipt_state": "REFUSED-NAME",
+   "chars_pages_1_2": 17,
+   "chars_pages_1_12": 9458,
+   "verdict": "text_PAST_the_declared_window"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 2 Design/visual+fundamentals/[Paul_Rand]_Paul_Rand__A_Designer_s_Art(z-lib.org).pdf",
+   "kind": "pdf",
+   "receipt_state": "REFUSED-NAME",
+   "chars_pages_1_2": 0,
+   "chars_pages_1_12": 0,
+   "verdict": "no_text_in_12_pages"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 2 Design/visual+fundamentals/[Robert_Klanten,_Mika_Mischler,_Silja_Bilz]_The_Li(z-lib.org).pdf",
+   "kind": "pdf",
+   "receipt_state": "REFUSED-NAME",
+   "chars_pages_1_2": 69,
+   "chars_pages_1_12": 69,
+   "verdict": "no_text_in_12_pages"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 2 Design/visual+fundamentals/[Samara,_Timothy]_Making_and_breaking_the_grid___a(z-lib.org).pdf",
+   "kind": "pdf",
+   "receipt_state": "REFUSED-NAME",
+   "chars_pages_1_2": 0,
+   "chars_pages_1_12": 12682,
+   "verdict": "text_PAST_the_declared_window"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 2 Design/visual+fundamentals/[Sarah_Hyndman]_Why_Fonts_Matter(z-lib.org).pdf",
+   "kind": "pdf",
+   "receipt_state": "REFUSED-NAME",
+   "chars_pages_1_2": 0,
+   "chars_pages_1_12": 0,
+   "verdict": "no_text_in_12_pages"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 2 Design/visual+fundamentals/[Sean_Adams]_The_Designer's_Dictionary_of_Color(z-lib.org).pdf",
+   "kind": "pdf",
+   "receipt_state": "REFUSED-NAME",
+   "chars_pages_1_2": 0,
+   "chars_pages_1_12": 0,
+   "verdict": "no_text_in_12_pages"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 2 Design/visual+fundamentals/[Steven_Heller,_Mirko_Ilic]_Stop,_Think,_Go,_Do__H(z-lib.org).pdf",
+   "kind": "pdf",
+   "receipt_state": "REFUSED-NAME",
+   "chars_pages_1_2": 18,
+   "chars_pages_1_12": 17066,
+   "verdict": "text_PAST_the_declared_window"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 2 Design/visual+fundamentals/[Timothy_Samara]_Letterforms__Typeface_Design_from(z-lib.org).pdf",
+   "kind": "pdf",
+   "receipt_state": "REFUSED-NAME",
+   "chars_pages_1_2": 202,
+   "chars_pages_1_12": 202,
+   "verdict": "text_on_the_declared_window"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 2 Design/visual+fundamentals/_Detail in Typography by Hochuli Jost. (z-lib.org).pdf",
+   "kind": "pdf",
+   "receipt_state": "REFUSED-NAME",
+   "chars_pages_1_2": 0,
+   "chars_pages_1_12": 0,
+   "verdict": "no_text_in_12_pages"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 2 Design/visual+fundamentals/_Typographic Systems of Design_ Frameworks for Type Beyond -- Kimberly Elam -- 7th, 2007 -- Princeton Architectural Press -- 9781568986876 -- d86fe8537d90535cdb467fef53cd0a56 -- Anna’s Archive.pdf",
+   "kind": "pdf",
+   "receipt_state": "REFUSED-NAME",
+   "chars_pages_1_2": 0,
+   "chars_pages_1_12": 0,
+   "verdict": "no_text_in_12_pages"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 3 Art + Computational Media/generative+art+creative+coding/Art Vs_ TV _ A Brief History of Contemporary Artists' -- Francesco Spampinato -- Bloomsbury USA, New York, NY, 2022 -- Bloomsbury Publishing Inc -- 9781501370533 -- 0a74dbfacec12a3292639eb9912eb3e9 -- Anna’s Archive.pdf",
+   "kind": "pdf",
+   "receipt_state": "REFUSED-NAME",
+   "chars_pages_1_2": 10,
+   "chars_pages_1_12": 7854,
+   "verdict": "text_PAST_the_declared_window"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 3 Art + Computational Media/generative+art+creative+coding/Code as Creative Medium A Handbook for Computational Art and Design (Golan Levin Tega Brain) (z-library.sk, 1lib.sk, z-lib.sk).pdf",
+   "kind": "pdf",
+   "receipt_state": "REFUSED-NAME",
+   "chars_pages_1_2": 0,
+   "chars_pages_1_12": 11147,
+   "verdict": "text_PAST_the_declared_window"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 3 Art + Computational Media/generative+art+creative+coding/Coding Art A Guide to Unlocking Your Creativity with the Processing Language and p5.js in Four Simple Steps (Mathias Funk, Yu Zhang) (z-library.sk, 1lib.sk, z-lib.sk).pdf",
+   "kind": "pdf",
+   "receipt_state": "REFUSED-NAME",
+   "chars_pages_1_2": 190,
+   "chars_pages_1_12": 190,
+   "verdict": "text_on_the_declared_window"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 3 Art + Computational Media/generative+art+creative+coding/Form and code in design, art, and architecture -- Casey Reas; Chandler McWilliams; Jeroen Barendse; Princeton -- Repr_, 2013 -- Princeton -- 9781568989372 -- 7ade4d6489b1b38200c36e5ab8258faa -- Anna’s Archive.pdf",
+   "kind": "pdf",
+   "receipt_state": "REFUSED-NAME",
+   "chars_pages_1_2": 1213,
+   "chars_pages_1_12": 1213,
+   "verdict": "text_on_the_declared_window"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 3 Art + Computational Media/glitch+media+art/Artist039s Color Manual The Complete Guide to Working with Color by Simon Jennings (z-lib.org).pdf",
+   "kind": "pdf",
+   "receipt_state": "REFUSED-NAME",
+   "chars_pages_1_2": 917,
+   "chars_pages_1_12": 917,
+   "verdict": "text_on_the_declared_window"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 3 Art + Computational Media/glitch+media+art/Circuit-Bending_ Build Your Own Alien Instruments -- Reed Ghazala -- ExtremeTech, Indianapolis, IN, ©2005 -- Wiley Publishing -- 9780471752950 -- 598bedd580070b8a6a0a3dd5eb0dc98b -- Anna’s Archive.pdf",
+   "kind": "pdf",
+   "receipt_state": "REFUSED-NAME",
+   "chars_pages_1_2": 62,
+   "chars_pages_1_12": 10495,
+   "verdict": "text_PAST_the_declared_window"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 3 Art + Computational Media/glitch+media+art/Handmade Electronic Music_ The Art of Hardware Hacking_Nicolas Collins_liber3.pdf",
+   "kind": "pdf",
+   "receipt_state": "REFUSED-NAME",
+   "chars_pages_1_2": 2479,
+   "chars_pages_1_12": 2479,
+   "verdict": "text_on_the_declared_window"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 3 Art + Computational Media/glitch+media+art/High-Tech Trash _ Glitch, Noise, and Aesthetic Failure -- Carolyn L_ Kane -- Rhetoric and public culture_ history, theory, critique, 1, -- University -- 9780520340145 -- b45fe9e396e206eb151f6e1c903ee8d5 -- Anna’s Archive.pdf",
+   "kind": "pdf",
+   "receipt_state": "REFUSED-NAME",
+   "chars_pages_1_2": 2695,
+   "chars_pages_1_12": 2695,
+   "verdict": "text_on_the_declared_window"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 3 Art + Computational Media/glitch+media+art/Morpho_ Fat and Skin Folds_ Anatomy for Artists.pdf",
+   "kind": "pdf",
+   "receipt_state": "REFUSED-NAME",
+   "chars_pages_1_2": 0,
+   "chars_pages_1_12": 0,
+   "verdict": "no_text_in_12_pages"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 3 Art + Computational Media/glitch+media+art/The Emergence of Video Processing Tools Volumes 1 & 2 _ -- Kathryn High; Sherry Miller Hocking; Mona Jimenez -- 2 volume set, PS, 2014 -- Intellect -- 9781783203000 -- 137aeb237b23910c448d7d18679a23cc -- Anna’s Archive.pdf",
+   "kind": "pdf",
+   "receipt_state": "REFUSED-NAME",
+   "chars_pages_1_2": 2701,
+   "chars_pages_1_12": 2701,
+   "verdict": "text_on_the_declared_window"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 3 Art + Computational Media/live+visuals+vjing/Expanded Cinema_ Fiftieth Anniversary Edition_Gene Youngblood; R. Buckminster Fuller_liber3.pdf",
+   "kind": "pdf",
+   "receipt_state": "REFUSED-NAME",
+   "chars_pages_1_2": 15,
+   "chars_pages_1_12": 8146,
+   "verdict": "text_PAST_the_declared_window"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 3 Art + Computational Media/live+visuals+vjing/VJ_ AUDIO-VISUAL ART + VJ CULTURE; ED_ BY MICHAEL FAULKNER -- Unknown -- 1St Edition, First Edition, PS, 2006 -- LONDON LAURENCE KING -- 9781856694902 -- 507d3d1c9adef9c9e0a4b7b09f3b3359 -- Anna’s Archive.pdf",
+   "kind": "pdf",
+   "receipt_state": "REFUSED-NAME",
+   "chars_pages_1_2": 1021,
+   "chars_pages_1_12": 1021,
+   "verdict": "text_on_the_declared_window"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 4 Business/marketing+growth/Marketing Research, An Applied Orientation, 7e -- Naresh K Malhotra; Stayabhusan Das -- Seventh 7th Edition, 2016-03-11 -- Pearson India Education -- isbn13 9789332555693 -- 7c21f4f06345dfe4e8f262d77f5ae9d8 -- Anna’s Archive.pdf",
+   "kind": "pdf",
+   "receipt_state": "REFUSED-NAME",
+   "chars_pages_1_2": 186,
+   "chars_pages_1_12": 186,
+   "verdict": "text_on_the_declared_window"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 4 Business/marketing+growth/Marketing opportunity analysis_ text and cases -- Robert E_ Stevens ___ [et al_] -- 1, PT, 2006 -- Best Business Books; Routledge; Brand_ Routledge -- isbn13 9780203823491 -- 539eb8155daa2b15873ee44ae2bd39a3 -- Anna’s Archive.pdf",
+   "kind": "pdf",
+   "receipt_state": "REFUSED-NAME",
+   "chars_pages_1_2": 42,
+   "chars_pages_1_12": 10531,
+   "verdict": "text_PAST_the_declared_window"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 4 Business/marketing+growth/Unleashing the Ideavirus by Seth Godin, Malcolm Gladwell (z-lib.org).pdf",
+   "kind": "pdf",
+   "receipt_state": "REFUSED-NAME",
+   "chars_pages_1_2": 1074,
+   "chars_pages_1_12": 1074,
+   "verdict": "text_on_the_declared_window"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 4 Business/practice+economics/100 Habits of Successful Freelance Designers Insider Secrets for Working Smart Staying Creative by Steve Gordon Jr. (z-lib.org).pdf",
+   "kind": "pdf",
+   "receipt_state": "REFUSED-NAME",
+   "chars_pages_1_2": 0,
+   "chars_pages_1_12": 0,
+   "verdict": "no_text_in_12_pages"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 4 Business/practice+economics/Creative personal branding _ create opportunities, grow -- Salenbacher, Jürgen, 1970- author -- Lightning Source Inc_ (Tier 2), Amsterdam, 2013 -- 9789063693152 -- cbc4888ec8f31ce2eff693721a233e72 -- Anna’s Archive-1.pdf",
+   "kind": "pdf",
+   "receipt_state": "REFUSED-NAME",
+   "chars_pages_1_2": 198,
+   "chars_pages_1_12": 198,
+   "verdict": "text_on_the_declared_window"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 4 Business/practice+economics/Design Is a Job by Mike Monteiro (z-lib.org).pdf",
+   "kind": "pdf",
+   "receipt_state": "REFUSED-NAME",
+   "chars_pages_1_2": 141,
+   "chars_pages_1_12": 141,
+   "verdict": "text_on_the_declared_window"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 4 Business/practice+economics/[Josh_Berger,_Sarah_Dougher,_Plazm]_100_Habits_of_(z-lib.org).pdf",
+   "kind": "pdf",
+   "receipt_state": "REFUSED-NAME",
+   "chars_pages_1_2": 0,
+   "chars_pages_1_12": 0,
+   "verdict": "no_text_in_12_pages"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 4 Business/practice+economics/zero to one by Peter Thiel (z-lib.org).pdf",
+   "kind": "pdf",
+   "receipt_state": "REFUSED-NAME",
+   "chars_pages_1_2": 0,
+   "chars_pages_1_12": 13406,
+   "verdict": "text_PAST_the_declared_window"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 4 Business/strategy+brand/Fusion _ How Integrating Brand and Culture Powers the -- Denise Lee Yohn -- Hachette Book Group, Boston, MA, 2018 -- Nicholas Brealey; Nicholas -- 9781473676985 -- e77ff71a88af72eabf996539ad284c76 -- Anna’s Archive.pdf",
+   "kind": "pdf",
+   "receipt_state": "REFUSED-NAME",
+   "chars_pages_1_2": 58,
+   "chars_pages_1_12": 8510,
+   "verdict": "text_PAST_the_declared_window"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 4 Business/strategy+brand/The 22 Immutable Laws of Branding -- Al Ries and Laura Ries -- 2000 -- Profile Books(GB) -- 9780060085186 -- c31144e53a3d7ab274b9e29fb1d93e6f -- Anna’s Archive.pdf",
+   "kind": "pdf",
+   "receipt_state": "REFUSED-NAME",
+   "chars_pages_1_2": 0,
+   "chars_pages_1_12": 11649,
+   "verdict": "text_PAST_the_declared_window"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 4 Business/strategy+brand/[Alexander_Osterwalder,_Yves_Pigneur,_Gregory_Bern(z-lib.org).pdf",
+   "kind": "pdf",
+   "receipt_state": "REFUSED-NAME",
+   "chars_pages_1_2": 0,
+   "chars_pages_1_12": 8012,
+   "verdict": "text_PAST_the_declared_window"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 5 Personal Practice/mood+therapy/June Singer - Boundaries of the soul_ The practice of Jung's psychology (1994, Anchor Books) - libgen.li.pdf",
+   "kind": "pdf",
+   "receipt_state": "REFUSED-NAME",
+   "chars_pages_1_2": 186,
+   "chars_pages_1_12": 186,
+   "verdict": "text_on_the_declared_window"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 5 Personal Practice/mood+therapy/The Almanack of Naval Ravikant -- Eric Jorgenson -- 706b2073d04a6924b89fbff77caa7ebd -- Anna’s Archive.pdf",
+   "kind": "pdf",
+   "receipt_state": "REFUSED-NAME",
+   "chars_pages_1_2": 30,
+   "chars_pages_1_12": 5823,
+   "verdict": "text_PAST_the_declared_window"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 5 Personal Practice/mood+therapy/[Emily-Dubberley]-The-Field-Guide-to-F_CKING_-A-Ha(z-lib.org).pdf",
+   "kind": "pdf",
+   "receipt_state": "REFUSED-NAME",
+   "chars_pages_1_2": 192,
+   "chars_pages_1_12": 192,
+   "verdict": "text_on_the_declared_window"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 5 Personal Practice/productivity+execution/Don’t Get a Job … Make a Job How to Make it as a Creative Graduate by Gem Barton (z-lib.org).pdf",
+   "kind": "pdf",
+   "receipt_state": "REFUSED-NAME",
+   "chars_pages_1_2": 28,
+   "chars_pages_1_12": 7419,
+   "verdict": "text_PAST_the_declared_window"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 5 Personal Practice/productivity+execution/Everybody Writes Your Go-To Guide to Creating Ridiculously Good Content by Ann Handley (z-lib.org).pdf",
+   "kind": "pdf",
+   "receipt_state": "REFUSED-NAME",
+   "chars_pages_1_2": 36,
+   "chars_pages_1_12": 9785,
+   "verdict": "text_PAST_the_declared_window"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 5 Personal Practice/productivity+execution/The Wall Street Era is Over The Investors Guide to Cryptocurrency and DeFi, the Decentralized Finance Revolution by App, DEFIYIELD (z-lib.org).pdf",
+   "kind": "pdf",
+   "receipt_state": "REFUSED-NAME",
+   "chars_pages_1_2": 389,
+   "chars_pages_1_12": 389,
+   "verdict": "text_on_the_declared_window"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 5 Personal Practice/productivity+execution/Visualizing with Text (Richard Brath) (z-lib.org).pdf",
+   "kind": "pdf",
+   "receipt_state": "REFUSED-NAME",
+   "chars_pages_1_2": 21,
+   "chars_pages_1_12": 10214,
+   "verdict": "text_PAST_the_declared_window"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 5 Personal Practice/productivity+execution/garnet-hertz-zombie-media-circuit-bending-media-archaeology- -- pdftk 1_44 - www_pdftk_com -- e7b1f99f4aad2dbc0362a031ec9cf5a1 -- Anna’s Archive.pdf",
+   "kind": "pdf",
+   "receipt_state": "REFUSED-NAME",
+   "chars_pages_1_2": 5806,
+   "chars_pages_1_12": 5806,
+   "verdict": "text_on_the_declared_window"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 6 AI + Computing/RAG-Driven Generative AI Build MAS-RAG with DualRAG, GraphRAG, multimodal video pipelines, and Oracle Database 23ai (Denis Rothman) (z-library.sk, 1lib.sk, z-lib.sk) (1).pdf",
+   "kind": "pdf",
+   "receipt_state": "REFUSED-NAME",
+   "chars_pages_1_2": 146,
+   "chars_pages_1_12": 146,
+   "verdict": "text_on_the_declared_window"
+  },
+  {
+   "rel": "books/pdf/DOMAIN 7 Influence + Power/The Behavior Operations Manual (Chase Hughes) (z-library.sk, 1lib.sk, z-lib.sk).pdf",
+   "kind": "pdf",
+   "receipt_state": "REFUSED-NAME",
+   "chars_pages_1_2": 0,
+   "chars_pages_1_12": 0,
+   "verdict": "no_text_in_12_pages"
+  },
+  {
+   "rel": "books/pdf/Grid Systems -- Elam, Kimberly; -- 2004 -- f8405d722f5f30e9e162e5c877f18631 -- Anna’s Archive.pdf",
+   "kind": "pdf",
+   "receipt_state": "REFUSED-NAME",
+   "chars_pages_1_2": 101,
+   "chars_pages_1_12": 101,
+   "verdict": "text_on_the_declared_window"
+  },
+  {
+   "rel": "books/pdf/HOW TO BUILD YOUR CAREER IN AI -- ANDREW  NG -- 1, 1, 2023 -- Deeplearning_AI -- 7bbdcf8e7030ae26a0dbe77475e37b46 -- Anna’s Archive.pdf",
+   "kind": "pdf",
+   "receipt_state": "REFUSED-NAME",
+   "chars_pages_1_2": 220,
+   "chars_pages_1_12": 220,
+   "verdict": "text_on_the_declared_window"
+  },
+  {
+   "rel": "books/pdf/Inference and Learning from Data, Volume 1 (I)_ Foundations -- Ali H_ Sayed -- Inference and Learning from Data, 1, 1, 2023 -- Cambridge University -- isbn13 9781009218108 -- c3bdbadbd1abdd59d950b76fb916b60a -- Anna’s Archive.pdf",
+   "kind": "pdf",
+   "receipt_state": "REFUSED-NAME",
+   "chars_pages_1_2": 0,
+   "chars_pages_1_12": 8072,
+   "verdict": "text_PAST_the_declared_window"
+  },
+  {
+   "rel": "books/pdf/Introduction to Machine Learning Systems_ Principles and -- Vijay Janapa Reddi -- 2025 -- MIT Press -- ceae8c3aada215854347420f08c20a9c -- Anna’s Archive.pdf",
+   "kind": "pdf",
+   "receipt_state": "REFUSED-NAME",
+   "chars_pages_1_2": 368,
+   "chars_pages_1_12": 368,
+   "verdict": "text_on_the_declared_window"
+  },
+  {
+   "rel": "books/pdf/Mastering AI Agents -- Pratik Bhavsar -- f644458367de1c43a7c1b6eb7e79a443 -- Anna’s Archive.pdf",
+   "kind": "pdf",
+   "receipt_state": "REFUSED-NAME",
+   "chars_pages_1_2": 1833,
+   "chars_pages_1_12": 1833,
+   "verdict": "text_on_the_declared_window"
+  },
+  {
+   "rel": "books/pdf/Principles of Building AI Agents -- Sam Bhagwat -- 2fc3bbeec6412d59bab96cff599adec7 -- Anna’s Archive.pdf",
+   "kind": "pdf",
+   "receipt_state": "REFUSED-NAME",
+   "chars_pages_1_2": 1197,
+   "chars_pages_1_12": 1197,
+   "verdict": "text_on_the_declared_window"
+  },
+  {
+   "rel": "books/pdf/The AI Playbook_ Mastering the Rare Art of Machine Learning -- Eric Siegel -- Management on the Cutting Edge, 1, 2024 -- The MIT Press -- isbn13 9780262048903 -- 99a58a0ea5f8204f7fbf446f6593fd4f -- Anna’s Archive.pdf",
+   "kind": "pdf",
+   "receipt_state": "REFUSED-NAME",
+   "chars_pages_1_2": 0,
+   "chars_pages_1_12": 5805,
+   "verdict": "text_PAST_the_declared_window"
+  },
+  {
+   "rel": "books/pdf/UX for AI_ A Framework for Designing AI-Driven Products -- Greg Nudelman & Daria Kempka -- 2025 -- 149865d74196e390fbc671203f4ebaa7 -- Anna’s Archive.pdf",
+   "kind": "pdf",
+   "receipt_state": "REFUSED-NAME",
+   "chars_pages_1_2": 1478,
+   "chars_pages_1_12": 1478,
+   "verdict": "text_on_the_declared_window"
+  },
+  {
+   "rel": "journals_notes/DOMAIN 1 Substrate — Mind, Math, Meaning/1470357218764436.pdf",
+   "kind": "pdf",
+   "receipt_state": "REFUSED-NAME",
+   "chars_pages_1_2": 5206,
+   "chars_pages_1_12": 5206,
+   "verdict": "text_on_the_declared_window"
+  },
+  {
+   "rel": "journals_notes/DOMAIN 1 Substrate — Mind, Math, Meaning/semiotics/visual semiotics/68409de8b1ab9b1965fee0a94432699e074d.pdf",
+   "kind": "pdf",
+   "receipt_state": "REFUSED-NAME",
+   "chars_pages_1_2": 3470,
+   "chars_pages_1_12": 3470,
+   "verdict": "text_on_the_declared_window"
+  },
+  {
+   "rel": "journals_notes/DOMAIN 2 Design/Typography/kinetic typography/Communicating emotion with.pdf",
+   "kind": "pdf",
+   "receipt_state": "REFUSED-NAME",
+   "chars_pages_1_2": 5249,
+   "chars_pages_1_12": 5249,
+   "verdict": "text_on_the_declared_window"
+  },
+  {
+   "rel": "journals_notes/DOMAIN 2 Design/Typography/kinetic typography/[Barbara_Brownie]_Transforming_Type(z-lib.org).pdf",
+   "kind": "pdf",
+   "receipt_state": "REFUSED-NAME",
+   "chars_pages_1_2": 17,
+   "chars_pages_1_12": 16369,
+   "verdict": "text_PAST_the_declared_window"
+  },
+  {
+   "rel": "journals_notes/DOMAIN 2 Design/Typography/kinetic typography/cfd2686d5786befa87eabf500d083d68d2f5.pdf",
+   "kind": "pdf",
+   "receipt_state": "REFUSED-NAME",
+   "chars_pages_1_2": 609,
+   "chars_pages_1_12": 609,
+   "verdict": "text_on_the_declared_window"
+  },
+  {
+   "rel": "journals_notes/DOMAIN 2 Design/Typography/typographical signification/5d1f30e1581e502aea3a8d514fa425370ec8.pdf",
+   "kind": "pdf",
+   "receipt_state": "REFUSED-NAME",
+   "chars_pages_1_2": 1542,
+   "chars_pages_1_12": 1542,
+   "verdict": "text_on_the_declared_window"
+  }
+ ]
+}

@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1542 decisions (census stamp 70c397f23f61cc6f, 2026-11-11) · 1250 bugs (308 open / 940 closed / 2 held; highest OPEN = BUG-1407) · 74 open tasks (MUST 12 / SHOULD 56 / WORTH 6; OWNER-moved 0, pipeline-moved 74; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1542 decisions (census stamp 70c397f23f61cc6f, 2026-11-11) · 1252 bugs (310 open / 940 closed / 2 held; highest OPEN = BUG-1409) · 74 open tasks (MUST 12 / SHOULD 56 / WORTH 6; OWNER-moved 0, pipeline-moved 74; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1542 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 806 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1542, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 308 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 74 · 🟨 MED 170 · 🟩 LOW 49 · UNLABELLED 0 (BUG-757) of 308 open.
+> Open BUGS by severity (population = the census's 310 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 75 · 🟨 MED 171 · 🟩 LOW 49 · UNLABELLED 0 (BUG-757) of 310 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -43223,3 +43223,139 @@ NOT DONE: the route. The bug stays OPEN until it exists.
   scratch entry is not proposed and an OLD one is, or (b) retire the five keys with a decision that says the
   regenerable route deletes by CLASS and not by AGE. Leaving them declared and unread is the third exit and it is
   the one that costs a future reader an hour of believing them.
+
+
+## BUG-1408 (MED, OPEN 2026-11-11) — 160 OF THE DOOR'S 185 NAME-DEFECT ROWS CANNOT BE NAMED BY THE ONLY NAMING INSTRUMENT, AND THE 25 THAT CAN HAVE NO APPLIER: the lane refuses them for a missing DECLARED metadata source while the reader that WOULD resolve it only runs AFTER admission
+
+- **Found while answering the owner's failed `apply_admission.py --dry-run`, measured in one 0.8-second reading.**
+  The door refuses **185** rows as `refused_name_repair_first` (152 `.pdf`, 28 `.epub`, 5 `.mobi`) — every one of
+  them carries a declared name defect from `config/ingest_identity_gate.yaml#source_library`: `marker` 171,
+  `spine` 66, `truncation` 54 (classes overlap; 103 carry a marker alone, 38 carry all three). The assignment of this class to T-176 is
+  already on the record (`governance/buglog.md`, the 2026-10-18 entry: "`refused_name_repair_first` 185 = T-176").
+- **What that assignment can actually reach, MEASURED today** (`temp/measure_185_deadlock.py`, read-only, 25 receipt
+  files / 967 cache keys / 567 distinct receipt names):
+  - the door's 185, intersected with the CURRENT rename plan (`governance/SOURCE_RENAME_PLAN_20261017.json`,
+    39 eligible / 1,217 refusals over 1,256 defective names): **25 eligible, 160 not**;
+  - the older plan (`SOURCE_RENAME_PLAN_20261016.json`, 122 eligible) covers **105** of the 185 — so the eligible
+    set SHRANK by 80 between the two readings while the door's refusal count did not move at all;
+  - **0 of the 185 carry a cache record naming an author AND a title**, so NONE of them is refused by the lane as
+    ingest-coupled. The 160 are refused for a metadata reason, not a reference reason.
+- **The circularity, which is the actual defect.** The door refuses a row because its NAME carries no author and no
+  title (`refused_name_repair_first`, and `target_rule` says the corpus path INHERITS the source's own path, so the
+  defect would be materialised into the corpus tree — the refusal is therefore correct). The rename lane cannot
+  repair the name because no DECLARED metadata source supplies an author and a title (`metadata_priority:
+  [epub_opf, pdf_info]`; a PDF with no Info dictionary supplies neither). And the reader that DOES resolve
+  author + title from the file's own TEXT — S0.5 (`pipeline/stage0_5_extract_metadata.py`, the mechanism D-3045
+  measured) — only ever runs on a file **the door has already admitted**. So: admission waits on a name, the name
+  waits on a declared metadata source, the only source that could answer is the text, and the text is only read
+  after admission. Nothing breaks the cycle, and nothing reports it: each instrument is individually correct.
+- **The second absence, smaller and just as blocking.** There is **no applier** for the rename lane at all.
+  `scripts/plan_source_rename.py` is READ-ONLY by its own sealed control
+  (`a_bare_run_writes_NOTHING_and_only_--plan_writes_the_plan`), and no `scripts/apply_source_rename.py` exists, so
+  T-176's sentence "what remains is the pipeline-side act" names an act with no instrument — the same shape D-3445
+  closed for the reclaim lane (a recommender with no act). Consequently even the 25 nameable rows cannot move
+  today, and T-176 carries **no `no_command_reason: instrument_missing`** cell, so the face reads it as a task that
+  is merely not done rather than one that cannot be done.
+- **The third, an evidence gap inside the plan.** `SOURCE_RENAME_PLAN_20261017.json` records refusals as
+  `{"no_metadata_in_a_declared_source": 159, "author_is_not_an_author": 1, ...}` — **counts with no row labels**.
+  A plan whose purpose is to be applied cannot be audited, and the 160 cannot be triaged into "no metadata" versus
+  "metadata that cannot be trusted", because the plan never says which row is which.
+- **Why this is the real cap on mission throughput, not the 106.** The owner acquires books under mirror names
+  (Anna's Archive / z-lib / libgen) — that is the arrival shape of most of the library — so this class does not
+  drain: every future arrival of that shape lands in it. The corpus therefore grows only through 39 rows (today's
+  eligible set) while 160 readable books sit outside it, and `coverage` cannot move.
+- **Three remedies, ranked, and the one recommended.**
+  1. **RECOMMENDED — declare a text-derived metadata source in `name_policy.metadata_priority`**, i.e. let the
+     naming lane read the file's OWN TEXT (the same reader S0.5 uses: pdftotext pages → author/title), for the
+     kinds whose container supplies neither. This breaks the cycle at its only honest joint: it is the authority
+     D-3045 already measured ("the corpus resolves author+title from the file's own text"), applied one step
+     earlier, and it needs no change to the door, to `target_rule`, or to any stored row. It is a POLICY EXTENSION
+     and needs its own decision — it changes what may be read by a lane that mutates the source library.
+  2. Give the door a declared UNNAMED arrival class (admit into `corpus_home/_unnamed/<key>.md`, receipt-marked,
+     renamed when S0.5 resolves a title). Larger blast radius: it changes `target_rule` for one class, and it puts
+     an identity-free path in the corpus tree that a later act must repair.
+  3. Widen the door to admit marker names on the argument that a name is never identity. **REFUSED**: `target_rule`
+     inherits the source path into the corpus, so this lands the mirror token in the corpus tree as a filename, and
+     the owner's own `accepted_negative` says the name is a provenance handle — the token would ride INTO the store.
+- **Owed (four acts, none of them a rename yet).** (a) A decision licensing the text-derived metadata source, with
+  the kinds it may be used for, the reader it must call (ONE reader, never a second dialect), and the refusal that
+  survives (an implausible author stays refused). (b) `scripts/apply_source_rename.py` — the missing act, built on
+  the D-3445 shape: consumes the plan's own rows only, refuses a plan not re-derived today, refuses a coupled row
+  BY NAME, renames only what the plan names, one receipt per batch, and reversible by construction (the receipt
+  carries both names). (c) The plan must NAME its refused rows (label + reason), not count them. (d) T-176 gains
+  `no_command_reason: instrument_missing` until (b) lands, so the face stops reading it as merely unfinished.
+- **Controls the fix must carry, both directions.** A row the text source CAN name is renamed; a row whose author
+  is a tool or a scanner stays REFUSED (the `implausible_author_pattern` must survive the new source, or the
+  extension turns 159 honest refusals into 159 invented names). A rename must never land on an existing name
+  (`proposed_name_already_exists`). And no rename may touch a row any ingest receipt names (BUG-800's measured
+  cascade), which is a receipt test, not a cache test — the two were conflated in the sentence this bug started from.
+
+
+
+## BUG-1409 (HIGH, OPEN 2026-11-11) — THE TEXT-LAYER PROBE READS TWO PAGES AND A 100-CHAR FLOOR, AND BY ITS OWN MEASUREMENT IT WRITES OFF 45 OF THE 90 BOOKS IT CALLED "IMAGE-HEAVY": a `skipped` receipt is then decided FOREVER, because the applier calls a skip "a property of the BYTES" when it is a property of a PROBE READING
+
+- **Found by asking the owner's failed run the next question: what would actually convert if the door let it?** The
+  door's 106 candidates are all decided by prior receipts (90 `skipped`, 16 `duplicate_of_admitted`). The skip
+  reason is always the same sentence: *"image-heavy scan (N selectable chars on the first 2 pages) — skipped by
+  scan_policy=skip; the owner declared image-heavy books need no conversion"*. That sentence is produced by
+  `pipeline/stage0_convert.py::probe_text_layer` = `pdftotext -f 1 -l stage0.text_layer.probe_pages` (**2**),
+  counting non-whitespace chars against `min_chars` (**100**), both declared in `config/pipeline_config.yaml`.
+- **MEASURED 2026-11-11 over the FULL population, not a sample** (D-3414: a sample cannot license a class). Every
+  one of the 103 PDF candidates was re-probed twice — pages 1-2 (the declared window) and pages 1-12 — and joined
+  to its latest receipt state (`temp/measure_160_textlayer.py` and its 12-page follow-up, read-only, 5 s + 20 s):
+
+  | receipt state | probe today | rows |
+  |---|---|---|
+  | `skipped` | **text exists on pages 3-12 — the 2-page window missed it** | **42** |
+  | `skipped` | no text anywhere in the first 12 pages (a real scan) | 45 |
+  | `skipped` | **text on pages 1-2 — contradicted by the probe itself** | **3** |
+  | `duplicate_of_admitted` | text on pages 1-2 | 13 |
+
+  So **45 of 90 skips are contradicted by a wider look**, and 42 of them are readable books whose text simply
+  starts after the cover. Nothing about the BYTES is in question: the same files, the same host, the same
+  `pdftotext`, one hour apart.
+- **The three self-contradictions are the sharpest evidence**, and they name the second half of the defect. They
+  read **102, 110 and 113** chars on pages 1-2 TODAY, against a floor of **100** —
+  `100M Offers…`, `SkienaTheAlgorithmDesignManual.pdf`, `[Matt_Pearson]_Generative_Art(BookFi.org).pdf`. A
+  born-digital book's title page carries the title and little else (50-150 chars), which is EXACTLY where the
+  declared floor sits — so the discriminator is not "scan versus text", it is "how much front matter happens to
+  be typeset", and the verdict flips on a margin of two characters.
+- **Why the loss is permanent, which is the part that makes this HIGH and not a nuisance.**
+  `scripts/apply_admission.py::decided_acts` decides a row forever when a prior receipt says `skipped`, on a stated
+  premise: *"A skip is a property of the BYTES, which cannot change without the act changing."* The bytes indeed
+  never change — but the READING does, because the window and the floor are declared parameters and the reader is
+  code. So a probe improvement can never reopen a single row it would now admit: the record outlives its grounds.
+  The door says so itself ("DECIDED 106 act(s) a prior receipt already decided … not re-attempted") and it did so
+  in the owner's failed run. **Half the mission's "image-heavy" class is locked by a sentence, not by an image.**
+- **This is the same rule the tree already applies one state over, and it is not a new principle.** D-3095: *a
+  deferral is decided only while its collision is still there* — held forever, a deferral "would silently refuse to
+  re-attempt a row that is now plainly admittable" (BUG-920's shape). A skip is that same shape with the opposite
+  sign: it is decided only while the PROBE THAT PRODUCED IT is still the probe in force. Nothing here invents a
+  mechanism; it applies the existing one to the state that was exempted by an assumption that has now been measured
+  false.
+- **Two layers, both required, in this order.**
+  1. **The window and the floor** — a declared AMBIGUOUS window: probe pages 1-2; when that reads under the floor,
+     probe wider (12 pages measured here) before concluding "image-only". Config-first (C12c): a second declared
+     key, never a literal in code, and the floor reconsidered against the measured distribution (a title page is
+     not a scan). MEASURED COST: one extra `pdftotext` call only for the ambiguous class, 20 s for 152 files.
+  2. **The receipt's grounds** — the skip receipt must carry the identity of the reader that produced it (the two
+     declared parameters at minimum; the S0 code fingerprint already exists and is the natural carrier), and
+     `decided_acts` must honour a skip **only while that identity is the one in force**. A skip whose grounds have
+     moved is RE-ATTEMPTED, exactly as a vanished collision is. Without this layer, layer 1 changes nothing for the
+     90 rows already recorded.
+- **Interaction with the S0 fingerprint gate, stated before the change so the next rebind is not a surprise.** A
+  probe change touches `pipeline/stage0_convert.py`, so the code fingerprint moves and the checkpoint refuses the
+  next batch until it is re-bound. The reason for THAT rebind is a different KIND from the 2026-11-11 one: this
+  change alters **which rows are skipped**, and it cannot alter **what a conversion produces** (the converters, the
+  artefact shape and the readers are untouched). No prior checkpoint line is invalidated — a line records a
+  conversion, and no conversion is re-derived.
+- **Owed.** (a) The decision licensing the ambiguous window + the grounds-carrying skip receipt (one decision, both
+  layers, because layer 1 without layer 2 is a change that cannot be observed). (b) The code: the wider probe behind
+  ONE predicate, and `decided_acts` honouring the grounds. (c) A retro-reading that counts, from the receipts in
+  force, how many of the 118 `skipped` rows across ALL signatures are contradicted by the wider probe — 42 of 90 is
+  this signature's share, and the plan's population is not the whole corpus. (d) Controls, both directions: a true
+  scan (no text in 12 pages) is STILL skipped; a born-digital book with an image cover is NOT; and a skip whose
+  receipt carries the probe in force is STILL decided (or the "decided" mechanism stops converging and every re-run
+  re-pays — the reason `decided_acts` exists at all, MEASURED 2026-10-18: one failed row was copied, converted and
+  quarantined three times).
+

@@ -2,8 +2,8 @@
   "schema_version": "1.2",
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
-  "total_ids": 1250,
-  "open_n": 308,
+  "total_ids": 1252,
+  "open_n": 310,
   "closed_n": 940,
   "held_n": 2,
   "c15_threshold": 5,
@@ -3163,6 +3163,34 @@
         "keep.md",
         "scripts/apply_reclaim.py",
         "scripts/reclaim_audit.py"
+      ]
+    },
+    {
+      "id": "BUG-1408",
+      "title": "(MED, OPEN 2026-11-11) \u2014 160 OF THE DOOR'S 185 NAME-DEFECT ROWS CANNOT BE NAMED BY THE ONLY NAMING INSTRUMENT, AND THE 25 THAT CAN HAVE NO",
+      "events": 1,
+      "artifacts": [
+        "SOURCE_RENAME_PLAN_20261016.json",
+        "SOURCE_RENAME_PLAN_20261017.json",
+        "apply_admission.py",
+        "config/ingest_identity_gate.yaml",
+        "governance/SOURCE_RENAME_PLAN_20261017.json",
+        "governance/buglog.md",
+        "pipeline/stage0_5_extract_metadata.py",
+        "scripts/apply_source_rename.py",
+        "scripts/plan_source_rename.py",
+        "temp/measure_185_deadlock.py"
+      ]
+    },
+    {
+      "id": "BUG-1409",
+      "title": "(HIGH, OPEN 2026-11-11) \u2014 THE TEXT-LAYER PROBE READS TWO PAGES AND A 100-CHAR FLOOR, AND BY ITS OWN MEASUREMENT IT WRITES OFF 45 OF THE 90",
+      "events": 1,
+      "artifacts": [
+        "config/pipeline_config.yaml",
+        "pipeline/stage0_convert.py",
+        "scripts/apply_admission.py",
+        "temp/measure_160_textlayer.py"
       ]
     }
   ],

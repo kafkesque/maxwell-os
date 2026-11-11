@@ -1123,7 +1123,14 @@ unrouted:
   #: `decision_mint.owns` the item ROUTED. An artifact owned by no capability makes every finding that names it read
   #: as missing debt; the ownership was the repair, and the disposition that would have papered over it was retired
   #: before it was ever written into the count.
-  BUG-768: bug_is_a_finding   # names no repo artifact at all (prose cannot be routed by a join)
+  #: BUG-768: RETIRED 2026-11-11 - THE REASON OUTLIVED ITS DEFECT (D-3034), in the same direction the BUG-829 line
+  #: above records. The declaration said `bug_is_a_finding`, i.e. the finding names no repo artifact at all. It was
+  #: true of the finding AS FILED (prose about a missing guarantee) and false of the finding as DISCHARGED: its two
+  #: acts landed - `pipeline/corroboration.py` publishes the graded tuple from all three serving surfaces, and the
+  #: owner's `tier` word is machine-joined in `config/served_fields.yaml#tier_policy` - so the item closed and fault
+  #: (vii) refused the line on the next run, which is the intended lifecycle rather than a loophole. What replaced
+  #: the reason is a MEASUREMENT, not a comment: 4,514 PASS rows partition as single+weak 3,931 / multi+weak 20 /
+  #: multi+medium 327 / multi+strong 236, so zero served rows are silent about their own evidence (D-3444's session).
   BUG-789: route_graph_incomplete   # the citation does not resolve (out_of_repo): Support/oMLX/config.json
   BUG-793: route_graph_incomplete   # the citation does not resolve (out_of_repo): omlx/model_settings.json
   BUG-795: bug_is_a_finding   # names no repo artifact at all (prose cannot be routed by a join)

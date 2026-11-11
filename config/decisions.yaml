@@ -36386,3 +36386,50 @@ decisions:
   - pipeline/status.py
   does_not_supersede:
   - D-3441
+- id: D-3444
+  date: '2026-11-11'
+  state: ACTIVE
+  category: RETENTION / A CLASS WHOSE PREMISE IS A CLAIM ABOUT CONTENT (BUG-1401, BUG-1362, D-3406, D-3407, D-3414)
+  title: A CITATION SURFACE MUST MAKE A CLAIM, AND A CLASS WHOSE PREMISE IS ABOUT BYTES MAY NOT BE LICENSED BY A NAME - the rotation licence is now a READING of the blob, and a ledger that names every artefact
+    it creates cannot make one of them evidence
+  decision: 'THREE ORDERS, and the third is DECLARED AND NOT LANDED on purpose. (1) THE GIT_DUPLEX LICENCE IS A READING OF THE BYTES. `config/retention.yaml` justifies the class in its own words - "the
+    bytes duplicate a pre-image git already holds in its object store" - and `scripts/reclaim_audit.py::classify` asked a NAME instead (`git ls-files` basenames). It now takes a REQUIRED `in_git` fact and
+    the audit measures it with ONE batched reading of the object store for the whole population (`git hash-object --stdin-paths`, then `git cat-file --batch-check`), asking only FILES, and returning NOTHING
+    when the batch does not answer for every input, because an unreadable object store is UNKNOWN and UNKNOWN must never read as redundant (D-2644). A required argument rather than a default, because a
+    caller that has not measured the bytes cannot claim the licence. (2) A CITATION SURFACE MUST MAKE A CLAIM. MEASURED 2026-11-11 with a discriminator that needs no judgement: of the 1,128 names the declared
+    homes hold, `governance/score_axis_rederivation_receipt.jsonl` names 2 and `governance/isor_rederivation_receipt.jsonl` names 2 - they are CLAIMS, and the two DB snapshots today''s rederivations rest
+    on are thereby EVIDENCE - while `governance/MUTATION_JOURNAL.jsonl` names 957, because recording every pre-image it creates is its job. A surface that names most of a home is that home''s LEDGER, not
+    its citation: including it would mark 961 of 1,128 entries CITED and make the CITED class mean "mentioned by a machine that mentions everything". Both receipt journals join `citation_surfaces`; the
+    mutation journal is NAMED THERE AS REFUSED, with the measurement that refuses it, so the next session cannot re-litigate it by intuition. (3) THE BLEED IS STOPPED AT THE SOURCE - DECLARED, GATED, NOT
+    LANDED. 603 copies of ONE file sit in `backups/` (1.07 GiB) because the write_guard copies a pre-image on every governed write and nothing rotates. The act this record orders, and does not itself perform:
+    the write_guard does not copy when the pre-state''s bytes are ALREADY in the object store (git IS the pre-image), and copies exactly when they are not - the same content test as order (1), applied where
+    the copies are MADE. It is not landed in this record because it changes the crash-recovery contract of every governed write (C13/R-D410) and needs its own forensic audit of that contract before it changes.
+    A rotation that lives in a document is what produced BUG-1362; a rotation that lives in the writer cannot be forgotten.'
+  rationale: 'BUG-1401 IS THE DEFECT THIS RECORD FIXES, AND ITS COST IS MEASURED. The live proposal read "ROTATE (no owner word needed, git holds the pre-images): 937 of 1,026 pre-image(s), 1.24 GiB" -
+    and 388 of those 937 hold bytes the object store does not have, so the tool was offering to delete the only copy of them under a sentence saying it was redundant. MEASURED 2026-11-11 over the whole
+    population of `backups/`: 1,048 pre-images (1.36 GiB) over 65 subjects, 636 blobs reachable in git, 412 (0.53 GiB) NOT reachable because they were taken from a DIRTY working tree. AFTER the repair:
+    git_duplex 1,026 -> 624 entries (1.26 -> 0.77 GiB), rotatable surplus 937 -> 549 (1.24 -> 0.75 GiB), sole_copy 123 -> 525 entries (4.59 -> 5.08 GiB) - i.e. 388 pre-images move out of "no owner word
+    needed" and into the ONE class that is a decision. WHY IT SURVIVED ITS OWN VERIFICATION: D-3414 instance (b) records a throwaway script re-verifying 7 of 7 sampled rows against `git cat-file` in the
+    sitting that built the audit - the check was real, it was made OUT OF BAND, and it was never moved INTO the instrument. A sample cannot license a class, because the sample is not what runs when nobody
+    is sampling (D-3273: the instrument that is close answers a narrower question than the one asked). WHY IT MATTERS NOW: the rotation BUG-1362 ordered has never run, so this is the last moment at which
+    the licence can be made honest at zero cost. After a deletion batch ran on the old test, "the bytes were redundant" would be an assertion no measurement could settle, because the bytes would be gone.'
+  files:
+  - scripts/reclaim_audit.py
+  - config/retention.yaml
+  - pipeline/status.py
+  - governance/buglog.md
+  bugs:
+  - BUG-1401
+  - BUG-1362
+  related:
+  - D-3406
+  - D-3407
+  - D-3408
+  - D-3414
+  - D-3273
+  - D-2644
+  - BUG-1363
+  does_not_supersede:
+  - D-3406
+  - D-3407
+  - D-3408

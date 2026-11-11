@@ -2,9 +2,9 @@
   "schema_version": "1.2",
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
-  "total_ids": 1243,
-  "open_n": 309,
-  "closed_n": 932,
+  "total_ids": 1244,
+  "open_n": 306,
+  "closed_n": 936,
   "held_n": 2,
   "c15_threshold": 5,
   "c15_must_append_to_handoffs": true,
@@ -1442,28 +1442,6 @@
       ]
     },
     {
-      "id": "BUG-767",
-      "title": "(HIGH - OPEN 2026-10-13) - the RETIRED trust metric still leaves the machine, published to agents and written into two exports",
-      "events": 1,
-      "artifacts": [
-        "governance/BORP_FEEDBACK_ASSESSMENT_20261013.md",
-        "maxwell_mcp_server.py",
-        "pipeline/retrieve.py",
-        "pipeline/run_monitor.py",
-        "pipeline/stage5_verify.py",
-        "pipeline/stage6_commit.py",
-        "pipeline/stage6_okf_export.py",
-        "pipeline/stage6b_anytype_push.py",
-        "scripts/check_served_fields.py"
-      ]
-    },
-    {
-      "id": "BUG-768",
-      "title": "(HIGH - OPEN 2026-10-13) - BORP is satisfied by a MINORITY of the served corpus: the deleted per-row check left the SINGLETON route",
-      "events": 1,
-      "artifacts": []
-    },
-    {
       "id": "BUG-771",
       "title": "(MED - OPEN 2026-10-13) - the review sheet compared every candidate against a golden state that no longer existed",
       "events": 1,
@@ -1509,18 +1487,6 @@
         "pipeline/book_metadata.py",
         "pipeline/stage0_convert.py",
         "scripts/verify_source_identity.py"
-      ]
-    },
-    {
-      "id": "BUG-775",
-      "title": "(MED - OPEN 2026-10-14) - ONE BIT IN THREE COLUMNS: the corroboration the store advertises is a derivation nothing declares",
-      "events": 1,
-      "artifacts": [
-        "config/derivations.yaml",
-        "config/served_fields.yaml",
-        "governance/T120_S1_RECON_20261014.md",
-        "pipeline/schema_accessor.py",
-        "pipeline/stage1_5_embed_cluster.py"
       ]
     },
     {
@@ -3636,8 +3602,11 @@
     "BUG-764",
     "BUG-765",
     "BUG-766",
+    "BUG-767",
+    "BUG-768",
     "BUG-769",
     "BUG-770",
+    "BUG-775",
     "BUG-776",
     "BUG-777",
     "BUG-778",
@@ -4109,7 +4078,8 @@
     "BUG-1396",
     "BUG-1397",
     "BUG-1398",
-    "BUG-1399"
+    "BUG-1399",
+    "BUG-1401"
   ],
   "held": [
     {

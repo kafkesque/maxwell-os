@@ -152,11 +152,83 @@ def _git_duplex_subject(name: str) -> str:
     return f"{stem}.{ext}" if ext else stem
 
 
-def classify(name: str, declared_route: str, cited_blob: str, tracked: set[str]) -> str:
+def _rel(path: Path) -> str:
+    """The repo-relative spelling git answers in, or '' when the entry sits outside the repository."""
+    try:
+        return str(path.relative_to(ROOT))
+    except ValueError:
+        return ""
+
+
+def _git_holds(paths: list[Path]) -> set[str]:
+    """The repo-relative paths whose EXACT BYTES git already holds - the object store asked once per BYTE.
+
+    WHY THE BYTE IS THE UNIT (D-3444). The class this feeds is called GIT_DUPLEX and its claim is about CONTENT:
+    "the bytes duplicate a pre-image git already holds in its object store". The first version of this test asked a
+    NAME (`git ls-files` basenames) instead, and a name is a PROXY for that fact: a pre-image is taken from the
+    WORKING TREE, so a pre-image taken while its subject was DIRTY holds bytes that were never committed.
+    MEASURED 2026-11-11 on `backups/`: 412 of 1,048 pre-images (0.53 GiB) are exactly that, and the name test
+    called every one of them rotatable - a proposal to delete the only copy. A proxy standing in for the fact is
+    the BUG-1397/BUG-1398 class: the count's unit was not the unit asked for.
+
+    TWO git calls for the whole population, never two per file: `hash-object --stdin-paths`, then
+    `cat-file --batch-check`. A hash or a check that does not answer for EVERY input returns NOTHING, because an
+    unreadable object store is UNKNOWN and UNKNOWN must never read as "redundant" (the fail-closed direction,
+    D-2644/BUG-1083).
+    """
+    #: ONLY FILES. A home may hold DIRECTORIES (`backups/` holds three), and `hash-object --stdin-paths` answers
+    #: NOTHING for one - so a single directory in the batch made the count disagree and blanked the whole class,
+    #: turning 636 rotatable pre-images into owner-word debt. A fact is asked per BYTE, so the population is
+    #: exactly the things that have bytes.
+    rel = [r for r in (_rel(p) for p in paths if p.is_file()) if r]
+    if not rel:
+        return set()
+    try:
+        hashed = subprocess.run(
+            ["git", "hash-object", "--stdin-paths"],
+            cwd=ROOT,
+            input="\n".join(rel) + "\n",
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        shas = [s for s in hashed.stdout.split() if s]
+        if len(shas) != len(rel):
+            return set()
+        checked = subprocess.run(
+            ["git", "cat-file", "--batch-check"],
+            cwd=ROOT,
+            input="\n".join(shas) + "\n",
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+    except OSError:
+        return set()
+    answers = checked.stdout.splitlines()
+    if len(answers) != len(shas):
+        return set()
+    held: set[str] = set()
+    for name, answer in zip(rel, answers, strict=True):
+        parts = answer.split()
+        if len(parts) >= 2 and parts[1] == "blob":
+            held.add(name)
+    return held
+
+
+def classify(
+    name: str, declared_route: str, cited_blob: str, tracked: set[str], in_git: bool
+) -> str:
     """The ONE judgment. Returns one of CITED / ROUTE_DELETE / ROUTE_ROTATE / ROUTE_OWNER.
 
     ORDER MATTERS AND IT IS THE WHOLE POINT: a citation outranks the declared route, and a git-duplex claim that
     git cannot substantiate DOWNGRADES to owner-word. Both directions point at KEEPING.
+
+    `in_git` is a REQUIRED argument, not a default, because it is the class's own premise: a rotation licence is
+    granted only when the bytes are recoverable, and a caller that has not measured that cannot claim it. Two
+    facts are needed and neither substitutes for the other - `tracked` says the SUBJECT is versioned, `in_git`
+    says THESE BYTES are in the object store. MEASURED 2026-11-11: 412 of 1,048 pre-images in `backups/` pass
+    the name test and fail the byte test, which is why the name test alone proposed deleting sole copies.
     """
     if len(name) >= MIN_CITABLE_NAME and name in cited_blob:
         return CITED
@@ -164,7 +236,9 @@ def classify(name: str, declared_route: str, cited_blob: str, tracked: set[str])
         return ROUTE_DELETE
     if declared_route == ROUTE_ROTATE:
         subject = _git_duplex_subject(name)
-        return ROUTE_ROTATE if subject and subject in tracked else ROUTE_OWNER
+        if not (subject and subject in tracked):
+            return ROUTE_OWNER
+        return ROUTE_ROTATE if in_git else ROUTE_OWNER
     return ROUTE_OWNER
 
 
@@ -192,6 +266,18 @@ def audit(cfg: dict, cited_blob: str, tracked: set[str]) -> dict:
     """Classify every entry of every declared home. Pure enough to be driven by the selftest's own inputs."""
     rows: list[dict] = []
     faults: list[str] = []
+    #: A REFUSED SURFACE MUST STAY REFUSED (D-3444). `citation_surfaces_refused` exists so the ledger that names
+    #: every artefact it creates cannot be re-admitted by the next reader's intuition - but a declaration with no
+    #: caller is a comment (BUG-482), so the refusal is ASSERTED here: a path that is both refused and declared is
+    #: a contradiction that would put 961 entries into CITED while the file says they are not evidence.
+    declared = set(cfg.get("citation_surfaces") or [])
+    for entry in cfg.get("citation_surfaces_refused") or []:
+        rel = (entry or {}).get("path") if isinstance(entry, dict) else entry
+        if rel in declared:
+            faults.append(
+                f"{rel}: declared as a citation surface AND as a refused ledger - a ledger cannot make one of the "
+                "artefacts it names evidence (D-3444)"
+            )
     for home in cfg["homes"]:
         base = ROOT / home["path"]
         found = _entries_for(base)
@@ -216,6 +302,7 @@ def audit(cfg: dict, cited_blob: str, tracked: set[str]) -> dict:
             if not found:
                 continue
         multi = len(home["classes"]) > 1
+        plan: list[tuple[Path, dict]] = []
         for entry in found:
             cls = home["classes"][0]
             if multi:
@@ -223,7 +310,13 @@ def audit(cfg: dict, cited_blob: str, tracked: set[str]) -> dict:
                     if cand.get("match") and cand["match"] in entry.name:
                         cls = cand
                         break
-            route = classify(entry.name, cls["route"], cited_blob, tracked)
+            plan.append((entry, cls))
+        #: ONE batched reading of the object store for this home's rotation candidates, so the class's premise is
+        #: measured per byte instead of asserted per name (D-3444). Only rotate-candidates are hashed: a route that
+        #: does not claim git redundancy has no reason to look.
+        git_ok = _git_holds([e for e, c in plan if c["route"] == ROUTE_ROTATE])
+        for entry, cls in plan:
+            route = classify(entry.name, cls["route"], cited_blob, tracked, _rel(entry) in git_ok)
             rows.append(
                 {
                     "home": home["path"],
@@ -345,7 +438,7 @@ def proposal(rows: list[dict], keep: dict) -> list[str]:
         ]
         freed = sum(r["bytes"] for r in surplus)
         lines.append(
-            f"ROTATE (no owner word needed, git holds the pre-images): {len(surplus)} of {len(rot)} "
+            f"ROTATE (no owner word needed: git holds THESE BYTES, measured): {len(surplus)} of {len(rot)} "
             f"git-duplex pre-image(s), {freed / 2**30:.2f} GiB, keeping the newest {keep_n} per name"
         )
     dels = [r for r in rows if r["route"] == ROUTE_DELETE]
@@ -369,7 +462,7 @@ def proposal(rows: list[dict], keep: dict) -> list[str]:
 
 
 def selftest() -> int:
-    """Twelve known answers over synthetic entries: no filesystem, no git, no model call."""
+    """Sixteen known answers over synthetic entries: no filesystem, no git, no model call."""
     tracked = {"decisions.yaml", "buglog.md"}
     blob = "\n".join(
         [
@@ -392,6 +485,15 @@ def selftest() -> int:
             ROUTE_ROTATE,
             "no hits",
             ROUTE_ROTATE,
+        ),
+        (
+            "a pre-image of a TRACKED subject whose BYTES git does not hold is OWNER WORD - a dirty pre-image is "
+            "the only copy of those bytes, and the name test alone called it rotatable (D-3444)",
+            "decisions.PRE_20260101T000000.yaml",
+            ROUTE_ROTATE,
+            "no hits",
+            False,
+            ROUTE_OWNER,
         ),
         (
             "a pre-image of an UNTRACKED subject DOWNGRADES to owner word (fail-safe)",
@@ -446,8 +548,12 @@ def selftest() -> int:
         ("a tombstone is owner-word", "bloat_20260929", ROUTE_OWNER, "no hits", ROUTE_OWNER),
     ]
     fails = 0
-    for label, name, route, b, expect in cases:
-        got = classify(name, route, b, tracked)
+    for label, name, route, b, *rest in cases:
+        #: A case is (label, name, route, cited-blob, expect) - the byte fact defaults to TRUE so every control
+        #: written before D-3444 keeps its meaning - or (..., in_git, expect) when the control is ABOUT that fact.
+        expect = rest[-1]
+        in_git = rest[0] if len(rest) > 1 else True
+        got = classify(name, route, b, tracked, in_git)
         if got != expect:
             fails += 1
             print(f"  !! FAIL {label}: classify -> {got}, expected {expect}")
@@ -482,7 +588,21 @@ def selftest() -> int:
     if _decode_surface("governance/x.md", "em dash \u2014 here".encode()) != "em dash \u2014 here":
         fails += 1
         print("  !! FAIL a valid UTF-8 surface did not decode unchanged (strict is not ASCII)")
-    print(f"reclaim-audit --selftest: {len(cases) + 3 - fails}/{len(cases) + 3} known answers")
+    #: BOTH DIRECTIONS on the refused-ledger fault (D-3444): a path that is REFUSED and also DECLARED must fire, and
+    #: a refusal naming an undeclared path must stay quiet - a fault that fires on everything proves nothing.
+    contradiction = audit(
+        {"homes": [], "citation_surfaces": ["a.md"], "citation_surfaces_refused": [{"path": "a.md"}]}, "", set()
+    )["faults"]
+    clean = audit(
+        {"homes": [], "citation_surfaces": ["a.md"], "citation_surfaces_refused": [{"path": "b.jsonl"}]}, "", set()
+    )["faults"]
+    if not contradiction or clean:
+        fails += 1
+        print(
+            "  !! FAIL the refused-ledger fault must fire on a contradiction and stay quiet on a clean config: "
+            f"fired={contradiction} clean={clean}"
+        )
+    print(f"reclaim-audit --selftest: {len(cases) + 4 - fails}/{len(cases) + 4} known answers")
     return 0 if fails == 0 else 1
 
 

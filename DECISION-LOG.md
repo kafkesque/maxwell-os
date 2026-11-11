@@ -13,11 +13,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1539 decisions (census stamp 2d70354ee2f5408d, 2026-11-11) · 1243 bugs (309 open / 932 closed / 2 held; highest OPEN = BUG-1400) · 72 open tasks (MUST 10 / SHOULD 56 / WORTH 6; OWNER-moved 0, pipeline-moved 72; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1540 decisions (census stamp 18d4610fd84123e2, 2026-11-11) · 1244 bugs (306 open / 936 closed / 2 held; highest OPEN = BUG-1400) · 72 open tasks (MUST 10 / SHOULD 56 / WORTH 6; OWNER-moved 0, pipeline-moved 72; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1539 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 803 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1539, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1540 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 804 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1540, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 309 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 76 · 🟨 MED 170 · 🟩 LOW 48 · UNLABELLED 0 (BUG-757) of 309 open.
+> Open BUGS by severity (population = the census's 306 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 74 · 🟨 MED 169 · 🟩 LOW 48 · UNLABELLED 0 (BUG-757) of 306 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -12389,3 +12389,74 @@ carry that cell open than invent the one number the function exists to stop inve
 Eight, hermetic — they write their own receipt fixture (one artefact present, one absent, one not applied) instead of
 reading the world. That distinction cost me five dead mutations earlier today: a control that reads live registers
 tests the weather, not the gate.
+# D-3444 — the tool said "git holds it" while asking a filename
+
+## The proposal that was already on the table
+
+`python3 scripts/reclaim_audit.py`, run read-only against this tree on 2026-11-11, printed:
+
+```
+  git_duplex   1026 entr(ies)     1.26 GiB
+  -> ROTATE (no owner word needed, git holds the pre-images): 937 of 1026 git-duplex pre-image(s), 1.24 GiB,
+     keeping the newest 2 per name
+```
+
+That sentence is a licence to delete. It rests on one claim, and the claim was inherited from the class's own
+declaration in `config/retention.yaml`, which says exactly what GIT_DUPLEX *means*:
+
+> **GIT_DUPLEX** — a pre-image of a file that git TRACKS. Git already holds every pre-image ever committed, so the
+> copy is redundant by content with the object store.
+
+Redundant **by content**. The audit tested the NAME.
+
+## What the bytes say
+
+`git hash-object` every pre-image, then `git cat-file -e` the result — the reading a throwaway script had already
+performed on 7 sampled rows in D-3414 instance (b) and never moved into the instrument:
+
+```
+backups/: 1,048 pre-images, 1.36 GiB, 65 subjects
+  603 of them are copies of ONE file (config/decisions.yaml)
+  636 blobs ARE reachable in the git object store
+  412 blobs (0.53 GiB) are NOT — they were taken from a DIRTY working tree,
+      so those bytes were never committed and exist nowhere else on this host
+  of the 937 the tool called rotatable, 388 exist nowhere else
+```
+
+A pre-image is taken from the **working tree**, so the class's premise holds only when the subject was CLEAN at
+write time. Nothing in the name can tell you that. `tracked` says the *subject* is versioned; it never said these
+*bytes* are recoverable — and the tool published the second as if it had checked it.
+
+## Why this is the same defect as BUG-1397, one register over
+
+BUG-1397/1398 was *a count whose unit was not the unit asked for*: the dashboard printed 1,709 "books" over 1,364
+`.md` outputs and 345 inputs. This is the same offence with a deletion attached: **a redundancy licence whose unit
+was a name and whose subject was a byte.** Three days apart, same author, same shape — which is why it is worth a
+decision and not a commit message.
+
+## What the record orders
+
+1. **The licence is a reading.** `classify` takes a REQUIRED `in_git`; the audit measures it for the whole
+   population in two git calls, asks only FILES (one directory in a batch blanks the whole class — `backups/`
+   holds three, and the first cut of this repair turned 636 rotatable pre-images into owner-word debt), and
+   returns NOTHING when the batch does not answer for every input.
+2. **A citation surface must make a claim.** The measured discriminator: the two rederivation receipt journals
+   name **2** names each in the retention homes; `governance/MUTATION_JOURNAL.jsonl` names **957** of 1,128,
+   because recording every pre-image it creates is its job. A surface that names most of a home is that home's
+   LEDGER. Including it would make CITED mean "mentioned by a machine that mentions everything" — and the two
+   snapshots today's rederivations rest on would stay rotatable while 961 pre-images became untouchable.
+3. **The bleed stops at the writer — declared, gated, not landed.** 603 copies of one file is not a retention
+   problem, it is a writer that copies and never rotates. The ordered act is "do not copy when the pre-state's
+   bytes are already in the object store", applied where the copies are made. It is NOT landed here: it changes
+   the crash-recovery contract of every governed write, and that contract needs its own audit first.
+
+## The number, before and after
+
+| class | before | after |
+|---|---|---|
+| `git_duplex` | 1,026 entries · 1.26 GiB | 624 entries · 0.77 GiB |
+| rotatable surplus | 937 · 1.24 GiB | 549 · 0.75 GiB |
+| `sole_copy` | 123 entries · 4.59 GiB | 525 entries · 5.08 GiB |
+
+388 pre-images moved out of "no owner word needed" and into the ONE class that is a decision. `--selftest` 15/15,
+with a new known answer that fails on the old code: *a tracked subject whose bytes git does not hold is OWNER WORD*.

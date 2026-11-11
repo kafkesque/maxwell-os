@@ -132,6 +132,15 @@ keep:
 
 # WHERE CITATIONS ARE SOUGHT. A name found in any of these is CITED and is never proposed for deletion, whatever
 # its class says, because a register that names a byte is the byte's only claim to being evidence.
+#
+# A CITATION SURFACE MUST MAKE A CLAIM (D-3444). MEASURED 2026-11-11, with a discriminator that needs no judgement:
+# of the 1,128 names the declared homes hold, `governance/score_axis_rederivation_receipt.jsonl` names 2 and
+# `governance/isor_rederivation_receipt.jsonl` names 2 - five receipts that say "this measurement was taken against
+# THAT state" - while `governance/MUTATION_JOURNAL.jsonl` names 957, because recording the pre-image of every
+# governed write is its job. A surface that names most of a home is that home's LEDGER, not its citation: adding it
+# would turn the CITED class into "mentioned by a machine that mentions everything", and 961 entries - the entire
+# rotatable population - would become untouchable by an act that describes itself as care. So the LEDGER IS REFUSED
+# BY NAME, with its measurement, so that the next session meets a number instead of an intuition.
 citation_surfaces:
   - config/decisions.yaml
   - governance/buglog.md
@@ -140,6 +149,19 @@ citation_surfaces:
   - governance/CONTEXT_INDEX.md
   - MASTER-TASK-REGISTER.md
   - DECISION-LOG.md
+  #: CLAIMS, measured at 2 names each: a receipt that names a state is that state's evidence (D-3444). Today's
+  #: two rederivation receipts rest on `maxwell.db.bak-20261111T162215` / `...T152141`, which the seven declaration
+  #: surfaces above do not name and which a rotation would otherwise have removed from under a live receipt.
+  - governance/score_axis_rederivation_receipt.jsonl
+  - governance/isor_rederivation_receipt.jsonl
+#: REFUSED, and the refusal is the declaration: a LEDGER that names every artefact it creates cannot make one of
+#: them evidence. MEASURED 2026-11-11: `governance/MUTATION_JOURNAL.jsonl` names 957 of the 1,128 names in the
+#: declared homes (it records the `backup:` path of every governed write); the two receipt journals above name 2.
+citation_surfaces_refused:
+  - path: governance/MUTATION_JOURNAL.jsonl
+    reason: >-
+      it names 957 of 1,128 home entries by construction - a provenance ledger, not a claim. Adding it would mark
+      961 entries CITED and reduce the rotation policy to prose (D-3444).
 
 # THE DISK FLOOR. There is exactly ONE declared free-space floor on this host and it is NOT this file:
 # `config/bench_preflight.yaml#environment.bench_min_free_gb` (15 GiB; that file's own comment records a reader

@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1539 decisions (census stamp 2d70354ee2f5408d, 2026-11-11) · 1243 bugs (309 open / 932 closed / 2 held; highest OPEN = BUG-1400) · 72 open tasks (MUST 10 / SHOULD 56 / WORTH 6; OWNER-moved 0, pipeline-moved 72; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1540 decisions (census stamp 18d4610fd84123e2, 2026-11-11) · 1244 bugs (306 open / 936 closed / 2 held; highest OPEN = BUG-1400) · 72 open tasks (MUST 10 / SHOULD 56 / WORTH 6; OWNER-moved 0, pipeline-moved 72; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1539 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 803 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1539, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1540 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 804 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1540, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 309 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 76 · 🟨 MED 170 · 🟩 LOW 48 · UNLABELLED 0 (BUG-757) of 309 open.
+> Open BUGS by severity (population = the census's 306 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 74 · 🟨 MED 169 · 🟩 LOW 48 · UNLABELLED 0 (BUG-757) of 306 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -42910,3 +42910,84 @@ because the ladder happened to run afterwards; a same-day session that never ran
 register permanently wrong, because nothing else reads the body.
 
 NOT DONE: the route. The bug stays OPEN until it exists.
+
+
+## BUG-1401 (MED, FIXED 2026-11-11) — THE ROTATION LICENCE WAS A NAME TEST: the retention audit proposed deleting 388 pre-images whose bytes exist NOWHERE, because "git holds it" was asked of a filename and not of the bytes
+
+- **Where.** `scripts/reclaim_audit.py::classify` and `::_tracked_basenames`. `config/retention.yaml#homes[0]`
+  routes every `PRE_` entry to `git_duplex`, whose whole justification is a sentence about CONTENT: *"the bytes
+  duplicate a pre-image git already holds in its object store"*.
+- **Measured 2026-11-11** (read-only, `git hash-object` + `git cat-file -e` over the whole population, then the
+  same reading batched). `backups/` holds **1,048 pre-images (1.36 GiB) over 65 subjects** - 603 of them are
+  copies of ONE file (`config/decisions.yaml`), which is what a governed write leaves behind when nothing rotates.
+  **636** blobs are reachable in the git object store. **412 (0.53 GiB) are not** - they were taken from a DIRTY
+  working tree, so the bytes they hold were never committed and exist nowhere else on this host.
+- **The defect, exactly.** The audit's live proposal read `ROTATE (no owner word needed, git holds the
+  pre-images): 937 of 1,026 pre-image(s), 1.24 GiB`. **388 of those 937 are bytes git does NOT hold** - a proposal
+  to delete the only copy, stamped "no owner word needed". The name was a PROXY for the fact: `tracked` says the
+  SUBJECT is versioned, never that these bytes are recoverable.
+- **Why it survived its own verification.** D-3414 instance (b) records that a throwaway script "re-verified 7 of 7
+  sampled rows against `git cat-file`" in the sitting that built this audit. The check was real and it was made
+  OUT OF BAND, then never moved INTO the instrument - D-3273's shape precisely: *the instrument that was close
+  answered a narrower question than the one being asked*. A sample cannot license a class; only the instrument
+  can, because only the instrument is what runs when nobody is sampling.
+- **Fix (landed with this entry).** `classify` takes a REQUIRED `in_git` (no default: a caller that has not
+  measured the bytes cannot claim the licence); `_git_holds` asks git ONCE PER BYTE for the whole population in
+  two subprocess calls (`hash-object --stdin-paths`, then `cat-file --batch-check`); only **files** are asked, and
+  a batch that does not answer for every input returns NOTHING, because an unreadable object store is UNKNOWN and
+  UNKNOWN must never read as redundant (D-2644). A new known-answer control covers the case that fails today: a
+  tracked subject whose bytes git does not hold is OWNER WORD. `--selftest` 15/15, live run 9.9 s.
+- **MEASURED AFTER** (same tree, same session): `git_duplex` **1,026 → 624** entries (1.26 → 0.77 GiB),
+  rotatable surplus **937 → 549 (1.24 → 0.75 GiB)**, `sole_copy` **123 → 525** entries (4.59 → 5.08 GiB). The
+  sentence the tool prints now states a READING (`git holds THESE BYTES, measured`), not a class.
+- **One more fact found while landing it.** A single DIRECTORY in a batch blanks the whole class (`hash-object
+  --stdin-paths` answers nothing for one), and `backups/` holds three - so the first cut turned 636 rotatable
+  pre-images into owner-word debt. A fact is asked per byte, so the population is exactly the things that HAVE
+  bytes.
+
+### BUG-767 (HIGH, FIXED 2026-11-11) — the RETIRED trust metric is gone from all three serving surfaces, and the rail proves it from the payload's own AST keys
+
+- **Discharge, measured today.** `borp_score` is published by NO surface: `python3 scripts/check_served_fields.py`
+  reads 51 fields joined - 48 advertised-and-true, 0 undeclared, 0 stale - across `maxwell_mcp_server.py`,
+  `pipeline/stage6_okf_export.py`, `pipeline/stage6b_anytype_push.py`, and the graded corroboration tuple is
+  assembled in ONE builder (`pipeline/corroboration.py::corroboration_tuple`) that all three import.
+- **Licence.** D-2994 (RESOLVED) names BUG-767 and IS the retirement; T-107's wire half landed with it. The only
+  remaining references in the tree are its own RETIREMENT NOTES (`pipeline/stage6_commit.py` keeps the column slot
+  and says nothing writes it) - a tombstone, not a producer.
+- **Why it stayed OPEN for four weeks.** No closure event was ever appended. The register's own idiom is a later
+  header event (367 ids carry more than one; `### BUG-254 - RESOLVED` is one), and nothing required it, so a fixed
+  bug kept its OPEN heading and kept counting toward the 309 the next session reads as its worklist.
+
+### BUG-768 (HIGH, FIXED 2026-11-11) — both acts landed: the measure is on the wire and the owner's tier word is machine-joined, so no served row is silent about its own evidence
+
+- **Act 1 (the measure), discharged.** The graded tuple `{sources, convergent, independence, independence_score,
+  home}` is published by all three surfaces (D-2994), assembled only in `pipeline/corroboration.py`, with
+  `sources`/`convergent` NULL when the evidence set is unreadable and `independence` NULL when the row was never
+  rated (D-2957: absence is null, never `weak`/0.0).
+- **Act 2 (the owner word), discharged.** The owner gave one word - `tier` - and D-2989 granted it; the policy is
+  machine-joined in `config/served_fields.yaml#tier_policy`: *no served row is WITHHELD and no served row is
+  SILENTLY TRUSTED*. Its change-set is the same act as act 1, and it landed.
+- **MEASURED 2026-11-11 on the live store** (7,649 rows): PASS 4,514 partitions into EXACTLY four cells -
+  **single + weak 3,931 · multi + weak 20 · multi + medium 327 · multi + strong 236** - so **zero** served rows
+  are unrated, `medium`/`strong` occur ONLY on multi-source rows, and a consumer that needs corroboration filters
+  `convergent` (583 rows) or `independence in (medium, strong)` (563). The 20-row gap between those two figures is
+  the defect the tuple exists to expose: two source works can be ONE author and ONE domain.
+- **The identity, re-verified.** `is_convergent` disagrees with `json_array_length(source_ids) >= 2` on **0** rows,
+  and `check_corroboration_bit` re-derives the bit from each row's OWN evidence set on 7,649/7,649 (rc 0).
+- **What this entry does NOT claim.** A single-source row is still SERVED - that is the owner's granted choice,
+  not an agent's. What changed is that it can no longer be served as if it *were* corroborated: the answer carries
+  the tier that was measured about it.
+
+### BUG-775 (MED, FIXED 2026-11-11) — the corroboration bit is DECLARED and has a parity rail that re-derives it per row
+
+- **Discharge, measured today.** The three rows exist in `config/derivations.yaml` (`fbs.is_convergent`,
+  `fbs.source_diversity`, `fbs.source_ids`) with ONE home and ONE parity rail each, and
+  `python3 scripts/check_corroboration_bit.py` re-derives the bit from every row's own `source_ids`:
+  **7,649/7,649 exact**, P(works >= 2 | is_convergent = 1) = 898/898 and P(works >= 2 | is_convergent = 0) =
+  0/6,751; `--selftest` 6/6 controls fire.
+- **Licence.** D-2993 (RESOLVED) names BUG-775 and declares the rows; the residual it recorded - the threshold
+  carrying a second config name left over from the retired S5 gate - is recorded IN the derivation row rather than
+  left as prose.
+- **Same closure defect as BUG-767/768.** Declared and railed for four weeks, still counted OPEN. Three bugs on
+  one defect family, all three discharged, all three invisible to the register: a closure is an ACT, and nothing
+  in the tree asks for it.

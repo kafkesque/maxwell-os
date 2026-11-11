@@ -285,7 +285,16 @@ def measure_admission(receipts: "Path | None" = None, root: Path | None = None,
     for path in files:
         if not path.is_file():
             continue
-        for line in path.read_text(encoding="utf-8", errors="replace").splitlines():
+        #: STRICT, never `errors="replace"` (C16/BUG-511): a repaired byte can move a name into or out of the
+        #: counts below, and this limb's whole job is to count. A receipt that is not UTF-8 is refused BY NAME.
+        try:
+            receipt_text = path.read_text(encoding="utf-8")
+        except UnicodeDecodeError as exc:
+            raise SystemExit(
+                f"FAIL-CLOSED (status): admission receipt {path} is not UTF-8 ({exc}); "
+                "a repaired byte can move a count (C16/BUG-511)"
+            ) from exc
+        for line in receipt_text.splitlines():
             if not line.strip():
                 continue
             try:

@@ -2,9 +2,9 @@
   "schema_version": "1.2",
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
-  "total_ids": 1236,
-  "open_n": 308,
-  "closed_n": 926,
+  "total_ids": 1238,
+  "open_n": 309,
+  "closed_n": 927,
   "held_n": 2,
   "c15_threshold": 5,
   "c15_must_append_to_handoffs": true,
@@ -3154,15 +3154,27 @@
       ]
     },
     {
-      "id": "BUG-1393",
-      "title": "(MED, OPEN) - 540 stored isor cells contradict the ONE derivation that produces them, and 21 SERVED `corroborated` claims rest on several",
+      "id": "BUG-1394",
+      "title": "(HIGH, OPEN 2026-11-11) - `isor.score` is a derived cell with NO reader: 945 stored composites contradict the ONE derivation, and",
       "events": 1,
       "artifacts": [
-        "apply_relabel_store_write.py",
-        "config/serving_gate.yaml",
-        "governance/isor_rederivation_receipt.jsonl",
-        "scripts/check_serving_gate.py",
-        "scripts/rederive_isor_store.py"
+        "check_s5_score_axis.py",
+        "pipeline/serving_gate.py",
+        "scripts/check_s5_score_axis.py",
+        "scripts/check_serving_gate.py"
+      ]
+    },
+    {
+      "id": "BUG-1395",
+      "title": "(HIGH, OPEN 2026-11-11) - two records were minted with `write_guard.append_lines`, so the SEMANTIC mint gate never ran, and the registry",
+      "events": 1,
+      "artifacts": [
+        "config/decisions.yaml",
+        "scripts/check_supersession_graph.py",
+        "scripts/lib/decisions/route_mint.py",
+        "scripts/recompute_decision_summary.py",
+        "temp/mint_d3434.py",
+        "temp/mint_d3435.py"
       ]
     }
   ],
@@ -4092,7 +4104,8 @@
     "BUG-1388",
     "BUG-1389",
     "BUG-1390",
-    "BUG-1391"
+    "BUG-1391",
+    "BUG-1393"
   ],
   "held": [
     {

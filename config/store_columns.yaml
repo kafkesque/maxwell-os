@@ -122,28 +122,28 @@ measured:
     application:
       distinct: 6600
       hollow: 0
-      mentions: 97
+      mentions: 105
       nonblank: 6600
       nonnull: 7649
       rows: 7649
     borp_score:
       distinct: 1
       hollow: 0
-      mentions: 9
+      mentions: 10
       nonblank: 7634
       nonnull: 7634
       rows: 7649
     boundary:
       distinct: 7648
       hollow: 0
-      mentions: 149
+      mentions: 180
       nonblank: 7649
       nonnull: 7649
       rows: 7649
     citation:
       distinct: 720
       hollow: 0
-      mentions: 49
+      mentions: 70
       nonblank: 7649
       nonnull: 7649
       rows: 7649
@@ -192,14 +192,14 @@ measured:
     consequence:
       distinct: 7649
       hollow: 0
-      mentions: 66
+      mentions: 78
       nonblank: 7649
       nonnull: 7649
       rows: 7649
     content_type:
       distinct: 5
       hollow: 0
-      mentions: 139
+      mentions: 145
       nonblank: 7649
       nonnull: 7649
       rows: 7649
@@ -213,7 +213,7 @@ measured:
     context:
       distinct: 13
       hollow: 0
-      mentions: 86
+      mentions: 110
       nonblank: 6600
       nonnull: 6600
       rows: 7649
@@ -227,21 +227,21 @@ measured:
     created_at:
       distinct: 7649
       hollow: 0
-      mentions: 49
+      mentions: 52
       nonblank: 7649
       nonnull: 7649
       rows: 7649
     definition:
       distinct: 7649
       hollow: 0
-      mentions: 215
+      mentions: 235
       nonblank: 7649
       nonnull: 7649
       rows: 7649
     depth:
       distinct: 4
       hollow: 0
-      mentions: 150
+      mentions: 159
       nonblank: 7649
       nonnull: 7649
       rows: 7649
@@ -255,7 +255,7 @@ measured:
     discipline:
       distinct: 67
       hollow: 0
-      mentions: 230
+      mentions: 248
       nonblank: 7649
       nonnull: 7649
       rows: 7649
@@ -283,7 +283,7 @@ measured:
     domains:
       distinct: 1328
       hollow: 1055
-      mentions: 185
+      mentions: 187
       nonblank: 7649
       nonnull: 7649
       rows: 7649
@@ -304,42 +304,42 @@ measured:
     elaboration:
       distinct: 6600
       hollow: 0
-      mentions: 44
+      mentions: 47
       nonblank: 6600
       nonnull: 6600
       rows: 7649
     epistemic_status:
       distinct: 4
       hollow: 0
-      mentions: 16
+      mentions: 17
       nonblank: 6600
       nonnull: 6600
       rows: 7649
     evidence:
       distinct: 2
       hollow: 0
-      mentions: 158
+      mentions: 215
       nonblank: 7649
       nonnull: 7649
       rows: 7649
     evidence_passages:
       distinct: 7649
       hollow: 0
-      mentions: 52
+      mentions: 55
       nonblank: 7649
       nonnull: 7649
       rows: 7649
     evidence_passages_shown:
       distinct: 7649
       hollow: 0
-      mentions: 16
+      mentions: 17
       nonblank: 7649
       nonnull: 7649
       rows: 7649
     extraction_type:
       distinct: 4
       hollow: 0
-      mentions: 77
+      mentions: 80
       nonblank: 7649
       nonnull: 7649
       rows: 7649
@@ -353,14 +353,14 @@ measured:
     failure_mode:
       distinct: 7374
       hollow: 0
-      mentions: 35
+      mentions: 36
       nonblank: 7374
       nonnull: 7649
       rows: 7649
     fb_id:
       distinct: 7649
       hollow: 0
-      mentions: 222
+      mentions: 225
       nonblank: 7649
       nonnull: 7649
       rows: 7649
@@ -388,7 +388,7 @@ measured:
     gen_model:
       distinct: 1
       hollow: 0
-      mentions: 88
+      mentions: 101
       nonblank: 7649
       nonnull: 7649
       rows: 7649
@@ -402,21 +402,21 @@ measured:
     is_convergent:
       distinct: 2
       hollow: 0
-      mentions: 54
+      mentions: 57
       nonblank: 7649
       nonnull: 7649
       rows: 7649
     is_summary:
       distinct: 1
       hollow: 0
-      mentions: 25
+      mentions: 28
       nonblank: 7649
       nonnull: 7649
       rows: 7649
     isor:
-      distinct: 369
+      distinct: 385
       hollow: 0
-      mentions: 15
+      mentions: 16
       nonblank: 6600
       nonnull: 6600
       rows: 7649
@@ -430,7 +430,7 @@ measured:
     keywords:
       distinct: 6585
       hollow: 0
-      mentions: 22
+      mentions: 24
       nonblank: 6585
       nonnull: 6585
       rows: 7649
@@ -444,7 +444,7 @@ measured:
     mechanism:
       distinct: 7649
       hollow: 0
-      mentions: 153
+      mentions: 167
       nonblank: 7649
       nonnull: 7649
       rows: 7649
@@ -458,7 +458,7 @@ measured:
     name:
       distinct: 7646
       hollow: 0
-      mentions: 428
+      mentions: 532
       nonblank: 7649
       nonnull: 7649
       rows: 7649
@@ -472,21 +472,21 @@ measured:
     origin:
       distinct: 2
       hollow: 0
-      mentions: 28
+      mentions: 33
       nonblank: 7649
       nonnull: 7649
       rows: 7649
     pipeline_commit:
       distinct: 4
       hollow: 0
-      mentions: 86
+      mentions: 94
       nonblank: 7649
       nonnull: 7649
       rows: 7649
     pipeline_run_id:
       distinct: 1
       hollow: 0
-      mentions: 48
+      mentions: 49
       nonblank: 7649
       nonnull: 7649
       rows: 7649
@@ -507,7 +507,7 @@ measured:
     primary_source:
       distinct: 968
       hollow: 0
-      mentions: 22
+      mentions: 24
       nonblank: 7649
       nonnull: 7649
       rows: 7649
@@ -521,7 +521,7 @@ measured:
     provenance:
       distinct: 1
       hollow: 0
-      mentions: 133
+      mentions: 166
       nonblank: 7649
       nonnull: 7649
       rows: 7649
@@ -542,21 +542,21 @@ measured:
     schema_version:
       distinct: 1
       hollow: 0
-      mentions: 137
+      mentions: 164
       nonblank: 7649
       nonnull: 7649
       rows: 7649
     source_authors:
       distinct: 1505
       hollow: 0
-      mentions: 25
+      mentions: 26
       nonblank: 7635
       nonnull: 7635
       rows: 7649
     source_books:
       distinct: 1504
       hollow: 0
-      mentions: 49
+      mentions: 55
       nonblank: 7649
       nonnull: 7649
       rows: 7649
@@ -570,14 +570,14 @@ measured:
     source_diversity:
       distinct: 94
       hollow: 0
-      mentions: 36
+      mentions: 39
       nonblank: 7649
       nonnull: 7649
       rows: 7649
     source_ids:
       distinct: 1477
       hollow: 0
-      mentions: 40
+      mentions: 44
       nonblank: 7649
       nonnull: 7649
       rows: 7649
@@ -591,7 +591,7 @@ measured:
     source_segments:
       distinct: 7635
       hollow: 15
-      mentions: 20
+      mentions: 21
       nonblank: 7649
       nonnull: 7649
       rows: 7649
@@ -605,7 +605,7 @@ measured:
     status:
       distinct: 2
       hollow: 0
-      mentions: 150
+      mentions: 174
       nonblank: 7649
       nonnull: 7649
       rows: 7649
@@ -654,7 +654,7 @@ measured:
     verification_results:
       distinct: 4920
       hollow: 1049
-      mentions: 20
+      mentions: 21
       nonblank: 7649
       nonnull: 7649
       rows: 7649

@@ -573,6 +573,14 @@ families:
     - scripts/check_graph_edge_classes.py
     - pipeline/stage6_commit.py
     - scripts/apply_relabel_store_write.py
+    #: D-3435/BUG-1393: the ISOR repair belongs to F5 and not to F7. F7 owns the rails that CONTEST a stored cell
+    #: against its derivation; this one is a WRITER that CORRECTS one, and its siblings here are the other licensed
+    #: store writers (apply_relabel_store_write.py, repair_classification_status.py). Placing it with the readers
+    #: would put a writer among the instruments that judge it - the generator/verifier split (R5) at family grain.
+    #: MEASURED 2026-11-11: it was a ladder rail with NO family at all, so the invariant it guards had no owner and
+    #: check_rail_families read 149 subjects against 147 declared members (the same defect D-3401 recorded one rail
+    #: over).
+    - scripts/rederive_isor_store.py
     - scripts/build_anchor_store_bridge.py
     - scripts/check_corroboration_bit.py
     - scripts/check_corroboration_collapse.py
@@ -670,6 +678,14 @@ families:
     #: contests a SEAT'S OWN PROSE against the cell it names, and refuses a citation whose instrument is unrecorded.
     - scripts/check_seat_receipts.py
     - scripts/check_free_tier_delegate.py
+    #: D-3434/BUG-1393: the free-tier SUPERIORITY licence reader belongs to F9 and not to F7. Its subject is a
+    #: ROUTE DECISION (may this rung carry work at all?), the same species as check_free_tier_delegate.py one level
+    #: down: that rail asks whether a delegate CAN run on a free tier, this one asks whether it is LICENSED to -
+    #: cheaper, faster and better than the local model it would displace. F7's rails contest the knowledge store;
+    #: this one contests where work is sent, and the seat receipts it reads are already in this family.
+    #: MEASURED 2026-11-11: it was a ladder rail with NO family at all (check_rail_families: 149 subjects, 147
+    #: declared members).
+    - scripts/check_free_tier_superiority.py
     - scripts/delegate_journal.py
     - scripts/engine_residency_preflight.py
     - scripts/drift_gate.py

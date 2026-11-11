@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1531 decisions (census stamp 11ffbdb0321d29c7, 2026-11-11) · 1236 bugs (308 open / 926 closed / 2 held; highest OPEN = BUG-1393) · 72 open tasks (MUST 10 / SHOULD 56 / WORTH 6; OWNER-moved 0, pipeline-moved 72; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1531 decisions (census stamp 11ffbdb0321d29c7, 2026-11-11) · 1238 bugs (309 open / 927 closed / 2 held; highest OPEN = BUG-1395) · 72 open tasks (MUST 10 / SHOULD 56 / WORTH 6; OWNER-moved 0, pipeline-moved 72; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1531 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 795 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1531, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 308 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 75 · 🟨 MED 170 · 🟩 LOW 48 · UNLABELLED 0 (BUG-757) of 308 open.
+> Open BUGS by severity (population = the census's 309 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 77 · 🟨 MED 169 · 🟩 LOW 48 · UNLABELLED 0 (BUG-757) of 309 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -42537,3 +42537,100 @@ sitting, with the DB backup named on the receipt (`governance/isor_rederivation_
 OWED: a review of the 8 strengthen rows (listed by `--plan`), which need a person to say whether the
 stored cell is stale or the re-derivation's inputs changed underneath it.
 
+
+
+### BUG-1393 (MED, FIXED 2026-11-11) - the isor correction stands; the 8 strengthen rows are LEFT STANDING on the owner's word
+
+OWNER WORD 2026-11-11, verbatim: *"I approve your recommendation to leave all 8 as they are"*. The disposition is
+therefore a DECISION not to act, and it is recorded here because an unrecorded "we looked and left it" is
+indistinguishable from an oversight.
+
+WHY LEAVING THEM IS THE CORRECT ACT. All eight are UNDER-claims: their stored rating is LOWER than the row's own
+inputs now derive, because `domains` and author identity were enriched AFTER those rows were scored. Re-deriving
+would therefore RAISE a claim on evidence that already existed when the row was written - a VERIFICATION act
+(does this row's evidence really support a stronger claim?), never a REPAIR (the store contradicting itself).
+D-3435 clause 2 forbids a repair from minting a stronger claim; four of the eight would have become `corroborated`
+if written, which is the advertised-strength class the whole item exists to keep honest.
+
+THE EIGHT, BY NAME (from `scripts/rederive_isor_store.py --plan`):
+  `78f2b11049bc` 'Multimodal Context Integration' PASS medium->strong n=42
+  `204cbc26520c` 'Cross-cultural Semiotic Analysis' QUARANTINE medium->strong n=23
+  `ab0be39eb8c1` 'Attention Economy' PASS medium->strong n=7
+  `a8d1c57c6519` 'Computational Abstraction and Emergent Behavior' PASS medium->strong n=28
+  `358027c487b0` 'Hereditary Surname Adoption As Social Stratification' PASS weak->medium n=2
+  `5c8e444af2b3` 'Reality Tv As Simulacrum and Pseudo-event' PASS weak->medium n=3
+  `8ee34674bd6b` 'Mythic Cosmogonic Narratives' PASS weak->medium n=3
+  `7a69ab00c359` 'Social Influence on Identity and Behavior' PASS weak->medium n=2
+
+WHERE THE RESIDUE LIVES: `config/serving_gate.yaml#rail.max_isor_mismatch: 8` - declared, shrink-only, and it may
+only FALL (a row that stops offending is repaired by the derivation moving, never by raising the ceiling). The
+ceiling is not a tolerance for sloppiness; it is the measured size of a deliberate understatement.
+
+MEASURED AT CLOSE (read-only, the rail's own instrument): 7,649 rows -> isor 6,592 MATCH / 8 mismatch / 1,049
+absent / 0 unmeasurable; `epistemic_status='corroborated'` 236 (was 257); `corroborated AND source_diversity=1`
+0 (was 1); status UNCHANGED at 4,514 PASS / 3,135 QUARANTINE.
+
+WHAT THIS CLOSE DOES NOT CLAIM. It does not claim the isor family is finished: the repair propagated further than
+its licence covered and BUG-1394 (below) is that residue, measured, not asserted.
+
+### BUG-1394 (HIGH, OPEN 2026-11-11) - `isor.score` is a derived cell with NO reader: 945 stored composites contradict the ONE derivation, and `confidence_score` consumes them
+
+MEASURED 2026-11-11, read-only, over the 6,600 rows that carry an isor object:
+
+  * 5,655 stored `score` values ARE what `pipeline.schema_accessor.isor_score` produces from the row's own
+    `source_books` / `source_ids` / `domains`;
+  * **945 are NOT.** Of those, 92 reproduce a derivation that IGNORES domains, 21 a single-source basis, and 832
+    match no simple basis at all - i.e. they were produced by a basis this tree no longer has.
+
+WHY NOBODY NOTICED: `isor_score` returns `score`, `rating`, four counts and three component scores, but every
+reader compares `rating` only - `scripts/check_serving_gate.py::evaluate_isor` (added by D-3435) compares the
+RATING, and nothing has ever read the composite. The one field nobody compares is the one the score axis consumes.
+
+HOW IT SURFACED (this is the part worth keeping): the D-3435 repair rewrote the WHOLE isor object for 532 rows,
+which corrected 513 of the 945 stale composites as a side effect. That propagated into
+`pipeline/serving_gate.py::derive_conf_and_review`, which reads `isor["score"]`, and
+`scripts/check_s5_score_axis.py` went RED with **367 SCORE_MISMATCH + 6 REVIEW_MISMATCH** - and ALL 367 were rows
+the repair had rewritten, 0 pre-existing, proved against `maxwell.db.bak-20261111T142422` (the backup the repair
+itself took). A repair of one derived cell reddened the rail that watches its consumer, by construction.
+
+WHY THAT IS THE INTERESTING FACT: it is D-3435's own thesis one field over. "A derived cell is part of the
+invariant" - and the invariant here is a CHAIN: inputs -> `isor.rating` + `isor.score` -> `confidence_score` ->
+`needs_human_review`. A rail at any one link measures the LINK, never the chain. BUG-1393 found the first link;
+this is the second.
+
+THE OWED REPAIR, ordered and NOT yet licensed: (1) give the composite a reader - a shrink-only
+`max_isor_score_mismatch` limb on the serving-gate rail, seeded at the measured 945; (2) ONE licensed store repair
+that re-derives `isor.score` AND its two consumers together, because repairing the producer ALONE reddens the
+consumer's rail (measured above, 367 rows, in one run); (3) the downhill question must be asked at the CLAIM
+layer only (`rating`, label) - `score`, `confidence_score` and the review flag are SCOREKEEPING produced by
+declared weights, so they must EQUAL the definition and a correction that makes them equal asserts nothing
+(D-3435's downhill rule stays where it belongs: on claims about the world).
+
+STATE NOW: `check_s5_score_axis.py` reads 367 SCORE_MISMATCH + 6 REVIEW_MISMATCH at head 085970ec. 432 stale
+composites remain in the store (945 - 513).
+
+### BUG-1395 (HIGH, OPEN 2026-11-11) - two records were minted with `write_guard.append_lines`, so the SEMANTIC mint gate never ran, and the registry has no field-level correction path to undo it
+
+MEASURED 2026-11-11. D-3434 and D-3435 entered `config/decisions.yaml` through `temp/mint_d3434.py` and
+`temp/mint_d3435.py`, which call `write_guard.append_lines`. That was a GOVERNED write - journaled, receipted, and
+it satisfied the registry-receipt rail - but it is the TEXT writer, not the SEMANTIC route:
+`scripts/lib/decisions/route_mint.py::mint_validate` never saw the records.
+
+CONSEQUENCE, MEASURED: five `does_not_supersede` acknowledgements were published that name decisions owning none of
+the citing record's bugs (D-3433 owns BUG-1391, D-3305 owns BUG-1245, D-3036 owns BUG-844, D274a owns nothing;
+D-3434 cites BUG-1351, D-3435 cites BUG-1393). `scripts/check_supersession_graph.py` reads each as an R7 fault:
+*"an acknowledgement of an unrelated decision is the same bookkeeping claim it was invented to replace, in the
+other direction (D-3291)"*.
+
+WHY IT COULD NOT SIMPLY BE EDITED BACK OUT: `config/decisions.yaml` is `mutability: append_only`, so
+`write_guard.write_document` REFUSES any new bytes whose record list is not a PREFIX-extension of the live one
+(BUG-1149) - MEASURED, the refusal is exact: *"'decisions' changed without being EXTENDED (1531 -> 1531
+item(s))"*. A published record's field therefore has no in-place repair, by design; the sanctioned route is
+`scripts/recompute_decision_summary.py --amend <D-id> --old <file> --new <file> --because <D-id>`, and that route
+refuses unless the licensing record NAMES its target (D-2972: a licence proves attributability, never that the act
+is the one ordered).
+
+THE DURABLE LESSON, and the reason this is a bug and not an anecdote: **`append_lines` is the text writer;
+`--mint` is the semantic writer.** A decision record must enter through `--mint`, or every gate that reads its
+FIELDS has not run. The rails caught the result four hours later - the same lag BUG-796 described for a write
+outside the guard, one level up: here the write was inside the guard and outside the GATE.

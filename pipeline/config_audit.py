@@ -179,6 +179,14 @@ FORMAT_SPEC_HARDCODED: dict[str, str] = {
     "PALMDB_HEADER_BYTES": "Palm Database record table begins at byte 78",
     "PALMDB_RECORD_ENTRY_BYTES": "Palm Database record entry is 8 bytes: 4-byte offset, 1-byte attributes, 3-byte unique id",
     "OLE_HEADER_BYTES": "OLE Compound Document header is one 512-byte sector",
+    #: BUG-1394/D-3440 (2026-11-11): the ISOR composite's PRECISION. It is the number of decimals the ONE
+    #: derivation rounds to, and `ISOR_SCORE_TOLERANCE` is computed from it - so it is a format fact about the
+    #: derived value, not a policy knob. Tunable here would mean a config edit silently changed what "a matching
+    #: composite" IS, for the reader AND for the repair writer that import it (C21); the tolerance is a
+    #: consequence, so the decimal count is where the fact is pinned.
+    "ISOR_SCORE_DECIMALS": "the ISOR composite is rounded to 3 decimals at the ONE derivation "
+                           "(pipeline/schema_accessor.py::isor_score); reader and writer both IMPORT the "
+                           "tolerance derived from it",
 }
 
 

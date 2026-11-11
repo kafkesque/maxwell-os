@@ -62,6 +62,7 @@ from __future__ import annotations
 import hashlib
 import json
 import sys
+import tempfile
 from pathlib import Path
 
 import yaml
@@ -980,16 +981,30 @@ def citation_controls() -> list[tuple[str, bool]]:
         task_citation_problems,
     )
 
+    #: HERMETIC BY CONSTRUCTION (D-2676). MEASURED 2026-11-11: the first version pointed these controls at the LIVE
+    #: registers, so in `check_rail_mutations`'s sandbox - which copies the runner, not the whole tree - the join
+    #: found no buglog, returned a problem, and the BASELINE came back rc=1 for FIVE declared mutations ("the runner
+    #: is already red before any mutation"). A control that reads the world outside its fixture does not test the
+    #: gate, it tests the weather. The registries are written here: one real heading, one real task id.
     block = (yaml.safe_load(POLICY_YAML.read_text(encoding="utf-8")) or {}).get("citation") or {}
-    good = [{"id": "D-9001", "decision": "cites BUG-1108, the citation rail's own bug"}]
-    phantom_bug = [{"id": "D-9001", "decision": "cites BUG-9999, which names no bug heading"}]
-    phantom_task = [{"id": "D-9001", "decision": "cites T-9999, which names no task id"}]
-    return [
-        ("a record citing a MINTED bug heading is ADMITTED", not bug_citation_problems(good, block)),
-        ("a record citing a PHANTOM bug id is REFUSED", bool(bug_citation_problems(phantom_bug, block))),
-        ("a record citing a PHANTOM task id is REFUSED", bool(task_citation_problems(phantom_task, block))),
-        ("an EMPTY batch is quiet (a false RED spends the gate's authority)", citation_problems_for([]) == []),
-    ]
+    if not (block.get("bug_pattern") and block.get("task_pattern")):
+        return [("the citation policy declares BOTH id grammars", False)]
+    with tempfile.TemporaryDirectory() as tmp:
+        base = Path(tmp)
+        (base / "buglog.md").write_text("### BUG-1108 (HIGH, FIXED 2026-01-01) - a real heading\n", encoding="utf-8")
+        (base / "tasks.yaml").write_text("tasks:\n  - id: T-101\n", encoding="utf-8")
+        fixture = dict(block, bug_register=str(base / "buglog.md"), task_register=str(base / "tasks.yaml"))
+        good = [{"id": "D-9001", "decision": "cites BUG-1108, the citation rail's own bug"}]
+        phantom_bug = [{"id": "D-9001", "decision": "cites BUG-9999, which names no bug heading"}]
+        phantom_task = [{"id": "D-9001", "decision": "cites T-9999, which names no task id"}]
+        rows = [
+            ("a record citing a MINTED bug heading is ADMITTED", not bug_citation_problems(good, fixture)),
+            ("a record citing a PHANTOM bug id is REFUSED", bool(bug_citation_problems(phantom_bug, fixture))),
+            ("a record citing a PHANTOM task id is REFUSED", bool(task_citation_problems(phantom_task, fixture))),
+        ]
+    rows.append(("an EMPTY batch is quiet (a false RED spends the gate's authority)",
+                 citation_problems_for([]) == []))
+    return rows
 
 
 def mint_selftest() -> int:

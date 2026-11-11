@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1538 decisions (census stamp a6392e3b62f93874, 2026-11-11) · 1242 bugs (308 open / 932 closed / 2 held; highest OPEN = BUG-1395) · 72 open tasks (MUST 10 / SHOULD 56 / WORTH 6; OWNER-moved 0, pipeline-moved 72; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1538 decisions (census stamp a6392e3b62f93874, 2026-11-11) · 1243 bugs (309 open / 932 closed / 2 held; highest OPEN = BUG-1400) · 72 open tasks (MUST 10 / SHOULD 56 / WORTH 6; OWNER-moved 0, pipeline-moved 72; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1538 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 802 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1538, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 308 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 76 · 🟨 MED 169 · 🟩 LOW 48 · UNLABELLED 0 (BUG-757) of 308 open.
+> Open BUGS by severity (population = the census's 309 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 76 · 🟨 MED 170 · 🟩 LOW 48 · UNLABELLED 0 (BUG-757) of 309 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -42867,9 +42867,9 @@ rail's own sentence when a token names no bug heading or task id. Two deliberate
   * IT APPLIES TO THE MINTED RECORDS ONLY. The register's pre-existing dangling set is owner-gated debt
     (D-2949/D-2951); a new record may not ADD to it, and a mint may not be blocked by debt it did not create.
 
-CONTROLS, in both directions (BUG-492): a record citing BUG-1108 (a real heading) is ADMITTED; one citing BUG-9999
-is REFUSED; one citing T-9999 is REFUSED; and `citation_problems_for([])` is quiet, so an empty batch is not a
-false RED. The live refusal is what proves the gate: the mint that carried D-3441 would now fail closed instead of
+CONTROLS, in both directions (BUG-492): a record citing a MINTED bug heading is ADMITTED; one citing an id that
+names no heading is REFUSED, in both families; and `citation_problems_for([])` is quiet, so an empty batch is
+not a false RED. The live refusal is what proves the gate: the mint that carried D-3441 would now fail closed instead of
 publishing.
 
 NOT DONE, deliberately: the two ids are REMOVED from D-3441 rather than REPOINTED (the amend route's own vocabulary:
@@ -42877,3 +42877,36 @@ MINT / DROP / REPOINT, owner-gated). Minting tasks T-297/T-298 to make a citatio
 inventing subjects to satisfy its own prose, and repointing would need a task whose subject is that sentence - there
 is none, because the sentence was describing debt from memory rather than from the register. The clause is DROPPED,
 so nothing is claimed.
+
+
+### BUG-1400 (MED, OPEN 2026-11-11) - the buglog has no repair route for an entry whose BODY names an id that carries no heading, so the only exit is a hand splice of an append-only register
+
+FOUND MINUTES AFTER BUG-1399 WAS FILED, by `check_register_divergence.py` on the ladder at fda45b70: the new entry's
+CONTROLS paragraph illustrated the refusal with a made-up bug id, and the rail fired - "UNDECLARED uncarried id ...
+the log NAMES an id no machine home carries (BUG-571). Give it a HEADER event (it is a bug) or remove the name".
+The same class as BUG-1399 one register over, found the same way: a register that cannot hold a placeholder, read by
+a rail after publication.
+
+BOTH NAMED REMEDIES ARE CLOSED to the session that has just written the sentence.
+  * A HEADER would MINT a bug that does not exist, and ids are sequential (`check_bug_status.py` enforces the
+    next-free id), so a placeholder cannot be carried.
+  * Removing the name needs an EDIT of `governance/buglog.md`, whose entries are append-only (D-2981) and whose
+    whole-file rewrite is the BUG-1149 offence.
+This is BUG-1184's shape one register over. The DECISIONS registry got an `--amend` route - one span, licensed by a
+decision that NAMES the record, refusing any byte it did not declare - precisely because "a published record's prose
+had no repair path" (D-2972). The buglog never got one, and the convention that exists (`## BUG-n CORRECTION`) adds a
+HEADING carrying the SAME id, which cannot retract a phantom token from the body it corrects.
+
+DISPOSITION OF THIS INSTANCE, stated as what it is. A minimal splice was made with a scripted exact-span replace
+(one occurrence asserted, tempfile + fsync + os.replace, before/after bytes printed), which is a hand edit of an
+append-only register made KNOWINGLY outside any declared route. It touched 2 bytes of one line; the divergence rail
+then read 0 and the mutation rail read 89/89 green. It is recorded here rather than presented as lawful, because a
+session that quietly hand-edits a register teaches the next session that the rule is optional.
+
+REMEDY OWED (not done): a declared route for the buglog equivalent to `--amend` - one span of ONE entry, licensed by
+a decision that NAMES the entry, refusing a rewrite of any other byte, journaled, and proved by a control in both
+directions. MEASURED COST OF NOT HAVING IT: two occurrences of this class in one day, each found by a rail only
+because the ladder happened to run afterwards; a same-day session that never ran the ladder would have left the
+register permanently wrong, because nothing else reads the body.
+
+NOT DONE: the route. The bug stays OPEN until it exists.

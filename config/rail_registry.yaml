@@ -581,6 +581,11 @@ families:
     #: check_rail_families read 149 subjects against 147 declared members (the same defect D-3401 recorded one rail
     #: over).
     - scripts/rederive_isor_store.py
+    #: BUG-1394/D-3437: the CONSUMER limb of the same repair family. It writes confidence_score and
+    #: needs_human_review - the two cells `derive_conf_and_review` produces from the isor cell above - and nothing that
+    #: gates serving. Placed with its sibling writer rather than with check_s5_score_axis, which is the WITNESS that
+    #: judges it: a writer among its own judges is the generator/verifier merge R5 exists to prevent.
+    - scripts/rederive_score_axis_store.py
     - scripts/build_anchor_store_bridge.py
     - scripts/check_corroboration_bit.py
     - scripts/check_corroboration_collapse.py

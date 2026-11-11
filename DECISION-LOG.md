@@ -13,9 +13,9 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1532 decisions (census stamp f417fdd4aa132d6b, 2026-11-11) · 1238 bugs (309 open / 927 closed / 2 held; highest OPEN = BUG-1395) · 72 open tasks (MUST 10 / SHOULD 56 / WORTH 6; OWNER-moved 0, pipeline-moved 72; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1533 decisions (census stamp 1ac34bbaad4de150, 2026-11-11) · 1238 bugs (309 open / 927 closed / 2 held; highest OPEN = BUG-1395) · 72 open tasks (MUST 10 / SHOULD 56 / WORTH 6; OWNER-moved 0, pipeline-moved 72; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1532 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 796 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1532, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1533 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 797 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1533, D-2987/BUG-765)
 >
 > Open BUGS by severity (population = the census's 309 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 77 · 🟨 MED 169 · 🟩 LOW 48 · UNLABELLED 0 (BUG-757) of 309 open.
 >
@@ -11941,3 +11941,72 @@ the ordered remedy: give `isor.score` a reader (a shrink-only ceiling seeded at 
 producer **and** its two consumers in one act, and keep the downhill rule where it belongs — on **claims**
 (`rating`, label), never on **scorekeeping** (`score`, `confidence_score`, the review flag), which must equal the
 definition and asserts nothing when it does.
+## D-3437 (ACTIVE 2026-11-11) — SCOREKEEPING MUST EQUAL ITS DEFINITION — the consumer limb of BUG-1394 is re-derived on the rows that disagree, and the downhill rule is confined to CLAIMS
+
+**The defect this answers, measured against the repair's own backup.**
+
+D-3435 repaired the producer. It re-derived the whole `isor` object for 532 rows, which corrected 513 of the 945
+stale composites BUG-1394 would later count — and, because `isor.score` is an **input** to
+`serving_gate.derive_conf_and_review`, it also moved the consumer. `check_s5_score_axis` went from
+
+    6,600 MATCH / 0 SCORE_MISMATCH / 0 REVIEW_MISMATCH     (measured on the pre-repair backup)
+
+to
+
+    6,227 MATCH / 367 SCORE_MISMATCH / 6 REVIEW_MISMATCH   (measured on the store after D-3435)
+
+with **367** new mismatches, **367** of them on rows the repair rewrote, **0** not explained by the repair, and
+**0** pre-existing. That is not an execution accident. It is what a derived-cell chain does when the repair stops at
+the first link, and it is the reason D-3436 states the chain rule as a rule rather than a preference.
+
+**What is being repaired, and by what.**
+
+`scripts/rederive_score_axis_store.py` re-derives `confidence_score` and `needs_human_review` for every stored row
+from **that row's own record**, through the three homes that define them:
+
+- `serving_gate.derive_conf_and_review` — the arithmetic, with its weights read from
+  `config/pipeline_config.yaml#stage5.confidence`;
+- `stage5_verify._check_enrichment_quality` — the enrichment grade, which reads the FULL row;
+- `factual_check` over `verification_results` — the factual gate.
+
+It writes exactly two cells. Measured shape before the write:
+
+    7,649 row(s): 6,227 MATCH, 373 to rewrite (367 served), 1,049 refused
+    moves: score 103 raised / 264 lowered; review 0 raised / 6 cleared
+
+**Three properties that make this a repair and not a rewrite.**
+
+1. **It does not import the witness.** `scripts/check_s5_score_axis.py` is deliberately *not* imported. A writer that
+   asks the rail what the right value is would agree with the rail by construction, and the rail could never falsify
+   it. The repair reads the record; the rail reads the store; the disagreement between them is the only thing that
+   makes either worth having (D-3273).
+2. **It reads full rows.** The score-axis rail's own docstring records the trap: a column subset makes the
+   enrichment check read empty fields and *invent* a defect. That trap fired during this investigation — a
+   `SELECT fb_id, isor, source_ids, domains, confidence_score, status` projection reported 6,600 stale composites
+   that a `SELECT *` measurement reduced to 945. The repair therefore reads full rows and **refuses** rather than
+   guesses: `no-record`, `absent-axis`, `not-a-number`, each counted, none silently zeroed.
+3. **It asserts the one thing it must not move.** `status` is captured before the transaction and re-read inside it;
+   any movement rolls the whole act back. A bookkeeping repair must not move a serving decision as a side effect.
+
+**The rule this record establishes: the downhill guard belongs to CLAIMS, never to SCOREKEEPING.**
+
+D-3435 refuses a re-derivation that RAISES `isor.rating`, because upgrading a claim requires a verification act, not
+arithmetic. That guard is correct and unchanged. It does **not** generalise to scores. `isor.score`,
+`confidence_score` and `needs_human_review` assert nothing about the world; they are bookkeeping that must **equal
+its definition**. A stored value that disagrees with its derivation is wrong whether the correction moves it up or
+down, so a directional guard there would preserve a defect in the name of safety — 103 of the moves here are
+upward, and refusing them would have left 103 cells holding a number their own record does not produce.
+
+Two axes, two rules, one reason: a **claim** can be under-stated by the store and over-stated by arithmetic, so it
+needs a direction. A **score** can only be right or wrong.
+
+**What remains open, and why it stays open.**
+
+The producer limb is still unread. After this act, 432 stale `isor.score` cells survive — the residue of the 945,
+minus the 513 D-3435 corrected as a side effect. Repairing them without a reader would land a value no instrument
+could falsify, so BUG-1394 stays OPEN with its ordered remainder: a shrink-only `max_isor_score_mismatch` limb on
+`scripts/check_serving_gate.py`, seeded at the measured residue, **then** the producer repair. The instrument comes
+first, exactly as the score axis's own repair sequence did.
+
+**What this record does not do.** It makes no routing decision, touches no claim, and does not license a corpus pass.
+It repairs scorekeeping, on the rows that disagree, with a receipt per row.

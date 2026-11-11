@@ -12,6 +12,7 @@ next_state:
   text, silver consensus + needs_review, owner adjudicates; no domains_final is ever written by a script
 may_touch:
 - governance/isor_rederivation_receipt.jsonl   # BUG-1393/D-3435 (2026-11-11): the per-row receipt of the derived-cell repair
+- governance/score_axis_rederivation_receipt.jsonl   # BUG-1394/D-3437 (2026-11-11): the per-row receipt of the CONSUMER limb
 - pipeline/pipeline_paths.py
 - pipeline/retrieve.py
 - governance/evidence/golden_reanchor_panel_20261108.py

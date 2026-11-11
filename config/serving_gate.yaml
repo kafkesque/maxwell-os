@@ -169,6 +169,12 @@ rail:
   col_source_books: source_books
   col_source_ids: source_ids
   col_domains: domains
+  #: BUG-1394: the SCORE AXIS's own columns, declared here because the axis is the second limb of the same chain
+  #: (inputs -> isor.rating + isor.score -> confidence_score -> needs_human_review) and its repair reads the rail
+  #: block rather than restating a column name (C12). The writer is scripts/rederive_score_axis_store.py, which
+  #: writes THESE TWO CELLS and nothing that gates serving.
+  col_confidence_score: confidence_score
+  col_needs_human_review: needs_human_review
   # SHRINK-ONLY DEBT, recorded rather than tolerated silently (the D-2679/D-2644 shape), and it has already
   # shrunk once: 540 MEASURED 2026-11-11 morning, then the repair (scripts/rederive_isor_store.py --apply
   # --because D-3435) rewrote 532 rows and left exactly 8. Those 8 are the rows whose re-derivation would RAISE

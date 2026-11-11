@@ -12,3 +12,4 @@
 {"currency": "USD", "granted_balance": 0.0, "is_available": true, "kind": "cloud_balance", "schema_version": "1", "taken_utc": "2026-11-07T10:15:08Z", "topped_up_balance": 6.78, "total_balance": 6.78, "writer": "scripts/cloud_balance.py"}
 {"currency": "USD", "granted_balance": 0.0, "is_available": true, "kind": "cloud_balance", "schema_version": "1", "taken_utc": "2026-11-07T21:41:56Z", "topped_up_balance": 5.22, "total_balance": 5.22, "writer": "scripts/cloud_balance.py"}
 {"currency": "USD", "granted_balance": 0.0, "is_available": true, "kind": "cloud_balance", "schema_version": "1", "taken_utc": "2026-11-08T12:53:26Z", "topped_up_balance": 4.58, "total_balance": 4.58, "writer": "scripts/cloud_balance.py"}
+{"currency": "USD", "granted_balance": 0.0, "is_available": true, "kind": "cloud_balance", "schema_version": "1", "taken_utc": "2026-11-11T14:12:58Z", "topped_up_balance": 8.28, "total_balance": 8.28, "writer": "scripts/cloud_balance.py"}

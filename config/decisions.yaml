@@ -36068,3 +36068,50 @@ decisions:
   - scripts/recompute_decision_summary.py
   - scripts/check_supersession_graph.py
   does_not_supersede: []
+- id: D-3437
+  date: '2026-11-11'
+  state: ACTIVE
+  category: DERIVED-CELL CHAINS / SCOREKEEPING vs CLAIMS / STORE REPAIR (BUG-1394, D-3436, D-3435, D-3036)
+  title: SCOREKEEPING MUST EQUAL ITS DEFINITION - the consumer limb of BUG-1394 is re-derived on the rows that disagree, and the downhill rule is confined to CLAIMS
+  decision: 'TWO ORDERS. (1) THE REPAIR IS LICENSED, AND IT IS THE SECOND LIMB OF ONE ACT: `scripts/rederive_score_axis_store.py` re-derives `confidence_score` and `needs_human_review` for every stored
+    row from that row''s OWN record through the three homes that define them - `serving_gate.derive_conf_and_review`, `stage5_verify._check_enrichment_quality`, `factual_check` over `verification_results`
+    - and writes exactly those two cells. This is the consumer limb that D-3436''s chain rule requires: D-3435 repaired the producer (`isor`, whose `score` is an input) and left 367 stored `confidence_score`
+    cells plus 6 review flags contradicting their own definition, which is the defect BUG-1394 records. The licence is per-record and per-act, states the measured shape before the write (7,649 rows; 6,227
+    MATCH, 373 to rewrite of which 367 are served, 1,049 refused; moves: score 103 raised / 264 lowered, review 0 raised / 6 cleared), and carries its own per-row receipt. (2) THE DOWNHILL RULE IS CONFINED
+    TO CLAIMS: where a derivation may only move DOWNHILL is the CLAIM axis - `isor.rating` and any served label, because raising a claim requires verification, not arithmetic (D-3435''s strengthen guard,
+    unchanged). On the SCOREKEEPING axis - `isor.score`, `confidence_score`, `needs_human_review` - there is no direction to guard: a stored value that does not equal its definition is wrong whichever way
+    the correction moves, and a guard there would preserve a defect in the name of safety. The script therefore ASSERTS no directional invariant on score and review; it asserts one thing it must not move
+    (D-3435''s `status`, invariant inside the same transaction, rollback on any movement) and one thing it must reproduce (the derivation it was built from).'
+  rationale: 'WHY THE PRODUCER''S REPAIR WAS NOT ENOUGH, MEASURED. After D-3435 landed, `check_s5_score_axis` read 6,227 MATCH / 367 SCORE_MISMATCH / 6 REVIEW_MISMATCH against 6,600 MATCH / 0 / 0 measured
+    on the backup the repair itself took: 367 new mismatches, 367 of them on rows the repair rewrote, 0 not explained by the repair, 0 pre-existing. The cause is structural and not an accident of execution:
+    `isor.score` is an INPUT to `derive_conf_and_review`, so rewriting the producer moves every consumer that reads it, and a repair that stops at the producer leaves the store holding two generations of
+    the same arithmetic. WHY THE CONSUMER READS THE ROW AND NOT THE WITNESS: the script deliberately does NOT import `scripts/check_s5_score_axis.py`. If the writer asked the rail what the right value was,
+    the rail would agree with the writer by construction and could never falsify it - the repair would become a tautology and the rail a decoration (D-3273). WHY A ROW-SUBSET IS REFUSED RATHER THAN ASSUMED:
+    the score-axis rail''s own docstring records that a column subset makes the enrichment check read empty fields and invent a defect - which happened in this very investigation, reporting 6,600 stale
+    composites from a `SELECT fb_id, isor, source_ids, domains, confidence_score, status` projection that omitted the fields `_check_enrichment_quality` grades. The repair reads full rows and refuses (rather
+    than guesses) any row whose record cannot yield a derivation: `no-record`, `absent-axis`, `not-a-number` are refusals with counts, not silent zeros.'
+  consequence: 'ON THE STORE: 373 rows move `confidence_score`, 6 move `needs_human_review`, and `check_s5_score_axis` is expected to read 0 SCORE_MISMATCH / 0 REVIEW_MISMATCH afterwards with the same 1,049
+    NOT_APPLICABLE by declaration (D-2942 - re-deriving an s5_not_applicable row would be the wrong act, not a repair). `status` is asserted unchanged for every written row inside the transaction, so a
+    serving decision cannot move as a side effect of a bookkeeping repair. The act writes its own per-row receipt to `governance/score_axis_rederivation_receipt.jsonl`, which is named here in prose rather
+    than in `files:` because a citation is a claim about the tree at the moment of mint (D-2660) and the receipt does not exist until the act runs. ON THE CHAIN: BUG-1394 is now repaired on BOTH limbs with
+    two licences and two receipts, which is the shape D-3436''s chain rule prescribes and the reason the rule exists; D-3436 keeps ownership of the bug as the record that STATES the rule, and this record
+    is the ACT that rule ordered - same bug, no replacement, hence the acknowledgement rather than a supersession. ON WHAT REMAINS: the producer limb is still UNREAD - `isor.score` has no reader, so the
+    432 stale composites that survive this act are a value no instrument can falsify, and BUG-1394 stays OPEN until a shrink-only `max_isor_score_mismatch` limb on `scripts/check_serving_gate.py` is seeded
+    at the measured residue. WHAT THIS RECORD DOES NOT DO: it does not make a routing decision, and it does not touch a claim. It repairs scorekeeping only.'
+  bugs:
+  - BUG-1394
+  related:
+  - D-3436
+  - D-3435
+  - D-3036
+  - D-2942
+  - D-3273
+  files:
+  - scripts/rederive_score_axis_store.py
+  - config/serving_gate.yaml
+  - config/rail_registry.yaml
+  - config/capability_registry.yaml
+  - governance/session_plan_20260924.yaml
+  - justfile
+  does_not_supersede:
+  - D-3436

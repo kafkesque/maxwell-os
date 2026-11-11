@@ -69,34 +69,103 @@ import yaml
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 
-from lib.write_guard import OWNED_ANY, append_lines, canonical_text, write_document  # noqa: E402 - D-401/I1 (C6) + C12: the declared emitter
-from lib import yaml_guard  # noqa: E402 - D-2648: verify the bytes before writing them
-from lib import handoff  # noqa: E402 - D-2971/D-2972: the decision ids, the act and the obligation text
+from lib import (  # noqa: E402 - D-2971/D-2972 + D-2648: the decision ids and the bytes-verify, both after the bootstrap
+    handoff,  # noqa: E402 - D-2971/D-2972: the decision ids, the act and the obligation text
+    yaml_guard,  # noqa: E402 - D-2648: verify the bytes before writing them
+)
 
 # ── the split package (T-221): plans and controls live here, the WRITES do not ──
 from lib.decisions.constants import (  # noqa: E402 - D-401/I1: the package is importable only after sys.path names scripts/
-    AMEND_FLAG, AMEND_NEW_FLAG, AMEND_OLD_FLAG, APPLY_FLAG, CANONICALISE_FLAG, CENSUS_JSON, CENSUS_REQUIRED_KEYS, DECISIONS_YAML, DECLARED_ROUTES_RAIL, DROP_FLAG, LICENCE_FLAG, PINS_FLAG, POLICY_YAML, REGISTRY_DERIVED_KEYS, NARRATIVE_FLAG, PRUNE_ACK_FLAG, REPAIR_ROUTE_FLAG, RERENDER_FLAG, SET_STATE_FLAG, STRIP_FLAG, SUPERSEDOR_FLAG,
+    AMEND_FLAG,
+    AMEND_NEW_FLAG,
+    AMEND_OLD_FLAG,
+    APPLY_FLAG,
+    CANONICALISE_FLAG,
+    CENSUS_JSON,
+    CENSUS_REQUIRED_KEYS,
+    DECISIONS_YAML,
+    DECLARED_ROUTES_RAIL,
+    DROP_FLAG,
+    LICENCE_FLAG,
+    NARRATIVE_FLAG,
+    PINS_FLAG,
+    POLICY_YAML,
+    PRUNE_ACK_FLAG,
+    REGISTRY_DERIVED_KEYS,
+    REPAIR_ROUTE_FLAG,
+    RERENDER_FLAG,
+    SET_STATE_FLAG,
+    STRIP_FLAG,
+    SUPERSEDOR_FLAG,
 )
 from lib.decisions.controls import (  # noqa: E402 - D-401/I1: the package is importable only after sys.path names scripts/
-    amend_controls, lineage_controls, mint_controls, pin_controls, prune_controls, rename_controls, rendering_controls, state_controls,
+    amend_controls,
+    lineage_controls,
+    mint_controls,
+    pin_controls,
+    prune_controls,
+    rename_controls,
+    rendering_controls,
+    state_controls,
     writer_name_controls,
 )
 from lib.decisions.graph import (  # noqa: E402 - D-401/I1: the package is importable only after sys.path names scripts/
-    acknowledgement_prune_plan, acknowledgement_problems, set_state_plan,
+    acknowledgement_problems,
+    acknowledgement_prune_plan,
+    set_state_plan,
+)
+from lib.decisions.narrative import (  # noqa: E402 - R-29/D-3321: the narrative leg
+    membership_grammar,
+    narrative_leg,
 )
 from lib.decisions.registry import (  # noqa: E402 - D-401/I1: the package is importable only after sys.path names scripts/
-    _diff, census_document, census_problems, census_text, licence_names, licence_names_target, recompute, record_problems, registry_shape_problems,
+    _diff,
+    census_document,
+    census_problems,
+    census_text,
+    licence_names,
+    licence_names_target,
+    recompute,
+    record_problems,
+    registry_shape_problems,
 )
-from lib.decisions.narrative import membership_grammar, narrative_leg  # noqa: E402 - R-29/D-3321: the narrative leg
-from lib.decisions.route_mint import amendment_ref_problems, mint_validate  # noqa: E402 - D-401/I1: the package is importable only after sys.path names scripts/
-from lib.decisions.route_pins import _dotted, pin_plan, pin_readers  # noqa: E402 - D-401/I1: the package is importable only after sys.path names scripts/
 from lib.decisions.route_declared import (  # noqa: E402 - D-401/I1: the package is importable only after sys.path names scripts/
-    entry_point_gated, repair_plan, vocabulary_flags,
+    entry_point_gated,
+    repair_plan,
+    vocabulary_flags,
 )
-from lib.decisions.route_prose import amend_admit, amend_plan, amendment_rule, rendering_drift, rendering_plan, rendering_rule  # noqa: E402 - D-401/I1: the package is importable only after sys.path names scripts/
-from lib.decisions.route_spelling import canonicalise_plan  # noqa: E402 - D-401/I1: the package is importable only after sys.path names scripts/
+from lib.decisions.route_mint import (  # noqa: E402 - D-401/I1: the package is importable only after sys.path names scripts/
+    amendment_ref_problems,
+    mint_validate,
+)
+from lib.decisions.route_pins import (  # noqa: E402 - D-401/I1: the package is importable only after sys.path names scripts/
+    _dotted,
+    pin_plan,
+    pin_readers,
+)
+from lib.decisions.route_prose import (  # noqa: E402 - D-401/I1: the package is importable only after sys.path names scripts/
+    amend_admit,
+    amend_plan,
+    amendment_rule,
+    rendering_drift,
+    rendering_plan,
+    rendering_rule,
+)
+from lib.decisions.route_spelling import (  # noqa: E402 - D-401/I1: the package is importable only after sys.path names scripts/
+    canonicalise_plan,  # noqa: E402 - D-401/I1: the package is importable only after sys.path names scripts/
+)
 from lib.decisions.vocabulary import (  # noqa: E402 - D-401/I1: the package is importable only after sys.path names scripts/
-    control_slug, legacy_spelling_ids, legacy_spelling_route, spelling_problems, vocabulary_problems,
+    control_slug,
+    legacy_spelling_ids,
+    legacy_spelling_route,
+    spelling_problems,
+    vocabulary_problems,
+)
+from lib.write_guard import (  # noqa: E402 - D-401/I1 (C6) + C12: the declared emitter
+    OWNED_ANY,
+    append_lines,
+    canonical_text,
+    write_document,
 )
 
 #: The writer name declared in config/artifact_ownership.yaml - DERIVED, never typed twice.
@@ -106,14 +175,59 @@ WRITER = Path(__file__).resolve().relative_to(ROOT).as_posix()
 # as the `writer_of_record`, other rails import from it by this path, and every name that was readable from it
 # before the split is still readable from it. These imports are for READERS, not for the shell below, which is
 # why they carry F401. Private helpers (a leading underscore) are NOT re-exported: a helper is not a surface.
-from lib.decisions.constants import AMEND_REFUSED_KEYS, BUG_REGISTER, CENSUS_COMPARED_KEYS, CENSUS_SCHEMA_VERSION, ID_LINE_RE, MINT_BUGS_KEY, MINT_CLONE_PREFIX, MINT_PAYLOAD_KEYS, MINT_REQUIRED, STAMP_KEYS, STATES, SUPERSEDES_KEY, TIMESTAMP_FORMAT  # noqa: F401, E402 - public surface (T-221); importable only after sys.path names scripts/
-from lib.decisions.vocabulary import canonical_state, normalized_id, policy_states  # noqa: F401, E402 - public surface (T-221); importable only after sys.path names scripts/
-from lib.decisions.graph import graph_rules, link_only_repair, state_target_problems, successor_field, successor_problems, supersession_state  # noqa: F401, E402 - public surface (T-221); importable only after sys.path names scripts/
-from lib.decisions.registry import decisions_digest, payload_text, top_level_ids  # noqa: F401, E402 - public surface (T-221); importable only after sys.path names scripts/
-from lib.decisions.route_spelling import splice_problems, state_cell_problems  # noqa: F401, E402 - public surface (T-221); importable only after sys.path names scripts/
-from lib.decisions.route_prose import amend_block, amend_proof  # noqa: F401, E402 - public surface (T-221); importable only after sys.path names scripts/
-from lib.decisions.route_pins import pin_block, pin_lists  # noqa: F401, E402 - public surface (T-221); importable only after sys.path names scripts/
-from lib.decisions.route_mint import arrival_problems, bug_register_ids, citation_self_problems, in_force_states, lineage_problems, next_free_decision_id  # noqa: F401, E402 - public surface (T-221); importable only after sys.path names scripts/
+from lib.decisions.constants import (  # noqa: F401, E402 - public surface (T-221); importable only after sys.path names scripts/
+    AMEND_REFUSED_KEYS,
+    BUG_REGISTER,
+    CENSUS_COMPARED_KEYS,
+    CENSUS_SCHEMA_VERSION,
+    ID_LINE_RE,
+    MINT_BUGS_KEY,
+    MINT_CLONE_PREFIX,
+    MINT_PAYLOAD_KEYS,
+    MINT_REQUIRED,
+    STAMP_KEYS,
+    STATES,
+    SUPERSEDES_KEY,
+    TIMESTAMP_FORMAT,
+)
+from lib.decisions.graph import (  # noqa: F401, E402 - public surface (T-221); importable only after sys.path names scripts/
+    graph_rules,
+    link_only_repair,
+    state_target_problems,
+    successor_field,
+    successor_problems,
+    supersession_state,
+)
+from lib.decisions.registry import (  # noqa: F401, E402 - public surface (T-221); importable only after sys.path names scripts/
+    decisions_digest,
+    payload_text,
+    top_level_ids,
+)
+from lib.decisions.route_mint import (  # noqa: F401, E402 - public surface (T-221); importable only after sys.path names scripts/
+    arrival_problems,
+    bug_register_ids,
+    citation_self_problems,
+    in_force_states,
+    lineage_problems,
+    next_free_decision_id,
+)
+from lib.decisions.route_pins import (  # noqa: F401, E402 - public surface (T-221); importable only after sys.path names scripts/
+    pin_block,
+    pin_lists,
+)
+from lib.decisions.route_prose import (  # noqa: F401, E402 - public surface (T-221); importable only after sys.path names scripts/
+    amend_block,
+    amend_proof,
+)
+from lib.decisions.route_spelling import (  # noqa: F401, E402 - public surface (T-221); importable only after sys.path names scripts/
+    splice_problems,
+    state_cell_problems,
+)
+from lib.decisions.vocabulary import (  # noqa: F401, E402 - public surface (T-221); importable only after sys.path names scripts/
+    canonical_state,
+    normalized_id,
+    policy_states,
+)
 
 
 def in_place_licence(argv: list[str], flag: str) -> tuple[str, bool]:
@@ -294,7 +408,7 @@ def read_span_file(label: str, path: str) -> str:
         return full.read_text(encoding="utf-8")
     except UnicodeDecodeError as exc:
         raise SystemExit("FAIL-CLOSED (" + WRITER + "): " + label + " " + path + " is not UTF-8 (" + str(exc)
-                         + ") - the registry is text, and so must be every span of it")
+                         + ") - the registry is text, and so must be every span of it") from exc
 
 
 def _record_in(document: dict, wanted: str) -> dict | None:
@@ -825,10 +939,64 @@ def write_census(document: dict) -> None:
                          + "; ".join(post))
 
 
+def citation_problems_for(records: list[dict]) -> list[str]:
+    """BUG-1399: every BUG-/T- id a record CITES must resolve in its own register, BEFORE the record is written.
+
+    WHY THIS EXISTS. `mint_validate` proves a record's `files:` exist at the moment of mint (D-2660) and that its
+    `bugs:` are not a silent second ownership (BUG-550); it proved nothing about the T-/BUG- ids the record's own
+    PROSE cites. MEASURED 2026-11-11: a record cited two task ids that name no task, the mint accepted them, the
+    register published a declaration that does not resolve (D-3034), and the membership rail reddened the ladder ONE
+    COMMIT LATER - one 1,020.6 s ladder cycle plus one licensed amend (D-2972) for two tokens an admission check
+    refuses in milliseconds. That is the asymmetry BUG-1188 limb (e) names for the rendering: the writer could have
+    refused it before writing.
+
+    THE JOIN IS THE RAIL'S, never a second implementation (C12/D-2646), and it is applied to the MINTED records only:
+    the register's pre-existing dangling set is owner-gated debt (D-2949/D-2951), so a new record may not ADD to it
+    and a mint may not be blocked by debt it did not create.
+
+    Args:
+        records: the record(s) this mint would insert.
+
+    Returns:
+        One sentence per unresolvable citation, in the rail's own words; empty when every id resolves.
+    """
+    block = (yaml.safe_load(POLICY_YAML.read_text(encoding="utf-8")) or {}).get("citation") or {}
+    mine = [r for r in records if isinstance(r, dict)]
+    if not block or not mine:
+        return []
+    #: LOADED AT CALL TIME, NOT AT MODULE LEVEL (BUG-1399). `scripts/check_decision_membership.py` imports THIS file
+    #: for the ONE spelling rule (normalized_id) and the registry path, so a module-level import of the rail here is
+    #: a CYCLE that fails on whichever of the two loads first - MEASURED 2026-11-11, ImportError on the rail's own
+    #: `--selftest`. Deferring keeps ONE implementation of the join (the rail's) instead of a second copy in the
+    #: writer, which is the drift C12/D-2646 forbids; the import runs at the only moment both modules are whole.
+    from check_decision_membership import bug_citation_problems, task_citation_problems
+    return bug_citation_problems(mine, block) + task_citation_problems(mine, block)
+
+
+def citation_controls() -> list[tuple[str, bool]]:
+    """BUG-1399's known answers: a resolvable citation is ADMITTED, a dangling one is REFUSED (BUG-492)."""
+    from check_decision_membership import (  # BUG-1399: at call time
+        bug_citation_problems,
+        task_citation_problems,
+    )
+
+    block = (yaml.safe_load(POLICY_YAML.read_text(encoding="utf-8")) or {}).get("citation") or {}
+    good = [{"id": "D-9001", "decision": "cites BUG-1108, the citation rail's own bug"}]
+    phantom_bug = [{"id": "D-9001", "decision": "cites BUG-9999, which names no bug heading"}]
+    phantom_task = [{"id": "D-9001", "decision": "cites T-9999, which names no task id"}]
+    return [
+        ("a record citing a MINTED bug heading is ADMITTED", not bug_citation_problems(good, block)),
+        ("a record citing a PHANTOM bug id is REFUSED", bool(bug_citation_problems(phantom_bug, block))),
+        ("a record citing a PHANTOM task id is REFUSED", bool(task_citation_problems(phantom_task, block))),
+        ("an EMPTY batch is quiet (a false RED spends the gate's authority)", citation_problems_for([]) == []),
+    ]
+
+
 def mint_selftest() -> int:
     """Run the mint gate's known-answer controls; return 1 if any control did NOT fire."""
     rows = (mint_controls() + lineage_controls() + state_controls() + pin_controls() + amend_controls()
-            + prune_controls() + rename_controls() + rendering_controls() + writer_name_controls(WRITER))
+            + prune_controls() + rename_controls() + rendering_controls() + writer_name_controls(WRITER)
+            + citation_controls())
     for name, ok in rows:
         print(("  ok  " if ok else "  !!  ") + name)
     failed = [n for n, ok in rows if not ok]
@@ -894,6 +1062,12 @@ def mint_main(argv: list[str]) -> int:
         problems += [str(p) for p in mint_validate(record, decisions, allow_gap=allow_gap)]
     if problems:
         raise SystemExit("FAIL-CLOSED (" + WRITER + "): the record was NOT written: " + "; ".join(problems))
+
+    #: BUG-1399: THE CITATIONS ARE ADMITTED HERE, before a byte is written - the same place the `files:` claim is
+    #: checked, because both are claims about registers this route can read (D-2660's argument, one family over).
+    cited = citation_problems_for(records)
+    if cited:
+        raise SystemExit("FAIL-CLOSED (" + WRITER + "): the record was NOT written: " + "; ".join(cited))
 
     #: R-29/D-3321 - THE NARRATIVE LEG, validated BEFORE any byte is written. The grammar is the membership
     #: declaration's own (`config/decisions_policy.yaml#membership.id_patterns`, the same one the membership rail

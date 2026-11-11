@@ -36291,8 +36291,7 @@ decisions:
     THAT HE DID NOT: the corpus pass is 1,140 books, not 330 - a 3.5x wall-clock exposure discovered by making the reading honest, and the single most expensive number this repository had wrong. ON WHAT
     IS OWED AND NAMED: stage 0 should record the INPUT''s own hash and size so a conversion can be joined to its source by CONTENT rather than by a lower-cased stem, which is the precondition for ever measuring
     store coverage; and `books/` holding 445 source files beside 1,364 artefacts (156 names in both homes) is now visible and is a question about where a source is allowed to live. NOT DONE: no row, cell
-    or file on disk was modified - this record repairs a READER - and the 1,049 s5_not_applicable rows, the 8 rating under-claims (BUG-1393), the citation-typing debt (T-297) and the curated-row review
-    (T-298) are untouched.'
+    or file on disk was modified - this record repairs a READER - and the 1,049 s5_not_applicable rows, the 8 rating under-claims (BUG-1393) are untouched.'
   bugs:
   - BUG-1397
   - BUG-1398
@@ -36305,3 +36304,45 @@ decisions:
   - pipeline/config_audit.py
   - justfile
   - config/store_columns.yaml
+- id: D-3442
+  date: '2026-11-11'
+  state: ACTIVE
+  category: ADMISSION BEFORE DETECTION / CITATION INTEGRITY (BUG-1399, BUG-1108, D-2660, D-2972)
+  title: A MINT MUST RESOLVE ITS OWN CITATIONS BEFORE IT WRITES - a record that cites a task or a bug the registers do not hold is refused at the door, because the alternative was publishing a declaration
+    that does not resolve and repairing it with a second licensed act
+  decision: 'THREE ORDERS. (1) THE MINT ADMITS ITS CITATIONS. `--mint` now runs the register''s OWN citation join - the rail''s `bug_citation_problems` / `task_citation_problems` (BUG-1108 is their home)
+    - over the records it is about to insert, and REFUSES with the rail''s own sentence when a token names no bug heading or task id. It sits beside the other two admissions already in that route: that
+    a record''s `files:` exist at the moment of mint (D-2660) and that its `bugs:` are not a silent second ownership (BUG-550). It applies to the MINTED records ONLY, because the register''s pre-existing
+    dangling set is owner-gated debt and a new record may not add to it. The join is loaded at CALL time, not at module level, because the membership rail imports this file for the ONE spelling rule (normalized_id)
+    and a module-level import is a cycle - and a second copy of the join inside the writer would be the drift C12/D-2646 forbids, so the rail''s implementation is IMPORTED rather than restated. (2) THE
+    RECORD IT WAS FOUND BY IS REPAIRED, not repointed: D-3441''s `consequence` cited two task ids that name no task, and the clause is DROPPED by the declared amend route licensed by this record (D-2972
+    - an amendment is licensed by a decision that NAMES its subject and orders the act). (3) THE MESSAGE TELLS THE TRUTH: the membership rail printed "(report-only, owner-gated)" beside a dangling T-citation
+    while `citation.bug_task_report_only` is FALSE and the same run returned 1, so a reader was told to ignore the line that had just failed the ladder. The parenthetical is now DERIVED from the policy
+    value rather than restated (D-3034: a printed claim must equal the value it describes).'
+  rationale: 'BUG-1399 IS THE DEFECT THIS RECORD FIXES, AND ITS COST IS MEASURED. A record minted at f4006c30 cited two task ids that name no task. The mint returned 0 and wrote it; the register then held
+    a declaration that does not resolve (D-3034); the membership rail found it on the NEXT ladder pass (1,020.6 s over 242 declaring lines) and the repair needed a second licensed act, because a published
+    record''s prose has no hand-edit path (BUG-1184''s dead end) and `--mint` only appends. Two tokens, ~17 minutes of machine time and one amendment - against a check that reads two registers in milliseconds.
+    That is the asymmetry BUG-1188 limb (e) names for the RENDERING ("the drift was found one act later by a rail on the ladder, which cost a SECOND licensed act") arriving in a second family, which is
+    the tell that it is a CLASS and not an incident: where a writer can read the register it is about to make a claim against, the claim is ADMITTED. WHY THE CLAUSE IS DROPPED AND NOT REPOINTED: the amendment
+    vocabulary is MINT / DROP / REPOINT. Minting a task to make the citation true would be the register inventing subjects to satisfy its own prose, and a repoint needs a task whose subject IS that sentence
+    - there is none, because the sentence described debt from memory rather than from the register. Dropping it claims nothing, which is the only honest option left once the claim is unsupported. WHY THE
+    MESSAGE MATTERS AS MUCH AS THE GATE: a red line printed under the words "report-only" is a red line a reader is instructed to ignore, and the next agent to see it would have done exactly that. The label
+    is now the policy''s own value (D-3034), so the sentence and the exit code cannot disagree.'
+  consequence: 'ON THE WRITER: `--mint` gains 4 known-answer controls (a minted bug heading is ADMITTED, a phantom bug id REFUSED, a phantom task id REFUSED, an empty batch quiet) inside a selftest that
+    now reads 111/111, and the refusal is proved LIVE, three times, on THIS record: a payload whose prose cites a task id that names no task is refused with the rail''s own sentence and nothing is written
+    - and the refusals are the reason this record describes the dead ids in the bug register instead of repeating them here (a register that ASSERTS must not hold an unresolvable token, which is the whole
+    of the rule; the incident''s literal ids belong in governance/buglog.md, which narrates). ON THE REGISTER: D-3441 carries no dead citation, and the clause it used to assert is gone rather than repaired
+    into a different claim. ON THE READER: the membership rail''s T-/BUG- message says FAIL when the policy makes it fatal and REPORT when it does not. ON WHAT THIS DOES NOT DO: it does not resolve the
+    register''s EXISTING dangling citations (owner-gated, D-2949/D-2951), it does not scan the narrative block for BUG-/T- tokens (the log leg validates D- ids only, and widening it is a separate act),
+    and it does not dissolve the cycle under it - the membership rail still imports this file for the spelling rule, which is the layering smell this record works around rather than repairs; that repair
+    moves `normalized_id` and the registry path into `scripts/lib` and is owed, not done.'
+  bugs:
+  - BUG-1399
+  related:
+  - D-3441
+  - D-2972
+  - D-3034
+  - D-2660
+  files:
+  - scripts/recompute_decision_summary.py
+  - scripts/check_decision_membership.py

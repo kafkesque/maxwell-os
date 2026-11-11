@@ -13,9 +13,9 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1537 decisions (census stamp 1522f2b171d797a0, 2026-11-11) · 1241 bugs (308 open / 931 closed / 2 held; highest OPEN = BUG-1395) · 72 open tasks (MUST 10 / SHOULD 56 / WORTH 6; OWNER-moved 0, pipeline-moved 72; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1538 decisions (census stamp a6392e3b62f93874, 2026-11-11) · 1242 bugs (308 open / 932 closed / 2 held; highest OPEN = BUG-1395) · 72 open tasks (MUST 10 / SHOULD 56 / WORTH 6; OWNER-moved 0, pipeline-moved 72; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1537 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 801 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1537, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1538 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 802 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1538, D-2987/BUG-765)
 >
 > Open BUGS by severity (population = the census's 308 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 76 · 🟨 MED 169 · 🟩 LOW 48 · UNLABELLED 0 (BUG-757) of 308 open.
 >
@@ -12247,3 +12247,81 @@ cell, and a percentage there would be inventing the one number this function exi
 No row, cell or file on disk was modified. This repairs a **reader**. The 1,049 `s5_not_applicable` rows, the 8
 rating under-claims, the citation-typing debt (T-297), the curated-row review (T-298) and the 522 store works that
 do not resolve to a stage-0 record are untouched and named.
+# D-3442 — the register published a citation that named nothing, and the rail that caught it said "ignore this"
+
+## What happened, in order
+
+I minted D-3441 at `f4006c30`. Its `consequence` cited two task ids that I had written from memory. They name no
+task. The mint returned 0 and wrote the record. (The literal ids are recorded in **BUG-1399**, where an incident
+belongs; this log states the rule, and a rule that repeats an unresolvable token becomes one.)
+
+The next ladder pass, 1,020.6 s over 242 declaring lines, reported one fault:
+
+```
+FAIL decision-membership T citation: 2 dangling T-token(s) inside record fields
+  - D3441 cites <task-id>, which names no task id - a declaration that does not resolve (D-3034)
+  - D3441 cites <task-id>, which names no task id - a declaration that does not resolve (D-3034)
+```
+
+For those two tokens: one ladder cycle, and one licensed amend, because a published record's prose has no hand-edit
+path and `--mint` only appends.
+
+## Why this is a class and not an incident
+
+`mint_validate` already proved three things before writing: that a record's `files:` exist at the moment of mint
+(D-2660), that its `bugs:` are not a silent second ownership (BUG-550), and that its narrative names ids the log
+grammar accepts (R-29/D-3321). It proved nothing about the ids the record's **own prose** cites — even though the
+registers that hold them were two file reads away.
+
+That is the asymmetry BUG-1188 limb (e) named for the rendering: *the drift was found one act later by a rail on the
+ladder, which cost a second licensed act*. It has now appeared in a second family, which is the tell that the rule
+belongs at the door: **where a writer can read the register it is about to make a claim against, the claim is
+admitted.**
+
+## What the door does now
+
+`--mint` runs the register's own citation join — the canonical implementation, imported, never restated — over the
+records it is about to insert, and refuses with the rail's own sentence:
+
+```
+FAIL-CLOSED (scripts/recompute_decision_summary.py): the record was NOT written: D-nnnn cites <task-id>, which
+names no task id - a declaration that does not resolve (D-3034); owner decides MINT / DROP / REPOINT
+```
+
+Two constraints that matter more than the check itself:
+
+- **The join is the rail's**, loaded at call time. At module level it is a cycle — the rail imports this file for the
+  one spelling rule, which I measured as an `ImportError` on the rail's own `--selftest`. A second copy inside the
+  writer would be two homes for "what does citing an id mean", and they would disagree on the day either was edited.
+- **It applies to the minted records only.** The register's existing dangling citations are owner-gated debt; a new
+  record may not add to it, and a mint may not be blocked by debt it did not create.
+
+Four controls in both directions: a minted bug heading admitted, a phantom bug id refused, a phantom task id refused,
+an empty batch quiet.
+
+## The repair of the record it was found by
+
+Those two ids are **dropped**, not repointed. Minting tasks to make the citation true would be the register
+inventing subjects to satisfy its own prose; a repoint needs a task whose subject *is* that sentence, and there is
+none, because the sentence described debt from memory rather than from the register. Dropping it claims nothing,
+which is the only honest option once the claim has no support. The amend is licensed by this record, as D-2972
+requires.
+
+## And the line that told me to ignore it
+
+The rail printed `(report-only, owner-gated)` beside a dangling T-citation **while the same run returned 1**. The
+policy value `citation.bug_task_report_only` is false, so the line was fatal and the words said otherwise. The
+parenthetical is now derived from that value:
+
+```
+FAIL decision-membership T citation: 2 dangling T-token(s) ... (FATAL: config/decisions_policy.yaml#citation.bug_task_report_only is false)
+```
+
+A red line printed under the words "report-only" is a red line the next agent is instructed to walk past.
+
+## Owed, not done
+
+The cycle underneath: the membership rail still imports this writer for the one spelling rule. That is the layering
+smell this record works around rather than repairs — the fix moves `normalized_id` and the registry path into
+`scripts/lib`, where both sides can stand on it. Also untouched: the register's pre-existing dangling citations
+(owner-gated), and the narrative block, whose log leg resolves D- ids only.

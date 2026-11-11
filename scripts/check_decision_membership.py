@@ -443,8 +443,14 @@ def main(argv: list[str]) -> int:
         if not fam_cited:
             continue
         label = "REPORT" if bug_task_report_only else "FAIL"
+        #: D-3442 (2026-11-11)/D-3034: THE LABEL IS THE POLICY'S OWN VALUE, never a restatement. MEASURED: this
+        #: line printed "(report-only, owner-gated)" beside a dangling T-citation while the same run returned 1,
+        #: so a reader was told to ignore the very line that had just reddened the ladder.
+        mode = ("REPORT-ONLY: config/decisions_policy.yaml#citation.bug_task_report_only is true"
+                if bug_task_report_only else
+                "FATAL: config/decisions_policy.yaml#citation.bug_task_report_only is false")
         print(label + " " + NAME + " " + family + " citation: " + str(len(fam_cited)) + " dangling " + family
-              + "-token(s) inside record fields (report-only, owner-gated):")
+              + "-token(s) inside record fields (" + mode + "):")
         for problem in fam_cited:
             print("  - " + problem)
         if not bug_task_report_only:

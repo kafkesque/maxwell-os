@@ -8,9 +8,9 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1537 decisions (census stamp 1522f2b171d797a0, 2026-11-11) · 1241 bugs (308 open / 931 closed / 2 held; highest OPEN = BUG-1395) · 72 open tasks (MUST 10 / SHOULD 56 / WORTH 6; OWNER-moved 0, pipeline-moved 72; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1538 decisions (census stamp a6392e3b62f93874, 2026-11-11) · 1242 bugs (308 open / 932 closed / 2 held; highest OPEN = BUG-1395) · 72 open tasks (MUST 10 / SHOULD 56 / WORTH 6; OWNER-moved 0, pipeline-moved 72; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1537 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 801 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1537, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1538 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 802 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1538, D-2987/BUG-765)
 >
 > Open BUGS by severity (population = the census's 308 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 76 · 🟨 MED 169 · 🟩 LOW 48 · UNLABELLED 0 (BUG-757) of 308 open.
 >
@@ -42836,3 +42836,44 @@ join, and the buckets sum to the file exactly.
     records               425 conversion + 940 reprocess, unpartitioned  ->  425 + 940 = 1,365 lines, verified
     converted, source gone   n/a (never distinguished)              ->  2
     rail                  none                                       ->  4 controls in the ladder's own selftest
+
+
+### BUG-1399 (MED, FIXED 2026-11-11) - the mint validated a record's `files:` and its `bugs:` but never resolved the T-/BUG- ids its PROSE cites, so a record published two task ids that name no task and the ladder found them one commit later
+
+FOUND BY THE RAIL, not by the author. The ladder at f4006c30 reported, over 242 declaring lines in one pass:
+
+    FAIL decision-membership T citation: 2 dangling T-token(s) inside record fields
+      - D3441 cites T-297, which names no task id - a declaration that does not resolve (D-3034)
+      - D3441 cites T-298, which names no task id - a declaration that does not resolve (D-3034)
+
+`mint_validate` proves three things before a record is written: its `files:` exist at the moment of mint (D-2660), its
+`bugs:` are not a silent second ownership (BUG-550), and its narrative leg names ids the log grammar accepts
+(R-29/D-3321). Nothing resolved the ids the record's own PROSE cites against the registers that hold them, so a
+decision written from memory published two citations that name nothing - and the register was wrong from the moment
+the mint returned 0 until a rail read it a commit later.
+
+WHY IT COUNTS AS A DEFECT AND NOT A TYPO. The damage is asymmetric in exactly the way BUG-1188 limb (e) names for
+the RENDERING: the writer could have ADMITTED the failure before writing, and instead the failure was DETECTED after
+publication by a reader. MEASURED cost of that asymmetry, this instance: one full ladder cycle (1,020.6 s) to find it,
+and one LICENSED AMEND to repair it (D-2972), because a published record's prose has no hand-edit path and no
+--mint can replace a record. Two acts and ~17 minutes of machine time for two tokens an admission check refuses in
+milliseconds.
+
+REPAIR. `--mint` now runs the register's OWN citation join - `check_decision_membership.bug_citation_problems` and
+`.task_citation_problems` (the ONE home, BUG-1108) - over the records it is about to insert, and REFUSES with the
+rail's own sentence when a token names no bug heading or task id. Two deliberate constraints:
+  * THE JOIN IS THE RAIL'S, not a second implementation (C12/D-2646): a writer and a reader that each decide what
+    "naming an id" means will disagree on the day one of them is edited.
+  * IT APPLIES TO THE MINTED RECORDS ONLY. The register's pre-existing dangling set is owner-gated debt
+    (D-2949/D-2951); a new record may not ADD to it, and a mint may not be blocked by debt it did not create.
+
+CONTROLS, in both directions (BUG-492): a record citing BUG-1108 (a real heading) is ADMITTED; one citing BUG-9999
+is REFUSED; one citing T-9999 is REFUSED; and `citation_problems_for([])` is quiet, so an empty batch is not a
+false RED. The live refusal is what proves the gate: the mint that carried D-3441 would now fail closed instead of
+publishing.
+
+NOT DONE, deliberately: the two ids are REMOVED from D-3441 rather than REPOINTED (the amend route's own vocabulary:
+MINT / DROP / REPOINT, owner-gated). Minting tasks T-297/T-298 to make a citation true would be the register
+inventing subjects to satisfy its own prose, and repointing would need a task whose subject is that sentence - there
+is none, because the sentence was describing debt from memory rather than from the register. The clause is DROPPED,
+so nothing is claimed.

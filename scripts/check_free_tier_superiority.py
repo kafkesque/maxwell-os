@@ -25,7 +25,7 @@ single cell as a verdict on a model (D-3433), and never converts a book text int
 FAULT CLASSES (each one is a claim that does not resolve, which is the D-3034 error):
   (i)   a FREE tier carries no `superiority` field            -> the licence did not reach its subject
   (ii)  `superiority` is not one of licence.evidence_states   -> an undeclared state is not a state
-  (iii) PROVEN with no `superiority_cell` naming model+fixture+baseline_model -> a claim with no subject
+  (iii) PROVEN with no `superiority_cell` naming model+fixture+baseline_model+day -> a claim with no subject
   (iv)  PROVEN whose cell resolves to no row on the declared receipt        -> a claim that does not resolve
   (v)   PROVEN whose denominator differs from the baseline's               -> two different rulers
   (vi)  PROVEN whose cell carries a different instrument fingerprint       -> not the same task
@@ -33,6 +33,15 @@ FAULT CLASSES (each one is a claim that does not resolve, which is the D-3034 er
   (viii)PROVEN whose median per-item seconds is NOT LOWER (a tie included)-> a tie is not superiority
   (ix)  UNPROVEN that nonetheless names a `superiority_cell`               -> an INERT declaration
   (x)   a cell naming a model that is not in the tier's own `models` list  -> a route that is not declared
+
+WHY THE CELL MUST NAME A `day` (D-3438, BUG-1396, MEASURED 2026-11-11). `must_beat.faster` says the median
+per-item wall time must be lower on the SAME HOST, the SAME DAY, and until this week no witness row could
+carry a date at all - so the limb was declared and unenforceable, the exact shape D-3273 names. Once
+`scripts/run_free_tier_superiority.py` began stamping `measured_utc`, a second sitting of one model made the
+gap visible: `cell_rows()` pools by `suite` and `model`, so a fresh twelve-row baseline pooled with a legacy
+twelve-row one and the only lawful cell on disk became UNREADABLE (24 rows against 12). The remedy is not to
+prune evidence - it is to make the claim say WHICH rows it means. A day may only NARROW the selection, never
+widen it, so this can turn a false PROVEN into a refusal and never the reverse.
 
 WHAT IT DELIBERATELY DOES NOT DO. It does not DEMOTE a route on a gap or a tie: D-3433 already ruled that
 a twelve-item cell is not a denominator for taking a seat AWAY from a model. The licence only ever ADDS a
@@ -170,20 +179,31 @@ def load_rows(path: Path) -> list[dict[str, Any]]:
     return rows
 
 
-def cell_rows(rows: list[dict[str, Any]], suite: str, model: str) -> list[dict[str, Any]]:
-    """Return the rows one model produced on one suite.
+def cell_rows(rows: list[dict[str, Any]], suite: str, model: str, day: str | None = None) -> list[dict[str, Any]]:
+    """Return the rows one model produced on one suite, optionally on ONE named day.
 
     Args:
         rows: the receipt's rows.
         suite: the fixture name, as stored.
         model: the model id, as stored.
+        day: the UTC date ('YYYY-MM-DD') the claim names. When given, only rows whose `measured_utc`
+            begins with it are returned - so a witness holding two sittings of one model yields the ONE
+            the claim names instead of a pool of both (D-3438/BUG-1396). A row with no `measured_utc`
+            never matches a named day: its date is UNRECORDED, not guessed.
 
     Returns:
         Rows matching both, with unmeasured rows (err set) and not-applicable rows removed.
     """
-    return [r for r in rows
-            if r.get("suite") == suite and r.get("model") == model
-            and not r.get("err") and not r.get("na")]
+    out: list[dict[str, Any]] = []
+    for row in rows:
+        if row.get("suite") != suite or row.get("model") != model:
+            continue
+        if row.get("err") or row.get("na"):
+            continue
+        if day is not None and not str(row.get("measured_utc") or "").startswith(str(day)):
+            continue
+        out.append(row)
+    return out
 
 
 def score(cell: list[dict[str, Any]]) -> float | None:
@@ -270,19 +290,22 @@ def judge(ladder: dict[str, Any], rows: list[dict[str, Any]]) -> tuple[list[str]
             faults.append("(iii) " + tid + ": PROVEN with no superiority_cell - a claim with no subject")
             table.append(entry)
             continue
-        missing = [k for k in ("model", "fixture", "baseline_model") if not cell.get(k)]
+        missing = [k for k in ("model", "fixture", "baseline_model", "day") if not cell.get(k)]
         if missing:
-            faults.append("(iii) " + tid + ": superiority_cell names no " + ", ".join(missing))
+            faults.append("(iii) " + tid + ": superiority_cell names no " + ", ".join(missing)
+                          + " - a claim with no subject cannot be checked (D-3438: `day` is required because "
+                          "`same day` is a licence condition, not a footnote)")
             table.append(entry)
             continue
         model, fixture, baseline = (str(cell["model"]), str(cell["fixture"]), str(cell["baseline_model"]))
+        day = str(cell["day"])
         declared_models = [str(m) for m in (tier.get("models") or [])]
         if model not in declared_models:
             faults.append("(x) " + tid + ": the cell measures " + model + ", which is not in this tier's "
                           "own models list - a route that is not declared")
-        mine = cell_rows(rows, fixture, model)
-        theirs = cell_rows(rows, fixture, baseline)
-        entry["detail"] = model + " vs " + baseline + " on " + fixture
+        mine = cell_rows(rows, fixture, model, day)
+        theirs = cell_rows(rows, fixture, baseline, day)
+        entry["detail"] = model + " vs " + baseline + " on " + fixture + " (" + day + ")"
         if not mine:
             faults.append("(iv) " + tid + ": PROVEN, but the witness carries NO row for " + model
                           + " on " + fixture + " - a claim that does not resolve (D-3034)")
@@ -393,7 +416,8 @@ def _tier(**kwargs: Any) -> dict[str, Any]:
     return tier
 
 
-def _rows(model: str, ok: list[bool], secs: list[float], ifp: str = "abc123") -> list[dict[str, Any]]:
+def _rows(model: str, ok: list[bool], secs: list[float], ifp: str = "abc123",
+          day: str | None = "2026-11-11") -> list[dict[str, Any]]:
     """Build an invented cell's rows for the controls.
 
     Args:
@@ -401,12 +425,16 @@ def _rows(model: str, ok: list[bool], secs: list[float], ifp: str = "abc123") ->
         ok: one correctness flag per item.
         secs: one wall time per item.
         ifp: the instrument fingerprint every row carries.
+        day: the UTC date stamped on every row, or None for a LEGACY row written before the door stamped
+            anything - which is the state of every row taken before 2026-11-11 (BUG-1396).
 
     Returns:
         Receipt-shaped rows on the invented fixture.
     """
+    stamp = (day + "T12:00:00Z") if day else None
     return [{"suite": "invented_suite", "model": model, "ok": flag, "secs": wall, "ifp": ifp,
-             "err": None, "na": False} for flag, wall in zip(ok, secs, strict=True)]
+             "err": None, "na": False, "measured_utc": stamp}
+            for flag, wall in zip(ok, secs, strict=True)]
 
 
 def selftest() -> int:
@@ -433,7 +461,7 @@ def selftest() -> int:
     win = _rows("cloud-x", [True] * 8, [0.5] * 8)
     ladder = {LICENCE_KEY: {"evidence_states": states}, "tiers": [
         _tier(superiority="PROVEN",
-              superiority_cell={"model": "cloud-x", "fixture": "invented_suite", "baseline_model": "local-y"})]}
+              superiority_cell={"model": "cloud-x", "fixture": "invented_suite", "baseline_model": "local-y", "day": "2026-11-11"})]}
 
     faults, table = judge(ladder, base + win)
     check("a PROVEN rung that is not worse and is quicker is GREEN", not faults, faults)
@@ -442,7 +470,7 @@ def selftest() -> int:
     faults, _ = judge({LICENCE_KEY: {"evidence_states": states},
                        "tiers": [_tier(superiority="UNPROVEN",
                                        superiority_cell={"model": "cloud-x", "fixture": "invented_suite",
-                                                         "baseline_model": "local-y"})]}, base + win)
+                                                         "baseline_model": "local-y", "day": "2026-11-11"})]}, base + win)
     check("(ix) UNPROVEN that names a cell is an INERT declaration",
           any(f.startswith("(ix)") for f in faults), faults)
     check("an UNPROVEN rung that claims nothing is GREEN, not a fault",
@@ -462,7 +490,8 @@ def selftest() -> int:
     check("(iii) PROVEN with no cell is a claim with no subject",
           any(f.startswith("(iii)") for f in faults), faults)
 
-    cell = {"model": "cloud-x", "fixture": "invented_suite", "baseline_model": "local-y"}
+    cell = {"model": "cloud-x", "fixture": "invented_suite", "baseline_model": "local-y",
+            "day": "2026-11-11"}
     faults, _ = judge({LICENCE_KEY: {"evidence_states": states},
                        "tiers": [_tier(superiority="PROVEN", superiority_cell=cell)]}, base)
     check("(iv) PROVEN whose model has no row does not resolve", any(f.startswith("(iv)") for f in faults),
@@ -494,6 +523,29 @@ def selftest() -> int:
                       base + _rows("cloud-z", [True] * 8, [0.5] * 8))
     check("(x) a cell measuring a model the tier does not declare is a route that is not declared",
           any(f.startswith("(x)") for f in faults), faults)
+
+    # ── D-3438 / BUG-1396: the cell must NAME its sitting, and a day may only NARROW ───────────────────────
+    undated = dict(cell)
+    undated.pop("day")
+    faults, _ = judge({LICENCE_KEY: {"evidence_states": states},
+                       "tiers": [_tier(superiority="PROVEN", superiority_cell=undated)]}, base + win)
+    check("(iii) a PROVEN cell that names no day is a claim with no subject",
+          any(f.startswith("(iii)") and "day" in f for f in faults), faults)
+
+    # the same baseline sat TWICE, on two days - exactly the shape the first live sitting produced
+    two_days = _rows("local-y", [True] * 8, [4.0] * 8) + _rows("local-y", [True] * 8, [9.0] * 8, day="2026-11-10")
+    faults, table = judge({LICENCE_KEY: {"evidence_states": states},
+                           "tiers": [_tier(superiority="PROVEN", superiority_cell=cell)]}, two_days + win)
+    reading = (table[0] or {}).get("reading")
+    check("a day NARROWS a witness that holds two sittings, so 16 baseline rows price as 8", not faults, faults)
+    check("and the reading is taken from the NAMED day alone (median 4.0 s, not a pool of 4.0 and 9.0)",
+          bool(reading) and reading.get("secs_base") == 4.0 and reading.get("n") == 8, reading)
+
+    legacy = _rows("local-y", [True] * 8, [4.0] * 8, day=None)
+    faults, _ = judge({LICENCE_KEY: {"evidence_states": states},
+                       "tiers": [_tier(superiority="PROVEN", superiority_cell=cell)]}, legacy + win)
+    check("a LEGACY row whose date is unrecorded never matches a named day",
+          any(f.startswith("(iv)") and "NO row" in f for f in faults), faults)
 
     faults, _ = judge({LICENCE_KEY: {"evidence_states": states}, "tiers": []}, base + win)
     check("(0) a ladder with no free tier is a green about nothing", any(f.startswith("(0)") for f in faults),

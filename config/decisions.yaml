@@ -36115,3 +36115,92 @@ decisions:
   - justfile
   does_not_supersede:
   - D-3436
+- id: D-3438
+  date: '2026-11-11'
+  state: ACTIVE
+  category: EVIDENCE LICENCE / INSTRUMENT ENFORCEMENT / SAME-DAY CLAIMS (BUG-1396, D-3434, D-3273, D-3432, D-3433)
+  title: A CELL MUST NAME ITS SITTING - the superiority licence declares same host and same day, so the reader now SELECTS a day instead of pooling whatever the witness happens to hold
+  decision: 'TWO ORDERS, AND THE SECOND IS ONLY POSSIBLE BECAUSE OF THE FIRST. (1) THE RECORDING LIMB ALREADY LANDED: `scripts/run_free_tier_superiority.py` stamps every row it writes with `measured_utc`
+    and refuses a row without one, so a sitting can now be dated. (2) THE ENFORCEMENT LIMB, ORDERED HERE: a PROVEN `superiority_cell` MUST NAME ITS DAY. BUG-1396 is the measured defect this closes: the
+    licence declares "same day" over a witness whose rows could not carry a date, so the reader pooled two sittings and refused the only lawful cell available. `scripts/check_free_tier_superiority.py` gains
+    a `day` key on the cell, required for PROVEN and refused when absent (a claim that cannot say when it was taken is the same defect as one that cannot say where); `cell_rows()` takes that day and selects
+    ONLY rows whose `measured_utc` begins with it, so a witness that happens to hold two sittings of one model yields the ONE the claim names and never a pool of both. The licence''s own words become checkable
+    rather than decorative: D-3434''s `must_beat.faster` says the median per-item wall time must be lower on the same host, the same day, and until now nothing in the receipt could answer either half. THE
+    ASYMMETRY IS THE POINT: the day may only be USED to narrow, never to widen. A cell naming a day selects a subset of the rows the old reader would have pooled, so no claim can become true that was not
+    true of one lawful sitting - the change can only turn a false PROVEN into a refusal, never a refusal into a PROVEN.'
+  rationale: 'WHY THIS IS A DECISION AND NOT A PATCH, MEASURED THE SAME AFTERNOON. The first lawful free-tier sitting ever taken (F0_groq_free, substep_plan, openai/gpt-oss-20b: 12/12 at a 0.95 s median
+    against the local baseline''s 11/12 at 7.15 s) could not be READ. The baseline model held twelve fresh stamped rows plus twelve legacy rows written before any instrument could date them, both carrying
+    instrument fingerprint `6a9160c623b16838`, so `cell_rows()` returned 24 against the rung''s 12 and the reader refused with fault (v), "two different rulers, so neither number prices the other". That
+    refusal was CORRECT - a median over two sittings on two days prices nothing and would have been read as a reading of one. The defect was in the ruler: the cell had no way to say WHICH twelve rows it
+    meant, because until this week no row could say when it was written. WHY NOT PRUNE THE LEGACY ROWS: the witness is append-only evidence (BUG-1149), a stored row is a measurement someone took, and deleting
+    it to make a claim read cleanly is the act this repository files as a bypass. The rows keep their honest status - legacy, unknown day - and are simply never pooled into a cell that names a day. WHY
+    NOT A `sitting` ID INSTEAD OF A DAY: a day is the unit the licence already speaks in and the unit a reader can verify from the rows themselves; an opaque id would need its own registry, its own rails,
+    and would still have to resolve to a day. Narrower and verifiable beats general and unfalsifiable. WHY THE DOOR DOES NOT DECIDE THIS: an instrument that both takes a measurement and rules on it has
+    one witness where the licence asks for two (D-3273), so the door writes rows and the reader reads claims.'
+  consequence: 'ON THE LICENCE: `superiority: PROVEN` becomes harder to declare and impossible to declare falsely - a cell must name a model in the tier''s own list, a fixture, a baseline, and a day, and
+    the reading is computed from the rows that day. All three free rungs remain UNPROVEN until their own cell is declared, and the reader still reports one line per rung so a reader sees every subject rather
+    than only the faults. ON THE WITNESS: the 12 legacy baseline rows on substep_plan stay on disk and stay unreadable by a day-named cell, which is the HONEST state - they are a measurement whose date
+    is not recorded, and the licence''s same-day limb cannot be satisfied by a row that cannot say its day. ON THE NEXT ACT: the proof the owner asked for is now declarable as a separate routing decision
+    that names this day and these two cells; this record licenses the RULER, not the verdict, and the verdict is minted on its own with its own reading. ON WHAT THIS RECORD DOES NOT DO: it does not change
+    the licence''s thresholds, does not admit any rung, does not touch the material gate (sovereignty_rule), and does not weaken fault (v) - a rung measured on 12 items against a baseline measured on 12
+    items is still the only lawful shape.'
+  bugs:
+  - BUG-1396
+  related:
+  - D-3434
+  - D-3432
+  - D-3433
+  - D-3273
+  files:
+  - scripts/check_free_tier_superiority.py
+  - scripts/run_free_tier_superiority.py
+  - config/escalation_policy.yaml
+  - governance/buglog.md
+  does_not_supersede: []
+- id: D-3439
+  date: '2026-11-11'
+  state: ACTIVE
+  category: FREE-TIER ROUTING / EVIDENCE VERDICT / RUNG ADMISSION (BUG-1396, D-3434, D-3438, D-3433, D-3432, D-3273)
+  title: F0_groq_free IS PROVEN ON substep_plan - 12/12 at a 0.95 s median against the local baseline's 11/12 at 7.15 s, on the same invented items, the same instrument, the same day
+  decision: 'ONE ORDER AND FOUR LIMITS. THE ORDER: `F0_groq_free` is declared `superiority: PROVEN` with the cell that proves it - model `openai/gpt-oss-20b`, fixture `substep_plan` (instrument fingerprint
+    6a9160c623b16838, 12 invented items), baseline `gpt-oss-20b-MXFP4-Q8`, day 2026-11-11. This is also the reading BUG-1396 made unreadable: the bug''s user-visible consequence was that the owner''s proof
+    could not be priced, and this record is the priced proof. MEASURED ON THAT DAY, in one paired sitting taken by `scripts/run_free_tier_superiority.py`: the rung answered 12/12 (score 1.0) at a median
+    0.95 s per item, the local baseline 11/12 (0.9167) at 7.15 s. Both limbs of D-3434 therefore hold on the SAME 12 items with the SAME fingerprint: BETTER is not-lower (1.0 > 0.9167), FASTER is strictly
+    lower (0.95 s < 7.15 s). This decision is taken under D-3438''s sitting rule, so the cell NAMES ITS DAY and the reader prices only the rows stamped with it - the twelve legacy baseline rows with no
+    date are excluded, not averaged in. LIMIT 1 - SCOPE IS THE CELL, NOT THE MODEL: the rung is admitted for THE KIND OF WORK THE FIXTURE MEASURES (multi-step substep planning under a step budget) and for
+    nothing wider; a wider claim needs a wider cell, and D-3433 already refused to let a twelve-item cell take a seat AWAY from a local model, so this record is the other direction of the same ruler. LIMIT
+    2 - THE MATERIAL GATE IS UNTOUCHED: `sovereignty_rule` still forbids proprietary text, repo content, owner data and books on any free tier, and a PROVEN rung is refusable for a proprietary task exactly
+    as before (C3 outranks C1). LIMIT 3 - THE OTHER RUNGS ARE NOT COVERED: F1_nvidia_nim and F2_zai_glm_flash remain UNPROVEN and carry no work; each needs its own cell, its own day, its own reading. LIMIT
+    4 - THE CREDENTIAL AND QUOTA FACTS ARE THE TIER''S OWN: this record admits a ROUTE, not a session capacity; `max_prompt_tokens` still bounds what may be sent, so the rung is usable for small-in-context
+    work and not for a whole-context dump.'
+  rationale: 'WHY THIS IS A DECISION AND NOT A RECEIPT. `scripts/run_free_tier_superiority.py` deliberately refuses to write `superiority: PROVEN`: a measurement tool that also rules on its own measurement
+    is one witness where the licence asks for two (D-3273), and a routing decision is the owner''s authority, not an instrument''s. So the door wrote the rows and refused the verdict; this record is the
+    verdict, and the reader (`check_free_tier_superiority.py`) re-derives the reading from the receipt rather than trusting this prose - it recomputes score and median from the day-named rows and goes RED
+    if the numbers here and the numbers on disk ever disagree. WHY THE SAME MODEL FAMILY IS THE POINT, NOT A FLAW: the rung serves `openai/gpt-oss-20b`, the baseline runs `gpt-oss-20b-MXFP4-Q8` locally
+    - the same brain at two precisions on two hosts. That makes the reading unusually clean: the 1.0-versus-0.9167 gap and the 7.5x speed gap are HOST and SERVING effects, not a comparison of two different
+    models'' competence, so the licence''s question ("is the route better and faster than the engine on this work") is answered without a confound. It also sets the honest ceiling on what may be inferred:
+    this proves the free rung can do this kind of planning work better and much faster than the local engine, and says nothing about any task the local model was never good at. WHY THE 11/12 BASELINE IS
+    NOT A DEFECT TO REPAIR: `subplt-6` is an item the local baseline misses and the rung answers; that difference is the measurement, not a hazard in it (D-3433: a cell measures a cell).'
+  consequence: 'ON ROUTING: work of the measured kind may now be routed to F0_groq_free, which is a $0 route that answered every item in under a second - the first rung in this repository to carry a licensed
+    claim rather than a live-liveness reading. Nothing routes there AUTOMATICALLY: `task_class_routing` and the escalation policy still decide, and a caller must still satisfy the material gate, so this
+    record removes a REFUSAL and adds no implicit traffic. ON THE LADDER: the reader now prints one PROVEN and two UNPROVEN rungs, and it re-checks the PROVEN claim on every run, so this verdict can rot
+    loudly rather than silently if the receipt is ever rewritten (a row deleted, a day unstamped, a baseline cell re-sat). ON THE OWNER''S WORD: the standing instruction - "I only allow freetier api llm
+    in the c3 its proven to be faster/better than local llms" - is now satisfied for ONE rung on ONE kind of work, and was satisfied by EVIDENCE rather than by preference. ON WHAT IS STILL OWED: a second
+    fixture for F0 (the licence admits only the work a rung has WON, and one fixture is one kind of work), the same cell for F1 and F2, and the owner''s own demand before any free tier touches a real pipeline
+    stage.'
+  bugs:
+  - BUG-1396
+  related:
+  - D-3434
+  - D-3438
+  - D-3433
+  - D-3432
+  - D-3273
+  - D-2942
+  files:
+  - config/escalation_policy.yaml
+  - governance/model_eval_checkpoint.jsonl
+  - scripts/check_free_tier_superiority.py
+  - scripts/run_free_tier_superiority.py
+  does_not_supersede:
+  - D-3438

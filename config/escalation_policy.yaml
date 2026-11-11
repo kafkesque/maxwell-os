@@ -314,6 +314,14 @@ free_cloud_ladder:
         better: score >= the local baseline's score on the same fixture
         faster: median per-item seconds < the local baseline's, same host, same day
         tie_verdict: LOCAL_KEEPS_SEAT
+      #: A CELL MUST NAME ITS SITTING (D-3438 / BUG-1396, MEASURED 2026-11-11). `same host, same day` was stated
+      #: from the start and UNENFORCEABLE: no witness row could carry a date, so the reader pooled whatever rows
+      #: the receipt happened to hold. The first lawful sitting proved it - one baseline sat twice under the SAME
+      #: instrument fingerprint pooled to 24 rows against the rung's 12 and the only lawful cell became unreadable.
+      #: So a PROVEN `superiority_cell` MUST name a `day` and the reader selects only rows stamped with it: the
+      #: day NARROWS a cell, never widens one, and a legacy row with no date never matches a named day. The rule is
+      #: ENFORCED IN CODE (scripts/check_free_tier_superiority.py, fault class (iii)) and deliberately NOT restated
+      #: as a config key nothing reads - an inert declaration reads as done while asserting nothing (D-3212).
     absent_or_unresolved_verdict: REFUSED   # absent is not zero, and not zero is not "probably fine" (D-2957)
     may_only_narrow: true                   # PROVEN never re-admits material sovereignty_rule refuses
   tiers:
@@ -350,10 +358,25 @@ free_cloud_ladder:
                                     # from the ENVIRONMENT, the carrier that wins for a scrubbed child.
       cost_usd_per_m: 0.0
       #: THE EVIDENCE GATE (D-3434): this rung may carry pipeline work only after a cell on an INVENTED
-      #: fixture shows it is not worse AND quicker than the local baseline. None exists, so it is UNPROVEN,
-      #: which is not a fault - it is the reason nothing routes here yet. Its liveness IS measured (3/3 tool
-      #: calls, 0.16-0.53 s); liveness is not superiority, and the owner asked for the stronger claim.
-      superiority: UNPROVEN
+      #: fixture shows it is not worse AND quicker than the local baseline.
+      #: ── PROVEN 2026-11-11 (D-3439), MEASURED in ONE paired sitting by scripts/run_free_tier_superiority.py:
+      #: openai/gpt-oss-20b 12/12 (1.0) at a 0.95 s median per item, against gpt-oss-20b-MXFP4-Q8 11/12 (0.9167)
+      #: at 7.15 s - the SAME 12 invented items, instrument fingerprint 6a9160c623b16838, same host, same day,
+      #: same denominator. Better is not-lower (1.0 > 0.9167); faster is strictly lower (0.95 s << 7.15 s).
+      #: WHAT IT ADMITS: the kind of work the cell measured - multi-step substep planning under a step budget -
+      #: and nothing wider (a wider claim needs a wider cell; D-3433's rule, pointing the other way).
+      #: WHAT IT DOES NOT DO: it does not relax sovereignty_rule (no book text, repo content or owner data on a
+      #: free tier, C3 over C1), it does not admit F1/F2, and it does not lift max_prompt_tokens - a route is not
+      #: a capacity. The reader re-derives these numbers from the receipt on every run, so this claim can rot
+      #: LOUDLY if a row is deleted or a day is unstamped (D-3438: the cell names its day).
+      superiority: PROVEN
+      superiority_cell:
+        model: openai/gpt-oss-20b
+        fixture: substep_plan
+        baseline_model: gpt-oss-20b-MXFP4-Q8
+        day: '2026-11-11'          #: D-3438/BUG-1396: the sitting the reading is taken from. Required, and it can
+                                   #: only NARROW - twelve legacy baseline rows with no date are excluded, not
+                                   #: averaged in with the twelve taken today.
       # QUOTA IS MEASURED, NOT QUOTED (2026-11-01): the live response headers returned
       #   x-ratelimit-limit-requests: 1000, x-ratelimit-limit-tokens: 8000, remaining 997/1000 and 7919/8000
       # and Groq's own rate-limit page declares 30 RPM / 1K RPD / 8K TPM / 200K TPD per model, per ORG.

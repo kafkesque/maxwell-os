@@ -691,6 +691,11 @@ families:
     #: MEASURED 2026-11-11: it was a ladder rail with NO family at all (check_rail_families: 149 subjects, 147
     #: declared members).
     - scripts/check_free_tier_superiority.py
+    #: D-3439/D-3438: the SITTING DOOR belongs beside its READER, for the same reason - its subject is a ROUTE
+    #: DECISION (whether a free rung may carry work at all), not the knowledge store. Its LIVE sitting is NOT a
+    #: ladder line (it spends quota); the ladder runs its 30 offline known-answer controls, because a control
+    #: nothing runs is a comment (BUG-492).
+    - scripts/run_free_tier_superiority.py
     - scripts/delegate_journal.py
     - scripts/engine_residency_preflight.py
     - scripts/drift_gate.py

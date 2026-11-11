@@ -557,6 +557,10 @@ may_touch:
 - governance/evidence/t372_seed_reading_20261109.json
 - governance/evidence/t372_unmeasured_reading_20261109.py
 - governance/evidence/t372_unmeasured_reading_20261109.json
+- scripts/run_free_tier_superiority.py            # D-3439/D-3438 (2026-11-11): the SITTING DOOR - it takes the
+                                                 # paired local/free sitting on an INVENTED fixture and writes the rows
+                                                 # the evidence licence resolves against. Named here because BUG-548
+                                                 # requires the grant and the record BOTH, and the record is D-3439.
 will_not_touch:
 - governance/F11_*
 - governance/ANCHOR_RULER_CONSOLIDATED_*.csv

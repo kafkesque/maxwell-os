@@ -253,9 +253,14 @@ capabilities:
            #: "a journal that has never been written is a zero-byte pre-image, not a missing subject". Creating it
            #: is not the forbidden move here (that would be RAISING a ceiling): the ownership claim is now TRUE,
            #: and a wave filed tomorrow appends to a real ledger instead of failing on a missing one.
-           governance/free_fanout_waves.jsonl]
+           governance/free_fanout_waves.jsonl,
+           #: D-3438/D-3439 (2026-11-11): the free-tier EVIDENCE LICENCE and the SITTING DOOR - one concern, and it
+           #: is this one: the reader judges whether a rung may carry work at all and the door takes the paired
+           #: sitting that decides it. Declared here for the reason BUG-1246 states, one turn earlier in this same
+           #: list: a door was owned and its companions were not, so a bug ABOUT them resolved to no capability
+           #: at all. Neither file was owned while both were on the ladder (MEASURED 2026-11-11).
+           scripts/check_free_tier_superiority.py, scripts/run_free_tier_superiority.py]
     note: 'the bound on WHERE work may run and WHAT it may cost'
-
   # ── the delegation fleet (D-3020/D-3028) ──
   - id: fanout
     kind: harness_job

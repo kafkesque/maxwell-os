@@ -8,9 +8,9 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1533 decisions (census stamp 1ac34bbaad4de150, 2026-11-11) · 1238 bugs (309 open / 927 closed / 2 held; highest OPEN = BUG-1395) · 72 open tasks (MUST 10 / SHOULD 56 / WORTH 6; OWNER-moved 0, pipeline-moved 72; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1535 decisions (census stamp 40285bd6c0321f92, 2026-11-11) · 1239 bugs (309 open / 928 closed / 2 held; highest OPEN = BUG-1395) · 72 open tasks (MUST 10 / SHOULD 56 / WORTH 6; OWNER-moved 0, pipeline-moved 72; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1533 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 797 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1533, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1535 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 799 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1535, D-2987/BUG-765)
 >
 > Open BUGS by severity (population = the census's 309 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 77 · 🟨 MED 169 · 🟩 LOW 48 · UNLABELLED 0 (BUG-757) of 309 open.
 >
@@ -42634,3 +42634,75 @@ THE DURABLE LESSON, and the reason this is a bug and not an anecdote: **`append_
 `--mint` is the semantic writer.** A decision record must enter through `--mint`, or every gate that reads its
 FIELDS has not run. The rails caught the result four hours later - the same lag BUG-796 described for a write
 outside the guard, one level up: here the write was inside the guard and outside the GATE.
+
+
+### BUG-1396 (MED, OPEN 2026-11-11) - the licence declares `same host, same day` and the witness could not record EITHER, so the reader pooled two sittings and priced 24 baseline rows against 12
+
+MEASURED 2026-11-11, on the first lawful free-tier sitting ever taken. D-3434's `must_beat.faster` says the median
+per-item wall time must be LOWER on the SAME HOST, the SAME DAY. Stated, never checkable: the union of keys over all
+1,518 witness rows in `governance/model_eval_checkpoint.jsonl` is
+`['attempts','budget_tokens','cfg_fp','completion_tokens','ctx_tokens','detail','err','finish_reason','id','ifp',
+'model','na','na_reason','ok','pred','prompt_tokens','secs','stab_key','suite','truncated']` - there is no `time`,
+`date`, `utc`, `stamp` or `day` field anywhere in it. A condition the instrument cannot read is a condition the
+instrument cannot enforce (D-3273).
+
+`scripts/run_free_tier_superiority.py` closes the recording half: every row it writes carries `measured_utc`, and
+`assert_row_shape` REFUSES a row without one. The ENFORCEMENT half was still missing, and the first sitting proved
+it rather than argued it:
+
+    F0_groq_free / substep_plan / openai/gpt-oss-20b      12/12, median 0.95 s   (written 2026-11-11, stamped)
+    gpt-oss-20b-MXFP4-Q8  / substep_plan                   11/12, median 7.15 s   (written 2026-11-11, stamped)
+    gpt-oss-20b-MXFP4-Q8  / substep_plan                   11/12, median 7.5 s    (written earlier, UNSTAMPED)
+
+The two baseline cells share the SAME instrument fingerprint, `6a9160c623b16838`, so `cell_rows()` - which filters on
+`suite` and `model` only - returned 24 rows for the baseline against 12 for the rung, and the reader refused the
+cell with fault (v), *"two different rulers, so neither number prices the other"*. The refusal was CORRECT and the
+rung was honest: the only lawful cell available was unreadable, because the witness could not say which twelve rows
+belonged to which day. A pooled median over two sittings on two days prices nothing, and it would have been read as
+a reading of one.
+
+WHAT THIS IS NOT. It is not a data-loss bug and not a served-value bug: no stored claim rests on it, and nothing in
+the pipeline reads the witness. It blocks the owner's proof - the one thing D-3434 was written to make possible -
+so it is MED and it is fixed before the claim is declared, not after.
+
+THE ORDERED FIX (D-3438): a PROVEN `superiority_cell` MUST name its `day`, the reader selects rows by that day and
+refuses a claim that names none, and the same-day limb becomes CHECKED rather than declared. The rows already on
+disk keep their honest status - legacy, unknown day - and can never again be pooled into a cell that claims a day.
+
+
+### BUG-1396 (MED, FIXED 2026-11-11) - the licence's `same day` limb is now RECORDED and CHECKED: the door stamps every row, the cell names its day, and the day may only narrow
+
+DISPOSITION. Fixed in two limbs, and the second was only possible because of the first.
+
+  1. RECORDING (scripts/run_free_tier_superiority.py, D-3438's prerequisite). Every row the door writes carries
+     `measured_utc` and `assert_row_shape` REFUSES a row without one, with the reason named on the row: a "same day"
+     claim is unprovable from a row that cannot say its day. The union of keys over the witness is now 21, not 20.
+  2. CHECKING (scripts/check_free_tier_superiority.py, D-3438). A PROVEN `superiority_cell` MUST name `day`, and
+     `cell_rows()` selects only rows whose `measured_utc` begins with it. The change can only NARROW: it selects a
+     subset of what the old reader pooled, so it can turn a false PROVEN into a refusal and never the reverse.
+
+MEASURED AFTER THE FIX, on the live receipt:
+
+    F0_groq_free   PROVEN    openai/gpt-oss-20b vs gpt-oss-20b-MXFP4-Q8 on substep_plan (2026-11-11)
+                             score 1.0 vs 0.9167 | median 0.95 s vs 7.15 s | n=12 ifp=6a9160c623b16838
+    F1_nvidia_nim  UNPROVEN  no cell claims this rung; its work is REFUSED
+    F2_zai_glm_flash UNPROVEN no cell claims this rung; its work is REFUSED
+
+The pooled pool that produced this bug would have read 24 baseline rows against 12; the day-named cell reads 12
+against 12 and the reading is taken from 2026-11-11 alone. The twelve legacy baseline rows on substep_plan stay on
+disk with their honest status - a measurement whose date is not recorded - and can never again be pooled into a cell
+that names one.
+
+CONTROLS, so the fix cannot rot silently: four new known-answer controls in the reader's selftest (20/20, was 16) -
+(iii) a PROVEN cell that names no day is a claim with no subject; a day NARROWS a witness holding two sittings so 16
+rows price as 8; the reading comes from the NAMED day alone (median 4.0 s, not a pool of 4.0 and 9.0); a LEGACY row
+whose date is unrecorded never matches a named day. The door's 30/30 controls are unchanged.
+
+NOT DONE, and deliberately: no witness row was pruned, edited or re-stamped (the BUG-1149 offence is a whole-file
+rewrite of a register). Legacy rows keep the status their bytes give them.
+
+RESIDUE, named rather than implied: the door's `cell_rows` call for its own dry-run reading passes no day (it prices
+the rows it just took, which are one sitting by construction), so the door's arithmetic and the reader's agree only
+because a single run IS a single day. If a fixture is ever sat twice in one day, the door's reading would pool those
+two while the reader's day-named reading would not - the same shape one level down, and it is filed here rather than
+discovered later.

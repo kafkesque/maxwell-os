@@ -36204,3 +36204,51 @@ decisions:
   - scripts/run_free_tier_superiority.py
   does_not_supersede:
   - D-3438
+- id: D-3440
+  date: '2026-11-11'
+  state: ACTIVE
+  category: DERIVED-CELL CHAINS / INSTRUMENT FIRST / ONE-ACT REPAIR (BUG-1394, D-3436, D-3437, D-3435, D-3273)
+  title: THE PRODUCER GETS A READER AND THEN BOTH LINKS ARE REPAIRED IN ONE ACT - `isor.score` is re-derived on 424 rows and the confidence it feeds is re-derived in the SAME act, because a composite nothing
+    checks is a value no instrument could falsify
+  decision: 'TWO ACTS, IN THIS ORDER, AND THE ORDER IS THE DECISION - BUG-1394''s PRODUCER limb, whose subject is a derived cell with no reader and a consumer that trusted it. (1) THE READER: `scripts/check_serving_gate.py`
+    gains a SCORE limb - `evaluate_isor_score` re-derives the composite from the row''s own canonical inputs and compares it to the stored `isor.score`, with its own shrink-only ceiling (`config/serving_gate.yaml#rail.max_isor_score_mismatch`,
+    seeded at the MEASURED 424) and its own six known answers. It is a SEPARATE limb from the rating limb on purpose: a rating is a claim about the world and a composite is a weighted sum over cells the
+    row already carries, and a row whose RATING mismatches is passed THROUGH to the rating ceiling rather than counted twice - one defect in two books makes each ceiling a function of the other. (2) THE
+    REPAIR, and it is ONE act even though it writes two cells: `scripts/rederive_isor_store.py --apply` re-derives `isor` on the 424 rows whose composite disagrees (285 served), and `scripts/rederive_score_axis_store.py
+    --apply` re-derives `confidence_score` + `needs_human_review` in the same window, because `serving_gate.derive_conf_and_review` CONSUMES `isor[''score'']` with a 0.4 weight. This is D-3436''s chain
+    rule executed rather than cited: repairing the producer alone is what produced the 367-mismatch cascade D-3437 had to clean up, and repeating it deliberately would be a decision to repeat a known defect.
+    NO STRENGTHEN GUARD ON THE COMPOSITE, and the asymmetry is the rule D-3437 established: the guard exists because arithmetic may not mint a stronger CLAIM; a composite asserts nothing, so it must EQUAL
+    its definition and is rewritten whichever way it moves.'
+  rationale: 'WHY THE INSTRUMENT HAD TO COME FIRST, MEASURED. `isor.score` had NO reader. The isor limb compares the stored RATING; the score rode along inside the same object with nothing checking it,
+    while `derive_conf_and_review` consumed it with a 0.4 weight - so 424 rows carried a composite the ONE derivation does not produce, every one of them with a MATCHING rating, and every rail was green
+    through all of them. Repairing that without an instrument would land a number no scan could falsify, which is the condition D-3273 names: an unmeasured claim is worse than a measured defect. Two independent
+    instruments now agree on the population, which is the check that the ruler is not merely self-consistent: the rail READS 424 mismatches and the writer PLANS 424 rewrites, computed by different code
+    from the same rows. WHY THE TOLERANCE MOVED TO THE DERIVATION: `ISOR_SCORE_DECIMALS` / `ISOR_SCORE_TOLERANCE` are now declared in `pipeline/schema_accessor.py` beside the rounding they describe, and
+    both the rail and the writer IMPORT them (C21) - two hardcoded 0.0005s would be two homes for one precision, and the day one of them changed the other would start reporting a defect it invented. WHY
+    THE 8 RATING ROWS ARE LEFT ALONE: they are UNDER-claims from later domain enrichment (BUG-1393''s disposition, on the owner''s word) - an upgrade is a VERIFICATION act, not a repair, and this record
+    does not touch the claim axis at all.'
+  consequence: 'ON THE STORE: 424 rows move `isor.score`, 285 of them served, and the confidence axis is re-derived in the same act so the served cells keep reproducing their own definition. The ceiling
+    then SHRINKS to 0 - a limb whose whole subject is "the composite equals its definition" has no lawful residue - which is the opposite of the rating ceiling, held at 8 because those 8 are a question
+    for a person and not debt a rail can clear. ON THE CHAIN: with D-3437''s consumer limb and this producer limb both landed, BUG-1394 is closed on both ends, and the rule it was filed under is now mechanical:
+    a derived cell with a consumer cannot be repaired alone. ON WHAT REMAINS UNMEASURED: nothing in this chain - but the store still carries 1,049 rows with NO isor by declaration (D-2942) and 8 with a
+    rating under-claim, and neither is this record''s subject. WHAT THIS RECORD DOES NOT DO: it does not promote, demote, relabel or re-verify a single row, and it does not touch `status`.'
+  bugs:
+  - BUG-1394
+  related:
+  - D-3436
+  - D-3437
+  - D-3435
+  - D-3273
+  - D-2942
+  - D-2957
+  files:
+  - scripts/check_serving_gate.py
+  - scripts/rederive_isor_store.py
+  - scripts/rederive_score_axis_store.py
+  - config/serving_gate.yaml
+  - pipeline/schema_accessor.py
+  - governance/isor_rederivation_receipt.jsonl
+  - governance/score_axis_rederivation_receipt.jsonl
+  does_not_supersede:
+  - D-3436
+  - D-3437

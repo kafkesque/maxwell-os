@@ -183,6 +183,23 @@ rail:
   # re-derivation's inputs change underneath it? The ceiling may only ever FALL; raising it is a declared
   # decision, never an edit.
   max_isor_mismatch: 8
+  #: BUG-1394 (2026-11-11): the PRODUCER limb. `isor.score` is the composite that
+  #: `serving_gate.derive_conf_and_review` consumes with a 0.4 weight, and until this line existed NOTHING read it:
+  #: the isor limb above compares the stored RATING (a claim about the world) and the score (a weighted sum over
+  #: cells the row already carries) rode along unmeasured. MEASURED: 6,608 rows carry an isor; 6,168 hold the
+  #: composite the ONE derivation produces, 432 hold one it does not - every one of the 432 with a MATCHING
+  #: rating, which is exactly why the rails were green through all of them. 1,049 absent by declaration (D-2942).
+  #: SHRINK-ONLY: the repair that clears these is a re-derivation of BOTH the producer and its consumer in ONE act
+  #: (D-3436's chain rule), because moving `isor.score` moves `confidence_score`. A row whose RATING mismatches is
+  #: NOT counted here - the ceiling above owns it, and one defect in two books makes each ceiling a function of the
+  #: other. Hence 424 and not 432: the limb measures 424 because the 8 rows the rating ceiling owns are PASSED
+  #: THROUGH, not counted twice.
+  #: SHRUNK 2026-11-11 to 0, the same day it was seeded, by the ONE-ACT repair D-3440 ordered: 424 isor cells
+  #: re-derived, then 285 confidence cells re-derived in the same window (the composite feeds
+  #: derive_conf_and_review with a 0.4 weight). A limb whose whole subject is "the composite EQUALS its definition"
+  #: has no lawful residue - unlike max_isor_mismatch: 8, which is a question for a person and not debt a rail may
+  #: clear. 0 is a real ceiling, not a disabled check: the next stale composite is a DEFECT on the first occurrence.
+  max_isor_score_mismatch: 0
   # SHRINK-ONLY tolerances. MEASURED 2026-09-25 (first run of the rail): 7,995 rows, 0 status mismatch,
   # 0 reason mismatch, 0 undecidable, PASS 5,023 all carrying reason 'entail'. Raising either number is a
   # declared decision, not an edit.

@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1535 decisions (census stamp 40285bd6c0321f92, 2026-11-11) · 1239 bugs (309 open / 928 closed / 2 held; highest OPEN = BUG-1395) · 72 open tasks (MUST 10 / SHOULD 56 / WORTH 6; OWNER-moved 0, pipeline-moved 72; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1536 decisions (census stamp d4b351d18889a4ef, 2026-11-11) · 1239 bugs (308 open / 929 closed / 2 held; highest OPEN = BUG-1395) · 72 open tasks (MUST 10 / SHOULD 56 / WORTH 6; OWNER-moved 0, pipeline-moved 72; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1535 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 799 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1535, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1536 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 800 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1536, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 309 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 77 · 🟨 MED 169 · 🟩 LOW 48 · UNLABELLED 0 (BUG-757) of 309 open.
+> Open BUGS by severity (population = the census's 308 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 76 · 🟨 MED 169 · 🟩 LOW 48 · UNLABELLED 0 (BUG-757) of 308 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -42706,3 +42706,44 @@ the rows it just took, which are one sitting by construction), so the door's ari
 because a single run IS a single day. If a fixture is ever sat twice in one day, the door's reading would pool those
 two while the reader's day-named reading would not - the same shape one level down, and it is filed here rather than
 discovered later.
+
+
+### BUG-1394 (HIGH, FIXED 2026-11-11) - `isor.score` had no reader while `confidence_score` consumed it: 424 stored composites contradicted the one derivation, and the reading is now 0 of 0
+
+DISPOSITION. Both limbs landed in one day, in the order D-3273 requires: READER first, then the repair of the
+producer AND its consumer in ONE act (D-3436's chain rule, D-3440's licence).
+
+  READER   scripts/check_serving_gate.py::evaluate_isor_score re-derives the composite from the row's own canonical
+           inputs, under its own shrink-only ceiling config/serving_gate.yaml#rail.max_isor_score_mismatch, with six
+           known answers. A row whose RATING mismatches is PASSED THROUGH to the rating ceiling (8) instead of being
+           counted twice - hence a population of 424 and not 432, which is a subtraction and not a discrepancy.
+           The comparison tolerance is IMPORTED from pipeline/schema_accessor.py (ISOR_SCORE_TOLERANCE, declared
+           beside the rounding it describes), so a reader and a writer cannot hold two precisions.
+  PRODUCER scripts/rederive_isor_store.py extended: a MATCHING rating with a STALE composite is now a rewrite, with
+           NO strengthen guard - the guard exists because arithmetic may not mint a stronger CLAIM (D-3435), and a
+           composite asserts nothing, so it must equal its definition whichever way it moves (D-3437).
+  CONSUMER scripts/rederive_score_axis_store.py, run in the same window because derive_conf_and_review consumes
+           isor['score'] with a 0.4 weight.
+
+MEASURED, before -> after:
+
+    isor score limb    6,168 MATCH / 424 MISMATCH (ceiling 424)   ->   6,592 MATCH / 0 MISMATCH (ceiling 0)
+    score axis limb    6,227 MATCH / 367 / 6                      ->   6,600 MATCH / 0 score / 0 review
+    isor cells         rewritten 424 (285 served)                 ->   receipts: governance/isor_rederivation_receipt.jsonl
+    confidence cells   rewritten 285 (all served)                 ->   governance/score_axis_rederivation_receipt.jsonl
+    backups            maxwell.db.bak-20261111T162204 / ...162215 (one per act, taken by the writers themselves)
+
+TWO INDEPENDENT INSTRUMENTS AGREED ON THE POPULATION before anything was written - the rail READ 424 and the writer
+PLANNED 424, computed by different code from the same rows - which is the only check that a ruler is not merely
+self-consistent. The ceiling then SHRANK to 0 rather than being deleted: a limb whose subject is "the composite
+equals its definition" has no lawful residue, and 0 is a real ceiling (the next stale composite is a defect on its
+first occurrence), not a disabled check.
+
+WHY IT EXISTED. The isor limb judged the RATING - a claim about the world - and the composite rode along inside the
+same object with nothing checking it, while a served axis consumed it. The defect was found only because a DIFFERENT
+repair (D-3435) rewrote the whole isor object and reddened the consumer's rail: the store had been carrying two
+generations of the same arithmetic with every rail green, which is precisely the shape D-3273 names.
+
+NOT DONE, deliberately: the 8 rating under-claims are untouched (BUG-1393's disposition on the owner's word - an
+upgrade is a VERIFICATION act, not a repair), the 1,049 rows with no isor by declaration (D-2942) are untouched, and
+no `status`, `epistemic_status`, `needs_human_review` promotion or demotion was made by either act.

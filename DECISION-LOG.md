@@ -13,11 +13,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1535 decisions (census stamp 40285bd6c0321f92, 2026-11-11) · 1239 bugs (309 open / 928 closed / 2 held; highest OPEN = BUG-1395) · 72 open tasks (MUST 10 / SHOULD 56 / WORTH 6; OWNER-moved 0, pipeline-moved 72; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1536 decisions (census stamp d4b351d18889a4ef, 2026-11-11) · 1239 bugs (308 open / 929 closed / 2 held; highest OPEN = BUG-1395) · 72 open tasks (MUST 10 / SHOULD 56 / WORTH 6; OWNER-moved 0, pipeline-moved 72; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1535 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 799 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1535, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1536 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 800 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1536, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 309 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 77 · 🟨 MED 169 · 🟩 LOW 48 · UNLABELLED 0 (BUG-757) of 309 open.
+> Open BUGS by severity (population = the census's 308 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 76 · 🟨 MED 169 · 🟩 LOW 48 · UNLABELLED 0 (BUG-757) of 308 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -12123,3 +12123,59 @@ loudly.**
 A second fixture for F0 (one fixture is one kind of work), the same cell for F1 and F2, and the owner's own word
 before any free tier touches a real pipeline stage. Nothing routes there automatically: this record removes a
 **refusal**; it adds no implicit traffic.
+## D-3440 (ACTIVE 2026-11-11) — THE PRODUCER GETS A READER AND THEN BOTH LINKS ARE REPAIRED IN ONE ACT — `isor.score` is re-derived on 424 rows and the confidence it feeds is re-derived in the SAME act, because a composite nothing checks is a value no instrument could falsify
+
+**The cell that no rail could see.**
+
+`isor.score` is the composite — a weighted sum, 0.50 author over 0.25 domain over 0.25 count. `isor.rating` is the
+claim those counts support. The serving-gate rail compared the **rating**; the **score** rode along inside the same
+object and nothing read it. Meanwhile `serving_gate.derive_conf_and_review` consumes it with a **0.4 weight**.
+
+Measured on 2026-11-11: of the 6,608 rows carrying an isor, **6,168 hold the composite the ONE derivation produces
+and 424 do not** — every one of the 424 with a **matching rating**. That is precisely why every rail was green
+through all of them: the axis that disagreed was the one with no instrument.
+
+**The order is the decision.**
+
+1. **The reader first.** `scripts/check_serving_gate.py` gains `evaluate_isor_score`: it re-derives the composite
+   from the row's own canonical inputs and compares it to the stored cell, under its own shrink-only ceiling
+   (`config/serving_gate.yaml#rail.max_isor_score_mismatch`), with six known answers. Repairing a cell nothing reads
+   would land a value no scan could falsify — D-3273's condition, and the reason BUG-1394 was filed rather than
+   patched in passing.
+2. **Then ONE act, not two.** `rederive_isor_store.py --apply` re-derives `isor` on those 424 rows (285 served), and
+   `rederive_score_axis_store.py --apply` re-derives `confidence_score` + `needs_human_review` **in the same window**,
+   because confidence consumes the composite. This is D-3436's chain rule executed rather than cited: repairing the
+   producer alone is exactly what produced the 367-mismatch cascade D-3437 had to clean up.
+
+**A separate limb, and why it is not double bookkeeping.**
+
+A row whose **rating** mismatches is **passed through** by the score limb to the rating ceiling (8) rather than
+counted in both. One defect in two books makes each ceiling a function of the other. So the score population is
+**424, not 432**: 432 composites disagree with their derivation, and 8 of those rows are already owned by the rating
+limb. The two numbers are not a discrepancy, they are a subtraction, and it is written down where the ceiling lives.
+
+**No strengthen guard here — the asymmetry D-3437 established.**
+
+The strengthen guard exists because a **rating** is a claim about the world and arithmetic may not mint a stronger
+one. A composite asserts nothing: it must **equal its definition**, so it is rewritten whichever way it moves. The
+controls assert both halves — a matching rating with a stale composite is rewritten **and is not refused**.
+
+**One precision, one home.**
+
+`ISOR_SCORE_DECIMALS` / `ISOR_SCORE_TOLERANCE` are now declared in `pipeline/schema_accessor.py` beside the rounding
+they describe, and both the rail and the writer **import** them (C21). Two hardcoded `0.0005`s would be two homes for
+one precision; the day one changed, the other would begin reporting a defect it invented.
+
+**Two instruments, one population.**
+
+The rail **reads** 424 mismatches; the writer **plans** 424 rewrites — computed by different code from the same rows.
+Agreement between two independent instruments is the check that the ruler is not merely self-consistent.
+
+**What happens to the ceiling afterwards.**
+
+It **shrinks to 0**. A limb whose entire subject is "the composite equals its definition" has no lawful residue. That
+is the opposite of the rating ceiling, held at **8** because those eight are a question for a person — is the stored
+cell stale, or did the derivation's inputs change underneath it? — and not debt a rail can clear.
+
+**What this record does not do.** It promotes nothing, demotes nothing, relabels nothing, re-verifies nothing, and
+does not touch `status`. It makes a scorekeeping cell equal its definition, and then keeps it that way.

@@ -105,7 +105,7 @@ def fb_source_books(fb: dict[str, Any]) -> list[str]:
 
 def fb_source_ids(fb: dict[str, Any]) -> list[str]:
     """D2185: Canonical source_ids (SHA-256 author|title) for BORP/epistemic counting.
-    
+
     Prefer source_ids (populated by S2 from S1.5 canonical hashes).
     Fall back to source_books (filenames) for v2.x backward compatibility.
     """
@@ -428,6 +428,14 @@ def _author_identity(source_book: str) -> str:
     return normalize_author(meta.get("author", ""))
 
 
+#: BUG-1394: the composite's PRECISION, declared at the ONE derivation and imported by everything that compares a
+#: stored composite to it. Two numbers that differ by less than half of the last printed digit are the SAME number,
+#: so a comparator that used `==` on floats would invent a defect out of binary representation - the instrument's
+#: error, never the store's (D-3273). It is declared HERE because here is where the rounding happens (C12/C21).
+ISOR_SCORE_DECIMALS = 3
+ISOR_SCORE_TOLERANCE = 0.5 * 10 ** -ISOR_SCORE_DECIMALS
+
+
 def isor_score(fb: dict[str, Any]) -> dict[str, Any]:
     """D2284: Compute ISOR (Independent Source Support Ratio) for an FB.
 
@@ -480,7 +488,7 @@ def isor_score(fb: dict[str, Any]) -> dict[str, Any]:
     count_score = min(n_sources / 3.0, 1.0)  # 3+ works = full score
 
     # Composite score: weighted average
-    composite = round(0.50 * author_score + 0.25 * domain_score + 0.25 * count_score, 3)
+    composite = round(0.50 * author_score + 0.25 * domain_score + 0.25 * count_score, ISOR_SCORE_DECIMALS)
 
     # Rating — D2309: parenthesized to fix and-binds-tighter-than-or precedence.
     if n_authors >= 2 and n_domains >= 2 and n_sources >= 3:

@@ -61,7 +61,7 @@ sys.path.insert(0, str(ROOT))
 
 import yaml  # noqa: E402
 
-from pipeline.schema_accessor import isor_score  # noqa: E402
+from pipeline.schema_accessor import ISOR_SCORE_TOLERANCE, isor_score  # noqa: E402
 from pipeline.serving_gate import (  # noqa: E402
     derive_epistemic_status,
     factual_check,
@@ -141,6 +141,26 @@ def _stored_isor(raw: object) -> dict[str, Any] | None:
     return None
 
 
+def _composite_agrees(stored: dict[str, Any], derived: dict[str, Any]) -> bool:
+    """Say whether the stored composite is the one the ONE derivation produces.
+
+    The composite is returned as `round(composite, 3)`, so two numbers differing by less than half of the last
+    printed digit are the SAME number; comparing floats with `==` would invent a defect out of binary
+    representation, which would be this instrument's error and not the store's.
+
+    Args:
+        stored: the stored `isor` mapping.
+        derived: the derivation's answer.
+
+    Returns:
+        True when both carry a number within tolerance of each other.
+    """
+    left, right = stored.get("score"), derived.get("score")
+    if not isinstance(left, (int, float)) or not isinstance(right, (int, float)):
+        return False
+    return abs(float(left) - float(right)) <= ISOR_SCORE_TOLERANCE
+
+
 def plan(rows: list[dict[str, Any]], lab_cfg: dict[str, Any]) -> dict[str, Any]:
     """Decide, per row, whether the stored isor cell still re-derives — and what the repair may write.
 
@@ -160,6 +180,7 @@ def plan(rows: list[dict[str, Any]], lab_cfg: dict[str, Any]) -> dict[str, Any]:
     refused: list[dict[str, Any]] = []
     absent = 0
     match = 0
+    composite = 0
     for row in rows:
         fb_id = str(row.get("fb_id") or "")
         stored = _stored_isor(row.get("isor"))
@@ -178,7 +199,23 @@ def plan(rows: list[dict[str, Any]], lab_cfg: dict[str, Any]) -> dict[str, Any]:
         derived = isor_score({"source_books": _list(row.get("source_books")), "source_ids": ids,
                               "domains": _list(row.get("domains"))})
         if str(stored.get("rating")) == str(derived.get("rating")):
-            match += 1
+            #: BUG-1394 (the PRODUCER limb, 2026-11-11): a MATCHING RATING is not a matching CELL. `isor.score`
+            #: is a weighted sum over cells the row already carries, and `derive_conf_and_review` consumes it with a
+            #: 0.4 weight - so a stale composite is a served confidence resting on a number nothing checked.
+            #: MEASURED: 424 rows hold a rating the ONE derivation produces AND a composite it does not.
+            #: NO STRENGTHEN GUARD HERE, and the asymmetry is deliberate (D-3437): the guard exists because a
+            #: RATING is a claim about the world and arithmetic may not mint a stronger one. A composite asserts
+            #: nothing - it must EQUAL its definition, so it is rewritten whichever way it moves.
+            if _composite_agrees(stored, derived):
+                match += 1
+                continue
+            composite += 1
+            passed = bool(factual.get("passed"))
+            to_label = derive_epistemic_status(passed, str(derived.get("rating")), lab_cfg)
+            apply_rows.append({"fb_id": fb_id, "from_isor": stored, "to_isor": derived,
+                               "from_label": str(row.get("epistemic_status") or ""), "to_label": to_label,
+                               "served": str(row.get("status") or "") == "PASS",
+                               "limb": "composite"})
             continue
         if RANK.get(str(derived.get("rating")), 0) > RANK.get(str(stored.get("rating")), 0):
             refused.append({"fb_id": fb_id, "guard": "strengthen",
@@ -199,6 +236,7 @@ def plan(rows: list[dict[str, Any]], lab_cfg: dict[str, Any]) -> dict[str, Any]:
         "label_moves": sum(1 for r in apply_rows if r["from_label"] != r["to_label"]),
         "served_rewrite": sum(1 for r in apply_rows if r["served"]),
         "served_label_moves": sum(1 for r in apply_rows if r["served"] and r["from_label"] != r["to_label"]),
+        "composite_rewrite": sum(1 for r in apply_rows if r.get("limb") == "composite"),
     }
     return {"apply": apply_rows, "refused": refused, "counts": counts}
 
@@ -327,7 +365,7 @@ def apply_plan(result: dict[str, Any], block: dict[str, Any], decision: str) -> 
 
 
 def _row(fb_id: str, rating: str, n: int, books: list[str], ids: list[str], passed: bool,
-         label: str, domains: list[str] | None = None) -> dict[str, Any]:
+         label: str, domains: list[str] | None = None, score: object = "derived") -> dict[str, Any]:
     """Build one invented store row for the controls.
 
     Args:
@@ -341,13 +379,22 @@ def _row(fb_id: str, rating: str, n: int, books: list[str], ids: list[str], pass
         domains: the stored domains; the isor derivation reads them, so a control that wants a STRONGER
             re-derivation must supply them (MEASURED while writing this file: with no domains and no parseable
             author, isor_score correctly returns `weak` however many source_ids a row carries).
+        score: the STORED composite. The default stamps the derivation's own answer, so a control row is an
+            HONEST cell unless it says otherwise; pass a float to make it stale, or None for a legacy cell that
+            carries no composite at all (BUG-1394: a missing composite is not a matching one).
 
     Returns:
         A row shaped like `read_store`'s output.
     """
+    derived = isor_score({"source_books": list(books), "source_ids": list(ids), "domains": list(domains or [])})
+    stored = {"rating": rating, "n_sources": n}
+    if score == "derived":
+        stored["score"] = derived["score"]
+    elif score is not None:
+        stored["score"] = score
     return {"fb_id": fb_id, "status": "PASS", "epistemic_status": label,
             "verification_results": json.dumps([{"check_name": "factual", "passed": passed, "score": 0.9}]),
-            "isor": json.dumps({"rating": rating, "n_sources": n}),
+            "isor": json.dumps(stored),
             "source_books": json.dumps(books), "source_ids": json.dumps(ids),
             "domains": json.dumps(domains or [])}
 
@@ -409,6 +456,20 @@ def selftest() -> int:
     check("an honest cell is a MATCH and is never rewritten",
           result["counts"]["match"] == 1 and result["counts"]["rewrite"] == 0, result["counts"])
 
+    #: BUG-1394 (the PRODUCER limb): the rating can agree while the composite does not, and that is the case the
+    #: rating limb is blind to by construction. The control asserts BOTH halves: the row is rewritten, and it is
+    #: NOT refused by the strengthen guard - a composite is scorekeeping and has no direction (D-3437).
+    stale_composite = _row("g", "weak", 1, ["x.md"], ["w1"], True, "source-supported", score=0.999)
+    result = plan([stale_composite], lab)
+    check("a MATCHING rating with a STALE composite is rewritten by the producer limb, and is not refused as a "
+          "strengthen (a composite has no direction)",
+          result["counts"]["composite_rewrite"] == 1 and result["counts"]["refused"] == 0, result["counts"])
+
+    legacy_no_composite = _row("h", "weak", 1, ["x.md"], ["w1"], True, "source-supported", score=None)
+    result = plan([legacy_no_composite], lab)
+    check("a cell carrying NO composite is rewritten too - absent is not a match (D-2957)",
+          result["counts"]["composite_rewrite"] == 1 and result["counts"]["refused"] == 0, result["counts"])
+
     # The positive control reads its id from the registry itself: a hardcoded one would turn this control into a
     # second home for a decision number, and the next rename would silently test nothing.
     declared = str(yaml.safe_load(DECISIONS.read_text(encoding="utf-8"))["decisions"][0]["id"])
@@ -452,7 +513,9 @@ def main(argv: list[str] | None = None) -> int:
     print("isor re-derivation plan over " + str(counts["rows"]) + " row(s): " + str(counts["match"]) + " MATCH, "
           + str(counts["rewrite"]) + " to rewrite (" + str(counts["served_rewrite"]) + " served, "
           + str(counts["label_moves"]) + " label move(s), " + str(counts["served_label_moves"]) + " served label "
-          "move(s)), " + str(counts["absent"]) + " absent, " + str(counts["refused"]) + " refused")
+          "move(s); of those rewrites " + str(counts["composite_rewrite"]) + " are the COMPOSITE limb - a matching "
+          "rating with a stale score, which no other rail could see, BUG-1394), "
+          + str(counts["absent"]) + " absent, " + str(counts["refused"]) + " refused")
     for row in result["refused"][:10]:
         print("  refused " + row["guard"] + ": " + row["fb_id"][:12] + " " + row["detail"])
     for row in [r for r in result["apply"] if r["from_label"] != r["to_label"]][:10]:

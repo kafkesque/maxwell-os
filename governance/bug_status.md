@@ -2,7 +2,7 @@
 
 Re-derive with `python3 scripts/bug_status.py` (source: `governance/buglog.md`).
 
-**309 open** / 928 closed / 2 held of 1239 ids.
+**308 open** / 929 closed / 2 held of 1239 ids.
 C15 append-to-handoffs required: **True** (threshold 5).
 
 **DIVERGENT 0** open id(s) whose OWN last paragraph claims a
@@ -318,7 +318,6 @@ closure that no header event records (BUG-481). They stay counted OPEN - the hea
 | BUG-1382 | (HIGH, OPEN 2026-11-10) — A 135K-TOKEN PREFILL STARVES THE WHOLE ENGINE FOR QUARTER OF AN HOUR AND LOGS NOTHING WHILE IT DOES: the operator | 2 |
 | BUG-1384 | (MED, OPEN 2026-11-10) — A HANDOFF RESTATED A TASK STATE FROM MEMORY AND OFFERED A 14 GB RE-DOWNLOAD OF BYTES THE OWNER HAD ALREADY ORDERED | 1 |
 | BUG-1392 | (MED, OPEN 2026-11-11) — THE RESIDENCY PREDICATE IS A LOWER BOUND, SO A HOLDER CAN PASS IT AND STILL FORCE A PREFILL THROTTLE: the number | 1 |
-| BUG-1394 | (HIGH, OPEN 2026-11-11) - `isor.score` is a derived cell with NO reader: 945 stored composites contradict the ONE derivation, and | 1 |
 | BUG-1395 | (HIGH, OPEN 2026-11-11) - two records were minted with `write_guard.append_lines`, so the SEMANTIC mint gate never ran, and the registry | 1 |
 
 **HELD 2** id(s) the owner has DECIDED not to work now. They are

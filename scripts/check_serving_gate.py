@@ -48,7 +48,8 @@ import yaml
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from pipeline.schema_accessor import (  # noqa: E402 - BUG-1393: the ONE isor derivation (C21)
+from pipeline.schema_accessor import (  # noqa: E402 - BUG-1393/BUG-1394: the ONE isor derivation (C21)
+    ISOR_SCORE_TOLERANCE,
     isor_score,
 )
 from pipeline.serving_gate import (  # noqa: E402 - the ONE rule, imported never re-implemented (C21)
@@ -73,11 +74,21 @@ LABEL_MATCH, LABEL_MISMATCH = "LABEL_MATCH", "LABEL_MISMATCH"
 #: visible rather than silent (a check that quietly compares fewer rows reads as greener than it is).
 ISOR_MATCH, ISOR_MISMATCH = "ISOR_MATCH", "ISOR_MISMATCH"
 ISOR_ABSENT, ISOR_UNMEASURED = "ISOR_ABSENT", "ISOR_UNMEASURED_CANONICAL"
+#: BUG-1394 (the PRODUCER limb): `isor.score` is a DERIVED cell that had NO reader while `confidence_score`
+#: consumed it - so a stale composite could sit on a served row with every rail green. These two outcomes are its
+#: own: a score that equals the ONE derivation, and a score that does not. ABSENT/UNMEASURED are SHARED with the
+#: rating limb on purpose - they are the same two reasons a row cannot be compared at all, counted in each limb so
+#: a shrinking comparison population stays visible (D-3273).
+ISOR_SCORE_MATCH, ISOR_SCORE_MISMATCH = "ISOR_SCORE_MATCH", "ISOR_SCORE_MISMATCH"
+#: The composite's own tolerance, IMPORTED from the derivation that rounds it (C21): two numbers differing by less
+#: than half the last printed digit are the SAME number, and a comparator that used `==` on floats would invent a
+#: defect out of binary representation - the instrument's error, never the store's.
 LABEL_RELATIONSHIPS = ("unruled", "derived_mirror", "independent", "co_derived")
 REQUIRED_KEYS = (
     "db", "table", "col_status", "col_reason", "col_verification", "col_duplicate_of", "col_label",
     "col_isor", "max_status_mismatch", "max_reason_mismatch", "max_undecidable", "max_label_mismatch",
     "label_relationship", "col_source_books", "col_source_ids", "col_domains", "max_isor_mismatch",
+    "max_isor_score_mismatch",
 )
 
 
@@ -218,6 +229,85 @@ def evaluate_isor(
                            f"{len(ids)} canonical source id(s)")
 
 
+def _parse_isor(isor_raw: object) -> dict[str, Any] | None:
+    """Parse a stored `isor` cell, or None when it is absent or unreadable.
+
+    Args:
+        isor_raw: the stored cell (JSON string or parsed dict).
+
+    Returns:
+        The parsed mapping, or None.
+    """
+    stored = isor_raw
+    if isinstance(stored, str):
+        try:
+            stored = json.loads(stored)
+        except (json.JSONDecodeError, TypeError):
+            return None
+    return stored if isinstance(stored, dict) and stored.get("rating") else None
+
+
+def _derive_isor(source_books: object, source_ids: object, domains: object) -> dict[str, Any]:
+    """Re-derive the whole ISOR object from a row's own CANONICAL inputs.
+
+    Args:
+        source_books: the stored raw provenance (filenames).
+        source_ids: the stored CANONICAL source identities.
+        domains: the stored domains list.
+
+    Returns:
+        The derivation (score, rating, counts, detail).
+    """
+    return isor_score({"source_books": _json_list(source_books) or [], "source_ids": _json_list(source_ids),
+                       "domains": _json_list(domains) or []})
+
+
+def evaluate_isor_score(
+    isor_raw: object, source_books: object, source_ids: object, domains: object
+) -> tuple[str, str]:
+    """BUG-1394: re-derive the stored ISOR COMPOSITE, the derived cell `confidence_score` consumes.
+
+    WHY THIS LIMB EXISTS. `evaluate_isor` above compares the stored RATING against the one derivation - a claim
+    about the world. `isor.score` is not a claim: it is a weighted sum over cells the row already carries (0.50
+    author, 0.25 domain, 0.25 count), and `pipeline.serving_gate.derive_conf_and_review` consumes it with a 0.4
+    weight. MEASURED 2026-11-11: 432 of the 6,608 rows carrying an isor hold a composite the ONE derivation does
+    not produce, every one of them with a MATCHING rating - so the rating limb was green through all 432 while the
+    served confidence on those rows rested on a number nothing checked. Repairing a cell no instrument reads would
+    land a value no instrument could falsify (D-3273), which is why the READER comes before the repair.
+
+    A row whose RATING already mismatches is NOT counted here. It is counted by the rating limb against its own
+    shrink-only ceiling (8), and counting one defect in two books would make every ceiling a function of the other
+    (the double-bookkeeping D-3436 forbids at the graph grain). This limb judges the composite only where the
+    rating agrees, so its ceiling means exactly one thing: "the composite grammar moved on N rows and the ratings
+    did not".
+
+    Args:
+        isor_raw: the stored `isor` cell (JSON string or parsed dict).
+        source_books: the stored raw provenance (filenames).
+        source_ids: the stored CANONICAL source identities (the input BUG-939 ruled isor must count).
+        domains: the stored domains list.
+
+    Returns:
+        (outcome, detail) where outcome is one of the four constants above.
+    """
+    outcome, detail = evaluate_isor(isor_raw, source_books, source_ids, domains)
+    if outcome != ISOR_MATCH:
+        return outcome, detail
+    stored = _parse_isor(isor_raw) or {}
+    derived = _derive_isor(source_books, source_ids, domains)
+    stored_score, derived_score = stored.get("score"), derived.get("score")
+    if not isinstance(stored_score, (int, float)) or not isinstance(derived_score, (int, float)):
+        return ISOR_SCORE_MISMATCH, (f"stored isor score {stored_score!r} is not a number, but the ONE "
+                                     f"derivation reads {derived_score!r} - a composite that cannot be compared "
+                                     f"is not a matching composite")
+    if abs(float(stored_score) - float(derived_score)) <= ISOR_SCORE_TOLERANCE:
+        return ISOR_SCORE_MATCH, ""
+    return ISOR_SCORE_MISMATCH, (f"stored isor score {stored_score!r} but the ONE derivation reads "
+                                 f"{derived_score!r} (n_sources={derived.get('n_sources')!r}, "
+                                 f"n_authors={derived.get('n_authors')!r}, n_domains={derived.get('n_domains')!r}) "
+                                 f"from {len(_json_list(source_ids))} canonical source id(s)")
+
+
 def read_rows(rail: dict[str, Any]) -> tuple[list[tuple[Any, ...]], list[str]]:
     """Read (status, reason, verification, duplicate_of, label, isor, content_type, books, ids, domains).
 
@@ -310,6 +400,40 @@ def selftest(cfg: dict[str, Any], neg: set[str], lab_cfg: dict[str, Any]) -> int
             print(f"FAIL check-serving-gate --selftest: {name} -> {got} ({detail}); expected {want}")
         else:
             print(f"  control ok: {got:26s} {name}")
+    #: BUG-1394 (the PRODUCER limb): the composite is a SEPARATE cell from the rating, so it needs its own
+    #: known answers - and the one that matters most is the pair that reads identically to the rating limb.
+    #: The control rows are built FROM the derivation, so the RATING always agrees and only the composite
+    #: differs - that is the one condition under which this limb is the only thing that can see the defect.
+    #: Hardcoding a rating here would turn a legitimate future change to the grammar into a red control, which
+    #: teaches a reader to edit controls instead of reading them.
+    _derived = isor_score({"source_books": [], "source_ids": ["a", "b"], "domains": []})
+    _stale = round(float(_derived["score"]) + 0.1, 3) if float(_derived["score"]) < 0.9 else 0.123
+    same_rating_stale_score = json.dumps({"rating": _derived["rating"], "n_sources": _derived["n_sources"],
+                                          "score": _stale})
+    same_rating_correct = json.dumps(dict(_derived))
+    score_controls = [
+        ("a stored composite the ONE derivation does not produce is a SCORE MISMATCH (the rating agrees, so the "
+         "rating limb is green and this is the only limb that can see it)",
+         (same_rating_stale_score, "[]", json.dumps(["a", "b"]), "[]"), ISOR_SCORE_MISMATCH),
+        ("the same row carrying the derived composite is a SCORE MATCH",
+         (same_rating_correct, "[]", json.dumps(["a", "b"]), "[]"), ISOR_SCORE_MATCH),
+        ("a stored score that is not a number is a MISMATCH, not an exemption",
+         (json.dumps({"rating": _derived["rating"], "score": None}), "[]", json.dumps(["a", "b"]), "[]"),
+         ISOR_SCORE_MISMATCH),
+        ("a row whose RATING already mismatches is NOT counted twice - the rating limb owns it",
+         (stale_strong, editions, one_work, "[]"), ISOR_MISMATCH),
+        ("no stored isor is ABSENT here too (absent is not zero)",
+         (None, editions, one_work, "[]"), ISOR_ABSENT),
+        ("no canonical source_ids is UNMEASURABLE here too",
+         (stale_strong, editions, "[]", "[]"), ISOR_UNMEASURED),
+    ]
+    for name, args, want in score_controls:
+        got, detail = evaluate_isor_score(*args)
+        if got != want:
+            failed += 1
+            print(f"FAIL check-serving-gate --selftest: {name} -> {got} ({detail}); expected {want}")
+        else:
+            print(f"  control ok: {got:26s} {name}")
     label_controls = [
         ("a strong-ISOR passed row derives corroborated", ("corroborated", good, '{"rating": "strong"}'), LABEL_MATCH),
         ("a strong-ISOR failed row derives cross-source-unverified",
@@ -355,6 +479,8 @@ def main() -> int:
     label_samples: list[str] = []
     isor_tally: collections.Counter[str] = collections.Counter()
     isor_samples: list[str] = []
+    isor_score_tally: collections.Counter[str] = collections.Counter()
+    isor_score_samples: list[str] = []
     for status, reason, vr, dup, label, isor, content_type, books, ids, domains in rows:
         verdict, detail = evaluate_row(status, reason, vr, dup, cfg, neg, content_type=content_type)
         tally[verdict] += 1
@@ -369,6 +495,10 @@ def main() -> int:
         isor_tally[iv] += 1
         if iv == ISOR_MISMATCH and len(isor_samples) < 3:
             isor_samples.append(idd)
+        sv, sdd = evaluate_isor_score(isor, books, ids, domains)
+        isor_score_tally[sv] += 1
+        if sv == ISOR_SCORE_MISMATCH and len(isor_score_samples) < 3:
+            isor_score_samples.append(sdd)
 
     bad = {
         "status mismatch": tally[STATUS_MISMATCH] - int(rail["max_status_mismatch"]),
@@ -376,6 +506,7 @@ def main() -> int:
         "undecidable": tally[UNDECIDABLE] - int(rail["max_undecidable"]),
         "label mismatch": label_tally[LABEL_MISMATCH] - int(rail["max_label_mismatch"]),
         "isor mismatch": isor_tally[ISOR_MISMATCH] - int(rail["max_isor_mismatch"]),
+        "isor score mismatch": isor_score_tally[ISOR_SCORE_MISMATCH] - int(rail["max_isor_score_mismatch"]),
     }
     over = {k: v for k, v in bad.items() if v > 0}
     n = len(rows)
@@ -403,6 +534,12 @@ def main() -> int:
                   f"derivation no longer produces, over the declared shrink-only baseline "
                   f"({rail['max_isor_mismatch']}): the label limb cannot see this, because it consumes the "
                   f"stored rating as an input (BUG-1393); samples {isor_samples}")
+        if bad["isor score mismatch"] > 0:
+            print(f"FAIL check-serving-gate: {isor_score_tally[ISOR_SCORE_MISMATCH]} row(s) hold an isor SCORE the "
+                  f"ONE derivation no longer produces, over the declared shrink-only baseline "
+                  f"({rail['max_isor_score_mismatch']}): `isor.score` is a weighted sum over cells the row already "
+                  f"carries, and `derive_conf_and_review` consumes it with a 0.4 weight, so a stale composite is a "
+                  f"served confidence resting on a number nothing checked (BUG-1394); samples {isor_score_samples}")
         return EXIT_DEFECT
 
     headline = (f"{n} row(s) re-derived from the verification record: {tally[MATCH]} MATCH, "
@@ -410,7 +547,10 @@ def main() -> int:
                 f"{tally[UNDECIDABLE]} undecidable ({'; '.join(notes)}); isor re-derived from the row's own "
                 f"canonical inputs: {isor_tally[ISOR_MATCH]} MATCH, {isor_tally[ISOR_MISMATCH]} mismatch "
                 f"(ceiling {rail['max_isor_mismatch']}), {isor_tally[ISOR_ABSENT]} absent (not zero, D-2957), "
-                f"{isor_tally[ISOR_UNMEASURED]} without canonical source_ids (unmeasurable, not matched)")
+                f"{isor_tally[ISOR_UNMEASURED]} without canonical source_ids (unmeasurable, not matched); isor "
+                f"SCORE re-derived from the same inputs: {isor_score_tally[ISOR_SCORE_MATCH]} MATCH, "
+                f"{isor_score_tally[ISOR_SCORE_MISMATCH]} mismatch (ceiling {rail['max_isor_score_mismatch']}, "
+                f"BUG-1394 - the cell confidence_score consumes)")
     counted = {k: sorted(v) for k, v in forward.items()}
 
     if relationship == "independent" and label_is_function:

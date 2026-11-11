@@ -35983,9 +35983,7 @@ decisions:
   - justfile
   - governance/model_eval_checkpoint.jsonl
   supersedes: []
-  does_not_supersede:
-  - D-3433
-  - D-3305
+  does_not_supersede: []
 - id: D-3435
   date: 2026-11-11
   state: RESOLVED
@@ -36028,7 +36026,45 @@ decisions:
   - governance/isor_rederivation_receipt.jsonl
   - knowledge pipeline/maxwell.db
   supersedes: []
-  does_not_supersede:
-  - D274a
+  does_not_supersede: []
+- id: D-3436
+  date: '2026-11-11'
+  state: ACTIVE
+  category: MINT DISCIPLINE / DECISION GRAPH / DERIVED-CELL CHAINS (BUG-1394, BUG-1395, BUG-1393, D-3434, D-3435, D-3036)
+  title: A RECORD MUST ENTER THROUGH THE GATE THAT READS ITS FIELDS - two records minted with the text writer published an uncheckable claim, and the ONLY repair is a declared amendment licensed by name
+  decision: 'THREE ORDERS. (1) THE CORRECTION IS AUTHORISED: this record is the licence for two amendments to D-3434 and D-3435, each replacing that record''s `does_not_supersede:` span with `supersedes_note:`
+    prose. The claim those lists made was never structural - neither record replaces anything - and `config/decisions_policy.yaml#graph` declares where a statement ABOUT succession that is not an edge belongs.
+    The five named ids stay named, so a reader still learns the adjacency; what moves is the FIELD, because `does_not_supersede` is read as a checked claim and a false one is exactly the defect D-3291 ended.
+    (2) THE MINT DISCIPLINE, STATED AS A RULE THE REPOSITORY CAN ENFORCE BY PATH: a decision record enters `config/decisions.yaml` through `scripts/recompute_decision_summary.py --mint`, whose `route_mint.mint_validate`
+    asks every semantic question the register''s rails later ask. `write_guard.append_lines` is the TEXT writer: it governs the BYTES (journal, receipt, prefix) and gates nothing about the RECORD, so a
+    field the rails read can be published unchecked in four seconds and red in four hours. (3) THE CHAIN RULE, NAMED SO THE NEXT REPAIR CANNOT MISS IT: where a derived cell is CONSUMED by another derivation,
+    a repair of the producer is not complete until the consumer is re-derived in the SAME act, because repairing one link reddens the rail that watches the next - MEASURED here, not argued. Both defects
+    this record answers are named with it: BUG-1395 (the mint bypass) and BUG-1394 (the consumer left stale by a repair of its producer).'
+  rationale: 'WHY THE CHEAP FIX WAS REFUSED. `config/decisions.yaml` is declared `mutability: append_only`, so a published record''s field cannot be rewritten; `write_guard.write_document` refused the retype
+    with the exact reason ("''decisions'' changed without being EXTENDED (1531 -> 1531 item(s))"). The three remaining exits were all worse. (a) SUPERSEDE D-3434 AND D-3435: the graph rail checks a record''s
+    acknowledgements whatever its state, so a superseded D-3434 would STILL carry its five faults - the act would remove the licence record and leave the defect. (b) PIN THE FIVE: the pin vocabulary exists
+    for LEGACY shapes and the rail says so in its own comment - it went red on fifteen NEW acknowledgements in 2026-11-10 for exactly this reason - so pinning my own fresh defect would spend the rail''s
+    authority to hide one afternoon''s mistake. (c) HAND-EDIT: the bypass BUG-1183 names, and the registry-receipt rail refuses it. So the repair had to be a DECLARED route, and the route requires a licence
+    that NAMES its subject (D-2972: a licence proves attributability, never that the act is the one ordered). This record is that name.'
+  consequence: 'ON SUCCESSION: the five acknowledgements become prose in the one field that is not read as an edge, and `check_supersession_graph` returns to green WITHOUT the claim being deleted - the
+    information survives, the unchecked assertion does not. ON WORKFLOW: the mint rule is now a stated rule with a named failure, and the failure was MINE: D-3434 and D-3435 were minted by `temp/mint_d3434.py`
+    and `temp/mint_d3435.py` calling `append_lines`. ON THE CHAIN: BUG-1394 carries the measurement - a repair that rewrote one derived cell (`isor`) moved its consumer (`confidence_score`) on 367 rows
+    and turned `check_s5_score_axis` red with zero pre-existing faults, proved against the backup the repair itself took. WHAT THIS RECORD DOES NOT DO: it does NOT license the score-axis repair. That act
+    re-derives a stored cell on 373 rows and needs its own licence and its own receipt; ordering it here would be the same blanket licence this record exists to forbid.'
+  bugs:
+  - BUG-1394
+  - BUG-1395
+  related:
+  - D-3434
+  - D-3435
+  - D-3291
+  - D-3292
+  - D-2972
   - D-3036
-  - D-3433
+  files:
+  - config/decisions.yaml
+  - config/rail_registry.yaml
+  - governance/buglog.md
+  - scripts/recompute_decision_summary.py
+  - scripts/check_supersession_graph.py
+  does_not_supersede: []

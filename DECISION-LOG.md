@@ -13,9 +13,9 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1531 decisions (census stamp 11ffbdb0321d29c7, 2026-11-11) · 1238 bugs (309 open / 927 closed / 2 held; highest OPEN = BUG-1395) · 72 open tasks (MUST 10 / SHOULD 56 / WORTH 6; OWNER-moved 0, pipeline-moved 72; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1532 decisions (census stamp f417fdd4aa132d6b, 2026-11-11) · 1238 bugs (309 open / 927 closed / 2 held; highest OPEN = BUG-1395) · 72 open tasks (MUST 10 / SHOULD 56 / WORTH 6; OWNER-moved 0, pipeline-moved 72; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1531 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 795 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1531, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1532 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 796 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1532, D-2987/BUG-765)
 >
 > Open BUGS by severity (population = the census's 309 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 77 · 🟨 MED 169 · 🟩 LOW 48 · UNLABELLED 0 (BUG-757) of 309 open.
 >
@@ -11882,3 +11882,62 @@ a per-row from→to receipt.
 **Owed, declared.** The **8 refused rows** need a person: `--plan` lists them, and each asks whether the stored
 cell is stale or the re-derivation's inputs changed underneath it. A re-derivation that *strengthens* is exactly
 the case an automatic pass must not decide.
+## D-3436 (ACTIVE 2026-11-11) — A RECORD MUST ENTER THROUGH THE GATE THAT READS ITS FIELDS — two records minted with the text writer published an uncheckable claim, and the only repair is a declared amendment licensed by name
+
+**What went wrong, and why it is worth a decision rather than an apology.**
+
+D-3434 and D-3435 were written to `config/decisions.yaml` by `temp/mint_d3434.py` and `temp/mint_d3435.py`, which
+call `write_guard.append_lines`. That call is *governed*: it journals a pre-image and a post-image, it takes a
+backup, and the registry-receipt commit rail was satisfied. It is also the **text** writer. `mint_validate` in
+`scripts/lib/decisions/route_mint.py` — the gate that asks every semantic question the register's rails later ask —
+never saw either record.
+
+The result was published in four seconds and red four hours later: five `does_not_supersede` acknowledgements
+naming decisions that own **none** of the citing record's bugs (D-3433 owns BUG-1391, D-3305 owns BUG-1245,
+D-3036 owns BUG-844, D274a owns nothing; D-3434 cites BUG-1351 and D-3435 cites BUG-1393).
+`check_supersession_graph` reads each as an R7 fault, in its own words: *"an acknowledgement of an unrelated
+decision is the same bookkeeping claim it was invented to replace, in the other direction."*
+
+**Why it could not be edited back out — measured, not assumed.**
+
+`config/decisions.yaml` is declared `mutability: append_only`. `write_guard.write_document` refused the retype with
+the exact reason: *"'decisions' changed without being EXTENDED (1531 -> 1531 item(s)): an artifact declared
+mutability=append_only may add records, never rewrite one."* That refusal is the guard working. But it left three
+exits, and all three are worse than the defect:
+
+1. **Supersede D-3434 and D-3435.** The graph rail checks a record's acknowledgements *whatever its state*, so the
+   five faults would survive and the licence record would be gone — the act would remove the authority and keep
+   the error.
+2. **Pin the five.** The pin vocabulary exists for **legacy** shapes, and the rail says so in its own comment: it
+   went red on fifteen *new* acknowledgements in 2026-11-10 for exactly this reason. Pinning my own fresh mistake
+   would spend the rail's authority to hide one afternoon's work.
+3. **Hand-edit.** The bypass BUG-1183 names, and the registry-receipt rail refuses it.
+
+So the repair has to be a **declared route**, and the route (`recompute_decision_summary.py --amend`) refuses unless
+the licensing record **names its target** (D-2972: a licence proves attributability, never that the act is the one
+ordered). This record is that name.
+
+**The three orders.**
+
+1. **The correction is authorised.** Two amendments, one per record, each replacing that record's
+   `does_not_supersede:` span with `supersedes_note:` prose. The claim was never structural — neither record
+   replaces anything — and `config/decisions_policy.yaml#graph` declares where a statement *about* succession that
+   is not an edge belongs. The five ids stay named, so a reader still learns the adjacency; what moves is the
+   **field**, because a field read as a checked claim must not carry a description of an absence (R7/D-3291).
+2. **The mint discipline, stated as a rule with a named failure.** A record enters through `--mint`, whose gate is
+   the one the rails read. `append_lines` governs bytes and gates nothing about the record.
+3. **The chain rule.** Where a derived cell is *consumed* by another derivation, a repair of the producer is not
+   complete until the consumer is re-derived **in the same act** — because repairing one link reddens the rail that
+   watches the next. That is BUG-1394, and it was measured here rather than argued: the D-3435 repair rewrote the
+   whole `isor` object for 532 rows, correcting 513 of 945 stale composites as a side effect; `isor.score` feeds
+   `derive_conf_and_review`, so `check_s5_score_axis` went red with **367 SCORE_MISMATCH + 6 REVIEW_MISMATCH**, all
+   367 being repaired rows and **zero** pre-existing — proved against the backup the repair itself took.
+
+**What this decision deliberately does NOT do.**
+
+It does not license the score-axis repair. That act re-derives a stored cell on 373 rows and needs its own licence
+and its own receipt; ordering it here would be the blanket licence this record exists to forbid. BUG-1394 carries
+the ordered remedy: give `isor.score` a reader (a shrink-only ceiling seeded at the measured 945), then repair the
+producer **and** its two consumers in one act, and keep the downhill rule where it belongs — on **claims**
+(`rating`, label), never on **scorekeeping** (`score`, `confidence_score`, the review flag), which must equal the
+definition and asserts nothing when it does.

@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1530 decisions (census stamp 3c8689181316c62a, 2026-11-11) · 1235 bugs (307 open / 926 closed / 2 held; highest OPEN = BUG-1392) · 72 open tasks (MUST 10 / SHOULD 56 / WORTH 6; OWNER-moved 0, pipeline-moved 72; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1531 decisions (census stamp 11ffbdb0321d29c7, 2026-11-11) · 1236 bugs (308 open / 926 closed / 2 held; highest OPEN = BUG-1393) · 72 open tasks (MUST 10 / SHOULD 56 / WORTH 6; OWNER-moved 0, pipeline-moved 72; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1530 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 795 · ⚖ ratified 160 | closed: ✅ resolved 447 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1530, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1531 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 795 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1531, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 307 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 75 · 🟨 MED 169 · 🟩 LOW 48 · UNLABELLED 0 (BUG-757) of 307 open.
+> Open BUGS by severity (population = the census's 308 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 75 · 🟨 MED 170 · 🟩 LOW 48 · UNLABELLED 0 (BUG-757) of 308 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -42493,3 +42493,47 @@ artifacts this item touches: `tools/model_eval_suite.py`, which owns the per-row
 `actual` and the throttle flag beside the `prompt_tokens` it already records; and `config/hardware_profile.yaml`,
 whose `candidates` rows already declare the KV figure this item is compared against. Both are owned by the
 `bench_measurement` capability, which is where this work routes.
+
+### BUG-1393 (MED, OPEN) - 540 stored isor cells contradict the ONE derivation that produces them, and 21 SERVED `corroborated` claims rest on several editions of one book
+
+MEASURED 2026-11-11, read-only over all 7,649 rows: **540** hold an isor rating that `pipeline.schema_accessor.isor_score` no longer produces, and **389** of them are served (status=PASS).
+BUG-939 (D-3036) changed that function to count CANONICAL `source_ids` instead of raw `source_books`
+filenames - three editions of one book are ONE work. The FUNCTION moved; the stored cells did not, so
+every row whose sources collapsed kept its pre-fix rating.
+
+CLEAREST CASE: `fb_id 6c117ef8...` "Digital Tools and Type Design Evolution" stores isor
+`strong / 3 authors / 3 domains / 3 sources` built from three Ellen Lupton "Thinking with Type" files,
+which canonicalise to ONE `source_id` (`b493cb22642868f1`) - and serves `epistemic_status='corroborated'`
+on that count. Across the corpus, 21 of the 257 rows advertising `corroborated` are in this class.
+
+THE BLIND SPOT, NAMED. The serving-gate rail's `co_derived` limb re-derives the LABEL from the record and
+passes 7,649/7,649 - because the label consumes the STORED rating. The record's own cell is the one input
+nothing re-checked (D-3273: the instrument measured what it was handed). A limb that checks the label but
+never the label's input measures the wrong end of the same chain.
+
+FIX, LANDED 2026-11-11 (two halves, one home each):
+
+1. THE CONTROL - `scripts/check_serving_gate.py::evaluate_isor` + `config/serving_gate.yaml#rail.max_isor_mismatch` (shrink-only, seeded at the measured 540). It re-derives every stored rating from the
+   row's OWN canonical ids through the same ONE function, and treats an ABSENT cell (1,049 rows by
+   disposition, D-2942) and a missing `source_id` as OUTCOMES, never as matches: absent is not zero
+   (D-2957), and the filename fallback IS the defect. 4 new known-answer controls, 14/14 fire.
+2. THE REPAIR - `scripts/rederive_isor_store.py`, dry run by default, `--apply --because <D-id>`.
+   It is DOWNHILL-ONLY: **532 rows rewritten** (382 served), 165 label moves (21 of them served), and
+   **8 rows REFUSED** because re-derivation would RAISE the rating - a repair may not mint a stronger
+   claim on its own authority. Backup + PRAGMA integrity + ONE transaction + a re-read of every written
+   row BEFORE commit (a mismatch rolls the whole write back) + a per-row from->to receipt.
+
+WHAT DID NOT MOVE, BY CONSTRUCTION: `status` (it derives from the FACTUAL check alone, which this repair
+does not touch), `verification_results`, `source_ids`, `source_books`, and every row carrying no isor.
+So serving ELIGIBILITY is unchanged; only the advertised STRENGTH of a claim corrects downward.
+
+WHY THE SCOPE IS A PREDICATE HERE WHEN `apply_relabel_store_write.py` forbids one: that writer's scope is
+an OWNER RULING, and a predicate there would sweep in rows no ruling reaches. This scope is a MECHANICAL
+CONTRADICTION inside one row - the store's own cell against the store's own inputs - so there is nothing
+to over-reach.
+
+STATE: the control and the repair are committed; the WRITE is licensed by D-3435 and executed in the same
+sitting, with the DB backup named on the receipt (`governance/isor_rederivation_receipt.jsonl`).
+OWED: a review of the 8 strengthen rows (listed by `--plan`), which need a person to say whether the
+stored cell is stale or the re-derivation's inputs changed underneath it.
+

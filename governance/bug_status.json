@@ -2,8 +2,8 @@
   "schema_version": "1.2",
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
-  "total_ids": 1235,
-  "open_n": 307,
+  "total_ids": 1236,
+  "open_n": 308,
   "closed_n": 926,
   "held_n": 2,
   "c15_threshold": 5,
@@ -3151,6 +3151,18 @@
         "config/hardware_profile.yaml",
         "scripts/resolve_route.py",
         "tools/model_eval_suite.py"
+      ]
+    },
+    {
+      "id": "BUG-1393",
+      "title": "(MED, OPEN) - 540 stored isor cells contradict the ONE derivation that produces them, and 21 SERVED `corroborated` claims rest on several",
+      "events": 1,
+      "artifacts": [
+        "apply_relabel_store_write.py",
+        "config/serving_gate.yaml",
+        "governance/isor_rederivation_receipt.jsonl",
+        "scripts/check_serving_gate.py",
+        "scripts/rederive_isor_store.py"
       ]
     }
   ],

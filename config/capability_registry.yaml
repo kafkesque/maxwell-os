@@ -197,7 +197,12 @@ capabilities:
            # (a disposition is not a ROLE, D-2965/BUG-741) and its census is the gate that owns it.
            scripts/restamp_content_type_adjudications.py, config/content_type_restamp.yaml,
            scripts/rule_content_type_census.py, pipeline/insert_single_concept.py,
-           scripts/repair_single_concept_provenance.py, pipeline/backfill_embeddings.py]
+           scripts/repair_single_concept_provenance.py, pipeline/backfill_embeddings.py,
+           # BUG-1393/D-3435 (2026-11-11): the DERIVED-CELL repair. It writes the governed store (isor +
+           # epistemic_status, downhill-only, receipted) and the receipt it owes. Declared here rather than as a
+           # new capability because it is the same concern as the relabel writer - what the store ASSERTS about
+           # a row - and a new capability would grow the shrink-only routing debt for a second entrypoint.
+           scripts/rederive_isor_store.py, governance/isor_rederivation_receipt.jsonl]
 
   # ── the provider layer: WHERE work may run, at WHAT price, and whether both stayed inside the declared bound ──
   # WHY ONE CAPABILITY AND NOT SEVEN (MEASURED 2026-11-03). Every open item about a provider resolved to

@@ -13,11 +13,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1530 decisions (census stamp 3c8689181316c62a, 2026-11-11) · 1235 bugs (307 open / 926 closed / 2 held; highest OPEN = BUG-1392) · 72 open tasks (MUST 10 / SHOULD 56 / WORTH 6; OWNER-moved 0, pipeline-moved 72; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1531 decisions (census stamp 11ffbdb0321d29c7, 2026-11-11) · 1236 bugs (308 open / 926 closed / 2 held; highest OPEN = BUG-1393) · 72 open tasks (MUST 10 / SHOULD 56 / WORTH 6; OWNER-moved 0, pipeline-moved 72; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1530 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 795 · ⚖ ratified 160 | closed: ✅ resolved 447 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1530, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1531 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 795 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1531, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 307 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 75 · 🟨 MED 169 · 🟩 LOW 48 · UNLABELLED 0 (BUG-757) of 307 open.
+> Open BUGS by severity (population = the census's 308 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 75 · 🟨 MED 170 · 🟩 LOW 48 · UNLABELLED 0 (BUG-757) of 308 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -11772,3 +11772,113 @@ MEASURED 2026-11-11), so the first superiority reading is an **owner action** be
 `config/declaration_consumers.yaml` is **not** added on purpose: that registry is not a config census and is
 file-level, so naming one consumer of a file read by dozens would be a half-truth — the join here is held by the
 reader's controls, the justfile line that runs them, and this record.
+
+
+## D-3435 (RESOLVED 2026-11-11) — A DERIVED CELL IS PART OF THE INVARIANT — the rail checked the label but never the label's input, so 540 stored `isor` cells contradicted the one derivation, and 21 SERVED `corroborated` claims rested on several editions of one book
+
+**The finding (BUG-1393), measured read-only over all 7,649 rows.**
+
+540 rows hold an `isor` rating that `pipeline.schema_accessor.isor_score` no longer produces — **389 of them served**.
+BUG-939 (D-3036) changed that function to count **canonical `source_ids`** instead of raw `source_books` filenames;
+the *function* moved and the stored cells did not, so every row whose sources collapsed to one work kept its
+pre-fix rating. **21 of the 257 rows advertising `corroborated`** — the corpus's own strongest epistemic claim — are
+in that class.
+
+The clearest case is one row: *"Digital Tools and Type Design Evolution"* stores isor `strong / 3 authors / 3
+domains / 3 sources`, built from **three Ellen Lupton "Thinking with Type" files** that canonicalise to **one**
+`source_id`. That is precisely what BUG-939 fixed in the function and BUG-774 forbids at the identity layer: a
+voice counted as a crowd.
+
+**The blind spot, named.** The serving-gate rail's `co_derived` limb re-derives the **label** from the record and
+passed 7,649/7,649 — because the label *consumes the stored rating*. The record's own cell is the one input nothing
+re-checked (D-3273: the instrument measured what it was handed). **A limb that checks the label but never the
+label's input measures the wrong end of the same chain.**
+
+**The ruling, in three parts.**
+
+1. **A derived cell is part of the invariant, not an input to it.** The rail grows `evaluate_isor` +
+   `config/serving_gate.yaml#rail.max_isor_mismatch` (**shrink-only**, seeded at the measured **540**). Every stored
+   rating is re-derived from the row's **own canonical ids** through the same ONE function; an **absent** cell
+   (1,049 rows by disposition, D-2942) and a **missing source_id** are outcomes, never matches — absent is not
+   zero (D-2957), and the filename fallback **is** the defect. 4 new known-answer controls; **14/14 fire**.
+2. **A repair may only correct downhill.** `scripts/rederive_isor_store.py` rewrites `isor` and re-derives
+   `epistemic_status` through the ONE rule: **532 rows** (382 served), **165 label moves** (21 served), and **8 rows
+   refused by name** because re-derivation would **raise** the rating. A repair may correct an over-claim; it may
+   not mint a stronger one on its own authority — *the direction is what separates a repair from a ruling*. Because
+   the rule set is monotone in the rating within one factual outcome (which the repair never touches), a
+   non-increasing rating cannot produce a stronger label either.
+3. **Status does not move, by construction.** `status` derives from the **factual** check alone, which this repair
+   does not read or write. So serving **eligibility** is unchanged and only the **advertised strength** corrects.
+   That is the property that makes a 532-row store write admissible at all: it cannot make a row servable that was
+   not, and it cannot hide one that was.
+
+**Why the scope is a predicate here, when `apply_relabel_store_write.py` forbids one.** That writer's scope is an
+**owner ruling**, and a predicate there would sweep in rows no ruling reaches. This scope is a **mechanical
+contradiction inside one row** — the store's cell against the store's own inputs — so there is nothing to
+over-reach, and every row it touches is one where the row contradicts itself.
+
+**The write is licensed here, not minted.** The label is a **function** of the record (D274a `co_derived`,
+RATIFIED), so re-deriving it restores a ratified invariant rather than exercising judgement (D-2898 forbids an
+agent *minting* a label — and no label here is chosen: each is computed, and only ever weaker). `--apply` requires
+this decision id, a timestamped DB backup, a PRAGMA integrity gate, **one** transaction, a **re-read of every
+written row before commit** (a mismatch rolls the whole write back — the R5 reviewer's own objection, adopted), and
+a per-row from→to receipt.
+
+**Owed, declared.** The **8 refused rows** need a person: `--plan` lists them, and each asks whether the stored
+cell is stale or the re-derivation's inputs changed underneath it. A re-derivation that *strengthens* is exactly
+the case an automatic pass must not decide.
+
+
+## D-3435 (RESOLVED 2026-11-11) — A DERIVED CELL IS PART OF THE INVARIANT — the rail checked the label but never the label's input, so 540 stored `isor` cells contradicted the one derivation, and 21 SERVED `corroborated` claims rested on several editions of one book
+
+**The finding (BUG-1393), measured read-only over all 7,649 rows.**
+
+540 rows hold an `isor` rating that `pipeline.schema_accessor.isor_score` no longer produces — **389 of them served**.
+BUG-939 (D-3036) changed that function to count **canonical `source_ids`** instead of raw `source_books` filenames;
+the *function* moved and the stored cells did not, so every row whose sources collapsed to one work kept its
+pre-fix rating. **21 of the 257 rows advertising `corroborated`** — the corpus's own strongest epistemic claim — are
+in that class.
+
+The clearest case is one row: *"Digital Tools and Type Design Evolution"* stores isor `strong / 3 authors / 3
+domains / 3 sources`, built from **three Ellen Lupton "Thinking with Type" files** that canonicalise to **one**
+`source_id`. That is precisely what BUG-939 fixed in the function and BUG-774 forbids at the identity layer: a
+voice counted as a crowd.
+
+**The blind spot, named.** The serving-gate rail's `co_derived` limb re-derives the **label** from the record and
+passed 7,649/7,649 — because the label *consumes the stored rating*. The record's own cell is the one input nothing
+re-checked (D-3273: the instrument measured what it was handed). **A limb that checks the label but never the
+label's input measures the wrong end of the same chain.**
+
+**The ruling, in three parts.**
+
+1. **A derived cell is part of the invariant, not an input to it.** The rail grows `evaluate_isor` +
+   `config/serving_gate.yaml#rail.max_isor_mismatch` (**shrink-only**, seeded at the measured **540**). Every stored
+   rating is re-derived from the row's **own canonical ids** through the same ONE function; an **absent** cell
+   (1,049 rows by disposition, D-2942) and a **missing source_id** are outcomes, never matches — absent is not
+   zero (D-2957), and the filename fallback **is** the defect. 4 new known-answer controls; **14/14 fire**.
+2. **A repair may only correct downhill.** `scripts/rederive_isor_store.py` rewrites `isor` and re-derives
+   `epistemic_status` through the ONE rule: **532 rows** (382 served), **165 label moves** (21 served), and **8 rows
+   refused by name** because re-derivation would **raise** the rating. A repair may correct an over-claim; it may
+   not mint a stronger one on its own authority — *the direction is what separates a repair from a ruling*. Because
+   the rule set is monotone in the rating within one factual outcome (which the repair never touches), a
+   non-increasing rating cannot produce a stronger label either.
+3. **Status does not move, by construction.** `status` derives from the **factual** check alone, which this repair
+   does not read or write. So serving **eligibility** is unchanged and only the **advertised strength** corrects.
+   That is the property that makes a 532-row store write admissible at all: it cannot make a row servable that was
+   not, and it cannot hide one that was.
+
+**Why the scope is a predicate here, when `apply_relabel_store_write.py` forbids one.** That writer's scope is an
+**owner ruling**, and a predicate there would sweep in rows no ruling reaches. This scope is a **mechanical
+contradiction inside one row** — the store's cell against the store's own inputs — so there is nothing to
+over-reach, and every row it touches is one where the row contradicts itself.
+
+**The write is licensed here, not minted.** The label is a **function** of the record (D274a `co_derived`,
+RATIFIED), so re-deriving it restores a ratified invariant rather than exercising judgement (D-2898 forbids an
+agent *minting* a label — and no label here is chosen: each is computed, and only ever weaker). `--apply` requires
+this decision id, a timestamped DB backup, a PRAGMA integrity gate, **one** transaction, a **re-read of every
+written row before commit** (a mismatch rolls the whole write back — the R5 reviewer's own objection, adopted), and
+a per-row from→to receipt.
+
+**Owed, declared.** The **8 refused rows** need a person: `--plan` lists them, and each asks whether the stored
+cell is stale or the re-derivation's inputs changed underneath it. A re-derivation that *strengthens* is exactly
+the case an automatic pass must not decide.

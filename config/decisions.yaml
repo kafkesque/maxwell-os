@@ -35986,3 +35986,49 @@ decisions:
   does_not_supersede:
   - D-3433
   - D-3305
+- id: D-3435
+  date: 2026-11-11
+  state: RESOLVED
+  category: SERVING GATE / DERIVED CELL INTEGRITY / ONTOLOGICAL ACCURACY (BUG-1393, D274a class, D-3273 class)
+  title: A DERIVED CELL IS PART OF THE INVARIANT - the rail checked the label but never the label's input, so 540 stored isor cells contradicted the one derivation and 21 SERVED corroborated claims rested
+    on several editions of one book
+  decision: "THE FINDING (BUG-1393, MEASURED 2026-11-11 read-only over 7,649 rows). 540 rows hold an `isor` rating that pipeline.schema_accessor.isor_score no longer produces, 389 of them served. BUG-939\
+    \ (D-3036) changed that function to count CANONICAL `source_ids` instead of raw `source_books` filenames; the FUNCTION moved and the stored cells did not, so every row whose sources collapsed to one\
+    \ work kept its pre-fix rating. 21 of the 257 rows advertising `corroborated` - the corpus own strongest epistemic claim - are in that class. THE RULING, IN THREE PARTS. (1) A DERIVED CELL IS PART OF\
+    \ THE INVARIANT, NOT AN INPUT TO IT. The serving-gate rail re-derives the LABEL\n    from the record and passed 7,649/7,649 - because the label consumes the STORED rating. A limb that\n    checks the\
+    \ label but never the label input measures the wrong end of the same chain (D-3273). The rail\n    therefore grows `evaluate_isor` + `config/serving_gate.yaml#rail.max_isor_mismatch` (SHRINK-ONLY, seeded\n\
+    \    at the measured 540): every stored rating is re-derived from the row OWN canonical ids through the same\n    ONE function, and an ABSENT cell (1,049 rows by disposition, D-2942) or a missing source_id\
+    \ is an\n    OUTCOME, never a match - absent is not zero (D-2957), and the filename fallback IS the defect.\n(2) A REPAIR MAY ONLY CORRECT DOWNHILL. scripts/rederive_isor_store.py rewrites `isor` and\
+    \ re-derives\n    `epistemic_status` through the ONE rule: 532 rows (382 served), 165 label moves (21 served), and 8 rows\n    REFUSED BY NAME because re-derivation would RAISE the rating. A repair\
+    \ may correct an over-claim; it may\n    not mint a stronger one on its own authority - the direction is what separates a repair from a ruling.\n    Because the rule set is monotone in the rating within\
+    \ one factual outcome (which the repair does not\n    touch), a non-increasing rating cannot produce a stronger label either.\n(3) STATUS DOES NOT MOVE, BY CONSTRUCTION. `status` derives from the FACTUAL\
+    \ check alone, which this repair\n    does not read or write, so serving ELIGIBILITY is unchanged and only the ADVERTISED STRENGTH corrects.\n    That is the property that makes a 532-row store write\
+    \ admissible at all: it cannot make a row servable\n    that was not, and it cannot hide one that was.\nWHY THE SCOPE IS A PREDICATE HERE (`apply_relabel_store_write.py` forbids one): that writer scope\
+    \ is an OWNER RULING and a predicate would sweep in rows no ruling reaches. This scope is a MECHANICAL CONTRADICTION inside one row - the store cell against the store own inputs - so there is nothing\
+    \ to over-reach, and every row it touches is one where the row contradicts itself. THE WRITE IS LICENSED HERE, NOT MINTED. The label is a FUNCTION of the record (D274a co_derived, RATIFIED), so re-deriving\
+    \ it restores a ratified invariant rather than exercising judgement (D-2898 forbids an agent MINTING a label, and no label here is chosen - each is computed, and only ever weaker). --apply requires\
+    \ this decision id, a timestamped DB backup, a PRAGMA integrity gate, ONE transaction, a RE-READ of every written row BEFORE commit (a mismatch rolls the whole write back) and a per-row from->to receipt.\
+    \ OWED, DECLARED: the 8 refused rows need a PERSON - `--plan` lists them, and each asks whether the stored cell is stale or the re-derivation inputs changed underneath it. A re-derivation that strengthens\
+    \ is exactly the case an automatic pass must not decide."
+  tasks:
+  - T-107
+  - T-118
+  bugs:
+  - BUG-1393
+  related:
+  - D-3036
+  - D-2898
+  - D-2942
+  - D-2957
+  - D-3273
+  files:
+  - config/serving_gate.yaml
+  - scripts/check_serving_gate.py
+  - scripts/rederive_isor_store.py
+  - governance/isor_rederivation_receipt.jsonl
+  - knowledge pipeline/maxwell.db
+  supersedes: []
+  does_not_supersede:
+  - D274a
+  - D-3036
+  - D-3433

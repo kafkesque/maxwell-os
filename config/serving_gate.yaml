@@ -149,6 +149,34 @@ rail:
   col_content_type: content_type
   col_label: epistemic_status
   col_isor: isor
+  # ── THE ISOR RE-DERIVATION LIMB (BUG-1393, D-3435) ──────────────────────────────────────────────────
+  #: The label limb above proves the LABEL is a function of the RECORD — and it does, on all 7,649 rows.
+  #: What it cannot see is whether the RECORD'S OWN `isor` cell is still what the ONE derivation
+  #: (`pipeline.schema_accessor.isor_score`) would produce today. It is not: BUG-939 (2026-09, D-3036)
+  #: changed that function to count CANONICAL `source_ids` instead of raw `source_books` filenames, and
+  #: the 7,649 stored cells were never re-derived. MEASURED 2026-11-11: 540 rows hold an isor rating that
+  #: no longer re-derives, 389 of them PASS (served); of the 257 rows advertising `corroborated`, 21 are
+  #: computed from several EDITIONS OF ONE BOOK (e.g. three Ellen Lupton "Thinking with Type" files → one
+  #: canonical work) and would read source-supported on re-derivation. The label limb stayed GREEN through
+  #: all of it, because `derive_epistemic_status` consumes the STORED rating — the record's cell is the
+  #: one input nobody re-checked (D-3273: the instrument measured what it was handed).
+  #: THIS IS THE MISSING LINK, not a second label rule: same rail, one layer down.
+  #:   no stored isor        -> ABSENT (never a mismatch: absent is not zero, D-2957)
+  #:   no canonical source_ids -> UNMEASURED_CANONICAL (the only derivation left would be the FILENAME
+  #:                            fallback in fb_source_ids, which is the defect itself — so it is skipped
+  #:                            and COUNTED, never silently compared)
+  #:   otherwise             -> stored rating vs isor_score(row) rating, MATCH or MISMATCH
+  col_source_books: source_books
+  col_source_ids: source_ids
+  col_domains: domains
+  # SHRINK-ONLY DEBT, recorded rather than tolerated silently (the D-2679/D-2644 shape), and it has already
+  # shrunk once: 540 MEASURED 2026-11-11 morning, then the repair (scripts/rederive_isor_store.py --apply
+  # --because D-3435) rewrote 532 rows and left exactly 8. Those 8 are the rows whose re-derivation would RAISE
+  # the rating, and the repair REFUSES to mint a stronger claim (D-3435 clause 2) - so the residue is not debt
+  # this rail can clear, it is a QUESTION for a person. Each needs a word: is the stored cell stale, or did the
+  # re-derivation's inputs change underneath it? The ceiling may only ever FALL; raising it is a declared
+  # decision, never an edit.
+  max_isor_mismatch: 8
   # SHRINK-ONLY tolerances. MEASURED 2026-09-25 (first run of the rail): 7,995 rows, 0 status mismatch,
   # 0 reason mismatch, 0 undecidable, PASS 5,023 all carrying reason 'entail'. Raising either number is a
   # declared decision, not an edit.

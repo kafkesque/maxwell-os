@@ -11,6 +11,7 @@ next_state:
 - the anchor's MISSING domain axis produced as machine evidence by the reliable pair (DeepSeek + Qwen3.8) on the blind row
   text, silver consensus + needs_review, owner adjudicates; no domains_final is ever written by a script
 may_touch:
+- governance/isor_rederivation_receipt.jsonl   # BUG-1393/D-3435 (2026-11-11): the per-row receipt of the derived-cell repair
 - pipeline/pipeline_paths.py
 - pipeline/retrieve.py
 - governance/evidence/golden_reanchor_panel_20261108.py
@@ -3690,5 +3691,24 @@ widening_log:
     why: 'its receipt: the gate row quoted verbatim with its own three refusal reasons, the per-item ledger in draw order
       (which is how the death is LOCATED at item 20), the criterion''s kill criterion applied, and the explicit statement
       that no rate is computable because the population was destroyed by a transport failure rather than by the model.'
+  may_touch_untouched: false
+  will_not_touch_untouched: true
+- date: '2026-11-11'
+  actor: assistant
+  owner_ack: 'the standing instruction for this sitting: "continue with the next critical step starting with the highest leverage
+    step ... and update and synchronise gov dependencies in the agreed clean structured organised manner", taken together with the
+    owner''s approval of the rigour-first recommendation. This grant is a widening of FORM (the receipt a repair must write), not
+    of scope: no path outside the one named pattern becomes committable by it.'
+  addendum: 'BUG-1393/D-3435 — the repair of the store''s own derived cells (532 rows, downhill-only) owes a per-row before/after
+    receipt, and `scripts/rederive_isor_store.py` writes it to governance/isor_rederivation_receipt.jsonl. RAIL 4 refused the staged
+    commit because that path was outside may_touch. The alternative — writing the receipt somewhere already granted, or not writing
+    one — would either move the receipt away from the writer that owns it or leave a store write with no measurement after the fact
+    (D-2660). The writer and the rail both carry R5 deep APPROVE at the staged digests (22260ed1ce2573ec / e1ca0bcfb16755db).'
+  additions:
+  - pattern: governance/isor_rederivation_receipt.jsonl
+    why: 'the ONE receipt of a governed store write. It records, per row, the before and after rating and label, the DB backup it
+      can be reverted from, the counts the plan promised, a `verified_rows` count taken by RE-READING every written row inside the
+      transaction, and the decision id that licensed the act. A store write whose receipt lives anywhere else would be joined to
+      its writer by nothing.'
   may_touch_untouched: false
   will_not_touch_untouched: true

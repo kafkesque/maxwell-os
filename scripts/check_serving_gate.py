@@ -48,6 +48,9 @@ import yaml
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
+from pipeline.schema_accessor import (  # noqa: E402 - BUG-1393: the ONE isor derivation (C21)
+    isor_score,
+)
 from pipeline.serving_gate import (  # noqa: E402 - the ONE rule, imported never re-implemented (C21)
     MATCH,
     REASON_MISMATCH,
@@ -65,11 +68,16 @@ GATE_CONFIG = ROOT / "config" / "serving_gate.yaml"
 EXIT_OK, EXIT_DEFECT, EXIT_OWED = 0, 1, 2
 PASS = "PASS"
 LABEL_MATCH, LABEL_MISMATCH = "LABEL_MATCH", "LABEL_MISMATCH"
+#: BUG-1393: the ISOR limb's four outcomes. ABSENT and UNMEASURED_CANONICAL are NOT mismatches - they are
+#: the two reasons a row cannot be compared, and they are COUNTED so a shrinking comparison population is
+#: visible rather than silent (a check that quietly compares fewer rows reads as greener than it is).
+ISOR_MATCH, ISOR_MISMATCH = "ISOR_MATCH", "ISOR_MISMATCH"
+ISOR_ABSENT, ISOR_UNMEASURED = "ISOR_ABSENT", "ISOR_UNMEASURED_CANONICAL"
 LABEL_RELATIONSHIPS = ("unruled", "derived_mirror", "independent", "co_derived")
 REQUIRED_KEYS = (
     "db", "table", "col_status", "col_reason", "col_verification", "col_duplicate_of", "col_label",
     "col_isor", "max_status_mismatch", "max_reason_mismatch", "max_undecidable", "max_label_mismatch",
-    "label_relationship",
+    "label_relationship", "col_source_books", "col_source_ids", "col_domains", "max_isor_mismatch",
 )
 
 
@@ -95,7 +103,7 @@ def load_ontology() -> dict[str, Any]:
     try:
         return load_label_config()
     except ValueError as exc:
-        raise SystemExit("FAIL check-serving-gate: the declared label ontology is malformed: " + str(exc))
+        raise SystemExit("FAIL check-serving-gate: the declared label ontology is malformed: " + str(exc)) from exc
 
 
 # BUG-502: this file used to keep its own copy of the row comparator. Two implementations of one
@@ -138,8 +146,85 @@ def evaluate_label(
     return LABEL_MATCH, ""
 
 
+def _json_list(raw: object) -> list[str] | None:
+    """Parse a stored list column; None when the cell is absent or unparseable.
+
+    Args:
+        raw: the column's stored value (a JSON string, a list, or None).
+
+    Returns:
+        The list of strings, or None when nothing usable is stored.
+    """
+    if isinstance(raw, list):
+        return [str(v) for v in raw]
+    if isinstance(raw, str) and raw.strip():
+        try:
+            parsed = json.loads(raw)
+        except (json.JSONDecodeError, TypeError):
+            return None
+        if isinstance(parsed, list):
+            return [str(v) for v in parsed]
+    return None
+
+
+def evaluate_isor(
+    isor_raw: object, source_books: object, source_ids: object, domains: object
+) -> tuple[str, str]:
+    """BUG-1393: re-derive the stored ISOR rating from the row's OWN canonical inputs.
+
+    WHY THIS LIMB EXISTS. `evaluate_label` above proves the label is a function of the record, and it is —
+    on every row. But its input is the STORED `isor` cell, so a record whose `isor` was computed by a
+    DIFFERENT derivation than today's reads as a perfect match. MEASURED 2026-11-11: 540 rows hold a
+    rating that `isor_score` no longer produces, 389 of them served, and the label limb was green through
+    all of it. A limb that checks the label but never the label's input measures the wrong end of the same
+    chain (D-3273).
+
+    THREE OUTCOMES THAT ARE NOT DEFECTS, each named so it cannot be read as one:
+      ISOR_ABSENT          no stored isor at all (1,049 rows, the `s5_not_applicable` disposition, D-2942).
+                           Absent is not zero (D-2957) and it is not a mismatch.
+      ISOR_UNMEASURED      no canonical `source_ids`: the only derivation left is `fb_source_ids`'s
+                           FILENAME fallback, which is precisely the defect BUG-939 fixed, so comparing
+                           through it would re-create the error rather than detect it.
+      ISOR_MATCH           the stored rating equals the one derivation's answer.
+
+    Args:
+        isor_raw: the stored `isor` cell (JSON string or parsed dict).
+        source_books: the stored raw provenance (filenames).
+        source_ids: the stored CANONICAL source identities (the input BUG-939 ruled isor must count).
+        domains: the stored domains list.
+
+    Returns:
+        (outcome, detail) where outcome is one of the four constants above.
+    """
+    stored = isor_raw
+    if isinstance(stored, str):
+        try:
+            stored = json.loads(stored)
+        except (json.JSONDecodeError, TypeError):
+            stored = None
+    if not isinstance(stored, dict) or not stored.get("rating"):
+        return ISOR_ABSENT, "no stored isor rating"
+    ids = _json_list(source_ids)
+    if not ids:
+        return ISOR_UNMEASURED, "no canonical source_ids: the filename fallback is the defect itself"
+    row = {"source_books": _json_list(source_books) or [], "source_ids": ids,
+           "domains": _json_list(domains) or []}
+    derived = isor_score(row)
+    if str(stored.get("rating")) == str(derived.get("rating")):
+        return ISOR_MATCH, ""
+    return ISOR_MISMATCH, (f"stored isor rating {stored.get('rating')!r} (n_sources="
+                           f"{stored.get('n_sources')!r}) but the ONE derivation reads "
+                           f"{derived.get('rating')!r} (n_sources={derived.get('n_sources')!r}) from "
+                           f"{len(ids)} canonical source id(s)")
+
+
 def read_rows(rail: dict[str, Any]) -> tuple[list[tuple[Any, ...]], list[str]]:
-    """Read (status, reason, verification, duplicate_of, label, isor, content_type) READ-ONLY.
+    """Read (status, reason, verification, duplicate_of, label, isor, content_type, books, ids, domains).
+
+    BUILT BY BUG-1393 (D-3435). The label limb proves the LABEL re-derives from the RECORD. It cannot see
+    whether the record's own `isor` cell still re-derives from the row's CANONICAL inputs — and on
+    2026-11-11 it did not, on 540 rows, because BUG-939 changed `isor_score` to count `source_ids` and the
+    stored cells were never re-derived. The three canonical columns are read for that comparison.
 
     Returns (rows, schema_notes). Raises SystemExit when a declared column does not exist - a declared
     column that is absent means this rail is checking a different table than the one it claims.
@@ -153,7 +238,7 @@ def read_rows(rail: dict[str, Any]) -> tuple[list[tuple[Any, ...]], list[str]]:
     try:
         present = {r[1] for r in conn.execute(f"PRAGMA table_info({table})")}
         keys = ("col_status", "col_reason", "col_verification", "col_duplicate_of", "col_label",
-                "col_isor", "col_content_type")
+                "col_isor", "col_content_type", "col_source_books", "col_source_ids", "col_domains")
         cols = [str(rail[k]) for k in keys]
         missing = [c for c in cols if c not in present]
         if missing:
@@ -198,6 +283,33 @@ def selftest(cfg: dict[str, Any], neg: set[str], lab_cfg: dict[str, Any]) -> int
             print(f"FAIL check-serving-gate --selftest: {name} -> {got} ({detail}); expected {want}")
         else:
             print(f"  control ok: {got:15s} {name}")
+
+    # ── BUG-1393: the ISOR limb's own known-answer controls (a control nothing can see fire is a comment) ──
+    # The positive control is the live defect, reconstructed: three EDITIONS of one work stored as three
+    # sources. The two "not a defect" outcomes are controlled too, because the cheap way to make this limb
+    # green would be to let an absent cell or a missing canonical id read as a match.
+    editions = json.dumps(["Thinking with Type (2nd ed) (Lupton).md",
+                           "Thinking with Type (3rd ed) (Lupton).md",
+                           "[Lupton]_Thinking_with_Type.md"])
+    one_work = json.dumps(["b493cb22642868f1"])
+    stale_strong = json.dumps({"rating": "strong", "n_sources": 3})
+    fresh_weak = json.dumps({"rating": "weak", "n_sources": 1})
+    isor_controls = [
+        ("a stored isor built from three EDITIONS of one work is a MISMATCH",
+         (stale_strong, editions, one_work, "[]"), ISOR_MISMATCH),
+        ("the same row re-derived to weak is a MATCH", (fresh_weak, editions, one_work, "[]"), ISOR_MATCH),
+        ("no stored isor is ABSENT, never a mismatch (absent is not zero)", (None, editions, one_work, "[]"),
+         ISOR_ABSENT),
+        ("no canonical source_ids is UNMEASURABLE, never a match (the filename fallback IS the defect)",
+         (stale_strong, editions, "[]", "[]"), ISOR_UNMEASURED),
+    ]
+    for name, args, want in isor_controls:
+        got, detail = evaluate_isor(*args)
+        if got != want:
+            failed += 1
+            print(f"FAIL check-serving-gate --selftest: {name} -> {got} ({detail}); expected {want}")
+        else:
+            print(f"  control ok: {got:26s} {name}")
     label_controls = [
         ("a strong-ISOR passed row derives corroborated", ("corroborated", good, '{"rating": "strong"}'), LABEL_MATCH),
         ("a strong-ISOR failed row derives cross-source-unverified",
@@ -241,7 +353,9 @@ def main() -> int:
     xtab: collections.Counter[tuple[str, str]] = collections.Counter()
     samples: dict[str, list[str]] = collections.defaultdict(list)
     label_samples: list[str] = []
-    for status, reason, vr, dup, label, isor, content_type in rows:
+    isor_tally: collections.Counter[str] = collections.Counter()
+    isor_samples: list[str] = []
+    for status, reason, vr, dup, label, isor, content_type, books, ids, domains in rows:
         verdict, detail = evaluate_row(status, reason, vr, dup, cfg, neg, content_type=content_type)
         tally[verdict] += 1
         xtab[(str(label or ""), str(status or ""))] += 1
@@ -251,12 +365,17 @@ def main() -> int:
         label_tally[lv] += 1
         if lv == LABEL_MISMATCH and len(label_samples) < 3:
             label_samples.append(ld)
+        iv, idd = evaluate_isor(isor, books, ids, domains)
+        isor_tally[iv] += 1
+        if iv == ISOR_MISMATCH and len(isor_samples) < 3:
+            isor_samples.append(idd)
 
     bad = {
         "status mismatch": tally[STATUS_MISMATCH] - int(rail["max_status_mismatch"]),
         "reason mismatch": tally[REASON_MISMATCH] - int(rail["max_reason_mismatch"]),
         "undecidable": tally[UNDECIDABLE] - int(rail["max_undecidable"]),
         "label mismatch": label_tally[LABEL_MISMATCH] - int(rail["max_label_mismatch"]),
+        "isor mismatch": isor_tally[ISOR_MISMATCH] - int(rail["max_isor_mismatch"]),
     }
     over = {k: v for k, v in bad.items() if v > 0}
     n = len(rows)
@@ -279,11 +398,19 @@ def main() -> int:
                   f"declared baseline ({rail['max_label_mismatch']}): the stored label does NOT re-derive from "
                   f"the same record, so either a second writer set it or the one rule moved and the rows did "
                   f"not (BUG-499); samples {label_samples}")
+        if bad["isor mismatch"] > 0:
+            print(f"FAIL check-serving-gate: {isor_tally[ISOR_MISMATCH]} row(s) hold an isor rating the ONE "
+                  f"derivation no longer produces, over the declared shrink-only baseline "
+                  f"({rail['max_isor_mismatch']}): the label limb cannot see this, because it consumes the "
+                  f"stored rating as an input (BUG-1393); samples {isor_samples}")
         return EXIT_DEFECT
 
     headline = (f"{n} row(s) re-derived from the verification record: {tally[MATCH]} MATCH, "
                 f"{tally[STATUS_MISMATCH]} status mismatch, {tally[REASON_MISMATCH]} reason mismatch, "
-                f"{tally[UNDECIDABLE]} undecidable ({'; '.join(notes)})")
+                f"{tally[UNDECIDABLE]} undecidable ({'; '.join(notes)}); isor re-derived from the row's own "
+                f"canonical inputs: {isor_tally[ISOR_MATCH]} MATCH, {isor_tally[ISOR_MISMATCH]} mismatch "
+                f"(ceiling {rail['max_isor_mismatch']}), {isor_tally[ISOR_ABSENT]} absent (not zero, D-2957), "
+                f"{isor_tally[ISOR_UNMEASURED]} without canonical source_ids (unmeasurable, not matched)")
     counted = {k: sorted(v) for k, v in forward.items()}
 
     if relationship == "independent" and label_is_function:

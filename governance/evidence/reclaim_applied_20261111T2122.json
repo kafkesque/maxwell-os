@@ -1,0 +1,38 @@
+{
+ "schema_version": "1",
+ "authority": "D-3406",
+ "licence": "D-3444",
+ "measured": "2026-11-11",
+ "source_receipt": "reclaim_audit_20261111.json",
+ "route": "git_duplex",
+ "applied": true,
+ "rows": [
+  {
+   "path": "backups/DECISION-LOG.PRE_recompute_decision_summary_20261111T211041021202Z.md",
+   "bytes": 1205988,
+   "route": "git_duplex",
+   "class": "pre_image",
+   "git_blob": "eee0bb15568f52f1fd56d7b62f05244442807d13",
+   "state": "rotated",
+   "detail": "deleted; git holds these bytes: blob eee0bb15568f52f1..., present and reachable from a ref"
+  },
+  {
+   "path": "backups/config_defaults_census.PRE_check_config_defaults_20261111T145702178878Z.json",
+   "bytes": 7717,
+   "route": "git_duplex",
+   "class": "pre_image",
+   "git_blob": "ca827c8ae5db63581c77de16311c6d81dd672185",
+   "state": "rotated",
+   "detail": "deleted; git holds these bytes: blob ca827c8ae5db6358..., present and reachable from a ref"
+  },
+  {
+   "path": "backups/decisions.PRE_recompute_decision_summary_20261111T211040980365Z.yaml",
+   "bytes": 3262692,
+   "route": "git_duplex",
+   "class": "pre_image",
+   "git_blob": "e1719151cbbe55baf859e4bb391a200732ffdd90",
+   "state": "rotated",
+   "detail": "deleted; git holds these bytes: blob e1719151cbbe55ba..., present and reachable from a ref"
+  }
+ ]
+}

@@ -2,7 +2,7 @@
  "schema_version": "1",
  "authority": "D-3406",
  "measured": "2026-11-11",
- "free_gib": 170.3,
+ "free_gib": 171.0,
  "summary": {
   "sole_copy": {
    "bytes": 5043287711,
@@ -13,12 +13,12 @@
    "class:tombstone": 38
   },
   "git_duplex": {
-   "bytes": 808724121,
-   "n": 616,
-   "class:pre_image": 616
+   "bytes": 26204483,
+   "n": 78,
+   "class:pre_image": 78
   },
   "cited": {
-   "bytes": 23068538696,
+   "bytes": 23068444164,
    "n": 270,
    "class:pre_image": 12,
    "class:db_snapshot": 24,
@@ -28,9 +28,9 @@
    "class:cache": 1
   },
   "regenerable": {
-   "bytes": 55199787,
-   "n": 953,
-   "class:scratch": 942,
+   "bytes": 56030324,
+   "n": 963,
+   "class:scratch": 952,
    "class:bytecode": 10,
    "class:cache": 1
   }
@@ -72,24 +72,6 @@
    "mtime": "2026-09-26",
    "route": "sole_copy",
    "git_blob": null
-  },
-  {
-   "home": "backups",
-   "name": "CONTEXT_INDEX.md.PRE_d2660_20260926T185522Z",
-   "class": "pre_image",
-   "bytes": 90779,
-   "mtime": "2026-09-26",
-   "route": "git_duplex",
-   "git_blob": "8f6685cc53071dcb4d6b9ee01e9b313b8c50678f"
-  },
-  {
-   "home": "backups",
-   "name": "CONTEXT_INDEX.md.PRE_d2661_20260926T190652Z",
-   "class": "pre_image",
-   "bytes": 91592,
-   "mtime": "2026-09-26",
-   "route": "git_duplex",
-   "git_blob": "8056bbbfb4fe2b961a33d51cf349d69209a84181"
   },
   {
    "home": "backups",
@@ -147,24 +129,6 @@
   },
   {
    "home": "backups",
-   "name": "DECISION-LOG.PRE_recompute_decision_summary_20261105T123806539010Z.md",
-   "class": "pre_image",
-   "bytes": 728299,
-   "mtime": "2026-11-05",
-   "route": "git_duplex",
-   "git_blob": "98675480023246a4d2c09ada2b0ee536e0e3e004"
-  },
-  {
-   "home": "backups",
-   "name": "DECISION-LOG.PRE_recompute_decision_summary_20261105T125651029691Z.md",
-   "class": "pre_image",
-   "bytes": 731059,
-   "mtime": "2026-11-05",
-   "route": "git_duplex",
-   "git_blob": "2fc646b7ef36a6c89fdaad546420acf2dbdc92a2"
-  },
-  {
-   "home": "backups",
    "name": "DECISION-LOG.PRE_recompute_decision_summary_20261105T130127917451Z.md",
    "class": "pre_image",
    "bytes": 733477,
@@ -174,30 +138,12 @@
   },
   {
    "home": "backups",
-   "name": "DECISION-LOG.PRE_recompute_decision_summary_20261105T134821552828Z.md",
-   "class": "pre_image",
-   "bytes": 735935,
-   "mtime": "2026-11-05",
-   "route": "git_duplex",
-   "git_blob": "1c4540b84901f4b2fef8dafa21d3f39c0520d4fb"
-  },
-  {
-   "home": "backups",
    "name": "DECISION-LOG.PRE_recompute_decision_summary_20261105T135339167665Z.md",
    "class": "pre_image",
    "bytes": 740954,
    "mtime": "2026-11-05",
    "route": "sole_copy",
    "git_blob": null
-  },
-  {
-   "home": "backups",
-   "name": "DECISION-LOG.PRE_recompute_decision_summary_20261105T151002494034Z.md",
-   "class": "pre_image",
-   "bytes": 743429,
-   "mtime": "2026-11-05",
-   "route": "git_duplex",
-   "git_blob": "c9c9c7bfaa17fe0402192d39350311416a95ff91"
   },
   {
    "home": "backups",
@@ -228,24 +174,6 @@
   },
   {
    "home": "backups",
-   "name": "DECISION-LOG.PRE_recompute_decision_summary_20261105T160728864455Z.md",
-   "class": "pre_image",
-   "bytes": 755341,
-   "mtime": "2026-11-05",
-   "route": "git_duplex",
-   "git_blob": "593b72f094ea0e96ce7824860e7eb9914ef7e236"
-  },
-  {
-   "home": "backups",
-   "name": "DECISION-LOG.PRE_recompute_decision_summary_20261105T163926727316Z.md",
-   "class": "pre_image",
-   "bytes": 759450,
-   "mtime": "2026-11-05",
-   "route": "git_duplex",
-   "git_blob": "f2efb5bc26e71fd9c77e21ee084389e0b779c226"
-  },
-  {
-   "home": "backups",
    "name": "DECISION-LOG.PRE_recompute_decision_summary_20261105T164002710883Z.md",
    "class": "pre_image",
    "bytes": 761963,
@@ -264,30 +192,12 @@
   },
   {
    "home": "backups",
-   "name": "DECISION-LOG.PRE_recompute_decision_summary_20261105T172442752617Z.md",
-   "class": "pre_image",
-   "bytes": 767859,
-   "mtime": "2026-11-05",
-   "route": "git_duplex",
-   "git_blob": "e1dc7056e54470dc6d2f3cc8b182efdaa508c32d"
-  },
-  {
-   "home": "backups",
    "name": "DECISION-LOG.PRE_recompute_decision_summary_20261105T172544403183Z.md",
    "class": "pre_image",
    "bytes": 770269,
    "mtime": "2026-11-05",
    "route": "sole_copy",
    "git_blob": null
-  },
-  {
-   "home": "backups",
-   "name": "DECISION-LOG.PRE_recompute_decision_summary_20261105T184322558662Z.md",
-   "class": "pre_image",
-   "bytes": 773845,
-   "mtime": "2026-11-05",
-   "route": "git_duplex",
-   "git_blob": "9c9af31541097401ea19872c0471b374099030fe"
   },
   {
    "home": "backups",
@@ -327,30 +237,12 @@
   },
   {
    "home": "backups",
-   "name": "DECISION-LOG.PRE_recompute_decision_summary_20261105T212831435955Z.md",
-   "class": "pre_image",
-   "bytes": 785175,
-   "mtime": "2026-11-05",
-   "route": "git_duplex",
-   "git_blob": "cc866758697e3f2432e3fc0ea59e007805e48027"
-  },
-  {
-   "home": "backups",
    "name": "DECISION-LOG.PRE_recompute_decision_summary_20261105T214612908060Z.md",
    "class": "pre_image",
    "bytes": 789514,
    "mtime": "2026-11-05",
    "route": "sole_copy",
    "git_blob": null
-  },
-  {
-   "home": "backups",
-   "name": "DECISION-LOG.PRE_recompute_decision_summary_20261105T215921154044Z.md",
-   "class": "pre_image",
-   "bytes": 795415,
-   "mtime": "2026-11-05",
-   "route": "git_duplex",
-   "git_blob": "d3912277de44839de52aa1cba9e8c963015309d0"
   },
   {
    "home": "backups",
@@ -363,138 +255,12 @@
   },
   {
    "home": "backups",
-   "name": "DECISION-LOG.PRE_recompute_decision_summary_20261106T094348016501Z.md",
-   "class": "pre_image",
-   "bytes": 803540,
-   "mtime": "2026-11-06",
-   "route": "git_duplex",
-   "git_blob": "8df3b2063a18a2bb6ed47c4e5b4369c5cd785d21"
-  },
-  {
-   "home": "backups",
-   "name": "DECISION-LOG.PRE_recompute_decision_summary_20261106T101045586487Z.md",
-   "class": "pre_image",
-   "bytes": 807731,
-   "mtime": "2026-11-06",
-   "route": "git_duplex",
-   "git_blob": "300da2b30facc843ca6bb3e49a3876c87b2d2caf"
-  },
-  {
-   "home": "backups",
-   "name": "DECISION-LOG.PRE_recompute_decision_summary_20261106T102220919687Z.md",
-   "class": "pre_image",
-   "bytes": 813700,
-   "mtime": "2026-11-06",
-   "route": "git_duplex",
-   "git_blob": "e30512fc9a6cefcb462cb8f11a2183fc2432c8d8"
-  },
-  {
-   "home": "backups",
-   "name": "DECISION-LOG.PRE_recompute_decision_summary_20261106T121659622264Z.md",
-   "class": "pre_image",
-   "bytes": 818898,
-   "mtime": "2026-11-06",
-   "route": "git_duplex",
-   "git_blob": "8d9808338061a534bdaf93ef0270ab9ee4351eb9"
-  },
-  {
-   "home": "backups",
    "name": "DECISION-LOG.PRE_recompute_decision_summary_20261106T121659731322Z.md",
    "class": "pre_image",
    "bytes": 824850,
    "mtime": "2026-11-06",
    "route": "sole_copy",
    "git_blob": null
-  },
-  {
-   "home": "backups",
-   "name": "DECISION-LOG.PRE_recompute_decision_summary_20261106T131116239467Z.md",
-   "class": "pre_image",
-   "bytes": 824850,
-   "mtime": "2026-11-06",
-   "route": "git_duplex",
-   "git_blob": "fa3ace7919450e284ffe626687c968957791cc53"
-  },
-  {
-   "home": "backups",
-   "name": "DECISION-LOG.PRE_recompute_decision_summary_20261106T131915951020Z.md",
-   "class": "pre_image",
-   "bytes": 830862,
-   "mtime": "2026-11-06",
-   "route": "git_duplex",
-   "git_blob": "90074b318b2699300ff8626abe77c658ede9e200"
-  },
-  {
-   "home": "backups",
-   "name": "DECISION-LOG.PRE_recompute_decision_summary_20261106T161148214193Z.md",
-   "class": "pre_image",
-   "bytes": 834964,
-   "mtime": "2026-11-06",
-   "route": "git_duplex",
-   "git_blob": "07ca4870cc0561b397de1a4fe3e33c45eb48bad3"
-  },
-  {
-   "home": "backups",
-   "name": "DECISION-LOG.PRE_recompute_decision_summary_20261106T164716267370Z.md",
-   "class": "pre_image",
-   "bytes": 839633,
-   "mtime": "2026-11-06",
-   "route": "git_duplex",
-   "git_blob": "ada89bca0cb2f62b9bcd565e2743e8e06371fae1"
-  },
-  {
-   "home": "backups",
-   "name": "DECISION-LOG.PRE_recompute_decision_summary_20261106T172110743878Z.md",
-   "class": "pre_image",
-   "bytes": 848982,
-   "mtime": "2026-11-06",
-   "route": "git_duplex",
-   "git_blob": "8e6afc4e0c61786c89311af38e6beb6559001df0"
-  },
-  {
-   "home": "backups",
-   "name": "DECISION-LOG.PRE_recompute_decision_summary_20261106T173238173757Z.md",
-   "class": "pre_image",
-   "bytes": 854851,
-   "mtime": "2026-11-06",
-   "route": "git_duplex",
-   "git_blob": "799f3a182258996d3e4706a08841f032b57f7fa5"
-  },
-  {
-   "home": "backups",
-   "name": "DECISION-LOG.PRE_recompute_decision_summary_20261106T174011897736Z.md",
-   "class": "pre_image",
-   "bytes": 859568,
-   "mtime": "2026-11-06",
-   "route": "git_duplex",
-   "git_blob": "09a6e2f85d9ff1ee48353ec3aedc901833414c68"
-  },
-  {
-   "home": "backups",
-   "name": "DECISION-LOG.PRE_recompute_decision_summary_20261106T175743590571Z.md",
-   "class": "pre_image",
-   "bytes": 864454,
-   "mtime": "2026-11-06",
-   "route": "git_duplex",
-   "git_blob": "3d2e6bcade53df8c42d22c33e054f49da58ecca1"
-  },
-  {
-   "home": "backups",
-   "name": "DECISION-LOG.PRE_recompute_decision_summary_20261106T184202284814Z.md",
-   "class": "pre_image",
-   "bytes": 872547,
-   "mtime": "2026-11-06",
-   "route": "git_duplex",
-   "git_blob": "dafe7050501b1efd52d55de76b8b0b3e993373b5"
-  },
-  {
-   "home": "backups",
-   "name": "DECISION-LOG.PRE_recompute_decision_summary_20261106T190141434094Z.md",
-   "class": "pre_image",
-   "bytes": 879578,
-   "mtime": "2026-11-06",
-   "route": "git_duplex",
-   "git_blob": "a7118d69b92d71a3ff2e4f730cd812c3bd4820bb"
   },
   {
    "home": "backups",
@@ -507,120 +273,12 @@
   },
   {
    "home": "backups",
-   "name": "DECISION-LOG.PRE_recompute_decision_summary_20261106T204549052499Z.md",
-   "class": "pre_image",
-   "bytes": 887123,
-   "mtime": "2026-11-06",
-   "route": "git_duplex",
-   "git_blob": "d6b35d2d6530d03782f24892e81616d82cbbea8a"
-  },
-  {
-   "home": "backups",
-   "name": "DECISION-LOG.PRE_recompute_decision_summary_20261106T214345749727Z.md",
-   "class": "pre_image",
-   "bytes": 890439,
-   "mtime": "2026-11-06",
-   "route": "git_duplex",
-   "git_blob": "ddb764e7d2e46fa38f72da3090e315495790a6bb"
-  },
-  {
-   "home": "backups",
-   "name": "DECISION-LOG.PRE_recompute_decision_summary_20261106T224328353328Z.md",
-   "class": "pre_image",
-   "bytes": 896669,
-   "mtime": "2026-11-06",
-   "route": "git_duplex",
-   "git_blob": "3c429aed7cb7112876b7d5692e0c1dbb930d37f0"
-  },
-  {
-   "home": "backups",
-   "name": "DECISION-LOG.PRE_recompute_decision_summary_20261106T232951513480Z.md",
-   "class": "pre_image",
-   "bytes": 901978,
-   "mtime": "2026-11-07",
-   "route": "git_duplex",
-   "git_blob": "59721210cad89bf353e61d07f56aaf9ce0f7845a"
-  },
-  {
-   "home": "backups",
-   "name": "DECISION-LOG.PRE_recompute_decision_summary_20261107T092337087124Z.md",
-   "class": "pre_image",
-   "bytes": 905982,
-   "mtime": "2026-11-07",
-   "route": "git_duplex",
-   "git_blob": "24b6e4d0e076f7277f8f9a70d0644ab4590d0f2d"
-  },
-  {
-   "home": "backups",
    "name": "DECISION-LOG.PRE_recompute_decision_summary_20261107T092402423963Z.md",
    "class": "pre_image",
    "bytes": 909725,
    "mtime": "2026-11-07",
    "route": "sole_copy",
    "git_blob": null
-  },
-  {
-   "home": "backups",
-   "name": "DECISION-LOG.PRE_recompute_decision_summary_20261107T092924783559Z.md",
-   "class": "pre_image",
-   "bytes": 913300,
-   "mtime": "2026-11-07",
-   "route": "git_duplex",
-   "git_blob": "b084711c0401aa7b88359a2fea4ab2daa6de8015"
-  },
-  {
-   "home": "backups",
-   "name": "DECISION-LOG.PRE_recompute_decision_summary_20261107T093735039884Z.md",
-   "class": "pre_image",
-   "bytes": 916639,
-   "mtime": "2026-11-07",
-   "route": "git_duplex",
-   "git_blob": "05d4130cdb402435794b781beb34455328134ea1"
-  },
-  {
-   "home": "backups",
-   "name": "DECISION-LOG.PRE_recompute_decision_summary_20261107T095217626721Z.md",
-   "class": "pre_image",
-   "bytes": 919995,
-   "mtime": "2026-11-07",
-   "route": "git_duplex",
-   "git_blob": "5fbae333a04492852bc190b234f59f63f1a760bd"
-  },
-  {
-   "home": "backups",
-   "name": "DECISION-LOG.PRE_recompute_decision_summary_20261107T102044656432Z.md",
-   "class": "pre_image",
-   "bytes": 928841,
-   "mtime": "2026-11-07",
-   "route": "git_duplex",
-   "git_blob": "a711570bc575d462d41521d453b6ea788e7e73c6"
-  },
-  {
-   "home": "backups",
-   "name": "DECISION-LOG.PRE_recompute_decision_summary_20261107T111755091454Z.md",
-   "class": "pre_image",
-   "bytes": 937071,
-   "mtime": "2026-11-07",
-   "route": "git_duplex",
-   "git_blob": "367678487a0444525fb99a06f49cc186799584c3"
-  },
-  {
-   "home": "backups",
-   "name": "DECISION-LOG.PRE_recompute_decision_summary_20261107T115953042587Z.md",
-   "class": "pre_image",
-   "bytes": 943604,
-   "mtime": "2026-11-07",
-   "route": "git_duplex",
-   "git_blob": "fcc0a88a1752cf6c6d081350429ad717b3fc97df"
-  },
-  {
-   "home": "backups",
-   "name": "DECISION-LOG.PRE_recompute_decision_summary_20261107T141559050174Z.md",
-   "class": "pre_image",
-   "bytes": 950395,
-   "mtime": "2026-11-07",
-   "route": "git_duplex",
-   "git_blob": "45698ee1e32c84b731684b09b7f52aec89522d6b"
   },
   {
    "home": "backups",
@@ -633,75 +291,12 @@
   },
   {
    "home": "backups",
-   "name": "DECISION-LOG.PRE_recompute_decision_summary_20261107T143730164539Z.md",
-   "class": "pre_image",
-   "bytes": 956982,
-   "mtime": "2026-11-07",
-   "route": "git_duplex",
-   "git_blob": "44d82e4d1ece82a4f2f624d4d37806072ade50a0"
-  },
-  {
-   "home": "backups",
    "name": "DECISION-LOG.PRE_recompute_decision_summary_20261107T143754940885Z.md",
    "class": "pre_image",
    "bytes": 960681,
    "mtime": "2026-11-07",
    "route": "sole_copy",
    "git_blob": null
-  },
-  {
-   "home": "backups",
-   "name": "DECISION-LOG.PRE_recompute_decision_summary_20261107T150519458926Z.md",
-   "class": "pre_image",
-   "bytes": 963550,
-   "mtime": "2026-11-07",
-   "route": "git_duplex",
-   "git_blob": "220b0e9aaa845ee8d7ba0887515c7854e84339fd"
-  },
-  {
-   "home": "backups",
-   "name": "DECISION-LOG.PRE_recompute_decision_summary_20261107T152646347869Z.md",
-   "class": "pre_image",
-   "bytes": 970336,
-   "mtime": "2026-11-07",
-   "route": "git_duplex",
-   "git_blob": "d9d66740b319954442c6fb2369c19a684f9608f0"
-  },
-  {
-   "home": "backups",
-   "name": "DECISION-LOG.PRE_recompute_decision_summary_20261107T165707362059Z.md",
-   "class": "pre_image",
-   "bytes": 979005,
-   "mtime": "2026-11-07",
-   "route": "git_duplex",
-   "git_blob": "f84813523cf570beef01869209be0cbec707b4d1"
-  },
-  {
-   "home": "backups",
-   "name": "DECISION-LOG.PRE_recompute_decision_summary_20261107T175551579420Z.md",
-   "class": "pre_image",
-   "bytes": 986783,
-   "mtime": "2026-11-07",
-   "route": "git_duplex",
-   "git_blob": "e97a60451a39136726fa112a5bd941f16bfea2e3"
-  },
-  {
-   "home": "backups",
-   "name": "DECISION-LOG.PRE_recompute_decision_summary_20261107T194306046309Z.md",
-   "class": "pre_image",
-   "bytes": 996454,
-   "mtime": "2026-11-07",
-   "route": "git_duplex",
-   "git_blob": "6d21be7095479d0acac15fe9da25d1d6cfe2a489"
-  },
-  {
-   "home": "backups",
-   "name": "DECISION-LOG.PRE_recompute_decision_summary_20261107T210437810190Z.md",
-   "class": "pre_image",
-   "bytes": 1002557,
-   "mtime": "2026-11-07",
-   "route": "git_duplex",
-   "git_blob": "f2750e6e56b871c46489d99937546044e440627d"
   },
   {
    "home": "backups",
@@ -714,114 +309,6 @@
   },
   {
    "home": "backups",
-   "name": "DECISION-LOG.PRE_recompute_decision_summary_20261108T102315591704Z.md",
-   "class": "pre_image",
-   "bytes": 1013371,
-   "mtime": "2026-11-08",
-   "route": "git_duplex",
-   "git_blob": "f9d9c16cc9442c508efbadd9f17c415d6799ef3e"
-  },
-  {
-   "home": "backups",
-   "name": "DECISION-LOG.PRE_recompute_decision_summary_20261108T103648060287Z.md",
-   "class": "pre_image",
-   "bytes": 1013371,
-   "mtime": "2026-11-08",
-   "route": "git_duplex",
-   "git_blob": "f9d9c16cc9442c508efbadd9f17c415d6799ef3e"
-  },
-  {
-   "home": "backups",
-   "name": "DECISION-LOG.PRE_recompute_decision_summary_20261108T103716088704Z.md",
-   "class": "pre_image",
-   "bytes": 1013371,
-   "mtime": "2026-11-08",
-   "route": "git_duplex",
-   "git_blob": "f9d9c16cc9442c508efbadd9f17c415d6799ef3e"
-  },
-  {
-   "home": "backups",
-   "name": "DECISION-LOG.PRE_recompute_decision_summary_20261108T111640004472Z.md",
-   "class": "pre_image",
-   "bytes": 1020186,
-   "mtime": "2026-11-08",
-   "route": "git_duplex",
-   "git_blob": "0303f7083ccd25768ba5bffae5201f3e497a04da"
-  },
-  {
-   "home": "backups",
-   "name": "DECISION-LOG.PRE_recompute_decision_summary_20261108T122451619672Z.md",
-   "class": "pre_image",
-   "bytes": 1023340,
-   "mtime": "2026-11-08",
-   "route": "git_duplex",
-   "git_blob": "d0657d1f146e886ac404fda19dd3dc5af1c3a682"
-  },
-  {
-   "home": "backups",
-   "name": "DECISION-LOG.PRE_recompute_decision_summary_20261108T122707696207Z.md",
-   "class": "pre_image",
-   "bytes": 1023340,
-   "mtime": "2026-11-08",
-   "route": "git_duplex",
-   "git_blob": "d0657d1f146e886ac404fda19dd3dc5af1c3a682"
-  },
-  {
-   "home": "backups",
-   "name": "DECISION-LOG.PRE_recompute_decision_summary_20261108T135912941114Z.md",
-   "class": "pre_image",
-   "bytes": 1027569,
-   "mtime": "2026-11-08",
-   "route": "git_duplex",
-   "git_blob": "925fd30ebd058df0596aa07cb0f1b2eefd797505"
-  },
-  {
-   "home": "backups",
-   "name": "DECISION-LOG.PRE_recompute_decision_summary_20261108T143839810418Z.md",
-   "class": "pre_image",
-   "bytes": 1034173,
-   "mtime": "2026-11-08",
-   "route": "git_duplex",
-   "git_blob": "502b0da9843733ce528d1e44c171c4f3ed903606"
-  },
-  {
-   "home": "backups",
-   "name": "DECISION-LOG.PRE_recompute_decision_summary_20261108T150238671648Z.md",
-   "class": "pre_image",
-   "bytes": 1040718,
-   "mtime": "2026-11-08",
-   "route": "git_duplex",
-   "git_blob": "5cf8340f76e4bd204dd54f313aa78370d72d9170"
-  },
-  {
-   "home": "backups",
-   "name": "DECISION-LOG.PRE_recompute_decision_summary_20261108T155547213714Z.md",
-   "class": "pre_image",
-   "bytes": 1045759,
-   "mtime": "2026-11-08",
-   "route": "git_duplex",
-   "git_blob": "df9811477d8e549559cf39874f9d527e5cb9e4ce"
-  },
-  {
-   "home": "backups",
-   "name": "DECISION-LOG.PRE_recompute_decision_summary_20261108T170146964355Z.md",
-   "class": "pre_image",
-   "bytes": 1051629,
-   "mtime": "2026-11-08",
-   "route": "git_duplex",
-   "git_blob": "ce95d43bc9a3b9f512e0ef2c9d4ddc8d6a3138df"
-  },
-  {
-   "home": "backups",
-   "name": "DECISION-LOG.PRE_recompute_decision_summary_20261108T180822593346Z.md",
-   "class": "pre_image",
-   "bytes": 1056076,
-   "mtime": "2026-11-08",
-   "route": "git_duplex",
-   "git_blob": "a9c47b4476b930660b99e5e1c10041975b952a99"
-  },
-  {
-   "home": "backups",
    "name": "DECISION-LOG.PRE_recompute_decision_summary_20261108T180932011733Z.md",
    "class": "pre_image",
    "bytes": 1060526,
@@ -831,93 +318,12 @@
   },
   {
    "home": "backups",
-   "name": "DECISION-LOG.PRE_recompute_decision_summary_20261109T201950233841Z.md",
-   "class": "pre_image",
-   "bytes": 1062818,
-   "mtime": "2026-11-09",
-   "route": "git_duplex",
-   "git_blob": "cb54108ab66fc4e5504f3c3c61656f9456752170"
-  },
-  {
-   "home": "backups",
-   "name": "DECISION-LOG.PRE_recompute_decision_summary_20261109T205728604447Z.md",
-   "class": "pre_image",
-   "bytes": 1067274,
-   "mtime": "2026-11-09",
-   "route": "git_duplex",
-   "git_blob": "9bfae115d374e4d2ae1225c58415d48eb6d39053"
-  },
-  {
-   "home": "backups",
-   "name": "DECISION-LOG.PRE_recompute_decision_summary_20261109T215249541247Z.md",
-   "class": "pre_image",
-   "bytes": 1072444,
-   "mtime": "2026-11-09",
-   "route": "git_duplex",
-   "git_blob": "09f71823b373aa338d888d249a9fa54f441970bf"
-  },
-  {
-   "home": "backups",
-   "name": "DECISION-LOG.PRE_recompute_decision_summary_20261110T094717244330Z.md",
-   "class": "pre_image",
-   "bytes": 1077789,
-   "mtime": "2026-11-10",
-   "route": "git_duplex",
-   "git_blob": "61dfb305f17c5712f85f3ed37721ba2dbf3fd8f1"
-  },
-  {
-   "home": "backups",
-   "name": "DECISION-LOG.PRE_recompute_decision_summary_20261110T132458155164Z.md",
-   "class": "pre_image",
-   "bytes": 1082710,
-   "mtime": "2026-11-10",
-   "route": "git_duplex",
-   "git_blob": "261ce4358fba458253bed80b606df31a0ea64e39"
-  },
-  {
-   "home": "backups",
    "name": "DECISION-LOG.PRE_recompute_decision_summary_20261110T133959199084Z.md",
    "class": "pre_image",
    "bytes": 1084748,
    "mtime": "2026-11-10",
    "route": "sole_copy",
    "git_blob": null
-  },
-  {
-   "home": "backups",
-   "name": "DECISION-LOG.PRE_recompute_decision_summary_20261110T154258355997Z.md",
-   "class": "pre_image",
-   "bytes": 1089430,
-   "mtime": "2026-11-10",
-   "route": "git_duplex",
-   "git_blob": "cd12775ff776520d643ad249f1b23f7b389b5efc"
-  },
-  {
-   "home": "backups",
-   "name": "DECISION-LOG.PRE_recompute_decision_summary_20261110T165833624505Z.md",
-   "class": "pre_image",
-   "bytes": 1095916,
-   "mtime": "2026-11-10",
-   "route": "git_duplex",
-   "git_blob": "2ee0bd6edb487e3e2ad172ae028c7840e57fce1d"
-  },
-  {
-   "home": "backups",
-   "name": "DECISION-LOG.PRE_recompute_decision_summary_20261110T172359414886Z.md",
-   "class": "pre_image",
-   "bytes": 1100967,
-   "mtime": "2026-11-10",
-   "route": "git_duplex",
-   "git_blob": "8c3c271b529d93f07e8d6ba5248e86d8be30c53f"
-  },
-  {
-   "home": "backups",
-   "name": "DECISION-LOG.PRE_recompute_decision_summary_20261110T175806354180Z.md",
-   "class": "pre_image",
-   "bytes": 1104482,
-   "mtime": "2026-11-10",
-   "route": "git_duplex",
-   "git_blob": "d826ffbfdec7f8a76a97cf76a748f5cb61a257ae"
   },
   {
    "home": "backups",
@@ -948,39 +354,12 @@
   },
   {
    "home": "backups",
-   "name": "DECISION-LOG.PRE_recompute_decision_summary_20261110T195613937416Z.md",
-   "class": "pre_image",
-   "bytes": 1124828,
-   "mtime": "2026-11-10",
-   "route": "git_duplex",
-   "git_blob": "fefdd5639ecec035cb7052a53d432caa080177df"
-  },
-  {
-   "home": "backups",
    "name": "DECISION-LOG.PRE_recompute_decision_summary_20261110T204525355734Z.md",
    "class": "pre_image",
    "bytes": 1129063,
    "mtime": "2026-11-10",
    "route": "sole_copy",
    "git_blob": null
-  },
-  {
-   "home": "backups",
-   "name": "DECISION-LOG.PRE_recompute_decision_summary_20261110T205227851414Z.md",
-   "class": "pre_image",
-   "bytes": 1134733,
-   "mtime": "2026-11-10",
-   "route": "git_duplex",
-   "git_blob": "9686b5ef7ca7829e45ee65ab07e17e579a81555e"
-  },
-  {
-   "home": "backups",
-   "name": "DECISION-LOG.PRE_recompute_decision_summary_20261110T210402496883Z.md",
-   "class": "pre_image",
-   "bytes": 1139193,
-   "mtime": "2026-11-10",
-   "route": "git_duplex",
-   "git_blob": "aadcbd11cbbaf29544092166c368d662638d36e1"
   },
   {
    "home": "backups",
@@ -993,33 +372,6 @@
   },
   {
    "home": "backups",
-   "name": "DECISION-LOG.PRE_recompute_decision_summary_20261111T135716723630Z.md",
-   "class": "pre_image",
-   "bytes": 1168641,
-   "mtime": "2026-11-11",
-   "route": "git_duplex",
-   "git_blob": "6acba09429068bd79e5d7b0903bc42fe0ff7dcb1"
-  },
-  {
-   "home": "backups",
-   "name": "DECISION-LOG.PRE_recompute_decision_summary_20261111T142128751040Z.md",
-   "class": "pre_image",
-   "bytes": 1173412,
-   "mtime": "2026-11-11",
-   "route": "git_duplex",
-   "git_blob": "f51745aa5e20d17e4d073bc287c8b8352cbef39c"
-  },
-  {
-   "home": "backups",
-   "name": "DECISION-LOG.PRE_recompute_decision_summary_20261111T143154336236Z.md",
-   "class": "pre_image",
-   "bytes": 1178179,
-   "mtime": "2026-11-11",
-   "route": "git_duplex",
-   "git_blob": "de95815cc93bb6eb0053a9c7f7078ca99916e874"
-  },
-  {
-   "home": "backups",
    "name": "DECISION-LOG.PRE_recompute_decision_summary_20261111T143434594570Z.md",
    "class": "pre_image",
    "bytes": 1182040,
@@ -1029,48 +381,12 @@
   },
   {
    "home": "backups",
-   "name": "DECISION-LOG.PRE_recompute_decision_summary_20261111T152155159897Z.md",
+   "name": "DECISION-LOG.PRE_recompute_decision_summary_20261111T211041021202Z.md",
    "class": "pre_image",
-   "bytes": 1185688,
+   "bytes": 1205988,
    "mtime": "2026-11-11",
    "route": "git_duplex",
-   "git_blob": "f858158ebe5bc7e071554470e5ee9109a743ad54"
-  },
-  {
-   "home": "backups",
-   "name": "DECISION-LOG.PRE_recompute_decision_summary_20261111T165317206133Z.md",
-   "class": "pre_image",
-   "bytes": 1189763,
-   "mtime": "2026-11-11",
-   "route": "git_duplex",
-   "git_blob": "4d13a4ecc200ff5924b33ce1159df0f2626403d9"
-  },
-  {
-   "home": "backups",
-   "name": "DECISION-LOG.PRE_recompute_decision_summary_20261111T171908852724Z.md",
-   "class": "pre_image",
-   "bytes": 1194020,
-   "mtime": "2026-11-11",
-   "route": "git_duplex",
-   "git_blob": "e8de1132ee6c3a2f0faf19bc228ba981212acbff"
-  },
-  {
-   "home": "backups",
-   "name": "DECISION-LOG.PRE_recompute_decision_summary_20261111T181639159356Z.md",
-   "class": "pre_image",
-   "bytes": 1198491,
-   "mtime": "2026-11-11",
-   "route": "git_duplex",
-   "git_blob": "0292375b724c2edaffe9183bb3c42a2ef7dde707"
-  },
-  {
-   "home": "backups",
-   "name": "DECISION-LOG.PRE_recompute_decision_summary_20261111T184838776016Z.md",
-   "class": "pre_image",
-   "bytes": 1201847,
-   "mtime": "2026-11-11",
-   "route": "git_duplex",
-   "git_blob": "c4f7a18825145260cd9a1c29639f9124949eac48"
+   "git_blob": "eee0bb15568f52f1fd56d7b62f05244442807d13"
   },
   {
    "home": "backups",
@@ -1083,15 +399,6 @@
   },
   {
    "home": "backups",
-   "name": "DECISION-LOG.PRE_session_20261104_brief_channel_20261104T202119590318Z.md",
-   "class": "pre_image",
-   "bytes": 698878,
-   "mtime": "2026-11-04",
-   "route": "git_duplex",
-   "git_blob": "6de2e19980f6143b3acc744aff218c653c6cae94"
-  },
-  {
-   "home": "backups",
    "name": "DECISION-LOG.PRE_session_20261104_brief_channel_20261104T213632889658Z.md",
    "class": "pre_image",
    "bytes": 702828,
@@ -1101,39 +408,12 @@
   },
   {
    "home": "backups",
-   "name": "DECISION-LOG.PRE_session_20261104_ladder_20261104T222614151657Z.md",
-   "class": "pre_image",
-   "bytes": 706994,
-   "mtime": "2026-11-04",
-   "route": "git_duplex",
-   "git_blob": "3590f7ceadd347517ea3fc0a657683be069fd72b"
-  },
-  {
-   "home": "backups",
-   "name": "DECISION-LOG.PRE_session_20261104_r5_review_concurrency_20261104T191816253887Z.md",
-   "class": "pre_image",
-   "bytes": 696918,
-   "mtime": "2026-11-04",
-   "route": "git_duplex",
-   "git_blob": "27ded90f00e6f2cfd4db99e97e6ce64107f5c716"
-  },
-  {
-   "home": "backups",
    "name": "DECISION-LOG.PRE_session_20261105_birth_boot_20261105T123330798286Z.md",
    "class": "pre_image",
    "bytes": 725645,
    "mtime": "2026-11-05",
    "route": "sole_copy",
    "git_blob": null
-  },
-  {
-   "home": "backups",
-   "name": "DECISION-LOG.PRE_session_20261105_width_owner_word_20261105T120624453453Z.md",
-   "class": "pre_image",
-   "bytes": 723548,
-   "mtime": "2026-11-05",
-   "route": "git_duplex",
-   "git_blob": "e99687ee4d192b63a6dc930ed2d14030971e96ff"
   },
   {
    "home": "backups",
@@ -1263,24 +543,6 @@
   },
   {
    "home": "backups",
-   "name": "NOT-YET-EVALUATED-RESEARCH.PRE_record_engine_census_20261031T200708Z.md",
-   "class": "pre_image",
-   "bytes": 239495,
-   "mtime": "2026-10-31",
-   "route": "git_duplex",
-   "git_blob": "98894336d5e97d8b802c10acfd04deddfec213d4"
-  },
-  {
-   "home": "backups",
-   "name": "NOT-YET-EVALUATED-RESEARCH.PRE_session_20261104_ladder_20261104T222411178264Z.md",
-   "class": "pre_image",
-   "bytes": 259304,
-   "mtime": "2026-11-04",
-   "route": "git_duplex",
-   "git_blob": "d522331edd52f28afab6ec1fab28e2d560cfc039"
-  },
-  {
-   "home": "backups",
    "name": "NOT-YET-EVALUATED-RESEARCH.PRE_session_20261105_appendix2_20261105T130646978447Z.md",
    "class": "pre_image",
    "bytes": 295181,
@@ -1341,15 +603,6 @@
    "mtime": "2026-10-15",
    "route": "sole_copy",
    "git_blob": null
-  },
-  {
-   "home": "backups",
-   "name": "SESSION-HANDOFF-2026-09-26.md.PRE_d2661_20260926T190652Z",
-   "class": "pre_image",
-   "bytes": 24466,
-   "mtime": "2026-09-26",
-   "route": "git_duplex",
-   "git_blob": "934247786e1bb28683f4b09f5883e80cfcc28f52"
   },
   {
    "home": "backups",
@@ -1551,66 +804,12 @@
   },
   {
    "home": "backups",
-   "name": "buglog.PRE_20261028_BUG-1099_closure_20261028T105938Z.md",
-   "class": "pre_image",
-   "bytes": 2498211,
-   "mtime": "2026-10-28",
-   "route": "git_duplex",
-   "git_blob": "a58bb6848ea191c1f6379c71b69fa2edc78ff87c"
-  },
-  {
-   "home": "backups",
    "name": "buglog.PRE_BUG-1026 closures)_20261026T111646Z.md",
    "class": "pre_image",
    "bytes": 2242754,
    "mtime": "2026-10-26",
    "route": "sole_copy",
    "git_blob": null
-  },
-  {
-   "home": "backups",
-   "name": "buglog.PRE_BUG1077_20261027T164435.md",
-   "class": "pre_image",
-   "bytes": 2382130,
-   "mtime": "2026-10-27",
-   "route": "git_duplex",
-   "git_blob": "748a475bfaaccb3ab8d7b74ee025aae0d7051119"
-  },
-  {
-   "home": "backups",
-   "name": "buglog.PRE_append_buglog_1100_1101_20261028T113904Z.md",
-   "class": "pre_image",
-   "bytes": 2509087,
-   "mtime": "2026-10-28",
-   "route": "git_duplex",
-   "git_blob": "31942c3563b70b6465b82548d3344220382cdb92"
-  },
-  {
-   "home": "backups",
-   "name": "buglog.PRE_append_buglog_20261028T115224Z.md",
-   "class": "pre_image",
-   "bytes": 2520565,
-   "mtime": "2026-10-28",
-   "route": "git_duplex",
-   "git_blob": "a22d6ac6822bb51f2bd58f749c3cfefb4642e434"
-  },
-  {
-   "home": "backups",
-   "name": "buglog.PRE_append_buglog_20261028T125225Z.md",
-   "class": "pre_image",
-   "bytes": 2525378,
-   "mtime": "2026-10-28",
-   "route": "git_duplex",
-   "git_blob": "f8087d19e394f568a854a70a7d6e2df8f1d47d4d"
-  },
-  {
-   "home": "backups",
-   "name": "buglog.PRE_append_bugs_1316_20261106T175652177676Z.md",
-   "class": "pre_image",
-   "bytes": 3489117,
-   "mtime": "2026-11-06",
-   "route": "git_duplex",
-   "git_blob": "56727a50e01348b60f1280f57f2e1cda9f316378"
   },
   {
    "home": "backups",
@@ -1623,48 +822,12 @@
   },
   {
    "home": "backups",
-   "name": "buglog.PRE_append_bugs_1319_20261106T184011375693Z.md",
-   "class": "pre_image",
-   "bytes": 3499412,
-   "mtime": "2026-11-06",
-   "route": "git_duplex",
-   "git_blob": "d4f8a6e1e086bde941f48bc81f3c44fc058f64d6"
-  },
-  {
-   "home": "backups",
-   "name": "buglog.PRE_append_bugs_1320_20261106T185710163790Z.md",
-   "class": "pre_image",
-   "bytes": 3504442,
-   "mtime": "2026-11-06",
-   "route": "git_duplex",
-   "git_blob": "603bc41ce21fb44d9ef235759b72d2f1861b15f7"
-  },
-  {
-   "home": "backups",
    "name": "buglog.PRE_append_bugs_1321_20261106T190405303570Z.md",
    "class": "pre_image",
    "bytes": 3508241,
    "mtime": "2026-11-06",
    "route": "sole_copy",
    "git_blob": null
-  },
-  {
-   "home": "backups",
-   "name": "buglog.PRE_bug1357_close_20261108T220023263346Z.md",
-   "class": "pre_image",
-   "bytes": 3800291,
-   "mtime": "2026-11-08",
-   "route": "git_duplex",
-   "git_blob": "4b499afdbe94bbd80e4e29db32f26e4824160fe5"
-  },
-  {
-   "home": "backups",
-   "name": "buglog.PRE_buglog-BUG-1099_20261028T101517Z.md",
-   "class": "pre_image",
-   "bytes": 2493835,
-   "mtime": "2026-10-28",
-   "route": "git_duplex",
-   "git_blob": "7ef1133712afe9528ffdb683fa8afdd2d5c4c252"
   },
   {
    "home": "backups",
@@ -1677,24 +840,6 @@
   },
   {
    "home": "backups",
-   "name": "buglog.PRE_lane-census audit 2026-11-09 (delegated read-only, recorded in the buglog by the sitting)_20261109T164818446451Z.md",
-   "class": "pre_image",
-   "bytes": 3853245,
-   "mtime": "2026-11-09",
-   "route": "git_duplex",
-   "git_blob": "3e9b0ca01f86ab9e84093d57b4713d2ce1b67306"
-  },
-  {
-   "home": "backups",
-   "name": "buglog.PRE_log_bug_1152_20261031T200545Z.md",
-   "class": "pre_image",
-   "bytes": 2794282,
-   "mtime": "2026-10-31",
-   "route": "git_duplex",
-   "git_blob": "0c98a93cc7d5b636aa4e2bf12e11342b65a3e990"
-  },
-  {
-   "home": "backups",
    "name": "buglog.PRE_log_bug_1153_20261031T201450Z.md",
    "class": "pre_image",
    "bytes": 2796317,
@@ -1704,111 +849,12 @@
   },
   {
    "home": "backups",
-   "name": "buglog.PRE_log_bug_1154_20261031T204456Z.md",
-   "class": "pre_image",
-   "bytes": 2799436,
-   "mtime": "2026-10-31",
-   "route": "git_duplex",
-   "git_blob": "f03effa9de6f87c95d909de9e67b0581a9e92032"
-  },
-  {
-   "home": "backups",
    "name": "buglog.PRE_log_bug_1155_20261031T204815Z.md",
    "class": "pre_image",
    "bytes": 2803336,
    "mtime": "2026-10-31",
    "route": "sole_copy",
    "git_blob": null
-  },
-  {
-   "home": "backups",
-   "name": "buglog.PRE_log_bug_1156_20261031T205702Z.md",
-   "class": "pre_image",
-   "bytes": 2807188,
-   "mtime": "2026-10-31",
-   "route": "git_duplex",
-   "git_blob": "5a58bb8e211dd64ab96a8c90aa6bde06b2d6f5b3"
-  },
-  {
-   "home": "backups",
-   "name": "buglog.PRE_log_bug_1157_20261031T215136Z.md",
-   "class": "pre_image",
-   "bytes": 2811053,
-   "mtime": "2026-10-31",
-   "route": "git_duplex",
-   "git_blob": "8558e54ac8486213ee432068e9e00fd0fd5a2013"
-  },
-  {
-   "home": "backups",
-   "name": "buglog.PRE_log_bug_1158_20261031T224816Z.md",
-   "class": "pre_image",
-   "bytes": 2816230,
-   "mtime": "2026-10-31",
-   "route": "git_duplex",
-   "git_blob": "4869b03891dfd5b192bef76c8e7db97d3b5ad85d"
-  },
-  {
-   "home": "backups",
-   "name": "buglog.PRE_log_bug_1159_20261031T232305Z.md",
-   "class": "pre_image",
-   "bytes": 2827048,
-   "mtime": "2026-11-01",
-   "route": "git_duplex",
-   "git_blob": "a3d39b1a6b0bede539b0afbe2671db57e33afceb"
-  },
-  {
-   "home": "backups",
-   "name": "buglog.PRE_log_bug_1160_20261101T095152Z.md",
-   "class": "pre_image",
-   "bytes": 2831186,
-   "mtime": "2026-11-01",
-   "route": "git_duplex",
-   "git_blob": "6bd1af8f6502725faf9dea927f5615d679162b9a"
-  },
-  {
-   "home": "backups",
-   "name": "buglog.PRE_log_bug_1365_the_census_wrote_without_crash_safety_20261109_20261109T142325359618Z.md",
-   "class": "pre_image",
-   "bytes": 3848262,
-   "mtime": "2026-11-09",
-   "route": "git_duplex",
-   "git_blob": "cdc144868ec7adada8147b09a1e285af952126f1"
-  },
-  {
-   "home": "backups",
-   "name": "buglog.PRE_log_bug_963_update_20261031T230646Z.md",
-   "class": "pre_image",
-   "bytes": 2822853,
-   "mtime": "2026-11-01",
-   "route": "git_duplex",
-   "git_blob": "77b31fa70db66df11044a7a594c7ba9b6f459c72"
-  },
-  {
-   "home": "backups",
-   "name": "buglog.PRE_reconcile_d3309_d3310_20261104T182014700253Z.md",
-   "class": "pre_image",
-   "bytes": 3246056,
-   "mtime": "2026-11-04",
-   "route": "git_duplex",
-   "git_blob": "4bbbe3919b0598dcb6986a8d40a26f4416a00e1b"
-  },
-  {
-   "home": "backups",
-   "name": "buglog.PRE_repair_buglog_duplicates_20261104T210714371472Z.md",
-   "class": "pre_image",
-   "bytes": 3276943,
-   "mtime": "2026-11-04",
-   "route": "git_duplex",
-   "git_blob": "de2c2c14c6a1170acbabd4a5d277fc99e1033430"
-  },
-  {
-   "home": "backups",
-   "name": "buglog.PRE_session_20261104_brief_channel_20261104T201855170716Z.md",
-   "class": "pre_image",
-   "bytes": 3260893,
-   "mtime": "2026-11-04",
-   "route": "git_duplex",
-   "git_blob": "9838e6724939244c7da0c9e654582b0a20e36565"
   },
   {
    "home": "backups",
@@ -1857,102 +903,12 @@
   },
   {
    "home": "backups",
-   "name": "buglog.PRE_session_20261104_brief_channel_20261104T213416578506Z.md",
-   "class": "pre_image",
-   "bytes": 3273650,
-   "mtime": "2026-11-04",
-   "route": "git_duplex",
-   "git_blob": "1f69ebf110c8a53b123d2763ecd770a7c9cfff30"
-  },
-  {
-   "home": "backups",
    "name": "buglog.PRE_session_20261104_brief_channel_20261104T213509852424Z.md",
    "class": "pre_image",
    "bytes": 3276293,
    "mtime": "2026-11-04",
    "route": "sole_copy",
    "git_blob": null
-  },
-  {
-   "home": "backups",
-   "name": "buglog.PRE_session_20261104_brief_channel_20261104T215223397767Z.md",
-   "class": "pre_image",
-   "bytes": 3278143,
-   "mtime": "2026-11-04",
-   "route": "git_duplex",
-   "git_blob": "d7d40e2cf8b03885f8045858467e634462b5b561"
-  },
-  {
-   "home": "backups",
-   "name": "buglog.PRE_session_20261104_brief_channel_20261104T215315913712Z.md",
-   "class": "pre_image",
-   "bytes": 3281414,
-   "mtime": "2026-11-04",
-   "route": "git_duplex",
-   "git_blob": "b090d577ec1ed85ead383dfb825d48ee3875acc0"
-  },
-  {
-   "home": "backups",
-   "name": "buglog.PRE_session_20261104_ladder_20261104T222429353535Z.md",
-   "class": "pre_image",
-   "bytes": 3283544,
-   "mtime": "2026-11-04",
-   "route": "git_duplex",
-   "git_blob": "630404c30549338f8c4a619f8a17f41005720732"
-  },
-  {
-   "home": "backups",
-   "name": "buglog.PRE_session_20261104_ladder_20261104T224835544197Z.md",
-   "class": "pre_image",
-   "bytes": 3288212,
-   "mtime": "2026-11-04",
-   "route": "git_duplex",
-   "git_blob": "b6b6504ce06d669b9e74aeefa6f32d405368fe0f"
-  },
-  {
-   "home": "backups",
-   "name": "buglog.PRE_session_20261104_r5_review_concurrency_20261104T191649910359Z.md",
-   "class": "pre_image",
-   "bytes": 3253025,
-   "mtime": "2026-11-04",
-   "route": "git_duplex",
-   "git_blob": "dcb78faa161814b4f1e0624f6dfb95acedd6dfc6"
-  },
-  {
-   "home": "backups",
-   "name": "buglog.PRE_session_20261104_r5_review_concurrency_20261104T192244748464Z.md",
-   "class": "pre_image",
-   "bytes": 3256835,
-   "mtime": "2026-11-04",
-   "route": "git_duplex",
-   "git_blob": "dc63d07b6143f4bfc7a6a5054e7ecd15591d493a"
-  },
-  {
-   "home": "backups",
-   "name": "buglog.PRE_session_20261105_birth_boot_20261105T123215885915Z.md",
-   "class": "pre_image",
-   "bytes": 3317013,
-   "mtime": "2026-11-05",
-   "route": "git_duplex",
-   "git_blob": "39628bfe3e7e4c4ad168ec7705c2a4c3ce0ada7b"
-  },
-  {
-   "home": "backups",
-   "name": "buglog.PRE_session_20261105_closure_cascade_20261105T131958406894Z.md",
-   "class": "pre_image",
-   "bytes": 3333797,
-   "mtime": "2026-11-05",
-   "route": "git_duplex",
-   "git_blob": "a2ac648142c5b58065c6ffeecdaf679b169d3d1e"
-  },
-  {
-   "home": "backups",
-   "name": "buglog.PRE_session_20261105_corrections_20261105T125615228067Z.md",
-   "class": "pre_image",
-   "bytes": 3320624,
-   "mtime": "2026-11-05",
-   "route": "git_duplex",
-   "git_blob": "b3a1bf033d473968aad83f00aa6c0f1271d6e5e1"
   },
   {
    "home": "backups",
@@ -1971,24 +927,6 @@
    "mtime": "2026-11-05",
    "route": "sole_copy",
    "git_blob": null
-  },
-  {
-   "home": "backups",
-   "name": "buglog.PRE_session_d3352_r5_draw_policy_20261106T164352786181Z.md",
-   "class": "pre_image",
-   "bytes": 3466069,
-   "mtime": "2026-11-06",
-   "route": "git_duplex",
-   "git_blob": "1038816bfcc97d289195077384dee7afa868b16e"
-  },
-  {
-   "home": "backups",
-   "name": "buglog.PRE_session_d3353_overblock_ceiling_20261106T171739366287Z.md",
-   "class": "pre_image",
-   "bytes": 3477098,
-   "mtime": "2026-11-06",
-   "route": "git_duplex",
-   "git_blob": "09c0c2fe64722ec16ad98525187919a7cfe77c10"
   },
   {
    "home": "backups",
@@ -2016,42 +954,6 @@
    "mtime": "2026-09-26",
    "route": "sole_copy",
    "git_blob": null
-  },
-  {
-   "home": "backups",
-   "name": "buglog.md.PRE_d2660_20260926T185516Z",
-   "class": "pre_image",
-   "bytes": 632699,
-   "mtime": "2026-09-26",
-   "route": "git_duplex",
-   "git_blob": "9efed1881c7e190875de9ffa155274593e734a0b"
-  },
-  {
-   "home": "backups",
-   "name": "buglog.md.PRE_d2661_20260926T190629Z",
-   "class": "pre_image",
-   "bytes": 635738,
-   "mtime": "2026-09-26",
-   "route": "git_duplex",
-   "git_blob": "9fe3a14954857db566a8f5fd1b4f81f9d9a008a9"
-  },
-  {
-   "home": "backups",
-   "name": "buglog.md.PRE_d2662_20260926T212000Z",
-   "class": "pre_image",
-   "bytes": 640325,
-   "mtime": "2026-09-26",
-   "route": "git_duplex",
-   "git_blob": "2436bbcb3842ada5660c9bb0fea4bba20914d850"
-  },
-  {
-   "home": "backups",
-   "name": "buglog.md.PRE_d2663_20260926T212500Z",
-   "class": "pre_image",
-   "bytes": 642840,
-   "mtime": "2026-09-26",
-   "route": "git_duplex",
-   "git_blob": "8682bcf2a764028982814d8ebd698f51b0868212"
   },
   {
    "home": "backups",
@@ -2100,30 +1002,12 @@
   },
   {
    "home": "backups",
-   "name": "capability_registry.PRE_apply-ownership-rule-D3214_20261028T095430Z.yaml",
-   "class": "pre_image",
-   "bytes": 54788,
-   "mtime": "2026-10-28",
-   "route": "git_duplex",
-   "git_blob": "3c0c78e981651f9b1c964eaccbdba6d7bb6c82e7"
-  },
-  {
-   "home": "backups",
    "name": "capability_registry.PRE_apply-routing-dispositions-D3214_20261028T095552Z.yaml",
    "class": "pre_image",
    "bytes": 56713,
    "mtime": "2026-10-28",
    "route": "sole_copy",
    "git_blob": null
-  },
-  {
-   "home": "backups",
-   "name": "capability_registry.PRE_declare_bug_1152_route_20261031T200600Z.yaml",
-   "class": "pre_image",
-   "bytes": 69383,
-   "mtime": "2026-10-31",
-   "route": "git_duplex",
-   "git_blob": "07fc9911b6d67438d7a41b631102c293d66aae34"
   },
   {
    "home": "backups",
@@ -2142,15 +1026,6 @@
    "mtime": "2026-10-28",
    "route": "sole_copy",
    "git_blob": null
-  },
-  {
-   "home": "backups",
-   "name": "capability_registry.PRE_resolve_route_20261028T001908Z.yaml",
-   "class": "pre_image",
-   "bytes": 53863,
-   "mtime": "2026-10-28",
-   "route": "git_duplex",
-   "git_blob": "3571992db80618fffaa2154fb4909f908e82fd5f"
   },
   {
    "home": "backups",
@@ -2298,420 +1173,6 @@
   },
   {
    "home": "backups",
-   "name": "config_defaults_census.PRE_check_config_defaults_20261013T200324Z.json",
-   "class": "pre_image",
-   "bytes": 7711,
-   "mtime": "2026-10-13",
-   "route": "git_duplex",
-   "git_blob": "bde6bec57ec7274a2d63af75b8d3e44f7d88b3c8"
-  },
-  {
-   "home": "backups",
-   "name": "config_defaults_census.PRE_check_config_defaults_20261014T100610Z.json",
-   "class": "pre_image",
-   "bytes": 7711,
-   "mtime": "2026-10-14",
-   "route": "git_duplex",
-   "git_blob": "bcbae2c631181d0e406219c2a1f10cb9a9a3a6d4"
-  },
-  {
-   "home": "backups",
-   "name": "config_defaults_census.PRE_check_config_defaults_20261014T122129Z.json",
-   "class": "pre_image",
-   "bytes": 7711,
-   "mtime": "2026-10-14",
-   "route": "git_duplex",
-   "git_blob": "9c08957d43eb81258ed9cf9c88e5c96bf91a8f4e"
-  },
-  {
-   "home": "backups",
-   "name": "config_defaults_census.PRE_check_config_defaults_20261014T155149Z.json",
-   "class": "pre_image",
-   "bytes": 7711,
-   "mtime": "2026-10-14",
-   "route": "git_duplex",
-   "git_blob": "3f50fe20b67f6be616a7c0e803cb795f92c1a7c0"
-  },
-  {
-   "home": "backups",
-   "name": "config_defaults_census.PRE_check_config_defaults_20261014T164829Z.json",
-   "class": "pre_image",
-   "bytes": 7711,
-   "mtime": "2026-10-14",
-   "route": "git_duplex",
-   "git_blob": "5c6bbefdf416427e7a16e141d45e8288760ade13"
-  },
-  {
-   "home": "backups",
-   "name": "config_defaults_census.PRE_check_config_defaults_20261021T181203Z.json",
-   "class": "pre_image",
-   "bytes": 7711,
-   "mtime": "2026-10-21",
-   "route": "git_duplex",
-   "git_blob": "a754db7f68a41f54ce07b04c9cad6925a64691fc"
-  },
-  {
-   "home": "backups",
-   "name": "config_defaults_census.PRE_check_config_defaults_20261023T172820Z.json",
-   "class": "pre_image",
-   "bytes": 7717,
-   "mtime": "2026-10-23",
-   "route": "git_duplex",
-   "git_blob": "93a10e94a25d12d3e0f43d59bebd6c441171a4ad"
-  },
-  {
-   "home": "backups",
-   "name": "config_defaults_census.PRE_check_config_defaults_20261023T175511Z.json",
-   "class": "pre_image",
-   "bytes": 7717,
-   "mtime": "2026-10-23",
-   "route": "git_duplex",
-   "git_blob": "c17ccdf49c6d089ffdb927c2799866b6e3b6cac7"
-  },
-  {
-   "home": "backups",
-   "name": "config_defaults_census.PRE_check_config_defaults_20261024T093639Z.json",
-   "class": "pre_image",
-   "bytes": 7717,
-   "mtime": "2026-10-24",
-   "route": "git_duplex",
-   "git_blob": "6e9576ec2e60bddf9eb0ab8e89cf450a300ca238"
-  },
-  {
-   "home": "backups",
-   "name": "config_defaults_census.PRE_check_config_defaults_20261024T133041Z.json",
-   "class": "pre_image",
-   "bytes": 7717,
-   "mtime": "2026-10-24",
-   "route": "git_duplex",
-   "git_blob": "365f26a905cdc1a7c2d6de91853b872733df1150"
-  },
-  {
-   "home": "backups",
-   "name": "config_defaults_census.PRE_check_config_defaults_20261024T154952Z.json",
-   "class": "pre_image",
-   "bytes": 7717,
-   "mtime": "2026-10-24",
-   "route": "git_duplex",
-   "git_blob": "12d7bcdad9dc4f6a1fe6a76e807ad6b976c5bd1d"
-  },
-  {
-   "home": "backups",
-   "name": "config_defaults_census.PRE_check_config_defaults_20261024T211216Z.json",
-   "class": "pre_image",
-   "bytes": 7717,
-   "mtime": "2026-10-24",
-   "route": "git_duplex",
-   "git_blob": "49cf7e62cb1efc3fb6dd52b2d0fe3a694667d4f6"
-  },
-  {
-   "home": "backups",
-   "name": "config_defaults_census.PRE_check_config_defaults_20261025T172415Z.json",
-   "class": "pre_image",
-   "bytes": 7717,
-   "mtime": "2026-10-25",
-   "route": "git_duplex",
-   "git_blob": "a2d2ad5d6db716a081992ee8a033eaa5225afcf6"
-  },
-  {
-   "home": "backups",
-   "name": "config_defaults_census.PRE_check_config_defaults_20261026T121808Z.json",
-   "class": "pre_image",
-   "bytes": 7717,
-   "mtime": "2026-10-26",
-   "route": "git_duplex",
-   "git_blob": "ba55db4bd6089c464227241dd238de00017902d5"
-  },
-  {
-   "home": "backups",
-   "name": "config_defaults_census.PRE_check_config_defaults_20261026T182841Z.json",
-   "class": "pre_image",
-   "bytes": 7717,
-   "mtime": "2026-10-26",
-   "route": "git_duplex",
-   "git_blob": "bafb01ac6c609618252262ef0c5ad776bb453a97"
-  },
-  {
-   "home": "backups",
-   "name": "config_defaults_census.PRE_check_config_defaults_20261026T195705Z.json",
-   "class": "pre_image",
-   "bytes": 7717,
-   "mtime": "2026-10-26",
-   "route": "git_duplex",
-   "git_blob": "003831ac299b0f6209fd718ac2960f25a770dc1f"
-  },
-  {
-   "home": "backups",
-   "name": "config_defaults_census.PRE_check_config_defaults_20261027T223407Z.json",
-   "class": "pre_image",
-   "bytes": 7717,
-   "mtime": "2026-10-27",
-   "route": "git_duplex",
-   "git_blob": "bc2c6bbd7c57baa847b3d2366c6aa92810982fde"
-  },
-  {
-   "home": "backups",
-   "name": "config_defaults_census.PRE_check_config_defaults_20261027T230811Z.json",
-   "class": "pre_image",
-   "bytes": 7717,
-   "mtime": "2026-10-28",
-   "route": "git_duplex",
-   "git_blob": "924e2cf798a835faa8f376977a8b2a6bfb3d6a01"
-  },
-  {
-   "home": "backups",
-   "name": "config_defaults_census.PRE_check_config_defaults_20261028T001324Z.json",
-   "class": "pre_image",
-   "bytes": 7717,
-   "mtime": "2026-10-28",
-   "route": "git_duplex",
-   "git_blob": "695ccefe300ca0340b6ccd4ee4b47c69690c999a"
-  },
-  {
-   "home": "backups",
-   "name": "config_defaults_census.PRE_check_config_defaults_20261028T225951Z.json",
-   "class": "pre_image",
-   "bytes": 7717,
-   "mtime": "2026-10-28",
-   "route": "git_duplex",
-   "git_blob": "f7dbc7ddc7b9220bf5930735809b832ccc7bdebc"
-  },
-  {
-   "home": "backups",
-   "name": "config_defaults_census.PRE_check_config_defaults_20261031T110554Z.json",
-   "class": "pre_image",
-   "bytes": 7717,
-   "mtime": "2026-10-31",
-   "route": "git_duplex",
-   "git_blob": "6d09c4edc2bb632def7ceaf3568eaea539fb5d35"
-  },
-  {
-   "home": "backups",
-   "name": "config_defaults_census.PRE_check_config_defaults_20261031T214439Z.json",
-   "class": "pre_image",
-   "bytes": 7717,
-   "mtime": "2026-10-31",
-   "route": "git_duplex",
-   "git_blob": "1f7dd07255a34a6ba35d9b54117557d24ce2a5b8"
-  },
-  {
-   "home": "backups",
-   "name": "config_defaults_census.PRE_check_config_defaults_20261101T132132Z.json",
-   "class": "pre_image",
-   "bytes": 7717,
-   "mtime": "2026-11-01",
-   "route": "git_duplex",
-   "git_blob": "cd718b6b3bc8c4b5da8c21c1440dd0ebc926a30d"
-  },
-  {
-   "home": "backups",
-   "name": "config_defaults_census.PRE_check_config_defaults_20261101T204248Z.json",
-   "class": "pre_image",
-   "bytes": 7717,
-   "mtime": "2026-11-01",
-   "route": "git_duplex",
-   "git_blob": "b1c43ff08f56e98b82dda6151101dcd8755f337d"
-  },
-  {
-   "home": "backups",
-   "name": "config_defaults_census.PRE_check_config_defaults_20261101T214249Z.json",
-   "class": "pre_image",
-   "bytes": 7717,
-   "mtime": "2026-11-01",
-   "route": "git_duplex",
-   "git_blob": "e25caf1dc434ae057d87441f38c5164b69bc0ce5"
-  },
-  {
-   "home": "backups",
-   "name": "config_defaults_census.PRE_check_config_defaults_20261102T125149Z.json",
-   "class": "pre_image",
-   "bytes": 7717,
-   "mtime": "2026-11-02",
-   "route": "git_duplex",
-   "git_blob": "21f9c9a6783d529d23f335a0be22f15001046171"
-  },
-  {
-   "home": "backups",
-   "name": "config_defaults_census.PRE_check_config_defaults_20261102T170255Z.json",
-   "class": "pre_image",
-   "bytes": 7717,
-   "mtime": "2026-11-02",
-   "route": "git_duplex",
-   "git_blob": "9b273f84ee4419b309043e1c817f0b4878b13f19"
-  },
-  {
-   "home": "backups",
-   "name": "config_defaults_census.PRE_check_config_defaults_20261102T185720Z.json",
-   "class": "pre_image",
-   "bytes": 7717,
-   "mtime": "2026-11-02",
-   "route": "git_duplex",
-   "git_blob": "4831e7c6d882422d73233d158f349ecb90b86932"
-  },
-  {
-   "home": "backups",
-   "name": "config_defaults_census.PRE_check_config_defaults_20261103T114251Z.json",
-   "class": "pre_image",
-   "bytes": 7717,
-   "mtime": "2026-11-03",
-   "route": "git_duplex",
-   "git_blob": "cf03b1affaaf0559c3d2e755553ff03146674fc8"
-  },
-  {
-   "home": "backups",
-   "name": "config_defaults_census.PRE_check_config_defaults_20261103T143644Z.json",
-   "class": "pre_image",
-   "bytes": 7717,
-   "mtime": "2026-11-03",
-   "route": "git_duplex",
-   "git_blob": "2d4e418283464e0773adfa90188dfb0f5e8966d3"
-  },
-  {
-   "home": "backups",
-   "name": "config_defaults_census.PRE_check_config_defaults_20261103T182314Z.json",
-   "class": "pre_image",
-   "bytes": 7717,
-   "mtime": "2026-11-03",
-   "route": "git_duplex",
-   "git_blob": "1c4b501f2c0e5ed2ce8c39f40faa4d2c80bc2930"
-  },
-  {
-   "home": "backups",
-   "name": "config_defaults_census.PRE_check_config_defaults_20261103T201924Z.json",
-   "class": "pre_image",
-   "bytes": 7717,
-   "mtime": "2026-11-03",
-   "route": "git_duplex",
-   "git_blob": "9fa7d95b20971e1777b4321b4e6850170217e40e"
-  },
-  {
-   "home": "backups",
-   "name": "config_defaults_census.PRE_check_config_defaults_20261103T221257Z.json",
-   "class": "pre_image",
-   "bytes": 7717,
-   "mtime": "2026-11-03",
-   "route": "git_duplex",
-   "git_blob": "58000b0fc65138231a0599b00875f29873ad58c6"
-  },
-  {
-   "home": "backups",
-   "name": "config_defaults_census.PRE_check_config_defaults_20261104T084328264722Z.json",
-   "class": "pre_image",
-   "bytes": 7717,
-   "mtime": "2026-11-04",
-   "route": "git_duplex",
-   "git_blob": "11688bd75459fdee5e27338a384bf6a18b8cd6b7"
-  },
-  {
-   "home": "backups",
-   "name": "config_defaults_census.PRE_check_config_defaults_20261104T090244551342Z.json",
-   "class": "pre_image",
-   "bytes": 7717,
-   "mtime": "2026-11-04",
-   "route": "git_duplex",
-   "git_blob": "29212e649cda6b451c681e40cac0920450d5b738"
-  },
-  {
-   "home": "backups",
-   "name": "config_defaults_census.PRE_check_config_defaults_20261104T095012995472Z.json",
-   "class": "pre_image",
-   "bytes": 7717,
-   "mtime": "2026-11-04",
-   "route": "git_duplex",
-   "git_blob": "f3075f79e402120b93ad39731b0d95ef2032fb4f"
-  },
-  {
-   "home": "backups",
-   "name": "config_defaults_census.PRE_check_config_defaults_20261104T105835805145Z.json",
-   "class": "pre_image",
-   "bytes": 7717,
-   "mtime": "2026-11-04",
-   "route": "git_duplex",
-   "git_blob": "cbf19c31be7fef8d75ae5e6520d0d944ccd9570a"
-  },
-  {
-   "home": "backups",
-   "name": "config_defaults_census.PRE_check_config_defaults_20261104T202227481232Z.json",
-   "class": "pre_image",
-   "bytes": 7717,
-   "mtime": "2026-11-04",
-   "route": "git_duplex",
-   "git_blob": "175e4221b1b014e18e903b90125281d9a4d99d80"
-  },
-  {
-   "home": "backups",
-   "name": "config_defaults_census.PRE_check_config_defaults_20261104T202227481460Z.json",
-   "class": "pre_image",
-   "bytes": 7717,
-   "mtime": "2026-11-04",
-   "route": "git_duplex",
-   "git_blob": "175e4221b1b014e18e903b90125281d9a4d99d80"
-  },
-  {
-   "home": "backups",
-   "name": "config_defaults_census.PRE_check_config_defaults_20261105T102731674087Z.json",
-   "class": "pre_image",
-   "bytes": 7717,
-   "mtime": "2026-11-05",
-   "route": "git_duplex",
-   "git_blob": "b0743d12c4714a4fa3d2a81667fb28bbf3d047a4"
-  },
-  {
-   "home": "backups",
-   "name": "config_defaults_census.PRE_check_config_defaults_20261105T125522681423Z.json",
-   "class": "pre_image",
-   "bytes": 7717,
-   "mtime": "2026-11-05",
-   "route": "git_duplex",
-   "git_blob": "693edae7cb3e221d056a5bcc02cebdee4ec7903e"
-  },
-  {
-   "home": "backups",
-   "name": "config_defaults_census.PRE_check_config_defaults_20261105T134834168509Z.json",
-   "class": "pre_image",
-   "bytes": 7717,
-   "mtime": "2026-11-05",
-   "route": "git_duplex",
-   "git_blob": "45f4d0ac0c43d4a3e840bc0d9bb51d3a2d23329f"
-  },
-  {
-   "home": "backups",
-   "name": "config_defaults_census.PRE_check_config_defaults_20261105T142147487874Z.json",
-   "class": "pre_image",
-   "bytes": 7717,
-   "mtime": "2026-11-05",
-   "route": "git_duplex",
-   "git_blob": "1546ea9bb3df046013cb0d3790a6bf1388e23a86"
-  },
-  {
-   "home": "backups",
-   "name": "config_defaults_census.PRE_check_config_defaults_20261105T153348938888Z.json",
-   "class": "pre_image",
-   "bytes": 7717,
-   "mtime": "2026-11-05",
-   "route": "git_duplex",
-   "git_blob": "6627f414e5e31898e9797f885e762030bc671bd5"
-  },
-  {
-   "home": "backups",
-   "name": "config_defaults_census.PRE_check_config_defaults_20261105T175933045324Z.json",
-   "class": "pre_image",
-   "bytes": 7717,
-   "mtime": "2026-11-05",
-   "route": "git_duplex",
-   "git_blob": "0fc69d5e1d96c04ca9c54355acb11704d47bc862"
-  },
-  {
-   "home": "backups",
-   "name": "config_defaults_census.PRE_check_config_defaults_20261105T183327567095Z.json",
-   "class": "pre_image",
-   "bytes": 7717,
-   "mtime": "2026-11-05",
-   "route": "git_duplex",
-   "git_blob": "de5b79cc23bba7b5583bbea5319e39fe61dbf8c5"
-  },
-  {
-   "home": "backups",
    "name": "config_defaults_census.PRE_check_config_defaults_20261105T202547447069Z.json",
    "class": "pre_image",
    "bytes": 7717,
@@ -2721,210 +1182,12 @@
   },
   {
    "home": "backups",
-   "name": "config_defaults_census.PRE_check_config_defaults_20261105T212218990560Z.json",
-   "class": "pre_image",
-   "bytes": 7717,
-   "mtime": "2026-11-05",
-   "route": "git_duplex",
-   "git_blob": "6976f6bdd43e279bc39f352b1ef3d44f0e3faf1e"
-  },
-  {
-   "home": "backups",
    "name": "config_defaults_census.PRE_check_config_defaults_20261105T212411811806Z.json",
    "class": "pre_image",
    "bytes": 7717,
    "mtime": "2026-11-05",
    "route": "sole_copy",
    "git_blob": null
-  },
-  {
-   "home": "backups",
-   "name": "config_defaults_census.PRE_check_config_defaults_20261105T215106869655Z.json",
-   "class": "pre_image",
-   "bytes": 7717,
-   "mtime": "2026-11-05",
-   "route": "git_duplex",
-   "git_blob": "60c3401a6186b78cf8f93cca879b863a3b451e80"
-  },
-  {
-   "home": "backups",
-   "name": "config_defaults_census.PRE_check_config_defaults_20261105T220351552757Z.json",
-   "class": "pre_image",
-   "bytes": 7717,
-   "mtime": "2026-11-05",
-   "route": "git_duplex",
-   "git_blob": "64531c101cee00bcaa999961427aff0b2a73054a"
-  },
-  {
-   "home": "backups",
-   "name": "config_defaults_census.PRE_check_config_defaults_20261106T094839538917Z.json",
-   "class": "pre_image",
-   "bytes": 7717,
-   "mtime": "2026-11-06",
-   "route": "git_duplex",
-   "git_blob": "3d6e42747d1d2f5f8b136e1fdc7be0b717295662"
-  },
-  {
-   "home": "backups",
-   "name": "config_defaults_census.PRE_check_config_defaults_20261106T101153679341Z.json",
-   "class": "pre_image",
-   "bytes": 7717,
-   "mtime": "2026-11-06",
-   "route": "git_duplex",
-   "git_blob": "50b87c0138ed4913e3c34323a98c2db128602b78"
-  },
-  {
-   "home": "backups",
-   "name": "config_defaults_census.PRE_check_config_defaults_20261106T102252531387Z.json",
-   "class": "pre_image",
-   "bytes": 7717,
-   "mtime": "2026-11-06",
-   "route": "git_duplex",
-   "git_blob": "d05d9abe446b92a301fc4fe0c1177a2580b40991"
-  },
-  {
-   "home": "backups",
-   "name": "config_defaults_census.PRE_check_config_defaults_20261106T112652081085Z.json",
-   "class": "pre_image",
-   "bytes": 7717,
-   "mtime": "2026-11-06",
-   "route": "git_duplex",
-   "git_blob": "ece728492d4088e65d5b64bbb770a752a548d403"
-  },
-  {
-   "home": "backups",
-   "name": "config_defaults_census.PRE_check_config_defaults_20261106T131622567579Z.json",
-   "class": "pre_image",
-   "bytes": 7717,
-   "mtime": "2026-11-06",
-   "route": "git_duplex",
-   "git_blob": "587d8c96e263ef72e7c1e6103b836c76e6365a29"
-  },
-  {
-   "home": "backups",
-   "name": "config_defaults_census.PRE_check_config_defaults_20261106T214614896425Z.json",
-   "class": "pre_image",
-   "bytes": 7717,
-   "mtime": "2026-11-06",
-   "route": "git_duplex",
-   "git_blob": "91419d4b621639b3342a3cfeeb7f1d88d7cf2a3a"
-  },
-  {
-   "home": "backups",
-   "name": "config_defaults_census.PRE_check_config_defaults_20261107T142054928712Z.json",
-   "class": "pre_image",
-   "bytes": 7717,
-   "mtime": "2026-11-07",
-   "route": "git_duplex",
-   "git_blob": "2daa3fcb21036610dab09c9275a8f6602b05e57a"
-  },
-  {
-   "home": "backups",
-   "name": "config_defaults_census.PRE_check_config_defaults_20261107T195646156373Z.json",
-   "class": "pre_image",
-   "bytes": 7717,
-   "mtime": "2026-11-07",
-   "route": "git_duplex",
-   "git_blob": "55fbcf6cdecd600e63dd98085a9bc7916f8aac15"
-  },
-  {
-   "home": "backups",
-   "name": "config_defaults_census.PRE_check_config_defaults_20261107T205205367449Z.json",
-   "class": "pre_image",
-   "bytes": 7717,
-   "mtime": "2026-11-07",
-   "route": "git_duplex",
-   "git_blob": "f8769141f6de75e41da27e6c37807f7a08ffe4df"
-  },
-  {
-   "home": "backups",
-   "name": "config_defaults_census.PRE_check_config_defaults_20261108T104231849709Z.json",
-   "class": "pre_image",
-   "bytes": 7717,
-   "mtime": "2026-11-08",
-   "route": "git_duplex",
-   "git_blob": "297015b84f78deadcf1e44313e770d7869312e34"
-  },
-  {
-   "home": "backups",
-   "name": "config_defaults_census.PRE_check_config_defaults_20261108T165642026726Z.json",
-   "class": "pre_image",
-   "bytes": 7717,
-   "mtime": "2026-11-08",
-   "route": "git_duplex",
-   "git_blob": "484d0712c84ee0953d42c0a414f23e4a16a05383"
-  },
-  {
-   "home": "backups",
-   "name": "config_defaults_census.PRE_check_config_defaults_20261108T211742869665Z.json",
-   "class": "pre_image",
-   "bytes": 7717,
-   "mtime": "2026-11-08",
-   "route": "git_duplex",
-   "git_blob": "152278a700456fc2f1d1b55a58cc60fb6dccb7e6"
-  },
-  {
-   "home": "backups",
-   "name": "config_defaults_census.PRE_check_config_defaults_20261108T220213279770Z.json",
-   "class": "pre_image",
-   "bytes": 7717,
-   "mtime": "2026-11-08",
-   "route": "git_duplex",
-   "git_blob": "d3c8d2eacfcd835df78743fca2dd584c5f491cc8"
-  },
-  {
-   "home": "backups",
-   "name": "config_defaults_census.PRE_check_config_defaults_20261110T113704734178Z.json",
-   "class": "pre_image",
-   "bytes": 7717,
-   "mtime": "2026-11-10",
-   "route": "git_duplex",
-   "git_blob": "627f956cb40123e33911b4823800593444fedc64"
-  },
-  {
-   "home": "backups",
-   "name": "config_defaults_census.PRE_check_config_defaults_20261110T140057302796Z.json",
-   "class": "pre_image",
-   "bytes": 7717,
-   "mtime": "2026-11-10",
-   "route": "git_duplex",
-   "git_blob": "d5e30b95a2e3c03f81436fe4cb2ef0167f08f0df"
-  },
-  {
-   "home": "backups",
-   "name": "config_defaults_census.PRE_check_config_defaults_20261110T223358549050Z.json",
-   "class": "pre_image",
-   "bytes": 7717,
-   "mtime": "2026-11-10",
-   "route": "git_duplex",
-   "git_blob": "43746c358bcf91bb420d3879e9fd7c27c0000dcf"
-  },
-  {
-   "home": "backups",
-   "name": "config_defaults_census.PRE_check_config_defaults_20261111T000055361495Z.json",
-   "class": "pre_image",
-   "bytes": 7717,
-   "mtime": "2026-11-11",
-   "route": "git_duplex",
-   "git_blob": "1e94224280398fe0cb60e7e391f3637a38c2418b"
-  },
-  {
-   "home": "backups",
-   "name": "config_defaults_census.PRE_check_config_defaults_20261111T095350979869Z.json",
-   "class": "pre_image",
-   "bytes": 7717,
-   "mtime": "2026-11-11",
-   "route": "git_duplex",
-   "git_blob": "6d78f5fa60afc19a1abf755d27b6626ff1a03c59"
-  },
-  {
-   "home": "backups",
-   "name": "config_defaults_census.PRE_check_config_defaults_20261111T134950616343Z.json",
-   "class": "pre_image",
-   "bytes": 7717,
-   "mtime": "2026-11-11",
-   "route": "git_duplex",
-   "git_blob": "4dd4171d15b0a50b2c0b7689c2a139987494dcff"
   },
   {
    "home": "backups",
@@ -2943,6 +1206,15 @@
    "mtime": "2026-11-11",
    "route": "git_duplex",
    "git_blob": "66a730752cdf0667f46f8a7c8ff4f99090d14bcc"
+  },
+  {
+   "home": "backups",
+   "name": "config_defaults_census.PRE_check_config_defaults_20261111T211148687990Z.json",
+   "class": "pre_image",
+   "bytes": 7717,
+   "mtime": "2026-11-11",
+   "route": "git_duplex",
+   "git_blob": "335ed010990e0407b92a70715321367d4cbedf97"
   },
   {
    "home": "backups",
@@ -2973,24 +1245,6 @@
   },
   {
    "home": "backups",
-   "name": "decisions.PRE_D3199_20261027T164355Z.yaml",
-   "class": "pre_image",
-   "bytes": 2052113,
-   "mtime": "2026-10-27",
-   "route": "git_duplex",
-   "git_blob": "12a01786a56c5d4944066831e3272bd495859b3a"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_bug1343_ask_shape_evidence_20261109_20261109T101452844405Z.yaml",
-   "class": "pre_image",
-   "bytes": 2981104,
-   "mtime": "2026-11-09",
-   "route": "git_duplex",
-   "git_blob": "8a8e33b2802adb9e7e46c40410ab8f3288affa8a"
-  },
-  {
-   "home": "backups",
    "name": "decisions.PRE_config-first-data-edit_20260925T214850Z.yaml",
    "class": "pre_image",
    "bytes": 601095,
@@ -3009,33 +1263,6 @@
   },
   {
    "home": "backups",
-   "name": "decisions.PRE_consent_gate_census_20261108_20261108T231857828443Z.yaml",
-   "class": "pre_image",
-   "bytes": 2974475,
-   "mtime": "2026-11-09",
-   "route": "git_duplex",
-   "git_blob": "09b6c6fb695c3272f591971b1f2eddd9da0275af"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_d3403_free_door_jurisdiction_20261109_20261109T112638421617Z.yaml",
-   "class": "pre_image",
-   "bytes": 3000125,
-   "mtime": "2026-11-09",
-   "route": "git_duplex",
-   "git_blob": "b0eb8b1d0f96b51e599536acd692558b7c3dc74c"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_d3404_disposition_is_not_a_blank_20261109_20261109T113335066026Z.yaml",
-   "class": "pre_image",
-   "bytes": 3004602,
-   "mtime": "2026-11-09",
-   "route": "git_duplex",
-   "git_blob": "ffb6ec3184cc49545a37014503b5d2e221010d5a"
-  },
-  {
-   "home": "backups",
    "name": "decisions.PRE_d3405_owner_act_is_parked_as_a_row_20261109_20261109T113454029751Z.yaml",
    "class": "pre_image",
    "bytes": 3011343,
@@ -3045,111 +1272,12 @@
   },
   {
    "home": "backups",
-   "name": "decisions.PRE_d3406_clutter_is_a_missing_declaration_20261109_20261109T115005802572Z.yaml",
-   "class": "pre_image",
-   "bytes": 3016434,
-   "mtime": "2026-11-09",
-   "route": "git_duplex",
-   "git_blob": "4d0b619ab2241a3ca4aa13f795ed98d3effcfe9c"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_d3407_the_bloat_is_one_object_20261109_20261109T120853899688Z.yaml",
-   "class": "pre_image",
-   "bytes": 3024894,
-   "mtime": "2026-11-09",
-   "route": "git_duplex",
-   "git_blob": "2579d274b04779d1a53d91e043dd2852e895a8d5"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_d3408_two_words_and_a_fourth_filter_20261109_20261109T122344884729Z.yaml",
-   "class": "pre_image",
-   "bytes": 3034077,
-   "mtime": "2026-11-09",
-   "route": "git_duplex",
-   "git_blob": "9336d511bae969997bd5c537691e9156711fb729"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_d3409_a_floor_copied_tenfold_20261109_20261109T122748570595Z.yaml",
-   "class": "pre_image",
-   "bytes": 3044324,
-   "mtime": "2026-11-09",
-   "route": "git_duplex",
-   "git_blob": "f8f9d9b8f41a9b158f96727db59ccc41141fe17d"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_d3410_the_gate_oracle_is_a_separate_instrument_20261109_20261109T123443162658Z.yaml",
-   "class": "pre_image",
-   "bytes": 3049767,
-   "mtime": "2026-11-09",
-   "route": "git_duplex",
-   "git_blob": "94994ace8b5d4eb7ee8e2e1b3b4ba039f3d06141"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_d3411_the_fast_track_agreement_20261109_20261109T124314393707Z.yaml",
-   "class": "pre_image",
-   "bytes": 3055866,
-   "mtime": "2026-11-09",
-   "route": "git_duplex",
-   "git_blob": "383ad6f7e906f3f4540fa56c4dd6f885eb3aa283"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_d3412_the_owner_chose_the_surface_20261109_20261109T125227915070Z.yaml",
-   "class": "pre_image",
-   "bytes": 3065665,
-   "mtime": "2026-11-09",
-   "route": "git_duplex",
-   "git_blob": "d5c88d7ab94e89341bd2c097f6344572a2f395ea"
-  },
-  {
-   "home": "backups",
    "name": "decisions.PRE_d3413_the_lane_map_is_a_reading_20261109_20261109T130510042350Z.yaml",
    "class": "pre_image",
    "bytes": 3071018,
    "mtime": "2026-11-09",
    "route": "sole_copy",
    "git_blob": null
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_d3414_read_the_declaration_first_20261109_20261109T133025538600Z.yaml",
-   "class": "pre_image",
-   "bytes": 3077188,
-   "mtime": "2026-11-09",
-   "route": "git_duplex",
-   "git_blob": "132e9deb979382bb45f40ff027befe253da103cd"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_d3415_gold_grows_in_pairs_20261109_20261109T140744538411Z.yaml",
-   "class": "pre_image",
-   "bytes": 3082821,
-   "mtime": "2026-11-09",
-   "route": "git_duplex",
-   "git_blob": "1f8077a84d0b6eca423f59235d5779d65c6fd1e7"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_d3415_gold_grows_in_pairs_20261109_20261109T141224630809Z.yaml",
-   "class": "pre_image",
-   "bytes": 3082821,
-   "mtime": "2026-11-09",
-   "route": "git_duplex",
-   "git_blob": "1f8077a84d0b6eca423f59235d5779d65c6fd1e7"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_d3415_gold_grows_in_pairs_20261109_20261109T141410277609Z.yaml",
-   "class": "pre_image",
-   "bytes": 3082821,
-   "mtime": "2026-11-09",
-   "route": "git_duplex",
-   "git_blob": "1f8077a84d0b6eca423f59235d5779d65c6fd1e7"
   },
   {
    "home": "backups",
@@ -3171,75 +1299,12 @@
   },
   {
    "home": "backups",
-   "name": "decisions.PRE_decisions_registry_mint_3395_3396_20261108T220004417013Z.yaml",
-   "class": "pre_image",
-   "bytes": 2947418,
-   "mtime": "2026-11-08",
-   "route": "git_duplex",
-   "git_blob": "ceb771e9410f0239d9738d95d0926695626ee1fa"
-  },
-  {
-   "home": "backups",
    "name": "decisions.PRE_decisions_registry_mint_3397_20261108T220715118844Z.yaml",
    "class": "pre_image",
    "bytes": 2960758,
    "mtime": "2026-11-08",
    "route": "sole_copy",
    "git_blob": null
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_mint_d3274_guard_20261031T150308Z.yaml",
-   "class": "pre_image",
-   "bytes": 2273049,
-   "mtime": "2026-10-31",
-   "route": "git_duplex",
-   "git_blob": "9a8d348e8e7d30160d92d5396e94724bbe4cb10a"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_mint_d3275_20261031T152731Z.yaml",
-   "class": "pre_image",
-   "bytes": 2273049,
-   "mtime": "2026-10-31",
-   "route": "git_duplex",
-   "git_blob": "9a8d348e8e7d30160d92d5396e94724bbe4cb10a"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_mint_d3276_20261031T154926Z.yaml",
-   "class": "pre_image",
-   "bytes": 2277969,
-   "mtime": "2026-10-31",
-   "route": "git_duplex",
-   "git_blob": "b74ad03f2c4b4f6a101a2d86e461b5acfae4398f"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_mint_d3277_20261031T160755Z.yaml",
-   "class": "pre_image",
-   "bytes": 2283380,
-   "mtime": "2026-10-31",
-   "route": "git_duplex",
-   "git_blob": "f7cbf9d3ef538569667c04f13f63f3e9551b30c2"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_mint_d3300_20261102T225617Z.yaml",
-   "class": "pre_image",
-   "bytes": 2357660,
-   "mtime": "2026-11-02",
-   "route": "git_duplex",
-   "git_blob": "9200dadc25ff55f953ddd91c9b6599352d346f08"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_mut_recompute_20261015T144648Z.yaml",
-   "class": "pre_image",
-   "bytes": 1405082,
-   "mtime": "2026-10-15",
-   "route": "git_duplex",
-   "git_blob": "d47df43259186a09975b42d9d61bb7bf35d6274b"
   },
   {
    "home": "backups",
@@ -3279,24 +1344,6 @@
   },
   {
    "home": "backups",
-   "name": "decisions.PRE_mut_recompute_20261015T155100Z.yaml",
-   "class": "pre_image",
-   "bytes": 1417949,
-   "mtime": "2026-10-15",
-   "route": "git_duplex",
-   "git_blob": "75f2088a66575519d19698bc081776ebc4b27169"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_mut_recompute_20261015T171248Z.yaml",
-   "class": "pre_image",
-   "bytes": 1420676,
-   "mtime": "2026-10-15",
-   "route": "git_duplex",
-   "git_blob": "dc8e60ce6a8f4969c55a82a4fcc0d11ebd2be1e1"
-  },
-  {
-   "home": "backups",
    "name": "decisions.PRE_mut_recompute_20261015T171256Z.yaml",
    "class": "pre_image",
    "bytes": 1422806,
@@ -3312,60 +1359,6 @@
    "mtime": "2026-10-15",
    "route": "sole_copy",
    "git_blob": null
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_mut_recompute_20261015T191515Z.yaml",
-   "class": "pre_image",
-   "bytes": 1426581,
-   "mtime": "2026-10-15",
-   "route": "git_duplex",
-   "git_blob": "c434236caf7161f3bce3b4514b6dc89b64d4111e"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_mut_recompute_20261015T194031Z.yaml",
-   "class": "pre_image",
-   "bytes": 1428232,
-   "mtime": "2026-10-15",
-   "route": "git_duplex",
-   "git_blob": "03e4478bb386390075491d3ed027983d731ae070"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_r5_candidate_census_20261109_20261109T105157615453Z.yaml",
-   "class": "pre_image",
-   "bytes": 2993910,
-   "mtime": "2026-11-09",
-   "route": "git_duplex",
-   "git_blob": "899d29c10d67d01620100f63a76294f5c33aa41e"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_r5_candidate_census_20261109_20261109T105325254573Z.yaml",
-   "class": "pre_image",
-   "bytes": 2993910,
-   "mtime": "2026-11-09",
-   "route": "git_duplex",
-   "git_blob": "899d29c10d67d01620100f63a76294f5c33aa41e"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_r5_candidate_census_20261109_20261109T105406638198Z.yaml",
-   "class": "pre_image",
-   "bytes": 2993910,
-   "mtime": "2026-11-09",
-   "route": "git_duplex",
-   "git_blob": "899d29c10d67d01620100f63a76294f5c33aa41e"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_r5_candidate_census_20261109_20261109T105454352181Z.yaml",
-   "class": "pre_image",
-   "bytes": 2993910,
-   "mtime": "2026-11-09",
-   "route": "git_duplex",
-   "git_blob": "899d29c10d67d01620100f63a76294f5c33aa41e"
   },
   {
    "home": "backups",
@@ -3486,75 +1479,12 @@
   },
   {
    "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20260926T185520Z.yaml",
-   "class": "pre_image",
-   "bytes": 613140,
-   "mtime": "2026-09-26",
-   "route": "git_duplex",
-   "git_blob": "d52c43d6b5d7bce9cbc19b4aeefb3b7353651105"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20260926T190643Z.yaml",
-   "class": "pre_image",
-   "bytes": 614660,
-   "mtime": "2026-09-26",
-   "route": "git_duplex",
-   "git_blob": "65046cd9a438f0c4056433f0cb56f808d50455c4"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20260926T191947Z.yaml",
-   "class": "pre_image",
-   "bytes": 618606,
-   "mtime": "2026-09-26",
-   "route": "git_duplex",
-   "git_blob": "c2820587b5ab01dbb402db4bc91e6cd19c700b1a"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20260926T193206Z.yaml",
-   "class": "pre_image",
-   "bytes": 622189,
-   "mtime": "2026-09-26",
-   "route": "git_duplex",
-   "git_blob": "7171f03dea72c8d02be496aa3f6afd69e616fec1"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20260926T200304Z.yaml",
-   "class": "pre_image",
-   "bytes": 625319,
-   "mtime": "2026-09-26",
-   "route": "git_duplex",
-   "git_blob": "c78376ddef630cd5afd7ce8efdfa64b0287d48ce"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20260926T204734Z.yaml",
-   "class": "pre_image",
-   "bytes": 629488,
-   "mtime": "2026-09-26",
-   "route": "git_duplex",
-   "git_blob": "34156daa5ff63837c7d00728d5b352f22d0f220d"
-  },
-  {
-   "home": "backups",
    "name": "decisions.PRE_recompute_decision_summary_20260926T204749Z.yaml",
    "class": "pre_image",
    "bytes": 631996,
    "mtime": "2026-09-26",
    "route": "sole_copy",
    "git_blob": null
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20260927T081302Z.yaml",
-   "class": "pre_image",
-   "bytes": 635398,
-   "mtime": "2026-09-27",
-   "route": "git_duplex",
-   "git_blob": "974db0226c54cf0658edd39e48262d5edb6c6d16"
   },
   {
    "home": "backups",
@@ -3621,15 +1551,6 @@
   },
   {
    "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20260927T084229Z.yaml",
-   "class": "pre_image",
-   "bytes": 649437,
-   "mtime": "2026-09-27",
-   "route": "git_duplex",
-   "git_blob": "dd579830a8882bf334dc103b60908c71c6f0afff"
-  },
-  {
-   "home": "backups",
    "name": "decisions.PRE_recompute_decision_summary_20260927T090447Z.yaml",
    "class": "pre_image",
    "bytes": 652972,
@@ -3639,201 +1560,12 @@
   },
   {
    "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20260927T092938Z.yaml",
-   "class": "pre_image",
-   "bytes": 655832,
-   "mtime": "2026-09-27",
-   "route": "git_duplex",
-   "git_blob": "e95108dce5f4cef1d3f11838cde83d8f52fc1241"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20260927T100203Z.yaml",
-   "class": "pre_image",
-   "bytes": 658622,
-   "mtime": "2026-09-27",
-   "route": "git_duplex",
-   "git_blob": "088ffe1a0a4dd369570aa696fc4aa2a896880cf9"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20260927T101616Z.yaml",
-   "class": "pre_image",
-   "bytes": 660721,
-   "mtime": "2026-09-27",
-   "route": "git_duplex",
-   "git_blob": "c27cc9e66229bf8f52693f3aff8640cfe045f85e"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20260927T103345Z.yaml",
-   "class": "pre_image",
-   "bytes": 663364,
-   "mtime": "2026-09-27",
-   "route": "git_duplex",
-   "git_blob": "6c85fe1874cbf9bf8774cc2d0c9150c297280382"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20260927T104337Z.yaml",
-   "class": "pre_image",
-   "bytes": 666277,
-   "mtime": "2026-09-27",
-   "route": "git_duplex",
-   "git_blob": "5bf56730edfb2129ae256afb7013a71ef28a9271"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20260927T104927Z.yaml",
-   "class": "pre_image",
-   "bytes": 668419,
-   "mtime": "2026-09-27",
-   "route": "git_duplex",
-   "git_blob": "aec787a568d112174cad39b2d622290dbdd8363e"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20260927T105749Z.yaml",
-   "class": "pre_image",
-   "bytes": 669493,
-   "mtime": "2026-09-27",
-   "route": "git_duplex",
-   "git_blob": "abfee114d4db5b5be598a4028b656b41d8846714"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20260927T111407Z.yaml",
-   "class": "pre_image",
-   "bytes": 672846,
-   "mtime": "2026-09-27",
-   "route": "git_duplex",
-   "git_blob": "e2b2f727e3c32a8887066e2df20e0ebc2d6a0434"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20260927T134312Z.yaml",
-   "class": "pre_image",
-   "bytes": 675177,
-   "mtime": "2026-09-27",
-   "route": "git_duplex",
-   "git_blob": "a28faa1de5e1d1d032f3bb504de13d9654a64647"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20260927T135618Z.yaml",
-   "class": "pre_image",
-   "bytes": 677298,
-   "mtime": "2026-09-27",
-   "route": "git_duplex",
-   "git_blob": "2c8733967f97a28d462c60cab0e3c80244f57115"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20260927T140855Z.yaml",
-   "class": "pre_image",
-   "bytes": 679486,
-   "mtime": "2026-09-27",
-   "route": "git_duplex",
-   "git_blob": "60fd6bd593a4f50c638d27767f4a0d991960c2b8"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20260927T144902Z.yaml",
-   "class": "pre_image",
-   "bytes": 681056,
-   "mtime": "2026-09-27",
-   "route": "git_duplex",
-   "git_blob": "90de1f7711932d416c12ce6783289923cd3e1176"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20260927T152814Z.yaml",
-   "class": "pre_image",
-   "bytes": 685466,
-   "mtime": "2026-09-27",
-   "route": "git_duplex",
-   "git_blob": "a5680f226446aa250ee83bd36906d6eb391ef351"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20260927T155200Z.yaml",
-   "class": "pre_image",
-   "bytes": 688444,
-   "mtime": "2026-09-27",
-   "route": "git_duplex",
-   "git_blob": "f4878b2ee9ab630ea411bd1f6a12e0d143ea7562"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20260927T160847Z.yaml",
-   "class": "pre_image",
-   "bytes": 692557,
-   "mtime": "2026-09-27",
-   "route": "git_duplex",
-   "git_blob": "d22389fd5b3499b63535cc8b62899e3fff7c11e8"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20260927T163049Z.yaml",
-   "class": "pre_image",
-   "bytes": 694489,
-   "mtime": "2026-09-27",
-   "route": "git_duplex",
-   "git_blob": "00da1508cfc9932c23c6bf01940bbdfab39da4de"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20260927T165956Z.yaml",
-   "class": "pre_image",
-   "bytes": 698791,
-   "mtime": "2026-09-27",
-   "route": "git_duplex",
-   "git_blob": "927844bbe0bedfa1951e21dce0c8980d3fafa0d7"
-  },
-  {
-   "home": "backups",
    "name": "decisions.PRE_recompute_decision_summary_20260927T170014Z.yaml",
    "class": "pre_image",
    "bytes": 698787,
    "mtime": "2026-09-27",
    "route": "sole_copy",
    "git_blob": null
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20260927T170949Z.yaml",
-   "class": "pre_image",
-   "bytes": 701926,
-   "mtime": "2026-09-27",
-   "route": "git_duplex",
-   "git_blob": "eaa93411a10f6f858e3997ca9b34a0d86f46e94d"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20260927T172657Z.yaml",
-   "class": "pre_image",
-   "bytes": 704286,
-   "mtime": "2026-09-27",
-   "route": "git_duplex",
-   "git_blob": "0089958373b3bd367e6f036b01878c7156da177c"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20260927T180003Z.yaml",
-   "class": "pre_image",
-   "bytes": 707947,
-   "mtime": "2026-09-27",
-   "route": "git_duplex",
-   "git_blob": "4d31049b1e67d385c76144416932eae6fcb0941e"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20260927T184915Z.yaml",
-   "class": "pre_image",
-   "bytes": 711511,
-   "mtime": "2026-09-27",
-   "route": "git_duplex",
-   "git_blob": "497ead991557001667128725e01330be253b530e"
   },
   {
    "home": "backups",
@@ -4548,15 +2280,6 @@
   },
   {
    "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261004T102756Z.yaml",
-   "class": "pre_image",
-   "bytes": 916912,
-   "mtime": "2026-10-04",
-   "route": "git_duplex",
-   "git_blob": "90101b221ca28371d2da0a0ba817bc9641c60cdc"
-  },
-  {
-   "home": "backups",
    "name": "decisions.PRE_recompute_decision_summary_20261004T102816Z.yaml",
    "class": "pre_image",
    "bytes": 918966,
@@ -4755,15 +2478,6 @@
   },
   {
    "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261007T181906Z.yaml",
-   "class": "pre_image",
-   "bytes": 982851,
-   "mtime": "2026-10-07",
-   "route": "git_duplex",
-   "git_blob": "2729cc7775bd1b9f0173e5f0de91374f3b0935e1"
-  },
-  {
-   "home": "backups",
    "name": "decisions.PRE_recompute_decision_summary_20261007T181913Z.yaml",
    "class": "pre_image",
    "bytes": 984443,
@@ -4881,60 +2595,6 @@
   },
   {
    "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261008T164625Z.yaml",
-   "class": "pre_image",
-   "bytes": 1023484,
-   "mtime": "2026-10-08",
-   "route": "git_duplex",
-   "git_blob": "6c52942fbf7583c53b0b5df378e53fe1cfdce4fb"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261008T170715Z.yaml",
-   "class": "pre_image",
-   "bytes": 1031537,
-   "mtime": "2026-10-08",
-   "route": "git_duplex",
-   "git_blob": "b50e1760d8583124f14978ce28b89c2899f95772"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261008T195449Z.yaml",
-   "class": "pre_image",
-   "bytes": 1040196,
-   "mtime": "2026-10-08",
-   "route": "git_duplex",
-   "git_blob": "97fd6f374b8ea2ba6788b109d4a0ed8322a41c57"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261008T201001Z.yaml",
-   "class": "pre_image",
-   "bytes": 1041576,
-   "mtime": "2026-10-08",
-   "route": "git_duplex",
-   "git_blob": "0d00b25bd0e0217e4504a90848597f2fdfbed7ce"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261009T105902Z.yaml",
-   "class": "pre_image",
-   "bytes": 1042821,
-   "mtime": "2026-10-09",
-   "route": "git_duplex",
-   "git_blob": "707cffb2cc1a3611e436d7bc66e0bc75e5c4d3cf"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261009T170526Z.yaml",
-   "class": "pre_image",
-   "bytes": 1045708,
-   "mtime": "2026-10-09",
-   "route": "git_duplex",
-   "git_blob": "fd2a3722a2007970cad4d1eb8fe009e537d64f4c"
-  },
-  {
-   "home": "backups",
    "name": "decisions.PRE_recompute_decision_summary_20261009T170531Z.yaml",
    "class": "pre_image",
    "bytes": 1046328,
@@ -4998,48 +2658,12 @@
   },
   {
    "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261009T180000Z.yaml",
-   "class": "pre_image",
-   "bytes": 1050773,
-   "mtime": "2026-10-09",
-   "route": "git_duplex",
-   "git_blob": "94340a73f9b99ee0a7fedf0a05a76bce786d1119"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261009T180639Z.yaml",
-   "class": "pre_image",
-   "bytes": 1052281,
-   "mtime": "2026-10-09",
-   "route": "git_duplex",
-   "git_blob": "aa2b7ef1450febe0a97f923d150c7b02dd7f9c4d"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261009T185718Z.yaml",
-   "class": "pre_image",
-   "bytes": 1053379,
-   "mtime": "2026-10-09",
-   "route": "git_duplex",
-   "git_blob": "0784c15db95b48cffc02f1fab0093d8c624f8d07"
-  },
-  {
-   "home": "backups",
    "name": "decisions.PRE_recompute_decision_summary_20261009T185723Z.yaml",
    "class": "pre_image",
    "bytes": 1054471,
    "mtime": "2026-10-09",
    "route": "sole_copy",
    "git_blob": null
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261009T194116Z.yaml",
-   "class": "pre_image",
-   "bytes": 1056079,
-   "mtime": "2026-10-09",
-   "route": "git_duplex",
-   "git_blob": "19cb5a3174093ed490df50f0c055f8b48ff9e166"
   },
   {
    "home": "backups",
@@ -5067,42 +2691,6 @@
    "mtime": "2026-10-09",
    "route": "sole_copy",
    "git_blob": null
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261009T212429Z.yaml",
-   "class": "pre_image",
-   "bytes": 1063898,
-   "mtime": "2026-10-09",
-   "route": "git_duplex",
-   "git_blob": "8f56dcae87a1c6c11fdbe42736ac60f7d66a044e"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261010T093446Z.yaml",
-   "class": "pre_image",
-   "bytes": 1065713,
-   "mtime": "2026-10-10",
-   "route": "git_duplex",
-   "git_blob": "a407869953e8bd5a071d0b256372d3788f611bde"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261010T101119Z.yaml",
-   "class": "pre_image",
-   "bytes": 1067752,
-   "mtime": "2026-10-10",
-   "route": "git_duplex",
-   "git_blob": "fd8e6bde47f81c0f5c38e6b489600ca019fc6f25"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261011T212207Z.yaml",
-   "class": "pre_image",
-   "bytes": 1101600,
-   "mtime": "2026-10-11",
-   "route": "git_duplex",
-   "git_blob": "b68c15e3e06472f792d398a0ab935ad01f40bae5"
   },
   {
    "home": "backups",
@@ -5178,15 +2766,6 @@
   },
   {
    "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261012T100141Z.yaml",
-   "class": "pre_image",
-   "bytes": 1109998,
-   "mtime": "2026-10-12",
-   "route": "git_duplex",
-   "git_blob": "0ff5cd8508b6695b3b5b74b79bdec9cd2217761c"
-  },
-  {
-   "home": "backups",
    "name": "decisions.PRE_recompute_decision_summary_20261012T100147Z.yaml",
    "class": "pre_image",
    "bytes": 1112813,
@@ -5211,15 +2790,6 @@
    "mtime": "2026-10-12",
    "route": "sole_copy",
    "git_blob": null
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261012T100614Z.yaml",
-   "class": "pre_image",
-   "bytes": 1118673,
-   "mtime": "2026-10-12",
-   "route": "git_duplex",
-   "git_blob": "72bfd3faa4d015adcd82f024b52d353e0290cf33"
   },
   {
    "home": "backups",
@@ -5250,183 +2820,12 @@
   },
   {
    "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261012T184722Z.yaml",
-   "class": "pre_image",
-   "bytes": 1184502,
-   "mtime": "2026-10-12",
-   "route": "git_duplex",
-   "git_blob": "fe444e96de4f781510a7fc38db85f3e9c8901650"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261012T190904Z.yaml",
-   "class": "pre_image",
-   "bytes": 1188477,
-   "mtime": "2026-10-12",
-   "route": "git_duplex",
-   "git_blob": "1905532e80a2e73f17e82ac12221a5f939d75912"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261012T214449Z.yaml",
-   "class": "pre_image",
-   "bytes": 1210392,
-   "mtime": "2026-10-12",
-   "route": "git_duplex",
-   "git_blob": "bb645599f3960c195b87d6f0bd6e42baef514fec"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261012T223839Z.yaml",
-   "class": "pre_image",
-   "bytes": 1215693,
-   "mtime": "2026-10-13",
-   "route": "git_duplex",
-   "git_blob": "fe696a1f7f3de10c0041d572e57c699993a9c075"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261013T081133Z.yaml",
-   "class": "pre_image",
-   "bytes": 1221011,
-   "mtime": "2026-10-13",
-   "route": "git_duplex",
-   "git_blob": "d09b3bca5b8adff055a807938fe8461f49c73b3d"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261013T090700Z.yaml",
-   "class": "pre_image",
-   "bytes": 1226869,
-   "mtime": "2026-10-13",
-   "route": "git_duplex",
-   "git_blob": "8857bd501b3a5c794d940064bd75554d7dbc15bf"
-  },
-  {
-   "home": "backups",
    "name": "decisions.PRE_recompute_decision_summary_20261013T090709Z.yaml",
    "class": "pre_image",
    "bytes": 1231424,
    "mtime": "2026-10-13",
    "route": "sole_copy",
    "git_blob": null
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261013T095251Z.yaml",
-   "class": "pre_image",
-   "bytes": 1234010,
-   "mtime": "2026-10-13",
-   "route": "git_duplex",
-   "git_blob": "6263ab20e48de082efcbc37ce48af537a24d7698"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261013T110530Z.yaml",
-   "class": "pre_image",
-   "bytes": 1240247,
-   "mtime": "2026-10-13",
-   "route": "git_duplex",
-   "git_blob": "d5790c3137aeb2ea771d983e83dcbca1a1595538"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261013T140530Z.yaml",
-   "class": "pre_image",
-   "bytes": 1249468,
-   "mtime": "2026-10-13",
-   "route": "git_duplex",
-   "git_blob": "1b91c5fdd89eacbf0e761aa45fcabf9ddfcd6e68"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261013T145458Z.yaml",
-   "class": "pre_image",
-   "bytes": 1253241,
-   "mtime": "2026-10-13",
-   "route": "git_duplex",
-   "git_blob": "d7f461b329cf2e5bd8875593fe00ef787f67b986"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261013T153920Z.yaml",
-   "class": "pre_image",
-   "bytes": 1257773,
-   "mtime": "2026-10-13",
-   "route": "git_duplex",
-   "git_blob": "ac04762656fae6de21b57bfa06bbdb3fb476e44f"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261013T163736Z.yaml",
-   "class": "pre_image",
-   "bytes": 1262971,
-   "mtime": "2026-10-13",
-   "route": "git_duplex",
-   "git_blob": "00e82db38d5be396be21d42df40a65bdd1751811"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261013T170722Z.yaml",
-   "class": "pre_image",
-   "bytes": 1268679,
-   "mtime": "2026-10-13",
-   "route": "git_duplex",
-   "git_blob": "f4d492647eceb88d8eaf19151b93d11ac45ab2b7"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261013T173051Z.yaml",
-   "class": "pre_image",
-   "bytes": 1275804,
-   "mtime": "2026-10-13",
-   "route": "git_duplex",
-   "git_blob": "c68e5ba316ad4a394648fb56bdcd6a7cf73fda14"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261013T174856Z.yaml",
-   "class": "pre_image",
-   "bytes": 1283650,
-   "mtime": "2026-10-13",
-   "route": "git_duplex",
-   "git_blob": "b09039c1887fa236cc39558277c5d5cc5c083592"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261013T181650Z.yaml",
-   "class": "pre_image",
-   "bytes": 1291742,
-   "mtime": "2026-10-13",
-   "route": "git_duplex",
-   "git_blob": "a21b164abc2140e307a5e755a7d6753172e572c9"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261013T184623Z.yaml",
-   "class": "pre_image",
-   "bytes": 1300824,
-   "mtime": "2026-10-13",
-   "route": "git_duplex",
-   "git_blob": "38e2fa0723ca9c7a6e91c621aaf2de2400f80be7"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261013T195129Z.yaml",
-   "class": "pre_image",
-   "bytes": 1305916,
-   "mtime": "2026-10-13",
-   "route": "git_duplex",
-   "git_blob": "4c59d9bcfe9952cf2ad4ca150e8a007ba9a46f21"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261013T204521Z.yaml",
-   "class": "pre_image",
-   "bytes": 1313371,
-   "mtime": "2026-10-13",
-   "route": "git_duplex",
-   "git_blob": "37a4e0ab3926e5523840df7683fcb5e754321073"
   },
   {
    "home": "backups",
@@ -5439,129 +2838,12 @@
   },
   {
    "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261013T211710Z.yaml",
-   "class": "pre_image",
-   "bytes": 1329511,
-   "mtime": "2026-10-13",
-   "route": "git_duplex",
-   "git_blob": "29e2b5557df2598f5010ccd232472c3bfd55814e"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261014T084917Z.yaml",
-   "class": "pre_image",
-   "bytes": 1342339,
-   "mtime": "2026-10-14",
-   "route": "git_duplex",
-   "git_blob": "9e40b9433f2dcec6eef7b5f01ef2d8b6ea4a889d"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261014T090612Z.yaml",
-   "class": "pre_image",
-   "bytes": 1348251,
-   "mtime": "2026-10-14",
-   "route": "git_duplex",
-   "git_blob": "1ebe2b160b9d1fd17941728c013868f773affa63"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261014T101024Z.yaml",
-   "class": "pre_image",
-   "bytes": 1354777,
-   "mtime": "2026-10-14",
-   "route": "git_duplex",
-   "git_blob": "19916e939ae84f98f9041c2478cade3f2523ab7d"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261014T124723Z.yaml",
-   "class": "pre_image",
-   "bytes": 1363306,
-   "mtime": "2026-10-14",
-   "route": "git_duplex",
-   "git_blob": "f12434f6c95599c300d278c3262909d5194cca8b"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261014T152011Z.yaml",
-   "class": "pre_image",
-   "bytes": 1370766,
-   "mtime": "2026-10-14",
-   "route": "git_duplex",
-   "git_blob": "8fd50249ea0cd422f17ed93d286616e36640dac6"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261015T203746Z.yaml",
-   "class": "pre_image",
-   "bytes": 1431840,
-   "mtime": "2026-10-15",
-   "route": "git_duplex",
-   "git_blob": "9bde888f3b43f787fcb7b8841442823a959836cd"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261015T205529Z.yaml",
-   "class": "pre_image",
-   "bytes": 1433532,
-   "mtime": "2026-10-15",
-   "route": "git_duplex",
-   "git_blob": "62f9b7badd71e687f6c2c7ad0fd6ee6451899507"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261015T213839Z.yaml",
-   "class": "pre_image",
-   "bytes": 1439423,
-   "mtime": "2026-10-15",
-   "route": "git_duplex",
-   "git_blob": "84e7fba015d040fbb55df1d2cebe72b6f3e977e3"
-  },
-  {
-   "home": "backups",
    "name": "decisions.PRE_recompute_decision_summary_20261015T213846Z.yaml",
    "class": "pre_image",
    "bytes": 1443444,
    "mtime": "2026-10-15",
    "route": "sole_copy",
    "git_blob": null
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261015T221211Z.yaml",
-   "class": "pre_image",
-   "bytes": 1448521,
-   "mtime": "2026-10-16",
-   "route": "git_duplex",
-   "git_blob": "a5b51e83534e88b602f4d921b56bc15a4e58b73e"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261015T230407Z.yaml",
-   "class": "pre_image",
-   "bytes": 1453189,
-   "mtime": "2026-10-16",
-   "route": "git_duplex",
-   "git_blob": "c03c1836d2623a68a30f5ca22afde6b8bd0ee21a"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261016T000702Z.yaml",
-   "class": "pre_image",
-   "bytes": 1457191,
-   "mtime": "2026-10-16",
-   "route": "git_duplex",
-   "git_blob": "b6b852724daaa69d1e4c170189f277ec5c785d50"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261016T085506Z.yaml",
-   "class": "pre_image",
-   "bytes": 1463274,
-   "mtime": "2026-10-16",
-   "route": "git_duplex",
-   "git_blob": "77c825f30761d3e3e68e11f3c2fa4aa2972679bc"
   },
   {
    "home": "backups",
@@ -5601,165 +2883,12 @@
   },
   {
    "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261016T093254Z.yaml",
-   "class": "pre_image",
-   "bytes": 1474474,
-   "mtime": "2026-10-16",
-   "route": "git_duplex",
-   "git_blob": "8e88af034276f21f3f80ef071a81dc7298c9b8ba"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261016T100120Z.yaml",
-   "class": "pre_image",
-   "bytes": 1478976,
-   "mtime": "2026-10-16",
-   "route": "git_duplex",
-   "git_blob": "b5952c72daa94b2cf97f08d84ba0d383e8c545bd"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261016T100741Z.yaml",
-   "class": "pre_image",
-   "bytes": 1485265,
-   "mtime": "2026-10-16",
-   "route": "git_duplex",
-   "git_blob": "98b73f2f05138248038e229d173814b8c7f6782e"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261016T103459Z.yaml",
-   "class": "pre_image",
-   "bytes": 1490254,
-   "mtime": "2026-10-16",
-   "route": "git_duplex",
-   "git_blob": "5770082a3cbef5127983dca74d16fc7330fb6495"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261016T110848Z.yaml",
-   "class": "pre_image",
-   "bytes": 1495466,
-   "mtime": "2026-10-16",
-   "route": "git_duplex",
-   "git_blob": "ebf1c61f16746b856b845c66e8c6b72a5d1acd77"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261016T111905Z.yaml",
-   "class": "pre_image",
-   "bytes": 1500835,
-   "mtime": "2026-10-16",
-   "route": "git_duplex",
-   "git_blob": "958c0d0493409c99d2d8d046e79f0bf46cbc53d1"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261016T112220Z.yaml",
-   "class": "pre_image",
-   "bytes": 1506863,
-   "mtime": "2026-10-16",
-   "route": "git_duplex",
-   "git_blob": "9a1b8bea65f27e9fa5eb9ca8a516c31462c54f0b"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261016T115255Z.yaml",
-   "class": "pre_image",
-   "bytes": 1512618,
-   "mtime": "2026-10-16",
-   "route": "git_duplex",
-   "git_blob": "40d000e7ee739c8958fad0a3a287347b506da886"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261016T125152Z.yaml",
-   "class": "pre_image",
-   "bytes": 1519899,
-   "mtime": "2026-10-16",
-   "route": "git_duplex",
-   "git_blob": "322ed604c752097c87fafe25d01b85b6b28636d3"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261016T135530Z.yaml",
-   "class": "pre_image",
-   "bytes": 1525700,
-   "mtime": "2026-10-16",
-   "route": "git_duplex",
-   "git_blob": "5183afef0cbb7962fcc5138603e4e9e8af132611"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261016T144541Z.yaml",
-   "class": "pre_image",
-   "bytes": 1533032,
-   "mtime": "2026-10-16",
-   "route": "git_duplex",
-   "git_blob": "cee2abc1639d429b952733a50b943fdd597f8b32"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261016T154257Z.yaml",
-   "class": "pre_image",
-   "bytes": 1541188,
-   "mtime": "2026-10-16",
-   "route": "git_duplex",
-   "git_blob": "cd5e0cadf6ad19d4f7d498c5588ad3c271d85d73"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261016T165214Z.yaml",
-   "class": "pre_image",
-   "bytes": 1547561,
-   "mtime": "2026-10-16",
-   "route": "git_duplex",
-   "git_blob": "8580379dc7a321d7f88d361b520747d7830cbe0b"
-  },
-  {
-   "home": "backups",
    "name": "decisions.PRE_recompute_decision_summary_20261016T165316Z.yaml",
    "class": "pre_image",
    "bytes": 1556209,
    "mtime": "2026-10-16",
    "route": "sole_copy",
    "git_blob": null
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261016T174516Z.yaml",
-   "class": "pre_image",
-   "bytes": 1563231,
-   "mtime": "2026-10-16",
-   "route": "git_duplex",
-   "git_blob": "11f71b4532431ba5cd6e134a350b2c8c6d912aeb"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261016T195654Z.yaml",
-   "class": "pre_image",
-   "bytes": 1570248,
-   "mtime": "2026-10-16",
-   "route": "git_duplex",
-   "git_blob": "86a49d05bad6bf5a3fbae43b948eaeace8a1dff5"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261018T223635Z.yaml",
-   "class": "pre_image",
-   "bytes": 1732679,
-   "mtime": "2026-10-19",
-   "route": "git_duplex",
-   "git_blob": "925bb3e545797cf8c17f2ff385811354c39d8878"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261019T213005Z.yaml",
-   "class": "pre_image",
-   "bytes": 1747430,
-   "mtime": "2026-10-19",
-   "route": "git_duplex",
-   "git_blob": "22fac7493b395086a662e57a54d0835fc1492bb3"
   },
   {
    "home": "backups",
@@ -5772,84 +2901,12 @@
   },
   {
    "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261021T173022Z.yaml",
-   "class": "pre_image",
-   "bytes": 1767864,
-   "mtime": "2026-10-21",
-   "route": "git_duplex",
-   "git_blob": "a28acc2d054e694626205a6f32c632266075e908"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261021T203732Z.yaml",
-   "class": "pre_image",
-   "bytes": 1775374,
-   "mtime": "2026-10-21",
-   "route": "git_duplex",
-   "git_blob": "1b821ff9ef56d98b019e4aad2cd244a47cf50ad6"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261023T001931Z.yaml",
-   "class": "pre_image",
-   "bytes": 1776726,
-   "mtime": "2026-10-23",
-   "route": "git_duplex",
-   "git_blob": "27d4b5470c0786b2ed4efe05178cbf074cbc0225"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261023T081818Z.yaml",
-   "class": "pre_image",
-   "bytes": 1779385,
-   "mtime": "2026-10-23",
-   "route": "git_duplex",
-   "git_blob": "16866dc0ee39f335331b52291f33168acd11916a"
-  },
-  {
-   "home": "backups",
    "name": "decisions.PRE_recompute_decision_summary_20261023T081828Z.yaml",
    "class": "pre_image",
    "bytes": 1781819,
    "mtime": "2026-10-23",
    "route": "sole_copy",
    "git_blob": null
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261023T082453Z.yaml",
-   "class": "pre_image",
-   "bytes": 1784927,
-   "mtime": "2026-10-23",
-   "route": "git_duplex",
-   "git_blob": "ef846ce0ac5604207693aba0c3d62a6194a6c07d"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261023T083959Z.yaml",
-   "class": "pre_image",
-   "bytes": 1788400,
-   "mtime": "2026-10-23",
-   "route": "git_duplex",
-   "git_blob": "8255498f29af2b577be22c859874f35987849405"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261023T085638Z.yaml",
-   "class": "pre_image",
-   "bytes": 1791959,
-   "mtime": "2026-10-23",
-   "route": "git_duplex",
-   "git_blob": "7fc47d383d432b7ee40a10e81f65e5b18c5628b3"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261023T090112Z.yaml",
-   "class": "pre_image",
-   "bytes": 1797350,
-   "mtime": "2026-10-23",
-   "route": "git_duplex",
-   "git_blob": "e52a1b01e3c05e36fc90049a1f79a13f7a59878b"
   },
   {
    "home": "backups",
@@ -5871,75 +2928,12 @@
   },
   {
    "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261024T135626Z.yaml",
-   "class": "pre_image",
-   "bytes": 1834058,
-   "mtime": "2026-10-24",
-   "route": "git_duplex",
-   "git_blob": "8e6282a630072152100d67636c2386c23910defa"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261024T203740Z.yaml",
-   "class": "pre_image",
-   "bytes": 1835537,
-   "mtime": "2026-10-24",
-   "route": "git_duplex",
-   "git_blob": "38668db7705b7330ddbd93c1ed06d9f529acfdee"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261024T215758Z.yaml",
-   "class": "pre_image",
-   "bytes": 1838267,
-   "mtime": "2026-10-24",
-   "route": "git_duplex",
-   "git_blob": "247ec22ac2d067a3829b5841ae99437a6a9da650"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261025T104849Z.yaml",
-   "class": "pre_image",
-   "bytes": 1840354,
-   "mtime": "2026-10-25",
-   "route": "git_duplex",
-   "git_blob": "21fb7de9acae8fabd80eee1453460a1acfd3db49"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261025T133717Z.yaml",
-   "class": "pre_image",
-   "bytes": 1842870,
-   "mtime": "2026-10-25",
-   "route": "git_duplex",
-   "git_blob": "66d2d550785796595b22f0053f96f64d3bd64d6e"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261025T142648Z.yaml",
-   "class": "pre_image",
-   "bytes": 1847659,
-   "mtime": "2026-10-25",
-   "route": "git_duplex",
-   "git_blob": "fb528d1e0d8f9a93126fafaa3b09c365c6902567"
-  },
-  {
-   "home": "backups",
    "name": "decisions.PRE_recompute_decision_summary_20261025T142658Z.yaml",
    "class": "pre_image",
    "bytes": 1851660,
    "mtime": "2026-10-25",
    "route": "sole_copy",
    "git_blob": null
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261025T151630Z.yaml",
-   "class": "pre_image",
-   "bytes": 1856216,
-   "mtime": "2026-10-25",
-   "route": "git_duplex",
-   "git_blob": "1a6ac52bc1f9e9937681bc27478351884a6f527a"
   },
   {
    "home": "backups",
@@ -5952,57 +2946,12 @@
   },
   {
    "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261025T170018Z.yaml",
-   "class": "pre_image",
-   "bytes": 1863291,
-   "mtime": "2026-10-25",
-   "route": "git_duplex",
-   "git_blob": "13d558f4353b34cb5b4cef192efb0c2c0ae4e644"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261025T181656Z.yaml",
-   "class": "pre_image",
-   "bytes": 1867312,
-   "mtime": "2026-10-25",
-   "route": "git_duplex",
-   "git_blob": "6505a4ff06b54326d8ba16d0355cbca758522b95"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261026T111830Z.yaml",
-   "class": "pre_image",
-   "bytes": 1879916,
-   "mtime": "2026-10-26",
-   "route": "git_duplex",
-   "git_blob": "ac397646eecda57eed0dcf376138e3dcb3fcaa1a"
-  },
-  {
-   "home": "backups",
    "name": "decisions.PRE_recompute_decision_summary_20261026T111840Z.yaml",
    "class": "pre_image",
    "bytes": 1884857,
    "mtime": "2026-10-26",
    "route": "sole_copy",
    "git_blob": null
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261026T113344Z.yaml",
-   "class": "pre_image",
-   "bytes": 1889830,
-   "mtime": "2026-10-26",
-   "route": "git_duplex",
-   "git_blob": "18ad9a3e2f8e11d5f9910acdad074c763d0542c4"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261026T155140Z.yaml",
-   "class": "pre_image",
-   "bytes": 1896899,
-   "mtime": "2026-10-26",
-   "route": "git_duplex",
-   "git_blob": "28239c1337a53b1afbe6fc06c6b14e8755ab56f2"
   },
   {
    "home": "backups",
@@ -6078,15 +3027,6 @@
   },
   {
    "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261027T103537Z.yaml",
-   "class": "pre_image",
-   "bytes": 1929445,
-   "mtime": "2026-10-27",
-   "route": "git_duplex",
-   "git_blob": "78b8b4bca76e60caf4d8c47f8457056178b13ba2"
-  },
-  {
-   "home": "backups",
    "name": "decisions.PRE_recompute_decision_summary_20261027T103547Z.yaml",
    "class": "pre_image",
    "bytes": 1931343,
@@ -6132,15 +3072,6 @@
   },
   {
    "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261027T111018Z.yaml",
-   "class": "pre_image",
-   "bytes": 1940846,
-   "mtime": "2026-10-27",
-   "route": "git_duplex",
-   "git_blob": "4ce1cf70d91980b30e1bb2905cfd75ba8aa341dd"
-  },
-  {
-   "home": "backups",
    "name": "decisions.PRE_recompute_decision_summary_20261027T111102Z.yaml",
    "class": "pre_image",
    "bytes": 1945584,
@@ -6156,24 +3087,6 @@
    "mtime": "2026-10-27",
    "route": "sole_copy",
    "git_blob": null
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261027T111408Z.yaml",
-   "class": "pre_image",
-   "bytes": 1953479,
-   "mtime": "2026-10-27",
-   "route": "git_duplex",
-   "git_blob": "e5aa5d8a33394f83a33db9470cd1ab84d68454f9"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261027T114358Z.yaml",
-   "class": "pre_image",
-   "bytes": 1956788,
-   "mtime": "2026-10-27",
-   "route": "git_duplex",
-   "git_blob": "595e110b1ac6f5d4d896e8ddada1767084d20be9"
   },
   {
    "home": "backups",
@@ -6204,15 +3117,6 @@
   },
   {
    "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261027T115906Z.yaml",
-   "class": "pre_image",
-   "bytes": 1976410,
-   "mtime": "2026-10-27",
-   "route": "git_duplex",
-   "git_blob": "090327b5eabfce61c778dd0ce86c35f3e6499302"
-  },
-  {
-   "home": "backups",
    "name": "decisions.PRE_recompute_decision_summary_20261027T120029Z.yaml",
    "class": "pre_image",
    "bytes": 1981316,
@@ -6231,66 +3135,12 @@
   },
   {
    "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261027T215519Z.yaml",
-   "class": "pre_image",
-   "bytes": 2120468,
-   "mtime": "2026-10-27",
-   "route": "git_duplex",
-   "git_blob": "91c4147847281d362c03c51695c060297eac15f7"
-  },
-  {
-   "home": "backups",
    "name": "decisions.PRE_recompute_decision_summary_20261027T215536Z.yaml",
    "class": "pre_image",
    "bytes": 2125394,
    "mtime": "2026-10-27",
    "route": "sole_copy",
    "git_blob": null
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261027T225230Z.yaml",
-   "class": "pre_image",
-   "bytes": 2125396,
-   "mtime": "2026-10-27",
-   "route": "git_duplex",
-   "git_blob": "c88e62404a8ebd359f24855c408d9250a8a9abf5"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261027T230902Z.yaml",
-   "class": "pre_image",
-   "bytes": 2134540,
-   "mtime": "2026-10-28",
-   "route": "git_duplex",
-   "git_blob": "bb6b051f6f4bce0588b89daa732179764197d66e"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261028T001902Z.yaml",
-   "class": "pre_image",
-   "bytes": 2143390,
-   "mtime": "2026-10-28",
-   "route": "git_duplex",
-   "git_blob": "84dcf9b467e363c36f8a884c746972f265599bb8"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261028T095734Z.yaml",
-   "class": "pre_image",
-   "bytes": 2153194,
-   "mtime": "2026-10-28",
-   "route": "git_duplex",
-   "git_blob": "5e362ab1ebf1079128317afa1bf4967b9d500e9e"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261028T105021Z.yaml",
-   "class": "pre_image",
-   "bytes": 2162598,
-   "mtime": "2026-10-28",
-   "route": "git_duplex",
-   "git_blob": "959c8f7bf1f2f3cc2ae7dc27351c23febcadc051"
   },
   {
    "home": "backups",
@@ -6330,111 +3180,12 @@
   },
   {
    "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261028T113401Z.yaml",
-   "class": "pre_image",
-   "bytes": 2184409,
-   "mtime": "2026-10-28",
-   "route": "git_duplex",
-   "git_blob": "57b35e371a5b648456d825c508d66f5e1e84fdd7"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261028T125200Z.yaml",
-   "class": "pre_image",
-   "bytes": 2195078,
-   "mtime": "2026-10-28",
-   "route": "git_duplex",
-   "git_blob": "199a09dff8b7b805a30b9f5b7aebf9574797797a"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261028T132524Z.yaml",
-   "class": "pre_image",
-   "bytes": 2199799,
-   "mtime": "2026-10-28",
-   "route": "git_duplex",
-   "git_blob": "722380ae3c2c3239646ed9b3d8d34ebdc2306302"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261028T135049Z.yaml",
-   "class": "pre_image",
-   "bytes": 2204207,
-   "mtime": "2026-10-28",
-   "route": "git_duplex",
-   "git_blob": "0784fd44eb62a393e643d948f1fdfc59f986b2e5"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261028T141522Z.yaml",
-   "class": "pre_image",
-   "bytes": 2208877,
-   "mtime": "2026-10-28",
-   "route": "git_duplex",
-   "git_blob": "8d5475d1be365debc6833c80fc0fd3125893c285"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261028T170948Z.yaml",
-   "class": "pre_image",
-   "bytes": 2216141,
-   "mtime": "2026-10-28",
-   "route": "git_duplex",
-   "git_blob": "5a2aee8e801b3247ddf790be4df4e76496a7b8f1"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261028T213418Z.yaml",
-   "class": "pre_image",
-   "bytes": 2219876,
-   "mtime": "2026-10-28",
-   "route": "git_duplex",
-   "git_blob": "51dbcecbd57c79e29359a36d805f4be09280875d"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261029T143934Z.yaml",
-   "class": "pre_image",
-   "bytes": 2220086,
-   "mtime": "2026-10-29",
-   "route": "git_duplex",
-   "git_blob": "a3bde80345e358fb4b097942da3807ddb30726ea"
-  },
-  {
-   "home": "backups",
    "name": "decisions.PRE_recompute_decision_summary_20261029T143948Z.yaml",
    "class": "pre_image",
    "bytes": 2221219,
    "mtime": "2026-10-29",
    "route": "sole_copy",
    "git_blob": null
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261029T151215Z.yaml",
-   "class": "pre_image",
-   "bytes": 2222454,
-   "mtime": "2026-10-29",
-   "route": "git_duplex",
-   "git_blob": "a052096186273ba5dde73e4fa1b61c9c767e2f10"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261029T164331Z.yaml",
-   "class": "pre_image",
-   "bytes": 2223796,
-   "mtime": "2026-10-29",
-   "route": "git_duplex",
-   "git_blob": "84307cc1f6fc267d55d32d56f59c2216e76f7c63"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261029T232712Z.yaml",
-   "class": "pre_image",
-   "bytes": 2226870,
-   "mtime": "2026-10-30",
-   "route": "git_duplex",
-   "git_blob": "7583e2342b6724b22b0d15eccb709fdca24df86f"
   },
   {
    "home": "backups",
@@ -6447,48 +3198,12 @@
   },
   {
    "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261031T114715Z.yaml",
-   "class": "pre_image",
-   "bytes": 2263690,
-   "mtime": "2026-10-31",
-   "route": "git_duplex",
-   "git_blob": "4eca92e7098ccb23ecfd34cf4087a6fe193023ef"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261031T200653Z.yaml",
-   "class": "pre_image",
-   "bytes": 2257199,
-   "mtime": "2026-10-31",
-   "route": "git_duplex",
-   "git_blob": "5d45408e0a1e132fc789d83a2886e65d6a39e543"
-  },
-  {
-   "home": "backups",
    "name": "decisions.PRE_recompute_decision_summary_20261031T200937Z.yaml",
    "class": "pre_image",
    "bytes": 2263285,
    "mtime": "2026-10-31",
    "route": "sole_copy",
    "git_blob": null
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261101T202405Z.yaml",
-   "class": "pre_image",
-   "bytes": 2263205,
-   "mtime": "2026-11-01",
-   "route": "git_duplex",
-   "git_blob": "73cdc0f167c8d93c18555b342e8db30c2b6394c0"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261101T212906Z.yaml",
-   "class": "pre_image",
-   "bytes": 2266148,
-   "mtime": "2026-11-01",
-   "route": "git_duplex",
-   "git_blob": "a4d9a12cd89aa6874d229afb5efa5a39e3065844"
   },
   {
    "home": "backups",
@@ -6519,15 +3234,6 @@
   },
   {
    "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261102T125115Z.yaml",
-   "class": "pre_image",
-   "bytes": 2284932,
-   "mtime": "2026-11-02",
-   "route": "git_duplex",
-   "git_blob": "db87a1d48f8e96faff4980ad5db99c526d88781e"
-  },
-  {
-   "home": "backups",
    "name": "decisions.PRE_recompute_decision_summary_20261102T125244Z.yaml",
    "class": "pre_image",
    "bytes": 2293618,
@@ -6543,33 +3249,6 @@
    "mtime": "2026-11-02",
    "route": "sole_copy",
    "git_blob": null
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261102T131513Z.yaml",
-   "class": "pre_image",
-   "bytes": 2293617,
-   "mtime": "2026-11-02",
-   "route": "git_duplex",
-   "git_blob": "23e85e02ff113752387e303dccefb16d2ee5e079"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261102T144902Z.yaml",
-   "class": "pre_image",
-   "bytes": 2299531,
-   "mtime": "2026-11-02",
-   "route": "git_duplex",
-   "git_blob": "83626957a9c4b3584dd9ab0ae15854f160b0071f"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261102T150515Z.yaml",
-   "class": "pre_image",
-   "bytes": 2299019,
-   "mtime": "2026-11-02",
-   "route": "git_duplex",
-   "git_blob": "e5bb91d5bbcef2ece3256b3f86857b2f60a002a9"
   },
   {
    "home": "backups",
@@ -6717,15 +3396,6 @@
   },
   {
    "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261102T174336Z.yaml",
-   "class": "pre_image",
-   "bytes": 2309315,
-   "mtime": "2026-11-02",
-   "route": "git_duplex",
-   "git_blob": "3d731dcd4e27c0c4af25f7e6a951179d7b5cb1af"
-  },
-  {
-   "home": "backups",
    "name": "decisions.PRE_recompute_decision_summary_20261102T174358Z.yaml",
    "class": "pre_image",
    "bytes": 2315752,
@@ -6771,15 +3441,6 @@
   },
   {
    "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261102T181246Z.yaml",
-   "class": "pre_image",
-   "bytes": 2315777,
-   "mtime": "2026-11-02",
-   "route": "git_duplex",
-   "git_blob": "b059110b03e2d9573232bb48cdc3f30573398ea1"
-  },
-  {
-   "home": "backups",
    "name": "decisions.PRE_recompute_decision_summary_20261102T181313Z.yaml",
    "class": "pre_image",
    "bytes": 2320809,
@@ -6798,39 +3459,12 @@
   },
   {
    "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261102T184355Z.yaml",
-   "class": "pre_image",
-   "bytes": 2320821,
-   "mtime": "2026-11-02",
-   "route": "git_duplex",
-   "git_blob": "34b3d87463519642aadc83c549471dfc3b088b91"
-  },
-  {
-   "home": "backups",
    "name": "decisions.PRE_recompute_decision_summary_20261102T185423Z.yaml",
    "class": "pre_image",
    "bytes": 2326315,
    "mtime": "2026-11-02",
    "route": "sole_copy",
    "git_blob": null
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261102T204416Z.yaml",
-   "class": "pre_image",
-   "bytes": 2330571,
-   "mtime": "2026-11-02",
-   "route": "git_duplex",
-   "git_blob": "c56b84853a86a4b413475d2a9411e5d78ae95465"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261102T204647Z.yaml",
-   "class": "pre_image",
-   "bytes": 2337319,
-   "mtime": "2026-11-02",
-   "route": "git_duplex",
-   "git_blob": "df7e6c92ae7cad1da5d9c916ec2461ca443f7302"
   },
   {
    "home": "backups",
@@ -6867,24 +3501,6 @@
    "mtime": "2026-11-02",
    "route": "sole_copy",
    "git_blob": null
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261102T205400Z.yaml",
-   "class": "pre_image",
-   "bytes": 2346512,
-   "mtime": "2026-11-02",
-   "route": "git_duplex",
-   "git_blob": "14e4fc9847f5d6be77e8f81df48f95747e5a5e1d"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261102T220711Z.yaml",
-   "class": "pre_image",
-   "bytes": 2350954,
-   "mtime": "2026-11-02",
-   "route": "git_duplex",
-   "git_blob": "af08def63ebf78bb767f9277151879860d81ab14"
   },
   {
    "home": "backups",
@@ -7041,42 +3657,6 @@
   },
   {
    "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261103T115518Z.yaml",
-   "class": "pre_image",
-   "bytes": 2369388,
-   "mtime": "2026-11-03",
-   "route": "git_duplex",
-   "git_blob": "1dd16ca94f7d8483cd27874aeb91337791766cc2"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261104T085923478727Z.yaml",
-   "class": "pre_image",
-   "bytes": 2375829,
-   "mtime": "2026-11-04",
-   "route": "git_duplex",
-   "git_blob": "15974a84ea7225f856c5e56e4c202d053834c855"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261104T094938649078Z.yaml",
-   "class": "pre_image",
-   "bytes": 2380671,
-   "mtime": "2026-11-04",
-   "route": "git_duplex",
-   "git_blob": "fabd1f723209df5813338656f6694d4baa4f30b3"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261104T150528180945Z.yaml",
-   "class": "pre_image",
-   "bytes": 2386936,
-   "mtime": "2026-11-04",
-   "route": "git_duplex",
-   "git_blob": "7e1da45cfc191153f2a30695fe25d2918a6e709c"
-  },
-  {
-   "home": "backups",
    "name": "decisions.PRE_recompute_decision_summary_20261104T150553618521Z.yaml",
    "class": "pre_image",
    "bytes": 2390796,
@@ -7092,15 +3672,6 @@
    "mtime": "2026-11-04",
    "route": "sole_copy",
    "git_blob": null
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261104T163232011718Z.yaml",
-   "class": "pre_image",
-   "bytes": 2390850,
-   "mtime": "2026-11-04",
-   "route": "git_duplex",
-   "git_blob": "9de855a478cc4ae4c4808cd162982a2388b65ab3"
   },
   {
    "home": "backups",
@@ -7149,48 +3720,12 @@
   },
   {
    "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261104T191742078730Z.yaml",
-   "class": "pre_image",
-   "bytes": 2403926,
-   "mtime": "2026-11-04",
-   "route": "git_duplex",
-   "git_blob": "f27fe6831702076010e10b1ba7dba1719913b18f"
-  },
-  {
-   "home": "backups",
    "name": "decisions.PRE_recompute_decision_summary_20261104T191805443220Z.yaml",
    "class": "pre_image",
    "bytes": 2409151,
    "mtime": "2026-11-04",
    "route": "sole_copy",
    "git_blob": null
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261104T202059366243Z.yaml",
-   "class": "pre_image",
-   "bytes": 2409177,
-   "mtime": "2026-11-04",
-   "route": "git_duplex",
-   "git_blob": "a7c5bf52653063173a48498dbad1dc41426d3140"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261104T202059366430Z.yaml",
-   "class": "pre_image",
-   "bytes": 2409177,
-   "mtime": "2026-11-04",
-   "route": "git_duplex",
-   "git_blob": "a7c5bf52653063173a48498dbad1dc41426d3140"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261104T213445751306Z.yaml",
-   "class": "pre_image",
-   "bytes": 2420558,
-   "mtime": "2026-11-04",
-   "route": "git_duplex",
-   "git_blob": "3410dd8ac44e5ca825641af19471be7b490dd7db"
   },
   {
    "home": "backups",
@@ -7203,75 +3738,12 @@
   },
   {
    "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261104T222514285591Z.yaml",
-   "class": "pre_image",
-   "bytes": 2432825,
-   "mtime": "2026-11-04",
-   "route": "git_duplex",
-   "git_blob": "594f08a81d81fc590bd88d8b6137ec0b351bc8b3"
-  },
-  {
-   "home": "backups",
    "name": "decisions.PRE_recompute_decision_summary_20261104T222556617509Z.yaml",
    "class": "pre_image",
    "bytes": 2437500,
    "mtime": "2026-11-04",
    "route": "sole_copy",
    "git_blob": null
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261105T090203741105Z.yaml",
-   "class": "pre_image",
-   "bytes": 2443505,
-   "mtime": "2026-11-05",
-   "route": "git_duplex",
-   "git_blob": "87b2787e02ad1fa63c34c49838938635a63d822f"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261105T100548621576Z.yaml",
-   "class": "pre_image",
-   "bytes": 2452337,
-   "mtime": "2026-11-05",
-   "route": "git_duplex",
-   "git_blob": "140d5360d7a1bdd481b18cfa5729f60a267fbc9d"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261105T120420860176Z.yaml",
-   "class": "pre_image",
-   "bytes": 2458992,
-   "mtime": "2026-11-05",
-   "route": "git_duplex",
-   "git_blob": "f0c7b8d22111dc534ec577a17bd8e48f5562fe97"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261105T123321274256Z.yaml",
-   "class": "pre_image",
-   "bytes": 2462529,
-   "mtime": "2026-11-05",
-   "route": "git_duplex",
-   "git_blob": "e9da7a43cce732b825513ef87a6cdddcab1f72a5"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261105T123806524686Z.yaml",
-   "class": "pre_image",
-   "bytes": 2466790,
-   "mtime": "2026-11-05",
-   "route": "git_duplex",
-   "git_blob": "3b5668ab1e7153a050f99addeae3906582a58477"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261105T125651017958Z.yaml",
-   "class": "pre_image",
-   "bytes": 2470334,
-   "mtime": "2026-11-05",
-   "route": "git_duplex",
-   "git_blob": "0d8b53a73337a3b072004b793cbcf4e90fe06a9b"
   },
   {
    "home": "backups",
@@ -7293,15 +3765,6 @@
   },
   {
    "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261105T134821538989Z.yaml",
-   "class": "pre_image",
-   "bytes": 2477310,
-   "mtime": "2026-11-05",
-   "route": "git_duplex",
-   "git_blob": "fe53c24965a39738792ededafbe648a599270a6a"
-  },
-  {
-   "home": "backups",
    "name": "decisions.PRE_recompute_decision_summary_20261105T135339154932Z.yaml",
    "class": "pre_image",
    "bytes": 2481788,
@@ -7317,15 +3780,6 @@
    "mtime": "2026-11-05",
    "route": "sole_copy",
    "git_blob": null
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261105T151002478296Z.yaml",
-   "class": "pre_image",
-   "bytes": 2483907,
-   "mtime": "2026-11-05",
-   "route": "git_duplex",
-   "git_blob": "600753fc254a541d7c7a7e64965fc318a680c775"
   },
   {
    "home": "backups",
@@ -7365,24 +3819,6 @@
   },
   {
    "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261105T160728850177Z.yaml",
-   "class": "pre_image",
-   "bytes": 2495121,
-   "mtime": "2026-11-05",
-   "route": "git_duplex",
-   "git_blob": "6a84c34e48c28cae8aee03d679b4447fa4f49254"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261105T163926713518Z.yaml",
-   "class": "pre_image",
-   "bytes": 2499151,
-   "mtime": "2026-11-05",
-   "route": "git_duplex",
-   "git_blob": "15446788bfb54e9583f7be6bdaeb7abad11abcb8"
-  },
-  {
-   "home": "backups",
    "name": "decisions.PRE_recompute_decision_summary_20261105T164002698435Z.yaml",
    "class": "pre_image",
    "bytes": 2501411,
@@ -7410,30 +3846,12 @@
   },
   {
    "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261105T172442738851Z.yaml",
-   "class": "pre_image",
-   "bytes": 2506892,
-   "mtime": "2026-11-05",
-   "route": "git_duplex",
-   "git_blob": "32aac4d90c1f82171539faa5d1715410664f68c0"
-  },
-  {
-   "home": "backups",
    "name": "decisions.PRE_recompute_decision_summary_20261105T172544390239Z.yaml",
    "class": "pre_image",
    "bytes": 2509495,
    "mtime": "2026-11-05",
    "route": "sole_copy",
    "git_blob": null
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261105T184322541385Z.yaml",
-   "class": "pre_image",
-   "bytes": 2513601,
-   "mtime": "2026-11-05",
-   "route": "git_duplex",
-   "git_blob": "61e95e9fdb22c9b0e73fdaa24230ee766cc58f20"
   },
   {
    "home": "backups",
@@ -7473,300 +3891,12 @@
   },
   {
    "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261105T212831423322Z.yaml",
-   "class": "pre_image",
-   "bytes": 2529283,
-   "mtime": "2026-11-05",
-   "route": "git_duplex",
-   "git_blob": "4ce413ff86cca0bab40d6bd1045b5dcc606f072e"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261105T214612894331Z.yaml",
-   "class": "pre_image",
-   "bytes": 2540502,
-   "mtime": "2026-11-05",
-   "route": "git_duplex",
-   "git_blob": "66c43a89cc0369c0199e7577e1e4b5294b2b27be"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261105T215921139313Z.yaml",
-   "class": "pre_image",
-   "bytes": 2547475,
-   "mtime": "2026-11-05",
-   "route": "git_duplex",
-   "git_blob": "edd092a094cdd3b2bd659767d49b50e9eead5d4a"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261105T223325075136Z.yaml",
-   "class": "pre_image",
-   "bytes": 2554566,
-   "mtime": "2026-11-05",
-   "route": "git_duplex",
-   "git_blob": "e7f0a368c330011828558b937090efa53d727c95"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261106T094348001732Z.yaml",
-   "class": "pre_image",
-   "bytes": 2561402,
-   "mtime": "2026-11-06",
-   "route": "git_duplex",
-   "git_blob": "9359c6b961519a7fd3b74f314589560beab4b079"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261106T101045569080Z.yaml",
-   "class": "pre_image",
-   "bytes": 2569848,
-   "mtime": "2026-11-06",
-   "route": "git_duplex",
-   "git_blob": "30a6ecccdb847a9e90a1fb88d015dc53c7a06200"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261106T102220905688Z.yaml",
-   "class": "pre_image",
-   "bytes": 2579097,
-   "mtime": "2026-11-06",
-   "route": "git_duplex",
-   "git_blob": "60dd45196679eb1e838d6ec4db564cb670f22d3f"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261106T121659606702Z.yaml",
-   "class": "pre_image",
-   "bytes": 2585929,
-   "mtime": "2026-11-06",
-   "route": "git_duplex",
-   "git_blob": "38b33f417860468363c88b26f66d3cb31a9bd731"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261106T121659717738Z.yaml",
-   "class": "pre_image",
-   "bytes": 2595328,
-   "mtime": "2026-11-06",
-   "route": "git_duplex",
-   "git_blob": "31679e43ab334cb85bd21974394630d063388d8d"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261106T131116226882Z.yaml",
-   "class": "pre_image",
-   "bytes": 2595328,
-   "mtime": "2026-11-06",
-   "route": "git_duplex",
-   "git_blob": "31679e43ab334cb85bd21974394630d063388d8d"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261106T131915937611Z.yaml",
-   "class": "pre_image",
-   "bytes": 2602193,
-   "mtime": "2026-11-06",
-   "route": "git_duplex",
-   "git_blob": "630ffd534cfb56830de91fa24d3400e4ad6b2fb1"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261106T161148201241Z.yaml",
-   "class": "pre_image",
-   "bytes": 2607975,
-   "mtime": "2026-11-06",
-   "route": "git_duplex",
-   "git_blob": "85f462f57f5f682580ce2c6d6227070a0f066404"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261106T164716254124Z.yaml",
-   "class": "pre_image",
-   "bytes": 2617950,
-   "mtime": "2026-11-06",
-   "route": "git_duplex",
-   "git_blob": "bbcc11696f987090a23c75c3e0041e5381915ff5"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261106T172110729806Z.yaml",
-   "class": "pre_image",
-   "bytes": 2625760,
-   "mtime": "2026-11-06",
-   "route": "git_duplex",
-   "git_blob": "52a11efe3cf01a812900067146f08f6cf2ddf22c"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261106T173238160775Z.yaml",
-   "class": "pre_image",
-   "bytes": 2637522,
-   "mtime": "2026-11-06",
-   "route": "git_duplex",
-   "git_blob": "a12336aca6378768c0c311ae10e2b3a1f2291a9b"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261106T174011881608Z.yaml",
-   "class": "pre_image",
-   "bytes": 2646646,
-   "mtime": "2026-11-06",
-   "route": "git_duplex",
-   "git_blob": "7cad7b8217f3268d6e6a5b4f90b0761ff815e5f4"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261106T175743576608Z.yaml",
-   "class": "pre_image",
-   "bytes": 2653138,
-   "mtime": "2026-11-06",
-   "route": "git_duplex",
-   "git_blob": "50feb0c5492912fc8dfe544c32a3a552c02ff79b"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261106T184202268982Z.yaml",
-   "class": "pre_image",
-   "bytes": 2663356,
-   "mtime": "2026-11-06",
-   "route": "git_duplex",
-   "git_blob": "86eddd46ecc194866ddc4b3f88435b00facbb945"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261106T190141419262Z.yaml",
-   "class": "pre_image",
-   "bytes": 2672888,
-   "mtime": "2026-11-06",
-   "route": "git_duplex",
-   "git_blob": "6f0fd5fd6de410dc9a80b9ecb4594b445dc7a064"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261106T192706050668Z.yaml",
-   "class": "pre_image",
-   "bytes": 2680375,
-   "mtime": "2026-11-06",
-   "route": "git_duplex",
-   "git_blob": "1c343a05655200027d940f6575e5dae4e1df9c30"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261106T204549035535Z.yaml",
-   "class": "pre_image",
-   "bytes": 2687599,
-   "mtime": "2026-11-06",
-   "route": "git_duplex",
-   "git_blob": "3490fdc6ae50936f1078458ecfc26365604fd574"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261106T214345732152Z.yaml",
-   "class": "pre_image",
-   "bytes": 2693785,
-   "mtime": "2026-11-06",
-   "route": "git_duplex",
-   "git_blob": "d9c1c6b4846d88f9f9440d1f37789dd487745680"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261106T224328338009Z.yaml",
-   "class": "pre_image",
-   "bytes": 2702351,
-   "mtime": "2026-11-06",
-   "route": "git_duplex",
-   "git_blob": "6f7441eaa0465d1522bf6ab41958328692434640"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261106T232951497325Z.yaml",
-   "class": "pre_image",
-   "bytes": 2711296,
-   "mtime": "2026-11-07",
-   "route": "git_duplex",
-   "git_blob": "6517f5f2189e668c14dfa2c42af935971839086b"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261107T092337070196Z.yaml",
-   "class": "pre_image",
-   "bytes": 2717378,
-   "mtime": "2026-11-07",
-   "route": "git_duplex",
-   "git_blob": "def0f899b2b7d3aa02246026b2efbc67040cc9d1"
-  },
-  {
-   "home": "backups",
    "name": "decisions.PRE_recompute_decision_summary_20261107T092402410342Z.yaml",
    "class": "pre_image",
    "bytes": 2723635,
    "mtime": "2026-11-07",
    "route": "sole_copy",
    "git_blob": null
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261107T092924769250Z.yaml",
-   "class": "pre_image",
-   "bytes": 2730413,
-   "mtime": "2026-11-07",
-   "route": "git_duplex",
-   "git_blob": "05dad8e5bbeed038505b02ff07b61bf1011a6ee2"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261107T093735025457Z.yaml",
-   "class": "pre_image",
-   "bytes": 2736382,
-   "mtime": "2026-11-07",
-   "route": "git_duplex",
-   "git_blob": "b7ebb4ff9c93ffd312f38a0fa042a391861d2cf3"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261107T095217609171Z.yaml",
-   "class": "pre_image",
-   "bytes": 2743035,
-   "mtime": "2026-11-07",
-   "route": "git_duplex",
-   "git_blob": "b8e4648613dc4653f74971869ee7521a48bff210"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261107T102044639761Z.yaml",
-   "class": "pre_image",
-   "bytes": 2749447,
-   "mtime": "2026-11-07",
-   "route": "git_duplex",
-   "git_blob": "05b015f8a735ac0fc117db5babd28e20b94ac213"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261107T111755075906Z.yaml",
-   "class": "pre_image",
-   "bytes": 2750746,
-   "mtime": "2026-11-07",
-   "route": "git_duplex",
-   "git_blob": "bae19b25a203c06575964620e4fec4a5cea5077a"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261107T115953028976Z.yaml",
-   "class": "pre_image",
-   "bytes": 2760295,
-   "mtime": "2026-11-07",
-   "route": "git_duplex",
-   "git_blob": "3d94e152095cd4cf946d7e423e5f3123d4e46a04"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261107T141559036693Z.yaml",
-   "class": "pre_image",
-   "bytes": 2766897,
-   "mtime": "2026-11-07",
-   "route": "git_duplex",
-   "git_blob": "3a84c4bd9d18f0c66ed0550ef5b3809db511f8ac"
   },
   {
    "home": "backups",
@@ -7779,84 +3909,12 @@
   },
   {
    "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261107T143730151269Z.yaml",
-   "class": "pre_image",
-   "bytes": 2781659,
-   "mtime": "2026-11-07",
-   "route": "git_duplex",
-   "git_blob": "e703db0f8345d1229ec96117f0da7ae70a90648a"
-  },
-  {
-   "home": "backups",
    "name": "decisions.PRE_recompute_decision_summary_20261107T143754927138Z.yaml",
    "class": "pre_image",
    "bytes": 2789175,
    "mtime": "2026-11-07",
    "route": "sole_copy",
    "git_blob": null
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261107T150519444569Z.yaml",
-   "class": "pre_image",
-   "bytes": 2796200,
-   "mtime": "2026-11-07",
-   "route": "git_duplex",
-   "git_blob": "0525bd08084ec2998c59c09bd847c66082e2cc9b"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261107T152646332220Z.yaml",
-   "class": "pre_image",
-   "bytes": 2802811,
-   "mtime": "2026-11-07",
-   "route": "git_duplex",
-   "git_blob": "ffda282778abae6d9842f4e5be1bd5248b88bf76"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261107T165707344838Z.yaml",
-   "class": "pre_image",
-   "bytes": 2811119,
-   "mtime": "2026-11-07",
-   "route": "git_duplex",
-   "git_blob": "6583bdc2a5bf98e470cd3cfc96e98e6dfe5a10e1"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261107T175551564209Z.yaml",
-   "class": "pre_image",
-   "bytes": 2823675,
-   "mtime": "2026-11-07",
-   "route": "git_duplex",
-   "git_blob": "9b9f425d753d61836c6d5a1a0712c1ccd30360d6"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261107T194306030760Z.yaml",
-   "class": "pre_image",
-   "bytes": 2836161,
-   "mtime": "2026-11-07",
-   "route": "git_duplex",
-   "git_blob": "72b99bbccd0a251df77c3e8fcf5e5483d5262e54"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261107T210437796281Z.yaml",
-   "class": "pre_image",
-   "bytes": 2845170,
-   "mtime": "2026-11-07",
-   "route": "git_duplex",
-   "git_blob": "1c4d38d076b106f7fb6a6fbfe8d5bcf509dfd559"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261107T224512442427Z.yaml",
-   "class": "pre_image",
-   "bytes": 2852944,
-   "mtime": "2026-11-07",
-   "route": "git_duplex",
-   "git_blob": "7a47514442c10c1e28a3e21a1d784f09aa62461b"
   },
   {
    "home": "backups",
@@ -7869,114 +3927,6 @@
   },
   {
    "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261108T102315577539Z.yaml",
-   "class": "pre_image",
-   "bytes": 2860336,
-   "mtime": "2026-11-08",
-   "route": "git_duplex",
-   "git_blob": "fa85c1d0a37723598f73d968df3525d95996f17d"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261108T103648046033Z.yaml",
-   "class": "pre_image",
-   "bytes": 2860336,
-   "mtime": "2026-11-08",
-   "route": "git_duplex",
-   "git_blob": "fa85c1d0a37723598f73d968df3525d95996f17d"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261108T103716074999Z.yaml",
-   "class": "pre_image",
-   "bytes": 2860336,
-   "mtime": "2026-11-08",
-   "route": "git_duplex",
-   "git_blob": "fa85c1d0a37723598f73d968df3525d95996f17d"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261108T111639989263Z.yaml",
-   "class": "pre_image",
-   "bytes": 2869000,
-   "mtime": "2026-11-08",
-   "route": "git_duplex",
-   "git_blob": "34bd78015401bc168e476ff477e2215923d09f86"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261108T122451604335Z.yaml",
-   "class": "pre_image",
-   "bytes": 2873482,
-   "mtime": "2026-11-08",
-   "route": "git_duplex",
-   "git_blob": "1f8dda92f396a07f552813e5726fe9de15017573"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261108T122707681740Z.yaml",
-   "class": "pre_image",
-   "bytes": 2873482,
-   "mtime": "2026-11-08",
-   "route": "git_duplex",
-   "git_blob": "1f8dda92f396a07f552813e5726fe9de15017573"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261108T135912927599Z.yaml",
-   "class": "pre_image",
-   "bytes": 2880839,
-   "mtime": "2026-11-08",
-   "route": "git_duplex",
-   "git_blob": "3cf8b4ccb2c80aebc68969230c15af0839b3be88"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261108T143839795270Z.yaml",
-   "class": "pre_image",
-   "bytes": 2891728,
-   "mtime": "2026-11-08",
-   "route": "git_duplex",
-   "git_blob": "d1b70a2c0efb60449a4581c189009ebb8ea08da9"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261108T150238654560Z.yaml",
-   "class": "pre_image",
-   "bytes": 2901385,
-   "mtime": "2026-11-08",
-   "route": "git_duplex",
-   "git_blob": "91128d27152bcf1f1c6276b83b9c5a9706f194ba"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261108T155547200224Z.yaml",
-   "class": "pre_image",
-   "bytes": 2908409,
-   "mtime": "2026-11-08",
-   "route": "git_duplex",
-   "git_blob": "9fc895bc578931952980a9d93134a37cfabcf7c6"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261108T170146944909Z.yaml",
-   "class": "pre_image",
-   "bytes": 2917381,
-   "mtime": "2026-11-08",
-   "route": "git_duplex",
-   "git_blob": "1df54b4d75966bc2fc2030adcefbf55d78647651"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261108T180822566636Z.yaml",
-   "class": "pre_image",
-   "bytes": 2926137,
-   "mtime": "2026-11-08",
-   "route": "git_duplex",
-   "git_blob": "00e209b1812d93c0ebb2edb3cbae7a9aec63b49e"
-  },
-  {
-   "home": "backups",
    "name": "decisions.PRE_recompute_decision_summary_20261108T180931990130Z.yaml",
    "class": "pre_image",
    "bytes": 2932495,
@@ -7986,102 +3936,12 @@
   },
   {
    "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261109T201950217542Z.yaml",
-   "class": "pre_image",
-   "bytes": 3107602,
-   "mtime": "2026-11-09",
-   "route": "git_duplex",
-   "git_blob": "1e026f98918b48fb105ba3a1a339eb5a07f2dbf2"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261109T205728586962Z.yaml",
-   "class": "pre_image",
-   "bytes": 3117136,
-   "mtime": "2026-11-09",
-   "route": "git_duplex",
-   "git_blob": "4192725d855f9c0ff46c303a1ef03125c88ed33c"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261109T215249524372Z.yaml",
-   "class": "pre_image",
-   "bytes": 3127519,
-   "mtime": "2026-11-09",
-   "route": "git_duplex",
-   "git_blob": "b14638b7445158d2fe75f5c614ddb692bde2eba1"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261110T094717229947Z.yaml",
-   "class": "pre_image",
-   "bytes": 3138831,
-   "mtime": "2026-11-10",
-   "route": "git_duplex",
-   "git_blob": "f587f1ca1eefc73d3e4909424098daccfb53ed95"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261110T104547556409Z.yaml",
-   "class": "pre_image",
-   "bytes": 3150453,
-   "mtime": "2026-11-10",
-   "route": "git_duplex",
-   "git_blob": "3840e1623617381e3e0fc2d6644f62fa70300348"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261110T132458138601Z.yaml",
-   "class": "pre_image",
-   "bytes": 3150112,
-   "mtime": "2026-11-10",
-   "route": "git_duplex",
-   "git_blob": "4606b37efdd76417e016f0c544537b9ace27609f"
-  },
-  {
-   "home": "backups",
    "name": "decisions.PRE_recompute_decision_summary_20261110T133959182144Z.yaml",
    "class": "pre_image",
    "bytes": 3155017,
    "mtime": "2026-11-10",
    "route": "sole_copy",
    "git_blob": null
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261110T154258339620Z.yaml",
-   "class": "pre_image",
-   "bytes": 3161460,
-   "mtime": "2026-11-10",
-   "route": "git_duplex",
-   "git_blob": "990c622a358ba2756588ab5a128e65fe677f1d85"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261110T165833608928Z.yaml",
-   "class": "pre_image",
-   "bytes": 3164045,
-   "mtime": "2026-11-10",
-   "route": "git_duplex",
-   "git_blob": "d876cd02c1aaa2dc0894a28c78fcbc3b7f20eba8"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261110T172359400053Z.yaml",
-   "class": "pre_image",
-   "bytes": 3167200,
-   "mtime": "2026-11-10",
-   "route": "git_duplex",
-   "git_blob": "ec587fb0bd7309bbf462a53b30314ea0c215ab4a"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261110T175806340073Z.yaml",
-   "class": "pre_image",
-   "bytes": 3169660,
-   "mtime": "2026-11-10",
-   "route": "git_duplex",
-   "git_blob": "e0ae2352a1783db2c5f58a020694a0b56c008f7e"
   },
   {
    "home": "backups",
@@ -8103,60 +3963,6 @@
   },
   {
    "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261110T181256240623Z.yaml",
-   "class": "pre_image",
-   "bytes": 3175814,
-   "mtime": "2026-11-10",
-   "route": "git_duplex",
-   "git_blob": "9624ed6553234750c8ce24bf81e3efb1b9562803"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261110T195613918235Z.yaml",
-   "class": "pre_image",
-   "bytes": 3175814,
-   "mtime": "2026-11-10",
-   "route": "git_duplex",
-   "git_blob": "9624ed6553234750c8ce24bf81e3efb1b9562803"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261110T204525339704Z.yaml",
-   "class": "pre_image",
-   "bytes": 3179742,
-   "mtime": "2026-11-10",
-   "route": "git_duplex",
-   "git_blob": "9e4755522f922822b93363f5891cec90769b2318"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261110T205227837070Z.yaml",
-   "class": "pre_image",
-   "bytes": 3185427,
-   "mtime": "2026-11-10",
-   "route": "git_duplex",
-   "git_blob": "b61ad945d8183f1b0ca855b7ddb27b5b75f92baa"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261110T210402479076Z.yaml",
-   "class": "pre_image",
-   "bytes": 3191112,
-   "mtime": "2026-11-10",
-   "route": "git_duplex",
-   "git_blob": "835ae7160ce319dfb64f8447174b412be9717eea"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261110T232947184571Z.yaml",
-   "class": "pre_image",
-   "bytes": 3196215,
-   "mtime": "2026-11-11",
-   "route": "git_duplex",
-   "git_blob": "820bab82950d87b7b5ab7bb1ae42c1a33e2c34e6"
-  },
-  {
-   "home": "backups",
    "name": "decisions.PRE_recompute_decision_summary_20261111T130352396523Z.yaml",
    "class": "pre_image",
    "bytes": 3209206,
@@ -8172,15 +3978,6 @@
    "mtime": "2026-11-11",
    "route": "sole_copy",
    "git_blob": null
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261111T135716708372Z.yaml",
-   "class": "pre_image",
-   "bytes": 3213498,
-   "mtime": "2026-11-11",
-   "route": "git_duplex",
-   "git_blob": "4eb9b0b3667765feca56e9e4e967346772787768"
   },
   {
    "home": "backups",
@@ -8202,57 +3999,12 @@
   },
   {
    "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261111T142128736076Z.yaml",
-   "class": "pre_image",
-   "bytes": 3217890,
-   "mtime": "2026-11-11",
-   "route": "git_duplex",
-   "git_blob": "29f0fc05124ba4aca0994d9f7308439939c07904"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261111T143154321402Z.yaml",
-   "class": "pre_image",
-   "bytes": 3223514,
-   "mtime": "2026-11-11",
-   "route": "git_duplex",
-   "git_blob": "10eed55c0e3213ace02afaf8ebbf37ef92c50747"
-  },
-  {
-   "home": "backups",
    "name": "decisions.PRE_recompute_decision_summary_20261111T143434579585Z.yaml",
    "class": "pre_image",
    "bytes": 3228689,
    "mtime": "2026-11-11",
    "route": "sole_copy",
    "git_blob": null
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261111T152155145096Z.yaml",
-   "class": "pre_image",
-   "bytes": 3234295,
-   "mtime": "2026-11-11",
-   "route": "git_duplex",
-   "git_blob": "00ef6629c0c41ce2cf53418f69023489bb6500db"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261111T165317190581Z.yaml",
-   "class": "pre_image",
-   "bytes": 3239384,
-   "mtime": "2026-11-11",
-   "route": "git_duplex",
-   "git_blob": "1c973ad3150ec8152c83c5f242b7ea3f03187f25"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261111T171908837038Z.yaml",
-   "class": "pre_image",
-   "bytes": 3246893,
-   "mtime": "2026-11-11",
-   "route": "git_duplex",
-   "git_blob": "4be6c84e72255c5ab194001831dd90fef34c6d84"
   },
   {
    "home": "backups",
@@ -8265,15 +4017,6 @@
   },
   {
    "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261111T181639142670Z.yaml",
-   "class": "pre_image",
-   "bytes": 3252406,
-   "mtime": "2026-11-11",
-   "route": "git_duplex",
-   "git_blob": "fa6e9b2848cb4d2eada2f5d3830c42056444d689"
-  },
-  {
-   "home": "backups",
    "name": "decisions.PRE_recompute_decision_summary_20261111T181726626198Z.yaml",
    "class": "pre_image",
    "bytes": 3257745,
@@ -8283,48 +4026,12 @@
   },
   {
    "home": "backups",
-   "name": "decisions.PRE_recompute_decision_summary_20261111T184838759244Z.yaml",
+   "name": "decisions.PRE_recompute_decision_summary_20261111T211040980365Z.yaml",
    "class": "pre_image",
-   "bytes": 3257762,
+   "bytes": 3262692,
    "mtime": "2026-11-11",
    "route": "git_duplex",
-   "git_blob": "837fcaef6b71c6ce52b3469afd4877daaeccceef"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_reconcile_d3309_d3310_20261104T182014684996Z.yaml",
-   "class": "pre_image",
-   "bytes": 2395484,
-   "mtime": "2026-11-04",
-   "route": "git_duplex",
-   "git_blob": "d800a8645ff428d960da19d64363246479366e33"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_reconcile_d3309_d3310_20261104T183835305824Z.yaml",
-   "class": "pre_image",
-   "bytes": 2403926,
-   "mtime": "2026-11-04",
-   "route": "git_duplex",
-   "git_blob": "f27fe6831702076010e10b1ba7dba1719913b18f"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_register_decidability_20261109_20261109T102153270477Z.yaml",
-   "class": "pre_image",
-   "bytes": 2988866,
-   "mtime": "2026-11-09",
-   "route": "git_duplex",
-   "git_blob": "b8c8fac98dbc6b6db2f261d0a840e4c9977d0896"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_restore_decisions_registry_prefix_20261031T112826Z.yaml",
-   "class": "pre_image",
-   "bytes": 2185334,
-   "mtime": "2026-10-31",
-   "route": "git_duplex",
-   "git_blob": "c13178b6d444deaae5c36ed2c0ab935bfdbcc2de"
+   "git_blob": "e1719151cbbe55baf859e4bb391a200732ffdd90"
   },
   {
    "home": "backups",
@@ -8334,24 +4041,6 @@
    "mtime": "2026-10-31",
    "route": "sole_copy",
    "git_blob": null
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_supersede_d3028_20261031T161258Z.yaml",
-   "class": "pre_image",
-   "bytes": 2288248,
-   "mtime": "2026-10-31",
-   "route": "git_duplex",
-   "git_blob": "7636ff780e3731979fb066917b5a8e497fbbd4e9"
-  },
-  {
-   "home": "backups",
-   "name": "decisions.PRE_sync_p8_and_split_20261031b_20261031T165120Z.yaml",
-   "class": "pre_image",
-   "bytes": 2289625,
-   "mtime": "2026-10-31",
-   "route": "git_duplex",
-   "git_blob": "bb2b151ba8cf49f001a5142f966ccdced4f518b5"
   },
   {
    "home": "backups",
@@ -8409,24 +4098,6 @@
   },
   {
    "home": "backups",
-   "name": "decisions_policy.PRE_recompute_decision_summary_20261028T141222Z.yaml",
-   "class": "pre_image",
-   "bytes": 23905,
-   "mtime": "2026-10-28",
-   "route": "git_duplex",
-   "git_blob": "ce9d4d9012a3fea4685ca1fa96e1e050140a46b4"
-  },
-  {
-   "home": "backups",
-   "name": "decisions_policy.PRE_recompute_decision_summary_20261102T160157Z.yaml",
-   "class": "pre_image",
-   "bytes": 36849,
-   "mtime": "2026-11-02",
-   "route": "git_duplex",
-   "git_blob": "9036232ec481953c8795deab76122ad3524819c7"
-  },
-  {
-   "home": "backups",
    "name": "decisions_policy.PRE_recompute_decision_summary_20261102T160229Z.yaml",
    "class": "pre_image",
    "bytes": 36839,
@@ -8442,15 +4113,6 @@
    "mtime": "2026-11-02",
    "route": "sole_copy",
    "git_blob": null
-  },
-  {
-   "home": "backups",
-   "name": "decisions_policy.PRE_recompute_decision_summary_20261102T184427Z.yaml",
-   "class": "pre_image",
-   "bytes": 44761,
-   "mtime": "2026-11-02",
-   "route": "git_duplex",
-   "git_blob": "e479aa19005091db5a2ebf65b2f290eb6304bd4f"
   },
   {
    "home": "backups",
@@ -8535,78 +4197,6 @@
   },
   {
    "home": "backups",
-   "name": "derivations.PRE_check_config_defaults_20260926T200400Z.yaml",
-   "class": "pre_image",
-   "bytes": 13252,
-   "mtime": "2026-09-26",
-   "route": "git_duplex",
-   "git_blob": "46b2eb512b10b435e30c7ea3934cf867da65115c"
-  },
-  {
-   "home": "backups",
-   "name": "derivations.PRE_check_config_defaults_20260927T111136Z.yaml",
-   "class": "pre_image",
-   "bytes": 13508,
-   "mtime": "2026-09-27",
-   "route": "git_duplex",
-   "git_blob": "c2df91de072f5096543d258b4e73bc02be9af153"
-  },
-  {
-   "home": "backups",
-   "name": "derivations.PRE_check_config_defaults_20261003T090354Z.yaml",
-   "class": "pre_image",
-   "bytes": 13764,
-   "mtime": "2026-10-03",
-   "route": "git_duplex",
-   "git_blob": "24eb729854858e1fcac9bde0ffaf306156cd46b0"
-  },
-  {
-   "home": "backups",
-   "name": "derivations.PRE_check_config_defaults_20261007T080056Z.yaml",
-   "class": "pre_image",
-   "bytes": 14020,
-   "mtime": "2026-10-07",
-   "route": "git_duplex",
-   "git_blob": "4979b37c5994dfae43625f84a22997d1796bf9a5"
-  },
-  {
-   "home": "backups",
-   "name": "derivations.PRE_check_config_defaults_20261007T083112Z.yaml",
-   "class": "pre_image",
-   "bytes": 14020,
-   "mtime": "2026-10-07",
-   "route": "git_duplex",
-   "git_blob": "4979b37c5994dfae43625f84a22997d1796bf9a5"
-  },
-  {
-   "home": "backups",
-   "name": "derivations.PRE_check_config_defaults_20261007T085320Z.yaml",
-   "class": "pre_image",
-   "bytes": 14020,
-   "mtime": "2026-10-07",
-   "route": "git_duplex",
-   "git_blob": "4979b37c5994dfae43625f84a22997d1796bf9a5"
-  },
-  {
-   "home": "backups",
-   "name": "derivations.PRE_check_config_defaults_20261007T095540Z.yaml",
-   "class": "pre_image",
-   "bytes": 14020,
-   "mtime": "2026-10-07",
-   "route": "git_duplex",
-   "git_blob": "4979b37c5994dfae43625f84a22997d1796bf9a5"
-  },
-  {
-   "home": "backups",
-   "name": "derivations.PRE_check_config_defaults_20261013T153932Z.yaml",
-   "class": "pre_image",
-   "bytes": 14900,
-   "mtime": "2026-10-13",
-   "route": "git_duplex",
-   "git_blob": "96b640beca31c2862220373fb52f5e6971e16ad6"
-  },
-  {
-   "home": "backups",
    "name": "derivations.PRE_d2661_20260926T190530Z.yaml",
    "class": "pre_image",
    "bytes": 8498,
@@ -8634,15 +4224,6 @@
   },
   {
    "home": "backups",
-   "name": "duplicate_adjudication.json.PRE_owner_marks_apply_20261014T170819Z",
-   "class": "pre_image",
-   "bytes": 27851,
-   "mtime": "2026-09-30",
-   "route": "git_duplex",
-   "git_blob": "2ffe03b93c1b220d340584f17c9a215064f3ed1d"
-  },
-  {
-   "home": "backups",
    "name": "duplicate_adjudication.json.PRE_owner_marks_apply_20261014T204521Z",
    "class": "pre_image",
    "bytes": 27852,
@@ -8658,33 +4239,6 @@
    "mtime": "2026-10-14",
    "route": "git_duplex",
    "git_blob": "da49dd28db213a3749958b7852fc591be04a182c"
-  },
-  {
-   "home": "backups",
-   "name": "duplicate_adjudication_review.csv.PRE_owner_marks_render_20261014T164517Z",
-   "class": "pre_image",
-   "bytes": 15301,
-   "mtime": "2026-10-14",
-   "route": "git_duplex",
-   "git_blob": "bcaf369d1c6bfaabc151d08de9c181b65dce7ed5"
-  },
-  {
-   "home": "backups",
-   "name": "duplicate_adjudication_review.csv.PRE_owner_marks_render_20261014T164652Z",
-   "class": "pre_image",
-   "bytes": 15301,
-   "mtime": "2026-10-14",
-   "route": "git_duplex",
-   "git_blob": "bcaf369d1c6bfaabc151d08de9c181b65dce7ed5"
-  },
-  {
-   "home": "backups",
-   "name": "duplicate_adjudication_review.csv.PRE_owner_marks_render_20261019T212412Z",
-   "class": "pre_image",
-   "bytes": 15735,
-   "mtime": "2026-10-14",
-   "route": "git_duplex",
-   "git_blob": "eb519d9c37a5e02b8b7530cd400d5f2852b4c6be"
   },
   {
    "home": "backups",
@@ -8904,60 +4458,6 @@
   },
   {
    "home": "backups",
-   "name": "session_plan_20260924.PRE_grant_census_paths_20261031T200758Z.yaml",
-   "class": "pre_image",
-   "bytes": 191876,
-   "mtime": "2026-10-31",
-   "route": "git_duplex",
-   "git_blob": "669a4a7d0773f5eb1199383523c18d6e6f4feb80"
-  },
-  {
-   "home": "backups",
-   "name": "session_plan_20260924.PRE_session_20261105c_research_doors_20261105T140025905000Z.yaml",
-   "class": "pre_image",
-   "bytes": 245773,
-   "mtime": "2026-11-05",
-   "route": "git_duplex",
-   "git_blob": "3db30fc4d3be9cd782d28d55a1889792d81b4b60"
-  },
-  {
-   "home": "backups",
-   "name": "session_plan_20260924.PRE_session_plan_entry42_20261031T165333Z.yaml",
-   "class": "pre_image",
-   "bytes": 186237,
-   "mtime": "2026-10-31",
-   "route": "git_duplex",
-   "git_blob": "f1e1837a084ad25caf1c01eb5d6e695eb6c97d2f"
-  },
-  {
-   "home": "backups",
-   "name": "session_plan_20260924.PRE_widen_d3356_20261106T181054389935Z.yaml",
-   "class": "pre_image",
-   "bytes": 250199,
-   "mtime": "2026-11-06",
-   "route": "git_duplex",
-   "git_blob": "4f69693056131a79e77604c6374783375f625c18"
-  },
-  {
-   "home": "backups",
-   "name": "session_plan_20260924.PRE_widen_d3357_20261106T184228319596Z.yaml",
-   "class": "pre_image",
-   "bytes": 240467,
-   "mtime": "2026-11-06",
-   "route": "git_duplex",
-   "git_blob": "52ccb8a64562b6278b1f40e9eaf9944697661cbf"
-  },
-  {
-   "home": "backups",
-   "name": "session_plan_20260924.PRE_widen_plan_3395_3396_20261108T220110492420Z.yaml",
-   "class": "pre_image",
-   "bytes": 257710,
-   "mtime": "2026-11-08",
-   "route": "git_duplex",
-   "git_blob": "676129875ac2ef945c4bf0fb672c4a5c220a3c18"
-  },
-  {
-   "home": "backups",
    "name": "session_plan_20260924.PRE_widen_plan_3395_3396_20261108T220120118625Z.yaml",
    "class": "pre_image",
    "bytes": 261443,
@@ -8973,96 +4473,6 @@
    "mtime": "2026-11-08",
    "route": "sole_copy",
    "git_blob": null
-  },
-  {
-   "home": "backups",
-   "name": "session_plan_20260924.PRE_widen_plan_3395_3396_20261108T222223238337Z.yaml",
-   "class": "pre_image",
-   "bytes": 263984,
-   "mtime": "2026-11-08",
-   "route": "git_duplex",
-   "git_blob": "f2fa131e5ff455a3502030d7fedb8c59a7b39968"
-  },
-  {
-   "home": "backups",
-   "name": "session_plan_20260924.PRE_widen_plan_3395_3396_20261108T231834412051Z.yaml",
-   "class": "pre_image",
-   "bytes": 265923,
-   "mtime": "2026-11-09",
-   "route": "git_duplex",
-   "git_blob": "c0ae785be7249779e239b1f3e72130acd5e297d0"
-  },
-  {
-   "home": "backups",
-   "name": "session_plan_20260924.PRE_widen_plan_3395_3396_20261109T093056138622Z.yaml",
-   "class": "pre_image",
-   "bytes": 267865,
-   "mtime": "2026-11-09",
-   "route": "git_duplex",
-   "git_blob": "64f87e58034fcf1f473252d75f11d113141e0167"
-  },
-  {
-   "home": "backups",
-   "name": "session_plan_20260924.PRE_widen_plan_3395_3396_20261109T101527599894Z.yaml",
-   "class": "pre_image",
-   "bytes": 269808,
-   "mtime": "2026-11-09",
-   "route": "git_duplex",
-   "git_blob": "5ef781f3a68452a908bee58b9443362a9e700c8e"
-  },
-  {
-   "home": "backups",
-   "name": "session_plan_20260924.PRE_widen_plan_3395_3396_20261109T142245399897Z.yaml",
-   "class": "pre_image",
-   "bytes": 274725,
-   "mtime": "2026-11-09",
-   "route": "git_duplex",
-   "git_blob": "41f87dc3f613d76338d63cbcc7d59297afb4d354"
-  },
-  {
-   "home": "backups",
-   "name": "session_plan_20260924.PRE_widen_plan_3395_3396_20261109T143609411003Z.yaml",
-   "class": "pre_image",
-   "bytes": 277546,
-   "mtime": "2026-11-09",
-   "route": "git_duplex",
-   "git_blob": "68b1ac0c047818543e9273d3d4a57b751b4288d0"
-  },
-  {
-   "home": "backups",
-   "name": "session_plan_20260924.PRE_widen_plan_3395_3396_20261109T144617276968Z.yaml",
-   "class": "pre_image",
-   "bytes": 280013,
-   "mtime": "2026-11-09",
-   "route": "git_duplex",
-   "git_blob": "03b2d217afce804e18c3e221b8c7741f917bc74d"
-  },
-  {
-   "home": "backups",
-   "name": "session_plan_20260924.PRE_widen_plan_3395_3396_20261109T145359989914Z.yaml",
-   "class": "pre_image",
-   "bytes": 282266,
-   "mtime": "2026-11-09",
-   "route": "git_duplex",
-   "git_blob": "a3cc39eae68dddc0fca2bfb3adc793888f7b9248"
-  },
-  {
-   "home": "backups",
-   "name": "session_plan_20260924.PRE_widen_plan_3395_3396_20261109T154749615671Z.yaml",
-   "class": "pre_image",
-   "bytes": 283930,
-   "mtime": "2026-11-09",
-   "route": "git_duplex",
-   "git_blob": "feb8f92f4110ad87578cf2d80751c1cf620e63df"
-  },
-  {
-   "home": "backups",
-   "name": "session_plan_20260924.PRE_widen_plan_3395_3396_20261109T160703530951Z.yaml",
-   "class": "pre_image",
-   "bytes": 285873,
-   "mtime": "2026-11-09",
-   "route": "git_duplex",
-   "git_blob": "8c1b146c82874d9d2ab471717d1283f829590233"
   },
   {
    "home": "backups",
@@ -9120,15 +4530,6 @@
   },
   {
    "home": "backups",
-   "name": "silent_repair.PRE_20261028_D-3216_repin_20261028T111126Z.yaml",
-   "class": "pre_image",
-   "bytes": 13233,
-   "mtime": "2026-10-28",
-   "route": "git_duplex",
-   "git_blob": "ad608296d0b63376b628054c46db4fd548c708b4"
-  },
-  {
-   "home": "backups",
    "name": "silent_repair.PRE_d2661_20260926T190530Z.yaml",
    "class": "pre_image",
    "bytes": 6209,
@@ -9183,15 +4584,6 @@
   },
   {
    "home": "backups",
-   "name": "store_columns.PRE_check_store_columns_20261007T085616Z.yaml",
-   "class": "pre_image",
-   "bytes": 16394,
-   "mtime": "2026-10-07",
-   "route": "git_duplex",
-   "git_blob": "42932d29fb9e9350d3cd4a916e1cc411c314dcae"
-  },
-  {
-   "home": "backups",
    "name": "store_columns.PRE_check_store_columns_20261007T120407Z.yaml",
    "class": "pre_image",
    "bytes": 16651,
@@ -9228,15 +4620,6 @@
   },
   {
    "home": "backups",
-   "name": "store_columns.PRE_check_store_columns_20261012T184514Z.yaml",
-   "class": "pre_image",
-   "bytes": 26407,
-   "mtime": "2026-10-12",
-   "route": "git_duplex",
-   "git_blob": "b68a0cfe964be51ddd726a9740db0d917241686e"
-  },
-  {
-   "home": "backups",
    "name": "store_columns.PRE_check_store_columns_20261012T191035Z.yaml",
    "class": "pre_image",
    "bytes": 26407,
@@ -9255,132 +4638,6 @@
   },
   {
    "home": "backups",
-   "name": "store_columns.PRE_check_store_columns_20261012T203632Z.yaml",
-   "class": "pre_image",
-   "bytes": 27330,
-   "mtime": "2026-10-12",
-   "route": "git_duplex",
-   "git_blob": "153966a46c9712f430af8bb02fa44b7959ea2c31"
-  },
-  {
-   "home": "backups",
-   "name": "store_columns.PRE_check_store_columns_20261012T211839Z.yaml",
-   "class": "pre_image",
-   "bytes": 27330,
-   "mtime": "2026-10-12",
-   "route": "git_duplex",
-   "git_blob": "a269733d70a5cffba1e7993b997dd603de8b90c4"
-  },
-  {
-   "home": "backups",
-   "name": "store_columns.PRE_check_store_columns_20261013T184050Z.yaml",
-   "class": "pre_image",
-   "bytes": 27333,
-   "mtime": "2026-10-13",
-   "route": "git_duplex",
-   "git_blob": "434d0ce518601e7f8028ab733a200948378a064e"
-  },
-  {
-   "home": "backups",
-   "name": "store_columns.PRE_check_store_columns_20261021T120930Z.yaml",
-   "class": "pre_image",
-   "bytes": 27853,
-   "mtime": "2026-10-21",
-   "route": "git_duplex",
-   "git_blob": "ed28165aad2b2a69433970a145326dbe8ea7ff20"
-  },
-  {
-   "home": "backups",
-   "name": "store_columns.PRE_check_store_columns_20261021T192307Z.yaml",
-   "class": "pre_image",
-   "bytes": 27982,
-   "mtime": "2026-10-21",
-   "route": "git_duplex",
-   "git_blob": "5812fb9775e546f54f732caba7f876f83f71bc49"
-  },
-  {
-   "home": "backups",
-   "name": "store_columns.PRE_check_store_columns_20261023T150329Z.yaml",
-   "class": "pre_image",
-   "bytes": 27982,
-   "mtime": "2026-10-23",
-   "route": "git_duplex",
-   "git_blob": "7eb610a5af9de2502eda0bc9c8ead889594c9367"
-  },
-  {
-   "home": "backups",
-   "name": "store_columns.PRE_check_store_columns_20261023T152033Z.yaml",
-   "class": "pre_image",
-   "bytes": 27982,
-   "mtime": "2026-10-23",
-   "route": "git_duplex",
-   "git_blob": "255a9ae382f0a1dd1bc55bf98d02c7fcc9c75ed2"
-  },
-  {
-   "home": "backups",
-   "name": "store_columns.PRE_check_store_columns_20261023T153258Z.yaml",
-   "class": "pre_image",
-   "bytes": 27982,
-   "mtime": "2026-10-23",
-   "route": "git_duplex",
-   "git_blob": "6ebc9809c0706c32ffa2c7a1c998e010418869de"
-  },
-  {
-   "home": "backups",
-   "name": "store_columns.PRE_check_store_columns_20261023T164507Z.yaml",
-   "class": "pre_image",
-   "bytes": 27982,
-   "mtime": "2026-10-23",
-   "route": "git_duplex",
-   "git_blob": "4daa01c8ddf4820f94344cc1950f81ed6d2855c2"
-  },
-  {
-   "home": "backups",
-   "name": "store_columns.PRE_check_store_columns_20261023T165607Z.yaml",
-   "class": "pre_image",
-   "bytes": 27982,
-   "mtime": "2026-10-23",
-   "route": "git_duplex",
-   "git_blob": "da403f732825b8e2156f15d694376aab2ea14d8f"
-  },
-  {
-   "home": "backups",
-   "name": "store_columns.PRE_check_store_columns_20261023T172238Z.yaml",
-   "class": "pre_image",
-   "bytes": 27982,
-   "mtime": "2026-10-23",
-   "route": "git_duplex",
-   "git_blob": "deb680f7b79a948d49738cfda546350ab4cba392"
-  },
-  {
-   "home": "backups",
-   "name": "store_columns.PRE_check_store_columns_20261023T180430Z.yaml",
-   "class": "pre_image",
-   "bytes": 27984,
-   "mtime": "2026-10-23",
-   "route": "git_duplex",
-   "git_blob": "a37a8db0b9e1a4de7ca7d17b65e785c664fdd5db"
-  },
-  {
-   "home": "backups",
-   "name": "store_columns.PRE_check_store_columns_20261024T120757Z.yaml",
-   "class": "pre_image",
-   "bytes": 27984,
-   "mtime": "2026-10-24",
-   "route": "git_duplex",
-   "git_blob": "07977b999471ef8a8b128406eb9e8eb3e43515b4"
-  },
-  {
-   "home": "backups",
-   "name": "store_columns.PRE_check_store_columns_20261024T141254Z.yaml",
-   "class": "pre_image",
-   "bytes": 28034,
-   "mtime": "2026-10-24",
-   "route": "git_duplex",
-   "git_blob": "5f0ef1d7b1577813616a3fbf320dbbcefdf3e49e"
-  },
-  {
-   "home": "backups",
    "name": "store_columns.PRE_check_store_columns_20261024T145840Z.yaml",
    "class": "pre_image",
    "bytes": 29831,
@@ -9396,24 +4653,6 @@
    "mtime": "2026-10-24",
    "route": "sole_copy",
    "git_blob": null
-  },
-  {
-   "home": "backups",
-   "name": "store_columns.PRE_check_store_columns_20261111T135045133399Z.yaml",
-   "class": "pre_image",
-   "bytes": 29613,
-   "mtime": "2026-11-11",
-   "route": "git_duplex",
-   "git_blob": "573601995d25a545cfb7d4691d8a0b2f6e279154"
-  },
-  {
-   "home": "backups",
-   "name": "store_columns.PRE_check_store_columns_20261111T161217244250Z.yaml",
-   "class": "pre_image",
-   "bytes": 29617,
-   "mtime": "2026-11-11",
-   "route": "git_duplex",
-   "git_blob": "b6a86dd7b1534f3c99dde122d69dd0de769d7f99"
   },
   {
    "home": "backups",
@@ -9459,51 +4698,6 @@
    "mtime": "2026-11-09",
    "route": "sole_copy",
    "git_blob": null
-  },
-  {
-   "home": "backups",
-   "name": "task_register.PRE_close_T221_20261102_20261102T125404Z.yaml",
-   "class": "pre_image",
-   "bytes": 342331,
-   "mtime": "2026-11-02",
-   "route": "git_duplex",
-   "git_blob": "5af6ac234256913ebcba0b82ec5e7d413cddfa18"
-  },
-  {
-   "home": "backups",
-   "name": "task_register.PRE_close_T221_20261102_20261102T125416Z.yaml",
-   "class": "pre_image",
-   "bytes": 342331,
-   "mtime": "2026-11-02",
-   "route": "git_duplex",
-   "git_blob": "5af6ac234256913ebcba0b82ec5e7d413cddfa18"
-  },
-  {
-   "home": "backups",
-   "name": "task_register.PRE_date_task_evidence_20261031_20261031T165224Z.yaml",
-   "class": "pre_image",
-   "bytes": 338819,
-   "mtime": "2026-10-31",
-   "route": "git_duplex",
-   "git_blob": "a8bd662f75be150b1358b3ba0fa95c28a294d7f8"
-  },
-  {
-   "home": "backups",
-   "name": "task_register.PRE_mint_T319_20261102_20261102T112641Z.yaml",
-   "class": "pre_image",
-   "bytes": 338207,
-   "mtime": "2026-11-02",
-   "route": "git_duplex",
-   "git_blob": "15729d365343d1840f272300796512aaf9d2fd1b"
-  },
-  {
-   "home": "backups",
-   "name": "task_register.PRE_mint_T320_20261102_20261102T120723Z.yaml",
-   "class": "pre_image",
-   "bytes": 340119,
-   "mtime": "2026-11-02",
-   "route": "git_duplex",
-   "git_blob": "7833ca2a2de81ec77975fba7d7b7e1bb8e4b6f0e"
   },
   {
    "home": "backups",
@@ -9597,24 +4791,6 @@
   },
   {
    "home": "backups",
-   "name": "work_identity_collapse_review_20261014.csv.PRE_owner_marks_apply_20261014T170819Z",
-   "class": "pre_image",
-   "bytes": 31730,
-   "mtime": "2026-10-14",
-   "route": "git_duplex",
-   "git_blob": "e593fee6254afc12301b11f81d177e25dc5512c9"
-  },
-  {
-   "home": "backups",
-   "name": "work_identity_collapse_review_20261014.csv.PRE_owner_marks_apply_20261014T204521Z",
-   "class": "pre_image",
-   "bytes": 32911,
-   "mtime": "2026-10-14",
-   "route": "git_duplex",
-   "git_blob": "3fab7ba5f4933ed9da580c3e4f2cdb4bb47473d2"
-  },
-  {
-   "home": "backups",
    "name": "work_identity_collapse_review_20261014.csv.PRE_owner_marks_apply_20261019T212415Z",
    "class": "pre_image",
    "bytes": 30410,
@@ -9624,30 +4800,12 @@
   },
   {
    "home": "backups",
-   "name": "work_identity_collapse_review_20261014.csv.PRE_owner_marks_render_20261014T164307Z",
-   "class": "pre_image",
-   "bytes": 19385,
-   "mtime": "2026-10-14",
-   "route": "git_duplex",
-   "git_blob": "d43803f3a4682ea8a7ae86210e759bf3847cba37"
-  },
-  {
-   "home": "backups",
    "name": "work_identity_collapse_review_20261014.csv.PRE_owner_marks_render_20261014T164517Z",
    "class": "pre_image",
    "bytes": 26259,
    "mtime": "2026-10-14",
    "route": "sole_copy",
    "git_blob": null
-  },
-  {
-   "home": "backups",
-   "name": "work_identity_collapse_review_20261014.csv.PRE_owner_marks_render_20261014T164652Z",
-   "class": "pre_image",
-   "bytes": 19385,
-   "mtime": "2026-10-14",
-   "route": "git_duplex",
-   "git_blob": "d43803f3a4682ea8a7ae86210e759bf3847cba37"
   },
   {
    "home": "backups",
@@ -14052,6 +9210,15 @@
   },
   {
    "home": "temp",
+   "name": "close_1402_1403.py",
+   "class": "scratch",
+   "bytes": 8768,
+   "mtime": "2026-11-11",
+   "route": "regenerable",
+   "git_blob": null
+  },
+  {
+   "home": "temp",
    "name": "close_T221_20261102.py",
    "class": "scratch",
    "bytes": 5285,
@@ -15198,6 +10365,15 @@
    "name": "d3444.yaml",
    "class": "scratch",
    "bytes": 4905,
+   "mtime": "2026-11-11",
+   "route": "regenerable",
+   "git_blob": null
+  },
+  {
+   "home": "temp",
+   "name": "d3445.yaml",
+   "class": "scratch",
+   "bytes": 6739,
    "mtime": "2026-11-11",
    "route": "regenerable",
    "git_blob": null
@@ -16491,6 +11667,15 @@
   },
   {
    "home": "temp",
+   "name": "ladder_81f2c202.log",
+   "class": "scratch",
+   "bytes": 138774,
+   "mtime": "2026-11-11",
+   "route": "regenerable",
+   "git_blob": null
+  },
+  {
+   "home": "temp",
    "name": "ladder_after_D3439.log",
    "class": "scratch",
    "bytes": 412545,
@@ -16691,7 +11876,7 @@
    "home": "temp",
    "name": "ladder_receipt.json",
    "class": "scratch",
-   "bytes": 95175,
+   "bytes": 643,
    "mtime": "2026-11-11",
    "route": "cited",
    "git_blob": null
@@ -17490,6 +12675,15 @@
   },
   {
    "home": "temp",
+   "name": "msg_BA.txt",
+   "class": "scratch",
+   "bytes": 3413,
+   "mtime": "2026-11-11",
+   "route": "regenerable",
+   "git_blob": null
+  },
+  {
+   "home": "temp",
    "name": "msg_C.txt",
    "class": "scratch",
    "bytes": 3515,
@@ -18228,6 +13422,15 @@
   },
   {
    "home": "temp",
+   "name": "narrative_d3445.md",
+   "class": "scratch",
+   "bytes": 4438,
+   "mtime": "2026-11-11",
+   "route": "regenerable",
+   "git_blob": null
+  },
+  {
+   "home": "temp",
    "name": "niah_probe.txt",
    "class": "scratch",
    "bytes": 118,
@@ -18312,6 +13515,24 @@
    "name": "patch_admission.py",
    "class": "scratch",
    "bytes": 5955,
+   "mtime": "2026-11-11",
+   "route": "regenerable",
+   "git_blob": null
+  },
+  {
+   "home": "temp",
+   "name": "patch_apply_reclaim_faults.py",
+   "class": "scratch",
+   "bytes": 10611,
+   "mtime": "2026-11-11",
+   "route": "regenerable",
+   "git_blob": null
+  },
+  {
+   "home": "temp",
+   "name": "patch_reclaim_faults.py",
+   "class": "scratch",
+   "bytes": 12150,
    "mtime": "2026-11-11",
    "route": "regenerable",
    "git_blob": null
@@ -19578,6 +14799,15 @@
   },
   {
    "home": "temp",
+   "name": "reclaim_apply_20261111.log",
+   "class": "scratch",
+   "bytes": 600271,
+   "mtime": "2026-11-11",
+   "route": "regenerable",
+   "git_blob": null
+  },
+  {
+   "home": "temp",
    "name": "record_five_verdicts.py",
    "class": "scratch",
    "bytes": 5954,
@@ -19781,6 +15011,15 @@
    "bytes": 4067,
    "mtime": "2026-10-31",
    "route": "cited",
+   "git_blob": null
+  },
+  {
+   "home": "temp",
+   "name": "rotation_names.txt",
+   "class": "scratch",
+   "bytes": 36176,
+   "mtime": "2026-11-11",
+   "route": "regenerable",
    "git_blob": null
   },
   {
@@ -21072,6 +16311,15 @@
   },
   {
    "home": "temp",
+   "name": "t376.yaml",
+   "class": "scratch",
+   "bytes": 3209,
+   "mtime": "2026-11-11",
+   "route": "regenerable",
+   "git_blob": null
+  },
+  {
+   "home": "temp",
    "name": "t_bug1359.py",
    "class": "scratch",
    "bytes": 798,
@@ -21326,7 +16574,7 @@
    "home": "__pycache__",
    "name": "__pycache__",
    "class": "bytecode",
-   "bytes": 2714647,
+   "bytes": 2720635,
    "mtime": "2026-11-11",
    "route": "regenerable",
    "git_blob": null

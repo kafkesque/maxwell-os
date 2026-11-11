@@ -8,9 +8,9 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1541 decisions (census stamp 5cf43d2b2d992346, 2026-11-11) · 1246 bugs (306 open / 938 closed / 2 held; highest OPEN = BUG-1400) · 74 open tasks (MUST 12 / SHOULD 56 / WORTH 6; OWNER-moved 0, pipeline-moved 74; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1542 decisions (census stamp 70c397f23f61cc6f, 2026-11-11) · 1248 bugs (306 open / 940 closed / 2 held; highest OPEN = BUG-1400) · 74 open tasks (MUST 12 / SHOULD 56 / WORTH 6; OWNER-moved 0, pipeline-moved 74; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1541 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 805 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1541, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1542 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 806 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1542, D-2987/BUG-765)
 >
 > Open BUGS by severity (population = the census's 306 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 74 · 🟨 MED 169 · 🟩 LOW 48 · UNLABELLED 0 (BUG-757) of 306 open.
 >
@@ -43128,3 +43128,47 @@ NOT DONE: the route. The bug stays OPEN until it exists.
 - **No owner act is owed.** Nothing is deleted, nothing is renamed, both spellings stay on disk, and the first
   conversion of each byte-set will record which spelling carried it. If the owner later wants one spelling retired,
   that is a separate, receipted act with its own word — and it is not on the critical path to the corpus.
+
+
+## BUG-1404 (MED, FIXED 2026-11-11) — THE KEEP-RULE ORDERED THE ROTATION BY THE LABEL, NOT BY THE STATE: 16 of 18 subjects kept a pre-image OLDER than one they rotated, so the rollback set was weaker than the policy promised
+
+- **Where.** `scripts/reclaim_audit.py::rotation_targets` — the ONE home of "keep the newest N per subject", added
+  the same day by D-3445 so the recommender and the act could not drift apart.
+- **The defect.** The surplus was computed as `sorted(g, key=lambda x: x["name"], reverse=True)[keep_n:]`. A
+  pre-image's name is `<subject>.PRE_<label>_<timestamp>`, so the LABEL is compared BEFORE the timestamp:
+  `decisions.PRE_a_20260101…` outranks `decisions.PRE_z_20251231…`, and "the newest two" were chosen by spelling.
+- **MEASURED 2026-11-11 on the 541 rows the first live rotation removed**, by comparing the last timestamp in each
+  name against the two that survived: **16 of 18 subjects with both a rotated and a kept row had a rotated state
+  NEWER than a kept one** (e.g. `decisions`: a 2026-11-11T184838 state rotated while a 2026-09-26T185520 state was
+  kept; `buglog`: a 2026-11-19 state rotated against a 2026-10-27 keep). **No bytes were lost** — every rotated row
+  carried a `git_blob` proved present and reachable, and three were re-read from the object store to prove the
+  recovery path — but the IN-PLACE rollback set was not the one `config/retention.yaml` promises.
+- **Fix, with both directions controlled.** The key is now `(_state_stamp(name), name)`, where `_state_stamp` reads
+  the LAST whole 14-digit state in the name (`(?<!\d)(\d{8})(?:T|_)(\d{6})(?!\d)`) and returns "" when the name
+  carries none, so an unparseable pre-image never sorts as the newest. Controls: two pre-images of one subject
+  whose labels sort the other way round — the newest two must survive whatever the labels spell — and a name whose
+  first eight digits run into the next six must not produce a fragment stamp (the first pattern did exactly that,
+  and the selftest caught it).
+- **The class self-corrected and was re-run.** After the fix the audit read 3 surplus rows of 78 (the stale keeps
+  the old ordering had preserved); `python3 scripts/apply_reclaim.py --apply` rotated 3 of 3, rc 0. The corrected
+  rule therefore converges: a wrong keep becomes surplus and leaves on the next pass.
+- **R5.** `scripts/reclaim_audit.py` APPROVE at sha256_16=655ff71a2c9e6a06, 21/21 controls.
+
+
+## BUG-1405 (LOW, FIXED 2026-11-11) — ONE RECEIPT PER BATCH AND ONE FILE PER DAY CANNOT BOTH BE TRUE: a 3-row re-run overwrote a receipt holding 541 recovery paths
+
+- **Where.** `scripts/apply_reclaim.py::main` wrote `governance/evidence/reclaim_applied_<date>.json` while its own
+  docstring promised "ONE receipt per batch" (D-3445).
+- **MEASURED 2026-11-11, in the same sitting that created it.** Minutes after the 541-row rotation, the corrected
+  keep-order (BUG-1404) was re-run on 3 rows; the second batch wrote to the same day's path and replaced a receipt
+  holding **541 recovery paths** with one holding **3**. The 541 survived only because the earlier version had
+  already been committed, i.e. the record was saved by the commit rail and not by the design.
+- **Why it matters more here than elsewhere.** This receipt IS the recovery record: it holds, per row, the path and
+  the `git_blob` that was proved present AND reachable. A batch that overwrites a batch turns a reversible act into
+  an archaeological one, and it does so silently, because both files parse.
+- **Fix.** `_batch_receipt_path()` names the BATCH (`reclaim_applied_<YYYYMMDD>T<HHMMSS>.json`) and disambiguates a
+  same-second collision instead of overwriting — the same rule the deletion vault already applies to its own backup
+  directories. Control, both directions: three batches stamped into the same second must produce three distinct
+  paths. The 541-row receipt was restored from its committed bytes at its original path, and the 3-row batch kept
+  its own name.
+- **R5.** `scripts/apply_reclaim.py` APPROVE at sha256_16=2a817b23d541b094, 20/20 controls.

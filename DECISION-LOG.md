@@ -13,9 +13,9 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1541 decisions (census stamp 5cf43d2b2d992346, 2026-11-11) · 1246 bugs (306 open / 938 closed / 2 held; highest OPEN = BUG-1400) · 74 open tasks (MUST 12 / SHOULD 56 / WORTH 6; OWNER-moved 0, pipeline-moved 74; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1542 decisions (census stamp 70c397f23f61cc6f, 2026-11-11) · 1248 bugs (306 open / 940 closed / 2 held; highest OPEN = BUG-1400) · 74 open tasks (MUST 12 / SHOULD 56 / WORTH 6; OWNER-moved 0, pipeline-moved 74; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1541 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 805 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1541, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1542 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 806 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1542, D-2987/BUG-765)
 >
 > Open BUGS by severity (population = the census's 306 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 74 · 🟨 MED 169 · 🟩 LOW 48 · UNLABELLED 0 (BUG-757) of 306 open.
 >
@@ -12526,3 +12526,63 @@ names any of the 541.
   already holds — remains DECLARED, GATED, NOT LANDED. `backups/` will refill at roughly 1.8 MB per governance
   write, and this act will have to be re-run. Named here so that the refill is not later mistaken for a
   regression, and so the next act has a target.
+# D-3446 — a rule's order is part of the rule
+
+Two defects in the instruments D-3445 created the same day, both found by an adversarial read of that act rather
+than by a failure in the field, and neither of them lost a byte. That is exactly the condition under which this
+class survives: a wrong keep produces no error, no missing file and no failing rail — it produces a rollback set
+that is quietly weaker than the policy declares, discovered only if someone tries to roll back.
+
+## 1. The surplus was ordered by the LABEL, not by the STATE (BUG-1404)
+
+`rotation_targets()` sorted on the whole name. A pre-image is named `<subject>.PRE_<label>_<timestamp>`, so the
+label is compared **before** the timestamp and "the newest two" were chosen by spelling.
+
+Measured against the first live rotation, by comparing the last timestamp in each surviving name with the ones
+that were removed:
+
+| subject (example) | rotated although newer than a keep |
+| --- | --- |
+| `decisions` | 2026-11-11T184838 rotated, 2026-09-26T185520 kept |
+| `buglog` | 2026-11-09T164818 rotated, 2026-10-27T164435 kept |
+| … | **16 of 18 subjects** with both a rotated and a kept row |
+
+No bytes were lost — every rotated row carried a `git_blob` proved present *and* reachable, and three were re-read
+from the object store to prove the recovery path — but the in-place rollback set was not the one
+`config/retention.yaml` promises. The key is now the **last whole 14-digit state** in the name, with the name as
+tie-break, and a name carrying no state sorts *below* every stamped name rather than reading as the newest. A
+keep-rule of `0` now refuses instead of making every pre-image surplus.
+
+The two controls added are the first in that file whose fixture is deliberately inconvenient: the newest state
+carries the alphabetically smallest label. Every earlier fixture name was uniform, which is why 21 controls could
+pass while the order was wrong.
+
+## 2. A receipt named the DAY, so a second batch overwrote the first (BUG-1405)
+
+`reclaim_applied_<date>.json` made "one receipt per batch" and "one file per day" both true — until the second
+batch. Minutes after the 541-row rotation, the corrected keep-order was re-run on 3 rows and the day's file went
+from **541 recovery paths to 3**. The 541 survived only because the earlier version had already been committed: the
+record was saved by the commit rail, not by the design.
+
+This receipt *is* the recovery record — path and `git_blob` per row, the blob proved present and reachable. A
+batch that overwrites a batch turns a reversible act into an archaeological one, silently, because both files
+parse. The name now carries the batch (`reclaim_applied_<YYYYMMDD>T<HHMMSS>.json`) and disambiguates a same-second
+collision instead of overwriting — the rule the deletion vault already applies to its own backup directories.
+
+## What else the same read closed
+
+* a receipt carrying `faults` is **not a licence** — the audit exits 1 when a declared home or citation surface
+  cannot be read, and rows computed against a blinded CITED class are exactly the ones that route evidence toward
+  rotation;
+* `licence_for()` no longer turns a `None` `git_blob` into the truthy string `"None"` — the `regenerable` route had
+  been refusing 100% of its rows under a reason sentence claiming a git licence for bytes that have none;
+* `state_after()` refuses to call a row *rotated* unless the entry is **gone**: the door's own cancel path exits 0
+  ("Cancelled. Nothing was deleted"), so a zero is a verdict about the door's contract, not about the disk;
+* one malformed row can no longer abort a batch after N deletions, and a receipt that cannot be written now says
+  so instead of exiting quietly.
+
+## What this does not do
+
+The **bleed** is untouched (T-376): the writer still copies a pre-state whose bytes git already holds. Three
+pre-images created by this sitting's own governance writes were rotated by this correction — the defect
+reproducing itself inside the session that fixed its consequences.

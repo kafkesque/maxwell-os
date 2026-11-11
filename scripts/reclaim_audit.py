@@ -27,7 +27,7 @@ WHAT IT REFUSES TO DO.
 Usage:
     python3 scripts/reclaim_audit.py                 # the table, and the proposal text
     python3 scripts/reclaim_audit.py --receipt       # also write governance/evidence/reclaim_audit_<date>.json
-    python3 scripts/reclaim_audit.py --selftest      # 12 known answers over SYNTHETIC entries, no filesystem
+    python3 scripts/reclaim_audit.py --selftest      # 21 known answers over SYNTHETIC entries, no filesystem
 
 EXIT: 0 the audit ran | 1 a fault (an unreadable config, a home that does not exist) | 2 the config is unusable.
 """
@@ -36,6 +36,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import shutil
 import subprocess
 import sys
@@ -113,17 +114,32 @@ def _decode_surface(rel: str, raw: bytes) -> str:
                          f"route (C16/BUG-511)") from exc
 
 
-def _cited_names(cfg: dict) -> str:
-    """The CONCATENATED text of every declared citation surface. One read, then substring tests."""
+def _cited_names(cfg: dict) -> tuple[str, list[str]]:
+    """(the CONCATENATED text of every declared citation surface, the FAULTS) - one read, then substring tests.
+
+    A DECLARED SURFACE THAT CANNOT BE READ IS A FAULT, NOT A GAP (D-3445). The first version skipped an absent or
+    unreadable surface with `continue`, and the consequence is the worst direction this file can fail in: the CITED
+    class is computed by substring test against this blob, so an unreadable register EMPTIES it, and every entry
+    that register names routes to `git_duplex` and becomes rotatable - i.e. a permissions change or a rename would
+    silently convert EVIDENCE into a rotation candidate, with the audit still exiting 0. The same file already
+    refuses a mere ENCODING error loudly (`_decode_surface`); the asymmetry was the tell.
+    """
     blob: list[str] = []
+    faults: list[str] = []
     for rel in cfg["citation_surfaces"]:
         p = ROOT / rel
-        if p.is_file():
-            try:
-                blob.append(_decode_surface(rel, p.read_bytes()))
-            except OSError:
-                continue
-    return "\n".join(blob)
+        if not p.is_file():
+            faults.append(
+                f"{rel}: declared as a citation surface and ABSENT - the CITED class is computed against these "
+                "files, so a missing one silently makes the entries it names look rotatable (D-3445)"
+            )
+            continue
+        try:
+            blob.append(_decode_surface(rel, p.read_bytes()))
+        except OSError as exc:
+            faults.append(f"{rel}: declared as a citation surface and UNREADABLE ({exc}) - the CITED class cannot "
+                          "be computed, so no entry may be routed as if it had been (D-3445)")
+    return "\n".join(blob), faults
 
 
 def _tracked_basenames() -> set[str]:
@@ -363,7 +379,18 @@ def audit(cfg: dict, cited_blob: str, tracked: set[str]) -> dict:
         #: ONE batched reading of the object store for this home's rotation candidates, so the class's premise is
         #: measured per byte instead of asserted per name (D-3444). Only rotate-candidates are hashed: a route that
         #: does not claim git redundancy has no reason to look.
-        git_ok = _git_holds([e for e, c in plan if c["route"] == ROUTE_ROTATE])
+        candidates = [e for e, c in plan if c["route"] == ROUTE_ROTATE]
+        git_ok = _git_holds(candidates)
+        if candidates and not git_ok:
+            #: AN UNREADABLE OBJECT STORE MUST NOT READ AS A MEASURED ZERO. `_git_holds` returns {} when git cannot
+            #: answer for every input (fail-closed, so every row downgrades to owner word), and the proposal would
+            #: then print "ROTATE: 0 of 0" - indistinguishable from "nothing is rotatable". The direction is safe
+            #: and the REPORT is a lie, which is the half that teaches a reader to trust a silence (D-3445).
+            faults.append(
+                f"{home['path']}: {len(candidates)} git-duplex candidate(s) but git answered NOTHING for their "
+                "bytes - the object store is unreadable or the batch was refused, so every one of them has been "
+                "downgraded to owner word and NO rotation can be proposed"
+            )
         for entry, cls in plan:
             rel = _rel(entry)
             route = classify(entry.name, cls["route"], cited_blob, tracked, rel in git_ok)
@@ -475,6 +502,27 @@ def summarise(rows: list[dict]) -> dict[str, dict[str, int]]:
     return out
 
 
+#: The LAST timestamp a pre-image name carries, as a sortable string. Declared here rather than inline so the
+#: control can name the exact shape it claims.
+STATE_STAMP_RE = re.compile(r"(?<!\d)(\d{8})(?:T|_)(\d{6})(?!\d)")
+
+
+def _state_stamp(name: str) -> str:
+    r"""The state a pre-image name pins, as `YYYYMMDDHHMMSS` - or "" when the name carries no timestamp.
+
+    THE BOUNDARIES ARE LOAD-BEARING: a first draft used `(\d{8})[T_]?(\d{6})`, which matched the FIRST eight
+    digits of `20260101_20260101T000000Z` against the following six (`202601`), so the last match was a fragment
+    and the order it produced was arbitrary - the same class of bug as sorting on the label, one layer down. The
+    lookahead/lookbehind force a whole 14-digit state with a real separator.
+
+    A name may carry SEVERAL timestamps (an act's own stamp and the sitting's); the LAST one is the moment the
+    bytes were taken, which is what "newest" means. A name with none sorts BELOW every stamped name, so an
+    unparseable pre-image is never mistaken for the newest state.
+    """
+    found = STATE_STAMP_RE.findall(name or "")
+    return "".join(found[-1]) if found else ""
+
+
 def rotation_targets(rows: list[dict], keep: dict) -> list[dict]:
     """The git-duplex entries the declared keep-rule leaves surplus - the ONE home of that computation.
 
@@ -487,9 +535,25 @@ def rotation_targets(rows: list[dict], keep: dict) -> list[dict]:
 
     The grouping key is the SUBJECT (the name before `.PRE_`), because "newest per name" is about the file the
     pre-images are pre-images OF, never about the pre-image's own timestamped name.
+
+    ORDERED BY THE STATE, NOT BY THE LABEL (D-3445, MEASURED 2026-11-11). The first version sorted on the WHOLE
+    name, and a pre-image name is `<subject>.PRE_<label>_<timestamp>`: the LABEL sorts BEFORE the timestamp, so
+    `decisions.PRE_a_20260101` outranks `decisions.PRE_z_20251231` and "the newest two" were chosen by the label's
+    spelling. Measured on the 541 rows the first live rotation removed: **16 of 18 subjects kept a state OLDER
+    than one they rotated** - no bytes were lost (every row was git-reachable), but the in-place rollback set was
+    weaker than the policy promised. The key is now the LAST timestamp in the name, with the name as the
+    tie-break, so two states of the same second keep a total order.
     """
     rot = [r for r in rows if r["route"] == ROUTE_ROTATE]
     keep_n = int((keep.get(ROUTE_ROTATE) or {}).get("keep_newest_per_name", 0))
+    if keep_n < 1:
+        #: A ZERO HERE DELETES THE NEWEST STATE OF EVERY SUBJECT, and `_load_cfg` only proves the KEY `keep`
+        #: exists - so a one-line config edit could turn this into "rotate everything" with no fault anywhere.
+        raise SystemExit(
+            f"FATAL: keep.git_duplex.keep_newest_per_name is {keep_n!r} - a keep-rule of zero makes EVERY "
+            "pre-image surplus, including the newest state of every subject. Refusing to compute a surplus "
+            "against a rule that keeps nothing (D-3445)"
+        )
     groups: dict[str, list[dict]] = {}
     for r in rot:
         groups.setdefault(r["name"].split(".PRE_")[0], []).append(r)
@@ -497,7 +561,7 @@ def rotation_targets(rows: list[dict], keep: dict) -> list[dict]:
         r
         for g in groups.values()
         if len(g) > keep_n
-        for r in sorted(g, key=lambda x: x["name"], reverse=True)[keep_n:]
+        for r in sorted(g, key=lambda x: (_state_stamp(x["name"]), x["name"]), reverse=True)[keep_n:]
     ]
 
 
@@ -534,7 +598,7 @@ def proposal(rows: list[dict], keep: dict) -> list[str]:
 
 
 def selftest() -> int:
-    """Seventeen known answers over synthetic entries: no filesystem, no git, no model call."""
+    """Twenty-one known answers over synthetic entries: no filesystem, no git, no model call."""
     tracked = {"decisions.yaml", "buglog.md"}
     blob = "\n".join(
         [
@@ -641,6 +705,41 @@ def selftest() -> int:
         }
         for i in range(5)
     ]
+    #: THE KEEP ORDER IS BY STATE, NOT BY LABEL (D-3445). Two pre-images of ONE subject whose LABELS sort the
+    #: other way round: the newest two must survive, and a control that merely counted would pass on the bug.
+    mixed = [
+        {"home": "backups", "name": "x.PRE_a_20260101_20260101T000000Z.yaml", "route": ROUTE_ROTATE,
+         "bytes": 1, "class": "pre_image", "mtime": "2026-01-01"},
+        {"home": "backups", "name": "x.PRE_z_20251231_20251231T000000Z.yaml", "route": ROUTE_ROTATE,
+         "bytes": 1, "class": "pre_image", "mtime": "2025-12-31"},
+        {"home": "backups", "name": "x.PRE_b_20251201_20251201T000000Z.yaml", "route": ROUTE_ROTATE,
+         "bytes": 1, "class": "pre_image", "mtime": "2025-12-01"},
+    ]
+    kept_labels = {r["name"].split("_")[1] for r in mixed} - {
+        r["name"].split("_")[1] for r in rotation_targets(mixed, {ROUTE_ROTATE: {"keep_newest_per_name": 2}})}
+    if kept_labels != {"a", "z"}:
+        fails += 1
+        print(f"  !! FAIL the newest two states must survive whatever their labels sort like, kept={kept_labels}")
+    if _state_stamp("s.PRE_x_20260101_20260101T000000Z.yaml") != "20260101000000":
+        fails += 1
+        print("  !! FAIL _state_stamp must read the LAST timestamp in the name")
+    #: A KEEP-RULE OF ZERO MUST REFUSE, not compute "everything is surplus".
+    try:
+        rotation_targets(mixed, {ROUTE_ROTATE: {"keep_newest_per_name": 0}})
+    except SystemExit as exc:
+        if "keeps nothing" not in str(exc):
+            fails += 1
+            print(f"  !! FAIL the zero-keep refusal must say why, got: {exc}")
+    else:
+        fails += 1
+        print("  !! FAIL a keep-rule of 0 was accepted - every newest state would become surplus")
+    #: A DECLARED CITATION SURFACE THAT IS ABSENT MUST FAULT (both directions: a present one must not).
+    _, absent_faults = _cited_names({"citation_surfaces": ["governance/__not_a_file__.md"]})
+    _, present_faults = _cited_names({"citation_surfaces": ["config/retention.yaml"]})
+    if not absent_faults or present_faults:
+        fails += 1
+        print(f"  !! FAIL an ABSENT citation surface must fault and a present one must not: "
+              f"absent={absent_faults} present={present_faults}")
     line = proposal(rows, {ROUTE_ROTATE: {"keep_newest_per_name": 2}})[0]
     if "3 of 5" not in line:
         fails += 1
@@ -686,7 +785,7 @@ def selftest() -> int:
             "  !! FAIL the refused-ledger fault must fire on a contradiction and stay quiet on a clean config: "
             f"fired={contradiction} clean={clean}"
         )
-    print(f"reclaim-audit --selftest: {len(cases) + 5 - fails}/{len(cases) + 5} known answers")
+    print(f"reclaim-audit --selftest: {len(cases) + 9 - fails}/{len(cases) + 9} known answers")
     return 0 if fails == 0 else 1
 
 
@@ -708,7 +807,9 @@ def main(argv: list[str]) -> int:
         return selftest()
 
     cfg = _load_cfg()
-    res = audit(cfg, _cited_names(cfg), _tracked_basenames())
+    cited_blob, cited_faults = _cited_names(cfg)
+    res = audit(cfg, cited_blob, _tracked_basenames())
+    res["faults"] = cited_faults + res["faults"]
     summ = summarise(res["rows"])
     free_gib = shutil.disk_usage(ROOT).free / 2**30
     floor, floor_note = declared_floor(cfg)

@@ -36463,7 +36463,7 @@ decisions:
   consequence: 'ON THE DOOR: `pipeline/safe_delete.py` gains `--git-proof <blob-sha>`, and the git proof is asked BEFORE the free-space pre-flight and before any copy, so a refused licence costs nothing;
     the four-axis BUG-1102 rail and the protected-tree refusal are unchanged and still run first. Its selftest grows from 7 to 12 controls, all four licence directions proved in a FIXTURE repository (D-2676:
     a control that asserts against the live object store tests the weather). ON THE RECOMMENDER: `_git_holds` now returns {path: blob-sha} for reachable blobs - the licence - and `rotation_targets()` is
-    extracted so the sentence the owner reads and the act that is performed are the same computation; 17/17 controls still green. ON THE ACT: `scripts/apply_reclaim.py`, 13 controls, dry-run by default,
+    extracted so the sentence the owner reads and the act that is performed are the same computation; 21/21 controls still green. ON THE ACT: `scripts/apply_reclaim.py`, 20 controls, dry-run by default,
     ONE receipt per batch through `scripts/lib/write_guard.py` (`governance/evidence/reclaim_applied_20261111.json`, 541 rows each carrying its blob sha, so any deletion is reversible with `git cat-file
     -p <sha>`). ON WHAT IT REFUSES: `sole_copy` and `cited` are refused BY NAME with their reasons. The owner''s sole-copy word therefore stays UNSPENT - a sole copy has no vault of its own, so spending
     it here would recreate BUG-1402 one class over; it needs a vault that rotates, not an executor. ON WHAT IS NOW BLEEDING: D-3444 order 3 (the write_guard still copies a pre-state whose bytes git already
@@ -36492,3 +36492,46 @@ decisions:
   - scripts/reclaim_audit.py
   - governance/evidence/reclaim_applied_20261111.json
   - config/capability_registry.yaml
+- id: D-3446
+  date: '2026-11-11'
+  state: ACTIVE
+  category: A RULE'S ORDER IS PART OF THE RULE / ONE RECEIPT PER BATCH (BUG-1404, BUG-1405, D-3445)
+  title: A KEEP-RULE THAT ORDERS BY THE LABEL IS NOT A KEEP-RULE - the reclaim lane's newest-N selection was decided by spelling rather than by state, and a batch receipt named for the DAY overwrote a 541-path
+    recovery record
+  decision: 'TWO CORRECTIONS to the instruments D-3445 created (BUG-1404, BUG-1405), each found by an adversarial read of that act rather than by a failure in the field, and each closed with a control in
+    both directions. (1) THE SURPLUS IS ORDERED BY THE STATE. `rotation_targets()` sorted on the WHOLE NAME, and a pre-image name is `<subject>.PRE_<label>_<timestamp>`: the label is compared before the
+    timestamp, so "the newest N" was chosen by spelling. MEASURED 2026-11-11 against the first live rotation: of the 18 subjects that had both a rotated and a kept row, 16 had a ROTATED state newer than
+    a KEPT one - e.g. a 2026-11-11T184838 `decisions` state rotated while a 2026-09-26T185520 state was kept. No bytes were lost (every row carried a proved `git_blob`), but the in-place rollback set was
+    not the one `config/retention.yaml` promises. The key is now the LAST whole 14-digit state in the name, with the name as tie-break; a name with no state sorts BELOW every stamped name rather than reading
+    as newest. (2) A RECEIPT NAMES THE BATCH, NEVER THE DAY. `reclaim_applied_<date>.json` made "one receipt per batch" and "one file per day" both true until the second batch, when it replaced a receipt
+    holding 541 recovery paths with one holding 3. The name now carries a timestamp and disambiguates a collision; the 541-path record was restored from its committed bytes. AND ONE STANDING CLAIM, which
+    is why this is a decision rather than a patch note: a rule is not fully specified until its ORDER is specified, and a receipt that can be overwritten is not a receipt.'
+  rationale: 'WHY BOTH FAULTS MATTER MORE THAN THEIR BLAST RADIUS. Neither lost a byte, and that is exactly the condition under which this class survives: the rotation was reversible because every row carried
+    a proved blob, so a wrong keep produces no error, no missing file and no failing rail - it produces a rollback set that is quietly weaker than declared, discovered only if someone tries to roll back.
+    The same is true of the receipt: both the 541-row file and the 3-row file parse, so an overwritten recovery record is invisible to every reader except the one who needs it. The pattern is the one the
+    register keeps paying for (BUG-588/D-2692, BUG-1397/BUG-1398): a measurement is only as good as the unit and the ORDER it was taken in, and neither of those is visible in a number. WHY THE ADVERSARIAL
+    READ FOUND THEM AND THE SELFTESTS DID NOT. The 21 controls proved the RULE (keep two, cite outranks rotate, an unreachable blob downgrades) but every fixture name was uniform, so the ordering was never
+    exercised with labels that sort against time. The two controls added here are the first in this file whose fixture is deliberately INCONVENIENT: the newest state carries the alphabetically smallest
+    label.'
+  consequence: 'ON THE RECOMMENDER: `_state_stamp()` + `STATE_STAMP_RE` (whole 14-digit state, boundaries asserted in the docstring because a first pattern matched the first eight digits against the following
+    six and produced a fragment), `rotation_targets()` keys on it, and a keep-rule of 0 now REFUSES instead of making every pre-image surplus; 17 -> 21 controls, all green. ON THE ACT: `_batch_receipt_path()`
+    names the batch, `licence_for()` refuses to turn a None `git_blob` into the truthy string "None" (the `regenerable` route had been refusing 100% of its rows with a false git-licence reason), `state_after()`
+    refuses to call a row rotated unless the entry is GONE (the door''s cancel path exits 0), a receipt carrying `faults` is not a licence, and one malformed row can no longer abort a batch after N deletions;
+    13 -> 20 controls. ON THE EVIDENCE: the 3-row re-run is now `governance/evidence/reclaim_applied_20261111T2122.json` (its own name) and the 541-row record stands at `governance/evidence/reclaim_applied_20261111.json`.
+    NOT DONE: the BLEED (T-376) is untouched - the writer still copies a pre-state git already holds, and three pre-images created by this sitting''s own governance writes were rotated by this correction.'
+  bugs:
+  - BUG-1404
+  - BUG-1405
+  related:
+  - D-3445
+  - D-3406
+  - D-3444
+  - D-3407
+  - D-2646
+  - BUG-1402
+  does_not_supersede: []
+  files:
+  - scripts/reclaim_audit.py
+  - scripts/apply_reclaim.py
+  - governance/buglog.md
+  - governance/evidence/reclaim_applied_20261111T2122.json

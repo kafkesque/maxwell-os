@@ -477,7 +477,7 @@ def selftest() -> int:
         expect(CONTROL_LABELS[2], "target_outside_a_declared_root" in reasons and not (base / "outside-root").exists(),
                f"{reasons}")
         expect(CONTROL_LABELS[3], "target_already_exists" in reasons
-               and (books / "pdf" / "Taken.md").read_text() == "do not lose me", f"{reasons}")
+               and (books / "pdf" / "Taken.md").read_text(encoding="utf-8") == "do not lose me", f"{reasons}")
         expect(CONTROL_LABELS[4], "bytes_changed_since_the_plan" in reasons, f"{reasons}")
         expect(CONTROL_LABELS[5], "source_no_longer_on_disk" in reasons, f"{reasons}")
         expect(CONTROL_LABELS[6], "move_would_rename_the_file" in reasons, f"{reasons}")
@@ -507,7 +507,7 @@ def selftest() -> int:
                    "a check run wrote something")
             receipt, faults = perform(acts, refused, plan_path, block, dry_run=False,
                                       owner_word=plan["owner_word"], root=ev)
-            rows = [json.loads(line) for line in receipt.read_text().splitlines() if line.strip()]
+            rows = [json.loads(line) for line in receipt.read_text(encoding="utf-8").splitlines() if line.strip()]
             moved = [row for row in rows if row["record"] == "moved"]
             expect(CONTROL_LABELS[8],
                    receipt is not None and receipt.parent == ev and not faults and len(moved) == 1

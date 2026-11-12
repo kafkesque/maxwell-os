@@ -569,6 +569,15 @@ stage0_5:
     - pipeline/stage0_5_extract_metadata.py
     - pipeline/io_guard.py
 stage1:
+  # BUG-1423: S1 reported SUCCESS for a work that kept 250 words of 17,994 and nothing in the run
+  # said a word. This is the floor below which a work is NAMED as barely chunked - a READING, never
+  # a refusal (a picture book legitimately keeps little text; it must be SEEN, not failed).
+  # 30.0 is chosen from the measured distribution over the 933 works already chunked (2026-11-12):
+  #   kept <5%: 3 works | <10%: 4 | <20%: 10 | <30%: 12 | <50%: 32 | <70%: 68
+  #   percentiles p1 19.9 | p5 63.1 | p10 79.9 | p25 104.8 | p50 114.2 (overlap inflates it by design)
+  # 30.0 flags 12 of 933 (1.3%) - a real tail, not noise. A floor invented rather than measured would
+  # either flag nothing or flag a third of the corpus.
+  min_retention_pct: 30.0
   fingerprint_files:
     - pipeline/stage1_chunk.py
     - pipeline/text_cleaner.py

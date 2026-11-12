@@ -34,10 +34,16 @@ from pipeline.pipeline_paths import (
     CHUNK_OVERLAP_WORDS,
     CHUNK_SIZE_WORDS,
     MIN_CHUNK_WORDS,
+    S1_MIN_RETENTION_PCT,
     STAGE0_CHECKPOINT,
     STAGE1_CHECKPOINT,
 )
-from pipeline.stamp import get_pipeline_commit, make_hash_id, stamp_record, write_stage_code_fingerprint
+from pipeline.stamp import (
+    get_pipeline_commit,
+    make_hash_id,
+    stamp_record,
+    write_stage_code_fingerprint,
+)
 from pipeline.text_cleaner import clean_markdown, normalize_paragraphs
 
 # ── Constants (T1.1: de-hardcoded — sourced from pipeline_config.yaml) ────
@@ -72,6 +78,47 @@ def clean_line(line: str) -> str | None:
     if skip_count > len(words) * 0.3:
         return None
     return stripped
+
+
+def retention_reading(name: str, words_in: int, words_cleaned: int, words_normalized: int,
+                      words_chunked: int, words_kept: int, skipped: int,
+                      floor_pct: float = S1_MIN_RETENTION_PCT) -> tuple[float | None, str]:
+    """One line per work: words in -> words kept, the share kept, and the DOMINANT loss named (BUG-1423).
+
+    S1 used to report SUCCESS for a work that kept 1.4% of itself (250 words of 17,994) because nothing
+    in the run compared what it read with what it wrote. This is a READING, never a refusal: a work that
+    legitimately keeps little text (a picture book) must be SEEN and counted, not failed.
+
+    The reading is a LADDER so the loss is attributable rather than merely noticed, and each rung is a
+    SEPARATE remedy (measured 2026-11-12: of the 12 works under the floor, 4 lost it in clean_markdown,
+    3 in normalize_paragraphs, 5 to dedup, 0 to sectioning):
+      clean_markdown        - formatting artefacts and boilerplate stripped
+      normalize_paragraphs  - short-paragraph merge/skip (a dictionary of short entries dies here)
+      structure             - sectioning and the MIN_CHUNK_WORDS short-section drop
+      dedup                 - one text, one segment set (the passage was already kept from another work)
+
+    Returns (kept_pct or None, the line). None means there was no text to read - a reading, not a zero.
+    CHUNK_OVERLAP_WORDS inflates the share ABOVE 100% by design (measured median 114.2%), so the
+    comparison is one-sided: only a share BELOW the declared floor is flagged.
+    """
+    if words_in <= 0:
+        return None, (f"     retention: NO TEXT READ ({words_kept} word(s) kept from an empty read)"
+                      f" - a reading, not a failure")
+
+    pct = 100.0 * words_kept / words_in
+    loss_clean = max(words_in - words_cleaned, 0)
+    loss_norm = max(words_cleaned - words_normalized, 0)
+    loss_structure = max(words_normalized - words_chunked, 0)
+    loss_dedup = max(words_chunked - words_kept, 0)
+    biggest, cause = max((loss_clean, "clean_markdown"), (loss_norm, "normalize_paragraphs"),
+                         (loss_structure, "structure"), (loss_dedup, "dedup"))
+    cause = cause if biggest > 0 else "nothing"
+    flag = f"  ⚠️ BELOW THE {floor_pct:.1f}% FLOOR ({cause})" if pct < floor_pct else ""
+    return pct, (
+        f"     retention: {words_in:,} in -> {words_kept:,} kept = {pct:.1f}%{flag}"
+        f"  (loss: clean_markdown {loss_clean:,} | normalize {loss_norm:,} | structure {loss_structure:,}"
+        f" | dedup {loss_dedup:,}; {skipped} duplicate chunk(s))"
+    )
 
 
 def chunk_text(text: str, chunk_size: int = CHUNK_SIZE_WORDS,
@@ -206,6 +253,9 @@ def run_stage1(chunk_size: int = CHUNK_SIZE_WORDS,
     all_segments: list[dict] = []
     total_chunks = 0
     skipped_chunks = 0
+    #: BUG-1423: the works that kept less than the declared floor - a READING of the run, never a refusal.
+    retention_floor = S1_MIN_RETENTION_PCT
+    flagged: list[tuple[float, int, int, str]] = []
 
     pipeline_commit = get_pipeline_commit()
 
@@ -222,11 +272,19 @@ def run_stage1(chunk_size: int = CHUNK_SIZE_WORDS,
             print(f"→ ❌ Read error: {e}")
             continue
 
+        words_in = len(raw_text.split())  # BUG-1423: what this work actually offered the stage
+
         # ── H1+H2+H3: Pre-processing quality (Phase 0.5) ──────────────
         # clean_markdown() strips formatting artifacts (bold, links, boilerplate)
         # normalize_paragraphs() produces 30-250 word single-topic paragraphs
-        clean_paragraphs = normalize_paragraphs(clean_markdown(raw_text))
+        #: BUG-1423: the two cleaning steps are counted SEPARATELY because they are separate remedies -
+        #: measured 2026-11-12, 4 of the 12 thinnest works lost their text in clean_markdown, 3 in
+        #: normalize_paragraphs. One joined call could not tell an operator which knob to turn.
+        cleaned_text = clean_markdown(raw_text)
+        words_cleaned = len(cleaned_text.split())  # what survived clean_markdown alone
+        clean_paragraphs = normalize_paragraphs(cleaned_text)
         text = '\n\n'.join(clean_paragraphs)
+        words_normalized = len(text.split())  # what survived the short-paragraph merge/skip rule
 
         # Split on headings, then chunk each section
         sections = split_on_headings(text)
@@ -247,7 +305,11 @@ def run_stage1(chunk_size: int = CHUNK_SIZE_WORDS,
                     book_chunks.append((c, heading, title))
 
         # Create segments with SHA-256 dedup
+        #: BUG-1423: the ladder needs the two middle rungs - what sectioning kept, and which of that dedup took.
+        words_chunked = sum(len(c.split()) for c, _h, _t in book_chunks)
+        skipped_before = skipped_chunks
         book_segments = 0
+        book_words_kept = 0
         for chunk_body, heading, title in book_chunks:
             segment_id = make_hash_id(chunk_body)
             if segment_id in seen_hashes:
@@ -273,10 +335,19 @@ def run_stage1(chunk_size: int = CHUNK_SIZE_WORDS,
             seg["parent_id"] = make_hash_id(heading, book_name)
             all_segments.append(seg)
             book_segments += 1
+            book_words_kept += seg["word_count"]
 
         elapsed = time.time() - start
         total_chunks += book_segments
         print(f"→ {book_segments} chunks ({elapsed:.1f}s)")
+        #: BUG-1423: ONE printed line per work - what it offered, what survived, and where the rest went.
+        kept_pct, reading = retention_reading(
+            book_name, words_in, words_cleaned, words_normalized, words_chunked, book_words_kept,
+            skipped_chunks - skipped_before, retention_floor,
+        )
+        print(reading)
+        if kept_pct is not None and kept_pct < retention_floor:
+            flagged.append((kept_pct, words_in, book_words_kept, book_name))
 
     # Write checkpoint
     safe_write(
@@ -284,6 +355,19 @@ def run_stage1(chunk_size: int = CHUNK_SIZE_WORDS,
         "\n".join(json.dumps(s, ensure_ascii=False) for s in all_segments) + "\n",
     )
     write_stage_code_fingerprint(STAGE1_CHECKPOINT, "stage1")  # BUG-614: bind checkpoint to producing code
+
+    # BUG-1423: the run-level reading. A work under the floor is NAMED here, worst first, and the stage
+    # still succeeds - a thin work is a fact about the text, not a reason to refuse the run (C16: say it).
+    if flagged:
+        print(f"\n⚠️  RETENTION: {len(flagged)} of {len(md_files)} work(s) kept under the declared floor of "
+              f"{retention_floor:.1f}% (config#stage1.min_retention_pct) - a READING, the stage does not refuse:")
+        for pct, w_in, w_kept, name in sorted(flagged)[:10]:
+            print(f"     {pct:5.1f}%  {w_in:>9,} words in -> {w_kept:>8,} kept  {name}")
+        if len(flagged) > 10:
+            print(f"     ... and {len(flagged) - 10} more (every work printed its own line above)")
+    elif md_files:
+        print(f"\n✅ RETENTION: every one of the {len(md_files)} work(s) kept at least the declared floor of "
+              f"{retention_floor:.1f}%")
 
     # Summary
     unique_hashes = len(set(s["segment_id"] for s in all_segments))

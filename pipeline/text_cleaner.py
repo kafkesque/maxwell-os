@@ -24,14 +24,18 @@ import sys
 
 # Boilerplate patterns to strip (non-semantic content)
 BOILERPLATE_PATTERNS: list[str] = [
-    r'(?i)copyright\s.*?reserved',
+    # BUG-1424: two of these ended in an UNBOUNDED `.*` / `.*?`, applied to the whole document. Converted
+    # markdown can put an entire chapter on ONE line, so `published by.*` truncated 135,984 words of
+    # 'Live Visuals' and `copyright\s.*?reserved` another 17,152 - 84% of the work, counted nowhere.
+    # A boilerplate marker is a short line fragment: bound the span to the line and to a few dozen chars.
+    r'(?i)copyright[^\n]{0,60}?reserved',
     r'(?i)all rights reserved',
     r'(?i)table of contents',
     r'(?i)\bchapter\s+\d+\b',
     r'(?i)\bpage\s+\d+\b',
     r'https?://\S+',
     r'\bISBN\b[:\s]*[\d\-Xx]+',
-    r'(?i)published by\b.*',
+    r'(?i)published by\b[^\n]{0,80}',
     r'(?i)click here to buy',
     r'(?i)visit our website',
     r'(?i)subscribe to our newsletter',
@@ -80,8 +84,11 @@ def clean_markdown(text: str) -> str:
     # Image syntax → remove entirely
     text = re.sub(r'!\[.*?\]\(.*?\)', '', text)
 
-    # HTML tags → strip
-    text = re.sub(r'<[^>]+>', '', text)
+    # HTML tags → strip. BUG-1424: `[^>]+` CROSSES NEWLINES, so one stray '<' before a distant '>' deleted
+    # everything in between (Bringhurst: 98,503 words; Debord: 42,245 words - 84% of a work, silently). A tag
+    # is short and never spans a line, so the grammar is bounded: a name or '/', '<' or '!', then no '<'-'>'
+    # and no newline. Text between stray brackets is now KEPT instead of being eaten.
+    text = re.sub(r'<[A-Za-z/!?][^<>\n]{0,200}>', '', text)
 
     # Boilerplate removal
     for pattern in BOILERPLATE_PATTERNS:
@@ -116,19 +123,23 @@ def clean_markdown(text: str) -> str:
 # stage1_3_prefilter (root-cause) and scripts/fix_singleton_quality.py (post-hoc).
 
 _CLEAN_SUBS: tuple[tuple[str, str], ...] = (
-    (r'\{[^}]*\.(?:keep-together|num-string|calibre\d+)[^}]*\}', ' '),
+    #: BUG-1424: every `[^}]*` here was UNBOUNDED. `\{#(?:chapter|part|sec|ch)[^}]*\}` therefore deleted
+    #: 29,138 words of 'Obviously Awesome' (37,489 -> 8,196) the first time a `{#ch...` marker had no `}`
+    #: for a whole chapter. A converter ATTRIBUTE is short and single-line, so every span is now bounded to
+    #: the line and to 200 chars - the same grammar _S1_SPAN_SUBS below already used.
+    (r'\{[^}\n]{0,200}\.(?:keep-together|num-string|calibre\d+)[^}\n]{0,200}\}', ' '),
     (r'\{=(?:html|latex)\}', ' '),
     (r'\{align="[^"]*"\}', ' '),
     (r'\{width="[^"]*"\}', ' '),
     (r'\{height="[^"]*"\}', ' '),
-    (r'\{bgcol[^}]*\}', ' '),
-    (r'\{#(?:chapter|part|sec|ch)[^}]*\}', ' '),
-    (r'!Image\{[^}]*\}', ' '),
-    (r':::\s*imagel[^:]*:::*', ' '),
+    (r'\{bgcol[^}\n]{0,200}\}', ' '),
+    (r'\{#(?:chapter|part|sec|ch)[^}\n]{0,200}\}', ' '),
+    (r'!Image\{[^}\n]{0,200}\}', ' '),
+    (r':::\s*imagel[^:\n]{0,200}:::*', ' '),
     (r':{3,}', ' '),
     (r'\^\d+\^', ' '),
     (r'&#\d+;', ' '),
-    (r'\[\s*\]\{[^}]*\}', ' '),
+    (r'\[\s*\]\{[^}\n]{0,200}\}', ' '),
     (r'\.\s*xhtml_p\d+', ' '),
 )
 
@@ -224,20 +235,22 @@ def normalize_paragraphs(
         if _is_index_or_table(para):
             continue
 
-        # ── Too short: merge or skip ──
+        # ── Too short: merge, or START a block (never drop) ──
+        #: BUG-1424: the old rule merged a short paragraph into the previous one and, when that block was
+        #: FULL, dropped the paragraph forever. A work made of short entries (a dictionary: 5,126
+        #: paragraphs, median 2 words) therefore lost 98.6% of itself silently - the first block filled to
+        #: 250 words and every entry after it was discarded. Starting a new block keeps the 30-250 word
+        #: embedding window AND the text: short units accumulate into the next block instead of vanishing.
         if word_count < min_words:
-            if word_count >= 15:
-                # Aphorisms: "Price anchoring works because the first number sets the frame."
-                # Keep if substantive — has at least one meaningful clause.
-                if _has_substantive_content(para):
-                    normalized.append(para)
+            if word_count >= 15 and _has_substantive_content(para):
+                normalized.append(para)
                 continue
-            elif normalized:
-                # Merge with previous paragraph if it fits
+            if normalized:
                 prev_words = len(normalized[-1].split())
                 if prev_words + word_count <= max_words:
                     normalized[-1] += ' ' + para
-            # Too short to merge or standalone → skip
+                    continue
+            normalized.append(para)  # the previous block is full (or absent): SEED one, never discard
             continue
 
         # ── Too long: split at sentence boundaries ──
@@ -371,7 +384,7 @@ def check_conversion_quality(text: str, file_name: str = "") -> dict:
 
     # Check for excessive short lines (table of contents, etc.)
     lines = text.split('\n')
-    short_lines = [l for l in lines if 0 < len(l.strip()) < 10]
+    short_lines = [line for line in lines if 0 < len(line.strip()) < 10]  # R5 lint layer: `l` is ambiguous (E741)
     if len(short_lines) > len(lines) * 0.3:
         warnings.append(f"Excessive short lines: {len(short_lines)}/{len(lines)} lines < 10 chars")
 

@@ -8,7 +8,7 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1549 decisions (census stamp 58f33827785ef116, 2026-11-12) · 1265 bugs (311 open / 952 closed / 2 held; highest OPEN = BUG-1419) · 76 open tasks (MUST 13 / SHOULD 57 / WORTH 6; OWNER-moved 0, pipeline-moved 76; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1549 decisions (census stamp 58f33827785ef116, 2026-11-12) · 1267 bugs (311 open / 954 closed / 2 held; highest OPEN = BUG-1419) · 76 open tasks (MUST 13 / SHOULD 57 / WORTH 6; OWNER-moved 0, pipeline-moved 76; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1549 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 813 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1549, D-2987/BUG-765)
 >
@@ -43923,3 +43923,138 @@ contributing nothing is CORRECT and the duplicate is resolved by the retention r
 not silent: S1 prints `skipped_chunks`. So T-380 needs no code change before the pass; its first step stays a
 MEASUREMENT (after chunking, compare distinct `source_book` in the S1 checkpoint against the S0 ledger's work count
 and attribute the delta to the duplex set), not a re-architecture.
+
+## BUG-1423 (MED, OPEN 2026-11-12) — TWO WORKS OUT OF 933 KEEP 1 AND 8 SEGMENTS FROM 18,000 AND 103,000 WORDS, AND NOTHING IN THE RUN SAYS A WORD: S1 has no words-in-words-out reading
+
+MEASURED (read-only, `temp/measure_s1_dedup_symptom.py`, no stage run):
+  the live S1 checkpoint holds 295,079 segments over 933 works, MEDIAN 280 segments per work (unit: segments, then
+  works). Against the markdown on disk, 930 of the 933 are consistent with their size. Two are not:
+    `DOMAIN 2 Design/visual+fundamentals/[Sean Adams] The Designer s Dictionary of Type.md`
+        markdown 121,375 chars / 17,994 words / 5,127 paragraphs / 11 headings  ->  **1 segment**
+    `DOMAIN 0 Systems + Decision/systems+complexity/Complex Adaptive Systems - An Introduction ….md`
+        markdown 634,083 chars / 103,238 words / 1,186 paragraphs / 49 headings ->  **8 segments**
+
+WHY THOSE NUMBERS CANNOT BE RIGHT, from the stage's OWN declared budget: `config/pipeline_config.yaml#pipeline`
+declares `chunk_size_words: 300`, `chunk_overlap_words: 50`, `min_chunk_words: 10`. At 300 words a chunk, 17,994
+words is ~60 chunks and 103,238 words is ~344. Both works therefore kept roughly 1-2% of themselves.
+
+WHAT IS MEASURED AND WHAT IS NOT. Measured: the two counts, their markdown sizes, the median, and that the paragraph
+structure is FINE (max paragraph 572 words for the CAS book - so "one giant paragraph" is not the explanation, and
+the dictionary's 5,127 paragraphs of ≤17 words rule out "no paragraph breaks"). NOT measured, and it must not be
+asserted here: WHERE the words are lost. The candidates, in the order the code visits them, are `clean_markdown()`,
+`normalize_paragraphs()`, and `clean_line()`'s declared rule that a paragraph more than 30% composed of SKIP_WORDS
+is dropped entirely (`stage1_chunk.py:71-72`). A dictionary page and a citation-heavy systems book are exactly the
+two shapes that rule would eat, which makes it the leading hypothesis and NOT a finding.
+
+WHY IT MATTERS BEYOND TWO BOOKS. A work that keeps 1% of itself produces almost no FBs, and the pipeline reports it
+as a SUCCESS: rc 0, a segment count, and nothing that compares what went in with what came out. Two consequences the
+mission cannot tolerate: (1) the corpus's coverage claim silently includes works that are effectively absent, and
+(2) the fault is invisible to every rail because there is no instrument - the number 295,079 is healthy in
+aggregate and says nothing about the distribution's left tail.
+
+THE FIX IS AN INSTRUMENT, NOT A THRESHOLD, and it is small: S1 already knows `words in` (the markdown it read) and
+`words out` (the segments it wrote). Printing one line per work - `words_in -> words_out, kept %` - and flagging any
+work below a DECLARED floor (config, C12, the value chosen after this measurement, never before it) turns a silent
+1% into a named non-admission with its grounds, which is exactly BUG-1409's rule applied to S1 ("a verdict carries
+its grounds"). The floor must NOT refuse the stage: a work that legitimately keeps little text (a picture book) must
+not fail a run - it must be SEEN, counted, and carried on the receipt.
+
+WHAT IT MUST NOT BECOME: a rewrite of the chunker. The 30%-skip-word rule exists to strip boilerplate and is the
+reason the corpus is not full of page headers; the defect is that it acts WITHOUT A READING, not that it acts.
+
+FOUND WHILE SETTLING T-380's last assumption (the S1 global-dedup worry), and it REPLACES that worry: the dedup is
+a designed behaviour (one text, one segment set) and 930 of 933 works are consistent with it; this is the real
+problem hiding in the same measurement.
+
+## BUG-1423 (MED, FIXED 2026-11-12) — S1 NOW READS ITS OWN RETENTION: ONE LINE PER WORK, A FOUR-RUNG LADDER, AND A DECLARED FLOOR THAT FLAGS BUT NEVER REFUSES
+
+THE READING THAT WAS MISSING. `pipeline/stage1_chunk.py` compared nothing it read with anything it wrote, so a work
+that kept 1.4% of itself was reported as SUCCESS. It now prints ONE line per work and keeps a run-level count:
+
+    retention: 17,994 in -> 250 kept = 1.4%  ⚠️ BELOW THE 30.0% FLOOR (normalize_paragraphs)
+      (loss: clean_markdown 0 | normalize 17,744 | structure 0 | dedup 0; 0 duplicate chunk(s))
+
+The ladder has FOUR rungs, not one percentage, because each rung is a separate remedy: `clean_markdown` (formatting
+and boilerplate), `normalize_paragraphs` (the short-paragraph merge/skip rule), `structure` (sectioning and the
+`min_chunk_words` short-section drop), `dedup` (one text, one segment set). A single joined `normalize(clean(raw))`
+call could not tell an operator which knob to turn; the two calls are now made and counted separately.
+
+THE FLOOR IS A DECLARATION, NOT A CONSTANT. `config/pipeline_config.yaml#stage1.min_retention_pct: 30.0`, read by
+`pipeline_paths._s1_retention_floor()`, which REFUSES at import when the key is absent, non-numeric, or outside
+(0, 200) — a floor of 0 flags nothing and one above 200 flags every work that overlap inflates (C12/C20). 30.0 is
+chosen from the measured distribution over the 933 works already chunked: kept <5% 3 works, <10% 4, <20% 10,
+<30% 12, <50% 32, <70% 68; percentiles p1 19.9, p5 63.1, p10 79.9, p25 104.8, p50 114.2 (overlap inflates the median
+by design). 30.0 flags 12 of 933 = 1.3% — a real tail, not noise.
+
+IT IS A READING AND NEVER A REFUSAL (C16, and the bug's own instruction): a work that legitimately keeps little text
+(a picture book) must be SEEN and counted, not failed. The run summary names the worst ten and says how many more.
+
+CONTROLS: `tests/test_chunker.py::TestRetentionReading` (7) + `TestRetentionFloorIsDeclared` (3), including a control
+that FAILS if the reading stops being wired into `run_stage1`, and two that prove the absent/zero floor is FATAL
+rather than defaulted. 22 tests pass in that file.
+
+WHAT THE READING FOUND WHEN IT WAS POINTED AT THE 933 WORKS — this is why the bug was worth filing:
+`temp/measure_s1_retention_cause.py` replayed every work through the stage's OWN functions. 12 works are under the
+floor and the loss was NOT dedup for 7 of them: 4 lost their text in `clean_markdown` and 3 in
+`normalize_paragraphs`. Those are a content-loss bug, filed and fixed as BUG-1424 below. The remaining 5 were
+DUPLICATE WORKS: `temp/measure_s1_dedup_owners.py` showed 271 of Teresa Torres' 299 chunks live under a second copy
+of the same book, 263 of Pricing Creativity's 291 under a second copy, 82 of 85 under a second copy, 237 of
+The Systems Bible's 304 under `SYSTEMANTICS ... John Gall`. Dedup was CORRECT there — one text, one segment set.
+
+HONESTY RUNG. `temp/measure_s1_retention_cause.py` now says when the replayed chunk set differs from the recorded one
+(898 of 933 after the BUG-1424 fix): for those works the DEDUP rung is UNREADABLE and is not attributed, rather than
+reporting a stale difference as dedup. The dedup attribution above was measured BEFORE the fix, on the works whose
+chunk set was still identical, which is the only state in which it means anything.
+
+## BUG-1424 (HIGH, FIXED 2026-11-12) — THE CLEANER SILENTLY DELETED UP TO 98.6% OF A WORK: THREE UNBOUNDED SPANS AND A BLOCK THAT NEVER REOPENED
+
+FOUND BY BUG-1423's LADDER, NOT BY READING THE CODE. Every number below is a replay of markdown on disk through
+`pipeline/text_cleaner.py` (`temp/measure_clean_loss.py` applies each rule ALONE and attributes the word delta):
+
+  1. `normalize_paragraphs`, the short-paragraph rule. A dictionary is 5,126 paragraphs of median 2 words. The rule
+     merged a short paragraph into the previous block and, when that block reached `max_words` (250), DROPPED every
+     later short paragraph — for ever, because no branch could open a new block from a short one.
+       `[Sean Adams] The Designer s Dictionary of Type`  17,994 words -> 250  (1.4%, 1 segment)
+       `The Designer_s Dictionary of Color`              21,218 -> 1,250      (5.9%)
+     FIX: when the previous block is full (or none exists) the paragraph SEEDS a new block. Short units now
+     accumulate into the next 30-250 word block instead of vanishing; merging into an open block is still the first
+     choice. The 30-250 embedding window is unchanged.
+  2. `BOILERPLATE_PATTERNS`, `published by\b.*` and `copyright\s.*?reserved`. Converted markdown can put a whole
+     chapter on ONE line, and `.*` then deleted to the end of that line.
+       `Live Visuals (Routledge)` 183,013 -> 29,786  (published by: 135,984 words; copyright: 17,152)
+     FIX: both spans are bounded to the line and to a few dozen characters (`[^\n]{0,80}`, `[^\n]{0,60}?`).
+  3. `clean_markdown`, the html strip `<[^>]+>`. `[^>]` matches a NEWLINE, so one stray '<' before a distant '>'
+     deleted everything between them.
+       `Bringhurst, The Elements of Typographic Style` 128,725 -> 30,186  (98,503 words)
+       `[Guy Debord] The Society of the Spectacle`      48,251 -> 5,594   (42,245 words)
+     FIX: the tag grammar is bounded — `<[A-Za-z/!?][^<>\n]{0,200}>`. A real tag is short and never spans a line.
+  4. `_CLEAN_SUBS`, `\{#(?:chapter|part|sec|ch)[^}]*\}`. `[^}]*` is unbounded: the first `{#ch...` marker whose
+     closing brace was a chapter away deleted the chapter.
+       `Obviously Awesome (April Dunford)` 37,489 -> 8,196  (29,138 words)
+     FIX: every span in `_CLEAN_SUBS` is bounded to the line and 200 chars — the grammar `_S1_SPAN_SUBS` already used.
+
+WHY THIS IS ONE BUG AND NOT FOUR. The same mistake four times: a span with no upper bound applied to text whose
+line structure is not what the author of the regex assumed. It was invisible because `clean_markdown()` returns
+TEXT, never a count — nothing in the pipeline could notice a 98.6% deletion, and S1 reported SUCCESS (BUG-1423).
+
+MEASURED AFTER THE FIX (same six works, same instrument): clean retention 97.3% - 99.9%; through normalize
+94.9% - 99.9%. `[Sean Adams] The Designer s Dictionary of Type`: 17,966 words survive cleaning and 21,616 words
+chunk (was 250 kept). `Obviously Awesome`: 36,485 of 37,489 (was 8,146). `Live Visuals`: 182,532 of 183,013 (was
+29,786). `Bringhurst`: 122,210 (was 26,495). `Debord`: 47,970 (was 5,481).
+
+CONTROLS: `tests/test_cleaner_no_silent_loss_bug1424.py` — 14 controls across the four mechanisms, including the
+three that would have caught the original defects (a dictionary of short entries keeps >95% of its words; a long line
+is not truncated at `Published by`; text between stray brackets survives a newline), a control that real boileplate
+lines and real tags ARE still stripped, and a source-level control that fails if any span in the cleaning pattern
+lists becomes unbounded again. 36 tests pass across the two chunker/cleaner files.
+
+WHAT THIS CHANGES DOWNSTREAM, SAID PLAINLY. Cleaning is part of `config/pipeline_config.yaml#stage1.fingerprint_files`,
+so this edits the Stage-1 code fingerprint: the next S1 run stamps a new one (stage1 never READS its own checkpoint,
+per BUG-1422's retraction, so nothing refuses to resume). No checkpoint on disk is rewritten — the existing 295,079
+segments stand until T-380's corpus pass re-chunks, which is now the RIGHT order: the pass will chunk text that is no
+longer 1-98% missing.
+
+NOT FIXED HERE, DELIBERATELY. `_is_index_or_table()` drops a >200-word paragraph with fewer than one sentence-end per
+100 words, which is a real judgement about tables of contents and indexes — a policy question, not an unbounded
+span. Measured: it drops 0 paragraphs in both dictionaries, so it is not the mechanism above; it is named here so the
+next reader does not rediscover it as a surprise.

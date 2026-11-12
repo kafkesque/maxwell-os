@@ -337,6 +337,38 @@ if S0_STAGE_TIMEOUT_S <= S0_DOCLING_CEILING_S:
         f"FATAL: stage0.conversion_budget.stage_timeout_s={S0_STAGE_TIMEOUT_S} must EXCEED docling_ceiling_s="
         f"{S0_DOCLING_CEILING_S} — a ceiling the outer wall can never reach is a declaration with no referent (C12)"
     )
+def _s1_retention_floor() -> float:
+    """Read the ONE declared Stage-1 retention floor (BUG-1423).
+
+    An absent, non-numeric or out-of-range declaration is FATAL rather than defaulted: a floor that
+    silently falls back to a number in the code is exactly the magic constant this block exists to
+    remove (C12/C20). The floor is a READING, never a refusal - a work that legitimately keeps little
+    text (a picture book) must be SEEN and counted, not failed (BUG-1423, C16).
+    """
+    block = _CFG.get("stage1") or {}
+    if "min_retention_pct" not in block:
+        raise RuntimeError(
+            "FATAL: config/pipeline_config.yaml#stage1.min_retention_pct is not declared - an absent floor "
+            "is refused, never defaulted (C12, BUG-1423)"
+        )
+    try:
+        value = float(block["min_retention_pct"])
+    except (TypeError, ValueError) as exc:
+        raise RuntimeError(
+            f"FATAL: stage1.min_retention_pct={block['min_retention_pct']!r} is not a number (C12, BUG-1423)"
+        ) from exc
+    if not 0.0 < value < 200.0:
+        #: A floor of 0 flags nothing; a floor above 200 flags every legitimate work whose kept share is
+        #: inflated by CHUNK_OVERLAP_WORDS (measured median 114.2%). Both are declarations that do not resolve.
+        raise RuntimeError(
+            f"FATAL: stage1.min_retention_pct={value} is outside (0, 200) - a floor of 0 flags nothing and one "
+            f"above 200 flags every work that overlap inflates (C12, BUG-1423)"
+        )
+    return value
+
+
+S1_MIN_RETENTION_PCT=_s1_retention_floor()  # BUG-1423: the share of a work's words that must survive S1
+
 #: English-only / convert-text-only (owner 2026-10-18): the PDF reader routes by TEXT LAYER (config#stage0.text_layer).
 #: A born-digital pdf (selectable text on its leading pages) takes the FAST path; an image-heavy scan is SKIPPED.
 S0_TEXT_LAYER=_CFG.get("stage0", {}).get("text_layer") or {}

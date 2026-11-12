@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1544 decisions (census stamp 8aad7d51b01203c6, 2026-11-11) · 1252 bugs (310 open / 940 closed / 2 held; highest OPEN = BUG-1409) · 74 open tasks (MUST 12 / SHOULD 56 / WORTH 6; OWNER-moved 0, pipeline-moved 74; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1544 decisions (census stamp 8aad7d51b01203c6, 2026-11-11) · 1253 bugs (310 open / 941 closed / 2 held; highest OPEN = BUG-1410) · 74 open tasks (MUST 12 / SHOULD 56 / WORTH 6; OWNER-moved 0, pipeline-moved 74; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1544 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 808 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1544, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 310 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 75 · 🟨 MED 171 · 🟩 LOW 49 · UNLABELLED 0 (BUG-757) of 310 open.
+> Open BUGS by severity (population = the census's 310 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 74 · 🟨 MED 172 · 🟩 LOW 49 · UNLABELLED 0 (BUG-757) of 310 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -43358,4 +43358,47 @@ NOT DONE: the route. The bug stays OPEN until it exists.
   receipt carries the probe in force is STILL decided (or the "decided" mechanism stops converging and every re-run
   re-pays — the reason `decided_acts` exists at all, MEASURED 2026-10-18: one failed row was copied, converted and
   quarantined three times).
+
+
+
+## BUG-1409 (HIGH, FIXED 2026-11-12) — THE PROBE WAS ASKED ABOUT A PAGE AND ANSWERED ABOUT A BOOK, AND THE VERDICT IT REACHED COULD NEVER BE RE-READ
+
+- **Fixed by D-3447, in the two orders it names, and closed by a reading rather than by an assertion.** Order 1: the
+  probe reads the declared window and, only when that reading is UNDER `min_chars`, the ambiguous window
+  `stage0.text_layer.probe_window_pages: 12`, and it returns the window it actually read. Order 2: every `skipped`
+  receipt carries `probe` — the reader identity, read from the one home the stage reads — and `decided_acts` honours
+  the verdict only while that reader is in force. A receipt with no grounds is re-attempted rather than trusted.
+- **THE CLOSING READING, on the live signature, before and after the change:**
+  `DECIDED 106 -> 1 outstanding` became `DECIDED 16 -> 91 outstanding {'would_apply': 90, 'refused': 1}`. The 90
+  rows the tree had written off are back in the worklist, and each re-attempt writes a receipt carrying the grounds
+  it was reached under, so the class converges instead of accumulating.
+- **Controls, both directions, in the applier's own suite (85/85):** a skip under the probe in force is STILL
+  decided (or every re-run re-pays, BUG-924); a skip whose grounds have moved is REOPENED; a skip with no recorded
+  grounds is REOPENED rather than trusted. On the stage, the probe was proved on real files: `53481411-De-Re-
+  Metallica-1556-Agricola.pdf` -> (5939 chars, 12 pages) and `GodMan_10236902.pdf` -> (7241, 12) now read as TEXT,
+  while `Peirce-C-S-Logic-Semiotic.pdf` and `Challenge3 - AdvancedKeying.pdf` -> (0, 12) are STILL skipped — the
+  policy is untouched, only the measurement was wrong (D-3038's convert-text-only stands).
+- **What the fix costs, stated rather than discovered later.** The 45 genuine scans among the 90 will each be
+  re-attempted ONCE: a copy, a probe, a quarantine and a fresh receipt. That is the price of correcting a class, it
+  is bounded, and it is the reason `--limit N` exists. See BUG-1410 for where those copies land.
+- **Owed, and NOT part of the fix.** The population re-read here is ONE signature's 103 PDF candidates. The receipt
+  ledger holds **118 `skipped` rows across all signatures**; the same reading must be run over that whole set before
+  anyone claims the class is clean. That is a reading, not a repair, and it is owed.
+
+## BUG-1410 (MED, OPEN 2026-11-12) — 7.1 GiB SITS IN `knowledge pipeline/admission_quarantine`, WHICH NO DECLARED RETENTION HOME COVERS
+
+- **MEASURED 2026-11-12:** `du -sh "knowledge pipeline/admission_quarantine"` = **7.1 GiB** over **20** entries,
+  against `backups/` at 1.4 GiB. Found while tracing what a re-attempted skip actually costs.
+- **WHY IT MATTERS AND WHY IT IS NOT A BIGGER NUMBER TOMORROW.** `apply_admission.quarantine_copy` moves the
+  corpus-side copy of a row that did NOT become a work into this tree — a refused container, a failed conversion, a
+  skipped scan. `config/retention.yaml` declares its homes as `backups` (pre-images, `db_snapshot`), `knowledge
+  pipeline` (**selected to `maxwell.db.bak` only**), `knowledge pipeline/backups`, `backup/deletions`, `archive` and
+  `temp`. The quarantine is **none of those**, so `scripts/reclaim_audit.py` cannot see it: it is the ONE home where
+  the tree accumulates at the rate of its own refusals, unrotated and unreported.
+- **The question it poses is a good one and is not answered here:** a quarantined copy of a source that STILL SITS IN
+  THE LIBRARY is redundant by construction (the library is the origin); a quarantined `.md` from a failed conversion
+  may be the only trace of an attempt. Those are two classes and they must not be swept together — the same shape
+  D-3444 refused for the vault one class over.
+- **Owed.** A declared retention home for the quarantine, the two classes named, and the reclaim lane taught to see
+  it — or a decision that says the quarantine is deliberately unbounded and why. Until then the growth is silent.
 

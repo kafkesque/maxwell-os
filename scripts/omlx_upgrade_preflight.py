@@ -227,6 +227,20 @@ def diff_snapshots(before: dict[str, Any], after: dict[str, Any]) -> tuple[list[
     for key in ("default_model",):
         if b_health.get(key) != a_health.get(key):
             notes.append(f"health.{key} {b_health.get(key)!r} -> {a_health.get(key)!r}")
+    #: DECLARED vs SERVED (found by USING this rail on the real 0.7.3 -> 0.8.0rc1 upgrade, 2026-11-12). A snapshot
+    #: that compares the engine only against ITSELF cannot see the DECLARATION drifting away from it - and the
+    #: declaration is the thing every agent reads. Compared only where the engine carries an override: a model with
+    #: no override serves the model's own window, which /v1/models is the only place to ask (and it needs the key).
+    a_decl = after.get("declared_context_limits") or {}
+    for name in sorted(set(a_decl) & set(a_windows)):
+        if a_windows[name] is not None and a_decl[name] != a_windows[name]:
+            moved.append(f"model {name!r} is DECLARED {a_decl[name]!r} by the agent but SERVED {a_windows[name]!r}"
+                         f" - the declaration is what an agent obeys, so this is drift even when the engine is stable")
+    no_override = sorted(n for n, v in a_windows.items() if v is None)
+    if no_override:
+        notes.append(f"{len(no_override)} of {len(a_windows)} served model(s) carry NO settings override "
+                     f"(MEASURED 2026-11-12: {', '.join(no_override[:3])}{'...' if len(no_override) > 3 else ''}) - "
+                     f"the engine serves each model's own window, so a settings-only comparison is silent about them")
     if not after.get("model_settings_parses", True):
         moved.append("model_settings.json no longer PARSES after the upgrade - every served window is now unreadable")
     return moved, notes
@@ -300,6 +314,10 @@ def selftest() -> int:
     after3["settings_sha256_16"] = "z"
     moved, notes3 = diff_snapshots(base, after3)
     cases.append(("a settings byte change is a NOTE, not a MOVE", moved == [] and len(notes3) == 1, notes3, None))
+    after5 = json.loads(json.dumps(base))
+    after5["declared_context_limits"] = {"a": 4096}
+    moved, _ = diff_snapshots(base, after5)
+    cases.append(("a DECLARED limit that disagrees with the served window is a MOVE", len(moved) == 1, moved, None))
     after4 = json.loads(json.dumps(base))
     after4["model_settings_parses"] = False
     moved, _ = diff_snapshots(base, after4)

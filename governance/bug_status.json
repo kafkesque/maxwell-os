@@ -3,8 +3,8 @@
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
   "total_ids": 1265,
-  "open_n": 312,
-  "closed_n": 951,
+  "open_n": 311,
+  "closed_n": 952,
   "held_n": 2,
   "c15_threshold": 5,
   "c15_must_append_to_handoffs": true,
@@ -3202,19 +3202,6 @@
       "artifacts": [
         "readmit_disposed.py"
       ]
-    },
-    {
-      "id": "BUG-1422",
-      "title": "(MED, OPEN 2026-11-12) \u2014 FOUR STAGES DECLARE A CODE-FINGERPRINT BINDING AND TWO OF THEM ONLY EVER WRITE IT, SO A CODE CHANGE BETWEEN RUN",
-      "events": 1,
-      "artifacts": [
-        "config/pipeline_config.yaml",
-        "pipeline/stamp.py",
-        "stage1_chunk.py",
-        "stage4_merge.py",
-        "stage5_verify.py",
-        "stage6_commit.py"
-      ]
     }
   ],
   "closed": [
@@ -4168,7 +4155,8 @@
     "BUG-1417",
     "BUG-1418",
     "BUG-1420",
-    "BUG-1421"
+    "BUG-1421",
+    "BUG-1422"
   ],
   "held": [
     {

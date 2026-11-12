@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1549 decisions (census stamp 58f33827785ef116, 2026-11-12) · 1265 bugs (312 open / 951 closed / 2 held; highest OPEN = BUG-1422) · 76 open tasks (MUST 13 / SHOULD 57 / WORTH 6; OWNER-moved 0, pipeline-moved 76; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1549 decisions (census stamp 58f33827785ef116, 2026-11-12) · 1265 bugs (311 open / 952 closed / 2 held; highest OPEN = BUG-1419) · 76 open tasks (MUST 13 / SHOULD 57 / WORTH 6; OWNER-moved 0, pipeline-moved 76; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1549 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 813 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1549, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 312 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 74 · 🟨 MED 175 · 🟩 LOW 48 · UNLABELLED 0 (BUG-757) of 312 open.
+> Open BUGS by severity (population = the census's 311 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 74 · 🟨 MED 174 · 🟩 LOW 48 · UNLABELLED 0 (BUG-757) of 311 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -43884,3 +43884,42 @@ a missing mechanism. Any fix must (a) add the check where the write already exis
 stage's own vocabulary rather than raising a bare RuntimeError, and (c) come with a control that FAILS when the check
 is removed - otherwise this same silence returns the next time a stage is touched. It must NOT run as part of T-380:
 a pass is not the place to change the stage that is executing.
+
+## BUG-1422 (MED, RETRACTED 2026-11-12) — RETRACTED BY READING THE CONSUMERS: the four stages that check a code fingerprint are exactly the four that RESUME from a checkpoint, and the two that only write one have nothing to resume
+
+WHAT WAS WRONG. The OPEN event counted CALL SITES. A call site is not a behaviour, and the behaviour here is
+"a resume refuses a checkpoint its own production code no longer matches" - which only exists where a resume exists:
+  stage1_chunk.py     reads STAGE1_CHECKPOINT at lines 38 (import), 283 (the path handed to safe_write), 286 (the
+                      fingerprint write) and 294 (a print). The checkpoint's CONTENTS are never read. There is no
+                      resume, so there is nothing to guard, and the fingerprint there is a PROVENANCE STAMP (R14),
+                      which is what it should be.
+  stage4_merge.py     DOES check its own producing code - inline, at 1589: `_saved_stage_fp !=
+                      _stage_code_fingerprint()` -> "S4 resume STAGE-CODE mismatch ... Starting fresh - stale S4
+                      output discarded (BUG-614)", with a BUG-636 None-guard so a MISSING fingerprint is not read
+                      as a different one. It is a SOFT guard (discard and re-run) rather than S2's hard raise, and
+                      that difference is defensible: S4's output is derivable from S2's, so re-running is cheap and
+                      refusing is not required.
+  stage6_commit.py    reads STAGE6_CHECKPOINT at 64 (import), 1678 and 1681 (the write), 1728 (a print). A commit
+                      stage inserts and replaces; it has no partial resume, so again a stamp is the right shape.
+The set of stages that call `check_stage_code_fingerprint` (S0, S0.5, S1.5, S2) is therefore EXACTLY the set of
+stages that resume from a checkpoint - a coherent design, not a gap.
+
+WHY THIS IS THE SECOND RETRACTION IN ONE SESSION, AND THE LESSON THAT IS ACTUALLY WORTH KEEPING. BUG-1421 was filed
+on a misread clock; BUG-1422 on a grep that answered a narrower question than the one being asked. Both were caught
+by the same act - MEASURE THE CLAIM BEFORE WRITING THE REMEDY - and both would have been expensive had they lived:
+1421 would have added a fourth ceiling beside three declared ones, 1422 would have added a check to two stages that
+have nothing to resume, and the check would have fired on every legitimate re-run. The cheap instrument that would
+have prevented both: READ THE CONSUMER, NOT THE DECLARATION. A declaration names an intent; only the consumer shows
+whether the intent is real.
+
+A READING, NOT A BUG, ABOUT T-380'S "RISKIEST ASSUMPTION" (recorded here because it was filed in the same session
+and falsified the same way). The audit warned that S1's global, order-dependent rebuild could silently give a work
+zero segments when the corpus doubles. READ: `stage1_chunk.py:250-262` keeps ONE `seen_hashes` set across books and
+drops any chunk whose `make_hash_id(chunk_body)` was already claimed, incrementing `skipped_chunks` - so the
+behaviour is not a latent risk of a bigger pass, it is a DESIGNED dedup that is ALREADY active: one text, one
+segment set, which is what convergence depends on. The only works it can zero are those whose every chunk is
+contained in an earlier work, i.e. duplicates - the corpus's known duplex class (BUG-1403's 25 work-pairs), where
+contributing nothing is CORRECT and the duplicate is resolved by the retention reading, not by S1. The delta is also
+not silent: S1 prints `skipped_chunks`. So T-380 needs no code change before the pass; its first step stays a
+MEASUREMENT (after chunking, compare distinct `source_book` in the S1 checkpoint against the S0 ledger's work count
+and attribute the delta to the duplex set), not a re-architecture.

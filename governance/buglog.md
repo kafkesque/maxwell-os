@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1549 decisions (census stamp 58f33827785ef116, 2026-11-12) · 1263 bugs (311 open / 950 closed / 2 held; highest OPEN = BUG-1419) · 75 open tasks (MUST 12 / SHOULD 57 / WORTH 6; OWNER-moved 0, pipeline-moved 75; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1549 decisions (census stamp 58f33827785ef116, 2026-11-12) · 1264 bugs (312 open / 950 closed / 2 held; highest OPEN = BUG-1421) · 75 open tasks (MUST 12 / SHOULD 57 / WORTH 6; OWNER-moved 0, pipeline-moved 75; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1549 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 813 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1549, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 311 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 74 · 🟨 MED 174 · 🟩 LOW 48 · UNLABELLED 0 (BUG-757) of 311 open.
+> Open BUGS by severity (population = the census's 312 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 74 · 🟨 MED 175 · 🟩 LOW 48 · UNLABELLED 0 (BUG-757) of 312 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -43774,3 +43774,40 @@ riding an unrelated fix.
 REVIEWED: R5 deep tier, judged on the 42-line diff (`temp/diff_bug1420_applier.txt`), reviewer
 gpt-oss-20b-MXFP4-Q8 → APPROVE; selftest diff → APPROVE; ruff PASS on the selftest, and the two findings the
 applier still shows (I001 import-block sort, B904) are PRE-EXISTING and unchanged by this act.
+
+## BUG-1421 (MED, OPEN 2026-11-12) — A SINGLE S0 CONVERSION HAS NO DECLARED CEILING, SO ONE SLOW PDF SILENCES THE DOOR'S RECEIPT FOR AN HOUR AND "WORKING" BECOMES INDISTINGUISHABLE FROM "WEDGED"
+
+MEASURED on the owner's own unattended batch (pid 37754, started 18:00:18, standing acceptance D-3452):
+`ADMISSION_APPLIED_20261112T170019Z.jsonl` last grew at 18:38:04 (81 records) and then stopped. At 19:22 the act was
+STILL RUNNING, the S0 artifact directory `s0_artifact_akelb74f` was created at 18:38, and `docling convert` was
+reported at 96% CPU on ONE file:
+  `books/pdf/DOMAIN 2 Design/communication+design/Kalle Lasn - Culture jam - 2017.pdf` — 17,578,256 bytes, 280 pages.
+
+WHY THIS IS A BUG AND NOT JUST A SLOW BOOK. Four separate readings all agree the row is progressing, and NONE of them
+is the receipt: the corpus gained 60 `.md` between 18:00 and 18:38 (so the lane did admit 57 rows in 38 min before
+this row), the child process is CPU-bound, its artifact dir exists, and the parent is alive. A reader who looks only
+at the evidence tree - which is what every rail, every census and every human does - sees a receipt that stopped an
+hour ago. Nothing in this tree can distinguish that from a clean finish, a crash with no receipt, or a stage that
+will never return. That is the silent-failure class (C16) arriving through the one surface the tree trusts most.
+
+WHY THERE IS NO CEILING TODAY. The declared stage is invoked as a subprocess and `timeout` DOES NOT EXIST on macOS
+(sticky trap, measured long ago: `timeout` absent, `gtimeout` not installed either). So there is no wall-clock bound
+on an S0 conversion anywhere in the lane, and a `docling` run that never returns holds the door - and therefore the
+whole admission lane - indefinitely, with no receipt growth to show for it.
+
+TWO REMEDIES, and the second is the one this tree's own discipline prefers:
+  (a) an S0 WALL-CLOCK CEILING, declared in config (C12) and passed as `subprocess.run(timeout=...)` - a Python-side
+      bound, because the shell tool does not have one. Per-row cost: one keyword. What it must do with a timed-out
+      row: record a `skipped`/`failed` disposition that NAMES the ceiling and the elapsed time (never a silent kill).
+  (b) a STALLED-DOOR READING on the ladder: "an admission receipt has not grown in N minutes while the door is
+      alive" - one printed line, no act, and it catches EVERY wedge (S0, the engine, a lock), not only this one.
+      This is a reading and therefore costs no policy; (a) is the one that actually endbounds the work.
+NOT FIXED HERE: both need a decision about the declared ceiling value (a number nobody has measured yet) and the
+ladder line needs its own control. Recording the measurement is the first step, because a ceiling chosen before this
+measurement would have been chosen from imagination - the observed spread starts at 38 s/row and this row is 60x that.
+
+WHAT THE SAME BATCH PROVES IN THE OTHER DIRECTION (measured, for the record): the text-layer precheck (BUG-1418) IS
+active in this run - its skips read "S0's own text-layer question, asked BEFORE the copy: image-heavy scan (0
+selectable chars on the first 12 pages)" - so the 51 scan-only pdfs on this plan will NOT be copied and quarantined
+the way the 44 were yesterday. And BUG-1420's per-row re-read did not block the pen lane: D-3453's declaration landed
+at 18:50 and the running batch never read it.

@@ -1,0 +1,26 @@
+{
+  "below_floor": 33,
+  "floor_pct": 30.0,
+  "loss_totals": {
+    "clean_markdown": 1913365,
+    "dedup": 1560096,
+    "normalize": 894867,
+    "structure": 38687
+  },
+  "note": "Parsed from the stage's own stdout (temp/corpus_pass_s1.log). The reading is PRINTED, not persisted by the stage: this artifact exists because a printed reading is not a record, and S1.3 rewrites the checkpoint in place afterwards, so the S1 input counts cannot be re-derived from disk.",
+  "percentiles_kept_pct": {
+    "p0": 0.0,
+    "p1": 2.5,
+    "p10": 105.2,
+    "p100": 161.5,
+    "p25": 116.8,
+    "p5": 93.6,
+    "p50": 122.1,
+    "p75": 124.3
+  },
+  "readings": 1530,
+  "run_id": "corpus-pass-20261112",
+  "segments": 442840,
+  "words_kept_total": 109962254,
+  "works_chunked": 1519
+}

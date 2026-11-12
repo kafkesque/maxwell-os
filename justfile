@@ -419,7 +419,7 @@ triad:
     python3 pipeline/stage0_convert.py
     python3 pipeline/stage0_5_extract_metadata.py
     python3 pipeline/stage1_chunk.py
-    python3 pipeline/stage1_3_prefilter.py
+    python3 pipeline/stage1_3_prefilter.py --in-place   # BUG-1426: without --in-place this stage is a DRY RUN (its default, right for a probe) and the whole pipeline has been skipping its own declared filter
     python3 scripts/check_ingest_identity_gate.py --gate || exit 1   # D-2997/BUG-781: the door's INGEST reading — rc 2 here REFUSES (identity unresolved: a run would mint the corroboration claim its own evidence contradicts), rc 1 = a BLIND door (C16). Release = the owner words (T-129/T-131)
     python3 pipeline/stage1_5_embed_cluster.py
     python3 pipeline/stage2_extract.py
@@ -469,7 +469,7 @@ smoke-plumbing:
     @echo "=== Plumbing Smoke (no LLM, <30s) ==="
     MAXWELL_RUN_ID=smoke MAXWELL_SKIP_LLM=1 python3 pipeline/stage0_convert.py
     MAXWELL_RUN_ID=smoke python3 pipeline/stage1_chunk.py
-    MAXWELL_RUN_ID=smoke python3 pipeline/stage1_3_prefilter.py
+    MAXWELL_RUN_ID=smoke python3 pipeline/stage1_3_prefilter.py --in-place   # BUG-1426: a smoke run must exercise the FILTER, not the dry run
     MAXWELL_RUN_ID=smoke python3 pipeline/stage1_5_embed_cluster.py
     @echo "✅ Plumbing smoke complete (LLM stages skipped)."
 
@@ -478,7 +478,7 @@ smoke-fast:
     @echo "=== Fast Smoke (Phi-4-mini, <2min) ==="
     MAXWELL_RUN_ID=smoke python3 pipeline/stage0_convert.py
     MAXWELL_RUN_ID=smoke python3 pipeline/stage1_chunk.py
-    MAXWELL_RUN_ID=smoke python3 pipeline/stage1_3_prefilter.py
+    MAXWELL_RUN_ID=smoke python3 pipeline/stage1_3_prefilter.py --in-place   # BUG-1426: a smoke run must exercise the FILTER, not the dry run
     MAXWELL_RUN_ID=smoke python3 pipeline/stage1_5_embed_cluster.py
     MAXWELL_RUN_ID=smoke MAXWELL_FAST_MODEL=Phi-4-mini-instruct-8bit python3 pipeline/stage2_extract.py
     MAXWELL_RUN_ID=smoke MAXWELL_SKIP_GEMMA=1 python3 pipeline/stage5_verify.py
@@ -517,7 +517,7 @@ stage0_5:
 stage1:
     python3 pipeline/stage1_chunk.py
 stage1_3:
-    python3 pipeline/stage1_3_prefilter.py
+    python3 pipeline/stage1_3_prefilter.py --in-place   # BUG-1426: `just stage1_3` filtered nothing while reporting success
 stage1_5:
     python3 pipeline/stage1_5_embed_cluster.py
 stage2:

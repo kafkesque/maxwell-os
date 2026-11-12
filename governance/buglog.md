@@ -8,7 +8,7 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1549 decisions (census stamp 58f33827785ef116, 2026-11-12) · 1268 bugs (311 open / 955 closed / 2 held; highest OPEN = BUG-1419) · 76 open tasks (MUST 13 / SHOULD 57 / WORTH 6; OWNER-moved 0, pipeline-moved 76; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1549 decisions (census stamp 58f33827785ef116, 2026-11-12) · 1269 bugs (311 open / 956 closed / 2 held; highest OPEN = BUG-1419) · 76 open tasks (MUST 13 / SHOULD 57 / WORTH 6; OWNER-moved 0, pipeline-moved 76; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1549 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 813 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1549, D-2987/BUG-765)
 >
@@ -44119,3 +44119,37 @@ that fails if READING a path starts creating the directory it names.
 NOT DONE HERE, DELIBERATELY: the run id is still a process-global for every OTHER purpose (BUG-1239 keeps that
 row). `--run-id` on each stage would need the environment set before `pipeline_paths` is imported, which is a
 six-file change with its own rail; adoption is the smaller, auditable act that unblocks T-380 today.
+
+## BUG-1426 (MED, FIXED 2026-11-12) — STAGE 1.3 WAS DECLARED AS A PIPELINE STAGE AND INVOKED AS A DRY RUN EVERY TIME: `just triad` AND `just stage1_3` CALLED IT WITHOUT `--in-place`, SO THE FILTER HAS FILTERED NOTHING IN ANY RUN
+
+FOUND BY RUNNING THE PIPELINE, NOT BY READING IT. The corpus pass (T-380) chained S1 -> S1.3 -> S1.5 through a
+new runner script. S1.3 printed a complete report and then said what it always says:
+
+    ℹ️  Dry run. Use --in-place to actually filter.
+    ℹ️  This would save ~0% of S2 LLM calls.
+    === [S1_3_prefilter] END rc=0 ===
+
+rc 0, so the chain moved on. The same shape is in the tree's OWN runner: `justfile:422` (`triad`, the v3.0 pipeline)
+and `justfile:520` (`stage1_3`) both called `python3 pipeline/stage1_3_prefilter.py` with no `--in-place`, and the
+stage's DEFAULT is a dry run. The two smoke targets (`:472`, `:481`) had it too, which is why the smoke could never
+have caught it: a smoke that exercises the dry run proves the dry run works.
+
+WHY IT MATTERED LITTLE AND WHY IT MATTERS ANYWAY. MEASURED on the pass's own checkpoint: the declared filter would
+have dropped 46 chunks of 442,840 (~0.01%) - so no knowledge was lost and no number is wrong. But a DECLARED STAGE
+THAT IS INVOKED IN A MODE THAT DOES NOTHING is the exact drift class this repository keeps paying for: the pipeline
+diagram says S1.3 runs, the ladder sees a green line, the receipt says rc 0, and the behaviour is a no-op. The
+"~0% of S2 LLM calls" line is the tell that nobody has ever had to care - a filter whose saving is 0% is either
+mislocated or dead, and the honest reading is that it is a MEASUREMENT nobody has taken on a corpus that needs it.
+
+THE FIX IS IN THE RUNNER, NOT IN THE STAGE. A dry run is the right default for a probe; the runner must pass the
+flag. Four invocations now do (`triad`, `stage1_3`, both smoke targets), and the reason is written on the line so
+the next editor cannot remove it silently.
+
+CONTROLS: `tests/test_stage1_3_runner_is_not_a_dry_run.py` (2) - every justfile invocation of the stage that is not
+a declared probe must pass `--in-place`, and a second control asserts the stage STILL defaults to a dry run, so the
+first control cannot quietly become a comment about a flag that no longer means anything.
+
+NOT FIXED HERE, NAMED SO THE NEXT READER DOES NOT REDISCOVER IT: the prefilter's saving is measured at ~0% on this
+corpus. With the BUG-1424 cleaning fix the boilerplate it targets is already gone at S1, so the stage may now be
+redundant. Deciding that needs a measurement over the NEW checkpoint (its drop reasons, not its headline), and it is
+a decision about a declared stage (CONSTITUTION §2), not a tidy-up.

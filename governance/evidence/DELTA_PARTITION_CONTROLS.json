@@ -1,0 +1,9 @@
+{
+  "deterministic_same_partition": true,
+  "deterministic_same_sets": true,
+  "n": 100000,
+  "split": 95000,
+  "tail_at_or_above_threshold": 1639,
+  "tail_max_cosine_mean": 0.7334,
+  "tail_max_cosine_p95": 0.8101
+}

@@ -13,11 +13,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1551 decisions (census stamp 973f2b9ae271f2ea, 2026-11-12) · 1274 bugs (313 open / 959 closed / 2 held; highest OPEN = BUG-1430) · 76 open tasks (MUST 13 / SHOULD 57 / WORTH 6; OWNER-moved 0, pipeline-moved 76; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1552 decisions (census stamp ea35998dc0f0e27a, 2026-11-12) · 1276 bugs (315 open / 959 closed / 2 held; highest OPEN = BUG-1433) · 76 open tasks (MUST 13 / SHOULD 57 / WORTH 6; OWNER-moved 0, pipeline-moved 76; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1551 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 815 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1551, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1552 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 816 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1552, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 313 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 74 · 🟨 MED 176 · 🟩 LOW 48 · UNLABELLED 0 (BUG-757) of 313 open.
+> Open BUGS by severity (population = the census's 315 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 76 · 🟨 MED 176 · 🟩 LOW 48 · UNLABELLED 0 (BUG-757) of 315 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -13191,3 +13191,68 @@ a rollback is needed.
 **The claim is still unverified on this machine.** "gpt-oss prefill ~4x" is a vendor measurement on an M3 Ultra 512GB.
 It must be re-measured here — the preflight records the version and pool so any before/after gate timing is
 attributable — and until it is, the honest statement is "the notes claim 4x", not "we measured 4x".
+## D-3456 — EVERY EXPENSIVE STAGE IS PER-UNIT; THE PARTITION IS THE ONE GLOBAL STEP, AND IT MUST BE NAMED BY CONTENT AND STABLE BEFORE ANY DELTA IS CLAIMED
+
+**Date:** 2026-11-12 · **State:** ACTIVE · **Bugs:** BUG-1432, BUG-1433 · **Related:** D2168, D2171, D2176, D2275, D2627, D-2716, D-3454, BUG-780, BUG-1424
+
+### WHAT IT FIXES (BUG-1432, BUG-1433)
+
+The owner asked the only question that matters for cost: must the 1,300 books already processed be reprocessed every
+time five new ones arrive — and if so, why can it not be optimised to run only the new ones while still detecting
+convergent primitive sets, singletons, single-source clusters, principles, process templates, process instances, tool
+instructions and growth edges from the state we already hold?
+
+The honest answer was never "physics requires it". It is that **two defects make reuse impossible**, and both are now
+measured and named. BUG-1432: a cluster is identified by an **ordinal** (`comm_idx` from Louvain's enumeration), not
+by its content, so S2's checkpoint cannot recognise the same cluster twice. BUG-1433: the partition is **not
+insertion-stable** — measured on 100,000 real segments, adding a representative 5% re-cuts **98.9%** of the old
+memberships (1,045 of 95,000 keep their exact cluster set), and adding 5,000 **isolated** nodes — a perturbation that
+cannot logically touch anything — still moves **74.2%** of them.
+
+### WHAT IS ALREADY PER-UNIT, AND THEREFORE DELTA-ABLE TODAY
+
+Embedding is a pure function of the segment text (`segment_id = sha256(text)`), so a content-addressed store answers
+"which vectors do we already hold" and the model pays only for the difference
+(`pipeline/segment_embedding_store.py`, `config/embedding_store.yaml`, 13 controls). S2 extracts one cluster at a
+time; S4 classifies one FB at a time; S5 verifies one FB at a time (DeBERTa NLI, no LLM); S6 upserts by `fb_id`.
+Every one of them **can** be run over a subset, keyed by content, with no re-reading of the corpus.
+
+### THE ONE GLOBAL STEP, AND WHY IT IS THE BLOCKER
+
+R-NN + Louvain is a **modularity optimiser**: its input is the whole graph, so its output is a function of the corpus
+rather than of any locality. Measured: two runs on the same graph are **identical** (determinism control: identical
+cluster sets and identical member partition), so the function is deterministic — but it is not **stable under growth**,
+and growth is exactly what a new book is. The cheap substitute was measured too, not assumed: assigning a new node to
+the nearest existing cluster **centroid** at cos ≥ 0.75 recovers 2,335 of the 4,492 joins the full partition makes
+(**48%**), so it would orphan half of the real convergent material into singletons — which `min_source_diversity: 2`
+then **discards**.
+
+### THE RULE
+
+A delta is legitimate only where the unit is a pure function of content. Therefore:
+
+1. every expensive stage is addressed by a **content key** (embedding store now, cluster digest next);
+2. **no delta may be claimed** while the partition's identity is an ordinal or its membership is unstable;
+3. the correctness oracle is a **full rebuild, retained permanently** — a delta run must be reconcilable against it,
+   and the diff is a declared, measured number rather than a belief.
+
+### THE ROUTE, IN ORDER, AND WHICH PART NEEDS THE OWNER'S WORD
+
+1. `cluster_id = sha256(sorted member segment_ids)` — an identity change only, no semantic change; a grown cluster
+   becomes a **join** (parent digest + new membership) rather than a guess.
+2. A **measurement, not a rewrite**: compare the current global-Louvain units against a **local content-defined unit**
+   (a segment plus its reciprocal neighbourhood above τ within a bounded radius) for fidelity on tonight's data —
+   because D2168 chose Louvain precisely to stop Union-Find's transitive chaining (the transitive-chaining defect D2168 documents), and a local rule must not
+   quietly reintroduce it.
+3. Only if that measurement holds: replace the global partition with the local unit. **That is a semantic change to
+   what a "claim cluster" IS**, so it carries the owner's word, not mine.
+
+Until all three are done, the **generation model** (full rebuild under a new `run_id`, commit to an isolated database,
+promote by swap) remains the only honest posture — and it is exactly what the running corpus pass is doing.
+
+### WHAT IT BUYS WHEN IT LANDS
+
+New books stop costing the corpus: embedding becomes "the difference only", extraction is confined to the units the
+new text actually reaches, and the periodic full rebuild becomes an **audit** rather than a nightly bill. That is the
+difference between "add 5 books = 12 hours" and "add 5 books = minutes" — and it comes from persisted state plus
+content-addressed identity, not from running less carefully.

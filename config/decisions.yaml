@@ -37330,3 +37330,130 @@ decisions:
     is re-measured here with the gate timed before and after, the honest statement is "the notes claim 4x".
 
     '
+- id: D-3456
+  date: '2026-11-12'
+  state: ACTIVE
+  category: EVERY EXPENSIVE STAGE IS PER-UNIT; THE PARTITION IS THE ONE GLOBAL STEP, AND IT MUST BE NAMED BY CONTENT AND STABLE BEFORE ANY DELTA IS CLAIMED
+  bugs:
+  - BUG-1432
+  - BUG-1433
+  related:
+  - D2168
+  - D2171
+  - D2176
+  - D2275
+  - D2627
+  - D-2716
+  - D-3454
+  - BUG-780
+  - BUG-1424
+  files:
+  - governance/evidence/DELTA_PARTITION_STABILITY_MEASURED.json
+  - governance/evidence/DELTA_PARTITION_REPRESENTATIVE.json
+  - governance/evidence/DELTA_PARTITION_CONTROLS.json
+  - pipeline/segment_embedding_store.py
+  - config/embedding_store.yaml
+  - pipeline/stage1_5_embed_cluster.py
+  - governance/r5_reviews.jsonl
+  title: EVERY EXPENSIVE STAGE IS PER-UNIT; THE PARTITION IS THE ONE GLOBAL STEP, AND IT MUST BE NAMED BY CONTENT AND STABLE BEFORE ANY DELTA IS CLAIMED
+  decision: 'WHAT IT FIXES (BUG-1432, BUG-1433). The owner asked the only question that matters for cost: must 1,300 already
+
+    processed books be reprocessed every time five new ones arrive, and if so why cannot it be optimised to run only the
+
+    new ones while still detecting convergent primitive sets, singletons, single-source clusters, principles, process
+
+    templates, process instances, tool instructions and growth edges from the existing state. The honest answer was
+
+    never "physics requires it". It is that two defects make reuse impossible, and both are now measured and named.
+
+    BUG-1432: a cluster is identified by an ORDINAL (`comm_idx` from Louvain''s enumeration), not by its content, so
+
+    S2''s checkpoint cannot recognise the same cluster twice. BUG-1433: the partition is not insertion-stable — MEASURED
+
+    on 100,000 real segments, adding a representative 5% re-cuts 98.9% of the old memberships (1,045 of 95,000 keep
+
+    their exact cluster set), and adding 5,000 ISOLATED nodes — a perturbation that cannot logically touch anything —
+
+    still moves 74.2% of them.
+
+    WHAT IS ALREADY PER-UNIT AND THEREFORE DELTA-ABLE TODAY. Embedding is a pure function of the segment text
+
+    (`segment_id = sha256(text)`), so a content-addressed store answers "which vectors do we already hold" and the model
+
+    pays only for the difference (pipeline/segment_embedding_store.py, config/embedding_store.yaml). S2 extracts one
+
+    cluster at a time; S4 classifies one FB at a time; S5 verifies one FB at a time (DeBERTa NLI, no LLM); S6 upserts by
+
+    `fb_id`. Every one of them CAN be run over a subset, keyed by content, with no re-reading of the corpus.
+
+    THE ONE GLOBAL STEP, AND WHY IT IS THE BLOCKER. R-NN + Louvain is a modularity optimiser: its input is the WHOLE
+
+    graph, so its output is a function of the corpus rather than of any locality. MEASURED: two runs on the same graph
+
+    are identical (DELTA_PARTITION_CONTROLS: deterministic_same_sets and deterministic_same_partition both true), so the
+
+    function is deterministic — but it is not STABLE under growth, and growth is exactly what a new book is. The cheap
+
+    substitute was measured too, not assumed: assigning a new node to the nearest existing cluster CENTROID at cos ≥ 0.75
+
+    recovers 2,335 of the 4,492 joins the full partition makes (48%), so it would orphan half of the real convergent
+
+    material into singletons — which `min_source_diversity: 2` then DISCARDS.
+
+    THE RULE. A delta is legitimate only where the unit is a pure function of content. Therefore: (1) every expensive
+
+    stage is addressed by a content key (embedding store now, cluster digest next); (2) no delta may be claimed while
+
+    the partition''s identity is an ordinal or its membership is unstable; (3) the correctness oracle is a FULL rebuild,
+
+    retained permanently — a delta run must be reconcilable against it, and the diff is a declared, measured number
+
+    rather than a belief.
+
+    THE ROUTE, IN ORDER, AND WHICH PART NEEDS THE OWNER. First, `cluster_id = sha256(sorted member segment_ids)` — an
+
+    identity change only, no semantic change, and it makes a grown cluster a JOIN (parent digest + new membership) rather
+
+    than a guess. Second, a MEASUREMENT, not a rewrite: compare the current global-Louvain units against a LOCAL
+
+    content-defined unit (a segment plus its reciprocal neighbourhood above τ within a bounded radius) for fidelity on
+
+    tonight''s data — because D2168 chose Louvain precisely to stop Union-Find''s transitive chaining (the transitive-chaining defect D2168 documents), and a
+
+    local rule must not quietly reintroduce it. Third, and only if that measurement holds, replace the global partition
+
+    with the local unit — and THAT is a semantic change to what a "claim cluster" IS, so it carries the owner''s word,
+
+    not mine. Until all three are done, the generation model (full rebuild under a new run_id, commit to an isolated
+
+    database, promote by swap) remains the only honest posture, and it is what the running corpus pass is doing.
+
+    WHAT THIS BUYS THE OWNER WHEN IT LANDS. New books stop costing the corpus: embedding becomes "the difference only",
+
+    extraction is confined to the units the new text actually reaches, and the periodic full rebuild becomes an audit
+
+    rather than a nightly bill. That is the difference between "add 5 books = 12 hours" and "add 5 books = minutes",
+
+    and it comes from persisted state plus content-addressed identity — not from running less carefully.
+
+    '
+  verification: 'python3 -m pytest tests/test_segment_embedding_store.py -q                          # 13 controls: reuse exact, drift refused
+
+    python3 pipeline/segment_embedding_store.py --stats                                  # the store''s own receipt
+
+    python3 pipeline/safe_delete.py --selftest                                          # 17/17 (BUG-1431, this generation''s disposal path)
+
+    # the measurements this decision rests on (engine-free, real segments):
+
+    #   governance/evidence/DELTA_PARTITION_CONTROLS.json          determinism: identical sets + identical partition
+
+    #   governance/evidence/DELTA_PARTITION_REPRESENTATIVE.json    5% added -> 1.1% of old memberships preserved
+
+    #   governance/evidence/DELTA_PARTITION_STABILITY_MEASURED.json 5,000 ISOLATED nodes -> 25.8% preserved
+
+    '
+  measured: "100,000 real segments from tonight's corpus pass (S1 checkpoint order + the per-batch .npy cache), partitioned by the\nPIPELINE'S OWN faiss_cluster (imported, never re-implemented): threshold\
+    \ 0.75, min_size 2, max_size 500, k 50.\n  reference (100,000): 4,156 multi clusters / 10,201 singletons / 89,799 grouped nodes / 456,714 reciprocal edges (83%)\n  old only  ( 95,000): 4,091 multi clusters\
+    \ / 10,367 singletons / 84,633 grouped nodes / 420,697 reciprocal edges (84%)\n  representative 5% added -> old nodes keeping the EXACT same cluster set: 1,045 / 95,000 = 1.1%\n  5,000 isolated nodes\
+    \ added -> 25.8% preserved (74.2% moved by an edge-free perturbation)\n  centroid-assignment substitute -> 2,335 absorbed vs 4,492 joins in the reference = 48% of the joins lost\nCost context: 442,840\
+    \ segments at ~7.9-8.1 batches/min per 64 = ~11 h of embedding for ONE generation, all of it\nrecomputed today because no vector and no unit identity persisted.\n"

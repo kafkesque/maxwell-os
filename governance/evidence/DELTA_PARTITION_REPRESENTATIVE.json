@@ -1,0 +1,25 @@
+{
+  "n": 100000,
+  "new": 5000,
+  "new_absorbed_into_existing_centroid": 2335,
+  "new_in_multi_cluster_in_reference": 4492,
+  "new_no_cluster_within_tau": 2665,
+  "new_singleton_in_reference": 508,
+  "old_nodes_preserved_exact": 1045,
+  "old_nodes_reshaped": 93955,
+  "old_only": {
+    "multi_clusters": 4091,
+    "multi_member_nodes": 84633,
+    "nodes": 95000,
+    "singletons": 10367
+  },
+  "old_preserved_pct": 1.1,
+  "reference": {
+    "multi_clusters": 4156,
+    "multi_member_nodes": 89799,
+    "nodes": 100000,
+    "singletons": 10201
+  },
+  "seed": 7,
+  "tau": 0.75
+}

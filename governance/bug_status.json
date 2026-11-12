@@ -2,8 +2,8 @@
   "schema_version": "1.2",
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
-  "total_ids": 1274,
-  "open_n": 313,
+  "total_ids": 1276,
+  "open_n": 315,
   "closed_n": 959,
   "held_n": 2,
   "c15_threshold": 5,
@@ -3221,6 +3221,26 @@
       "artifacts": [
         "governance/evidence/PEN_EDUCATION_UNSORTED_FIGURE_GRAPHS_TEXT_DENSITY_20261112.json",
         "requirements.txt"
+      ]
+    },
+    {
+      "id": "BUG-1432",
+      "title": "(HIGH, OPEN 2026-11-12) \u2014 CLUSTER IDENTITY IS AN ORDINAL, NOT A FUNCTION OF THE CLUSTER'S CONTENT: `cluster_id` names \"the 7th community",
+      "events": 1,
+      "artifacts": [
+        "embeddings_cache/state.json",
+        "governance/evidence/DELTA_PARTITION_CONTROLS.json",
+        "pipeline/stage1_5_embed_cluster.py"
+      ]
+    },
+    {
+      "id": "BUG-1433",
+      "title": "(HIGH, OPEN 2026-11-12) \u2014 THE PARTITION IS NOT INSERTION-STABLE: adding 5% to the corpus re-cuts 98.9% of the cluster memberships, so no",
+      "events": 1,
+      "artifacts": [
+        "governance/evidence/DELTA_PARTITION_REPRESENTATIVE.json",
+        "governance/evidence/DELTA_PARTITION_STABILITY_MEASURED.json",
+        "pipeline/stage1_5_embed_cluster.py"
       ]
     }
   ],

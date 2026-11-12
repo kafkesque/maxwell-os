@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1551 decisions (census stamp 973f2b9ae271f2ea, 2026-11-12) · 1274 bugs (313 open / 959 closed / 2 held; highest OPEN = BUG-1430) · 76 open tasks (MUST 13 / SHOULD 57 / WORTH 6; OWNER-moved 0, pipeline-moved 76; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1552 decisions (census stamp ea35998dc0f0e27a, 2026-11-12) · 1276 bugs (315 open / 959 closed / 2 held; highest OPEN = BUG-1433) · 76 open tasks (MUST 13 / SHOULD 57 / WORTH 6; OWNER-moved 0, pipeline-moved 76; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1551 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 815 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1551, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1552 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 816 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1552, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 313 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 74 · 🟨 MED 176 · 🟩 LOW 48 · UNLABELLED 0 (BUG-757) of 313 open.
+> Open BUGS by severity (population = the census's 315 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 76 · 🟨 MED 176 · 🟩 LOW 48 · UNLABELLED 0 (BUG-757) of 315 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -44321,5 +44321,67 @@ that folder stays unmapped in `folder_topics` (D-3454) rather than being guessed
   deletion path (R-D410) and BUG-1402's closure already says a copy of a copy is not a reclamation. This entry adds
   the missing LICENCE, not a new policy; a decision record here would restate both.
 - **R5.** APPROVE at sha256_16 `77a8d3e367670f03` (deep tier, gpt-oss-20b-MXFP4-Q8, judged on the diff).
+
+
+## BUG-1432 (HIGH, OPEN 2026-11-12) — CLUSTER IDENTITY IS AN ORDINAL, NOT A FUNCTION OF THE CLUSTER'S CONTENT: `cluster_id` names "the 7th community Louvain happened to emit", so no cluster can be recognised across two runs
+
+- **Where.** `pipeline/stage1_5_embed_cluster.py::faiss_cluster` — `clusters[comm_idx] = [...]` where `comm_idx` is
+  the enumeration index of `networkx.louvain_communities`, and the large-cluster split derives `f"{cid}_s{sub_idx}"`
+  from the same ordinal. Nothing downstream can join to a cluster except by that number.
+- **Why it is a defect and not a detail.** Every other identity in the pipeline is content-addressed: `segment_id =
+  sha256(text)`, `fb_id = sha256(name, definition)`, and R14 stamps every persistent object with its provenance. The
+  cluster is the ONE unit of knowledge that is named by its POSITION rather than its CONTENT — and it is the unit S2
+  extracts from, so it is the unit a checkpoint is keyed by. Consequently S2 cannot tell "the same cluster, slightly
+  grown" from "a brand-new cluster", and no extraction result can ever be reused: the ordinal means nothing in the
+  next run even when the members are byte-identical.
+- **NOT the cause of instability, and the control proves it.** Two runs of the same partition function on the SAME
+  95,000 vectors returned identical cluster sets and identical member partitions
+  (`governance/evidence/DELTA_PARTITION_CONTROLS.json`: `deterministic_same_sets=true`,
+  `deterministic_same_partition=true`). So the ordinal is stable for a fixed graph; it simply carries no identity
+  once the graph moves — which is exactly the case a new book creates (see BUG-1433).
+- **The route.** `cluster_id = sha256("|".join(sorted(member segment_ids)))` (a content digest over the membership),
+  with the sub-split carrying its parent digest plus the sub-partition's own digest. That makes a cluster identifiable
+  by what it contains, so a grown cluster is `parent_digest + digest(new membership)` — a JOIN, not a guess — and S2's
+  checkpoint becomes reusable per unchanged digest. No semantic change to what a cluster IS, only to what it is
+  CALLED, and it is a precondition for any delta work (D-3456).
+- **Not fixed here on purpose.** S1.5 is executing under pid 64773 and its resume contract is bound to
+  `code_fingerprint` in `embeddings_cache/state.json`; editing this module mid-run risks refusing its own resume and
+  re-embedding 442,840 segments. The fix lands with the partition work it belongs to.
+
+
+## BUG-1433 (HIGH, OPEN 2026-11-12) — THE PARTITION IS NOT INSERTION-STABLE: adding 5% to the corpus re-cuts 98.9% of the cluster memberships, so no downstream work can be reused and the same corpus cannot reproduce its own knowledge base
+
+- **Where.** `pipeline/stage1_5_embed_cluster.py::faiss_cluster` — R-NN edges (reciprocal, cos ≥ 0.75, k = 50) then
+  `networkx.algorithms.community.louvain_communities(seed=42)`. Louvain optimises modularity GLOBALLY, so it is a
+  function of the whole graph and not of any locality.
+- **MEASURED 2026-11-12 on 100,000 REAL segments** (tonight's corpus pass: S1 checkpoint order + the per-batch `.npy`
+  cache, the pipeline's own `faiss_cluster` imported and called, no re-implementation). Two runs per control, one
+  variable changed:
+  - **Representative 5% added** (deterministic random sample, seed 7): of the 95,000 old nodes, **1,045 (1.1%) keep
+    the EXACT same cluster set**; 93,955 are re-cut. The cluster COUNT is stable (4,091 → 4,156 multi-member
+    clusters, 84,633 → 89,799 grouped nodes), so the corpus still *looks* the same from outside while almost every
+    individual unit of extraction has changed. `governance/evidence/DELTA_PARTITION_REPRESENTATIVE.json`.
+  - **5,000 ISOLATED nodes added** (the corpus tail, 100% singletons in both runs — an irrelevant perturbation: they
+    add no edge at all): **25.8% of old nodes keep their exact cluster set**, i.e. **74.2% move for a change that
+    cannot logically affect them**. That is the signature of a global optimiser, not of a semantic boundary.
+    `governance/evidence/DELTA_PARTITION_STABILITY_MEASURED.json`.
+  - **The cheap substitute does not work either.** Assigning each new node to the nearest existing cluster CENTROID at
+    cos ≥ 0.75 absorbs 2,335 of the 5,000, while the full partition puts 4,492 of them in multi-member clusters — it
+    would orphan **48%** of the real joins, turning convergent material into singletons (and `min_source_diversity: 2`
+    would then discard it).
+- **What it costs.** Every rerun pays the ENTIRE bill: 442,840 embeddings (~12 h) + S2 extraction + S4 classification +
+  S5 verification, because no unit can be proved unchanged. It also means the corpus is not reproducible: the same
+  text, run twice, yields a materially different set of knowledge units — a drift vector inside the corpus itself,
+  independent of any model.
+- **Why the generation model was the right answer so far, and why it is not the end of the argument.** With an
+  unstable partition and an ordinal identity, a "delta" could only be a guess. The measured 98.9% re-cut is what makes
+  the current posture honest. It does NOT prove a delta is impossible — it locates the blocker precisely: the
+  EXTRACTION UNIT is defined globally.
+- **The route (D-3456).** Make the unit LOCAL and content-defined — a segment plus its reciprocal neighbourhood above
+  τ within a bounded radius — so a new book can only touch the units it actually reaches, and re-partitioning is
+  replaced by an ANN query per new segment. This must NOT be adopted on cost grounds alone: D2168 replaced Union-Find
+  with Louvain precisely because connected components chained transitively across weak bridges (the defect D2168 documents), so the local
+  rule has to be measured against the current partition for fidelity BEFORE it replaces it. That measurement is the
+  next step; the owner's word is required because it redefines what a claim cluster IS.
 
 

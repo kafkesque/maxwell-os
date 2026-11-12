@@ -1,0 +1,56 @@
+{
+  "clusters_brand_new": 0,
+  "clusters_in_old_run": 13744,
+  "clusters_in_ref_touching_old": 13704,
+  "clusters_touched_by_new": 0,
+  "n": 100000,
+  "new": 5000,
+  "new_nodes_absorbed": 0,
+  "new_nodes_singleton": 5000,
+  "old_nodes_preserved": 24484,
+  "old_nodes_reshaped": 70516,
+  "old_only": {
+    "multi_clusters": 3961,
+    "multi_member_nodes": 85217,
+    "nodes": 95000,
+    "singletons": 9783
+  },
+  "old_preserved_pct": 25.77,
+  "old_seconds": 50.1,
+  "reference": {
+    "multi_clusters": 4156,
+    "multi_member_nodes": 89799,
+    "nodes": 100000,
+    "singletons": 10201
+  },
+  "reference_seconds": 64.5,
+  "reshaped_examples": [
+    {
+      "node": 6,
+      "old_cluster_size": 422,
+      "ref_cluster_size": 325
+    },
+    {
+      "node": 7,
+      "old_cluster_size": 422,
+      "ref_cluster_size": 325
+    },
+    {
+      "node": 8,
+      "old_cluster_size": 422,
+      "ref_cluster_size": 325
+    },
+    {
+      "node": 9,
+      "old_cluster_size": 422,
+      "ref_cluster_size": 325
+    },
+    {
+      "node": 10,
+      "old_cluster_size": 422,
+      "ref_cluster_size": 325
+    }
+  ],
+  "split": 95000,
+  "touched_that_existed_before": 0
+}

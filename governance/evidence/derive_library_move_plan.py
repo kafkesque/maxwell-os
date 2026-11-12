@@ -88,6 +88,22 @@ def _corpus_domains(doc: dict[str, Any]) -> set[str]:
     return {path.name for path in corpus.iterdir() if path.is_dir()}
 
 
+def _corpus_subtopics(doc: dict[str, Any], domain: str) -> set[str]:
+    """The subtopics a DOMAIN materialises - read from its own subdirectories, never restated (D-3062).
+
+    A placement may pick a subtopic the owner's tree already carries. It may never INVENT one: the vocabulary
+    below the axis is the owner's arrangement, and a reader that spells a new one has widened the ontology by
+    the act of placing a file (D-3062/D-3453).
+    """
+    home = ((doc.get("source_library") or {}).get("arrangement") or {}).get("corpus_home")
+    if not home:
+        raise DeriveError("FATAL: arrangement.corpus_home is not declared")
+    axis = (_PROJECT_ROOT / str(home)).resolve() / domain
+    if not axis.is_dir():
+        raise DeriveError(f"FATAL: the DOMAIN {domain!r} does not resolve under the corpus home ({axis})")
+    return {path.name for path in axis.iterdir() if path.is_dir()}
+
+
 def _sha256(path: Path) -> str:
     digest = hashlib.sha256()
     with path.open("rb") as handle:
@@ -203,15 +219,40 @@ def derive_pen(doc: dict[str, Any], pen_id: str, domain: str, subtopic: str) -> 
     if admit_to not in roots:
         raise DeriveError(f"FATAL: the pen {pen_id!r} admits to {admit_to!r}, which is not a declared root "
                           f"({sorted(roots)}) - a pen whose destination is unnamed is a queue with no drain")
-    if not domain or not subtopic:
-        raise DeriveError("FATAL: a pen plan must NAME the topic (--domain and --subtopic). A pen file has no "
+    domains = _corpus_domains(doc)
+    folder_topics = pen.get("folder_topics") or {}
+    if folder_topics:
+        #: OWNER WORD 2026-11-12 (decision to be minted): a pen may declare its topic PER FOLDER, once, in config - the owner's own arrangement, mapped
+        #: onto the declared vocabulary. Measured 2026-11-12: the unsorted pen carries 14 topical folders whose
+        #: names are the owner's, NOT the corpus's 54 subtopics, while contENT classification is not good enough
+        #: to place them (bge-m3 nearest-centroid: 72.1% domain / 62.2% subtopic top-1 over 1,493 labelled works).
+        #: Mapping 14 names ONCE is the smallest human input that is still the OWNER'S ontology, and every later
+        #: batch is then deterministic - no classifier, no guess, no per-batch word.
+        if not isinstance(folder_topics, dict):
+            raise DeriveError(f"FATAL: pens.{pen_id}.folder_topics must be a mapping of folder -> [domain, subtopic]")
+        for folder, pair in folder_topics.items():
+            if not (isinstance(pair, (list, tuple)) and len(pair) == 2 and all(str(x).strip() for x in pair)):
+                raise DeriveError(f"FATAL: pens.{pen_id}.folder_topics.{folder} must be [domain, subtopic], got "
+                                  f"{pair!r} - an unmapped cell would compose a topic nobody declared")
+            declared_domain, declared_subtopic = str(pair[0]), str(pair[1])
+            if declared_domain not in domains:
+                raise DeriveError(f"FATAL: pens.{pen_id}.folder_topics.{folder} names the DOMAIN "
+                                  f"{declared_domain!r}, which the corpus does not materialise ({sorted(domains)})")
+            if declared_subtopic not in _corpus_subtopics(doc, declared_domain):
+                raise DeriveError(f"FATAL: pens.{pen_id}.folder_topics.{folder} names the subtopic "
+                                  f"{declared_subtopic!r}, which {declared_domain!r} does not carry - the owner may "
+                                  f"place a file INTO a declared subtopic and may never invent one (D-3062)")
+    if (not domain or not subtopic) and not folder_topics:
+        raise DeriveError("FATAL: a pen plan must NAME the topic - either --domain and --subtopic for the whole "
+                          "batch, or a `folder_topics` declaration on the pen in config. A pen file has no "
                           "arrangement to inherit one from, and an unnamed topic would compose `corpus/<name>.md` "
                           "- the corpus TOP LEVEL - silently widening the domain vocabulary (D-3062/D-3453)")
-    domains = _corpus_domains(doc)
-    if domain not in domains:
+    if domain and domain not in domains:
         raise DeriveError(f"FATAL: {domain!r} is not a DOMAIN the corpus materialises ({sorted(domains)}). The "
                           f"owner may place a file INTO a declared domain and may never invent one by placing a "
                           f"file (D-3062)")
+    if domain and not subtopic:
+        raise DeriveError(f"FATAL: the DOMAIN {domain!r} was named without a subtopic - a batch topic is a PAIR")
     kinds = set(roots[admit_to]["kinds"])
     destination = roots[admit_to]["path"]
     pen_root = Path(str(pen["path"])).expanduser()
@@ -237,7 +278,25 @@ def derive_pen(doc: dict[str, Any], pen_id: str, domain: str, subtopic: str) -> 
                             "why": f"the declared probe for .{kind} does not open these bytes - the suffix is not "
                                    f"corroborated, so this file is NOT placed on its name (D-3045/D-3453)"})
             continue
-        target = destination / kind / domain / subtopic / path.name
+        #: The topic is the pen FOLDER's declaration when the pen declares one, and the batch topic
+        #: otherwise. An unmapped folder with no batch topic is NAMED, never guessed: a guess here would place a
+        #: work in a domain nobody chose (D-3062), which is the one mistake a placement may not make.
+        row_domain, row_subtopic = domain, subtopic
+        why_topic = "the topic the owner named for this batch"
+        if folder_topics:
+            rel = path.relative_to(pen_root).parts
+            folder = rel[0] if len(rel) > 1 else ""
+            if folder in folder_topics:
+                row_domain, row_subtopic = str(folder_topics[folder][0]), str(folder_topics[folder][1])
+                why_topic = (f"the pen folder {folder!r} declares this topic "
+                             f"(config#source_library.placement.pens.{pen_id}.folder_topics)")
+            elif not (domain and subtopic):
+                refused.append({"source": str(path), "class": "pen_folder_names_no_topic",
+                                "why": f"the file sits in {folder or 'the pen ROOT'!r}, which "
+                                       f"{pen_id}.folder_topics does not map, and no batch topic was named - an "
+                                       f"unmapped folder is NAMED here, never guessed (D-3062)"})
+                continue
+        target = destination / kind / row_domain / row_subtopic / path.name
         size = path.stat().st_size
         digest = _sha256(path)
         if target.exists():
@@ -250,9 +309,9 @@ def derive_pen(doc: dict[str, Any], pen_id: str, domain: str, subtopic: str) -> 
                         "the destination holds DIFFERENT bytes under this name: an OWNER word, never a placement")})
             continue
         rows.append({"source": str(path), "target": str(target), "bytes": size, "sha256": digest,
-                     "topic": {"domain": domain, "subtopic": subtopic},
+                     "topic": {"domain": row_domain, "subtopic": row_subtopic},
                      "why": f"a declared pen arrival whose BYTES its own probe proves: .{kind} -> {admit_to}/"
-                            f"{kind}/<the DOMAIN the owner named>/<the subtopic the owner named>"})
+                            f"{kind}/{row_domain}/{row_subtopic} - {why_topic}"})
     return rows, settled, refused, outside
 
 

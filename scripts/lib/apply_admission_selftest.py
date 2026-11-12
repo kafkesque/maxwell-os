@@ -64,6 +64,8 @@ if TYPE_CHECKING:  # the body's names: BOUND AT CALL TIME by `selftest()`, NAMED
         signature_path,
         split_decided,
         stamp,
+        standing_policy,
+        standing_refusals,
         target_paths,
         tempfile,
         text_probe_identity,
@@ -136,6 +138,14 @@ def _selftest_body() -> int:
             return True
         return False
 
+    def _refusal(call) -> str:
+        """The SENTENCE a governed act refused with — a refusal that does not RESOLVE cannot be acted on (D-3034)."""
+        try:
+            call()
+        except ApplierError as exc:
+            return str(exc)
+        return ""
+
     import yaml
 
     with tempfile.TemporaryDirectory() as tmp:
@@ -198,7 +208,21 @@ def _selftest_body() -> int:
                 #: BUG-973 limb 2: a deterministic S0 refusal is recorded in the DECLARED disposition record, so the
                 #: fixture declares the same two keys the gate's `admission` block does (an absent one is FATAL).
                 "admission_disposition_prefix": str(tmp_root / "ADMISSION_DISPOSITION_"),
-                "disposition_reasons": ["out_of_scope_by_kind", "not_a_work", "conversion_refused_permanently"]}
+                "disposition_reasons": ["out_of_scope_by_kind", "not_a_work", "conversion_refused_permanently"],
+                #: D-3452: the door's plan prefix and the CLASS authorisation, both fixture-scoped for the same
+                #: reason as every other path here — the controls must never touch the live governance tree.
+                "plan_prefix": str(tmp_root / "ADMISSION_PLAN_"),
+                "standing_acceptance": {
+                    "authority": "D-3452",
+                    "owner_word": "2026-11-12 (verbatim): \"7. ok I approve\"",
+                    "enabled": True,
+                    "command": "python3 scripts/apply_admission.py --sign --standing",
+                    "scope": "every row on the door's CURRENT plan, and nothing else",
+                    "signs_as": "the declared owner identity, never a name typed on the command line",
+                    "modes": ["all"],
+                    "never": ["a row the door did not emit", "a refusal, a deferral or a disposition"],
+                    "revoke": "set `enabled: false`",
+                }}
 
         accept_file = tmp_root / "ADMISSION_ACCEPTED_TEST.yaml"
         base_accept = {"schema_version": "1.0", "plan": str(plan_file), "plan_sha256": digest,
@@ -470,6 +494,57 @@ def _selftest_body() -> int:
         expect("re_signing_the_SAME_name_is_IDEMPOTENT_and_never_a_second_identity",
                quiet_sign("A Human") == RC_OK and declared_identity(decl) == "A Human")
 
+        # 19. D-3452 (2026-11-12): THE OWNER'S WORD, GIVEN ONCE TO A CLASS INSTEAD OF AGAIN TO EVERY BATCH. The
+        #     owner's question was not "admit these 194" but "will this happen automatically in the future?". Five
+        #     sides are asserted, each one a way the delegation could become WIDER than the class it names: it is
+        #     refused when the declaration is off (and the refusal says REVOKED, so a switched-off delegation cannot
+        #     read as an absent one), it may never select rows, it may only speak for the door's CURRENT plan, it
+        #     may never invent an identity, and the word it writes is ACCEPTED by the same loader and scope check
+        #     the human word goes through — carrying WHICH authority spoke, so a later audit can tell them apart.
+        def quiet_standing(path: Path = plan_file, d: dict = None) -> int:  # type: ignore[assignment]
+            with contextlib.redirect_stdout(io.StringIO()):
+                return sign(path, d or decl, "", "all", None, standing=True)
+
+        off = dict(decl, standing_acceptance=dict(decl["standing_acceptance"], enabled=False))
+        expect("a_STANDING_word_is_REFUSED_while_the_class_is_DISABLED_and_the_refusal_says_REVOKED",
+               "REVOKED" in _refusal(lambda: sign(plan_file, off, "", "all", None, standing=True)),
+               _refusal(lambda: sign(plan_file, off, "", "all", None, standing=True)))
+        expect("a_STANDING_word_ENABLED_is_accepted_and_writes_a_real_signature",
+               quiet_standing() == RC_OK)
+        expect("a_STANDING_word_may_never_SELECT_rows",
+               "may not select rows" in _refusal(lambda: sign(plan_file, decl, "", "listed", None, standing=True)))
+        expect("an_ENABLED_value_that_is_not_a_BOOLEAN_is_REFUSED_and_never_delegates_by_accident",
+               _refuses(lambda: standing_policy(dict(decl, standing_acceptance=dict(
+                   decl["standing_acceptance"], enabled="yes"))))
+               and standing_policy(decl)["enabled"] is True)
+        #: THE STALE-PLAN CONTROL IS TWO-SIDED: a NEWER plan on disk makes the older one a BATCH (refused), and the
+        #: removal of that newer plan restores the positive reading — so "current" is a measurement, not a claim.
+        newer = tmp_root / "ADMISSION_PLAN_TEST2.json"
+        newer.write_text(plan_file.read_text(encoding="utf-8"), encoding="utf-8")
+        stale_refusal = _refusal(lambda: sign(plan_file, decl, "", "all", None, standing=True))
+        newer.unlink()
+        expect("a_STANDING_word_authorises_the_DOORs_CURRENT_plan_and_REFUSES_a_historical_one",
+               "CURRENT answer" in stale_refusal and quiet_standing() == RC_OK, stale_refusal)
+        nameless = dict(decl, accept_by_identity=str(tmp_root / "absent_identity.yaml"))
+        nameless_refusal = _refusal(lambda: sign(plan_file, nameless, "", "all", None, standing=True))
+        expect("a_STANDING_word_NEVER_invents_an_identity_and_REFUSES_when_none_is_declared",
+               "invents a signer" in nameless_refusal
+               and standing_policy(decl)["signs_as"].startswith("the declared owner identity"),
+               nameless_refusal)
+        #: THE WORD IS THE SAME KIND OF DOCUMENT AS A HUMAN'S: the loader reads it, the scope check proves it, and
+        #: the only difference is that it NAMES its authority — so "who admitted this" stays answerable. The NEWEST
+        #: standing file is the one read: a re-signing is append-only (BUG-925), so a repeat is a new file, never
+        #: an overwrite of the one a running batch's receipt already pins.
+        standing_files = [p for p in sorted((tmp_root).glob("ADMISSION_ACCEPTED_*.yaml"))
+                          if yaml.safe_load(p.read_text(encoding="utf-8")).get("standing")]
+        newest_standing = yaml.safe_load(standing_files[-1].read_text(encoding="utf-8")) if standing_files else {}
+        expect("the_standing_word_it_writes_names_its_AUTHORITY_and_is_accepted_by_the_APPLIER",
+               len(standing_files) >= 1
+               and newest_standing.get("authority") == "D-3452"
+               and newest_standing.get("scope_sha256") == scope_digest(rows)
+               and verify_scope(load_acceptance(standing_files[-1], plan_file, digest, decl), plan_file, digest,
+                                rows, rows, decl) == "digest",
+               [p.name for p in standing_files])
         # 20. BUG-923 (2026-10-18): THE VOCABULARY IS A GATE AND A DEFERRAL IS NOT A FAILURE. MEASURED: a tranche
         #     that applied 182 works, skipped 85 and DEFERRED 7 exited 1, so `just` printed "Recipe `admit-apply`
         #     failed" at an owner whose batch had done exactly what the door said. Three sides are asserted: the

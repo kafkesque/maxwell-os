@@ -239,7 +239,12 @@ source_library:
   roots:
     - id: books
       path: '~/Library/CloudStorage/Dropbox/education/books'
-      kinds: [epub, pdf, md, mobi, azw3, djvu]
+      #: D-3451 (owner word 2026-11-12, "(5) doc I accept your a) recommendation"): `doc` IS a books kind. The
+      #: conversion stage has always ACCEPTED `.doc` (config#stage0.containers -> textutil, an OLE container pandoc
+      #: cannot read) while NO root DECLARED it - so the one `.doc` in the library read as `misplaced_kind` for a
+      #: missing declaration rather than for a misplaced file. A kind the stage reads belongs to the root whose axis
+      #: is the FORMAT, which is this one; the notes root keeps `docx` and does not take the legacy container.
+      kinds: [epub, pdf, md, mobi, azw3, djvu, doc]
       #: D-3051/T-181: WHERE THIS ROOT'S WORKS ARE ADMITTED. A root points at a DECLARATION (the key below lives
       #: in arrangement), never at a path of its own - a path restated here would be a second home for one fact
       #: (C12/D-3034). A root that does not declare this key at all is FATAL: a silence about where a work goes is
@@ -534,7 +539,7 @@ source_library:
       admit_candidate: "a file whose key neither the corpus nor an ingest record names, in a container the conversion stage accepts, inside its declared kind folder, under a root that declares a corpus home, carrying a name NO defect pattern matches: THE OWNER'S WORKLIST"
       disposed: 'a file the owner has SETTLED by a receipted disposition (out_of_scope_by_kind, not_a_work, conversion_refused_permanently): counted once and never re-raised, so a lane whose number can never move becomes a decision the owner can record and the counter can finish (BUG-973)'
       refused_no_declared_corpus_home: 'its root declares admits_to: null, so NO declaration names a home its works are admitted to: the refusal names the missing declaration instead of inventing a destination (T-181 limb 2)'
-      refused_container_no_stage_reads_it: 'a container the conversion stage cannot read (MEASURED 2026-10-17 after D-3077 the residue is .djvu/.doc/.ppt, the DESIGN AND IMAGE formats .png/.jpg/.psd/.ai/.indd/.idml and the archives): admitting one needs an ENGINE, which is T-180''s misplaced class and not this reader''s act'
+      refused_container_no_stage_reads_it: 'a container the conversion stage cannot read (MEASURED 2026-10-17 after D-3077 the residue is .djvu, the DESIGN AND IMAGE formats .png/.jpg/.psd/.ai/.indd/.idml and the archives): admitting one needs an ENGINE, which is T-180''s misplaced class and not this reader''s act. AMENDED 2026-11-12 by D-3451: `.doc` LEFT this class when the owner declared it a books kind - the stage has always read it through textutil and only the DECLARATION was missing, so a .doc now reaches the door as a work and reads as a candidate (MEASURED the same hour: 3 rows)'
       refused_container_corrupt: 'a container of an ACCEPTED kind whose own BYTES are not openable (a truncated download, a file renamed to a suffix it is not): the stage reads this kind, so the remedy is not an engine but a RE-DOWNLOAD of the work. It is its own class because it is its own remedy - folding it into the engine class would let one act answer for two blast radii (BUG-886, MEASURED 2026-10-17: 3 of 1,289 library containers read as ordinary candidates)'
       refused_name_repair_first: "a name a declared defect pattern matches (marker/spine/truncation): an admitted file's name becomes the CORPUS NAME and the DOOR KEY, so admitting a defect materialises it into the tree the S0.5 cache then STAMPS. The repair rides FIRST - T-176, the owner's rename plan, whose eligible rows are exactly this class"
       refused_not_in_its_kind_folder: 'the file does not sit under its declared kind folder (the placement axis, axis_depth 1), so the path its corpus twin would take cannot be derived: the misplaced class T-180 owns'
@@ -631,6 +636,43 @@ source_library:
         unrecognised:
           meaning: 'bytes that are not a container this declaration knows, and not one of the declared failure shapes: the honest state of a defect nobody has diagnosed yet'
           remedy: 'OPEN the file by hand and add the shape to this vocabulary WITH its remedy, so the next occurrence is a worklist row rather than a mystery (D-3038)'
+
+    # ── STANDING ACCEPTANCE (D-3452): THE OWNER'S WORD, GIVEN ONCE TO A CLASS INSTEAD OF AGAIN TO EVERY BATCH ──
+    #: The owner's question (2026-11-12) was not "admit these 194", it was "will this happen automatically in the
+    #: future?". D-3051 put the word in the owner's hand for the right reason: no engine may admit a work because
+    #: of its NAME. This block does not weaken that - it delegates the WORD for a CLASS the DOOR has already
+    #: proved, and it delegates it to the SAME applier that already re-proves every row at the moment of the act.
+    #: WHAT MAKES A ROW "ALREADY PROVED" IS THE PLAN'S OWN MEMBERSHIP: plan_admission.py emits a row into `rows`
+    #: ONLY after it proved the file sits in its declared kind folder, is a kind the declared stage reads, is a
+    #: container the declared probe opens, carries a name NO declared defect pattern matches, carries a key NO
+    #: index holds, and inherits a DOMAIN the corpus already materialises. So the class is not a judgement made
+    #: here - it is the door's own answer, and this block only says WHO MAY SAY YES TO IT.
+    #: THE THREE THINGS THIS IS NOT. It is not a second signature engine (the same `--sign` writes it, the same
+    #: loader and scope check read it); it is not a subset word (`modes: [all]` - a hand-picked list is a decision
+    #: per row, which is the thing being delegated); and it is not a silence when switched off (`enabled: false`
+    #: REFUSES with its own sentence, and DELETING the block is FATAL rather than a quiet revocation).
+    standing_acceptance:
+      authority: D-3452
+      owner_word: '2026-11-12 (verbatim): "7. ok I approve but plase make sure each decsion is consistent and serve the most future,consequentially logical and effective. futureproof and reliable way serves the ppeline automation"'
+      #: THE REVOCATION IS THIS ONE BOOLEAN. `true` and `false` are the only values it may carry: a truthy STRING
+      #: ("yes", "on", "1") would switch a delegation on by accident, so the reader refuses anything that is not a
+      #: real bool (C12d - a magic value is a value nobody agreed to).
+      enabled: true
+      command: 'python3 scripts/apply_admission.py --sign --standing'
+      #: WHAT THE WORD IS ABOUT. Read by a human and stamped into the acceptance, never parsed as a rule.
+      scope: "every row on the door's CURRENT plan, and nothing else: a row exists there only after the door proved its kind folder, its readability, its name, its absent key and its materialised DOMAIN"
+      #: WHO MAY GIVE IT. The declared owner identity and no other name: a standing word is not a way for a process
+      #: to acquire an identity, so with no identity declared yet it REFUSES and the first word stays a human act.
+      signs_as: 'the declared owner identity (applier.accept_by_identity), never a name typed on the command line'
+      #: A CLASS WORD CANNOT BE A LISTED WORD: selecting rows is exactly the per-row judgement being delegated.
+      modes: [all]
+      #: WHAT THE WORD DOES NOT AUTHORISE, stated so it cannot be read as a general permission (D-3038).
+      never:
+        - 'a row the door did not emit: a listed subset, a hand-edited row, or a plan from an earlier derivation'
+        - 'a refusal, a deferral or a disposition: a signature can never turn a refused row into an admissible one'
+        - 'a rename, a placement or a move: this word is about admission only, and each of those has its own act'
+        - 'a different identity: it signs as the declared owner or it refuses'
+      revoke: 'set `enabled: false` (one line, no other edit): every later --standing run refuses, and every signature already written stays as it is - a word already spent is a fact, not a setting'
 
     #: THE APPLIER'S CONTRACT (T-183/D-3068). The plan is a PROPOSAL; this block declares the SECOND document that
     #: turns a proposal into an authorisation, and the ledger that makes a batch readable afterwards. Both are

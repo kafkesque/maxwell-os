@@ -2,9 +2,9 @@
   "schema_version": "1.2",
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
-  "total_ids": 1256,
-  "open_n": 309,
-  "closed_n": 945,
+  "total_ids": 1260,
+  "open_n": 310,
+  "closed_n": 948,
   "held_n": 2,
   "c15_threshold": 5,
   "c15_must_append_to_handoffs": true,
@@ -3185,6 +3185,15 @@
         "scripts/reclaim_audit.py",
         "temp/measure_1410.py"
       ]
+    },
+    {
+      "id": "BUG-1416",
+      "title": "(MED, OPEN 2026-11-12) \u2014 THE R5 RAIL HAS GONE QUIET ON THE TREE'S MOST CONSEQUENTIAL WRITER: at 96,646 chars `scripts/apply_admission.py`",
+      "events": 1,
+      "artifacts": [
+        "apply_admission.py",
+        "scripts/lib/standing_acceptance.py"
+      ]
     }
   ],
   "closed": [
@@ -4132,7 +4141,10 @@
     "BUG-1409",
     "BUG-1411",
     "BUG-1412",
-    "BUG-1413"
+    "BUG-1413",
+    "BUG-1414",
+    "BUG-1415",
+    "BUG-1417"
   ],
   "held": [
     {

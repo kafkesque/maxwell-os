@@ -1,0 +1,2265 @@
+{
+  "act": "T-181 admission plan",
+  "authority": "D-3051",
+  "generated": "2026-11-12T14:49:36Z",
+  "corpus_home": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books",
+  "accepted_containers": [
+    ".azw",
+    ".azw3",
+    ".doc",
+    ".docx",
+    ".epub",
+    ".md",
+    ".mobi",
+    ".pdf",
+    ".pptx",
+    ".rtf",
+    ".txt"
+  ],
+  "readability_probes": {
+    ".epub": "zip",
+    ".pdf": "pdf",
+    ".md": "none",
+    ".docx": "zip",
+    ".pptx": "zip",
+    ".mobi": "mobi",
+    ".azw": "mobi",
+    ".azw3": "mobi",
+    ".rtf": "none",
+    ".txt": "none",
+    ".doc": "ole"
+  },
+  "target_rule": "a plan row proposes corpus_home / (the source file's own path BELOW its declared kind folder), with the suffix the conversion stage writes (.md). A topic is never decided by an engine: the proposed path inherits the source's OWN arrangement and the owner may move a row's folder",
+  "decisions_declared": {
+    "already_in_the_corpus": "a file whose DOOR KEY the corpus home already holds: the pipeline has the work and there is nothing to admit",
+    "seen_by_an_ingest_record": "a file only the S0.5 metadata cache names, because the corpus file now carries a different key (MEASURED 2026-10-16: the corpus itself was renamed under T-130). The pipeline READ the work, so it is SEEN and not a candidate - printed because a second voice saying 'seen' is not the same voice as the corpus saying it",
+    "admit_candidate": "a file whose key neither the corpus nor an ingest record names, in a container the conversion stage accepts, inside its declared kind folder, under a root that declares a corpus home, carrying a name NO defect pattern matches: THE OWNER'S WORKLIST",
+    "refused_no_declared_corpus_home": "its root declares admits_to: null, so NO declaration names a home its works are admitted to: the refusal names the missing declaration instead of inventing a destination (T-181 limb 2)",
+    "refused_container_no_stage_reads_it": "a container the conversion stage cannot read (MEASURED 2026-10-17 after D-3077 the residue is .djvu, the DESIGN AND IMAGE formats .png/.jpg/.psd/.ai/.indd/.idml and the archives): admitting one needs an ENGINE, which is T-180's misplaced class and not this reader's act. AMENDED 2026-11-12 by D-3451: `.doc` LEFT this class when the owner declared it a books kind - the stage has always read it through textutil and only the DECLARATION was missing, so a .doc now reaches the door as a work and reads as a candidate (MEASURED the same hour: 3 rows)",
+    "refused_container_corrupt": "a container of an ACCEPTED kind whose own BYTES are not openable (a truncated download, a file renamed to a suffix it is not): the stage reads this kind, so the remedy is not an engine but a RE-DOWNLOAD of the work. It is its own class because it is its own remedy - folding it into the engine class would let one act answer for two blast radii (BUG-886, MEASURED 2026-10-17: 3 of 1,289 library containers read as ordinary candidates)",
+    "refused_name_repair_first": "a name a declared defect pattern matches (marker/spine/truncation): an admitted file's name becomes the CORPUS NAME and the DOOR KEY, so admitting a defect materialises it into the tree the S0.5 cache then STAMPS. The repair rides FIRST - T-176, the owner's rename plan, whose eligible rows are exactly this class",
+    "refused_not_in_its_kind_folder": "the file does not sit under its declared kind folder (the placement axis, axis_depth 1), so the path its corpus twin would take cannot be derived: the misplaced class T-180 owns",
+    "refused_domain_not_a_corpus_domain": "the file does not sit under a folder this root declared as its axis, or that folder is not a name the CORPUS already materialises (arrangement.share_rule): admitting it would put a new top-level name in the one corpus home and silently widen the domain vocabulary the pipeline classifies against, so the row is refused and counted instead (D-3062)",
+    "disposed": "a file the owner has SETTLED by a receipted disposition (out_of_scope_by_kind, not_a_work, conversion_refused_permanently): counted once and never re-raised, so a lane whose number can never move becomes a decision the owner can record and the counter can finish (BUG-973)"
+  },
+  "roots": [
+    {
+      "id": "books",
+      "files": 2148,
+      "seen": 1908,
+      "never_seen": 239,
+      "disposed": 1,
+      "admits_to": "corpus_home"
+    },
+    {
+      "id": "journals_notes",
+      "files": 650,
+      "seen": 348,
+      "never_seen": 37,
+      "disposed": 265,
+      "admits_to": "corpus_home"
+    }
+  ],
+  "files": 2798,
+  "seen": 2256,
+  "never_seen": 276,
+  "disposed": 266,
+  "seen_keys": 1453,
+  "unseen_keys": 275,
+  "counts": {
+    "already_in_the_corpus": 2229,
+    "seen_by_an_ingest_record": 27,
+    "admit_candidate": 194,
+    "refused_no_declared_corpus_home": 0,
+    "refused_container_no_stage_reads_it": 0,
+    "refused_container_corrupt": 1,
+    "refused_name_repair_first": 81,
+    "refused_not_in_its_kind_folder": 0,
+    "refused_domain_not_a_corpus_domain": 0,
+    "disposed": 266
+  },
+  "examples": {
+    "already_in_the_corpus": [],
+    "seen_by_an_ingest_record": [],
+    "admit_candidate": [],
+    "refused_no_declared_corpus_home": [],
+    "refused_container_no_stage_reads_it": [],
+    "refused_container_corrupt": [
+      "journals_notes/DOMAIN 2 Design/design-notes/mo graph/Keylight_1.2_AE.pdf"
+    ],
+    "refused_name_repair_first": [
+      "books/epub/DOMAIN 2 Design/communication+design/Brand Naming The Complete Guide to Creating a Name for.epub",
+      "books/epub/DOMAIN 3 Art + Computational Media/live+visuals+vjing/Introduction to TouchDesigner 099 (sponsored by nVoid) (z-library.sk, 1lib.sk, z-lib.sk).epub",
+      "books/epub/DOMAIN 4 Business/strategy+brand/Blue Ocean Strategy and Beyond Disruption Collection (2 -- Kim, W_ Chan, Mauborgne, Rene\u0301e A_ -- 2024;2023 -- Harvard Business Review Press -- isbn13 9781647829674 -- dd8b809f7dbec9acf0bb1fa0b0d2cc2c -- Anna\u2019s Archive.epub",
+      "books/mobi/DOMAIN 0 Systems + Decision/systems+complexity/SYSTEMANTICS. THE SYSTEMS BIBLE (John Gall) (z-library.sk, 1lib.sk, z-lib.sk).mobi",
+      "books/mobi/DOMAIN 0 Systems + Decision/systems+complexity/The Systems Bible_ The Beginner_'s Guide to Systems Large and Small_John Gall_liber3.mobi"
+    ],
+    "refused_not_in_its_kind_folder": [],
+    "refused_domain_not_a_corpus_domain": [],
+    "disposed": []
+  },
+  "refused": [
+    {
+      "rel": "books/epub/DOMAIN 2 Design/communication+design/Brand Naming The Complete Guide to Creating a Name for.epub",
+      "decision": "refused_name_repair_first",
+      "kind": "epub"
+    },
+    {
+      "rel": "books/epub/DOMAIN 3 Art + Computational Media/live+visuals+vjing/Introduction to TouchDesigner 099 (sponsored by nVoid) (z-library.sk, 1lib.sk, z-lib.sk).epub",
+      "decision": "refused_name_repair_first",
+      "kind": "epub"
+    },
+    {
+      "rel": "books/epub/DOMAIN 4 Business/strategy+brand/Blue Ocean Strategy and Beyond Disruption Collection (2 -- Kim, W_ Chan, Mauborgne, Rene\u0301e A_ -- 2024;2023 -- Harvard Business Review Press -- isbn13 9781647829674 -- dd8b809f7dbec9acf0bb1fa0b0d2cc2c -- Anna\u2019s Archive.epub",
+      "decision": "refused_name_repair_first",
+      "kind": "epub"
+    },
+    {
+      "rel": "books/mobi/DOMAIN 0 Systems + Decision/systems+complexity/SYSTEMANTICS. THE SYSTEMS BIBLE (John Gall) (z-library.sk, 1lib.sk, z-lib.sk).mobi",
+      "decision": "refused_name_repair_first",
+      "kind": "mobi"
+    },
+    {
+      "rel": "books/mobi/DOMAIN 0 Systems + Decision/systems+complexity/The Systems Bible_ The Beginner_'s Guide to Systems Large and Small_John Gall_liber3.mobi",
+      "decision": "refused_name_repair_first",
+      "kind": "mobi"
+    },
+    {
+      "rel": "books/mobi/DOMAIN 2 Design/design+systems/Laying the Foundations -- Andrew Couldwell -- 2019 -- 898b840e9d7b80bc2a4a7849418341a5 -- Anna\u2019s Archive.mobi",
+      "decision": "refused_name_repair_first",
+      "kind": "mobi"
+    },
+    {
+      "rel": "books/mobi/DOMAIN 5 Personal Practice/productivity+execution/How to DeFi by CoinGecko Lau, Darren Lau, Daryl Teh, Sze Jin Kho, Kristian Azmi, Erina Lee, TM Ong, Bobby (z-lib.org).mobi",
+      "decision": "refused_name_repair_first",
+      "kind": "mobi"
+    },
+    {
+      "rel": "books/mobi/The Elements of Style [Illustrated] -- Strunk Jr_, William -- 2011 -- Seedbox Press, LLC -- 7b4f785e400d8b6294e26324ee067d0f -- Anna\u2019s Archive.mobi",
+      "decision": "refused_name_repair_first",
+      "kind": "mobi"
+    },
+    {
+      "rel": "books/pdf/DOMAIN 0 Systems + Decision/execution+operations/LLM Design Patterns_ A Practical Guide to Building Robust -- Ken Huang -- Expert Insight, 1, 2025 -- Packt Publishing -- isbn13 9781836207030 -- c0e80f07a55a4a78b9a6c0735670de5d -- Anna\u2019s Archive.pdf",
+      "decision": "refused_name_repair_first",
+      "kind": "pdf"
+    },
+    {
+      "rel": "books/pdf/DOMAIN 0 Systems + Decision/mental+models+epistemology/Mental Models At Work The 16 Most Valuable Thinking Tools For Effective Work Performance (Thinknetic) (z-library.sk, 1lib.sk, z-lib.sk).pdf",
+      "decision": "refused_name_repair_first",
+      "kind": "pdf"
+    },
+    {
+      "rel": "books/pdf/DOMAIN 0 Systems + Decision/mental+models+epistemology/Nonsense A Handbook of Logical Fallacies (Robert J. Gula) (z-library.sk, 1lib.sk, z-lib.sk) (1).pdf",
+      "decision": "refused_name_repair_first",
+      "kind": "pdf"
+    },
+    {
+      "rel": "books/pdf/DOMAIN 0 Systems + Decision/mental+models+epistemology/Nonsense A Handbook of Logical Fallacies (Robert J. Gula) (z-library.sk, 1lib.sk, z-lib.sk).pdf",
+      "decision": "refused_name_repair_first",
+      "kind": "pdf"
+    },
+    {
+      "rel": "books/pdf/DOMAIN 0 Systems + Decision/systems+complexity/The Art of Problem Solving_ Accompanied by Ackoff_'s Fables_Russell L. Ackoff_liber3.pdf",
+      "decision": "refused_name_repair_first",
+      "kind": "pdf"
+    },
+    {
+      "rel": "books/pdf/DOMAIN 1 Substrate \u2014 Mind, Math, Meaning/cognition+perception/International Encyclopedia of Unified Science by Neurath, Otto Carnap, Rudolf Morris, Charles (eds.) (z-lib.org).pdf",
+      "decision": "refused_name_repair_first",
+      "kind": "pdf"
+    },
+    {
+      "rel": "books/pdf/DOMAIN 1 Substrate \u2014 Mind, Math, Meaning/cognition+perception/Mike Ma - Harassment Architecture (2019, Mike Ma) - libgen.li.pdf",
+      "decision": "refused_name_repair_first",
+      "kind": "pdf"
+    },
+    {
+      "rel": "books/pdf/DOMAIN 1 Substrate \u2014 Mind, Math, Meaning/cognition+perception/Robert Shea, Robert Anton Wilson - The Illuminatus! Trilogy (1983, Dell) - libgen.li.pdf",
+      "decision": "refused_name_repair_first",
+      "kind": "pdf"
+    },
+    {
+      "rel": "books/pdf/DOMAIN 1 Substrate \u2014 Mind, Math, Meaning/cognition+perception/Virginia Haze and K. Mandrake - The Psilocybin Mushroom Bible (2016, Green Candy Press) - libgen.li.pdf",
+      "decision": "refused_name_repair_first",
+      "kind": "pdf"
+    },
+    {
+      "rel": "books/pdf/DOMAIN 1 Substrate \u2014 Mind, Math, Meaning/cognition+perception/the-orgone-accumulator-handbook-construction-plans--annas-archive.pdf",
+      "decision": "refused_name_repair_first",
+      "kind": "pdf"
+    },
+    {
+      "rel": "books/pdf/DOMAIN 1 Substrate \u2014 Mind, Math, Meaning/mathematics+geometry/Geometry of Design Studies in Proportion and Composition by Kimberly Elam (z-lib.org).pdf",
+      "decision": "refused_name_repair_first",
+      "kind": "pdf"
+    },
+    {
+      "rel": "books/pdf/DOMAIN 1 Substrate \u2014 Mind, Math, Meaning/semiotics+meaning/*Nina_N_rgaard,_Beatrix_Busse,_Roc_o_Montoro]_Ke(z-lib.org).pdf",
+      "decision": "refused_name_repair_first",
+      "kind": "pdf"
+    },
+    {
+      "rel": "books/pdf/DOMAIN 1 Substrate \u2014 Mind, Math, Meaning/semiotics+meaning/[Ga_kowski,_Artur;_Kopytowska,_Monika_Weronika]_C(z-lib.org).pdf",
+      "decision": "refused_name_repair_first",
+      "kind": "pdf"
+    },
+    {
+      "rel": "books/pdf/DOMAIN 1 Substrate \u2014 Mind, Math, Meaning/semiotics+meaning/[T._L._Short]_Peirce's_Theory_of_Signs(z-lib.org).pdf",
+      "decision": "refused_name_repair_first",
+      "kind": "pdf"
+    },
+    {
+      "rel": "books/pdf/DOMAIN 2 Design/The Visual Display of Quantitative Information, 2e, 5th -- Edward R_ Tufte -- 2nd ed, Cheshire, Conn, \u00a92001 -- Graphics Press -- 9780961392147 -- e465e34149d5664a24d7d4010902eea3 -- Anna\u2019s Archive.pdf",
+      "decision": "refused_name_repair_first",
+      "kind": "pdf"
+    },
+    {
+      "rel": "books/pdf/DOMAIN 2 Design/communication+design/1,000 Icons, Symbols, and Pictograms Visual Communication for Every Language by Blackcoffee Design Inc (z-lib.org).pdf",
+      "decision": "refused_name_repair_first",
+      "kind": "pdf"
+    },
+    {
+      "rel": "books/pdf/DOMAIN 2 Design/communication+design/Beautiful Visualization_ Looking at Data Through the Eyes of Experts_Julie Steele, Noah Iliinsky_liber3.pdf",
+      "decision": "refused_name_repair_first",
+      "kind": "pdf"
+    },
+    {
+      "rel": "books/pdf/DOMAIN 2 Design/communication+design/Beyond Visual Metaphor A New Typology of Visual Rhetoric in Advertising (Phillips, Barbara J. McQuarrie, Edward F) (z-library.sk, 1lib.sk, z-lib.sk).pdf",
+      "decision": "refused_name_repair_first",
+      "kind": "pdf"
+    },
+    {
+      "rel": "books/pdf/DOMAIN 2 Design/communication+design/Culture Jamming, Hacking, Slashing and Sniping in the Empire of Signs (Mark Dery) (z-library.sk, 1lib.sk, z-lib.sk).pdf",
+      "decision": "refused_name_repair_first",
+      "kind": "pdf"
+    },
+    {
+      "rel": "books/pdf/DOMAIN 2 Design/communication+design/Culture jam (Kalle Lasn) (z-library.sk, 1lib.sk, z-lib.sk).pdf",
+      "decision": "refused_name_repair_first",
+      "kind": "pdf"
+    },
+    {
+      "rel": "books/pdf/DOMAIN 2 Design/communication+design/Design Anarchy (Kalle Lasn) (z-library.sk, 1lib.sk, z-lib.sk).pdf",
+      "decision": "refused_name_repair_first",
+      "kind": "pdf"
+    },
+    {
+      "rel": "books/pdf/DOMAIN 2 Design/communication+design/Envisioning Information (Edward R. Tufte) (z-lib.org).pdf",
+      "decision": "refused_name_repair_first",
+      "kind": "pdf"
+    },
+    {
+      "rel": "books/pdf/DOMAIN 2 Design/communication+design/Graphic Design School The Principles and Practice of Graphic Design by David Dabner Sandra Stewart Eric Zempol (z-lib.org).pdf",
+      "decision": "refused_name_repair_first",
+      "kind": "pdf"
+    },
+    {
+      "rel": "books/pdf/DOMAIN 2 Design/communication+design/Refactoring UI by Steve Schoger, Adam Wathan (z-lib.org).pdf",
+      "decision": "refused_name_repair_first",
+      "kind": "pdf"
+    },
+    {
+      "rel": "books/pdf/DOMAIN 2 Design/communication+design/Structural Packaging Design Your Own Boxes and 3D Forms (Paul Jackson) (z-library.sk, 1lib.sk, z-lib.sk).pdf",
+      "decision": "refused_name_repair_first",
+      "kind": "pdf"
+    },
+    {
+      "rel": "books/pdf/DOMAIN 2 Design/communication+design/The Visual Display of Quantitative Information (Edward R. Tufte) (z-library.sk, 1lib.sk, z-lib.sk).pdf",
+      "decision": "refused_name_repair_first",
+      "kind": "pdf"
+    },
+    {
+      "rel": "books/pdf/DOMAIN 2 Design/communication+design/The package design book 3 (Wiedemann, Julius, editor) (z-library.sk, 1lib.sk, z-lib.sk).pdf",
+      "decision": "refused_name_repair_first",
+      "kind": "pdf"
+    },
+    {
+      "rel": "books/pdf/DOMAIN 2 Design/communication+design/Understanding Comics _ The Invisible Art -- McCloud, Scott -- May 17, 1994 -- Perfection Learning Corporation -- 9781627652735 -- e1b6e267038e23e60154501582d5be59 -- Anna\u2019s Archive.pdf",
+      "decision": "refused_name_repair_first",
+      "kind": "pdf"
+    },
+    {
+      "rel": "books/pdf/DOMAIN 2 Design/communication+design/Visual Explanations - Images and Quantities, Evidence and Narrative (Edward R. Tufte) (z-lib.org).pdf",
+      "decision": "refused_name_repair_first",
+      "kind": "pdf"
+    },
+    {
+      "rel": "books/pdf/DOMAIN 2 Design/communication+design/_Visual Explanations Images and Quantities, Evidence and Narrative (Edward Rolf Tufte) (z-library.sk, 1lib.sk, z-lib.sk).pdf",
+      "decision": "refused_name_repair_first",
+      "kind": "pdf"
+    },
+    {
+      "rel": "books/pdf/DOMAIN 2 Design/communication+design/_Visual Metaphor Structure and Process (Gerard J.Steen) (z-library.sk, 1lib.sk, z-lib.sk).pdf",
+      "decision": "refused_name_repair_first",
+      "kind": "pdf"
+    },
+    {
+      "rel": "books/pdf/DOMAIN 2 Design/communication+design/_[Christian_Leborg]_Visual_Grammar_(Design_Briefs)(z-lib.org).pdf",
+      "decision": "refused_name_repair_first",
+      "kind": "pdf"
+    },
+    {
+      "rel": "books/pdf/DOMAIN 2 Design/communication+design/practical applications of dynamic symmetry (jay hambidge) (z-library.sk, 1lib.sk, z-lib.sk).pdf",
+      "decision": "refused_name_repair_first",
+      "kind": "pdf"
+    },
+    {
+      "rel": "books/pdf/DOMAIN 2 Design/visual+fundamentals/Color Design Workbook A Real World Guide to Using Color in Graphic Design by AdamsMorioka (z-lib.org).pdf",
+      "decision": "refused_name_repair_first",
+      "kind": "pdf"
+    },
+    {
+      "rel": "books/pdf/DOMAIN 2 Design/visual+fundamentals/Design The Key Concepts (D. J. Huppatz) (z-library.sk, 1lib.sk, z-lib.sk) (1).pdf",
+      "decision": "refused_name_repair_first",
+      "kind": "pdf"
+    },
+    {
+      "rel": "books/pdf/DOMAIN 2 Design/visual+fundamentals/Interacting with Color A Practical Guide to Josef Albers\u2019s Color Experiments (Fritz Horstman) (z-library.sk, 1lib.sk, z-lib.sk).pdf",
+      "decision": "refused_name_repair_first",
+      "kind": "pdf"
+    },
+    {
+      "rel": "books/pdf/DOMAIN 2 Design/visual+fundamentals/Paul Rand _ a designer's art -- [by Paul Rand; afterword by Steven Heller] -- First Princeton Architectural Press edition, reprinted, New -- Princeton -- 9781616894863 -- 2e88b396d185f95c7cf24947113a0eae -- Anna\u2019s Archive.pdf",
+      "decision": "refused_name_repair_first",
+      "kind": "pdf"
+    },
+    {
+      "rel": "books/pdf/DOMAIN 2 Design/visual+fundamentals/Theory of Type Design -- Gerard Unger -- Rotterdam, 2018 -- NAi Uitgevers _ Publishers Stichting; Nai010 Publishers; -- 9789462084407 -- 24ef04cc8951b2c53db2fa38ecf9b093 -- Anna\u2019s Archive.pdf",
+      "decision": "refused_name_repair_first",
+      "kind": "pdf"
+    },
+    {
+      "rel": "books/pdf/DOMAIN 2 Design/visual+fundamentals/Type Specific_ Designing Custom Fonts for Function and Identity_Charlotte Rivers_liber3.pdf",
+      "decision": "refused_name_repair_first",
+      "kind": "pdf"
+    },
+    {
+      "rel": "books/pdf/DOMAIN 2 Design/visual+fundamentals/[Betty_Edwards]_Color_by_Betty_Edwards__A_Course_i(z-lib.org).pdf",
+      "decision": "refused_name_repair_first",
+      "kind": "pdf"
+    },
+    {
+      "rel": "books/pdf/DOMAIN 2 Design/visual+fundamentals/[Ellen_Lupton]_Type_on_Screen__A_Critical_Guide_fo(z-lib.org).pdf",
+      "decision": "refused_name_repair_first",
+      "kind": "pdf"
+    },
+    {
+      "rel": "books/pdf/DOMAIN 2 Design/visual+fundamentals/[Paul_Rand]_Paul_Rand__A_Designer_s_Art(z-lib.org).pdf",
+      "decision": "refused_name_repair_first",
+      "kind": "pdf"
+    },
+    {
+      "rel": "books/pdf/DOMAIN 2 Design/visual+fundamentals/[Robert_Klanten,_Mika_Mischler,_Silja_Bilz]_The_Li(z-lib.org).pdf",
+      "decision": "refused_name_repair_first",
+      "kind": "pdf"
+    },
+    {
+      "rel": "books/pdf/DOMAIN 2 Design/visual+fundamentals/[Sean_Adams]_The_Designer's_Dictionary_of_Color(z-lib.org).pdf",
+      "decision": "refused_name_repair_first",
+      "kind": "pdf"
+    },
+    {
+      "rel": "books/pdf/DOMAIN 2 Design/visual+fundamentals/[Steven_Heller,_Mirko_Ilic]_Stop,_Think,_Go,_Do__H(z-lib.org).pdf",
+      "decision": "refused_name_repair_first",
+      "kind": "pdf"
+    },
+    {
+      "rel": "books/pdf/DOMAIN 2 Design/visual+fundamentals/_Detail in Typography by Hochuli Jost. (z-lib.org).pdf",
+      "decision": "refused_name_repair_first",
+      "kind": "pdf"
+    },
+    {
+      "rel": "books/pdf/DOMAIN 2 Design/visual+fundamentals/_Typographic Systems of Design_ Frameworks for Type Beyond -- Kimberly Elam -- 7th, 2007 -- Princeton Architectural Press -- 9781568986876 -- d86fe8537d90535cdb467fef53cd0a56 -- Anna\u2019s Archive.pdf",
+      "decision": "refused_name_repair_first",
+      "kind": "pdf"
+    },
+    {
+      "rel": "books/pdf/DOMAIN 3 Art + Computational Media/generative+art+creative+coding/Art Vs_ TV _ A Brief History of Contemporary Artists' -- Francesco Spampinato -- Bloomsbury USA, New York, NY, 2022 -- Bloomsbury Publishing Inc -- 9781501370533 -- 0a74dbfacec12a3292639eb9912eb3e9 -- Anna\u2019s Archive.pdf",
+      "decision": "refused_name_repair_first",
+      "kind": "pdf"
+    },
+    {
+      "rel": "books/pdf/DOMAIN 3 Art + Computational Media/generative+art+creative+coding/Coding Art A Guide to Unlocking Your Creativity with the Processing Language and p5.js in Four Simple Steps (Mathias Funk, Yu Zhang) (z-library.sk, 1lib.sk, z-lib.sk).pdf",
+      "decision": "refused_name_repair_first",
+      "kind": "pdf"
+    },
+    {
+      "rel": "books/pdf/DOMAIN 3 Art + Computational Media/glitch+media+art/Circuit-Bending_ Build Your Own Alien Instruments -- Reed Ghazala -- ExtremeTech, Indianapolis, IN, \u00a92005 -- Wiley Publishing -- 9780471752950 -- 598bedd580070b8a6a0a3dd5eb0dc98b -- Anna\u2019s Archive.pdf",
+      "decision": "refused_name_repair_first",
+      "kind": "pdf"
+    },
+    {
+      "rel": "books/pdf/DOMAIN 3 Art + Computational Media/glitch+media+art/Morpho_ Fat and Skin Folds_ Anatomy for Artists.pdf",
+      "decision": "refused_name_repair_first",
+      "kind": "pdf"
+    },
+    {
+      "rel": "books/pdf/DOMAIN 3 Art + Computational Media/live+visuals+vjing/Expanded Cinema_ Fiftieth Anniversary Edition_Gene Youngblood; R. Buckminster Fuller_liber3.pdf",
+      "decision": "refused_name_repair_first",
+      "kind": "pdf"
+    },
+    {
+      "rel": "books/pdf/DOMAIN 3 Art + Computational Media/live+visuals+vjing/VJ_ AUDIO-VISUAL ART + VJ CULTURE; ED_ BY MICHAEL FAULKNER -- Unknown -- 1St Edition, First Edition, PS, 2006 -- LONDON LAURENCE KING -- 9781856694902 -- 507d3d1c9adef9c9e0a4b7b09f3b3359 -- Anna\u2019s Archive.pdf",
+      "decision": "refused_name_repair_first",
+      "kind": "pdf"
+    },
+    {
+      "rel": "books/pdf/DOMAIN 4 Business/marketing+growth/Marketing Research, An Applied Orientation, 7e -- Naresh K Malhotra; Stayabhusan Das -- Seventh 7th Edition, 2016-03-11 -- Pearson India Education -- isbn13 9789332555693 -- 7c21f4f06345dfe4e8f262d77f5ae9d8 -- Anna\u2019s Archive.pdf",
+      "decision": "refused_name_repair_first",
+      "kind": "pdf"
+    },
+    {
+      "rel": "books/pdf/DOMAIN 4 Business/marketing+growth/Unleashing the Ideavirus by Seth Godin, Malcolm Gladwell (z-lib.org).pdf",
+      "decision": "refused_name_repair_first",
+      "kind": "pdf"
+    },
+    {
+      "rel": "books/pdf/DOMAIN 4 Business/practice+economics/100 Habits of Successful Freelance Designers Insider Secrets for Working Smart Staying Creative by Steve Gordon Jr. (z-lib.org).pdf",
+      "decision": "refused_name_repair_first",
+      "kind": "pdf"
+    },
+    {
+      "rel": "books/pdf/DOMAIN 4 Business/practice+economics/100-Habits of Successful Freelance Designers Insider Secrets for Working Smart  Staying Creative (Steve Gordon) (z-library.sk, 1lib.sk, z-lib.sk).pdf",
+      "decision": "refused_name_repair_first",
+      "kind": "pdf"
+    },
+    {
+      "rel": "books/pdf/DOMAIN 4 Business/practice+economics/365 Habits of Successful Graphic Designers Insider Secrets from Top Designers on Working Smart and Staying Creative (Laurel Saville, Joshua Berger etc.) (z-library.sk, 1lib.sk, z-lib.sk).pdf",
+      "decision": "refused_name_repair_first",
+      "kind": "pdf"
+    },
+    {
+      "rel": "books/pdf/DOMAIN 4 Business/practice+economics/[Josh_Berger,_Sarah_Dougher,_Plazm]_100_Habits_of_(z-lib.org).pdf",
+      "decision": "refused_name_repair_first",
+      "kind": "pdf"
+    },
+    {
+      "rel": "books/pdf/DOMAIN 4 Business/strategy+brand/Fusion _ How Integrating Brand and Culture Powers the -- Denise Lee Yohn -- Hachette Book Group, Boston, MA, 2018 -- Nicholas Brealey; Nicholas -- 9781473676985 -- e77ff71a88af72eabf996539ad284c76 -- Anna\u2019s Archive.pdf",
+      "decision": "refused_name_repair_first",
+      "kind": "pdf"
+    },
+    {
+      "rel": "books/pdf/DOMAIN 5 Personal Practice/mood+therapy/June Singer - Boundaries of the soul_ The practice of Jung's psychology (1994, Anchor Books) - libgen.li.pdf",
+      "decision": "refused_name_repair_first",
+      "kind": "pdf"
+    },
+    {
+      "rel": "books/pdf/DOMAIN 5 Personal Practice/productivity+execution/garnet-hertz-zombie-media-circuit-bending-media-archaeology- -- pdftk 1_44 - www_pdftk_com -- e7b1f99f4aad2dbc0362a031ec9cf5a1 -- Anna\u2019s Archive.pdf",
+      "decision": "refused_name_repair_first",
+      "kind": "pdf"
+    },
+    {
+      "rel": "books/pdf/DOMAIN 6 AI + Computing/RAG-Driven Generative AI Build MAS-RAG with DualRAG, GraphRAG, multimodal video pipelines, and Oracle Database 23ai (Denis Rothman) (z-library.sk, 1lib.sk, z-lib.sk) (1).pdf",
+      "decision": "refused_name_repair_first",
+      "kind": "pdf"
+    },
+    {
+      "rel": "books/pdf/DOMAIN 7 Influence + Power/The Behavior Operations Manual (Chase Hughes) (z-library.sk, 1lib.sk, z-lib.sk).pdf",
+      "decision": "refused_name_repair_first",
+      "kind": "pdf"
+    },
+    {
+      "rel": "books/pdf/HOW TO BUILD YOUR CAREER IN AI -- ANDREW  NG -- 1, 1, 2023 -- Deeplearning_AI -- 7bbdcf8e7030ae26a0dbe77475e37b46 -- Anna\u2019s Archive.pdf",
+      "decision": "refused_name_repair_first",
+      "kind": "pdf"
+    },
+    {
+      "rel": "books/pdf/Mastering AI Agents -- Pratik Bhavsar -- f644458367de1c43a7c1b6eb7e79a443 -- Anna\u2019s Archive.pdf",
+      "decision": "refused_name_repair_first",
+      "kind": "pdf"
+    },
+    {
+      "rel": "books/pdf/Principles of Building AI Agents -- Sam Bhagwat -- 2fc3bbeec6412d59bab96cff599adec7 -- Anna\u2019s Archive.pdf",
+      "decision": "refused_name_repair_first",
+      "kind": "pdf"
+    },
+    {
+      "rel": "books/pdf/UX for AI_ A Framework for Designing AI-Driven Products -- Greg Nudelman & Daria Kempka -- 2025 -- 149865d74196e390fbc671203f4ebaa7 -- Anna\u2019s Archive.pdf",
+      "decision": "refused_name_repair_first",
+      "kind": "pdf"
+    },
+    {
+      "rel": "journals_notes/DOMAIN 1 Substrate \u2014 Mind, Math, Meaning/1470357218764436.pdf",
+      "decision": "refused_name_repair_first",
+      "kind": "pdf"
+    },
+    {
+      "rel": "journals_notes/DOMAIN 1 Substrate \u2014 Mind, Math, Meaning/semiotics/visual semiotics/68409de8b1ab9b1965fee0a94432699e074d.pdf",
+      "decision": "refused_name_repair_first",
+      "kind": "pdf"
+    },
+    {
+      "rel": "journals_notes/DOMAIN 2 Design/Typography/kinetic typography/Communicating emotion with.pdf",
+      "decision": "refused_name_repair_first",
+      "kind": "pdf"
+    },
+    {
+      "rel": "journals_notes/DOMAIN 2 Design/Typography/kinetic typography/cfd2686d5786befa87eabf500d083d68d2f5.pdf",
+      "decision": "refused_name_repair_first",
+      "kind": "pdf"
+    },
+    {
+      "rel": "journals_notes/DOMAIN 2 Design/Typography/typographical signification/5d1f30e1581e502aea3a8d514fa425370ec8.pdf",
+      "decision": "refused_name_repair_first",
+      "kind": "pdf"
+    },
+    {
+      "rel": "journals_notes/DOMAIN 2 Design/design-notes/mo graph/Keylight_1.2_AE.pdf",
+      "decision": "refused_container_corrupt",
+      "kind": "pdf",
+      "defect": "apple_bookmark",
+      "remedy": "CHECK THE POINTER FIRST: `ls` the target path the alias records (it is plain text inside the file). If it RESOLVES, copy the real file in beside the alias - nothing needs downloading. If it DANGLES the work is not on this machine: re-obtain it or acknowledge the alias as dead (the plan re-probes every candidate, so a good copy clears itself and a dead alias simply stays refused)"
+    }
+  ],
+  "worklist_in_full": 40,
+  "rows": [
+    {
+      "path": "/Users/barn/Library/CloudStorage/Dropbox/education/books/azw3/DOMAIN 3 Art + Computational Media/Digital Art, Third edition (World of Art).azw3",
+      "rel": "books/azw3/DOMAIN 3 Art + Computational Media/Digital Art, Third edition (World of Art).azw3",
+      "root": "books",
+      "kind": "azw3",
+      "key": "digital art, third edition (world of art",
+      "bytes": 28331700,
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 3 Art + Computational Media/Digital Art, Third edition (World of Art).md"
+    },
+    {
+      "path": "/Users/barn/Library/CloudStorage/Dropbox/education/books/doc/DOMAIN 3 Art + Computational Media/plein air KEYS.doc",
+      "rel": "books/doc/DOMAIN 3 Art + Computational Media/plein air KEYS.doc",
+      "root": "books",
+      "kind": "doc",
+      "key": "plein air keys",
+      "bytes": 79872,
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 3 Art + Computational Media/plein air KEYS.md"
+    },
+    {
+      "path": "/Users/barn/Library/CloudStorage/Dropbox/education/books/epub/Christoffer Noring - AI-Assisted Programming for Web and Machine Learning - 2024.epub",
+      "rel": "books/epub/Christoffer Noring - AI-Assisted Programming for Web and Machine Learning - 2024.epub",
+      "root": "books",
+      "kind": "epub",
+      "key": "christoffer noring - ai-assisted programming for web and machine learning - 2024",
+      "bytes": 20808673,
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/Christoffer Noring - AI-Assisted Programming for Web and Machine Learning - 2024.md"
+    },
+    {
+      "path": "/Users/barn/Library/CloudStorage/Dropbox/education/books/epub/DOMAIN 0 Systems + Decision/decision+strategy/Clayton M. Christensen - Competing Against Luck - 2016.epub",
+      "rel": "books/epub/DOMAIN 0 Systems + Decision/decision+strategy/Clayton M. Christensen - Competing Against Luck - 2016.epub",
+      "root": "books",
+      "kind": "epub",
+      "key": "clayton m. christensen - competing against luck - 2016",
+      "bytes": 752730,
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 0 Systems + Decision/decision+strategy/Clayton M. Christensen - Competing Against Luck - 2016.md"
+    },
+    {
+      "path": "/Users/barn/Library/CloudStorage/Dropbox/education/books/epub/DOMAIN 0 Systems + Decision/decision+strategy/Clayton M. Christensen - The Innovator\u2019s Dilemma When New Technologies Cause Great Firms to Fail (for dasgfsdg dgafdasg) - 2024.epub",
+      "rel": "books/epub/DOMAIN 0 Systems + Decision/decision+strategy/Clayton M. Christensen - The Innovator\u2019s Dilemma When New Technologies Cause Great Firms to Fail (for dasgfsdg dgafdasg) - 2024.epub",
+      "root": "books",
+      "kind": "epub",
+      "key": "clayton m. christensen - the innovator\u2019s dilemma when new technologies cause great firms to fail (for dasgfsdg dgafdasg) - 2024",
+      "bytes": 13889002,
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 0 Systems + Decision/decision+strategy/Clayton M. Christensen - The Innovator\u2019s Dilemma When New Technologies Cause Great Firms to Fail (for dasgfsdg dgafdasg) - 2024.md"
+    },
+    {
+      "path": "/Users/barn/Library/CloudStorage/Dropbox/education/books/epub/DOMAIN 0 Systems + Decision/decision+strategy/Peter Bevelin - Seeking Wisdom - 2007.epub",
+      "rel": "books/epub/DOMAIN 0 Systems + Decision/decision+strategy/Peter Bevelin - Seeking Wisdom - 2007.epub",
+      "root": "books",
+      "kind": "epub",
+      "key": "peter bevelin - seeking wisdom - 2007",
+      "bytes": 971423,
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 0 Systems + Decision/decision+strategy/Peter Bevelin - Seeking Wisdom - 2007.md"
+    },
+    {
+      "path": "/Users/barn/Library/CloudStorage/Dropbox/education/books/epub/DOMAIN 0 Systems + Decision/execution+operations/Avinash K. Dixit - The Art of Strategy - 2008.epub",
+      "rel": "books/epub/DOMAIN 0 Systems + Decision/execution+operations/Avinash K. Dixit - The Art of Strategy - 2008.epub",
+      "root": "books",
+      "kind": "epub",
+      "key": "avinash k. dixit - the art of strategy - 2008",
+      "bytes": 1529523,
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 0 Systems + Decision/execution+operations/Avinash K. Dixit - The Art of Strategy - 2008.md"
+    },
+    {
+      "path": "/Users/barn/Library/CloudStorage/Dropbox/education/books/epub/DOMAIN 1 Substrate \u2014 Mind, Math, Meaning/cognition+perception/AMARINGO, Pablo et al - Plant Spirit Shamanism Traditional Techniques for Healing the Soul-Destiny Books (2006).epub",
+      "rel": "books/epub/DOMAIN 1 Substrate \u2014 Mind, Math, Meaning/cognition+perception/AMARINGO, Pablo et al - Plant Spirit Shamanism Traditional Techniques for Healing the Soul-Destiny Books (2006).epub",
+      "root": "books",
+      "kind": "epub",
+      "key": "amaringo, pablo et al - plant spirit shamanism traditional techniques for healing the soul-destiny books (2006",
+      "bytes": 3978652,
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 1 Substrate \u2014 Mind, Math, Meaning/cognition+perception/AMARINGO, Pablo et al - Plant Spirit Shamanism Traditional Techniques for Healing the Soul-Destiny Books (2006).md"
+    },
+    {
+      "path": "/Users/barn/Library/CloudStorage/Dropbox/education/books/epub/DOMAIN 1 Substrate \u2014 Mind, Math, Meaning/cognition+perception/Elliott Adams - Learning Airtable - 2023.epub",
+      "rel": "books/epub/DOMAIN 1 Substrate \u2014 Mind, Math, Meaning/cognition+perception/Elliott Adams - Learning Airtable - 2023.epub",
+      "root": "books",
+      "kind": "epub",
+      "key": "elliott adams - learning airtable - 2023",
+      "bytes": 20240292,
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 1 Substrate \u2014 Mind, Math, Meaning/cognition+perception/Elliott Adams - Learning Airtable - 2023.md"
+    },
+    {
+      "path": "/Users/barn/Library/CloudStorage/Dropbox/education/books/epub/DOMAIN 1 Substrate \u2014 Mind, Math, Meaning/cognition+perception/Fadiman Ph.D., James - The Psychedelic Explorer's Guide Safe, Therapeutic, and Sacred Journeys - 2011.epub",
+      "rel": "books/epub/DOMAIN 1 Substrate \u2014 Mind, Math, Meaning/cognition+perception/Fadiman Ph.D., James - The Psychedelic Explorer's Guide Safe, Therapeutic, and Sacred Journeys - 2011.epub",
+      "root": "books",
+      "kind": "epub",
+      "key": "fadiman ph.d., james - the psychedelic explorer's guide safe, therapeutic, and sacred journeys - 2011",
+      "bytes": 1616451,
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 1 Substrate \u2014 Mind, Math, Meaning/cognition+perception/Fadiman Ph.D., James - The Psychedelic Explorer's Guide Safe, Therapeutic, and Sacred Journeys - 2011.md"
+    },
+    {
+      "path": "/Users/barn/Library/CloudStorage/Dropbox/education/books/epub/DOMAIN 1 Substrate \u2014 Mind, Math, Meaning/cognition+perception/Gordon White - The Chaos Protocols - 2016.epub",
+      "rel": "books/epub/DOMAIN 1 Substrate \u2014 Mind, Math, Meaning/cognition+perception/Gordon White - The Chaos Protocols - 2016.epub",
+      "root": "books",
+      "kind": "epub",
+      "key": "gordon white - the chaos protocols - 2016",
+      "bytes": 4169905,
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 1 Substrate \u2014 Mind, Math, Meaning/cognition+perception/Gordon White - The Chaos Protocols - 2016.md"
+    },
+    {
+      "path": "/Users/barn/Library/CloudStorage/Dropbox/education/books/epub/DOMAIN 1 Substrate \u2014 Mind, Math, Meaning/cognition+perception/Manly P. Hall - The Secret Teachings of All Ages - 2006.epub",
+      "rel": "books/epub/DOMAIN 1 Substrate \u2014 Mind, Math, Meaning/cognition+perception/Manly P. Hall - The Secret Teachings of All Ages - 2006.epub",
+      "root": "books",
+      "kind": "epub",
+      "key": "manly p. hall - the secret teachings of all ages - 2006",
+      "bytes": 6182353,
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 1 Substrate \u2014 Mind, Math, Meaning/cognition+perception/Manly P. Hall - The Secret Teachings of All Ages - 2006.md"
+    },
+    {
+      "path": "/Users/barn/Library/CloudStorage/Dropbox/education/books/epub/DOMAIN 1 Substrate \u2014 Mind, Math, Meaning/cognition+perception/Paul Stamets - Mycelium Running How Mushrooms Can Help Save the World - 2011.epub",
+      "rel": "books/epub/DOMAIN 1 Substrate \u2014 Mind, Math, Meaning/cognition+perception/Paul Stamets - Mycelium Running How Mushrooms Can Help Save the World - 2011.epub",
+      "root": "books",
+      "kind": "epub",
+      "key": "paul stamets - mycelium running how mushrooms can help save the world - 2011",
+      "bytes": 11264954,
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 1 Substrate \u2014 Mind, Math, Meaning/cognition+perception/Paul Stamets - Mycelium Running How Mushrooms Can Help Save the World - 2011.md"
+    },
+    {
+      "path": "/Users/barn/Library/CloudStorage/Dropbox/education/books/epub/DOMAIN 1 Substrate \u2014 Mind, Math, Meaning/cognition+perception/Phil Hine - Condensed Chaos An Introduction to Chaos Magic - 2012.epub",
+      "rel": "books/epub/DOMAIN 1 Substrate \u2014 Mind, Math, Meaning/cognition+perception/Phil Hine - Condensed Chaos An Introduction to Chaos Magic - 2012.epub",
+      "root": "books",
+      "kind": "epub",
+      "key": "phil hine - condensed chaos an introduction to chaos magic - 2012",
+      "bytes": 640448,
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 1 Substrate \u2014 Mind, Math, Meaning/cognition+perception/Phil Hine - Condensed Chaos An Introduction to Chaos Magic - 2012.md"
+    },
+    {
+      "path": "/Users/barn/Library/CloudStorage/Dropbox/education/books/epub/DOMAIN 1 Substrate \u2014 Mind, Math, Meaning/cognition+perception/Robert Anton Wilson - Cosmic Trigger II Down to Earth - 2019.epub",
+      "rel": "books/epub/DOMAIN 1 Substrate \u2014 Mind, Math, Meaning/cognition+perception/Robert Anton Wilson - Cosmic Trigger II Down to Earth - 2019.epub",
+      "root": "books",
+      "kind": "epub",
+      "key": "robert anton wilson - cosmic trigger ii down to earth - 2019",
+      "bytes": 557183,
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 1 Substrate \u2014 Mind, Math, Meaning/cognition+perception/Robert Anton Wilson - Cosmic Trigger II Down to Earth - 2019.md"
+    },
+    {
+      "path": "/Users/barn/Library/CloudStorage/Dropbox/education/books/epub/DOMAIN 1 Substrate \u2014 Mind, Math, Meaning/cognition+perception/Robert Anton Wilson - Cosmic Trigger III My Life After Death - 2019.epub",
+      "rel": "books/epub/DOMAIN 1 Substrate \u2014 Mind, Math, Meaning/cognition+perception/Robert Anton Wilson - Cosmic Trigger III My Life After Death - 2019.epub",
+      "root": "books",
+      "kind": "epub",
+      "key": "robert anton wilson - cosmic trigger iii my life after death - 2019",
+      "bytes": 536288,
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 1 Substrate \u2014 Mind, Math, Meaning/cognition+perception/Robert Anton Wilson - Cosmic Trigger III My Life After Death - 2019.md"
+    },
+    {
+      "path": "/Users/barn/Library/CloudStorage/Dropbox/education/books/epub/DOMAIN 1 Substrate \u2014 Mind, Math, Meaning/cognition+perception/Robert Anton Wilson - Masks of the Illuminati - 1981.epub",
+      "rel": "books/epub/DOMAIN 1 Substrate \u2014 Mind, Math, Meaning/cognition+perception/Robert Anton Wilson - Masks of the Illuminati - 1981.epub",
+      "root": "books",
+      "kind": "epub",
+      "key": "robert anton wilson - masks of the illuminati - 1981",
+      "bytes": 712586,
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 1 Substrate \u2014 Mind, Math, Meaning/cognition+perception/Robert Anton Wilson - Masks of the Illuminati - 1981.md"
+    },
+    {
+      "path": "/Users/barn/Library/CloudStorage/Dropbox/education/books/epub/DOMAIN 1 Substrate \u2014 Mind, Math, Meaning/cognition+perception/Ryan Sleeper - Practical Tableau - 2018.epub",
+      "rel": "books/epub/DOMAIN 1 Substrate \u2014 Mind, Math, Meaning/cognition+perception/Ryan Sleeper - Practical Tableau - 2018.epub",
+      "root": "books",
+      "kind": "epub",
+      "key": "ryan sleeper - practical tableau - 2018",
+      "bytes": 38810022,
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 1 Substrate \u2014 Mind, Math, Meaning/cognition+perception/Ryan Sleeper - Practical Tableau - 2018.md"
+    },
+    {
+      "path": "/Users/barn/Library/CloudStorage/Dropbox/education/books/epub/DOMAIN 1 Substrate \u2014 Mind, Math, Meaning/cognition+perception/The Holographic Universe By Michael Talbot 1991.epub",
+      "rel": "books/epub/DOMAIN 1 Substrate \u2014 Mind, Math, Meaning/cognition+perception/The Holographic Universe By Michael Talbot 1991.epub",
+      "root": "books",
+      "kind": "epub",
+      "key": "the holographic universe by michael talbot 1991",
+      "bytes": 5065907,
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 1 Substrate \u2014 Mind, Math, Meaning/cognition+perception/The Holographic Universe By Michael Talbot 1991.md"
+    },
+    {
+      "path": "/Users/barn/Library/CloudStorage/Dropbox/education/books/epub/DOMAIN 1 Substrate \u2014 Mind, Math, Meaning/cognition+perception/Wilson, Robert Anton - Cosmic Trigger I - 2020.epub",
+      "rel": "books/epub/DOMAIN 1 Substrate \u2014 Mind, Math, Meaning/cognition+perception/Wilson, Robert Anton - Cosmic Trigger I - 2020.epub",
+      "root": "books",
+      "kind": "epub",
+      "key": "wilson, robert anton - cosmic trigger i - 2020",
+      "bytes": 20106135,
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 1 Substrate \u2014 Mind, Math, Meaning/cognition+perception/Wilson, Robert Anton - Cosmic Trigger I - 2020.md"
+    },
+    {
+      "path": "/Users/barn/Library/CloudStorage/Dropbox/education/books/epub/DOMAIN 1 Substrate \u2014 Mind, Math, Meaning/cognition+perception/the-orgone-energy-orgone-energy-accumulator-kindle.epub",
+      "rel": "books/epub/DOMAIN 1 Substrate \u2014 Mind, Math, Meaning/cognition+perception/the-orgone-energy-orgone-energy-accumulator-kindle.epub",
+      "root": "books",
+      "kind": "epub",
+      "key": "the-orgone-energy-orgone-energy-accumulator-kindle",
+      "bytes": 150290,
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 1 Substrate \u2014 Mind, Math, Meaning/cognition+perception/the-orgone-energy-orgone-energy-accumulator-kindle.md"
+    },
+    {
+      "path": "/Users/barn/Library/CloudStorage/Dropbox/education/books/epub/DOMAIN 1 Substrate \u2014 Mind, Math, Meaning/mathematics+geometry/Wheelan, Charles - Naked Statistics Stripping the Dread from the Data - 2013.epub",
+      "rel": "books/epub/DOMAIN 1 Substrate \u2014 Mind, Math, Meaning/mathematics+geometry/Wheelan, Charles - Naked Statistics Stripping the Dread from the Data - 2013.epub",
+      "root": "books",
+      "kind": "epub",
+      "key": "wheelan, charles - naked statistics stripping the dread from the data - 2013",
+      "bytes": 1150949,
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 1 Substrate \u2014 Mind, Math, Meaning/mathematics+geometry/Wheelan, Charles - Naked Statistics Stripping the Dread from the Data - 2013.md"
+    },
+    {
+      "path": "/Users/barn/Library/CloudStorage/Dropbox/education/books/epub/DOMAIN 2 Design/communication+design/Bremer, Nadieh; Wu, Shirley - Data Sketches - 2021.epub",
+      "rel": "books/epub/DOMAIN 2 Design/communication+design/Bremer, Nadieh; Wu, Shirley - Data Sketches - 2021.epub",
+      "root": "books",
+      "kind": "epub",
+      "key": "bremer, nadieh; wu, shirley - data sketches - 2021",
+      "bytes": 220166326,
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 2 Design/communication+design/Bremer, Nadieh; Wu, Shirley - Data Sketches - 2021.md"
+    },
+    {
+      "path": "/Users/barn/Library/CloudStorage/Dropbox/education/books/epub/DOMAIN 2 Design/communication+design/Jon Duckett - HTML & CSS Design and Build Websites - 2019.epub",
+      "rel": "books/epub/DOMAIN 2 Design/communication+design/Jon Duckett - HTML & CSS Design and Build Websites - 2019.epub",
+      "root": "books",
+      "kind": "epub",
+      "key": "jon duckett - html & css design and build websites - 2019",
+      "bytes": 41701037,
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 2 Design/communication+design/Jon Duckett - HTML & CSS Design and Build Websites - 2019.md"
+    },
+    {
+      "path": "/Users/barn/Library/CloudStorage/Dropbox/education/books/epub/DOMAIN 2 Design/communication+design/Jon Yablonski - Laws of UX - 2024.epub",
+      "rel": "books/epub/DOMAIN 2 Design/communication+design/Jon Yablonski - Laws of UX - 2024.epub",
+      "root": "books",
+      "kind": "epub",
+      "key": "jon yablonski - laws of ux - 2024",
+      "bytes": 29003481,
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 2 Design/communication+design/Jon Yablonski - Laws of UX - 2024.md"
+    },
+    {
+      "path": "/Users/barn/Library/CloudStorage/Dropbox/education/books/epub/DOMAIN 2 Design/practice+process/Customer Journey Mapping_Botha, Chantel; Botha, Chantel_liber3.epub",
+      "rel": "books/epub/DOMAIN 2 Design/practice+process/Customer Journey Mapping_Botha, Chantel; Botha, Chantel_liber3.epub",
+      "root": "books",
+      "kind": "epub",
+      "key": "customer journey mapping_botha, chantel; botha, chantel_liber3",
+      "bytes": 7052306,
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 2 Design/practice+process/Customer Journey Mapping_Botha, Chantel; Botha, Chantel_liber3.md"
+    },
+    {
+      "path": "/Users/barn/Library/CloudStorage/Dropbox/education/books/epub/DOMAIN 2 Design/visual+fundamentals/Richard Hunt - Advanced Typography - 2020.epub",
+      "rel": "books/epub/DOMAIN 2 Design/visual+fundamentals/Richard Hunt - Advanced Typography - 2020.epub",
+      "root": "books",
+      "kind": "epub",
+      "key": "richard hunt - advanced typography - 2020",
+      "bytes": 63581288,
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 2 Design/visual+fundamentals/Richard Hunt - Advanced Typography - 2020.md"
+    },
+    {
+      "path": "/Users/barn/Library/CloudStorage/Dropbox/education/books/epub/DOMAIN 3 Art + Computational Media/glitch+media+art/65856456342523 Sanet.st.epub",
+      "rel": "books/epub/DOMAIN 3 Art + Computational Media/glitch+media+art/65856456342523 Sanet.st.epub",
+      "root": "books",
+      "kind": "epub",
+      "key": "65856456342523 sanet.st",
+      "bytes": 8132627,
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 3 Art + Computational Media/glitch+media+art/65856456342523 Sanet.st.md"
+    },
+    {
+      "path": "/Users/barn/Library/CloudStorage/Dropbox/education/books/epub/DOMAIN 3 Art + Computational Media/glitch+media+art/Andrew 'bunnie' Huang - The Hardware Hacker Adventures in Making and Breaking Hardware - 2017.epub",
+      "rel": "books/epub/DOMAIN 3 Art + Computational Media/glitch+media+art/Andrew 'bunnie' Huang - The Hardware Hacker Adventures in Making and Breaking Hardware - 2017.epub",
+      "root": "books",
+      "kind": "epub",
+      "key": "andrew 'bunnie' huang - the hardware hacker adventures in making and breaking hardware - 2017",
+      "bytes": 13275927,
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 3 Art + Computational Media/glitch+media+art/Andrew 'bunnie' Huang - The Hardware Hacker Adventures in Making and Breaking Hardware - 2017.md"
+    },
+    {
+      "path": "/Users/barn/Library/CloudStorage/Dropbox/education/books/epub/DOMAIN 3 Art + Computational Media/glitch+media+art/Essentials of Landscape Composition.epub",
+      "rel": "books/epub/DOMAIN 3 Art + Computational Media/glitch+media+art/Essentials of Landscape Composition.epub",
+      "root": "books",
+      "kind": "epub",
+      "key": "essentials of landscape composition",
+      "bytes": 17385293,
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 3 Art + Computational Media/glitch+media+art/Essentials of Landscape Composition.md"
+    },
+    {
+      "path": "/Users/barn/Library/CloudStorage/Dropbox/education/books/epub/DOMAIN 3 Art + Computational Media/glitch+media+art/Harold Speed - Drawing.epub",
+      "rel": "books/epub/DOMAIN 3 Art + Computational Media/glitch+media+art/Harold Speed - Drawing.epub",
+      "root": "books",
+      "kind": "epub",
+      "key": "harold speed - drawing",
+      "bytes": 3520977,
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 3 Art + Computational Media/glitch+media+art/Harold Speed - Drawing.md"
+    },
+    {
+      "path": "/Users/barn/Library/CloudStorage/Dropbox/education/books/epub/DOMAIN 3 Art + Computational Media/glitch+media+art/[Timothy Callaghan] One Painting A Day A 6-Week C(BookZZ.org).epub",
+      "rel": "books/epub/DOMAIN 3 Art + Computational Media/glitch+media+art/[Timothy Callaghan] One Painting A Day A 6-Week C(BookZZ.org).epub",
+      "root": "books",
+      "kind": "epub",
+      "key": "[timothy callaghan] one painting a day a 6-week c(bookzz.org",
+      "bytes": 15957345,
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 3 Art + Computational Media/glitch+media+art/[Timothy Callaghan] One Painting A Day A 6-Week C(BookZZ.org).md"
+    },
+    {
+      "path": "/Users/barn/Library/CloudStorage/Dropbox/education/books/epub/DOMAIN 3 Art + Computational Media/live+visuals+vjing/Rob Walker - The Art of Noticing - 2019.epub",
+      "rel": "books/epub/DOMAIN 3 Art + Computational Media/live+visuals+vjing/Rob Walker - The Art of Noticing - 2019.epub",
+      "root": "books",
+      "kind": "epub",
+      "key": "rob walker - the art of noticing - 2019",
+      "bytes": 4494447,
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 3 Art + Computational Media/live+visuals+vjing/Rob Walker - The Art of Noticing - 2019.md"
+    },
+    {
+      "path": "/Users/barn/Library/CloudStorage/Dropbox/education/books/epub/DOMAIN 4 Business/practice+economics/Andreas Engelen; Clara von Gagern; Monika Engelen - Opportunity Recognition.epub",
+      "rel": "books/epub/DOMAIN 4 Business/practice+economics/Andreas Engelen; Clara von Gagern; Monika Engelen - Opportunity Recognition.epub",
+      "root": "books",
+      "kind": "epub",
+      "key": "andreas engelen; clara von gagern; monika engelen - opportunity recognition",
+      "bytes": 14058731,
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 4 Business/practice+economics/Andreas Engelen; Clara von Gagern; Monika Engelen - Opportunity Recognition.md"
+    },
+    {
+      "path": "/Users/barn/Library/CloudStorage/Dropbox/education/books/epub/DOMAIN 4 Business/practice+economics/Make Your Mark The Creative's - Jocelyn K. Glei 99u.epub",
+      "rel": "books/epub/DOMAIN 4 Business/practice+economics/Make Your Mark The Creative's - Jocelyn K. Glei 99u.epub",
+      "root": "books",
+      "kind": "epub",
+      "key": "make your mark the creative's - jocelyn k. glei 99u",
+      "bytes": 1001801,
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 4 Business/practice+economics/Make Your Mark The Creative's - Jocelyn K. Glei 99u.md"
+    },
+    {
+      "path": "/Users/barn/Library/CloudStorage/Dropbox/education/books/epub/DOMAIN 4 Business/practice+economics/Pocket Full of Do (Chris Do)@.epub",
+      "rel": "books/epub/DOMAIN 4 Business/practice+economics/Pocket Full of Do (Chris Do)@.epub",
+      "root": "books",
+      "kind": "epub",
+      "key": "pocket full of do (chris do)@",
+      "bytes": 8062276,
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 4 Business/practice+economics/Pocket Full of Do (Chris Do)@.md"
+    },
+    {
+      "path": "/Users/barn/Library/CloudStorage/Dropbox/education/books/epub/DOMAIN 6 AI + Computing/John Maeda - How to Speak Machine - 2019.epub",
+      "rel": "books/epub/DOMAIN 6 AI + Computing/John Maeda - How to Speak Machine - 2019.epub",
+      "root": "books",
+      "kind": "epub",
+      "key": "john maeda - how to speak machine - 2019",
+      "bytes": 15558033,
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 6 AI + Computing/John Maeda - How to Speak Machine - 2019.md"
+    },
+    {
+      "path": "/Users/barn/Library/CloudStorage/Dropbox/education/books/epub/DOMAIN 6 AI + Computing/ai+engineering+agents/Mustafa Suleyman; Michael Bhaskar; Michael Bhaskar - The Coming Wave - 2023.epub",
+      "rel": "books/epub/DOMAIN 6 AI + Computing/ai+engineering+agents/Mustafa Suleyman; Michael Bhaskar; Michael Bhaskar - The Coming Wave - 2023.epub",
+      "root": "books",
+      "kind": "epub",
+      "key": "mustafa suleyman; michael bhaskar; michael bhaskar - the coming wave - 2023",
+      "bytes": 1778775,
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 6 AI + Computing/ai+engineering+agents/Mustafa Suleyman; Michael Bhaskar; Michael Bhaskar - The Coming Wave - 2023.md"
+    },
+    {
+      "path": "/Users/barn/Library/CloudStorage/Dropbox/education/books/epub/DOMAIN 6 AI + Computing/ai+society+business/Huttenlocher, Daniel; Schmidt, Eric; Kissinger, Henry A - The Age of AI And Our Human Future - 2021.epub",
+      "rel": "books/epub/DOMAIN 6 AI + Computing/ai+society+business/Huttenlocher, Daniel; Schmidt, Eric; Kissinger, Henry A - The Age of AI And Our Human Future - 2021.epub",
+      "root": "books",
+      "kind": "epub",
+      "key": "huttenlocher, daniel; schmidt, eric; kissinger, henry a - the age of ai and our human future - 2021",
+      "bytes": 787074,
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 6 AI + Computing/ai+society+business/Huttenlocher, Daniel; Schmidt, Eric; Kissinger, Henry A - The Age of AI And Our Human Future - 2021.md"
+    },
+    {
+      "path": "/Users/barn/Library/CloudStorage/Dropbox/education/books/epub/DOMAIN 6 AI + Computing/programming/James Phoenix and Michael Taylor - Prompt Engineering for Generative AI (for True Epub) - 2024.epub",
+      "rel": "books/epub/DOMAIN 6 AI + Computing/programming/James Phoenix and Michael Taylor - Prompt Engineering for Generative AI (for True Epub) - 2024.epub",
+      "root": "books",
+      "kind": "epub",
+      "key": "james phoenix and michael taylor - prompt engineering for generative ai (for true epub) - 2024",
+      "bytes": 35098312,
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 6 AI + Computing/programming/James Phoenix and Michael Taylor - Prompt Engineering for Generative AI (for True Epub) - 2024.md"
+    },
+    {
+      "path": "/Users/barn/Library/CloudStorage/Dropbox/education/books/epub/DOMAIN 6 AI + Computing/programming/John Berryman and Albert Ziegler - Prompt Engineering for LLMs (for \u200b \u200b) - 2023.epub",
+      "rel": "books/epub/DOMAIN 6 AI + Computing/programming/John Berryman and Albert Ziegler - Prompt Engineering for LLMs (for \u200b \u200b) - 2023.epub",
+      "root": "books",
+      "kind": "epub",
+      "key": "john berryman and albert ziegler - prompt engineering for llms (for \u200b \u200b) - 2023",
+      "bytes": 8121106,
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 6 AI + Computing/programming/John Berryman and Albert Ziegler - Prompt Engineering for LLMs (for \u200b \u200b) - 2023.md"
+    },
+    {
+      "path": "/Users/barn/Library/CloudStorage/Dropbox/education/books/epub/DOMAIN 6 AI + Computing/programming/Michael Miller - AI Prompt Engineering Absolute Beginner\u2019s Guide - 2026.epub",
+      "rel": "books/epub/DOMAIN 6 AI + Computing/programming/Michael Miller - AI Prompt Engineering Absolute Beginner\u2019s Guide - 2026.epub",
+      "root": "books",
+      "kind": "epub",
+      "key": "michael miller - ai prompt engineering absolute beginner\u2019s guide - 2026",
+      "bytes": 7072822,
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 6 AI + Computing/programming/Michael Miller - AI Prompt Engineering Absolute Beginner\u2019s Guide - 2026.md"
+    },
+    {
+      "path": "/Users/barn/Library/CloudStorage/Dropbox/education/books/epub/DOMAIN 6 AI + Computing/programming/Norman Matloff - The Art of Machine Learning - 2023.epub",
+      "rel": "books/epub/DOMAIN 6 AI + Computing/programming/Norman Matloff - The Art of Machine Learning - 2023.epub",
+      "root": "books",
+      "kind": "epub",
+      "key": "norman matloff - the art of machine learning - 2023",
+      "bytes": 19225063,
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 6 AI + Computing/programming/Norman Matloff - The Art of Machine Learning - 2023.md"
+    },
+    {
+      "path": "/Users/barn/Library/CloudStorage/Dropbox/education/books/epub/DOMAIN 6 AI + Computing/programming/Paul Iusztin; Maxime Labonne; Alex Vesa - LLM Engineer's Handbook Master the Art of Engineering Large Language Models From Concept to Production - 2024.epub",
+      "rel": "books/epub/DOMAIN 6 AI + Computing/programming/Paul Iusztin; Maxime Labonne; Alex Vesa - LLM Engineer's Handbook Master the Art of Engineering Large Language Models From Concept to Production - 2024.epub",
+      "root": "books",
+      "kind": "epub",
+      "key": "paul iusztin; maxime labonne; alex vesa - llm engineer's handbook master the art of engineering large language models from concept to production - 2024",
+      "bytes": 5489085,
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 6 AI + Computing/programming/Paul Iusztin; Maxime Labonne; Alex Vesa - LLM Engineer's Handbook Master the Art of Engineering Large Language Models From Concept to Production - 2024.md"
+    },
+    {
+      "path": "/Users/barn/Library/CloudStorage/Dropbox/education/books/epub/DOMAIN 6 AI + Computing/programming/Sofian Audry - Art in the Age of Machine Learning.epub",
+      "rel": "books/epub/DOMAIN 6 AI + Computing/programming/Sofian Audry - Art in the Age of Machine Learning.epub",
+      "root": "books",
+      "kind": "epub",
+      "key": "sofian audry - art in the age of machine learning",
+      "bytes": 41761742,
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 6 AI + Computing/programming/Sofian Audry - Art in the Age of Machine Learning.md"
+    },
+    {
+      "path": "/Users/barn/Library/CloudStorage/Dropbox/education/books/epub/Jia Huang - Designing AI Agents.epub",
+      "rel": "books/epub/Jia Huang - Designing AI Agents.epub",
+      "root": "books",
+      "kind": "epub",
+      "key": "jia huang - designing ai agents",
+      "bytes": 8461331,
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/Jia Huang - Designing AI Agents.md"
+    },
+    {
+      "path": "/Users/barn/Library/CloudStorage/Dropbox/education/books/epub/Smith, Julie - RAG Generative AI A Practical Guide to Building Custom Retrieval-Augmented Pipelines and Enhancing AI Systems - 2024.epub",
+      "rel": "books/epub/Smith, Julie - RAG Generative AI A Practical Guide to Building Custom Retrieval-Augmented Pipelines and Enhancing AI Systems - 2024.epub",
+      "root": "books",
+      "kind": "epub",
+      "key": "smith, julie - rag generative ai a practical guide to building custom retrieval-augmented pipelines and enhancing ai systems - 2024",
+      "bytes": 581032,
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/Smith, Julie - RAG Generative AI A Practical Guide to Building Custom Retrieval-Augmented Pipelines and Enhancing AI Systems - 2024.md"
+    },
+    {
+      "path": "/Users/barn/Library/CloudStorage/Dropbox/education/books/epub/Val Andrei Fajardo - Build a Multi-Agent System (from Scratch).epub",
+      "rel": "books/epub/Val Andrei Fajardo - Build a Multi-Agent System (from Scratch).epub",
+      "root": "books",
+      "kind": "epub",
+      "key": "val andrei fajardo - build a multi-agent system (from scratch",
+      "bytes": 13614391,
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/Val Andrei Fajardo - Build a Multi-Agent System (from Scratch).md"
+    },
+    {
+      "path": "/Users/barn/Library/CloudStorage/Dropbox/education/books/epub/copyright-2020-manning-publications.html - Graph Neural Networks in Action MEAP V05.epub",
+      "rel": "books/epub/copyright-2020-manning-publications.html - Graph Neural Networks in Action MEAP V05.epub",
+      "root": "books",
+      "kind": "epub",
+      "key": "copyright-2020-manning-publications.html - graph neural networks in action meap v05",
+      "bytes": 29531747,
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/copyright-2020-manning-publications.html - Graph Neural Networks in Action MEAP V05.md"
+    },
+    {
+      "path": "/Users/barn/Library/CloudStorage/Dropbox/education/books/epub/welcome.html - Domain-Specific Small Language Models.epub",
+      "rel": "books/epub/welcome.html - Domain-Specific Small Language Models.epub",
+      "root": "books",
+      "kind": "epub",
+      "key": "welcome.html - domain-specific small language models",
+      "bytes": 16331239,
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/welcome.html - Domain-Specific Small Language Models.md"
+    },
+    {
+      "path": "/Users/barn/Library/CloudStorage/Dropbox/education/books/epub/welcome.html - Prompt Engineering for AI Systems.epub",
+      "rel": "books/epub/welcome.html - Prompt Engineering for AI Systems.epub",
+      "root": "books",
+      "kind": "epub",
+      "key": "welcome.html - prompt engineering for ai systems",
+      "bytes": 7293447,
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/welcome.html - Prompt Engineering for AI Systems.md"
+    },
+    {
+      "path": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 0 Systems + Decision/execution+operations/Heath, Chip, author - Decisive how to make better choices in life and work - 2022.pdf",
+      "rel": "books/pdf/DOMAIN 0 Systems + Decision/execution+operations/Heath, Chip, author - Decisive how to make better choices in life and work - 2022.pdf",
+      "root": "books",
+      "kind": "pdf",
+      "key": "heath, chip, author - decisive how to make better choices in life and work - 2022",
+      "bytes": 13779920,
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 0 Systems + Decision/execution+operations/Heath, Chip, author - Decisive how to make better choices in life and work - 2022.md"
+    },
+    {
+      "path": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 0 Systems + Decision/execution+operations/Tsch\u00e4ppeler, Roman & Krogerus, Mikael - The Decision Book.pdf",
+      "rel": "books/pdf/DOMAIN 0 Systems + Decision/execution+operations/Tsch\u00e4ppeler, Roman & Krogerus, Mikael - The Decision Book.pdf",
+      "root": "books",
+      "kind": "pdf",
+      "key": "tsch\u00e4ppeler, roman & krogerus, mikael - the decision book",
+      "bytes": 2817057,
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 0 Systems + Decision/execution+operations/Tsch\u00e4ppeler, Roman & Krogerus, Mikael - The Decision Book.md"
+    },
+    {
+      "path": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 0 Systems + Decision/mental+models+epistemology/Peter Bevelin - Seeking Wisdom From Darwin To Munger - 2009.pdf",
+      "rel": "books/pdf/DOMAIN 0 Systems + Decision/mental+models+epistemology/Peter Bevelin - Seeking Wisdom From Darwin To Munger - 2009.pdf",
+      "root": "books",
+      "kind": "pdf",
+      "key": "peter bevelin - seeking wisdom from darwin to munger - 2009",
+      "bytes": 12859359,
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 0 Systems + Decision/mental+models+epistemology/Peter Bevelin - Seeking Wisdom From Darwin To Munger - 2009.md"
+    },
+    {
+      "path": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 0 Systems + Decision/mental+models+epistemology/Thinknetic - Mental Models At Work The 16 Most Valuable Thinking Tools For Effective Work Performance - 2023.pdf",
+      "rel": "books/pdf/DOMAIN 0 Systems + Decision/mental+models+epistemology/Thinknetic - Mental Models At Work The 16 Most Valuable Thinking Tools For Effective Work Performance - 2023.pdf",
+      "root": "books",
+      "kind": "pdf",
+      "key": "thinknetic - mental models at work the 16 most valuable thinking tools for effective work performance - 2023",
+      "bytes": 4958615,
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 0 Systems + Decision/mental+models+epistemology/Thinknetic - Mental Models At Work The 16 Most Valuable Thinking Tools For Effective Work Performance - 2023.md"
+    },
+    {
+      "path": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 0 Systems + Decision/systems+complexity/Cliff Hooker - Philosophy of Complex Systems - 2011.pdf",
+      "rel": "books/pdf/DOMAIN 0 Systems + Decision/systems+complexity/Cliff Hooker - Philosophy of Complex Systems - 2011.pdf",
+      "root": "books",
+      "kind": "pdf",
+      "key": "cliff hooker - philosophy of complex systems - 2011",
+      "bytes": 10932281,
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 0 Systems + Decision/systems+complexity/Cliff Hooker - Philosophy of Complex Systems - 2011.md"
+    },
+    {
+      "path": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 0 Systems + Decision/systems+complexity/John H. Miller - Complex Adaptive Systems An Introduction to Computational Models of Social Life.pdf",
+      "rel": "books/pdf/DOMAIN 0 Systems + Decision/systems+complexity/John H. Miller - Complex Adaptive Systems An Introduction to Computational Models of Social Life.pdf",
+      "root": "books",
+      "kind": "pdf",
+      "key": "john h. miller - complex adaptive systems an introduction to computational models of social life",
+      "bytes": 1848980,
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 0 Systems + Decision/systems+complexity/John H. Miller - Complex Adaptive Systems An Introduction to Computational Models of Social Life.md"
+    },
+    {
+      "path": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 0 Systems + Decision/systems+complexity/Scott E. Page - Understanding Complexity - 2012.pdf",
+      "rel": "books/pdf/DOMAIN 0 Systems + Decision/systems+complexity/Scott E. Page - Understanding Complexity - 2012.pdf",
+      "root": "books",
+      "kind": "pdf",
+      "key": "scott e. page - understanding complexity - 2012",
+      "bytes": 4401441,
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 0 Systems + Decision/systems+complexity/Scott E. Page - Understanding Complexity - 2012.md"
+    },
+    {
+      "path": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 1 Substrate \u2014 Mind, Math, Meaning/Daniel Gilbert - R&R _Journal Formatted - 2001.pdf",
+      "rel": "books/pdf/DOMAIN 1 Substrate \u2014 Mind, Math, Meaning/Daniel Gilbert - R&R _Journal Formatted - 2001.pdf",
+      "root": "books",
+      "kind": "pdf",
+      "key": "daniel gilbert - r&r _journal formatted - 2001",
+      "bytes": 370927,
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 1 Substrate \u2014 Mind, Math, Meaning/Daniel Gilbert - R&R _Journal Formatted - 2001.md"
+    },
+    {
+      "path": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 1 Substrate \u2014 Mind, Math, Meaning/cognition+perception/Alan Chapman - Advanced Magick for Beginners - 2009.pdf",
+      "rel": "books/pdf/DOMAIN 1 Substrate \u2014 Mind, Math, Meaning/cognition+perception/Alan Chapman - Advanced Magick for Beginners - 2009.pdf",
+      "root": "books",
+      "kind": "pdf",
+      "key": "alan chapman - advanced magick for beginners - 2009",
+      "bytes": 43077751,
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 1 Substrate \u2014 Mind, Math, Meaning/cognition+perception/Alan Chapman - Advanced Magick for Beginners - 2009.md"
+    },
+    {
+      "path": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 1 Substrate \u2014 Mind, Math, Meaning/cognition+perception/Albert Hofmann - LSD and the Divine Scientist The Final Thoughts and Reflections of Albert Hofmann - 2013.pdf",
+      "rel": "books/pdf/DOMAIN 1 Substrate \u2014 Mind, Math, Meaning/cognition+perception/Albert Hofmann - LSD and the Divine Scientist The Final Thoughts and Reflections of Albert Hofmann - 2013.pdf",
+      "root": "books",
+      "kind": "pdf",
+      "key": "albert hofmann - lsd and the divine scientist the final thoughts and reflections of albert hofmann - 2013",
+      "bytes": 9348018,
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 1 Substrate \u2014 Mind, Math, Meaning/cognition+perception/Albert Hofmann - LSD and the Divine Scientist The Final Thoughts and Reflections of Albert Hofmann - 2013.md"
+    },
+    {
+      "path": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 1 Substrate \u2014 Mind, Math, Meaning/cognition+perception/Brian C. Muraresku - The Immortality Key The Secret History of the Religion With No Name - 2020.pdf",
+      "rel": "books/pdf/DOMAIN 1 Substrate \u2014 Mind, Math, Meaning/cognition+perception/Brian C. Muraresku - The Immortality Key The Secret History of the Religion With No Name - 2020.pdf",
+      "root": "books",
+      "kind": "pdf",
+      "key": "brian c. muraresku - the immortality key the secret history of the religion with no name - 2020",
+      "bytes": 6269420,
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 1 Substrate \u2014 Mind, Math, Meaning/cognition+perception/Brian C. Muraresku - The Immortality Key The Secret History of the Religion With No Name - 2020.md"
+    },
+    {
+      "path": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 1 Substrate \u2014 Mind, Math, Meaning/cognition+perception/Copier User - PDF Printing 600 dpi - 2008.pdf",
+      "rel": "books/pdf/DOMAIN 1 Substrate \u2014 Mind, Math, Meaning/cognition+perception/Copier User - PDF Printing 600 dpi - 2008.pdf",
+      "root": "books",
+      "kind": "pdf",
+      "key": "copier user - pdf printing 600 dpi - 2008",
+      "bytes": 13002518,
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 1 Substrate \u2014 Mind, Math, Meaning/cognition+perception/Copier User - PDF Printing 600 dpi - 2008.md"
+    },
+    {
+      "path": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 1 Substrate \u2014 Mind, Math, Meaning/cognition+perception/H. J. Eysenck - Genius The Natural History of Creativity - 2011.pdf",
+      "rel": "books/pdf/DOMAIN 1 Substrate \u2014 Mind, Math, Meaning/cognition+perception/H. J. Eysenck - Genius The Natural History of Creativity - 2011.pdf",
+      "root": "books",
+      "kind": "pdf",
+      "key": "h. j. eysenck - genius the natural history of creativity - 2011",
+      "bytes": 4883533,
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 1 Substrate \u2014 Mind, Math, Meaning/cognition+perception/H. J. Eysenck - Genius The Natural History of Creativity - 2011.md"
+    },
+    {
+      "path": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 1 Substrate \u2014 Mind, Math, Meaning/cognition+perception/Mayo Oshin & Nuno Campos - Learning LangChain (for True Epub) - 2025.pdf",
+      "rel": "books/pdf/DOMAIN 1 Substrate \u2014 Mind, Math, Meaning/cognition+perception/Mayo Oshin & Nuno Campos - Learning LangChain (for True Epub) - 2025.pdf",
+      "root": "books",
+      "kind": "pdf",
+      "key": "mayo oshin & nuno campos - learning langchain (for true epub) - 2025",
+      "bytes": 6843109,
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 1 Substrate \u2014 Mind, Math, Meaning/cognition+perception/Mayo Oshin & Nuno Campos - Learning LangChain (for True Epub) - 2025.md"
+    },
+    {
+      "path": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 1 Substrate \u2014 Mind, Math, Meaning/cognition+perception/Michael Pollan - How to Change Your Mind - 2018.pdf",
+      "rel": "books/pdf/DOMAIN 1 Substrate \u2014 Mind, Math, Meaning/cognition+perception/Michael Pollan - How to Change Your Mind - 2018.pdf",
+      "root": "books",
+      "kind": "pdf",
+      "key": "michael pollan - how to change your mind - 2018",
+      "bytes": 3623263,
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 1 Substrate \u2014 Mind, Math, Meaning/cognition+perception/Michael Pollan - How to Change Your Mind - 2018.md"
+    },
+    {
+      "path": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 1 Substrate \u2014 Mind, Math, Meaning/cognition+perception/Stevenson, Ian, 1918-2007 - Where reincarnation and biology intersect - 2022.pdf",
+      "rel": "books/pdf/DOMAIN 1 Substrate \u2014 Mind, Math, Meaning/cognition+perception/Stevenson, Ian, 1918-2007 - Where reincarnation and biology intersect - 2022.pdf",
+      "root": "books",
+      "kind": "pdf",
+      "key": "stevenson, ian, 1918-2007 - where reincarnation and biology intersect - 2022",
+      "bytes": 13643061,
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 1 Substrate \u2014 Mind, Math, Meaning/cognition+perception/Stevenson, Ian, 1918-2007 - Where reincarnation and biology intersect - 2022.md"
+    },
+    {
+      "path": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 1 Substrate \u2014 Mind, Math, Meaning/cognition+perception/Web Guy - INTRODUCTION - 2001.pdf",
+      "rel": "books/pdf/DOMAIN 1 Substrate \u2014 Mind, Math, Meaning/cognition+perception/Web Guy - INTRODUCTION - 2001.pdf",
+      "root": "books",
+      "kind": "pdf",
+      "key": "web guy - introduction - 2001",
+      "bytes": 9646345,
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 1 Substrate \u2014 Mind, Math, Meaning/cognition+perception/Web Guy - INTRODUCTION - 2001.md"
+    },
+    {
+      "path": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 1 Substrate \u2014 Mind, Math, Meaning/mathematics+geometry/Albert Rutherford - Build a Mathematical Mind - Even If You Think You Can't Have One - 2025.pdf",
+      "rel": "books/pdf/DOMAIN 1 Substrate \u2014 Mind, Math, Meaning/mathematics+geometry/Albert Rutherford - Build a Mathematical Mind - Even If You Think You Can't Have One - 2025.pdf",
+      "root": "books",
+      "kind": "pdf",
+      "key": "albert rutherford - build a mathematical mind - even if you think you can't have one - 2025",
+      "bytes": 977869,
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 1 Substrate \u2014 Mind, Math, Meaning/mathematics+geometry/Albert Rutherford - Build a Mathematical Mind - Even If You Think You Can't Have One - 2025.md"
+    },
+    {
+      "path": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 1 Substrate \u2014 Mind, Math, Meaning/semiotics+meaning/Mosb\u00c3\u00a6k Johannessen, Christian; van Leeuwen, Theo - The Materiality of Writing - 2017.pdf",
+      "rel": "books/pdf/DOMAIN 1 Substrate \u2014 Mind, Math, Meaning/semiotics+meaning/Mosb\u00c3\u00a6k Johannessen, Christian; van Leeuwen, Theo - The Materiality of Writing - 2017.pdf",
+      "root": "books",
+      "kind": "pdf",
+      "key": "mosb\u00e3\u00a6k johannessen, christian; van leeuwen, theo - the materiality of writing - 2017",
+      "bytes": 14143359,
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 1 Substrate \u2014 Mind, Math, Meaning/semiotics+meaning/Mosb\u00c3\u00a6k Johannessen, Christian; van Leeuwen, Theo - The Materiality of Writing - 2017.md"
+    },
+    {
+      "path": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 1 Substrate \u2014 Mind, Math, Meaning/semiotics+meaning/Peirce-C-S-Logic-Semiotic.pdf",
+      "rel": "books/pdf/DOMAIN 1 Substrate \u2014 Mind, Math, Meaning/semiotics+meaning/Peirce-C-S-Logic-Semiotic.pdf",
+      "root": "books",
+      "kind": "pdf",
+      "key": "peirce-c-s-logic-semiotic",
+      "bytes": 1141831,
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 1 Substrate \u2014 Mind, Math, Meaning/semiotics+meaning/Peirce-C-S-Logic-Semiotic.md"
+    },
+    {
+      "path": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 1 Substrate \u2014 Mind, Math, Meaning/semiotics+meaning/Roland Barthes - Mythologies - 2013.pdf",
+      "rel": "books/pdf/DOMAIN 1 Substrate \u2014 Mind, Math, Meaning/semiotics+meaning/Roland Barthes - Mythologies - 2013.pdf",
+      "root": "books",
+      "kind": "pdf",
+      "key": "roland barthes - mythologies - 2013",
+      "bytes": 1228208,
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 1 Substrate \u2014 Mind, Math, Meaning/semiotics+meaning/Roland Barthes - Mythologies - 2013.md"
+    },
+    {
+      "path": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 2 Design/Edward Tufte - \u201cVisual Explanations Images and Quantities, Evidence and Narrative\u201d - 2008.pdf",
+      "rel": "books/pdf/DOMAIN 2 Design/Edward Tufte - \u201cVisual Explanations Images and Quantities, Evidence and Narrative\u201d - 2008.pdf",
+      "root": "books",
+      "kind": "pdf",
+      "key": "edward tufte - \u201cvisual explanations images and quantities, evidence and narrative\u201d - 2008",
+      "bytes": 20208330,
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 2 Design/Edward Tufte - \u201cVisual Explanations Images and Quantities, Evidence and Narrative\u201d - 2008.md"
+    },
+    {
+      "path": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 2 Design/communication+design/2021-02 - Better Data Visualizations A Guide for Scholars, Researchers, and Wonks.pdf",
+      "rel": "books/pdf/DOMAIN 2 Design/communication+design/2021-02 - Better Data Visualizations A Guide for Scholars, Researchers, and Wonks.pdf",
+      "root": "books",
+      "kind": "pdf",
+      "key": "2021-02 - better data visualizations a guide for scholars, researchers, and wonks",
+      "bytes": 29037522,
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 2 Design/communication+design/2021-02 - Better Data Visualizations A Guide for Scholars, Researchers, and Wonks.md"
+    },
+    {
+      "path": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 2 Design/communication+design/Alberto Cairo - The Functional Art - An Introduction to Information Graphics and Visualization - 2015.pdf",
+      "rel": "books/pdf/DOMAIN 2 Design/communication+design/Alberto Cairo - The Functional Art - An Introduction to Information Graphics and Visualization - 2015.pdf",
+      "root": "books",
+      "kind": "pdf",
+      "key": "alberto cairo - the functional art - an introduction to information graphics and visualization - 2015",
+      "bytes": 13524030,
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 2 Design/communication+design/Alberto Cairo - The Functional Art - An Introduction to Information Graphics and Visualization - 2015.md"
+    },
+    {
+      "path": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 2 Design/communication+design/Bruce Block - The Visual Story; Creating the Visual Structure of Film, TV, and Digital Media - 2020.pdf",
+      "rel": "books/pdf/DOMAIN 2 Design/communication+design/Bruce Block - The Visual Story; Creating the Visual Structure of Film, TV, and Digital Media - 2020.pdf",
+      "root": "books",
+      "kind": "pdf",
+      "key": "bruce block - the visual story; creating the visual structure of film, tv, and digital media - 2020",
+      "bytes": 70547620,
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 2 Design/communication+design/Bruce Block - The Visual Story; Creating the Visual Structure of Film, TV, and Digital Media - 2020.md"
+    },
+    {
+      "path": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 2 Design/communication+design/Cairo, Alberto, 1974- author - How charts lie getting smarter about visual information - 2022.pdf",
+      "rel": "books/pdf/DOMAIN 2 Design/communication+design/Cairo, Alberto, 1974- author - How charts lie getting smarter about visual information - 2022.pdf",
+      "root": "books",
+      "kind": "pdf",
+      "key": "cairo, alberto, 1974- author - how charts lie getting smarter about visual information - 2022",
+      "bytes": 9553152,
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 2 Design/communication+design/Cairo, Alberto, 1974- author - How charts lie getting smarter about visual information - 2022.md"
+    },
+    {
+      "path": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 2 Design/communication+design/Challenge3 - AdvancedKeying.pdf",
+      "rel": "books/pdf/DOMAIN 2 Design/communication+design/Challenge3 - AdvancedKeying.pdf",
+      "root": "books",
+      "kind": "pdf",
+      "key": "challenge3 - advancedkeying",
+      "bytes": 1057521,
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 2 Design/communication+design/Challenge3 - AdvancedKeying.md"
+    },
+    {
+      "path": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 2 Design/communication+design/Cole Nussbaumer Knaflic - Storytelling with Data - 2015.pdf",
+      "rel": "books/pdf/DOMAIN 2 Design/communication+design/Cole Nussbaumer Knaflic - Storytelling with Data - 2015.pdf",
+      "root": "books",
+      "kind": "pdf",
+      "key": "cole nussbaumer knaflic - storytelling with data - 2015",
+      "bytes": 12978222,
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 2 Design/communication+design/Cole Nussbaumer Knaflic - Storytelling with Data - 2015.md"
+    },
+    {
+      "path": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 2 Design/communication+design/Colin Ware - Front-matter - 2021.pdf",
+      "rel": "books/pdf/DOMAIN 2 Design/communication+design/Colin Ware - Front-matter - 2021.pdf",
+      "root": "books",
+      "kind": "pdf",
+      "key": "colin ware - front-matter - 2021",
+      "bytes": 39362467,
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 2 Design/communication+design/Colin Ware - Front-matter - 2021.md"
+    },
+    {
+      "path": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 2 Design/communication+design/Giorgia Lupi - Dear Data - 2019.pdf",
+      "rel": "books/pdf/DOMAIN 2 Design/communication+design/Giorgia Lupi - Dear Data - 2019.pdf",
+      "root": "books",
+      "kind": "pdf",
+      "key": "giorgia lupi - dear data - 2019",
+      "bytes": 80092162,
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 2 Design/communication+design/Giorgia Lupi - Dear Data - 2019.md"
+    },
+    {
+      "path": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 2 Design/communication+design/Jon Yablonski - Laws of UX - 2020.pdf",
+      "rel": "books/pdf/DOMAIN 2 Design/communication+design/Jon Yablonski - Laws of UX - 2020.pdf",
+      "root": "books",
+      "kind": "pdf",
+      "key": "jon yablonski - laws of ux - 2020",
+      "bytes": 21667652,
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 2 Design/communication+design/Jon Yablonski - Laws of UX - 2020.md"
+    },
+    {
+      "path": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 2 Design/communication+design/Kalle Lasn - Culture jam - 2017.pdf",
+      "rel": "books/pdf/DOMAIN 2 Design/communication+design/Kalle Lasn - Culture jam - 2017.pdf",
+      "root": "books",
+      "kind": "pdf",
+      "key": "kalle lasn - culture jam - 2017",
+      "bytes": 17578256,
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 2 Design/communication+design/Kalle Lasn - Culture jam - 2017.md"
+    },
+    {
+      "path": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 2 Design/communication+design/Lima, Manuel(Author) - Visual Complexity Mapping Patterns of Information - 2011.pdf",
+      "rel": "books/pdf/DOMAIN 2 Design/communication+design/Lima, Manuel(Author) - Visual Complexity Mapping Patterns of Information - 2011.pdf",
+      "root": "books",
+      "kind": "pdf",
+      "key": "lima, manuel(author) - visual complexity mapping patterns of information - 2011",
+      "bytes": 112618265,
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 2 Design/communication+design/Lima, Manuel(Author) - Visual Complexity Mapping Patterns of Information - 2011.md"
+    },
+    {
+      "path": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 2 Design/communication+design/McAlhone, Beryl - A smile in the mind witty thinking in graphic design - 2022.pdf",
+      "rel": "books/pdf/DOMAIN 2 Design/communication+design/McAlhone, Beryl - A smile in the mind witty thinking in graphic design - 2022.pdf",
+      "root": "books",
+      "kind": "pdf",
+      "key": "mcalhone, beryl - a smile in the mind witty thinking in graphic design - 2022",
+      "bytes": 21028355,
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 2 Design/communication+design/McAlhone, Beryl - A smile in the mind witty thinking in graphic design - 2022.md"
+    },
+    {
+      "path": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 2 Design/communication+design/Munzner, Tamara - Visualization Analysis and Design - 2014.pdf",
+      "rel": "books/pdf/DOMAIN 2 Design/communication+design/Munzner, Tamara - Visualization Analysis and Design - 2014.pdf",
+      "root": "books",
+      "kind": "pdf",
+      "key": "munzner, tamara - visualization analysis and design - 2014",
+      "bytes": 62112030,
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 2 Design/communication+design/Munzner, Tamara - Visualization Analysis and Design - 2014.md"
+    },
+    {
+      "path": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 2 Design/communication+design/Nadieh Bremer; Shirley Wu - Data Sketches - 2020.pdf",
+      "rel": "books/pdf/DOMAIN 2 Design/communication+design/Nadieh Bremer; Shirley Wu - Data Sketches - 2020.pdf",
+      "root": "books",
+      "kind": "pdf",
+      "key": "nadieh bremer; shirley wu - data sketches - 2020",
+      "bytes": 36405884,
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 2 Design/communication+design/Nadieh Bremer; Shirley Wu - Data Sketches - 2020.md"
+    },
+    {
+      "path": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 2 Design/communication+design/Philip B. Meggs & Alston W. Purvis - Meggs' History of Graphic Design - 2018.pdf",
+      "rel": "books/pdf/DOMAIN 2 Design/communication+design/Philip B. Meggs & Alston W. Purvis - Meggs' History of Graphic Design - 2018.pdf",
+      "root": "books",
+      "kind": "pdf",
+      "key": "philip b. meggs & alston w. purvis - meggs' history of graphic design - 2018",
+      "bytes": 72015995,
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 2 Design/communication+design/Philip B. Meggs & Alston W. Purvis - Meggs' History of Graphic Design - 2018.md"
+    },
+    {
+      "path": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 2 Design/communication+design/Rex Hartson & Pardha S. Pyla - The UX Book Process and Guidelines for Ensuring a Quality User Experience - 2011.pdf",
+      "rel": "books/pdf/DOMAIN 2 Design/communication+design/Rex Hartson & Pardha S. Pyla - The UX Book Process and Guidelines for Ensuring a Quality User Experience - 2011.pdf",
+      "root": "books",
+      "kind": "pdf",
+      "key": "rex hartson & pardha s. pyla - the ux book process and guidelines for ensuring a quality user experience - 2011",
+      "bytes": 53820679,
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 2 Design/communication+design/Rex Hartson & Pardha S. Pyla - The UX Book Process and Guidelines for Ensuring a Quality User Experience - 2011.md"
+    },
+    {
+      "path": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 2 Design/communication+design/Richard Williams - The Animator's Survival Kit - 2003.pdf",
+      "rel": "books/pdf/DOMAIN 2 Design/communication+design/Richard Williams - The Animator's Survival Kit - 2003.pdf",
+      "root": "books",
+      "kind": "pdf",
+      "key": "richard williams - the animator's survival kit - 2003",
+      "bytes": 36695912,
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 2 Design/communication+design/Richard Williams - The Animator's Survival Kit - 2003.md"
+    },
+    {
+      "path": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 2 Design/communication+design/Scott Murray - Interactive Data Visualization for the Web - 2013.pdf",
+      "rel": "books/pdf/DOMAIN 2 Design/communication+design/Scott Murray - Interactive Data Visualization for the Web - 2013.pdf",
+      "root": "books",
+      "kind": "pdf",
+      "key": "scott murray - interactive data visualization for the web - 2013",
+      "bytes": 11027241,
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 2 Design/communication+design/Scott Murray - Interactive Data Visualization for the Web - 2013.md"
+    },
+    {
+      "path": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 2 Design/communication+design/Stephen Few - Inforamtion Dashboard Design - 2009.pdf",
+      "rel": "books/pdf/DOMAIN 2 Design/communication+design/Stephen Few - Inforamtion Dashboard Design - 2009.pdf",
+      "root": "books",
+      "kind": "pdf",
+      "key": "stephen few - inforamtion dashboard design - 2009",
+      "bytes": 8863484,
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 2 Design/communication+design/Stephen Few - Inforamtion Dashboard Design - 2009.md"
+    },
+    {
+      "path": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 2 Design/communication+design/The Psychology Behind Design.pdf",
+      "rel": "books/pdf/DOMAIN 2 Design/communication+design/The Psychology Behind Design.pdf",
+      "root": "books",
+      "kind": "pdf",
+      "key": "the psychology behind design",
+      "bytes": 178587114,
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 2 Design/communication+design/The Psychology Behind Design.md"
+    },
+    {
+      "path": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 2 Design/communication+design/_principles-of-two-dimensional-design-by-wucius-wong_compress.pdf",
+      "rel": "books/pdf/DOMAIN 2 Design/communication+design/_principles-of-two-dimensional-design-by-wucius-wong_compress.pdf",
+      "root": "books",
+      "kind": "pdf",
+      "key": "_principles-of-two-dimensional-design-by-wucius-wong_compress",
+      "bytes": 33099804,
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 2 Design/communication+design/_principles-of-two-dimensional-design-by-wucius-wong_compress.md"
+    },
+    {
+      "path": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 2 Design/practice+process/Patrick Van Der Pijl - Design a Better Business - 2016.pdf",
+      "rel": "books/pdf/DOMAIN 2 Design/practice+process/Patrick Van Der Pijl - Design a Better Business - 2016.pdf",
+      "root": "books",
+      "kind": "pdf",
+      "key": "patrick van der pijl - design a better business - 2016",
+      "bytes": 28195376,
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 2 Design/practice+process/Patrick Van Der Pijl - Design a Better Business - 2016.md"
+    },
+    {
+      "path": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 2 Design/practice+process/Scott Belsky - Making Ideas Happen Overcoming the Obstacles Between Vision and Reality.pdf",
+      "rel": "books/pdf/DOMAIN 2 Design/practice+process/Scott Belsky - Making Ideas Happen Overcoming the Obstacles Between Vision and Reality.pdf",
+      "root": "books",
+      "kind": "pdf",
+      "key": "scott belsky - making ideas happen overcoming the obstacles between vision and reality",
+      "bytes": 2352209,
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 2 Design/practice+process/Scott Belsky - Making Ideas Happen Overcoming the Obstacles Between Vision and Reality.md"
+    },
+    {
+      "path": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 2 Design/visual+fundamentals/Albers, Josef - Interaction of color text of the original edition with selected plates - 2010.pdf",
+      "rel": "books/pdf/DOMAIN 2 Design/visual+fundamentals/Albers, Josef - Interaction of color text of the original edition with selected plates - 2010.pdf",
+      "root": "books",
+      "kind": "pdf",
+      "key": "albers, josef - interaction of color text of the original edition with selected plates - 2010",
+      "bytes": 8639483,
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 2 Design/visual+fundamentals/Albers, Josef - Interaction of color text of the original edition with selected plates - 2010.md"
+    },
+    {
+      "path": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 2 Design/visual+fundamentals/Andrew Couldwell - Laying the Foundations - 2019.pdf",
+      "rel": "books/pdf/DOMAIN 2 Design/visual+fundamentals/Andrew Couldwell - Laying the Foundations - 2019.pdf",
+      "root": "books",
+      "kind": "pdf",
+      "key": "andrew couldwell - laying the foundations - 2019",
+      "bytes": 67402349,
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 2 Design/visual+fundamentals/Andrew Couldwell - Laying the Foundations - 2019.md"
+    },
+    {
+      "path": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 2 Design/visual+fundamentals/Beth Tondreau - Layout Essentials - 2018.pdf",
+      "rel": "books/pdf/DOMAIN 2 Design/visual+fundamentals/Beth Tondreau - Layout Essentials - 2018.pdf",
+      "root": "books",
+      "kind": "pdf",
+      "key": "beth tondreau - layout essentials - 2018",
+      "bytes": 48406220,
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 2 Design/visual+fundamentals/Beth Tondreau - Layout Essentials - 2018.md"
+    },
+    {
+      "path": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 2 Design/visual+fundamentals/Bruno Munari (PDF by Mile Peri\u0107) - The Circle - Discovery of the Circle - 2014.pdf",
+      "rel": "books/pdf/DOMAIN 2 Design/visual+fundamentals/Bruno Munari (PDF by Mile Peri\u0107) - The Circle - Discovery of the Circle - 2014.pdf",
+      "root": "books",
+      "kind": "pdf",
+      "key": "bruno munari (pdf by mile peri\u0107) - the circle - discovery of the circle - 2014",
+      "bytes": 18469521,
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 2 Design/visual+fundamentals/Bruno Munari (PDF by Mile Peri\u0107) - The Circle - Discovery of the Circle - 2014.md"
+    },
+    {
+      "path": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 2 Design/visual+fundamentals/Craig Hockenberry - Making Sense of Color Management - 2016.pdf",
+      "rel": "books/pdf/DOMAIN 2 Design/visual+fundamentals/Craig Hockenberry - Making Sense of Color Management - 2016.pdf",
+      "root": "books",
+      "kind": "pdf",
+      "key": "craig hockenberry - making sense of color management - 2016",
+      "bytes": 7358081,
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 2 Design/visual+fundamentals/Craig Hockenberry - Making Sense of Color Management - 2016.md"
+    },
+    {
+      "path": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 2 Design/visual+fundamentals/David Hornung - Color 2nd Edition - 2013.pdf",
+      "rel": "books/pdf/DOMAIN 2 Design/visual+fundamentals/David Hornung - Color 2nd Edition - 2013.pdf",
+      "root": "books",
+      "kind": "pdf",
+      "key": "david hornung - color 2nd edition - 2013",
+      "bytes": 19716904,
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 2 Design/visual+fundamentals/David Hornung - Color 2nd Edition - 2013.md"
+    },
+    {
+      "path": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 2 Design/visual+fundamentals/Ellen Lupton - Design Is Storytelling - 2023.pdf",
+      "rel": "books/pdf/DOMAIN 2 Design/visual+fundamentals/Ellen Lupton - Design Is Storytelling - 2023.pdf",
+      "root": "books",
+      "kind": "pdf",
+      "key": "ellen lupton - design is storytelling - 2023",
+      "bytes": 87585277,
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 2 Design/visual+fundamentals/Ellen Lupton - Design Is Storytelling - 2023.md"
+    },
+    {
+      "path": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 2 Design/visual+fundamentals/Fletcher, Alan - The art of looking sideways - 2022.pdf",
+      "rel": "books/pdf/DOMAIN 2 Design/visual+fundamentals/Fletcher, Alan - The art of looking sideways - 2022.pdf",
+      "root": "books",
+      "kind": "pdf",
+      "key": "fletcher, alan - the art of looking sideways - 2022",
+      "bytes": 66166358,
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 2 Design/visual+fundamentals/Fletcher, Alan - The art of looking sideways - 2022.md"
+    },
+    {
+      "path": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 2 Design/visual+fundamentals/Grid Systems in Graphic Design Raster Systeme Fur Die Visuele Gestaltung (German and English Edition)_Josef Muller-Brockmann_liber3.pdf",
+      "rel": "books/pdf/DOMAIN 2 Design/visual+fundamentals/Grid Systems in Graphic Design Raster Systeme Fur Die Visuele Gestaltung (German and English Edition)_Josef Muller-Brockmann_liber3.pdf",
+      "root": "books",
+      "kind": "pdf",
+      "key": "grid systems in graphic design raster systeme fur die visuele gestaltung (german and english edition)_josef muller-brockmann_liber3",
+      "bytes": 19175256,
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 2 Design/visual+fundamentals/Grid Systems in Graphic Design Raster Systeme Fur Die Visuele Gestaltung (German and English Edition)_Josef Muller-Brockmann_liber3.md"
+    },
+    {
+      "path": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 2 Design/visual+fundamentals/How to create typefaces from sketch to screen (Cristo\u0301bal Henestrosa Matus, Jose\u0301 Scaglione) (Z-Library).pdf",
+      "rel": "books/pdf/DOMAIN 2 Design/visual+fundamentals/How to create typefaces from sketch to screen (Cristo\u0301bal Henestrosa Matus, Jose\u0301 Scaglione) (Z-Library).pdf",
+      "root": "books",
+      "kind": "pdf",
+      "key": "how to create typefaces from sketch to screen (crist\u00f3bal henestrosa matus, jos\u00e9 scaglione",
+      "bytes": 84705163,
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 2 Design/visual+fundamentals/How to create typefaces from sketch to screen (Cristo\u0301bal Henestrosa Matus, Jose\u0301 Scaglione) (Z-Library).md"
+    },
+    {
+      "path": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 2 Design/visual+fundamentals/Ilene Strizver - Type Rules - 2015.pdf",
+      "rel": "books/pdf/DOMAIN 2 Design/visual+fundamentals/Ilene Strizver - Type Rules - 2015.pdf",
+      "root": "books",
+      "kind": "pdf",
+      "key": "ilene strizver - type rules - 2015",
+      "bytes": 51405542,
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 2 Design/visual+fundamentals/Ilene Strizver - Type Rules - 2015.md"
+    },
+    {
+      "path": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 2 Design/visual+fundamentals/Lindsey Marshall,Lester Meachem - How to Use Type - 2012.pdf",
+      "rel": "books/pdf/DOMAIN 2 Design/visual+fundamentals/Lindsey Marshall,Lester Meachem - How to Use Type - 2012.pdf",
+      "root": "books",
+      "kind": "pdf",
+      "key": "lindsey marshall,lester meachem - how to use type - 2012",
+      "bytes": 516325245,
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 2 Design/visual+fundamentals/Lindsey Marshall,Lester Meachem - How to Use Type - 2012.md"
+    },
+    {
+      "path": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 2 Design/visual+fundamentals/Manovich-Lev_The_Language_of_the_New_Media.pdf",
+      "rel": "books/pdf/DOMAIN 2 Design/visual+fundamentals/Manovich-Lev_The_Language_of_the_New_Media.pdf",
+      "root": "books",
+      "kind": "pdf",
+      "key": "manovich-lev_the_language_of_the_new_media",
+      "bytes": 33996264,
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 2 Design/visual+fundamentals/Manovich-Lev_The_Language_of_the_New_Media.md"
+    },
+    {
+      "path": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 2 Design/visual+fundamentals/Martinson, Barbara, DeLong, Marilyn - Color and Design - 2012.pdf",
+      "rel": "books/pdf/DOMAIN 2 Design/visual+fundamentals/Martinson, Barbara, DeLong, Marilyn - Color and Design - 2012.pdf",
+      "root": "books",
+      "kind": "pdf",
+      "key": "martinson, barbara, delong, marilyn - color and design - 2012",
+      "bytes": 2639550,
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 2 Design/visual+fundamentals/Martinson, Barbara, DeLong, Marilyn - Color and Design - 2012.md"
+    },
+    {
+      "path": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 2 Design/visual+fundamentals/Millman, Debbie, interviewer - Why design matters conversations with the world's most creative people - 2024.pdf",
+      "rel": "books/pdf/DOMAIN 2 Design/visual+fundamentals/Millman, Debbie, interviewer - Why design matters conversations with the world's most creative people - 2024.pdf",
+      "root": "books",
+      "kind": "pdf",
+      "key": "millman, debbie, interviewer - why design matters conversations with the world's most creative people - 2024",
+      "bytes": 32456736,
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 2 Design/visual+fundamentals/Millman, Debbie, interviewer - Why design matters conversations with the world's most creative people - 2024.md"
+    },
+    {
+      "path": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 2 Design/visual+fundamentals/Rob Carter, Philip B. Meggs, Ben Day, Sandra Maxa and Mark Sanders - typographic design FORM AND COMMUNICATION - 2014.pdf",
+      "rel": "books/pdf/DOMAIN 2 Design/visual+fundamentals/Rob Carter, Philip B. Meggs, Ben Day, Sandra Maxa and Mark Sanders - typographic design FORM AND COMMUNICATION - 2014.pdf",
+      "root": "books",
+      "kind": "pdf",
+      "key": "rob carter, philip b. meggs, ben day, sandra maxa and mark sanders - typographic design form and communication - 2014",
+      "bytes": 40077573,
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 2 Design/visual+fundamentals/Rob Carter, Philip B. Meggs, Ben Day, Sandra Maxa and Mark Sanders - typographic design FORM AND COMMUNICATION - 2014.md"
+    },
+    {
+      "path": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 2 Design/visual+fundamentals/Robert Bringhurst - The Elements of Typographic Style v3.0 - 2013.pdf",
+      "rel": "books/pdf/DOMAIN 2 Design/visual+fundamentals/Robert Bringhurst - The Elements of Typographic Style v3.0 - 2013.pdf",
+      "root": "books",
+      "kind": "pdf",
+      "key": "robert bringhurst - the elements of typographic style v3.0 - 2013",
+      "bytes": 62567325,
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 2 Design/visual+fundamentals/Robert Bringhurst - The Elements of Typographic Style v3.0 - 2013.md"
+    },
+    {
+      "path": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 2 Design/visual+fundamentals/Samara, Timothy - Letterforms - 2018.pdf",
+      "rel": "books/pdf/DOMAIN 2 Design/visual+fundamentals/Samara, Timothy - Letterforms - 2018.pdf",
+      "root": "books",
+      "kind": "pdf",
+      "key": "samara, timothy - letterforms - 2018",
+      "bytes": 43955755,
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 2 Design/visual+fundamentals/Samara, Timothy - Letterforms - 2018.md"
+    },
+    {
+      "path": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 2 Design/visual+fundamentals/Samara, Timothy - Making and Breaking the Grid, Second Edition, Updated and Expanded - 2017.pdf",
+      "rel": "books/pdf/DOMAIN 2 Design/visual+fundamentals/Samara, Timothy - Making and Breaking the Grid, Second Edition, Updated and Expanded - 2017.pdf",
+      "root": "books",
+      "kind": "pdf",
+      "key": "samara, timothy - making and breaking the grid, second edition, updated and expanded - 2017",
+      "bytes": 89487524,
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 2 Design/visual+fundamentals/Samara, Timothy - Making and Breaking the Grid, Second Edition, Updated and Expanded - 2017.md"
+    },
+    {
+      "path": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 2 Design/visual+fundamentals/Sarah Hyndman - Why Fonts Matter - 2016.pdf",
+      "rel": "books/pdf/DOMAIN 2 Design/visual+fundamentals/Sarah Hyndman - Why Fonts Matter - 2016.pdf",
+      "root": "books",
+      "kind": "pdf",
+      "key": "sarah hyndman - why fonts matter - 2016",
+      "bytes": 85543464,
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 2 Design/visual+fundamentals/Sarah Hyndman - Why Fonts Matter - 2016.md"
+    },
+    {
+      "path": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 2 Design/visual+fundamentals/The Art of Color Scripting.pdf",
+      "rel": "books/pdf/DOMAIN 2 Design/visual+fundamentals/The Art of Color Scripting.pdf",
+      "root": "books",
+      "kind": "pdf",
+      "key": "the art of color scripting",
+      "bytes": 3232670,
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 2 Design/visual+fundamentals/The Art of Color Scripting.md"
+    },
+    {
+      "path": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 3 Art + Computational Media/generative+art+creative+coding/Art_Fundamentals_2nd_edition_Light,_shape,_color,_3DTotal_Publishing.pdf",
+      "rel": "books/pdf/DOMAIN 3 Art + Computational Media/generative+art+creative+coding/Art_Fundamentals_2nd_edition_Light,_shape,_color,_3DTotal_Publishing.pdf",
+      "root": "books",
+      "kind": "pdf",
+      "key": "art_fundamentals_2nd_edition_light,_shape,_color,_3dtotal_publishing",
+      "bytes": 29303443,
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 3 Art + Computational Media/generative+art+creative+coding/Art_Fundamentals_2nd_edition_Light,_shape,_color,_3DTotal_Publishing.md"
+    },
+    {
+      "path": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 3 Art + Computational Media/generative+art+creative+coding/Golan Levin; Tega Brain - Code As Creative Medium - 2020.pdf",
+      "rel": "books/pdf/DOMAIN 3 Art + Computational Media/generative+art+creative+coding/Golan Levin; Tega Brain - Code As Creative Medium - 2020.pdf",
+      "root": "books",
+      "kind": "pdf",
+      "key": "golan levin; tega brain - code as creative medium - 2020",
+      "bytes": 58731695,
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 3 Art + Computational Media/generative+art+creative+coding/Golan Levin; Tega Brain - Code As Creative Medium - 2020.md"
+    },
+    {
+      "path": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 3 Art + Computational Media/generative+art+creative+coding/Reas, Casey; McWilliams, Chandler; Barendse, Jeroen - Form+Code in Design, Art, and Architecture - 2011.pdf",
+      "rel": "books/pdf/DOMAIN 3 Art + Computational Media/generative+art+creative+coding/Reas, Casey; McWilliams, Chandler; Barendse, Jeroen - Form+Code in Design, Art, and Architecture - 2011.pdf",
+      "root": "books",
+      "kind": "pdf",
+      "key": "reas, casey; mcwilliams, chandler; barendse, jeroen - form+code in design, art, and architecture - 2011",
+      "bytes": 60714111,
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 3 Art + Computational Media/generative+art+creative+coding/Reas, Casey; McWilliams, Chandler; Barendse, Jeroen - Form+Code in Design, Art, and Architecture - 2011.md"
+    },
+    {
+      "path": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 3 Art + Computational Media/glitch+media+art/Animal Painting and Anatomy (Frank Calderon) (Z-Library).pdf",
+      "rel": "books/pdf/DOMAIN 3 Art + Computational Media/glitch+media+art/Animal Painting and Anatomy (Frank Calderon) (Z-Library).pdf",
+      "root": "books",
+      "kind": "pdf",
+      "key": "animal painting and anatomy (frank calderon",
+      "bytes": 49592708,
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 3 Art + Computational Media/glitch+media+art/Animal Painting and Anatomy (Frank Calderon) (Z-Library).md"
+    },
+    {
+      "path": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 3 Art + Computational Media/glitch+media+art/Carolyn L. Kane - High-Tech Trash Glitch, Noise, and Aesthetic Failure - 2019.pdf",
+      "rel": "books/pdf/DOMAIN 3 Art + Computational Media/glitch+media+art/Carolyn L. Kane - High-Tech Trash Glitch, Noise, and Aesthetic Failure - 2019.pdf",
+      "root": "books",
+      "kind": "pdf",
+      "key": "carolyn l. kane - high-tech trash glitch, noise, and aesthetic failure - 2019",
+      "bytes": 44259730,
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 3 Art + Computational Media/glitch+media+art/Carolyn L. Kane - High-Tech Trash Glitch, Noise, and Aesthetic Failure - 2019.md"
+    },
+    {
+      "path": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 3 Art + Computational Media/glitch+media+art/Collins, Nicolas - Handmade Electronic Music The Art of Hardware Hacking - 2022.pdf",
+      "rel": "books/pdf/DOMAIN 3 Art + Computational Media/glitch+media+art/Collins, Nicolas - Handmade Electronic Music The Art of Hardware Hacking - 2022.pdf",
+      "root": "books",
+      "kind": "pdf",
+      "key": "collins, nicolas - handmade electronic music the art of hardware hacking - 2022",
+      "bytes": 61757103,
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 3 Art + Computational Media/glitch+media+art/Collins, Nicolas - Handmade Electronic Music The Art of Hardware Hacking - 2022.md"
+    },
+    {
+      "path": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 3 Art + Computational Media/glitch+media+art/Color and Light - James Gurney.pdf",
+      "rel": "books/pdf/DOMAIN 3 Art + Computational Media/glitch+media+art/Color and Light - James Gurney.pdf",
+      "root": "books",
+      "kind": "pdf",
+      "key": "color and light - james gurney",
+      "bytes": 56286796,
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 3 Art + Computational Media/glitch+media+art/Color and Light - James Gurney.md"
+    },
+    {
+      "path": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 3 Art + Computational Media/glitch+media+art/Draw 50 Animals ( PDFDrive.com ).pdf",
+      "rel": "books/pdf/DOMAIN 3 Art + Computational Media/glitch+media+art/Draw 50 Animals ( PDFDrive.com ).pdf",
+      "root": "books",
+      "kind": "pdf",
+      "key": "draw 50 animals",
+      "bytes": 5463071,
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 3 Art + Computational Media/glitch+media+art/Draw 50 Animals ( PDFDrive.com ).md"
+    },
+    {
+      "path": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 3 Art + Computational Media/glitch+media+art/Gary Faigin - The Artist's Complete Guide To Facial Expression.pdf",
+      "rel": "books/pdf/DOMAIN 3 Art + Computational Media/glitch+media+art/Gary Faigin - The Artist's Complete Guide To Facial Expression.pdf",
+      "root": "books",
+      "kind": "pdf",
+      "key": "gary faigin - the artist's complete guide to facial expression",
+      "bytes": 115607603,
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 3 Art + Computational Media/glitch+media+art/Gary Faigin - The Artist's Complete Guide To Facial Expression.md"
+    },
+    {
+      "path": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 3 Art + Computational Media/glitch+media+art/High, Kathy(Editor) - Emergence of Video Processing Tools, Volumes 1 and 2 - 2014.pdf",
+      "rel": "books/pdf/DOMAIN 3 Art + Computational Media/glitch+media+art/High, Kathy(Editor) - Emergence of Video Processing Tools, Volumes 1 and 2 - 2014.pdf",
+      "root": "books",
+      "kind": "pdf",
+      "key": "high, kathy(editor) - emergence of video processing tools, volumes 1 and 2 - 2014",
+      "bytes": 16330720,
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 3 Art + Computational Media/glitch+media+art/High, Kathy(Editor) - Emergence of Video Processing Tools, Volumes 1 and 2 - 2014.md"
+    },
+    {
+      "path": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 3 Art + Computational Media/glitch+media+art/How to Draw Cars the Hot Wheels Way (Scott Robertson) (Z-Library).pdf",
+      "rel": "books/pdf/DOMAIN 3 Art + Computational Media/glitch+media+art/How to Draw Cars the Hot Wheels Way (Scott Robertson) (Z-Library).pdf",
+      "root": "books",
+      "kind": "pdf",
+      "key": "how to draw cars the hot wheels way (scott robertson",
+      "bytes": 36452580,
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 3 Art + Computational Media/glitch+media+art/How to Draw Cars the Hot Wheels Way (Scott Robertson) (Z-Library).md"
+    },
+    {
+      "path": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 3 Art + Computational Media/glitch+media+art/Justin_R_Martin_Poses_For_Artists_Original_Character_Workbook_Volume.pdf",
+      "rel": "books/pdf/DOMAIN 3 Art + Computational Media/glitch+media+art/Justin_R_Martin_Poses_For_Artists_Original_Character_Workbook_Volume.pdf",
+      "root": "books",
+      "kind": "pdf",
+      "key": "justin_r_martin_poses_for_artists_original_character_workbook_volume",
+      "bytes": 4562507,
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 3 Art + Computational Media/glitch+media+art/Justin_R_Martin_Poses_For_Artists_Original_Character_Workbook_Volume.md"
+    },
+    {
+      "path": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 3 Art + Computational Media/glitch+media+art/Perspective  - Drawing Perspective Made Easy.pdf",
+      "rel": "books/pdf/DOMAIN 3 Art + Computational Media/glitch+media+art/Perspective  - Drawing Perspective Made Easy.pdf",
+      "root": "books",
+      "kind": "pdf",
+      "key": "perspective - drawing perspective made easy",
+      "bytes": 17857469,
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 3 Art + Computational Media/glitch+media+art/Perspective  - Drawing Perspective Made Easy.md"
+    },
+    {
+      "path": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 3 Art + Computational Media/glitch+media+art/Perspective_Drawing_Handbook-JosephDAmelio.pdf",
+      "rel": "books/pdf/DOMAIN 3 Art + Computational Media/glitch+media+art/Perspective_Drawing_Handbook-JosephDAmelio.pdf",
+      "root": "books",
+      "kind": "pdf",
+      "key": "perspective_drawing_handbook-josephdamelio",
+      "bytes": 46148566,
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 3 Art + Computational Media/glitch+media+art/Perspective_Drawing_Handbook-JosephDAmelio.md"
+    },
+    {
+      "path": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 3 Art + Computational Media/glitch+media+art/Simon Jennings - Artist's Color Manual - 2012.pdf",
+      "rel": "books/pdf/DOMAIN 3 Art + Computational Media/glitch+media+art/Simon Jennings - Artist's Color Manual - 2012.pdf",
+      "root": "books",
+      "kind": "pdf",
+      "key": "simon jennings - artist's color manual - 2012",
+      "bytes": 53908649,
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 3 Art + Computational Media/glitch+media+art/Simon Jennings - Artist's Color Manual - 2012.md"
+    },
+    {
+      "path": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 3 Art + Computational Media/glitch+media+art/Sketching for the Absolute Beginner.pdf",
+      "rel": "books/pdf/DOMAIN 3 Art + Computational Media/glitch+media+art/Sketching for the Absolute Beginner.pdf",
+      "root": "books",
+      "kind": "pdf",
+      "key": "sketching for the absolute beginner",
+      "bytes": 131222178,
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 3 Art + Computational Media/glitch+media+art/Sketching for the Absolute Beginner.md"
+    },
+    {
+      "path": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 3 Art + Computational Media/glitch+media+art/[Mike_Mattesi]_Force_The_Key_to_Capturing_Life_Th(b-ok.org).pdf",
+      "rel": "books/pdf/DOMAIN 3 Art + Computational Media/glitch+media+art/[Mike_Mattesi]_Force_The_Key_to_Capturing_Life_Th(b-ok.org).pdf",
+      "root": "books",
+      "kind": "pdf",
+      "key": "[mike_mattesi]_force_the_key_to_capturing_life_th(b-ok.org",
+      "bytes": 41718677,
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 3 Art + Computational Media/glitch+media+art/[Mike_Mattesi]_Force_The_Key_to_Capturing_Life_Th(b-ok.org).md"
+    },
+    {
+      "path": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 3 Art + Computational Media/glitch+media+art/[Walter_Foster_Creative_Team,_Walter_Foster_Publis(b-ok.xyz).pdf",
+      "rel": "books/pdf/DOMAIN 3 Art + Computational Media/glitch+media+art/[Walter_Foster_Creative_Team,_Walter_Foster_Publis(b-ok.xyz).pdf",
+      "root": "books",
+      "kind": "pdf",
+      "key": "[walter_foster_creative_team,_walter_foster_publis(b-ok.xyz",
+      "bytes": 104510030,
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 3 Art + Computational Media/glitch+media+art/[Walter_Foster_Creative_Team,_Walter_Foster_Publis(b-ok.xyz).md"
+    },
+    {
+      "path": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 3 Art + Computational Media/glitch+media+art/the-natural-way-to-draw-kimon-nicolaides.pdf",
+      "rel": "books/pdf/DOMAIN 3 Art + Computational Media/glitch+media+art/the-natural-way-to-draw-kimon-nicolaides.pdf",
+      "root": "books",
+      "kind": "pdf",
+      "key": "the-natural-way-to-draw-kimon-nicolaides",
+      "bytes": 47041150,
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 3 Art + Computational Media/glitch+media+art/the-natural-way-to-draw-kimon-nicolaides.md"
+    },
+    {
+      "path": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 3 Art + Computational Media/glitch+media+art/yanBOOK.pdf",
+      "rel": "books/pdf/DOMAIN 3 Art + Computational Media/glitch+media+art/yanBOOK.pdf",
+      "root": "books",
+      "kind": "pdf",
+      "key": "yanbook",
+      "bytes": 79884748,
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 3 Art + Computational Media/glitch+media+art/yanBOOK.md"
+    },
+    {
+      "path": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 4 Business/Business guide.pdf",
+      "rel": "books/pdf/DOMAIN 4 Business/Business guide.pdf",
+      "root": "books",
+      "kind": "pdf",
+      "key": "business guide",
+      "bytes": 2048149,
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 4 Business/Business guide.md"
+    },
+    {
+      "path": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 4 Business/marketing+growth/Stevens, Robert E - Market Opportunity Analysis Text and Cases - 2018.pdf",
+      "rel": "books/pdf/DOMAIN 4 Business/marketing+growth/Stevens, Robert E - Market Opportunity Analysis Text and Cases - 2018.pdf",
+      "root": "books",
+      "kind": "pdf",
+      "key": "stevens, robert e - market opportunity analysis text and cases - 2018",
+      "bytes": 2128174,
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 4 Business/marketing+growth/Stevens, Robert E - Market Opportunity Analysis Text and Cases - 2018.md"
+    },
+    {
+      "path": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 4 Business/practice+economics/Mike Monteiro - Design Is a Job - 2012.pdf",
+      "rel": "books/pdf/DOMAIN 4 Business/practice+economics/Mike Monteiro - Design Is a Job - 2012.pdf",
+      "root": "books",
+      "kind": "pdf",
+      "key": "mike monteiro - design is a job - 2012",
+      "bytes": 11435957,
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 4 Business/practice+economics/Mike Monteiro - Design Is a Job - 2012.md"
+    },
+    {
+      "path": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 4 Business/practice+economics/Peter Thiel & Blake Masters - Zero to One Notes on Startups, or How to Build the Future - 2014.pdf",
+      "rel": "books/pdf/DOMAIN 4 Business/practice+economics/Peter Thiel & Blake Masters - Zero to One Notes on Startups, or How to Build the Future - 2014.pdf",
+      "root": "books",
+      "kind": "pdf",
+      "key": "peter thiel & blake masters - zero to one notes on startups, or how to build the future - 2014",
+      "bytes": 5920043,
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 4 Business/practice+economics/Peter Thiel & Blake Masters - Zero to One Notes on Startups, or How to Build the Future - 2014.md"
+    },
+    {
+      "path": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 4 Business/practice+economics/Salenbacher, J\u00fcrgen, 1970- author - Creative personal branding create opportunities, grow personally, differentiate yourself the strategy to answer what's n - 2022.pdf",
+      "rel": "books/pdf/DOMAIN 4 Business/practice+economics/Salenbacher, J\u00fcrgen, 1970- author - Creative personal branding create opportunities, grow personally, differentiate yourself the strategy to answer what's n - 2022.pdf",
+      "root": "books",
+      "kind": "pdf",
+      "key": "salenbacher, j\u00fcrgen, 1970- author - creative personal branding create opportunities, grow personally, differentiate yourself the strategy to answer what's n - 2022",
+      "bytes": 6729522,
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 4 Business/practice+economics/Salenbacher, J\u00fcrgen, 1970- author - Creative personal branding create opportunities, grow personally, differentiate yourself the strategy to answer what's n - 2022.md"
+    },
+    {
+      "path": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 4 Business/practice+economics/Shaughnessy, Adrian - How to be a Graphic Designer without Losing your Soul 150dpi.pdf",
+      "rel": "books/pdf/DOMAIN 4 Business/practice+economics/Shaughnessy, Adrian - How to be a Graphic Designer without Losing your Soul 150dpi.pdf",
+      "root": "books",
+      "kind": "pdf",
+      "key": "shaughnessy, adrian - how to be a graphic designer without losing your soul 150dpi",
+      "bytes": 26232190,
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 4 Business/practice+economics/Shaughnessy, Adrian - How to be a Graphic Designer without Losing your Soul 150dpi.md"
+    },
+    {
+      "path": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 4 Business/strategy+brand/Al Ries & Laura Ries - The 22 Immutable Laws of Branding - 2022.pdf",
+      "rel": "books/pdf/DOMAIN 4 Business/strategy+brand/Al Ries & Laura Ries - The 22 Immutable Laws of Branding - 2022.pdf",
+      "root": "books",
+      "kind": "pdf",
+      "key": "al ries & laura ries - the 22 immutable laws of branding - 2022",
+      "bytes": 1401575,
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 4 Business/strategy+brand/Al Ries & Laura Ries - The 22 Immutable Laws of Branding - 2022.md"
+    },
+    {
+      "path": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 4 Business/strategy+brand/Smith, Alan, Osterwalder, Alexander, Pigneur, Yves, Bernarda, Gregory, Papadakos, Trish - Value Proposition Design - 2015.pdf",
+      "rel": "books/pdf/DOMAIN 4 Business/strategy+brand/Smith, Alan, Osterwalder, Alexander, Pigneur, Yves, Bernarda, Gregory, Papadakos, Trish - Value Proposition Design - 2015.pdf",
+      "root": "books",
+      "kind": "pdf",
+      "key": "smith, alan, osterwalder, alexander, pigneur, yves, bernarda, gregory, papadakos, trish - value proposition design - 2015",
+      "bytes": 17160336,
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 4 Business/strategy+brand/Smith, Alan, Osterwalder, Alexander, Pigneur, Yves, Bernarda, Gregory, Papadakos, Trish - Value Proposition Design - 2015.md"
+    },
+    {
+      "path": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 5 Personal Practice/habits+behavior+change/Behavior Operations Manual (Chase Hughes) (Z-Library).pdf",
+      "rel": "books/pdf/DOMAIN 5 Personal Practice/habits+behavior+change/Behavior Operations Manual (Chase Hughes) (Z-Library).pdf",
+      "root": "books",
+      "kind": "pdf",
+      "key": "behavior operations manual (chase hughes",
+      "bytes": 97257626,
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 5 Personal Practice/habits+behavior+change/Behavior Operations Manual (Chase Hughes) (Z-Library).md"
+    },
+    {
+      "path": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 5 Personal Practice/habits+behavior+change/The Behavior Operations Manual Neuro-Cognitive Intelligence (Chase Hughes) (Z-Library).pdf",
+      "rel": "books/pdf/DOMAIN 5 Personal Practice/habits+behavior+change/The Behavior Operations Manual Neuro-Cognitive Intelligence (Chase Hughes) (Z-Library).pdf",
+      "root": "books",
+      "kind": "pdf",
+      "key": "the behavior operations manual neuro-cognitive intelligence (chase hughes",
+      "bytes": 9848979,
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 5 Personal Practice/habits+behavior+change/The Behavior Operations Manual Neuro-Cognitive Intelligence (Chase Hughes) (Z-Library).md"
+    },
+    {
+      "path": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 5 Personal Practice/mood+therapy/Emily Dubberley - The Field Guide to F*CKING - 2012.pdf",
+      "rel": "books/pdf/DOMAIN 5 Personal Practice/mood+therapy/Emily Dubberley - The Field Guide to F*CKING - 2012.pdf",
+      "root": "books",
+      "kind": "pdf",
+      "key": "emily dubberley - the field guide to f*cking - 2012",
+      "bytes": 105564098,
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 5 Personal Practice/mood+therapy/Emily Dubberley - The Field Guide to F*CKING - 2012.md"
+    },
+    {
+      "path": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 5 Personal Practice/mood+therapy/Mufaddal Bharmal - https navalmanack.s3.amazonaws.com Eric-Jorgenson_The-Almanack-of-Naval-Ravikant_Final - 2022.pdf",
+      "rel": "books/pdf/DOMAIN 5 Personal Practice/mood+therapy/Mufaddal Bharmal - https navalmanack.s3.amazonaws.com Eric-Jorgenson_The-Almanack-of-Naval-Ravikant_Final - 2022.pdf",
+      "root": "books",
+      "kind": "pdf",
+      "key": "mufaddal bharmal - https navalmanack.s3.amazonaws.com eric-jorgenson_the-almanack-of-naval-ravikant_final - 2022",
+      "bytes": 1369382,
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 5 Personal Practice/mood+therapy/Mufaddal Bharmal - https navalmanack.s3.amazonaws.com Eric-Jorgenson_The-Almanack-of-Naval-Ravikant_Final - 2022.md"
+    },
+    {
+      "path": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 5 Personal Practice/mood+therapy/Quantum Psychology (Robert Anton Wilson) (Z-Library).pdf",
+      "rel": "books/pdf/DOMAIN 5 Personal Practice/mood+therapy/Quantum Psychology (Robert Anton Wilson) (Z-Library).pdf",
+      "root": "books",
+      "kind": "pdf",
+      "key": "quantum psychology (robert anton wilson",
+      "bytes": 8359259,
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 5 Personal Practice/mood+therapy/Quantum Psychology (Robert Anton Wilson) (Z-Library).md"
+    },
+    {
+      "path": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 5 Personal Practice/productivity+execution/Ann Handley - Everybody Writes - 2014.pdf",
+      "rel": "books/pdf/DOMAIN 5 Personal Practice/productivity+execution/Ann Handley - Everybody Writes - 2014.pdf",
+      "root": "books",
+      "kind": "pdf",
+      "key": "ann handley - everybody writes - 2014",
+      "bytes": 2798743,
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 5 Personal Practice/productivity+execution/Ann Handley - Everybody Writes - 2014.md"
+    },
+    {
+      "path": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 5 Personal Practice/productivity+execution/Brath, Richard - Visualizing with Text - 2019.pdf",
+      "rel": "books/pdf/DOMAIN 5 Personal Practice/productivity+execution/Brath, Richard - Visualizing with Text - 2019.pdf",
+      "root": "books",
+      "kind": "pdf",
+      "key": "brath, richard - visualizing with text - 2019",
+      "bytes": 395893919,
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 5 Personal Practice/productivity+execution/Brath, Richard - Visualizing with Text - 2019.md"
+    },
+    {
+      "path": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 5 Personal Practice/productivity+execution/DEFIYIELD App - The Wall Street Era is Over The Investor's Guide to Cryptocurrency and DeFi, the Decentralized Finance Revolution - 2021.pdf",
+      "rel": "books/pdf/DOMAIN 5 Personal Practice/productivity+execution/DEFIYIELD App - The Wall Street Era is Over The Investor's Guide to Cryptocurrency and DeFi, the Decentralized Finance Revolution - 2021.pdf",
+      "root": "books",
+      "kind": "pdf",
+      "key": "defiyield app - the wall street era is over the investor's guide to cryptocurrency and defi, the decentralized finance revolution - 2021",
+      "bytes": 4813189,
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 5 Personal Practice/productivity+execution/DEFIYIELD App - The Wall Street Era is Over The Investor's Guide to Cryptocurrency and DeFi, the Decentralized Finance Revolution - 2021.md"
+    },
+    {
+      "path": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 5 Personal Practice/productivity+execution/Gem Barton - Don't Get a Job...Make a Job - 2015.pdf",
+      "rel": "books/pdf/DOMAIN 5 Personal Practice/productivity+execution/Gem Barton - Don't Get a Job...Make a Job - 2015.pdf",
+      "root": "books",
+      "kind": "pdf",
+      "key": "gem barton - don't get a job...make a job - 2015",
+      "bytes": 2754590,
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 5 Personal Practice/productivity+execution/Gem Barton - Don't Get a Job...Make a Job - 2015.md"
+    },
+    {
+      "path": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 5 Personal Practice/productivity+execution/Sansui-AV-77-Service-Manual.pdf",
+      "rel": "books/pdf/DOMAIN 5 Personal Practice/productivity+execution/Sansui-AV-77-Service-Manual.pdf",
+      "root": "books",
+      "kind": "pdf",
+      "key": "sansui-av-77-service-manual",
+      "bytes": 6445329,
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 5 Personal Practice/productivity+execution/Sansui-AV-77-Service-Manual.md"
+    },
+    {
+      "path": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 5 Personal Practice/productivity+execution/kupdf.com_how-to-test-almost-everything-electronic-3rd-ed.pdf",
+      "rel": "books/pdf/DOMAIN 5 Personal Practice/productivity+execution/kupdf.com_how-to-test-almost-everything-electronic-3rd-ed.pdf",
+      "root": "books",
+      "kind": "pdf",
+      "key": "kupdf.com_how-to-test-almost-everything-electronic-3rd-ed",
+      "bytes": 13861114,
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 5 Personal Practice/productivity+execution/kupdf.com_how-to-test-almost-everything-electronic-3rd-ed.md"
+    },
+    {
+      "path": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 5 Personal Practice/productivity+execution/the-orgone-accumulator-handbook.pdf",
+      "rel": "books/pdf/DOMAIN 5 Personal Practice/productivity+execution/the-orgone-accumulator-handbook.pdf",
+      "root": "books",
+      "kind": "pdf",
+      "key": "the-orgone-accumulator-handbook",
+      "bytes": 22612671,
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 5 Personal Practice/productivity+execution/the-orgone-accumulator-handbook.md"
+    },
+    {
+      "path": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 6 AI + Computing/210912-LB-Network-Map.pdf",
+      "rel": "books/pdf/DOMAIN 6 AI + Computing/210912-LB-Network-Map.pdf",
+      "root": "books",
+      "kind": "pdf",
+      "key": "210912-lb-network-map",
+      "bytes": 4079473,
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 6 AI + Computing/210912-LB-Network-Map.md"
+    },
+    {
+      "path": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/Elam, Kimberly - Grid Systems - 2012.pdf",
+      "rel": "books/pdf/Elam, Kimberly - Grid Systems - 2012.pdf",
+      "root": "books",
+      "kind": "pdf",
+      "key": "elam, kimberly - grid systems - 2012",
+      "bytes": 22552643,
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/Elam, Kimberly - Grid Systems - 2012.md"
+    },
+    {
+      "path": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/Eric Siegel - The AI Playbook - 2023.pdf",
+      "rel": "books/pdf/Eric Siegel - The AI Playbook - 2023.pdf",
+      "root": "books",
+      "kind": "pdf",
+      "key": "eric siegel - the ai playbook - 2023",
+      "bytes": 10927986,
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/Eric Siegel - The AI Playbook - 2023.md"
+    },
+    {
+      "path": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/Sayed, Ali H - Inference and Learning from Data Volume 1 - 2022.pdf",
+      "rel": "books/pdf/Sayed, Ali H - Inference and Learning from Data Volume 1 - 2022.pdf",
+      "root": "books",
+      "kind": "pdf",
+      "key": "sayed, ali h - inference and learning from data volume 1 - 2022",
+      "bytes": 26452545,
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/Sayed, Ali H - Inference and Learning from Data Volume 1 - 2022.md"
+    },
+    {
+      "path": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/Vijay Janapa Reddi - Machine Learning Systems - 2025.pdf",
+      "rel": "books/pdf/Vijay Janapa Reddi - Machine Learning Systems - 2025.pdf",
+      "root": "books",
+      "kind": "pdf",
+      "key": "vijay janapa reddi - machine learning systems - 2025",
+      "bytes": 39076348,
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/Vijay Janapa Reddi - Machine Learning Systems - 2025.md"
+    },
+    {
+      "path": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/Vivian Ching and Dinesh Mothi - AI for Creatives Unlocking Expressive Digital Potential - 2019.pdf",
+      "rel": "books/pdf/Vivian Ching and Dinesh Mothi - AI for Creatives Unlocking Expressive Digital Potential - 2019.pdf",
+      "root": "books",
+      "kind": "pdf",
+      "key": "vivian ching and dinesh mothi - ai for creatives unlocking expressive digital potential - 2019",
+      "bytes": 9064226,
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/Vivian Ching and Dinesh Mothi - AI for Creatives Unlocking Expressive Digital Potential - 2019.md"
+    },
+    {
+      "path": "/Users/barn/Library/CloudStorage/Dropbox/education/journals:notes/DOMAIN 1 Substrate \u2014 Mind, Math, Meaning/semiotics/kupdf.net_semiotics.pdf",
+      "rel": "journals_notes/DOMAIN 1 Substrate \u2014 Mind, Math, Meaning/semiotics/kupdf.net_semiotics.pdf",
+      "root": "journals_notes",
+      "kind": "pdf",
+      "key": "kupdf.net_semiotics",
+      "bytes": 2801106,
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 1 Substrate \u2014 Mind, Math, Meaning/semiotics/kupdf.net_semiotics.md"
+    },
+    {
+      "path": "/Users/barn/Library/CloudStorage/Dropbox/education/journals:notes/DOMAIN 2 Design/Typography/ThePrinciplesoftheNewTypography.pdf",
+      "rel": "journals_notes/DOMAIN 2 Design/Typography/ThePrinciplesoftheNewTypography.pdf",
+      "root": "journals_notes",
+      "kind": "pdf",
+      "key": "theprinciplesofthenewtypography",
+      "bytes": 11925613,
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 2 Design/Typography/ThePrinciplesoftheNewTypography.md"
+    },
+    {
+      "path": "/Users/barn/Library/CloudStorage/Dropbox/education/journals:notes/DOMAIN 2 Design/Typography/kinetic typography/Brownie, Barbara - Transforming Type - 2014.pdf",
+      "rel": "journals_notes/DOMAIN 2 Design/Typography/kinetic typography/Brownie, Barbara - Transforming Type - 2014.pdf",
+      "root": "journals_notes",
+      "kind": "pdf",
+      "key": "brownie, barbara - transforming type - 2014",
+      "bytes": 1116848,
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 2 Design/Typography/kinetic typography/Brownie, Barbara - Transforming Type - 2014.md"
+    },
+    {
+      "path": "/Users/barn/Library/CloudStorage/Dropbox/education/journals:notes/DOMAIN 2 Design/design-notes/pdf/Sound design/Acustic.pdf",
+      "rel": "journals_notes/DOMAIN 2 Design/design-notes/pdf/Sound design/Acustic.pdf",
+      "root": "journals_notes",
+      "kind": "pdf",
+      "key": "acustic",
+      "bytes": 976045,
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 2 Design/design-notes/pdf/Sound design/Acustic.md"
+    },
+    {
+      "path": "/Users/barn/Library/CloudStorage/Dropbox/education/journals:notes/DOMAIN 2 Design/design-notes/pdf/Sound design/Automation.pdf",
+      "rel": "journals_notes/DOMAIN 2 Design/design-notes/pdf/Sound design/Automation.pdf",
+      "root": "journals_notes",
+      "kind": "pdf",
+      "key": "automation",
+      "bytes": 803899,
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 2 Design/design-notes/pdf/Sound design/Automation.md"
+    },
+    {
+      "path": "/Users/barn/Library/CloudStorage/Dropbox/education/journals:notes/DOMAIN 2 Design/design-notes/pdf/Sound design/Editing.pdf",
+      "rel": "journals_notes/DOMAIN 2 Design/design-notes/pdf/Sound design/Editing.pdf",
+      "root": "journals_notes",
+      "kind": "pdf",
+      "key": "editing",
+      "bytes": 316243,
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 2 Design/design-notes/pdf/Sound design/Editing.md"
+    },
+    {
+      "path": "/Users/barn/Library/CloudStorage/Dropbox/education/journals:notes/DOMAIN 2 Design/design-notes/pdf/Sound design/Kerdesek.pdf",
+      "rel": "journals_notes/DOMAIN 2 Design/design-notes/pdf/Sound design/Kerdesek.pdf",
+      "root": "journals_notes",
+      "kind": "pdf",
+      "key": "kerdesek",
+      "bytes": 217914,
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 2 Design/design-notes/pdf/Sound design/Kerdesek.md"
+    },
+    {
+      "path": "/Users/barn/Library/CloudStorage/Dropbox/education/journals:notes/DOMAIN 2 Design/design-notes/pdf/Sound design/Mastering.pdf",
+      "rel": "journals_notes/DOMAIN 2 Design/design-notes/pdf/Sound design/Mastering.pdf",
+      "root": "journals_notes",
+      "kind": "pdf",
+      "key": "mastering",
+      "bytes": 924318,
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 2 Design/design-notes/pdf/Sound design/Mastering.md"
+    },
+    {
+      "path": "/Users/barn/Library/CloudStorage/Dropbox/education/journals:notes/DOMAIN 2 Design/design-notes/pdf/Sound design/Mixing.pdf",
+      "rel": "journals_notes/DOMAIN 2 Design/design-notes/pdf/Sound design/Mixing.pdf",
+      "root": "journals_notes",
+      "kind": "pdf",
+      "key": "mixing",
+      "bytes": 690932,
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 2 Design/design-notes/pdf/Sound design/Mixing.md"
+    },
+    {
+      "path": "/Users/barn/Library/CloudStorage/Dropbox/education/journals:notes/DOMAIN 2 Design/design-notes/pdf/Sound design/Notebook7.pdf",
+      "rel": "journals_notes/DOMAIN 2 Design/design-notes/pdf/Sound design/Notebook7.pdf",
+      "root": "journals_notes",
+      "kind": "pdf",
+      "key": "notebook7",
+      "bytes": 333699,
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 2 Design/design-notes/pdf/Sound design/Notebook7.md"
+    },
+    {
+      "path": "/Users/barn/Library/CloudStorage/Dropbox/education/journals:notes/DOMAIN 2 Design/design-notes/pdf/Sound design/Notebook8.pdf",
+      "rel": "journals_notes/DOMAIN 2 Design/design-notes/pdf/Sound design/Notebook8.pdf",
+      "root": "journals_notes",
+      "kind": "pdf",
+      "key": "notebook8",
+      "bytes": 1373,
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 2 Design/design-notes/pdf/Sound design/Notebook8.md"
+    },
+    {
+      "path": "/Users/barn/Library/CloudStorage/Dropbox/education/journals:notes/DOMAIN 2 Design/design-notes/pdf/Sound design/Notebook9.pdf",
+      "rel": "journals_notes/DOMAIN 2 Design/design-notes/pdf/Sound design/Notebook9.pdf",
+      "root": "journals_notes",
+      "kind": "pdf",
+      "key": "notebook9",
+      "bytes": 1373,
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 2 Design/design-notes/pdf/Sound design/Notebook9.md"
+    },
+    {
+      "path": "/Users/barn/Library/CloudStorage/Dropbox/education/journals:notes/DOMAIN 2 Design/design-notes/pdf/Sound design/Signal processing.pdf",
+      "rel": "journals_notes/DOMAIN 2 Design/design-notes/pdf/Sound design/Signal processing.pdf",
+      "root": "journals_notes",
+      "kind": "pdf",
+      "key": "signal processing",
+      "bytes": 2183357,
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 2 Design/design-notes/pdf/Sound design/Signal processing.md"
+    },
+    {
+      "path": "/Users/barn/Library/CloudStorage/Dropbox/education/journals:notes/DOMAIN 4 Business/business-notes/Educational Material/Resource Library/People/Cap Table/Cap-Table.pdf",
+      "rel": "journals_notes/DOMAIN 4 Business/business-notes/Educational Material/Resource Library/People/Cap Table/Cap-Table.pdf",
+      "root": "journals_notes",
+      "kind": "pdf",
+      "key": "cap-table",
+      "bytes": 671432,
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 4 Business/business-notes/Educational Material/Resource Library/People/Cap Table/Cap-Table.md"
+    },
+    {
+      "path": "/Users/barn/Library/CloudStorage/Dropbox/education/journals:notes/DOMAIN 4 Business/business-notes/Educational Material/[Michael Janda] The Ultimate Freelance Course by Michael Janda/2 Selling Creative Services/Module 03- Capabilities Decks/M03L03-CAPABILITIES-AGENCY-OVERVIEW-JANDA-V1 Folder/CAPABILITIES-AGENCY-OVERVIEW-JANDA-V1 Folder/CAPABILITIES-AGENCY-OVERVIEW-JANDA-V1.pdf",
+      "rel": "journals_notes/DOMAIN 4 Business/business-notes/Educational Material/[Michael Janda] The Ultimate Freelance Course by Michael Janda/2 Selling Creative Services/Module 03- Capabilities Decks/M03L03-CAPABILITIES-AGENCY-OVERVIEW-JANDA-V1 Folder/CAPABILITIES-AGENCY-OVERVIEW-JANDA-V1 Folder/CAPABILITIES-AGENCY-OVERVIEW-JANDA-V1.pdf",
+      "root": "journals_notes",
+      "kind": "pdf",
+      "key": "capabilities-agency-overview-janda-v1",
+      "bytes": 4499589,
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 4 Business/business-notes/Educational Material/[Michael Janda] The Ultimate Freelance Course by Michael Janda/2 Selling Creative Services/Module 03- Capabilities Decks/M03L03-CAPABILITIES-AGENCY-OVERVIEW-JANDA-V1 Folder/CAPABILITIES-AGENCY-OVERVIEW-JANDA-V1 Folder/CAPABILITIES-AGENCY-OVERVIEW-JANDA-V1.md"
+    },
+    {
+      "path": "/Users/barn/Library/CloudStorage/Dropbox/education/journals:notes/DOMAIN 4 Business/business-notes/Educational Material/[Michael Janda] The Ultimate Freelance Course by Michael Janda/2 Selling Creative Services/Module 03- Capabilities Decks/M03L04-CAPABILITIES-LOGODESIGN-JANDA-V1 Folder/CAPABILITIES-LOGODESIGN-JANDA-V1 Folder/CAPABILITIES-LOGODESIGN-JANDA-V1.pdf",
+      "rel": "journals_notes/DOMAIN 4 Business/business-notes/Educational Material/[Michael Janda] The Ultimate Freelance Course by Michael Janda/2 Selling Creative Services/Module 03- Capabilities Decks/M03L04-CAPABILITIES-LOGODESIGN-JANDA-V1 Folder/CAPABILITIES-LOGODESIGN-JANDA-V1 Folder/CAPABILITIES-LOGODESIGN-JANDA-V1.pdf",
+      "root": "journals_notes",
+      "kind": "pdf",
+      "key": "capabilities-logodesign-janda-v1",
+      "bytes": 4523801,
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 4 Business/business-notes/Educational Material/[Michael Janda] The Ultimate Freelance Course by Michael Janda/2 Selling Creative Services/Module 03- Capabilities Decks/M03L04-CAPABILITIES-LOGODESIGN-JANDA-V1 Folder/CAPABILITIES-LOGODESIGN-JANDA-V1 Folder/CAPABILITIES-LOGODESIGN-JANDA-V1.md"
+    },
+    {
+      "path": "/Users/barn/Library/CloudStorage/Dropbox/education/journals:notes/DOMAIN 4 Business/business-notes/Educational Material/[Michael Janda] The Ultimate Freelance Course by Michael Janda/2 Selling Creative Services/Module 03- Capabilities Decks/M03L05-CAPABILITIES-PRINT-JANDA-V1 Folder/CAPABILITIES-PRINT-JANDA-V1 Folder/CAPABILITIES-PRINT-JANDA-V1.pdf",
+      "rel": "journals_notes/DOMAIN 4 Business/business-notes/Educational Material/[Michael Janda] The Ultimate Freelance Course by Michael Janda/2 Selling Creative Services/Module 03- Capabilities Decks/M03L05-CAPABILITIES-PRINT-JANDA-V1 Folder/CAPABILITIES-PRINT-JANDA-V1 Folder/CAPABILITIES-PRINT-JANDA-V1.pdf",
+      "root": "journals_notes",
+      "kind": "pdf",
+      "key": "capabilities-print-janda-v1",
+      "bytes": 6856442,
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 4 Business/business-notes/Educational Material/[Michael Janda] The Ultimate Freelance Course by Michael Janda/2 Selling Creative Services/Module 03- Capabilities Decks/M03L05-CAPABILITIES-PRINT-JANDA-V1 Folder/CAPABILITIES-PRINT-JANDA-V1 Folder/CAPABILITIES-PRINT-JANDA-V1.md"
+    },
+    {
+      "path": "/Users/barn/Library/CloudStorage/Dropbox/education/journals:notes/DOMAIN 4 Business/business-notes/Educational Material/[Michael Janda] The Ultimate Freelance Course by Michael Janda/2 Selling Creative Services/Module 03- Capabilities Decks/M03L06-CAPABILITIES-WEBSITE-JANDA-V1 Folder/CAPABILITIES-WEBSITE-JANDA-V1 Folder/CAPABILITIES-WEBSITE-JANDA-V1.pdf",
+      "rel": "journals_notes/DOMAIN 4 Business/business-notes/Educational Material/[Michael Janda] The Ultimate Freelance Course by Michael Janda/2 Selling Creative Services/Module 03- Capabilities Decks/M03L06-CAPABILITIES-WEBSITE-JANDA-V1 Folder/CAPABILITIES-WEBSITE-JANDA-V1 Folder/CAPABILITIES-WEBSITE-JANDA-V1.pdf",
+      "root": "journals_notes",
+      "kind": "pdf",
+      "key": "capabilities-website-janda-v1",
+      "bytes": 11387141,
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 4 Business/business-notes/Educational Material/[Michael Janda] The Ultimate Freelance Course by Michael Janda/2 Selling Creative Services/Module 03- Capabilities Decks/M03L06-CAPABILITIES-WEBSITE-JANDA-V1 Folder/CAPABILITIES-WEBSITE-JANDA-V1 Folder/CAPABILITIES-WEBSITE-JANDA-V1.md"
+    },
+    {
+      "path": "/Users/barn/Library/CloudStorage/Dropbox/education/journals:notes/DOMAIN 4 Business/business-notes/Educational Material/[Michael Janda] The Ultimate Freelance Course by Michael Janda/2 Selling Creative Services/Module 03- Capabilities Decks/M03L07-CAPABILITIES-GENERIC-JANDA-V1 Folder/CAPABILITIES-GENERIC-JANDA-V1 Folder/CAPABILITIES-GENERIC-JANDA-V1.pdf",
+      "rel": "journals_notes/DOMAIN 4 Business/business-notes/Educational Material/[Michael Janda] The Ultimate Freelance Course by Michael Janda/2 Selling Creative Services/Module 03- Capabilities Decks/M03L07-CAPABILITIES-GENERIC-JANDA-V1 Folder/CAPABILITIES-GENERIC-JANDA-V1 Folder/CAPABILITIES-GENERIC-JANDA-V1.pdf",
+      "root": "journals_notes",
+      "kind": "pdf",
+      "key": "capabilities-generic-janda-v1",
+      "bytes": 852713,
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 4 Business/business-notes/Educational Material/[Michael Janda] The Ultimate Freelance Course by Michael Janda/2 Selling Creative Services/Module 03- Capabilities Decks/M03L07-CAPABILITIES-GENERIC-JANDA-V1 Folder/CAPABILITIES-GENERIC-JANDA-V1 Folder/CAPABILITIES-GENERIC-JANDA-V1.md"
+    },
+    {
+      "path": "/Users/barn/Library/CloudStorage/Dropbox/education/journals:notes/DOMAIN 4 Business/business-notes/Educational Material/[Michael Janda] The Ultimate Freelance Course by Michael Janda/2 Selling Creative Services/Module 03- Capabilities Decks/M03L08-CASESTUDY-TROPOLIS-JANDA-V1 Folder/CASESTUDY-TROPOLIS-JANDA-V1 Folder/CASESTUDY-TROPOLIS-JANDA-V1.pdf",
+      "rel": "journals_notes/DOMAIN 4 Business/business-notes/Educational Material/[Michael Janda] The Ultimate Freelance Course by Michael Janda/2 Selling Creative Services/Module 03- Capabilities Decks/M03L08-CASESTUDY-TROPOLIS-JANDA-V1 Folder/CASESTUDY-TROPOLIS-JANDA-V1 Folder/CASESTUDY-TROPOLIS-JANDA-V1.pdf",
+      "root": "journals_notes",
+      "kind": "pdf",
+      "key": "casestudy-tropolis-janda-v1",
+      "bytes": 5461869,
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 4 Business/business-notes/Educational Material/[Michael Janda] The Ultimate Freelance Course by Michael Janda/2 Selling Creative Services/Module 03- Capabilities Decks/M03L08-CASESTUDY-TROPOLIS-JANDA-V1 Folder/CASESTUDY-TROPOLIS-JANDA-V1 Folder/CASESTUDY-TROPOLIS-JANDA-V1.md"
+    },
+    {
+      "path": "/Users/barn/Library/CloudStorage/Dropbox/education/journals:notes/DOMAIN 4 Business/business-notes/Educational Material/[Michael Janda] The Ultimate Freelance Course by Michael Janda/2 Selling Creative Services/Module 03- Capabilities Decks/M03L09-CASESTUDY-GENERIC-JANDA-V1 Folder/CASESTUDY-GENERIC-JANDA-V1 Folder/CASESTUDY-GENERIC-JANDA-V1.pdf",
+      "rel": "journals_notes/DOMAIN 4 Business/business-notes/Educational Material/[Michael Janda] The Ultimate Freelance Course by Michael Janda/2 Selling Creative Services/Module 03- Capabilities Decks/M03L09-CASESTUDY-GENERIC-JANDA-V1 Folder/CASESTUDY-GENERIC-JANDA-V1 Folder/CASESTUDY-GENERIC-JANDA-V1.pdf",
+      "root": "journals_notes",
+      "kind": "pdf",
+      "key": "casestudy-generic-janda-v1",
+      "bytes": 160123,
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 4 Business/business-notes/Educational Material/[Michael Janda] The Ultimate Freelance Course by Michael Janda/2 Selling Creative Services/Module 03- Capabilities Decks/M03L09-CASESTUDY-GENERIC-JANDA-V1 Folder/CASESTUDY-GENERIC-JANDA-V1 Folder/CASESTUDY-GENERIC-JANDA-V1.md"
+    },
+    {
+      "path": "/Users/barn/Library/CloudStorage/Dropbox/education/journals:notes/DOMAIN 4 Business/business-notes/Educational Material/[Michael Janda] The Ultimate Freelance Course by Michael Janda/5 Project Management for Creatives/Module 05- Milestone Deliveries/DELIVERY-IDENTITY-JANDA-V1 Folder/DELIVERY-IDENTITY-JANDA-V1 Folder/DELIVERY-IDENTITY-JANDA-V1.pdf",
+      "rel": "journals_notes/DOMAIN 4 Business/business-notes/Educational Material/[Michael Janda] The Ultimate Freelance Course by Michael Janda/5 Project Management for Creatives/Module 05- Milestone Deliveries/DELIVERY-IDENTITY-JANDA-V1 Folder/DELIVERY-IDENTITY-JANDA-V1 Folder/DELIVERY-IDENTITY-JANDA-V1.pdf",
+      "root": "journals_notes",
+      "kind": "pdf",
+      "key": "delivery-identity-janda-v1",
+      "bytes": 1632889,
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 4 Business/business-notes/Educational Material/[Michael Janda] The Ultimate Freelance Course by Michael Janda/5 Project Management for Creatives/Module 05- Milestone Deliveries/DELIVERY-IDENTITY-JANDA-V1 Folder/DELIVERY-IDENTITY-JANDA-V1 Folder/DELIVERY-IDENTITY-JANDA-V1.md"
+    },
+    {
+      "path": "/Users/barn/Library/CloudStorage/Dropbox/education/journals:notes/DOMAIN 4 Business/business-notes/Educational Material/[Michael Janda] The Ultimate Freelance Course by Michael Janda/5 Project Management for Creatives/Module 05- Milestone Deliveries/DELIVERY-PRINT-JANDA-V1 Folder/DELIVERY-PRINT-JANDA-V1 Folder/DELIVERY-PRINT-JANDA-V1.pdf",
+      "rel": "journals_notes/DOMAIN 4 Business/business-notes/Educational Material/[Michael Janda] The Ultimate Freelance Course by Michael Janda/5 Project Management for Creatives/Module 05- Milestone Deliveries/DELIVERY-PRINT-JANDA-V1 Folder/DELIVERY-PRINT-JANDA-V1 Folder/DELIVERY-PRINT-JANDA-V1.pdf",
+      "root": "journals_notes",
+      "kind": "pdf",
+      "key": "delivery-print-janda-v1",
+      "bytes": 14604458,
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 4 Business/business-notes/Educational Material/[Michael Janda] The Ultimate Freelance Course by Michael Janda/5 Project Management for Creatives/Module 05- Milestone Deliveries/DELIVERY-PRINT-JANDA-V1 Folder/DELIVERY-PRINT-JANDA-V1 Folder/DELIVERY-PRINT-JANDA-V1.md"
+    },
+    {
+      "path": "/Users/barn/Library/CloudStorage/Dropbox/education/journals:notes/DOMAIN 4 Business/business-notes/Educational Material/[Michael Janda] The Ultimate Freelance Course by Michael Janda/5 Project Management for Creatives/Module 05- Milestone Deliveries/DELIVERY-PROJECTTITLE-JANDA-V1.pdf",
+      "rel": "journals_notes/DOMAIN 4 Business/business-notes/Educational Material/[Michael Janda] The Ultimate Freelance Course by Michael Janda/5 Project Management for Creatives/Module 05- Milestone Deliveries/DELIVERY-PROJECTTITLE-JANDA-V1.pdf",
+      "root": "journals_notes",
+      "kind": "pdf",
+      "key": "delivery-projecttitle-janda-v1",
+      "bytes": 248235,
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 4 Business/business-notes/Educational Material/[Michael Janda] The Ultimate Freelance Course by Michael Janda/5 Project Management for Creatives/Module 05- Milestone Deliveries/DELIVERY-PROJECTTITLE-JANDA-V1.md"
+    },
+    {
+      "path": "/Users/barn/Library/CloudStorage/Dropbox/education/journals:notes/DOMAIN 4 Business/business-notes/Educational Material/[Michael Janda] The Ultimate Freelance Course by Michael Janda/5 Project Management for Creatives/Module 05- Milestone Deliveries/DELIVERY-WEBSITE-JANDA-V1 Folder/DELIVERY-WEBSITE-JANDA-V1 Folder/DELIVERY-WEBSITE-JANDA-V1.pdf",
+      "rel": "journals_notes/DOMAIN 4 Business/business-notes/Educational Material/[Michael Janda] The Ultimate Freelance Course by Michael Janda/5 Project Management for Creatives/Module 05- Milestone Deliveries/DELIVERY-WEBSITE-JANDA-V1 Folder/DELIVERY-WEBSITE-JANDA-V1 Folder/DELIVERY-WEBSITE-JANDA-V1.pdf",
+      "root": "journals_notes",
+      "kind": "pdf",
+      "key": "delivery-website-janda-v1",
+      "bytes": 3846280,
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 4 Business/business-notes/Educational Material/[Michael Janda] The Ultimate Freelance Course by Michael Janda/5 Project Management for Creatives/Module 05- Milestone Deliveries/DELIVERY-WEBSITE-JANDA-V1 Folder/DELIVERY-WEBSITE-JANDA-V1 Folder/DELIVERY-WEBSITE-JANDA-V1.md"
+    },
+    {
+      "path": "/Users/barn/Library/CloudStorage/Dropbox/education/journals:notes/DOMAIN 4 Business/business-notes/docs/busines plan case studies/Sample Business Plan - Wooden Grain Toy Company.doc",
+      "rel": "journals_notes/DOMAIN 4 Business/business-notes/docs/busines plan case studies/Sample Business Plan - Wooden Grain Toy Company.doc",
+      "root": "journals_notes",
+      "kind": "doc",
+      "key": "sample business plan - wooden grain toy company",
+      "bytes": 244224,
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 4 Business/business-notes/docs/busines plan case studies/Sample Business Plan - Wooden Grain Toy Company.md"
+    },
+    {
+      "path": "/Users/barn/Library/CloudStorage/Dropbox/education/journals:notes/DOMAIN 4 Business/business-notes/docs/busines plan case studies/Sample Lean Business Plan - Wooden Grain Toy Company.doc",
+      "rel": "journals_notes/DOMAIN 4 Business/business-notes/docs/busines plan case studies/Sample Lean Business Plan - Wooden Grain Toy Company.doc",
+      "root": "journals_notes",
+      "kind": "doc",
+      "key": "sample lean business plan - wooden grain toy company",
+      "bytes": 247296,
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 4 Business/business-notes/docs/busines plan case studies/Sample Lean Business Plan - Wooden Grain Toy Company.md"
+    },
+    {
+      "path": "/Users/barn/Library/CloudStorage/Dropbox/education/journals:notes/DOMAIN 4 Business/business-notes/pdf/business plan/Business guide.pdf",
+      "rel": "journals_notes/DOMAIN 4 Business/business-notes/pdf/business plan/Business guide.pdf",
+      "root": "journals_notes",
+      "kind": "pdf",
+      "key": "business guide",
+      "bytes": 1978297,
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 4 Business/business-notes/pdf/business plan/Business guide.md"
+    },
+    {
+      "path": "/Users/barn/Library/CloudStorage/Dropbox/education/journals:notes/DOMAIN 4 Business/business-notes/ppt/Starting a new business/BMC Template - powerpoint.pptx",
+      "rel": "journals_notes/DOMAIN 4 Business/business-notes/ppt/Starting a new business/BMC Template - powerpoint.pptx",
+      "root": "journals_notes",
+      "kind": "pptx",
+      "key": "bmc template - powerpoint",
+      "bytes": 160545,
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 4 Business/business-notes/ppt/Starting a new business/BMC Template - powerpoint.md"
+    },
+    {
+      "path": "/Users/barn/Library/CloudStorage/Dropbox/education/journals:notes/DOMAIN 4 Business/reports/State of Independence 2021 Report.pdf",
+      "rel": "journals_notes/DOMAIN 4 Business/reports/State of Independence 2021 Report.pdf",
+      "root": "journals_notes",
+      "kind": "pdf",
+      "key": "state of independence 2021 report",
+      "bytes": 30095317,
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 4 Business/reports/State of Independence 2021 Report.md"
+    },
+    {
+      "path": "/Users/barn/Library/CloudStorage/Dropbox/education/journals:notes/DOMAIN 4 Business/reports/WEF_Future_of_Jobs_2020.pdf",
+      "rel": "journals_notes/DOMAIN 4 Business/reports/WEF_Future_of_Jobs_2020.pdf",
+      "root": "journals_notes",
+      "kind": "pdf",
+      "key": "wef_future_of_jobs_2020",
+      "bytes": 11105626,
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 4 Business/reports/WEF_Future_of_Jobs_2020.md"
+    }
+  ],
+  "rc": 2
+}

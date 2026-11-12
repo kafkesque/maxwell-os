@@ -726,7 +726,10 @@ def write_plan(plan: dict[str, Any], decl: dict[str, Any], root: Path = _PROJECT
             same_acts = False  # an unreadable plan is never "the same plan" — it is replaced by a NAMED new one
         if same_acts:
             return [md, js]  # idempotent: one plan, one stable digest, so every signature keeps resolving
-        moment = plan["generated"].replace("-", "").replace(":", "")
+        #: BUG-1417 (MEASURED 2026-11-12): `generated` already ENDS with the UTC `Z`, so appending one produced
+        #: `ADMISSION_PLAN_20261112T143541ZZ.json` — a doubled suffix in the name of the artifact a signature pins.
+        #: The Z is stripped before it is re-applied, so the stamped name carries exactly one.
+        moment = plan["generated"].replace("-", "").replace(":", "").rstrip("Z")
         md, js = Path(f"{prefix}{moment}Z.md"), Path(f"{prefix}{moment}Z.json")
         ordinal = 2
         while js.exists():
@@ -1298,7 +1301,10 @@ def selftest() -> int:
         expect(CONTROL_LABELS[25],
                repeat_paths[1] == first_paths[1] and first_paths[1].read_bytes() == first_bytes
                and moved_paths[1] != first_paths[1] and first_paths[1].read_bytes() == first_bytes
-               and json.loads(moved_paths[1].read_text("utf-8"))["rows"] == moved_plan["rows"],
+               and json.loads(moved_paths[1].read_text("utf-8"))["rows"] == moved_plan["rows"]
+               #: BUG-1417: and the STAMPED NAME itself is asserted — one `Z`, no doubled suffix. A name nobody
+               #: reads is where a cosmetic defect survives, so the control reads the name and not only the bytes.
+               and moved_paths[1].name.count("Z") == 1,
                "a second derivation of the day replaced the plan a signature pins")
 
     failed = {label for label, _ in failures}

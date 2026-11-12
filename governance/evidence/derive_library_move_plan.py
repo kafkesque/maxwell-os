@@ -99,6 +99,10 @@ def _sha256(path: Path) -> str:
 def derive(doc: dict[str, Any], from_root: str, kind: str, to_root: str) -> list[dict[str, Any]]:
     """PURE over the arguments: every OUT-OF-FOLDER file of `kind` under `from_root`, mapped into `to_root`.
 
+    RETURNS (rows, settled): `rows` are the moves; `settled` are the derived files whose destination the disk
+    already occupies, classified by BYTES (identical = a duplex, different = an owner word). Neither list touches
+    a file.
+
     THE RULE, AND WHY IT IS THIS ONE. The class being corrected is `refused_not_in_its_kind_folder` - the files
     whose KIND is not the folder they sit in. So the population is NOT "every .md under books/md" (that folder is
     where they BELONG; MEASURED 2026-11-12: 852 `.md` there, every one a work the corpus already holds) but "every
@@ -126,6 +130,8 @@ def derive(doc: dict[str, Any], from_root: str, kind: str, to_root: str) -> list
                           f"({axis['axis']!r}) - a folder nobody declared is how a class gets invented (BUG-973)")
     in_place = roots[from_root]["path"] / kind
     rows: list[dict[str, Any]] = []
+    #: rows that are DERIVED but NOT MOVES: a target the disk already occupies (see the branch below)
+    settled: list[dict[str, Any]] = []
     for path in sorted(roots[from_root]["path"].rglob(f"*.{kind}")):
         if not path.is_file() or path.name.startswith("."):
             continue
@@ -143,42 +149,88 @@ def derive(doc: dict[str, Any], from_root: str, kind: str, to_root: str) -> list
             target = roots[to_root]["path"] / tail_path
         else:
             target = roots[to_root]["path"] / kind / tail_path
-        rows.append({"source": str(path), "target": str(target), "bytes": path.stat().st_size,
-                     "sha256": _sha256(path),
+        size = path.stat().st_size
+        digest = _sha256(path)
+        #: A TARGET THE DISK ALREADY OCCUPIES IS NOT A MISPLACEMENT THIS ACT MAY CORRECT (measured 2026-11-12: 1 of
+        #: 55 rows). Identical bytes mean the file IS the work the target already holds - a DUPLEX - and placing it
+        #: would require an overwrite, which no act in this tree performs (R-D410: nothing is deleted). Different
+        #: bytes mean two works claim one path, which is an OWNER word. Both are REPORTED and neither becomes a row,
+        #: so a plan can never carry a row the act would have to refuse (the act still refuses, independently).
+        if target.exists():
+            same = target.is_file() and target.stat().st_size == size and _sha256(target) == digest
+            settled.append({
+                "source": str(path), "target": str(target), "bytes": size, "sha256": digest,
+                "class": "duplex_identical_bytes" if same else "target_occupied_by_different_bytes",
+                "why": ("the destination already holds a BYTE-IDENTICAL copy: one work under two paths, so there is "
+                        "nothing to place and nothing an arrangement act may overwrite (BUG-1403's class - only "
+                        "CONTENT dedup sees it; the retention duplex reading is its route, not this one)"
+                        if same else
+                        "the destination holds DIFFERENT bytes under this name: two works claim one path, which is an "
+                        "OWNER word (which copy is the work) and never an arrangement decision"),
+            })
+            continue
+        rows.append({"source": str(path), "target": str(target), "bytes": size, "sha256": digest,
                      "why": f".{kind} OUT of its kind folder -> {to_root} on its {axis['axis']} axis; "
                             f"the topic is INHERITED from the owner's own arrangement, never decided here"})
-    return rows
+    return rows, settled
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Derive a library-move plan from the declared arrangement.")
     parser.add_argument("--from-root", required=True)
-    parser.add_argument("--kind", required=True)
+    parser.add_argument("--kind", help="one kind; omit it and name --all-kinds to repair a whole root")
+    parser.add_argument("--all-kinds", action="store_true",
+                        help="every kind the FROM root declares - one plan for the whole class, because the class "
+                             "IS 'any file outside its own kind folder' and splitting it would split one reading")
     parser.add_argument("--to-root", required=True)
     parser.add_argument("--owner-word", required=True)
     parser.add_argument("--why", required=True)
+    parser.add_argument("--skip-kind", help="a kind to leave alone in an --all-kinds repair")
     parser.add_argument("--dry-run", action="store_true", help="print the rows, write no plan")
     args = parser.parse_args(argv)
 
+    if not args.kind and not args.all_kinds:
+        raise DeriveError("FATAL: name --kind <k> or --all-kinds - this reader derives one of two populations and "
+                          "will not guess which (C16)")
     doc = _config()
-    rows = derive(doc, args.from_root, args.kind, args.to_root)
+    kinds = ([k for k in _roots(doc)[args.from_root]["kinds"] if not args.skip_kind or k != args.skip_kind]
+             if args.all_kinds else [str(args.kind)])
+    rows = []
+    settled = []
+    for kind in kinds:
+        got, held = derive(doc, args.from_root, kind, args.to_root)
+        rows.extend(got)
+        settled.extend(held)
+    rows.sort(key=lambda row: row["source"])
+    settled.sort(key=lambda row: row["source"])
     if not rows:
         raise DeriveError("FATAL: the derivation is EMPTY - an empty plan is a permission with nothing to spend, "
                           "and a silent zero here would read as 'nothing is mis-filed'")
+    rule = (f"every file of a kind {args.from_root!r} DECLARES, sitting UNDER {args.from_root} but OUTSIDE "
+            f"{args.from_root}/<its own kind> -> {args.to_root} on that root's declared axis, with the wrong "
+            f"kind-folder segment dropped and the owner's own subtopic PRESERVED"
+            if args.all_kinds else
+            f"every .{args.kind} file under {args.from_root} but OUTSIDE {args.from_root}/{args.kind} -> "
+            f"{args.to_root} on its declared axis, with the wrong kind-folder segment dropped and the owner's own "
+            f"subtopic PRESERVED")
     plan = {
         "act": "D-3450 library move (the arrangement's plan)",
         "authority": "D-3450",
         "generated": datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "owner_word": args.owner_word,
         "why": args.why,
-        "rule": f"every .{args.kind} file under {args.from_root}/{args.kind} -> {args.to_root} at the same path "
-                f"below, so the DOMAIN axis is satisfied and the owner's own subtopic is PRESERVED",
+        "rule": rule,
         "derived_by": "governance/evidence/derive_library_move_plan.py",
         "rows": rows,
+        #: derived but NOT moves: the destination is already occupied (identical bytes = duplex, different = owner
+        #: word). Present so a reader can never conclude the class was 55 rows when 54 were placeable.
+        "not_moved": settled,
     }
     for row in rows:
         print(f"  {Path(row['source']).name}\n      {row['target']}")
-    print(f"{len(rows)} row(s) derived")
+    for row in settled:
+        print(f"  NOT MOVED [{row['class']}] {Path(row['source']).name}\n      {row['target']}")
+    print(f"{len(rows)} row(s) derived, {len(settled)} derived but NOT a move")
     if args.dry_run:
         print("nothing was written (--dry-run)")
         return 0

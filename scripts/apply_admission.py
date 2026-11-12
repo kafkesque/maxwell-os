@@ -57,6 +57,8 @@ from pipeline.pipeline_paths import S0_STAGE_TIMEOUT_S, STAGE0_CHECKPOINT, text_
 from pipeline.stamp import read_stage_code_fingerprint, stage_code_fingerprint  # noqa: E402
 from lib.admission_receipts import read_receipts, receipt_index  # noqa: E402 - T-221/BUG-746: the READING layer
 from lib.apply_admission_selftest import selftest  # noqa: E402 - T-221/BUG-746: its own known-answer controls
+import lib.standing_acceptance as _standing  # noqa: E402 - D-3452: the class word's readers, extracted
+                                             # so this file stays inside the R5 deep tier's declared cap
 
 POLICY = census.POLICY
 RC_OK, RC_FATAL, RC_OWNER_OWED = 0, 1, 2
@@ -312,7 +314,14 @@ def applier_policy(doc: dict[str, Any]) -> dict[str, Any]:
     admission = doc["source_library"].get("admission") or {}
     return dict(decl, container_integrity=admission.get("container_integrity"),
                 admission_disposition_prefix=admission.get("admission_disposition_prefix"),
-                disposition_reasons=admission.get("disposition_reasons"))
+                disposition_reasons=admission.get("disposition_reasons"),
+                #: D-3452: the CLASS authorisation is handed down the same way, so the signer and the applier read
+                #: ONE declaration. Absent is FATAL (see `standing_policy`), never a quiet "no delegation".
+                standing_acceptance=admission.get("standing_acceptance"),
+                #: the PLAN PREFIX is handed down too: the standing guard has to name the door's CURRENT plan, and a
+                #: reader that reached across into another module's policy for it would hold a second home for one
+                #: fact (C12). One home, read here.
+                plan_prefix=admission.get("plan_prefix"))
 
 
 def resolve_root(value: str) -> Path:
@@ -1311,7 +1320,32 @@ def signature_path(decl: dict[str, Any], text: str) -> Path:
     return candidate
 
 
-def sign(plan_path: Path | None, decl: dict[str, Any], who: str, mode: str, rows_path: Path | None) -> int:
+#: D-3452: THE CLASS WORD'S READERS LIVE IN `lib/standing_acceptance.py`, and the reason is measured rather than
+#: stylistic — this file stood at 92,645 chars against the R5 deep tier's declared floor of 100,000, so the class
+#: word's ~5,000 chars would have made it UNREVIEWABLE (the gate refuses an oversized source instead of recording a
+#: verdict it never got). The refusal type and the two lookups it needs are INJECTED, which is this tree's own idiom
+#: (`plan_admission.py::not_a_work_kinds(entry, root, error)`) and keeps this module free of a cycle with this file.
+
+
+def plan_prefix_of(decl: dict[str, Any]) -> str:
+    """The door's plan prefix, from the declaration the applier was handed (see lib/standing_acceptance.py)."""
+    return _standing.plan_prefix_of(decl, ApplierError, POLICY)
+
+
+def standing_policy(decl: dict[str, Any]) -> dict[str, Any]:
+    """The class authorisation, read fail-closed (see lib/standing_acceptance.py)."""
+    return _standing.policy(decl.get("standing_acceptance"), ApplierError, POLICY)
+
+
+def standing_refusals(plan_path: Path | None, decl: dict[str, Any], who: str, mode: str,
+                      rows_path: Path | None) -> dict[str, Any]:
+    """The four guards a standing word must pass (see lib/standing_acceptance.py)."""
+    return _standing.guards(plan_path, decl, who, mode, rows_path, error=ApplierError, policy_name=POLICY,
+                            newest_fn=newest, identity_fn=declared_identity)
+
+
+def sign(plan_path: Path | None, decl: dict[str, Any], who: str, mode: str, rows_path: Path | None,
+         standing: bool = False) -> int:
     """WRITE THE OWNER'S WORD — the one act that used to be a hand-edited YAML, and the reason for BUG-892.
 
     MEASURED 2026-10-17: `just admit-apply --limit 10` failed twice on `accepted_by: <your name>` because the file
@@ -1325,11 +1359,16 @@ def sign(plan_path: Path | None, decl: dict[str, Any], who: str, mode: str, rows
     """
     import yaml
 
-    plan_path = plan_path or newest(str(plan_admission.admission_policy(census.policy(POLICY))["plan_prefix"]), ".json")
+    plan_path = plan_path or newest(plan_prefix_of(decl), ".json")
     if plan_path is None or not plan_path.is_file():
         raise ApplierError("FATAL: --sign needs a plan to authorise; derive one first (plan_admission.py --plan)")
     plan = load_plan(plan_path)
     digest = sha256_bytes(plan_path)
+    #: D-3452: A STANDING WORD IS A CLASS WORD, SO ITS CONDITIONS ARE PROVED BEFORE THE NAME IS READ — an absent
+    #: identity, a listed subset or a stale plan must refuse without leaving a half-written acceptance behind.
+    block = standing_refusals(plan_path, decl, who, mode, rows_path) if standing else {}
+    if standing:
+        who = declared_identity(decl)  # the delegation speaks as the declared owner, or `standing_refusals` refused
     placeholder = str(decl["accept_by_placeholder"]).strip()
     name = who.strip()
     if not name or name.lower() == placeholder.lower() or "<" in name or ">" in name:
@@ -1382,11 +1421,25 @@ def sign(plan_path: Path | None, decl: dict[str, Any], who: str, mode: str, rows
         "mode": mode,
         "rows": [str(row["rel"]) for row in selected],
     }
+    #: D-3452: THE WORD NAMES ITS OWN AUTHORITY. A signature that cannot say whether it was a human's or a standing
+    #: delegation makes every later audit of "who admitted this" unanswerable, so the class word is stamped here and
+    #: read back by nothing but a human and `audit_evidence.py`'s provenance reading (the applier's own checks are
+    #: unchanged - the same loader, the same scope digest, the same per-row re-proof).
+    if standing:
+        acceptance.update({
+            "standing": True,
+            "authority": str(block["authority"]),
+            "class": str(block["scope"]),
+            "owner_word": str(block["owner_word"]),
+        })
     text = yaml.safe_dump(acceptance, sort_keys=False, allow_unicode=True)
     target = signature_path(decl, text)
     write_atomic_text(target, text)
     print(f"SIGNED  {target}")
     print(f"        by        {name}")
+    if standing:
+        print(f"        standing  {block['authority']}: a CLASS word over the door's current plan, not a batch word")
+        print("        revoke    set `enabled: false` under source_library.admission.standing_acceptance")
     print(f"        acts      {len(selected)} row(s), mode {mode}")
     print(f"        plan      {plan_path.name} sha256 {digest}")
     print(f"        scope     {acceptance['scope_sha256']}")
@@ -1408,13 +1461,17 @@ def main(argv: list[str] | None = None) -> int:
         parser = argparse.ArgumentParser(prog="apply_admission.py --sign",
                                          description="Write the owner's word: pin the LIVE plan's ACTS to a name.")
         parser.add_argument("--sign", action="store_true")
-        parser.add_argument("--as", dest="who", required=True, help="the owner's name (declared once, then reused)")
+        parser.add_argument("--as", dest="who", default="",
+                            help="the owner's name (declared once, then reused; not needed with --standing)")
+        parser.add_argument("--standing", action="store_true",
+                            help="D-3452: sign as the DECLARED identity under the declared class authorisation "
+                                 "(never a subset, never a stale plan, never an identity change)")
         parser.add_argument("--mode", default="all", help="all (every candidate row) or listed (--rows FILE)")
         parser.add_argument("--rows", type=Path, help="for --mode listed: one `rel` label per line")
         parser.add_argument("--plan", type=Path, help="the plan JSON (default: the newest under the declared prefix)")
         args = parser.parse_args(argv)
         try:
-            return sign(args.plan, decl, args.who, args.mode, args.rows)
+            return sign(args.plan, decl, args.who, args.mode, args.rows, standing=args.standing)
         except ApplierError as exc:
             print(str(exc))
             return applier_rc(exc)

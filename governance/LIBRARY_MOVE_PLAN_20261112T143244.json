@@ -1,0 +1,399 @@
+{
+  "act": "D-3450 library move (the arrangement's plan)",
+  "authority": "D-3450",
+  "generated": "2026-11-12T14:32:44Z",
+  "owner_word": "2026-11-12 (verbatim): \"(5) doc I accpet your a) recommendation / 6. Convert in the inbox first, or sort first ok I approve tyour recommendation / 7. ok I approve but plase make sure each decsion is consistent and serve the most future,consequentially logical and effective. futureproof and reliable way serves the ppeline automation\"",
+  "why": "a file whose own container CONTRADICTS the kind folder it sits under is mis-filed by its own declaration: the books axis IS the kind (format decides how a file is READ), so every file UNDER books but OUTSIDE books/<its own kind> moves under books/<its own kind>, with the wrong kind-folder segment dropped and the owner own subtopic PRESERVED (D-3450/D-3451). ONE plan for the whole CLASS, not one plan per kind: the class is \"any file outside its own kind folder\" and splitting it would split one reading.",
+  "rule": "every file of a kind 'books' DECLARES, sitting UNDER books but OUTSIDE books/<its own kind> -> books on that root's declared axis, with the wrong kind-folder segment dropped and the owner's own subtopic PRESERVED",
+  "derived_by": "governance/evidence/derive_library_move_plan.py",
+  "rows": [
+    {
+      "source": "/Users/barn/Library/CloudStorage/Dropbox/education/books/epub/DOMAIN 0 Systems + Decision/decision+strategy/HBR Guide to Thinking Strategically (HBR Guide Series) -- Harvard Business Review Staff -- Harvard business review guides, Boston, Massachusetts, 2019 -- 9781633696938 -- bfe5a43b2c494113acc2ce1f1daed86a -- Anna’s Archive.pdf",
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 0 Systems + Decision/decision+strategy/HBR Guide to Thinking Strategically (HBR Guide Series) -- Harvard Business Review Staff -- Harvard business review guides, Boston, Massachusetts, 2019 -- 9781633696938 -- bfe5a43b2c494113acc2ce1f1daed86a -- Anna’s Archive.pdf",
+      "bytes": 2251039,
+      "sha256": "59386659e44201a595b96f9bdf37d7e025a0cd166270b92700b1fa16504094ac",
+      "why": ".pdf OUT of its kind folder -> books on its kind axis; the topic is INHERITED from the owner's own arrangement, never decided here"
+    },
+    {
+      "source": "/Users/barn/Library/CloudStorage/Dropbox/education/books/epub/DOMAIN 2 Design/communication+design/_Visual Metaphor Structure and Process (Gerard J.Steen) (z-library.sk, 1lib.sk, z-lib.sk).pdf",
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 2 Design/communication+design/_Visual Metaphor Structure and Process (Gerard J.Steen) (z-library.sk, 1lib.sk, z-lib.sk).pdf",
+      "bytes": 29024912,
+      "sha256": "7de6b5f883523cc59f466650664b3c7004cf28aef00aee4bc57d304131b9081e",
+      "why": ".pdf OUT of its kind folder -> books on its kind axis; the topic is INHERITED from the owner's own arrangement, never decided here"
+    },
+    {
+      "source": "/Users/barn/Library/CloudStorage/Dropbox/education/books/epub/DOMAIN 2 Design/design+systems/Design Beyond Limits with Figma 50+ Figma solutions for advanced collaboration, prototyping, AI, and design systems in modern… (Simon Jůn) (z-library.sk, 1lib.sk, z-lib.sk).pdf",
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 2 Design/design+systems/Design Beyond Limits with Figma 50+ Figma solutions for advanced collaboration, prototyping, AI, and design systems in modern… (Simon Jůn) (z-library.sk, 1lib.sk, z-lib.sk).pdf",
+      "bytes": 4034231,
+      "sha256": "bdb59fbfdc4fde61e096423a8dbaa1f2c682d1d596607bb1ad20df21e9099cba",
+      "why": ".pdf OUT of its kind folder -> books on its kind axis; the topic is INHERITED from the owner's own arrangement, never decided here"
+    },
+    {
+      "source": "/Users/barn/Library/CloudStorage/Dropbox/education/books/epub/DOMAIN 2 Design/interaction+digital/The Elements of User Experienc_Garrett_liber3.pdf",
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 2 Design/interaction+digital/The Elements of User Experienc_Garrett_liber3.pdf",
+      "bytes": 3079859,
+      "sha256": "58481679199415d377970d0e23d1e507b7fd339861f38cc537648d6075d6370c",
+      "why": ".pdf OUT of its kind folder -> books on its kind axis; the topic is INHERITED from the owner's own arrangement, never decided here"
+    },
+    {
+      "source": "/Users/barn/Library/CloudStorage/Dropbox/education/books/epub/DOMAIN 2 Design/interaction+digital/The elements of user experience  user-centered design for the Web and beyond (Garrett, Jesse James) (z-library.sk, 1lib.sk, z-lib.sk).pdf",
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 2 Design/interaction+digital/The elements of user experience  user-centered design for the Web and beyond (Garrett, Jesse James) (z-library.sk, 1lib.sk, z-lib.sk).pdf",
+      "bytes": 8379856,
+      "sha256": "8b601d6e76d5878786d5a00f5840e10f7925f91218e322cd89261fc3a4f03d96",
+      "why": ".pdf OUT of its kind folder -> books on its kind axis; the topic is INHERITED from the owner's own arrangement, never decided here"
+    },
+    {
+      "source": "/Users/barn/Library/CloudStorage/Dropbox/education/books/epub/DOMAIN 2 Design/interaction+digital/Visual Metaphor and Drawn Narratives Embodied Cognition and Expression in Comics (John Miers) (z-library.sk, 1lib.sk, z-lib.sk).pdf",
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 2 Design/interaction+digital/Visual Metaphor and Drawn Narratives Embodied Cognition and Expression in Comics (John Miers) (z-library.sk, 1lib.sk, z-lib.sk).pdf",
+      "bytes": 35113598,
+      "sha256": "518ebd6c96d8841ed49ab1f613574d49915ec1613ab7546061ca66e002270e22",
+      "why": ".pdf OUT of its kind folder -> books on its kind axis; the topic is INHERITED from the owner's own arrangement, never decided here"
+    },
+    {
+      "source": "/Users/barn/Library/CloudStorage/Dropbox/education/books/epub/DOMAIN 2 Design/practice+process/The Design Process (Karl Aspelund) (z-library.sk, 1lib.sk, z-lib.sk).pdf",
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 2 Design/practice+process/The Design Process (Karl Aspelund) (z-library.sk, 1lib.sk, z-lib.sk).pdf",
+      "bytes": 36177669,
+      "sha256": "d64ada5ee0f7b831c3aa674d96a751dbaa1e45d9ad3a93385c2c5f374f05de9e",
+      "why": ".pdf OUT of its kind folder -> books on its kind axis; the topic is INHERITED from the owner's own arrangement, never decided here"
+    },
+    {
+      "source": "/Users/barn/Library/CloudStorage/Dropbox/education/books/epub/DOMAIN 3 Art + Computational Media/generative+art+creative+coding/Generative Art _ A Practical Guide Using Processing -- Matt  Pearson -- Pap_Psc, 2011 -- Manning Publications Co_ LLC -- 9781638352433 -- 6feaa18e048c4a229030d32609e63f3f -- Anna’s Archive.pdf",
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 3 Art + Computational Media/generative+art+creative+coding/Generative Art _ A Practical Guide Using Processing -- Matt  Pearson -- Pap_Psc, 2011 -- Manning Publications Co_ LLC -- 9781638352433 -- 6feaa18e048c4a229030d32609e63f3f -- Anna’s Archive.pdf",
+      "bytes": 22770536,
+      "sha256": "f9981195ba9c024461c8beae34a91b541194e3ef202807bcd213747de5c420d1",
+      "why": ".pdf OUT of its kind folder -> books on its kind axis; the topic is INHERITED from the owner's own arrangement, never decided here"
+    },
+    {
+      "source": "/Users/barn/Library/CloudStorage/Dropbox/education/books/epub/DOMAIN 4 Business/practice+economics/100-Habits of Successful Freelance Designers Insider Secrets for Working Smart  Staying Creative (Steve Gordon) (z-library.sk, 1lib.sk, z-lib.sk).pdf",
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 4 Business/practice+economics/100-Habits of Successful Freelance Designers Insider Secrets for Working Smart  Staying Creative (Steve Gordon) (z-library.sk, 1lib.sk, z-lib.sk).pdf",
+      "bytes": 43655760,
+      "sha256": "627ba0a4835e36712a2488ba6bb0097eee4bb48c380bc40d4ae5d97044807584",
+      "why": ".pdf OUT of its kind folder -> books on its kind axis; the topic is INHERITED from the owner's own arrangement, never decided here"
+    },
+    {
+      "source": "/Users/barn/Library/CloudStorage/Dropbox/education/books/epub/DOMAIN 4 Business/practice+economics/365 Habits of Successful Graphic Designers Insider Secrets from Top Designers on Working Smart and Staying Creative (Laurel Saville, Joshua Berger etc.) (z-library.sk, 1lib.sk, z-lib.sk).pdf",
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 4 Business/practice+economics/365 Habits of Successful Graphic Designers Insider Secrets from Top Designers on Working Smart and Staying Creative (Laurel Saville, Joshua Berger etc.) (z-library.sk, 1lib.sk, z-lib.sk).pdf",
+      "bytes": 123043635,
+      "sha256": "cd37b09af2d2c0ad5023a97585e4d03c0c9ab160a9990a547995551b1abf3dc9",
+      "why": ".pdf OUT of its kind folder -> books on its kind axis; the topic is INHERITED from the owner's own arrangement, never decided here"
+    },
+    {
+      "source": "/Users/barn/Library/CloudStorage/Dropbox/education/books/mobi/DOMAIN 3 Art + Computational Media/Digital Art, Third edition (World of Art).azw3",
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/education/books/azw3/DOMAIN 3 Art + Computational Media/Digital Art, Third edition (World of Art).azw3",
+      "bytes": 28331700,
+      "sha256": "6c59749095f46d7f5ea953894b1d99a045344a3691bb5e04d9ccd6b759351faf",
+      "why": ".azw3 OUT of its kind folder -> books on its kind axis; the topic is INHERITED from the owner's own arrangement, never decided here"
+    },
+    {
+      "source": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 0 Systems + Decision/execution+operations/Avinash K. Dixit - The Art of Strategy - 2008.epub",
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/education/books/epub/DOMAIN 0 Systems + Decision/execution+operations/Avinash K. Dixit - The Art of Strategy - 2008.epub",
+      "bytes": 1529523,
+      "sha256": "3c8ebb79cae4669daa83bf679ca2a6eb8d9df17ebd750d29d9bdf9ca8a8faa66",
+      "why": ".epub OUT of its kind folder -> books on its kind axis; the topic is INHERITED from the owner's own arrangement, never decided here"
+    },
+    {
+      "source": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 1 Substrate — Mind, Math, Meaning/cognition+perception/AMARINGO, Pablo et al - Plant Spirit Shamanism Traditional Techniques for Healing the Soul-Destiny Books (2006).epub",
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/education/books/epub/DOMAIN 1 Substrate — Mind, Math, Meaning/cognition+perception/AMARINGO, Pablo et al - Plant Spirit Shamanism Traditional Techniques for Healing the Soul-Destiny Books (2006).epub",
+      "bytes": 3978652,
+      "sha256": "c2adbaad3d9510a7fc5ac5e0d52304d685c3d51bc2fb22b5504ab267516d63cb",
+      "why": ".epub OUT of its kind folder -> books on its kind axis; the topic is INHERITED from the owner's own arrangement, never decided here"
+    },
+    {
+      "source": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 1 Substrate — Mind, Math, Meaning/cognition+perception/Elliott Adams - Learning Airtable - 2023.epub",
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/education/books/epub/DOMAIN 1 Substrate — Mind, Math, Meaning/cognition+perception/Elliott Adams - Learning Airtable - 2023.epub",
+      "bytes": 20240292,
+      "sha256": "07f96da88ed32a46ec35261b49563a49bc46b2cfebb4a5795f54ac076ee9a688",
+      "why": ".epub OUT of its kind folder -> books on its kind axis; the topic is INHERITED from the owner's own arrangement, never decided here"
+    },
+    {
+      "source": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 1 Substrate — Mind, Math, Meaning/cognition+perception/Fadiman Ph.D., James - The Psychedelic Explorer's Guide Safe, Therapeutic, and Sacred Journeys - 2011.epub",
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/education/books/epub/DOMAIN 1 Substrate — Mind, Math, Meaning/cognition+perception/Fadiman Ph.D., James - The Psychedelic Explorer's Guide Safe, Therapeutic, and Sacred Journeys - 2011.epub",
+      "bytes": 1616451,
+      "sha256": "197fc3998460acf23316d855592697470a5ee570ec8d11a6c9be0110a8fc99cf",
+      "why": ".epub OUT of its kind folder -> books on its kind axis; the topic is INHERITED from the owner's own arrangement, never decided here"
+    },
+    {
+      "source": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 1 Substrate — Mind, Math, Meaning/cognition+perception/Gordon White - The Chaos Protocols - 2016.epub",
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/education/books/epub/DOMAIN 1 Substrate — Mind, Math, Meaning/cognition+perception/Gordon White - The Chaos Protocols - 2016.epub",
+      "bytes": 4169905,
+      "sha256": "be5004b4fa0c18ab4e744b2e31d5fb4abfaa1d62ad8eb441e5164d6934e295ab",
+      "why": ".epub OUT of its kind folder -> books on its kind axis; the topic is INHERITED from the owner's own arrangement, never decided here"
+    },
+    {
+      "source": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 1 Substrate — Mind, Math, Meaning/cognition+perception/How to Lie with Statistics by Darrell Huff.epub",
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/education/books/epub/DOMAIN 1 Substrate — Mind, Math, Meaning/cognition+perception/How to Lie with Statistics by Darrell Huff.epub",
+      "bytes": 1835917,
+      "sha256": "4cedafac07a6b4ad308cd1fff7f813cb3b0edcebdbe1698669b58d4eeec5ba77",
+      "why": ".epub OUT of its kind folder -> books on its kind axis; the topic is INHERITED from the owner's own arrangement, never decided here"
+    },
+    {
+      "source": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 1 Substrate — Mind, Math, Meaning/cognition+perception/Manly P. Hall - The Secret Teachings of All Ages - 2006.epub",
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/education/books/epub/DOMAIN 1 Substrate — Mind, Math, Meaning/cognition+perception/Manly P. Hall - The Secret Teachings of All Ages - 2006.epub",
+      "bytes": 6182353,
+      "sha256": "c71be9604cb3140b753c76e0ed17a254a92c830fdfd47b06c0357fb330dc320e",
+      "why": ".epub OUT of its kind folder -> books on its kind axis; the topic is INHERITED from the owner's own arrangement, never decided here"
+    },
+    {
+      "source": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 1 Substrate — Mind, Math, Meaning/cognition+perception/Paul Stamets - Mycelium Running How Mushrooms Can Help Save the World - 2011.epub",
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/education/books/epub/DOMAIN 1 Substrate — Mind, Math, Meaning/cognition+perception/Paul Stamets - Mycelium Running How Mushrooms Can Help Save the World - 2011.epub",
+      "bytes": 11264954,
+      "sha256": "793c3cdab708db86e368c6a1b2c568f217679767754a24e9941140c50c6a49f0",
+      "why": ".epub OUT of its kind folder -> books on its kind axis; the topic is INHERITED from the owner's own arrangement, never decided here"
+    },
+    {
+      "source": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 1 Substrate — Mind, Math, Meaning/cognition+perception/Phil Hine - Condensed Chaos An Introduction to Chaos Magic - 2012.epub",
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/education/books/epub/DOMAIN 1 Substrate — Mind, Math, Meaning/cognition+perception/Phil Hine - Condensed Chaos An Introduction to Chaos Magic - 2012.epub",
+      "bytes": 640448,
+      "sha256": "c4a2d12ea486b076f613221b39a7e97571a85d54e456e7973c8e577a71518cb3",
+      "why": ".epub OUT of its kind folder -> books on its kind axis; the topic is INHERITED from the owner's own arrangement, never decided here"
+    },
+    {
+      "source": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 1 Substrate — Mind, Math, Meaning/cognition+perception/Robert Anton Wilson - Cosmic Trigger II Down to Earth - 2019.epub",
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/education/books/epub/DOMAIN 1 Substrate — Mind, Math, Meaning/cognition+perception/Robert Anton Wilson - Cosmic Trigger II Down to Earth - 2019.epub",
+      "bytes": 557183,
+      "sha256": "12be2e840c44aa3182a242f703140096a99193dd6387e40bffc9fda7c2a9c2ff",
+      "why": ".epub OUT of its kind folder -> books on its kind axis; the topic is INHERITED from the owner's own arrangement, never decided here"
+    },
+    {
+      "source": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 1 Substrate — Mind, Math, Meaning/cognition+perception/Robert Anton Wilson - Cosmic Trigger III My Life After Death - 2019.epub",
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/education/books/epub/DOMAIN 1 Substrate — Mind, Math, Meaning/cognition+perception/Robert Anton Wilson - Cosmic Trigger III My Life After Death - 2019.epub",
+      "bytes": 536288,
+      "sha256": "808e61b84fe630d440f108979cff8ef0cb51f8fcb81794b697a5d1ed101128d1",
+      "why": ".epub OUT of its kind folder -> books on its kind axis; the topic is INHERITED from the owner's own arrangement, never decided here"
+    },
+    {
+      "source": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 1 Substrate — Mind, Math, Meaning/cognition+perception/Robert Anton Wilson - Masks of the Illuminati - 1981.epub",
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/education/books/epub/DOMAIN 1 Substrate — Mind, Math, Meaning/cognition+perception/Robert Anton Wilson - Masks of the Illuminati - 1981.epub",
+      "bytes": 712586,
+      "sha256": "99cf101a7b9e7179a3659f01fcb8e963367ea6c8b84dffeaec4241b401bded96",
+      "why": ".epub OUT of its kind folder -> books on its kind axis; the topic is INHERITED from the owner's own arrangement, never decided here"
+    },
+    {
+      "source": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 1 Substrate — Mind, Math, Meaning/cognition+perception/Ryan Sleeper - Practical Tableau - 2018.epub",
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/education/books/epub/DOMAIN 1 Substrate — Mind, Math, Meaning/cognition+perception/Ryan Sleeper - Practical Tableau - 2018.epub",
+      "bytes": 38810022,
+      "sha256": "a3aaa5783ccc6e9f8d9f394d18c0691b1aa2b58842ff73c372bc853203f3b19d",
+      "why": ".epub OUT of its kind folder -> books on its kind axis; the topic is INHERITED from the owner's own arrangement, never decided here"
+    },
+    {
+      "source": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 1 Substrate — Mind, Math, Meaning/cognition+perception/Shadow Government.epub",
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/education/books/epub/DOMAIN 1 Substrate — Mind, Math, Meaning/cognition+perception/Shadow Government.epub",
+      "bytes": 393513,
+      "sha256": "2d7857416a70166780cabeee869e1502378a84fd86600e39df2bf5362d2b97f0",
+      "why": ".epub OUT of its kind folder -> books on its kind axis; the topic is INHERITED from the owner's own arrangement, never decided here"
+    },
+    {
+      "source": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 1 Substrate — Mind, Math, Meaning/cognition+perception/The Holographic Universe By Michael Talbot 1991.epub",
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/education/books/epub/DOMAIN 1 Substrate — Mind, Math, Meaning/cognition+perception/The Holographic Universe By Michael Talbot 1991.epub",
+      "bytes": 5065907,
+      "sha256": "c205abce7430aaa10e9c3cb7bf929931d11cf148fb37e28710762120a1c4dec1",
+      "why": ".epub OUT of its kind folder -> books on its kind axis; the topic is INHERITED from the owner's own arrangement, never decided here"
+    },
+    {
+      "source": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 1 Substrate — Mind, Math, Meaning/cognition+perception/The New Abnormal The Rise of the Biomedical Security State.epub",
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/education/books/epub/DOMAIN 1 Substrate — Mind, Math, Meaning/cognition+perception/The New Abnormal The Rise of the Biomedical Security State.epub",
+      "bytes": 6017611,
+      "sha256": "5c59d12564d51282f77b8313c0620dd4af9485c97d4844e2d1f3e70b6f1cdec4",
+      "why": ".epub OUT of its kind folder -> books on its kind axis; the topic is INHERITED from the owner's own arrangement, never decided here"
+    },
+    {
+      "source": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 1 Substrate — Mind, Math, Meaning/cognition+perception/Wilson, Robert Anton - Cosmic Trigger I - 2020.epub",
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/education/books/epub/DOMAIN 1 Substrate — Mind, Math, Meaning/cognition+perception/Wilson, Robert Anton - Cosmic Trigger I - 2020.epub",
+      "bytes": 20106135,
+      "sha256": "ec27284d2778dd717291ffa6e415544ad5c5f3fe87e2dffc62e9245eb5d9dd4b",
+      "why": ".epub OUT of its kind folder -> books on its kind axis; the topic is INHERITED from the owner's own arrangement, never decided here"
+    },
+    {
+      "source": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 1 Substrate — Mind, Math, Meaning/cognition+perception/the-orgone-energy-orgone-energy-accumulator-kindle.epub",
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/education/books/epub/DOMAIN 1 Substrate — Mind, Math, Meaning/cognition+perception/the-orgone-energy-orgone-energy-accumulator-kindle.epub",
+      "bytes": 150290,
+      "sha256": "7bfff78e4555976a850574c5d72d1af4a0cb852d5cf364392cb20379c7e9f594",
+      "why": ".epub OUT of its kind folder -> books on its kind axis; the topic is INHERITED from the owner's own arrangement, never decided here"
+    },
+    {
+      "source": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 1 Substrate — Mind, Math, Meaning/mathematics+geometry/Wheelan, Charles - Naked Statistics Stripping the Dread from the Data - 2013.epub",
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/education/books/epub/DOMAIN 1 Substrate — Mind, Math, Meaning/mathematics+geometry/Wheelan, Charles - Naked Statistics Stripping the Dread from the Data - 2013.epub",
+      "bytes": 1150949,
+      "sha256": "8b0a22e33c60998fa6de51c92f18308475cbcaca3b6ab4e4c69abfd45c5b8bb5",
+      "why": ".epub OUT of its kind folder -> books on its kind axis; the topic is INHERITED from the owner's own arrangement, never decided here"
+    },
+    {
+      "source": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 2 Design/Semiology of Graphics Diagrams, Networks, Maps (Jacques Bertin) (z-library.sk, 1lib.sk, z-lib.sk).djvu",
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/education/books/djvu/DOMAIN 2 Design/Semiology of Graphics Diagrams, Networks, Maps (Jacques Bertin) (z-library.sk, 1lib.sk, z-lib.sk).djvu",
+      "bytes": 25211959,
+      "sha256": "a138a57ec41c9ef9c04ab8f1fdc222f3dac7b6c8a3c6d088c51e3c15cf5ae72b",
+      "why": ".djvu OUT of its kind folder -> books on its kind axis; the topic is INHERITED from the owner's own arrangement, never decided here"
+    },
+    {
+      "source": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 2 Design/communication+design/The Tall Lady With the Iceberg The Power of Metaphor to Sell, Persuade  Explain Anything to Anyone (Anne Miller) (z-library.sk, 1lib.sk, z-lib.sk).epub",
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/education/books/epub/DOMAIN 2 Design/communication+design/The Tall Lady With the Iceberg The Power of Metaphor to Sell, Persuade  Explain Anything to Anyone (Anne Miller) (z-library.sk, 1lib.sk, z-lib.sk).epub",
+      "bytes": 1702633,
+      "sha256": "a59de15e4620d901f74b91ab1766e72e2ebb632ee0a07b36852825116257cc5e",
+      "why": ".epub OUT of its kind folder -> books on its kind axis; the topic is INHERITED from the owner's own arrangement, never decided here"
+    },
+    {
+      "source": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 2 Design/data+information+design/A Story is a Deal_ How to Use the Science of Storytelling to -- Will Storr -- 2025 -- Hachette UK -- 9780349437224 -- 2867e98f5d89cb9964c00eae9ec36302 -- Anna’s Archive.epub",
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/education/books/epub/DOMAIN 2 Design/data+information+design/A Story is a Deal_ How to Use the Science of Storytelling to -- Will Storr -- 2025 -- Hachette UK -- 9780349437224 -- 2867e98f5d89cb9964c00eae9ec36302 -- Anna’s Archive.epub",
+      "bytes": 700953,
+      "sha256": "d8e171bfdfd9cf5b21173ef93e714970adc75643f4ee5556b50801fa960cf141",
+      "why": ".epub OUT of its kind folder -> books on its kind axis; the topic is INHERITED from the owner's own arrangement, never decided here"
+    },
+    {
+      "source": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 2 Design/interaction+digital/Designing and Prototyping Interfaces with Figma _ Elevate -- FABIO_ STAIANO -- 2, PS, 2023 -- Packt Publishing, Limited -- 9781835464601 -- fd11b7973d7a31ad9a44fcf085e3b144 -- Anna’s Archive.epub",
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/education/books/epub/DOMAIN 2 Design/interaction+digital/Designing and Prototyping Interfaces with Figma _ Elevate -- FABIO_ STAIANO -- 2, PS, 2023 -- Packt Publishing, Limited -- 9781835464601 -- fd11b7973d7a31ad9a44fcf085e3b144 -- Anna’s Archive.epub",
+      "bytes": 63814571,
+      "sha256": "3b99fc41a0d833afde2c4c07ec95d44ed777a397c4a8d78864f22dd9ca98fbe7",
+      "why": ".epub OUT of its kind folder -> books on its kind axis; the topic is INHERITED from the owner's own arrangement, never decided here"
+    },
+    {
+      "source": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 2 Design/interaction+digital/User Journey Mapping_Stephanie Walter_liber3.epub",
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/education/books/epub/DOMAIN 2 Design/interaction+digital/User Journey Mapping_Stephanie Walter_liber3.epub",
+      "bytes": 7785514,
+      "sha256": "f5f64d6d663776f39313491c67f60600bfcdd42b71e6e548c5e84216d25e7449",
+      "why": ".epub OUT of its kind folder -> books on its kind axis; the topic is INHERITED from the owner's own arrangement, never decided here"
+    },
+    {
+      "source": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 2 Design/interaction+digital/Webflow by Example_ Design, build, and publish modern websites without writing code_Ali Rushdan Tariq_liber3.epub",
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/education/books/epub/DOMAIN 2 Design/interaction+digital/Webflow by Example_ Design, build, and publish modern websites without writing code_Ali Rushdan Tariq_liber3.epub",
+      "bytes": 29911160,
+      "sha256": "52638c506e08ce67ff4170f36d93cdd8acfd1de9e4cf87ac4b290202830b7d31",
+      "why": ".epub OUT of its kind folder -> books on its kind axis; the topic is INHERITED from the owner's own arrangement, never decided here"
+    },
+    {
+      "source": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 2 Design/practice+process/Customer Journey Mapping_Botha, Chantel; Botha, Chantel_liber3.epub",
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/education/books/epub/DOMAIN 2 Design/practice+process/Customer Journey Mapping_Botha, Chantel; Botha, Chantel_liber3.epub",
+      "bytes": 7052306,
+      "sha256": "ecc3328d99083549156f343ed9e6991596a0bf915dc4a5692489cac5f2a9ecb6",
+      "why": ".epub OUT of its kind folder -> books on its kind axis; the topic is INHERITED from the owner's own arrangement, never decided here"
+    },
+    {
+      "source": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 2 Design/practice+process/Design That Scales (Dan Mall) (Z-Library).epub",
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/education/books/epub/DOMAIN 2 Design/practice+process/Design That Scales (Dan Mall) (Z-Library).epub",
+      "bytes": 18634937,
+      "sha256": "cd8a3d59551c8305bf25cc0eb540fcf57ea235bfa3ee6de4db733c467869e0f1",
+      "why": ".epub OUT of its kind folder -> books on its kind axis; the topic is INHERITED from the owner's own arrangement, never decided here"
+    },
+    {
+      "source": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 3 Art + Computational Media/glitch+media+art/65856456342523 Sanet.st.epub",
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/education/books/epub/DOMAIN 3 Art + Computational Media/glitch+media+art/65856456342523 Sanet.st.epub",
+      "bytes": 8132627,
+      "sha256": "235059ebd3bb445a61a329c95a94afa8135a6f997091871c1c2acb87e58fc9d7",
+      "why": ".epub OUT of its kind folder -> books on its kind axis; the topic is INHERITED from the owner's own arrangement, never decided here"
+    },
+    {
+      "source": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 3 Art + Computational Media/glitch+media+art/Andrew 'bunnie' Huang - The Hardware Hacker Adventures in Making and Breaking Hardware - 2017.epub",
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/education/books/epub/DOMAIN 3 Art + Computational Media/glitch+media+art/Andrew 'bunnie' Huang - The Hardware Hacker Adventures in Making and Breaking Hardware - 2017.epub",
+      "bytes": 13275927,
+      "sha256": "823c647c4b426b056384b5a86561e294c10d7f32564067e5be42f4ab4c5a7bfb",
+      "why": ".epub OUT of its kind folder -> books on its kind axis; the topic is INHERITED from the owner's own arrangement, never decided here"
+    },
+    {
+      "source": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 3 Art + Computational Media/glitch+media+art/Essentials of Landscape Composition.epub",
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/education/books/epub/DOMAIN 3 Art + Computational Media/glitch+media+art/Essentials of Landscape Composition.epub",
+      "bytes": 17385293,
+      "sha256": "8e38db59c1b165d1b338bc66050e08c2395b314e4d60093fff1b2b92e6cca2bd",
+      "why": ".epub OUT of its kind folder -> books on its kind axis; the topic is INHERITED from the owner's own arrangement, never decided here"
+    },
+    {
+      "source": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 3 Art + Computational Media/glitch+media+art/Harold Speed - Drawing.epub",
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/education/books/epub/DOMAIN 3 Art + Computational Media/glitch+media+art/Harold Speed - Drawing.epub",
+      "bytes": 3520977,
+      "sha256": "d3e461f99beb894bb999c5c2dac30bac17dc087bab676dc6aa894a193095f7cf",
+      "why": ".epub OUT of its kind folder -> books on its kind axis; the topic is INHERITED from the owner's own arrangement, never decided here"
+    },
+    {
+      "source": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 3 Art + Computational Media/glitch+media+art/[Timothy Callaghan] One Painting A Day A 6-Week C(BookZZ.org).epub",
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/education/books/epub/DOMAIN 3 Art + Computational Media/glitch+media+art/[Timothy Callaghan] One Painting A Day A 6-Week C(BookZZ.org).epub",
+      "bytes": 15957345,
+      "sha256": "75618fca968c19f260f816598dd9307aa98f886637849d78cf98f37b09f5b5c8",
+      "why": ".epub OUT of its kind folder -> books on its kind axis; the topic is INHERITED from the owner's own arrangement, never decided here"
+    },
+    {
+      "source": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 3 Art + Computational Media/plein air KEYS.doc",
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/education/books/doc/DOMAIN 3 Art + Computational Media/plein air KEYS.doc",
+      "bytes": 79872,
+      "sha256": "8376a134fb727f98e0b4a8be76b6d4b5461a8baffcd490cc7367ff0e2500a906",
+      "why": ".doc OUT of its kind folder -> books on its kind axis; the topic is INHERITED from the owner's own arrangement, never decided here"
+    },
+    {
+      "source": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 4 Business/marketing+growth/The Brand Flip_ Why customers now run companies and how to -- Neumeier, Marty -- Voices That Matter, 2015 -- Pearson Education -- 9780134172811 -- 39e54085ffcc68bda192ce22a37346b1 -- Anna’s Archive.epub",
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/education/books/epub/DOMAIN 4 Business/marketing+growth/The Brand Flip_ Why customers now run companies and how to -- Neumeier, Marty -- Voices That Matter, 2015 -- Pearson Education -- 9780134172811 -- 39e54085ffcc68bda192ce22a37346b1 -- Anna’s Archive.epub",
+      "bytes": 4733237,
+      "sha256": "d4580b0ac1bd08944fba97d384f2a6a2d28044d92a0e2bd2919c8f6c47fe9737",
+      "why": ".epub OUT of its kind folder -> books on its kind axis; the topic is INHERITED from the owner's own arrangement, never decided here"
+    },
+    {
+      "source": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 4 Business/practice+economics/Feck Perfuction Dangerous Ideas on the Business of Life.epub",
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/education/books/epub/DOMAIN 4 Business/practice+economics/Feck Perfuction Dangerous Ideas on the Business of Life.epub",
+      "bytes": 1973694,
+      "sha256": "d3c86f683663a56ac987119dc0a2b215c73f121ff277fc068561225f479101e0",
+      "why": ".epub OUT of its kind folder -> books on its kind axis; the topic is INHERITED from the owner's own arrangement, never decided here"
+    },
+    {
+      "source": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 4 Business/practice+economics/How to Be a Graphic Designer Without Losing Your Soul (New Expanded Edition) (Adrian Shaughnessy) @.epub",
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/education/books/epub/DOMAIN 4 Business/practice+economics/How to Be a Graphic Designer Without Losing Your Soul (New Expanded Edition) (Adrian Shaughnessy) @.epub",
+      "bytes": 4678563,
+      "sha256": "de461c1078677cea17fbda6ffcfa796bdde048408cc91b8a02e33946d93981ac",
+      "why": ".epub OUT of its kind folder -> books on its kind axis; the topic is INHERITED from the owner's own arrangement, never decided here"
+    },
+    {
+      "source": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 4 Business/practice+economics/Make Your Mark The Creative's - Jocelyn K. Glei 99u.epub",
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/education/books/epub/DOMAIN 4 Business/practice+economics/Make Your Mark The Creative's - Jocelyn K. Glei 99u.epub",
+      "bytes": 1001801,
+      "sha256": "94dc4c6645fa7c534a9cf70c0645724831a1eb0f9ce07d807601ad30cb2e35e9",
+      "why": ".epub OUT of its kind folder -> books on its kind axis; the topic is INHERITED from the owner's own arrangement, never decided here"
+    },
+    {
+      "source": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 4 Business/practice+economics/Manage Your Day-to-Day Build Your Routine, Find Your Focus, and Sharpen Your Creative Mind Jocelyn K. Glei, 99U liber3.epub",
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/education/books/epub/DOMAIN 4 Business/practice+economics/Manage Your Day-to-Day Build Your Routine, Find Your Focus, and Sharpen Your Creative Mind Jocelyn K. Glei, 99U liber3.epub",
+      "bytes": 718138,
+      "sha256": "a7e1483fb1a0e70aeaa05b79c262b5dec281394c08ab0631b42b46b4b4aea2dc",
+      "why": ".epub OUT of its kind folder -> books on its kind axis; the topic is INHERITED from the owner's own arrangement, never decided here"
+    },
+    {
+      "source": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 4 Business/practice+economics/Pocket Full of Do (Chris Do)@.epub",
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/education/books/epub/DOMAIN 4 Business/practice+economics/Pocket Full of Do (Chris Do)@.epub",
+      "bytes": 8062276,
+      "sha256": "39976ba5420d80b4dd0a430b4b792639390dc19931f412029b99130e8e3c74c7",
+      "why": ".epub OUT of its kind folder -> books on its kind axis; the topic is INHERITED from the owner's own arrangement, never decided here"
+    },
+    {
+      "source": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 4 Business/practice+economics/Show Your Work 10 Ways to Share Your Creativity and Get Discovered by Austin Kleon.epub",
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/education/books/epub/DOMAIN 4 Business/practice+economics/Show Your Work 10 Ways to Share Your Creativity and Get Discovered by Austin Kleon.epub",
+      "bytes": 4767402,
+      "sha256": "56206f7f5f6a2a4925d2e99c3d246f7ea559a2173c2d12f24177e55bcdc715ab",
+      "why": ".epub OUT of its kind folder -> books on its kind axis; the topic is INHERITED from the owner's own arrangement, never decided here"
+    },
+    {
+      "source": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 4 Business/practice+economics/The Essential Guide to Business for Artists and Designers.epub",
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/education/books/epub/DOMAIN 4 Business/practice+economics/The Essential Guide to Business for Artists and Designers.epub",
+      "bytes": 31621457,
+      "sha256": "0ff6e040c39b64f7b6bd7a6af9709b3f82b0ca79e7b20200e7542779d864bfde",
+      "why": ".epub OUT of its kind folder -> books on its kind axis; the topic is INHERITED from the owner's own arrangement, never decided here"
+    },
+    {
+      "source": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 4 Business/practice+economics/Youre My Favorite Client by Mike Monteiro.epub",
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/education/books/epub/DOMAIN 4 Business/practice+economics/Youre My Favorite Client by Mike Monteiro.epub",
+      "bytes": 1575872,
+      "sha256": "07479bf08f1c80dd9ebd07ac6150c62891fcda8b25e4bf68391d45b76077a75a",
+      "why": ".epub OUT of its kind folder -> books on its kind axis; the topic is INHERITED from the owner's own arrangement, never decided here"
+    },
+    {
+      "source": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 6 AI + Computing/programming/Cory-Althoff-The-Self-taught-Programmer.epub",
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/education/books/epub/DOMAIN 6 AI + Computing/programming/Cory-Althoff-The-Self-taught-Programmer.epub",
+      "bytes": 307490,
+      "sha256": "1809c114f8286d1bf4efcc3a69585640a2029e3f75388c235bdca225122290ff",
+      "why": ".epub OUT of its kind folder -> books on its kind axis; the topic is INHERITED from the owner's own arrangement, never decided here"
+    }
+  ],
+  "not_moved": [
+    {
+      "source": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 3 Art + Computational Media/generative+art+creative+coding/Data-Driven Graphic Design Creative Coding for Visual Communication (Andrew Richardson) (z-library.sk, 1lib.sk, z-lib.sk).epub",
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/education/books/epub/DOMAIN 3 Art + Computational Media/generative+art+creative+coding/Data-Driven Graphic Design Creative Coding for Visual Communication (Andrew Richardson) (z-library.sk, 1lib.sk, z-lib.sk).epub",
+      "bytes": 74056530,
+      "sha256": "ab1d429c2056e0be1cc90c329a0d5e4823cdb8a889e689c03e861fa7c67eb0fd",
+      "class": "duplex_identical_bytes",
+      "why": "the destination already holds a BYTE-IDENTICAL copy: one work under two paths, so there is nothing to place and nothing an arrangement act may overwrite (BUG-1403's class - only CONTENT dedup sees it; the retention duplex reading is its route, not this one)"
+    }
+  ]
+}

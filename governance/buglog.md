@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1546 decisions (census stamp 7318afc10727dfb4, 2026-11-12) · 1256 bugs (309 open / 945 closed / 2 held; highest OPEN = BUG-1410) · 75 open tasks (MUST 12 / SHOULD 57 / WORTH 6; OWNER-moved 0, pipeline-moved 75; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1548 decisions (census stamp bf344ee0d87d8ba1, 2026-11-12) · 1260 bugs (310 open / 948 closed / 2 held; highest OPEN = BUG-1416) · 75 open tasks (MUST 12 / SHOULD 57 / WORTH 6; OWNER-moved 0, pipeline-moved 75; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1546 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 810 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1546, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1548 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 812 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1548, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 309 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 74 · 🟨 MED 172 · 🟩 LOW 48 · UNLABELLED 0 (BUG-757) of 309 open.
+> Open BUGS by severity (population = the census's 310 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 74 · 🟨 MED 173 · 🟩 LOW 48 · UNLABELLED 0 (BUG-757) of 310 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -43527,3 +43527,129 @@ RECONCILED TO THE ROW - the class reads 54, and the four numbers that produce it
  = 54, of which 42 `.epub` sit in `pdf/`, 10 `.pdf` in `epub/`, 1 `.azw3` in `mobi/`, 1 `.djvu` in `pdf/`.
 
 WHAT THE REMEDY NOW COSTS, measured off the same reading: 52 of the 54 move into a kind folder that ALREADY EXISTS (`books/epub`, `books/pdf`); 2 need their folder created (`books/azw3`, `books/djvu`); and the one `.doc` is a separate line because it is a missing DECLARATION, not a misplaced file. The move act built for D-3450 already handles all three shapes - it refuses a row whose basename changes, creates a target parent only inside a declared root, and names that parent in the receipt.
+
+## BUG-1414 (LOW, FIXED 2026-11-12) — THE PLAN DERIVER HAD TWO WAYS TO EMIT A ROW THE ACT MUST REFUSE: its rule sentence collapsed to `every .None file` once `--all-kinds` removed `--kind`, and a destination the disk already occupies was derived as a MOVE
+
+FOUND BY: the first `--all-kinds` CHECK of the repair this sitting performed —
+`python3 scripts/apply_library_move.py --plan governance/LIBRARY_MOVE_PLAN_20261112T143130.json` read
+**54 move(s), 1 refused [target_already_exists]**. The act was right; the PLAN was wrong.
+
+WHY IT MATTERS MORE FOR A PLAN THAN FOR A PRINT. A plan is the artifact an owner's word is spent from, and the
+`rule` string is the sentence that says what the rows mean. Under `--all-kinds` the flag `--kind` is absent, so the
+f-string rendered `every .None file under books/None -> books at the same path below` — a rule nobody declared,
+printed into a governed artifact (C12d: a declaration that does not resolve is a magic value wearing a sentence).
+The second defect is the more expensive one: a file whose DESTINATION THE DISK ALREADY OCCUPIES cannot be placed by
+any act in this tree (nothing here overwrites, R-D410), so deriving it as a row guarantees a refusal at CHECK time
+and turns a governed outcome into a per-run surprise.
+
+MEASURED, NOT ASSUMED — what the refused row actually is:
+`books/pdf/DOMAIN 3 Art + Computational Media/generative+art+creative+coding/Data-Driven Graphic Design … .epub`
+is **74,056,530 bytes, sha256 ab1d429c2056e0be…**, and the copy at
+`books/epub/DOMAIN 3 Art + Computational Media/generative+art+creative+coding/` is **byte-identical**. That is ONE
+work under two paths — BUG-1403's class, which only CONTENT can see — so its route is the retention duplex reading
+(T-379), never an arrangement act.
+
+FIX (`governance/evidence/derive_library_move_plan.py`): `derive()` now returns `(rows, settled)`. A destination the
+disk occupies is classified BY BYTES and lands in the plan's `not_moved`, never in `rows`: identical bytes are
+`duplex_identical_bytes` (nothing to place, nothing to overwrite), different bytes are
+`target_occupied_by_different_bytes` and are an OWNER word (two works claim one path — which copy is the work is a
+decision no engine may make). The rule sentence is composed for the mode actually used, and the superseded 14:31
+plan — never spent, and the only artifact that carried the `None` sentence — was removed rather than left for the
+next reader to trust.
+
+RESULT, SAME HOUR: the re-derived plan reads **54 move(s), 0 refused** at CHECK, `--apply` wrote
+`governance/evidence/LIBRARY_MOVE_APPLIED_20261112T143252Z.jsonl` (54 moved, 0 refused, 4 parents created and
+named), and the placement reading moved `OUT of its own kind folder` **54 -> 1** — the one left is exactly the
+byte-identical duplex above, named in the plan's `not_moved` so the number can never read as an unexplained
+remainder.
+
+
+## BUG-1415 (MED, FIXED 2026-11-12) — THE ADMISSION LANE'S THROUGHPUT IS CAPPED BY A HUMAN COMMAND PER BATCH, WHILE THE DOOR'S ANSWER TO EVERY QUESTION AN ADMISSION ASKS IS DETERMINISTIC
+
+MEASURED, NOT ARGUED, ON THE DAY THE OWNER ASKED "will this happen automatically in the future?":
+
+  194  works the door has ALREADY proved admissible (in its declared kind folder, of a kind the stage reads, a
+       container the declared probe opens, a name no declared defect pattern matches, a key no index holds, and a
+       DOMAIN the corpus already materialises) and which are waiting on a command
+   42  works admitted across FOUR unattended tranches (ADMISSION_APPLIED_ receipts), ~2 minutes per work, with the
+       governance work happening beside them - so the copy+S0 act was never the bottleneck
+    1  the number of rows in that whole population whose admission the door had NOT already decided
+       (`refused_name_repair_first: 81`, `refused_container_corrupt: 1`, `disposed: 266` are all DECIDED; only the
+       194 are open, and every one of them is open solely because a human has not typed the word)
+
+WHY THAT IS A DEFECT AND NOT A DESIGN. D-3051 put the word in the owner's hand for a reason that still holds - no
+engine may admit a work because of its NAME. But the guard it bought is needed on the DOOR's answer, and the door's
+answer is a measurement, not a judgement. A lane whose every batch costs a human command which adds no information
+the door did not already hold is a lane that runs at the speed of an inbox, and the cost is not abstract: 241
+readable works sit behind it (17 in `education_inbox`, 224 in `education_unsorted`), each of which costs one
+placement decision AND one admission word today.
+
+WHY IT WAS NOT FIXED BY LETTING THE APPLIER SKIP ITS OWN ACCEPTANCE. That would put a second authority path inside
+the applier's most safety-critical function - the one four tranches and a dozen refusals have hardened - and every
+future reader would have to reason about two ways in.
+
+FIX (D-3452): `source_library.admission.standing_acceptance` - a declared, class-scoped, one-line-revocable
+authorisation under which the applier's OWN signer writes the ordinary signature for the door's CURRENT plan, as the
+DECLARED identity, over the WHOLE plan. The same `sign()`, the same `load_acceptance()`, the same `verify_scope()`
+and the same per-row re-proof at the moment of the act: exactly one way in, and the signature now records WHICH
+authority spoke. Four guards close the ways it could widen (a historical plan, an invented identity, a hand-picked
+subset, a non-boolean `enabled`), each with a control that has been SEEN to fire (92/92 on the applier's fixture).
+
+
+## BUG-1416 (MED, OPEN 2026-11-12) — THE R5 RAIL HAS GONE QUIET ON THE TREE'S MOST CONSEQUENTIAL WRITER: at 96,646 chars `scripts/apply_admission.py` answers UNPARSED and then a garbled INSUFFICIENT, and the verdict only became decidable when the DIFF was handed to the reviewer
+
+FOUND BY: this sitting's own review of the standing-acceptance change (D-3452). Three passes over ONE file, same hour,
+same reviewer (`gpt-oss-20b-MXFP4-Q8`), same deterministic layers (syntax PASS, c11_c12 PASS):
+
+  1. the class word written IN PLACE          100,255 chars  -> INDECISIVE(SIZE_GUARD), 0 model calls
+                               (the declared cap `tiers.deep.max_source_chars: 100000` refused to send it at all)
+  2. the same code EXTRACTED to a lib module   96,646 chars  -> UNPARSED
+  3. the same file, re-run                     96,646 chars  -> INSUFFICIENT ("several write operations that are
+                                                               not followed by a read-back ...", concern truncated
+                                                               mid-sentence, 574 chars generated)
+  4. the same file + `--context-file <the 127-line diff>`    -> APPROVE (279 chars generated)
+
+WHAT THAT MEANS, STATED PLAINLY. The gate is not broken — its layers still pass and it will still refuse an
+oversized source instead of recording a crash as a verdict. What has gone quiet is the ADVISORY leg: at ~97k chars
+the reviewer's attention is spread so thin that its answer is either unparseable or a generic sentence cut off
+mid-word, and a generic INSUFFICIENT is indistinguishable from "nothing was checked". The file that decides what
+enters the corpus — four tranches, several hundred works, every admission the owner has ever signed — is therefore
+the file the rail protects LEAST, and the gate's own message already prescribes the answer for an oversized source:
+review the CHANGE.
+
+WHY THIS IS NOT FIXED HERE. The honest repair is a DECLARED rule (not a habit), and it has two candidate shapes that
+must be chosen with a measurement rather than an opinion:
+  (a) for a file above a declared size, the gate REQUIRES a context file and refuses without one — so a shallow pass
+      is never recorded as a decision; or
+  (b) split `apply_admission.py` along its own seam (sign/verify vs. apply/convert), which is a real refactor of the
+      most safety-critical writer and must not ride an unrelated decision (the same reason T-378 forbids splitting a
+      module as part of its own instrument).
+Either way the size that triggers it must be DECLARED and ANCHORED TO A MEASUREMENT (like the cap itself), never a
+guess — and the measurement now exists: 96,646 chars is shallow, 100,000 is refused, and a 127-line diff is decidable.
+
+WHAT WAS DONE IN THE MEANTIME: the class word's readers were extracted to `scripts/lib/standing_acceptance.py`
+(111 lines, R5 APPROVE on its own), which restored ~3,600 chars of headroom to the applier (~3,354 remain) and gave
+the new logic a file small enough to be judged properly. That is a mitigation, not the fix.
+
+
+## BUG-1417 (LOW, FIXED 2026-11-12) — THE STAMPED PLAN NAME CARRIED TWO `Z`s: `ADMISSION_PLAN_20261112T143541ZZ.json`, so the artifact a signature pins by digest had a name no declaration describes
+
+FOUND BY: this sitting's own `git status`, when a new plan appeared as `governance/ADMISSION_PLAN_20261112T143541ZZ.json`.
+
+CAUSE, MEASURED: `write_plan`'s stamped branch built the moment from `plan["generated"]`
+(`strftime("%Y-%m-%dT%H:%M:%SZ")`, which ALREADY ends with the UTC `Z`), stripped `-` and `:` from it, and then
+APPENDED a `Z`. The date-named plan (`ADMISSION_PLAN_20261112.json`) was correct, so the defect only appeared on the
+day's SECOND derivation — the branch BUG-929 added — which is why it survived every earlier reading.
+
+WHY A NAME IS NOT COSMETIC. The plan is the artifact `ADMISSION_ACCEPTED_<date>.yaml` pins BY PATH AND BY DIGEST, and
+the family's shape is declared (`governance/session_plan_20260924.yaml` names `governance/ADMISSION_PLAN_*.json` as a
+dated generated family). A name outside that shape is a file a reader can miss, and a doubled suffix is the tell that
+a format was CONCATENATED rather than COMPOSED.
+
+FIX: the moment is `.rstrip("Z")` before the `Z` is applied, and the existing BUG-929 control now asserts the NAME
+itself as well as the bytes (`moved_paths[1].name.count("Z") == 1`) — a name nobody reads is exactly where a cosmetic
+defect survives. The malformed plan was never signed and never spent, so it was removed rather than archived.
+
+RESULT: `python3 scripts/plan_admission.py --plan` now writes `ADMISSION_PLAN_20261112T144936Z.{json,md}`;
+`--selftest` 31/31 green (the strengthened control is control 25's).
+

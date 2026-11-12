@@ -13,11 +13,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1546 decisions (census stamp 7318afc10727dfb4, 2026-11-12) · 1256 bugs (309 open / 945 closed / 2 held; highest OPEN = BUG-1410) · 75 open tasks (MUST 12 / SHOULD 57 / WORTH 6; OWNER-moved 0, pipeline-moved 75; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1548 decisions (census stamp bf344ee0d87d8ba1, 2026-11-12) · 1260 bugs (310 open / 948 closed / 2 held; highest OPEN = BUG-1416) · 75 open tasks (MUST 12 / SHOULD 57 / WORTH 6; OWNER-moved 0, pipeline-moved 75; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1546 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 810 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1546, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1548 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 812 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1548, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 309 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 74 · 🟨 MED 172 · 🟩 LOW 48 · UNLABELLED 0 (BUG-757) of 309 open.
+> Open BUGS by severity (population = the census's 310 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 74 · 🟨 MED 173 · 🟩 LOW 48 · UNLABELLED 0 (BUG-757) of 310 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -12849,3 +12849,121 @@ The remaining **29** `refused_not_in_its_kind_folder` rows are the other contain
 file's kind is a fact about its BYTES, so each mis-filed file moves into the folder its extension declares** — or the
 folder is authoritative and the door's rule changes instead. The two cannot both be true, and the reading of one
 contradicts the other.
+## D-3451 — A CONTAINER THE STAGE ALREADY READS IS DECLARED, AND ONE ACT PUT 54 CONTRADICTIONS RIGHT
+
+**Date:** 2026-11-12 · **State:** ACTIVE · **Bugs:** BUG-1414 · **Related:** D-3048, D-3049, D-3050, D-3071, D-3077, D-3450, BUG-867, BUG-973, BUG-1403, BUG-1414
+
+> The stage has always been able to read a `.doc`. Only the **declaration** was missing — and a missing declaration
+> reads exactly like a misplaced file. Declare the kind, and 54 contradictions become one repair instead of 54
+> judgement calls.
+
+### What was measured, before and after
+
+| reading | before | after | what moved |
+|---|---|---|---|
+| `misplaced_kind` (a kind **no** root declares) | 276 | **275** | `-1`: the one `.doc` left the class |
+| `refused_not_in_its_kind_folder` | 29 | **0** | the class D-3450 left behind |
+| `admit_candidate` | 168 | **194** | `+26`: the same files, now **visible as works** |
+| `refused_name_repair_first` | 78 | **81** | `+3`: rows that were hidden behind the folder question |
+| `out_of_kind_folder` (BUG-867's class) | 54 | **1** | the one left is a byte-identical duplex |
+| files | 2,798 | 2,798 | a move is not a copy |
+
+**26 + 3 = 29.** The folder refusal did not shrink — it *resolved* into the two classes its rows actually belong to.
+That is what "the door asks its questions in an order" means when you can finally see the answer.
+
+The act's own receipt (`LIBRARY_MOVE_APPLIED_20261112T143252Z.jsonl`): **54 rows moved, 0 refused, 733,427,778
+bytes**, four target parents created **and named**. The CHECK before it read `54 move(s), 0 refused` and wrote
+nothing. The whole thing is reversible from the receipt alone.
+
+### The one row that was not a move
+
+`Data-Driven Graphic Design … .epub` sits in **both** `books/pdf/…` and `books/epub/…/generative+art+creative+coding/`
+at **74,056,530 bytes, sha256 `ab1d429c2056e0be…`** — identical. One work under two paths (BUG-1403's class). No act
+in this tree may overwrite, so it was **not** moved; it is named in the plan's `not_moved` as
+`duplex_identical_bytes`, which is why `out_of_kind_folder: 1` is a fact and not an unexplained remainder.
+
+| collision | bytes | what it is | whose act |
+|---|---|---|---|
+| destination holds the **same** bytes | identical | a **duplex**: one work, two paths | the retention duplex reading (T-379) |
+| destination holds **different** bytes | differ | two works claim one path | the **owner's** word — which copy is the work |
+
+### Why the deriver's defects were logged as a bug (BUG-1414)
+
+A plan is the artifact an owner's word is spent from, so a plan that lies is worse than no plan. Under `--all-kinds`
+the rule sentence rendered **`every .None file under books/None`**, and a row whose destination was already occupied
+was derived as a move the act could only refuse. The first CHECK said so out loud — `54 move(s), 1 refused
+[target_already_exists]` — which is why a plan is *printed* before it is spent, and why the deriver now returns
+`(rows, settled)` and composes its sentence for the mode it actually ran in.
+
+### What did not change
+
+No name was derived, repaired or reassigned (`plan_source_rename.py` remains the only decider of a name), no topic
+was chosen, and nothing below the declared axis was enumerated: the owner's subtopic folders travelled verbatim.
+
+### Not decided here
+
+The **pen rule** (placement automation) and **standing acceptance** (the owner's word given once to a class) are
+separate decisions with separate blast radii, and each is recorded on its own. The 194 candidates this decision made
+visible are admitted by the owner's word, under the lane D-3051 and D-3068 already govern.
+## D-3452 — THE OWNER'S WORD, GIVEN ONCE TO A CLASS INSTEAD OF AGAIN TO EVERY BATCH
+
+**Date:** 2026-11-12 · **State:** ACTIVE · **Related:** D-3051, D-3068, D-3072, D-3038, D-2962, BUG-888, BUG-892, BUG-923, BUG-925
+
+> The owner asked the right question: *"will this happen automatically in the future?"* The answer is a word given
+> once to a **class the door has already proved** — not a flag that lets the applier skip its own acceptance.
+
+### What the delegation is, exactly
+
+`source_library.admission.standing_acceptance` lets the applier's **own signer** write the owner's word for the rows
+on the door's current plan. The class is not a judgement made here — a row exists on that plan **only** after the
+door proved:
+
+| the door's question | the answer a row must carry |
+|---|---|
+| does it sit under its declared kind folder? | yes |
+| is its kind one the declared stage **reads**? | yes |
+| does the declared **probe** open its bytes? | yes |
+| does its name match a declared defect? | no |
+| does any index hold its key? | no |
+| does the corpus already materialise its DOMAIN? | yes |
+
+That is the same list the door has always used. Nothing about it changed.
+
+### What did **not** change
+
+The same `sign()` writes it. The same `load_acceptance()` reads it. The same `verify_scope()` proves it against the
+live acts. The same per-row re-proof runs at the moment of the act. **There is still exactly one way in.** The only
+difference is that the signature now records *which authority spoke* (`standing: true`, `authority`, `class`,
+`owner_word`) — so "who admitted this work" stays answerable years later.
+
+### The four guards, and why each exists
+
+| guard | the way it would otherwise widen |
+|---|---|
+| the door's **CURRENT** plan only | a historical plan is a **batch**; a batch takes a batch word |
+| the **DECLARED** identity only | a process must never be able to *acquire* a name (the identity file is never created here) |
+| the **WHOLE** plan (`modes: [all]`) | a hand-picked subset *is* the per-row judgement being delegated |
+| a real **bool** `enabled` | `"yes"` is a truthy string that would delegate by accident (C12d) |
+
+Revocation is **one line**: `enabled: false`. Deleting the block is **FATAL**, not a revocation — a silence must
+never read as a decided state.
+
+### Why a signature and not a bypass
+
+The tempting design — let `--apply` skip the acceptance when the plan looks clean — would put a **second authority
+path** inside the applier's most safety-critical function, the one four tranches and a dozen refusals have
+hardened. Writing the ordinary signature keeps one way in and makes the delegation a fact in a document that names
+its own authority.
+
+### Controls (92/92 on the applier's own fixture)
+
+Six new ones, each two-sided where a two-sided answer exists: disabled ⇒ **REVOKED** and enabled ⇒ a real
+signature; a listed subset refused; a non-bool `enabled` refused; a newer plan planted on disk ⇒ the older one
+**refused as historical**, removed ⇒ the positive reading returns; no identity ⇒ refused rather than invented; and
+the word it writes **passes the same loader and scope check** a human's does.
+
+### Not decided here
+
+This is a delegation of the **admission** word only. It authorises no rename (`plan_source_rename.py` stays the
+only decider of a name), no placement, no move, and it can never turn a refused or deferred row into an admissible
+one.

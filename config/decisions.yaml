@@ -36795,3 +36795,238 @@ decisions:
     \ --brief               # kind-folder 29, disposed 266, candidates 168\npython3 scripts/r5_review_gate.py --file scripts/apply_library_move.py        # APPROVE\npython3 scripts/r5_review_gate.py --file\
     \ scripts/plan_admission.py            # APPROVE\npython3 scripts/r5_review_gate.py --file governance/evidence/derive_library_move_plan.py   # APPROVE\n# the reversal, if ever needed (dry run first):\n\
     python3 scripts/apply_library_move.py --revert governance/evidence/LIBRARY_MOVE_APPLIED_20261112T123004Z.jsonl\n"
+- id: D-3451
+  date: '2026-11-12'
+  state: ACTIVE
+  category: A CONTAINER THE STAGE ALREADY READS IS DECLARED, AND ONE ACT PUT 54 CONTRADICTIONS RIGHT (BUG-1414)
+  bugs:
+  - BUG-1414
+  related:
+  - D-3048
+  - D-3049
+  - D-3050
+  - D-3071
+  - D-3077
+  - D-3450
+  - BUG-867
+  - BUG-973
+  - BUG-1403
+  - BUG-1414
+  does_not_supersede: []
+  files:
+  - config/ingest_identity_gate.yaml
+  - governance/evidence/derive_library_move_plan.py
+  - governance/LIBRARY_MOVE_PLAN_20261112T143244.json
+  - governance/evidence/LIBRARY_MOVE_APPLIED_20261112T143252Z.jsonl
+  - governance/buglog.md
+  title: A CONTAINER THE STAGE ALREADY READS IS DECLARED, AND ONE ACT PUT 54 CONTRADICTIONS RIGHT
+  decision: 'THE OWNER''S WORD (2026-11-12, verbatim): "(5) doc I accpet your a) recommendation" and
+
+    "6. Convert in the inbox first, or sort first ok I approve tyour recommendation" and
+
+    "7. ok I approve but plase make sure each decsion is consistent and serve the most future,consequentially
+
+    logical and effective. futureproof and reliable way serves the ppeline automation".
+
+
+    ONE. `doc` IS A BOOKS KIND. The conversion stage has always READ a legacy `.doc` (it is an OLE Compound
+
+    Document, which pandoc cannot open, so `config#stage0.containers` routes it to textutil) while NO root DECLARED
+
+    it. So the one `.doc` in the library read as `misplaced_kind` — a MISSING DECLARATION wearing the costume of a
+
+    misplaced file. A kind the stage reads belongs to the root whose declared axis IS the format, which is `books`;
+
+    the notes root keeps `docx` and does not take the legacy container.
+
+
+    TWO. THE ARRANGEMENT IS ONE ACT OVER ONE CLASS, NOT 54 DECISIONS. The class BUG-867 counted is "a file whose own
+
+    container contradicts the kind folder it sits under". It is repaired by the lane D-3450 already declared — a
+
+    derived plan, a CHECK that proves every row against the disk and writes nothing, an act that refuses by name, and
+
+    a receipt that names both paths for every row — with `--all-kinds` added, because splitting the class per kind
+
+    would split one reading into nine permissions.
+
+
+    THREE. A DESTINATION THE DISK ALREADY OCCUPIES IS NOT A MOVE. It is classified by BYTES and printed in the
+
+    plan''s `not_moved`: identical bytes are a DUPLEX (one work under two paths, BUG-1403''s class, whose route is the
+
+    retention duplex reading and never an arrangement act), different bytes are an OWNER word (two works claim one
+
+    path — which copy is the work is a decision no engine may make).
+
+    '
+  rationale: 'WHY THE DECLARATION PRECEDES THE ARRANGEMENT, AGAIN. Moving a `.doc` into `books/doc/` while no root declared the
+
+    kind would have created a folder that the door must call undeclared — the same category error D-3450 refused in
+
+    the notes home. The declaration is what makes the target a place; the act is what puts the file there.
+
+
+    WHY THE REPAIR IS NOT 54 ROWS OF JUDGEMENT. Every row''s target is DERIVED from the file''s own arrangement: its
+
+    path below its (wrong) kind folder, with the wrong segment dropped, under its own proven kind. Nothing about the
+
+    OWNER''S TOPIC changes — the subtopic is carried verbatim, which is exactly the line `placement.homes` draws
+
+    (`below_the_declared_axis`: counted, never enumerated, never read, never moved).
+
+
+    WHY THE DERIVER''S DEFECTS MATTERED ENOUGH TO LOG AS A BUG. A plan is the artifact an owner''s word is spent from.
+
+    Under `--all-kinds` the rule sentence rendered `every .None file under books/None`, and a row whose destination
+
+    was already occupied was derived as a move the act could only refuse. Both are the same failure class as the
+
+    mis-derived `.md` population D-3450 recorded: an instrument that reports confidently about a question nobody
+
+    asked. The deriver now classifies collisions by bytes and composes its sentence for the mode actually used
+
+    (BUG-1414), so a plan can never carry a row the gate must refuse.
+
+    '
+  measured: "ONE DECLARATION, ONE HOUR, ALL FOUR NUMBERS MEASURED (before -> after):\n  misplaced_kind  (kinds NO root declares)        276 -> 275   (-1, the `.doc` left the class)\n  refused_not_in_its_kind_folder\
+    \                   29 -> 0     (the class that D-3450 left behind)\n  admit_candidate                                 168 -> 194   (+26 - the same files, now VISIBLE as works)\n  refused_name_repair_first\
+    \                        78 -> 81    (+3 - the door asks in an ORDER, and three rows\n                                                                that were hidden behind the folder question\n  \
+    \                                                              now reach the name question)\n  out_of_kind_folder (census, BUG-867's class)     54 -> 1     (the one left is the byte-identical duplex)\n\
+    \  files                                          2,798 -> 2,798 (a move is not a copy)\n26 + 3 = 29: the folder refusal class did not shrink, it RESOLVED into the two classes its rows actually belong\n\
+    to. That is the whole point of asking the door's questions in order.\n\nTHE ACT, IN ITS OWN RECEIPT (governance/evidence/LIBRARY_MOVE_APPLIED_20261112T143252Z.jsonl): 54 rows moved,\n0 refused, 733,427,778\
+    \ bytes, 4 target parents created AND NAMED\n(`books/azw3/DOMAIN 3 Art + Computational Media`, `books/djvu/DOMAIN 2 Design`,\n`books/doc/DOMAIN 3 Art + Computational Media`, `books/epub/DOMAIN 3 Art\
+    \ + Computational Media/glitch+media+art`).\nCHECK first read `54 move(s), 0 refused` and wrote nothing. Reversible from the receipt alone.\n\nTHE DUPLEX, MEASURED RATHER THAN ASSERTED: `Data-Driven\
+    \ Graphic Design … .epub` sits in BOTH `books/pdf/…` and\n`books/epub/…/generative+art+creative+coding/` at 74,056,530 bytes with sha256 ab1d429c2056e0be… — byte-identical.\nIt is one work under two\
+    \ paths, so nothing was moved, nothing was overwritten, and the row is NAMED in the plan's\n`not_moved` so `out_of_kind_folder: 1` can never read as an unexplained remainder.\n"
+  description: "config/ingest_identity_gate.yaml   `books.kinds` gains `doc` with the owner word beside it; the amended\n                                   `refused_container_no_stage_reads_it` sentence\
+    \ records that `.doc` LEFT that\n                                   class (a claim the measurement refutes is a false declaration, D-3030).\ngovernance/evidence/derive_library_move_plan.py\n       \
+    \                            `--all-kinds` / `--skip-kind`, `--kind` now optional (naming neither is\n                                   FATAL, never a guess); `derive()` returns `(rows, settled)` and\
+    \ classifies an\n                                   occupied destination BY BYTES; the `rule` sentence is composed for the mode.\nscripts/apply_library_move.py      UNCHANGED. The act already served\
+    \ this class; the plan did not.\ngovernance/LIBRARY_MOVE_PLAN_20261112T143244.json\n                                   the 54-row plan, derived, printed, sha256'd, CHECKED, then spent.\nBUG-1414   \
+    \                        the two deriver defects, logged and fixed at the cause.\n"
+  verification: "python3 scripts/apply_library_move.py --plan governance/LIBRARY_MOVE_PLAN_20261112T143244.json\n                                            # 54 move(s), 0 refused, writes nothing\npython3\
+    \ governance/evidence/derive_library_move_plan.py --from-root books --to-root books --all-kinds \\\n    --owner-word '…' --why '…' --dry-run  # 54 row(s) derived, 1 derived but NOT a move\npython3 scripts/census_source_names.py\
+    \ --placement     # OUT of its own kind folder 54 -> 1 (the duplex)\npython3 scripts/plan_admission.py                      # candidates 194, kind-folder 0, name-repair 81\npython3 scripts/apply_admission.py\
+    \ --selftest          # 92/92 green\n# the reversal, if ever needed (dry run first):\npython3 scripts/apply_library_move.py --revert governance/evidence/LIBRARY_MOVE_APPLIED_20261112T143252Z.jsonl\n"
+- id: D-3452
+  date: '2026-11-12'
+  state: ACTIVE
+  category: THE OWNER'S WORD, GIVEN ONCE TO A CLASS INSTEAD OF AGAIN TO EVERY BATCH (STANDING ACCEPTANCE)
+  bugs:
+  - BUG-1415
+  related:
+  - D-3051
+  - D-3068
+  - D-3072
+  - D-3038
+  - D-2962
+  - BUG-888
+  - BUG-892
+  - BUG-923
+  - BUG-925
+  does_not_supersede: []
+  files:
+  - config/ingest_identity_gate.yaml
+  - scripts/apply_admission.py
+  - scripts/lib/apply_admission_selftest.py
+  title: THE OWNER'S WORD, GIVEN ONCE TO A CLASS INSTEAD OF AGAIN TO EVERY BATCH (BUG-1415)
+  decision: 'THE OWNER''S WORD (2026-11-12, verbatim): "7. ok I approve but plase make sure each decsion is consistent and
+
+    serve the most future,consequentially logical and effective. futureproof and reliable way serves the ppeline
+
+    automation".
+
+
+    A STANDING ACCEPTANCE IS DECLARED. `source_library.admission.standing_acceptance` authorises the applier''s OWN
+
+    signer (`python3 scripts/apply_admission.py --sign --standing`) to write the owner''s word for the rows on the
+
+    door''s CURRENT plan, without a fresh human command per batch. It is a WORD ABOUT A CLASS, and the class is not a
+
+    judgement made here: the door emits a row into its plan ONLY after it proved the file sits in its declared kind
+
+    folder, is a kind the declared stage reads, is a container the declared probe OPENS, carries a name no declared
+
+    defect pattern matches, carries a key no index holds, and inherits a DOMAIN the corpus already materialises.
+
+
+    THE ENFORCEMENT DOES NOT MOVE. The same `sign()` writes it, the same `load_acceptance()` reads it, the same
+
+    `verify_scope()` proves it against the live acts, and the same per-row re-proof runs at the moment of the act.
+
+    Nothing in the applier''s verification changed; what changed is WHO MAY SAY YES, and the signature now says WHICH
+
+    AUTHORITY spoke (`standing: true`, `authority`, `class`, `owner_word`).
+
+
+    BUG-1415 IS WHAT THIS FIXES: the lane''s throughput was capped by a human command per batch while every question an
+
+    admission asks is answered deterministically by the door, so 194 proved works waited on a word that added no
+
+    information the door did not already hold.
+
+
+    THE REVOCATION IS ONE LINE. `enabled: false` refuses every later standing run with its own sentence; the block
+
+    DELETED is FATAL rather than a quiet revocation, because a silence must never read as a decided state (D-3038).
+
+    '
+  rationale: 'WHY D-3051''S RULE IS KEPT, NOT WEAKENED. D-3051 put the word in the owner''s hand because no engine may admit a
+
+    work because of its NAME. That rule is intact: the class here is not "anything the applier can copy", it is "the
+
+    rows the door has ALREADY ANSWERED with its own probes and its own indexes". The door''s answer is the identity
+
+    key; the delegation only decides who may accept it.
+
+
+    WHY A SIGNATURE AND NOT A BYPASS. The tempting design is a flag that lets `--apply` skip the acceptance when the
+
+    plan looks clean. That would have put a second authority path INSIDE the applier''s most safety-critical function —
+
+    the one four tranches and a dozen refusals have hardened — and every future reader would have to reason about two
+
+    ways in. Writing the ordinary signature instead means there is still exactly ONE way in, and the delegation is a
+
+    fact recorded in a document that names its own authority.
+
+
+    WHY THE FOUR GUARDS. Each one closes a way the delegation could become wider than the class it names: it may
+
+    speak only for the door''s CURRENT plan (a historical plan is a batch, and a batch takes a batch word), only as the
+
+    DECLARED identity (a process may not acquire a name — the identity file is never created by this path), only over
+
+    the WHOLE plan (a hand-picked subset IS the per-row judgement being delegated), and only while a human-set boolean
+
+    is true.
+
+    '
+  measured: "THE CONTROLS, MEASURED ON THE APPLIER'S OWN FIXTURE (`python3 scripts/apply_admission.py --selftest`, 92/92):\nsix new ones, each two-sided where a two-sided answer exists:\n  * a standing\
+    \ word is REFUSED while the class is DISABLED, and the refusal says REVOKED — so a switched-off\n    delegation cannot read as an absent one; with it enabled the same call writes a real signature.\n\
+    \  * a standing word may never SELECT rows (a listed subset is refused).\n  * an `enabled` value that is not a real BOOL is refused (a truthy \"yes\" would delegate by accident, C12d).\n  * a standing\
+    \ word authorises the door's CURRENT plan and REFUSES a historical one — the control plants a newer\n    plan, proves the refusal, removes it, and proves the positive reading, so \"current\" is a measurement.\n\
+    \  * a standing word NEVER invents an identity: with none declared it refuses instead of writing one.\n  * the word it writes names its authority (`D-3452`) and is ACCEPTED by the same loader and scope\
+    \ check the\n    human word goes through (`verify_scope(...) == \"digest\"`).\n\nTHE LIVE STATE THE DELEGATION WOULD SPEAK TO, measured the same hour: the door's plan carries 194 candidate\nrows, 81\
+    \ refused for a name defect, 1 corrupt container, 266 disposed, 0 refused for a folder, a domain or a\nmissing corpus home. The one measurement that matters for a delegation is the FIRST number: no\
+    \ row reaches the\nplan through a question the door did not answer.\n"
+  description: "config/ingest_identity_gate.yaml   a new `standing_acceptance` block beside `applier`: authority, owner word,\n                                   `enabled`, command, scope, signs_as, modes,\
+    \ never, revoke.\nscripts/apply_admission.py         `standing_policy()` (fail-closed reader, bool-only `enabled`),\n                                   `standing_refusals()` (the four guards, each with\
+    \ a sentence that RESOLVES),\n                                   `plan_prefix_of()` (the plan prefix handed down instead of reached across),\n                                   `sign(..., standing=True)`,\
+    \ and `--standing` on the `--sign` path.\nscripts/lib/apply_admission_selftest.py\n                                   six new known-answer controls, fixture-scoped so no live path is touched.\n"
+  verification: 'python3 scripts/apply_admission.py --selftest            # 92/92 green (six are this decision''s)
+
+    python3 scripts/plan_admission.py --plan                 # FIRST: the door''s current answer, printed and sha256''d
+
+    python3 scripts/apply_admission.py --sign --standing     # the class word, as the DECLARED identity
+
+    python3 scripts/apply_admission.py --dry-run             # the price, from the same door; writes nothing
+
+    python3 scripts/apply_admission.py --template            # the human route, unchanged, still available
+
+    # revocation, one line, no other edit:
+
+    #   source_library.admission.standing_acceptance.enabled: false
+
+    '

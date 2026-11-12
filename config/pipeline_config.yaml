@@ -485,6 +485,11 @@ stage0:
   #: extractable text; the owner declared image-heavy books need no conversion).
   text_layer:
     probe_pages: 2        # leading pages the probe reads (a cover is often a full-page image)
+    probe_window_pages: 12  # BUG-1409: when the DECLARED window reads UNDER min_chars the probe reads THIS far
+                          # before it calls a work image-only. MEASURED 2026-11-11 over 103 pdf candidates: 42 read
+                          # text on pages 3-12 (a cover or a blank leaf, then the book) and 45 read none in 12
+                          # pages (a real scan), so this one key separates the two classes and a 2-page reading
+                          # cannot. Spent ONLY on the ambiguous class, so a born-digital book still costs one read.
     min_chars: 100        # stripped selectable chars at/above this => born-digital TEXT; below => SCAN/image-heavy
     scan_policy: skip     # skip | ocr  (skip: image-heavy is a declared skip; ocr: opt-in for a rare valuable scan)
     #: BUG-896/D-3038 REGISTERED the pandoc-for-pdf fallback as an accepted negative (pandoc has NO pdf reader, so it

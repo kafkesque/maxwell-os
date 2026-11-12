@@ -341,9 +341,27 @@ if S0_STAGE_TIMEOUT_S <= S0_DOCLING_CEILING_S:
 #: A born-digital pdf (selectable text on its leading pages) takes the FAST path; an image-heavy scan is SKIPPED.
 S0_TEXT_LAYER=_CFG.get("stage0", {}).get("text_layer") or {}
 S0_TEXT_PROBE_PAGES=int(S0_TEXT_LAYER.get("probe_pages", 2))
+#: BUG-1409: the AMBIGUOUS window. A reading under `min_chars` on the declared window is not yet a verdict - it
+#: is either a scan or a book whose text starts one leaf later. Declared here, so the stage and the applier that
+#: honours its verdicts read ONE home (C12).
+S0_TEXT_PROBE_WINDOW_PAGES=int(S0_TEXT_LAYER.get("probe_window_pages", S0_TEXT_PROBE_PAGES))
 S0_TEXT_MIN_CHARS=int(S0_TEXT_LAYER.get("min_chars", 100))
 S0_TEXT_SCAN_POLICY=str(S0_TEXT_LAYER.get("scan_policy", "skip"))
 S0_PDF_TEXT_FALLBACK=str(S0_TEXT_LAYER.get("pdf_text_fallback", "false")).strip().lower() in ("1", "true", "yes", "on")
+
+
+def text_probe_identity() -> dict[str, int]:
+    """THE GROUNDS of a `skipped` verdict: the reader parameters in force when that verdict was reached (BUG-1409).
+
+    A skip is NOT a property of the bytes. The bytes never change, and this reading does, because the window and
+    the floor are DECLARED and the reader is code. MEASURED 2026-11-11: 42 of 90 recorded skips read text on pages
+    3-12 the day the probe was widened - the same files, the same host, one hour apart. So a verdict carries the
+    grounds it was reached under, and it is DECIDED only while those grounds are still the ones in force, exactly
+    as a deferral is decided only while its collision is still there (D-3095). Read from the ONE home the stage
+    reads, never restated in the applier (C12).
+    """
+    return {"probe_pages": S0_TEXT_PROBE_PAGES, "min_chars": S0_TEXT_MIN_CHARS,
+            "window_pages": S0_TEXT_PROBE_WINDOW_PAGES}
 
 #: BUG-898: the failure vocabulary, declared (not invented in the converter). The meaning is what the owner reads.
 S0_FAILURE_CLASSES={str(k): str(v) for k, v in (_CFG.get("stage0", {}).get("failure_classes") or {}).items()}

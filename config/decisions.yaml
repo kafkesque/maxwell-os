@@ -36535,3 +36535,100 @@ decisions:
   - scripts/apply_reclaim.py
   - governance/buglog.md
   - governance/evidence/reclaim_applied_20261111T2122.json
+- id: D-3447
+  date: '2026-11-12'
+  state: ACTIVE
+  category: A VERDICT CARRIES ITS GROUNDS / THE PROBE WAS ASKED ABOUT A PAGE, NOT ABOUT A BOOK (BUG-1409)
+  title: NO VERDICT MAY OUTLIVE THE READER THAT REACHED IT - the text-layer probe reads the declared window and then the AMBIGUOUS window before it calls a work image-only, and a `skipped` receipt records
+    the grounds it was reached under and is DECIDED only while those grounds are still in force
+  decision: 'TWO ORDERS, and together they repair a class the tree had written off rather than measured. (1) A READING UNDER THE FLOOR IS NOT YET A VERDICT (BUG-1409). `pipeline/stage0_convert.py::probe_text_layer`
+    read `stage0.text_layer.probe_pages` (2) of every PDF and called a work image-heavy when that reading fell under `min_chars` (100). The declaration''s own comment already named the failure mode - "a
+    cover is often a full-page image" - so the probe was asked about a page and answered about a book. It now reads the declared window, and when that reading is UNDER the floor it reads `stage0.text_layer.probe_window_pages`
+    (12, declared beside the other two) before concluding; it returns the count AND the window actually read, so the sentence the owner reads is true. The wide window is spent ONLY on the ambiguous class,
+    so a born-digital book still costs one read (MEASURED: 20 s for 152 files). (2) A VERDICT IS DECIDED ONLY WHILE ITS GROUNDS ARE IN FORCE (BUG-1409, D-3095 generalised). A `skipped` receipt now carries
+    `probe` - the identity of the reader that produced it, read from the ONE home the stage reads (`pipeline_paths.text_probe_identity`), never restated in the applier - and `apply_admission.decided_acts`
+    honours the skip only when that identity equals the one in force. A receipt with NO recorded grounds is RE-ATTEMPTED rather than trusted, because a verdict whose grounds are unknown cannot be distinguished
+    from one that was wrong. The re-attempt costs a probe, never a conversion the row did not ask for, so the mechanism cannot become the expensive re-run `decided_acts` was built to prevent (BUG-924).'
+  rationale: 'THE MEASUREMENT THAT MADE THIS A RECORD AND NOT A PATCH. MEASURED 2026-11-11 over the whole population of 103 PDF candidates - no sample, D-3414 - re-probed at both windows and joined to the
+    receipt that decided each row: 42 were recorded `skipped` and read text on pages 3-12; 45 were recorded `skipped` and read none in 12 pages; 3 were recorded `skipped` and read 102, 110 and 113 chars
+    on pages 1-2 TODAY, against a floor of 100. So HALF the class was wrong, and the three borderline rows show why: a born-digital title page carries the title and little else (50-150 chars), which is
+    exactly where the floor sits, so the discriminator was never "scan versus text" but "how much front matter happens to be typeset". WHY THE SECOND ORDER WAS MANDATORY AND NOT AN OPTIMISATION. The applier
+    decided a skip FOREVER on a stated premise - "A skip is a property of the BYTES, which cannot change without the act changing" - and the premise is false in one direction: the bytes never change and
+    the READING does, because the window and the floor are declared and the reader is code. Layer (1) alone would have corrected the reader while leaving every already-recorded verdict untouched, i.e. a
+    fix that cannot be observed. This is D-3095''s rule applied one state over (a deferral is decided only while its collision is still there) and D-3092''s rule beside it (a duplicate is decided only while
+    its twin holds); it is not a new principle, it is the extension of the one the tree already uses to the state that had been exempted by an assumption now measured false. WHAT THIS DOES NOT CHANGE. The
+    owner''s convert-text-only policy stands unchanged (D-3038 era): an image-heavy scan is still SKIPPED, never OCR''d, and the 45 genuinely textless files are still written off - now with a message that
+    says "on the first 12 pages" because that is what concluded it. No stored row is re-labelled (D-2898), no conversion is re-derived, and no corpus path changes: the act adds rows to a corpus that had
+    written them off.'
+  consequence: 'ON THE STAGE: `probe_text_layer` returns `(chars, pages_read) | None`; `None` still means "the probe could not run" and still fails CLOSED to the full OCR path (C16); the pdftotext fallback
+    gate now reads the same number the skip test read, so a book whose text begins on page 3 is eligible for the fallback it was previously denied. ON THE DECLARATION: `stage0.text_layer.probe_window_pages:
+    12`, with the measurement that justifies the number written beside it (C12c: a value that CAN be declared is declared, and its reason travels with it). ON THE APPLIER: `record["probe"]` on every `skipped`
+    row, and `decided_acts` gating that state on it; three new controls, both directions - a skip under the probe in force is STILL decided (or every re-run re-pays, BUG-924), a skip whose grounds have
+    MOVED is reopened, and a skip with no recorded grounds is reopened rather than trusted - against the applier''s 85/85. ON THE CLASS: the 90 skips already on record become outstanding on the next `--dry-run`,
+    which is the intended reading, and they converge: each attempt re-probes and writes a receipt carrying the grounds it was reached under. ON THE FINGERPRINT: the probe change moves the S0 code fingerprint,
+    so the checkpoint must be re-bound before the next batch - and the reason is a DIFFERENT KIND from the 2026-11-11 rebind: that one declared that nothing could change, this one declares that what changes
+    is WHICH ROWS ARE SKIPPED and never what a conversion produces, so no checkpoint line (a conversion) is invalidated.'
+  bugs:
+  - BUG-1409
+  related:
+  - D-3095
+  - D-3092
+  - D-3038
+  - D-3045
+  - BUG-933
+  - BUG-614
+  - BUG-924
+  - BUG-920
+  - BUG-1406
+  - BUG-1408
+  does_not_supersede: []
+  files:
+  - config/pipeline_config.yaml
+  - pipeline/pipeline_paths.py
+  - pipeline/stage0_convert.py
+  - scripts/apply_admission.py
+  - governance/evidence/TEXT_LAYER_FIDELITY_20261111.json
+- id: D-3448
+  date: '2026-11-12'
+  state: ACTIVE
+  category: A MODULE THAT CANNOT BE REVIEWED CANNOT BE COMMITTED / T-221 IS A RULE, NOT A FILE (BUG-1409, D-3447)
+  title: THE ADMISSION WRITER IS SPLIT ALONG THE SEAM IT HAD ALREADY DRAWN - reading receipts, running the controls and performing the act become three modules, because the deep reviewer's declared cap
+    made every fix to the writer unlandable and the remedy T-221 had already certified was scoped to ONE file
+  decision: 'ONE ACT, three modules, and each is a job the code had already separated. (1) WHY IT WAS FORCED, MEASURED. `scripts/apply_admission.py` reached **152,894 chars** against `config/r5_review_gate.yaml#tiers.deep.max_source_chars`
+    = **100,000**, and `scripts/check_r5_verdicts.py --staged` treats OVERSIZED as MECHANICAL and UNEXEMPTABLE (`certify()` returns `oversized` before it looks at a single draw). So the writer was not wrong,
+    it was UNREVIEWABLE, and an unreviewable module is UNCOMMITTABLE: D-3447 order 2 - a three-line branch - could not land at all, and neither could any future fix to the lane that admits every work. T-221
+    was closed on `scripts/recompute_decision_summary.py` in the same condition; the rail''s own refusal still cites T-221, i.e. the remedy existed and its SCOPE was one file. (2) THE SEAM. READING receipts
+    (`read_receipts`, `receipt_index`) is now `scripts/lib/admission_receipts.py`; RUNNING the known-answer controls (`selftest`, `shadowed_module_names`) is `scripts/lib/apply_admission_selftest.py`; the
+    applier keeps DECIDING and PERFORMING, and re-imports the moved names so every caller and every control resolves the SAME names. **152,894 -> 92,656 bytes**, 7,344 bytes of headroom under the cap rather
+    than the 1,021 a selftest-only move would have left. (3) WHAT WAS NOT ALLOWED TO DRIFT. The moved bodies are verbatim, with TWO named exceptions and no others: the reader takes a LATE import of `ApplierError`/`resolve_root`
+    (both are the writer''s; a module-level import would be a cycle), and the BUG-881 control now reads `Path(_app.__file__)` because `__file__` inside the new module is the TEST - a control that silently
+    begins checking a different file is precisely the failure that control exists to catch. The body''s 49 bindings are DECLARED in a `TYPE_CHECKING` block so the module is statically readable; at RUNTIME
+    they are bound from `dir(app)` when `selftest()` is called, so the controls call the real functions and never a copy.'
+  rationale: 'WHY THE CAP IS THE INTERESTING PART AND NOT THE REFACTOR. A reviewer cap is usually read as a review inconvenience. Here it is a HARD GATE ON THE MISSION: the one file that performs every
+    admission act could not be changed, and nothing said so - the rail speaks at commit time, after the work is done, and the previous change to this file landed 2026-10-26, before the rail was hardened.
+    So the tree could still produce fixes for the admission lane and could no longer ABSORB them, which is the worst of both: the effort is spent and the result is discarded. MEASURED, the split''s acceptance
+    test is the applier''s OWN 85 known-answer controls (the three new BUG-1409 skip controls among them), run from the moved module: **85/85**, and the deep reviewer then returned APPROVE at the new digest
+    (`sha256_16=e4eef74183387819`) on the first draw - the file became REVIEWABLE the moment it became SMALLER, which is the proof that size, not quality, was the barrier. WHY NOT A WAIVER. `certify()`
+    has no oversized exemption, and inventing one would have been a declared hole in the one rail that guarantees the largest writer in the tree is read by a different model family than the one that wrote
+    it (R5).'
+  consequence: 'ON THE RAIL: `scripts/check_r5_verdicts.py --staged` now passes for the admission lane, and the lane is COMMITTABLE again - which is what let D-3447 order 2 land in the same commit. ON THE
+    MODULES: the applier is 92,656 bytes and re-imports `read_receipts`, `receipt_index` and `selftest`; the two new modules are 6,074 and 58,017 bytes, both under the cap and both carrying a whole-file
+    APPROVE. ON THE CONTROLS: 85/85 from the moved module, including `a_SKIP_is_DECIDED_while_the_PROBE_that_produced_it_is_in_force`, `a_SKIP_whose_GROUNDS_have_MOVED_is_REOPENED` and `a_SKIP_with_NO_recorded_GROUNDS_is_REOPENED_rather_than_trusted`.
+    ON WHAT IS STILL OWED: T-221''s scope must be widened from "one file" to "every deep-tier module", because the cap binds by SIZE and nothing in the tree enumerates which modules are past it - the next
+    writer to cross 100,000 will discover it the same way this one did, at commit time, after the work.'
+  bugs:
+  - BUG-1409
+  related:
+  - T-221
+  - D-3447
+  - D-2962
+  - D-3218
+  - BUG-1103
+  - BUG-1137
+  - BUG-1409
+  does_not_supersede:
+  - D-3447
+  files:
+  - scripts/apply_admission.py
+  - scripts/lib/admission_receipts.py
+  - scripts/lib/apply_admission_selftest.py

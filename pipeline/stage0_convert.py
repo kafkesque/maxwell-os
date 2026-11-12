@@ -54,6 +54,7 @@ from pipeline.pipeline_paths import (
     S0_DOCLING_PER_MB_S,
     S0_TEXT_MIN_CHARS,
     S0_TEXT_PROBE_PAGES,
+    S0_TEXT_PROBE_WINDOW_PAGES,
     S0_TEXT_SCAN_POLICY,
     S0_PDF_TEXT_FALLBACK,
     S0_FAILURE_CLASSES,
@@ -121,27 +122,48 @@ def _failure(failure_class: str, detail: str) -> dict[str, Any]:
 S0_SKIP_IMAGE_HEAVY = "S0_SKIPPED_IMAGE_HEAVY"
 
 
-def probe_text_layer(pdf_path: Path) -> int | None:
-    """Count selectable text chars on the leading pages via `pdftotext` (poppler), or None when it cannot be probed.
+def probe_text_layer(pdf_path: Path) -> tuple[int, int] | None:
+    """(selectable text chars, the pages actually read) on the leading pages, or None when the probe cannot run.
+
+    TWO WINDOWS, ONE VERDICT (BUG-1409). The declared window is `stage0.text_layer.probe_pages`, and the declaration's
+    own comment already names the failure mode: "a cover is often a full-page image". A born-digital book's title page
+    carries the title and little else, so a reading UNDER `min_chars` on those leading pages is AMBIGUOUS between a
+    scan and a book whose text starts one leaf later. MEASURED 2026-11-11 over 103 pdf candidates: 42 read text on
+    pages 3-12 and 45 read none in 12 pages - the wide window (`probe_window_pages`) separates them and a 2-page
+    reading cannot. So the wide window is spent ONLY on the ambiguous class, and a born-digital book still costs one
+    read. The SECOND return value is the window the count came from, so the sentence the owner reads is true.
 
     WHY pdftotext AND NOT A PYTHON PARSER. MEASURED 2026-10-18: pypdf and pymupdf are BOTH absent on this machine,
-    and the system poppler (/opt/homebrew/bin/pdftotext) is present and reads the first pages in ~1 s. A born-digital
-    book yields text (chars >= stage0.text_layer.min_chars); a scan yields none. Returning None (probe unavailable)
-    is FAIL-CLOSED: the caller falls back to the full OCR path rather than dropping a book it could not see (C16).
+    and the system poppler (/opt/homebrew/bin/pdftotext) is present and reads the first pages in ~1 s. Returning None
+    (probe unavailable) is FAIL-CLOSED: the caller falls back to the full OCR path rather than dropping a book it
+    could not see (C16).
     """
     pdftotext = shutil.which("pdftotext")
     if pdftotext is None:
         return None
-    try:
-        done = subprocess.run(
-            [pdftotext, "-f", "1", "-l", str(S0_TEXT_PROBE_PAGES), str(pdf_path), "-"],
-            capture_output=True, text=True, timeout=25,
-        )
-    except (OSError, subprocess.TimeoutExpired):
+
+    def chars_over(pages: int) -> int | None:
+        """Non-whitespace chars on the first `pages`, or None when this read could not be taken."""
+        try:
+            done = subprocess.run(
+                [pdftotext, "-f", "1", "-l", str(pages), str(pdf_path), "-"],
+                capture_output=True, text=True, timeout=25,
+            )
+        except (OSError, subprocess.TimeoutExpired):
+            return None
+        if done.returncode != 0:
+            return None
+        return len("".join(done.stdout.split()))
+
+    narrow = chars_over(S0_TEXT_PROBE_PAGES)
+    if narrow is None:
         return None
-    if done.returncode != 0:
-        return None
-    return len("".join(done.stdout.split()))
+    if narrow >= S0_TEXT_MIN_CHARS or S0_TEXT_PROBE_WINDOW_PAGES <= S0_TEXT_PROBE_PAGES:
+        return (narrow, S0_TEXT_PROBE_PAGES)
+    wide = chars_over(S0_TEXT_PROBE_WINDOW_PAGES)
+    if wide is None:
+        return (narrow, S0_TEXT_PROBE_PAGES)  # fail-closed: the declared window's verdict stands, as before
+    return (wide, S0_TEXT_PROBE_WINDOW_PAGES)
 
 
 def convert_pdf_text_layer(pdf_path: Path, output_path: Path) -> dict[str, Any]:
@@ -396,14 +418,18 @@ def convert_pdf(pdf_path: Path, output_path: Path) -> dict[str, Any]:
     size_mb = pdf_path.stat().st_size / (1024 * 1024)
     #: English-only / convert-text-only (owner 2026-10-18): route by TEXT LAYER before spending a budget. `None`
     #: means the probe is unavailable -> the FULL OCR path below (fail-closed, never a silent drop, C16).
-    chars = probe_text_layer(pdf_path)
+    probe = probe_text_layer(pdf_path)
+    #: BUG-1409: the count is the LAST reading taken and `pages_read` names the window it came from, so the sentence
+    #: below says "on the first 12 pages" when the wide window is what concluded the work is a scan.
+    chars = probe[0] if probe is not None else None
+    pages_read = probe[1] if probe is not None else S0_TEXT_PROBE_PAGES
     if chars is not None and chars < S0_TEXT_MIN_CHARS and S0_TEXT_SCAN_POLICY == "skip":
         return {
             "ok": False,
             "skip": True,
             "failure_class": None,
             "meaning": "",
-            "detail": f"image-heavy scan ({chars} selectable chars on the first {S0_TEXT_PROBE_PAGES} pages) — "
+            "detail": f"image-heavy scan ({chars} selectable chars on the first {pages_read} pages) — "
                       f"skipped by scan_policy=skip; the owner declared image-heavy books need no conversion",
         }
     argv = [

@@ -2,9 +2,9 @@
   "schema_version": "1.2",
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
-  "total_ids": 1269,
-  "open_n": 311,
-  "closed_n": 956,
+  "total_ids": 1271,
+  "open_n": 312,
+  "closed_n": 957,
   "held_n": 2,
   "c15_threshold": 5,
   "c15_must_append_to_handoffs": true,
@@ -3202,6 +3202,17 @@
       "artifacts": [
         "readmit_disposed.py"
       ]
+    },
+    {
+      "id": "BUG-1428",
+      "title": "(MED, OPEN 2026-11-12) \u2014 TWO STAGE-4 TEST MODULES RUN LIVE MODEL BATTERIES AT MODULE SCOPE, SO THE WHOLE SUITE BECOMES UNCOLLECTABLE WHILE",
+      "events": 1,
+      "artifacts": [
+        "check_tests.py",
+        "scripts/check_tests.py",
+        "tests/test_stage4_d2138.py",
+        "tests/test_stage4_exhaustive.py"
+      ]
     }
   ],
   "closed": [
@@ -4160,7 +4171,8 @@
     "BUG-1423",
     "BUG-1424",
     "BUG-1425",
-    "BUG-1426"
+    "BUG-1426",
+    "BUG-1427"
   ],
   "held": [
     {

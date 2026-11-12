@@ -13,11 +13,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1549 decisions (census stamp 58f33827785ef116, 2026-11-12) · 1269 bugs (311 open / 956 closed / 2 held; highest OPEN = BUG-1419) · 76 open tasks (MUST 13 / SHOULD 57 / WORTH 6; OWNER-moved 0, pipeline-moved 76; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1550 decisions (census stamp 0cb57a5ed609168b, 2026-11-12) · 1271 bugs (312 open / 957 closed / 2 held; highest OPEN = BUG-1428) · 76 open tasks (MUST 13 / SHOULD 57 / WORTH 6; OWNER-moved 0, pipeline-moved 76; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1549 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 813 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1549, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1550 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 814 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1550, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 311 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 74 · 🟨 MED 174 · 🟩 LOW 48 · UNLABELLED 0 (BUG-757) of 311 open.
+> Open BUGS by severity (population = the census's 312 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 74 · 🟨 MED 175 · 🟩 LOW 48 · UNLABELLED 0 (BUG-757) of 312 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -13036,3 +13036,97 @@ re-reviewed APPROVE, and the deriver APPROVE.
   one-off parser for three rows.
 - **Nothing has moved.** Not one file, until an owner word names a topic. The 223 arrivals are still a queue with a
   number.
+## D-3454 — A PEN'S TOPIC IS DECLARED ONCE PER FOLDER, AND AN ARRIVAL THE CORPUS ALREADY HOLDS IS NEVER A PLACEMENT
+
+**Date:** 2026-11-12 · **State:** ACTIVE · **Related:** D-3045, D-3049, D-3051, D-3062, D-3450, D-3453, BUG-780, BUG-1403, BUG-1427
+
+> The owner asked two questions that turned out to be one: *"why the fuck do I have to pick domain and subtopic —
+> couldn't this be automated?"* and *"would it not be more logically straightforward to prevent conversion for
+> books that are already converted, so we don't waste time and energy?"* Both are questions about **asking a
+> human for something a machine could already know**, and the answer to both is a measurement, not an opinion.
+
+### Part 1 — the topic: content classification was measured and REFUSED as a decider
+
+Measured before anything was built (`temp/measure_placement_accuracy.py`, `temp/measure_placement_multichunk.py`),
+bge-m3, 1,493 labelled works, labels = the owner's own folder arrangement, 8 domains / 54 subtopics, leave-one-out
+centroids:
+
+| reading | domain | subtopic |
+|---|---|---|
+| one 1,800-char sample, top-1 | 61.0% (majority baseline 37.8%) | 20.9% (baseline 10.2%) |
+| six 1,200-char chunks, mean-pooled, top-1 | 72.1% | 62.2% |
+| coverage at ≥95% precision | 5.5% of works | 4.7% of works |
+
+A placer built on that would be **slop with a confidence number stapled to it**: it would be right most of the time
+and wrong with a straight face, and every wrong row would land a work in a domain nobody chose. That is the one
+mistake a placement may not make (D-3062). So the topic stays the owner's.
+
+**What the same measurement showed instead, and this is the whole decision:** the pen's own 14 topical folders ARE
+the owner's classification, and four of them already coincide with declared subtopics. The missing link was never
+intelligence — it was a **mapping**, and a mapping is declared once. `pens.<id>.folder_topics: {folder: [DOMAIN,
+subtopic]}` now resolves each file's topic from the folder it already sits in. Three properties keep it honest:
+
+- **Validated against the corpus, not against a spelling.** A mapped DOMAIN must be materialised and a mapped
+  subtopic must already exist under it (`_corpus_subtopics`), so the ontology cannot be widened by a config entry
+  any more than by a file.
+- **An unmapped folder is REFUSED BY NAME** (`pen_folder_names_no_topic`), with its file count printed. A guess
+  would place a work in a domain nobody chose.
+- **A file at the pen root keys on its OWN NAME.** `education/inbox` is a flat queue of 17 files with no subfolders,
+  so "the folder the owner arranged" is spelled as the file he dropped.
+
+**Only four rows are written, and that is the decision, not a shortfall.** MEASURED 2026-11-12 by the lane's own
+deriver over the real pen (1,731 files, 206 placeable): `hustle` 156, `figure+graphs` 27, `social engineering` 11,
+`conspiracy` 5, pen root 3, `blockchain` 2, `job market` 1, `psychology` 1, and seven folders with ZERO placeable
+files. The four rows written (`hustle`, `psychology`, `rhetorics`, `social engineering`) are the four whose folder
+name IS their subtopic or whose mapping the owner already had recorded in the shipped lane. They cover **168 of 206
+placeable arrivals (82%)**. The remaining 38 are NAMED with counts and wait for one word each — and the largest of
+them, `figure+graphs`, is precisely the one that must not be guessed: its 27 PDFs are esoteric and music-theory
+material (orgone accumulator handbooks, Camelot wheels, circle-of-fifths charts, healing-web flyers), which is NOT
+the data-visualisation the folder name suggests.
+
+### Part 2 — an arrival the corpus already holds is never a placement
+
+The second question had a measurable answer too. `admitted_bytes` (D-3092/BUG-921) already stops a byte-identical
+twin before conversion — that is why 19 of 133 rows in the 2026-11-12 batch settled with no docling. But a byte index
+can only ever see **the same bytes**. MEASURED on `education/inbox`, 17 files:
+
+| class | count | what would have happened |
+|---|---|---|
+| already in the corpus and in the library | 5 | of these, **2 are byte-identical** (the byte index stops them) |
+| — of those, **re-downloaded, different bytes** | **3** | **converted a SECOND time** into a twin (BUG-780) with its own chunk set |
+| genuinely new | 12 | correct to convert |
+
+The pen lane now asks the door's question before it asks the owner's: `scripts/plan_admission.key_of` and
+`corpus_index` (imported, never re-spelled — one comparison key in the repository, C12/D-3045), answered as a
+**reported** class `the_work_is_already_held_by_the_corpus` rather than a silent skip. The pen lane keeps no
+identity of its own and decides no name; it asks, and it says what it found. Because the question is asked
+*first*, a held arrival needs **no topic at all** — there is nothing left to name.
+
+The same read found a second defect one step earlier: **two arrivals that compose one target**. The composition is
+`kind/DOMAIN/subtopic/<name>` and the pen's own nesting (measured: placeable files at depth 1–5) has no declared
+place in it, so two paths flatten onto one name. MEASURED: 2 pairs on the real pen. The act would have refused the
+second row **mid-batch** (`target_already_exists`), leaving a batch that says it ran and did 164 of 166 — the
+partial-batch class, discovered by the operator instead of the plan. Both are now held as
+`two_arrivals_compose_one_target`, naming the other arrival so the owner says which one is the work.
+
+### What actually ran
+
+- **164 rows applied**, 0 refused, one receipt: `governance/evidence/LIBRARY_MOVE_APPLIED_20261112T202452Z.jsonl`
+  (156 `hustle`, 5 `social engineering`, 1 `psychology`, plus the root and remainder). Reversible with `--revert`.
+- **5 held** by the door's key (3 in the unsorted pen, measured live) and **2 held** as composed-target collisions.
+- **38 refused by name** for a topic, **1 refused by bytes** (a `.pdf` that does not open), **1,524 outside the
+  declaration** (the images and `.txt` notes — `.txt` is not a kind `books` declares).
+- **BUG-1427 found by running the lane**: `python3 scripts/apply_library_move.py` could not import `pipeline` at
+  all, because `probe_for()` is the one late import in a script that never bootstraps the project root — so the pen
+  lane had never once executed through its own documented CLI while `--selftest` read 21/21 green. Fixed with the
+  deriver's own bootstrap.
+- **Controls:** `tests/test_pen_never_places_a_work_the_corpus_holds.py` (7) — held ⇒ no row · held ⇒ reported with
+  the corpus path · held in an unmapped folder needs no topic · a new arrival is unaffected · colliding arrivals
+  hold exactly one · the key is imported from the door, not re-spelled · the key resolves a real pipeline name.
+- **R5:** APPROVE on the deriver (`f2955c586db08b16`) and on the mover (`2b55ebfbd779f44d`).
+
+### What this does NOT decide, named so it is not misread as done
+
+The 10 unmapped folders (38 placeable), the inbox's 12 new files and its 5 held copies, the 1,524 non-kind files
+(a KIND question, not a topic one), and ADMISSION of any of it — the move places bytes in the LIBRARY; the corpus
+still requires the owner's admission word (D-3051). Nothing in this decision converts a book.

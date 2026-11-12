@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1549 decisions (census stamp 58f33827785ef116, 2026-11-12) · 1269 bugs (311 open / 956 closed / 2 held; highest OPEN = BUG-1419) · 76 open tasks (MUST 13 / SHOULD 57 / WORTH 6; OWNER-moved 0, pipeline-moved 76; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1550 decisions (census stamp 0cb57a5ed609168b, 2026-11-12) · 1271 bugs (312 open / 957 closed / 2 held; highest OPEN = BUG-1428) · 76 open tasks (MUST 13 / SHOULD 57 / WORTH 6; OWNER-moved 0, pipeline-moved 76; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1549 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 813 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1549, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1550 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 814 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1550, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 311 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 74 · 🟨 MED 174 · 🟩 LOW 48 · UNLABELLED 0 (BUG-757) of 311 open.
+> Open BUGS by severity (population = the census's 312 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 74 · 🟨 MED 175 · 🟩 LOW 48 · UNLABELLED 0 (BUG-757) of 312 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -44153,3 +44153,72 @@ NOT FIXED HERE, NAMED SO THE NEXT READER DOES NOT REDISCOVER IT: the prefilter's
 corpus. With the BUG-1424 cleaning fix the boilerplate it targets is already gone at S1, so the stage may now be
 redundant. Deciding that needs a measurement over the NEW checkpoint (its drop reasons, not its headline), and it is
 a decision about a declared stage (CONSTITUTION §2), not a tidy-up.
+
+## BUG-1427 (HIGH, FIXED 2026-11-12) — THE PEN LANE DIED AT ITS FIRST REAL USE: `python3 scripts/apply_library_move.py` COULD NOT IMPORT `pipeline`, SO THE LANE THAT DRAINS THE PENS HAD NEVER ONCE RUN THROUGH ITS OWN DOCUMENTED CLI
+
+FOUND BY RUNNING IT, in the same minute the plan was first applied. The documented invocation in the act's own
+docstring and the one a human types is:
+
+    python3 scripts/apply_library_move.py --plan governance/LIBRARY_MOVE_PLAN_....json
+
+which puts `scripts/` - not the project root - on `sys.path`. Every other import in the file resolves anyway
+(they are relative or stdlib), EXCEPT `from pipeline.container_integrity import is_readable, probes_from` inside
+`probe_for()`. That function is called only when a plan names a PEN:
+
+    File "scripts/apply_library_move.py", line 857, in main
+        probe_ok=probe_for() if pen_roots else None)
+    ModuleNotFoundError: No module named 'pipeline'
+
+WHY IT STAYED INVISIBLE, and this is the part worth keeping. `--selftest` was green (21/21) because the controls
+call the functions in-process from a bootstrapped context; the library lane runs never call `probe_for()` because
+they have no pen roots. So EVERY signal this repository has was green for a code path that cannot execute at all
+from the command line. D-3453's measured table ("206 placeable") was produced by the DERIVER, which does bootstrap
+its own path - so the measurement was true and the act it fed was unreachable. A lane whose only proof is the
+reader that feeds it has not been proven.
+
+THE FIX: the same bootstrap the deriver carries (`if str(_PROJECT_ROOT) not in sys.path: sys.path.insert(0, ...)`),
+placed where `_PROJECT_ROOT` is already defined, with the reason written down. Two lines, and the pen lane now runs.
+
+CONTROLS: none added for the import itself, because the real control is the act RUNNING - and it did: 164 rows
+applied, 0 refused, one receipt (`governance/evidence/LIBRARY_MOVE_APPLIED_20261112T202452Z.jsonl`), with
+`--selftest` still 21/21 green afterwards.
+
+BROADER READING, NAMED SO THE NEXT READER DOES NOT REDISCOVER IT: the same shape may exist wherever a script
+imports from `pipeline`/`lib` LATE (inside a function) while the file has no bootstrap. A late import is exactly
+what a lint layer cannot see and what an in-process selftest cannot fail. The cheap audit is `grep -n "from
+pipeline\.\|from lib\." scripts/*.py` crossed with "does the file bootstrap sys.path".
+
+## BUG-1428 (MED, OPEN 2026-11-12) — TWO STAGE-4 TEST MODULES RUN LIVE MODEL BATTERIES AT MODULE SCOPE, SO THE WHOLE SUITE BECOMES UNCOLLECTABLE WHILE THE ENGINE IS BUSY AND `check_tests.py` HANGS INSTEAD OF FAILING
+
+FOUND WHILE FINISHING D-3454. `python3 scripts/check_tests.py --check` was started and produced NO output for 11
+minutes at 0% CPU in both the rail and its pytest child. Collection was the thing that hung, not a test:
+`pytest --collect-only` printed the header and then nothing.
+
+ISOLATED by collecting all 79 test files one at a time with a 25 s cap: exactly two time out, and both are
+stage-4 modules that call the model AT IMPORT rather than inside a test body:
+
+    tests/test_stage4_d2138.py:96     results = []   then a module-scope loop over TEST_CASES
+    tests/test_stage4_exhaustive.py:157  results = []  then a module-scope loop over TEST_FBS
+
+MEASURED CAUSE, not inferred: the corpus pass (T-380) holds the embedder saturated, and while it does,
+`POST /api/embed` for bge-m3 does not answer inside 25 s. The stage-4 batteries queue behind it, so collection
+takes as long as the engine queue rather than as long as the tests. With the engine idle the same two files
+finish in seconds - which is why every earlier run of this rail was green and nobody had a reason to look.
+
+WHY THIS IS A DEFECT AND NOT JUST SLOWNESS. Three consequences, in order of how much they cost:
+(1) `check_tests.py` has no per-test or per-collection timeout, so a saturated engine turns the rail from FAIL
+    into HANG - and a hang is indistinguishable from a working run to everything upstream of it (the ladder line
+    simply never returns). A rail that cannot say "I did not finish" is not a control.
+(2) A module-scope model call makes IMPORTING the suite a side effect: `--collect-only`, `--co -q`, an IDE's
+    discovery and any tool that greps node ids all pay the full inference bill. Collection must be free.
+(3) The suite's runtime is a function of engine load, so "the suite takes 260 s" (the ladder's own recorded
+    number) is a claim about an idle machine being read as a claim about the code.
+
+NOT FIXED HERE, deliberately: moving the batteries into test functions is a mechanical change to two files that
+assert live stage-4 behaviour, and doing it while the engine is saturated means the change cannot be verified -
+the fix would be committed on the same blind assumption the bug is about. The remedy is: hoist each module-scope
+loop into a test function (or a session fixture marked skip-if-engine-unavailable), and give `check_tests.py` a
+declared collection budget so a saturated engine reads as a NAMED refusal rather than a silence.
+
+MEANWHILE, the honest reading of D-3454's commit: the suite was verified with those two files IGNORED (the rest
+collected and passed), and `check_tests --check` must be re-run after S1.5 releases the engine.

@@ -444,6 +444,19 @@ source_library:
         staleness_days: 365
         why: 'the owner own holding pen. MEASURED 2026-10-16: 1,729 files under 18 topical subfolders, nothing newer than 2026-03. Declared so it reads as a QUEUE WITH A NUMBER instead of an undeclared silence'
         admit_to: books
+        folder_topics:
+          # D-3454: the owner's own arrangement, mapped ONCE onto the materialised vocabulary. Four rows are written
+          # because four are PROVEN: the folder name IS the subtopic it maps to (hustle, psychology), or it is the
+          # owner's own word already recorded in the shipped lane (rhetorics -> rhetoric, social engineering ->
+          # social+engineering+profiling). The other ten folders are NOT written, and that is the point: a topic is
+          # the one thing a machine may not guess (D-3062), so an unmapped folder is REFUSED BY NAME with its file
+          # count and waits for one word. MEASURED 2026-11-12 by the lane's own deriver: these four rows cover 168
+          # of the pen's 206 placeable arrivals; the 38 held back are figure+graphs 27 (esoteric/music-theory PDFs,
+          # NOT the data-visualisation the name suggests), conspiracy 5, blockchain 2, job market 1, pen root 3.
+          hustle: ['DOMAIN 5 Personal Practice', 'hustle']
+          psychology: ['DOMAIN 1 Substrate — Mind, Math, Meaning', 'psychology']
+          rhetorics: ['DOMAIN 1 Substrate — Mind, Math, Meaning', 'rhetoric']
+          social engineering: ['DOMAIN 7 Influence + Power', 'social+engineering+profiling']
         placement_rule: 'same rule as education_inbox (D-3453). MEASURED 2026-11-12 by this lane OWN deriver (dry run, nothing moved): 1,731 files -> 206 PLACEABLE (epub/pdf/mobi whose bytes their own probe proves), 1 REFUSED BY BYTES (a .pdf that does not open: social engineering/The Effect of International NGOs...), 1,524 OUTSIDE THE DECLARATION (jpg 1053, png 235, mp4 103, jpeg 75, webp 14, psd 9, gif 8, svg 3, flv 2, textclipping 2, avif/xlsx/rar 1 each, and txt 17 - .txt is NOT a kind this destination declares, so a reading note stays in the pen and is counted, never guessed into books)'
     undeclared_is_the_class: 'a folder inside a declared root that the declared axis does not name, or a sibling of the declared roots that is neither a root nor a pen, is reported as OUTSIDE THE DECLARATION - the reading does not call it wrong (the declaration simply does not cover it) and it never WALKS a sibling: walking one would be this reading quietly widening its own domain, which is the very defect it reports'
     refusals:

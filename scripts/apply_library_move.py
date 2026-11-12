@@ -47,6 +47,14 @@ import yaml
 
 _POLICY = Path(__file__).resolve().parent.parent / "config" / "ingest_identity_gate.yaml"
 _PROJECT_ROOT = Path(__file__).resolve().parent.parent
+#: BUG-1427: this act is run as `python3 scripts/apply_library_move.py`, so Python puts `scripts/` - not the project
+#: root - on sys.path. Every module import resolves anyway (they are relative), EXCEPT `pipeline.container_integrity`
+#: inside `probe_for()`, which is only reached when a plan names a PEN: the pen lane therefore died with
+#: `ModuleNotFoundError: No module named 'pipeline'` at its first real use, while `--selftest` and every
+#: library-lane run stayed green (they never call it). A bootstrap that only one lane needs is exactly the lane
+#: nobody exercises. Same bootstrap as the deriver, for the same reason.
+if str(_PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(_PROJECT_ROOT))
 
 RC_OK, RC_FAULT, RC_OWNER_OWED = 0, 1, 2
 

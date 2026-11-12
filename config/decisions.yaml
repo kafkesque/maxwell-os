@@ -37129,3 +37129,108 @@ decisions:
     \ \\\n    --domain '<a materialised DOMAIN>' --subtopic '<the owner spelling>' --owner-word '<owner word>' --why '<why>' --dry-run\npython3 scripts/apply_library_move.py --plan governance/LIBRARY_MOVE_PLAN_<stamp>.json\
     \        # CHECK, writes nothing\npython3 scripts/apply_library_move.py --plan governance/LIBRARY_MOVE_PLAN_<stamp>.json --apply\na pen refusal is proved by the act's own CHECK line: REFUSED [pen_*]\
     \ <source> <detail>, never a silent skip.\nthe gate and the act must agree on the vocabulary: `declared_refusals()` raises unless REFUSALS == move_lane.refusals.\n"
+- id: D-3454
+  date: '2026-11-12'
+  state: ACTIVE
+  category: A PEN TOPIC IS DECLARED ONCE PER FOLDER, AND AN ARRIVAL THE CORPUS ALREADY HOLDS IS NEVER A PLACEMENT
+  bugs:
+  - BUG-1427
+  related:
+  - BUG-780
+  - BUG-1403
+  - D-3045
+  - D-3049
+  - D-3051
+  - D-3062
+  - D-3450
+  - D-3453
+  files:
+  - config/ingest_identity_gate.yaml
+  - governance/evidence/derive_library_move_plan.py
+  - scripts/apply_library_move.py
+  - tests/test_pen_never_places_a_work_the_corpus_holds.py
+  - governance/LIBRARY_MOVE_PLAN_20261112T201946.json
+  - governance/evidence/LIBRARY_MOVE_APPLIED_20261112T202452Z.jsonl
+  - governance/r5_reviews.jsonl
+  title: A PEN TOPIC IS DECLARED ONCE PER FOLDER, AND AN ARRIVAL THE CORPUS ALREADY HOLDS IS NEVER A PLACEMENT
+  decision: 'PART 1 - THE TOPIC, DECLARED ONCE PER FOLDER. Content classification was measured before anything was built
+
+    (1,493 labelled works, labels = the owner''s own arrangement, bge-m3 leave-one-out centroids): one 1,800-char
+
+    sample gives domain 61.0% / subtopic 20.9% top-1; six pooled 1,200-char chunks give 72.1% / 62.2%; at >=95%
+
+    precision it covers 5.5% of works (domain) and 4.7% (subtopic). A placer built on that is SLOP WITH A
+
+    CONFIDENCE NUMBER STAPLED TO IT, so content classification is REFUSED as a decider (D-3062). What the same
+
+    measurement showed is that the pen''s own folders ARE the owner''s classification, so the missing link is a
+
+    MAPPING, declared once: `source_library.placement.pens.<id>.folder_topics: {folder: [DOMAIN, subtopic]}`.
+
+    A mapped DOMAIN must be materialised and a mapped subtopic must already exist under it (`_corpus_subtopics`),
+
+    so the ontology cannot be widened by a config entry. An unmapped folder is REFUSED BY NAME with its file
+
+    count (`pen_folder_names_no_topic`), never guessed. A file sitting AT the pen root keys on its OWN NAME,
+
+    because a flat queue like education/inbox is named file by file.
+
+    ONLY FOUR ROWS ARE WRITTEN, and that is the rule working: `hustle`, `psychology`, `rhetorics`,
+
+    `social engineering` are the four whose folder name IS the subtopic or whose mapping the owner already had
+
+    recorded in D-3453. They cover 168 of the pen''s 206 placeable arrivals (82%). The remaining ten folders (38
+
+    placeable) are NAMED with counts and wait for one word each - above all `figure+graphs`, whose 27 PDFs are
+
+    esoteric/music-theory material, NOT the data-visualisation the name suggests.
+
+    PART 2 - AN ARRIVAL THE CORPUS ALREADY HOLDS IS NEVER A PLACEMENT. `admitted_bytes` stops a byte-identical
+
+    twin (D-3092/BUG-921), but a byte index can only see the SAME bytes. MEASURED on education/inbox (17 files):
+
+    5 are already read, of which 2 are byte-identical and 3 were RE-DOWNLOADED with different bytes - and those
+
+    three would have been converted a second time into a twin (BUG-780) with their own chunk set. The pen lane now
+
+    asks the door''s question before the owner''s, with the door''s own key (`scripts.plan_admission.key_of` and
+
+    `corpus_index`, imported and never re-spelled - one comparison key, C12/D-3045), reported as
+
+    `the_work_is_already_held_by_the_corpus` rather than a silent skip. Because the question is asked FIRST a held
+
+    arrival needs NO topic: there is nothing left to name.
+
+    The same read found the defect one step earlier: TWO ARRIVALS THAT COMPOSE ONE TARGET. The composition is
+
+    `kind/DOMAIN/subtopic/<name>` and the pen''s own nesting (measured: placeable files at depth 1-5) has no
+
+    declared place in it, so two paths flatten onto one name - MEASURED 2026-11-12: 2 pairs. The act would have
+
+    refused the second row MID-BATCH (`target_already_exists`), leaving a batch that says it ran and did 164 of
+
+    166: the partial-batch class, discovered by the operator instead of the plan. Both are now held as
+
+    `two_arrivals_compose_one_target`, naming the other arrival so the owner says which one is the work.
+
+    WHAT ACTUALLY RAN. 164 rows applied, 0 refused, one receipt (156 hustle, 5 social engineering, 1 psychology,
+
+    plus the root and remainder); 5 held by the door''s key; 2 held as composed-target collisions; 38 refused by
+
+    name for a topic; 1 refused by bytes; 1,524 outside the declaration (images, and .txt is not a kind `books`
+
+    declares). BUG-1427 found by running the lane: `python3 scripts/apply_library_move.py` could not import
+
+    `pipeline` at all, because `probe_for()` is the one LATE import in a script that never bootstraps the project
+
+    root, so the pen lane had never executed through its own documented CLI while --selftest read 21/21 green.
+
+    CONTROLS: tests/test_pen_never_places_a_work_the_corpus_holds.py (7). R5: APPROVE on the deriver
+
+    (f2955c586db08b16) and the mover (2b55ebfbd779f44d).
+
+    THIS DECIDES NO ADMISSION. The move places bytes in the LIBRARY; the corpus still requires the owner''s
+
+    admission word (D-3051). Nothing here converts a book.
+
+    '

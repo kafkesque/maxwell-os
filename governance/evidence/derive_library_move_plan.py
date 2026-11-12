@@ -259,10 +259,20 @@ def derive_pen(doc: dict[str, Any], pen_id: str, domain: str, subtopic: str) -> 
     if not pen_root.is_dir():
         raise DeriveError(f"FATAL: the declared pen {pen_id!r} does not resolve ({pen_root})")
     from pipeline.container_integrity import is_readable, probes_from
+
+    #: THE DOOR'S OWN KEY AND INDEX, imported and never re-spelled (C12/D-3045): the question "does the corpus already
+    #: hold this WORK" has exactly one answer in this repository and it is `scripts/plan_admission.key_of`.
+    from scripts.plan_admission import corpus_index, key_of
+    corpus_home = str(((doc.get("source_library") or {}).get("arrangement") or {}).get("corpus_home") or "")
+    if not corpus_home:
+        raise DeriveError("FATAL: source_library.arrangement.corpus_home is not declared - the pen lane cannot ask "
+                          "whether an arrival is already held without naming the tree that would hold it")
+    held_index = corpus_index(_PROJECT_ROOT / corpus_home)
     block = ((doc.get("source_library") or {}).get("admission") or {}).get("container_integrity") or {}
     probes = {k.lower().lstrip("."): v for k, v in probes_from({"container_integrity": block}, DeriveError).items()}
     rows: list[dict[str, Any]] = []
     settled: list[dict[str, Any]] = []
+    seen_targets: dict[Path, Path] = {}
     refused: list[dict[str, Any]] = []
     outside: list[dict[str, str]] = []
     for path in sorted(pen_root.rglob("*")):
@@ -278,27 +288,64 @@ def derive_pen(doc: dict[str, Any], pen_id: str, domain: str, subtopic: str) -> 
                             "why": f"the declared probe for .{kind} does not open these bytes - the suffix is not "
                                    f"corroborated, so this file is NOT placed on its name (D-3045/D-3453)"})
             continue
+        #: AN ARRIVAL THE CORPUS ALREADY HOLDS IS NEVER A PLACEMENT (owner word 2026-11-12: "would it not be more
+        #: logically straightforward to prevent conversion for books that are already converted"). A pen is a queue
+        #: of ARRIVALS, and an arrival is often a SECOND COPY of a work the pipeline already read. MEASURED
+        #: 2026-11-12 on education/inbox: 5 of its 17 files are already held - 2 byte-identical (the byte index
+        #: sees those) and 3 RE-DOWNLOADED with different bytes, which no byte index can ever see and which would
+        #: otherwise be converted a second time into a twin (BUG-780) with its own chunk set. The question is the
+        #: DOOR's, asked with the door's own key, and the answer is REPORTED as a settled row: this lane keeps no
+        #: identity of its own and decides no name (D-3045).
+        held_key = key_of(path.stem)
+        if held_key in held_index:
+            settled.append({"source": str(path), "target": held_index[held_key][0],
+                            "bytes": path.stat().st_size, "sha256": _sha256(path),
+                            "class": "the_work_is_already_held_by_the_corpus",
+                            "why": "the door's own comparison key already resolves in the corpus home, so this "
+                                   "arrival is a second copy of a work the pipeline HAS - placing it would put "
+                                   "one work under two paths and converting it would mint a twin; the "
+                                   "duplication reading is its route, not this lane"})
+            continue
         #: The topic is the pen FOLDER's declaration when the pen declares one, and the batch topic
         #: otherwise. An unmapped folder with no batch topic is NAMED, never guessed: a guess here would place a
         #: work in a domain nobody chose (D-3062), which is the one mistake a placement may not make.
         row_domain, row_subtopic = domain, subtopic
         why_topic = "the topic the owner named for this batch"
         if folder_topics:
+            #: The key is the first path component inside the pen, or - for a file sitting AT the pen root, which a
+            #: queue like `education/inbox` is made of - the file's OWN NAME. One mechanism, two spellings of
+            #: "where the owner already said what this is": a folder he arranged, or a file he named.
             rel = path.relative_to(pen_root).parts
-            folder = rel[0] if len(rel) > 1 else ""
+            folder = rel[0] if len(rel) > 1 else path.name
             if folder in folder_topics:
                 row_domain, row_subtopic = str(folder_topics[folder][0]), str(folder_topics[folder][1])
                 why_topic = (f"the pen folder {folder!r} declares this topic "
                              f"(config#source_library.placement.pens.{pen_id}.folder_topics)")
             elif not (domain and subtopic):
                 refused.append({"source": str(path), "class": "pen_folder_names_no_topic",
-                                "why": f"the file sits in {folder or 'the pen ROOT'!r}, which "
+                                "why": f"{folder!r} sits in the pen and "
                                        f"{pen_id}.folder_topics does not map, and no batch topic was named - an "
                                        f"unmapped folder is NAMED here, never guessed (D-3062)"})
                 continue
         target = destination / kind / row_domain / row_subtopic / path.name
         size = path.stat().st_size
         digest = _sha256(path)
+        #: TWO ARRIVALS THAT COMPOSE ONE TARGET (MEASURED 2026-11-12 on the real pen: 2 pairs - the same PDF under
+        #: `social engineering/` and under `social engineering/military industrial complex/`, and again under
+        #: `climatechange/`). The composition is `kind/DOMAIN/subtopic/<name>` and the pen's own nesting has no
+        #: declared place in it, so two paths can legitimately flatten onto one name. The act would refuse the
+        #: second row MID-BATCH (`target_already_exists`), leaving a batch that says it ran and did 164 of 166 -
+        #: the partial-batch class, discovered by the operator instead of the plan. Naming it here is the plan
+        #: doing its own arithmetic.
+        first_for_target = seen_targets.get(target)
+        if first_for_target is not None:
+            settled.append({
+                "source": str(path), "target": str(target), "bytes": size, "sha256": digest,
+                "class": "two_arrivals_compose_one_target",
+                "why": f"this arrival composes the SAME target as {first_for_target.name!r}, which sits at "
+                       f"{first_for_target.parent.relative_to(pen_root)} - one of the two would be refused "
+                       f"mid-batch, so BOTH are held here and the OWNER says which one is the work"})
+            continue
         if target.exists():
             same = target.is_file() and target.stat().st_size == size and _sha256(target) == digest
             settled.append({
@@ -308,6 +355,7 @@ def derive_pen(doc: dict[str, Any], pen_id: str, domain: str, subtopic: str) -> 
                         "the duplication reading is its route, not this one" if same else
                         "the destination holds DIFFERENT bytes under this name: an OWNER word, never a placement")})
             continue
+        seen_targets[target] = path
         rows.append({"source": str(path), "target": str(target), "bytes": size, "sha256": digest,
                      "topic": {"domain": row_domain, "subtopic": row_subtopic},
                      "why": f"a declared pen arrival whose BYTES its own probe proves: .{kind} -> {admit_to}/"

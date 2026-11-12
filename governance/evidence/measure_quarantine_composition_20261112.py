@@ -151,7 +151,7 @@ def main() -> int:
           f"({sum(len(v) for v in repeated.values())} files)")
     print(f"  bytes held by REPEATED attempts beyond the first     {repeat_bytes / 2**30:.2f} GiB")
     print("\n  worst repeat offenders (one row per digest):")
-    for digest, group in sorted(repeated.items(), key=lambda kv: -kv[1][0]["bytes"] * len(kv[1]))[:6]:
+    for _digest, group in sorted(repeated.items(), key=lambda kv: -kv[1][0]["bytes"] * len(kv[1]))[:6]:
         print(f"    x{len(group):2d}  {group[0]['bytes'] / 2**20:8.1f} MiB  "
               f"{group[0]['quarantine_path'].split('/', 1)[1][:78]}")
 

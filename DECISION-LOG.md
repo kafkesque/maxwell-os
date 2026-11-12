@@ -13,9 +13,9 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1544 decisions (census stamp 8aad7d51b01203c6, 2026-11-11) · 1253 bugs (310 open / 941 closed / 2 held; highest OPEN = BUG-1410) · 74 open tasks (MUST 12 / SHOULD 56 / WORTH 6; OWNER-moved 0, pipeline-moved 74; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1545 decisions (census stamp a30fd0edf6314c6a, 2026-11-12) · 1253 bugs (310 open / 941 closed / 2 held; highest OPEN = BUG-1410) · 77 open tasks (MUST 13 / SHOULD 58 / WORTH 6; OWNER-moved 0, pipeline-moved 77; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1544 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 808 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1544, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1545 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 809 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1545, D-2987/BUG-765)
 >
 > Open BUGS by severity (population = the census's 310 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 74 · 🟨 MED 172 · 🟩 LOW 49 · UNLABELLED 0 (BUG-757) of 310 open.
 >
@@ -24,7 +24,7 @@
 > | id | pri | what YOU decide | the gate |
 > |---|---|---|---|
 >
-> **PIPELINE LANE (74) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
+> **PIPELINE LANE (77) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
 >
 > | id | pri | state | task | evidence |
 > |---|---|---|---|---|
@@ -41,7 +41,7 @@
 > | T-375 | 🔴 MUST | 🔴 open | THE CORPUS PASS, SIZED IN BYTES - 1,096 distinct library works are converted by nothing on this host, and the  | MEASURED 2026-11-11 by the FIRST live run of scripts/measure_corpus_identity.py: library 1 |
 > | T-376 | 🔴 MUST | 🔴 open | STOP THE BLEED AT THE WRITER - the write_guard must not copy a pre-state whose bytes git already holds, becaus | MEASURED 2026-11-11, by the rotation's own receipts: `governance/evidence/reclaim_audit_20 |
 >
-> _the face is a VIEW: 12 of 74 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 77 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 >
 > **STANDING RULES — in effect, never close (1):**
 >
@@ -12715,3 +12715,64 @@ that guarantees the largest writer in the tree is read by a different model fami
 T-221's scope must widen from **one file** to **every deep-tier module**: the cap binds by size, and nothing in the
 tree enumerates which modules are past it. The next writer to cross 100,000 will discover it the way this one did —
 at commit time, after the work.
+## D-3449 — THE QUARANTINE IS 97% A COPY OF A COPY
+
+**Date:** 2026-11-12 · **State:** ACTIVE · **Bugs:** BUG-1410 · **Related:** D-3406, D-3444, D-3445, D-3013, BUG-1402, BUG-1407, D-3447
+
+> A copy whose holder is the source library is not a sole copy, not a git duplex, and not a citation. It is a fifth
+> reading, and the tree had declared only four.
+
+### What was measured
+
+The whole home, not a sample — `governance/evidence/measure_quarantine_composition_20261112.py`, read-only, 10 s, receipt
+`governance/evidence/QUARANTINE_CENSUS_20261112.json`. The library was indexed **by size first** (2,798 files over
+the two declared roots), so a digest is spent only where a byte-length match is possible; every quarantined file was
+digested anyway, because the second question cannot be answered by a name.
+
+| reading | files | bytes |
+|---|---|---|
+| quarantine total | 406 | **7.14 GiB** |
+| byte-identical to a file a declared source root holds **today** | 384 | **6.66 GiB** |
+| no library twin — **four distinct works** | 22 | 0.49 GiB |
+| distinct digests | 223 | — |
+| digests quarantined **more than once** | 102 (285 files) | 3.58 GiB beyond the first copy |
+| **the whole home, reduced** | **4** | **203.2 MiB** |
+
+`53481411-De-Re-Metallica-1556-Agricola.pdf` is quarantined **ten times** — the same work that the first `--limit 5`
+tranche **admitted** on 2026-11-12, once the probe was fixed (D-3447). Ten copies of one book are the receipt of the
+old probe, not of ten books.
+
+### The class
+
+The tree declares exactly four readings: REGENERABLE, GIT_DUPLEX, SOLE_COPY, CITED. This record declares a fifth:
+
+- **LIBRARY_DUPLEX** — redundant because a declared source root, **or another attempt in the same home**, holds
+  *these bytes*; established by **digest**, and by nothing weaker (BUG-1402: presence is not identity).
+- Keep-rule follows from the reading, not from a count of days: **one attempt per digest**, and a file with a
+  library twin is surplus in full.
+
+### Why the other four cannot be stretched
+
+| class | why it fails here |
+|---|---|
+| `GIT_DUPLEX` | licensed by git holding *these bytes*; this tree is gitignored (`.gitignore:77`) |
+| `SOLE_COPY` | misdescribes 97.2% of the population — and invites an owner word for bytes the tree holds twice |
+| `CITED` | every quarantined path **is** named by the receipt that moved it → the whole home becomes untouchable by construction (the degeneracy `retention.yaml` already refused for `MUTATION_JOURNAL.jsonl`) |
+| `REGENERABLE` | a conversion is not a pure function that runs in seconds |
+
+### Why the config entry waits for the route
+
+`reclaim_audit.classify()` returns `ROUTE_OWNER` for any route string it was not taught. Declaring the home in
+`config/retention.yaml#homes` **before** the reading exists would print:
+
+> OWNER WORD REQUIRED (sole copy): 7.14 GiB
+
+over bytes that are provably not sole copies. A label that lies is worse than a silence that is admitted — so the
+home, the class, the reading, and the file's own "exactly four readings" sentence land in **one act** (T-379), which
+cannot half-land.
+
+### What this record does not do
+
+It deletes nothing, spends no owner word, and changes no config. It stops at the class. **T-379** carries the act,
+with a four-steps gate and controls in both directions: a library twin is proposed, a sole copy never is, the newest
+attempt per digest is kept, and a quarantined `.md` is sole copy by declaration and never touched.

@@ -320,7 +320,7 @@ closure that no header event records (BUG-481). They stay counted OPEN - the hea
 | BUG-1406 | (MED, OPEN 2026-11-11) — THE MISSION WORKLIST IS STATED IN TWO UNITS THAT DIFFER BY TEN, and the operative one is the DOOR's, not the byte | 1 |
 | BUG-1407 | (LOW, OPEN 2026-11-11) — FIVE KEEP/AGE PARAMETERS IN config/retention.yaml ARE READ BY NOTHING, so the regenerable proposal applies no age | 1 |
 | BUG-1408 | (MED, OPEN 2026-11-11) — 160 OF THE DOOR'S 185 NAME-DEFECT ROWS CANNOT BE NAMED BY THE ONLY NAMING INSTRUMENT, AND THE 25 THAT CAN HAVE NO | 1 |
-| BUG-1410 | (MED, OPEN 2026-11-12) — 7.1 GiB SITS IN `knowledge pipeline/admission_quarantine`, WHICH NO DECLARED RETENTION HOME COVERS | 1 |
+| BUG-1410 | (MED, OPEN 2026-11-12) — 7.1 GiB SITS IN `knowledge pipeline/admission_quarantine`, WHICH NO DECLARED RETENTION HOME COVERS | 2 |
 
 **HELD 2** id(s) the owner has DECIDED not to work now. They are
 not repaired and not hidden: they leave `open` so the burndown means what it says, and they

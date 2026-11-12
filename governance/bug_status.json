@@ -3185,10 +3185,14 @@
     {
       "id": "BUG-1410",
       "title": "(MED, OPEN 2026-11-12) \u2014 7.1 GiB SITS IN `knowledge pipeline/admission_quarantine`, WHICH NO DECLARED RETENTION HOME COVERS",
-      "events": 1,
+      "events": 2,
       "artifacts": [
         "config/retention.yaml",
-        "scripts/reclaim_audit.py"
+        "governance/evidence/QUARANTINE_CENSUS_20261112.json",
+        "retention.yaml",
+        "safe_delete.py",
+        "scripts/reclaim_audit.py",
+        "temp/measure_1410.py"
       ]
     }
   ],

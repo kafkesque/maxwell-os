@@ -1,6 +1,6 @@
 schema_version: '1'
 authority: D-2981
-updated: '2026-11-11'
+updated: '2026-11-12'
 tasks:
 - id: T-1
   priority: MUST
@@ -4890,3 +4890,70 @@ tasks:
     STILL makes one - a control that only forbids would also pass if the writer stopped copying altogether, which is the crash-safety regression this act must not cause. (4) Re-run `python3 scripts/reclaim_audit.py`
     after a sitting of normal writes and confirm the git_duplex class does not grow; that reading, not the code, is what closes this row.'
   no_command_reason: instrument_missing
+- id: T-379
+  priority: SHOULD
+  state: open
+  mover: pipeline
+  title: THE QUARANTINE'S ROUTE - the fifth retention reading, landed in ONE act with the home it describes, because 6.94 of 7.14 GiB is a copy of a copy and no declared class in the tree can say so without
+    lying
+  source: BUG-1410; D-3449; D-3406; D-3445; BUG-1402; config/retention.yaml
+  why: 'MEASURED 2026-11-12 over the whole home (`governance/evidence/measure_quarantine_composition_20261112.py`, receipt `governance/evidence/QUARANTINE_CENSUS_20261112.json`): 406 files / 7.14 GiB across
+    21 run stamps, of which 384 files / 6.66 GiB are byte-identical to a file a declared source root holds TODAY and 102 of 223 distinct digests are quarantined more than once (285 files, 3.58 GiB beyond
+    the first copy). The home reduces to 4 files / 203.2 MiB. `config/retention.yaml#homes` does not name it, so `scripts/reclaim_audit.py` cannot walk it, and the sanctioned door cannot help: `pipeline/safe_delete.py`
+    licenses a deletion without a vault copy only when git holds THESE BYTES, and this tree is gitignored - so every row would take an owner word AND a vault copy, which is 7 GiB copied to free 7 GiB. D-3449
+    declares the class (LIBRARY_DUPLEX); this row is the instrument, and it may not half-land: a home declared before the route exists is classified `ROUTE_OWNER` and printed as "sole copy".'
+  evidence: 'MEASURED, the census above; plus the applier''s own origin for the class: `apply_admission.quarantine_copy` MOVES the corpus-side container and artefact of a row that did not become a work,
+    and a re-run over the same work quarantines AGAIN - `53481411-De-Re-Metallica-1556-Agricola.pdf` stands at x10 and the same work was admitted on 2026-11-12 once the probe was fixed (D-3447). The markdown
+    class `config/retention.yaml` must protect is measured at ZERO today, which is why it is declared rather than discovered.'
+  gate: 'FOUR STEPS. (1) Teach `scripts/reclaim_audit.py` the reading: a SIZE-prefiltered digest test against the declared source roots (never a name, never a size alone - BUG-1402), plus a sibling test
+    for a digest repeated inside the home; the holder is recorded on the row. (2) In the SAME act, declare the home and the class in `config/retention.yaml` and amend that file''s own "there are exactly
+    four such readings" sentence, because a file whose prose counts four while its body declares five is drift. (3) Controls in BOTH directions: a file with a library twin IS proposed; a file with no twin
+    is NEVER proposed; the newest attempt per digest is KEPT (the ordering key is the run stamp in the entry, not the file''s own name); and a quarantined `.md` is sole copy by declaration and never touched
+    - a control that only forbids would also pass if the reading proposed nothing. (4) Re-run `python3 scripts/reclaim_audit.py` and confirm the home reports 4 files / 203.2 MiB sole and 0 automatic deletions.
+    The act that then removes the surplus is `scripts/apply_reclaim.py`''s, after its own receipted step - this row ends at a proposal that can be audited, never at a deletion.'
+- id: T-378
+  priority: SHOULD
+  state: open
+  mover: pipeline
+  title: EVERY DEEP-TIER MODULE PAST THE SOURCE CAP, NAMED BEFORE THE NEXT EDIT - T-221's remedy was scoped to ONE file, and two modules are already past the cap while thirteen more sit within 20,000 chars
+    of it
+  source: D-3448; T-221; BUG-746; config/r5_review_gate.yaml#tiers.deep.max_source_chars
+  why: 'MEASURED 2026-11-12, in one directory listing: `pipeline/stage4_merge.py` is 152,966 chars and `pipeline/stage6_commit.py` is 100,687, against a deep-tier cap of 100,000; thirteen further modules
+    sit in the 80,000-100,000 band (`scripts/hardware_calibrate.py` 99,957, `pipeline/subagent_fanout.py` 99,663, `scripts/check_free_tier_delegate.py` 99,595, `scripts/lib/write_guard.py` 96,644, `scripts/research_ref.py`
+    95,387, `scripts/gov_sync.py` 94,021, `scripts/measure_subagent_loop.py` 93,861, `scripts/apply_admission.py` 92,645, `scripts/run_ladder.py` 92,555, `pipeline/delegation_economy.py` 92,389, `scripts/resolve_route.py`
+    91,107, `pipeline/retrieve.py` 85,315, `scripts/goose_profile.py` 81,235). T-221 closed on ONE file and its sentence was a RULE; D-3448 proved the scope was wrong by being blocked for 17 days on a file
+    the rule had never enumerated. Nothing in the tree can answer "which module will stop me next", so each crossing is discovered at COMMIT time - after the work is spent, which is the only failure mode
+    here that costs actual effort.'
+  evidence: 'MEASURED 2026-11-12 by `for f in scripts/*.py pipeline/*.py scripts/lib/*.py; do wc -c` (2 past the cap, 13 in the 80k-100k band, listed above). The rail''s own refusal names the class: `scripts/check_r5_verdicts.py::certify()`
+    returns `oversized` BEFORE it looks at any draw, so an oversized module is MECHANICAL and UNEXEMPTABLE - it cannot carry a verdict at any budget, which is why `scripts/apply_admission.py` at 152,894
+    bytes was un-reviewable and therefore un-committable until D-3448 split it.'
+  gate: 'ONE READING, ONE INSTRUMENT, AND NO SPLIT ORDERED BY THIS ROW. (1) A command that prints every module the deep tier would be asked to review over the declared cap, with the headroom in bytes and
+    the declaring key read from `config/r5_review_gate.yaml` rather than restated (C12), so the debt is known BEFORE an edit rather than at the rail. (2) Its output is recorded once as evidence, so the
+    next session inherits a number instead of a surprise. (3) Wiring it into `scripts/run_ladder.py` is a SEPARATE, optional step and is deliberately NOT part of this row: a check that fails a scan for
+    a debt nobody is about to pay turns the ladder red for a condition that harms nothing until the next edit. (4) No module is split by this row: a split is its own sitting with its own controls and its
+    own R5 verdict (D-3448''s shape), because a split performed to satisfy a counter is a refactor a reviewer cannot tell from a regression.'
+  no_command_reason: instrument_missing
+- id: T-377
+  priority: MUST
+  state: open
+  mover: pipeline
+  title: THE RENAME LANE HAS AN ACCEPTED ROW SET AND NO ACT - build scripts/apply_source_rename.py on the reclaim lane's shape, because a published plan with eligible rows cannot move without it and T-176
+    cannot say so on its own face
+  source: BUG-1408; T-176; D-3445; scripts/plan_source_rename.py; config/ingest_identity_gate.yaml#source_library
+  why: 'MEASURED 2026-11-11 (BUG-1408): the door refuses its whole name-defect class as `refused_name_repair_first`, the disposition word was GIVEN on 2026-10-17 and the plan is PUBLISHED, and yet NOTHING
+    can be renamed, because `scripts/plan_source_rename.py` is READ-ONLY by its own sealed control (`a_bare_run_writes_NOTHING_and_only_--plan_writes_the_plan`) and no applier exists. This is the exact
+    shape D-3445 closed for the reclaim lane - a recommender with no act - and it is what makes T-176 read as a task that is merely unfinished instead of one whose instrument is missing. THE DISCLOSURE
+    HAS NO HOME ON T-176: that row cannot carry `no_command_reason: instrument_missing`, because `scripts/task_register.py` allows only `gate` and `title` to be amended (NARROW_CELLS) and refuses any other
+    cell as a REWRITE (C16) - MEASURED, three refusals. So the missing instrument is disclosed HERE, on a row born with the fact, and T-176 keeps its own sentence.'
+  evidence: 'MEASURED 2026-11-11 by `temp/measure_185_deadlock.py` (read-only, 25 receipt files / 967 cache keys / 567 receipt names): of the door''s 185 name-defect rows the CURRENT plan (`governance/SOURCE_RENAME_PLAN_20261017.json`,
+    39 eligible / 1,217 refusals) can name 25 and refuses 160; 0 of the 185 are cache-coupled, so the 160 are refused for a METADATA reason and never for a reference. The plan also records its refusals
+    as COUNTS with no row labels (`{"no_metadata_in_a_declared_source": 159, ...}`), so a plan whose purpose is to be applied cannot be audited row by row. And the third absence: `scripts/apply_source_rename.py`
+    does not exist.'
+  gate: 'FOUR STEPS, and the first is a reading. (1) Derive the plan TODAY and diff it against the accepted set: an applier must refuse a plan older than its own derivation, so a rename is never applied
+    on a stale reading of the library (the same discipline BUG-931 forced on the admission door). (2) Build the ACT: it consumes the plan''s own rows ONLY, renames nothing it was not handed, keeps the plan''s
+    derived name, its metadata source and its bytes in the receipt, and writes ONE receipt per batch (D-3445''s shape - recommender can never be the executor, D-3406/ D-3013). (3) Controls in BOTH directions:
+    a row the plan names IS renamed; a row the plan refuses BY NAME is refused BY NAME (never silently skipped); a proposed name that collides with an existing file is not used (`proposed_name_already_exists`);
+    and a row that any ingest receipt names is never touched (BUG-800''s measured cascade, which is a RECEIPT test and not a cache test).   shape. (4) The measurement that closes the row is the plan reader''s
+    OWN output, re-run after the act: `python3 scripts/plan_source_rename.py` - the renamed rows leave the ELIGIBLE class,  their names resolve from their own metadata, and the door''s `refused_name_repair_first`
+    count falls by exactly the number of rows renamed. NO disposition word is needed for any of this: it was given 2026-10-17 and this row builds the instrument it named. What that word does NOT cover,
+    and what this row may not do, is the TEXT-derived metadata source - that is a policy extension and needs its own decision (BUG-1408 remedy 1).'

@@ -1,15 +1,15 @@
 {
   "schema_version": "1.0",
   "source_path": "config/decisions.yaml",
-  "source_sha256": "29027ce6f3c22cc86fe22a79bf27a3d50caa7fe608e343cb19148a7cc6908b88",
+  "source_sha256": "8a5270cfe18d7f5471510dbc1a119e4eca7ecc86cb6c715453198ff3bbca2406",
   "written_by": "scripts/recompute_decision_summary.py",
-  "decisions_sha256_16": "8aad7d51b01203c6",
-  "total_decisions": 1544,
+  "decisions_sha256_16": "a30fd0edf6314c6a",
+  "total_decisions": 1545,
   "summary": {
-    "total": 1544,
+    "total": 1545,
     "proposed": 26,
     "draft": 1,
-    "active": 808,
+    "active": 809,
     "stale": 0,
     "superseded": 24,
     "archived": 8,
@@ -23,6 +23,7 @@
     "abandoned": 0,
     "by_category": {
       "A BATCH REPORTS WHAT IT DID, AND A TRANCHE COUNTS WORK — the applier's verdict and its unit are both declared (BUG-923/BUG-924)": 1,
+      "A COPY OF A COPY IS NOT EVIDENCE / THE FIFTH READING — a quarantined container whose bytes a DECLARED SOURCE ROOT still holds is redundant by CONTENT, and the tree declared only four such readings (BUG-1410)": 1,
       "A MODULE THAT CANNOT BE REVIEWED CANNOT BE COMMITTED / T-221 IS A RULE, NOT A FILE (BUG-1409, D-3447)": 1,
       "A NARROW, DECLARED, EXPIRING FREE-TIER EXCEPTION — the owner buys speed with prose, never with verification or a governance write": 1,
       "A QUARANTINE THAT DROPS THE FOLDER DESTROYS THE EVIDENCE IT EXISTS TO KEEP — the safety net may never replace a byte-source (BUG-936)": 1,

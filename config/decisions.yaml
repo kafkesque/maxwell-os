@@ -36632,3 +36632,55 @@ decisions:
   - scripts/apply_admission.py
   - scripts/lib/admission_receipts.py
   - scripts/lib/apply_admission_selftest.py
+- id: D-3449
+  date: '2026-11-12'
+  state: ACTIVE
+  category: A COPY OF A COPY IS NOT EVIDENCE / THE FIFTH READING — a quarantined container whose bytes a DECLARED SOURCE ROOT still holds is redundant by CONTENT, and the tree declared only four such readings
+    (BUG-1410)
+  title: THE QUARANTINE IS 97% A COPY OF A COPY - so its class is the fifth retention reading, not a sole-copy decision; the home lands in config/retention.yaml in the SAME act as the route that can honour
+    it, because a home declared first is printed as "sole copy" by the audit and a label that lies is worse than a silence that is admitted
+  decision: 'ONE READING, ONE CLASS, ONE ACT, in that order - and it is the answer to BUG-1410''s own question, which was whether the quarantined bytes are a COPY or a TRACE. (1) WHAT WAS MEASURED, over
+    the whole home rather than a sample (governance/evidence/measure_quarantine_composition_20261112.py, 10 s, receipts in governance/evidence/QUARANTINE_CENSUS_20261112.json): 21 run stamps, 406 files,
+    7.14 GiB; the library indexed BY SIZE first so a digest is spent only where a byte-length match is possible; every quarantined file digested anyway (the second question cannot be answered by a name).
+    Result: 384 files / 6.66 GiB are byte-identical to a file a declared source root holds TODAY; 22 files / 0.49 GiB have no library twin and are FOUR distinct works; 102 of the 223 distinct digests are
+    quarantined more than once (285 files, 3.58 GiB beyond the first copy - De-Re-Metallica x10, the same work admitted on 2026-11-12 once the probe was fixed). The home therefore reduces to 4 files / 203.2
+    MiB, and 6.94 GiB is redundant by CONTENT. (2) THE CLASS. The tree declares exactly four readings (REGENERABLE / GIT_DUPLEX / SOLE_COPY / CITED). A copy whose holder is the SOURCE LIBRARY is none of
+    them, and neither is a copy whose holder is a SIBLING ATTEMPT of the same digest. This record declares ONE further reading - LIBRARY_DUPLEX: redundant because a declared source root, or another attempt
+    in the same home, holds THESE BYTES, established by digest and by nothing weaker (BUG-1402: presence is not identity, and a name is never a byte). The keep-rule follows from the reading and not from
+    a count of days: keep ONE attempt per digest; a file with a library twin is surplus in full. (3) THE ACT, AND WHY THE CONFIG ENTRY WAITS FOR IT. `scripts/reclaim_audit.py::classify()` returns ROUTE_OWNER
+    for every route string it was not taught, so declaring the home in `config/retention.yaml#homes` BEFORE the reading exists would print "OWNER WORD REQUIRED (sole copy): 7.14 GiB" over bytes that are
+    provably not sole copies. That is a false label in the one register the owner reads to decide what may leave, so the home, the class, the reading and the four-readings sentence in the same file''s own
+    prose all land in ONE act (T-379), which cannot half-land.'
+  rationale: 'WHY THE FOUR EXISTING CLASSES CANNOT BE STRETCHED, AND WHY THIS IS NOT AN OWNER DECISION. GIT_DUPLEX is the only rotation the lane performs, and it is licensed by git holding THESE BYTES;
+    this tree is gitignored (.gitignore:77), so the same rows would take the owner-word path in `safe_delete.py` AND a vault copy - 7 GiB copied to free 7 GiB, the exact shape D-3444 refused for the vault
+    one class over. SOLE_COPY would be a misdescription of 97.2% of the population, and a misdescribed sole copy is worse than an undeclared home: it invites an owner word for bytes the tree already holds
+    twice. CITED cannot apply either, and the reason is measurable: every quarantined path IS named by the receipt that moved it, so a citation test would mark the whole home untouchable by construction
+    - the same degeneracy config/retention.yaml already refused for governance/MUTATION_JOURNAL.jsonl (a ledger that names every artefact it creates makes none of them evidence). What remains is therefore
+    a READING, not a judgement: the holder is named, by digest, and the proof is the same four-facts discipline the deletion door uses, pointed at the library instead of at git. WHY NOW AND NOT LATER: the
+    home is not a disk emergency (184 GiB free against a 15 GiB declared floor) but it grows at exactly the rate of the door''s refusals, and D-3447 has just reopened 45 genuine scans to be re-attempted
+    once each - so the class refills precisely as the corpus grows. The cost of ordering it now is one reading and one route; the cost of ordering it later is the same reading, plus every byte written between
+    now and then.'
+  consequence: 'ON THE AUDIT: `scripts/reclaim_audit.py` gains the LIBRARY_DUPLEX reading (a size-prefiltered digest test over the declared source roots, plus a sibling test inside the home) and reports
+    the home for the first time, with the automatic class at 0 by construction: nothing in this record licenses a deletion on age, on a name, or on a size. ON THE DECLARATION: `config/retention.yaml` gains
+    the home and the class in the same act, and its opening sentence - "there are exactly four such readings" - is amended in that act, because a file whose prose counts four while its body declares five
+    is the drift this tree spends its governance on. ON WHAT MUST BE PROVED BEFORE ANY BYTE LEAVES: a file with a library twin is proposed; a sole copy is NEVER proposed; the newest attempt per digest is
+    kept; a quarantined `.md` is sole copy BY DECLARATION and never touched (measured 0 today, and the class exists so that a future one is not swept with the containers); and the receipt names both the
+    quarantined path and the holder, so the act is reversible by construction (D-3445). ON WHAT THIS RECORD DOES NOT DO: it does not delete anything, does not spend the owner word, and does not declare
+    the home in config - T-379 carries the whole act with a four-steps gate, and this record stops at the class. BUG-1410 is what this record is FOR: it opened the question (are the quarantined bytes a
+    copy or a trace?) and this record answers it with a reading rather than an opinion.'
+  bugs:
+  - BUG-1410
+  related:
+  - D-3406
+  - D-3444
+  - D-3445
+  - D-3013
+  - BUG-1402
+  - BUG-1407
+  - BUG-1409
+  - D-3447
+  - BUG-1410
+  does_not_supersede: []
+  files:
+  - governance/evidence/QUARANTINE_CENSUS_20261112.json
+  - governance/evidence/measure_quarantine_composition_20261112.py

@@ -8,9 +8,9 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1544 decisions (census stamp 8aad7d51b01203c6, 2026-11-11) · 1253 bugs (310 open / 941 closed / 2 held; highest OPEN = BUG-1410) · 74 open tasks (MUST 12 / SHOULD 56 / WORTH 6; OWNER-moved 0, pipeline-moved 74; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1545 decisions (census stamp a30fd0edf6314c6a, 2026-11-12) · 1253 bugs (310 open / 941 closed / 2 held; highest OPEN = BUG-1410) · 77 open tasks (MUST 13 / SHOULD 58 / WORTH 6; OWNER-moved 0, pipeline-moved 77; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1544 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 808 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1544, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1545 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 809 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1545, D-2987/BUG-765)
 >
 > Open BUGS by severity (population = the census's 310 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 74 · 🟨 MED 172 · 🟩 LOW 49 · UNLABELLED 0 (BUG-757) of 310 open.
 >
@@ -19,7 +19,7 @@
 > | id | pri | what YOU decide | the gate |
 > |---|---|---|---|
 >
-> **PIPELINE LANE (74) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
+> **PIPELINE LANE (77) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
 >
 > | id | pri | state | task | evidence |
 > |---|---|---|---|---|
@@ -36,7 +36,7 @@
 > | T-375 | 🔴 MUST | 🔴 open | THE CORPUS PASS, SIZED IN BYTES - 1,096 distinct library works are converted by nothing on this host, and the  | MEASURED 2026-11-11 by the FIRST live run of scripts/measure_corpus_identity.py: library 1 |
 > | T-376 | 🔴 MUST | 🔴 open | STOP THE BLEED AT THE WRITER - the write_guard must not copy a pre-state whose bytes git already holds, becaus | MEASURED 2026-11-11, by the rotation's own receipts: `governance/evidence/reclaim_audit_20 |
 >
-> _the face is a VIEW: 12 of 74 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 77 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 >
 > **STANDING RULES — in effect, never close (1):**
 >
@@ -43402,3 +43402,46 @@ NOT DONE: the route. The bug stays OPEN until it exists.
 - **Owed.** A declared retention home for the quarantine, the two classes named, and the reclaim lane taught to see
   it — or a decision that says the quarantine is deliberately unbounded and why. Until then the growth is silent.
 
+
+
+## BUG-1410 (MED, OPEN 2026-11-12) — THE QUARANTINE IS 97% A COPY OF A COPY: measured, 6.94 of its 7.14 GiB are byte-identical to something the tree already holds, the `.md` class this bug warned about is EMPTY, and the real second class is THE SAME WORK QUARANTINED AGAIN AND AGAIN
+
+- **Measured 2026-11-12 over the WHOLE home, not a sample** (`temp/measure_1410.py`, read-only, 10 s, receipt
+  `governance/evidence/QUARANTINE_CENSUS_20261112.json`, 406 rows each carrying its digest and its holder):
+  21 run-stamp entries, **406 files, 7.14 GiB**. The library was indexed BY SIZE first (2,798 files over the two
+  declared roots), so a digest was spent only where a byte-length match was possible - and every quarantined file
+  was digested anyway, because the second question below cannot be answered any other way.
+- **What the bytes are:** `.pdf` 368 (6,803 MiB), `.epub` 23 (511 MiB), `.docx` 12, `.doc` 2, `.pptx` 1. **Zero
+  `.md`.** So the class this bug opened with - *"a quarantined `.md` from a failed conversion may be the only trace
+  of an attempt"* - is **empty today**, and the inventory says why: `quarantine_copy` moves the corpus-side
+  container AND the `.md`, and a row that failed before an artefact existed has no `.md` to move. The class stays
+  in the declaration as the one that must never be swept; it just is not what occupies the space.
+- **The measurement that changes the remedy:** **384 of 406 files (6.66 GiB) are byte-identical to a file a
+  DECLARED SOURCE ROOT HOLDS TODAY.** The library is the origin; the quarantine holds a copy of a copy the door
+  made and then withdrew. The remaining 22 files (0.49 GiB) have no library twin - and they are **four distinct
+  works**: `Generating Sound & Organizing Time` (x11), `HBR Management Tips Collection` (x9),
+  `las-plantas-de-los-dioses` (x1), `How to use graphic design…` (x1).
+- **The real second class, which nobody had named:** of 223 distinct digests, **102 are quarantined more than
+  once - 285 files - holding 3.58 GiB beyond their first copy.** The worst is `53481411-De-Re-Metallica-1556-
+  Agricola.pdf` at **x10**, the same work that was ADMITTED on 2026-11-12 in the first `--limit 5` tranche: one
+  book was copied, probed, written off and quarantined ten times over five weeks, then read correctly once the
+  probe was fixed (D-3447). Those ten copies are the receipt of the old probe, not of ten books.
+- **So the whole home reduces to 4 files / 203.2 MiB.** Everything else - **6.94 GiB, 97.2%** - is redundant by
+  CONTENT with either the library or a sibling attempt. It is not a retention question of age, and it is not a
+  sole-copy question: it is the fifth reading, and the tree declares exactly four (`config/retention.yaml`:
+  REGENERABLE / GIT_DUPLEX / SOLE_COPY / CITED). A copy whose holder is the SOURCE LIBRARY is none of them.
+- **Why nothing could have seen this, and why it cannot be fixed by `safe_delete`.** The home is not in
+  `retention.yaml#homes`, so `scripts/reclaim_audit.py` never walks it - the audit's own admission ("a home not
+  named here is not audited") is the blindspot. And the sanctioned deletion door cannot help: `safe_delete.py`
+  licences a deletion without a vault copy only when git holds THESE BYTES, and this tree is gitignored
+  (`.gitignore:77`), so every row here would take the owner-word path AND a vault copy - **7 GiB copied to free
+  7 GiB**, which is the shape D-3444 refused for the vault one class over.
+- **Cost of leaving it, measured rather than feared:** the host has **184 GiB free** against a declared floor of
+  15 GiB, so this is not a disk emergency. The growth, however, is exactly the rate of the door's refusals, and
+  D-3447 has just reopened 45 genuine scans to be re-attempted once each - i.e. the class refills as the corpus
+  grows. That is the reason to order the route now rather than to spend a sitting on it now.
+- **Owed, and shaped so it cannot become a comment:** a declared home, a declared CLASS with the content test,
+  and the reclaim lane taught to read it - one act, because a home declared before its route exists is classified
+  by `reclaim_audit.classify()` as `ROUTE_OWNER` (it has no branch for a route it was never taught), and would
+  print *"OWNER WORD REQUIRED (sole copy)"* over 6.66 GiB that is provably not a sole copy. **A label that lies is
+  worse than a silence that is admitted.** D-3449 owns the class; T-379 carries the act.

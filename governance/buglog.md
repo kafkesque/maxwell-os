@@ -8,18 +8,18 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1549 decisions (census stamp 58f33827785ef116, 2026-11-12) · 1264 bugs (312 open / 950 closed / 2 held; highest OPEN = BUG-1421) · 75 open tasks (MUST 12 / SHOULD 57 / WORTH 6; OWNER-moved 0, pipeline-moved 75; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1549 decisions (census stamp 58f33827785ef116, 2026-11-12) · 1264 bugs (311 open / 951 closed / 2 held; highest OPEN = BUG-1419) · 76 open tasks (MUST 13 / SHOULD 57 / WORTH 6; OWNER-moved 0, pipeline-moved 76; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1549 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 813 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1549, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 312 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 74 · 🟨 MED 175 · 🟩 LOW 48 · UNLABELLED 0 (BUG-757) of 312 open.
+> Open BUGS by severity (population = the census's 311 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 74 · 🟨 MED 174 · 🟩 LOW 48 · UNLABELLED 0 (BUG-757) of 311 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
 > | id | pri | what YOU decide | the gate |
 > |---|---|---|---|
 >
-> **PIPELINE LANE (75) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
+> **PIPELINE LANE (76) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
 >
 > | id | pri | state | task | evidence |
 > |---|---|---|---|---|
@@ -36,7 +36,7 @@
 > | T-375 | 🔴 MUST | 🔴 open | THE CORPUS PASS, SIZED IN BYTES - 1,096 distinct library works are converted by nothing on this host, and the  | MEASURED 2026-11-11 by the FIRST live run of scripts/measure_corpus_identity.py: library 1 |
 > | T-376 | 🔴 MUST | 🔴 open | STOP THE BLEED AT THE WRITER - the write_guard must not copy a pre-state whose bytes git already holds, becaus | MEASURED 2026-11-11, by the rotation's own receipts: `governance/evidence/reclaim_audit_20 |
 >
-> _the face is a VIEW: 12 of 75 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 76 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 >
 > **STANDING RULES — in effect, never close (1):**
 >
@@ -43811,3 +43811,41 @@ active in this run - its skips read "S0's own text-layer question, asked BEFORE 
 selectable chars on the first 12 pages)" - so the 51 scan-only pdfs on this plan will NOT be copied and quarantined
 the way the 44 were yesterday. And BUG-1420's per-row re-read did not block the pen lane: D-3453's declaration landed
 at 18:50 and the running batch never read it.
+
+## BUG-1421 (MED, RETRACTED 2026-11-12) — RETRACTED BY MEASUREMENT: the ceiling this entry said was missing has been declared for weeks, and the "silent hour" was my arithmetic, not the lane
+
+WHAT WAS WRONG, precisely. The OPEN event above claimed four things. Three were misreadings of the clock and one was
+simply false:
+  1. "the receipt last grew at 18:38:04 and then stopped" — TRUE AT THE MOMENT I LOOKED, and the receipt was ALIVE:
+     re-read twenty minutes later it carried 86 records with an mtime of 18:47:08. It had never stopped.
+  2. "at 19:22 the act was still running" — THERE WAS NO 19:22. `date` printed 18:11 when this session began; the
+     batch's own elapsed time was 37 minutes (started 18:00:18), i.e. the wall clock was 18:38. I added an hour in
+     my head and never checked it against `date` again. Every "45 minutes" and "an hour" in the OPEN event is this
+     one arithmetic error.
+  3. "the corpus gained 60 .md between 18:00 and 18:38" — TRUE, and it was 57 applied rows in 38 minutes, i.e. the
+     lane was working at its normal rate. Five more landed between 18:38 and 18:47.
+  4. "there is no wall-clock bound on an S0 conversion anywhere in the lane" — FALSE. `config/pipeline_config.yaml`
+     #stage0.conversion_budget has declared it for weeks: docling_floor_s 300, docling_per_mb_s 40,
+     docling_ceiling_s 1500, stage_timeout_s 1800, and `pipeline/pipeline_paths.py` REFUSES AT IMPORT a
+     stage_timeout_s that does not exceed docling_ceiling_s ("a ceiling the outer wall can never reach is a
+     declaration with no referent"). `scripts/apply_admission.py` line 1066 passes stage_timeout_s to
+     `subprocess.run(timeout=...)` and catches the timeout as a `failed` row with the reason named. The bound I said
+     was missing is the one this tree is most careful about.
+
+WHY THIS MATTERS MORE THAN THE BUG WOULD HAVE. The remedy I proposed - "measure the spread, then declare a ceiling" -
+would have added a SECOND ceiling beside the three that already exist, and the import-time guard would have refused
+the file, or worse, a well-meaning session would have "fixed" a budget that no measurement supported. This is the
+exact future tax D-3034 exists to prevent: a declaration invented from imagination, discovered later to duplicate a
+declared one. The discipline that caught it was the one the tree asks for and I skipped: MEASURE THE CLAIM BEFORE
+WRITING THE REMEDY. The measurement cost one grep.
+
+WHAT REMAINS TRUE AND IS KEPT AS A READING, NOT A BUG. A receipt that is CURRENT is not the same as a receipt a
+reader can DATE: the file's mtime and the row count are the only two signals, and neither says "the door is alive".
+That observation needs no ceiling and no policy and it is not filed here; if it is ever wanted, it is one printed
+line on the ladder ("the admission receipt has not grown in N minutes while the door is alive"), and the ladder
+already owns the seat.
+
+WHAT TODAY ACTUALLY MEASURED, KEPT FOR THE RECORD: 57 rows in 38 minutes (~40 s/row on the pdf fast path), one
+17.6 MB / 280-page book taking minutes rather than seconds, the text-layer precheck (BUG-1418) refusing scans BEFORE
+the copy in this very run, and D-3453's declaration landing at 18:50 while the batch ran - i.e. BUG-1420's fix
+already paying for itself.

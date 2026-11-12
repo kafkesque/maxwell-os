@@ -4963,3 +4963,12 @@ tasks:
   closed: '2026-11-12'
   closure_evidence: governance/SOURCE_RENAME_PLAN_20261112T123927.json
   closed_by: pipeline
+- id: T-380
+  title: Run the corpus pass over the works admission has already deposited, under its own run id, after proving the S1 global dedup cannot silently drop a work
+  source: 'D-3453 session 2026-11-12: measured 555 of 1,490 corpus works have NEVER been chunked (935 ever segmented), so the product lags the intake. Delegated read-only audit measured the sequence, the
+    11 fail-closed gates, the run-id isolation rule and the one silent-failure risk.'
+  priority: MUST
+  mover: pipeline
+  state: open
+  gate: 'python3 pipeline/stage0_convert.py --audit-checkpoint (real and read-only: today it reports exactly 2 stale receipts) with `pgrep -f apply_admission.py` empty. Two S0 processes each rewrite the
+    WHOLE checkpoint (stage0_convert.py:957, last writer wins), so a pass run beside admission silently loses work rather than failing. First step is a MEASUREMENT, not a run.'

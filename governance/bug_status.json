@@ -3,8 +3,8 @@
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
   "total_ids": 1264,
-  "open_n": 312,
-  "closed_n": 950,
+  "open_n": 311,
+  "closed_n": 951,
   "held_n": 2,
   "c15_threshold": 5,
   "c15_must_append_to_handoffs": true,
@@ -3202,14 +3202,6 @@
       "artifacts": [
         "readmit_disposed.py"
       ]
-    },
-    {
-      "id": "BUG-1421",
-      "title": "(MED, OPEN 2026-11-12) \u2014 A SINGLE S0 CONVERSION HAS NO DECLARED CEILING, SO ONE SLOW PDF SILENCES THE DOOR'S RECEIPT FOR AN HOUR AND",
-      "events": 1,
-      "artifacts": [
-        "ADMISSION_APPLIED_20261112T170019Z.jsonl"
-      ]
     }
   ],
   "closed": [
@@ -4162,7 +4154,8 @@
     "BUG-1415",
     "BUG-1417",
     "BUG-1418",
-    "BUG-1420"
+    "BUG-1420",
+    "BUG-1421"
   ],
   "held": [
     {

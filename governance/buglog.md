@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1549 decisions (census stamp 58f33827785ef116, 2026-11-12) · 1264 bugs (311 open / 951 closed / 2 held; highest OPEN = BUG-1419) · 76 open tasks (MUST 13 / SHOULD 57 / WORTH 6; OWNER-moved 0, pipeline-moved 76; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1549 decisions (census stamp 58f33827785ef116, 2026-11-12) · 1265 bugs (312 open / 951 closed / 2 held; highest OPEN = BUG-1422) · 76 open tasks (MUST 13 / SHOULD 57 / WORTH 6; OWNER-moved 0, pipeline-moved 76; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1549 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 813 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1549, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 311 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 74 · 🟨 MED 174 · 🟩 LOW 48 · UNLABELLED 0 (BUG-757) of 311 open.
+> Open BUGS by severity (population = the census's 312 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 74 · 🟨 MED 175 · 🟩 LOW 48 · UNLABELLED 0 (BUG-757) of 312 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -43849,3 +43849,38 @@ WHAT TODAY ACTUALLY MEASURED, KEPT FOR THE RECORD: 57 rows in 38 minutes (~40 s/
 17.6 MB / 280-page book taking minutes rather than seconds, the text-layer precheck (BUG-1418) refusing scans BEFORE
 the copy in this very run, and D-3453's declaration landing at 18:50 while the batch ran - i.e. BUG-1420's fix
 already paying for itself.
+
+## BUG-1422 (MED, OPEN 2026-11-12) — FOUR STAGES DECLARE A CODE-FINGERPRINT BINDING AND TWO OF THEM ONLY EVER WRITE IT, SO A CODE CHANGE BETWEEN RUN AND RESUME IS SILENT WHERE IT MATTERS MOST
+
+MEASURED today, two greps, by me (not delegated):
+  `grep -rn "check_stage_code_fingerprint(" pipeline/*.py` finds FOUR call sites - stage0_convert (stage0),
+  stage0_5_extract_metadata (stage0_5), stage1_5_embed_cluster (stage1_5), stage2_extract (stage2).
+  `grep -n "fingerprint" pipeline/stage{1_chunk,4_merge,5_verify,6_commit}.py` finds:
+    stage1_chunk.py:286  `write_stage_code_fingerprint(STAGE1_CHECKPOINT, "stage1")`   - writes, never checks
+    stage4_merge.py:195  `_stage_code_fingerprint()`                                   - computes, never checks
+    stage6_commit.py:1681 `write_stage_code_fingerprint(STAGE6_CHECKPOINT, "stage6")`  - writes, never checks
+    stage5_verify.py      binds an INPUT fingerprint (D-330), which is a different question from its own CODE
+
+WHY THIS IS A BUG AND NOT A TIDINESS NOTE. `config/pipeline_config.yaml` declares `fingerprint_files` for these
+stages on purpose - and stage4's own declaration carries the sentence "invalidates the S4 checkpoint fail-closed via
+stamp.stage_code_fingerprint("stage4")" - which the code does not do. That is a DECLARATION ASSERTING A BEHAVIOUR
+THAT DOES NOT EXIST (C16's drift class, and BUG-1407's: a key read by nothing), and the behaviour it asserts is
+exactly the one that protects a long, resumable pass.
+
+WHY IT MATTERS NOW, not in the abstract. T-380 (the corpus pass) is the next act, measured at 555 of 1,490 works
+never chunked, and its whole shape is RESUME: S1 is not resumable at all (its checkpoint is written once at the end,
+stage1_chunk.py:272-279) while S2, S4, S5 and S6 are. So the stages that carry the pass across hours are precisely
+the four whose self-binding is missing or one-way. A code change between the crash and the resume - which today's
+own session performed twice - is then absorbed by a stale checkpoint with no red line: S6 commits rows produced by
+code that is no longer on disk, which is the opposite of what R14 ("every persistent object stamped") exists for.
+
+WHAT IS *NOT* CLAIMED. This is not a data-loss bug: nothing is corrupted by the absence. S6's rollback-on-refusal
+(0.0 failed ratio, BUG-708) still protects the DB, and the S4 stale-resume guard (`_s2_input_fingerprint`,
+stage4_merge.py:150-175) still refuses a checkpoint from different S2 bytes. What is missing is the SELF-binding -
+"the code that wrote this is the code that is running" - and only for the stages whose checkpoints are longest-lived.
+
+THE FIX IS ONE SEAM, NOT FOUR. `pipeline/stamp.py` already exposes both halves; the asymmetry is a missing CALL, not
+a missing mechanism. Any fix must (a) add the check where the write already exists, (b) declare the refusal in the
+stage's own vocabulary rather than raising a bare RuntimeError, and (c) come with a control that FAILS when the check
+is removed - otherwise this same silence returns the next time a stage is touched. It must NOT run as part of T-380:
+a pass is not the place to change the stage that is executing.

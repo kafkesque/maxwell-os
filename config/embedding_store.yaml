@@ -1,0 +1,63 @@
+# config/embedding_store.yaml — the CONTENT-ADDRESSED embedding store (segment embeddings, reusable
+# across generations).
+#
+# WHY THIS FILE EXISTS AND WHY IT IS SEPARATE (2026-11-12). The corpus pass running tonight
+# (corpus-pass-20261112, 442,840 segments) pays ~12 h of embedding, and a second generation pays it
+# ALL AGAIN even when most of the text is unchanged — because the embedding matrix lives in a
+# tempfile and is deleted after clustering (MEASURED: the previous run's directory holds only
+# checkpoint.jsonl / singletons.jsonl, no vectors at all). The truth that makes reuse possible is
+# already in the pipeline: `segment_id = sha256(chunk_body)` (pipeline/stamp.py), so an embedding is
+# a PURE FUNCTION of the text. A store keyed by that id would have skipped 193,399 of 442,840
+# segments (43.7%) that survived the BUG-1424 cleaner byte-identical.
+#
+# It is a SEPARATE file, deliberately, and not a new key inside config/pipeline_config.yaml: a long
+# act is reading that file tonight (S1.5 is live), and its own cache carries a code/config
+# fingerprint that a mid-run edit could invalidate (BUG-1176/PRE-2026-11-12 lesson: never edit a
+# governed config while a long act reads it). A new file is read by nothing else, so declaring it
+# here cannot move a fingerprint. It is also the natural home for the store's own declared facts.
+#
+# WIRING IS NOT DONE YET, and that is a decision, not an omission: pipeline/stage1_5_embed_cluster.py
+# is EXECUTING under pid 64773, and its resume contract is bound to `code_fingerprint` in
+# `embeddings_cache/state.json`. Editing that module mid-run risks refusing its own resume and
+# re-embedding the corpus. The store is therefore built and tested STANDALONE; the act that wires it
+# in runs after S1.5's receipt exists, and the first real ingest is the BACKFILL of tonight's
+# per-batch `.npy` cache, which makes the store useful from its first day rather than only from its
+# second generation.
+
+schema_version: '1.0'
+authority: 'D-3454 (held arrivals) posture applied to compute: a pure function of the text is never paid twice'
+declared_at: '2026-11-12'
+
+store:
+  #: where the store lives. Inside the derived data dir, because every row is REBUILDABLE from the
+  #: corpus text by re-embedding — it is a cache with a proof, never a source of record.
+  path: 'knowledge pipeline/segment_embeddings.sqlite'
+  #: the segment identity this store is keyed by, named so a reader can confirm it is the pipeline's
+  #: OWN identity and not a second one invented here (C12, D-3045's "import the door's key").
+  identity: 'pipeline/stamp.py::make_hash_id(chunk_body) = sha256(text)'
+  #: a row is `(model, dim, segment_id)` — the two facts that make a vector meaningless if they change.
+  #: Baked into the row's primary key so a model swap can NEVER serve a stale vector.
+  key: 'sha256(model NUL dim NUL segment_id)'
+  #: float32 little-endian raw bytes, the dtype the pipeline already produces (MEASURED on the live
+  #: cache: batch_0.npy is (64, 512) float32).
+  vector_dtype: float32
+  #: WAL + synchronous=FULL: the store is written during a 12-hour act, so a crash must lose at most
+  #: the batch in flight and never corrupt the file (C6).
+  journal_mode: WAL
+  synchronous: FULL
+
+embedding:
+  #: the two facts that are part of every key. Read from here, never spelled in the module (C12).
+  model: bge-m3
+  dim: 512
+  #: refused at write time: a vector with a NaN/inf component poisons every cosine it touches, and a
+  #: silently mis-dimensioned batch is a shape error that must be loud, not broadcast (C16).
+  require_finite: true
+  batch_size: 64
+  #: what the store may be asked to answer with — a get for a different (model, dim) pair is a MISS by
+  #: construction rather than a nearest-neighbour guess.
+  strict_model_match: true
+
+measured:
+  corpus_pass_20261112: '442,840 segments / 6,919 batches / ~12 h at ~7.9 batches per minute; 0 vectors persisted'
+  reuse_ceiling: '193,399 of 442,840 (43.7%) segment ids survived the BUG-1424 text cleaner byte-identical'

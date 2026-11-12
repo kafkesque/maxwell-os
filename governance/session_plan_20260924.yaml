@@ -13,6 +13,7 @@ next_state:
 may_touch:
 - governance/isor_rederivation_receipt.jsonl   # BUG-1393/D-3435 (2026-11-11): the per-row receipt of the derived-cell repair
 - governance/score_axis_rederivation_receipt.jsonl   # BUG-1394/D-3437 (2026-11-11): the per-row receipt of the CONSUMER limb
+- governance/LIBRARY_MOVE_PLAN_*.json   # D-3450 (2026-11-12): the arrangement's PLAN - the declared rows a library move is spent from, printed and sha256'd before it is applied, so a move is never a loop
 - pipeline/pipeline_paths.py
 - pipeline/retrieve.py
 - governance/evidence/golden_reanchor_panel_20261108.py

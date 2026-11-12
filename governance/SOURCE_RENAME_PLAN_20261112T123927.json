@@ -1,0 +1,64 @@
+{
+  "act": "T-176 source-library rename plan",
+  "authority": "D-3048",
+  "generated": "2026-11-12T12:39:27Z",
+  "owner_word": "2026-10-16 (verbatim): \"yes I would prefer rename to only include author - title - year format\"",
+  "template": "{author} - {title} - {year}",
+  "defective": 1134,
+  "coupled": 1048,
+  "eligible": 2,
+  "planned_rows_without_a_year": 0,
+  "refusals": {
+    "already_resolved_by_an_ingest": 1048,
+    "author_is_not_an_author": 4,
+    "kind_has_no_declared_metadata_source": 8,
+    "no_metadata_in_a_declared_source": 64,
+    "proposed_name_already_exists": 1,
+    "referenced": 7
+  },
+  "rows": [
+    {
+      "path": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 2 Design/communication+design/Culture jam (Kalle Lasn) (z-library.sk, 1lib.sk, z-lib.sk).pdf",
+      "parent": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 2 Design/communication+design",
+      "name": "Culture jam (Kalle Lasn) (z-library.sk, 1lib.sk, z-lib.sk).pdf",
+      "root": "books",
+      "kind": "pdf",
+      "classes": [
+        "ingest_site_marker"
+      ],
+      "stem_before": "Culture jam (Kalle Lasn) (z-library.sk, 1lib.sk, z-lib.sk)",
+      "key": "culture jam (kalle lasn",
+      "suffix": ".pdf",
+      "coupled": false,
+      "stem_after": "Kalle Lasn - Culture jam - 2012",
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 2 Design/communication+design/Kalle Lasn - Culture jam - 2012.pdf",
+      "source": "pdf_info",
+      "author": "Kalle Lasn",
+      "title": "Culture jam",
+      "year": "2012",
+      "bytes": 13670016
+    },
+    {
+      "path": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 2 Design/communication+design/Visual Explanations - Images and Quantities, Evidence and Narrative (Edward R. Tufte) (z-lib.org).pdf",
+      "parent": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 2 Design/communication+design",
+      "name": "Visual Explanations - Images and Quantities, Evidence and Narrative (Edward R. Tufte) (z-lib.org).pdf",
+      "root": "books",
+      "kind": "pdf",
+      "classes": [
+        "ingest_site_marker"
+      ],
+      "stem_before": "Visual Explanations - Images and Quantities, Evidence and Narrative (Edward R. Tufte) (z-lib.org)",
+      "key": "visual explanations - images and quantities, evidence and narrative (edward r. tufte",
+      "suffix": ".pdf",
+      "coupled": false,
+      "stem_after": "Edward Tufte - \u201cVisual Explanations Images and Quantities, Evidence and Narrative\u201d - 2008",
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 2 Design/communication+design/Edward Tufte - \u201cVisual Explanations Images and Quantities, Evidence and Narrative\u201d - 2008.pdf",
+      "source": "pdf_info",
+      "author": "Edward Tufte",
+      "title": "\u201cVisual Explanations: Images and Quantities, Evidence and Narrative\u201d",
+      "year": "2008",
+      "bytes": 20208330
+    }
+  ],
+  "rc": 2
+}

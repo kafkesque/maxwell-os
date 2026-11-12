@@ -1,0 +1,179 @@
+{
+  "act": "D-3450 library move (the arrangement's plan)",
+  "authority": "D-3450",
+  "generated": "2026-11-12T12:29:57Z",
+  "owner_word": "2026-11-12 (verbatim): \"Ok do manual task A whenever is feasable and straeigcally consequnetial\"",
+  "why": "a .md inside the notes home is a reading note and never a work (D-3450); the 24 owner-written notes sitting under books/pdf/ are out of their kind folder and their home is the notes root",
+  "rule": "every .md file under books/md -> journals_notes at the same path below, so the DOMAIN axis is satisfied and the owner's own subtopic is PRESERVED",
+  "derived_by": "governance/evidence/derive_library_move_plan.py",
+  "rows": [
+    {
+      "source": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 2 Design/communication+design/Architecture_Blueprint.md",
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/education/journals:notes/DOMAIN 2 Design/communication+design/Architecture_Blueprint.md",
+      "bytes": 24060,
+      "sha256": "0e63337a7b9f75c78ba27d2c96f2ed0a702c3430f4d59e973f04c95a9eab8df1",
+      "why": ".md OUT of its kind folder -> journals_notes on its domain axis; the topic is INHERITED from the owner's own arrangement, never decided here"
+    },
+    {
+      "source": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 2 Design/communication+design/Batch1_Tufte.md",
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/education/journals:notes/DOMAIN 2 Design/communication+design/Batch1_Tufte.md",
+      "bytes": 31923,
+      "sha256": "4ca63183f7188da39310c9e1aa9ca0304ce3169d75c3ff94c12bc34e015faeae",
+      "why": ".md OUT of its kind folder -> journals_notes on its domain axis; the topic is INHERITED from the owner's own arrangement, never decided here"
+    },
+    {
+      "source": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 2 Design/communication+design/Batch2_Cairo_Few.md",
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/education/journals:notes/DOMAIN 2 Design/communication+design/Batch2_Cairo_Few.md",
+      "bytes": 43451,
+      "sha256": "9fd899ae59d79a4126493d876c73f8b2af89949f7d372d5fb11b7d8099b7f8a7",
+      "why": ".md OUT of its kind folder -> journals_notes on its domain axis; the topic is INHERITED from the owner's own arrangement, never decided here"
+    },
+    {
+      "source": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 2 Design/communication+design/Batch3_Munzner_Kirk_Ware_Wilkinson.md",
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/education/journals:notes/DOMAIN 2 Design/communication+design/Batch3_Munzner_Kirk_Ware_Wilkinson.md",
+      "bytes": 22491,
+      "sha256": "bbfe238a800973f61a0799d1db5fadecae2b291c236a1e5319a1ce436d336b51",
+      "why": ".md OUT of its kind folder -> journals_notes on its domain axis; the topic is INHERITED from the owner's own arrangement, never decided here"
+    },
+    {
+      "source": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 2 Design/communication+design/Batch4_Knaflic_Berinato_Wilke_Schwabish.md",
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/education/journals:notes/DOMAIN 2 Design/communication+design/Batch4_Knaflic_Berinato_Wilke_Schwabish.md",
+      "bytes": 32604,
+      "sha256": "058466ed720faaf1ec592da7d94e9590676fc16f2eb1eec0cfa56a32c76dacb4",
+      "why": ".md OUT of its kind folder -> journals_notes on its domain axis; the topic is INHERITED from the owner's own arrangement, never decided here"
+    },
+    {
+      "source": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 2 Design/communication+design/Batch5_Healy_Yau_Hil_Lima_Dykes.md",
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/education/journals:notes/DOMAIN 2 Design/communication+design/Batch5_Healy_Yau_Hil_Lima_Dykes.md",
+      "bytes": 30220,
+      "sha256": "b7054d1bda889a33f84834c147ac745dfd4ce499977f37d29b578ffb635d2a1f",
+      "why": ".md OUT of its kind folder -> journals_notes on its domain axis; the topic is INHERITED from the owner's own arrangement, never decided here"
+    },
+    {
+      "source": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 2 Design/communication+design/Batch6_Secondary.md",
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/education/journals:notes/DOMAIN 2 Design/communication+design/Batch6_Secondary.md",
+      "bytes": 21780,
+      "sha256": "6285b84085384095b186ac4390f7dc9635996647006f24744cc59ec968fc74e2",
+      "why": ".md OUT of its kind folder -> journals_notes on its domain axis; the topic is INHERITED from the owner's own arrangement, never decided here"
+    },
+    {
+      "source": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 2 Design/communication+design/Batch7_Wexler_Duarte_Cairo_Yau_Others.md",
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/education/journals:notes/DOMAIN 2 Design/communication+design/Batch7_Wexler_Duarte_Cairo_Yau_Others.md",
+      "bytes": 32662,
+      "sha256": "d4cc11890ec8750246fdb468244b75b636c0ed09a65d113deb998f475a734b35",
+      "why": ".md OUT of its kind folder -> journals_notes on its domain axis; the topic is INHERITED from the owner's own arrangement, never decided here"
+    },
+    {
+      "source": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 2 Design/communication+design/Berinato_Notes.md",
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/education/journals:notes/DOMAIN 2 Design/communication+design/Berinato_Notes.md",
+      "bytes": 4556,
+      "sha256": "fc3df5ecf186d1009ec3ef2021d0f2a966974512fd772ff6cabae4ddc6276e96",
+      "why": ".md OUT of its kind folder -> journals_notes on its domain axis; the topic is INHERITED from the owner's own arrangement, never decided here"
+    },
+    {
+      "source": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 2 Design/communication+design/DATAVIS_BOOK_NOTES — Condensed Knowledge.md",
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/education/journals:notes/DOMAIN 2 Design/communication+design/DATAVIS_BOOK_NOTES — Condensed Knowledge.md",
+      "bytes": 19469,
+      "sha256": "3928ee8bf03aed627dc1384c71b35f390e2ef0f944fb13d8558587fdd177157c",
+      "why": ".md OUT of its kind folder -> journals_notes on its domain axis; the topic is INHERITED from the owner's own arrangement, never decided here"
+    },
+    {
+      "source": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 2 Design/communication+design/Decision_Framework.md",
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/education/journals:notes/DOMAIN 2 Design/communication+design/Decision_Framework.md",
+      "bytes": 13032,
+      "sha256": "898340ced7b9259b4c11a715ff5daef360c278dee10ec244ca9f0f3096fb69ca",
+      "why": ".md OUT of its kind folder -> journals_notes on its domain axis; the topic is INHERITED from the owner's own arrangement, never decided here"
+    },
+    {
+      "source": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 2 Design/communication+design/Evergreen_Notes.md",
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/education/journals:notes/DOMAIN 2 Design/communication+design/Evergreen_Notes.md",
+      "bytes": 2667,
+      "sha256": "0f571f0618a8a20ca3623fcb837f0404e93b61ba9e11dd3060ada95a73cde726",
+      "why": ".md OUT of its kind folder -> journals_notes on its domain axis; the topic is INHERITED from the owner's own arrangement, never decided here"
+    },
+    {
+      "source": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 2 Design/communication+design/Few_Notes.md",
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/education/journals:notes/DOMAIN 2 Design/communication+design/Few_Notes.md",
+      "bytes": 4288,
+      "sha256": "ce30e9f4583cfc87f117371438fd6aa041c623a568ae3828b78a66b3b9e5ef6c",
+      "why": ".md OUT of its kind folder -> journals_notes on its domain axis; the topic is INHERITED from the owner's own arrangement, never decided here"
+    },
+    {
+      "source": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 2 Design/communication+design/Grok_Anytype_Prompt_Review.md",
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/education/journals:notes/DOMAIN 2 Design/communication+design/Grok_Anytype_Prompt_Review.md",
+      "bytes": 16434,
+      "sha256": "fcdcd72106f4ff26aaef086d1aa8ac30e2d24cda422b931a36bbf415faf2ea23",
+      "why": ".md OUT of its kind folder -> journals_notes on its domain axis; the topic is INHERITED from the owner's own arrangement, never decided here"
+    },
+    {
+      "source": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 2 Design/communication+design/Healy_Notes.md",
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/education/journals:notes/DOMAIN 2 Design/communication+design/Healy_Notes.md",
+      "bytes": 2805,
+      "sha256": "3a75d8a66f278e294a82eefaaeca6aa4909370e7e8e44f170df057573a28fa19",
+      "why": ".md OUT of its kind folder -> journals_notes on its domain axis; the topic is INHERITED from the owner's own arrangement, never decided here"
+    },
+    {
+      "source": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 2 Design/communication+design/Hil_Lachenmeier_Notes.md",
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/education/journals:notes/DOMAIN 2 Design/communication+design/Hil_Lachenmeier_Notes.md",
+      "bytes": 2099,
+      "sha256": "96d9b93c8013bf55d5bbf254b38dacc48495a2b59f69607612870764243005b3",
+      "why": ".md OUT of its kind folder -> journals_notes on its domain axis; the topic is INHERITED from the owner's own arrangement, never decided here"
+    },
+    {
+      "source": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 2 Design/communication+design/Kirk_Notes.md",
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/education/journals:notes/DOMAIN 2 Design/communication+design/Kirk_Notes.md",
+      "bytes": 4302,
+      "sha256": "b602b365b047d02bce03a31124a7c59683a748246d5f73b079799d9e78535627",
+      "why": ".md OUT of its kind folder -> journals_notes on its domain axis; the topic is INHERITED from the owner's own arrangement, never decided here"
+    },
+    {
+      "source": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 2 Design/communication+design/Lima_Notes.md",
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/education/journals:notes/DOMAIN 2 Design/communication+design/Lima_Notes.md",
+      "bytes": 2293,
+      "sha256": "b8bae730ebcb0b38d759ccdba4d2b92b7ac4ffdac54b47ab216c9bbe2b5b9c18",
+      "why": ".md OUT of its kind folder -> journals_notes on its domain axis; the topic is INHERITED from the owner's own arrangement, never decided here"
+    },
+    {
+      "source": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 2 Design/communication+design/Master_Pipeline_Digest.md",
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/education/journals:notes/DOMAIN 2 Design/communication+design/Master_Pipeline_Digest.md",
+      "bytes": 39629,
+      "sha256": "c867e8f473c8401c2237de7cd2d6c55bf2b2f2656d029802119c6d523ffdf119",
+      "why": ".md OUT of its kind folder -> journals_notes on its domain axis; the topic is INHERITED from the owner's own arrangement, never decided here"
+    },
+    {
+      "source": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 2 Design/communication+design/Munzner_Notes.md",
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/education/journals:notes/DOMAIN 2 Design/communication+design/Munzner_Notes.md",
+      "bytes": 4058,
+      "sha256": "e0e2c057a010fe50644ac4a1d5a25b625ad8024b34236a4ec8029ee75a1042e5",
+      "why": ".md OUT of its kind folder -> journals_notes on its domain axis; the topic is INHERITED from the owner's own arrangement, never decided here"
+    },
+    {
+      "source": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 2 Design/communication+design/Pipeline_Map.md",
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/education/journals:notes/DOMAIN 2 Design/communication+design/Pipeline_Map.md",
+      "bytes": 28146,
+      "sha256": "ad0f8c102feb0246f700044c738bd6b7fa8c742b70d17373b8a85508f8847f45",
+      "why": ".md OUT of its kind folder -> journals_notes on its domain axis; the topic is INHERITED from the owner's own arrangement, never decided here"
+    },
+    {
+      "source": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 2 Design/communication+design/Specialization_Previews.md",
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/education/journals:notes/DOMAIN 2 Design/communication+design/Specialization_Previews.md",
+      "bytes": 14540,
+      "sha256": "fc830fd0df0a6f85e5997c48ecb32e986a369cab17ae620f57d66084fc44c97b",
+      "why": ".md OUT of its kind folder -> journals_notes on its domain axis; the topic is INHERITED from the owner's own arrangement, never decided here"
+    },
+    {
+      "source": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 2 Design/communication+design/ULTIMATE_MASTER_SYNTHESIS_PROMPT.md",
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/education/journals:notes/DOMAIN 2 Design/communication+design/ULTIMATE_MASTER_SYNTHESIS_PROMPT.md",
+      "bytes": 25156,
+      "sha256": "892802fec0cffe8f050b82bea11fd892c2107efd719af3aa3695c85579738647",
+      "why": ".md OUT of its kind folder -> journals_notes on its domain axis; the topic is INHERITED from the owner's own arrangement, never decided here"
+    },
+    {
+      "source": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 2 Design/communication+design/Wexler_Notes.md",
+      "target": "/Users/barn/Library/CloudStorage/Dropbox/education/journals:notes/DOMAIN 2 Design/communication+design/Wexler_Notes.md",
+      "bytes": 1001,
+      "sha256": "91a66801879bd10c454f640e48fdae5c27f8ca1a0139f74f8e2bb3a953084418",
+      "why": ".md OUT of its kind folder -> journals_notes on its domain axis; the topic is INHERITED from the owner's own arrangement, never decided here"
+    }
+  ]
+}

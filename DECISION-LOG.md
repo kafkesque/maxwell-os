@@ -13,9 +13,9 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1545 decisions (census stamp a30fd0edf6314c6a, 2026-11-12) · 1254 bugs (310 open / 942 closed / 2 held; highest OPEN = BUG-1410) · 77 open tasks (MUST 13 / SHOULD 58 / WORTH 6; OWNER-moved 0, pipeline-moved 77; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1546 decisions (census stamp 7318afc10727dfb4, 2026-11-12) · 1256 bugs (310 open / 944 closed / 2 held; highest OPEN = BUG-1410) · 77 open tasks (MUST 13 / SHOULD 58 / WORTH 6; OWNER-moved 0, pipeline-moved 77; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1545 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 809 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1545, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1546 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 810 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1546, D-2987/BUG-765)
 >
 > Open BUGS by severity (population = the census's 310 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 74 · 🟨 MED 172 · 🟩 LOW 49 · UNLABELLED 0 (BUG-757) of 310 open.
 >
@@ -12776,3 +12776,76 @@ cannot half-land.
 It deletes nothing, spends no owner word, and changes no config. It stops at the class. **T-379** carries the act,
 with a four-steps gate and controls in both directions: a library twin is proposed, a sole copy never is, the newest
 attempt per digest is kept, and a quarantined `.md` is sole copy by declaration and never touched.
+## D-3450 — A READING NOTE IS NOT A WORK, AND THE ROOT IS WHAT SAYS SO
+
+**Date:** 2026-11-12 · **State:** ACTIVE · **Bugs:** BUG-1412, BUG-1413 · **Related:** D-3048, D-3049, D-3050, D-3051, D-3062, BUG-973, BUG-867, BUG-1408, BUG-1411, BUG-1413
+
+> The extension says what a file **is**. The root says what the owner **meant**. Where they disagree, the root is the
+> narrower and truer fact — and a door with only one answer for `.md` was about to call a reading note a book.
+
+### What was measured, before anything moved
+
+The notes home held **four** `.md`, and every one of them escaped the candidate lane for a reason that had nothing to
+do with being a note: their keys are already in the corpus (`start-up-programme-finance-workbook-january-2013`,
+`pre-hire`, `stockx-method-2022`, `instruction-tuning`). They are copies of works.
+
+The books home held **852** `.md` under `books/md` — every one a work — and **24** owner-written reading notes
+mis-filed under `pdf/DOMAIN 2 Design/communication+design/`. `journals_notes` declares `md` among its kinds **and**
+`admits_to: corpus_home`, so the door had exactly one answer for a `.md` standing there: `admit_candidate`. None of
+the 24 has a corpus key. Landing them in the notes home without a declaration would have turned a **folder** refusal
+into **24 works awaiting an admission word** — the category error moved, not removed.
+
+### Why the settlement had to be root-scoped
+
+| mechanism | what it can say | what it would have done here |
+|---|---|---|
+| `disp_kinds` (BUG-973) | "this SUFFIX is settled, in **every** root" | settle the **852 works** in `books/md` |
+| `disp_sources` (BUG-973) | "this **path** is settled" | hold for one day, orphan on the owner's next re-arrangement |
+| `roots[].not_a_work_kinds` (**this decision**) | "this root holds this KIND and never offers it" | settle the notes, keep the works, survive any re-arrangement |
+
+The row reads `disposed` — the class that already means *DECIDED, never a refusal, never a candidate, counted once*.
+No new vocabulary and no new class: a second name for a meaning the door already carries is how the next reader
+invents a third.
+
+### What it moved, and the number that proves it
+
+One act, 24 rows, 423,666 bytes, **0 refused**, receipt `governance/evidence/LIBRARY_MOVE_APPLIED_20261112T123004Z.jsonl`
+naming both paths for every row (reversible from the receipt alone).
+
+| reading | before | after | delta |
+|---|---|---|---|
+| `refused_not_in_its_kind_folder` | 53 | **29** | **−24** — exactly the rows moved |
+| `disposed` | 242 | **266** | +24 |
+| `admit_candidate` | 168 | **168** | **0 — a note never becomes a candidate** |
+| `already_in_the_corpus` | 2,229 | 2,229 | 0 |
+| files / books / notes | 2,798 / 2,172 / 626 | 2,798 / 2,148 / 650 | conserved |
+
+### The two acts, kept apart
+
+`placement.flow` says no engine moves a file because of its name — the owner does. So the move is the **owner's** act,
+spent from a **plan that declares its rows** (`governance/LIBRARY_MOVE_PLAN_20261112T122957.json`), while
+`scripts/apply_library_move.py` **proves** every row against the disk at the moment of the act. It contains one refusal
+of its own that keeps two policies from becoming one: **the basename must not change**, so this act can never become a
+second decider of a name. `plan_source_rename.py` remains the only thing in the tree that may decide one.
+
+### A defect in the fix's own instrument, and why a print caught it
+
+The first derivation mapped every `.md` under `books/md` and printed **852 row(s) derived** on `--dry-run`. The rule
+was wrong by exactly the population the decision is *not* about — the files OUTSIDE their kind folder, not the folder
+itself. It cost one dry run. A plan is printed before it is spent for this reason, and the same corrected rule serves
+the remaining 29 without a second instrument.
+
+### And the rail found one more
+
+`BUG-1413`: `plan_admission.write_plan` wrote the artifact an owner's signature pins **by digest** with a bare
+`Path.write_text`. BUG-929 had already fixed the other half of that pair — the day's name must not be a slot a second
+derivation overwrites — and a non-atomic write defeats it from the other end: a truncated plan is a digest that
+resolves to nothing while every file still looks present. Now `pipeline.io_guard.safe_write`.
+
+### Not decided here, and owed a word
+
+The remaining **29** `refused_not_in_its_kind_folder` rows are the other containers (`.epub` in `pdf/`, `.pdf` in
+`epub/`, `.doc`, `.djvu`). The same act and the same rule can move them, but only after one owner sentence: **a
+file's kind is a fact about its BYTES, so each mis-filed file moves into the folder its extension declares** — or the
+folder is authoritative and the door's rule changes instead. The two cannot both be true, and the reading of one
+contradicts the other.

@@ -140,6 +140,10 @@ CONTROL_LABELS = (
     #: BUG-973 — appended for the same reason: an index is how a control addresses this table.
     "a_DISPOSED_row_is_SETTLED_NOT_refused_and_a_disposed_SUFFIX_is_neither_candidate_nor_refusal",
     "a_disposition_REASON_outside_the_declared_vocabulary_is_FATAL_and_never_skipped",
+    #: D-3450 - appended for the same reason as every block above: an index is how a control addresses this table.
+    "a_KIND_a_root_HOLDS_but_never_admits_is_DISPOSED_in_that_root_and_still_a_CANDIDATE_in_a_root_that_does_not_declare_it",
+    "a_not_a_work_kind_the_root_does_not_DECLARE_is_FATAL_and_never_a_silent_no_op",
+    "a_not_a_work_settlement_with_no_stated_REASON_is_FATAL_and_never_a_magic_value",
 )
 
 
@@ -361,6 +365,47 @@ def disposed_sets(doc: dict[str, Any]) -> tuple[set[str], set[str]]:
     return kinds, sources
 
 
+def not_a_work_kinds(entry: dict[str, Any], root: dict[str, Any], error: type[SystemExit]) -> tuple[str, ...]:
+    """The KINDS a declared root HOLDS and never offers for admission — root-scoped, and never guessed (D-3450).
+
+    WHY THIS IS NOT A DISPOSITION. BUG-973's record settles an object by SUFFIX (every root, unconditionally) or by
+    ABSOLUTE PATH (one file). Neither can say the thing this rule says: the SAME extension is a WORK in one root and
+    a READING NOTE in another. MEASURED 2026-11-12: `books/md` carries 852 `.md` whose keys the corpus holds (the
+    works' own text), and the owner's reading notes are `.md` too - so a suffix-wide settlement would silently settle
+    852 works, and a path-wide one would orphan the moment the owner re-arranges their own notes. The ROOT is what
+    the owner MEANT; the extension is only what the file IS. Where the two disagree the root is the narrower and
+    truer fact, so the settlement is declared ON THE ROOT.
+
+    Absent means "this root settles no kind" - the truthful default, and the shape every root that has no such class
+    keeps. Two shapes are FATAL: a member the root does not DECLARE as a kind (a settlement over a kind the root
+    cannot hold settles nothing, and would read as a policy while doing no work), and a non-empty list with no
+    stated `not_a_work_why` (a policy key without its reason is a magic value, C12d).
+    """
+    raw = entry.get("not_a_work_kinds")
+    if raw is None:
+        return ()
+    if not isinstance(raw, list):
+        raise error(
+            f"FATAL: the declared root {root['id']!r} carries not_a_work_kinds as {type(raw).__name__}, not a list "
+            f"- the settlement must be DECLARED and never guessed (C12)"
+        )
+    settled = tuple(sorted({str(k).strip().lower().lstrip(".") for k in raw if str(k).strip()}))
+    declared = {str(k).strip().lower().lstrip(".") for k in root["kinds"]}
+    stray = [kind for kind in settled if kind not in declared]
+    if stray:
+        raise error(
+            f"FATAL: the declared root {root['id']!r} settles kind(s) {stray} it does not DECLARE as one of its "
+            f"kinds {sorted(declared)} - a settlement over a kind the root cannot hold settles nothing (D-3038)"
+        )
+    why = str(entry.get("not_a_work_why") or "").strip()
+    if settled and not why:
+        raise error(
+            f"FATAL: the declared root {root['id']!r} settles {list(settled)} and states no `not_a_work_why` - a "
+            f"policy that names no reason is a magic value, and the next reader cannot tell it from drift (C12d)"
+        )
+    return settled
+
+
 def build(pol: dict[str, Any] | None = None) -> dict[str, Any]:
     """The plan: every file classified by the door's key, and every refusal counted with its declared reason."""
     doc = pol or census.policy(POLICY)
@@ -434,6 +479,10 @@ def build(pol: dict[str, Any] | None = None) -> dict[str, Any]:
                 f"axis is undeclared cannot be asked where a file belongs (D-3038)"
             )
         axis = axes[root["id"]]
+        #: D-3450: the KINDS this root HOLDS and never offers for admission, read ONCE per root and before any file
+        #: is asked anything. It is not a disposition (those key on a suffix across every root, or on one path) and
+        #: it is not a refusal (nothing waits for a pipeline act): it is a fact about what the root MEANS.
+        settled = not_a_work_kinds(entry, root, AdmissionError)
         admits = entry.get("admits_to")
         target_root = home_path(homes, str(admits)) if admits else None
         stat = {"id": root["id"], "files": 0, "seen": 0, "never_seen": 0, "disposed": 0, "admits_to": admits or None}
@@ -490,7 +539,12 @@ def build(pol: dict[str, Any] | None = None) -> dict[str, Any]:
                 #: BUG-973 (2026-10-23): a DISPOSED row overrides whatever the ladder concluded — it is DECIDED,
                 #: never a refusal and never a candidate (a disposed .png would otherwise read
                 #: `refused_container_no_stage_reads_it` forever).
-                if suffix.lstrip(".") in disp_kinds or str(path) in disp_sources:
+                #: D-3450: the third arm is the ROOT-SCOPED settlement - the same suffix that is a candidate in a
+                #: root which does not declare it. Asked in the SAME sentence as the other two so the class has ONE
+                #: position and ONE meaning: settled, never a refusal, never a candidate.
+                if (suffix.lstrip(".") in disp_kinds
+                        or str(path) in disp_sources
+                        or suffix.lstrip(".") in settled):
                     decision = "disposed"
             counts[decision] += 1
             if decision in ("already_in_the_corpus", "seen_by_an_ingest_record"):
@@ -678,8 +732,13 @@ def write_plan(plan: dict[str, Any], decl: dict[str, Any], root: Path = _PROJECT
         while js.exists():
             md, js = Path(f"{prefix}{moment}Z-{ordinal}.md"), Path(f"{prefix}{moment}Z-{ordinal}.json")
             ordinal += 1
-    md.write_text(render(plan, js.name), encoding="utf-8")
-    js.write_text(json.dumps(plan, indent=2, sort_keys=False) + "\n", encoding="utf-8")
+    #: C6/BUG-188 — the plan is the artifact an owner's SIGNATURE pins BY DIGEST, so a half-written file is a word
+    #: that resolves to nothing. A plain `write_text` leaves exactly that window; the tree's verified atomic writer
+    #: (temp file -> fsync -> os.replace, with its own shrink guard) leaves none. The same repair the sibling reader
+    #: needed (`plan_source_rename.py`, BUG-1411's sitting): a plan is evidence, and evidence is written atomically.
+    from pipeline.io_guard import safe_write
+    safe_write(md, render(plan, js.name))
+    safe_write(js, json.dumps(plan, indent=2, sort_keys=False) + "\n")
     return [md, js]
 
 
@@ -1152,6 +1211,53 @@ def selftest() -> int:
                and str(plan["never_seen"]) in line
                and line.startswith("ADMISSION:"),
                f"the brief read {line!r} — one line, carrying the reading's own numbers")
+        # (29) D-3450 - THE ROOT IS WHAT THE OWNER MEANT; THE EXTENSION IS ONLY WHAT THE FILE IS. Two-sided by
+        #      construction and that is the whole point: a settlement wide enough to pass one half on its own (a
+        #      suffix-wide disposition) is exactly the defect this replaces, so the SAME suffix is driven through a
+        #      root that declares the settlement AND a root that does not. The fixture already holds the other half -
+        #      `books/md/never in the corpus.md` - so the two halves are one reading, not two claims.
+        note_md = notes / "DOMAIN 6 AI + Computing" / "design-notes" / "Batch1 Reading Notes.md"
+        note_md.write_text("x", encoding="utf-8")
+        quiet = build(json.loads(json.dumps(pol)))
+        settled_pol = json.loads(json.dumps(pol))
+        next(entry for entry in settled_pol["source_library"]["roots"] if entry["id"] == "notes").update(
+            {"not_a_work_kinds": ["md"],
+             "not_a_work_why": "a .md the owner wrote inside the notes home is a reading note, never a work"})
+        declared = build(settled_pol)
+        expect(CONTROL_LABELS[28],
+               quiet["files"] == declared["files"]
+               and quiet["counts"]["admit_candidate"] == declared["counts"]["admit_candidate"] + 1
+               and declared["counts"]["disposed"] == quiet["counts"]["disposed"] + 1
+               and not any("Batch1 Reading Notes" in row["rel"] for row in declared["rows"])
+               and any("never in the corpus.md" in row["rel"] for row in declared["rows"]),
+               f"the settled note read candidate={any('Batch1 Reading Notes' in r['rel'] for r in declared['rows'])} "
+               f"(candidates {quiet['counts']['admit_candidate']} -> {declared['counts']['admit_candidate']}, "
+               f"disposed {quiet['counts']['disposed']} -> {declared['counts']['disposed']}) and the books .md must "
+               f"stay a CANDIDATE: {[r['rel'] for r in declared['rows']]}")
+
+        # (30) D-3450 - a settlement over a kind the root cannot hold settles NOTHING, so it is FATAL rather than a
+        #      policy that prints and does no work (the same silence D-3038 refuses for an absent `admits_to`).
+        stray_pol = json.loads(json.dumps(settled_pol))
+        next(entry for entry in stray_pol["source_library"]["roots"] if entry["id"] == "notes").update(
+            {"not_a_work_kinds": ["djvu"]})
+        try:
+            build(stray_pol)
+            mark(CONTROL_LABELS[29], "a settlement over a kind the root does not declare did not raise")
+        except AdmissionError:
+            pass
+
+        # (31) D-3450 - and the ABSENCE of the key is not that error: a root with no such class must read as it always
+        #      did (the `quiet` build above is that half). A non-empty settlement with NO stated reason is the other.
+        why_less = json.loads(json.dumps(settled_pol))
+        next(entry for entry in why_less["source_library"]["roots"] if entry["id"] == "notes").pop("not_a_work_why")
+        try:
+            build(why_less)
+            mark(CONTROL_LABELS[30], "a settlement with no stated reason did not raise")
+        except AdmissionError:
+            pass
+
+
+
 
     # (15) BUG-883: ONE text form for ONE work. The same name minted from NFC and from NFD must be the SAME key,
     #      and two genuinely different names must STAY different (two-sided: a normaliser that flattened everything

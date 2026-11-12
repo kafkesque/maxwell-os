@@ -8,9 +8,9 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1545 decisions (census stamp a30fd0edf6314c6a, 2026-11-12) · 1254 bugs (310 open / 942 closed / 2 held; highest OPEN = BUG-1410) · 77 open tasks (MUST 13 / SHOULD 58 / WORTH 6; OWNER-moved 0, pipeline-moved 77; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1546 decisions (census stamp 7318afc10727dfb4, 2026-11-12) · 1256 bugs (310 open / 944 closed / 2 held; highest OPEN = BUG-1410) · 77 open tasks (MUST 13 / SHOULD 58 / WORTH 6; OWNER-moved 0, pipeline-moved 77; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1545 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 809 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1545, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1546 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 810 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1546, D-2987/BUG-765)
 >
 > Open BUGS by severity (population = the census's 310 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 74 · 🟨 MED 172 · 🟩 LOW 49 · UNLABELLED 0 (BUG-757) of 310 open.
 >
@@ -43492,3 +43492,25 @@ NOT DONE: the route. The bug stays OPEN until it exists.
   poppler returns `{}` and refuses by name, which is the right direction but would look identical to empty
   metadata. A reader-availability line in the plan's own header (the version string `pdfinfo -v` prints) would make
   the two distinguishable in the receipt; that is a reading, not a repair, and it is not owed by this fix.
+
+## BUG-1412 (HIGH, FIXED 2026-11-12) — THE NOTES HOME WOULD ADMIT A READING NOTE AS A WORK: `journals_notes` declares `md` among its kinds AND `admits_to: corpus_home`, so the door had exactly ONE answer for a `.md` standing in the notes home — `admit_candidate` — and nothing in the declaration could say what the owner meant
+
+WHY THIS IS A BUG AND NOT A PREFERENCE. The door classifies a file by its ROOT's declared axis: `books` is a kind axis, `journals:notes` is a DOMAIN axis. A `.md` in the notes home satisfies that axis by construction, so it walks all the way to `admit_candidate`. There was no third answer available: the settlement vocabulary settles by SUFFIX across every root (BUG-973's `disp_kinds`) or by one ABSOLUTE PATH (`disp_sources`). Neither can express "this extension is a work in one root and a reading note in another", which is the only true thing to say here.
+
+MEASURED 2026-11-12 (before any file was touched): the notes home held four `.md`. All four escaped the candidate lane only because their keys are ALREADY IN THE CORPUS — `start-up-programme-finance-workbook-january-2013`, `pre-hire`, `stockx-method-2022`, `instruction-tuning` (each resolves to a corpus `.md`). So the defect was invisible for a reason that had nothing to do with the defect: the four notes that happen to sit there are copies of works the pipeline already holds. The 24 the owner actually wrote in the books tree are notes ABOUT several books, and none of their keys is in the corpus — they would have become 24 admission candidates the moment they landed in the notes home, which is precisely what the arrangement was about to do.
+
+THE FIX IS ROOT-SCOPED AND KIND-SCOPED, AND IT IS NOT A DISPOSITION. `source_library.roots[].not_a_work_kinds` (declared here with its own `not_a_work_why`, because a policy key with no stated reason is a magic value — C12d) lets a root declare a KIND it HOLDS and never offers for admission. `scripts/plan_admission.py::not_a_work_kinds` reads it once per root, fail-closed: a member the root does not declare as a kind is FATAL (a settlement over a kind the root cannot hold settles nothing), and a non-empty settlement with no reason is FATAL. The row reads `disposed` — the EXISTING class (BUG-973), because that is exactly its meaning: DECIDED, counted once, never a refusal and never a candidate. No new vocabulary, no new class, no per-file receipt to orphan when the owner re-arranges their own notes.
+
+THE OTHER SIDE, MEASURED SO THE FIX CANNOT BECOME A WIDER ERROR: `books/md` carries 852 `.md`, every one a work whose key the corpus holds. A suffix-wide disposition of `md` would have settled all 852; a path-wide one over 24 notes would have orphaned on the owner's first `mv`. And the class distinction is now DECLARED both ways: the books home keeps `md` as an ADMITTED kind, so a `.md` that IS a work still has a home.
+
+RESULT MEASURED THE SAME SITTING (governance/evidence/LIBRARY_MOVE_APPLIED_20261112T123004Z.jsonl, 24 rows, 423,666 bytes): `refused_not_in_its_kind_folder` 53 -> 29 (-24), `disposed` 242 -> 266 (+24), `admit_candidate` 168 -> 168 (UNCHANGED, which is the point), files 2,798 -> 2,798, books 2,172 -> 2,148, notes 626 -> 650. The act that performed it is `scripts/apply_library_move.py` (15 controls, R5 APPROVE); the plan is `governance/LIBRARY_MOVE_PLAN_20261112T122957.json`, derived by `governance/evidence/derive_library_move_plan.py` from the declared roots and axes.
+
+A DEFECT IN THE FIX'S OWN INSTRUMENT, RECORDED BECAUSE IT WAS CAUGHT BY A PRINT AND NOT BY A REVIEW: the first derivation mapped every `.md` under `books/md` and printed **852 row(s) derived** on `--dry-run`. The rule was wrong: the population is the files OUTSIDE their kind folder, not the folder itself. It cost one dry run, and it is why the plan is printed before it is spent.
+
+## BUG-1413 (LOW, FIXED 2026-11-12) — THE ADMISSION PLAN — THE ARTIFACT AN OWNER'S SIGNATURE PINS BY DIGEST — WAS WRITTEN WITH A BARE `Path.write_text`, so a crash mid-write leaves a word that resolves to nothing
+
+FOUND BY: the R5 deep-tier rail on `scripts/plan_admission.py`, while that file was being edited for BUG-1412. The reviewer's finding was correct and PREDATES this sitting: `write_plan` ended with two `Path.write_text` calls, so the `.md` and the `.json` of a plan had no temp file, no fsync and no `os.replace`.
+
+WHY IT MATTERS MORE HERE THAN ELSEWHERE. `governance/ADMISSION_ACCEPTED_<date>.yaml` pins the plan BY PATH AND BY DIGEST (`plan_sha256: 8f0e4cf6…`). BUG-929 already fixed the other half of this pair — the day's name must not be a slot a second derivation overwrites — so that the bytes a signature names stay resolvable. A non-atomic write defeats that repair from the other end: a truncated plan is a digest that matches nothing, and the owner's word becomes unverifiable while every file on disk still looks present.
+
+FIX: `write_plan` writes both files through `pipeline.io_guard.safe_write` (tempfile -> fsync -> `os.replace`, with its own shrink guard), the same repair `plan_source_rename.py` needed in this author's previous sitting. MEASURED: `plan_admission.py --selftest` 31/31 green afterwards, including the BUG-929 control that a repeat derivation does not rewrite the pinned bytes; R5 re-read the file and returned APPROVE.

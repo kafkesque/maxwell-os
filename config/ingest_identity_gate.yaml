@@ -248,6 +248,20 @@ source_library:
     - id: journals_notes
       path: '~/Library/CloudStorage/Dropbox/education/journals:notes'
       kinds: [pdf, docx, md, txt]
+      #: D-3450 - A KIND THIS ROOT HOLDS AND NEVER OFFERS FOR ADMISSION (owner word 2026-11-12, "ok do manual task
+      #: A"). The KIND is a fact about the BYTES and it stays declared above: a note really is a `.md`, and lying
+      #: about that would break every reader downstream. What the root settles is INTENT - the same extension is a
+      #: WORK in the books home (MEASURED: 852 `.md` there, every one of them the corpus's own text) and the owner's
+      #: READING NOTE here. MEASURED 2026-11-12: the notes home holds 4 `.md`; the books home held 24 owner-written
+      #: notes mis-filed under `pdf/DOMAIN 2 Design/communication+design/`, refused only for their FOLDER - which is
+      #: a refusal that would have become an ADMISSION the moment they landed in a root whose domain axis they
+      #: satisfy. A suffix-wide disposition cannot say this (it would settle 852 works); a per-path disposition
+      #: cannot hold it (the owner re-arranges their own notes, and a path-bound receipt orphans on the first mv).
+      not_a_work_kinds: [md]
+      not_a_work_why: >-
+        a `.md` inside the notes home is the owner's reading note, never a work: it is not admitted, not converted
+        and never offered for the admission word. The books home keeps `md` as an ADMITTED kind, so a `.md` that IS
+        a work still has a home - the two roots differ in what an `.md` MEANS, not in what it is.
       #: THE NOTE'S SHARE IS DECLARED (D-3062, owner word 2026-10-17; T-181 limb 2 was the last word owed here).
       #: A note is admitted to the SAME one corpus home - never a second corpus (a second home for one fact, C12)
       #: and never out of scope (T-181 measured 341 files of a kind this root declares). What makes it a SHARE
@@ -788,4 +802,30 @@ rename_lane:
     - 'deletes or overwrites anything: a rename is the only mutation, and it is refused when the target exists'
     - 'derives a name of its own: the name arrives from the plan, which derived it from a DECLARED metadata source'
     - 'touches a row the plan does not name, or a row any ingest receipt references (BUG-800 cascade)'
+    - 'runs without --apply: a bare run prints the act it would perform and writes nothing'
+#: D-3450 — THE ARRANGEMENT'S LANE. `placement` says WHERE a file belongs and that NO engine moves it because of
+#: its name; this lane is the OWNER's act over that placement, and it is deliberately NOT a second renamer: a row
+#: whose basename would change is refused by name, so `plan_source_rename.py` stays the only thing in this tree
+#: that may decide a name. The plan is INTENT (a file of declared rows); the act is PROOF (every row re-proved
+#: against the disk at the moment of the act).
+move_lane:
+  authority: D-3450
+  owner_word_source: 'the decision that authorises the move (D-3450) - a plan that carries no owner_word is REFUSED whole, because a plan is a proposal and the word is the permission'
+  act: scripts/apply_library_move.py
+  receipt_prefix: governance/evidence/LIBRARY_MOVE_APPLIED_
+  refusals:
+    plan_carries_no_owner_word: 'a plan without the owner word is a proposal, and this act is the permission being spent'
+    source_outside_a_declared_root: 'this act moves BETWEEN declared roots and never outside them: a path no root declares is not a library file this act may touch'
+    target_outside_a_declared_root: 'a target no declared root contains would carry a file out of the library entirely - refused rather than invented'
+    source_no_longer_on_disk: 'the file the plan names is gone - a row is never moved from what a name suggests'
+    bytes_changed_since_the_plan: 'the plan priced a byte count; a file that grew or shrank is not the file that was approved'
+    target_already_exists: 'a move may never land on an existing file, whatever the reason it exists - the two would be indistinguishable and one would be lost'
+    move_would_cross_a_volume: 'a move across volumes is a copy plus a delete, which is not what this act promises and is not reversible by one rename'
+    move_would_rename_the_file: 'this act ARRANGES and never renames: the basename must be identical on both sides, so the rename lane stays the only decider of a name'
+    ingest_is_in_flight: 'an admission run reads this same library row by row: moving a file under it is a source that moves between a stat and a copy, so the act refuses until the door is idle'
+  never:
+    - 'deletes or overwrites anything: the move is the only mutation, and it is refused when the target exists'
+    - 'derives a name, a folder or a topic of its own: the target arrives from the plan, whose folder rule is placement.homes'
+    - 'moves a row the plan does not name, or anything outside the declared roots'
+    - 'creates a target folder outside a declared root, or records a folder it made without naming it in the receipt'
     - 'runs without --apply: a bare run prints the act it would perform and writes nothing'

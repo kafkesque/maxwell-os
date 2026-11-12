@@ -36684,3 +36684,114 @@ decisions:
   files:
   - governance/evidence/QUARANTINE_CENSUS_20261112.json
   - governance/evidence/measure_quarantine_composition_20261112.py
+- id: D-3450
+  date: '2026-11-12'
+  state: ACTIVE
+  category: A READING NOTE IS NOT A WORK / THE ROOT IS WHAT SAYS SO (BUG-1412, BUG-1413)
+  bugs:
+  - BUG-1412
+  - BUG-1413
+  related:
+  - D-3048
+  - D-3049
+  - D-3050
+  - D-3051
+  - D-3062
+  - BUG-973
+  - BUG-867
+  - BUG-1408
+  - BUG-1411
+  - BUG-1413
+  does_not_supersede: []
+  files:
+  - config/ingest_identity_gate.yaml
+  - scripts/plan_admission.py
+  - scripts/apply_library_move.py
+  - governance/evidence/derive_library_move_plan.py
+  - governance/LIBRARY_MOVE_PLAN_20261112T122957.json
+  - governance/evidence/LIBRARY_MOVE_APPLIED_20261112T123004Z.jsonl
+  title: A READING NOTE IS NOT A WORK, AND THE ROOT IS WHAT SAYS SO
+  decision: 'BUG-1412. A `.md` standing in the notes home is the OWNER''S READING NOTE and is never offered for admission.
+
+    It is not refused (nothing waits for a pipeline act) and it is not a candidate (nothing waits for the admission
+
+    word): it is DECIDED, read as `disposed`, counted once and never re-raised.
+
+
+    The KIND is untouched. A note really is a `.md`, and a declaration that denied that would break every reader
+
+    downstream. What the ROOT settles is INTENT: the same extension is a WORK in the books home (MEASURED
+
+    2026-11-12: 852 `.md` in `books/md`, every one whose key the corpus already holds) and a READING NOTE here.
+
+    The books home therefore keeps `md` as an ADMITTED kind, so a `.md` that IS a work still has a home, and the
+
+    two roots now differ in what an `.md` MEANS and not in what it is. That is the only reading under which both
+
+    populations can be true at once.
+
+    '
+  rationale: 'WHY THE SETTLEMENT IS NOT A DISPOSITION. The existing disposition record (BUG-973) settles an object by SUFFIX
+
+    across EVERY root, or by one ABSOLUTE PATH. Neither can say this sentence. A suffix-wide settlement of `md`
+
+    would have settled the 852 `.md` WORKS in `books/md` — a category error in the opposite direction, and invisible
+
+    because it would have looked like a tidy policy. A path-wide settlement of 24 notes would have been correct for
+
+    exactly as long as the owner never re-arranges their own notes tree, and would then have orphaned into a silent
+
+    re-admission - the future tax this project refuses. The root is the narrower and truer fact, so the settlement is
+
+    declared on the ROOT, and it is asked once per root, before any file is opened.
+
+
+    WHY IT REUSES `disposed` RATHER THAN GROWING THE VOCABULARY. `disposed` already means "DECIDED, never a refusal,
+
+    never a candidate, counted once" (BUG-973/BUG-1388''s class). A new class would have been a second name for a
+
+    meaning the door already carries, and a class nobody declared is how the next reader invents a third.
+
+
+    WHY THE ARRANGEMENT IS A SEPARATE ACT FROM THE RENAME. `placement.flow` says no engine moves a file because of
+
+    its name - the OWNER does. So the move is the owner''s act, and it is spent from a PLAN that DECLARES its rows
+
+    (intent), while `scripts/apply_library_move.py` PROVES every row against the disk at the moment of the act: the
+
+    source is inside a declared root, its bytes are the bytes the plan priced, the target is inside a declared root,
+
+    the target does not exist, the two ends are on one volume, and - a refusal of its own - the BASENAME MUST NOT
+
+    CHANGE, so this act can never become a second decider of a name (`plan_source_rename.py` stays the only one).
+
+    A receipt naming both paths makes the act reversible from the receipt alone; the same act serves the remaining
+
+    `refused_not_in_its_kind_folder` population without a second instrument.
+
+    '
+  measured: "SAME LIBRARY, SAME HOUR, before -> after (governance/evidence/LIBRARY_MOVE_APPLIED_20261112T123004Z.jsonl: 24\nrows, 423,666 bytes, 0 refused; one target folder created and named in the receipt):\n\
+    \  refused_not_in_its_kind_folder   53 -> 29   (-24, exactly the rows moved)\n  disposed                        242 -> 266  (+24)\n  admit_candidate                  168 -> 168 (UNCHANGED - the whole\
+    \ point: a note never becomes a candidate)\n  already_in_the_corpus          2,229 -> 2,229\n  files                          2,798 -> 2,798 (conserved: a move is not a copy)\n  roots: books 2,172 ->\
+    \ 2,148 | journals_notes 626 -> 650\n\nTHE DEFECT WAS LATENT WITH A LIVE WITNESS. The notes home held four `.md` before this decision and all four\nescaped only because their keys are already in the\
+    \ corpus (`start-up-programme-finance-workbook-january-2013`,\n`pre-hire`, `stockx-method-2022`, `instruction-tuning`). Nothing about them was a note-safe class; they were\ncopies of works. None of\
+    \ the 24 owner-written notes has a key in the corpus, so all 24 would have become\nadmission candidates the moment they landed - which is what the arrangement was about to do.\n\nA DEFECT IN THE FIX'S\
+    \ OWN INSTRUMENT, recorded because a PRINT caught it and a review would not have: the first\nderivation mapped every `.md` under `books/md` and printed \"852 row(s) derived\" on `--dry-run`. The population\n\
+    is the files OUTSIDE their kind folder, not the folder itself. It cost one dry run, and it is why a plan is\nprinted before it is spent.\n\nTHE PLAN'S OWN CHECK: `python3 scripts/apply_library_move.py\
+    \ --plan <plan>` reads 24 move(s), 0 refused, and\nwrites nothing. `--revert` reverses it from the receipt alone, refusing any row whose bytes moved since.\n"
+  description: "ONE declaration, one reader, one act, one instrument.\n  config/ingest_identity_gate.yaml  a new per-root `not_a_work_kinds` + `not_a_work_why` on `journals_notes`\n                    \
+    \                ([md]), and a new `move_lane` block declaring the act, its receipt prefix\n                                    and all nine refusals it can raise; the owner word beside `name_policy`\n\
+    \                                    already recorded for the rename lane is untouched.\n  scripts/plan_admission.py         `not_a_work_kinds()` read once per root and fail-closed (a member the root\n\
+    \                                    does not DECLARE as a kind is FATAL; a settlement with no stated reason is\n                                    FATAL), asked in the SAME sentence as the existing\
+    \ disposition test so the\n                                    class keeps ONE position and ONE meaning. 31/31 controls green, three of them\n                                    new: the settlement\
+    \ fires in the declaring root AND leaves the same suffix a\n                                    candidate in a root that does not declare it.\n  scripts/apply_library_move.py     the act. 15 controls;\
+    \ refuses by name rather than skipping; creates a target\n                                    parent only inside a declared root and records it; writes one receipt with\n                           \
+    \         both paths and re-reads it against the disk; `--revert`/`--revert-apply`.\n  governance/evidence/derive_library_move_plan.py\n                                    the READ-ONLY deriver: roots,\
+    \ axes and the corpus's own DOMAIN names are\n                                    read from the declaration, and a target whose DOMAIN the corpus does not\n                                    materialise\
+    \ is REFUSED rather than widening the domain vocabulary (D-3062).\n  BUG-1413, found by the R5 rail on `plan_admission.py` while it was open for this decision: `write_plan` wrote\n  the artifact an\
+    \ owner's signature pins BY DIGEST with a bare `Path.write_text`. Now `pipeline.io_guard.\n  safe_write`. A pinned digest that resolves to nothing is a word nobody can verify.\n"
+  verification: "python3 scripts/plan_admission.py --selftest            # 31/31 green (three controls are this decision's)\npython3 scripts/apply_library_move.py --selftest        # 15/15 green\npython3\
+    \ scripts/apply_library_move.py --plan governance/LIBRARY_MOVE_PLAN_20261112T122957.json\n                                                        # 24 move(s), 0 refused, writes nothing\npython3 scripts/plan_admission.py\
+    \ --brief               # kind-folder 29, disposed 266, candidates 168\npython3 scripts/r5_review_gate.py --file scripts/apply_library_move.py        # APPROVE\npython3 scripts/r5_review_gate.py --file\
+    \ scripts/plan_admission.py            # APPROVE\npython3 scripts/r5_review_gate.py --file governance/evidence/derive_library_move_plan.py   # APPROVE\n# the reversal, if ever needed (dry run first):\n\
+    python3 scripts/apply_library_move.py --revert governance/evidence/LIBRARY_MOVE_APPLIED_20261112T123004Z.jsonl\n"

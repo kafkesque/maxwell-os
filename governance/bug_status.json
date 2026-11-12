@@ -3,8 +3,8 @@
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
   "total_ids": 1256,
-  "open_n": 310,
-  "closed_n": 944,
+  "open_n": 309,
+  "closed_n": 945,
   "held_n": 2,
   "c15_threshold": 5,
   "c15_must_append_to_handoffs": true,
@@ -1763,15 +1763,6 @@
       "events": 1,
       "artifacts": [
         "scripts/census_source_names.py"
-      ]
-    },
-    {
-      "id": "BUG-867",
-      "title": "(LOW \u2014 OPEN 2026-10-16) \u2014 scripts/census_source_names.py never compares a file's own CONTAINER to the KIND folder its declared axis orders",
-      "events": 1,
-      "artifacts": [
-        "scripts/census_source_names.py",
-        "scripts/plan_admission.py"
       ]
     },
     {
@@ -3724,6 +3715,7 @@
     "BUG-864",
     "BUG-865",
     "BUG-866",
+    "BUG-867",
     "BUG-868",
     "BUG-870",
     "BUG-871",

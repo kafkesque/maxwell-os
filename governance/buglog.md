@@ -8,18 +8,18 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1546 decisions (census stamp 7318afc10727dfb4, 2026-11-12) · 1256 bugs (310 open / 944 closed / 2 held; highest OPEN = BUG-1410) · 76 open tasks (MUST 12 / SHOULD 58 / WORTH 6; OWNER-moved 0, pipeline-moved 76; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1546 decisions (census stamp 7318afc10727dfb4, 2026-11-12) · 1256 bugs (309 open / 945 closed / 2 held; highest OPEN = BUG-1410) · 75 open tasks (MUST 12 / SHOULD 57 / WORTH 6; OWNER-moved 0, pipeline-moved 75; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1546 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 810 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1546, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 310 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 74 · 🟨 MED 172 · 🟩 LOW 49 · UNLABELLED 0 (BUG-757) of 310 open.
+> Open BUGS by severity (population = the census's 309 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 74 · 🟨 MED 172 · 🟩 LOW 48 · UNLABELLED 0 (BUG-757) of 309 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
 > | id | pri | what YOU decide | the gate |
 > |---|---|---|---|
 >
-> **PIPELINE LANE (76) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
+> **PIPELINE LANE (75) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
 >
 > | id | pri | state | task | evidence |
 > |---|---|---|---|---|
@@ -36,7 +36,7 @@
 > | T-375 | 🔴 MUST | 🔴 open | THE CORPUS PASS, SIZED IN BYTES - 1,096 distinct library works are converted by nothing on this host, and the  | MEASURED 2026-11-11 by the FIRST live run of scripts/measure_corpus_identity.py: library 1 |
 > | T-376 | 🔴 MUST | 🔴 open | STOP THE BLEED AT THE WRITER - the write_guard must not copy a pre-state whose bytes git already holds, becaus | MEASURED 2026-11-11, by the rotation's own receipts: `governance/evidence/reclaim_audit_20 |
 >
-> _the face is a VIEW: 12 of 76 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 75 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 >
 > **STANDING RULES — in effect, never close (1):**
 >
@@ -43514,3 +43514,16 @@ FOUND BY: the R5 deep-tier rail on `scripts/plan_admission.py`, while that file 
 WHY IT MATTERS MORE HERE THAN ELSEWHERE. `governance/ADMISSION_ACCEPTED_<date>.yaml` pins the plan BY PATH AND BY DIGEST (`plan_sha256: 8f0e4cf6…`). BUG-929 already fixed the other half of this pair — the day's name must not be a slot a second derivation overwrites — so that the bytes a signature names stay resolvable. A non-atomic write defeats that repair from the other end: a truncated plan is a digest that matches nothing, and the owner's word becomes unverifiable while every file on disk still looks present.
 
 FIX: `write_plan` writes both files through `pipeline.io_guard.safe_write` (tempfile -> fsync -> `os.replace`, with its own shrink guard), the same repair `plan_source_rename.py` needed in this author's previous sitting. MEASURED: `plan_admission.py --selftest` 31/31 green afterwards, including the BUG-929 control that a repeat derivation does not rewrite the pinned bytes; R5 re-read the file and returned APPROVE.
+
+## BUG-867 (LOW, FIXED 2026-11-12) — THE PLACEMENT READING NOW COUNTS THE CONTAINER THAT CONTRADICTS ITS KIND FOLDER (T-184), and the class it names reconciles EXACTLY with the 92 this bug measured
+
+FIX: `scripts/census_source_names.py` gains its own class, `out_of_kind_folder`, inside the same axis-chain so a file is counted ONCE: a container no root admits stays `misplaced_kind` and a file loose at a root stays loose (this bug's own second requirement - "a `.png` in `pdf/` stays MISPLACED without being counted twice"). It is folded into the SAME loud owner-owed condition as `misplaced` (BUG-457), printed with bounded examples, and it NOW APPEARS ON THE ONE LINE THE LADDER PRINTS - which was the defect: the door refused these files (`refused_not_in_its_kind_folder`) while the sentence the owner reads on every health run was silent about them. 19/19 controls green, the new control two-sided by construction: a `.epub` under `pdf/` counts, the same `.epub` in its OWN kind folder does not, and a DOMAIN-axis root (which has no kind folder to contradict) counts zero.
+
+RECONCILED TO THE ROW - the class reads 54, and the four numbers that produce it are all measured, not inferred:
+  92  this bug's census, 2026-10-16
+ -24  the owner's reading notes under `pdf/`, moved to the notes home by D-3450
+ -13  `.mobi` works now filed under `books/mobi/` (the folder EXISTS and holds 13; the 8-in-epub and 5-in-pdf they were counted as in 2026-10-16 are gone from those folders)
+  -1  `books/pdf/plein air KEYS.doc` - `.doc` is declared by NO root (stage0 accepts it, both roots exclude it), so it is `misplaced_kind` and is NAMED there, not folded into a class whose remedy is a move into a folder that cannot exist
+ = 54, of which 42 `.epub` sit in `pdf/`, 10 `.pdf` in `epub/`, 1 `.azw3` in `mobi/`, 1 `.djvu` in `pdf/`.
+
+WHAT THE REMEDY NOW COSTS, measured off the same reading: 52 of the 54 move into a kind folder that ALREADY EXISTS (`books/epub`, `books/pdf`); 2 need their folder created (`books/azw3`, `books/djvu`); and the one `.doc` is a separate line because it is a missing DECLARATION, not a misplaced file. The move act built for D-3450 already handles all three shapes - it refuses a row whose basename changes, creates a target parent only inside a declared root, and names that parent in the receipt.

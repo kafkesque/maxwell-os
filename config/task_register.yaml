@@ -1780,7 +1780,7 @@ tasks:
     CAN reach zero. NOTHING HERE authorises moving a byte: the deferred rows stay refused until T-176/T-180 ride.'
 - id: T-184
   priority: SHOULD
-  state: open
+  state: done
   mover: pipeline
   title: THE KIND FOLDER THE FILE CONTRADICTS - the placement reading never compares a file's own container to the KIND folder its declared axis orders it by, so the notify line is silent about the contradiction
     (BUG-867)
@@ -1792,6 +1792,9 @@ tasks:
     5 .mobi inside books/pdf, 1 each .azw3/.djvu/.doc), while "just placement" prints 281 misplaced and 0 subfolders the axis does not name.'
   gate: 'the class is counted with a bounded number of named examples, folded into the loud never-fatal condition beside misplaced (BUG-457), and covered by a fixture control: an .epub in pdf/ reads OUT-OF-ITS-KIND-FOLDER,
     an .epub in epub/ does not, and a .png in pdf/ stays MISPLACED without being counted twice.'
+  closed: '2026-11-12'
+  closure_evidence: scripts/census_source_names.py
+  closed_by: pipeline
 - id: T-185
   priority: SHOULD
   state: open

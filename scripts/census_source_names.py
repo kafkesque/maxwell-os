@@ -76,6 +76,8 @@ CONTROL_LABELS = (
     "the_placement_reader_names_no_root_pen_or_path_of_its_own",
     "a_file_BELOW_the_declared_axis_is_counted_and_a_home_that_does_not_declare_it_is_LOUD",
     "the_flow_reader_RESOLVES_every_command_the_declaration_names_and_restates_no_path_of_its_own",
+    #: BUG-867/T-184 - appended for the same reason as every block above: an index addresses this table.
+    "a_container_that_CONTRADICTS_its_kind_folder_is_COUNTED_and_the_same_container_in_its_OWN_folder_is_NOT",
 )
 
 
@@ -457,6 +459,8 @@ def placement(pol: dict[str, Any] | None = None, corpus_root: Path | None = None
 
     per_root: dict[str, dict[str, Any]] = {}
     misplaced_examples: list[str] = []
+    out_of_kind_examples: list[str] = []
+    out_of_kind = 0
     loose_examples: list[str] = []
     undeclared: dict[str, int] = {}
     below_names: dict[str, int] = {}
@@ -492,6 +496,7 @@ def placement(pol: dict[str, Any] | None = None, corpus_root: Path | None = None
             "files": 0,
             "admitted": 0,
             "misplaced_kind": 0,
+            "out_of_kind_folder": 0,
             "loose_at_root": 0,
             "undeclared_subfolders": 0,
             "below_the_declared_axis": 0,
@@ -516,6 +521,23 @@ def placement(pol: dict[str, Any] | None = None, corpus_root: Path | None = None
             elif rel[0] not in vocab[axis]:
                 counts["undeclared_subfolders"] += 1
                 undeclared[rel[0]] = undeclared.get(rel[0], 0) + 1
+            elif axis == "kind" and path.suffix.lower().lstrip(".") in {
+                    str(k).lower().lstrip(".") for k in root["kinds"]
+            } and rel[0].lower() != path.suffix.lower().lstrip("."):
+                #: BUG-867/T-184 - THE KIND FOLDER THE FILE CONTRADICTS. MEASURED 2026-10-16: the two classes
+                #: this reading already had leave the contradiction UNCOUNTED - `misplaced_kind` counts a container
+                #: NO root admits, and `undeclared_subfolders` counts a DEPTH-1 NAME the axis does not name - so a
+                #: `.epub` filed under `books/pdf/` passed BOTH tests (its kind IS admitted, and `pdf` IS a declared
+                #: name) while the declaration it is filed under says the folder IS the container claim. The door
+                #: refuses such a file (`refused_not_in_its_kind_folder`) and the ONE line the owner reads on every
+                #: health run was silent about it. Its own class because its own remedy: the file MOVES into the
+                #: folder its container declares (a placement act, T-180), it is not disposed of like a cover image.
+                counts["out_of_kind_folder"] += 1
+                if len(out_of_kind_examples) < 5:
+                    out_of_kind_examples.append(
+                        f"{root['id']}/{rel[0]}/.../{path.name} (a .{path.suffix.lower().lstrip('.')} in "
+                        f".{rel[0]}/)"[:110]
+                    )
             if len(rel) - 1 > depth:
                 # BELOW the declared axis (BUG-865): MEASURED 2026-10-16 this is where both homes keep the owner's
                 # own topic arrangement - a vocabulary no declaration here owns. It is COUNTED and its names are
@@ -531,6 +553,7 @@ def placement(pol: dict[str, Any] | None = None, corpus_root: Path | None = None
         files += counts["files"]
         admitted += counts["admitted"]
         misplaced += counts["misplaced_kind"]
+        out_of_kind += counts["out_of_kind_folder"]
         loose += counts["loose_at_root"]
         below_files += counts["below_the_declared_axis"]
 
@@ -607,6 +630,8 @@ def placement(pol: dict[str, Any] | None = None, corpus_root: Path | None = None
         "per_root": per_root,
         "misplaced": misplaced,
         "misplaced_examples": misplaced_examples,
+        "out_of_kind_folder": out_of_kind,
+        "out_of_kind_examples": out_of_kind_examples,
         "loose_at_root": loose,
         "loose_examples": loose_examples,
         "undeclared_subfolders": undeclared,
@@ -627,7 +652,8 @@ def placement(pol: dict[str, Any] | None = None, corpus_root: Path | None = None
             if flow_rep["unresolved"]
             else (
                 RC_OWNER_OWED
-                if (waiting or misplaced or loose or undeclared_files or siblings or below_undeclared)
+                if (waiting or misplaced or loose or undeclared_files or siblings or below_undeclared
+                        or out_of_kind)
                 else RC_OK
             )
         ),
@@ -744,11 +770,13 @@ def report_placement(rep: dict[str, Any], stream: Any = sys.stdout) -> None:
         print(
             f"  {root_id}: {row['files']} file(s) | kind the root does not admit {row['misplaced_kind']} | loose at "
             f"the root {row['loose_at_root']} | in a subfolder the declared axis does not name "
-            f"{row['undeclared_subfolders']}",
+            f"{row['undeclared_subfolders']} | OUT of its own kind folder {row['out_of_kind_folder']}",
             file=stream,
         )
     for name in rep["misplaced_examples"]:
         print(f"    misplaced e.g. {name}", file=stream)
+    for name in rep["out_of_kind_examples"]:
+        print(f"    OUT OF ITS KIND FOLDER e.g. {name} - its container and its folder disagree", file=stream)
     for name in rep["loose_examples"]:
         print(f"    loose e.g. {name}", file=stream)
     print(
@@ -805,7 +833,8 @@ def brief(rep: dict[str, Any]) -> str:
     return (
         f"LIBRARY: pens -> {pens} || misplaced {rep['misplaced']} of {rep['files']} file(s) in the declared roots "
         f"(loose at a root {rep['loose_at_root']}, in a subfolder the axis does not name "
-        f"{rep['undeclared_subfolder_files']}) || below the declared axis {rep['below_axis_files']} file(s) in "
+        f"{rep['undeclared_subfolder_files']}, OUT of its own kind folder {rep['out_of_kind_folder']}) "
+        f"|| below the declared axis {rep['below_axis_files']} file(s) in "
         f"{len(rep['below_axis_names'])} name(s), undeclared below: {undecl} || flow: "
         f"{rep['flow']['transitions']} transition(s), {len(rep['flow']['unresolved'])} unresolved "
         f"|| outside the declaration: {outside} || detail: just placement | names: just source-names"
@@ -984,7 +1013,19 @@ def selftest() -> int:
             },
             "pens": {"test_pen": {"path": str(pen), "staleness_days": 30}},
         }
+        #: BUG-867/T-184 - a `.epub` under `lib/pdf/` is the contradiction; `lib/epub/.../deep.epub` (already in
+        #: the fixture, in its OWN kind folder) is the other direction; and the notes root is a DOMAIN axis, which
+        #: has no kind folder to contradict at all - so a `.md` there must count ZERO.
+        (root / "pdf").mkdir(exist_ok=True)
+        (root / "pdf" / "contradiction.epub").write_text("x", encoding="utf-8")
         plc = placement(pol, corpus_root=corpus_root)
+        if plc["out_of_kind_folder"] != 1 or "contradiction.epub" not in " ".join(plc["out_of_kind_examples"]):
+            mark(
+                CONTROL_LABELS[18],
+                f"OUT of its own kind folder read {plc['out_of_kind_folder']} and "
+                f"{plc['out_of_kind_examples']}; expected 1 (the .epub under pdf/), named, and NEITHER the"
+                f" .epub already in pdf's own kind folder nor the domain-axis note",
+            )
         if plc["misplaced"] != 1 or "cover.jpg" not in " ".join(plc["misplaced_examples"]):
             mark(
                 CONTROL_LABELS[11],

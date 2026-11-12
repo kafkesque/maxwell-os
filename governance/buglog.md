@@ -8,7 +8,7 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1548 decisions (census stamp bf344ee0d87d8ba1, 2026-11-12) · 1260 bugs (310 open / 948 closed / 2 held; highest OPEN = BUG-1416) · 75 open tasks (MUST 12 / SHOULD 57 / WORTH 6; OWNER-moved 0, pipeline-moved 75; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1548 decisions (census stamp bf344ee0d87d8ba1, 2026-11-12) · 1261 bugs (310 open / 949 closed / 2 held; highest OPEN = BUG-1416) · 75 open tasks (MUST 12 / SHOULD 57 / WORTH 6; OWNER-moved 0, pipeline-moved 75; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1548 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 812 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1548, D-2987/BUG-765)
 >
@@ -43652,4 +43652,46 @@ defect survives. The malformed plan was never signed and never spent, so it was 
 
 RESULT: `python3 scripts/plan_admission.py --plan` now writes `ADMISSION_PLAN_20261112T144936Z.{json,md}`;
 `--selftest` 31/31 green (the strengthened control is control 25's).
+
+
+## BUG-1418 (MED, FIXED 2026-11-12) — 44 OF 135 ADMISSION ROWS PAID FOR A COPY TO LEARN A FACT ONE SECOND OF READING ANSWERS: a scan-only work was copied INTO the corpus, then moved OUT to the quarantine, and the quarantine grew at the refusal rate
+
+FOUND BY: this sitting's forensic audit of the "probe-before-copy" task carried over from D-3450. The audit's FIRST
+finding was that my own note was wrong: the container probe (`is_readable`) has asked its question BEFORE the copy
+since BUG-886/D-3071 ("the refusal is cheap and the copy is not"). What the audit then measured is the real one:
+MEASURED over `ADMISSION_APPLIED_*` (last three receipts, 135 row records) — **44 rows `skipped`, 44 copied first,
+44 quarantined after** — the skip reason in every one being "the scan carries no extractable text layer and the
+owner policy is convert-text-only (no OCR)".
+
+WHY IT COSTS TWICE. The copy is I/O and Dropbox materialisation on a library that has already stalled a reading for
+minutes (BUG-882, row 309); the quarantine is the same bytes again, outside the corpus, where BUG-1410 measured 7.1
+GiB and no declared retention home covers it. A skip is also the one verdict that is CHEAP to reach: `pdftotext`
+reads the leading pages in ~1 s.
+
+WHY IT IS THE SAME LESSON AS BUG-886. A SUFFIX is a claim, the BYTES are the fact — and a container that OPENS is
+still not a container that CARRIES TEXT. The reader that decides the second question already existed
+(`pipeline/stage0_convert.py::probe_text_layer`, BUG-1409's two windows); it was simply asked AFTER the copy.
+
+FIX (`scripts/lib/admission_precheck.py`, new): `precopy_text_refusal(source, kind)` asks S0's OWN question before
+the copy — the SAME instrument, the SAME declared window (`probe_pages`, then `probe_window_pages`) and the SAME
+floor (`min_chars`), read from the same one home — so it cannot reach a verdict the stage would not, only reach it
+earlier. The GROUNDS come back with it (`text_probe_identity`), because BUG-1409 settled that a skip is a READING:
+decided only while the parameters it was taken under are still in force. Three fail-closed edges: a probe that cannot
+run (`None`) never drops a book; a policy other than `skip` (say `ocr`) is never second-guessed; and the question is
+asked ONLY WHEN ACTING, because ~1 s per pdf in a DRY RUN would spend BUG-882's rule that a pricing pass reads
+nothing.
+
+WHY THE HELPER IS A MODULE AND NOT TEN MORE LINES IN THE APPLIER. `scripts/apply_admission.py` stood at 96,646 chars
+against the R5 deep tier's declared 100,000 floor (BUG-1416). Written in place the applier reached 99,037 — 963 chars
+of headroom — and the new logic would have been judged by a reviewer already too thin-spread to read the file.
+Extracted: the applier is 97,073 and the precheck is a file small enough to be reviewed on its own.
+
+CONTROLS (`apply_admission.py --selftest`, 96/96, four new): a scan is decided BEFORE the copy and NOTHING is copied
+or quarantined (the container target does not exist and the record carries no quarantine list); a book that reads
+text is untouched by the precheck and still copies; a probe that cannot run never drops a book; and a declared policy
+other than `skip` is never second-guessed. The probe is MONKEYPATCHED in the controls, so they test this decision and
+not whether poppler happens to be installed.
+
+VERIFIED AGAINST THE REAL LIBRARY, read-only: the 44 sources the receipts name as skipped are all refused pre-copy
+with their grounds recorded (e.g. `Challenge3 - AdvancedKeying.pdf` — 0 selectable chars on the first 12 pages).
 

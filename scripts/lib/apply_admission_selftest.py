@@ -545,6 +545,58 @@ def _selftest_body() -> int:
                and verify_scope(load_acceptance(standing_files[-1], plan_file, digest, decl), plan_file, digest,
                                 rows, rows, decl) == "digest",
                [p.name for p in standing_files])
+        # 19b. BUG-1418 (2026-11-12): S0's TEXT-LAYER QUESTION IS ASKED BEFORE THE COPY IS SPENT. MEASURED over the
+        #      last three receipts: 44 of 135 rows were `skipped` for "no extractable text layer" and EVERY ONE had
+        #      already been copied into the corpus and moved out to the quarantine — the copy was paid to learn a
+        #      fact ~1 s of reading answers. The probe is monkeypatched, so this control tests THIS decision and not
+        #      whether poppler happens to be installed on the machine; four sides are asserted: a scan is refused
+        #      BEFORE the copy (no container on disk, nothing in the quarantine), a book with text is untouched,
+        #      a probe that cannot run (None) never drops a book, and a policy other than `skip` is not second-guessed.
+        import pipeline.stage0_convert as _s0
+        pdf_source = library / "pdf" / "DOMAIN 1 Test" / "A Scan.pdf"
+        pdf_source.parent.mkdir(parents=True, exist_ok=True)
+        #: a MINIMAL real PDF: the precheck is patched, but the row must still pass every earlier question (bytes,
+        #: size, name, targets), so the fixture has to be a file the applier will actually walk.
+        pdf_source.write_bytes(b"%PDF-1.4\n1 0 obj<</Type/Catalog>>endobj\ntrailer<</Root 1 0 R>>\n%%EOF\n")
+        pdf_row = {"path": str(pdf_source), "rel": "books/pdf/DOMAIN 1 Test/A Scan.pdf", "root": "books",
+                   "kind": "pdf", "key": "a scan", "bytes": pdf_source.stat().st_size,
+                   "target": str(corpus / "DOMAIN 1 Test" / "A Scan.md")}
+        real_probe = _s0.probe_text_layer
+        try:
+            _s0.probe_text_layer = lambda _p: (3, 12)
+            scan_row = apply_row(pdf_row, corpus, decl, {}, apply=True, convert=True, run_stamp="T1418a")
+            scan_target = target_paths(pdf_row, corpus)[0]
+            expect("a_SCAN_is_decided_BEFORE_the_copy_and_NOTHING_is_copied_or_quarantined",
+                   scan_row["state"] == "skipped" and "BEFORE the copy" in scan_row["reason"]
+                   and not scan_target.exists() and not scan_row.get("quarantine")
+                   and scan_row.get("probe") == text_probe_identity(),
+                   (scan_row["state"], scan_row["reason"][:120], scan_target.exists()))
+            _s0.probe_text_layer = lambda _p: (5000, 2)
+            text_row = apply_row(pdf_row, corpus, decl, {}, apply=True, convert=False, run_stamp="T1418b")
+            expect("a_BOOK_THAT_READS_TEXT_is_untouched_by_the_precheck_and_still_copies",
+                   text_row["state"] != "skipped" and target_paths(pdf_row, corpus)[0].exists(),
+                   (text_row["state"], text_row["reason"][:120]))
+            target_paths(pdf_row, corpus)[0].unlink()
+            _s0.probe_text_layer = lambda _p: None
+            unknown_row = apply_row(pdf_row, corpus, decl, {}, apply=True, convert=False, run_stamp="T1418c")
+            expect("a_probe_that_CANNOT_RUN_never_drops_a_book_and_the_row_proceeds_as_before",
+                   unknown_row["state"] != "skipped", unknown_row["state"])
+            target_paths(pdf_row, corpus)[0].unlink()
+        finally:
+            _s0.probe_text_layer = real_probe
+        #: THE POLICY DECIDES, NOT THIS MODULE (C12): with `scan_policy: ocr` the same 3-char reading must NOT be
+        #: turned into a skip here, because OCR is a stage decision and a precheck may never pre-empt it.
+        import lib.admission_precheck as _pre
+        real_policy = _pre.S0_TEXT_SCAN_POLICY
+        try:
+            _pre.S0_TEXT_SCAN_POLICY = "ocr"
+            _s0.probe_text_layer = lambda _p: (3, 12)
+            expect("a_DECLARED_POLICY_other_than_skip_is_NEVER_second_guessed_by_the_precheck",
+                   _pre.precopy_text_refusal(pdf_source, "pdf") is None)
+        finally:
+            _pre.S0_TEXT_SCAN_POLICY = real_policy
+            _s0.probe_text_layer = real_probe
+
         # 20. BUG-923 (2026-10-18): THE VOCABULARY IS A GATE AND A DEFERRAL IS NOT A FAILURE. MEASURED: a tranche
         #     that applied 182 works, skipped 85 and DEFERRED 7 exited 1, so `just` printed "Recipe `admit-apply`
         #     failed" at an owner whose batch had done exactly what the door said. Three sides are asserted: the

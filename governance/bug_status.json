@@ -2,9 +2,9 @@
   "schema_version": "1.2",
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
-  "total_ids": 1260,
+  "total_ids": 1261,
   "open_n": 310,
-  "closed_n": 948,
+  "closed_n": 949,
   "held_n": 2,
   "c15_threshold": 5,
   "c15_must_append_to_handoffs": true,
@@ -4144,7 +4144,8 @@
     "BUG-1413",
     "BUG-1414",
     "BUG-1415",
-    "BUG-1417"
+    "BUG-1417",
+    "BUG-1418"
   ],
   "held": [
     {

@@ -57,6 +57,8 @@ from pipeline.pipeline_paths import S0_STAGE_TIMEOUT_S, STAGE0_CHECKPOINT, text_
 from pipeline.stamp import read_stage_code_fingerprint, stage_code_fingerprint  # noqa: E402
 from lib.admission_receipts import read_receipts, receipt_index  # noqa: E402 - T-221/BUG-746: the READING layer
 from lib.apply_admission_selftest import selftest  # noqa: E402 - T-221/BUG-746: its own known-answer controls
+from lib.admission_precheck import precopy_text_refusal  # noqa: E402 - BUG-1418: S0's text-layer question,
+                                             # asked before the copy; extracted so this file stays reviewable
 import lib.standing_acceptance as _standing  # noqa: E402 - D-3452: the class word's readers, extracted
                                              # so this file stays inside the R5 deep tier's declared cap
 
@@ -1017,6 +1019,14 @@ def apply_row(row: dict[str, Any], corpus: Path, decl: dict[str, Any], index: di
         return record
     if not apply:
         record.update(state="would_apply", reason="dry run: nothing was written")
+        return record
+    #: BUG-1418: ASKED ONLY WHEN ACTING. The probe costs ~1 s per pdf, and BUG-882 forbids paying that in a DRY RUN
+    #: (a hashing dry run stalled >300 s on the Dropbox-backed library). A pricing pass therefore still reads nothing.
+    text_layer = precopy_text_refusal(source, str(row["kind"]))
+    if text_layer:
+        record.update(state=declared_state("skipped", decl),
+                      reason=f"S0's own text-layer question, asked BEFORE the copy: {text_layer[0]}")
+        record["probe"] = text_layer[1]
         return record
     try:
         copy_atomic(source, container_target)

@@ -33,7 +33,11 @@ ceiling:
   #: the rail then refused a declaration of 64 as a RAISE against the 63 a manual run had recorded minutes earlier.
   #: The debt fell, so the ceiling falls with it - the two rows that left are T-314 (closed, D-3424) and the count
   #: they were part of. Nothing was muted: 62 is the number the reader measured over 72 live rows.
-  undecidable_max: 62
+  #: SHRUNK 62 -> 61 (2026-11-12): a ladder scan measured 61 undecidable rows over 75 live rows, and the rail
+  #: then REFUSED the declaration of 62 as a RAISE against the 61 the previous run had recorded
+  #: (temp/decidability_last.json). The debt fell, so the ceiling falls with it - the debt fell because rows CLOSED
+  #: and because rows that named no command now name one; nothing was muted, and this line may not be paid back.
+  undecidable_max: 61
   shrink_only: true
 
 rail:

@@ -313,6 +313,13 @@ source_library:
       max_segment_chars: 120
       max_name_bytes: 200
       extension_preserved: true
+    #: A METADATA FIELD THAT IS PRESENT BUT IS NOT A NAME (BUG-1411, MEASURED 2026-11-12). The PDF Info
+    #: dictionary of `[Sean_Adams]_The_Designer's_Dictionary_of_Color(z-lib.org).pdf` reads `Author: -` and
+    #: `Title: -`; rendered through the template and the sanitiser that is the name `2017` - a bare year where
+    #: the owner's only human handle used to be, and it LOOKS correct afterwards, so nothing downstream would
+    #: ever flag it. A source that supplies only punctuation has supplied NOTHING, so the row is refused with
+    #: the existing reason `no_metadata_in_a_declared_source` (no new vocabulary) rather than renamed.
+    placeholder_pattern: '^(?:[\-–—_.\s,;:/]+|untitled|unknown|n/?a|none|nil|null|not specified|no author|no title|title|author)$'
     implausible_author_pattern: '(?i)^\s*(bsmoter|adobe|microsoft|scanner|unknown|user|administrator|admin|guest|sponsored(\s+by)?|www\.|https?://)'
     refusals:
       already_resolved_by_an_ingest: 'the S0.5 cache resolves this name, so a rename here is a re-ingest act (T-172/BUG-800 shape) - it rides the next ingest window, never this one'
@@ -749,3 +756,36 @@ source_library:
         - 'uses --force on S0: force DISCARDS the stage0 checkpoint (existing = {}), which would erase every prior conversion record'
 
 
+
+# THE RENAME LANE'S OWN ACT (T-377/BUG-1408). The lane already had a policy (`source_library.name_policy`), a
+# recommender (`scripts/plan_source_rename.py`) and - MEASURED 2026-11-12 - NO ACT, so an accepted row set could not
+# move. This block declares the act's values, because C12 says a value that CAN be configurable MUST be, and a
+# refusal vocabulary living in a docstring is a message rather than a policy.
+#
+# WHY AN ACT IS NEEDED AT ALL, since a name is a handle and never identity (D-3045): the owner asked for the
+# owner-format names for the HUMAN reading the file list, and the whole cost of granting that is TIME - a name
+# repaired before its first reference carries zero references, while the same repair after ingest is the cascade
+# T-172 refuses (BUG-800). So the act rides the moment BEFORE a batch is ingested, never a bulk renamer.
+rename_lane:
+  authority: T-176
+  owner_word_source: 'source_library.name_policy.owner_word - the act REFUSES a plan that carries no word, because a plan is a proposal and the word is the permission'
+  recommender: scripts/plan_source_rename.py
+  act: scripts/apply_source_rename.py
+  receipt_prefix: governance/evidence/SOURCE_RENAME_APPLIED_
+  #: THE ACT'S OWN REFUSALS, each one reachable and each one named in the receipt. A row this lane cannot act on
+  #: keeps its reason in the record (D-3038) - it is never silently skipped, because a plan whose refusals are
+  #: invisible cannot be audited row by row (BUG-1408's third finding).
+  refusals:
+    plan_carries_no_owner_word: 'a plan without the owner word is a proposal, and this act is the permission being spent'
+    plan_row_absent_from_todays_derivation: 'the plan may be older than the library: the row would no longer be planned (it became coupled to an ingest, lost its metadata, or would collide), so it is refused BY NAME rather than renamed on a stale reading'
+    plan_row_target_disagrees_with_todays_derivation: 'the name derived TODAY differs from the name the plan priced: the plan is stale and the row is refused, because a rename is the one act that cannot be re-derived after it lands'
+    source_no_longer_on_disk: 'the file the plan names is gone - a row is never renamed from what a name suggests'
+    bytes_changed_since_the_plan: 'the plan priced a byte count; a file that grew or shrank is not the file that was approved'
+    target_already_exists: 'a rename may never land on an existing name, whatever the reason it exists - the two works would be indistinguishable and one would be lost'
+    rename_would_cross_a_volume: 'a move across volumes is a copy plus a delete, which is not a rename and is not this act'
+    ingest_is_in_flight: 'an admission run reads this same library row by row: renaming under it is a source that moves between a stat and a copy, so the act refuses until the door is idle'
+  never:
+    - 'deletes or overwrites anything: a rename is the only mutation, and it is refused when the target exists'
+    - 'derives a name of its own: the name arrives from the plan, which derived it from a DECLARED metadata source'
+    - 'touches a row the plan does not name, or a row any ingest receipt references (BUG-800 cascade)'
+    - 'runs without --apply: a bare run prints the act it would perform and writes nothing'

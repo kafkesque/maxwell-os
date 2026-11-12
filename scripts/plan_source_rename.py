@@ -33,6 +33,8 @@ from __future__ import annotations
 import argparse
 import json
 import re
+import shutil
+import subprocess
 import sys
 import unicodedata
 import zipfile
@@ -67,7 +69,21 @@ CONTROL_LABELS = (
     "the_planner_names_no_path_pattern_template_or_refusal_of_its_own",
     "the_declared_sanitiser_decodes_an_entity_and_trims_a_dangling_separator",
     "the_planners_readiness_split_equals_the_census_readers_over_the_same_library",
+    "the_pdf_info_parser_reads_title_author_and_a_year_from_the_Info_dictionary",
+    "an_EMPTY_pdf_Info_dictionary_yields_no_name_rather_than_a_filename_guess",
+    "a_pdfinfo_output_carrying_no_field_parses_to_nothing",
+    "a_metadata_field_of_PUNCTUATION_only_is_REFUSED_rather_than_renamed_to_a_bare_year",
 )
+
+
+#: The poppler binary that prints a PDF's Info dictionary. Declared once and resolved at CALL time, so a
+#: host without poppler refuses the PDF half BY NAME instead of crashing the act (BUG-1411). Chosen over
+#: a Python PDF library because poppler is ALREADY required by the conversion stage for `pdftotext`
+#: (pipeline/stage0_convert.py), so this reader adds no dependency to the tree at all (C2/C4).
+PDFINFO = "pdfinfo"
+#: A hung or enormous PDF must not stall the plan; a timeout is an UNREADABLE source (refused by name), never a
+#: crash and never a filename guess.
+READER_TIMEOUT_S = 60
 
 
 class PlanError(SystemExit):
@@ -142,21 +158,55 @@ def epub_metadata(path: Path) -> dict[str, str]:
     return {"author": authors, "title": tag("title"), "year": year}
 
 
+def _info_fields(text: str) -> dict[str, str]:
+    """`pdfinfo` output as a field map. PURE, so the parser carries known-answer controls (BUG-1411).
+
+    `partition(":")` splits on the FIRST colon only: a Title may itself contain colons
+    ("Title: Grid Systems: Principles"), and a last-colon split would silently truncate the title into a
+    name the owner reads. A repeated key keeps its FIRST value - poppler prints at most one of each, so a
+    duplicate is a broken file rather than a second opinion.
+    """
+    fields: dict[str, str] = {}
+    for line in text.splitlines():
+        key, sep, value = line.partition(":")
+        if not sep:
+            continue
+        name = key.strip().lower()
+        if name and name not in fields:
+            fields[name] = re.sub(r"\s+", " ", value).strip()
+    return fields
+
+
 def pdf_metadata(path: Path) -> dict[str, str]:
     """The file's OWN container metadata: the PDF Info dictionary (author / title / date).
 
     An unreadable, encrypted or absent dictionary returns {} and the row is REFUSED by name - never renamed
     from what the filename suggests (MEASURED 2026-10-16: 8 of 25 sampled free PDFs carry an EMPTY author and
     title, and one carried the scanning tool's name as its author).
-    """
-    import fitz  # declared here, not at import time: a missing reader makes ONE kind unreadable, not the act
 
-    with fitz.open(str(path)) as doc:
-        info = doc.metadata or {}
-    stamp = str(info.get("creationDate") or info.get("modDate") or "")
+    WHY POPPLER AND NOT A PYTHON PDF LIBRARY (BUG-1411, MEASURED 2026-11-12). The first version imported
+    `fitz` (PyMuPDF). It is installed in NO interpreter on this host and declared in NO requirements file, so
+    EVERY PDF raised ModuleNotFoundError and `derive` refused the row as `no_metadata_in_a_declared_source` -
+    a refusal that reads as "this book carries no metadata" over a book that was never opened. MEASURED: the
+    2026-10-16 plan named 83 PDF rows from the Info dictionary; re-derived on 2026-11-12 the same library
+    produced 39 eligible rows and 158 refusals, and the shrinkage had already been read as the library
+    changing (BUG-1408). `pdfinfo` ships in poppler - which the conversion stage ALREADY requires for
+    `pdftotext` - reads the SAME declared source, and adds no dependency at all.
+    """
+    binary = shutil.which(PDFINFO)
+    if binary is None:
+        return {}
+    try:
+        done = subprocess.run([binary, "-enc", "UTF-8", str(path)], capture_output=True, text=True,
+                              timeout=READER_TIMEOUT_S)
+    except (OSError, subprocess.TimeoutExpired):
+        return {}
+    if done.returncode != 0:
+        return {}
+    fields = _info_fields(done.stdout)
+    stamp = fields.get("creationdate") or fields.get("moddate") or ""
     year = (re.search(r"(1[5-9]\d{2}|20\d{2})", stamp) or [""])[0] if stamp else ""
-    return {"author": str(info.get("author") or "").strip(), "title": str(info.get("title") or "").strip(),
-            "year": year}
+    return {"author": fields.get("author", ""), "title": fields.get("title", ""), "year": year}
 
 
 READERS = {"epub_opf": epub_metadata, "pdf_info": pdf_metadata}
@@ -184,6 +234,14 @@ def derive(path: Path, kind: str, policy: dict[str, Any]) -> tuple[dict[str, str
               file=sys.stderr)
         return {}, str(source), "no_metadata_in_a_declared_source"
     if meta.get("author") and meta.get("title"):
+        # A FIELD THAT IS PRESENT BUT IS NOT A NAME (BUG-1411): the pattern is DECLARED, and a policy without
+        # one is an act that would render `Author: -` / `Title: -` into the name `2017`.
+        raw = policy.get("placeholder_pattern")
+        if not raw:
+            raise PlanError("FATAL: name_policy declares no `placeholder_pattern` - without it a source that supplies only punctuation is renamed to a bare year (BUG-1411)")
+        placeholder = re.compile(str(raw), re.I)
+        if placeholder.match(meta["author"].strip()) or placeholder.match(meta["title"].strip()):
+            return {}, str(source), "no_metadata_in_a_declared_source"
         return meta, str(source), ""
     return {}, str(source), "no_metadata_in_a_declared_source"
 
@@ -346,12 +404,24 @@ def render(plan: dict[str, Any]) -> str:
 
 
 def write_plan(plan: dict[str, Any], policy: dict[str, Any], root: Path = _PROJECT_ROOT) -> list[Path]:
-    """Write the plan beside its declared prefix: one human file and one machine file (a plan is a READ)."""
-    stamp = plan["generated"][:10].replace("-", "")
+    """Write the plan beside its declared prefix: one human file and one machine file (a plan is a READ).
+
+    THROUGH THE REPO'S OWN ATOMIC WRITER (C6, R5 review 2026-11-12). A plan is the artefact an ACT spends, and the
+    act digests it, so a half-written plan is a plan that silently becomes a different permission. `safe_write`
+    writes a temp file in the destination directory, fsyncs, replaces atomically and refuses a byte count that
+    does not match - which is the same discipline every other governed artefact in this tree already carries.
+    """
+    from pipeline.io_guard import safe_write
+
+    #: THE NAME CARRIES THE WHOLE MOMENT, NOT THE DAY (BUG-1411, MEASURED 2026-11-12). A date-only name is
+    #: overwritten by the next plan of the same day, and the ACT DIGESTS THE PLAN IT SPENDS - so a second run
+    #: would silently invalidate the receipt of the first, leaving a batch of renames whose provenance no longer
+    #: resolves. A plan is an artefact an act spends; two of them must be able to coexist.
+    stamp = plan["generated"][:19].replace("-", "").replace(":", "")
     prefix = root / str(policy["plan_prefix"])
     md, js = Path(f"{prefix}{stamp}.md"), Path(f"{prefix}{stamp}.json")
-    md.write_text(render(plan), encoding="utf-8")
-    js.write_text(json.dumps(plan, indent=2, sort_keys=False) + "\n", encoding="utf-8")
+    safe_write(md, render(plan))
+    safe_write(js, json.dumps(plan, indent=2, sort_keys=False) + "\n")
     return [md, js]
 
 
@@ -475,6 +545,33 @@ def selftest() -> int:
                 got == "Bremer, Nadieh; Wu, Shirley" and got_title == "HTML & CSS"
                 and got_run == "Mustafa Suleyman; Michael Bhaskar; Michael Bhaskar",
                 f"the sanitiser produced {got!r} / {got_title!r} / {got_run!r}")
+
+    # (12-14) THE PDF READER, which had NO control and was DEAD on this host (BUG-1411). The parser is pure,
+    # so the shapes below are known answers rather than a library a control would have to own.
+    info_text = ("Title:          Grid Systems: Principles\nAuthor:         Kimberly Elam\n"
+                 "CreationDate:   Mon Apr  1 09:00:00 2002 +01:00\nProducer:       pypdf\n")
+    parsed = _info_fields(info_text)
+    control(CONTROL_LABELS[11],
+            parsed.get("title") == "Grid Systems: Principles" and parsed.get("author") == "Kimberly Elam"
+            and parsed.get("creationdate", "").endswith("2002 +01:00"),
+            f"the Info parser produced {parsed!r} - a title carrying a colon must survive whole")
+    empty_info = _info_fields("Title:          \nAuthor:         \nCreationDate:   \n")
+    control(CONTROL_LABELS[12], not empty_info.get("author") and not empty_info.get("title"),
+            f"an EMPTY dictionary produced {empty_info!r} - such a row must be refused, never named")
+    control(CONTROL_LABELS[13], _info_fields("garbage without a colon\n\n") == {},
+            "an output carrying no field must parse to nothing")
+    # (15) MEASURED on the first plan the repaired reader produced: `Author: -` / `Title: -` rendered to
+    # the name `2017`. The guard must refuse the ROW, and must do it through the declared reason.
+    #: the reader is STUBBED, so the path is never opened: the control is over the GUARD, not over a fixture file.
+    dash_pdf = Path("/nonexistent/Placeholder (z-lib.org).pdf")
+    real_reader = READERS["pdf_info"]
+    READERS["pdf_info"] = lambda _p: {"author": "-", "title": "-", "year": "2017"}
+    try:
+        dash_meta, dash_source, dash_reason = derive(dash_pdf, "pdf", block["name_policy"])
+    finally:
+        READERS["pdf_info"] = real_reader
+    control(CONTROL_LABELS[14], dash_meta == {} and dash_reason == "no_metadata_in_a_declared_source",
+            f"a punctuation-only dictionary produced {dash_meta!r} / {dash_reason!r} - it would be named {'-' if not dash_meta else 'a year'}")
 
     failed = {label for label, _ in failures}
     for label in CONTROL_LABELS:

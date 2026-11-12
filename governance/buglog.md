@@ -8,7 +8,7 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1545 decisions (census stamp a30fd0edf6314c6a, 2026-11-12) · 1253 bugs (310 open / 941 closed / 2 held; highest OPEN = BUG-1410) · 77 open tasks (MUST 13 / SHOULD 58 / WORTH 6; OWNER-moved 0, pipeline-moved 77; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1545 decisions (census stamp a30fd0edf6314c6a, 2026-11-12) · 1254 bugs (310 open / 942 closed / 2 held; highest OPEN = BUG-1410) · 77 open tasks (MUST 13 / SHOULD 58 / WORTH 6; OWNER-moved 0, pipeline-moved 77; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1545 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 809 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1545, D-2987/BUG-765)
 >
@@ -43445,3 +43445,50 @@ NOT DONE: the route. The bug stays OPEN until it exists.
   by `reclaim_audit.classify()` as `ROUTE_OWNER` (it has no branch for a route it was never taught), and would
   print *"OWNER WORD REQUIRED (sole copy)"* over 6.66 GiB that is provably not a sole copy. **A label that lies is
   worse than a silence that is admitted.** D-3449 owns the class; T-379 carries the act.
+
+
+## BUG-1411 (HIGH, FIXED 2026-11-12) — A READER THAT IS INSTALLED NOWHERE: the rename lane's PDF half imported `fitz`, which no interpreter on this host carries and no requirements file declares, so 83 books were refused as "carries no metadata" over books that were never opened - and the shortfall had already been read as the library changing
+
+- **Found while building the act that spends the accepted plan** (T-377): the act must re-derive today's plan before
+  it renames anything, and that re-derivation printed **158 lines** of
+  `note: <book>: pdf_info unreadable (ModuleNotFoundError) - the row is refused`. The lane had been reporting a
+  MISSING DEPENDENCY with the vocabulary of a MISSING METADATA FIELD.
+- **MEASURED, both directions, same library, same hour** (`scripts/plan_source_rename.py --plan`):
+  | reading | eligible | `no_metadata_in_a_declared_source` |
+  |---|---|---|
+  | before any fix | **39** (39 `epub_opf`, **0** `pdf_info`) | **158** |
+  | after the reader repair | **122** (39 `epub_opf`, **83** `pdf_info`) | 63 |
+  | after the placeholder guard (below) | **121** | 64 |
+
+  So the repair RESTORES EXACTLY the 2026-10-16 plan's own split (39 + 83, 11 rows without a year) - and it
+  explains the observation BUG-1408 recorded as *"the eligible set SHRANK by 80 between the two readings"*: the
+  library had not changed. `fitz` (PyMuPDF) is absent from `/Users/barn/miniforge3`, `/opt/homebrew` and
+  `/usr/bin`, and `requirements.txt` / `pyproject.toml` declare no PDF library at all, so the reader had been
+  running on an environment that was never written down.
+- **Why nothing caught it, which is the part worth keeping.** `derive()` catches any exception from a reader and
+  returns `no_metadata_in_a_declared_source` - deliberately, because "this source could not be read" must never
+  become a guess. The consequence is that **UNREADABLE and ABSENT are the same word in the record**, so a dead
+  dependency is indistinguishable from a library of books with empty Info dictionaries. D-795 already says absent
+  is not zero; this is that rule one layer down, where the "absent" was a missing module.
+- **The fix, and why it adds no dependency.** `pdf_metadata` now calls poppler's **`pdfinfo -enc UTF-8`**, which
+  ships in the package the conversion stage ALREADY requires for `pdftotext` (`pipeline/stage0_convert.py`), and
+  reads the SAME declared source (`pdf_info` = the Info dictionary) - so `metadata_priority` is untouched and no
+  policy moved. The parser is a pure function (`_info_fields`) so it can carry known-answer controls: a title
+  containing a colon survives whole, an empty dictionary yields nothing, and an output carrying no field parses to
+  nothing. Planner controls: **11 -> 15, all green**.
+- **The second defect the same reading produced, and it would have been silent.** One row's Info dictionary reads
+  `Author: -` and `Title: -`. Rendered through `{author} - {title} - {year}` and the sanitiser, that is the name
+  **`2017`** - a bare year where the owner's only human handle used to be, and it LOOKS correct afterwards, so no
+  later reading would flag it. `implausible_author_pattern` cannot catch a dash (it names tools and URLs), so the
+  guard is its own DECLARED pattern - `name_policy.placeholder_pattern` - and a source that supplies only
+  punctuation is refused with the existing reason `no_metadata_in_a_declared_source` (no new vocabulary). Control
+  15 is that guard.
+- **What still refuses, honestly, and why it is not a defect.** 63 rows supply no author or no title in any declared
+  source (an empty or placeholder Info dictionary), 8 are of a kind with no declared metadata source (`.mobi`,
+  `.azw3`, `.djvu`), 4 carry a tool or a scanner as the author, 2 would land on an existing name, 8 are named by a
+  declared surface this act cannot rewrite, and 1,048 are coupled to an ingest (T-172: their names are already
+  resolved by S0.5, so a rename would be a re-ingest act). Those are the lane working as declared.
+- **Owed, and named rather than implied.** The lane's controls prove the PARSER, not the BINARY: a host without
+  poppler returns `{}` and refuses by name, which is the right direction but would look identical to empty
+  metadata. A reader-availability line in the plan's own header (the version string `pdfinfo -v` prints) would make
+  the two distinguishable in the receipt; that is a reading, not a repair, and it is not owed by this fix.

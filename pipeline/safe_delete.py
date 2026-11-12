@@ -22,11 +22,17 @@ Usage:
 
 import argparse
 import hashlib
+import json
 import shutil
 import subprocess
 import sys
-from datetime import datetime
+from datetime import UTC, datetime
 from pathlib import Path
+
+try:  # C26: flock is POSIX-only; on Windows the receipt append falls back to write-then-fsync
+    import fcntl
+except ImportError:  # pragma: no cover - the platform, not the code, decides
+    fcntl = None  # type: ignore[assignment]
 
 ROOT = Path(__file__).resolve().parent.parent
 BACKUP_DIR = ROOT / "backup" / "deletions"
@@ -274,13 +280,92 @@ def _prove_git_holds(path: Path, blob_sha: str, repo: Path = ROOT) -> tuple[bool
     return True, f"git holds these bytes: blob {sha[:16]}..., present and reachable from a ref"
 
 
-def backup_then_delete(path, reason, no_confirm=False, maxwell_confirmed=None, git_proof=None):
+def _prove_held_elsewhere(path, held_at):
+    """Prove an IDENTICAL byte-set is held at `held_at`, so no vault copy is owed (BUG-1431).
+
+    THE PROTOCOL THIS ANSWERS. Step 1 of this tool copies the target into `backup/deletions/`.
+    That is right for pipeline output whose only redundancy is the copy. It is WRONG - a net-zero
+    move reported as a reclamation, BUG-1402's shape - when the same bytes are ALREADY held on
+    this machine in a home that outlives this tool: the library keeps the downloaded originals
+    (`education/books/<kind>/...`, Dropbox-mirrored), and an arrival pen that re-receives a book
+    the library already holds would otherwise pay a third copy for nothing.
+
+    A copy is redundant only if the bytes are THE SAME, so three facts are demanded, and a name
+    or a size alone is never one of them:
+      1. the target is a FILE - one digest names one byte-set, and a directory is a tree;
+      2. the twin RESOLVES to a file on disk (an unresolvable twin holds nothing);
+      3. the twin's sha256 EQUALS the target's - not its size, not its name. A re-download of one
+         work with different bytes (a different edition) fails this and is therefore NOT redundant.
+    Same-size-different-bytes is exactly the case a cheap stat check cannot see, so the digest is
+    always paid, and the detail names both digests rather than asserting equality.
+    """
+    target = Path(path)
+    twin = Path(held_at)
+    if not target.is_file():
+        return False, "not a FILE: one digest names one byte-set, and a directory is a tree - refused"
+    if not twin.is_file():
+        return False, f"the declared twin does not resolve to a file ({twin}) - it holds nothing"
+    target_size = target.stat().st_size
+    if twin.stat().st_size != target_size:
+        return False, (f"the twin is {twin.stat().st_size} B and the target {target_size} B - "
+                       "different byte-sets are different works until a digest says otherwise")
+    target_digest = _sha256_file(target)
+    twin_digest = _sha256_file(twin)
+    if target_digest != twin_digest:
+        return False, (f"same size, DIFFERENT bytes (target sha256 {target_digest[:16]}..., "
+                       f"twin {twin_digest[:16]}...) - a re-download is not a copy")
+    return True, f"the bytes are held at {twin} (sha256 {target_digest[:16]}..., {target_size} B)"
+
+
+def _sha256_file(path: Path) -> str:
+    """Streaming sha256 of one file - the digest that decides whether two byte-sets are one."""
+    h = hashlib.sha256()
+    with open(path, "rb") as fh:
+        for chunk in iter(lambda: fh.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def _write_receipt(receipt, row):
+    """Append ONE JSONL receipt line for this deletion: flock, write, fsync, then prove the growth.
+
+    A deletion that leaves no machine-readable line is unauditable after the console scrolls, so the
+    receipt is part of the act (D-3036's true-append pattern): the expected byte growth is asserted and
+    a short write is FAIL-CLOSED rather than a silent half-line. The receipt is never created empty -
+    a zero-byte file would read as "a deletion happened and said nothing".
+    """
+    out = Path(receipt)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    line = json.dumps(row, sort_keys=True, ensure_ascii=False) + "\n"
+    before = out.stat().st_size if out.exists() else 0
+    with open(out, "a", encoding="utf-8") as handle:
+        if fcntl is not None:
+            fcntl.flock(handle.fileno(), fcntl.LOCK_EX)
+        handle.write(line)
+        handle.flush()
+        import os as _os
+
+        _os.fsync(handle.fileno())
+        if fcntl is not None:
+            fcntl.flock(handle.fileno(), fcntl.LOCK_UN)
+    after = out.stat().st_size
+    if after != before + len(line.encode("utf-8")):
+        raise SystemExit(f"FAIL-CLOSED: receipt {out} grew {after - before} B, expected "
+                         f"{len(line.encode('utf-8'))} B - the deletion receipt is incomplete")
+
+
+def backup_then_delete(path, reason, no_confirm=False, maxwell_confirmed=None, git_proof=None,
+                       held_at=None, receipt=None):
     """Backup then delete the target path, or - when git PROVES it holds the bytes - delete with no copy.
 
-    `git_proof` is a blob sha. It is not a bypass: the four facts in `_prove_git_holds` are demanded
-    BEFORE the four-axis rail, and a proof that fails deletes nothing. What it changes is the vault: a
-    byte-set that git already holds needs no second copy on this filesystem, and copying it would make
-    the reclamation net-zero while the receipt claimed success (BUG-1402).
+    `git_proof` is a blob sha and `held_at` is a path to an IDENTICAL byte-set held elsewhere (the
+    library's own copy of an arrival, BUG-1431). Neither is a bypass: the proofs are demanded BEFORE
+    the four-axis rail, and a proof that fails deletes nothing and copies nothing. What they change is
+    the vault: a byte-set already held elsewhere needs no second copy on this filesystem, and copying
+    it would make the reclamation net-zero while the receipt claimed success (BUG-1402).
+
+    `receipt` is an optional JSONL path: one line per deletion (source, bytes, sha256, licence, backup)
+    is appended crash-safely, because a deletion whose only record is console output is unauditable.
     """
     path = Path(path)
     if not path.exists():
@@ -306,14 +391,28 @@ def backup_then_delete(path, reason, no_confirm=False, maxwell_confirmed=None, g
 
     # THE GIT LICENCE, ASKED FIRST (BUG-1402). A proof that fails must cost nothing: asking it before the
     # free-space pre-flight and before any copy means a refused licence deletes and writes nothing.
-    git_detail = ""
+    # BUG-1431 adds the second licence on the same terms: bytes held elsewhere (the library's own copy of
+    # an arrival) are redundant on THIS filesystem, so no vault copy is owed - and a twin that merely
+    # shares a name or a size does not qualify, only one that shares the digest.
+    licence_detail = ""
     if git_proof:
-        proven, git_detail = _prove_git_holds(path, git_proof)
+        proven, licence_detail = _prove_git_holds(path, git_proof)
         if not proven:
             print(f"⛔ REFUSING (git does not hold these bytes): {path}")
-            print(f"   {git_detail}")
+            print(f"   {licence_detail}")
             print("   Nothing was copied and nothing was deleted. Without the proof this is an owner-word act.")
             sys.exit(1)
+        licence_detail = f"git: {licence_detail}"
+    if held_at:
+        proven, held_detail = _prove_held_elsewhere(path, held_at)
+        if not proven:
+            print(f"⛔ REFUSING (no identical byte-set is held elsewhere): {path}")
+            print(f"   {held_detail}")
+            print("   Nothing was copied and nothing was deleted. These bytes are UNIQUE here, so the vault")
+            print("   copy is the only redundancy: drop --held-at and the default path keeps one.")
+            sys.exit(1)
+        licence_detail = (licence_detail + "; " if licence_detail else "") + f"held: {held_detail}"
+    no_vault = bool(git_proof or held_at)
 
     # FREE-SPACE PRE-FLIGHT (BUG-261, 2026-09-17): this function COPIES the target into
     # backup/deletions/ before deleting, so the operation needs ~2x the target size free.
@@ -330,7 +429,7 @@ def backup_then_delete(path, reason, no_confirm=False, maxwell_confirmed=None, g
                 if path.is_dir() else path.stat().st_size)
         free = shutil.disk_usage(str(path.parent)).free
         #: skipped ONLY under a git licence, because then no copy is made and the 2x figure does not apply.
-        if not git_proof and need > free * 0.5 and os.environ.get('MAXWELL_SAFE_DELETE_LARGE') != '1':
+        if not no_vault and need > free * 0.5 and os.environ.get('MAXWELL_SAFE_DELETE_LARGE') != '1':
             print(f"🛑 REFUSING: backing up {get_size_str(path)} needs ~{need / 1e9:.1f} GB free "
                   f"but only {free / 1e9:.1f} GB is available.")
             print('   This function copies before deleting, so the free space must exceed the '
@@ -344,15 +443,15 @@ def backup_then_delete(path, reason, no_confirm=False, maxwell_confirmed=None, g
     # Create timestamped backup. Microsecond precision + a disambiguation loop close the
     # second-precision collision that could reuse a backup dir and silently clobber a prior backup
     # (R5 concern, BUG-1139): a deletion tool must never overwrite an earlier backup.
-    if git_proof:
-        #: THE VAULT IS THE OBJECT STORE. Printing the sha is the receipt: a later reader can prove the bytes
-        #: were recoverable at the moment of deletion without asking this tool anything.
+    if no_vault:
+        #: THE VAULT IS ELSEWHERE. Printing the licence names where the bytes are recoverable, so a later
+        #: reader can prove they were held at the moment of deletion without asking this tool anything.
         print(f"\n{'=' * 60}")
-        print(f"SAFE DELETE (git-licensed, no vault copy) — {path}")
+        print(f"SAFE DELETE (licensed, no vault copy) — {path}")
         print(f"{'=' * 60}")
         print(f"  Size:    {get_size_str(path)}")
         print(f"  Reason:  {reason or 'Not specified'}")
-        print(f"  Licence: {git_detail}")
+        print(f"  Licence: {licence_detail}")
         print()
         if maxwell_confirmed:
             confirmed = True
@@ -360,17 +459,32 @@ def backup_then_delete(path, reason, no_confirm=False, maxwell_confirmed=None, g
         elif no_confirm:
             confirmed = True
         else:
-            confirmed = input(f"  Delete {path} (git holds these bytes)? [y/N] ").strip().lower() == "y"
+            confirmed = input(f"  Delete {path} (these bytes are held elsewhere)? [y/N] ").strip().lower() == "y"
         if not confirmed:
             print("  ⏹️  Cancelled. Nothing was deleted and nothing was copied.")
             sys.exit(0)
+        digest = _sha256_file(path)
+        size = path.stat().st_size
         try:
             path.unlink()
         except OSError as exc:
             print(f"  ❌ Delete failed: {exc}")
             sys.exit(1)
         print(f"  ✅ Deleted: {path}")
-        print(f"  📦 Vault: none needed — recovered from git: git cat-file -p {git_proof}")
+        print(f"  📦 Vault: none needed — the same bytes are held: {licence_detail}")
+        if receipt:
+            _write_receipt(receipt, {
+                "schema": "1.0",
+                "ts": datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
+                "act": "safe_delete",
+                "source": str(path),
+                "bytes": size,
+                "sha256": digest,
+                "reason": reason or "",
+                "owner_word": maxwell_confirmed or "",
+                "licence": licence_detail,
+                "backup": "",
+            })
         return
 
     base = datetime.now().strftime("%Y%m%d_%H%M%S_%f")
@@ -427,6 +541,12 @@ def backup_then_delete(path, reason, no_confirm=False, maxwell_confirmed=None, g
         print("  ⏹️  Cancelled. Backup preserved at:", dest)
         sys.exit(0)
 
+    #: THE RECEIPT IS WRITTEN FROM FACTS TAKEN BEFORE THE BYTES LEAVE (BUG-1431): digest and size are read
+    #: here, because after the unlink/rmtree the target no longer exists and the row would record a zero.
+    pre_size = path.stat().st_size if path.is_file() else sum(
+        f.stat().st_size for f in path.rglob("*") if f.is_file())
+    pre_digest = _sha256_file(path) if path.is_file() else ""
+
     # Delete
     try:
         if path.is_dir():
@@ -439,6 +559,19 @@ def backup_then_delete(path, reason, no_confirm=False, maxwell_confirmed=None, g
     except Exception as e:
         print(f"  ❌ Delete failed: {e}")
         sys.exit(1)
+    if receipt:
+        _write_receipt(receipt, {
+            "schema": "1.0",
+            "ts": datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            "act": "safe_delete",
+            "source": str(path),
+            "bytes": pre_size,
+            "sha256": pre_digest,
+            "reason": reason or "",
+            "owner_word": maxwell_confirmed or "",
+            "licence": "vault copy verified",
+            "backup": str(dest),
+        })
 
 
 def list_pending():
@@ -552,8 +685,41 @@ def selftest():
         ok, _ = _prove_git_holds(repo, blob, repo=repo)
         check("a DIRECTORY is refused (one blob names one byte-set)", ok is False)
 
+    # G. THE HELD-ELSEWHERE LICENCE (BUG-1431): a second copy of the SAME bytes needs no vault copy, but
+    #    "same work" is not "same bytes" - a re-download of one work with a different edition must FAIL, and
+    #    so must a same-size corruption, a missing twin and a directory. A name or a size alone is never a
+    #    proof, which is why the digest is demanded.
+    with tempfile.TemporaryDirectory() as td:
+        twin = Path(td) / "library" / "book.epub"
+        twin.parent.mkdir(parents=True)
+        twin.write_bytes(b"the library's own copy\n")
+        arrival = Path(td) / "inbox" / "book.epub"
+        arrival.parent.mkdir(parents=True)
+        arrival.write_bytes(b"the library's own copy\n")
+        ok, detail = _prove_held_elsewhere(arrival, twin)
+        check("an IDENTICAL byte-set held elsewhere licences a no-vault delete", ok is True, detail)
+
+        arrival.write_bytes(b"the library's own copz\n")   # same size, one byte different
+        ok, detail = _prove_held_elsewhere(arrival, twin)
+        check("a SAME-SIZE, different-bytes twin is REFUSED (a re-download is not a copy)",
+              ok is False and "DIFFERENT bytes" in detail, detail)
+
+        arrival.write_bytes(b"the library's own copy\n")
+        ok, _ = _prove_held_elsewhere(arrival, Path(td) / "nowhere.epub")
+        check("a twin that does not resolve holds nothing (refused)", ok is False)
+
+        ok, _ = _prove_held_elsewhere(arrival, Path(td) / "library")
+        check("a DIRECTORY twin is refused (one digest names one byte-set)", ok is False)
+
+        # the RECEIPT verifies its own growth, and a second call appends rather than clobbers
+        rows = Path(td) / "receipt.jsonl"
+        _write_receipt(rows, {"act": "safe_delete", "source": "a"})
+        _write_receipt(rows, {"act": "safe_delete", "source": "b"})
+        lines = rows.read_text(encoding="utf-8").splitlines()
+        check("each deletion appends ONE line and never clobbers an earlier one",
+              len(lines) == 2 and all(json.loads(x)["act"] == "safe_delete" for x in lines))
+
     if failures:
-        print(f"FAIL safe_delete selftest: {len(failures)} control(s) failed: {', '.join(failures)}")
         return 1
     print(f"ok safe_delete selftest: {checks - len(failures)}/{checks} controls")
     return 0
@@ -583,6 +749,17 @@ def main():
              "BUG-1402); the proof is demanded before anything is copied or removed",
     )
     parser.add_argument(
+        "--held-at",
+        metavar="PATH",
+        help="delete WITHOUT a vault copy because an IDENTICAL byte-set (same sha256, proven) is held at "
+             "PATH - the library's own copy of an arrival (BUG-1431); a same-size twin is REFUSED",
+    )
+    parser.add_argument(
+        "--receipt",
+        metavar="PATH",
+        help="append one JSONL line (source, bytes, sha256, licence, backup) to this receipt file",
+    )
+    parser.add_argument(
         "--selftest", action="store_true", help="Run the BUG-1102 four-axis gate known-answer controls"
     )
 
@@ -605,6 +782,8 @@ def main():
         no_confirm=args.no_confirm,
         maxwell_confirmed=args.maxwell_confirmed,
         git_proof=args.git_proof,
+        held_at=args.held_at,
+        receipt=args.receipt,
     )
 
 

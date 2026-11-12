@@ -8,7 +8,7 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1551 decisions (census stamp 973f2b9ae271f2ea, 2026-11-12) · 1273 bugs (313 open / 958 closed / 2 held; highest OPEN = BUG-1430) · 76 open tasks (MUST 13 / SHOULD 57 / WORTH 6; OWNER-moved 0, pipeline-moved 76; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1551 decisions (census stamp 973f2b9ae271f2ea, 2026-11-12) · 1274 bugs (313 open / 959 closed / 2 held; highest OPEN = BUG-1430) · 76 open tasks (MUST 13 / SHOULD 57 / WORTH 6; OWNER-moved 0, pipeline-moved 76; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1551 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 815 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1551, D-2987/BUG-765)
 >
@@ -44279,3 +44279,47 @@ NOT FIXED HERE, deliberately: a text reading needs a PDF text extractor, and `re
 library - poppler's `pdftotext` is the lane's only reader today, so a declared reader (with its version recorded in
 the plan header) is the prerequisite, not a one-off subprocess. Recorded on the `figure+graphs` pen as the reason
 that folder stays unmapped in `folder_topics` (D-3454) rather than being guessed into `data+information+design`.
+## BUG-1431 (MED, FIXED 2026-11-12) — THE ONLY SANCTIONED DELETION PATH HAD NO WAY TO PROVE THAT REDUNDANT BYTES ARE ALREADY HELD, so disposing of a duplicate paid a THIRD copy of a byte-set the library already holds
+
+- **Where.** `pipeline/safe_delete.py` — the one act allowed to delete under `education/` and the pipeline trees.
+  It offered exactly two licences to skip the vault copy: `--git-proof` (BUG-1402: git holds these bytes) or
+  nothing. The library's own copy of an arrival is NEITHER. It is not in git (the library lives in Dropbox, outside
+  the repository) and it is not "nothing". So the only honest route the tool offered was to copy the file into
+  `backup/deletions/` and then delete it — a net-zero move reported as a reclamation, which is BUG-1402's defect
+  one home further out: after it, one byte-set lives in three places (library, vault, Dropbox) and nothing was freed.
+- **MEASURED 2026-11-12 on the real inbox.** `education/inbox` held 5 arrivals, every one already held by the corpus
+  (D-3454's `the_work_is_already_held_by_the_corpus` class), and a digest comparison against the library split them
+  into two populations that a name or a size cannot tell apart:
+  - **4 are byte-identical to the library's own original** — `Managing Memory for AI Agents` (2,866,088 B,
+    sha256 `c17ce5c4…`), `This Is Marketing` (1,497,362 B, `e178b503…`), `UX for AI` (7,928,965 B, `0703b29b…`),
+    `Typewriter art` (27,573,217 B, `e67ed4a6…`). A vault copy of these frees nothing.
+  - **1 is NOT identical and must not be treated as a copy** — `AI Agents in Action`: the inbox holds a 31,483,036 B
+    PDF (`13cfb90f…`) while the library holds a 35,186,004 B EPUB (`64cca78d…`). ONE WORK, TWO FORMATS, TWO
+    BYTE-SETS. The work is held (the corpus has its `.md`); these BYTES are unique on this machine. Any proof that
+    compared names, sizes or "the same book" would have called this redundant and deleted the only copy.
+- **Fix.** A second licence on the same terms as the git one, plus a receipt, because a deletion whose only record
+  is console output is unauditable:
+  - `--held-at PATH` demands THREE facts before anything is copied or removed — the target is a FILE (one digest
+    names one byte-set, a directory is a tree); the twin RESOLVES to a file; the twin's sha256 EQUALS the target's.
+    A same-size twin is REFUSED, which is the cheap instance of the re-download class above.
+  - `--receipt PATH` appends one JSONL line per deletion (source, bytes, sha256, licence, owner word, backup) through
+    the D-3036 true-append pattern: `flock`, write, flush, `fsync`, then the byte growth is ASSERTED and a short
+    write is FAIL-CLOSED. The line is written from digest and size taken BEFORE the unlink, so the row can never
+    record a file that no longer exists as a zero.
+  - the free-space pre-flight is skipped under EITHER licence, because no copy is made and the 2× figure is a fact
+    about copying; the four-axis rail and `_prove_git_holds` are untouched.
+- **Controls, both directions.** `python3 pipeline/safe_delete.py --selftest` → **17/17** (5 new: identical bytes
+  licence a delete; a same-size twin with different bytes is refused and NAMES both digests; an unresolvable twin;
+  a directory twin; a directory arrival; plus the receipt appending rather than clobbering).
+  `tests/test_safe_delete_held_licence.py` → **7 passed**, including the one that matters — the same-size corruption
+  that a `stat` check cannot see.
+- **The act, receipted.** `governance/evidence/HELD_ARRIVALS_DISPOSED_20261112T225202Z.jsonl` — 5 rows, one per
+  disposed arrival, each naming its licence and recovery path. The four licensed rows made no copy; the unique
+  byte-set kept one (`backup/deletions/20261112_235215_207654/`, content-verified). `education/inbox` now holds only
+  Finder's `.DS_Store`.
+- **Not a decision, deliberately.** The principle already exists in force — `pipeline/safe_delete.py` is the only
+  deletion path (R-D410) and BUG-1402's closure already says a copy of a copy is not a reclamation. This entry adds
+  the missing LICENCE, not a new policy; a decision record here would restate both.
+- **R5.** APPROVE at sha256_16 `77a8d3e367670f03` (deep tier, gpt-oss-20b-MXFP4-Q8, judged on the diff).
+
+

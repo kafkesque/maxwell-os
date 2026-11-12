@@ -4935,7 +4935,7 @@ tasks:
   no_command_reason: instrument_missing
 - id: T-377
   priority: MUST
-  state: open
+  state: done
   mover: pipeline
   title: THE RENAME LANE HAS AN ACCEPTED ROW SET AND NO ACT - build scripts/apply_source_rename.py on the reclaim lane's shape, because a published plan with eligible rows cannot move without it and T-176
     cannot say so on its own face
@@ -4957,3 +4957,6 @@ tasks:
     OWN output, re-run after the act: `python3 scripts/plan_source_rename.py` - the renamed rows leave the ELIGIBLE class,  their names resolve from their own metadata, and the door''s `refused_name_repair_first`
     count falls by exactly the number of rows renamed. NO disposition word is needed for any of this: it was given 2026-10-17 and this row builds the instrument it named. What that word does NOT cover,
     and what this row may not do, is the TEXT-derived metadata source - that is a policy extension and needs its own decision (BUG-1408 remedy 1).'
+  closed: '2026-11-12'
+  closure_evidence: governance/SOURCE_RENAME_PLAN_20261112T123927.json
+  closed_by: pipeline

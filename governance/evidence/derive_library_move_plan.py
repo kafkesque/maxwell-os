@@ -175,47 +175,162 @@ def derive(doc: dict[str, Any], from_root: str, kind: str, to_root: str) -> list
     return rows, settled
 
 
+def derive_pen(doc: dict[str, Any], pen_id: str, domain: str, subtopic: str) -> tuple[
+        list[dict[str, Any]], list[dict[str, Any]], list[dict[str, Any]], list[dict[str, str]]]:
+    """THE PEN LANE (D-3453): every file in a declared pen whose BYTES its own declared probe proves.
+
+    WHAT IS DIFFERENT FROM `derive` AND WHY IT IS A DIFFERENT POPULATION. `derive` corrects an arrangement defect:
+    the file is in the wrong folder of a tree that DOES arrange, so the topic is INHERITED and never decided here.
+    A pen has no arrangement to inherit from - it is a queue of arrivals - so this reader must ASK the owner for the
+    topic (--domain, --subtopic) and must ASK THE BYTES for the kind. Both questions are answered ONCE PER BATCH,
+    which is the honest shape: the subtopic below the axis is the owner's arrangement and is never enumerated here.
+
+    THE RULE, in the owner's words (2026-11-12): "in a declared pen, a file's extension - ONCE THE CONTAINER PROBE
+    PROVES THE BYTES MATCH IT - decides its kind folder; I choose the topic." Hence the four lists this returns:
+      rows    - placeable: `admit_to/<kind>/<domain>/<subtopic>/<name>`, carrying the `topic` the act re-checks
+      settled - the destination the disk already occupies, classified BY BYTES (the `derive` rule, unchanged)
+      refused - the file's suffix proves nothing (the probe did not open it): NAMED, never moved on its name
+      outside - the suffix is not a kind the destination DECLARES (a .jpg, a .txt): counted, never a row and never
+                a refusal, because the declaration does not cover it and this reading will not call it wrong
+    NOTHING IS MOVED OR CREATED HERE. The plan is the intent; the act is the proof (both re-probe the file).
+    """
+    roots = _roots(doc)
+    pens = (((doc.get("source_library") or {}).get("placement") or {}).get("pens")) or {}
+    pen = pens.get(pen_id)
+    if not isinstance(pen, dict) or not pen.get("path"):
+        raise DeriveError(f"FATAL: {pen_id!r} is not a declared pen ({sorted(pens)})")
+    admit_to = str(pen.get("admit_to") or "")
+    if admit_to not in roots:
+        raise DeriveError(f"FATAL: the pen {pen_id!r} admits to {admit_to!r}, which is not a declared root "
+                          f"({sorted(roots)}) - a pen whose destination is unnamed is a queue with no drain")
+    if not domain or not subtopic:
+        raise DeriveError("FATAL: a pen plan must NAME the topic (--domain and --subtopic). A pen file has no "
+                          "arrangement to inherit one from, and an unnamed topic would compose `corpus/<name>.md` "
+                          "- the corpus TOP LEVEL - silently widening the domain vocabulary (D-3062/D-3453)")
+    domains = _corpus_domains(doc)
+    if domain not in domains:
+        raise DeriveError(f"FATAL: {domain!r} is not a DOMAIN the corpus materialises ({sorted(domains)}). The "
+                          f"owner may place a file INTO a declared domain and may never invent one by placing a "
+                          f"file (D-3062)")
+    kinds = set(roots[admit_to]["kinds"])
+    destination = roots[admit_to]["path"]
+    pen_root = Path(str(pen["path"])).expanduser()
+    if not pen_root.is_dir():
+        raise DeriveError(f"FATAL: the declared pen {pen_id!r} does not resolve ({pen_root})")
+    from pipeline.container_integrity import is_readable, probes_from
+    block = ((doc.get("source_library") or {}).get("admission") or {}).get("container_integrity") or {}
+    probes = {k.lower().lstrip("."): v for k, v in probes_from({"container_integrity": block}, DeriveError).items()}
+    rows: list[dict[str, Any]] = []
+    settled: list[dict[str, Any]] = []
+    refused: list[dict[str, Any]] = []
+    outside: list[dict[str, str]] = []
+    for path in sorted(pen_root.rglob("*")):
+        if not path.is_file() or path.name.startswith("."):
+            continue
+        kind = path.suffix.lower().lstrip(".")
+        if kind not in kinds:
+            outside.append({"source": str(path), "suffix": kind,
+                            "why": f".{kind} is not a kind {admit_to!r} declares ({sorted(kinds)})"})
+            continue
+        if not is_readable(path, probes[kind]):
+            refused.append({"source": str(path), "class": "probe_disagrees_with_extension",
+                            "why": f"the declared probe for .{kind} does not open these bytes - the suffix is not "
+                                   f"corroborated, so this file is NOT placed on its name (D-3045/D-3453)"})
+            continue
+        target = destination / kind / domain / subtopic / path.name
+        size = path.stat().st_size
+        digest = _sha256(path)
+        if target.exists():
+            same = target.is_file() and target.stat().st_size == size and _sha256(target) == digest
+            settled.append({
+                "source": str(path), "target": str(target), "bytes": size, "sha256": digest,
+                "class": "duplex_identical_bytes" if same else "target_occupied_by_different_bytes",
+                "why": ("the destination already holds a BYTE-IDENTICAL copy - one work under two paths (BUG-1403); "
+                        "the duplication reading is its route, not this one" if same else
+                        "the destination holds DIFFERENT bytes under this name: an OWNER word, never a placement")})
+            continue
+        rows.append({"source": str(path), "target": str(target), "bytes": size, "sha256": digest,
+                     "topic": {"domain": domain, "subtopic": subtopic},
+                     "why": f"a declared pen arrival whose BYTES its own probe proves: .{kind} -> {admit_to}/"
+                            f"{kind}/<the DOMAIN the owner named>/<the subtopic the owner named>"})
+    return rows, settled, refused, outside
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Derive a library-move plan from the declared arrangement.")
-    parser.add_argument("--from-root", required=True)
+    parser.add_argument("--from-root")
+    parser.add_argument("--from-pen", help="derive the PEN lane's plan (D-3453): a declared pen -> its admit_to root "
+                                          "by PROVEN kind + the topic named here. Requires --domain and --subtopic")
+    parser.add_argument("--domain", help="(pen lane) the DOMAIN the OWNER names - must be materialised in the corpus")
+    parser.add_argument("--subtopic", help="(pen lane) the subtopic below that axis, as the OWNER spells it")
     parser.add_argument("--kind", help="one kind; omit it and name --all-kinds to repair a whole root")
     parser.add_argument("--all-kinds", action="store_true",
                         help="every kind the FROM root declares - one plan for the whole class, because the class "
                              "IS 'any file outside its own kind folder' and splitting it would split one reading")
-    parser.add_argument("--to-root", required=True)
+    parser.add_argument("--to-root", help="(arrangement repair) the destination root; NOT used by the pen lane, "
+                                          "whose destination is the pen's own declared admit_to")
     parser.add_argument("--owner-word", required=True)
     parser.add_argument("--why", required=True)
     parser.add_argument("--skip-kind", help="a kind to leave alone in an --all-kinds repair")
     parser.add_argument("--dry-run", action="store_true", help="print the rows, write no plan")
     args = parser.parse_args(argv)
 
-    if not args.kind and not args.all_kinds:
-        raise DeriveError("FATAL: name --kind <k> or --all-kinds - this reader derives one of two populations and "
-                          "will not guess which (C16)")
+    if bool(args.from_pen) == bool(args.from_root):
+        raise DeriveError("FATAL: name EXACTLY ONE of --from-root (an ARRANGEMENT repair, where the topic is "
+                          "INHERITED) or --from-pen (the PEN lane, where the topic is NAMED) - this reader derives "
+                          "one population and will not guess which (C16/D-3453)")
     doc = _config()
-    kinds = ([k for k in _roots(doc)[args.from_root]["kinds"] if not args.skip_kind or k != args.skip_kind]
-             if args.all_kinds else [str(args.kind)])
-    rows = []
-    settled = []
-    for kind in kinds:
-        got, held = derive(doc, args.from_root, kind, args.to_root)
-        rows.extend(got)
-        settled.extend(held)
+    refused: list[dict[str, Any]] = []
+    outside: list[dict[str, str]] = []
+    topic: dict[str, str] = {}
+    if args.from_pen:
+        rows, settled, refused, outside = derive_pen(doc, str(args.from_pen), str(args.domain or ""),
+                                                     str(args.subtopic or ""))
+        topic = {"domain": str(args.domain), "subtopic": str(args.subtopic)}
+        rule = (f"every file in the declared pen {args.from_pen!r} whose SUFFIX is a kind its admit_to root "
+                f"declares AND whose BYTES its own declared probe proves -> <admit_to>/<kind>/"
+                f"<the DOMAIN the owner named: {args.domain}>/<the subtopic the owner named: {args.subtopic}>, "
+                f"the owner's basename PRESERVED. Identity key = the container probe; the topic is the owner's")
+    else:
+        if not args.to_root:
+            raise DeriveError("FATAL: an ARRANGEMENT repair must name --to-root (the pen lane does not: its "
+                              "destination is the pen's own declared admit_to)")
+        if not args.kind and not args.all_kinds:
+            raise DeriveError("FATAL: name --kind <k> or --all-kinds - this reader derives one of two populations "
+                              "and will not guess which (C16)")
+        kinds = ([k for k in _roots(doc)[args.from_root]["kinds"] if not args.skip_kind or k != args.skip_kind]
+                 if args.all_kinds else [str(args.kind)])
+        rows = []
+        settled = []
+        for kind in kinds:
+            got, held = derive(doc, args.from_root, kind, args.to_root)
+            rows.extend(got)
+            settled.extend(held)
+        rule = (f"every file of a kind {args.from_root!r} DECLARES, sitting UNDER {args.from_root} but OUTSIDE "
+                f"{args.from_root}/<its own kind> -> {args.to_root} on that root's declared axis, with the wrong "
+                f"kind-folder segment dropped and the owner's own subtopic PRESERVED"
+                if args.all_kinds else
+                f"every .{args.kind} file under {args.from_root} but OUTSIDE {args.from_root}/{args.kind} -> "
+                f"{args.to_root} on its declared axis, with the wrong kind-folder segment dropped and the owner's "
+                f"own subtopic PRESERVED")
     rows.sort(key=lambda row: row["source"])
     settled.sort(key=lambda row: row["source"])
     if not rows:
+        if args.from_pen:
+            #: an EMPTY PEN IS A READING, NOT A FAULT: a queue with nothing placeable in it is the answer the owner
+            #: asked for, and a FATAL here would make an unattended pen sweep fail on a good day (C16 is about
+            #: silence, not about exits). The counts below are the reading.
+            print(f"0 row(s) placeable in the pen {args.from_pen!r}: {len(refused)} refused (bytes do not prove "
+                  f"the suffix), {len(outside)} outside the declaration (suffix is not a declared kind), "
+                  f"{len(settled)} already at their destination")
+            print("nothing was written")
+            return 0
         raise DeriveError("FATAL: the derivation is EMPTY - an empty plan is a permission with nothing to spend, "
                           "and a silent zero here would read as 'nothing is mis-filed'")
-    rule = (f"every file of a kind {args.from_root!r} DECLARES, sitting UNDER {args.from_root} but OUTSIDE "
-            f"{args.from_root}/<its own kind> -> {args.to_root} on that root's declared axis, with the wrong "
-            f"kind-folder segment dropped and the owner's own subtopic PRESERVED"
-            if args.all_kinds else
-            f"every .{args.kind} file under {args.from_root} but OUTSIDE {args.from_root}/{args.kind} -> "
-            f"{args.to_root} on its declared axis, with the wrong kind-folder segment dropped and the owner's own "
-            f"subtopic PRESERVED")
     plan = {
-        "act": "D-3450 library move (the arrangement's plan)",
-        "authority": "D-3450",
+        "act": ("D-3453 pen placement (the pen lane's plan)" if args.from_pen else
+                "D-3450 library move (the arrangement's plan)"),
+        "authority": "D-3453" if args.from_pen else "D-3450",
         "generated": datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "owner_word": args.owner_word,
         "why": args.why,
@@ -226,11 +341,25 @@ def main(argv: list[str] | None = None) -> int:
         #: word). Present so a reader can never conclude the class was 55 rows when 54 were placeable.
         "not_moved": settled,
     }
+    if args.from_pen:
+        #: the pen lane's OWN three lists: a topic the act re-checks, a refusal per unproven suffix, and a count of
+        #: what the declaration does not cover - so "224 of a probed kind" can never again read as "224 placeable".
+        plan["topic"] = topic
+        plan["refused"] = refused
+        plan["outside_the_declaration"] = outside
     for row in rows:
         print(f"  {Path(row['source']).name}\n      {row['target']}")
     for row in settled:
         print(f"  NOT MOVED [{row['class']}] {Path(row['source']).name}\n      {row['target']}")
-    print(f"{len(rows)} row(s) derived, {len(settled)} derived but NOT a move")
+    for row in refused:
+        print(f"  REFUSED  [{row['class']}] {Path(row['source']).name}")
+    if outside:
+        counts: dict[str, int] = {}
+        for row in outside:
+            counts[row["suffix"]] = counts.get(row["suffix"], 0) + 1
+        print(f"  OUTSIDE THE DECLARATION (not a kind the destination declares, counted not placed): {counts}")
+    print(f"{len(rows)} row(s) derived, {len(settled)} derived but NOT a move, {len(refused)} refused by bytes, "
+          f"{len(outside)} outside the declaration")
     if args.dry_run:
         print("nothing was written (--dry-run)")
         return 0

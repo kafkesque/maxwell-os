@@ -13,11 +13,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1548 decisions (census stamp bf344ee0d87d8ba1, 2026-11-12) · 1261 bugs (310 open / 949 closed / 2 held; highest OPEN = BUG-1416) · 75 open tasks (MUST 12 / SHOULD 57 / WORTH 6; OWNER-moved 0, pipeline-moved 75; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1548 decisions (census stamp bf344ee0d87d8ba1, 2026-11-12) · 1263 bugs (311 open / 950 closed / 2 held; highest OPEN = BUG-1419) · 75 open tasks (MUST 12 / SHOULD 57 / WORTH 6; OWNER-moved 0, pipeline-moved 75; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1548 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 812 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1548, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 310 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 74 · 🟨 MED 173 · 🟩 LOW 48 · UNLABELLED 0 (BUG-757) of 310 open.
+> Open BUGS by severity (population = the census's 311 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 74 · 🟨 MED 174 · 🟩 LOW 48 · UNLABELLED 0 (BUG-757) of 311 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -12967,3 +12967,72 @@ the word it writes **passes the same loader and scope check** a human's does.
 This is a delegation of the **admission** word only. It authorises no rename (`plan_source_rename.py` stays the
 only decider of a name), no placement, no move, and it can never turn a refused or deferred row into an admissible
 one.
+## D-3453 — THE PEN HAS A DRAIN: THE BYTES DECIDE THE KIND, THE OWNER DECIDES THE TOPIC
+
+**Date:** 2026-11-12 · **State:** ACTIVE · **Related:** D-3045, D-3049, D-3050, D-3051, D-3062, D-3450, D-3452, BUG-1403, BUG-1418, BUG-1420
+
+> The owner asked: *"could placement be safely, reliably automated with the agreed sorting order — extension, depth,
+> domain folder and subfolder levels?"* Three of those four levels can be proved by a machine. The fourth cannot,
+> and pretending otherwise is how a corpus grows a `corpus/<name>.md`.
+
+### The rule, in the owner's words
+
+> *"In a declared pen, a file's extension — ONCE THE CONTAINER PROBE PROVES THE BYTES MATCH IT — decides its kind
+> folder; I choose the topic."* — approved 2026-11-12
+
+### Three inversions, and each one is a refusal rather than a default
+
+| the question | a library file answers it with | a pen file answers it with | if it cannot |
+|---|---|---|---|
+| **kind** | its path (`books/pdf/…`) | its **bytes** — the declared container probe, the same reader the door uses | `pen_kind_not_in_the_destination_declaration` · `pen_bytes_do_not_prove_the_kind` |
+| **topic** | its path (inherited, never decided by an engine) | the **owner**, once per batch | `pen_row_names_no_topic` · `pen_topic_not_materialised` |
+| **destination** | derived from the path | **composed** from the topic and compared back to the row | `pen_target_does_not_match_the_named_topic` |
+
+An unnamed topic would compose `corpus/<name>.md` — the corpus **top level** — and silently widen the domain
+vocabulary (D-3062). That is the cascade this lane was built to make impossible, so the topic is **required** and the
+domain must already be materialised. The owner may place a file *into* a declared domain; the owner may never invent
+one by placing a file.
+
+### One act, not a second mover
+
+The pen lane is a **mode** of `scripts/apply_library_move.py` (D-3450): the same plan, the same CHECK-then-`--apply`,
+the same per-row re-proof against the disk, the same one receipt naming both paths, the same working `--revert`. Five
+refusals joined the declared vocabulary, and the act asserts its refusal set **equal** to
+`move_lane.refusals` at load — a refusal the gate does not carry is a fault, not a print.
+
+### The guard's population, narrowed
+
+`ingest_is_in_flight` refused *every* row while an admission batch ran. Its declared reason — a source moving
+between the door's stat and its copy — is true of a library file and **false of a pen file**: the door's plan never
+names a pen (measured: every plan row is inside a root). The guard now refuses rows whose source is inside a declared
+root and lets a pen row through, with a control that proves both directions in one call. A refusal whose printed
+reason is not true of the row it refuses is the class of defect this tree spends its effort removing — and it made
+the lane that **feeds** the next batch wait for the current one, the exact serialisation BUG-1420 measured.
+
+### Measured, on the real pens (dry run — nothing moved)
+
+| pen | files | placeable | refused by bytes | outside the declaration |
+|---|---|---|---|---|
+| `education/inbox` | 17 | **17** | 0 | 0 |
+| `education/unsorted` | 1,731 | **206** | 1 *(a `.pdf` whose bytes do not open)* | 1,524 *(jpg 1053, png 235, mp4 103, jpeg 75, webp 14, psd 9, gif 8, svg 3, flv 2, textclipping 2, avif/xlsx/rar 1 each, txt 17)* |
+
+**223 placeable arrivals · 2 batches · 2 topic words.** The `.txt` files stay in the pen and are *counted* — `.txt`
+is not a kind `books` declares, and calling it one would be this reading widening its own domain.
+
+### The review that improved the code
+
+R5 (deep tier) **rejected** the act first — not on the pen lane, on the receipt: it was written through a hand-rolled
+append instead of one of the repo's verified helpers, and the reviewer's consequence was correct (a crash could leave
+a partial receipt, and a lost receipt is an **irreversible** move, because the old path is the only record of where
+the file came from). The act now appends through `scripts/lib/write_guard.py#append_lines` — lock, pre-image, suffix,
+fsync, `os.replace`, then a **read-back proof** that the pre-image survived byte-for-byte — one line per row. It was
+re-reviewed APPROVE, and the deriver APPROVE.
+
+### What is *not* claimed
+
+- **BUG-1419 stays open.** The probe proves the *container* (the zip opens), not the OPF package document: three
+  measured epubs whose manifest pandoc refuses still pass this identity key and will fail at S0. The per-kind
+  structural verdict belongs to this lane and is not written yet — it needs a declared second question, not a
+  one-off parser for three rows.
+- **Nothing has moved.** Not one file, until an owner word names a topic. The 223 arrivals are still a queue with a
+  number.

@@ -65,6 +65,14 @@ REFUSALS = (
     "move_would_cross_a_volume",
     "move_would_rename_the_file",
     "ingest_is_in_flight",
+    #: THE PEN LANE (D-3453, owner word 2026-11-12). A pen row is the ONE shape in this tree where the KIND is
+    #: settled by the BYTES (the declared probe, as identity key) instead of by the path, and the TOPIC is
+    #: settled by the OWNER instead of by inheritance. Those two inversions are exactly why these five exist.
+    "pen_row_names_no_topic",
+    "pen_topic_not_materialised",
+    "pen_kind_not_in_the_destination_declaration",
+    "pen_bytes_do_not_prove_the_kind",
+    "pen_target_does_not_match_the_named_topic",
 )
 
 CONTROL_LABELS = (
@@ -83,6 +91,14 @@ CONTROL_LABELS = (
     "the_in_flight_guard_sees_the_door_and_ignores_this_acts_own_readers",
     "a_move_across_volumes_is_REFUSED_rather_than_copied",
     "a_CONTROL_batch_writes_its_receipt_under_its_own_root_and_never_into_the_evidence_tree",
+    #: D-3453's five, appended so every index above keeps its meaning (a re-numbered control is a control nobody
+    #: can cite).
+    "a_PEN_row_that_names_no_topic_is_REFUSED_and_never_defaults_into_the_corpus_top_level",
+    "a_PEN_topic_the_corpus_does_NOT_materialise_is_REFUSED_by_name",
+    "a_PEN_suffix_that_is_not_a_kind_the_destination_declares_is_REFUSED_and_the_file_stays_in_the_pen",
+    "a_PEN_file_whose_BYTES_do_not_prove_its_suffix_is_REFUSED_and_never_moved_on_its_name",
+    "a_PEN_target_that_does_not_sit_under_the_topic_the_row_names_is_REFUSED",
+    "a_PEN_row_MAY_be_placed_while_the_door_is_busy_because_the_door_never_reads_a_pen_and_a_LIBRARY_row_still_may_not",
 )
 
 
@@ -135,8 +151,132 @@ def roots() -> list[dict[str, Any]]:
         if not path.is_dir():
             raise MoveError(f"FATAL: the declared root {entry.get('id')!r} does not resolve ({path}) - an absent "
                             f"root is never a zero (D-3038)")
-        out.append({"id": str(entry.get("id")), "path": path.resolve()})
+        out.append({"id": str(entry.get("id")), "path": path.resolve(),
+                    "kinds": [str(k).lower().lstrip(".") for k in entry.get("kinds") or []],
+                    "role": "root"})
     return out
+
+
+def pens() -> list[dict[str, Any]]:
+    """The declared PENS as source roots this act may read (D-3453).
+
+    WHY A PEN IS NOT A ROOT AND STILL LIVES IN `roots()`. A pen is where arrivals wait: the arrangement axis does
+    not reach it, so nothing about a pen file's PATH says where it belongs. But this act proves `source_outside_a_
+    declared_root` by asking "is this path inside a root the declaration names" - and a pen the declaration names
+    IS named, so the two must sit in one list or the act would refuse every pen row on a technicality. They stay
+    distinguishable: a root carries `role: root`, a pen carries `role: pen`, its `admit_to` (the root it admits
+    into) and the `placement_rule` that authorises an engine to touch its bytes at all.
+    """
+    doc = yaml.safe_load(_POLICY.read_text(encoding="utf-8"))
+    declared = (((doc.get("source_library") or {}).get("placement") or {}).get("pens")) or {}
+    if not isinstance(declared, dict):
+        raise MoveError(f"FATAL: {_POLICY.name}#source_library.placement.pens is not a mapping (C12)")
+    out: list[dict[str, Any]] = []
+    for pen_id, spec in declared.items():
+        if not isinstance(spec, dict):
+            raise MoveError(f"FATAL: the pen {pen_id!r} is not an object")
+        path = Path(str(spec.get("path") or "")).expanduser()
+        if not path.is_dir():
+            #: an absent pen is NOT fatal: a pen is a queue, and an empty queue whose folder was tidied away is a
+            #: zero, not a fault. It is skipped and SAID (C16: never silently).
+            print(f"  note: the declared pen {pen_id!r} does not resolve ({path}) - no source root for it",
+                  file=sys.stderr)
+            continue
+        out.append({"id": str(pen_id), "path": path.resolve(), "role": "pen",
+                    "admit_to": str(spec.get("admit_to") or ""), "kinds": [],
+                    "placement_rule": str(spec.get("placement_rule") or "")})
+    return out
+
+
+def corpus_domains() -> set[str]:
+    """The DOMAIN names the corpus MATERIALISES - read from its own subdirectories, never restated (D-3062)."""
+    doc = yaml.safe_load(_POLICY.read_text(encoding="utf-8"))
+    home = ((doc.get("source_library") or {}).get("arrangement") or {}).get("corpus_home")
+    if not home:
+        raise MoveError(f"FATAL: {_POLICY.name}#source_library.arrangement.corpus_home is not declared (C12)")
+    corpus = Path(str(home)).expanduser()
+    if not corpus.is_dir():
+        raise MoveError(f"FATAL: the corpus home does not resolve ({corpus}) - a topic check against a folder that "
+                        f"is not there would pass every row (C16)")
+    return {p.name for p in corpus.iterdir() if p.is_dir()}
+
+
+def pen_refusal(row: dict[str, Any], pen: dict[str, Any], declared: list[dict[str, Any]],
+                domains: set[str], probe_ok: Any) -> tuple[str, str]:
+    """PURE-ish: the five questions a PEN row must answer before it may be placed (D-3453). ("", "") = it may.
+
+    THE RULE THIS ENCODES, in the owner's words: "in a declared pen, a file's extension - ONCE THE CONTAINER PROBE
+    PROVES THE BYTES MATCH IT - decides its kind folder; I choose the topic." Three inversions follow, and each is
+    a refusal rather than a default:
+      the TOPIC is NAMED on the row, never inherited - a pen file has no arrangement to inherit from, and an empty
+      topic would compose the corpus TOP LEVEL (`corpus/<name>.md`), silently widening the domain vocabulary
+      (D-3062). So: REFUSE, never default.
+      the KIND comes from the row's own suffix ONLY IF the declared probe proves it. A suffix the declaration does
+      not read as a kind is refused by name; a suffix whose BYTES fail its own probe is refused (BUG-1419's class:
+      the probe proves the CONTAINER, and until the per-kind structural verdict exists that is the honest ceiling).
+      the TARGET is COMPOSED here, from the named topic, and compared - a row whose target sits anywhere else is
+      a plan that names one topic and lands in another.
+    """
+    topic = row.get("topic") if isinstance(row.get("topic"), dict) else {}
+    domain = str(topic.get("domain") or "").strip()
+    subtopic = str(topic.get("subtopic") or "").strip()
+    if not domain or not subtopic:
+        return ("pen_row_names_no_topic",
+                f"domain {domain!r} subtopic {subtopic!r} - a pen row is placed into a topic the OWNER names, and an "
+                f"unnamed topic would compose the corpus top level (D-3453/D-3062)")
+    if domain not in domains:
+        return ("pen_topic_not_materialised",
+                f"{domain!r} is not a DOMAIN the corpus materialises ({len(domains)} declared) - the owner may not "
+                f"invent a domain by placing a file (D-3062)")
+    source = Path(str(row.get("source"))).expanduser()
+    kind = source.suffix.lower().lstrip(".")
+    destination_id = str(pen.get("admit_to") or "")
+    destination = next((root for root in declared if root["id"] == destination_id), None)
+    if destination is None:
+        return ("pen_kind_not_in_the_destination_declaration",
+                f"the pen {pen.get('id')!r} admits to {destination_id!r}, which is not a declared root")
+    if kind not in destination.get("kinds") or []:
+        return ("pen_kind_not_in_the_destination_declaration",
+                f".{kind} is not a kind {destination_id!r} declares ({destination.get('kinds')})")
+    if not probe_ok(source, kind):
+        return ("pen_bytes_do_not_prove_the_kind",
+                f"the declared probe for .{kind} does not open {source.name} - the suffix is not corroborated by "
+                f"the bytes, and this act does not move a file on its name (D-3045)")
+    composed = destination["path"] / kind / domain / subtopic / source.name
+    target = Path(str(row.get("target"))).expanduser()
+    try:
+        same = target.resolve() == composed.resolve()
+    except OSError:
+        same = False
+    if not same:
+        return ("pen_target_does_not_match_the_named_topic", f"{target} != {composed}")
+    return "", ""
+
+
+def probe_for(declaration: dict[str, Any] | None = None) -> Any:
+    """The DECLARED probes, as a `(path, kind) -> bool` callable: the same reader the door uses, not a second one.
+
+    Late import: the probe module is heavy and only a pen row needs it, and a tree that re-implemented
+    `is_readable` for this act would be two identity keys for one question (BUG-886's lesson).
+    """
+    from pipeline.container_integrity import is_readable, probes_from
+    doc = declaration if declaration is not None else yaml.safe_load(_POLICY.read_text(encoding="utf-8"))
+    block = ((doc.get("source_library") or {}).get("admission") or {}).get("container_integrity") or {}
+    table = {kind.lower().lstrip("."): probe for kind, probe in probes_from({"container_integrity": block},
+                                                                           MoveError).items()}
+
+    def ask(path: Path, kind: str) -> bool:
+        probe = table.get(str(kind).lower().lstrip("."))
+        if probe is None:
+            return False
+        try:
+            return bool(is_readable(path, probe))
+        except Exception as exc:  # noqa: BLE001 - fail-closed: an unreadable probe is not a proof
+            print(f"  note: the probe for .{kind} could not be run ({exc}) - treated as NOT proven",
+                  file=sys.stderr)
+            return False
+
+    return ask
 
 
 def root_of(path: Path, declared: list[dict[str, Any]]) -> str:
@@ -212,9 +352,28 @@ def plan_rows(plan: dict[str, Any]) -> list[dict[str, Any]]:
     return rows
 
 
-def decide(plan: dict[str, Any], declared: list[dict[str, Any]], in_flight: str = ""
-           ) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
-    """Read every row against the DISK and split it into (acts, refused). Nothing is moved here."""
+def pen_of(source: Path, pen_roots: list[dict[str, Any]] | None) -> dict[str, Any] | None:
+    """The declared pen containing `source`, or None. PURE over the path - asked BEFORE any stat, because the
+    in-flight guard has to know whether this row is a pen row before it may refuse it (see `decide`)."""
+    for pen in pen_roots or []:
+        try:
+            if source.expanduser().resolve().is_relative_to(pen["path"]):
+                return pen
+        except (OSError, ValueError):
+            continue
+    return None
+
+
+def decide(plan: dict[str, Any], declared: list[dict[str, Any]], in_flight: str = "",
+           pen_roots: list[dict[str, Any]] | None = None, domains: set[str] | None = None,
+           probe_ok: Any = None) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    """Read every row against the DISK and split it into (acts, refused). Nothing is moved here.
+
+    `pen_roots`/`domains`/`probe_ok` are D-3453's three inputs and every one of them FAILS CLOSED when it is
+    absent: no pen roots means no row is treated as a pen row (an existing caller's behaviour is unchanged), and a
+    pen row whose probe cannot be run is refused rather than moved. A caller that forgets an argument cannot widen
+    the act.
+    """
     acts: list[dict[str, Any]] = []
     refused: list[dict[str, Any]] = []
     owner_word = str(plan.get("owner_word") or "").strip()
@@ -227,20 +386,33 @@ def decide(plan: dict[str, Any], declared: list[dict[str, Any]], in_flight: str 
         if not owner_word:
             refuse(row, "plan_carries_no_owner_word")
             continue
-        if in_flight:
+        source = Path(str(row["source"])).expanduser()
+        pen = pen_of(source, pen_roots)
+        #: THE GUARD'S POPULATION IS THE FILE THE DOOR READS, NOT "EVERY ROW" (D-3453). Its declared reason is that a
+        #: source moving between the door's stat and its copy is a corrupted read - which is true of a file inside a
+        #: root the door walks, and FALSE of a pen: the door never reads a pen (measured: its plan rows are all
+        #: inside the roots). Refusing pen rows too would print a reason that is not true of them, which is the
+        #: class of error this tree spends its effort removing, and it would make the lane that FEEDS the next batch
+        #: wait for the current one - the exact serialisation BUG-1420 measured.
+        if in_flight and pen is None:
             refuse(row, "ingest_is_in_flight", in_flight)
             continue
-        source = Path(str(row["source"])).expanduser()
-        target = Path(str(row["target"])).expanduser()
         if not root_of(source, declared):
             refuse(row, "source_outside_a_declared_root", str(source))
             continue
+        target = Path(str(row["target"])).expanduser()
         if not root_of(target, declared):
             refuse(row, "target_outside_a_declared_root", str(target))
             continue
         if not source.is_file():
             refuse(row, "source_no_longer_on_disk", str(source))
             continue
+        if pen is not None:
+            ask = probe_ok or (lambda _path, _kind: False)
+            reason, detail = pen_refusal(row, pen, declared, domains or set(), ask)
+            if reason:
+                refuse(row, reason, detail)
+                continue
         if source.name != target.name:
             refuse(row, "move_would_rename_the_file", f"{source.name} -> {target.name}")
             continue
@@ -277,23 +449,32 @@ def _stamp() -> str:
     return datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
 
 
-def _append(handle: Any, record: dict[str, Any]) -> None:
-    """One complete line, flushed and fsynced: a crash leaves a receipt for every file already moved (C6).
+def _append(receipt: Path, record: dict[str, Any]) -> None:
+    """APPEND one whole line to the receipt through the tree's VERIFIED appender (C6/C12: one way to append).
 
-    WHY NOT `pipeline.io_guard.safe_write` / `safe_write_jsonl` (the tree's verified atomic-write helpers), which a
-    reviewer rightly looks for first: those helpers write a WHOLE FILE and replace it in one step, which is exactly
-    right for a plan, a config or a receipt built in memory - and exactly WRONG here. This batch mutates the
-    filesystem ROW BY ROW, so between row 1 and row 24 there is no moment at which the full receipt exists. A
-    whole-file rewrite would have to hold every row until the end and would lose precisely the rows already moved
-    if the act died in between: a lost receipt is an IRREVERSIBLE move, because the old path is the only record of
-    where the file came from. The discipline those helpers provide is therefore provided a different way and is not
-    optional: one line per row, flushed to the OS and fsynced to disk BEFORE the next rename, and then the whole
-    file is READ BACK and every row proved against the DISK by `verify_receipt` below - destination present, byte
-    count equal, digest equal, source gone. A receipt this act writes is never trusted until it has been re-read.
+    WHY NOT A HAND-ROLLED write+flush+fsync (which this act carried until R5 rejected it, 2026-11-12, on exactly
+    that ground). `scripts/lib/write_guard.py#append_lines` is the suffix-only ledger appender the repo already
+    owns: it takes the ledger lock, reads the pre-image, composes pre-image + suffix, writes a temp file in the
+    destination directory, fsyncs, `os.replace`s, then READS THE ARTIFACT BACK and refuses unless `suffix_faults`
+    proves the pre-image survived byte-for-byte. That is strictly stronger than what this act did by hand, and a
+    second implementation of an append is a second policy for the same durability claim.
+
+    WHY NOT `safe_write`/`safe_write_jsonl` (which a reader rightly looks for first): those replace a WHOLE FILE,
+    and this batch mutates the disk ROW BY ROW - between row 1 and row 54 there is no moment at which the full
+    receipt exists. A whole-file rewrite would hold every row until the end and lose precisely the rows already
+    moved if the act died in between, and a lost receipt is an IRREVERSIBLE move because the old path is the only
+    record of where the file came from. `append_lines` is the helper built for that shape.
+
+    `journal` follows the artifact: a receipt inside the audited tree is journalled, a control's receipt in a
+    temporary directory is not (a journalled write outside the tree is refused by the helper itself, and rightly).
     """
-    handle.write(json.dumps(record, ensure_ascii=False) + "\n")
-    handle.flush()
-    os.fsync(handle.fileno())
+    from lib.write_guard import (  # noqa: E402 - scripts/ is sys.path[0] when this act runs
+        REPO,
+        append_lines,
+    )
+    inside = REPO.resolve() in receipt.resolve().parents
+    append_lines(receipt, [json.dumps(record, ensure_ascii=False)], writer="scripts/apply_library_move.py",
+                 journal=inside)
 
 
 def verify_receipt(receipt: Path, expected: int) -> list[str]:
@@ -349,29 +530,29 @@ def perform(acts: list[dict[str, Any]], refused: list[dict[str, Any]], plan_path
         raise MoveError(f"FATAL: {receipt} already exists - a receipt is never overwritten, so this batch refuses "
                         f"rather than mixing two acts into one file (C6)")
     receipt.parent.mkdir(parents=True, exist_ok=True)
+    receipt.touch(exist_ok=False)
     plan_bytes = plan_path.read_bytes() if plan_path.is_file() else b""
     performed = 0
     made_dirs: list[str] = []
-    with receipt.open("w", encoding="utf-8") as handle:
-        _append(handle, {"record": "run", "act": block.get("authority"), "plan": str(plan_path),
-                         "plan_sha256": hashlib.sha256(plan_bytes).hexdigest(),
-                         "owner_word": owner_word, "rows": len(acts),
-                         "refused": len(refused),
-                         "pipeline_commit": _pipeline_commit(), "receipt": str(receipt)})
-        for row in refused:
-            _append(handle, {"record": "refused", **row})
-        for act in acts:
-            made = str(act["target"].parent)
-            if not act["target"].parent.is_dir():
-                act["target"].parent.mkdir(parents=True, exist_ok=True)
-                made_dirs.append(made)
-            os.rename(act["source"], act["target"])
-            performed += 1
-            _append(handle, {"record": "moved", "path_before": str(act["source"]), "path_after": str(act["target"]),
-                             "name": act["target"].name, "bytes": act["bytes"], "sha256": act["sha256"],
-                             "why": act["why"], "made_parent": made})
-        _append(handle, {"record": "summary", "moved": performed, "refused": len(refused),
-                         "made_parents": sorted(set(made_dirs)), "receipt": str(receipt)})
+    _append(receipt, {"record": "run", "act": block.get("authority"), "plan": str(plan_path),
+                      "plan_sha256": hashlib.sha256(plan_bytes).hexdigest(),
+                      "owner_word": owner_word, "rows": len(acts),
+                      "refused": len(refused),
+                      "pipeline_commit": _pipeline_commit(), "receipt": str(receipt)})
+    for row in refused:
+        _append(receipt, {"record": "refused", **row})
+    for act in acts:
+        made = str(act["target"].parent)
+        if not act["target"].parent.is_dir():
+            act["target"].parent.mkdir(parents=True, exist_ok=True)
+            made_dirs.append(made)
+        os.rename(act["source"], act["target"])
+        performed += 1
+        _append(receipt, {"record": "moved", "path_before": str(act["source"]), "path_after": str(act["target"]),
+                          "name": act["target"].name, "bytes": act["bytes"], "sha256": act["sha256"],
+                          "why": act["why"], "made_parent": made})
+    _append(receipt, {"record": "summary", "moved": performed, "refused": len(refused),
+                      "made_parents": sorted(set(made_dirs)), "receipt": str(receipt)})
     return receipt, verify_receipt(receipt, performed)
 
 
@@ -537,6 +718,93 @@ def selftest() -> int:
                not acts_i and {r["reason"] for r in refused_i} == {"ingest_is_in_flight"},
                f"an admission in flight did not stop the act: {[r['reason'] for r in refused_i]}")
 
+    # (16)-(20) — D-3453's five pen questions. The probe is INJECTED: a control that had to build a real epub would
+    # be a control about zip files, not about the act. The rule under test is "a suffix is corroborated by its own
+    # BYTES once the declared probe proves it, and the topic is the OWNER's" - so the fake probe answers on the
+    # name, which is exactly the axis the real probe answers on: the file's content, never the plan's claim.
+    with tempfile.TemporaryDirectory(prefix="pen_") as tmp:
+        pen_base = Path(tmp)
+        pen_books, pen_root = pen_base / "books", pen_base / "inbox"
+        (pen_books / "pdf").mkdir(parents=True)
+        (pen_root / "sub").mkdir(parents=True)
+        pen_declared = [
+            {"id": "books", "path": pen_books.resolve(), "kinds": ["pdf", "epub"], "role": "root"},
+            {"id": "pen_x", "path": pen_root.resolve(), "kinds": [], "role": "pen", "admit_to": "books",
+             "placement_rule": "fixture: the owner's rule, in the gate, never here"},
+        ]
+        domains = {"DOMAIN 2 Design"}
+        good = write(pen_root / "ok.pdf", "bytes that prove a pdf")
+        no_topic = write(pen_root / "sub" / "notopic.pdf", "bytes")
+        invented = write(pen_root / "sub" / "invented.pdf", "bytes")
+        not_a_kind = write(pen_root / "sub" / "ok.txt", "bytes")
+        unproven = write(pen_root / "sub" / "nobytes.pdf", "bytes that prove nothing")
+        mis_target = write(pen_root / "sub" / "ok2.pdf", "bytes")
+        composed = pen_books / "pdf" / "DOMAIN 2 Design" / "typography"
+        pen_plan = {
+            "owner_word": "fixture word", "act": "fixture",
+            "rows": [
+                {"source": str(good), "target": str(composed / "ok.pdf"),
+                 "topic": {"domain": "DOMAIN 2 Design", "subtopic": "typography"}, "why": "the good pen row"},
+                {"source": str(no_topic), "target": str(composed / "notopic.pdf"), "why": "no topic"},
+                {"source": str(invented), "target": str(pen_books / "pdf" / "DOMAIN 9 Invented" / "x" / "invented.pdf"),
+                 "topic": {"domain": "DOMAIN 9 Invented", "subtopic": "x"}, "why": "invented domain"},
+                {"source": str(not_a_kind), "target": str(pen_books / "pdf" / "DOMAIN 2 Design" / "x" / "ok.txt"),
+                 "topic": {"domain": "DOMAIN 2 Design", "subtopic": "x"}, "why": "txt is not a books kind"},
+                {"source": str(unproven), "target": str(composed / "nobytes.pdf"),
+                 "topic": {"domain": "DOMAIN 2 Design", "subtopic": "typography"}, "why": "bytes disagree"},
+                {"source": str(mis_target), "target": str(pen_books / "pdf" / "DOMAIN 2 Design" / "wrong" / "ok2.pdf"),
+                 "topic": {"domain": "DOMAIN 2 Design", "subtopic": "typography"}, "why": "target elsewhere"},
+            ],
+        }
+        pen_acts, pen_refused = decide(
+            pen_plan, pen_declared, in_flight="", pen_roots=[pen_declared[1]], domains=domains,
+            probe_ok=lambda path, kind: path.name.startswith("ok") and kind in ("pdf", "epub"),
+        )
+        pen_reasons = {(Path(str(r["source"])).name): r["reason"] for r in pen_refused}
+        expect(CONTROL_LABELS[15],
+               pen_reasons.get("notopic.pdf") == "pen_row_names_no_topic"
+               and not any(Path(str(a["source"])).name == "notopic.pdf" for a in pen_acts),
+               f"{pen_reasons}")
+        expect(CONTROL_LABELS[16], pen_reasons.get("invented.pdf") == "pen_topic_not_materialised", f"{pen_reasons}")
+        expect(CONTROL_LABELS[17], pen_reasons.get("ok.txt") == "pen_kind_not_in_the_destination_declaration",
+               f"{pen_reasons} - a .txt must not be placed on the strength of its name")
+        expect(CONTROL_LABELS[18], pen_reasons.get("nobytes.pdf") == "pen_bytes_do_not_prove_the_kind",
+               f"{pen_reasons}")
+        expect(CONTROL_LABELS[19], pen_reasons.get("ok2.pdf") == "pen_target_does_not_match_the_named_topic",
+               f"{pen_reasons}")
+        #: and the good row IS placeable, at exactly the composed path - with the whole pen still in the pen, because
+        #: `decide` is intent and only `perform` moves (one row of six may act, five are refused by name)
+        expect(CONTROL_LABELS[15],
+               len(pen_acts) == 1 and pen_acts[0]["target"] == composed / "ok.pdf" and good.is_file()
+               and not (composed / "ok.pdf").exists(),
+               f"acts {[str(a['target']) for a in pen_acts]}")
+        #: FAIL-CLOSED: the same pen plan through a call that did NOT hand the probe down moves nothing
+        pen_acts_bare, pen_refused_bare = decide(pen_plan, pen_declared, in_flight="", pen_roots=[pen_declared[1]],
+                                                domains=domains)
+        expect(CONTROL_LABELS[18],
+               not pen_acts_bare
+               and any(r["reason"] == "pen_bytes_do_not_prove_the_kind" and Path(str(r["source"])).name == "ok.pdf"
+                       for r in pen_refused_bare),
+               f"{[r['reason'] for r in pen_refused_bare]}")
+        #: (21) the in-flight guard's POPULATION: the same busy door that refuses a library row lets a PEN row through,
+        #: because the door's own plan never names a pen file - so the reason it prints is never false of the row it
+        #: refuses, and the lane that FEEDS the next batch is not made to wait for the current one (BUG-1420's class).
+        write(pen_books / "pdf" / "Library.md", "a library row")
+        pen_acts_busy, pen_refused_busy = decide(
+            {"owner_word": "fixture word", "act": "fixture",
+             "rows": [{"source": str(good), "target": str(composed / "ok.pdf"),
+                       "topic": {"domain": "DOMAIN 2 Design", "subtopic": "typography"}, "why": "a pen row"},
+                      {"source": str(pen_books / "pdf" / "Library.md"),
+                       "target": str(pen_books / "pdf" / "Moved.md"), "why": "a library row"}]},
+            pen_declared, in_flight="python3 scripts/apply_admission.py --apply",
+            pen_roots=[pen_declared[1]], domains=domains,
+            probe_ok=lambda path, kind: path.name.startswith("ok"))
+        expect(CONTROL_LABELS[20],
+               len(pen_acts_busy) == 1 and Path(str(pen_acts_busy[0]["source"])).name == "ok.pdf"
+               and {r["reason"] for r in pen_refused_busy} == {"ingest_is_in_flight"},
+               f"acts {[str(a['source']) for a in pen_acts_busy]} refused "
+               f"{[(Path(str(r['source'])).name, r['reason']) for r in pen_refused_busy]}")
+
     # (14) — a cross-volume move is refused, not copied. PURE, so the control needs no second filesystem.
     expect(CONTROL_LABELS[13], crosses_volume(1, 2) and not crosses_volume(7, 7), "the volume test is not two-sided")
 
@@ -581,8 +849,12 @@ def main(argv: list[str] | None = None) -> int:
     if not args.plan:
         raise MoveError("FATAL: name a plan (--plan) or a receipt (--revert) - this act has no default")
     plan = json.loads(args.plan.read_text(encoding="utf-8"))
-    declared = roots()
-    acts, refused = decide(plan, declared, in_flight_reason([]) or ingest_in_flight())
+    declared = roots() + pens()
+    pen_roots = [root for root in declared if root["role"] == "pen"]
+    acts, refused = decide(plan, declared, in_flight_reason([]) or ingest_in_flight(),
+                           pen_roots=pen_roots,
+                           domains=corpus_domains() if pen_roots else set(),
+                           probe_ok=probe_for() if pen_roots else None)
     print(f"plan {args.plan}: {len(acts)} move(s), {len(refused)} refused")
     for row in refused:
         print(f"  REFUSED [{row['reason']}] {row['source']}  {row['detail']}")

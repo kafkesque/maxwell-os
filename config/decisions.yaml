@@ -37030,3 +37030,102 @@ decisions:
     #   source_library.admission.standing_acceptance.enabled: false
 
     '
+- id: D-3453
+  date: '2026-11-12'
+  state: ACTIVE
+  category: THE PEN HAS A DRAIN - THE BYTES DECIDE THE KIND AND THE OWNER DECIDES THE TOPIC (BUG-1419)
+  bugs:
+  - BUG-1419
+  related:
+  - D-3045
+  - D-3049
+  - D-3050
+  - D-3051
+  - D-3062
+  - D-3450
+  - D-3452
+  - BUG-1403
+  - BUG-1418
+  - BUG-1420
+  files:
+  - config/ingest_identity_gate.yaml
+  - scripts/apply_library_move.py
+  - governance/evidence/derive_library_move_plan.py
+  - governance/r5_reviews.jsonl
+  title: 'THE PEN HAS A DRAIN: THE BYTES DECIDE THE KIND AND THE OWNER DECIDES THE TOPIC (BUG-1419)'
+  decision: "THE RULE, in the owner's words (2026-11-12, approving it): \"in a declared pen, a file's extension - ONCE THE\nCONTAINER PROBE PROVES THE BYTES MATCH IT - decides its kind folder; I choose\
+    \ the topic.\"\n\nTHREE INVERSIONS, and each is a REFUSAL rather than a default:\n(1) KIND. For a library file the PATH says the kind (it sits in books/<kind>/). For a pen file nothing does, so\n  \
+    \  the declared container probe (`source_library.admission.container_integrity.probes`, the SAME reader the door\n    uses - BUG-886/D-3071) must open the bytes the suffix claims. A suffix the destination\
+    \ does not declare as a\n    kind is refused by name; a suffix whose bytes do not open is refused. Nothing is ever moved on its name.\n(2) TOPIC. A pen file has no arrangement to inherit a topic from\
+    \ (that is what `admission.target_rule` means by\n    \"a topic is never decided by an engine\"), so the OWNER names it once per BATCH - one DOMAIN and one subtopic\n    on the plan. The subtopic below\
+    \ the axis stays the owner's arrangement: it is counted and printed, never\n    enumerated, never invented. A row with no topic is REFUSED, never defaulted, because an empty topic composes\n    `corpus/<name>.md`\
+    \ - the corpus TOP LEVEL - and silently widens the domain vocabulary (D-3062).\n(3) COMPOSITION. The destination is composed in the act from (admit_to root, proven kind, named domain, named\n    subtopic,\
+    \ unchanged basename) and COMPARED to the row. A plan that names one topic and lands in another is\n    refused, so the topic survives the round trip from the owner's word to the disk.\n\nONE ACT, NOT\
+    \ A SECOND MOVER. The pen lane is a MODE of `scripts/apply_library_move.py` (D-3450), not a new act: the\nsame plan file, the same CHECK-then---apply, the same per-row re-proof against the disk, the\
+    \ same one receipt\nnaming both paths, the same working --revert. Five refusals join the declared vocabulary (move_lane.refusals):\npen_row_names_no_topic, pen_topic_not_materialised, pen_kind_not_in_the_destination_declaration,\n\
+    pen_bytes_do_not_prove_the_kind, pen_target_does_not_match_the_named_topic. The act asserts its refusal set EQUAL\nto the declaration's at load, so a refusal the gate does not carry is a fault, not\
+    \ a print.\n\nTHE GUARD'S POPULATION NARROWED. `ingest_is_in_flight` refused EVERY row while an admission batch ran, and its\ndeclared reason (\"a source that moves between the door's stat and its copy\"\
+    ) is TRUE of a library file and FALSE\nof a pen file: the door's plan never names a pen (measured - every plan row is inside a root). A refusal whose\nprinted reason is not true of the row it refuses\
+    \ is the class of defect this tree spends its effort removing, and\nit made the lane that FEEDS the next batch wait for the current one - the serialisation BUG-1420 measured. The\nguard now refuses\
+    \ rows whose SOURCE is inside a declared root and lets a pen row through; a control proves both\ndirections in one call.\n\nBUG-1419 IS NAMED, NOT DISSOLVED. The probe proves the CONTAINER (the zip\
+    \ opens), not the OPF package document,\nso three measured epubs whose manifest pandoc refuses still pass the pen's identity key and will fail at S0. The\nper-kind structural verdict belongs to this\
+    \ lane and is not written yet: it needs a declared second question (\"does\nthe package document resolve, does the spine reach an entry\"), not a one-off parser for three rows. Until then the\nclass\
+    \ is counted and each row is refused with its container named at the conversion, never silently skipped.\n"
+  rationale: 'WHY A DRAIN IS THE HIGHEST-LEVERAGE ACT LEFT. The pens hold 223 placeable arrivals (17 inbox + 206 unsorted, all
+
+    of them byte-proven books) and NOTHING could enter the library from them without a human hand-moving each file,
+
+    because the placement rule correctly says no engine moves a file because of its name. The owner asked whether that
+
+    could be automated; the answer is yes for three of its four levels - extension->kind folder once the bytes prove
+
+    it, depth 1, and a DOMAIN inherited from the source''s own path - and NO for the fourth, because the subtopic below
+
+    the axis is the owner''s arrangement. The honest shape is therefore ONE TOPIC DECISION PER BATCH, not per file, and
+
+    that is what this decision encodes: the engine carries the two levels a machine can prove, the owner carries the
+
+    one it cannot.
+
+    THE PEN WAS ALSO THE GATE BUG-1418 NAMED. Forty-four admission rows had paid for a copy to learn "no text layer",
+
+    because the copy was spent before the question was asked. The pen lane asks the probe BEFORE any file leaves the
+
+    queue, so an unprovable file never becomes a copy, a quarantine entry, or a disposition.
+
+    '
+  measured: "THE LANE WAS RUN OVER THE REAL PENS (its own deriver, --dry-run, nothing moved, 2026-11-12):\n  education_inbox    17 files -> 17 PLACEABLE, 0 refused by bytes, 0 outside the declaration\n\
+    \  education_unsorted 1,731 files -> 206 PLACEABLE (epub/pdf/mobi, every one opened by its own probe),\n                     1 REFUSED BY BYTES (a .pdf whose bytes do not open: social engineering/The\
+    \ Effect of\n                     International NGOs on Influencing Domestic Policy...),\n                     1,524 OUTSIDE THE DECLARATION (jpg 1053, png 235, mp4 103, jpeg 75, webp 14, psd 9, gif\
+    \ 8,\n                     svg 3, flv 2, textclipping 2, avif/xlsx/rar 1 each, txt 17 - .txt is NOT a kind books\n                     declares, so a reading note stays in the pen and is COUNTED, never\
+    \ guessed into books)\n= 223 placeable arrivals, 2 batches, 2 topic words.\nCONTROLS: scripts/apply_library_move.py --selftest 21/21 green (five new pen refusals + the guard's population,\neach two-sided\
+    \ where both sides are reachable); the deriver was measured end-to-end on the real 17-file inbox.\nREVIEW: R5 deep tier, judged on the act's diff -> REJECTED first on a REAL defect (\"the receipt is\
+    \ written through\na hand-rolled append, not one of the repo's verified helpers\", with the correct consequence: a crash could leave a\npartial receipt and a lost receipt is an IRREVERSIBLE move) ->\
+    \ the act now appends through\nscripts/lib/write_guard.py#append_lines (lock + pre-image + suffix + fsync + os.replace + read-back proof) per row\n-> re-reviewed APPROVE; the deriver -> APPROVE.\nDECLARATION:\
+    \ `placement.pens.*.admit_to` / `.placement_rule` and `flow.transitions.placement.moves` amended in the\nSAME act, because the old sentence (\"NO engine moves a file because of its name\") and a pen\
+    \ lane are not a\ncontradiction only if the declaration says why: the probe is the identity key, the owner decides the topic, and\nthe receipt is the record.\n"
+  description: 'THE THREE-PART MODEL IS NOW COMPLETE AND EACH PART HAS ONE OWNER. PLACEMENT: the owner moves library files and now
+
+    authorises a pen batch with ONE topic word (D-3453). ADMISSION: the owner''s word, once to a class (D-3452). CONVERSION
+
+    AND PIPELINE: the engine, unattended. No part decides another''s question, and no part needs a human per file.
+
+    WHAT IS STILL A HUMAN GATE, precisely: the owner names a DOMAIN and a subtopic for a pen batch. That is one line of
+
+    input for 17 files and one for 206, and it is the only irreducible judgement in the lane (D-3045: a topic is the
+
+    owner''s). Everything else - which files, which kind folder, whether the bytes prove the suffix, whether the
+
+    domain exists, whether the name survives, whether the destination is free - is decided by a declared rule and
+
+    proved per row.
+
+    WHAT THIS DOES NOT DO: it does not convert, does not touch the corpus, does not admit anything, and does not move a
+
+    single file until an owner word names a topic. The 223 arrivals are a QUEUE WITH A NUMBER, as they were before.
+
+    '
+  verification: "python3 scripts/apply_library_move.py --selftest                      # 21/21, five pen + one guard control\npython3 governance/evidence/derive_library_move_plan.py --from-pen education_inbox\
+    \ \\\n    --domain '<a materialised DOMAIN>' --subtopic '<the owner spelling>' --owner-word '<owner word>' --why '<why>' --dry-run\npython3 scripts/apply_library_move.py --plan governance/LIBRARY_MOVE_PLAN_<stamp>.json\
+    \        # CHECK, writes nothing\npython3 scripts/apply_library_move.py --plan governance/LIBRARY_MOVE_PLAN_<stamp>.json --apply\na pen refusal is proved by the act's own CHECK line: REFUSED [pen_*]\
+    \ <source> <detail>, never a silent skip.\nthe gate and the act must agree on the vocabulary: `declared_refusals()` raises unless REFUSALS == move_lane.refusals.\n"

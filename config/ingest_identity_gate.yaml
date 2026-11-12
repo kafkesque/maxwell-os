@@ -433,10 +433,18 @@ source_library:
         path: '~/Library/CloudStorage/Dropbox/education/inbox'
         staleness_days: 30
         why: 'the owner OWN admission queue. MEASURED 2026-10-16: 12 files / 219 MB, every one a book, none of them in the corpus'
+        #: D-3453 (owner word 2026-11-12): the pen lane's AUTHORITY is this block, and an engine may now place a
+        #: file out of the pen - never because of its NAME. `admit_to` names the root whose kinds and axis decide
+        #: the destination; the topic is NAMED per batch on the plan (one topic decision per BATCH, not per file,
+        #: because the subtopic below the axis is the owner's arrangement and no engine may enumerate it).
+        admit_to: books
+        placement_rule: 'extension -> kind folder ONCE THE CONTAINER PROBE PROVES THE BYTES MATCH IT; then the DOMAIN the owner names on the plan; then the subtopic the owner names. Identity key = the probe, never the suffix. See D-3453 and move_lane.refusals.pen_*. MEASURED 2026-11-12 by the lane OWN deriver (dry run, nothing moved): 17 files -> 17 PLACEABLE, 0 refused by bytes, 0 outside the declaration'
       education_unsorted:
         path: '~/Library/CloudStorage/Dropbox/education/unsorted'
         staleness_days: 365
         why: 'the owner own holding pen. MEASURED 2026-10-16: 1,729 files under 18 topical subfolders, nothing newer than 2026-03. Declared so it reads as a QUEUE WITH A NUMBER instead of an undeclared silence'
+        admit_to: books
+        placement_rule: 'same rule as education_inbox (D-3453). MEASURED 2026-11-12 by this lane OWN deriver (dry run, nothing moved): 1,731 files -> 206 PLACEABLE (epub/pdf/mobi whose bytes their own probe proves), 1 REFUSED BY BYTES (a .pdf that does not open: social engineering/The Effect of International NGOs...), 1,524 OUTSIDE THE DECLARATION (jpg 1053, png 235, mp4 103, jpeg 75, webp 14, psd 9, gif 8, svg 3, flv 2, textclipping 2, avif/xlsx/rar 1 each, and txt 17 - .txt is NOT a kind this destination declares, so a reading note stays in the pen and is counted, never guessed into books)'
     undeclared_is_the_class: 'a folder inside a declared root that the declared axis does not name, or a sibling of the declared roots that is neither a root nor a pen, is reported as OUTSIDE THE DECLARATION - the reading does not call it wrong (the declaration simply does not cover it) and it never WALKS a sibling: walking one would be this reading quietly widening its own domain, which is the very defect it reports'
     refusals:
       no_move: 'this reading never moves, copies, renames or deletes. A placement repair is an owner-lane act with its own plan (T-180), and a mover nobody can audit is the failure mode this repository refuses'
@@ -464,7 +472,7 @@ source_library:
       placement:
         where: "the declared homes (source_library.placement.homes: kind for books, domain for journals:notes)"
         actor: owner
-        moves: "the owner, by hand or in Finder - NO engine moves a file because of its name"
+        moves: "the owner, by hand or in Finder - NO engine moves a file because of its NAME (D-3045). ONE declared exception, and it is not a name rule: IN A DECLARED PEN (D-3453) the owner names the topic once per batch and the move lane places each file whose BYTES its own declared probe proves - the probe is the identity key, the owner decides the topic, and the receipt is the record (move_lane.refusals.pen_*)"
         why: "a name is evidence, never identity (D-3045): a mover that decides by extension or by substring is a second policy home with no identity key, which is why Hazel is refused as a decider (placement.refusals.no_second_policy_home)"
       admission:
         authority: D-3051
@@ -864,7 +872,16 @@ move_lane:
     target_already_exists: 'a move may never land on an existing file, whatever the reason it exists - the two would be indistinguishable and one would be lost'
     move_would_cross_a_volume: 'a move across volumes is a copy plus a delete, which is not what this act promises and is not reversible by one rename'
     move_would_rename_the_file: 'this act ARRANGES and never renames: the basename must be identical on both sides, so the rename lane stays the only decider of a name'
-    ingest_is_in_flight: 'an admission run reads this same library row by row: moving a file under it is a source that moves between a stat and a copy, so the act refuses until the door is idle'
+    ingest_is_in_flight: 'an admission run reads the library row by row: moving a file whose SOURCE is inside a declared ROOT is a source that moves between the door stat and its copy, so the act refuses those rows until the door is idle. A PEN row is NOT refused (D-3453): the door plan never names a pen file, so the hazard this refusal exists for is not present, and the lane that feeds the NEXT batch must not wait for the current one - a refusal whose printed reason is false of the row it refuses is the class of defect this tree spends its effort removing'
+    #: THE PEN LANE (D-3453, owner word 2026-11-12: "in a declared pen, a file extension - once the container probe
+    #: proves the bytes match it - decides its kind folder; I choose the topic"). Five refusals, because the pen is
+    #: the one place where the KIND comes from the BYTES and the TOPIC from the OWNER, and every one of those
+    #: inversions must be able to fail loudly rather than default.
+    pen_row_names_no_topic: 'a pen file has no arrangement to inherit a topic from, so the topic is NAMED on the row: an unnamed topic would compose the corpus TOP LEVEL (corpus/<name>.md) and silently widen the domain vocabulary (D-3062) - REFUSED, never defaulted'
+    pen_topic_not_materialised: 'the named DOMAIN must be one the corpus already materialises: an owner may place a file INTO a declared domain and may never invent one by placing a file (D-3062)'
+    pen_kind_not_in_the_destination_declaration: 'the suffix decides the kind folder only among the kinds the destination root DECLARES: a .txt is not a book, and placing it on the strength of its name is the defect D-3045 exists to stop'
+    pen_bytes_do_not_prove_the_kind: 'the declared container probe is the pen lane IDENTITY KEY: a suffix whose bytes do not open is not moved on its name, and the file stays in the pen with the defect named (BUG-1419 is the known residual: the probe proves the container, not the OPF)'
+    pen_target_does_not_match_the_named_topic: 'the destination is COMPOSED from the named domain and subtopic and compared to the row: a plan that names one topic and lands in another is refused, so the topic survives the round trip'
   never:
     - 'deletes or overwrites anything: the move is the only mutation, and it is refused when the target exists'
     - 'derives a name, a folder or a topic of its own: the target arrives from the plan, whose folder rule is placement.homes'

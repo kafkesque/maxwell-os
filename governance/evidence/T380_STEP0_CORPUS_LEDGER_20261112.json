@@ -1,0 +1,41 @@
+{
+  "id": "T380_STEP0_CORPUS_LEDGER",
+  "measured_at": "2026-11-12T19:41:36+01:00",
+  "task": "T-380",
+  "question": "Which markdown works are on disk, which have ever been chunked, and what explains the delta?",
+  "unit": "markdown work (.md file on disk); never segments unless labelled",
+  "method": "read-only enumeration of knowledge pipeline/books/**/*.md against the distinct source_book values of knowledge pipeline/stage1_chunk/rechunk-v4-20260929/checkpoint.jsonl and the records of knowledge pipeline/stage0_convert/rechunk-v4-20260929/checkpoint.jsonl; duplicates by size within 1% plus identical first 2,000 bytes (no full hashing)",
+  "buckets": {
+    "chunked": 933,
+    "not_chunked_but_known_to_s0": 583,
+    "not_chunked_and_absent_from_the_s0_ledger": 1,
+    "not_chunked_duplicates": 7,
+    "sum": 1524,
+    "markdown_on_disk": 1524,
+    "delta": 0
+  },
+  "cross_checks": {
+    "s1_distinct_source_book": 933,
+    "s1_segment_records": 295079,
+    "s0_records": 1525,
+    "s0_records_without_a_disk_file": 2,
+    "s0_failure_records": 75,
+    "s0_distinct_failed_sources": 47,
+    "s0_failures_that_now_have_markdown": 21
+  },
+  "explanation": "CORPUS GROWTH AFTER THE LAST CHUNK, not a dedup loss and not a join failure. Every one of the 933 chunked works has S0 format=md and an mtime before 2026-09-30 01:00 (the S1 freeze). The 583 works never chunked are mostly conversions that did not exist as markdown at that time: 408 .pdf, 93 .docx, 73 .epub, 7 md, 3 .doc, 3 .pptx, 1 .azw3, 1 .txt, 1 .mobi - and 576 of them have an mtime after 2026-09-30 (423 in October, 160 on 2026-11-12 alone). Duplicates explain 7 works (1.2% of the delta), and one of those is a copy of a work that IS chunked.",
+  "duplicate_groups_found": [
+    "Smith, Julie - RAG Generative AI (books root) = DOMAIN 6 AI + Computing/llm+applications/RAG Generative AI (z-library).md - 1 copy chunked, 1 not",
+    "DOMAIN 2 Design/visual+fundamentals/Robert Bringhurst - The Elements of Typographic Style v3.0 - 2013.md = **Bringhurst, Robert - The Elements of Typographic Style.md - neither chunked (note the literal '**' in the filename)",
+    "business plan/Microsoft Word - Sample Business Plan - Wooden Grain Toy Company.doc.md = ... Company.md - neither chunked (X.doc.md double-extension artifact)",
+    "pdf/fund/Introduction-to-Small-Business-Funding-3.md = pdf/fund/UK-Small-Business-Funding-Course.md - neither chunked (two different course titles, identical content)"
+  ],
+  "not_measured": [
+    "A STABLE disk count: Stage-0 was converting during the measurement (1523 at 19:39, 1524 at 19:41, ledger 1524 -> 1525). Every figure is a point-in-time snapshot.",
+    "TRUE duplicate volume: the cheap test undercounts - same-title re-deposits are visibly present (Data Sketches written 2026-11-12 beside an older copy, a second Elements of Style Illustrated, a second Testing Business Ideas). 7 is a FLOOR, not a total, and the uncounted remainder sits inside bucket (b).",
+    "WHY 7 legacy July .md files were skipped by the one S1 run: no S1 worklist/manifest exists beside the checkpoint (only checkpoint.jsonl and .prefilter_backup).",
+    "'Ever chunked' outside rechunk-v4, latest and t11: the older run checkpoints (idem_a, idem_b, smoke*, diagnostic_*, canary, doortest, e2e, resume-test-1, s4-restest) were not scanned."
+  ],
+  "disclosed_correction": "The first join (19:39) reported 932 chunked works and one orphan source_book, ' Finding the Tipping Point- Visual Metaphor...md'. It was a LEADING-SPACE filename artifact - only one side of the comparison was stripped. Re-joined with both sides stripped: 933 chunked works, no orphans. The file exists and is chunked.",
+  "consequence_for_T380": "The pass needs no code change before Stage 1: the works were never chunked, they were not silently deduped away. ~591 works are waiting, ~412 of which did not exist as markdown when S1 last ran."
+}

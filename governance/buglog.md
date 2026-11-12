@@ -44369,6 +44369,14 @@ that folder stays unmapped in `folder_topics` (D-3454) rather than being guessed
     cos ≥ 0.75 absorbs 2,335 of the 5,000, while the full partition puts 4,492 of them in multi-member clusters — it
     would orphan **48%** of the real joins, turning convergent material into singletons (and `min_source_diversity: 2`
     would then discard it).
+- **REFINEMENT, measured after the first reading (2026-11-12, same 100,000 segments): exact-set equality is a
+  BRUTAL metric** — a 400-member cluster that gains one member fails it while remaining the same cluster to every
+  practical reader — so OVERLAP was measured too, because overlap is what reuse actually needs. Per old node, the
+  Jaccard of its old cluster against its new one: **mean 0.575, median 0.603; 29.3% of nodes keep ≥0.9, 34.2% keep
+  ≥0.8, 58.6% keep ≥0.5, and 22.1% keep almost nothing (<0.2)**. So the instability is NOT an artefact of the strict
+  metric: roughly two thirds of the corpus loses at least a fifth of its cluster and 41% loses half or more. Reuse
+  would have to be justified cluster by cluster, and on these numbers most clusters are genuinely different.
+  `governance/evidence/DELTA_PARTITION_OVERLAP.json`.
 - **What it costs.** Every rerun pays the ENTIRE bill: 442,840 embeddings (~12 h) + S2 extraction + S4 classification +
   S5 verification, because no unit can be proved unchanged. It also means the corpus is not reproducible: the same
   text, run twice, yields a materially different set of knowledge units — a drift vector inside the corpus itself,

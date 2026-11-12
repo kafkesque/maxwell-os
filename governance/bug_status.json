@@ -3238,6 +3238,7 @@
       "title": "(HIGH, OPEN 2026-11-12) \u2014 THE PARTITION IS NOT INSERTION-STABLE: adding 5% to the corpus re-cuts 98.9% of the cluster memberships, so no",
       "events": 1,
       "artifacts": [
+        "governance/evidence/DELTA_PARTITION_OVERLAP.json",
         "governance/evidence/DELTA_PARTITION_REPRESENTATIVE.json",
         "governance/evidence/DELTA_PARTITION_STABILITY_MEASURED.json",
         "pipeline/stage1_5_embed_cluster.py"

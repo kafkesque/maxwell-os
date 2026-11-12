@@ -1,0 +1,13 @@
+{
+  "jaccard_mean": 0.5749,
+  "jaccard_median": 0.6031,
+  "jaccard_p05": 0.0141,
+  "jaccard_p25": 0.2507,
+  "n": 100000,
+  "old": 95000,
+  "seed": 7,
+  "share_ge_0_5": 58.57,
+  "share_ge_0_8": 34.16,
+  "share_ge_0_9": 29.29,
+  "share_lt_0_2": 22.1
+}

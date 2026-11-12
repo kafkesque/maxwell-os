@@ -8,7 +8,7 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1549 decisions (census stamp 58f33827785ef116, 2026-11-12) · 1267 bugs (311 open / 954 closed / 2 held; highest OPEN = BUG-1419) · 76 open tasks (MUST 13 / SHOULD 57 / WORTH 6; OWNER-moved 0, pipeline-moved 76; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1549 decisions (census stamp 58f33827785ef116, 2026-11-12) · 1268 bugs (311 open / 955 closed / 2 held; highest OPEN = BUG-1419) · 76 open tasks (MUST 13 / SHOULD 57 / WORTH 6; OWNER-moved 0, pipeline-moved 76; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1549 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 813 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1549, D-2987/BUG-765)
 >
@@ -44058,3 +44058,64 @@ NOT FIXED HERE, DELIBERATELY. `_is_index_or_table()` drops a >200-word paragraph
 100 words, which is a real judgement about tables of contents and indexes — a policy question, not an unbounded
 span. Measured: it drops 0 paragraphs in both dictionaries, so it is not the mechanism above; it is named here so the
 next reader does not rediscover it as a surprise.
+
+## BUG-1425 (HIGH, FIXED 2026-11-12) — A RUN ID COULD NOT BE CHOSEN AT THE POINT OF THE ACT: EVERY STAGE COMPUTED ITS PATHS FROM A PROCESS-GLOBAL, SO A NEW RUN ID HAD NO PREDECESSOR ARTEFACT AND THE STAGE BLAMED THE OPERATOR
+
+MEASURED, NOT REASONED (T-380 step 0). Every stage reads `{stage_dir}/{run_id}/checkpoint.jsonl`, and the run id
+comes from ONE process-global (`MAXWELL_RUN_ID` / `config#run.default_id`, D-2881). So this is what a trial pass
+under its own run id actually did:
+
+    $ MAXWELL_RUN_ID=probe_d1423 python3 pipeline/stage1_chunk.py
+    ❌ Stage 0 checkpoint not found. Run stage0_convert.py first.
+
+Stage 0 HAD run — 1,511,466 bytes of it, under `rechunk-v4-20260929`. The message accused the operator of not
+running a stage that had run, and named the wrong remedy. `load_stage0_md_files()` (stage1_chunk.py:206-210) can
+only look in the current run id's directory, so the two informal ways forward were both bad:
+
+  (a) re-run Stage 0 over the whole corpus — hours, and TWO S0 processes each rewrite the WHOLE checkpoint
+      (stage0_convert.py:957, last writer wins), so a pass beside admission silently loses work rather than failing;
+  (b) run in place under the LIVE run id — which OVERWRITES `stage1_chunk/rechunk-v4-20260929/checkpoint.jsonl`,
+      the very artifact the served pipeline is keyed to (D-2881 anchor_family canonical_run).
+
+The convention that made earlier canaries work (`tools/canary_rerun_s2onward.sh`, `MAXWELL_RUN_ID=canary`) was an
+UNDECLARED manual copy of a predecessor checkpoint into the new run directory: nothing created it, nothing checked
+it, and nothing recorded that the run had started mid-pipeline. That is the future tax this entry removes.
+
+WHAT CHANGED.
+  * `pipeline_paths.stage_checkpoint_path(stage_key, run_id=None)` — the checkpoint path is now a FUNCTION of
+    (stage, run), not only a module-level constant, because adoption must be able to ASK about a run id that is
+    not the current one. It refuses an undeclared stage key, and it never creates the directory it names: a read
+    path is not a write path.
+  * `pipeline/adopt_artifact.py` — the third way, made explicit: adopt ONE stage's checkpoint from a named run id
+    into the current one, crash-safely, with the producing-code fingerprint sidecar (those bytes were produced by
+    THAT code) and an `adopted_from.json` receipt carrying both run ids, the source path, its size, the sha256 of
+    checkpoint and sidecar, and the adopting pipeline commit. So a run id that started mid-pipeline can never
+    pretend it ran Stage 0 itself.
+
+ITS REFUSALS, each one a case that would otherwise corrupt provenance: the same run id on both sides (nothing to
+adopt); an absent source; an EMPTY source (adopting nothing is not an adoption); a destination that already holds
+DIFFERENT bytes (a produced artifact is never overwritten — a fresh run id is the remedy, not a clobber); and a
+non-round-tripping copy (fail-closed, C6). Adopting the same bytes twice is a no-op, not a rewrite.
+
+PROVEN END TO END, one command pair, in an isolated run directory:
+
+    $ MAXWELL_RUN_ID=probe_d1423 python3 pipeline/adopt_artifact.py --from-run rechunk-v4-20260929 \
+          --stage stage0_convert
+    ok adopted: stage0_convert rechunk-v4-20260929 -> probe_d1423
+       source .../stage0_convert/rechunk-v4-20260929/checkpoint.jsonl (1,511,466 bytes, sha256 d666b8b58d9b33f7)
+
+    $ MAXWELL_RUN_ID=probe_d1423 python3 pipeline/stage1_chunk.py --book "[Sean Adams] The Designer s Dictionary of Type.md"
+      [1/1] [Sean Adams] The Designer s Dictionary of Type.md → 74 chunks (0.2s)
+         retention: 17,994 in -> 21,616 kept = 120.1%  (loss: clean_markdown 28 | normalize 0 | structure 0 | dedup 0)
+    ✅ RETENTION: every one of the 1 work(s) kept at least the declared floor of 30.0%
+
+That single work used to produce ONE segment of 250 words (BUG-1424); it now produces 74 segments of 21,616 words,
+and the run says so in one line. The served run id's checkpoint was never touched.
+
+CONTROLS: `tests/test_adopt_artifact.py` — 10, including the receipt, the idempotent second adoption, all four
+refusals, `stage_checkpoint_path` resolving a foreign run id, an undeclared stage key being FATAL, and a control
+that fails if READING a path starts creating the directory it names.
+
+NOT DONE HERE, DELIBERATELY: the run id is still a process-global for every OTHER purpose (BUG-1239 keeps that
+row). `--run-id` on each stage would need the environment set before `pipeline_paths` is imported, which is a
+six-file change with its own rail; adoption is the smaller, auditable act that unblocks T-380 today.

@@ -192,6 +192,27 @@ STAGE0_CHECKPOINT=_ckpt(S0_DIR,0); STAGE1_CHECKPOINT=_ckpt(S1_DIR,1); STAGE2_CHE
 STAGE4_CHECKPOINT=_ckpt(S4_DIR,4); STAGE5_CHECKPOINT=_ckpt(S5_DIR,5)
 STAGE6_CHECKPOINT=_ckpt(S6_DIR,6)
 # D2120: Stage 3 removed. 8 stages (0-2, 4-6).
+
+
+def stage_checkpoint_path(stage_key: str, run_id: str | None = None) -> Path:
+    """The checkpoint path of ONE stage in ONE run id - the CURRENT one by default.
+
+    The run id is otherwise a process-global (D-2881), which meant a run id could not be ASKED about: a stage
+    started under a new id found no predecessor artifact and told the operator to run the previous stage, when
+    the previous stage had in fact run under another id (measured 2026-11-12, T-380 step 0). Adoption needs to
+    read a run id that is not the current one, so the path is a FUNCTION of (stage, run) here, not only a
+    module-level constant. A read path never creates a directory: the `_ckpt` constants above do, and that is
+    the difference between "where the artifact is" and "where it will be written".
+    """
+    stage_dir = (_CFG.get("stages") or {}).get(stage_key)
+    if not stage_dir:
+        raise RuntimeError(
+            f"FATAL: config/pipeline_config.yaml#stages.{stage_key} is not declared - a stage key that names no "
+            f"directory has no checkpoint to read (C12)"
+        )
+    return PROJECT_ROOT / str(stage_dir) / (run_id or _rid()) / _CFG["stage_files"]["checkpoint"]
+
+
 # D2211: Scoped by run_id for cross-run isolation (was flat S2_DIR)
 STAGE2_SINGLETON_OUTPUT = S2_DIR / _rid() / "singleton_fbs.jsonl"   # D2176: singleton FB integration
 STAGE2_PROBE_CACHE      = S2_DIR / _rid() / "probe_targets.jsonl"   # D2xxx: resumable probe cache (crash-safe)

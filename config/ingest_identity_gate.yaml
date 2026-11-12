@@ -439,6 +439,27 @@ source_library:
         #: because the subtopic below the axis is the owner's arrangement and no engine may enumerate it).
         admit_to: books
         placement_rule: 'extension -> kind folder ONCE THE CONTAINER PROBE PROVES THE BYTES MATCH IT; then the DOMAIN the owner names on the plan; then the subtopic the owner names. Identity key = the probe, never the suffix. See D-3453 and move_lane.refusals.pen_*. MEASURED 2026-11-12 by the lane OWN deriver (dry run, nothing moved): 17 files -> 17 PLACEABLE, 0 refused by bytes, 0 outside the declaration'
+        folder_topics:
+          # D-3454: this pen is FLAT (17 files at its root, no subfolders), so the key is the FILE'S OWN NAME - the
+          # spelling "the folder the owner arranged" takes when what he arranged is a file he dropped. OWNER WORD
+          # 2026-11-12 ("education/inbox: ok go").
+          # FIVE FILES ARE DELIBERATELY ABSENT, and the absence is the point: This Is Marketing, Typewriter art,
+          # AI Agents in Action, Managing Memory for AI Agents and UX for AI are ALREADY READ (2 byte-identical, 3
+          # re-downloaded with different bytes). The lane asks the DOOR before it asks the owner, so those five are
+          # held by the door's own key and need no topic at all - giving them one would assert a topic for a book
+          # that is never placed, and would place it with that invented topic if the hold ever regressed.
+          'AI Agents with Python Build Autonomous Systems That Think, Learn, and Act (Hayden Van Der Post, Reactive Publishing) (z-library.sk, 1lib.sk, z-lib.sk).pdf': ['DOMAIN 6 AI + Computing', 'ai+agents']
+          'Agentic AI Data Architectures How Distributed SQL Unifies Enterprise Scale and AI-Native Application Design (Blaize Stewart, Ed Huang) (z-library.sk, 1lib.sk, z-lib.sk).epub': ['DOMAIN 6 AI + Computing', 'ai+engineering+agents']
+          'Building AI Agent Platforms (Ben OMahony and Fabian Nonnenmacher) (z-library.sk, 1lib.sk, z-lib.sk).epub': ['DOMAIN 6 AI + Computing', 'ai+agents']
+          'Building Agentic AI Workflows, Fine-Tuning, Optimization, and Deployment (Sinan Ozdemir) (z-library.sk, 1lib.sk, z-lib.sk).epub': ['DOMAIN 6 AI + Computing', 'ai+engineering+agents']
+          'Designing AI Interfaces Design Principles for Creative and Autonomous AI (Louise Macfadyen) (z-library.sk, 1lib.sk, z-lib.sk).pdf': ['DOMAIN 2 Design', 'interaction+digital']
+          'Generating Sound  Organizing Time Thinking with gen~ Book 1 (Graham Wakefield  Gregory Taylor) (z-library.sk, 1lib.sk, z-lib.sk).mobi': ['DOMAIN 3 Art + Computational Media', 'generative+art+creative+coding']
+          'Inference Engineering (Philip Kiely) (z-library.sk, 1lib.sk, z-lib.sk).pdf': ['DOMAIN 6 AI + Computing', 'llm+applications']
+          'Large Vision-Language Models Pre-training, Prompting, and Applications (Kaiyang Zhou, Ziwei Liu, Peng Gao) (z-library.sk, 1lib.sk, z-lib.sk).pdf': ['DOMAIN 6 AI + Computing', 'machine+learning+foundations']
+          'Paul Coulton; Joseph Lindley - More - Than Human Centred Design Considering Other Things - 2019.pdf': ['DOMAIN 2 Design', 'design+systems']
+          'Sietske W. Kleibeuker; P. Cédric M. P. Koolschijn; Dietsje Jolles - The neural coding of creative idea generation across adolescence and early adulthood - 2013.pdf': ['DOMAIN 1 Substrate — Mind, Math, Meaning', 'cognition+perception']
+          'Startup technical guide AI agents(final) (Google Cloud) (z-library.sk, 1lib.sk, z-lib.sk).pdf': ['DOMAIN 6 AI + Computing', 'ai+agents']
+          'The Art of AI Product Development -- Dr_ Janna Lipenkova -- 2025 -- Manning Publications Co_ LLC -- isbn13 9781633437050 -- fdf970eb6636ee20d64b72dc82f89298 -- Anna’s Archive.epub': ['DOMAIN 6 AI + Computing', 'ai+strategy']
       education_unsorted:
         path: '~/Library/CloudStorage/Dropbox/education/unsorted'
         staleness_days: 365

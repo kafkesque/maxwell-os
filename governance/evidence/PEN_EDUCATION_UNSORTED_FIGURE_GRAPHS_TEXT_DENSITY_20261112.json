@@ -1,0 +1,273 @@
+{
+  "measured": "2026-11-12",
+  "reader": "poppler pdfinfo/pdftotext",
+  "why": "the owner asked whether the figure+graphs pen folder holds DATA-VISUALISATION books and whether they are image- or text-heavy, before deciding whether a datavis subtopic should be created. Answer measured, per file, so the decision is not taken on the folder's NAME.",
+  "files": 27,
+  "zero_extractable_text": {
+    "count": 10,
+    "files": [
+      "YEL Token Ecosystem.pdf",
+      "ENERGY MAPβ 12.2.pdf",
+      "Q-KEY_4.09.21 flyer.pdf",
+      "RAINBOW-MASTERS_ bw.pdf",
+      "Healing Web 11.17.22.pdf",
+      "the-orgone-accumulator-handbook.pdf",
+      "Healing Web 11.17.22.pdf",
+      "GESARA Map FREE 11.16.22.pdf",
+      "Octagon G. FLYER B&W 2022.pdf",
+      "Q WEB 4.09.21 flyer.pdf"
+    ]
+  },
+  "diagram_sheets_under_60_words_per_page": {
+    "count": 9,
+    "files": [
+      "Free-Cash-App-Fraud-Bible-2023-Download-Mega-link-PDF.pdf",
+      "Camelot Wheel.pdf",
+      "Circle of Fifths.pdf",
+      "Key Strip.pdf",
+      "Circle of Fifths.pdf",
+      "Keyboard Notes.pdf",
+      "Note Lengths.pdf",
+      "Piano Chord Chart.pdf",
+      "Open Key.pdf"
+    ]
+  },
+  "text_bearing_at_least_60_words_per_page": {
+    "count": 8,
+    "files": [
+      [
+        "10x10_Squash_and_Cucumbers_Free_Vegetable_Garden_Plan.pdf",
+        1,
+        103
+      ],
+      [
+        "Truckers_Hitch_THE_most_awesome_knot_on_the_plan.pdf",
+        11,
+        4003
+      ],
+      [
+        "Yurt.pdf",
+        14,
+        5712
+      ],
+      [
+        "Bulletproof Diet Infographic by Dave Asprey (z-lib.org).pdf",
+        1,
+        1323
+      ],
+      [
+        "Berlin-Salary-Survey.pdf",
+        18,
+        1840
+      ],
+      [
+        "Alexander and Ann Shulgin - Tihkal - Tryptamines I Have Known And Loved (1).pdf",
+        227,
+        93113
+      ],
+      [
+        "PIHKAL Anthology - Shulgin.pdf",
+        927,
+        441322
+      ],
+      [
+        "Quantum_Financial_System_Infographic.pdf",
+        1,
+        1502
+      ]
+    ]
+  },
+  "conclusion": "NOT a data-visualisation folder: 10 of 27 PDFs carry ZERO extractable text (esoteric flyers and scanned charts), 8 are one-page music-theory diagrams of 14-20 words, and the 9 text-bearing files are two psychedelic-synthesis books (PIHKAL 927p/441,322w, Tihkal 227p/93,113w), two practical booklets (yurt building, truckers' knots), a salary survey and three infographics. A datavis subtopic would therefore have almost nothing to hold, and `data+information+design` ALREADY EXISTS in DOMAIN 2 Design - creating a second one would be two homes for one concept.",
+  "pipeline_consequence": "the pen lane's container probe proves the CONTAINER opens, not that it carries TEXT: these 18 files are PLACEABLE by D-3453 and would convert to empty markdown and chunk to zero words, which is the retention floor reading a work that has nothing to read.",
+  "rows": [
+    {
+      "file": "Free-Cash-App-Fraud-Bible-2023-Download-Mega-link-PDF.pdf",
+      "pages": 1,
+      "words": 49,
+      "words_per_page": 49.0,
+      "kb": 322
+    },
+    {
+      "file": "10x10_Squash_and_Cucumbers_Free_Vegetable_Garden_Plan.pdf",
+      "pages": 1,
+      "words": 103,
+      "words_per_page": 103.0,
+      "kb": 350
+    },
+    {
+      "file": "Truckers_Hitch_THE_most_awesome_knot_on_the_plan.pdf",
+      "pages": 11,
+      "words": 4003,
+      "words_per_page": 363.9,
+      "kb": 604
+    },
+    {
+      "file": "Yurt.pdf",
+      "pages": 14,
+      "words": 5712,
+      "words_per_page": 408.0,
+      "kb": 783
+    },
+    {
+      "file": "YEL Token Ecosystem.pdf",
+      "pages": 1,
+      "words": 0,
+      "words_per_page": 0.0,
+      "kb": 837
+    },
+    {
+      "file": "ENERGY MAPβ 12.2.pdf",
+      "pages": 2,
+      "words": 0,
+      "words_per_page": 0.0,
+      "kb": 13990
+    },
+    {
+      "file": "Q-KEY_4.09.21 flyer.pdf",
+      "pages": 2,
+      "words": 0,
+      "words_per_page": 0.0,
+      "kb": 14657
+    },
+    {
+      "file": "RAINBOW-MASTERS_ bw.pdf",
+      "pages": 2,
+      "words": 0,
+      "words_per_page": 0.0,
+      "kb": 15688
+    },
+    {
+      "file": "Healing Web 11.17.22.pdf",
+      "pages": 2,
+      "words": 0,
+      "words_per_page": 0.0,
+      "kb": 16096
+    },
+    {
+      "file": "the-orgone-accumulator-handbook.pdf",
+      "pages": 175,
+      "words": 0,
+      "words_per_page": 0.0,
+      "kb": 22083
+    },
+    {
+      "file": "Bulletproof Diet Infographic by Dave Asprey (z-lib.org).pdf",
+      "pages": 1,
+      "words": 1323,
+      "words_per_page": 1323.0,
+      "kb": 1492
+    },
+    {
+      "file": "Healing Web 11.17.22.pdf",
+      "pages": 2,
+      "words": 0,
+      "words_per_page": 0.0,
+      "kb": 16096
+    },
+    {
+      "file": "Berlin-Salary-Survey.pdf",
+      "pages": 18,
+      "words": 1840,
+      "words_per_page": 102.2,
+      "kb": 245
+    },
+    {
+      "file": "Camelot Wheel.pdf",
+      "pages": 1,
+      "words": 14,
+      "words_per_page": 14.0,
+      "kb": 230
+    },
+    {
+      "file": "Circle of Fifths.pdf",
+      "pages": 1,
+      "words": 15,
+      "words_per_page": 15.0,
+      "kb": 195
+    },
+    {
+      "file": "Key Strip.pdf",
+      "pages": 1,
+      "words": 14,
+      "words_per_page": 14.0,
+      "kb": 105
+    },
+    {
+      "file": "Circle of Fifths.pdf",
+      "pages": 1,
+      "words": 16,
+      "words_per_page": 16.0,
+      "kb": 562
+    },
+    {
+      "file": "Keyboard Notes.pdf",
+      "pages": 1,
+      "words": 20,
+      "words_per_page": 20.0,
+      "kb": 632
+    },
+    {
+      "file": "Note Lengths.pdf",
+      "pages": 1,
+      "words": 17,
+      "words_per_page": 17.0,
+      "kb": 396
+    },
+    {
+      "file": "Piano Chord Chart.pdf",
+      "pages": 1,
+      "words": 18,
+      "words_per_page": 18.0,
+      "kb": 1986
+    },
+    {
+      "file": "Open Key.pdf",
+      "pages": 1,
+      "words": 14,
+      "words_per_page": 14.0,
+      "kb": 273
+    },
+    {
+      "file": "Alexander and Ann Shulgin - Tihkal - Tryptamines I Have Known And Loved (1).pdf",
+      "pages": 227,
+      "words": 93113,
+      "words_per_page": 410.2,
+      "kb": 897
+    },
+    {
+      "file": "PIHKAL Anthology - Shulgin.pdf",
+      "pages": 927,
+      "words": 441322,
+      "words_per_page": 476.1,
+      "kb": 3639
+    },
+    {
+      "file": "GESARA Map FREE 11.16.22.pdf",
+      "pages": 2,
+      "words": 0,
+      "words_per_page": 0.0,
+      "kb": 14078
+    },
+    {
+      "file": "Octagon G. FLYER B&W 2022.pdf",
+      "pages": 2,
+      "words": 0,
+      "words_per_page": 0.0,
+      "kb": 10733
+    },
+    {
+      "file": "Q WEB 4.09.21 flyer.pdf",
+      "pages": 2,
+      "words": 0,
+      "words_per_page": 0.0,
+      "kb": 10223
+    },
+    {
+      "file": "Quantum_Financial_System_Infographic.pdf",
+      "pages": 1,
+      "words": 1502,
+      "words_per_page": 1502.0,
+      "kb": 982
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "app_plist_version": "0.7.3",
+  "declared_context_limits": {
+    "MiniCPM5-2B-MLX": 131072,
+    "Phi-4-mini-instruct-8bit": 32768,
+    "Qwen3-4B-Instruct-2507-4bit": 262144,
+    "Qwen3-Coder-30B-A3B-Instruct-MLX-4bit": 32768,
+    "Qwen3.6-35B-A3B-6bit": 262144,
+    "Qwen3.6-35B-A3B-oQ4e-mtp": 262144,
+    "Qwen3.8-27B-MLX-4bit": 262144,
+    "Qwen3.8-27B-MTP4": 262144,
+    "gemma-4-E4B-it-MLX-4bit": 32768,
+    "gpt-oss-20b-MXFP4-Q8": 32768
+  },
+  "declared_context_source": "/Users/barn/.config/goose/custom_providers/maxwell_omlx.json",
+  "declared_provider_exists": true,
+  "engine_version": "0.7.3",
+  "health": {
+    "default_model": "Qwen3.6-35B-A3B-oQ4e-mtp",
+    "engine_pool": {
+      "current_model_memory": 16959830621,
+      "final_ceiling": 39619193824,
+      "loaded_count": 2,
+      "model_count": 15
+    },
+    "mcp": null,
+    "status": "healthy"
+  },
+  "model_settings_parses": true,
+  "model_settings_sha256_16": "c50bef2d59ede56f",
+  "schema_version": "1.0",
+  "served_windows": {
+    "MiniCPM5-2B-MLX": 131072,
+    "Phi-4-mini-instruct-8bit": 32768,
+    "Qwen3-4B-Instruct-2507-4bit": null,
+    "Qwen3-Coder-30B-A3B-Instruct-MLX-4bit": 32768,
+    "Qwen3.6-35B-A3B-6bit": null,
+    "Qwen3.6-35B-A3B-oQ4e-mtp": null,
+    "Qwen3.8-27B-MLX-4bit": null,
+    "Qwen3.8-27B-MTP4": 262144,
+    "Seed-OSS-36B-Instruct-4bit": null,
+    "gemma-4-E4B-it-MLX-4bit": 32768,
+    "gpt-oss-20b-MXFP4-Q8": 32768,
+    "lmstudio-community--Qwen3-Coder-30B-A3B-Instruct-MLX-4bit": null,
+    "lmstudio-community--gemma-4-E4B-it-MLX-4bit": null,
+    "openbmb--MiniCPM5-2B-MLX": null
+  },
+  "settings_sha256_16": "e5734839eceeee98",
+  "taken_at": "2026-11-12T21:54:52+00:00"
+}

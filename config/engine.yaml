@@ -22,6 +22,7 @@ engine:
   # 2026-10-27: the process is argv[0] == "omlx-server" (psutil reports its NAME as python3.11, so matching by
   # name fails; matching by argv[0] finds it).
   server_process: omlx-server
+  preflight_evidence_prefix: governance/evidence/OMLX_PREFLIGHT_   # D-3455: --snapshot writes here (the stamp is appended); a prefix read by the tool that writes it, never a literal in that tool (C12)
   model_dir: /Users/barn/.omlx/models
   # HOW A REGISTERED ID MAPS ONTO BYTES, declared once so no reader restates it (C12/C21, BUG-1119).
   # Two layouts are REAL on this machine and both must resolve: `{name}` is the flat form (a symlink the park/

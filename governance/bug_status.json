@@ -2,9 +2,9 @@
   "schema_version": "1.2",
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
-  "total_ids": 1271,
-  "open_n": 312,
-  "closed_n": 957,
+  "total_ids": 1273,
+  "open_n": 313,
+  "closed_n": 958,
   "held_n": 2,
   "c15_threshold": 5,
   "c15_must_append_to_handoffs": true,
@@ -3213,6 +3213,15 @@
         "tests/test_stage4_d2138.py",
         "tests/test_stage4_exhaustive.py"
       ]
+    },
+    {
+      "id": "BUG-1430",
+      "title": "(MED, OPEN 2026-11-12) \u2014 THE PEN LANE'S PROBE PROVES THE CONTAINER OPENS, NOT THAT THE CONTAINER CARRIES TEXT: 18 OF 27 PDFs IN ONE FOLDER",
+      "events": 1,
+      "artifacts": [
+        "governance/evidence/PEN_EDUCATION_UNSORTED_FIGURE_GRAPHS_TEXT_DENSITY_20261112.json",
+        "requirements.txt"
+      ]
     }
   ],
   "closed": [
@@ -4172,7 +4181,8 @@
     "BUG-1424",
     "BUG-1425",
     "BUG-1426",
-    "BUG-1427"
+    "BUG-1427",
+    "BUG-1429"
   ],
   "held": [
     {

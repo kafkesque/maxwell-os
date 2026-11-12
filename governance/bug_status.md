@@ -2,7 +2,7 @@
 
 Re-derive with `python3 scripts/bug_status.py` (source: `governance/buglog.md`).
 
-**312 open** / 957 closed / 2 held of 1271 ids.
+**313 open** / 958 closed / 2 held of 1273 ids.
 C15 append-to-handoffs required: **True** (threshold 5).
 
 **DIVERGENT 0** open id(s) whose OWN last paragraph claims a
@@ -323,6 +323,7 @@ closure that no header event records (BUG-481). They stay counted OPEN - the hea
 | BUG-1416 | (MED, OPEN 2026-11-12) — THE R5 RAIL HAS GONE QUIET ON THE TREE'S MOST CONSEQUENTIAL WRITER: at 96,646 chars `scripts/apply_admission.py` | 1 |
 | BUG-1419 | (MED, OPEN 2026-11-12) — AN EPUB THAT OPENS AS A ZIP AND WHOSE MANIFEST PANDOC REFUSES: the declared probe proves the CONTAINER is whole | 1 |
 | BUG-1428 | (MED, OPEN 2026-11-12) — TWO STAGE-4 TEST MODULES RUN LIVE MODEL BATTERIES AT MODULE SCOPE, SO THE WHOLE SUITE BECOMES UNCOLLECTABLE WHILE | 1 |
+| BUG-1430 | (MED, OPEN 2026-11-12) — THE PEN LANE'S PROBE PROVES THE CONTAINER OPENS, NOT THAT THE CONTAINER CARRIES TEXT: 18 OF 27 PDFs IN ONE FOLDER | 1 |
 
 **HELD 2** id(s) the owner has DECIDED not to work now. They are
 not repaired and not hidden: they leave `open` so the burndown means what it says, and they

@@ -13,11 +13,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1550 decisions (census stamp 0cb57a5ed609168b, 2026-11-12) · 1271 bugs (312 open / 957 closed / 2 held; highest OPEN = BUG-1428) · 76 open tasks (MUST 13 / SHOULD 57 / WORTH 6; OWNER-moved 0, pipeline-moved 76; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1551 decisions (census stamp 973f2b9ae271f2ea, 2026-11-12) · 1273 bugs (313 open / 958 closed / 2 held; highest OPEN = BUG-1430) · 76 open tasks (MUST 13 / SHOULD 57 / WORTH 6; OWNER-moved 0, pipeline-moved 76; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1550 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 814 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1550, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1551 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 815 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1551, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 312 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 74 · 🟨 MED 175 · 🟩 LOW 48 · UNLABELLED 0 (BUG-757) of 312 open.
+> Open BUGS by severity (population = the census's 313 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 74 · 🟨 MED 176 · 🟩 LOW 48 · UNLABELLED 0 (BUG-757) of 313 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -13130,3 +13130,64 @@ partial-batch class, discovered by the operator instead of the plan. Both are no
 The 10 unmapped folders (38 placeable), the inbox's 12 new files and its 5 held copies, the 1,524 non-kind files
 (a KIND question, not a topic one), and ADMISSION of any of it — the move places bytes in the LIBRARY; the corpus
 still requires the owner's admission word (D-3051). Nothing in this decision converts a book.
+## D-3455 — AN ENGINE UPGRADE IS BRACKETED BY A SNAPSHOT OF WHAT THE ENGINE ACTUALLY SERVES, AND A MOVED WINDOW IS DRIFT
+
+**Date:** 2026-11-12 · **State:** ACTIVE · **Related:** D-3007, D-3008, D-3151, BUG-807, BUG-1158
+
+> The owner asked: *"check if it's worth updating oMLX 0.8.0rc1, if it can bring any benefits, if yes prepare
+> Maxwell OS and let me know if I can update."* The answer needed a measurement of which engine actually serves
+> the pipeline's bottleneck, and it turned out to be a different engine from the one being upgraded.
+
+### The measurement that reframed the question
+
+Installed: **0.7.3** (`CFBundleShortVersionString` and `omlx --version` agree). Published: **0.8.0rc1**, 2026-11-12
+16:06, which the vendor itself labels a release candidate and points at 0.7.3 for stability.
+
+**The 12-hour wall is not oMLX.** `config/pipeline_config.yaml#stage1_5.embed_backend` is `ollama`, and the
+saturation probe confirms it: while S1.5 runs, `POST /api/embed` on port 11434 does not answer inside 25 s, while
+the oMLX health endpoint answers instantly. So **an oMLX upgrade cannot shorten S1.5 by a single second** — a fact
+worth stating plainly, because the natural assumption ("the engine" = the thing that is slow) is wrong here.
+
+Where the upgrade DOES land, from its own notes: **gpt-oss prefill ~4x** (the R5 reviewer IS
+`gpt-oss-20b-MXFP4-Q8`, so every commit's review gate gets faster), **Concurrent Request Priority** (a short
+request arriving during a long prefill gets its first token in 4.4 s instead of 13.4 s), **model unloading no
+longer disturbs the models still loaded** (this repo runs a 15-model pool against a 39.9 GB ceiling), a **1 GiB cap
+on the compiled-grammar cache** (the pipeline's JSON-schema calls are exactly what grow it), and clearer tool-call
+errors. The cluster and tensor-parallel features are irrelevant here: Maxwell OS is one Mac.
+
+### The rule this decision establishes
+
+The repository **declares what the engine serves**: `config/agent_context.yaml#homes.served_window` binds the
+served window to `~/.omlx/model_settings.json#models.<model>.max_context_window`, and the agent-side declaration
+lives in `homes.declaration`. An app upgrade can rewrite `settings.json` / `model_settings.json` **without touching
+the repository**, so a served window can move and every declaration that depends on it goes stale **silently**.
+That is the class of defect D-3151 already paid for once (a refusal spoken from recollection rather than an engine
+reading), so what is enforced here is the reading, not the care.
+
+Therefore: **an oMLX upgrade is bracketed.** `scripts/omlx_upgrade_preflight.py --snapshot` records the engine's
+version, its settings bytes, the per-model served windows, the agent-side declared limits and its `/health` payload;
+`--verify <snapshot>` re-reads them and returns **rc 1 when a declared window MOVED** (model narrowed, widened,
+appeared, disappeared, or the settings file stopped parsing). Everything else is a printed NOTE, so the verdict
+stays precise instead of crying wolf over a byte change.
+
+Two properties make it a control rather than a report: the endpoints and paths are **read from
+`config/engine.yaml#engine` and `config/agent_context.yaml#homes`** — never re-spelled in the tool (C12; the first
+version hardcoded them and R5 rejected it), and the snapshot is written through the repo's crash-safe writer
+(`pipeline.io_guard.safe_write`, C6), because the snapshot is the ONLY record of what the engine served before the
+upgrade and losing it to a crash mid-write would leave the upgrade unbracketed.
+
+### The verdict, and the order it must happen in
+
+**Worth doing — after S1.5 finishes, not before.** The benefit is real but lands entirely on the LLM stages, which
+are the work *after* this run; meanwhile an app install, an engine restart and the first-run model reloads during a
+12-hour embedding run buy nothing and risk the pool. The baseline is on record now:
+`governance/evidence/OMLX_PREFLIGHT_20261112T215744Z.json` — engine `0.7.3`, bundle `0.7.3`, **14 served models**,
+health up, declaration readable.
+
+**Rollback is named before the upgrade, not after**: 0.7.3 is the vendor's own stable pointer, so keeping the current
+`.app` (or re-downloading `oMLX-0.7.3-macos*.dmg`) is the entire rollback path, and `--verify` is what says whether
+a rollback is needed.
+
+**The claim is still unverified on this machine.** "gpt-oss prefill ~4x" is a vendor measurement on an M3 Ultra 512GB.
+It must be re-measured here — the preflight records the version and pool so any before/after gate timing is
+attributable — and until it is, the honest statement is "the notes claim 4x", not "we measured 4x".

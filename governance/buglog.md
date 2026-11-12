@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1550 decisions (census stamp 0cb57a5ed609168b, 2026-11-12) · 1271 bugs (312 open / 957 closed / 2 held; highest OPEN = BUG-1428) · 76 open tasks (MUST 13 / SHOULD 57 / WORTH 6; OWNER-moved 0, pipeline-moved 76; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1551 decisions (census stamp 973f2b9ae271f2ea, 2026-11-12) · 1273 bugs (313 open / 958 closed / 2 held; highest OPEN = BUG-1430) · 76 open tasks (MUST 13 / SHOULD 57 / WORTH 6; OWNER-moved 0, pipeline-moved 76; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1550 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 814 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1550, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1551 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 815 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1551, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 312 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 74 · 🟨 MED 175 · 🟩 LOW 48 · UNLABELLED 0 (BUG-757) of 312 open.
+> Open BUGS by severity (population = the census's 313 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 74 · 🟨 MED 176 · 🟩 LOW 48 · UNLABELLED 0 (BUG-757) of 313 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -44222,3 +44222,60 @@ declared collection budget so a saturated engine reads as a NAMED refusal rather
 
 MEANWHILE, the honest reading of D-3454's commit: the suite was verified with those two files IGNORED (the rest
 collected and passed), and `check_tests --check` must be re-run after S1.5 releases the engine.
+
+## BUG-1429 (MED, FIXED 2026-11-12) — THE REPOSITORY DECLARED WHAT THE ENGINE SERVES AND NOTHING CHECKED IT: AN oMLX UPGRADE COULD MOVE EVERY SERVED WINDOW WITHOUT TOUCHING THE REPOSITORY
+
+FOUND BY ASKING THE OWNER'S QUESTION HONESTLY ("is it worth updating oMLX 0.8.0rc1"). The answer needed two
+readings, and the second one exposed a declaration with no control.
+
+FIRST READING, which reframed the question: the 12-hour wall is NOT oMLX. `stage1_5.embed_backend` is `ollama`, and
+while S1.5 runs `POST /api/embed` on 11434 does not answer inside 25 s while the oMLX `/health` on 11435 answers
+instantly. So an oMLX upgrade cannot shorten S1.5 by a single second.
+
+SECOND READING, the defect: `config/agent_context.yaml#homes.served_window` binds what the agent may assume to
+`~/.omlx/model_settings.json#models.<model>.max_context_window`, and `homes.declaration` names
+`~/.config/goose/custom_providers/maxwell_omlx.json`. BOTH live OUTSIDE the repository and both are owned by the
+APP. An upgrade rewrites them. Nothing in the tree re-read them, so a window could narrow, widen, appear or
+disappear and every declaration that depends on it would go stale **silently** - the exact class D-3151 already
+paid for once (a refusal spoken from recollection instead of an engine reading).
+
+THE FIX: `scripts/omlx_upgrade_preflight.py --snapshot` records the engine version, the settings bytes, the
+per-model served windows, the agent-side declared limits and the `/health` payload; `--verify <snapshot>` re-reads
+them and returns **rc 1 when a declared window MOVED**, printing every other change as a NOTE so the verdict stays
+precise. The endpoints and paths are READ from `config/engine.yaml#engine` and `config/agent_context.yaml#homes` -
+the first version hardcoded `11435` and two home paths and R5 (deep) rejected it under C12, correctly. The snapshot
+is written through `pipeline.io_guard.safe_write` (C6); R5 rejected a `write_text` version too, and it was right:
+the snapshot is the only record of what the engine served before the upgrade.
+
+CONTROLS: `--selftest` (5) - identical readings move nothing · a narrowed window is a MOVE · a model the engine
+stops declaring is a MOVE · a settings byte change is a NOTE, not a MOVE · an unparseable settings file is a MOVE.
+Baseline on record: `governance/evidence/OMLX_PREFLIGHT_20261112T215744Z.json` (0.7.3, 14 served models, health up).
+
+## BUG-1430 (MED, OPEN 2026-11-12) — THE PEN LANE'S PROBE PROVES THE CONTAINER OPENS, NOT THAT THE CONTAINER CARRIES TEXT: 18 OF 27 PDFs IN ONE FOLDER WOULD CONVERT TO EMPTY MARKDOWN
+
+FOUND BY MEASURING THE OWNER'S `figure+graphs` QUESTION instead of answering it from the folder's NAME. He asked
+whether those are data-visualisation books, whether they are image- or text-heavy, and whether a datavis subtopic
+should be created. Measured with poppler (`pdfinfo` / `pdftotext`, per file, all 27 PDFs):
+`governance/evidence/PEN_EDUCATION_UNSORTED_FIGURE_GRAPHS_TEXT_DENSITY_20261112.json`
+
+| reading | count | what they are |
+|---|---|---|
+| ZERO extractable text | **10** | esoteric/scan flyers: orgone handbook (175 p), rainbow masters, healing web x2, GESARA map, Q-key/Q-web/octagon flyers, YEL token, energy map |
+| 1-page diagram sheets, 14-20 words | **8** | music theory: Camelot wheel, circle of fifths x2, key strip, open key, keyboard notes, note lengths, piano chord chart |
+| text-bearing (>=60 w/page) | **9** | PIHKAL 927p/441,322w and Tihkal 227p/93,113w (psychedelic synthesis), yurt building, truckers' knots, squash plan, Berlin salary survey, two infographics, one 49-word fraud flyer |
+
+So they are NOT data-visualisation books and they ARE image-heavy - the owner's own conditional ("if those books
+are not image heavy move them there") resolves to: do not move them. And `data+information+design` ALREADY EXISTS
+under DOMAIN 2 Design, so creating a `datavisualization` subtopic would be two homes for one concept.
+
+THE DEFECT THIS EXPOSED, which is the reason it is logged: the pen lane classifies a file by its declared CONTAINER
+PROBE (D-3453), and the probe proves the container OPENS. It does not prove the container CARRIES TEXT. These 18
+files pass the probe, are counted PLACEABLE, and would convert to empty markdown and chunk to zero words - a
+retention reading of 0% for a work that had nothing to read. The honest verdict is per-KIND and structural (does
+the container's own document resolve, does it reach any text), which BUG-1419 already named as "not written yet";
+this is the measurement that shows why it matters, and it is 18 files in ONE folder of one pen.
+
+NOT FIXED HERE, deliberately: a text reading needs a PDF text extractor, and `requirements.txt` declares NO PDF
+library - poppler's `pdftotext` is the lane's only reader today, so a declared reader (with its version recorded in
+the plan header) is the prerequisite, not a one-off subprocess. Recorded on the `figure+graphs` pen as the reason
+that folder stays unmapped in `folder_topics` (D-3454) rather than being guessed into `data+information+design`.

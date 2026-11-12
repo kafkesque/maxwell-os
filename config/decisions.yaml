@@ -37234,3 +37234,99 @@ decisions:
     admission word (D-3051). Nothing here converts a book.
 
     '
+- id: D-3455
+  date: '2026-11-12'
+  state: ACTIVE
+  category: AN ENGINE UPGRADE IS BRACKETED BY A SNAPSHOT OF WHAT THE ENGINE SERVES
+  bugs:
+  - BUG-1429
+  related:
+  - BUG-1430
+  - D-3007
+  - D-3008
+  - D-3151
+  - BUG-807
+  - BUG-1158
+  files:
+  - scripts/omlx_upgrade_preflight.py
+  - config/engine.yaml
+  - config/agent_context.yaml
+  - governance/evidence/OMLX_PREFLIGHT_20261112T215744Z.json
+  - governance/evidence/PEN_EDUCATION_UNSORTED_FIGURE_GRAPHS_TEXT_DENSITY_20261112.json
+  - governance/r5_reviews.jsonl
+  title: AN ENGINE UPGRADE IS BRACKETED BY A SNAPSHOT OF WHAT THE ENGINE SERVES, AND A MOVED WINDOW IS DRIFT
+  decision: 'THE QUESTION AND ITS REFRAMING. The owner asked whether updating oMLX to 0.8.0rc1 is worth it and whether the
+
+    repository could be prepared. Installed 0.7.3 (bundle and CLI agree); 0.8.0rc1 published 2026-11-12 16:06 and
+
+    labelled a release candidate by its own vendor, which points at 0.7.3 for stability.
+
+    MEASURED: THE 12-HOUR WALL IS NOT oMLX. config/pipeline_config.yaml#stage1_5.embed_backend is `ollama`, and while
+
+    S1.5 runs POST /api/embed on 11434 does not answer inside 25 s while the oMLX health endpoint answers instantly.
+
+    An oMLX upgrade therefore cannot shorten S1.5 by a single second - the natural assumption that "the engine" is the
+
+    slow thing is wrong here. The upgrade''s benefit lands on the LLM stages: gpt-oss prefill ~4x (the R5 reviewer IS
+
+    gpt-oss-20b-MXFP4-Q8, so every commit''s gate gets faster), Concurrent Request Priority, model unloading that no
+
+    longer disturbs residents (a 15-model pool against a 39.9 GB ceiling), a 1 GiB compiled-grammar cache cap (the
+
+    pipeline''s JSON-schema calls are what grow it), and clearer tool-call errors. Cluster/tensor-parallel is
+
+    irrelevant: Maxwell OS is one Mac.
+
+    THE RULE. The repository DECLARES what the engine serves (agent_context.yaml#homes.served_window binds the served
+
+    window to ~/.omlx/model_settings.json; homes.declaration names the agent side). An app upgrade can rewrite those
+
+    files WITHOUT touching the repository, so a served window can move and every dependent declaration goes stale
+
+    SILENTLY - the defect class D-3151 already paid for once. So an engine upgrade is BRACKETED:
+
+    scripts/omlx_upgrade_preflight.py --snapshot records version, settings bytes, per-model served windows, the
+
+    agent-side declared limits and /health; --verify <snapshot> returns rc 1 when a window MOVED (narrowed, widened,
+
+    appeared, disappeared, or the settings file stopped parsing) and prints every other change as a NOTE so the
+
+    verdict stays precise. Endpoints and paths are READ from config/engine.yaml#engine and
+
+    agent_context.yaml#homes, never re-spelled in the tool (C12 - the first version hardcoded them and R5 rejected
+
+    it), and the snapshot is written through pipeline.io_guard.safe_write (C6) because the snapshot is the only record
+
+    of what the engine served before the upgrade.
+
+    THE ORDER. Worth doing AFTER S1.5 finishes: the benefit lands on the stages that follow, while an app install, an
+
+    engine restart and first-run model reloads during a 12-hour embedding run buy nothing and risk the pool. Baseline
+
+    on record: OMLX_PREFLIGHT_20261112T215744Z.json - engine 0.7.3, bundle 0.7.3, 14 served models, health up.
+
+    Rollback is named before the upgrade (0.7.3 is the vendor''s stable pointer; keep the current .app or re-download
+
+    the 0.7.3 dmg), and --verify is what says whether a rollback is needed.
+
+    WHAT IT FIXES (BUG-1429): the repository declared what the engine serves and NOTHING re-read it, so a
+
+    window could move on upgrade and every dependent declaration would go stale silently. The bracket above is
+
+    the control that defect had none of. Named separately: BUG-1430 - the pen lane''s container probe proves the
+
+    container OPENS, not that it CARRIES TEXT (18 of 27 PDFs measured in one folder), which is why `figure+
+
+    graphs` stays unmapped rather than guessed into `data+information+design`.
+
+    CONTROLS: scripts/omlx_upgrade_preflight.py --selftest (5) - identical readings move nothing; a narrowed window is
+
+    a MOVE; a model the engine stops declaring is a MOVE; a settings byte change is a NOTE not a MOVE; an unparseable
+
+    settings file is a MOVE. R5: APPROVE (c277ed894e2e8bf3).
+
+    STILL UNVERIFIED ON THIS MACHINE: "gpt-oss prefill ~4x" is the vendor''s measurement on an M3 Ultra 512GB. Until it
+
+    is re-measured here with the gate timed before and after, the honest statement is "the notes claim 4x".
+
+    '

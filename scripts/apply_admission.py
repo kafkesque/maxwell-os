@@ -323,7 +323,27 @@ def applier_policy(doc: dict[str, Any]) -> dict[str, Any]:
                 #: the PLAN PREFIX is handed down too: the standing guard has to name the door's CURRENT plan, and a
                 #: reader that reached across into another module's policy for it would hold a second home for one
                 #: fact (C12). One home, read here.
-                plan_prefix=admission.get("plan_prefix"))
+                plan_prefix=admission.get("plan_prefix"),
+                #: BUG-1420: THE GATE IS READ HERE, ONCE PER RUN, and every per-row decision reads THIS dict. The
+                #: name-defect patterns used to be re-derived per row (`census.policy(POLICY)` inside `apply_row`),
+                #: which re-read the declaration from disk on every act — so a batch of ~143 rows froze every
+                #: declaration for hours AND could decide two rows of one signed run under two different policies.
+                name_patterns=plan_admission.name_patterns(doc))
+
+
+def name_patterns_from(decl: dict[str, Any]) -> dict[str, Any]:
+    """The name-defect patterns the RUN was started under — never a fresh read of the file (BUG-1420).
+
+    A per-row read of the declaration is two defects in one line: it serialises governance against throughput (no
+    declaration may change while a batch runs) and it lets one signed run be decided by two policies. The patterns
+    are therefore handed down from `applier_policy`, which is called ONCE, and an absent hand-down is FATAL rather
+    than a quiet re-read (C12: a value that must be passed is never fetched behind the caller's back).
+    """
+    patterns = decl.get("name_patterns")
+    if not isinstance(patterns, dict) or not patterns:
+        raise ApplierError("FATAL: the applier was handed no `name_patterns` — the gate is read ONCE per run "
+                           "(BUG-1420) and this act will not re-read it per row to paper over a missing hand-down")
+    return patterns
 
 
 def resolve_root(value: str) -> Path:
@@ -946,7 +966,7 @@ def apply_row(row: dict[str, Any], corpus: Path, decl: dict[str, Any], index: di
         source_digest = sha256_bytes(source)
     record["source_sha256"] = source_digest
     #: The rename rides FIRST (T-176): an admitted name is the corpus name AND the door's key.
-    patterns = plan_admission.name_patterns(census.policy(POLICY))
+    patterns = name_patterns_from(decl)
     if census.classify(source.name, patterns):
         record.update(state="refused", reason="the name still matches a declared defect pattern (repair first, T-176)")
         return record

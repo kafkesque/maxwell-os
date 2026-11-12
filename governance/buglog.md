@@ -43695,3 +43695,82 @@ not whether poppler happens to be installed.
 VERIFIED AGAINST THE REAL LIBRARY, read-only: the 44 sources the receipts name as skipped are all refused pre-copy
 with their grounds recorded (e.g. `Challenge3 - AdvancedKeying.pdf` — 0 selectable chars on the first 12 pages).
 
+
+## BUG-1419 (MED, OPEN 2026-11-12) — AN EPUB THAT OPENS AS A ZIP AND WHOSE MANIFEST PANDOC REFUSES: the declared probe proves the CONTAINER is whole and says nothing about its OPF, so the failure is discovered only AFTER the copy — the same lesson as BUG-1418, one question later again
+
+MEASURED TODAY, on the owner's own unattended batch (three receipts, `ADMISSION_APPLIED_20261112T1*.jsonl`): three
+distinct works failed with `S0 rc=1 [container_unreadable] Pandoc rc=64 refused the container` —
+  `Christoffer Noring - AI-Assisted Programming for Web and Machine Learning - 2024.epub`
+    ("Unable to find element: QName {qName = "manifest"…")
+  `Jon Duckett - HTML & CSS Design and Build Websites - 2019.epub` ("Couldn't…")
+  `Generating Sound & Organizing Time … .epub` ("Unable to find element: QName {qName = "manifest"…")
+
+WHY THE DECLARED PROBE CANNOT SEE IT. `container_integrity` answers "are these bytes a container the stage can OPEN",
+and for a zip family that is an end-of-central-directory test — the `PK` header and the EOCD record. All three files
+pass it: they are whole zips. What is broken is INSIDE: the OPF package document or the spine it names. So the row is
+copied in full, S0 is run, pandoc refuses, and the copy is quarantined — the exact cost shape BUG-1418 removed for
+the text layer, one question later.
+
+WHY IT IS NOT FIXED HERE. The honest fix is a SECOND structural question declared beside the first (does the package
+document resolve, does the spine reach an entry) — and writing that as a one-off for three rows would be a
+single-purpose parser nobody declares. It belongs to the PEN LANE (D-3453), whose identity key is exactly "what do
+these BYTES prove this file is": that lane needs a per-kind structural verdict anyway, and an epub verdict that
+cannot tell a whole zip from a readable book is not a verdict. Until then the class is NAMED, counted, and each
+row is refused with its container named (never a silent skip).
+
+REMEDY FOR THE OWNER, per row: the work is not converted by the declared stage, so it is re-obtained (a different
+edition/packaging of the same book) or it is DISPOSED with the existing vocabulary — `conversion_refused_permanently`
+is already recorded for the Duckett row by the applier itself, so `readmit_disposed.py` will not re-attempt it.
+
+## BUG-1420 (MED, OPEN 2026-11-12) — THE DECLARATION IS RE-READ PER ROW, SO A BATCH IN FLIGHT HOLDS THE POLICY FILE HOSTAGE FOR ITS WHOLE DURATION
+
+MEASURED by code inspection today, while a 143-row batch was running and the pen lane's declaration could not land:
+`scripts/apply_admission.py::apply_row` line 949 calls `plan_admission.name_patterns(census.policy(POLICY))` — i.e. the
+GATE FILE IS READ AGAIN FOR EVERY ROW. `run()` reads it once for its own `decl`, but this call re-reads the file from
+disk on each act.
+
+WHY THAT IS WORSE THAN A WASTED READ. The tree's own sticky rule is "NEVER edit a governed config while a long-running
+act is reading it", and this is the mechanism behind it. A batch of ~143 rows at ~2 min each runs for hours, and
+during those hours NO declaration may change: not a placement rule, not a refusal vocabulary, not a new kind. The
+owner paid that cost today — the pen lane (D-3453) is approved and blocked, not by work, but by a file handle.
+
+WHY IT IS A REAL DEFECT AND NOT CAUTION. A governance tree whose declarations can only change when no act is running
+serialises governance against throughput: the two things this project exists to do at the same time. And in the other
+direction it is a correctness hazard — a mid-run edit changes the rules UNDER a batch that has already been signed,
+so two rows of one run can be decided by two different policies with one receipt claiming one run.
+
+FIX (the shape is already written down, this bug only measures what it costs to postpone it): read the gate ONCE at
+run start, stamp its digest into the run record (`plan_sha256` already has a sibling in the receipt header), and have
+every per-row decision read the PASSED `decl` rather than the file. Then a declaration change lands at any time and
+the batch is decided by the rules it was signed under — a property the receipt can then prove.
+
+
+## BUG-1420 (MED, FIXED 2026-11-12) — THE GATE IS NOW READ ONCE PER RUN AND THE DECIDING VALUES ARE HANDED DOWN: fix summary of the OPEN event above, which was written at the moment of measurement
+
+WHAT CHANGED (measured, one seam, no new authority path). `scripts/apply_admission.py`:
+  - `applier_policy(decl)` now also returns `name_patterns`, computed ONCE from the declaration the run already
+    read. `apply_row` no longer calls `plan_admission.name_patterns(census.policy(POLICY))` — the source no
+    longer contains that call at all (control 19c reads the SOURCE to prove it, and proves `run()` still reads
+    the gate exactly once).
+  - new `name_patterns_from(decl)` is the per-row reader: it takes the PASSED dict, and REFUSES with
+    `ApplierError` when no `name_patterns` was handed down. It cannot fall back to the file, so the defect
+    cannot come back by a quiet default (the shape BUG-1420 was: a helper reaching for the gate because it was
+    convenient).
+  - control 19c (`apply_row_NEVER_re_reads_the_gate_and_the_RUN_still_reads_it_ONCE`) is two-sided: it fails if
+    `apply_row` ever contains `census.policy(`, and it fails if `run()` stops reading the gate.
+  - the selftest fixture carries `name_patterns`, so 97/97 controls exercise the handed-down path, not a stub.
+
+WHAT THIS BUYS, both directions. A batch may now run for hours while a declaration lands, and every row of one
+signed run is decided by the policy the run started under — the receipt can then be trusted as one decision,
+which it could not before. It also unblocks the pen lane (D-3453), which was approved and waiting on a file
+handle rather than on work.
+
+WHAT IS *NOT* CLAIMED. The batch RUNNING when this was measured (pid 37754) loaded the pre-fix module, so its
+remaining rows still re-read the file; the fix takes effect on the NEXT run. The stronger form — stamp the gate's
+digest into the run record so the receipt PROVES which policy decided it — is not in this act: it is the same
+class as BUG-931's silent plan selection and belongs with it, one printed line and one digest field, rather than
+riding an unrelated fix.
+
+REVIEWED: R5 deep tier, judged on the 42-line diff (`temp/diff_bug1420_applier.txt`), reviewer
+gpt-oss-20b-MXFP4-Q8 → APPROVE; selftest diff → APPROVE; ruff PASS on the selftest, and the two findings the
+applier still shows (I001 import-block sort, B904) are PRE-EXISTING and unchanged by this act.

@@ -1,0 +1,382 @@
+schema_version: '1.0'
+plan: governance/ADMISSION_PLAN_20261112T144936Z.json
+plan_sha256: 4340d177ab0590c7bebb769fe2ff82ee4c7d60840954dd8586375ac1b2e05274
+scope_sha256: d5793cb255da45e41c326bc26a0922d6b793ca8a00ed85c3a87dfc769312894f
+accepted_by: human
+accepted_on: '2026-11-12'
+mode: all
+rows:
+- books/azw3/DOMAIN 3 Art + Computational Media/Digital Art, Third edition (World
+  of Art).azw3
+- books/doc/DOMAIN 3 Art + Computational Media/plein air KEYS.doc
+- books/epub/Christoffer Noring - AI-Assisted Programming for Web and Machine Learning
+  - 2024.epub
+- books/epub/DOMAIN 0 Systems + Decision/decision+strategy/Clayton M. Christensen
+  - Competing Against Luck - 2016.epub
+- books/epub/DOMAIN 0 Systems + Decision/decision+strategy/Clayton M. Christensen
+  - The Innovator’s Dilemma When New Technologies Cause Great Firms to Fail (for dasgfsdg
+  dgafdasg) - 2024.epub
+- books/epub/DOMAIN 0 Systems + Decision/decision+strategy/Peter Bevelin - Seeking
+  Wisdom - 2007.epub
+- books/epub/DOMAIN 0 Systems + Decision/execution+operations/Avinash K. Dixit - The
+  Art of Strategy - 2008.epub
+- books/epub/DOMAIN 1 Substrate — Mind, Math, Meaning/cognition+perception/AMARINGO,
+  Pablo et al - Plant Spirit Shamanism Traditional Techniques for Healing the Soul-Destiny
+  Books (2006).epub
+- books/epub/DOMAIN 1 Substrate — Mind, Math, Meaning/cognition+perception/Elliott
+  Adams - Learning Airtable - 2023.epub
+- books/epub/DOMAIN 1 Substrate — Mind, Math, Meaning/cognition+perception/Fadiman
+  Ph.D., James - The Psychedelic Explorer's Guide Safe, Therapeutic, and Sacred Journeys
+  - 2011.epub
+- books/epub/DOMAIN 1 Substrate — Mind, Math, Meaning/cognition+perception/Gordon
+  White - The Chaos Protocols - 2016.epub
+- books/epub/DOMAIN 1 Substrate — Mind, Math, Meaning/cognition+perception/Manly P.
+  Hall - The Secret Teachings of All Ages - 2006.epub
+- books/epub/DOMAIN 1 Substrate — Mind, Math, Meaning/cognition+perception/Paul Stamets
+  - Mycelium Running How Mushrooms Can Help Save the World - 2011.epub
+- books/epub/DOMAIN 1 Substrate — Mind, Math, Meaning/cognition+perception/Phil Hine
+  - Condensed Chaos An Introduction to Chaos Magic - 2012.epub
+- books/epub/DOMAIN 1 Substrate — Mind, Math, Meaning/cognition+perception/Robert
+  Anton Wilson - Cosmic Trigger II Down to Earth - 2019.epub
+- books/epub/DOMAIN 1 Substrate — Mind, Math, Meaning/cognition+perception/Robert
+  Anton Wilson - Cosmic Trigger III My Life After Death - 2019.epub
+- books/epub/DOMAIN 1 Substrate — Mind, Math, Meaning/cognition+perception/Robert
+  Anton Wilson - Masks of the Illuminati - 1981.epub
+- books/epub/DOMAIN 1 Substrate — Mind, Math, Meaning/cognition+perception/Ryan Sleeper
+  - Practical Tableau - 2018.epub
+- books/epub/DOMAIN 1 Substrate — Mind, Math, Meaning/cognition+perception/The Holographic
+  Universe By Michael Talbot 1991.epub
+- books/epub/DOMAIN 1 Substrate — Mind, Math, Meaning/cognition+perception/Wilson,
+  Robert Anton - Cosmic Trigger I - 2020.epub
+- books/epub/DOMAIN 1 Substrate — Mind, Math, Meaning/cognition+perception/the-orgone-energy-orgone-energy-accumulator-kindle.epub
+- books/epub/DOMAIN 1 Substrate — Mind, Math, Meaning/mathematics+geometry/Wheelan,
+  Charles - Naked Statistics Stripping the Dread from the Data - 2013.epub
+- books/epub/DOMAIN 2 Design/communication+design/Bremer, Nadieh; Wu, Shirley - Data
+  Sketches - 2021.epub
+- books/epub/DOMAIN 2 Design/communication+design/Jon Duckett - HTML & CSS Design
+  and Build Websites - 2019.epub
+- books/epub/DOMAIN 2 Design/communication+design/Jon Yablonski - Laws of UX - 2024.epub
+- books/epub/DOMAIN 2 Design/practice+process/Customer Journey Mapping_Botha, Chantel;
+  Botha, Chantel_liber3.epub
+- books/epub/DOMAIN 2 Design/visual+fundamentals/Richard Hunt - Advanced Typography
+  - 2020.epub
+- books/epub/DOMAIN 3 Art + Computational Media/glitch+media+art/65856456342523 Sanet.st.epub
+- books/epub/DOMAIN 3 Art + Computational Media/glitch+media+art/Andrew 'bunnie' Huang
+  - The Hardware Hacker Adventures in Making and Breaking Hardware - 2017.epub
+- books/epub/DOMAIN 3 Art + Computational Media/glitch+media+art/Essentials of Landscape
+  Composition.epub
+- books/epub/DOMAIN 3 Art + Computational Media/glitch+media+art/Harold Speed - Drawing.epub
+- books/epub/DOMAIN 3 Art + Computational Media/glitch+media+art/[Timothy Callaghan]
+  One Painting A Day A 6-Week C(BookZZ.org).epub
+- books/epub/DOMAIN 3 Art + Computational Media/live+visuals+vjing/Rob Walker - The
+  Art of Noticing - 2019.epub
+- books/epub/DOMAIN 4 Business/practice+economics/Andreas Engelen; Clara von Gagern;
+  Monika Engelen - Opportunity Recognition.epub
+- books/epub/DOMAIN 4 Business/practice+economics/Make Your Mark The Creative's -
+  Jocelyn K. Glei 99u.epub
+- books/epub/DOMAIN 4 Business/practice+economics/Pocket Full of Do (Chris Do)@.epub
+- books/epub/DOMAIN 6 AI + Computing/John Maeda - How to Speak Machine - 2019.epub
+- books/epub/DOMAIN 6 AI + Computing/ai+engineering+agents/Mustafa Suleyman; Michael
+  Bhaskar; Michael Bhaskar - The Coming Wave - 2023.epub
+- books/epub/DOMAIN 6 AI + Computing/ai+society+business/Huttenlocher, Daniel; Schmidt,
+  Eric; Kissinger, Henry A - The Age of AI And Our Human Future - 2021.epub
+- books/epub/DOMAIN 6 AI + Computing/programming/James Phoenix and Michael Taylor
+  - Prompt Engineering for Generative AI (for True Epub) - 2024.epub
+- books/epub/DOMAIN 6 AI + Computing/programming/John Berryman and Albert Ziegler
+  - Prompt Engineering for LLMs (for ​ ​) - 2023.epub
+- books/epub/DOMAIN 6 AI + Computing/programming/Michael Miller - AI Prompt Engineering
+  Absolute Beginner’s Guide - 2026.epub
+- books/epub/DOMAIN 6 AI + Computing/programming/Norman Matloff - The Art of Machine
+  Learning - 2023.epub
+- books/epub/DOMAIN 6 AI + Computing/programming/Paul Iusztin; Maxime Labonne; Alex
+  Vesa - LLM Engineer's Handbook Master the Art of Engineering Large Language Models
+  From Concept to Production - 2024.epub
+- books/epub/DOMAIN 6 AI + Computing/programming/Sofian Audry - Art in the Age of
+  Machine Learning.epub
+- books/epub/Jia Huang - Designing AI Agents.epub
+- books/epub/Smith, Julie - RAG Generative AI A Practical Guide to Building Custom
+  Retrieval-Augmented Pipelines and Enhancing AI Systems - 2024.epub
+- books/epub/Val Andrei Fajardo - Build a Multi-Agent System (from Scratch).epub
+- books/epub/copyright-2020-manning-publications.html - Graph Neural Networks in Action
+  MEAP V05.epub
+- books/epub/welcome.html - Domain-Specific Small Language Models.epub
+- books/epub/welcome.html - Prompt Engineering for AI Systems.epub
+- books/pdf/DOMAIN 0 Systems + Decision/execution+operations/Heath, Chip, author -
+  Decisive how to make better choices in life and work - 2022.pdf
+- books/pdf/DOMAIN 0 Systems + Decision/execution+operations/Tschäppeler, Roman &
+  Krogerus, Mikael - The Decision Book.pdf
+- books/pdf/DOMAIN 0 Systems + Decision/mental+models+epistemology/Peter Bevelin -
+  Seeking Wisdom From Darwin To Munger - 2009.pdf
+- books/pdf/DOMAIN 0 Systems + Decision/mental+models+epistemology/Thinknetic - Mental
+  Models At Work The 16 Most Valuable Thinking Tools For Effective Work Performance
+  - 2023.pdf
+- books/pdf/DOMAIN 0 Systems + Decision/systems+complexity/Cliff Hooker - Philosophy
+  of Complex Systems - 2011.pdf
+- books/pdf/DOMAIN 0 Systems + Decision/systems+complexity/John H. Miller - Complex
+  Adaptive Systems An Introduction to Computational Models of Social Life.pdf
+- books/pdf/DOMAIN 0 Systems + Decision/systems+complexity/Scott E. Page - Understanding
+  Complexity - 2012.pdf
+- books/pdf/DOMAIN 1 Substrate — Mind, Math, Meaning/Daniel Gilbert - R&R _Journal
+  Formatted - 2001.pdf
+- books/pdf/DOMAIN 1 Substrate — Mind, Math, Meaning/cognition+perception/Alan Chapman
+  - Advanced Magick for Beginners - 2009.pdf
+- books/pdf/DOMAIN 1 Substrate — Mind, Math, Meaning/cognition+perception/Albert Hofmann
+  - LSD and the Divine Scientist The Final Thoughts and Reflections of Albert Hofmann
+  - 2013.pdf
+- books/pdf/DOMAIN 1 Substrate — Mind, Math, Meaning/cognition+perception/Brian C.
+  Muraresku - The Immortality Key The Secret History of the Religion With No Name
+  - 2020.pdf
+- books/pdf/DOMAIN 1 Substrate — Mind, Math, Meaning/cognition+perception/Copier User
+  - PDF Printing 600 dpi - 2008.pdf
+- books/pdf/DOMAIN 1 Substrate — Mind, Math, Meaning/cognition+perception/H. J. Eysenck
+  - Genius The Natural History of Creativity - 2011.pdf
+- books/pdf/DOMAIN 1 Substrate — Mind, Math, Meaning/cognition+perception/Mayo Oshin
+  & Nuno Campos - Learning LangChain (for True Epub) - 2025.pdf
+- books/pdf/DOMAIN 1 Substrate — Mind, Math, Meaning/cognition+perception/Michael
+  Pollan - How to Change Your Mind - 2018.pdf
+- books/pdf/DOMAIN 1 Substrate — Mind, Math, Meaning/cognition+perception/Stevenson,
+  Ian, 1918-2007 - Where reincarnation and biology intersect - 2022.pdf
+- books/pdf/DOMAIN 1 Substrate — Mind, Math, Meaning/cognition+perception/Web Guy
+  - INTRODUCTION - 2001.pdf
+- books/pdf/DOMAIN 1 Substrate — Mind, Math, Meaning/mathematics+geometry/Albert Rutherford
+  - Build a Mathematical Mind - Even If You Think You Can't Have One - 2025.pdf
+- books/pdf/DOMAIN 1 Substrate — Mind, Math, Meaning/semiotics+meaning/MosbÃ¦k Johannessen,
+  Christian; van Leeuwen, Theo - The Materiality of Writing - 2017.pdf
+- books/pdf/DOMAIN 1 Substrate — Mind, Math, Meaning/semiotics+meaning/Peirce-C-S-Logic-Semiotic.pdf
+- books/pdf/DOMAIN 1 Substrate — Mind, Math, Meaning/semiotics+meaning/Roland Barthes
+  - Mythologies - 2013.pdf
+- books/pdf/DOMAIN 2 Design/Edward Tufte - “Visual Explanations Images and Quantities,
+  Evidence and Narrative” - 2008.pdf
+- books/pdf/DOMAIN 2 Design/communication+design/2021-02 - Better Data Visualizations
+  A Guide for Scholars, Researchers, and Wonks.pdf
+- books/pdf/DOMAIN 2 Design/communication+design/Alberto Cairo - The Functional Art
+  - An Introduction to Information Graphics and Visualization - 2015.pdf
+- books/pdf/DOMAIN 2 Design/communication+design/Bruce Block - The Visual Story; Creating
+  the Visual Structure of Film, TV, and Digital Media - 2020.pdf
+- books/pdf/DOMAIN 2 Design/communication+design/Cairo, Alberto, 1974- author - How
+  charts lie getting smarter about visual information - 2022.pdf
+- books/pdf/DOMAIN 2 Design/communication+design/Challenge3 - AdvancedKeying.pdf
+- books/pdf/DOMAIN 2 Design/communication+design/Cole Nussbaumer Knaflic - Storytelling
+  with Data - 2015.pdf
+- books/pdf/DOMAIN 2 Design/communication+design/Colin Ware - Front-matter - 2021.pdf
+- books/pdf/DOMAIN 2 Design/communication+design/Giorgia Lupi - Dear Data - 2019.pdf
+- books/pdf/DOMAIN 2 Design/communication+design/Jon Yablonski - Laws of UX - 2020.pdf
+- books/pdf/DOMAIN 2 Design/communication+design/Kalle Lasn - Culture jam - 2017.pdf
+- books/pdf/DOMAIN 2 Design/communication+design/Lima, Manuel(Author) - Visual Complexity
+  Mapping Patterns of Information - 2011.pdf
+- books/pdf/DOMAIN 2 Design/communication+design/McAlhone, Beryl - A smile in the
+  mind witty thinking in graphic design - 2022.pdf
+- books/pdf/DOMAIN 2 Design/communication+design/Munzner, Tamara - Visualization Analysis
+  and Design - 2014.pdf
+- books/pdf/DOMAIN 2 Design/communication+design/Nadieh Bremer; Shirley Wu - Data
+  Sketches - 2020.pdf
+- books/pdf/DOMAIN 2 Design/communication+design/Philip B. Meggs & Alston W. Purvis
+  - Meggs' History of Graphic Design - 2018.pdf
+- books/pdf/DOMAIN 2 Design/communication+design/Rex Hartson & Pardha S. Pyla - The
+  UX Book Process and Guidelines for Ensuring a Quality User Experience - 2011.pdf
+- books/pdf/DOMAIN 2 Design/communication+design/Richard Williams - The Animator's
+  Survival Kit - 2003.pdf
+- books/pdf/DOMAIN 2 Design/communication+design/Scott Murray - Interactive Data Visualization
+  for the Web - 2013.pdf
+- books/pdf/DOMAIN 2 Design/communication+design/Stephen Few - Inforamtion Dashboard
+  Design - 2009.pdf
+- books/pdf/DOMAIN 2 Design/communication+design/The Psychology Behind Design.pdf
+- books/pdf/DOMAIN 2 Design/communication+design/_principles-of-two-dimensional-design-by-wucius-wong_compress.pdf
+- books/pdf/DOMAIN 2 Design/practice+process/Patrick Van Der Pijl - Design a Better
+  Business - 2016.pdf
+- books/pdf/DOMAIN 2 Design/practice+process/Scott Belsky - Making Ideas Happen Overcoming
+  the Obstacles Between Vision and Reality.pdf
+- books/pdf/DOMAIN 2 Design/visual+fundamentals/Albers, Josef - Interaction of color
+  text of the original edition with selected plates - 2010.pdf
+- books/pdf/DOMAIN 2 Design/visual+fundamentals/Andrew Couldwell - Laying the Foundations
+  - 2019.pdf
+- books/pdf/DOMAIN 2 Design/visual+fundamentals/Beth Tondreau - Layout Essentials
+  - 2018.pdf
+- books/pdf/DOMAIN 2 Design/visual+fundamentals/Bruno Munari (PDF by Mile Perić) -
+  The Circle - Discovery of the Circle - 2014.pdf
+- books/pdf/DOMAIN 2 Design/visual+fundamentals/Craig Hockenberry - Making Sense of
+  Color Management - 2016.pdf
+- books/pdf/DOMAIN 2 Design/visual+fundamentals/David Hornung - Color 2nd Edition
+  - 2013.pdf
+- books/pdf/DOMAIN 2 Design/visual+fundamentals/Ellen Lupton - Design Is Storytelling
+  - 2023.pdf
+- books/pdf/DOMAIN 2 Design/visual+fundamentals/Fletcher, Alan - The art of looking
+  sideways - 2022.pdf
+- books/pdf/DOMAIN 2 Design/visual+fundamentals/Grid Systems in Graphic Design Raster
+  Systeme Fur Die Visuele Gestaltung (German and English Edition)_Josef Muller-Brockmann_liber3.pdf
+- books/pdf/DOMAIN 2 Design/visual+fundamentals/How to create typefaces from sketch
+  to screen (Cristóbal Henestrosa Matus, José Scaglione) (Z-Library).pdf
+- books/pdf/DOMAIN 2 Design/visual+fundamentals/Ilene Strizver - Type Rules - 2015.pdf
+- books/pdf/DOMAIN 2 Design/visual+fundamentals/Lindsey Marshall,Lester Meachem -
+  How to Use Type - 2012.pdf
+- books/pdf/DOMAIN 2 Design/visual+fundamentals/Manovich-Lev_The_Language_of_the_New_Media.pdf
+- books/pdf/DOMAIN 2 Design/visual+fundamentals/Martinson, Barbara, DeLong, Marilyn
+  - Color and Design - 2012.pdf
+- books/pdf/DOMAIN 2 Design/visual+fundamentals/Millman, Debbie, interviewer - Why
+  design matters conversations with the world's most creative people - 2024.pdf
+- books/pdf/DOMAIN 2 Design/visual+fundamentals/Rob Carter, Philip B. Meggs, Ben Day,
+  Sandra Maxa and Mark Sanders - typographic design FORM AND COMMUNICATION - 2014.pdf
+- books/pdf/DOMAIN 2 Design/visual+fundamentals/Robert Bringhurst - The Elements of
+  Typographic Style v3.0 - 2013.pdf
+- books/pdf/DOMAIN 2 Design/visual+fundamentals/Samara, Timothy - Letterforms - 2018.pdf
+- books/pdf/DOMAIN 2 Design/visual+fundamentals/Samara, Timothy - Making and Breaking
+  the Grid, Second Edition, Updated and Expanded - 2017.pdf
+- books/pdf/DOMAIN 2 Design/visual+fundamentals/Sarah Hyndman - Why Fonts Matter -
+  2016.pdf
+- books/pdf/DOMAIN 2 Design/visual+fundamentals/The Art of Color Scripting.pdf
+- books/pdf/DOMAIN 3 Art + Computational Media/generative+art+creative+coding/Art_Fundamentals_2nd_edition_Light,_shape,_color,_3DTotal_Publishing.pdf
+- books/pdf/DOMAIN 3 Art + Computational Media/generative+art+creative+coding/Golan
+  Levin; Tega Brain - Code As Creative Medium - 2020.pdf
+- books/pdf/DOMAIN 3 Art + Computational Media/generative+art+creative+coding/Reas,
+  Casey; McWilliams, Chandler; Barendse, Jeroen - Form+Code in Design, Art, and Architecture
+  - 2011.pdf
+- books/pdf/DOMAIN 3 Art + Computational Media/glitch+media+art/Animal Painting and
+  Anatomy (Frank Calderon) (Z-Library).pdf
+- books/pdf/DOMAIN 3 Art + Computational Media/glitch+media+art/Carolyn L. Kane -
+  High-Tech Trash Glitch, Noise, and Aesthetic Failure - 2019.pdf
+- books/pdf/DOMAIN 3 Art + Computational Media/glitch+media+art/Collins, Nicolas -
+  Handmade Electronic Music The Art of Hardware Hacking - 2022.pdf
+- books/pdf/DOMAIN 3 Art + Computational Media/glitch+media+art/Color and Light -
+  James Gurney.pdf
+- books/pdf/DOMAIN 3 Art + Computational Media/glitch+media+art/Draw 50 Animals (
+  PDFDrive.com ).pdf
+- books/pdf/DOMAIN 3 Art + Computational Media/glitch+media+art/Gary Faigin - The
+  Artist's Complete Guide To Facial Expression.pdf
+- books/pdf/DOMAIN 3 Art + Computational Media/glitch+media+art/High, Kathy(Editor)
+  - Emergence of Video Processing Tools, Volumes 1 and 2 - 2014.pdf
+- books/pdf/DOMAIN 3 Art + Computational Media/glitch+media+art/How to Draw Cars the
+  Hot Wheels Way (Scott Robertson) (Z-Library).pdf
+- books/pdf/DOMAIN 3 Art + Computational Media/glitch+media+art/Justin_R_Martin_Poses_For_Artists_Original_Character_Workbook_Volume.pdf
+- books/pdf/DOMAIN 3 Art + Computational Media/glitch+media+art/Perspective  - Drawing
+  Perspective Made Easy.pdf
+- books/pdf/DOMAIN 3 Art + Computational Media/glitch+media+art/Perspective_Drawing_Handbook-JosephDAmelio.pdf
+- books/pdf/DOMAIN 3 Art + Computational Media/glitch+media+art/Simon Jennings - Artist's
+  Color Manual - 2012.pdf
+- books/pdf/DOMAIN 3 Art + Computational Media/glitch+media+art/Sketching for the
+  Absolute Beginner.pdf
+- books/pdf/DOMAIN 3 Art + Computational Media/glitch+media+art/[Mike_Mattesi]_Force_The_Key_to_Capturing_Life_Th(b-ok.org).pdf
+- books/pdf/DOMAIN 3 Art + Computational Media/glitch+media+art/[Walter_Foster_Creative_Team,_Walter_Foster_Publis(b-ok.xyz).pdf
+- books/pdf/DOMAIN 3 Art + Computational Media/glitch+media+art/the-natural-way-to-draw-kimon-nicolaides.pdf
+- books/pdf/DOMAIN 3 Art + Computational Media/glitch+media+art/yanBOOK.pdf
+- books/pdf/DOMAIN 4 Business/Business guide.pdf
+- books/pdf/DOMAIN 4 Business/marketing+growth/Stevens, Robert E - Market Opportunity
+  Analysis Text and Cases - 2018.pdf
+- books/pdf/DOMAIN 4 Business/practice+economics/Mike Monteiro - Design Is a Job -
+  2012.pdf
+- books/pdf/DOMAIN 4 Business/practice+economics/Peter Thiel & Blake Masters - Zero
+  to One Notes on Startups, or How to Build the Future - 2014.pdf
+- books/pdf/DOMAIN 4 Business/practice+economics/Salenbacher, Jürgen, 1970- author
+  - Creative personal branding create opportunities, grow personally, differentiate
+  yourself the strategy to answer what's n - 2022.pdf
+- books/pdf/DOMAIN 4 Business/practice+economics/Shaughnessy, Adrian - How to be a
+  Graphic Designer without Losing your Soul 150dpi.pdf
+- books/pdf/DOMAIN 4 Business/strategy+brand/Al Ries & Laura Ries - The 22 Immutable
+  Laws of Branding - 2022.pdf
+- books/pdf/DOMAIN 4 Business/strategy+brand/Smith, Alan, Osterwalder, Alexander,
+  Pigneur, Yves, Bernarda, Gregory, Papadakos, Trish - Value Proposition Design -
+  2015.pdf
+- books/pdf/DOMAIN 5 Personal Practice/habits+behavior+change/Behavior Operations
+  Manual (Chase Hughes) (Z-Library).pdf
+- books/pdf/DOMAIN 5 Personal Practice/habits+behavior+change/The Behavior Operations
+  Manual Neuro-Cognitive Intelligence (Chase Hughes) (Z-Library).pdf
+- books/pdf/DOMAIN 5 Personal Practice/mood+therapy/Emily Dubberley - The Field Guide
+  to F*CKING - 2012.pdf
+- books/pdf/DOMAIN 5 Personal Practice/mood+therapy/Mufaddal Bharmal - https navalmanack.s3.amazonaws.com
+  Eric-Jorgenson_The-Almanack-of-Naval-Ravikant_Final - 2022.pdf
+- books/pdf/DOMAIN 5 Personal Practice/mood+therapy/Quantum Psychology (Robert Anton
+  Wilson) (Z-Library).pdf
+- books/pdf/DOMAIN 5 Personal Practice/productivity+execution/Ann Handley - Everybody
+  Writes - 2014.pdf
+- books/pdf/DOMAIN 5 Personal Practice/productivity+execution/Brath, Richard - Visualizing
+  with Text - 2019.pdf
+- books/pdf/DOMAIN 5 Personal Practice/productivity+execution/DEFIYIELD App - The
+  Wall Street Era is Over The Investor's Guide to Cryptocurrency and DeFi, the Decentralized
+  Finance Revolution - 2021.pdf
+- books/pdf/DOMAIN 5 Personal Practice/productivity+execution/Gem Barton - Don't Get
+  a Job...Make a Job - 2015.pdf
+- books/pdf/DOMAIN 5 Personal Practice/productivity+execution/Sansui-AV-77-Service-Manual.pdf
+- books/pdf/DOMAIN 5 Personal Practice/productivity+execution/kupdf.com_how-to-test-almost-everything-electronic-3rd-ed.pdf
+- books/pdf/DOMAIN 5 Personal Practice/productivity+execution/the-orgone-accumulator-handbook.pdf
+- books/pdf/DOMAIN 6 AI + Computing/210912-LB-Network-Map.pdf
+- books/pdf/Elam, Kimberly - Grid Systems - 2012.pdf
+- books/pdf/Eric Siegel - The AI Playbook - 2023.pdf
+- books/pdf/Sayed, Ali H - Inference and Learning from Data Volume 1 - 2022.pdf
+- books/pdf/Vijay Janapa Reddi - Machine Learning Systems - 2025.pdf
+- books/pdf/Vivian Ching and Dinesh Mothi - AI for Creatives Unlocking Expressive
+  Digital Potential - 2019.pdf
+- journals_notes/DOMAIN 1 Substrate — Mind, Math, Meaning/semiotics/kupdf.net_semiotics.pdf
+- journals_notes/DOMAIN 2 Design/Typography/ThePrinciplesoftheNewTypography.pdf
+- journals_notes/DOMAIN 2 Design/Typography/kinetic typography/Brownie, Barbara -
+  Transforming Type - 2014.pdf
+- journals_notes/DOMAIN 2 Design/design-notes/pdf/Sound design/Acustic.pdf
+- journals_notes/DOMAIN 2 Design/design-notes/pdf/Sound design/Automation.pdf
+- journals_notes/DOMAIN 2 Design/design-notes/pdf/Sound design/Editing.pdf
+- journals_notes/DOMAIN 2 Design/design-notes/pdf/Sound design/Kerdesek.pdf
+- journals_notes/DOMAIN 2 Design/design-notes/pdf/Sound design/Mastering.pdf
+- journals_notes/DOMAIN 2 Design/design-notes/pdf/Sound design/Mixing.pdf
+- journals_notes/DOMAIN 2 Design/design-notes/pdf/Sound design/Notebook7.pdf
+- journals_notes/DOMAIN 2 Design/design-notes/pdf/Sound design/Notebook8.pdf
+- journals_notes/DOMAIN 2 Design/design-notes/pdf/Sound design/Notebook9.pdf
+- journals_notes/DOMAIN 2 Design/design-notes/pdf/Sound design/Signal processing.pdf
+- journals_notes/DOMAIN 4 Business/business-notes/Educational Material/Resource Library/People/Cap
+  Table/Cap-Table.pdf
+- journals_notes/DOMAIN 4 Business/business-notes/Educational Material/[Michael Janda]
+  The Ultimate Freelance Course by Michael Janda/2 Selling Creative Services/Module
+  03- Capabilities Decks/M03L03-CAPABILITIES-AGENCY-OVERVIEW-JANDA-V1 Folder/CAPABILITIES-AGENCY-OVERVIEW-JANDA-V1
+  Folder/CAPABILITIES-AGENCY-OVERVIEW-JANDA-V1.pdf
+- journals_notes/DOMAIN 4 Business/business-notes/Educational Material/[Michael Janda]
+  The Ultimate Freelance Course by Michael Janda/2 Selling Creative Services/Module
+  03- Capabilities Decks/M03L04-CAPABILITIES-LOGODESIGN-JANDA-V1 Folder/CAPABILITIES-LOGODESIGN-JANDA-V1
+  Folder/CAPABILITIES-LOGODESIGN-JANDA-V1.pdf
+- journals_notes/DOMAIN 4 Business/business-notes/Educational Material/[Michael Janda]
+  The Ultimate Freelance Course by Michael Janda/2 Selling Creative Services/Module
+  03- Capabilities Decks/M03L05-CAPABILITIES-PRINT-JANDA-V1 Folder/CAPABILITIES-PRINT-JANDA-V1
+  Folder/CAPABILITIES-PRINT-JANDA-V1.pdf
+- journals_notes/DOMAIN 4 Business/business-notes/Educational Material/[Michael Janda]
+  The Ultimate Freelance Course by Michael Janda/2 Selling Creative Services/Module
+  03- Capabilities Decks/M03L06-CAPABILITIES-WEBSITE-JANDA-V1 Folder/CAPABILITIES-WEBSITE-JANDA-V1
+  Folder/CAPABILITIES-WEBSITE-JANDA-V1.pdf
+- journals_notes/DOMAIN 4 Business/business-notes/Educational Material/[Michael Janda]
+  The Ultimate Freelance Course by Michael Janda/2 Selling Creative Services/Module
+  03- Capabilities Decks/M03L07-CAPABILITIES-GENERIC-JANDA-V1 Folder/CAPABILITIES-GENERIC-JANDA-V1
+  Folder/CAPABILITIES-GENERIC-JANDA-V1.pdf
+- journals_notes/DOMAIN 4 Business/business-notes/Educational Material/[Michael Janda]
+  The Ultimate Freelance Course by Michael Janda/2 Selling Creative Services/Module
+  03- Capabilities Decks/M03L08-CASESTUDY-TROPOLIS-JANDA-V1 Folder/CASESTUDY-TROPOLIS-JANDA-V1
+  Folder/CASESTUDY-TROPOLIS-JANDA-V1.pdf
+- journals_notes/DOMAIN 4 Business/business-notes/Educational Material/[Michael Janda]
+  The Ultimate Freelance Course by Michael Janda/2 Selling Creative Services/Module
+  03- Capabilities Decks/M03L09-CASESTUDY-GENERIC-JANDA-V1 Folder/CASESTUDY-GENERIC-JANDA-V1
+  Folder/CASESTUDY-GENERIC-JANDA-V1.pdf
+- journals_notes/DOMAIN 4 Business/business-notes/Educational Material/[Michael Janda]
+  The Ultimate Freelance Course by Michael Janda/5 Project Management for Creatives/Module
+  05- Milestone Deliveries/DELIVERY-IDENTITY-JANDA-V1 Folder/DELIVERY-IDENTITY-JANDA-V1
+  Folder/DELIVERY-IDENTITY-JANDA-V1.pdf
+- journals_notes/DOMAIN 4 Business/business-notes/Educational Material/[Michael Janda]
+  The Ultimate Freelance Course by Michael Janda/5 Project Management for Creatives/Module
+  05- Milestone Deliveries/DELIVERY-PRINT-JANDA-V1 Folder/DELIVERY-PRINT-JANDA-V1
+  Folder/DELIVERY-PRINT-JANDA-V1.pdf
+- journals_notes/DOMAIN 4 Business/business-notes/Educational Material/[Michael Janda]
+  The Ultimate Freelance Course by Michael Janda/5 Project Management for Creatives/Module
+  05- Milestone Deliveries/DELIVERY-PROJECTTITLE-JANDA-V1.pdf
+- journals_notes/DOMAIN 4 Business/business-notes/Educational Material/[Michael Janda]
+  The Ultimate Freelance Course by Michael Janda/5 Project Management for Creatives/Module
+  05- Milestone Deliveries/DELIVERY-WEBSITE-JANDA-V1 Folder/DELIVERY-WEBSITE-JANDA-V1
+  Folder/DELIVERY-WEBSITE-JANDA-V1.pdf
+- journals_notes/DOMAIN 4 Business/business-notes/docs/busines plan case studies/Sample
+  Business Plan - Wooden Grain Toy Company.doc
+- journals_notes/DOMAIN 4 Business/business-notes/docs/busines plan case studies/Sample
+  Lean Business Plan - Wooden Grain Toy Company.doc
+- journals_notes/DOMAIN 4 Business/business-notes/pdf/business plan/Business guide.pdf
+- journals_notes/DOMAIN 4 Business/business-notes/ppt/Starting a new business/BMC
+  Template - powerpoint.pptx
+- journals_notes/DOMAIN 4 Business/reports/State of Independence 2021 Report.pdf
+- journals_notes/DOMAIN 4 Business/reports/WEF_Future_of_Jobs_2020.pdf
+standing: true
+authority: D-3452
+class: 'every row on the door''s CURRENT plan, and nothing else: a row exists there
+  only after the door proved its kind folder, its readability, its name, its absent
+  key and its materialised DOMAIN'
+owner_word: '2026-11-12 (verbatim): "7. ok I approve but plase make sure each decsion
+  is consistent and serve the most future,consequentially logical and effective. futureproof
+  and reliable way serves the ppeline automation"'

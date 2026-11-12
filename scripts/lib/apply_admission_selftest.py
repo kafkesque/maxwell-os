@@ -212,6 +212,9 @@ def _selftest_body() -> int:
                 #: D-3452: the door's plan prefix and the CLASS authorisation, both fixture-scoped for the same
                 #: reason as every other path here — the controls must never touch the live governance tree.
                 "plan_prefix": str(tmp_root / "ADMISSION_PLAN_"),
+                #: BUG-1420: the fixture hands down the patterns the way `applier_policy` does — read ONCE from the
+                #: live policy, never re-read per row. A fixture that omitted them would test a writer nobody runs.
+                "name_patterns": plan_admission.name_patterns(census.policy(POLICY)),
                 "standing_acceptance": {
                     "authority": "D-3452",
                     "owner_word": "2026-11-12 (verbatim): \"7. ok I approve\"",
@@ -596,6 +599,23 @@ def _selftest_body() -> int:
         finally:
             _pre.S0_TEXT_SCAN_POLICY = real_policy
             _s0.probe_text_layer = real_probe
+
+        # 19c. BUG-1420 (2026-11-12): THE GATE IS READ ONCE PER RUN, NEVER PER ROW. MEASURED while a 143-row batch
+        #      ran and a declaration could not land: `apply_row` re-derived the name patterns with
+        #      `census.policy(POLICY)`, i.e. it re-read the declaration FILE on every act. Two defects in one line —
+        #      a batch froze every declaration for hours, and one signed run could be decided by two policies. The
+        #      control reads the SOURCE (like BUG-895's label control), because the defect is a call site and no
+        #      fixture can prove the ABSENCE of one; it is two-sided: `run()` must still read the gate, or "read
+        #      once" would be satisfied by reading nowhere.
+        _src = Path(_app.__file__).read_text(encoding="utf-8")
+        _apply = _src[_src.index("def apply_row("):]
+        _apply = _apply[:_apply.index("\ndef ")] if "\ndef " in _apply else _apply
+        expect("apply_row_NEVER_re_reads_the_gate_and_the_RUN_still_reads_it_ONCE",
+               "census.policy(" not in _apply
+               and _src.count("census.policy(POLICY)") >= 1
+               and _refuses(lambda: apply_row(rows[0], corpus, {"container_integrity": {}}, {}, apply=False,
+                                              convert=False)),
+               "a per-row read of the declaration returned, or the gate is read nowhere")
 
         # 20. BUG-923 (2026-10-18): THE VOCABULARY IS A GATE AND A DEFERRAL IS NOT A FAILURE. MEASURED: a tranche
         #     that applied 182 works, skipped 85 and DEFERRED 7 exited 1, so `just` printed "Recipe `admit-apply`

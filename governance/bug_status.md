@@ -2,7 +2,7 @@
 
 Re-derive with `python3 scripts/bug_status.py` (source: `governance/buglog.md`).
 
-**310 open** / 949 closed / 2 held of 1261 ids.
+**311 open** / 950 closed / 2 held of 1263 ids.
 C15 append-to-handoffs required: **True** (threshold 5).
 
 **DIVERGENT 0** open id(s) whose OWN last paragraph claims a
@@ -321,6 +321,7 @@ closure that no header event records (BUG-481). They stay counted OPEN - the hea
 | BUG-1408 | (MED, OPEN 2026-11-11) — 160 OF THE DOOR'S 185 NAME-DEFECT ROWS CANNOT BE NAMED BY THE ONLY NAMING INSTRUMENT, AND THE 25 THAT CAN HAVE NO | 1 |
 | BUG-1410 | (MED, OPEN 2026-11-12) — 7.1 GiB SITS IN `knowledge pipeline/admission_quarantine`, WHICH NO DECLARED RETENTION HOME COVERS | 2 |
 | BUG-1416 | (MED, OPEN 2026-11-12) — THE R5 RAIL HAS GONE QUIET ON THE TREE'S MOST CONSEQUENTIAL WRITER: at 96,646 chars `scripts/apply_admission.py` | 1 |
+| BUG-1419 | (MED, OPEN 2026-11-12) — AN EPUB THAT OPENS AS A ZIP AND WHOSE MANIFEST PANDOC REFUSES: the declared probe proves the CONTAINER is whole | 1 |
 
 **HELD 2** id(s) the owner has DECIDED not to work now. They are
 not repaired and not hidden: they leave `open` so the burndown means what it says, and they

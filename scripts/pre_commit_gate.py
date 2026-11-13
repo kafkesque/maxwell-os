@@ -17,6 +17,7 @@ _ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(_ROOT))
 
 from pipeline.integrity_check import (  # noqa: E402
+    check_entry_point_order,
     check_hardcoded_paths,
     check_import_dependencies,
 )
@@ -27,6 +28,10 @@ def main() -> int:
     for name, fn in (
         ("C11 import⊂requirements", check_import_dependencies),
         ("C12 no hardcoded paths", check_hardcoded_paths),
+        # BUG-1443: cheap, AST-only, 0.2 s over 662 entry points. It exists because `python3
+        # pipeline/stage2_extract.py` died on its first line for six days while ruff reported the cause
+        # as five cosmetic E402 findings - a style rule cannot say "this program cannot start".
+        ("entry point order (BUG-1443)", check_entry_point_order),
     ):
         ok, msg = fn()
         first_line = msg.splitlines()[0] if msg else ""

@@ -897,6 +897,59 @@ def selftest() -> int:
     return 1 if bad else 0
 
 
+def check_entry_point_order() -> tuple[bool, str]:
+    """BUG-1443: a `if __name__ == "__main__"` guard must be the LAST top-level statement.
+
+    MEASURED, and the reason this check exists. The T-221 split (BUG-1344/D-3381) re-exported six moved
+    layers from the BOTTOM of `pipeline/stage2_extract.py` — they cannot move up without re-creating the
+    import cycle the split exists to break — while the `__main__` guard stayed at its old line, ABOVE them.
+    Run as a script the module IS `__main__` and executes top-to-bottom, so `main()` ran before those
+    bindings existed and `python3 pipeline/stage2_extract.py` died with `NameError: name 'load_clusters' is
+    not defined` at the first line of run_stage2. Every import-based test stayed green, because a caller
+    calls in only after the whole module has executed.
+
+    The lint layer SAW it — ruff reported E402 five times at exactly that boundary — and an E402 finding is
+    normally cosmetic, so it was read as debt rather than as a dead entry point. This check states the
+    consequence instead of the style: an import below the guard is a binding the guard cannot see.
+
+    Scope is every Python file the repo runs as a program (pipeline/, scripts/, tools/). MEASURED before
+    landing: 662 files carry a `__main__` guard and 0 carried an import below it, so the rail starts green
+    and only fires on a regression.
+    """
+    import ast as _ast  # noqa: PLC0415
+
+    offenders: list[str] = []
+    scanned = 0
+    for _root in ("pipeline", "scripts", "tools"):
+        base = REPO_ROOT / _root
+        if not base.is_dir():
+            continue
+        for path in sorted(base.rglob("*.py")):
+            try:
+                tree = _ast.parse(path.read_text(encoding="utf-8"))
+            except (SyntaxError, UnicodeDecodeError):
+                continue  # `syntax` is the R5 gate's own layer; this check reads well-formed trees only
+            guard_line: int | None = None
+            for node in tree.body:
+                test = getattr(node, "test", None)
+                if isinstance(node, _ast.If) and isinstance(test, _ast.Compare) \
+                        and isinstance(test.left, _ast.Name) and test.left.id == "__name__":
+                    guard_line = node.lineno
+            if guard_line is None:
+                continue
+            scanned += 1
+            below = sorted(n.lineno for n in tree.body
+                           if n.lineno > guard_line and isinstance(n, (_ast.Import, _ast.ImportFrom)))
+            if below:
+                rel = path.relative_to(REPO_ROOT)
+                offenders.append(f"{rel}: guard at line {guard_line}, import(s) at {below} — "
+                                 f"the guard runs before those bindings exist")
+    if offenders:
+        return False, ("a `__main__` guard runs BEFORE imports it depends on (BUG-1443):\n  "
+                       + "\n  ".join(offenders))
+    return True, f"{scanned} entry point(s) run only after every module-level import has bound"
+
+
 CHECKS = [
     (1, "YAML parse", check_yaml_parse),
     (2, "Referenced files exist", check_referenced_files),
@@ -916,6 +969,7 @@ CHECKS = [
     (16, "Zero-vector fallback (D2196)", check_zero_vector),
     (17, "Monotonic trust (D2184)", check_monotonic_trust),
     (18, "Canonical promotion drift (D2478)", check_canonical_promotion),
+    (19, "Entry point order (BUG-1443)", check_entry_point_order),
 ]
 
 

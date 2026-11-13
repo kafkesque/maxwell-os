@@ -413,6 +413,7 @@ def run_stage2(
     gate_strict: bool = S2_GATE_STRICT,
     hybrid_gate: bool = False,
     reprocess_gated: bool = False,
+    limit: int | None = None,
 ) -> None:
     """Run Stage 2: Convergent principle extraction from clusters.
 
@@ -668,6 +669,29 @@ def run_stage2(
     prep_total: dict[str, int] = {}        # BUG-159/D-3381: the preparation's reading, aggregated under the lock
     prep_lock: threading.Lock = threading.Lock()
     pipeline_commit: str = get_pipeline_commit()
+
+    # ── PROBE SLICE (--limit) - the instrument D-3461 needs — a bounded, PRODUCTION-FAITHFUL sample ──────
+    # WHY IT EXISTS. pass^k (config/s2_quality_gate.yaml, D-3461) needs two INDEPENDENT runs
+    # over the SAME clusters, and S2 costs ~25 s/cluster: the only affordable instrument is a
+    # slice. This flag narrows the TARGET LIST and nothing else — the real closure still builds
+    # the prompt, applies the gate, parses, and stamps every record. It re-implements none of
+    # it, which is the same discipline the S4 byte-identity bench (D2492) used.
+    # WHY IT REFUSES A NON-EMPTY CHECKPOINT. A --limit against the live generation would
+    # silently truncate 12,730 clusters to N while looking like a normal run. A probe must
+    # start from nothing, so a probe run_id (MAXWELL_RUN_ID) is the only legal way in.
+    if limit is not None:
+        if limit < 1:
+            print("❌ --limit must be >= 1", file=sys.stderr)
+            sys.exit(2)
+        if STAGE2_CHECKPOINT.exists() and STAGE2_CHECKPOINT.stat().st_size > 0:
+            print(f"❌ REFUSING --limit {limit}: {STAGE2_CHECKPOINT} already holds records.", file=sys.stderr)
+            print("   A probe must start from an EMPTY checkpoint. Set MAXWELL_RUN_ID to a probe id,", file=sys.stderr)
+            print("   point that run's S1.5 input at the corpus you want to sample, and re-run.", file=sys.stderr)
+            sys.exit(2)
+        _n_available: int = len(target_clusters)
+        target_clusters = target_clusters[:limit]
+        print(f"🔬 PROBE LIMIT: {len(target_clusters)} of {_n_available} clusters "
+              f"(checkpoint {STAGE2_CHECKPOINT})", flush=True)
 
     # BUG-610: capture the FULL corpus target count BEFORE the resume filter shrinks
     # target_clusters. The D2331 fail-closed ratio MUST be failed/total-corpus, NOT
@@ -1290,6 +1314,9 @@ def main() -> None:
                         help="Disable gate enforcement (debug only)")
     parser.add_argument("--hybrid", action="store_true",
                         help="D2276: Enable DSPy-inspired hybrid gate — pre-filter clusters before extraction")
+    parser.add_argument("--limit", type=int, default=None,
+                        help="probe slice (D-3461 pass^k) — extract only the first N target clusters into an "
+                             "EMPTY checkpoint (requires a probe MAXWELL_RUN_ID; refused otherwise)")
     parser.add_argument("--reprocess-gated", action="store_true",
                         help="D2421: Re-process clusters that were summary-gated (is_summary=true) on resume")
     args: argparse.Namespace = parser.parse_args()
@@ -1314,6 +1341,7 @@ def main() -> None:
         gate_enabled=not args.no_gate,
         hybrid_gate=args.hybrid,
         reprocess_gated=args.reprocess_gated,
+        limit=args.limit,
     )
 
     if args.process_singletons:

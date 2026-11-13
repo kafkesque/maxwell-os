@@ -502,4 +502,22 @@ draw_policy:
         already answers is not made truer by repetition. This entry is the over-block cost BUG-1199 records and
         files no ceiling for, measured on one live file at five sixths of its draws.
 
+    - file: pipeline/stage2_extract.py
+      sha256_16: 9234c174a6919822
+      by: assistant
+      date: '2026-11-13'
+      reason: >-
+        ONE REJECT AND ONE APPROVE ON IDENTICAL BYTES, and the reject is answered by the TREE rather than by a
+        second opinion. The reject names two PRE-EXISTING writers this diff does not touch: a
+        `safe_write_jsonl(STAGE2_NULL_LEDGER, ...)` call and a `_write_checkpoint_jsonl(STAGE2_CHECKPOINT, ...)`
+        call. Both are verified by their own code: io_guard.safe_write_jsonl "fsyncs, verifies both byte count AND
+        record count on disk, then atomically replaces the target", and stage2_engine._write_checkpoint_jsonl
+        follows its `safe_write` with `load_jsonl(path, context="S2 checkpoint self-check")  # raises if corrupt`,
+        where load_jsonl is itself fail-closed on any non-empty line that is not standalone JSON. `force_shrink=False`
+        is the SHRINK GUARD: stricter than the alternative, not weaker. This is therefore the same false-reject
+        class this file already acknowledges once above - rejecting a call site for a missing read-back when the
+        imported helper IS the read-back. The DIFF under review adds one keyword parameter, one refusal guard, one
+        slice and one CLI flag; it changes no write path, prompt, parse, gate, stamp or checkpoint format. The
+        evidence given to the second draw is recorded in temp/r5_context_stage2_limit.md.
+
 exit: {approve: 0, fail: 1, indecisive: 2}

@@ -1,0 +1,24 @@
+{
+  "receipt": "D-3456 step-2 LOCAL-UNIT FIDELITY MEASUREMENT vs global Louvain",
+  "date": "2026-11-13",
+  "engine": "pipeline faiss_cluster (imported, never re-implemented); engine-free measurement",
+  "verdict": "The local content-defined unit does NOT reproduce global Louvain (join_recall=0.52%). It is a FINER, non-transitive partition, not a drop-in replacement. Adopt the local unit ONLY as the incremental DELTA-JOIN (option C), never as the partition. Global Louvain remains the permanent full-rebuild ORACLE. Owner approved option C (oracle + content-address + delta-join) 2026-11-13.",
+  "why_step3_does_not_proceed_as_written": "D-3456 step 3 said 'replace global with local only if the measurement holds'. It does not hold on RECALL: 0.52% of Louvain's intra-community pairs are recovered, so a swap would orphan ~99.5% of the convergent material. Precision is high (93.28%) and orphans are zero, so the unit is CLEAN but far finer — a semantic change to what a 'claim cluster' is, which D-3456 reserves for the owner's word.",
+  "metrics": {
+    "n_segments": 99968,
+    "n_reciprocal_pairs": 456612,
+    "n_communities_louvain": 14243,
+    "n_multi_member_communities": 4038,
+    "louvain_intra_pairs": 81673615,
+    "true_positive_joins": 425946,
+    "false_joins_transitive": 30666,
+    "join_recall": 0.005215,
+    "join_precision": 0.93284,
+    "orphaned_members": 0,
+    "threshold": 0.75,
+    "neighbor_k": 50,
+    "seed": 42,
+    "wall_seconds": 63.4
+  },
+  "adopted_route": "C = global Louvain (periodic full-rebuild oracle + audit) + content-addressed cluster_id = sha256(sorted segment_ids) + local-unit delta-join for new arrivals."
+}

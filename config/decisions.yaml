@@ -37926,3 +37926,108 @@ decisions:
     call at 5,129-token prompt + depth pre-pass). S4 remains the larger single bottleneck, by ~15%.
 
     '
+- id: D-3460
+  date: '2026-11-13'
+  state: ACTIVE
+  category: THE DEPTH BAR WAS AN ALPHA CONVENTION USED AS A KAPPA GATE - RE-BASE IT TO HUMAN PARITY, FAIL LOUD ON THE ENUM, AND RANK DISCIPLINE COVERAGE ABOVE DEPTH
+  title: THE DEPTH BAR WAS AN ALPHA CONVENTION USED AS A KAPPA GATE - RE-BASE IT TO HUMAN PARITY, FAIL LOUD ON THE ENUM, AND RANK DISCIPLINE COVERAGE ABOVE DEPTH
+  bugs:
+  - BUG-1439
+  related:
+  - D-2796
+  - D-2798
+  - D-2790
+  - D-2782
+  - D-3459
+  - D-3456
+  files:
+  - config/pipeline_config.yaml
+  - config/agreement_floor.yaml
+  - scripts/depth_conformance_gate.py
+  - scripts/depth_pass_agreement.py
+  - scripts/fit_eval_model_swap.py
+  - governance/buglog.md
+  decision: 'BUG-1439 IS THE FINDING THIS RECORD RULES ON. The owner approved three recommendations on the kappa
+
+    question; this record fixes what each one MEANS now that the reference bar has been measured.
+
+    (b) FIRST, BECAUSE IT INVALIDATES THE OTHER TWO AS STATED. The owner asked whether a kappa number must be
+
+    declared or calibrated. It must not: config/agreement_floor.yaml already declares the statistic, the floor
+
+    and the panel, pre-hoc and owner-ruled. The defect is one level up. That file declares
+
+    `statistic: krippendorff_alpha`, and its 0.667/0.800 are Krippendorff''s conventions for INTER-RATER
+
+    agreement; `stage4.depth_conformance_kappa_floor: 0.800` is compared against COHEN''S KAPPA of a classifier
+
+    against a single adjudicated gold. An alpha convention used as a kappa gate is the BUG-260 shape: a number
+
+    measured against the wrong thing. MEASURED the same day, seconds, no inference: the depth panel''s own human
+
+    alpha is 0.4080 nominal / 0.5757 ordinal over 146 units - BELOW the 0.667 reporting floor. The raters do
+
+    not agree with each other at the reporting floor, so a 0.800 gate on a classifier demands agreement the
+
+    axis does not support between its own raters. RULING: depth''s 0.800 is a TARGET, never a gate; the axis is
+
+    ADVISORY until a kappa-appropriate bar is derived from the measured human ceiling. The operation is
+
+    precedent-following, not invention - D-2796/D-2798 did exactly this for discipline (ceilings 0.581/0.728/
+
+    0.766, floors re-based, gate_mode advisory). Depth simply never received it.
+
+    (a) SECOND - FIX THE CLASS BY CONSTRUCTION, NOT THE THRESHOLD. `depth` is a four-value CLOSED set
+
+    (universal / cross-domain / domain / specialized) that is GENERATED AS FREE TEXT and then validated by
+
+    membership: an out-of-enum label silently reads as `has_depth: False` rather than as an error. That is the
+
+    C16 silent-error shape and it destroys exactly the measurement the floor is about. RULING: (i) an
+
+    out-of-enum depth label becomes a COUNTED, LOUD event with one restated-enum retry, never a silent false;
+
+    (ii) grammar-constrained decoding stays OFF globally (D-2556, the 79-column schema trap) and is scoped to
+
+    NARROW CLOSED SUB-DECISIONS only, which is where a four-token enum belongs - XGrammar at ~1us/token with
+
+    no quality cost. Note the ordering: (i) is deterministic, testable and free; (ii) needs the grammar
+
+    dependency that is not installed. Do (i) now, (ii) only as a measured A/B.
+
+    (c) THIRD - RANK AXES BY ONTOLOGY VALUE, NOT BY KAPPA. `depth` is a ROUTING attribute: it drives retrieval
+
+    fan-out. `domains`, `discipline` and `content_type` ARE the ontology. BUG-629 measured discipline abstaining
+
+    to `emerging` on 26.9% of rows against a 15% action threshold, and its fix is COVERAGE (extend
+
+    closed_menu_v5 + menu_merge_map for the design/business sub-discipline family), not modelling. RULING:
+
+    discipline coverage ranks ABOVE depth optimisation; depth work stops at the deterministic enum fix (a)(i)
+
+    until the discipline abstention rate is under threshold.
+
+    WHAT THIS DOES NOT SAY. It does not clear the classifier. It says the classifier''s kappa was never compared
+
+    to a valid bar, so no conclusion about the classifier was ever licensed - including the alarming one this
+
+    sitting nearly published, which is retracted here for the second time in one day.
+
+    '
+  measured: '`python3 scripts/depth_pass_agreement.py --report-only`: 146 independent units (150 declared, carry_forward
+
+    R070/R080/R130 and axis_exempt R140 excluded per config), alpha nominal 0.4080 (Do 0.3968 / De 0.6702,
+
+    n=436), alpha ordinal 0.5757, band below_reporting against reporting 0.667 / operative 0.800. Raters rated:
+
+    claude-sonnet-5_depth 144, kimi_depth 146, owner_depth 146; Qwen3.8-27B and deepseek-v4-pro at 0
+
+    (declared_not_run, BUG-476, loud). Classifier probes the same day, N=20 depth, directional only:
+
+    gpt-oss-20b-MXFP4-Q8 kappa 0.2513, Qwen3-4B-Instruct-2507 0.4805 (R5-ILLEGAL per D-3459),
+
+    Phi-4-mini 0.1026, gemma-4-E4B 0.0291. Depth enum validation site: `has_depth` membership test in
+
+    pipeline/stage4_merged_call.py. Discipline abstention 26.9% against the 15% action threshold: BUG-629.
+
+    '

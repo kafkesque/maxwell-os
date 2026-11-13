@@ -2,8 +2,8 @@
   "schema_version": "1.2",
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
-  "total_ids": 1281,
-  "open_n": 320,
+  "total_ids": 1282,
+  "open_n": 321,
   "closed_n": 959,
   "held_n": 2,
   "c15_threshold": 5,
@@ -3307,6 +3307,20 @@
         "pipeline/stage4_merged_call.py",
         "temp/bench_w6.py",
         "temp/det_control.py"
+      ]
+    },
+    {
+      "id": "BUG-1439",
+      "title": "(HIGH, OPEN 2026-11-13) \u2014 THE DEPTH CONFORMANCE FLOOR APPLIES A KRIPPENDORFF **ALPHA** CONVENTION AS A **COHEN'S KAPPA** GATE, AND THE",
+      "events": 1,
+      "artifacts": [
+        "config/agreement_floor.yaml",
+        "fit_eval_model_swap.py",
+        "pipeline/stage4_merge.py",
+        "pipeline/stage4_merged_call.py",
+        "scripts/depth_conformance_gate.py",
+        "scripts/depth_pass_agreement.py",
+        "scripts/fit_eval_model_swap.py"
       ]
     }
   ],

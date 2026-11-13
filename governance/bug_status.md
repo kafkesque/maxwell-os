@@ -2,7 +2,7 @@
 
 Re-derive with `python3 scripts/bug_status.py` (source: `governance/buglog.md`).
 
-**320 open** / 959 closed / 2 held of 1281 ids.
+**321 open** / 959 closed / 2 held of 1282 ids.
 C15 append-to-handoffs required: **True** (threshold 5).
 
 **DIVERGENT 0** open id(s) whose OWN last paragraph claims a
@@ -331,6 +331,7 @@ closure that no header event records (BUG-481). They stay counted OPEN - the hea
 | BUG-1436 | (HIGH, OPEN 2026-11-13) — A TORN CHECKPOINT LINE IS DATA LOSS NOTHING COUNTS: `stage2_extract/t11/checkpoint.jsonl` line 1 lost 8 field(s) | 1 |
 | BUG-1437 | (LOW, OPEN 2026-11-13) — THE TEST-ISOLATION GUARD ATTRIBUTES ANY FILESYSTEM CHANGE TO THE TEST SUITE, so while a real stage is running it | 1 |
 | BUG-1438 | (HIGH, OPEN 2026-11-13) — continuous batching is NOT bitwise-deterministic on oMLX 0.8.0rc1: the D2492 byte-identity gate FAILS, and the | 1 |
+| BUG-1439 | (HIGH, OPEN 2026-11-13) — THE DEPTH CONFORMANCE FLOOR APPLIES A KRIPPENDORFF **ALPHA** CONVENTION AS A **COHEN'S KAPPA** GATE, AND THE | 1 |
 
 **HELD 2** id(s) the owner has DECIDED not to work now. They are
 not repaired and not hidden: they leave `open` so the burndown means what it says, and they

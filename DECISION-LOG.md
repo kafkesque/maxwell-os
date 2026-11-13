@@ -13,11 +13,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1555 decisions (census stamp 0e3de85babdbe320, 2026-11-12) · 1281 bugs (320 open / 959 closed / 2 held; highest OPEN = BUG-1438) · 76 open tasks (MUST 13 / SHOULD 57 / WORTH 6; OWNER-moved 0, pipeline-moved 76; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1556 decisions (census stamp cb4425c5c7c9dfba, 2026-11-12) · 1282 bugs (321 open / 959 closed / 2 held; highest OPEN = BUG-1439) · 76 open tasks (MUST 13 / SHOULD 57 / WORTH 6; OWNER-moved 0, pipeline-moved 76; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1555 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 819 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1555, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1556 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 820 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1556, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 320 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 78 · 🟨 MED 178 · 🟩 LOW 49 · UNLABELLED 0 (BUG-757) of 320 open.
+> Open BUGS by severity (population = the census's 321 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 79 · 🟨 MED 178 · 🟩 LOW 49 · UNLABELLED 0 (BUG-757) of 321 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -13451,3 +13451,58 @@ incumbent is wrong, and *that* is a human gate.
 
 **Next:** S1.5 → 100% (ETA ~19:10) → full-N baseline depth fit (queued, pid 12951) → S2 width-1 + determinism
 control → the declared home for stage concurrency.
+## D-3460 — The depth bar was an alpha convention used as a kappa gate; re-base it to human parity, fail loud on the enum, rank discipline above depth
+
+The owner approved three recommendations on the kappa question. Checking the history before answering changed
+what all three mean — because the reference bar itself turned out to be mis-specified.
+
+### The measurement that settles it (seconds, no inference)
+
+```
+python3 scripts/depth_pass_agreement.py --report-only
+  depth panel — 146 independent unit(s), 5 declared rater column(s)
+  alpha nominal : 0.4080   (Do 0.3968 / De 0.6702, n=436)
+  alpha ordinal : 0.5757
+  floor         : reporting 0.667 / operative 0.8  (krippendorff_alpha)
+  band          : below_reporting — not a measurement of agreement
+```
+
+**The raters do not agree with each other at the reporting floor**, let alone the operative one.
+
+### Two defects, one of them a category error
+
+1. **Statistic mismatch.** `config/agreement_floor.yaml` declares `statistic: krippendorff_alpha`, and its
+   0.667 / 0.800 are **Krippendorff's conventions for inter-rater agreement**. `depth_conformance_kappa_floor: 0.800`
+   is compared against **Cohen's κ of a classifier against a single adjudicated gold**. An alpha convention used
+   as a κ gate is the **BUG-260 shape exactly**: a number measured against the wrong thing.
+2. **Unreachable by construction.** A 0.800 gate on the classifier demands agreement the axis does not support
+   between its own raters (α 0.408 nominal / 0.576 ordinal). Depth is a **low-agreement attribute**.
+
+**Correct reading of κ 0.2513:** not *"the model is bad"* but *"this axis is nearly subjective, and the bar was
+never calibrated to what a human can give."* My earlier alarm is **retracted for the second time in one day.**
+
+### Ruling (b) — the prerequisite
+
+Depth's 0.800 is a **TARGET, never a gate**. The axis is **advisory** until a κ-appropriate bar is derived from
+the measured human ceiling. This is **precedent-following, not invention**: D-2796/D-2798 did exactly this for
+discipline (ceilings 0.581 / 0.728 / 0.766 → floors re-based, `discipline_gate_mode: advisory`). Depth simply
+never received the treatment.
+
+### Ruling (a) — fix the class by construction
+
+`depth` is a **four-value closed set generated as free text** and validated by membership — an out-of-enum label
+silently reads `has_depth: False` (C16 silent-error shape, destroying the very measurement the floor is about).
+
+1. **Now, deterministic and free:** an out-of-enum depth label becomes a **counted, loud** event with one
+   restated-enum retry — never a silent false.
+2. **Later, only as a measured A/B:** grammar-constrained decoding, scoped to **narrow closed sub-decisions**,
+   never the 79-column object (D-2556's trap). A four-token enum is precisely where XGrammar belongs.
+
+### Ruling (c) — rank by ontology value, not by κ
+
+`depth` is a **routing** attribute. `domains` / `discipline` / `content_type` **are the ontology**. BUG-629's
+26.9% discipline abstention against a 15% threshold costs far more knowledge than a weak depth label, and its
+fix is **coverage** (extend `closed_menu_v5` + `menu_merge_map` for the design/business family), not modelling.
+
+**Route:** (i) annotate the depth floor as advisory with the measured panel alpha; (ii) make out-of-enum depth
+loud; (iii) discipline coverage above depth; (iv) revisit depth only when the discipline rate is under threshold.

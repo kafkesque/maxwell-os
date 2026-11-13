@@ -779,6 +779,17 @@ stage4:
   depth_batch_size: 4
   depth_batch_max_tokens: 2048
   depth_anchor_path: governance/depth_anchor_conformance_20261002.json
+  # D-3460 / BUG-1439 (2026-11-13): 0.800 is a TARGET, NEVER A GATE. MEASURED the same day with
+  # `scripts/depth_pass_agreement.py --report-only`, no inference: the depth PANEL's own human alpha is
+  # 0.4080 nominal / 0.5757 ordinal over 146 units - BELOW the 0.667 reporting floor. The raters do not agree
+  # with each other at the reporting floor, so a 0.800 gate on a classifier demands agreement this axis does not
+  # support between its own raters. Two defects: (1) agreement_floor.yaml's 0.667/0.800 are KRIPPENDORFF ALPHA
+  # conventions for INTER-RATER agreement, and this key is compared against COHEN'S KAPPA of a classifier vs one
+  # adjudicated gold - the BUG-260 shape, a number read against the wrong thing; (2) the value is unreachable by
+  # construction. Disposition: ADVISORY, exactly as D-2796/D-2798 did for discipline (ceilings 0.581/0.728/0.766,
+  # floors re-based). Run depth_pass_agreement.py --report-only BEFORE any depth argument; the full-N
+  # fit_eval_model_swap depth arm still yields the classifier-vs-gold figure but may NOT be read against 0.800.
+  # Do not edit agreement_floor.yaml after a score exists without a new owner ruling and a new decision id.
   depth_conformance_kappa_floor: 0.800
   depth_batch_enabled: true
   depth_prompt_variant: v3_contrastive

@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1555 decisions (census stamp 0e3de85babdbe320, 2026-11-12) · 1281 bugs (320 open / 959 closed / 2 held; highest OPEN = BUG-1438) · 76 open tasks (MUST 13 / SHOULD 57 / WORTH 6; OWNER-moved 0, pipeline-moved 76; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1556 decisions (census stamp cb4425c5c7c9dfba, 2026-11-12) · 1282 bugs (321 open / 959 closed / 2 held; highest OPEN = BUG-1439) · 76 open tasks (MUST 13 / SHOULD 57 / WORTH 6; OWNER-moved 0, pipeline-moved 76; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1555 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 819 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1555, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1556 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 820 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1556, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 320 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 78 · 🟨 MED 178 · 🟩 LOW 49 · UNLABELLED 0 (BUG-757) of 320 open.
+> Open BUGS by severity (population = the census's 321 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 79 · 🟨 MED 178 · 🟩 LOW 49 · UNLABELLED 0 (BUG-757) of 321 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -44576,3 +44576,30 @@ No errors, no wedge (BUG-224 did not fire), swap peak 40.9 MB — RELIABILITY wa
 **SCOPE CORRECTION (2026-11-13 17:40, D-3459) — the ruling above is SCOPED TO THE MEASURED CALL, and S2 is the exposure it did not describe.** The measurement exercised `merged_cribs_classify` (S4) ONLY. S2 extraction already runs `ThreadPoolExecutor(max_workers=S2_MAX_WORKERS)` with 3 workers (`pipeline/stage2_extract.py:1051`, D2148), so S2 is not "already serial" — it is UNMEASURED, and its labels are produced under exactly the batching condition that was shown to perturb ontology fields in S4. Closing it is cheap: the measured batching gain is 1.21x, so width 3 -> width 1 costs ~21% of S2's wall time (~14h at an ~80h S2), not the two thirds the word "serial" implies. Ruled in D-3459: S2 runs at width 1 for the next generation, an S2 determinism control is queued behind S1.5, and the stage cap needs a declared home before its value is edited.
 
 **R5 BOUNDS THE FIX (2026-11-13, D-3459) — the only arm that was faster AND better is ILLEGAL.** The 4B arm measured at 1.918 s/FB with same-subset kappa 0.4805 shares the S2 generator's model FAMILY (qwen), and R5 requires verifier != generator family. The R5-LEGAL small arms were measured and lost: Phi-4-mini 1.658 s/FB kappa 0.1026; gemma-4-E4B 3.595 s/FB kappa 0.0291; against the baseline's 0.2513. The "84h -> 41h" figure is RETRACTED; the classifier of record stands.
+
+## BUG-1439 (HIGH, OPEN 2026-11-13) — THE DEPTH CONFORMANCE FLOOR APPLIES A KRIPPENDORFF **ALPHA** CONVENTION AS A **COHEN'S KAPPA** GATE, AND THE PANEL'S OWN HUMAN ALPHA IS 0.408 — BELOW THE REPORTING FLOOR, LET ALONE THE OPERATIVE ONE
+
+**How it surfaced.** The owner asked whether the κ = 0.2513 depth probe needed a declared number or calibration. Checking the history before answering turned up the reference bar itself.
+
+**MEASURED (seconds, no inference).** `python3 scripts/depth_pass_agreement.py --report-only` over the depth axis panel (config/agreement_floor.yaml#panels.depth_axis_panel; 146 independent units, 150 declared, exclusions per config):
+
+| figure | value |
+|---|---|
+| alpha **nominal** | **0.4080** (Do 0.3968 / De 0.6702, n=436) |
+| alpha **ordinal** | **0.5757** |
+| declared floor | reporting 0.667 / operative 0.800 |
+| **band** | **below_reporting — "not a measurement of agreement - report the disagreement, decide nothing"** |
+
+Raters rated: `claude-sonnet-5_depth`=144, `kimi_depth`=146, `owner_depth`=146; `Qwen3.8-27B`=0 and `deepseek-v4-pro`=0 (BUG-476's declared_not_run, loud). So the figure is a 3-rater figure, already declared as such.
+
+**TWO DEFECTS, ONE OF THEM A CATEGORY ERROR.**
+1. **Statistic mismatch.** `config/agreement_floor.yaml` declares `statistic: krippendorff_alpha`, and its 0.667/0.800 are **Krippendorff's published conventions for INTER-RATER agreement**. `stage4.depth_conformance_kappa_floor: 0.800` is compared against **Cohen's kappa of a classifier against a single adjudicated gold** (`scripts/fit_eval_model_swap.py`, `scripts/depth_conformance_gate.py`). An alpha convention used as a kappa gate is the BUG-260 shape exactly: a number measured against the wrong thing. The two statistics have different chance models and different marginal assumptions; a bar published for one is not a bar for the other.
+2. **Unreachable by construction.** The panel's own alpha is **0.408 nominal / 0.576 ordinal** — the HUMANS AND CODERS do not agree with each other at the reporting floor, let alone the operative one. A gate of 0.800 on a classifier therefore demands agreement the axis does not support between its own raters. **Depth is a low-agreement attribute**, and the honest reading of κ 0.2513 is not "the model is bad" but "this axis is nearly subjective, and the bar was never calibrated to what a human can give".
+
+**PRECEDENT ALREADY EXISTS FOR THE FIX.** BUG-622/D-2796 did exactly this operation for discipline: measured the human ceilings (fine 0.581, coarse 0.728, macro-3way 0.766), re-based the floors to human parity, and set `discipline_gate_mode: advisory` with the reason written down. Depth never received that treatment. The fix is therefore precedent-following, not invention: measure/read the ceiling, re-base to human parity, mark the axis advisory until a calibrated bar exists.
+
+**WHAT THIS DOES NOT SAY.** It does not say the classifier is fine. It says the classifier's number has never been compared to a valid bar, so no conclusion about the classifier was ever licensed — including the alarming one this sitting nearly published.
+
+**NEXT.** `scripts/depth_pass_agreement.py --report-only` is now the FIRST thing to run before any depth argument, and it costs nothing; `fit_eval_model_swap.py`'s full-N depth arm remains useful for the classifier-vs-gold figure but cannot be read against 0.800.
+
+**ROUTE (D-3212).** Owner capability `pipeline_merge`: the defect begins in `pipeline/stage4_merged_call.py`, where `depth` is produced as free text and validated by membership (`has_depth`), and reaches `pipeline/stage4_merge.py`, which stamps the value the floor is about. The two instruments that READ the bar (`scripts/depth_conformance_gate.py`, `scripts/depth_pass_agreement.py`) are the measuring side of the same capability, not a separate product surface.

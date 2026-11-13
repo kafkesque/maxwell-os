@@ -44514,6 +44514,18 @@ projections and flags disagreement (selftest 4/4; live check fail-closes on 9,14
 canonical run rechunk-v4-20260929). Retroactive backfill of those 9,141 rows and the segment/cluster-level index are
 LEFT OPEN as separate follow-ups (this fix prevents FUTURE drift only).
 
+**FOLLOW-UP (2026-11-13, commit a4b976d8).** Forensic audit of the backfill caught a latent defect in the first fix:
+`materialize_source_projections` sanitised each book name BEFORE the metadata lookup, but sanitising strips the
+year-bearing filename text ("-- Network Notebooks, 2011 -- …", "-- <32-hex>", "-- Anna's Archive"), so the sanitised
+name MISSED the `book_metadata.jsonl` cache and `select_primary_source`'s raw `cache.get` lost the publication year.
+MEASURED on a real served row: `primary_source` regressed from `earliest publication year (2011)` to `no year
+metadata; first source`; 157 real cache rows exhibit the drop. Left uncaught, this would have (a) regressed, not fixed,
+the 9,141-row backfill and (b) poisoned every future-generation accumulator apply. FIXED: carry the RAW resolved
+filename through the author/title/YEAR + primary_source lookup, sanitise ONLY the DISPLAYED book string; and
+`select_primary_source` resolves the year via `resolve_book_metadata` (raw→named→sanitised→normalised-fuzzy). New
+year-preservation control in `tests/test_bug1435_source_projections.py` fails on the pre-fix code. R5 APPROVE
+(sha256_16=efc19e92e8afe799). The 9,141-row backfill remains OPEN and is now safe to run.
+
 ## BUG-1437 (LOW, OPEN 2026-11-13) — THE TEST-ISOLATION GUARD ATTRIBUTES ANY FILESYSTEM CHANGE TO THE TEST SUITE, so while a real stage is running it accuses the tests of that stage's writes
 
 - **Where.** `tests/conftest.py`'s BUG-473 guard snapshots the tree around each test and reports everything created or

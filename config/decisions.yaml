@@ -37680,3 +37680,127 @@ decisions:
     \ arXiv 2410.05779 (explicit incremental-update algorithm); GraphRAG arXiv 2404.16130 (entity graph +\ncommunity summaries); SemDeDup arXiv 2303.09540 (~50% of a corpus removable with minimal performance\
     \ loss);\n\"Non-Determinism of Deterministic LLM Settings\" arXiv 2408.04667 (accuracy varies up to 15%, gaps to 70%) - which is\nwhy a merge may never depend on re-extracting text and expecting the\
     \ same row.\n"
+- id: D-3458
+  date: '2026-11-13'
+  state: ACTIVE
+  category: CONCURRENCY IS REFUSED FOR ONTOLOGY-BEARING LLM CALLS - THE SPEED LEVER IS A SMALLER CLASSIFIER CLEARING THE DECLARED KAPPA BAR, NOT A WIDER WAVE
+  title: CONCURRENCY IS REFUSED FOR ONTOLOGY-BEARING LLM CALLS - THE SPEED LEVER IS A SMALLER CLASSIFIER CLEARING THE DECLARED KAPPA BAR, NOT A WIDER WAVE
+  bugs:
+  - BUG-1438
+  related:
+  - D2492
+  - D-2767
+  - D-2783
+  - D-2788
+  - D-2782
+  - D-332
+  - D-3456
+  - D-2716
+  files:
+  - pipeline/stage4_merged_call.py
+  - pipeline/stage4_merge.py
+  - config/engine.yaml
+  - config/pipeline_config.yaml
+  - scripts/check_engine_batching.py
+  - scripts/fit_eval_model_swap.py
+  - governance/buglog.md
+  decision: 'BUG-1438 IS THE FINDING THIS RECORD RULES ON.
+
+    THE QUESTION THE OWNER ASKED. Before any of the "width 3 -> width 6" speed advice was committed: measure it,
+
+    and prove it does not degrade S2/S4. Measured on 2026-11-13 against the S4 classifier of record on build
+
+    oMLX 0.8.0rc1 (3731), real 5,129-token prompts, six real principle FBs, temp=0.0 from config: serial 227.6s
+
+    / width 3 187.4s (1.21x) / width 6 154.0s (1.48x), zero errors, no wedge, swap peak 40.9 MB, and BYTE
+
+    IDENTITY 0/6 AT BOTH WIDTHS. A causality control (serial twice, same FBs) returned 2/2 identical, so the
+
+    drift is caused by batching / prefix-cache reuse and not by the model being unstable at temp=0.
+
+    WHAT DRIFTED IS THE ONTOLOGY. Not formatting: `discipline` ''complex adaptive systems'' -> ''cognitive science'';
+
+    `domains` 3 labels -> 5 with changed identity; `evidence` ''cited'' -> ''axiomatic''; plus keywords, jargon,
+
+    failure_mode, elaboration on 5 of 6 FBs.
+
+    THEREFORE, RULING (1) - LABEL PATHS STAY AT WIDTH 1. Any LLM call whose output becomes a stored judgement
+
+    (S2 extraction, S4 classify/Depth/CRIBS) runs at concurrency 1 on this build. Three standing guarantees
+
+    require identical input to produce identical output and each of them breaks otherwise: R14 provenance
+
+    reproducibility; the D-2767/D-2782 kappa gates, which compare a model against a gold ruler and cannot be
+
+    re-measured if the arm is non-reproducible; and the option-C DELTA-JOIN (D-3456), where a later batch
+
+    re-extracts a text an earlier batch already extracted - under batching the same `fb_id` can carry a
+
+    different `discipline`/`domains`, and S6''s idempotent skip keeps the OLD row, so the inconsistency is
+
+    INVISIBLE rather than loud. Concurrency remains legitimate for NON-ontology-bearing work (S1.5 embeddings,
+
+    S5 DeBERTa NLI), which is already where it is used.
+
+    THEREFORE, RULING (2) - D2492''s BYTE-IDENTITY VERDICT IS BUILD-BOUND. Byte identity is a property of a
+
+    specific engine build, not of the architecture; the D2492 conclusion may be cited only with the build id
+
+    that produced it, and any re-adoption of a parallel label path must re-run this control first.
+
+    THEREFORE, RULING (3) - THE HONEST SPEEDUP IS 1.2-1.5x, NOT 1.9x. The 1.90x reading came from a
+
+    decode-heavy synthetic fixture (1,152 generated tokens). S4''s real shape is a long cached prompt and a
+
+    ~550-token output, i.e. decode-bound at 15.2 tok/s, where batching degrades each stream to ~6 tok/s and
+
+    nets 1.2x. The box is at the memory-bandwidth wall; a wider wave does not move the wall.
+
+    THEREFORE, RULING (4) - THE LEVER IS FEWER BYTES PER TOKEN, GATED BY KAPPA. Decode throughput is
+
+    memory-bandwidth / model-bytes, so the only lever that both speeds S4 and preserves determinism is a
+
+    classifier with SMALLER WEIGHTS that still clears the declared bar. A directional probe on the 207-row
+
+    depth anchor (N=20, first-rows subset - a DIRECTION, never a verdict) measured Qwen3-4B-Instruct-2507-4bit
+
+    at 1.918 s/FB against gpt-oss-20b-MXFP4-Q8 at 3.942 s/FB (2.06x faster) with a HIGHER same-subset Cohen''s
+
+    kappa (0.4805 vs 0.2513) and a non-zero cross-domain F1 where the incumbent scored 0.0. Both arms sit below
+
+    the 0.7 bar, so the classifier of record STAND at `stage4.swap_eval_candidate_model` unchanged. The full-N
+
+    fit (207 depth + 204 discipline) is the gated next step, not an assumption.
+
+    THEREFORE, RULING (5) - A STAGE CAP WITH NO HOME MAY NOT BE TUNED. `stage2.max_workers` (3) has no
+
+    declared home: `config/engine.yaml#batching.cap_home` points at `fanout.max_parallel`, which governs AGENT
+
+    fan-out and explicitly protects per-child CONTEXT (BUG-803/BUG-950), not pipeline decode. Raising the stage
+
+    number without first declaring a home would be a new magic number (C12) and would let one knob silently
+
+    re-cap the agent lane. Declaring the home is a PREREQUISITE of ever changing the value.
+
+    '
+  measured: 'Control: `temp/bench_w6.py` + `temp/det_control.py` on 2026-11-13, reusing the D2492 harness''s own `_run` /
+
+    `_canonical` so the call path is the production one (`merged_cribs_classify`). Fixture
+
+    `knowledge pipeline/stage2_extract/t11/checkpoint.jsonl` seed 42 n=6 (one torn legacy line tolerated: an
+
+    append-era artifact, closed by the writer''s own post-write self-verification). Model gpt-oss-20b-MXFP4-Q8, build
+
+    0.8.0rc1 build 3731, prompt 5,129 tok. Serial 227.6s / w3 187.4s 1.21x 0-of-6 identical / w6 154.0s 1.48x
+
+    0-of-6 identical; 0 errors; serial-repeat 2/2 identical. Swap probe:
+
+    `governance/evidence/fit_swap_probe_20261113.json` (kappa_bar 0.7, N=20, depth only).
+
+    OPERATIONAL NOTE MEASURED THE SAME HOUR: running these controls beside the live S1.5 embedding pass cut it
+
+    from ~597 seg/min to ~250-340 seg/min. The box has one memory bus; pipeline measurement and pipeline
+
+    production do not share it for free.
+
+    '

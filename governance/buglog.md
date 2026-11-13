@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1553 decisions (census stamp 4b2024473bbdda2e, 2026-11-12) · 1280 bugs (319 open / 959 closed / 2 held; highest OPEN = BUG-1437) · 76 open tasks (MUST 13 / SHOULD 57 / WORTH 6; OWNER-moved 0, pipeline-moved 76; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1554 decisions (census stamp 8e97c093bb920bab, 2026-11-12) · 1281 bugs (320 open / 959 closed / 2 held; highest OPEN = BUG-1438) · 76 open tasks (MUST 13 / SHOULD 57 / WORTH 6; OWNER-moved 0, pipeline-moved 76; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1553 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 817 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1553, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1554 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 818 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1554, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 319 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 77 · 🟨 MED 178 · 🟩 LOW 49 · UNLABELLED 0 (BUG-757) of 319 open.
+> Open BUGS by severity (population = the census's 320 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 78 · 🟨 MED 178 · 🟩 LOW 49 · UNLABELLED 0 (BUG-757) of 320 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -44544,3 +44544,31 @@ year-preservation control in `tests/test_bug1435_source_projections.py` fails on
   is provably live (a RUNNING marker beside the cache, which BUG-1434's fix will write) and as a VIOLATION otherwise.
 
 
+
+## BUG-1438 (HIGH, OPEN 2026-11-13) — continuous batching is NOT bitwise-deterministic on oMLX 0.8.0rc1: the D2492 byte-identity gate FAILS, and the drift lands on ONTOLOGY-BEARING fields
+
+**Discovery.** The owner asked that the width-3 → width-6 speed proposal be MEASURED for quality before it was committed. Measured, and it did not survive.
+
+**Instrument.** `temp/bench_w6.py` (sweep) + `temp/det_control.py` (causality control), both reusing the D2492 harness's own `_run`/`_canonical` so the call path is byte-for-byte the production one (`pipeline.stage4_merged_call.merged_cribs_classify`). Fixture `knowledge pipeline/stage2_extract/t11/checkpoint.jsonl` seed 42 n=6 real principle FBs; real prompt size 5,129 tok; model `gpt-oss-20b-MXFP4-Q8` (S4 classifier of record); build oMLX 0.8.0rc1 build 3731. temp=0.0 enforced via `GEN_TEMPERATURE` (config/pipeline_config.yaml:303) — this is NOT a temperature defect.
+
+**Result.**
+
+| arm | wall | speedup | byte-identical vs serial | errors |
+|---|---|---|---|---|
+| serial-1 | 227.6s | 1.00x | 6/6 (reference) | 0 |
+| w3 | 187.4s | **1.21x** | **0/6** | 0 |
+| w6 | 154.0s | **1.48x** | **0/6** | 0 |
+
+No errors, no wedge (BUG-224 did not fire), swap peak 40.9 MB — RELIABILITY was never the problem. QUALITY-NEUTRALITY is.
+
+**Causality pinned, not assumed.** `temp/det_control.py` ran the same 2 FBs through the SERIAL path TWICE: 2/2 byte-identical. So the incumbent path is stable and the drift is CAUSED by batching / prefix-cache reuse, not by the model being inherently unstable at temp=0.
+
+**What drifts is the ontology, not the formatting.** Representative diffs (serial → parallel-3): `discipline` 'complex adaptive systems' → 'cognitive science'; `domains` 3 labels → 5 labels, identity changes ('political & public policy' → 'political economy'); `evidence` 'cited' → 'axiomatic'; plus `keywords`, `jargon`, `failure_mode`, `elaboration`, `application` on 5 of 6 FBs.
+
+**Why it is HIGH rather than a curiosity.** Three standing guarantees rest on identical input producing identical labels: (1) R14 provenance reproducibility (`pipeline_commit` is supposed to name an output, and here the same commit names many); (2) the D-2767/D-2782 kappa gates compare a model against a gold ruler — a non-reproducible arm cannot be re-measured, so its kappa is not falsifiable; (3) the DELTA-JOIN of option C (D-3456) merges a NEW batch's extraction of a text that an EARLIER batch already extracted — under batching the same `fb_id` (sha256(name|definition)) can carry a different `discipline`/`domains` in the second generation, and S6's idempotent skip would keep the OLD row, making the inconsistency INVISIBLE rather than loud.
+
+**Consequence for the pending recommendation.** The "width 3 → 6" speed lever is REJECTED as a label-path lever: it buys 1.21x–1.48x and spends reproducibility. It remains available only for non-ontology-bearing calls. The earlier 1.90x reading is NOT evidence about S4: it came from a decode-heavy synthetic fixture (1,152 generated tok), whereas S4's real shape is 5,129-tok prompt + ~550-tok output, which is decode-bound at 15.2 tok/s and where batching degrades per-stream to ~6 tok/s (3 × 6 ≈ 18 aggregate = 1.2x). **The box is at the memory-bandwidth wall; concurrency does not move the wall.**
+
+**Open arms.** (a) Re-run this control on any engine upgrade — bitwise determinism under batching is a build property that can return (and D2492's byte-identity verdict, whatever build it measured, must then be carried with its build id). (b) If a parallel label path is ever wanted, the gate must be Cohen's kappa on the declared anchors (D-2782), never byte identity.
+
+**ROUTE (D-3212: a bug's route lives in the artifacts its own evidence names).** Owner capability `pipeline_merge`, whose `owns` list carries `pipeline/stage4_merged_call.py` and `pipeline/stage4_merge.py` — the merged S4 call is the exact code path this control exercised, and it is the only place a parallel label path would ever be wired. Nothing to route to `fanout`: `config/engine.yaml`'s batching block governs the AGENT fan-out cap (`fanout.max_parallel`), and the measurement above is about the PIPELINE stage cap (`stage2.max_workers`), which has no declared home at all — see the follow-up below.

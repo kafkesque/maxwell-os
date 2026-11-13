@@ -13,11 +13,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1553 decisions (census stamp 4b2024473bbdda2e, 2026-11-12) · 1280 bugs (319 open / 959 closed / 2 held; highest OPEN = BUG-1437) · 76 open tasks (MUST 13 / SHOULD 57 / WORTH 6; OWNER-moved 0, pipeline-moved 76; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1554 decisions (census stamp 8e97c093bb920bab, 2026-11-12) · 1281 bugs (320 open / 959 closed / 2 held; highest OPEN = BUG-1438) · 76 open tasks (MUST 13 / SHOULD 57 / WORTH 6; OWNER-moved 0, pipeline-moved 76; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1553 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 817 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1553, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1554 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 818 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1554, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 319 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 77 · 🟨 MED 178 · 🟩 LOW 49 · UNLABELLED 0 (BUG-757) of 319 open.
+> Open BUGS by severity (population = the census's 320 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 78 · 🟨 MED 178 · 🟩 LOW 49 · UNLABELLED 0 (BUG-757) of 320 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -13332,3 +13332,68 @@ it is evidence into the merge layer; (d) no silent overwrite, in-run or across r
 testable, the precondition for every merge claim; (2) make the across-run collision fail-closed and name the orphan case;
 (3) add segment-level printing so "newest edition" is a ranking, not a wish; (4) only then wire the accumulator, and
 delete nothing. The generation model stays (D-3456): the full rebuild remains the oracle.
+## D-3458 — Concurrency is refused for ontology-bearing calls; the speed lever is a smaller classifier, not a wider wave
+
+The owner asked that the "width 3 → width 6" speed advice be **measured before it was committed**. It was, and it
+did not survive. On build oMLX 0.8.0rc1 (3731), the S4 classifier of record at temp=0.0, on six real principle FBs
+with real 5,129-token prompts:
+
+| arm | wall | speedup | byte-identical vs serial | errors |
+|---|---|---|---|---|
+| serial-1 | 227.6s | 1.00x | 6/6 (reference) | 0 |
+| width 3 | 187.4s | **1.21x** | **0/6** | 0 |
+| width 6 | 154.0s | **1.48x** | **0/6** | 0 |
+
+A causality control — the same FBs through the serial path twice — returned **2/2 identical**, so the incumbent path
+is stable and the drift is caused by **batching / prefix-cache reuse**, not by a model that is unstable at temp=0.
+
+### What drifts is the ontology, not the formatting
+
+`discipline` "complex adaptive systems" → "cognitive science". `domains` 3 labels → 5, with changed identity
+("political & public policy" → "political economy"). `evidence` "cited" → "axiomatic". Plus `keywords`, `jargon`,
+`failure_mode`, `elaboration` on five of six FBs. (BUG-1438.)
+
+### Four rulings
+
+**(1) Label paths stay at width 1.** Any LLM call whose output becomes a stored judgement — S2 extraction, S4
+classify / Depth / CRIBS — runs at concurrency 1 on this build. Three standing guarantees require identical input to
+produce identical output, and each breaks otherwise: R14 provenance reproducibility; the D-2767/D-2782 kappa gates,
+which cannot be re-measured on a non-reproducible arm; and the option-C **delta-join** (D-3456), where a later batch
+re-extracts a text an earlier batch already extracted — under batching the same `fb_id` can carry a different
+`discipline`/`domains`, and S6's idempotent skip keeps the OLD row, so the inconsistency becomes **invisible rather
+than loud**. Concurrency stays legitimate where output is not a judgement (S1.5 embeddings, S5 DeBERTa NLI), which is
+already where it is used.
+
+**(2) D2492's byte-identity verdict is build-bound.** Byte identity is a property of an engine build, not of an
+architecture. It may be cited only with the build id that produced it, and any re-adoption of a parallel label path
+must re-run the control first.
+
+**(3) The honest speedup is 1.2–1.5x, not 1.9x.** The 1.90x reading came from a decode-heavy synthetic fixture
+(1,152 generated tokens). S4's real shape is a long cached prompt and a ~550-token output — decode-bound at
+15.2 tok/s, where batching degrades each stream to ~6 tok/s and nets ~1.2x. **The box is at the memory-bandwidth
+wall, and a wider wave does not move the wall.**
+
+**(4) The lever is fewer bytes per token, gated by kappa.** Decode throughput is memory-bandwidth ÷ model-bytes, so
+the only lever that both speeds S4 and preserves determinism is a classifier with **smaller weights that still clears
+the declared bar**. A directional probe on the depth anchor (N=20, first-rows subset — a direction, never a verdict)
+measured `Qwen3-4B-Instruct-2507-4bit` at **1.918 s/FB vs 3.942 s/FB** for `gpt-oss-20b-MXFP4-Q8` (**2.06x**), with a
+higher same-subset Cohen's kappa (0.4805 vs 0.2513) and non-zero cross-domain F1 where the incumbent scored 0.0. Both
+arms sit below the 0.7 bar, so the classifier of record **stands**: `stage4.swap_eval_candidate_model` is unchanged.
+The full-N fit (207 depth + 204 discipline) is the gated next step, not an assumption.
+
+**(5) A stage cap with no home may not be tuned.** `stage2.max_workers` (3) has no declared home:
+`config/engine.yaml#batching.cap_home` points at `fanout.max_parallel`, which governs **agent** fan-out and protects
+per-child context (BUG-803/BUG-950), not pipeline decode. Raising the stage number before declaring a home would be a
+new magic number (C12) and would let one knob silently re-cap the agent lane. Declaring the home is a **prerequisite**
+of ever changing the value.
+
+### One operational note, measured the same hour
+
+Running these controls beside the live S1.5 embedding pass cut it from **~597 seg/min to ~250–340 seg/min**. The box
+has one memory bus: pipeline measurement and pipeline production do not share it for free. Measurement is scheduled
+after S1.5 completes, never during it.
+
+**Route:** (1) let S1.5 finish untouched (~19:10); (2) run the full-N kappa fit for the 4B-class candidate on both
+axes — the only measurement that can convert S4's ~84h into ~41h without spending reproducibility; (3) if it clears
+0.7, adopt through `stage4.swap_eval_candidate_model` with an R5 receipt; if it does not, the classifier of record
+stands and the wall is accepted, not fought; (4) declare a home for stage concurrency before any stage number moves.

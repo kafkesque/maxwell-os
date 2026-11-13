@@ -689,7 +689,14 @@ stage2:
   gen_max_tokens: 3072
   gen_max_tokens_retry: 4096
   batch_position_monitor: false
-  max_workers: 3
+  #: D-3459 / BUG-1438 (2026-11-13, OWNER-APPROVED): 1, not 3. MEASURED on 0.8.0rc1: continuous batching buys
+  #: 1.21x at width 3 and returns 0/6 byte-identical outputs, with the drift landing on ONTOLOGY-BEARING fields
+  #: (discipline 'complex adaptive systems' -> 'cognitive science', domains 3 -> 5 labels, evidence 'cited' ->
+  #: 'axiomatic'). The 1.21x is not worth non-reproducible labels, and serialising costs ~21% of S2's wall time,
+  #: not two thirds - so this is the cheap direction. Raise ONLY against a passing S2 determinism control; the
+  #: declared home for this value is config/engine.yaml#engine.batching.stage_concurrency and the pin that reads
+  #: it (scripts/check_engine_batching.py#stage_concurrency_faults) REDS on any value but the declared one.
+  max_workers: 1
   singleton_batch_size: 4
   singleton_batch_max_tokens_per_item: 1000
   singleton_prefilter_enabled: true

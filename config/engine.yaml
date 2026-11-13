@@ -92,6 +92,22 @@ engine:
       /v1/models/status reports engine_type "batched" for every LLM on this host. That word describes the BUILD
       (the engine can batch) and NOT this host's serving behaviour (it does, or it does not, under load). The two
       are kept apart here because conflating them is how a cap gets raised on a brochure.
+    #: THE PIPELINE'S OWN CONCURRENCY IS NOT THIS CAP (D-3459). `fanout.max_parallel` above governs an AGENT
+    #: fan-out - a whole conversation per child - and its basis is memory/servability. The PIPELINE stages carry
+    #: their own worker counts (`config/pipeline_config.yaml#stage2.max_workers`), and until now that number had no
+    #: declared home at all: it was a value with no reason attached, which is the state C12 exists to end. The
+    #: basis here is DETERMINISM, not throughput, and it is the one cap in this file whose reason is a MEASUREMENT
+    #: that says the gain is not worth taking: batching perturbs ontology-bearing fields (BUG-1438).
+    stage_concurrency:
+      home: stage2.max_workers          # resolved against config/pipeline_config.yaml (the pipeline's own root)
+      value: 1
+      basis: determinism                # not 'throughput': a wider wave DOES pay 1.21x and is still refused
+      because: >-
+        BUG-1438/D-3459. Width 3 returns 0/6 byte-identical outputs against a serial reference while width 1
+        reproduces 2/2. Reproducibility is load-bearing three times over: R14 provenance, the D-2767/D-2782
+        kappa gates (a non-reproducible arm cannot be re-measured), and the option-C delta-join (D-3456), where
+        a later batch re-extracts text an earlier batch already extracted and `fb_id = sha256(name|definition)`
+        would mint a DIFFERENT identity from drift alone. Raise only against a passing S2 determinism control.
     control:                      # scripts/check_engine_batching.py - the ONE thing that can move the cap
       script: scripts/check_engine_batching.py
       model: Qwen3-4B-Instruct-2507-4bit   # small, fast, resident: a decode-throughput fixture, not a capability claim

@@ -104,6 +104,49 @@ def cap_width(doc: dict[str, Any]) -> int:
     return width
 
 
+STAGE_CONFIG = ROOT / "config" / "pipeline_config.yaml"
+
+
+def stage_concurrency_faults(doc: dict[str, Any], pcfg: dict[str, Any] | None = None) -> list[str]:
+    """The PIPELINE's own concurrency: DECLARED in engine.yaml, VALUED in the pipeline config, PINNED here.
+
+    WHY THIS EXISTS (D-3459, BUG-1438). `stage2.max_workers` governed every S2 extraction for months with no
+    declared home and no reader: a number with a reason attached to nothing. It is NOT the same quantity as
+    `fanout.max_parallel` (an AGENT fan-out, one conversation per child, capped for memory and servability), and
+    conflating the two is how a pipeline cap gets raised by editing an agent knob. So the declaration lives
+    beside the cap, the VALUE stays in its own config, and this function is the reader that makes the
+    declaration more than a comment (BUG-492: a control nothing runs is a comment).
+
+    MEASURED BASIS: continuous batching returned 1.21x at width 3 while 0 of 6 outputs were byte-identical to
+    the serial reference, and the drift landed on ontology-bearing fields. So the basis is `determinism`, and a
+    paying wider wave does NOT contradict it - exactly the shape `judge_cap` already uses for a memory cap.
+
+    `pcfg` is injectable so the selftest can exercise the rule without a live config.
+    """
+    batching = doc.get("engine", {}).get("batching", {})
+    decl = batching.get("stage_concurrency")
+    if not isinstance(decl, dict):
+        return [f"{WRITER}: engine.batching.stage_concurrency is ABSENT - a pipeline cap with no declared home "
+                f"is the state C12 exists to end (D-3459)"]
+    missing = [k for k in ("home", "value", "basis", "because") if k not in decl]
+    if missing:
+        return [f"{WRITER}: engine.batching.stage_concurrency is missing {missing} (C12 - no code default)"]
+    home = str(decl["home"])
+    if pcfg is None:
+        import yaml
+        pcfg = yaml.safe_load(STAGE_CONFIG.read_text(encoding="utf-8")) or {}
+    node: Any = pcfg
+    for step in home.split("."):
+        node = node.get(step) if isinstance(node, dict) else None
+    if not isinstance(node, int):
+        return [f"{WRITER}: {home} resolves to {node!r} - the declared home must exist and be an int"]
+    want = int(decl["value"])
+    if node != want:
+        return [f"{WRITER}: STAGE CONCURRENCY DRIFTED - {home} is {node}, the declaration says {want} "
+                f"(basis {decl['basis']!r}). {str(decl['because']).splitlines()[0][:220]}"]
+    return []
+
+
 def build_identity(engine: dict[str, Any]) -> str:
     """The BUILD a reading belongs to. A verdict about an engine version is a statement about THAT build.
 
@@ -255,6 +298,13 @@ def judge_cap(basis: str, reading: float | None, min_continuous: float) -> tuple
 def do_check(record: bool) -> int:
     """Measure, judge the MODE and the CAP REASON, and optionally append the reading to the declared ledger."""
     doc = conf()
+    stage_faults = stage_concurrency_faults(doc)
+    if stage_faults:
+        #: RED BEFORE ANY NETWORK CALL. A drifted pipeline cap is a defect in the DECLARATION, and making it wait
+        #: for a served engine would report "cannot decide" on a question that is already decided (D-3459).
+        for f in stage_faults:
+            print(f"FAIL {f}")
+        return CONTRADICTS
     engine = doc["engine"]
     ctl = engine["batching"]["control"]
     decl = engine["batching"]
@@ -424,6 +474,19 @@ def selftest() -> int:
           True, "a mode outside the implemented list is a word, not a declaration")
     check("width comes from the cap home", cap_width(doc), int(doc["fanout"]["max_parallel"]),
           "the control must measure AT the cap it governs, never at a literal")
+    #: D-3459 known-answer controls for the PIPELINE cap. Both directions, because a pin that only ever reads
+    #: "agrees" is a pin nobody has seen fire.
+    check("stage concurrency pin AGREES on the live config", stage_concurrency_faults(doc), [],
+          "the shipped value must be the declared value, or the declaration is a lie")
+    check("stage concurrency pin FIRES on a raised value",
+          len(stage_concurrency_faults(doc, {"stage2": {"max_workers": 6}})), 1,
+          "a width raised without a passing determinism control must RED (BUG-1438/D-3459)")
+    check("stage concurrency pin FIRES on a missing home",
+          len(stage_concurrency_faults(doc, {})), 1,
+          "an absent home is a declaration that resolves to nothing - fail loudly, never silently pass")
+    check("stage concurrency pin FIRES on an absent declaration",
+          len(stage_concurrency_faults({"engine": {"batching": {}}})), 1,
+          "the block itself must exist; deleting it is the quiet way to un-pin a value")
     print("selftest: " + ("PASS" if not faults else f"{faults} FAULT(S)"))
     return 0 if not faults else 1
 

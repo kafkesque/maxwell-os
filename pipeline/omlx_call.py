@@ -651,6 +651,20 @@ def assert_omlx_no_cache() -> None:
     print("✅ OMLX cache gate: --no-cache verified (cache.enabled=false, no SSD split)")
 
 
+def _is_transient_engine_state(error: str) -> bool:
+    """True when the engine said "not ready" rather than "not working" (BUG-1450).
+
+    Three measured spellings, all of which were being read as a fatal verdict:
+      TIMEOUT           the request exceeded its budget because the weights were still loading;
+      HTTP 409          the engine's own words: "busy; cannot start work while unload is pending";
+      HTTP 503 / loading  the same statement on the load side.
+    A health check must not confuse a warm-up with a failure: the run it guards is hours long, and an
+    abort at second 56 for a condition that clears in 45 is the most expensive false negative available.
+    """
+    e = (error or "").upper()
+    return "TIMEOUT" in e or "HTTP 409" in e or "HTTP 503" in e or "LOADING" in e
+
+
 def stress_test_omlx(model: str = None, prompt_sizes: list[int] = None,
                      timeout: int = 30, verbose: bool = True) -> dict:
     """Stress-test OMLX chat completions at increasing prompt sizes.
@@ -678,57 +692,72 @@ def stress_test_omlx(model: str = None, prompt_sizes: list[int] = None,
     results = []
     all_ok = True
 
-    for size in prompt_sizes:
-        # Build a prompt of approximately `size` characters
+    def _one(size: int) -> tuple[float, int, str | None]:
+        """One chat probe at `size` characters. Returns (elapsed_s, tokens, error-or-None)."""
         base = "The quick brown fox jumps over the lazy dog. "
         repeats = max(1, size // len(base))
         prompt = (base * repeats)[:size]
-
         body = {
             "model": model,
             "messages": [
                 {"role": "system", "content": "Respond with exactly: OK"},
-                {"role": "user", "content": prompt}
+                {"role": "user", "content": prompt},
             ],
             "max_tokens": 20,
             "temperature": 0.0,
         }
-
         start = time.time()
-        error = None
-        tokens = 0
         try:
-            headers = {"Authorization": f"Bearer {OMLX_API_KEY}"}
             resp = requests.post(
                 f"{OMLX_URL}/v1/chat/completions",
                 json=body,
-                headers=headers,
+                headers={"Authorization": f"Bearer {OMLX_API_KEY}"},
                 timeout=timeout,
             )
             elapsed = time.time() - start
             if resp.status_code == 200:
                 data = resp.json()
                 content = data.get("choices", [{}])[0].get("message", {}).get("content", "")
-                tokens = len(content.split())
-            else:
-                error = f"HTTP {resp.status_code}: {resp.text[:150]}"
-                elapsed = time.time() - start
-                all_ok = False  # D2211: non-200 response = not healthy
+                return elapsed, len(content.split()), None
+            return elapsed, 0, f"HTTP {resp.status_code}: {resp.text[:150]}"
         except requests.Timeout:
-            elapsed = time.time() - start
-            error = f"TIMEOUT after {elapsed:.0f}s"
-            all_ok = False
+            return time.time() - start, 0, f"TIMEOUT after {time.time() - start:.0f}s"
         except Exception as e:
-            elapsed = time.time() - start
-            error = str(e)[:200]
+            return time.time() - start, 0, str(e)[:200]
+
+    for size in prompt_sizes:
+        elapsed, tokens, error = _one(size)
+        warmup_retry = False
+        # BUG-1450: A COLD MODEL IS NOT AN UNHEALTHY MODEL. oMLX loads a model on first use and a 21 GB
+        # weight set does not load inside the per-request timeout, so the first probe of a just-started
+        # engine reports TIMEOUT - and stage2_extract treats that as fatal and ABORTS THE RUN. MEASURED
+        # 2026-11-13: the same command failed at 56 s on a cold Qwen3.6-35B and completed in 353 s on the
+        # warm one. A 409/503 is the same class one layer up: the engine says "unload/load pending", which
+        # is a WAIT, not a verdict. One retry, on the FIRST size only, separates "not ready yet" from "not
+        # working"; it is recorded (`warmup_retry`) so a genuine timeout is still visible downstream.
+        if error is not None and size == prompt_sizes[0] and _is_transient_engine_state(error):
+            if verbose:
+                print(f"  ❄️  engine not ready ({error[:60]}) — waiting {OMLX_COLD_RELOAD_DELAY}s and retrying")
+            time.sleep(OMLX_COLD_RELOAD_DELAY)
+            elapsed, tokens, error = _one(size)
+            warmup_retry = True
+
+        if error is not None:
             all_ok = False
 
         results.append({
+            #: BUG-1450: BOTH spellings. This function's own docstring promises `size`; the code has
+            #: always emitted `size_chars`, and `pipeline/stage2_extract.py` reads `r['size']` when it
+            #: reports a FAILED health check - so the error path crashed with `KeyError: 'size'` and the
+            #: operator saw a traceback instead of the reason. Emitting both keeps every caller intact
+            #: without editing a module R5 cannot currently approve (T-221).
+            "size": size,
             "size_chars": size,
             "elapsed_s": round(elapsed, 2),
             "tokens": tokens,
             "error": error,
             "passed": error is None,
+            "warmup_retry": warmup_retry,
         })
 
         if verbose:

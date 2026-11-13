@@ -44875,3 +44875,66 @@ which is the only property that made BUG-1448 expensive.
 **What stays open is a DIFFERENT question and has its own record:** `pass_k_text` is RECORDED and not gated
 until N>=100 on one run id (D-3463, restated in D-3465). That is a bar to be set by a larger sample, not a
 defect to be fixed, and conflating the two is how a repair gets re-opened by the next measurement.
+
+
+## BUG-1450 (HIGH, FIXED 2026-11-13) — THE HEALTH CHECK'S ERROR PATH CRASHED WITH `KeyError: 'size'`, AND THE HEALTH CHECK ITSELF READ A COLD MODEL AS A DEAD ONE: two runs died at second 56 for a condition that clears in 45
+
+**Found by running a model swap, which is exactly what a health check is for.** The MTP A/B
+(`temp/probe_mtp_ab.sh`) failed twice before it measured anything, and both failures were the instrument,
+not the candidate.
+
+**DEFECT 1 — the reporter could not report.** `stress_test_omlx` returns `size_chars`; its own docstring
+promises `size`; `pipeline/stage2_extract.py:511` reads `r['size']`. So the branch that prints WHY a health
+check failed — the only branch that matters — raised `KeyError: 'size'` and the operator got a traceback
+instead of the reason:
+
+    ❌ OMLX stress test FAILED: FAIL
+      File "pipeline/stage2_extract.py", line 511, in run_stage2
+        print(f"   [{r['size']} chars]: {r['error']}")
+    KeyError: 'size'
+
+This is the BUG-260 shape in a failure path: a census/report that has never been exercised because the
+happy path always passed. **FIX:** the receipt now carries BOTH keys (`size` and `size_chars`) with the
+disagreement named in place, because the caller lives in a module R5 cannot currently approve (T-221) and
+the contract is the honest place to repair a contract violation.
+
+**DEFECT 2 — a cold model was read as an unhealthy one.** MEASURED: the identical command
+failed at **56 s wall** on a cold `Qwen3.6-35B-A3B-oQ4e-mtp` (21 GB) and completed in **353 s** on the warm
+one; it repeated on `Qwen3-Coder` when the engine had swapped models. oMLX loads weights on first use, and
+a 21 GB load does not fit inside the 30 s per-request budget, so the FIRST probe returns TIMEOUT and
+`stage2_extract` treats that as fatal. The same class one layer up: a `409 {"busy; cannot start work while
+unload is pending"}` was also being read as a verdict. **A health check must not confuse a warm-up with a
+failure** — the run it guards is ~86 hours, and aborting it at second 56 for a condition that clears in 45
+is the most expensive false negative on offer. **FIX:** one wait-and-retry on the FIRST probe size when the
+error is transient (`_is_transient_engine_state`: TIMEOUT / HTTP 409 / HTTP 503 / loading), recorded on
+the receipt as `warmup_retry` so a genuine timeout stays visible. Controls: the truth table for all five
+error spellings, and a forced-timeout run proving the retry fires (`warmup_retry: True`, 45.2 s wall).
+
+**VERIFIED END TO END AFTER THE FIX:** `stress_test_omlx` returns `{'size': 50, ...}` and
+`stage2_extract.py --limit` starts cleanly on a just-switched model.
+
+**WHAT IS NOT CLAIMED.** Full cold-load recovery could not be forced for the record: the engine refused to
+stay unloaded (the unload returned 202 and the model was still serving 25 s later), so the RECOVERY leg is
+proven by the plumbing control rather than by a real 21 GB reload. Stated because a control that did not
+run is not a control that passed.
+
+**ROUTE.** D-3212: `pipeline/omlx_call.py` (the reader and the health check), capability `pipeline_extract`.
+
+## EVIDENCE 2026-11-13 — S2 CHECKPOINT AND RESUME, MEASURED RATHER THAN ASSUMED
+
+The owner asked that a ~86 h generation cannot lose work. Measured on `MAXWELL_RUN_ID=probe-s2det-20261113`
+against the real 17,905-target corpus:
+
+- **Write cadence:** incremental `_write_checkpoint_jsonl` every 5 clusters (D2154) with the segids and the
+  gated ids written in the same beat (D2421), plus a final self-verifying write. Every write is read back
+  (`_write_checkpoint_jsonl` fsyncs, then `load_jsonl` re-reads and raises on a corrupt line).
+- **Kill test:** `SIGTERM` at 100 s, mid-cluster-6. On disk: **4 FBs / 5 clusters marked processed**
+  (the 5th was a NULL). Nothing after the last multiple of 5 survives, and nothing before it is lost.
+- **Resume test:** the same command re-run reported `📋 Resuming: 5 clusters processed → 4 FBs` and
+  `Remaining after resume filter: 17900 clusters (skipped 5 already-processed)` — it continued, it did not
+  re-extract, and no duplicate `fb_id` was minted (the BUG-156 failure mode).
+- **Exposure, stated plainly:** at ~17 s/cluster the maximum loss on a hard kill is **≤5 clusters ≈ 85 s**.
+  Not zero — and that is the honest number to plan against, not "resumable" as a word.
+- **One guard worth knowing before launch:** `--limit` REFUSES to run against a non-empty checkpoint by
+  design, so a probe slice can never seed the live generation. Resume therefore must be tested with the
+  full command, which is what the kill test above did.

@@ -38398,3 +38398,141 @@ decisions:
     indistinguishable after the fact. Fixing that needs a schema_version decision, so it is filed with its\ntrigger rather than smuggled in beside a config edit.\n\nWHY D-3459, D-3463 AND D-3458 ARE NAMED\
     \ AND NOT SUPERSEDED. Its rulings 2-5 (the model-swap refusal, the declared home for the\nconcurrency value, the queued control, no model change without an S2 harness) are unchanged and still bind.\n\
     Superseding the whole record to replace one basis sentence would retire five live rulings to correct one,\nwhich is the D-3291 shape in reverse.\n"
+- id: D-3466
+  date: '2026-11-14'
+  state: ACTIVE
+  category: RESUME IS A CLAIM ABOUT WHAT SURVIVES A KILL — THE RECORD IS THE TRUTH, THE SIDECARS ARE AN OPTIMISATION, AND A RUN THAT CANNOT READ ITS OWN STATE REFUSES INSTEAD OF OVERWRITING IT
+  title: RESUME IS A CLAIM ABOUT WHAT SURVIVES A KILL — THE RECORD IS THE TRUTH, THE SIDECARS ARE AN OPTIMISATION, AND A RUN THAT CANNOT READ ITS OWN STATE REFUSES INSTEAD OF OVERWRITING IT
+  bugs:
+  - BUG-1451
+  - BUG-1452
+  - BUG-1453
+  related:
+  - D-3465
+  - D-3463
+  - D-3459
+  - D-2383
+  - D-2215
+  - D-2177
+  files:
+  - pipeline/stage2_resume.py
+  - pipeline/stage2_extract.py
+  - pipeline/stage2_singletons.py
+  - scripts/s2_resume_stress.py
+  - config/pipeline_config.yaml
+  - governance/buglog.md
+  - governance/evidence/S2_RESUME_STRESS.md
+  decision: 'An 86-hour S2 run has exactly one protection against losing the work: `checkpoint.jsonl` and the three
+
+    sidecars written beside it. "It is resumable" is therefore not a design intention, it is a claim about what
+
+    survives a kill, and it can only be settled by killing it. This record fixes what killing it exposed, and
+
+    sets the rule that decided each fix.
+
+
+    RULING 1 - THE RECORD IS THE TRUTH; THE SIDECARS MAY ADD TO IT AND NEVER SUBTRACT FROM IT. Resume state was
+
+    spread over `checkpoint.jsonl` (the FBs), `.segids` (which clusters are done), `.gated_ids` (which were
+
+    gate-refused) and `.code_fingerprint` (which code wrote it), and the driver assumed all of them existed and
+
+    parsed. Three of the four are OPTIMISATIONS of a fact the records already carry: a cluster with an FB on disk
+
+    is done, whatever a sidecar says. `pipeline/stage2_resume.py#reconcile` unions the marks with the cluster ids
+
+    the checkpoint''s own records name, so a lost or lagging sidecar can no longer restart the corpus (BUG-1451 B)
+
+    or re-extract the clusters whose FBs are already in the file (BUG-1451 C). The one thing it will not do is
+
+    resolve a cluster that appears in BOTH the gated set and the records: a multi-principle cluster can hold one
+
+    gated row and one FB, so the overlap is REPORTED and never cleared.
+
+
+    RULING 2 - A RESUMER THAT CANNOT READ ITS OWN STATE REFUSES; IT NEVER DISCARDS AND NEVER OVERWRITES. The old
+
+    path printed "starting fresh — prior progress discarded", then the first incremental beat (force_shrink=True)
+
+    rewrote the file it had just failed to read: the documented recovery for corruption was to destroy the work
+
+    (BUG-1451 D). The same discard-and-overwrite shape sat in the D-2215 format-mismatch branch. Both now exit 2
+
+    with the quarantine command printed and the bytes untouched, because a resume that cannot interpret its own
+
+    state is a question for a human, not an invitation to re-spend the run. Ruling 2 is stated as a GENERAL rule,
+
+    not an S2 special case: any stage that resumes from a checkpoint it cannot parse must refuse, because
+
+    "unreadable" and "absent" are different facts and only one of them licenses a fresh start.
+
+
+    RULING 3 - THE FINGERPRINT MUST COVER THE WRITER, AND EACH LEG DECLARES ITS OWN. BUG-614''s rail hashed the
+
+    DRIVER and the IO primitive but not `stage2_engine` (which writes the checkpoint) or `stage2_schema` (which
+
+    shapes every record), and the singleton leg had no fingerprint at all (BUG-1453). A fingerprint that excludes
+
+    the writer fingerprints the wrong thing: an edit to the writer could be resumed onto records it did not
+
+    produce. Both lists are now declared in config (`stage2.fingerprint_files`,
+
+    `stage2_singletons.fingerprint_files`, C12) and both checkpoints carry the sidecar.
+
+
+    RULING 4 - AN INVARIANT IS HELD BY A HARNESS, NOT BY A DOCSTRING. The singleton leg''s writer documented its
+
+    crash window as "caught by downstream dedup" — an invariant outsourced to a later stage is not held, it is
+
+    hoped for. `scripts/s2_resume_stress.py` now measures all five invariants against a real
+
+    `pipeline/stage2_extract.py` subprocess and exits non-zero on any breach: SIGKILL at a checkpoint beat,
+
+    a deleted sidecar, a sidecar rolled back, a torn checkpoint, a foreign checkpoint, and the shrink guard from
+
+    both directions. MEASURED 2026-11-14: 8 trials, 182 s, 12 real convergent clusters, 0 failures — 3 records / 5
+
+    marked, then 7 / 10, then 9 / 12 with 0 lost fb_ids and 0 duplicates; 12 marks reconstructed from 9 records
+
+    when the sidecar was deleted; "🩹 Resume recovered 2 cluster(s)" and "Remaining after resume filter: 0
+
+    clusters" when two marks were rolled back; exit 2 with an unchanged sha on both corruptions.
+
+
+    RULING 5 - THE SHRINK GUARD PROTECTS AGAINST A PARTIAL STATE, NOT AGAINST A DECISION. The final checkpoint
+
+    write omitted `force_shrink` while every beat passed it, so a legitimate reset (`--reset-single-source` DROPS
+
+    single-source FBs by design) raised SHRINK GUARD at the FINISH LINE of a long run — after every cluster had
+
+    been paid for, before the summary, the fingerprint and the segids (BUG-1452). An in-memory set that has
+
+    deliberately dropped records is not a partial state; the guard still raises on an undeclared shrink and that
+
+    is measured in the same harness.
+
+
+    RULING 6 - WHAT THIS DOES NOT CLAIM. (a) The harness proves the WRITE-PAIR ORDER and the READER, which are
+
+    size-independent, not the 17,905-cluster run itself. (b) A lost DISK still loses the run: the checkpoint is one
+
+    file with no second copy, and replication is a separate act (the archive/backup lane), not a resume property.
+
+    (c) Widening the fingerprint list invalidates resume for checkpoints written under the old list — accepted,
+
+    declared, and harmless today because no live S2 checkpoint exists yet; the probe run ids are probe run ids.
+
+    (d) pass^k stays recorded and not gated (D-3463, D-3465 ruling 4): the resume invariants are structural and
+
+    bind at any N, the extraction quality bar does not.
+
+
+    WHY D-3465, D-3463 AND D-3459 ARE NAMED AND NOT SUPERSEDED. D-3465 fixed WHAT the engine must produce
+
+    (byte-reproducible text) and D-3466 fixes WHAT SURVIVES when the process producing it dies; they are the two
+
+    halves of the same pre-flight and neither replaces the other. D-3463''s three-way split is the instrument that
+
+    reads the corpus, and D-3459''s `max_workers: 1` stands on its own measurement.
+
+    '

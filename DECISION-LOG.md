@@ -13,9 +13,9 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1561 decisions (census stamp 704aaefb28717621, 2026-11-12) · 1292 bugs (326 open / 964 closed / 2 held; highest OPEN = BUG-1449) · 76 open tasks (MUST 13 / SHOULD 57 / WORTH 6; OWNER-moved 0, pipeline-moved 76; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1562 decisions (census stamp 8a9e8c1548d127e2, 2026-11-12) · 1296 bugs (326 open / 968 closed / 2 held; highest OPEN = BUG-1449) · 76 open tasks (MUST 13 / SHOULD 57 / WORTH 6; OWNER-moved 0, pipeline-moved 76; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1561 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 825 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1561, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1562 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 826 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1562, D-2987/BUG-765)
 >
 > Open BUGS by severity (population = the census's 326 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 14 · 🟧 HIGH 83 · 🟨 MED 180 · 🟩 LOW 49 · UNLABELLED 0 (BUG-757) of 326 open.
 >
@@ -13648,3 +13648,35 @@ is a schema decision, not a config edit.
 
 What is NOT claimed: N=24 on one model family is direction. `pass_k_text` stays recorded and ungated until
 N>=100 on one run id, which the staged generation will supply for free.
+### D-3466 (2026-11-14) — RESUME IS A CLAIM ABOUT WHAT SURVIVES A KILL — THE RECORD IS THE TRUTH, THE SIDECARS ARE AN OPTIMISATION, AND A RUN THAT CANNOT READ ITS OWN STATE REFUSES INSTEAD OF OVERWRITING IT
+
+S2 costs 19–93 hours per lane, so the only thing standing between the owner and a wasted night is
+`checkpoint.jsonl` plus the three sidecars written beside it. The writer was already sound — atomic
+tempfile → fsync → `os.replace`, then read back. D-3466 is about the READER, which assumed the sidecars existed
+and parsed, and which resolved every surprise by discarding work.
+
+Three defects, one idea, five invariants now measured by a harness that can only exit zero if they hold. This
+decision owns BUG-1451, BUG-1452 and BUG-1453, and it names D-3465, D-3463 and D-3459 without superseding any of
+them: D-3465 fixed what the engine must PRODUCE, D-3466 fixes what SURVIVES when the process producing it dies.
+
+**The measurements.** `governance/evidence/S2_RESUME_STRESS.md`, 8 trials, 182 s, 12 real convergent clusters,
+the real `pipeline/stage2_extract.py` subprocess and the real generator, SIGKILL (signal 9, no handler, no flush)
+fired 1.5 s after a checkpoint beat: cycle 1 → **3 records / 5 cluster ids marked**, cycle 2 → **7 / 10**, resume
+to completion → **9 / 12, zero duplicate fb_ids, zero lost fb_ids across every cycle**. `.segids` deleted →
+**12 marks reconstructed from 9 records**, only the 3 clusters that hold no record re-extracted. `.segids` rolled
+back two marks → `🩹 Resume recovered 2 cluster(s) … they will NOT be re-extracted` and `Remaining after resume
+filter: 0 clusters`. Torn checkpoint → **exit 2, sha unchanged**. Foreign-corpus checkpoint → **exit 2, sha
+unchanged**. Shrink guard → raises undeclared, does not raise when declared.
+
+**Why it is worded as a rule and not as a patch.** Four separate defects had one cause — the resume path treated
+an OPTIMISATION as authoritative and treated "I cannot read this" as "there is nothing here". Both readings are
+wrong in the same direction: they destroy work. `pipeline/stage2_resume.py` states the correct relation (the FBs
+are the record; sidecars may add to what they prove, never subtract), and both legs call it, so the rule cannot
+be forgotten by one of them. Ruling 2 generalises further: any stage that resumes from a checkpoint it cannot
+parse must REFUSE, because "unreadable" and "absent" are different facts and only one of them licenses a fresh
+start — and this tree has 6 stages that resume.
+
+**What it does not claim** (stated in the record itself): the harness proves the write-pair order and the reader,
+which are size-independent, not the 17,905-cluster run; a lost disk still loses the run, because the checkpoint is
+one file and replication is the archive lane's job; and widening the fingerprint list invalidates resume for older
+checkpoints, which is BUG-614 working rather than a cost.

@@ -1363,8 +1363,6 @@ def main() -> None:
             gate_enabled=not args.no_gate,
         )
         print(f"\n🧩 Singleton pass: {sn_extracted} FBs, {sn_null} NULLs")
-if __name__ == "__main__":
-    main()
 
 # --- moved to stage2_schema (BUG-1344/T-221): re-exported so the surface is unchanged ---
 # --- moved to stage2_dedup (BUG-1344/T-221): re-exported so the surface is unchanged ---
@@ -1590,3 +1588,13 @@ __all__ = [
     "validate_fb_output",
     "write_stage_code_fingerprint",
 ]
+
+# BUG-1443: THE ENTRY POINT MUST BE LAST. The T-221 split (BUG-1344/D-3381) appended its re-export
+# imports to the BOTTOM of this file — they cannot move up without re-creating an import cycle — while
+# `if __name__ == "__main__": main()` stayed at its old line, ABOVE them. Run as a script, the module
+# executes `main()` before those imports have bound, so `python3 pipeline/stage2_extract.py` died on
+# `NameError: name 'load_clusters' is not defined` at the first line of run_stage2 and never extracted
+# anything. `import pipeline.stage2_extract` was unaffected (module-level imports have all run by the
+# time a caller calls in), which is why every import-based test passed while the CLI was dead.
+if __name__ == "__main__":
+    main()

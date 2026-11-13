@@ -216,8 +216,18 @@ def pass_k(runs: list[list[dict[str, Any]]], contract: dict[str, Any]) -> dict[s
     }
 
 
-def faults_for(scorecard: dict[str, Any], pk: dict[str, Any], contract: dict[str, Any]) -> list[str]:
-    """Every bar that is missed, as one printable line each."""
+def faults_for(scorecard: dict[str, Any], pk: dict[str, Any], contract: dict[str, Any],
+               mode: str = "full") -> list[str]:
+    """Every bar that is missed, as one printable line each.
+
+    `mode` names WHICH LANE this checkpoint carries. It exists because the convergence bands are a fence
+    around a FULL pass (measured 0.314, bands [0.20, 0.75]) and a STAGED pass declares its own scope:
+    `pipeline/stage2_extract.py --only-convergent` writes a checkpoint whose convergence share is 1.0 by
+    construction, so holding it to `convergence_share_max: 0.75` would refuse a correct, declared pass and
+    make staging the 124 h run impossible. The bands are therefore NOT APPLIED off-mode — and the skip is
+    printed and carried in the receipt, because a silently skipped bar is a rubber stamp wearing a gate's
+    name (the BUG-260 shape). `full` is the default so nothing becomes lenient by omission.
+    """
     bars = contract["bars"]
     out: list[str] = []
 
@@ -232,8 +242,13 @@ def faults_for(scorecard: dict[str, Any], pk: dict[str, Any], contract: dict[str
     _max("parse_error_rate_max", scorecard["parse_error_rate"])
     _max("duplicate_rate_max", scorecard["duplicate_rate"])
     _min("principle_share_min", scorecard["principle_share"])
-    _min("convergence_share_min", scorecard["convergence_share"])
-    _max("convergence_share_max", scorecard["convergence_share"])
+    if mode == "full":
+        _min("convergence_share_min", scorecard["convergence_share"])
+        _max("convergence_share_max", scorecard["convergence_share"])
+    else:
+        print(f"{WRITER}: convergence bands NOT APPLIED — mode={mode!r} declares which lane this pass "
+              f"carries (share={scorecard['convergence_share']:.4f}); a lane bar for the absent lane would "
+              f"refuse a correct staged pass", file=sys.stderr)
     _min("required_field_share_min", scorecard["required_field_share"])
     _min("provenance_share_min", scorecard["provenance_share"])
     _min("stamp_share_min", scorecard["stamp_share"])
@@ -323,9 +338,21 @@ def selftest() -> int:
     if not [f for f in faults_for(score(mixed, 6, 0, contract), {"computed": False}, contract) if "gen_models" in f]:
         faults.append(f"{WRITER}: CONTROL FAILED — a mixed-arm checkpoint did not fire")
 
+    # Control: mode-awareness must not be a rubber stamp. The SAME all-convergent checkpoint must PASS
+    # under --mode convergent (a declared staged pass) and FAIL under the default full mode (a full pass
+    # that lost its single-source lane). Without the second half, `--mode` would be a switch that turns the
+    # gate off; with it, mode only scopes WHICH band applies.
+    all_conv = [rec(f"cluster_{i}", conv=True) for i in range(5)]
+    if [f for f in faults_for(score(all_conv, 5, 0, contract), {"computed": False}, contract,
+                              mode="convergent") if "convergence_share" in f]:
+        faults.append(f"{WRITER}: CONTROL FAILED — a declared --only-convergent pass was held to the full band")
+    if not [f for f in faults_for(score(all_conv, 5, 0, contract), {"computed": False}, contract,
+                                 mode="full") if "convergence_share_max" in f]:
+        faults.append(f"{WRITER}: CONTROL FAILED — an all-convergent checkpoint passed as a FULL pass")
+
     for f in faults:
         print(f)
-    print(f"{WRITER}: {'SELFTEST PASS' if not faults else 'SELFTEST FAIL'} (7 known-answer controls)")
+    print(f"{WRITER}: {'SELFTEST PASS' if not faults else 'SELFTEST FAIL'} (9 known-answer controls)")
     return 0 if not faults else 1
 
 
@@ -334,6 +361,9 @@ def main() -> int:
     ap.add_argument("--checkpoint", action="append", default=[], help="S2 checkpoint.jsonl (repeat k times for pass^k)")
     ap.add_argument("--out", help="write a JSON receipt here")
     ap.add_argument("--selftest", action="store_true")
+    ap.add_argument("--mode", choices=["full", "convergent", "single-source"], default="full",
+                    help=("which lane this checkpoint carries; a staged pass (--only-convergent or "
+                          "--only-single-source) is not held to the absent lane's share band"))
     args = ap.parse_args()
     if args.selftest:
         return selftest()
@@ -355,7 +385,7 @@ def main() -> int:
                      "sha256_16": hashlib.sha256(path.read_bytes()).hexdigest()[:16]})
     sc = score(runs[0], meta[0]["n_lines"], meta[0]["n_unparsed"], contract)
     pk = pass_k(runs, contract)
-    faults = faults_for(sc, pk, contract)
+    faults = faults_for(sc, pk, contract, mode=args.mode)
     receipt = {
         "schema_version": "1.0",
         "writer": WRITER,
@@ -363,6 +393,7 @@ def main() -> int:
         "generated": datetime.now(UTC).isoformat(timespec="seconds"),
         "inputs": meta,
         "scorecard": sc,
+        "mode": args.mode,
         "pass_k": pk,
         "faults": faults,
         "verdict": "PASS" if not faults else "FAIL",
@@ -377,7 +408,7 @@ def main() -> int:
         out_path.parent.mkdir(parents=True, exist_ok=True)
         safe_write(out_path, json.dumps(receipt, indent=2) + "\n")
         print(f"{WRITER}: receipt -> {out_path} ({out_path.stat().st_size} bytes, verified)")
-    print(f"{WRITER}: n={sc['n_records']} principle={sc['principle_share']:.3f} "
+    print(f"{WRITER}: mode={args.mode} n={sc['n_records']} principle={sc['principle_share']:.3f} "
           f"convergent={sc['convergence_share']:.3f} required={sc['required_field_share']:.4f} "
           f"stamp={sc['stamp_share']:.4f} duplicates={sc['duplicate_rate']:.4f} "
           f"unparsed={sc['n_unparsed']} pass^k={pk.get('pass_k', 'n/a')}")

@@ -2,7 +2,7 @@
 
 Re-derive with `python3 scripts/bug_status.py` (source: `governance/buglog.md`).
 
-**324 open** / 963 closed / 2 held of 1289 ids.
+**326 open** / 963 closed / 2 held of 1291 ids.
 C15 append-to-handoffs required: **True** (threshold 5).
 
 **DIVERGENT 0** open id(s) whose OWN last paragraph claims a
@@ -335,6 +335,8 @@ closure that no header event records (BUG-481). They stay counted OPEN - the hea
 | BUG-1444 | (HIGH, OPEN 2026-11-13) — THE PRINCIPLE DISCOVERY GATE IS DECLARED ON AND ITS DEPENDENCY IS NOT INSTALLED, SO S2 SPENDS 844 LOCAL CALLS | 1 |
 | BUG-1445 | (HIGH, OPEN 2026-11-13) — `run.default_id` NAMES THE SUPERSEDED CORPUS AND NOTHING IN THE REPOSITORY COMPARES IT TO THE CORPUS, SO EVERY | 1 |
 | BUG-1446 | (HIGH, OPEN 2026-11-13) — THE DEPTH CLASSIFIER IS A NEAR-CONSTANT "domain" PREDICTOR ON THE FROZEN ANCHOR (κ=0.1864) AND DOES NOT REPRODUCE | 1 |
+| BUG-1447 | (MED, OPEN 2026-11-13) — THE POINTER FLIP HAS FOUR SITES, NOT ONE, AND TWO OF THEM ARE STALE HARDCODES: the serving-layer canonical run, | 1 |
+| BUG-1448 | (HIGH, OPEN 2026-11-13) — S2 AT temp=0.0 IS NOT REPRODUCIBLE: the LABELS hold (19/19) but the PROSE does not (1/19), FB EXISTENCE flips for | 1 |
 
 **HELD 2** id(s) the owner has DECIDED not to work now. They are
 not repaired and not hidden: they leave `open` so the burndown means what it says, and they

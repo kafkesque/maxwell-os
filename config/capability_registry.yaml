@@ -795,6 +795,18 @@ unrouted:
   #: that block is read for STALENESS only, and the debt at (vi) subtracts `unrouted` — so the disposition moved no
   #: measurement and was itself fault (vii)'s next customer. Caught on the next `resolve_route --check`, not later.
   BUG-1239: route_graph_incomplete
+  #: BUG-1447 (2026-11-13): the pointer flip is FOUR sites and two of them are stale hardcodes —
+  #: run.default_id (config/pipeline_config.yaml), the SERVING-layer pointer store_bridge.canonical_run
+  #: (config/anchor_family.yaml), superseded_runs, and pipeline/n2_watchdog.py's FOUR hardcoded "latest" paths.
+  #: Declared route_graph_incomplete for BUG-1239's measured reason, not for convenience: the artifacts that
+  #: DECIDE which corpus is current are owned by NO declared capability (pipeline/pipeline_paths.py is the same
+  #: file BUG-1239 records as unowned, and the two configs are shared by every stage, so handing either to one
+  #: stage capability would make that stage the owner of every other stage's pointer). Inventing a capability to
+  #: hold this bug would be a route to nowhere (D-3034). Its sibling BUG-1445 DOES route, because its ROUTE names
+  #: pipeline/pipeline_paths.py, which pipeline_extract's own rule accepts — the difference is the artifact named,
+  #: not the severity. The moment a run-identity capability exists and owns these artifacts, fault (vii) will read
+  #: this line as INERT and refuse it: the intended lifecycle, not a loophole.
+  BUG-1447: route_graph_incomplete
   #: BUG-1348 / BUG-1352 (2026-11-08). Two findings about the SERVED DOOR: the payload could not say "the corpus
   #: has no answer" (and published `confidence_score: None` where a caller needed a relevance measure), and the
   #: door's DEFAULT path ordered every answer by a query-independent quality prior while the cross-encoder it pays

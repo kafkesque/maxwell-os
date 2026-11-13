@@ -1,15 +1,15 @@
 {
   "schema_version": "1.0",
   "source_path": "config/decisions.yaml",
-  "source_sha256": "774adcf6a8c34a14a330f5d6d4c9474ed276830d27c733411dcbd33060bea23b",
+  "source_sha256": "9b94665fa6c2ee95a684e08432df0cb03bc63e26684e9d7a5f306b52b21522d9",
   "written_by": "scripts/recompute_decision_summary.py",
-  "decisions_sha256_16": "c691bc837ad9a8ca",
-  "total_decisions": 1558,
+  "decisions_sha256_16": "f381fd0226ea51df",
+  "total_decisions": 1559,
   "summary": {
-    "total": 1558,
+    "total": 1559,
     "proposed": 26,
     "draft": 1,
-    "active": 822,
+    "active": 823,
     "stale": 0,
     "superseded": 24,
     "archived": 8,
@@ -670,6 +670,7 @@
       "WORK METHOD / SLOP PREVENTION / BUG-482 INVERTED / D-3352 / C12 / D-3034": 1,
       "WRITE PATH / DECLARED RENDERING / THE REPAIR THAT HAD NO ROUTE (BUG-1188, D-3273, D-3286, T-321)": 1,
       "governance": 27,
+      "pass^k IS THREE MEASUREMENTS, NOT ONE - LABELS 1.0000, EXISTENCE 0.8261, PROSE 0.0526 - AND ONLY THE FIRST TWO MAY GATE": 1,
       "pipeline-fix": 2,
       "validation": 1
     }

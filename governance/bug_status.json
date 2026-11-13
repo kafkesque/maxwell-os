@@ -2,8 +2,8 @@
   "schema_version": "1.2",
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
-  "total_ids": 1289,
-  "open_n": 324,
+  "total_ids": 1291,
+  "open_n": 326,
   "closed_n": 963,
   "held_n": 2,
   "c15_threshold": 5,
@@ -3360,6 +3360,40 @@
         "pipeline/stage4_merged_call.py",
         "scripts/depth_conformance_gate.py",
         "scripts/fit_eval_model_swap.py"
+      ]
+    },
+    {
+      "id": "BUG-1447",
+      "title": "(MED, OPEN 2026-11-13) \u2014 THE POINTER FLIP HAS FOUR SITES, NOT ONE, AND TWO OF THEM ARE STALE HARDCODES: the serving-layer canonical run,",
+      "events": 1,
+      "artifacts": [
+        "ROUNDTABLE_24FB_EVALUATION.md",
+        "S15_DIR/latest/checkpoint.jsonl",
+        "S4_S5_FINAL_OUTPUT.md",
+        "checkpoint.jsonl",
+        "config/anchor_family.yaml",
+        "config/pipeline_config.yaml",
+        "n2_watchdog.py",
+        "pipeline/config_audit.py",
+        "pipeline/golden_sampler.py",
+        "pipeline/metrics.py",
+        "pipeline/n2_watchdog.py",
+        "pipeline/run_diagnostic.py",
+        "pipeline/stage1_5_domain_cluster.py",
+        "scripts/check_run_pointer.py"
+      ]
+    },
+    {
+      "id": "BUG-1448",
+      "title": "(HIGH, OPEN 2026-11-13) \u2014 S2 AT temp=0.0 IS NOT REPRODUCIBLE: the LABELS hold (19/19) but the PROSE does not (1/19), FB EXISTENCE flips for",
+      "events": 1,
+      "artifacts": [
+        "pipeline/stage2_extract.py",
+        "scripts/s2_quality_gate.py",
+        "temp/probe_s2det.sh",
+        "temp/probe_s2det_A.jsonl",
+        "temp/probe_s2det_B.jsonl",
+        "temp/probe_s2det_gate.json"
       ]
     }
   ],

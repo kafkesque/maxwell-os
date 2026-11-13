@@ -38221,3 +38221,35 @@ decisions:
     three, depth stays advisory.
 
     '
+- id: D-3463
+  date: '2026-11-13'
+  state: ACTIVE
+  category: pass^k IS THREE MEASUREMENTS, NOT ONE - LABELS 1.0000, EXISTENCE 0.8261, PROSE 0.0526 - AND ONLY THE FIRST TWO MAY GATE
+  title: pass^k IS THREE MEASUREMENTS, NOT ONE - LABELS 1.0000, EXISTENCE 0.8261, PROSE 0.0526 - AND ONLY THE FIRST TWO MAY GATE
+  bugs:
+  - BUG-1448
+  related:
+  - D-3461
+  - D-3459
+  - D-3460
+  - D-3462
+  files:
+  - config/s2_quality_gate.yaml
+  - scripts/s2_quality_gate.py
+  - governance/evidence/fit_depth_baseline_full_20261113.json
+  decision: "THE MEASUREMENT THAT FORCED THE SPLIT (BUG-1448). Two SERIAL runs of S2 at temp=0.0 over the same 24 real clusters of\ncorpus-pass-20261112, width 1, same model, using the --limit probe slice\
+    \ under a probe run id (S1 and S1.5\nhardlinked, so the real corpus was read and nothing in it was written). Receipts temp/probe_s2det_A.jsonl /\n_B.jsonl, score temp/probe_s2det_gate.json:\n  pass^k\
+    \ over the DECLARED projection (content_type, is_convergent, name, definition, mechanism) = 0.0435\n  pass_k_labels  (content_type, is_convergent)   = 1.0000  over the 19 clusters present in both runs\n\
+    \  pass_k_text    (name, definition, mechanism)   = 0.0526  over the same 19\n  pass_k_existence (a cluster yielding an FB in every run) = 0.8261 (4 of 23 absent from one run)\n  field disagreement:\
+    \ content_type 0/19, is_convergent 0/19, name 4/19, definition 12/19, mechanism 18/19\n\nRULING 1 - THE SINGLE NUMBER WAS TWO QUESTIONS WEARING ONE NAME. D-3461 declared pass^k over a projection\nthat\
+    \ mixes DISCRETE ONTOLOGY LABELS with FREE GENERATED PROSE. The two behave oppositely, so 0.0435 says\nnothing usable: as a label reading it is a false alarm (labels are perfect), and as a prose reading\
+    \ it is a\nbar no decoder at temp=0.0 can ever meet, which is the BUG-1144 shape (a rail nobody can pass). One number\nfor two questions refuses every run or hides real drift; it cannot do both honestly.\n\
+    \nRULING 2 - THREE NUMBERS, AND EXACTLY TWO GATE. pass_k_labels and pass_k_existence are gated\n(pass_k_labels_min 1.0, pass_k_existence_min 0.75). pass_k_text is RECORDED, printed and receipted, and\n\
+    never gated: it measures the DECODER, not the ontology, and at temp=0.0 the decoder does not repeat itself.\nA prose drift is a fact to be reported, not a defect to fail a run over.\n\nRULING 3 - EACH\
+    \ NUMBER MEASURES ONE THING. pass_k_labels divides by the clusters PRESENT IN EVERY RUN;\nexistence is its own measurement. The first implementation divided both by all clusters and the two numbers\n\
+    came out IDENTICAL (0.8261), which is how one defect came to look like two - a denominator is a claim.\n\nRULING 4 - ANCHORS AT N=24 ARE DIRECTION ONLY, AND THAT IS DECLARED IN THE CONFIG, NOT IN PROSE.\
+    \ The kappa\npanel already taught this box that N=20 carries a +-0.3 band (D-3460). No bar anchored here is binding until\nit is re-anchored at N>=100 clusters of the same run id; the config says so\
+    \ beside the bars.\n\nRULING 5 - WHAT THIS DOES NOT SAY, AND BUG-1448 IS NOT CLOSED BY IT. A bar cannot close a measurement: It does not say S2 is good, and it does not say batching caused this:\nBUG-1438\
+    \ measured width 3 at 0/6 byte-identical, and this measurement shows width 1 is also not\nbyte-identical, so \"serial is reproducible\" is retired as a claim rather than re-stated. What survives is\n\
+    narrower and more useful: at width 1 the LABELS reproduce and the PROSE does not, so S4 and S5 inherit a\nfresh prose sample every run - a provenance fact those stages must state, because a downstream\
+    \ verdict is\nthen a function of a draw.\n"

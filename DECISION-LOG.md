@@ -13,11 +13,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1558 decisions (census stamp c691bc837ad9a8ca, 2026-11-12) · 1289 bugs (324 open / 963 closed / 2 held; highest OPEN = BUG-1446) · 76 open tasks (MUST 13 / SHOULD 57 / WORTH 6; OWNER-moved 0, pipeline-moved 76; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1559 decisions (census stamp f381fd0226ea51df, 2026-11-12) · 1291 bugs (326 open / 963 closed / 2 held; highest OPEN = BUG-1448) · 76 open tasks (MUST 13 / SHOULD 57 / WORTH 6; OWNER-moved 0, pipeline-moved 76; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1558 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 822 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1558, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1559 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 823 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1559, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 324 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 14 · 🟧 HIGH 83 · 🟨 MED 178 · 🟩 LOW 49 · UNLABELLED 0 (BUG-757) of 324 open.
+> Open BUGS by severity (population = the census's 326 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 14 · 🟧 HIGH 84 · 🟨 MED 179 · 🟩 LOW 49 · UNLABELLED 0 (BUG-757) of 326 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -13557,3 +13557,31 @@ instrument.
 **What would reverse it, stated in advance.** An instrument — derived rule or a second family — reaching
 κ ≥ 0.7 on the **same frozen rows**, reproducing its own labels across two draws, measured **before** the value is
 written down. Absent all three, depth stays advisory.
+### D-3463 (2026-11-13) — pass^k IS THREE MEASUREMENTS, NOT ONE — LABELS 1.0000, EXISTENCE 0.8261, PROSE 0.0526 — AND ONLY THE FIRST TWO MAY GATE
+
+**Measured, not argued.** Two **serial** S2 runs, same 24 real clusters, same model, `temp=0.0`, width 1 — run
+under a probe run id with S1/S1.5 hardlinked so the real corpus was read and nothing in it was written:
+
+| projection | value | reading |
+|---|---|---|
+| the declared projection (labels **+ prose**) | **0.0435** | one number, two questions |
+| `pass_k_labels` (`content_type`, `is_convergent`) | **1.0000** (19/19) | labels are stable |
+| `pass_k_existence` (an FB in every run) | **0.8261** (19/23) | 1 cluster in 5 gains or loses its FB |
+| `pass_k_text` (`name`, `definition`, `mechanism`) | **0.0526** (1/19) | `mechanism` disagreed in 18 of 19 |
+
+**Why the single number had to go.** As a *label* reading 0.0435 is a false alarm — the labels are perfect. As a
+*prose* reading it is a bar no decoder at `temp=0.0` can meet, i.e. a rail nobody can pass (BUG-1144). One number
+for two questions either refuses every run or hides real drift.
+
+**The ruling.** `pass_k_labels` (bar 1.0) and `pass_k_existence` (bar 0.75) gate; `pass_k_text` is recorded,
+printed and receipted, never gated, because it measures the **decoder**, not the ontology. Each number measures
+one thing: `pass_k_labels` divides by clusters **present in every run**, since the first implementation divided
+both by all clusters and the two came out **identical** — a denominator is a claim.
+
+**Anchors at N=24 are direction only.** Same lesson the kappa panel taught at N=20 (±0.3). No bar here is binding
+until re-anchored at **N ≥ 100** on the same run id — and the config says so beside the bars.
+
+**What it does *not* say.** Not that S2 is good, and not that batching caused this: BUG-1438 measured width 3 at
+0/6 identical, and this shows width 1 is not byte-identical either, so "serial is reproducible" is **retired** as
+a claim. What survives is narrower and more useful — at width 1 the **labels** reproduce and the **prose** does
+not, so S4 and S5 inherit a fresh prose sample every run, and a downstream verdict is partly a function of a draw.

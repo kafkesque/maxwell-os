@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1558 decisions (census stamp c691bc837ad9a8ca, 2026-11-12) · 1289 bugs (324 open / 963 closed / 2 held; highest OPEN = BUG-1446) · 76 open tasks (MUST 13 / SHOULD 57 / WORTH 6; OWNER-moved 0, pipeline-moved 76; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1559 decisions (census stamp f381fd0226ea51df, 2026-11-12) · 1291 bugs (326 open / 963 closed / 2 held; highest OPEN = BUG-1448) · 76 open tasks (MUST 13 / SHOULD 57 / WORTH 6; OWNER-moved 0, pipeline-moved 76; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1558 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 822 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1558, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1559 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 823 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1559, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 324 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 14 · 🟧 HIGH 83 · 🟨 MED 178 · 🟩 LOW 49 · UNLABELLED 0 (BUG-757) of 324 open.
+> Open BUGS by severity (population = the census's 326 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 14 · 🟧 HIGH 84 · 🟨 MED 179 · 🟩 LOW 49 · UNLABELLED 0 (BUG-757) of 326 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -44740,3 +44740,44 @@ so inside that child `get_run_id()` is `"probe"` and `STAGE2_CHECKPOINT` resolve
 **WAITING FIX, NOT INVENTED HERE.** Either a depth instrument that reaches the pre-declared bar on these same frozen rows (a derived rule over the FB's own text/domain fields, or a second family measured the same way), or the honest decision that depth is ADVISORY — which is what D-3462 mints. The one thing that cannot stand is a gate whose instrument has never been shown to discriminate.
 
 **ROUTE.** D-3212: `scripts/fit_eval_model_swap.py` + `pipeline/stage4_merged_call.py` (the depth producer), owned by capability `pipeline_merge` for the label and `pipeline_extract` for the eval harness.
+
+## BUG-1447 (MED, OPEN 2026-11-13) — THE POINTER FLIP HAS FOUR SITES, NOT ONE, AND TWO OF THEM ARE STALE HARDCODES: the serving-layer canonical run, and a watchdog watching an August directory that holds no checkpoint at all
+
+**FOUND while charting what a `run.default_id` flip (BUG-1445) would actually cascade into.** The answer is four sites, and only one of them is the config key everyone thinks of:
+
+1. `config/pipeline_config.yaml#run.default_id` = `rechunk-v4-20260929`.
+2. `config/anchor_family.yaml#store_bridge.canonical_run` = `rechunk-v4-20260929` — the SERVING-LAYER pointer (D-2881). Flip the first and not this, and retrieval/query/MCP keep serving the superseded corpus while every stage writes the new one. That is worse than not flipping at all: two live corpora, one of them answering questions.
+3. `config/pipeline_config.yaml#superseded_runs` must gain `rechunk-v4-20260929` (D-2937), which changes what every census is allowed to count.
+4. `pipeline/n2_watchdog.py` — FOUR hardcoded `"latest"` paths (`S2_DIR/latest/{n2_run.log, n2_watchdog.log, checkpoint.jsonl}`, `S15_DIR/latest/checkpoint.jsonl`).
+
+**WHY (4) IS A SEPARATE DEFECT AND NOT JUST A FLIP COST, MEASURED.**
+- `knowledge pipeline/stage2_extract/latest/` is a REAL DIRECTORY from **2026-08-27**, not a symlink: it holds review prose (`ROUNDTABLE_24FB_EVALUATION.md`, `S4_S5_FINAL_OUTPUT.md`) and **no `checkpoint.jsonl` at all** — only `checkpoint.jsonl.segids` and `checkpoint.relabel_lock` from 2026-08-12. So the watchdog's `CHECKPOINT` names a file that does not exist, and its `S15_DIR/latest` names another stale directory.
+- Nothing invokes `n2_watchdog.py`: `grep -rn n2_watchdog justfile scripts/ pipeline/` finds only a comment in `pipeline/config_audit.py:165`. It is a dead tool pointed at dead paths.
+- **BUG-597 was CLOSED WITHOUT IT.** D-2716's own text lists the four files the closure repointed — `pipeline/metrics.py`, `pipeline/golden_sampler.py`, `pipeline/stage1_5_domain_cluster.py`, `pipeline/run_diagnostic.py` — and `n2_watchdog.py` is not among them. This is the BUG-636 shape (closed on a subset of the surface, with the unfixed part still carrying the name), and it matters more than dead code usually does because BUG-1434 established that a 12-hour act can die with NO diagnostic trace: the one tool that was supposed to watch a long run cannot see any run made after August.
+
+**WHAT THE FLIP MUST THEREFORE BE.** One act, four sites, with (4) either repointed to `S2_DIR/get_run_id()/...` or deleted outright (it is invoked by nothing; keeping a dead watcher is the "no dead code" C19 case). The rail proposed in BUG-1445 (`scripts/check_run_pointer.py`) must check **both** pointers — `run.default_id` and `store_bridge.canonical_run` — against the newest complete S1.5 run, because a flip that moves one and not the other produces two live corpora.
+
+**ROUTE.** D-3212: `config/pipeline_config.yaml#run`, `config/anchor_family.yaml#store_bridge`, `pipeline/n2_watchdog.py` — owned by capability `pipeline_extract` (run identity), with the serving pointer additionally consumer-side of `pipeline_retrieve`.
+
+## BUG-1448 (HIGH, OPEN 2026-11-13) — S2 AT temp=0.0 IS NOT REPRODUCIBLE: the LABELS hold (19/19) but the PROSE does not (1/19), FB EXISTENCE flips for ~1 in 5 clusters, and the declared pass_k_min 1.0 is therefore UNATTAINABLE
+
+**MEASURED, two serial runs, same 24 real clusters, same width (1), same model, temp=0.0.** Driver `temp/probe_s2det.sh` under `MAXWELL_RUN_ID=probe-s2det-20261113` (S1 and S1.5 HARDLINKED to `corpus-pass-20261112` so the probe read the real corpus and wrote nothing to it); receipts `temp/probe_s2det_A.jsonl` (22 FBs) and `temp/probe_s2det_B.jsonl` (20 FBs); score `temp/probe_s2det_gate.json`.
+
+| what | measured | reading |
+|---|---|---|
+| `pass^k` on the declared projection | **0.0435** (1 of 23) | the gate's own number |
+| clusters present in BOTH runs | 19 of 24 | 3 absent from B, 1 absent from A |
+| same `content_type` | **19 / 19** | labels are stable |
+| same `name` | 15 / 19 (0.79) | near-stable |
+| same `definition` AND `mechanism` | **1 / 19 (0.05)** | prose is NOT reproducible |
+| FB existence per cluster | ~20 / 24 (0.83) | 1 in 5 clusters gains or loses its FB |
+
+**THE DECOMPOSITION IS THE FINDING.** `pass^k` was declared (D-3461) over `content_type, is_convergent, name, definition, mechanism` — a projection that mixes DISCRETE ONTOLOGY LABELS with FREE GENERATED PROSE. On this sample the labels reproduce perfectly and the prose almost never does, so the single number 0.0435 does not say "S2 is unreliable"; it says the projection conflates two different questions, and the prose half answers a question no decoder at temp=0.0 can satisfy. A gate built on it can never pass, which is the BUG-1144 shape (a rail nobody can pass is a rail everybody skips) arriving through a bar instead of a check.
+
+**IT CONTRADICTS AN EARLIER CONTROL, AND THE LARGER SAMPLE GOVERNS.** D-3459's width sweep recorded a serial-twice control of **2/2 byte-identical** and used it to argue the drift was caused by batching (BUG-1438). At N=2 that control could not see a 5% prose-reproducibility rate; at N=19 it can. The batching effect is not retracted — width 3 gave 0/6 — but "serial is byte-identical" does not survive this sample and must not be quoted as if it did.
+
+**WHY IT MATTERS BEYOND THE GATE.** S4 and S5 read S2's prose: the merged classifier is prompted with `name`/`definition`/`mechanism`, and S5's NLI adjudicates those claims. If the prose is a fresh sample every run, then a downstream verdict is a function of a draw rather than of the corpus, and no re-run can settle a disagreement about it. That is a provenance fact the ontology needs stated, not a defect to be tuned away.
+
+**REMEDY (D-3463 mints the ruling).** Split the instrument: `pass_k_labels` over `(content_type, is_convergent)` and `pass_k_existence` over per-cluster FB presence, both GATED; `pass_k_text` RECORDED and never gated, because it measures the decoder, not the ontology. Anchors at N=24 are DIRECTION ONLY (the kappa panel's own ±0.3 lesson at N=20); no bar binds until N >= 100 clusters on the same run id.
+
+**ROUTE.** D-3212: `pipeline/stage2_extract.py` + `scripts/s2_quality_gate.py`, owned by capability `pipeline_extract`.

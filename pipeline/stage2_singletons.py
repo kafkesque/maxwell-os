@@ -25,11 +25,12 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))  # BUG-1349: before the first package import
 
 from pipeline import stage2_schema
-
 from pipeline.content_types import (  # D2323: config-first enum source (C12)
     CONTENT_TYPES,  # P2-1: type-specific body fields (BUG-152 follow-up)
 )
-from pipeline.io_guard import load_jsonl, safe_write
+from pipeline.io_guard import (
+    safe_write,  # BUG-1453: load_jsonl no longer read here (stage2_resume does)
+)
 from pipeline.pipeline_paths import (
     GEN_MODEL,
     S2_GOLDEN_SINGLE_SOURCE_INJECT,  # BUG-152: balanced single-source golden
@@ -57,6 +58,11 @@ from pipeline.stage2_prompts import (
     passage_budgets,
     passage_summary,
 )
+from pipeline.stage2_resume import (  # BUG-1453: the resume ledger the convergent leg uses too
+    read_checkpoint,
+    read_sidecar,
+    reconcile,
+)
 from pipeline.stage2_schema import (
     _blank_elaboration_for_non_principle,
     _capture_type_specific_fields,
@@ -70,7 +76,13 @@ from pipeline.stage2_schema import (
     contamination_cue,
     null_shape,
 )
-from pipeline.stamp import get_pipeline_commit, make_hash_id, stamp_record
+from pipeline.stamp import (
+    check_stage_code_fingerprint,
+    get_pipeline_commit,
+    make_hash_id,
+    stamp_record,
+    write_stage_code_fingerprint,
+)
 
 
 def _singleton_result_to_fb(result: dict, item: dict, gate_enabled: bool) -> dict | None:
@@ -288,14 +300,34 @@ def process_singletons(
     from pipeline.pipeline_paths import STAGE2_SINGLETON_OUTPUT
     singleton_segids_file = str(STAGE2_SINGLETON_OUTPUT.parent / "singleton.segids")
     Path(singleton_segids_file).parent.mkdir(parents=True, exist_ok=True)
+    # BUG-1453: same ledger as the convergent leg (pipeline/stage2_resume.py). The FBs are the RECORD and
+    # `singleton.segids` is an OPTIMISATION, so a kill between the two writes can no longer duplicate a
+    # singleton and a lost segids can no longer restart the pass with the FBs unread. An UNREADABLE output
+    # is refused rather than overwritten — the incremental writer uses force_shrink=True and would end it.
     if STAGE2_SINGLETON_OUTPUT.exists() and STAGE2_SINGLETON_OUTPUT.stat().st_size > 0:
-        all_fbs = load_jsonl(STAGE2_SINGLETON_OUTPUT, context="singleton FBs")
+        # BUG-614/BUG-1453: refuse to resume FBs produced by different code (config-declared file list).
+        check_stage_code_fingerprint(STAGE2_SINGLETON_OUTPUT, "stage2_singletons")
+        prior_rows, _sn_status = read_checkpoint(STAGE2_SINGLETON_OUTPUT)
+        if _sn_status not in ("ok", "absent"):
+            print(f"\n❌ REFUSING TO START: the singleton output exists but cannot be read ({_sn_status}).",
+                  file=sys.stderr)
+            print(f"   Path: {STAGE2_SINGLETON_OUTPUT}", file=sys.stderr)
+            print("   The incremental writer would overwrite it on the next batch (force_shrink=True). Move it",
+                  file=sys.stderr)
+            print(f'   aside and re-run:  mv "{STAGE2_SINGLETON_OUTPUT}" "{STAGE2_SINGLETON_OUTPUT}.quarantine"',
+                  file=sys.stderr)
+            sys.exit(2)
+        all_fbs = prior_rows
         total_extracted = len(all_fbs)
         print(f"   📋 Resuming singleton pass: {len(all_fbs)} FBs already extracted")
-    if os.path.exists(singleton_segids_file):
-        with open(singleton_segids_file, encoding="utf-8") as _sf:
-            processed_ids = set(json.load(_sf))
-        print(f"   📋 Resume segids: {len(processed_ids)} singletons already processed")
+    _sn_segids, _sn_segids_status = read_sidecar(singleton_segids_file)
+    _sn_reading = reconcile(all_fbs, _sn_segids, set(), segids_status=_sn_segids_status)
+    processed_ids = _sn_reading.processed_ids
+    for _sn_line in _sn_reading.report():
+        print(_sn_line)
+    if processed_ids:
+        print(f"   📋 Resume segids: {len(processed_ids)} singletons already processed "
+              f"({len(_sn_reading.recovered)} reconstructed from the FBs)")
 
     def _write_singleton_checkpoint(fbs: list[dict], pids: set[str]) -> None:
         """D2453: crash-safe incremental checkpoint — FBs + processed segids (C6).
@@ -516,6 +548,11 @@ def process_singletons(
     # Final checkpoint (D2453: crash-safe write — replaces the old single non-atomic
     # end-of-run write). This is idempotent with the incremental checkpoints above.
     _write_singleton_checkpoint(all_fbs, processed_ids)
+    # BUG-1453/BUG-614: bind the output to the code that produced it, so a later resume cannot mix records
+    # from two different writers. The convergent leg has carried this sidecar since BUG-614; this one had
+    # none, so an edit to the singleton builder was invisible to resume.
+    _sn_fingerprint: str = write_stage_code_fingerprint(STAGE2_SINGLETON_OUTPUT, "stage2_singletons")
+    print(f"   🧬 Code fingerprint: {_sn_fingerprint}")
 
     print("\n✅ Singleton extraction complete:")
     print(f"   Extracted FBs: {total_extracted}")

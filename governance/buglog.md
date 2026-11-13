@@ -44938,3 +44938,74 @@ against the real 17,905-target corpus:
 - **One guard worth knowing before launch:** `--limit` REFUSES to run against a non-empty checkpoint by
   design, so a probe slice can never seed the live generation. Resume therefore must be tested with the
   full command, which is what the kill test above did.
+
+## BUG-1451 (HIGH, FIXED 2026-11-14) — S2's RESUME COULD RESTART SILENTLY, DUPLICATE SILENTLY, OR OVERWRITE THE ONLY COPY OF THE WORK
+
+**Symptom.** Nothing visible until it mattered. The S2 checkpoint writer was sound (atomic, fsync, read back). The
+READER was not: resume state was spread over three sidecars (`checkpoint.jsonl.segids`, `.gated_ids`,
+`.code_fingerprint`) and the driver assumed all three existed and parsed. Four reachable defects, each one a kill
+away (an S2 generation is 19–93 hours, so an unplanned kill is an expected event, not bad luck):
+
+- **A. The BUG-614 code-fingerprint rail was gated behind a sidecar.** `check_stage_code_fingerprint` sat inside
+  `if checkpoint.exists() and os.path.exists(segids_file)`, so deleting `.segids` also disabled the protection
+  against resuming a checkpoint with code that did not produce it.
+- **B. A missing `.segids` turned a resume into a fresh start, silently.** 58 MB of FBs sat unread on disk while
+  the driver re-extracted the whole corpus and printed no line about it.
+- **C. The write pair (FBs, then segids) left a duplicate window.** A kill in between re-extracts up to 5 clusters
+  whose FBs are already in the file; the singleton leg's own docstring delegated that to "downstream dedup".
+- **D. An unreadable checkpoint was DISCARDED and then OVERWRITTEN.** The old `except` printed "starting fresh —
+  prior progress discarded" and the first incremental beat, which uses `force_shrink=True`, then rewrote the file
+  the run had just failed to read. The documented recovery for corruption was to destroy the work. The same
+  discard-and-overwrite shape sat in the D2215 format-mismatch branch.
+
+**Fix (one idea: the FBs are the RECORD, the sidecars are an OPTIMISATION).** New `pipeline/stage2_resume.py`
+(pure functions, no writes, no engine): `read_checkpoint` (fail-closed, never raises), `read_sidecar` (a missing
+sidecar is a STATE, not an error) and `reconcile`, which unions the sidecar marks with the cluster ids named by the
+checkpoint's own records — closing B and C structurally, because a cluster with a record on disk is done by
+definition. `gated_ids` is never mutated (a multi-principle cluster can hold one gated row and one FB) and the
+overlap is REPORTED, not resolved. Both legs call it: `pipeline/stage2_extract.py#run_stage2` and
+`pipeline/stage2_singletons.py#process_singletons`. Every reconstruction is NAMED (`🩹 Resume recovered N
+cluster(s) from the checkpoint's own FBs — they will NOT be re-extracted`). The fingerprint check now fires on the
+CHECKPOINT's existence. An unreadable or foreign checkpoint exits 2 with the quarantine command printed and the
+bytes untouched.
+
+**Evidence — `governance/evidence/S2_RESUME_STRESS.md`, 8 trials, 182 s, 12 real convergent clusters, real
+generator subprocess, PASS.** SIGKILL (signal 9, no handler) after a checkpoint beat: run 1 → 3 records / 5 marked
+processed; run 2 → 7 records / 10 marked; resume to completion → 9 records / 12 marked, 0 duplicates, 0 lost
+fb_ids across every cycle. `.segids` deleted → resumed, reconstructed 12 marks from 9 records, re-extracted only
+the 3 clusters that hold no record. `.segids` rolled back 2 marks → `🩹 Resume recovered 2 cluster(s)` and
+`Remaining after resume filter: 0 clusters` (no re-extraction, no duplicate). Torn checkpoint → exit 2, sha
+unchanged. Foreign-corpus checkpoint → exit 2, sha unchanged.
+
+**Found by** asking what a kill in the write-pair window does, then killing it there. **Rail:** the harness is
+`scripts/s2_resume_stress.py` and it exits non-zero on any broken invariant.
+
+## BUG-1452 (MED, FIXED 2026-11-14) — THE FINAL CHECKPOINT WRITE WOULD RAISE THE SHRINK GUARD AT THE FINISH LINE OF A LEGITIMATE RESET
+
+**Symptom.** `_write_checkpoint_jsonl(STAGE2_CHECKPOINT, all_fbs)` at the end of `run_stage2` omitted
+`force_shrink=True` while every incremental beat passed it. A legitimate shrink — `--reset-single-source` DROPS
+the old single-source FBs by design, and near-duplicate pruning drops rows — therefore raised
+`ValueError: SHRINK GUARD` after every cluster had been paid for, killing the run before the summary, the code
+fingerprint and the segids write. The shrink guard exists to stop a PARTIAL STATE being written; an in-memory set
+that has deliberately dropped records is not a partial state, and the beats already treated it that way.
+
+**Fix.** `force_shrink=True` on the final write, with the reason in the code. **Control (measured in the same
+harness):** an undeclared >10% shrink still raises `ValueError`, and the declared one does not (trial
+`shrink-guard`, PASS).
+
+## BUG-1453 (MED, FIXED 2026-11-14) — THE SINGLETON CHECKPOINT CARRIED NO CODE FINGERPRINT, AND THE FINGERPRINT LIST OMITTED THE WRITER
+
+**Symptom.** Two halves of one hole in BUG-614. (i) `config/pipeline_config.yaml#stage2.fingerprint_files` named
+`pipeline/stage2_extract.py` and `pipeline/io_guard.py` — the DRIVER and the IO primitive — but not
+`stage2_engine.py` (which writes the checkpoint), `stage2_schema.py` (which shapes every record) or the new
+`stage2_resume.py`; a fingerprint that excludes the writer fingerprints the wrong thing. (ii) The singleton leg
+wrote no fingerprint at all, so an edit to the singleton builder was invisible to resume while the convergent leg
+refused on exactly that class of change.
+
+**Fix.** `stage2.fingerprint_files` now lists driver + engine + resume + schema + io_guard; a new
+`stage2_singletons.fingerprint_files` block gives that leg its own home (C12), written at its final checkpoint and
+checked on resume; the singleton leg also gained the BUG-1451 ledger and an explicit refusal (exit 2) instead of
+overwriting an unreadable output.
+
+**Consequence to know about:** every fingerprint change invalidates resume for checkpoints written by the older
+list — by design (BUG-614). No live S2 checkpoint exists yet; the probe run ids are probe run ids.

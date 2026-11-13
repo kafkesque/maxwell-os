@@ -727,8 +727,22 @@ stage2:
   relabel_judge_min_content_chars: 2
   relabel_apply_reasoning_off_prefix: true
   relabel_report_dir: governance
+  #: BUG-1453/BUG-614 (2026-11-13): this list named the DRIVER and the IO primitive but not the modules that
+  #: actually WRITE the checkpoint, so editing the writer or the schema did not block a resume — a fingerprint
+  #: that excludes the writer fingerprints the wrong thing. The singleton leg had no block at all (added below).
   fingerprint_files:
     - pipeline/stage2_extract.py
+    - pipeline/stage2_engine.py
+    - pipeline/stage2_resume.py
+    - pipeline/stage2_schema.py
+    - pipeline/io_guard.py
+stage2_singletons:
+  #: BUG-1453 (2026-11-13): the singleton checkpoint carried no code fingerprint, so an edit to the singleton
+  #: builder was invisible to resume while the convergent leg refused on exactly that change. Same mechanism,
+  #: second home, declared here because `stage_code_fingerprint` refuses to fingerprint nothing (C16/C12).
+  fingerprint_files:
+    - pipeline/stage2_singletons.py
+    - pipeline/stage2_schema.py
     - pipeline/io_guard.py
 watchdog:
   interval_secs: 60

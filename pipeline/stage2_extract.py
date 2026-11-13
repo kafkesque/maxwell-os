@@ -62,6 +62,11 @@ from pipeline.content_types import (  # D2323: config-first enum source (C12)
     S2_BODY_FIELDS,  # P2-1: type-specific body fields (BUG-152 follow-up)
 )
 from pipeline.io_guard import load_jsonl, safe_write, safe_write_jsonl
+from pipeline.stage2_resume import (  # BUG-1451: the resume ledger — records are the truth, sidecars add
+    read_checkpoint as _read_checkpoint,
+    read_sidecar as _read_sidecar,
+    reconcile,
+)
 from pipeline.pipeline_paths import (
     CHECKPOINT_DIR,
     GEN_MODEL,
@@ -717,22 +722,36 @@ def run_stage2(
     gated_ids: set[str] = set()  # D2421: cluster IDs gated by is_summary (reprocessable)
     segids_file: str = str(STAGE2_CHECKPOINT) + ".segids"
     gated_ids_file: str = str(STAGE2_CHECKPOINT) + ".gated_ids"
-    if STAGE2_CHECKPOINT.exists() and os.path.exists(segids_file):
+    # BUG-1451 (C16): the FBs are the RECORD and the sidecars are an OPTIMISATION. Every branch below is
+    # keyed on the CHECKPOINT's existence, never on a sidecar's: the code-fingerprint rail used to sit behind
+    # `and os.path.exists(segids_file)`, so losing an optimisation file disabled the BUG-614 protection, and a
+    # resume with no `.segids` silently re-extracted the entire corpus with the FBs unread on disk.
+    if STAGE2_CHECKPOINT.exists():
         # BUG-614: refuse to resume a checkpoint produced by a different code version.
         check_stage_code_fingerprint(STAGE2_CHECKPOINT, "stage2")
+        # BUG-1451 D: an UNREADABLE checkpoint is not an ABSENT one. The old path warned and started fresh,
+        # and the first incremental beat then rewrote this very file with force_shrink=True — the documented
+        # recovery for corruption was to destroy it. REFUSE instead: a human moves the file aside.
+        prior_fbs, read_status = _read_checkpoint(STAGE2_CHECKPOINT)
+        if read_status not in ("ok", "absent"):
+            print(f"\n❌ REFUSING TO START: the S2 checkpoint exists but cannot be read ({read_status}).",
+                  file=sys.stderr)
+            print(f"   Path: {STAGE2_CHECKPOINT}", file=sys.stderr)
+            print("   Starting fresh here would OVERWRITE it on the first checkpoint beat (force_shrink=True), "
+                  "so prior work would be destroyed, not resumed. Move it aside and re-run:", file=sys.stderr)
+            print(f'     mv "{STAGE2_CHECKPOINT}" "{STAGE2_CHECKPOINT}.quarantine-$(date +%Y%m%dT%H%M%S)"',
+                  file=sys.stderr)
+            sys.exit(2)
         try:
-            # D2332: fail-closed JSONL read — a pretty-printed/multi-line checkpoint
-            # must raise (caught below → fresh start), never silently subset-parse.
-            all_fbs.extend(load_jsonl(STAGE2_CHECKPOINT, context="S2 checkpoint"))
-            with open(segids_file, encoding='utf-8') as f:
-                processed_ids = set(json.load(f))
-            # D2421: load gated cluster IDs (is_summary-gated) for optional re-processing.
-            if os.path.exists(gated_ids_file):
-                try:
-                    with open(gated_ids_file, encoding='utf-8') as f:
-                        gated_ids = set(json.load(f))
-                except Exception:
-                    gated_ids = set()
+            all_fbs.extend(prior_fbs)
+            # The sidecars may only ADD to what the records prove (BUG-1451 B/C); a missing or unreadable
+            # one is a reported state, never an error and never a reason to discard a record.
+            processed_ids, segids_status = _read_sidecar(segids_file)
+            gated_ids, _gated_status = _read_sidecar(gated_ids_file)
+            resume_reading = reconcile(all_fbs, processed_ids, gated_ids, segids_status=segids_status)
+            processed_ids = resume_reading.processed_ids
+            for _line in resume_reading.report():
+                print(_line)
             if reprocess_gated and gated_ids:
                 processed_ids -= gated_ids
                 print(f"   ♻️  Reprocessing {len(gated_ids)} previously-gated clusters (--reprocess-gated)")
@@ -760,10 +779,22 @@ def run_stage2(
             # be misread as a format mismatch (that would discard the preserved convergent FBs).
             all_cids: set[str] = {c.get("cluster_id", "") for c in (convergent + single_source)}
             if processed_ids and not (processed_ids & all_cids):
-                print(f"   ⚠️  Resume segids format mismatch — {len(processed_ids)} old IDs, 0 overlap with {len(all_cids)} corpus clusters")
-                print("   ⚠️  Starting fresh — all clusters will be processed")
-                processed_ids = set()
-                all_fbs = []  # D2317: discard stale FBs from a different run's checkpoint
+                # BUG-1451 D: this used to DISCARD the checkpoint's FBs and start fresh — i.e. it resolved
+                # "this checkpoint belongs to another corpus" by deleting the only copy of the work. The
+                # detection is right and stays; the resolution is a human's, because the file may be the only
+                # surviving record of a 60-hour run (and `os.replace` on the first beat would end it).
+                print(f"\n❌ REFUSING TO START: the S2 checkpoint does not belong to this corpus "
+                      f"({len(processed_ids)} recorded cluster ID(s), 0 overlap with {len(all_cids)} corpus "
+                      f"cluster(s)).", file=sys.stderr)
+                print(f"   Path: {STAGE2_CHECKPOINT}", file=sys.stderr)
+                print("   Nothing was discarded. If this checkpoint is a different run's, move it aside and",
+                      file=sys.stderr)
+                print("   re-run (its FBs are the only copy of that run's work); if it is THIS run's, the", file=sys.stderr)
+                print("   cluster-ID format changed and the checkpoint must be regenerated from S1.5.", file=sys.stderr)
+                print(f'     mv "{STAGE2_CHECKPOINT}" "{STAGE2_CHECKPOINT}.quarantine-$(date +%Y%m%dT%H%M%S)"',
+                      file=sys.stderr)
+                print(f'     mv "{segids_file}" "{segids_file}.quarantine" 2>/dev/null || true', file=sys.stderr)
+                sys.exit(2)
             else:
                 print(f"   📋 Resuming: {len(processed_ids)} clusters processed → {len(all_fbs)} FBs")
                 # D2215: CRITICAL — filter targets BEFORE submitting to executor.
@@ -790,14 +821,22 @@ def run_stage2(
                         if lsh is not None:
                             lsh.insert(_sig, _mh)
         except Exception as e:
-            # D2177 (C16): Don't silently discard all prior work on resume failure.
-            # Log the error and start fresh — but the operator must know.
+            # BUG-1451 D (C16): this handler used to DISCARD `all_fbs` and "start fresh" — and the first
+            # incremental beat then overwrote the checkpoint it had just failed to interpret. A resume that
+            # cannot read its own state is a question for a human, not an invitation to re-spend 60 hours:
+            # the records are on disk and stay there.
             import traceback
-            print(f"   ⚠️  Resume checkpoint corrupted ({type(e).__name__}: {e})")
-            print("   ⚠️  Starting fresh — prior progress discarded")
-            print(f"   ⚠️  Traceback: {traceback.format_exc()[-300:]}")
-            all_fbs = []
-            processed_ids = set()
+            print(f"\n❌ REFUSING TO START: the S2 resume state could not be interpreted "
+                  f"({type(e).__name__}: {e})", file=sys.stderr)
+            print(f"   Path: {STAGE2_CHECKPOINT}", file=sys.stderr)
+            print("   Nothing was discarded and nothing was overwritten. Inspect the traceback below; the",
+                  file=sys.stderr)
+            print("   checkpoint's records are intact and can be restarted from by moving the sidecars aside:",
+                  file=sys.stderr)
+            print(f'     mv "{segids_file}" "{segids_file}.quarantine"  # if the sidecars are the problem',
+                  file=sys.stderr)
+            print(f"   Traceback: {traceback.format_exc()[-400:]}", file=sys.stderr)
+            sys.exit(2)
 
     # ── Worker: process one cluster (D2148: tiered + parallel) ──────────
     def _process_cluster(cluster: dict) -> list[dict]:
@@ -1233,7 +1272,11 @@ def run_stage2(
                 _write_verified_json(gated_ids_file, list(gated_ids))
 
     # Write final checkpoint (BUG-106: self-verifying JSONL)
-    _write_checkpoint_jsonl(STAGE2_CHECKPOINT, all_fbs)
+    # BUG-1452: force_shrink, exactly as the incremental beats already do. A legitimate shrink is NOT a
+    # partial state: --reset-single-source DROPS the old single-source FBs by design and near-dup pruning
+    # drops rows. Without this the shrink guard raised AT THE FINISH LINE of a 60-hour run — after every
+    # cluster had been paid for — leaving the summary, the code fingerprint and the segids write unexecuted.
+    _write_checkpoint_jsonl(STAGE2_CHECKPOINT, all_fbs, force_shrink=True)
     write_stage_code_fingerprint(STAGE2_CHECKPOINT, "stage2")  # BUG-614: bind checkpoint to producing code
     # D2421: final atomic write of gated IDs (the incremental write fires only every 5 clusters).
     # BUG-156: final segids write, for the same reason — the trailing <5 clusters were checkpointed but never

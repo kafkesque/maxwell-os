@@ -507,13 +507,15 @@ def select_primary_source(
     if len(books) == 1:
         return {"book": books[0], "reason": "single source"}
 
-    cache = load_metadata_cache()
     best_book = books[0]
     best_year: int | None = None
 
     for b in books:
-        meta = cache.get(b) or {}
-        y = (meta.get("year") or "").strip()
+        # Resolve through the ONE resolver (raw key → named → sanitized → normalised fuzzy) so a
+        # caller passing an already-sanitised/renamed book STILL finds its year. A raw
+        # `cache.get(b)` here silently lost the year for any sanitised input (BUG-1435 follow-up;
+        # stage2_schema also calls this with display-form source_books).
+        y = (resolve_book_metadata(b).get("year") or "").strip()
         try:
             y_int = int(y)
         except (TypeError, ValueError):
@@ -628,22 +630,29 @@ def materialize_source_projections(source_ids: Iterable[str]) -> dict[str, objec
             unresolved.append(sid)
             continue
         seen.add(sid)
-        ordered.append(sanitize_source_book(book))
+        ordered.append(book)  # RAW cache key; sanitised only at DISPLAY, never before the lookup
     ordered.sort()
+    # BUG-1435 follow-up (D-2646 one-home / C16): the METADATA LOOKUP must use the RAW resolved
+    # filename (the book_metadata.jsonl cache key). The first cut sanitised `ordered` BEFORE the
+    # lookup, but sanitising strips year-bearing filename text ("-- Network Notebooks, 2011 -- …",
+    # "-- <32-hex>", "-- Anna's Archive"), so `cache.get(sanitized)` MISSES and the publication year
+    # is silently lost — MEASURED on a real row: primary_source regressed from
+    # 'earliest publication year (2011)' to 'no year metadata; first source'. Sanitise ONLY the
+    # DISPLAYED book string; look author/title/YEAR up on the raw key.
     source_authors: list[dict[str, str]] = []
     for book in ordered:
-        meta: dict[str, str] = resolve_book_metadata(book)
+        meta: dict[str, str] = resolve_book_metadata(book)  # RAW key -> year preserved
         source_authors.append({
-            "book": book,
+            "book": sanitize_source_book(book),  # DISPLAY only
             "author": meta.get("author", ""),
             "title": meta.get("title", ""),
             "year": meta.get("year", ""),
         })
-    primary_source: dict[str, str] = select_primary_source(ordered, None)
+    primary_source: dict[str, str] = select_primary_source(ordered, None)  # RAW keys -> year found
     prim: str = primary_source.get("book", ordered[0] if ordered else "Unknown Source")
-    primary_source["book"] = sanitize_source_book(prim)
+    primary_source["book"] = sanitize_source_book(prim)  # DISPLAY only
     return {
-        "source_books": ordered,
+        "source_books": [sanitize_source_book(b) for b in ordered],  # DISPLAY only
         "source_authors": source_authors,
         "citation": build_union_citation(source_authors),
         "primary_source": primary_source,

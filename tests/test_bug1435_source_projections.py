@@ -58,7 +58,9 @@ CREATE TABLE fbs (
 
 def _pick_two_sources() -> list[tuple[str, str]]:
     """Two distinct real (source_id, source_book) pairs from the metadata cache."""
-    idx = build_source_id_index()
+    # force=True: do not depend on a module-global cache another test may have poisoned
+    # (a force-reload while METADATA_PATH is monkeypatched leaves an empty cached dict).
+    idx = build_source_id_index(force=True)
     items = sorted(idx.items())
     chosen: list[tuple[str, str]] = []
     for sid, book in items:
@@ -171,3 +173,38 @@ def test_accumulator_materialises_projections_and_is_idempotent(tmp_path: Path, 
         )
 
     conn.close()
+
+
+def test_materialize_preserves_year_when_sanitisation_renames() -> None:
+    """BUG-1435 follow-up control: a source whose RAW filename carries the publication year but
+    whose SANITISED display name no longer does must STILL resolve its year through materialize.
+
+    The first cut sanitised the book name BEFORE the metadata lookup, so on exactly these rows the
+    year was silently lost and `primary_source` regressed from 'earliest publication year (YYYY)' to
+    'no year metadata; first source' (MEASURED: 157 real cache rows). This control FAILS on that cut
+    and passes on the raw-key lookup — it is the guard the original control lacked (that one asserted
+    author COUNTS but never the year, so the regression was invisible).
+    """
+    idx = build_source_id_index(force=True)
+    chosen: tuple[str, str, str] | None = None
+    for sid, raw in sorted(idx.items()):
+        san = sanitize_source_book(raw)
+        if san == raw:
+            continue
+        y_raw = resolve_book_metadata(raw).get("year", "")
+        y_san = resolve_book_metadata(san).get("year", "")
+        # A real row where sanitising DROPS the year — the exact defect surface.
+        if y_raw and y_san != y_raw:
+            chosen = (sid, raw, y_raw)
+            break
+    assert chosen is not None, "need a real source whose sanitised name drops the year-bearing text"
+
+    sid, raw, year = chosen
+    from pipeline.book_metadata import materialize_source_projections
+
+    proj = materialize_source_projections([sid])
+    sa = proj["source_authors"][0]
+    assert sa["book"] == sanitize_source_book(raw), "display must still be sanitised"
+    assert sa["year"] == year, (
+        f"year lost through materialisation: {sa['year']!r} != {year!r} for {raw!r}"
+    )

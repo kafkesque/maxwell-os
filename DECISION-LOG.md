@@ -13506,3 +13506,28 @@ fix is **coverage** (extend `closed_menu_v5` + `menu_merge_map` for the design/b
 
 **Route:** (i) annotate the depth floor as advisory with the measured panel alpha; (ii) make out-of-enum depth
 loud; (iii) discipline coverage above depth; (iv) revisit depth only when the discipline rate is under threshold.
+### D-3461 (2026-11-13) — S2 HAD NO QUALITY GATE AT ALL — THE INCUMBENT'S OWN SCORECARD IS NOW THE BAR, AND pass^k IS THE RELIABILITY INSTRUMENT
+
+**The hole.** Every quality instrument here judges S2 by its **downstream** effects; none judges the bytes S2
+writes. That is why D-3459 could only *refuse* an S2 model change — there was no falsifiable bar to clear.
+
+**What is declared.** `config/s2_quality_gate.yaml` (yield, identity, content-type shape, convergence, field
+completeness, provenance, R14 stamp, and `pass_k_min: 1.0`), read by `scripts/s2_quality_gate.py` with
+7 known-answer controls. Bars are anchored to the **measured** shape of the last full generation, not to a wish.
+
+**pass^k is imported, not invented.** τ-bench (arXiv:2406.12045, fetched 2026-11-13) declares it because "even
+state-of-the-art function calling agents … are quite inconsistent (pass^8 <25% in retail)". This box had produced
+the same signal without a name — serial 2/2 identical, width 3 **0/6** (D-3459) — and every κ gate in the repo
+rests on an unmeasured reproducibility assumption.
+
+**The gate caught its own author on the first live run.** `required_field_share 0.9708` vs 0.995 looked like a
+data defect; it was the **bar**, not the data: a 20-char floor applied to `name`, where 245 records carry a short
+name only ("Osmosis", "Red Queen Effect"). Split into `required_present` + `required_prose` → the incumbent reads
+**1.0000**. A bar is measured against the artifact before it is declared.
+
+**First reading (8,401 records).** principle 0.864 · convergent 0.314 · duplicates 0.0000 · stamp 1.0000 ·
+**one** bar missed: `parse_error_rate 0.0001 > 0.0` — the torn line of **BUG-1436**, and nothing else.
+
+**What it does not say.** It does not certify S2 as *good*; it makes S2 *measurable*, so a change has something
+to lose. MTP must still clear these bars **and** pass^k ≥ 1.0 on the same clusters. It does not close BUG-1436 —
+it makes the loss countable (1 line of 8,402).

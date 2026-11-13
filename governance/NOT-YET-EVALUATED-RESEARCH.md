@@ -2796,3 +2796,154 @@ one fetch of a ~6.8 GB MLX 4-bit through the acquisition lane (`config/acquisiti
 201.2 GB free here), one r5_review run on the IDENTIFIED fixture, and one `served_ctx` declaration. No standing
 residency cost: a reviewer is loaded instead of the incumbent, not beside it. The comparison it would have to win is
 against the incumbent's measured 0.9167 accuracy / 0.0000 false_approve, not against the 0.7083 this row quoted.
+
+
+---
+
+# 2026-11-13 — TEN LINKED TALKS, TRANSCRIBED AND READ IN FULL (10/10, temp/yt/transcripts/)
+
+**PROVENANCE OF THIS SECTION.** The transcripts were captured with the **YouTube Transcript
+extension** (`mcp-youtube-transcript`, id `youtubetranscript`, declared in
+`~/.config/goose/config.yaml`) — not by downloading video and not by a browser. 169 KB across the
+ten. Every quotation below is verbatim from those files. Peer-reviewed anchors were fetched and
+confirmed on 2026-11-13 (arXiv abstract pages and the GitHub repo), so they are citations, not
+recollections.
+
+**WHAT THE TEN ARE, HONESTLY.** Six are evaluation talks (AyzLIRBuUN8, 0cBJ4X1LS1A, GatM9XV0gOw,
+ZwtjpqEqdXo, 31GUkCBD-Uc, wIPr9GmLRaQ); one is model/skill co-evolution (fYrN5z8TTfQ); one is a
+supply-chain threat model (YwonyNc8C5E); one is a 2-minute graph-DB demo (FeAysJe6FGA); and
+**u5smHqCKYNQ is a Java `ThreadPoolExecutor` tutorial**, not an agentic talk — recorded here so
+nobody re-derives that.
+
+---
+
+## ADOPTED — 2026-11-13
+
+### R-16 · pass^k as the reliability metric · ADOPTED SAME DAY
+**Source.** τ-bench, arXiv:**2406.12045** (verified 2026-11-13): "We also propose a new metric
+(pass^k) to evaluate the reliability of agent behavior over multiple trials … even
+state-of-the-art function calling agents (like gpt-4o) … are quite inconsistent (pass^8 <25% in
+retail)."
+**Why this box needs it.** Maxwell OS had **no pass^k anywhere**, and the width sweep produced
+exactly this signal without a name for it: serial 2/2 byte-identical, width 3 **0/6**. A single-shot
+κ is a pass^1 that cannot see instability.
+**Where it landed.** `scripts/s2_quality_gate.py` + `config/s2_quality_gate.yaml#pass_k`
+(`--checkpoint` repeated k times → `pass_k` = fraction of clusters whose ontology-bearing projection
+is identical in ALL k runs; a cluster missing from a run counts AGAINST, never as an exclusion).
+**First live reading.** 8,401-record incumbent, twice: `pass^k = 1.0` (instrument works; not a
+determinism claim until two INDEPENDENT runs exist).
+
+### R-17 · deterministic scorer before judge · ADOPTED (already our direction, now sourced)
+**Source.** Google, 0cBJ4X1LS1A: "we try and use deterministic scores wherever possible. We really
+don't want results to change just because the underlying model grading the evaluations changed."
+**Where it already lives.** D-2767/D-2782 (κ vs owner gold), BUG-260, BUG-1439/D-3460. This quote is
+the external statement of the rule those decisions fought over — cite it instead of re-arguing it.
+
+### R-22 · model-artifact and tool-surface hardening · ADOPTED AS A TASK (no download)
+**Source.** YwonyNc8C5E: "The scanner fails because the malware is the logic. The malware is not the
+syntax." Three named mechanisms — WASM tokenizer payloads inside **GGUF** files, **MCP chaining**
+(benign tools composed into an exfiltration path), and **unified-memory VRAM scraping** on Apple
+Silicon.
+**Maxwell exposure, checked against this repo's shape.** oMLX is **MLX/safetensors, not GGUF**, so
+the tokenizer-exec path is not directly available — say so rather than inflate it. What IS true:
+`.env` sits **inside the agent's working directory**; the shell tool has network; weights come from
+third-party `mlx-community` repos; the engine is already loopback-only (`127.0.0.1:11435`) ✓.
+**Proposed five (the talk's own playbook):** loopback only ✓ · update the runner · **official weights
+only** · **secrets out of the agent working dir** · **split powers so the command-runner has no
+network**. Not yet implemented; it is a 1-hour task, and it is the only row here that can lose data.
+
+---
+
+## REGISTERED — candidates, not adopted
+
+### R-18 · EvalBench (Google, open source) · P2 · REGISTER
+`github.com/GoogleCloudPlatform/evalbench` (verified 2026-11-13: "a framework for evaluating AI
+agents … runs real agents"). The talk's own artifact, and the only one of the ten that shipped code.
+**Why not adopt now:** it grades **tool-call trajectories and user simulation** (CUJ turns, reset to a
+clean stage). S2/S4 emit JSONL, not trajectories — there is nothing for it to drive yet. **Trigger to
+revisit:** the day any Maxwell stage is graded on tool paths (the agent layer), not on output bytes.
+
+### R-19 · NVIDIA nat eval / NeMo evaluator · P2 · REGISTER
+ZwtjpqEqdXo. Concrete properties worth copying if the instrument grows: **`reps`** (repeat a run to
+see variation — the same idea as pass^k, as a flag) and **custom evaluators by decorator** returning
+`(score, reasoning)`, plus **17 built-in benchmarks behind one registry**.
+**Why not adopt now:** it is a benchmark *runner* around an LLM judge; our gate is deterministic and
+cheap, and the judge is the last resort, not the first.
+
+### R-20 · Omnigraph · P3 · REGISTER (validates an OPEN item)
+FeAysJe6FGA: "When an agent gets a field wrong, the write is refused. Nothing changes and the error
+tells the agent what to fix." Ontology as a typed schema, per-agent branches, PR-style review/merge,
+commits, hybrid keyword+vector+graph query, open format on your own bucket.
+**Why it matters here:** that is exactly the D-3460(a) guard implemented on 2026-11-13 (refuse the
+write, name the field), and it is the intent of the **still-OPEN pySHACL wiring (D-2816/BUG-641)** —
+`config/taxonomy_shacl.ttl` exists and no writer validates against it. **Why not adopt:** replacing
+S6's SQLite+Parquet+sqlite-vec store is a migration, and the demo carries no numbers ("a hundred
+agents", no benchmark). The transferable idea costs nothing; the migration does not.
+
+### R-24 · Skill-Duet / on-policy distillation · WATCH · lane stays closed
+fYrN5z8TTfQ, and its peer-reviewed form arXiv:**2306.13649** "On-Policy Distillation of Language
+Models: Learning from Self-Generated Mistakes" (verified 2026-11-13).
+**The measured finding worth keeping:** static skills DECAY — "by the end of the training having those
+same tips on the prompt here in your context window … actually made the model perform worse than
+having no tips, no skills at all." Reported table: vanilla 37 / GRPO 86 / Seed 96 / Skill-Duet 98.5.
+**Why the lane stays closed:** it needs an RL loop, an external 27B analyzer, 8 trajectories/task and
+training compute — none of which this box has. **The one cheap thing to steal:** **skill retirement**
+and **skill ablation**. Google's version is explicit (0cBJ4X1LS1A): "same model, same user journeys,
+same harness, once with skill on and once without, compare goal completion rate and token cost." No
+Maxwell skill has ever been ablated; a skill that cannot show a delta in tokens or goal completion is
+prose we pay for on every turn.
+
+### R-21 · closed-loop auto-tuning · REFUSED
+31GUkCBD-Uc ("no human in the loop"; auto-tuning against human-labelled golden data; guardrail metric
+**recall** — "we don't want any bad image to slip through"). Refused for a measured reason, not a
+temperamental one: the loop is only as good as its golden set, and the depth panel's own human α is
+**0.408** (146 units, below the 0.667 reporting floor, BUG-1439). **Auto-tuning against a golden set
+our own raters cannot agree on would automate disagreement.** The grading RULE is adopted instead:
+for a coverage axis, the guardrail is **recall**, not precision — D-3460(c) already ranks discipline
+coverage above depth for the same reason.
+
+### R-23 · "harness vs skill" as a binary · REFUSED, replaced
+wIPr9GmLRaQ is the load-bearing talk and it refuses my earlier framing: "the distinction between
+these two things is like unhelpful. In fact, I think the word harness is like starting to lose its
+value as something that means anything precise." The axis it actually argues is **bounded capability
++ its own eval**, with the blast-radius argument ("It will just say: No, I can't do that. I literally
+don't have the tools to do that" vs a skill agent shutting down production "as a preventive measure")
+and the evaluability argument ("You can eval that exact business process so much easier").
+**Adopted as the repo's rule:** anything that WRITES ONTOLOGY is a harness (declared inputs, fixed
+tool surface, output schema, deterministic checker, receipt); a skill is prose guidance and has no
+failure surface. **Two of its claims are adopted as warnings, not plans:** its historic analogy —
+"for about 30 years after the induction motor, we just kept doing the same thing … that's very much
+like upgrading the model in the middle of all your skills" — is a description of what a model swap
+without a quality gate IS; and its governance answer ("you should have your own evals, non-public
+benchmarks … you actually shouldn't care about the upgrade until the model's deprecated") is
+D-2767/D-2782 already in force.
+**Evidentiary weight, stated so it is not over-read:** it is a vendor talk with "forward-looking
+statements", a spec that does not exist yet, and **no falsifiable numbers**. It is cited for its
+*arguments*, never as evidence that a design works.
+
+### R-25 · ThreadPoolExecutor semantics · NOTE (and one open question)
+u5smHqCKYNQ: core pool → bounded queue → max pool → **RejectedExecutionHandler** (AbortPolicy
+default; CallerRunsPolicy available); `newFixedThreadPool` uses an **unbounded** `LinkedBlockingQueue`
+(so max pool "never came into the picture").
+**Why it is here:** S2 runs `ThreadPoolExecutor(max_workers=1)` (D-3459) and BUG-224 is a WEDGE class.
+An unbounded submission path with no rejection policy is exactly the shape that turns backpressure
+into a hang. **Status: unverified hypothesis.** The check is one read of `pipeline/stage2_extract.py`
+around line 1051 (bounded queue? rejection handler? backpressure?) and it is queued, not claimed.
+
+---
+
+## THE PEER-REVIEWED ANCHOR THIS SECTION ADDS (all fetched 2026-11-13)
+
+| # | work | why it is cited here |
+|---|------|---------------------|
+| 1 | **τ-bench**, arXiv:2406.12045 | pass^k — the metric R-16 adopts; the measured "pass^8 <25% in retail" |
+| 2 | **Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena**, arXiv:2306.05685 | the judge is a measuring instrument with known biases (position, verbosity); it is why a judge-derived κ must be calibrated against human labels (BUG-260/BUG-1439) before it gates anything |
+| 3 | **On-Policy Distillation of Language Models**, arXiv:2306.13649 | the correct name for the fYrN5z8TTfQ lane; the reason "distil the teacher" is a later step, not a fix |
+| 4 | **GoogleCloudPlatform/evalbench** (GitHub) | the only shipped artifact among the ten talks; R-18's trigger |
+
+## WHAT THIS SECTION DOES NOT CLAIM
+No new model was downloaded and none is proposed: the ten talks contain **zero** evidence about which
+local model classifies better, and the box-measured physics (throughput ≤ memory-bandwidth ÷
+model-bytes; only ~3B-active MoE 4-bit is competitive) is unchanged. There is also no claim that any
+of these techniques improves S4 classification quality — that question has exactly one instrument in
+this repository (D-2767/D-2782 κ vs owner gold), and it is not in any of these videos.

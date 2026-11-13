@@ -1,0 +1,70 @@
+# config/s2_quality_gate.yaml — the DECLARED bars for the S2 output gate (D-3461).
+#
+# WHY THIS FILE EXISTS. S2 has shipped generations with NO quality gate at all: every
+# measurement in this repository judges S2 by its DOWNSTREAM effects (S4 label counts, S5
+# verdicts), never by its own output. That means an S2 model change (MTP, a wider wave, a new
+# quant) can only be argued, never measured — and it is the reason D-3459 refused an S2 model
+# change outright. This file declares the bars that make such a change falsifiable.
+#
+# WHAT THE BARS ARE ANCHORED TO. Two sources, and neither is a preference:
+#   1. the MEASURED shape of the last full generation (knowledge pipeline/stage2_extract/t11,
+#      8,401 records: principle 86.4%, convergent 31.4%, route FB 100%). A bar set far from the
+#      measured shape would refuse the incumbent itself, which is the BUG-260 shape (a number
+#      read against the wrong thing) arriving through a new door.
+#   2. τ-bench (arXiv:2406.12045), which declares pass^k — the fraction of tasks that succeed in
+#      ALL k trials — as the reliability metric, on the measured ground that "even state-of-the-art
+#      function calling agents … are quite inconsistent (pass^8 <25% in retail)". A single-shot
+#      pass says nothing about reliability. Maxwell OS has never had pass^k anywhere.
+#
+# HOW TO CHANGE A BAR. A bar moves only against a NEW measurement (D-2644/D-3023: raising a pin
+# is a decision, not an edit). Never lower a bar to make a run pass.
+
+schema_version: "1.0"
+decision: D-3461
+stage: stage2_extract
+
+#: The k in pass^k. k=2 is the MINIMUM that can see instability at all (one repeat cannot
+#: disagree with itself); k=3 is the smallest k that separates "occasionally different" from
+#: "systematically different". Default 2 because S2's unit cost is ~25 s/cluster.
+pass_k: 2
+
+bars:
+  #: A torn line is a silent data loss (BUG-1436). The S2 writer must not lose a record.
+  parse_error_rate_max: 0.0
+  #: Identity must be fixed at S2 (D2350/D-3456). Two records may never share an fb_id; a
+  #: cross-cluster duplicate is a duplicate, not a convergent principle (BUG-615).
+  duplicate_rate_max: 0.001
+  #: The knowledge-bearing class. A generation that drifts toward process instances is not
+  #: producing the ontology the mission needs, so the incumbent's own shape is the floor with
+  #: headroom: measured 0.864, bar 0.80.
+  principle_share_min: 0.80
+  #: Convergence is the whole point of cluster-before-extract (D2120/D2198). Measured 0.314.
+  #: The bar is a collapse floor, not a target: below a fifth, convergence is not happening.
+  convergence_share_min: 0.20
+  #: The opposite failure: mass promotion to "convergent" without independent sources inflates
+  #: every downstream confidence reading.
+  convergence_share_max: 0.75
+  #: Every FB must carry its five semantic fields (name/definition/mechanism/boundary/consequence).
+  required_field_share_min: 0.995
+  min_text_chars: 20
+  #: Provenance (R14): a record with no segment provenance cannot be verified or joined later.
+  provenance_share_min: 0.99
+  stamp_share_min: 1.0
+  #: pass^k — the fraction of clusters whose ontology-bearing projection is IDENTICAL in all k
+  #: runs. 1.0 because batching width 1 was adopted on exactly this property (D-3459): a run that
+  #: cannot reproduce its own labels makes every κ gate un-remeasurable.
+  pass_k_min: 1.0
+
+fields:
+  #: MEASURED CORRECTION 2026-11-13 on the 8,401-record incumbent: a 20-char floor applied to
+  #: `name` refused 245 records whose ONLY short field was the name ("Osmosis", "Red Queen
+  #: Effect", "Feedback Lag"), i.e. it refused the incumbent itself. A name is a LABEL and may be
+  #: short; the four prose fields are the ones a floor belongs on. Two lists, not one.
+  required_present: [name, definition, mechanism, boundary, consequence]
+  required_prose: [definition, mechanism, boundary, consequence]
+  #: The projection that must be byte-identical across k runs. Deliberately EXCLUDES free-text
+  #: prose that is allowed to rephrase (elaboration, application) and INCLUDES every field whose
+  #: value is consumed as an ontology label downstream.
+  drift_projection: [content_type, is_convergent, name, definition, mechanism]
+  provenance: [source_segments, citation]
+  stamp: [schema_version, gen_model, pipeline_commit]

@@ -38031,3 +38031,110 @@ decisions:
     pipeline/stage4_merged_call.py. Discipline abstention 26.9% against the 15% action threshold: BUG-629.
 
     '
+- id: D-3461
+  date: '2026-11-13'
+  state: ACTIVE
+  category: S2 HAD NO QUALITY GATE AT ALL - THE INCUMBENT'S OWN SCORECARD IS NOW THE BAR, AND pass^k IS THE RELIABILITY INSTRUMENT
+  title: S2 HAD NO QUALITY GATE AT ALL - THE INCUMBENT'S OWN SCORECARD IS NOW THE BAR, AND pass^k IS THE RELIABILITY INSTRUMENT
+  bugs:
+  - BUG-1436
+  does_not_supersede:
+  - D-3457
+  related:
+  - D-3459
+  - D-3460
+  - D-3456
+  - D-2767
+  - D-2782
+  - D-3457
+  files:
+  - config/s2_quality_gate.yaml
+  - scripts/s2_quality_gate.py
+  - governance/NOT-YET-EVALUATED-RESEARCH.md
+  decision: 'THE HOLE. Every quality instrument in this repository judges S2 by its DOWNSTREAM effects - S4 label
+
+    counts, S5 verdicts, D-2767/D-2782 kappa on S4 classification - and NONE judges the bytes S2 writes.
+
+    That is why D-3459 could only REFUSE an S2 model change ("no S2 model change without an S2-quality
+
+    harness"): there was no falsifiable bar to clear, so a swap could be argued but never measured. The
+
+    asymmetry is structural: S4 has a declared gate (kappa vs owner gold), S2 has none.
+
+    RULING 1 - THE BARS ARE ANCHORED TO THE INCUMBENT, NOT TO A WISH. config/s2_quality_gate.yaml declares
+
+    yield/identity/content-type/convergence/field/provenance/stamp bars, each anchored to the MEASURED shape
+
+    of the last full generation (8,401 records: principle 0.864, convergent 0.314, route FB 1.000). A bar set
+
+    far from the measured shape would refuse the incumbent itself, which is the BUG-260 shape arriving through
+
+    a new door.
+
+    RULING 2 - pass^k IS THE RELIABILITY INSTRUMENT, AND IT IS ADOPTED FROM OUTSIDE. tau-bench (arXiv:2406.12045,
+
+    verified 2026-11-13) declares pass^k - the fraction of tasks that succeed in ALL k trials - because
+
+    "even state-of-the-art function calling agents ... are quite inconsistent (pass^8 <25% in retail)". This box
+
+    had produced the same signal without a name: serial 2/2 byte-identical, width 3 0/6 (D-3459). A single-shot
+
+    kappa is a pass^1 and cannot see instability, so every kappa gate in the repository rests on an unmeasured
+
+    reproducibility assumption. scripts/s2_quality_gate.py computes pass_k across k checkpoints of the SAME input
+
+    over the ontology-bearing projection (content_type, is_convergent, name, definition, mechanism), and a cluster
+
+    MISSING from one run counts AGAINST it - a label that sometimes fails to exist is not reproducible (the
+
+    BUG-632 lesson at a new address).
+
+    RULING 3 - THE GATE CAUGHT ITS OWN AUTHOR ON THE FIRST LIVE RUN, AND THAT IS THE POINT. The first run over
+
+    the 8,401-record incumbent read required_field_share 0.9708 against a declared 0.995. The cause was the GATE,
+
+    not the data: a 20-character floor was being applied to `name`, and 245 records carry a short NAME only
+
+    ("Osmosis", "Red Queen Effect"). A name is a LABEL and may be short; the floor belongs on the four prose
+
+    fields. Split into required_present + required_prose, the incumbent reads 1.0000. A bar is measured against
+
+    the artifact before it is declared, never after.
+
+    THE FIRST READING, AND WHAT IT LEAVES OPEN. On the same 8,401 records: principle 0.864, convergent 0.314,
+
+    duplicates 0.0000, stamp 1.0000, and exactly ONE bar missed - parse_error_rate 0.0001 > 0.0, which is the
+
+    torn line of BUG-1436 and nothing else. So the incumbent PASSES its own gate except for a known data-loss
+
+    defect, and the gate''s first act is to name that defect rather than to bless the run.
+
+    WHAT THIS DOES NOT SAY. It does not certify S2''s output as good: it says S2''s output is now MEASURED, at the
+
+    shape it already had, so that a change has something to lose. It does not license a model change - MTP must
+
+    still clear these bars AND pass^k >= 1.0 on the same clusters, and the bars are a floor, not a target.
+
+    It also does not close BUG-1436: it makes the loss countable (1 of 8,402 lines).
+
+    '
+  verification: 'python3 scripts/s2_quality_gate.py --selftest                                    # 7 known-answer controls
+
+    python3 scripts/s2_quality_gate.py --checkpoint ''knowledge pipeline/stage2_extract/t11/checkpoint.jsonl''
+
+    python3 scripts/s2_quality_gate.py --checkpoint X --checkpoint X                 # pass^k on identical input = 1.0
+
+    python3 -m ruff check scripts/s2_quality_gate.py                                 # clean
+
+    '
+  measured: 'Live reading 2026-11-13 over the 8,401-record incumbent (knowledge pipeline/stage2_extract/t11):
+
+    n=8401  principle=0.864  convergent=0.314  required=1.0000  stamp=1.0000  duplicates=0.0000
+
+    unparsed=1 (BUG-1436 torn line)  pass^k=1.0 on the same file read twice  -> 1 bar missed, parse_error_rate.
+
+    Pre-fix reading of the same run: required=0.9708, and the 245 short records were 206 principle / 17
+
+    process_template / 11 tool_instruction / 11 process_instance, every one of them short in `name` ONLY.
+
+    '

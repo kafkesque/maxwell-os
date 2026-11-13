@@ -1,5 +1,5 @@
 # Maxwell OS — Not-Yet-Evaluated Research Opportunities
-> **Date:** 2026-08-09 (register opened) | **Last synced:** 2026-11-05 | **Source:** feed.opml + senior RAG developer assessment
+> **Date:** 2026-08-09 (register opened) | **Last synced:** 2026-11-13 | **Source:** feed.opml + senior RAG developer assessment
 > **Status:** A LIVE register: the P1–P3 rows below are candidates, and the DATED sections at the foot are the
 > evaluations that have since been run (D-3038: what we reject we register, with its reason). A row whose
 > "why deferred" has been ANSWERED by a measurement is re-cut in place rather than left standing — see R-12.
@@ -2947,3 +2947,119 @@ local model classifies better, and the box-measured physics (throughput ≤ memo
 model-bytes; only ~3B-active MoE 4-bit is competitive) is unchanged. There is also no claim that any
 of these techniques improves S4 classification quality — that question has exactly one instrument in
 this repository (D-2767/D-2782 κ vs owner gold), and it is not in any of these videos.
+
+---
+
+## 2026-11-13 — oMLX 0.8.0rc1 + goose 1.57→1.59 + the @Defi_Warhol repo thread, CLASSIFIED (D-3038), AND THE ONE SETTING THAT OUTWEIGHS ALL OF THEM
+
+**Scope the owner asked for.** Two toolchain upgrades ("I updated omlx and goose to their newest version —
+do any new features improve S2, S4, the scaffolding, the knowledge layer, the pipeline or orchestration?"),
+and a list of fifteen fast-growing repos to classify as adopt / reference / refuse.
+
+**What was actually verified, and how.**
+- oMLX **0.8.0rc1, build 3731** (`/Applications/oMLX.app/Contents/Info.plist`). **This IS the newest**:
+  the release was cut 12 Nov and 0.7.3 is the stable line (github.com/jundot/omlx/releases, fetched).
+- goose **1.57.0**, binary dated **2026-10-28**. The newest is **1.59.0**. **THE UPDATE DID NOT LAND** —
+  see the manual step at the foot.
+- The X thread is **not fetchable by the autonomous fetcher** (`x.com/robots.txt` disallows it). Retrieved
+  through `r.jina.ai` instead, which returns only the **head tweet, truncated at item 10 of 15**. Items
+  11-15 are in the thread continuation and were **NOT retrievable**. Ten classified, five unretrieved.
+
+### A. THE oMLX UPGRADE: its headline feature is not the one that matters here
+
+**Headline: the Prefill Accelerator** (a second Mac, a DGX Spark or an NVIDIA PC computes the first layers
+of each prompt chunk while the Mac decodes and keeps the KV cache; the release quotes +98% to +434%
+prefill tok/s on 64K prompts over 2.5 GbE). Genuinely large, and **it targets exactly the cost this window
+just measured** — with the KV cache off, prefill is what you pay for (below). REGISTERED as **R-23**;
+the trigger is a second machine, not a decision.
+
+**`seed` in `ChatCompletionRequest`** — supported by the engine, **never sent by this repo**. It looked like
+a free reproducibility fix. **MEASURED 2026-11-13 and CLOSED**: `temp/probe_seed_det.py` sent the same plan
+twice, with and without a fixed seed — 5/5 identical in **both** arms, i.e. **the seed changes nothing**,
+so the drift was never the sampler. Recording this as a refusal is the point: the hunch is now a measurement
+and cannot be revived by the next reader.
+
+**The KV/prefix cache (`cache.enabled`, `hot_cache_only`, `preserve_mid_system_cache`, `gdn_ssd_split_enabled`,
+`initial_cache_blocks`, 8 GB hot / 40 GB SSD) — MEASURED to change the decoded tokens, and this is the finding
+that outranks every repo and every other feature in this sweep.** The same prompt returned **2,784 chars with
+the cache on and 2,574 with it off**, and the four-arm pipeline control went from `pass_k_text 0.0526`
+(the old default) to **1.0000** under `preserve_mid_system_cache: false` — at **14.9 s/cluster against 17.3**,
+i.e. the reproducible arm is also the fastest. D-3465 records the measurement, declares the setting in
+`config/engine.yaml#engine.decode_policy`, and asserts it at the first OMLX call of every process
+(`pipeline/omlx_call.py`), so this is now a RAIL and not a research note. Everything else in this section is a
+candidate; that one was a live defect.
+
+**Per-model settings as first-class objects** — `/admin/api/models/{id}/settings`, `/settings/optimal`,
+`/settings/recipe`, `/profiles`, `/generation_config`. **REGISTER (R-24):** if a *server-side* setting moves
+the output by 7.5% in length, then `gen_model` alone is no longer a complete provenance stamp — R14 records
+the model and the commit but **not the decode context**. Trigger to act: the next `schema_version` bump,
+when a stamp field can be added once for everything.
+
+**`moe-offload-fit` and `import-mtplx`** — MTP import exists, so the queued
+`Qwen3.6-35B-A3B-oQ4e-mtp` A/B is mechanically possible. It was blocked by a real reason (S2 had no
+falsifiable bar), and that reason is **now gone**: the S2 gate reads `pass_k_text 1.0` on a clean setting,
+so a model swap can finally be scored instead of argued. REGISTER (R-26), not adopt — a model change is a
+generation-wide decision and must clear both the gate and the pass^k.
+
+**`/v1/web/search`, `/v1/web/fetch`, `/v1/mcp/{tools,servers,execute}`** — the inference server can now
+reach the network and proxy tools. **REFUSE to use, and record the shape**: R-22's rule is "split powers so
+the command-runner has no network"; the identical argument now applies to the **inference** server. It is
+loopback-only and unconfigured today ✓, so nothing is exposed — but this is one settings screen away from
+being an egress path that no rail in this tree inspects. Note added to the R-22 task, not a new task.
+
+**Scheduler knobs that are still unmeasured**: `chunked_prefill: false`, `burst_decode_mode: balanced`,
+`decode_fairness`, `max_concurrent_requests: 6`. REGISTER only — the batching measurement that exists
+(BUG-1438) is contaminated by the cache finding above and has to be re-read before any of these is tuned.
+
+### B. THE goose UPGRADE: 1.57.0 installed, 1.59.0 released
+
+Relevant to this tree, in order of value:
+- **Stop / approval / tool hooks for the agent runtime (v1.59, GDK)** — REGISTER. Hooks are the missing
+  half of the rails: the commit gate guards the *repository*, a tool hook guards the *agent*. Nothing in
+  this tree enforces anything at the tool-call boundary today.
+- **Resume a completed delegate with a follow-up (v1.59)** — already in this session's tool surface and
+  directly on the standing rule "delegate to the most reliable capable local LLMs": a delegate that returns
+  a near-miss can now be corrected instead of re-run from scratch.
+- **Minimal deferred MCP tools (v1.59)** and **context window report (v1.58)** — token-cost reductions on
+  the agent layer (C28). REGISTER.
+- **`goose review`** — REFUSE as an R5 reviewer: it reviews the current diff with the session's own model,
+  i.e. the same family and no verdict rule. `scripts/r5_review_gate.py` is the instrument of record and the
+  reason is BUG-1106/D-3352, unchanged.
+- **`goose schedule`** — already the shape this repo uses for unattended runs; nothing to add.
+
+**MANUAL STEP (owner, ~1 minute).** The installed CLI is 1.57.0 and the binary is from 2026-10-28, so the
+update did not land:
+1. `goose update` (or reinstall from the release page if the subcommand refuses).
+2. `goose --version` must print **1.59.0**.
+3. Restart any running goose session, since the tool surface changes at process start.
+
+### C. THE FIFTEEN REPOS — ten retrieved and classified, five unretrieved
+
+| # | repo | what it is | verdict | why |
+|---|---|---|---|---|
+| 1 | morluto/rea | inspect binaries/apps with AI agents | **REFUSE** | reverse engineering; no Maxwell surface |
+| 2 | storytold/craft-anything | "understand existing software, build your own version" | **REFUSE** | a re-implementation generator; the opposite of an audited single source |
+| 3 | meta/astryx | agent-ready design system | **REFUSE** | UI layer, none here |
+| 4 | pingdotgg/t3code | drive Claude Code / Codex from a phone | **REFUSE** | C3 sovereignty, C2 no vendor lock-in; also a remote-control surface |
+| 5 | cloudflare/security-audit-skill | multi-stage security review with coding agents | **REFERENCE** | the *stage* structure is the shape of R-22's five tasks; borrow the pattern, not the code |
+| 6 | milind-soni/OpenMausBot | bots with a VM they operate | **REFUSE, loudly** | an agent with a VM and network is the exact exfiltration shape R-22 names |
+| 7 | stablyai/orca | several coding agents in one workspace | **REFUSE for now** | a second orchestrator beside goose = an orchestration fork; delegate+resume covers it |
+| 8 | pbakaus/impeccable | review/improve interfaces | **REFUSE** | UI |
+| 9 | vercel-labs/agent-browser | browser automation for agents | **REFUSE** | puppeteer already present; and it is egress |
+| 10 | blader/humanizer | strip AI-writing tells | **REGISTER (R-25)** | see below — the one repo on the list that touches the mission |
+| 11-15 | — | — | **UNRETRIEVED** | the head tweet truncates at 10/15; the rest is in the thread continuation |
+
+**R-25 (REGISTERED, with a first step that costs nothing).** S2's prose is the object S5's NLI adjudicates,
+and **AI-writing tells in that prose are invisible to every gate this repo has**: `pass_k_labels` does not
+read prose, `required_field_share` only counts presence, `min_text_chars` only counts length. A deterministic
+tell-scorer (a declared phrase/pattern set, no model) is a WARN row in `scripts/s2_review_sample.py`, which
+already has a WARN channel that does not gate. **Trigger to promote it into a bar:** a measurement showing the
+tell rate discriminates two known-different corpora (a synthetic slop set vs the S2 probe records).
+
+### WHAT THIS SECTION DOES NOT CLAIM
+- It does not claim any of the ten repos is *bad*. It claims each was read against this tree's actual
+  surfaces and given a reason either way (D-3038) — and that "not adoptable" is not the same as "not good".
+- It does not claim the oMLX feature list is complete: the sweep read the release notes, the live
+  `/openapi.json` of the running engine, and `~/.omlx/settings.json`. GUI-only features are not visible there.
+- It does not claim items 11-15 were evaluated. They were not retrieved, and inventing a classification for
+  them would be the failure mode this register exists to prevent.

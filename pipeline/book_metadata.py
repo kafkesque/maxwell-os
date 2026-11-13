@@ -22,6 +22,7 @@ import json
 import re
 import unicodedata
 from pathlib import Path
+from typing import Any, Iterable
 
 # ── Cache (lazy-loaded once per process) ─────────────────────────────────────
 _metadata_cache: dict[str, dict[str, str]] | None = None
@@ -527,3 +528,124 @@ def select_primary_source(
             "reason": f"earliest publication year ({best_year})",
         }
     return {"book": books[0], "reason": "no year metadata; first source"}
+
+
+# ── BUG-1435: materialise the readable projections from unioned source_ids ──
+# D-3457 class 2 / D-2646 one-home. source_ids are the ONLY set the accumulator
+# unions; source_books, source_authors, citation and primary_source are DERIVED
+# from that union, never accumulated separately (one fact, two homes is the
+# defect class D-2646 exists to kill). A source_id is SHA-256(normalize_author|
+# normalize_title) — a one-way hash — so the reverse index source_id → source_book
+# is built FORWARD from the book_metadata.jsonl cache and cached.
+
+_source_id_index: dict[str, str] | None = None
+
+
+def build_source_id_index(force: bool = False) -> dict[str, str]:
+    """Build the reverse metadata index: canonical source_id -> source_book.
+
+    source_ids are a one-way SHA-256 hash and cannot be inverted; the index is
+    therefore built FORWARD (every source_book in book_metadata.jsonl -> its
+    canonical source_id) and reversed. First occurrence wins when two editions
+    collapse to one source_id (D2308), so one source_id maps to exactly one
+    display book. Cached at module level (O(1) after the first build).
+
+    Args:
+        force: Rebuild even if already cached.
+
+    Returns:
+        {source_id: source_book} for every book in the metadata cache.
+    """
+    global _source_id_index
+    if _source_id_index is not None and not force:
+        return _source_id_index
+    cache: dict[str, dict[str, str]] = load_metadata_cache(force)
+    idx: dict[str, str] = {}
+    for book in cache:
+        sid: str = resolve_source_id(book)
+        idx.setdefault(sid, book)
+    _source_id_index = idx
+    return idx
+
+
+def build_union_citation(source_authors: list[dict[str, str]]) -> str:
+    """Render a citation that names EVERY unioned source (BUG-1435).
+
+    One "Author (Title)" clause per source, joined by "; ". A single source
+    yields exactly the legacy `build_citation` shape so single-source rows do
+    not change form; N sources yield N clauses so the citation's author count
+    matches |source_ids| — a row that claims N voices cites N, not one.
+
+    Args:
+        source_authors: One {book, author, title, year} dict per unioned source.
+
+    Returns:
+        The joined multi-author citation string.
+    """
+    parts: list[str] = [
+        build_citation(
+            str(sa.get("author", "")),
+            str(sa.get("title", "")),
+            str(sa.get("book", "")),
+        )
+        for sa in source_authors
+    ]
+    return "; ".join(parts)
+
+
+def materialize_source_projections(source_ids: Iterable[str]) -> dict[str, object]:
+    """Recompute the metadata projections from the unioned canonical source_ids.
+
+    D-3457 class 2 / BUG-1435: `source_books`, `source_authors`, `citation` and
+    `primary_source` are pure functions of the unioned evidence set. The
+    accumulator unions `source_ids` and calls this ONE home to re-derive the
+    readable projections, so the four columns can never drift from the set they
+    project. Resolution path: source_id -> source_book (reverse metadata index)
+    -> {author, title, year}. A source_id with no cache entry is NOT fabricated
+    (C16: an unmaterialisable value is ABSENT, never invented) — it is returned
+    in `unresolved` so the caller can report rather than name a book that is not
+    in the metadata.
+
+    Args:
+        source_ids: Unioned canonical 16-hex source_ids (any iterable).
+
+    Returns:
+        {"source_books": [str], "source_authors": [{book, author, title, year}],
+         "citation": str, "primary_source": {book, reason}, "unresolved": [str]}.
+    """
+    idx: dict[str, str] = build_source_id_index()
+    ordered: list[str] = []
+    seen: set[str] = set()
+    unresolved: list[str] = []
+    for raw in (source_ids or []):
+        sid: str = str(raw).strip()
+        if not sid:
+            continue
+        if sid in seen:
+            continue
+        book: str | None = idx.get(sid)
+        if book is None:
+            unresolved.append(sid)
+            continue
+        seen.add(sid)
+        ordered.append(sanitize_source_book(book))
+    ordered.sort()
+    source_authors: list[dict[str, str]] = []
+    for book in ordered:
+        meta: dict[str, str] = resolve_book_metadata(book)
+        source_authors.append({
+            "book": book,
+            "author": meta.get("author", ""),
+            "title": meta.get("title", ""),
+            "year": meta.get("year", ""),
+        })
+    primary_source: dict[str, str] = select_primary_source(ordered, None)
+    prim: str = primary_source.get("book", ordered[0] if ordered else "Unknown Source")
+    primary_source["book"] = sanitize_source_book(prim)
+    return {
+        "source_books": ordered,
+        "source_authors": source_authors,
+        "citation": build_union_citation(source_authors),
+        "primary_source": primary_source,
+        "unresolved": unresolved,
+    }

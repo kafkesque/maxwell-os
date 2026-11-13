@@ -39,7 +39,9 @@ import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))  # repo idiom: runnable directly AND importable (C21)
 
+from pipeline.book_metadata import materialize_source_projections
 from pipeline.dedup_identity import body_text, is_divergent, jaccard, seq_ratio, source_set
+from pipeline.io_guard import safe_write_jsonl  # D2487: C6 crash-safe JSONL writes (receipt)
 from pipeline.pipeline_paths import DB_PATH
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -88,6 +90,10 @@ def _group_disposition(members: list[dict], cfg: dict) -> dict:
     for m in members:
         union |= source_set(m.get("source_ids"))
     new_diversity = len(union)
+    # BUG-1435 / D-3457 class 2: the readable projections are DERIVED from the unioned
+    # source_ids (one home: book_metadata.materialize_source_projections), never unioned
+    # separately — a row that claims N voices must name N books/authors, not the first.
+    projections = materialize_source_projections(union)
     min_sources = int(cfg["convergent_min_sources"])
     scope = str(cfg.get("is_convergent_scope", _PRINCIPLE_SCOPE))
     content_type = members[0].get("content_type")
@@ -113,6 +119,7 @@ def _group_disposition(members: list[dict], cfg: dict) -> dict:
         "source_ids_union": sorted(union),
         "source_diversity_before": [m.get("source_diversity") for m in members],
         "source_diversity_after": new_diversity,
+        "projections": projections,
         "is_divergent": bool(is_divergent(members)),
         "pairwise": _pairwise_metrics(members),
         "would_flip_is_convergent": bool(eligible and scope_ok),
@@ -144,24 +151,38 @@ def _backup(conn: sqlite3.Connection) -> str:
     return str(dest)
 
 
-def _apply(conn: sqlite3.Connection, groups: list[tuple[tuple[str, str], list[dict]]], cfg: dict) -> int:
-    """Monotonic apply: union source_ids + bump source_diversity + fill empty body fields only.
+def _apply(conn: sqlite3.Connection, groups: list[tuple[tuple[str, str], list[dict]]], cfg: dict) -> tuple[int, dict[str, dict[str, object]]]:
+    """Monotonic apply: union source_ids + bump source_diversity + re-derive projections + fill body fields.
 
-    D-2933 rule V: never overwrite a non-empty body field. Only source_ids/source_diversity
-    and the principle-scoped is_convergent flip are touched on a member that already carries
-    content. Runs in one transaction (C6); caller already backed up (C13).
+    D-2933 rule V: never overwrite a non-empty body field. `source_ids`/`source_diversity` are
+    unioned/bumped; `source_books`, `source_authors`, `citation` and `primary_source` are RECOMPUTED
+    from the unioned source_ids via the one home (BUG-1435 / D-3457 class 2) and written every apply —
+    recompute is idempotent, so a second apply writes identical bytes; the principle-scoped
+    is_convergent flip is applied only when eligible. Body fields are filled only when empty.
+    Runs in one transaction (C6); caller already backed up (C13).
     """
     min_sources = int(cfg["convergent_min_sources"])
     scope = str(cfg.get("is_convergent_scope", _PRINCIPLE_SCOPE))
     merge_fields: list[str] = list(cfg["merge_fields"])
     applied = 0
+    expected: dict[str, dict[str, object]] = {}
     for key, members in groups:
         disp = _group_disposition(members, cfg)
         union_json = json.dumps(disp["source_ids_union"])
         new_diversity = disp["source_diversity_after"]
         flip = disp["would_flip_is_convergent"]
+        proj = disp["projections"]
         for m in members:
-            updates = {"source_ids": union_json, "source_diversity": new_diversity}
+            updates = {
+                "source_ids": union_json,
+                "source_diversity": new_diversity,
+                # BUG-1435: the projection columns are DERIVED from the unioned source_ids (class 2),
+                # recomputed on every apply so they can never name the first generation.
+                "source_books": json.dumps(proj["source_books"]),
+                "source_authors": json.dumps(proj["source_authors"]),
+                "citation": proj["citation"],
+                "primary_source": json.dumps(proj["primary_source"]),
+            }
             if flip and (scope == "all" or m.get("content_type") == _PRINCIPLE_SCOPE):
                 updates["is_convergent"] = 1
             for f in merge_fields:
@@ -171,7 +192,10 @@ def _apply(conn: sqlite3.Connection, groups: list[tuple[tuple[str, str], list[di
             sets = ", ".join(f'"{c}" = ?' for c in updates)
             conn.execute(f"UPDATE fbs SET {sets} WHERE fb_id = ?", [*updates.values(), m.get("fb_id")])
             applied += 1
-    return applied
+            # BUG-1435 / C16: remember the intended final state so run() can READ BACK and
+            # confirm the mutation actually landed (self-verification, never silent failure).
+            expected[str(m.get("fb_id"))] = {"source_ids": union_json, "source_diversity": new_diversity}
+    return applied, expected
 
 
 def run(mode: str, receipt_path: str, cfg: dict) -> list[dict]:
@@ -209,14 +233,28 @@ def run(mode: str, receipt_path: str, cfg: dict) -> list[dict]:
               f"{len(cross_type)} concept_key(s) spanning >1 content_type")
     if mode == "apply" and receipt:
         _backup(conn)
-        _apply(conn, list(multi.items()), cfg)
+        _, expected = _apply(conn, list(multi.items()), cfg)
         conn.commit()
+        # C16 self-verification: read back the mutated rows and refuse to report
+        # success unless the intended source_ids/source_diversity actually landed.
+        for fb_id, want in expected.items():
+            got = conn.execute(
+                "SELECT source_ids, source_diversity FROM fbs WHERE fb_id = ?", (fb_id,)
+            ).fetchone()
+            if got is None:
+                raise RuntimeError(
+                    f"evidence_accumulator: fb_id {fb_id} vanished after apply — silent failure (C16)"
+                )
+            if got["source_ids"] != want["source_ids"] or int(got["source_diversity"]) != int(want["source_diversity"]):
+                raise RuntimeError(
+                    f"evidence_accumulator: fb_id {fb_id} read-back mismatch "
+                    f"(source_ids={got['source_ids']!r} vs {want['source_ids']!r}, "
+                    f"diversity={got['source_diversity']} vs {want['source_diversity']}) — silent failure (C16)"
+                )
     elif mode == "report" and receipt:
-        out = Path(receipt_path)
-        out.parent.mkdir(parents=True, exist_ok=True)
-        with open(out, "w", encoding="utf-8") as fh:
-            for rec in receipt:
-                fh.write(json.dumps(rec, ensure_ascii=False) + "\n")
+        # BUG-1435 / D2487: C6 crash-safe JSONL write — never a plain open()/write() without
+        # byte+record verification (the reviewer REJECTed the prior plain write on this line).
+        safe_write_jsonl(Path(receipt_path), receipt)
     conn.close()
     return receipt
 

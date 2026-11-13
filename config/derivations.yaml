@@ -176,6 +176,52 @@ derivations:
     mismatches), because two columns that claim one quantity must not drift apart. The SET this count is taken over
     has its own home upstream: pipeline/book_metadata.py::resolve_source_ids (D-2309: canonical works, never
     filenames - the closed defect class where 29.1% of convergence was the same book counted twice).
+- name: fbs.source_books
+  table: fbs
+  column: source_books
+  kind: derived_regenerable
+  home: pipeline/book_metadata.py::materialize_source_projections
+  parity_rail: scripts/check_source_projections.py
+  status: homed
+  note: >-
+    BUG-1435, DECLARED 2026-11-13 (D-3457 class 2). The accumulator unions source_ids and must NOT
+    union source_books separately (one fact, two homes - D-2646); it re-derives the set from the
+    unioned source_ids via the reverse metadata index (pipeline/book_metadata.py::
+    materialize_source_projections). A row that claims N voices names N books. The parity rail
+    re-derives each row's source_books from its OWN source_ids read-only.
+- name: fbs.source_authors
+  table: fbs
+  column: source_authors
+  kind: derived_regenerable
+  home: pipeline/book_metadata.py::materialize_source_projections
+  parity_rail: scripts/check_source_projections.py
+  status: homed
+  note: >-
+    BUG-1435, DECLARED 2026-11-13 (D-3457 class 2). Co-derived with source_books/citation/primary_source
+    by the ONE home materialize_source_projections (the D-2641 co-derivation shape): the author list is
+    rendered from the unioned source_ids via the metadata cache, so len(source_authors) == |source_ids|.
+- name: fbs.citation
+  table: fbs
+  column: citation
+  kind: derived_regenerable
+  home: pipeline/book_metadata.py::materialize_source_projections
+  parity_rail: scripts/check_source_projections.py
+  status: homed
+  note: >-
+    BUG-1435, DECLARED 2026-11-13 (D-3457 class 2). The citation is rendered from the unioned
+    source_authors (one "Author (Title)" clause per source, joined by "; ") so its author count matches
+    the union - a row that claims N voices cites N, not one.
+- name: fbs.primary_source
+  table: fbs
+  column: primary_source
+  kind: derived_regenerable
+  home: pipeline/book_metadata.py::materialize_source_projections
+  parity_rail: scripts/check_source_projections.py
+  status: homed
+  note: >-
+    BUG-1435, DECLARED 2026-11-13 (D-3457 class 2). primary_source is RANKED from the unioned source_books
+    (earliest publication year, then source order), recomputed with the other projections by the one home,
+    never carried over from the first generation.
 - name: decisions.summary
   table: config/decisions_summary.json
   column: summary

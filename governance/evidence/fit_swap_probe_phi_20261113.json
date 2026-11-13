@@ -1,0 +1,70 @@
+{
+  "schema_version": "3.0",
+  "gen_model": "gpt-oss-20b-MXFP4-Q8,Phi-4-mini-instruct-8bit",
+  "pipeline_commit": "v3.0-D2485",
+  "baseline": "gpt-oss-20b-MXFP4-Q8",
+  "candidate": "Phi-4-mini-instruct-8bit",
+  "kappa_bar": 0.7,
+  "results": [
+    {
+      "axis": "depth",
+      "model": "gpt-oss-20b-MXFP4-Q8",
+      "n": 20,
+      "gold_distinct": 3,
+      "wall_seconds": 61.58,
+      "seconds_per_fb": 3.079,
+      "raw_agreement": 0.65,
+      "cohen_kappa": 0.2513,
+      "per_class": {
+        "cross-domain": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "n_gold": 5
+        },
+        "domain": {
+          "precision": 0.6471,
+          "recall": 0.9167,
+          "f1": 0.7586,
+          "n_gold": 12
+        },
+        "specialized": {
+          "precision": 0.6667,
+          "recall": 0.6667,
+          "f1": 0.6667,
+          "n_gold": 3
+        }
+      }
+    },
+    {
+      "axis": "depth",
+      "model": "Phi-4-mini-instruct-8bit",
+      "n": 20,
+      "gold_distinct": 3,
+      "wall_seconds": 33.17,
+      "seconds_per_fb": 1.658,
+      "raw_agreement": 0.3,
+      "cohen_kappa": 0.1026,
+      "per_class": {
+        "cross-domain": {
+          "precision": 0.4,
+          "recall": 0.4,
+          "f1": 0.4,
+          "n_gold": 5
+        },
+        "domain": {
+          "precision": 0.5,
+          "recall": 0.0833,
+          "f1": 0.1429,
+          "n_gold": 12
+        },
+        "specialized": {
+          "precision": 0.2308,
+          "recall": 1.0,
+          "f1": 0.375,
+          "n_gold": 3
+        }
+      }
+    }
+  ]
+}

@@ -13,9 +13,9 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1554 decisions (census stamp 8e97c093bb920bab, 2026-11-12) · 1281 bugs (320 open / 959 closed / 2 held; highest OPEN = BUG-1438) · 76 open tasks (MUST 13 / SHOULD 57 / WORTH 6; OWNER-moved 0, pipeline-moved 76; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1555 decisions (census stamp 0e3de85babdbe320, 2026-11-12) · 1281 bugs (320 open / 959 closed / 2 held; highest OPEN = BUG-1438) · 76 open tasks (MUST 13 / SHOULD 57 / WORTH 6; OWNER-moved 0, pipeline-moved 76; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1554 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 818 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1554, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1555 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 819 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1555, D-2987/BUG-765)
 >
 > Open BUGS by severity (population = the census's 320 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 78 · 🟨 MED 178 · 🟩 LOW 49 · UNLABELLED 0 (BUG-757) of 320 open.
 >
@@ -13397,3 +13397,57 @@ after S1.5 completes, never during it.
 axes — the only measurement that can convert S4's ~84h into ~41h without spending reproducibility; (3) if it clears
 0.7, adopt through `stage4.swap_eval_candidate_model` with an R5 receipt; if it does not, the classifier of record
 stands and the wall is accepted, not fought; (4) declare a home for stage concurrency before any stage number moves.
+## D-3459 — R5 makes the only faster S4 arm illegal; the classifier of record stands, and S2's own concurrency costs only 21% to close
+
+D-3458 was corrected twice, by the owner, and both corrections are material.
+
+### Correction 1 — the winning arm is R5-illegal
+
+R5 requires the verifier to be a **different model family** from the generator. S2's generator is
+`Qwen3-Coder-30B-A3B-Instruct-MLX-4bit` — family **qwen**. The one arm that was both faster *and* better on the
+depth anchor, `Qwen3-4B-Instruct-2507-4bit` (1.918 s/FB vs 3.942, κ 0.4805 vs 0.2513), is the **same family** and
+is therefore illegal for the verifier role. Every R5-legal small arm was then measured and lost:
+
+| arm | family | s/FB | κ (N=20 depth) | R5 vs qwen S2 |
+|---|---|---|---|---|
+| `gpt-oss-20b-MXFP4-Q8` (of record) | gpt-oss | 3.08–3.94 | **0.2513** | legal |
+| `Qwen3-4B-Instruct-2507-4bit` | qwen | **1.918** | **0.4805** | **ILLEGAL** |
+| `Phi-4-mini-instruct-8bit` | phi | 1.658 | 0.1026 | legal, quality ↓ |
+| `gemma-4-E4B-it-MLX-4bit` | gemma | 3.595 | 0.0291 | legal, quality ↓↓ |
+
+**The "S4 ~84h → ~41h" figure in D-3458 is retracted.** The 2× exists and is not available. The classifier of
+record stands, and no four-hour full-N candidate fit is worth running.
+
+The only legal route to that 2× is a **double swap** (S2 → a non-qwen generator, S4 → a qwen small model), and it
+is refused on risk: **S2 has no quality gate at all**, so buying verifier speed with an unmeasured generator change
+trades a measured 2× for an unmeasured extraction change. **Measure where a gate exists.**
+
+### Correction 2 — S2's concurrency is live today
+
+D-3458 ruled "label paths stay at width 1". S2 already runs `ThreadPoolExecutor(max_workers=S2_MAX_WORKERS)` with
+**3 workers** (`pipeline/stage2_extract.py:1051`, D2148). The determinism finding was measured on the S4 merged call
+**only**. So S2 is not compliant — it is **unmeasured**, and the honest status is "scoped to the measured call, with
+S2 an open exposure".
+
+**Closing it is cheap, and that is the argument.** The batching gain on this build is **1.21×**, not 3×. Serialising
+S2 costs ~21% of its wall time, not two thirds: at ~80h that is **~14h bought for determinism**. Width 3 pays 14
+hours for a gain the same measurement says is not reproducible.
+
+### Rulings
+
+1. **S2 runs at width 1** for the next generation (`stage2.max_workers: 1`), recorded as a decision, not a default.
+2. That value **has no declared home** — `config/engine.yaml#batching.cap_home` points at `fanout.max_parallel`,
+   which governs *agent* fan-out. **Declaring the home is a prerequisite of the edit.**
+3. An **S2 determinism control** (same clusters at width 1 twice, and width 3 against width 1) is the measurement
+   that could reverse this; it is cheap after S1.5 and is queued behind it.
+4. **No model change to S2** without an S2-quality harness. Building one is a project, not a step.
+
+### The open question that outranks the swap
+
+The depth anchor puts the **classifier of record** at κ **0.2513** on 20 rows against a declared
+`depth_conformance_kappa_floor` of **0.800**. N=20 cannot settle that — but full N costs ~14 minutes (207 rows) and
+**must be settled before any swap conversation**. If the incumbent is below its own floor, then the floor or the
+incumbent is wrong, and *that* is a human gate.
+
+**Next:** S1.5 → 100% (ETA ~19:10) → full-N baseline depth fit (queued, pid 12951) → S2 width-1 + determinism
+control → the declared home for stage concurrency.

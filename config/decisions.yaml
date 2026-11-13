@@ -37804,3 +37804,125 @@ decisions:
     production do not share it for free.
 
     '
+- id: D-3459
+  date: '2026-11-13'
+  state: ACTIVE
+  category: R5 MAKES THE ONLY FASTER S4 ARM ILLEGAL - THE CLASSIFIER OF RECORD STANDS, AND S2'S OWN CONCURRENCY IS A LIVE UNMEASURED EXPOSURE THAT COSTS ONLY 21% TO CLOSE
+  title: R5 MAKES THE ONLY FASTER S4 ARM ILLEGAL - THE CLASSIFIER OF RECORD STANDS, AND S2'S OWN CONCURRENCY IS A LIVE UNMEASURED EXPOSURE THAT COSTS ONLY 21% TO CLOSE
+  bugs:
+  - BUG-1438
+  supersedes:
+  - D-3458
+  related:
+  - D-2767
+  - D-2782
+  - D-2783
+  - D-2788
+  - D-3456
+  files:
+  - pipeline/stage2_extract.py
+  - pipeline/stage4_merged_call.py
+  - config/pipeline_config.yaml
+  - config/model_assignments.yaml
+  - scripts/fit_eval_model_swap.py
+  - governance/buglog.md
+  decision: 'THIS RECORD CORRECTS D-3458 ON TWO POINTS THE OWNER CAUGHT, AND IT SUPERSEDES IT ON BUG-1438. It is a correction, not a refinement: the
+
+    earlier record over-claimed in the direction of its own recommendation, which is the failure mode a
+
+    measurement-driven record is supposed to be immune to.
+
+    CORRECTION 1 - R5 DISQUALIFIES THE ONLY ARM THAT WON. R5 requires the verifier to be a DIFFERENT MODEL
+
+    FAMILY from the generator. S2''s generator is `Qwen3-Coder-30B-A3B-Instruct-MLX-4bit` (config/pipeline_config.yaml
+
+    `models.generator.model`, family qwen). The one arm that was both FASTER and BETTER on the depth anchor -
+
+    `Qwen3-4B-Instruct-2507-4bit`, 1.918 s/FB against 3.942 and a same-subset kappa of 0.4805 against 0.2513 -
+
+    is the SAME FAMILY as the generator and is therefore ILLEGAL for the verifier role. Every R5-LEGAL small arm
+
+    was then measured and LOST: `Phi-4-mini-instruct-8bit` 1.658 s/FB (1.86x faster) but kappa 0.1026;
+
+    `gemma-4-E4B-it-MLX-4bit` 3.595 s/FB (no gain) and kappa 0.0291. Against a baseline of 0.2513 on the same
+
+    20 rows, neither is a candidate. THEREFORE the "S4 ~84h -> ~41h" figure carried in D-3458 is RETRACTED:
+
+    the 2x exists, and it is not available. `stage4.swap_eval_candidate_model` stays equal to the classifier of
+
+    record, and no full-N candidate fit is worth its four hours.
+
+    THE ONLY LEGAL ROUTE TO THAT 2x IS A DOUBLE SWAP (S2 to a non-qwen generator, S4 to a qwen small model), and
+
+    it is REFUSED on risk: S2 has NO quality gate at all, so moving the generator to buy a verifier speedup would
+
+    trade a MEASURED 2x for an UNMEASURED extraction change. Model swaps are gated where a gate exists. Ruling:
+
+    measurement budget goes to S4, where D-2767/D-2782 give a falsifiable bar; S2 gets no model change until an
+
+    S2-quality harness exists, and building one is a project, not a step.
+
+    CORRECTION 2 - S2''S CONCURRENCY IS LIVE TODAY, SO D-3458''S RULING DID NOT DESCRIBE IT. D-3458 ruled that
+
+    "label paths stay at width 1". S2 extraction already runs `ThreadPoolExecutor(max_workers=S2_MAX_WORKERS)`
+
+    with 3 workers (pipeline/stage2_extract.py:1051, D2148). The determinism finding was measured on the S4
+
+    merged call ONLY; it was never measured on S2. So S2 is not compliant - it is UNMEASURED, and the honest
+
+    status of the ruling is "scoped to the call that was measured, with S2 an OPEN exposure".
+
+    WHY CLOSING IT IS CHEAP, MEASURED. The batching gain on this build is 1.21x at width 3, not 3x. Serialising
+
+    S2 therefore costs ~21% of S2''s wall time, not two thirds: at an S2 estimate of ~80h that is ~14h bought
+
+    for determinism - an order of magnitude cheaper than the "3x slower" a reader would assume from the word
+
+    "serial". That asymmetry is the whole argument: width 3 pays 14 hours for a gain that the same measurement
+
+    says is not reproducible.
+
+    RULING. (1) S2 runs at width 1 for the next generation: `stage2.max_workers: 1`, and the change is recorded
+
+    because the value is a decision and not a default. (2) That value has no declared home - `config/engine.yaml`
+
+    `batching.cap_home` points at `fanout.max_parallel`, which governs AGENT fan-out - so declaring the home is a
+
+    PREREQUISITE of the edit, exactly as D-3458 ruling 5 says. (3) An S2 determinism control (the same clusters
+
+    at width 1 twice, plus width 3 against width 1) is the measurement that would let the ruling be revisited;
+
+    it is cheap after S1.5 and is queued behind it. (4) No model change to S2 without an S2-quality harness.
+
+    GOVERNANCE NOTE. The depth anchor put the CLASSIFIER OF RECORD at kappa 0.2513 on 20 rows against a declared
+
+    `depth_conformance_kappa_floor` of 0.800. N=20 cannot settle that and is not a verdict, but it is cheap to
+
+    settle at full N (207 rows, ~14 minutes) and it must be settled BEFORE any swap conversation, because if the
+
+    incumbent is below its own floor then the floor or the incumbent is wrong, and that is a human gate.
+
+    '
+  measured: 'Depth-axis probe matrix, 2026-11-13, N=20 first-rows subset of `governance/depth_anchor_conformance_20261002.json`,
+
+    baseline `gpt-oss-20b-MXFP4-Q8` in every arm (so the baseline''s own spread 3.08-3.94 s/FB is visible and the
+
+    probe is directional only): Qwen3-4B-Instruct-2507-4bit 1.918 s/FB kappa 0.4805 (R5-ILLEGAL);
+
+    Phi-4-mini-instruct-8bit 1.658 s/FB kappa 0.1026; gemma-4-E4B-it-MLX-4bit 3.595 s/FB kappa 0.0291;
+
+    baseline 3.08-3.94 s/FB kappa 0.2513. Receipts:
+
+    `governance/evidence/fit_swap_probe_20261113.json`, `..._gemma_20261113.json`, `..._phi_20261113.json`.
+
+    S2 concurrency: `pipeline/stage2_extract.py:1051` ThreadPoolExecutor(max_workers=S2_MAX_WORKERS), value 3
+
+    from config/pipeline_config.yaml `stage2.max_workers`. S2 wall-clock estimate ~80h for ~12,730 clusters
+
+    (recorded prior run ~100 FBs/hr from ~12,607 clusters; today''s 1.21x width-3 gain applies as ~66h at width 3
+
+    against ~80h at width 1). S4 wall-clock estimate ~92h for 7,874 FBs at the measured ~42 s/FB (37.9 s merged
+
+    call at 5,129-token prompt + depth pre-pass). S4 remains the larger single bottleneck, by ~15%.
+
+    '

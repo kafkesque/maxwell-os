@@ -3301,6 +3301,7 @@
       "artifacts": [
         "config/engine.yaml",
         "config/pipeline_config.yaml",
+        "pipeline/stage2_extract.py",
         "pipeline/stage2_extract/t11/checkpoint.jsonl",
         "pipeline/stage4_merge.py",
         "pipeline/stage4_merged_call.py",

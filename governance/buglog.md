@@ -44603,3 +44603,39 @@ Raters rated: `claude-sonnet-5_depth`=144, `kimi_depth`=146, `owner_depth`=146; 
 **NEXT.** `scripts/depth_pass_agreement.py --report-only` is now the FIRST thing to run before any depth argument, and it costs nothing; `fit_eval_model_swap.py`'s full-N depth arm remains useful for the classifier-vs-gold figure but cannot be read against 0.800.
 
 **ROUTE (D-3212).** Owner capability `pipeline_merge`: the defect begins in `pipeline/stage4_merged_call.py`, where `depth` is produced as free text and validated by membership (`has_depth`), and reaches `pipeline/stage4_merge.py`, which stamps the value the floor is about. The two instruments that READ the bar (`scripts/depth_conformance_gate.py`, `scripts/depth_pass_agreement.py`) are the measuring side of the same capability, not a separate product surface.
+
+## BUG-1440 (HIGH, OPEN, 2026-11-13) — the depth enum has a SECOND home in an R5-UNCOMMITTABLE file, so the duplication can be seen and cannot be removed
+
+**FOUND** while implementing D-3460a with a rail that pins ONE declaration of the depth enum (scripts/check_depth_enum_guard.py). The rail fired on its first live run: `pipeline/stage4_merge.py:943` carries its own copy of the literal set —
+
+    if depth not in ("universal", "cross-domain", "domain", "specialized"):
+
+— beside the declared home `pipeline/stage4_merged_call.py:VALID_DEPTHS`. The two agree TODAY, which is exactly why nobody saw it. They are two truths: a 5th member added to the home reads as invalid there, and a member added there would be accepted by a validator whose classifier can never emit it.
+
+**WHY IT CANNOT BE FIXED IN PLACE (the real finding).** `pipeline/stage4_merge.py` is 152,966 B against the declared deep-reviewer cap `config/r5_review_gate.yaml#tiers.deep.max_source_chars: 100000`, and it is DECLARED SHRINK-ONLY DEBT in `writer_census.debt`. `scripts/check_r5_verdicts.py --staged` therefore refuses ANY commit that touches it:
+
+    FAIL R5 commit rail: 1 of 3 staged deep-tier file(s) carry no usable deep-reviewer APPROVE
+      - pipeline/stage4_merge.py  OVERSIZED (156225 bytes > declared cap 100000): no whole-file APPROVE is possible (BUG-746).
+
+The rail's own config names the gap: "the diff-review route is the known open non-intersection". So there is NO legal way to land a one-line fix in the S4 stage body — not because the change is bad, but because the file cannot be reviewed at all. **Every future S4 defect is therefore unfixable until T-221 splits the file**, including the S4 pre-flight items this sitting triaged.
+
+**EVIDENCE THE RAIL WAS ALREADY BYPASSED.** The file was 152,966 B at f607e28c (2026-10-26) and 153,064 B at e0fbf9fe (2026-10-24) — both committed AFTER the cap landed (BUG-746, 2026-10-12) and both over it. No pre-commit hook is installed (`git config core.hooksPath` unset; .git is a gitdir pointer), so the rail is a MANUAL step and has been skipped twice. A rail nobody can pass is a rail everybody skips.
+
+**WHAT WAS DONE INSTEAD (D-3460a).** The guard was implemented entirely inside the reviewable producer (`pipeline/stage4_merged_call.py`): fold → count → one restated-enum retry → stable `depth_out_of_enum` code. That is not a workaround for this bug; it is the correct place for it (enforce the closed set where the label is produced). What remains HERE is the duplicate validator copy, which needs the split.
+
+**REMEDY (owner-gated).** (a) T-221 split of `pipeline/stage4_merge.py` into R5-reviewable modules; (b) in the split, delete line 943's copy and read `VALID_DEPTHS`; (c) install the commit rail as an actual pre-commit hook (or wire `core.hooksPath`) so a manual step cannot be skipped silently. Do NOT raise the cap: the dissolution test returns HTTP 400 at the larger size (BUG-746).
+
+**ROUTE.** D-3212: the artifact tokens above name `pipeline/stage4_merge.py` and `pipeline/stage4_merged_call.py`, both owned by capability `pipeline_merge`.
+
+## BUG-636 (CRITICAL, CLOSED 2026-11-13) — BOTH LIMBS WERE FIXED IN CODE ONE DAY AFTER FILING (c32dd7f6); the register kept it OPEN for six weeks by reading its own WORKAROUND paragraph instead of the tree
+
+**READING TODAY, AT THE ARTIFACT.** The block filed 2026-10-04 offered two remedies and applied a workaround in the meantime. Commit `c32dd7f6` (2026-10-05 00:26, "BUG-636: exit-2 sidecar clear move + resume None-guard") implemented BOTH limbs:
+
+  (a) THE SIDECAR CLEAR MOVED BELOW THE FAILURE GATE. `pipeline/stage4_merge.py` now prints the D2338 gate and `sys.exit(1)` / `sys.exit(2)` FIRST, and runs the D2370 `.segids/.state.json/.depth.json/.cribs.json` unlink loop only after, under "BUG-636: fire ONLY on clean completion. On exit-1/exit-2 the sidecars are PRESERVED so a retry can resume where it left off".
+  (b) THE MISSING NONE-GUARD IS PRESENT. Line 1589 reads `if (not cluster_ids) and fbs and _saved_stage_fp is not None and _saved_stage_fp != _stage_code_fingerprint()` — a MISSING fingerprint no longer reads as "different stage code" and can no longer fall through to "start fresh" and re-run 8,215 clusters.
+
+An independent reader had already recorded (b) in the register: BUG-1422's retraction (2026-11-12) cites it verbatim as "with a BUG-636 None-guard so a MISSING fingerprint is not read as a different one".
+
+**WHY IT STAYED OPEN.** The CLOSURE AUDIT of 2026-11-07 held it with the line "a WORKAROUND was applied, no code change — which is the bug". That is a reading of the block's own WORKAROUND paragraph, not of `stage4_merge.py`. The audit was written to catch exactly this ("the reading that holds each one — a hold is a measurement, not a postponement") and then held a bug on a quotation of the bug. A 6-week-old CRITICAL that is already fixed mis-prices every S4 pre-flight: it reads as a blocker and is not one.
+
+**CLOSED ON.** code proof at the two call sites above + commit c32dd7f6. No behavioural test exists for the resume path (it needs an S4 run that ends in exit 2); the static proof is what the artifact supports, and it is stated as such rather than dressed up as a measured pass.

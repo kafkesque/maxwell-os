@@ -468,6 +468,36 @@ def merged_cribs_classify(
             partial=result,
         )
 
+    # ── D-3460a (BUG-1439): ONE restated-enum retry for an out-of-enum depth ──
+    # The closed set is emitted as free text inside the 79-column object (a grammar over
+    # that object is refused, D-2556), so an unknown token is a REAL and repeatable event.
+    # Spelling variants are folded by normalise_depth_token and never reach this branch.
+    # A genuine miss gets exactly one short re-ask through the focused depth prompt,
+    # which restates the enum and fails closed on an ambiguous answer. The miss is
+    # counted either way: a recovered label is a SAVE, not a clean first pass.
+    _raw_depth = result.get("depth")
+    _depth = normalise_depth_token(_raw_depth)
+    if _depth not in VALID_DEPTHS:
+        _DEPTH_ENUM_STATS["misses"] += 1
+        print(
+            f"⚠️  depth_out_of_enum raw={_raw_depth!r} not in {sorted(VALID_DEPTHS)} — one restated-enum retry",
+            file=sys.stderr,
+            flush=True,
+        )
+        try:
+            _depth = normalise_depth_token(classify_depth_focused(fb_data, model=model))
+        except Exception as e:  # C16: the miss stays counted; the row still fails closed below
+            print(
+                f"⚠️  depth restated-enum retry FAILED ({type(e).__name__}: {e})",
+                file=sys.stderr,
+                flush=True,
+            )
+            _depth = ""
+        if _depth in VALID_DEPTHS:
+            _DEPTH_ENUM_STATS["recovered"] += 1
+            print(f"⚠️  depth_out_of_enum RECOVERED as {_depth!r}", file=sys.stderr, flush=True)
+    result["depth"] = _depth
+
     # Semantic classification fields — FAIL-CLOSED: a sparse model response must
     # raise (never fabricate "emerging"/"domain"/"cited") so the caller falls
     # back and the failure is accounted (D2355 ChatGPT re-audit).
@@ -513,7 +543,9 @@ def ab_test_merged_vs_split(fb_data: dict, verbose: bool = True) -> dict:
             "has_keywords": bool(merged.get("keywords")),
             "has_discipline": bool(merged.get("discipline")),
             "has_domains": bool(merged.get("domains")),
-            "has_depth": merged.get("depth") in ("universal", "cross-domain", "domain", "specialized"),
+            # D-3460a: one enum home (VALID_DEPTHS) + the same normalisation the
+            # production guard uses, so an A/B report can never disagree with the stage.
+            "has_depth": normalise_depth_token(merged.get("depth")) in VALID_DEPTHS,
             "has_evidence": merged.get("evidence") in ("cited", "axiomatic"),
         },
         "quality_flags": [],
@@ -643,6 +675,46 @@ if S4_DEPTH_PROMPT_VARIANT == "v3_contrastive":
 
 VALID_DEPTHS = {"universal", "cross-domain", "domain", "specialized"}
 
+
+def normalise_depth_token(value: object) -> str:
+    """Fold a raw depth token onto the CLOSED enum without inventing a label (D-3460a).
+
+    Depth is a 4-value closed set that the model emits as free text, so the only
+    legitimate variation to absorb is spelling noise: case, surrounding
+    whitespace, and the space/underscore forms of "cross domain". Semantic
+    aliases are deliberately NOT mapped here - an unknown word must stay unknown
+    so the caller can COUNT it and re-ask, never be silently coerced into
+    "domain" (that is the C16 silent-error shape D-3460 rules on).
+
+    Args:
+        value: The raw depth value from a model response (any type).
+
+    Returns:
+        The canonical enum member when the token is a spelling variant of one,
+        otherwise the stripped raw string (never "" for a non-empty input), so
+        the caller can report exactly what the model said.
+    """
+    if not isinstance(value, str):
+        return ""
+    # Strip the punctuation a JSON value commonly picks up (a trailing period or a
+    # wrapping quote), then fold case/space/underscore onto the enum.
+    raw = value.strip().strip('.,;:`"\'')
+    folded = raw.lower().replace("_", "-")
+    folded = "-".join(part for part in folded.replace(" ", "-").split("-") if part)
+    return folded if folded in VALID_DEPTHS else raw
+
+
+#: D-3460a: the counted outcomes of a depth token that arrives OUTSIDE the closed set.
+#: Module-scope so every classify path (merged, batch) reports into ONE ledger, and so a
+#: caller can assert the count instead of reading a log line. A miss that is recovered is
+#: still a miss: it is a save, not a clean first pass.
+_DEPTH_ENUM_STATS: dict[str, int] = {"misses": 0, "recovered": 0}
+
+
+def depth_enum_stats() -> dict[str, int]:
+    """Return a COPY of the depth-enum counters (D-3460a) - never the live dict."""
+    return dict(_DEPTH_ENUM_STATS)
+
 # D2351: fail-closed depth parsing (C16). Order matters for token-level match:
 # "cross-domain" must be tested before "domain" only if using substring search —
 # token-level matching below compares WHOLE tokens, so order is irrelevant here.
@@ -744,7 +816,13 @@ def _validate_semantic_classification(result: dict, source: str) -> None:
             or not any(isinstance(d, str) and d.strip() for d in domains)):
         raise SparseClassificationError(f"{source}: empty/missing domains", partial=result)
 
-    depth = result.get("depth")
+    # D-3460a: fold spelling noise onto the enum BEFORE the membership test, and write
+    # the canonical token back so no downstream reader re-tests the raw text. Without
+    # this, "Cross Domain" or "domain." raised SparseClassificationError and cost the
+    # WHOLE FB (79 fields) - a punctuation variant destroying a record is strictly worse
+    # than a spelling fold (BUG-1439).
+    depth = normalise_depth_token(result.get("depth"))
+    result["depth"] = depth
     if depth not in VALID_DEPTHS:
         raise SparseClassificationError(f"{source}: invalid/missing depth={depth!r}", partial=result)
 

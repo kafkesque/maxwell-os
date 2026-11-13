@@ -2,7 +2,7 @@
 
 Re-derive with `python3 scripts/bug_status.py` (source: `governance/buglog.md`).
 
-**321 open** / 959 closed / 2 held of 1282 ids.
+**321 open** / 960 closed / 2 held of 1283 ids.
 C15 append-to-handoffs required: **True** (threshold 5).
 
 **DIVERGENT 0** open id(s) whose OWN last paragraph claims a
@@ -130,7 +130,6 @@ closure that no header event records (BUG-481). They stay counted OPEN - the hea
 | BUG-629 | (HIGH, OPEN, 2026-10-04) — S4 discipline=emerging regression 26.9% on the v4 re-chunk corpus (above the 15% threshold); 1,253 DEMOTIONS | 1 |
 | BUG-630 | (MED, OPEN, 2026-10-04) — the cross-axis guard is TOO BLUNT: a raw label that is canonical on the OPPOSITE axis is forced to 'emerging' | 1 |
 | BUG-635 | (HIGH, OPEN, 2026-10-04) — merged-call sparse classification is quarantined under D2371 as "empty application", masking the true failure | 1 |
-| BUG-636 | (CRITICAL, OPEN, 2026-10-04) — S4 exit-2 clears the resume sidecars before the failure check, so the documented "re-run to retry failed | 1 |
 | BUG-638 | (CRITICAL, OPEN, 2026-10-05) — governance/METRICS.jsonl append-only journal truncated 817→70 lines (747 samples lost); root cause | 1 |
 | BUG-640 | (MED, IN PROGRESS, 2026-10-05) — D-2815 B&M discipline slot "entrepreneurship" string-collides with existing DOMAIN; owner ruling D-2829 | 1 |
 | BUG-642 | (CRITICAL, OPEN, 2026-10-05) — alias_map.yaml retirement (D-2814) cascade: 14 consumers (pipeline/schemas.py + 13 scripts) | 1 |
@@ -332,6 +331,7 @@ closure that no header event records (BUG-481). They stay counted OPEN - the hea
 | BUG-1437 | (LOW, OPEN 2026-11-13) — THE TEST-ISOLATION GUARD ATTRIBUTES ANY FILESYSTEM CHANGE TO THE TEST SUITE, so while a real stage is running it | 1 |
 | BUG-1438 | (HIGH, OPEN 2026-11-13) — continuous batching is NOT bitwise-deterministic on oMLX 0.8.0rc1: the D2492 byte-identity gate FAILS, and the | 1 |
 | BUG-1439 | (HIGH, OPEN 2026-11-13) — THE DEPTH CONFORMANCE FLOOR APPLIES A KRIPPENDORFF **ALPHA** CONVENTION AS A **COHEN'S KAPPA** GATE, AND THE | 1 |
+| BUG-1440 | (HIGH, OPEN, 2026-11-13) — the depth enum has a SECOND home in an R5-UNCOMMITTABLE file, so the duplication can be seen and cannot be | 1 |
 
 **HELD 2** id(s) the owner has DECIDED not to work now. They are
 not repaired and not hidden: they leave `open` so the burndown means what it says, and they

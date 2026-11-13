@@ -2,9 +2,9 @@
   "schema_version": "1.2",
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
-  "total_ids": 1282,
+  "total_ids": 1283,
   "open_n": 321,
-  "closed_n": 959,
+  "closed_n": 960,
   "held_n": 2,
   "c15_threshold": 5,
   "c15_must_append_to_handoffs": true,
@@ -1092,19 +1092,6 @@
       "events": 1,
       "artifacts": [
         "stage4_merge.py"
-      ]
-    },
-    {
-      "id": "BUG-636",
-      "title": "(CRITICAL, OPEN, 2026-10-04) \u2014 S4 exit-2 clears the resume sidecars before the failure check, so the documented \"re-run to retry failed",
-      "events": 1,
-      "artifacts": [
-        "checkpoint.jsonl.state.json",
-        "cribs.json",
-        "depth.json",
-        "pipeline/runner.py",
-        "stage4_merge.py",
-        "state.json"
       ]
     },
     {
@@ -3322,6 +3309,18 @@
         "scripts/depth_pass_agreement.py",
         "scripts/fit_eval_model_swap.py"
       ]
+    },
+    {
+      "id": "BUG-1440",
+      "title": "(HIGH, OPEN, 2026-11-13) \u2014 the depth enum has a SECOND home in an R5-UNCOMMITTABLE file, so the duplication can be seen and cannot be",
+      "events": 1,
+      "artifacts": [
+        "config/r5_review_gate.yaml",
+        "pipeline/stage4_merge.py",
+        "pipeline/stage4_merged_call.py",
+        "scripts/check_depth_enum_guard.py",
+        "scripts/check_r5_verdicts.py"
+      ]
     }
   ],
   "closed": [
@@ -3685,6 +3684,7 @@
     "BUG-632",
     "BUG-633",
     "BUG-634",
+    "BUG-636",
     "BUG-637",
     "BUG-639",
     "BUG-641",

@@ -383,10 +383,74 @@ def _stage_smoke_s2(run_id: str, picks: list[dict[str, Any]], inject_application
             f.write(json.dumps(r, ensure_ascii=False) + "\n")
 
 
+#: Torn lines DECLARED per artifact, and why each is not hidden (BUG-1436).
+#: A checkpoint line that cannot be parsed is DATA LOSS in a stage output: it must be
+#: visible here, must be zero for the size of any new artifact, and may only SHRINK.
+#: The number is declared rather than read from a config so that a reader cannot
+#: quietly widen its own tolerance; test_the_torn_line_ceiling_equals_the_measurement
+#: re-measures the file and fails if the declaration drifts from reality in EITHER
+#: direction - a declaration that trails reality would hide the next lost record.
+TORN_LINES_DECLARED = {
+    "stage2_extract/t11/checkpoint.jsonl": 1,
+}
+
+
+def _read_checkpoint_visible(path: Path) -> list[dict[str, Any]]:
+    """Parse a JSONL checkpoint, COUNTING torn lines instead of crashing or skipping blind.
+
+    WHY NOT A BARE json.loads (BUG-1436): a torn line - a writer that interleaved with
+    another, or a partially synced file - makes the whole artifact unreadable to a strict
+    reader, so the artifact's damage became THIS TEST's failure and the damage itself went
+    unnamed. WHY NOT A SILENT SKIP: a skipped line is a lost row that no rail counts.
+
+    The contract: parse what parses, name the number that did not, and let the caller
+    compare that number to a declaration that can only shrink.
+    """
+    rows: list[dict[str, Any]] = []
+    torn = 0
+    with open(path, encoding="utf-8") as handle:
+        for line in handle:
+            if not line.strip():
+                continue
+            try:
+                rows.append(json.loads(line))
+            except json.JSONDecodeError:
+                torn += 1
+    declared = TORN_LINES_DECLARED.get(f"stage2_extract/{path.parent.name}/checkpoint.jsonl")
+    if declared is not None and torn > declared:
+        raise AssertionError(
+            f"{path} now holds {torn} unparseable line(s) against a DECLARED {declared}: the artifact "
+            f"lost more records than are on the record (BUG-1436). This is data loss in a stage output - "
+            f"investigate before widening TORN_LINES_DECLARED.")
+    return rows
+
+
+def test_the_torn_line_ceiling_equals_the_measurement() -> None:
+    """The declared torn-line count IS the measurement - in both directions (BUG-1436)."""
+    import pytest as _pytest
+
+    for rel, declared in TORN_LINES_DECLARED.items():
+        path = ROOT / "knowledge pipeline" / rel
+        if not path.exists():
+            _pytest.skip(f"{rel} is not present in this checkout")
+        torn = 0
+        with open(path, encoding="utf-8") as handle:
+            for line in handle:
+                if not line.strip():
+                    continue
+                try:
+                    json.loads(line)
+                except json.JSONDecodeError:
+                    torn += 1
+        assert torn == declared, (
+            f"{rel}: measured {torn} torn line(s) against a declared {declared}. A declaration that TRAILS "
+            f"reality hides lost records; one that LEADS it cries wolf. Both are failures (BUG-1436).")
+
+
 def _pick_diverse_s2() -> dict[str, dict[str, Any]]:
     """Return one representative per content_type from the real S2 checkpoint."""
     s2 = _stage_run_dir("stage2_extract", "t11") / "checkpoint.jsonl"
-    rows = [json.loads(l) for l in open(s2, encoding="utf-8") if l.strip()]
+    rows = _read_checkpoint_visible(s2)
     picks: dict[str, dict[str, Any]] = {}
     for r in rows:
         ct = r.get("content_type")

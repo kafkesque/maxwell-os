@@ -1237,6 +1237,13 @@ unrouted:
   #: artifact and the second owns no liveness duty. The moment that reader lands and a capability owns it, fault
   #: (vii) will read this line as INERT and refuse it: the intended lifecycle, not a loophole.
   BUG-1434: bug_is_a_finding
+  #: BUG-1437 (2026-11-13). The BUG-473 isolation guard reports any filesystem change in the test window as a test
+  #: write, so while a real stage is live it accuses the suite of that stage's own batches (MEASURED: 35 created
+  #: .npy + 2 modified state files in 4m40s, all of them S1.5's). Disposed as bug_is_a_finding: the remedying
+  #: artifact (attribution of a path to a writer - mtime vs process start, open-handle check, or a RUNNING marker
+  #: from BUG-1434's reader) does not exist yet, and the guard it repairs is tests/conftest.py, which owns no
+  #: routing duty. Retire this line the moment the attribution lands and a capability owns it (D-3038).
+  BUG-1437: bug_is_a_finding
 #: when the measured debt EXCEEDS the declared number, so inherited debt cannot grow unnoticed, and it reports a
 #: SHRINK as good news. Clearing an item is a route declaration or an item edit - never a raised ceiling.
 routing_debt:

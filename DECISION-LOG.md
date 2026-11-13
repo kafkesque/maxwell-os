@@ -13,11 +13,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1552 decisions (census stamp ea35998dc0f0e27a, 2026-11-12) · 1277 bugs (316 open / 959 closed / 2 held; highest OPEN = BUG-1434) · 76 open tasks (MUST 13 / SHOULD 57 / WORTH 6; OWNER-moved 0, pipeline-moved 76; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1553 decisions (census stamp 4b2024473bbdda2e, 2026-11-12) · 1280 bugs (319 open / 959 closed / 2 held; highest OPEN = BUG-1437) · 76 open tasks (MUST 13 / SHOULD 57 / WORTH 6; OWNER-moved 0, pipeline-moved 76; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1552 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 816 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1552, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1553 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 817 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1553, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 316 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 76 · 🟨 MED 177 · 🟩 LOW 48 · UNLABELLED 0 (BUG-757) of 316 open.
+> Open BUGS by severity (population = the census's 319 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 77 · 🟨 MED 178 · 🟩 LOW 49 · UNLABELLED 0 (BUG-757) of 319 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -13256,3 +13256,79 @@ New books stop costing the corpus: embedding becomes "the difference only", extr
 new text actually reaches, and the periodic full rebuild becomes an **audit** rather than a nightly bill. That is the
 difference between "add 5 books = 12 hours" and "add 5 books = minutes" — and it comes from persisted state plus
 content-addressed identity, not from running less carefully.
+## D-3457 — Five roles, three composition classes and one identity
+
+When separate batches arrive, the corpus does not "add books". It adds **evidence** to rows that already exist, and it
+creates **rows** where no evidence existed. Which of the two happens is decided by one function, `fb_id = sha256(name|definition)`,
+and by nothing else.
+
+### The three composition classes (every one of the 79 columns belongs to exactly one)
+
+| Class | Columns | A new batch may… |
+|---|---|---|
+| **Set-union** (monotone, commutative, idempotent) | `source_ids`, `source_clusters`, `source_segments`, `source_books`, `source_authors`, `evidence_passages`, `source_principle_ids` | only ADD. No batch can remove another's evidence. |
+| **Derived** (a pure function of the union) | `source_diversity` = \|source_ids\|, `is_convergent` = \|source_ids\| ≥ 2, `citation`, `primary_source` | recompute. Never accumulate. |
+| **Judgement** (per extraction, never merged) | `depth`, `discipline(_raw)`, `domains(_raw)`, `context`, `extraction_type`, `keywords`, `jargon`, `difficulty_level`, `accessibility`, `intimacy_boundary`, `temporal_scope`, `provenance`, `confidence_score`, `borp_score`, `status`, `s5_reason`, `epistemic_status` | nothing. The first extraction's judgement stands; a disagreement is recorded; a re-judgement is a new `fb_id` with `duplicate_of`. |
+
+Why judgement columns may not be voted on: each answers *how far this claim reaches as extracted from this text*. A
+second source sharing a definition does not license widening `domain` to `cross-domain`, and a union of keyword sets
+produces a row that matches every query and answers none.
+
+### The body fields: what the code actually does
+
+`pipeline/evidence_accumulator.py` (D-3117) fills the seven `merge_fields` — `definition`, `mechanism`, `boundary`,
+`consequence`, `application`, `failure_mode`, `elaboration` — **monotonically, field-wise**: a non-empty value beats an
+empty one, a non-empty value is never overwritten, and two values are **never concatenated**. `name` is the identity and
+is never merged. That is the correct rule and it is already implemented. Concatenating two mechanism sentences would
+produce a sentence no author wrote; the second source is recorded as *evidence*, not spliced into prose.
+
+So: **adjusted? no. updated? no. overwritten? no. appended? no — filled once, then held.**
+
+### Where the code and the corpus disagree (the three real defects)
+
+1. **BUG-1435** — the accumulator unions `source_ids` and `source_diversity` and leaves the other five *projections*
+   (`source_books`, `citation`, `source_authors`, `source_segments`, `evidence_passages`, `source_clusters`,
+   `source_principle_ids`) naming the first generation. A row that claims five voices and cites one. Fix belongs in
+   `config/derivations.yaml`, not a second writer.
+2. **Across-run identity is not guarded.** `_assert_fb_id_unique` refuses a duplicate *within* a run; `INSERT OR
+   REPLACE` across runs silently overwrites — the exact moment one batch erases another's evidence.
+3. **The newest edition is unrepresentable.** `source_id` is edition-collapsed by design (D2308) so convergence counts
+   voices, not printings — but a scan of all 79 columns finds **no** `edition`, `superseded_by` or effective date, and
+   `fb_version > 1` on **0** rows. The rule this record sets: identity stays collapsed, and the **printing moves onto
+   the segment**; evidence then carries a date and a superseded passage retracts support instead of leaving a twin.
+
+### The five roles, and which two can converge at all
+
+All five are one row per cluster keyed on `content_type`, so the rules above apply uniformly. But convergence only
+exists where the unit is a *claim*. Measured `is_convergent`: **principle 894/6,592**, **process_template 4/777**, and
+**zero** for `process_instance` (157), `tool_instruction` (98), `growth_edge` (25). That is ontology, not a gap: an
+instance is an *event in one text*, an instruction is *syntax bound to one platform and version*, an edge is a
+*direction for one reader*. Two batches therefore add evidence to principles and templates, and create **new sibling
+rows** — linked by `related_fbs`/`source_principle_ids` — for the other three.
+
+### Why monotone-only
+
+Order independence is what makes batches a *corpus* rather than a history of arrivals: if every merge is a union or a
+pure function of a union, A-then-B and B-then-A produce the same row and re-running a batch changes nothing. That is the
+CRDT guarantee in the small (δ-CRDTs, JPDC 111:162–173, 2018) and incremental view maintenance in the large (DBSP,
+arXiv 2203.16684).
+
+### Federation: the mega-corpus
+
+Same primitive one level up — a union of evidence under a shared identity — so it is **feasible on exactly the condition
+that this contract holds for one corpus**. What it additionally needs, none of which exists: a **namespace** on
+identity (two users' extraction models will disagree about "same meaning"); monotone merge as the only write path;
+**licence and consent** on every source (a shared corpus cannot redistribute passages it may not hold); an edition and
+retraction edge; and a **trust tier** per contributor, because "verified against evidence I cannot see" is not
+verification. Viable in that order — and *not* as a shared database file, which is what "mega corpus" usually means and
+which would make all five impossible.
+
+### What this forbids, explicitly
+
+(a) no body field is concatenated; (b) no judgement column is averaged or voted; (c) no batch reopens a generation —
+it is evidence into the merge layer; (d) no silent overwrite, in-run or across runs.
+
+**Route:** (1) finish the derivation map so the five projections are materialised from `source_ids` — engine-free,
+testable, the precondition for every merge claim; (2) make the across-run collision fail-closed and name the orphan case;
+(3) add segment-level printing so "newest edition" is a ranking, not a wish; (4) only then wire the accumulator, and
+delete nothing. The generation model stays (D-3456): the full rebuild remains the oracle.

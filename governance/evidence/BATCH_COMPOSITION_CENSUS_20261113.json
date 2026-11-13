@@ -1,0 +1,44 @@
+{
+  "by_content_type": {
+    "growth_edge": 25,
+    "principle": 6592,
+    "process_instance": 157,
+    "process_template": 777,
+    "tool_instruction": 98
+  },
+  "columns": 79,
+  "db_bytes": 219467776,
+  "distinct_concept_key": 7644,
+  "edition_or_supersession_columns": [],
+  "empty_columns": {
+    "contradicts_fbs": 7649,
+    "prerequisite_fbs": 7649,
+    "related_fbs": 1064,
+    "source_principle_ids": 1064
+  },
+  "fb_version_gt_1": 0,
+  "identity_like_columns": [
+    "fb_version",
+    "schema_version",
+    "taxonomy_version"
+  ],
+  "is_convergent_by_type": {
+    "growth_edge|0": 25,
+    "principle|0": 5698,
+    "principle|1": 894,
+    "process_instance|0": 157,
+    "process_template|0": 773,
+    "process_template|1": 4,
+    "tool_instruction|0": 98
+  },
+  "measured_at": "2026-11-13",
+  "pipeline_run_ids": 1,
+  "rows": 7649,
+  "sha256_of_census": "5ef2b5a6fea51dc7",
+  "source": "knowledge pipeline/maxwell.db",
+  "source_diversity_eq_1": 6751,
+  "status": {
+    "PASS": 4514,
+    "QUARANTINE": 3135
+  }
+}

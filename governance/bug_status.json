@@ -2,8 +2,8 @@
   "schema_version": "1.2",
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
-  "total_ids": 1277,
-  "open_n": 316,
+  "total_ids": 1280,
+  "open_n": 319,
   "closed_n": 959,
   "held_n": 2,
   "c15_threshold": 5,
@@ -3253,6 +3253,41 @@
         "scripts/run_liveness.py",
         "state.json",
         "temp/run_corpus_pass_s13plus.sh"
+      ]
+    },
+    {
+      "id": "BUG-1435",
+      "title": "(MED, OPEN 2026-11-13) \u2014 THE ACCUMULATOR GROWS THE EVIDENCE SET BUT NOT ITS PROJECTIONS: `source_ids` unions to N sources while",
+      "events": 1,
+      "artifacts": [
+        "config/derivations.yaml",
+        "pipeline/evidence_accumulator.py",
+        "stage6_commit.py"
+      ]
+    },
+    {
+      "id": "BUG-1436",
+      "title": "(HIGH, OPEN 2026-11-13) \u2014 A TORN CHECKPOINT LINE IS DATA LOSS NOTHING COUNTS: `stage2_extract/t11/checkpoint.jsonl` line 1 lost 8 field(s)",
+      "events": 1,
+      "artifacts": [
+        "check_config_defaults.py",
+        "check_tests.py",
+        "checkpoint.jsonl",
+        "integrity.py",
+        "safe_delete.py",
+        "stage2_extract/t11/checkpoint.jsonl",
+        "stage4_merge/t11/checkpoint_enriched.jsonl",
+        "tests/test_stage4_preflight_smoke_stress.py"
+      ]
+    },
+    {
+      "id": "BUG-1437",
+      "title": "(LOW, OPEN 2026-11-13) \u2014 THE TEST-ISOLATION GUARD ATTRIBUTES ANY FILESYSTEM CHANGE TO THE TEST SUITE, so while a real stage is running it",
+      "events": 1,
+      "artifacts": [
+        "config/test_isolation.yaml",
+        "state.json",
+        "tests/conftest.py"
       ]
     }
   ],

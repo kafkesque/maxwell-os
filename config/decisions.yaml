@@ -37457,3 +37457,226 @@ decisions:
     \ / 10,367 singletons / 84,633 grouped nodes / 420,697 reciprocal edges (84%)\n  representative 5% added -> old nodes keeping the EXACT same cluster set: 1,045 / 95,000 = 1.1%\n  5,000 isolated nodes\
     \ added -> 25.8% preserved (74.2% moved by an edge-free perturbation)\n  centroid-assignment substitute -> 2,335 absorbed vs 4,492 joins in the reference = 48% of the joins lost\nCost context: 442,840\
     \ segments at ~7.9-8.1 batches/min per 64 = ~11 h of embedding for ONE generation, all of it\nrecomputed today because no vector and no unit identity persisted.\n"
+- id: D-3457
+  date: '2026-11-13'
+  state: ACTIVE
+  category: FIVE ROLES, THREE COMPOSITION CLASSES AND ONE IDENTITY - A NEW BATCH ADDS EVIDENCE TO A ROW IT NEVER REWRITES, AND THE FOUR JUDGEMENT COLUMNS ARE RE-DERIVED OR REFUSED, NEVER VOTED
+  bugs:
+  - BUG-1435
+  - BUG-1436
+  related:
+  - D-3117
+  - D-3456
+  - D2308
+  - D2627
+  - D2488
+  - D2505
+  - D-2716
+  - D-3453
+  files:
+  - pipeline/evidence_accumulator.py
+  - config/accumulate.yaml
+  - config/derivations.yaml
+  - pipeline/stage6_commit.py
+  - pipeline/stamp.py
+  - governance/evidence/BATCH_COMPOSITION_CENSUS_20261113.json
+  title: FIVE ROLES, THREE COMPOSITION CLASSES AND ONE IDENTITY - A NEW BATCH ADDS EVIDENCE TO A ROW IT NEVER REWRITES, AND THE FOUR JUDGEMENT COLUMNS ARE RE-DERIVED OR REFUSED, NEVER VOTED
+  decision: 'THE QUESTION. When two or more separate batches (new books, new editions, journals) arrive, what happens to each of
+
+    the five roles and to each of the 79 columns of a row - and which of those are appended, overwritten, re-derived, or
+
+    left alone. This record answers it from the CODE and from a census of the served corpus, not from intent, because
+
+    the two disagree in exactly three places and those three are the whole design problem.
+
+    THE IDENTITY, AND WHAT IT FORCES. `fb_id = sha256(name|definition)` (pipeline/stamp.py:213). The identity of a row is
+
+    its TEXT, not its idea. Therefore: a second batch that extracts the same idea in the same words COLLIDES and
+
+    `INSERT OR REPLACE` overwrites it (stage6_commit.py:771) - one row, no duplicate, and the earlier generation''s
+
+    evidence is silently gone unless a merge layer ran first; a second batch that extracts the same idea in DIFFERENT
+
+    words mints a NEW fb_id and now the corpus holds two rows for one idea - the ORPHAN case, and `duplicate_of` is the
+
+    only thing that can express it (D2627). MEASURED: `distinct concept_key` is 7,644 of 7,649 served rows, so the corpus
+
+    has never had two extractions of one concept in one generation - the day a batch does, nothing in the schema notices.
+
+    A WITHIN-RUN duplicate is refused (`_assert_fb_id_unique`, BUG-195/D2505); an ACROSS-RUN duplicate is not a word in
+
+    the vocabulary at all.
+
+    THREE COMPOSITION CLASSES, ONE PER COLUMN GROUP - and the rule is that a column belongs to exactly one.
+
+    (1) SET-UNION (monotone, commutative, idempotent - the only class that may absorb a new batch''s evidence):
+
+    `source_ids`, `source_clusters`, `source_segments`, `source_books`, `source_authors`, `evidence_passages`,
+
+    `source_principle_ids`. Adding a batch can only ADD to these; no batch can remove another''s evidence.
+
+    (2) DERIVED (a pure function of the union, so it must be recomputed and never accumulated): `source_diversity` =
+
+    |source_ids|, `is_convergent` = (|source_ids| >= min_source_diversity), `citation`/`source_authors` rendered from the
+
+    union, `primary_source` ranked from it. config/derivations.yaml already declares the first two and MEASURES them
+
+    exact (7,640/7,640). BUG-1435 is the gap: the accumulator writes source_ids and source_diversity and leaves the other
+
+    five PROJECTIONS naming the first generation - a row that claims five voices and cites one. The fix is to FINISH the
+
+    derivation map, not to add a second writer, because one fact with two homes is the defect class this repo keeps
+
+    meeting.
+
+    (3) JUDGEMENT (per-extraction, NEVER merged): `depth`, `discipline`/`discipline_raw`, `domains`/`domains_raw`,
+
+    `context`, `extraction_type`, `keywords`, `jargon`, `difficulty_level`, `accessibility`, `intimacy_boundary`,
+
+    `temporal_scope`, `provenance`, `confidence_score`, `borp_score`, `status`, `s5_reason`, `epistemic_status`. WHY THEY
+
+    MAY NOT BE VOTED ON: each answers "how far does this claim reach as extracted from THIS text". A second source that
+
+    happens to share a definition does not license widening a claim from `domain` to `cross-domain`, and a union of
+
+    keyword sets produces a row that matches every query and answers none. The correct behaviour is that the FIRST
+
+    extraction''s judgement stands, a DISAGREEMENT is recorded rather than resolved (contradicts_fbs / a classification
+
+    disagreement receipt), and a re-extraction that changes the judgement is a NEW fb_id with `duplicate_of` pointing at
+
+    the old row - visible, dated, reversible. MEASURED today: `prerequisite_fbs` is empty on EVERY row (7,649) and
+
+    `contradicts_fbs` on every row, so neither edge has ever been exercised; `related_fbs` and `source_principle_ids` are
+
+    populated on 6,585 of 7,649.
+
+    THE FIVE ROLES, AND WHICH TWO CAN CONVERGE AT ALL. All five are ONE ROW PER CLUSTER keyed on the same content_type
+
+    field, so the composition rules above apply uniformly. But convergence only exists for the roles whose unit is a
+
+    claim: MEASURED `is_convergent` = principle 894/6,592 and process_template 4/777, and ZERO for process_instance (157),
+
+    tool_instruction (98) and growth_edge (25). That is not a gap, it is ontology: a process_instance is an EVENT in one
+
+    text ("the team did X"), a tool_instruction is a SYNTAX bound to one platform and one version, a growth_edge is a
+
+    DIRECTION for one reader from one text. A second book repeating a process template is evidence that the template
+
+    recurs; a second book describing a different team''s instance is a DIFFERENT instance, and merging them would fabricate
+
+    an event that no text describes. So: two batches add evidence to principles and templates, and create NEW SIBLING
+
+    ROWS for instances, instructions and edges - siblings that `related_fbs`/`source_principle_ids` link, never rows that
+
+    union.
+
+    THE NEWEST EDITION, WHICH THE SCHEMA CANNOT CURRENTLY SAY. `source_id = SHA-256(normalize_author|normalize_title)`,
+
+    edition-collapsed (D2308): a 2nd edition and a 1st edition are ONE source id, deliberately, so that convergence counts
+
+    VOICES and not printings. The cost of that collapse is that the corpus cannot tell newer from older evidence - and
+
+    MEASURED over all 79 columns there is NO `edition`, NO `superseded_by`, NO `supersedes`, NO effective date: only
+
+    fb_version, schema_version and taxonomy_version, and `fb_version > 1` on 0 rows. So "prefer the newest edition" is
+
+    today UNREPRESENTABLE, and any claim built on a superseded passage can only be corrected by replacing the whole
+
+    generation. THE RULE: source identity stays edition-collapsed (a voice is a voice), and EDITION becomes an attribute
+
+    of the SEGMENT, not of the source - each segment carries its printing (year/edition/ISBN-13 where the file has one),
+
+    a row''s `evidence_passages` name their segment ids, and a `newest_edition` derivation ranks a row''s evidence by
+
+    printing so a reader can ask "does the current edition still say this" without a rebuild. A retracted or superseded
+
+    passage then RETRACTS the row''s support (a truth-maintenance edge, `s5_reason`/`contradicts_fbs` already exist as
+
+    homes) instead of leaving a duplicate in place. This is the honest version of "always use the newest edition": never
+
+    a second copy of the idea, always a dated edge on the evidence.
+
+    WHY MONOTONE-ONLY, AND WHAT THAT BUYS. Order independence is the property that makes separate batches a corpus
+
+    instead of a history of arrivals: if every merge is a set union or a pure function of a union, then A-then-B and
+
+    B-then-A produce the SAME row, and re-running a batch changes nothing. That is the CRDT guarantee in the small (state-
+
+    based join, idempotent and commutative; delta-state CRDTs, Almeida/Goncalves/Leitao, JPDC 111:162-173, 2018 - verified
+
+    abstract) and the incremental-view-maintenance guarantee in the large (DBSP, arXiv 2203.16684). The accumulator already
+
+    has the right SHAPE (monotonic per field, never overwrite non-empty, never concatenate) and the wrong SCOPE (two
+
+    columns of seven projections).
+
+    WHAT THIS FORBIDS, EXPLICITLY. (a) No body field is concatenated: appending two mechanism sentences produces a sentence
+
+    no author wrote - the first non-empty wins and the second source is recorded as evidence, which is why the served
+
+    corpus''s 88.3% single-source rows are not a failure but the only honest reading of an unmerged corpus. (b) No
+
+    judgement column is averaged or voted. (c) No batch reopens a generation: a new batch is evidence INTO the merge
+
+    layer, and only a merge that changes a derived column may write a row. (d) No silent overwrite: the S6 in-run
+
+    uniqueness guard is necessary and NOT sufficient - the across-run collision needs the same fail-closed treatment,
+
+    because "INSERT OR REPLACE found an existing fb_id" is the exact moment a batch would erase another''s evidence.
+
+    THE FEDERATION ANSWER, AND ITS PRECONDITION. A mega-corpus aggregating many users'' processed knowledge is the SAME
+
+    primitive one level up - a union of evidence sets under a shared identity - and it is therefore FEASIBLE on exactly
+
+    the condition that this contract holds for one corpus. What it additionally requires, and none of which exists today:
+
+    (1) a namespace on identity, because "same name + same definition" is a claim about MEANING and two users'' extraction
+
+    models will disagree, so fb_id must be scoped or a cross-user duplicate is undetectable; (2) monotone merge as the
+
+    ONLY write path, or the last writer wins by arrival order; (3) per-source provenance carrying licence and consent -
+
+    a shared corpus cannot redistribute passages it may not hold; (4) an edition/retraction edge, because a superseded
+
+    passage in someone else''s corpus is a correctness problem in yours; (5) a trust tier per contributor, because "verified
+
+    by DeBERTa against evidence I cannot see" is not verification. Viable in that order; NOT viable as a shared database
+
+    file, which is what "a mega corpus" usually means and what would make every one of the five impossible.
+
+    THE ROUTE, IN ORDER. (1) Finish the derivation map so the five projections are materialised from source_ids
+
+    (BUG-1435''s fix) - engine-free, testable, and the precondition for every merge claim. (2) Make the across-run
+
+    collision fail-closed and name the orphan case (duplicate_of) in S6. (3) Add the segment-level printing so "newest
+
+    edition" becomes a ranking rather than a wish. (4) Only then wire the accumulator and delete nothing. The generation
+
+    model stays (D-3456): a full rebuild remains the oracle, and every merge must be reconcilable against it.
+
+    '
+  verification: 'python3 -m pytest tests/test_evidence_accumulator.py -q            # monotonic fill, union, re-derivation
+
+    python3 pipeline/evidence_accumulator.py --report                  # mode: report, changes nothing
+
+    python3 scripts/check_config_defaults.py --check                   # derivation map stays declared, no shadowed key added
+
+    # the census this record rests on (read-only, engine-free):
+
+    python3 -c "import sqlite3;c=sqlite3.connect(''knowledge pipeline/maxwell.db'');print(c.execute(''select content_type,is_convergent,count(*) from fbs group by 1,2'').fetchall())"
+
+    '
+  measured: "Served corpus (knowledge pipeline/maxwell.db, one generation rechunk-v4-20260929, 7,649 rows, 79 columns):\n  content_type          principle 6,592 | process_template 777 | process_instance\
+    \ 157 | tool_instruction 98 | growth_edge 25\n  is_convergent true    principle 894 / 6,592 | process_template 4 / 777 | process_instance 0 | tool_instruction 0 | growth_edge 0\n  source_diversity ==\
+    \ 1 6,751 rows (88.3%)  -> the corpus is effectively unmerged, which is the honest state\n  prerequisite_fbs      empty on 7,649 (0 exercised) | contradicts_fbs empty on 7,649 (0 exercised)\n  related_fbs\
+    \           6,585 populated | source_principle_ids 6,585 populated\n  fb_version            1 on 7,649 rows (nothing in the codebase writes >1) | pipeline_run_id 1 distinct\n  distinct concept_key \
+    \ 7,644 of 7,649 -> one concept per row, so an across-run duplicate has never been tested\n  status                PASS 4,514 | QUARANTINE 3,135 (41%)\n  identity columns      fb_version, schema_version,\
+    \ taxonomy_version only - NO edition, NO superseded_by (79/79 columns scanned)\nCode facts (read, not assumed): fb_id = sha256(name|definition) at pipeline/stamp.py:213; INSERT OR REPLACE at\nstage6_commit.py:771\
+    \ with _assert_fb_id_unique refusing WITHIN-run duplicates only; evidence_accumulator.py's UPDATE\nwrites exactly source_ids + source_diversity (the basis of BUG-1435) and has NO call site in stage6_commit.py;\n\
+    config/accumulate.yaml mode: report, merge_fields = definition/mechanism/boundary/consequence/application/failure_mode/\nelaboration.\nResearch verified this session (abstracts fetched verbatim, not\
+    \ recalled): delta-state CRDTs arXiv 1603.01529 /\nJPDC 111:162-173 2018 (small monotone deltas joined to local and remote state); DBSP arXiv 2203.16684 (automatic\nincremental view maintenance for\
+    \ rich query languages); Leiden arXiv 1810.08473 (Louvain communities may be\narbitrarily badly connected - up to 25% badly connected, 16% disconnected - and Leiden is guaranteed connected);\nLightRAG\
+    \ arXiv 2410.05779 (explicit incremental-update algorithm); GraphRAG arXiv 2404.16130 (entity graph +\ncommunity summaries); SemDeDup arXiv 2303.09540 (~50% of a corpus removable with minimal performance\
+    \ loss);\n\"Non-Determinism of Deterministic LLM Settings\" arXiv 2408.04667 (accuracy varies up to 15%, gaps to 70%) - which is\nwhy a merge may never depend on re-extracting text and expecting the\
+    \ same row.\n"

@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1552 decisions (census stamp ea35998dc0f0e27a, 2026-11-12) · 1277 bugs (316 open / 959 closed / 2 held; highest OPEN = BUG-1434) · 76 open tasks (MUST 13 / SHOULD 57 / WORTH 6; OWNER-moved 0, pipeline-moved 76; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1553 decisions (census stamp 4b2024473bbdda2e, 2026-11-12) · 1280 bugs (319 open / 959 closed / 2 held; highest OPEN = BUG-1437) · 76 open tasks (MUST 13 / SHOULD 57 / WORTH 6; OWNER-moved 0, pipeline-moved 76; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1552 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 816 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1552, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1553 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 817 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1553, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 316 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 76 · 🟨 MED 177 · 🟩 LOW 48 · UNLABELLED 0 (BUG-757) of 316 open.
+> Open BUGS by severity (population = the census's 319 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 77 · 🟨 MED 178 · 🟩 LOW 49 · UNLABELLED 0 (BUG-757) of 319 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -44420,5 +44420,103 @@ that folder stays unmapped in `folder_topics` (D-3454) rather than being guessed
   the cache does the rest.
 - **Not fixed here** because the run it would protect is executing and the fix touches the launcher, not the stage:
   the stage's own resume contract is bound to `code_fingerprint`, so a mid-run edit would refuse its own resume.
+
+
+## BUG-1435 (MED, OPEN 2026-11-13) — THE ACCUMULATOR GROWS THE EVIDENCE SET BUT NOT ITS PROJECTIONS: `source_ids` unions to N sources while `source_books`, `evidence_passages`, `citation` and `source_segments` still name the FIRST generation's — a row that claims five voices and cites one
+
+- **Where.** `pipeline/evidence_accumulator.py::apply_group` (D-3117). Its monotonic update writes exactly
+  `source_ids`, `source_diversity`, `is_convergent` and — when empty — the seven `merge_fields` body fields.
+  READ FROM THE CODE, not assumed: the UPDATE is `{"source_ids": union_json, "source_diversity": new_diversity}`,
+  and the body fill is `CONTENT_FIELDS + merge_fields`. Nothing writes `source_books`, `source_segments`,
+  `evidence_passages`, `evidence_passages_shown`, `citation`, `source_authors`, `source_principle_ids` or
+  `source_clusters`.
+- **Why that is a defect and not a scope choice.** Those columns are the row's READABLE PROJECTION of its evidence
+  set: a reader (and every served surface — the MCP payload, the OKF export, the Anytype push) answers "which books
+  is this from" from `source_books`/`citation`, not by re-joining `source_ids` through the metadata cache. So after
+  one accumulation the two disagree BY CONSTRUCTION: `source_diversity: 5` beside a `citation` naming one author and
+  a `source_books` naming one file. MEASURED today: 6,751 of 7,649 served rows (88.3%) are single-source and 898
+  (11.7%) carry two or more, so this is not a corner — the FIRST batch that repeats a held claim produces the
+  disagreement, and it is silent because every guard in the pipeline checks `source_ids`-derived numbers
+  (`config/derivations.yaml` derives `is_convergent` and `source_diversity` from `|source_ids|`, and those stay
+  correct).
+- **The class.** This is the one-fact-two-homes shape applied to a projection: one fact with two homes, one of which
+  is written and one of which is remembered. `config/derivations.yaml` already declares `is_convergent` and
+  `source_diversity` as DERIVED — the fix is to finish that rule rather than to add a second writer: `source_books`,
+  `citation`, `source_authors`, `source_segments`, `evidence_passages` and `source_clusters` are all functions of
+  (source_ids, segments, metadata cache) and belong in the derivation map, materialised on write from `source_ids`,
+  never accumulated separately.
+- **Not fixed here, and why.** The accumulator is `mode: report` and NOT WIRED into S6 (no call site in
+  `stage6_commit.py`), so nothing is disagreeing in the served corpus today: this is a defect that lands the moment
+  the accumulator is switched on, which is exactly why it is written down now rather than after the first apply.
+- **The control that will prove the fix.** After `--apply` on a fixture group of two sources: `source_diversity`,
+  `len(source_ids)`, `len(source_books)` and the citation's author count must all agree, and a second apply must
+  change nothing (monotonic + idempotent).
+
+
+## BUG-1436 (HIGH, OPEN 2026-11-13) — A TORN CHECKPOINT LINE IS DATA LOSS NOTHING COUNTS: `stage2_extract/t11/checkpoint.jsonl` line 1 lost 8 field(s) and ~1,865 bytes, and the only reason anyone noticed is that three smoke tests CRASHED on it
+
+- **Found by.** `check_tests.py --check` reported "4 NEW failure(s) outside the declared red set". Three of them were
+  `tests/test_stage4_preflight_smoke_stress.py` failing at `_pick_diverse_s2()` with
+  `json.decoder.JSONDecodeError: Expecting ':' delimiter: line 1 column 1583`. The fourth was my own census receipt
+  (765 modules vs 768 measured, re-recorded with `check_config_defaults.py --record`).
+- **MEASURED, not inferred.** Line 1 is the record `fb_id e109b848…` ("Chroma Subsampling Optimization"): the current
+  line is 3,151 B and UNPARSEABLE, every backup of the same run is 5,016 B and VALID
+  (`checkpoint.jsonl.pre_p13`, `.pre_promote_20260827_162824`, `.pre_relabel`, `.pre_rerun_20260827_164834` — all 4
+  valid). The break is mid-value: `…(which works similar to the Fourier Transform function, exploited in datamoshing
+  and"], "route": "FB"` — a value occupies the position where a KEY should be, so the record lost the opening of the
+  field it was writing plus 7 whole keys: `boundary`, `consequence`, `content_type`, `elaboration`,
+  `evidence_passages`, `evidence_passages_shown`, `extraction_type`, `is_summary`.
+- **A corpus-wide census was run over all 275 `.jsonl` under `knowledge pipeline/`.** Most hits are pretty-printed
+  JSON (valid, multi-line) — not damage. Real damage: t11 S2 line 1 (above); `stage4_merge/rechunk-v4-20260929/
+  checkpoint.jsonl` lines 4882-4883, where line 4883 BEGINS mid-record (`'\'Risk Classification Frameworkps":
+  ["source_crossover"]}'`) — two writers' bytes INTERLEAVED; and `stage4_merge/t11/checkpoint_enriched.jsonl`
+  line 186. The second one matters most: that is the S4 checkpoint of the run that produced the SERVED corpus.
+- **Why it is a defect and not bad luck.** Every checkpoint in this pipeline is append-only JSONL with **no torn-write
+  detection and no writer lock**: a reader cannot tell "a record is missing" from "a record was never written", and
+  writes are single-call `write()` of a possibly-multi-KB line, so a short write, an interleaved second writer, or a
+  partially synced cloud file all produce exactly this shape. On the read side the pipeline has only two behaviours:
+  crash (strict `json.loads`, which is what the tests did) or skip (tolerant readers, which is SILENT row loss and is
+  worse). Neither counts. The corpus therefore cannot state how many records it has lost.
+- **The write at 10:23 today is UNATTRIBUTED.** The file's mtime is 2026-11-13 10:23 and its directory mtime moved with
+  it; nothing in the tree recorded a rewrite (no receipt, no `safe_write` and no `.pre_*` sibling was made for it). In
+  the same 10:00-10:40 window, seven `.DS_Store` files across `research/`, `pipeline/`, `temp/`, `knowledge pipeline/`
+  and two stage dirs were also touched — the signature of an external sync touching the tree, NOT of any pipeline
+  stage (S1.5 started 10:54, and its own log carries no S2 line). HYPOTHESIS, NOT A CONCLUSION: a 67 MB artifact
+  inside a syncing Dropbox folder can arrive rewritten/truncated with no writer on this machine. The pipeline keeps
+  its artifacts and its served DB inside that folder.
+- **What was fixed here, and what was NOT.** FIXED (the reader's blindness): `tests/test_stage4_preflight_smoke_stress.py`
+  now parses through `_read_checkpoint_visible()`, which COUNTS unparseable lines instead of crashing or skipping
+  blind, refuses when the count exceeds a declaration, and is paired with the control
+  `test_the_torn_line_ceiling_equals_the_measurement`, which re-measures and fails in EITHER direction — a declaration
+  that trails reality would hide the NEXT lost record, one that leads it would cry wolf. The declaration is
+  `TORN_LINES_DECLARED = {"stage2_extract/t11/checkpoint.jsonl": 1}` — declared in the test, not in a config, so a
+  reader cannot widen its own tolerance. NOT FIXED: the record itself. 15 of the 25 surviving fields are identical to
+  the downstream copy in `stage4_merge/t11/checkpoint_enriched.jsonl` and 4 differ (`created_at`, `manifest_hash`,
+  `mechanism`, `pipeline_commit`), so that copy is a faithful record of the SAME row but not a byte-identical one —
+  pasting its 8 lost fields in would be FABRICATION presented as repair. It is left damaged, named, and counted.
+- **The remedying artifacts that do not exist yet.** (1) A checkpoint integrity rail — `scripts/check_checkpoint_
+  integrity.py`: per artifact, lines / parseable / torn, with a shrink-only declared ceiling and a receipt, so the
+  corpus can answer "how many records have we lost" without a human reading bytes. (2) A writer discipline: one line
+  per `os.write` under `fcntl.flock`, with `flush` + `os.fsync` (the shape `safe_delete.py` and the buglog append
+  already use) — i.e. the checkpoint append must become a named function instead of a `f.write(json.dumps(row)+"\n")`
+  at large. (3) A decision on WHERE pipeline artifacts live: the served DB and every checkpoint currently sit inside a
+  synced Dropbox folder, and this artifact changed with no writer on this machine.
+
+## BUG-1437 (LOW, OPEN 2026-11-13) — THE TEST-ISOLATION GUARD ATTRIBUTES ANY FILESYSTEM CHANGE TO THE TEST SUITE, so while a real stage is running it accuses the tests of that stage's writes
+
+- **Where.** `tests/conftest.py`'s BUG-473 guard snapshots the tree around each test and reports everything created or
+  modified in the window as a "TEST ISOLATION VIOLATION — the suite wrote outside a tmp dir".
+- **MEASURED.** While S1.5 is live (pid 96509, ~9.2 batches/min), EVERY test run reports a violation whose evidence is
+  the live job's own progress: `CREATED batch_178560.npy … batch_178816.npy` (35 files in 4m40s) plus
+  `MODIFIED state.json, state.json.code_fingerprint`. No test wrote those; the embedding stage did. The guard has no
+  attribution — no pid, no mtime ordering against the test's own start, no parent check — so it cannot tell a test
+  write from a concurrent daemon write.
+- **Why it is worth recording and not just noise.** This is the alarm-fatigue failure the repo already names elsewhere:
+  a guard that fires on a healthy tree trains the next reader to ignore the one time it is right, and the artifact it
+  protects is the same one whose damage BUG-1436 had to be found by a crashing test. The fix is attribution, not
+  silence: compare each reported path's `st_mtime` against the test process's start and its `/proc`-equivalent open
+  handles, or exclude declared live-writer subtrees (`config/test_isolation.yaml` already declares smoke-run
+  artifacts) while keeping the report as a NOTE. A cheaper interim: print the offending paths as a NOTE when a stage
+  is provably live (a RUNNING marker beside the cache, which BUG-1434's fix will write) and as a VIOLATION otherwise.
 
 

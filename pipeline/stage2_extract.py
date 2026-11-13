@@ -683,6 +683,18 @@ def run_stage2(
         if limit < 1:
             print("❌ --limit must be >= 1", file=sys.stderr)
             sys.exit(2)
+        # A PROBE MUST RUN UNDER A PROBE RUN ID. An empty checkpoint is not enough: on the
+        # generation's own run id the live S2 checkpoint does not exist YET, so a --limit 12
+        # there would seed it with 12 records that the real run then treats as processed and
+        # skips - a silent shortfall with a clean-looking report (the BUG-632 shape). The run id
+        # is the only thing that distinguishes "a sample" from "the first 12 of a generation".
+        from pipeline.pipeline_paths import get_run_id  # noqa: PLC0415
+
+        if not get_run_id().startswith("probe"):
+            print(f"❌ REFUSING --limit: run id {get_run_id()!r} is a GENERATION id, not a probe id.", file=sys.stderr)
+            print("   Set MAXWELL_RUN_ID=probe-<label> and give that run id the same S1/S1.5 input, or", file=sys.stderr)
+            print("   the sample would seed the live checkpoint and be skipped by the real run.", file=sys.stderr)
+            sys.exit(2)
         if STAGE2_CHECKPOINT.exists() and STAGE2_CHECKPOINT.stat().st_size > 0:
             print(f"❌ REFUSING --limit {limit}: {STAGE2_CHECKPOINT} already holds records.", file=sys.stderr)
             print("   A probe must start from an EMPTY checkpoint. Set MAXWELL_RUN_ID to a probe id,", file=sys.stderr)

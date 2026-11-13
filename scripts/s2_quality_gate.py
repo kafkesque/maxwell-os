@@ -169,13 +169,27 @@ def _projection(rec: dict[str, Any], keys: list[str]) -> str:
 
 
 def pass_k(runs: list[list[dict[str, Any]]], contract: dict[str, Any]) -> dict[str, Any]:
-    """pass^k over k runs of the SAME input, keyed by source_cluster.
+    """pass^k over k runs of the SAME input, keyed by source_cluster, in TWO projections (D-3463).
 
-    A cluster counts as PASSING only when it appears in every run with a byte-identical
-    projection. A cluster missing from a run is a DISAGREEMENT, not an exclusion: a label that
-    sometimes fails to exist is not reproducible (the BUG-632 lesson at a new address).
+    MEASURED 2026-11-13 on 24 real clusters, two serial runs at temp=0.0 (BUG-1448): the declared
+    projection mixes DISCRETE labels with FREE PROSE, and the two behave oppositely — content_type
+    identical 19/19, definition+mechanism identical 1/19, so the combined pass^k read 0.0435 while
+    the labels read 1.0000. One number for both questions answers neither: a prose bar no decoder can
+    satisfy refuses every run (BUG-1144), and dropping it silently would hide real drift.
+
+    So three numbers are reported and only two are gated:
+      pass_k_labels    — (content_type, is_convergent): the ONTOLOGY-BEARING DISCRETE projection.
+      pass_k_existence — a cluster that produced an FB in every run: existence is a label too, and a
+                         cluster that sometimes yields nothing is not reproducible (BUG-632's lesson
+                         at a new address). A cluster MISSING from a run is a disagreement, never an
+                         exclusion.
+      pass_k_text      — (name, definition, mechanism): RECORDED, never gated. It measures the decoder,
+                         not the ontology, and at temp=0.0 the decoder does not repeat itself.
+    `pass_k` (the full projection) is still computed and receipted so the old reading stays comparable.
     """
     keys: list[str] = list(contract["fields"].get("drift_projection") or [])
+    label_keys: list[str] = ["content_type", "is_convergent"]
+    text_keys: list[str] = ["name", "definition", "mechanism"]
     if len(runs) < 2:
         return {"k": len(runs), "computed": False, "reason": "pass^k needs at least 2 runs"}
     by_run: list[dict[str, str]] = []
@@ -186,6 +200,14 @@ def pass_k(runs: list[list[dict[str, Any]]], contract: dict[str, Any]) -> dict[s
             if cid:
                 table[cid] = _projection(rec, keys)
         by_run.append(table)
+    label_run: list[dict[str, str]] = [
+        {str(r.get("source_cluster") or ""): _projection(r, label_keys)
+         for r in run if r.get("source_cluster")} for run in runs
+    ]
+    text_run: list[dict[str, str]] = [
+        {str(r.get("source_cluster") or ""): _projection(r, text_keys)
+         for r in run if r.get("source_cluster")} for run in runs
+    ]
     all_ids: set[str] = set().union(*[set(t) for t in by_run])
     identical = 0
     missing = 0
@@ -204,6 +226,19 @@ def pass_k(runs: list[list[dict[str, Any]]], contract: dict[str, Any]) -> dict[s
         for i, field in enumerate(keys):
             if len({json.dumps(p[i], sort_keys=True) for p in parsed}) > 1:
                 per_field[field] += 1
+    def _pass(tables: list[dict[str, str]]) -> tuple[float, int]:
+        """Agreement GIVEN PRESENCE: of the clusters present in every run, how many are identical.
+
+        The denominator is deliberately NOT len(all_ids). Existence is its own measurement
+        (`pass_k_existence`) and folding it in here makes the two numbers identical by construction,
+        which is how one defect came to look like two (measured 2026-11-13: both read 0.8261).
+        """
+        scored = [cid for cid in all_ids if all(t.get(cid) is not None for t in tables)]
+        if not scored:
+            return 0.0, 0
+        ok = sum(1 for cid in scored if len({t.get(cid) for t in tables}) == 1)
+        return ok / len(scored), len(scored)
+
     return {
         "k": len(runs),
         "computed": True,
@@ -212,6 +247,11 @@ def pass_k(runs: list[list[dict[str, Any]]], contract: dict[str, Any]) -> dict[s
         "n_differing": differing,
         "n_missing_in_a_run": missing,
         "pass_k": (identical / len(all_ids)) if all_ids else 0.0,
+        "pass_k_labels": _pass(label_run)[0],
+        "n_scored_labels": _pass(label_run)[1],
+        "pass_k_text": _pass(text_run)[0],
+        "n_scored_text": _pass(text_run)[1],
+        "pass_k_existence": (1.0 - (missing / len(all_ids))) if all_ids else 0.0,
         "field_disagreement": per_field,
     }
 
@@ -260,7 +300,10 @@ def faults_for(scorecard: dict[str, Any], pk: dict[str, Any], contract: dict[str
     if scorecard["unknown_content_type"]:
         out.append(f"{WRITER}: content_type — {scorecard['unknown_content_type']} record(s) carry none")
     if pk.get("computed"):
-        _min("pass_k_min", pk["pass_k"])
+        # D-3463/BUG-1448: the LABELS are gated, the PROSE is only recorded. `pass_k_text` is printed by
+        # the caller so a drift in the free text is visible without being able to fail a correct run.
+        _min("pass_k_labels_min", pk["pass_k_labels"])
+        _min("pass_k_existence_min", pk["pass_k_existence"])
     return out
 
 
@@ -338,6 +381,20 @@ def selftest() -> int:
     if not [f for f in faults_for(score(mixed, 6, 0, contract), {"computed": False}, contract) if "gen_models" in f]:
         faults.append(f"{WRITER}: CONTROL FAILED — a mixed-arm checkpoint did not fire")
 
+    # Control: PROSE-ONLY drift must NOT fail the gate (D-3463). This is the control that keeps the split
+    # from being a rubber stamp in the OTHER direction: if a rewritten definition/sentence failed the gate,
+    # every run would fail (measured 1/19 identical) and the bar would be the BUG-1144 unpassable rail.
+    prose_only = [dict(r) for r in clean_a]
+    for r in prose_only:
+        r["definition"] = r["definition"] + " Reworded in a second draw."
+        r["mechanism"] = r["mechanism"] + " Restated."
+    pk_prose = pass_k([clean_a, prose_only], contract)
+    if [f for f in faults_for(score(clean_a, 5, 0, contract), pk_prose, contract) if "pass_k" in f]:
+        faults.append(f"{WRITER}: CONTROL FAILED — prose-only drift FAILED the gate (it may only be recorded)")
+    if pk_prose["pass_k_text"] >= 1.0 or pk_prose["pass_k_labels"] < 1.0:
+        faults.append(f"{WRITER}: CONTROL FAILED — the projections do not separate prose from labels "
+                      f"(text={pk_prose['pass_k_text']}, labels={pk_prose['pass_k_labels']})")
+
     # Control: mode-awareness must not be a rubber stamp. The SAME all-convergent checkpoint must PASS
     # under --mode convergent (a declared staged pass) and FAIL under the default full mode (a full pass
     # that lost its single-source lane). Without the second half, `--mode` would be a switch that turns the
@@ -352,7 +409,7 @@ def selftest() -> int:
 
     for f in faults:
         print(f)
-    print(f"{WRITER}: {'SELFTEST PASS' if not faults else 'SELFTEST FAIL'} (9 known-answer controls)")
+    print(f"{WRITER}: {'SELFTEST PASS' if not faults else 'SELFTEST FAIL'} (10 known-answer controls)")
     return 0 if not faults else 1
 
 

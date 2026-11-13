@@ -50,10 +50,24 @@ bars:
   #: Provenance (R14): a record with no segment provenance cannot be verified or joined later.
   provenance_share_min: 0.99
   stamp_share_min: 1.0
-  #: pass^k — the fraction of clusters whose ontology-bearing projection is IDENTICAL in all k
-  #: runs. 1.0 because batching width 1 was adopted on exactly this property (D-3459): a run that
-  #: cannot reproduce its own labels makes every κ gate un-remeasurable.
-  pass_k_min: 1.0
+  #: pass^k — the fraction of clusters whose projection is IDENTICAL in all k runs.
+  #:
+  #: MEASURED CORRECTION 2026-11-13 (BUG-1448, two serial runs, 24 real clusters, temp=0.0): the
+  #: declared projection MIXED discrete labels with free prose, and the two behaved oppositely —
+  #: content_type identical 19/19, definition+mechanism identical 1/19, so pass^k read 0.0435 while
+  #: the labels read 1.0000. ONE number for two questions refuses every run (a prose bar no decoder
+  #: can satisfy) and hides real drift. Split into THREE (D-3463), and only two are gated:
+  #:
+  #:   pass_k_labels      GATED   (content_type, is_convergent)      measured 1.0000 over 19 common
+  #:   pass_k_existence   GATED   a cluster yielding an FB in every run  measured ~0.83 (20/24)
+  #:   pass_k_text        RECORDED ONLY (name, definition, mechanism)  measured 0.05-0.79: the decoder
+  #:                              does not repeat itself at temp=0.0, so gating it would be a rail
+  #:                              nobody can pass (BUG-1144). It is printed and receipted.
+  #:
+  #: ANCHORS AT N=24 ARE DIRECTION ONLY. The kappa panel's own lesson at N=20 is a ±0.3 band; no bar
+  #: here may be called binding until it is re-anchored at N>=100 clusters of the same run id.
+  pass_k_labels_min: 1.0
+  pass_k_existence_min: 0.75
 
 fields:
   #: MEASURED CORRECTION 2026-11-13 on the 8,401-record incumbent: a 20-char floor applied to

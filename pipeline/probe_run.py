@@ -33,11 +33,35 @@ from pipeline.io_guard import safe_write_jsonl  # D2487: atomic JSONL writes
 
 # ── Config paths ──────────────────────────────────────────────────────
 # C12 (BUG-625): run-id + OMLX endpoint + data dir are config-first via pipeline_paths, NOT hardcoded.
-from pipeline.pipeline_paths import S15_DIR, S1_DIR, get_run_id, OMLX_URL  # noqa: E402
+from pipeline.pipeline_paths import S15_DIR, S1_DIR, S4_DIR, S5_DIR, get_run_id, OMLX_URL  # noqa: E402
 
 S15_CHECKPOINT = S15_DIR / get_run_id() / "checkpoint.jsonl"
 S1_CHECKPOINT = S1_DIR / get_run_id() / "checkpoint.jsonl"
 PROBE_DIR = PROJECT_ROOT / "probe_output"
+
+# BUG-1442: THE PROBE'S CHILD STAGES MUST NAME THEIR RUN ID IN ONE PLACE. Each stage runs as a
+# `python -c` child, and a child inherits the operator's environment - so a child that does NOT pin
+# MAXWELL_RUN_ID acts on run.default_id, which is the GENERATION. That is not a hypothetical: the S5
+# child was the only one of the three without a pin, so "the probe's S5" verified the production S4
+# checkpoint and the parent then copied the production S5 checkpoint into probe_output/ as the probe's
+# own result. One home for the id, and every child is asserted against it below.
+PROBE_RUN_ID: str = "probe"
+
+
+def _probe_env() -> dict[str, str]:
+    """The environment every probe child must run under: the operator's, with the run id PINNED."""
+    return {**os.environ, "MAXWELL_RUN_ID": PROBE_RUN_ID}
+
+
+def _probe_ckpt(stage_dir: Path) -> Path:
+    """The checkpoint a probe child WROTE: run-scoped to PROBE_RUN_ID, never the operator's run id.
+
+    `pipeline.pipeline_paths` binds its stage paths at import time from `get_run_id()`, and this process
+    imports it under the OPERATOR's environment while the children run under `_probe_env()`. Reading
+    `STAGE4_CHECKPOINT` here therefore returns the GENERATION's checkpoint, not the probe's - which is how
+    a probe came to copy a foreign artifact into `probe_output/` and report its row count as its own result.
+    """
+    return stage_dir / PROBE_RUN_ID / "checkpoint.jsonl"
 
 def omlx_load_model(model_name: str) -> bool:
     """Load a model into OMLX memory. Returns True if successful."""
@@ -251,7 +275,7 @@ print(f'   📋 Copy: {{probe_s2}}')
         capture_output=True,
         text=True,
         timeout=7200,  # 2h max
-        env={**os.environ, "MAXWELL_RUN_ID": "probe"},
+        env=_probe_env(),
     )
     
     print(result.stdout)
@@ -294,7 +318,7 @@ _run_s4()
         capture_output=True,
         text=True,
         timeout=7200,
-        env={**os.environ, "MAXWELL_RUN_ID": "probe"},
+        env=_probe_env(),
     )
     
     print(result.stdout[-2000:] if len(result.stdout) > 2000 else result.stdout)
@@ -305,26 +329,31 @@ _run_s4()
     s4_elapsed = time.time() - s4_start
     print(f"   ⏱️  S4 elapsed: {s4_elapsed:.0f}s")
     
-    # Load S4 FBs from pipeline checkpoint
-    from pipeline.pipeline_paths import STAGE4_CHECKPOINT
-    fbs_out = []
-    if STAGE4_CHECKPOINT.exists():
-        with open(STAGE4_CHECKPOINT, encoding='utf-8') as f:
-            for line in f:
-                if line.strip():
-                    fbs_out.append(json.loads(line))
-        # Copy to probe output
-        probe_s4 = output_dir / "stage4_checkpoint.jsonl"
-        import shutil
-        shutil.copy(STAGE4_CHECKPOINT, probe_s4)
-        print(f"   📋 {len(fbs_out)} FBs → {probe_s4}")
+    # Load S4 FBs from the PROBE's checkpoint (BUG-1442: the child wrote under PROBE_RUN_ID; reading
+    # STAGE4_CHECKPOINT here would read the operator's run id, i.e. the generation).
+    s4_ckpt = _probe_ckpt(S4_DIR)
+    if not s4_ckpt.exists():
+        raise RuntimeError(f"S4 wrote no checkpoint at {s4_ckpt} - the child ran under a different run id")
+    with open(s4_ckpt, encoding='utf-8') as f:
+        fbs_out = [json.loads(line) for line in f if line.strip()]
+    # Copy to probe output
+    probe_s4 = output_dir / "stage4_checkpoint.jsonl"
+    import shutil
+    shutil.copy(s4_ckpt, probe_s4)
+    print(f"   📋 {len(fbs_out)} FBs → {probe_s4}")
     return fbs_out
 
 
-def run_stage5(fbs: list[dict], output_dir: Path) -> list[dict]:
-    """Run S5 verification on S4 FBs."""
+def run_stage5(output_dir: Path) -> list[dict]:
+    """Run S5 verification and return the probe's own FBs.
+
+    S5 consumes the S4 checkpoint of PROBE_RUN_ID (it takes no input path), so the S4 list is not an
+    argument: passing one would suggest this call verifies THAT list, which is exactly the reading
+    BUG-1442 records - the child ran unpinned against the generation and the parent copied the
+    generation's S5 checkpoint back as the probe's result.
+    """
     print(f"\n{'='*60}")
-    print(f"🔍 STAGE 5: Verify — {len(fbs)} FBs")
+    print("🔍 STAGE 5: Verify (probe run id)")
     print(f"{'='*60}")
     
     s5_start = time.time()
@@ -338,6 +367,7 @@ run_stage5(strict=False)
         capture_output=True,
         text=True,
         timeout=3600,
+        env=_probe_env(),  # BUG-1442: the only child that was UNPINNED, so it verified the GENERATION
     )
     
     print(result.stdout[-2000:] if len(result.stdout) > 2000 else result.stdout)
@@ -348,18 +378,16 @@ run_stage5(strict=False)
     s5_elapsed = time.time() - s5_start
     print(f"   ⏱️  S5 elapsed: {s5_elapsed:.0f}s")
     
-    # Load S5 FBs
-    from pipeline.pipeline_paths import STAGE5_CHECKPOINT
-    fbs_out = []
-    if STAGE5_CHECKPOINT.exists():
-        with open(STAGE5_CHECKPOINT, encoding='utf-8') as f:
-            for line in f:
-                if line.strip():
-                    fbs_out.append(json.loads(line))
-        probe_s5 = output_dir / "stage5_checkpoint.jsonl"
-        import shutil
-        shutil.copy(STAGE5_CHECKPOINT, probe_s5)
-        print(f"   📋 {len(fbs_out)} FBs → {probe_s5}")
+    # Load S5 FBs from the PROBE's checkpoint (BUG-1442)
+    s5_ckpt = _probe_ckpt(S5_DIR)
+    if not s5_ckpt.exists():
+        raise RuntimeError(f"S5 wrote no checkpoint at {s5_ckpt} - the child ran under a different run id")
+    with open(s5_ckpt, encoding='utf-8') as f:
+        fbs_out = [json.loads(line) for line in f if line.strip()]
+    probe_s5 = output_dir / "stage5_checkpoint.jsonl"
+    import shutil
+    shutil.copy(s5_ckpt, probe_s5)
+    print(f"   📋 {len(fbs_out)} FBs → {probe_s5}")
     return fbs_out
 
 
@@ -409,7 +437,7 @@ def main() -> None:
         omlx_unload_model("gpt-oss-20b-MXFP4-Q8")
         
         # Stage 5: Verification (local DeBERTa — no OMLX model needed)
-        fbs_s5 = run_stage5(fbs_s4, output_dir)
+        fbs_s5 = run_stage5(output_dir)
         
         # Summary
         print(f"\n{'='*60}")

@@ -13585,3 +13585,35 @@ until re-anchored at **N ≥ 100** on the same run id — and the config says so
 0/6 identical, and this shows width 1 is not byte-identical either, so "serial is reproducible" is **retired** as
 a claim. What survives is narrower and more useful — at width 1 the **labels** reproduce and the **prose** does
 not, so S4 and S5 inherit a fresh prose sample every run, and a downstream verdict is partly a function of a draw.
+### D-3464 (2026-11-13) — POINTER FLIP 2, SEQUENCED — the stage pointer names the new corpus now, the serving pointer moves at S6, and the rail refuses a half-flip
+
+**Owner word: "flip approved."** Executed in the same window — sequenced by measurement rather than in one lump.
+
+| | old: `rechunk-v4-20260929` | new: `corpus-pass-20261112` |
+|---|---|---|
+| segments | 295,079 | **442,840** over 1,519 works |
+| S1.5 clusters | 12,514 | **17,905** (4,537 convergent + 13,368 single-source) |
+| S2 checkpoint | last written **2026-10-02** | not yet run |
+| FBs in the store | **7,649** | **0** |
+
+**Why the flip is split, and the split is the decision.** `run.default_id` is a fact about the **corpus**, so it
+flips now — before this, the documented S2 command would have read the October S1.5, resumed the October
+checkpoint, spent ~100 h and reported success (BUG-1445). `store_bridge.canonical_run` and `superseded_runs` are
+facts about the **data**: the store holds 7,649 FBs for the old run and **zero** for the new one. Flipping the
+door tonight would answer "no answer" to every query while 7,649 rows sat unserved — a self-inflicted outage
+wearing the word *correctness* — and declaring the old run superseded while it is still the canonical serving run
+would contradict D-2937 in the same file that asserts it.
+
+**The deferral is enforced, not promised.** `scripts/check_run_pointer.py` holds two invariants: **(S)**
+`run.default_id` == newest **complete** S1.5 run; **(V)** `canonical_run` == newest run **with rows**, and not
+declared superseded. (V) goes red the day S6 commits the new corpus — so the S6 commit that forgets its half is
+refused. It runs in `pre_commit_gate` (every commit) and in the integrity ladder (check 20), and was wired only
+after the flip made it passable (BUG-1144).
+
+**`n2_watchdog.py` deleted, not repointed (C19).** Four hardcoded `"latest"` paths landing in real
+August/September directories with **no `checkpoint.jsonl` at all**, a default PID of 13137 for one specific run,
+and progress measured against "2634 convergent" of a corpus that no longer exists — invoked by nothing.
+BUG-1434's `run_liveness.py` is the declared replacement, so the name is free for it.
+
+**Next critical step this unlocks:** S2 can now start on the new corpus with no run-id ambiguity, against a gate
+(D-3461/D-3463) whose bars are measured, and a pass^k baseline that is measured at width 1.

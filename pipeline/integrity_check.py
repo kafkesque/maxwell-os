@@ -950,6 +950,24 @@ def check_entry_point_order() -> tuple[bool, str]:
     return True, f"{scanned} entry point(s) run only after every module-level import has bound"
 
 
+def _run_pointer_verdict() -> tuple[bool, str]:
+    """D-3464: the two run-identity invariants, delegated to their ONE home (scripts/check_run_pointer.py).
+
+    Re-implementing the rule here would give it two homes; this reads the verdict and states it in the
+    ladder's (ok, msg) shape. A missing script is a FAIL, not a skip - the ladder must not go quiet because
+    an instrument was renamed.
+    """
+    import subprocess  # noqa: PLC0415
+
+    proc = subprocess.run(
+        [sys.executable, str(REPO_ROOT / "scripts" / "check_run_pointer.py")],
+        capture_output=True, text=True, timeout=120,
+    )
+    body = (proc.stdout or proc.stderr or "").strip().splitlines()
+    summary = " | ".join(line.strip() for line in body if line.strip())[:400]
+    return proc.returncode == 0, summary or f"check_run_pointer exited {proc.returncode} with no output"
+
+
 CHECKS = [
     (1, "YAML parse", check_yaml_parse),
     (2, "Referenced files exist", check_referenced_files),
@@ -970,6 +988,7 @@ CHECKS = [
     (17, "Monotonic trust (D2184)", check_monotonic_trust),
     (18, "Canonical promotion drift (D2478)", check_canonical_promotion),
     (19, "Entry point order (BUG-1443)", check_entry_point_order),
+    (20, "Run identity pointers (D-3464)", lambda: _run_pointer_verdict()),
 ]
 
 

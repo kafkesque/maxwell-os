@@ -1,25 +1,33 @@
 #!/usr/bin/env python3
-"""scripts/check_run_pointer.py — the run-identity pointer has a READER (BUG-1445/BUG-1447).
+"""scripts/check_run_pointer.py — the run-identity pointers get a READER (BUG-1445/BUG-1447/D-3464).
 
 THE HOLE THIS CLOSES, MEASURED. `config/pipeline_config.yaml#run.default_id` names the run every stage and
 every tool uses when `MAXWELL_RUN_ID` is not set. Nothing in the repository compared it to the corpus. On
-2026-11-13 it named `rechunk-v4-20260929` (295,079 segments, 12,514 S1.5 clusters, S2 checkpoint last written
-2026-10-02) while the generation was `corpus-pass-20261112` (442,840 segments, 17,905 extraction targets) —
-so `python3 pipeline/stage2_extract.py`, the documented command, would have spent ~124 h resuming an October
-checkpoint and reported success. A pointer with no reader is BUG-1185's shape at the level of the pipeline.
+2026-11-13 it named `rechunk-v4-20260929` (295,079 segments, 12,514 S1.5 clusters, its S2 checkpoint last
+written 2026-10-02) while the generation was `corpus-pass-20261112` (442,840 segments, 17,905 targets) — so the
+documented S2 command would have spent ~100 h resuming an October checkpoint and reported success.
 
-IT CHECKS TWO POINTERS, NOT ONE. `run.default_id` decides what stages WRITE; `store_bridge.canonical_run`
-(config/anchor_family.yaml, D-2881) decides what the serving layer READS. A flip that moves one and not the
-other produces two live corpora, one of them answering questions — so divergence of either is a failure.
+TWO INVARIANTS, BECAUSE THE POINTERS ASK DIFFERENT QUESTIONS.
+  (S) STAGE   — `run.default_id` == the newest COMPLETE S1.5 run (a run dir holding a checkpoint.jsonl: S1.5
+                writes it once, after clustering, so its presence means the run finished clustering). This is a
+                fact about the CORPUS, and it must be true the moment a corpus pass ends.
+  (V) SERVING — `store_bridge.canonical_run` == the newest run that actually has ROWS in the fbs table, AND
+                that run is not declared in `superseded_runs`. This is a fact about the DATA, not the corpus,
+                and the two diverge between the end of S1.5 and the end of S6: MEASURED 2026-11-13,
+                `knowledge pipeline/maxwell.db` held 7,649 FBs for `rechunk-v4-20260929` and ZERO for
+                `corpus-pass-20261112`. Flipping the door at that moment would answer "no answer" to every
+                query while declaring the only populated run unserved — a self-inflicted outage wearing the
+                word correctness.
 
-WHAT "NEWEST COMPLETE" MEANS HERE, DECLARED RATHER THAN ASSUMED. `stage1_5_embed_cluster.py` writes its
-`checkpoint.jsonl` once, after clustering finishes (no incremental resume), so a run directory that HOLDS a
-`checkpoint.jsonl` is a run that completed clustering. Non-generation ids (probe*/e2e/t11/diagnostic/canary/
-idem*/doortest/retention/final_diag/corpus-eq/corpus-test) are excluded by name: they are experiments, and a
-marker generator that pokes a probe id must not make the pointer look correct.
+WHY (V) IS A RAIL AND NOT A JUDGEMENT CALL. It makes the flip SELF-ENFORCING: the day S6 commits the new
+corpus, the newest populated run changes, (V) goes red, and the only way green is the canonical_run flip plus
+the `superseded_runs` entry — together, as one act (D-2937: superseded runs must not be served, so declaring
+the OLD run superseded while it is still the canonical serving run would be a direct contradiction).
 
-Exit: 0 both pointers name the newest complete run | 1 divergence (or no candidate at all, which is also a
-fact the repository should say out loud) | 2 the pointer files themselves cannot be read.
+WHAT "NEWEST COMPLETE" EXCLUDES, BY NAME. probe*/e2e/t11/diagnostic/canary/idem*/doortest/retention/final_diag/
+corpus-eq/corpus-test/bug198/domain_/ab_/smoke — experiments must never be able to make a pointer look correct.
+
+Exit: 0 both invariants hold | 1 any invariant broken (naming which) | 2 a pointer file cannot be read.
 
     python3 scripts/check_run_pointer.py            # human-readable verdict
     python3 scripts/check_run_pointer.py --json     # the same, as a receipt
@@ -28,6 +36,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import sqlite3
 import sys
 from pathlib import Path
 
@@ -52,9 +61,7 @@ def _load_yaml(path: Path) -> dict:
         return yaml.safe_load(f) or {}
 
 
-def _s15_dir() -> Path:
-    """The S1.5 stage directory, resolved from the ONE config that declares it (C12)."""
-    cfg = _load_yaml(CONFIG)
+def _s15_dir(cfg: dict) -> Path:
     raw = (cfg.get("paths") or {}).get("s1_5_embed_cluster") or "knowledge pipeline/stage1_5_embed_cluster"
     p = Path(raw)
     return p if p.is_absolute() else ROOT / p
@@ -86,37 +93,78 @@ def candidates(base: Path) -> list[dict]:
     return out
 
 
+def served_rows(db: Path) -> tuple[dict[str, int] | None, str]:
+    """FBs per pipeline_run_id, READ-ONLY. Returns (None, reason) when the store cannot be read."""
+    if not db.exists():
+        return None, f"no store at {db}"
+    try:
+        conn = sqlite3.connect(f"file:{db}?mode=ro", uri=True)
+        try:
+            rows = dict(conn.execute(
+                "select pipeline_run_id, count(*) from fbs group by 1").fetchall())
+        finally:
+            conn.close()
+        return {str(k or ""): int(v) for k, v in rows.items()}, ""
+    except Exception as e:  # noqa: BLE001 - the report needs the reason, not a traceback
+        return None, f"{type(e).__name__}: {e}"
+
+
 def verdict() -> tuple[int, dict]:
-    """Resolve both pointers against the newest complete run. Pure reading: writes nothing."""
+    """Resolve both invariants. Pure reading: writes nothing, opens the store read-only."""
     try:
         cfg = _load_yaml(CONFIG)
         anchor = _load_yaml(ANCHOR)
-    except Exception as e:  # noqa: BLE001 - the caller needs the reason, not a traceback
+    except Exception as e:  # noqa: BLE001
         return 2, {"error": f"{type(e).__name__}: {e}"}
 
     stage_pointer = str((cfg.get("run") or {}).get("default_id") or "")
     serving_pointer = str(((anchor.get("store_bridge") or {}).get("canonical_run")) or "")
-    cands = candidates(_s15_dir())
+    superseded = [str(x) for x in ((cfg.get("run") or {}).get("superseded_runs") or [])]
+
+    cands = candidates(_s15_dir(cfg))
     newest = max(cands, key=lambda c: c["mtime"]) if cands else None
+
+    from pipeline.pipeline_paths import DB_PATH  # one home for the store path (C12)
+
+    counts, db_reason = served_rows(DB_PATH)
+    populated = sorted(({"run_id": k, "fbs": v} for k, v in (counts or {}).items() if v > 0),
+                       key=lambda r: -r["fbs"])
+
     result: dict = {
         "run_default_id": stage_pointer,
         "store_bridge_canonical_run": serving_pointer,
+        "superseded_runs": superseded,
         "newest_complete_s15": newest,
+        "served_fbs_by_run": populated or None,
+        "store": {"path": str(DB_PATH), "readable": counts is not None, "reason": db_reason},
         "candidates": [{k: c[k] for k in ("run_id", "clusters")} for c in cands],
         "problems": [],
     }
     if newest is None:
-        result["problems"].append("no non-experiment S1.5 run with a checkpoint was found - "
-                                  "the repository cannot say which corpus is current")
-        return 1, result
-    if stage_pointer != newest["run_id"]:
+        result["problems"].append("(S) no non-experiment S1.5 run with a checkpoint was found - the repository "
+                                  "cannot say which corpus is current")
+    elif stage_pointer != newest["run_id"]:
         result["problems"].append(
-            f"run.default_id={stage_pointer!r} is NOT the newest complete run {newest['run_id']!r}: every "
+            f"(S) run.default_id={stage_pointer!r} is NOT the newest complete run {newest['run_id']!r}: every "
             f"stage or tool run without MAXWELL_RUN_ID acts on the SUPERSEDED corpus")
-    if serving_pointer != newest["run_id"]:
-        result["problems"].append(
-            f"store_bridge.canonical_run={serving_pointer!r} is NOT the newest complete run "
-            f"{newest['run_id']!r}: the serving layer answers from a corpus the stages no longer write")
+
+    if counts is None:
+        result["problems"].append(f"(V) serving invariant NOT CHECKED - {db_reason} (declared, never silent)")
+    else:
+        if not populated:
+            result["problems"].append("(V) the store holds no FB rows at all - there is nothing to serve and "
+                                      "the canonical pointer names a corpus with no data")
+        else:
+            newest_served = populated[0]["run_id"]
+            if serving_pointer != newest_served:
+                result["problems"].append(
+                    f"(V) store_bridge.canonical_run={serving_pointer!r} is NOT the newest populated run "
+                    f"{newest_served!r} ({populated[0]['fbs']} FBs): the door serves a corpus the stages no "
+                    f"longer write")
+            if serving_pointer in superseded:
+                result["problems"].append(
+                    f"(V) store_bridge.canonical_run={serving_pointer!r} is ALSO declared superseded "
+                    f"(D-2937: a superseded run must not be served)")
     return (0 if not result["problems"] else 1), result
 
 
@@ -134,16 +182,20 @@ def main() -> int:
         print(f"❌ check-run-pointer: {result['error']}", file=sys.stderr)
         return rc
     newest = result["newest_complete_s15"]
-    print(f"run.default_id              = {result['run_default_id'] or '<absent>'}")
-    print(f"store_bridge.canonical_run  = {result['store_bridge_canonical_run'] or '<absent>'}")
-    print(f"newest complete S1.5 run    = {newest['run_id']} ({newest['clusters']} clusters)")
+    print(f"(S) run.default_id              = {result['run_default_id'] or '<absent>'}")
+    print(f"(V) store_bridge.canonical_run  = {result['store_bridge_canonical_run'] or '<absent>'}")
+    print(f"    newest complete S1.5 run    = "
+          f"{newest['run_id'] + ' (' + str(newest['clusters']) + ' clusters)' if newest else '<none>'}")
+    served = result["served_fbs_by_run"]
+    print("    store                       = " + (", ".join(f"{r['run_id']}: {r['fbs']:,} FBs" for r in served)
+                                                    if served else "no rows"))
     if rc == 0:
-        print("✅ check-run-pointer: both pointers name the newest complete run")
+        print("✅ check-run-pointer: the stage pointer names the newest corpus and the door serves the "
+              "newest populated run")
         return 0
     for p in result["problems"]:
         print(f"⚠️  {p}")
-    print("check-run-pointer: DIVERGENT (BUG-1445/BUG-1447) - a pointer flip is one act over FOUR sites; "
-          "until it lands, pass MAXWELL_RUN_ID explicitly")
+    print("check-run-pointer: DIVERGENT (BUG-1445/BUG-1447/D-3464)")
     return 1
 
 

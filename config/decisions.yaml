@@ -38253,3 +38253,95 @@ decisions:
     \ measured width 3 at 0/6 byte-identical, and this measurement shows width 1 is also not\nbyte-identical, so \"serial is reproducible\" is retired as a claim rather than re-stated. What survives is\n\
     narrower and more useful: at width 1 the LABELS reproduce and the PROSE does not, so S4 and S5 inherit a\nfresh prose sample every run - a provenance fact those stages must state, because a downstream\
     \ verdict is\nthen a function of a draw.\n"
+- id: D-3464
+  date: '2026-11-13'
+  state: ACTIVE
+  category: POINTER FLIP 2 EXECUTED AND SEQUENCED - THE STAGE POINTER NAMES THE NEW CORPUS NOW, THE SERVING POINTER MOVES AT S6, AND THE RAIL REFUSES A HALF-FLIP
+  title: POINTER FLIP 2 EXECUTED AND SEQUENCED - THE STAGE POINTER NAMES THE NEW CORPUS NOW, THE SERVING POINTER MOVES AT S6, AND THE RAIL REFUSES A HALF-FLIP
+  bugs:
+  - BUG-1445
+  - BUG-1447
+  related:
+  - D-2716
+  - D-2881
+  - D-2937
+  - D-3461
+  - D-3463
+  files:
+  - config/pipeline_config.yaml
+  - scripts/check_run_pointer.py
+  - scripts/pre_commit_gate.py
+  - pipeline/integrity_check.py
+  decision: 'OWNER WORD 2026-11-13: "flip approved". Executed in the same window, SEQUENCED by measurement rather than
+
+    in one lump, and the sequencing is the decision.
+
+
+    THE TWO RUNS, MEASURED. Old: rechunk-v4-20260929 - 295,079 segments, 12,514 S1.5 clusters (1,817 convergent
+
+    + 10,697 single-source), its S2 checkpoint last written 2026-10-02, and 7,649 FBs in knowledge
+
+    pipeline/maxwell.db. New: corpus-pass-20261112 - 442,840 segments over 1,519 distinct works, S1.5 complete
+
+    2026-11-13 19:17:59, 17,905 extraction targets (4,537 convergent + 13,368 single-source), and ZERO rows in
+
+    the store because S2 has not run.
+
+
+    RULING 1 - THE STAGE POINTER FLIPS NOW, BECAUSE IT IS A FACT ABOUT THE CORPUS. run.default_id ->
+
+    corpus-pass-20261112. Every stage and tool run without MAXWELL_RUN_ID now writes the new corpus; before
+
+    this, the documented S2 command would have read the OCTOBER S1.5 and resumed the October checkpoint, spent
+
+    ~100 h and reported success (BUG-1445).
+
+
+    RULING 2 - THE SERVING POINTER AND superseded_runs MOVE AT S6, TOGETHER, BECAUSE THEY ARE FACTS ABOUT THE
+
+    DATA. store_bridge.canonical_run stays rechunk-v4-20260929 and rechunk-v4 is NOT added to superseded_runs
+
+    yet. The measurement that forces this: the store holds 7,649 FBs for the old run and ZERO for the new one,
+
+    so flipping the door tonight would make every query answer "no answer" while 7,649 rows sat unserved -
+
+    a self-inflicted outage wearing the word correctness. And declaring the old run SUPERSEDED while it is
+
+    still the CANONICAL SERVING run would contradict D-2937 in the same file that asserts it.
+
+
+    RULING 3 - THE SEQUENCING IS ENFORCED, NOT PROMISED. scripts/check_run_pointer.py holds TWO invariants:
+
+    (S) run.default_id == the newest COMPLETE S1.5 run (a run dir holding a checkpoint.jsonl - S1.5 writes it
+
+    once, after clustering); (V) store_bridge.canonical_run == the newest run with ROWS in the fbs table AND is
+
+    not declared superseded. (V) makes the deferred half SELF-ENFORCING: the day S6 commits the new corpus, the
+
+    newest populated run changes, the rail goes red, and the only way back to green is the canonical flip plus
+
+    the superseded entry, together. The rail runs in scripts/pre_commit_gate.py (so every commit) and in the
+
+    integrity ladder (check 20), and it was wired only after the flip made it passable - a rail that cannot be
+
+    passed is a rail everybody skips (BUG-1144).
+
+
+    RULING 4 - pipeline/n2_watchdog.py IS DELETED, NOT REPOINTED (C19). It hardcoded S2_DIR/latest and
+
+    S15_DIR/latest (four paths) into REAL August/September directories that hold no checkpoint.jsonl at all, it
+
+    defaulted to PID 13137 of one specific run, and it measured progress against "2634 convergent" of a corpus
+
+    that no longer exists. Nothing invoked it. Repointing would have preserved a tool that reports on the wrong
+
+    run; BUG-1434 already declares the replacement (scripts/run_liveness.py, a heartbeat over state.json), so
+
+    the name is free for it.
+
+
+    RULING 5 - NOTHING IS SUPERSEDED. D-2716 remains the record of the flip that put rechunk-v4 in place; this
+
+    is the same act for the next corpus, and the second half of it is scheduled, not discarded.
+
+    '

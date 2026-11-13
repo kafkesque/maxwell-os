@@ -2,8 +2,8 @@
   "schema_version": "1.2",
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
-  "total_ids": 1283,
-  "open_n": 321,
+  "total_ids": 1284,
+  "open_n": 322,
   "closed_n": 960,
   "held_n": 2,
   "c15_threshold": 5,
@@ -3320,6 +3320,20 @@
         "pipeline/stage4_merged_call.py",
         "scripts/check_depth_enum_guard.py",
         "scripts/check_r5_verdicts.py"
+      ]
+    },
+    {
+      "id": "BUG-1441",
+      "title": "(HIGH, OPEN, 2026-11-13) \u2014 the documented probe command writes the PRODUCTION S2 checkpoint, so following its own usage line seeds the live",
+      "events": 1,
+      "artifacts": [
+        "n2_watchdog.py",
+        "pipeline/pipeline_paths.py",
+        "pipeline/probe_run.py",
+        "pipeline/stage2_extract.py",
+        "probe_run.py",
+        "s2_checkpoint.jsonl",
+        "stage2_extract.py"
       ]
     }
   ],

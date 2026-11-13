@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1557 decisions (census stamp 421efef3f7fc9e7f, 2026-11-12) · 1283 bugs (321 open / 960 closed / 2 held; highest OPEN = BUG-1440) · 76 open tasks (MUST 13 / SHOULD 57 / WORTH 6; OWNER-moved 0, pipeline-moved 76; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1557 decisions (census stamp 421efef3f7fc9e7f, 2026-11-12) · 1284 bugs (322 open / 960 closed / 2 held; highest OPEN = BUG-1441) · 76 open tasks (MUST 13 / SHOULD 57 / WORTH 6; OWNER-moved 0, pipeline-moved 76; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1557 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 821 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1557, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 321 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 14 · 🟧 HIGH 80 · 🟨 MED 178 · 🟩 LOW 49 · UNLABELLED 0 (BUG-757) of 321 open.
+> Open BUGS by severity (population = the census's 322 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 14 · 🟧 HIGH 81 · 🟨 MED 178 · 🟩 LOW 49 · UNLABELLED 0 (BUG-757) of 322 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -44639,3 +44639,24 @@ An independent reader had already recorded (b) in the register: BUG-1422's retra
 **WHY IT STAYED OPEN.** The CLOSURE AUDIT of 2026-11-07 held it with the line "a WORKAROUND was applied, no code change — which is the bug". That is a reading of the block's own WORKAROUND paragraph, not of `stage4_merge.py`. The audit was written to catch exactly this ("the reading that holds each one — a hold is a measurement, not a postponement") and then held a bug on a quotation of the bug. A 6-week-old CRITICAL that is already fixed mis-prices every S4 pre-flight: it reads as a blocker and is not one.
 
 **CLOSED ON.** code proof at the two call sites above + commit c32dd7f6. No behavioural test exists for the resume path (it needs an S4 run that ends in exit 2); the static proof is what the artifact supports, and it is stated as such rather than dressed up as a measured pass.
+
+## BUG-1441 (HIGH, OPEN, 2026-11-13) — the documented probe command writes the PRODUCTION S2 checkpoint, so following its own usage line seeds the live generation with probe FBs
+
+**FOUND** while looking for the vehicle for the S2 determinism probe (the pass^k instrument D-3461 declares). `pipeline/probe_run.py` starts with:
+
+    Usage:
+        python3 pipeline/probe_run.py --n-clusters 200 --output-dir probe_output/
+
+and at line 242 it ends its S2 stage with:
+
+    _write_checkpoint_jsonl(STAGE2_CHECKPOINT, all_fbs)
+
+`STAGE2_CHECKPOINT` is the **run-scoped production path** (`pipeline/pipeline_paths.py`: `{stage}/{run_id}/{checkpoint}`, run_id from `MAXWELL_RUN_ID` or `run.default_id`). So the probe's own `--output-dir` receives the *inspection copies*, while the **live** S2 checkpoint is overwritten with the probe's N records.
+
+**WHY IT IS HIGH, ON THIS BOX, TONIGHT.** S2 has not run for `corpus-pass-20261112`, so that checkpoint does not exist yet. Running the documented command now would CREATE it with ~200 probe FBs. The real S2 run would then resume from it, read those clusters as `processed_ids`, and skip them — 200 clusters silently absent from a generation that takes ~124 h. The contamination is invisible in the output: the run reports success, the FBs simply are not there (the BUG-632 shape: a shortfall the gate cannot see because nothing counts what was never attempted).
+
+**THE SHAPE.** A tool whose `--output-dir` does not contain all of its writes. It is the same defect class as BUG-597 (`n2_watchdog.py` hardcoding `latest`) — a path that looks scoped and is not — and it is one line either side of the bug: the probe should write its own checkpoint, or refuse to run when `get_run_id()` is a generation id.
+
+**REMEDY (owner-gated, and cheap).** (a) `probe_run.py` writes `<output-dir>/s2_checkpoint.jsonl` instead of `STAGE2_CHECKPOINT`; (b) OR it refuses unless `MAXWELL_RUN_ID` starts with `probe-`, with the same guard shape now used by `stage2_extract.py --limit` (b38a9efb), which refuses on a non-empty checkpoint; (c) the docstring's usage line is corrected in the same commit. Until then: **do not run `probe_run.py` against a generation run_id.**
+
+**ROUTE.** D-3212: `pipeline/probe_run.py` + `pipeline/stage2_extract.py`, owned by capability `pipeline_extract`.

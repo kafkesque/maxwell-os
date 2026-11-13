@@ -38138,3 +38138,86 @@ decisions:
     process_template / 11 tool_instruction / 11 process_instance, every one of them short in `name` ONLY.
 
     '
+- id: D-3462
+  date: '2026-11-13'
+  state: ACTIVE
+  category: DEPTH IS ADVISORY, NOT A GATE - THE FROZEN-ANCHOR FIT PUTS THE INSTRUMENT AT kappa 0.19 AGAINST A 0.7 BAR
+  title: DEPTH IS ADVISORY, NOT A GATE - THE FROZEN-ANCHOR FIT PUTS THE INSTRUMENT AT kappa 0.19 AGAINST A 0.7 BAR
+  bugs:
+  - BUG-1439
+  - BUG-1446
+  does_not_supersede:
+  - D-3460
+  related:
+  - D-3460
+  - D-3461
+  - D-2782
+  - D-3459
+  - D-3458
+  files:
+  - governance/evidence/fit_depth_baseline_full_20261113.json
+  - scripts/fit_eval_model_swap.py
+  decision: 'THE MEASUREMENT, AND IT NEEDED NO HUMAN HOURS. The full-N depth baseline fit ran unattended on
+
+    2026-11-13 19:17:59-19:30:41 against the frozen 194-row anchor (governance/depth_anchor_conformance_20261002.json,
+
+    four distinct gold labels, zero manual rating work): draw 1 kappa=0.1788 raw=0.5103; draw 2 kappa=0.1864
+
+    raw=0.5155; bar (kappa_bar, same receipt) = 0.7; verdict FAIL on both draws. Receipt:
+
+    governance/evidence/fit_depth_baseline_full_20261113.json.
+
+
+    RULING 1 - DEPTH MAY NOT GATE ANYTHING. A gate whose instrument scores kappa 0.19 against the owner''s own
+
+    gold is not a strict gate, it is an arbitrary one: it would pass and fail by something other than depth.
+
+    Nothing may refuse an artifact for missing a depth floor until a depth instrument reaches the pre-declared
+
+    bar on these same frozen rows. This does not move the bar (D-2782 keeps kappa_bar=0.7) - it records what
+
+    the bar measured.
+
+
+    RULING 2 - THE 0.80 QUESTION IS RETIRED AS A FACT QUESTION, NOT ANSWERED AS A TARGET. The owner asked
+
+    whether 0.80 is a TARGET (advisory) or a FACT (gate). It cannot be a FACT: the measured instrument value is
+
+    0.1864, and BUG-1439 already showed the 0.80 figure is a Krippendorff ALPHA inter-rater convention wearing a
+
+    Cohen''s KAPPA name. Declaring 0.80 as a TARGET is permitted only alongside the instrument that is supposed
+
+    to reach it and a pre-declared measurement plan; declaring it as a FACT is refused.
+
+
+    RULING 3 - THE DEFECT IS UPSTREAM OF THE VOCABULARY ARGUMENT. The per-class recalls in the same receipt
+
+    (domain 0.875, specialized 0.3261, cross-domain 0.1207) are a MAJORITY-CLASS COLLAPSE: 149 of 194 rows
+
+    (77%) receive the label "domain" against a 45% gold share. A classifier answering its most common class
+
+    reaches that recall by construction. And the two draws disagree with each other (kappa 0.1788 vs 0.1864) on
+
+    identical bytes at temp 0.0. So the problem is not which threshold is cited; the instrument does not
+
+    discriminate and does not repeat (BUG-1446).
+
+
+    RULING 4 - WHAT CARRIES THE WEIGHT INSTEAD. D-3460(c) already ranked DISCIPLINE COVERAGE above depth by
+
+    value; this measurement is the evidence for that ranking. S4 acceptance therefore leans on the discipline
+
+    axis (and on the S2 gate, D-3461) and treats depth as a DERIVED ATTRIBUTE to be computed from an FB''s own
+
+    domain/mechanism text rather than ASKED of a weak instrument.
+
+
+    WHAT WOULD CHANGE THIS RULING, STATED IN ADVANCE. A depth instrument - derived rule, or a second family
+
+    measured identically - that (a) reaches kappa >= 0.7 on the SAME frozen 194 rows, (b) reproduces its own
+
+    labels across two draws, and (c) is measured BEFORE the value it must reach is written down. Absent all
+
+    three, depth stays advisory.
+
+    '

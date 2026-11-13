@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1557 decisions (census stamp 421efef3f7fc9e7f, 2026-11-12) · 1284 bugs (322 open / 960 closed / 2 held; highest OPEN = BUG-1441) · 76 open tasks (MUST 13 / SHOULD 57 / WORTH 6; OWNER-moved 0, pipeline-moved 76; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1558 decisions (census stamp c691bc837ad9a8ca, 2026-11-12) · 1289 bugs (324 open / 963 closed / 2 held; highest OPEN = BUG-1446) · 76 open tasks (MUST 13 / SHOULD 57 / WORTH 6; OWNER-moved 0, pipeline-moved 76; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1557 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 821 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1557, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1558 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 822 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1558, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 322 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 14 · 🟧 HIGH 81 · 🟨 MED 178 · 🟩 LOW 49 · UNLABELLED 0 (BUG-757) of 322 open.
+> Open BUGS by severity (population = the census's 324 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 14 · 🟧 HIGH 83 · 🟨 MED 178 · 🟩 LOW 49 · UNLABELLED 0 (BUG-757) of 324 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -44660,3 +44660,83 @@ and at line 242 it ends its S2 stage with:
 **REMEDY (owner-gated, and cheap).** (a) `probe_run.py` writes `<output-dir>/s2_checkpoint.jsonl` instead of `STAGE2_CHECKPOINT`; (b) OR it refuses unless `MAXWELL_RUN_ID` starts with `probe-`, with the same guard shape now used by `stage2_extract.py --limit` (b38a9efb), which refuses on a non-empty checkpoint; (c) the docstring's usage line is corrected in the same commit. Until then: **do not run `probe_run.py` against a generation run_id.**
 
 **ROUTE.** D-3212: `pipeline/probe_run.py` + `pipeline/stage2_extract.py`, owned by capability `pipeline_extract`.
+
+## BUG-1441 (HIGH, RETRACTED 2026-11-13) — RETRACTED AT ITS SITE: the probe's S2 child IS pinned to a probe run id, and the filing counted the SYMBOL instead of the BINDING
+
+**WHAT THE FILING SAID.** That `probe_run.py`'s own documented usage line writes the **production** S2 checkpoint, because its S2 stage ends with `_write_checkpoint_jsonl(STAGE2_CHECKPOINT, all_fbs)`.
+
+**WHAT THE TREE SAYS, MEASURED.** The S2 stage is a `python -c` CHILD launched as:
+
+    subprocess.run([...], capture_output=True, text=True, timeout=7200,
+                   env={**os.environ, "MAXWELL_RUN_ID": "probe"},)
+
+so inside that child `get_run_id()` is `"probe"` and `STAGE2_CHECKPOINT` resolves to `stage2_extract/probe/checkpoint.jsonl`. The parent then reads `output_dir/stage2_checkpoint.jsonl` — the child's own copy — not the pipeline path. **The generation's checkpoint is never opened, let alone written.** The defect was real one stage over and one layer up (BUG-1442); the S2 half is false.
+
+**WHY THE MISTAKE IS INSTRUCTIVE AND NOT JUST EMBARRASSING.** The filing found the right SYMBOL and never asked which RUNTIME BINDING it resolves under. `pipeline_paths` derives every stage path from `MAXWELL_RUN_ID` **at import time**, so the same name means different files in the parent and in the child — the exact distinction that makes BUG-1442 real. A claim about "which file does this write" is a claim about the environment, and it cannot be made by reading the name.
+
+**THE CLAIM WAS ALSO REPEATED IN A COMMIT MESSAGE.** `f06e5eda`'s message states it as fact. Commit messages are immutable here, so this block is the correction of record; `653fffc9` carries the same correction in code and in its message.
+
+**WHAT SURVIVES.** The probe DOES write into real `knowledge pipeline/<stage>/probe/` directories under an id that looks like a generation id — a genuine but smaller defect, folded into BUG-1442's remedy (`PROBE_RUN_ID` is now one named home rather than a repeated literal).
+
+**ROUTE.** D-3212: `pipeline/probe_run.py`, owned by capability `pipeline_extract`.
+
+## BUG-1442 (HIGH, FIXED 2026-11-13) — THE PROBE'S S5 CHILD WAS THE ONLY STAGE UNPINNED, SO "THE PROBE'S S5" VERIFIED AND WROTE THE GENERATION, AND THE PARENT REPORTED THE GENERATION'S ROWS AS ITS OWN RESULT
+
+- **The asymmetry, measured.** Three children; two pin the run id (`env={**os.environ, "MAXWELL_RUN_ID": "probe"}`) and the third — `run_stage5` — passed **no `env=` at all**, so it inherited the operator's environment and acted on `run.default_id`, i.e. the generation. It ran a full production S5 and wrote production S5 artifacts while the caller believed it was probing.
+- **The mirror defect on the parent side.** `pipeline.pipeline_paths` binds `STAGE4_CHECKPOINT`/`STAGE5_CHECKPOINT` at import time in the PARENT process, which imports it under the OPERATOR's run id, while the children write under `"probe"`. So `run_stage4`/`run_stage5` copied the **generation's** checkpoint into `probe_output/` and printed its row count as "S4 FBs classified" / "S5 FBs verified". A foreign artifact reported as one's own measurement.
+- **The second half of the S5 defect.** `run_stage5(fbs, output_dir)` never used `fbs`: the child calls `stage5_verify.run_stage5(strict=False)`, which consumes the S4 checkpoint. The parameter suggested the call verified THAT list — the misreading the bug is made of.
+- **Fixed in `653fffc9`.** One named home (`PROBE_RUN_ID`), one env builder (`_probe_env()`) used by every child, one resolver (`_probe_ckpt(stage_dir)`) used by every parent-side read; a missing probe checkpoint now RAISES instead of returning `[]` (BUG-1345's shape); `run_stage5` loses the unused parameter and says in its docstring what it actually consumes.
+- **Why it was HIGH.** On this box the default run id names the SUPERSEDED corpus (BUG-1445), so the probe's "S5 verified N FBs" would have been a count of rows from a different corpus, printed with no marker saying so.
+
+**ROUTE.** D-3212: `pipeline/probe_run.py`, owned by capability `pipeline_extract`.
+
+## BUG-1443 (CRITICAL, FIXED 2026-11-13) — `python3 pipeline/stage2_extract.py` DIED ON ITS FIRST LINE: the `__main__` guard sat ABOVE the re-export imports the T-221 split appended
+
+- **Found by running it.** The S2 determinism probe's first act, `python3 pipeline/stage2_extract.py --limit 24`, exited rc=1 with `NameError: name 'load_clusters' is not defined` at `stage2_extract.py:455`.
+- **Mechanism.** The BUG-1344/D-3381 split re-exported six moved layers from `stage2_engine`/`stage2_dedup`/`stage2_prompts`/`stage2_schema`/`stage2_singletons` **at the bottom** of the file (pulling them up re-creates the import cycle the split exists to break), while `if __name__ == "__main__": main()` stayed above them. Run as a script the module IS `__main__` and executes top-to-bottom, so `main()` ran before those bindings existed. `import pipeline.stage2_extract` was unaffected — a caller calls in only after the whole module has executed — which is why every import-based test stayed green over a completely dead CLI.
+- **The cost.** S2 is ~124 h of work (17,905 targets); until this fix the command that starts it produced nothing at all, immediately. The last S2 run (2026-10-02) predates the split, so no artifact existed that would disagree.
+- **The rail saw it five times and was not believed.** `ruff` reported E402 exactly at the boundary (`:1371/1389/1398/1421/1451`) and the R5 gate records the lint layer as `FINDINGS` while the reviewer APPROVEs — so it reads as cosmetic debt. Two commits tonight (`73b47b39` and the file's prior state) passed with those five findings in view and described them as "10 findings, all pre-existing". The COUNT was read; the FINDINGS were not.
+- **Fixed in `df5d77e1`** by moving the guard to the last statement, with the reason recorded in place. Imports stay at the bottom; the cycle is untouched. Verified: `--help` reaches argparse and prints the real flag list; ruff 10 before and after (the same five E402, now benign by construction).
+- **Census run so the same question was asked of every other entry point:** an AST scan of all `pipeline/*.py` for "a `__name__` guard followed by a module-level import" returns **0** — `stage2_extract.py` was the only one, so no other stage is dead.
+
+**ROUTE.** D-3212: `pipeline/stage2_extract.py`, owned by capability `pipeline_extract`.
+
+## BUG-1444 (HIGH, OPEN 2026-11-13) — THE PRINCIPLE DISCOVERY GATE IS DECLARED ON AND ITS DEPENDENCY IS NOT INSTALLED, SO S2 SPENDS 844 LOCAL CALLS WHOSE ONLY POSSIBLE OUTCOME IS A NO-OP
+
+- **Measured tonight, in the probe's own log.** Every split attempt prints `⚠️ k-means split failed for cluster '...': ModuleNotFoundError: No module named 'sentence_transformers'`. `config/pipeline_config.yaml#stage2.split_probe_enabled: true` (min_size 20, max_cohesion 0.85), `requirements.txt:28` declares `sentence-transformers>=2.2`, and `run.python_bin` (`/Users/barn/miniforge3/bin/python3`) cannot import it.
+- **The population, measured on the real corpus.** `corpus-pass-20261112` holds **844** convergent clusters that qualify for the split-probe (size > 20 AND cohesion < 0.85). Each one costs a `discover_principles` model call, then the split raises and is caught per cluster.
+- **Why it is HIGH and not housekeeping.** It is BUG-1185's class — a declaration with no reader — in the lane that decides whether a large cluster is ONE principle or several. The gate reports itself ON while being structurally incapable of acting, and the only trace is a per-cluster warning inside a 124 h log. The S1.5 stage survived the same absence because it embeds through `pipeline.ollama_embed.batch_embed` with sentence-transformers only as a fallback (`stage1_5_embed_cluster.py:245`); the split lane has no fallback.
+- **Deliberately NOT fixed tonight, and the reason is methodological.** Installing the package mid-probe would make run B split clusters that run A could not, changing run B's target list and destroying the pass^k comparison the probe exists to make. A dependency install under a running experiment is interference (ONE MEMORY BUS RULE, its dependency cousin).
+- **Remedy, in the order that costs least.** (a) `pip install sentence-transformers` into the declared interpreter ($0, no model calls); (b) re-measure the qualifying count; (c) then choose — keep the gate on, which GROWS the target list beyond 17,905 and requires the schedule to be re-derived, or set `split_probe_enabled: false` and record the quality consequence (large low-cohesion clusters yield one FB). The choice is a measurement, not a preference (D-3295).
+
+**ROUTE.** D-3212: `pipeline/stage2_engine.py` + `pipeline/stage2_dedup.py` + `config/pipeline_config.yaml#stage2`, owned by capability `pipeline_extract`.
+
+## BUG-1445 (HIGH, OPEN 2026-11-13) — `run.default_id` NAMES THE SUPERSEDED CORPUS AND NOTHING IN THE REPOSITORY COMPARES IT TO THE CORPUS, SO EVERY TOOL THAT DOES NOT SET `MAXWELL_RUN_ID` ACTS ON THE OLD GENERATION
+
+- **The two runs, measured.** `config/pipeline_config.yaml#run.default_id: rechunk-v4-20260929` → 295,079 segments, **12,514** S1.5 clusters, whose S2 checkpoint was last written **2026-10-02**. The generation is `corpus-pass-20261112` (`temp/run_corpus_pass_s13plus.sh:5`): **442,840** segments over **1,519** distinct `source_book` values, S1.5 complete 2026-11-13 19:17:59, **17,905** extraction targets (4,537 convergent + 13,368 single-source).
+- **There is no reader.** `grep -rln "default_id" scripts/ pipeline/` finds four files that RESOLVE the id (`pipeline_paths`, `stamp`, `run_diagnostic`, `probe_run`) and **not one that checks it against the corpus**. So the pointer can name any run and every ladder rail stays green — this is BUG-1185's shape at the level of the whole pipeline.
+- **What it would cost if S2 were started the documented way tonight.** `python3 pipeline/stage2_extract.py` would read the OLD S1.5 (12,514 clusters), resume the **2026-10-02** checkpoint, and report success — having produced nothing about the corpus the pass was for. ~124 h pointed at the wrong artifact, with the failure invisible in the output.
+- **What is NOT blocked.** S2 itself runs correctly today with an explicit `MAXWELL_RUN_ID=corpus-pass-20261112`. The pointer is a silent-misuse hazard for everything else, not a gate on the stage.
+- **The flip is owner-gated, by precedent.** D-2716/RATIFY-1 executed the last pointer flip as ONE ratified act: (a) `run.default_id` → `corpus-pass-20261112`; (b) `superseded_runs:` += `rechunk-v4-20260929` (D-2937 — they must not be served or counted, and removal additionally needs `scripts/purge_superseded_runs.py`'s proofs); (c) re-check the BUG-597 hardcoded `latest` consumers (`n2_watchdog.py`); (d) re-derive the faces after. No section of that is safe to do silently, because (b) changes what every census is allowed to count.
+- **The rail that should exist and does not.** A deterministic `scripts/check_run_pointer.py` that compares `run.default_id` to the newest complete S1.5 run with a segment count, failing loud on divergence. Proposed, not built — it belongs with the flip so the flip cannot silently regress.
+
+**ROUTE.** D-3212: `config/pipeline_config.yaml#run` + `pipeline/pipeline_paths.py`, owned by capability `pipeline_extract` (the pointer is a run-identity fact, not a stage fact).
+
+## BUG-1446 (HIGH, OPEN 2026-11-13) — THE DEPTH CLASSIFIER IS A NEAR-CONSTANT "domain" PREDICTOR ON THE FROZEN ANCHOR (κ=0.1864) AND DOES NOT REPRODUCE ITSELF ACROSS TWO DRAWS
+
+**MEASURED TONIGHT, ON THE OWNER'S OWN FROZEN GOLD, ZERO MANUAL WORK.** `scripts/fit_eval_model_swap.py --skip-discipline --models gpt-oss-20b-MXFP4-Q8,gpt-oss-20b-MXFP4-Q8` against `governance/depth_anchor_conformance_20261002.json` (N=194, four distinct gold labels), receipt `governance/evidence/fit_depth_baseline_full_20261113.json`:
+
+| draw | raw agreement | Cohen's κ | wall |
+|---|---|---|---|
+| 1 | 0.5103 | **0.1788** | 442.1 s |
+| 2 | 0.5155 | **0.1864** | 319.3 s |
+
+- **The bar is 0.7** (`kappa_bar` in the same receipt, D-2782). The instrument is not near the bar; it is near chance.
+- **THE MECHANISM IS A MAJORITY-CLASS COLLAPSE, not noise.** Gold is 88/194 `domain` (45%). From the draw-2 per-class numbers (domain recall 0.875, precision 0.5168) the model labels **149 of 194 rows (77%) `domain`**. Recall by class: `domain` 0.875, `specialized` 0.3261, `cross-domain` **0.1207**, `universal` 0.5 on 2 rows. A classifier that answers its most common class can reach ρ≈0.87 on that class while κ stays at ~0.19 — which is exactly what this is doing.
+- **AND IT IS NOT REPRODUCIBLE.** Two draws of the SAME model on the SAME 194 rows, temp 0.0, disagree: κ 0.1788 vs 0.1864, raw 0.5103 vs 0.5155. That is BUG-1438's finding (batching/prefix-cache reuse breaks byte-identity) reaching a stage that had no determinism instrument at all.
+- **Why it is HIGH and not a research note.** `config/agreement_floor.yaml` carries a depth floor and `scripts/depth_conformance_gate.py` / `depth_pass_agreement.py` read it. BUG-1439 showed that floor mixes a Krippendorff **alpha** convention (0.667/0.800) into a Cohen's **kappa** gate, and the human panel's own alpha is 0.4080 nominal / 0.5757 ordinal (below-reporting). This bug is one layer upstream and is worse: even if the vocabulary were fixed, the thing being graded ranks at κ≈0.19 against the owner's gold. A floor argued over that instrument is a floor over a coin.
+- **No manual work is required to act on this.** The anchor (194 rows) and the 146-unit depth panel already exist and the fit runs unattended; what was missing was someone reading the receipt against the bar.
+
+**WAITING FIX, NOT INVENTED HERE.** Either a depth instrument that reaches the pre-declared bar on these same frozen rows (a derived rule over the FB's own text/domain fields, or a second family measured the same way), or the honest decision that depth is ADVISORY — which is what D-3462 mints. The one thing that cannot stand is a gate whose instrument has never been shown to discriminate.
+
+**ROUTE.** D-3212: `scripts/fit_eval_model_swap.py` + `pipeline/stage4_merged_call.py` (the depth producer), owned by capability `pipeline_merge` for the label and `pipeline_extract` for the eval harness.

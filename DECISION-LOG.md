@@ -13,11 +13,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1557 decisions (census stamp 421efef3f7fc9e7f, 2026-11-12) · 1284 bugs (322 open / 960 closed / 2 held; highest OPEN = BUG-1441) · 76 open tasks (MUST 13 / SHOULD 57 / WORTH 6; OWNER-moved 0, pipeline-moved 76; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1558 decisions (census stamp c691bc837ad9a8ca, 2026-11-12) · 1289 bugs (324 open / 963 closed / 2 held; highest OPEN = BUG-1446) · 76 open tasks (MUST 13 / SHOULD 57 / WORTH 6; OWNER-moved 0, pipeline-moved 76; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1557 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 821 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1557, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1558 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 822 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1558, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 322 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 14 · 🟧 HIGH 81 · 🟨 MED 178 · 🟩 LOW 49 · UNLABELLED 0 (BUG-757) of 322 open.
+> Open BUGS by severity (population = the census's 324 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 14 · 🟧 HIGH 83 · 🟨 MED 178 · 🟩 LOW 49 · UNLABELLED 0 (BUG-757) of 324 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -13531,3 +13531,29 @@ name only ("Osmosis", "Red Queen Effect"). Split into `required_present` + `requ
 **What it does not say.** It does not certify S2 as *good*; it makes S2 *measurable*, so a change has something
 to lose. MTP must still clear these bars **and** pass^k ≥ 1.0 on the same clusters. It does not close BUG-1436 —
 it makes the loss countable (1 line of 8,402).
+### D-3462 (2026-11-13) — DEPTH IS ADVISORY, NOT A GATE — THE FROZEN-ANCHOR FIT PUTS THE INSTRUMENT AT κ=0.19 AGAINST A 0.7 BAR
+
+**The answer the owner asked for, and it cost no human hours.** The full-N depth fit ran unattended after S1.5
+closed, against the frozen 194-row anchor: draw 1 **κ=0.1788** (raw 0.5103), draw 2 **κ=0.1864** (raw 0.5155),
+bar **0.7** (`kappa_bar`, same receipt) — FAIL on both. Receipt:
+`governance/evidence/fit_depth_baseline_full_20261113.json`. No manual rating is required for this decision and
+none was performed.
+
+**0.80 cannot be a FACT, so the question is retired rather than answered.** BUG-1439 already showed the 0.80 was a
+Krippendorff **alpha** convention wearing a Cohen's **kappa** name. The new number is worse than a vocabulary
+problem: the instrument does not discriminate (149 of 194 rows, 77%, receive the label `domain` against a 45% gold
+share; `cross-domain` recall **0.1207**) and does not repeat (two draws of the same model on the same bytes at
+temp 0.0 give κ 0.1788 and 0.1864). 0.80 may be declared a **TARGET** only beside the instrument meant to reach it;
+as a **FACT** it is refused.
+
+**What stops.** Nothing may refuse an artifact for missing a depth floor. The bar itself does not move — D-2782
+keeps `kappa_bar=0.7`; this records what the bar measured.
+
+**What carries the weight instead.** D-3460(c) already ranked **discipline coverage above depth** by value; this is
+the evidence for that ranking, so S4 acceptance leans on the discipline axis and on the S2 gate (D-3461), and depth
+becomes a **derived attribute** computed from an FB's own domain/mechanism text rather than asked of a weak
+instrument.
+
+**What would reverse it, stated in advance.** An instrument — derived rule or a second family — reaching
+κ ≥ 0.7 on the **same frozen rows**, reproducing its own labels across two draws, measured **before** the value is
+written down. Absent all three, depth stays advisory.

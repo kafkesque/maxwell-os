@@ -2,7 +2,7 @@
 
 Re-derive with `python3 scripts/bug_status.py` (source: `governance/buglog.md`).
 
-**322 open** / 960 closed / 2 held of 1284 ids.
+**324 open** / 963 closed / 2 held of 1289 ids.
 C15 append-to-handoffs required: **True** (threshold 5).
 
 **DIVERGENT 0** open id(s) whose OWN last paragraph claims a
@@ -332,7 +332,9 @@ closure that no header event records (BUG-481). They stay counted OPEN - the hea
 | BUG-1438 | (HIGH, OPEN 2026-11-13) — continuous batching is NOT bitwise-deterministic on oMLX 0.8.0rc1: the D2492 byte-identity gate FAILS, and the | 1 |
 | BUG-1439 | (HIGH, OPEN 2026-11-13) — THE DEPTH CONFORMANCE FLOOR APPLIES A KRIPPENDORFF **ALPHA** CONVENTION AS A **COHEN'S KAPPA** GATE, AND THE | 1 |
 | BUG-1440 | (HIGH, OPEN, 2026-11-13) — the depth enum has a SECOND home in an R5-UNCOMMITTABLE file, so the duplication can be seen and cannot be | 1 |
-| BUG-1441 | (HIGH, OPEN, 2026-11-13) — the documented probe command writes the PRODUCTION S2 checkpoint, so following its own usage line seeds the live | 1 |
+| BUG-1444 | (HIGH, OPEN 2026-11-13) — THE PRINCIPLE DISCOVERY GATE IS DECLARED ON AND ITS DEPENDENCY IS NOT INSTALLED, SO S2 SPENDS 844 LOCAL CALLS | 1 |
+| BUG-1445 | (HIGH, OPEN 2026-11-13) — `run.default_id` NAMES THE SUPERSEDED CORPUS AND NOTHING IN THE REPOSITORY COMPARES IT TO THE CORPUS, SO EVERY | 1 |
+| BUG-1446 | (HIGH, OPEN 2026-11-13) — THE DEPTH CLASSIFIER IS A NEAR-CONSTANT "domain" PREDICTOR ON THE FROZEN ANCHOR (κ=0.1864) AND DOES NOT REPRODUCE | 1 |
 
 **HELD 2** id(s) the owner has DECIDED not to work now. They are
 not repaired and not hidden: they leave `open` so the burndown means what it says, and they

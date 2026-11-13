@@ -2,9 +2,9 @@
   "schema_version": "1.2",
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
-  "total_ids": 1284,
-  "open_n": 322,
-  "closed_n": 960,
+  "total_ids": 1289,
+  "open_n": 324,
+  "closed_n": 963,
   "held_n": 2,
   "c15_threshold": 5,
   "c15_must_append_to_handoffs": true,
@@ -3323,17 +3323,43 @@
       ]
     },
     {
-      "id": "BUG-1441",
-      "title": "(HIGH, OPEN, 2026-11-13) \u2014 the documented probe command writes the PRODUCTION S2 checkpoint, so following its own usage line seeds the live",
+      "id": "BUG-1444",
+      "title": "(HIGH, OPEN 2026-11-13) \u2014 THE PRINCIPLE DISCOVERY GATE IS DECLARED ON AND ITS DEPENDENCY IS NOT INSTALLED, SO S2 SPENDS 844 LOCAL CALLS",
       "events": 1,
       "artifacts": [
+        "config/pipeline_config.yaml",
+        "pipeline/stage2_dedup.py",
+        "pipeline/stage2_engine.py",
+        "requirements.txt",
+        "stage1_5_embed_cluster.py"
+      ]
+    },
+    {
+      "id": "BUG-1445",
+      "title": "(HIGH, OPEN 2026-11-13) \u2014 `run.default_id` NAMES THE SUPERSEDED CORPUS AND NOTHING IN THE REPOSITORY COMPARES IT TO THE CORPUS, SO EVERY",
+      "events": 1,
+      "artifacts": [
+        "config/pipeline_config.yaml",
         "n2_watchdog.py",
         "pipeline/pipeline_paths.py",
-        "pipeline/probe_run.py",
         "pipeline/stage2_extract.py",
-        "probe_run.py",
-        "s2_checkpoint.jsonl",
-        "stage2_extract.py"
+        "scripts/check_run_pointer.py",
+        "scripts/purge_superseded_runs.py",
+        "temp/run_corpus_pass_s13plus.sh"
+      ]
+    },
+    {
+      "id": "BUG-1446",
+      "title": "(HIGH, OPEN 2026-11-13) \u2014 THE DEPTH CLASSIFIER IS A NEAR-CONSTANT \"domain\" PREDICTOR ON THE FROZEN ANCHOR (\u03ba=0.1864) AND DOES NOT REPRODUCE",
+      "events": 1,
+      "artifacts": [
+        "config/agreement_floor.yaml",
+        "depth_pass_agreement.py",
+        "governance/depth_anchor_conformance_20261002.json",
+        "governance/evidence/fit_depth_baseline_full_20261113.json",
+        "pipeline/stage4_merged_call.py",
+        "scripts/depth_conformance_gate.py",
+        "scripts/fit_eval_model_swap.py"
       ]
     }
   ],
@@ -4297,7 +4323,10 @@
     "BUG-1426",
     "BUG-1427",
     "BUG-1429",
-    "BUG-1431"
+    "BUG-1431",
+    "BUG-1441",
+    "BUG-1442",
+    "BUG-1443"
   ],
   "held": [
     {

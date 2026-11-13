@@ -2,7 +2,7 @@
 
 Re-derive with `python3 scripts/bug_status.py` (source: `governance/buglog.md`).
 
-**315 open** / 959 closed / 2 held of 1276 ids.
+**316 open** / 959 closed / 2 held of 1277 ids.
 C15 append-to-handoffs required: **True** (threshold 5).
 
 **DIVERGENT 0** open id(s) whose OWN last paragraph claims a
@@ -326,6 +326,7 @@ closure that no header event records (BUG-481). They stay counted OPEN - the hea
 | BUG-1430 | (MED, OPEN 2026-11-12) — THE PEN LANE'S PROBE PROVES THE CONTAINER OPENS, NOT THAT THE CONTAINER CARRIES TEXT: 18 OF 27 PDFs IN ONE FOLDER | 1 |
 | BUG-1432 | (HIGH, OPEN 2026-11-12) — CLUSTER IDENTITY IS AN ORDINAL, NOT A FUNCTION OF THE CLUSTER'S CONTENT: `cluster_id` names "the 7th community | 1 |
 | BUG-1433 | (HIGH, OPEN 2026-11-12) — THE PARTITION IS NOT INSERTION-STABLE: adding 5% to the corpus re-cuts 98.9% of the cluster memberships, so no | 1 |
+| BUG-1434 | (MED, OPEN 2026-11-13) — A 12-HOUR ACT CAN DIE WITH NO DIAGNOSTIC TRACE AT ALL: the launcher's only evidence is a MISSING "END" line, and | 1 |
 
 **HELD 2** id(s) the owner has DECIDED not to work now. They are
 not repaired and not hidden: they leave `open` so the burndown means what it says, and they

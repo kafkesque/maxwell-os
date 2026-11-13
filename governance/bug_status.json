@@ -2,8 +2,8 @@
   "schema_version": "1.2",
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
-  "total_ids": 1276,
-  "open_n": 315,
+  "total_ids": 1277,
+  "open_n": 316,
   "closed_n": 959,
   "held_n": 2,
   "c15_threshold": 5,
@@ -3242,6 +3242,17 @@
         "governance/evidence/DELTA_PARTITION_REPRESENTATIVE.json",
         "governance/evidence/DELTA_PARTITION_STABILITY_MEASURED.json",
         "pipeline/stage1_5_embed_cluster.py"
+      ]
+    },
+    {
+      "id": "BUG-1434",
+      "title": "(MED, OPEN 2026-11-13) \u2014 A 12-HOUR ACT CAN DIE WITH NO DIAGNOSTIC TRACE AT ALL: the launcher's only evidence is a MISSING \"END\" line, and",
+      "events": 1,
+      "artifacts": [
+        "embeddings_cache/state.json",
+        "scripts/run_liveness.py",
+        "state.json",
+        "temp/run_corpus_pass_s13plus.sh"
       ]
     }
   ],

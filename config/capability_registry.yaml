@@ -1229,6 +1229,14 @@ unrouted:
   #: by these two lines.
   T-313: route_graph_incomplete   # MEASURED: names no repo artifact at all (no_artifact_named) - "BUILD THE BRAIN GATE" is a deliverable that does not exist yet, and its citations are DECISION ids (D-3277/D-3205/D-3198/D-3239), not artifacts
   T-316: route_graph_incomplete   # MEASURED: its own deliverable is "NONE - unbuilt"; the two artifacts it cites are ONE-SHOT measurements no capability can own (governance/ABSTENTION_CALIBRATION_20260923.json, governance/LOCAL_BRAIN_CAPABILITY_LADDER_20261031.md)
+  #: BUG-1434 (2026-11-13). A 12-hour act died with no diagnostic trace: the launcher recorded START and END and
+  #: nothing between, so the death was invisible until a human noticed the silence ten hours later. Disposed as
+  #: bug_is_a_finding rather than routed, and the class is MEASURED, not convenient: the remedying artifact
+  #: (a liveness receipt over the stage's own state.json) DOES NOT EXIST YET, and the only artifacts it could name
+  #: today are the launcher in temp/ (untracked, gitignored) and the stage it supervises — the first is no repo
+  #: artifact and the second owns no liveness duty. The moment that reader lands and a capability owns it, fault
+  #: (vii) will read this line as INERT and refuse it: the intended lifecycle, not a loophole.
+  BUG-1434: bug_is_a_finding
 #: when the measured debt EXCEEDS the declared number, so inherited debt cannot grow unnoticed, and it reports a
 #: SHRINK as good news. Clearing an item is a route declaration or an item edit - never a raised ceiling.
 routing_debt:

@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1552 decisions (census stamp ea35998dc0f0e27a, 2026-11-12) · 1276 bugs (315 open / 959 closed / 2 held; highest OPEN = BUG-1433) · 76 open tasks (MUST 13 / SHOULD 57 / WORTH 6; OWNER-moved 0, pipeline-moved 76; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1552 decisions (census stamp ea35998dc0f0e27a, 2026-11-12) · 1277 bugs (316 open / 959 closed / 2 held; highest OPEN = BUG-1434) · 76 open tasks (MUST 13 / SHOULD 57 / WORTH 6; OWNER-moved 0, pipeline-moved 76; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1552 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 816 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1552, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 315 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 76 · 🟨 MED 176 · 🟩 LOW 48 · UNLABELLED 0 (BUG-757) of 315 open.
+> Open BUGS by severity (population = the census's 316 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 76 · 🟨 MED 177 · 🟩 LOW 48 · UNLABELLED 0 (BUG-757) of 316 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -44391,5 +44391,34 @@ that folder stays unmapped in `folder_topics` (D-3454) rather than being guessed
   with Louvain precisely because connected components chained transitively across weak bridges (the defect D2168 documents), so the local
   rule has to be measured against the current partition for fidelity BEFORE it replaces it. That measurement is the
   next step; the owner's word is required because it redefines what a claim cluster IS.
+
+
+## BUG-1434 (MED, OPEN 2026-11-13) — A 12-HOUR ACT CAN DIE WITH NO DIAGNOSTIC TRACE AT ALL: the launcher's only evidence is a MISSING "END" line, and nothing tells you the run is alive, dead, or where it stopped
+
+- **What happened.** The corpus pass (`MAXWELL_RUN_ID=corpus-pass-20261112`, stage 1.5) was found STOPPED this
+  morning with nothing to say why: pid 64773 gone, cache at **2,510 of 6,920 batches (36.3%)**, the last
+  `batch_*.npy` written at **01:36**, no traceback in the launcher log, no `=== [S1_5_embed_cluster] END rc=... ===`
+  line, and no jetsam/`memorystatus` kill for that process in the unified log. The stage simply stopped existing.
+- **Why it is a defect and not bad luck.** The launcher (`temp/run_corpus_pass_s13plus.sh`) records the START and
+  the END of a stage and nothing in between: there is no pid, no heartbeat, no receipt, and the log is only read by
+  a human who happens to look. So a death is INVISIBLE until someone notices the silence — here, ten hours after the
+  last batch. The same class as the oMLX preflight (BUG-1429): the repository could not state a fact about a long
+  act it was running.
+- **What saved the work, and it is worth naming.** The per-batch cache plus the code fingerprint: the resume read
+  `♻️ Resuming embeddings: 2510/6920 batches cached (~160640/442839 segments)` and continued at **10.0 batches/min
+  MEASURED** (2,541 → 2,556 files in 90 s), i.e. faster than the original 8.1/min. A long act whose progress is
+  content-addressed loses TIME when it dies, never work. That is the property to keep, and it is exactly what
+  D-3456 generalises: persist the unit, and a crash costs the unit in flight.
+- **The fix, declared rather than improvised.** A liveness receipt, small and read-only: the launcher writes a
+  `RUNNING` marker (pid, `started_at`, run id) beside the cache; `scripts/run_liveness.py --run-id <id>` reads
+  `state.json` (count + mtime) and prints ALIVE/DONE/DEAD with batches per minute and an ETA, exiting non-zero when
+  the run is dead while unfinished. No new state is needed — `state.json` already carries the progress and its mtime
+  is the heartbeat — and nothing here calls a model, so it can run while the act is running.
+- **The manual check today, until that exists.** `ls -l "knowledge pipeline/stage1_5_embed_cluster/<run>/embeddings_cache/state.json"`
+  (mtime older than ~10 minutes while the process should be running) and
+  `pgrep -fl stage1_5_embed_cluster`. To resume: the same command that started it, with the same `MAXWELL_RUN_ID`;
+  the cache does the rest.
+- **Not fixed here** because the run it would protect is executing and the fix touches the launcher, not the stage:
+  the stage's own resume contract is bound to `code_fingerprint`, so a mid-run edit would refuse its own resume.
 
 

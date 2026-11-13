@@ -3258,10 +3258,12 @@
     {
       "id": "BUG-1435",
       "title": "(MED, OPEN 2026-11-13) \u2014 THE ACCUMULATOR GROWS THE EVIDENCE SET BUT NOT ITS PROJECTIONS: `source_ids` unions to N sources while",
-      "events": 1,
+      "events": 2,
       "artifacts": [
         "config/derivations.yaml",
+        "pipeline/book_metadata.py",
         "pipeline/evidence_accumulator.py",
+        "scripts/check_source_projections.py",
         "stage6_commit.py"
       ]
     },

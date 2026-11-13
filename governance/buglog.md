@@ -44502,6 +44502,18 @@ that folder stays unmapped in `folder_topics` (D-3454) rather than being guessed
   at large. (3) A decision on WHERE pipeline artifacts live: the served DB and every checkpoint currently sit inside a
   synced Dropbox folder, and this artifact changed with no writer on this machine.
 
+## BUG-1435 (MED, PARTIALLY FIXED 2026-11-13) — source_books/source_authors/citation/primary_source now DERIVE from the unioned source_ids; source_segments/evidence_passages/source_clusters/source_principle_ids remain first-generation
+
+**STATUS.** PARTIALLY FIXED (commit b2b70a9a). The D-3457 class-2 projections that ARE pure functions of source_ids
+are now materialised from the unioned source_ids at the ONE home `pipeline/book_metadata.py::materialize_source_projections`
+and recomputed on every apply — `source_books`, `source_authors`, `citation`, `primary_source`. The class-2 projections
+that are NOT functions of source_ids alone — `source_segments`, `evidence_passages`, `source_clusters`,
+`source_principle_ids` — remain first-generation: no source_id→segment/cluster/provenance index exists anywhere in the
+repo, and fabricating one would be a lie. New parity rail `scripts/check_source_projections.py` re-derives each row's
+projections and flags disagreement (selftest 4/4; live check fail-closes on 9,141 pre-existing drifted rows from the
+canonical run rechunk-v4-20260929). Retroactive backfill of those 9,141 rows and the segment/cluster-level index are
+LEFT OPEN as separate follow-ups (this fix prevents FUTURE drift only).
+
 ## BUG-1437 (LOW, OPEN 2026-11-13) — THE TEST-ISOLATION GUARD ATTRIBUTES ANY FILESYSTEM CHANGE TO THE TEST SUITE, so while a real stage is running it accuses the tests of that stage's writes
 
 - **Where.** `tests/conftest.py`'s BUG-473 guard snapshots the tree around each test and reports everything created or

@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1559 decisions (census stamp f381fd0226ea51df, 2026-11-12) · 1291 bugs (326 open / 963 closed / 2 held; highest OPEN = BUG-1448) · 76 open tasks (MUST 13 / SHOULD 57 / WORTH 6; OWNER-moved 0, pipeline-moved 76; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1561 decisions (census stamp 704aaefb28717621, 2026-11-12) · 1292 bugs (326 open / 964 closed / 2 held; highest OPEN = BUG-1449) · 76 open tasks (MUST 13 / SHOULD 57 / WORTH 6; OWNER-moved 0, pipeline-moved 76; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1559 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 823 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1559, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1561 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 825 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1561, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 326 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 14 · 🟧 HIGH 84 · 🟨 MED 179 · 🟩 LOW 49 · UNLABELLED 0 (BUG-757) of 326 open.
+> Open BUGS by severity (population = the census's 326 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 14 · 🟧 HIGH 83 · 🟨 MED 180 · 🟩 LOW 49 · UNLABELLED 0 (BUG-757) of 326 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -44781,3 +44781,97 @@ so inside that child `get_run_id()` is `"probe"` and `STAGE2_CHECKPOINT` resolve
 **REMEDY (D-3463 mints the ruling).** Split the instrument: `pass_k_labels` over `(content_type, is_convergent)` and `pass_k_existence` over per-cluster FB presence, both GATED; `pass_k_text` RECORDED and never gated, because it measures the decoder, not the ontology. Anchors at N=24 are DIRECTION ONLY (the kappa panel's own ±0.3 lesson at N=20); no bar binds until N >= 100 clusters on the same run id.
 
 **ROUTE.** D-3212: `pipeline/stage2_extract.py` + `scripts/s2_quality_gate.py`, owned by capability `pipeline_extract`.
+
+## BUG-1448 (HIGH, ROOT-CAUSED AND REMEDIED 2026-11-13) — THE DRIFT WAS THE ENGINE'S KV CACHE, NOT THE SAMPLER, NOT THE PROMPT, AND NOT temp=0.0: `preserve_mid_system_cache: false` restores BYTE-IDENTITY and is also the fastest of the four arms
+
+**The filing above is correct and was incomplete: it named the drift and not the mechanism.** This update
+narrows it in four measurements, each cheaper than the last, and the remedy costs nothing.
+
+1. **The prompt is not the variable.** `temp/probe_prompt_det.py` rebuilt the extraction prompt for 5 clusters in
+   three FRESH interpreters under `PYTHONHASHSEED` 1 / 99999 / random: **5/5 byte-identical**. So no set-ordering
+   or per-process randomness reaches the model (the D3433/BUG-1391 class is absent here).
+2. **The sampler is not the variable.** `temp/probe_decoder_det.py` sent the same prompt back-to-back through the
+   production call path: **3/3 identical**. And `temp/probe_seed_det.py` sent an interleaved plan twice with and
+   without a fixed `seed` (oMLX DECLARES `seed`; this repo never sends it): **5/5 identical in BOTH arms** — the
+   seed changes nothing, so the "add a seed" hypothesis is now CLOSED by measurement rather than left to recur.
+3. **The preceding request IS the variable.** Interleaving a second prompt between repeats left P stable 3/3 and
+   **Q drifted 2/2** in the same process. Same bytes in, different bytes out, with nothing but cache state in
+   between.
+4. **The cache is the variable.** `temp/probe_cache_det.sh` disabled `cache.enabled`, reloaded the engine, and ran
+   the same interleaved plan in two fresh processes: **10/10 digests equal across processes**, and the SAME prompt
+   now returned **2,574 chars where the cached path returned 2,784** — the cache moves the tokens by ~7.5% in
+   length, i.e. it is not a tie-break.
+
+**THEN THE PIPELINE-LEVEL CONTROL, all on the same 24 real clusters, 1 worker unless stated, `pass^k` over two
+independent runs through `scripts/s2_quality_gate.py`:**
+
+| arm | engine / stage settings | pass_k_text | pass_k_exist | s/cluster |
+|---|---|---|---|---|
+| A/B | cache ON, mid-system cache ON (**the old default**) | 0.0526 | 0.8261 | 17.3 |
+| C/D | `cache.enabled: false`, mid ON | **1.0000** | **1.0000** | 29.7 |
+| E/F | `cache.enabled: false` + `stage2.max_workers: 3` | 0.0500 | 0.9091 | 33.6 |
+| G/H | cache ON, **`preserve_mid_system_cache: false`** | **1.0000** | **1.0000** | **14.9** |
+
+Receipts: `temp/probe_s2det_gate.json`, `…_gate_cacheoff.json`, `…_gate_w3.json`, `…_gate_midcache.json`.
+`pass_k_labels` was **1.0000 in all four arms** — the ontology-bearing labels were never the unstable part,
+which is why D-3463's split was the right instrument and why this bug never reached a committed FB.
+
+**THE REMEDY IS THE CHEAPEST ARM.** `preserve_mid_system_cache: false` gives byte-identity AND 14.9 s/cluster —
+faster than the drifting default, because it disables the mid-prompt KV reuse without disabling the block/weight
+cache that carries the speed. `cache.enabled: false` also works and costs 1.72x, so it is NOT the declared remedy.
+Declared once in `config/engine.yaml#engine.decode_policy` and ENFORCED: `pipeline/engine_policy.py` reads the
+live engine settings and `pipeline/stage2_extract.py` **REFUSES to start** on a mismatch, because an 86-hour run
+that discovers this afterwards produces a corpus no re-run can settle; `pipeline/integrity_check.py` check 21
+reports it on every commit.
+
+**WHAT IS STILL OPEN.** N=24 on one model family is DIRECTION, not a bar (D-3463): `pass_k_text` stays RECORDED
+until N>=100 on one run id. The mechanism is proven; the confidence interval is not.
+
+**ROUTE.** unchanged — `pipeline/stage2_extract.py` + `scripts/s2_quality_gate.py`, capability `pipeline_extract`;
+the new setting is owned by `config/engine.yaml` (capability `pipeline_extract` by D-3212's existing mapping).
+
+## BUG-1438 (HIGH, UPDATED 2026-11-13) — CONCURRENCY DRIFTS ON S2 **INDEPENDENTLY OF THE CACHE**, AND ON S2 IT IS ALSO 13% SLOWER: the width question is closed from both directions
+
+The width-3 figure this bug carries (1.21x, 0/6 byte-identical) is an **S4 merged-call** number on a different
+model and a different output shape. Measured on S2 itself, same 24 clusters, `pass^k` over two runs:
+width 3 with the cache OFF gave **807 s and 793 s** (33.6 s/cluster) against **715/712 s** (29.7 s/cluster) at one
+worker, and `pass_k_text 0.0500` against `1.0000`. Decode on a 30B MoE is bandwidth-bound, so a wider wave
+divides the bandwidth rather than filling it.
+
+**Therefore the ruling in D-3459 (max_workers 1) stands, but for a replacement reason:** its stated price
+("serialising costs only 21%") was a cost to be paid; the measured reason is that there is nothing to buy.
+Concurrency on S2 costs wall time AND reproducibility simultaneously. Recorded in
+`config/engine.yaml#engine.batching.stage_concurrency.because` so the next reader cannot re-open it from the S4
+number.
+
+## BUG-1449 (MED, OPEN 2026-11-13) — THE R14 STAMP RECORDS THE MODEL AND NOT THE ENGINE DECODE CONTEXT, AND ONE SERVER SETTING MOVES THE OUTPUT BY 7.5%
+
+Found while fixing BUG-1448, and it is the reason that bug could exist undetected for a whole generation.
+`schema_version`, `gen_model` and `pipeline_commit` are stamped on every FB. **The engine settings that change
+the tokens are not.** Measured: identical prompt, identical model, identical commit, `preserve_mid_system_cache`
+on vs off → 2,784 vs 2,574 characters, and prose agreement 1/19 vs 19/19.
+
+The consequence is a provenance hole rather than a drift: a record produced under one decode policy and a record
+produced under another are **indistinguishable after the fact**, so no reader, gate or re-run can tell which
+corpus it is looking at. The setting is now declared (`config/engine.yaml#engine.decode_policy`) and enforced at
+run start, so the CURRENT run is coherent — what is missing is the stamp.
+
+**Remedy (needs one `schema_version` decision, which is why it is filed and not landed here):** carry the decode
+policy's digest into the stamp fields beside `gen_model`, and back-fill nothing — earlier records get the field
+absent, which is honest, rather than a value nobody measured. **Trigger:** the next schema bump, or the first
+time two FBs from different engine policies must be told apart.
+
+**ROUTE.** D-3212: `pipeline/stage2_schema.py` (the stamp writer), capability `pipeline_extract`.
+
+## BUG-1448 (HIGH, FIXED 2026-11-13) — status set: the MECHANISM is proven and the REMEDY is ENFORCED, so the defect closes; the N>=100 caution belongs to D-3465, not to the status
+
+The block above carries the measurements. What makes this a closure rather than an open bug with progress
+attached (the BUG-347/PARTIALLY-FIXED lesson) is that the repair is **not a note to future readers**: the
+declared setting lives in `config/engine.yaml#engine.decode_policy`, `pipeline/engine_policy.py` compares it
+with the live engine on every run, `pipeline/stage2_extract.py` refuses to start on a mismatch, and
+`pipeline/integrity_check.py` check 21 reports it on every commit. A regression therefore cannot be silent,
+which is the only property that made BUG-1448 expensive.
+
+**What stays open is a DIFFERENT question and has its own record:** `pass_k_text` is RECORDED and not gated
+until N>=100 on one run id (D-3463, restated in D-3465). That is a bar to be set by a larger sample, not a
+defect to be fixed, and conflating the two is how a repair gets re-opened by the next measurement.

@@ -968,6 +968,31 @@ def _run_pointer_verdict() -> tuple[bool, str]:
     return proc.returncode == 0, summary or f"check_run_pointer exited {proc.returncode} with no output"
 
 
+def check_decode_policy() -> tuple[bool, str]:
+    """BUG-1448/D-3465: the engine settings that change the TOKENS must be the declared ones.
+
+    This is a READ of the engine's persisted settings, not a probe of the running server: the file is
+    what an install or a GUI toggle writes, and it exists whether or not the engine is up. A missing
+    file is a FAIL rather than a skip - "unmeasured" must not read as "in force" (the BUG-457 rule).
+    """
+    from pipeline.engine_policy import (
+        declared,
+        decode_policy_faults,  # noqa: PLC0415 - deferred: this check must not cost every caller an import
+        read_settings,
+        settings_path,
+    )
+
+    try:
+        settings = read_settings()
+    except (OSError, ValueError) as exc:
+        return False, f"engine settings unreadable at {settings_path()}: {type(exc).__name__}: {exc}"
+    faults = decode_policy_faults(settings)
+    if faults:
+        return False, " | ".join(faults) + " (config/engine.yaml#engine.decode_policy; " \
+                                         "the S2 driver REFUSES to run on this)"
+    return True, f"decode policy in force: {declared()['required']}"
+
+
 CHECKS = [
     (1, "YAML parse", check_yaml_parse),
     (2, "Referenced files exist", check_referenced_files),
@@ -989,6 +1014,7 @@ CHECKS = [
     (18, "Canonical promotion drift (D2478)", check_canonical_promotion),
     (19, "Entry point order (BUG-1443)", check_entry_point_order),
     (20, "Run identity pointers (D-3464)", lambda: _run_pointer_verdict()),
+    (21, "Engine decode policy (BUG-1448/D-3465)", check_decode_policy),
 ]
 
 

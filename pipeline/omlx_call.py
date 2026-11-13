@@ -177,8 +177,45 @@ _breaker = CircuitBreaker(max(OMLX_CB_FAILURE_THRESHOLD, OMLX_CB_FAILURE_THRESHO
 class CircuitOpenError(RuntimeError):
     """Raised when the OMLX circuit breaker is OPEN (fast-fail)."""
 
+
+class DecodePolicyError(RuntimeError):
+    """The engine's decode settings are not the declared ones, so the tokens are not the declared tokens.
+
+    BUG-1448/D-3465. Raised at the FIRST call in a process, before any generation, and re-raised by
+    `pipeline.stage2_engine.call_llm` (never swallowed as an LLM failure) - a retry loop over a settings
+    mismatch would spend a day retrying a condition that cannot clear.
+    """
+
 # ── Backend selection ─────────────────────────────────────────────────────
 _INFERENCE_BACKEND = _os.environ.get("MAXWELL_INFERENCE_BACKEND", "omlx")
+
+# ── Decode-policy assertion (BUG-1448/D-3465) ─────────────────────────────
+# ONE read of the engine settings per process, at the FIRST OMLX call, and a refusal if they are not the
+# declared ones. THIS CHOKEPOINT IS THE POINT: every stage that generates (S2 extraction, the S4 merged
+# classifier, the S5 judge, every eval harness) comes through here, so a setting that changes the tokens is
+# asserted once for the whole tree instead of being re-implemented at each entry point - and a stage that
+# forgets to check cannot exist. The check is skipped when the caller is not generating (the direct MLX
+# backend has no oMLX cache to misconfigure).
+_POLICY_STATE: dict[str, bool] = {"checked": False}
+
+
+def _assert_decode_policy_once() -> None:
+    """Assert the declared engine decode policy on the first OMLX call of this process.
+
+    Wrapped rather than inlined so the single-call cost is one dict lookup: the settings file is read
+    once and a mismatch raises `DecodePolicyError` (a terminal condition, distinct from a call failure).
+    """
+    if _POLICY_STATE["checked"]:
+        return
+    from pipeline.engine_policy import (
+        assert_decode_policy,  # noqa: PLC0415 - deferred: keeps the import off non-OMLX paths
+    )
+
+    try:
+        assert_decode_policy()
+    except RuntimeError as exc:
+        raise DecodePolicyError(str(exc)) from exc
+    _POLICY_STATE["checked"] = True
 
 # ── MLX backend (lazy-loaded) ─────────────────────────────────────────────
 _mlx_providers: dict[str, object] = {}  # model_name → MLXInferenceProvider
@@ -299,6 +336,10 @@ def call_omlx(
     """
     if _INFERENCE_BACKEND == "mlx":
         return _call_mlx(prompt, model, system or "", max_tokens)
+    # BUG-1448/D-3465: BEFORE the first byte is generated, the engine settings that change the tokens are
+    # asserted. A refusal here costs one settings read; the alternative is ~86 h of a corpus no re-run can
+    # settle, because the KV cache moved the prose and nothing recorded which policy produced it.
+    _assert_decode_policy_once()
     messages = []
     if system:
         messages.append({"role": "system", "content": system})

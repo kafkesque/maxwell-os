@@ -13,11 +13,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1559 decisions (census stamp f381fd0226ea51df, 2026-11-12) · 1291 bugs (326 open / 963 closed / 2 held; highest OPEN = BUG-1448) · 76 open tasks (MUST 13 / SHOULD 57 / WORTH 6; OWNER-moved 0, pipeline-moved 76; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1561 decisions (census stamp 704aaefb28717621, 2026-11-12) · 1292 bugs (326 open / 964 closed / 2 held; highest OPEN = BUG-1449) · 76 open tasks (MUST 13 / SHOULD 57 / WORTH 6; OWNER-moved 0, pipeline-moved 76; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1559 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 823 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1559, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1561 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 825 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1561, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 326 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 14 · 🟧 HIGH 84 · 🟨 MED 179 · 🟩 LOW 49 · UNLABELLED 0 (BUG-757) of 326 open.
+> Open BUGS by severity (population = the census's 326 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 14 · 🟧 HIGH 83 · 🟨 MED 180 · 🟩 LOW 49 · UNLABELLED 0 (BUG-757) of 326 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -13617,3 +13617,34 @@ BUG-1434's `run_liveness.py` is the declared replacement, so the name is free fo
 
 **Next critical step this unlocks:** S2 can now start on the new corpus with no run-id ambiguity, against a gate
 (D-3461/D-3463) whose bars are measured, and a pass^k baseline that is measured at width 1.
+### D-3465 (2026-11-13) — REPRODUCIBILITY IS AN ENGINE SETTING, NOT A TEMPERATURE — the KV cache was the drift, `preserve_mid_system_cache: false` is the remedy and is also the fastest arm, and concurrency on S2 is closed from both directions
+D-3465 — S2 IS REPRODUCIBLE. What was believed to be a temperature property turned out to be a server setting, and the
+setting that fixes it is also the one that runs fastest.
+
+The chain that got here is the point. `pass_k` said the prose agreed on 1 of 19 clusters between two runs.
+A prompt probe cleared the prompt (5/5 identical across three hash seeds). A repeat probe cleared the
+sampler (3/3 identical back-to-back, and a declared `seed` field moved nothing). An interleave probe put the
+blame on whatever request came BEFORE (one prompt stable, the other drifting). And a cache toggle confirmed it:
+two fresh processes agreed 10/10 with the KV cache off, and the same prompt produced 7.5% more characters
+with it on. Four probes, none of them a full run, each one cheaper than the last.
+
+Read across the full control - 24 real clusters, two independent runs per arm, the production call path -
+the numbers are unambiguous: prose agreement 0.05 with the old default, **1.00 with `preserve_mid_system_cache:
+false`**, at 14.9 s/cluster against 17.3. The remedy is the fastest arm as well as the only reproducible one.
+`cache.enabled: false` also works and costs 1.72x, which would have been 62 hours of the next generation paid
+for the same answer, so it is recorded and not adopted.
+
+Two things were retired on the way, and both retirements matter more than the fix.
+
+**Concurrency on S2 is now closed by measurement, not by preference.** Three workers took 807 s and 793 s for
+work that one worker does in 358/337 s - decode on a 30B MoE is bandwidth-bound, so a wider wave divides the
+bandwidth instead of filling it - and it returned `pass_k_text` 0.05 with the cache already off, i.e. it
+re-introduces drift on its own. For the second time a number measured on S4 was being read onto S2; that
+reading is now replaced in the file that carries the cap.
+
+**A server setting that moves the output by 7.5% is not in the R14 stamp.** That is BUG-1449, filed rather
+than patched: two FBs produced under different decode policies cannot currently be told apart, and fixing it
+is a schema decision, not a config edit.
+
+What is NOT claimed: N=24 on one model family is direction. `pass_k_text` stays recorded and ungated until
+N>=100 on one run id, which the staged generation will supply for free.

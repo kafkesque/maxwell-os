@@ -103,11 +103,13 @@ engine:
       value: 1
       basis: determinism                # not 'throughput': a wider wave DOES pay 1.21x and is still refused
       because: >-
-        BUG-1438/D-3459. Width 3 returns 0/6 byte-identical outputs against a serial reference while width 1
-        reproduces 2/2. Reproducibility is load-bearing three times over: R14 provenance, the D-2767/D-2782
-        kappa gates (a non-reproducible arm cannot be re-measured), and the option-C delta-join (D-3456), where
-        a later batch re-extracts text an earlier batch already extracted and `fb_id = sha256(name|definition)`
-        would mint a DIFFERENT identity from drift alone. Raise only against a passing S2 determinism control.
+        BUG-1438/D-3459, RE-MEASURED ON S2 ITSELF 2026-11-13 (BUG-1448, D-3465) because the 1.21x above is an
+        S4 merged-call number, not an S2 number: three workers took 807 s and 793 s for the same 24 clusters
+        that one worker does in 358/337 s, i.e. width 3 is ~13% SLOWER on S2 (decode is bandwidth-bound, so a
+        wider wave divides it), AND it returns pass_k_text 0.05 against 1.00. The old reason ("serialising
+        costs only 21%") was a price; the measured reason is that there is nothing to buy: concurrency costs
+        wall time and reproducibility together. cache.enabled must stay ON for this row to be the cheapest arm
+        - see decode_policy above.
     control:                      # scripts/check_engine_batching.py - the ONE thing that can move the cap
       script: scripts/check_engine_batching.py
       model: Qwen3-4B-Instruct-2507-4bit   # small, fast, resident: a decode-throughput fixture, not a capability claim
@@ -155,6 +157,42 @@ engine:
     final_ceiling_bytes: 52708965240
     current_model_memory_bytes: 42164115844
     resident_note: 'adaptive eviction is what failed the agent_loop budget (BUG-803), not the model'
+
+  # ══════════════════════════════════════════════════════════════════════════════════════════════════
+  # DECODE POLICY - the engine settings that change WHAT TOKENS COME OUT, declared once (BUG-1448, D-3465).
+  #
+  # WHY THIS EXISTS AT ALL. R7/R14 treat temp=0.0 as the whole determinism story, and it is not: this engine's
+  # KV/prefix cache changes the DECODED TOKENS. MEASURED 2026-11-13 on the same 24 real clusters, 1 worker,
+  # the production call path, scored with scripts/s2_quality_gate.py (pass^k over two independent runs):
+  #
+  #   arm                          settings                              pass_k_text  pass_k_exist  s/cluster
+  #   A/B  cache ON,  mid ON        today's default                             0.0526        0.8261       17.3
+  #   C/D  cache OFF, mid ON        cache.enabled: false                        1.0000        1.0000       29.7
+  #   E/F  cache OFF, 3 workers     + stage2.max_workers: 3                     0.0500        0.9091       33.6
+  #   G/H  cache ON,  mid OFF       preserve_mid_system_cache: false           1.0000        1.0000       14.9
+  #
+  # G/H is the setting this file declares: BYTE-IDENTICAL across independent runs, and not slower - the
+  # cheapest of the four arms as well as the only reproducible one. `cache.enabled: false` also restores
+  # identity but costs 1.72x, so it is NOT the declared remedy; a `seed` was measured and changes nothing
+  # (temp/probe_seed_det.py), so that hunch is closed too.
+  #
+  # WHAT IS NOT CLAIMED: N=24 and one model family. This is direction, and the bar that would make it a
+  # guarantee is N>=100 on the same run id (D-3463).
+  decode_policy:
+    # The SETTING the pipeline requires, and the value. Anything not listed is left to the engine.
+    required:
+      preserve_mid_system_cache: false
+    # WHERE the engine persists it (the same file its GUI writes). A path, not a copy of a value.
+    settings_file: ~/.omlx/settings.json
+    # WHO ENFORCES IT. pipeline/engine_policy.py reads this block and compares it against the live file; the
+    # S2 driver REFUSES to start on a mismatch (a silent 7.5% prose change over 86 h is not recoverable), and
+    # scripts/integrity_check.py reports it on every commit.
+    enforced_by: pipeline.engine_policy
+    because: >-
+      BUG-1448. The cache moves the numerics: the same prompt returned 2,784 chars with it on and 2,574 with
+      it off, and two independent serial runs of 24 clusters agreed on 1 of 19 prose fields with it ON versus
+      19 of 19 with the mid-system cache OFF. R14 provenance, the kappa gates and the D-3456 delta-join all
+      assume a re-run can settle a disagreement; with the cache on, it cannot.
 
 # Harnesses the engine can WIRE to itself in one command (omlx launch TOOL). Measured by
 # "omlx launch list" 2026-10-15. installed=true means the CLI exists on this machine.

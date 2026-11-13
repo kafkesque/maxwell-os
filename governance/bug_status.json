@@ -2,9 +2,9 @@
   "schema_version": "1.2",
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
-  "total_ids": 1291,
+  "total_ids": 1292,
   "open_n": 326,
-  "closed_n": 963,
+  "closed_n": 964,
   "held_n": 2,
   "c15_threshold": 5,
   "c15_must_append_to_handoffs": true,
@@ -3284,7 +3284,7 @@
     {
       "id": "BUG-1438",
       "title": "(HIGH, OPEN 2026-11-13) \u2014 continuous batching is NOT bitwise-deterministic on oMLX 0.8.0rc1: the D2492 byte-identity gate FAILS, and the",
-      "events": 1,
+      "events": 2,
       "artifacts": [
         "config/engine.yaml",
         "config/pipeline_config.yaml",
@@ -3384,16 +3384,12 @@
       ]
     },
     {
-      "id": "BUG-1448",
-      "title": "(HIGH, OPEN 2026-11-13) \u2014 S2 AT temp=0.0 IS NOT REPRODUCIBLE: the LABELS hold (19/19) but the PROSE does not (1/19), FB EXISTENCE flips for",
+      "id": "BUG-1449",
+      "title": "(MED, OPEN 2026-11-13) \u2014 THE R14 STAMP RECORDS THE MODEL AND NOT THE ENGINE DECODE CONTEXT, AND ONE SERVER SETTING MOVES THE OUTPUT BY 7.5%",
       "events": 1,
       "artifacts": [
-        "pipeline/stage2_extract.py",
-        "scripts/s2_quality_gate.py",
-        "temp/probe_s2det.sh",
-        "temp/probe_s2det_A.jsonl",
-        "temp/probe_s2det_B.jsonl",
-        "temp/probe_s2det_gate.json"
+        "config/engine.yaml",
+        "pipeline/stage2_schema.py"
       ]
     }
   ],
@@ -4360,7 +4356,8 @@
     "BUG-1431",
     "BUG-1441",
     "BUG-1442",
-    "BUG-1443"
+    "BUG-1443",
+    "BUG-1448"
   ],
   "held": [
     {

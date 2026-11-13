@@ -38345,3 +38345,56 @@ decisions:
     is the same act for the next corpus, and the second half of it is scheduled, not discarded.
 
     '
+- id: D-3465
+  date: '2026-11-13'
+  state: ACTIVE
+  category: 'REPRODUCIBILITY IS AN ENGINE SETTING, NOT A TEMPERATURE - THE KV CACHE WAS THE DRIFT, `preserve_mid_system_cache: false` IS THE REMEDY AND IS ALSO THE FASTEST ARM, AND CONCURRENCY ON S2 IS
+    CLOSED FROM BOTH DIRECTIONS'
+  title: 'REPRODUCIBILITY IS AN ENGINE SETTING, NOT A TEMPERATURE - THE KV CACHE WAS THE DRIFT, `preserve_mid_system_cache: false` IS THE REMEDY AND IS ALSO THE FASTEST ARM, AND CONCURRENCY ON S2 IS CLOSED
+    FROM BOTH DIRECTIONS'
+  bugs:
+  - BUG-1448
+  - BUG-1438
+  - BUG-1449
+  related:
+  - D-3459
+  - D-3461
+  - D-3463
+  - D-2455
+  - D-2456
+  - D-3456
+  does_not_supersede:
+  - D-3459
+  - D-3463
+  - D-3458
+  files:
+  - config/engine.yaml
+  - pipeline/engine_policy.py
+  - pipeline/stage2_extract.py
+  - pipeline/integrity_check.py
+  - governance/buglog.md
+  decision: "BUG-1448 said S2 at temp=0.0 is not reproducible and could not say why. This record says why, and the why\nchanges what a \"determinism setting\" IS in this tree.\n\nTHE MECHANISM, IN FOUR\
+    \ MEASUREMENTS. (1) The prompt is not the variable: 5/5 cluster prompts rebuilt in three\nFRESH interpreters under PYTHONHASHSEED 1 / 99999 / random were byte-identical, so no set-ordering or\nper-process\
+    \ randomness reaches the model. (2) The sampler is not the variable: the same prompt back-to-back\nreturned the same bytes 3/3, and a fixed `seed` - a field oMLX DECLARES and this repo never sends -\
+    \ changed\nNOTHING in an interleaved plan (5/5 identical with and without it). (3) The PRECEDING request is the\nvariable: interleaving a second prompt left one prompt stable 3/3 and the other drifting\
+    \ 2/2, same process,\nsame temperature. (4) The KV cache is the variable: with `cache.enabled` off, two fresh processes agreed\n10/10, and the same prompt returned 2,574 characters where the cached\
+    \ path returned 2,784 - a 7.5% content\ndifference, not a tie-break.\n\nTHE PIPELINE-LEVEL CONTROL, 24 real clusters of corpus-pass-20261112, the production call path, pass^k over\ntwo independent runs,\
+    \ one worker unless stated:\n  A/B  cache ON,  mid-system ON   pass_k_text 0.0526  existence 0.8261  17.3 s/cluster   (the old default)\n  C/D  cache OFF, mid ON          pass_k_text 1.0000  existence\
+    \ 1.0000  29.7 s/cluster\n  E/F  cache OFF, 3 workers       pass_k_text 0.0500  existence 0.9091  33.6 s/cluster\n  G/H  cache ON,  mid-system OFF  pass_k_text 1.0000  existence 1.0000  14.9 s/cluster\n\
+    `pass_k_labels` was 1.0000 in ALL FOUR arms. The ontology-bearing labels were never the unstable part, which\nis why D-3463's three-way split was the right instrument and why no committed FB was ever\
+    \ affected.\n\nRULING 1 - THE DECLARED REMEDY IS THE CHEAPEST ARM, NOT THE MOST THOROUGH ONE. `preserve_mid_system_cache:\nfalse` delivers byte-identity at 14.9 s/cluster - faster than the drifting\
+    \ default, because it disables the\nmid-prompt KV reuse that moves the numerics without disabling the block cache that carries the speed.\n`cache.enabled: false` also buys identity and costs 1.72x;\
+    \ it is RECORDED and NOT adopted. Choosing the\nslower hammer because it is more obviously \"off\" would be a 62-hour payment for the same result.\n\nRULING 2 - THE SETTING IS DECLARED ONCE, ENFORCED\
+    \ AT RUN START, AND REPORTED AT COMMIT.\n`config/engine.yaml#engine.decode_policy` holds the requirement and its measured basis; `pipeline/\nengine_policy.py` compares it against the live engine settings\
+    \ and returns the faults; `pipeline/\nstage2_extract.py` REFUSES to start on a mismatch (a run that proceeds anyway spends ~86 hours producing a\ncorpus no re-run can settle); `pipeline/integrity_check.py`\
+    \ check 21 reports it on every commit. The module\nREADS and never WRITES: a generator that silently reconfigures the engine mid-run is the worse defect\n(D-2455/D-2456), and an unreadable settings\
+    \ file is a FAIL, not a skip - unmeasured must not read as green\n(BUG-457).\n\nRULING 3 - CONCURRENCY IS CLOSED FOR S2, ON A MEASUREMENT THAT REPLACES ITS OLD PREMISE. E/F is 807 s and\n793 s for the\
+    \ same 24 clusters that one worker does in 358/337 s: width 3 is ~13% SLOWER on S2 (decode on a\n30B MoE is bandwidth-bound, so a wider wave divides the bandwidth rather than filling it) AND it returns\n\
+    pass_k_text 0.0500 against 1.0000 with the cache already off, so the drift is a genuine concurrency effect\nindependent of the cache. D-3459's ruling (`stage2.max_workers: 1`) therefore STANDS, and\
+    \ its stated price\n(\"serialising costs only 21%\") is replaced by the measured fact that there is nothing to buy. This is the\nSECOND time an S4 number has been read onto S2; the replacement is recorded\
+    \ in\n`config/engine.yaml#engine.batching.stage_concurrency.because` so the next reader cannot re-open it.\n\nRULING 4 - pass_k_text STAYS RECORDED, NOT GATED. N=24 on one model family is DIRECTION.\
+    \ The mechanism is\nproven; the bar is not. The binding sample is N>=100 on the same run id (D-3463), and it will be read off the\nstaged generation rather than bought with a separate probe.\n\nRULING\
+    \ 5 - THE PROVENANCE HOLE IS FILED, NOT PATCHED IN PASSING (BUG-1449). A server setting that moves the\noutput by 7.5% is not in the R14 stamp, so two FBs produced under different decode policies are\n\
+    indistinguishable after the fact. Fixing that needs a schema_version decision, so it is filed with its\ntrigger rather than smuggled in beside a config edit.\n\nWHY D-3459, D-3463 AND D-3458 ARE NAMED\
+    \ AND NOT SUPERSEDED. Its rulings 2-5 (the model-swap refusal, the declared home for the\nconcurrency value, the queued control, no model change without an S2 harness) are unchanged and still bind.\n\
+    Superseding the whole record to replace one basis sentence would retire five live rulings to correct one,\nwhich is the D-3291 shape in reverse.\n"

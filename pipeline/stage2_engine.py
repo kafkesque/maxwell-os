@@ -136,7 +136,7 @@ def call_llm(prompt: str, system: str, model: str, provider: str = "omlx",
 
     # OMLX path
     try:
-        from pipeline.omlx_call import CircuitOpenError, call_omlx_json
+        from pipeline.omlx_call import CircuitOpenError, DecodePolicyError, call_omlx_json
         result = call_omlx_json(prompt=prompt, model=model, system=system, max_tokens=max_tokens)
         # D2381: parse_json_robust() returns [] on JSON failure — call_omlx_json does
         # NOT raise for this case (its ValueError branch is unreachable: isinstance([],
@@ -148,6 +148,11 @@ def call_llm(prompt: str, system: str, model: str, provider: str = "omlx",
         return result
     except CircuitOpenError:
         # D2211: Circuit breaker open — abort, don't return None
+        raise
+    except DecodePolicyError:
+        # BUG-1448/D-3465: the engine's decode settings are not the declared ones. TERMINAL, not retryable:
+        # the condition is a configuration fact, so the retry loop below would spend the whole run learning
+        # the same thing. Re-raised so the process dies with the reason instead of reporting an LLM failure.
         raise
     except Exception as e:
         # BUG-1354: the reason is HANDED to the caller's sink as well as printed. Printing alone left

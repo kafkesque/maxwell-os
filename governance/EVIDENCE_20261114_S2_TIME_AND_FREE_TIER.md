@@ -57,17 +57,36 @@ Three consequences, each falsifiable:
 trimming — every one of them addresses the smaller fifth. The remaining four-fifths is token-by-token decode of a
 ~463-token JSON. Any speed claim that does not name a decode-side lever is bounded at 1.25×.
 
-**(b) The output IS the payload — there is no reasoning to strip.** The six content fields plus evidence passages
-measure ~629 chars/4 ≈ 630 tokens of body against a **463-token completion**: the completion budget is entirely
-consumed by the record. This is the measurement BUG-1358 needed and never had. `reasoning_off_prefix` is
+**(b) The output IS the payload — there is no reasoning to strip.** The six content fields measure a median
+**2,017 characters**; a **463-token completion** against that body is **4.35 characters per token**, i.e. exactly the
+record plus its JSON structure and nothing else. (For scale: gpt-oss on the same kind of task spends 76 % of its output
+on reasoning — `escalation_policy.yaml#thinking_off`. A reasoning span here would show as ≥ 1,500 tokens. There is none.) This is the measurement BUG-1358 needed and never had. `reasoning_off_prefix` is
 OpenAI-Harmony vocabulary applied to `gpt-oss-20b`; the S2 generator is a **non-thinking Qwen3-Coder-Instruct**,
 so there is no reasoning prefix in the stream at all. **BUG-1358 cannot make this lane faster, at any price.**
 The handoff ranked it "HIGH — cheapest large speed win"; that ranking is wrong and is corrected in §7.
 
-**(c) Decode at S2's real context runs at 54 % of the declared burst rate.** 26.6 tok/s here vs 49.5 tok/s on the
-short-prompt burst that produced the declaration. This is exactly BUG-805's thesis ("decode is a function of context
-length; the axis was measured on tiny prompts"), now with numbers attached to S2's own shape. **The recoverable
-headroom, if any exists, is 1.86×, and it is the only large speed lever on the machine.**
+**(c) Decode at S2's real context runs at ~59 % of the declared burst rate — and the gap is CONTEXT, not contention.**
+Per-hour, from the same log (`mean_tps` = tokens ÷ seconds, so it is a throughput and not a median of ratios):
+
+| hour | requests | median prompt | mean decode | note |
+|---|---|---|---|---|
+| 01:00 | 111 | 4,817 tok | **32.6 tok/s** | uncontended (lane alone) |
+| 11:00 | 205 | 4,844 tok | **26.3 tok/s** | contended (pytest + R5 gates + delegates) |
+| 12:00 | 58 | 5,034 tok | **27.1 tok/s** | lane alone again after the verification stopped |
+| declared | — | **2,616 tok** | **49.5 tok/s** | `config/agent_context.yaml:839`, a short-burst probe |
+
+Within the 479 requests whose prompt exceeds 3,000 tokens, Pearson r(prompt, tok/s) = **−0.149**: prompt size
+explains almost nothing *inside* that band, and the band itself sits ~40 % below the 2,616-token declaration. So the
+honest reading is: **≈ 30 tok/s is what this model does at S2's 4.8 k shape, the 49.5 tok/s declaration was taken on a
+shape S2 does not use, and that is BUG-805's thesis confirmed on real traffic.** The recoverable headroom is therefore
+~1.5× (not the 1.86× a naive ratio suggests), and its recoverability is exactly what the T2 probe in §5 must decide.
+
+**(d) The "3.5× verification tax" is QUEUEING, not slow tokens — and the distinction changes what to do about it.**
+Per-token decode falls only **~15 %** under contention (32.6 → 26.3 tok/s). The 3.5× slowdown the previous handoff
+recorded (19 s/cluster → 67 s/cluster) is far larger than that, so it was not the engine computing slower: it was the
+lane WAITING. `scheduler.max_concurrent_requests: 6` lets verification work occupy slots ahead of a single-flight
+extraction lane, and the wall clock absorbs the queue. Both facts are true and they are not the same fact; the
+practical rule ("no verification beside a live lane") stands, but the reason is admission control, not arithmetic.
 
 ---
 
@@ -131,11 +150,11 @@ Gate 2-proven (the same rung, the same kind of work: judgement over a small nume
 | # | lever | expected saving | cost / risk | status |
 |---|---|---|---|---|
 | T1 | **Concurrency width 2** (batching) | **1.21× measured → ≈ 18 h of 85 h** | determinism of a temp=0 corpus is *unmeasured under batching*; D-3459 ruled width 1 pending the queued S2 determinism control | BLOCKED by measurement, not opinion |
-| T2 | **Decode at real context** (26.6 → up to 49.5 tok/s) | up to **1.86× → ≈ 40 h** | needs a 30-min fixture A/B on engine knobs (`burst_decode_mode`, `decode_fairness`, `chunked_prefill`) — none measured at 4.8 k prompts (BUG-805) | **UNMEASURED — best ratio on the board** |
+| T2 | **Decode at real context** (≈30 → up to 49.5 tok/s) | up to **1.5× → ≈ 28 h** | needs a **prompt-length sweep** (1 k / 2.6 k / 5 k tokens, uncontended, same model) to decide whether the 40 % gap is the shape's floor or a stale declaration; only THEN do engine knobs (`burst_decode_mode`, `decode_fairness`, `chunked_prefill`) become a question | **UNMEASURED — best ratio on the board, and the probe can FAIL** |
 | T3 | Trim prompt / goldens | ≤ 5 % (prompt is 20 % of the clock, and already 89 % cached) | none | not worth a sitting |
 | T4 | Deterministic pre-filter for NULL/skip clusters (26.4 % of clusters produce nothing) | 12–16 h | **REFUTED by data — see §5a** | closed, do not re-propose |
 | T5 | Cut lanes 2/3 scope | **≈ 63 h** (the largest lever by far) | changes the corpus's character: 88 % of the existing 7,649 FBs are single-source (6,751 of 7,649) | **OWNER DECISION**, not an engineering one |
-| T6 | Serialize verification away from the live lane | removes the **measured 3.5×** tax (BUG-1181) | none — process rule | already the standing rule; holds today (occupancy 100 %) |
+| T6 | Serialize verification away from the live lane | removes the **3.5× queueing** tax (BUG-1181; mechanism in §2d — a 15 % per-token penalty, amplified by 6-slot admission) | none — process rule | already the standing rule; holds today (occupancy 100 %) |
 
 **§5a — the pre-filter hypothesis, tested and killed.** The obvious optimisation was: 26.4 % of clusters return
 `NULL/skip`; predict them deterministically and stop paying 15 s each. Measured on the 246 clusters processed so far,
@@ -214,7 +233,8 @@ sqlite3 -header -column ~/.omlx/usage.sqlite3 "SELECT datetime(timestamp_hour,'u
 # 5a. NULL-vs-OK size test: join the run log's NULL/skip ids -> S1.5 checkpoint segment_ids -> S1 segment text lengths
 ```
 
-**What this file does not claim.** (i) It does not claim 1.86× is recoverable — only that the gap exists and is
-unmeasured; T2 is the experiment that could fail. (ii) It does not claim the 26.4 % null rate is a defect — only that
+**What this file does not claim.** (i) It does not claim 1.5× is recoverable — only that the gap exists (≈30 tok/s at S2's shape vs a 49.5 tok/s
+declaration taken at 2.6 k prompt) and that its cause is unmeasured; T2's prompt-length sweep is the experiment that
+could fail, and a failure is a RESULT: it would prove ≈30 tok/s is this shape's floor and close the question. (ii) It does not claim the 26.4 % null rate is a defect — only that
 nothing *structural* predicts it and that the recall question deserves the review sample. (iii) It makes no claim
 about lanes 2/3 rates beyond an estimate marked as such; their real number will be measured at launch.

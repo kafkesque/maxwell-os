@@ -39427,8 +39427,9 @@ depending on which module asks it, and the setting is the one FACTORIES declare 
 **RE-MEASURED 2026-11-14 — THE MISSING PREFIX COSTS THIS LANE *ZERO*, AND THE MECHANISM IS NOT "TOO SMALL TO MEASURE".**
 The live lane was measured while it ran (`governance/EVIDENCE_20261114_S2_TIME_AND_FREE_TIER.md` §2b; source
 `~/.omlx/logs/server.log`, 586 completions): median prompt 4,782 tok, median completion **463 tok**, and the record's
-own content fields measure **~630 chars/4 of body** — i.e. the completion budget is consumed by the JSON payload and
-there is no reasoning span to suppress. The generator is a **non-thinking** Qwen3-Coder-Instruct; `reasoning_off_prefix`
+own content fields measure a median **2,017 characters** — 4.35 characters per token, i.e. the completion budget is
+the JSON payload exactly, and there is no reasoning span to suppress (a reasoning span would show as ≥1,500 tokens;
+`gpt-oss` on a comparable task spends 76 % of its output thinking). The generator is a **non-thinking** Qwen3-Coder-Instruct; `reasoning_off_prefix`
 is OpenAI-Harmony vocabulary for `gpt-oss-20b` (see `config/pipeline_config.yaml#models.verifier.reasoning_off_models`),
 so the knob has no referent on this model at all, exactly as BUG-1115 established for the Qwen family. Consequence for
 scheduling: this entry MUST NOT be ranked as a speed win. It is a *divergence* — config declares, one code path ignores —

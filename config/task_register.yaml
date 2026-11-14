@@ -5161,3 +5161,23 @@ tasks:
     exceeds the width must be REDUCED to its path and accepted; (b) an entry that is not a path after stripping must be REFUSED WITH ITS INDEX. Do not widen may_touch to work around a reader that cannot
     say which entry failed.'
   source: owner-approved constructive observation 2026-11-14
+- id: T-388
+  priority: MUST
+  state: open
+  mover: pipeline
+  title: 'MEASURE THE ENGINE''S CONCURRENCY, NOT THE REQUEST''S BATCHING - stage2.max_workers: 1 uses 1 of the 6 slots oMLX advertises, and the 1.25x ceiling that closed this question answers the wrong
+    question'
+  why: 'The plan has been priced for weeks on a bound that is arithmetically correct and scoped too narrowly. 80% of the wall clock is decode, so batching several clusters INTO ONE REQUEST amortises only
+    prefill - that is the 1.25x ceiling. But oMLX is a BatchedEngine with scheduler.max_concurrent_requests: 6, and the lane runs stage2.max_workers: 1, so five advertised slots are idle. Concurrent requests
+    share each weight read across independent sequences, and this model is a 30B MoE with about 3B active whose decode is bandwidth-bound on the active experts - the exact regime where that sharing pays.
+    The lane therefore may be running at a fraction of the engine''s capacity, and D-3459''s worker=1 was chosen for determinism without ever testing what worker>1 costs in determinism or earns in throughput.
+    The consumer is pipeline/stage2_extract.py through config/pipeline_config.yaml#stage2.max_workers, and the result changes the price of lanes 2 and 3 by tens of hours.'
+  evidence: 'MEASURED 2026-11-14, no engine load: ~/.omlx/settings.json declares scheduler.max_concurrent_requests: 6 and concurrent_priority: balanced; model discovery reports engine: batched for every
+    LLM; the loader logs ''omlx.engine.batched - BatchedEngine loaded''; the live lane log states ''Processing 4432 clusters with 1 parallel workers''. Throughput measured on the live lane: 856 records
+    in 927 attempts, 18.2-21.2 s/record, flat, with exactly ONE inter-record gap above 90 s today (the 9.13 h overnight stop). A second model co-resident 11:12:47Z-12:27:53Z did NOT slow the lane (17.5
+    s/record during it against 21.2 before and 18.2 after), which is why co-residency is a cache-perturbation risk and not a throughput risk.'
+  gate: 'ENGINE WINDOW ONLY, never mid-lane: switching max_workers mid-pass is a mid-pass target change and destroys pass^k comparability (D-3463). Probe at the lane-1 boundary: the SAME 40 clusters at
+    max_workers 1, 2, 4 and 6 on SCRATCH run ids, arm-stamped, comparing wall clock AND record validity AND the divergence rate - never byte-identity, because S2 was measured non-reproducible at jaccard
+    0.001. Adopt the largest width that moves neither validity nor divergence; keep 1 if wall clock improves under 10%. Also declare max_workers'' config home in the same window (D-3459 ruling 2), so the
+    winner is a declared value and not a shell flag.'
+  source: measured 2026-11-14 from the engine's own configuration

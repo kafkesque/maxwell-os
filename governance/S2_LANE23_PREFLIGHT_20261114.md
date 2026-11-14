@@ -69,6 +69,30 @@ as `S2_BATCH_SIZE` at pipeline/pipeline_paths.py:530 and `grep -rn S2_BATCH_SIZE
 any extract path (only that binding and the config-audit declaration). Single-source extraction is one call per cluster
 today. Even wired up, §2 bounds its value at ~1.25x.
 
+### 2.1 CORRECTION, 2026-11-14 15:10 — THE 1.25x CEILING BOUNDS BATCHING **INSIDE ONE REQUEST**, NOT CONCURRENCY
+
+The bound above is sound and its arithmetic is unchanged, but it was silently answering a narrower question than the one
+the plan needs answered. It measures what happens when ONE request carries several clusters. It says nothing about
+several requests in flight at once, and **the engine is built for the second case**:
+
+- `~/.omlx/settings.json` declares **`scheduler.max_concurrent_requests: 6`** and `concurrent_priority: balanced`.
+- every model is discovered with **`engine: batched`**, and the loader prints `omlx.engine.batched — BatchedEngine
+  loaded`. It is not a single-sequence server.
+- the live lane runs at **`stage2.max_workers: 1`** (D-3459), i.e. **1 of 6 advertised slots**, so the pipeline is
+  currently leaving the engine's own concurrency capacity untouched.
+
+WHY THIS CAN EXCEED 1.25x WHERE BATCHING CANNOT: batching inside a request amortises only prefill because the decode
+steps for different clusters in one request are still one sequence's decode. Concurrent requests share each weight read
+across independent sequences — and this model is a 30B MoE with ~3B active, whose decode is **memory-bandwidth-bound on
+the active experts**, which is precisely the regime where sharing a weight read across N sequences pays. So the honest
+position is: **the 1.25x ceiling does not apply, and the concurrency gain is UNMEASURED.** It must not be assumed to be
+3x either — a server that advertises 6 slots may still serialise, and D-3459's determinism reason for worker=1 is real.
+
+WHAT THIS CHANGES IN THE ARITHMETIC: if a controlled probe finds even 2x at `max_workers` 4, lane 2 falls from ~57 h to
+~28 h and lane 3 from ~45 h to ~22 h — a **~50 h** saving on the remaining work, which is larger than every other
+correction in this file combined. If it finds 1.0x, the 1.25x ceiling stands and the question closes for good. Either way
+it is one 40-cluster probe with arm stamps, and it is the highest-leverage measurement still outstanding (T-388).
+
 ---
 
 ## 3. THE LEVER CENSUS — every knob that can move lanes 2/3, its ceiling, its probe, its decision rule

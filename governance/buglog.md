@@ -8,7 +8,7 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1564 decisions (census stamp 10b374022306aff5, 2026-11-14) · 1307 bugs (329 open / 976 closed / 2 held; highest OPEN = BUG-1464) · 83 open tasks (MUST 15 / SHOULD 62 / WORTH 6; OWNER-moved 0, pipeline-moved 83; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1564 decisions (census stamp 10b374022306aff5, 2026-11-14) · 1307 bugs (329 open / 976 closed / 2 held; highest OPEN = BUG-1464) · 84 open tasks (MUST 16 / SHOULD 62 / WORTH 6; OWNER-moved 0, pipeline-moved 84; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1564 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 828 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1564, D-2987/BUG-765)
 >
@@ -19,7 +19,7 @@
 > | id | pri | what YOU decide | the gate |
 > |---|---|---|---|
 >
-> **PIPELINE LANE (83) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
+> **PIPELINE LANE (84) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
 >
 > | id | pri | state | task | evidence |
 > |---|---|---|---|---|
@@ -36,7 +36,7 @@
 > | T-375 | 🔴 MUST | 🔴 open | THE CORPUS PASS, SIZED IN BYTES - 1,096 distinct library works are converted by nothing on this host, and the  | MEASURED 2026-11-11 by the FIRST live run of scripts/measure_corpus_identity.py: library 1 |
 > | T-376 | 🔴 MUST | 🔴 open | STOP THE BLEED AT THE WRITER - the write_guard must not copy a pre-state whose bytes git already holds, becaus | MEASURED 2026-11-11, by the rotation's own receipts: `governance/evidence/reclaim_audit_20 |
 >
-> _the face is a VIEW: 12 of 83 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 84 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 >
 > **STANDING RULES — in effect, never close (1):**
 >
@@ -45527,3 +45527,41 @@ the four parameterisations. The label is what was missing, not the extraction.
 from one book ingested twice are `cross_work` by this test. Work identity is not measurable from filenames (proved above at
 1,039 of 1,369) and needs an INGEST-TIME dedup at S0 — a separate, unbuilt concern recorded here as a declared blindspot,
 not quietly folded into the label.
+
+### BUG-1181 THIRD OCCURRENCE 2026-11-14 — `gpt-oss-20b` CO-RESIDENT FOR 75 MINUTES UNDER THE LIVE LANE, AND THE MEASURED EFFECT IS CACHE (NOT THROUGHPUT)
+MEASURED from `~/.omlx/logs/server.log` at 15:10Z: `11:12:47 — BatchedEngine loaded: gpt-oss-20b-MXFP4-Q8` and
+`11:12:47 — Loaded model: gpt-oss-20b-MXFP4-Q8 (actual: 11.02GB … total: 32.59GB)`, then
+`12:27:53 — Unloading model: gpt-oss-20b-MXFP4-Q8 (immediate abort)`. **75 minutes of two engines resident while the
+lane was serving** — the third occurrence today after Phi-4 at 00:49:51Z and gpt-oss at 10:00Z.
+THE THROUGHPUT EFFECT IS NIL, and this is now measured rather than feared: lane records 10:07–11:12 (solo) 184 records
+/ 65 min = 21.2 s/record; 11:13–12:27 (co-resident) 254 / 74 min = **17.5 s/record**; 12:28–14:00 (solo) 304 / 92 min =
+18.2 s/record. The co-residency window was the FASTEST of the three. So the hazard is **not** memory (32.59 GB of 64 GB)
+and **not** decode contention.
+WHAT IT ACTUALLY COSTS, kept unnamed until now: `engine_pool` logged *“Settle for 'gpt-oss-20b-MXFP4-Q8' indeterminate
+under concurrent activity (freed=11.26GB, need>=9.81GB); skipping settle wait”*, and the paged SSD prefix cache was
+re-scanned and re-indexed on both load and unload (indexed 497 → 547, skipped_incompatible 1,156 → 1,106 blocks,
+26.53 → 30.28 GB). The lane's 88.9% prefix-cache hit rate is the thing an eviction would move, and that hit rate is
+what every prefill number in `governance/S2_LANE23_PREFLIGHT_20261114.md` §2 rests on. The rule therefore stands for
+exactly the reason it was written — the instrument's own tuning — and the only honest summary is: **no throughput or
+content effect detected, a cache-perturbation risk confirmed by the engine's own log.**
+STILL NO MECHANICAL READER. The proposed lane-liveness rail (refuse a second `model_id` with requests in the current
+hour while a lane's checkpoint advances) would have fired three times today and remains unbuilt because `scripts/*` is
+deep-tier.
+
+### BUG-289 ROOT-CAUSE LIMB MEASURED 2026-11-14 — CORPUS-LEVEL DUPLICATE BOOKS ARE **SMALL**, SO NO BUG IS MINTED
+The mechanism behind BUG-289 is duplicate INGESTION: S0 gave one book several `source_id`s, so `source_diversity` counts
+formats rather than works. The obvious next question is how much of the CORPUS is duplicated, and it was measured two
+ways rather than assumed:
+- **EXACT duplication is already zero.** `segment_id` is `sha256(text)`, so one pass over the S1 checkpoint answers it:
+  442,840 segments, **442,840 distinct ids**, **0** ids present under more than one `source_book`. S1's SHA dedup does
+  its job, which is why duplicate books survive only as NEAR-duplicate text and never as repeated rows.
+- **NEAR-duplicate books are 34 of 1,519 (751 of 442,840 segments = 0.17%)**, by a bottom-64 MinHash sketch over a
+  25-segment sample per book, with a ±15% size gate and Jaccard ≥ 0.50. Examples are exactly the expected shape:
+  `Microsoft Word - Sample Business Plan…` vs `…Toy Company(1).docx` (0.98), `Bremer/Wu Data Sketches .epub` vs `.md`
+  (0.95), `1-s2.0-S…main.pdf` vs `…_clean.md` (0.81), `Bierut Thoughts on design .epub` vs `.md` (0.61).
+**DECLARED LIMIT, and it matters:** the sketch compares random 25-segment samples, so for a book of hundreds of segments
+it compares non-overlapping samples and UNDER-reports. 34 is a FLOOR, not a census, and the corpus-level figure for large
+books is **unmeasured** — which is why the `cluster_160` example (one book as `.epub`, `.md` and `(z-lib.org).md`, all
+three counting as separate sources) can still occur above the measured rate.
+NO BUG IS FILED, per the debt rule: at 0.17% measured, no consumer fails today. What IS recorded is that the
+corpus-level number is a floor, so a future ingest-dedup task must not cite 0.17% as its sizing.

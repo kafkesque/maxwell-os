@@ -42,7 +42,7 @@ closure that no header event records (BUG-481). They stay counted OPEN - the hea
 | BUG-282 | (HIGH) — the schema is 53% dead, and the dead columns are the instrumentation (2026-09-19) | 1 |
 | BUG-287 | (HIGH) — graph expansion re-admits the 3,250 quarantined rows it was meant to hide (2026-09-19) | 1 |
 | BUG-288 | (HIGH) — the retrieval corpus is 11.1% of the knowledge, and `source_text` is not source (2026-09-19) | 1 |
-| BUG-289 | (MED) — `source_diversity` counts FILENAMES, not works: 29.1% of "convergence" is duplicate ingestion (2026-09-19) | 3 |
+| BUG-289 | (MED) — `source_diversity` counts FILENAMES, not works: 29.1% of "convergence" is duplicate ingestion (2026-09-19) | 4 |
 | BUG-290 | (MED) — two illegal values sit inside the retrieval facets (2026-09-19) | 1 |
 | BUG-292 | (LOW) — `fbs_fts` has an INSERT trigger only, and nothing checks the index (2026-09-19) | 1 |
 | BUG-293 | (LOW) — mega-merges up to 244 sources for a single FB (2026-09-19) | 1 |
@@ -270,7 +270,7 @@ closure that no header event records (BUG-481). They stay counted OPEN - the hea
 | BUG-1166 | (LOW, OPEN 2026-11-01) — the provider started billing for server-side Search & Fetch per request on 2026-10-31T16:00Z, and whether this | 1 |
 | BUG-1178 | (HIGH, OPEN 2026-11-01) — AN AGENT'S MOST DANGEROUS WRITE IS OUTSIDE THE HORIZON OF EVERY RAIL | 1 |
 | BUG-1179 | (HIGH, OPEN 2026-11-01) — THE CONTEXT WINDOW IS A TASK-SHAPING CONSTRAINT: a 125,592-byte input cost 19 compactions, half the brain's | 1 |
-| BUG-1181 | (HIGH, OPEN 2026-11-01) — AN UNLOAD OF ANY RESIDENT MODEL STOPS THE SCHEDULER THAT EVERY OTHER RESIDENT MODEL IS USING, so the caller sees | 2 |
+| BUG-1181 | (HIGH, OPEN 2026-11-01) — AN UNLOAD OF ANY RESIDENT MODEL STOPS THE SCHEDULER THAT EVERY OTHER RESIDENT MODEL IS USING, so the caller sees | 3 |
 | BUG-1190 | (LOW, OPEN 2026-11-02) — THE FILE THAT DECIDES WHICH RAILS RUN CANNOT BE REVIEWED AT ALL: the justfile is 3,324 chars past the reviewer's | 1 |
 | BUG-1195 | (MED, OPEN 2026-11-02) — THE INSTRUMENT DOES NOT REACH THE REGIME THAT FAILED: the reviewer's worst observed failure is a 62,743-character | 1 |
 | BUG-1199 | (MED, OPEN 2026-11-02) — ONE RUN IS ONE DRAW, AND THE OVER-BLOCK RATE HAS NO CEILING: the same fixture item was answered INSUFFICIENT on | 2 |

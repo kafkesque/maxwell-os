@@ -1,0 +1,36 @@
+{
+ "measured": "2026-11-14",
+ "recall_floor_declared": 0.95,
+ "n": 12514,
+ "base_rate_yield": 0.5185,
+ "models": {
+  "logreg": {
+   "auc": 0.5875,
+   "recall_at_floor": 0.9522,
+   "skipped_share": 0.0573,
+   "skipped_that_would_have_yielded": 93
+  },
+  "hist-gbm": {
+   "auc": 0.5712,
+   "recall_at_floor": 0.9538,
+   "skipped_share": 0.0575,
+   "skipped_that_would_have_yielded": 90
+  }
+ },
+ "features": [
+  "size",
+  "source_diversity",
+  "distinct_work_titles",
+  "n_source_books",
+  "cohesion",
+  "is_convergent",
+  "is_noise",
+  "is_size_2",
+  "log1p(size)"
+ ],
+ "confounds": [
+  "label is post-S4/S5",
+  "rechunk-v4 != live corpus",
+  "metadata-only features = lower bound"
+ ]
+}

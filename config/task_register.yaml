@@ -5013,24 +5013,26 @@ tasks:
   state: open
   mover: pipeline
   title: A LEARNED PRE-EXTRACTION VALUE GATE - the only scope lever above the 1.25x decode bound, trained on the 12,514 clusters we already own, with a recall floor declared before any result exists
-  why: 'Every throughput lever in S2 is bounded by 1.25x because decode is the payload (T-381). The only lever with real headroom is SCOPE: a gate that leaves a cluster unextracted. The keyword rule failed
-    that job at 64.6% recall loss (T-381), and it failed for a structural reason: it reads SURFACE signals (imperative verbs, procedural phrases) while the property that matters - whether a cluster carries
-    a generalisable principle - is semantic. THE ASSET THAT MAKES THIS CHEAP: rechunk-v4 holds 12,514 clusters and the corpus holds the FBs they produced, so the label set already exists (positive = a committed
-    FB cites the cluster; negative = none does) at ZERO engine cost. Features that need no generation: size, cohesion, source_diversity, text_len, the same deterministic signal counts the rejected rule
-    uses, and hashed TF-IDF of the cluster''s first passage. THE FLOOR IS DECLARED BEFORE THE RESULT, which is the whole discipline: the gate may remove a cluster ONLY if it retains >=95% of FB-producing
-    clusters on a HELD-OUT split and beats the keyword rule''s measured 35.4% by a margin that survives the interval. A gate that misses the floor is a finding, not a failure to be tuned until it passes.
-    CONSTRAINT: it may only be introduced at a RUN-ID BOUNDARY with a written keep-list artifact (never a runtime decision), because changing the target list mid-run destroys pass^k comparability (D-3463).
-    THE CONSUMER IS pipeline/stage2_extract.py: a value gate is a pre-extraction filter that decides which clusters reach that module, so it lands in pipeline_extract''s capability and nowhere else.'
+  why: 'RE-MEASURED 2026-11-14 AND THE PREMISE IS REFUTED AT THE METADATA LEVEL. This task assumed the ~48% of clusters that contribute nothing to the corpus is PREDICTABLE before extraction, so a learned
+    gate could skip them. Measured offline on the only complete labelled population (12,514 rechunk-v4 clusters, 6,489 of them cited by a committed FB = 51.9% base rate), with a 95% RECALL FLOOR DECLARED
+    BEFORE ANY RESULT: logistic regression reaches AUC 0.5875 and skips 5.7% of clusters at 95.2% recall; histogram gradient boosting reaches AUC 0.5712 and skips 5.8% at 95.4% - both while conceding ~90
+    yielding clusters. A 5.7% headroom over ~100 h is ~6 h, against a false-skip cost the floor was written to prevent. AND THE MEASUREMENT SAYS WHY: the live lane''s own extraction NULL rate is 40 of 740
+    attempted (5.4%), so the 48% is NOT extraction failure - it is DOWNSTREAM loss at merge/verify/commit (S5 quarantines 41% of the committed store, measured on a 2026-10-24 snapshot). A gate at S2 cannot
+    recover a loss that happens after S2. WHAT SURVIVES: the one part of the 48% that IS extraction-visible is CONTENT REDUNDANCY - 68.0% of two-segment convergent clusters are duplicate or near-duplicate
+    passages (BUG-289, re-measured 2026-11-14) - and that is a deterministic decision, not a learned one. So this task''s remaining scope is the dedup gate that BUG-289''s convergence_basis table already
+    owes; when that table lands, this closes with it, and the learned classifier is not built.'
   source:
   - T-381
   - D-3463
   - D2437
   - D2452
   - BUG-1343
-  evidence: 'LABELS ALREADY ON DISK, MEASURED 2026-11-14: knowledge pipeline/stage1_5_embed_cluster/rechunk-v4-20260929/checkpoint.jsonl holds 12,514 clusters (1,817 convergent / 10,697 single-source) while
-    knowledge pipeline/stage2_extract/rechunk-v4-20260929/checkpoint.jsonl holds 8,217 FBs joined by maxwell.db#fbs.source_clusters. The negative class is the complement and needs no new run. No model,
-    no engine, no new corpus.'
-  gate: none
+  evidence: 'MEASURED 2026-11-14, offline, no engine, no model load: governance/evidence/T382_VALUE_GATE_SIZING_20261114.json (n=12,514; yield base rate 0.519; features metadata-only: size, source_diversity,
+    distinct work titles, book count, cohesion, is_convergent, is_noise, is_size_2, log1p size; 70/30 stratified holdout, seed 382). Live-arm receipt: 700 records over ~740 attempted clusters in knowledge
+    pipeline/stage2_extract/corpus-pass-20261112/. Confounds declared in the receipt: the label is post-S4/S5, the training corpus is not the live one, and metadata-only features make 5.7% a LOWER bound
+    (a text-augmented gate could do better - but BUG-289 shows the text signal belongs to dedup, not to value).'
+  gate: 'CLOSES WITH BUG-289''s convergence_basis table, not with a model. Do NOT train a classifier on yield: the declared 95% recall floor leaves 5.7% headroom, which is not worth a false-skip. If a future
+    corpus changes the base rate materially, re-run the receipt''s script before reviving this.'
 - id: T-383
   priority: MUST
   state: open

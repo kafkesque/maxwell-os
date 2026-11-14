@@ -164,3 +164,34 @@ as a **scope cut on this corpus**, and only because its recall was measured. Tha
 been trained, and its floor is declared before any result exists, which is the point. That lanes 2/3 cost what §2 says —
 their per-target rates remain unmeasured, and measuring them is step (c). And that batching composes with width: it
 probably does not (§3, both buy prefill).
+
+---
+
+## 5. WHAT EACH CANDIDATE ACTUALLY COSTS TO ADOPT (measured 2026-11-14) — the answer to "must we re-run after lane 1?"
+
+The framing "if we adopt the advancements, must we re-run S0.3→S2?" assumes every change costs the same. It does not.
+The cost of adopting a change is set by **the first artifact it invalidates**, and the four rungs are far apart:
+
+| The change lives in | What must be redone | Measured cost | Examples from the sweeps |
+|---|---|---|---|
+| **S4 / S5 / S6** (classification, verify, commit, retrieval, fusion) | re-run that stage on the existing FBs | **1–2 h** per lane | diff-scoped review (D-3469), T-198 status writer, hybrid retrieval, RAPTOR tree above committed FBs |
+| **S2** (prompt, golden block, grammar decoding, batch size, worker width) | re-extract the affected clusters only | **~16 h** per convergent pass at 15.4 s/cluster | grammar A/B, golden-block ablation, T1 width, singleton batch size |
+| **S1.5** (thresholds, min/max cluster size, diversity rule, Louvain resolution, e-means) | **re-partition on CACHED embeddings** — no re-embed | **minutes of compute** (+ re-extract whatever changes) | BUG-1464 cap enforcement, e-means, size-aware sampling |
+| **S1 / S0** (chunker reset, Docling, metadata repair) | re-chunk → **re-embed (22.5 h)** → re-cluster → re-extract | **~85 h** | 200–400-token zero-overlap reset, Docling, BUG-604 |
+
+**The two consequences that matter.**
+
+1. **Only an S0/S1 change forces the 85 h re-run.** S1.5 is *minutes* because `embeddings_cache/` holds 892 MB of bge-m3
+   vectors (6,924 batches, 2026-11-12T20:40 → 2026-11-13T19:13): the partition can be recomputed without touching the
+   GPU at all. Every S1.5 candidate in the sweeps — including BUG-1464's cap enforcement and e-means — is therefore a
+   *re-partition*, not a re-run, and it must still be scored before adoption, because a new partition is a new population.
+2. **The two defects found today are both POST-EXTRACTION in effect.** The convergence label (BUG-289) is recomputable
+   from segment ids that survive; the granularity cap (BUG-1464) affects *how much of a cluster was read*, not whether
+   the FB is true. Neither is repaired by re-extracting, and neither is worsened by continuing to lanes 2 and 3, whose
+   populations (single-source max cluster 398; singletons) carry **no convergence claim and breach no cap**.
+
+**RULING (extends §6.4 of the sweep, unchanged in direction):** after lane 1, **apply the post-hoc label work and
+continue with lanes 2 and 3. Do not re-run S0.3→S2.** The re-run trigger stays: a ≥300-cluster comparison showing +15%
+FB yield at no loss of type-accuracy — and with the S1.5 cost now known to be minutes, the *cluster-population*
+experiment (finer granularity, dedup-suppressed) is affordable to TEST at the boundary window, which is a different and
+much cheaper thing than rebuilding the corpus.

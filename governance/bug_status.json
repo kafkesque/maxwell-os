@@ -257,8 +257,10 @@
     {
       "id": "BUG-289",
       "title": "(MED) \u2014 `source_diversity` counts FILENAMES, not works: 29.1% of \"convergence\" is duplicate ingestion (2026-09-19)",
-      "events": 1,
-      "artifacts": []
+      "events": 2,
+      "artifacts": [
+        "governance/evidence/BUG289_CONVERGENCE_BASIS_20261114.json"
+      ]
     },
     {
       "id": "BUG-290",

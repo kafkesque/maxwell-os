@@ -1,0 +1,52 @@
+{
+ "artifact": "BUG-289 / BUG-604 convergence-basis census, taken on the live corpus",
+ "measured": "2026-11-14T14:35Z",
+ "frame": "knowledge pipeline/stage1_5_embed_cluster/corpus-pass-20261112/checkpoint.jsonl (17,905 clusters: 4,537 convergent, 13,368 single-source); texts from knowledge pipeline/stage1_chunk/corpus-pass-20261112/checkpoint.jsonl",
+ "method": {
+  "text": "5-shingle Jaccard over whitespace-collapsed, punctuation-stripped, case-folded token 5-grams of each pair of segments inside a size-2 cluster",
+  "work_identity_strict": "filename normalised: strip extension, lowercase, punctuation to spaces, drop leading article; two filenames are the same work iff the keys are equal",
+  "why_both": "the metadata key is complete (all 4,537 clusters) but trusts filenames; the text key is ground truth for 'is this the same passage' but only computed for the size-2 band. Neither alone is the answer and the gap between them is the finding"
+ },
+ "results": {
+  "size2_convergent_clusters": 2013,
+  "text_jaccard_ge_0.95": 699,
+  "text_jaccard_0.70_to_0.95": 670,
+  "text_jaccard_0.40_to_0.70": 322,
+  "text_jaccard_lt_0.40": 322,
+  "text_duplicate_or_near_duplicate_share": 0.680,
+  "text_identical_share": 0.347,
+  "text_genuinely_distinct_share": 0.160,
+  "metadata_collapse_strict": {"clusters": 488, "of": 4537, "share": 0.108},
+  "metadata_collapse_loose_first5tokens": {"clusters": 931, "of": 4537, "share": 0.205},
+  "filenames_feeding_convergent_clusters": 1455,
+  "strict_work_identities": 1432,
+  "works_carried_by_more_than_one_filename": 23,
+  "attribution_of_text_duplicates_to_works": {
+   "text_duplicates_jaccard_ge_0.70": 1369,
+   "collapsed_to_one_work_by_the_filename_key": 330,
+   "called_different_works_by_the_filename_key": 1039,
+   "reading_of_the_1039": "NOT evidence of cross-work reuse: the sampled pairs are ONE work under differently formatted filenames - '$100M Offers How To Make Offers So Good' vs '100M Offers How To Make Offers So Good' (leading currency sign), '[A; B; C]' vs '[A_B_C]' (author-list separators). The filename key is defeated by formatting variance, which is BUG-289's own thesis: work identity cannot be resolved from filenames"
+  }
+ },
+ "claims": [
+  "AT LEAST 10.8% of the 4,537 convergent clusters carry no cross-work evidence under filename normalisation (488 clusters, complete coverage).",
+  "68.0% of the 2,013 two-segment convergent clusters contain a duplicate or near-duplicate passage (5-shingle Jaccard >= 0.70); 34.7% are >= 0.95, i.e. effectively the same text.",
+  "The true rate lies between those bounds and is nearer the text number than the filename number, because the filename key fails on formatting variance (1039 of 1369 text duplicates are called 'different works' by it and are demonstrably one work).",
+  "BUG-289's 2026-09-19 reading was 29.1% on 2,597 rows. The defect is unchanged in kind and NOT repaired; the population it governs has tripled."
+ ],
+ "not_claimed": [
+  "This does not say the extracted FBs are wrong. It says their CONVERGENCE LABEL is not what it claims, and the label is post-hoc computable, so no extraction is wasted.",
+  "It says nothing about the 13,368 single-source clusters (no convergence claim) or the 41,889 singletons (no convergence claim).",
+  "The text key was computed on the size-2 band only. Extending it to all 4,537 convergent clusters is a ~10 minute deterministic pass, not a model job, and it is the step that would turn these bounds into one number."
+ ],
+ "remedy": {
+  "post_lane_no_engine": "extend the 5-shingle pass to every convergent cluster, attribute duplicates by content (not filenames), and emit a convergence_basis table: self_agreement | cross_work | undetermined",
+  "where_the_table_lands": "S4/S5 must consume it; that is a code change behind the R5 deep-tier door (BUG-1264/D-3469), which is already the critical path",
+  "not_the_remedy": [
+   "a filename key of any width (measured above: 1039 of 1369 attribution failures are formatting variance)",
+   "re-running S0->S2 (the labels are post-hoc; the extraction is not wasted)",
+   "a mid-lane change of min_source_diversity (D-3463)"
+  ],
+  "ordering_consequence": "lane 2 (13,368 single-source) and lane 3 (41,889 singletons) make NO convergence claim and are unaffected, so this finding RAISES their relative value against the remaining convergent work"
+ }
+}

@@ -45447,3 +45447,25 @@ it) and **e-means** (it is a faster k-means solver: it changes the optimiser and
 cap, or the sampling rule - it cannot fix a 1,111-member sub-cluster and it cannot see this bug).
 BOUNDARY: any change to (1) or (2) is a MID-PASS TARGET CHANGE and may not happen while lane 1 runs (D-3463 - it
 destroys pass^k comparability). Both land at a run-id boundary; the measurement is what is owed today.
+
+### BUG-289 AMENDED 2026-11-14 — RE-MEASURED ON THE LIVE CORPUS: THE DEFECT IS UNREPAIRED, ITS POPULATION HAS TRIPLED, AND THE FILENAME KEY CANNOT SETTLE IT
+Receipt: `governance/evidence/BUG289_CONVERGENCE_BASIS_20261114.json` (numbers, method, limits).
+MEASURED on `corpus-pass-20261112` (4,537 convergent / 13,368 single-source / 41,889 singletons):
+- **10.8%** (488 of 4,537) of convergent clusters collapse to ONE work under strict filename normalisation; 20.5% (931)
+  under a loose first-5-token key. The 2026-09-19 reading was 29.1% on 2,597 rows - so this corpus is *better on the
+  metadata axis* and still not clean.
+- **68.0% of the 2,013 two-segment convergent clusters contain a duplicate or near-duplicate passage** (5-shingle
+  Jaccard >= 0.70); **34.7%** are >= 0.95, i.e. the same text; only **16.0%** are genuinely distinct.
+- **The filename key is the wrong instrument, proven by the gap**: of 1,369 text-duplicate pairs, the strict key
+  collapses only 330 and calls 1,039 "different works" - and the sampled 1,039 are ONE work under differently formatted
+  filenames (`$100M Offers...` vs `100M Offers...`, `[A; B; C]` vs `[A_B_C]`). That IS this bug's thesis: **work identity
+  cannot be resolved from filenames**, so any repair keyed on them cannot close it.
+WHY THIS MATTERS MORE NOW THAN IN SEPTEMBER: `is_convergent` is the corpus's headline quality claim, and the live lane is
+extracting exactly that population as if two sources agreed. The small-cluster band is the majority of it.
+WHAT IS NOT CLAIMED: the extracted FBs are not wrong - their **convergence label** is not what it says, and a label is
+post-hoc computable, so no extraction is wasted and no re-run is owed (see the remedy ladder in the receipt).
+ORDERING CONSEQUENCE: lanes 2 and 3 make NO convergence claim, so this finding RAISES their relative value.
+OWED (deterministic, no engine, ~10 min): extend the 5-shingle pass to all 4,537 convergent clusters and emit a
+`convergence_basis` table (self_agreement | cross_work | undetermined); S4/S5 must consume it, which is a deep-tier
+change and therefore behind BUG-1264/D-3469 - already the critical path. NOT owed: a filename key of any width, a
+re-run, or a mid-lane change to `min_source_diversity` (D-3463).

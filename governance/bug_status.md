@@ -42,7 +42,7 @@ closure that no header event records (BUG-481). They stay counted OPEN - the hea
 | BUG-282 | (HIGH) — the schema is 53% dead, and the dead columns are the instrumentation (2026-09-19) | 1 |
 | BUG-287 | (HIGH) — graph expansion re-admits the 3,250 quarantined rows it was meant to hide (2026-09-19) | 1 |
 | BUG-288 | (HIGH) — the retrieval corpus is 11.1% of the knowledge, and `source_text` is not source (2026-09-19) | 1 |
-| BUG-289 | (MED) — `source_diversity` counts FILENAMES, not works: 29.1% of "convergence" is duplicate ingestion (2026-09-19) | 1 |
+| BUG-289 | (MED) — `source_diversity` counts FILENAMES, not works: 29.1% of "convergence" is duplicate ingestion (2026-09-19) | 2 |
 | BUG-290 | (MED) — two illegal values sit inside the retrieval facets (2026-09-19) | 1 |
 | BUG-292 | (LOW) — `fbs_fts` has an INSERT trigger only, and nothing checks the index (2026-09-19) | 1 |
 | BUG-293 | (LOW) — mega-merges up to 244 sources for a single FB (2026-09-19) | 1 |

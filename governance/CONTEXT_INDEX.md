@@ -14,6 +14,39 @@
    a human" (`config/task_register.yaml`, rows with `mover: owner`; BUG-1361/D-3405). `governance/SEQUENCE_STATUS_20260917.md`
    is **dated history**, not a live register — see the correction note at the end of this file.
 
+## 0b. CURRENT SNAPSHOT — 2026-11-14 14:20 (volatile facts, dated, pointers only)
+
+This block exists because the same facts were re-derived from scratch three times in one session and were quoted
+**wrong** twice (T-111's file sizes for seven days; the 41% S5 rate as if it were current). It carries only facts that
+move, each with the moment it was measured, and it **points** at the artifact that owns any number a register owns
+(BUG-588/D-2692). Delete or re-date it on the next pass — an undated snapshot is the defect it was written to stop.
+
+- **THE PIPELINE IS EXTRACTING RIGHT NOW.** `corpus-pass-20261112`, `--only-convergent`, Qwen3-Coder-30B-A3B-Instruct-MLX-4bit,
+  temp 0.0, worker 1, started 2026-11-13; at 14:15 it read **696 of 4,432 remaining** with **650 records** on disk.
+  **No second model may be loaded while it runs (BUG-1181)** — that also forbids delegating to a local LLM, and it is
+  why deep-tier (`scripts/**`, `pipeline/**`, `tools/**`) changes cannot be committed until it stops.
+- **THE STORE IS A SNAPSHOT, NOT A CURRENT READING.** `knowledge pipeline/maxwell.db` has not been written since
+  **2026-10-24T17:04Z** (measured 2026-11-14). Every "share of the corpus", "41% quarantine" or "PASS/QUARANTINE"
+  statement in any document is a statement about that date. See `governance/BATCH_LEDGER_20261114.md` row I.
+- **THE R5 DOOR IS JAMMED AND ITS REMEDY IS WRITTEN.** `certify()` refuses on byte count before it reads a drawer, so
+  `pipeline/stage4_merge.py` and `pipeline/stage6_commit.py` cannot be edited-and-landed at all. `BUG-1264`/**D-3469**
+  (diff-scoped review) is ONE commit, patch and six controls pre-written in
+  `governance/BUG1264_READY_TO_LAND_20261114.md`, waiting only on the engine.
+- **THERE IS NO 10x LEVER IN S2.** Decode is 80% of the wall clock, so batching amortises only prefill: ceiling ~1.25x,
+  and `stage2.batch_size: 10` has **no reader**. `governance/S2_LANE23_PREFLIGHT_20261114.md`.
+- **DO NOT RE-RUN S0->S2.** Ruling and trigger: `governance/RESEARCH_SWEEP_20261114_E_MEANS_AND_RAG_LANDSCAPE.md` §8.2.
+  The deterministic half was already re-run for this pass (S1 and S1.5 are one day old).
+- **THE INSTRUMENT EXISTS AS A QUESTIONNAIRE.** `governance/evidence/T383_GOLD_FRAME_20261114.json` — 40 clusters keyed
+  on `(book, excerpt)` so it survives a chunker reset. `expected_principles` is NULL in every row: no precision or recall
+  may be quoted until the annotation sitting happens.
+- **THE WINDOW ORDER (supersedes §6 item 1 of the 2026-11-14 handoff):** lane 1 ends → declare `max_workers`' config
+  home → T1 divergence control → `singleton_batch_size` 4/8/12 probe → one re-stamp for BUG-1459…1463 → land
+  `stale_acks()` → **BUG-1264/D-3469** → **T-198** (the S4 status writer, or S4/S5 turns the ladder red) → S0.5/BUG-604
+  → S4/S5 on lane 1 → read `65e808a5` → lane 2 → 2,000-record lane-3 sample → lane 3.
+- **WHERE THE CONFLICT LEDGER LIVES:** `governance/SESSION-HANDOFF-20261114-S2-LIVE-LANE.md` §13 — every future tax
+  named across 2026-11-13/14 with the reader that fires on it, and the structural one nobody had written down: the
+  improvement queue and the lane exclude each other for the length of the run.
+
 ## 1. The 2026-09-17 report set — what answers which question
 
 | Artifact | Answers | Status | Depends on |

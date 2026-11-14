@@ -560,8 +560,7 @@ may_touch:
 - governance/evidence/t372_unmeasured_reading_20261109.py
 - governance/evidence/t372_unmeasured_reading_20261109.json
 - scripts/run_free_tier_superiority.py
-- 'governance/RULING_20261114_HOSTED_FALLBACK.md   # 2026-11-14: OWNER WORD - hosted fallback authorised while a local host is busy, BECAUSE using another local LLM is out of the question (BUG-1181); the
-  file carries the scope, the five prohibitions and a sunset, so "temporary" cannot become permanent by inertia'
+- governance/RULING_20261114_HOSTED_FALLBACK.md   # 2026-11-14: OWNER WORD - hosted fallback; scope+sunset in file
 will_not_touch:
 - governance/F11_*
 - governance/ANCHOR_RULER_CONSOLIDATED_*.csv

@@ -39,6 +39,12 @@ move, each with the moment it was measured, and it **points** at the artifact th
   granularity fix and not a reason to re-run**. Rule: adopt it at the next S1.5 re-run that happens for another reason.
   Sweep §6.2a. The real granularity defect is **BUG-1464** (`max_cluster_size` unenforced; 284 convergent breaches
   carrying 51.1% of convergent segments, sampled 5 at a time by S2).
+- **"CONVERGENT" DOES NOT MEAN TWO SOURCES AGREE — measured 2026-11-14, BUG-289 (open since 2026-09-19, unrepaired).**
+  68.0% of the 2,013 two-segment convergent clusters contain a duplicate or near-duplicate passage; 10.8% (488 of 4,537)
+  collapse to one work even on filenames. The filename key is the wrong instrument (1,039 of 1,369 text-duplicates are
+  one work under differently formatted filenames). The extraction is not wasted — the LABEL is post-hoc computable, so
+  no re-run is owed; a `convergence_basis` table is owed, and it needs the deep-tier door (BUG-1264). Receipt:
+  `governance/evidence/BUG289_CONVERGENCE_BASIS_20261114.json`.
 - **DO NOT RE-RUN S0->S2.** Ruling and trigger: `governance/RESEARCH_SWEEP_20261114_E_MEANS_AND_RAG_LANDSCAPE.md` §8.2.
   The deterministic half was already re-run for this pass (S1 and S1.5 are one day old).
 - **THE INSTRUMENT EXISTS AS A QUESTIONNAIRE.** `governance/evidence/T383_GOLD_FRAME_20261114.json` — 40 clusters keyed

@@ -5085,3 +5085,25 @@ tasks:
   evidence: 'MEASURED 2026-11-14: sqlite select origin,count(*) from fbs -> [(''single_source'',6751),(''convergent'',898)]; t11/singleton_fbs.jsonl -> 5,202 records, all with evidence_passages; stage1_5_embed_cluster/t11/{singletons.jsonl,singletons.prefiltered.jsonl}
     exist and are absent from the 15-path hold_set. Also recorded: 16 of 5,202 singleton FBs overlap the committed corpus by normalised name (0.3%), so the material is additive rather than duplicate.'
   gate: none
+- id: T-385
+  priority: SHOULD
+  state: open
+  mover: pipeline
+  title: NAME WHY S5 QUARANTINES THE COMMITTED STORE - the largest measured loss in the pipeline now has no owner, and its consumer is pipeline/stage5_verify.py
+  why: 'T-382''s refutation moved the question. The share of clusters that contribute nothing to the corpus is NOT an extraction-scope problem (the live lane''s own extraction NULL rate is a rounding error
+    next to it) - it is a DOWNSTREAM loss, and the dominant downstream loss is S5. Every future lane passes through that stage, so its rate is a multiplier on the value of all remaining extraction work:
+    a corpus that loses a large share at S5 pays for extraction twice. NOTHING TODAY NAMES THE CAUSE. T-198 owns a different defect (the S4 status writer mis-deriving the column from failure_mode length,
+    while the store itself is correct), and T-379 owns the quarantine''s RETENTION home, not its reason. This row exists to make the cause a first-class question with a receipt in pipeline/stage5_verify.py,
+    because a rate nobody owns is a rate nobody reduces.'
+  evidence: 'MEASURED 2026-11-14 on knowledge pipeline/maxwell.db (a store last written 2026-10-24T17:04Z, so the reading is dated, not current): status PASS 4,514 / QUARANTINE 3,135 of 7,649 rows; every
+    pair is canonical (classification_status mirrors status - so this is NOT the BUG-992 writer defect showing up as data). The same measurement is why T-382 was re-pointed: extraction-level non-yield in
+    the live lane is 40 of 740 attempted clusters, so the loss is downstream, and S5 is where a downstream loss of this size can only come from. Prior context: governance/BATCH_LEDGER_20261114.md item 6,
+    governance/PHASE0_IDEMPOTENCY_REPORT.md (S5 fb_id survival 0.2726, name survival 0.7204), BUG-992/T-198.'
+  gate: 'MEASUREMENT FIRST, and it needs the engine (DeBERTa NLI), so it runs in the lane-1 boundary window or later. The deliverable is a per-reason census of the quarantines (NLI contradiction / no evidence
+    / vacuous mechanism / schema) with a named top cause and a repair-or-declare decision per cause. Do NOT relax a threshold before the census: the declared floors are config/eval_integrity.yaml and a
+    rate is not a reason to move them.'
+  source:
+  - T-382
+  - T-198
+  - T-379
+  - BUG-992

@@ -146,3 +146,133 @@ and that decision is worth far more than 18 hours of batching.
 Not the free tier (87 days, §3 of the evidence file), not a bigger model (D-3459 measured the alternatives), and not a
 decode knob (the declared 49.5 tok/s was a `max_tokens=32` burst). The machine is at its sustained rate; the only two
 levers left are **width** and **scope**, and both are now decisions with an experiment attached.
+
+---
+
+# §6. THE OWNER'S RE-RUN QUESTION — MEASURED, AND ANSWERED "NO"
+
+**The owner's proposal, stated fairly:** stop the live S2 lane, upgrade S0→S2 with everything the research turns up,
+and re-run the corpus once with all improvements in, "so we don't run S2 unnecessarily now". Better-grained clusters →
+better extraction → a corpus worth keeping.
+
+It is the right kind of question and the wrong conclusion, and the reason is a measurement this repository had never
+taken. Everything below is read off the live run (346 clusters joined to their S1.5 records and their S2 outcome) —
+**no engine time, no new pipeline.**
+
+## 6.1 The null rate is not a pipeline defect. It is the price of recall on marginal clusters.
+
+Yield by cluster shape, from the live lane (n=346, outcomes FB / GATED / NULL):
+
+| segments per cluster | n | FB yield | null |
+|---|---|---|---|
+| **2** | **174 (50 %)** | **74.7 %** | 25.3 % |
+| 3 | 68 | 89.7 % | 10.3 % |
+| 4 | 39 | 84.6 % | 15.4 % |
+| 6 | 24 | 91.7 % | 8.3 % |
+| 10 | 14 | 92.9 % | 7.1 % |
+| 20 | 11 | 90.9 % | 9.1 % |
+| >20 | 16 | 81.2 % | 18.8 % |
+
+Three facts follow, and they kill the re-run case on its own terms:
+
+1. **The marginal population is the productive one.** 2-segment clusters are 50 % of the lane, they carry the highest
+   null rate (25.3 %) *and* they produce **130 of the 291 FBs** (45 %). Merging them upward to buy yield would delete
+   more principles than it saves: at 2→4 segments the same evidence yields ~87 clusters at 84.6 % ≈ **74 FBs against
+   the 130 the pairs produce today**. A finer/coarser partition is not a free win; it is a trade with a measured loss.
+2. **Nulls are indistinguishable from successes by anything you could tune.** Already MEASURED (§5a of the evidence
+   file): null passages are median 1,572 chars vs 1,577 for extracted ones, same segment counts. The decision is
+   semantic. There is no structural gate, and therefore no partition rule, that separates them.
+3. **Yield rises with evidence, and the corpus already sits on the flat part of the curve.** 3–20 segments all land
+   between 84 % and 93 %. There is no shape in this population that a better partition would move to the good side of.
+
+## 6.2 e-means does not do what the proposal needs it to do
+
+The paper (VERIFIED, arXiv 2611.09501) claims a **lower k-means objective** and **10–45× faster convergence**. It does
+**not** claim better granularity, better separation for downstream extraction, or better retrieval — granularity is set
+by **k** and by the source-diversity rule, neither of which e-means touches. **The hypothesised chain
+"e-means → finer clusters → better extraction" has no support in the paper**, and §6.1 says the granularity axis is not
+where the loss is anyway. Adopting e-means for corpus quality would be exactly the unmeasured leap this repository has
+1,500 decisions telling itself not to make. **It stays a speed candidate for the next generation, as ruled in §1a.**
+
+## 6.3 What a re-run would actually cost, and what it would inherit
+
+| item | measured now |
+|---|---|
+| sunk cost of the live lane | **10.3 %** of lane 1 (456/4,432) — the cheapest moment to stop, and the reason the question is being asked at the right time |
+| a re-run of S0→S2 | **≈ 85 h** of engine time, unchanged by any upgrade found here (80 % of it is decode, §2 of the evidence file) |
+| open defects it would inherit | **327 open bugs**, including the one that freezes the stage that would deliver "better classification" |
+| **S4 is FROZEN** | `pipeline/stage4_merge.py` = **152,966 bytes** against the 100,000-char R5 cap → **T-111 blocks every S4 edit**. A re-run promising better *classification* is a promise the tree cannot currently keep — the classification stage cannot be touched. |
+| **cluster identity** | BUG-1432/1433: `cluster_id` is an ORDINAL and the partition is not insertion-stable (adding 5 % re-cuts 98.9 % of memberships). A v2 inherits this, so v2 would be non-extendable exactly as v1 is. |
+| **S0.5 identity** | BUG-604 is live: one book splits into two `source_id`s. That corrupts `source_books` — which is the *input to the convergence test itself*, i.e. the corpus's own definition of "convergent" is measured through a broken key. |
+| **provenance** | BUG-1462: the manifest folds HEAD, so v2 could not be cleanly distinguished from v1 without the fix. |
+
+## 6.4 THE RULING
+
+> **DO NOT STOP THE LANE. DO NOT RE-RUN S0→S2.**
+>
+> 1. **The live lane is not waste — it is the v1 arm of the experiment that any upgrade decision needs.** It is
+>    producing the (cluster → FB/NULL) labelled sample at zero marginal cost. Stopping it now removes the evidence and
+>    buys nothing but idle time: a pause only pays if the pause is spent building v2, and §6.1 says v2 would not beat
+>    v1 on the axis that matters.
+> 2. **The two upgrades that would justify a re-run are both BLOCKED, not merely unmeasured:** better classification
+>    needs S4, and S4 is frozen by T-111; better identity needs BUG-1432/1433 + BUG-604, which are remaps/repairs, not
+>    re-extractions.
+> 3. **What the research actually bought is speed and structure, not quality** — e-means (S1.5, next generation),
+>    schema-guided decoding (S2, measurable), hybrid retrieval + a fusion rule and a DERIVED graph view at S6 (the only
+>    items that make the corpus worth more rather than bigger). None of them requires re-extracting a single cluster.
+> 4. **The re-run trigger, stated so it can fire later without re-litigating:** re-run S0→S2 **if and only if** a
+>    measured comparison on ≥300 clusters shows the upgraded pipeline trading at least **+15 % FB yield at no loss of
+>    type-accuracy**. There is no such measurement today, and §6.1 is the baseline it would have to beat (84 % yield,
+>    74.7 % on the marginal population).
+
+## 6.5 T1 and T5, updated in light of the above
+
+- **T1 (width 2, 1.21× ≈ 18 h) — KEEP, and it is now the ONLY speed lever that can still fire.** Because the pass is
+  not being replaced, the 85 h is real, so 18 h of it is worth taking — but only through the determinism control
+  (20 clusters × width 1 twice vs width 2 twice, records diffed byte-for-byte), which also discharges D-3459's queued
+  obligation. Prerequisite unchanged: `max_workers` has no declared config home (D-3459 ruling 2).
+- **T5 (lanes 2/3, ≈ 63 h) — KEEP the sequencing, and lower the expectation.** Lane 2 is single-source
+  (`source_diversity = 1`), the bottom of the yield curve measured in §6.1 (2 books = 80 %, and single-source is
+  strictly less evidence). Expect **fewer FBs per cluster-hour than lane 1**, so read lane 1's review sample before
+  committing 63 h to it. That is the same recommendation as before, now with a number attached.
+
+## 6.6 Per-stage: what was verified TODAY, and what a candidate would have to beat
+
+Fetched and read in this session (4 abstracts; two of five recalled arXiv ids were WRONG — 2402.10448 is a knot-theory
+paper and 2409.15699 is FlexRAG, not Late Chunking — so those two claims are withdrawn, not repaired):
+
+| stage | candidate | grade | the thing it would have to beat |
+|---|---|---|---|
+| S0 | **Docling** (arXiv 2408.09869, VERIFIED): *"state-of-the-art specialized AI models for layout analysis (DocLayNet) and table structure recognition (TableFormer) … runs efficiently on commodity hardware"* | VERIFIED | the corpus is already converted and frozen. Re-converting changes every id downstream for a parse-fidelity gain nobody has measured. **Next admission batch only, as a declared arm.** |
+| S0.5 | deterministic metadata parsing before the LLM | MEASURED (BUG-604) | **This is the one real accuracy defect available to fix without a re-run** — a pure function, testable offline, repairing the key that the convergence test is computed through. |
+| S1 | chunking strategies (semantic / late-chunk embeddings) | KNOWN — **my recalled id was wrong, so I make no claim** | a chunking change re-cuts every segment id = a re-run by definition. Not justified by §6.1. |
+| S1.5 | **e-means** (2611.09501, VERIFIED) | VERIFIED | S1.5's runtime on this corpus, never measured. Speed only; no granularity claim survives §6.2. |
+| S2 | schema-guided / constrained JSON decoding | KNOWN | removes invalid-output retries; must be measured on the fixture before adoption. Does not change yield. |
+| S4 | **GraphRAG-style entity graph** (arXiv 2404.16130, VERIFIED): *"use an LLM to build a graph index in two stages: first, to derive an entity knowledge graph from the source documents, then to pregenerate community summaries"* | VERIFIED | a **second extraction pass of the same size as S2**. The derived version (entities from fields the FBs already carry) costs zero decode. Take the derived view; refuse the pipeline. |
+| S4/S6 | **RAPTOR** (arXiv 2401.18059, VERIFIED): *"recursively embedding, clustering, and summarizing chunks … building a tree with differing levels of summarization"* — SOTA on multi-step reasoning (+20 pts on QuALITY with GPT-4) | VERIFIED | an **abstraction layer above FBs**, buildable *after* S6 from committed records with embeddings only (no generation). This is the strongest genuinely-additive idea found today: it is a read-only derived artifact, not a pipeline change. |
+| S5 | per-claim entailment (FActScore/RAGAS lineage) | KNOWN (my MiniCheck id was wrong — no claim) | 3–5× token cost on a non-bottleneck stage; D2298's fail-closed DeBERTa stands until S5's false-accept rate is measured as the binding defect. |
+| S6 | hybrid retrieval + fusion rule + derived graph view | KNOWN + MEASURED (an FTS leg already exists) | the corpus is only *worth* what can be asked of it. Highest product value per hour of work in this table, and it needs no re-extraction. |
+
+**The pattern, and it is the strategic point:** every verified candidate that survives is either **speed for a stage
+that is not the bottleneck** (e-means), **a derived read-only artifact** (RAPTOR tree, graph view, hybrid retrieval),
+or **a repair of an identity key** (S0.5, cluster ids). **Not one of them requires re-extracting the corpus.** The
+research's answer to "should we rebuild?" is that the rebuild you would want happens *above* S6, not below S2.
+
+## 6.7 THE ONE ITEM THAT UNBLOCKS BOTH QUALITY AND SPEED — and it is already in the backlog
+
+Following §6.4 point 2 to its root produced the most useful fact of this sweep. **T-111 is not a size problem; it is a
+review-UNIT problem,** and its own text says so (`config/task_register.yaml:244`): *"D-2969 declared the review unit for
+oversized modules to be the CHANGE … so their next substantive edit must be reviewed as a diff or the cap must be
+re-measured (never raised without a measurement)"*. In other words:
+
+> **T-111's remedy IS BUG-1264 (diff-scoped review).** They are one item wearing two names, and it is a **double lever**:
+> it unblocks `stage4_merge.py` (152,966 bytes) — hence *any* "better classification" — and it removes the verification
+> tax that cost this session's lane 3.5× in wall clock (queueing, §2d of the evidence file).
+
+That reframes the consequential order: the highest-leverage item in the backlog is not a research finding, it is a
+**review-mechanism change** that the owner's own quality goal depends on. Everything in §2 and §6.6 that touches S4 or
+S6 is downstream of it, and no re-run of S0→S2 can substitute for it — a re-extracted corpus flowing into a frozen S4
+is still a corpus with a frozen classifier. **RULING: BUG-1264/T-111 is the first item after the lane, ahead of every
+adoption candidate in this file.** T-111's own entry already records the ordering constraint that makes it non-trivial
+(a new module cannot be declared as a consumer in the commit that first adds it, because
+`check_boundary_rehearsal` materialises the tree from `git archive HEAD`), so it is a two-commit change, not one.

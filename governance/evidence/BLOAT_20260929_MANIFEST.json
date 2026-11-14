@@ -1,0 +1,624 @@
+{
+  "decision_ref": "D-2714",
+  "created_at": "2026-09-29T23:34:34",
+  "archived_at": "bloat_20260929",
+  "hold_set": [
+    "governance/r2_definition_nli_20260920_v2.json",
+    "knowledge pipeline/classifier_hierarchical",
+    "knowledge pipeline/classifier_modernbert_p5final",
+    "knowledge pipeline/maxwell.db",
+    "knowledge pipeline/maxwell.db.bak_20260929_231825",
+    "knowledge pipeline/maxwell.db.bak_20260929_232916",
+    "knowledge pipeline/stage1_chunk/latest",
+    "knowledge pipeline/stage1_chunk/latest/checkpoint.jsonl",
+    "knowledge pipeline/stage1_chunk/rechunk-v4-20260929",
+    "knowledge pipeline/stage1_chunk/t11",
+    "knowledge pipeline/stage1_chunk/t11/checkpoint.jsonl",
+    "knowledge pipeline/stage2_extract/t11",
+    "knowledge pipeline/stage4_merge/t11",
+    "knowledge pipeline/stage5_verify/t11",
+    "knowledge pipeline/stage6_commit/t11"
+  ],
+  "items": [
+    {
+      "source": "knowledge pipeline/classifier_depth",
+      "dest": "archive/bloat_20260929/knowledge pipeline/classifier_depth",
+      "size": "571.9 MB"
+    },
+    {
+      "source": "knowledge pipeline/classifier_depth_clean",
+      "dest": "archive/bloat_20260929/knowledge pipeline/classifier_depth_clean",
+      "size": "571.9 MB"
+    },
+    {
+      "source": "knowledge pipeline/classifier_depth_cleanC",
+      "dest": "archive/bloat_20260929/knowledge pipeline/classifier_depth_cleanC",
+      "size": "571.9 MB"
+    },
+    {
+      "source": "knowledge pipeline/classifier_depth_core",
+      "dest": "archive/bloat_20260929/knowledge pipeline/classifier_depth_core",
+      "size": "571.9 MB"
+    },
+    {
+      "source": "knowledge pipeline/classifier_depth_silver",
+      "dest": "archive/bloat_20260929/knowledge pipeline/classifier_depth_silver",
+      "size": "571.9 MB"
+    },
+    {
+      "source": "knowledge pipeline/classifier_depth_silverC",
+      "dest": "archive/bloat_20260929/knowledge pipeline/classifier_depth_silverC",
+      "size": "571.9 MB"
+    },
+    {
+      "source": "knowledge pipeline/classifier_modernbert",
+      "dest": "archive/bloat_20260929/knowledge pipeline/classifier_modernbert",
+      "size": "572.3 MB"
+    },
+    {
+      "source": "knowledge pipeline/classifier_modernbert_p4",
+      "dest": "archive/bloat_20260929/knowledge pipeline/classifier_modernbert_p4",
+      "size": "572.3 MB"
+    },
+    {
+      "source": "knowledge pipeline/classifier_modernbert_p4_clean",
+      "dest": "archive/bloat_20260929/knowledge pipeline/classifier_modernbert_p4_clean",
+      "size": "572.3 MB"
+    },
+    {
+      "source": "knowledge pipeline/stage1_chunk/rechunk-20260929",
+      "dest": "archive/bloat_20260929/knowledge pipeline/stage1_chunk/rechunk-20260929",
+      "size": "708.4 MB"
+    },
+    {
+      "source": "knowledge pipeline/stage1_chunk/t11/checkpoint.jsonl.prefilter_backup",
+      "dest": "archive/bloat_20260929/knowledge pipeline/stage1_chunk/t11/checkpoint.jsonl.prefilter_backup",
+      "size": "708.4 MB"
+    },
+    {
+      "source": "knowledge pipeline/stage1_chunk/latest/checkpoint.jsonl.prefilter_backup",
+      "dest": "archive/bloat_20260929/knowledge pipeline/stage1_chunk/latest/checkpoint.jsonl.prefilter_backup",
+      "size": "732.1 MB"
+    },
+    {
+      "source": "knowledge pipeline/maxwell.db.bak_20260923_133729_pre_s6_recommit",
+      "dest": "archive/bloat_20260929/knowledge pipeline/maxwell.db.bak_20260923_133729_pre_s6_recommit",
+      "size": "129.3 MB"
+    },
+    {
+      "source": "knowledge pipeline/maxwell.db.bak_20260923_133729_pre_s6_recommit-shm",
+      "dest": "archive/bloat_20260929/knowledge pipeline/maxwell.db.bak_20260923_133729_pre_s6_recommit-shm",
+      "size": "32.0 KB"
+    },
+    {
+      "source": "knowledge pipeline/maxwell.db.bak_20260923_133729_pre_s6_recommit-wal",
+      "dest": "archive/bloat_20260929/knowledge pipeline/maxwell.db.bak_20260923_133729_pre_s6_recommit-wal",
+      "size": "0.0 B"
+    },
+    {
+      "source": "knowledge pipeline/maxwell.db.bak_20260923_164120",
+      "dest": "archive/bloat_20260929/knowledge pipeline/maxwell.db.bak_20260923_164120",
+      "size": "149.4 MB"
+    },
+    {
+      "source": "knowledge pipeline/maxwell.db.bak_20260923_164120-shm",
+      "dest": "archive/bloat_20260929/knowledge pipeline/maxwell.db.bak_20260923_164120-shm",
+      "size": "32.0 KB"
+    },
+    {
+      "source": "knowledge pipeline/maxwell.db.bak_20260923_164120-wal",
+      "dest": "archive/bloat_20260929/knowledge pipeline/maxwell.db.bak_20260923_164120-wal",
+      "size": "0.0 B"
+    },
+    {
+      "source": "knowledge pipeline/maxwell.db.bak_20260923_170702",
+      "dest": "archive/bloat_20260929/knowledge pipeline/maxwell.db.bak_20260923_170702",
+      "size": "149.4 MB"
+    },
+    {
+      "source": "knowledge pipeline/maxwell.db.bak_20260923_170702-shm",
+      "dest": "archive/bloat_20260929/knowledge pipeline/maxwell.db.bak_20260923_170702-shm",
+      "size": "32.0 KB"
+    },
+    {
+      "source": "knowledge pipeline/maxwell.db.bak_20260923_170702-wal",
+      "dest": "archive/bloat_20260929/knowledge pipeline/maxwell.db.bak_20260923_170702-wal",
+      "size": "0.0 B"
+    },
+    {
+      "source": "knowledge pipeline/maxwell.db.bak_20260926_204728",
+      "dest": "archive/bloat_20260929/knowledge pipeline/maxwell.db.bak_20260926_204728",
+      "size": "149.4 MB"
+    },
+    {
+      "source": "knowledge pipeline/maxwell.db.bak_20260926_204728-shm",
+      "dest": "archive/bloat_20260929/knowledge pipeline/maxwell.db.bak_20260926_204728-shm",
+      "size": "32.0 KB"
+    },
+    {
+      "source": "knowledge pipeline/maxwell.db.bak_20260926_204728-wal",
+      "dest": "archive/bloat_20260929/knowledge pipeline/maxwell.db.bak_20260926_204728-wal",
+      "size": "0.0 B"
+    },
+    {
+      "source": "knowledge pipeline/maxwell.db.bak_20260926_225819",
+      "dest": "archive/bloat_20260929/knowledge pipeline/maxwell.db.bak_20260926_225819",
+      "size": "149.4 MB"
+    },
+    {
+      "source": "knowledge pipeline/maxwell.db.bak_20260926_225819-shm",
+      "dest": "archive/bloat_20260929/knowledge pipeline/maxwell.db.bak_20260926_225819-shm",
+      "size": "32.0 KB"
+    },
+    {
+      "source": "knowledge pipeline/maxwell.db.bak_20260926_225819-wal",
+      "dest": "archive/bloat_20260929/knowledge pipeline/maxwell.db.bak_20260926_225819-wal",
+      "size": "0.0 B"
+    },
+    {
+      "source": "knowledge pipeline/maxwell.db.bak_20260926_230904",
+      "dest": "archive/bloat_20260929/knowledge pipeline/maxwell.db.bak_20260926_230904",
+      "size": "149.4 MB"
+    },
+    {
+      "source": "knowledge pipeline/maxwell.db.bak_20260926_230904-shm",
+      "dest": "archive/bloat_20260929/knowledge pipeline/maxwell.db.bak_20260926_230904-shm",
+      "size": "32.0 KB"
+    },
+    {
+      "source": "knowledge pipeline/maxwell.db.bak_20260926_230904-wal",
+      "dest": "archive/bloat_20260929/knowledge pipeline/maxwell.db.bak_20260926_230904-wal",
+      "size": "0.0 B"
+    },
+    {
+      "source": "knowledge pipeline/maxwell.db.bak_20260929_224422",
+      "dest": "archive/bloat_20260929/knowledge pipeline/maxwell.db.bak_20260929_224422",
+      "size": "149.4 MB"
+    },
+    {
+      "source": "knowledge pipeline/maxwell.db.bak_20260929_224422-shm",
+      "dest": "archive/bloat_20260929/knowledge pipeline/maxwell.db.bak_20260929_224422-shm",
+      "size": "32.0 KB"
+    },
+    {
+      "source": "knowledge pipeline/maxwell.db.bak_20260929_224422-wal",
+      "dest": "archive/bloat_20260929/knowledge pipeline/maxwell.db.bak_20260929_224422-wal",
+      "size": "0.0 B"
+    },
+    {
+      "source": "knowledge pipeline/maxwell.db.bak_20260929_225737",
+      "dest": "archive/bloat_20260929/knowledge pipeline/maxwell.db.bak_20260929_225737",
+      "size": "149.4 MB"
+    },
+    {
+      "source": "knowledge pipeline/maxwell.db.bak_20260929_225737-shm",
+      "dest": "archive/bloat_20260929/knowledge pipeline/maxwell.db.bak_20260929_225737-shm",
+      "size": "32.0 KB"
+    },
+    {
+      "source": "knowledge pipeline/maxwell.db.bak_20260929_225737-wal",
+      "dest": "archive/bloat_20260929/knowledge pipeline/maxwell.db.bak_20260929_225737-wal",
+      "size": "0.0 B"
+    },
+    {
+      "source": "knowledge pipeline/maxwell.db.bak_20260929_230650",
+      "dest": "archive/bloat_20260929/knowledge pipeline/maxwell.db.bak_20260929_230650",
+      "size": "149.4 MB"
+    },
+    {
+      "source": "knowledge pipeline/maxwell.db.bak_20260929_230650-shm",
+      "dest": "archive/bloat_20260929/knowledge pipeline/maxwell.db.bak_20260929_230650-shm",
+      "size": "32.0 KB"
+    },
+    {
+      "source": "knowledge pipeline/maxwell.db.bak_20260929_230650-wal",
+      "dest": "archive/bloat_20260929/knowledge pipeline/maxwell.db.bak_20260929_230650-wal",
+      "size": "0.0 B"
+    },
+    {
+      "source": "knowledge pipeline/maxwell.db.pre_d354_20260923_164133",
+      "dest": "archive/bloat_20260929/knowledge pipeline/maxwell.db.pre_d354_20260923_164133",
+      "size": "149.4 MB"
+    },
+    {
+      "source": "knowledge pipeline/maxwell.db.pre_e2e_20260902_233129",
+      "dest": "archive/bloat_20260929/knowledge pipeline/maxwell.db.pre_e2e_20260902_233129",
+      "size": "127.4 MB"
+    },
+    {
+      "source": "knowledge pipeline/maxwell.db.pre_e2e_20260903_105816",
+      "dest": "archive/bloat_20260929/knowledge pipeline/maxwell.db.pre_e2e_20260903_105816",
+      "size": "159.8 MB"
+    },
+    {
+      "source": "knowledge pipeline/checkpoints/stage1_chunk_full.jsonl",
+      "dest": "archive/bloat_20260929/knowledge pipeline/checkpoints/stage1_chunk_full.jsonl",
+      "size": "101.9 MB"
+    },
+    {
+      "source": "knowledge pipeline/checkpoints/stage1_filtered.jsonl",
+      "dest": "archive/bloat_20260929/knowledge pipeline/checkpoints/stage1_filtered.jsonl",
+      "size": "51.6 MB"
+    },
+    {
+      "source": "knowledge pipeline/checkpoints/stage1_nuke.jsonl",
+      "dest": "archive/bloat_20260929/knowledge pipeline/checkpoints/stage1_nuke.jsonl",
+      "size": "16.4 MB"
+    },
+    {
+      "source": "knowledge pipeline/checkpoints/stage1_tight.jsonl",
+      "dest": "archive/bloat_20260929/knowledge pipeline/checkpoints/stage1_tight.jsonl",
+      "size": "31.1 MB"
+    },
+    {
+      "source": "knowledge pipeline/parquet/fbs_snapshot_20260719_151906.parquet",
+      "dest": "archive/bloat_20260929/knowledge pipeline/parquet/fbs_snapshot_20260719_151906.parquet",
+      "size": "27.4 KB"
+    },
+    {
+      "source": "knowledge pipeline/parquet/fbs_snapshot_20260718_202842.parquet",
+      "dest": "archive/bloat_20260929/knowledge pipeline/parquet/fbs_snapshot_20260718_202842.parquet",
+      "size": "41.1 KB"
+    },
+    {
+      "source": "knowledge pipeline/parquet/fbs_snapshot_20260720_111215.parquet",
+      "dest": "archive/bloat_20260929/knowledge pipeline/parquet/fbs_snapshot_20260720_111215.parquet",
+      "size": "56.0 KB"
+    },
+    {
+      "source": "knowledge pipeline/parquet/fbs_snapshot_20260719_151914.parquet",
+      "dest": "archive/bloat_20260929/knowledge pipeline/parquet/fbs_snapshot_20260719_151914.parquet",
+      "size": "27.4 KB"
+    },
+    {
+      "source": "knowledge pipeline/parquet/fbs_snapshot_20260720_100422.parquet",
+      "dest": "archive/bloat_20260929/knowledge pipeline/parquet/fbs_snapshot_20260720_100422.parquet",
+      "size": "23.7 KB"
+    },
+    {
+      "source": "knowledge pipeline/parquet/fbs_snapshot_20260723_222609.parquet",
+      "dest": "archive/bloat_20260929/knowledge pipeline/parquet/fbs_snapshot_20260723_222609.parquet",
+      "size": "176.0 B"
+    },
+    {
+      "source": "knowledge pipeline/parquet/fbs_snapshot_20260725_231422.parquet",
+      "dest": "archive/bloat_20260929/knowledge pipeline/parquet/fbs_snapshot_20260725_231422.parquet",
+      "size": "40.7 KB"
+    },
+    {
+      "source": "knowledge pipeline/parquet/fbs_snapshot_20260726_184124.parquet",
+      "dest": "archive/bloat_20260929/knowledge pipeline/parquet/fbs_snapshot_20260726_184124.parquet",
+      "size": "70.0 KB"
+    },
+    {
+      "source": "knowledge pipeline/parquet/fbs_snapshot_20260726_184154.parquet",
+      "dest": "archive/bloat_20260929/knowledge pipeline/parquet/fbs_snapshot_20260726_184154.parquet",
+      "size": "70.0 KB"
+    },
+    {
+      "source": "knowledge pipeline/parquet/fbs_snapshot_20260726_184216.parquet",
+      "dest": "archive/bloat_20260929/knowledge pipeline/parquet/fbs_snapshot_20260726_184216.parquet",
+      "size": "70.0 KB"
+    },
+    {
+      "source": "knowledge pipeline/parquet/fbs_snapshot_20260728_103351.parquet",
+      "dest": "archive/bloat_20260929/knowledge pipeline/parquet/fbs_snapshot_20260728_103351.parquet",
+      "size": "50.9 KB"
+    },
+    {
+      "source": "knowledge pipeline/parquet/fbs_snapshot_20260728_110409.parquet",
+      "dest": "archive/bloat_20260929/knowledge pipeline/parquet/fbs_snapshot_20260728_110409.parquet",
+      "size": "51.0 KB"
+    },
+    {
+      "source": "knowledge pipeline/parquet/fbs_snapshot_20260812_231013.parquet",
+      "dest": "archive/bloat_20260929/knowledge pipeline/parquet/fbs_snapshot_20260812_231013.parquet",
+      "size": "43.3 KB"
+    },
+    {
+      "source": "knowledge pipeline/parquet/fbs_snapshot_20260812_231939.parquet",
+      "dest": "archive/bloat_20260929/knowledge pipeline/parquet/fbs_snapshot_20260812_231939.parquet",
+      "size": "43.3 KB"
+    },
+    {
+      "source": "knowledge pipeline/parquet/fbs_snapshot_20260813_094217.parquet",
+      "dest": "archive/bloat_20260929/knowledge pipeline/parquet/fbs_snapshot_20260813_094217.parquet",
+      "size": "415.6 KB"
+    },
+    {
+      "source": "knowledge pipeline/parquet/fbs_snapshot_20260813_101311.parquet",
+      "dest": "archive/bloat_20260929/knowledge pipeline/parquet/fbs_snapshot_20260813_101311.parquet",
+      "size": "416.4 KB"
+    },
+    {
+      "source": "knowledge pipeline/parquet/fbs_snapshot_20260813_153805.parquet",
+      "dest": "archive/bloat_20260929/knowledge pipeline/parquet/fbs_snapshot_20260813_153805.parquet",
+      "size": "416.5 KB"
+    },
+    {
+      "source": "knowledge pipeline/parquet/fbs_snapshot_20260814_021449.parquet",
+      "dest": "archive/bloat_20260929/knowledge pipeline/parquet/fbs_snapshot_20260814_021449.parquet",
+      "size": "3.2 MB"
+    },
+    {
+      "source": "knowledge pipeline/parquet/fbs_snapshot_20260816_183931.parquet",
+      "dest": "archive/bloat_20260929/knowledge pipeline/parquet/fbs_snapshot_20260816_183931.parquet",
+      "size": "4.3 MB"
+    },
+    {
+      "source": "knowledge pipeline/parquet/fbs_snapshot_20260816_184232.parquet",
+      "dest": "archive/bloat_20260929/knowledge pipeline/parquet/fbs_snapshot_20260816_184232.parquet",
+      "size": "4.3 MB"
+    },
+    {
+      "source": "knowledge pipeline/parquet/fbs_snapshot_20260817_192235.parquet",
+      "dest": "archive/bloat_20260929/knowledge pipeline/parquet/fbs_snapshot_20260817_192235.parquet",
+      "size": "4.4 MB"
+    },
+    {
+      "source": "knowledge pipeline/parquet/fbs_snapshot_20260902_151043.parquet",
+      "dest": "archive/bloat_20260929/knowledge pipeline/parquet/fbs_snapshot_20260902_151043.parquet",
+      "size": "40.6 MB"
+    },
+    {
+      "source": "knowledge pipeline/canary_rerun_20260814_163848.log",
+      "dest": "archive/bloat_20260929/knowledge pipeline/canary_rerun_20260814_163848.log",
+      "size": "27.4 KB"
+    },
+    {
+      "source": "knowledge pipeline/canary_rerun_20260814_182508.log",
+      "dest": "archive/bloat_20260929/knowledge pipeline/canary_rerun_20260814_182508.log",
+      "size": "1.4 KB"
+    },
+    {
+      "source": "knowledge pipeline/canary_rerun_20260814_183112.log",
+      "dest": "archive/bloat_20260929/knowledge pipeline/canary_rerun_20260814_183112.log",
+      "size": "1.1 KB"
+    },
+    {
+      "source": "knowledge pipeline/canary_rerun_20260814_183528.log",
+      "dest": "archive/bloat_20260929/knowledge pipeline/canary_rerun_20260814_183528.log",
+      "size": "2.1 KB"
+    },
+    {
+      "source": "knowledge pipeline/canary_rerun_20260814_184715.log",
+      "dest": "archive/bloat_20260929/knowledge pipeline/canary_rerun_20260814_184715.log",
+      "size": "12.2 KB"
+    },
+    {
+      "source": "knowledge pipeline/canary_rerun_20260815_202341.log",
+      "dest": "archive/bloat_20260929/knowledge pipeline/canary_rerun_20260815_202341.log",
+      "size": "32.6 KB"
+    },
+    {
+      "source": "knowledge pipeline/canary_rerun_20260816_125540.log",
+      "dest": "archive/bloat_20260929/knowledge pipeline/canary_rerun_20260816_125540.log",
+      "size": "21.6 KB"
+    },
+    {
+      "source": "knowledge pipeline/canary_rerun_20260817_172136.log",
+      "dest": "archive/bloat_20260929/knowledge pipeline/canary_rerun_20260817_172136.log",
+      "size": "2.8 KB"
+    },
+    {
+      "source": "knowledge pipeline/canary_rerun_20260817_173134.log",
+      "dest": "archive/bloat_20260929/knowledge pipeline/canary_rerun_20260817_173134.log",
+      "size": "1.8 KB"
+    },
+    {
+      "source": "knowledge pipeline/canary_rerun_20260817_173634.log",
+      "dest": "archive/bloat_20260929/knowledge pipeline/canary_rerun_20260817_173634.log",
+      "size": "2.0 KB"
+    },
+    {
+      "source": "knowledge pipeline/canary_rerun_20260817_174111.log",
+      "dest": "archive/bloat_20260929/knowledge pipeline/canary_rerun_20260817_174111.log",
+      "size": "1.3 KB"
+    },
+    {
+      "source": "knowledge pipeline/canary_rerun_20260817_175020.log",
+      "dest": "archive/bloat_20260929/knowledge pipeline/canary_rerun_20260817_175020.log",
+      "size": "1.3 KB"
+    },
+    {
+      "source": "knowledge pipeline/canary_rerun_20260817_175534.log",
+      "dest": "archive/bloat_20260929/knowledge pipeline/canary_rerun_20260817_175534.log",
+      "size": "91.8 KB"
+    },
+    {
+      "source": "knowledge pipeline/e2e_run.log",
+      "dest": "archive/bloat_20260929/knowledge pipeline/e2e_run.log",
+      "size": "1.6 KB"
+    },
+    {
+      "source": "knowledge pipeline/runner_t11_20260817_212404.log",
+      "dest": "archive/bloat_20260929/knowledge pipeline/runner_t11_20260817_212404.log",
+      "size": "214.7 KB"
+    },
+    {
+      "source": "knowledge pipeline/runner_t11_resume_20260817_223330.log",
+      "dest": "archive/bloat_20260929/knowledge pipeline/runner_t11_resume_20260817_223330.log",
+      "size": "15.9 KB"
+    },
+    {
+      "source": "knowledge pipeline/runner_t11_v2_20260817_224628.log",
+      "dest": "archive/bloat_20260929/knowledge pipeline/runner_t11_v2_20260817_224628.log",
+      "size": "138.3 KB"
+    },
+    {
+      "source": "knowledge pipeline/runner_t11_v3.log",
+      "dest": "archive/bloat_20260929/knowledge pipeline/runner_t11_v3.log",
+      "size": "841.3 KB"
+    },
+    {
+      "source": "knowledge pipeline/s2_refix2_20260816_143436.log",
+      "dest": "archive/bloat_20260929/knowledge pipeline/s2_refix2_20260816_143436.log",
+      "size": "1.7 KB"
+    },
+    {
+      "source": "knowledge pipeline/s2_refix3_20260816_143650.log",
+      "dest": "archive/bloat_20260929/knowledge pipeline/s2_refix3_20260816_143650.log",
+      "size": "3.6 KB"
+    },
+    {
+      "source": "knowledge pipeline/s2_refix4_20260816_144528.log",
+      "dest": "archive/bloat_20260929/knowledge pipeline/s2_refix4_20260816_144528.log",
+      "size": "1.4 KB"
+    },
+    {
+      "source": "knowledge pipeline/s2_refix5_20260816_144959.log",
+      "dest": "archive/bloat_20260929/knowledge pipeline/s2_refix5_20260816_144959.log",
+      "size": "19.9 KB"
+    },
+    {
+      "source": "knowledge pipeline/s2_refix_20260816_140818.log",
+      "dest": "archive/bloat_20260929/knowledge pipeline/s2_refix_20260816_140818.log",
+      "size": "7.0 KB"
+    },
+    {
+      "source": "knowledge pipeline/s4_depth_run.log",
+      "dest": "archive/bloat_20260929/knowledge pipeline/s4_depth_run.log",
+      "size": "247.0 B"
+    },
+    {
+      "source": "knowledge pipeline/s4_retry_20260816_183458.log",
+      "dest": "archive/bloat_20260929/knowledge pipeline/s4_retry_20260816_183458.log",
+      "size": "1.9 KB"
+    },
+    {
+      "source": "knowledge pipeline/s4_retry_20260816_183552.log",
+      "dest": "archive/bloat_20260929/knowledge pipeline/s4_retry_20260816_183552.log",
+      "size": "1.8 KB"
+    },
+    {
+      "source": "knowledge pipeline/s4_reval_20260816_210846.log",
+      "dest": "archive/bloat_20260929/knowledge pipeline/s4_reval_20260816_210846.log",
+      "size": "51.9 KB"
+    },
+    {
+      "source": "knowledge pipeline/s4_run_20260816_160627.log",
+      "dest": "archive/bloat_20260929/knowledge pipeline/s4_run_20260816_160627.log",
+      "size": "53.0 KB"
+    },
+    {
+      "source": "knowledge pipeline/s5_run_20260816_183658.log",
+      "dest": "archive/bloat_20260929/knowledge pipeline/s5_run_20260816_183658.log",
+      "size": "18.7 KB"
+    },
+    {
+      "source": "knowledge pipeline/s6_run_20260816_183931.log",
+      "dest": "archive/bloat_20260929/knowledge pipeline/s6_run_20260816_183931.log",
+      "size": "31.8 KB"
+    },
+    {
+      "source": "knowledge pipeline/s6_run_20260816_184136.log",
+      "dest": "archive/bloat_20260929/knowledge pipeline/s6_run_20260816_184136.log",
+      "size": "21.0 KB"
+    },
+    {
+      "source": "governance/backups",
+      "dest": "archive/bloat_20260929/governance/backups",
+      "size": "54.7 MB"
+    },
+    {
+      "source": "governance/joint_vote_production_checkpoint.jsonl",
+      "dest": "archive/bloat_20260929/governance/joint_vote_production_checkpoint.jsonl",
+      "size": "11.7 MB"
+    },
+    {
+      "source": "governance/joint_vote_production_checkpoint.dedup.jsonl",
+      "dest": "archive/bloat_20260929/governance/joint_vote_production_checkpoint.dedup.jsonl",
+      "size": "11.8 MB"
+    },
+    {
+      "source": "governance/joint_vote_checkpoint.jsonl",
+      "dest": "archive/bloat_20260929/governance/joint_vote_checkpoint.jsonl",
+      "size": "269.5 KB"
+    },
+    {
+      "source": "governance/nli_label_audit.checkpoint.jsonl",
+      "dest": "archive/bloat_20260929/governance/nli_label_audit.checkpoint.jsonl",
+      "size": "5.0 MB"
+    },
+    {
+      "source": "governance/depth_vote_checkpoint.jsonl",
+      "dest": "archive/bloat_20260929/governance/depth_vote_checkpoint.jsonl",
+      "size": "1.3 MB"
+    },
+    {
+      "source": "governance/model_eval_checkpoint.jsonl",
+      "dest": "archive/bloat_20260929/governance/model_eval_checkpoint.jsonl",
+      "size": "1.9 MB"
+    },
+    {
+      "source": "governance/model_eval_checkpoint.smoke1.jsonl",
+      "dest": "archive/bloat_20260929/governance/model_eval_checkpoint.smoke1.jsonl",
+      "size": "8.1 KB"
+    },
+    {
+      "source": "governance/s4_review_queue.jsonl",
+      "dest": "archive/bloat_20260929/governance/s4_review_queue.jsonl",
+      "size": "1.0 MB"
+    },
+    {
+      "source": "governance/METRICS.jsonl",
+      "dest": "archive/bloat_20260929/governance/METRICS.jsonl",
+      "size": "445.4 KB"
+    },
+    {
+      "source": "governance/r2_definition_nli_20260920.json",
+      "dest": "archive/bloat_20260929/governance/r2_definition_nli_20260920.json",
+      "size": "12.9 MB"
+    },
+    {
+      "source": "governance/depth_clean_test.yaml",
+      "dest": "archive/bloat_20260929/governance/depth_clean_test.yaml",
+      "size": "214.3 KB"
+    },
+    {
+      "source": "governance/depth_clean_train.yaml",
+      "dest": "archive/bloat_20260929/governance/depth_clean_train.yaml",
+      "size": "848.3 KB"
+    },
+    {
+      "source": "governance/depth_core_test.yaml",
+      "dest": "archive/bloat_20260929/governance/depth_core_test.yaml",
+      "size": "142.2 KB"
+    },
+    {
+      "source": "governance/depth_core_train.yaml",
+      "dest": "archive/bloat_20260929/governance/depth_core_train.yaml",
+      "size": "580.6 KB"
+    },
+    {
+      "source": "governance/depth_review_queue.yaml",
+      "dest": "archive/bloat_20260929/governance/depth_review_queue.yaml",
+      "size": "390.4 KB"
+    },
+    {
+      "source": "governance/depth_silver_train.yaml",
+      "dest": "archive/bloat_20260929/governance/depth_silver_train.yaml",
+      "size": "850.1 KB"
+    },
+    {
+      "source": "governance/depth_silver_twin.yaml",
+      "dest": "archive/bloat_20260929/governance/depth_silver_twin.yaml",
+      "size": "1.0 MB"
+    },
+    {
+      "source": "governance/depth_v2_test.yaml",
+      "dest": "archive/bloat_20260929/governance/depth_v2_test.yaml",
+      "size": "142.3 KB"
+    },
+    {
+      "source": "governance/depth_v2_train.yaml",
+      "dest": "archive/bloat_20260929/governance/depth_v2_train.yaml",
+      "size": "580.7 KB"
+    },
+    {
+      "source": "governance/depth_vote_training_set.yaml",
+      "dest": "archive/bloat_20260929/governance/depth_vote_training_set.yaml",
+      "size": "723.0 KB"
+    }
+  ]
+}

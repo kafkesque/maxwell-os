@@ -45155,3 +45155,40 @@ crashed the server), and this file is now the FIRST measured case of a file UNDE
 hold — the attention limit is not the send limit; (b) `draw_policy.max_draws` is per DIGEST, so "change the bytes"
 is the only exit a caller has, which makes a 3-draw abstention pattern cost a file rewrite it does not need;
 (c) BUG-1264's diff-scoped review is the structural answer and is still OWED as a decision.
+## BUG-1459 (MED, OPEN 2026-11-14) — THE SUPERVISOR'S PER-ATTEMPT LOG IS NAMED BY ATTEMPT NUMBER, SO A FRESH INVOCATION OVERWRITES THE KILLED RUN'S EVIDENCE
+
+MEASURED this session. Lane 1 was launched under `scripts/s2_supervise.py`, the machine logged out at 00:58:49Z, the
+child died with `exit_code -15`, and the supervisor exited with it. On restart, `start_child` opens
+`log_path = ckpt.parent / f"s2_supervisor.attempt{attempt:02d}.log"` with mode `"wb"` and attempt numbering starts at 1
+in every new process — so the second invocation OVERWROTE attempt01.log, which was the ONLY record of the 107 clusters
+the killed run had processed, including the two `exit_code: -15` rows in the heartbeat. The evidence survived only
+because it was copied aside by hand before the restart.
+
+**Why it matters:** the log is the artifact a human reads to decide whether a death was a hang, a refusal or a
+host-level event — and the unique case where it is deleted is the case where something went wrong. The heartbeat JSONL
+is append-only and was unharmed (it carries `attempt`, `pid` and `exit_code` per row), which is what made the recovery
+possible at all.
+
+**Fix (not applied — the lane is live and editing its driver mid-run would make the run's own fingerprint a lie):**
+name the log by INVOCATION (e.g. `s2_supervisor.<run_id>.<UTC start>.log`, with the attempt inside it), or open it in
+append mode with an explicit `=== attempt N at <ts> ===` header. Both keep every attempt readable; `"wb"` on a
+recycled name is the defect. Trigger: the next restart of any supervised lane.
+
+## BUG-1460 (MED, OPEN 2026-11-14) — THE CODE FINGERPRINT IS WRITTEN ONLY AT THE END OF A RUN, SO IT CANNOT PROTECT THE CASE IT EXISTS FOR
+
+MEASURED this session: the killed lane's checkpoint directory held `checkpoint.jsonl`, `.segids` and `.gated_ids` and
+NO `.code_fingerprint` sidecar. `write_stage_code_fingerprint` is called at the FINAL checkpoint
+(`pipeline/stage2_extract.py:1301`), so a checkpoint that is INTERRUPTED — which is the normal state of a 22-hour run
+and the only state in which the resume rail is used — carries no fingerprint at all, and
+`check_stage_code_fingerprint` fails closed only on a MISMATCH. Resume after a code edit therefore proceeds silently
+on drifted code: exactly the defect BUG-614's rail was built to refuse, except in the one window where it is most
+likely.
+
+**Why it was not fixed in this window:** the fix is to write the sidecar at the FIRST checkpoint (and at every beat),
+which changes `stage2_extract.py` — and the lane is live. Editing the driver now would make the fingerprint that the
+run writes at its end describe code the run never executed, which is a worse lie than absence.
+
+**Fix:** write the fingerprint beside the first incremental beat (the same place the first `.segids` write happens),
+and treat a present-but-different sidecar on resume as the refusal it already is. Note the ordering constraint this
+creates for the CURRENT lane: after it finishes, the sidecar it writes at the end will be correct for the code that ran
+only if `stage2_extract.py` is not edited until the lane completes.

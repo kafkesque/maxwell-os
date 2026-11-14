@@ -759,6 +759,59 @@ stage2_supervisor:
   max_restarts: 8            # bounded: a run that dies 8 times is a defect, not bad luck
   restart_delay_seconds: 60  # gap between an unexpected exit and the resume
   heartbeat_log: s2_supervisor.jsonl   # written beside the run's stage2 checkpoint directory
+stage2_advisor:
+  #: OWNER WORD 2026-11-14 (later turn, and it WINS): "I dont want to use paid api, if you use api use then free
+  #: tier cloud api if its faster". So the seat is a FREE rung, and it is the one rung that has EVIDENCE:
+  #: F0_groq_free is PROVEN under D-3434 — score 1.0 vs the local baseline 0.9167 on the same invented fixture,
+  #: median 0.95 s vs 7.15 s, n=12, ifp=6a9160c623b16838, read 2026-11-11. That is "faster AND not worse",
+  #: which is the owner's own condition for admitting a free tier, and it is a MEASUREMENT rather than a brand.
+  #: WHAT THE LICENCE ADMITS AND WHAT IT DOES NOT: a rung is admitted for the KIND OF WORK its cell won, and the
+  #: cell won substep_plan — a bounded, structured-JSON judgement over a small input. This advisor is the same
+  #: shape (a bounded JSON verdict over a numeric window) and the payload is telemetry, so the material gate is
+  #: satisfied; a DEDICATED health-window cell is OWED and named in the handoff rather than claimed here.
+  #: THE ORIGINAL WORD, KEPT BECAUSE IT IS WHY THE SEAT EXISTS: "use deepseek as supervisor, temporarily, until
+  #: S2 is proven seamless" — superseded on COST (no paid API), not on purpose.
+  #: WHY A CLOUD JUDGE IS THE RIGHT SEAT FOR THIS AND NOT A COMPROMISE: the deterministic supervisor
+  #: (`stage2_supervisor`) can only ask questions a threshold can answer — is the checkpoint moving, did the child
+  #: die. It cannot notice that the NULL/skip rate tripled, that 9 of the last 40 clusters were summary-gated, or
+  #: that the failure class changed from transport to schema. Those are the readings that mean "the run is alive and
+  #: producing garbage", and they are exactly what the owner is asking to be watched. A LOCAL judge cannot take this
+  #: seat YET: BUG-1181 (MEASURED — an unload/load of ANY resident model stops the scheduler every resident shares)
+  #: means loading a second model beside a live lane stalls the lane it is supervising, which is a supervisor that
+  #: causes the defect it reports. The cloud judge touches no local compute, so it costs the lane ZERO decode cycles.
+  #: WHAT LEAVES THE BOX, DECLARED (C3, C22): counters, rates, byte counts and error CLASS NAMES — never corpus text,
+  #: never a book title, never a definition. The payload builder cannot emit a string longer than `max_label_chars`,
+  #: and a test holds it to that (scripts/s2_advisor.py#build_payload is pure and `--dry-run` prints the exact bytes).
+  #: WHAT IT MAY NOT DO: kill, restart or reconfigure the run. Its verdict is ADVISORY (exit 1 = ALARM so a wrapper
+  #: can surface it), because a cloud call is not reproducible (escalation_policy#determinism_conflict: thinking mode
+  #: ignores temperature) and an unreproducible judgement must never own an irreversible act.
+  enabled: true
+  provider: groq                    # F0_groq_free — the only rung with a PROVEN superiority cell (D-3434)
+  model: openai/gpt-oss-20b         # the model the cell was won with; a different id would be a different subject
+  endpoint: https://api.groq.com/openai/v1/chat/completions
+  #: BUG-1175 (MEASURED two-sided 2026-11-01): Groq's edge answers `403 error code: 1010` to a request with NO
+  #: User-Agent and 200 to the SAME request WITH one. Declared here so the header cannot be forgotten in code (C12).
+  user_agent: 'maxwell-s2-advisor/1 (+local pipeline)'
+  cadence_seconds: 1800             # one judgement per 30 min: MEASURED cost of a call is ~$0.0002, so cadence is set by SIGNAL, not price
+  max_calls_per_run: 48             # a 24 h lane gets 48 judgements and then the advisor REFUSES (a bounded seat, never an open tap)
+  #: MEASURED 2026-11-14, first live call: at max_tokens 400 the judge answered HTTP 400 `json_validate_failed` —
+  #: "max completion tokens reached before generating a valid document". gpt-oss-20b is a REASONING model and it
+  #: spends the budget thinking BEFORE it emits JSON, so a budget sized to the OUTPUT truncates the verdict. This is
+  #: BUG-1358's exact mechanism one layer out (the same un-suppressed reasoning that costs S2 wall-clock), and the
+  #: same two knobs answer it: a low reasoning effort, and a budget sized to the DELIBERATION rather than to the answer.
+  max_tokens: 900
+  reasoning_effort: low             # Groq's own control for gpt-oss; a numeric health judgement does not need a chain of thought
+  window_polls: 20                  # heartbeat rows summarised per judgement (20 x 30 s = the last 10 minutes)
+  min_progress_for_verdict: 5       # below 5 clusters since the last judgement the advisor answers PROGRESS_ONLY
+  max_label_chars: 40               # the longest string the payload may carry (a count or an error class, never text)
+  request_timeout_seconds: 90
+  journal: s2_advisor.jsonl         # append-only, beside the run's stage2 checkpoint directory
+  heartbeat_log: s2_supervisor.jsonl   # the supervisor's file, named HERE so the advisor reads a declared key (C12)
+  secret_store:
+    service: goose                  # the ONE declared credential store (escalation_policy#spend_instrument.secret_store)
+    account: secrets
+    field: GROQ_API_KEY
+  read_timeout_seconds: 12          # BUG-1351: the reveal is GUI-gated on this host; the leg is BOUNDED, never hanging
 stage2_singletons:
   #: BUG-1453 (2026-11-13): the singleton checkpoint carried no code fingerprint, so an edit to the singleton
   #: builder was invisible to resume while the convergent leg refused on exactly that change. Same mechanism,

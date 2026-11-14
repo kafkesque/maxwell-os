@@ -2,8 +2,8 @@
   "schema_version": "1.2",
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
-  "total_ids": 1301,
-  "open_n": 324,
+  "total_ids": 1303,
+  "open_n": 326,
   "closed_n": 975,
   "held_n": 2,
   "c15_threshold": 5,
@@ -3363,6 +3363,24 @@
         "pipeline/io_guard.py",
         "pipeline/stage2_engine.py",
         "pipeline/stage2_extract.py"
+      ]
+    },
+    {
+      "id": "BUG-1459",
+      "title": "(MED, OPEN 2026-11-14) \u2014 THE SUPERVISOR'S PER-ATTEMPT LOG IS NAMED BY ATTEMPT NUMBER, SO A FRESH INVOCATION OVERWRITES THE KILLED RUN'S",
+      "events": 1,
+      "artifacts": [
+        "scripts/s2_supervise.py"
+      ]
+    },
+    {
+      "id": "BUG-1460",
+      "title": "(MED, OPEN 2026-11-14) \u2014 THE CODE FINGERPRINT IS WRITTEN ONLY AT THE END OF A RUN, SO IT CANNOT PROTECT THE CASE IT EXISTS FOR",
+      "events": 1,
+      "artifacts": [
+        "checkpoint.jsonl",
+        "pipeline/stage2_extract.py",
+        "stage2_extract.py"
       ]
     }
   ],

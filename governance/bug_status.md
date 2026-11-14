@@ -2,7 +2,7 @@
 
 Re-derive with `python3 scripts/bug_status.py` (source: `governance/buglog.md`).
 
-**324 open** / 975 closed / 2 held of 1301 ids.
+**326 open** / 975 closed / 2 held of 1303 ids.
 C15 append-to-handoffs required: **True** (threshold 5).
 
 **DIVERGENT 0** open id(s) whose OWN last paragraph claims a
@@ -335,6 +335,8 @@ closure that no header event records (BUG-481). They stay counted OPEN - the hea
 | BUG-1447 | (MED, OPEN 2026-11-13) — THE POINTER FLIP HAS FOUR SITES, NOT ONE, AND TWO OF THEM ARE STALE HARDCODES: the serving-layer canonical run, | 1 |
 | BUG-1455 | (MED, OPEN 2026-11-14) — S2's FAILED-CLUSTER GATE IS PER-ATTEMPT, SO A RESUME DILUTES IT | 1 |
 | BUG-1458 | (MED, OPEN 2026-11-14) — ONE FILE'S R5 HISTORY SHOWS THE INSTRUMENT ABSTAINING, THEN REJECTING, ON CLAIMS ITS OWN CLAUSE REFUSES | 1 |
+| BUG-1459 | (MED, OPEN 2026-11-14) — THE SUPERVISOR'S PER-ATTEMPT LOG IS NAMED BY ATTEMPT NUMBER, SO A FRESH INVOCATION OVERWRITES THE KILLED RUN'S | 1 |
+| BUG-1460 | (MED, OPEN 2026-11-14) — THE CODE FINGERPRINT IS WRITTEN ONLY AT THE END OF A RUN, SO IT CANNOT PROTECT THE CASE IT EXISTS FOR | 1 |
 
 **HELD 2** id(s) the owner has DECIDED not to work now. They are
 not repaired and not hidden: they leave `open` so the burndown means what it says, and they

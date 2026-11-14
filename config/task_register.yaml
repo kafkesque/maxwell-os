@@ -5107,3 +5107,27 @@ tasks:
   - T-198
   - T-379
   - BUG-992
+- id: T-386
+  priority: SHOULD
+  state: open
+  mover: pipeline
+  title: A SECOND R5 SEAT THAT CAN BE VETTED, NOT SWAPPED - the door is the bottleneck and a temporary reviewer substitution is architecturally impossible without invalidating the journal
+  why: 'The owner asked twice whether a capable hosted model could serve as reviewer and as implementer while the lane holds the engine. The implementation half is cheap and lawful for anything that moves
+    no source text. The REVIEW half is not a policy question, it is a structural one: scripts/check_r5_verdicts.py matches draws on the SINGLE string config/r5_review_gate.yaml#tiers.deep.reviewer, and
+    governance/r5_reviews.jsonl records that name on every row. Overwriting the seat with a cloud model therefore does not add capacity - it invalidates every existing verdict for every file at once, which
+    is a door that closes rather than opens. The lawful shape is a DECLARED ALTERNATE seat that the rail accepts beside the incumbent, with its own measured ceilings, so a hosted model can be vetted on
+    the same fixture that vetted gpt-oss-20b and promoted only if it clears them. That is the difference between a temporary substitution and a governed second seat, and it is worth building because the
+    review queue is what freezes every deep-tier change while a lane runs.'
+  evidence: 'MEASURED 2026-11-14: config/r5_review_gate.yaml#tiers.deep.reviewer is ONE value (gpt-oss-20b-MXFP4-Q8); governance/r5_reviews.jsonl carries that reviewer name on every row (19 rows for scripts/check_r5_verdicts.py
+    alone, each keyed on a digest); the two declared ceilings the seat must clear already exist and were fitted to a 24-item fixture (false_approve_ceiling 0.10, false_reject_ceiling 0.25, tools/model_eval_suite.py
+    reviewing_verdict_gate, n=48 = 24 items x 2 runs). The fixture items are SOURCE CODE (tools/r5_fixture_items/*.json), so vetting a hosted model against them moves no book text and is compatible with
+    C3. Engine ledger (~/.omlx/usage.sqlite3) shows the reviewer was loaded under the live lane twice on 2026-11-14 (BUG-1181 amendment) - a second seat would remove the reason to do that.'
+  gate: 'NO SEAT WITHOUT A FIXTURE PASS. A candidate is admissible only if it clears false_approve <= 0.10 AND false_reject <= 0.25 on the existing 24-item fixture at the declared deep budget (max_tokens
+    4000), in the same sitting, with rows written to governance/r5_reviews.jsonl carrying the candidate''s OWN reviewer name so no row is ever ambiguous (D-3273). Family rule first (R5): the candidate must
+    not be the generator''s family (Qwen), so Qwen-family hosted models are excluded from the review seat. Order of work: (1) declare the alternate seat in config + a rail that accepts either, (2) vet two
+    candidates, (3) adopt the one that clears, (4) never overwrite the incumbent''s name. Until (1) lands, NO cloud reviewer may be used, however capable - a verdict the rail cannot match is not a verdict.'
+  source:
+  - BUG-1181
+  - BUG-1199
+  - T-198
+  - D-3168

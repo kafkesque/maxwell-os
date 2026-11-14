@@ -1,13 +1,16 @@
 #!/usr/bin/env python3
-"""Render the 40 annotator bundles as READY-TO-PASTE files.
+"""Render the 40 annotator bundles as PLAIN-TEXT files that attach to any chat UI.
 
-WHY THIS EXISTS: the master prompt was a TEMPLATE. Its BUNDLE block read `<CLUSTER_ID>` and
-`<PASSAGE BLOCK>`, so a model asked to annotate it correctly replied that there was nothing to
-annotate, and a second model refused on C3 grounds. Both responses were right; the file was wrong.
-A prompt that has to be assembled by hand is an instruction a model cannot follow.
+WHY THIS REPLACES THE .md VERSION: the .md bundles could not be attached to Claude / ChatGPT / Kimi,
+and the owner's workflow is "attach the file, ask the model". A deliverable that cannot be uploaded is
+not a deliverable. Plain .txt attaches everywhere, needs no preview, and survives copy-paste.
 
-WHAT IT EMITS: one self-contained markdown file per bundle, carrying the full rules AND the real
-passages at the frame's declared read depth, so the whole file can be copied and pasted unedited.
+TWO OUTPUTS, because both are needed:
+  annotator_bundles_txt/ALL_40_BUNDLES.txt   - attach ONCE, get all 40 answers
+  annotator_bundles_txt/bundle_NN_<id>.txt   - one bundle, for a retry or a second opinion
+
+Every file is self-contained: the task, the six rules, the output format, and the real passages. Nothing
+to assemble by hand.
 """
 from __future__ import annotations
 
@@ -27,29 +30,61 @@ def _repo_root(start: Path) -> Path:
 
 REPO = _repo_root(REPO_START)
 PACKET = REPO / "governance/evidence/T383_ANNOTATION_PACKET_20261114.jsonl"
-OUTDIR = REPO / "governance/evidence/annotator_bundles"
+OUTDIR = REPO / "governance/evidence/annotator_bundles_txt"
 BIG_BAND_READ = 10
 TEXT_CAP = 4000
 
-RULES = """You are an expert analyst building an **answer key**. Your output will be used to measure a separate extraction system, so accuracy matters more than completeness: a wrong principle is worse than a missing one.
+TASK = """TASK AND INSTRUCTIONS - read all of this file before answering.
 
-Read the PASSAGES at the end of this message. Write down the principles those passages actually teach — the general, transferable claims an experienced practitioner would take away and reuse. For each principle, quote the exact sentence(s) from the passages that state or support it.
+You are an expert analyst building an answer key. Your output will measure a separate extraction
+system, so accuracy matters more than completeness: a wrong principle is worse than a missing one.
 
-SIX RULES:
+Each BUNDLE below contains passages from one or more books. For each bundle, write down the principles
+those passages actually teach - the general, transferable claims an experienced practitioner would take
+away and reuse - and quote the exact sentence(s) that state or support each one.
 
-1. GROUND EVERY PRINCIPLE IN A VERBATIM QUOTE. The `quote` field must be copied character-for-character from the passages, 10-40 words, no paraphrasing, no combining two passages. If you cannot quote it, you did not find it: drop the principle. A machine will check every quote against the source text and count a miss as a fabrication.
-2. A PRINCIPLE IS GENERAL, NOT A FACT. "Hannibal crossed the Alps in 218 BC" is a fact. "A smaller force can beat a larger one by making the larger one's own momentum the trap" is a principle. Exclude dates, names, statistics, plot, definitions of jargon, and any description of what a document is ABOUT rather than what it teaches.
-3. NO ABSTRACTION INFLATION. Do not widen a specific observation into a universal law. Keep the scope the passage claims.
-4. NONE IS VALID AND EXPECTED. If the passages are front matter, a table of contents, references, boilerplate, or prose with no transferable claim, return "principles": [] and "none": true. Guessing corrupts the measurement.
-5. NO CROSS-PASSAGE SYNTHESIS. Write principles per passage, then remove duplicates. Do not invent a grand principle that no single passage states.
-6. OUTPUT JSON ONLY. No preface, no commentary, no markdown fences. Exactly this shape:
+SIX RULES
 
-{"cluster_id":"<the id given below>","none":false,"principles":[{"name":"short label, 2-6 words","claim":"one sentence stating the principle","quote":"verbatim sentence(s) copied from the passages","passage_index":1}]}
+1. GROUND EVERY PRINCIPLE IN A VERBATIM QUOTE. The "quote" value must be copied character-for-character
+   from the passages of THAT bundle, 10-40 words, no paraphrasing, no combining two passages. If you
+   cannot quote it, you did not find it: drop the principle. A machine checks every quote against the
+   source text and counts a miss as a fabrication.
 
-CALIBRATION:
-- REJECT (fact): {"name":"Cannae","claim":"Hannibal won at Cannae in 216 BC","quote":"..."}
-- ACCEPT (principle): {"name":"Design over decision","claim":"A strategist often constructs a novel response rather than choosing among given options, so strategy work resembles design more than selection.","quote":"many effective strategies are more designs than decisions","passage_index":2}
-- ACCEPT (nothing to extract): {"cluster_id":"...","none":true,"principles":[]}
+2. A PRINCIPLE IS GENERAL, NOT A FACT. "Hannibal crossed the Alps in 218 BC" is a fact. "A smaller
+   force can beat a larger one by making the larger one's own momentum the trap" is a principle.
+   Exclude dates, names, statistics, plot, definitions of jargon, and any description of what a
+   document is ABOUT rather than what it teaches.
+
+3. NO ABSTRACTION INFLATION. Do not widen a specific observation into a universal law. Keep the scope
+   the passage claims.
+
+4. "NONE" IS VALID AND EXPECTED. If a bundle is front matter, a table of contents, references,
+   boilerplate, or prose with no transferable claim, return "principles": [] and "none": true.
+   Guessing corrupts the measurement.
+
+5. NO CROSS-PASSAGE SYNTHESIS. Write principles per passage, then remove duplicates. Do not invent a
+   grand principle that no single passage states.
+
+6. OUTPUT FORMAT - JSON ONLY, ONE OBJECT PER BUNDLE, ONE OBJECT PER LINE. No preface, no commentary,
+   no markdown fences, no blank lines inside an object. Exactly this shape:
+
+{"cluster_id":"<the id printed above the bundle>","none":false,"principles":[{"name":"short label, 2-6 words","claim":"one sentence stating the principle","quote":"verbatim sentence(s) copied from the passages","passage_index":1}]}
+
+CALIBRATION EXAMPLES (illustrations, not from these books)
+
+  REJECT, it is a fact:
+  {"name":"Cannae","claim":"Hannibal won at Cannae in 216 BC","quote":"..."}
+
+  ACCEPT, it is a principle:
+  {"name":"Design over decision","claim":"A strategist often constructs a novel response rather than
+  choosing among given options, so strategy work resembles design more than selection.",
+  "quote":"many effective strategies are more designs than decisions","passage_index":2}
+
+  ACCEPT, there is nothing to extract:
+  {"cluster_id":"cluster_00000","none":true,"principles":[]}
+
+IF YOU RUN OUT OF ROOM: finish the bundle you are on, then stop and write one final line:
+STOPPED_AFTER: <cluster_id>. Do not start a bundle you cannot finish.
 """
 
 
@@ -79,59 +114,41 @@ def flat(text: str) -> str:
     return body
 
 
-def render(i: int, total: int, row: dict) -> str:
-    """One bundle file: a header a human reads once, the rules, then the real passages."""
+def bundle_block(i: int, total: int, row: dict) -> str:
+    """One bundle: a delimiter, the id the model must echo, then the passages."""
     segs = choose_segments(row)
-    band = row.get("band")
-    head = [
-        f"# BUNDLE {i:02d} / {total} — `{row['cluster_id']}`  (band {band})",
+    lines = [
         "",
-        "**How to use this file: copy everything below the line and paste it into the model. Change nothing.**",
-        "Do not paste this header. The model will answer with JSON; save that JSON as",
-        f"`out/{row['cluster_id']}.json`.",
-        "",
-        f"{'**DO THIS ONE FIRST** — band 2 is the highest-value band.' if band == '2' else 'Higher band: more passages to read, so these can wait.'}",
-        "",
-        "---",
-        "",
-        RULES,
-        "",
-        "---",
-        "",
-        "PASSAGES",
-        "",
-        f"cluster_id: {row['cluster_id']}",
-        f"band: {band}",
-        f"number of passages below: {len(segs)}",
+        "=" * 78,
+        f"BUNDLE {i} OF {total}    cluster_id: {row['cluster_id']}    band: {row.get('band')}"
+        f"    passages: {len(segs)}",
+        "=" * 78,
+        f"cluster_id to echo in your JSON: {row['cluster_id']}",
         "",
     ]
-    body = []
     for j, seg in enumerate(segs, 1):
         book = str(seg.get("source_book") or "unknown source")
-        section = str(seg.get("section") or "").strip()
-        body += [f"[PASSAGE {j}] source: {book}" + (f"  |  section: {section}" if section else ""), flat(seg.get("text", "")), ""]
-    tail = [
-        "---",
-        "",
-        "Return ONLY the JSON object described in rule 6. Nothing else.",
-    ]
-    return "\n".join(head + body + tail)
+        lines += [f"--- PASSAGE {j} --- source: {book}", flat(seg.get("text", "")), ""]
+    return "\n".join(lines)
 
 
 def main() -> None:
-    """Render all bundles and report the file list."""
+    """Write the combined file and one file per bundle, then report sizes."""
     rows = read_packet(PACKET)
     OUTDIR.mkdir(parents=True, exist_ok=True)
+    parts = [TASK]
     for i, row in enumerate(rows, 1):
-        band = row.get("band")
-        name = f"row_{i:02d}_{row['cluster_id']}.md"
-        path = OUTDIR / name
-        path.write_text(render(i, len(rows), row), encoding="utf-8")
-    sizes = sorted(p.stat().st_size for p in OUTDIR.glob("*.md"))
-    print(f"wrote {len(rows)} bundle files to {OUTDIR.relative_to(REPO)}")
-    print(f"smallest {sizes[0]} bytes | median {sizes[len(sizes)//2]} | largest {sizes[-1]}")
-    band2 = [r for r in rows if r.get("band") == "2"]
-    print(f"band-2 bundles (do these first): {len(band2)}")
+        block = bundle_block(i, len(rows), row)
+        parts.append(block)
+        single = TASK + block + f"\n\nReturn the JSON object for BUNDLE {i} only.\n"
+        (OUTDIR / f"bundle_{i:02d}_{row['cluster_id']}.txt").write_text(single, encoding="utf-8")
+    combined = "\n".join(parts) + "\n\nEND OF FILE. Return one JSON object per bundle, one per line.\n"
+    (OUTDIR / "ALL_40_BUNDLES.txt").write_text(combined, encoding="utf-8")
+    total_chars = sum(len(flat(s.get("text", ""))) for r in rows for s in choose_segments(r))
+    print(f"wrote {len(rows)} bundle .txt files + ALL_40_BUNDLES.txt to {OUTDIR.relative_to(REPO)}")
+    print(f"combined file: {(OUTDIR / 'ALL_40_BUNDLES.txt').stat().st_size:,} bytes "
+          f"(~{(OUTDIR / 'ALL_40_BUNDLES.txt').stat().st_size // 4:,} tokens)")
+    print(f"passage text shown: {total_chars:,} chars; bundles: {len(rows)}")
 
 
 if __name__ == "__main__":

@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1564 decisions (census stamp 10b374022306aff5, 2026-11-12) · 1305 bugs (328 open / 975 closed / 2 held; highest OPEN = BUG-1462) · 76 open tasks (MUST 13 / SHOULD 57 / WORTH 6; OWNER-moved 0, pipeline-moved 76; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1564 decisions (census stamp 10b374022306aff5, 2026-11-12) · 1305 bugs (327 open / 976 closed / 2 held; highest OPEN = BUG-1462) · 76 open tasks (MUST 13 / SHOULD 57 / WORTH 6; OWNER-moved 0, pipeline-moved 76; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1564 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 828 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1564, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 328 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 14 · 🟧 HIGH 82 · 🟨 MED 183 · 🟩 LOW 49 · UNLABELLED 0 (BUG-757) of 328 open.
+> Open BUGS by severity (population = the census's 327 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 14 · 🟧 HIGH 82 · 🟨 MED 182 · 🟩 LOW 49 · UNLABELLED 0 (BUG-757) of 327 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -102,7 +102,6 @@
 | BUG-228 | 2026-09-08 | **Dead/aspirational schema fields — 0 code references.** `parent_pt_id` (process_instance's tether to a template), `promoted_to_type`/`promoted_to_id`/`parent_fb_ids` (growth_edge promotion), MCP `annotations` (`readOnlyHint`/`destructiveHint`/`idempotentHint`), `consulted_fbs`/`template_source` — all declared in `content_types.yaml`, all 0 refs in `pipeline/`+`scripts/`. Consequence: `process_instance` is indistinguishable from an unlinked anecdote; `growth_edge` is a dead-end bucket with a staging-area description; MCP-promotion aspiration is unbacked. False affordances for future retrieval code. Fix = prune or ship; backfill `parent_pt_id` when a PT exists (§1.3.2 of the adjudication doc). |
 | BUG-224 | 2026-09-05 | OMLX server wedges under sustained load on Qwen3.8-27B: large-output calls (>~1200 tokens) hang BEYOND the requests timeout (call_omlx timeout not respected), then the server needs ~15-60s to recover before even tiny requests respond. Reproduced repeatedly during D2576 depth audit (single-FB calls OK ~7s, but batched/long-output calls wedge every ~6-12 requests). This blocked the delegated Qwen3.8 market research (D2576) and forced the audit to fall back to `delegate(custom_deepseek)` for the bulk + a small direct-OMLX overlap. Extends BUG-220/DELEGATE-001 (Qwen direct-call workaround itself is now flaky). Likely cause: 27B 4-bit model + concurrent/unreleased context on 64GB. **MITIGATION APPLIED (D2581, 2026-09-05):** `services.omlx.read_timeout=60` + `services.omlx.wedge_recovery_sleep=20` (config); `call_omlx` now uses `timeout=(connect, read)` so a mid-response stall trips fast, and distinguishes `ReadTimeout` (wedge) → 20s recovery sleep before retry instead of the 3s hammering. Remaining workload-shaping guidance: 3-model vote should still process Qwen3.8 in small single-FB calls. UNVERIFIED under a live sustained-load wedge (needs a re-run of the Qwen3.8 bulk audit to confirm). |
 | BUG-151 | 2026-08-20 | taxonomy structural overlap (`education` dual-listed + 267 raw aliases) |
-| BUG-182 | 2026-08-27 | 48 singleton empty-shells deterministically re-return empty after S2 rerun |
 | BUG-160 | 2026-08-21 | evidence-passage topical relevance not verified (1/30 drift sample cites carbon passage for maternal-health FB) |
 
 ## 🟡 OPEN — WORTH — HAND INDEX, not a register (the DERIVED block above is the ONE authority; rows joined on every run, D-2986)
@@ -45299,3 +45298,92 @@ WHY IT MATTERS BEYOND BOOKKEEPING: this single missing field manufactured a "1.8
 spent measurements chasing to zero. A figure that cannot say what it measured does not merely mislead — it funds
 work that cannot pay. The bug stays OPEN for the `decode_context_size` schema obligation; this note supplies the
 S2-shaped row and adds the second required field.
+
+## BUG-182 (MED, FIXED 2026-11-14) — THE 48 SINGLETON EMPTY-SHELLS ARE DISPOSITIONED, NOT RE-EXTRACTED: the provenance derivation is at the BUILDER BOUNDARY and every limb of the remedy is now measurable on the canonical corpus
+
+**CLOSED BY MEASUREMENT, not by a commit title** — and checked by a read-only audit that had no engine access and no
+permission to infer from prose. The remedy had three limbs; all three are landed or were declared optional in the
+original text, and each is measured on `knowledge pipeline/stage2_extract/t11/singleton_fbs.jsonl` (the corpus that
+actually feeds S4):
+
+- **(a) The provenance derivation moved to the builder boundary.** `pipeline/stage2_schema.py:457-462`
+  (`_capture_type_specific_fields`) stamps `parameter_origin="api"` when `parameters` is non-empty, `"technique"` when
+  `parameters` is empty and `syntax` is present, and leaves it absent when both are empty. It is shared by BOTH the
+  single-source and singleton builders, so no unpromoted `.fixed.jsonl` intermediate can lose the stamp again — which
+  is the D2472 flag-loss root cause, closed at the class rather than at the instance.
+- **(b) The deterministic sweep landed and is measurable.** `scripts/fix_singleton_48_posthoc.py`, applied
+  2026-08-27T23:29. Measured today on the 270 singleton TIs: `parameter_origin` = **{api: 238, technique: 28,
+  absent: 4}**, matching the record-by-record analysis exactly; **26** records carry `body_incomplete: true`
+  (11 PT empty-steps, 5 PI empty-actors, 4 unresolved TI, 6 GE — the accept-and-flag class per D2470); and the **2**
+  evidence-topic-mismatch TIs (`864472a9…` "SPSS Data Entry for Scale Design", `a49ae885…` "openFrameworks Project
+  Structure") carry `evidence_quarantine: true` + `quarantine_reason` on the record itself (BUG-160's relevance class,
+  R-D410 — flagged, never deleted). Before the fix every TI reported `None` and both counters were 0.
+- **(c) `NULL-if-not-enumerable` and `_pi_role_guard`** were DECLARED OPTIONAL and non-blocking in the original remedy
+  and are therefore not part of this closure. Stating that explicitly is the point: a closure that quietly widens the
+  remedy to cover an unbuilt limb is how a bug reopens a year later.
+
+**Why re-extraction would have been the wrong remedy at all** (recorded so it is not re-proposed): temp=0.0 makes a
+re-run of the same prompt a provable no-op for these records, so the 48 rows could only be "repaired" by a new
+extraction — which is a different artifact, not a repair.
+
+VERIFY: `python3 -c "import json,collections;r=[json.loads(l) for l in open('knowledge pipeline/stage2_extract/t11/singleton_fbs.jsonl') if l.strip()];t=[x for x in r if x.get('content_type')=='tool_instruction'];print(collections.Counter(x.get('parameter_origin') for x in t), sum(1 for x in r if x.get('body_incomplete')), sum(1 for x in r if x.get('evidence_quarantine')))"` → `Counter({'api': 238, 'technique': 28, None: 4}) 26 2`.
+
+## BUG-341 (HIGH — OPEN 2026-09-21) — AMENDED 2026-11-14: the HEADLINE PREMISE IS MEASURABLY FALSE TODAY, and the bug stays OPEN for a different reason
+
+The subject line says "the LIVE stage5 checkpoint is absent again". **It is not absent.** MEASURED today:
+`knowledge pipeline/stage4_merge/t11/checkpoint_enriched.jsonl` exists and the frozen pair verifies
+(`verify_frozen_pair.py` → "4 file(s) verified across 1 manifest(s) - 0 RED"), and the 2026-09-22 completing run left
+7,995 records (5,023 PASS + 2,972 QUARANTINE). A future session reading the heading alone would spend a sitting
+hunting a file that is on disk.
+
+**What keeps it OPEN is the remedy, and it is a real recurrence:** the live S5 `input_fingerprint` pins
+`s4_checkpoint_sha256: 2f8b34fb…` while the authoritative S4 image has been re-minted twice since (`0ca6f0f0…` →
+`3854250c…`, ARTIFACT_AUTHORITY.json, mtime 2026-10-03). So the next S5 invocation fingerprint-mismatches and rotates
+the live file again — the remedy ("re-run S5 on the CURRENT S4 input") has never been executed. Disposal is either
+that re-run or a supersession header pointing at the C-3/BUG-376 account — **not a FIXED line**, because nothing was fixed.
+PROOF: `shasum -a 256 "knowledge pipeline/stage4_merge/t11/checkpoint_enriched.jsonl" && grep -m1 s4_checkpoint_sha256 "knowledge pipeline/stage5_verify/t11/checkpoint.jsonl.input_fingerprint.json"`
+
+## BUG-343 (LOW-MED — OPEN 2026-09-21) — AMENDED 2026-11-14: both named defects are GONE, and the test exposes a DIFFERENT one; it cannot be closed without pytest
+
+The two defects the entry names have been rewritten away: the test now self-stages its S2 fixture
+(`tests/test_stage4_preflight_smoke_stress.py:378 _stage_smoke_s2(run_id, …)`) and the assertion carries stdout
+(`:515`). The asserted checkpoint exists (1 row, 2026-11-13T13:29) — so the "asserts a checkpoint its own fixture
+cannot produce" premise no longer holds.
+
+**What holds it open, measured and unpriced:** the same test also asserts the `pt`/`ti`/`ge` sidecars (lines 525-527)
+and those files are ABSENT in that run directory (`knowledge pipeline/stage4_merge/smoke_preflight_plumbing/` holds
+only `checkpoint.jsonl` + `.expected_count.json`). Whether the assertion fails or is skipped is only answerable by
+running pytest, which needs the engine — a live 19-hour lane owns it (BUG-1181). **Trigger: the first pytest window.**
+This is recorded HERE rather than as a new bug, deliberately: the register's growth is a defect in its own right.
+
+## BUG-419 (LOW, OPEN 2026-09-23) — AMENDED 2026-11-14: REPRODUCED, byte-for-byte, by a session that did not know it existed
+
+The asymmetry predicted in 2026-09 was hit today by an agent parsing `governance/bug_status.json`:
+`d['open'][0]` is a dict, `d['closed'][0]` is the string `BUG-005`, and `d['closed'][0]['title']` raises
+`TypeError: string indices must be integers, not 'str'`. The generator is `scripts/bug_status.py:660-666` (dicts built
+for `open`, `[b["id"] for b in closed_ids]` for `closed`). **This is now a REPRODUCED defect with a named consumer
+casualty**, which is stronger evidence than the original filing had — and it still needs the two-sided fix (writer +
+every consumer that indexes `closed`), so it is not closed by this note.
+
+## BUG-1052 (MED, OPEN 2026-10-27) — AMENDED 2026-11-14: the flags are LIVE in `model_settings.json`, not in `settings.json`, and the handoff was looking in the wrong file
+
+The previous handoff said "our live `~/.omlx/settings.json` has no specprefill key at all: verify what is actually on".
+**Verified today: the flag is not in `settings.json` because it is PER-MODEL** — `~/.omlx/model_settings.json` carries
+`specprefill_enabled: true` for `Phi-4-mini-instruct-8bit`, `Qwen3-Coder-30B-A3B-Instruct-MLX-4bit` and
+`gemma-4-E4B-it-MLX-4bit`. Neither owed limb exists: nothing prints the per-model flag set into the re-baseline
+procedure, and no rail refuses a receipt whose prompt length is below a flag's own declared 8192-token threshold
+(`grep -n "model_settings\|specprefill" scripts/specdec_probe.py` → no match). **Still OPEN, still a no-op capability
+of exactly the split-probe class (D-3468), and now with the correct file named.**
+PROOF: `python3 -c "import json,os;d=json.load(open(os.path.expanduser('~/.omlx/model_settings.json')));print({k:v.get('specprefill_enabled') for k,v in d['models'].items() if v.get('specprefill_enabled')})"`
+
+## BUG-1033 (MED, OPEN 2026-10-26) — AMENDED 2026-11-14: a sweep WAS run, it is graded, it FAILED TO BE EXHAUSTIVE for a named reason, and it produced four adoptable candidates
+
+The owner's own research request was executed today and the result is at
+`governance/RESEARCH_SWEEP_20261114_E_MEANS_AND_RAG_LANDSCAPE.md`. What it changes about THIS bug: the reference-class
+obligation is now demonstrated to be blockable by infrastructure (arxiv.org's `robots.txt` refuses autonomous fetching
+of its search and listing pages, and its export API likewise; OpenAlex answers but returned low-precision full-text
+matches for these queries), which is a fact no previous round recorded. It also produced concrete candidates with
+rulings — e-means at S1.5 (VERIFIED today: arXiv 2611.09501, FAISS `contrib/e_means`, 10-45× k-means speedup), S0.5
+deterministic metadata parsing, hybrid retrieval with a fusion rule at S6, and a DERIVED graph view over existing FB
+fields rather than a second extraction pass. **The bug stays OPEN**: a list of candidates is not a reference class, and
+the instrument that would make "exhaustive" checkable still does not exist.

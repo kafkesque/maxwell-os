@@ -1115,7 +1115,9 @@ unrouted:
   #: SHRINKS by one — the ceiling did not move, which is the point.
   BUG-160: bug_is_a_finding   # names no repo artifact at all (prose cannot be routed by a join)
   BUG-169: bug_is_a_finding   # names no repo artifact at all (prose cannot be routed by a join)
-  BUG-182: bug_is_a_finding   # names no repo artifact at all (prose cannot be routed by a join)
+  #: BUG-182 RETIRED 2026-11-14 (FIXED): the escape leaves with the defect it excused (D-3034's own rule, stated six
+  #: lines above). This is the SECOND retirement of the same shape — the first was an escape whose bug got a body, this
+  #: one an escape whose bug got a closure — and in both cases the declaration is what outlived the item, not the item.
   BUG-223: bug_is_a_finding   # names no repo artifact at all (prose cannot be routed by a join)
   BUG-224: bug_is_a_finding   # names no repo artifact at all (prose cannot be routed by a join)
   BUG-228: bug_is_a_finding   # names no repo artifact at all (prose cannot be routed by a join)

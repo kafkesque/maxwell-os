@@ -3,8 +3,8 @@
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
   "total_ids": 1305,
-  "open_n": 328,
-  "closed_n": 975,
+  "open_n": 327,
+  "closed_n": 976,
   "held_n": 2,
   "c15_threshold": 5,
   "c15_must_append_to_handoffs": true,
@@ -32,12 +32,6 @@
     {
       "id": "BUG-169",
       "title": "(MED, OPEN, 2026-08-24) \u2014 TI parameters empty on 31/143 single-source + 100/307 singleton",
-      "events": 1,
-      "artifacts": []
-    },
-    {
-      "id": "BUG-182",
-      "title": "(MED, OPEN, 2026-08-27) \u2014 48 singleton empty-shells re-return empty after S2 rerun",
       "events": 1,
       "artifacts": []
     },
@@ -426,17 +420,23 @@
     {
       "id": "BUG-341",
       "title": "(HIGH \u2014 OPEN 2026-09-21, regression of BUG-311): the LIVE stage5 checkpoint is absent again",
-      "events": 1,
+      "events": 2,
       "artifacts": [
+        "ARTIFACT_AUTHORITY.json",
         "checkpoint.jsonl",
-        "config/eval_integrity.yaml"
+        "config/eval_integrity.yaml",
+        "pipeline/stage4_merge/t11/checkpoint_enriched.jsonl",
+        "pipeline/stage5_verify/t11/checkpoint.jsonl.input_fingerprint.json",
+        "verify_frozen_pair.py"
       ]
     },
     {
       "id": "BUG-343",
       "title": "(LOW-MED \u2014 OPEN 2026-09-21) \u2014 a smoke test asserts a checkpoint that its own fixture cannot produce",
-      "events": 1,
+      "events": 2,
       "artifacts": [
+        "checkpoint.jsonl",
+        "expected_count.json",
         "governance/bug_status.json",
         "pipeline/stage4_merge/smoke_preflight_plumbing/checkpoint.jsonl",
         "scripts/bug_status.py",
@@ -707,9 +707,10 @@
     {
       "id": "BUG-419",
       "title": "(LOW, OPEN 2026-09-23) - bug_status.json is schema-ASYMMETRIC: open is a list of objects, closed is a list of plain id strings",
-      "events": 1,
+      "events": 2,
       "artifacts": [
-        "governance/bug_status.json"
+        "governance/bug_status.json",
+        "scripts/bug_status.py"
       ]
     },
     {
@@ -2109,8 +2110,11 @@
     {
       "id": "BUG-1033",
       "title": "(MED, OPEN 2026-10-26) - market research had NO reference-class obligation, so a 2x throughput gap to a rival RUNTIME sat undetected across",
-      "events": 1,
-      "artifacts": []
+      "events": 2,
+      "artifacts": [
+        "governance/RESEARCH_SWEEP_20261114_E_MEANS_AND_RAG_LANDSCAPE.md",
+        "robots.txt"
+      ]
     },
     {
       "id": "BUG-1034",
@@ -2192,10 +2196,13 @@
     {
       "id": "BUG-1052",
       "title": "(MED, OPEN 2026-10-27) - rc1 ships `specprefill_enabled: true` on three models whose prompts never reach its 8192-token trigger: a",
-      "events": 1,
+      "events": 2,
       "artifacts": [
         "omlx/model_settings.json",
-        "omlx/model_settings.py"
+        "omlx/model_settings.py",
+        "omlx/settings.json",
+        "scripts/specdec_probe.py",
+        "settings.json"
       ]
     },
     {
@@ -3465,6 +3472,7 @@
     "BUG-179",
     "BUG-180",
     "BUG-181",
+    "BUG-182",
     "BUG-183",
     "BUG-184",
     "BUG-185",

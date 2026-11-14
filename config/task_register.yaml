@@ -1,6 +1,6 @@
 schema_version: '1'
 authority: D-2981
-updated: '2026-11-12'
+updated: '2026-11-14'
 tasks:
 - id: T-1
   priority: MUST
@@ -5098,10 +5098,16 @@ tasks:
   evidence: 'MEASURED 2026-11-14 on knowledge pipeline/maxwell.db (a store last written 2026-10-24T17:04Z, so the reading is dated, not current): status PASS 4,514 / QUARANTINE 3,135 of 7,649 rows; every
     pair is canonical (classification_status mirrors status - so this is NOT the BUG-992 writer defect showing up as data). The same measurement is why T-382 was re-pointed: extraction-level non-yield in
     the live lane is 40 of 740 attempted clusters, so the loss is downstream, and S5 is where a downstream loss of this size can only come from. Prior context: governance/BATCH_LEDGER_20261114.md item 6,
-    governance/PHASE0_IDEMPOTENCY_REPORT.md (S5 fb_id survival 0.2726, name survival 0.7204), BUG-992/T-198.'
-  gate: 'MEASUREMENT FIRST, and it needs the engine (DeBERTa NLI), so it runs in the lane-1 boundary window or later. The deliverable is a per-reason census of the quarantines (NLI contradiction / no evidence
-    / vacuous mechanism / schema) with a named top cause and a repair-or-declare decision per cause. Do NOT relax a threshold before the census: the declared floors are config/eval_integrity.yaml and a
-    rate is not a reason to move them.'
+    governance/PHASE0_IDEMPOTENCY_REPORT.md (S5 fb_id survival 0.2726, name survival 0.7204), BUG-992/T-198. MEASURED 2026-11-14, limb 1 DONE with NO ENGINE: the census was read straight out of the store''s
+    own s5_reason column, receipt governance/evidence/T385_S5_QUARANTINE_DECOMPOSITION_20261114.json. The quarantine decomposes as neutral 1,253, s5_not_applicable 1,049, contra 783, no_evidence 29, vacuous
+    19, mech_fail 1, evidence_contaminated 1. The 1,049 carry verifier_model NULL - they were NEVER verified, and 1,049 is exactly the taxonomy v5.6 row count, so the pre-v9 population was quarantined by
+    default rather than by verdict; the verified fail rate is therefore 2,086 of 6,600 = 31.6%, not 41%. A second offline test removed the obvious excuse: on TODAY''s lane the evidence passages are VERBATIM
+    source text (833 records, 5-shingle overlap with the cluster''s own segments, median 1.000, 96.4% above 0.70), so the stage header''s D2227 paraphrase note does not describe the current generator and
+    a contra verdict is a claim failing against its own quotation.'
+  gate: 'LIMB 1 CLOSED 2026-11-14 (no engine): the per-reason census exists and is receipted. LIMB 3 is a READING defect that needs no engine at all - status must distinguish NOT_VERIFIED from QUARANTINE,
+    because every pass-rate computed today mixes 1,049 rows that no verifier ever saw into the failure count, and that misreading is what made the 41% figure read as a knowledge verdict when it is a denominator
+    error. LIMB 2 still needs the engine (DeBERTa NLI) and therefore runs in the lane-1 boundary window or later: re-verify the 1,049 never-verified rows and the 783 contra band on a scratch run id, one
+    recorded cause per row. Do NOT relax a threshold before that census: the declared floors are config/eval_integrity.yaml and a rate is not a reason to move them.'
   source:
   - T-382
   - T-198
@@ -5135,3 +5141,23 @@ tasks:
   - BUG-1199
   - T-198
   - D-3168
+- id: T-387
+  priority: SHOULD
+  state: open
+  mover: pipeline
+  title: THE SESSION-PLAN RAIL PARSES may_touch AS FREE TEXT - a long trailing comment folds the entry across lines and the rail then reports an empty path, which cost three consecutive refused commits
+    on 2026-11-14
+  why: 'config/... is not the defect; the READER is. scripts/check_session_plan.py takes each may_touch entry as a raw string and compares it to a touched path, but an entry is a YAML plain scalar, so a
+    trailing comment longer than the declared rendering width wraps and the continuation line becomes part of the scalar. The rail then compares a string that is a path plus a comment plus a newline against
+    real paths, matches nothing, and reports ''touched 1 path(s) outside the plan: (empty)'' - a message that names NEITHER the offending entry NOR the file, so the operator sees an empty violation and
+    has to bisect the plan by hand. The owner approved the observation that this must be fixed, because a rail whose refusal cannot be located is a rail that teaches operators to work around it - exactly
+    the degrade-to-bypass shape D-3034 exists to prevent. The fix is to canonical-check every entry at load time: strip everything after the first unquoted ''#'' and refuse any entry that does not then
+    resolve to a bare path, naming the entry index and its text.'
+  evidence: 'MEASURED 2026-11-14: three consecutive commits were refused with ''FAIL session plan: touched 1 path(s) outside the plan: (empty)'' while governance/RULING_20261114_HOSTED_FALLBACK.md was granted
+    in the same commit that used the grant; the grant was then committed FIRST and the file second, which is the workaround, not the fix. Root cause read at scripts/check_session_plan.py where the allow-list
+    is built as allow = [str(x) for x in (plan.get(''may_touch'') or [])] with no normalisation step. The same rail already contains a canonical-check helper shape in its own self-tests (the clean/stale
+    plan fixtures), so the control is a small addition to an existing reader, not a new module.'
+  gate: 'DEEP-TIER, so it lands in the lane-1 boundary window and not before (BUG-1181: the deep reviewer may not be loaded while the lane runs). Ship it with a paired control: (a) an entry whose comment
+    exceeds the width must be REDUCED to its path and accepted; (b) an entry that is not a path after stripping must be REFUSED WITH ITS INDEX. Do not widen may_touch to work around a reader that cannot
+    say which entry failed.'
+  source: owner-approved constructive observation 2026-11-14

@@ -14,7 +14,7 @@
    a human" (`config/task_register.yaml`, rows with `mover: owner`; BUG-1361/D-3405). `governance/SEQUENCE_STATUS_20260917.md`
    is **dated history**, not a live register — see the correction note at the end of this file.
 
-## 0b. CURRENT SNAPSHOT — 2026-11-14 14:20 (volatile facts, dated, pointers only)
+## 0b. CURRENT SNAPSHOT — 2026-11-14 15:05 (volatile facts, dated, pointers only)
 
 This block exists because the same facts were re-derived from scratch three times in one session and were quoted
 **wrong** twice (T-111's file sizes for seven days; the 41% S5 rate as if it were current). It carries only facts that
@@ -22,7 +22,11 @@ move, each with the moment it was measured, and it **points** at the artifact th
 (BUG-588/D-2692). Delete or re-date it on the next pass — an undated snapshot is the defect it was written to stop.
 
 - **THE PIPELINE IS EXTRACTING RIGHT NOW.** `corpus-pass-20261112`, `--only-convergent`, Qwen3-Coder-30B-A3B-Instruct-MLX-4bit,
-  temp 0.0, worker 1, started 2026-11-13; at 14:15 it read **696 of 4,432 remaining** with **650 records** on disk.
+  temp 0.0, worker 1, started 2026-11-13; at 14:00:46Z it read **899 of 4,432** attempted with **833 records** on disk,
+  18.4 s/record flat over the last 2 h, and **~3,533 clusters remaining = ~18.3 h**. Quality at that reading: 0 duplicate
+  clusters, 0 empty required fields, one truthful stamp set, 0 worker failures, and every non-yield accounted for
+  (123 logged NULL/skip + 29 sidecarred gate rejects) — the NULL/skip rate is FALLING (27.9% in the first quartile to
+  7.1% in the last), so there is no drift. 96.4% of its evidence passages are verbatim source text.
   **No second model may be loaded while it runs (BUG-1181)** — that also forbids delegating to a local LLM, and it is
   why deep-tier (`scripts/**`, `pipeline/**`, `tools/**`) changes cannot be committed until it stops.
 - **THE STORE IS A SNAPSHOT, NOT A CURRENT READING.** `knowledge pipeline/maxwell.db` has not been written since
@@ -39,12 +43,24 @@ move, each with the moment it was measured, and it **points** at the artifact th
   granularity fix and not a reason to re-run**. Rule: adopt it at the next S1.5 re-run that happens for another reason.
   Sweep §6.2a. The real granularity defect is **BUG-1464** (`max_cluster_size` unenforced; 284 convergent breaches
   carrying 51.1% of convergent segments, sampled 5 at a time by S2).
-- **"CONVERGENT" DOES NOT MEAN TWO SOURCES AGREE — measured 2026-11-14, BUG-289 (open since 2026-09-19, unrepaired).**
-  68.0% of the 2,013 two-segment convergent clusters contain a duplicate or near-duplicate passage; 10.8% (488 of 4,537)
-  collapse to one work even on filenames. The filename key is the wrong instrument (1,039 of 1,369 text-duplicates are
-  one work under differently formatted filenames). The extraction is not wasted — the LABEL is post-hoc computable, so
-  no re-run is owed; a `convergence_basis` table is owed, and it needs the deep-tier door (BUG-1264). Receipt:
-  `governance/evidence/BUG289_CONVERGENCE_BASIS_20261114.json`.
+- **"CONVERGENT" DOES NOT MEAN TWO SOURCES AGREE — the TABLE NOW EXISTS, measured 2026-11-14, BUG-289 (open since
+  2026-09-19, unrepaired).** All 4,537 convergent clusters are now labelled: **59.0% `self_agreement`** (containment
+  ≥ 0.70) / 41.2% by Jaccard at the same threshold; on the size-2 band 78.6% / 54.8%. Mechanism: `source_diversity`
+  counts distinct `source_id`s and S0 gave one book several of them, so duplicate INGESTION satisfies
+  `min_source_diversity: 2` — which is why no filename key of any width can settle it. Receipt:
+  `governance/evidence/BUG289_CONVERGENCE_BASIS_ALL_CLUSTERS_20261114.json` (deterministic, no engine, 9.5 s).
+  **The EARLIER 68.0% figure is NOT reproducible from its own stated method** (four parameterisations give
+  1,104 / 1,102 / 1,467 / 1,582 on that band) — it is preserved in place and superseded, not deleted. `cross_work`
+  does NOT mean two independent works: that needs an ingest-time dedup at S0, which is unbuilt. The extraction is not
+  wasted — the LABEL is post-hoc computable, so no re-run is owed under any parameterisation.
+- **THE 41% S5 QUARANTINE IS THREE DIFFERENT THINGS — measured 2026-11-14, offline, no engine, T-385 limb 1.**
+  1,049 of the 3,135 quarantined rows carry `s5_reason='s5_not_applicable'` and `verifier_model` NULL: **never
+  verified**, and 1,049 is exactly the taxonomy v5.6 count, so the pre-v9 population was quarantined by default. The
+  verified failure is **2,086 of 6,600 = 31.6%**, dominated by `neutral` 1,253 and `contra` 783. Any pass-rate that
+  uses 41% as its denominator is mixing verdicts with defaults. Receipt:
+  `governance/evidence/T385_S5_QUARANTINE_DECOMPOSITION_20261114.json`. Also measured: today's lane emits **VERBATIM**
+  evidence (median 5-shingle overlap 1.000 against its own source segments), so the stage header's "evidence passages
+  are LLM paraphrases" note does not describe the current generator.
 - **DO NOT RE-RUN S0->S2.** Ruling and trigger: `governance/RESEARCH_SWEEP_20261114_E_MEANS_AND_RAG_LANDSCAPE.md` §8.2.
   The deterministic half was already re-run for this pass (S1 and S1.5 are one day old).
 - **THE INSTRUMENT EXISTS AS A QUESTIONNAIRE.** `governance/evidence/T383_GOLD_FRAME_20261114.json` — 40 clusters keyed

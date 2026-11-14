@@ -8,7 +8,7 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1564 decisions (census stamp 10b374022306aff5, 2026-11-12) · 1307 bugs (329 open / 976 closed / 2 held; highest OPEN = BUG-1464) · 82 open tasks (MUST 15 / SHOULD 61 / WORTH 6; OWNER-moved 0, pipeline-moved 82; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1564 decisions (census stamp 10b374022306aff5, 2026-11-14) · 1307 bugs (329 open / 976 closed / 2 held; highest OPEN = BUG-1464) · 83 open tasks (MUST 15 / SHOULD 62 / WORTH 6; OWNER-moved 0, pipeline-moved 83; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1564 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 828 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1564, D-2987/BUG-765)
 >
@@ -19,7 +19,7 @@
 > | id | pri | what YOU decide | the gate |
 > |---|---|---|---|
 >
-> **PIPELINE LANE (82) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
+> **PIPELINE LANE (83) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
 >
 > | id | pri | state | task | evidence |
 > |---|---|---|---|---|
@@ -36,7 +36,7 @@
 > | T-375 | 🔴 MUST | 🔴 open | THE CORPUS PASS, SIZED IN BYTES - 1,096 distinct library works are converted by nothing on this host, and the  | MEASURED 2026-11-11 by the FIRST live run of scripts/measure_corpus_identity.py: library 1 |
 > | T-376 | 🔴 MUST | 🔴 open | STOP THE BLEED AT THE WRITER - the write_guard must not copy a pre-state whose bytes git already holds, becaus | MEASURED 2026-11-11, by the rotation's own receipts: `governance/evidence/reclaim_audit_20 |
 >
-> _the face is a VIEW: 12 of 82 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 83 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 >
 > **STANDING RULES — in effect, never close (1):**
 >
@@ -45491,3 +45491,39 @@ REMEDY (cheap, mechanical, has a real reader): a lane-liveness rail that reads `
 second `model_id` with requests in the current hour while a lane's checkpoint is advancing. That turns a discipline into
 a control (D-3034) and would have fired at 00:49Z today. Not implemented here: it is a new rail, and `scripts/*` is
 deep-tier, i.e. behind the engine and behind BUG-1264's door.
+
+### BUG-289 AMENDED (2nd) 2026-11-14 — THE OWED TABLE NOW EXISTS, AND THE PRIOR HEADLINE NUMBER CANNOT BE RE-DERIVED
+The remedy this entry has owed since 2026-09-19 is delivered as a receipt, not as argument:
+`governance/evidence/BUG289_CONVERGENCE_BASIS_ALL_CLUSTERS_20261114.json` — 4,537 of 4,537 convergent clusters labelled,
+deterministic, **no engine, no model, 9.5 s of CPU**, re-runnable with `python3 temp/bug289_convergence_basis.py`.
+
+**THE MECHANISM, NAMED.** `source_diversity` counts distinct `source_id`s, and S0 gave ONE BOOK several of them. Measured
+example, `cluster_160`: three "sources", three distinct `source_id`s, `source_diversity: 3` — and the three filenames are
+`Graphic design the new basics Lupton, Ellen;Phillips, Jennifer Cole liber3-1.epub`, `…_Phillips…liber3-1.md` and
+`[Ellen_Lupton,_Jennifer_Cole_Phillips]_Graphic_Des(z-lib.org).md`. Duplicate INGESTION satisfies `min_source_diversity: 2`
+with no second work. That is why no filename key of any width can settle this: the filenames are genuinely different and the
+work is genuinely one.
+
+**THE READING** (declared rule in the receipt's `method`; both measures recorded per row so either can be recomputed):
+- containment ≥ 0.70 → `self_agreement` **2,675 / 4,537 = 59.0%**; by Jaccard at the same threshold, 1,871 = 41.2%.
+- size 2 band (2,013 clusters): **78.6%** self-agreement by containment, 54.8% by Jaccard.
+- size 3–5: 62.8%. size 6–20: 63.3%. size 21+: 4.9% — and that last figure is an ARTIFACT of the declared 8-segment
+  sampling cap against clusters of up to 1,111 segments, so it is a lower bound and NOT a property of large clusters.
+- 0 `undetermined`: every convergent cluster had at least two scorable segments.
+
+**THE CONTRADICTION, RECORDED RATHER THAN PAPERED OVER.** The prior receipt at
+`governance/evidence/BUG289_CONVERGENCE_BASIS_20261114.json` (14:35Z today) states 68.0% on the size-2 band, with bins
+699/670/322/322. **Four declared parameterisations on its own frame do not reproduce it**: token 5-gram Jaccard 1,104;
+the same with section headings prepended 1,102; character 5-gram Jaccard 1,467; token 5-gram containment 1,582. Its
+"identical" bin (699 = 34.7%) exceeds what any of the four produce (235 / 235 / 359 / 467). A number that its own stated
+method cannot re-derive is not evidence (D-3034) and may not be cited (D-3273). The prior receipt is PRESERVED in place,
+not overwritten; the new file supersedes its headline figure only.
+**WHAT SURVIVES THE CONTRADICTION, AND WHY THE RULING DOES NOT MOVE:** the direction (roughly half to four-fifths of the
+small-cluster band is a passage meeting itself), the conclusion that the extracted FBs are NOT wrong, and the ruling that
+the `convergence_basis` LABEL is post-hoc computable — therefore **no re-run of S0.3/S0.5/S1.5/S2 is owed**, under any of
+the four parameterisations. The label is what was missing, not the extraction.
+
+**WHAT THIS FILE MAY NOT CLAIM.** `cross_work` does **not** mean two independent works. Two lexically distinct passages
+from one book ingested twice are `cross_work` by this test. Work identity is not measurable from filenames (proved above at
+1,039 of 1,369) and needs an INGEST-TIME dedup at S0 — a separate, unbuilt concern recorded here as a declared blindspot,
+not quietly folded into the label.

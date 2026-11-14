@@ -1,0 +1,66 @@
+{
+ "artifact": "T-385 census, limb 1: the committed store's S5 quarantine decomposed by cause",
+ "measured": "2026-11-14T14:10Z",
+ "frame": "knowledge pipeline/maxwell.db, table fbs, read-only. 7,649 rows. THIS IS A 21-DAY-OLD SNAPSHOT (min created_at 2026-09-30T20:37Z, max 2026-10-24T17:04Z, nothing written since) - the decomposition below describes THAT store, not lane 1's output (D-3273).",
+ "why": "The owner has asked repeatedly why S5 quarantines ~41% of the store, and T-385 was minted because the largest measured loss in the pipeline had no owner. The decomposition was available offline, with no engine, so it was read before spending any more lane time.",
+ "method": {
+  "query": "SELECT s5_reason, status, verifier_model, verification_method, epistemic_status FROM fbs GROUP BY ...",
+  "engine_needed": false,
+  "reread_command": "/Users/barn/miniforge3/bin/python3 -c \"import sqlite3;c=sqlite3.connect('file:knowledge pipeline/maxwell.db?mode=ro',uri=True);print(c.execute('select s5_reason,count(*) from fbs group by 1 order by 2 desc').fetchall())\""
+ },
+ "results": {
+  "status": {"PASS": 4514, "QUARANTINE": 3135, "quarantine_share_of_store": 0.4099},
+  "s5_reason": {
+   "entail": 4514,
+   "neutral": 1253,
+   "s5_not_applicable": 1049,
+   "contra": 783,
+   "no_evidence": 29,
+   "vacuous": 19,
+   "mech_fail": 1,
+   "evidence_contaminated": 1
+  },
+  "the_correction": {
+   "quarantine_total": 3135,
+   "never_verified": 1049,
+   "verified_and_failed": 2086,
+   "verified_population": 6600,
+   "verified_fail_rate": 0.3161,
+   "reading": "1,049 rows carry status QUARANTINE while s5_reason is 's5_not_applicable' and verifier_model is NULL - they were never put in front of the verifier. The 41% headline mixes 'failed verification' with 'not verified'. 1,049 is exactly the taxonomy v5.6 row count (6,600 v9 + 1,049 v5.6 = 7,649), so the never-verified set is the pre-v9 population."
+  },
+  "verifier": {
+   "model": "MoritzLaurer/DeBERTa-v3-large-mnli-fever-anli-ling-wanli (threshold 0.5)",
+   "rows_with_model": 6600,
+   "rows_without": 1049,
+   "method_counts": {"deberta-nli": 6579, "mech_quality": 20, "evidence_contaminated": 1}
+  },
+  "epistemic_status": {
+   "source-supported": 4278,
+   "corroborated": 236,
+   "cross-source-unverified": 307,
+   "speculative": 1779
+  }
+ },
+ "finding_2_the_premise_is_verbatim": {
+  "claim_tested": "S5 grades a generated claim against a generated paraphrase, so its verdicts are an instrument artifact (the stage header says 'D2227: evidence passages are LLM paraphrases, not verbatim')",
+  "measured_on_lane_1": "833 records, 5-shingle overlap between each evidence passage and the cluster's own source text: mean 0.951, median 1.000, p10 0.846; 96.4% of records above 0.70; only 0.6% below 0.30",
+  "conclusion": "on TODAY's lane the evidence passages are VERBATIM source excerpts, not paraphrases. The paraphrase explanation is therefore not available for lane 1's output, so a contra or neutral verdict there is a claim failing against its own quoted source, not an artifact of comparing two generations.",
+  "boundary": "this does NOT retro-explain the snapshot store's 783 contra rows: that population predates today's config. It removes an excuse, it does not assign a cause (D-3273)."
+ },
+ "claims": [
+  "the store's quarantine is 31.6% of the VERIFIED population and 40.99% of the whole store; the two denominators must not be interchanged",
+  "1,049 quarantined rows were never verified and should not be counted as failures by any consumer",
+  "1,253 neutral and 783 contra are the two dominant real failures, together 2,036 of 2,086 = 97.6% of verified failures"
+ ],
+ "not_claimed": [
+  "NO cause is assigned to the 783 contra band; it is named and sized, not explained",
+  "NOTHING here describes lane 1: the frame is a 21-day-old snapshot and today's lane is a different config and population",
+  "NO threshold is relaxed, and no row is re-verified. Re-verification needs DeBERTa loaded, which BUG-1181 forbids while the lane runs"
+ ],
+ "remedy_ladder": {
+  "limb_1_done_here": "decompose the store's quarantine by cause, offline, no engine",
+  "limb_2_blocked_on_engine": "re-verify the 1,049 'not applicable' rows and the 783 contra band on a scratch run id, and record a cause per row",
+  "limb_3_consumer": "status must distinguish NOT_VERIFIED from QUARANTINE, or every pass-rate reading mixes the two",
+  "do_not": "do not relax the 0.5 threshold before the census; a threshold moved to raise the pass rate is a metric bought, not a defect fixed"
+ }
+}

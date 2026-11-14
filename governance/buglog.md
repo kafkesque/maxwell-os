@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1564 decisions (census stamp 10b374022306aff5, 2026-11-12) · 1306 bugs (328 open / 976 closed / 2 held; highest OPEN = BUG-1463) · 80 open tasks (MUST 15 / SHOULD 59 / WORTH 6; OWNER-moved 0, pipeline-moved 80; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1564 decisions (census stamp 10b374022306aff5, 2026-11-12) · 1307 bugs (329 open / 976 closed / 2 held; highest OPEN = BUG-1464) · 80 open tasks (MUST 15 / SHOULD 59 / WORTH 6; OWNER-moved 0, pipeline-moved 80; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1564 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 828 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1564, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 328 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 14 · 🟧 HIGH 82 · 🟨 MED 183 · 🟩 LOW 49 · UNLABELLED 0 (BUG-757) of 328 open.
+> Open BUGS by severity (population = the census's 329 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 14 · 🟧 HIGH 82 · 🟨 MED 184 · 🟩 LOW 49 · UNLABELLED 0 (BUG-757) of 329 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -45420,3 +45420,30 @@ PROOF: `python3 -c "import sys;sys.path.insert(0,'scripts');from check_r5_verdic
 
 **WHAT THIS MAY NOT CLAIM.** That the hash is useless: the commit does move it, which is exactly why a mid-pass config COMMIT is visible. And that any existing record is mis-attributed — the live lane is one arm on one commit, MEASURED 254/254 on `64c77fda` / `56f3b6f4b3fb`.
 PROOF: `python3 -c "import sys;sys.path.insert(0,'.');from pipeline.stamp import _load_manifest;print(sorted(_load_manifest()))"`
+
+## BUG-1464 (MED, OPEN 2026-11-14) — `max_cluster_size` IS A REQUEST, NOT A CONTROL: ALL 284 BREACHES ARE CONVERGENT AND THEY CARRY 51.1% OF THE CONVERGENT POPULATION, WHERE S2 READS FIVE SEGMENTS PER CLUSTER
+MEASURED 2026-11-14 on `knowledge pipeline/stage1_5_embed_cluster/corpus-pass-20261112/checkpoint.jsonl`
+(17,905 clusters, bge-m3, manifest `76e5ff624c92af45`): `stage1_5.max_cluster_size: 500` is breached by **284
+clusters, max 1,111** (`cluster_1873_s5`, 2.22x the declared ceiling), and those 284 hold **183,548 of the 359,277
+segments in convergent clusters = 51.1%**. Every breach is `is_convergent=True`; the single-source population's
+largest cluster is 398, i.e. under the cap. The cause is the splitter at `pipeline/stage1_5_embed_cluster.py:591`:
+`n_sub = ceil(len/max_size)` sub-clusters are cut by `faiss.Kmeans(niter=20)` and **nothing re-checks the sub-cluster
+sizes** - k-means does not balance, so one dense sub-centre absorbs most members and 1,111 lands in a "split" of a
+cluster that was already over the line. The deterministic sequential fallback (`idxs[i:i+max_size]`) runs ONLY on an
+exception, never on an unbalanced result.
+CONSUMER THAT FAILS TODAY: `stage2.max_cluster_samples: 5` (`pipeline/stage2_schema.py:38`,
+`# Max segments to feed per cluster`). A cluster at the declared ceiling is read 5/500 = 1.0% of itself; the 284
+breaching clusters average 646 segments, read 5/646 = **0.77%**, and the worst is 5/1,111 = 0.45%. Their convergent
+FBs are then counted as cross-book convergence. The declared granularity contract ("one cluster -> one convergent
+read") is therefore 2.2x looser than declared for half the convergent corpus, and the lane currently running is
+extracting exactly that population.
+PROOF: `python3 -c "import json;p='knowledge pipeline/stage1_5_embed_cluster/corpus-pass-20261112/checkpoint.jsonl';r=[json.loads(l) for l in open(p) if l.strip()];o=[x for x in r if int(x['size'])>500];print(len(o),max(int(x['size']) for x in o),sum(int(x['size']) for x in o),sum(int(x['size']) for x in r if x['is_convergent']),all(x['is_convergent'] for x in o))"`
+REMEDY, and what is NOT the remedy. (1) ENFORCE: after the k-means split, any sub-cluster still over `max_size` is
+re-cut by the deterministic sequential path that already exists on the exception branch - no new algorithm, no new
+knob. (2) DECLARE THE COVERAGE RULE: `max_cluster_samples` as a function of size (e.g. `min(5 + size//100, 15)`)
+rather than the flat 5, so coverage does not fall as a cluster grows; the flat value was never derived, and T-381 owns
+the probe that must set it. NOT the remedy: raising `max_cluster_size` (that rewrites the contract instead of meeting
+it) and **e-means** (it is a faster k-means solver: it changes the optimiser and the wall clock, not the balance, the
+cap, or the sampling rule - it cannot fix a 1,111-member sub-cluster and it cannot see this bug).
+BOUNDARY: any change to (1) or (2) is a MID-PASS TARGET CHANGE and may not happen while lane 1 runs (D-3463 - it
+destroys pass^k comparability). Both land at a run-id boundary; the measurement is what is owed today.

@@ -2,8 +2,8 @@
   "schema_version": "1.2",
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
-  "total_ids": 1306,
-  "open_n": 328,
+  "total_ids": 1307,
+  "open_n": 329,
   "closed_n": 976,
   "held_n": 2,
   "c15_threshold": 5,
@@ -3443,6 +3443,16 @@
         "config/engine.yaml",
         "config/pipeline_config.yaml",
         "pipeline/stamp.py"
+      ]
+    },
+    {
+      "id": "BUG-1464",
+      "title": "(MED, OPEN 2026-11-14) \u2014 `max_cluster_size` IS A REQUEST, NOT A CONTROL: ALL 284 BREACHES ARE CONVERGENT AND THEY CARRY 51.1% OF THE",
+      "events": 1,
+      "artifacts": [
+        "pipeline/stage1_5_embed_cluster.py",
+        "pipeline/stage1_5_embed_cluster/corpus-pass-20261112/checkpoint.jsonl",
+        "pipeline/stage2_schema.py"
       ]
     }
   ],

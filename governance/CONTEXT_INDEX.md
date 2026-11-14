@@ -34,6 +34,11 @@ move, each with the moment it was measured, and it **points** at the artifact th
   `governance/BUG1264_READY_TO_LAND_20261114.md`, waiting only on the engine.
 - **THERE IS NO 10x LEVER IN S2.** Decode is 80% of the wall clock, so batching amortises only prefill: ceiling ~1.25x,
   and `stage2.batch_size: 10` has **no reader**. `governance/S2_LANE23_PREFLIGHT_20261114.md`.
+- **S1.5 DOES NOT PARTITION WITH k-means** (it is FAISS R-NN + Louvain; `faiss.Kmeans` runs only in the oversized-cluster
+  splitter), and its wall clock is the 22.5 h embedding, not the partition — so **e-means is a solver swap, not a
+  granularity fix and not a reason to re-run**. Rule: adopt it at the next S1.5 re-run that happens for another reason.
+  Sweep §6.2a. The real granularity defect is **BUG-1464** (`max_cluster_size` unenforced; 284 convergent breaches
+  carrying 51.1% of convergent segments, sampled 5 at a time by S2).
 - **DO NOT RE-RUN S0->S2.** Ruling and trigger: `governance/RESEARCH_SWEEP_20261114_E_MEANS_AND_RAG_LANDSCAPE.md` §8.2.
   The deterministic half was already re-run for this pass (S1 and S1.5 are one day old).
 - **THE INSTRUMENT EXISTS AS A QUESTIONNAIRE.** `governance/evidence/T383_GOLD_FRAME_20261114.json` — 40 clusters keyed

@@ -194,6 +194,45 @@ by **k** and by the source-diversity rule, neither of which e-means touches. **T
 where the loss is anyway. Adopting e-means for corpus quality would be exactly the unmeasured leap this repository has
 1,500 decisions telling itself not to make. **It stays a speed candidate for the next generation, as ruled in §1a.**
 
+## 6.2a THE MEASURED ANSWER TO "BUT e-means IS BETTER THAN k-means" — S1.5 DOES NOT PARTITION WITH k-means
+
+The premise needs correcting before the conclusion can be trusted, and the correction is mechanical, not rhetorical:
+
+- **S1.5's partitioner is a GRAPH partition, not k-means.** `pipeline/stage1_5_embed_cluster.py:3` states the stage:
+  *"FAISS R-NN + Louvain Clustering on Raw Segments"*; the index is `faiss.IndexFlatIP` over bge-m3 embeddings
+  (`:495`, `stage1_5.faiss_threshold: 0.75`, `neighbor_k: 50`), and memberships come from **Louvain** over that
+  reciprocal graph.
+- **`faiss.Kmeans` appears exactly once, at `:595`, inside the oversized-cluster SPLITTER** (`niter=20`, `FAISS_SEED`
+  fixed), and only for clusters over `max_cluster_size`. On this corpus that path ran **284 times** (BUG-1464, measured
+  2026-11-14) — seconds to minutes of work, in a stage whose 17,905 cluster records were written in 2.3 s.
+- **The stage's wall clock is the EMBEDDING, not the partition.** 6,924 cache batches filled `embeddings_cache/` from
+  **2026-11-12T20:40 to 2026-11-13T19:13 (~22.5 h)** for 442,880 segments; the cluster records were created
+  **18:17:17-18:17:19**. e-means can only touch the second, smaller term, and it cannot touch the first at all.
+- **It cannot touch granularity either** (§6.2): granularity is `faiss_threshold`, `min_cluster_size`,
+  `min_source_diversity`, the Louvain resolution and `max_cluster_samples` — none of which e-means reads or changes. The
+  measured granularity defect on this corpus is in the splitter's BALANCE and the SAMPLING rule (BUG-1464: 284 convergent
+  breaches carrying 51.1 % of convergent segments, with S2 reading 5 segments from clusters averaging 646, worst 1,111),
+  i.e. **the loss is where e-means is not**.
+
+So "e-means is better than k-means" is TRUE about the **solver** — a lower k-means objective and 10-45x fewer epochs to
+it — and **irrelevant to the two questions actually asked of S1.5**: how long the stage takes (embedding) and how good
+the granularity is (thresholds, diversity, splitter balance, sampling).
+
+### 6.2a.1 THE ADOPTION RULE, stated so it cannot drift
+
+> **Adopt e-means at the NEXT S1.5 re-run that happens for another reason. Never as the reason for one.**
+>
+> There it is free (the stage is being rebuilt anyway), it must be scored on T-383's gold frame in the SAME sitting as
+> Lloyd's, and its acceptance bar is "no worse on the frame, faster on the splitter" - not "lower objective".
+
+A re-run is NOT cheap merely because S1.5 is deterministic: determinism (PHASE0: S1.5 **699/699 identical, jaccard 1.0**)
+means a re-run reproduces **today's** partition exactly, so a v2 could only offer a *different* partition whose value is
+unmeasurable without the gold set - while the thing it invalidates, lane 1's ~16 h, is the stage **measured to be
+non-reproducible** (S2 jaccard **0.001** against itself) and is therefore evidence that cannot be re-bought cheaply. A
+certain loss of the control arm against an unmetered solver speedup on <1 % of a stage that already finished is not a
+trade; it is churn with a stopwatch.
+
+
 ## 6.3 What a re-run would actually cost, and what it would inherit
 
 | item | measured now |

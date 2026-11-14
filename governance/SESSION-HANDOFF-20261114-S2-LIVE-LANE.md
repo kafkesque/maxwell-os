@@ -275,3 +275,48 @@ changed three things in this handoff. The full argument is
 6. **DO NOT RE-RUN S0→S2.** Unchanged and re-derived (§6.1/§6.4 of the sweep): merging the 2-segment population yields ~74
    FBs against 130 today — a measured loss — and a re-extracted corpus flowing into a frozen S4 is still a frozen S4.
    Trigger for re-running anyway: **≥300-cluster comparison showing +15% FB yield at no loss of type-accuracy.**
+
+---
+
+## 11. THE BATCHES, THE OWNER'S APPROVALS, AND THE TWO INSTRUCTIONS THAT CHANGED (2026-11-14, later)
+
+### 11a. `governance/BATCH_LEDGER_20261114.md` is the new index — read it before any corpus or re-run argument
+It exists because the owner asked which existing batches make the decision educated, and the answer found three facts
+that had been measured, recorded, and then **not consulted**:
+1. **S0.5 -> S1 -> S1.5 were ALREADY re-run for this pass** — 1,519 books, 442,840 segments, 697.7M chars chunked, 17,905
+   clusters + 41,889 singletons, 2026-11-12/13. The "shouldn't we re-run rather than finish S2?" question is answered by
+   the tree: the expensive deterministic half of the re-run is one day old. Only the non-deterministic half (S2) is open.
+2. **S2 is not reproducible and never was** — `PHASE0_IDEMPOTENCY_REPORT.md` measured two width-1 runs of the same 521
+   clusters at **jaccard 0.001**; re-measured today from the arms' own checkpoints, 229 `fb_id`s in common and **0**
+   byte-identical. So every quality claim needs a paired, same-sitting instrument — which is what the gold set is for.
+3. **`t11/singleton_fbs.jsonl` holds 5,202 singleton FBs** that overlap the committed corpus by name at **0.3%**. The
+   singleton lane is additive material, not a duplicate factory — and it is the only singleton baseline on disk, which is
+   why the 3.1 GB `t11` disposal (blocked by BUG-1436's harvest) must stay blocked until lane 3 is sampled.
+
+### 11b. The owner's approvals, recorded verbatim, with the condition attached
+> *"I approve your recommendation T1 and T5 in case if they dont be affected by those proposed advancements"*
+
+**Both are mechanically unaffected, and the condition is discharged by measurement rather than by assurance.**
+- **T1** (concurrency): no candidate in the sweep touches engine concurrency, so the width-2 question is orthogonal. **But
+  its CONTROL changed** (§11c) — the approval is for the decision, and the test that decides it is now cheaper.
+- **T5** (lane 2/3 scope): no candidate changes lane composition, so the scope question stands. **Its shape sharpened**
+  (§11d): lane 2 keeps its place; lane 3 gets a ~2 h sample before its ~43 h remainder.
+
+### 11c. T1's instruction is CORRECTED: "byte-identical" was unattainable
+The bar is now the **divergence RATE**, because width-1 against itself already diverges (jaccard 0.001). Run 20 real
+clusters at width 1 twice and at width 2 twice on a **scratch** run id, compare divergence rate per arm and the
+content-type mix per arm, and adopt width 2 only if it is not worse beyond the binomial interval at that n. D-3459 already
+asked for "the same clusters at width 1 twice, plus width 3 against width 1" — this is that control with a metric that can
+actually be met. Expect ≈14–18 h returned depending on the remaining-hours estimate (1.21x at width 3).
+
+### 11d. T5's instruction is SHARPENED: lane 3 is the largest block with no measured rate
+lane 1 remaining ≈ **19 h** · lane 2 (13,368) ≈ **57 h** at lane 1's measured 15.4 s/cluster · lane 3 (41,889 records
+at `singleton_batch_size: 4` ≈ 10,472 calls) ≈ **45 h at the same call time — a rate nobody has measured.** Run a
+stratified **2,000-record sample (~2 h)** of lane 3 first and measure FB-per-target on the same instrument as lane 1.
+Sequencing unchanged and sequential: `lane 1 -> S4/S5 on lane 1 (~1–2 h) -> read 65e808a5 -> S4 sample -> lane 2 -> lane 3
+sample -> lane 3 decision`.
+
+### 11e. What did NOT change
+The re-run ruling (DO NOT STOP, DO NOT RE-RUN: a third pass is earned by the gold set, not by opinion), the door
+(BUG-1264/D-3469 ready to land), D-3459's width-1 ruling until the control says otherwise, and the debt position
+(327 open, no new bugs).

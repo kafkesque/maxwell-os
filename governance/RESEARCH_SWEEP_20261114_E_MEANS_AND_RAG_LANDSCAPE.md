@@ -442,13 +442,17 @@ re-verified, therefore cited as a pointer only.
 **T1 — concurrency width 2 (the ~18 h it would buy).** Do not decide it on the hours; decide it on a control.
 ```
 # PREREQUISITE (D-3459 ruling 2): max_workers has no declared config home.
-#   config/engine.yaml#batching.cap_home points at fanout.max_parallel — declare it there, or declare a new key.
+#   config/engine.yaml#batching.cap_home points at fanout.max_parallel - declare it there, or declare a new key.
 # THEN, at the lane-1 boundary, on a SCRATCH run id (never the live one):
-#   2 real clusters x width 1 twice  +  2 real clusters x width 2 twice
-#   compare the checkpoint records BYTE FOR BYTE
+#   20 real clusters x width 1 twice  +  20 real clusters x width 2 twice
+#   compare the DIVERGENCE RATE per arm (differing records / compared records) and the content-type mix per arm
 ```
-Adopt **only if byte-identical**. Adopt → 18 h saved. Not identical → close D-3459's queued determinism control for good.
-Either outcome is a win; that is why it is first after the lane.
+**CORRECTED 2026-11-14 — "byte-identical" was the wrong bar and this file withdraws it.** `PHASE0_IDEMPOTENCY_REPORT.md`
+already measured that two **width-1** runs of the same 521 clusters disagree at **jaccard 0.001** (S2 is the only
+non-deterministic stage; S0/S1/S1.3/S1.5 are all 1.0). A byte-identical standard would therefore reject width 2 for a
+property width 1 does not have. Adopt width 2 if its run-to-run divergence is **not worse than width 1's** at that n; if it
+is worse, close D-3459's queued control for good. Either outcome is a win — which is why it is first after the lane.
+Proof and the full arithmetic: `governance/BATCH_LEDGER_20261114.md` §2a and §3b.
 
 **T5 — lanes 2/3 (the ~63 h).** Neither skip nor front-load.
 ```
@@ -459,8 +463,13 @@ without re-creating the queueing tax this session measured (§2d of the evidence
 ~15 s/call is one to two hours — and it buys the only evidence that can answer "is the 63-hour bulk worth having?"
 *before* it is spent. Do not compress it by starting lane 2 early.
 Rationale: **88% of the existing 7,649 FBs are single-source** (6,751 vs 898 convergent). Skipping lanes 2/3 deletes the
-corpus's bulk; front-loading them delays every measurement that would tell you whether the bulk is worth having. Lane 2
-sits at the bottom of the measured yield curve by construction (single-source = source_diversity 1).
+corpus's bulk; front-loading them delays every measurement that would tell you whether the bulk is worth having.
+**MEASURED 2026-11-14 (`governance/BATCH_LEDGER_20261114.md` §2c/§3c), which sharpens this:** the singleton lane is NOT a
+duplicate factory — 5,202 singleton FBs exist on disk, all with `evidence_passages`, and only **16 of 5,202 (0.3%)**
+overlap the committed corpus by name. But lane 3 is also the **largest block with no measured rate**: 41,889 records at
+`singleton_batch_size: 4` ≈ 10,472 calls, ≈ 45 h at lane 1's call time. **So: run a stratified 2,000-record sample of
+lane 3 first (~2 h), measure FB-per-target on the same instrument as lane 1, then spend the remaining ~43 h or do not.**
+That is the difference between spending 45 h and spending 45 h knowing something.
 
 # §9. REVALUATION LEDGER — every related item re-examined, and what happened to it
 

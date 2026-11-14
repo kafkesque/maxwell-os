@@ -239,3 +239,39 @@ PRESERVED at `governance/evidence/BLOAT_20260929_MANIFEST.json` because it names
 3. If the machine must sleep/log out again: the lane will die at the next checkpoint and resume on restart with ≤5
    clusters of exposure (**proven**, §1). Restart with the command in §1.
 4. Decide what `knowledge pipeline/admission_quarantine/` (8.6 G) is — it is the last large reclaimable space.
+
+---
+
+## 10. CORRECTIONS TO §§6–8, MEASURED 2026-11-14 — read this before acting on any item above
+
+The owner pushed back on T-111 ("the t11 checkpoints already exist, so review the change"), and answering it by measurement
+changed three things in this handoff. The full argument is
+`governance/RESEARCH_SWEEP_20261114_E_MEANS_AND_RAG_LANDSCAPE.md` §7–§9; this is the delta.
+
+1. **THE BLOCKED PAIR IS NOT THE PAIR §6 NAMES.** `wc -m` at HEAD: `stage4_merge.py` **152,966** (over),
+   `stage6_commit.py` **100,687** (over, and named in no open item), `stage2_extract.py` **92,024** (**under** — item 7's
+   89,588 is a stale reading of a file that was never over the cap). Both blocked files are POST-extraction: **S4 and S6**.
+   `--census` is green today only because `stage6_commit.py` is not a declared `writer_of_record`; it is refused the moment
+   it is staged, i.e. on the first S6 edit after the lane.
+2. **THE CAP'S OWN WITNESS HAS CROSSED THE CAP.** `config/r5_review_gate.yaml:112` anchors 100,000 on *"stage6_commit.py
+   (98,664 chars) returned a real verdict (APPROVE 2026-10-12)"*. That file is now 100,687. The largest module ever shown
+   reviewable is now over the line — which is a stronger argument for diff-scoped review than any prose in BUG-1264.
+3. **BUG-1264 (item 8) IS A BUILD, NOT A DECISION — AND IT IS ONE COMMIT.** `certify()` returns `"oversized"` **before** it
+   reads a single draw (`scripts/check_r5_verdicts.py:186`), so a diff verdict, an output diff against t11, or a checkpoint
+   comparison can never satisfy the rail. The reviewer itself was never the blocker (`r5_review_gate.py` already takes
+   `--file` and `--context-file`, :918/:920). Cost: one config block + one journal `scope` field + one clause in
+   `certify()`. **One commit**, not the two §6.7 of the sweep first claimed — the two-commit constraint binds a NEW MODULE
+   (the rehearsal overlays only DECLARED mutation subjects, BUG-1322), and this route adds neither a path nor a rail.
+4. **AND THE ADVANCES DO NOT WAIT ON IT.** Measured door accounting (sweep §7.4): **13 of 15** candidate doors from the
+   full S0–S6 sweep need no over-cap edit. The three highest-leverage S2 items are `tools/` harnesses (gold set, golden-block
+   ablation, grammar A/B) that measure the stage the lane is already producing. Only S4 classification and S6 retrieval are
+   shut.
+5. **THE POST-LANE WINDOW, IN ORDER** (supersedes the ordering inside §6 item 1):
+   `lane 1 ends` → **boundary window**: declare `max_workers`' config home, run the **T1 determinism control** (20 clusters,
+   width 1 x2 vs width 2 x2, scratch run id, records diffed byte-for-byte), then BUG-1459+1460+1461+1462 in one re-stamp →
+   **BUG-1264 build** (unblocks S4 *and* S6) → **S0.5 / BUG-604 identity repair** (pure function, no engine) → **S4/S5 on
+   lane 1** (~1–2 h) → read the review sample `65e808a5` → **lane 2**. Sequential, not concurrent: one engine, so overlap
+   re-creates the queueing tax.
+6. **DO NOT RE-RUN S0→S2.** Unchanged and re-derived (§6.1/§6.4 of the sweep): merging the 2-segment population yields ~74
+   FBs against 130 today — a measured loss — and a re-extracted corpus flowing into a frozen S4 is still a frozen S4.
+   Trigger for re-running anyway: **≥300-cluster comparison showing +15% FB yield at no loss of type-accuracy.**

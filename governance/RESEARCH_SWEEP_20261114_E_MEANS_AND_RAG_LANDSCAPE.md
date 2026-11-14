@@ -276,3 +276,208 @@ is still a corpus with a frozen classifier. **RULING: BUG-1264/T-111 is the firs
 adoption candidate in this file.** T-111's own entry already records the ordering constraint that makes it non-trivial
 (a new module cannot be declared as a consumer in the commit that first adds it, because
 `check_boundary_rehearsal` materialises the tree from `git archive HEAD`), so it is a two-commit change, not one.
+
+> **CORRECTION — measured in §7.3, same day: "two commits" is wrong for THIS route.** The two-commit constraint is a
+> NEW-MODULE constraint (the rehearsal's declared overlay must carry "a path one of its DECLARED rails opens",
+> BUG-1322), and it binds the SPLIT route (T-221's shape: new modules + a new entrypoint + a new `writer_of_record`).
+> The diff-scope route adds **no new path and no new rail** — one existing config block, one journal `scope` field, one
+> clause in `certify()` — so it is **one commit**. The build is still blocked *during* the lane, but by BUG-1181 (the
+> deep reviewer is a model, and no model may be loaded while the lane runs), not by the commit ordering.
+
+---
+
+# §7. THE OWNER'S T-111 CHALLENGE — "the t11 checkpoints already exist, so review the CHANGE" — ANSWERED WITH THE DOOR ACCOUNTING
+
+The challenge is right about the reviewer, right about the checkpoints, and the blocker is neither. It is one function
+that decides **before it looks at any verdict**, and one number no one has re-measured against the tree.
+
+## 7.1 First, the measurement the entry never took: what is actually over the cap
+
+`max_source_chars: 100000` (config/r5_review_gate.yaml:116, deep tier). Measured today at HEAD, `wc -m`:
+
+| module | chars | vs the 100,000 cap | named by T-111? |
+|---|---|---|---|
+| `pipeline/stage4_merge.py` | **152,966** | 1.53x OVER | yes — correct |
+| `pipeline/stage6_commit.py` | **100,687** | **1.007x OVER** | **no — unnamed** |
+| `pipeline/stage2_extract.py` | **92,024** | under | yes — **WRONG** |
+| `stage0_convert.py` / `stage0_5_extract_metadata.py` | 60,495 / 19,038 | under | — |
+| `stage1_chunk.py` / `stage1_3_prefilter.py` / `stage1_5_embed_cluster.py` | 16,930 / 11,399 / 37,125 | under | — |
+| `stage5_verify.py` | 60,465 | under | — |
+
+Three corrections, all measured, none of them opinions:
+
+1. **`stage2_extract.py` is UNDER the cap and always was.** T-111's own text — "stage4_merge.py **and
+   stage2_extract.py** exceed it" — is wrong on the second file. S2 was never budget-blocked; S2 is blocked by the
+   live lane, which is a different door and a temporary one.
+2. **`stage6_commit.py` is OVER the cap and is named nowhere.** By 687 characters (0.7%). `--census` is green today
+   *only* because that file is not a declared `writer_of_record`; the moment it is staged it is refused as oversized.
+3. **That file is the cap's own witness, and it has drifted past the cap.** config/r5_review_gate.yaml:112 records:
+   *"pipeline/stage6_commit.py (98,664 chars) returned a real verdict (APPROVE 2026-10-12)"*. Between 2026-10-12 and
+   today the ONLY module that proved 98,664 is reviewable grew to 100,687. The anchor is not a ceiling that was
+   guessed too low; it is a measurement whose subject outgrew it.
+
+**So the blocked set is exactly TWO files, and both are POST-extraction: S4 (classify) and S6 (commit/fusion).**
+
+## 7.2 The checkpoints are a QUALITY baseline; the rail asks a different question
+
+The R5 rail does not ask *"is this change good?"*. It asks one question, and `certify()`
+(scripts/check_r5_verdicts.py:171) answers it in a declared ORDER whose first clause is the finding:
+
+```
+if size > cap:
+    return "oversized"            # :186 — BEFORE any draw is read
+approves = [d for d in draws if d.get("verdict") == "APPROVE"]
+if not approves:
+    return "no_approve"
+```
+
+A diff verdict, an output-diff against the t11 checkpoints, or a checkpoint comparison **cannot satisfy this rail at any
+price**, because the refusal is decided from the byte count before the journal is consulted. And the rail has no diff
+mode at all: it enumerates staged paths with `git diff --cached --name-only --diff-filter=ACMR` (:222) and its only
+modes are `--staged`, `--census`, `--selftest` (:922–:930). **BUG-1264 must be BUILT, not switched on.**
+
+**The reviewer is not the blocker** — and this is the part the challenge is right about. `scripts/r5_review_gate.py`
+already takes `--file` (repeatable, :918) and `--context-file` (repeatable, :920), and BUG-1264's own OWED text says so:
+*"the gate already accepts supplied context (`gate_one(..., context, ...)`), so the material exists; what is missing is a
+declared rule that the reviewer is shown the change and its verdict is ABOUT the change."* You can hand the seated
+reviewer a `git diff` **today** and it will return a verdict. Nothing will read it.
+
+**The owner's instinct is right and lands on the wrong artifact.** The t11 corpus is the correct subject for an EVAL
+(*"did the output get better?"*) and can never be the subject of a VERDICT (*"may these bytes land?"*). BUG-1264's remedy
+is not "review the checkpoint"; it is "declare that a verdict may be ABOUT a change, and give the journal a scope".
+
+## 7.3 What it costs — ONE commit, not two (§6.7 CORRECTED here)
+
+The build is three edits, all to files that exist at HEAD and all under the cap:
+1. a declared block in `config/r5_review_gate.yaml` (a diff scope: the cap on the diff, and that the whole-file reading
+   becomes non-blocking when the file is over cap);
+2. a `scope` field on the journal row (`governance/r5_reviews.jsonl` already carries `sha256_16` + budget);
+3. a second clause in `certify()`: when the whole-file reading is `oversized`, accept a diff-scoped APPROVE whose
+   digest is the `sha256_16` of the unified diff.
+
+**§6.7 said "two commits". That is corrected.** T-111's two-commit constraint is a NEW-MODULE constraint, and its
+mechanism is named in `scripts/check_boundary_rehearsal.py`: the rehearsal fixture holds TRACKED HEAD bytes
+(`git archive HEAD`) and its declared overlay must carry *"a path one of its DECLARED rails opens (BUG-1322)"*. A change
+that adds **no new path and no new rail** — one existing config, one existing rail, one existing journal — does not touch
+that constraint. Two commits are required only for the SPLIT route (T-221's shape: new modules, new entrypoint, a new
+`writer_of_record`).
+
+**It is blocked during the lane, but not by its design:** `scripts/*` is deep tier, so the edit itself owes an R5
+APPROVE, and the deep reviewer is gpt-oss-20b — loading it while the lane runs is BUG-1181's prohibition. The build
+belongs in the lane-1 boundary window, which is where it already sits.
+
+## 7.4 The door accounting for every advance in both sweeps — the actual answer to "why not adapt them"
+
+The answer is: **we can, and 13 of the 15 doors are open.** Two are shut, both post-extraction, both by the same 6,722
+characters.
+
+| candidate (from §6.6 and the two delegated sweeps) | door it needs | gated by T-111? |
+|---|---|---|
+| S2 gold set (Dagdelen recipe) | new `tools/` harness + `governance/` | no — `tools/*` is deep but **under cap**, so a verdict is obtainable |
+| S2 golden-block ablation (count x order x position) | prompt/config + `tools/` | no |
+| S2 grammar A/B (re-point `tools/ab_test_grammar.py`, closes D-2385) | `tools/` (4,370 chars) | no |
+| S2 batch-invariance control (Thinking Machines) | `tools/` + engine config | no |
+| S0 Docling | `stage0_convert.py` 60,495 | no |
+| S0.5 identity repair (BUG-604) | `stage0_5_extract_metadata.py` 19,038 | no |
+| S1 chunker reset | `stage1_chunk.py` 16,930 + config | no |
+| S1.5 cluster-id stability | `stage1_5_embed_cluster.py` 37,125 | no |
+| S1.5 embedding swap (Qwen3-Embedding-0.6B 4-bit) | `embeddings.py` + config | no |
+| S1.5 e-means (next-gen arm) | `stage1_5_embed_cluster.py` 37,125 | no |
+| S2 constrained decoding (`logits_processors`) | `stage2_extract.py` 92,024 | no — but **FROZEN** by the live lane |
+| S5 entailment change | `stage5_verify.py` 60,465 | no (and not worth it: §6.6) |
+| **S4 classification quality** | **`stage4_merge.py` 152,966** | **YES** |
+| **S6 fusion / RAPTOR layer / graph view** | **`stage6_commit.py` 100,687** | **YES (newly found, 7.1)** |
+| derived graph view / hybrid retrieval **built read-only above S6** | a NEW `pipeline/` module (under cap by construction) | no — and this is the route §6.6 says to take |
+
+Two consequences fall out, and they are the strategic answer:
+
+- **No sweep candidate requires a re-run of S0→S2 to be adopted.** Not one. The three highest-leverage S2 items are
+  `tools/` harnesses that measure the stage the lane is already producing.
+- **The only two closed doors are exactly where the additive value is** (S4 classification, S6 retrieval) — which is why
+  the lever order in §6.7 stands even though its commit arithmetic was wrong.
+
+# §8. THE CONSOLIDATED PER-STAGE RULING — MUST / SHOULD / REFERENCE / REJECT
+
+Grades: **VERIFIED** = the abstract was fetched and read (this session or by the delegated sweep, id checked against
+`/abs/<id>`, never from memory) · **MEASURED-HERE** = read off this repository · **KNOWN-NO-CLAIM** = recalled but not
+re-verified, therefore cited as a pointer only.
+
+| stage | MUST (adopt: the test is cheap and the defect is measured) | SHOULD (adopt when its ONE test is run) | REFERENCE ONLY (cite; do not build) | REJECT (and the measurement that rejects it) |
+|---|---|---|---|---|
+| **S0 convert** | — | Docling (2408.09869, VERIFIED) as a declared arm in the **next admission batch only** | Pandoc/docling comparison harness exists in-repo | Re-converting the frozen corpus: changes every id downstream for a parse-fidelity gain **nobody has measured** |
+| **S0.5 metadata** | **BUG-604 identity repair** — a pure function, zero engine calls, testable offline, repairs the key the convergence test is computed through (MEASURED-HERE) | deterministic parse-first-then-LLM | Open Library API — **a C3 egress decision, not a code decision** (book titles leave the box) | LLM-first metadata as the default: it is the defect |
+| **S1 chunk** | — | chunker reset to ~200–400 **tokens**, zero overlap (Chroma eval, VERIFIED-BY-SWEEP: Recursive-400 recall 89.5 / precision 17.7 vs Recursive-200 recall 88.1 / precision 29.9) — **only inside a re-run, and only if the S2 gold set shows recall is chunk-bound** | Late Chunking (2409.04701, VERIFIED-BY-SWEEP) — needs a long-context embedder, is an S1.5 change by another name | **Semantic chunking** — 2410.13070 (VERIFIED-BY-SWEEP) measures the cost without the benefit; today's 300w/50-overlap is already in the validated band |
+| **S1.3 prefilter** | — | — | — | Any NULL pre-filter: **REFUTED BY DATA** (NULL segments median 1,572 chars vs OK 1,577, n=125/1,225 — §2 of the evidence file). That 12–16 h saving does not exist |
+| **S1.5 cluster** | **content-addressed, insertion-stable cluster ids** (BUG-1432/1433: ordinal ids re-cut 98.9% of clusters on 5% insertion — an ARCHITECTURE defect, MEASURED-HERE). Mechanism: FAISS spherical k-means + `scipy.optimize.linear_sum_assignment` over content-addressed centroids | Qwen3-Embedding-0.6B (2506.05176, VERIFIED-BY-SWEEP) + mlx 4-bit DWQ — measure recall@k on the t11 FBs first | HDBSCAN "hold the clustering fixed" tutorial (method for stable assignment, no code) | **e-means (2611.09501, VERIFIED)** as a *granularity* fix: it claims a lower k-means objective and 10–45x faster convergence; granularity is set by `k` and the source-diversity rule, neither of which it touches (§6.2). Adopt as SPEED for the next generation, never as a quality claim. **No paper on insertion-stable cluster identity could be found by either sweep — this is unclaimed ground and must be designed, not borrowed.** |
+| **S2 extract** | **Build the gold set and measure RECALL** (Dagdelen, s41467-024-45563-x, VERIFIED). Nothing else in this row is interpretable without it: 26.4% of clusters return NULL and NULL clusters are byte-indistinguishable from successes | golden-block ablation (count x order x position: Many-Shot 2404.11018, Fantastically Ordered 2104.08786, Lost-in-the-Middle 2307.03172 — all VERIFIED-BY-SWEEP); batch-invariance control (batch 1 vs 8, byte-identical count) **before any other A/B** | Batch-invariance (Thinking Machines): the reason temp=0.0 is not a determinism guarantee | **Grammar-constrained decoding as a free win** — D2408 (constrained decoding produced EMPTY gpt-oss content) and 2405.21047 (GCD distorts the distribution). Reopen only through `tools/ab_test_grammar.py` re-pointed at S2, scored on *principles found*, never on JSON validity |
+| **S4 merge/classify** | **BUG-1264/T-111** — the door itself (§7.3) | GraphRAG-shaped entity extraction **from fields the FBs already carry** (2404.16130, VERIFIED) — zero decode | GraphRAG as a pipeline | A second GraphRAG extraction pass over the corpus = **a second S2-sized decode** |
+| **S5 verify** | — (D2298's fail-closed DeBERTa stands) | — | per-claim entailment / FActScore lineage (KNOWN-NO-CLAIM) | 3–5x token cost on a non-bottleneck stage while S5's false-accept rate is unmeasured |
+| **S6 commit/retrieval** | **Hybrid retrieval + fusion** (the FTS leg already exists, MEASURED-HERE) | **RAPTOR-shaped abstraction tree above the committed FBs** (2401.18059, VERIFIED) — embeddings only, no generation, read-only | Graph view derived from FB fields | Building either through `stage6_commit.py` before BUG-1264: the file is 687 characters over the cap (§7.1) |
+
+## 8.1 Adoption order by leverage ÷ cost (the sequence, consequential)
+
+1. **S0.5 / BUG-604 identity repair** — a pure function, needs no engine, improves the CURRENT corpus, and repairs the
+   field the convergence test is computed through. The only item that raises quality without a re-run.
+2. **BUG-1264 / T-111 (the door)** — unblocks S4 and S6; costs one config block, one journal field, one clause.
+3. **S2 gold set + recall** — turns every later S2 argument into a measurement. 40 clusters, hand-annotated.
+4. **S1.5 cluster-id stability** — design work, unclaimed ground; the 98.9% churn is what makes lanes non-comparable.
+5. **S6 hybrid retrieval + RAPTOR-shaped tree** — highest product value per hour; read-only; no re-extraction.
+6. **S4 classification change** — first consumer of the door.
+7. **S1 chunker reset / S1.5 e-means / S0 Docling** — all three are *re-run* items; they wait for the trigger in 8.2.
+
+## 8.2 The re-run question, reconciled with "do not waste time running S2"
+
+**RULING (unchanged, and re-derived in §6.1/§6.4): DO NOT STOP THE LANE. DO NOT RE-RUN S0→S2.**
+
+- The marginal 2-segment population is **50% of the lane**, has the highest null rate (25.3%), and produces **45% of the
+  FBs (130 of 291)**. Merging clusters upward yields ~74 FBs against 130 today — a **measured loss**, not a hypothesis.
+- Yield is already flat from 3 to 20 segments (84–93%), so "better-grained clusters" has no headroom at the top.
+- **A re-run is not a substitute for the two closed doors.** A re-extracted corpus flowing into a frozen S4 is still a
+  corpus with a frozen classifier (§6.7).
+- **Named trigger for re-running anyway:** a >=300-cluster comparison that shows **+15% FB yield at no loss of
+  type-accuracy**. Until that number exists, "re-run first" is an opinion and the lane is 16 hours of measured progress.
+
+## 8.3 T1 and T5 as owner-runnable instructions
+
+**T1 — concurrency width 2 (the ~18 h it would buy).** Do not decide it on the hours; decide it on a control.
+```
+# PREREQUISITE (D-3459 ruling 2): max_workers has no declared config home.
+#   config/engine.yaml#batching.cap_home points at fanout.max_parallel — declare it there, or declare a new key.
+# THEN, at the lane-1 boundary, on a SCRATCH run id (never the live one):
+#   2 real clusters x width 1 twice  +  2 real clusters x width 2 twice
+#   compare the checkpoint records BYTE FOR BYTE
+```
+Adopt **only if byte-identical**. Adopt → 18 h saved. Not identical → close D-3459's queued determinism control for good.
+Either outcome is a win; that is why it is first after the lane.
+
+**T5 — lanes 2/3 (the ~63 h).** Neither skip nor front-load.
+```
+lane 1 completes  ->  S4/S5 run on lane 1  ->  read the review sample (65e808a5)  ->  launch lane 2
+```
+**"Sequential, not concurrent" — read this before optimising it.** There is ONE engine, so S4/S5 and lane 2 cannot overlap
+without re-creating the queueing tax this session measured (§2d of the evidence file). The step is short — 291 FBs at
+~15 s/call is one to two hours — and it buys the only evidence that can answer "is the 63-hour bulk worth having?"
+*before* it is spent. Do not compress it by starting lane 2 early.
+Rationale: **88% of the existing 7,649 FBs are single-source** (6,751 vs 898 convergent). Skipping lanes 2/3 deletes the
+corpus's bulk; front-loading them delays every measurement that would tell you whether the bulk is worth having. Lane 2
+sits at the bottom of the measured yield curve by construction (single-source = source_diversity 1).
+
+# §9. REVALUATION LEDGER — every related item re-examined, and what happened to it
+
+| item | what was found | disposition |
+|---|---|---|
+| **T-111** | two of its three size claims are wrong: `stage2_extract.py` is 92,024 (**under**), `stage6_commit.py` is 100,687 (**over, unnamed**); its remedy is BUG-1264; the change is ONE commit, not two | **CORRECTED** (register text amended this session) |
+| **BUG-1264** | `certify()` refuses on size **before** reading any draw (:186), so no verdict of any scope can land a diff today; the gate already accepts context (`--context-file`); the cap's own witness drifted 98,664 → 100,687 | **EVIDENCE ADDED**, state unchanged (OPEN — it is owed WORK, not a finding) |
+| **T-221** | **legitimately DONE**: `scripts/recompute_decision_summary.py` went 148,972 → **79,082** bytes across 10 reviewable files (D-3287), every one carrying an APPROVE. The SPLIT is a proven remedy — but the task is closed, so `config/r5_review_gate.yaml:432` and the rail's docstring (:23) still name a CLOSED task as the live remedy for `stage4_merge.py` | **STALE POINTER named.** Correction is ordered AFTER BUG-1264's build: retiring "split" before a diff-scope path exists would leave the file with NO named remedy at all |
+| **BUG-1432 / BUG-1433** | ordinal cluster ids re-cut 98.9% on 5% insertion | **CONFIRMED, promoted** to item 4 of 8.1 — it is why lanes are not comparable |
+| **BUG-604** | one book splits into two `source_id`s, corrupting the field the convergence test is computed through | **CONFIRMED, promoted** to item 1 of 8.1 |
+| **BUG-805** | extended: a decode rate must name BOTH `decode_context_size` AND the generation length (the 49.5 tok/s declaration is a `max_tokens=32` burst) | **AMENDED** (earlier this session) |
+| **BUG-1358** | ZERO speed lever at S2's shape: 2,017-char bodies / 463.5-token completions = 4.35 chars/token, i.e. no reasoning span to strip | **RANKING WITHDRAWN** in three places |
+| **BUG-303 / BUG-1052 / BUG-1033** | no new evidence; not contradicted by this sweep | **NO CHANGE** |
+| **BUG-1459/1460/1461/1462** | open, all in the boundary window | **NO CHANGE** |
+| **D-2385** (grammar decoding OFF) | still correct, and its stated reason (xgrammar absent) is now joined by a second: 2405.21047 + D2408 measure WHY | **CONFIRMED**; closing route = re-point `tools/ab_test_grammar.py` at S2 |
+| **D-2408** | constrained decoding → EMPTY gpt-oss content | **CONFIRMED** (the strongest single argument against "grammar = free") |
+| **D-3284** | conductor + safety supervision may stay on the paid host until a local rung is PROVEN | **CONFIRMED**, not superseded (owner ruling recorded in config/escalation_policy.yaml) |
+| **D-3459** | width-2 is blocked by a queued determinism control; `max_workers` has no declared config home | **CONFIRMED**; now stated as a runnable procedure (8.3) |
+| **D-3466 / D-3467 / D-3468** | checkpoint-truth resume, settings digest in the manifest, split probe off | **CONFIRMED / NO CHANGE** |
+| **T-311 / T-312** relative to this sweep | untouched by any candidate here | **NO CHANGE** (listed so their absence is not mistaken for an oversight) |

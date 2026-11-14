@@ -2791,10 +2791,18 @@
     {
       "id": "BUG-1264",
       "title": "(MED, OPEN 2026-11-05) \u2014 THE DEEP-TIER REVIEW JUDGES THE FILE, NOT THE DIFF, SO A ONE-LINE FIX INHERITS THE FILE'S STANDING VERDICT AND THE",
-      "events": 1,
+      "events": 2,
       "artifacts": [
+        "config/r5_review_gate.yaml",
+        "governance/RESEARCH_SWEEP_20261114_E_MEANS_AND_RAG_LANDSCAPE.md",
         "governance/r5_reviews.jsonl",
+        "pipeline/stage4_merge.py",
+        "pipeline/stage6_commit.py",
         "pipeline/stress_test.py",
+        "scripts/check_r5_verdicts.py",
+        "scripts/r5_review_gate.py",
+        "stage2_extract.py",
+        "stage4_merge.py",
         "stress_test.py"
       ]
     },

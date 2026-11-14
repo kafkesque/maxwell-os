@@ -245,13 +245,21 @@ tasks:
   priority: WORTH
   state: open
   mover: pipeline
-  title: BUDGET — the reviewer can only review WHOLE files under 100,000 chars; stage4_merge.py and stage2_extract.py exceed it
-  why: D-2969 declared the review unit for oversized modules to be the CHANGE. Two pipeline modules currently exceed the cap, so their next substantive edit must be reviewed as a diff or the cap must be
-    re-measured (never raised without a measurement).
+  title: BUDGET — the reviewer can only review WHOLE files under 100,000 chars; stage4_merge.py (152,966 chars) and stage6_commit.py (100,687 chars) exceed it
+  why: 'D-2969 declared the review unit for oversized modules to be the CHANGE. Two pipeline modules currently exceed the cap, so their next substantive edit must be reviewed as a diff or the cap must be
+    re-measured (never raised without a measurement). THE PAIR NAMED HERE WAS THE WRONG PAIR FOR SEVEN DAYS (measured 2026-11-14, wc -m at HEAD) - stage2_extract.py is 92,024 chars and was ALWAYS under
+    the cap, so its next substantive edit never needed a diff review, while stage6_commit.py is 100,687 chars and was named NOWHERE, so the first S6 edit after the lane would have hit a refusal this row
+    never predicted. THE REAL BLOCKED SET IS EXACTLY TWO FILES AND BOTH ARE POST-EXTRACTION - S4 (classify) and S6 (commit/retrieval) - which is where every additive idea in the 2026-11-14 sweep lands.
+    AND THE CAP''S OWN WITNESS HAS CROSSED IT: config/r5_review_gate.yaml#tiers.deep anchors 100,000 on "stage6_commit.py (98,664 chars) returned a real verdict (APPROVE 2026-10-12)", and that file has
+    since grown to 100,687, so the anchor is no longer a live example of a reviewable size. The remedy is BUG-1264 (diff-scoped review) and it is ONE commit, not the two the split route needs - it adds
+    no new path and no new rail, and the two-commit constraint recorded below is a NEW-MODULE constraint (check_boundary_rehearsal overlays only DECLARED mutation subjects).'
   source:
   - BUG-738
+  - BUG-1264
   - D-2969
-  evidence: r5_review_gate.yaml max_source_chars vs the two module sizes (2026-10-12)
+  evidence: 'MEASURED 2026-11-14 (wc -m at HEAD): stage4_merge.py 152,966 | stage6_commit.py 100,687 | stage2_extract.py 92,024 | every other stage module under 61,000. scripts/check_r5_verdicts.py --census
+    is GREEN today only because stage6_commit.py is not a declared writer_of_record - it is refused the moment it is staged. Prior evidence line, retained: r5_review_gate.yaml max_source_chars vs the two
+    module sizes (2026-10-12).'
   gate: none
   result: 'MEASURED 2026-11-10: the cap bit exactly as this row predicted. tools/eval_suites.py reached 108,523 bytes when the third seat fixture landed (T-313 increment 5), so it could not carry an R5
     verdict and the commit rail refused EVERY edit to it - including the edit that documents why it cannot be reviewed. Repaired by the declared remedy and not by a cap raise: the three seat fixtures moved

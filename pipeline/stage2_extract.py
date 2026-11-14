@@ -320,6 +320,37 @@ def _write_verified_json(path: str | Path, payload: list) -> None:
               "NOT what this run believes it wrote", flush=True)
 
 
+def _write_verified_jsonl(path: str | Path, records: list[dict], *, force_shrink: bool = False) -> None:
+    """Write JSONL atomically AND READ IT BACK, raising when the file on disk is not what was offered.
+
+    WHY THIS EXISTS (R5 deep review of this file, 2026-11-14). `io_guard.safe_write_jsonl` is the repo's verified
+    atomic writer — it fsyncs, compares the byte count AND the record count on disk, and refuses to replace with a
+    partial file — but it does not PARSE what it wrote, so a payload that lands the right NUMBER of lines with the
+    wrong CONTENT passes it. Every OTHER persistent artifact this stage writes already verifies itself
+    (`_write_verified_json` for the segids and gated-ids sidecars, `_write_checkpoint_jsonl` for the checkpoint);
+    the NULL ledger was the one that did not, and it is the one written for a LATER reader (BUG-1343 prerequisite
+    1) rather than for this run's own resume.
+
+    WHY IT RAISES, when its sibling only warns. D2383's reasoning (a resume optimisation may not kill a long run)
+    applies to the checkpoint and the sidecars, which this run can rebuild. It does not apply here: the caller of
+    THIS helper is the NULL-ledger block, which is C23-fenced — a raise there is caught and reported as
+    `NULL LEDGER NOT WRITTEN ... LOST`, so verification costs the run nothing and the difference between "written
+    and checked" and "written, unchecked, possibly wrong" stays visible.
+    """
+    dest: Path = Path(path)
+    safe_write_jsonl(dest, records, force_shrink=force_shrink)
+    try:
+        read_back: list[dict] = load_jsonl(dest, context=f"{dest.name} read-back")
+    except Exception as e:  # noqa: BLE001 - re-raised with the file named (C16), never swallowed
+        raise RuntimeError(f"{dest.name}: read-back FAILED ({type(e).__name__}: {e})") from e
+    if read_back != records:
+        raise RuntimeError(
+            f"{dest.name}: read-back MISMATCH — wrote {len(records)} row(s), read {len(read_back)} "
+            f"(first divergence at row "
+            f"{next((i for i, (a, b) in enumerate(zip(records, read_back, strict=False)) if a != b), 'n/a')})"
+        )
+
+
 # ── BUG-1354: THE ATTEMPT LOOP AS A READING, NOT A COUNT OF TRIES ────────────────────────────────────
 # The defect was not "it retries". It was that the loop could not say WHY an attempt failed, so an
 # operator could not tell a retry that had a chance from one that was paid for nothing, and the terminal
@@ -549,6 +580,27 @@ def run_stage2(
     # ═══════════════════════════════════════════════════════════════════════
     # D2163: Principle Discovery Gate — probe convergent clusters for N>1
     # ═══════════════════════════════════════════════════════════════════════
+    # BUG-1444 (C16): a probe switched ON whose dependency cannot be imported is a measured NO-OP — 1,966 s
+    # over 844 qualifying clusters producing ZERO splits, with each cluster returned UNSPLIT (18.6% of the
+    # convergent lane in a collapsed shape) while the run looked healthy. A declared capability that cannot act
+    # must REFUSE AT THE START rather than degrade per cluster. `--only-single-source` never probes convergent
+    # clusters, so it is exempt by construction rather than by permission.
+    if SPLIT_PROBE_ENABLED and not only_single_source and convergent:
+        _probe_ok, _probe_why = split_probe_available()
+        if not _probe_ok:
+            print(f"\n❌ REFUSING TO START: stage2.split_probe_enabled is true but the probe cannot run — "
+                  f"{_probe_why}.", file=sys.stderr)
+            print("   Two honest options: (a) declare `stage2.split_probe_enabled: false` in "
+                  "config/pipeline_config.yaml and", file=sys.stderr)
+            print("   record the quality consequence (qualifying clusters are extracted UNSPLIT, relying on the "
+                  "model's own", file=sys.stderr)
+            print("   multi-principle emission), or (b) install the dependency into the RUN interpreter:",
+                  file=sys.stderr)
+            print(f"     {sys.executable} -m pip install sentence-transformers", file=sys.stderr)
+            print("   Doing neither leaves the probe writing ~2 s of dead time per qualifying cluster and "
+                  "collapsing their shape.", file=sys.stderr)
+            sys.exit(2)
+
     split_count: int = 0
     extra_fbs_estimate: int = 0
     cached_targets: list[dict] | None = None
@@ -1293,7 +1345,10 @@ def run_stage2(
     try:
         previous = load_jsonl(STAGE2_NULL_LEDGER) if STAGE2_NULL_LEDGER.exists() else []
         rows_out = stage2_schema.merge_null_rows(previous, null_rows)
-        safe_write_jsonl(STAGE2_NULL_LEDGER, rows_out, force_shrink=False)
+        # R5 2026-11-14: the ONE unverified write in this stage. safe_write_jsonl proves the byte and record COUNT;
+        # `_write_verified_jsonl` also PARSES the file back, and raises (caught below as C23) when the rows on disk
+        # are not the rows offered.
+        _write_verified_jsonl(STAGE2_NULL_LEDGER, rows_out, force_shrink=False)
         null_ledger_rows = len(rows_out)
     except Exception as _ledger_err:  # noqa: BLE001 - C16 says log AND surface; C23 says do not fail the run
         print(f"   ⚠️  NULL LEDGER NOT WRITTEN ({type(_ledger_err).__name__}: {_ledger_err}) - this run's NULL "
@@ -1314,8 +1369,15 @@ def run_stage2(
     print(f"🔧 extraction_type defaulted: {stage2_schema._EXTRACTION_TYPE_DEFAULTED_COUNT} (BUG-226)")
     print(passage_summary(prep_total))   # BUG-159/D-3381: what preparation dropped and stripped, never silent (C16)
     if all_fbs:
-        depths = Counter(fb.get("depth", "?") for fb in all_fbs)
-        print(f"📊 Depths:             {dict(depths)}")
+        # BUG-1454: S2 never sets `depth` — S4 assigns it during classification (and D-3462 keeps it advisory
+        # there). This line used to print a 100%-'?' distribution of a field THIS stage does not produce, which
+        # reads as a finding about the corpus when it is only the wrong question for this stage. It now prints
+        # the distribution when any record carries one, and STATES THE OWNERSHIP when none can.
+        _depths = Counter(str(fb.get("depth")) for fb in all_fbs if fb.get("depth"))
+        if _depths:
+            print(f"📊 Depths:             {dict(_depths)}")
+        else:
+            print("📊 Depths:             not assigned by S2 — S4 assigns depth during classification")
         routes = Counter(fb.get("route", "?") for fb in all_fbs)
         print(f"📊 Routes:             {dict(routes)}")
         _et_dist = Counter(fb.get("extraction_type", "") for fb in all_fbs)  # D2376
@@ -1424,6 +1486,7 @@ from pipeline.stage2_dedup import (  # re-exported: named in __all__ below
     is_near_duplicate,
     make_minhash,
     split_cluster_by_kmeans,
+    split_probe_available,
 )
 
 # --- moved to stage2_engine (BUG-1344/T-221): re-exported so the surface is unchanged ---
@@ -1622,6 +1685,7 @@ __all__ = [
     "run_stage2",
     "safe_write",
     "split_cluster_by_kmeans",
+    "split_probe_available",
     "stamp_record",
     "sys",
     "threading",

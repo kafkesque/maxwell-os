@@ -2,7 +2,7 @@
 
 Re-derive with `python3 scripts/bug_status.py` (source: `governance/buglog.md`).
 
-**326 open** / 968 closed / 2 held of 1296 ids.
+**324 open** / 975 closed / 2 held of 1301 ids.
 C15 append-to-handoffs required: **True** (threshold 5).
 
 **DIVERGENT 0** open id(s) whose OWN last paragraph claims a
@@ -321,22 +321,20 @@ closure that no header event records (BUG-481). They stay counted OPEN - the hea
 | BUG-1410 | (MED, OPEN 2026-11-12) — 7.1 GiB SITS IN `knowledge pipeline/admission_quarantine`, WHICH NO DECLARED RETENTION HOME COVERS | 2 |
 | BUG-1416 | (MED, OPEN 2026-11-12) — THE R5 RAIL HAS GONE QUIET ON THE TREE'S MOST CONSEQUENTIAL WRITER: at 96,646 chars `scripts/apply_admission.py` | 1 |
 | BUG-1419 | (MED, OPEN 2026-11-12) — AN EPUB THAT OPENS AS A ZIP AND WHOSE MANIFEST PANDOC REFUSES: the declared probe proves the CONTAINER is whole | 1 |
-| BUG-1428 | (MED, OPEN 2026-11-12) — TWO STAGE-4 TEST MODULES RUN LIVE MODEL BATTERIES AT MODULE SCOPE, SO THE WHOLE SUITE BECOMES UNCOLLECTABLE WHILE | 1 |
 | BUG-1430 | (MED, OPEN 2026-11-12) — THE PEN LANE'S PROBE PROVES THE CONTAINER OPENS, NOT THAT THE CONTAINER CARRIES TEXT: 18 OF 27 PDFs IN ONE FOLDER | 1 |
 | BUG-1432 | (HIGH, OPEN 2026-11-12) — CLUSTER IDENTITY IS AN ORDINAL, NOT A FUNCTION OF THE CLUSTER'S CONTENT: `cluster_id` names "the 7th community | 1 |
 | BUG-1433 | (HIGH, OPEN 2026-11-12) — THE PARTITION IS NOT INSERTION-STABLE: adding 5% to the corpus re-cuts 98.9% of the cluster memberships, so no | 1 |
-| BUG-1434 | (MED, OPEN 2026-11-13) — A 12-HOUR ACT CAN DIE WITH NO DIAGNOSTIC TRACE AT ALL: the launcher's only evidence is a MISSING "END" line, and | 1 |
 | BUG-1435 | (MED, OPEN 2026-11-13) — THE ACCUMULATOR GROWS THE EVIDENCE SET BUT NOT ITS PROJECTIONS: `source_ids` unions to N sources while | 2 |
 | BUG-1436 | (HIGH, OPEN 2026-11-13) — A TORN CHECKPOINT LINE IS DATA LOSS NOTHING COUNTS: `stage2_extract/t11/checkpoint.jsonl` line 1 lost 8 field(s) | 1 |
 | BUG-1437 | (LOW, OPEN 2026-11-13) — THE TEST-ISOLATION GUARD ATTRIBUTES ANY FILESYSTEM CHANGE TO THE TEST SUITE, so while a real stage is running it | 1 |
 | BUG-1438 | (HIGH, OPEN 2026-11-13) — continuous batching is NOT bitwise-deterministic on oMLX 0.8.0rc1: the D2492 byte-identity gate FAILS, and the | 2 |
 | BUG-1439 | (HIGH, OPEN 2026-11-13) — THE DEPTH CONFORMANCE FLOOR APPLIES A KRIPPENDORFF **ALPHA** CONVENTION AS A **COHEN'S KAPPA** GATE, AND THE | 1 |
 | BUG-1440 | (HIGH, OPEN, 2026-11-13) — the depth enum has a SECOND home in an R5-UNCOMMITTABLE file, so the duplication can be seen and cannot be | 1 |
-| BUG-1444 | (HIGH, OPEN 2026-11-13) — THE PRINCIPLE DISCOVERY GATE IS DECLARED ON AND ITS DEPENDENCY IS NOT INSTALLED, SO S2 SPENDS 844 LOCAL CALLS | 1 |
 | BUG-1445 | (HIGH, OPEN 2026-11-13) — `run.default_id` NAMES THE SUPERSEDED CORPUS AND NOTHING IN THE REPOSITORY COMPARES IT TO THE CORPUS, SO EVERY | 1 |
 | BUG-1446 | (HIGH, OPEN 2026-11-13) — THE DEPTH CLASSIFIER IS A NEAR-CONSTANT "domain" PREDICTOR ON THE FROZEN ANCHOR (κ=0.1864) AND DOES NOT REPRODUCE | 1 |
 | BUG-1447 | (MED, OPEN 2026-11-13) — THE POINTER FLIP HAS FOUR SITES, NOT ONE, AND TWO OF THEM ARE STALE HARDCODES: the serving-layer canonical run, | 1 |
-| BUG-1449 | (MED, OPEN 2026-11-13) — THE R14 STAMP RECORDS THE MODEL AND NOT THE ENGINE DECODE CONTEXT, AND ONE SERVER SETTING MOVES THE OUTPUT BY 7.5% | 1 |
+| BUG-1455 | (MED, OPEN 2026-11-14) — S2's FAILED-CLUSTER GATE IS PER-ATTEMPT, SO A RESUME DILUTES IT | 1 |
+| BUG-1458 | (MED, OPEN 2026-11-14) — ONE FILE'S R5 HISTORY SHOWS THE INSTRUMENT ABSTAINING, THEN REJECTING, ON CLAIMS ITS OWN CLAUSE REFUSES | 1 |
 
 **HELD 2** id(s) the owner has DECIDED not to work now. They are
 not repaired and not hidden: they leave `open` so the burndown means what it says, and they

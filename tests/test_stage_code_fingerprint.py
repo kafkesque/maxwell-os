@@ -84,3 +84,43 @@ def test_check_raises_on_mismatch(tmp_path):
     )
     with pytest.raises(RuntimeError, match="code fingerprint mismatch"):
         stamp.check_stage_code_fingerprint(ckpt, "stage0")
+
+
+def test_sidecar_write_is_content_verified(tmp_path, monkeypatch):
+    """R5 2026-11-14: the sidecar writer must verify what it PERSISTED, not what it composed.
+
+    A byte count proves the length, not the content. If the bytes on disk parse to a different
+    fingerprint, the honest end state is NO sidecar (absence is a supported state: the check fails
+    closed only on a MISMATCH) — never a file nobody can vouch for, and never a raise that would
+    turn a bad sidecar into a dead long run.
+    """
+    from pipeline import io_guard
+
+    def _wrong_payload(path, content, shrink_guard=True, force_shrink=False):
+        Path(path).write_text(
+            json.dumps({"fingerprint_id": "deadbeefdeadbeef", "stage_key": "stage0"}) + "\n",
+            encoding="utf-8",
+        )
+        return len(content)
+
+    monkeypatch.setattr(io_guard, "safe_write", _wrong_payload)
+    ckpt = tmp_path / "ckpt.jsonl"
+    fp = stamp.write_stage_code_fingerprint(ckpt, "stage0")
+    assert fp == "", "an unverified write must NOT return a fingerprint id"
+    assert not stamp.stage_code_fingerprint_path(ckpt).exists(), "the unverifiable sidecar must be removed"
+    assert stamp.read_stage_code_fingerprint(ckpt) is None, "no false state may survive"
+
+
+def test_sidecar_write_failure_is_loud_and_leaves_nothing(tmp_path, monkeypatch, capsys):
+    """A failed write is loud and NOT fatal (D2383 reasoning): the run continues with no
+    fingerprint, and resume simply cannot refuse on drift — which is louder than pretending."""
+    from pipeline import io_guard
+
+    def _boom(path, content, shrink_guard=True, force_shrink=False):
+        raise OSError("simulated disk full")
+
+    monkeypatch.setattr(io_guard, "safe_write", _boom)
+    ckpt = tmp_path / "ckpt.jsonl"
+    assert stamp.write_stage_code_fingerprint(ckpt, "stage0") == ""
+    assert not stamp.stage_code_fingerprint_path(ckpt).exists()
+    assert "NO code fingerprint" in capsys.readouterr().err

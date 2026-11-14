@@ -24,6 +24,7 @@ CLI:
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import sys
@@ -88,6 +89,44 @@ def decode_policy_faults(settings: dict[str, Any], required: dict[str, Any] | No
         elif bool(actual) is not bool(expected) if isinstance(expected, bool) else actual != expected:
             faults.append(f"{key}: engine has {actual!r}, declared {expected!r}")
     return faults
+
+
+def settings_digest(settings: dict[str, Any] | None = None) -> str:
+    """A 16-hex digest of the DECLARED keys' EFFECTIVE values, for the provenance stamp (BUG-1449).
+
+    WHY THIS EXISTS. D-3465 made the decode policy a run-start assertion, so a run cannot BEGIN under the
+    wrong settings — but nothing recorded WHICH policy produced the records, so two corpora generated under
+    different engine arms carry identical provenance (the 7.5%-content arm and the byte-identical arm look
+    the same after the fact). The stamp has one hook that can carry this without changing a single record:
+    `manifest_hash` (pipeline/stamp.py), which folds a canonical JSON of the manifest into every record.
+
+    WHAT IT DIGESTS, AND WHAT IT DELIBERATELY DOES NOT. Only the keys `engine.decode_policy.required`
+    declares, resolved to their EFFECTIVE values (the engine has moved a key between top-level and nested
+    blocks across versions, so the same resolution order `decode_policy_faults` uses is reused). It does NOT
+    digest the whole settings file: every unrelated GUI toggle (window sizes, keep-warm intervals) would then
+    move the hash of the entire corpus, which is a provenance stamp that says "something changed" instead of
+    "the tokens changed". A missing key is digested as the literal "NOT PRESENT" - an absent setting is a
+    state of the arm, not a reason to skip.
+
+    `settings=None` reads the live engine settings; a caller may pass a modified dict to answer
+    "would this configuration stamp differently?" without touching the engine.
+    """
+    live = read_settings() if settings is None else settings
+    want = declared()["required"]
+    effective: dict[str, Any] = {}
+    for key in sorted(want):
+        found, actual = False, None
+        if key in live:
+            found, actual = True, live[key]
+        else:
+            for block in live.values():
+                if isinstance(block, dict) and key in block:
+                    found, actual = True, block[key]
+                    break
+        effective[key] = actual if found else "NOT PRESENT"
+    payload = json.dumps({"home": "config/engine.yaml#engine.decode_policy", "effective": effective},
+                         sort_keys=True, default=str)
+    return hashlib.sha256(payload.encode()).hexdigest()[:16]
 
 
 def assert_decode_policy(strict: bool = True) -> list[str]:

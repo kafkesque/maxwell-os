@@ -620,7 +620,18 @@ stage2:
   golden_single_source_inject_enabled: true
   golden_single_source_negative: 7
   golden_single_source_max: 21
-  split_probe_enabled: true
+  #: BUG-1444 / D-3468 (2026-11-14): FALSE, and this is a MEASURED decision rather than a preference.
+  #: The probe sub-divides large high-cohesion convergent clusters by k-means on sentence embeddings, and it
+  #: cannot act on this box: `sentence_transformers` is absent from the run interpreter, so the measured result
+  #: over 844 qualifying clusters was 1,966.1 s of dead time and ZERO splits — each qualifying cluster returned
+  #: UNSPLIT through the `k-means split failed` fallback. Lane 1 is 4,537 clusters, so 18.6% of it was being
+  #: extracted in a collapsed shape while the run looked healthy. Turning it OFF removes both the dead time and
+  #: the pretence; the multi-principle path is still available from the model's own emission. The quality
+  #: consequence is RECORDED (the 844 clusters are not sub-divided) and is reversible as a declared A/B on a
+  #: probe run id — never mid-run, because a probe that changes the TARGET LIST destroys pass^k comparability
+  #: (D-3463). Installed instead?: set this true AND `pip install sentence-transformers` into the run
+  #: interpreter — `run_stage2` now REFUSES to start on the mismatch rather than degrading per cluster (C16).
+  split_probe_enabled: false
   split_probe_min_size: 20
   split_probe_max_cohesion: 0.85
   gate_enabled: true
@@ -736,6 +747,18 @@ stage2:
     - pipeline/stage2_resume.py
     - pipeline/stage2_schema.py
     - pipeline/io_guard.py
+stage2_supervisor:
+  #: BUG-1434 (2026-11-14): a 19-93 hour run has NO heartbeat — the only sign of life is the checkpoint's
+  #: mtime stepping every 5 clusters (~75 s at 14.9 s/cluster), so a silent death at hour 12 looks exactly like
+  #: a healthy run from the outside. `scripts/s2_supervise.py` watches the child, restarts it on an unexpected
+  #: exit (the resume path is proven to lose at most 5 clusters — D-3466), and REFUSES to loop on a refusal.
+  #: Every threshold lives here because the supervisor is the rail that decides whether 19 hours are re-spent.
+  poll_seconds: 30          # how often the child's liveness and the checkpoint's mtime are read
+  stall_warn_seconds: 1800   # no checkpoint movement for 30 min = say so loudly (a big cluster can be slow)
+  stall_kill_seconds: 7200   # 2 h without a beat = a hang, not a slow cluster: terminate and let resume run
+  max_restarts: 8            # bounded: a run that dies 8 times is a defect, not bad luck
+  restart_delay_seconds: 60  # gap between an unexpected exit and the resume
+  heartbeat_log: s2_supervisor.jsonl   # written beside the run's stage2 checkpoint directory
 stage2_singletons:
   #: BUG-1453 (2026-11-13): the singleton checkpoint carried no code fingerprint, so an edit to the singleton
   #: builder was invisible to resume while the convergent leg refused on exactly that change. Same mechanism,

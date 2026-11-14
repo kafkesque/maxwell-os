@@ -45009,3 +45009,149 @@ overwriting an unreadable output.
 
 **Consequence to know about:** every fingerprint change invalidates resume for checkpoints written by the older
 list — by design (BUG-614). No live S2 checkpoint exists yet; the probe run ids are probe run ids.
+
+## BUG-1444 (HIGH, FIXED 2026-11-14) — CLOSED BY DECLARATION, NOT BY INSTALL: THE PROBE IS OFF AND THE MISMATCH NOW REFUSES
+
+`stage2.split_probe_enabled: false` (config/pipeline_config.yaml, D-3468). Measured basis for choosing the declaration
+over the install: with `sentence_transformers` absent from the run interpreter the probe spent **1,966.1 s over 844
+qualifying clusters and produced ZERO splits**, returning each qualifying cluster UNSPLIT through the
+`k-means split failed` fallback — so 18.6% of lane 1 was being extracted in a collapsed shape while the run read
+healthy. Installing it would (a) add a dependency and download weights on a $0 sovereign box, and (b) change the
+TARGET LIST, which destroys pass^k comparability for any measurement made either side of the change (D-3463).
+
+**The quality consequence is recorded rather than hidden:** those 844 clusters are NOT sub-divided; the
+multi-principle path is the model's own emission (the caller loop already handles N records per cluster). Reversing it
+is a declared A/B on a probe run id, never mid-run.
+
+**The no-silent-no-op rail:** `pipeline/stage2_dedup.py#split_probe_available()` plus a start-time REFUSAL in
+`run_stage2` — a probe switched ON whose dependency cannot be imported now exits 2 and prints both honest options,
+instead of degrading per cluster. (`--only-single-source` is exempt by construction: it never probes convergent
+clusters.)
+
+## BUG-1434 (MED, FIXED 2026-11-14) — THE LONG ACT IS NOW SUPERVISED: a heartbeat, stall detection, and a bounded resume
+
+`scripts/s2_supervise.py` watches one lane: every `stage2_supervisor.poll_seconds` (30 s) it fsyncs one jsonl row
+(attempt, pid, checkpoint bytes, idle seconds, exit code) so the run has a heartbeat that survives the terminal; it
+classifies a stall (warn at 1800 s, terminate-and-resume at 7200 s) because a 30-minute silence is a slow cluster and a
+2-hour silence is a hang; and it maps exit codes to decisions — 0 finished, **2 REFUSED and NOT retried (a
+configuration fact, D-3465/D-3466)**, 130/143 stopped, a printed DETERMINISTIC VERDICT (D2331) not retried, anything
+else resumed after `restart_delay_seconds` up to `max_restarts` (8). A run that dies 8 times is a defect, not bad luck,
+so the loop is bounded. SIGINT/SIGTERM on the supervisor are forwarded as SIGTERM to the child's process GROUP — the
+child runs in its own session, so without that forwarding an operator stop would leave it decoding for 19 hours, which
+is the exact defect this script exists to prevent.
+
+**MEASURED 2026-11-14 (probe run id, real generator, 8 convergent clusters):** SIGKILL of the child mid-run → the
+supervisor logged `exit -9`, waited 60 s, **restarted, resumed and finished exit 0**; heartbeat 33 rows over two
+attempts with `checkpoint advanced` recorded on both beats; final checkpoint 5 records / 8 clusters (3 NULLs), 26,508 B.
+
+**Known limit, filed as BUG-1455:** S2's failed-cluster accounting is per-ATTEMPT, so a resume with a small remaining
+set virtually cannot trip `max_failed_ratio`. The supervisor retry does not create that gap, it exercises it.
+
+## BUG-1428 (MED, FIXED 2026-11-14) — BOTH STAGE-4 BATTERIES HOISTED OUT OF MODULE SCOPE: the suite collects again
+
+Both files were scripts rather than tests — zero `def test_*`, zero assertions, and the engine batteries (7 and 9 live
+`call_omlx_json` calls) ran at IMPORT, plus a module-scope `sys.exit(1)` that would abort the whole session on
+collection. Both are now fixtures plus test functions; the live battery skips cleanly when the engine is unreachable
+(one 2 s TCP connect, never a generation request) and never passes silently. Verified: collect-only was KILLED at 25 s
+before, now `4 tests collected in 0.57 s` (1.8 s wall, twice); the pure logic battery passes in 0.77 s with no engine;
+the full tree collects 726 tests in 2.33 s. Interior code is byte-identical apart from indentation (174/210 moved
+lines). The module-scope `sys.exit(1)` became the `assert` it always meant.
+
+## BUG-1449 (MED, FIXED 2026-11-14) — THE RUN CAN NOW SAY WHICH ENGINE ARM MADE IT: the decode digest rides in `manifest_hash`
+
+D-3467. The stamp's one hook that reaches every record without changing any record's shape is `manifest_hash`, which
+hashes a canonical JSON of `pipeline_manifest` — so `pipeline/stamp.py#_load_manifest` now folds
+`engine_decode_policy` = {home, settings_digest, covers} into it. `pipeline/engine_policy.py#settings_digest()` digests
+the DECLARED keys' EFFECTIVE values only (the same nesting resolution `decode_policy_faults` uses), so an unrelated GUI
+toggle cannot move the hash of a whole corpus, and an unreadable settings file is recorded AS A STATE
+(`unreadable:<Class>`) rather than skipped — "unmeasured" must not hash the same as "measured and identical" (BUG-457).
+
+**MEASURED:** `settings_digest` = `99d42096bfd9909a` for the live declared arm and `f7c42cbed98321af` for the drifting
+`preserve_mid_system_cache: true` arm — the two arms whose text differs by 7.5% now hash differently. Zero record-shape
+change, zero cascade: S4 rebuilds its dict from an explicit field list, S6 inserts into a fixed 79-column set, S5 passes
+unknown keys through.
+
+**Also fixed in the same function:** `_load_manifest` swallowed EVERY exception and returned `{}` — which silently
+converted D-325's fail-closed boundary check ("boundary_inject_enabled but the rules file is missing, C16") into a
+print, and would have hashed a corpus under a manifest nobody could reproduce. It now raises.
+
+**Stated limits:** the digest covers the DECLARED keys, not the whole settings file (a stated policy, not a write-ahead
+log of the engine); and `_MANIFEST_HASH` is memoized per process, so a mid-process engine change is not followed — the
+decode policy is asserted once at the first call and does not change mid-run by design.
+
+## BUG-1454 (LOW, FIXED 2026-11-14) — S2's SUMMARY PRINTED A 100%-'?' DISTRIBUTION OF A FIELD IT NEVER SETS
+
+`stage2_extract.py` printed `📊 Depths: {'?': N}` on every run. S2 does not produce `depth` — S4 assigns it during
+classification (and D-3462 keeps it advisory there). A reading that looks like a finding ("no depth assigned") when it
+is only the wrong question for that stage is the slop this tree is supposed to refuse. The line now prints the
+distribution when any record carries one, and otherwise says "not assigned by S2 — S4 assigns depth during
+classification".
+
+## BUG-1455 (MED, OPEN 2026-11-14) — S2's FAILED-CLUSTER GATE IS PER-ATTEMPT, SO A RESUME DILUTES IT
+
+`run_stage2` computes `total_corpus_targets = len(target_clusters)` BEFORE the resume filter (BUG-610, correct) and
+`failed_clusters` from THIS attempt only. On a resume with 10 remaining clusters that all fail, the ratio is
+10/17,905 = 0.06% — under `max_failed_ratio: 0.01` — so a corpus can accumulate failures across many resumes and the gate
+that exists to say "missing clusters = missing FBs, do NOT advance to S4" can never fire. It does not lose a record (a
+failed cluster is never marked processed, so it is retried) and every attempt prints the count, so this is a WEAK GATE
+rather than a blind spot — which is why it is filed rather than patched tonight: the fix needs the failed ids persisted
+beside `.segids` (a fourth resume sidecar) with the ratio computed over the run's union, i.e. a design act, not an edit.
+Trigger to fix: the first lane that reports any failure at all.
+## BUG-1456 (MED, FIXED 2026-11-14) — THE CODE-FINGERPRINT SIDECAR WAS THE ONE WRITE IN THE PIPELINE THAT COULD NOT SAY WHETHER IT HAD WORKED
+
+**Found by the R5 deep reviewer on `pipeline/stamp.py` (REJECT @1af2617d4742520a), not by a test** — which is the
+point: `write_stage_code_fingerprint` hand-rolled `tempfile → fsync → os.replace` and then never read its own work
+back. `io_guard.safe_write` had already proved that a hand-rolled atomic write is not the same thing as a VERIFIED
+one (BUG-188: byte count checked before replace, because `os.write` can write short), and this function sat outside
+that rail while being called by SEVEN stages (stage0, stage0_5, stage1, stage1_3, stage1_5, stage2, stage2_singletons,
+stage6). A truncated sidecar would not have been silent forever — `check_stage_code_fingerprint` raises on a
+mismatch — but it would have been a REFUSAL over a file nobody could explain.
+
+**Fix:** the writer now goes through `pipeline.io_guard.safe_write` (byte-count verified before replace) and then
+PARSES the sidecar back and compares `fingerprint_id` and `stage_key`, because a byte count proves the length and not
+the content. A verification failure is LOUD AND NOT FATAL, on D2383's reasoning applied to THIS artifact: the sidecar
+only makes a later resume refuse on code drift, and "absent" is already a supported state
+(`read_stage_code_fingerprint` returns None; the check fails closed only on a MISMATCH). So an unverifiable write
+REMOVES the sidecar and returns `""` — the honest end state is either a verified fingerprint or none, never a file
+nobody can vouch for — and the alternative (raising) would convert a bad sidecar into a dead 19-hour run.
+
+**Pinned by** `tests/test_stage_code_fingerprint.py::test_sidecar_write_is_content_verified` and
+`::test_sidecar_write_failure_is_loud_and_leaves_nothing` (9 tests pass). Re-draw: **APPROVE @962332ae5eea13b1**.
+
+## BUG-1457 (LOW, FIXED 2026-11-14) — S2'S NULL LEDGER WAS THE ONE ARTIFACT THE STAGE WROTE WITHOUT PARSING IT BACK
+
+**Found by the R5 deep reviewer on `pipeline/stage2_extract.py` (REJECT @ba69164bc7e676b6).** `safe_write_jsonl`
+fsyncs and compares the byte count AND the record count on disk before replacing — it refuses a partial file — but it
+never PARSES what it wrote, so a payload that lands the right NUMBER of lines with the wrong CONTENT passes it. Every
+other persistent artifact in S2 verified itself: `_write_checkpoint_jsonl` (BUG-106) and `_write_verified_json` for the
+segids and gated-ids sidecars. The NULL ledger did not — and it is the one written for a LATER reader (BUG-1343
+prerequisite 1) rather than for this run's own resume, so a wrong ledger is invisible until somebody mines it.
+
+**Fix:** new `_write_verified_jsonl` — the JSONL sibling of `_write_verified_json` — which writes through
+`safe_write_jsonl` and then RE-READS and compares the rows. It RAISES on a mismatch, unlike its warning sibling,
+because its only caller is the C23-fenced NULL-ledger block: the raise is caught there and reported as
+`NULL LEDGER NOT WRITTEN ... LOST`, so verification costs the run nothing while the difference between "written and
+checked" and "written, unchecked, possibly wrong" stays visible. **Pinned by**
+`tests/test_stage2_verified_writes.py` (3 tests: round-trip, content-mismatch raises, unparseable bytes raise).
+Re-draw: **APPROVE @0cb98be11045659f**.
+
+## BUG-1458 (MED, OPEN 2026-11-14) — ONE FILE'S R5 HISTORY SHOWS THE INSTRUMENT ABSTAINING, THEN REJECTING, ON CLAIMS ITS OWN CLAUSE REFUSES
+
+MEASURED this window on `pipeline/stage2_extract.py` (89,588 chars, a 32-line diff): **draw 1 INSUFFICIENT** —
+"the implementation of these helpers is not shown here", about `_write_checkpoint_jsonl` which is defined at
+`pipeline/stage2_engine.py:34` (it named the wrong module, `pipeline.stage2_dedup`); **draw 2 INSUFFICIENT**, with
+`--context-file pipeline/io_guard.py` supplied — "the source code is very large and contains many external
+dependencies"; **draw 3 REJECT**, with `--context-file pipeline/stage2_engine.py` supplied (the helper's source, which
+calls `safe_write` + `load_jsonl` and therefore verifies itself) — on `safe_write_jsonl(STAGE2_NULL_LEDGER, ...)`
+"does not perform a read-back", which is the exact call site the gate's OWN declared task clause says must NOT be
+rejected ("A write the file performs by CALLING one of the repo's own atomic-write helpers IS ALREADY VERIFIED ...
+do not reject that call site for a missing read-back"). Every one of the three named a DIFFERENT defect, and two of
+them violate BUG-1193's "a claim of absence must quote the line".
+
+**Not resolved by a fourth draw** (that is BUG-1199 shopping). The bytes were CHANGED instead — BUG-1457, which made
+the flagged call site moot — and the new digest returned APPROVE @0cb98be11045659f on its first draw. **What stays
+open:** (a) the `max_source_chars: 100000` cap is anchored on a SEND measurement (98,664 chars reviewed / 152,853
+crashed the server), and this file is now the FIRST measured case of a file UNDER the cap that a reviewer cannot
+hold — the attention limit is not the send limit; (b) `draw_policy.max_draws` is per DIGEST, so "change the bytes"
+is the only exit a caller has, which makes a 3-draw abstention pattern cost a file rewrite it does not need;
+(c) BUG-1264's diff-scoped review is the structural answer and is still OWED as a decision.

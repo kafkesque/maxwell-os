@@ -2,9 +2,9 @@
   "schema_version": "1.2",
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
-  "total_ids": 1296,
-  "open_n": 326,
-  "closed_n": 968,
+  "total_ids": 1301,
+  "open_n": 324,
+  "closed_n": 975,
   "held_n": 2,
   "c15_threshold": 5,
   "c15_must_append_to_handoffs": true,
@@ -3191,17 +3191,6 @@
       ]
     },
     {
-      "id": "BUG-1428",
-      "title": "(MED, OPEN 2026-11-12) \u2014 TWO STAGE-4 TEST MODULES RUN LIVE MODEL BATTERIES AT MODULE SCOPE, SO THE WHOLE SUITE BECOMES UNCOLLECTABLE WHILE",
-      "events": 1,
-      "artifacts": [
-        "check_tests.py",
-        "scripts/check_tests.py",
-        "tests/test_stage4_d2138.py",
-        "tests/test_stage4_exhaustive.py"
-      ]
-    },
-    {
       "id": "BUG-1430",
       "title": "(MED, OPEN 2026-11-12) \u2014 THE PEN LANE'S PROBE PROVES THE CONTAINER OPENS, NOT THAT THE CONTAINER CARRIES TEXT: 18 OF 27 PDFs IN ONE FOLDER",
       "events": 1,
@@ -3229,17 +3218,6 @@
         "governance/evidence/DELTA_PARTITION_REPRESENTATIVE.json",
         "governance/evidence/DELTA_PARTITION_STABILITY_MEASURED.json",
         "pipeline/stage1_5_embed_cluster.py"
-      ]
-    },
-    {
-      "id": "BUG-1434",
-      "title": "(MED, OPEN 2026-11-13) \u2014 A 12-HOUR ACT CAN DIE WITH NO DIAGNOSTIC TRACE AT ALL: the launcher's only evidence is a MISSING \"END\" line, and",
-      "events": 1,
-      "artifacts": [
-        "embeddings_cache/state.json",
-        "scripts/run_liveness.py",
-        "state.json",
-        "temp/run_corpus_pass_s13plus.sh"
       ]
     },
     {
@@ -3323,18 +3301,6 @@
       ]
     },
     {
-      "id": "BUG-1444",
-      "title": "(HIGH, OPEN 2026-11-13) \u2014 THE PRINCIPLE DISCOVERY GATE IS DECLARED ON AND ITS DEPENDENCY IS NOT INSTALLED, SO S2 SPENDS 844 LOCAL CALLS",
-      "events": 1,
-      "artifacts": [
-        "config/pipeline_config.yaml",
-        "pipeline/stage2_dedup.py",
-        "pipeline/stage2_engine.py",
-        "requirements.txt",
-        "stage1_5_embed_cluster.py"
-      ]
-    },
-    {
       "id": "BUG-1445",
       "title": "(HIGH, OPEN 2026-11-13) \u2014 `run.default_id` NAMES THE SUPERSEDED CORPUS AND NOTHING IN THE REPOSITORY COMPARES IT TO THE CORPUS, SO EVERY",
       "events": 1,
@@ -3384,12 +3350,19 @@
       ]
     },
     {
-      "id": "BUG-1449",
-      "title": "(MED, OPEN 2026-11-13) \u2014 THE R14 STAMP RECORDS THE MODEL AND NOT THE ENGINE DECODE CONTEXT, AND ONE SERVER SETTING MOVES THE OUTPUT BY 7.5%",
+      "id": "BUG-1455",
+      "title": "(MED, OPEN 2026-11-14) \u2014 S2's FAILED-CLUSTER GATE IS PER-ATTEMPT, SO A RESUME DILUTES IT",
+      "events": 1,
+      "artifacts": []
+    },
+    {
+      "id": "BUG-1458",
+      "title": "(MED, OPEN 2026-11-14) \u2014 ONE FILE'S R5 HISTORY SHOWS THE INSTRUMENT ABSTAINING, THEN REJECTING, ON CLAIMS ITS OWN CLAUSE REFUSES",
       "events": 1,
       "artifacts": [
-        "config/engine.yaml",
-        "pipeline/stage2_schema.py"
+        "pipeline/io_guard.py",
+        "pipeline/stage2_engine.py",
+        "pipeline/stage2_extract.py"
       ]
     }
   ],
@@ -4352,16 +4325,23 @@
     "BUG-1425",
     "BUG-1426",
     "BUG-1427",
+    "BUG-1428",
     "BUG-1429",
     "BUG-1431",
+    "BUG-1434",
     "BUG-1441",
     "BUG-1442",
     "BUG-1443",
+    "BUG-1444",
     "BUG-1448",
+    "BUG-1449",
     "BUG-1450",
     "BUG-1451",
     "BUG-1452",
-    "BUG-1453"
+    "BUG-1453",
+    "BUG-1454",
+    "BUG-1456",
+    "BUG-1457"
   ],
   "held": [
     {

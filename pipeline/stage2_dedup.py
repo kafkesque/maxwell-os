@@ -114,6 +114,28 @@ def _get_st_model(model_name: str, device: str = "mps") -> object:
                 _st_model_cache[model_name] = SentenceTransformer(model_name, device=device)
     return _st_model_cache[model_name]
 
+def split_probe_available() -> tuple[bool, str]:
+    """Can the split probe ACTUALLY run? (BUG-1444: an absent dependency made it a measured NO-OP.)
+
+    MEASURED 2026-11-13: with `sentence_transformers` missing from the run interpreter, the probe spent
+    1,966.1 s over 844 qualifying clusters and produced ZERO splits — it printed one "k-means split failed"
+    line per cluster and returned the unsplit cluster, so 18.6% of the convergent lane was extracted in a
+    collapsed shape while the run looked healthy. A capability that is switched ON and cannot act must refuse
+    at the START, not degrade per cluster: the failure is cheap to see here and expensive to see at S4.
+
+    Returns (available, reason). `find_spec` is used rather than an import so the check costs nothing on the
+    path that does not need the model.
+    """
+    import importlib.util  # noqa: PLC0415 - only this check needs it
+
+    try:
+        if importlib.util.find_spec("sentence_transformers") is None:
+            return False, "sentence_transformers is not importable by the interpreter running the stage"
+    except (ImportError, ValueError) as exc:  # ValueError: a malformed spec, e.g. a broken install
+        return False, f"sentence_transformers cannot be resolved ({type(exc).__name__}: {exc})"
+    return True, ""
+
+
 def split_cluster_by_kmeans(
     cluster: dict,
     segments: dict[str, dict],

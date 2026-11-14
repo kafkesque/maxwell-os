@@ -20,17 +20,14 @@ Usage:
 
 import hashlib
 import json
-import os
 import subprocess
 import sys
-import tempfile
 import uuid
 from datetime import UTC, datetime
 from functools import wraps
 from pathlib import Path
 
 from pipeline.pipeline_paths import SCHEMA_VERSION, TAXONOMY_VERSION
-
 
 # Memoized: the git commit never changes within a process. Caching here stops
 # ~200K subprocess spawns when stamp_record() is called per cluster/singleton in
@@ -111,28 +108,54 @@ _MANIFEST_HASH: str | None = None
 
 
 def _load_manifest() -> dict:
-    """D2282: Load pipeline_manifest from config/pipeline_config.yaml."""
+    """D2282: Load pipeline_manifest from config/pipeline_config.yaml.
+
+    BUG-1449/D-3467: the manifest is also where the RUN's engine decode context is folded in, because it is
+    the INPUT to `manifest_hash` — the one hook that reaches every record without changing the shape of any
+    of them (S4 re-stamps from an explicit field list, S6 inserts into a fixed column set, S5 passes unknown
+    keys through). Before this, the drifting engine arm and the byte-identical arm produced the SAME hash,
+    so a corpus could not say which one made it.
+
+    No longer swallows: an unreadable config returns nothing from here, and a record stamped with a manifest
+    nobody can reproduce is not provenance (C16). It RAISES instead — the D-325 boundary fail-closed branch
+    below was previously swallowed by the same `except`, which turned a control into a print.
+    """
     import yaml as _yaml
     _cfg_path = Path(__file__).resolve().parent.parent / "config" / "pipeline_config.yaml"
     try:
         with open(_cfg_path, encoding='utf-8') as _f:
             _cfg = _yaml.safe_load(_f) or {}
-        manifest = _cfg.get("pipeline_manifest", {}) or {}
-        # D-318/D-325: a pin is a control only if it is byte-compared IN THE RUN PATH. Folding the
-        # bytes of the ruled boundary rules (and the taxonomy) into manifest_hash means an FB
-        # classified under different boundary rules cannot carry the same stamp (R14).
-        from pipeline.pipeline_paths import (PROJECT_ROOT, S4_BOUNDARY_INJECT_ENABLED,
-                                             S4_BOUNDARY_PATH)
-        if S4_BOUNDARY_INJECT_ENABLED:
-            _bp = PROJECT_ROOT / S4_BOUNDARY_PATH
-            if not _bp.exists():
-                raise RuntimeError(
-                    f"D-325: boundary_inject_enabled but {S4_BOUNDARY_PATH} is missing (fail-closed, C16)")
-            manifest["_s4_boundary_rules_sha256"] = hashlib.sha256(_bp.read_bytes()).hexdigest()[:16]
-        return manifest
     except Exception as e:
-        print(f"   ⚠️  stamp: pipeline_manifest unreadable ({type(e).__name__}: {e}) — empty manifest (C16)", file=sys.stderr)
-        return {}
+        raise RuntimeError(
+            f"stamp: pipeline_manifest unreadable ({type(e).__name__}: {e}) — refusing to stamp records with "
+            f"a manifest nobody can reproduce (C16)") from e
+    manifest = _cfg.get("pipeline_manifest", {}) or {}
+    # D-318/D-325: a pin is a control only if it is byte-compared IN THE RUN PATH. Folding the
+    # bytes of the ruled boundary rules (and the taxonomy) into manifest_hash means an FB
+    # classified under different boundary rules cannot carry the same stamp (R14).
+    from pipeline.pipeline_paths import PROJECT_ROOT, S4_BOUNDARY_INJECT_ENABLED, S4_BOUNDARY_PATH
+    if S4_BOUNDARY_INJECT_ENABLED:
+        _bp = PROJECT_ROOT / S4_BOUNDARY_PATH
+        if not _bp.exists():
+            raise RuntimeError(
+                f"D-325: boundary_inject_enabled but {S4_BOUNDARY_PATH} is missing (fail-closed, C16)")
+        manifest["_s4_boundary_rules_sha256"] = hashlib.sha256(_bp.read_bytes()).hexdigest()[:16]
+    # BUG-1449: the DECLARED engine keys, digested by their EFFECTIVE values (pipeline/engine_policy.py).
+    # An unreadable settings file is recorded AS A STATE rather than skipped or raised: it must not hash the
+    # same as a measured arm (BUG-457), and it must not brick a stage that only needed a stamp.
+    from pipeline.engine_policy import (
+        settings_digest,  # noqa: PLC0415 - a config read, not a hot path
+    )
+    try:
+        _digest = settings_digest()
+    except (OSError, ValueError) as _exc:
+        _digest = f"unreadable:{type(_exc).__name__}"
+    manifest["engine_decode_policy"] = {
+        "home": "config/engine.yaml#engine.decode_policy",
+        "settings_digest": _digest,
+        "covers": "only the DECLARED keys' effective values; unrelated engine settings are not provenance",
+    }
+    return manifest
 
 
 def get_manifest_hash() -> str:
@@ -276,26 +299,63 @@ def stage_code_fingerprint_path(checkpoint_path) -> Path:
 def write_stage_code_fingerprint(checkpoint_path, stage_key: str) -> str:
     """Persist the current code fingerprint beside ``checkpoint_path`` (crash-safe, C6).
 
-    Returns the persisted fingerprint id. Written via tempfile + fsync + os.replace so a
-    crash never leaves a truncated sidecar that would spuriously fail a later resume.
+    Returns the persisted fingerprint id, or ``""`` when the write could not be VERIFIED.
+
+    R5 (2026-11-14): this writer hand-rolled tempfile → fsync → os.replace and then never read
+    its own work back, so it was the one write in the pipeline that could not say whether the
+    bytes it persisted were the bytes it composed. It now goes through ``io_guard.safe_write``
+    — the repository's verified atomic writer (byte-count checked on disk BEFORE replace, so a
+    partial write can never reach the target) — and then PARSES the sidecar back and compares
+    the fingerprint id, because a byte count proves the length and not the content.
+
+    A verification failure is LOUD AND NOT FATAL, on D2383's reasoning applied to this artifact:
+    the sidecar only makes a later resume REFUSE on code drift, and "absent" is already a
+    supported state (``read_stage_code_fingerprint`` returns None; ``check_stage_code_fingerprint``
+    fails closed only on a MISMATCH). So an unverifiable write REMOVES the sidecar rather than
+    leaving a file nobody can vouch for — the honest state is either a verified fingerprint or
+    none — and returns "" so the caller and the operator both see it. The alternative, raising,
+    would convert a bad sidecar into a dead 19-hour run.
     """
     fp = stage_code_fingerprint(stage_key)
     sidecar = stage_code_fingerprint_path(checkpoint_path)
     sidecar.parent.mkdir(parents=True, exist_ok=True)
     payload = json.dumps({"fingerprint_id": fp, "stage_key": stage_key}, sort_keys=True)
-    fd, tmp = tempfile.mkstemp(dir=str(sidecar.parent), prefix=sidecar.name + ".", suffix=".tmp")
+
+    from pipeline.io_guard import (  # noqa: PLC0415 — import at use, keeps stamp importable alone
+        safe_write,
+    )
+
     try:
-        with os.fdopen(fd, "w", encoding="utf-8") as fh:
-            fh.write(payload + "\n")
-            fh.flush()
-            os.fsync(fh.fileno())
-        os.replace(tmp, sidecar)
-    except BaseException:
+        # shrink_guard=False: this sidecar is ONE small record, replaced wholesale by design, so
+        # the partial-STATE guard (a >10% shrink means a truncated batch) does not apply to it.
+        safe_write(sidecar, payload + "\n", shrink_guard=False)
+    except (OSError, ValueError) as exc:
+        print(
+            f"   ⚠️  {sidecar.name} write failed: {type(exc).__name__}: {exc} — NO code fingerprint "
+            f"persisted, so a later resume cannot refuse on drift (C16: this is loud, not fatal)",
+            file=sys.stderr,
+            flush=True,
+        )
+        return ""
+
+    # VERIFY THE CONTENT, not just the byte count: read back and parse the sidecar that is now on disk.
+    try:
+        read_back = json.loads(sidecar.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        read_back = {"_unreadable": f"{type(exc).__name__}: {exc}"}
+    if read_back.get("fingerprint_id") != fp or read_back.get("stage_key") != stage_key:
+        print(
+            f"   ⚠️  {sidecar.name} read-back MISMATCH: wrote {fp!r}/{stage_key!r}, read "
+            f"{read_back.get('fingerprint_id')!r}/{read_back.get('stage_key')!r} — removing the "
+            "unverifiable sidecar so no false state survives (C16)",
+            file=sys.stderr,
+            flush=True,
+        )
         try:
-            os.unlink(tmp)
+            sidecar.unlink()
         except OSError:
             pass
-        raise
+        return ""
     return fp
 
 

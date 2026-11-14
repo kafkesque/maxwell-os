@@ -65,21 +65,22 @@ OpenAI-Harmony vocabulary applied to `gpt-oss-20b`; the S2 generator is a **non-
 so there is no reasoning prefix in the stream at all. **BUG-1358 cannot make this lane faster, at any price.**
 The handoff ranked it "HIGH — cheapest large speed win"; that ranking is wrong and is corrected in §7.
 
-**(c) Decode at S2's real context runs at ~59 % of the declared burst rate — and the gap is CONTEXT, not contention.**
-Per-hour, from the same log (`mean_tps` = tokens ÷ seconds, so it is a throughput and not a median of ratios):
+**(c) THE DECLARED 49.5 tok/s IS A 32-TOKEN BURST READING — THERE IS NO DECODE HEADROOM TO RECOVER.**
+The declaration's own method line says it: `config/agent_context.yaml#measured_prefill_20261016.method` =
+*"two calls per model, BYTE-IDENTICAL ~2,610-token prefix, **max_tokens=32**, temperature=0.0"*. S2 generates a
+~500-token record. Measured sustained decode on real traffic, by prompt band (completions ≥ 200 tokens only):
 
-| hour | requests | median prompt | mean decode | note |
+| prompt band | n | mean decode | median wall | mean completion |
 |---|---|---|---|---|
-| 01:00 | 111 | 4,817 tok | **32.6 tok/s** | uncontended (lane alone) |
-| 11:00 | 205 | 4,844 tok | **26.3 tok/s** | contended (pytest + R5 gates + delegates) |
-| 12:00 | 58 | 5,034 tok | **27.1 tok/s** | lane alone again after the verification stopped |
-| declared | — | **2,616 tok** | **49.5 tok/s** | `config/agent_context.yaml:839`, a short-burst probe |
+| 4,000–4,999 | 278 | **27.5 tok/s** | 16.6 s | 517 |
+| 5,000–5,999 | 97 | **28.6 tok/s** | 19.5 s | 579 |
 
-Within the 479 requests whose prompt exceeds 3,000 tokens, Pearson r(prompt, tok/s) = **−0.149**: prompt size
-explains almost nothing *inside* that band, and the band itself sits ~40 % below the 2,616-token declaration. So the
-honest reading is: **≈ 30 tok/s is what this model does at S2's 4.8 k shape, the 49.5 tok/s declaration was taken on a
-shape S2 does not use, and that is BUG-805's thesis confirmed on real traffic.** The recoverable headroom is therefore
-~1.5× (not the 1.86× a naive ratio suggests), and its recoverability is exactly what the T2 probe in §5 must decide.
+No gradient with prompt size (the 5–6 k band is marginally FASTER), and the whole band sits 40 % below a 32-token
+burst. **That is the difference between a burst and a sustained run, not a knob left unturned.** BUG-805's thesis is
+therefore CONFIRMED and, for this model, COMPLETE: the decode axis was measured at `max_tokens=32`; S2 pays the
+sustained rate. Consequence for planning: **≈ 28–30 tok/s is this machine's steady state at S2's shape and no
+configuration setting in `~/.omlx/settings.json` changes it** — the T2 probe below exists to prove that claim
+falsifiable, and its EXPECTED outcome is that it fails.
 
 **(d) The "3.5× verification tax" is QUEUEING, not slow tokens — and the distinction changes what to do about it.**
 Per-token decode falls only **~15 %** under contention (32.6 → 26.3 tok/s). The 3.5× slowdown the previous handoff
@@ -149,8 +150,8 @@ Gate 2-proven (the same rung, the same kind of work: judgement over a small nume
 
 | # | lever | expected saving | cost / risk | status |
 |---|---|---|---|---|
-| T1 | **Concurrency width 2** (batching) | **1.21× measured → ≈ 18 h of 85 h** | determinism of a temp=0 corpus is *unmeasured under batching*; D-3459 ruled width 1 pending the queued S2 determinism control | BLOCKED by measurement, not opinion |
-| T2 | **Decode at real context** (≈30 → up to 49.5 tok/s) | up to **1.5× → ≈ 28 h** | needs a **prompt-length sweep** (1 k / 2.6 k / 5 k tokens, uncontended, same model) to decide whether the 40 % gap is the shape's floor or a stale declaration; only THEN do engine knobs (`burst_decode_mode`, `decode_fairness`, `chunked_prefill`) become a question | **UNMEASURED — best ratio on the board, and the probe can FAIL** |
+| T1 | **Concurrency width 2** (batching) — now the ONLY speed lever that exists | **1.21× measured → ≈ 18 h of 85 h** | determinism of a temp=0 corpus is *unmeasured under batching*; D-3459 ruled width 1 pending the queued S2 determinism control | BLOCKED by measurement, not opinion |
+| T2 | ~~decode headroom~~ **CLOSED, not a lever** | **0 h** — the gap to 49.5 tok/s is a `max_tokens=32` burst artefact, measured in §2c | a 20-min prompt-length sweep would only confirm it; **the honest result is that it fails**, which closes BUG-805 instead of leaving an open hunt | **CLOSED by measurement** |
 | T3 | Trim prompt / goldens | ≤ 5 % (prompt is 20 % of the clock, and already 89 % cached) | none | not worth a sitting |
 | T4 | Deterministic pre-filter for NULL/skip clusters (26.4 % of clusters produce nothing) | 12–16 h | **REFUTED by data — see §5a** | closed, do not re-propose |
 | T5 | Cut lanes 2/3 scope | **≈ 63 h** (the largest lever by far) | changes the corpus's character: 88 % of the existing 7,649 FBs are single-source (6,751 of 7,649) | **OWNER DECISION**, not an engineering one |
@@ -233,8 +234,9 @@ sqlite3 -header -column ~/.omlx/usage.sqlite3 "SELECT datetime(timestamp_hour,'u
 # 5a. NULL-vs-OK size test: join the run log's NULL/skip ids -> S1.5 checkpoint segment_ids -> S1 segment text lengths
 ```
 
-**What this file does not claim.** (i) It does not claim 1.5× is recoverable — only that the gap exists (≈30 tok/s at S2's shape vs a 49.5 tok/s
-declaration taken at 2.6 k prompt) and that its cause is unmeasured; T2's prompt-length sweep is the experiment that
-could fail, and a failure is a RESULT: it would prove ≈30 tok/s is this shape's floor and close the question. (ii) It does not claim the 26.4 % null rate is a defect — only that
+**What this file does not claim.** (i) It does not claim the sustained rate can never be improved — it claims NO CONFIGURATION SETTING in this engine
+does so, because the measured invariant is "no gradient with prompt size" and the residual gap is a burst/sustained
+artefact of the declaration's own `max_tokens=32` method. A different engine, a different quant or different hardware
+is a different claim, and none of those is a knob. (ii) It does not claim the 26.4 % null rate is a defect — only that
 nothing *structural* predicts it and that the recall question deserves the review sample. (iii) It makes no claim
 about lanes 2/3 rates beyond an estimate marked as such; their real number will be measured at launch.

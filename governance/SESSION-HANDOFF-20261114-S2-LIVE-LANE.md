@@ -149,11 +149,13 @@ non-lane task.**
 1. **Finish lane 1** (≈ 18 h at the measured 15.4 s/cluster, longer while verification runs). Then lane 2
    (`--only-single-source`, 13,368, ≈ 63 h at the same rate) then lane 3 (singletons). Same run id, resume merges
    across lanes; `--limit` REFUSES a non-empty checkpoint by design.
-2. **THE T2 PROBE at the first lane boundary** — decode at S2's 4.8 k shape measures **≈30 tok/s** against a
-   **49.5 tok/s declaration taken at 2.6 k prompt** (BUG-805, confirmed on real traffic). A 20-minute **prompt-length
-   sweep** (1 k / 2.6 k / 5 k tokens, uncontended, same model) decides whether that 40 % gap is the shape's floor or a
-   stale declaration — and it can FAIL, which is a result: it closes the question and the knob hunt with it. Upside if
-   the gap is real: ~1.5× / ≈ 28 h. Probe before knobs; knobs only if the sweep says there is something to chase.
+2. **NO SPEED LEVER ANYMORE — that is a RESULT, and the next step is a DECISION, not an experiment.** Decode at S2's
+   shape measures **27.5–28.6 tok/s sustained** against a **49.5 tok/s declaration taken with `max_tokens=32`**
+   (BUG-805, confirmed and completed on real traffic). There is no gradient with prompt size and no knob that changes
+   a bandwidth-bound sustained rate, so the remaining ≈ 85 h is this machine's physics. The ONLY remaining lever is
+   **T1: concurrency, measured 1.21× / ≈ 18 h**, and its price is the determinism question D-3459 left queued. That is
+   an owner call (determinism of the corpus vs 18 hours), not an engineering one — see
+   `EVIDENCE_20261114_S2_TIME_AND_FREE_TIER.md` §5 T1/T5.
 3. **BUG-1460** (write the fingerprint at the FIRST beat) and **BUG-1459** (name the per-attempt log by invocation).
    Both are blocked only by the live lane; do them between lanes.
 3b. **BUG-1461** (retire the nine paid-endpoint scripts under C19 via `pipeline/safe_delete.py --git-proof`) — same

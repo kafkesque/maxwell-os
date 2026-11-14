@@ -5035,7 +5035,8 @@ tasks:
   priority: MUST
   state: open
   mover: pipeline
-  title: THE S2 GOLD SET - the only instrument that can say whether extraction improved, drawn on SEGMENT ids so it survives a re-cluster
+  title: THE S2 GOLD SET - the only instrument that can say whether extraction improved, drawn on CONTENT ANCHORS (book id + normalised excerpt hash) with segment ids kept as the LOCATOR, so it survives
+    a re-cluster AND the chunker reset the S1 sweep recommends
   why: 'Every quality argument in this repository is currently unfalsifiable: S2 diverges 0.001 against ITSELF on identical inputs (PHASE0_IDEMPOTENCY_REPORT.md), so no before/after comparison of any candidate
     — chunker reset, embedding swap, golden-block change, grammar decoding — can be read without a fixed instrument. The gold set IS that instrument: a small hand-annotated set of clusters with the principles
     actually present in each, so precision and recall can be computed instead of inferred from "yield". Yield counts RECORDS; it cannot see a principle that was never extracted, which is why 26.4% of the
@@ -5045,7 +5046,11 @@ tasks:
     shape): Dagdelen et al., Nature Communications s41467-024-45563-x, hand-annotates on the order of 100-500 passages and reports P/R/F1 against them; scale that down to a stratified 40-cluster tranche
     drawn by a declared, sha256-ordered rule, with the strata chosen by cluster size (2/3/4/6/10/20+) so the marginal 2-segment population — 50% of the lane and 45% of its FBs — is represented proportionally
     rather than by convenience. WHAT IT UNBLOCKS, in order: the third-pass decision (chunker/embedding/Docling), the golden-block ablation, the grammar A/B (D-2385), the learned value gate T-382 floor test,
-    and the lane-3 decision after its 2,000-record sample.'
+    and the lane-3 decision after its 2,000-record sample. THE KEY MUST SURVIVE THE CHANGER, NOT JUST THE RE-CLUSTER (measured 2026-11-14, before any build). A segment id is `make_hash_id(chunk_body)` (pipeline/stage1_chunk.py:314;
+    :334 states ''segment_id stays sha256(text)''), so it is CONTENT-ADDRESSED and dies the moment `chunk_size_words`/`chunk_overlap_words` change. Keyed on segment ids alone the instrument would survive
+    a re-cluster and an embedding swap but NOT the one S1 change the sweep actually recommends (a reset to 200-400 tokens zero overlap) - it would die exactly when the most consequential candidate is tested,
+    and the test would be unfalsifiable in the same instant. KEY IT ON A CONTENT ANCHOR: (book id, sha256 of a NORMALISED 300-char excerpt, the excerpt kept verbatim in the gold record), with the run''s
+    segment ids stored as the LOCATOR and never as the identity. A straddling excerpt under zero-overlap chunking resolves to the chunk(s) that CONTAIN it, which is the denominator recall needs.'
   source:
   - T-381
   - T-382
@@ -5056,7 +5061,8 @@ tasks:
   evidence: 'WHY IT IS CHEAP AND WHY IT MUST BE SECOND: the corpus it is drawn FROM already exists — knowledge pipeline/stage1_5_embed_cluster/corpus-pass-20261112/checkpoint.jsonl holds 17,905 clusters
     with segment_ids and size, so the sampling frame is on disk and no extraction is needed to choose the sample. The S2 recall denominator does NOT exist in the literature for principle/practice schemas
     (both 2026-11-14 sweeps searched for it and found none), so it has to be built rather than borrowed — governance/RESEARCH_SWEEP_20261114_E_MEANS_AND_RAG_LANDSCAPE.md §8 row S2.'
-  gate: none
+  gate: 'none | KEYING DECIDED 2026-11-14 by measurement, not preference: content anchor first, segment ids as locator (see `why`). No engine call is needed to draw the frame - knowledge pipeline/stage1_5_embed_cluster/corpus-pass-20261112/checkpoint.jsonl
+    carries 17,905 clusters with segment_ids and size - so the FRAME can be drawn inside the lane window; only annotation is model work.'
 - id: T-384
   priority: SHOULD
   state: open

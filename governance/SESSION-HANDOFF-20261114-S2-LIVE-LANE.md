@@ -340,3 +340,70 @@ batching lever amortises only the prefill, so **the ceiling is ~1.25x, and T1's 
 (b) the T1 width control by divergence rate; (c) a 2,000-record stratified lane-3 sample to price the only 45 h block with
 no measured rate; (d) the §3(d) LEARNED value gate — the only scope lever above 1.25x, trainable offline on 12,514
 labelled clusters with a **95% recall floor declared before any result exists**.
+
+---
+
+## 13. THE RECONCILIATION LEDGER — every conflict and future tax of this session, and WHERE IT LIVES (2026-11-14, 14:05)
+
+The owner asked, twice, whether the conflicts and future taxes named across the last five turns and this session were
+**registered and corrected, or lost**. Answer by item, because "yes" without a home is the same as lost.
+
+### 13.1 REGISTERED AND CORRECTED (a reader exists; a rail or a control fires)
+
+| # | The claim | Where it lives now | Its reader |
+|---|---|---|---|
+| 1 | The R14 stamp names the engine arm and not the pipeline knobs, so two arms from one commit share one provenance | **BUG-1463** (MED, OPEN) + the proof command | `config/pipeline_config.yaml#pipeline_manifest` is the declared home; the fix is one config block |
+| 2 | Lane 2/3 pre-flight: every extraction setting is unmeasured, and the only big lever was measured and rejected | **T-381** (MUST) + `governance/S2_LANE23_PREFLIGHT_20261114.md` | `resolve_route.py` routes it to `pipeline_extract` (the routing-debt ceiling forced that, and raising the ceiling was refused) |
+| 3 | The learned value gate is the only scope lever above the 1.25x decode bound | **T-382** (SHOULD) | 95% recall floor declared before any result; 12,514 labelled clusters on disk |
+| 4 | There is no instrument that can say whether extraction improved | **T-383** (MUST), keying corrected 2026-11-14 (see 13.3) | the sampling frame already exists in the S1.5 checkpoint |
+| 5 | The singleton path has never reached the corpus, and its resolver is outside the hold_set | **T-384** (SHOULD), two limbs | `origin='singleton'` count in `maxwell.db` = 0 |
+| 6 | The `writer_census.remedy` named T-221, which is `state:done` for a different file | `config/r5_review_gate.yaml#writer_census.remedy` → D-3469 | `check_r5_verdicts.py --census` → ok, 1 declared debt |
+| 7 | The keyword prefilter is a recall cut on this corpus, not a noise cut | written beside the key in `config/filtering.yaml` | the measurement text sits under `prefilter:`; no session can switch it on believing it is free |
+| 8 | An acknowledgement outlived its bytes, so the rail's 34th control was red at HEAD | the entry retired + burial record in `config/r5_review_gate.yaml` (commit `615adce3`) | `--selftest` measured **34/34 at HEAD**, 36/36 with `stale_acks()` in the worktree |
+| 9 | `stage2.batch_size: 10` has no reader | `S2_LANE23_PREFLIGHT` §2 + T-381 | `pipeline_paths.py:530` binds it; no extract path reads it |
+| 10 | T-111 named the wrong blocked pair for seven days | T-111 corrected in place, D-3469 / BUG-1264 | `wc -m` at HEAD: S4 152,966 · S6 100,687 · S2 92,024 (**under**) |
+
+### 13.2 REGISTERED BY DESIGN, NOT AS AN ITEM (a declared record, and why no item was minted)
+
+Debt rule in force ("why are you creating more bugs than you are resolving"): a finding earns a register row only when a
+consumer fails today. These are recorded where their reader is, and none of them was minted as a bug.
+
+- **`fb_id` is not a content id** (229 of 521 ids shared between two arms, zero byte-identical) → `BATCH_LEDGER` §2a;
+  it is *why* T-383 keys on anchors, so it has a consumer and a home.
+- **The t11 3.1 GB disposal may not be lifted before lane 3 is sampled** → `BATCH_LEDGER` tax 3 + T-384 limb (b).
+- **A width-2 change mid-pass makes the manifest stamp a lie** → `BATCH_LEDGER` tax 4; BUG-1463 is the mechanism.
+- **A grammar A/B must be paired in one warm sitting** → `BATCH_LEDGER` tax 5; `tools/ab_test_grammar.py` exists.
+- **`singleton_batch_size` must end up inside `settings_digest`** → BUG-1463's scope, not a separate item.
+- **One unparseable line in `t11/checkpoint.jsonl`** and **the 41% S5 rate** → `BATCH_LEDGER` items 7 and 6, with dates,
+  deliberately not filed (no failing consumer; and BUG-992/T-198 already own the S4 status writer).
+
+### 13.3 THREE FINDINGS FROM THIS AUDIT THAT CHANGED A PLAN (measured today)
+
+1. **THE GOLD SET WOULD HAVE DIED AT THE FIRST CHUNKER RESET.** A segment id is `make_hash_id(chunk_body)`
+   (`stage1_chunk.py:314`; `:334` says "segment_id stays sha256(text)"), so it is content-addressed and dies when
+   `chunk_size_words`/`chunk_overlap_words` change — exactly the S1 change the sweep recommends as a SHOULD. T-383 was
+   re-keyed today onto a **content anchor** (book id + sha256 of a normalised 300-char excerpt) with segment ids demoted
+   to locator. Caught before the build, which is the only cheap moment.
+2. **THE CORPUS IS A 21-DAY-OLD SNAPSHOT.** `maxwell.db` `max(created_at) = 2026-10-24T17:04Z`; nothing has been written
+   since. So "S5 quarantines 41%" describes the code as it stood before the T-221 split, and the parity rail's clean
+   reading is clean *because nothing has been written*. Stamped into `BATCH_LEDGER` row I and item 6.
+3. **T-198 (BUG-992) IS A PRECONDITION OF THE S4/S5 STEP IN THE T5 PLAN, AND NOBODY SEQUENCED IT.** The writer derives
+   `classification_status` from failure_mode length (`scripts/reinject_bug198_singletons.py:260`), so an S4 pass that
+   writes rows a later NLI quarantines emits `CLEAN` over a quarantine and the parity rail (`repair_classification_status
+   --check`) turns the ladder red. Therefore the window order is: **T-198 first**, then S4/S5 on lane 1:
+
+   `lane 1 ends` → boundary window (declare `max_workers` home · T1 control · `singleton_batch_size` 4/8/12 probe ·
+   one re-stamp for BUG-1459…1463 · land `stale_acks()`) → **BUG-1264/D-3469** (one commit) → **T-198** (writer, red loop
+   first) → **S0.5/BUG-604** → **S4/S5 on lane 1** → read `65e808a5` → lane 2 → 2,000-record lane-3 sample → lane 3.
+
+### 13.4 THE STRUCTURAL TAX NOBODY WROTE DOWN: THE QUEUE AND THE LANE EXCLUDE EACH OTHER
+
+Any `scripts/*`, `pipeline/*` or `tools/*` change is **deep-tier**, a deep-tier file needs an APPROVE for its **new
+digest**, and the deep reviewer may not be loaded while the lane runs (**BUG-1181**). So for the length of the lane —
+~19 h for lane 1, then ~57 h for lane 2, then ~45 h for lane 3 — **no pipeline or tooling change can be committed**, and
+delegation to a local model is unavailable for the same reason. That is why this session's script work (the `stale_acks()`
+reader, the BUG-1264 patch, T-198) sits written-but-unlanded: the machine is working, so the improvement queue is frozen.
+The only correct handling is the one now in force: **batch every code change into boundary windows, and keep the window
+itself short by having the patch pre-written and pre-controlled** — which is what `BUG1264_READY_TO_LAND_20261114.md` and
+this section are. What must NOT happen is a mid-lane "quick fix" that loads the reviewer and silently halves the lane's
+throughput or invalidates its timings.

@@ -22,7 +22,7 @@ Everything below was measured on 2026-11-14, read-only, while the S2 lane held t
 | F | `probe-s2det-20261113` | S2 | 93 FBs, v5.7, `ca4ebe0f`, manifest `5d6450238d13` | a later determinism probe |
 | G | `t11` | S2 + singletons | **8,402 checkpoint lines (8,401 parseable)** + **`singleton_fbs.jsonl` 5,202 records** | the historic working corpus; **the only singleton extraction on disk** |
 | H | `e2e` | S0 -> S5 | 163 FBs, taxonomy v5.5, 2026-09-03 | the end-to-end smoke corpus |
-| I | `maxwell.db` (S6) | committed | **7,649 FBs**: 6,751 single-source / 898 convergent; **PASS 4,514 / QUARANTINE 3,135**; taxonomy **v9 6,600 / v5.6 1,049**; commits `32321c9` / `12f04c9` | the corpus as retrieval sees it |
+| I | `maxwell.db` (S6) | committed | **7,649 FBs**: 6,751 single-source / 898 convergent; **PASS 4,514 / QUARANTINE 3,135**; taxonomy **v9 6,600 / v5.6 1,049**; commits `32321c9` / `12f04c9` — ⚠️ **A 21-DAY-OLD SNAPSHOT: `min(created_at)=2026-09-30T20:37Z`, `max(created_at)=2026-10-24T17:04Z`, nothing written since (measured 2026-11-14)** | the corpus as retrieval sees it — every "share of the corpus" statement in this ledger is a statement about 2026-10-24 |
 | J | `T380_STEP0_CORPUS_LEDGER_20261112.json` | S0 inventory | 1,524 markdown works on disk; 933 chunked at the 2026-09-30 freeze; 583 never chunked then | the coverage ledger — **cite it, do not restate it** |
 
 ---
@@ -137,6 +137,9 @@ the batches make S4's quality measurable, which is a different and complementary
 6. **S5 is quarantining 41% of the committed corpus** (3,135 of 7,649). Before adding ~100 h of new extraction, the
    verification side is the cheaper quality lever — a corpus that loses 41% at S5 pays for extraction twice. Nothing in
    this ledger says S5 is wrong; it says the rate is unexamined and it is bigger than any of the speed levers.
+   **DATED 2026-11-14:** that rate is measured on a store nothing has written to since **2026-10-24** (row I), so it
+   describes the S4/S5/S6 code as it stood three weeks and one T-221 split ago — it is a REASON TO MEASURE S5 NOW, not
+   a current property of the pipeline. Quoting it as "S5 quarantines 41%" without that date is a D-3273 breach.
 7. **One corrupt line in `t11/checkpoint.jsonl`** (line 1, unparseable at char 1582, `Expecting ':' delimiter`; 8,401 of
    8,402 parseable). Any reader that streams that file loses a record silently or crashes loudly, depending on the
    reader. Recorded here as an observation with its location; it is **not** filed as a new bug (debt rule: a finding is

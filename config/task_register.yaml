@@ -5123,9 +5123,13 @@ tasks:
     reviewing_verdict_gate, n=48 = 24 items x 2 runs). The fixture items are SOURCE CODE (tools/r5_fixture_items/*.json), so vetting a hosted model against them moves no book text and is compatible with
     C3. Engine ledger (~/.omlx/usage.sqlite3) shows the reviewer was loaded under the live lane twice on 2026-11-14 (BUG-1181 amendment) - a second seat would remove the reason to do that.'
   gate: 'NO SEAT WITHOUT A FIXTURE PASS. A candidate is admissible only if it clears false_approve <= 0.10 AND false_reject <= 0.25 on the existing 24-item fixture at the declared deep budget (max_tokens
-    4000), in the same sitting, with rows written to governance/r5_reviews.jsonl carrying the candidate''s OWN reviewer name so no row is ever ambiguous (D-3273). Family rule first (R5): the candidate must
-    not be the generator''s family (Qwen), so Qwen-family hosted models are excluded from the review seat. Order of work: (1) declare the alternate seat in config + a rail that accepts either, (2) vet two
-    candidates, (3) adopt the one that clears, (4) never overwrite the incumbent''s name. Until (1) lands, NO cloud reviewer may be used, however capable - a verdict the rail cannot match is not a verdict.'
+    4000), in the same sitting, with rows written to governance/r5_reviews.jsonl carrying the candidate''s OWN reviewer name so no row is ever ambiguous (D-3273). TWO EXCLUSIONS, and the second is the one
+    that matters here. (a) R5''s family rule: not the generator''s family (Qwen), so Qwen-family hosted models are excluded. (b) ROLE SEPARATION, which outranks family: the candidate may not be the CONDUCTOR''s
+    host. Measured 2026-11-14: config/escalation_policy.yaml#role_assignment.seats.conductor names PAID custom_deepseek / deepseek-flash (deepseek-v4-pro for the strategic class) and D-3370 gives the DELEGATE
+    seat the conductor''s own host - so DeepSeek authors every patch, config and governance text in this tree AND would be grading them. That is not a family conflict, it is the author holding the pen and
+    the verdict, which is the one thing R5''s independence clause exists to prevent, one level above the pipeline. Order of work: (1) declare the alternate seat in config + a rail that accepts either, (2)
+    vet two candidates, (3) adopt the one that clears, (4) never overwrite the incumbent''s name. Until (1) lands, NO cloud reviewer may be used, however capable - a verdict the rail cannot match is not
+    a verdict.'
   source:
   - BUG-1181
   - BUG-1199

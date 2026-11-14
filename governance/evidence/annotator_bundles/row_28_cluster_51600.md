@@ -1,0 +1,48 @@
+# BUNDLE 28 / 40 — `cluster_51600`  (band 2)
+
+**How to use this file: copy everything below the line and paste it into the model. Change nothing.**
+Do not paste this header. The model will answer with JSON; save that JSON as
+`out/cluster_51600.json`.
+
+**DO THIS ONE FIRST** — band 2 is the highest-value band.
+
+---
+
+You are an expert analyst building an **answer key**. Your output will be used to measure a separate extraction system, so accuracy matters more than completeness: a wrong principle is worse than a missing one.
+
+Read the PASSAGES at the end of this message. Write down the principles those passages actually teach — the general, transferable claims an experienced practitioner would take away and reuse. For each principle, quote the exact sentence(s) from the passages that state or support it.
+
+SIX RULES:
+
+1. GROUND EVERY PRINCIPLE IN A VERBATIM QUOTE. The `quote` field must be copied character-for-character from the passages, 10-40 words, no paraphrasing, no combining two passages. If you cannot quote it, you did not find it: drop the principle. A machine will check every quote against the source text and count a miss as a fabrication.
+2. A PRINCIPLE IS GENERAL, NOT A FACT. "Hannibal crossed the Alps in 218 BC" is a fact. "A smaller force can beat a larger one by making the larger one's own momentum the trap" is a principle. Exclude dates, names, statistics, plot, definitions of jargon, and any description of what a document is ABOUT rather than what it teaches.
+3. NO ABSTRACTION INFLATION. Do not widen a specific observation into a universal law. Keep the scope the passage claims.
+4. NONE IS VALID AND EXPECTED. If the passages are front matter, a table of contents, references, boilerplate, or prose with no transferable claim, return "principles": [] and "none": true. Guessing corrupts the measurement.
+5. NO CROSS-PASSAGE SYNTHESIS. Write principles per passage, then remove duplicates. Do not invent a grand principle that no single passage states.
+6. OUTPUT JSON ONLY. No preface, no commentary, no markdown fences. Exactly this shape:
+
+{"cluster_id":"<the id given below>","none":false,"principles":[{"name":"short label, 2-6 words","claim":"one sentence stating the principle","quote":"verbatim sentence(s) copied from the passages","passage_index":1}]}
+
+CALIBRATION:
+- REJECT (fact): {"name":"Cannae","claim":"Hannibal won at Cannae in 216 BC","quote":"..."}
+- ACCEPT (principle): {"name":"Design over decision","claim":"A strategist often constructs a novel response rather than choosing among given options, so strategy work resembles design more than selection.","quote":"many effective strategies are more designs than decisions","passage_index":2}
+- ACCEPT (nothing to extract): {"cluster_id":"...","none":true,"principles":[]}
+
+
+---
+
+PASSAGES
+
+cluster_id: cluster_51600
+band: 2
+number of passages below: 2
+
+[PASSAGE 1] source: 53481411-De-Re-Metallica-1556-Agricola.pdf
+Minerals 112113 ZINCK (see Zinc). ZINC OXIDES 113; 354 ZINC SULPHATE (see Vitriol). Zincum (see Zinc). Zoll 617; 78 ZWICKAU VI. Zwitter 110 | |----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------| INDEX TO PERSONS AND AUTHORITIES. NOTE. The numbers in heavy type refer to the Text ; those in plain type to the Footnotes, Appendices, etc. | PAGE ACOSTA, JOSEPH DE 298 AESCHYLUS. Amber 36 AESCULAPIUS. Love of gold 9 AFRICANUS (alchemist) XXVII ; XXVIII AGATHARCHIDES. Cupellation 465 Egyptian gold mining 279; 391; 399 Fire-setting 118 AGATHOCLES. Money 21 AGATHODAEMON (alchemist) XXVII; XXVIII AGRICOLA, DANIEL 606 AGRICOLA, GEORG (a preacher at Freiberg) 606 AGRICOLA, GEORGIUS. Assaying 220 Biography V XVI Founder of Science XIV Geologist XII; 46; 53 Interest in Gottsgaab mine VII; 74 Mineralogist XII; 108; 594 Paracelsus compared with XIV Real name V Works Appendix &lt;\ See also : Bermannus. De Animantibus. De Natura eorum, etc, Dt Natura Fossilium. De Ortu et Causis. De Peste. De Precio Metallorum, De Re Metallica. De Veteribus Melallis. Etc. AGRICOLA, RUDOLPH 606 ALBERT THE BRAVE, DUKE OF MEISSEN VIII ALBERTUS MAGNUS (Albert von Bollstadt) XXX; 609 Alluvial gold 78 Cementation 460 Metallic arsenic Ill Metals 44 Saltpetre 562 Zinc 409 ALBINUS, PETRUS V; 599 Cuntz von Gliick 24 ALPINUS, PROSPER 559 ALYATTES, KING OF LYDIA. Mines owned by 26; 27 AMERICAN INSTITUTE OF MINING ENGINEERS 38; 53 ANACHARSIS. Invention of bellows 362 ANACREON OF TEOS. Money despised by 9; 15 ANAXAGORAS. Money despised by 15 ANNA, DAUGHTER OF AGRICOLA VII ANNA, WIFE OF AGRICOLA VII ANTIPHANES. On wealth 19 APOLLODORUS . 26 APULEJUS (alchemist) .. ARCHIMEDES. King Hiero's crown . Machines ARDAILLON, EDOUARD. Mt, Laurion XXVII; XXIX 247 149 28 ; 281 ; 391 PAGB ARISTIPPUS. Gold 9; 14 ARISTODEMUS.
+
+[PASSAGE 2] source: 53481411-De-Re-Metallica-1556-Agricola.pdf
+WHIMS 164167 WHITE-LEAD 440; 354; 110; 232 WHITE SCHIST 234; 390; 234; 222 WINDING APPLIANCES (see Hauling Appliances). WINDLASSES 180; 171 ; 149 WINDLASS MEN 160; 78 WINDS. Greek and Roman names 58 Sailors' names 59; 60 WINDS (winze) 101 WINDSAILS 200 203 WINZES 102 WITTENBERG, CAPITULATION OF IX. WIZARDS. Divining rods 40 WORKMEN 98; 100 WOUGHS 101 Zaffre 112 ZEITZ XI. ZINC (see also Cadmia, and Cobalt). Historical notes 408 410; 354 Minerals 112113 ZINCK (see Zinc). ZINC OXIDES 113; 354 ZINC SULPHATE (see Vitriol). Zincum (see Zinc). Zoll 617; 78 ZWICKAU VI. Zwitter 110 | |----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------| INDEX TO PERSONS AND AUTHORITIES. NOTE. The numbers in heavy type refer to the Text ; those in plain type to the Footnotes, Appendices, etc.
+
+---
+
+Return ONLY the JSON object described in rule 6. Nothing else.

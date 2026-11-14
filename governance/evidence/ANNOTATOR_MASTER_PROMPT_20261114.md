@@ -1,6 +1,16 @@
 # ANNOTATOR MASTER PROMPT — the ensemble instrument for the T-383 gold set
 
-Status: **ready to run.** Designed 2026-11-14 in response to the owner's question *"can the annotation be delegated
+**DO NOT PASTE THIS FILE AS A PROMPT.** This file is the design record and contains placeholder text; a model that
+receives it correctly replies that there is nothing to annotate (that happened). The READY-TO-PASTE version of every
+bundle is one self-contained file per bundle:
+
+```
+governance/evidence/annotator_bundles/row_01_cluster_12164.md   ...   row_40_cluster_9650.md
+```
+
+Open one, copy everything BELOW its header line, paste. That is the whole instruction.
+
+Status: **ready to run (via annotator_bundles/, not via this file).** Designed 2026-11-14 in response to the owner's question *"can the annotation be delegated
 to other LLMs?"* The answer that survived scrutiny is **yes as a SCREENING instrument, no as a gold standard**, and
 this file is the instrument.
 

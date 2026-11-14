@@ -562,6 +562,7 @@ may_touch:
 - scripts/run_free_tier_superiority.py
 - governance/RULING_20261114_HOSTED_FALLBACK.md   # 2026-11-14: OWNER WORD - hosted fallback; scope+sunset in file
 - governance/LANE3_DECISION_RULE_20261114.md   # 2026-11-14: pre-declared lane-3 go/no-go rule
+- governance/DECISION_DRAFT_C3_HOSTED_ANNOTATION_20261114.md   # 2026-11-14: draft C3 exception, owner word
 will_not_touch:
 - governance/F11_*
 - governance/ANCHOR_RULER_CONSOLIDATED_*.csv

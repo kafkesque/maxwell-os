@@ -2,8 +2,8 @@
   "schema_version": "1.2",
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
-  "total_ids": 1305,
-  "open_n": 327,
+  "total_ids": 1306,
+  "open_n": 328,
   "closed_n": 976,
   "held_n": 2,
   "c15_threshold": 5,
@@ -3433,6 +3433,16 @@
         "stage2_resume.py",
         "stage2_schema.py",
         "stamp.py"
+      ]
+    },
+    {
+      "id": "BUG-1463",
+      "title": "(MED, OPEN 2026-11-14) \u2014 THE R14 STAMP NAMES THE ENGINE ARM AND NOT THE PIPELINE KNOBS, SO TWO ARMS TAKEN FROM ONE COMMIT CARRY ONE",
+      "events": 1,
+      "artifacts": [
+        "config/engine.yaml",
+        "config/pipeline_config.yaml",
+        "pipeline/stamp.py"
       ]
     }
   ],

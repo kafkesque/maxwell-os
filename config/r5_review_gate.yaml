@@ -427,9 +427,14 @@ writer_census:
   debt:
     # 152,966 B at HEAD > 100,000. A declared pipeline writer under an owner-gated exemption (BUG-487) whose
     # whole-file APPROVE is impossible (BUG-746); the diff-review route is the known open non-intersection
-    # (buglog 29510+). Retire by SPLIT (T-221), not by a cap raise — the dissolution test returns HTTP 400 at size.
+    # (buglog 29510+). CORRECTED 2026-11-14: this comment used to say "Retire by SPLIT (T-221)" — and T-221 is
+    # state:done (2026-11-02, closed_by D-3287) for a DIFFERENT file (scripts/recompute_decision_summary.py, which
+    # went 148,972 -> 79,082 bytes across 10 reviewable files). Naming a closed task as a live remedy is the
+    # BUG-405/D-3034 shape: the reason outlived the item. The SPLIT is still a PROVEN remedy and stays the
+    # alternative; the DECLARED route for this file is the diff scope, which is minted as D-3469 and held ready in
+    # governance/BUG1264_READY_TO_LAND_20261114.md (record + patch + 6 controls, blocked only on the deep reviewer).
     - pipeline/stage4_merge.py
-  remedy: 'T-221: split the writer into R5-reviewable modules; never raise the cap (the dissolution test returns HTTP 400 at the larger size)'
+  remedy: 'the DIFF SCOPE (D-3469, BUG-1264): a verdict about the change, capped on the diff, with the file-level reading kept as a non-blocking record — held ready with a 6-case control matrix. The SPLIT (T-221''s proven method) remains the alternative; never raise the cap (the dissolution test returns HTTP 400 at the larger size)'
 
 # ── DRAW POLICY (D-3352; BUG-1199, BUG-1264, BUG-1311) — WHAT A VERDICT IS, AND HOW MANY DRAWS MAY STAND BEHIND ONE
 # THE RULE WAS ALREADY DECLARED AND HAD NO READER (D-3034). BUG-1199 named "the shopping" — re-drawing until the
@@ -502,22 +507,18 @@ draw_policy:
         already answers is not made truer by repetition. This entry is the over-block cost BUG-1199 records and
         files no ceiling for, measured on one live file at five sixths of its draws.
 
-    - file: pipeline/stage2_extract.py
-      sha256_16: 9234c174a6919822
-      by: assistant
-      date: '2026-11-13'
-      reason: >-
-        ONE REJECT AND ONE APPROVE ON IDENTICAL BYTES, and the reject is answered by the TREE rather than by a
-        second opinion. The reject names two PRE-EXISTING writers this diff does not touch: a
-        `safe_write_jsonl(STAGE2_NULL_LEDGER, ...)` call and a `_write_checkpoint_jsonl(STAGE2_CHECKPOINT, ...)`
-        call. Both are verified by their own code: io_guard.safe_write_jsonl "fsyncs, verifies both byte count AND
-        record count on disk, then atomically replaces the target", and stage2_engine._write_checkpoint_jsonl
-        follows its `safe_write` with `load_jsonl(path, context="S2 checkpoint self-check")  # raises if corrupt`,
-        where load_jsonl is itself fail-closed on any non-empty line that is not standalone JSON. `force_shrink=False`
-        is the SHRINK GUARD: stricter than the alternative, not weaker. This is therefore the same false-reject
-        class this file already acknowledges once above - rejecting a call site for a missing read-back when the
-        imported helper IS the read-back. The DIFF under review adds one keyword parameter, one refusal guard, one
-        slice and one CLI flag; it changes no write path, prompt, parse, gate, stamp or checkpoint format. The
-        evidence given to the second draw is recorded in temp/r5_context_stage2_limit.md.
+  #: RETIRED 2026-11-14 — AN ACKNOWLEDGEMENT FOR BYTES THAT NO LONGER EXIST, i.e. a claim that could never fire.
+  #: A second entry lived here from 2026-11-13 for pipeline/stage2_extract.py @9234c174a6919822 (one REJECT + one
+  #: APPROVE on identical bytes, the reject answered by the tree: io_guard.safe_write_jsonl verifies byte AND record
+  #: count, and stage2_engine._write_checkpoint_jsonl re-reads through a fail-closed load_jsonl). That digest is the
+  #: blob at b38a9efb; the file then changed in 73b47b39, df5d77e1, 6d69c79b and 7195b150 (current digest
+  #: 0cb98be11045659f), so certify() could never match it again. The REASON survives in git
+  #: (`git show b38a9efb:pipeline/stage2_extract.py`); the ACKNOWLEDGEMENT does not, because an acknowledgement of
+  #: replaced bytes is a comment wearing a control's clothes (D-3034/D-405). MEASURED: `--selftest` was 33/34 with
+  #: exactly this entry as the 34th, and 34/34 once it was retired. The class is caught today by the PINNED
+  #: acknowledgement control (any second entry is a red rail); the mechanical reader that names staleness directly
+  #: (`stale_acks()`, which refuses an orphan at the moment of orphaning rather than a day later) is written and
+  #: green at 36/36 in the worktree and lands at the lane-1 boundary, because scripts/* is deep-tier and the deep
+  #: reviewer may not be loaded while S2 runs (BUG-1181).
 
 exit: {approve: 0, fail: 1, indecisive: 2}

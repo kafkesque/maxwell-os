@@ -5031,3 +5031,49 @@ tasks:
     knowledge pipeline/stage2_extract/rechunk-v4-20260929/checkpoint.jsonl holds 8,217 FBs joined by maxwell.db#fbs.source_clusters. The negative class is the complement and needs no new run. No model,
     no engine, no new corpus.'
   gate: none
+- id: T-383
+  priority: MUST
+  state: open
+  mover: pipeline
+  title: THE S2 GOLD SET - the only instrument that can say whether extraction improved, drawn on SEGMENT ids so it survives a re-cluster
+  why: 'Every quality argument in this repository is currently unfalsifiable: S2 diverges 0.001 against ITSELF on identical inputs (PHASE0_IDEMPOTENCY_REPORT.md), so no before/after comparison of any candidate
+    — chunker reset, embedding swap, golden-block change, grammar decoding — can be read without a fixed instrument. The gold set IS that instrument: a small hand-annotated set of clusters with the principles
+    actually present in each, so precision and recall can be computed instead of inferred from "yield". Yield counts RECORDS; it cannot see a principle that was never extracted, which is why 26.4% of the
+    live clusters return NULL and NULL clusters are byte-indistinguishable from successes. THE KEYING CONSTRAINT IS THE WHOLE DESIGN AND IT IS NOT NEGOTIABLE: the gold set must be stored as SEGMENT-ids
+    + the expected principles, NEVER as a cluster id. Cluster ids are ordinal and re-cut 98.9% on a 5% insertion (BUG-1432/1433), and fb_id is not a content id either (two runs of the same inputs share
+    229 of 521 ids and ZERO identical bodies), so a gold set keyed on either dies at the next pass — which is precisely the pass it would be used to judge. METHOD (the only published recipe for this task
+    shape): Dagdelen et al., Nature Communications s41467-024-45563-x, hand-annotates on the order of 100-500 passages and reports P/R/F1 against them; scale that down to a stratified 40-cluster tranche
+    drawn by a declared, sha256-ordered rule, with the strata chosen by cluster size (2/3/4/6/10/20+) so the marginal 2-segment population — 50% of the lane and 45% of its FBs — is represented proportionally
+    rather than by convenience. WHAT IT UNBLOCKS, in order: the third-pass decision (chunker/embedding/Docling), the golden-block ablation, the grammar A/B (D-2385), the learned value gate T-382 floor test,
+    and the lane-3 decision after its 2,000-record sample.'
+  source:
+  - T-381
+  - T-382
+  - BUG-1432
+  - BUG-1433
+  - D-2385
+  - D-3463
+  evidence: 'WHY IT IS CHEAP AND WHY IT MUST BE SECOND: the corpus it is drawn FROM already exists — knowledge pipeline/stage1_5_embed_cluster/corpus-pass-20261112/checkpoint.jsonl holds 17,905 clusters
+    with segment_ids and size, so the sampling frame is on disk and no extraction is needed to choose the sample. The S2 recall denominator does NOT exist in the literature for principle/practice schemas
+    (both 2026-11-14 sweeps searched for it and found none), so it has to be built rather than borrowed — governance/RESEARCH_SWEEP_20261114_E_MEANS_AND_RAG_LANDSCAPE.md §8 row S2.'
+  gate: none
+- id: T-384
+  priority: SHOULD
+  state: open
+  mover: pipeline
+  title: THE SINGLETON PATH HAS NEVER REACHED THE CORPUS - validate the plumbing and the id resolver BEFORE lane 3 spends ~45 h on it
+  why: 'MEASURED 2026-11-14: `origin=''singleton''` appears ZERO times in knowledge pipeline/maxwell.db (the only origins the census carries are single_source and convergent), while knowledge pipeline/stage2_extract/t11/singleton_fbs.jsonl
+    holds 5,202 singleton FBs. The consumer exists — pipeline/stage4_merge.py reads STAGE2_SINGLETON_OUTPUT under D2176 — but the path has never been carried END TO END, so lane 3 is ~45 h committed against
+    unvalidated PLUMBING, not merely unvalidated yield. THE SECOND LIMB, and it is a retention gap rather than a code path: the 5,202 singleton FBs address their provenance by source_cluster ids that only
+    resolve against knowledge pipeline/stage1_5_embed_cluster/t11/singletons.jsonl. D-2714''s 15-path hold_set (governance/evidence/BLOAT_20260929_MANIFEST.json) holds knowledge pipeline/stage2_extract/t11,
+    stage1_chunk/t11, stage4_merge/t11, stage5_verify/t11 and stage6_commit/t11 — and NOT stage1_5_embed_cluster/t11. Dispose of that directory and every one of the 5,202 records becomes unattributable
+    while its fb rows survive: the ids keep pointing and the resolver is gone. REMEDY: (a) carry ONE singleton batch of 40 through S2 -> S4 -> S5 -> S6 on a scratch run id and confirm rows land with origin=singleton;
+    (b) either add knowledge pipeline/stage1_5_embed_cluster/t11 to the hold_set or record why the resolver is dispensable. Both are minutes; lane 3 is 45 h.'
+  source:
+  - T-381
+  - D2176
+  - D-2714
+  - BUG-1436
+  evidence: 'MEASURED 2026-11-14: sqlite select origin,count(*) from fbs -> [(''single_source'',6751),(''convergent'',898)]; t11/singleton_fbs.jsonl -> 5,202 records, all with evidence_passages; stage1_5_embed_cluster/t11/{singletons.jsonl,singletons.prefiltered.jsonl}
+    exist and are absent from the 15-path hold_set. Also recorded: 16 of 5,202 singleton FBs overlap the committed corpus by normalised name (0.3%), so the material is additive rather than duplicate.'
+  gate: none

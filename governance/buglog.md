@@ -8,18 +8,18 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1564 decisions (census stamp 10b374022306aff5, 2026-11-12) · 1305 bugs (327 open / 976 closed / 2 held; highest OPEN = BUG-1462) · 78 open tasks (MUST 14 / SHOULD 58 / WORTH 6; OWNER-moved 0, pipeline-moved 78; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1564 decisions (census stamp 10b374022306aff5, 2026-11-12) · 1306 bugs (328 open / 976 closed / 2 held; highest OPEN = BUG-1463) · 80 open tasks (MUST 15 / SHOULD 59 / WORTH 6; OWNER-moved 0, pipeline-moved 80; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1564 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 828 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1564, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 327 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 14 · 🟧 HIGH 82 · 🟨 MED 182 · 🟩 LOW 49 · UNLABELLED 0 (BUG-757) of 327 open.
+> Open BUGS by severity (population = the census's 328 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 14 · 🟧 HIGH 82 · 🟨 MED 183 · 🟩 LOW 49 · UNLABELLED 0 (BUG-757) of 328 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
 > | id | pri | what YOU decide | the gate |
 > |---|---|---|---|
 >
-> **PIPELINE LANE (78) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
+> **PIPELINE LANE (80) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
 >
 > | id | pri | state | task | evidence |
 > |---|---|---|---|---|
@@ -36,7 +36,7 @@
 > | T-375 | 🔴 MUST | 🔴 open | THE CORPUS PASS, SIZED IN BYTES - 1,096 distinct library works are converted by nothing on this host, and the  | MEASURED 2026-11-11 by the FIRST live run of scripts/measure_corpus_identity.py: library 1 |
 > | T-376 | 🔴 MUST | 🔴 open | STOP THE BLEED AT THE WRITER - the write_guard must not copy a pre-state whose bytes git already holds, becaus | MEASURED 2026-11-11, by the rotation's own receipts: `governance/evidence/reclaim_audit_20 |
 >
-> _the face is a VIEW: 12 of 78 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 80 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 >
 > **STANDING RULES — in effect, never close (1):**
 >
@@ -45403,3 +45403,20 @@ The owner challenged this entry directly: *"already have previous checkpoints t1
 
 **WHAT THIS AMENDMENT MAY NOT CLAIM.** That the diff-scope verdict should replace the file-level one: a fatal file-level verdict is still correct for a NEW file and for an unused one, and the file-level reading must survive as a separate, non-blocking record. It also does not claim that any candidate from the 2026-11-14 sweep is unadoptable while this is open — measured the same day, 13 of 15 candidate doors need no over-cap edit at all (`governance/RESEARCH_SWEEP_20261114_E_MEANS_AND_RAG_LANDSCAPE.md` §7.4). The two that do are S4 and S6.
 PROOF: `python3 -c "import sys;sys.path.insert(0,'scripts');from check_r5_verdicts import certify;print(certify('pipeline/stage4_merge.py','0'*16,152966,100000,[{'verdict':'APPROVE','max_tokens':4000}],{'terminal':['REJECT'],'budget_field':'max_tokens'},set(),4000))"` → `oversized`
+
+## BUG-1463 (MED, OPEN 2026-11-14) — THE R14 STAMP NAMES THE ENGINE ARM AND NOT THE PIPELINE KNOBS, SO TWO ARMS TAKEN FROM ONE COMMIT CARRY ONE PROVENANCE
+
+**FOUND** by auditing this session's own future-tax claims rather than by a failure: the owner asked whether the conflicts named in the last five turns were *registered* or merely *written down*. Checking the first one mechanically turned up a live defect underneath it.
+
+**MEASURED.** `_load_manifest()` (`pipeline/stamp.py`) returns exactly
+`['engine_decode_policy', 'models', 'pipeline_commit', 'prompt_versions', 'schema_version', 'taxonomy_version']`.
+`config/engine.yaml#engine.decode_policy.required` declares **ONE** key (`preserve_mid_system_cache`), so `settings_digest` digests one boolean. Every knob that changes THIS corpus sits outside the hash: `stage2.max_workers` (D-3459's whole width ruling), `singleton_batch_size`, `singleton_batch_max_tokens_per_item`, `gen_max_tokens`, `passage_chars`, `max_cluster_samples`, `gate_enabled` — and `split_probe_enabled`, whose mid-pass turn-OFF is D-3468's declared quality change to 18.6% of the lane.
+
+**WHY THE GIT COMMIT DOES NOT SAVE IT.** `_git_commit` (HEAD) is folded in, so a **committed** config edit moves the hash. What does **not** move it: a CLI mode flag (`--only-convergent` / `--only-single-source` / `--process-singletons`), an **uncommitted** config edit between two arms, a per-run override, or an environment value. Two arms launched from ONE commit therefore share one `manifest_hash` while emitting different corpora.
+
+**THE EXPERIMENTS IT BREAKS, ALREADY SCHEDULED.** The T1 width control (width 1 vs width 2, one commit) and T-381's singleton batch probe (4 / 8 / 12, which *must* edit config between arms) would both produce records that cannot be attributed to an arm after the fact. This is BUG-1449 one layer up: 1449 fixed the **engine** half (the decode context now rides in `manifest_hash`, FIXED 2026-11-14) and left the **pipeline** half untouched.
+
+**REMEDY — config-only, no engine, no model.** Add a `pipeline_decode` block to `config/pipeline_config.yaml#pipeline_manifest` that NAMES the knob set changing the corpus, and fold it the way `engine_decode_policy` is folded; then a knob outside the block becomes a declared omission rather than an invisible one (C12/C12d). **Until it lands, every arm must be separated by RUN ID** — a procedure, not a control, and both probe designs already do it.
+
+**WHAT THIS MAY NOT CLAIM.** That the hash is useless: the commit does move it, which is exactly why a mid-pass config COMMIT is visible. And that any existing record is mis-attributed — the live lane is one arm on one commit, MEASURED 254/254 on `64c77fda` / `56f3b6f4b3fb`.
+PROOF: `python3 -c "import sys;sys.path.insert(0,'.');from pipeline.stamp import _load_manifest;print(sorted(_load_manifest()))"`

@@ -38536,3 +38536,237 @@ decisions:
     reads the corpus, and D-3459''s `max_workers: 1` stands on its own measurement.
 
     '
+- id: D-3467
+  date: '2026-11-14'
+  state: ACTIVE
+  category: A CORPUS MUST BE ABLE TO SAY WHICH ENGINE ARM MADE IT — AND THE PLACE TO SAY IT IS THE HASH INPUT, NOT THE RECORD SHAPE
+  title: A CORPUS MUST BE ABLE TO SAY WHICH ENGINE ARM MADE IT — AND THE PLACE TO SAY IT IS THE HASH INPUT, NOT THE RECORD SHAPE
+  bugs:
+  - BUG-1449
+  does_not_supersede:
+  - D-3465
+  related:
+  - D-325
+  - D-3459
+  - D-3463
+  - D-3465
+  - D-3466
+  files:
+  - pipeline/engine_policy.py
+  - pipeline/stamp.py
+  - governance/buglog.md
+  decision: 'Two corpora extracted under DIFFERENT engine decode settings were indistinguishable after the fact. MEASURED
+
+    2026-11-14 on the live engine: the `preserve_mid_system_cache: true` arm and the `false` arm produce text that
+
+    differs by 7.5%, and every record both arms wrote carried the same `manifest_hash`. The provenance system could
+
+    name the model, the commit, the taxonomy and the run — and not the single setting most likely to change the
+
+    text. BUG-1449 was FILED against that, and this record closes it, and fixes WHERE the fact belongs.
+
+
+    RULING 1 - THE HASH INPUT IS THE HOOK, NOT THE RECORD SHAPE. Three designs were available and two are refuted
+
+    by the tree as it is. (a) A NEW RECORD KEY — refuted by the cascade: `stage4_merge.py` builds its output from an
+
+    explicit field list and never spreads the input (`**fb_data`), so an extra S2 key is SILENTLY DISCARDED at S4
+
+    and never reaches S6''s fixed 79-column INSERT; worse, S4''s own `_s2_input_fingerprint` hashes S2 checkpoint
+
+    BYTES, so any record-shape change invalidates every existing S4/S5 checkpoint fail-closed. (b) A MANIFEST
+
+    ARTIFACT the hash points at — refuted as a false premise: there is no such artifact. `manifest_hash` is
+
+    sha256 over an in-memory dict built by `pipeline/stamp.py#_load_manifest`, so there is nothing on disk to
+
+    annotate. (c) FOLD THE POLICY INTO THAT DICT — zero record-shape change, zero migration, zero
+
+    Parquet/SQLite asymmetry, and it reaches every record in the pipeline because every stage stamps through the
+
+    same function. (c) is the ruling.
+
+
+    RULING 2 - THE DIGEST COVERS THE DECLARED KEYS'' EFFECTIVE VALUES, AND NOTHING ELSE. `settings_digest()` digests
+
+    only the keys named in `config/engine.yaml#engine.decode_policy`, resolved exactly as the decode-policy check
+
+    resolves them (top-level or nested). An unrelated GUI toggle must not move the hash of a whole corpus: a
+
+    provenance field that changes when nothing provenance-relevant changed is noise that teaches operators to
+
+    ignore it. MEASURED: `settings_digest()` = 99d42096bfd9909a for the live declared arm
+
+    (`preserve_mid_system_cache: false`) against f7c42cbed98321af for the drifting `true` arm, and the
+
+    `cache.enabled=false` arm digests IDENTICALLY to the declared one because it is not a declared key — the
+
+    boundary of the digest is stated by its own reading, not by a comment.
+
+
+    RULING 3 - A CONFIG READ THAT FAILS MUST NOT PRODUCE A HASH THAT PRETENDS. If the settings cannot be read, the
+
+    digest records `unreadable:<ExceptionClass>` rather than silently digesting defaults, because a plausible hash
+
+    of nothing is worse than a visible refusal of the reading. Same rule applied one layer down: `_load_manifest`
+
+    swallowed EVERY exception and returned `{}`, which had silently converted D-325''s fail-closed boundary check
+
+    ("boundary_inject_enabled but the rules file is missing") into a print, and would have hashed a corpus under a
+
+    manifest nobody could reproduce. It now raises.
+
+
+    RULING 4 - WHAT THE STAMP IS AND IS NOT. It is a POLICY stamp: which declared decode arm the process was
+
+    running under, recorded where every record already carries its provenance. It is NOT a write-ahead log of the
+
+    engine: the digest is memoized per process, so a mid-process engine change is not followed, and the policy is
+
+    asserted once at the first call and does not change mid-run by design. It does not make pre-change corpora
+
+    comparable, either — a corpus stamped before this record carries no engine arm, and comparability across the
+
+    change is by DECLARED arm (D-3463''s three-way split), never inferred from timestamps.
+
+
+    RULING 5 - THE POLICY IS ASSERTED AT LAUNCH, AND THAT IS NOT REPLACED BY THE STAMP. Recording which arm ran is
+
+    the AFTER; `python3 pipeline/engine_policy.py --check` is the BEFORE, and the pre-flight keeps both. A stamp
+
+    that is correct about the wrong arm documents the wrong run perfectly.
+
+
+    WHY D-3465, D-3466 AND D-3463 ARE NAMED AND NOT SUPERSEDED. D-3465 fixed what the engine must PRODUCE
+
+    (byte-reproducible text), D-3466 fixed what SURVIVES when the producing process dies, and D-3467 fixes what the
+
+    corpus can SAY about the arm that produced it. They are three questions about one pre-flight and none replaces
+
+    another. D-3459''s model-swap refusal is untouched: a model change would move the arm AND the model, and this
+
+    record deliberately makes those two facts separately visible.
+
+
+    A CORRECTION TO D-3465''S OWN PREMISE, STATED BECAUSE IT IS THE REASON THIS RECORD EXISTS. D-3465 filed BUG-1449
+
+    with the note that fixing it "needs a schema_version decision". The audit taken for this record shows it does
+
+    not: there is no manifest artifact to version, the hash is computed over an in-memory dict, and the fold changes
+
+    no record''s shape - so no schema_version bump is owed and no migration exists. D-3465 is ACKNOWLEDGED and not
+
+    superseded (`does_not_supersede: D-3465`): its rulings stand, it still owns the bug it named, and only its
+
+    estimate of the repair''s cost was wrong.
+
+    '
+- id: D-3468
+  date: '2026-11-14'
+  state: ACTIVE
+  category: A DECLARED CAPABILITY THAT CANNOT ACT MUST REFUSE AT THE START — THE SPLIT PROBE IS DECLARED OFF ON ITS OWN MEASUREMENT, AND THE QUALITY CONSEQUENCE IS NAMED RATHER THAN IMPLIED
+  title: A DECLARED CAPABILITY THAT CANNOT ACT MUST REFUSE AT THE START — THE SPLIT PROBE IS DECLARED OFF ON ITS OWN MEASUREMENT, AND THE QUALITY CONSEQUENCE IS NAMED RATHER THAN IMPLIED
+  bugs:
+  - BUG-1444
+  related:
+  - D-3459
+  - D-3463
+  - D-3465
+  - D-3467
+  files:
+  - pipeline/stage2_dedup.py
+  - pipeline/stage2_extract.py
+  - config/pipeline_config.yaml
+  - governance/buglog.md
+  decision: '`stage2.split_probe_enabled: true` was a capability the box could not perform. `sentence_transformers` is not
+
+    installed in the run interpreter, and the probe''s own fallback caught the ImportError per cluster and returned
+
+    the cluster UNSPLIT — so the setting read as ON while the run degraded in a shape that still looked healthy.
+
+
+    THE MEASUREMENT THAT DECIDED IT. 2026-11-14, lane-1 shape: the probe spent 1,966.1 s over 844 QUALIFYING
+
+    clusters and produced ZERO splits, returning each cluster through the `k-means split failed` fallback. That is
+
+    18.6% of the convergent lane extracted in a collapsed shape — clusters that hold more than one principle
+
+    emitted as one FB — while every counter the run printed was fine.
+
+
+    RULING 1 - DECLARED OFF, AND THE DECLARATION CARRIES ITS BASIS. `stage2.split_probe_enabled: false` in
+
+    `config/pipeline_config.yaml`, with the measurement and the quality consequence written IN PLACE beside the key
+
+    (C12, C12d). Installing the dependency was the alternative and was refused for three reasons, in order of
+
+    weight: (a) it would CHANGE THE TARGET LIST, which destroys pass^k comparability either side of the change
+
+    (D-3463) — a dependency decision that silently redefines the corpus is not a dependency decision; (b) the box
+
+    is a $0 sovereign one and the weights are not free (C1, C3); (c) the probe has never been measured to IMPROVE
+
+    the corpus here, only to cost 39 minutes and split nothing.
+
+
+    RULING 2 - THE RECORDED QUALITY CONSEQUENCE, STATED PLAINLY. Qualifying convergent clusters are extracted
+
+    UNSPLIT: a cluster whose segments hold more than one principle yields a single FB and relies on the model''s own
+
+    multi-principle emission. This is a DECLARED shape, not a silent one - the previous corpus shows the generator
+
+    does emit more than one content type per pass (principle 7,151 / process_template 774 / process_instance 156 /
+
+    tool_instruction 109 / growth_edge 27), so the loss is bounded by the model''s behaviour rather than by a
+
+    structural inability, and any future claim about split quality must be made against a run that declares the
+
+    probe ON and a corpus extracted accordingly.
+
+
+    RULING 3 - A DECLARED CAPABILITY THAT CANNOT ACT REFUSES AT THE START. New
+
+    `pipeline/stage2_dedup.py#split_probe_available()` (importlib.util.find_spec, so the path that does not need
+
+    the model pays nothing) and a start-time REFUSAL at exit 2 when the probe is ON and the dependency cannot be
+
+    imported. The three honest states are now mutually exclusive: the probe can act, or the run refuses, or the
+
+    config says OFF. There is no fourth state in which the setting is true and the behaviour is a no-op.
+
+    `--only-single-source` is EXEMPT BY CONSTRUCTION rather than by permission: that leg never probes convergent
+
+    clusters, so a refusal there would be a refusal of work the run was not going to do.
+
+
+    RULING 4 - THE GENERAL RULE, BECAUSE THIS WAS NOT AN S2 DEFECT. A boolean in config that switches on a
+
+    capability whose dependency is optional is a promise the run may be unable to keep, and per-cluster fallbacks
+
+    are how it keeps the promise silently. The rule this record sets: a capability that cannot act must be refused
+
+    where it would have acted, at the moment it is switched on, not degraded where it is used. (BUG-1444''s sibling
+
+    case is the same class: a measured no-op that a counter cannot see.)
+
+
+    RULING 5 - WHAT RE-OPENS THIS, AND IT IS NOT AN INSTALL. Re-opening is a DECISION that brings (i) the dependency
+
+    installed in the RUN interpreter declared in the requirements and C11-verified, (ii) the target list re-derived
+
+    and its difference measured, and (iii) a pass^k reading on the SAME instrument as the incumbent (D-3463), taken
+
+    either side of the flip. Until then `false` is not a degradation, it is the declared shape, and the run that
+
+    produces the corpus must be the run that declares it.
+
+
+    WHY D-3463, D-3465, D-3467 AND D-3459 ARE NAMED AND NOT SUPERSEDED. D-3463 is the instrument this decision''s
+
+    comparability argument rests on; D-3465 fixes what the engine must produce, D-3467 fixes what the corpus says
+
+    about the arm that produced it, and D-3459''s model-swap refusal stands unchanged. Declaring a probe off changes
+
+    neither the model nor the decode arm, so none of the three moves.
+
+    '

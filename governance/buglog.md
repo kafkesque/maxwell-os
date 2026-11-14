@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1562 decisions (census stamp 8a9e8c1548d127e2, 2026-11-12) · 1296 bugs (326 open / 968 closed / 2 held; highest OPEN = BUG-1449) · 76 open tasks (MUST 13 / SHOULD 57 / WORTH 6; OWNER-moved 0, pipeline-moved 76; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1564 decisions (census stamp 10b374022306aff5, 2026-11-12) · 1301 bugs (324 open / 975 closed / 2 held; highest OPEN = BUG-1458) · 76 open tasks (MUST 13 / SHOULD 57 / WORTH 6; OWNER-moved 0, pipeline-moved 76; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1562 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 826 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1562, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1564 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 828 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1564, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 326 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 14 · 🟧 HIGH 83 · 🟨 MED 180 · 🟩 LOW 49 · UNLABELLED 0 (BUG-757) of 326 open.
+> Open BUGS by severity (population = the census's 324 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 14 · 🟧 HIGH 82 · 🟨 MED 179 · 🟩 LOW 49 · UNLABELLED 0 (BUG-757) of 324 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -45123,7 +45123,7 @@ nobody can vouch for — and the alternative (raising) would convert a bad sidec
 **Found by the R5 deep reviewer on `pipeline/stage2_extract.py` (REJECT @ba69164bc7e676b6).** `safe_write_jsonl`
 fsyncs and compares the byte count AND the record count on disk before replacing — it refuses a partial file — but it
 never PARSES what it wrote, so a payload that lands the right NUMBER of lines with the wrong CONTENT passes it. Every
-other persistent artifact in S2 verified itself: `_write_checkpoint_jsonl` (BUG-106) and `_write_verified_json` for the
+other persistent artifact in S2 verified itself: `_write_checkpoint_jsonl` (self-verifying since the read-back fix that landed with it) and `_write_verified_json` for the
 segids and gated-ids sidecars. The NULL ledger did not — and it is the one written for a LATER reader (BUG-1343
 prerequisite 1) rather than for this run's own resume, so a wrong ledger is invisible until somebody mines it.
 

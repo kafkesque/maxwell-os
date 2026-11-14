@@ -13,11 +13,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1562 decisions (census stamp 8a9e8c1548d127e2, 2026-11-12) · 1296 bugs (326 open / 968 closed / 2 held; highest OPEN = BUG-1449) · 76 open tasks (MUST 13 / SHOULD 57 / WORTH 6; OWNER-moved 0, pipeline-moved 76; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1564 decisions (census stamp 10b374022306aff5, 2026-11-12) · 1301 bugs (324 open / 975 closed / 2 held; highest OPEN = BUG-1458) · 76 open tasks (MUST 13 / SHOULD 57 / WORTH 6; OWNER-moved 0, pipeline-moved 76; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1562 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 826 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1562, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1564 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 828 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1564, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 326 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 14 · 🟧 HIGH 83 · 🟨 MED 180 · 🟩 LOW 49 · UNLABELLED 0 (BUG-757) of 326 open.
+> Open BUGS by severity (population = the census's 324 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 14 · 🟧 HIGH 82 · 🟨 MED 179 · 🟩 LOW 49 · UNLABELLED 0 (BUG-757) of 324 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -13680,3 +13680,75 @@ start — and this tree has 6 stages that resume.
 which are size-independent, not the 17,905-cluster run; a lost disk still loses the run, because the checkpoint is
 one file and replication is the archive lane's job; and widening the fingerprint list invalidates resume for older
 checkpoints, which is BUG-614 working rather than a cost.
+### D-3467 (2026-11-14) — A CORPUS MUST BE ABLE TO SAY WHICH ENGINE ARM MADE IT — AND THE PLACE TO SAY IT IS THE HASH INPUT, NOT THE RECORD SHAPE
+
+Two corpora extracted under different engine decode settings were indistinguishable. MEASURED on the live engine:
+the `preserve_mid_system_cache: true` arm and the `false` arm produce text that differs by 7.5%, and every record
+both arms wrote carried the SAME `manifest_hash`. The provenance system could name the model, the commit, the
+taxonomy and the run — and not the one setting most likely to change the text.
+
+**The remedy that was refuted twice before it was found.** A new record key is dropped in silence at S4 (an explicit
+field list, no `**fb_data`) and never reaches S6's fixed 79-column INSERT — and S4's own resume guard hashes S2
+checkpoint BYTES, so a record-shape change invalidates every existing S4/S5 checkpoint fail-closed. A manifest
+artifact to point at does not exist: `manifest_hash` is sha256 over an in-memory dict, so there is nothing on disk to
+annotate. What remains is to FOLD THE POLICY INTO THAT DICT — zero record-shape change, zero migration, zero
+Parquet/SQLite asymmetry, and it reaches every record because every stage stamps through the same function.
+
+**The measurements.** `settings_digest()` = **99d42096bfd9909a** for the live declared arm
+(`preserve_mid_system_cache: false`) against **f7c42cbed98321af** for the drifting `true` arm — the two arms whose
+text differs by 7.5% now hash differently. The `cache.enabled=false` arm digests IDENTICALLY (99d42096bfd9909a)
+because it is not a DECLARED key: the digest covers the declared keys' effective values only, so an unrelated GUI
+toggle cannot move the hash of a corpus. `get_manifest_hash()` is now **443759e87838974a**.
+
+**Also fixed in the same function.** `_load_manifest` swallowed EVERY exception and returned `{}` — which had
+silently turned D-325's fail-closed boundary check into a print, and would have hashed a corpus under a manifest
+nobody could reproduce. It raises now, and an unreadable settings file records `unreadable:<ExceptionClass>` rather
+than digesting defaults: a plausible hash of nothing is worse than a visible refusal of the reading.
+
+**What it does not claim.** It is a POLICY stamp, not a write-ahead log of the engine — the digest is memoized per
+process, so a mid-run engine change is not followed. It does not make pre-change corpora comparable: a corpus
+stamped before this record carries no arm, and comparability across the change is by DECLARED arm, never inferred
+from timestamps. And it does not replace `pipeline/engine_policy.py --check` at launch: recording which arm ran is
+the AFTER, asserting the arm is the BEFORE, and a stamp that is correct about the wrong arm documents the wrong run
+perfectly.
+
+**A correction to D-3465's own premise, because it is why this record exists.** D-3465 filed BUG-1449 with the note
+that fixing it "needs a schema_version decision". The audit taken here shows it does not — there is no manifest
+artifact to version, the hash is computed over an in-memory dict, and the fold changes no record's shape, so no
+schema_version bump is owed and no migration exists. D-3465 is ACKNOWLEDGED, not superseded: its rulings stand, it
+still owns the bug it named, and only its estimate of the repair's cost was wrong.
+### D-3468 (2026-11-14) — A DECLARED CAPABILITY THAT CANNOT ACT MUST REFUSE AT THE START — THE SPLIT PROBE IS DECLARED OFF ON ITS OWN MEASUREMENT, AND THE QUALITY CONSEQUENCE IS NAMED RATHER THAN IMPLIED
+
+`stage2.split_probe_enabled: true` was a capability the box could not perform. `sentence_transformers` is not
+installed in the run interpreter, and the probe's own fallback caught the failure PER CLUSTER and returned the
+cluster UNSPLIT — so the setting read as ON while the run degraded in a shape that still looked healthy.
+
+**The measurement that decided it.** Lane-1 shape, 2026-11-14: the probe spent **1,966.1 s over 844 qualifying
+clusters and produced ZERO splits**, returning each through the `k-means split failed` fallback. That is 18.6% of
+the convergent lane extracted in a collapsed shape — clusters holding more than one principle emitted as a single
+FB — while every counter the run printed was fine.
+
+**Declared off, not installed.** `stage2.split_probe_enabled: false`, with the measurement and the quality
+consequence written in place beside the key. Installing was refused for three reasons in order of weight: it would
+CHANGE THE TARGET LIST and destroy pass^k comparability either side of the change (D-3463), which makes it not a
+dependency decision but a corpus decision; the box is a $0 sovereign one and the weights are not free; and the probe
+has never been measured to IMPROVE this corpus, only to cost 39 minutes and split nothing.
+
+**The consequence, stated plainly.** Qualifying convergent clusters are extracted UNSPLIT and rely on the model's
+own multi-principle emission. That is a DECLARED shape rather than a silent one: the generator demonstrably emits
+more than one content type per pass (the previous corpus holds principle 7,151 / process_template 774 /
+process_instance 156 / tool_instruction 109 / growth_edge 27), so the loss is bounded by the model's behaviour and
+not by a structural inability — and any future claim about split quality must be made against a run that declares
+the probe ON.
+
+**The rail, which is the part that generalises.** `split_probe_available()` (a `find_spec`, so the path that does not
+need the model pays nothing) plus a start-time REFUSAL at exit 2 when the probe is ON and the dependency cannot be
+imported. The three honest states are now mutually exclusive — the probe can act, or the run refuses, or the config
+says OFF — and there is no fourth state in which the setting is true and the behaviour is a no-op.
+`--only-single-source` is exempt BY CONSTRUCTION, not by permission: that leg never probes convergent clusters, so
+a refusal there would refuse work the run was not going to do.
+
+**What re-opens it, and it is not an install.** A decision that brings the dependency declared in the run
+interpreter and C11-verified, the target list re-derived with its difference measured, and a pass^k reading on the
+same instrument as the incumbent, taken either side of the flip. Until then `false` is not a degradation; it is the
+declared shape, and the run that produces the corpus must be the run that declares it.

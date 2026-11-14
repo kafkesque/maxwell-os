@@ -1241,14 +1241,12 @@ unrouted:
   #: by these two lines.
   T-313: route_graph_incomplete   # MEASURED: names no repo artifact at all (no_artifact_named) - "BUILD THE BRAIN GATE" is a deliverable that does not exist yet, and its citations are DECISION ids (D-3277/D-3205/D-3198/D-3239), not artifacts
   T-316: route_graph_incomplete   # MEASURED: its own deliverable is "NONE - unbuilt"; the two artifacts it cites are ONE-SHOT measurements no capability can own (governance/ABSTENTION_CALIBRATION_20260923.json, governance/LOCAL_BRAIN_CAPABILITY_LADDER_20261031.md)
-  #: BUG-1434 (2026-11-13). A 12-hour act died with no diagnostic trace: the launcher recorded START and END and
-  #: nothing between, so the death was invisible until a human noticed the silence ten hours later. Disposed as
-  #: bug_is_a_finding rather than routed, and the class is MEASURED, not convenient: the remedying artifact
-  #: (a liveness receipt over the stage's own state.json) DOES NOT EXIST YET, and the only artifacts it could name
-  #: today are the launcher in temp/ (untracked, gitignored) and the stage it supervises — the first is no repo
-  #: artifact and the second owns no liveness duty. The moment that reader lands and a capability owns it, fault
-  #: (vii) will read this line as INERT and refuse it: the intended lifecycle, not a loophole.
-  BUG-1434: bug_is_a_finding
+  #: BUG-1434 - RETIRED 2026-11-14, by the lifecycle this block predicted for itself. It was disposed as
+  #: bug_is_a_finding because the remedying artifact did not exist; scripts/s2_supervise.py now does (a per-attempt
+  #: fsynced heartbeat over the stage it supervises - attempt, pid, ckpt_bytes, idle_seconds, exit_code, note - with a
+  #: stall warn at 1800 s and a stall kill at 7200 s, both declared in config/pipeline_config.yaml#stage2_supervisor).
+  #: The line is REMOVED rather than re-classed: an unrouted finding with no artifact stops being debt the moment the
+  #: artifact lands, and no capability has claimed a routing duty for a supervisor.
   #: BUG-1437 (2026-11-13). The BUG-473 isolation guard reports any filesystem change in the test window as a test
   #: write, so while a real stage is live it accuses the suite of that stage's own batches (MEASURED: 35 created
   #: .npy + 2 modified state files in 4m40s, all of them S1.5's). Disposed as bug_is_a_finding: the remedying

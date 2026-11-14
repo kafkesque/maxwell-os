@@ -45565,3 +45565,11 @@ books is **unmeasured** — which is why the `cluster_160` example (one book as 
 three counting as separate sources) can still occur above the measured rate.
 NO BUG IS FILED, per the debt rule: at 0.17% measured, no consumer fails today. What IS recorded is that the
 corpus-level number is a floor, so a future ingest-dedup task must not cite 0.17% as its sizing.
+
+### PATH CORRECTION 2026-11-14 — THE BUG-289 RE-RUN POINTER NAMED A GITIGNORED PATH
+The amendment above said the basis table is re-runnable with `python3 temp/bug289_convergence_basis.py`. `temp/` is
+gitignored (`.gitignore:38`), so that pointer would die at the next clean checkout — a declaration whose reader cannot
+exist (D-3034). The script now lives at **`governance/evidence/BUG289_convergence_basis_20261114.py`**, the receipt's
+`method.rerun` names that path, and the path is emitted BY THE SCRIPT so a regeneration cannot lose it. Verified after
+the move: the receipt regenerates **byte-identically** (1,448,149 bytes, md5 de62a2cef703ba8453f60d1b9320c8ea) — the
+pass has no sampling and no randomness, which is why its 4,537 labels are re-derivable by anyone who runs it.

@@ -262,6 +262,7 @@
         "_clean.md",
         "governance/evidence/BUG289_CONVERGENCE_BASIS_20261114.json",
         "governance/evidence/BUG289_CONVERGENCE_BASIS_ALL_CLUSTERS_20261114.json",
+        "governance/evidence/BUG289_convergence_basis_20261114.py",
         "liber3-1.md",
         "temp/bug289_convergence_basis.py"
       ]

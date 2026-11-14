@@ -5062,9 +5062,15 @@ tasks:
   - D-3463
   evidence: 'WHY IT IS CHEAP AND WHY IT MUST BE SECOND: the corpus it is drawn FROM already exists — knowledge pipeline/stage1_5_embed_cluster/corpus-pass-20261112/checkpoint.jsonl holds 17,905 clusters
     with segment_ids and size, so the sampling frame is on disk and no extraction is needed to choose the sample. The S2 recall denominator does NOT exist in the literature for principle/practice schemas
-    (both 2026-11-14 sweeps searched for it and found none), so it has to be built rather than borrowed — governance/RESEARCH_SWEEP_20261114_E_MEANS_AND_RAG_LANDSCAPE.md §8 row S2.'
-  gate: 'none | KEYING DECIDED 2026-11-14 by measurement, not preference: content anchor first, segment ids as locator (see `why`). No engine call is needed to draw the frame - knowledge pipeline/stage1_5_embed_cluster/corpus-pass-20261112/checkpoint.jsonl
-    carries 17,905 clusters with segment_ids and size - so the FRAME can be drawn inside the lane window; only annotation is model work.'
+    (both 2026-11-14 sweeps searched for it and found none), so it has to be built rather than borrowed — governance/RESEARCH_SWEEP_20261114_E_MEANS_AND_RAG_LANDSCAPE.md §8 row S2. MEASURED 2026-11-14:
+    the frame''s locators were verified against the corpus they point into - 1,194 segment ids referenced, 1,194 resolved, 0 unresolved - so the questionnaire is usable today and not merely well-formed.
+    The human instrument is built: governance/evidence/T383_GOLD_LABELS_20261114.md is a 40-row worksheet that applies the frame''s OWN read depth (whole cluster for bands 2/3-5/6-20; anchor plus 9 further
+    segments, smallest segment_id first, for 21+, so recall on that band stays an UPPER bound) instead of inlining 617 passages at a person, and governance/evidence/T383_score_labels_20261114.py turns the
+    filled sheet into per-band precision and recall. At 14:20Z only 1 of the 40 clusters had been extracted, so annotation and extraction are independent and the SCORE necessarily waits for lane 1. The
+    frame deliberately mixes 30 single-source and 10 convergent clusters, so it measures extraction quality on both populations and not only on convergence.'
+  gate: 'A HUMAN SITTING outside the pipeline: fill the worksheet BLIND (do not open the lane checkpoint) and save it in place. The scorer is lexical by construction because no embedding model may be loaded
+    while a lane runs (BUG-1181), so a correct machine principle phrased differently scores as a miss: the MISSED and ADDED lines are printed for adjudication and no figure may be quoted before that pass
+    (D-3273). Do not trim the frame to a cheaper sample - the strata are declared and a partial read is reported as a partial read, never as the instrument.'
 - id: T-384
   priority: SHOULD
   state: open

@@ -8,8 +8,10 @@
  "consumer": "pipeline/stage4_merge.py and pipeline/stage5_verify.py must read convergence_basis before treating a cluster as corroboration (deep-tier, behind D-3469)",
  "measured": "2026-11-14",
  "method": {
+  "determinism": "re-running reproduces this receipt byte-identically (no sampling, no randomness)",
   "min_words": 20,
   "near_dup_jaccard": 0.7,
+  "rerun": "python3 governance/evidence/BUG289_convergence_basis_20261114.py",
   "s15_run_id": "corpus-pass-20261112",
   "s1_run_id": "corpus-pass-20261112",
   "sample_cap_segments": 8,

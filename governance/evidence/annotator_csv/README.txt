@@ -1,29 +1,41 @@
 WHAT IS IN THIS FOLDER — read this first
 ========================================
 
-Five CSV files built from the six model replies you submitted. Open them in Excel, Numbers or
+Six CSV files built from the six model replies you submitted. Open them in Excel, Numbers or
 Google Sheets. They are saved as UTF-8 with BOM so accented characters and curly quotes display.
 
-You submitted SIX files. They are FIVE independent reviews, plus ONE duplicate.
+START WITH BUNDLE_REVIEW.csv (and read START_HERE.txt). The other files are reference.
 
-    claude001.txt and kimi001.txt are BYTE-IDENTICAL (same SHA-256, 9ed8e60...).
-    Kimi's file is a copy of Claude's, so Kimi is excluded from every agreement figure -
-    comparing a file with itself would report 100% agreement and inflate the result.
-    A genuine second Kimi pass is still owed if you want a sixth reader.
+You submitted SIX files. They came from FIVE hosted seats, and ONE label is wrong.
+
+    2026-11-14 16:19Z: claude001.txt and kimi001.txt were byte-identical (42,821 bytes).
+    2026-11-14 16:37Z: claude001.txt was REPLACED by a different, second Claude run (27,048 bytes,
+                      76 principles). kimi001.txt still holds the earlier bytes.
+
+    So the 121-principle text is an EARLIER CLAUDE RUN SAVED UNDER THE NAME kimi, not a Kimi answer -
+    and that fits the recorded fact that Kimi REFUSED on C3 grounds. The exporter flags it as
+    STALE_COPY_OF and it must not be counted as an independent reader.
+
+    The two Claude runs are a free control: same model, same prompt, two runs, 35.0% lexical agreement
+    but 98.0% verified-passage overlap. A model that disagrees with itself 65% of the time tells you
+    what the lexical rule measures, and it is not knowledge. See section 4.
 
 Files
 -----
 
-1. principles_all.csv       — the main table. ONE ROW PER PRINCIPLE. 352 rows, 13 columns.
+1. principles_all.csv       — one row per principle. 428 rows, 13 columns.
 2. summary_by_model.csv     — one row per reviewer.
 3. bundle_matrix.csv        — one row per bundle, all reviewers side by side.
 4. agreement.csv            — one row per pair of reviewers.
 5. agreement_sensitivity.csv— the same agreement measured across six different settings, so you
                               can see how much the number moves on its own. Read this before
                               quoting any agreement percentage.
+6. BUNDLE_REVIEW.csv       — THE ONE TO READ: one row per bundle, six answers side by side, ranked
+                              most-contested first, with a YOUR_VERDICT column. Nothing in this
+                              folder is more useful than this file.
 
 --------------------------------------------------------------------------------------------------
-1. principles_all.csv — ONE ROW PER PRINCIPLE (352 rows)
+1. principles_all.csv — ONE ROW PER PRINCIPLE (428 rows)
 --------------------------------------------------------------------------------------------------
    Filter by "model"     to read one reviewer at a time.
    Filter by "cluster_id" to put all reviewers on the same bundle side by side.
@@ -83,11 +95,15 @@ Files
 
    Current numbers:
 
-     claude     40 answered   121 principles   116 grounded   5 not in source   4.1%   6 none
+     claude     40 answered    76 principles    76 grounded   0 not in source   0.0%  16 none
+     kimi       40            121               116             5                 4.1%   6 none  <- AN EARLIER CLAUDE RUN
      glm        40             74                71             3                 4.1%   6 none
      gpt        40             55                52             3                 5.5%  14 none
      deepseek   40             55                54             1                 1.8%  12 none
      grok       35             47                46             1                 2.1%  12 none
+
+   The second Claude run is the most careful answer in the set: every quote verbatim, and it abstained
+   16 times. Abstention and quote accuracy travel together in this data.
 
    Grok answered only 35 of 40. The five it skipped are: cluster_30226, cluster_34012_s32,
    cluster_34385, cluster_37465, cluster_37589. Its percentages rest on a smaller base.

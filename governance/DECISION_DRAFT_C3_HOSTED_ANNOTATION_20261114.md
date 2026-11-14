@@ -17,8 +17,7 @@ close the route.**
 |---|---|
 | **What may leave** | the 40 T-383 bundles ONLY: 163 passages, **62 distinct books**, 259,088 characters (~65k tokens) |
 | **What may NOT leave** | anything else: no other corpus text, no second corpus, no store rows, no pipeline source, no governance text, no future bundle without a new word |
-| **Who may receive it** | named annotator seats only: Claude, Kimi, ChatGPT, GLM, DeepSeek-hosted, Gemini |
-| **Purpose** | producing an independent answer key for measurement — **NOT** pipeline output |
+| **Who may receive it** | named annotator seats only: Claude, Kimi, ChatGPT, GLM, DeepSeek-hosted, Gemini — **CORRECTED by AMENDMENT 1 below: the seat that actually answered was xAI's Grok, which this list does not name** || **Purpose** | producing an independent answer key for measurement — **NOT** pipeline output |
 | **Duration** | until the 40 bundles are annotated once each, or 2026-11-21, whichever is first |
 
 ## THE SAFEGUARDS THAT MAKE IT NARROW
@@ -56,3 +55,63 @@ close the route.**
   of the independence at a third of the exposure.
 
 **Default if the owner says nothing: DENY.** The exception exists only while it is explicitly worded.
+
+---
+
+## AMENDMENT 1 — 2026-11-14, after the six submitted files were examined
+
+**Why this amendment exists.** This draft bounded an exposure it had not measured. Six reply files were then
+submitted and exported, and they contradict two of its claims. A bound that misdescribes what actually left the box is
+worse than no bound, because it will be cited later as if it had been true.
+
+### 1. The seat that answered is NOT on the authorised list
+
+The list above names Claude, Kimi, ChatGPT, GLM, DeepSeek-hosted and **Gemini**. The replies on disk came from Claude,
+ChatGPT (`gpt001.txt`), GLM, DeepSeek and **Grok — xAI — which this document does not name**. So the exposure that has
+already happened exceeded this draft's own bound. Two honest readings, and the owner should pick one rather than let
+this draft quietly absorb it:
+
+- **the list was illustrative and the intent was "any hosted annotator"** — then the list must be rewritten to name
+  Grok and drop Gemini, because a bound is an inventory and an inventory that names a vendor who received nothing
+  while omitting one who did is not an inventory; or
+- **the list was a real bound** — then Grok received text that was never authorised, which is a second unratified
+  exposure and must be recorded as such, not smoothed into the first.
+
+The draft cannot settle this by itself: only the owner knows whether the list was a bound or an illustration.
+
+### 2. FIVE independent answers were received, not six, and one label is wrong
+
+`kimi001.txt` is byte-identical to the bytes `claude001.txt` held at 16:19Z (sha256 `0d6740439ddb0cb9…`, 42,821
+bytes, 121 principles, verified by digest AND by `diff`). It is not a Kimi answer. The recorded fact that **Kimi refused
+on C3 grounds** makes the likely reading unambiguous: the 121-principle text is an EARLIER CLAUDE RUN that was saved
+under the name `kimi`, and `claude001.txt` was later replaced by a second, different Claude run (27,048 bytes, 76
+principles, 16 abstentions, every quote verbatim).
+
+Consequences the owner must know, because they change what the numbers are allowed to say:
+
+- **Hosted seats that actually produced annotation: five** — Claude (twice), ChatGPT, GLM, DeepSeek, Grok. Kimi
+  produced none, having refused. Any later claim of "six independent reviewers" is false.
+- **Kimi's refusal is not a failure of the instrument; it is the instrument working.** It read the governance file,
+  found the prompt did not authorise hosting, and declined. A reader that obeys C3 is behaving better than one that
+  does not, and this draft should say so rather than treating refusal as a missing data point.
+- **The two Claude runs are a free control, and it is the most useful number produced so far.** Same model, same
+  prompt, same 40 bundles, two runs. Measured by the lexical agreement rule they score **35.0%** (mean
+  `mean_principle_match` 0.460), while their **verified-passage overlap is 0.980**. A model re-run disagreeing with
+  itself 65% of the time cannot be evidence about the corpus — so no thresholded lexical rate from this instrument may
+  be used to judge the pipeline. What survives is passage overlap and quote verification, which are arithmetic.
+
+### 3. What has NOT changed
+
+The exposure bound itself stands and was measured independently of these files: **40 bundles, 163 passages, 62
+distinct books, 259,088 characters (~65k tokens)**. The three possible answers are unchanged, and **the default on
+silence is still DENY**. So is the recommendation: the same instrument runs locally on three non-Qwen families at $0
+and zero egress once lane 1 stops, and paying a sovereignty breach to save a night of waiting is a bad trade.
+
+### 4. The one obligation this amendment adds
+
+Any ratification must count annotator seats **by digest, not by file name**, and must record the
+unresolved-attribution note above. `governance/evidence/annotator_digests.jsonl` now performs that function
+mechanically: it is append-only, it records the first sighting of every submitted digest, and the exporter flags any
+file whose digest matches an EARLIER revision under a different label (`STALE_COPY_OF`). Before that ledger existed,
+the duplicate check compared only the files of one submission set, so a copy re-entered as an "independent reader" the
+moment the original was re-run — which is exactly what happened here.

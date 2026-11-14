@@ -26,6 +26,7 @@ import hashlib
 import json
 import re
 from collections import Counter
+from datetime import datetime, timezone
 from pathlib import Path
 
 REPO_START = Path(__file__).resolve().parent
@@ -283,6 +284,43 @@ def passage_overlap(a: set[int], b: set[int]) -> float | None:
     return len(a & b) / min(len(a), len(b))
 
 
+LEDGER = REPO / "governance/evidence/annotator_digests.jsonl"
+
+
+def ledger_seen() -> dict[str, str]:
+    """digest -> "label@first_seen", from every previous export run.
+
+    WHY THIS EXISTS (found 2026-11-14, after the hole had already opened): the duplicate check compared
+    the files of ONE submission set against each other. That catches a copy submitted alongside its
+    original, and it does NOT catch a STALE copy - a file that matched another model's EARLIER revision
+    becomes "independent" the moment that other model is re-run and saved over its own path. That is not
+    hypothetical: claude001.txt held digest 9ed8e60f at 16:19, was replaced at 16:37 by a different run,
+    and kimi001.txt still holds 9ed8e60f - so the set-local rule would now count five readers where the
+    truth is four independent answers plus one unattributable copy. A digest is a fact and it outlives a
+    filename, so it is written down once and read forever.
+    """
+    out: dict[str, str] = {}
+    if not LEDGER.is_file():
+        return out
+    for line in LEDGER.read_text(encoding="utf-8").splitlines():
+        if not line.strip():
+            continue
+        row = json.loads(line)
+        out[str(row["digest"])] = f"{row['label']}@{row['first_seen']}"
+    return out
+
+
+def ledger_append(rows: list[dict]) -> None:
+    """Append first-sightings only; a digest already in the ledger is never rewritten (append-only)."""
+    known = ledger_seen()
+    fresh = [r for r in rows if str(r["digest"]) not in known]
+    if not fresh:
+        return
+    with LEDGER.open("a", encoding="utf-8") as f:
+        for r in fresh:
+            f.write(json.dumps(r, sort_keys=True) + "\n")
+
+
 def write_csv(path: Path, header: list[str], rows: list[list]) -> None:
     """Write one CSV as utf-8-sig so Excel opens it without mojibake."""
     with path.open("w", encoding="utf-8-sig", newline="") as f:
@@ -302,16 +340,29 @@ def main() -> None:
     OUTDIR.mkdir(parents=True, exist_ok=True)
 
     seen: dict[str, str] = {}
+    history = ledger_seen()
     models: dict[str, dict[str, list[dict]]] = {}
     meta: dict[str, str] = {}
+    submissions: list[dict] = []
+    stamp = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     for path in files:
         label = path.stem.replace("001", "").replace("_reply", "")
-        digest = hashlib.sha256(path.read_bytes()).hexdigest()
+        raw = path.read_bytes()
+        digest = hashlib.sha256(raw).hexdigest()
+        submissions.append({"label": label, "digest": digest, "bytes": len(raw), "first_seen": stamp})
         if digest in seen:
             meta[label] = f"DUPLICATE_OF:{seen[digest]}"
             continue
         seen[digest] = label
-        models[label], meta[label] = load_reply(path)
+        if digest in history:
+            prior_label = history[digest].split("@")[0]
+            if prior_label != label:
+                meta[label] = f"STALE_COPY_OF:{history[digest]}"
+        models[label], parse_status = load_reply(path)
+        if meta.get(label, "").startswith("STALE"):
+            meta[label] += f"|{parse_status}"
+        else:
+            meta[label] = parse_status
 
     all_rows: list[list] = []
     per_model: list[list] = []
@@ -428,12 +479,21 @@ def main() -> None:
                "bundles_both_speak", "agreement_rate"],
               sens)
 
+    ledger_append(submissions)
     for dup, status in meta.items():
+        if status.startswith("STALE"):
+            print(f"WARNING: {dup} is byte-identical to an EARLIER revision of {status.split(':', 1)[1]} "
+                  f"- it is a copy, not an independent reader; read its agreement figures as self-agreement.")
         if status.startswith("DUPLICATE"):
             print(f"WARNING: {dup} is byte-identical to {status.split(':')[1]} - excluded from agreement.")
         elif status != "OK":
             print(f"NOTE: {dup} file status = {status} (unparseable bundles were recovered, not dropped)")
-    print(f"independent models: {len(models)} of {len(files)} files")
+    independent = [l for l, s in meta.items() if l in models and not s.startswith(("DUPLICATE", "STALE"))]
+    print(f"independent models: {len(independent)} of {len(files)} files "
+          f"({', '.join(sorted(independent))})")
+    for l, s in meta.items():
+        if l in models and s.startswith("STALE"):
+            print(f"  NOT independent: {l} - a copy of an earlier {s.split(':', 1)[1].split('|')[0]}")
     print(f"wrote 4 CSVs to {OUTDIR.relative_to(REPO)}")
     print(f"principles rows: {len(all_rows)}")
     for label, status in meta.items():

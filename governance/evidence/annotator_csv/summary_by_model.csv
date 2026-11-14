@@ -1,6 +1,7 @@
 ﻿model,file_status,bundles_answered,bundles_missing,principles,quotes_exact,quotes_normalised,quotes_near,quotes_verified,quotes_not_in_source,quotes_too_short,fabrication_rate,bundles_answered_none
-claude,OK,40,0,121,112,4,0,116,5,0,4.1%,6
+claude,OK,40,0,76,76,0,0,76,0,0,0.0%,16
 deepseek,OK,40,0,55,54,0,0,54,1,0,1.8%,12
 glm,OK,40,0,74,67,4,0,71,3,0,4.1%,6
 gpt,OK_UNESCAPED_QUOTES:2,40,0,55,51,1,0,52,3,0,5.5%,14
 grok,OK,35,5,47,42,4,0,46,1,0,2.1%,12
+kimi,STALE_COPY_OF:claude@2026-11-14T16:19:00Z|OK,40,0,121,112,4,0,116,5,0,4.1%,6

@@ -1,0 +1,86 @@
+START HERE — what to open, and in what order
+=============================================
+
+You said the CSVs were "just numbers". You were right. Counts cannot be read; ANSWERS can. So the main
+file is now one where you read six models' answers side by side and write your own verdict.
+
+OPEN THIS FIRST
+---------------
+    governance/evidence/annotator_csv/BUNDLE_REVIEW.csv
+
+One row = one bundle (a group of passages from the books). The rows are SORTED, most contested
+first. Columns you care about, left to right:
+
+    rank                   1 = most contested. You do not need to read all 40. Rows 1-14 are where the
+                           readers actually disagree; rows 30-40 are where everyone says the same
+                           thing and your time buys nothing.
+    cluster_id             the bundle's name (matches the .txt bundle files you can attach to a chat)
+    band / passages        how big the bundle is (2 passages ... 47 passages)
+    readers_extracted      how many of the 6 answered with at least one principle
+    readers_said_nothing   how many said "nothing to extract here"
+    who_said_nothing       which ones. THIS IS THE MOST IMPORTANT COLUMN TO SCAN.
+    split_decision         SPLIT = some readers found principles, others found none. That is the real
+                           disagreement. 14 of the 40 bundles are SPLIT.
+    passage_overlap        0.00-1.00: did the readers who DID answer ground their claims in the same
+                           passages? 1.00 = same sentences. 0.33 = they read different parts.
+    pipeline_queue         lane 1 = Maxwell's extractor answers this in the next ~16 h.
+                           lane 2 = not started yet (30 of your 40 bundles are here).
+    pipeline_answer_so_far Maxwell's own answer, where it already has one (1 of 40 today).
+    <model>_says           the actual principles, as "name - claim", separated by ||
+                           "NOTHING TO EXTRACT" means that model declined
+    YOUR_VERDICT           empty, for you
+
+HOW TO FILL IT IN (about 45-60 minutes for the top 14 rows)
+----------------------------------------------------------
+   Row by row, read the passages for that bundle (they are in
+   governance/evidence/annotator_bundles_txt/bundle_NN_<cluster_id>.txt — or read the 40-row worksheet
+   governance/evidence/T383_GOLD_LABELS_20261114.md which has the text inlined), then answer ONE question:
+
+       "Which of the principles listed in this row are things the text actually teaches?"
+
+   Write one line in YOUR_VERDICT, one of:
+       - EVERYTHING          all the listed principles are in the text
+       - NONE                the text teaches no principle (the abstainers were right)
+       - ONLY: <names>       just these are real, the rest are invented or overreach
+       - MISSING: <one line> a real principle nobody listed (this is the most valuable answer you can
+                             give, and the most expensive to get)
+
+   That is it. You are not being asked to write principles from scratch. You are being asked to judge
+   whether six other readers' principles are really there.
+
+WHAT THIS BUYS YOU, AND WHAT IT DOES NOT
+----------------------------------------
+  It buys: a verdict on the contested cases — "of the bundles the models fought over, who was right,
+           and was the pipeline's answer among the right ones". That is the decision-relevant number.
+  It does NOT buy: the base rate. If you only look at bundles where models disagree, you never measure
+           how often the pipeline is right on the quiet ones. Reading an extra 5 rows BLIND (text only,
+           no model answers, in T383_GOLD_LABELS_20261114.md) is what turns "contested-case accuracy"
+           into "accuracy". Five rows, ~12 minutes, and it is the difference between a number you can
+           defend and one you cannot.
+
+THE OTHER FILES, AND WHY THEY ARE SECONDARY
+-------------------------------------------
+    summary_by_model.csv    one row per model: how many principles, how many quotes verified against the
+                            book text, fabrication rate. This is the QUALITY table.
+    principles_all.csv      one row per principle (428 rows), with its quote and whether that quote was
+                            actually found in the book. Filter quote_status = NOT_IN_SOURCE to see the
+                            10 claims that the books do not contain.
+    agreement.csv           how often two models agree. Read mean_principle_match, NOT agreement_rate.
+    agreement_sensitivity.csv  the same agreement under 6 different settings. The SPREAD is the message:
+                            a number that moves from 15% to 88% when you change one setting is not a fact
+                            about the readers.
+    README.txt              the full column-by-column reference.
+
+THE ONE THING TO KNOW BEFORE YOU TRUST ANY AGREEMENT %
+------------------------------------------------------
+  The same model, asked twice, agreed with itself only 35% on this task — while grounding in the same
+  passages 98% of the time. So the "agreement" numbers are measuring wording and answer-length choices,
+  not knowledge. Do not set a pipeline target from them. Trust instead:
+     (1) quote verification — arithmetic against the book text, no model involved;
+     (2) passage overlap — did the readers read the same pages.
+  Everything else in this folder is context for those two.
+
+Regenerate everything:
+    /Users/barn/miniforge3/bin/python3 governance/evidence/export_annotator_csv_20261114.py \
+        temp/claude001.txt temp/glm001.txt temp/deepseek001.txt temp/grok001.txt temp/gpt001.txt temp/kimi001.txt
+    /Users/barn/miniforge3/bin/python3 governance/evidence/build_bundle_review_20261114.py

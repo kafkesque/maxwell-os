@@ -53,6 +53,23 @@ STOP = {
 }
 
 MATCH_CONTAINMENT = 0.60  # share of the SHORTER side's distinctive tokens found in the longer
+Z95 = 1.959964            # normal quantile for a 95% interval; a constant, not a copied literal
+
+
+def wilson(hits: int, n: int) -> tuple[float, float]:
+    """95% Wilson score interval for a proportion.
+
+    Wilson and not the normal approximation because the whole point here is SMALL n: a partial sitting
+    is a legitimate reading, and at n=3 the normal interval produces bounds outside [0,1] and reads as
+    nonsense. Declaring the interval is what lets a 20-minute sitting be quoted honestly (D-3273).
+    """
+    if n <= 0:
+        return (0.0, 0.0)
+    p = hits / n
+    denom = 1 + Z95**2 / n
+    centre = (p + Z95**2 / (2 * n)) / denom
+    half = Z95 * ((p * (1 - p) / n + Z95**2 / (4 * n**2)) ** 0.5) / denom
+    return (max(0.0, centre - half), min(1.0, centre + half))
 
 
 def tokens(text: str) -> set[str]:
@@ -184,15 +201,19 @@ def main() -> int:
         print("PENDING:", len(pending), "cluster(s). Score after lane 1 finishes.")
         return 2
     print("\n=== PER-BAND READING ===")
-    print(f"{'band':>7} {'rows':>5} {'expected':>9} {'extracted':>10} {'hits':>6} {'recall':>8} {'precision':>10}")
+    print(f"{'band':>7} {'rows':>5} {'expected':>9} {'extracted':>10} {'hits':>6} {'recall (95% CI)':>22} {'precision':>10}")
     tp = te = tx = 0
     for band in sorted(per_band, key=lambda b: str(b)):
         a = per_band[band]
         rec = a["hits"] / a["expected"] if a["expected"] else 0.0
         prec = a["hits"] / a["extracted"] if a["extracted"] else 0.0
         tp += a["hits"]; te += a["expected"]; tx += a["extracted"]
-        print(f"{band:>7} {a['rows']:>5} {a['expected']:>9} {a['extracted']:>10} {a['hits']:>6} {rec:>7.1%} {prec:>9.1%}")
-    print(f"{'ALL':>7} {'':>5} {te:>9} {tx:>10} {tp:>6} {tp/te if te else 0:>7.1%} {tp/tx if tx else 0:>9.1%}")
+        lo, hi = wilson(a["hits"], a["expected"])
+        print(f"{band:>7} {a['rows']:>5} {a['expected']:>9} {a['extracted']:>10} {a['hits']:>6} "
+              f"{rec:>8.1%} [{lo:.0%}-{hi:.0%}] {prec:>9.1%}")
+    lo, hi = wilson(tp, te)
+    print(f"{'ALL':>7} {'':>5} {te:>9} {tx:>10} {tp:>6} "
+          f"{(tp/te if te else 0):>8.1%} [{lo:.0%}-{hi:.0%}] {(tp/tx if tx else 0):>9.1%}")
     print("\nLIMITS: lexical matching only (no embedding while a lane runs), so recall is depressed by")
     print("paraphrase and raised by token overlap; the 21+ band is a sample and its recall is an UPPER")
     print("bound. Adjudicate the printed MISSED/ADDED lines before quoting any figure (D-3273).")

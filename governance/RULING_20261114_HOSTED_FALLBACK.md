@@ -67,3 +67,37 @@ as a decision with a named seat (T-386).
   auditor is now available for conductor-authored work, which the local seat never provided).
 - It does not license source-code egress as a *settled* position — that exposure is still undecided and named in T-386;
   this ruling only records that the conductor already uses a hosted host by D-3370, so the question is open and live.
+
+## 8. THE QUESTION THE OWNER ASKED ON 2026-11-14 15:34 — "CAN WE OUTSOURCE THE ANNOTATION SITTING?"
+
+**NO. The annotation sitting is the one task in this tree that CANNOT be delegated to a hosted model, and the reason is
+not policy, it is the object of the work.**
+
+- **WHAT THE SITTING IS.** T-383's gold set asks a person to read 40 bundles of passages and write down the principles
+  they teach, BLIND to S2's output, so that precision and recall can be computed against it.
+- **WHAT THE INPUT IS.** Verbatim pages of the books in the corpus. `governance/evidence/T383_GOLD_LABELS_20261114.md`
+  is 304,682 bytes of book text.
+- **WHY THAT SETTLES IT.** §3 prohibition (1) of this ruling is *NO CORPUS TEXT LEAVES THE BOX*, and C3 outranks C1.
+  Sending those 40 bundles to Claude, ChatGPT, Kimi or hosted Qwen does not strain that rule, it deletes it: the whole
+  purpose of the gold set is to measure THIS pipeline on THIS corpus, and the corpus is the thing the sovereign constraint
+  protects. A hosted annotation would also put the answer key inside a vendor's logs, where it would remain a copy of the
+  measurement standard for the most commercially sensitive content Maxwell holds.
+- **AND IT WOULD NOT EVEN BE MORE RELIABLE.** Two independent reasons, both structural:
+  1. **Agreement is not truth.** A model annotator measures whether two models say the same thing. It does not measure
+     whether the principle is in the passage. That is the entire value of an external standard (R5's logic, one level up).
+  2. **Family confound.** Any Qwen annotator is the generator's family (R5 forbids it); any non-Qwen hosted annotator
+     cannot be shown the passages at all. There is no lawful, independent, hosted annotator for this task — the two
+     requirements are contradictory by construction, not by preference.
+- **WHAT IS STILL LAWFUL AND USEFUL, under §2 of this ruling** (authoring and adversarial audit, none of it corpus text):
+  designing the worksheet format, auditing the scorer's logic and its statistics, reviewing the decision rule for lane 3,
+  and reviewing the governance text you are reading. A hosted model may help BUILD the instrument. It may not be the
+  instrument.
+- **THE LOCAL ALTERNATIVE IS ALSO CLOSED TODAY, AND FOR A DIFFERENT REASON.** A local different-family annotator
+  (gpt-oss-20b, Seed-OSS) would satisfy R5's family rule, but no model may be loaded while the lane runs (BUG-1181), and
+  after the lane it would still be *agreement, not truth*. It is admissible only as a PRE-DRAFT the human adjudicates,
+  and only if the blindness that gives the gold set its value is preserved for the rows that matter — which in practice
+  means the pre-draft cannot be used on the band-2 rows at all.
+- **SO THE REAL ANSWER TO "IT TAKES TOO LONG" IS TO SHRINK THE READ, NOT TO MOVE THE READER.** The instrument is
+  incremental: every annotated row is independently usable, so 20 minutes produces a real number with a wide interval,
+  and the interval narrows as rows are added. What must never be shrunk is the blindness or the independence, because
+  those are the only two properties that make the number mean anything.

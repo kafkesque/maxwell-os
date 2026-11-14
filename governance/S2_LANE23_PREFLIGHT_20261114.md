@@ -81,19 +81,32 @@ several requests in flight at once, and **the engine is built for the second cas
 - the live lane runs at **`stage2.max_workers: 1`** (D-3459), i.e. **1 of 6 advertised slots**, so the pipeline is
   currently leaving the engine's own concurrency capacity untouched.
 
-WHY THIS CAN EXCEED 1.25x WHERE BATCHING CANNOT: batching inside a request amortises only prefill because the decode
-steps for different clusters in one request are still one sequence's decode. Concurrent requests share each weight read
-across independent sequences — and this model is a 30B MoE with ~3B active, whose decode is **memory-bandwidth-bound on
-the active experts**, which is precisely the regime where sharing a weight read across N sequences pays. So the honest
-position is: **the 1.25x ceiling does not apply, and the concurrency gain is UNMEASURED.** It must not be assumed to be
-3x either — a server that advertises 6 slots may still serialise, and D-3459's determinism reason for worker=1 is real.
+**AND THIS WAS ALREADY ANSWERED, ONE DAY EARLIER, IN THE DECLARED HOME — the paragraph that stood here for an hour was
+wrong and is replaced by its own refutation.** `config/engine.yaml#engine.batching.stage_concurrency` declares
+`home: stage2.max_workers`, `value: 1`, `basis: determinism`, and its `because` field carries the measurement:
 
-WHAT THIS CHANGES IN THE ARITHMETIC: if a controlled probe finds even 2x at `max_workers` 4, lane 2 falls from ~57 h to
-~28 h and lane 3 from ~45 h to ~22 h — a **~50 h** saving on the remaining work, which is larger than every other
-correction in this file combined. If it finds 1.0x, the 1.25x ceiling stands and the question closes for good. Either way
-it is one 40-cluster probe with arm stamps, and it is the highest-leverage measurement still outstanding (T-388).
+> RE-MEASURED ON S2 ITSELF 2026-11-13 (BUG-1448, D-3465): **three workers took 807 s and 793 s for the same 24 clusters
+> that one worker does in 358/337 s, i.e. width 3 is ~13% SLOWER on S2 (decode is bandwidth-bound, so a wider wave
+> divides it), AND it returns pass_k_text 0.05 against 1.00.**
 
----
+`scripts/check_engine_batching.py#stage_concurrency_faults` is the mechanical reader that reds on any drift in either
+direction, and it passes today. So **the 1.25x ceiling stands, the concurrency question is closed, and there is no ~50 h
+saving to collect.**
+
+WHY THE WRONG PARAGRAPH WAS PLAUSIBLE, WRITTEN DOWN SO IT IS NOT REPEATED: three true observations — an advertised
+`scheduler.max_concurrent_requests: 6`, an `engine: batched` load path, and a lane log reading "1 parallel workers" —
+plus a true regime argument (a 30B MoE with ~3B active has bandwidth-bound decode, so sharing a weight read across
+sequences *ought* to pay). All four premises hold and the conclusion is still false, because **the engine's own
+fan-out benchmark does not transfer to S2**: on a small fixture with 192-token requests a 6-wide wave returns 2.20x,
+while S2's long prompts make decode bandwidth-bound and a wider wave simply DIVIDES the same bandwidth. `engine.yaml`
+says this in its own `engine_label_note`: the word "batched" describes the BUILD, and **a label may not decide a cap**
+(D-3273). The trade is therefore not "1.21x for some drift" — it is **negative throughput for total determinism loss**.
+
+WHAT THIS LEAVES: S2's only remaining single-request axes are passage width and prompt size (T1's control, already
+queued), and the arithmetic below is unchanged. The remaining ~120 h across lanes 1-3 is physics at width 1. **The
+fast-track that exists is not speed, it is SCOPE** — stop paying for work that produces nothing, which is what the
+gold set (T-383) and the S5 census (T-385) are for. Any proposal to raise `stage2.max_workers` must first move the
+declaration's `basis` off `determinism` AND beat width 1 on S2; T-388 is closed as refuted, kept for this lesson.
 
 ## 3. THE LEVER CENSUS — every knob that can move lanes 2/3, its ceiling, its probe, its decision rule
 
@@ -101,8 +114,8 @@ it is one 40-cluster probe with arm stamps, and it is the highest-leverage measu
 |---|---|---|---|---|---|---|
 | a | `stage2.singleton_batch_size` | **4** | yes (stage2_singletons.py) | ~1.25x **call count** amortised on prefill only | 40 singleton targets at **4 / 8 / 12**, scratch run id, same engine warmth; record wall-clock, records, JSON validity, truncations | adopt the largest batch that keeps **records and validity unchanged**; if wall-clock does not improve ≥10%, keep 4 and close the question |
 | b | `singleton_batch_max_tokens_per_item` | 1000 | yes | output is the payload: a cap that truncates COSTS (dropped records), a cap that binds SAVES | same probe, 1000 vs 1500, count `finish_reason=length` and dropped items | never lower it to save time; raise only if truncation is observed; a truncation rate >0 is a defect, not a speedup |
-| c | `stage2.max_workers` (width) | 1 | yes | **1.21x** (D-3459, measured at width 3) | the T1 control — 20 clusters, width 1 x2 vs width 2 x2, **divergence rate** (NOT byte-identity: S2 diverges 0.001 against itself) | adopt width 2 if its divergence is not worse than width 1's beyond the binomial interval at that n |
-| d | **a LEARNED value gate** | does not exist | — | **the only scope lever with real headroom** (a 50% volume cut ≈ 50 h) | see §4d: train offline on the 12,514 labelled rechunk-v4 clusters (8,217 produced FBs, the rest did not), evaluate recall at fixed precision | may gate ONLY if it retains **≥95%** of FB-producing clusters on a held-out split, AND beats the keyword rule (which retains 35.4%) by a measured margin |
+| c | `stage2.max_workers` (width) | 1 | yes | **NEGATIVE on S2**: width 3 is 13% SLOWER with pass_k 0.05 vs 1.00 (engine.yaml#engine.batching.stage_concurrency, BUG-1448/D-3465); the 1.21x was an S4 number, corrected 2026-11-14 | the T1 control — 20 clusters, width 1 x2 vs width 2 x2, **divergence rate** (NOT byte-identity: S2 diverges 0.001 against itself) | adopt width 2 if its divergence is not worse than width 1's beyond the binomial interval at that n |
+| d | **a LEARNED value gate** | does not exist | — | **5.7% headroom, MEASURED - the 50 h premise is REFUTED** (T-382: AUC 0.5875 at a 95% recall floor skips 5.7%); the row survives for its probe design only | see §4d: train offline on the 12,514 labelled rechunk-v4 clusters (8,217 produced FBs, the rest did not), evaluate recall at fixed precision | may gate ONLY if it retains **≥95%** of FB-producing clusters on a held-out split, AND beats the keyword rule (which retains 35.4%) by a measured margin |
 | e | `stage2.batch_size` | 10 | **NO READER** | dead key; wiring it = batching single-source, ceiling 1.25x per §2 | — | declare it as unread beside the key (C12d) or wire it under (a)'s probe; do not count it as a lever until one of those happens |
 | f | `passage_chars` (convergent 400 / single-source 300 / singleton **2000**) | as declared | yes | input-side; the singleton budget is 6.7x the single-source one — a prefill cost, not a decode one | already anchored by BUG-1343's measured census; do not touch without a new census | no change |
 | g | golden block: single-source **25,865 chars / 21 examples** vs convergent 9,936 / 5 | as declared | yes | prefill only; with the prefix cache warm this is nearly free, cold it is ~6.5k tokens/call | measure prefix-cache hit on the first 40 lane-2 calls (engine log) | if hit rate ≥80%, leave it; if it is low, trim negatives first (7 → 3) |

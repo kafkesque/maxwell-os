@@ -320,3 +320,23 @@ sample -> lane 3 decision`.
 The re-run ruling (DO NOT STOP, DO NOT RE-RUN: a third pass is earned by the gold set, not by opinion), the door
 (BUG-1264/D-3469 ready to land), D-3459's width-1 ruling until the control says otherwise, and the debt position
 (327 open, no new bugs).
+
+---
+
+## 12. LANES 2/3 PRE-FLIGHT — the 81-hour lever that was measured and refused (2026-11-14)
+
+`governance/S2_LANE23_PREFLIGHT_20261114.md` (T-381, T-382). The headline, because it will be proposed again:
+**the deterministic keyword prefilter would remove 84.0% of the singletons and 68.4% of the single-source clusters (~81 h
+of calls) — and 4,195 of the 6,489 committed FBs that join to it (64.6%) came from clusters it would SKIP.** It is a
+recall cut, not a noise cut; the measurement is now written beside its key in `config/filtering.yaml` so a future session
+cannot switch it on believing it is free. The t11 singleton join (5,202 to EXTRACT, zero to SKIP) is **circular** and must
+never be cited as validation: that run was already gated by the same rule.
+
+**The bound that shapes every remaining proposal:** decode is the payload (80% generation / 20% prefill, measured). Every
+batching lever amortises only the prefill, so **the ceiling is ~1.25x, and T1's width is 1.21x. There is no 10x lever.**
+`stage2.batch_size: 10` looks like one and has **no reader** (D-3034's exact shape).
+
+**Logged for the boundary window, in order:** (a) `singleton_batch_size` 4 / 8 / 12 on 40 targets, arm-stamped;
+(b) the T1 width control by divergence rate; (c) a 2,000-record stratified lane-3 sample to price the only 45 h block with
+no measured rate; (d) the §3(d) LEARNED value gate — the only scope lever above 1.25x, trainable offline on 12,514
+labelled clusters with a **95% recall floor declared before any result exists**.

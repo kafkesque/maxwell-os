@@ -48,6 +48,17 @@ post_hoc:
   min_richness_chars: 400
   min_imperative_verbs: 1
 
+#: ── MEASURED 2026-11-14: THIS RULE IS A RECALL CUT ON THIS CORPUS, NOT A NOISE CUT. KEEP IT UNFED. ──────────
+#: It would remove 84.0% of the live singleton population (35,203 of 41,889) and 68.4% of the live single-source
+#: population (9,139 of 13,368) — about 81 hours of calls. That is the temptation this note exists to price.
+#: THE PRICE: joined against the corpus it would have written, 4,195 of 6,489 committed FBs (64.6%) cite a cluster
+#: this rule SKIPs, including 61% of the joined convergent ones. The signals below (>=1 imperative verb AND >=1
+#: procedural phrase) discriminate PROCEDURAL prose, and the corpus is 86% `principle`, which is often declarative.
+#: THE SINGLETON ROW IS CIRCULAR AND MUST NOT BE CITED AS VALIDATION: all 5,202 t11 singleton FBs join to EXTRACT and
+#: zero to SKIP, because that run was already gated by this same rule — it measures the keep-list, not its precision.
+#: PROOF (both deterministic, no model, ~45 s): `scripts/prefilter_clusters.py` over the live S1.5 target lists, then
+#: the join against `maxwell.db#fbs.source_clusters` on the rechunk-v4 cluster space.
+#: Full arithmetic, the lever census and the legitimate replacement: governance/S2_LANE23_PREFLIGHT_20261114.md §1/§3d.
 prefilter:
   min_text_chars: 80
   min_imperative_verbs: 1

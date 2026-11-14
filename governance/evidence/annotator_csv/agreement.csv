@@ -1,0 +1,11 @@
+﻿model_a,model_b,bundles_shared,bundles_both_speak,bundles_agree,agreement_rate,agreement_when_both_speak,mean_principle_match,median_principle_match,coverage_a_mean,coverage_b_mean,a_silent_b_speaks,b_silent_a_speaks,bundles_both_silent,passage_overlap_all,passage_overlap_bundles_3plus,n_bundles_3plus
+claude,deepseek,40,28,18,45.0%,42.9%,0.492,0.500,0.356,0.628,0,6,6,0.964,0.923,13
+claude,glm,40,33,22,55.0%,51.5%,0.548,0.600,0.445,0.652,1,1,5,0.961,0.922,16
+claude,gpt,40,26,7,17.5%,3.8%,0.056,0.000,0.042,0.071,0,8,6,0.887,0.847,12
+claude,grok,35,23,10,28.6%,17.4%,0.312,0.350,0.207,0.417,0,6,6,0.913,0.818,11
+deepseek,glm,40,28,20,50.0%,50.0%,0.586,0.667,0.601,0.571,6,0,6,0.982,0.962,13
+deepseek,gpt,40,25,11,27.5%,0.0%,0.117,0.000,0.117,0.117,1,3,11,0.917,0.917,12
+deepseek,grok,35,22,14,40.0%,18.2%,0.297,0.333,0.295,0.298,1,2,10,0.886,0.750,10
+glm,gpt,40,25,6,15.0%,4.0%,0.100,0.000,0.103,0.097,1,9,5,0.865,0.812,12
+glm,grok,35,23,11,31.4%,21.7%,0.327,0.333,0.322,0.332,0,6,6,0.920,0.833,11
+gpt,grok,35,20,11,31.4%,5.0%,0.118,0.000,0.117,0.120,3,2,10,0.895,0.778,9

@@ -5187,3 +5187,31 @@ tasks:
     raise stage2.max_workers must first move engine.batching.stage_concurrency#basis off ''determinism'' AND produce an S2 measurement that beats width 1.'
   source: refuted 2026-11-14 by reading the declared home before probing it
   closed: '2026-11-14'
+- id: T-389
+  priority: SHOULD
+  state: open
+  mover: pipeline
+  title: THE GOLD SCORER WILL JUDGE THE PIPELINE WITH THE SAME LEXICAL RULE I JUST MEASURED TO SWING 0-88% ON ITS OWN THRESHOLD - port the continuous score and the sensitivity table before it produces the
+    number the pipeline is judged by
+  why: 'SPEC (2026-11-14, from the ensemble export): governance/evidence/T383_score_labels_20261114.py scores the human gold labels against the pipeline''s FBs with containment on distinct word tokens at
+    MATCH_CONTAINMENT 0.60, with no stemming and no sensitivity report. That is the same family of rule the annotator export just used, and measuring IT against five independent model replies showed the
+    number is a property of the threshold, not of the readers: across six declared settings the same files give 0.0% to 87.9% pairwise agreement, and gpt-vs-claude reads 11.5% at 0.50 and 3.8% at 0.55.
+    Two mechanical causes, both measured: (a) NO STEMMING - ''constructing'' / ''constructed'' / ''construction'' were three distinct concepts, so a principle restated in a different inflection scored as
+    no overlap; (b) GRANULARITY - a reader who packs three principles into one sentence (''Three parts of strategy'') cannot be matched one-to-one, so a 1-to-many agreement scores ~0.36 by construction,
+    and the task never constrained how many principles an answer may carry, so the answer''s length is a free variable that moves the score. Neither cause is a judgement about the extraction; both make
+    a thresholded rate unreadable as evidence. The scorer will be run once the gold worksheet is filled, and its output is the number that decides whether S2 is delivering, so it must not carry a defect
+    that is already measured and already has a remedy. ROUTE, DECLARED NOT INFERRED: the object being scored is the output of pipeline/stage2_extract.py, so this item belongs to the pipeline_extract capability
+    - the measurement is being repaired, the producer is not changing. It is routed here rather than left unrouted because routing debt is SHRINK-ONLY (D-3023) and a new row may not raise the ceiling to
+    make room for itself.'
+  evidence: 'MEASURED 2026-11-14 on five independent replies (claude, deepseek, glm, gpt, grok - kimi001.txt is byte-identical to claude001.txt, md5 9ed8e60f4dcbeac436b84888a1f63ffb, so it is four readers
+    not five): governance/evidence/annotator_csv/agreement_sensitivity.csv is the 60-row grid (10 pairs x 6 settings) and it is deterministic - re-running export_annotator_csv_20261114.py reproduces all
+    five CSVs byte-identically. The SAME run also produced the remedy, so this is not a proposal: (1) a dependency-free prefix-6 stemmer (nltk, snowballstemmer and spacy are all absent from the box, and
+    adding a dependency to a metric is not worth it); (2) bidirectional per-principle matching returning coverage_a and coverage_b SEPARATELY, so a 1-to-many split is visible as a granularity difference
+    instead of a disagreement; (3) a threshold-free continuous mean (mean_principle_match) reported beside the thresholded rate. What the replacement bought: gpt''s mean_principle_match against claude is
+    0.056 while their VERIFIED source-passage overlap is 0.847 on bundles of 3+ passages - the readers agree on which sentences matter and disagree about wording and granularity, which is the only reading
+    the data supports and which no thresholded lexical rate can state.'
+  gate: 'LAND BEFORE THE SCORER''S FIRST REAL RUN, and prove it with a control rather than an assertion: run the scorer on the CURRENT worksheet (one line of human text in ROW 40, no other answers) and
+    confirm it still refuses with rc=2, then port stem() + principle_match() + the sensitivity grid from export_annotator_csv_20261114.py, then re-run and show the scorer prints a continuous distribution
+    and a grid, not a single rate. The pass condition is NOT a nicer number - it is that the scorer''s output states which parameters produced it and how far the figure moves across the grid. If the gold
+    set is too small for a stable figure at any setting, say so and report the interval instead of the point. Do not relax MATCH_CONTAINMENT to make recall look better: the threshold is not the finding.'
+  source: measured 2026-11-14 while exporting the five model replies to CSV

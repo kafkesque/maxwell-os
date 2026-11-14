@@ -41,6 +41,7 @@ PACKET = REPO / "governance/evidence/T383_ANNOTATION_PACKET_20261114.jsonl"
 LANE = REPO / "knowledge pipeline/stage2_extract/corpus-pass-20261112/checkpoint.jsonl"
 
 MIN_QUOTE_CHARS = 25   # a shorter "quote" cannot ground anything; it is a word, not evidence
+NEAR_QUOTE_SHARE = 0.90  # share of a quote's 5-word shingles that must appear in one passage
 MATCH_CONTAINMENT = 0.60
 STOP = {
     "the", "a", "an", "of", "to", "and", "or", "in", "on", "for", "is", "are", "be", "by", "with",
@@ -95,15 +96,52 @@ def load_model(path: Path) -> dict[str, list[dict]]:
     return out
 
 
-def quote_status(quote: str, passages: list[str]) -> str:
-    """FOUND if the quote appears verbatim in any passage, else the reason it counts as fabricated."""
-    if len(str(quote or "").strip()) < MIN_QUOTE_CHARS:
-        return "QUOTE_TOO_SHORT"
-    q = norm(quote)
-    for text in passages:
+def shingles(text: str, n: int = 5) -> set[tuple[str, ...]]:
+    """Word n-gram set, used to score a quote that is not an exact substring."""
+    words = re.findall(r"[a-z0-9]+", str(text).lower())
+    if len(words) < n:
+        return set()
+    return set(tuple(words[i : i + n]) for i in range(len(words) - n + 1))
+
+
+def quote_status(quote: str, passages: list[str]) -> tuple[str, int, float]:
+    """Grade a quote against the source: exact, punctuation-normalised, near, or absent.
+
+    WHY GRADED AND NOT BINARY: the first version returned FOUND/NOT_IN_SOURCE, and it scored a quote
+    that differed by one em dash as a FABRICATION. That is a false accusation, and a metric that
+    cannot tell a typographic edit from an invented sentence is worse than no metric - it inflates the
+    one number the whole instrument rests on. So the ladder is explicit, and only the last rung is
+    "fabricated":
+      FOUND_EXACT         identical after collapsing whitespace and case
+      FOUND_NORMALISED    identical after also removing punctuation (em dash, smart quotes, hyphens)
+      NEAR_QUOTE          >=NEAR_QUOTE_SHARE of the quote's 5-word shingles are in one passage
+      NOT_IN_SOURCE       none of the above - the sentence is not there
+      QUOTE_TOO_SHORT     under MIN_QUOTE_CHARS, cannot ground anything
+
+    Returns (status, passage_number_or_0, score) where score is the best containment seen in [0,1].
+    """
+    raw = str(quote or "").strip()
+    if len(raw) < MIN_QUOTE_CHARS:
+        return "QUOTE_TOO_SHORT", 0, 0.0
+    q = norm(raw)
+    alpha = " ".join(re.findall(r"[a-z0-9]+", raw.lower()))
+    best, best_pass = 0.0, 0
+    for i, text in enumerate(passages, 1):
         if q and q in norm(text):
-            return "FOUND"
-    return "NOT_IN_SOURCE"
+            return "FOUND_EXACT", i, 1.0
+    for i, text in enumerate(passages, 1):
+        flat = " ".join(re.findall(r"[a-z0-9]+", str(text).lower()))
+        if alpha and alpha in flat:
+            return "FOUND_NORMALISED", i, 1.0
+    qs = shingles(raw)
+    if qs:
+        for i, text in enumerate(passages, 1):
+            share = len(qs & shingles(text)) / len(qs)
+            if share > best:
+                best, best_pass = share, i
+    if best >= NEAR_QUOTE_SHARE:
+        return "NEAR_QUOTE", best_pass, round(best, 3)
+    return "NOT_IN_SOURCE", 0, round(best, 3)
 
 
 def agree(a: set[str], b: set[str]) -> bool:
@@ -111,6 +149,20 @@ def agree(a: set[str], b: set[str]) -> bool:
     if not a or not b:
         return False
     return len(a & b) / min(len(a), len(b)) >= MATCH_CONTAINMENT
+
+
+def bundle_agree(pa: list[dict], pb: list[dict]) -> bool:
+    """Agreement on ONE bundle, with the empty case handled as a real answer.
+
+    Two annotators both saying "nothing to extract here" AGREE. The previous rule compared token
+    sets and therefore scored two Nones as a disagreement, which pushed every agreement figure down
+    by exactly the number of none-bundles - a systematic, one-directional error in the instrument.
+    """
+    if not pa and not pb:
+        return True
+    if not pa or not pb:
+        return False
+    return agree(name_set(pa), name_set(pb))
 
 
 def name_set(principles: Iterable[dict]) -> set[str]:
@@ -152,9 +204,9 @@ def main(argv: list[str]) -> int:
                 continue
             for p in principles:
                 n_pr += 1
-                status = quote_status(str(p.get("quote") or ""), packet.get(cid, []))
-                ok += status == "FOUND"
-                bad += status != "FOUND"
+                status = quote_status(str(p.get("quote") or ""), packet.get(cid, []))[0]
+                ok += status.startswith("FOUND") or status == "NEAR_QUOTE"
+                bad += status == "NOT_IN_SOURCE"
         rate = f"{bad / n_pr:.1%}" if n_pr else "n/a"
         print(f"{path.stem:>28} {len(answers):>8} {n_pr:>6} {ok:>10} {bad:>11} {rate:>6} {none:>6}")
     if len(models) < 2:
@@ -166,7 +218,7 @@ def main(argv: list[str]) -> int:
         for j in range(i + 1, len(names)):
             a, b = models[names[i]], models[names[j]]
             shared = [c for c in set(a) & set(b)]
-            hits = sum(1 for c in shared if agree(name_set(a[c]), name_set(b[c])))
+            hits = sum(1 for c in shared if bundle_agree(a[c], b[c]))
             print(f"   {names[i]} vs {names[j]}: {hits}/{len(shared)} bundles agree"
                   f" ({hits/len(shared):.0%})" if shared else f"   {names[i]} vs {names[j]}: no shared bundles")
     if lane:
@@ -175,7 +227,7 @@ def main(argv: list[str]) -> int:
             shared = [c for c in set(models[name]) & set(lane)]
             if not shared:
                 continue
-            hits = sum(1 for c in shared if agree(name_set(models[name][c]), name_set(lane[c])))
+            hits = sum(1 for c in shared if bundle_agree(models[name][c], lane[c]))
             print(f"   {name} vs Qwen3-Coder: {hits}/{len(shared)} bundles agree ({hits/len(shared):.0%})")
     print("\nLIMITS: fabricated != wrong (a misquoted true principle still counts as fabricated, and a")
     print("faithful quote of a non-principle counts as grounded); agreement != truth (D-3273).")

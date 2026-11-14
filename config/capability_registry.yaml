@@ -1254,6 +1254,16 @@ unrouted:
   #: from BUG-1434's reader) does not exist yet, and the guard it repairs is tests/conftest.py, which owns no
   #: routing duty. Retire this line the moment the attribution lands and a capability owns it (D-3038).
   BUG-1437: bug_is_a_finding
+  #: BUG-1459 (2026-11-14). MEASURED this session: the supervisor's per-attempt log is named by ATTEMPT NUMBER and
+  #: opened "wb", so a fresh invocation overwrote the killed run's only evidence. Disposed as bug_is_a_finding rather
+  #: than routed: the remedying change is INSIDE scripts/s2_supervise.py (name the log by invocation, or append with an
+  #: attempt header), and the file has no capability of its own to own it - the lane that would own it is the live run
+  #: the fix may not disturb. Retire this line the moment the log naming lands and a capability owns the supervisor.
+  BUG-1459: bug_is_a_finding
+  #: BUG-1460 needs NO disposition line, and the rail is why: it RESOLVES to the pipeline_extract capability because
+  #: its remedy lives in pipeline/stage2_extract.py. MEASURED 2026-11-14 — declaring it unrouted as well was refused as
+  #: an INERT declaration ("routed AND declared unrouted"), which is the rail catching a disposition that outlived the
+  #: reason it excused. The finding stands; only the label was wrong.
 #: when the measured debt EXCEEDS the declared number, so inherited debt cannot grow unnoticed, and it reports a
 #: SHRINK as good news. Clearing an item is a route declaration or an item edit - never a raised ceiling.
 routing_debt:

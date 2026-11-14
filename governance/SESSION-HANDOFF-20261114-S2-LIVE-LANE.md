@@ -1,0 +1,212 @@
+# SESSION HANDOFF — 2026-11-14 — S2 LANE 1 IS LIVE ON THE REAL CORPUS (and a judged supervisor is watching it)
+
+Read this file first, then `governance/CONTEXT_INDEX.md`. Everything below is stated with the number that proves it,
+and the items marked **OWED** are the ones a new session must not assume are done.
+
+---
+
+## 1. WHAT IS RUNNING RIGHT NOW
+
+**Lane 1 (convergent) of the 2026-11-12 corpus pass.**
+
+```
+run id      corpus-pass-20261112      MAXWELL_RUN_ID pinned via `s2_supervise.py --run-id`
+targets     4,537 convergent (of 17,905; 13,368 single-source are lane 2)
+model       Qwen3-Coder-30B-A3B-Instruct-MLX-4bit · temp=0.0 · worker=1 (D-3459)
+decode      preserve_mid_system_cache: false   (asserted at launch: `engine_policy.py --check` → in force)
+split probe OFF (D-3468)   hybrid gate OFF (D2276)
+progress    ~97/4,432 remaining · 139 records · checkpoint 1.0 MB   [as at 2026-11-14T11:35Z]
+artifacts   "knowledge pipeline/stage2_extract/corpus-pass-20261112/"
+            checkpoint.jsonl + .segids + .gated_ids + s2_supervisor.jsonl + s2_advisor.jsonl + per-attempt logs
+```
+
+**RESUME WAS PROVEN ON A REAL KILL, not in a harness.** The machine logged out at 00:58:49Z; the child died with
+`exit_code -15` at cluster 107. On restart the stage printed, unprompted:
+
+```
+📋 Resuming: 105 clusters processed → 77 FBs
+📋 Remaining after resume filter: 4432 clusters (skipped 105 already-processed)
+```
+
+105 marked / 77 records matched the checkpoint measured independently. Zero lost, zero duplicated. That is D-3466's
+thesis meeting its first real kill.
+
+**Two supervisors watch it, and they hold different powers.**
+- `scripts/s2_supervise.py` (deterministic, OWNS the kill): heartbeat every 30 s, stall warn 1800 s, stall kill 7200 s,
+  max 8 restarts, exit-2 REFUSALS never retried, operator SIGINT/SIGTERM forwarded to the child's process group.
+- `scripts/s2_advisor.py` (LLM judgement, ADVISORY, cannot touch the run): sends a **numeric-only** window (~630 bytes:
+  counters, rates, byte deltas, exit codes, never corpus text) to **F0_groq_free / openai/gpt-oss-20b**, one bounded
+  JSON verdict per 30 min, capped at 48 calls per run, journal in `s2_advisor.jsonl`. Latest verdict: **WATCH** (it
+  flagged the null+gate rate), earlier **HEALTHY** (named clusters_done 55 vs 42, null_skip 16.36%, llm_failed 0.0%).
+
+**Restart command if the lane dies:**
+```bash
+cd "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0"
+cp "knowledge pipeline/stage2_extract/corpus-pass-20261112/s2_supervisor.attempt01.log" \
+   "knowledge pipeline/stage2_extract/corpus-pass-20261112/s2_supervisor.attempt01.$(date -u +%Y%m%dT%H%MZ).log"
+MAXWELL_RUN_ID=corpus-pass-20261112 nohup /Users/barn/miniforge3/bin/python3 scripts/s2_supervise.py \
+  --run-id corpus-pass-20261112 -- --only-convergent \
+  > "knowledge pipeline/stage2_extract/corpus-pass-20261112.supervisor.out" 2>&1 &
+```
+The `cp` is not optional until **BUG-1459** is fixed (see §6).
+
+---
+
+## 2. ⚠️ THE TWO HARD CONSTRAINTS WHILE THE LANE IS LIVE
+
+1. **DO NOT EDIT `pipeline/stage2_extract.py` (or anything in its fingerprint list).** The code fingerprint is written
+   at the FINAL checkpoint from the files ON DISK at that moment; editing now would make the provenance of a 19-hour
+   corpus describe code the run never executed. This is also why **BUG-1460** is filed and not fixed.
+2. **DO NOT LOAD OR UNLOAD ANY LOCAL MODEL.** BUG-1181 (MEASURED): an unload of ANY resident model stops the scheduler
+   every resident shares. **MEASURED THIS SESSION, and it is the most useful number in this document:** early lane rate
+   was **~19 s/cluster** (10:06→10:16, 31 clusters); while R5 gates, pytest and two delegate attempts were running
+   against the same engine, the rate fell to **~67 s/cluster** (10:24→11:35, 64 clusters) — a **3.5x slowdown caused by
+   the verification work, not by the corpus**. Rule to carry forward: **run R5 gates and any local-model verification
+   while the lane is paused, or accept a 3.5x tax on it.**
+
+---
+
+## 3. COMMITS THIS SESSION (all rails green at `5792de8f`)
+
+| commit | what |
+|---|---|
+| `7195b150` | BUG-1444 (split probe declared off + start-time refusal), BUG-1449 (engine arm rides in `manifest_hash`), BUG-1434 (supervisor), BUG-1454 (depth print), BUG-1428 (stage-4 batteries hoisted out of module scope), BUG-1456/1457 (two unverifiable writers R5 caught) |
+| `64c77fda` | **D-3467** (a corpus can say which engine arm made it) + **D-3468** (a declared capability that cannot act refuses at the start); gov faces synced |
+| `e0435dcb` | **16 GB bloat reclaimed** + `scripts/s2_advisor.py` (free-rung judged supervisor) + BUG-1459/1460 filed |
+| `5792de8f` | route-graph disposition for BUG-1459 (and the INERT-declaration lesson on BUG-1460) |
+
+Registry: **1564 decisions / 1303 bugs (326 open · 975 closed · 2 held · 0 divergent) / 76 open tasks.**
+Mint stamps: D-3467 `646fb99738be81be`, D-3468 `10b374022306aff5`. Latest gov-sync: 4 faces agree.
+
+---
+
+## 4. THE ANSWER TO "CAN YOU 100% CONFIRM NO MORE S2 ITEMS?" — **NO, AND HERE IS THE HONEST LIST**
+
+324 open bugs were searched for S2 relevance (keyword census over the register, then read). **18 candidates, 8 of them
+material to S2**, ranked by leverage on cost/time/accuracy. A new session should treat this as the real backlog, not
+the summary line.
+
+| id | class | why it is S2's business | leverage |
+|---|---|---|---|
+| **BUG-1358** | speed | `reasoning_off_prefix: 'Reasoning: low'` is DECLARED at `config/pipeline_config.yaml:317` and **applied NOWHERE** on the S2 path (grep: 0 hits in `stage2_extract.py` / `stage2_engine.py` / `omlx_call.py`). Every cluster pays reasoning tokens before its JSON. **Cheapest large speed win, and it is a config+wiring fix.** | **HIGH** |
+| **BUG-1181** | ops | an unload/load of any resident model stalls the shared scheduler — **MEASURED 3.5x this session**. Governs everything else you do while a lane runs. | **HIGH** |
+| **BUG-805** | measurement | "decode is a function of CONTEXT LENGTH: the decode axis was measured on tiny prompts." The 14.9 s/cluster baseline S2 planning rests on was measured at a prompt size S2 does not use. Any speed claim before this is re-measured is soft. | **HIGH** |
+| **BUG-1033** | market research | "market research had NO reference-class obligation, so a **2x throughput gap to a rival runtime** sat undetected." This is the owner's research question turned into a rail, and it says the gap is real and unmeasured. | **HIGH** |
+| **BUG-1052** | speed/config | `specprefill_enabled: true` on models whose prompts never reach its 8192-token trigger — a **no-op capability**, the same class as the split probe we just declared off. Our live `~/.omlx/settings.json` has no specprefill key at all: verify what is actually on. | MED |
+| **BUG-303** | quality | stored `extraction_type` over-claims `causal_mechanism`; `normative_heuristic` 50% mislabelled. A classification-accuracy defect on the field S2 writes. | MED |
+| **BUG-1432 / BUG-1433** | identity | `cluster_id` is an ORDINAL, and the partition is not insertion-stable (adding 5% re-cuts 98.9% of memberships). Under that, a corpus cannot be extended without invalidating cluster identity — future tax on every re-run. | MED (structural) |
+| **BUG-169 / BUG-182** | quality | singleton / single-source empty shells and empty TI params. Lane 2/3 quality, not lane 1. Both old (Aug) — the earlier audit marked them heading-only UNVERIFIED; nobody has re-read them. | LOW-MED |
+| **BUG-1455** | gate | S2's failed-cluster gate is per-ATTEMPT, so across resumes the ratio can never trip `max_failed_ratio: 0.01`. A WEAK gate, not a blind spot (failures are retried and printed). Needs a 4th sidecar + a union-based ratio. Trigger: the first lane that reports a failure. | LOW (today) |
+| **BUG-1459 / BUG-1460** | NEW this session | supervisor log overwritten by a fresh invocation; code fingerprint written only at the END so an interrupted run carries none. Both filed with the fix named. | MED |
+
+**Stale / not S2's business (checked, not assumed):** BUG-341 (S5 checkpoint), BUG-343 (a smoke test), BUG-604
+(stage0_5 metadata), BUG-772 (S4/S5 corroboration), BUG-1154 (window accounting), BUG-1435 (partial, deriving fields),
+BUG-1436 (t11 torn line — writer is atomic and reader refuses; the *fixture* obligation is real, see §6).
+
+**What "100%" would actually require:** every row above re-read against the current bytes (this census verified
+headings and greps, not all ten files end-to-end), plus the S4-side items that only bite after S2 finishes. **The
+honest statement is "no KNOWN open S2 item can silently corrupt this lane", not "there is nothing left".**
+
+---
+
+## 5. THE MARKET-RESEARCH QUESTION — **NOT EXHAUSTED. SAY SO PLAINLY.**
+
+The owner asked whether the research "exhausted all possible angles / features / configurations / peer-reviewed
+literature / repos" for speed without quality loss. **It has not, and this session did not complete it**: both research
+delegates failed at the harbour (the local engine was saturated by the lane — BUG-1181 again), and I did not run the
+web sweep myself. What EXISTS as measured ground truth:
+
+- worker=1 is a MEASURED decision (D-3459), MTP A/B measured (Qwen3.6-35B-oQ4e-mtp ≈14.6 s vs 14.9 s, pass^k 0.9524 vs
+  1.0000 → refused, keep the incumbent).
+- Prefix caching, burst decode, chunked prefill, decode fairness are declared in `~/.omlx/settings.json`, and their
+  EFFECT on S2 was never measured (BUG-805 says the axis was measured on the wrong prompt size).
+- **BUG-1033 says a 2x gap to a rival runtime was detectable and was not detected** — i.e. the literature/reference-class
+  sweep the owner is asking for is a KNOWN, already-filed obligation.
+
+**The exhaustive sweep, defined so it can be executed and can FAIL:**
+1. Build a **12-item invented fixture** at S2's real prompt size (5–8 k tokens) — the existing `tools/eval_seat_fixtures.py`
+   pattern, no corpus text, so any rung may legally see it (D-3434 material gate).
+2. Measure, on that fixture, one cell each: baseline (current config) · reasoning-off · prefix-cache-warm vs cold ·
+   `max_workers` 1 vs 2 vs 4 · speculative/draft decoding if the engine supports it · guided-JSON decoding vs free JSON.
+3. Score each cell on BOTH axes — median s/item AND agreement with the baseline's labels — so "faster" cannot be bought
+   with quality. Tie → baseline keeps the seat (D-3434's own rule).
+4. Search the literature only for candidates that survive step 2's shape; the engine's own knobs come first because
+   they cost no new dependency.
+That is the harness that turns "did you research?" into a number. **It does not exist yet. It is the single highest-value
+non-lane task.**
+
+---
+
+## 6. OWED ITEMS, IN CONSEQUENTIAL ORDER
+
+1. **Finish lane 1** (≈22 h at the measured rate, longer while verification runs). Then lane 2
+   (`--only-single-source`, 13,368, ≈65–95 h) then lane 3 (singletons). Same run id, resume merges across lanes;
+   `--limit` REFUSES a non-empty checkpoint by design.
+2. **BUG-1358** (reasoning tokens on the S2 path) — the cheapest real speed win; needs an A/B on the fixture from §5
+   so it is not a quality gamble.
+3. **BUG-1460** (write the fingerprint at the FIRST beat) and **BUG-1459** (name the per-attempt log by invocation).
+   Both are blocked only by the live lane; do them between lanes.
+4. **The §5 harness** (speed-without-quality), which also discharges BUG-1033 and re-measures BUG-805's broken axis.
+5. **A dedicated free-tier superiority cell for the advisor seat**: F0_groq_free is PROVEN on `substep_plan`; the
+   licence admits a rung only for the KIND of work its cell won, so the health-window verdict is the same shape but not
+   the same fixture. One instrument run makes it lawful (`scripts/check_free_tier_superiority.py --check` reads it).
+6. **BUG-1436's t11 fixture harvest** — it BLOCKS the 3.1 GB t11 disposal (see §7).
+7. **S4 readiness, because it starts the moment lane 1 ends:** `stage4_merge.py` is **152,966 bytes** against the
+   100,000-char R5 cap, so **T-111 (BUDGET, open) blocks every S4 edit** — not T-221. **T-221 is `state: done`
+   (closed 2026-11-02, closed_by D-3287) and its subject is `scripts/recompute_decision_summary.py`; the earlier belief
+   that "T-221 blocks every S4 change" was a misreading and must not be repeated.** T-111's own text also claims
+   `stage2_extract.py` exceeds the cap — it does NOT (89,588 chars): measured, and BUG-1458 is the reason that matters
+   (a file UNDER the cap that the reviewer still could not hold).
+8. **BUG-1264 (diff-scoped review)** — still OWED as a decision, and it is the one governance change that would remove
+   the verification tax that slowed this session.
+
+---
+
+## 7. BLOAT: WHAT WAS FREED, AND WHAT IS DELIBERATELY BLOCKED
+
+MEASURED: repo **55 G → 39 G**, `/System/Volumes/Data` free **171 G → 187 G**. Receipt:
+`governance/DISPOSAL_20261114_BLOAT.md`. Deleted: `archive/bloat_20260929` (7.9 G, D-2714's archive; its `_MANIFEST`
+PRESERVED at `governance/evidence/BLOAT_20260929_MANIFEST.json` because it names the 15-path hold_set that keeps every
+`t11` and every `latest/` alive), `archive/session_20260923` (5.1 G), `archive/bak_sweep_20260923` (3.1 G),
+`temp/yt/*.mp4` (287 M, transcripts kept).
+
+**Still on the table, each needing something other than a deletion:**
+- `knowledge pipeline/admission_quarantine/` **8.6 G** — largest reclaimable item; BUG-1430 protects it; needs an owner
+  RULING on what it is.
+- `*/t11` **~3.1 G** — BUG-1436 requires a 200-row fixture harvested FIRST.
+- `maxwell.db.bak-*` **~1.05 G** — protected tree + `safe_delete`'s vault copy = net-zero; needs a no-vault decision.
+  (Live DB verified before touching anything: `integrity_check` ok, 7,649 FBs.)
+- `backup/deletions/` **2.4 G** — the tool's own rollback vault from earlier sweeps.
+
+---
+
+## 8. GOVERNANCE STATE / TRAPS FOR THE NEXT SESSION
+
+- **A handoff is not evidence until the rails agree**: after any register edit run
+  `bug_status.py` → `gov_sync.py --apply` → then the nine: `resolve_route --check`, `check_decision_membership --check`,
+  `check_governance_faces --check`, `verify_handoffs --check`, `check_register_divergence`,
+  `check_gate_oracle`, `task_register --check`, `check_config_defaults --check/--record`, `check_supersession_graph`.
+  All nine were GREEN at `5792de8f`.
+- **`governance/session_plan_20260924.yaml#may_touch` is enforced at commit time** — a new governance file must be
+  declared (patterns `governance/HANDOFF_*.md` are NOT declared; `governance/SESSION-HANDOFF-*.md` IS, which is why this
+  file is named the way it is).
+- **The R5 gate's `max_source_chars` is a SEND anchor, not an attention limit** (BUG-1458): a file under the cap can
+  still return INSUFFICIENT twice and REJECT once, on three different claims, two of which violate BUG-1193. The exit
+  is to CHANGE THE BYTES, never to draw a fourth time.
+- **Free-tier licence (D-3434)**: F0_groq_free PROVEN, F1_nvidia/F2_zai UNPROVEN. A free rung may carry only the kind
+  of work its cell won, and only non-proprietary material — the advisor's numeric payload is the designed instance.
+- **Credential**: the repo's one declared store is keychain `service=goose, account=secrets` — readable
+  non-interactively in 6.8 s here (BUG-1351's GUI gate did not trigger). `GROQ_API_KEY` present; `DEEPSEEK_API_KEY`
+  present but **paid = now refused by owner word**.
+- **Backups**: `python3 pipeline/safe_delete.py` is the only sanctioned deletion path for pipeline trees;
+  `bash pipeline/backup_guardian.sh` after batch writes.
+
+---
+
+## 9. MANUAL STEPS THE OWNER MAY WANT
+
+1. Nothing is blocking. The lane runs unattended; both supervisors are started and will survive this session.
+2. If you want the free-tier research seat used for more than S2 health, say so — that needs the §5 harness first.
+3. If the machine must sleep/log out again: the lane will die at the next checkpoint and resume on restart with ≤5
+   clusters of exposure (**proven**, §1). Restart with the command in §1.
+4. Decide what `knowledge pipeline/admission_quarantine/` (8.6 G) is — it is the last large reclaimable space.

@@ -2578,7 +2578,7 @@
     {
       "id": "BUG-1181",
       "title": "(HIGH, OPEN 2026-11-01) \u2014 AN UNLOAD OF ANY RESIDENT MODEL STOPS THE SCHEDULER THAT EVERY OTHER RESIDENT MODEL IS USING, so the caller sees",
-      "events": 1,
+      "events": 2,
       "artifacts": [
         "config/engine.yaml",
         "omlx/model_settings.json",

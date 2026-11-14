@@ -45469,3 +45469,25 @@ OWED (deterministic, no engine, ~10 min): extend the 5-shingle pass to all 4,537
 `convergence_basis` table (self_agreement | cross_work | undetermined); S4/S5 must consume it, which is a deep-tier
 change and therefore behind BUG-1264/D-3469 - already the critical path. NOT owed: a filename key of any width, a
 re-run, or a mid-lane change to `min_source_diversity` (D-3463).
+
+### BUG-1181 AMENDED 2026-11-14 — THE RULE HAS NO MECHANICAL READER, AND THE ENGINE'S OWN LEDGER SHOWS IT WAS BROKEN TWICE TODAY
+MEASURED from `~/.omlx/usage.sqlite3` (epoch-keyed `model_usage_hourly`, 1,158 rows) and `~/.omlx/logs/server.log`:
+- **00:49:51Z — `Phi-4-mini-instruct-8bit` was LOADED** while `Qwen3-Coder-30B-A3B-Instruct-MLX-4bit` was serving the
+  live lane (`engine_pool: Loaded model: Phi-4-mini-instruct-8bit (actual: 3.94GB … total: 32.59GB)`), and Qwen requests
+  continued at 00:56–00:59Z. The lane was then stopped (log `s2_supervisor.attempt01.KILLED_20261114T0058Z.log`).
+- **10:00Z — `gpt-oss-20b-MXFP4-Q8` served 4 requests** (30,630 prompt tokens, 153 s prefill) in the same hour the lane
+  resumed (Qwen 205 requests, lane's first new record 10:06:24Z).
+- **00:58Z → 10:06Z: the engine served NOTHING** — the hour histogram of the server log is 1,114 lines at 00:, 588 at
+  01:, and then a gap to 10:. So the 9.13 h lane outage was **not** caused by Qwen being used for other work; the machine
+  was simply idle. (The owner's hypothesis is refuted by the ledger, which is the point of reading it.)
+WHY IT MATTERS: the rule "no model may be loaded while the lane runs" is enforced by discipline, not by a control, and
+today's two events are exactly the shapes it forbids. The hazard is not OOM (32.59 GB against 64 GB): it is eviction and
+perturbation of the lane's prefix cache and its timings, i.e. the numbers every batch/width decision is derived from.
+QUALITY EFFECT, measured: **none detected.** Records before the stop (77) and after it (676) are distributionally
+identical — definition chars 286 vs 288, evidence passages 3 vs 3, cluster size 3 vs 3, principle 77/77 vs 676/676, and
+ONE stamp set across all 753. So the interruption cost **uptime, not content** — but that is one sample, and the gold set
+(T-383) is still the only instrument that can speak to quality.
+REMEDY (cheap, mechanical, has a real reader): a lane-liveness rail that reads `model_usage_hourly` and refuses a
+second `model_id` with requests in the current hour while a lane's checkpoint is advancing. That turns a discipline into
+a control (D-3034) and would have fired at 00:49Z today. Not implemented here: it is a new rail, and `scripts/*` is
+deep-tier, i.e. behind the engine and behind BUG-1264's door.

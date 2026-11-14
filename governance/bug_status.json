@@ -2,8 +2,8 @@
   "schema_version": "1.2",
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
-  "total_ids": 1304,
-  "open_n": 327,
+  "total_ids": 1305,
+  "open_n": 328,
   "closed_n": 975,
   "held_n": 2,
   "c15_threshold": 5,
@@ -2949,6 +2949,7 @@
       "events": 1,
       "artifacts": [
         "config/pipeline_config.yaml",
+        "governance/EVIDENCE_20261114_S2_TIME_AND_FREE_TIER.md",
         "pipeline/omlx_call.py"
       ]
     },
@@ -3399,6 +3400,22 @@
         "revote_queue_59.py",
         "revote_stragglers.py",
         "tier_b_adjudicate.py"
+      ]
+    },
+    {
+      "id": "BUG-1462",
+      "title": "(MED, OPEN 2026-11-14) \u2014 THE CORPUS'S PROVENANCE IS ASSEMBLED FROM THINGS THAT ARE NOT THE CODE THAT RAN: HEAD RE-STAMPS A DOCS-ONLY",
+      "events": 1,
+      "artifacts": [
+        "config/pipeline_config.yaml",
+        "io_guard.py",
+        "pipeline/stage2_prompts.py",
+        "pipeline/stamp.py",
+        "stage2_engine.py",
+        "stage2_extract.py",
+        "stage2_resume.py",
+        "stage2_schema.py",
+        "stamp.py"
       ]
     }
   ],

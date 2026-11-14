@@ -90,7 +90,7 @@ the summary line.
 
 | id | class | why it is S2's business | leverage |
 |---|---|---|---|
-| **BUG-1358** | speed | `reasoning_off_prefix: 'Reasoning: low'` is DECLARED at `config/pipeline_config.yaml:317` and **applied NOWHERE** on the S2 path (grep: 0 hits in `stage2_extract.py` / `stage2_engine.py` / `omlx_call.py`). Every cluster pays reasoning tokens before its JSON. **Cheapest large speed win, and it is a config+wiring fix.** | **HIGH** |
+| ~~**BUG-1358**~~ | ~~speed~~ | ⚠️ **RANKING OVERTURNED BY MEASUREMENT, 2026-11-14** (`EVIDENCE_20261114_S2_TIME_AND_FREE_TIER.md` §2b): the generator is a **non-thinking** Qwen3-Coder-Instruct and its 463-token completion IS the record body (~630 chars/4 of content) — **no reasoning tokens are being spent, so there is nothing for the prefix to suppress.** The bug stays OPEN at its own recorded LOW as a *divergence* (config declares a knob one path ignores); it is **not** a speed task and must not be scheduled as one. | ~~HIGH~~ **ZERO for this lane** |
 | **BUG-1181** | ops | an unload/load of any resident model stalls the shared scheduler — **MEASURED 3.5x this session**. Governs everything else you do while a lane runs. | **HIGH** |
 | **BUG-805** | measurement | "decode is a function of CONTEXT LENGTH: the decode axis was measured on tiny prompts." The 14.9 s/cluster baseline S2 planning rests on was measured at a prompt size S2 does not use. Any speed claim before this is re-measured is soft. | **HIGH** |
 | **BUG-1033** | market research | "market research had NO reference-class obligation, so a **2x throughput gap to a rival runtime** sat undetected." This is the owner's research question turned into a rail, and it says the gap is real and unmeasured. | **HIGH** |
@@ -140,22 +140,30 @@ non-lane task.**
 
 ---
 
-## 6. OWED ITEMS, IN CONSEQUENTIAL ORDER
+## 6. OWED ITEMS, IN CONSEQUENTIAL ORDER  — **RE-ORDERED 2026-11-14 by measurement**
 
-1. **Finish lane 1** (≈22 h at the measured rate, longer while verification runs). Then lane 2
-   (`--only-single-source`, 13,368, ≈65–95 h) then lane 3 (singletons). Same run id, resume merges across lanes;
-   `--limit` REFUSES a non-empty checkpoint by design.
-2. **BUG-1358** (reasoning tokens on the S2 path) — the cheapest real speed win; needs an A/B on the fixture from §5
-   so it is not a quality gamble.
+> The head of this list changed after `EVIDENCE_20261114_S2_TIME_AND_FREE_TIER.md` measured where the wall clock
+> actually goes (80 % decode, 20 % prefill, 0 reasoning tokens, 100 % engine occupancy). BUG-1358 dropped out of the
+> head; the speed A/B (T2) took its place. Re-derive nothing — read that file's §5 ledger before starting any item.
+
+1. **Finish lane 1** (≈ 18 h at the measured 15.4 s/cluster, longer while verification runs). Then lane 2
+   (`--only-single-source`, 13,368, ≈ 63 h at the same rate) then lane 3 (singletons). Same run id, resume merges
+   across lanes; `--limit` REFUSES a non-empty checkpoint by design.
+2. **THE SPEED A/B (T2 in the ledger) at the first lane boundary** — up to **1.86× / ≈ 40 h** if decode at S2's real
+   4.8 k context can be lifted from the measured 26.6 tok/s toward the declared 49.5 tok/s burst. 2 h of engine time
+   to potentially buy 40 h; the highest ratio on the board, and it discharges BUG-805's broken axis. If it fails,
+   the honest result is "53 % of the declared decode rate is what this shape gets" and nothing else changes.
 3. **BUG-1460** (write the fingerprint at the FIRST beat) and **BUG-1459** (name the per-attempt log by invocation).
    Both are blocked only by the live lane; do them between lanes.
 3b. **BUG-1461** (retire the nine paid-endpoint scripts under C19 via `pipeline/safe_delete.py --git-proof`) — same
    "between lanes" trigger, and the one item in this list that answers an OWNER CONSTRAINT rather than a defect. Nine
    R5-reviewed deletions, so it waits for the engine to be free by the same rule as 3.
-4. **The §5 harness** (speed-without-quality), which also discharges BUG-1033 and re-measures BUG-805's broken axis.
-5. **A dedicated free-tier superiority cell for the advisor seat**: F0_groq_free is PROVEN on `substep_plan`; the
+4. **A dedicated free-tier superiority cell for the advisor seat**: F0_groq_free is PROVEN on `substep_plan`; the
    licence admits a rung only for the KIND of work its cell won, so the health-window verdict is the same shape but not
    the same fixture. One instrument run makes it lawful (`scripts/check_free_tier_superiority.py --check` reads it).
+   **NOTE (2026-11-14): this is the ONLY free-rung work still worth doing.** No free rung can take the S2 extraction
+   seat — C3 bars book text, D-3434 admits only work a cell won, and the declared quota makes the pass ≈ 87 days
+   (`EVIDENCE_20261114_S2_TIME_AND_FREE_TIER.md` §3). That question is CLOSED; do not re-open it by re-asking.
 6. **BUG-1436's t11 fixture harvest** — it BLOCKS the 3.1 GB t11 disposal (see §7).
 7. **S4 readiness, because it starts the moment lane 1 ends:** `stage4_merge.py` is **152,966 bytes** against the
    100,000-char R5 cap, so **T-111 (BUDGET, open) blocks every S4 edit** — not T-221. **T-221 is `state: done`
@@ -201,14 +209,18 @@ PRESERVED at `governance/evidence/BLOAT_20260929_MANIFEST.json` because it names
   is to CHANGE THE BYTES, never to draw a fourth time.
 - **Free-tier licence (D-3434)**: F0_groq_free PROVEN, F1_nvidia/F2_zai UNPROVEN. A free rung may carry only the kind
   of work its cell won, and only non-proprietary material — the advisor's numeric payload is the designed instance.
-- **ONE CONFLICT WITH A RATIFIED DECISION IS NAMED HERE AND NOT RESOLVED BY ME**: `config/escalation_policy.yaml:9`
-  records that since **D-3284 (RATIFIED 2026-11-02) the CONDUCTOR seat — the long multi-step sitting that holds the
-  plan — is the PAID host**. That is the seat this very session ran on, and "I dont want to use paid api" collides with
-  it. It is not the S2 supervisor (that seat moved to F0_groq_free on the same word), and I did not edit a ratified
-  decision on inference — the file itself says superseding it "requires another owner act with a recorded reason".
-  **The owner needs to say which he meant**: (a) no paid API for PIPELINE/SERVER seats only (current state, D-3284
-  stands), or (b) no paid API at all, in which case the conductor must move to a free/local rung — with the measured
-  consequence in the same file: an orchestration turn routed LOCAL ran 3.81 h and produced 0 commits.
+- **THE CONDUCTOR-SEAT CONFLICT IS RESOLVED — BY OWNER WORD, 2026-11-14, NOT BY INFERENCE.** `config/escalation_policy.yaml`
+  records D-3284 (RATIFIED 2026-11-02): the CONDUCTOR seat — the long multi-step sitting that holds the plan — is the
+  PAID host, and that is the seat this very session runs on. This handoff previously NAMED the collision with "I dont
+  want to use paid api" and refused to retire a ratified decision on an agent's inference. The owner has now ruled, in
+  his own words: *"for conducting supervising for safety still can use deepseek (paid) until you ensures about it that
+  it work after that can use local llm for supervising"* → **the ban covers PIPELINE/SERVER seats; the conductor and
+  safety supervision may stay paid until a local rung is PROVEN for that job. D-3284 is CONFIRMED, not superseded, and
+  no routing changes.** Receipt and reasoning: `EVIDENCE_20261114_S2_TIME_AND_FREE_TIER.md` §6, mirrored as a
+  `SCOPE OF THE OWNER'S "NO PAID API"` block in the escalation policy's own header (the place a reader looks first).
+  Note both halves were already true in the tree: the S2 supervisor is F0_groq_free (free), R5's verifier is local and
+  is the one *measured* gate passer (acc 0.875 / false-approve 0.0833), and the one thing measured to FAIL locally is
+  the conductor turn itself (3.81 h / 0 commits) — which is the ruling's exit condition, not a date.
 - **Credential**: the repo's one declared store is keychain `service=goose, account=secrets` — readable
   non-interactively in 6.8 s here (BUG-1351's GUI gate did not trigger). `GROQ_API_KEY` present; `DEEPSEEK_API_KEY`
   present but **paid = now refused by owner word**.

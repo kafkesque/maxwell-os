@@ -12,6 +12,17 @@
 # leave the machine". Before 2026-11-02 the header was read as covering BOTH, which is how an orchestration turn
 # was routed local for 3.81 h to produce 0 commits.
 #
+#: SCOPE OF THE OWNER'S "NO PAID API" — RULED, 2026-11-14 (owner word, recorded so this line stops being re-asked):
+#:   "for conducting supervising for safety still can use deepseek (paid) until you ensures about it that it work
+#:   after that can use local llm for supervising". Read as recorded: the ban covers PIPELINE/SERVER seats, and
+#:   the CONDUCTOR plus SAFETY SUPERVISION may stay on the paid host until a local rung is PROVEN for that job.
+#:   D-3284 is therefore CONFIRMED, not superseded, and no routing changes: the S2 supervisor is already a free
+#:   rung (F0_groq_free, numeric-only payload, D-3434 PROVEN cell), R5's verifier is already local and is the one
+#:   measured gate passer (acc 0.875 / false-approve 0.0833), and the one thing measured to FAIL locally is the
+#:   conductor turn above (3.81 h / 0 commits) — which is the ruling's own exit condition, not a date.
+#:   Evidence + the capacity arithmetic that closes the "run S2 on a free tier" question:
+#:   governance/EVIDENCE_20261114_S2_TIME_AND_FREE_TIER.md §3, §6.
+#
 # C12: NO threshold is invented here — each tripwire POINTS at the instrument that already measures it
 # (protocol) and the ceiling that already bounds it. Duplicating a number here would be a second home.
 #

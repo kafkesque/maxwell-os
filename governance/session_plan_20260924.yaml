@@ -12,6 +12,7 @@ next_state:
   text, silver consensus + needs_review, owner adjudicates; no domains_final is ever written by a script
 may_touch:
 - governance/DISPOSAL_20261114_BLOAT.md   # 2026-11-14: the disposal receipt for the 16 GB the owner twice asked to be reclaimed; it names what was NOT deleted and why, which is the part a reader needs
+- governance/EVIDENCE_20261114_S2_TIME_AND_FREE_TIER.md   # 2026-11-14: the measurement record that answers "why so slow / can a free tier do S2 / which model" with arithmetic read OFF DISK during the live lane - 80% decode vs 20% prefill, 0 reasoning tokens (so BUG-1358 cannot speed this lane), the 52M-token pass vs 600K-token/day quota, and the refuted NULL-cluster pre-filter
 - governance/evidence/BLOAT_20260929_MANIFEST.json   # 2026-11-14: D-2714's own archive manifest, preserved because it names the 15-path hold_set that keeps every t11 and every latest/ alive after the archive is gone
 - governance/isor_rederivation_receipt.jsonl   # BUG-1393/D-3435 (2026-11-11): the per-row receipt of the derived-cell repair
 - governance/score_axis_rederivation_receipt.jsonl   # BUG-1394/D-3437 (2026-11-11): the per-row receipt of the CONSUMER limb

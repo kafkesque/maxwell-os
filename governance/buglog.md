@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1564 decisions (census stamp 10b374022306aff5, 2026-11-12) · 1304 bugs (327 open / 975 closed / 2 held; highest OPEN = BUG-1461) · 76 open tasks (MUST 13 / SHOULD 57 / WORTH 6; OWNER-moved 0, pipeline-moved 76; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1564 decisions (census stamp 10b374022306aff5, 2026-11-12) · 1305 bugs (328 open / 975 closed / 2 held; highest OPEN = BUG-1462) · 76 open tasks (MUST 13 / SHOULD 57 / WORTH 6; OWNER-moved 0, pipeline-moved 76; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1564 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 828 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1564, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 327 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 14 · 🟧 HIGH 82 · 🟨 MED 182 · 🟩 LOW 49 · UNLABELLED 0 (BUG-757) of 327 open.
+> Open BUGS by severity (population = the census's 328 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 14 · 🟧 HIGH 82 · 🟨 MED 183 · 🟩 LOW 49 · UNLABELLED 0 (BUG-757) of 328 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -39424,6 +39424,16 @@ function the S2 extraction, the singleton pass and every S2 probe call — rende
 applies NOTHING. So the same model is asked the same kind of question under two different Harmony settings
 depending on which module asks it, and the setting is the one FACTORIES declare is correct.
 
+**RE-MEASURED 2026-11-14 — THE MISSING PREFIX COSTS THIS LANE *ZERO*, AND THE MECHANISM IS NOT "TOO SMALL TO MEASURE".**
+The live lane was measured while it ran (`governance/EVIDENCE_20261114_S2_TIME_AND_FREE_TIER.md` §2b; source
+`~/.omlx/logs/server.log`, 586 completions): median prompt 4,782 tok, median completion **463 tok**, and the record's
+own content fields measure **~630 chars/4 of body** — i.e. the completion budget is consumed by the JSON payload and
+there is no reasoning span to suppress. The generator is a **non-thinking** Qwen3-Coder-Instruct; `reasoning_off_prefix`
+is OpenAI-Harmony vocabulary for `gpt-oss-20b` (see `config/pipeline_config.yaml#models.verifier.reasoning_off_models`),
+so the knob has no referent on this model at all, exactly as BUG-1115 established for the Qwen family. Consequence for
+scheduling: this entry MUST NOT be ranked as a speed win. It is a *divergence* — config declares, one code path ignores —
+and it stays LOW. Decode is 80 % of that lane's wall clock and the lever there is decode, not the prefix.
+
 **WHY LOW AND NOT HIGH.** MEASURED 2026-11-08 and reproduced 2026-11-09: of the 50 control clusters, 38 answered
 a well-formed `{"route": "NULL"}` and exactly ONE failed in transport. A prompt truncation or a
 reasoning-only reply would have shown up as a parse failure, and it did not — so the missing prefix is not
@@ -45237,3 +45247,41 @@ lane 2), together with BUG-1459 and BUG-1460 which carry the same "between lanes
 ROUTE: these nine paths were owned by NO capability (`resolve_route` would have read `artifact_has_no_route` for this
 bug), so they are now declared under `provider_bounds` — "the bound on WHERE work may run and WHAT it may cost" — with
 a comment recording that they are owned BECAUSE they are cost artifacts, not because they are live entrypoints.
+
+## BUG-1462 (MED, OPEN 2026-11-14) — THE CORPUS'S PROVENANCE IS ASSEMBLED FROM THINGS THAT ARE NOT THE CODE THAT RAN: HEAD RE-STAMPS A DOCS-ONLY COMMIT, AND THE MODULE THAT WRITES THE STAMP IS IN NO STAGE'S FINGERPRINT
+
+**FOUND BY.** Reading `pipeline/stamp.py#_load_manifest` while checking whether a governance commit during a live lane
+could split the corpus it was documenting. It can, and the reason is not the lane — it is the definition of identity.
+
+**TWO FACES, ONE CAUSE.** D-3467 folded the engine's decode arm into `manifest_hash` because a corpus could not say
+which arm made it. It left two holes of the same shape open:
+
+1. **`pipeline_commit` IS `HEAD`, NOT THE PIPELINE.** `get_git_commit()` is the repository's HEAD, memoized per process,
+   and `_load_manifest()` folds it into the hash. MEASURED 2026-11-14: all 254 records of `corpus-pass-20261112` carry
+   ONE commit (`64c77fda`) because the 11:05Z restart happened to find that HEAD. Every commit since — including four
+   commits of *governance documents only* — moves HEAD, so **the next restart stamps the remainder of the same corpus
+   with a different `manifest_hash` while the extraction code is byte-identical.** Under D-3467's own comparability rule
+   the two halves then describe two arms. A docs edit has been promoted to an identity change.
+2. **THE WRITER OF PROVENANCE IS OUTSIDE EVERY FINGERPRINT.** `config/pipeline_config.yaml#stage2.fingerprint_files`
+   lists `stage2_extract.py`, `stage2_engine.py`, `stage2_resume.py`, `stage2_schema.py`, `io_guard.py` — and NOT
+   `pipeline/stamp.py`, the module that computes `manifest_hash`, `pipeline_commit`, `schema_version`, `gen_model` and
+   the record shape itself. So a change to *how a record is stamped* moves no stage fingerprint anywhere in the tree.
+   This is BUG-1449's class (an axis that cannot be seen from the artifact) one level up: the arm was made visible; the
+   *writer of the arm* is still invisible.
+
+**WHY IT IS MED AND NOT LOW.** Both are false statements in the provenance of a 19-hour corpus that the repo intends to
+keep and compare against (D-3463 pass^k comparability, D-3467 arm identity). Neither silently corrupts a record, so it
+is not HIGH — but both are exactly the "future tax" class the owner keeps asking about: a comparison refused in six
+months because a README was committed today.
+
+**REMEDY (named, not applied).** (a) Replace the raw `_git_commit` input with `stage_code_fingerprint(stage_key)`,
+which already exists (`stamp.py:267`, sha256 over the declared file list) and is precisely "the code that produced this
+artifact"; keep `pipeline_commit` in the record as a human-readable pointer, out of the hash. (b) Add
+`pipeline/stamp.py` — and `pipeline/stage2_prompts.py`, which is where the S2 prompt text actually lives but is likewise
+unlisted — to every stage's `fingerprint_files`. (c) A rail: a stage whose `fingerprint_files` does not include the
+module that writes its stamp is a declaration naming nothing (D-3034).
+
+**WHY NOT NOW.** Any change to the manifest splits a LIVE corpus (records stamped before and after would differ with
+identical code — the very defect this bug names). Same "between lanes" trigger as BUG-1459, BUG-1460 and BUG-1461, and
+it should be done in the SAME window, because all four change the identity of a run and doing them in one window means
+one re-stamp instead of four.

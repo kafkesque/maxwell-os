@@ -74,8 +74,10 @@ The `cp` is not optional until **BUG-1459** is fixed (see §6).
 | `64c77fda` | **D-3467** (a corpus can say which engine arm made it) + **D-3468** (a declared capability that cannot act refuses at the start); gov faces synced |
 | `e0435dcb` | **16 GB bloat reclaimed** + `scripts/s2_advisor.py` (free-rung judged supervisor) + BUG-1459/1460 filed |
 | `5792de8f` | route-graph disposition for BUG-1459 (and the INERT-declaration lesson on BUG-1460) |
+| `33cb824b` | **THIS HANDOFF** + the derived gov faces re-cut after BUG-1459/1460 landed |
+| `d502a863` | **BUG-1461** — the nine paid call sites the repo still carries (`scripts/` only, none on the S2 path) get a machine home under `provider_bounds`, because BUG-949 named them as a "follow-on" and never filed it |
 
-Registry: **1564 decisions / 1303 bugs (326 open · 975 closed · 2 held · 0 divergent) / 76 open tasks.**
+Registry: **1564 decisions / 1304 bugs (327 open · 975 closed · 2 held · 0 divergent) / 76 open tasks.**
 Mint stamps: D-3467 `646fb99738be81be`, D-3468 `10b374022306aff5`. Latest gov-sync: 4 faces agree.
 
 ---
@@ -98,6 +100,7 @@ the summary line.
 | **BUG-169 / BUG-182** | quality | singleton / single-source empty shells and empty TI params. Lane 2/3 quality, not lane 1. Both old (Aug) — the earlier audit marked them heading-only UNVERIFIED; nobody has re-read them. | LOW-MED |
 | **BUG-1455** | gate | S2's failed-cluster gate is per-ATTEMPT, so across resumes the ratio can never trip `max_failed_ratio: 0.01`. A WEAK gate, not a blind spot (failures are retried and printed). Needs a 4th sidecar + a union-based ratio. Trigger: the first lane that reports a failure. | LOW (today) |
 | **BUG-1459 / BUG-1460** | NEW this session | supervisor log overwritten by a fresh invocation; code fingerprint written only at the END so an interrupted run carries none. Both filed with the fix named. | MED |
+| **BUG-1461** | NEW this session (cost/sovereignty) | **NINE superseded scripts under `scripts/` each carry a hardcoded live POST to `api.deepseek.com`** (paid). `pipeline/` carries none, so the lane is not affected — but the owner has now said "no paid API" twice and these are the only paid call sites left in the repo, and their URL is hardcoded (C12) so no config could redirect them. | MED (owner-facing) |
 
 **Stale / not S2's business (checked, not assumed):** BUG-341 (S5 checkpoint), BUG-343 (a smoke test), BUG-604
 (stage0_5 metadata), BUG-772 (S4/S5 corroboration), BUG-1154 (window accounting), BUG-1435 (partial, deriving fields),
@@ -146,6 +149,9 @@ non-lane task.**
    so it is not a quality gamble.
 3. **BUG-1460** (write the fingerprint at the FIRST beat) and **BUG-1459** (name the per-attempt log by invocation).
    Both are blocked only by the live lane; do them between lanes.
+3b. **BUG-1461** (retire the nine paid-endpoint scripts under C19 via `pipeline/safe_delete.py --git-proof`) — same
+   "between lanes" trigger, and the one item in this list that answers an OWNER CONSTRAINT rather than a defect. Nine
+   R5-reviewed deletions, so it waits for the engine to be free by the same rule as 3.
 4. **The §5 harness** (speed-without-quality), which also discharges BUG-1033 and re-measures BUG-805's broken axis.
 5. **A dedicated free-tier superiority cell for the advisor seat**: F0_groq_free is PROVEN on `substep_plan`; the
    licence admits a rung only for the KIND of work its cell won, so the health-window verdict is the same shape but not
@@ -195,6 +201,14 @@ PRESERVED at `governance/evidence/BLOAT_20260929_MANIFEST.json` because it names
   is to CHANGE THE BYTES, never to draw a fourth time.
 - **Free-tier licence (D-3434)**: F0_groq_free PROVEN, F1_nvidia/F2_zai UNPROVEN. A free rung may carry only the kind
   of work its cell won, and only non-proprietary material — the advisor's numeric payload is the designed instance.
+- **ONE CONFLICT WITH A RATIFIED DECISION IS NAMED HERE AND NOT RESOLVED BY ME**: `config/escalation_policy.yaml:9`
+  records that since **D-3284 (RATIFIED 2026-11-02) the CONDUCTOR seat — the long multi-step sitting that holds the
+  plan — is the PAID host**. That is the seat this very session ran on, and "I dont want to use paid api" collides with
+  it. It is not the S2 supervisor (that seat moved to F0_groq_free on the same word), and I did not edit a ratified
+  decision on inference — the file itself says superseding it "requires another owner act with a recorded reason".
+  **The owner needs to say which he meant**: (a) no paid API for PIPELINE/SERVER seats only (current state, D-3284
+  stands), or (b) no paid API at all, in which case the conductor must move to a free/local rung — with the measured
+  consequence in the same file: an orchestration turn routed LOCAL ran 3.81 h and produced 0 commits.
 - **Credential**: the repo's one declared store is keychain `service=goose, account=secrets` — readable
   non-interactively in 6.8 s here (BUG-1351's GUI gate did not trigger). `GROQ_API_KEY` present; `DEEPSEEK_API_KEY`
   present but **paid = now refused by owner word**.

@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1564 decisions (census stamp 10b374022306aff5, 2026-11-12) · 1303 bugs (326 open / 975 closed / 2 held; highest OPEN = BUG-1460) · 76 open tasks (MUST 13 / SHOULD 57 / WORTH 6; OWNER-moved 0, pipeline-moved 76; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1564 decisions (census stamp 10b374022306aff5, 2026-11-12) · 1304 bugs (327 open / 975 closed / 2 held; highest OPEN = BUG-1461) · 76 open tasks (MUST 13 / SHOULD 57 / WORTH 6; OWNER-moved 0, pipeline-moved 76; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1564 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 828 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1564, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 326 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 14 · 🟧 HIGH 82 · 🟨 MED 181 · 🟩 LOW 49 · UNLABELLED 0 (BUG-757) of 326 open.
+> Open BUGS by severity (population = the census's 327 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 14 · 🟧 HIGH 82 · 🟨 MED 182 · 🟩 LOW 49 · UNLABELLED 0 (BUG-757) of 327 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -45192,3 +45192,48 @@ run writes at its end describe code the run never executed, which is a worse lie
 and treat a present-but-different sidecar on resume as the refusal it already is. Note the ordering constraint this
 creates for the CURRENT lane: after it finishes, the sidecar it writes at the end will be correct for the code that ran
 only if `stage2_extract.py` is not edited until the lane completes.
+## BUG-1461 (MED, OPEN 2026-11-14) — NINE SUPERSEDED SCRIPTS CARRY A LIVE POST TO A PAID ENDPOINT, AND THE FOLLOW-ON THAT NAMED THEM WAS NEVER GIVEN A MACHINE HOME
+
+OWNER WORD, TWICE IN ONE SESSION: "I dont want to use paid api, if you use api use than free tier cloud api if its
+faster". The S2 supervisor seat was moved to F0_groq_free on that word (D-3434, PROVEN 1.0 vs 0.9167, median 0.95 s vs
+7.15 s). This entry is the OTHER half of the same instruction, and it was found by grepping for it rather than assumed.
+
+MEASURED 2026-11-14 (`grep -rn "api.deepseek.com|api.openai.com|api.anthropic.com" pipeline/ scripts/ --include=*.py`):
+`pipeline/` (stage 0..6) carries NO cloud endpoint — the whole extraction lane is local. The hits are all in `scripts/`,
+and there are NINE of them, each carrying a hardcoded live `urllib` POST to `https://api.deepseek.com/v1/chat/completions`:
+
+  deepseek_p5_review.py · deepseek_p5_verify.py · build_depth_vote_set.py · build_joint_vote_set.py ·
+  build_discipline_domain_vote.py · revote_queue_59.py · revote_stragglers.py · tier_b_adjudicate.py · label_vote.py
+
+MEASURED that none of them is reachable from a declared entrypoint: they are referenced ONLY by historical text in
+`config/decisions.yaml` and by `.bak_*` copies — not by `justfile`, `recipes/`, `pipeline/`, or any capability
+`entrypoint`/`check`/`receipt`. They were superseded by the local gpt-oss-20b classifier (D-2249/D-2549). So they are
+DEAD-BUT-LIVE: nothing runs them, and each one spends real money the moment a human or an agent does.
+
+THE REGISTER DEFECT, WHICH IS THE ACTUAL SUBJECT OF THIS ENTRY: BUG-949's own static-scan receipt (CLOSED 2026-10-29)
+names all nine and calls them "dead-but-live cloud-call code (a C19 future tax), tracked as a follow-on" — and the
+follow-on was never filed as an item. `grep -rn "dead-but-live" governance/ config/` returns that paragraph and nothing
+else. A follow-on that exists only as a sentence inside a CLOSED bug is a citation naming nothing (the BUG-571 class):
+the next session reads a closed bug and concludes the matter is closed. That is how a cost hazard outlives the audit
+that found it, and it is why this bug is being filed today rather than "later".
+
+Why it matters beyond tidiness: (1) the owner has now said "no paid API" twice, and these nine are the only paid call
+sites left in the repo; (2) each hardcodes the URL rather than reading it from config (C12 — a value that CAN be
+declared MUST be), so even a future decision to route through a free rung could not redirect them without editing nine
+files; (3) an agent that finds `label_vote.py` while looking for a voter will run it and spend, because nothing in the
+file says it is retired.
+
+REMEDY (named, not applied): retire the nine to `archive/` under C19 (no dead code in the repo) — they are superseded,
+their outputs are frozen artifacts already consumed, and `git` holds the bytes, so the sanctioned path is
+`pipeline/safe_delete.py --git-proof` after a C19 confirmation that no live reader imports them. If any single script
+must stay, it converts to a CONFIG-declared endpoint plus a refusal when the resolved rung is not PROVEN under D-3434.
+
+WHY IT WAS NOT DONE IN THIS WINDOW: every one of the nine is a Python file under the R5 gate, so retiring them is nine
+reviewed edits, and the S2 lane is live — MEASURED 3.5x lane slowdown this session when verification work ran against
+the same engine (BUG-1181's neighbourhood). Deferring a file deletion costs nothing and risks nothing; editing beside a
+live lane risks the run. Trigger: the next window in which the lane is paused or finished (i.e. between lane 1 and
+lane 2), together with BUG-1459 and BUG-1460 which carry the same "between lanes" trigger.
+
+ROUTE: these nine paths were owned by NO capability (`resolve_route` would have read `artifact_has_no_route` for this
+bug), so they are now declared under `provider_bounds` — "the bound on WHERE work may run and WHAT it may cost" — with
+a comment recording that they are owned BECAUSE they are cost artifacts, not because they are live entrypoints.

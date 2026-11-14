@@ -259,7 +259,18 @@ capabilities:
            #: sitting that decides it. Declared here for the reason BUG-1246 states, one turn earlier in this same
            #: list: a door was owned and its companions were not, so a bug ABOUT them resolved to no capability
            #: at all. Neither file was owned while both were on the ladder (MEASURED 2026-11-11).
-           scripts/check_free_tier_superiority.py, scripts/run_free_tier_superiority.py]
+           scripts/check_free_tier_superiority.py, scripts/run_free_tier_superiority.py,
+           #: 2026-11-14 (BUG-1461): NINE SUPERSEDED SCRIPTS THAT EACH CARRY A LIVE POST TO A PAID ENDPOINT, owned here
+           #: for the reason this capability's own note gives rather than because they are live entrypoints. They are
+           #: unreachable (no `justfile`, `recipes/`, `pipeline/` or capability names them) and were superseded by the
+           #: local gpt-oss-20b classifier (D-2249/D-2549), but each one spends real money the moment anyone runs it,
+           #: and BUG-949's static-scan receipt had named them as a "follow-on" that was never filed - so a bug ABOUT
+           #: them resolved to no capability at all. Same argument as BUG-1246 one block up: the door was owned and its
+           #: companions were not, and the graph reported the gap on the next health run. Their remedy (retire to
+           #: archive/ under C19 via `pipeline/safe_delete.py --git-proof`) is recorded in BUG-1461.
+           scripts/deepseek_p5_review.py, scripts/deepseek_p5_verify.py, scripts/build_depth_vote_set.py,
+           scripts/build_joint_vote_set.py, scripts/build_discipline_domain_vote.py, scripts/revote_queue_59.py,
+           scripts/revote_stragglers.py, scripts/tier_b_adjudicate.py, scripts/label_vote.py]
     note: 'the bound on WHERE work may run and WHAT it may cost'
   # ── the delegation fleet (D-3020/D-3028) ──
   - id: fanout

@@ -2,8 +2,8 @@
   "schema_version": "1.2",
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
-  "total_ids": 1303,
-  "open_n": 326,
+  "total_ids": 1304,
+  "open_n": 327,
   "closed_n": 975,
   "held_n": 2,
   "c15_threshold": 5,
@@ -3381,6 +3381,24 @@
         "checkpoint.jsonl",
         "pipeline/stage2_extract.py",
         "stage2_extract.py"
+      ]
+    },
+    {
+      "id": "BUG-1461",
+      "title": "(MED, OPEN 2026-11-14) \u2014 NINE SUPERSEDED SCRIPTS CARRY A LIVE POST TO A PAID ENDPOINT, AND THE FOLLOW-ON THAT NAMED THEM WAS NEVER GIVEN A",
+      "events": 1,
+      "artifacts": [
+        "build_depth_vote_set.py",
+        "build_discipline_domain_vote.py",
+        "build_joint_vote_set.py",
+        "config/decisions.yaml",
+        "deepseek_p5_review.py",
+        "deepseek_p5_verify.py",
+        "label_vote.py",
+        "pipeline/safe_delete.py",
+        "revote_queue_59.py",
+        "revote_stragglers.py",
+        "tier_b_adjudicate.py"
       ]
     }
   ],

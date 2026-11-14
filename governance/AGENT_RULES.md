@@ -85,6 +85,28 @@
   show a "member" called `python3`: that is a command, not an extension.
 </harness_facts>
 
+<!-- DEBT RULE — owner word 2026-11-14, and it outranks convenience -->
+<debt_rule>
+**A SESSION MAY NOT LEAVE THE BUG REGISTER BIGGER THAN IT FOUND IT.** Owner word, verbatim:
+*"why are you creating more bugs than you resolving? dont increase bug debt, reduce it"*. Measured cause: the three
+sessions before this rule filed BUG-1459/1460/1461/1462 and closed nothing, taking the register to 328 open.
+
+1. **NET-ZERO MINIMUM.** Every session closes at least as many items as it files. Filing is not progress; closure is.
+2. **A FILING GATE.** A new bug is admissible ONLY with all four: (i) the remedy named, (ii) the trigger that would
+   make it actionable, (iii) the ONE command that proves it, or an explicit "requires engine" with the reason, and
+   (iv) the reason it is NOT an amendment to an existing item. An item missing any of the four becomes an
+   **AMENDMENT** to the nearest existing bug — the register's own failure mode is prose that outlives the defect
+   (BUG-571 class), so extending an entry is always preferred to minting one.
+3. **CLOSURES ARE EVIDENCED, NEVER CLAIMED.** A closure names the artifact that now satisfies the remedy AND a command
+   that would have failed before and passes now. Never close on a commit title: `7783ee11` says "BUG-875 FIXED" while
+   `scripts/check_repo_integrity.py` still prints a BUG-875 warning today.
+4. **A FINDING IS NOT AUTOMATICALLY A BUG.** Measurements, refutations and corrected rankings belong in an EVIDENCE
+   file under `governance/`; only a defect another session could otherwise REPEAT becomes a register item.
+5. **THE ESCAPE LEAVES WITH THE DEFECT IT EXCUSED.** Closing a bug also retires its unrouted/`bug_is_a_finding`
+   declaration, its tier-table row, and any doc that still lists it as open — the register is one home and the
+   derived faces must agree on the same run (nine rails, all rc=0).
+</debt_rule>
+
 <!-- BOOT SEQUENCE -->
 <boot>
 1. Read CONSTITUTION.md

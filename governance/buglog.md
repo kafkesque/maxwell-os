@@ -45286,3 +45286,16 @@ module that writes its stamp is a declaration naming nothing (D-3034).
 identical code — the very defect this bug names). Same "between lanes" trigger as BUG-1459, BUG-1460 and BUG-1461, and
 it should be done in the SAME window, because all four change the identity of a run and doing them in one window means
 one re-stamp instead of four.
+
+**EXTENDED 2026-11-14 — THE SAME DEFECT HAS A SECOND LIMB: `decode_tps` WITHOUT ITS GENERATION LENGTH.** Reading
+`config/agent_context.yaml#measured_prefill_20261016.method` for a different question exposed it: the declared
+`Qwen3-Coder-30B-A3B decode_tps: 49.5` was taken with **`max_tokens=32`**. S2 generates a ~500-token record, and the
+same server log measures **27.5 tok/s at 4.0–5.0 k prompt (n=278)** and **28.6 tok/s at 5.0–6.0 k (n=97)** — no
+gradient with context INSIDE that band, and the whole band 40 % below the burst. So this bug's thesis is right and
+its remedy is incomplete: a decode figure needs **BOTH** its `decode_context_size` AND its generation length, because
+a 32-token burst and a 500-token sustained run are different quantities on the same model at the same context.
+Evidence and the arithmetic: `governance/EVIDENCE_20261114_S2_TIME_AND_FREE_TIER.md` §2c.
+WHY IT MATTERS BEYOND BOOKKEEPING: this single missing field manufactured a "1.86× speed headroom" that a session
+spent measurements chasing to zero. A figure that cannot say what it measured does not merely mislead — it funds
+work that cannot pay. The bug stays OPEN for the `decode_context_size` schema obligation; this note supplies the
+S2-shaped row and adds the second required field.

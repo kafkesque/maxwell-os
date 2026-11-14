@@ -3407,7 +3407,9 @@
       "title": "(MED, OPEN 2026-11-14) \u2014 THE CORPUS'S PROVENANCE IS ASSEMBLED FROM THINGS THAT ARE NOT THE CODE THAT RAN: HEAD RE-STAMPS A DOCS-ONLY",
       "events": 1,
       "artifacts": [
+        "config/agent_context.yaml",
         "config/pipeline_config.yaml",
+        "governance/EVIDENCE_20261114_S2_TIME_AND_FREE_TIER.md",
         "io_guard.py",
         "pipeline/stage2_prompts.py",
         "pipeline/stamp.py",

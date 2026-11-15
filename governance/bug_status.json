@@ -2,8 +2,8 @@
   "schema_version": "1.2",
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
-  "total_ids": 1339,
-  "open_n": 353,
+  "total_ids": 1340,
+  "open_n": 354,
   "closed_n": 984,
   "held_n": 2,
   "c15_threshold": 5,
@@ -3706,6 +3706,21 @@
       "events": 1,
       "artifacts": [
         "scripts/audit_s4_final.py"
+      ]
+    },
+    {
+      "id": "BUG-1498",
+      "title": "(HIGH, DISCOVERED 2026-11-15) \u2014 SHRINKING A MODULE UNDER THE CAP DESTROYS THE ONLY ROUTE THAT CAN REVIEW IT: THE DIFF ROUTE IS GATED ON",
+      "events": 1,
+      "artifacts": [
+        "config/r5_review_gate.yaml",
+        "pipeline/stage4_merge.py",
+        "pipeline/stage6_commit.py",
+        "pipeline/stage6_type_body.py",
+        "scripts/check_r5_verdicts.py",
+        "stage4_merge.py",
+        "stage6_commit.py",
+        "tests/test_non_fb_commit.py"
       ]
     }
   ],

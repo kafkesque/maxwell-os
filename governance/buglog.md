@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1609 decisions (census stamp 598fadcedbdceaf8, 2026-11-15) · 1339 bugs (353 open / 984 closed / 2 held; highest OPEN = BUG-1497) · 112 open tasks (MUST 35 / SHOULD 71 / WORTH 6; OWNER-moved 2, pipeline-moved 110; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1609 decisions (census stamp 598fadcedbdceaf8, 2026-11-15) · 1340 bugs (354 open / 984 closed / 2 held; highest OPEN = BUG-1498) · 112 open tasks (MUST 35 / SHOULD 71 / WORTH 6; OWNER-moved 2, pipeline-moved 110; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1609 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 872 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 25 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1609, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 353 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 96 · 🟨 MED 192 · 🟩 LOW 50 · UNLABELLED 0 (BUG-757) of 353 open.
+> Open BUGS by severity (population = the census's 354 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 97 · 🟨 MED 192 · 🟩 LOW 50 · UNLABELLED 0 (BUG-757) of 354 open.
 >
 > **OWNER LANE (2) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -46435,5 +46435,66 @@ corpus it is supposed to pass, which trains readers to ignore it (the same failu
 names it, or (b) restamp on resume and record the restamp as a receipted act. (a) is cheaper and keeps the history;
 (b) makes the file a lie about when it was written. **Do not simply drop the check** — a single-valued population is
 still the right assertion for a checkpoint written in ONE run.
+
+---
+
+## BUG-1498 (HIGH, DISCOVERED 2026-11-15) — SHRINKING A MODULE UNDER THE CAP DESTROYS THE ONLY ROUTE THAT CAN REVIEW IT: THE DIFF ROUTE IS GATED ON `size > cap`, AND A WHOLE-FILE REVIEW OF A ~97 KB ORCHESTRATOR ABSTAINS
+
+**MEASURED THIS TURN, WHILE ATTEMPTING T-420 — and the measurement is the whole bug.** T-420's premise was "stage6_commit.py
+is 687 bytes past the cap, so it can never receive a whole-file APPROVE; shed the bytes and it becomes landable".
+The extraction was done by T-221's proven method (a cohesive, zero-behaviour-change move of `build_type_body` +
+`_legacy_type_body_null` into `pipeline/stage6_type_body.py`, parent re-exporting both so every call site and
+`tests/test_non_fb_commit.py` stayed byte-unchanged): **100,687 → 97,585 bytes, −3,102**, parent still imports, test
+results identical to HEAD (19 passed / 1 failed on a missing sidecar for the ACTIVE run — verified to fail the same way
+at HEAD before concluding anything). Then the rail was asked to certify it:
+
+| draw | sha256_16 at 97,585 | verdict | finish | tokens |
+|---|---|---|---|---|
+| 1 | `d379c1cfdd3dd59a` | **INSUFFICIENT** | stop | 522 |
+| 2 | `d379c1cfdd3dd59a` | **INSUFFICIENT** | stop | 499 |
+| 3 | `d379c1cfdd3dd59a` | **INSUFFICIENT** | stop | — |
+
+Three abstentions, **two different concerns**, none a REJECT — so this is not a finding about one defect, it is
+**reviewer instability on a large orchestrator**, and the file is left exactly as it was (reverted) rather than having
+bytes changed to please a draw or redrawn until green.
+
+**THE FIRST LIMB: the concerns are largely FALSE ABOUT THE FILE, and the reviewer named no line.** Draw 1 said the
+script "does not contain any explicit read-back or checksum verification for the data written to the database" and that
+"the only self-verification performed is the use of `safe_write`". The file verifies post-write in at least three
+places it had already read: `assert_vector_integrity(conn)` (`pipeline/stage6_commit.py:1549`) asserts BOTH join
+directions between `fbs` and `vec_fbs` (`:481-488`), and `SELECT COUNT(*) FROM fbs` is re-read at `:1534` and `:1580`
+after the commit loop. The gate's own config says a CLAIM OF ABSENCE MUST QUOTE THE LINE, and that a whole-file claim
+naming no line is an ASSERTION, not a finding — so this draw is the BUG-1193 class, now with a commit consequence.
+
+**THE SECOND LIMB, WHICH IS THE REAL BUG: THE ROUTE IS GATED ON THE WRONG CONDITION.** `scripts/check_r5_verdicts.py:258`
+opens the diff-scope route with `if size > cap:` — and `size` is the STAGED size. So:
+
+| file | staged size | route available | outcome |
+|---|---|---|---|
+| `pipeline/stage4_merge.py` | 155,689 (over cap) | **diff** (D-3512) | reviewable, 4,529-char change |
+| `pipeline/stage6_commit.py` as it was | 100,687 (over cap) | **diff** | would have been reviewable |
+| `pipeline/stage6_commit.py` shrunk to **fix the overrun** | **97,585 (under cap)** | **whole file only** | **3 abstentions, unlandable** |
+
+**The census demands the shrink; the shrink removes the review.** A module whose whole-file review abstains is thereby
+locked: it cannot be shrunk (no route), and it cannot be edited (no route), so it can only be abandoned or force-landed.
+That is a **perverse incentive**, and it is the honest explanation for why `stage4_merge.py` has sat unshrunk and why
+`stage6_commit.py` never came back under the cap in the first place. T-420 as written is not the remedy; it is the trap.
+
+**THE THIRD LIMB: THE CAP IS ANCHORED ON n=1.** `config/r5_review_gate.yaml` anchors `max_source_chars: 100000` on
+"`pipeline/stage6_commit.py` (98,664 chars) returned a real verdict (APPROVE 2026-10-12)". That is **one draw of one
+file**, and this turn obtained **three consecutive abstentions on the SAME file 1,079 chars smaller**. So the anchor
+establishes that *a draw can parse* at 98,664 — not that a 98 KB orchestrator is *reliably reviewable*. D-3509 applies
+to the cap itself: state the population (n=1) before stating the number.
+
+**REMEDY (NOT SELF-AUTHORED — this widens a review route, which is owner-word territory like the D-3319 narrowing).**
+The route should key on **whether a whole-file judgement is attainable**, not on size alone:
+(a) `size > cap` **OR** the file is declared in `writer_census.debt` (shrink-only debt whose whole-file APPROVE is
+already conceded impossible), and (b) the declared reason is printed on the receipt. `stage6_commit.py` needs a debt
+entry of the same shape `stage4_merge.py` has, and then D-3512's clause C (`commit, never git add`) applies to it.
+**Nothing here licenses a cap change, and the diff cap stays at 60,000.**
+
+**NOT CLAIMED:** that the reviewer's second concern about conditional write paths is false (it was not tested); that the
+file is safe (three abstentions are not a judgement either way); or that T-420 is done — it is reverted and its premise
+is corrected by this record.
 
 ---

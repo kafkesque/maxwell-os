@@ -33,7 +33,7 @@ move, each with the moment it was measured, and it **points** at the artifact th
   **2026-10-24T17:04Z** (measured 2026-11-14). Every "share of the corpus", "41% quarantine" or "PASS/QUARANTINE"
   statement in any document is a statement about that date. See `governance/BATCH_LEDGER_20261114.md` row I.
 - **THE R5 DOOR IS JAMMED AND ITS REMEDY IS WRITTEN.** `certify()` refuses on byte count before it reads a drawer, so
-  `pipeline/stage4_merge.py` and `pipeline/stage6_commit.py` cannot be edited-and-landed at all. `BUG-1264`/**D-3469**
+  `pipeline/stage4_merge.py` and `pipeline/stage6_commit.py` cannot be edited-and-landed at all. `BUG-1264`/**D-3512**
   (diff-scoped review) is ONE commit, patch and six controls pre-written in
   `governance/BUG1264_READY_TO_LAND_20261114.md`, waiting only on the engine.
 - **THERE IS NO 10x LEVER IN S2.** Decode is 80% of the wall clock, so batching amortises only prefill: ceiling ~1.25x,
@@ -68,7 +68,7 @@ move, each with the moment it was measured, and it **points** at the artifact th
   may be quoted until the annotation sitting happens.
 - **THE WINDOW ORDER (supersedes §6 item 1 of the 2026-11-14 handoff):** lane 1 ends → declare `max_workers`' config
   home → T1 divergence control → `singleton_batch_size` 4/8/12 probe → one re-stamp for BUG-1459…1463 → land
-  `stale_acks()` → **BUG-1264/D-3469** → **T-198** (the S4 status writer, or S4/S5 turns the ladder red) → S0.5/BUG-604
+  `stale_acks()` → **BUG-1264/D-3512** → **T-198** (the S4 status writer, or S4/S5 turns the ladder red) → S0.5/BUG-604
   → S4/S5 on lane 1 → read `65e808a5` → lane 2 → 2,000-record lane-3 sample → lane 3.
 - **WHERE THE CONFLICT LEDGER LIVES:** `governance/SESSION-HANDOFF-20261114-S2-LIVE-LANE.md` §13 — every future tax
   named across 2026-11-13/14 with the reader that fires on it, and the structural one nobody had written down: the

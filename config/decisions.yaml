@@ -39876,3 +39876,52 @@ decisions:
     something the artifact rails provably could not see, at a false-positive rate the owner accepts) and a declared end date. atif-scan is REFERENCE ONLY for now: its population is benchmark trajectories
     and Maxwell OS is not running benchmark evaluations on its critical path, so adopting it would be a second register measuring a population this repo does not yet produce. DO NOT OVERBUILD: no plugin
     packs, no label store, no judge model on our side until the log-only numbers exist.'
+- id: D-3512
+  date: '2026-11-15'
+  state: ACTIVE
+  category: THE REVIEW UNIT FOR A MODULE PAST THE SOURCE CAP IS THE CHANGE, NOT THE FILE - AND THE ID THIS ROUTE WAS RESERVED AS WAS ALREADY CONSUMED (BUG-1264, BUG-746, T-111, D-2969, D-3352, D-3323)
+  title: The review unit for an over-cap module is the STAGED DIFF, the whole-file reading survives as a non-blocking record, no cap moves, and the route may never review its own loosening - measured 34x
+    smaller than the file it unlocks
+  bugs:
+  - BUG-1264
+  tasks:
+  - T-111
+  related:
+  - D-2969
+  - D-3352
+  - D-3323
+  - BUG-746
+  - BUG-1199
+  - BUG-1311
+  - D-3469
+  - D-3509
+  - D-3510
+  does_not_supersede:
+  - D-3323
+  - D-3352
+  files:
+  - config/r5_review_gate.yaml
+  - scripts/check_r5_verdicts.py
+  - scripts/r5_review_gate.py
+  - scripts/r5_code_review.py
+  decision: 'THE PROBLEM, MEASURED 2026-11-15 OVER THE POPULATION AND NOT OVER THE DELTA: 2 of 785 tracked deep-tier modules are past the 100,000-char source cap, and one of them is pipeline/stage4_merge.py
+    - the module T-418 must change to reach a servable corpus. D-2969 declared the review unit of such a module to be the CHANGE and gave it no reader: certify() returned `oversized` from the byte count
+    BEFORE consulting the journal, so no verdict of any scope could land a diff and the only remaining doors were the three BUG-1264 named and refused. THE ROUTE NOW HAS A READER. (1) THE IDENTITY is sha256_16
+    of `git diff --cached --no-color --no-ext-diff -U3 -- <path>`, computed by ONE function (r5_review_gate.py#staged_diff_digest) that both the gate and the rail import, so the bytes the reviewer read
+    and the bytes the rail re-derives are the same bytes and a restage between them INVALIDATES the verdict. (2) THE SOURCE IS SEPARABLE FROM THE IDENTITY: r5_code_review.py gained --source-file and --scope,
+    so the verdict is still ABOUT the file while its digest names the bytes judged, and a row without `scope` is read as `file` forever (D-2957). (3) THE DIFF CARRIES ITS OWN CAP, diff_cap_chars 60000,
+    ANCHORED rather than chosen: the whole-file cap of 100,000 is itself anchored on stage6_commit.py returning a real verdict at 98,664 chars, so 60,000 sits 39% BELOW the largest prompt ever known to
+    return a verdict. The change it exists to unlock is 4,529 chars - 34x smaller than its file and 13x inside the cap. The first truncated diff draw sets the number DOWNWARD; it never moves up without
+    a new measurement (D-2956/C16). (4) CLAUSE A, ANTI-SELF-LICENSING, AND IT IS A CONTROL AND NOT A COMMENT: config#diff_scope.never_self_review names check_r5_verdicts.py, r5_review_gate.py, r5_code_review.py
+    and the gate config itself, and certify() returns `diff_forbidden` for them - because diff-scoping a change to the gate would be the gate approving its own loosening from a window that omits the policy
+    it sits inside. Four controls prove it fires. (5) CLAUSE B, THE WEAKENING STATED AS A NON-CLAIM: a diff verdict is a STRICTLY WEAKER reading than a whole-file one (it cannot see a change that is bad
+    in context, e.g. a deleted function whose callers remain) and is accepted ONLY because the alternative is that the file can never be edited at all; the receipt carries that sentence. (6) CLAUSE C, THE
+    OPERATING RULE: after a diff-scoped verdict run `git commit`, NEVER `git add` - the identity is the INDEX that was reviewed. (7) CLAUSE D, THE SHRINK-ONLY CONFLICT RESOLVED BEFORE LANDING: stage4_merge.py
+    is declared shrink_only debt at 152,966 and its worktree is 155,689, because those 37 lines are the --only-fb-ids scoped-append path T-418 needs; the growth is DECLARED ONCE in config#writer_census
+    with its authority named, and shrink_only is measured from the new pin. (8) THE CONTROLS: 47/47 held, of which 6 are the design matrix (an over-cap file with only a whole-file APPROVE stays refused;
+    a matching diff APPROVE certifies; a STALE digest does not migrate; a diff REJECT plus a diff APPROVE is contested exactly as a file reject would be, so BUG-1199 is unchanged; a sub-budget diff APPROVE
+    is refused by the SAME clause as a file draw; a 61,000-char diff is refused by the diff cap) plus 4 for clause A and 1 proving that scope=None reproduces the pre-existing answer byte for byte. (9) THE
+    ID CORRECTION, DECLARED RATHER THAN HIDDEN: the held document reserved D-3469 for this record, and by the time it landed D-3469 was already a DIFFERENT decision (source quality gated at S4 intake).
+    Every live pointer was corrected in the same commit; three frozen historical records were left alone because they were true when written; and D-3509''s minted prose still carries one stale D-3469 reference
+    and one stale related edge, which an append-only registry cannot repair - this record declares that pointer so nobody trusts it. WHAT THIS DOES NOT DO. It does not license re-drawing a REJECT (BUG-1199/D-3323
+    unchanged), it does not touch the draw policy, it raises no cap, and it opens no fourth door: a diff past its cap is refused with the split route named, exactly as before.'

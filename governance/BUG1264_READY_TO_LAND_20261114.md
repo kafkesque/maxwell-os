@@ -1,3 +1,13 @@
+
+---
+
+## 0. ID CORRECTION 2026-11-15 — THIS DOCUMENT'S "NEXT FREE ID: D-3469" WAS CONSUMED BEFORE IT LANDED
+
+When this document was written (2026-11-14) it reserved **D-3469** for the diff-scope record. By 2026-11-15 **D-3469 was already a different decision** — *"SOURCE QUALITY IS GATED AT S4 INTAKE FROM THE MEASURED SOURCE, NOT AT S5 FROM THE FB TEXT"* — minted in between. So **every pointer in this document that said "D-3469" meant a record that did not exist, and the id it named belongs to something else.** The diff-scope record is **D-3512**.
+
+This is the BUG-405 shape the register already names ("the reason outlived the item") in its purest form: **a HELD document that reserves a FUTURE id cannot verify that id at design time, so the reservation is a claim with no reader until the moment it matters — and by then the world has moved.** MEASURED cost: 8 pointers in `config/r5_review_gate.yaml`, 7 in `scripts/r5_review_gate.py`, 17 in `scripts/check_r5_verdicts.py`, 4 in `scripts/r5_code_review.py`, 6 here, 3 in `governance/buglog.md`, 2 in `governance/CONTEXT_INDEX.md` — all corrected in the same commit; 3 frozen historical records were left alone deliberately (they were TRUE when written), and **D-3509's minted prose still cites D-3469 in one sentence and one `related:` edge, which an append-only registry cannot fix — D-3512 declares that stale pointer rather than hiding it.**
+
+**The rule this buys, and it is worth more than the correction:** *a reserved id is verified at MINT time, never at design time — so a held document must say "the next free id AT LANDING TIME", and the landing must re-derive it.* The mint already refuses an id that is not the next free one (D-2660); the only thing missing was the discipline of not promising an id in advance.
 # BUG-1264 / T-111 — READY TO LAND: the decision record and the patch, held for the boundary window
 
 **WHY THIS IS HELD RATHER THAN LANDED (read before applying anything here).**
@@ -13,11 +23,11 @@ Expected cost at the window: ~30 minutes of editing + 4 rail runs + one R5 verdi
 
 ---
 
-## 1. THE DECISION RECORD (next free id: D-3469) — mint with
+## 1. THE DECISION RECORD (next free id: D-3512) — mint with
 `/Users/barn/miniforge3/bin/python3 scripts/recompute_decision_summary.py --mint temp/mint_d3469.yaml --apply`
 
 ```yaml
-- id: D-3469
+- id: D-3512
   date: '2026-11-15'
   state: ACTIVE
   category: 'THE REVIEW UNIT FOR A MODULE PAST THE SOURCE CAP IS THE CHANGE, NOT THE FILE — AND THE FILE-LEVEL READING STAYS, AS A SEPARATE NON-BLOCKING RECORD (T-111, BUG-1264, D-2969, BUG-1199, BUG-746)'
@@ -80,7 +90,7 @@ Expected cost at the window: ~30 minutes of editing + 4 rail runs + one R5 verdi
 ### 2a. `config/r5_review_gate.yaml` — the declared block (place after `draw_policy:`)
 
 ```yaml
-# ── DIFF-SCOPED REVIEW (D-3469; BUG-1264; T-111) ─────────────────────────────────────────────────
+# ── DIFF-SCOPED REVIEW (D-3512; BUG-1264; T-111) ─────────────────────────────────────────────────
 # WHY THIS EXISTS: D-2969 declared the review unit for an over-cap module to be the CHANGE and gave it no reader, so
 # `certify()` refused on the byte count before consulting the journal and the only doors left were the three BUG-1264
 # names (re-draw until green / rewrite to satisfy an unfiled concern / do not fix).
@@ -89,7 +99,7 @@ Expected cost at the window: ~30 minutes of editing + 4 rail runs + one R5 verdi
 # THE FILE-LEVEL READING IS NOT DELETED. It is non-blocking where a diff verdict exists, and it is still the whole
 # truth for a NEW file — a gate that stops reading whole files is a different, worse gate.
 diff_scope:
-  decision: D-3469
+  decision: D-3512
   scope_word: diff                 #: the value a journal row carries in `scope`; whole-file rows carry `file`
   diff_cap_chars: 60000            #: the DIFF's own cap. Bounded by the reviewer's context, not by the file's size;
                                    #: anchor it on the first measured failure before changing it (D-2956/C16).
@@ -103,7 +113,7 @@ diff_scope:
 DIFF_SCOPE_KEY: str = "diff_scope"
 
 def staged_diff(rel: str, diff: dict) -> bytes:
-    """The CHANGE a diff-scoped verdict is about: `git diff --cached` against HEAD, in the DECLARED format (D-3469).
+    """The CHANGE a diff-scoped verdict is about: `git diff --cached` against HEAD, in the DECLARED format (D-3512).
 
     The format flags are not decoration: `--no-color`, `--no-ext-diff` and a pinned `-U3` are what make the digest
     re-derivable by the rail from the same index. An external diff driver or a terminal colour mode would make two
@@ -200,7 +210,7 @@ so they cost nothing at the boundary) and keep the two existing known-answer con
       real number downward, and that measurement is written beside the key (never raised without one)
 - [ ] `config/task_register.yaml` T-111 is CLOSED by the same commit, with the closure receipt naming the six controls
 - [ ] `config/r5_review_gate.yaml#writer_census.remedy` stops naming T-221 (a task CLOSED 2026-11-02 for a DIFFERENT
-      file) and names D-3469 for over-cap modules, keeping the split as the named alternative
+      file) and names D-3512 for over-cap modules, keeping the split as the named alternative
 
 ---
 

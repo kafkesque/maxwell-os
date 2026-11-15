@@ -74,7 +74,12 @@ from fnmatch import fnmatch
 from pathlib import Path
 
 # ONE home for the tier rule and the config (D-2646/C12): never re-implement the tier decision here.
-from r5_review_gate import load_config, tier_for  # noqa: E402
+from r5_review_gate import (  # noqa: E402
+    DIFF_SCOPE_KEY,
+    load_config,
+    staged_diff_digest,
+    tier_for,
+)
 
 REPO = Path(__file__).resolve().parents[1]
 
@@ -192,37 +197,23 @@ def stale_acks(policy: dict) -> list[str]:
     return stale
 
 
-def certify(
-    rel: str,
-    digest: str,
-    size: int,
-    cap: int,
-    draws: list[dict],
-    policy: dict,
-    acked: set[tuple[str, str]],
-    budget: int,
-) -> str:
-    """'ok' | 'oversized' | 'no_approve' | 'contested' | 'under_budget' - the ONE decision, pure (D-3036).
+def _budget_reading(draws: list[dict], policy: dict, budget: int, *, contested: bool) -> str:
+    """'ok' | 'no_approve' | 'contested' | 'under_budget' - everything about the DRAWS, nothing about size.
 
-    Both modes share it and so do the controls, so a control can hold it to account without git and without a model.
-    The ORDER is the argument: size (mechanical) before draws (whether a verdict exists) before contested (whether the
-    verdicts disagree about the artefact) before budget (whether the verdict could even fit). A contested digest is
-    reported as contested even when its budget is also wrong, because the collision is the finding a human must read.
+    This was inline in certify() until D-3512. It moved so a DIFF draw is read by the SAME clauses as a FILE draw
+    rather than by a copy - the whole point of the diff route is that a verdict about the change is not a weaker
+    verdict in POLICY, only in what it can see. One function, two callers (C12/D-2646).
     """
-    if size > cap:
-        return "oversized"
     approves: list[dict] = [d for d in draws if str(d.get("verdict")) == "APPROVE"]
     if not approves:
         return "no_approve"
-    terminal: set[str] = {str(v) for v in policy.get("terminal") or []}
-    if terminal & {str(d.get("verdict")) for d in draws} and (rel, digest) not in acked:
+    if contested:
         return "contested"
     field: str = str(policy.get("budget_field"))
-    # BUG-1311 (fixed): an APPROVE drawn at or above the declared budget certifies the file, and it does so even
-    # when an EARLIER sub-budget APPROVE exists on the same bytes. A truncated verdict is a verdict that may not
-    # have seen the whole file, so it must never itself certify; but it also must not POISON a later at-budget
-    # verdict, or one careless early draw would deadlock a file forever (the exact failure this rail's first live
-    # refusal produced). Only when NO at/above-budget APPROVE exists does a sub-budget draw force the refusal.
+    # BUG-1311 (fixed): an APPROVE drawn at or above the declared budget certifies, and it does so even when an
+    # EARLIER sub-budget APPROVE exists on the same bytes. A truncated verdict is a verdict that may not have seen
+    # the whole source, so it must never itself certify; but it also must not POISON a later at-budget verdict, or
+    # one careless early draw would deadlock a file forever (the exact failure this rail's first live refusal made).
     sub_budget: bool = False
     for draw in approves:
         raw = draw.get(field)
@@ -238,6 +229,53 @@ def certify(
             continue
         return "ok"  # an at/above-budget APPROVE exists: the file is certified.
     return "under_budget" if sub_budget else "ok"
+
+
+def certify(
+    rel: str,
+    digest: str,
+    size: int,
+    cap: int,
+    draws: list[dict],
+    policy: dict,
+    acked: set[tuple[str, str]],
+    budget: int,
+    scope: dict | None = None,
+) -> str:
+    """'ok' | 'oversized' | 'diff_forbidden' | 'diff_oversized' | 'no_approve' | 'contested' | 'under_budget'.
+
+    The ONE decision, pure (D-3036). Both modes share it and so do the controls, so a control can hold it to account
+    without git and without a model. The ORDER is the argument: size (mechanical) before draws (whether a verdict
+    exists) before contested (whether the verdicts disagree about the artefact) before budget (whether the verdict
+    could even fit). A contested digest is reported as contested even when its budget is also wrong, because the
+    collision is the finding a human must read.
+
+    D-3512: `scope` is built ONLY for an over-cap file whose config declares `diff_scope`, and only by the reader
+    (`check_staged`), never inferred. `scope=None` reproduces the pre-D-3512 behaviour exactly, which is what every
+    existing control and every existing row depends on.
+    """
+    terminal: set[str] = {str(v) for v in policy.get("terminal") or []}
+    if size > cap:
+        d: dict = scope or {}
+        if not d.get("present"):
+            return "oversized"           # no diff was derivable, so nothing new is claimed
+        if d.get("forbidden"):
+            return "diff_forbidden"      # D-3512 clause A: the route may never review its own loosening
+        if int(d["size"]) > int(d["diff_cap"]):
+            return "diff_oversized"      # the DIFF's own cap, not the file's
+        diff_draws: list[dict] = [
+            x for x in draws
+            if str(x.get("scope") or "file") == "diff"                      # D-2957: absent is `file`, never `diff`
+            and str(x.get("diff_sha256_16") or x.get("sha256_16") or "") == str(d["digest"])
+        ]
+        if not diff_draws:
+            return "oversized"           # nothing was drawn ABOUT this change
+        contested: bool = bool(terminal & {str(x.get("verdict")) for x in diff_draws}) \
+            and (rel, str(d["digest"])) not in acked
+        return _budget_reading(diff_draws, policy, budget, contested=contested)
+    contested_file: bool = bool(terminal & {str(d.get("verdict")) for d in draws}) \
+        and (rel, digest) not in acked
+    return _budget_reading(draws, policy, budget, contested=contested_file)
 
 
 def staged_paths() -> list[str]:
@@ -446,11 +484,31 @@ def check_staged() -> int:
         blob: bytes = staged_blob(rel)
         digest: str = digest16(blob)
         mine: list[dict] = draws.get((rel, digest)) or []
-        verdict: str = certify(rel, digest, len(blob), cap, mine, policy, acked, budget)
-        draws_total += len(mine)
-        unbudgeted += sum(1 for d in mine if d.get(field) is None)
+        #: D-3512: build the diff identity ONLY for an over-cap file whose config declares the route, and only here -
+        #: never inferred downstream (D-2957: absent is `file`). A digest that cannot be derived leaves `present`
+        #: False, so certify() says `oversized`, which is exactly today's behaviour.
+        scope_obj: dict | None = None
+        diff_draws: list[dict] = []
+        if len(blob) > cap:
+            dcfg: dict = cfg.get(DIFF_SCOPE_KEY) or {}
+            if dcfg:
+                forbidden: bool = rel in {str(x) for x in (dcfg.get("never_self_review") or [])}
+                d_digest, d_size = staged_diff_digest(rel, dcfg)
+                scope_obj = {
+                    "present": bool(d_digest),
+                    "digest": d_digest,
+                    "size": d_size,
+                    "diff_cap": int(dcfg["diff_cap_chars"]),
+                    "forbidden": forbidden,
+                }
+                diff_draws = draws.get((rel, d_digest)) or []
+        verdict: str = certify(rel, digest, len(blob), cap, mine + diff_draws, policy, acked, budget,
+                               scope=scope_obj)
+        draws_total += len(mine) + len(diff_draws)
+        counted: list[dict] = mine + diff_draws
+        unbudgeted += sum(1 for d in counted if d.get(field) is None)
         abstentions += sum(
-            1 for d in mine if str(d.get("verdict")) in {str(v) for v in policy["abstention"]}
+            1 for d in counted if str(d.get("verdict")) in {str(v) for v in policy["abstention"]}
         )
         if verdict != "ok":
             problems.append((rel, digest, verdict, len(mine)))
@@ -465,7 +523,22 @@ def check_staged() -> int:
             + " (R5, BUG-1106/D-3352):"
         )
         for rel, digest, verdict, ndraws in problems:
-            if verdict == "oversized":
+            if verdict == "diff_forbidden":
+                print(
+                    "  - " + rel + "  DIFF-SCOPE FORBIDDEN (D-3512 clause A): this path defines or reads the review"
+                    " gate, the cap, or the diff route itself, so reviewing it AT DIFF SCOPE would be the gate"
+                    " approving its own loosening. Review it WHOLE-FILE: python3 scripts/r5_review_gate.py --file "
+                    + rel
+                )
+            elif verdict == "diff_oversized":
+                dcfg2: dict = cfg.get(DIFF_SCOPE_KEY) or {}
+                print(
+                    "  - " + rel + "  DIFF OVERSIZED: the staged change is past the declared diff cap "
+                    + str(int(dcfg2.get("diff_cap_chars") or 0))
+                    + " chars, so no diff verdict is possible either. Split the CHANGE into reviewable parts and"
+                    " stage them one at a time - the diff cap never moves upward without a new measurement."
+                )
+            elif verdict == "oversized":
                 print(
                     "  - "
                     + rel
@@ -473,8 +546,11 @@ def check_staged() -> int:
                     + str(len(staged_blob(rel)))
                     + " bytes > declared cap "
                     + str(cap)
-                    + "): no whole-file APPROVE is possible (BUG-746). Split it into R5-reviewable "
-                    + "modules (T-221), then re-review the parts."
+                    + "): no whole-file APPROVE is possible (BUG-746) and no usable DIFF verdict exists. If the"
+                    " change is within config#diff_scope.diff_cap_chars, draw one: python3 "
+                    "scripts/r5_review_gate.py --file " + rel + " --scope diff   (then run `git commit` - NEVER"
+                    " `git add`: the identity is the INDEX that was reviewed, D-3512 clause C). Otherwise split it"
+                    " into R5-reviewable modules (T-221's proven method) and re-review the parts."
                 )
             elif verdict == "contested":
                 print(
@@ -977,6 +1053,70 @@ def selftest() -> int:
         rc == 1,
         rc,
     )
+
+    # ── D-3512 CONTROL MATRIX (6 cases, deterministic, no model, no network) ────────────────────────────────────
+    #: Cases 1 and 3 are the two that matter: 1 proves the route cannot LOOSEN the rail for a file nobody diffed,
+    #: and 3 proves a verdict cannot MIGRATE to different bytes. Without them this change is a loosening with a
+    #: design document; with them it is a control.
+    over = 152966
+    cap = 100000
+    pol = {"terminal": ["REJECT"], "budget_field": "max_tokens", "abstention": ["INSUFFICIENT", "TRUNCATED"]}
+    acked_none: set = set()
+    file_approve = [{"verdict": "APPROVE", "max_tokens": 4000, "sha256_16": "aaaa"}]
+    scope_ok = {"present": True, "digest": "bbbb", "size": 4529, "diff_cap": 60000, "forbidden": False}
+    div_approve = [{"verdict": "APPROVE", "max_tokens": 4000, "sha256_16": "bbbb", "scope": "diff"}]
+
+    # 1 - an over-cap file with a FILE approve but NO diff declared is still refused (today's behaviour, preserved)
+    check("D-3512 case 1: an over-cap file with only a whole-file APPROVE stays 'oversized'",
+          certify("pipeline/stage4_merge.py", "aaaa", over, cap, file_approve, pol, acked_none, 4000) == "oversized",
+          certify("pipeline/stage4_merge.py", "aaaa", over, cap, file_approve, pol, acked_none, 4000))
+
+    # 2 - the same file with a MATCHING diff APPROVE certifies
+    check("D-3512 case 2: a matching diff APPROVE on an over-cap file certifies 'ok'",
+          certify("pipeline/stage4_merge.py", "aaaa", over, cap, div_approve, pol, acked_none, 4000,
+                  scope=scope_ok) == "ok",
+          certify("pipeline/stage4_merge.py", "aaaa", over, cap, div_approve, pol, acked_none, 4000, scope=scope_ok))
+
+    # 3 - a verdict about OTHER bytes must not migrate (simulated restage)
+    stale = {"present": True, "digest": "cccc", "size": 4529, "diff_cap": 60000, "forbidden": False}
+    check("D-3512 case 3: a diff APPROVE on a STALE digest is 'oversized' (a verdict cannot migrate)",
+          certify("pipeline/stage4_merge.py", "aaaa", over, cap, div_approve, pol, acked_none, 4000,
+                  scope=stale) == "oversized",
+          certify("pipeline/stage4_merge.py", "aaaa", over, cap, div_approve, pol, acked_none, 4000, scope=stale))
+
+    # 4 - a diff REJECT is terminal on those bytes: contested, exactly as a file REJECT would be (BUG-1199 intact)
+    both = [{"verdict": "REJECT", "max_tokens": 4000, "sha256_16": "bbbb", "scope": "diff"},
+            {"verdict": "APPROVE", "max_tokens": 4000, "sha256_16": "bbbb", "scope": "diff"}]
+    check("D-3512 case 4: a diff REJECT plus a diff APPROVE is 'contested' (BUG-1199 unchanged)",
+          certify("pipeline/stage4_merge.py", "aaaa", over, cap, both, pol, acked_none, 4000,
+                  scope=scope_ok) == "contested",
+          certify("pipeline/stage4_merge.py", "aaaa", over, cap, both, pol, acked_none, 4000, scope=scope_ok))
+
+    # 5 - a diff APPROVE under the declared budget is refused by the SAME clause as a file one (not a weaker rule)
+    cheap = [{"verdict": "APPROVE", "max_tokens": 2000, "sha256_16": "bbbb", "scope": "diff"}]
+    check("D-3512 case 5: a diff APPROVE at 2000 under budget 4000 is 'under_budget' (same clause as a file draw)",
+          certify("pipeline/stage4_merge.py", "aaaa", over, cap, cheap, pol, acked_none, 4000,
+                  scope=scope_ok) == "under_budget",
+          certify("pipeline/stage4_merge.py", "aaaa", over, cap, cheap, pol, acked_none, 4000, scope=scope_ok))
+
+    # 6 - the diff's OWN cap, which is a property of the reviewer and not of the file
+    big = {"present": True, "digest": "bbbb", "size": 61000, "diff_cap": 60000, "forbidden": False}
+    check("D-3512 case 6: a 61,000-char diff is 'diff_oversized' (the diff carries its own cap)",
+          certify("pipeline/stage4_merge.py", "aaaa", over, cap, div_approve, pol, acked_none, 4000,
+                  scope=big) == "diff_oversized",
+          certify("pipeline/stage4_merge.py", "aaaa", over, cap, div_approve, pol, acked_none, 4000, scope=big))
+
+    # 7 - CLAUSE A AS A CONTROL, not a comment: the route may not review its own loosening
+    for self_path in (cfg.get(DIFF_SCOPE_KEY) or {}).get("never_self_review") or []:
+        forb = {"present": True, "digest": "bbbb", "size": 4529, "diff_cap": 60000, "forbidden": True}
+        check("D-3512 clause A fires for " + self_path + " (diff scope refused on the gate's own files)",
+              certify(self_path, "aaaa", over, cap, div_approve, pol, acked_none, 4000, scope=forb) == "diff_forbidden",
+              certify(self_path, "aaaa", over, cap, div_approve, pol, acked_none, 4000, scope=forb))
+
+    # 8 - an absent scope reproduces the pre-D-3512 answer exactly (the change cannot alter the old path)
+    check("D-3512: scope=None on an over-cap file is still 'oversized' (the old path is untouched)",
+          certify("pipeline/stage4_merge.py", "aaaa", over, cap, div_approve, pol, acked_none, 4000) == "oversized",
+          certify("pipeline/stage4_merge.py", "aaaa", over, cap, div_approve, pol, acked_none, 4000))
 
     print("  controls " + str(sum(results)) + "/" + str(len(results)) + " held")
     return 0 if all(results) else 1

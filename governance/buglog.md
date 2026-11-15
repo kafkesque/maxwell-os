@@ -45469,7 +45469,7 @@ post-hoc computable, so no extraction is wasted and no re-run is owed (see the r
 ORDERING CONSEQUENCE: lanes 2 and 3 make NO convergence claim, so this finding RAISES their relative value.
 OWED (deterministic, no engine, ~10 min): extend the 5-shingle pass to all 4,537 convergent clusters and emit a
 `convergence_basis` table (self_agreement | cross_work | undetermined); S4/S5 must consume it, which is a deep-tier
-change and therefore behind BUG-1264/D-3469 - already the critical path. NOT owed: a filename key of any width, a
+change and therefore behind BUG-1264/D-3512 - already the critical path. NOT owed: a filename key of any width, a
 re-run, or a mid-lane change to `min_source_diversity` (D-3463).
 
 ### BUG-1181 AMENDED 2026-11-14 — THE RULE HAS NO MECHANICAL READER, AND THE ENGINE'S OWN LEDGER SHOWS IT WAS BROKEN TWICE TODAY
@@ -45613,7 +45613,7 @@ be true by luck — the point is that the store cannot TELL, which is the D-3273
 
 ## BUG-1465 UPDATE 2026-11-14 (remedies 1 and 2 IMPLEMENTED; the bug stays OPEN because the corruption itself is not repaired) — THE GATE NOW DECIDES AT S4 INTAKE FROM THE MEASURED SOURCE, AND THE UNCERTIFIABLE ROWS LEAVE THE SERVED CORPUS
 
-**Status: HIGH, OPEN, remedies 1+2 shipped (`D-3469`).** Remedy 1 (stamp `source_quality` at S2/S4) and remedy 2 (route
+**Status: HIGH, OPEN, remedies 1+2 shipped (`D-3512`).** Remedy 1 (stamp `source_quality` at S2/S4) and remedy 2 (route
 ALL-corrupt-source rows out of the served corpus regardless of NLI) are now code, not a proposal. Remedy 3 — the true
 fix — remains open by design: the corruption is in the acquisition, and only a clean re-acquisition plus the
 BUG-700/D-2992 supersede layer can retire a hold. Flipping this bug to FIXED on the strength of a routing gate would be
@@ -46309,7 +46309,7 @@ Run today: `--census` → `ok writer census: 1 over-cap declared writer(s), all 
 
 **WHY IT MATTERS NOW.** T-418 is the mission-critical next step (account for the 1,616 absent S2 `fb_id`s, then land the 5 T-409-repaired FBs through a scoped S4 append). Its scoped-append path lives in `pipeline/stage4_merge.py`, edited in a worktree at 155,689 chars. The work can be RUN; it cannot be LANDED. The blocker was invisible until the moment it blocked work — which is the definition of the defect, not a coincidence.
 
-**FIX (ordered, not built).** (1) Make the census population equal the claim population: every tracked deep-tier `.py` (777), with the debt list unchanged at 1. (2) Read **max(tracked, worktree)** so shrink-only growth is caught at the boundary. (3) Run `--census` in the pre-commit hook beside `--staged`, so the population reading is not a mode someone must remember (T-419). (4) Shed the 687 chars from `stage6_commit.py` by the cohesive-extraction method proved today on `pipeline/stage2_extract.py` → `pipeline/stage2_evidence_eligibility.py` (T-420). **No cap is raised** (D-3469 ruling 3).
+**FIX (ordered, not built).** (1) Make the census population equal the claim population: every tracked deep-tier `.py` (777), with the debt list unchanged at 1. (2) Read **max(tracked, worktree)** so shrink-only growth is caught at the boundary. (3) Run `--census` in the pre-commit hook beside `--staged`, so the population reading is not a mode someone must remember (T-419). (4) Shed the 687 chars from `stage6_commit.py` by the cohesive-extraction method proved today on `pipeline/stage2_extract.py` → `pipeline/stage2_evidence_eligibility.py` (T-420). **No cap is raised** (D-3512 ruling 3).
 
 **GATE TO CLOSE:** the census population is every tracked deep-tier module; its green verdict is accompanied by a count of the population it read; a shrink-only file that grew in the worktree is RED; and `stage6_commit.py` is back under the cap so the only over-cap module is declared debt.
 

@@ -196,6 +196,33 @@ def load_config(path: Path = CONFIG) -> dict:
     return cfg
 
 
+DIFF_SCOPE_KEY: str = "diff_scope"
+
+
+def staged_diff(rel: str, diff: dict) -> bytes:
+    """The CHANGE a diff-scoped verdict is about: `git diff --cached` against HEAD, in the DECLARED format (D-3512).
+
+    The format flags are not decoration: `--no-color`, `--no-ext-diff` and a pinned `-U3` are what make the digest
+    re-derivable by the rail from the SAME index. An external diff driver or a terminal colour mode would make two
+    readings of one change differ, i.e. a verdict about bytes nobody can reproduce (C12/D-2646: one implementation,
+    two consumers - this function is the only place the flags exist).
+    """
+    out = subprocess.run(
+        ["git", "diff", "--cached", "--no-color", "--no-ext-diff", "-U3", "--", rel],
+        cwd=str(REPO), capture_output=True, check=False,
+    )
+    if out.returncode != 0:
+        raise SystemExit("FAIL-CLOSED: `git diff --cached` failed for " + rel + " (C16): "
+                         + out.stderr.decode("utf-8", "replace")[:400])
+    return out.stdout
+
+
+def staged_diff_digest(rel: str, diff: dict) -> tuple[str, int]:
+    """(sha256_16 of the staged change, its size in chars) - the identity a diff verdict and the rail share."""
+    blob = staged_diff(rel, diff)
+    return hashlib.sha256(blob).hexdigest()[:16], len(blob.decode("utf-8", "replace"))
+
+
 def tier_for(rel: str, cfg: dict) -> str:
     """Path -> tier by the declared rules; the LAST match wins so the config can declare a catch-all first."""
     tier = None
@@ -517,7 +544,7 @@ def plan_width(n_files: int, declared: int, memory_ok: bool) -> int:
 
 
 def gate_one(rel: str, cfg: dict, tier_name: str, no_llm: bool, context: list, max_tokens: int,
-             conc: dict | None = None) -> dict:
+             conc: dict | None = None, scope: str = "file") -> dict:
     """Run the layers for ONE file, then invoke the declared reviewer unless a fatal layer failed.
 
     `conc` is the PLANNED width this run is executing under (D-3311). It is recorded on the receipt and changes no
@@ -581,7 +608,47 @@ def gate_one(rel: str, cfg: dict, tier_name: str, no_llm: bool, context: list, m
     # fabricating a verdict is not. The unit of review for such a file is the CHANGE (a diff).
     cap: int = int(cfg["tiers"][tier_name]["max_source_chars"])
     source_chars: int = path.stat().st_size
-    if source_chars > cap:
+    #: D-3512: THE REVIEW UNIT OF AN OVER-CAP MODULE IS THE CHANGE. At diff scope the SOURCE is the staged diff (with
+    #: its own declared cap, bounded by the reviewer's context rather than by the file's size) and the file stays the
+    #: identity. Absent `--scope diff`, this block is skipped and the behaviour is byte-for-byte as before.
+    dcfg: dict = cfg.get(DIFF_SCOPE_KEY) or {}
+    diff_path: Path | None = None
+    if str(scope) == str(dcfg.get("scope_word") or "diff"):
+        if not dcfg:
+            raise SystemExit("FAIL-CLOSED (C12/C16): --scope diff but config/r5_review_gate.yaml#" + DIFF_SCOPE_KEY
+                             + " is not declared - refusing to guess what a diff verdict means")
+        diff_blob: bytes = staged_diff(rel, dcfg)
+        if not diff_blob.strip():
+            raise SystemExit("FAIL-CLOSED (C16): --scope diff for " + rel + " but NOTHING IS STAGED. A verdict about"
+                             " an empty diff is a verdict about nothing; stage the change first (git add).")
+        d_chars: int = len(diff_blob.decode("utf-8", "replace"))
+        d_cap: int = int(dcfg["diff_cap_chars"])
+        if d_chars > d_cap:
+            record["verdict"] = VERDICT_SIZE_GUARD
+            record["verdict_exit"] = cfg["exit"]["indecisive"]
+            record["size_guard"] = {"diff_chars": d_chars, "diff_cap_chars": d_cap, "file_chars": source_chars,
+                                    "why": "the CHANGE is past the diff's own cap - review it in parts"}
+            append_jsonl(REPO / cfg["receipt"], record)
+            _emit("  VERDICT  " + VERDICT_SIZE_GUARD + " (0 model calls): the staged diff is " + str(d_chars)
+                  + " chars, past the declared diff cap " + str(d_cap) + ". NO verdict was recorded: split the change"
+                  " into reviewable parts. The cap never moves upward without a new measurement (D-2956/C16).")
+            return record
+        diff_path = Path(tempfile.mkdtemp(prefix="r5diff_")) / (rel.replace("/", "_") + ".diff")
+        diff_path.write_bytes(diff_blob)
+        record["diff_scope"] = {
+            "decision": dcfg.get("decision"),
+            "base": dcfg.get("base"),
+            "digest": hashlib.sha256(diff_blob).hexdigest()[:16],
+            "chars": d_chars,
+            "diff_cap_chars": d_cap,
+            "file_chars": source_chars,
+            "file_level_reading": dcfg.get("file_level_reading"),
+            #: D-3512 clause B: the weakening is stated on the ARTIFACT, not only in the decision.
+            "context_claim": "the change is the question; the module is supplied only as a 6000-char slice (the"
+                             " reviewer's own context truncation) - a diff verdict is a WEAKER reading than a"
+                             " whole-file one and is accepted only because the file cannot be edited otherwise",
+        }
+    elif source_chars > cap:
         record["verdict"] = VERDICT_SIZE_GUARD
         record["verdict_exit"] = cfg["exit"]["indecisive"]
         record["size_guard"] = {"source_chars": source_chars, "max_source_chars": cap}
@@ -589,7 +656,10 @@ def gate_one(rel: str, cfg: dict, tier_name: str, no_llm: bool, context: list, m
         _emit("  VERDICT  " + VERDICT_SIZE_GUARD + " (0 model calls): " + str(source_chars) + " chars exceeds the"
               " declared cap " + str(cap) + " for tier '" + tier_name + "'. NO verdict was recorded: this source"
               " cannot be sent to " + str(cfg["tiers"][tier_name]["reviewer"]) + " without the model returning"
-              " HTTP 400, and a crash is not a decision. Review the CHANGE (its diff) instead of the whole file.")
+              " HTTP 400, and a crash is not a decision. The unit of review for such a file is the CHANGE:"
+              " re-run with --scope diff, which reviews the staged change under its own declared cap"
+              " (D-3512). After a diff-scoped verdict, run `git commit` - NEVER `git add`: the identity is"
+              " the INDEX that was reviewed (clause C).")
         return record
     evidence: Path = evidence_file(rel, layers, cfg)
     #: The DERIVED evidence file is a context input too, and it is the one the reviewer is always shown, so it is
@@ -610,14 +680,22 @@ def gate_one(rel: str, cfg: dict, tier_name: str, no_llm: bool, context: list, m
     ]
     for extra in context:
         reviewer_argv += ["--context-file", str(extra)]
+    if diff_path is not None:
+        #: D-3512: the SOURCE becomes the change and the file rides along as CONTEXT (the reviewer truncates context
+        #: to 6000 chars, which is declared on the receipt rather than pretended away).
+        reviewer_argv += ["--source-file", str(diff_path), "--scope", str(scope), "--context-file", rel]
     _emit("  reviewer " + str(cfg["tiers"][tier_name]["reviewer"]) + "  budget " + str(max_tokens) + " tokens")
     proc = subprocess.run(reviewer_argv, cwd=str(REPO), capture_output=True, text=True, timeout=1800)
     for line in (proc.stdout or "").strip().splitlines():
         _emit("  " + line)
     # BUG-746: a VERDICT exists only if the reviewer WROTE one for this file+digest - never because a process
     # exited 0 or 1. A crash, a timeout or an empty stdout must not be readable as a decision in either direction.
-    gained: bool = journal_has_verdict(REPO / cfg["verdict_journal"], rel, str(record["sha256_16"]))
-    row: dict | None = journal_row(REPO / cfg["verdict_journal"], rel, str(record["sha256_16"]))
+    #: D-3512: at diff scope the row is keyed by the DIFF's digest - the bytes actually judged. Reading the file's
+    #: digest here would find nothing and record a REAL verdict as a failure (the C16 shape this rail exists for).
+    reviewed: str = (str(record["diff_scope"]["digest"]) if diff_path is not None else str(record["sha256_16"]))
+    record["reviewed_digest"] = reviewed
+    gained: bool = journal_has_verdict(REPO / cfg["verdict_journal"], rel, reviewed)
+    row: dict | None = journal_row(REPO / cfg["verdict_journal"], rel, reviewed)
     record["verdict"] = verdict_of(proc.returncode, gained)
     #: BUG-1355: the DRAW's conditions go on the receipt, because "no verdict" has three mechanically different causes
     #: here - a crash, a source too large to send, and a reply the budget cut - and until this line landed only the
@@ -659,7 +737,7 @@ def gate_one(rel: str, cfg: dict, tier_name: str, no_llm: bool, context: list, m
 
 def gate_many(rels: list, cfg: dict, *, no_llm: bool = False, context: list | None = None,
               max_tokens: int | None = None, tier: str | None = None, width: int = 1,
-              conc: dict | None = None) -> int:
+              conc: dict | None = None, scope: str = "file") -> int:
     """Gate every file EXACTLY ONCE and return the WORST exit code, with at most `width` reviewers in flight.
 
     THE WORST, never the first and never the majority's (BUG-1228's lesson, one register over): a run that mixes an
@@ -677,7 +755,7 @@ def gate_many(rels: list, cfg: dict, *, no_llm: bool = False, context: list | No
             raise SystemExit("FAIL-CLOSED: undeclared tier: " + tier_name)
         budget: int = max_tokens or int(cfg["tiers"][tier_name]["max_tokens"])
         _emit("tier=" + tier_name)
-        return gate_one(rel, cfg, tier_name, no_llm, context, budget, conc)
+        return gate_one(rel, cfg, tier_name, no_llm, context, budget, conc, scope=scope)
 
     if width <= 1 or len(rels) <= 1:
         for rel in rels:
@@ -922,6 +1000,9 @@ def main() -> int:
     ap.add_argument("--no-llm", action="store_true", help="deterministic layers only; NEVER an approval")
     ap.add_argument("--max-tokens", type=int, default=None, help="override the declared reviewer budget")
     ap.add_argument("--selftest", action="store_true", help="known-answer controls, no LLM")
+    ap.add_argument("--scope", default="file", choices=["file", "diff"],
+                    help="D-3512: review the whole file (default) or the STAGED CHANGE. At diff scope the file's"
+                         " identity is kept, the change is the question, and the change carries its own cap")
     args = ap.parse_args()
     if args.selftest:
         return selftest()
@@ -949,7 +1030,7 @@ def main() -> int:
         _emit("concurrency 1: DEGRADED from the declared " + str(declared) + " - this host is under the declared "
               + str(floor) + " GB memory floor, so the gate runs SERIAL rather than wider than the host can hold")
     return gate_many(args.file, cfg, no_llm=args.no_llm, context=args.context_file, max_tokens=args.max_tokens,
-                     tier=args.tier, width=width, conc=conc)
+                     tier=args.tier, width=width, conc=conc, scope=args.scope)
 
 
 if __name__ == "__main__":

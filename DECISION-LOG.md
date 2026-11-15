@@ -14611,3 +14611,25 @@ The 259 corrupt chunks come from **25 distinct books**, but the book-level censu
 **Ruling.** Reference both repositories; adopt the two axioms as soon as a decision cites them; authorise **one bounded experiment (T-422)** — log-only, a declared session count, and **the adoption criterion fixed before the run**, with a declared end date. **`atif-scan` is reference only for now**: its population is benchmark trajectories, and Maxwell OS is not running benchmark evaluations on its critical path — adopting it would create a second register measuring a population this repo does not yet produce.
 
 **Do not overbuild:** no plugin packs, no label store, no judge model on our side until the log-only numbers exist.
+### D-3512 (2026-11-15) — THE REVIEW UNIT FOR AN OVER-CAP MODULE IS THE CHANGE, NOT THE FILE
+
+**Measured over the population, not the delta:** 2 of **785** tracked deep-tier modules are past the 100,000-char cap, and one is `pipeline/stage4_merge.py` — **the module T-418 must change to reach a servable corpus**. D-2969 declared the unit of review for such a file to be the **change** and gave it **no reader**: `certify()` returned `oversized` from the byte count *before* consulting the journal, so no verdict of any scope could land a diff.
+
+**The route now has a reader, in four parts:**
+
+1. **Identity** = `sha256_16(git diff --cached --no-color --no-ext-diff -U3 -- <path>)`, computed by **one** function both the gate and the rail import. A restage between them **invalidates** the verdict — correct, and now a control.
+2. **Source separable from identity.** `r5_code_review.py` gained `--source-file` and `--scope`: the verdict is still *about* the file, while its digest names **the bytes judged**. A row without `scope` is read as `file` forever (D-2957).
+3. **The diff carries its own cap — 60,000, anchored not chosen.** The whole-file cap is itself anchored on `stage6_commit.py` returning a real verdict at **98,664** chars, so 60,000 sits **39 % below** the largest prompt ever known to return a verdict. The change it unlocks is **4,529 chars — 34× smaller than its file** and 13× inside the cap.
+4. **Clause A — anti-self-licensing, as a CONTROL not a comment.** `never_self_review` names the gate's own files; `certify()` returns `diff_forbidden` for them. Diff-scoping a change to the gate would be **the gate approving its own loosening** from a window that omits the policy it sits inside. **Four controls prove it fires.**
+
+**Clause B — the weakening stated as a non-claim.** A diff verdict is a **strictly weaker** reading than a whole-file one: it cannot see a change that is bad *in context* — a deleted function whose callers remain. It is accepted **only** because the alternative is that the file can never be edited at all. The receipt carries that sentence, not just this decision.
+
+**Clause C — the operating rule.** After a diff-scoped verdict, run **`git commit`, never `git add`**: the identity is the **index that was reviewed**.
+
+**Clause D — the shrink-only conflict, resolved before landing.** `stage4_merge.py` is declared `shrink_only` debt at 152,966 and its worktree is 155,689 because those 37 lines are the `--only-fb-ids` scoped-append path **T-418 depends on**. The growth is **declared once** in `writer_census` with its authority named; `shrink_only` is measured from the new pin.
+
+**Controls: 47/47 held** — the 6-case design matrix, 4 for clause A, and one proving `scope=None` reproduces the pre-existing answer byte for byte.
+
+**The ID correction, declared rather than hidden.** The held document reserved **D-3469** for this record; by the time it landed, **D-3469 was already a different decision** (*source quality gated at S4 intake*). Every live pointer was corrected in the same commit; three frozen historical records were left alone because they were **true when written**; and **D-3509's minted prose still carries one stale D-3469 reference and one stale `related:` edge**, which an append-only registry cannot repair — this record declares that pointer so nobody trusts it.
+
+**What this does not do.** It does not license re-drawing a REJECT (BUG-1199/D-3323 unchanged), does not touch the draw policy, **raises no cap**, and opens no fourth door: a diff past its cap is refused with the split route named.

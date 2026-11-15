@@ -152,7 +152,8 @@ def extract_verdict(raw: str) -> dict:
     return {"verdict": "UNPARSED", "concerns": [], "raw_head": raw[:200], "raw_len": len(raw)}
 
 
-def review(path: Path, reviewer: str, task: str, max_tokens: int, context: list) -> dict:
+def review(path: Path, reviewer: str, task: str, max_tokens: int, context: list,
+           source_text: str | None = None, scope: str | None = None) -> dict:
     """Send the script to a different-family reviewer and return the draw, parsed AND measured.
 
     THE READING IS THE FULL ONE, not the text (BUG-1355). `call_ex` returns finish_reason,
@@ -172,7 +173,11 @@ def review(path: Path, reviewer: str, task: str, max_tokens: int, context: list)
         finish_reason, completion_tokens, max_tokens, and - when the budget ended the reply -
         truncated=True with the parsed value preserved as verdict_parsed and verdict set to TRUNCATED.
     """
-    text = path.read_text(encoding="utf-8")
+    #: D-3512: the SOURCE is separable from the IDENTITY. At diff scope the caller passes the staged diff as
+    #: `source_text` while `path` stays the file the verdict is ABOUT - so the digest below names the BYTES JUDGED
+    #: (the diff), which is exactly what check_r5_verdicts.py re-derives from the same index. Absent source_text
+    #: preserves the whole-file behaviour byte for byte.
+    text = path.read_text(encoding="utf-8") if source_text is None else source_text
     digest = hashlib.sha256(text.encode("utf-8")).hexdigest()[:16]
     prompt = (
         "Reviewer question: " + task + chr(10) + chr(10)
@@ -180,7 +185,8 @@ def review(path: Path, reviewer: str, task: str, max_tokens: int, context: list)
         + "is it CORRECT for that purpose, and SAFE to run (no data loss, no irreversibility," + chr(10)
         + "no silent failure; apply the self-verification rule in the Reviewer question above)?" + chr(10)
         + "If the reviewer question cannot be answered from the source alone, answer INSUFFICIENT."
-        + chr(10) + chr(10) + "SCRIPT " + path.name + " (sha256 " + digest + "):" + chr(10)
+        + chr(10) + chr(10) + ("STAGED CHANGE to " + path.name if source_text is not None else "SCRIPT ")
+        + " (sha256 " + digest + "):" + chr(10)
         + text
         + ("".join(chr(10) + chr(10) + "CONTEXT FILE " + name + ":" + chr(10) + body
                    for name, body in context))
@@ -190,6 +196,8 @@ def review(path: Path, reviewer: str, task: str, max_tokens: int, context: list)
     verdict["reviewer"] = reviewer
     verdict["file"] = str(path.relative_to(REPO))
     verdict["sha256_16"] = digest
+    #: D-3512 / D-2957: a row that does not say `diff` is read as `file` forever. Recorded, not inferred.
+    verdict["scope"] = str(scope or "file")
     #: THE CONDITIONS OF THE DRAW, recorded on the row rather than inferred later (D-3352/BUG-1311).
     verdict["finish_reason"] = reading.get("finish_reason")
     verdict["completion_tokens"] = reading.get("completion_tokens")
@@ -208,6 +216,11 @@ def main() -> int:
     """Run one review and write the artifact. Returns 0 on APPROVE, 1 otherwise."""
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--file", required=True)
+    ap.add_argument("--source-file", default=None,
+                    help="D-3512: read the SOURCE from this path instead of --file (the staged diff at diff"
+                         " scope). The verdict is still ABOUT --file, and the digest names the bytes judged")
+    ap.add_argument("--scope", default=None, choices=["file", "diff"],
+                    help="D-3512: what this draw is about - recorded on the row; absent is read as `file`")
     ap.add_argument("--reviewer", default=None,
                     help="reviewer model; defaults to the R5 gate's deep-tier reviewer "
                          "(config/r5_review_gate.yaml tiers.deep.reviewer) — never hardcoded (C12)")
@@ -230,7 +243,14 @@ def main() -> int:
         candidate = REPO / rel
         if candidate.exists():
             context.append((rel, candidate.read_text(encoding="utf-8")[:6000]))
-    verdict = review(path, reviewer, args.task, args.max_tokens, context)
+    source_text: str | None = None
+    if args.source_file:
+        source_path = Path(args.source_file)
+        if not source_path.is_file():
+            raise SystemExit("FAIL-CLOSED (C16): --source-file does not exist: " + str(source_path))
+        source_text = source_path.read_text(encoding="utf-8")
+    verdict = review(path, reviewer, args.task, args.max_tokens, context,
+                     source_text=source_text, scope=args.scope)
     out = REPO / args.out
     # Fail-loud append (C6/C16): the verdict journal is append-only evidence, so it must never be
     # written by a naive open().write() that can silently truncate or stall. The repo's own

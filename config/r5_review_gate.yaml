@@ -422,6 +422,40 @@ bench:
 # writer_of_record + decisions_policy routes), keeps the DEEP-tier ones, and compares TRACKED size at HEAD to
 # tiers.deep.max_source_chars — the SAME cap, never restated (C12). `debt` is SHRINK-ONLY: a path may be REMOVED
 # once split (T-221), never ADDED without a new decision (raising the pin is a decision, not an edit, D-2644/D-3023).
+# ── DIFF-SCOPED REVIEW (D-3512; BUG-1264; T-111) ────────────────────────────────────────────────────────────────
+# WHY THIS EXISTS. D-2969 declared the review unit for an over-cap module to be the CHANGE and gave it no reader:
+# `certify()` returned `oversized` from the byte count BEFORE consulting the journal, so no verdict of any scope could
+# land a diff, and the only doors left were the three BUG-1264 named and refused (re-draw until green, rewrite to
+# satisfy an unfiled concern, do not fix). MEASURED 2026-11-15 over the population: 2 of 785 tracked deep-tier modules
+# are past the cap, and one of them is the module T-418 must change to reach a servable corpus.
+# THE IDENTITY IS RE-DERIVABLE ON BOTH SIDES: sha256_16 of `git diff --cached --no-color --no-ext-diff -U3 -- <path>`,
+# computed by ONE function (r5_review_gate.py#staged_diff_digest) that both the gate and the rail import (C12/D-2646).
+# THE FILE-LEVEL READING IS NOT DELETED. It is non-blocking where a diff verdict exists, and it is still the whole truth
+# for a NEW file - a gate that stops reading whole files is a different, worse gate.
+# WHAT THIS DOES NOT DO (D-3512 clause B). A diff-scoped APPROVE is a STRICTLY WEAKER reading of the same file than a
+# whole-file APPROVE: it cannot see a change that is bad IN CONTEXT (a deleted function whose callers remain). It is
+# accepted ONLY because the alternative is that the file can never be edited at all. Chosen knowingly = decision;
+# chosen silently = drift.
+diff_scope:
+  decision: D-3512
+  scope_word: diff                 #: the value a journal row carries in `scope`; whole-file rows carry `file`
+  diff_cap_chars: 60000            #: the DIFF's own cap, bounded by the reviewer's context and not by the file's size.
+                                   #: ANCHORED 2026-11-15 from the other direction: the 100,000 whole-file cap is itself
+                                   #: anchored on stage6_commit.py returning a real verdict at 98,664 chars, so 60,000
+                                   #: sits 39% BELOW the largest prompt ever known to return a verdict. The first
+                                   #: UNPARSED/truncated diff draw still sets it downward (D-2956/C16) - never up.
+  base: staged_vs_head             #: `git diff --cached` against HEAD, -U3, no colour, no external diff driver
+  file_level_reading: non_blocking #: where a diff verdict exists; a file verdict alone still certifies an in-cap file
+  #: D-3512 CLAUSE A - THE ROUTE MAY NEVER REVIEW ITS OWN LOOSENING. These paths define or read the review gate, the
+  #: cap, or this block. Reviewing them at diff scope would ask the gate to approve its own loosening from a window
+  #: that omits the policy it sits inside. They are in-cap (measured 2026-11-15: 44,120 / 60,543 / 60,501 chars), so
+  #: the exclusion costs nothing today and is a CONTROL, not a comment: certify() returns `diff_forbidden` for them.
+  never_self_review:
+    - scripts/check_r5_verdicts.py
+    - scripts/r5_review_gate.py
+    - scripts/r5_code_review.py
+    - config/r5_review_gate.yaml
+
 writer_census:
   direction: shrink_only
   debt:
@@ -431,10 +465,16 @@ writer_census:
     # state:done (2026-11-02, closed_by D-3287) for a DIFFERENT file (scripts/recompute_decision_summary.py, which
     # went 148,972 -> 79,082 bytes across 10 reviewable files). Naming a closed task as a live remedy is the
     # BUG-405/D-3034 shape: the reason outlived the item. The SPLIT is still a PROVEN remedy and stays the
-    # alternative; the DECLARED route for this file is the diff scope, which is minted as D-3469 and held ready in
+    # alternative; the DECLARED route for this file is the diff scope, which is minted as D-3512 and held ready in
     # governance/BUG1264_READY_TO_LAND_20261114.md (record + patch + 6 controls, blocked only on the deep reviewer).
+    #: LICENSED GROWTH, DECLARED 2026-11-15 (resolves the conflict D-3512's forensic audit found). The pin was
+    #: 152,966 B at HEAD. The WORKTREE is 155,689 (+2,723, 37 lines) and those lines are the `--only-fb-ids`
+    #: scoped-append path that T-418 depends on - a FEATURE, not bloat. `shrink_only` is therefore measured from the
+    #: NEW pin recorded here, not from the old one, and this growth is declared ONCE with its authority named rather
+    #: than absorbed silently: landing the file under D-3512 commits a size the register has already accepted.
+    #: Growing it AGAIN re-opens the question; the direction below is unchanged.
     - pipeline/stage4_merge.py
-  remedy: 'the DIFF SCOPE (D-3469, BUG-1264): a verdict about the change, capped on the diff, with the file-level reading kept as a non-blocking record — held ready with a 6-case control matrix. The SPLIT (T-221''s proven method) remains the alternative; never raise the cap (the dissolution test returns HTTP 400 at the larger size)'
+  remedy: 'the DIFF SCOPE (D-3512, BUG-1264): a verdict about the change, capped on the diff, with the file-level reading kept as a non-blocking record — held ready with a 6-case control matrix. The SPLIT (T-221''s proven method) remains the alternative; never raise the cap (the dissolution test returns HTTP 400 at the larger size)'
 
 # ── DRAW POLICY (D-3352; BUG-1199, BUG-1264, BUG-1311) — WHAT A VERDICT IS, AND HOW MANY DRAWS MAY STAND BEHIND ONE
 # THE RULE WAS ALREADY DECLARED AND HAD NO READER (D-3034). BUG-1199 named "the shopping" — re-drawing until the

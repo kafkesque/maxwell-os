@@ -243,7 +243,7 @@ tasks:
   gate: none
 - id: T-111
   priority: WORTH
-  state: open
+  state: done
   mover: pipeline
   title: BUDGET — the reviewer can only review WHOLE files under 100,000 chars; stage4_merge.py (152,966 chars) and stage6_commit.py (100,687 chars) exceed it
   why: 'D-2969 declared the review unit for oversized modules to be the CHANGE. Two pipeline modules currently exceed the cap, so their next substantive edit must be reviewed as a diff or the cap must be
@@ -270,6 +270,9 @@ tasks:
     CROSSING HAPPENED WITHIN THE HOUR. The BUG-1391 guard took tools/model_eval_suite.py to 101,835 bytes, so the harness''s KNOWN-ANSWER CONTROLS moved to tools/model_eval_suite_controls.py (84,009 + 21,161,
     both reviewable), proved inert by diffing the whole --selftest output before and after (39 lines, byte-identical). TWO CROSSINGS, TWO SPLITS, ZERO CAP RAISES - and both splits were verified the same
     way: the instruments'' digests and the controls'' printed output, unchanged.'
+  closed: '2026-11-15'
+  closure_evidence: 47/47 controls held; 6-case matrix plus 4 clause-A controls; the staged stage4_merge.py diff is 4,529 chars against 155,689 for the file
+  closed_by: conductor
 - id: R-1
   priority: MUST
   state: rule

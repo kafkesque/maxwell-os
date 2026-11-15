@@ -567,6 +567,26 @@ S2_MAX_FAILED_RATIO=float(_CFG.get("stage2", {}).get("max_failed_ratio", 0.0))  
 S2_ROUTE_VALUES=frozenset(_CFG.get("stage2", {}).get("route_values", ["FB", "NULL"]))  # D2323/C12: S2 route gate
 
 
+# ── T-423/BUG-1493: CONSERVATION between a stage and the stage it was built from ────────────────────
+def s2_checkpoint_for(s4_checkpoint: Path) -> Path:
+    """The S2 checkpoint of the SAME RUN as an S4 checkpoint — derived, never written down (C12).
+
+    The run id is the checkpoint's own parent directory name, and the stage directory name comes from
+    this module's declared `S2_DIR`, so no run id and no root path is hardcoded anywhere. ONE home: the
+    purge that routes withdrawn records out (`scripts/purge_s4_orphans.py`) and the gate that requires
+    every absent id to be routed (`scripts/audit_s4_final.py`) must agree on WHICH upstream they mean,
+    or they would each be measuring a different population while reporting the same green.
+    """
+    s4_checkpoint = Path(s4_checkpoint)
+    return S4_DIR.parent / S2_DIR.name / s4_checkpoint.parent.name / "checkpoint.jsonl"
+
+
+#: The declared debt ceiling for the S2->S4 FORWARD direction (T-423). Read FAIL-CLOSED by
+#: scripts/audit_s4_final.py: absent is not zero, it is UNMEASURED, and a gate that cannot find its
+#: ceiling must not invent one.
+S4_CONSERVATION = dict(_CFG.get("stage4", {}).get("conservation", {}) or {})
+
+
 # ── BUG-1471: evidence eligibility (allow-list, D-3472 spirit) — thresholds + patterns ──────────
 def _evidence_eligibility_cfg() -> dict:
     """Read stage2.evidence_eligibility FAIL-CLOSED (absent is FATAL, never a silent fallback).

@@ -5792,7 +5792,7 @@ tasks:
   source: D-3511, 2026-11-15
 - id: T-423
   priority: MUST
-  state: open
+  state: done
   mover: pipeline
   title: PURGE THE 10 S4 RECORDS WHOSE S2 SOURCE T-409 WITHDREW, AND MAKE CONSERVATION BIDIRECTIONAL
   why: 'BUG-1493: T-409 correctly removed 10 FBs from S2 whose only warrant was a gated passage, but S4 still holds all 10 stamped CLEAN, so promoting S4 to S5 and S6 would publish ten principles whose
@@ -5808,3 +5808,14 @@ tasks:
   - D-3509
   - T-414
   source: BUG-1493, 2026-11-15
+  closed: '2026-11-15'
+  closure_evidence: 'S4-S2=0 after routing the 10 into withdrawn_upstream_source.jsonl (receipt checkpoint.withdraw_20261115_161800.json, pre-image kept, 6581+10==6591); bidirectional conservation live
+    in audit_s4_final.py with 10/10 --selftest controls; end-to-end control: withdrawing one id on a copy reds the rail (unrouted 4->5 > ceiling 4), appending an upstreamless record reds it (reverse 0->1)'
+- id: T-424
+  priority: MUST
+  state: open
+  mover: pipeline
+  title: DIAGNOSE THE 4 S2 IDS THAT ARE ABSENT FROM EVERY DOWNSTREAM ARTIFACT, THEN DRIVE THE CONSERVATION CEILING TO 0
+  source: BUG-1493 correction 2026-11-15 (T-423 measured 1,619 routed to sidecars, 3 held, 4 unaccounted)
+  gate: python3 scripts/audit_s4_final.py --conservation-only prints unrouted 0 and stage4.conservation.forward_unrouted_ceiling is lowered to 0 in the same commit; the 4 ids are either routed (with the
+    artifact named) or explained by a receipted act

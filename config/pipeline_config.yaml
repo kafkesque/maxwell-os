@@ -910,6 +910,36 @@ stage4:
   # with routing, D2323 invariant); false = legacy raw-label behaviour (rollback only).
   persist_resolved_content_type: true
   quarantine_output: quarantined.jsonl
+  # ── T-423/BUG-1493: BIDIRECTIONAL CONSERVATION at S4 (read by scripts/audit_s4_final.py) ──────────
+  # An S4 id ABSENT FROM S2 is RED unless a route artifact names it. An S2 id ABSENT FROM S4 is
+  # ROUTED when any sibling artifact beside the checkpoint names it (held_source_quality.jsonl,
+  # quarantined.jsonl, a non-principle sidecar); the remainder is DECLARED DEBT and may not exceed
+  # the ceiling below.
+  # MEASURED 2026-11-15, derived from the artifacts (D-3509), before the T-423 route landed:
+  # S2 8,207 distinct fb_id / S4 6,591 / S2-S4 1,626 / S4-S2 10. The 10 were SET-EQUAL to the
+  # T-409 `rows_dropped` list and are now routed to `withdrawn_upstream_source.jsonl`. The 1,626
+  # CANNOT be routed post hoc: no S4 record ever carried a drop reason, and D-3465 makes
+  # re-derivation a no-op — so the ceiling is the POPULATION AT DECLARATION, never a number fitted
+  # to a reading (D-3295).
+  # THE CEILING MAY ONLY DECREASE. It is not a target: as T-418 writes the route at write time,
+  # the unrouted count falls away from it. A new loss at S4 RAISES S2-S4 and therefore REDs the
+  # gate — that is the point of anchoring it to the population rather than to today's surplus.
+  # Raising this number is a DECISION, never an edit.
+  # CORRECTED THE SAME DAY, BY MEASUREMENT (T-423, 2026-11-15). The first value written here was
+  # 1,626 — the whole S2-S4 delta — on the belief that no S4 writer ever routed a row. That was
+  # WRONG BY ~400x, and the first run of the rail it configures is what proved it: route evidence
+  # derived from EVERY artifact beside the checkpoint shows 1,619 of the 1,626 are records S4 DID
+  # emit, into the non-principle sidecars (process_templates 817, quarantined 374, growth_edges 212,
+  # process_instances 157, tool_instructions 59), and 3 more are held rows named in
+  # held_source_quality.jsonl. The route WAS written at write time — as a ROUTING DECISION
+  # (content_type), not as a drop reason — and no rail had ever read the sidecars as output, even
+  # though this repo's own pre-S5 audit docstring says they ARE S4 output. Only FOUR ids are absent
+  # from every downstream artifact (T-424 names them). The ceiling is therefore 4: the measured
+  # unrouted population at declaration, not a reading fitted to the first number someone believed.
+  conservation:
+    forward_unrouted_ceiling: 4
+    declared: '2026-11-15'
+    declared_because: 'BUG-1493/T-423/T-424: 1,622 of the 1,626 S2 ids absent from the S4 principle checkpoint ARE routed (1,619 to non-principle sidecars, 3 held by source quality); only 4 are absent from every artifact'
   max_principles_per_cluster: 25
   dedup_cosine_threshold: 0.92
   # D2488/T-122 (C12): failure_mode minimum length in chars. MUST match

@@ -13,11 +13,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1607 decisions (census stamp e387c065b4c4d9b4, 2026-11-15) · 1337 bugs (352 open / 983 closed / 2 held; highest OPEN = BUG-1495) · 113 open tasks (MUST 35 / SHOULD 71 / WORTH 7; OWNER-moved 2, pipeline-moved 111; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1609 decisions (census stamp 598fadcedbdceaf8, 2026-11-15) · 1339 bugs (353 open / 984 closed / 2 held; highest OPEN = BUG-1497) · 112 open tasks (MUST 35 / SHOULD 71 / WORTH 6; OWNER-moved 2, pipeline-moved 110; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1607 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 870 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 25 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1607, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1609 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 872 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 25 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1609, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 352 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 96 · 🟨 MED 191 · 🟩 LOW 50 · UNLABELLED 0 (BUG-757) of 352 open.
+> Open BUGS by severity (population = the census's 353 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 96 · 🟨 MED 192 · 🟩 LOW 50 · UNLABELLED 0 (BUG-757) of 353 open.
 >
 > **OWNER LANE (2) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -26,7 +26,7 @@
 > | T-417 | 🔴 MUST | RUN LANE-A AS DECLARED WAVES - 237 repo-text bugs, 15 at a time, each wave closed only by a rail run the condu | (1) A wave is 15 rows or fewer, declared before it starts, and every r |
 > | T-422 | 🟠 SHOULD | RUN ONE BOUNDED CALL-TIME OBSERVATION EXPERIMENT - SAFEAGENTS IN LOG-ONLY MODE, ADOPTION CRITERION FIXED BEFOR | (1) The owner fixes the adoption criterion and the session count BEFOR |
 >
-> **PIPELINE LANE (111) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
+> **PIPELINE LANE (110) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
 >
 > | id | pri | state | task | evidence |
 > |---|---|---|---|---|
@@ -43,7 +43,7 @@
 > | T-375 | 🔴 MUST | 🔴 open | THE CORPUS PASS, SIZED IN BYTES - 1,096 distinct library works are converted by nothing on this host, and the  | MEASURED 2026-11-11 by the FIRST live run of scripts/measure_corpus_identity.py: library 1 |
 > | T-376 | 🔴 MUST | 🔴 open | STOP THE BLEED AT THE WRITER - the write_guard must not copy a pre-state whose bytes git already holds, becaus | MEASURED 2026-11-11, by the rotation's own receipts: `governance/evidence/reclaim_audit_20 |
 >
-> _the face is a VIEW: 12 of 111 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 110 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 >
 > **STANDING RULES — in effect, never close (1):**
 >
@@ -14633,3 +14633,31 @@ The 259 corrupt chunks come from **25 distinct books**, but the book-level censu
 **The ID correction, declared rather than hidden.** The held document reserved **D-3469** for this record; by the time it landed, **D-3469 was already a different decision** (*source quality gated at S4 intake*). Every live pointer was corrected in the same commit; three frozen historical records were left alone because they were **true when written**; and **D-3509's minted prose still carries one stale D-3469 reference and one stale `related:` edge**, which an append-only registry cannot repair — this record declares that pointer so nobody trusts it.
 
 **What this does not do.** It does not license re-drawing a REJECT (BUG-1199/D-3323 unchanged), does not touch the draw policy, **raises no cap**, and opens no fourth door: a diff past its cap is refused with the split route named.
+### D-3513 (2026-11-15) — A STAGE'S OUTPUT POPULATION IS EVERY ARTIFACT IT WRITES, AND CONSERVATION IS BIDIRECTIONAL
+
+**The measurement came first, and it broke the bug that asked for it.** BUG-1493 said the route was never written and
+1,626 S2 ids were therefore unrecoverable. The rail built to discharge it returned, on its first run: 1,619 of those
+1,626 are records S4 **did** emit — into `process_templates` (817), `quarantined` (374), `growth_edges` (212),
+`process_instances` (157), `tool_instructions` (59); 3 are held rows named in `held_source_quality.jsonl`; **4** are
+absent from every artifact. The claim was off by ~400x because it measured the **principle checkpoint** and spoke about
+**S4's output** — while the very file making the claim says the sidecars "ARE S4 output".
+
+**The route was there all along.** S4 routes by `content_type` at write time. Nothing was missing but a **reader**.
+That reader is `conservation()` in `scripts/audit_s4_final.py`, and it derives its route set by globbing the
+checkpoint's siblings, so a sidecar that lands tomorrow is evidence the moment it exists (BUG-1209: an enumerated list
+goes stale).
+
+**The two directions are not symmetric.** Present downstream, absent upstream → **hard RED**: nothing advances to S5
+on withdrawn evidence. Absent downstream → **declared debt under a ceiling that may only decrease**, because 4 ids
+cannot be reconstructed post hoc and a hard RED there would deadlock the corpus forever. The ceiling is anchored to
+the **population at declaration**, so a new loss REDs; that is why the first value (1,626, believed) was replaced by
+the measured one (4) in the same day's commit, with the mis-measurement stated rather than quietly corrected.
+
+**A route is written, never a delete.** `scripts/purge_s4_orphans.py` moved the 10 unsupported records verbatim into
+`withdrawn_upstream_source.jsonl` with reason/authority/date/by, kept the pre-image, refused any orphan the authority
+receipt does not name, and re-minted all three assertion sidecars with `count_before_withdrawal` + `withdrawn_n` so
+6,581 + 10 = 6,591 stays reconstructible.
+
+**A gate must not lie about its own output.** BUG-1496: the same audit changed its exit code and its violation count
+while printing neither, so a red gate showed "all PASS" above its own failure. Fixed: every fault that decides the
+exit code is named in the body.

@@ -468,11 +468,20 @@ writer_census:
     # alternative; the DECLARED route for this file is the diff scope, which is minted as D-3512 and held ready in
     # governance/BUG1264_READY_TO_LAND_20261114.md (record + patch + 6 controls, blocked only on the deep reviewer).
     #: LICENSED GROWTH, DECLARED 2026-11-15 (resolves the conflict D-3512's forensic audit found). The pin was
-    #: 152,966 B at HEAD. The WORKTREE is 155,689 (+2,723, 37 lines) and those lines are the `--only-fb-ids`
-    #: scoped-append path that T-418 depends on - a FEATURE, not bloat. `shrink_only` is therefore measured from the
-    #: NEW pin recorded here, not from the old one, and this growth is declared ONCE with its authority named rather
-    #: than absorbed silently: landing the file under D-3512 commits a size the register has already accepted.
-    #: Growing it AGAIN re-opens the question; the direction below is unchanged.
+    #: 152,966 B at HEAD; the WORKTREE is 155,689 B (+2,723 B, 37 inserted lines). MEASURED at the diff rather than
+    #: remembered, those 37 lines are BUG-1465's source-quality HOLD GATE (remedies 1+2, governed by **D-3469**):
+    #: the `pipeline.source_quality` import, the import-time config load behind the `enabled: false` kill switch,
+    #: the 21-line `partition`/`persist` block that decides a row's fate from the measured SOURCE before the
+    #: classify spend, and the two new S4 fields `source_quality` / `source_quality_basis`. A FEATURE, not bloat.
+    #: NOT the `--only-fb-ids` path: that path is already at HEAD (8 call sites), and an earlier draft of this
+    #: comment claimed otherwise - corrected the same day, because a declaration that names the wrong change is
+    #: the BUG-405/D-3034 shape (a reason that outlives the item).
+    #: CONSEQUENCE THE CONSERVATION RAIL MUST CARRY (T-423): this gate creates a SECOND drop population at S4 -
+    #: held rows leave the served checkpoint. Unlike the 1,626 unrouted S2->S4 losses, this one IS routed (held
+    #: rows land in `held_source_quality.jsonl` with a receipt digest), so the rail can require a written route
+    #: for every absent id instead of a declared ceiling. `shrink_only` is measured from the NEW pin recorded
+    #: here, not from the old one, and the growth is declared ONCE with its authority named rather than absorbed
+    #: silently. Growing it AGAIN re-opens the question; the direction below is unchanged.
     - pipeline/stage4_merge.py
   remedy: 'the DIFF SCOPE (D-3512, BUG-1264): a verdict about the change, capped on the diff, with the file-level reading kept as a non-blocking record — held ready with a 6-case control matrix. The SPLIT (T-221''s proven method) remains the alternative; never raise the cap (the dissolution test returns HTTP 400 at the larger size)'
 

@@ -40,6 +40,7 @@ from pipeline.io_guard import load_jsonl
 from pipeline.pipeline_paths import (
     STAGE4_5_CHECKPOINT, STAGE4_CHECKPOINT,
     S4_PT_OUTPUT, S4_PI_OUTPUT, S4_GE_OUTPUT, S4_TI_OUTPUT,
+    S4_CONSERVATION, s2_checkpoint_for,
 )
 from pipeline.schemas import CANONICAL_DOMAINS, CANONICAL_DISCIPLINES
 
@@ -214,15 +215,200 @@ def sweep_sidecars(parent: Path) -> dict:
     return report
 
 
+# ── T-423/BUG-1493: BIDIRECTIONAL CONSERVATION (S4 against the S2 that produced it) ────────────────
+# WHY THIS LIVES HERE AND NOT IN A NEW SCRIPT. MEASURED 2026-11-15: ten S4 records rested on S2 evidence
+# the T-409 repair had WITHDRAWN - every one stamped `classification_status: CLEAN` - and no instrument
+# asked whether an S4 record's source still EXISTS. This file is the default S4->S5 gate (its own
+# docstring says so), so the missing question belongs here; a separate checker would be a second thing
+# someone has to remember to run (BUG-482, "a check nothing runs is a comment").
+#
+# THE TWO DIRECTIONS ARE NOT SYMMETRIC, AND THAT IS THE POINT.
+#   reverse (present downstream, absent upstream) — a hard RED. The record is unsupported by any source.
+#   forward (absent downstream)                   — NOT a hard RED, because the route was never written at
+#     write time (D-3465 makes re-derivation a no-op, so 1,626 S2 ids are archaeological). The honest
+#     form is a DECLARED CEILING the measured count may not exceed: the number prints on every run, it
+#     can only fall as T-418 writes routes, and a NEW drop raises S2-S4 and therefore REDs. Reporting the
+#     forward direction simply GREEN is the exact lie D-3509 names — a gate reporting on a population it
+#     does not govern.
+ROUTE_ID_KEYS = ("source_principle_ids", "principle_ids")
+#: `source_ids` is DELIBERATELY absent: it holds canonical SOURCE hashes (D2376), not FB ids, so letting
+#: it name a route would let a BOOK route a PRINCIPLE. MEASURED 2026-11-15 while writing this check: the
+#: first draft read `source_ids` too and the upstream population came out 9,095 against the true 8,207 —
+#: 888 segment hashes counted as principles, i.e. a population error of exactly the D-3509 kind.
+
+
+def _own_ids(rows: list[dict]) -> set[str]:
+    """The identity a row CARRIES (`fb_id`, else `principle_id`) — the population, never its references.
+
+    Used for the UPSTREAM count. `_identities` is for ROUTE EVIDENCE only: mixing the two inflates the
+    population with every id any row happens to mention, which is how a conservation check reports a
+    number about a set it does not govern.
+    """
+    out: set[str] = set()
+    for r in rows:
+        own = r.get("fb_id") or r.get("principle_id")
+        if isinstance(own, str) and own:
+            out.add(own)
+    return out
+
+
+def _identities(rows: list[dict]) -> set[str]:
+    """Every id a row carries: its own, plus every id it NAMES as a source."""
+    out: set[str] = set()
+    for r in rows:
+        own = r.get("fb_id") or r.get("principle_id")
+        if isinstance(own, str) and own:
+            out.add(own)
+        for key in ROUTE_ID_KEYS:
+            value = r.get(key)
+            if isinstance(value, list):
+                for x in value:
+                    if isinstance(x, str) and x:
+                        out.add(x)
+    return out
+
+
+def route_evidence(ckpt: Path) -> set[str]:
+    """Every id NAMED anywhere beside the checkpoint, EXCLUDING the checkpoint itself.
+
+    THE SET IS DERIVED, NOT DECLARED (BUG-1209): a sidecar that lands tomorrow is route evidence the
+    moment it exists, which an enumerated list could never be. The checkpoint is excluded ON PURPOSE —
+    every S4 record names its own `fb_id` in `source_principle_ids`, so including it would make each row
+    its own alibi and the forward direction would read fully routed while 1,626 sources were missing.
+    """
+    named: set[str] = set()
+    me = ckpt.resolve()
+    for p in sorted(ckpt.parent.glob("*.jsonl")):
+        if p.resolve() == me:
+            continue
+        named |= _identities(load_jsonl(p, context=f"route evidence {p.name}"))
+    return named
+
+
+def conservation(fbs: list[dict], upstream: set[str], routed: set[str],
+                 ceiling: int | None) -> tuple[list[str], dict]:
+    """Bidirectional conservation between S4 and its S2 source. Population first, then the numbers."""
+    s4 = {r.get("fb_id") for r in fbs if isinstance(r.get("fb_id"), str)}
+    reverse = s4 - upstream
+    forward = upstream - s4
+    reverse_unrouted = reverse - routed
+    unrouted = forward - routed
+    pop = {
+        "upstream_distinct": len(upstream),
+        "downstream_distinct": len(s4),
+        "reverse_absent_upstream": len(reverse),
+        "reverse_unrouted": len(reverse_unrouted),
+        "forward_absent_downstream": len(forward),
+        "forward_routed": len(forward & routed),
+        "forward_unrouted": len(unrouted),
+        "forward_ceiling": ceiling,
+    }
+    errs: list[str] = []
+    if reverse_unrouted:
+        errs.append(
+            f"CONSERVATION: {len(reverse_unrouted)} S4 record(s) have NO upstream source and NO route "
+            f"(e.g. {sorted(reverse_unrouted)[:5]}) — an unsupported record may not advance to S5; route "
+            "it out with scripts/purge_s4_orphans.py --authority <the receipt that withdrew the ids>"
+        )
+    if ceiling is None:
+        errs.append(
+            "CONSERVATION UNMEASURED: config/pipeline_config.yaml#stage4.conservation."
+            "forward_unrouted_ceiling is absent — a gate with no ceiling cannot tell DECLARED DEBT from a "
+            "fresh loss (C16: reading as good news)"
+        )
+    elif len(unrouted) > int(ceiling):
+        errs.append(
+            f"CONSERVATION: {len(unrouted)} S2 id(s) are absent downstream with NO route, above the "
+            f"declared ceiling of {int(ceiling)} — a NEW drop must be routed at write time, not absorbed"
+        )
+    return errs, pop
+
+
+def selftest() -> int:
+    """Eight controls proving the conservation check CAN FAIL (a check that cannot fail proves nothing)."""
+    import json
+    import tempfile
+
+    ok = 0
+    faults: list[str] = []
+
+    def check(name: str, cond: bool) -> None:
+        nonlocal ok
+        if cond:
+            ok += 1
+        else:
+            faults.append(name)
+
+    a, b, c = "a" * 64, "b" * 64, "c" * 64
+    s2 = {a, b, c}
+    fbs = [{"fb_id": x} for x in sorted(s2)]
+
+    e, p = conservation(fbs, s2, set(), 0)
+    check("1 a clean pair is GREEN", not e and p["forward_unrouted"] == 0)
+
+    e, p = conservation([{"fb_id": a}, {"fb_id": b}], s2, set(), 0)
+    check("2 a forward loss above a 0 ceiling REDs",
+          len(e) == 1 and p["forward_unrouted"] == 1 and p["reverse_unrouted"] == 0)
+
+    e, p = conservation([{"fb_id": a}, {"fb_id": b}], s2, set(), 3)
+    check("3 a DECLARED ceiling tolerates debt without going green-by-silence",
+          not e and p["forward_unrouted"] == 1 and p["forward_ceiling"] == 3)
+
+    orphan = [{"fb_id": "z" * 64}]
+    e, p = conservation(fbs + orphan, s2, set(), 3)
+    check("4 an upstreamless record REDs",
+          any("NO upstream source" in m for m in e) and p["reverse_unrouted"] == 1)
+
+    e, p = conservation(fbs + orphan, s2, {"z" * 64}, 3)
+    check("5 a ROUTE clears the reverse RED", not e and p["reverse_unrouted"] == 0)
+
+    e, p = conservation(fbs + orphan, s2, {"z" * 64}, None)
+    check("6 an absent ceiling reads UNMEASURED, not clean",
+          any("UNMEASURED" in m for m in e))
+
+    with tempfile.TemporaryDirectory() as td:
+        d = Path(td)
+        ck = d / "checkpoint.jsonl"
+        ck.write_text(json.dumps({"fb_id": "z" * 64, "source_principle_ids": ["z" * 64]}) + "\n",
+                      encoding="utf-8")
+        check("7 the checkpoint is NOT its own route", route_evidence(ck) == set())
+        (d / "held_source_quality.jsonl").write_text(
+            json.dumps({"cluster_id": 1, "principle_ids": ["z" * 64]}) + "\n", encoding="utf-8")
+        check("8 a sibling sidecar IS a route", route_evidence(ck) == {"z" * 64})
+        (d / "books.jsonl").write_text(
+            json.dumps({"fb_id": "w" * 64, "source_ids": ["q" * 64]}) + "\n", encoding="utf-8")
+        check("9 `source_ids` (source hashes) is NOT a route", "q" * 64 not in route_evidence(ck))
+
+    check("10 references are not the population",
+          _own_ids([{"fb_id": a, "source_ids": [b], "source_principle_ids": [c]}]) == {a})
+
+    for f in faults:
+        print(f"❌ control failed: {f}", file=sys.stderr)
+    print(f"{ok}/{ok + len(faults)} conservation controls held")
+    return 0 if not faults else 1
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description="pre-S5 forensic audit (deterministic, fail-closed)")
     ap.add_argument("--checkpoint", type=Path, default=None,
                     help="checkpoint to audit (default: STAGE4_5_CHECKPOINT else STAGE4_CHECKPOINT)")
     ap.add_argument("--json", action="store_true")
+    ap.add_argument("--upstream", type=Path, default=None,
+                    help="S2 checkpoint the conservation check reads (default: derived from the "
+                         "checkpoint's own path via pipeline_paths.s2_checkpoint_for)")
+    ap.add_argument("--conservation-only", action="store_true",
+                    help="run ONLY the bidirectional conservation check and let its result decide the exit "
+                         "code (the rest of the audit still prints). Use this to read conservation without "
+                         "inheriting pre-existing violations from a repaired corpus.")
+    ap.add_argument("--selftest", action="store_true",
+                    help="run the conservation controls and exit (proves the check can FAIL)")
     ap.add_argument("--strict-sidecars", action="store_true",
                     help="escalate body_incomplete empty shells from WARN to FAIL "
                          "(default: WARN — sidecars are gated by commit_non_fb_types:false)")
     args = ap.parse_args()
+
+    if args.selftest:
+        return selftest()
 
     ckpt = args.checkpoint or (STAGE4_5_CHECKPOINT if STAGE4_5_CHECKPOINT.exists() else STAGE4_CHECKPOINT)
     if not ckpt.exists():
@@ -232,6 +418,24 @@ def main() -> int:
 
     fbs = load_jsonl(ckpt, context="pre-S5 forensic audit")
     errs = audit(fbs)
+
+    # ── T-423/BUG-1493: bidirectional conservation (S4 against the S2 that produced it) ──
+    upstream_path = args.upstream or s2_checkpoint_for(ckpt)
+    cons_pop: dict = {}
+    if not upstream_path.exists():
+        cons_errs = [f"CONSERVATION UNMEASURED: upstream S2 checkpoint not found ({upstream_path}) — "
+                     "an absent measurement is not a clean one (D-3511 axiom 2)"]
+    else:
+        cons_errs, cons_pop = conservation(
+            fbs,
+            _own_ids(load_jsonl(upstream_path, context="conservation upstream")),
+            route_evidence(ckpt),
+            S4_CONSERVATION.get("forward_unrouted_ceiling"),
+        )
+    if args.conservation_only:
+        errs = list(cons_errs)     # the rest of the audit still PRINTS; it just does not decide
+    else:
+        errs.extend(cons_errs)
 
     # ── non-principle sidecar sweep (BUG-169/BUG-182 empty-shell visibility) ──
     sidecars = sweep_sidecars(ckpt.parent)
@@ -248,6 +452,16 @@ def main() -> int:
         if rep["flag_body_nonempty"]:
             sidecar_errs.append(f"sidecar {ct}: {rep['flag_body_nonempty']} body_incomplete flag with non-empty body")
 
+    if args.strict_sidecars and total_bi:
+        sidecar_errs.append(f"{total_bi} body_incomplete empty shells (--strict-sidecars)")
+    # CORRECTED 2026-11-15 (T-423): these were appended AFTER the violation block printed, so a sidecar
+    # fault changed the exit code and the "N violation(s)" count but NEVER APPEARED in the report — a
+    # silent failure of the audit's own reporting (C16). They are folded into `errs` before printing.
+    # `--conservation-only` is the one exception, because its declared contract is that the CONSERVATION
+    # result decides the exit code: the sidecar faults still print below, they just do not decide here.
+    if not args.conservation_only:
+        errs.extend(sidecar_errs)
+
     print("=" * 60)
     print("🔬 PRE-S5 FORENSIC AUDIT (deterministic)")
     print(f"   checkpoint: {ckpt}")
@@ -259,6 +473,18 @@ def main() -> int:
     else:
         print("   ✅ completeness / uniqueness / ontology / stamps / raw-preserve")
         print("   ✅ provenance / drift — all PASS")
+    print("-" * 60)
+    print("   🧭 CONSERVATION (bidirectional, population before number — D-3509)")
+    if cons_pop:
+        print(f"      upstream S2 distinct        : {cons_pop['upstream_distinct']}")
+        print(f"      downstream S4 distinct      : {cons_pop['downstream_distinct']}")
+        print(f"      S4 - S2 (unsupported)       : {cons_pop['reverse_absent_upstream']}"
+              f"  (unrouted {cons_pop['reverse_unrouted']})")
+        print(f"      S2 - S4 (absent downstream) : {cons_pop['forward_absent_downstream']}"
+              f"  (routed {cons_pop['forward_routed']}, unrouted {cons_pop['forward_unrouted']},"
+              f" ceiling {cons_pop['forward_ceiling']})")
+    else:
+        print("      · UNMEASURED — no upstream checkpoint resolved")
     print("-" * 60)
     print("   📦 NON-PRINCIPLE SIDECAR SWEEP (empty-shell / ontology)")
     for ct, rep in sorted(sidecars.items()):
@@ -275,17 +501,12 @@ def main() -> int:
             print(f"           ↳ … and {rep['body_incomplete'] - 6} more")
     print("=" * 60)
 
-    if args.strict_sidecars and total_bi:
-        sidecar_errs.append(f"{total_bi} body_incomplete empty shells (--strict-sidecars)")
-    if sidecar_errs:
-        for e in sidecar_errs:
-            errs.append(e)
-
     if args.json:
         import json
         print(json.dumps({"checkpoint": str(ckpt), "total": len(fbs),
                           "violations": errs, "pass": not errs,
                           "sidecars": sidecars,
+                          "conservation": cons_pop,
                           "body_incomplete_total": total_bi}))
 
     if errs:

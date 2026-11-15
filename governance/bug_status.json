@@ -2,9 +2,9 @@
   "schema_version": "1.2",
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
-  "total_ids": 1337,
-  "open_n": 352,
-  "closed_n": 983,
+  "total_ids": 1339,
+  "open_n": 353,
+  "closed_n": 984,
   "held_n": 2,
   "c15_threshold": 5,
   "c15_must_append_to_handoffs": true,
@@ -3681,10 +3681,15 @@
     {
       "id": "BUG-1493",
       "title": "(HIGH, DISCOVERED 2026-11-15) \u2014 10 S4 RECORDS SURVIVE THE S2 SOURCE THAT T-409 WITHDREW, ALL STAMPED `CLEAN`; AND THE ROUTE FIELD WAS NEVER",
-      "events": 1,
+      "events": 2,
       "artifacts": [
+        "checkpoint.jsonl",
         "checkpoint.repair_T409_20261115_150202.json",
-        "pipeline/safe_delete.py"
+        "held_source_quality.jsonl",
+        "pipeline/safe_delete.py",
+        "scripts/audit_s4_final.py",
+        "scripts/purge_s4_orphans.py",
+        "withdrawn_upstream_source.jsonl"
       ]
     },
     {
@@ -3693,6 +3698,14 @@
       "events": 1,
       "artifacts": [
         "check_repo_integrity.py"
+      ]
+    },
+    {
+      "id": "BUG-1497",
+      "title": "(MED, OPEN 2026-11-15) \u2014 THE PRE-S5 AUDIT DEMANDS A SINGLE `pipeline_commit` AND `manifest_hash`, WHICH NO RESUMED OR REPAIRED RUN CAN EVER",
+      "events": 1,
+      "artifacts": [
+        "scripts/audit_s4_final.py"
       ]
     }
   ],
@@ -4679,7 +4692,8 @@
     "BUG-1483",
     "BUG-1484",
     "BUG-1488",
-    "BUG-1490"
+    "BUG-1490",
+    "BUG-1496"
   ],
   "held": [
     {

@@ -39925,3 +39925,51 @@ decisions:
     Every live pointer was corrected in the same commit; three frozen historical records were left alone because they were true when written; and D-3509''s minted prose still carries one stale D-3469 reference
     and one stale related edge, which an append-only registry cannot repair - this record declares that pointer so nobody trusts it. WHAT THIS DOES NOT DO. It does not license re-drawing a REJECT (BUG-1199/D-3323
     unchanged), it does not touch the draw policy, it raises no cap, and it opens no fourth door: a diff past its cap is refused with the split route named, exactly as before.'
+- id: D-3513
+  date: 2026-11-15
+  state: ACTIVE
+  category: A STAGE'S OUTPUT POPULATION IS EVERY ARTIFACT IT WRITES, NOT THE FILE THAT HAPPENS TO BE CALLED THE CHECKPOINT - AND CONSERVATION IS BIDIRECTIONAL WITH A CEILING THAT MAY ONLY DECREASE
+  title: Conservation is measured over every artifact a stage writes and enforced in BOTH directions - an id downstream with no upstream source is a hard RED, an id absent downstream needs a route or a
+    declared ceiling that may only decrease
+  bugs:
+  - BUG-1493
+  - BUG-1496
+  tasks:
+  - T-423
+  - T-424
+  related:
+  - D-3509
+  - D-3465
+  - D-2630
+  - D-3511
+  - BUG-482
+  - BUG-1491
+  - BUG-1465
+  - BUG-1209
+  - D-2938
+  - BUG-712
+  files:
+  - scripts/audit_s4_final.py
+  - scripts/purge_s4_orphans.py
+  - pipeline/pipeline_paths.py
+  - config/pipeline_config.yaml
+  decision: 'THE MEASUREMENT THAT PRODUCED THIS RECORD. On 2026-11-15 the pipeline''s own S2-to-S4 arithmetic read: S2 8,207 distinct fb_id, S4 6,591, therefore 1,626 ids were "absent downstream" and BUG-1493
+    concluded "the route field was never written, so they are not recoverable after the fact". The conservation rail written to discharge that bug returned a different answer on its FIRST run, with route
+    evidence derived from every .jsonl beside the checkpoint rather than from any list a person wrote (D-3509): 1,619 of the 1,626 are records S4 DID emit, into the non-principle sidecars (process_templates
+    817, quarantined 374, growth_edges 212, process_instances 157, tool_instructions 59); 3 more are held rows named in held_source_quality.jsonl; 4 are absent from every artifact. 1,619 + 3 + 4 = 1,626.
+    THE CLAIM WAS WRONG BY ~400x BECAUSE ITS POPULATION WAS THE PRINCIPLE CHECKPOINT WHILE ITS SUBJECT WAS S4''s OUTPUT - and the same file that was making the claim says in its own docstring that the sidecars
+    "ARE S4 output and must be swept here". THE ROUTE DID EXIST AT WRITE TIME. It is the content_type routing decision: a non-principle row lands in the sidecar its type names. What was missing was never
+    a field. It was a READER. THE RULE. (1) A stage''s output population is EVERY artifact the stage writes, and a conservation claim must name the population it measured before it states a number (D-3509,
+    instance #4; BUG-1209 is the same class - an enumerated list goes stale, so the route set is DERIVED by globbing the checkpoint''s siblings, which means a sidecar that lands tomorrow is route evidence
+    the moment it exists). (2) CONSERVATION IS BIDIRECTIONAL AND THE DIRECTIONS ARE NOT SYMMETRIC: an S4 record whose id is absent upstream is UNSUPPORTED and is a hard RED, because nothing may advance
+    to S5 on evidence that was withdrawn; an S2 id absent downstream is DECLARED DEBT governed by a ceiling, because the 4 cannot be reconstructed post hoc and a hard RED there would deadlock the corpus
+    forever. (3) THE CEILING MAY ONLY DECREASE and is anchored to the MEASURED POPULATION AT DECLARATION, never to a fitted number (D-3295): it began at 1,626 on a wrong belief, was corrected to 4 by the
+    first measurement, and a NEW loss raises S2-S4 and therefore REDs the gate - which is the only reason anchoring to the population beats anchoring to today''s surplus. (4) A ROUTE IS WRITTEN, NEVER A
+    DELETE (R-D410/D-2630): scripts/purge_s4_orphans.py moves each withdrawn record verbatim into withdrawn_upstream_source.jsonl with reason/authority/date/by, preserves the pre-image, refuses any orphan
+    its authority receipt does not name (an unexplained orphan is a write-time LOSS and routing it would launder it), and re-mints all three assertion sidecars with count_before_withdrawal and withdrawn_n
+    so 6,581 + 10 = 6,591 stays reconstructible - a receipt that forgets the act before it is the BUG-405 shape. (5) A GATE''S OWN REPORTING MUST NOT BE SILENT: BUG-1496 records that audit_s4_final.py changed
+    its exit code and its "N violation(s)" count while printing NEITHER, so a red gate displayed "all PASS" above its own failure; every fault that decides an exit code is now named in the body. WHAT THIS
+    DOES NOT CLAIM. It does not repair the corruption that made the T-409 withdrawal necessary, so BUG-1493 stays OPEN on its remedy limb; it does not explain the 4 unaccounted ids (T-424 owns them and
+    the ceiling goes to 0 only when they are routed or receipted); and it does not make the pre-S5 gate green on the frozen corpus, which carries 7 pre-existing violations this record neither caused nor
+    hides - 490 canonical-set labels (69 discipline, 421 domains), 231 sidecar wrong-content-type routings (the documented D-2938/BUG-712 residue), and 2 stamp multi-valuations now filed as BUG-1497 because
+    no resumed or repaired checkpoint can satisfy a single-valued pipeline_commit and the assertion therefore needs a receipt-per-value, not a deletion.'

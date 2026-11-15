@@ -11,7 +11,7 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1613 decisions (census stamp 371472e0cd19365a, 2026-11-15) · 1345 bugs (356 open / 987 closed / 2 held; highest OPEN = BUG-1503) · 115 open tasks (MUST 34 / SHOULD 75 / WORTH 6; OWNER-moved 2, pipeline-moved 113; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1613 decisions (census stamp 371472e0cd19365a, 2026-11-15) · 1345 bugs (356 open / 987 closed / 2 held; highest OPEN = BUG-1503) · 114 open tasks (MUST 34 / SHOULD 74 / WORTH 6; OWNER-moved 2, pipeline-moved 112; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1613 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 876 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 25 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1613, D-2987/BUG-765)
 >
@@ -24,7 +24,7 @@
 > | T-417 | 🔴 MUST | RUN LANE-A AS DECLARED WAVES - 237 repo-text bugs, 15 at a time, each wave closed only by a rail run the condu | (1) A wave is 15 rows or fewer, declared before it starts, and every r |
 > | T-422 | 🟠 SHOULD | RUN ONE BOUNDED CALL-TIME OBSERVATION EXPERIMENT - SAFEAGENTS IN LOG-ONLY MODE, ADOPTION CRITERION FIXED BEFOR | (1) The owner fixes the adoption criterion and the session count BEFOR |
 >
-> **PIPELINE LANE (113) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
+> **PIPELINE LANE (112) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
 >
 > | id | pri | state | task | evidence |
 > |---|---|---|---|---|
@@ -41,7 +41,7 @@
 > | T-375 | 🔴 MUST | 🔴 open | THE CORPUS PASS, SIZED IN BYTES - 1,096 distinct library works are converted by nothing on this host, and the  | MEASURED 2026-11-11 by the FIRST live run of scripts/measure_corpus_identity.py: library 1 |
 > | T-376 | 🔴 MUST | 🔴 open | STOP THE BLEED AT THE WRITER - the write_guard must not copy a pre-state whose bytes git already holds, becaus | MEASURED 2026-11-11, by the rotation's own receipts: `governance/evidence/reclaim_audit_20 |
 >
-> _the face is a VIEW: 12 of 113 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 112 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 >
 > **STANDING RULES — in effect, never close (1):**
 >

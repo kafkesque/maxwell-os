@@ -5936,7 +5936,15 @@ tasks:
   - T-426
   - T-353
   source: D-3510 + the 2026-11-15 refusals (T-421 amend, T-426 mover, T-427 count), 2026-11-15
-  state: open
+  state: done
+  closed: '2026-11-15'
+  closure_evidence: 'DELIVERED 2026-11-15 as scripts/task_register.py#describe_docs + #bytes_stable, wired into the ONE dispatch that --close, --add, --reclass and --amend all pass through. THE PREMISE
+    WAS PARTLY STALE AND THE ROW IS CLOSED WITH THAT RECORDED: the three mutating routes DID already refuse without --apply and print the reason (measured 2026-11-15), so ''each can only refuse at the write''
+    was wrong; what was missing is the CONTENT of the change and the PROOF that a preview never wrote. The plan now prints the cells that would move (''T-426: closed None -> 2026-11-15; state open -> done''),
+    prints an ADD as the NEW row, prints an explicit line when a route planned no change, reports a row that would VANISH as a FAULT (no route removes a row), and then compares the register''s BYTES to
+    a pre-image read before any route ran - a preview that moved the register is refused exactly like a refused --close. Attribution route for the stale criterion is T-426''s own shape (a clean title cannot
+    be amended in place, the register refuses it), applied by hand here. Controls 47/47 (5 new: close-described, add-described, no-change, vanished-row, byte-stability both directions).'
+  closed_by: pipeline
 - id: T-429
   priority: SHOULD
   mover: pipeline

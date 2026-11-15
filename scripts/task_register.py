@@ -503,6 +503,60 @@ def add_row(doc: dict, record: dict, date: str, declared: dict) -> tuple[dict, l
     return new_doc, out
 
 
+def describe_docs(pre: dict, post: dict) -> list[str]:
+    """WHAT a planned write would move, cell by cell - the preview a row COUNT cannot give (T-428).
+
+    A plan that says "N rows would be written" answers a question nobody asked: the operator already knows they
+    invoked the writer, and what they cannot see is WHICH CELLS the route decided to move. The route's own fault
+    checks are previewable without --apply (measured 2026-11-15: `--close`, `--amend` and `--reclass` all refuse and
+    print the reason before any write), so what was missing was the CONTENT of the change - and a preview that shows
+    only a count invites exactly the failure the register exists to prevent: an operator reading "plan" as "as I
+    intended".
+
+    Reads the two documents and nothing else, so it can never describe a change the route did not plan.
+
+    Args:
+        pre: the register as loaded, before the route ran.
+        post: the document the route returned.
+
+    Returns:
+        One line per changed cell and one per appended row; empty when the route planned no change at all.
+    """
+    wanted: list[str] = []
+    pre_rows = {str(r.get(ID_KEY)): r for r in rows(pre)}
+    post_rows = {str(r.get(ID_KEY)): r for r in rows(post)}
+    for tid, post_row in post_rows.items():
+        pre_row = pre_rows.get(tid)
+        if pre_row is None:
+            wanted.append(tid + ": NEW row (" + ", ".join(
+                str(post_row.get(cell)) for cell in ("priority", "mover", STATE_KEY) if post_row.get(cell)
+            ) + ")")
+            continue
+        moved = [cell for cell in sorted(post_row) if pre_row.get(cell) != post_row.get(cell)]
+        if moved:
+            wanted.append(tid + ": " + "; ".join(
+                cell + " " + repr(pre_row.get(cell)) + " -> " + repr(post_row.get(cell)) for cell in moved
+            ))
+    for tid in pre_rows:
+        if tid not in post_rows:
+            wanted.append(tid + ": WOULD BE REMOVED - no route in this writer removes a row, so this is a FAULT")
+    return wanted
+
+
+def bytes_stable(path: Path, before: bytes) -> bool:
+    """Whether `path`'s bytes are still exactly `before` - the proof a PREVIEW never wrote (D-3510/T-428).
+
+    A validator or planner that writes is a SILENT WRITER, and it is the worst kind: it runs at the moment the author
+    believes they are only asking a question. `--validate` carries this proof for a birth record; the three mutating
+    routes carry it here, because "nothing changed without --apply" is a claim about the code path and a byte
+    comparison is EVIDENCE about the file.
+    """
+    try:
+        return path.read_bytes() == before
+    except OSError:
+        return False
+
+
 def next_free_task_id(doc: dict) -> str:
     """The NEXT FREE task id: one past the highest live T-<n>. The id space is EXTENDED, never sampled.
 
@@ -1063,6 +1117,42 @@ def selftest() -> int:
                 next_free_task_id({ROWS_KEY: [{"id": "T-1"}, {"id": "T-7"}], UPDATED_KEY: "2026-01-01"}),
                 "T-8",
             ),
+            #: T-428: the three mutating routes PREVIEWED a row COUNT, which answers a question nobody asked. These
+            #: controls assert what a preview must now say: the CELLS that would move, the row that would be added,
+            #: nothing when nothing moves, and a loud line when a route would delete a row no route may delete.
+            (
+                "PREVIEW: a CLOSE is described by the cells it moves, not by a row count (T-428)",
+                describe_docs(
+                    {ROWS_KEY: [{"id": "T-1", "state": "open", "priority": "MUST"}]},
+                    {ROWS_KEY: [{"id": "T-1", "state": "done", "priority": "MUST", "closed": "2026-11-15"}]},
+                ),
+                ["T-1: closed None -> '2026-11-15'; state 'open' -> 'done'"],
+            ),
+            (
+                "PREVIEW: an ADD is described as the NEW row it would append",
+                describe_docs({ROWS_KEY: []}, {ROWS_KEY: [{"id": "T-2", "priority": "SHOULD",
+                                                            "mover": "pipeline", "state": "open"}]}),
+                ["T-2: NEW row (SHOULD, pipeline, open)"],
+            ),
+            (
+                "PREVIEW: two IDENTICAL documents describe NO change (a plan cannot invent one)",
+                describe_docs({ROWS_KEY: [{"id": "T-1", "state": "open"}]},
+                              {ROWS_KEY: [{"id": "T-1", "state": "open"}]}),
+                [],
+            ),
+            (
+                "PREVIEW: a row present before and ABSENT after is reported as a FAULT, never as a quiet removal",
+                bool(describe_docs({ROWS_KEY: [{"id": "T-1", "state": "open"}]}, {ROWS_KEY: []})),
+                True,
+            ),
+            (
+                "PROOF: an untouched file is byte-stable, and a written one is NOT (both directions)",
+                (
+                    bytes_stable(REGISTER, REGISTER.read_bytes()),
+                    bytes_stable(REGISTER, REGISTER.read_bytes() + b"x"),
+                ),
+                (True, False),
+            ),
         ]
     )
     failed = [name for name, got, want in controls if got != want]
@@ -1101,6 +1191,11 @@ def main(argv: list[str]) -> int:
     if args.check or not (args.close or args.add or args.reclass or args.amend):
         return check()
     date = args.date or today()
+    #: T-428: the PRE-IMAGE is read once, before any route runs, and its BYTES are kept. The plan is described
+    #: against this document and the file is compared against these bytes afterwards, so a preview cannot write and a
+    #: plan cannot describe a change it did not make.
+    pre_doc: dict = load()
+    pre_bytes: bytes = REGISTER.read_bytes()
     if args.reclass:
         if not (args.set and "=" in args.set and args.because):
             print(
@@ -1110,7 +1205,7 @@ def main(argv: list[str]) -> int:
             return 1
         cell, _, value = args.set.partition("=")
         doc, bad = reclass_row(
-            load(), args.reclass, cell.strip(), value.strip(), args.because, date
+            pre_doc, args.reclass, cell.strip(), value.strip(), args.because, date
         )
     elif args.amend:
         if not (args.set and "=" in args.set and args.because):
@@ -1121,7 +1216,7 @@ def main(argv: list[str]) -> int:
             return 1
         cell, _, value = args.set.partition("=")
         doc, bad = amend_row(
-            load(), args.amend, cell.strip(), value.strip(), args.because, date, declared_hygiene()
+            pre_doc, args.amend, cell.strip(), value.strip(), args.because, date, declared_hygiene()
         )
     elif args.close:
         if not args.evidence:
@@ -1129,12 +1224,12 @@ def main(argv: list[str]) -> int:
                 "FAIL-CLOSED (C16): --close requires --evidence - a closure with no why is a state with no cause"
             )
             return 1
-        doc, bad = close_row(load(), args.close, args.evidence, args.by, date)
+        doc, bad = close_row(pre_doc, args.close, args.evidence, args.by, date)
     else:
         record = _read_record(args.add)
         if record is None:
             return 1
-        doc, bad = add_row(load(), record, date, declared_hygiene())
+        doc, bad = add_row(pre_doc, record, date, declared_hygiene())
     if bad:
         for fault in bad:
             print("  !! " + fault)
@@ -1147,11 +1242,21 @@ def main(argv: list[str]) -> int:
         print("REFUSED: the document would not be structurally legal (C16)")
         return 1
     if not args.apply:
-        print(
-            "plan: "
-            + str(len(rows(doc)))
-            + " row(s) would be written; nothing changed without --apply"
-        )
+        #: T-428: the plan names the CELLS, and the preview is PROVED not to have written. The count stays on the
+        #: first line because it is the number the write will report, and the proof follows because "nothing changed
+        #: without --apply" is a claim about the code path, not a reading of the file.
+        change: list[str] = describe_docs(pre_doc, doc)
+        print("plan: " + str(len(rows(doc))) + " row(s) would be written; nothing changed without --apply")
+        for line in change or ["(the route planned NO change - it was admitted, and moved nothing)"]:
+            print("  would move  " + line)
+        if not bytes_stable(REGISTER, pre_bytes):
+            print(
+                "FAIL-CLOSED (C16/T-428): the register's BYTES MOVED during a PREVIEW - a planner that writes is a"
+                " silent writer, and this preview is refused exactly like a refused --close"
+            )
+            return 1
+        print("  proof       " + REGISTER.name + " is byte-identical to its pre-image (" + str(len(pre_bytes))
+              + " bytes) - the preview wrote nothing")
         return 0
     write(doc)
     print(

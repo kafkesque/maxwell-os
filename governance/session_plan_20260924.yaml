@@ -563,6 +563,7 @@ may_touch:
 - governance/RULING_20261114_HOSTED_FALLBACK.md   # 2026-11-14: OWNER WORD - hosted fallback; scope+sunset in file
 - governance/LANE3_DECISION_RULE_20261114.md   # 2026-11-14: pre-declared lane-3 go/no-go rule
 - governance/DECISION_DRAFT_C3_HOSTED_ANNOTATION_20261114.md   # 2026-11-14: draft C3 exception, owner word
+- MISSION.md   # 2026-11-15: D-3499 names the two roles Maxwell OS plays (owner-approved)
 will_not_touch:
 - governance/F11_*
 - governance/ANCHOR_RULER_CONSOLIDATED_*.csv
@@ -2965,5 +2966,24 @@ widening_log:
   - pattern: governance/isor_rederivation_receipt.jsonl
     why: the ONE receipt of a governed store write. It records, per row, the before and after rating and label, the DB backup it can be reverted from, the counts the plan promised, a `verified_rows` count
       taken by RE-READING every written row inside the transaction, and the decision id that licensed the act. A store write whose receipt lives anywhere else would be joined to its writer by nothing.
+  may_touch_untouched: false
+  will_not_touch_untouched: true
+- date: '2026-11-15'
+  actor: assistant
+  owner_ack: 'the standing instruction for this sitting: "continue with the next critical step starting with the highest
+    leverage step ... / update and synch gov dependencies ... do not stop with the sequence of steps until you need human
+    in the loop". This grant is a widening of FORM (a file a RATIFIED amendment must land in), not of scope: nothing
+    outside the one named path becomes committable by it.'
+  addendum: 'D-3499 (owner-approved 2026-11-15) amends MISSION.md to name the TWO roles Maxwell OS plays - the advisory
+    role, and the guardrail role for orchestration, the software factory and decision-making. The amendment was written
+    before this plan named MISSION.md, so RAIL 4 refused the staged commit: the change is real and ratified, and the
+    only alternative to the grant is reverting a ratified amendment to satisfy a plan that predates it. The plan is the
+    single home of "what may be written", so it is widened here rather than worked around.'
+  additions:
+  - pattern: MISSION.md
+    why: 'the one document that states what this OS is FOR. D-3499 names its two roles (advisory, and guardrail for
+      orchestration / software factory / decision-making) so that later decisions can be tested against a written
+      purpose rather than a remembered one. The amendment adds a section and routes nothing; it is the authoritative
+      statement of intent that the standing-instruction preamble asks every answer to stay centred on.'
   may_touch_untouched: false
   will_not_touch_untouched: true

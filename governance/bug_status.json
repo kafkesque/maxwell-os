@@ -2,8 +2,8 @@
   "schema_version": "1.2",
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
-  "total_ids": 1340,
-  "open_n": 354,
+  "total_ids": 1341,
+  "open_n": 355,
   "closed_n": 984,
   "held_n": 2,
   "c15_threshold": 5,
@@ -3721,6 +3721,14 @@
         "stage4_merge.py",
         "stage6_commit.py",
         "tests/test_non_fb_commit.py"
+      ]
+    },
+    {
+      "id": "BUG-1499",
+      "title": "(MED, DISCOVERED 2026-11-15) \u2014 `source_principle_ids` IS A ONE-ELEMENT SELF-REFERENCE ON 100% OF S4 ROWS, SO THE PRE-S5 PROVENANCE CHECK IS",
+      "events": 1,
+      "artifacts": [
+        "scripts/audit_s4_final.py"
       ]
     }
   ],

@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1609 decisions (census stamp 598fadcedbdceaf8, 2026-11-15) · 1340 bugs (354 open / 984 closed / 2 held; highest OPEN = BUG-1498) · 112 open tasks (MUST 35 / SHOULD 71 / WORTH 6; OWNER-moved 2, pipeline-moved 110; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1609 decisions (census stamp 598fadcedbdceaf8, 2026-11-15) · 1341 bugs (355 open / 984 closed / 2 held; highest OPEN = BUG-1499) · 112 open tasks (MUST 35 / SHOULD 71 / WORTH 6; OWNER-moved 2, pipeline-moved 110; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1609 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 872 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 25 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1609, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 354 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 97 · 🟨 MED 192 · 🟩 LOW 50 · UNLABELLED 0 (BUG-757) of 354 open.
+> Open BUGS by severity (population = the census's 355 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 97 · 🟨 MED 193 · 🟩 LOW 50 · UNLABELLED 0 (BUG-757) of 355 open.
 >
 > **OWNER LANE (2) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -46496,5 +46496,41 @@ entry of the same shape `stage4_merge.py` has, and then D-3512's clause C (`comm
 **NOT CLAIMED:** that the reviewer's second concern about conditional write paths is false (it was not tested); that the
 file is safe (three abstentions are not a judgement either way); or that T-420 is done — it is reverted and its premise
 is corrected by this record.
+
+---
+
+## BUG-1499 (MED, DISCOVERED 2026-11-15) — `source_principle_ids` IS A ONE-ELEMENT SELF-REFERENCE ON 100% OF S4 ROWS, SO THE PRE-S5 PROVENANCE CHECK IS A TAUTOLOGY AND 1,393 CONVERGENT FBs RECORD NO SECOND SOURCE
+
+**MEASURED, while diagnosing the 4 unaccounted ids for T-424 (derived from the artifacts, D-3509):**
+
+| fact | measured |
+|---|---|
+| S4 rows whose `source_principle_ids` has length > 1 | **0 of 6,581** |
+| distinct ids NAMED across every surviving row's `source_principle_ids` | **6,581** |
+| S4 rows whose own `fb_id` is the single element of that list | **6,591 of 6,591** (pre-withdrawal read) |
+| S4 rows asserting `is_convergent: true` | **1,393** — and **0** of them name a second source |
+| S2 rows carrying a `cluster_id` | **5 of 8,212** |
+
+**WHAT THIS MEANS.** `source_principle_ids` is a REQUIRED field and it is never EMPTY — so
+`scripts/audit_s4_final.py`'s `provenance` check ("`source_clusters` / `source_segments` / `source_principle_ids`
+non-empty") passes on every row **because each row names ITSELF**. The check cannot fail, therefore it certifies
+nothing, therefore a lost, folded or merged source is invisible to it — which is precisely why the 4 ids T-424 is
+chasing cannot be diagnosed from the checkpoint: the field that would carry a fold or a drop reason contains only the
+row's own id. **1,393 rows assert CONVERGENCE while recording none of the things that converged** — an ontological
+claim whose inputs are unrecorded is unverifiable, and this is the same root as the 1,626 question: the pipeline writes
+IDENTITY where it should write LINEAGE.
+
+**WHY THE AUDIT DID NOT CATCH IT.** Non-emptiness is a weak predicate that a self-reference satisfies exactly. The
+check is a valid shape assertion and a useless provenance assertion; it should assert the relation
+(`fb_id ∈ source_principle_ids` for a non-convergent row, and `len(source_principle_ids) > 1` for a convergent one),
+which today would fail 1,393 rows and pass 5,188.
+
+**REMEDY (not built, and NOT a field rename).** (1) At S4, a convergent row must record every input principle id it
+merged, and a row that fails must record the reason it did not become an FB — that is T-418's write-time route, now
+located precisely at the merge step rather than at the "a field is missing" level the original filing assumed.
+(2) Only then may the audit's provenance block be tightened to the relation, because a check that would fail 1,393 rows
+on today's frozen corpus must arrive WITH the repair, not before it.
+**NOT CLAIMED:** that `source_ids` (canonical source hashes) is wrong — it is a different axis and it is populated;
+and that convergence is fabricated — only that its INPUTS are unrecorded.
 
 ---

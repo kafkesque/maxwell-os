@@ -103,3 +103,8 @@
 {"at": "2026-11-10T16:40:20", "final_ceiling_gb": 51.1, "resident_gb": 37.4, "loaded_count": 3, "quiet": true, "measuring": false, "loading": [], "moving": false}
 {"at": "2026-11-10T17:51:49", "final_ceiling_gb": 58.1, "resident_gb": 27.6, "loaded_count": 3, "quiet": true, "measuring": false, "loading": [], "moving": false}
 {"at": "2026-11-10T17:52:09", "final_ceiling_gb": 58.1, "resident_gb": 27.6, "loaded_count": 3, "quiet": true, "measuring": false, "loading": [], "moving": false}
+{"at": "2026-11-15T22:37:09", "final_ceiling_gb": 49.2, "resident_gb": 15.8, "loaded_count": 2, "quiet": true, "measuring": false, "loading": [], "moving": false}
+{"at": "2026-11-15T22:37:30", "final_ceiling_gb": 49.3, "resident_gb": 15.8, "loaded_count": 2, "quiet": true, "measuring": false, "loading": [], "moving": false}
+{"at": "2026-11-15T22:42:39", "final_ceiling_gb": 49.0, "resident_gb": 28.8, "loaded_count": 4, "quiet": true, "measuring": false, "loading": [], "moving": false}
+{"at": "2026-11-15T22:47:41", "final_ceiling_gb": 52.0, "resident_gb": 40.7, "loaded_count": 5, "quiet": true, "measuring": false, "loading": [], "moving": false}
+{"at": "2026-11-15T22:52:38", "final_ceiling_gb": 53.6, "resident_gb": 28.8, "loaded_count": 4, "quiet": true, "measuring": false, "loading": [], "moving": false}

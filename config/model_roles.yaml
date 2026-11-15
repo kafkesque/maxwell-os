@@ -7,26 +7,19 @@
     "wired_limit_gb": 0.0,
     "bf16_native": false,
     "os": "macOS-27.0.1-arm64-arm-64bit-Mach-O",
-    "engine_version": "0.7.3",
-    "disk_free_gb": 201.2
+    "engine_version": "0.8.0rc1",
+    "disk_free_gb": 171.3
   },
   "roles": {
     "brain": {
-      "model": "Qwen3.6-35B-A3B-oQ4e-mtp",
-      "objective": "turn_seconds",
-      "rank_prompt_tokens": 26214,
-      "value": 99.034,
-      "source": "MEASURED",
-      "n_readings": 3,
-      "gate": null,
-      "served_ctx": 262144,
-      "status": "PROVISIONAL",
-      "evidence": "governance/calibration_receipts.jsonl"
+      "model": null,
+      "source": "UNCALIBRATED",
+      "why": "no MEASURED receipt on this hardware+engine passes the gates; run the calibration for a candidate before assigning this role"
     },
     "review": {
       "model": "gpt-oss-20b-MXFP4-Q8",
       "objective": "seconds_per_item",
-      "value": 0.33,
+      "value": 0.368,
       "source": "MEASURED",
       "n_readings": 3,
       "gate": true,
@@ -37,7 +30,7 @@
     "code": {
       "model": "Qwen3-Coder-30B-A3B-Instruct-MLX-4bit",
       "objective": "decode_tps",
-      "value": 43.28,
+      "value": 46.81,
       "source": "MEASURED",
       "n_readings": 3,
       "gate": null,
@@ -48,7 +41,7 @@
     "plan": {
       "model": "Qwen3.6-35B-A3B-oQ4e-mtp",
       "objective": "decode_tps",
-      "value": 55.2,
+      "value": 54.32,
       "source": "MEASURED",
       "n_readings": 3,
       "gate": true,
@@ -59,7 +52,7 @@
     "analyze": {
       "model": "Qwen3.6-35B-A3B-oQ4e-mtp",
       "objective": "prefill_tps",
-      "value": 332.47,
+      "value": 365.35,
       "source": "MEASURED",
       "n_readings": 3,
       "gate": true,
@@ -80,7 +73,7 @@
     "classify": {
       "model": "MiniCPM5-2B-MLX",
       "objective": "decode_tps",
-      "value": 86.29,
+      "value": 87.17,
       "source": "MEASURED",
       "n_readings": 3,
       "gate": null,

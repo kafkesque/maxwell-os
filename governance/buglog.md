@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1618 decisions (census stamp 0fb3a125ed4ccfdb, 2026-11-15) · 1348 bugs (355 open / 991 closed / 2 held; highest OPEN = BUG-1499) · 122 open tasks (MUST 38 / SHOULD 78 / WORTH 6; OWNER-moved 1, pipeline-moved 121; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1618 decisions (census stamp 0fb3a125ed4ccfdb, 2026-11-15) · 1349 bugs (356 open / 991 closed / 2 held; highest OPEN = BUG-1507) · 122 open tasks (MUST 38 / SHOULD 78 / WORTH 6; OWNER-moved 1, pipeline-moved 121; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1618 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 881 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 25 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1618, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 355 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 97 · 🟨 MED 193 · 🟩 LOW 50 · UNLABELLED 0 (BUG-757) of 355 open.
+> Open BUGS by severity (population = the census's 356 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 97 · 🟨 MED 194 · 🟩 LOW 50 · UNLABELLED 0 (BUG-757) of 356 open.
 >
 > **OWNER LANE (1) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -47092,3 +47092,33 @@ inflow check is declared in the rail (`INFLOW_RESIDUAL`): it cannot ask whether 
 is POSSIBLE, the declaration is POSSIBLE, the laundering is IMPOSSIBLE, an off-vocabulary reason is IMPOSSIBLE);
 `check_task_decidability.py --selftest` 14 controls including the seven inflow arms; the live `--staged` reading on
 a clean tree is quiet (259 staged vs 259 at HEAD, 0 NEW, 0 faults).
+## BUG-1507 (MED, OPEN 2026-11-15) — THE OBSERVATION IS RECORDED ONLY WHEN IT IS FLATTERING: A RED RUN WRITES NOTHING, SO THE ONE INTERVAL THE SHRINK-ONLY MECHANISM CANNOT SEE IS THE ONE WHERE THE DEBT GREW
+
+**Found while closing BUG-1506, by reading the reader, and DEFERRED AT THE TIME — which is itself the answer to why this
+entry is late (see the last paragraph).**
+
+`scripts/check_task_decidability.py#main` returns 1 at `if verdict:` **before** it writes
+`temp/decidability_last.json`. The state file therefore records the last **COMPLIANT** reading, never the last
+**OBSERVED** one, and `ceiling_fault(ceiling, undecidable, previous)` compares a ceiling against that stale number.
+
+**MEASURED consequence.** The debt went 61 (2026-11-12, green, recorded) -> 94 (2026-11-15, red, unrecorded). The
+mechanism whose whole purpose is "the ceiling may only fall" has **no witness for the interval in which it rose**: the
+32 rows that entered through the editor left the state file at 61 and the next green run would have compared a
+ceiling of 61 against 61 as if nothing had happened. The number that matters — *how fast is the debt growing* — is
+exactly the number the file cannot hold.
+
+**Why this is the same defect as BUG-1505, one layer down.** D-3520 clause 2: two meanings may not share one return.
+Here "this run satisfies the ceiling" and "this run measured the debt" share one condition, and the second meaning is
+discarded whenever the first is false. A recorder that only writes when it is happy is a recorder that reports its
+own mood as the state of the world.
+
+**The shape of the remedy (NOT applied, and deliberately not invented here).** The state must hold BOTH facts
+separately — the last OBSERVED count and its date, and the ceiling — so that a red run still records that it looked.
+Whether the ceiling comparison should then use the observed count, and whether a growth should be its own exit code
+(loud, and fatal only on GROWTH rather than on the level), is a decision about the rail's contract: it belongs to a
+record, not to a patch in passing. Filed OPEN with that owner question named rather than half-fixed.
+
+**And the honest note on this entry's late filing.** It was found in the same hour as BUG-1506 and not logged, against
+this repository's own rule (AUTO-LOG BUGS on discovery, never deferred). The deferral was invisible because it was
+nobody's row: a defect found in passing is exactly the kind that gets re-found instead of fixed. The rule held; the
+discipline did not — which is the argument for the rule being a written one.

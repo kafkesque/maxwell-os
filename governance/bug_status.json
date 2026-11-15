@@ -2,8 +2,8 @@
   "schema_version": "1.2",
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
-  "total_ids": 1348,
-  "open_n": 355,
+  "total_ids": 1349,
+  "open_n": 356,
   "closed_n": 991,
   "held_n": 2,
   "c15_threshold": 5,
@@ -3729,6 +3729,15 @@
       "events": 1,
       "artifacts": [
         "scripts/audit_s4_final.py"
+      ]
+    },
+    {
+      "id": "BUG-1507",
+      "title": "(MED, OPEN 2026-11-15) \u2014 THE OBSERVATION IS RECORDED ONLY WHEN IT IS FLATTERING: A RED RUN WRITES NOTHING, SO THE ONE INTERVAL THE",
+      "events": 1,
+      "artifacts": [
+        "scripts/check_task_decidability.py",
+        "temp/decidability_last.json"
       ]
     }
   ],

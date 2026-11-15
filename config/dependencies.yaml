@@ -52,6 +52,11 @@ dependencies:
     version:
       kind: command
       argv: [pi, --version]
+    #: BUG-1514: pi 1.5.2 is a BREAKING major bump — it does NOT honour the agent_loop CLI contract
+    #: (`--approve --tools read,grep,find,ls -p` dumps the bundle instead of answering). Pinned known-good at
+    #: 0.79.9. Do NOT bump past this without a migration (confirm the flag set, update
+    #: config/engine.yaml#harnesses.jobs.agent_loop.args, then run the agent_loop smoke).
+    known_good_max: 0.79.9
     consumers:
       # pi IS the agent_loop harness (config/engine.yaml#harnesses.jobs.agent_loop.harness). A pi bump can change
       # tool-loop behaviour, so a drift here means re-run the agent_loop smoke before trusting the loop.

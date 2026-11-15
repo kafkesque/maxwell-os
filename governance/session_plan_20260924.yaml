@@ -567,11 +567,27 @@ may_touch:
 - config/dependencies.yaml   # 2026-11-15: BUG-1513 - the ONE home of the external-dependency manifest
 - scripts/check_dependency_drift.py   # 2026-11-15: BUG-1513 - the drift reader (R5 deep-tier APPROVE, sha256_16=3ae6914611928cab)
 - governance/dependency_versions.jsonl   # 2026-11-15: BUG-1513 - the recorded version baseline
+- scripts/repair_source_projections.py   # 2026-11-15: BUG-1517 - the ONE declared remedy for the projection red (R5 deep-tier APPROVE, sha256_16=22e05f0c89c77f9c)
+- governance/source_projection_repairs.jsonl   # 2026-11-15: BUG-1517 - the append-only repair ledger (census + backup path + post-write re-derivation)
 will_not_touch:
 - governance/F11_*
 - governance/ANCHOR_RULER_CONSOLIDATED_*.csv
 - governance/ANCHOR4_DEPTH_BLIND_SHEET_*.csv
 widening_log:
+- date: '2026-11-15'
+  actor: assistant
+  owner_ack: 'the owner''s word on the two reds of this run: "I approve the 4739 row" and "I approve to rasie the ceiling". FORM widening: the three paths are the artifacts of the approved projection repair (BUG-1517) and of the re-recorded spend ceiling (BUG-1518); nothing else becomes committable.'
+  addendum: 'BUG-1517 (HIGH, FIXED) - the projection rail reported 4,739 fault lines over 1,815 rows and NO declared writer could reach an already-stored row, so the red was permanent by construction (D-3273 broken). The remedy is scripts/repair_source_projections.py (R5 deep-tier APPROVE sha256_16=22e05f0c89c77f9c; dry-run default; C13 backup; ONE transaction; re-reads its own write and refuses to claim success unless 0 rows disagree; 5/5 controls, one of which is the empty-evidence-set refusal). Its receipt ledger governance/source_projection_repairs.jsonl and the C13 backups in governance/backups/ are new paths. BUG-1518 (MED, FIXED) - the delegated-spend ceiling was stale by 10x (declared 0.10, measured max 0.5178), re-recorded to 0.60 on the owner''s word in config/agent_surface.yaml (already inside may_touch).'
+  additions:
+  - pattern: scripts/repair_source_projections.py
+    why: the ONE declared remedy for a red that had none; it WRITES the store, so its path is named explicitly rather than left to scripts/*.py.
+  - pattern: governance/source_projection_repairs.jsonl
+    why: the append-only repair ledger (census, backup path, written count, post-write re-derivation) - a repair nobody can audit is a claim.
+  #: NO ENTRY FOR governance/backups/ (MEASURED while staging this commit): the path is GITIGNORED, so a may_touch
+  #: entry for it would be a declaration whose subject can never be committed - the D-3034 defect this log exists to
+  #: avoid. A 219 MB store copy is a LOCAL artifact by policy; the LEDGER above is what makes it auditable, because it
+  #: names the backup's exact path and the census that justified the write.
+
 - date: '2026-11-15'
   actor: assistant
   owner_ack: 'the standing instruction for this sitting: "can we in the future make any update (omlx, goose and any other dependency ...) more modular configurable, not hardcoded, more dynamic so we dont have to waste time for this one by one fix". FORM widening: the three paths are the new dependency-manifest artifacts BUG-1513 creates; nothing else becomes committable.'

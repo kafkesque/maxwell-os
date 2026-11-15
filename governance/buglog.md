@@ -8,7 +8,7 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1619 decisions (census stamp 481ed0169abf8f9d, 2026-11-15) · 1358 bugs (359 open / 997 closed / 2 held; highest OPEN = BUG-1516) · 126 open tasks (MUST 42 / SHOULD 78 / WORTH 6; OWNER-moved 1, pipeline-moved 125; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1619 decisions (census stamp 481ed0169abf8f9d, 2026-11-15) · 1360 bugs (359 open / 999 closed / 2 held; highest OPEN = BUG-1516) · 126 open tasks (MUST 42 / SHOULD 78 / WORTH 6; OWNER-moved 1, pipeline-moved 125; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1619 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 882 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 25 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1619, D-2987/BUG-765)
 >
@@ -47319,3 +47319,21 @@ REMEDY (T-447, unchanged in substance, now with a measured price): TWO TIERS AND
 
 
 
+## BUG-1517 (HIGH, FIXED 2026-11-15) — A RED WITH NO REACHABLE REMEDY: THE PROJECTION RAIL REPORTED 4,739 FAULT LINES AND NO DECLARED WRITER COULD FIX ONE ROW
+
+MEASURED 2026-11-15 by the whole-set run: `scripts/check_source_projections.py` reported `4,739 row(s) whose stored projections disagree with their re-derivation`. The rail is a READER by construction (`--selftest` is its only flag), and the ONE home of the projections (`pipeline.book_metadata.materialize_source_projections`) was reachable only from the INGEST path (`pipeline/evidence_accumulator.py`), i.e. only for rows being written for the first time. So every already-stored row was permanently wrong with no act available to correct it — D-3273 broken in the direction nobody checks: a red whose remedy does not exist is a red that cannot be closed, and a rail that can only shout spends its authority on a number nobody can move.
+
+UNIT CORRECTION, because a count is not a count. The rail's 4,739 is FAULT LINES, not rows: one row can fail four ways (books, authors, citation, primary_source). The repair's own census is the row count, and on the canonical run it read **1,815 disagreeing of 7,649 compared, 0 unreadable, 0 unresolved** ($4,739 / 1,815 \approx 2.6$ lines per row, which is what the arithmetic predicts). Both numbers are true; quoting one as the other is the BUG-1194 unit error this repo already legislated against.
+
+FIX — `scripts/repair_source_projections.py` (R5 deep-tier APPROVE, sha256_16=22e05f0c89c77f9c; 5/5 known-answer controls; dry-run is the DEFAULT):
+  * the re-derivation is IMPORTED from the reader (`rederive_source_projections`), so repairer and rail cannot drift in opposite directions (D-3034);
+  * `--apply` takes a C13 backup FIRST (`governance/backups/maxwell_20261115T233639Z.db`), writes every row in ONE transaction, re-reads the population, and REFUSES to claim success unless 0 rows still disagree (D-3036);
+  * it REFUSES three populations instead of guessing: an evidence set that will not parse, an evidence set that parses to NOTHING while the row stores a projection (found by this script's own control — `rederive_source_projections("[oops")` returns the projection of an EMPTY set rather than None, so a planner trusting it would BLANK a row's books rather than refuse it), and a source id with no metadata-cache entry (never invented, C16);
+  * a receipt row lands in `governance/source_projection_repairs.jsonl` (the sanctioned C6 JSONL writer).
+MEASURED, in one run: `1815 row(s) repaired, 0 disagree on re-derivation`; then the rail, re-read to the bottom: `ok check-source-projections: 7649/7649 row(s) re-derive their projections exactly from their OWN source_ids` — the ladder's 7th red is GREEN, and it went green by REPAIRING 1,815 rows rather than by re-declaring the ceiling.
+## BUG-1518 (MED, FIXED 2026-11-15) — THE DELEGATED-SPEND CEILING WAS STALE BY 10x, NOT THE SPEND: a declaration re-recorded instead of a red muted
+
+MEASURED 2026-11-15 by the same whole-set run: `delegate_journal.py coverage` failed with two sessions ABOVE the declared ceiling of 0.10 USD/run — `20261115_3` 0.1201 USD over 4,873,584 tokens, `20261113_1` 0.5178 USD over 4,290,706 tokens. The ceiling was calibrated 2026-11-07 on a population whose maximum was 0.0519 USD (10 paid runs); the population then changed shape (a harness session now spends millions of tokens), so the DECLARATION was the stale half.
+
+THE DISTINCTION IS THE WHOLE BUG. Raising a ceiling to silence a red is the exact mute this repo's rules forbid. Re-recording a ceiling whose measured population has moved is D-2644's own act (a threshold is a measurement, never a taste), and the owner ruled it explicitly ("I approve to raise the ceiling"). What makes it a re-record and not a mute: the NEW number (0.60) sits one round step above the NEW observed maximum (0.5178) with the same rule that produced the old one, and the comment in `config/agent_surface.yaml#logging.per_run_cost_ceiling_usd` now carries both populations and the reason. C1 is untouched: a local box should spend NOTHING, so a run above 0.60 USD is still the marginal-cost alarm, and raising the ceiling did not make a single paid run acceptable.
+MEASURED after: `ok all 39 act(s) after the epoch are ACCOUNTED ... inside its declared per-run ceiling (0.6000)` — rc 0, and the 31 paid acts are still named one by one.

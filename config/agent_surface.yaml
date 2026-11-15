@@ -163,10 +163,17 @@ logging:
   #: T-358 (owner word 2026-11-07, "paid delegates, bounded"): THE RUN'S SECOND BOUNDED AXIS. Wall clock alone was
   #: a weak proxy once the seat was declared PAID, because spend grows with TURNS and context, not with seconds.
   #: REFUSED at `start`, never reconciled afterwards: a ceiling discovered from the ledger is a receipt, not a gate.
-  per_run_cost_ceiling_usd: 0.10            # MEASURED 2026-11-07: the 10 paid delegated runs since 2026-11-02
-                                            # range 0.0016..0.0519 USD (mean 0.02954, total 0.2954). The ceiling is
-                                            # the round step ABOVE the observed maximum: below it, a real run would
-                                            # have been blocked; far above it, the ceiling is a rubber stamp.
+  per_run_cost_ceiling_usd: 0.60            # RE-RECORDED 2026-11-15 on the owner's word ("I approve to raise the
+                                            # ceiling"), because the DECLARATION was stale and not the spend. Original
+                                            # calibration (2026-11-07): 10 paid delegated runs, range 0.0016..0.0519
+                                            # USD, ceiling set one round step above the observed maximum. MEASURED
+                                            # 2026-11-15 by `delegate_journal.py coverage`: two sessions broke it -
+                                            # 20261115_3 at 0.1201 USD over 4,873,584 tokens and 20261113_1 at 0.5178
+                                            # USD over 4,290,706 tokens. The population changed (a harness session now
+                                            # spends millions of tokens), so the ceiling is re-cut one step above the
+                                            # NEW observed maximum (0.5178). It stays a CEILING and never a target: a
+                                            # run above 0.60 USD is the C1 (marginal-cost-is-zero) alarm, and C1 is the
+                                            # reason this number exists at all - a local box should spend nothing.
                                             # A TURN ceiling is deliberately NOT declared - no receipt on this
                                             # machine names a delegate's turn count, and an invented number is the
                                             # magic value C20 forbids. Wall + cost are the two measured axes.

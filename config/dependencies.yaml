@@ -52,4 +52,9 @@ dependencies:
     version:
       kind: command
       argv: [pi, --version]
-    consumers: []
+    consumers:
+      # pi IS the agent_loop harness (config/engine.yaml#harnesses.jobs.agent_loop.harness). A pi bump can change
+      # tool-loop behaviour, so a drift here means re-run the agent_loop smoke before trusting the loop.
+      - artifact: config/engine.yaml#harnesses.jobs.agent_loop
+        rail: scripts/check_agent_surface.py
+        re_derive: 're-run the agent_loop smoke after a pi bump (harness behaviour + tool loop)'

@@ -40006,3 +40006,37 @@ decisions:
     PARSE, not that a 98 KB module is reliably REVIEWABLE (D-3509: state the population, here n=1, before the number). A route whose only evidence is one draw has one draw''s worth of warrant. WHAT THIS
     DOES NOT LICENSE: it does not license landing stage6_commit.py without a verdict, does not license raising the 100,000 cap or the 60,000 diff cap, and does not settle whether the reviewer''s second
     concern (conditional write paths) is true - it was not tested, and an untested concern is not a cleared one.'
+- id: D-3515
+  date: 2026-11-15
+  state: ACTIVE
+  category: A ROUTE IS NOT IMPLEMENTED UNTIL ITS QUESTION MATCHES ITS OBJECT - AND A REVIEW VERDICT WHOSE PROMPT ASKS ABOUT A FILE IS NOT A VERDICT ABOUT A CHANGE
+  title: Every review route must carry its own declared question, and a route may not be drawn against when that question is absent - an abstention produced by a mismatched prompt is not evidence about
+    the artifact
+  bugs:
+  - BUG-1500
+  tasks:
+  - T-420
+  related:
+  - D-3512
+  - D-3514
+  - D-3509
+  - BUG-1498
+  - BUG-746
+  - BUG-1193
+  - D-3352
+  files:
+  - config/r5_review_gate.yaml
+  - scripts/r5_review_gate.py
+  - scripts/check_r5_verdicts.py
+  decision: 'THE MEASUREMENT. BUG-1498 built a diff route and BUG-1500 is what its first live draw returned: INSUFFICIENT, on a correct 4,646-char diff, complaining that "the provided source excerpt ends
+    abruptly after the CREATE_FBS_TABLE definition" — a symbol the diff does not contain, because the reviewer was not reading a CHANGE at all but hunting for the rest of a FILE. The cause was one line:
+    gate_one passed the config''s single `task` on every draw, and that task asks "Judge THE FILE BELOW, as written ... is it SAFE to run". D-3512 had changed the SOURCE and the IDENTITY of a diff draw
+    but never the QUESTION. THE RULE. (1) A ROUTE IS A TRIPLE — SOURCE, IDENTITY, QUESTION — and D-3512 shipped two of three, which is why the route looked like reviewer flakiness instead of what it was:
+    an unanswerable question. When two of the three are correct the third is invisible, because the instrument returns a well-formed refusal; the only way to see it is to READ THE REFUSAL FOR WHAT IT DESCRIBES,
+    and this one described a file that was not sent. (2) A QUESTION MAY NOT BE INHERITED ACROSS A ROUTE: the diff question is declared at config/r5_review_gate.yaml#diff_scope.task and gate_one REFUSES
+    to draw at diff scope when it is absent, so the route cannot silently revert to a file-shaped question the day someone edits the config. (3) AN ABSTENTION PRODUCED BY A MISMATCHED PROMPT IS NOT EVIDENCE
+    ABOUT THE ARTIFACT, and must never be added to a reviewer''s error rate: the first draw was recorded against the model, and the model had been asked an unanswerable question. (4) THE SAME SHAPE RECURS
+    AT EVERY LAYER (D-3509): a gate''s population, a claim''s population, a prompt''s object and a verdict''s subject are four populations that must be the SAME one, and each earlier session found a different
+    pair out of step. WHAT THIS DOES NOT LICENSE: it does not make diff scope a general substitute for a whole-file review (a small mechanical change is reviewable in a way a 97 KB orchestrator is not —
+    that asymmetry IS the argument, D-3514), it does not relax clause A (the gate''s own files stay whole-file and `diff_forbidden` still fires at any size), and it does not settle whether a supplied context
+    module should be required rather than optional — that was decided per draw here and is worth revisiting only if a diff verdict turns out to be un-reproducible without it.'

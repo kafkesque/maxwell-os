@@ -683,7 +683,19 @@ def gate_one(rel: str, cfg: dict, tier_name: str, no_llm: bool, context: list, m
     if diff_path is not None:
         #: D-3512: the SOURCE becomes the change and the file rides along as CONTEXT (the reviewer truncates context
         #: to 6000 chars, which is declared on the receipt rather than pretended away).
-        reviewer_argv += ["--source-file", str(diff_path), "--scope", str(scope), "--context-file", rel]
+        #: D-3514: and the QUESTION becomes the diff-shaped one. Measured on the route's first live use: with the
+        #: whole-file question, a correct 4,646-char diff drew INSUFFICIENT because the reviewer went looking for the
+        #: rest of the file. A diff route asked a file-shaped question is inert by construction, so a config that
+        #: declares the route but not its question is refused rather than drawn against.
+        diff_task: str = str(dcfg.get("task") or "").strip()
+        if not diff_task:
+            raise SystemExit(
+                "FAIL-CLOSED (C12/C16): config/r5_review_gate.yaml#" + DIFF_SCOPE_KEY + ".task is absent, so the"
+                " reviewer would be asked the WHOLE-FILE question about a DIFF - an abstention by construction, which"
+                " would then be recorded as if the change had been judged (D-3514)",
+            )
+        reviewer_argv += ["--source-file", str(diff_path), "--scope", str(scope), "--context-file", rel,
+                          "--task", diff_task]
     _emit("  reviewer " + str(cfg["tiers"][tier_name]["reviewer"]) + "  budget " + str(max_tokens) + " tokens")
     proc = subprocess.run(reviewer_argv, cwd=str(REPO), capture_output=True, text=True, timeout=1800)
     for line in (proc.stdout or "").strip().splitlines():

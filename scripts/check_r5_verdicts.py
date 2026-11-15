@@ -250,13 +250,21 @@ def certify(
     could even fit). A contested digest is reported as contested even when its budget is also wrong, because the
     collision is the finding a human must read.
 
-    D-3512: `scope` is built ONLY for an over-cap file whose config declares `diff_scope`, and only by the reader
+    D-3512: `scope` is built ONLY for a file the config declares diff-reviewable, and only by the reader
     (`check_staged`), never inferred. `scope=None` reproduces the pre-D-3512 behaviour exactly, which is what every
     existing control and every existing row depends on.
+
+    D-3514/BUG-1498 — WHY THE BRANCH IS `size > cap OR the scope object is present` AND NOT `size > cap` ALONE.
+    The diff route used to exist only while a file was OVER the cap, so bringing a module UNDER the cap disabled the
+    one route that could review it (measured: `stage6_commit.py` 100,687 -> 97,585 drew INSUFFICIENT 3/3 whole-file
+    and could not be certified at all). The condition now reads "the reviewer must be able to judge SOMETHING", which
+    the reader decides by handing in a scope object; size is merely the oldest reason a scope object can exist.
+    A declared file whose staged diff is EMPTY hands in `present=False`, so it falls through to the whole-file
+    branch and refuses there — fail-closed, because no diff means no verdict.
     """
     terminal: set[str] = {str(v) for v in policy.get("terminal") or []}
-    if size > cap:
-        d: dict = scope or {}
+    d: dict = scope or {}
+    if size > cap or bool(d.get("present")):
         if not d.get("present"):
             return "oversized"           # no diff was derivable, so nothing new is claimed
         if d.get("forbidden"):
@@ -275,7 +283,12 @@ def certify(
         return _budget_reading(diff_draws, policy, budget, contested=contested)
     contested_file: bool = bool(terminal & {str(d.get("verdict")) for d in draws}) \
         and (rel, digest) not in acked
-    return _budget_reading(draws, policy, budget, contested=contested_file)
+    #: D-3514 HARDENING, and it is not cosmetic: now that a DECLARED under-cap file can also carry diff draws, the
+    #: whole-file branch must exclude them or a verdict about the CHANGE would certify the FILE. The diff branch has
+    #: always filtered to `scope == "diff"`; this makes the two branches symmetric, and D-2957 keeps an absent scope
+    #: meaning `file` forever. A control (case 11) holds this: declared + empty diff + diff-only draws must NOT pass.
+    file_draws: list[dict] = [x for x in draws if str(x.get("scope") or "file") != "diff"]
+    return _budget_reading(file_draws, policy, budget, contested=contested_file)
 
 
 def staged_paths() -> list[str]:
@@ -484,24 +497,30 @@ def check_staged() -> int:
         blob: bytes = staged_blob(rel)
         digest: str = digest16(blob)
         mine: list[dict] = draws.get((rel, digest)) or []
-        #: D-3512: build the diff identity ONLY for an over-cap file whose config declares the route, and only here -
-        #: never inferred downstream (D-2957: absent is `file`). A digest that cannot be derived leaves `present`
-        #: False, so certify() says `oversized`, which is exactly today's behaviour.
+        #: D-3512/D-3514: build the diff identity for an over-cap file, OR for a file the config DECLARES
+        #: whole-file-infeasible (BUG-1498). Two reasons a scope object may exist, one reader, and the declaration is
+        #: per-file with its own stated cause - never inferred downstream (D-2957: absent is `file`).
         scope_obj: dict | None = None
         diff_draws: list[dict] = []
-        if len(blob) > cap:
-            dcfg: dict = cfg.get(DIFF_SCOPE_KEY) or {}
-            if dcfg:
-                forbidden: bool = rel in {str(x) for x in (dcfg.get("never_self_review") or [])}
-                d_digest, d_size = staged_diff_digest(rel, dcfg)
-                scope_obj = {
-                    "present": bool(d_digest),
-                    "digest": d_digest,
-                    "size": d_size,
-                    "diff_cap": int(dcfg["diff_cap_chars"]),
-                    "forbidden": forbidden,
-                }
-                diff_draws = draws.get((rel, d_digest)) or []
+        dcfg: dict = cfg.get(DIFF_SCOPE_KEY) or {}
+        infeasible: dict[str, str] = {
+            str(m.get("path")): str(m.get("why") or "")
+            for m in (dcfg.get("whole_file_infeasible") or [])
+            if isinstance(m, dict) and m.get("path")
+        }
+        if dcfg and (len(blob) > cap or rel in infeasible):
+            forbidden: bool = rel in {str(x) for x in (dcfg.get("never_self_review") or [])}
+            d_digest, d_size = staged_diff_digest(rel, dcfg)
+            scope_obj = {
+                "present": bool(d_digest),
+                "digest": d_digest,
+                "size": d_size,
+                "diff_cap": int(dcfg["diff_cap_chars"]),
+                "forbidden": forbidden,
+                #: the DECLARED cause, printed on the receipt so a reader can see WHY this file is not judged whole
+                "declared_why": infeasible.get(rel, ""),
+            }
+            diff_draws = draws.get((rel, d_digest)) or []
         verdict: str = certify(rel, digest, len(blob), cap, mine + diff_draws, policy, acked, budget,
                                scope=scope_obj)
         draws_total += len(mine) + len(diff_draws)
@@ -1117,6 +1136,37 @@ def selftest() -> int:
     check("D-3512: scope=None on an over-cap file is still 'oversized' (the old path is untouched)",
           certify("pipeline/stage4_merge.py", "aaaa", over, cap, div_approve, pol, acked_none, 4000) == "oversized",
           certify("pipeline/stage4_merge.py", "aaaa", over, cap, div_approve, pol, acked_none, 4000))
+
+    # 9-12 - D-3514/BUG-1498: a DECLARED file UNDER the cap is reviewed by its change, and the declaration is what
+    # licenses it. Control 10 is the load-bearing one: identical size, identical draws, no declaration -> refused.
+    # Without it, control 9 would only prove that an under-cap file can be certified at all.
+    small = cap - 1000
+    declared_ok = {"present": True, "digest": "bbbb", "size": 4529, "diff_cap": 60000, "forbidden": False,
+                   "declared_why": "BUG-1498: control fixture"}
+    check("D-3514 case 9: an UNDER-cap DECLARED file with a matching diff APPROVE is 'ok'",
+          certify("pipeline/stage6_commit.py", "aaaa", small, cap, div_approve, pol, acked_none, 4000,
+                  scope=declared_ok) == "ok",
+          certify("pipeline/stage6_commit.py", "aaaa", small, cap, div_approve, pol, acked_none, 4000,
+                  scope=declared_ok))
+    no_decl = [{"verdict": "APPROVE", "max_tokens": 4000, "sha256_16": "bbbb", "scope": "diff"}]
+    check("D-3514 case 10: the SAME under-cap file with the SAME diff APPROVE but NO declaration refuses "
+          "(the declaration licenses the route, not the size)",
+          certify("pipeline/stage6_commit.py", "aaaa", small, cap, no_decl, pol, acked_none, 4000) != "ok",
+          certify("pipeline/stage6_commit.py", "aaaa", small, cap, no_decl, pol, acked_none, 4000))
+    empty_diff = {"present": False, "digest": "", "size": 0, "diff_cap": 60000, "forbidden": False,
+                  "declared_why": "BUG-1498: control fixture"}
+    check("D-3514 case 11: a DECLARED file with an EMPTY staged diff refuses (no diff means no verdict)",
+          certify("pipeline/stage6_commit.py", "aaaa", small, cap, div_approve, pol, acked_none, 4000,
+                  scope=empty_diff) != "ok",
+          certify("pipeline/stage6_commit.py", "aaaa", small, cap, div_approve, pol, acked_none, 4000,
+                  scope=empty_diff))
+    for self_path in (cfg.get(DIFF_SCOPE_KEY) or {}).get("never_self_review") or []:
+        forb_small = {"present": True, "digest": "bbbb", "size": 4529, "diff_cap": 60000, "forbidden": True,
+                      "declared_why": "control"}
+        check("D-3514 case 12: clause A still fires on the gate's own files at ANY size (" + self_path + ")",
+              certify(self_path, "aaaa", small, cap, div_approve, pol, acked_none, 4000,
+                      scope=forb_small) == "diff_forbidden",
+              certify(self_path, "aaaa", small, cap, div_approve, pol, acked_none, 4000, scope=forb_small))
 
     print("  controls " + str(sum(results)) + "/" + str(len(results)) + " held")
     return 0 if all(results) else 1

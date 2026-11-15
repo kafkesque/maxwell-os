@@ -13,9 +13,9 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1610 decisions (census stamp f9428c097f1154a4, 2026-11-15) · 1341 bugs (355 open / 984 closed / 2 held; highest OPEN = BUG-1499) · 112 open tasks (MUST 35 / SHOULD 71 / WORTH 6; OWNER-moved 2, pipeline-moved 110; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1611 decisions (census stamp 523f291a8d598018, 2026-11-15) · 1342 bugs (355 open / 985 closed / 2 held; highest OPEN = BUG-1499) · 111 open tasks (MUST 35 / SHOULD 70 / WORTH 6; OWNER-moved 2, pipeline-moved 109; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1610 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 873 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 25 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1610, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1611 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 874 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 25 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1611, D-2987/BUG-765)
 >
 > Open BUGS by severity (population = the census's 355 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 97 · 🟨 MED 193 · 🟩 LOW 50 · UNLABELLED 0 (BUG-757) of 355 open.
 >
@@ -26,7 +26,7 @@
 > | T-417 | 🔴 MUST | RUN LANE-A AS DECLARED WAVES - 237 repo-text bugs, 15 at a time, each wave closed only by a rail run the condu | (1) A wave is 15 rows or fewer, declared before it starts, and every r |
 > | T-422 | 🟠 SHOULD | RUN ONE BOUNDED CALL-TIME OBSERVATION EXPERIMENT - SAFEAGENTS IN LOG-ONLY MODE, ADOPTION CRITERION FIXED BEFOR | (1) The owner fixes the adoption criterion and the session count BEFOR |
 >
-> **PIPELINE LANE (110) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
+> **PIPELINE LANE (109) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
 >
 > | id | pri | state | task | evidence |
 > |---|---|---|---|---|
@@ -43,7 +43,7 @@
 > | T-375 | 🔴 MUST | 🔴 open | THE CORPUS PASS, SIZED IN BYTES - 1,096 distinct library works are converted by nothing on this host, and the  | MEASURED 2026-11-11 by the FIRST live run of scripts/measure_corpus_identity.py: library 1 |
 > | T-376 | 🔴 MUST | 🔴 open | STOP THE BLEED AT THE WRITER - the write_guard must not copy a pre-state whose bytes git already holds, becaus | MEASURED 2026-11-11, by the rotation's own receipts: `governance/evidence/reclaim_audit_20 |
 >
-> _the face is a VIEW: 12 of 110 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 109 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 >
 > **STANDING RULES — in effect, never close (1):**
 >
@@ -14683,3 +14683,27 @@ shop even when each draw is formally permitted. And the same discipline applies 
 rests on **one** APPROVE of **one** file at 98,664 chars, while three draws of the same file 1,079 chars smaller
 abstained. That anchor proves a draw can *parse*; it does not prove a 98 KB module is *reviewable*. A route whose only
 evidence is one draw has one draw's worth of warrant.
+### D-3515 (2026-11-15) — A ROUTE IS NOT IMPLEMENTED UNTIL ITS QUESTION MATCHES ITS OBJECT
+
+**The route was source + identity + question. D-3512 shipped two of three.** The first live diff draw
+(`stage6_commit.py`, a correct 4,646-char change) came back INSUFFICIENT, complaining that *"the source excerpt ends
+abruptly after the CREATE_FBS_TABLE definition"* — a symbol **the diff does not contain**. The reviewer was not reading
+a change; it was hunting for the rest of a **file**, because `gate_one` passed the config's one `task` on every draw
+and that task asks *"Judge THE FILE BELOW, as written … is it SAFE to run"*.
+
+**Why it looked like flakiness.** Two of the three parts were right, so the instrument returned a well-formed refusal.
+An abstention is not a judgement (D-3352), so it would have been absorbed as noise — forever, on exactly the modules
+the route existed to unblock. The only tell was reading the refusal **for what it describes**: a file that was never
+sent.
+
+**The rule.** (1) A route is a triple — source, identity, **question** — and a question may never be inherited across a
+route. The diff question now lives at `config/r5_review_gate.yaml#diff_scope.task`, and `gate_one` **refuses to draw**
+at diff scope when it is absent, so the route cannot silently decay into a file-shaped question the day someone edits
+the config. (2) **An abstention produced by a mismatched prompt is not evidence about the artifact** and must never be
+counted against the reviewer. (3) The same shape recurs at every layer (D-3509): a gate's population, a claim's
+population, a prompt's object and a verdict's subject are four populations that must be **one**.
+
+**What the fix bought.** Re-drawn, the reviewer reasoned about the actual change and raised one true concern —
+equivalence depends on the moved module, which a diff cannot show. Supplied as a recorded `--context-file` (4,953 B,
+inside the 6,000-char cap, digest on the receipt) → **APPROVE** on the same digest, and the commit rail then certified
+a 97,571-byte module from a diff verdict: the exact module BUG-1498 said could not be landed at all.

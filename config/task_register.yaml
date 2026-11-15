@@ -5739,7 +5739,7 @@ tasks:
   source: BUG-1492 / D-3509, 2026-11-15
 - id: T-420
   priority: SHOULD
-  state: open
+  state: done
   mover: pipeline
   title: BRING pipeline/stage6_commit.py BACK UNDER THE SOURCE CAP BY COHESIVE EXTRACTION
   why: 'BUG-1492: stage6_commit.py is past the cap at HEAD, so the first edit anyone makes to the commit stage is un-committable, and it is the module the cap''s own bound was measured on. It needs 687
@@ -5754,6 +5754,10 @@ tasks:
   - T-419
   - T-221
   source: BUG-1492 / D-3509, 2026-11-15
+  closed: '2026-11-15'
+  closure_evidence: 'pipeline/stage6_commit.py 100,687 -> 97,571 (-3,116) by T-221''s method: build_type_body + _legacy_type_body_null to pipeline/stage6_type_body.py, parent re-exports both so every call
+    site and tests/test_non_fb_commit.py are unchanged (19 passed, the 1 failure pre-existing - verified identical at HEAD). Landable only because D-3514 opened diff scope for a declared whole-file-infeasible
+    file and D-3515 gave that route its own question: APPROVE at diff digest d255c4056ff2b2fe with the moved module as recorded context. Commit rail: 4 staged deep-tier files certified.'
 - id: T-421
   priority: MUST
   state: open

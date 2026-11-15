@@ -445,7 +445,48 @@ diff_scope:
                                    #: sits 39% BELOW the largest prompt ever known to return a verdict. The first
                                    #: UNPARSED/truncated diff draw still sets it downward (D-2956/C16) - never up.
   base: staged_vs_head             #: `git diff --cached` against HEAD, -U3, no colour, no external diff driver
+  #: D-3514 FIRST LIVE USE (2026-11-15) — THE ROUTE NEEDED ITS OWN QUESTION, AND DID NOT HAVE ONE. Measured: the very
+  #: first diff draw (`stage6_commit.py` @d255c4056ff2b2fe, a correct 4,646-char diff that contains no CREATE_FBS_TABLE
+  #: whatsoever) returned INSUFFICIENT saying "the provided source excerpt ends abruptly after the CREATE_FBS_TABLE
+  #: definition ... the remainder of the script is missing". The reviewer was answering the WHOLE-FILE question
+  #: (`cfg.task`: "Judge THE FILE BELOW, as written ... is it SAFE to run") against an object that is not a file, so
+  #: abstention was the only correct answer it could give. D-3512 changed the SOURCE and the IDENTITY but not the
+  #: QUESTION; a diff route with a file-shaped question is inert by construction, and it would have looked like
+  #: reviewer flakiness forever. The question below is the missing half of the route, and gate_one REFUSES to draw at
+  #: diff scope without it rather than asking a question that cannot be answered.
+  task: >-
+    Judge THE STAGED CHANGE BELOW — the unified diff, not the whole file. The file's own docstring is supplied as a
+    CONTEXT note and is truncated on purpose; do NOT treat its truncation, or the absence of code outside the diff's
+    hunks, as a defect, and do NOT ask for the rest of the file: that is not what is being judged. Decide two things
+    and nothing else. (1) BEHAVIOUR: does applying this diff change what the program DOES, and if so is the change
+    correct and intended, or does it silently alter a contract other code depends on (a signature, a re-export, an
+    import, a write path, an error that used to be raised and now is not)? (2) SAFETY: does the change introduce data
+    loss, irreversibility, or a silent failure — a swallowed exception, a write with no verification, a refusal that
+    can no longer fire? A MOVE of cohesive, pure code into a new module, with the former home re-exporting the same
+    names, is NOT a behaviour change: say so plainly rather than objecting that the moved code is no longer visible
+    here. The deterministic layers (syntax, lint, C11/C12) have already passed on the resulting file. If the diff is
+    too small or too mechanical to carry a defect, APPROVE it and name what you checked.
   file_level_reading: non_blocking #: where a diff verdict exists; a file verdict alone still certifies an in-cap file
+  #: D-3514/BUG-1498 — DECLARED WHOLE-FILE INFEASIBILITY. A file listed here is reviewed by its CHANGE even when it is
+  #: UNDER `max_source_chars`, because a whole-file judgement of it is not attainable — and that is a property of the
+  #: FILE, stated per file, not a number inferred from its size.
+  #: WHY NOT KEY ON SIZE (A/B, MEASURED 2026-11-15 over 1,195 draws / 321 files in the verdict journal): per-draw
+  #: abstention is 11.0% under 10k, 9.5% at 10-40k, 7.6% at 40-70k, 17.8% at 70-100k — NON-MONOTONIC, so size cannot
+  #: tell a file whose whole-file judgement is unsound from one whose reviewer merely lacked context.
+  #: WHY NOT KEY ON "THE LAST DRAW ABSTAINED": that would have opened diff scope for 108 draws across the journal,
+  #: 13 of them under 10k — licensing a weakening out of INSTRUMENT FLAKINESS (this file drew abstentions 3x on ONE
+  #: digest) instead of out of a property of the file.
+  #: WHY A DEDICATED LIST AND NOT `writer_census.debt`: that list means "must not GROW" (a size direction); this one
+  #: means "cannot be judged WHOLE" (a review capability). One field carrying two meanings is the BUG-1465 drift.
+  #: ADDING A PATH IS AN OWNER ACT, and its `why` is printed on the receipt. Removing it closes the route again.
+  whole_file_infeasible:
+    - path: pipeline/stage6_commit.py
+      why: >-
+        BUG-1498, measured 2026-11-15: a whole-file draw on this 97.6 KB orchestrator returned INSUFFICIENT 3/3 at ONE
+        digest (finish=stop, two different concerns, none a REJECT), while its 2026-10-12 draws approved three
+        DIFFERENT digests of the same module - so the verdict is a property of the DRAW, not of the change. Its
+        assurance lives in post-write assertions (assert_vector_integrity proves both fbs<->vec_fbs join directions;
+        SELECT COUNT is re-read after the commit loop), which no whole-file reading can weigh reliably.
   #: D-3512 CLAUSE A - THE ROUTE MAY NEVER REVIEW ITS OWN LOOSENING. These paths define or read the review gate, the
   #: cap, or this block. Reviewing them at diff scope would ask the gate to approve its own loosening from a window
   #: that omits the policy it sits inside. They are in-cap (measured 2026-11-15: 44,120 / 60,543 / 60,501 chars), so

@@ -8,9 +8,9 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1610 decisions (census stamp f9428c097f1154a4, 2026-11-15) · 1341 bugs (355 open / 984 closed / 2 held; highest OPEN = BUG-1499) · 112 open tasks (MUST 35 / SHOULD 71 / WORTH 6; OWNER-moved 2, pipeline-moved 110; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1611 decisions (census stamp 523f291a8d598018, 2026-11-15) · 1342 bugs (355 open / 985 closed / 2 held; highest OPEN = BUG-1499) · 111 open tasks (MUST 35 / SHOULD 70 / WORTH 6; OWNER-moved 2, pipeline-moved 109; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1610 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 873 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 25 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1610, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1611 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 874 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 25 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1611, D-2987/BUG-765)
 >
 > Open BUGS by severity (population = the census's 355 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 97 · 🟨 MED 193 · 🟩 LOW 50 · UNLABELLED 0 (BUG-757) of 355 open.
 >
@@ -21,7 +21,7 @@
 > | T-417 | 🔴 MUST | RUN LANE-A AS DECLARED WAVES - 237 repo-text bugs, 15 at a time, each wave closed only by a rail run the condu | (1) A wave is 15 rows or fewer, declared before it starts, and every r |
 > | T-422 | 🟠 SHOULD | RUN ONE BOUNDED CALL-TIME OBSERVATION EXPERIMENT - SAFEAGENTS IN LOG-ONLY MODE, ADOPTION CRITERION FIXED BEFOR | (1) The owner fixes the adoption criterion and the session count BEFOR |
 >
-> **PIPELINE LANE (110) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
+> **PIPELINE LANE (109) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
 >
 > | id | pri | state | task | evidence |
 > |---|---|---|---|---|
@@ -38,7 +38,7 @@
 > | T-375 | 🔴 MUST | 🔴 open | THE CORPUS PASS, SIZED IN BYTES - 1,096 distinct library works are converted by nothing on this host, and the  | MEASURED 2026-11-11 by the FIRST live run of scripts/measure_corpus_identity.py: library 1 |
 > | T-376 | 🔴 MUST | 🔴 open | STOP THE BLEED AT THE WRITER - the write_guard must not copy a pre-state whose bytes git already holds, becaus | MEASURED 2026-11-11, by the rotation's own receipts: `governance/evidence/reclaim_audit_20 |
 >
-> _the face is a VIEW: 12 of 110 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 109 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 >
 > **STANDING RULES — in effect, never close (1):**
 >
@@ -46532,5 +46532,39 @@ located precisely at the merge step rather than at the "a field is missing" leve
 on today's frozen corpus must arrive WITH the repair, not before it.
 **NOT CLAIMED:** that `source_ids` (canonical source hashes) is wrong — it is a different axis and it is populated;
 and that convergence is fabricated — only that its INPUTS are unrecorded.
+
+---
+
+## BUG-1500 (MED, DISCOVERED AND FIXED 2026-11-15) — THE DIFF REVIEW ROUTE HAD NO DIFF-SHAPED QUESTION, SO ITS FIRST LIVE USE ABSTAINED ON A CORRECT 4,646-CHAR DIFF AND CONFABULATED A SYMBOL IT NEVER SAW
+
+**MEASURED on D-3512/D-3514's first live diff draw** (`pipeline/stage6_commit.py`, digest `d255c4056ff2b2fe`, the
+T-420 extraction: 4,646 chars, two function bodies removed, one import added, one re-export added). The reviewer
+returned INSUFFICIENT with:
+
+> "The provided source excerpt ends abruptly after the CREATE_FBS_TABLE definition; the remainder of the script —
+> including the logic that loads verified FBs, performs the SQLite upsert, exports the Parquet snapshot, and writes
+> checkpoints — is missing."
+
+**The diff contains no `CREATE_FBS_TABLE` at all.** The reviewer was not reading the change; it was hunting for the
+rest of a FILE. The cause is structural, not flaky: `r5_review_gate.gate_one` passed `--task cfg["task"]` on every
+draw, and `cfg.task` reads *"Judge THE FILE BELOW, as written, against the purpose stated in ITS OWN docstring ... is
+it SAFE to run"*. **D-3512 changed the SOURCE and the IDENTITY of a diff draw but never its QUESTION**, so abstention
+was the only answer available — and it would have presented forever as reviewer flakiness on every module the route
+existed to unblock. A route whose question does not match its object is inert by construction; the population/claim
+mismatch is D-3509's class applied to the prompt itself.
+
+**FIXED, with the refusal that prevents a silent return:** `config/r5_review_gate.yaml#diff_scope.task` now carries the
+diff-shaped question (judge BEHAVIOUR and SAFETY of the change; a MOVE of cohesive pure code with the former home
+re-exporting the same names is NOT a behaviour change; do not ask for the rest of the file), and `gate_one` **refuses
+to draw at diff scope when that key is absent** rather than asking a question that cannot be answered.
+**Re-drawn with the fix:** the reviewer then reasoned about the actual change and raised ONE precise concern — that
+equivalence depends on the new module, which a diff alone cannot show. That concern is true and answerable: the moved
+module was supplied as `--context-file` (4,953 bytes, inside the 6,000-char context cap, digest recorded on the
+receipt), and the draw returned **APPROVE** on the same diff digest `d255c4056ff2b2fe`.
+
+**WHAT THIS VALIDATES AND WHAT IT DOES NOT.** It validates the route: the commit rail then certified
+`stage6_commit.py` from a diff verdict at 97,571 bytes, i.e. the exact module BUG-1498 said could not be landed at
+all. It does **not** validate diff scope as a *general* substitute for whole-file review — a change that is small and
+mechanical is now reviewable in a way a 97 KB file never was, and that asymmetry is the entire argument (D-3514).
 
 ---

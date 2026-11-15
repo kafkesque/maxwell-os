@@ -14821,7 +14821,7 @@ question is asked of the **act**, not the actor: *is any staged program claimed 
 **(4) What it cannot see is declared, not implied** — the three declaration rails ask whether a declaration is
 well-formed and whether its readers exist; none asks whether the change made the seat **weaker**.
 
-**What it bought.** BUG-1503 — the highest OPEN bug in the register, live for six days and two sessions — is
+**What it bought.** BUG-1503 — the highest OPEN bug in the register *then* (2026-11-15), live for six days and two sessions — is
 discharged at its cause: not by teaching the seat to answer a question it must refuse, but by giving the population a
 second instrument that was already running. `certification_faults` refuses a split whose rails the boundary does not
 invoke; `seat_bypass_faults` refuses a split that claims a program; the green line **names** every file certified by a

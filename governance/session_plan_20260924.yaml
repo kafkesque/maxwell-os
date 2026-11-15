@@ -564,11 +564,27 @@ may_touch:
 - governance/LANE3_DECISION_RULE_20261114.md   # 2026-11-14: pre-declared lane-3 go/no-go rule
 - governance/DECISION_DRAFT_C3_HOSTED_ANNOTATION_20261114.md   # 2026-11-14: draft C3 exception, owner word
 - MISSION.md   # 2026-11-15: D-3499 names the two roles Maxwell OS plays (owner-approved)
+- config/dependencies.yaml   # 2026-11-15: BUG-1513 - the ONE home of the external-dependency manifest
+- scripts/check_dependency_drift.py   # 2026-11-15: BUG-1513 - the drift reader (R5 deep-tier APPROVE, sha256_16=3ae6914611928cab)
+- governance/dependency_versions.jsonl   # 2026-11-15: BUG-1513 - the recorded version baseline
 will_not_touch:
 - governance/F11_*
 - governance/ANCHOR_RULER_CONSOLIDATED_*.csv
 - governance/ANCHOR4_DEPTH_BLIND_SHEET_*.csv
 widening_log:
+- date: '2026-11-15'
+  actor: assistant
+  owner_ack: 'the standing instruction for this sitting: "can we in the future make any update (omlx, goose and any other dependency ...) more modular configurable, not hardcoded, more dynamic so we dont have to waste time for this one by one fix". FORM widening: the three paths are the new dependency-manifest artifacts BUG-1513 creates; nothing else becomes committable.'
+  addendum: 'BUG-1513 (HIGH, FIXED) - an external dependency changed outside the tree and its consumer went stale (Goose.app 1.59.0 beside a 1.57.0 PATH binary), the SAME class as BUG-1511 (oMLX 0.7.3->0.8.0rc1 left six seats dead). The cure is config/dependencies.yaml (the ONE home of dependency->consumers) + scripts/check_dependency_drift.py (--record/--check/--selftest, R5 deep-tier APPROVE sha256_16=3ae6914611928cab, wired into family F9 and the health ladder), whose baseline is governance/dependency_versions.jsonl. All three are new paths no earlier plan could name; config/rail_registry.yaml, justfile, governance/buglog.md and governance/bug_status.json are already inside may_touch.'
+  additions:
+  - pattern: config/dependencies.yaml
+    why: 'the external-dependency manifest - the ONE home of "if X changes these dependents re-derive and how". C12: every path/command/consumer lives here, never in the reader.'
+  - pattern: scripts/check_dependency_drift.py
+    why: 'the drift reader - records each live version, compares to the baseline, prints the consumers checklist on drift. R5 deep-tier APPROVE.'
+  - pattern: governance/dependency_versions.jsonl
+    why: 'the recorded version baseline the reader compares against (append-only, C6 via safe_write_jsonl).'
+  may_touch_untouched: false
+  will_not_touch_untouched: true
 - date: '2026-10-31'
   actor: assistant
   owner_ack: 'the same standing instruction for this sitting ("continue with the next critical step ... / update and synch gov dependencies"), applied to the one artifact this turn creates rather than to

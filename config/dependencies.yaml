@@ -1,0 +1,55 @@
+# config/dependencies.yaml — EXTERNAL DEPENDENCY MANIFEST (BUG-1513 / the "one-by-one fix" cure)
+#
+# WHY THIS EXISTS. An external dependency (engine, harness, model set, API provider) can change OUTSIDE
+# the repo — the app updates itself and the repo is never told. When it changes, everything that DERIVED
+# from it must re-derive, and nothing named that set, so updates half-completed (oMLX 0.7.3->0.8.0rc1 left
+# six seats dead, BUG-1511; the Goose.app updated to 1.59.0 while the PATH binary stayed 1.57.0, BUG-1513)
+# and the drift was discovered by accident. This manifest is the ONE home of "if X changes, these
+# dependents must re-derive, and here is how". A reader (scripts/dependency_audit.py) compares each
+# dependency's LIVE version to its last-RECORDED version and, on drift, prints the CHECKLIST instead of
+# leaving the recall to a human.
+#
+# C12: every path, command and consumer lives HERE, never in the reader's code. A dependency whose version
+# cannot be read is reported CANNOT MEASURE (rc 2, loud), never guessed — a wrong baseline is worse than no
+# baseline (D-3273). This file does NOT decide policy; it reports which dependent has a stale claim.
+#
+# SCOPE. This covers the RUNTIME dependencies an owner updates by hand (engine, CLI harnesses). The
+# pipeline MODEL set is already covered by check_seat_claim.py + calibration receipts (keyed to engine
+# version), and Python library deps by check_declaration_consumers.py (C11 import⊂requirements). Adding a
+# fact twice is the second-home defect (D-3034), so this file declares only what those rails do not.
+schema_version: '1'
+
+dependencies:
+  - id: omlx
+    kind: engine
+    version:
+      kind: plist
+      # READ from the engine's own declared home, not re-spelled here (C12). The plist path AND the version
+      # key both live in config/hardware_profile.yaml#detect.paths; these are POINTERS, so an app move is
+      # one edit in the home that already owns it — never a second copy here.
+      path_ref: {file: config/hardware_profile.yaml, pointer: detect.paths.app_plist}
+      key_ref: {file: config/hardware_profile.yaml, pointer: detect.paths.app_version_key}
+    consumers:
+      - artifact: config/model_roles.yaml
+        rail: scripts/check_seat_claim.py
+        re_derive: 'python3 scripts/hardware_calibrate.py --record (x3), then --write'
+      - artifact: config/agent_context.yaml
+        rail: scripts/check_agent_surface.py
+        re_derive: 'python3 scripts/check_agent_surface.py --check'
+
+  - id: goose
+    kind: harness
+    version:
+      kind: command
+      argv: [goose, --version]
+    consumers:
+      - artifact: config/agent_surface.yaml
+        rail: scripts/check_agent_surface.py
+        re_derive: 'python3 scripts/check_agent_surface.py --check'
+
+  - id: pi
+    kind: harness
+    version:
+      kind: command
+      argv: [pi, --version]
+    consumers: []

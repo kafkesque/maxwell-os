@@ -678,6 +678,12 @@ families:
     #: declaration — one surface over from the engine and the model store.
     - scripts/check_schedule_health.py
     - scripts/check_seat_claim.py
+    #: BUG-1513 (2026-11-15): the ENGINE/HARNESS VERSION drift reader belongs beside check_seat_claim in F9 - its
+    #: subject is the same fact one level up (a dependency that lives OUTSIDE the tree: the engine bundle and the
+    #: CLI harnesses), contested against its recorded baseline. check_seat_claim catches a seat cut under a
+    #: DIFFERENT RULER; this catches the RULER ITSELF moving before any seat is re-cut - the oMLX 0.7.3->0.8.0rc1
+    #: (six dead seats) and Goose.app-1.59-beside-PATH-1.57 half-update class, each found by accident until now.
+    - scripts/check_dependency_drift.py
     #: T-313 increment 1 / BUG-1245 (2026-11-04): the seat's CITED CELL vs the receipt that produced it - the same
     #: species as check_seat_claim.py one level down. That rail contests the FACE against its derivation; this one
     #: contests a SEAT'S OWN PROSE against the cell it names, and refuses a citation whose instrument is unrecorded.

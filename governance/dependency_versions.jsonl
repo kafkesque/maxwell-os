@@ -1,0 +1,13 @@
+{"at": "2026-11-15T22:01:57+00:00", "by": "scripts/check_dependency_drift.py", "id": "omlx", "version": null}
+{"at": "2026-11-15T22:01:57+00:00", "by": "scripts/check_dependency_drift.py", "id": "goose", "version": "1.59.0"}
+{"at": "2026-11-15T22:01:57+00:00", "by": "scripts/check_dependency_drift.py", "id": "pi", "version": "0.79.9"}
+{"at": "2026-11-15T22:02:15+00:00", "by": "scripts/check_dependency_drift.py", "id": "omlx", "version": "0.8.0rc1"}
+{"at": "2026-11-15T22:02:15+00:00", "by": "scripts/check_dependency_drift.py", "id": "goose", "version": "1.59.0"}
+{"at": "2026-11-15T22:02:15+00:00", "by": "scripts/check_dependency_drift.py", "id": "pi", "version": "0.79.9"}
+{"id": "pi", "version": "0.0.0-fake", "at": "test", "by": "selftest"}
+{"at": "2026-11-15T22:02:17+00:00", "by": "scripts/check_dependency_drift.py", "id": "omlx", "version": "0.8.0rc1"}
+{"at": "2026-11-15T22:02:17+00:00", "by": "scripts/check_dependency_drift.py", "id": "goose", "version": "1.59.0"}
+{"at": "2026-11-15T22:02:17+00:00", "by": "scripts/check_dependency_drift.py", "id": "pi", "version": "0.79.9"}
+{"id": "omlx", "version": "0.8.0rc1", "at": "2026-11-15T22:04:43+00:00", "by": "scripts/check_dependency_drift.py"}
+{"id": "goose", "version": "1.59.0", "at": "2026-11-15T22:04:43+00:00", "by": "scripts/check_dependency_drift.py"}
+{"id": "pi", "version": "0.79.9", "at": "2026-11-15T22:04:43+00:00", "by": "scripts/check_dependency_drift.py"}

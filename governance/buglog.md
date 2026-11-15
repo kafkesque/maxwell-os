@@ -8,7 +8,7 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1619 decisions (census stamp 481ed0169abf8f9d, 2026-11-15) · 1354 bugs (359 open / 993 closed / 2 held; highest OPEN = BUG-1512) · 126 open tasks (MUST 42 / SHOULD 78 / WORTH 6; OWNER-moved 1, pipeline-moved 125; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1619 decisions (census stamp 481ed0169abf8f9d, 2026-11-15) · 1355 bugs (359 open / 994 closed / 2 held; highest OPEN = BUG-1512) · 126 open tasks (MUST 42 / SHOULD 78 / WORTH 6; OWNER-moved 1, pipeline-moved 125; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1619 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 882 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 25 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1619, D-2987/BUG-765)
 >
@@ -47267,3 +47267,10 @@ MEASURED 2026-11-15, reading `scripts/omlx_upgrade_preflight.py` diff_snapshots(
 THE CONFLICT IS RESOLVED, NOT EXCUSED. diff_snapshots() now returns an engine-version change as a MOVED entry (rc 1) that names the D-3179 remedy (`python3 scripts/hardware_calibrate.py` re-baseline), the selftest gained a control ("an engine version change is a MOVE (seats must be re-calibrated, D-3179)") so the refusal is SEEN (BUG-492), and verify_main's FAIL/ok text now distinguishes a moved window (repair config/agent_context.yaml) from a version change (re-baseline the seats).
 
 NOT YET DONE (the dead body is still dead): the six seats remain UNCALIBRATED under 0.8.0rc1. The remedy is mechanical and $0: run `python3 scripts/hardware_calibrate.py` (quiet samples) until the planning budget is stable, then `--write`. Logged here so the fix and the remaining re-baseline are the SAME entry, not two.
+## BUG-1513 (HIGH, FIXED 2026-11-15) — THE GOOSE APP UPDATED TO 1.59.0 BUT THE PATH BINARY THE REPO INVOKES STAYED 1.57.0: the same "app updated, consumer artifact not" class as oMLX (BUG-1511)
+
+MEASURED 2026-11-15: `goose --version` on PATH = **1.57.0**; `/Applications/Goose.app/Contents/Resources/bin/goose` = **1.59.0**. `~/.local/bin/goose` was a standalone 176 MB Mach-O binary dated Oct 28 (NOT a symlink), so the app update never reached the binary the repo's `config/agent_surface.yaml#client_bin` resolves FIRST (PATH before fallback). The owner's git log names "goose 1.57->1.59" (commit ca4ebe0f) as done; it was done for the APP and not for the CONSUMER.
+
+FIX (dynamic, not version-hardcoded): `~/.local/bin/goose` is now a SYMLINK to `/Applications/Goose.app/Contents/Resources/bin/goose`, so every future app update propagates to PATH automatically. The stale 1.57.0 binary is preserved as `~/.local/bin/goose.1.57.0.bak`. Verified: `goose --version` now reads 1.59.0.
+
+THE CLASS, NAMED. oMLX (BUG-1511) and goose (this bug) are the SAME defect one layer apart: an external dependency changes outside the tree, its derived consumer goes stale, and NOTHING named the dependency→consumers set, so each was found by accident. The systemic cure is built here: `config/dependencies.yaml` is the ONE home of "if X changes, these dependents must re-derive and how", and `scripts/check_dependency_drift.py` (--record/--check/--selftest, wired into the F9 family + the health ladder) compares each dependency's live version to its baseline and, on drift, PRINTS the checklist instead of leaving recall to a human. MEASURED 2026-11-15: the reader records omlx 0.8.0rc1 / goose 1.59.0 / pi 0.79.9, `--check` rc 0, and a tampered baseline correctly fires `DRIFT pi` + the checklist (4/4 selftest controls).

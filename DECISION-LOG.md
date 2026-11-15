@@ -13,9 +13,9 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1617 decisions (census stamp 6fb650a2740bd312, 2026-11-15) · 1348 bugs (355 open / 991 closed / 2 held; highest OPEN = BUG-1499) · 122 open tasks (MUST 38 / SHOULD 78 / WORTH 6; OWNER-moved 1, pipeline-moved 121; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1618 decisions (census stamp 0fb3a125ed4ccfdb, 2026-11-15) · 1348 bugs (355 open / 991 closed / 2 held; highest OPEN = BUG-1499) · 122 open tasks (MUST 38 / SHOULD 78 / WORTH 6; OWNER-moved 1, pipeline-moved 121; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1617 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 880 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 25 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1617, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1618 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 881 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 25 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1618, D-2987/BUG-765)
 >
 > Open BUGS by severity (population = the census's 355 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 97 · 🟨 MED 193 · 🟩 LOW 50 · UNLABELLED 0 (BUG-757) of 355 open.
 >
@@ -14898,3 +14898,34 @@ instrument reads that close condition (T-443, with the ceiling as its acceptance
 would move 33 rows from `undecidable` to `declared` while building nothing — BUG-540's rail nobody can satisfy
 wearing a declaration's clothes. The inflow check's own residual is declared in the rail: it cannot ask whether a
 DECLARED reason is TRUE, because two of the three reasons name a human word and a third party.
+## D-3522 — HOW THIS TREE IS DRIVEN FASTER WITHOUT WEAKENING A RAIL, AND THE RULE THAT FAILED ITS OWN TEST (2026-11-15)
+
+**The condition was tested, not met.** The instruction was to codify the fast-track rules "if they are 100% valid".
+They were not all valid. Last round asserted that the R5 rail prints every missing verdict in one pass; measured, it
+named **one per boundary pass**, three passes for three programs. That claim is recorded as UNVERIFIED and is **not**
+adopted. What replaces it is the weaker rule the same measurement supports — *ask the population, not the refusals* —
+which is D-3509 turned inward on the worker instead of on the data.
+
+**The cost of a round is now a number.** Three touched programs = 20,809 + 5,166 + 9,081 = **35,056 prompt tokens**
+of local review, plus one full boundary pass each. A round's price is therefore a property of **how many PROGRAMS it
+touches**, not of how much it does. And a draw made before an edit is a draw thrown away: program edits are batched
+per file and the draw is the last act before staging.
+
+**Which is why the backlog belongs in the free lane.** Four register repairs, a registry edit, a buglog entry and a
+mint cost **zero** draws this hour — the certifier split (D-3519) sends a declaration to five rails and never to the
+seat. Owed repairs that are declarations should be scheduled as their own rounds; a session that spends its budget on
+programs and leaves the declarations has spent it in the wrong place.
+
+**A probe outranks a reasoning chain.** "Does the birth gate still refuse an undecidable row?" was answered wrongly by
+reasoning — 32 rows *looked* like proof that it did not — and correctly by one probe row through `--validate`, in one
+call. Where a program can be run, run it: a hand-derived model of a program is a second implementation of that program,
+and always the worse one.
+
+**Birth order is serial, and the seriality is the content.** Two refusals in one sitting, in opposite directions: a row
+may not be born citing an unminted record, and a record may not cite a row that does not exist. `source` is frozen, so
+a wrong direction is unrecoverable. Mint the record first, name the **bug** it owes, and let the rows cite it after.
+
+**And the honest limit.** This snapshot exposes no subagent tool, so the fan-out the standing rules ask for cannot run
+here at all. What can be parallelised when it returns is named by shape: units that are disjoint NEW files verified by
+their own rail — the feed cursor, the citation rail, the remaining repairs. The spine never parallelises, because the
+order above is what the spine *is*.

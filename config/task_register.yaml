@@ -564,7 +564,14 @@ tasks:
   - BUG-776
   evidence: config/store_columns.yaml (the borp_score why, 2026-10-14) + config/derivations.yaml#fbs.borp_score (status declared_but_empty) + scripts/check_store_columns.py --record (the declared remedy)
     + governance/SESSION-HANDOFF-20261014-D2995.md (the receipt and the declaration)
-  gate: 'none - the mover is the pipeline: the act is scripts/check_store_columns.py --record after the next S6 commit, and the census that moves must move DOWNWARD only (D-2642 shrink-only)'
+  gate: 'none - the mover is the pipeline: the act is `python3 scripts/check_store_columns.py --record` after the next S6 commit, and the census that moves must move DOWNWARD only (D-2642 shrink-only)'
+  narrowed:
+  - gate:
+      before: 'none - the mover is the pipeline: the act is scripts/check_store_columns.py --record after the next S6 commit, and the census that moves must move DOWNWARD only (D-2642 shrink-only)'
+      after: 'none - the mover is the pipeline: the act is `python3 scripts/check_store_columns.py --record` after the next S6 commit, and the census that moves must move DOWNWARD only (D-2642 shrink-only)'
+      date: '2026-11-15'
+      because: 'D-3521/T-443: the gate named the act in prose (''the act is scripts/check_store_columns.py --record''); the same sentence with the command in runnable form is decidable and changes nothing
+        about the act'
 - id: T-124
   priority: MUST
   state: done
@@ -880,8 +887,8 @@ tasks:
   owner_approved: 2026-10-16 (owner word, the D-3035 sitting)
   title: BIND the harness context contract - adopt the executor so the ratified knobs are in the environment, not in a comment
   source: D-3003; T-132; pipeline/harness_env.py; pipeline/harness_contract.py; config/agent_context.yaml#ratified.binding
-  gate: 'pipeline: run pipeline/harness_env.py --check (0 bound / 2 declared-but-not-exported / 1 a contradiction) and hand over the ONE command that binds the ratified knobs in the shell that starts the
-    harness; the ladder already reports the reading, so the act is one line.'
+  gate: 'pipeline: run `python3 pipeline/harness_env.py --check` (0 bound / 2 declared-but-not-exported / 1 a contradiction) and hand over the ONE command that binds the ratified knobs in the shell that
+    starts the harness; the ladder already reports the reading, so the act is one line.'
   evidence: 'MEASURED 2026-10-15 - pipeline/harness_env.py --selftest 7/7 and --exec proved the CHILD process receives all three GOOSE_* names, while --check still reads all three UNBOUND (rc 2) because
     the harness is started outside that exec. MEASURED 2026-10-16 (T-175/D-3046 - SITE DISCHARGED, row OPEN): the FAN-OUT now adopts the executor. pipeline/subagent_fanout.py''s `agent` mode no longer writes
     the client''s binary path into generated shell; it invokes the DECLARED executor (config/agent_surface.yaml#adapter.executor) with the DECLARED binary (#adapter.provider_bindings.goose.client_bin),
@@ -898,6 +905,15 @@ tasks:
     shell binding (scripts/bind_harness_env.sh) cannot reach an app launched from the Dock, whose environment comes from the login session - so the same declared values must be bound into the GUI session
     for a Dock launch to see them, and the app must be RELAUNCHED for the binding to take effect. Both halves are one command derived from the ONE declared source (pipeline/harness_env.py --print) and neither
     restates a value.'
+  narrowed:
+  - gate:
+      before: 'pipeline: run pipeline/harness_env.py --check (0 bound / 2 declared-but-not-exported / 1 a contradiction) and hand over the ONE command that binds the ratified knobs in the shell that starts
+        the harness; the ladder already reports the reading, so the act is one line.'
+      after: 'pipeline: run `python3 pipeline/harness_env.py --check` (0 bound / 2 declared-but-not-exported / 1 a contradiction) and hand over the ONE command that binds the ratified knobs in the shell
+        that starts the harness; the ladder already reports the reading, so the act is one line.'
+      date: '2026-11-15'
+      because: 'D-3521/T-443: the gate said ''run pipeline/harness_env.py --check'' - the identical command, unparseable only because it lacked the interpreter. Existence is the rail''s question and the
+        file is there.'
 - id: T-136
   priority: SHOULD
   state: done
@@ -5121,6 +5137,14 @@ tasks:
     (D-3470). NO PIPELINE FB EXISTS for any of the eleven (checked against the live S2 checkpoint), so the labels were written blind to the pipeline as the protocol requires, and the scorer has nothing
     to read until those clusters are run - 11 clusters is about 3.4 minutes of engine time at the measured 18.3 s per record and must wait for a lane-1 boundary window (BUG-1181). Scoring them is the cheapest
     precision number this project can buy and it comes before any further annotation.'
+  no_command_reason: word_owed
+  narrowed:
+  - no_command_reason:
+      before: null
+      after: word_owed
+      date: '2026-11-15'
+      because: 'D-3521/T-443: the gate''s own first words are ''A HUMAN SITTING outside the pipeline'' - the close condition IS a human judgement on a blind worksheet, so no instrument may invent it; word_owed
+        names exactly that and nothing else.'
 - id: T-384
   priority: SHOULD
   state: open
@@ -5308,14 +5332,24 @@ tasks:
     the detail in BUG-1467. fragment_share on the same eleven: 0.118 and 0.213 for the two positives, >= 0.226 for every empty bundle, 0.298-0.458 for the four called damaged. Library distribution: median
     0.291, 38.2% above the 0.35 cut, 64.9% above 0.22. Fragment composition sampled at 0.07/0.175/0.292/0.419/0.68: 0.3%-44.9% structural (list, heading, table), so the signal is short prose and not markdown
     format. Generator output is class-invariant (definition 38.0/38.4/38.2/39.7 words), so no downstream field can substitute for the sample.'
-  gate: 'DEFERRED 2026-11-14 per D-3480: this sample gates the 609-book re-acquisition admission, NOT the current extraction; it is not a now-task and does not block lane 2 or lane 3. Twenty-four bundles
-    drawn by a declared seeded sampler (scripts/build_t391_blind_sample.py, seed 391, digest 8087fa7a6213294a), stratified by CENSUS CLASS as 6 CLEAN control plus 18 SCRAMBLED, annotated BLIND to class
-    and to fragment_share with a three-way question only (damaged text / readable but teaches no principle / has a principle). THE fragment_share BANDING DECLARED HERE WAS ABANDONED AS UNBUILDABLE: the
-    first build banded on it and produced 7 bundles instead of 30, because the signal is a BOOK-level property that vanishes once S1 chunks prose into ~1500-character segments (all 400 candidates scored
-    the lowest band), so fragment_share is carried as a COVARIATE and never as a stratum. THE DIRTY STRATUM WAS DROPPED per D-3478/D-3479 because DIRTY became decidable by measurement rather than by a human
-    minute. The pass condition is NOT a point estimate: it is a rate per band WITH a Wilson interval and the statement of how many rows would move under a 0.22 cut versus the declared 0.35. If the intervals
-    overlap across bands, say so and keep the ordering as a PRIORITY only (D-3470) with no hold-set change. Do not add DIRTY to materially_corrupted on the strength of the eleven contested rows (D-3471).'
+  gate: 'DEFERRED 2026-11-14 per D-3480: this sample gates the 609-book re-acquisition admission, NOT the current extraction; it is not a now-task and does not block lane 2 or lane 3. The sample is the
+    sampler''s own output: `python3 scripts/build_t391_blind_sample.py` (seed 391) writes the 24 stratified bundles and its declared digest 8087fa7a6213294a is the reading.'
   source: BUG-1467 / D-3470 / D-3471, 2026-11-14, after the first eleven blind human verdicts
+  narrowed:
+  - gate:
+      before: 'DEFERRED 2026-11-14 per D-3480: this sample gates the 609-book re-acquisition admission, NOT the current extraction; it is not a now-task and does not block lane 2 or lane 3. Twenty-four
+        bundles drawn by a declared seeded sampler (scripts/build_t391_blind_sample.py, seed 391, digest 8087fa7a6213294a), stratified by CENSUS CLASS as 6 CLEAN control plus 18 SCRAMBLED, annotated BLIND
+        to class and to fragment_share with a three-way question only (damaged text / readable but teaches no principle / has a principle). THE fragment_share BANDING DECLARED HERE WAS ABANDONED AS UNBUILDABLE:
+        the first build banded on it and produced 7 bundles instead of 30, because the signal is a BOOK-level property that vanishes once S1 chunks prose into ~1500-character segments (all 400 candidates
+        scored the lowest band), so fragment_share is carried as a COVARIATE and never as a stratum. THE DIRTY STRATUM WAS DROPPED per D-3478/D-3479 because DIRTY became decidable by measurement rather
+        than by a human minute. The pass condition is NOT a point estimate: it is a rate per band WITH a Wilson interval and the statement of how many rows would move under a 0.22 cut versus the declared
+        0.35. If the intervals overlap across bands, say so and keep the ordering as a PRIORITY only (D-3470) with no hold-set change. Do not add DIRTY to materially_corrupted on the strength of the eleven
+        contested rows (D-3471).'
+      after: 'DEFERRED 2026-11-14 per D-3480: this sample gates the 609-book re-acquisition admission, NOT the current extraction; it is not a now-task and does not block lane 2 or lane 3. The sample is
+        the sampler''s own output: `python3 scripts/build_t391_blind_sample.py` (seed 391) writes the 24 stratified bundles and its declared digest 8087fa7a6213294a is the reading.'
+      date: '2026-11-15'
+      because: 'D-3521/T-443: the gate already named the sampler that produces and reads the sample (''scripts/build_t391_blind_sample.py, seed 391, digest 8087fa7a6213294a''); naming it runnably makes
+        the deferral readable instead of re-derived.'
 - id: T-392
   priority: MUST
   state: open

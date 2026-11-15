@@ -40308,3 +40308,49 @@ decisions:
   - governance/buglog.md
   - config/task_register.yaml
   - config/rail_registry.yaml
+- id: D-3522
+  date: 2026-11-15
+  state: ACTIVE
+  category: HOW THIS TREE IS DRIVEN FASTER WITHOUT WEAKENING A RAIL - EVERY FAST-TRACK RULE MUST SURVIVE ITS OWN MEASUREMENT, AND ONE OF THEM DID NOT
+  title: the cost of a round is now measured (one local draw per touched program, zero for config-only work), and the rules that follow are codified with the evidence that produced them - including the
+    claim that failed
+  bugs:
+  - BUG-1506
+  does_not_supersede:
+  - D-3521
+  related:
+  - D-3518
+  - D-3520
+  - D-3521
+  - D-3509
+  - D-3273
+  - BUG-1199
+  decision: "TAKEN 2026-11-15 on the owner's conditional instruction (\"codify the fast-track rules IF they are 100% valid\"), so\nthe condition was TESTED per rule rather than assumed. It cites BUG-1506\
+    \ as its EVIDENCE and not as its owner -\nthe hours spent closing that bug are where every number below was measured - and its subject is the PROCESS that\nproduces records rather than the corpus, which\
+    \ is why it fixes nothing and prices everything.\n(1) THE CLAIM THAT FAILED ITS OWN TEST, AND IS THEREFORE NOT CODIFIED. Last round this session asserted \"the R5 rail\n  prints every missing verdict\
+    \ in one pass - it named both files at once\". MEASURED 2026-11-15: three staged programs\n  each lacking an APPROVE were named ONE PER PREFLIGHT PASS (task_register.py, then install_git_hooks.sh, then\n\
+    \  check_task_decidability.py), and only by reading the loop was the ambiguity found. The claim is therefore recorded\n  as UNVERIFIED and not adopted. What is adopted is the weaker rule the SAME measurement\
+    \ supports, and it is weaker\n  in the direction that matters: ask the POPULATION, not the refusals (D-3509 applied inward). A rail that names one\n  subject at a time is a rail you must approach N\
+    \ times; a worker who derives the population first approaches it once.\n  (2) A DRAW IS PRICED PER FILE AND THE PRICE IS PAID, NOT DISCOVERED. MEASURED this round: the three touched programs\n  cost\
+    \ 20,809 + 5,166 + 9,081 = 35,056 prompt tokens of local review and three full boundary passes. The cost of a\n  round is therefore not a property of the WORK, it is a property of the number of PROGRAMS\
+    \ THE ROUND TOUCHES. A\n  round that touches one program and ten declarations is cheap; a round that touches five programs is not, whatever\n  it does. Corollary, and the reason this is a law and not\
+    \ advice: an edit made AFTER a draw re-opens the draw, so\n  program edits are batched per file and the draw is the LAST act before staging.\n(3) CONFIG-ONLY WORK IS FREE, AND THAT IS WHERE THE BACKLOG\
+    \ LIVES. MEASURED the same hour: four register repairs, a\n  registry edit, a buglog entry and a decision mint cost ZERO draws, because the commit boundary's certifier split\n  (D-3519) sends a DECLARATION\
+    \ to the five declaration rails rather than to the seat. Every owed repair that is a\n  declaration should be scheduled as one of these rounds; a session that spends its budget on programs and leaves\
+    \ the\n  declarations is spending it in the wrong place.\n(4) A PROBE OUTRANKS A REASONING CHAIN. MEASURED: the question \"does the birth gate still refuse an undecidable row?\"\n  was answered WRONGLY\
+    \ by reasoning (the 32 rows looked like proof that it did not) and CORRECTLY by one probe row\n  walked through `--validate`, in one call. The general rule: where a writer, rail or oracle can be RUN,\
+    \ run it -\n  a hand-derived model of a program's behaviour is a second implementation of that program (C12), and it is always\n  the worse one.\n(5) DERIVE THE LABEL FROM THE ARTIFACT. MEASURED twice\
+    \ in one sitting: `doc_append` refused two duplicate keys that\n  were typed rather than cut from the entry (an ellipsis, then backticks), and the write itself was correct both\n  times. The precondition\
+    \ is now enforced in the library rather than in the habit of the author.\n(6) BIRTH ORDER IS SERIAL BY LAW AND THE SERIALITY IS NOT OVERHEAD. MEASURED: two refusals in one sitting, in\n  opposite directions\
+    \ - the row may not be born citing an unminted record, and the record may not cite a row that\n  does not exist. `source` is frozen, so a wrong direction is UNRECOVERABLE, which is why the order is\
+    \ a law: the\n  record is minted first and names the BUG it owes; the rows that cite it are born second. A record that wants to\n  name the row it precedes should name the bug instead, because the bug\
+    \ is the thing it fixes.\n(7) THE SPINE IS SERIAL AND THAT IS A PROPERTY, NOT A DEFECT. MEASURED: after every register write, the faces are\n  re-derived (gov_sync rewrote four of them, all equal to\
+    \ their own re-derivation) and the commit follows. Hand\n  editing a derived face would be a second writer for a document that has one. No round may end without the sync,\n  because an unsynced face\
+    \ is a governance claim that the registers no longer support.\n(8) DELEGATION IS AN ENVIRONMENT FACT, NOT A PREFERENCE, AND SAYING SO IS PART OF THE RECORD. This tool snapshot\n  exposes no subagent\
+    \ tool, so the parallel fan-out the standing rules ask for cannot be executed here at all. What\n  CAN be parallelised when it returns is named by shape and not by wish: units that are DISJOINT NEW\
+    \ FILES verified\n  by their own rail - the feed cursor (T-438), the citation rail (T-433) and the 29 remaining repairs (T-443) never\n  write the same file as each other. The governance spine never\
+    \ parallelises in any environment, because the order\n  in clause (6) is the content."
+  files:
+  - config/task_register.yaml
+  - scripts/task_register.py
+  - scripts/check_task_decidability.py

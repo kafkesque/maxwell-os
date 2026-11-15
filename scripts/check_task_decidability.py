@@ -57,7 +57,12 @@ SKIP_DIRS = frozenset(
 sys.path.insert(0, str(ROOT / "scripts"))
 from check_gate_oracle import ceiling_fault  # noqa: E402 - the ONE implementation of the shrink-only rule
 from lib.write_guard import temp_beside  # noqa: E402 - BUG-1240: the ONE place a temp name is chosen (C6)
-from lib.decidability import REASONS, command_targets  # noqa: E402 - the ONE home of the vocabulary
+from lib.decidability import (  # noqa: E402 - the ONE home of the vocabulary
+    REASONS,
+    command_targets,
+    names_command,
+    reason_faults,
+)
 
 
 def rel_files(root: Path = ROOT) -> set[str]:
@@ -98,7 +103,125 @@ def classify(
         if reason in reasons:
             return "declared", f"declared.{reason}"
         return "fault", "fault.reason_off_vocabulary"
+    #: TWO MEANINGS, TWO CODES (D-3520 clause 2, measured 2026-11-15). A gate that NAMES a command the tree does
+    #: not contain and a gate that names NOTHING are the same COUNT and different REPAIRS, and until this split they
+    #: shared one sentence: "names no runnable command". MEASURED on the live register, that sentence was FALSE for
+    #: T-433 and T-438 - both name the exact script they exist to create - so the rail told two authors to fix a
+    #: defect neither had, while the tree's own ruling (check_gate_oracle: `gate_command_absent` is a NOTE, "a rail
+    #: that faults a row for naming its own deliverable would teach the next author to stop naming it") already said
+    #: the opposite. The COUNT is deliberately unchanged: a named-but-absent command is NOT an exemption (accepting
+    #: it would let any row escape undecidability by naming a file it never writes), so it stays in the population
+    #: the ceiling governs and it is the DECLARATION (`instrument_missing`) that moves it to `declared`.
+    if scripts or justs:
+        return "undecidable", "undecidable.instrument_absent"
     return "undecidable", "undecidable.no_command"
+
+
+INFLOW_RESIDUAL = (
+    "STRUCTURE, NOT TRUTH: this answers whether a row that ENTERS the register is decidable at the same grain the "
+    "birth gate asks, and whether a row that changes LOSES a command it had. It cannot ask whether a DECLARED "
+    "reason is TRUE - nothing in this tree can, because the three reasons name a human word, a third party or a "
+    "missing instrument, and only the owner can witness the first two. A row that ADDS a declaration to a row that "
+    "already named a live command is therefore not refused here: that is a false declaration, the class the "
+    "shrink-only ceiling counts. The population is every staged config/task_register.yaml that differs from HEAD."
+)
+
+
+def inflow_faults(
+    staged: list[dict], head: list[dict], reasons: tuple[str, ...] = REASONS
+) -> tuple[list[str], dict[str, int]]:
+    """THE INFLOW WATCHMAN — every row that ENTERS the register must pass the birth gate, and none may LOSE its command.
+
+    WHY THIS EXISTS (D-3521, measured 2026-11-15). `scripts/task_register.py` refuses an undecidable row AT BIRTH,
+    and a live probe on 2026-11-15 proved it still does. MEASURED anyway: 32 of the 94 undecidable live rows were
+    born AFTER that gate landed on 2026-11-09 - so they did not enter through the writer. The register has a SECOND
+    route (the editor) and NOTHING asked it the birth question, so the gate was real for the writer and invisible
+    for the file. That is D-3518's shape exactly: a correction must be a deterministic check in the seat where the
+    defect is born, and this defect is born at the COMMIT, not at the call.
+
+    TWO QUESTIONS, BOTH ABOUT THE DELTA AND NEITHER ABOUT THE CORPUS:
+      * a row whose id is ABSENT from HEAD is NEW, and its gate must name a command or declare one of the three
+        reasons - asked through the same PURE predicate the birth gate asks (`lib.decidability.reason_faults`), so
+        the two can never disagree about what "undecidable" means (C12/T-425);
+      * a row present in BOTH must not MOVE from a command gate to a prose gate. A repair route that can narrow a
+        gate is, by construction, a route that could also launder one, so the direction that ADDS debt is refused
+        here and the direction that PAYS it stays free. It is a COMPARISON and not a re-reading, so it never
+        punishes the 94 rows this session inherited.
+
+    The corpus is deliberately out of scope: re-reading 120 live rows at every commit would re-make the ceiling's
+    judgement in a second place and would make any commit that touches the register pay for debt it did not create.
+    `--staged` answers "did THIS commit let a row in that no instrument can read?" and nothing else.
+    """
+    out: list[str] = []
+    head_by_id = {str(r.get("id")): r for r in head}
+    counts = {"new": 0, "changed": 0, "quiet": 0}
+    for row in staged:
+        tid = str(row.get("id"))
+        pre = head_by_id.get(tid)
+        if pre is None:
+            counts["new"] += 1
+            for fault in reason_faults(row):
+                out.append(f"NEW row {tid} would enter the register " + fault)
+            continue
+        counts["changed"] += 1
+        if str(pre.get("gate") or "") == str(row.get("gate") or ""):
+            counts["quiet"] += 1
+            continue
+        had, has = names_command(pre.get("gate")), names_command(row.get("gate"))
+        declared = str(row.get("no_command_reason") or "") in reasons
+        if had and not has and not declared:
+            out.append(
+                f"{tid} LOSES its command: the gate named a runnable target at HEAD and now names none, with no "
+                "declared reason - a repair may pay debt and may never create it, because the same narrowing route "
+                "serves both directions (D-3521)"
+            )
+    return out, counts
+
+
+def staged_rows(path: str = "config/task_register.yaml") -> tuple[list[dict] | None, str]:
+    """The staged copy of the register, or a NAMED reason it cannot be read. Never an empty list as a stand-in.
+
+    D-3520 clause 1: an input this cannot read is NOT an input that did not change. The three degenerate arms are
+    answered separately, because collapsing them is exactly the fail-open defect this rail's sibling was fixed for
+    on 2026-11-15 (BUG-1505): not-staged is QUIET (no subject), unreadable and unparseable are REFUSALS.
+    """
+    import subprocess
+
+    import yaml
+
+    proc = subprocess.run(
+        ["git", "show", ":" + path], cwd=str(ROOT), capture_output=True, text=True
+    )
+    if proc.returncode != 0:
+        return None, f"the INDEX copy of {path} could not be read ({proc.stderr.strip()[:200]})"
+    try:
+        doc = yaml.safe_load(proc.stdout) or {}
+    except yaml.YAMLError as exc:
+        return None, f"the INDEX copy of {path} did not parse ({exc})"
+    return list(doc.get("tasks") or []), ""
+
+
+def head_rows(path: str = "config/task_register.yaml") -> tuple[list[dict] | None, str]:
+    """The HEAD copy — the PRE-IMAGE of the commit. A missing HEAD copy is a new file and CEDES; a broken one refuses."""
+    import subprocess
+
+    import yaml
+
+    exists = subprocess.run(
+        ["git", "cat-file", "-e", f"HEAD:{path}"], cwd=str(ROOT), capture_output=True
+    )
+    if exists.returncode != 0:
+        return [], ""  #: asked of git, never inferred from an empty read (D-3520 clause 3)
+    proc = subprocess.run(
+        ["git", "show", f"HEAD:{path}"], cwd=str(ROOT), capture_output=True, text=True
+    )
+    if proc.returncode != 0:
+        return None, f"the HEAD copy of {path} could not be read ({proc.stderr.strip()[:200]})"
+    try:
+        doc = yaml.safe_load(proc.stdout) or {}
+    except yaml.YAMLError as exc:
+        return None, f"the HEAD copy of {path} did not parse ({exc})"
+    return list(doc.get("tasks") or []), ""
 
 
 def selftest() -> int:
@@ -122,7 +245,13 @@ def selftest() -> int:
             "a gate naming a DEAD path is NOT decidable - existence is the rail's question",
             {"gate": "run `python3 scripts/does_not_exist.py`"},
             "undecidable",
-            "undecidable.no_command",
+            "undecidable.instrument_absent",
+        ),
+        (
+            "a gate naming a DEAD path and DECLARING its reason is declared, not undecidable - the repair the message names",
+            {"gate": "run `python3 scripts/does_not_exist.py`", "no_command_reason": "instrument_missing"},
+            "declared",
+            "declared.instrument_missing",
         ),
         (
             "a row declaring one of the three reasons is DECLARED, not undecidable",
@@ -161,7 +290,59 @@ def selftest() -> int:
     print(
         f"{'PASS' if vocab else 'FAIL'} +1  the vocabulary is CLOSED at three reasons (no fourth)"
     )
-    return 0 if ok == len(cases) and shrink and vocab else 1
+    #: D-3521's INFLOW controls. SIX arms, and the last two are the reason this is a comparison: the check must be
+    #: SEEN to refuse the defect (a prose row entering, a command leaving) and SEEN to stay quiet on the repair
+    #: (a prose row that gains a command). A one-directional control would certify a guard that refuses everything.
+    inflow_cases: tuple[tuple[str, list[dict], list[dict], bool], ...] = (
+        ("INFLOW: an unchanged row is QUIET", [{"id": "T-1", "gate": "none"}], [{"id": "T-1", "gate": "none"}], False),
+        (
+            "INFLOW: a NEW prose row is REFUSED (the defect that entered 32 times)",
+            [{"id": "T-2", "gate": "it will be obvious"}],
+            [],
+            True,
+        ),
+        (
+            "INFLOW: a NEW row naming a command is ADMITTED",
+            [{"id": "T-2", "gate": "run `python3 scripts/check_repo_integrity.py`"}],
+            [],
+            False,
+        ),
+        (
+            "INFLOW: a NEW row DECLARING its reason is ADMITTED (the lawful form of the same row)",
+            [{"id": "T-2", "gate": "none", "no_command_reason": "word_owed"}],
+            [],
+            False,
+        ),
+        (
+            "INFLOW: a NEW row declaring an OFF-VOCABULARY reason is REFUSED",
+            [{"id": "T-2", "gate": "none", "no_command_reason": "because"}],
+            [],
+            True,
+        ),
+        (
+            "INFLOW: a row that LOSES its command is REFUSED (the laundering direction of the repair route)",
+            [{"id": "T-3", "gate": "it will be obvious"}],
+            [{"id": "T-3", "gate": "run `python3 scripts/check_repo_integrity.py`"}],
+            True,
+        ),
+        (
+            "INFLOW: a prose row that GAINS a command is QUIET (paying debt is never punished - BUG-457)",
+            [{"id": "T-3", "gate": "run `python3 scripts/check_repo_integrity.py`"}],
+            [{"id": "T-3", "gate": "it will be obvious"}],
+            False,
+        ),
+    )
+    inflow_ok = 0
+    for name, staged, head, want_fault in inflow_cases:
+        got = len(inflow_faults(staged, head, REASONS)[0])
+        good = (got > 0) == want_fault
+        inflow_ok += good
+        print(f"{'PASS' if good else 'FAIL'} {inflow_ok}/{len(inflow_cases)}  {name} -> {got} fault(s)")
+    return (
+        0
+        if ok == len(cases) and shrink and vocab and inflow_ok == len(inflow_cases)
+        else 1
+    )
 
 
 def declared_ceiling(path: Path = CFG) -> tuple[int | None, str, tuple[str, ...]]:
@@ -189,14 +370,50 @@ def declared_ceiling(path: Path = CFG) -> tuple[int | None, str, tuple[str, ...]
         )
 
 
+def staged_main() -> int:
+    """THE COMMIT-BOUNDARY ARM (D-3521). Population first (D-3509), then the faults, then one verdict."""
+    staged, why = staged_rows()
+    if staged is None:
+        print(f"FAIL-CLOSED (C16): {why} - an input this rail cannot read is NOT an input that did not change", file=sys.stderr)
+        return 1
+    head, why = head_rows()
+    if head is None:
+        print(f"FAIL-CLOSED (C16): {why} - the pre-image is unreadable, so no delta can be stated", file=sys.stderr)
+        return 1
+    faults, counts = inflow_faults(staged, head)
+    print(
+        f"register inflow: {len(staged)} staged row(s) against {len(head)} at HEAD - "
+        f"{counts['new']} NEW, {counts['changed']} carried over, {counts['quiet']} unchanged gate, {len(faults)} fault(s)"
+    )
+    for fault in faults:
+        print("  " + fault)
+    if faults:
+        print(
+            f"REFUSED: {len(faults)} row(s) would enter or move in a way no instrument can read (D-3521)",
+            file=sys.stderr,
+        )
+        return 1
+    print(
+        "ok register inflow: every NEW row passes the birth gate the writer asks, and no row lost a command"
+    )
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     """Report the reading, or write the receipt. The count is compared to a declared, shrink-only ceiling."""
     ap = argparse.ArgumentParser(description="is this task row closable by a machine? (T-359)")
     ap.add_argument("--selftest", action="store_true")
     ap.add_argument("--receipt", action="store_true")
+    ap.add_argument(
+        "--staged",
+        action="store_true",
+        help="commit rail: judge the rows THIS commit ADDS (the inflow), never the corpus (D-3521)",
+    )
     args = ap.parse_args(argv)
     if args.selftest:
         return selftest()
+    if args.staged:
+        return staged_main()
 
     import yaml
 

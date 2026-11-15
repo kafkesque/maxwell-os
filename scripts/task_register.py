@@ -109,8 +109,34 @@ RECLASS_KEY = "reclassified"
 #: (measured by gov_sync.task_faults_coded, the ONE oracle), the pre-image is journalled under `narrowed`, and
 #: nothing is blanked. A narrowing that removes no fault, adds one, or touches a clean cell is refused. `id` and
 #: `source` stay frozen: no fault code is narrowable on them (see amend_row).
-NARROW_CELLS: tuple[str, ...] = ("gate", "title")
+#: THIRD MEMBER, AND IT CLOSES A DEAD END MEASURED 2026-11-15 (D-3521). `no_command_reason` is neither identity
+#: nor attribute and belonged to NO class, so the ONE repair the decidability birth gate demands - "name a command,
+#: or declare one of the three reasons" - had no governed route: the declaration could be made only by editing the
+#: YAML by hand. MEASURED consequence: 32 of the 94 undecidable live rows were born AFTER the birth gate landed
+#: (2026-11-09), i.e. written AROUND a gate nobody could satisfy; the debt went 61 -> 94 against a SHRINK-ONLY
+#: ceiling of 61, so the ceiling became unsatisfiable by any lawful act. A gate whose only repair route is the
+#: editor teaches the editor. The cell joins the SAME narrowing mechanism, with the same three refusals: the new
+#: value must leave a STRICT SUBSET of the row's fault codes, the pre-image is journalled under `narrowed`, and
+#: nothing is blanked.
+NARROW_CELLS: tuple[str, ...] = ("gate", "title", "no_command_reason")
 NARROW_KEY = "narrowed"
+#: THE DECIDABILITY FAULT CODE, and it is a CODE rather than a message because narrowing compares SETS (D-3359).
+#: The RULE is not restated here: `lib.decidability.reason_faults` is the one home (C12/T-425), and this module
+#: only asks it a yes/no question and attaches the label the rail already prints. Namespaced like the rail's own
+#: codes so the two readings join without a translation table.
+UNDECIDABLE_CODE = "undecidable.no_command"
+
+
+def _decidability_codes(record: dict) -> set[str]:
+    """The decidability FAULT CODES for one record, from the ONE pure predicate (C12; no I/O, D-3410).
+
+    Asked through `lib.decidability.reason_faults` so the narrowing route and the birth gate can never disagree
+    about what "undecidable" means - which is exactly how this cell class became a dead end: the birth gate asked
+    a question that no repair route ever asked, so a row could be refused forever and amended never.
+    """
+    from lib.decidability import reason_faults  # noqa: PLC0415 - one home for the rule, not for the label
+
+    return {UNDECIDABLE_CODE} if reason_faults(record) else set()
 #: REQUIRED is not FROZEN: a row must CARRY these from birth, while only IDENTITY_CELLS may never move.
 REQUIRED_CELLS: tuple[str, ...] = IDENTITY_CELLS + ATTRIBUTE_CELLS + (STATE_KEY,)
 
@@ -327,14 +353,17 @@ def _hygiene_codes(record: dict, declared: dict) -> set[str]:
 def amend_row(
     doc: dict, tid: str, cell: str, value: str, because: str, date: str, declared: dict
 ) -> tuple[dict, list[str]]:
-    """Narrow ONE cell (gate | title) — the ONLY route a frozen-or-unclassified cell may move (T-353).
+    """Narrow ONE cell (gate | title | no_command_reason) — the ONLY route a frozen-or-unclassified cell may move.
 
-    A cell that already carries no hygiene fault may not be amended (that would be a rewrite, not a repair), and
-    an amendment must leave the row with a STRICT SUBSET of its pre-image fault codes, with the pre-image
-    journalled under `narrowed`. This is the cell-mutability act that repairs the rows the birth gate froze
-    (T-351 title, T-353/T-354 gate) WITHOUT deleting history (the pre-image is journalled) and WITHOUT weakening
-    a rule (the fault is measured away; the measurement is the gate). `state`, `priority`, `mover`, `id` and
-    `source` are never touched here.
+    A cell that already carries no fault may not be amended (that would be a rewrite, not a repair), and
+    an amendment must leave the row with a STRICT SUBSET of its pre-image fault codes (mint hygiene AND
+    decidability, the two oracles the birth gate asks), with the pre-image journalled under `narrowed`. This is the
+    cell-mutability act that repairs the rows the birth gate froze (T-351 title, T-353/T-354 gate, and - since
+    D-3521 - the undecidable gate the decidability rule refuses) WITHOUT deleting history (the pre-image is
+    journalled) and WITHOUT weakening a rule (the fault is measured away; the measurement is the gate). It also
+    closes the laundering direction for free: a command gate turned into prose ADDS `undecidable.no_command`, so the
+    strict-subset rule refuses that amendment with no extra code. `state`, `priority`, `mover`, `id` and `source`
+    are never touched here.
     """
     if cell not in NARROW_CELLS:
         return doc, [
@@ -360,17 +389,20 @@ def amend_row(
         ]
     if str(pre.get(cell)) == value:
         return doc, [tid + ": " + cell + " is already '" + value + "' - nothing to narrow"]
-    pre_codes = _hygiene_codes(pre, declared)
+    #: TWO ORACLES, ONE COMPARISON (D-3521). Mint hygiene is the writer's own fault set; DECIDABILITY is the birth
+    #: gate's, and until 2026-11-15 it was absent here - so the exact fault a row is REFUSED for at birth was the
+    #: one fault this route could not see, and an undecidable row was unamendable by construction.
+    pre_codes = _hygiene_codes(pre, declared) | _decidability_codes(pre)
     if not pre_codes:
         return doc, [
             tid
             + ": "
             + cell
-            + " carries no hygiene fault - an amendment of a clean cell is a rewrite, "
+            + " carries no fault (hygiene or decidability) - an amendment of a clean cell is a rewrite, "
             "not a repair; there is nothing to narrow"
         ]
     post = dict(pre, **{cell: value})
-    post_codes = _hygiene_codes(post, declared)
+    post_codes = _hygiene_codes(post, declared) | _decidability_codes(post)
     if post_codes - pre_codes:
         return doc, [
             tid
@@ -1263,6 +1295,66 @@ def selftest() -> int:
         (
             "AMEND: an absent id changes nothing",
             amend_row(amend_base, "T-404", "gate", "none", "why", "2026-04-04", declared)[1] != [],
+            True,
+        ),
+        #: D-3521's controls. The route that did not exist is controlled in BOTH directions: the repair must be
+        #: POSSIBLE (an undecidable gate amended to a command, or a row declaring its reason) and the laundering
+        #: must remain IMPOSSIBLE (a command gate turned into prose). Without the second pair, "give the gate a
+        #: repair route" would be indistinguishable from "let a gate lose its command".
+        (
+            "AMEND (D-3521): an UNDECIDABLE gate may be repaired to a command - the decline the birth gate demands now has a route",
+            amend_row(
+                {"tasks": [{"id": "T-11", "gate": "it will be obvious", "state": "open"}]},
+                "T-11",
+                "gate",
+                "run `python3 scripts/check_repo_integrity.py`",
+                "why",
+                "2026-04-04",
+                declared,
+            )[1]
+            == [],
+            True,
+        ),
+        (
+            "AMEND (D-3521): an undecidable row may DECLARE its reason - the second half of the birth gate's own instruction",
+            amend_row(
+                {"tasks": [{"id": "T-11", "gate": "none", "state": "open"}]},
+                "T-11",
+                "no_command_reason",
+                "word_owed",
+                "why",
+                "2026-04-04",
+                declared,
+            )[1]
+            == [],
+            True,
+        ),
+        (
+            "AMEND (D-3521): a COMMAND gate may NOT be turned into prose - the strict-subset rule refuses the laundering direction",
+            amend_row(
+                {"tasks": [{"id": "T-11", "gate": "run `python3 scripts/check_repo_integrity.py`", "state": "open"}]},
+                "T-11",
+                "gate",
+                "it will be obvious",
+                "why",
+                "2026-04-04",
+                declared,
+            )[1]
+            != [],
+            True,
+        ),
+        (
+            "AMEND (D-3521): an out-of-vocabulary reason is refused by the SAME predicate the birth gate uses",
+            amend_row(
+                {"tasks": [{"id": "T-11", "gate": "none", "state": "open"}]},
+                "T-11",
+                "no_command_reason",
+                "because",
+                "why",
+                "2026-04-04",
+                declared,
+            )[1]
+            != [],
             True,
         ),
     ]

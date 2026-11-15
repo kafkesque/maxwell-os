@@ -6237,3 +6237,37 @@ tasks:
     debt count on each pass and end at `population 0 module(s); 0 declared`, and the --selftest must still hold 10/10. Any module whose workers must be JOINED to collect results keeps its join but bounds
     it with a deadline, and says so in its own comment rather than silently reverting the pattern - a bounded join is the only acceptable reason for this pin to keep an entry, and it must name the deadline.'
   state: open
+- id: T-443
+  priority: MUST
+  mover: pipeline
+  source: BUG-1506 (the repair route exists and the register can now pay its own decidability debt) + D-3521 clause 5 (the debt is not cleaned by the record that names it) + BUG-540 (a rail nobody can satisfy
+    is not a rail)
+  why: The decidability rail is RED against a ceiling whose reader REFUSES the one edit that would quiet it (the measured population and the ceiling are in `evidence`, because a count has ONE home - BUG-588).
+    Until D-3521 there was no lawful way to repair a single one of them, which is why 32 were written around the birth gate instead. The route now exists (`task_register.py --amend --set`), and this row
+    is the PAYMENT - deliberately a row and not a mass edit, because each of the 94 needs its own decision about what actually READS that close condition, and a one-word declaration applied 33 times would
+    move rows from `undecidable` to `declared` while building nothing.
+  evidence: 'MEASURED 2026-11-15 by scripts/check_task_decidability.py: 120 live rows - decidable 25, declared 1, undecidable 94, fault 0; ceiling 61. Of the 94, 34 were born after 2026-11-12 and 32 of
+    those fail the birth predicate at the commit that introduced them (verified at their own refs: T-381 at 074ac20d, T-384 at 615adce3, T-396/T-410/T-417/T-418 at f8ec0bad). Two of the 34 (T-433, T-438)
+    are the opposite defect: they DO name the exact script each creates, and the rail called it "names no runnable command" - fixed as BUG-1506 part 3.'
+  title: PAY THE DECIDABILITY DEBT THROUGH THE NEW ROUTE - 33 REPAIRS, ONE DECISION PER ROW, UNTIL THE READER READS GREEN
+  gate: 'Repair rows through scripts/task_register.py --amend --set (gate or no_command_reason) so that `python3 scripts/check_task_decidability.py` exits 0 at or below the declared ceiling, and never by
+    raising the ceiling - the reader refuses that. Each repair names, in its own `because`, WHICH instrument reads that close condition (a command that exists, named into the gate) or WHO owes it (one of
+    the three declared reasons, with the witness named when it is word_owed). A row whose close condition genuinely needs an instrument that does not exist is not repaired by a declaration alone: it names
+    the row that will build the reader, so `instrument_missing` never becomes wallpaper. Acceptance is the reader AND the receipt: `--receipt` must list every `declared` row with its reason, and the count
+    of `declared` rows must not grow faster than rows that name a real command.'
+  state: open
+- id: T-444
+  priority: SHOULD
+  mover: pipeline
+  source: D-3521 clause 3 (the inflow check states its population as the delta) + BUG-1506 (the check asks ONE of the three birth predicates) + D-3518 clause 1 (a correction asks the inflow, in the seat
+    where the defect is born)
+  why: 'D-3521 put an inflow check at the commit boundary, and it asks exactly one of the three predicates the birth gate asks: decidability. The other two - mint hygiene and the citation join - are still
+    guarded ONLY at the call, so a row hand-added with a fabricated D-token or an owner-gate hygiene fault still enters silently: the exact hole BUG-1506 proved exists for decidability, one predicate over.
+    MEASURED 2026-11-15 by reading the writer: add_row asks hygiene_faults, then reason_faults, then citation_faults; the commit rail asks only the middle one.'
+  evidence: 'MEASURED 2026-11-15: `check_task_decidability.py --staged` reports 259 staged rows against 259 at HEAD with 0 NEW; the inflow function calls lib.decidability.reason_faults only. task_register.add_row
+    calls three predicates (hygiene_faults line ~590, reason_faults ~597, citation_faults ~605), so two of three are unguarded at the file.'
+  title: EXTEND THE INFLOW CHECK TO ALL THREE BIRTH PREDICATES, SO THE EDITOR ROUTE IS REFUSED AT THE SAME GRAIN AS THE CALLER
+  gate: python3 scripts/check_task_decidability.py --staged must refuse a NEW row that carries a mint-hygiene fault or a `source` token that does not resolve, using the writer's OWN predicates (hygiene_faults,
+    citation_faults) so the two seats cannot disagree (C12); its --selftest must hold the existing seven inflow arms plus one per added predicate, in BOTH directions (a bad new row REFUSED, a clean new
+    row QUIET). Acceptance is the reader on a fixture register, because a real commit cannot be made to fail on demand.
+  state: open

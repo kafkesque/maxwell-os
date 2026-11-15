@@ -40260,3 +40260,51 @@ decisions:
   - scripts/check_r5_verdicts.py
   - governance/buglog.md
   - config/task_register.yaml
+- id: D-3521
+  date: 2026-11-15
+  state: ACTIVE
+  category: A GATE WITH NO LAWFUL REPAIR ROUTE TEACHES THE EDITOR - A REFUSAL MUST SHIP WITH THE ROUTE THAT SATISFIES IT, AND ITS QUESTION IS ASKED OF THE INFLOW AND NOT ONLY OF THE CALLER
+  title: an undecidable row was unamendable by construction, so 32 rows were written around the birth gate and the shrink-only ceiling became unsatisfiable by any lawful act - the repair is one mechanism
+    judged by direction, plus a commit-time check of the delta
+  bugs:
+  - BUG-1506
+  related:
+  - D-3518
+  - D-3514
+  - D-3520
+  - D-3410
+  - BUG-540
+  - BUG-492
+  - BUG-457
+  - D-3509
+  decision: "TAKEN 2026-11-15, after four measurements and one live probe. This record owns BUG-1506: the decidability rail\nhas been RED since 2026-11-12 because the birth gate that refuses an undecidable\
+    \ row shipped WITHOUT the route\nthat repairs one, so 32 rows were written around it and the commit boundary asked nobody. (1) THE MEASUREMENT, IN THE ORDER IT WAS FORCED. The\n  rail is red at 94 against\
+    \ a SHRINK-ONLY ceiling of 61. The reading is HEAD, not the worktree. The birth gate STILL\n  refuses an undecidable row - proved by walking a probe row through `task_register.py --validate` - so the\
+    \ gate was\n  not the hole. Yet 32 of the 94 were born AFTER that gate landed, and each one's gate fails the predicate AT THE\n  COMMIT THAT INTRODUCED IT: they did not enter through the writer. The\
+    \ register has a second route (the editor) and\n  nothing asked the file the question the writer asks its caller. The debt then went 61 -> 94 against a ceiling that\n  may only fall, so the rail became\
+    \ unsatisfiable by any lawful act: raising the number is refused by its reader,\n  cleaning the debt had NO route, and narrowing the rail would be a widening that needs a minted act.\n  (2) A REFUSAL\
+    \ MUST SHIP WITH THE ROUTE THAT SATISFIES IT. `gate` is narrowing-only and narrowing compared\n  mint-hygiene codes only, while `no_command_reason` belonged to NO cell class - so the one fault the decidability\n\
+    \  gate refuses was the one fault the only repair route could not see, and an undecidable row was unamendable by\n  construction. This is D-3514's shape one level down (\"no remedy may consume its own\
+    \ route\"): the rule that refuses\n  had eaten the road that would have satisfied it. The remedy is NOT a new mechanism. The cell joins NARROW_CELLS and\n  the comparison unions the decidability predicate\
+    \ (`lib.decidability.reason_faults`, the one home, C12) with the\n  hygiene codes; the pre-existing fault requirement, the strict-subset requirement and the journalled pre-image all\n  stand. The strict-subset\
+    \ rule then refuses the laundering direction FOR FREE, because a command gate rewritten as\n  prose ADDS `undecidable.no_command` - so the route that pays debt and the route that creates it are the\
+    \ same route,\n  separated by DIRECTION rather than by intent. A second mechanism would have been a second place to disagree.\n  (3) A BIRTH GATE IS ONLY REAL WHERE THE DEFECT IS BORN. This one is born\
+    \ at the COMMIT, not at the call, because the\n  writer is not the only way into the file. The commit boundary therefore asks the INFLOW: a row whose id is absent\n  from HEAD must pass the same pure\
+    \ predicate, and a row present in both may not move from a command gate to a prose\n  gate. It asks the DELTA and never the corpus (D-3518 clause 1): re-reading 120 live rows at every commit would\n\
+    \  re-make the ceiling's judgement in a second place and would charge any register edit for debt it did not create,\n  which is how a rail teaches people to stop touching the register. The population\
+    \ is stated before the number\n  (D-3509), and the four degenerate inputs get four answers (D-3520): not staged is quiet, an unreadable index\n  REFUSES, an unreadable HEAD REFUSES, absence at HEAD\
+    \ is asked of `git cat-file -e` and not inferred from an empty\n  read.\n  (4) TWO MEANINGS MAY NOT SHARE ONE SENTENCE (D-3520 clause 2, second instance in one day). \"names no runnable\n  command\"\
+    \ was printed for T-433 and T-438, whose gates name the exact script each exists to create. The tree had\n  already ruled the other way in `check_gate_oracle`, where `gate_command_absent` is a NOTE\
+    \ because \"a rail that\n  faults a row for naming its own deliverable would teach the next author to stop naming it\" - so this was not a\n  design choice but a contradiction between two instruments.\
+    \ The code is split (`undecidable.instrument_absent`),\n  the COUNT is deliberately NOT split: a named-but-absent command must not become an exemption, or any row could\n  escape undecidability by naming\
+    \ a file it never writes. The declaration `instrument_missing` is what moves such a\n  row to `declared`, and the message now names it.\n  (5) THE DEBT IS NOT CLEANED BY THIS RECORD, AND SAYING SO IS\
+    \ PART OF IT. 33 rows must be repaired through the new\n  route, each requiring its own decision about WHICH INSTRUMENT reads that close condition. A mass declaration would\n  move 33 rows from `undecidable`\
+    \ to `declared` while building nothing, which is BUG-540's rail nobody can satisfy\n  wearing a declaration's clothes; the repair is therefore a row of its own (a row of its own, minted immediately\
+    \ after this record and owing BUG-1506) with the ceiling as its\n  acceptance test. The residual of the inflow check is declared in the rail itself: it cannot ask whether a DECLARED\n  reason is TRUE,\
+    \ because two of the three reasons name a word and a third party, and only the owner can witness them."
+  files:
+  - scripts/task_register.py
+  - scripts/check_task_decidability.py
+  - governance/buglog.md
+  - config/task_register.yaml
+  - config/rail_registry.yaml

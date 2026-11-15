@@ -14858,3 +14858,43 @@ guard that refuses everything is BUG-540's rail nobody can satisfy.
 **Why the order matters.** The claim was approved **conditionally**, and the condition was that it be proven. Had it
 been codified on approval, this repository would carry a law false in its own first clause — and the defect it was
 written to prevent would have been given a citation. A rule is minted **after** its evidence, never alongside it.
+## D-3521 — A GATE WITH NO LAWFUL REPAIR ROUTE TEACHES THE EDITOR, AND ITS QUESTION IS ASKED OF THE INFLOW (BUG-1506, 2026-11-15)
+
+**The rail that would not move.** `just health` is RED at line 45: 94 undecidable live rows against a SHRINK-ONLY
+ceiling of 61. Four measurements, in the order the question was forced: the reading is HEAD (the worktree is clean);
+the birth gate STILL refuses an undecidable row (a probe walked through `--validate` was refused with the exact
+message); 34 of the 94 did not exist when the ceiling was set on 2026-11-12, and every one of those carries a gate
+that fails the predicate AT THE COMMIT THAT INTRODUCED IT; and no route existed to repair one. That last fact is the
+defect: `gate` is narrowing-only, narrowing compared mint-hygiene codes only, and `no_command_reason` belonged to NO
+cell class. The one fault the decidability gate refuses was the one fault the only repair route could not see.
+
+**Why a stuck rail is worse than a wrong one.** The debt rose 61 → 94 against a number that may only fall. The
+lawful routes were exhausted at birth: raise the ceiling (refused by its own reader), clean the debt (no route),
+narrow the rail (a widening that needs a minted act). A rule whose only remedy is the act it forbids does not hold
+the line — it moves the violation somewhere nothing measures. The register has a second route, the editor, and 32
+rows walked down it while every rail reported green.
+
+**The remedy is a direction, not a new mechanism.** `no_command_reason` joins the narrowing cells and the comparison
+unions the decidability predicate with the hygiene codes; the pre-existing-fault gate, the strict-subset rule and
+the journalled pre-image all stand. The laundering direction is then refused FOR FREE — a command gate rewritten as
+prose ADDS `undecidable.no_command` — so the route that pays debt and the route that creates it are one route
+judged by direction rather than by intent. A second mechanism would have been a second place to disagree.
+
+**And the gate is only real where the defect is born.** The birth gate watches the CALLER; nothing watched the FILE.
+The commit boundary now asks the INFLOW: a row absent from HEAD must pass the same pure predicate, and a row present
+in both may not lose a command. It asks the DELTA, never the corpus: re-reading 120 rows per commit would re-make
+the ceiling's judgement in a second place and charge every register edit for debt it did not create — which is how a
+rail teaches people to stop touching the register.
+
+**The third repair is to a sentence.** "names no runnable command" was printed for T-433 and T-438, which name the
+exact script each exists to create. Two meanings shared one sentence, and this tree had already ruled the other way
+in `check_gate_oracle` (`gate_command_absent` is a NOTE — "a rail that faults a row for naming its own deliverable
+would teach the next author to stop naming it"). So it was a contradiction between two instruments, not a design
+choice. The code is split; the COUNT is not — a named-but-absent command must never become an exemption, or any row
+could escape undecidability by naming a file it never writes.
+
+**What this record does not do.** It does not clean the 94. 33 repairs remain, one decision each about which
+instrument reads that close condition (T-443, with the ceiling as its acceptance test). A mass one-word declaration
+would move 33 rows from `undecidable` to `declared` while building nothing — BUG-540's rail nobody can satisfy
+wearing a declaration's clothes. The inflow check's own residual is declared in the rail: it cannot ask whether a
+DECLARED reason is TRUE, because two of the three reasons name a human word and a third party.

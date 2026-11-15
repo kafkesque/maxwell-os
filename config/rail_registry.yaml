@@ -763,6 +763,16 @@ commit_boundary:
   #: write_guard.checked_style_faults (C21 - never re-implemented), which is also the door write_document already
   #: holds: an applier that writes bytes itself walked around that door, and this is the wall beside it.
   - 'python3 scripts/check_registry_style.py --staged'
+  #: RAIL 10 (D-3521 / BUG-1506) — THE INFLOW. Measured 2026-11-15: 32 rows with a gate the birth gate REFUSES
+  #: entered config/task_register.yaml anyway, every one of them verified at its own commit, because the writer's
+  #: gate is invisible to the register's SECOND route (the editor). The birth gate was real for the caller and
+  #: absent for the file, so the debt rose 61 -> 94 against a SHRINK-ONLY ceiling of 61 and the rail could not be
+  #: satisfied by any lawful act. This line asks the DELTA: a row whose id is absent from HEAD must pass the same
+  #: PURE predicate the writer asks, and a row present in both may not move from a command gate to a prose gate.
+  #: It is deliberately NOT a corpus re-reading (D-3518 clause 1): that judgement belongs to the ceiling, and
+  #: charging every register edit for debt it did not create is how a rail teaches people to stop touching the
+  #: register. Same script as the ladder line, different subject - the INDEX against HEAD, never the worktree.
+  - 'python3 scripts/check_task_decidability.py --staged'
   #: BUG-1000/BUG-1260 - THE HOOK'S PATH IS A DECLARED CLOSURE, and this is the section that says so. The hook
   #: prepends the PINNED interpreter's directory (scripts/resolve_python.sh, whose value is
   #: config/pipeline_config.yaml#run.python_bin) and inherits the rest. The prelude used to be the ONE part of the

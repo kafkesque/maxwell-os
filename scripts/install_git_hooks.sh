@@ -71,6 +71,13 @@ python3 scripts/check_gate_oracle.py --staged || exit 1
 # one layer over. The population (config/artifact_ownership.yaml#document_style.checked) and the comparison
 # (write_guard.checked_style_faults) are READ, never restated (C12/C21).
 python3 scripts/check_registry_style.py --staged || exit 1
+# RAIL 10 - refuse a commit whose ROWS ENTERING config/task_register.yaml no instrument can read (D-3521/BUG-1506).
+# MEASURED 2026-11-15: 32 rows with a gate the birth gate REFUSES got in anyway, each verified at its own commit,
+# because the writer's gate is invisible to the register's second route (the editor). The birth gate was real for
+# the caller and absent for the file, so the debt rose 61 -> 94 against a SHRINK-ONLY ceiling of 61 and no lawful
+# act could satisfy it. This asks the DELTA only - a NEW row must pass the same PURE predicate the writer asks, and
+# a row present in both may not lose a command - never the corpus, which is the ceiling's own judgement (D-3518).
+python3 scripts/check_task_decidability.py --staged || exit 1
 # RAIL 4 - refuse a commit whose staged paths are outside the session plan. Never bypass with --no-verify.
 exec python3 scripts/check_session_plan.py --staged
 HOOK

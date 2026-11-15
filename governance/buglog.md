@@ -47039,3 +47039,56 @@ value it has already parsed successfully, and the answer is honestly quiet. The 
 of one comparison where either READ can fail silently — a shape that exists here in one place, the comparator written
 the same evening. **So no sweep is owed**, and the three branches are named here so that the next author who greps this
 shape finds the verdict instead of re-deriving it, and so that nobody mints a sweep task for a population of zero.
+## BUG-1506 (HIGH, FIXED 2026-11-15) — A GATE WITH NO LAWFUL REPAIR ROUTE DOES NOT PREVENT A DEFECT: IT TEACHES THE EDITOR, AND NOTHING WATCHED THE DOOR
+
+**Symptom.** `just health` is RED at line 45: `REFUSED: 94 fault(s) exceed the declared ceiling of 61`
+(`task decidability: 120 live row(s) - decidable 25, declared 1, undecidable 94, fault 0`). The ceiling is
+SHRINK-ONLY and the reader refuses a raised one, so the rail cannot be muted and cannot be satisfied either.
+
+**Four measurements, in this order, each answering the question the previous one raised.**
+
+| # | question | MEASURED 2026-11-15 |
+|---|----------|---------------------|
+| 1 | is the 94 introduced by this session's rows (T-436..T-442)? | NO. The worktree is clean, so the reading IS HEAD. Rows at HEAD 259; undecidable rows that existed at 468440a6 (2026-11-12, the commit that set the ceiling to 61) = 60, born AFTER it = 34. |
+| 2 | does the birth gate still refuse an undecidable row? | YES. A probe row (`gate` prose, no reason) was REFUSED with the exact message: "undecidable at birth: `gate` names no runnable command". The gate is real. |
+| 3 | then how did 32 rows the gate refuses get in? | They did not enter through the writer. Every one carries a gate `reason_faults` fails AT THE COMMIT THAT INTRODUCED IT (T-381, T-384, T-396, T-410, T-417, T-418 all verified at their own refs). The register has a SECOND route - the editor - and NOTHING asked the file the birth question. The gate was real for the writer and invisible for the file. |
+| 4 | could a row be repaired instead? | NO, and this is the defect. `gate` is narrowing-only and narrowing compared MINT-HYGIENE codes only; `no_command_reason` belonged to NO cell class (not identity, not attribute, not narrowing). So the exact fault the birth gate refuses was the one fault the writer's only repair route could not see: an undecidable row was unamendable BY CONSTRUCTION, and the editor was the only road. |
+
+**Why it is worse than a stuck rail.** Debt 61 (2026-11-12, green) -> 94 against a ceiling that may only fall.
+The lawful routes were exhausted at birth: raise the ceiling (refused by the reader), clean the debt (no route
+exists), narrow the rail (a widening, needs a minted act). A rule whose only remedy is the act it forbids does not
+hold the line - it relocates the violation somewhere nothing measures. **A gate whose only repair route is the
+editor teaches the editor.**
+
+**The two-and-a-half fixes, in the seat where the defect is born.**
+
+1. **THE ROUTE** (`scripts/task_register.py`, D-3521). `no_command_reason` joins `NARROW_CELLS`, and the
+   narrowing comparison unions the DECIDABILITY predicate (`lib.decidability.reason_faults`, the one home, C12)
+   with the mint-hygiene codes. Nothing else changes: an amendment still requires a pre-existing fault, still must
+   leave a STRICT SUBSET, and still journals its pre-image. The strict-subset rule then refuses the laundering
+   direction FOR FREE - a command gate rewritten as prose ADDS `undecidable.no_command`, so it cannot pass. One
+   mechanism, two directions judged by direction rather than by intent.
+2. **THE DOOR** (`scripts/check_task_decidability.py --staged`, D-3521). The commit boundary now asks the INFLOW:
+   every row whose id is absent from HEAD must pass the same pure predicate the birth gate asks, and a row present
+   in both may not move from a command gate to a prose gate. It asks the DELTA, never the corpus (D-3518 clause 1):
+   re-reading 120 rows at every commit would re-make the ceiling's judgement in a second place and charge a
+   register edit for debt it did not create. Seven controls, both directions, including the two arms where QUIET is
+   correct.
+3. **THE FAILED SENTENCE** (`scripts/check_task_decidability.py#classify`, D-3520 clause 2). "names no runnable
+   command" was printed for T-433 and T-438, which name the exact script each exists to create. Two meanings shared
+   one sentence, and the tree had ALREADY ruled the other way (`check_gate_oracle`: `gate_command_absent` is a NOTE,
+   because "a rail that faults a row for naming its own deliverable would teach the next author to stop naming it").
+   The code is now `undecidable.instrument_absent`, the COUNT is unchanged (a named-but-absent command is not an
+   exemption, or any row could escape by naming a file it never writes), and the repair the message names is the
+   declaration `instrument_missing`.
+
+**What this does NOT do, declared rather than implied.** The 94 rows are NOT cleaned by this bug. 33 of them must
+now be repaired through the new route, one decision per row about which instrument reads that close condition -
+carried as T-443, because a mass one-word declaration would move 33 rows from `undecidable` to `declared` while
+building nothing, which is BUG-540's rail nobody can satisfy wearing a declaration's clothes. The residual of the
+inflow check is declared in the rail (`INFLOW_RESIDUAL`): it cannot ask whether a DECLARED reason is TRUE.
+
+**Proven by.** `task_register.py --selftest` 51/51 -> 55/55 (four new controls: the repair of an undecidable gate
+is POSSIBLE, the declaration is POSSIBLE, the laundering is IMPOSSIBLE, an off-vocabulary reason is IMPOSSIBLE);
+`check_task_decidability.py --selftest` 14 controls including the seven inflow arms; the live `--staged` reading on
+a clean tree is quiet (259 staged vs 259 at HEAD, 0 NEW, 0 faults).

@@ -445,6 +445,12 @@
          A `0` beside a title of `Error 404` is DEAD. A `0` beside the real channel title is an idle channel —
          the two are NOT the same finding.
          ═══════════════════════════════════════════════════════════════════════════════════════════════════ -->
+    <!-- 2026-11-15: @AgenticAI-Foundation COULD NOT BE RESOLVED TO A CHANNEL ID and NO feed was added.
+         The /videos page returned no externalId and the feed URL built from an empty id returned 404, which is the
+         BUG-1334 failure this whole section was burned by: three declared channel ids returned 404 and the section was
+         DEAD while looking populated. A feed row for an unresolvable handle is worse than a missing row, so the row is
+         ABSENT and declared here instead (D-3233: refuse rather than infer). To add it later, verify FIRST with the
+         recipe below and record the id that answers, not the one that looks right. -->
     <outline text="YouTube Channels" description="Weekly review for agentic/AI engineering techniques">
       <outline type="rss" text="AI Engineer" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UCLKPca3kwwd-B59HNr-_lvA"
                htmlUrl="https://www.youtube.com/@aiDotEngineer"

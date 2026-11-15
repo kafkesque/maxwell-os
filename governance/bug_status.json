@@ -3734,13 +3734,16 @@
     {
       "id": "BUG-1503",
       "title": "(MED, OPEN 2026-11-15) \u2014 THE SEAT THAT CERTIFIES CANNOT CERTIFY ITS OWN CONFIG: FOUR DRAWS ON ONE DIGEST AT TWO TIERS ALL RETURN",
-      "events": 3,
+      "events": 4,
       "artifacts": [
+        "check_declaration_consumers.py",
+        "check_gate_oracle.py",
         "config/db_torn_upload_guard.yaml",
         "config/domain_anchors.yaml",
         "config/r5_review_gate.yaml",
         "scripts/lib/research_envelope.py",
-        "scripts/task_register.py"
+        "scripts/task_register.py",
+        "verify_recalibration_pins.py"
       ]
     }
   ],

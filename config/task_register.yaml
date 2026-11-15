@@ -6042,3 +6042,43 @@ tasks:
     is not absence. The population is stated on the green line (tokens read / resolved / unresolved) rather than assumed from a count, and the rail must refuse (exit 2) when it cannot see config/decisions.yaml.
     Run: python3 scripts/check_added_citations.py --selftest'
   state: open
+- id: T-434
+  priority: SHOULD
+  mover: pipeline
+  source: 'R-39a (the AWS spec-analyzer talk: when a rule is genuinely ambiguous, ask the human WITH TWO CONCRETE OPTIONS) + D-3518 clause 4 (a gate must state its population) + the HUMAN GATE REGISTER''s
+    current shape'
+  why: 'Every gate that only the human can answer is written as an OPEN QUESTION ("RUN LANE-A AS DECLARED WAVES", "fix the adoption criterion before the run"), and an open question asks the human to do
+    the parts the pipeline could have done: enumerate the options, state the cost of each, and name what each one forecloses. MEASURED 2026-11-15: the human asked, in their own words, what they were supposed
+    to DO with T-417 and T-422 - which is the gate failing at its only job. A gate that offers two or three CONCRETE options with their consequences can be answered in one word; a gate that offers a question
+    requires the human to re-derive the design first.'
+  evidence: 'MEASURED 2026-11-15 (human message): "I dont understand what do I have to do with T-417 and T-422 explain in a noobproof way". Both rows were written by this pipeline, both name a demand and
+    neither names the OPTIONS, the COST of each, or the DEFAULT if no answer is given. R-39a reports the same failure from the other side (a specification analyzer asks the human "keep as is / delete /
+    retain and hide it - which do you prefer?" precisely because an open "clarify this rule" is unanswerable), and their transferable line is that there is NO oracle for specification correctness other
+    than the user - so the user must be given something answerable.'
+  title: EVERY GATE THAT ONLY THE HUMAN CAN ANSWER MUST PRESENT TWO OR THREE CONCRETE OPTIONS WITH THEIR COSTS AND A DECLARED DEFAULT - AN OPEN QUESTION ASKS THE OWNER TO REDO THE PIPELINE'S OWN DESIGN
+    WORK
+  gate: 'The HUMAN LANE block of every derived face (MASTER-TASK-REGISTER.md and agent/session_seed.yaml, cut by scripts/gov_sync.py) prints, for each row whose mover is not pipeline, (a) the DECISION in
+    one sentence, (b) two or three CONCRETE OPTIONS lettered a/b/c, (c) the COST of each in the register''s own units (sessions, model draws, tokens or minutes of human time) and (d) the DEFAULT that applies
+    if no answer is given, which must itself be one of the options. The route is a DECLARED per-row cell (human_options) read by gov_sync, not free prose: the rail refuses such a row with no cell and prints
+    the count of rows it could not render, so "the gate is answerable" is measured rather than hoped. Run: python3 scripts/gov_sync.py --check'
+  state: open
+- id: T-435
+  priority: SHOULD
+  mover: pipeline
+  source: 'R-39b (the Intel skill-novelty talk: with/without arms per ITEM, four-cell matrix, HARMFUL is a real cell) + BUG-1503 fourth event (our own law landed in the HARMFUL cell on one artifact) + D-3380
+    clause 4'
+  why: 'This repository now instructs models in a dozen places - config/r5_review_gate.yaml#data_region.statement, the reviewer question, stage2 prompt blocks, AGENTS.md, the delegate rules - and NOTHING
+    knows whether any given block teaches the model something it did not know, repeats what it already knew, or actively costs accuracy. MEASURED 2026-11-15: one such block (the seat law) produced a finding
+    against the gate''s own config, which is the HARMFUL cell of the matrix, at n=1. That is not a reason to delete the law (it moved no verdict in the three-arm reading, T-429); it is the reason the question
+    must be asked PER BLOCK AND PER KIND instead of by feel.'
+  evidence: 'R-39b''s method, in their numbers: split an instruction file into ~25-30 items, ask each item''s question with and without the file, and classify into already-known / HARMFUL / newly-learnable
+    / not-taught, splitting strict (exact values) from lenient (general idea) - and they report a large gap between the two, so a block can read as "understood" while carrying no usable detail. MEASURED
+    HERE 2026-11-15 (BUG-1503 fourth event): 62,843 B declaration, declaration law + declaration question, deep tier, prompt_tokens 17,592 -> INSUFFICIENT, concern naming the file''s own reviewer question
+    as an instruction. Our own blocks are the population; nothing has ever measured them.'
+  title: MEASURE EVERY DECLARED INSTRUCTION BLOCK FOR NOVELTY - WITH AND WITHOUT ARMS PER ITEM, FOUR CELLS, AND STRICT SEPARATE FROM LENIENT - BECAUSE A BLOCK THAT REPEATS WHAT THE MODEL KNOWS, OR COSTS
+    ACCURACY, IS INDISTINGUISHABLE FROM A USEFUL ONE TODAY
+  gate: 'One declared instruction block (the R5 seat law is the first candidate, because its HARMFUL reading is already n=1) is split into its ITEMS, each item''s question is drawn through the committed
+    instrument with and without the block at the declared tier, and the results are tabulated in governance/evidence/ into the four cells with strict and lenient readings kept apart. The task closes when
+    the table is committed AND each item is either kept, removed, or re-worded ON THAT TABLE - with the arm count per cell declared before the run (D-3380 clause 4: one observation cannot attribute a verdict).
+    Run: python3 scripts/r5_code_review.py --selftest'
+  state: open

@@ -657,3 +657,28 @@ protected file; the correction itself is already made here.
   nothing joined this file to `config/escalation_policy.yaml`. The remedy this file's own D-3262 rule implies —
   re-examine a standing statement against current state before acting on it — is now applied BY the reader: when a
   line here names a provider, a model or a tool, ask the seat table and the config whether it still says so.
+<!-- ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+     RULE ADDED 2026-11-15 (owner word: "from now on codify: whenever there is youtube, use the youtube transcript
+     extension automatically"). Appended, not inserted: this file is append-only and its history is the finding.
+     ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════════ -->
+
+**RULE (2026-11-15, owner word) — A YOUTUBE LINK IS TRANSCRIBED, NOT SUMMARISED, AND THE ID IS VERIFIED BEFORE THE TEXT IS TRUSTED.**
+
+Whenever a message, a feed item, a research door, a handoff or a TODO names a YouTube URL, the session calls
+`youtubetranscript__get_transcript` on it BEFORE making any claim about its content, and records the transcript's own
+`title` beside the disposition. "I know what that talk says" is the same failure as "I know that id exists": both are
+prose pretending to be evidence (D-3273, D-3518).
+
+**AND THE ID IS VERIFIED, because a transcript fetched for the wrong id is indistinguishable from a transcript of the
+right one.** Feed titles and video ids are DIFFERENT lists, and zipping them by eye or by `paste` is a hand-rolled join —
+MEASURED 2026-11-15: an off-by-one pairing over `videos.xml` (whose first `<title>` is the CHANNEL's name) produced a
+false accusation against the instrument itself, which `youtubetranscript__get_video_info` then disproved by returning the
+right uploader and duration. So: `get_video_info` FIRST, `get_transcript` second, and quote the title the instrument
+returns rather than the one on the page. (This is the fourth appearance in one day of the same shape — a local join
+standing in for the reader that owns the join. See D-3518 clause 5.)
+
+**WHAT A TRANSCRIPT EARNS.** A transcribed talk is a SOURCE, not a verdict: it is dispositioned row-by-row against NAMED
+residents (`governance/NOT-YET-EVALUATED-RESEARCH.md`, R-<n> namespace), each row carrying ALREADY PRESENT / ADOPT (with
+the task or decision it becomes) / REFERENCE / REJECT, and any number the talk quotes is attributed to the talk and never
+restated as a measurement on this repository. A talk that cannot be transcribed is DISPOSITIONED BY TITLE ONLY, and says
+so - an untranscribed talk may not produce an ADOPT.

@@ -176,6 +176,39 @@ def refine_verdict(verdict: str, finish: object) -> str:
     return verdict
 
 
+def draw_conditions(row: dict | None) -> dict | None:
+    """The conditions of ONE draw, COPIED off the journal row that holds them (never re-derived here).
+
+    BUG-1355 brought the budget and the finish reason onto the receipt; BUG-1502 adds the SIZE the draw judged.
+    The distinction matters: a gate that re-measured the file would report today's size for a draw taken yesterday
+    (or for a DIFF verdict, the wrong object entirely), while the row is the evidence of what was actually sent.
+
+    A row drawn before T-425 carries no size, and that is recorded as None rather than 0 - the population of sized
+    rows is a DECLARED SPLIT (D-3509), so a receipt that pooled the two halves would report a number about neither.
+
+    Args:
+        row: the last journal row for this file+digest, or None when the reviewer wrote no verdict at all.
+
+    Returns:
+        The receipt's draw block, or None when there was no draw - a receipt must not invent one (BUG-746).
+    """
+    if not row:
+        return None
+    return {
+        "finish_reason": row.get("finish_reason"),
+        "completion_tokens": row.get("completion_tokens"),
+        "max_tokens": row.get("max_tokens"),
+        #: BUG-1502: the two units that let the rail be PRICED from its own journal instead of by hand.
+        "prompt_tokens": row.get("prompt_tokens"),
+        "source_bytes": row.get("source_bytes"),
+        "review_prompt_version": row.get("review_prompt_version"),
+        "scope": row.get("scope"),
+        "verdict_in_journal": row.get("verdict"),
+        "verdict_parsed": row.get("verdict_parsed"),
+        "truncated": bool(row.get("truncated")),
+    }
+
+
 def load_config(path: Path = CONFIG) -> dict:
     """Load the gate declaration. A missing or partial config is a FAULT, never a silent default (C12/C16)."""
     if not path.exists():
@@ -712,14 +745,7 @@ def gate_one(rel: str, cfg: dict, tier_name: str, no_llm: bool, context: list, m
     #: BUG-1355: the DRAW's conditions go on the receipt, because "no verdict" has three mechanically different causes
     #: here - a crash, a source too large to send, and a reply the budget cut - and until this line landed only the
     #: first two were named. The row is the verdict's own home, so the values are COPIED rather than re-derived.
-    record["reviewer_draw"] = ({
-        "finish_reason": row.get("finish_reason"),
-        "completion_tokens": row.get("completion_tokens"),
-        "max_tokens": row.get("max_tokens"),
-        "verdict_in_journal": row.get("verdict"),
-        "verdict_parsed": row.get("verdict_parsed"),
-        "truncated": bool(row.get("truncated")),
-    } if row else None)
+    record["reviewer_draw"] = draw_conditions(row)
     record["verdict"] = refine_verdict(record["verdict"], (row or {}).get("finish_reason"))
     if record["verdict"] == VERDICT_TRUNCATED:
         _emit("  TRUNCATED  finish_reason=" + str((row or {}).get("finish_reason")) + " at max_tokens="
@@ -856,6 +882,23 @@ def selftest() -> int:
     check("a TRUNCATED draw exists in the journal as a row, so the ledger cannot say 'no verdict' about a draw the "
           "budget cut",
           journal_has_verdict(_jrow, "scripts/z.py", "aa") is True, "aa")
+    # BUG-1502/T-425: the receipt states the SIZE the draw judged, copied off the row that holds it. The three controls
+    # go in the three directions the defect had: a sized row is copied (never re-measured here), a pre-fix row reads
+    # UNKNOWN rather than 0, and no row means no draw at all.
+    _sized = draw_conditions({"verdict": "APPROVE", "finish_reason": "stop", "completion_tokens": 120,
+                              "max_tokens": 4000, "prompt_tokens": 606, "source_bytes": 1842,
+                              "review_prompt_version": 2, "scope": "diff"})
+    check("the receipt carries the SIZE the draw judged (prompt_tokens + source_bytes), copied from the row",
+          (_sized or {}).get("prompt_tokens") == 606 and (_sized or {}).get("source_bytes") == 1842
+          and (_sized or {}).get("scope") == "diff", _sized)
+    _legacy = draw_conditions({"verdict": "APPROVE", "finish_reason": "stop", "completion_tokens": 120,
+                               "max_tokens": 4000})
+    check("a PRE-EXISTING row's size reads UNKNOWN (None), never 0 - the sized population is a declared split "
+          "(D-3509), not a pooled average",
+          (_legacy or {}).get("prompt_tokens") is None and (_legacy or {}).get("source_bytes") is None
+          and (_legacy or {}).get("verdict_in_journal") == "APPROVE", _legacy)
+    check("no verdict row means NO draw block, so a receipt cannot describe a draw that never happened (BUG-746)",
+          draw_conditions(None) is None, draw_conditions(None))
     check("every tier declares a source cap that a reviewer can actually be sent (BUG-746)",
           all(int(t.get("max_source_chars") or 0) >= 1000 for t in cfg["tiers"].values()),
           {n: t.get("max_source_chars") for n, t in cfg["tiers"].items()})

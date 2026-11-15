@@ -1,15 +1,15 @@
 {
   "schema_version": "1.0",
   "source_path": "config/decisions.yaml",
-  "source_sha256": "480652b2d0d50213a6d3354a8ec49c542920565a3426ba4ee6708ce7ad44b622",
+  "source_sha256": "8bdf52b058116af6a895277f6f23135af7c7da23b118f366903878b381de100f",
   "written_by": "scripts/recompute_decision_summary.py",
-  "decisions_sha256_16": "e8608c8eaef59718",
-  "total_decisions": 1612,
+  "decisions_sha256_16": "371472e0cd19365a",
+  "total_decisions": 1613,
   "summary": {
-    "total": 1612,
+    "total": 1613,
     "proposed": 26,
     "draft": 1,
-    "active": 875,
+    "active": 876,
     "stale": 0,
     "superseded": 25,
     "archived": 8,
@@ -23,6 +23,7 @@
     "abandoned": 0,
     "by_category": {
       "A BATCH REPORTS WHAT IT DID, AND A TRANCHE COUNTS WORK — the applier's verdict and its unit are both declared (BUG-923/BUG-924)": 1,
+      "A CERTIFIER MARKS STRANGER-WRITTEN MATERIAL AS DATA, AND THE MARK MUST BE ONE THE MATERIAL CANNOT FORGE - THE MECHANISM IS ONE FENCE AND THE LAW IS WRITTEN FOR AN ACT, SO THE REVIEW SEAT'S FENCE MAY NOT BE COPIED INTO THE EXTRACTION SEAT WHERE IT WAS MEASURED INERT": 1,
       "A CONTAINER THE STAGE ALREADY READS IS DECLARED, AND ONE ACT PUT 54 CONTRADICTIONS RIGHT (BUG-1414)": 1,
       "A COPY OF A COPY IS NOT EVIDENCE / THE FIFTH READING — a quarantined container whose bytes a DECLARED SOURCE ROOT still holds is redundant by CONTENT, and the tree declared only four such readings (BUG-1410)": 1,
       "A CORPUS MUST BE ABLE TO SAY WHICH ENGINE ARM MADE IT — AND THE PLACE TO SAY IT IS THE HASH INPUT, NOT THE RECORD SHAPE": 1,

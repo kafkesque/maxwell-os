@@ -2,9 +2,9 @@
   "schema_version": "1.2",
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
-  "total_ids": 1344,
+  "total_ids": 1345,
   "open_n": 356,
-  "closed_n": 986,
+  "closed_n": 987,
   "held_n": 2,
   "c15_threshold": 5,
   "c15_must_append_to_handoffs": true,
@@ -3732,14 +3732,12 @@
       ]
     },
     {
-      "id": "BUG-1502",
-      "title": "(MED, OPEN 2026-11-15) \u2014 THE R5 VERDICT JOURNAL RECORDS THE VERDICT AND NOT THE SIZE IT JUDGED, SO THE RAIL'S COST CANNOT BE PRICED FROM",
+      "id": "BUG-1503",
+      "title": "(MED, OPEN 2026-11-15) \u2014 THE SEAT THAT CERTIFIES CANNOT CERTIFY ITS OWN CONFIG: FOUR DRAWS ON ONE DIGEST AT TWO TIERS ALL RETURN",
       "events": 1,
       "artifacts": [
-        "governance/MARKET_RESEARCH_20261115_EXTERNAL_SYSTEMS.md",
-        "governance/r5_reviews.jsonl",
-        "pipeline/pipeline_paths.py",
-        "scripts/measure_prefill.py"
+        "config/db_torn_upload_guard.yaml",
+        "config/r5_review_gate.yaml"
       ]
     }
   ],
@@ -4729,7 +4727,8 @@
     "BUG-1490",
     "BUG-1496",
     "BUG-1500",
-    "BUG-1501"
+    "BUG-1501",
+    "BUG-1502"
   ],
   "held": [
     {

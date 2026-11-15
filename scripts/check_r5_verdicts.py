@@ -381,6 +381,106 @@ def census_verdict(over: set[str], debt: set[str]) -> tuple[int, list[str], list
     return (1 if grew else 0), grew, shrank
 
 
+#: T-425/BUG-1502: the fields a sized row states and the prompt-contract level they became mandatory at are DECLARED
+#: in config/r5_review_gate.yaml#data_region, never restated here - the writer reads the same two cells, so a writer
+#: that dropped a field and a rail that stopped asking for it cannot both be green (BUG-588/D-2692).
+DATA_REGION_KEY: str = "data_region"
+
+
+def size_contract(cfg: dict) -> tuple[list[str], int]:
+    """(fields, min_version) - what a sized row must state, and from which prompt contract.
+
+    Fails closed on an absent or empty declaration (C16/D-2957): a rail that defaults to "ask for nothing" would go
+    green over exactly the journal BUG-1502 records, which is a check with no population.
+    """
+    block = cfg.get(DATA_REGION_KEY)
+    if not isinstance(block, dict):
+        raise SystemExit(
+            "FAIL-CLOSED: config/r5_review_gate.yaml#" + DATA_REGION_KEY + " is not declared, so this rail cannot"
+            " say what a sized row must state (BUG-1502)"
+        )
+    fields = [str(field).strip() for field in (block.get("row_fields") or []) if str(field).strip()]
+    if not fields:
+        raise SystemExit(
+            "FAIL-CLOSED: config/r5_review_gate.yaml#" + DATA_REGION_KEY + ".row_fields names no field, so every"
+            " draw would pass this check by stating nothing (BUG-1502)"
+        )
+    try:
+        level = int(block.get("sized_from_version") or 0)
+    except (TypeError, ValueError) as exc:
+        raise SystemExit(
+            "FAIL-CLOSED: config/r5_review_gate.yaml#" + DATA_REGION_KEY + ".sized_from_version is not an integer"
+        ) from exc
+    if level < 1:
+        raise SystemExit(
+            "FAIL-CLOSED: config/r5_review_gate.yaml#" + DATA_REGION_KEY + ".sized_from_version is below 1, so no"
+            " draw would ever be asked (BUG-1502)"
+        )
+    return fields, level
+
+
+def undeclared_sizes(draws: dict[tuple[str, str], list[dict]], fields: list[str],
+                     min_version: int) -> tuple[list[str], int]:
+    """T-425/BUG-1502: (faults, sized_row_count) over the draws that were made under the data-region contract.
+
+    THE POPULATION IS A DECLARED SPLIT, and this is the only honest way to ask the question (D-3509). A row drawn
+    before T-425 carries no `review_prompt_version` and no size: the fields did not exist when it was drawn, so
+    asking it for one would demand provenance it could only get by being rewritten - the D-3516 defect at the
+    journal layer. A row that DECLARES the contract is asked, and a missing field is RED: without this rule the
+    writer could quietly drop the fields again and the rail would go on certifying (§BUG-492: a control nothing runs
+    is a comment).
+
+    Returns:
+        The fault lines, and how many rows were actually asked (so a green run can state its own population).
+    """
+    faults: list[str] = []
+    sized: int = 0
+    for (rel, dig), rows in draws.items():
+        for row in rows:
+            version = row.get("review_prompt_version")
+            if version is None:
+                #: The declared PRE-FIX split. Not asked, and counted nowhere: a pooled average over the two halves
+                #: would be a number about neither.
+                continue
+            try:
+                level = int(version)
+            except (TypeError, ValueError):
+                faults.append(rel + " @" + dig + ": review_prompt_version is not an integer (" + str(version) + ")")
+                continue
+            if level < min_version:
+                continue
+            sized += 1
+            missing = [field for field in fields if field not in row]
+            if missing:
+                faults.append(rel + " @" + dig + " (prompt v" + str(level) + "): states no " + ", ".join(missing))
+    return faults, sized
+
+
+def report_draw_sizes(cfg: dict) -> int:
+    """Print the draw-size verdict (T-425/BUG-1502). Returns 0 or 1; reads the journal the verdicts live in."""
+    fields, min_version = size_contract(cfg)
+    draws = journal_draws(REPO / str(cfg["verdict_journal"]), str(cfg["tiers"]["deep"]["reviewer"]))
+    faults, sized = undeclared_sizes(draws, fields, min_version)
+    if faults:
+        print(
+            "FAIL draw sizes (T-425/BUG-1502): "
+            + str(len(faults))
+            + " row(s) drawn under the data-region contract do NOT state the size they judged, so the rail's cost"
+            " cannot be priced from its own journal:"
+        )
+        for fault in faults[:10]:
+            print("  - " + fault)
+        return 1
+    print(
+        "  ok draw sizes: "
+        + str(sized)
+        + " row(s) declare the size they judged (prompt v"
+        + str(min_version)
+        + "+); rows drawn before the contract carry no such field and are the declared pre-fix split (D-3509)"
+    )
+    return 0
+
+
 def check_census() -> int:
     """T-320: every declared DEEP-tier writer's TRACKED size must be <= the cap, except declared shrink-only debt."""
     cfg = load_config()
@@ -402,6 +502,10 @@ def check_census() -> int:
         if n > cap:
             over.add(rel)
     rc, grew, shrank = census_verdict(over, debt)
+    #: T-425/BUG-1502: an INDEPENDENT question with its own verdict - does every draw made under the data-region
+    #: contract state the size it judged? It is reported even when the writer census passes, so a caller cannot read
+    #: one green line as an answer to both.
+    size_rc: int = report_draw_sizes(cfg)
     if rc != 0:
         print(
             "FAIL writer census (T-320): "
@@ -433,7 +537,7 @@ def check_census() -> int:
         + " over-cap declared writer(s), all declared debt"
         + ((" (" + ", ".join(sorted(over)) + ")") if over else "")
     )
-    return 0
+    return size_rc
 
 
 def is_material(rel: str, cfg: dict) -> bool:
@@ -1071,6 +1175,44 @@ def selftest() -> int:
         "an over-cap writer with NO declared pin reads RED (fail closed, never silently green)",
         rc == 1,
         rc,
+    )
+
+    # T-425/BUG-1502 DRAW-SIZE CONTROLS: the population is a DECLARED SPLIT, so the rule is asked in all three
+    # directions - a sized row is silent, a v2 row missing a field is RED, and a row drawn BEFORE the contract is not
+    # asked at all (demanding a field of it would be the D-3516 restamping defect at the journal layer).
+    fields, min_version = size_contract(cfg)
+    sized_ok = {("scripts/a.py", "d1"): [{"verdict": "APPROVE", "review_prompt_version": min_version,
+                                         "prompt_tokens": 606, "source_bytes": 1842, "scope": "diff"}]}
+    check(
+        "a row drawn under the data-region contract that states its size is SILENT (the rule refuses no honest row)",
+        undeclared_sizes(sized_ok, fields, min_version) == ([], 1),
+        undeclared_sizes(sized_ok, fields, min_version),
+    )
+    sized_bad = {("scripts/b.py", "d2"): [{"verdict": "APPROVE", "review_prompt_version": min_version,
+                                           "prompt_tokens": 606, "scope": "file"}]}
+    check(
+        "a sized row that OMITS a declared field reads RED - the writer cannot quietly drop the size again (BUG-492)",
+        undeclared_sizes(sized_bad, fields, min_version)[0] != []
+        and undeclared_sizes(sized_bad, fields, min_version)[1] == 1,
+        undeclared_sizes(sized_bad, fields, min_version),
+    )
+    pre_fix = {("scripts/c.py", "d3"): [{"verdict": "APPROVE", "max_tokens": 4000}]}
+    check(
+        "a row drawn BEFORE the contract is the declared pre-fix split and is NOT asked for a field invented later "
+        "(D-3509/D-3516)",
+        undeclared_sizes(pre_fix, fields, min_version) == ([], 0),
+        undeclared_sizes(pre_fix, fields, min_version),
+    )
+    try:
+        size_contract({k: v for k, v in cfg.items() if k != DATA_REGION_KEY})
+        size_refused = False
+    except SystemExit:
+        size_refused = True
+    check(
+        "an ABSENT data_region declaration REFUSES the rail instead of asking every row for nothing "
+        "(a population of zero is the defect, not a pass)",
+        size_refused,
+        "SystemExit" if size_refused else "no refuse",
     )
 
     # ── D-3512 CONTROL MATRIX (6 cases, deterministic, no model, no network) ────────────────────────────────────

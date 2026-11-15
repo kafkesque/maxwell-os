@@ -1,0 +1,422 @@
+{
+  "generated": "2026-11-15",
+  "task": "T-406",
+  "scope": "S2 CONVERGENT-EXTRACTION COVERAGE ONLY. Four-way classification is S4 (not run this pass).",
+  "manifest_digest": "8087fa7a6213294a",
+  "join_key": "source_cluster (CORRECTION: populated 2064/2064, matches S1.5 exactly; no segment-id hop)",
+  "oracle_rows": 24,
+  "valid_rows": 22,
+  "excluded_rows": [
+    {
+      "bundle": "b04",
+      "status": "TWO_TICKS"
+    },
+    {
+      "bundle": "b20",
+      "status": "INDETERMINATE_Q3"
+    }
+  ],
+  "s2_convergent_coverage": {
+    "bundles_with_fb": 12,
+    "valid_denominator": 22
+  },
+  "principle_recall_s2_convergent_only": {
+    "numerator": 4,
+    "denominator": 7,
+    "detected": [
+      "b02",
+      "b07",
+      "b12",
+      "b13"
+    ],
+    "missed": [
+      "b21",
+      "b23",
+      "b24"
+    ],
+    "missed_single_source_nonconvergent": [
+      "b21",
+      "b23",
+      "b24"
+    ],
+    "caveat": "the misses are single-book is_convergent=False clusters; the convergent path (D2120) never extracts them, and singleton_fbs.jsonl for this pass is MISSING, so they are unextracted everywhere, not 'correctly rejected'."
+  },
+  "findings": {
+    "cle_inversion": "All 6 CLEAN control bundles (b19-b24) produced 0 S2 FBs: every one is single-book, is_convergent=False. 12 of 18 SCRAMBLED bundles produced FBs. The known-good stratum is the one the pipeline skips, because convergent-only extraction keys on multi-source agreement.",
+    "singleton_missing": "singleton_fbs.jsonl for corpus-pass-20261112 is MISSING (single-source extraction output).",
+    "s4_not_run": "S4 checkpoint for corpus-pass-20261112 is MISSING (four-way content_type classification has not run on this pass).",
+    "vocabulary_gap": {
+      "pipeline_content_types": [
+        "growth_edge",
+        "principle",
+        "process_instance",
+        "process_template",
+        "tool_instruction"
+      ],
+      "oracle_categories": [
+        "damaged",
+        "damaged_or_too_complex",
+        "description",
+        "duplicate_passage_no_principle",
+        "example",
+        "principle",
+        "principle_but_damaged",
+        "process_instance",
+        "process_template",
+        "tip_blocked_by_missing_figures",
+        "tips_collection",
+        "tool_instruction"
+      ],
+      "oracle_categories_without_direct_pipeline_type": [
+        "damaged",
+        "damaged_or_too_complex",
+        "description",
+        "duplicate_passage_no_principle",
+        "example",
+        "principle_but_damaged",
+        "tip_blocked_by_missing_figures",
+        "tips_collection"
+      ]
+    }
+  },
+  "per_bundle": [
+    {
+      "bundle": "b01",
+      "stratum": "SCRAMBLED",
+      "cluster_id": "cluster_10142",
+      "human_category": "damaged",
+      "confidence": "3",
+      "status": "valid",
+      "s2_fb_count": 1,
+      "s2_extraction_types": [
+        "causal_mechanism"
+      ],
+      "cluster_is_convergent": true,
+      "cluster_books": 2,
+      "cluster_diversity": 2
+    },
+    {
+      "bundle": "b02",
+      "stratum": "SCRAMBLED",
+      "cluster_id": "cluster_10434",
+      "human_category": "principle",
+      "confidence": "2",
+      "status": "valid",
+      "s2_fb_count": 1,
+      "s2_extraction_types": [
+        "empirical_pattern"
+      ],
+      "cluster_is_convergent": true,
+      "cluster_books": 2,
+      "cluster_diversity": 2
+    },
+    {
+      "bundle": "b03",
+      "stratum": "SCRAMBLED",
+      "cluster_id": "cluster_10625",
+      "human_category": "tool_instruction",
+      "confidence": "3",
+      "status": "valid",
+      "s2_fb_count": 0,
+      "s2_extraction_types": [],
+      "cluster_is_convergent": false,
+      "cluster_books": 1,
+      "cluster_diversity": 1
+    },
+    {
+      "bundle": "b04",
+      "stratum": "SCRAMBLED",
+      "cluster_id": "cluster_1076",
+      "human_category": "principle_but_damaged",
+      "confidence": "3",
+      "status": "TWO_TICKS",
+      "s2_fb_count": 1,
+      "s2_extraction_types": [
+        "descriptive_model"
+      ],
+      "cluster_is_convergent": true,
+      "cluster_books": 2,
+      "cluster_diversity": 2
+    },
+    {
+      "bundle": "b05",
+      "stratum": "SCRAMBLED",
+      "cluster_id": "cluster_10776_s0",
+      "human_category": "tips_collection",
+      "confidence": "3",
+      "status": "valid",
+      "s2_fb_count": 1,
+      "s2_extraction_types": [
+        "normative_heuristic"
+      ],
+      "cluster_is_convergent": true,
+      "cluster_books": 94,
+      "cluster_diversity": 92
+    },
+    {
+      "bundle": "b06",
+      "stratum": "SCRAMBLED",
+      "cluster_id": "cluster_10776_s14",
+      "human_category": "process_instance",
+      "confidence": "1",
+      "status": "valid",
+      "s2_fb_count": 1,
+      "s2_extraction_types": [
+        "empirical_pattern"
+      ],
+      "cluster_is_convergent": true,
+      "cluster_books": 80,
+      "cluster_diversity": 76
+    },
+    {
+      "bundle": "b07",
+      "stratum": "SCRAMBLED",
+      "cluster_id": "cluster_10776_s17",
+      "human_category": "principle",
+      "confidence": "3",
+      "status": "valid",
+      "s2_fb_count": 1,
+      "s2_extraction_types": [
+        "descriptive_model"
+      ],
+      "cluster_is_convergent": true,
+      "cluster_books": 73,
+      "cluster_diversity": 70
+    },
+    {
+      "bundle": "b08",
+      "stratum": "SCRAMBLED",
+      "cluster_id": "cluster_1172",
+      "human_category": "example",
+      "confidence": "1",
+      "status": "valid",
+      "s2_fb_count": 0,
+      "s2_extraction_types": [],
+      "cluster_is_convergent": false,
+      "cluster_books": 1,
+      "cluster_diversity": 1
+    },
+    {
+      "bundle": "b09",
+      "stratum": "SCRAMBLED",
+      "cluster_id": "cluster_1231_s12",
+      "human_category": "tool_instruction",
+      "confidence": "3",
+      "status": "valid",
+      "s2_fb_count": 1,
+      "s2_extraction_types": [
+        "empirical_pattern"
+      ],
+      "cluster_is_convergent": true,
+      "cluster_books": 40,
+      "cluster_diversity": 40
+    },
+    {
+      "bundle": "b10",
+      "stratum": "SCRAMBLED",
+      "cluster_id": "cluster_1231_s16",
+      "human_category": "tool_instruction",
+      "confidence": "3",
+      "status": "valid",
+      "s2_fb_count": 1,
+      "s2_extraction_types": [
+        "normative_heuristic"
+      ],
+      "cluster_is_convergent": true,
+      "cluster_books": 38,
+      "cluster_diversity": 38
+    },
+    {
+      "bundle": "b11",
+      "stratum": "SCRAMBLED",
+      "cluster_id": "cluster_1231_s17",
+      "human_category": "process_template",
+      "confidence": "3",
+      "status": "valid",
+      "s2_fb_count": 1,
+      "s2_extraction_types": [
+        "empirical_pattern"
+      ],
+      "cluster_is_convergent": true,
+      "cluster_books": 40,
+      "cluster_diversity": 36
+    },
+    {
+      "bundle": "b12",
+      "stratum": "SCRAMBLED",
+      "cluster_id": "cluster_1231_s22",
+      "human_category": "principle",
+      "confidence": "2",
+      "status": "valid",
+      "s2_fb_count": 1,
+      "s2_extraction_types": [
+        "normative_heuristic"
+      ],
+      "cluster_is_convergent": true,
+      "cluster_books": 32,
+      "cluster_diversity": 30
+    },
+    {
+      "bundle": "b13",
+      "stratum": "SCRAMBLED",
+      "cluster_id": "cluster_1231_s25",
+      "human_category": "principle",
+      "confidence": "2",
+      "status": "valid",
+      "s2_fb_count": 1,
+      "s2_extraction_types": [
+        "descriptive_model"
+      ],
+      "cluster_is_convergent": true,
+      "cluster_books": 74,
+      "cluster_diversity": 70
+    },
+    {
+      "bundle": "b14",
+      "stratum": "SCRAMBLED",
+      "cluster_id": "cluster_1330",
+      "human_category": "tip_blocked_by_missing_figures",
+      "confidence": "2",
+      "status": "valid",
+      "s2_fb_count": 0,
+      "s2_extraction_types": [],
+      "cluster_is_convergent": false,
+      "cluster_books": 1,
+      "cluster_diversity": 1
+    },
+    {
+      "bundle": "b15",
+      "stratum": "SCRAMBLED",
+      "cluster_id": "cluster_13428",
+      "human_category": "tips_collection",
+      "confidence": "3",
+      "status": "valid",
+      "s2_fb_count": 0,
+      "s2_extraction_types": [],
+      "cluster_is_convergent": false,
+      "cluster_books": 1,
+      "cluster_diversity": 1
+    },
+    {
+      "bundle": "b16",
+      "stratum": "SCRAMBLED",
+      "cluster_id": "cluster_14055",
+      "human_category": "damaged",
+      "confidence": "3",
+      "status": "valid",
+      "s2_fb_count": 0,
+      "s2_extraction_types": [],
+      "cluster_is_convergent": false,
+      "cluster_books": 1,
+      "cluster_diversity": 1
+    },
+    {
+      "bundle": "b17",
+      "stratum": "SCRAMBLED",
+      "cluster_id": "cluster_14110",
+      "human_category": "duplicate_passage_no_principle",
+      "confidence": "2",
+      "status": "valid",
+      "s2_fb_count": 1,
+      "s2_extraction_types": [
+        "descriptive_model"
+      ],
+      "cluster_is_convergent": true,
+      "cluster_books": 2,
+      "cluster_diversity": 2
+    },
+    {
+      "bundle": "b18",
+      "stratum": "SCRAMBLED",
+      "cluster_id": "cluster_14114",
+      "human_category": "example",
+      "confidence": "1",
+      "status": "valid",
+      "s2_fb_count": 1,
+      "s2_extraction_types": [
+        "normative_heuristic"
+      ],
+      "cluster_is_convergent": true,
+      "cluster_books": 2,
+      "cluster_diversity": 2
+    },
+    {
+      "bundle": "b19",
+      "stratum": "CLEAN",
+      "cluster_id": "cluster_1369",
+      "human_category": "description",
+      "confidence": "2",
+      "status": "valid",
+      "s2_fb_count": 0,
+      "s2_extraction_types": [],
+      "cluster_is_convergent": false,
+      "cluster_books": 1,
+      "cluster_diversity": 1
+    },
+    {
+      "bundle": "b20",
+      "stratum": "CLEAN",
+      "cluster_id": "cluster_14697",
+      "human_category": "damaged_or_too_complex",
+      "confidence": "1",
+      "status": "INDETERMINATE_Q3",
+      "s2_fb_count": 0,
+      "s2_extraction_types": [],
+      "cluster_is_convergent": false,
+      "cluster_books": 1,
+      "cluster_diversity": 1
+    },
+    {
+      "bundle": "b21",
+      "stratum": "CLEAN",
+      "cluster_id": "cluster_14700",
+      "human_category": "principle",
+      "confidence": "1",
+      "status": "valid",
+      "s2_fb_count": 0,
+      "s2_extraction_types": [],
+      "cluster_is_convergent": false,
+      "cluster_books": 1,
+      "cluster_diversity": 1
+    },
+    {
+      "bundle": "b22",
+      "stratum": "CLEAN",
+      "cluster_id": "cluster_16820",
+      "human_category": "tool_instruction",
+      "confidence": "1",
+      "status": "valid",
+      "s2_fb_count": 0,
+      "s2_extraction_types": [],
+      "cluster_is_convergent": false,
+      "cluster_books": 1,
+      "cluster_diversity": 1
+    },
+    {
+      "bundle": "b23",
+      "stratum": "CLEAN",
+      "cluster_id": "cluster_16822",
+      "human_category": "principle",
+      "confidence": "2",
+      "status": "valid",
+      "s2_fb_count": 0,
+      "s2_extraction_types": [],
+      "cluster_is_convergent": false,
+      "cluster_books": 1,
+      "cluster_diversity": 1
+    },
+    {
+      "bundle": "b24",
+      "stratum": "CLEAN",
+      "cluster_id": "cluster_1784",
+      "human_category": "principle",
+      "confidence": "2",
+      "status": "valid",
+      "s2_fb_count": 0,
+      "s2_extraction_types": [],
+      "cluster_is_convergent": false,
+      "cluster_books": 1,
+      "cluster_diversity": 1
+    }
+  ]
+}

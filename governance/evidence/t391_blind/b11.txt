@@ -1,0 +1,15 @@
+BUNDLE b11
+
+4 passages from 40 book(s).
+
+--- PASSAGE 1 ---
+a multi-step process where the model drafts an initial response, plans verification questions, answers them independently to avoid bias, and then generates a final verified response. The results indicate a notable reduction in hallucinations and enhanced response accuracy from the model. The study\'s insights reveal two critical observations: \ \ Models can answer verification questions with higher precision by breaking down the verification into simpler questions. Controlling the model\'s attention during the verification process, ensuring it doesn\'t rely on previous answers, helps in preventing repetitive errors or \"hallucinations\". Utilizing a structured, chain-like methodology is …
+
+--- PASSAGE 2 ---
+differ between task-specific and domain-specific models. For task-specific models, data curation often involves collecting examples of the desired task from existing datasets or creating new ones. This might involve gathering pairs of original and summarized texts for a summarization model or collecting sentences in different languages for a translation model. Domain-specific data curation can be more challenging. It often requires collaboration with subject matter experts to gather and validate relevant texts, research papers, technical documents, and other domain-specific content. In some cases, it may involve partnering with organizations or institutions that have access to large …
+
+--- PASSAGE 3 ---
+"swim." The next example shows how AI uses chain-of-thought thinking to derive an answer based on real-world knowledge and multi-hop reasoning. Where was the president born whose vice president was Richard Nixon? Show step by step. And here's an example of how chain-of-thought prompting can help you plan a budget: I want to buy a new electric bike that costs \$950. I currently have \$200 in the bank. How much do I need to save each paycheck if I get paid twice a month and want to buy the bike within three months? ChatGPT walks you through the steps in Figure 10.3. [] <img src="graphics/10fig04.jpg" aria-describedby="a10fig04" width="554" height="476" alt="A screenshot of ChatGPT shows a …
+
+--- PASSAGE 4 ---
+usually a bit better at it. To get best results for RLHF models that use a chatlike API, you'd usually use the system message for explicit instruction because the model has been trained to obey the instructions found in the system message. But even then, no model is perfectly compliant. Next, we'll consider a form of implicit instructions: demonstrating what you want by giving several examples. Few-Shot Prompting Adding[] [] examples to the prompt is known as few-shot prompting. Examples can be really useful when you explain things to people, and they're even more useful when explaining things to LLMs. That's because LLMs[] are great at picking up patterns in the prompt and continuing them …

@@ -1,0 +1,20 @@
+{
+  "action": "hold",
+  "axis": "severity",
+  "census_rows": 1530,
+  "certified": 0,
+  "certifying_share": 0.0,
+  "digest": "56f5933dc0600958",
+  "gate": "BUG-1465",
+  "held": 3,
+  "input_records": 5,
+  "kept": 2,
+  "labelled_breakdown": {
+    "contaminated": 2
+  },
+  "served": 2,
+  "tally": {
+    "HELD_ALL_CORRUPT": 3,
+    "SERVABLE_LABELLED": 2
+  }
+}

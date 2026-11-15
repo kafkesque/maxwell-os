@@ -1,0 +1,15 @@
+{
+  "action": "hold",
+  "census_rows": 1530,
+  "digest": "6c5cd8f246fdf439",
+  "gate": "BUG-1465",
+  "held": 146,
+  "input_records": 2064,
+  "kept": 1918,
+  "tally": {
+    "HELD_ALL_CORRUPT": 146,
+    "MIXED_SOURCE": 910,
+    "SERVABLE": 993,
+    "UNRESOLVED": 15
+  }
+}

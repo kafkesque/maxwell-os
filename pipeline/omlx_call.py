@@ -87,33 +87,47 @@ def _post_with_wall_clock(
     read_timeout: int,
     wall_clock_deadline: int,
 ) -> requests.Response:
-    """POST under a TOTAL wall-clock deadline (BUG-658).
+    """POST under a TOTAL wall-clock deadline (BUG-658), with client cancel (BUG-1469).
 
     ``requests.post(timeout=(connect, read))`` bounds only the *between-byte* read gap.
     OMLX ``sse_keepalive_mode: 'chunk'`` emits periodic keepalive bytes, which resets the
     read timer forever — a wedged server hangs the request with no total deadline. This
-    wraps the POST in a daemon thread and ``join(timeout=wall_clock_deadline)`` so the
-    caller regains control even when keepalive bytes keep arriving. On expiry the leaked
-    daemon thread is abandoned (killed at process exit) and ``WallClockTimeout`` is raised.
+    runs the POST on a daemon thread and ``join(timeout=wall_clock_deadline)`` so the
+    caller regains control even when keepalive bytes keep arriving. On expiry the session
+    is CLOSED (BUG-1469) so the engine stops generating for a client that is no longer
+    reading — abandoning the thread alone kept the socket open and let omlx-server burn
+    CPU to ``max_tokens`` on a generation nobody would read.
     """
     holder: dict = {}
+    session = requests.Session()
 
     def _target() -> None:
-        holder["resp"] = requests.post(
-            CHAT_ENDPOINT,
-            json=payload,
-            headers=headers,
-            timeout=(connect_timeout, read_timeout),
-        )
+        try:
+            holder["resp"] = session.post(
+                CHAT_ENDPOINT,
+                json=payload,
+                headers=headers,
+                timeout=(connect_timeout, read_timeout),
+            )
+        except requests.exceptions.RequestException as e:
+            holder["err"] = e
 
     t = threading.Thread(target=_target, daemon=True, name="omlx-wall-clock")
     t.start()
     t.join(timeout=wall_clock_deadline)
     if t.is_alive():
+        # BUG-1469: client-side cancel — closing the session closes the in-flight socket,
+        # which makes omlx-server stop generating (the only way a client-side deadline can
+        # unburn engine CPU).
+        session.close()
         raise WallClockTimeout(
             f"total wall-clock deadline ({wall_clock_deadline}s) exceeded — "
-            "SSE keepalive defeated the per-read timeout (BUG-658)"
+            "SSE keepalive defeated the per-read timeout (BUG-658); "
+            "session closed to cancel the in-flight generation (BUG-1469)"
         )
+    if "err" in holder:
+        # Preserve the real transport error instead of a KeyError on a dead thread.
+        raise holder["err"]
     return holder["resp"]
 
 

@@ -1,0 +1,15 @@
+BUNDLE b13
+
+4 passages from 74 book(s).
+
+--- PASSAGE 1 ---
+science project life cycle This book enables data scientists and analysts to run each step of the data science project life cycle in Python, filling the gap of exporting data to an external tool or framework in the last phase of the project life cycle, as shown in Figure 1.6. Figure 1.6 In the approach proposed in this book, data scientists use the same technology during all the phases of the data science project life cycle The advantage of using Python Altair and Generative AI for data storytelling is that programmers can build their reports even during the intermediate stages of their experiments without wasting time transferring data to other tools such as Tableau or Power BI. 1.2.2 The …
+
+--- PASSAGE 2 ---
+water). GloVe vectors allocate exactly the same representation to the word water regardless of the context, whereas BERT incorporates surrounding infor‐ mation to create a bespoke representation for the word in context. BERT can be built upon by appending output layers that are specific to a given down‐ stream task. For example, classification tasks such as sentiment analysis can be con‐ structed by adding a classification layer on top of the Transformer output, and question answering tasks can be tackled by marking the answer in the input sequence using a pointer network as the output layer to BERT. By starting from a pretrained BERT model and fine-tuning the appended output layers, it is …
+
+--- PASSAGE 3 ---
+in the book. There are many support utilities and helper functions used throughout the book. To access them, please install the genaibook package: ` pip install genaibook ` This will in turn install the libraries requried to run transformers and diffusion models, along with PyTorch, Matplotlib, NumPy, and other essentials. All code examples and supplementary material can be found in the book's GitHub repository . You can run all the examples interactively in Jupyter Notebooks, and the repository will be regularly updated with the latest resources. How to Contact Us Please address comments and questions concerning this book to the publisher: - O'Reilly Media, Inc. - 1005 Gravenstein Highway …
+
+--- PASSAGE 4 ---
+is impressively coherent for a computer; digital image generators , which take a written prompt and create an image for you; and deep fakes , depictions of people who do not exist or of existing people doing things they've never done. Generative AI also produces synthetic music, speech, and video. To keep up, we launched the Deep Learning World conference in 2018 as part of the Machine Learning Week conference series that I founded in 2009. They take place annually on two continents. As much as I can't help but geek out like mad over deep learning, here's the thing: This all- powerful Hulk isn't the right superhero to enlist every time. When you need someone to crawl into a mousehole, …

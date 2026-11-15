@@ -1,8 +1,8 @@
 # DRAFT OWNER DECISION — a bounded C3 exception for the GOLD-SET ANNOTATION ONLY
 
-**STATUS: DRAFT. This file does nothing until the owner answers with one word.** It exists so that the answer costs
-one word instead of a design session, and so that the exception is recorded as a decision rather than discovered later
-as an accident.
+**STATUS: RESOLVED 2026-11-14 — the owner accepted option (a), the per-use exception (AMENDMENT 3).** It exists so
+that the answer cost one word instead of a design session, and so that the exception is recorded as a decision rather
+than discovered later as an accident.
 
 ## THE FACT THAT FORCES THIS
 
@@ -115,3 +115,63 @@ mechanically: it is append-only, it records the first sighting of every submitte
 file whose digest matches an EARLIER revision under a different label (`STALE_COPY_OF`). Before that ledger existed,
 the duplicate check compared only the files of one submission set, so a copy re-entered as an "independent reader" the
 moment the original was re-run — which is exactly what happened here.
+
+---
+
+## AMENDMENT 2 — 2026-11-14, the owner clarified the intent
+
+**The owner's clarification.** The hosted calls are not an attempt to select an external annotator. They are a
+strategic measurement decision: from time to time, the pipeline's accuracy is examined against independent
+examiners such as those six models. The draft's "Purpose" row already bound the use to measurement, not pipeline
+output, so that part stands. What changes is the TIME SHAPE of the route.
+
+**"Occasional" means recurring, and recurring is a different C3 shape than a one-shot exception.** This draft
+bounded ONE event (40 bundles, until 2026-11-21). The clarification asks for a route that can be opened again,
+from time to time. A standing route is a larger sovereignty grant than a single bounded exception, and it cannot
+hide inside a one-shot draft. Two honest shapes, and the owner should pick one rather than let "occasional" float:
+
+- **Per-use exception (default):** every future hosted spot-check is a fresh bounded act — name the bundles, name
+  the vendor, delete the local copy after the quote check — authorised by one owner word each time. This is
+  "occasional" without a standing grant.
+- **Standing route:** the owner authorises a recurring measurement route with a fixed bound (for example N bundles
+  per quarter, named vendors only, local-only storage, verified then deleted, re-ratified each quarter). This is a
+  new decision with its own D-number, not an amendment to this one.
+
+**Independence does not require hosting.** The pipeline's generator is Qwen-Coder. The local non-Qwen families
+(gpt-oss-20b, Seed-OSS-36B, Phi-4-mini) are already independent of it at $0 and zero egress. Hosted examiners add
+exactly one axis the local families cannot: a training/RLHF lineage outside the local open-weight family. That axis
+is real and occasionally worth buying, but it is the exception, not the default — the local ensemble stays the
+standing examiner, and a hosted spot-check is reserved for when an external lineage is specifically wanted.
+
+**Default on silence is unchanged: DENY.** The clarification does not by itself ratify anything; it tells this
+draft what the route is FOR, which narrows the open question to the time shape above.
+
+---
+
+## AMENDMENT 3 — 2026-11-14, the owner's ruling on the time shape
+
+**The ruling.** The owner accepted **option (a), the per-use exception** — the default shape offered in
+AMENDMENT 2. The STATUS line is updated accordingly, and this body records what "per-use" means so the exception
+cannot drift into a standing grant by omission.
+
+**What a per-use exception IS.** Every future hosted spot-check is a fresh, bounded act with its own authorisation
+and its own record. No hosted call may be justified by "this is how we do it" or by pointing at a prior exception.
+Each instance must, before the call:
+
+1. **Name the material** — the specific bundles/passages (the inventory, not an adjective).
+2. **Name the vendor seat** — the exact hosted model(s), counted by digest not by file name (AMENDMENT 1 §4).
+3. **State the measurement purpose** — an independent answer key for scoring, never pipeline output.
+4. **Carry one owner word** — the per-use authorisation is the word, and silence is still DENY (the standing default
+   is unchanged; only a word opens a single use).
+
+**What a per-use exception is NOT.** It is not a standing route, it does not authorise a recurring cadence, and it
+does not authorise any corpus text beyond the named material. A recurring cadence, should the owner ever want one,
+requires a NEW decision with its own D-number and a fixed quarterly bound (AMENDMENT 2's "standing route" shape),
+not an amendment to this file.
+
+**What survives every per-use call, unchanged.** (1) No FB is produced off-box — the exception is for measurement,
+not generation; C1 and R14 stand untouched. (2) Every quote is verified locally and mechanically before any number
+is quoted. (3) Outputs are stored locally and deleted after the quote check. (4) Generator ≠ verifier still holds.
+
+**This file's remaining function.** It is the precedent record for the one event that already happened and the
+template for every future per-use act. The default on silence remains DENY, now and for every future call.

@@ -1,0 +1,253 @@
+{
+  "label_rule": {
+    "damage_words": [
+      "unusable",
+      "corrupt",
+      "corrput",
+      "bad ocr",
+      "bad ocer",
+      "messy",
+      "just noise",
+      "doesn't make sense",
+      "garbage",
+      "scrambl"
+    ],
+    "readable_words": [
+      "describes",
+      "usable",
+      "makes sense",
+      "coherent",
+      "clear"
+    ]
+  },
+  "note": "YOUR_VERDICT column is empty on every row: labels come from the note text only",
+  "label_counts": {
+    "damage_positive": 5,
+    "readable_positive": 1,
+    "unlabelled": 5
+  },
+  "confusion_front": {
+    "tp": 3,
+    "fn": 2,
+    "fp": 0,
+    "tn": 0
+  },
+  "confusion_body": {
+    "tp": 1,
+    "fn": 4,
+    "fp": 0,
+    "tn": 0
+  },
+  "rows": [
+    {
+      "cluster_id": "cluster_37890",
+      "census_class": "DIRTY",
+      "note": "it is unusable especially the 2nd passage it either corrrputed when it was converted . The snetece doesnt make sense",
+      "human_label": "damage_positive",
+      "source_books": [
+        "Millman, Debbie, interviewer - Why design matters conversations with the world's most creative people - 2024.pdf",
+        "Why design matters _ conversations with the world_s most -- Debbie Millman_ Roxane Gay_ Timothy Ferriss -- New York, NY _, 2021 -- Harper Design, An -- 9780062872968 -- 7c31b8f3c1602885ea58e8e5cf7de128 -- Anna’s Archive.md"
+      ],
+      "pdf": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 2 Design/visual+fundamentals/Millman, Debbie, interviewer - Why design matters conversations with the world's most creative people - 2024.pdf",
+      "front_coverage_median": 0.021,
+      "front_interleave_median": 0.0,
+      "front_n_cols_median": 1.0,
+      "front_furniture_ratio": 0.0,
+      "front_text_chars": 3172,
+      "front_suspect": true,
+      "body_coverage_median": 0.33,
+      "body_interleave_median": 0.0,
+      "body_n_cols_median": 1.5,
+      "body_furniture_ratio": 0.0,
+      "body_text_chars": 12247,
+      "body_suspect": false
+    },
+    {
+      "cluster_id": "cluster_39196",
+      "census_class": "CLEAN",
+      "note": "it think it describes complex method that partly cover the proposed principles by other llms, its certainly a princople | APPROVED 2026-11-14: NONE — a definition of a formalism, not a transferable principle; four readers paraphrased it, so it is a generator false-positive on a CLEAN source",
+      "human_label": "readable_positive",
+      "source_books": [
+        "[Ga_kowski,_Artur__Kopytowska,_Monika_Weronika]_C(z-lib.org).md"
+      ],
+      "pdf": null
+    },
+    {
+      "cluster_id": "cluster_46405",
+      "census_class": "DIRTY",
+      "note": "this is either corrputed or bad ocer conversion or something is off in the passage",
+      "human_label": "damage_positive",
+      "source_books": [
+        "v. Halliday  Matthiessen - Hallidays Introduction to Functional Grammar.pdf"
+      ],
+      "pdf": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 1 Substrate — Mind, Math, Meaning/semiotics+meaning/v. Halliday  Matthiessen - Hallidays Introduction to Functional Grammar.pdf",
+      "front_coverage_median": 0.224,
+      "front_interleave_median": 0.0,
+      "front_n_cols_median": 1.5,
+      "front_furniture_ratio": 0.0,
+      "front_text_chars": 7165,
+      "front_suspect": false,
+      "body_coverage_median": 0.384,
+      "body_interleave_median": 0.024,
+      "body_n_cols_median": 1.0,
+      "body_furniture_ratio": 0.0,
+      "body_text_chars": 19882,
+      "body_suspect": false
+    },
+    {
+      "cluster_id": "cluster_53189",
+      "census_class": "DIRTY",
+      "note": "",
+      "human_label": "unlabelled",
+      "source_books": [
+        "Digital Art, Third edition (World of Art).azw3"
+      ],
+      "pdf": null
+    },
+    {
+      "cluster_id": "cluster_8892",
+      "census_class": "DIRTY",
+      "note": "",
+      "human_label": "unlabelled",
+      "source_books": [
+        "Doglapan By Ashneer Grover English Edition @magcourse.md",
+        "Doglapan The Hard Truth about Life and Start-Ups.md"
+      ],
+      "pdf": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 4 Business/practice+economics/Doglapan By Ashneer Grover English Edition @magcourse.pdf",
+      "front_coverage_median": 0.013,
+      "front_interleave_median": 0.0,
+      "front_n_cols_median": 2.0,
+      "front_furniture_ratio": 0.0,
+      "front_text_chars": 2591,
+      "front_suspect": true,
+      "body_coverage_median": 0.556,
+      "body_interleave_median": 0.0,
+      "body_n_cols_median": 1.0,
+      "body_furniture_ratio": 0.0,
+      "body_text_chars": 16556,
+      "body_suspect": false
+    },
+    {
+      "cluster_id": "cluster_38898",
+      "census_class": "CLEAN",
+      "note": "",
+      "human_label": "unlabelled",
+      "source_books": [
+        "[David_Machin]_Visual_Communication(z-lib.org).md"
+      ],
+      "pdf": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 2 Design/visual+fundamentals/[David_Machin]_Visual_Communication(z-lib.org).pdf",
+      "front_coverage_median": 0.025,
+      "front_interleave_median": 0.0,
+      "front_n_cols_median": 1.0,
+      "front_furniture_ratio": 0.0,
+      "front_text_chars": 6109,
+      "front_suspect": true,
+      "body_coverage_median": 0.704,
+      "body_interleave_median": 0.0,
+      "body_n_cols_median": 1.0,
+      "body_furniture_ratio": 0.0,
+      "body_text_chars": 19522,
+      "body_suspect": false
+    },
+    {
+      "cluster_id": "cluster_28151",
+      "census_class": "DIRTY",
+      "note": "",
+      "human_label": "unlabelled",
+      "source_books": [
+        "Norman Matloff - The Art of Machine Learning - 2023.epub",
+        "The Art of Machine Learning -- Norman Matloff_ -- 2023 -- Penguin Random House LLC (Publisher Services) -- f95a4e86d884a576caafb183d3d6257e -- Anna’s Archive.md"
+      ],
+      "pdf": null
+    },
+    {
+      "cluster_id": "cluster_48365",
+      "census_class": "DIRTY",
+      "note": "it seesms really messy without pictures, seels like the sentence are inconsistenc and racked randomly on eachether, not sure if it s not corrputed",
+      "human_label": "damage_positive",
+      "source_books": [
+        "Amber Wolfe - In the Shadow of the Shaman.pdf"
+      ],
+      "pdf": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 1 Substrate — Mind, Math, Meaning/cognition+perception/Amber Wolfe - In the Shadow of the Shaman.pdf",
+      "front_coverage_median": 0.21,
+      "front_interleave_median": 0.0,
+      "front_n_cols_median": 1.0,
+      "front_furniture_ratio": 0.0,
+      "front_text_chars": 8428,
+      "front_suspect": false,
+      "body_coverage_median": 0.458,
+      "body_interleave_median": 0.0,
+      "body_n_cols_median": 1.0,
+      "body_furniture_ratio": 0.0,
+      "body_text_chars": 16313,
+      "body_suspect": false
+    },
+    {
+      "cluster_id": "cluster_51600",
+      "census_class": "ALL-SCRAM",
+      "note": "again bad ocr formatting conversion",
+      "human_label": "damage_positive",
+      "source_books": [
+        "53481411-De-Re-Metallica-1556-Agricola.pdf"
+      ],
+      "pdf": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 1 Substrate — Mind, Math, Meaning/cognition+perception/53481411-De-Re-Metallica-1556-Agricola.pdf",
+      "front_coverage_median": 0.0,
+      "front_interleave_median": 0.0,
+      "front_n_cols_median": 1.0,
+      "front_furniture_ratio": 0.0,
+      "front_text_chars": 868,
+      "front_suspect": true,
+      "body_coverage_median": 0.609,
+      "body_interleave_median": 0.274,
+      "body_n_cols_median": 2.0,
+      "body_furniture_ratio": 0.021,
+      "body_text_chars": 22939,
+      "body_suspect": true
+    },
+    {
+      "cluster_id": "cluster_51958",
+      "census_class": "DIRTY",
+      "note": "it just noise",
+      "human_label": "damage_positive",
+      "source_books": [
+        "Info We Trust_Andrews, RJ_liber3.md",
+        "Info_We_Trust_How_to_Inspire_the_World_with_Data.pdf"
+      ],
+      "pdf": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 2 Design/communication+design/Info_We_Trust_How_to_Inspire_the_World_with_Data.pdf",
+      "front_coverage_median": 0.015,
+      "front_interleave_median": 0.0,
+      "front_n_cols_median": 1.0,
+      "front_furniture_ratio": 0.0,
+      "front_text_chars": 3428,
+      "front_suspect": true,
+      "body_coverage_median": 0.412,
+      "body_interleave_median": 0.191,
+      "body_n_cols_median": 1.0,
+      "body_furniture_ratio": 0.0,
+      "body_text_chars": 19902,
+      "body_suspect": false
+    },
+    {
+      "cluster_id": "cluster_56857",
+      "census_class": "CLEAN",
+      "note": "",
+      "human_label": "unlabelled",
+      "source_books": [
+        "Michael Pollan - How to Change Your Mind - 2018.pdf"
+      ],
+      "pdf": "/Users/barn/Library/CloudStorage/Dropbox/education/books/pdf/DOMAIN 1 Substrate — Mind, Math, Meaning/cognition+perception/Michael Pollan - How to Change Your Mind - 2018.pdf",
+      "front_coverage_median": 0.011,
+      "front_interleave_median": 0.0,
+      "front_n_cols_median": 3.0,
+      "front_furniture_ratio": 0.0,
+      "front_text_chars": 3678,
+      "front_suspect": true,
+      "body_coverage_median": 0.587,
+      "body_interleave_median": 0.0,
+      "body_n_cols_median": 1.0,
+      "body_furniture_ratio": 0.0,
+      "body_text_chars": 19170,
+      "body_suspect": false
+    }
+  ]
+}

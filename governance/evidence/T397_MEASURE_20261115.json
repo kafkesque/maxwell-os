@@ -1,0 +1,89 @@
+{
+  "census_rows": 1530,
+  "generated": "2026-11-15",
+  "newly_held_from_servable": {
+    "count": 13,
+    "sample_cluster_ids": [
+      "cluster_9943",
+      "cluster_20622",
+      "cluster_24097",
+      "cluster_25903",
+      "cluster_35602",
+      "cluster_35603"
+    ],
+    "severity_profiles": {
+      "DIRTY_LOSSY+SCRAMBLED": 13
+    }
+  },
+  "populations": {
+    "s1_5_clusters_convergent": {
+      "class_only": {
+        "HELD_ALL_CORRUPT": 239,
+        "MIXED_SOURCE": 2313,
+        "SERVABLE": 1985
+      },
+      "laundering": {
+        "certified_by_cosource_where_worst_refuses": 2690,
+        "multi_source_records": 4530,
+        "of_which_a_source_is_uncertifiable": 1437
+      },
+      "records": 4537,
+      "severity_aware": {
+        "HELD_ALL_CORRUPT": 252,
+        "MIXED_SOURCE": 892,
+        "SERVABLE_CERTIFIED": 2934,
+        "SERVABLE_LABELLED": 459
+      },
+      "transitions": {
+        "MIXED_SOURCE -> HELD_ALL_CORRUPT": 13,
+        "MIXED_SOURCE -> SERVABLE_CERTIFIED": 1418,
+        "SERVABLE -> MIXED_SOURCE": 10,
+        "SERVABLE -> SERVABLE_CERTIFIED": 1516,
+        "SERVABLE -> SERVABLE_LABELLED": 459
+      },
+      "worst_source": {
+        "HELD_ALL_CORRUPT": 252,
+        "MIXED_SOURCE": 2329,
+        "SERVABLE_CERTIFIED": 244,
+        "SERVABLE_LABELLED": 1712
+      }
+    },
+    "s2_fbs": {
+      "class_only": {
+        "HELD_ALL_CORRUPT": 146,
+        "MIXED_SOURCE": 910,
+        "SERVABLE": 993,
+        "UNRESOLVED": 15
+      },
+      "laundering": {
+        "certified_by_cosource_where_worst_refuses": 1100,
+        "multi_source_records": 1793,
+        "of_which_a_source_is_uncertifiable": 611
+      },
+      "records": 2064,
+      "severity_aware": {
+        "HELD_ALL_CORRUPT": 154,
+        "MIXED_SOURCE": 303,
+        "SERVABLE_CERTIFIED": 1217,
+        "SERVABLE_LABELLED": 375,
+        "UNRESOLVED": 15
+      },
+      "transitions": {
+        "MIXED_SOURCE -> HELD_ALL_CORRUPT": 6,
+        "MIXED_SOURCE -> SERVABLE_CERTIFIED": 603,
+        "SERVABLE -> HELD_ALL_CORRUPT": 2,
+        "SERVABLE -> MIXED_SOURCE": 2,
+        "SERVABLE -> SERVABLE_CERTIFIED": 614,
+        "SERVABLE -> SERVABLE_LABELLED": 375
+      },
+      "worst_source": {
+        "HELD_ALL_CORRUPT": 154,
+        "MIXED_SOURCE": 914,
+        "SERVABLE_CERTIFIED": 117,
+        "SERVABLE_LABELLED": 864,
+        "UNRESOLVED": 15
+      }
+    }
+  },
+  "task": "T-397"
+}

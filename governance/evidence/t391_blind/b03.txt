@@ -1,0 +1,12 @@
+BUNDLE b03
+
+3 passages from 1 book(s).
+
+--- PASSAGE 1 ---
+To compare the two ads,[] you can use the LLM-as-judge approach. Because evaluation is the most important step in this pattern, it is important to use a good evaluator. Let's use a frontier LLM, have it output the ad it deems better, and have it give us the reason why: You are a professor of advertising at a business school. Compare the two ads below for the same item being sold in a neighborhood marketplace and determine whether ad_a is better than ad_b. Also explain your reasoning. The main criteria to compare the ads include the following: - \* Is it clear what's being sold? Age, brand, price, and condition are important. - \* Does it target the most relevant audience for the item? Is …
+
+--- PASSAGE 2 ---
+ad is at most three sentences. - \* Does it include contact information? Ideally, the ad specifies the preferred means of communication. - \* Is the ad truthful? Remember that the item is likely used and not being sold by the manufacturer. - ad_a: - {ad_a} - ad_b: - {ad_b} By optimizing to this evaluation, you're saying that you don't care what style the ads are written in as long as they're clear, relevant to the audience, short, actionable, and truthful. If writing the ads in rhyme is what makes the bike sell, you are perfectly OK with the LLM choosing to output rhymes. Asking for the reason forces[] [] [] the LLM to do the comparison deliberatively (see Chain of Thought \[Pattern 13\] in …
+
+--- PASSAGE 3 ---
+comparison deliberatively (see Chain of Thought \[Pattern 13\] in ). The output can be in this form: ` @dataclass class AdsComparison: ad_a_is_better_than_ad_b: bool reasoning: str ` When we did the comparison using Gemini 2.0 Flash, the result for the two ads whose text appears in the preceding section was this: AdsComparison ad_a_is_better_than_ad_b=False reasoning=\"Both ads have issues, but ad_b is slightly better because it includes the price. Neither ad includes contact information. Both ads make the mistake of claiming the bike has a lifetime warranty, which is unlikely for a used bike being sold in a neighborhood marketplace. Ad_a is targeted toward children, but ad_b is targeted …

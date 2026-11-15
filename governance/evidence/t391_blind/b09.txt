@@ -1,0 +1,15 @@
+BUNDLE b09
+
+4 passages from 40 book(s).
+
+--- PASSAGE 1 ---
+iteration, and completion phases. , Building Your First RAG App, demonstrates how to build a production-grade RAG system using RabbitMQ. It defines production readiness through key system characteristics and applies established design patterns such as Circuit Breaker and Retry to create a scalable, reliable, and maintainable enterprise-ready application. xxi Preface , Starting Your Data Migration Project, focuses on preparing enterprise data for GenAI systems. It covers document types, preprocessing challenges, and large-scale data ingestion strategies, along with planning considerations such as error handling, taxonomy design, and retrieval evaluation to ensure high-quality, optimized data …
+
+--- PASSAGE 2 ---
+step is usually picking a provider. You'll likely base this decision on your requirements, desired features, and whether you want a scrappy or premium solution. Most providers offer a range of models, and you'll narrow them down based on specific capabilities and needs, and then you'll choose the model size. At one point, OpenAI, known for its highly advanced models and full-service platform, was the dominant choice. However, over the course of 2024, the playing field has become more even. Here are some other[] choices to consider: Anthropic : Emphasizes human alignment[] and AI safety. Its Claude 3.5 Sonnet model recently (in 2024) jumped to the top of several LLM benchmarks (see Claude …
+
+--- PASSAGE 3 ---
+sources of strength. This view is emergent in contrast to the design approach to strategy (Mintzberg et al., 1998; Gavetti and Levinthal, 2000) suggested. In this case, managerial cognition is not imprinted by beliefs, but it develops over time based on learning from success and failures, as a hypothesis-­testing behavior. Food for thought 7.1 We can use GenAI to describe the type of strategy a com- pany is following and the key resources is using to achieve it. Use the following prompting: 1) Context (describe the company, its products, and any other key information about it): for example, this is a medium-­sized company located in the United Kingdom producing parts for internal combustion …
+
+--- PASSAGE 4 ---
+inconsistently and will be too flaky to run reliably within a CI/CD pipeline. Instead, you should approach the GenAI testing problem from a statistical and probabilistic perspective. Take several samples based on valid assumptions from a legitimate distribution of inputs to verify the quality of your model's product outputs. Note By legitimate distribution of inputs, I mean selecting inputs that are aligned with the model's purpose, representative of real-world scenarios, and relevant to the problem you're trying to solve with the model. A more involved approach is to use discriminator models to score your service's variable outputs as long as you set expectations of a certain tolerance or …

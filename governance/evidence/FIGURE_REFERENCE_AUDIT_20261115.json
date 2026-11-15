@@ -1,0 +1,27 @@
+{
+  "A_dangling_figures": {
+    "md_files": 1531,
+    "image_refs": 57709,
+    "dangling": 57709,
+    "files_with_refs": 564,
+    "resolves": 0,
+    "dangling_share": 1.0
+  },
+  "B_caption_surface": {
+    "caption_like_strings": 104717
+  },
+  "C_referential_prose_in_evidence": {
+    "s2_rows": 2064,
+    "rows_with_figure_or_table_pointer": 52,
+    "pointer_rate": 0.0252,
+    "pointer_hits": 82,
+    "rows_with_crossref": 142,
+    "crossref_rate": 0.0688
+  },
+  "D_census_bias": {
+    "rows_with_markup": 529,
+    "median_image_share_of_markup": 0.007,
+    "rows_where_images_are_most_of_markup": 64,
+    "image_markup_lines_corpus_wide": 14135
+  }
+}

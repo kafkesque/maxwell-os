@@ -36,6 +36,7 @@ Usage:
 
 import argparse
 import ast
+import hashlib
 import json
 import os
 import random
@@ -72,6 +73,11 @@ from pipeline.pipeline_paths import (
     GEN_MODEL,
     S2_ACCEPT_CONDITIONAL,  # BUG-609: allow S4 advance when failures are within tolerance
     S2_EXTRACTION_TYPE_DOMINANCE_WARN_RATIO,  # D2376: extraction_type over-claim canary
+    S2_EVIDENCE_ENUMERATOR_PATTERN,  # BUG-1471: leading "N. : text" enumerator run (TOC/page-number)
+    S2_EVIDENCE_MAX_LEADING_ENUMERATORS,  # BUG-1471: > this many enumerators => TOC run
+    S2_EVIDENCE_MIN_ELIGIBLE_PASSAGES,  # BUG-1471: floor — fewer => RE-QUEUE, never extract on furniture
+    S2_EVIDENCE_MIN_SENTENCES,  # BUG-1471: multi-sentence prose floor
+    S2_EVIDENCE_RESIDUE_PATTERNS,  # BUG-1471: !image / entity residue allow-list
     S2_GATE_ENABLED,
     S2_GATE_STRICT,
     S2_GEN_MAX_TOKENS,  # D2381: S2 output budget (was hardcoded 2048)
@@ -128,6 +134,30 @@ except ImportError:
     _HYBRID_GATE_AVAILABLE = False
     HybridGate = None  # type: ignore[assignment]
     _fmt_segs_gate = None  # type: ignore[assignment]
+
+
+from contextlib import contextmanager
+
+
+@contextmanager
+def _thread_pool_nowait(max_workers: int):
+    """ThreadPoolExecutor whose exit NEVER joins workers (BUG-1469).
+
+    ``ThreadPoolExecutor.__exit__`` calls ``shutdown(wait=True)`` — an UNTIMED join that
+    parks the main thread on a wedged model-call worker (a nested join the 180 s wall-clock
+    guard in ``pipeline/omlx_call.py`` cannot bound). This yields an executor that shuts
+    down with ``wait=False`` plus ``cancel_futures`` so the main thread regains control and
+    the supervisor's stall-kill can fire on the checkpoint instead of the lane sitting dead
+    for up to two hours per hang.
+    """
+    import concurrent.futures
+    executor = concurrent.futures.ThreadPoolExecutor(max_workers=max_workers)
+    try:
+        yield executor
+    finally:
+        executor.shutdown(wait=False, cancel_futures=True)
+
+
 def discover_principles(
     cluster: dict,
     segments: dict[str, dict],
@@ -440,6 +470,15 @@ def llm_failure_of(rows: list[dict]) -> dict | None:
     return None
 
 
+# T-221/free-agency: the evidence allow-list moved to its own module (pure functions, 0 external
+# consumers) so THIS file could return under the 100,000-byte R5 cap. Re-exported here so every
+# existing call site is byte-for-byte unchanged (BUG-1471 allow-list semantics untouched).
+from pipeline.stage2_evidence_eligibility import (
+    _eligible_evidence,
+    _excerpt_sha16,
+    _passage_is_eligible,
+)
+
 def run_stage2(
     provider: str = "omlx",
     only_convergent: bool = False,
@@ -659,7 +698,7 @@ def run_stage2(
             return _i, []
 
         _t0_all: float = time.time()
-        with concurrent.futures.ThreadPoolExecutor(max_workers=S2_MAX_WORKERS) as _ex:
+        with _thread_pool_nowait(S2_MAX_WORKERS) as _ex:  # BUG-1469: shutdown(wait=False), never untimed join
             _futures = [_ex.submit(_probe_split, item) for item in _qualifying]
             for _f in concurrent.futures.as_completed(_futures):
                 _idx, _subs = _f.result()
@@ -714,14 +753,17 @@ def run_stage2(
     minhash_cache: dict = {}
     dedup_lock: threading.Lock = threading.Lock()  # D2212: thread safety for MinHash (F-H11 fix)
     all_fbs: list[dict] = []
+    seen_fb_ids: dict[str, int] = {}  # BUG-1470: fb_id -> index in all_fbs (exact-content dedup, main thread only)
     total_extracted: int = 0
     total_skipped: int = 0
+    total_exact_dup: int = 0  # BUG-1470: exact fb_id twins counted, never written (D-3474 "one line per id")
     total_null: int = 0
     null_shapes: Counter = Counter()  # BUG-1343: bare (the blind-directive shape) / reasoned / named / incomplete
     null_rows: list[dict] = []        # BUG-1343 prerequisite 1: the rows the sidecar persists (was counters only)
     null_lock: threading.Lock = threading.Lock()
     total_null_cued: int = 0          # BUG-1343: NULLs drawn from passages carrying instruction-shaped text
     total_gate_violations: int = 0
+    total_requeued: int = 0  # BUG-1471: clusters whose evidence was all furniture/residue — held, not extracted
     failed_clusters: int = 0  # D2331: terminal LLM failures (silent-skip audit)
     prep_total: dict[str, int] = {}        # BUG-159/D-3381: the preparation's reading, aggregated under the lock
     prep_lock: threading.Lock = threading.Lock()
@@ -796,6 +838,14 @@ def run_stage2(
             sys.exit(2)
         try:
             all_fbs.extend(prior_fbs)
+            # BUG-1470: seed the exact-content dedup map from the resumed rows, so a re-entered
+            # cluster cannot write a second line under an fb_id already on disk (the same defect
+            # that left one id written 6 times on the frozen fixture — D-3474).
+            seen_fb_ids.clear()
+            for _i, _fb in enumerate(all_fbs):
+                _id = _fb.get("fb_id")
+                if _id:
+                    seen_fb_ids.setdefault(_id, _i)
             # The sidecars may only ADD to what the records prove (BUG-1451 B/C); a missing or unreadable
             # one is a reported state, never an error and never a reason to discard a record.
             processed_ids, segids_status = _read_sidecar(segids_file)
@@ -938,12 +988,33 @@ def run_stage2(
         # D2231: Removed "or book_count >= 2" — convergence gate is is_convergent
         # flag from S1.5 clustering (which already encodes source diversity).
         # Source count alone must not trigger convergent extraction.
-        if is_conv:
-            prompt, evidence_passages = build_convergent_prompt(cluster, segments)
-            system = SYSTEM_PROMPT
-        else:
-            prompt, evidence_passages = build_single_source_prompt(cluster, segments)
-            system = SINGLE_SOURCE_SYSTEM
+        # T-415/D-3506 clause 3: the passage gate runs INSIDE the builders (before sampling), so a prompt can no longer
+        # contain a passage that failed config#stage1.passage_gate. When the gate removes passages and leaves fewer than
+        # config#stage2.passage_gate.min_admissible_passages, the cluster is HELD here — the same channel BUG-1471 uses
+        # for all-furniture evidence: counted, printed, never retried, never extracted from a depleted pool. An FB from
+        # one surviving passage of a five-passage cluster would still CLAIM convergence, and that claim would no longer
+        # be supported by the evidence the gate left standing.
+        try:
+            if is_conv:
+                prompt, evidence_passages = build_convergent_prompt(cluster, segments)
+                system = SYSTEM_PROMPT
+            else:
+                prompt, evidence_passages = build_single_source_prompt(cluster, segments)
+                system = SINGLE_SOURCE_SYSTEM
+        except PassageGateHold as _hold:
+            return [{"_requeue": True, "cluster_id": cid,
+                     "_requeue_reason": f"passage gate HELD the cluster: {_hold}"}]
+        # BUG-1471: evidence-eligibility allow-list at S2 write time. Drop TOC/page-number furniture and
+        # converter residue from the evidence that will be STORED (and later verified against by S5); if fewer
+        # than the floor remain, RE-QUEUE the cluster rather than spend a model call extracting on furniture.
+        _eligible, _dropped = _eligible_evidence(evidence_passages)
+        if len(_eligible) < S2_EVIDENCE_MIN_ELIGIBLE_PASSAGES:
+            return [{"_requeue": True, "cluster_id": cid,
+                     "_requeue_reason": f"all {len(evidence_passages)} evidence passage(s) ineligible "
+                                        f"(furniture/residue — BUG-1471)"}]
+        if _dropped:
+            print(f"   🧼 {cid}: dropped {_dropped} ineligible evidence passage(s) (BUG-1471)", flush=True)
+        evidence_passages = _eligible
         # BUG-159/D-3381: the preparation's reading rides on the prompt (`MeasuredPrompt.facts`) and is summed into
         # the run total. A prompt built by a path that did NOT prepare (a caller re-implementing one) reports
         # nothing here, and `passage_summary` then under-counts rather than inventing a clean passage.
@@ -1156,6 +1227,14 @@ def run_stage2(
         # path so bibliographic provenance can never drift between S2 paths.
         fb.update(_enrich_provenance(cluster.get("source_books", []), evidence_passages))
 
+        # BUG-1470 / D-3473: identity is content, not the cluster. Every row now carries the
+        # canonical cluster id AND the (source_book, excerpt_sha16) provenance anchor — the book
+        # half is `primary_source.book` (stamped above), the excerpt half is the sha256 of the
+        # primary evidence passage. `source_cluster` stays as the legacy alias stage4 still reads
+        # (stage4_merge.py:782), so this is additive and breaks no consumer.
+        fb["cluster_id"] = cid
+        fb["excerpt_sha16"] = _excerpt_sha16(evidence_passages)
+
         fb = stamp_record(fb, gen_model=GEN_MODEL)
         fb["pipeline_commit"] = pipeline_commit
 
@@ -1175,7 +1254,7 @@ def run_stage2(
 
     import concurrent.futures
     future_results: list = []
-    with concurrent.futures.ThreadPoolExecutor(max_workers=max_workers) as executor:
+    with _thread_pool_nowait(max_workers) as executor:  # BUG-1469: shutdown(wait=False), never untimed join
         futures = {
             executor.submit(_process_cluster, c): i
             for i, c in enumerate(target_clusters)
@@ -1280,6 +1359,18 @@ def run_stage2(
                     print(f"  [{completed}/{len(target_clusters)}] {conv_tag} {cid}: summary gated")
                     continue
 
+                if fb.get("_requeue"):
+                    # HELD before extraction, on either of two grounds: BUG-1471 (every evidence passage was
+                    # furniture/residue) or D-3508 (the passage gate removed enough passages that fewer than
+                    # config#stage2.passage_gate.min_admissible_passages survive). Neither is a failure and
+                    # neither is a retry: the cluster re-enters ONLY via --reprocess-gated, after the source is
+                    # repaired. `_requeue` is the established hold channel; `_requeue_reason` says which ground.
+                    total_requeued += 1
+                    gated_ids.add(cid)
+                    print(f"  [{completed}/{len(target_clusters)}] {conv_tag} {cid}: re-queued — "
+                          f"{fb.get('_requeue_reason', 'all evidence ineligible')}")
+                    continue
+
                 # MinHash near-dedup (post-collection) — D2152: fixed jaccard comparison
                 # D2212: Thread-safe — minhash_cache shared with worker threads (F-H11 fix)
                 definition: str = fb.get("definition", fb.get("name", ""))
@@ -1300,7 +1391,22 @@ def run_stage2(
                         print(f"  [{completed}/{len(target_clusters)}] {conv_tag} {cid}: near-duplicate")
                         continue
 
+                # BUG-1470 / D-3474 "one line per id": an exact fb_id twin (byte-identical name+definition)
+                # is counted on the first row via `fb_id_recurrence` and never written a second time. The
+                # MinHash check above catches near-duplicates; this catches the exact twin the MinHash pass
+                # can miss when the signature is absent or the cache was not rebuilt (D2382).
+                _fb_id: str = fb.get("fb_id", "")
+                if _fb_id and _fb_id in seen_fb_ids:
+                    _prev = all_fbs[seen_fb_ids[_fb_id]]
+                    _prev["fb_id_recurrence"] = _prev.get("fb_id_recurrence", 1) + 1
+                    total_exact_dup += 1
+                    print(f"  [{completed}/{len(target_clusters)}] {conv_tag} {cid}: "
+                          f"duplicate fb_id {_fb_id[:16]}… — counted, not re-written")
+                    continue
+
                 all_fbs.append(fb)
+                if _fb_id:
+                    seen_fb_ids[_fb_id] = len(all_fbs) - 1
                 total_extracted += 1
                 added_names.append(fb.get('name', '?')[:30])
             if not cluster_failed:
@@ -1359,12 +1465,15 @@ def run_stage2(
     print(f"\n{'='*60}")
     print(f"✅ Convergent FBs:     {total_extracted}")
     print(f"🚪 Gate violations:    {total_gate_violations} (self-flagged as summary)")
+    print(f"🧼 Evidence held:      {total_requeued} (pre-extraction hold — furniture/residue BUG-1471, "
+          f"passage gate D-3508; re-enter only via --reprocess-gated)")
     print(f"⏭️  NULL routes:        {total_null} ({dict(sorted(null_shapes.items())) if null_shapes else 0})")
     print(f"🧪 NULL from cued passages: {total_null_cued} (passage carries instruction-shaped text — BUG-1343; a "
           f"CENSUS, nothing refused)")
     print("🧾 NULL sidecar:       " + (f"{null_ledger_rows} row(s) → {STAGE2_NULL_LEDGER}" if null_ledger_rows >= 0
           else "NOT WRITTEN — see the warning above (C23)"))
     print(f"🗑️  Near-duplicates:    {total_skipped}")
+    print(f"♊ Exact fb_id twins:   {total_exact_dup} (counted on first row, not re-written — BUG-1470)")
     print(f"📦 Total FBs:          {len(all_fbs)}")
     print(f"🔧 extraction_type defaulted: {stage2_schema._EXTRACTION_TYPE_DEFAULTED_COUNT} (BUG-226)")
     print(passage_summary(prep_total))   # BUG-159/D-3381: what preparation dropped and stripped, never silent (C16)
@@ -1515,6 +1624,7 @@ from pipeline.stage2_prompts import (  # re-exported: named in __all__ below
     _stratified_positive_sample,
     build_convergent_prompt,
     build_single_source_prompt,
+    PassageGateHold,
     format_golden_fewshot,
     format_golden_fewshot_single_source,
     load_golden_parity,

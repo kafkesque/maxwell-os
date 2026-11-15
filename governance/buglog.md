@@ -8,18 +8,19 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1564 decisions (census stamp 10b374022306aff5, 2026-11-14) · 1307 bugs (329 open / 976 closed / 2 held; highest OPEN = BUG-1464) · 84 open tasks (MUST 15 / SHOULD 63 / WORTH 6; OWNER-moved 0, pipeline-moved 84; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1605 decisions (census stamp 737a23e23f900def, 2026-11-15) · 1335 bugs (350 open / 983 closed / 2 held; highest OPEN = BUG-1492) · 110 open tasks (MUST 33 / SHOULD 70 / WORTH 7; OWNER-moved 1, pipeline-moved 109; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1564 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 828 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1564, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1605 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 868 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 25 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1605, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 329 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 14 · 🟧 HIGH 82 · 🟨 MED 184 · 🟩 LOW 49 · UNLABELLED 0 (BUG-757) of 329 open.
+> Open BUGS by severity (population = the census's 350 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 95 · 🟨 MED 190 · 🟩 LOW 50 · UNLABELLED 0 (BUG-757) of 350 open.
 >
-> **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
+> **OWNER LANE (1) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
 > | id | pri | what YOU decide | the gate |
 > |---|---|---|---|
+> | T-417 | 🔴 MUST | RUN LANE-A AS DECLARED WAVES - 237 repo-text bugs, 15 at a time, each wave closed only by a rail run the condu | (1) A wave is 15 rows or fewer, declared before it starts, and every r |
 >
-> **PIPELINE LANE (84) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
+> **PIPELINE LANE (109) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
 >
 > | id | pri | state | task | evidence |
 > |---|---|---|---|---|
@@ -36,7 +37,7 @@
 > | T-375 | 🔴 MUST | 🔴 open | THE CORPUS PASS, SIZED IN BYTES - 1,096 distinct library works are converted by nothing on this host, and the  | MEASURED 2026-11-11 by the FIRST live run of scripts/measure_corpus_identity.py: library 1 |
 > | T-376 | 🔴 MUST | 🔴 open | STOP THE BLEED AT THE WRITER - the write_guard must not copy a pre-state whose bytes git already holds, becaus | MEASURED 2026-11-11, by the rotation's own receipts: `governance/evidence/reclaim_audit_20 |
 >
-> _the face is a VIEW: 12 of 84 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 109 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 >
 > **STANDING RULES — in effect, never close (1):**
 >
@@ -63,7 +64,7 @@
 >
 > _the face is a VIEW: 12 of 82 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 >
-> **Open bugs, most severe first:** 🟥 BUG-264 · 🟥 BUG-464 · 🟥 BUG-465 · 🟥 BUG-468 · 🟥 BUG-475 · 🟥 BUG-484 · 🟥 BUG-523 · 🟥 BUG-524 · 🟥 BUG-559 · 🟥 BUG-638 · 🟥 BUG-642 · 🟥 BUG-650.
+> **Open bugs, most severe first:** 🟥 BUG-1469 · 🟥 BUG-264 · 🟥 BUG-464 · 🟥 BUG-465 · 🟥 BUG-468 · 🟥 BUG-475 · 🟥 BUG-484 · 🟥 BUG-523 · 🟥 BUG-524 · 🟥 BUG-559 · 🟥 BUG-638 · 🟥 BUG-642.
 <!-- GOV-INDEX:END -->
 
 <!-- GOV-HISTORY:START (D-2981/D-2986) - below this line a face makes NO LIVE CLAIM: the INDEX sections are declared HAND INDEXES (row-joined on every run of the rail, never the authority) and the rest is DATED HISTORY (append-only). The DERIVED block above is the ONE authority for the current state. -->
@@ -45573,3 +45574,743 @@ exist (D-3034). The script now lives at **`governance/evidence/BUG289_convergenc
 `method.rerun` names that path, and the path is emitted BY THE SCRIPT so a regeneration cannot lose it. Verified after
 the move: the receipt regenerates **byte-identically** (1,448,149 bytes, md5 de62a2cef703ba8453f60d1b9320c8ea) — the
 pass has no sampling and no randomness, which is why its 4,537 labels are re-derivable by anyone who runs it.
+
+## BUG-1465 (HIGH, OPEN 2026-11-14) — THE S5 EVIDENCE GATE IS BLIND TO TWO-COLUMN SCRAMBLED SOURCE: 100% OF SCRAMBLED-SOURCE FBs PASS IT UNTOUCHED, SO CORRUPTION COMMITS AS IF CLEAN
+MEASURED 2026-11-14 (read-only, no model, BUG-1181-safe; receipt `governance/evidence/T383_CENSUS_RECONCILE_20261114.json`,
+digest `8ea0868a210036db`, script `scripts/reconcile_census_to_store.py`). The source-quality census
+(`governance/evidence/source_quality_census.jsonl`, 1,531 books) was folded onto the artifacts via the declared
+`reconcile.book_key_strip` normalization (raw basenames alone leave a 55% FALSE-Unmatched; folded, 90.8% join):
+- **47.5% of lane 1's convergent target clusters (2,155 of 4,537) are drawn from SCRAMBLED (two-column) source.** All-cluster population: 26.8% SCRAMBLED / 42.9% DIRTY / 10.2% CLEAN / 20.0% UNMATCHED.
+- **44.6% of the 1,534 already-extracted S2 FBs (682) are from SCRAMBLED-source clusters.**
+- **THE DEFECT:** of the 286 already-extracted FBs whose source is ALL-SCRAMBLED, **0 are caught as SEVERE** by the
+  D2496/BUG-181#1 gate (`pipeline/stage5_verify.py::_evidence_cleanliness_gate`, `audit_evidence_cleanliness.artifact_ratio > 0.15`),
+  **0 carry even a minor artifact**, and **286/286 (100%) PASS the gate untouched.** Cause: the BUG-181#1 gate detects
+  *artifact characters* (CSS selectors, `{=html}`, calibre markers, image placeholders). Two-column interleaving leaves
+  NONE — the text is clean ASCII, merely in the wrong ORDER. Verified by reading the Jung source directly: `162 of existence.
+  The ego must be able to listen a useless tree. II' you wanted to make a` — sentences severed mid-clause, columns
+  interleaved, page numbers glued (`162 `, `163 `). The gate is structurally incapable of seeing an ORDER defect.
+CONSUMER THAT FAILS TODAY: `pipeline/stage5_verify.py` commits these FBs with `classification_status='CLEAN'` /
+`s5_reason='entail'`. S5 verifies the extracted claim against the SAME scrambled passage (fail-closed against the row's
+own source, D2298), so NLI returns ENTAIL for a claim that faithfully restates scrambled text — the corruption is
+self-consistent and therefore invisible to a self-referential verifier. The store's live `evidence_contaminated` count is
+**1** (one row), which is the gate doing its narrow job on the char-artifact class and nothing more.
+WHY THIS IS A SEPARATE BUG FROM T-383 AND BUG-181#1: BUG-181#1 owns *char-artifact* contamination (CSS/markers) and
+does it correctly. T-383 owns the *gold-set* gate (exclude corrupted-source bundles from the annotation denominator) and
+is a MEASUREMENT instrument, not a commit gate. Neither owns "a committed FB whose source never coherently said what it
+appears to say." That gap is this bug.
+REMEDY (not yet built; all options are POST-EXTRACTION except re-acquisition): (1) **stamp source quality onto the FB at
+S2/S4** — a `source_quality` field derived from the census class of the row's `source_books`, independent of `classification_status`
+(which is CLASStrust, a name collision to avoid — `classification_status` must NOT be overloaded). (2) **S5 gate extension:**
+quarantine or down-tier an FB whose source_books are ALL materially-corrupted (STUB/SCRAMBLED), regardless of NLI — a
+scrambled source cannot certify a claim even when the claim restates it faithfully. (3) **the true fix is acquisition:**
+re-convert the SCRAMBLED subset with a layout-aware extractor (Docling/pdfplumber) or re-acquire a clean EPUB — an S0
+change, the ~85 h rung, and it must land with the BUG-700/D-2992 supersede layer or it forks twin rows.
+BOUNDARY: (1) and (2) are POST-EXTRACTION and may be evaluated now without touching the running lane (D-3463 untouched —
+no mid-pass target change). Applying (2) to the committed store is a STORE WRITE and needs its own receipt + C13 backup.
+The 47.5%/44.6% figures are the SIZING; they are not a quality verdict on any individual FB (many scrambled-source FBs may
+be true by luck — the point is that the store cannot TELL, which is the D-3273 limit).
+
+## BUG-1465 UPDATE 2026-11-14 (remedies 1 and 2 IMPLEMENTED; the bug stays OPEN because the corruption itself is not repaired) — THE GATE NOW DECIDES AT S4 INTAKE FROM THE MEASURED SOURCE, AND THE UNCERTIFIABLE ROWS LEAVE THE SERVED CORPUS
+
+**Status: HIGH, OPEN, remedies 1+2 shipped (`D-3469`).** Remedy 1 (stamp `source_quality` at S2/S4) and remedy 2 (route
+ALL-corrupt-source rows out of the served corpus regardless of NLI) are now code, not a proposal. Remedy 3 — the true
+fix — remains open by design: the corruption is in the acquisition, and only a clean re-acquisition plus the
+BUG-700/D-2992 supersede layer can retire a hold. Flipping this bug to FIXED on the strength of a routing gate would be
+the exact claim D-3273 forbids: what is now measured is where the rows go, not whether the text was recovered.
+
+**What shipped.** `pipeline/source_quality.py` (new) + `config/source_quality_census.yaml -> gate:` (new block) +
+5 lines of intake wiring in `pipeline/stage4_merge.py`. The field is `source_quality` with its arithmetic in
+`source_quality_basis`; it deliberately does NOT overload `classification_status`, which means CLASSIFICATION trust
+(CLEAN/FALLBACK/FAILED). Held rows are written crash-safe to
+`knowledge pipeline/stage4_merge/<run>/held_source_quality.jsonl` with the full S2 record and the receipt digest at
+`governance/evidence/BUG1465_GATE_RECEIPT_<run>.json`; nothing is deleted (D-2630) and the S2 target list is untouched
+(D-3463).
+
+**Four states, and the one that matters most is UNRESOLVED.** `SERVABLE` / `MIXED_SOURCE` (served) /
+`HELD_ALL_CORRUPT` (held) / `UNRESOLVED` (**served**). An unmatched source is a resolver gap, not corruption —
+D-2957 says absent is not zero, so treating 228 rows as corrupt because their filename did not fold would be a false
+verdict of exactly the kind this session already caught twice (`cluster_25732_s20`, `cluster_34012_s32`).
+
+**Measured on the live lane-1 checkpoint** (1,778 S2 rows, 2026-11-14 ~20:05, census 1,530 rows, digest
+`166280fb34d14bd0`): `HELD_ALL_CORRUPT` **307 (17.3%)** / `MIXED_SOURCE` 428 (24.1%) / `SERVABLE` 815 (45.8%) /
+`UNRESOLVED` 228 (12.8%). The held share is lower than the 44.5% measured over ALL stored FBs because a convergent
+cluster pools several books and more of them keep at least one clean source — so the WORST population is the
+single-source/singleton one still ahead in lanes 2 and 3, and that is where the next hold count will be larger.
+
+**Forensic audit before adoption (all green).** kept 1,471 + held 307 = input 1,778; no `fb_id` on both sides; every
+principle id accounted for; a second pass returns a byte-identical digest; every kept cluster is stamped; **zero** held
+rows carry `resolved=0`; the sidecar line count equals the held count; and `pipeline/source_quality.py` imports no
+engine client, asserted inside its own selftest (BUG-1181), so it can be called in the lane-1 boundary window.
+
+**Kill switch and degradation, both declared.** `gate.enabled: false` restores the previous behaviour exactly without a
+code edit; `gate.on_missing_census: fail` is the default (C16 — never silently serve uncertified rows) and
+`stamp_unknown` is the declared degradation. Regenerating the census costs 8.5 s, so failing is cheap and honest.
+
+**Remaining limbs, in order.** (a) S5 must READ the field rather than re-derive anything — an ALL-corrupt row that
+somehow reaches S5 must quarantine on the stamp, not on NLI, so the self-referential check cannot re-certify it;
+(b) S6 must carry the field into the store, or the served corpus cannot be filtered on it; (c) `classification_status`
+and `source_quality` must never be collapsed into one column by a later change — that is the drift this fix exists to
+prevent, and it is the thing to watch.
+
+## BUG-1465 AMENDMENT 2026-11-14 (SECOND — THE UNCERTIFIABLE POPULATION WAS OVERSTATED ~2.3x AND THE BUG'S HEADLINE NUMBERS ~9x, BECAUSE TWO DIFFERENT MEASUREMENTS WERE SHARING ONE WORD)
+
+**The correction, stated first.** Everything below the next paragraph is the corrected measurement. The original filing said
+"47.5% of lane-1 convergent targets are drawn from SCRAMBLED source" and treated that as the uncertifiable share. It is not.
+That figure is the **worst-class** measure: it says a bundle CONTAINS at least one scrambled book. The decision measure is
+the **set predicate**: a bundle is uncertifiable only when EVERY resolved source is corrupt. Measured on the same
+population, the two differ by an order of magnitude:
+
+| population | worst-class corrupt (descriptive) | ALL-source corrupt (decidable) |
+|---|---|---|
+| lane-1 convergent clusters (4,537) | 2,552 = **56.2%** | **239 = 5.3%** |
+| S2 FBs (1,795) | 899 = **50.1%** | **134 = 7.5%** |
+
+**What went wrong, mechanically.** `reconcile_census_to_store.py` reported only `_worst_class`, and the report called it
+"corrupted". A cluster with one scrambled chapter and three clean books is `SCRAMBLED` by that function and fully
+CERTIFIABLE by the gate's predicate. Quoting it as the uncertifiable share inflates the number by 9x on lane 1. This is the
+same false-corruption class already caught twice in this session (`cluster_25732_s20`, `cluster_34012_s32` labelled
+source-corrupt when both are MIXED) — the third occurrence, and the first one that reached a filed bug.
+
+**The fix, so the vocabulary cannot separate again.** The reconcile report now computes BOTH measures with distinct names —
+`worst_class_corrupt_*` (descriptive) and `all_source_corrupt_*` (decidable, the SAME set predicate as
+`pipeline/source_quality.classify`) — and its console line prints both, labelled. `decidable_denominator` replaces
+`usable_denominator` as the number a decision may use. The selftest now asserts that the two measures DISAGREE on a mixed
+bundle and agree on an all-corrupt one, because that disagreement is the property being protected.
+
+**A second join defect, found while chasing the first, and it is the bigger one.** 3,274 of the 13,368 lane-2
+single-source clusters (24.5%) were `UNRESOLVED` — their `source_books` value was a CONTAINER name ("saul bass.pdf") while
+the census keys are converted `.md` names ("saul bass.md"). Stripping the container extension in
+`reconcile.book_key_strip` resolved **226 of 230 distinct unresolved names (98.3%)**. Consequences, all measured:
+
+- lane 2 (not yet started): `UNRESOLVED` 3,274 -> **32**; `HELD_ALL_CORRUPT` 2,586 -> **3,524 (+938, 26.4%)**;
+  `SERVABLE` 7,445 -> **9,749**. So a further 938 clusters — **17.9 engine hours at the measured 18.3 s/record** — are now
+  known to be waste before a single one is run, and 2,304 more are confirmed certifiable.
+- lane 1 (running): `UNRESOLVED` 305 -> **0** and `HELD_ALL_CORRUPT` **1,015 -> 239**. The join defect was CREATING false
+  holds: 776 clusters looked all-corrupt only because their clean sources could not be resolved. This is why the fix had to
+  land BEFORE S4 ran — and S4 for this pass had not started (its run directory was empty when checked).
+- the gold set: `UNMATCHED` 7 -> **0**. The frame is now ALL-SCRAM 7 / DIRTY 22 / CLEAN 6 / MIXED 5, so 7 of 40 (17.5%) are
+  uncertifiable and the usable denominator is **33**, not 32 and not 25. Three bundles previously excluded as corrupt
+  (cluster_38585, cluster_17081, cluster_34385) are in fact MIXED and certifiable, and one of the five
+  externally-attached all-said-nothing bundles (cluster_51600, De Re Metallica 1556) is genuinely ALL-SCRAM — so for THAT
+  row the six readers' unanimous "nothing to extract" is plausibly an artifact of the scramble, while the other four
+  (DIRTY 3, CLEAN 1) are not.
+
+**What does NOT change.** The 286-of-286 pass-through measurement stands: those were ALL-SCRAM-sourced FBs by the same set
+predicate, so the blindness claim is untouched. The 1,359-of-7,649 store figure stands for the same reason (it was an
+ALL-source count). The remedy and its routing stand. What changes is the SIZE of the population the remedy protects, and
+therefore its priority relative to re-acquisition: the live uncertifiable share of the lane now producing the corpus is
+**single digits**, not half of it.
+
+## BUG-1466 (MED, OPEN 2026-11-14) — AN EXPLANATORY PARENTHETICAL IS READ AS A STATUS SLOT, SO A HEADER THAT MENTIONS A PARKED STATE IN PROSE PARKS A LIVE BUG
+
+REPRODUCED LIVE 2026-11-14 while amending BUG-1465, no synthetic fixture needed. I appended a header whose parenthetical
+described the correction: `## BUG-1465 AMENDMENT 2026-11-14 (SECOND — I OVERSTATED THE HELD POPULATION BY ~2.3x AND THE
+BUG'S OWN HEADLINE NUMBERS BY ~9x, BECAUSE TWO DIFFERENT MEASUREMENTS WERE SHARING ONE WORD)`. `scripts/bug_status.py`
+then reported **OPEN 329 / HELD 3** instead of OPEN 330 / HELD 2, i.e. BUG-1465 — a bug with an open remedy and a live
+remedy receipt — was silently parked. Renaming the parenthetical to "THE UNCERTIFIABLE POPULATION WAS OVERSTATED" restored
+OPEN 330 / HELD 2 exactly. The word, not the state, decided the state.
+
+**Why the existing guard does not cover it.** `status_slot()` excludes `HELD` from the free-prose fallback title
+(BUG-350: a title that quotes a status word cannot decide), and then treats EVERY parenthetical as a STRUCTURAL slot by
+comment: "the parentheticals (index > 0) are always structural". That is true of `(HIGH, OPEN ...)` and false of a
+sentence-length parenthetical, which is prose wearing brackets. The rule that was meant to protect the state is therefore
+bypassed by the simplest way of writing an explanation.
+
+**Why it matters more than a cosmetic miscount.** The bug register is a DERIVED SOURCE: `bug_status.py` feeds
+`governance/bug_status.json`, the C15 unresolved count, the GOV-INDEX blocks on four faces, and the severity ordering that
+T-104/D-2985 exists to make reliable. A park is the one state that removes a bug from the working queue without closing it,
+so a false park is silent removal of live work — the same failure shape as BUG-481's phantom-OPEN class, inverted.
+
+**The narrow fix, not yet applied.** A parenthetical may decide a state only when it is a STATUS SLOT BY SHAPE: short
+(a declared maximum in `config/gov_sync.yaml`, and `status_slot` already has a declared token vocabulary) and consisting
+only of tokens drawn from that vocabulary plus separators. A parenthetical containing a sentence, a number, an em dash or a
+verb is prose and must fall through to the title rule. The control is the case above, plus BUG-456's `(MED) - OPEN - ...`
+which must still read OPEN, plus the two live legitimately-parked bugs which must still read HELD.
+
+**Found while filing, and worth checking with it:** the same parenthetical path is how a header can carry a status word in
+a CLOSURE note. Any audit of historical state changes should treat "decided by a parenthetical longer than a status tuple"
+as unverified rather than settled.
+
+## BUG-1467 (HIGH, OPEN 2026-11-14) — `DIRTY` IS NOT A SAFE CLASS AND `fragment_share` IS NOT A CORRUPTION VERDICT: ON 7 HUMAN-JUDGED `DIRTY` BUNDLES ZERO PRODUCED A USABLE PRINCIPLE, AND `DIRTY` IS 42-57% OF BOTH LANES
+
+**The eleven blind human verdicts (first real gold labels, `annotator_csv/BUNDLE_REVIEW.csv`, 2026-11-14).** Nine of
+eleven bundles were judged to contain NO principle. Split by WHY, because the distinction decides everything:
+
+| human verdict | n | source class | what it means |
+|---|---|---|---|
+| **HAS PRINCIPLE** (ONLY/MISSING, ONLY GLM) | 2 | **CLEAN 2** | text is running prose and teaches something |
+| **NONE — readable, teaches nothing** | 4 | DIRTY 3, CLEAN 1 | text is fine; the six readers over-read it |
+| **NONE — damaged** ("corrupted when converted", "bad ocr formatting", "sentences racked randomly", "just noise") | 5 | **DIRTY 4**, ALL-SCRAM 1 | the passage is not usable text |
+
+By class: **CLEAN 2 of 3 yielded a principle and none was called damaged; DIRTY 0 of 7 yielded a principle, 3 of 7 were
+called damaged; ALL-SCRAM 0 of 1.** The class that the S4 gate currently treats as CERTIFIABLE produced no usable output
+in any of the seven cases it appeared.
+
+**This is not a small sample artefact, it is a boundary drawn in the wrong place.** `gate.values` treats a bundle as
+certifiable unless EVERY source is STUB or SCRAMBLED, so `DIRTY` certifies. The gate was built that way on the reasoning
+that a bundle is certifiable the moment one source is. The human verdicts say a DIRTY source does not certify anything:
+it produces fluent-looking prose that yields principles nobody can ground. And DIRTY is not a tail — measured by
+worst-class over the S1.5 frame:
+
+| lane | CLEAN | DIRTY | SCRAMBLED |
+|---|---|---|---|
+| lane 1 convergent (4,537) | **1.6%** (73) | **42.1%** (1,912) | 56.2% (2,552) |
+| lane 2 single-source (13,368) | **16.1%** (2,149) | **57.1%** (7,627) | 26.8% (3,587) |
+
+**The corruption is invisible in the output, measured.** Grouping the 1,799 live S2 FBs by `source_quality` gives
+definition length 38.0 / 38.4 / 38.2 / 39.7 words and mechanism length 53.8 / 56.5 / 56.9 / 56.8 for
+HELD_ALL_CORRUPT / MIXED_SOURCE / SERVABLE / UNRESOLVED. **The generator writes equally shaped prose from garbage and
+from clean text.** No downstream reader, gate or score computed from the FB can recover this — which is exactly BUG-1465's
+mechanism, now measured on the generator rather than on the verifier.
+
+**Why `fragment_share` cannot be promoted to a corruption verdict.** It separates the eleven human verdicts with NO
+overlap (the two HAS-PRINCIPLE bundles are the two lowest at 0.118 and 0.213; every NONE bundle is >= 0.226, and the four
+damaged ones are 0.298-0.458) — an attractive result, and wrong to adopt as written. Measured on all 1,530 census books:
+median fragment_share is **0.291**, 38.2% of books are above the declared 0.35 cut and 64.9% above 0.22. A signal that
+fires on most of the library is not a corruption detector. And the fragments are not markdown structure: sampling books at
+fragment_share 0.07 / 0.175 / 0.292 / 0.419 / 0.68, only **0.3%-44.9%** (mostly ~11%) of "fragment" lines are list items,
+headings or table rows — the rest is short PROSE. High fragment share therefore means **"this text is not running
+prose"**, which is equally true of a broken two-column scan, a design monograph made of captions, a book of postcards
+(Dear Data, 0.68) and a poetry collection. Calling those corrupt would be the third false-corruption verdict of this
+session, and the first one applied to a whole class.
+
+**Consequence if left open.** Every FB extracted from a DIRTY source is committed as trusted knowledge, is NLI-verified
+against the same unusable passage (self-consistent, so S5 passes it), and cannot be cleanly replaced later because
+`INSERT OR REPLACE` on `fb_id` silently overwrites while a reworded principle forks a twin and leaves the original
+(BUG-700). On the current frame that is ~1,912 lane-1 clusters and ~7,627 lane-2 clusters of exposure.
+
+**What is NOT claimed (D-3273).** The eleven bundles were drawn from the CONTESTED stratum (splits and
+all-said-nothing) — the worst part of every class, deliberately. They size nothing about the corpus. What they establish
+is narrower and enough to act on: DIRTY is not a certifiability class, and the extraction output cannot be used to
+detect it. Sizing the over-read rate needs a representative sample (T-391).
+
+## BUG-1468 (CRITICAL, OPEN 2026-11-14) — THE SOURCE-QUALITY CLASS IS SIMULTANEOUSLY OVER- AND UNDER-INCLUSIVE: 137 OF 569 `DIRTY` BOOKS ARE CONDEMNED BY AT MOST TEN HITS IN THE WHOLE BOOK, WHILE A BOOK BOTH THE HUMAN AND THE AUDITOR CALL GARBLED SCORES ONE
+
+**The over-inclusion, measured.** `DIRTY` is a boolean presence test, so a single artifact fires it. Of the 569 DIRTY books,
+**137 (24.1%) carry at most ten artifact hits IN THE ENTIRE BOOK**: *Getting Things Done* (Allen) = **1**, *Systemantics*
+(Gall) = **2**, *Seeking Wisdom* (Bevelin) = **4**, *An Introduction to General Systems Thinking* = **4**, *Thinknetic -
+Mental Models at Work* = **2**. These are not damaged conversions; they are clean books with a stray character. Tiered by
+SEVERITY instead of presence, the 1,530 scored books are:
+
+| tier | books | share | meaning |
+|---|---|---|---|
+| FRAGMENTED (fragment_share >= 0.35) | 580 | 37.9% | not running prose — see D-3471, this is NOT automatically corruption |
+| MARKUP-ONLY (wrapper noise, text intact) | 397 | 25.9% | `:::`, pandoc divs, calibre markers — non-lossy |
+| CLEAN | 377 | 24.6% | no flag |
+| CLEAN-MINOR (<=10 hits, whole book) | 137 | 8.9% | effectively clean |
+| **DAMAGED** (join/pglue/soft/repl above declared density) | **35** | **2.3%** | genuinely corrupted text |
+| STUB | 5 | 0.3% | conversion failed |
+
+So the claim "42% of lane 1 is DIRTY therefore damaged" is **false by a factor of eighteen**: genuinely damaged books are
+2.3%, not 42%.
+
+**The under-inclusion, and it is the dangerous half.** `cluster_37890` (Millman, *Why Design Matters*) was judged NONE by
+the human with the note "it either corrupted when it was converted, the sentence doesn't make sense", and an independent
+read of the passage confirms it objectively — `"as | wake up"`, `"weas consumers and citizensdemand"`, `"TATIANA
+SCHLOSSBERG journalist and author January 13, 2020 CARMEN Author Carmen Maria"`, `"why &gt; . she's"`, plus a publisher
+blurb spliced into the body. That book's census verdict: **DIRTY with `page_glue_lines = 1`** — by the severity table
+above it is CLEAN-MINOR. **One. Hit.** The damage is reading-order failure and page furniture interleaved into body text,
+which the artifact taxonomy cannot see at all, because every character in it is a legitimate character in a legitimate
+order-relative position.
+
+**Therefore the class cannot certify, in either direction.** It over-flags trivia and under-flags layout failure, and both
+errors are measured on the same instrument. A certifiability verdict computed from it is a guess with a table attached.
+This is why the answer to "how do you know there are no more corrupted conversions?" is **you do not, and the instrument
+you would use to check is the one this bug describes.**
+
+**What the 2,056 lane-1 rows already extracted actually rest on.** Severity of the cluster's worst source: CLEAN 18,
+CLEAN-MINOR 83, MARKUP-ONLY 751, DAMAGED 42, FRAGMENTED 1,162. Of the 2,481 clusters still to run: CLEAN 55, CLEAN-MINOR
+95, MARKUP-ONLY 736, DAMAGED 205, FRAGMENTED 1,390 — i.e. **886 (35.7%, 4.5 h) usable-tier and 1,595 (64.3%, 8.1 h)
+FRAGMENTED/DAMAGED**. Finishing lane 1 as configured therefore spends about two thirds of its remaining engine time on
+sources that the human evidence says yield nothing.
+
+**A second, independent proof that the FB text cannot substitute for the source verdict.** Grouping the live 1,799 FBs by
+source class gives definition length 38.0 / 38.4 / 38.2 / 39.7 words and mechanism length 53.8 / 56.5 / 56.9 / 56.8 across
+HELD_ALL_CORRUPT / MIXED_SOURCE / SERVABLE / UNRESOLVED. The generator writes identically shaped prose from garbage and
+from clean text, so no field, gate or score computed downstream can recover what was lost upstream.
+
+**Remedy, in the only order that can work.** (1) Replace the boolean class with a declared SEVERITY table (tiers above,
+thresholds in config) so `CLEAN-MINOR` stops being called dirty — this alone removes 137 false condemnations and correctly
+promotes 35 real ones to DAMAGED; (2) add a LAYOUT detector that the artifact taxonomy lacks — the observable signature is
+page furniture and blurb/sidebar prose inside body paragraphs (ALL-CAPS runs, date+name mastheads, `|`/`&gt;` residue,
+sentences restarting mid-clause) — validated against the eleven human verdicts before it gates anything; (3) until both
+land, serving must be an ALLOW-LIST over positively certified rows (D-3472), because a deny-list built on this class
+either serves garbage or deletes knowledge.
+
+## BUG-1469 (CRITICAL, OPEN 2026-11-14) — THE MODEL-CALL WALL-CLOCK GUARD IS DEFEATED BY A NESTED THREAD JOIN, SO A LANE CAN SIT DEAD FOR HOURS WHILE THE ENGINE BURNS CPU FOR A CLIENT THAT IS NO LONGER READING
+
+**Measured on lane 1 (PID 47498, `stage2_extract.py --only-convergent`), 2026-11-14 20:38Z–20:56Z**
+- `s2_supervise.py` heartbeat: `ckpt=28922834B idle=1110s` — the checkpoint had not moved for **18 minutes**.
+- `ps -p 47498`: `STAT=Ss`, `%CPU=0.0` — the child was doing **no work**.
+- `omlx-server` (PID 47065): **81.0% CPU** — the engine was computing at full tilt for that child.
+- `lsof -a -p 47498 -iTCP`: ONE `ESTABLISHED` socket to `127.0.0.1:11435`, i.e. the child still held the request open.
+- `sample 47498 2`: the main thread was parked in `PyThreadHandleObject_join` -> `ThreadHandle_join` -> `__psynch_cvwait`, and a SECOND Python thread was ALSO parked in `PyThreadHandleObject_join` (a different C offset, i.e. a different call site). **Nested thread joins.**
+- After the client died (SIGKILL on the process group), `omlx-server` fell from **81.0% to 0.8% CPU** within seconds. That is the proof that the CPU was being spent on a generation nobody was going to read.
+
+**Why the guard did not fire.** `pipeline/omlx_call.py` bounds every request with `_post_with_wall_clock`, which starts a daemon thread and calls `t.join(timeout=WALL_CLOCK_DEADLINE)` with `WALL_CLOCK_DEADLINE = 180` (`config/pipeline_config.yaml` -> `services.omlx.wall_clock_deadline_sec: 180`). A *timed* join cannot block for 18 minutes. The only join that can is an **untimed** one, and `stage2_extract.py` has two `with concurrent.futures.ThreadPoolExecutor(...)` blocks (line 662 and line 1178). `ThreadPoolExecutor.__exit__` calls `shutdown(wait=True)`, which joins worker threads **with no timeout**; a worker that is itself parked inside the 180 s wall-clock join therefore re-arms the wait the guard was meant to end. The guard protects one call and the block protects nothing.
+
+**Second defect in the same incident — the stop path does not stop.**
+- The operator ran `kill -INT <child>`. The child **ignored it** and kept the socket open.
+- `kill -TERM <supervisor>` (PID 47497) was sent; **20 s later the supervisor was still heart-beating and the child was still alive**. Its `_on_stop` handler latches a flag that the poll loop never observes while it is blocked in the child wait, which is the same shape as the defect above: a bound that exists in the code but not on the clock.
+- The only bound that would eventually have acted is `stall_kill_seconds: 7200` — **two hours of dead lane per hang**, at 18.29 s/record this is a dead loss of roughly 394 records' worth of wall clock.
+
+**Impact.** This is the single largest unexplained sink in lane throughput and it is the mechanical reason the operator saw "qwen3 Coder is still generating" after ordering a stop. It also silently inflates the run's wall-clock cost, which is the number every remaining lane estimate is built on.
+
+**Remedy (3 parts, all must land).**
+1. Never join a model-call worker without a deadline: replace both `with ThreadPoolExecutor(...)` blocks with an explicit `executor = ThreadPoolExecutor(...)`; `try/finally: executor.shutdown(wait=False, cancel_futures=True)` plus a bounded drain, and fail the cluster with a named reason after the deadline. A join without a timeout is how a bounded pipeline becomes unbounded.
+2. Give the model request a **server-side** cap (`num_predict`/`max_tokens`) AND a client-side cancel: the engine must stop generating when the reader is gone. A client-side deadline alone cannot unburn engine CPU; only the server can.
+3. The supervisor must kill on a **request-level** stall, not a lane-level one: `stall_kill_seconds: 7200` is two hours too generous when a single request has a 180 s deadline. Kill when the checkpoint is idle for `k x wall_clock_deadline` (k=3 destroys at most one cluster), and make the supervisor's own SIGTERM handler observable (check the flag in the poll loop, not only between attempts).
+
+**Gate to close.** (a) deliberately wedge one request (a stub engine that never streams) and show the cluster fails with a named reason in <3x the deadline; (b) show engine CPU returns to idle without killing the child; (c) `kill -TERM` the supervisor and show the child group is gone in <30 s with the checkpoint still parsing line-for-line.
+
+## BUG-1469 UPDATE (2026-11-14) — REMEDY PART 1 LANDED: THE UNTIMED JOIN IS GONE; PARTS 2 AND 3 REMAIN AND ARE THE THROUGHPUT THAT IS STILL BEING LOST
+
+**Part 1 (the definitive defeat) is fixed.** `pipeline/stage2_extract.py` now routes both `ThreadPoolExecutor`
+sites (the split-probe pool and the extraction pool) through `_thread_pool_nowait(max_workers)` — a context
+manager whose exit calls `shutdown(wait=False, cancel_futures=True)` instead of the stock `__exit__`'s
+`shutdown(wait=True)`. The main thread can no longer be parked on a wedged model-call worker at block exit
+(the nested join that outlived the 180 s wall-clock guard). Syntax-verified (`ast.parse`).
+
+**What this does NOT fix, and the math that constrains part 3.** With `max_retries: 2` and
+`wall_clock_deadline_sec: 180` (both `config/pipeline_config.yaml#services.omlx`), one worst-case *legitimate*
+request is 3 attempts × 180 s = **540 s**, and one cluster can make several model calls (probe + extract +
+verify). A `stall_kill_seconds` of 3×180=540 s would therefore kill a legitimately slow multi-call cluster, not
+just a hang. The safe reduction is to align `stall_kill_seconds` with the existing `stall_warn_seconds` (1800 s —
+the value the config already declares is "a big cluster can be slow") — that halves dead-lane from 2 h to 30 min
+with zero false-kill risk, but it is NOT the request-level kill the remedy wants. A true request-level kill needs
+either (a) part 2 first — client-side cancel so a wedged request stops burning engine CPU and returns within the
+180 s deadline — after which a 540 s kill is safe, or (b) a request-level heartbeat the stage emits so the
+supervisor can distinguish "one request overdue" from "whole lane slow". Order: **part 2 (client cancel) → then
+part 3 (540 s kill)** — reversing them risks killing slow-but-healthy clusters.
+
+**Parts 2 and 3 landed (2026-11-14).** `pipeline/omlx_call.py#_post_with_wall_clock` now runs the POST on an
+explicit `requests.Session` and, on wall-clock expiry, calls `session.close()` before raising `WallClockTimeout`
+— closing the in-flight socket so omlx-server stops generating for a client that is no longer reading. It also
+re-raises the real transport error (stored in `holder["err"]`) instead of the previous `KeyError` on a dead
+thread. `config/pipeline_config.yaml#stage2_supervisor` reduced `stall_kill_seconds` 7200 → 1800 and
+`stall_warn_seconds` 1800 → 600 (with the retry math in the comment). Dead-lane-per-hang drops from 2 h to 30
+min; the tighter 540 s kill remains deferred pending heartbeat-idle validation. The full remedy is now 3/3, but
+the gate (deliberately wedge one request and show the cluster fails with a named reason in <3x the deadline, and
+that engine CPU returns to idle without killing the child) is still UNRUN — the parts are coded, not yet proven
+against a live wedge.
+
+## BUG-1470 (HIGH, OPEN 2026-11-14) — THE S2 CHECKPOINT CARRIES NO CLUSTER PROVENANCE AT ALL, AND THE SAME PRINCIPLE IS WRITTEN SIX TIMES UNDER ONE ID
+
+**Measured on the stopped lane-1 checkpoint** (`knowledge pipeline/stage2_extract/corpus-pass-20261112/checkpoint.jsonl`, 2,064 rows):
+- `cluster_id` is absent on **2,064 of 2,064 rows (100%)**. Every row has `source_books` and `evidence_passages`, so the row is not anonymous — but the *cluster* that produced it is unrecoverable from the artifact.
+- One `fb_id` (`334554e09e9caaf4...`) appears **6 times**, byte-identical definition and name. That is five redundant generations, five rows of inflated count, and no consistency check that noticed.
+
+**Why this matters and why it is not cosmetic.** D-3473 concluded from the cluster-churn measurements (BUG-1432/1433: 98.9% of ids re-cut on a 5% insertion) that identity must be content, never the cluster. That conclusion was an inference; this bug shows it was **forced**: there is nothing else in the artifact to identify a row by. So the re-entry path for a repaired book is not a design preference, it is the only path the artifact permits — and any future attempt to "glue batch 2 to batch 1 on cluster id" would fail on an empty field.
+
+**Consequence for the repo.** `stage6_commit.py` uses `INSERT OR REPLACE INTO fbs` on `fb_id`, and `_assert_fb_id_unique` only looks *within one run*. Six identical rows therefore collapse silently at commit and inflate the count before it — which means the served-row count cannot be reconciled against the checkpoint count, which is exactly the arithmetic T-392 wants to use as its coherence test.
+
+**Remedy.** (a) Stamp `cluster_id` plus the D-3473 anchor `(source_book, excerpt_sha16)` on every row at S2 write time; (b) dedupe by `fb_id` at append (one line per id per run, count the recurrence in a field, do not write a second row); (c) make the commit-time uniqueness check compare run-count against distinct-id-count and refuse on a mismatch.
+
+**Gate to close.** Re-run one cluster twice and show: one row, `cluster_id` present, `excerpt_sha16` present, and `served_before + new - superseded == served_after` with no residual.
+
+## BUG-1471 (HIGH, OPEN 2026-11-14) — PAGE FURNITURE AND MARKUP RESIDUE ARE BEING USED AS EVIDENCE, SO S5 VERIFIES CLAIMS AGAINST A TABLE OF CONTENTS
+
+**Measured** on the same 2,064-row checkpoint:
+- **24 rows (1.2%)** carry table-of-contents or page-number furniture inside `evidence_passages` / `evidence_passages_shown` — e.g. `3: Showcasing Data for Effective Communications 12. : Financial Statements 13. : Pension Funds ... Pages 1. 1 2. 3 3. 4 ...`.
+- **70 rows (3.4%)** carry converter markup residue in evidence — `!image` placeholders and HTML entities such as `&gt;`.
+- A live example read out of the checkpoint is `cluster_37648_s7 -> "Data Abstraction and Visualization"`, whose fourth evidence passage is a pure TOC run.
+
+**Why this is a separate bug from BUG-1465.** BUG-1465 is about the *source book* being corrupt. This is about the *evidence list* being populated with non-prose even when the book is fine: a TOC is legitimate text, correctly extracted, and completely useless as support for a claim. `_evidence_cleanliness_gate` counts artifact CHARACTERS, and a TOC is clean ASCII — so the same blind spot that let 286 scrambled bundles through applies again one layer down. S5 will take a claim, find the TOC string in the source, and NLI-verify it as consistent. Self-consistent, invisible, structurally identical to BUG-1465.
+
+**Remedy.** An evidence-eligibility filter at S2 write time, in the same spirit as D-3472 (allow-list, not deny-list): a passage is eligible evidence only if it is (a) free of `!image`/entity residue, (b) not a TOC/page-number run (a repeated `digit . :` or dot-leader pattern, or >3 leading enumerators), and (c) a multi-sentence prose span. Passages that fail are dropped from `evidence_passages`; if fewer than the minimum remain, the cluster is re-queued rather than extracted on furniture.
+
+**Gate to close.** Score the 24 and the 70 by hand on a sampled basis, show the filter removes both sets with zero loss on a control sample of clean passages, and show `cluster_37648_s7` re-extracted with prose evidence or refused.
+
+## BUG-1472 (MED, OPEN 2026-11-14) — THE GOLD FILTER REGENERATES THE ANSWER SHEET FROM ITS OWN SOURCE AND WOULD SILENTLY DESTROY THE HUMAN COLUMNS
+
+**Measured 2026-11-14.** `governance/evidence/annotator_csv/BUNDLE_REVIEW.csv` now carries 23 columns, of which two are
+HUMAN: `YOUR_VERDICT (which principles are really in the text?)` and `note`. Both were written by the operator by hand.
+`governance/evidence/filter_bundle_review.py --write` rebuilds that file from its declared `gold_review.source_csv`
+(`BUNDLE_REVIEW_ALL40.csv`) plus its own decision logic, and it emits only the columns it computes. It does not read,
+carry forward, or refuse to overwrite a human column.
+
+**Consequence.** One `--write` by anyone who has not read this bug deletes every human verdict and every note, and the
+file still looks well-formed — 11 rows, 23 columns, all machine fields correct. That is the BUG-195 silent-clobber
+shape, and it is worse than a crash because the loss is invisible in the artefact.
+
+**Why it was not caught earlier.** The filter was made byte-idempotent for MACHINE fields (md5 stable across two
+writes), which is exactly the property that made it look safe: idempotent on its own outputs is not the same as
+non-destructive of someone else's inputs.
+
+**Remedy — one of two, and the second is preferred.** (a) The filter refuses to write when the target carries a column
+it does not produce and the copy is not the declared source; or (b) the human columns move OUT of the machine file into
+a sibling `BUNDLE_REVIEW_HUMAN.csv` keyed by `cluster_id`, and the machine file becomes purely derived. (b) is
+preferred because it makes the ownership of each column structural rather than a promise in a docstring, and it
+survives a future filter rewrite.
+
+**Gate to close.** Write a human column, run `--write` twice, and show both the verdict and the note survive verbatim
+with the machine columns byte-identical.
+
+## BUG-1468 UPDATE (2026-11-14) — THE OVER-INCLUSIVENESS IS NOW MEASURED, NOT ARGUED: DIRTY IS 95.8% COSMETIC, AND THE BOOLEAN CLASS WAS BEING READ AS A KNOWLEDGE VERDICT
+
+The original report said the class was "simultaneously over- and under-inclusive" and gave two anecdotes (Getting
+Things Done: one artifact; Systemantics: two). Here is the distribution behind it, measured on all 569 DIRTY books,
+each attributed to exactly one cause in precedence order:
+
+| cause | books | share | lossy? |
+|---|---|---|---|
+| markup leakage only | 324 | 56.9% | no |
+| word-joins only | 132 | 23.2% | no |
+| page-number glue only | 71 | 12.5% | no |
+| soft hyphen only | 18 | 3.2% | no |
+| **U+FFFD present** | **24** | **4.2%** | **yes** |
+
+**95.8% of DIRTY is a cosmetic defect on prose that is otherwise intact**, and only 24 books (177 extracted rows,
+8.6%) actually lost characters. Read the other way: a book with ONE soft hyphen in 130,000 characters and a book with
+destroyed glyphs were in the same class, and the class was then used as if it said something about the knowledge.
+
+**Second measurement, the severity axis the class does not have.** Across the 2,064 S2 rows, by artifact density of the
+non-clean books each row rests on: **≤0.5 hits per 1,000 characters 1,157 rows (56.1%)**, 0.5–2 per 1,000 673 rows
+(32.6%), 2–10 per 1,000 181 rows (8.8%), **>10 per 1,000 7 rows (0.3%)**. So 88.7% of the corpus rests on sources whose
+measured artifact pressure is at or below 2 per 1,000 characters — a labelling artefact, not a knowledge emergency.
+
+**What this does NOT mean.** Low character-artifact density says nothing about READING ORDER: a genuinely interleaved
+two-column book can carry almost no character defects and still be unusable, which is exactly why SCRAMBLED is a
+structural (fragment_share) flag and why that one class still needs a human (D-3479). The two axes are independent and
+conflating them is the error this bug is about.
+
+**Remedy unchanged and now better grounded:** a declared severity tier beside the class (CLEAN-MINOR must stop being
+called dirty), and an artifact-density figure for every book, so that "dirty" can never again be read as "worthless".
+D-3478 acts on this immediately by making DIRTY a repair class rather than a corruption class.
+
+## BUG-1468 RESOLVED (2026-11-14) — THE SEVERITY TIER IS IMPLEMENTED, SELFTESTED, AND REGENERATED INTO THE CENSUS
+
+Remedy part (1) of this bug is now landed end-to-end. The `DIRTY`/`CLEAN` axis is a declared magnitude, not a boolean.
+
+**What changed.**
+- `scripts/source_quality_census.py`: `Signals.artifact_hits` (non-lossy hits = joins + page glue + markup lines +
+  soft hyphens) and `Signals.lossy` (U+FFFD present), both serialized in `as_dict()`; new `severity(sig, cfg)` returns
+  `(tier, artifact_hits, lossy)`; `--write` emits `severity` / `artifact_hits` / `lossy` on every row; selftest gained
+  three severity cases (CLEAN → CLEAN, U+FFFD → DIRTY_LOSSY, one non-lossy hit → CLEAN_MINOR). Selftest PASS.
+- `config/source_quality_census.yaml`: `severity.minor_max_hits: 10` (measured 2026-11-14, not a magic number — C12/C20).
+  Tier rule: `STUB`/`SCRAMBLED` report the class (acquisition axes, severity undefined); `CLEAN` = 0 hits; `DIRTY_LOSSY`
+  = any U+FFFD (lossy always wins); `CLEAN_MINOR` = ≤10 non-lossy hits; `DIRTY` = >10 non-lossy hits.
+- Census regenerated (`--write`, 1531 rows, 20 s): `CLEAN 377 / CLEAN_MINOR 134 / DIRTY 411 / DIRTY_LOSSY 24 /
+  SCRAMBLED 580 / STUB 5`. The DIRTY axis still sums to 569 (134 + 411 + 24), so no book changed its axis — only the
+  label the consumer reads. Lossy total is 35 (24 DIRTY_LOSSY + 11 SCRAMBLED that also carry U+FFFD; those 11 remain
+  SCRAMBLED because the acquisition axis wins, and they are already inside the 580-book re-acquisition set).
+
+**Why 134 CLEAN_MINOR, not 137.** The earlier "137 condemned by ≤10 hits" was measured by a proxy count that did not
+exclude lossy books; 3 of the 137 also carry U+FFFD and correctly land in DIRTY_LOSSY (lossy precedes minor). The
+residual 134 are non-lossy ≤10-hit books — cosmetic, now labelled as such.
+
+**What this does NOT resolve.** Remedy parts (2) and (3) remain OPEN and are the load-bearing half of this bug: the
+layout/reading-order detector (the under-inclusion — a two-column interleaving is invisible to character-artifact
+density) and the D-3472 allow-list serving predicate. The severity tier only makes the magnitude readable; it does not
+certify. `CLEAN_MINOR` and `DIRTY` are still not a knowledge verdict and must not be read as one (D-3273).
+
+## BUG-1470 RESOLVED (2026-11-14) — EVERY ROW NOW CARRIES `cluster_id` + THE `(source_book, excerpt_sha16)` ANCHOR, AND ONE fb_id IS ONE LINE
+
+**What shipped (pipeline/stage2_extract.py, syntax + import verified, 17 tests green).**
+- `_excerpt_sha16(evidence_passages)` — the content half of the D-3473 anchor: `sha256(primary evidence
+  passage)[:16]`. Pure; empty string when there is no excerpt. The book half is `primary_source.book`, already stamped
+  by `_enrich_provenance` (D2449), so the full anchor is `(primary_source.book, excerpt_sha16)`.
+- `_build_fb_from_result` now stamps `cluster_id = cid` AND `excerpt_sha16` on every FB row. `source_cluster` is
+  retained as the legacy alias (stage4_merge.py:782 still reads it), so the change is additive and breaks no consumer.
+- Exact-content dedup: `seen_fb_ids` (fb_id → index in `all_fbs`) is seeded from the resumed checkpoint and checked at
+  append. A byte-identical fb_id twin is counted on the first row via `fb_id_recurrence` and never written a second
+  time (D-3474 "one line per id"). A separate `total_exact_dup` counter keeps it distinct from MinHash near-dups.
+
+**Why this closes the bug.** The frozen fixture's one id written 6× (`334554e09e9caaf4…`) is exactly the defect this
+remedy prevents: 5 redundant generations, 5 rows of inflated count, no consistency check. The anchor makes a repaired
+book's re-entry content-addressable — the only path D-3473 permits — and the dedup makes the served count reconcile
+against the checkpoint count, which is the arithmetic T-392 uses as its coherence test.
+
+**Gate status.** Code landed and unit-tested; the full gate (re-run one cluster twice and show `served_before + new −
+superseded == served_after` with no residual) waits on T-392's merge layer, which is its own task. Part (c) of the
+remedy — commit-time run-count vs distinct-id-count refusal — remains in stage6_commit.py (deferred to T-392).
+
+## BUG-1471 RESOLVED (2026-11-14) — EVIDENCE ELIGIBILITY IS AN ALLOW-LIST AT S2 WRITE TIME, NOT A CHARACTER COUNT
+
+**What shipped.**
+- `config/pipeline_config.yaml#stage2.evidence_eligibility`: `min_sentences: 2`, `max_leading_enumerators: 3`,
+  `min_eligible_passages: 1`, `residue_patterns` (`!image` / `![…](…)` / named & numeric HTML entities), and
+  `enumerator_pattern` (`\d{1,4}\s*[.:]` — a digit-separator token, counted anywhere because a flattened TOC puts
+  every entry on one line). Thresholds are declared config (C12/C20), never literals.
+- `pipeline/pipeline_paths.py`: `S2_EVIDENCE_*` constants read fail-closed (absent block = SystemExit, C16).
+- `pipeline/stage2_extract.py`: `_passage_is_eligible` (all three checks must hold — allow-list, D-3472 spirit) and
+  `_eligible_evidence` (eligible subset + dropped count, pure). Wired into `_process_cluster` BEFORE the model call:
+  ineligible passages are dropped from the stored evidence; if fewer than `min_eligible_passages` remain, the cluster
+  returns `_requeue` and is held (`gated_ids`) rather than extracted on furniture. A `total_requeued` counter surfaces
+  it in the summary.
+
+**Why this closes the bug.** A TOC or `!image` placeholder is clean ASCII the character-artifact gate cannot see
+(BUG-1465's blind spot one layer down). The allow-list drops it from `evidence_passages` before it can reach S5, so
+DeBERTa NLI never verifies a claim against a table of contents. Selftest: clean prose → eligible; flattened TOC,
+`!image`, `&gt;`, single-sentence, and a 4-item numbered list → all ineligible; a control with two decimals → eligible.
+
+**Scope note.** The filter guards the STORED evidence (and saves the model call on all-furniture clusters). The prompt
+still shows the full passage text — matching the remedy's "at S2 write time" scope — because a prompt-level removal
+would perturb extraction (the D-3473/D-3474 discipline against changing what the generator reads without a measured
+comparison). The singleton path (pipeline/stage2_singletons.py) is a follow-up, not covered here.
+
+## BUG-1473 (HIGH, OPEN 2026-11-15) — THE S4 SOURCE-QUALITY GATE IS SEVERITY-BLIND: DIRTY_LOSSY BOOKS (U+FFFD, REAL CHARACTER LOSS) ARE STAMPED SERVABLE AND LEAK INTO TRUSTED KNOWLEDGE
+
+**MEASURED BLAST RADIUS, 2026-11-15** (`governance/evidence/BUG1473_SEVERITY_AWARE_HOLD_20261115.md`, on the S1.5 checkpoint's 17,905 clusters with sources): **202 clusters whose source-severity profile is exactly `(DIRTY_LOSSY,)` are stamped SERVABLE today**, plus 12 `MIXED_SOURCE` ones; 5,432 would move to a new `SERVABLE_LABELLED` state, 3,879+926 to `SERVABLE_CERTIFIED`. Verified: the 202 are 100% DIRTY_LOSSY-sourced (e.g. cluster_1465–1471, *Advanced Typography*). So this is not a theoretical leak — **202 clusters of destroyed-character text are live as trusted knowledge**, and the exact patch + acceptance tests are written and awaiting R5 (T-397).
+
+**Measured, 2026-11-15.** `pipeline/source_quality.py::load_census` maps each book to `rec["class"]` only (STUB/SCRAMBLED/DIRTY/CLEAN); it never reads `severity` or `lossy`. `classify()` holds a bundle only when every resolved class is in `reconcile.materially_corrupted = [STUB, SCRAMBLED]`. A DIRTY_LOSSY book has class DIRTY, is not in that set, so it is stamped SERVABLE or MIXED_SOURCE and flows to S5/S6 as trusted knowledge. All 24 DIRTY_LOSSY books (real U+FFFD / strict-UTF-8 decode loss) are therefore un-gated.
+
+**Why it matters.** These are the one class where the text has irrecoverably lost characters; serving them is exactly the "self-consistent garbage passes NLI" failure BUG-1465/1467 measured. U+FFFD cannot be repaired (the byte is gone); the only honest dispositions are re-extract from an intact source or re-acquire — never serve.
+
+**Fix (not built; owner/R5-gated because it changes which bundles are served).** In `load_census`, carry `severity` and `lossy` alongside class; in `classify`, add a lossy source to the corrupt predicate (or extend `materially_corrupted` with a severity test so DIRTY_LOSSY is held).
+
+## BUG-1474 (MED, OPEN 2026-11-15) — DUPLICATE PASSAGES SURVIVE CONTENT DEDUP: T-391 BUNDLE b17 CARRIES THE SAME PASSAGE TWICE, BECAUSE THE BUILDER DEDUPS BY segment_id, NOT BY CONTENT
+
+**Measured, 2026-11-15.** In `governance/evidence/t391_blind/b17.txt`, PASSAGE 1 == PASSAGE 3 and PASSAGE 2 == PASSAGE 4 (identical modulo a dash/quote difference). `scripts/build_t391_blind_sample.py` selects `segment_ids` and dedups by id only; two segments carrying the same text at different ids both survive. 1 of 24 bundles is affected, but the mechanism is systemic (S1 dedups by SHA-256 of the segment, which fails when two segment ids hold the same text, and the same passage can appear in two DIFFERENT books). The S2 checkpoint independently showed one fb_id repeated six times (BUG-1470).
+
+**Impact on extraction.** A duplicated passage (i) wastes tokens/context, (ii) can INFLATE convergence -- the same text counted as two independent sources raises a tier, and (iii) is self-consistent under S5 NLI (the claim is verified against its own duplicate). The corroboration tier and "principle appears N times" are both wrong when this fires.
+
+**Fix (not built).** Content-hash every passage/segment/evidence item (extend BUG-1470's `excerpt_sha16`) and dedup on the hash at three layers: bundle build, S2 evidence write, and a cross-source "same text, different book" detector that must NOT count as independent corroboration.
+
+## BUG-1475 (MED, OPEN 2026-11-15) — THE CORPUS DUPLICATES THE SOURCE LIBRARY: 610 OF 612 SOURCE CONTAINERS IN knowledge pipeline/books ARE BYTE-IDENTICAL TO THE education/ ORIGINALS
+
+**Measured 2026-11-15.** `knowledge pipeline/books` holds 612 source containers (439 pdf, 93 docx, 71 epub, ...). `~/Library/CloudStorage/Dropbox/education` holds 1,827. **610 of the 612 corpus containers have a same-name file in education/, and a random sample of 40 pairs was 40/40 byte-identical (sha256). Only 2 are orphans** (`SYMBOLS.pdf`, `MOONSHINE_original.pdf`). This violates the DECLARED architecture in config/pipeline_config.yaml (~line 1845): the corpus holds the DERIVED md, the originals live in source_library.roots (education/). So the corpus is carrying ~610 redundant copies (~the whole source library, doubled).
+
+**Consequence.** Storage bloat + two homes for one file = the drift class BUG-700/D-3034 warn about; and it hides the real rule (corpus = md only). Removing the duplicates carelessly BREAKS the census: `source_quality_census._sibling_max_bytes` looks for the .epub/.pdf BESIDE the .md, so deleting the corpus copies would make every book a sibling-less STUB and erase the 297-file local-source re-convert path.
+
+**Fix (ordered, not built).** (1) repoint S0 input to source_library.roots (education/); (2) repoint the census/gate sibling lookup to education/; (3) hash-verify all 610 then remove the corpus copies via safe_delete (backs up); (4) MOVE the 2 orphans into education/ (never delete the only copy, D-2630).
+
+## BUG-1476 (HIGH, OPEN 2026-11-15) — THE .md HAS NO RECORDED SOURCE-CONTAINER PROVENANCE, SO THE L1 LAYOUT AUDIT MEASURES THE WRONG FILE, AND THE L1 THRESHOLDS ARE UNCALIBRATED
+
+**Measured 2026-11-15.** The L1 corpus audit probed "a PDF sibling" for 395 books and flagged 52.5% of CLEAN books as layout-suspect. That is not credible as damage: a CLEAN .md may have been converted from an EPUB while a DIFFERENT PDF sibling also exists, so the probe measures a container the .md did not come from. The pipeline records `source_book` in metadata but NOT which container (path+sha) produced each .md, so no layout check can be attributed to the right source.
+
+**Two defects in one.** (1) PROVENANCE GAP: S0 must record the producing container (path + sha256) on each derived .md; the census/gate/L1 must read THAT container, never "any sibling". This also blocks BUG-1475's dedup removal safety and the 297-file re-convert path. (2) CALIBRATION: L1 thresholds (coverage<0.05, interleave>0.25, cols>=2, furniture>0.30) over-flag at current values (DIRTY 77.8% vs CLEAN 52.5% is a real but weak separation); they must be fit on the 11 human verdicts + the T-391 controls before L1 may gate (bounded calibration, D-3483 §4).
+
+**Fix (not built).** Stamp `source_container_path` + `source_container_sha256` at S0 write; repoint L1 to it; fit thresholds on labelled data; only then admit on L1.
+
+**UPDATE 2026-11-15 — the provenance half is now an R5 REVIEW PACKET, and the calibration half is CLOSED as a negative result.** (a) *Provenance*: `governance/evidence/BUG1476_PROVENANCE_STAMP_20261115.md` carries the full `pipeline/source_provenance.py` source, the exact hunk at `stage0_convert.py:925`, the three readers that must consume it in the same commit (census `_sibling_max_bytes`, `source_quality.load_census`, the L1 callers), six acceptance tests including known-OCR and known-native controls, and the measured cost (105 s for 1,531 rows, 6 workers). The stamp now also carries `text_layer` (BUG-1477/D-3487). (b) *Calibration*: L1 CANNOT be calibrated on this label set — for the damage question the only human signal is free text in `note` (5 damage-positive, 1 readable, 5 blank), and with stratified body sampling L1 detects 1 of 5 damaged. **CORRECTION 2026-11-15 (BUG-1480):** an earlier version of this entry said the `YOUR_VERDICT` column was empty on all 11 rows. It is NOT — it is fully answered (10 `NONE`, 1 `ONLY GLM`). The claim came from a truncated key lookup and was false. The column answers a *different* question (principle presence, not source damage), so the damage conclusion stands, but the empty-column claim is withdrawn. L1 is demoted to a native-text diagnostic and may not gate (D-3490); D-3483 clause (3) is amended because its coverage-0.02 evidence was a front-matter sampling artefact.
+
+## BUG-1477 (HIGH, OPEN 2026-11-15) — TEXT-LAYER PROVENANCE IS NEVER RECORDED, SO 19 BOOKS SERVED AS `CLEAN` / `CLEAN_MINOR` ARE UNVERIFIED OCR TRANSCRIPTIONS AND NO STAGE KNOWS IT
+
+**Measured 2026-11-15, corpus-wide, read-only** (`governance/evidence/r1_textlayer_probe.py` + `provenance_census.py`, 1,531 rows, 10 stratified body pages each). A PDF text layer is either the author's (native, visible, real embedded fonts) or a machine transcription (invisible, PDF render mode 3, usually `GlyphLessFont`). Nothing in the pipeline distinguishes them. Measured distribution: NATIVE 662 · OCR 67 · NO_TEXT_LAYER 3 · NO_SOURCE_PDF 799.
+
+**The defect.** Severity × provenance cross-tab shows **9 `CLEAN` + 10 `CLEAN_MINOR` = 19 books are OCR transcriptions stamped as trusted**, including *Decisive* (Heath), *Systems Thinking, Systems Practice* (Checkland), Saussure's *Course in General Linguistics*, Dondis' *A Primer of Visual Literacy*. S4 stamps them SERVABLE and S2 extracts from them with no OCR-quality caveat in any checkpoint, receipt or downstream label.
+
+**Proof that OCR text carries defects native text cannot.** `cluster_37890` (human: "unusable ... corrupt") is 100% invisible spans in `GlyphLessFont`; its body reads `| understand you were in love with the theater` and `| put up makelovenotporn.tv` — capital `I` mapped to the pipe glyph, **28.65 standalone-`|` tokens per 1,000**, against **0.00 in every native-text book in the calibration set**. The census scored that book `DIRTY / CLEAN_MINOR` because a glyph substitution is not in its rule set. `cluster_51600` (human: "again bad ocr formatting conversion") is the same: 100% invisible, in `Courier`.
+
+**Why it is HIGH not MED.** A native layer can be badly LAID OUT; an OCR layer can be badly TRANSCRIBED. Those are different defects with different repairs, and no single quality threshold can separate them — provenance can, in one pass, with no threshold, no OCR run and no LLM. Serving a transcription as if it were the author's text is an ontological error that no later stage can detect.
+
+**Fix (not built).** (a) R1 provenance is the FIRST admission rung, before any quality statistic, and must run **before chunking** (D-3487); (b) stamp `text_layer` (NATIVE / OCR / NO_TEXT_LAYER / UNKNOWN) on the S0 record and carry it onto every chunk and evidence row; (c) OCR-derived content is `ADMIT_LABELLED(OCR)` — it may serve, but never as `ADMIT_CERTIFIED` and never as independent corroboration; (d) "no stamp" is `UNKNOWN` and fails closed, because 1,531 legacy rows carry no stamp. Receipts: `governance/evidence/PROVENANCE_CENSUS_20261115.md` §2, `provenance_census.jsonl`.
+
+## BUG-1478 (HIGH, OPEN 2026-11-15) — DIRTY_LOSSY WAS DIAGNOSED AS UNREPAIRABLE; MEASURED, 19 OF 24 ARE LOSSLESSLY RE-EXTRACTABLE BECAUSE THE CONVERTER MANUFACTURED THE U+FFFD, THE SOURCE DID NOT
+
+**Measured 2026-11-15.** The standing position ("U+FFFD is information-theoretically unrecoverable, so DIRTY_LOSSY books must be re-acquired") is true of a destroyed **byte** and false of the **book**. Per-book check of the SOURCE text layer for U+FFFD (`governance/evidence/PROVENANCE_CENSUS_20261115.md` §2.2):
+
+| source contains U+FFFD | rows | consequence |
+|---|---|---|
+| no — source layer is clean | **19 / 24** | re-extraction recovers the text; `tokens(out) == tokens(source layer)` because the author's characters are still there |
+| yes — source itself lossy | 1 / 24 | *Generative Deep Learning*, 3 marks: genuinely lost; quarantine or re-acquire |
+| no source PDF (EPUB/MOBI path) | 4 / 24 | container not opened yet; check before concluding |
+| | | provenance cross-tab also shows DIRTY_LOSSY ∩ OCR = **0**, so these are NOT OCR transcriptions |
+
+**The defect.** A converter-introduced U+FFFD (a decode failure on a native layer) and a source-destroyed U+FFFD (a destroyed byte) are two different defects that the census collapses into one severity tier, and the remediation plan then treats all 24 as acquisitions. 19 of them need a re-convert, not a download. Consequence of the old reading: 19 unnecessary acquisitions and 19 books held out of serving for no reason.
+
+**Fix (not built).** (a) Split the disposition on the SOURCE, not on the derived file: source-clean ⇒ lossless re-extraction; source-lossy ⇒ quarantine/re-acquire; unknown ⇒ resolve first (D-3488). (b) Record on the census row WHICH side the loss came from (`loss_origin: CONVERTER | SOURCE | UNKNOWN`), because the repair is decided by that field alone.
+
+## BUG-1479 (MED, OPEN 2026-11-15) — THE REMEDIATION POPULATION WAS INFLATED AND THE DOWNLOAD LIST WAS UNVERIFIED: 312 DOWNLOADS WAS 5, 422 NEED ONLY A RE-CONVERT, AND 182 ROWS ARE OF UNKNOWN IDENTITY
+
+**Measured 2026-11-15** (`governance/evidence/remediation_plan_v2.py` → `remediation_v2_ranked.json`, superseding `reacquire_remediation_split.json`). The approved plan carried 609 re-acquire rows split into 312 "download" and 297 "re-convert". Re-classified by container presence on disk and by whether a real identity (author + title, excluding `Anonymous`/`Unknown`) exists:
+
+| class | rows | action |
+|---|---|---|
+| container on disk | **422** | re-convert. Zero download. |
+| no container, no usable identity | **182** | identity unknown — notes, web clippings, dissertations, a DOI article. Resolve identity first; never download blind. |
+| no container, real author+title book | **5** | download (one is a DOI article, obtainable by DOI not by book acquisition) |
+
+**The defects, three of them.** (1) The "download" split was produced by a heuristic, not by a container check, so it counted 312 acquisitions where the containers were already on disk. (2) 182 rows were silently treated as books: files like `Brand Strategy.md`, `Customer goals.md`, `logo-file-formats.md`, `KinTypo_22yrs_v5.md` are NOTES and web clippings that never had an `education/` original by design — and metadata extraction has only ever run on 970 of 1,531 rows, so a missing metadata record is not proof of not-a-book either. (3) The SCRAMBLED count (580) is therefore contaminated by an unknown share of non-book notes, which inflates "42% of lane 1 is dirty".
+
+**Fix (not built).** (a) Every remediation row carries an ACTION (`RECONVERT` / `RESOLVE_ID` / `DOWNLOAD`) derived from the filesystem and the identity record, never from a heuristic (D-3489); (b) run S0.5 metadata over the 561 census rows that have no metadata record, so identity absence becomes a measurement instead of an assumption; (c) the download list is 5 rows and is issued in `REMEDIATION_V2_20261115.md` — it must never be restated from memory.
+
+## BUG-1480 (HIGH, OPEN 2026-11-15) — A TRUNCATED COLUMN LOOKUP MADE A FULLY-ANSWERED OWNER SHEET READ AS EMPTY, AND THE EMPTINESS WAS WRITTEN INTO A DECISION, A BUG ENTRY AND A REPORT
+
+**Measured 2026-11-15 01:44-01:50, self-reported.** The agent read `governance/evidence/annotator_csv/BUNDLE_REVIEW.csv` with `row.get("YOUR_VERDICT")`. The column is actually named `YOUR_VERDICT (which principles are really in the text?)`, so every lookup returned `None` and the agent reported "the YOUR_VERDICT column is empty on all 11 rows". **It is not.** The sheet is fully answered: **10 `NONE`, 1 `ONLY GLM`**, plus `review_decision` (7 genuine-split / 4 owner-attached) and `principle_name_agreement` on 5 rows. The false claim was then propagated into D-3490 clause (1), the BUG-1476 update entry, `PROVENANCE_CENSUS_20261115.md` §1, and a report to the owner. All four are now corrected (D-3491).
+
+**Why this is HIGH and not a typo.** A `dict.get` on a missing key returns `None` silently, and `or ''` turns `None` into an empty string, which is then indistinguishable from a human who chose to answer nothing. The instrument that was supposed to find "did the owner answer?" **invented the answer "no"**, and every downstream consumer believed it because the fabricated value was well-formed. This is the repo's own recurring class — a receipt that is structurally valid and factually invented.
+
+**What the invented emptiness cost.** It caused (a) a decision to be justified on a premise that was false, (b) the owner's own work to be described as useless, and (c) the single most important measurement in the project to be skipped for a day: **the owner's verdicts score the readers at claim precision 4.35 % (1 of 23), with 23 of 23 quotes literally present in the source** — i.e. no fabricated quotations and 22 semantic false positives (see D-3491, `OWNER_VERDICT_SCORE_20261115.json`). An empty sheet and a 4 % precision sheet demand opposite next actions.
+
+**Fix (declared, cheap).** Any script that reads a named column from a human-authored sheet must (1) read the header first, (2) resolve the column by a declared PREFIX or exact name, and (3) **fail loud when the resolved column is absent** — never fall back to `''`. A blank cell and a missing column are different facts and must not share a representation. Applicable to every `annotator_csv` reader and to `scripts/build_t391_blind_sample.py`'s round-trip.
+
+## BUG-1481 (HIGH, OPEN 2026-11-15) — THE CORPUS POINTS AT 57,709 FIGURES THAT DO NOT EXIST, AND S1 ERASES THE EVIDENCE THAT THEY WERE EVER THERE
+
+**Measured 2026-11-15, corpus-wide** (`governance/evidence/FIGURE_REFERENCE_AUDIT_20261115.json`, `figure_reference_audit.py`). Of 1,531 derived `.md`, **564 (37%) carry at least one image reference**; there are **57,709** `![](…)` references and **0 of them resolve** (100% dangling). Tables are not affected in the same way — 51,554 pipe-table lines survive as text in 419 files.
+
+**Why it is a hallucination vector, not cosmetic.** The text still reads *"as shown in Figure 3"* while Figure 3 was never written. The mechanism is a recorded, correct fix that had an unrecorded side effect: BUG-918 (2026-10-18) stopped S0 embedding images (`--image-export-mode`, one book had produced 895 MB and 95 `data:image` blobs), and `pipeline/stage0_convert.py:400-402` already names the consequence in its own comments — *"the markdown carries `![](images/00003.jpg)` with no image bytes beside it."*
+
+**The second half of the defect is that the loss is invisible.** `pipeline/stage1_chunk.py:55` lists the image line in `SKIP_PATTERNS`, so `clean_line()` returns `None` and the line is dropped **with no record on the segment**. Measured: only **1 of 2,064** S2 evidence rows contains an image marker, so no downstream stage can know a passage lost a figure, and no receipt can reconcile it later. A silent erasure is indistinguishable from text that never had a figure.
+
+**Measured yield of the cheap fix, stated honestly:** only **1,142 of 13,665 image lines (8.4%)** have a caption-like line within ±3 lines. Caption-anchored recovery is therefore a partial cleanup, NOT a substitute for the picture — which is why the fix must be a declared boundary (D-3492) and not a claim of completeness.
+
+**Fix (designed, not built — T-401).** Attach `figures: [{ordered_index, ref, caption_if_adjacent}]` as ADDITIVE METADATA on the S1 segment record; never inside the chunk text, because changing chunk text re-keys the segment sha256 and breaks the byte-identical re-extraction property (D-3480) for 463 books. Then S2 may tell the model *how many figures the passage had and what their captions said*, and may never let a figure be quoted as the warrant for a claim (D-3492).
+
+## BUG-1482 (MED, OPEN 2026-11-15) — A COUNT WITHOUT ITS DENOMINATOR MISREPORTED A COMPLETE HUMAN SHEET TWICE, AND THE SECOND TIME IT LOOKED LIKE THE OWNER HAD NOT FINISHED
+
+**Measured 2026-11-15, self-reported.** The agent reported *"19/19 Q3 ticks with a quote"* about `T391_ANSWER_SHEET.csv`. The sheet has **24 rows and 24 quotes** — every row is quoted, including the 5 rows whose verdict is damage or no-principle, where the quote is the EVIDENCE FOR THE NEGATIVE. The "19/19" figure was correct arithmetic scoped to Q3 rows, with the scope left unstated, so it read as "5 rows are unquoted". The owner had to correct the agent.
+
+**The class.** Same root as BUG-1480 (a truncated key lookup produced a fabricated emptiness): a number is emitted in a shape that is *internally consistent and externally misleading*. A denominator is not decoration; it is the claim. "19/19" and "19/24" are different statements about the world, and the second one is the one a reader needs.
+
+**Cost.** Two turns of the owner's attention and a real risk of the reverse error: a reader who trusts "19/19" believes 5 rows must be redone. In a project whose whole discipline is *no claim without a receipt*, a receipt that hides its denominator is a silent falsehood.
+
+**Rule (declared).** Every count about a human-authored artefact states its denominator explicitly — "N of M rows", never "N/N" where N is a filtered subset. A scorer must print the filter that produced the numerator (e.g. "quote cells non-empty, all rows"). Where a filter is legitimate, it is named in the same sentence.
+
+**Fix (declared).** `governance/evidence/score_t391_sheet.py` prints *rows with a quote* over *rows total*, plus the count of quoted rows that are NOT Q3 — so the subset cannot be mistaken for the whole. Applied retroactively to `T391_RESULT_20261115.md` §0 and to `GOLDEN_PRINCIPLE_ANCHOR_DESIGN_20261115.md` §10.
+
+## BUG-1483 (HIGH, FIXED 2026-11-15) — THE SOURCE-QUALITY GATE CERTIFIED A BUNDLE FROM ANY SINGLE CLEAN CO-SOURCE, AND IT COULD NOT SEE CHARACTER LOSS AT ALL
+
+**Measured 2026-11-15** (`governance/evidence/T397_MEASURE_20261115.json`, re-derivable with `governance/evidence/t397_measure_20261115.py`). Two defects in one predicate, both in `pipeline/source_quality.py`.
+
+**(1) It read the wrong axis.** `load_census` kept `rec["class"]` and never `rec["severity"]`. The census carries both: *class* says which rule fired, *severity* says how much damage it represents. A `DIRTY_LOSSY` book has **class `DIRTY`**, so a bundle built entirely from destroyed-character text was indistinguishable to the gate from a book with 11 markup lines. Over all 17,905 S1.5 clusters with sources, **259** are `SERVABLE` today with a source-severity profile of exactly `(DIRTY_LOSSY,)`. (The R5 packet said 202; that figure does not reproduce on any population this script can build, and its population was never named — the cause claim, 100% DIRTY_LOSSY, is confirmed.)
+
+**(2) Certification was existential.** `classify()` returned `SERVABLE` the moment **one** resolved source was certifying. The source list of an FB is the **union** of the sources of every passage in its cluster, so a claim drawn from a destroyed source was certified by the presence of an unrelated clean co-source. Measured on the live S2 checkpoint: **1,100 of 2,064 FBs (53%) were certified only by a co-source, 611 of them while carrying an uncertifiable source.** This is the normal case, not an edge case — **all 2,064** rows list more than one distinct source book.
+
+**Why it could not simply be tightened.** The honest object is the (claim, source passage) pair, and that join does not exist: `evidence_passages` are bare strings and `len(source_segments) != len(evidence_passages)` in **1,387 of 2,064 rows (67.2%)**, so attribution is not retroactively recoverable. The old rule over-claimed; the obvious inverse (worst source decides) would drop certified rows from 1,217 to 117, i.e. refuse 91% of the corpus on a rule it cannot justify either. So the fix states what the data can support and records the missing join as T-407.
+
+**Fix (applied).** The gate reads severity; `gate.severity_rule` declares `certifying: [CLEAN, CLEAN_MINOR]` and `uncertifiable: [STUB, SCRAMBLED, DIRTY_LOSSY]`, with `DIRTY` deliberately in neither list (characters intact, so it may serve, but it may never be the source that certifies). Certification is **unanimous**, service stays **existential**: `SERVABLE_CERTIFIED` / `SERVABLE_LABELLED` / `HELD_ALL_CORRUPT` / `UNRESOLVED`. `SERVABLE` and `MIXED_SOURCE` are retired and declared *served, never certifying*. Result on the live S2 checkpoint: certified 117, labelled 1,778 (864 with characters intact, 914 carrying an uncertifiable source), held 154, unresolved 15 — **1,910 of 2,064 still served**, so no content was deleted; 1,100 rows merely stopped claiming a certification they never had.
+
+**Second defect found while verifying.** 1,531 census records fold to 1,530 keys, and the one collision disagreed (`CLEAN` vs `CLEAN_MINOR`). `out[key] = rec[...]` made the verdict depend on **file order**, which is an unreproducible measurement. Fixed with the declared `gate.severity_rank`, highest rank wins (deterministic and conservative).
+
+## BUG-1484 (LOW, FIXED 2026-11-15) — A CONFIG COMMENT ASSERTED A MEASUREMENT FROM A FIVE-ROW GLANCE
+
+**Measured 2026-11-15, self-caught inside the same turn that fixed BUG-1483.** While writing the justification for the unanimous rule, the agent wrote *"len(source_segments) != len(evidence_passages) in 40% of rows"*. It had inspected five rows. The true figure over all 2,064 rows is **1,387 (67.2%)**. Corrected in `config/source_quality_census.yaml` before the file was referenced by any register.
+
+**The class.** This is the BUG-1480/BUG-1482 class arriving a third time in a new disguise: not a truncated key and not a filtered denominator, but a **plausible number with no denominator at all**. It is registered rather than quietly corrected because the correction is only visible if the wrong version is on the record.
+
+## BUG-1485 (LOW, SELF-CAUGHT 2026-11-15) — T-406 FIRST DRAFT SCORED S2's content_type AGAINST AN S4 VOCABULARY
+
+**Measured 2026-11-15, owner-corrected inside the same turn.** The first T-406 draft read S2's `content_type` field, saw `principle` in 2064/2064 rows, and reported (a) "precision 0.33" and (b) "the pipeline cannot express non-principle content". Both are wrong for the same reason: S2's `content_type` is `principle` BY DESIGN — S2 extracts principles, and `extraction_type` is only the KIND (normative_heuristic / descriptive_model / empirical_pattern / causal_mechanism). The four-way vocabulary — `principle` / `process_instance` / `process_template` / `tool_instruction` / `growth_edge` — is `content_type`, resolved at S4 (`pipeline/stage4_merge.py` + `pipeline/content_types.py`), NOT at S2.
+
+**The class.** A field read without checking which stage wrote it. S2's `content_type` is a placeholder carried forward; the authoritative four-way classification is an S4 output. Scoring a placeholder against a classification vocabulary is a category error — a close cousin of the "lookup that cannot fail" defect, here the key existed and was read, but the wrong STAGE was read.
+
+**Fix (applied).** `governance/evidence/t406_microrun_20261115.py` re-scoped to measure only what S2 can truthfully be scored on — convergent-extraction coverage — and reports the four-way classification as S4 (not yet run this pass), with no precision number.
+
+## BUG-1486 (HIGH, DISCOVERED 2026-11-15) — THE KNOWN-GOOD STRATUM IS UNEXTRACTED: S4 AND SINGLE-SOURCE HAVE NOT RUN, AND T-391 IS CONFOUNDED
+
+**Measured 2026-11-15** (`governance/evidence/T406_MICRORUN_20261115.json`). Three defects that together explain why the pipeline produces nothing for the clean controls:
+
+**(1) S4 four-way classification has not run on corpus-pass-20261112.** The S4 checkpoint (`knowledge pipeline/stage4_merge/corpus-pass-20261112/checkpoint.jsonl`) is MISSING. No `content_type` beyond S2's placeholder `principle` exists for this pass, so the mission-relevant classification (principle / process_instance / process_template / tool_instruction / growth_edge) has never been validated against the human oracle.
+
+**(2) Single-source extraction has not run.** `singleton_fbs.jsonl` for this pass is MISSING. S2's convergent path (D2120) processes only multi-source clusters; single-book clusters go to the singleton path, which produced no output this pass. Measured on the 24-bundle oracle: S2 emitted a FB for exactly the 12 multi-book convergent bundles and for ZERO of the 10 single-book bundles — including ALL 6 CLEAN controls (b19-b24), which are single-book and `is_convergent=False`. The known-good stratum is the one the pipeline structurally skips.
+
+**(3) T-391's stratification is confounded with cluster cardinality.** The CLEAN controls are all single-book clusters (coherent books whose passages cluster within one book), while the SCRAMBLED test bundles are mostly multi-book (their passages cluster across books). So "CLEAN vs SCRAMBLED" in T-391 is, in this sample, indistinguishable from "single-book vs multi-book" — and the pipeline's convergent-only design excludes single-book clusters. The human finding (CLEAN carries principles at the same rate as SCRAMBLED) and the pipeline behaviour (CLEAN produces 0 FBs) are both true and measure different things; the pipeline's result is a consequence of the convergence gate, not of content quality.
+
+**Why it matters.** The owner's "going in circles" has a precise mechanism: the front of the pipeline (S0-S2) is re-run repeatedly, but the stages that would expose these defects — S4 classification and single-source extraction — have never run on this pass, so the defects stay invisible until the oracle is finally consulted. The fix is not another S0-S2 batch; it is to run S4 and the singleton path on a bounded sample and score them against the oracle (T-406, correctly scoped).
+
+**CORRECTION 2026-11-15 (verified on disk, supersedes the "never run" premise above):** S4 and single-source HAVE run at full corpus scale — on `rechunk-v4-20260929` (929 source_books → 295,079 S1 chunks → 12,514 S1.5 clusters → 8,217 S2 rows already four-way classified → 6,592 S4 → 6,591 S5 → 7,640 S6 committed). The TRUE defect is a CHUNK-SPACE ORPHAN, not a never-run stage: `corpus-pass-20261112` RE-CHUNKED the corpus (295,079→442,840 S1 chunks; 101,680 prior segments re-keyed/absent, 249,441 new; books 929→1,486) and re-ran only S0-S2 (2,064 raw convergent principles, all `content_type=principle`, no singleton, no S4-S6). Re-chunking re-keyed segment sha256 (D-3480) and orphaned the complete September pass, and NO decision records the transition. See D-3500.
+
+## BUG-1487 (HIGH, DISCOVERED 2026-11-15) — THE SEVERITY AXIS IS UNDEFINED FOR SCRAMBLED, SO A BOOK WITH 19,090 DESTROYED CHARACTERS READS AS "SCRAMBLED" AND IS INVISIBLE TO A SEVERITY-ONLY GATE — AND THE CENSUS DISAGREES WITH ACTUAL CHUNK CONTENT FOR ~7 BOOKS
+
+**MEASURED, 2026-11-15** (`knowledge pipeline/stage1_chunk/rechunk-v4-20260929/checkpoint.jsonl`, 295,079 chunks, scanned for U+FFFD, joined to `governance/evidence/source_quality_census.jsonl` by basename):
+
+- **259 chunks (0.088 %) carry at least one U+FFFD; 165 (0.056 %) are dense (≥1 per 1,000 chars); max 811 per 1,000.** These come from **25 distinct books**.
+- The book-level census flags only **24** as `DIRTY_LOSSY`. So **at least one corrupt-source book is invisible at book level**, and the passage-level scan is exact where the class/severity label is approximate.
+
+**The blind spots, each a separate mechanism:**
+1. **`SCRAMBLED` overrides `severity`** (BUG-1468 declared this on purpose: "STUB/SCRAMBLED report the class; severity undefined"). The consequence is a real leak: **`Agentic AI Theories and Practices (Ken Huang)` carries 19,090 U+FFFD (replacement_count=19090, lossy=True) yet its row reads `severity=SCRAMBLED`**. A severity-only gate (T-397) tests severity, never sees the 19,090 destroyed characters, and cannot hold it for character loss. Same for `Building Design Systems` (9,653 repl, SCRAMBLED) and `Agentic AI for Engineers` (136 repl, SCRAMBLED). **The more destroyed a SCRAMBLED book is, the more invisible its destruction becomes.**
+2. **A book labelled `CLEAN` (replacement_count=0) can still emit U+FFFD chunks**: `Visual Grammar (fixed version)` — 4 chunks; `Austin_Shaw_Design_for_Motion_2015` — 3 chunks. Either the chunks predate a "fixed version" repair (staleness: chunk newer/older than census) or the census `replacement_count` does not count the same bytes the chunker emits. Either way, the census and the corpus DISAGREE, and the disagreement is in the unsafe direction (chunks look clean to the census, are not clean in fact).
+
+**Why it matters.** The owner's requirement — "no corrupt source may leak into the embedding or the cluster" — cannot be met by a gate that reads the CLASS or SEVERITY axis, because both are computed per book and one is undefined exactly for the books that are badly damaged. **Only a passage-level U+FFFD/integrity scan is exact.** This is the concrete evidence behind D-3502: the passage-level pre-embed gate is not a nicety, it is the only detector that catches the SCRAMBLED-but-lossy and CLEAN-but-lossy rows.
+
+**Fix (ordered, not built).** (1) Add the **S1 admission gate**: a per-segment U+FFFD-density + integrity scan at chunk time, before embed (D-3502 clause 5) — this is the exact detector. (2) Redefine the census severity so a SCRAMBLED/STUB book ALSO carries its lossy `replacement_count` and a `lossy` flag that a gate can read (severity undefined is the bug, not the design intent for loss). (3) Recompute the census against the ACTUAL chunked `.md` bytes and reconcile the ~7 disagreements (either re-census the current bytes or re-chunk from the current `.md`), and record which of the two is authoritative. **Gate to close:** the passage scan and the book census name the SAME corrupt set (or the difference is explained book by book); and a SCRAMBLED+lossy book is held by the same predicate that holds a DIRTY_LOSSY book.
+
+## BUG-1488 (MED, DISCOVERED AND FIXED 2026-11-15) — THE PASSAGE-LEVEL QUALITY GATE WAS NAMED `admission_gate`, A WORD THE CORPUS-ADMISSION SUBSYSTEM ALREADY OWNS AT FULL GOVERNANCE WEIGHT
+
+**MEASURED.** `pipeline/admission_gate.py` + `config#stage1.admission` were created 2026-11-15 to judge a *passage's bytes* before embed. But `admission` in this repo already names a different act with its own decision, tasks, scripts and config: T-181/D-3051 (`scripts/plan_admission.py`, 1,357 lines — what works the pipeline has never seen), T-183/D-3068 (`scripts/apply_admission.py`, 1,540 lines — "THE ADMIT APPLIER"), `scripts/dispose_admission.py`, `scripts/readmit_disposed.py`, `config/ingest_identity_gate.yaml#source_library.admission`, plus two further senses in the registers (`leaf-label admission gate`, `class-1 admission gate`). A fourth sense of the same word, in a new file, in a new config key, is a future tax: every rail that greps `admission`, every reader who opens `admission_gate.py` looking for the admitter, and every config-completeness check would have to disambiguate.
+
+**FIXED (no behaviour change).** Renamed to `pipeline/passage_gate.py` / `config#stage1.passage_gate`; `config/pipeline_config.yaml` now carries a comment that names the two acts and forbids the conflation; `fingerprint_files` updated. Re-verified after the rename: `--selftest` 6/6 controls pass and `load_admission_config()` returns `{enabled: True, fffd_max_absolute: 0, fffd_max_per_1000: 0.0}`. Recorded in D-3503 clause 7. **Cost of the fix: four references. Cost had it survived: every future admission rail.**
+
+**GATE TO CLOSE:** no new module or config key uses the token `admission` unless it *is* the corpus-admission act.
+
+## BUG-1489 (HIGH — AUDIT INTEGRITY, DISCOVERED 2026-11-15) — A HAND-WRITTEN FIELD LIST REPORTED "0 FBs CARRY U+FFFD" WHEN THE TRUE NUMBER IS 5: THE BUG-1480 CLASS, INSIDE THE AUDIT THAT EXISTED TO CATCH IT
+
+**MEASURED, 2026-11-15.** The conductor measured output-side contamination with an explicit field tuple — `(name, definition, mechanism, application, boundary, failure_mode, evidence, context, consequence, applicability)` — and reported **0 of 8,217** S2 FBs carrying U+FFFD. A read-only verification delegate recursively scanned **every string-valued field** of the same 57 rows and found **5**. The 5 carry U+FFFD in `evidence_passages_shown` (5/5) and `evidence_passages` (4/5) — fields the hand-written list **did not include**.
+
+**WHY THIS IS THE SAME BUG AS BUG-1480.** The list was not derived from the records' own keys; it was recalled. A measure whose domain is recalled rather than *read from the data* reports a confident number about a subset and reads as a statement about the whole. Here the direction of the error flattered the conclusion ("the output side is perfectly clean"), which is the dangerous direction.
+
+**THE CORRECTED FACT (now the fact of record, D-3503 clause 2).** 0 of 8,217 FBs carry U+FFFD in **generated prose**; **5 of 57** carry it in **verbatim pass-through** (`evidence_passages*`). Both statements are true and they mean different things: the generator did not reproduce destroyed characters, and five records hold a damaged passage as their warrant. The second is a provenance defect (T-407 territory), the first is the good news.
+
+**FIX (adopted).** Any field-coverage claim must enumerate keys from the records themselves (`union(row.keys())` over the file), never from a literal written by hand; and any measurement that a decision will cite must be re-derived by a second, independent reader (D-3504 clause 4 — this is why that clause exists).
+
+**GATE TO CLOSE:** no audit script may contain a hardcoded field tuple used as the domain of a completeness statement; it must derive the tuple from the data or from the schema module.
+
+## BUG-1490 (HIGH, DISCOVERED AND FIXED 2026-11-15) — THE COMPLETE BASELINE'S S4 CHECKPOINT WAS REWRITTEN A MONTH AFTER S5/S6 WERE DERIVED, AND `fb_id` IS NOT UNIQUE IN THE S2 CHECKPOINT
+
+**MEASURED, 2026-11-15** (`knowledge pipeline/stage4_merge/rechunk-v4-20260929/checkpoint.jsonl` and siblings):
+
+- Line counts and mtimes: **S4 6,592 lines, mtime 2026-11-13**; S5 6,591 lines, mtime 2026-10-11; S6 7,640 rows, mtime 2026-10-12. **S4 changed a month AFTER the stages derived from it.** Whether S5/S6 reflect the current S4 is therefore unproven — no receipt records what the 2026-11-13 rewrite did.
+- `fb_id` is **not unique** in the S2 checkpoint: 8,217 rows, **8,212 distinct ids**, one id repeated 5 times and one twice. This is *expected* (the same FB extracted from different clusters is the convergence mechanism) but it is a trap: any join that assumes `fb_id` is a key silently multiplies rows. S4 shows the same shape (6,592 lines, 6,590 distinct).
+
+**WHY IT MATTERS.** D-3503 costs a 57-row S4→S5→S6 repair on this very pass, and the baseline's S4 face is the least trustworthy of the three. Committing 57 repaired rows into an S4 whose lineage is unrecorded propagates the ambiguity.
+
+**FIX (ordered, not built).** (1) Identify what the 2026-11-13 S4 rewrite changed (field-level diff against the git-tracked derivation, or against S5's copy of the same `fb_id`) and receipt it. (2) Prove S5 ⊇ S4 and S6 ⊇ S5 by `fb_id` on the *distinct* id set, and record the 1,050 S6 rows that are not in S4 as the singleton/other-origin class they are. (3) Never join on `fb_id` without de-duplicating first; a rail should refuse a `fb_id` join in new code.
+
+**GATE TO CLOSE:** S4's lineage to S5/S6 is receipted by id-set comparison, and no new code joins on a non-unique key.
+
+**CORRECTION AND DIAGNOSIS 2026-11-15 (independent read-only delegate; supersedes the "whether S5/S6 reflect the current S4 is unproven" premise above).** The defect is NOT a semantic rewrite and NOT a duplicate-`fb_id` artifact. It is a **CORRUPT RECORD SPLICED ACROSS TWO UNPARSEABLE LINES** at S4 lines **4882–4883**:
+
+- Line 4882 ends `…"relationship":` — the token `relationships` is **cut mid-word**; line 4883 begins with **30 bytes of foreign text** (`'Risk Classification Framework`) followed by the record's remaining tail. Net **+33 bytes, +1 line, −1 parseable record, zero semantic bytes lost.**
+- Reconstructed from S5 (drop the 11 S5-only fields, restore `pipeline_commit='12f04c9'`) the intended record is **9,008 bytes, parses, carries all 20 `related_fbs`**; `recon[:7561] == line4882[:7561]` and `recon[7560:] == line4883[30:]` both hold. The record is `fb_id b02fca8d…` "Intuition Misalignment with Modern Complexity".
+- **Every surviving record is field-identical to S5's copy** (0 field differences on 6,590 shared ids other than `pipeline_commit`, which is S5's own stamp `421bd35` — S5 restamps; `manifest_hash` and `created_at` are identical on both sides). Record order is identical. `taxonomy_version` is still `v5.6` on all 6,590, `created_at` all ≤ 2026-10-05, `pipeline_commit` still October values — **a November rewriting pass would have restamped all of that. It did not.**
+- **Therefore S5 ⊇ S4 and S6 ⊇ S5 on the DISTINCT id set**: `S4\S5 = {}`, `S5\S4 = {b02fca…}` (the record S4 lost), `S5\S6 = {}`, `S6\S5 = 1,049`. The **1,050 S6-only rows are 1 lost record + the 1,049 D-2590 sidecar tier** (`process_templates.jsonl` 808 + `process_instances.jsonl` 157 + `tool_instructions.jsonl` 59 + `growth_edges.jsonl` 25 = 1,049; all `status=QUARANTINE`, `s5_reason='s5_not_applicable'`, `source_clusters=[]`) — a legitimate second origin class, not a defect.
+- **The 2026-11-13 mtime is an ABANDONED IN-PLACE WRITE, not a touch and not a curation pass.** All four receipts in the directory are still October (`manifest.json` Oct-5 10:35 with `checkpoint_sha256 ef77e346…` and `record_count 6591`; `expected_count.json` Oct-5 10:34; `state.json` Oct-5 10:16; S5's `input_fingerprint.json` Oct-11 asserts the same `ef77e346…`). The live hash is `ccb68016…` ≠ `ef77e346…`, so the file was intact on 2026-10-11 and changed after. The only git commits bracketing the 21:05:38 mtime are `14b534ca` (2026-11-13 20:56, D-3464 pointer flip) and `65e808a5` (2026-11-13 21:08, D-3465). No code was found that applies November rules to the file, and every October receipt survived untouched — the signature of a `tempfile → fsync → os.replace` that was killed mid-record (C6 held for every other record, which is why only one was hit).
+
+**Severity raised to HIGH.** A checkpoint that is not valid JSONL fails closed for any reader that parses the whole file, and its sha256 no longer matches the hash its own manifest AND S5's fingerprint assert — so a resume/preflight either refuses or diffs against a fiction. Nothing about the 6,590 surviving records is wrong; the FILE is wrong.
+
+**Repair recipe (verified by reconstruction, NOT executed).** Rebuild the one record from S5's copy by dropping `{verification_results, confidence_score, status, s5_reason, needs_human_review, verifier_model, verification_method, epistemic_status, isor, practicality, evidence_garbage_skipped}` and restoring `pipeline_commit='12f04c9'`; then **re-mint** `manifest.json`, `expected_count.json` and `state.json` and record the repair as its own receipt. The per-record `pipeline_commit` of the other 6,591 records is NOT recoverable from S5 (S5 overwrote it) — its authority is the October receipts' histogram (6,586 `12f04c9` / 2 `3c1cab9` / 1 `d1e11c3` + 1 mangled), never the store (which reads `32321c9` / `taxonomy_v9` after the Oct-13 relabel). **A second, unrelated serialisation defect was found:** one record (`fb_id 2068d7c3…`, "Visual Semiotic Distribution", line 22) carries the key `"pipelin e_commit"` with a space — no code in the repo produces it, and S5's copy of that record is clean, so S5 whitelists fields. One-off, not a November writer.
+
+**GATE TO CLOSE:** S4 parses 6,591/6,591 records; its `manifest.json` and every downstream `input_fingerprint.json` name the repaired hash; the 6,591 id set equals S5's minus nothing; and the repair is receipted with the reconstruction bytes it used. See T-414.
+
+**REPAIRED 2026-11-15 (T-414, owner word).** `scripts/repair_s4_spliced_record.py --run-id rechunk-v4-20260929 --apply`. The repair reconstructs exactly ONE record from S5's copy, drops the 11 S5-only fields, and recovers its October `pipeline_commit` **by construction**: the candidate set is the `pipeline_commit` values the file itself already carries (`12f04c9`, `3c1cab9`, `d1e11c3` — a domain read from the data, never a literal), and only `12f04c9` reproduces the surviving prefix of line 4882 AND the surviving tail of line 4883. Measured on the dry run: prefix **7,547 bytes** reproduced, **2 bytes** truncated at the cut, splice **31 bytes** (`'Risk Classification Frameworkp`), record **8,994 bytes**.
+
+**Byte fidelity held:** every line except the damaged pair was copied **verbatim**. A full re-dump through `json.dumps` was measured to move the file by **−35 bytes**, which is why the healthy 6,590 records are never round-tripped — a repair that silently rewrites every record is a rewrite wearing a repair's name.
+
+**THE GATE CLOSED ITSELF:** the repaired file hashes **`ef77e346c812ccf707b2457675a82d94cfdeaadb4ac8dc4b88df2018c8a2cb9f`** — **exactly the `ef77e346…` hash that the file's own October manifest AND S5's October input-fingerprint assert.** The repair did not produce a plausible file; it restored the file to the state its own receipts recorded, byte for byte (77,299,745 bytes). Also repaired in the same act, textually and value-preserving: the one `"pipelin e_commit"` key (line 22) — which is therefore part of the SAME interrupted-write event, not a separate October defect, since fixing it is what makes the hash match.
+
+Post-repair verification, independent of the repair script: **S4 parses 6,591/6,591 records**, its id set **equals S5's exactly** (0 either way), `manifest.checkpoint_sha256` == the live hash, and the pre-repair file is preserved at `checkpoint.jsonl.pre_repair_20261115_132610` (R-D410). Receipt: `stage4_merge/rechunk-v4-20260929/checkpoint.repair_20261115.json`.
+
+## BUG-1491 (HIGH, DISCOVERED 2026-11-15) — THE COMPLETE BASELINE'S S4 CHECKPOINT COVERS 6,591 OF S2's 8,207 DISTINCT fb_ids, SO A SCOPED S4 WRITE IS REFUSED BY THE SHRINK GUARD AND AN UNSCOPED RESUME WOULD RE-ATTEMPT 1,616 ROWS
+
+**MEASURED, 2026-11-15** after the T-409 repair (`stage2_extract/rechunk-v4-20260929/checkpoint.jsonl` 8,212 rows / **8,207 distinct** `fb_id`; `stage4_merge/rechunk-v4-20260929/checkpoint.jsonl` **6,591** distinct):
+
+- **1,616 S2 fb_ids have never appeared in S4.** The gap is 20 % of the S2 population and it is not a rounding error.
+- **The scoped write is correctly refused.** `stage4_merge.py --only-fb-ids <5 repaired ids>` classifies the 5 and then dies at `safe_write_jsonl`: `SHRINK GUARD: checkpoint.jsonl would shrink 77299745 bytes → 41722 bytes (99.9 % reduction)`. `io_guard` did its job — the run left the checkpoint **byte-identical** (`sha256 ef77e346c812ccf7`, verified after the crash), so a mis-scoped S4 run cannot destroy the baseline. **The guard is the reason this is a bug report and not a data loss.**
+- **The unscoped resume is unbounded in the wrong direction.** S4 resumes by "already-classified", and 1,616 ids are not in its checkpoint, so a plain `stage4_merge.py` would attempt ~1,616 classifications — hours — to re-derive rows that the earlier pass already declined to write.
+
+**WHAT IS UNKNOWN, AND IT DECIDES THE FIX.** Whether the 1,616 are (a) **legitimately folded by the S4 dedup gate** (`duplicate_of` / near-duplicate collapse, in which case the checkpoint is correct and only a *scoped* write path is missing), or (b) **a silent coverage gap** (rows that failed classification and were never retried, in which case 20 % of the extracted knowledge never reached the store). The S4 run's own summary line reports edges and isolated FBs but no count of "declined to write", so the two readings are indistinguishable **from the checkpoint alone**. That is the defect: **a pass that folds ~1,616 records must leave a count and a route, or the fold and the failure look identical** — the same shape as BUG-1343's NULL that "has ONE representation" for two opposite causes.
+
+**WHY IT MATTERS NOW.** T-409 removed 10 unjustified FBs and re-extracted the 7 contaminated clusters, producing **5 new FBs** that are clean (the whole S2 checkpoint now carries **zero U+FFFD in any field**, down from 5) but are **not yet servable**: they exist at S2 and nowhere downstream. Promoting them requires either a scoped S4 write that the shrink guard refuses, or a full resume that would spend hours on 1,616 unknowns.
+
+**FIX (ordered, not built).** (1) Classify the 1,616: for each, record WHY S4 has no row — folded-duplicate (with the surviving `fb_id`), gate-rejected (with the reason), or never-attempted. The route must be a written field, not an inference. (2) Give S4 a **declared scoped-append mode** (an allow-list write that APPENDS to the existing checkpoint instead of replacing it) and register it where the shrink guard can see that the append is an append — never a `force_shrink` on a 99.9 % reduction. (3) Land the 5 repaired FBs through that path, then S5 and S6. (4) A rail: an S4 checkpoint whose distinct id set is smaller than S2's must carry a counted route for every absent id, or it is red.
+
+**GATE TO CLOSE:** every S2 `fb_id` is accounted for at S4 by exactly one of {present, folded-into-X, gated-reason, never-attempted}, the counts sum to the S2 distinct total, and the 5 repaired FBs are present at S4, S5 and S6.
+
+## BUG-1492 (HIGH, DISCOVERED 2026-11-15) — THE WRITER CENSUS AND THE COMMIT RAIL MEASURE DIFFERENT POPULATIONS, SO `pipeline/stage6_commit.py` IS 687 CHARS PAST THE CAP AND NEITHER READING CAN SEE IT
+
+**MEASURED 2026-11-15 over the population, not over the delta.** Every tracked deep-tier `.py` at HEAD (n = 777) compared against `config/r5_review_gate.yaml#tiers.deep.max_source_chars` = 100,000:
+
+| module | chars at HEAD | over cap by |
+|---|---|---|
+| `pipeline/stage4_merge.py` | 152,966 | +52,966 |
+| `pipeline/stage6_commit.py` | **100,687** | **+687** |
+
+**THE GAP IS A POPULATION MISMATCH, AND IT IS EXACTLY THE SHAPE D-3509 NAMES.** Two instruments answer "is a deep-tier module still legal to commit?", and neither covers the set its own words claim:
+
+- `check_r5_verdicts.py --staged` (the commit hook) reasons over **the files somebody staged**. `stage6_commit.py` is clean at HEAD, so it is never staged, so this reading can never report it.
+- `check_r5_verdicts.py --census` (T-320, the population reading) reasons over **`declared_writers()` — 19 files**, a declared subset. `stage6_commit.py` is not one of the 19, so this reading cannot report it either.
+
+Run today: `--census` → `ok writer census: 1 over-cap declared writer(s), all declared debt (pipeline/stage4_merge.py)`, exit 0. A green census over 19 files, while the cap governs 777 and a second file is over the line. **`stage6_commit.py` is invisible to both instruments and is one edit away from being un-committable** — and it is the cap's OWN anchor: `config/r5_review_gate.yaml:112` bounds 100,000 on "stage6_commit.py (98,664 chars) returned a real verdict (APPROVE 2026-10-12)". The anchor has crossed the line it anchors, and nothing says so.
+
+**SECOND DEFECT, SAME ROOT: THE CENSUS READS COMMITTED HISTORY, NEVER THE WORKING TREE.** `check_census()` calls `tracked_size(rel)`. `pipeline/stage4_merge.py` is declared shrink-only debt at 152,966 (its HEAD size), so the census is green — but its WORKTREE size is 155,689, i.e. **+2,723 bytes of uncommitted growth on a file declared shrink-only**, which no rail reports. The direction `shrink_only` is therefore enforced against history and not against the tree, which is the only place growth can happen before it becomes a commit nobody can make.
+
+**WHY IT MATTERS NOW.** T-418 is the mission-critical next step (account for the 1,616 absent S2 `fb_id`s, then land the 5 T-409-repaired FBs through a scoped S4 append). Its scoped-append path lives in `pipeline/stage4_merge.py`, edited in a worktree at 155,689 chars. The work can be RUN; it cannot be LANDED. The blocker was invisible until the moment it blocked work — which is the definition of the defect, not a coincidence.
+
+**FIX (ordered, not built).** (1) Make the census population equal the claim population: every tracked deep-tier `.py` (777), with the debt list unchanged at 1. (2) Read **max(tracked, worktree)** so shrink-only growth is caught at the boundary. (3) Run `--census` in the pre-commit hook beside `--staged`, so the population reading is not a mode someone must remember (T-419). (4) Shed the 687 chars from `stage6_commit.py` by the cohesive-extraction method proved today on `pipeline/stage2_extract.py` → `pipeline/stage2_evidence_eligibility.py` (T-420). **No cap is raised** (D-3469 ruling 3).
+
+**GATE TO CLOSE:** the census population is every tracked deep-tier module; its green verdict is accompanied by a count of the population it read; a shrink-only file that grew in the worktree is RED; and `stage6_commit.py` is back under the cap so the only over-cap module is declared debt.
+
+---
+

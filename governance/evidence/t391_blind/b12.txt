@@ -1,0 +1,15 @@
+BUNDLE b12
+
+4 passages from 32 book(s).
+
+--- PASSAGE 1 ---
+your particular needs. Some of these AI tools are free to use---at least for a limited number of prompts or a limited amount of time. Others require a subscription of some sort. Some offer affordable monthly subscriptions for consumers, and some offer more pricey subscriptions for businesses and professional users. Many AI tools are general in nature, kind of all-purpose tools that can be used to generate all types of output. Other tools specialize in specific types of output, such as images, videos, or music. Some all-purpose tools can also generate images and the like; some can't. With all that in mind, Table 1.2 details some of the most popular AI tools today and what you can use them …
+
+--- PASSAGE 2 ---
+media) to smooth over network hiccups, but prefer low-latency codecs to minimize the time between generation and playback. For truly real-time applications (like voice assistants), prioritize low latency over high quality. Users prefer an immediate, slightly lower-quality response over a high-quality one that takes noticeably longer. Images That Arrive Progressively AI image[] generation services often produce images over several seconds. You can stream these progressively (like progressive JPEGs) or in tiles. Reserve space for these up front. Use width and height attributes or CSS to reserve the image's space before it arrives, preventing layout shift. Use loading="lazy" and …
+
+--- PASSAGE 3 ---
+will use a prompt: Prompt: An ecommerce dashboard with a sidebar navigation and a table of recent orders. This will take you to a design studio, which will look like Figure 8-8 . Figure 8-8. The design studio that v0 by Vercel comes up with when you enter a prompt The AI will create three versions of the dashboard. You can create additional ones, too. Then, with a prompt, you can make changes, such as to the text size, colors, and so on. When you are finished, you can click Code at the upper right. You'll see a listing of clean React code that's based on the shadcn/ui and Tailwind CSS[] [] . There are also several open source systems that use AI to generate frontends. Consider Screenshot to …
+
+--- PASSAGE 4 ---
+a space whale, trending on artstation ` Output: Figure 8-7. Space whale, trending on artstation Give Direction Using quality boosters can help improve the [] aesthetics of an image through the addition of one or two words to the prompt, without changing the overall style of the image by much. The reason these labels work is that they were associated with quality in the training data. When AI image models were trained, they reportedly ingested images from popular design portfolio websites, such as ArtStation, Behance, and DeviantArt. Therefore, the model can approximate that an image that was "trending on artstation" was of higher aesthetic value than normal. Note that sometimes style seeps …

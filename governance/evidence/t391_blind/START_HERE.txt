@@ -1,0 +1,61 @@
+T-391 — BLIND THREE-WAY SAMPLE (24 bundles, ~24 minutes)
+
+WHAT THIS IS
+  Twenty-four bundles. Each is a handful of passages taken from one or more books in your library. You answer ONE
+  question per bundle, in three parts. Your answers decide whether ~18 hours of extraction should be spent on one
+  class of book in the corpus, or deferred until those books are re-converted. Six bundles are controls: they are
+  known-good text, and if you find no principles in them then the instrument is broken and the other answers mean
+  nothing - so answer them honestly rather than kindly.
+
+WHAT YOU DO, PER BUNDLE — about one minute each
+  Read the passages. Then tick EXACTLY ONE of three boxes:
+
+    Q1 = Y   THE TEXT IS DAMAGED.  Word order is scrambled, columns are interleaved, sentences break mid-word,
+             OCR garbage, page numbers and headers are mixed into the prose, or it is not prose at all.
+             -> You do NOT need to look for a principle. Q1 wins if the text is broken.
+             THE HARD CASE, AND THE WHOLE POINT OF THIS SAMPLE: a design book, a cookbook or a monograph built
+             from captions and short labels looks "chopped up" without being DAMAGED - it is simply not running
+             prose. That is Q2, not Q1. Q1 is for text whose ORDER is wrong. Q2 is for text whose order is fine
+             but whose content is not a reusable claim.
+
+    Q2 = Y   THE TEXT IS FINE BUT THERE IS NO PRINCIPLE.  You can read every sentence and it makes sense, but
+             it only defines something, tells a story, lists a table of contents, gives background, or
+             describes what the document is about. Nothing an experienced practitioner could take away and use.
+
+    Q3 = Y   THERE IS A PRINCIPLE.  The passages teach a general, transferable claim that a practitioner could
+             reuse elsewhere. If you tick Q3, you MUST paste 10-40 words copied EXACTLY from the passage that
+             states it. Copy-paste, do not retype, do not paraphrase, do not merge two sentences.
+
+  Then set confidence: 3 = certain, 2 = fairly sure, 1 = a coin flip.
+
+THE THREE THINGS PEOPLE GET WRONG
+  1. Q3 IS NOT "IT IS INTERESTING". A clear definition of a technical term is Q2, not Q3. "Categorial grammar
+     combines expressions by a formal calculus" defines a tool; it does not teach a reusable principle.
+  2. "NONE" IS THE EXPECTED ANSWER MOST OF THE TIME. Two thirds of your library is not principle-bearing
+     prose. Ticking Q2 or Q1 often is CORRECT, not lazy.
+  3. DO NOT RESCUE A BUNDLE. If the passages almost say something, that is Q2. A wrong principle in the answer
+     sheet is worse than a missing one — this sheet is the ruler that measures the machine.
+
+HOW TO FILL IT IN
+  1. Open  T391_ANSWER_SHEET.csv  in a spreadsheet OR in any plain text editor. One row per bundle, 30 rows.
+  2. The bundle files are in this same folder:  b01.txt ... b30.txt. The row already names its file.
+  3. Fill Q1/Q2/Q3 with a single capital Y or N. Leave the other two as N.
+  4. Save. Do not rename the file. Do not convert it to .xlsx and back — Excel silently reformats text cells and
+     destroyed a previous answer sheet that way.
+  5. When you are done, say "T-391 done" and the answers get scored.
+
+DO NOT
+  * Do not look anything up. This is a measure of the text, not of your knowledge.
+  * Do not read ahead or compare bundles. Each is independent.
+  * Do not skip a bundle. If you truly cannot decide, tick Q1 and write "cannot tell" in the note — that is data.
+
+WHAT YOUR 24 MINUTES BUYS, HONESTLY
+  Eighteen bundles in the tested class can PROVE that class usable (one real principle is enough to prove it).
+  They cannot PROVE it unusable — that would take far more bundles. So the result is read as: if the eighteen
+  yield zero principles, that is strong evidence to stop extracting that class; if they yield three or four, the
+  class is fine and the problem is our instrument, not the books. Both outcomes are worth 24 minutes.
+
+  WHY ONLY 24 AND WHY THESE: a larger sample was designed and then cut. Two thirds of it would have asked you to
+  confirm things the machine already measures (a book with three soft hyphens is not a knowledge problem, and we
+  can count soft hyphens). What no machine here can answer is whether a book that merely LOOKS choppy is actually
+  damaged or is simply built from captions. That question is what is left.

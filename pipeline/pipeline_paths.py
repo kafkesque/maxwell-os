@@ -567,6 +567,37 @@ S2_MAX_FAILED_RATIO=float(_CFG.get("stage2", {}).get("max_failed_ratio", 0.0))  
 S2_ROUTE_VALUES=frozenset(_CFG.get("stage2", {}).get("route_values", ["FB", "NULL"]))  # D2323/C12: S2 route gate
 
 
+# ── BUG-1471: evidence eligibility (allow-list, D-3472 spirit) — thresholds + patterns ──────────
+def _evidence_eligibility_cfg() -> dict:
+    """Read stage2.evidence_eligibility FAIL-CLOSED (absent is FATAL, never a silent fallback).
+
+    The three thresholds are measured knobs (C12/C20); a missing block would silently admit TOC furniture
+    as evidence, which is the exact defect BUG-1471 is about (C16: reading as good news).
+    """
+    block = _CFG.get("stage2", {}).get("evidence_eligibility")
+    if not isinstance(block, dict):
+        raise SystemExit(
+            "FATAL: config/pipeline_config.yaml#stage2.evidence_eligibility is not declared — "
+            "evidence eligibility has no floor and TOC furniture would be admitted as evidence (C16)"
+        )
+    return block
+
+
+S2_EVIDENCE_MIN_SENTENCES = int(_evidence_eligibility_cfg()["min_sentences"])
+S2_EVIDENCE_MAX_LEADING_ENUMERATORS = int(_evidence_eligibility_cfg()["max_leading_enumerators"])
+S2_EVIDENCE_MIN_ELIGIBLE_PASSAGES = int(_evidence_eligibility_cfg()["min_eligible_passages"])
+
+# The patterns are declared in config because a regex is a value (C12) — same discipline as contamination.cues.
+_residue_pats = _evidence_eligibility_cfg().get("residue_patterns") or []
+S2_EVIDENCE_RESIDUE_PATTERNS: tuple[re.Pattern] = tuple(
+    re.compile(p) for p in _residue_pats
+)
+S2_EVIDENCE_ENUMERATOR_PATTERN: re.Pattern = re.compile(
+    _evidence_eligibility_cfg().get("enumerator_pattern")
+    or r"(?m)(?:^|\n)\s*\d{1,4}\s*[.:]\s*\S"
+)
+
+
 def contamination_cues(path: "Path | None" = None) -> tuple[tuple[str, "re.Pattern[str]"], ...]:
     """The contamination cue list (BUG-1343), read FAIL-CLOSED — absent is FATAL, never an empty fallback.
 

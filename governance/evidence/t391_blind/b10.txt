@@ -1,0 +1,15 @@
+BUNDLE b10
+
+4 passages from 38 book(s).
+
+--- PASSAGE 1 ---
+` : Define a Pydantic model with custom data validation on the password field. : Raise a ValueError if any of the password policies are not met. This enables you to catch, handle, and protect your services from data issues that are not captured by static type checkers like mypy. Pydantic validators also allow you to validate more complex data types at runtime like emails, URLs, UUIDs, and more. will go into more detail on how to perform data validation using Pydantic.[] [] [] [] Rich Ecosystem of Plug-Ins [] [] Plug-ins are Python packages that hook into FastAPI internals and existing features. They are similar to any other Python package you install and import into your scripts, and they …
+
+--- PASSAGE 2 ---
+middleware, or even create custom responses. With the power of Pydantic or FastAPI's encoders, you can also effortlessly create your own custom serializers to adjust how datetime objects are handled. This enables you to implement features according to your preferences without having to struggle against FastAPI. Data Validation and Serialization [] [] [] [] For applications that handle large amounts of data, it is important that the data you are about to process is clean and in a known format. As the complexity of your service grows, you will want to perform data validation and serialization. In FastAPI, you can use Pydantic to automatically serialize common data types (e.g., lists, …
+
+--- PASSAGE 3 ---
+the browsers to perform the redirect. With Example 2-3 implemented, you can access the /docs page during local development whenever you visit the base URL / of the service. In production, unless your API is public, disable this redirection and hide the /docs routes by default for enhanced security. Warning If your API is publicly accessible in production, you may expose unsecured endpoints and sensitive information about your API. Therefore, it is best practice to turn off the documentation page. Instead, you can show the /docs page explicitly on selected environments only. For public APIs, you can set the root handler / to return your API version instead of redirecting to the /docs page. …
+
+--- PASSAGE 4 ---
+shows the interface for adding a custom action. You must copy and paste the OpenAPI specification for your service into the window. Then, you must add a new section called servers and populate that with your URL, as shown in the figure. !figure [Figure 3.8] Adding a new custom action After the specification is set, you can test it by clicking the Test button. This will run a test, and you'll see the results shown in the conversation window, as shown in figure 3.9. !figure [Figure 3.9] Testing the API service endpoint is correctly configured as a custom action After you're satisfied, everything is set. Refresh your browser window to reset the session, and enter something like the prompt …

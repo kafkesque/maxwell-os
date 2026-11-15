@@ -1,0 +1,15 @@
+BUNDLE b18
+
+4 passages from 2 book(s).
+
+--- PASSAGE 1 ---
+"Ah!," the program can respond eerily more empathetically with, "Eh? What did you say? Your foot is bothering you? Ah! Tell me more about your foot." Another simple modification to the logic in the code simulates actually listening to you and makes you think you're engaged in a deeper conversation: forever { \< Take apart the sentence entered by replacing any instance of "I am" with "you are," and then add the words, "Did you say . . ." followed by a question mark. \> \< Whenever someone mentions a relative like "mother" or "father" then ignore everything else and just say back, "Tell me more about your X." \> \< After the person's been typing for a while, refer back to something they …
+
+--- PASSAGE 2 ---
+Let's think of that as code being { hugged } within an infinite loop: forever { \< Take apart the sentence entered by replacing any instance of "I am" with "you are," and then add the words, "Did you say . . ." followed by a question mark. \> } What happens? If you tell the computer, "I am having a bad day," it will respond, "Did you say you are having a bad day?" Or if you say, "I am going to go to the mall," it will respond, "Did you say you are going to go to the mall?" Pretty cool, huh? We then learned to trigger based upon certain words. Consider a modification on the code hugged within the infinite loop: forever { \< Take apart the sentence entered by replacing any instance of "I am" …
+
+--- PASSAGE 3 ---
+a templated answer. Let’s think of that as code being within an infinite loop: forever { < Take apart the sentence entered by replacing any instance of “I am” with “you are,” and then add the words, “Did you say . . .” followed by a question mark. > } What happens? If you tell the computer, “I am having a bad day,” it will respond, “Did you say you are having a bad day?” Or if you say, “I am going to go to the mall,” it will respond, “Did you say you are going to go to the mall?” Pretty cool, huh? We then learned to trigger based upon certain words. Consider a modification on the code hugged within the infinite loop: forever { < Take apart the sentence entered by replacing any instance of …
+
+--- PASSAGE 4 ---
+program can respond eerily more empathetically with, “Eh? What did you say? Your foot is bothering you? Ah! Tell me more about your foot.” Another simple modification to the logic in the code simulates actually listening to you and makes you think you’re engaged in a deeper conversation: forever { < Take apart the sentence entered by replacing any instance of “I am” with “you are,” and then add the words, “Did you say . . .” followed by a question mark. > < Whenever someone mentions a relative like “mother” or “father” then ignore everything else and just say back, “Tell me more about your X.” > < After the person’s been typing for a while, refer back to something they previously said and …

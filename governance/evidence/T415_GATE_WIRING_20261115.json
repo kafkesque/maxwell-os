@@ -1,0 +1,45 @@
+{
+ "task": "T-415",
+ "run_id": "rechunk-v4-20260929",
+ "date": "2026-11-15",
+ "positive_control_n": 1000,
+ "positive_control_identical": 1000,
+ "positive_control_different": 0,
+ "dirty_n": 79,
+ "changed": [
+  "cluster_13451_s3",
+  "cluster_33203",
+  "cluster_33211",
+  "cluster_43573",
+  "cluster_43574",
+  "cluster_43589",
+  "cluster_43591"
+ ],
+ "held": [
+  "cluster_1666",
+  "cluster_26522",
+  "cluster_26560",
+  "cluster_33196",
+  "cluster_33200",
+  "cluster_33201",
+  "cluster_33216",
+  "cluster_43580",
+  "cluster_43634",
+  "cluster_43639"
+ ],
+ "contaminated_fb_clusters": [
+  "cluster_13451_s3",
+  "cluster_33200",
+  "cluster_43573",
+  "cluster_43580",
+  "cluster_43589"
+ ],
+ "covered": [
+  "cluster_13451_s3",
+  "cluster_33200",
+  "cluster_43573",
+  "cluster_43580",
+  "cluster_43589"
+ ],
+ "uncovered": []
+}

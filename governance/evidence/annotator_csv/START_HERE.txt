@@ -1,86 +1,119 @@
 START HERE — what to open, and in what order
 =============================================
 
-You said the CSVs were "just numbers". You were right. Counts cannot be read; ANSWERS can. So the main
-file is now one where you read six models' answers side by side and write your own verdict.
+UPDATED 2026-11-14 (owner fast-track rule). The review set is now **11 rows, not 40**. Two kinds of
+bundle were removed automatically because a human hour on them buys nothing, and ONE was kept on
+purpose:
+
+  DROPPED — source corrupt (all sources scrambled/two-column): 8 bundles. A scrambled text cannot
+            certify a claim, so it is excluded from the denominator, never annotated.
+  DROPPED — obvious consensus (5 or 6 of the readers found principles): 18 bundles. If five readers
+            independently found principles, they are obviously there; confirming the obvious is not a
+            good use of your time.
+  KEPT    — genuine split (readers disagreed about whether the text teaches anything): 6 bundles.
+  KEPT    — your 5 attached clusters (all readers said NOTHING): 5 bundles. These are the RECALL probe:
+            "did the pipeline invent a principle where the text teaches none?" — the opposite of a
+            consensus, so they are never auto-dropped.
+
+  ONE HONEST CORRECTION (measured 2026-11-14, added after the first filter): "consensus" here means
+  the readers agree principles EXIST. They do NOT agree WHICH ones. On the 26 consensus bundles the
+  mean pairwise overlap of their principle NAMES is 0.163 (median 0.146, max 0.327) — i.e. six expert
+  readers, same text, almost disjoint wording. So the consensus bundles were dropped because they
+  carry little decision information for a yes/no probe, NOT because the answer is known. The new
+  column principle_name_agreement shows this per row (empty = fewer than two readers named anything).
+
+  ALSO: "nothing to extract" is NOT the same as "corrupted". All 5 of your attached all-said-nothing
+  bundles are DIRTY (2) or UNMATCHED (3) — none is scrambled — while 7 of the 8 scrambled bundles DID
+  yield 5-6 principles each. Corruption and abstention are independent, so the all-said-nothing rows
+  were not excluded.
+
+Full 40 rows are preserved at BUNDLE_REVIEW_ALL40.csv if you ever want to see what was dropped and why.
 
 OPEN THIS FIRST
 ---------------
-    governance/evidence/annotator_csv/BUNDLE_REVIEW.csv
+    governance/evidence/annotator_csv/BUNDLE_REVIEW.csv     <- 11 rows to judge
 
-One row = one bundle (a group of passages from the books). The rows are SORTED, most contested
-first. Columns you care about, left to right:
+One row = one bundle (a group of passages from the books). Columns, left to right:
 
-    rank                   1 = most contested. You do not need to read all 40. Rows 1-14 are where the
-                           readers actually disagree; rows 30-40 are where everyone says the same
-                           thing and your time buys nothing.
-    cluster_id             the bundle's name (matches the .txt bundle files you can attach to a chat)
+    cluster_id             the bundle's name (matches the .txt bundle file you read)
     band / passages        how big the bundle is (2 passages ... 47 passages)
     readers_extracted      how many of the 6 answered with at least one principle
     readers_said_nothing   how many said "nothing to extract here"
-    who_said_nothing       which ones. THIS IS THE MOST IMPORTANT COLUMN TO SCAN.
-    split_decision         SPLIT = some readers found principles, others found none. That is the real
-                           disagreement. 14 of the 40 bundles are SPLIT.
-    passage_overlap        0.00-1.00: did the readers who DID answer ground their claims in the same
-                           passages? 1.00 = same sentences. 0.33 = they read different parts.
-    pipeline_queue         lane 1 = Maxwell's extractor answers this in the next ~16 h.
-                           lane 2 = not started yet (30 of your 40 bundles are here).
-    pipeline_answer_so_far Maxwell's own answer, where it already has one (1 of 40 today).
+    who_said_nothing       which ones
+    split_decision         SPLIT = some readers found principles, others found none
+    passage_overlap        0.00-1.00: did the answering readers ground claims in the same passages?
     <model>_says           the actual principles, as "name - claim", separated by ||
                            "NOTHING TO EXTRACT" means that model declined
-    YOUR_VERDICT           empty, for you
+    source_class           DIRTY / CLEAN / UNMATCHED (never corrupt — those were dropped)
+    review_decision        why this row survived the filter (genuine-split / owner-attached)
+    band_excel_safe        the band again, as a token Excel cannot turn into a date ("b3-5", not "3-5")
+    principle_name_agreement   how much the answering readers agreed on the principle NAMES (0-1)
+    YOUR_VERDICT           <-- the ONLY column you write in
 
-HOW TO FILL IT IN (about 45-60 minutes for the top 14 rows)
-----------------------------------------------------------
-   Row by row, read the passages for that bundle (they are in
-   governance/evidence/annotator_bundles_txt/bundle_NN_<cluster_id>.txt — or read the 40-row worksheet
-   governance/evidence/T383_GOLD_LABELS_20261114.md which has the text inlined), then answer ONE question:
+  ⚠ EXCEL WARNING (measured, not theoretical): if you open the FULL 40-row table in Excel, the band
+  column "3-5" is silently rewritten to "03-May" and "6-20" to "Jun-20". That is why the working file
+  now carries band_excel_safe. Edit BUNDLE_REVIEW.csv, keep it as CSV (do not "Save As" xlsx), and do
+  not sort or retype the band column.
 
-       "Which of the principles listed in this row are things the text actually teaches?"
+HOW TO FILL IT IN (about 20 minutes for 11 rows)
+------------------------------------------------
+For EACH of the 11 rows:
+  1. Open the matching text file: governance/evidence/annotator_bundles_txt/bundle_NN_<cluster_id>.txt
+     (bundle_NN is the bundle's own file number in that folder — it is NOT the row rank; match on the
+     cluster_id, which is exact). The 11 files are:
+         bundle_19_cluster_37890.txt   bundle_22_cluster_39196.txt   bundle_25_cluster_46405.txt
+         bundle_30_cluster_53189.txt   bundle_38_cluster_8892.txt    bundle_21_cluster_38898.txt
+         bundle_10_cluster_28151.txt   bundle_26_cluster_48365.txt   bundle_28_cluster_51600.txt
+         bundle_29_cluster_51958.txt   bundle_32_cluster_56857.txt
+  2. Read the passages.
+  3. Answer ONE question: "Which of the principles listed in THIS ROW are things the text actually
+     teaches?"
+  4. Write ONE line in YOUR_VERDICT — one of:
+         EVERYTHING          all the listed principles are in the text
+         NONE                the text teaches no principle (the abstainers were right)
+         ONLY: <names>       just these are real, the rest are invented or overreach
+         MISSING: <one line> a real principle nobody listed (the most valuable answer, most expensive)
+  5. Save the CSV. Each row stands alone; you may stop and resume.
 
-   Write one line in YOUR_VERDICT, one of:
-       - EVERYTHING          all the listed principles are in the text
-       - NONE                the text teaches no principle (the abstainers were right)
-       - ONLY: <names>       just these are real, the rest are invented or overreach
-       - MISSING: <one line> a real principle nobody listed (this is the most valuable answer you can
-                             give, and the most expensive to get)
+That is the whole task. You are not writing principles from scratch — you are judging whether six
+other readers' principles are really there.
 
-   That is it. You are not being asked to write principles from scratch. You are being asked to judge
-   whether six other readers' principles are really there.
+WHY THE MARKDOWN WORKSHEET IS NO LONGER THE TASK
+-------------------------------------------------
+You asked for a CSV and that is now the single place verdicts live. T383_GOLD_LABELS_20261114.md is
+kept ONLY as optional inlined passage text (so you can read a bundle without opening a separate .txt)
+and as the machine-readable input the scorer already expects. Do not treat it as a second answer
+sheet: write your verdicts in BUNDLE_REVIEW.csv.
 
 WHAT THIS BUYS YOU, AND WHAT IT DOES NOT
 ----------------------------------------
-  It buys: a verdict on the contested cases — "of the bundles the models fought over, who was right,
-           and was the pipeline's answer among the right ones". That is the decision-relevant number.
-  It does NOT buy: the base rate. If you only look at bundles where models disagree, you never measure
-           how often the pipeline is right on the quiet ones. Reading an extra 5 rows BLIND (text only,
-           no model answers, in T383_GOLD_LABELS_20261114.md) is what turns "contested-case accuracy"
-           into "accuracy". Five rows, ~12 minutes, and it is the difference between a number you can
-           defend and one you cannot.
+  It buys: a verdict on the contested + recall-probe cases — "of the bundles the models fought over,
+           who was right, and did the pipeline invent anything where there was nothing". Decision-relevant.
+  It does NOT buy: the base rate on the quiet bundles. Those were dropped as obvious. The trade is
+           deliberate: speed now, at the cost of not measuring the easy cases (D-3273).
 
 THE OTHER FILES, AND WHY THEY ARE SECONDARY
 -------------------------------------------
-    summary_by_model.csv    one row per model: how many principles, how many quotes verified against the
-                            book text, fabrication rate. This is the QUALITY table.
-    principles_all.csv      one row per principle (428 rows), with its quote and whether that quote was
-                            actually found in the book. Filter quote_status = NOT_IN_SOURCE to see the
-                            10 claims that the books do not contain.
-    agreement.csv           how often two models agree. Read mean_principle_match, NOT agreement_rate.
-    agreement_sensitivity.csv  the same agreement under 6 different settings. The SPREAD is the message:
-                            a number that moves from 15% to 88% when you change one setting is not a fact
-                            about the readers.
-    README.txt              the full column-by-column reference.
+    BUNDLE_REVIEW_ALL40.csv the full 40 before filtering (audit trail; do not annotate here)
+    summary_by_model.csv    one row per model: principles, quotes verified, fabrication rate
+    principles_all.csv      one row per principle with its quote and whether it is in the book
+    agreement.csv           how often two models agree (read mean_principle_match, not agreement_rate)
+    README.txt              the full column-by-column reference
+
+  BUNDLE_REVIEW(old).csv is RETIRED. You opened it in Excel, which rewrote its band values to
+  "03-May" / "Jun-20" and rounded decimals, so it is a damaged copy and must not be used for a
+  decision. It was moved (not deleted) to
+      archive/annotator_csv/BUNDLE_REVIEW(old).csv.retired_20261114_excel_roundtrip
+  and BUNDLE_REVIEW_ALL40.csv is the single intact full-40 audit copy.
 
 THE ONE THING TO KNOW BEFORE YOU TRUST ANY AGREEMENT %
 ------------------------------------------------------
   The same model, asked twice, agreed with itself only 35% on this task — while grounding in the same
-  passages 98% of the time. So the "agreement" numbers are measuring wording and answer-length choices,
-  not knowledge. Do not set a pipeline target from them. Trust instead:
+  passages 98% of the time. So "agreement" measures wording/length choices, not knowledge. Do not set a
+  pipeline target from it. Trust instead:
      (1) quote verification — arithmetic against the book text, no model involved;
      (2) passage overlap — did the readers read the same pages.
-  Everything else in this folder is context for those two.
 
-Regenerate everything:
-    /Users/barn/miniforge3/bin/python3 governance/evidence/export_annotator_csv_20261114.py \
-        temp/claude001.txt temp/glm001.txt temp/deepseek001.txt temp/grok001.txt temp/gpt001.txt temp/kimi001.txt
+Regenerate the 40-row table, then re-filter:
     /Users/barn/miniforge3/bin/python3 governance/evidence/build_bundle_review_20261114.py
+    /Users/barn/miniforge3/bin/python3 governance/evidence/filter_bundle_review.py --write

@@ -1,0 +1,12 @@
+BUNDLE b19
+
+3 passages from 1 book(s).
+
+--- PASSAGE 1 ---
+(P2P) payment systems in 2011 are two notable events. The events have since witnessed the Western world continue to innovate, hence creating innovations such as RegTech, digital 98 ◾ AI in Business Management lending, InsurTech, and digital wallets, among a host of other industries that constantly emerge and expand daily. 5.2.4 FinTech 3.5 The years since 2014 have seen unmatched, non-linear growth in FinTech innovation and adoption in the world’s two most populous countries, China and India. Unlike most Western nations characterized by mature, highly developed conventional banking systems, China and India have used their respective market situations to develop unprecedented innovation in …
+
+--- PASSAGE 2 ---
+was aimed more at increasing the availability of digital services to bring in financial inclusion as well as increase accessibility in urban and rural areas. During this time, Africa was at the heart of the general narrative of global FinTech, as embodied by M-Pesa as an initial mobile payment system. Although born in Kenya, it opened access to basic financial services and products such as money transfers, savings accounts, and microcredit to the previously unbanked. The platform’s success highlighted the prospects of FinTech in assisting to resolve the issue of financial exclusion in lowincome markets and thus encouraged similar innovations on the continent. One of the key drivers for …
+
+--- PASSAGE 3 ---
+regulatory pressures on traditional banks while simul- taneously opening up new market potential for smaller players. This trend was also aided by declining public trust in large financial institutions. ◾ Focus on operational efficiency: The common goal of the financial industry was reducing operational costs through the adoption of technology. The requirements and advances mentioned above created a new era for financial services and established the foundation of the FinTech ecosystem we have today. The establishment of Bitcoin in 2009, the first cryptocurrency, and the introduction of peer-to-peer (P2P) payment systems in 2011 are two notable events. The events have since witnessed the …

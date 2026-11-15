@@ -168,6 +168,30 @@ def ack_keys(policy: dict) -> set[tuple[str, str]]:
     return out
 
 
+def stale_acks(policy: dict) -> list[str]:
+    """Acknowledgements whose named file no longer hashes to the named digest - the ones that can never fire.
+
+    An acknowledgement is a claim about BYTES: certify() matches on (file, digest), so an entry whose digest has
+    been superseded by an edit is inert - it authorises nothing and, worse, answers "was this collision examined?"
+    with a record about a file that no longer exists (D-405: the reason outlived the item). Refusing it BY NAME
+    turns the silent orphan into the finding, exactly as ack_keys() refuses one with no reason (D-3034/D-3273).
+    A file that is gone reads ABSENT rather than being skipped, because an acknowledgement may not outlive its file.
+    """
+    stale: list[str] = []
+    for item in policy.get("acknowledgements") or []:
+        if not isinstance(item, dict) or not item.get("file") or not item.get("sha256_16"):
+            continue  # ack_keys() already refused this shape; refuse once, not twice
+        rel: str = str(item["file"])
+        want: str = str(item["sha256_16"])
+        try:
+            got: str = digest16((REPO / rel).read_bytes())
+        except OSError:
+            got = "ABSENT"
+        if got != want:
+            stale.append(rel)
+    return stale
+
+
 def certify(
     rel: str,
     digest: str,
@@ -380,6 +404,26 @@ def check_staged() -> int:
     budget: int = int(deep["max_tokens"])
     policy: dict = draw_policy(cfg)
     acked: set[tuple[str, str]] = ack_keys(policy)
+    stale: list[str] = stale_acks(policy)
+    if stale:
+        # The 2026-11-14 finding (33/34 on --selftest for a day): an acknowledgement was added lawfully, the file was
+        # then edited twice, and the entry became an inert record that still LOOKED like coverage. A stale entry is
+        # not a lesser version of a valid one - it is a claim about bytes nobody can stage again - so it refuses here
+        # rather than waiting for a control to notice.
+        print(
+            "FAIL R5 commit rail: "
+            + str(len(stale))
+            + " acknowledgement(s) name bytes that no longer exist "
+            + REFUSAL_MARKER
+            + " (D-405/D-3034): "
+            + ", ".join(sorted(stale))
+        )
+        print(
+            "  -> an acknowledgement is valid ONLY for the digest it names, and certify() can never match a superseded"
+            " one. Delete the entry from config/r5_review_gate.yaml#draw_policy.acknowledgements (git keeps the reason),"
+            " or re-acknowledge the CURRENT digest only if a fresh draw shows it is still contested."
+        )
+        return 1
     field: str = str(policy["budget_field"])
     draws: dict[tuple[str, str], list[dict]] = journal_draws(
         REPO / str(cfg["verdict_journal"]), reviewer
@@ -855,10 +899,33 @@ def selftest() -> int:
         {k: policy[k] for k in ("terminal", "abstention", "budget_field")},
     )
     check(
-        "every declared acknowledgement names a file, a digest and a REASON, and there is exactly the one this "
-        "rail's first live refusal produced (D-3273)",
+        "every declared acknowledgement names a file, a digest and a REASON, and the LIVE set is exactly the one "
+        "this rail's first live refusal produced (D-3273)",
         ack_keys(policy) == {("scripts/dependent_chain_fixture.py", "4183a7d487ec9cdc")},
         sorted(ack_keys(policy)),
+    )
+    check(
+        "no declared acknowledgement names bytes that have since changed - an ack for a superseded digest can never "
+        "fire and answers 'was this examined?' with a record about a file that no longer exists (D-405/D-3034)",
+        stale_acks(policy) == [],
+        stale_acks(policy),
+    )
+    check(
+        "and that reader is SEEN TO REFUSE: the same live file acknowledged at a digest it does not have reads stale "
+        "(a control never seen to fail is a comment, BUG-492)",
+        stale_acks(
+            {
+                "acknowledgements": [
+                    {
+                        "file": "scripts/dependent_chain_fixture.py",
+                        "sha256_16": "0" * 16,
+                        "reason": "negative control: the digest is deliberately wrong",
+                    }
+                ]
+            }
+        )
+        == ["scripts/dependent_chain_fixture.py"],
+        "stale by construction",
     )
     try:
         ack_keys({"acknowledgements": [{"file": "scripts/a.py", "sha256_16": "d1"}]})

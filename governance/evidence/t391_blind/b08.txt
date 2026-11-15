@@ -1,0 +1,15 @@
+BUNDLE b08
+
+4 passages from 1 book(s).
+
+--- PASSAGE 1 ---
+in the past, he jumps forward in time by 50 years and stays there for 20 days. Then, he travels back to witness the end of the battle. How many days does Alex spend in the past before he sees the end of the battle?" #3 Chain of Thought: #4 Initial Travel: Alex arrives three days before the battle starts. Time Spent Before Time Jump: Alex spends six days in the past. The battle has started and has been going on for 3 days (since he arrived 3 days early and has now spent 6 days, 3 + 3 = 6). First Time Jump: Alex jumps 50 years forward and stays for 20 days. This adds 20 days to the 6 days he's already spent in the past (6 + 20 = 26). Return to the Battle: When Alex returns, he arrives back on …
+
+--- PASSAGE 2 ---
+time before the battle ends to witness its conclusion. To see the end of the battle, he returns to the past on the last day of the battle. Final Days Spent Before the Battle Ends: Upon returning, he spends 1 more day in the past to witness the battle's end. Total Days Spent in the Past Before Seeing the End: 6 days before jumping forward in time. 1 day after returning to the past. Total: 6 + 1 = 7 days. Answer: 7 ` code-annotations-overlay-container #1 It becomes obvious where the model is making the error.\ Because we know the right answer is 27, we know the LLM is wrong, but if we didn't, we could just as easily assume that the work and reasoning were all correct. Problems like this can …
+
+--- PASSAGE 3 ---
+o1-preview model, code named Strawberry, introduced a dramatic shift in the type of LLMs becoming available for agentic systems. Strawberry was not only proclaimed to be more efficient at math, science, and general calculation tasks but also able to engage in reasoning, planning, evaluation, and feedback directly in the LLM. Consider our time travel problem from and shown again in figure 11.9. If you recall, this problem was difficult to solve using GPT-4 and other similar LLMs. However, with the application of reasoning and feedback, we were able to produce output that was occasionally correct. !figure [Figure 11.9] The time travel problem, revisited As an experiment, enter this problem …
+
+--- PASSAGE 4 ---
+job of breaking down the problem and demonstrating its answer. Listing 11.7 shows the sample output from posing the problem in listing 11.6 to the Strawberry model. Note, you may get a different answer because of the stochastic nature of the LLM. [Listing 11.7] o1-preview response to time travel problem code-area-container ` code-area To determine how many days Alex spends in the past before witnessing the end of the battle, let's reconstruct the timeline step by step: Arrival in the Past: Alex arrives 3 days before the battle begins. He spends these 3 days waiting for the battle to start. During the Battle: The battle starts, and Alex experiences the first 3 days of it. At this point, he …

@@ -1,0 +1,55 @@
+{
+  "census": {
+    "distinct_keys": 3061,
+    "path": "governance/evidence/source_quality_census.jsonl"
+  },
+  "digest": "370a9b12fecc4d2c",
+  "materially_corrupted": [
+    "STUB",
+    "SCRAMBLED"
+  ],
+  "populations": {
+    "s1_5_clusters": {
+      "all_source_corrupt": 239,
+      "all_source_corrupt_share": 0.0527,
+      "by_class": {
+        "CLEAN": 73,
+        "DIRTY": 1912,
+        "SCRAMBLED": 2552
+      },
+      "corrupted_share": 0.5625,
+      "corrupted_source": 2552,
+      "decidable_denominator": 4298,
+      "filter": {
+        "is_convergent": true
+      },
+      "id_field": "cluster_id",
+      "path": "knowledge pipeline/stage1_5_embed_cluster/corpus-pass-20261112/checkpoint.jsonl",
+      "total": 4537,
+      "usable_denominator": 1985,
+      "worst_class_corrupt_share": 0.5625,
+      "worst_class_corrupt_source": 2552
+    },
+    "s2_fbs": {
+      "all_source_corrupt": 134,
+      "all_source_corrupt_share": 0.0747,
+      "by_class": {
+        "CLEAN": 29,
+        "DIRTY": 852,
+        "SCRAMBLED": 899,
+        "UNMATCHED": 15
+      },
+      "corrupted_share": 0.5008,
+      "corrupted_source": 899,
+      "decidable_denominator": 1661,
+      "filter": {},
+      "id_field": "fb_id",
+      "path": "knowledge pipeline/stage2_extract/corpus-pass-20261112/checkpoint.jsonl",
+      "total": 1795,
+      "usable_denominator": 896,
+      "worst_class_corrupt_share": 0.5008,
+      "worst_class_corrupt_source": 899
+    }
+  },
+  "schema": "T-383 census reconciliation v1"
+}

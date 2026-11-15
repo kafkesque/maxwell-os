@@ -797,6 +797,41 @@ reasons:
 #: that is not in the vocabulary above and refuses an entry for an item that is no longer open (a stale reason is the
 #: same defect as a stale declaration, D-405).
 unrouted:
+  #: T-391 (2026-11-14): the subject is the GOLD SAMPLE - governance/evidence/annotator_csv/* and the seeded sampler.
+  #: No declared capability owns those artifacts (checked: the registry names no annotator, BUNDLE_REVIEW or
+  #: T383_GOLD_* path), so outcome() can only answer no_artifact_named and there is no route to join to. Declared
+  #: rather than papered over with an invented capability, and the real cure is named in the answer that filed it:
+  #: a gold_set capability owning the frame, the answer sheet and the scorer would route T-383, T-389 and T-391 at
+  #: once and would LOWER the debt. Until then this is the same class as the BUG-1239 declaration below.
+  T-391: route_graph_incomplete
+  #: BUG-1467 (2026-11-14): the subject is the SOURCE-QUALITY INSTRUMENT - scripts/source_quality_census.py,
+  #: scripts/reconcile_census_to_store.py, pipeline/source_quality.py and the census JSONL they read and write. Those
+  #: artifacts EXIST and are owned by NO declared capability, so outcome() answers artifact_has_no_route rather than
+  #: papering over it: the honest reading is that the source-quality measurement - which now decides what may be served
+  #: (D-3472) - has no owning capability at all. That is the real finding and it is recorded here rather than fixed by
+  #: inventing a capability mid-turn. The cure is a source_quality capability owning those four artifacts, which would
+  #: LOWER the debt. BUG-1468's paired declaration was retired when BUG-1468 RESOLVED (2026-11-14): its severity-tier
+  #: remedy landed, so only the still-open BUG-1467 half of the gap is declared here.
+  BUG-1467: route_graph_incomplete
+  #: BUG-1472 (2026-11-14): the subject is the GOLD ANSWER SHEET - governance/evidence/annotator_csv/BUNDLE_REVIEW.csv
+  #: and governance/evidence/filter_bundle_review.py. Same gap as T-391 immediately above: no declared capability owns
+  #: the annotator artifacts, so the filter that regenerates them is owned by nobody and its column contract is
+  #: enforced by nothing. Declared rather than invented; the cure is the gold_set capability.
+  BUG-1472: route_graph_incomplete
+  #: T-393 (2026-11-14): the subject is the S0 CONVERSION ADMISSION GATE - pipeline/stage0_convert.py, the receipt it
+  #: would emit, and governance/evidence/S0_CONVERSION_GATE_DESIGN_20261114.md. stage0_convert.py exists, but no
+  #: declared capability owns the conversion boundary: every declared lane starts at S0.5 or later, so outcome() can
+  #: only answer artifact_has_no_route. This is the same shape as the source-quality finding immediately above and it
+  #: is the same root cause - the two boundaries that DECIDE WHAT MAY BE EXTRACTED (conversion admission, source
+  #: quality) are the two with no owning capability, which is why both were discovered by a human reading a bundle
+  #: rather than by a rail. Declared rather than papered over; the cure is a `conversion_admission` capability owning
+  #: stage0_convert.py, the receipt schema and the validator set, which would LOWER the debt.
+  T-393: route_graph_incomplete
+  #: T-395 (2026-11-14): the subject is the T-391 SCORER, which does not exist yet - governance/evidence/t391_blind/ holds
+  #: the sample and the answer sheet, and nothing owns reading them. Declared rather than routed to a capability that
+  #: would have to invent its own receipt; the cure is the same gold_set capability that would route T-383, T-389 and
+  #: T-391 at once.
+  T-395: route_graph_incomplete
   #: BUG-1239 (2026-11-04): `MAXWELL_RUN_ID` is derived from a second-resolution stamp and EVERY stage directory
   #: is derived from it, so two pipeline runs started in one second share one eight-stage tree. Declared
   #: route_graph_incomplete rather than routed, and the reason is MEASURED, not convenient: this registry's own

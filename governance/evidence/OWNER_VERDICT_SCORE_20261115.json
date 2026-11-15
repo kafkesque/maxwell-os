@@ -1,0 +1,174 @@
+{
+  "instrument": "owner verdict vs reader claim, cluster level and principle level",
+  "sample": "11 clusters; selected as contested/unanimous review cases, NOT a random sample",
+  "no_corpus_rate_warning": "a stratified, deliberately-contested sample cannot yield a corpus share (D-3273)",
+  "clusters_reviewed": 11,
+  "clusters_with_a_real_principle": 1,
+  "claims_total": 23,
+  "claims_confirmed": 1,
+  "claim_precision": 0.0435,
+  "quotes_verified_in_source": 23,
+  "verdict_counts": {
+    "NONE": 10,
+    "ONLY GLM": 1
+  },
+  "review_decision_counts": {
+    "genuine-split": 6,
+    "owner-attached": 5
+  },
+  "per_cluster": [
+    {
+      "cluster_id": "cluster_37890",
+      "census_class": "DIRTY",
+      "owner_verdict": "NONE",
+      "review_decision": "genuine-split",
+      "split_decision": "SPLIT",
+      "claims": 3,
+      "claims_by_model": {
+        "claude": 1,
+        "glm": 1,
+        "kimi": 1
+      },
+      "quotes_verified": 3,
+      "confirmed": 0,
+      "note": "it is unusable especially the 2nd passage it either corrrputed when it was converted . The snetece doesnt make sense"
+    },
+    {
+      "cluster_id": "cluster_39196",
+      "census_class": "CLEAN",
+      "owner_verdict": "NONE",
+      "review_decision": "genuine-split",
+      "split_decision": "SPLIT",
+      "claims": 7,
+      "claims_by_model": {
+        "deepseek": 2,
+        "glm": 1,
+        "grok": 1,
+        "kimi": 3
+      },
+      "quotes_verified": 7,
+      "confirmed": 0,
+      "note": "it think it describes complex method that partly cover the proposed principles by other llms, its certainly a princople | APPROVED 2026-11-14: NONE — a definition of a formalism, not a transferable pr"
+    },
+    {
+      "cluster_id": "cluster_46405",
+      "census_class": "DIRTY",
+      "owner_verdict": "NONE",
+      "review_decision": "genuine-split",
+      "split_decision": "SPLIT",
+      "claims": 6,
+      "claims_by_model": {
+        "glm": 3,
+        "kimi": 3
+      },
+      "quotes_verified": 6,
+      "confirmed": 0,
+      "note": "this is either corrputed or bad ocer conversion or something is off in the passage"
+    },
+    {
+      "cluster_id": "cluster_53189",
+      "census_class": "DIRTY",
+      "owner_verdict": "NONE",
+      "review_decision": "genuine-split",
+      "split_decision": "SPLIT",
+      "claims": 4,
+      "claims_by_model": {
+        "deepseek": 1,
+        "glm": 1,
+        "kimi": 2
+      },
+      "quotes_verified": 4,
+      "confirmed": 0,
+      "note": ""
+    },
+    {
+      "cluster_id": "cluster_8892",
+      "census_class": "DIRTY",
+      "owner_verdict": "NONE",
+      "review_decision": "genuine-split",
+      "split_decision": "SPLIT",
+      "claims": 2,
+      "claims_by_model": {
+        "glm": 1,
+        "kimi": 1
+      },
+      "quotes_verified": 2,
+      "confirmed": 0,
+      "note": ""
+    },
+    {
+      "cluster_id": "cluster_38898",
+      "census_class": "CLEAN",
+      "owner_verdict": "ONLY GLM",
+      "review_decision": "genuine-split",
+      "split_decision": "SPLIT",
+      "claims": 1,
+      "claims_by_model": {
+        "glm": 1
+      },
+      "quotes_verified": 1,
+      "confirmed": 1,
+      "note": ""
+    },
+    {
+      "cluster_id": "cluster_28151",
+      "census_class": "DIRTY",
+      "owner_verdict": "NONE",
+      "review_decision": "owner-attached",
+      "split_decision": "unanimous",
+      "claims": 0,
+      "claims_by_model": {},
+      "quotes_verified": 0,
+      "confirmed": 0,
+      "note": ""
+    },
+    {
+      "cluster_id": "cluster_48365",
+      "census_class": "DIRTY",
+      "owner_verdict": "NONE",
+      "review_decision": "owner-attached",
+      "split_decision": "unanimous",
+      "claims": 0,
+      "claims_by_model": {},
+      "quotes_verified": 0,
+      "confirmed": 0,
+      "note": "it seesms really messy without pictures, seels like the sentence are inconsistenc and racked randomly on eachether, not sure if it s not corrputed"
+    },
+    {
+      "cluster_id": "cluster_51600",
+      "census_class": "ALL-SCRAM",
+      "owner_verdict": "NONE",
+      "review_decision": "owner-attached",
+      "split_decision": "unanimous",
+      "claims": 0,
+      "claims_by_model": {},
+      "quotes_verified": 0,
+      "confirmed": 0,
+      "note": "again bad ocr formatting conversion"
+    },
+    {
+      "cluster_id": "cluster_51958",
+      "census_class": "DIRTY",
+      "owner_verdict": "NONE",
+      "review_decision": "owner-attached",
+      "split_decision": "unanimous",
+      "claims": 0,
+      "claims_by_model": {},
+      "quotes_verified": 0,
+      "confirmed": 0,
+      "note": "it just noise"
+    },
+    {
+      "cluster_id": "cluster_56857",
+      "census_class": "CLEAN",
+      "owner_verdict": "NONE",
+      "review_decision": "owner-attached",
+      "split_decision": "unanimous",
+      "claims": 0,
+      "claims_by_model": {},
+      "quotes_verified": 0,
+      "confirmed": 0,
+      "note": ""
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+BUNDLE b01
+
+3 passages from 2 book(s).
+
+--- PASSAGE 1 ---
+and consumed. this technical innovation, the world of programmed graphics transformed from skeletal outlines to worlds of vibrant colors and textures. Computer artist David Em was a pioneer in working with this new type of graphic. Like his predecessors, he worked at research labs to gain access to the high- REPEAT end computers he needed to produce his work. At the NASA Jet Propulsion Laboratory (JPL) in Pasadena, California, he worked with computer graphics innovator Jim Blinn. Em wrote of the new software: “Blinn’s programs, which among other things could display objects with highly textured surfaces, represented a major redefinition of the field 4 David A. Ross and David of computer …
+
+--- PASSAGE 2 ---
+patterns palette. The Kid Pix software, released in 1989, built on the ideas introduced in MacPaint but added elements of play and repetition that delighted children (and, of course, many adults too). Graphic icons, ranging from a dinosaur to a strawberry, could be stamped on-screen and easily repeated. This feature Volkan, early 1980s combine Mobility Agents: This software augments Sketchbook, and it can by David Em, 1982 repetitive textures and A computational drawn lines by adding reinterpret a single Developed on the most forms to create fantas- sketchbook, new ones in relation to line into many differsophisticated computers tical landscapes. by John F. Simon Jr, the original gestures. …
+
+--- PASSAGE 3 ---
+government facilities. Obtaining access to the machines was diffi cult, and artists had to be very determined. Despite their prohibitive cost, these machines were technically primitive compared to today's computers. The Spartan quality of the early pen-plotter images attests to the visual limitations of these computers and their output devices. In contrast, the era of raster graphics, enabled by the framebuffer allowed for a different visual quality of repetition. With this technical innovation, the world of programmed graphics transformed from skeletal outlines to worlds of vibrant colors and textures. Computer artist David Em was a pioneer in working with this new type of graphic. Like …

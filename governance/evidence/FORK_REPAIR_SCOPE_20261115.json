@@ -1,0 +1,15 @@
+{
+  "run_id": "rechunk-v4-20260929",
+  "segments": 295079,
+  "gated_out_segments": 259,
+  "clusters": 12514,
+  "clusters_with_gated_member": 79,
+  "s2_rows": 8217,
+  "s2_rows_in_gated_clusters": 57,
+  "targeted_reextract_clusters": 57,
+  "gate_config": {
+    "enabled": true,
+    "fffd_max_absolute": 0,
+    "fffd_max_per_1000": 0.0
+  }
+}

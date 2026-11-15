@@ -1,8 +1,8 @@
 {
  "counts": {
-  "modules": 777,
+  "modules": 781,
   "shadowed_declared": 300,
-  "sites": 574,
+  "sites": 575,
   "undeclared": 3
  },
  "coverage": {

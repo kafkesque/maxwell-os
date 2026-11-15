@@ -1,0 +1,339 @@
+{
+  "sample": "24 bundles, stratified 18 SCRAMBLED / 6 CLEAN by design (manifest `power`)",
+  "no_pooled_rate_warning": "the strata are unequal by construction; a pooled share would invent a population ratio the sample cannot support (D-3273)",
+  "encoding_read_as": "cp1252",
+  "rows_total": 24,
+  "rows_with_a_quote": 24,
+  "per_stratum": {
+    "SCRAMBLED": {
+      "n": 18,
+      "q1_damaged": 3,
+      "q2_no_principle": 2,
+      "q3_has_principle": 14,
+      "q3_unresolved": 0,
+      "rows_with_a_quote": 18,
+      "q3_rate": 0.778,
+      "q3_rate_wilson95": [
+        0.548,
+        0.91
+      ]
+    },
+    "CLEAN": {
+      "n": 6,
+      "q1_damaged": 1,
+      "q2_no_principle": 0,
+      "q3_has_principle": 5,
+      "q3_unresolved": 1,
+      "rows_with_a_quote": 6,
+      "q3_rate": 0.833,
+      "q3_rate_wilson95": [
+        0.436,
+        0.97
+      ]
+    }
+  },
+  "invalid_or_ambiguous_rows": [
+    {
+      "bundle": "b04",
+      "stratum": "SCRAMBLED",
+      "Q1": "Y",
+      "Q2": "N",
+      "Q3": "Y",
+      "quote_words": 58,
+      "confidence": "1",
+      "category": "principle_but_damaged",
+      "status": "TWO_TICKS"
+    },
+    {
+      "bundle": "b20",
+      "stratum": "CLEAN",
+      "Q1": "Y",
+      "Q2": "N",
+      "Q3": "UNRESOLVED",
+      "quote_words": 83,
+      "confidence": "1",
+      "category": "damaged_or_too_complex",
+      "status": "INDETERMINATE_Q3"
+    }
+  ],
+  "category_counts": {
+    "damaged": 2,
+    "principle": 7,
+    "tool_instruction": 4,
+    "principle_but_damaged": 1,
+    "tips_collection": 2,
+    "process_instance": 1,
+    "example": 2,
+    "process_template": 1,
+    "tip_blocked_by_missing_figures": 1,
+    "duplicate_passage_no_principle": 1,
+    "description": 1,
+    "damaged_or_too_complex": 1
+  },
+  "rows": [
+    {
+      "bundle": "b01",
+      "stratum": "SCRAMBLED",
+      "Q1": "Y",
+      "Q2": "N",
+      "Q3": "N",
+      "quote_words": 39,
+      "confidence": "1",
+      "category": "damaged",
+      "status": "valid"
+    },
+    {
+      "bundle": "b02",
+      "stratum": "SCRAMBLED",
+      "Q1": "N",
+      "Q2": "N",
+      "Q3": "Y",
+      "quote_words": 114,
+      "confidence": "2",
+      "category": "principle",
+      "status": "valid"
+    },
+    {
+      "bundle": "b03",
+      "stratum": "SCRAMBLED",
+      "Q1": "N",
+      "Q2": "N",
+      "Q3": "Y",
+      "quote_words": 39,
+      "confidence": "3",
+      "category": "tool_instruction",
+      "status": "valid"
+    },
+    {
+      "bundle": "b04",
+      "stratum": "SCRAMBLED",
+      "Q1": "Y",
+      "Q2": "N",
+      "Q3": "Y",
+      "quote_words": 58,
+      "confidence": "1",
+      "category": "principle_but_damaged",
+      "status": "TWO_TICKS"
+    },
+    {
+      "bundle": "b05",
+      "stratum": "SCRAMBLED",
+      "Q1": "N",
+      "Q2": "N",
+      "Q3": "Y",
+      "quote_words": 99,
+      "confidence": "3",
+      "category": "tips_collection",
+      "status": "valid"
+    },
+    {
+      "bundle": "b06",
+      "stratum": "SCRAMBLED",
+      "Q1": "N",
+      "Q2": "N",
+      "Q3": "Y",
+      "quote_words": 41,
+      "confidence": "1",
+      "category": "process_instance",
+      "status": "valid"
+    },
+    {
+      "bundle": "b07",
+      "stratum": "SCRAMBLED",
+      "Q1": "N",
+      "Q2": "N",
+      "Q3": "Y",
+      "quote_words": 56,
+      "confidence": "3",
+      "category": "principle",
+      "status": "valid"
+    },
+    {
+      "bundle": "b08",
+      "stratum": "SCRAMBLED",
+      "Q1": "N",
+      "Q2": "N",
+      "Q3": "Y",
+      "quote_words": 58,
+      "confidence": "1",
+      "category": "example",
+      "status": "valid"
+    },
+    {
+      "bundle": "b09",
+      "stratum": "SCRAMBLED",
+      "Q1": "N",
+      "Q2": "N",
+      "Q3": "Y",
+      "quote_words": 80,
+      "confidence": "3",
+      "category": "tool_instruction",
+      "status": "valid"
+    },
+    {
+      "bundle": "b10",
+      "stratum": "SCRAMBLED",
+      "Q1": "N",
+      "Q2": "N",
+      "Q3": "Y",
+      "quote_words": 66,
+      "confidence": "3",
+      "category": "tool_instruction",
+      "status": "valid"
+    },
+    {
+      "bundle": "b11",
+      "stratum": "SCRAMBLED",
+      "Q1": "N",
+      "Q2": "N",
+      "Q3": "Y",
+      "quote_words": 52,
+      "confidence": "3",
+      "category": "process_template",
+      "status": "valid"
+    },
+    {
+      "bundle": "b12",
+      "stratum": "SCRAMBLED",
+      "Q1": "N",
+      "Q2": "N",
+      "Q3": "Y",
+      "quote_words": 72,
+      "confidence": "2",
+      "category": "principle",
+      "status": "valid"
+    },
+    {
+      "bundle": "b13",
+      "stratum": "SCRAMBLED",
+      "Q1": "N",
+      "Q2": "N",
+      "Q3": "Y",
+      "quote_words": 97,
+      "confidence": "2",
+      "category": "principle",
+      "status": "valid"
+    },
+    {
+      "bundle": "b14",
+      "stratum": "SCRAMBLED",
+      "Q1": "N",
+      "Q2": "Y",
+      "Q3": "N",
+      "quote_words": 57,
+      "confidence": "2",
+      "category": "tip_blocked_by_missing_figures",
+      "status": "valid"
+    },
+    {
+      "bundle": "b15",
+      "stratum": "SCRAMBLED",
+      "Q1": "N",
+      "Q2": "N",
+      "Q3": "Y",
+      "quote_words": 91,
+      "confidence": "3",
+      "category": "tips_collection",
+      "status": "valid"
+    },
+    {
+      "bundle": "b16",
+      "stratum": "SCRAMBLED",
+      "Q1": "Y",
+      "Q2": "N",
+      "Q3": "N",
+      "quote_words": 55,
+      "confidence": "3",
+      "category": "damaged",
+      "status": "valid"
+    },
+    {
+      "bundle": "b17",
+      "stratum": "SCRAMBLED",
+      "Q1": "N",
+      "Q2": "Y",
+      "Q3": "N",
+      "quote_words": 107,
+      "confidence": "2",
+      "category": "duplicate_passage_no_principle",
+      "status": "valid"
+    },
+    {
+      "bundle": "b18",
+      "stratum": "SCRAMBLED",
+      "Q1": "N",
+      "Q2": "N",
+      "Q3": "Y",
+      "quote_words": 24,
+      "confidence": "1",
+      "category": "example",
+      "status": "valid"
+    },
+    {
+      "bundle": "b19",
+      "stratum": "CLEAN",
+      "Q1": "N",
+      "Q2": "N",
+      "Q3": "Y",
+      "quote_words": 60,
+      "confidence": "2",
+      "category": "description",
+      "status": "valid"
+    },
+    {
+      "bundle": "b20",
+      "stratum": "CLEAN",
+      "Q1": "Y",
+      "Q2": "N",
+      "Q3": "UNRESOLVED",
+      "quote_words": 83,
+      "confidence": "1",
+      "category": "damaged_or_too_complex",
+      "status": "INDETERMINATE_Q3"
+    },
+    {
+      "bundle": "b21",
+      "stratum": "CLEAN",
+      "Q1": "N",
+      "Q2": "N",
+      "Q3": "Y",
+      "quote_words": 96,
+      "confidence": "1",
+      "category": "principle",
+      "status": "valid"
+    },
+    {
+      "bundle": "b22",
+      "stratum": "CLEAN",
+      "Q1": "N",
+      "Q2": "N",
+      "Q3": "Y",
+      "quote_words": 131,
+      "confidence": "1",
+      "category": "tool_instruction",
+      "status": "valid"
+    },
+    {
+      "bundle": "b23",
+      "stratum": "CLEAN",
+      "Q1": "N",
+      "Q2": "N",
+      "Q3": "Y",
+      "quote_words": 94,
+      "confidence": "2",
+      "category": "principle",
+      "status": "valid"
+    },
+    {
+      "bundle": "b24",
+      "stratum": "CLEAN",
+      "Q1": "N",
+      "Q2": "N",
+      "Q3": "Y",
+      "quote_words": 60,
+      "confidence": "2",
+      "category": "principle",
+      "status": "valid"
+    }
+  ]
+}

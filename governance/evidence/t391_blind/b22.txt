@@ -1,0 +1,12 @@
+BUNDLE b22
+
+3 passages from 1 book(s).
+
+--- PASSAGE 1 ---
+seek(0) not set the current_line to 0? First, the seek() function is dealing in bytes, not lines. So that's going to the 0 byte (first byte) in the file. Second, current_line is just a variable and has no real connection to the file at all. We are manually incrementing it. What is +=? You know how in English I can rewrite "it is" to be "it's"? Or I can rewrite "you are" to "you're"? That's called a contraction, and this is kind of like a contraction for the two operations = and +. That means x = x + y is the same as x += y. How does readline() know where each line is? Inside readline() is code that scans each byte of the file until it finds a \n character, then stops reading the file to …
+
+--- PASSAGE 2 ---
+print_a_line(line_count, f): print line_count, f.readline() current_file = open(input_file) print "First let's print the whole file:\n" print_all(current_file) print "Now let's rewind, kind of like a tape." rewind(current_file) print "Let's print three lines:" current_line = 1 print_a_line(current_line, current_file) current_line = current_line + 1 print_a_line(current_line, current_file) current_line = current_line + 1 print_a_line(current_line, current_file) Pay close attention to how we pass in the current line number each time we run print_a_line. What You Should See $ python ex20.py test.txt First let's print the whole file: 2:14:51 PM] Exercise 20: Functions And Files This is line 1 …
+
+--- PASSAGE 3 ---
+check its def to make sure that you are giving it the right arguments. 4. Research online what the seek function for file does. Try pydoc file and see if you can figure it out from there. 5. Research the shorthand notation += and rewrite the script to use that. Common Student Questions What is f in the print_all and other functions? The f is a variable just like you had in other functions in Exercise 18, except this time it's a file. A file in Python is kind of like an old tape drive on a mainframe, or maybe a DVD player. It has a "read head", and you can "seek" the this read head around the file to positions, then work with it there. Each time you do f.seek(0) you're moving to the start of …

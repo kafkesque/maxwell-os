@@ -1,0 +1,25 @@
+{
+  "at": "2026-11-14T21:02:02Z",
+  "run_id": "corpus-pass-20261112",
+  "lane": "1_convergent",
+  "event": "STOPPED_BY_OPERATOR_AND_ASSISTANT",
+  "how": "SIGKILL supervisor 47497 first (it respawns the child), then child 47498, then wrapper 47495",
+  "why": "BUG-1469 livelock: 18 min zero progress, engine at 81% CPU on an unread generation",
+  "checkpoint_lines": 2064,
+  "lines_parse_ok": 2064,
+  "lines_bad": 0,
+  "distinct_fb_id": 2059,
+  "duplicate_fb_id_rows": 5,
+  "gate_partition": {
+    "input": 2064,
+    "kept": 1918,
+    "held": 146,
+    "digest": "6c5cd8f246fdf439"
+  },
+  "kept_by_state": {
+    "SERVABLE": 993,
+    "MIXED_SOURCE": 910,
+    "UNRESOLVED": 15
+  },
+  "decision": "D-3474"
+}

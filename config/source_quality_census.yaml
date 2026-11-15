@@ -1,0 +1,244 @@
+# source_quality_census.yaml — deterministic, READ-ONLY source-quality classifier (T-383 source-quality measurement).
+# Every threshold below is a MEASURED value from the 2026-11-14 source probe, not a magic number (C12 / C20).
+# The census loads NO model (BUG-1181), costs $0 (C1), and writes one report artifact.
+
+source_library:
+  root: "knowledge pipeline/books"   # owner source library root (C12; D-3034: no mirrored paths)
+  text_ext: [".md"]
+  sibling_exts: [".epub", ".pdf"]    # used only to confirm a stub has real source behind it
+
+stub:                                # layer N — conversion failure → near-empty .md
+  max_text_bytes: 1000               # a .md at or below this is a stub (measured: 172-243 B stubs)
+  sibling_min_bytes: 1000000         # and a sibling at least this large proves content loss, not a short book
+
+soft_hyphen:                         # layer F — U+00AD word-splits
+  codepoint: "\u00ad"
+  per_1000_chars: 1.0                # flag if soft hyphens per 1000 chars >= this
+
+replacement_char:                    # layer G — U+FFFD character loss
+  codepoint: "\ufffd"
+
+join_patterns:                       # layer L — whitespace-loss word-joins (space eaten between words)
+  - "ofthe"
+  - "andthe"
+  - "inthe"
+  - "tothe"
+  - "oftheir"
+  - "ofthem"
+
+page_number_glue:                    # layer K — page-number prefix glued to the first word of a page
+  regex: '^\s*[0-9]{1,3}[a-z]'
+
+markup_line_patterns:                # layer O — pandoc/HTML structural leakage left in converted EPUBs
+  - '^\s*:{3,}'                      # pandoc fenced-div marker ::: / :::: / ::: {.style ...}
+  - '^\s*\[\]\(#.*\)\s*$'            # [](#anchor) empty anchor
+  - '^\s*!\[.*\]\(.*\)\s*$'          # ![](image) image reference
+  - '^\s*\{#.*\}\s*$'                # {#attribute} span anchor
+  - '^\s*\[!\[.*'                    # [![cover ...]...] linked image
+
+two_column_suspect:                  # layer D — two-column interleaving, SUSPECT only (see script docstring)
+  max_fragment_chars: 40             # a non-blank line shorter than this is a "column fragment"
+  min_fragment_share: 0.35           # flag SUSPECT-SCRAMBLED if >= this share of non-blank lines are fragments
+
+severity:                            # BUG-1468 — the DIRTY axis is a MAGNITUDE, not a boolean
+  minor_max_hits: 10                 # <= this many NON-LOSSY artifact hits => CLEAN_MINOR, not DIRTY
+                                     #   (measured 2026-11-14: 137 of 569 DIRTY books are condemned by <=10 hits in
+                                     #   the whole book — those are cosmetic, not dirt). LOSSY (U+FFFD present or a
+                                     #   strict-read failure) is always DIRTY_LOSSY regardless of hit count.
+                                     #   Tiers on the DIRTY/CLEAN axis: CLEAN (0 hits) / CLEAN_MINOR (<= minor_max_hits,
+                                     #   non-lossy) / DIRTY (> minor_max_hits, non-lossy) / DIRTY_LOSSY (lossy).
+                                     #   STUB and SCRAMBLED are acquisition axes, not dirtiness — severity is undefined
+                                     #   on them and the census reports the class itself.
+
+# ── Census → artifact reconciliation (T-383 gate) ─────────────────────────────────────
+# The census scores a book by its .md basename; a downstream artifact (S1.5 cluster, S2 FB,
+# S6 row) records source_books names that may carry archive/piracy suffixes or a leading
+# ordinal. To join census class onto an artifact WITHOUT a false "unmatched", both sides are
+# folded through the same declared normalization (C12: every rule is a named pattern here,
+# never a literal in the script). Worst-class precedence: STUB > SCRAMBLED > DIRTY > CLEAN.
+reconcile:
+  class_order: ["STUB", "SCRAMBLED", "DIRTY", "CLEAN"]   # worst class wins when a cluster mixes sources
+  # The T-383 gate's exclusion set: a row drawn from one of these is CORRUPTED-SOURCE and leaves
+  # the annotation denominator. DIRTY is repairable-at-chunk-time; STUB/SCRAMBLED are acquisition
+  # defects where the source never coherently said what it appears to say (C12: policy, not literal).
+  materially_corrupted: ["STUB", "SCRAMBLED"]
+  book_key_strip:                                        # applied in order (replace with ""), to a .md basename
+    - '(?i)\.(md|pdf|epub|azw3|mobi|djvu)$'              # container extension. MEASURED 2026-11-14: without
+                                                          # the container extensions the store's own source_books
+                                                          # values ("saul bass.pdf") could not fold onto the census
+                                                          # key ("saul bass.md"), so 226 of 230 distinct unresolved
+                                                          # names resolved the moment the extension was stripped.
+                                                          # This is a JOIN fix, not a quality judgement: it moves
+                                                          # rows out of UNRESOLVED and into their real class.
+    - '(?i)\s*\((?:z-library|1lib|z-lib)[^)]*\)'          # z-library.sk / 1lib.sk / z-lib.sk tails
+    - '(?i)\s*[-–—]+\s*(?:Anna.?s Archive|libgen[^)]*)$'
+    - '\s*\[[^\]]*\]\s*$'                                # trailing [Author_Junk] metadata brackets
+    - '^\s*\d+[-_]\s*'                                   # leading "1-Rosa-" ordinal prefix
+  book_key_collapse_ws: ' '                              # final step: collapse runs of whitespace to this
+  populations:                                          # each artifact whose rows must be stamped
+    - name: s1_5_clusters
+      path: "knowledge pipeline/stage1_5_embed_cluster/corpus-pass-20261112/checkpoint.jsonl"
+      id_field: cluster_id
+      books_field: source_books
+      filter: {is_convergent: true}                      # lane-1 target population
+    - name: s2_fbs
+      path: "knowledge pipeline/stage2_extract/corpus-pass-20261112/checkpoint.jsonl"
+      id_field: fb_id
+      books_field: source_books
+      filter: {}
+  report:
+    path: "governance/evidence/T383_CENSUS_RECONCILE_20261114.json"
+
+  # ── Gold-set manual-review filter (T-383) ───────────────────────────────────────────
+  # The owner's fast-track rule: a bundle needs a HUMAN verdict only when the frontier readers
+  # genuinely disagree AND its source is not corrupt. Two automatic drops, one automatic keep:
+  #   * DROP if the source is materially corrupted (a scrambled text cannot certify a claim).
+  #   * DROP if >= agreement_min_readers of the readers extracted principles (they obviously exist;
+  #     the consensus IS a provisional answer key, so no human hour is spent confirming the obvious).
+  #   * KEEP everything else (genuine split), plus any cluster named in force_include.
+  # "all readers said NOTHING" (extracted=0) is KEPT on purpose: it is the recall probe (did the
+  # pipeline invent a principle where the text teaches none?), which is the opposite of a consensus.
+  gold_review:
+    agreement_min_readers: 5          # 5 of 6 (or 6/6) extracting => obvious => drop from human review
+    nothing_to_extract_label: "NOTHING TO EXTRACT"
+    force_include:                    # the owner's attached clusters (all-readers-said-nothing, rows 36-40)
+      - cluster_28151
+      - cluster_48365
+      - cluster_51600
+      - cluster_51958
+      - cluster_56857
+    # INPUT of the filter = the full 40-row table. Reading the already-filtered output is not
+    # idempotent and silently shrinks the population on a second --write.
+    source_csv: "governance/evidence/annotator_csv/BUNDLE_REVIEW_ALL40.csv"
+    principles_csv: "governance/evidence/annotator_csv/principles_all.csv"
+    output: "governance/evidence/annotator_csv/BUNDLE_REVIEW.csv"
+    backup_all40: "governance/evidence/annotator_csv/BUNDLE_REVIEW_ALL40.csv"
+    # Excel date-coercion guard. MEASURED on BUNDLE_REVIEW(old).csv (the owner's Excel round-trip,
+    # 2026-11-14): the band values "3-5" and "6-20" came back as "03-May" and "Jun-20". The band is
+    # the sampling-stratum key, so that coercion destroys the stratum silently. The emitted token
+    # must not be parseable as a date, hence the leading letter.
+    excel_safe_band:
+      "2": "b2"
+      "3-5": "b3-5"
+      "6-20": "b6-20"
+      "21+": "b21+"
+    # Principle-NAME agreement among the readers that extracted: mean pairwise Jaccard over
+    # distinctive name tokens. MEASURED 2026-11-14: 0.010-0.167 on the unanimous-extraction
+    # bundles, so reader consensus is about EXISTENCE, never about principle IDENTITY. Recorded as
+    # evidence, NOT a drop gate: a low value is the normal case (gating on it drops nothing) and a
+    # high value means the instrument agrees with itself (gating on it drops the informative rows).
+    name_agreement:
+      enabled: true
+      min_token_len: 3
+      stopwords: [the, a, an, of, to, and, or, in, on, for, is, are, be, by, with, as, at, from,
+                  that, this, it, its, their, your, you, we, they, can, not, no, more, than, when,
+                  which, who, into, then, there, these, one, two, all, any, only, also, must,
+                  should, does, use, uses, used, make, makes, made, may, most, some, such, same,
+                  other, first, second, both, each, very, his, her, him, she, has, have, had]
+    # Retired duplicate of the full-40 table. The owner round-tripped it through Excel, which
+    # rewrote band values and decimal places, so it is not a decision input (D-2630: moved, never
+    # deleted).
+    retired_copies:
+      - "governance/evidence/annotator_csv/BUNDLE_REVIEW(old).csv"
+
+# ─────────────────────────────────────────────────────────────────────────────────────────────
+# BUG-1465 remedy 1 + 2 — the S4 intake gate.
+#
+# WHY: the S5 evidence gate detects artifact CHARACTERS (CSS selectors, {=html}, calibre markers)
+# and is structurally blind to ORDER defects — two-column scrambled prose is clean ASCII in the
+# wrong order. Measured 2026-11-14: 286 of 286 SCRAMBLED-source FBs passed S5 untouched, and 1,359
+# of 7,649 committed rows (17.8%) are ALL-source corrupt, 758 of them live-retrievable as trusted
+# knowledge. So the decision cannot be made at S5 from the FB text; it has to be made at S4 from the
+# measured quality of the SOURCE FILES the FB came from.
+#
+# WHAT IT MAY CLAIM (D-3273): this gate classifies the SOURCE, not the principle. "HELD" means the
+# sources cannot certify the claim, which is not the same as "the claim is false". Held rows are
+# written to a sidecar, never deleted (D-2630), so the measurement survives and a later re-extraction
+# can reconcile against them.
+#
+# The gate reads the SAME normalization + class vocabulary as the reconcile block above (one
+# declaration, no duplicated strip patterns — a second copy would drift).
+#: T-391 (2026-11-14): the BLIND three-way sample that decides whether DIRTY and SCRAMBLED books may be
+#: extracted at all. THE STRATUM IS THE CENSUS CLASS, NOT fragment_share - a first build banded bundles by
+#: fragment_share and produced 7 bundles instead of 30, because fragment_share is a BOOK-level property that
+#: vanishes once S1 chunks prose into ~1500-char segments (measured: every one of 400 candidates scored L1).
+#: That is D-3471's point arriving as arithmetic rather than as an argument. So the stratum is the class the
+#: machine already assigns, and fragment_share is recorded per bundle as a COVARIATE for the analysis, never
+#: as the selection rule. The annotator still sees neither: class and covariate live in the manifest only.
+t391:
+  seed: 391
+  n_bundles: 24
+  candidate_pool: 600
+  max_passages: 4
+  min_segments: 3
+  max_passage_chars: 700
+  #: REALLOCATED 2026-11-14 (D-3479). The DIRTY stratum was DROPPED because it is decidable by MEASUREMENT
+  #: and needs no human minute: of the 569 DIRTY books, 95.8% are dirty for a NON-LOSSY reason (markup 56.9%,
+  #: word-joins 23.2%, page glue 12.5%, soft hyphen 3.2%), and only 24 books (4.2%) actually lost characters to
+  #: U+FFFD. So DIRTY is a REPAIR class, not a corruption class (D-3478). SCRAMBLED is the one class the
+  #: machine cannot decide: its flag is fragment_share >= 0.35, which is equally true of a broken two-column
+  #: scan and of a design monograph built from captions. CLEAN stays as the control that proves the instrument
+  #: works. UNMATCHED books are excluded from selection because they have no class to stratify on.
+  allocation:
+    CLEAN: 6
+    SCRAMBLED: 18
+  out_dir: governance/evidence/t391_blind
+  answer_sheet: governance/evidence/t391_blind/T391_ANSWER_SHEET.csv
+  manifest: governance/evidence/t391_blind/T391_MANIFEST.json
+  start_here: governance/evidence/t391_blind/START_HERE.txt
+  #: a bundle text may never contain one of these: the annotator must not see a class, a band or a verdict
+  forbidden_tokens: [CLEAN, DIRTY, SCRAMBLED, STUB, SERVABLE, MIXED_SOURCE, HELD_ALL_CORRUPT, UNVERIFIED]
+
+gate:
+  enabled: true
+  action: hold                  # hold = exclude from S4 and downstream; stamp_only = annotate, keep going
+  on_missing_census: fail       # fail (C16: never silently serve uncertified rows) | stamp_unknown
+  field: source_quality         # NEW field. NEVER overloads classification_status, which means
+                                # CLASSIFICATION trust (CLEAN/FALLBACK/FAILED) — a different question.
+  basis_field: source_quality_basis
+  # ── axis: severity, not class (T-397 / BUG-1483) ─────────────────────────────────────
+  # The census carries two ORTHOGONAL axes. `class` says which rule fired; `severity` says how much
+  # damage the firing represents. The gate must read SEVERITY: a DIRTY_LOSSY book has class DIRTY, so
+  # a class-only gate cannot tell "characters were irreplaceably destroyed" from "there are 11 markup
+  # lines". Measured 2026-11-15: 259 S1.5 clusters are SERVABLE today whose source-severity profile is
+  # exactly (DIRTY_LOSSY,) — 100% destroyed-character text, live as trusted knowledge.
+  # NOTE this is deliberately NOT reconcile.materially_corrupted, which answers a different question
+  # ("may this row enter the annotation denominator", where DIRTY is repairable at chunk time).
+  severity_rule:
+    certifying:    [CLEAN, CLEAN_MINOR]              # characters intact; artifacts cosmetic (<= 10 hits)
+    uncertifiable: [STUB, SCRAMBLED, DIRTY_LOSSY]    # no content / unknown reading order / destroyed chars
+    # DIRTY (non-lossy, > 10 hits) is in neither list on purpose: characters are intact so it may SERVE,
+    # but its artifacts are measurable so it may never be the source that CERTIFIES a claim.
+  #: CERTIFICATION IS UNANIMOUS, SERVICE IS EXISTENTIAL (T-397).
+  #: A claim is warranted by the passages that support it. The checkpoint does not record WHICH source
+  #: each evidence passage came from: evidence_passages are bare strings, and len(source_segments) !=
+  #: len(evidence_passages) in 1,387 of 2,064 rows (67.2%, measured 2026-11-15), so the join is not
+  #: recoverable at all. "One certifying source certifies the bundle" is therefore an OVER-CLAIM: it
+  #: launders a destroyed-source claim whenever any co-source is clean. Measured 2026-11-15: 1,100 of
+  #: 2,064 S2 FBs (53%) were certified only by a co-source, 611 of them while carrying an
+  #: uncertifiable source. Every one of the 2,064 rows lists more than one distinct source book, so
+  #: this is the normal case, not an edge case. Until per-passage provenance exists (T-407),
+  #: certification requires EVERY resolved source to be certifying. The row is still SERVED — it
+  #: merely stops claiming to be certified, which is D-3273's distinction.
+  values:
+    certified: SERVABLE_CERTIFIED   # served AND certifying: every resolved source is certifying
+    labelled: SERVABLE_LABELLED     # served, NOT certifying: >=1 resolved source cannot certify
+    held: HELD_ALL_CORRUPT          # excluded: EVERY resolved source is uncertifiable
+    unresolved: UNRESOLVED          # served, not certifying: no source resolved to the census.
+                                    # D-2957 — absent is not zero, so an unmatched source is NOT
+                                    # evidence of corruption
+  legacy_values: [SERVABLE, MIXED_SOURCE]   # no longer produced. Historical artifacts only. Read as
+                                    # "served, never certifying" — NEVER as a certification.
+  #: Collision resolution. The census keys on the FOLDED basename, so the same book present in two
+  #: DOMAIN folders folds to one key. Measured 2026-11-15: 1,531 records -> 1,530 keys, and the single
+  #: collision disagreed (CLEAN vs CLEAN_MINOR). Last-write-wins would have made the verdict depend on
+  #: file ORDER, which is an unreproducible measurement. Highest rank wins (conservative, deterministic).
+  #: Rank order = least serviceable last: a STUB outranks a CLEAN copy of the same title.
+  severity_rank: {CLEAN: 0, CLEAN_MINOR: 1, DIRTY: 2, DIRTY_LOSSY: 3, SCRAMBLED: 4, STUB: 5}
+  hold_output: "knowledge pipeline/stage4_merge/{run_id}/held_source_quality.jsonl"
+  receipt: "governance/evidence/BUG1465_GATE_RECEIPT_{run_id}.json"
+  receipt_digest_chars: 16
+
+report:
+  path: "governance/evidence/source_quality_census.jsonl"
+  # written crash-safe (tempfile -> fsync -> os.replace, C6); READ-ONLY with --digest / --sample

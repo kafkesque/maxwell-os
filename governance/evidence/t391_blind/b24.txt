@@ -1,0 +1,15 @@
+BUNDLE b24
+
+4 passages from 1 book(s).
+
+--- PASSAGE 1 ---
+311 228. Csíkszentmihályi, Beyond Boredom and Anxiety, 38. 229. Dewey, Art as Experience, 150. 230. Goffman, Frame Analysis, 219. Mark B. N. Hansen reminds us that a simultaneity of object awareness and consciousness of one’s own perception is already described in Husserl’s theory of double intentionality. Hansen, New Philosophy, 252. 231. Seel, Aesthetics of Appearing, 82. Lev Manovich, who observes the competing forces of (immersive) representation and (interactive) control in interfaces, argues that these band together like cinematic shots and counter-shots as a kind of “suturing mechanism” and in the ideal case merge perfectly in a constant oscillation between perception and action to …
+
+--- PASSAGE 2 ---
+Roberto Simanowski compares works that use irony to challenge concepts of interactivity with Debord’s concept of détournement. Simanowski, “Event and Meaning. Reading Interactive Installations in the Light of Art History,” in Beyond the Screen: Transformations of Literary Structures, Interfaces and Genres, ed. Jörgen Schäfer and Peter Gendolla (transcript, 2009), 141f. 222. In another form of self-referentiality, different types of multimodal reflexivity are manifested in relationships between sound and image. Multimodal works provide an opportunity for mutual commentary and reflection between the visual and the auditory (and occasionally the gestural) in the process of interaction. Such …
+
+--- PASSAGE 3 ---
+prematurely celebrated as an instrument of critical thought.”71 Simanowski believes this is based on two misunderstandings: the supposed openness of the text and the apparent death of the author. In hypertext theory, too, belief in the openness of the text is usually based on the model of the blank space. Simanowski argues that the blank space is meant to stimulate the imaginative power of the reader, whereas the openness of hypertext offers freedom only in choosing the order of text units. He distinguishes between combinatorial and connotative freedom, adding that combinatorial activity is unfortunately detrimental to connotative interpretation because the hypertext constructs a “hierarchy …
+
+--- PASSAGE 4 ---
+and between opacity and interaction, as well as his ideal of perfect overlapping, do not entirely do justice to the complexity of artistic projects, the motif of ambivalence is still evident here, which is also crucial to the aesthetic experience of interactive art. Manovich, The Language of New Media, 208–209. 232. By contrast, Roberto Simanowski sees a “double coding” or “dual readership,” assuming that a transition from immersion to successive reflection is necessary, but arguing that many recipients are either unwilling or unable to take this step. Simanowski, Digitale Medien, 47. “This also means that interactive installations potentially commit themselves to an aesthetics of spectacle …

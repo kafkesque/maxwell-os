@@ -1,0 +1,15 @@
+BUNDLE b14
+
+4 passages from 1 book(s).
+
+--- PASSAGE 1 ---
+shortcode (running), I would get the male emoji. But if I wanted the female emoji, there seemed to be no way of doing it. After a bit of Googling, I found that I could get the female emoji by typing (running)+♀. Then the question became, how do you type ♀? It depends on the operating system, but for example, on Windows you have to hold Alt and type 12 on the numeric keypad. On Linux you have to press Left Ctrl-Shift-U and then type the Unicode for the symbol, which is 2640. That's a lot of work to get a female emoji, not to mention that the implicit declaration of a female emoji is a male one that gets modified to make it female with the addition of ♀. This is not inclusive programming. But …
+
+--- PASSAGE 2 ---
+or worse, discriminating against another by offering discounts to people of one race but not another. Over time, continually targeting like this could result in a customer base that is skewed against the demographics of society, ultimately painting your company into a corner of primarily serving one segment of society. Here's another example---and this one really happened to me! Back in , I used a few emoji to demonstrate the concept of machine learning for activity detection (see Figure 20-2 ). Figure 20-2. Emoji to demonstrate machine learning There's a story behind these that started several years ago. I was fortunate enough to visit Tokyo, and at the time I was beginning to learn how to …
+
+--- PASSAGE 3 ---
+example, in the original iPhone OS (2.2), the running emoji (renamed "Person Running") looked like this: ![Inline] . As graphics improved further and screen pixel densities increased, the emoji continued to evolve, and by iOS 13.3 it looked like Figure 20-4 . Figure 20-4. Person Running emoji from iOS 13.3 When it comes to engineering, as well as improving the graphics, it's important to maintain backward compatibility---so if earlier versions of your software used the shortcode (running) to indicate a stick man running, later versions with richer graphics can give you a graphic like this one, which is now very clearly a man running. Consider what this would look like in pseudocode: ` if …
+
+--- PASSAGE 4 ---
+easy to remember---if you want a female runner you use a female Venus symbol. But life isn't just from a coding perspective, as this example shows. Engineering like this led to a runtime environment that adds excess friction to the use cases of a significant portion of the [population] . The technical debt incurred from the beginning, when gender equality wasn't considered when creating emoji, still lingers to this day in workarounds like this. Check the Woman Running page on Emojipedia, and you'll see that this emoji is defined as a zero-width joiner (ZWJ) sequence that combines Person Running, a ZWJ, and a Venus symbol. The only way to try to give end users the proper experience of having …

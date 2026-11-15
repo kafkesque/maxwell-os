@@ -4,9 +4,14 @@
 
 AI agents are everywhere — but they're ungrounded. They hallucinate. They can't cite sources. They don't know what actually works in practice.
 
-Maxwell OS exists to solve this: **a sovereign system that extracts convergent, verified knowledge from the world's best books, tests every principle against reality through real execution, and renders that knowledge as executable skills that cite their sources.**
+Maxwell OS exists to solve this: **a sovereign system that extracts convergent, verified knowledge from the world's best books, tests every principle against reality through real execution, and renders that knowledge as executable skills that cite their sources — and that, once built, acts as an advisory role and as the guardrail for orchestration, the software factory, and decision-making.**
 
 Your AI shouldn't guess. It should know. And you should own the system that knows.
+
+## THE TWO ROLES MAXWELL OS PLAYS (Ratified 2026-11-15, D-3499)
+
+1. **Advisory role.** Maxwell does not act autonomously. It surfaces grounded, cited, reliability-scored knowledge as *advice the owner decides to act on*. Every principle, process template, process instance, tool instruction and growth edge carries its source and its execution track record, so the advice is checkable, never asserted.
+2. **Guardrail for orchestration, the software factory, and decision-making.** The same grounded knowledge is the *constraint layer* on the agentic systems that do act: orchestration plans are checked against convergent principles, the software factory's steps are bound to cited tool instructions and process templates, and decisions are made against verified knowledge rather than vibes. Guardrail before autonomy — knowledge constrains action, it does not replace judgment.
 
 ## WHAT MAKES THIS DIFFERENT
 

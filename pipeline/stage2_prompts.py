@@ -121,6 +121,98 @@ def passage_budgets(path: Path | None = None) -> dict[str, int]:
     return budgets
 
 
+class PassageGateHold(Exception):
+    """A cluster whose ADMISSIBLE passages fell below the declared minimum (T-415 / D-3506 clause 3).
+
+    Raised rather than returning a thinner prompt, because a thinner prompt is not a smaller answer: the FB it
+    yields still CLAIMS convergence, and the claim is no longer supported by the evidence the gate left standing.
+    """
+
+
+_PROMPT_GATE: dict[str, Any] | None = None
+_GATE_THRESHOLDS: dict[str, Any] | None = None
+
+
+def prompt_gate_limits(path: Path | None = None) -> dict[str, Any]:
+    """The declared S2-side gate limits (C12), read FAIL-CLOSED — the same shape as `passage_budgets`.
+
+    TWO HOMES, ON PURPOSE, AND THEY DO NOT OVERLAP: the THRESHOLDS live in `stage1.passage_gate` (read fail-closed by
+    `pipeline/passage_gate.py`, one implementation for S1 write time and S2 prompt time); what S2 DOES with a gated
+    passage — enabled, and the minimum admissible count — is a fact about the PROMPT and lives here. `path` exists so a
+    canary can drive this reader against a config MISSING the block and see it refuse (BUG-492: a guard nothing can be
+    seen to fire is a comment).
+    """
+    global _PROMPT_GATE
+    if path is None and _PROMPT_GATE is not None:
+        return _PROMPT_GATE
+    import yaml
+    cfg_path: Path = path if path is not None else (
+        Path(__file__).resolve().parent.parent / "config" / "pipeline_config.yaml")
+    if not cfg_path.exists():
+        raise SystemExit(f"FAIL-CLOSED (stage2_prompts): {cfg_path} is absent — the prompt gate has no home (C12)")
+    with open(cfg_path, encoding="utf-8") as fh:
+        cfg: dict = yaml.safe_load(fh) or {}
+    block: object = (cfg.get("stage2") or {}).get("passage_gate")
+    if not isinstance(block, dict):
+        raise SystemExit("FAIL-CLOSED (stage2_prompts): config/pipeline_config.yaml#stage2.passage_gate is not "
+                         "declared — refusing to guess whether a gated passage reaches the prompt (D-3506)")
+    enabled = block.get("enabled")
+    if not isinstance(enabled, bool):
+        raise SystemExit(f"FAIL-CLOSED (stage2_prompts): stage2.passage_gate.enabled is {enabled!r} — must be a bool")
+    minimum = block.get("min_admissible_passages")
+    if isinstance(minimum, bool) or not isinstance(minimum, int) or minimum < 1:
+        raise SystemExit(f"FAIL-CLOSED (stage2_prompts): stage2.passage_gate.min_admissible_passages is {minimum!r} — "
+                         "a minimum below 1 holds no cluster and is indistinguishable from an absent gate")
+    limits: dict[str, Any] = {"enabled": enabled, "min_admissible": minimum}
+    if path is None:
+        _PROMPT_GATE = limits
+    return limits
+
+
+def admissible_segment_ids(cluster: dict, segments: dict[str, dict], *,
+                           limits: dict[str, Any] | None = None) -> tuple[list[str], list[str]]:
+    """Split a cluster's segment ids into (admissible, gated) BEFORE any sampling, or raise `PassageGateHold`.
+
+    ORDER IS THE WHOLE POINT (config#stage2.passage_gate header): the builders draw at most MAX_CLUSTER_SAMPLES
+    passages, stratified by book, so a gated passage left in the pool would consume a slot and shrink the prompt for
+    reasons unrelated to evidence. The pool is filtered first and the sample is drawn from what survives.
+
+    THE HOLD IS CONDITIONAL ON THE GATE DOING SOMETHING. A cluster that loses NOTHING is returned untouched, so a
+    clean cluster's prompt is byte-identical to the pre-gate prompt (that equality is T-415's positive control). A
+    cluster that loses passages AND falls below the minimum is refused loudly instead of being extracted from a
+    depleted pool.
+    """
+    import pipeline.passage_gate as _pg
+    lim: dict[str, Any] = limits if limits is not None else prompt_gate_limits()
+    ids: list[str] = [str(s) for s in (cluster.get("segment_ids") or [])]
+    if not lim["enabled"]:
+        return ids, []
+    # CACHED, because this runs once per cluster and a YAML read per cluster is 12,514 disk reads per pass
+    # (MEASURED 2026-11-15: re-reading the config inside the loop made a full-corpus prompt audit exceed 15 minutes).
+    global _GATE_THRESHOLDS
+    if _GATE_THRESHOLDS is None:
+        _cfg = _pg.load_admission_config()
+        _GATE_THRESHOLDS = {"fffd_max_absolute": _cfg["fffd_max_absolute"],
+                            "fffd_max_per_1000": _cfg["fffd_max_per_1000"]}
+    thresholds: dict[str, Any] = _GATE_THRESHOLDS
+    kept: list[str] = []
+    gated: list[str] = []
+    for sid in ids:
+        seg: dict | None = segments.get(sid)
+        if seg is None:
+            continue  # a segment absent from S1 was already skipped by every builder; the gate does not invent one
+        if _pg.admission_verdict(str(seg.get("text", "")), **thresholds)["admissible"]:
+            kept.append(sid)
+        else:
+            gated.append(sid)
+    if gated and len(kept) < int(lim["min_admissible"]):
+        raise PassageGateHold(
+            f"cluster {cluster.get('cluster_id')!r}: {len(gated)} of {len(ids)} passages are INADMISSIBLE "
+            f"(config#stage1.passage_gate) and {len(kept)} admissible remain, below the declared minimum "
+            f"{lim['min_admissible']} (config#stage2.passage_gate) — HELD, not extracted (D-3506 clause 3)")
+    return kept, gated
+
+
 def _prepare_passages(entries: list[tuple[str, str]], *, budget: int) -> tuple[list[str], dict[str, Any]]:
     """Strip, truncate and COUNT every `(prefix, text)`; return the rendered lines plus the aggregate facts.
 
@@ -333,7 +425,9 @@ def build_convergent_prompt(
     Returns:
         Tuple of (prompt_text, evidence_passages_for_output).
     """
-    seg_ids: list[str] = cluster.get("segment_ids", [])
+    # T-415/D-3506: admissible passages only, filtered BEFORE the sample. Raises PassageGateHold when the gate removed
+    # passages and left fewer than the declared minimum — the caller holds the cluster instead of extracting.
+    seg_ids, _gated_ids = admissible_segment_ids(cluster, segments)
     cohesion: float = cluster.get("cohesion", 0.5)
 
     # Sample segments: fewer for high-cohesion clusters
@@ -563,7 +657,8 @@ def build_single_source_prompt(
     Simpler prompt → faster extraction (~4s vs ~9s).
     Returns fewer fields (no boundary/consequence/convergence synthesis).
     """
-    seg_ids: list[str] = cluster.get("segment_ids", [])
+    # T-415/D-3506: same gate, same order, same hold as the convergent path — one implementation, two consumers.
+    seg_ids, _gated_ids = admissible_segment_ids(cluster, segments)
     sampled: list[str] = seg_ids[:5]  # Fewer segments for single-source
     texts: list[str] = []
     evidence_passages: list[str] = []

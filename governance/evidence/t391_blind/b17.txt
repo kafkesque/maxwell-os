@@ -1,0 +1,15 @@
+BUNDLE b17
+
+4 passages from 2 book(s).
+
+--- PASSAGE 1 ---
+movements in a still pond, we notice when a book falls from a shelf in a quiet room---we either connect it with something living, or something reacting to nature, or something supernatural like a ghost. All of these phenomena have some connection to the living world: animals, nature, the undead. Scientist Valentino Braitenberg demonstrated how the mind can interpret lifelike behaviors from a world of simple robots composed of electronic building blocks. In this world, there are motors and sensors, and by plugging them together into different configurations, certain biological behaviors emerge from certain combinations. For instance, Braitenberg imagined a simple wheeled robot with a single …
+
+--- PASSAGE 2 ---
+propel itself forward and a sensor to detect light. The vehicle was programmed such that when light was shining on it, it would move. Otherwise, it would stop. The more light shined on it, the faster it would go. The less light shined on it, the slower it would go. Now imagine the logic in reverse. More light equals slower; less light equals faster. It’s a vehicle that comes to a complete halt in the brightest light, but otherwise scurries forward when it’s pitch-dark. If this vehicle was the size of your fist, you might see it as nothing extraordinary. However, if you saw the same vehicle at the scale of a penny, you would undoubtedly yell, “It’s a cockroach!” What other creature loves to …
+
+--- PASSAGE 3 ---
+movements in a still pond, we notice when a book falls from a shelf in a quiet room—we either connect it with something living, or something reacting to nature, or something supernatural like a ghost. All of these phenomena have some connection to the living world: animals, nature, the undead. Scientist Valentino Braitenberg demonstrated how the mind can interpret lifelike behaviors from a world of simple robots composed of electronic building blocks. In this world, there are motors and sensors, and by plugging them together into different configurations, certain biological behaviors emerge from certain combinations. For instance, Braitenberg imagined a simple wheeled robot with a single …
+
+--- PASSAGE 4 ---
+propel itself forward and a sensor to detect light. The vehicle was programmed such that when light was shining on it, it would move. Otherwise, it would stop. The more light shined on it, the faster it would go. The less light shined on it, the slower it would go. Now imagine the logic in reverse. More light equals slower; less light equals faster. It's a vehicle that comes to a complete halt in the brightest light, but otherwise scurries forward when it's pitch-dark. If this vehicle was the size of your fist, you might see it as nothing extraordinary. However, if you saw the same vehicle at the scale of a penny, you would undoubtedly yell, "It's a cockroach!" What other creature loves to …

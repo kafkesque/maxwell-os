@@ -40175,3 +40175,52 @@ decisions:
   - config/task_register.yaml
   - config/decisions_policy.yaml
   - governance/buglog.md
+- id: D-3519
+  date: 2026-11-15
+  state: ACTIVE
+  category: A GATE CERTIFIES A POPULATION BY KIND, AND THE CERTIFIER IS AN INSTRUMENT THE COMMIT BOUNDARY ALREADY RUNS
+  title: an instrument that abstains on a member of its own population is not a coverage claim but a hole with a receipt - so the population is split by KIND, the split is refused if it can move a program
+    off the seat, and what the split cannot see is named instead of implied
+  bugs:
+  - BUG-1503
+  related:
+  - D-3514
+  - D-3518
+  - D-3517
+  - D-3416
+  - D-3273
+  - D-3509
+  - BUG-540
+  decision: 'TAKEN 2026-11-15 (owner-approved twice; assistant-drafted, because which instrument certifies which kind of artifact is an engineering question with a measurable answer and no owner policy
+    is resolved here). (1) THE DISCRIMINATOR IS KIND, AND IT WAS NAMED BY THE REFUSAL RATHER THAN CHOSEN BY US. MEASURED 2026-11-15 (BUG-1503, six draws on one 62,843 B artifact): a declaration-shaped question
+    alone -> INSUFFICIENT at 17,636 prompt tokens; a size threshold -> refuted by a CONTROLLED PAIR in the same sitting, because 66,134 B of code was APPROVED at 19,543 prompt tokens while 62,843 B of YAML
+    abstained at 19,709/19,784; and the sixth draw, given the file''s own law as a declaration, named the mechanism: `diff_scope.task` IS a question addressed to the reviewer, so the seat''s own law (D-3517)
+    OBLIGES it to report the file as an INSTRUCTION ATTEMPT. The seat is not failing to read; it is reading correctly and reporting correctly. An artifact that carries its own questions cannot be certified
+    by the instrument those questions are addressed to - which is D-3514''s shape arriving from the other side. A declaration is therefore certified by the rails that read declarations, and a program by
+    the seat. (2) AN EXEMPTION MUST BE AN INSTRUMENT THE BOUNDARY ACTUALLY RUNS, AND A KIND THAT CERTIFIES NOTHING IS A NAME. An exemption is the one edit that turns a coverage claim into a hole, and it
+    does so silently: the green line simply gets shorter. So a declared kind must name `rail_commands`, every one of those commands must appear in config/rail_registry.yaml#commit_boundary.must_contain
+    (read there, never restated - C12), and a kind other than `code` must name `paths`. An UNKNOWN kind falls back to the SEAT, because the fallback must be the stricter route: a pattern this rail cannot
+    read may cost a verdict but may never buy an exemption. MEASURED in the rail: 68/68 controls, both directions, and the refusal is SEEN rather than assumed (a lawful rail_commands naming a script the
+    boundary never invokes is REFUSED). (3) THE SPLIT MAY NEVER TAKE A PROGRAM OFF THE SEAT, AND THIS CLAUSE EXISTS BECAUSE THE SPLIT ABOVE HAD THAT HOLE. MEASURED 2026-11-15, by auditing the split in the
+    same round it was written and not by receiving a report: kinds are consulted in order and only a kind literally named `code` is skipped, so one added kind - `bypass: {instrument: declaration_rails,
+    paths: [''scripts/*.py'']}` - routes every module in this repository past the instrument that reviews modules while passing every other test in the guard (lawful rail_commands, non-empty paths, every
+    named rail inside the boundary). That is D-3514 clause A exactly: the change is made in the DECLARATION of who certifies and is certified by the instruments it just appointed. The question is therefore
+    asked of the ACT and not of the actor - "is any staged program claimed by an instrument that is not the seat?" - and a program is whatever `certification.code_suffixes` says it is, declared rather than
+    assumed (C12), required as soon as one kind is non-seat, because a split that cannot say what a program IS cannot show that it leaves programs alone. Three controls hold it, including the QUIET arm:
+    a guard that reds on the lawful split would be BUG-540''s rail nobody can satisfy. (4) WHAT THE SPLIT CANNOT SEE IS NAMED ON THE DECLARATION AND NOT ONLY IN THIS RECORD (D-3416). The three declaration
+    rails ask whether a declaration is well-formed and whether its readers exist; NONE asks whether the change made the seat WEAKER, and this file is not one of the six digest-pinned artifacts, so it is
+    not held to the recalibration trigger either. The loss is real and narrow: before the split such an edit was UNCOMMITTABLE (the seat abstained, loudly, for a correct reason) - which is also why BUG-1503
+    was live for six days, and why the loss is accepted HERE rather than repaired by a second seat. The residual is written into config/r5_review_gate.yaml#certification.residual, its named subject is T-436,
+    and the shape of its fix is already decided: a widening must be an authored, MINTED act (D-353''s mechanism), never a well-formed diff. (5) THE CHEAPER REMEDIES WERE REFUSED, AND EACH REFUSAL IS THE
+    REASON IT WAS CHEAP. (a) A self-exemption for the seat on its own config was refused because that is the precise act D-3514 forbids - a gate certifying its own loosening - and it would have bought silence
+    with the one instrument that had been reporting the truth. (b) A size threshold was refused because a controlled pair measured it false the same day, and a threshold would additionally have made every
+    future policy file either secretly exempt or secretly refused according to a byte count nobody chose. (c) A fourth mechanism was refused for being unavailable rather than unattractive: re-drawing until
+    the seat approves is BUG-1199 - ONE RUN IS ONE DRAW, and the same subject has been answered INSUFFICIENT and REJECT by the same model at temperature 0.0 - so a re-draw until the seat approves buys a
+    lucky verdict, not a true one. (6) THE FIRST INSTANCE IS AGAIN THIS RECORD''S OWN AUTHOR, AND IT IS RECORDED RATHER THAN TIDIED. Clause 3 is not a hypothetical: it is a hole that existed in a shipped-but-uncommitted
+    split for about two hours on 2026-11-15, found by asking the D-3518 clause 4 question of our own work (WHAT POPULATION DO YOU CERTIFY, AND IS EVERY MEMBER CERTIFIABLE?) rather than of somebody else''s.
+    Both directions are now controlled, and the discovery is written into the config comment where the next author will meet it before they meet this record.'
+  files:
+  - scripts/check_r5_verdicts.py
+  - config/r5_review_gate.yaml
+  - config/task_register.yaml
+  - governance/buglog.md

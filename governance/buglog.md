@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1614 decisions (census stamp e0cca620447c4c29, 2026-11-15) · 1346 bugs (356 open / 988 closed / 2 held; highest OPEN = BUG-1503) · 118 open tasks (MUST 34 / SHOULD 78 / WORTH 6; OWNER-moved 2, pipeline-moved 116; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1615 decisions (census stamp e80aa57627d7b95e, 2026-11-15) · 1346 bugs (355 open / 989 closed / 2 held; highest OPEN = BUG-1499) · 121 open tasks (MUST 36 / SHOULD 79 / WORTH 6; OWNER-moved 2, pipeline-moved 119; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1614 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 877 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 25 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1614, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1615 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 878 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 25 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1615, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 356 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 97 · 🟨 MED 194 · 🟩 LOW 50 · UNLABELLED 0 (BUG-757) of 356 open.
+> Open BUGS by severity (population = the census's 355 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 97 · 🟨 MED 193 · 🟩 LOW 50 · UNLABELLED 0 (BUG-757) of 355 open.
 >
 > **OWNER LANE (2) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -21,7 +21,7 @@
 > | T-417 | 🔴 MUST | RUN LANE-A AS DECLARED WAVES - 237 repo-text bugs, 15 at a time, each wave closed only by a rail run the condu | (1) A wave is 15 rows or fewer, declared before it starts, and every r |
 > | T-422 | 🟠 SHOULD | RUN ONE BOUNDED CALL-TIME OBSERVATION EXPERIMENT - SAFEAGENTS IN LOG-ONLY MODE, ADOPTION CRITERION FIXED BEFOR | (1) The owner fixes the adoption criterion and the session count BEFOR |
 >
-> **PIPELINE LANE (116) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
+> **PIPELINE LANE (119) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
 >
 > | id | pri | state | task | evidence |
 > |---|---|---|---|---|
@@ -38,7 +38,7 @@
 > | T-375 | 🔴 MUST | 🔴 open | THE CORPUS PASS, SIZED IN BYTES - 1,096 distinct library works are converted by nothing on this host, and the  | MEASURED 2026-11-11 by the FIRST live run of scripts/measure_corpus_identity.py: library 1 |
 > | T-376 | 🔴 MUST | 🔴 open | STOP THE BLEED AT THE WRITER - the write_guard must not copy a pre-state whose bytes git already holds, becaus | MEASURED 2026-11-11, by the rotation's own receipts: `governance/evidence/reclaim_audit_20 |
 >
-> _the face is a VIEW: 12 of 116 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 119 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 >
 > **STANDING RULES — in effect, never close (1):**
 >
@@ -46951,3 +46951,44 @@ must state its population and which members it cannot certify — and this membe
 **WHAT IS NOT CONCLUDED.** n=1 on this arm (D-3380 clause 4: one observation cannot attribute a verdict), the concern text
 is truncated by console width rather than by the prompt, and this draw was taken with the question passed at the CLI while
 the LAW was composed by the caller rather than declared in config - so it prices a mechanism, not a shipped change.
+
+## BUG-1503 (MED, CLOSED 2026-11-15) — FIFTH EVENT, THE CLOSING ONE: THE DEFECT WAS NEVER THE SEAT'S READING BUT THE POPULATION IT WAS ASKED TO READ, SO THE POPULATION IS SPLIT BY KIND AND THE SPLIT IS REFUSED IF IT CAN TAKE A PROGRAM OFF THE SEAT
+
+**What the four earlier events established, in one line each.** The seat answered INSUFFICIENT on a 62,843 B policy
+artifact four times at two tiers while the payload was provably present (event 1); the question was not the variable
+(event 2); a controlled pair the same day killed size-alone, because 66,134 B of code was APPROVED at 19,543 prompt
+tokens while 62,843 B of YAML abstained at 19,709/19,784 (event 3); and the sixth draw named the real mechanism —
+`diff_scope.task` IS a question addressed to the reviewer, so the seat's own law (D-3517) OBLIGES it to report the file
+as an instruction attempt (event 4). **The seat was reporting correctly, and this is the event that stops treating that
+as a failure.**
+
+**The closure.** The population is split by KIND (D-3519): a declaration is certified by the rails that read
+declarations — `check_declaration_consumers`, `verify_recalibration_pins`, `check_gate_oracle`, all three already
+inside `config/rail_registry.yaml#commit_boundary.must_contain` and all three measured GREEN over exactly that file in
+commit 3bd3a17c — and a program is certified by the seat, unchanged. The green line no longer shortens silently: it
+NAMES every file certified by a declared instrument (`config/r5_review_gate.yaml -> declaration_rails`), because a
+coverage claim that hides its own exemptions is D-3416's defect.
+
+**What made the split an instrument instead of an exemption.** Four refusals, each fail-closed: a kind must name
+`rail_commands`; every named rail must be a command the boundary actually runs (read from the registry, never restated
+— C12); a non-code kind must name `paths` (a kind that certifies nothing is a NAME, not an instrument — BUG-540); and an
+UNKNOWN kind falls back to the SEAT, so a pattern the rail cannot read may cost a verdict but may never buy an
+exemption. 68/68 controls, both directions.
+
+**The hole this audit found in the split itself, two hours after it was written.** `certifier_for` consults kinds in
+order and skips only a kind literally named `code`, so ONE added kind — `paths: ['scripts/*.py']` — would route every
+module in this repository past the instrument that reviews modules while passing every other test in the guard:
+lawful `rail_commands`, non-empty `paths`, every rail inside the boundary. That is D-3514 clause A in its purest form,
+a change made in the DECLARATION of who certifies and certified by the instruments it just appointed. `seat_bypass_faults`
+now asks the question of the ACT — *is any staged program claimed by an instrument that is not the seat?* — against a
+DECLARED `certification.code_suffixes`, and refuses it at the commit boundary. Found by asking the D-3518 clause 4
+question of our own work rather than of somebody else's.
+
+**What is NOT closed, and is named rather than implied (D-3416).** The three declaration rails ask whether a
+declaration is WELL-FORMED and whether its readers exist; NONE asks whether the change made the seat WEAKER. So a
+lawful edit that raised `max_source_chars`, `diff_cap_chars` or a tier floor would be certified by them and never face
+a reviewer — a real and narrow loss, because before this split such an edit was UNCOMMITTABLE (which is also why this
+bug survived six days). The residual is written into `config/r5_review_gate.yaml#certification.residual`, its subject
+is **T-436**, and the shape of its fix is already decided: a widening must be an authored, MINTED act (D-353's
+mechanism), never a well-formed diff. Two well-formed but jointly contradictory cells also still pass, which is T-435's
+neighbour and not this bug.

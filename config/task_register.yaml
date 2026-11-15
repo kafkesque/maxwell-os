@@ -6063,7 +6063,7 @@ tasks:
     the count of rows it could not render, so "the gate is answerable" is measured rather than hoped. Run: python3 scripts/gov_sync.py --check'
   state: open
 - id: T-435
-  priority: SHOULD
+  priority: MUST
   mover: pipeline
   source: 'R-39b (the Intel skill-novelty talk: with/without arms per ITEM, four-cell matrix, HARMFUL is a real cell) + BUG-1503 fourth event (our own law landed in the HARMFUL cell on one artifact) + D-3380
     clause 4'
@@ -6081,4 +6081,64 @@ tasks:
     instrument with and without the block at the declared tier, and the results are tabulated in governance/evidence/ into the four cells with strict and lenient readings kept apart. The task closes when
     the table is committed AND each item is either kept, removed, or re-worded ON THAT TABLE - with the arm count per cell declared before the run (D-3380 clause 4: one observation cannot attribute a verdict).
     Run: python3 scripts/r5_code_review.py --selftest'
+  state: open
+  reclassified: '2026-11-15: priority SHOULD -> MUST - R-44 (Anthropic, 2026-11-15): instruction blocks written for older models now make models go OFF TRACK - ''IMPORTANT'', ''NEVER ...!'' produce MORE
+    tool calls and WORSE results, and a prompt file should carry only what the model cannot see from the code. The HARMFUL cell of the novelty matrix now has TWO independent arrivals (our own n=1 reading
+    plus the vendor''s study) instead of one, and our own append-only faces are the exact shape named. A SHOULD that protects every other declared block cannot stay SHOULD while the evidence doubles'
+- id: T-436
+  priority: MUST
+  mover: pipeline
+  source: D-3514 clause A + D-3518 clause 4 + BUG-1503 (the KIND to INSTRUMENT split, audited by its own author in the same round it was written)
+  why: 'The split written on 2026-11-15 moves config/r5_review_gate.yaml from an instrument that ABSTAINED (loudly, for a correct reason) to three instruments that PASS, because the file is well-formed.
+    None of the three asks whether the change made the seat WEAKER: check_declaration_consumers asks whether the readers exist, check_gate_oracle asks whether a gate command and a gate number resolve, verify_recalibration_pins
+    asks whether a digest-pinned reference moved without a new decision id - and this file is NOT among the six pinned artifacts, so it is not even held to that. MEASURED 2026-11-15 by auditing the split
+    rather than receiving a report: raising max_source_chars, diff_cap_chars or a tier floor, or widening a kind path, is a well-formed diff that all three rails call green. The loss is real and narrow,
+    and it is DECLARED in config/r5_review_gate.yaml#certification.residual rather than left silent (D-3416). This row is the remedy that residual names.'
+  evidence: 'The one bypass that was executable has been closed in this same round (2026-11-15) (seat_bypass_faults, 3 controls): a kind claiming a .py is now REFUSED at the commit boundary, because the
+    change that appoints the certifier may not be the change that stops a module being read. What remains is the ARITHMETIC bypass - a limit raised rather than a population widened - and arithmetic needs
+    a comparator, not a second seat. The shape is already decided and already proven in this repository: D-353 recalibrates a measurement only through a minted record, and config/decidability.yaml carries
+    a ceiling that MAY ONLY FALL, refused by its reader if raised. Two precedents, one mechanism, no new idea.'
+  title: A SPLIT MAY NOT BE WIDENED BY A WELL-FORMED DIFF - A CHANGE THAT RAISES A SEAT LIMIT MUST BE A MINTED ACT, BECAUSE THE INSTRUMENTS THAT CERTIFY A DECLARATION CANNOT SEE THAT IT GOT WEAKER
+  gate: 'Implement widening_faults() in scripts/check_r5_verdicts.py: for every declared numeric limit of the review seat (tier max_tokens, max_source_chars, diff_cap_chars, reviewers_in_flight) compare
+    the STAGED value against the value in HEAD and REFUSE any INCREASE unless config/decisions.yaml in the staged set adds a record whose id does not exist in HEAD - a widening is an authored act, never
+    a diff. Controls in BOTH directions (a lowered cap is quiet, a raised cap with no mint is loud, a raised cap WITH a new record is quiet, and a limit absent on one side is refused rather than skipped).
+    Run: python3 scripts/check_r5_verdicts.py --selftest'
+  state: open
+- id: T-437
+  priority: SHOULD
+  mover: pipeline
+  source: 'R-41 (OpenProse: a decision model must work with NO generative model at all, and decisions converge while generation diverges) + R-42 (the DigitalOcean serving-recipe tuner: four REGIMES, best
+    trial meaningful only within its regime) + D-3509'
+  why: 'Two independent talks in one sitting describe the same defect in a measurement and neither is about prose: a number reported WITHOUT the regime it was measured in, and WITHOUT saying whether the
+    instrument was deterministic or a model. MEASURED 2026-11-15 in this repository: the round that refuted the size-band reading did it with a CONTROLLED PAIR (66,134 B of code APPROVED at 19,543 prompt
+    tokens against 62,843 B of YAML abstaining at 19,709/19,784) - and the pair only meant anything because both draws were deep tier at one question. Nothing in the evidence table SAYS that. A future reader
+    comparing a fast draw against a deep draw would rebuild exactly the failure the pair refuted, and the reconciliation this cluster paid for twice (D-3509: state the population before you state the number)
+    would have to be paid for a third time.'
+  evidence: 'MEASURED 2026-11-15 as a REFERENCE, never as our own reading. R-42 in their numbers, on their hardware, as a REFERENCE and never as our measurement: four regimes (chat short, chat long, rag,
+    batch classify) each carrying its own input/output token profile, Bayesian search over the serving recipe, and the win reported as GOODPUT - tokens that actually satisfy the latency SLO - not as raw
+    throughput; 50 trials on one model and 9 on another, both recorded trial by trial in a report a human can read. The transferable part is not the tuner, it is that a WIN was only ever claimed INSIDE
+    a regime. R-41 supplies the other missing cell: a decision model that needs no generative model at all is the cheapest possible instrument, and our rails already are that (zero model calls, offline)
+    while nothing in the audit says so.'
+  title: A MEASUREMENT MUST DECLARE ITS REGIME AND ITS INSTRUMENT CLASS - A WIN RECORDED WITHOUT EITHER IS A WIN ON PAPER
+  gate: 'Add two columns to every row of the R5 evidence table and of governance/SEAT_AUDIT.md: regime (fast|deep) and decision_class (system1 = deterministic, zero model calls, answers offline | system2
+    = model-scored, costs tokens, cannot answer offline), printed by python3 scripts/check_r5_verdicts.py --census and REFUSED as missing by the seat audit reader - a row that cannot say which regime and
+    which class produced it is not evidence (D-3509). Run: python3 scripts/check_r5_verdicts.py --census'
+  state: open
+- id: T-438
+  priority: MUST
+  mover: pipeline
+  source: MEASURED 2026-11-15 while answering a coverage question about the two YouTube channels + BUG-1334 (a dead feed row looked like coverage) + D-3509 (state the population before the number)
+  why: 'A feed is a rolling WINDOW and it has been read as a POPULATION. MEASURED 2026-11-15 by reading the feed itself: @aiDotEngineer returns 15 entries spanning 2026-11-10 to 2026-11-14 - FIVE DAYS -
+    so "the last 6 months" is not answerable from it at all, and the same question asked politely (did you examine everything?) CANNOT be answered honestly by re-reading the feed, because the feed has forgotten.
+    The failure mode is not that the review is incomplete; it is that an incomplete review is INDISTINGUISHABLE from a complete one, silently. That is BUG-1334 one layer up: there the row was dead and looked
+    alive, here the window is short and looks total. A weekly cadence cannot fix it either - the window holds five days, so ONE missed week loses entries no later run can recover.'
+  evidence: 'MEASURED 2026-11-15: 15 entries / 5 days on the one enumerable channel; the second channel contributed zero entries because it cannot be resolved to an id at all (declared in feed.opml above
+    the YouTube section, no row added, D-3273). The second sitting dispositioned all 15 rows and found THREE of them were not talks but 8-hour conference LIVESTREAMS (containers, not units) - a distinction
+    that is invisible unless the window is enumerated rather than sampled. The cursor makes coverage a SET DIFFERENCE: entries published after the newest id already dispositioned, per feed, printed as a
+    list, so "nothing new" is a claim with an instrument behind it instead of a feeling.'
+  title: THE RESEARCH WINDOW IS NOT A POPULATION - A FEED HANDS BACK 15 ENTRIES SPANNING FIVE DAYS, SO A MISSED WEEK LOSES VIDEOS SILENTLY AND NOTHING REPORTS THE GAP
+  gate: 'Add a CURSOR to the weekly research review - governance/feed_cursor.yaml records, per feed, the newest published timestamp already DISPOSITIONED - and a reader scripts/check_feed_cursor.py that
+    prints the SET DIFFERENCE between the cursor and the live feed and exits 2 (OWED, not FATAL - BUG-457) while any entry is undispositioned, naming each one. Controls in BOTH directions: a feed whose
+    newest entry is already dispositioned is QUIET, a feed carrying one newer entry is LOUD and NAMES it, a feed that returns ZERO entries is reported as IDLE rather than as covered (BUG-1334), and a feed
+    whose cursor names an id the feed no longer carries is reported as ROTATED rather than skipped. Run: python3 scripts/check_feed_cursor.py --selftest'
   state: open

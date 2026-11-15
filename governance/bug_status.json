@@ -3,8 +3,8 @@
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
   "total_ids": 1346,
-  "open_n": 356,
-  "closed_n": 988,
+  "open_n": 355,
+  "closed_n": 989,
   "held_n": 2,
   "c15_threshold": 5,
   "c15_must_append_to_handoffs": true,
@@ -3730,21 +3730,6 @@
       "artifacts": [
         "scripts/audit_s4_final.py"
       ]
-    },
-    {
-      "id": "BUG-1503",
-      "title": "(MED, OPEN 2026-11-15) \u2014 THE SEAT THAT CERTIFIES CANNOT CERTIFY ITS OWN CONFIG: FOUR DRAWS ON ONE DIGEST AT TWO TIERS ALL RETURN",
-      "events": 4,
-      "artifacts": [
-        "check_declaration_consumers.py",
-        "check_gate_oracle.py",
-        "config/db_torn_upload_guard.yaml",
-        "config/domain_anchors.yaml",
-        "config/r5_review_gate.yaml",
-        "scripts/lib/research_envelope.py",
-        "scripts/task_register.py",
-        "verify_recalibration_pins.py"
-      ]
     }
   ],
   "closed": [
@@ -4735,6 +4720,7 @@
     "BUG-1500",
     "BUG-1501",
     "BUG-1502",
+    "BUG-1503",
     "BUG-1504"
   ],
   "held": [

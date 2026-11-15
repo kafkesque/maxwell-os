@@ -13,11 +13,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1614 decisions (census stamp e0cca620447c4c29, 2026-11-15) · 1346 bugs (356 open / 988 closed / 2 held; highest OPEN = BUG-1503) · 118 open tasks (MUST 34 / SHOULD 78 / WORTH 6; OWNER-moved 2, pipeline-moved 116; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1615 decisions (census stamp e80aa57627d7b95e, 2026-11-15) · 1346 bugs (355 open / 989 closed / 2 held; highest OPEN = BUG-1499) · 121 open tasks (MUST 36 / SHOULD 79 / WORTH 6; OWNER-moved 2, pipeline-moved 119; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1614 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 877 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 25 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1614, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1615 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 878 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 25 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1615, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 356 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 97 · 🟨 MED 194 · 🟩 LOW 50 · UNLABELLED 0 (BUG-757) of 356 open.
+> Open BUGS by severity (population = the census's 355 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 97 · 🟨 MED 193 · 🟩 LOW 50 · UNLABELLED 0 (BUG-757) of 355 open.
 >
 > **OWNER LANE (2) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -26,7 +26,7 @@
 > | T-417 | 🔴 MUST | RUN LANE-A AS DECLARED WAVES - 237 repo-text bugs, 15 at a time, each wave closed only by a rail run the condu | (1) A wave is 15 rows or fewer, declared before it starts, and every r |
 > | T-422 | 🟠 SHOULD | RUN ONE BOUNDED CALL-TIME OBSERVATION EXPERIMENT - SAFEAGENTS IN LOG-ONLY MODE, ADOPTION CRITERION FIXED BEFOR | (1) The owner fixes the adoption criterion and the session count BEFOR |
 >
-> **PIPELINE LANE (116) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
+> **PIPELINE LANE (119) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
 >
 > | id | pri | state | task | evidence |
 > |---|---|---|---|---|
@@ -43,7 +43,7 @@
 > | T-375 | 🔴 MUST | 🔴 open | THE CORPUS PASS, SIZED IN BYTES - 1,096 distinct library works are converted by nothing on this host, and the  | MEASURED 2026-11-11 by the FIRST live run of scripts/measure_corpus_identity.py: library 1 |
 > | T-376 | 🔴 MUST | 🔴 open | STOP THE BLEED AT THE WRITER - the write_guard must not copy a pre-state whose bytes git already holds, becaus | MEASURED 2026-11-11, by the rotation's own receipts: `governance/evidence/reclaim_audit_20 |
 >
-> _the face is a VIEW: 12 of 116 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 119 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 >
 > **STANDING RULES — in effect, never close (1):**
 >
@@ -14802,3 +14802,37 @@ enforces the rule** (D-2646/D-3509).
 **The honest note.** The first violation of this rule was committed by this record's own author, in the same afternoon,
 in the evidence of the bug it fixes. It is recorded rather than tidied: a correction that leaves its first violation
 unrecorded is a correction with a hole in its evidence.
+## D-3519 — A GATE CERTIFIES A POPULATION BY KIND, AND THE CERTIFIER IS AN INSTRUMENT THE BOUNDARY ALREADY RUNS (BUG-1503, 2026-11-15)
+
+**State: ACTIVE.** An instrument that abstains on a member of its own population is not a coverage claim. It is a hole
+with a receipt, and the receipt is the only honest part of it. So a population is split by **kind**, the split is
+refused if it can move a program off the seat, and what the split cannot see is **named on the declaration itself**.
+
+**The rule.** (1) **The discriminator was named by the refusal, not chosen by us.** Six draws on one 62,843 B artifact
+returned INSUFFICIENT; a declaration-shaped question alone at 17,636 tokens changed nothing; a size threshold was
+refuted the same day by a **controlled pair** — 66,134 B of *code* APPROVED at 19,543 tokens while 62,843 B of *YAML*
+abstained at 19,709/19,784. The sixth draw named the mechanism: `diff_scope.task` **is** a question addressed to the
+reviewer, so the seat's own law (D-3517) obliges it to report the file as an instruction attempt. The seat was reading
+correctly. **(2) An exemption must be an instrument the boundary runs**, or a kind that certifies nothing is a *name*:
+a declared kind names `rail_commands`, every one of them must appear in `rail_registry.yaml#commit_boundary.must_contain`,
+a non-code kind must name `paths`, and an unknown kind falls back to the seat — the fallback is always the **stricter**
+route. **(3) A split may never take a program off the seat.** Kinds are consulted in order, so one added kind claiming
+`scripts/*.py` would route every module past the instrument that reviews modules while passing every other test. The
+question is asked of the **act**, not the actor: *is any staged program claimed by an instrument that is not the seat?*
+**(4) What it cannot see is declared, not implied** — the three declaration rails ask whether a declaration is
+well-formed and whether its readers exist; none asks whether the change made the seat **weaker**.
+
+**What it bought.** BUG-1503 — the highest OPEN bug in the register, live for six days and two sessions — is
+discharged at its cause: not by teaching the seat to answer a question it must refuse, but by giving the population a
+second instrument that was already running. `certification_faults` refuses a split whose rails the boundary does not
+invoke; `seat_bypass_faults` refuses a split that claims a program; the green line **names** every file certified by a
+declared instrument instead of shortening silently. 68/68 controls, both directions, including the quiet arm — a guard
+that reds on the lawful split would be BUG-540's rail nobody can satisfy.
+
+**What it does not claim.** It does not make declarations *semantically* certified: two well-formed but jointly
+contradictory cells pass all three rails, and so does a raised cap. That loss is real, narrow, and accepted **by name** —
+before the split such an edit was uncommittable, which is also why the bug survived six days. The residual is written
+into `config/r5_review_gate.yaml#certification.residual`, its subject is **T-436**, and the shape of its fix is already
+decided: a widening must be an **authored, minted act**, never a well-formed diff. Nor is clause 3 hypothetical — that
+hole existed in this round's own split for about two hours, found by asking the D-3518 clause 4 question of our own work
+rather than of somebody else's.

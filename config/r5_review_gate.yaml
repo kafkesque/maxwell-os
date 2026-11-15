@@ -254,6 +254,60 @@ tier_by_path:
 material_paths:
   - 'tools/r5_fixture_items/*.json'
 
+# ── WHO CERTIFIES WHAT: THE KIND SPLIT (BUG-1503, 2026-11-15; T-430's KIND->INSTRUMENT) ──────────────────────────
+# A gate may not exempt itself (D-3514 clause A), and it may not certify a KIND of artifact it cannot read. MEASURED
+# 2026-11-15: SIX abstentions on the 62,843 B file that declares this very law - four at the shipped question
+# (19,709/19,784 prompt tokens), one at a declaration-shaped QUESTION (17,636), one with a declaration-shaped LAW
+# (17,592) - and the last one named the reason: diff_scope.task below IS a question addressed to the reviewer, so the
+# seat's own law obliges it to report this file as an INSTRUCTION ATTEMPT. The seat therefore cannot certify a
+# declaration that carries its own questions, and an abstention is not a certification (D-3273).
+# WHAT REPLACES IT IS NOT SILENCE. A declaration is certified by the rails that READ declarations - the three below,
+# which already run at the commit boundary and were green over this file when it was staged (3bd3a17c, preflight 8/8).
+# check_r5_verdicts.py prints every file carried by this split on its green line, and REFUSES the split outright when
+# an instrument it names is not a command the boundary actually runs (an exemption for a rail nobody invokes is a hole).
+# THE RESIDUAL IS DECLARED, NOT HIDDEN: these rails check STRUCTURE (every declared name has a consumer, every pin has
+# a subject, every gate claim is checkable). None of them reads a declaration SEMANTICALLY - two cells that are each
+# well-formed and jointly contradictory would pass all three. That gap is R-39a's subject and is filed as T-435's neighbour.
+certification:
+  owner: BUG-1503
+  statement: >-
+    A CODE artifact is certified by the R5 seat. A DECLARATION is certified by the rails that read declarations,
+    because that is the only reading that exists: the seat that certifies code abstains on a declaration that carries
+    its own questions, and an abstention is not a certification.
+  #: WHAT A PROGRAM IS, declared here so that no rail has to guess (C12). REQUIRED as soon as one kind is certified
+  #: by something other than the seat: `seat_bypass_faults` refuses the split when this list is absent, and refuses any
+  #: staged path with one of these suffixes that `certifier_for` hands to a NON-seat instrument. WHY IT EXISTS - and
+  #: it is the hole this split created and this same round closed: a declared kind is consulted in order and only a
+  #: kind literally named `code` is skipped, so `bypass: {instrument: declaration_rails, paths: ['scripts/*.py']}`
+  #: passed every other test in the guard (lawful rail_commands, non-empty paths, every named rail inside the commit
+  #: boundary) while routing every module past the instrument that reviews modules. D-3514 clause A: the change that
+  #: appoints the certifier may not be the change that stops a module being read.
+  code_suffixes:
+    - '.py'
+  #: THE RESIDUAL, stated rather than implied. The three declaration rails ask whether a declaration is WELL-FORMED and
+  #: whether its readers exist; none asks whether a change made the seat WEAKER - so a lawful edit that raised a cap,
+  #: widened a tier or lowered a floor would be certified by them and never face a reviewer. That is a real and narrow
+  #: loss: before this split such an edit was UNCOMMITTABLE (the seat abstained, loudly, for a correct reason), which is
+  #: also why BUG-1503 was live for six days. The loss is accepted HERE and named as T-436's subject, because the
+  #: remedy is a comparator over declared limits and not a second seat; and the shape the fix must take is already
+  #: decided: a widening has to be an authored, minted act (D-353's recalibration trigger), never a well-formed diff.
+  residual: >-
+    STRUCTURE, NOT SEMANTICS: two well-formed but jointly contradictory cells pass all three rails, and a widening of
+    any seat limit passes them too. The named owner is T-436; the named population is every edit to this file.
+  kinds:
+    declaration:
+      instrument: declaration_rails
+      paths:
+        - 'config/*.yaml'
+        - 'config/*.yml'
+      rail_commands:
+        - 'python3 scripts/check_declaration_consumers.py --staged'
+        - 'python3 scripts/verify_recalibration_pins.py --staged'
+        - 'python3 scripts/check_gate_oracle.py --staged'
+    code:
+      instrument: r5_seat
+      paths: []
+
 # ── REVIEW CONCURRENCY (D-3311, owner word 2026-11-04; the proposal is D-3310) ───────────────────────────────────
 # P5 of config/escalation_policy.yaml#parallel_protocol said verification stays SERIAL. The owner EXERCISED that
 # authority (D-3036/D-3058/D-3101 reserve the seriality of verification to the owner, never to a code default) and

@@ -73,6 +73,8 @@ import tempfile
 from fnmatch import fnmatch
 from pathlib import Path
 
+import yaml
+
 # ONE home for the tier rule and the config (D-2646/C12): never re-implement the tier decision here.
 from r5_review_gate import (  # noqa: E402
     DIFF_SCOPE_KEY,
@@ -550,6 +552,149 @@ def is_material(rel: str, cfg: dict) -> bool:
     return any(fnmatch(rel, str(pattern)) for pattern in (cfg.get("material_paths") or []))
 
 
+CERTIFICATION_KEY = "certification"
+SEAT_INSTRUMENT = "r5_seat"
+RAIL_REGISTRY = REPO / "config" / "rail_registry.yaml"
+
+
+def certifier_for(rel: str, cfg: dict) -> str:
+    """WHICH INSTRUMENT certifies rel: the seat own name, or the instrument a DECLARED KIND names (BUG-1503/T-430).
+
+    THE POPULATION SPLIT THIS IMPLEMENTS, and it is a measurement, not a preference. MEASURED 2026-11-15: the R5 seat
+    abstained SIX times on the 62,843 B policy artifact that declares its own law - 19,709/19,784 prompt tokens at the
+    shipped question, 17,636 at a declaration-shaped question, 17,592 with a declaration-shaped LAW - and the sixth draw
+    named the reason: diff_scope.task IS a question addressed to the reviewer, so the seat own law obliges it to report
+    the file as an INSTRUCTION ATTEMPT. The seat cannot certify a declaration that carries its own questions, and an
+    abstention is not a certification (D-3273). So the population is split by KIND and every member of the split is
+    NAMED on the green line rather than skipped (D-3416/D-3518 clause 4).
+
+    AN UNKNOWN KIND FALLS BACK TO THE SEAT (fail closed): the fallback is the STRICTER route, so a pattern this file
+    cannot read can only cost a verdict, never buy an exemption.
+    """
+    block = cfg.get(CERTIFICATION_KEY) or {}
+    kinds = block.get("kinds") if isinstance(block, dict) else None
+    if not isinstance(kinds, dict):
+        return SEAT_INSTRUMENT
+    for kind, spec in kinds.items():
+        if str(kind) == "code" or not isinstance(spec, dict):
+            continue
+        for pattern in [str(x) for x in (spec.get("paths") or [])]:
+            if fnmatch(rel, pattern):
+                return str(spec.get("instrument") or "").strip() or SEAT_INSTRUMENT
+    return SEAT_INSTRUMENT
+
+
+def certification_faults(cfg: dict, boundary: list) -> list[str]:
+    """Every reason a DECLARED CERTIFIER may not stand: the exemption must be an INSTRUMENT the boundary runs.
+
+    WHY THIS EXISTS AT ALL (D-3514/D-3518 clause 4). An exemption is the one change that can turn a coverage claim into
+    a hole, and it does so silently: the rail would print a shorter green line and nothing would say what stopped being
+    asked. So a declared instrument must (a) name at least one rail command, (b) name at least one path pattern for its
+    kind (a kind that certifies nothing is a NAME, not an instrument - BUG-540), and (c) every rail it names must be a
+    command the commit boundary ACTUALLY RUNS (config/rail_registry.yaml#commit_boundary.must_contain, read here rather
+    than restated - C12). A declaration whose instrument is not in the boundary is REFUSED, not printed.
+    """
+    block = cfg.get(CERTIFICATION_KEY)
+    if block is None:
+        return []
+    if not isinstance(block, dict):
+        return ["config/r5_review_gate.yaml#" + CERTIFICATION_KEY + " is not a mapping - a split nobody can read"]
+    kinds = block.get("kinds")
+    if not isinstance(kinds, dict) or not kinds:
+        return ["config/r5_review_gate.yaml#" + CERTIFICATION_KEY + ".kinds names no kind, so nothing is split"]
+    out: list[str] = []
+    joined = " ".join(str(b) for b in boundary)
+    for kind, spec in kinds.items():
+        if not isinstance(spec, dict):
+            out.append(str(kind) + ": kind is not a mapping")
+            continue
+        instrument = str(spec.get("instrument") or "").strip()
+        if not instrument:
+            out.append(str(kind) + ": names no instrument - a kind certified by nobody is the hole this block prevents")
+            continue
+        if instrument == SEAT_INSTRUMENT:
+            continue
+        rails = [str(r).strip() for r in (spec.get("rail_commands") or []) if str(r).strip()]
+        if not rails:
+            out.append(str(kind) + ": instrument " + instrument + " names no rail_commands - that is a NAME, not an instrument (BUG-540)")
+        for rail in rails:
+            token = rail.split()[1] if len(rail.split()) > 1 else rail
+            if token not in joined:
+                out.append(str(kind) + ": instrument " + instrument + " names a rail the commit boundary does NOT run: "
+                           + rail + " - an exemption for a rail nobody invokes is a hole (D-3514)")
+        if str(kind) != "code" and not [str(x) for x in (spec.get("paths") or [])]:
+            out.append(str(kind) + ": kind names no paths, so it certifies nothing while reading as a split")
+    return out
+
+
+def seat_bypass_faults(cfg: dict, paths: list) -> list[str]:
+    """Every reason the split may not stand against a STAGED set: a kind may not take a PROGRAM off the seat.
+
+    THE HOLE THIS CLOSES, found by auditing the split this same round rather than by a report. `certifier_for` asks the
+    kinds in declaration order, and only a kind literally named `code` is skipped. So one added kind -
+
+        bypass: {instrument: declaration_rails, paths: ['scripts/*.py']}
+
+    - would route every module in this repository past the instrument that reviews modules, and NOTHING would refuse
+    it: `certification_faults` would find its rail_commands lawful, its paths non-empty and every named rail inside the
+    commit boundary. All three of those tests pass for a split that has stopped being a split. That is D-3514 clause A
+    exactly (a gate may not certify its own loosening): the change is made in the DECLARATION of who certifies, and it
+    is certified by the instruments it just appointed. So the question is asked of the ACT and not of the actor - "is
+    any staged PROGRAM claimed by an instrument that is not the seat?" - which is decidable, needs no model call, and
+    cannot be satisfied by any amount of well-formed YAML.
+
+    THE SUFFIX LIST IS DECLARED, NOT ASSUMED (C12): `certification.code_suffixes`. It is REQUIRED as soon as one kind is
+    certified by something other than the seat, because a split that cannot say what a program IS cannot show that it
+    leaves programs alone - and an absent list would read as "no program was found", which is the shape of every hole
+    in this file. An unknown suffix is NOT guessed at: a path this rail cannot classify falls to the seat through
+    `certifier_for`'s fail-closed fallback, which is the stricter route.
+    """
+    block = cfg.get(CERTIFICATION_KEY)
+    if not isinstance(block, dict) or not block:
+        return []
+    kinds = block.get("kinds")
+    if not isinstance(kinds, dict) or not kinds:
+        return []  # certification_faults already refuses a block that splits nothing; one refusal, one home
+    non_seat = [
+        str(kind)
+        for kind, spec in kinds.items()
+        if isinstance(spec, dict) and str(spec.get("instrument") or "").strip() not in ("", SEAT_INSTRUMENT)
+    ]
+    if not non_seat:
+        return []
+    suffixes = [str(s).strip() for s in (block.get("code_suffixes") or []) if str(s).strip()]
+    if not suffixes:
+        return [
+            "config/r5_review_gate.yaml#" + CERTIFICATION_KEY + ".code_suffixes is not declared - without it no rail "
+            "can tell a program from a declaration, so the split cannot demonstrate that it leaves programs to the "
+            "seat (D-3514)"
+        ]
+    out: list[str] = []
+    for rel in paths:
+        instrument = certifier_for(rel, cfg)
+        if instrument == SEAT_INSTRUMENT:
+            continue
+        for suffix in suffixes:
+            if rel.endswith(suffix):
+                out.append(
+                    rel + " is a PROGRAM (" + suffix + ") claimed by " + instrument + " - a split may move a "
+                    "DECLARATION off the seat and never a program, because a config edit that appoints the certifier "
+                    "would otherwise be the change that stops a module being read (D-3514 clause A)"
+                )
+                break
+    return out
+
+
+def boundary_commands() -> list:
+    """The commit boundary own command list, read from its ONE declaration (never restated here - C12)."""
+    try:
+        data = yaml.safe_load(RAIL_REGISTRY.read_text(encoding="utf-8")) or {}
+    except OSError:
+        return []
+    block = (data.get("commit_boundary") or {}) if isinstance(data, dict) else {}
+    return [str(x) for x in (block.get("must_contain") or [])]
+
+
 def check_staged() -> int:
     """The live commit-boundary reading: every staged deep-tier file must carry an UNCORRUPTED deep-reviewer APPROVE."""
     cfg = load_config()
@@ -560,6 +705,16 @@ def check_staged() -> int:
     policy: dict = draw_policy(cfg)
     acked: set[tuple[str, str]] = ack_keys(policy)
     stale: list[str] = stale_acks(policy)
+    staged = staged_paths()
+    cert_faults = certification_faults(cfg, boundary_commands()) + seat_bypass_faults(cfg, staged)
+    if cert_faults:
+        print("FAIL R5 commit rail: " + str(len(cert_faults)) + " fault(s) in the DECLARED CERTIFIER SPLIT "
+              + REFUSAL_MARKER + " (BUG-1503/D-3514):")
+        for fault in cert_faults:
+            print("  - " + fault)
+        print("  -> an exemption must name an INSTRUMENT the boundary runs, and may never claim a PROGRAM; fix "
+              "config/r5_review_gate.yaml#" + CERTIFICATION_KEY)
+        return 1
     if stale:
         # The 2026-11-14 finding (33/34 on --selftest for a day): an acknowledgement was added lawfully, the file was
         # then edited twice, and the entry became an inert record that still LOOKED like coverage. A stale entry is
@@ -589,7 +744,13 @@ def check_staged() -> int:
     abstentions: int = 0
     draws_total: int = 0
     exempt: list[str] = []
-    for rel in staged_paths():
+    elsewhere: list[str] = []
+    for rel in staged:  #: ONE read of the staged set: the split guard above asked it already
+        instrument = certifier_for(rel, cfg)
+        if instrument != SEAT_INSTRUMENT:
+            #: NAMED, never silent (D-3416): the green line states what the seat did not ask, and who answered instead.
+            elsewhere.append(rel + " -> " + instrument)
+            continue
         if tier_for(rel, cfg) != "deep":
             continue
         if is_material(rel, cfg):
@@ -739,6 +900,16 @@ def check_staged() -> int:
                 + str(len(exempt))
                 + " declared NOT SOURCE, no verdict owed: "
                 + ", ".join(sorted(exempt))
+            )
+        )
+        + (
+            ""
+            if not elsewhere
+            else (
+                "; "
+                + str(len(elsewhere))
+                + " certified by a DECLARED INSTRUMENT (not the seat): "
+                + ", ".join(sorted(elsewhere))
             )
         )
     )
@@ -1309,6 +1480,77 @@ def selftest() -> int:
               certify(self_path, "aaaa", small, cap, div_approve, pol, acked_none, 4000,
                       scope=forb_small) == "diff_forbidden",
               certify(self_path, "aaaa", small, cap, div_approve, pol, acked_none, 4000, scope=forb_small))
+
+    #: BUG-1503/T-430 — THE KIND SPLIT, in BOTH directions plus the hole that would make it an exemption rather than a
+    #: certification. Fixtures are PURE (a hand-built config), so the refusal can be SEEN rather than assumed.
+    split_cfg = {
+        CERTIFICATION_KEY: {
+            "kinds": {
+                "declaration": {
+                    "instrument": "declaration_rails",
+                    "paths": ["config/*.yaml"],
+                    "rail_commands": ["python3 scripts/check_declaration_consumers.py --staged"],
+                },
+                "code": {"instrument": SEAT_INSTRUMENT, "paths": []},
+            }
+        }
+    }
+    boundary_ok = ["python3 scripts/check_declaration_consumers.py --staged"]
+    check("SPLIT: a declaration is certified by the declaration rails, not the seat",
+          certifier_for("config/domain_anchors.yaml", split_cfg) == "declaration_rails", "declaration_rails")
+    check("SPLIT: a module is still the SEAT question (the split did not touch code)",
+          certifier_for("scripts/task_register.py", split_cfg) == SEAT_INSTRUMENT, SEAT_INSTRUMENT)
+    check("SPLIT: an UNKNOWN kind falls back to the seat (fail closed, never a free exemption)",
+          certifier_for("pipeline/weird.bin", {"nonesuch": True}) == SEAT_INSTRUMENT, SEAT_INSTRUMENT)
+    check("SPLIT: a well-formed split raises no fault",
+          certification_faults(split_cfg, boundary_ok) == [], [])
+    hole_cfg = {
+        CERTIFICATION_KEY: {
+            "kinds": {
+                "declaration": {
+                    "instrument": "declaration_rails",
+                    "paths": ["config/*.yaml"],
+                    "rail_commands": ["python3 scripts/check_nobody_invokes_this.py --staged"],
+                }
+            }
+        }
+    }
+    check("SPLIT: an instrument the commit boundary does NOT run is REFUSED (the exemption-as-hole test)",
+          bool(certification_faults(hole_cfg, boundary_ok)), True)
+    nameless_cfg = {CERTIFICATION_KEY: {"kinds": {"declaration": {"instrument": "declaration_rails",
+                                                                  "paths": ["config/*.yaml"]}}}}
+    check("SPLIT: an instrument that names no rail is a NAME, not an instrument (BUG-540)",
+          bool(certification_faults(nameless_cfg, boundary_ok)), True)
+    pathless_cfg = {CERTIFICATION_KEY: {"kinds": {"declaration": {"instrument": "declaration_rails",
+                                                                  "paths": [],
+                                                                  "rail_commands": boundary_ok}}}}
+    check("SPLIT: a kind that names no paths certifies nothing while reading as a split",
+          bool(certification_faults(pathless_cfg, boundary_ok)), True)
+
+    #: THE BYPASS (D-3514 clause A), in BOTH directions. A split that can take a PROGRAM off the seat is not a split,
+    #: it is an exemption - and the fixture is the exact YAML that would have done it, which every other test in this
+    #: block passes. The quiet arm matters as much as the loud one: a guard that reds on the lawful split would be a
+    #: rail nobody can satisfy (BUG-540), and this repository has refused two of those in one day.
+    bypass_cfg = {
+        CERTIFICATION_KEY: {
+            "code_suffixes": [".py"],
+            "kinds": {
+                "bypass": {
+                    "instrument": "declaration_rails",
+                    "paths": ["scripts/*.py"],
+                    "rail_commands": ["python3 scripts/check_declaration_consumers.py --staged"],
+                },
+                "code": {"instrument": SEAT_INSTRUMENT, "paths": []},
+            },
+        }
+    }
+    check("SPLIT: a kind that claims a PROGRAM is REFUSED (a config edit may not stop a module being read)",
+          bool(seat_bypass_faults(bypass_cfg, ["scripts/task_register.py"])), True)
+    check("SPLIT: the lawful split raises no bypass fault on the same module (the quiet arm)",
+          seat_bypass_faults({CERTIFICATION_KEY: {"code_suffixes": [".py"], "kinds": split_cfg[CERTIFICATION_KEY]["kinds"]}},
+                             ["scripts/task_register.py", "config/domain_anchors.yaml"]) == [], [])
+    check("SPLIT: a split that never says what a PROGRAM is cannot show it leaves programs alone",
+          bool(seat_bypass_faults(split_cfg, ["config/domain_anchors.yaml"])), True)
 
     print("  controls " + str(sum(results)) + "/" + str(len(results)) + " held")
     return 0 if all(results) else 1

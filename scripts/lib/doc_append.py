@@ -56,6 +56,19 @@ def append_once(
     see itself afterwards is a failed write (D-3036), so it raises rather than returning True.
     """
     target = pathlib.Path(path)
+    if marker not in entry:
+        # A KEY THAT IS NOT IN THE TEXT CAN NEVER BE FOUND IN THE DOCUMENT (2026-11-15, MEASURED twice in one
+        # sitting). The guard is `marker in text`, so a key typed by hand that differs from the entry - an ellipsis
+        # dropped from `R-41 ... R-47`, the backticks dropped from an id - makes the entry UNGUARDABLE: the append
+        # writes correctly, the read-back then refuses, and had the read-back been absent the NEXT run would have
+        # appended the same block a second time. That is BUG-1145's duplicate by a different route: not a missing
+        # lock but a key that cannot address its own row. The key is therefore required to be a LITERAL SUBSTRING of
+        # what it guards, and the refusal names the two shapes that produced the defect rather than the symptom.
+        raise ValueError(
+            "FAIL-CLOSED: " + writer + " passed a duplicate key that does not appear in its own entry (" + marker
+            + ") - a key that is not a literal substring of the text can never be found after the write, so the next "
+              "run would append the same block twice (BUG-1145). Derive the key from the entry instead of typing it."
+        )
     with locked(target):
         text = target.read_text(encoding="utf-8") if target.is_file() else ""
         if marker in text:

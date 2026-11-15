@@ -2,8 +2,8 @@
   "schema_version": "1.2",
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
-  "total_ids": 1352,
-  "open_n": 357,
+  "total_ids": 1353,
+  "open_n": 358,
   "closed_n": 993,
   "held_n": 2,
   "c15_threshold": 5,
@@ -3759,6 +3759,17 @@
         "lint_gate.py",
         "run_ladder.py",
         "temp/ladder_receipt.json"
+      ]
+    },
+    {
+      "id": "BUG-1511",
+      "title": "(HIGH, OPEN 2026-11-15) \u2014 THE ENGINE WAS UPGRADED 0.7.3 -> 0.8.0rc1 AND NOTHING RE-CALIBRATED THE SEATS: ALL SIX SEATS ARE DEAD AND THE",
+      "events": 1,
+      "artifacts": [
+        "config/model_roles.yaml",
+        "governance/calibration_receipts.jsonl",
+        "scripts/check_seat_claim.py",
+        "scripts/hardware_calibrate.py"
       ]
     }
   ],

@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1619 decisions (census stamp 481ed0169abf8f9d, 2026-11-15) · 1352 bugs (357 open / 993 closed / 2 held; highest OPEN = BUG-1510) · 126 open tasks (MUST 42 / SHOULD 78 / WORTH 6; OWNER-moved 1, pipeline-moved 125; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1619 decisions (census stamp 481ed0169abf8f9d, 2026-11-15) · 1353 bugs (358 open / 993 closed / 2 held; highest OPEN = BUG-1511) · 126 open tasks (MUST 42 / SHOULD 78 / WORTH 6; OWNER-moved 1, pipeline-moved 125; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1619 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 882 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 25 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1619, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 357 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 99 · 🟨 MED 193 · 🟩 LOW 50 · UNLABELLED 0 (BUG-757) of 357 open.
+> Open BUGS by severity (population = the census's 358 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 100 · 🟨 MED 193 · 🟩 LOW 50 · UNLABELLED 0 (BUG-757) of 358 open.
 >
 > **OWNER LANE (1) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -47247,3 +47247,16 @@ in the other direction.
 WHY IT IS THIS BUG AND NOT 18: the defect that made 18 invisible is ONE thing - a reading whose POPULATION is a
 recipe that stops, whose REMEDY is an act nothing schedules, and whose RECEIPT lives where no diff can review it.
 Fix the scheduling and the tier and the receipt home, and the next 18 are found on the day they are born.
+
+## BUG-1511 (HIGH, OPEN 2026-11-15) — THE ENGINE WAS UPGRADED 0.7.3 -> 0.8.0rc1 AND NOTHING RE-CALIBRATED THE SEATS: ALL SIX SEATS ARE DEAD AND THE FACE KEPT ADVERTISING THEM
+
+MEASURED 2026-11-15, reading `scripts/check_seat_claim.py --check` to the bottom (the FATAL-class red the whole-set reading surfaced, and the reason the recommendation told me to read it FIRST):
+  claim     Apple M1 Max / 64.0 GiB / engine 0.7.3
+  derived   Apple M1 Max / 64.0 GiB / engine 0.8.0rc1
+  => 13 fault(s): all six roles read `source=MEASURED` in the face, `UNCALIBRATED` from the receipts, and `hardware.engine_version` reads 0.7.3 in the face, 0.8.0rc1 live.
+
+THE ROOT CAUSE IS THE ENGINE, NOT THE RAIL. `defaults read /Applications/oMLX.app/Contents/Info.plist CFBundleShortVersionString` = **0.8.0rc1**. Every row in `governance/calibration_receipts.jsonl` is keyed to an older ruler (0.7.3: 35 rows, last 2026-11-10T16:40:10; 0.7.3rc1: 43 rows; 0.7.3.dev2: 19 rows). The face `config/model_roles.yaml` was last written 2026-11-10T17:51 under 0.7.3. So the upgrade happened after 2026-11-10 and the face has advertised six dead seats for up to 5 days.
+
+THIS IS BUG-1201 limb (b) RE-OCCURRING, AND THIS TIME THE RAIL CAUGHT IT. check_seat_claim is RED, not silent — the rail WORKS. The dead body is the UPGRADE PROCESS: the engine moved version and no rail reddened the moment it did, so the face kept publishing qualifications the receipts no longer support. The remedy is mechanical and $0: `python3 scripts/hardware_calibrate.py --write` under 0.8.0rc1 (re-cut the face, do not hand-edit it).
+
+CONSEQUENCE (FATAL): every "the reviewer QUALIFIED this" sentence in the decision log since 2026-11-10 is priced against a face whose `review` seat reads QUALIFIED / MEASURED / n=3 while the receipts under the live engine say UNCALIBRATED. The R5 reviewer's gate (`r5_review`, false_approve figure) was measured under 0.7.3 too, so it is stale under the live engine by the same ruler gap. This outranks the other 21 reds because it is the provenance of every other rail's "a qualified reviewer approved this" claim.

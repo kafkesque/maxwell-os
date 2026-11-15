@@ -8,9 +8,9 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1613 decisions (census stamp 371472e0cd19365a, 2026-11-15) · 1345 bugs (356 open / 987 closed / 2 held; highest OPEN = BUG-1503) · 114 open tasks (MUST 34 / SHOULD 74 / WORTH 6; OWNER-moved 2, pipeline-moved 112; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1614 decisions (census stamp e0cca620447c4c29, 2026-11-15) · 1346 bugs (356 open / 988 closed / 2 held; highest OPEN = BUG-1503) · 116 open tasks (MUST 34 / SHOULD 76 / WORTH 6; OWNER-moved 2, pipeline-moved 114; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1613 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 876 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 25 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1613, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1614 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 877 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 25 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1614, D-2987/BUG-765)
 >
 > Open BUGS by severity (population = the census's 356 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 97 · 🟨 MED 194 · 🟩 LOW 50 · UNLABELLED 0 (BUG-757) of 356 open.
 >
@@ -21,7 +21,7 @@
 > | T-417 | 🔴 MUST | RUN LANE-A AS DECLARED WAVES - 237 repo-text bugs, 15 at a time, each wave closed only by a rail run the condu | (1) A wave is 15 rows or fewer, declared before it starts, and every r |
 > | T-422 | 🟠 SHOULD | RUN ONE BOUNDED CALL-TIME OBSERVATION EXPERIMENT - SAFEAGENTS IN LOG-ONLY MODE, ADOPTION CRITERION FIXED BEFOR | (1) The owner fixes the adoption criterion and the session count BEFOR |
 >
-> **PIPELINE LANE (112) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
+> **PIPELINE LANE (114) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
 >
 > | id | pri | state | task | evidence |
 > |---|---|---|---|---|
@@ -38,7 +38,7 @@
 > | T-375 | 🔴 MUST | 🔴 open | THE CORPUS PASS, SIZED IN BYTES - 1,096 distinct library works are converted by nothing on this host, and the  | MEASURED 2026-11-11 by the FIRST live run of scripts/measure_corpus_identity.py: library 1 |
 > | T-376 | 🔴 MUST | 🔴 open | STOP THE BLEED AT THE WRITER - the write_guard must not copy a pre-state whose bytes git already holds, becaus | MEASURED 2026-11-11, by the rotation's own receipts: `governance/evidence/reclaim_audit_20 |
 >
-> _the face is a VIEW: 12 of 112 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 114 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 >
 > **STANDING RULES — in effect, never close (1):**
 >
@@ -46719,3 +46719,196 @@ hold as an object of judgement, or a prompt shape that reads to it as a quotatio
 consistent with the four draws, and one draw per arm cannot separate them (D-3380 clause 4). Four abstentions on one
 digest is the ceiling — a fifth draw would be shopping (BUG-1199/D-3323) — so the diagnosis belongs to an instrument:
 T-430 bisects SIZE on the committed reader and the mapping is changed on that table, never on a hunch.
+
+## BUG-1503 (MED, OPEN 2026-11-15) — SECOND EVENT: THE QUESTION IS NOT THE VARIABLE AND THE BOUNDARY IS NOW BOUNDED
+
+**Status:** OPEN (unchanged). Two further draws on 2026-11-15 narrow the defect without closing it, and they are the
+first evidence on it that was DESIGNED rather than accumulated.
+
+| artifact | bytes | prompt_tokens | question | verdict |
+|---|---|---|---|---|
+| `config/db_torn_upload_guard.yaml` | 648 | 3,057 | shipped (code-shaped) | APPROVE |
+| `config/domain_anchors.yaml` | 32,406 | 9,560 | shipped (code-shaped) | **APPROVE** |
+| `config/r5_review_gate.yaml` | 62,843 | 17,636 | **declaration-shaped (new, written for this test)** | INSUFFICIENT |
+| `config/r5_review_gate.yaml` | 62,843 | 19,709 / 19,784 | shipped (code-shaped) | INSUFFICIENT (×4 earlier) |
+
+**WHAT IS NOW RULED OUT.** (1) The QUESTION is not the discriminator: a question written FOR a YAML declaration -
+consistency between cells, no silently disabled guard, no cap that cannot be met - still abstained on the same
+artifact at the same tier and budget, while the shipped code-shaped question APPROVED a 32 KB YAML. (2) The TIER is
+not the discriminator: deep was tested on the 62 KB artifact and abstained (19,709 prompt tokens). (3) The FENCE is
+not the discriminator: it is identical in every row above and the payload was verified verbatim inside it.
+
+**WHAT IS LEFT, AND IT IS NOW A BAND RATHER THAN A GUESS.** Size: 32,406 B approves at 9,560 prompt tokens and
+62,843 B abstains three ways. So the boundary lies in (32 KB, 62 KB) and T-430's bisect narrows it. The remedy this
+points at is already this repository's declared one for the same shape of problem - `writer_census.remedy`: *split it
+into reviewable modules; NEVER raise the cap* - which for a policy artifact means splitting by concern with a
+composition key, and would also make the file reviewable BY A HUMAN. It is NOT done here: splitting the gate's own
+declaration is clause-A territory and needs the bisect first.
+## BUG-1504 (MED, OPEN 2026-11-15) — THE TASK REGISTER ACCEPTS A ROW THAT CITES A DECISION NAMING NO RECORD, AND `source` IS A FROZEN CELL, SO THE FABRICATION IS PERMANENT AT BIRTH
+
+**File:** `scripts/task_register.py` (`add_row`, `validate_row`) · **Symptom:** a row's `source`/`why`/`gate` cites
+`D-xxxx` as authority when no such record exists, and every rail stays green · **Status:** OPEN · **Source:** this
+sitting's forensic audit of its own write.
+
+**WHAT IS WRONG.** A task row cites decisions to justify itself (`source: D-3421 ...`, `why: ... D-3273 ...`). Those
+tokens are read by people as authority and by NOTHING ELSE: no rail resolves them, and the register's birth gate
+(`add_row`) checks structure, mint hygiene and decidability but never asks whether the ids the row CITES exist. The
+consequence is not cosmetic. `source` is an IDENTITY cell (`IDENTITY_CELLS = ("id", "title", "source")`), and the
+register's own doctrine (`transition_faults`) states that an identity cell may never change — "a row may not rewrite
+what makes it that row; close it and open a new task instead". So a row born citing a decision that names no record is
+wrong FOREVER, and no route in this writer can repair it.
+
+**MEASURED 2026-11-15, zero model cost, one pass over `config/task_register.yaml` through the repository's OWN
+grammar** (`config/decisions_policy.yaml#citation.pattern` plus its `allow_ids`, the same reader
+`check_decision_membership.py` uses): **24 of 249 rows cite an id that resolves to no record — 33 occurrences, 23
+distinct tokens.** The rows: T-107, T-118, T-121, T-123, T-124, T-125, T-126, T-129, T-157, T-187, T-195, T-198,
+T-205, T-208, T-313, T-323, T-327, T-331, T-357, T-383, T-398, T-414, T-431, T-432. The tokens:
+`D-2120 D-2184 D-2185 D-2284 D-2308 D-2309 D-2385 D-2488 D-2537 D-2549 D-2567 D-2590 D-2630 D-2635 D-295 D-3239
+D-3330s D-336 D-3518 D2995 D3075 D3087 D3261`. The un-hyphenated forms (`D2995`, `D3075`, `D3087`, `D3261`) and the
+typo `D-3330s` are cited the same way and fail the same join — which is the argument for one reader rather than a
+tidy-looking second list.
+
+**THE FIRST INSTANCE IS THIS SITTING'S OWN.** T-431 and T-432 were born on 2026-11-15 citing `D-3518 clause 4`. There
+is no D-3518: a draft record carrying that id was submitted to `recompute_decision_summary.py --mint` that same
+afternoon and **REFUSED** — "names no `bugs:` list - a decision that fixes nothing cannot be joined to the register
+(D-2660)" — and the draft file was deleted. The rows kept the citation. So the repository's own doctrine was committed
+against itself: `scripts/check_revoked_references.py` states that "a docstring is archaeology and is NOT a reference;
+a comment is invisible to the AST", and a task row is one step up from that — its citations bind nothing either, while
+looking exactly like the ones that do.
+
+**THE DECISION REGISTER ALREADY ANSWERS THIS, ONE REGISTER OVER.** `scripts/lib/decisions/route_mint.py`
+(`citation_self_problems`, CLAUSE 6) resolves every D-token in a record's own payload BEFORE a byte is written, and
+its own docstring states the SCOPE RULE that makes such a gate usable at all: *"the gate asks 'does THIS record cite
+an id that resolves?', never 'is the register clean?' - the second question is the rail's, and asking it here would
+make every mint refuse while any earlier record carried a defect (two readers, two jobs)."* The task register has no
+such clause. That asymmetry IS the bug: **the decision register does not accept fabricated authority; the task
+register does.**
+
+**WHY THE FIX IS THE BIRTH GATE AND NOT A REGISTER-WIDE RAIL (BUG-540/D-3512).** A rail that reds on the 24
+pre-existing rows is a rail nobody can satisfy — the cells are frozen, so the debt cannot be repaired in place — and
+that is precisely the shape T-431 was CLOSED for one hour earlier ("REFUSED ON MEASUREMENT": a rail red on 1,061
+sites is not a rail). The declared split is therefore: **REFUSE the new row** (the inflow: satisfiable, and green on
+arrival) and **REPORT the pre-existing 24** as declared debt, in `closure_debt()`'s own shape (reported, never
+repaired), with the repair route owned by T-426 and this bug closed when the inflow half is railed.
+
+**PROPOSED FIX.** `citation_faults(record, known)` asked of the INCOMING row only, wired into `add_row` and printed
+by `validate_row` with the population it resolves against; a report-only `citation_debt(doc, known)` on `--check`; the
+grammar and `allow_ids` READ from `config/decisions_policy.yaml#citation` through
+`check_decision_membership.citation_problems` (the one reader — no second grammar, C12/D-2646) and the ids read from
+`config/decisions.yaml` once per invocation. Controls in BOTH directions, including the one that keeps the gate's scope
+honest: *a register already carrying 24 bad rows still ADMITS a clean new row.*
+## BUG-1504 CORRECTION 2026-11-15 (SAME SITTING) — THE POPULATION IS 6 ROWS, NOT 24: THE FIRST COUNT CAME FROM A HAND-ROLLED JOIN, AND THE REPOSITORY'S OWN READER DISAGREES WITH IT BY 4x
+
+**WHAT WAS WRONG.** The entry above states "24 of 249 rows ... 33 occurrences, 23 distinct tokens". The correct
+population, measured with the reader the rail actually uses, is **6 of 249 rows, 6 occurrences, 4 distinct tokens**.
+
+| row | token cited | what it is |
+|---|---|---|
+| T-107 | `D2537` | names no record |
+| T-313 | `D3239` | names no record |
+| T-323 | `D2537` | names no record |
+| T-327 | `D3330S` | a TYPO - upper-cased by the reader; `D-3330` is not the id either |
+| T-431 | `D3518` | the draft the mint REFUSED on 2026-11-15 |
+| T-432 | `D3518` | the same draft, cited the same hour |
+
+**WHY IT WAS WRONG, AND IT IS THE SAME DEFECT ONE LEVEL UP.** The first scan compared RAW STRINGS
+(`token in {record.id}`). The register's own reader compares `normalized_id`, which maps `D-2120` and `D2120` to ONE
+id — and 18 of the 23 "absent" tokens were decisions that ARE minted, written without the hyphen
+(`D2185`, `D2284`, `D2309`, `D295`, `D3075`, `D3087`, `D3261`, `D2590`, ...). A hand-rolled join invented a defect
+population 4x too large, which is exactly the failure mode this bug is about — two readers, two answers (D-2646) —
+committed by the author of the fix, in the same sitting, in the evidence of the bug.
+
+**THE LESSON, AND IT IS NOW IN THE CODE.** A number quoted by a bug or a rail must come from the READER THAT ENFORCES
+THE RULE, never from a convenient re-implementation (D-2646/D-3509: "state the population before you state the
+number" — and the population is only a population if the reader that will be asked agrees it is one). The count in
+`scripts/task_register.py#citation_faults` is therefore quoted from `unresolved_decision_citations` itself, and its
+docstring records this correction rather than the first number.
+
+**WHAT IS UNCHANGED.** (1) The defect is real and it is permanent: 6 rows cite authority that does not exist, `source`
+is an IDENTITY cell no route may amend, and no rail asked the question until today. (2) The asymmetry is real: the
+decision register resolves its own citations at mint (CLAUSE 6); the task register resolved nothing. (3) The remedy is
+the same and it is the inflow gate, with the 6 reported as declared debt (`closure_debt()`'s shape) and the repair
+route owned by T-426. (4) The first instance is still this sitting's own: T-431 and T-432 were born citing `D-3518`
+hours after the mint refused that id.
+
+**WHAT IT DOES NOT CHANGE, STATED SO NOBODY OVER-READS IT.** A population of 6 does not make the rail optional — a
+register whose `source` cells can never be corrected accumulates them one authoring cycle at a time, and the six
+above are the whole accumulation to date.
+## BUG-1504 (MED, FIXED 2026-11-15) — THE TASK REGISTER NOW RESOLVES THE DECISION IDS A NEW ROW CITES, AT THE ONE SEAT WHERE THE DEFECT IS STILL REFUSABLE: THE BIRTH GATE
+
+**FIXED the same sitting it was found, at the INFLOW and only the inflow** (D-3518 clauses 2-3). `scripts/task_register.py`
+gained `citation_faults(record, known)` — asked of the incoming row by `add_row`, printed by `--validate` with the
+population it resolves against, and wired into `--add` with no default (T-353: an optional birth gate is one every caller
+can skip) — plus `citation_debt(doc, known)`, which REPORTS the pre-existing rows on `--check` in `closure_debt()`'s own
+shape. The join is NOT a second grammar: `scripts/lib/decisions/route_mint.py#unresolved_decision_citations` was extracted
+so the decision register's CLAUSE 6 and the task register's birth gate call ONE reader, over
+`config/decisions_policy.yaml#citation` through `check_decision_membership.citation_problems` (C12/D-2646).
+
+**MEASURED AFTER THE FIX, and the numbers are the reader's, not the author's:**
+
+| reading | before | after |
+|---|---|---|
+| rows citing an id that names no record | 6 of 249 | **4 of 250** |
+| which rows | T-107, T-313, T-323, T-327, T-431, T-432 | T-107, T-313, T-323, T-327 (declared debt) |
+| `--validate` | resolved nothing | resolves against 1,614 minted ids and REFUSES a fabricated token |
+| controls | 47/47 | **51/51** |
+
+**WHY TWO OF THE SIX DISAPPEARED, WHICH IS THE POINT.** T-431 and T-432 cited `D-3518 clause 4`; the mint had refused the
+draft that carried that id, and this sitting minted the subject of that draft once it had a bug it actually fixes
+(**D-3518**, whose bugs list is this bug) — so the two rows are true now, **by order rather than by luck**, and the gate
+added here is what stops the next author from citing an id that does not exist. The remaining four are **declared debt**:
+their `source` cells are frozen, no route may amend them, and the repair question belongs to T-426. This bug is closed on
+the INFLOW half (the half that is satisfiable); the debt line stays printed on every `--check` until T-426 lands.
+
+**THE FOUR NEW CONTROLS, each a direction that could have been faked:** a row citing an id that names no record is
+REFUSED (the T-431/T-432 shape, reconstructed); a row citing a MINTED decision is ADMITTED (the gate refuses fabrication,
+not the act of citing); a register ALREADY carrying a bad row still admits a clean new row (BUG-540: the split is inflow
+vs corpus, and a gate that answers both refuses every write); and the debt census NAMES the bad row and refuses nothing.
+The fixtures use THREE-digit ids on purpose — the reader's grammar is `D-?\\d{3,4}`, so the first version of two of these
+controls used `D-9`/`D-1` and passed while testing **nothing** for four minutes. That is now stated in the fixture comment,
+because a control that cannot fail is a comment (BUG-492).
+
+**DECLARED BLIND SPOT, NOT A CLAIM OF COMPLETENESS.** A one- or two-digit token (`D-9`, `D-42`) is INVISIBLE to this join
+and passes because it is not read. Widening the grammar here would be a second reader; the grammar belongs to the policy the
+FATAL membership rail applies, and widening it is that rail's decision, not this gate's.
+
+**AND THE EVIDENCE OF THIS BUG INCLUDES ITS OWN CORRECTION** (see the block above): the first count said 24 rows / 33
+tokens, because it compared raw strings while the reader compares `normalized_id`. The number that stands is the reader's.
+## BUG-1503 (MED, OPEN 2026-11-15) — THIRD EVENT: A CONTROLLED PAIR THE SAME DAY KILLS SIZE-ALONE, SO THE DISCRIMINATOR IS THE ARTIFACT'S KIND AND NOT ITS LENGTH
+
+**Status:** OPEN (unchanged, and now mis-stated in the previous event — corrected here). The second event concluded that
+"what is left is size, and it is a band (32 KB, 62 KB)". A draw taken later the same day, by the same seat, on the same
+fence, at the same tier budget, **refutes size as sufficient**.
+
+| artifact | kind | bytes | prompt_tokens | verdict |
+|---|---|---|---|---|
+| `config/r5_review_gate.yaml` | declaration | 62,843 | 19,709 / 19,784 (×4 draws) | INSUFFICIENT (claims source absent) |
+| `scripts/task_register.py` | code | **66,134** | **19,543** | **APPROVE** |
+
+**THE PAIR IS CONTROLLED, WHICH IS WHY IT BITES.** Size differs by 5.2% (the LARGER artifact approved), prompt tokens
+differ by 1.2% (the CHEAPER prompt approved), the tier (deep), the fence (`scripts/lib/research_envelope.py`), the model
+(`gpt-oss-20b-MXFP4-Q8`), the temperature (0.0) and the reviewer question are identical, and both draws happened on
+2026-11-15 within the same sitting. So "above ~32 KB a policy artifact stops being reviewable" cannot be the mechanism,
+because 66 KB of a different KIND of artifact was reviewed.
+
+**WHAT THE THIRD EVENT ACTUALLY SAYS.** The remaining variable is the ARTIFACT'S KIND — a declaration of policy cells
+with nothing to be "wrong" about, versus a module with defects a reviewer can name. It is consistent with every earlier
+observation: the 648 B YAML approved (small enough to be held whole), the 32,406 B YAML approved (9,560 tokens), and the
+62,843 B YAML abstained four times while claiming the source was absent. It is also consistent with the four abstentions'
+WORDING: a reviewer that cannot find a "file to review" in a declaration has not misunderstood the question, it has
+misclassified the material.
+
+**WHAT IS STILL NOT CONCLUDED, AND THE LIMIT IS THE SAME ONE AS BEFORE.** n=1 on the code arm of this pair (D-3380
+clause 4: one observation per arm cannot attribute a verdict), and the two artifacts are not a designed experiment —
+they are two real draws that happen to control four variables. So this is a READING that kills a hypothesis, not an
+attribution that establishes one. **T-430's design is therefore still correct and now better aimed**: it holds KIND fixed
+(a policy artifact, truncated) and varies SIZE, which is the only way to tell "declarations of this kind are unreadable at
+any size" from "declarations of this kind are unreadable above N bytes". A bisect that varied both at once would produce
+another pair nobody can attribute.
+
+**WHAT IT DOES NOT CHANGE.** The seat still cannot certify the artifact that declares its own law (BUG-1503's headline),
+the diff route is still forbidden for it by D-3514 clause A, and the remedy is still the repository's own declared one
+(`writer_census.remedy`: split it into reviewable modules, never raise the cap) — now with a sharper reason: if the
+obstacle is the KIND, splitting a policy declaration into smaller policy declarations does not fix it, and the remedy that
+DOES is to declare the non-code question the seat should have been asking all along. That decision is T-430's to make on
+its table, and it must name the kind, not only the size.

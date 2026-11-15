@@ -5976,3 +5976,69 @@ tasks:
     scripts/r5_review_gate.py --file <copy> --tier <tier>`; the five verdicts (including the untruncated original) are tabulated in governance/evidence/ with the prompt_tokens of each. The task closes when
     the table is committed AND the tier mapping (or a declared non-code artifact question) is changed ON that table, with the boundary named as a band rather than a single number.
   state: open
+- id: T-431
+  priority: SHOULD
+  mover: pipeline
+  source: D-3518 clause 4 + R-38e (the talk's "prose is unenforceable" applied to this repo's own citation practice), 2026-11-15
+  why: 'This repository quarantines prose by declaring it non-binding, and then cites `D-xxxx`/`BUG-xxxx` in thousands of comments and docstrings as if those ids were authority. No rail resolves them: check_revoked_references
+    resolves revoked TOKENS, check_decision_membership resolves ids NAMED IN DECISION-LOG, and neither reads code. So a comment citing a superseded decision reads exactly like one citing a live rule, which
+    is fabricated authority - the same class as a gate naming a dead path (T-359) - and it is mechanically checkable. This is the one place where the quarantine is dishonest, and fixing it is what makes
+    "prose is non-binding" true rather than declared.'
+  evidence: 'MEASURED 2026-11-15: the talk (R-38e) names comments as the escape hatch because they are unenforceable; this repo''s own doctrine in scripts/check_revoked_references.py says the same thing
+    from the other side ("a docstring is archaeology and is NOT a reference; a comment is invisible to the AST") and then leaves the ids those comments cite unchecked. The buglog/decision registers already
+    hold the ids, so the population is closed and the join is a lookup.'
+  title: A DEAD DECISION ID CITED IN LIVE CODE IS FABRICATED AUTHORITY - RESOLVE EVERY D-xxxx AND BUG-xxxx NAMED IN TRACKED SOURCE AGAINST ITS REGISTER
+  gate: '`python3 scripts/check_cited_ids.py` prints, per register, how many ids the live tree cites, how many resolve and how many do NOT, exits 1 on any unresolved id, and refuses (exit 2) when it cannot
+    see the register it would resolve against; `--selftest` holds controls in BOTH directions (a live citation that resolves is silent; a synthetic citation of an absent id is RED; a RETIRED id is silent
+    because retirement is not absence - it names a successor). Population declared: tracked .py/.yaml/.md under scripts/, pipeline/, tools/, config/, governance/ with archive/, backups/, backup/ and temp/
+    excluded as declared archaeology. Run: python3 scripts/check_cited_ids.py --selftest and python3 scripts/check_cited_ids.py'
+  state: done
+  closed: '2026-11-15'
+  closure_evidence: 'REFUSED ON MEASUREMENT, and the refusal cost nothing because it was taken before the code. PRIOR ART FIRST: the citation join ALREADY EXISTS for the RECORD population - config/decisions_policy.yaml#citation
+    (pattern, allow_ids, bug_register, task_register, report_only: false = FATAL) implemented by scripts/check_decision_membership.py, and its own docstring scopes it to tokens cited INSIDE A RECORD. So
+    the gap this task named was real (code is not that population) but the population it DEMANDED is unsatisfiable: MEASURED 2026-11-15 over 1,586 tracked files in scripts/ pipeline/ tools/ config/ governance/
+    with 18,535 distinct citations, 1,061 SITES cite an id that names no record - 85 distinct D ids (the D-0000 sentinel class plus pre-register ids), 174 distinct BUG ids (BUG-001..BUG-013 predate the
+    buglog''s own first heading) and 8 T ids from an older register. A rail that RED on 1,061 sites is exactly what BUG-540 refuses (''a loud rail nobody can satisfy is not a rail''), and the repo''s own
+    binding doctrine already answers the question the other way: check_revoked_references states that a docstring is archaeology and a comment is invisible to the AST, i.e. prose is QUARANTINED, not authoritative.
+    THE RESIDUAL IS NARROWED, NOT DROPPED: the part that is still worth railing is citations ADDED BY A CHANGE, which is decidable and empty today - filed as T-433 on D-3512''s own principle (review the
+    change, not the file). THIS IS THE THIRD TIME TODAY a clean title could not be narrowed in place (after T-424''s ceiling and T-428''s stale premise): T-426 is now vindicated three times and should be
+    the next governance step.'
+  closed_by: pipeline
+- id: T-432
+  priority: SHOULD
+  mover: pipeline
+  source: D-3518 clause 4 + BUG-1503 (a blind spot that survived two sessions because no gate was asked this), 2026-11-15
+  why: 'BUG-1503 existed for six days and through two sessions and nothing noticed, because no gate in this repo is ever asked the question that finds it: WHAT POPULATION DO YOU CERTIFY, AND IS EVERY MEMBER
+    OF THAT POPULATION CERTIFIABLE? A gate whose population contains a member it can never certify is worse than no gate - it looks like coverage and, for that member, silently certifies nothing. The question
+    is answerable per gate by reading its own population declaration and testing the extremes of the population it names, and it costs no model call.'
+  evidence: 'MEASURED 2026-11-15 on the one gate this sitting touched: R5''s population is "every staged deep-tier file" and the population contains two members it cannot certify - a declared-debt over-cap
+    module (known and written down) and any policy artifact above the size at which the reviewer abstains (undiscovered until today, BUG-1503). The SAME question applied to the other seven commit-boundary
+    rails has never been asked, and that is the gap this task closes.'
+  title: 'A SEAT AUDIT: EVERY GATE MUST STATE ITS POPULATION AND WHETHER EVERY MEMBER IS CERTIFIABLE - A GATE THAT CANNOT CERTIFY A MEMBER IT NAMES LOOKS LIKE COVERAGE'
+  gate: 'governance/SEAT_AUDIT.md carries one row per declared gate (the 8 commit-boundary rails, R5 itself, the authoring validators, and each `just health` ladder step), each with (a) the file that DECLARES
+    its population, (b) the population stated in words with its size where it is countable, (c) every member class it cannot certify, each with the bug/task that owns it, and (d) the date it was last SEEN
+    to refuse something real. A row with an empty (c) and no evidence in (d) is refused: a gate that has never been seen red and never names an exemption is not audited, it is believed (BUG-492). The task
+    closes when the file exists with every row complete and the sweep is parseable by a selftest.'
+  state: open
+- id: T-433
+  priority: SHOULD
+  mover: pipeline
+  source: T-431's closure (REFUSED ON MEASUREMENT, 2026-11-15) + D-3518 clause 3 (the question is the inflow, never the corpus) + R-38e
+  why: 'T-431 asked whether the ids this repository cites in its own comments and docstrings resolve, measured 1,586 tracked files, and found 1,061 sites naming an id no record answers to - a rail red on
+    1,061 pre-existing sites is exactly what BUG-540 refuses, so the task was closed on that measurement rather than satisfied by it. The residual is the part that IS decidable and IS satisfiable: citations
+    ADDED BY A CHANGE. A change adds a handful of tokens, every one of them is the author''s own claim at the moment of making it, and the join is a lookup against registers the repository already holds
+    - which is D-3512''s principle (review the CHANGE, not the file) applied to the one place where prose is the only carrier of the claim. It also closes the quarantine honestly: scripts/check_revoked_references.py
+    states that a docstring is archaeology and a comment is invisible to the AST, so today a comment citing a superseded decision reads EXACTLY like one citing a live rule. The register half of this question
+    is now railed at birth (D-3518/BUG-1504); this is the tree half.'
+  evidence: 'MEASURED 2026-11-15 (T-431, one pass over 1,586 tracked files under scripts/, pipeline/, tools/, config/, governance/): 18,535 distinct citations; 1,061 SITES name an id that resolves to no
+    record - 85 distinct D ids (the D-0000 sentinel class plus pre-register ids), 174 distinct BUG ids (BUG-001..BUG-013 predate the buglog''s first heading) and 8 T ids from an older register. THE NARROWED
+    POPULATION IS EMPTY BY CONSTRUCTION: a commit''s ADDED lines contain only the tokens that change introduces, so the rail can be green on arrival and red only on a NEW fabricated citation. The same split
+    is already implemented for the task register at birth (D-3518/BUG-1504), measured at 6 rows of declared debt out of 249; this task is the git-diff reading of the same law, and it must reuse the ONE
+    reader (check_decision_membership.citation_problems via route_mint.unresolved_decision_citations), never a second grammar.'
+  title: RESOLVE THE DECISION IDS A CHANGE ADDS TO TRACKED SOURCE - THE CORPUS IS HISTORY AND STAYS HISTORY, THE INFLOW IS THE AUTHOR'S CLAIM AND GETS RESOLVED (THE NARROWED RESIDUAL OF T-431)
+  gate: 'A rail reads `git diff --cached -U0` (the same staged bytes the commit boundary judges - D-3512) and resolves every D-token on an ADDED line against config/decisions.yaml through the ONE reader;
+    it exits 1 on a token that names no record and permits one added and removed in the same hunk (a correction, not a citation). `--selftest` holds controls in BOTH directions: an added `D-3518` is silent
+    because it resolves; an added `D-9999`-shaped fabricated id is RED; a REMOVED dangling citation is silent (the pre-image is history); an id that is RETIRED with a successor is silent because retirement
+    is not absence. The population is stated on the green line (tokens read / resolved / unresolved) rather than assumed from a count, and the rail must refuse (exit 2) when it cannot see config/decisions.yaml.
+    Run: python3 scripts/check_added_citations.py --selftest'
+  state: open

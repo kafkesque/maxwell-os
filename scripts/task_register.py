@@ -439,12 +439,112 @@ def hygiene_faults(record: dict, declared: dict) -> list[str]:
     return task_faults([record], declared)
 
 
-def add_row(doc: dict, record: dict, date: str, declared: dict) -> tuple[dict, list[str]]:
+DECISIONS_YAML = ROOT / "config" / "decisions.yaml"
+
+
+def known_decision_ids(path: Path = DECISIONS_YAML) -> list[str]:
+    """Every id `config/decisions.yaml` has minted - the allow-list the citation join resolves against (BUG-1504).
+
+    Read ONCE per invocation and PASSED IN, for the reason `declared_hygiene()` is passed in: `add_row` stays a pure
+    function of its arguments (D-3410), so a fixture never depends on the live registry and the control "the join is
+    asked of the INCOMING row" can be seen green while the live register carries 6 rows of declared debt.
+
+    FAIL-CLOSED on a registry that will not read, holds no list, or yields no ids: a join against an empty allow-list
+    would refuse every row that cites anything, and one against a half-read file would refuse half the alphabet - the
+    wrong answer stated confidently is worse than no answer (C16).
+    """
+    try:
+        data = yaml.safe_load(path.read_text(encoding="utf-8"))
+    except OSError as exc:
+        raise SystemExit(
+            "FAIL-CLOSED (C16/BUG-1504): cannot read " + path.name + " for the citation join: " + str(exc)
+        ) from exc
+    records = data.get("decisions") if isinstance(data, dict) else None
+    if not isinstance(records, list) or not records:
+        raise SystemExit(
+            "FAIL-CLOSED (C16/BUG-1504): " + path.name + " holds no 'decisions' list, so a citation could not be"
+            " resolved against it and every cited id would read as fabricated"
+        )
+    ids = [str(r.get(ID_KEY)) for r in records if isinstance(r, dict) and r.get(ID_KEY)]
+    if not ids:
+        raise SystemExit(
+            "FAIL-CLOSED (C16/BUG-1504): " + path.name + " yielded zero ids - an empty allow-list is not a clean"
+            " join, it is every citation refused"
+        )
+    return ids
+
+
+def citation_faults(record: dict, known: list[str]) -> list[str]:
+    """The BIRTH gate's citation join: the D-tokens THIS ROW cites, resolved against the minted ids (BUG-1504/D-3518).
+
+    WHY IT IS ASKED OF THE INCOMING ROW AND NEVER OF THE REGISTER. MEASURED 2026-11-15 THROUGH THIS READER (the
+    only number quoted anywhere): 6 of 249 rows already cite an id that names no record - T-107 (D2537), T-313
+    (D3239), T-323 (D2537), T-327 (D3330S, a typo), T-431 and T-432 (D3518, a draft the mint REFUSED) - and `source`
+    is an IDENTITY cell no route may amend, so that debt can never be repaired in place. A first, hand-rolled scan
+    said 24 rows / 33 occurrences / 23 distinct tokens, and it was WRONG by 4x because it compared raw strings while
+    this reader compares `normalized_id` (so `D-2120` and `D2120` are ONE id, minted): the number a rail states must
+    come from the reader that enforces it (D-2646/D-3509), and that correction is in the buglog. A rail red on it is a rail nobody can satisfy (BUG-540, the
+    exact shape T-431 was closed for the same hour), and the pre-image is REPORTED by `citation_debt` instead. The
+    question asked HERE is the one `scripts/lib/decisions/route_mint.py` (CLAUSE 6) already asks of a decision
+    record - "does THIS payload cite an id that resolves?" - so the asymmetry that let fabricated authority into this
+    register (it does not accept it) is closed on the inflow while the corpus's history stays history.
+
+    WHAT IT CANNOT SEE, DECLARED. The reader's grammar is `D-?\\d{3,4}` (config/decisions_policy.yaml#citation), so a
+    one- or two-digit token (`D-9`, `D-42`) is INVISIBLE to this join - it passes because it is not read, not because
+    it resolves. That is the grammar's declared shape and not a hole this gate may widen on its own: widening it
+    here would be a second reader, and the policy's grammar is the one the FATAL rail applies to records (C12).
+
+    THE GRAMMAR IS NOT RESTATED. The pattern, the sentinel allow-ids and the verdict all come from the ONE reader
+    (`check_decision_membership.citation_problems` over `config/decisions_policy.yaml#citation`), reached through
+    `unresolved_decision_citations`: a second regex here would be a second opinion about what a citation is (C12).
+
+    Args:
+        record: the row about to be written.
+        known: the minted decision ids (`known_decision_ids()` at the CLI, a fixture list under `--selftest`).
+
+    Returns:
+        One line per unresolved citation, each naming the token and why the defect is permanent; empty when clean.
+    """
+    from lib.decisions.route_mint import (
+        unresolved_decision_citations,  # noqa: PLC0415 - the ONE reader (C12)
+    )
+
+    return [
+        p
+        + " - a task row may not be BORN citing a decision that names no record (BUG-1504/D-3518): `source` is an"
+        " IDENTITY cell that no route may amend, so the citation is permanent from the first byte. Correct the token,"
+        " or mint the record it names"
+        for p in unresolved_decision_citations(record, known)
+    ]
+
+
+def citation_debt(doc: dict, known: list[str]) -> list[str]:
+    """Rows ALREADY in the register that cite a decision naming no record. REPORTED, never repaired (BUG-1504).
+
+    `closure_debt()`'s shape, for `closure_debt()`'s reason: the pre-image is HISTORY, not a draft, and an identity
+    cell cannot be amended by any route this writer offers - so a repair in place is not available even in principle.
+    The repair question belongs to T-426 (a REPAIR route for a cell no narrowing can reach); until it exists this
+    line is the register's own statement of its debt, and it is why the birth gate judges the inflow instead
+    (D-3518 clause 3). Reported as ids, because a count without its population is a number nobody can check.
+    """
+    from lib.decisions.route_mint import (
+        unresolved_decision_citations,  # noqa: PLC0415 - the ONE reader (C12)
+    )
+
+    return [str(r.get(ID_KEY)) for r in rows(doc) if unresolved_decision_citations(r, known)]
+
+
+def add_row(
+    doc: dict, record: dict, date: str, declared: dict, known: list[str]
+) -> tuple[dict, list[str]]:
     """Append ONE new row. A new row starts OPEN: a task cannot be born closed (that is a report, not a task).
 
-    `declared` is REQUIRED and has no default (T-353): an optional birth gate is one every caller can skip, and a
-    gate nobody approaches is green forever (D-3034). The structural checks below run FIRST so their messages stay
-    the ones a reader of this module already knows; mint hygiene is then asked of the single record.
+    `declared` and `known` are REQUIRED and have no default (T-353/BUG-1504): an optional birth gate is one every
+    caller can skip, and a gate nobody approaches is green forever (D-3034). `declared` carries the mint-hygiene
+    vocabulary; `known` carries the minted decision ids the citation join resolves against. The structural checks
+    below run FIRST so their messages stay the ones a reader of this module already knows; mint hygiene is then asked
+    of the single record, decidability after it, and the citation join last because it is the only one that needs
+    the allow-list.
     """
     out: list[str] = []
     #: RENAMED 2026-11-06 (T-353): this local was called `declared` and SHADOWED the new hygiene-declarations
@@ -495,6 +595,12 @@ def add_row(doc: dict, record: dict, date: str, declared: dict) -> tuple[dict, l
     from lib.decidability import reason_faults  # noqa: PLC0415 - one home for the vocabulary
 
     out.extend(reason_faults(record))
+    if out:
+        return doc, out
+    #: CITATIONS AT BIRTH (BUG-1504/D-3518): the D-tokens the row carries must resolve, because `source` is frozen
+    #: and the register's own doctrine states an identity cell never changes - so a fabricated citation is
+    #: permanent from the first byte, and the only seat where it can still be refused is THIS one.
+    out.extend(citation_faults(record, known))
     if out:
         return doc, out
     new_doc = dict(doc)
@@ -611,7 +717,7 @@ def validate_row(path: str) -> int:
     doc = load()
     declared = declared_hygiene()
     before = REGISTER.read_bytes()
-    _would_be, bad = add_row(doc, record, today(), declared)
+    _would_be, bad = add_row(doc, record, today(), declared, known_decision_ids())
     mutated = REGISTER.read_bytes() != before
     live_ids = {str(r.get(ID_KEY)) for r in rows(doc)}
     stated = str(record.get(ID_KEY) or "(none)")
@@ -632,6 +738,12 @@ def validate_row(path: str) -> int:
         ("task_states", "state"),
     ):
         print("    " + label + " in " + " | ".join(str(x) for x in (declared.get(key) or [])))
+    print(
+        "  citations at birth: every D-token this record carries is resolved against "
+        + str(len(known_decision_ids()))
+        + " minted decision id(s) in config/decisions.yaml (BUG-1504/D-3518) - what the register ACCEPTS, never"
+        " whether the register is clean"
+    )
     print("  required at birth: " + ", ".join(REQUIRED_CELLS))
     print(
         "  frozen forever (identity): "
@@ -673,6 +785,12 @@ def check() -> int:
     doc = load()
     found = faults(doc)
     debt = closure_debt(doc)
+    #: BUG-1504: the register's OWN fabricated citations, reported in `closure_debt()`'s shape. It is not FATAL
+    #: here for the reason it is not fatal anywhere in this repository: the 6 rows that carry it are pre-existing,
+    #: their `source` cells are frozen, and no route can repair them in place - the inflow gate (`citation_faults`)
+    #: is what stops the twenty-fifth (BUG-540/D-3518).
+    known = known_decision_ids()
+    cited_debt = citation_debt(doc, known)
     print(
         "task register: "
         + str(len(rows(doc)))
@@ -688,6 +806,17 @@ def check() -> int:
             + str(len(debt))
             + " done row(s) carry no closure receipt - "
             + ", ".join(debt)
+        )
+    if cited_debt:
+        print(
+            "  NOTE pre-existing (NOT introduced here, NOT repaired here - `source` is frozen, so no route can): "
+            + str(len(cited_debt))
+            + " of "
+            + str(len(rows(doc)))
+            + " row(s) cite a decision that names no record, resolved against "
+            + str(len(known))
+            + " minted id(s) (BUG-1504; the repair route is T-426): "
+            + ", ".join(cited_debt)
         )
     from lib.write_guard import (  # noqa: E402 - the declared emitter settings
         style_faults,
@@ -711,7 +840,9 @@ def check() -> int:
         + " row(s) structurally legal; the file is equal to "
         "canonical_text() at the DECLARED width; "
         + str(len(debt))
-        + " pre-existing closure-receipt gap(s)"
+        + " pre-existing closure-receipt gap(s), "
+        + str(len(cited_debt))
+        + " pre-existing fabricated citation(s)"
     )
     return 0
 
@@ -792,6 +923,14 @@ def selftest() -> int:
         "task_priorities": ["MUST", "SHOULD", "WORTH"],
         "owner_gate_token": "owner",
     }
+    #: THE CITATION JOIN'S ALLOW-LIST, as a fixture (BUG-1504/D-3518). The live one is config/decisions.yaml, read
+    #: once per invocation by `known_decision_ids()`; this keeps the birth controls PURE (no registry read), so the
+    #: refusal can be SEEN on a row that cites `D-901` - and the clean fixture's `D-101` resolves, so the gate is
+    #: shown to refuse the FABRICATION and not the act of citing. THE IDS ARE THREE DIGITS ON PURPOSE, and that is
+    #: the reader's own grammar, not a style: `#citation.pattern` is D-?\d{3,4}, so a `D-9` token is INVISIBLE to
+    #: the join (declared below, in `citation_faults`). A one-digit fixture would have made these two controls pass
+    #: while testing nothing - which is exactly what the first version of them did for four minutes.
+    FIXTURE_KNOWN = ["D-101", "D-102"]
     #: T-359: the birth gate now also asks DECIDABILITY, so the hygiene-clean fixture must name a command
     #: (or declare a reason) - a row that decides by prose cannot be read closed by any instrument.
     clean = {
@@ -799,7 +938,7 @@ def selftest() -> int:
         "priority": "MUST",
         "mover": "pipeline",
         "title": "x",
-        "source": ["D-1"],
+        "source": ["D-101"],
         "gate": "run `python3 scripts/check_repo_integrity.py`",
     }
     #: The three shapes that were born legal and are now permanent (BUG-1318): each is reconstructed here so the
@@ -918,38 +1057,38 @@ def selftest() -> int:
         ),
         (
             "add_row refuses a duplicate id",
-            add_row(base, dict(clean, id="T-1"), "2026-02-02", declared)[1] != [],
+            add_row(base, dict(clean, id="T-1"), "2026-02-02", declared, FIXTURE_KNOWN)[1] != [],
             True,
         ),
         (
             "add_row refuses a row born CLOSED",
-            add_row(base, dict(clean, state="done"), "2026-02-02", declared)[1] != [],
+            add_row(base, dict(clean, state="done"), "2026-02-02", declared, FIXTURE_KNOWN)[1] != [],
             True,
         ),
         (
             "add_row appends exactly one legal row",
-            len(add_row(base, clean, "2026-02-02", declared)[0][ROWS_KEY]),
+            len(add_row(base, clean, "2026-02-02", declared, FIXTURE_KNOWN)[0][ROWS_KEY]),
             len(base[ROWS_KEY]) + 1,
         ),
         # ── THE BIRTH GATE (T-353/BUG-1318): the rule the FACE grades by, asked BEFORE the row exists ────
         (
             "BIRTH: a gate naming the owner under mover: pipeline is REFUSED (the T-354 shape)",
-            add_row(base, gate_names_owner, "2026-02-02", declared)[1] != [],
+            add_row(base, gate_names_owner, "2026-02-02", declared, FIXTURE_KNOWN)[1] != [],
             True,
         ),
         (
             "BIRTH: a title restating a measured count is REFUSED (the T-351 shape)",
-            add_row(base, title_restates_count, "2026-02-02", declared)[1] != [],
+            add_row(base, title_restates_count, "2026-02-02", declared, FIXTURE_KNOWN)[1] != [],
             True,
         ),
         (
             "BIRTH: an off-vocab priority is REFUSED (the T-197 shape)",
-            add_row(base, off_vocab_priority, "2026-02-02", declared)[1] != [],
+            add_row(base, off_vocab_priority, "2026-02-02", declared, FIXTURE_KNOWN)[1] != [],
             True,
         ),
         (
             "NEGATIVE: the birth gate PASSES a hygiene-clean row - it refuses the defect, not the writer",
-            add_row(base, clean, "2026-02-02", declared)[1],
+            add_row(base, clean, "2026-02-02", declared, FIXTURE_KNOWN)[1],
             [],
         ),
         # ── DECIDABILITY AT BIRTH (T-359): a new row must be readable closed by SOMETHING ──────────────
@@ -960,6 +1099,7 @@ def selftest() -> int:
                 dict(clean, gate="none - it will be obvious when it is done"),
                 "2026-02-02",
                 declared,
+                FIXTURE_KNOWN,
             )[1]
             != [],
             True,
@@ -971,16 +1111,51 @@ def selftest() -> int:
                 dict(clean, gate="none", no_command_reason="word_owed"),
                 "2026-02-02",
                 declared,
+                FIXTURE_KNOWN,
             )[1],
             [],
         ),
         (
             "BIRTH: an OUT-OF-VOCABULARY reason is REFUSED - an excuse is not a declaration",
             add_row(
-                base, dict(clean, gate="none", no_command_reason="because"), "2026-02-02", declared
+                base,
+                dict(clean, gate="none", no_command_reason="because"),
+                "2026-02-02",
+                declared,
+                FIXTURE_KNOWN,
             )[1]
             != [],
             True,
+        ),
+        # ── CITATIONS AT BIRTH (BUG-1504/D-3518): a row may not be born citing a decision that names no record ──
+        (
+            "BIRTH: a row citing a decision that names no record is REFUSED (the T-431/T-432 shape of 2026-11-15)",
+            any("D901" in f for f in add_row(base, dict(clean, id="T-7", source=["D-901"]), "2026-02-02", declared,
+                                               FIXTURE_KNOWN)[1]),
+            True,
+        ),
+        (
+            "NEGATIVE: a row citing a MINTED decision is ADMITTED - the gate refuses fabrication, not citation",
+            add_row(base, dict(clean, id="T-6", source=["D-102"]), "2026-02-02", declared, FIXTURE_KNOWN)[1],
+            [],
+        ),
+        (
+            "SCOPE: the register's OWN debt never refuses a CLEAN new row (BUG-540: the split is inflow vs corpus)",
+            add_row(
+                {**base, ROWS_KEY: base[ROWS_KEY] + [dict(clean, id="T-7", source=["D-901"])]},
+                dict(clean, id="T-5"),
+                "2026-02-02",
+                declared,
+                FIXTURE_KNOWN,
+            )[1],
+            [],
+        ),
+        (
+            "the debt census NAMES the rows already carrying a fabricated citation, and refuses nothing",
+            citation_debt(
+                {**base, ROWS_KEY: base[ROWS_KEY] + [dict(clean, id="T-7", source=["D-901"])]}, FIXTURE_KNOWN
+            ),
+            ["T-7"],
         ),
         (
             "the birth oracle IS the face oracle (one home, C21): same input, same faults, no second copy",
@@ -1093,7 +1268,7 @@ def selftest() -> int:
     ]
     #: T-428's controls, and their fixtures are the three refusals this writer actually made on 2026-11-15 - a
     #: known answer taken from a real failure outranks one invented for a test (D-3038's discipline, applied inward).
-    _gate = lambda rec: add_row(base, rec, "2026-04-04", declared)[1]  # noqa: E731 - a control's own table
+    _gate = lambda rec: add_row(base, rec, "2026-04-04", declared, FIXTURE_KNOWN)[1]  # noqa: E731 - a control's own table
     controls.extend(
         [
             ("VALIDATE: a legal record is ADMITTED by the same gate --add runs", _gate(clean), []),
@@ -1229,7 +1404,7 @@ def main(argv: list[str]) -> int:
         record = _read_record(args.add)
         if record is None:
             return 1
-        doc, bad = add_row(pre_doc, record, date, declared_hygiene())
+        doc, bad = add_row(pre_doc, record, date, declared_hygiene(), known_decision_ids())
     if bad:
         for fault in bad:
             print("  !! " + fault)

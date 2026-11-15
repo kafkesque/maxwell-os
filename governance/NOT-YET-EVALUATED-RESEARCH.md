@@ -3087,3 +3087,56 @@ the path-matched extension (an advantage is a property of the WHOLE path, and a 
 distribution is not a measurement on ours) is stated with its three measurements in the memo and is deliberately
 NOT minted as a decision - mint CLAUSE 2 (BUG-550) requires a record to own a bug and CLAUSE 5 allows one owner per
 bug, so inventing a bug to give the rule a house is the cloned-record shape BUG-550 exists to refuse.
+
+**2026-11-15 - R-38: "All Code Is Slop (Except Mine)", Lauren Tan (SpaceXSI Grok Bot), AI Engineer, 2026-11-14
+(18 min, transcript read in full).** One talk, and it is the FIRST external source this round whose thesis is
+STRUCTURALLY the same as this repo's: *trust is bought by making corrections deterministic, not by writing more
+rules*. Dispositions below, each against a named resident of this repository rather than against plausibility.
+
+| id | the claim in the talk | where it lands here | disposition |
+|---|---|---|---|
+| **R-38a** | The inverted trust pyramid: code/architecture and lint/types first, then runtime+formal verification, prose (rules, AGENTS.md) LAST and thin | `CONSTITUTION.md` iron rules, the rail registry, `preflight_commit.py`, the authoring validators (`--validate`, the new `--close/--amend/--reclass` previews), 44+ selftest controls | **ALREADY PRESENT, and this repo is further along than the talk's own advice**: the boundary is 8 executable rails and `goose`'s own rules file was SHRUNK to a pointer (`AGENTS.md` -> `governance/AGENT_RULES.md`, BUG-1176) precisely because prose was the worst-performing layer |
+| **R-38b** | "Whenever you correct your agent, turn it into a deterministic check instead of another line in your rules" | the 2026-11-15 sitting converted three boundary refusals into controls by hand (T-421's 5, T-428's 5) and the pattern is real - but the CONVERSION was never an obligation, and a correction could silently fall back to prose | **ADOPT - minted as D-3518**, with the missing half: a correction that CANNOT be mechanised must be DECLARED as such with the instrument it would need, so the prose route stops being the quiet default |
+| **R-38c** | "Ban what requires nuance" (`useEffect` banned in product code): categorical elimination instead of review | `writer_census` shrink-only pins, D-3516 (restamping REFUSED), D-3514 (no remedy may consume its own route), `check_revoked_references` (a tombstoned token is refused in live code) | **ALREADY PRESENT as instances, never as a DEFAULT** - D-3518 makes "what would make this class impossible?" the first question and a gate the second |
+| **R-38d** | "Ban 99% of comments: they go stale, nobody reads them, and they are where an agent writes its justification for not doing the right thing" | this repo is comment-dense BY DESIGN - the comments carry measurements, refusals and decision ids, and `check_revoked_references` already states the binding doctrine: *"a docstring is archaeology and is NOT a reference; a comment is invisible to the AST and is NOT a reference"* | **REJECT AS STATED, ADOPT THE RULE UNDERNEATH IT.** Blindly applying this would delete the drift-defence: what makes this repo anti-slop is that prose is QUARANTINED (non-binding) and the binding lives in code. The transferable rule - *a comment may never carry a CONTROL that nothing runs* - is already BUG-492. The residual risk is real and is what R-38e attacks |
+| **R-38e** | comments/markdown as an escape hatch: they are unenforceable, so a "rule" written there is trusted for nothing | code cites `D-xxxx`/`BUG-xxxx` in thousands of comments and docstrings, and **no rail resolves those citations** (`check_revoked_references` resolves revoked TOKENS, `check_decision_membership` resolves ids NAMED IN DECISION-LOG - neither reads code) | **ADOPT - filed as T-431**: a dead decision id cited in live code is fabricated authority, and it is mechanically checkable |
+| **R-38f** | "Feature map" - a shared vocabulary of the app's features so an agent does not guess at "the thingy in the left sidebar" | `governance/CONTEXT_INDEX.md` (recall map), `just --list`, `agent/session_seed.yaml`, `governance/folder_protocol.md` | **ALREADY PRESENT** - same function, different name |
+| **R-38g** | Reusable custom CLIs inside skills: agents drive the same instrument every time, which cuts tokens and is testable | `just` recipes, `scripts/*.py` with `--selftest`, `preflight_commit.py` | **ALREADY PRESENT** - and this repo adds the property the talk does not claim: the instruments are BOUND by a control count |
+| **R-38h** | Verification is where the tokens go (70% of daily tokens); "spend tokens on verification" | the R5 journal now states `prompt_tokens` per draw (BUG-1502), so a review-vs-generation ratio is finally computable | **REFERENCE** - the ratio is computable but has never been computed; computing it is worth one line in a later round, not a register entry |
+| **R-38i** | Formal verification (TLA+ model checking of multi-device flows, Lean for algorithms) found real bugs; "another layer, not a silver bullet" | nothing equivalent here; the nearest resident is the decision/bug/supersession GRAPH checks (`check_supersession_graph`, `check_decision_membership`) which are graph-invariant checks, not model checking | **REFERENCE** - and the honest boundary: Maxwell OS's subject is CORPUS CLAIMS, whose properties are not the properties TLA+ checks. A model checker for "no claim survives without a join" would be an invariant check, which this repo already does by rail |
+| **R-38j** | 11,000 PRs/month with a ~0.5% revert rate; the precondition for auto-merge was a codebase good enough that PRs are good by default | no auto-merge here, and the commit boundary is 8 rails + an R5 verdict + a receipt; the METRIC has no analogue because nothing records which landing a later bug came from (lineage is T-418) | **REFERENCE, PRECONDITION NAMED**: the talk's own thesis is that auto-merge is a CONSEQUENCE of the foundations, never a starting point - which is exactly why this repo's rails exist and why "let agents merge their own work" is not adoptable before lineage lands |
+
+**WHAT THE TALK CHANGES ABOUT THIS REPO, in one line.** It supplies the missing OBLIGATION, not a missing mechanism:
+this repository already builds the pyramid, but it never required that a correction END UP at the bottom of it.
+D-3518 makes that a rule; T-431 and T-432 are the two places where prose is currently doing binding work.
+
+**CORRECTION to R-38b, same day (2026-11-15), and it is a small demonstration of the rule it corrects.** The row above
+says the conversion obligation was "minted as D-3518". It was NOT, and the mint refused correctly:
+`scripts/recompute_decision_summary.py --mint` returns FAIL-CLOSED on a record that names no `bugs:` list (D-2660), and
+D-3518's rule fixes no bug - it changes the DEFAULT ORDER in which a correction is expressed. Inventing a bug to give
+the rule a house is the cloned-record shape BUG-550 CLAUSE 2 exists to refuse, so the record was not minted and the rule
+is NOT pretending to a decision id.
+
+**Where the obligation actually lives.** In its two INSTRUMENTS, both of which are binding register entries and neither
+of which is prose: **T-431** (a dead decision id cited in live code is fabricated authority - resolve every `D-xxxx`
+and `BUG-xxxx` named in tracked source against its register) and **T-432** (every gate must state its population and
+whether every member of it is certifiable - the question that would have found BUG-1503 on the day it appeared). That
+is the rule applied to itself: a correction that cannot be mechanised today is DECLARED as an inability with the
+instrument it would need, and never written as a paragraph that reads like a control.
+**SECOND UPDATE to R-38b, later on 2026-11-15 — THE RULE NOW HAS A HOUSE, AND THE CORRECTION ABOVE IS SUPERSEDED BY A
+MINT RATHER THAN REWRITTEN.** The correction above is still TRUE about the ORDER: a rule may not be minted to give a
+citation somewhere to point. It stopped being true four hours later for the opposite reason, and the reason is the
+distinction worth keeping: **D-3518 was minted once it had a bug it actually fixes.** `BUG-1504` — the task register
+accepted a row citing a decision that names no record, into a `source` cell no route may amend — is that bug, and its
+first two instances are T-431 and T-432 citing `D-3518` hours before `D-3518` existed. So the sequence that ran today
+is the honest one and it is the reverse of the one the correction forbids: **bug first, rule second, citation last.**
+The row above ("ADOPT - minted as D-3518") is therefore correct again, by ORDER and not by tidying; the correction is
+left in place because a record of the wrong order is evidence about the right one.
+
+| what | state |
+|---|---|
+| **D-3518** | **MINTED ACTIVE 2026-11-15** (`config/decisions.yaml`, 1,614 records, census stamp `e0cca620447c4c29`): a correction is expressed as a check in the seat where the defect is born, and the check asks its question of the INFLOW before the corpus |
+| **BUG-1504** | **OPEN then FIXED the same sitting**: `scripts/task_register.py` gained `citation_faults(record, known)` at `--validate`/`--add`, `citation_debt(doc, known)` as REPORTED debt on `--check`, and `route_mint.unresolved_decision_citations` extracted so the decision register's CLAUSE 6 and this gate share ONE reader (51/51 controls) |
+| **R-38e → T-431** | **T-431 CLOSED, REFUSED ON MEASUREMENT** (1,061 pre-existing defective sites in 1,586 tracked files: a rail nobody can satisfy, BUG-540). The residual is **T-433**, in the shape that IS satisfiable: citations ADDED BY A CHANGE |
+| **R-38b's "missing half"** | **LANDED, not declared**: a correction that cannot be mechanised must say which instrument it would need — D-3518 clause 6 records its own first violation rather than tidying it, and clause 4 turns "is every member of your population certifiable?" into an obligation (T-432) |
+| the fabricated citations this talk's row was about | **6 rows at the start of the sitting, 4 after**: `D-3518` resolved T-431 and T-432 by existing; T-107, T-313, T-323 and T-327 (`D3330S`, a typo) remain as declared debt whose repair route is T-426 |

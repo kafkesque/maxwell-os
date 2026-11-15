@@ -13,9 +13,9 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1613 decisions (census stamp 371472e0cd19365a, 2026-11-15) · 1345 bugs (356 open / 987 closed / 2 held; highest OPEN = BUG-1503) · 114 open tasks (MUST 34 / SHOULD 74 / WORTH 6; OWNER-moved 2, pipeline-moved 112; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1614 decisions (census stamp e0cca620447c4c29, 2026-11-15) · 1346 bugs (356 open / 988 closed / 2 held; highest OPEN = BUG-1503) · 116 open tasks (MUST 34 / SHOULD 76 / WORTH 6; OWNER-moved 2, pipeline-moved 114; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1613 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 876 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 25 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1613, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1614 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 877 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 25 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1614, D-2987/BUG-765)
 >
 > Open BUGS by severity (population = the census's 356 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 97 · 🟨 MED 194 · 🟩 LOW 50 · UNLABELLED 0 (BUG-757) of 356 open.
 >
@@ -26,7 +26,7 @@
 > | T-417 | 🔴 MUST | RUN LANE-A AS DECLARED WAVES - 237 repo-text bugs, 15 at a time, each wave closed only by a rail run the condu | (1) A wave is 15 rows or fewer, declared before it starts, and every r |
 > | T-422 | 🟠 SHOULD | RUN ONE BOUNDED CALL-TIME OBSERVATION EXPERIMENT - SAFEAGENTS IN LOG-ONLY MODE, ADOPTION CRITERION FIXED BEFOR | (1) The owner fixes the adoption criterion and the session count BEFOR |
 >
-> **PIPELINE LANE (112) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
+> **PIPELINE LANE (114) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
 >
 > | id | pri | state | task | evidence |
 > |---|---|---|---|---|
@@ -43,7 +43,7 @@
 > | T-375 | 🔴 MUST | 🔴 open | THE CORPUS PASS, SIZED IN BYTES - 1,096 distinct library works are converted by nothing on this host, and the  | MEASURED 2026-11-11 by the FIRST live run of scripts/measure_corpus_identity.py: library 1 |
 > | T-376 | 🔴 MUST | 🔴 open | STOP THE BLEED AT THE WRITER - the write_guard must not copy a pre-state whose bytes git already holds, becaus | MEASURED 2026-11-11, by the rotation's own receipts: `governance/evidence/reclaim_audit_20 |
 >
-> _the face is a VIEW: 12 of 112 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 114 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 >
 > **STANDING RULES — in effect, never close (1):**
 >
@@ -14767,3 +14767,38 @@ wording change rests on it.
 **What it bought.** The gate can now be **priced from its own journal** (BUG-1502: 1,207 rows carried a verdict and
 no size, so the 35× argument for reviewing a CHANGE had to be re-measured by hand every time it was needed), and the
 reviewer meets material whose boundary is a fact about the call rather than a hope about the model.
+## D-3518 — A CORRECTION IS EXPRESSED AS A DETERMINISTIC CHECK IN THE SEAT WHERE THE DEFECT IS BORN (BUG-1504, 2026-11-15)
+
+**State: ACTIVE.** A correction kept in prose is forgotten by the next author; the same correction turned into a check
+runs without being remembered. That is not a preference about style — it is the difference between a rule that binds one
+person once and a rule that binds everyone afterwards, and this repository has now paid for the distinction twice in a
+day. So a correction is **DISCHARGED when an instrument asks it**, never when it is written down.
+
+**The rule.** (1) **The seat is where the defect is born**, and that is usually the inflow: a defect refused before the
+bytes exist costs one line, the same defect found afterwards costs a repair route, a journal, a re-derivation — and, for
+a cell no route may amend, costs **permanence**. (2) **The question is the inflow, never the corpus** (BUG-540/D-3512):
+the gate asks *"does THIS row cite an id that resolves?"* and refuses the next one, while the pre-existing debt is
+**reported in `closure_debt()`'s shape** — reported, never repaired — because a rail red on a history that cannot be
+repaired is a rail nobody can satisfy. (3) **One home for the rule, one for the ids**: the grammar and the verdict come
+from the FATAL membership rail's own reader, the ids from the registry, and the caller contributes no second opinion
+(C12/D-2646). (4) **The audit question every gate owes**: *what population do you certify, and is every member of it
+certifiable?* — a gate that cannot certify a member it names reads as coverage while certifying nothing for that member.
+
+**What it bought.** MEASURED 2026-11-15: the task register had accepted **6 rows citing a decision id that names no
+record** — T-107, T-313, T-323, T-327 (a typo, `D3330S`), and **T-431 / T-432**, which cite *this record's own id*,
+hours after the mint refused the draft that carried it. `source` is an IDENTITY cell, so each of those was permanent
+from its first byte and no route could repair it. The birth gate now resolves every D-token a new row carries against
+the 1,613 minted ids and refuses the seventh, while `--check` states the six as declared debt with T-426 as their
+repair owner.
+
+**What it does not claim.** It does not make the register clean — it makes it **stop getting worse**, and it says so in
+two places instead of one. Nor does it see everything: the reader's grammar is `D-?\\d{3,4}`, so a one-digit token is
+**invisible** to this join and passes because it is not read, not because it resolves; widening the grammar here would
+be a second reader, and the grammar belongs to the policy the FATAL rail applies. And the number it quotes is the
+reader's, not an author's: a first, hand-rolled count said **24 rows / 33 tokens** and was wrong by 4×, because
+`normalized_id` treats `D-2120` and `D2120` as one minted id. **A count has one home, and it is the reader that
+enforces the rule** (D-2646/D-3509).
+
+**The honest note.** The first violation of this rule was committed by this record's own author, in the same afternoon,
+in the evidence of the bug it fixes. It is recorded rather than tidied: a correction that leaves its first violation
+unrecorded is a correction with a hole in its evidence.

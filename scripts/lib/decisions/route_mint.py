@@ -301,30 +301,55 @@ def amendment_ref_problems(pre_record: dict | None, post_record: dict | None) ->
     return [problem for problem in research_ref_problems(post_record or {}) if problem not in before]
 
 
-def citation_self_problems(record: dict, decisions: list) -> list[str]:
-    """Every D-token the record's own payload cites that resolves to NO minted record (BUG-1184, the inflow half).
+def unresolved_decision_citations(payload: dict, allowed_ids: list[str]) -> list[str]:
+    """Every D-token `payload` cites that resolves to NO minted record - asked of ANY payload (BUG-1184, BUG-1504).
 
-    WHY THE GATE AND NOT ONLY THE RAIL. #citation is FATAL, so a record whose prose names an id that does not
-    exist makes the repository red from the moment it is minted; before 2026-11-02 there was also no route to
-    repair a published record's prose, so the fatal rail was a dead end (C27). The grammar, the allowed ids and the
-    subject are READ from config/decisions_policy.yaml#citation - the ONE home check_decision_membership.py reads -
-    and the verdict is asked of `citation_problems` itself, so the gate and the rail can never disagree.
+    ONE READER, TWO INFLOWS. A decision record enters the register through this module's gate (CLAUSE 6); a task
+    row enters the task register through `scripts/task_register.py`, which until BUG-1504 resolved NOTHING - so a
+    row could be born citing a decision that named no record, in a cell (`source`) the task register can never
+    amend. The grammar, the allowed ids and the subject are READ from config/decisions_policy.yaml#citation - the
+    ONE home check_decision_membership.py reads - and the verdict is asked of `citation_problems` ITSELF, so no
+    caller can hold a second opinion about what a citation is (C12/D-2646). The payload need not be a decision
+    record: the walk is over its string values, so a task row is judged by exactly the same law.
+
+    Args:
+        payload: the mapping whose cited ids are resolved (a record or a task row).
+        allowed_ids: ids that resolve BY DECLARATION - every already-minted id, plus the policy's sentinel class.
+
+    Returns:
+        One line per unresolved citation; empty when every D-token the payload carries names a record.
     """
     from check_decision_membership import citation_problems  # the rail's own reader (C12: one home)
+
     policy = yaml.safe_load(POLICY_YAML.read_text(encoding="utf-8")) or {}
     block = dict(policy.get("citation") or {})
     if not block.get("pattern"):
         return [POLICY_YAML.relative_to(ROOT).as_posix() + "#citation.pattern is not declared - the gate cannot "
                         "ask the rail's own question without its grammar (C12)"]
-    #: EVERY already-minted id is an ALLOWED id for this one question: the gate asks "does THIS record cite an id
+    #: EVERY already-minted id is an ALLOWED id for this one question: the gate asks "does THIS payload cite an id
     #: that resolves?", never "is the register clean?" - the second question is the rail's, and asking it here
-    #: would make every mint refuse while any earlier record carried a defect (two readers, two jobs).
+    #: would make every write refuse while any earlier row carried a defect (two readers, two jobs - D-3518).
     block["allow_ids"] = [str(a) for a in (block.get("allow_ids") or [])]
-    block["allow_ids"] += [str(r.get("id")) for r in decisions if isinstance(r, dict) and r.get("id")]
-    block["allow_ids"].append(str(record.get("id") or ""))
+    block["allow_ids"] += [str(i) for i in allowed_ids if str(i).strip()]
+    return citation_problems([payload], block)
+
+
+def citation_self_problems(record: dict, decisions: list) -> list[str]:
+    """CLAUSE 6's verdict on ONE record: the D-tokens in its own payload, resolved against the minted ids.
+
+    WHY THE GATE AND NOT ONLY THE RAIL. #citation is FATAL, so a record whose prose names an id that does not
+    exist makes the repository red from the moment it is minted; before 2026-11-02 there was also no route to
+    repair a published record's prose, so the fatal rail was a dead end (C27).
+
+    NOT A SECOND RULE. The question is asked of `unresolved_decision_citations` (one reader, shared with the task
+    register's birth gate since BUG-1504); this function only assembles the allow-list a DECISION record needs -
+    the already-minted ids plus the record's own id, which a record may cite.
+    """
+    allowed = [str(r.get("id")) for r in decisions if isinstance(r, dict) and r.get("id")]
+    allowed.append(str(record.get("id") or ""))
     return [p + " - minting it would make the register fail its own fatal citation rail from the FIRST byte "
                 "(BUG-1184/C27): correct the token, or mint the record it names"
-            for p in citation_problems([record], block)]
+            for p in unresolved_decision_citations(record, allowed)]
 
 
 def arrival_problems(total_before: int, decisions_after: list, minted_ids: list[str]) -> list[str]:

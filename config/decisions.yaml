@@ -40125,3 +40125,53 @@ decisions:
   - scripts/check_r5_verdicts.py
   - scripts/lib/research_envelope.py
   - governance/buglog.md
+- id: D-3518
+  date: 2026-11-15
+  state: ACTIVE
+  category: A CORRECTION IS EXPRESSED AS A DETERMINISTIC CHECK IN THE SEAT WHERE THE DEFECT IS BORN, AND THAT CHECK ASKS ITS QUESTION OF THE INFLOW BEFORE IT ASKS IT OF THE CORPUS
+  title: a correction kept in prose is forgotten by the next author, while a correction turned into a check runs without being remembered - and the check is aimed at the NEXT row, never at a history no
+    route can repair
+  bugs:
+  - BUG-1504
+  related:
+  - D-3512
+  - D-3509
+  - D-3510
+  - D-3034
+  - D-2646
+  - D-2660
+  - BUG-540
+  decision: 'TAKEN 2026-11-15 (assistant-authored: where a correction lives, and what population it is aimed at, are engineering questions with measurable answers - no owner policy is resolved here). (1)
+    THE DEFECT IS THE FORM OF THE CORRECTION, NOT ITS CONTENT. Every correction this repository pays for arrives twice: once as a sentence and once, later, as the same sentence being broken again. MEASURED
+    2026-11-15 in a single sitting: three boundary refusals became 10 hand-built known-answer controls (five in the task register, five in the review gate) and one of them - the rule that a reviewed object
+    must be fenced as DATA - was written into the seat''s own prompt without a control at first, which is the shape this clause forbids. A sentence binds the author who wrote it; a check binds every author
+    after them, including the one who never read the sentence (BUG-492: a control nothing runs is a comment). So a correction is DISCHARGED when an instrument asks it, and not before - and "the rule is
+    written down" is not a discharge. (2) THE SEAT IS THE ONE WHERE THE DEFECT IS BORN, AND IT IS USUALLY THE INFLOW. A defect that can still be refused before the bytes exist costs one line; the same defect
+    found afterwards costs a repair route, a journal, a re-derivation and - in the case this record was minted for - a permanent mark nobody can remove. MEASURED 2026-11-15 (BUG-1504): the task register
+    accepted 6 rows citing a decision id that names no record, and `source` is an IDENTITY cell that `transition_faults` forbids any route to amend ("a row may not rewrite what makes it that row"), so the
+    defect is permanent from the first byte and no repair exists to buy. The check therefore runs at `--validate` and `--add` - one command before the write, the seat D-3510 already established for authorship
+    - and not in a sweep that finds the damage after the fact. (3) THE QUESTION IS THE INFLOW, NEVER THE CORPUS (BUG-540, D-3512). A rail that reds on pre-existing debt is a rail nobody can satisfy, and
+    this repository has now refused two of them in one day: T-431 was CLOSED on measurement because a citation join over 1,586 tracked files named 1,061 defective sites, and the same question aimed at the
+    register would have red on the 6 rows above, whose cells are frozen. The declared split is therefore absolute: the gate asks "does THIS row cite an id that resolves?" and REFUSES the next one, while
+    `citation_debt()` REPORTS the pre-existing rows in `closure_debt()`''s own shape - reported, never repaired - and the repair question belongs to T-426. Two readers, two jobs; a gate that answers both
+    is a gate that refuses every write. (4) THE AUDIT QUESTION EVERY GATE OWES, AND IT COSTS NO MODEL CALL. For any declared gate: WHAT POPULATION DO YOU CERTIFY, AND IS EVERY MEMBER OF THAT POPULATION
+    CERTIFIABLE? A gate that cannot certify a member it names is worse than no gate, because it reads as coverage while certifying nothing for that member. MEASURED 2026-11-15: BUG-1503 survived six days
+    and two sessions because no gate in this repository had ever been asked that question - the review seat''s population is "every staged deep-tier file" and it contains a member (any policy artifact above
+    the size at which the reviewer abstains) it can never certify, while `config/*` maps to a tier the commit boundary never asks about. The question is answerable by reading each gate''s population declaration
+    and testing its extremes; it is the same question this record answers for the citation seat in clause 3, and the sweep of the other seats is T-432. (5) ONE HOME FOR THE RULE, ONE FOR THE IDS. The grammar,
+    the sentinel allow-ids and the verdict are read from `config/decisions_policy.yaml#citation` through `check_decision_membership.citation_problems` - the reader the FATAL membership rail already uses
+    - and the ids are read from `config/decisions.yaml` once per invocation. The task register contributes no regex, no allow-list and no second opinion about what a citation is (C12/D-2646); the ONE shared
+    entry point is `route_mint.unresolved_decision_citations`, which the decision register''s CLAUSE 6 calls with a record and the task register''s birth gate calls with a row. MEASURED, and it is clause
+    3''s own lesson: the first version of the evidence counted the population with a hand-rolled string join and said 24 rows / 33 tokens, while this reader (which compares `normalized_id`, so `D-2120`
+    and `D2120` are ONE minted id) says 6 rows / 6 tokens. A number must come from the reader that enforces the rule, or it is a second reader with a second answer (D-3509). (6) THE FIRST INSTANCE IS THIS
+    RECORD''S OWN AUTHOR, AND IT IS RECORDED RATHER THAN TIDIED. On 2026-11-15 two task rows (T-431, T-432) were born citing `D-3518 clause 4` - a draft record that `recompute_decision_summary.py --mint`
+    REFUSED the same afternoon ("names no `bugs:` list - a decision that fixes nothing cannot be joined to the register", D-2660) - and nothing in the repository could see the citation, because the task
+    register resolved nothing. This record is that draft''s subject, minted once it had a bug it actually fixes (BUG-1504, whose first instance is those two rows); the rows are therefore true as of this
+    mint, by ORDER rather than by luck, and the gate added here is what stops the next author from citing an id that does not exist. A correction that leaves its own first violation unrecorded is a correction
+    with a hole in its evidence.'
+  files:
+  - scripts/task_register.py
+  - scripts/lib/decisions/route_mint.py
+  - config/task_register.yaml
+  - config/decisions_policy.yaml
+  - governance/buglog.md

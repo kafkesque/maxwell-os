@@ -53,16 +53,28 @@ SAFE_PATTERN = "shutdown(wait=False"
 
 
 def tracked_sources(roots: list) -> list:
-    """Every TRACKED .py under the declared roots. Tracked, never walked: an untracked scratch file is not the surface."""
+    """Every TRACKED .py under the declared roots. Tracked, never walked: an untracked scratch file is not the surface.
+
+    FAIL-CLOSED (D-3520 clause 1, BUG-1509): this used to `return []` when git could not be run or failed, and an
+    empty list makes the green sentence below vacuous - "every module ... is declared" about zero modules. A surface
+    that cannot be READ is not a surface that is clean, so both failure arms refuse with the reason named.
+    """
     try:
-        completed = subprocess.run(
+        out = subprocess.run(
             ["git", "ls-files", "*.py"], cwd=str(ROOT), capture_output=True, text=True, check=False
         )
-    except OSError:
-        return []
-    if completed.returncode != 0:
-        return []
-    return [rel for rel in completed.stdout.split() if any(rel.startswith(str(r)) for r in roots)]
+    except OSError as exc:
+        raise SystemExit(
+            "FAIL-CLOSED (C16): git could not be run (" + str(exc) + ") - the tracked surface is UNREADABLE, and an "
+            "unreadable surface is not a clean one (D-3520)"
+        ) from exc
+    if out.returncode != 0:
+        raise SystemExit(
+            "FAIL-CLOSED (C16): git ls-files failed (" + out.stderr.strip()[:160] + ") - the tracked surface "
+            "could not be read, so this rail has no subject and may not report a verdict"
+        )
+    return [rel for rel in out.stdout.split() if any(rel.startswith(str(r)) for r in roots)]
+
 
 
 def calls_a_model(text: str, markers: list) -> bool:
@@ -145,12 +157,31 @@ def read_sources(rels: list) -> dict:
             out[rel] = ""
     return out
 
+def empty_population(roots_present: bool, scanned: int) -> bool:
+    """An EMPTY population over a root that EXISTS is not a clean surface (D-3520 clause 1, BUG-1509).
+
+    MEASURED 2026-11-15 by an AST census over 791 modules: this rail - written two days earlier, by the same author
+    who minted the blind-side law - returned `[]` when `git ls-files` failed OR raised, and an empty population makes
+    every green sentence below VACUOUSLY true ("every module that can reach a host is declared" about zero modules).
+    The census found the same shape in its sibling. A subject that cannot be READ and a subject that is not THERE are
+    different answers, and this predicate is the pure half of that rule so a control can drive it.
+    """
+    return roots_present and scanned == 0
+
 
 def check(cfg_path: pathlib.Path = CONFIG) -> int:
     """The live reading: scan, join to the declared debt, print the population then the verdict."""
     cfg = load_config(cfg_path)
     rels = tracked_sources(cfg["roots"])
     population = subjects(read_sources(rels), cfg["roots"], cfg["markers"])
+    if empty_population(any((ROOT / str(r)).exists() for r in cfg["roots"]), len(rels)):
+        print(
+            "FAIL-CLOSED (C16): the population is EMPTY (" + str(len(rels)) + " tracked module(s)) over scan root(s) "
+            "that EXIST - a filter that matches nothing reads exactly like a surface with nothing to declare, and only "
+            "one of those is good news (BUG-1509/D-3520)",
+            file=sys.stderr,
+        )
+        return 1
     faults, shrank = join_faults(population, set(cfg["debt"]))
     print(
         "untimed join: " + str(len(rels)) + " tracked module(s) scanned, " + str(len(population))
@@ -196,6 +227,30 @@ def selftest() -> int:
         "scripts/imported.py": "from concurrent.futures import ThreadPoolExecutor\nwith ThreadPoolExecutor(2) as ex:\n    call_model('y')\n",
         "scripts/both.py": "import concurrent.futures\nwith concurrent.futures.ThreadPoolExecutor(2) as ex:\n    call_model('z')\nex.shutdown(wait=False)\n",
     }
+    check_one(
+        "an EMPTY population over an EXISTING root is a REFUSAL, not a clean surface (BUG-1509)",
+        empty_population(True, 0),
+        True,
+    )
+    check_one(
+        "a real population over an existing root is QUIET - the guard refuses the defect, not the tree",
+        empty_population(True, 5) is False,
+        False,
+    )
+    #: THE BRANCH, not only the predicate (D-3520 clause 4): the guard is driven by removing the reader's subject, so
+    #: the arm that fails is the one that would fail in the world - a census that scanned NOTHING and would otherwise
+    #: print "every module ... is declared" about zero modules.
+    _saved = globals()["tracked_sources"]
+    globals()["tracked_sources"] = lambda roots: []
+    try:
+        _rc = check()
+    finally:
+        globals()["tracked_sources"] = _saved
+    check_one(
+        "the BRANCH refuses an EMPTY surface - a census that scanned nothing may not report a verdict (BUG-1509)",
+        _rc == 1,
+        _rc,
+    )
     population = subjects(sources, roots, markers)
     check_one("a model-calling WITH-block is a SUBJECT", "pipeline/model_pool.py" in population, True)
     check_one("a FILE-IO pool is NOT a subject (a worker that cannot call a model cannot park on one)",

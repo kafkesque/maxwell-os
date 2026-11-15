@@ -6320,3 +6320,19 @@ tasks:
     HEAD (the T-436/D-353 shape, C12: one home for the rule, named in the change). Acceptance is a reader that prints the same verdict with temp/decidability_last.json present, absent, and unreadable -
     three arms, and the absent arm must REFUSE a raise rather than pass it. python3 scripts/check_gate_oracle.py --selftest and python3 scripts/check_r5_verdicts.py --selftest must both still hold.'
   state: open
+- id: T-446
+  priority: MUST
+  mover: pipeline
+  source: BUG-1509 (932 permissive branches; 258 in rails and libs; three confirmed as verdict-on-an-unread-population) + BUG-1505 + BUG-1507 + BUG-1508 (the same shape, one week) + D-3520 clause 4 (the
+    branch needs its own control)
+  why: 'The census that found this week''s three fail-open defects was written by hand, in one sitting, as a throwaway. It found 932 permissive early-return branches and 258 in rails and libs, but only
+    a reader can say which of them reach a VERDICT - and that is the difference between a parser returning None and a rail reporting clean. Without a standing instrument the fourth instance will be found
+    the way the first three were: by accident, by whoever happens to ask.'
+  evidence: 'MEASURED 2026-11-15 by AST over 791 modules under scripts/, pipeline/, tools/: 932 permissive early-return branches, 258 in rails/libs. Three confirmed as verdict-bearing the same day: check_untimed_join.tracked_sources,
+    check_egress_surface.tracked_sources, and check_egress_surface scanning itself (RED at HEAD: 25 namers, 24 declared).'
+  title: BUILD THE FAIL-OPEN CENSUS AS AN INSTRUMENT - EVERY RAIL THAT CAN REPORT CLEAN MUST BE ASKED WHAT IT REPORTS CLEAN ABOUT
+  gate: 'A rail reads every scripts/check_*.py and scripts/verify_*.py and reports, per rail, the two facts a reader needs: (a) the POPULATION it scanned, printed on its green line (D-3509); (b) every branch
+    where an unreadable or absent input yields a clean verdict, each either controlled by a branch control or declared with a reason in a config home (the shape config/untimed_join.yaml already uses for
+    debt, C12). Acceptance is the rail printing a population first and exiting 1 on an undeclared branch; python3 scripts/check_task_decidability.py --selftest must still hold, and the rail must be seen
+    to refuse a fixture rail that returns [] on a failed read.'
+  state: open

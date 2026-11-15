@@ -26,6 +26,15 @@ scan_roots: [pipeline/, scripts/, tools/]
 local_hosts: ['127.0.0.1', 'localhost', '0.0.0.0', '::1']
 
 surface:
+  #: SELF-REFERENCE (found 2026-11-15 by the rail's own reading, BUG-1509). This module is a MEMBER of the population it
+  #: scans: its contents are its own known-answer controls, and those controls must name a real host to test the rule
+  #: at all. Undeclared, the rail faulted ITSELF - so its green line was reachable only by weakening the fixtures it is
+  #: certified by. Declared as `reference` with the reason, which is the class that exists for exactly this (a literal
+  #: that is never dialled). The class is not a box an author ticks to silence a finding: `reference` requires the
+  #: reason below and the T-439 reader refuses a reason-less declaration.
+  scripts/check_egress_surface.py:
+    class: reference
+    reason: 'the rail scans itself; these hosts live in its OWN known-answer controls (api.vendor.example, www.w3.org/ns/shacl) and are never dialled - declaring them is what lets the controls stay strict instead of being weakened to keep the rail quiet'
   # ── ACQUISITION: deliberate research fetches. The corpus is gathered here; that is the pipeline's job. ──────────
   pipeline/acquisition/adapters.py:
     class: acquisition

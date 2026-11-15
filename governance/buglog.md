@@ -8,7 +8,7 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1619 decisions (census stamp 481ed0169abf8f9d, 2026-11-15) · 1350 bugs (356 open / 992 closed / 2 held; highest OPEN = BUG-1508) · 123 open tasks (MUST 39 / SHOULD 78 / WORTH 6; OWNER-moved 1, pipeline-moved 122; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1619 decisions (census stamp 481ed0169abf8f9d, 2026-11-15) · 1351 bugs (356 open / 993 closed / 2 held; highest OPEN = BUG-1508) · 124 open tasks (MUST 40 / SHOULD 78 / WORTH 6; OWNER-moved 1, pipeline-moved 123; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1619 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 882 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 25 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1619, D-2987/BUG-765)
 >
@@ -20,7 +20,7 @@
 > |---|---|---|---|
 > | T-417 | 🔴 MUST | RUN LANE-A AS DECLARED WAVES - 237 repo-text bugs, 15 at a time, each wave closed only by a rail run the condu | (1) A wave is 15 rows or fewer, declared before it starts, and every r |
 >
-> **PIPELINE LANE (122) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
+> **PIPELINE LANE (123) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
 >
 > | id | pri | state | task | evidence |
 > |---|---|---|---|---|
@@ -37,7 +37,7 @@
 > | T-375 | 🔴 MUST | 🔴 open | THE CORPUS PASS, SIZED IN BYTES - 1,096 distinct library works are converted by nothing on this host, and the  | MEASURED 2026-11-11 by the FIRST live run of scripts/measure_corpus_identity.py: library 1 |
 > | T-376 | 🔴 MUST | 🔴 open | STOP THE BLEED AT THE WRITER - the write_guard must not copy a pre-state whose bytes git already holds, becaus | MEASURED 2026-11-11, by the rotation's own receipts: `governance/evidence/reclaim_audit_20 |
 >
-> _the face is a VIEW: 12 of 122 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 123 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 >
 > **STANDING RULES — in effect, never close (1):**
 >
@@ -47179,3 +47179,37 @@ clone — which is the property the anchor was pretending to have.
 comparison to a boundary rail, so it needs its own decision about which of the two owns the rule (C12: one home). The
 two facts are now separate in the state file (D-3523), so the observation survives; what does not survive is the
 PROTECTION. Carried as T-445.
+## BUG-1509 (HIGH, FIXED 2026-11-15) — A GREEN LINE OVER AN EMPTY POPULATION: TWO RAILS I WROTE TWO DAYS AGO REPORTED A VERDICT ABOUT ZERO MODULES, AND A C3 RAIL WAS RED AT HEAD WITH NOBODY KNOWING
+
+**The audit was prompted by a fair question** ("are there more hidden issues that were claimed to work?"), and the honest
+answer is yes. An AST census over **791 modules** under `scripts/`, `pipeline/`, `tools/` found **932 permissive
+early-return branches** (`if not x: return []` / `except: return None` and their family), **258 of them inside rails and
+libs**. Most are legitimate parser and helper arms. The ones that matter are those where the returned empty value
+becomes a **verdict**, and three were confirmed today.
+
+| # | instance | what a green line meant |
+|---|---|---|
+| 1 | `check_untimed_join.tracked_sources` | `return []` when `git ls-files` failed **or raised** -> population 0 -> "every model-calling thread pool is on the declared list" **about zero modules** |
+| 2 | `check_egress_surface.tracked_sources` | the same, in the rail that enforces **C3** ("no data leaves the machine") |
+| 3 | `check_egress_surface` scanning **itself** | the module is a member of the population it scans, its own known-answer controls must name a real host, and it was **never declared** - so the rail faulted itself |
+
+**Instance 3 was RED AT HEAD, measured by stashing the working tree and running the committed rail:**
+`791 tracked module(s) scanned, 25 name a reachable destination, 24 declared` and `FAIL egress surface (T-439/C3)`. A
+constitutional claim was failing on the committed tree and **no session knew**, because `just health` stops at line 45
+(`check_task_decidability`) and a PREFIX read as a verdict is BUG-759/D-2983 - the law that exists precisely because
+this tree has done it before.
+
+**Both failure arms now refuse instead of returning empty** (D-3520 clause 1: an unreadable surface is not a clean
+one), and a pure `empty_population(roots_present, scanned)` predicate plus a **branch control that removes the reader's
+subject** makes an empty census a refusal rather than a clean sentence. The reader is declared under `reference` with a
+reason - the class that exists for a literal never dialled - rather than by weakening the fixtures that certify it.
+
+**Why this is filed as a class and not three incidents.** BUG-1505 (a comparator fail-open on three of four degenerate
+inputs), BUG-1507 (a recorder that wrote only when happy) and BUG-1508 (an anchor in a gitignored file) are the same
+shape one week apart: **the arm that cannot see is the arm that reports clean.** The census number above is the size of
+the surface still to be read - 258 branches in rails and libs, of which only those that reach a VERDICT are dangerous -
+and it is recorded so the next audit starts from a number instead of from inspiration.
+
+**What this bug does NOT claim.** Every one of the 258 was not read line by line; the 932 are not all defects. The claim
+is narrower and measured: the three above returned a verdict about a population they had not read, two of them mine,
+and one of them was red on the committed tree.

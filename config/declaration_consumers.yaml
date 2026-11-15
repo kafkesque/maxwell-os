@@ -171,3 +171,10 @@ declarations:
     each declared cell, stamps the identity census and refuses a citation that disagrees with its cell. The
     BUG-562 shape is the whole point of declaring the edge here: a mapping that landed without its reader
     would be a declaration of the FIX with nothing enforcing it - D-3034's exact failure, one layer up.
+- declaration: config/egress_surface.yaml
+  consumers: [scripts/check_egress_surface.py]
+  decisions: [D-3519, BUG-1495]
+  why: >-
+    T-439: the DECLARATION of every module that can reach a non-loopback host, and the reader that joins it to the tree.
+    Registered here because the pair is the whole claim - C3 at call time is enforced only while both halves move
+    together, and a declaration whose consumer is withheld is exactly the BUG-562 state this registry exists to refuse.

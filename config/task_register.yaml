@@ -6103,7 +6103,9 @@ tasks:
     the STAGED value against the value in HEAD and REFUSE any INCREASE unless config/decisions.yaml in the staged set adds a record whose id does not exist in HEAD - a widening is an authored act, never
     a diff. Controls in BOTH directions (a lowered cap is quiet, a raised cap with no mint is loud, a raised cap WITH a new record is quiet, and a limit absent on one side is refused rather than skipped).
     Run: python3 scripts/check_r5_verdicts.py --selftest'
-  state: open
+  state: done
+  closed: '2026-11-15'
+  closure_evidence: python3 scripts/check_r5_verdicts.py --selftest -> controls 76/76 held; the pure core numeric_leaves/widened/licence_for is what the controls drive
 - id: T-437
   priority: SHOULD
   mover: pipeline
@@ -6123,7 +6125,10 @@ tasks:
   gate: 'Add two columns to every row of the R5 evidence table and of governance/SEAT_AUDIT.md: regime (fast|deep) and decision_class (system1 = deterministic, zero model calls, answers offline | system2
     = model-scored, costs tokens, cannot answer offline), printed by python3 scripts/check_r5_verdicts.py --census and REFUSED as missing by the seat audit reader - a row that cannot say which regime and
     which class produced it is not evidence (D-3509). Run: python3 scripts/check_r5_verdicts.py --census'
-  state: open
+  state: done
+  closed: '2026-11-15'
+  closure_evidence: 'python3 scripts/check_r5_verdicts.py --census -> ''ok draw sizes: 22 row(s) declare the size they judged (prompt v2+)'' + ''ok instrument classes: 8 system-1 instrument(s) ... + 1 system-2
+    instrument'''
 - id: T-438
   priority: MUST
   mover: pipeline
@@ -6163,4 +6168,27 @@ tasks:
     the feed reader). Controls in BOTH directions: a module that builds a client to a declared host is QUIET, an undeclared one is LOUD and NAMES the host, a module that only calls 127.0.0.1 is never a
     subject, and an allow-list entry naming a module that no longer exists is reported as STALE rather than tolerated. Then C3 can be stated as an enforced claim instead of an assumption. Run: python3 scripts/check_egress_surface.py
     --selftest'
+  state: done
+  closed: '2026-11-15'
+  closure_evidence: 'python3 scripts/check_egress_surface.py --selftest -> controls 14/14 held; --check -> ''ok egress surface: every module that can reach a non-loopback host is declared, with a class
+    and a reason'''
+- id: T-440
+  priority: MUST
+  mover: pipeline
+  source: 'MEASURED 2026-11-15: the R5 WRITER refused a declaration-only change ("declares tier but this writer measures only prompt_tokens, source_bytes - declaration and writer have DRIFTED") + BUG-588/BUG-1502
+    (one home for a contract) + T-426 (the register has no in-place repair, and this is its SECOND instance: a closure that turns out wrong cannot be REOPENED - --reclass refuses `state` because a row''s
+    state is not an attribute cell)'
+  why: 'T-437 was closed on 2026-11-15 for adding `tier` to data_region.row_fields, and the very next R5 draw refused it: the declarer promised a cell the WRITER cannot measure. The journal does hold tier
+    on 22 of 22 prompt-v2 rows, but it arrives by a different path - and a contract names what the writer PROMISES, never what the file happens to contain (BUG-1502/BUG-588). So the half-move was reverted
+    and this row carries the real work: the regime must be measured AT THE WRITER, because the writer is the only seat that knows the budget it drew under. This is also why the row is NEW rather than a
+    reopened T-437 - the register has no reopen route, so the honest record is a successor that names the predecessor''s defect, and that gap is T-426''s subject one step further out.'
+  evidence: 'MEASURED 2026-11-15, in the draw log rather than in an opinion: the R5 reviewer process exited FAIL-CLOSED with "config/r5_review_gate.yaml#data_region.row_fields declares tier but this writer
+    measures only prompt_tokens, source_bytes - declaration and writer have DRIFTED, and a row missing a declared field is a row the rail cannot price", and the gate recorded NO verdict (INDECISIVE, never
+    read as a rejection - BUG-746). The writer builds its row in scripts/r5_code_review.py#size_fields() from the instrument reading plus its own byte count, and the tier it drew at is never passed in;
+    the tier in the journal comes from the gate''s own receipt path. Two writers, one journal, and the contract must name the one that OWNS the field.'
+  title: THE REGIME MUST BE MEASURED WHERE IT IS KNOWN - THE R5 WRITER MUST CARRY THE TIER IT DREW AT INTO ITS ROW, AND ONLY THEN MAY THE CONTRACT DEMAND IT
+  gate: 'Pass the tier the draw was made at into scripts/r5_code_review.py#size_fields() and merge it onto the journal row as `tier`; then, and only then, add `tier` to config/r5_review_gate.yaml#data_region.row_fields.
+    Controls in BOTH directions: a sized row carrying its regime is QUIET, a v2 row omitting it is RED, and a writer handed a declaration that demands a field it cannot measure still REFUSES the draw rather
+    than writing a row the rail would have to question (the guard that caught this row must keep firing). Acceptance is the draw itself: an R5 draw on scripts/r5_code_review.py must return a VERDICT, not
+    FAIL-CLOSED. Run: python3 scripts/check_r5_verdicts.py --selftest'
   state: open

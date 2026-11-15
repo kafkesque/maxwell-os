@@ -480,6 +480,18 @@ def report_draw_sizes(cfg: dict) -> int:
         + str(min_version)
         + "+); rows drawn before the contract carry no such field and are the declared pre-fix split (D-3509)"
     )
+    #: T-437/R-41: THE INSTRUMENT CLASS, printed rather than assumed. Two independent talks on 2026-11-15 describe the
+    #: same defect - a number reported without saying whether a DETERMINISTIC reader or a MODEL produced it - and this
+    #: rail is the one place both kinds meet. A system-1 instrument answers offline, costs zero model calls, and cannot
+    #: drift; a system-2 instrument is the seat. Printed on every census so that a future reader cannot mistake a
+    #: model-scored verdict for a mechanical fact.
+    boundary = boundary_commands()
+    print(
+        "  ok instrument classes: "
+        + str(len(boundary))
+        + " system-1 instrument(s) in the commit boundary (deterministic, zero model calls, answers offline) + 1 "
+        "system-2 instrument (" + str(cfg["tiers"]["deep"]["reviewer"]) + ", model-scored, cannot answer offline)"
+    )
     return 0
 
 
@@ -685,6 +697,132 @@ def seat_bypass_faults(cfg: dict, paths: list) -> list[str]:
     return out
 
 
+REVIEW_CONFIG = REPO / "config" / "r5_review_gate.yaml"
+DECISIONS_CONFIG = REPO / "config" / "decisions.yaml"
+
+
+def numeric_leaves(node: object, prefix: str = "") -> dict:
+    """Every NUMERIC leaf of a declaration, keyed by its DOTTED path - DERIVED, never listed (T-436).
+
+    WHY DERIVED AND NOT LISTED. A hand-written list of the limits to watch would be a second home for a structural
+    fact, and - worse - it would live inside the very file it guards, so the loosening this guard exists for could be
+    performed by DELETING A LIST ENTRY. Walking the tree cannot be edited away: every number the declaration contains
+    is compared, including one added tomorrow. Booleans are excluded because Python reads them as ints, so
+    `some_flag: true` would otherwise compare as 1 and a flag flipped off would read as a narrowing.
+    """
+    out: dict = {}
+    if isinstance(node, dict):
+        for key, value in node.items():
+            out.update(numeric_leaves(value, prefix + ("." if prefix else "") + str(key)))
+    elif isinstance(node, list):
+        for i, value in enumerate(node):
+            out.update(numeric_leaves(value, prefix + "[" + str(i) + "]"))
+    elif isinstance(node, bool):
+        pass
+    elif isinstance(node, (int, float)):
+        out[prefix] = node
+    return out
+
+
+def git_blob(path: str, ref: str) -> str:
+    """The text of `path` at `ref` ("HEAD", or EMPTY STRING for the INDEX); "" when it does not exist there.
+
+    THE EMPTY REF IS THE INDEX AND IT IS NOT A TYPO - `git show :path` names the staged blob. MEASURED 2026-11-15, on
+    this function's first live run: it was called with ref=":" and concatenated to `git show ::path`, which FAILS, so
+    the STAGED side of every comparison was the empty string and the guard reported that every numeric limit in the file
+    had vanished. A FALSE RED is worse than the hole it was written for: it would have blocked every lawful edit to the
+    seat's own declaration and taught the next author to delete the guard. Caught by asking "is that true?" of a rail
+    that had just refused me, which is the same discipline the rail is meant to impose (D-3273).
+    """
+    completed = subprocess.run(
+        ["git", "show", ref + ":" + path], cwd=str(REPO), capture_output=True, text=True
+    )
+    return completed.stdout if completed.returncode == 0 else ""
+
+
+def widened(rel: str, staged: dict, head: dict) -> list[str]:
+    """Every numeric limit of `staged` that ROSE above the same limit in `head`, plus every one that VANISHED.
+
+    A VANISHED LIMIT IS A WIDENING (D-3514): a cap deleted is a cap of infinity, and it is the one shape a comparator
+    that only looks at present keys would call clean. A NEW limit is NOT a widening - it constrains something that was
+    previously unconstrained, so it can only narrow.
+    """
+    out: list[str] = []
+    for path, value in staged.items():
+        if path not in head:
+            continue
+        if value > head[path]:
+            out.append(rel + "#" + path + ": " + str(head[path]) + " -> " + str(value))
+    for path in head:
+        if path not in staged:
+            out.append(rel + "#" + path + ": " + str(head[path]) + " -> ABSENT (a limit removed is a limit of infinity)")
+    return out
+
+
+def licence_for(rises: list, added_ids: set) -> tuple:
+    """(faults, authorised) - whether a set of RISES may stand. PURE, so the arm that licenses a widening is CONTROLLED
+    rather than assumed: the first version of this guard tested only the rising comparison, and the branch that lets a
+    lawful raise through was reachable only by a real mint, i.e. never by a control (BUG-492)."""
+    if not rises:
+        return [], []
+    if added_ids:
+        return [], list(rises)
+    return [
+        r + " - a seat limit may FALL without ceremony and may only RISE as an AUTHORED ACT: mint the decision that "
+        "raises it in this same commit (D-353/T-436), because a well-formed diff is exactly what the declaration rails "
+        "cannot tell from a weakening (D-3514)"
+        for r in rises
+    ], []
+
+
+def widening_faults(cfg: dict) -> list[str]:
+    """T-436: a WELL-FORMED diff may not make the seat weaker. Any numeric limit may FALL without ceremony; a RISE
+    requires an AUTHORED ACT, i.e. a decision record that did not exist in HEAD.
+
+    THE RESIDUAL THIS CLOSES was declared in config/r5_review_gate.yaml#certification.residual and is the last hole in
+    the certifier split (D-3519 clause 4): the three declaration rails ask whether a declaration is well-formed, never
+    whether the change made the seat weaker, and this file is not among the digest-pinned artifacts. MEASURED
+    2026-11-15: raising `tiers.deep.max_tokens`, `diff_cap_chars` or lowering nothing at all would have been certified
+    by them, because every one of those rails is satisfied by well-formed YAML.
+
+    WHY A MINT IS THE ESCAPE AND NOT A FLAG. D-353 already recalibrates a measurement only through a minted record, and
+    the coarseness is the SAME coarseness D-353 accepts: one new record licenses the widenings in that commit, and what
+    it buys is not a proof but an AUTHOR - a person, a date, a reason and a citation, in the register that every other
+    claim in this repository has to sit in. A silent diff buys none of that.
+    """
+    if not REVIEW_CONFIG.is_file():
+        return []
+    staged_text, head_text = git_blob("config/r5_review_gate.yaml", ""), git_blob("config/r5_review_gate.yaml", "HEAD")
+    if not staged_text or not head_text:
+        # No pre-image (a first commit) or no staged bytes (the file is not in the index): neither is a widening, and a
+        # guard must never invent one out of its own blind side.
+        return []
+    try:
+        staged_doc = yaml.safe_load(staged_text) or {}
+        head_doc = yaml.safe_load(head_text) or {}
+    except yaml.YAMLError:
+        return []  # an unparseable staged config is refusal territory for other rails; one fault, one home
+    rises = widened("config/r5_review_gate.yaml", numeric_leaves(staged_doc), numeric_leaves(head_doc))
+    if not rises:
+        return []
+    try:
+        staged_ids = {str(r.get("id")) for r in (yaml.safe_load(git_blob("config/decisions.yaml", "")) or {}).get("decisions", [])}
+        head_ids = {str(r.get("id")) for r in (yaml.safe_load(git_blob("config/decisions.yaml", "HEAD")) or {}).get("decisions", [])}
+    except yaml.YAMLError:
+        staged_ids, head_ids = set(), set()
+    faults, authorised = licence_for(rises, staged_ids - head_ids)
+    if authorised:
+        print(
+            "  NOTE widening authorised by "
+            + ", ".join(sorted(staged_ids - head_ids))
+            + ": "
+            + str(len(authorised))
+            + " limit(s) ROSE and a decision record was minted in the same commit (D-353): "
+            + "; ".join(authorised)
+        )
+    return faults
+
+
 def boundary_commands() -> list:
     """The commit boundary own command list, read from its ONE declaration (never restated here - C12)."""
     try:
@@ -707,6 +845,8 @@ def check_staged() -> int:
     stale: list[str] = stale_acks(policy)
     staged = staged_paths()
     cert_faults = certification_faults(cfg, boundary_commands()) + seat_bypass_faults(cfg, staged)
+    widen_faults = widening_faults(cfg) if any(p == "config/r5_review_gate.yaml" for p in staged) else []
+    cert_faults += widen_faults
     if cert_faults:
         print("FAIL R5 commit rail: " + str(len(cert_faults)) + " fault(s) in the DECLARED CERTIFIER SPLIT "
               + REFUSAL_MARKER + " (BUG-1503/D-3514):")
@@ -1353,14 +1493,25 @@ def selftest() -> int:
     # asked at all (demanding a field of it would be the D-3516 restamping defect at the journal layer).
     fields, min_version = size_contract(cfg)
     sized_ok = {("scripts/a.py", "d1"): [{"verdict": "APPROVE", "review_prompt_version": min_version,
-                                         "prompt_tokens": 606, "source_bytes": 1842, "scope": "diff"}]}
+                                         "prompt_tokens": 606, "source_bytes": 1842, "tier": "deep", "scope": "diff"}]}
+    #: T-437/R-42: the REGIME is now a declared cell, so an otherwise honest row that omits it is RED - and that arm is
+    #: the one that matters, because a row without its regime is the "win on paper" the literature names: the same
+    #: artifact can pass at one budget and abstain at another, so a comparison across regimes is not a comparison.
+    regime_missing = {("scripts/a2.py", "d1b"): [{"verdict": "APPROVE", "review_prompt_version": min_version,
+                                                  "prompt_tokens": 606, "source_bytes": 1842, "scope": "diff"}]}
+    #: THE CONTROL TESTS THE LAW, NOT THE LIVE DECLARATION (fixed 2026-11-15 minutes after it went red): asking it with
+    #: the repository's current `row_fields` made it a control on TODAY'S CONFIG, so it turned red when the regime cell
+    #: was rightly reverted for T-440 - a control that fails because the world changed is a control that will be edited
+    #: rather than obeyed. It now drives the list explicitly: when the regime IS required, a row without it is RED.
+    check("a sized row that omits its REGIME reads RED once the regime is required (a win without its regime is a win on paper)",
+          undeclared_sizes(regime_missing, [*fields, "tier"], min_version)[0] != [], True)
     check(
         "a row drawn under the data-region contract that states its size is SILENT (the rule refuses no honest row)",
         undeclared_sizes(sized_ok, fields, min_version) == ([], 1),
         undeclared_sizes(sized_ok, fields, min_version),
     )
     sized_bad = {("scripts/b.py", "d2"): [{"verdict": "APPROVE", "review_prompt_version": min_version,
-                                           "prompt_tokens": 606, "scope": "file"}]}
+                                           "prompt_tokens": 606, "tier": "deep", "scope": "file"}]}
     check(
         "a sized row that OMITS a declared field reads RED - the writer cannot quietly drop the size again (BUG-492)",
         undeclared_sizes(sized_bad, fields, min_version)[0] != []
@@ -1551,6 +1702,25 @@ def selftest() -> int:
                              ["scripts/task_register.py", "config/domain_anchors.yaml"]) == [], [])
     check("SPLIT: a split that never says what a PROGRAM is cannot show it leaves programs alone",
           bool(seat_bypass_faults(split_cfg, ["config/domain_anchors.yaml"])), True)
+
+    #: T-436 — THE WIDENING COMPARATOR, asked of the PURE core only: the I/O wrapper reads the repository, so a fixture
+    #: cannot stand in for it and pretending otherwise would be a control that tests nothing. Three arms: a rise is
+    #: seen, a FALL is quiet (a repair must never be punished - BUG-540), and a DELETED limit is a rise to infinity.
+    staged_limits = {"tiers": {"deep": {"max_tokens": 8000, "max_source_chars": 100000}}, "diff_scope": {"diff_cap_chars": 60000}}
+    head_limits = {"tiers": {"deep": {"max_tokens": 4000, "max_source_chars": 100000}}, "diff_scope": {"diff_cap_chars": 60000}}
+    rises = widened("cfg", numeric_leaves(staged_limits), numeric_leaves(head_limits))
+    check("WIDEN: a limit that ROSE is a fault", len(rises) == 1 and "max_tokens: 4000 -> 8000" in rises[0], True)
+    check("WIDEN: a limit that FELL is quiet (a repair is never punished)",
+          widened("cfg", numeric_leaves(head_limits), numeric_leaves(staged_limits)) == [], [])
+    check("WIDEN: a limit that VANISHED is a rise to infinity, not a clean diff",
+          any("ABSENT" in r for r in widened("cfg", numeric_leaves({"a": 1}), numeric_leaves({"a": 1, "b": 2}))), True)
+    check("WIDEN: a BOOLEAN is not a number (a flag flipped off is not a narrowing)",
+          numeric_leaves({"flag": True, "n": 3}) == {"n": 3}, True)
+    check("WIDEN: a rise with NO minted record is REFUSED (the silent-diff arm)",
+          len(licence_for(rises, set())[0]) == 1, True)
+    check("WIDEN: a rise WITH a newly minted record is AUTHORISED (the authored-act arm)",
+          licence_for(rises, {"D-9999"}) == ([], list(rises)), True)
+    check("WIDEN: nothing rising is never a licence question", licence_for([], {"D-9999"}) == ([], []), True)
 
     print("  controls " + str(sum(results)) + "/" + str(len(results)) + " held")
     return 0 if all(results) else 1

@@ -1,0 +1,124 @@
+# C3 AT CALL TIME — EVERY MODULE THAT CAN REACH A NON-LOOPBACK HOST IS DECLARED HERE (T-439, BUG-1495)
+#
+# WHY THIS FILE EXISTS. Every rail in this repository judges an ARTIFACT, so C3 has been asserting that all data and
+# compute remain local while enforcing only that nothing is COMMITTED off-box. Call time was the one layer nothing
+# observed. MEASURED 2026-11-15: the question is DECIDABLE — 789 tracked modules under pipeline/, scripts/ and tools/
+# were read, 64 import an outbound client (nearly all of them talking to the LOCAL engine on 127.0.0.1), and 22 name a
+# NON-LOOPBACK destination. Those 22 are the declarable population, and 0 take their endpoint from environment or config
+# in a shape the reader cannot see. So the static question is COMPLETE for this corpus, and `--check` prints that count
+# on every run rather than asserting it.
+#
+# WHAT A DECLARATION IS FOR. Not permission — COVERAGE. C3 becomes "no component can call out undocumented" instead of
+# "nothing was committed". An entry costs one line; an undeclared destination costs the claim.
+#
+# THE CLASSES ARE AN ONTOLOGY, NOT LABELS, and the reader refuses any class outside this list:
+#   acquisition      a research source fetched on purpose (arXiv, Crossref, OpenAlex, Hugging Face, GitHub API)
+#   opt_in_api       a C22 explicit opt-in to a commercial API; MUST name the mechanism that enables it
+#   namespace_uri    an IRI in a vocabulary (SHACL, RDF) that is never a request target
+#   reference        a URL appearing in a docstring, a message or a test fixture
+#   runtime_endpoint an endpoint resolved at call time from the environment; the one shape a static reader cannot view
+schema_version: 1
+owner: T-439
+bug: BUG-1495
+
+classes: [acquisition, opt_in_api, namespace_uri, reference, runtime_endpoint]
+scan_roots: [pipeline/, scripts/, tools/]
+local_hosts: ['127.0.0.1', 'localhost', '0.0.0.0', '::1']
+
+surface:
+  # ── ACQUISITION: deliberate research fetches. The corpus is gathered here; that is the pipeline's job. ──────────
+  pipeline/acquisition/adapters.py:
+    class: acquisition
+    reason: 'Open-access resolvers (Unpaywall, arXiv) — the acquisition stage fetching a paper the pipeline was asked to convert'
+  pipeline/acquisition/resolvers.py:
+    class: acquisition
+    reason: 'Crossref/OpenAlex metadata lookups — resolving a DOI to the record it names (stage0.5 metadata)'
+  pipeline/model_loadability_probe.py:
+    class: acquisition
+    reason: 'Hugging Face model card / weights availability probe — reads metadata about a model, never corpus text'
+  scripts/build_reference_library.py:
+    class: acquisition
+    reason: 'OpenAlex/DOI lookups while assembling the reference library'
+  scripts/check_feed_census.py:
+    class: acquisition
+    reason: 'GitHub API — enumerating a topic feed population so a dead feed cannot look like coverage (BUG-1334/BUG-1501)'
+  scripts/mine_research_topics.py:
+    class: acquisition
+    reason: 'GitHub API — mining repository topics for the research feed census'
+  scripts/lib/research_parsers.py:
+    class: acquisition
+    reason: 'crates.io / Hugging Face lookups while parsing a fetched research page into a record'
+
+  # ── OPT-IN API (C22): commercial calls, each enabled by an environment variable the module actually reads. ─────
+  # The `enables:` cell is CHECKED against the module text, so a declaration whose own module never reads the variable
+  # is refused. These are judged scripts: they are run by a person, with a key, at $0 marginal cost to the pipeline.
+  scripts/build_depth_vote_set.py:
+    class: opt_in_api
+    reason: 'DeepSeek votes for a depth-vote set; a deliberate cloud adjudication, never part of the stage pipeline'
+    enables: env:DEEPSEEK_API_KEY
+  scripts/build_discipline_domain_vote.py:
+    class: opt_in_api
+    reason: 'DeepSeek votes for the discipline/domain vote set'
+    enables: env:DEEPSEEK_API_KEY
+  scripts/build_joint_vote_set.py:
+    class: opt_in_api
+    reason: 'DeepSeek votes for the joint vote set'
+    enables: env:DEEPSEEK_API_KEY
+  scripts/deepseek_p5_review.py:
+    class: opt_in_api
+    reason: 'P5 cross-family review seat, cloud; advisory only, never the declared R5 gate'
+    enables: env:DEEPSEEK_API_KEY
+  scripts/deepseek_p5_verify.py:
+    class: opt_in_api
+    reason: 'P5 cross-family verification reading, cloud; advisory only'
+    enables: env:DEEPSEEK_API_KEY
+  scripts/label_vote.py:
+    class: opt_in_api
+    reason: 'Provider-routed voter (C21): deepseek routes to cloud HTTP only when a key is present, else the local engine'
+    enables: env:DEEPSEEK_API_KEY
+  scripts/revote_queue_59.py:
+    class: opt_in_api
+    reason: 'Re-vote of the 59-item queue through the cloud voter'
+    enables: env:DEEPSEEK_API_KEY
+  scripts/revote_stragglers.py:
+    class: opt_in_api
+    reason: 'Re-vote of straggler items through the cloud voter'
+    enables: env:DEEPSEEK_API_KEY
+  scripts/tier_b_adjudicate.py:
+    class: opt_in_api
+    reason: 'Tier-B adjudication through the cloud voter'
+    enables: env:DEEPSEEK_API_KEY
+
+  # ── RUNTIME ENDPOINT: the endpoint is a config VALUE, not a literal — so the entry names where it resolves from and
+  # the reader follows the trace and requires it to land on LOOPBACK. Without that check this class would be the box an
+  # author ticks to make the rail quiet, which is the label-rot the vocabulary exists to prevent.
+  scripts/omlx_raw_dump.py:
+    class: runtime_endpoint
+    reason: 'dumps raw engine responses for an A/B reading; the base URL is a config value, not a literal'
+    resolves_from: 'config/bench_preflight.yaml#omlx.base_url'
+  tools/bench_preflight.py:
+    class: runtime_endpoint
+    reason: 'the engine preflight probe: it asks the LOCAL oMLX server whether it is up, before anything is generated'
+    resolves_from: 'config/bench_preflight.yaml#omlx.base_url'
+
+  # ── NAMESPACE IRI: not a request target. A vocabulary URI is an identifier, and no request is ever made to it. ──
+  scripts/generate_taxonomy_shacl.py:
+    class: namespace_uri
+    reason: 'SHACL/RDF namespace IRIs (w3.org, the maxwell.os vocabulary base) — identifiers, never fetched'
+
+  # ── REFERENCE: a URL in text, never a call. ────────────────────────────────────────────────────────────────────
+  scripts/acquire.py:
+    class: reference
+    reason: 'URL examples in the acquisition CLI doctorstring/help text'
+  scripts/lib/decisions/controls.py:
+    class: reference
+    reason: 'example.org fixtures in the decision-citation controls — synthetic, never fetched'
+  scripts/research_analyzer.py:
+    class: reference
+    reason: 'example hosts in the analyzer docstring and self-description'
+  scripts/research_brief.py:
+    class: reference
+    reason: 'example hosts in the brief template text'
+  scripts/research_ref.py:
+    class: reference
+    reason: 'example hosts in the reference-format fixtures'

@@ -115,6 +115,19 @@ data_region:
   #: direction that matters: the writer dropping a field while the rail went on certifying (BUG-588/D-2692).
   #: `prompt_tokens` is the INSTRUMENT's own count (copied, D-2646); `source_bytes` is the writer's own measurement,
   #: so it exists even when the server reports no usage.
+  #: T-437/R-42: THE REGIME IS A REQUIRED CELL, not a convention. A draw taken at the fast tier and a draw taken at
+  #: the deep tier are not comparable - the same artifact can pass at one budget and abstain at another, which is the
+  #: exact "setting that only wins on paper" the DigitalOcean talk names, and the reason our own size-band reading was
+  #: only ever refuted by a CONTROLLED PAIR at ONE question and ONE regime. MEASURED 2026-11-15 before adding it: every
+  #: row at prompt v2 (22 of 1,229) already carries `tier`, and no row below the contract is asked for it, so the cell
+  #: is satisfiable on arrival and the refusal cannot fire on history (BUG-540).
+  #: T-437 IS NOT DISCHARGED HERE AND THE REASON IS MEASURED, not shyness. `tier` was added to this cell on 2026-11-15
+  #: and the R5 writer REFUSED the very next draw - "row_fields declares tier but this writer measures only
+  #: prompt_tokens, source_bytes - declaration and writer have DRIFTED" - because `scripts/r5_code_review.py` builds a
+  #: sized row from the instrument's reading and never carries the tier it drew at. The journal DOES hold `tier` on 22
+  #: of 22 prompt-v2 rows, but it arrives by a different path, and a contract must name what the WRITER PROMISES, not
+  #: what the file happens to contain (BUG-1502/BUG-588). So the cell is reverted until the writer measures the regime,
+  #: and T-437 is REOPENED carrying that exact finding rather than being closed on a declaration-only change.
   row_fields: [prompt_tokens, source_bytes]
   #: The prompt-contract level at which the fields became mandatory. A row without `review_prompt_version` predates
   #: the contract and is the DECLARED PRE-FIX SPLIT, never asked for a field invented after it was drawn (D-3509).

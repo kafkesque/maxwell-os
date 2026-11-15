@@ -40040,3 +40040,36 @@ decisions:
     pair out of step. WHAT THIS DOES NOT LICENSE: it does not make diff scope a general substitute for a whole-file review (a small mechanical change is reviewable in a way a 97 KB orchestrator is not —
     that asymmetry IS the argument, D-3514), it does not relax clause A (the gate''s own files stay whole-file and `diff_forbidden` still fires at any size), and it does not settle whether a supplied context
     module should be required rather than optional — that was decided per draw here and is worth revisiting only if a diff verdict turns out to be un-reproducible without it.'
+- id: D-3516
+  date: 2026-11-15
+  state: ACTIVE
+  category: A STAMP'S POPULATION IS THE WRITES, NOT THE FILE - A SINGLE-VALUE DEMAND ON A MULTI-WRITER ARTIFACT CAN ONLY BE SATISFIED BY FALSIFYING PROVENANCE
+  title: A checkpoint is written across runs, so its stamp is a POPULATION of writes and every distinct value must join to a receipted write; restamping to satisfy a single-value check overwrites what produced
+    the earlier rows and is refused
+  bugs:
+  - BUG-1497
+  related:
+  - D-3509
+  - D-3513
+  - D-3273
+  - BUG-1499
+  - BUG-1493
+  files:
+  - scripts/audit_s4_final.py
+  - pipeline/stamp.py
+  decision: 'THE MEASUREMENT. BUG-1497 recorded that the pre-S5 audit demands a SINGLE `pipeline_commit` and a single `manifest_hash` over the whole S4 checkpoint, and that no resumed or repaired run can
+    ever satisfy it. MEASURED 2026-11-15 on the frozen corpus (6,581 rows): `pipeline_commit` reads `12f04c9` on 6,578 rows, `3c1cab9` on 2 and `d1e11c3` on 1; `manifest_hash` reads `59c0a55b...` on 6,578
+    and two other values on the same 3 rows - "Plural Realities Hypothesis", "Quasi-objects and Quasi-minds" and "Planck''s Constant Derivation". Those 3 rows are exactly the ones a resume/repair wrote,
+    so the values are TRUE and the check is the thing that is wrong: it asks a FILE a question only each ROW can answer. This is D-3509 one layer down - the population was never stated, so "one value" was
+    read as a fact about the file instead of as a claim about one writer.
+
+    THE RULE. (1) A checkpoint is written ACROSS runs; the stamp is stamped per record (pipeline/stamp.py), so the invariant over the artifact is "every DISTINCT value is explained by a receipted write",
+    never "there is exactly one value". (2) THE CHECK IS TIGHTENED, NEVER DROPPED, and it is not softened to a count: each distinct value must join to something that names that commit - the row''s own run_id
+    joined to its run/stage receipt - and a value with no join is RED. A check relaxed to "at most N values" would pass a forged stamp, which is the failure the check exists to catch. (3) RESTAMPING IS
+    REFUSED AS THE REMEDY. Overwriting the older rows'' commits to make the file uniform makes the record assert that one run produced bytes another run produced - falsifying provenance in order to satisfy
+    a provenance check, which is D-3514''s shape ("no remedy may consume its own route") at the data layer. The stamp is a statement about the BYTES, so a later run may append its own rows and may never
+    rewrite an earlier row''s answer.
+
+    WHAT IT DOES NOT DECIDE. It does not say how many writes a checkpoint may contain (that is the pipeline''s business, and D-3513 already requires every write to be receipted), and it does not rule on
+    whether the 3 rows SHOULD be re-derived by the current commit - if they should, that is a repair with its own receipt and its own pre-image, and the old value stays readable in the journal rather than
+    being overwritten in place.'

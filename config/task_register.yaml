@@ -5881,3 +5881,27 @@ tasks:
   - D-3514
   source: T-421 closure 2026-11-15 (the register refused the repair) + T-359 (a gate naming a dead path is undecidable)
   state: open
+- id: T-427
+  priority: SHOULD
+  mover: pipeline
+  title: TIGHTEN THE PRE-S5 STAMP ASSERTION TO A PER-WRITE JOIN - EVERY DISTINCT `pipeline_commit` AND `manifest_hash` MUST NAME A RECEIPTED WRITE, AND RESTAMPING IS FORBIDDEN
+  why: 'BUG-1497 measured a check that no resumed or repaired run can satisfy: the pre-S5 audit demands a SINGLE `pipeline_commit` and a single `manifest_hash` over the whole S4 checkpoint, while the file
+    is written ACROSS runs and stamped per record. The values are TRUE - they are the rows a resume wrote - so the check asks a FILE a question only each ROW can answer, and its only satisfying remedies
+    are to drop it or to restamp, and restamping falsifies provenance to satisfy a provenance check (D-3516). The check must therefore be TIGHTENED to the relation it always meant: every distinct stamp
+    value joins a receipted write, and a value with no join is RED.'
+  evidence: 'MEASURED 2026-11-15 on the frozen corpus of 6,581 rows: the three resumed records are ''Plural Realities Hypothesis'', ''Quasi-objects and Quasi-minds'' and "Planck''s Constant Derivation",
+    and they are the only rows whose stamps differ from the dominant value - i.e. the population of distinct values equals the population of resumed writes exactly, which is the join this task makes mandatory.
+    The audit''s own `--selftest` currently holds 10 controls and its live run over the frozen corpus reports 7 pre-existing violations of other classes; this task must not change those counts.'
+  gate: '(1) The single-valued assertion is REPLACED by a per-write join: every distinct `pipeline_commit` and `manifest_hash` over the checkpoint must join a receipt or a run identity that names that commit,
+    and a value that joins nothing is RED. (2) A CONTROL is SEEN to pass the three resumed rows by join (they are the declared fixture) and a synthetic row whose commit joins nothing is SEEN to RED - both
+    directions, or the check is a comment (BUG-492). (3) No code path restamps an existing row: a control greps the call sites of the stamp writer and refuses a write that targets a row already present.
+    (4) The live audit''s other violation counts are unchanged (no quiet loosening). SEQUENCED AFTER T-418: a check that would fail the convergent rows must not arrive ahead of the lineage repair that makes
+    them pass. Run: python3 scripts/audit_s4_final.py --selftest and python3 scripts/audit_s4_final.py'
+  related:
+  - BUG-1497
+  - D-3516
+  - T-418
+  - D-3509
+  - D-3513
+  source: BUG-1497 + D-3516, 2026-11-15
+  state: open

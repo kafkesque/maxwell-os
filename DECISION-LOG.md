@@ -13,9 +13,9 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1611 decisions (census stamp 523f291a8d598018, 2026-11-15) · 1344 bugs (356 open / 986 closed / 2 held; highest OPEN = BUG-1502) · 112 open tasks (MUST 34 / SHOULD 72 / WORTH 6; OWNER-moved 2, pipeline-moved 110; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1612 decisions (census stamp e8608c8eaef59718, 2026-11-15) · 1344 bugs (356 open / 986 closed / 2 held; highest OPEN = BUG-1502) · 113 open tasks (MUST 34 / SHOULD 73 / WORTH 6; OWNER-moved 2, pipeline-moved 111; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1611 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 874 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 25 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1611, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1612 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 875 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 25 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1612, D-2987/BUG-765)
 >
 > Open BUGS by severity (population = the census's 356 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 97 · 🟨 MED 194 · 🟩 LOW 50 · UNLABELLED 0 (BUG-757) of 356 open.
 >
@@ -26,7 +26,7 @@
 > | T-417 | 🔴 MUST | RUN LANE-A AS DECLARED WAVES - 237 repo-text bugs, 15 at a time, each wave closed only by a rail run the condu | (1) A wave is 15 rows or fewer, declared before it starts, and every r |
 > | T-422 | 🟠 SHOULD | RUN ONE BOUNDED CALL-TIME OBSERVATION EXPERIMENT - SAFEAGENTS IN LOG-ONLY MODE, ADOPTION CRITERION FIXED BEFOR | (1) The owner fixes the adoption criterion and the session count BEFOR |
 >
-> **PIPELINE LANE (110) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
+> **PIPELINE LANE (111) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
 >
 > | id | pri | state | task | evidence |
 > |---|---|---|---|---|
@@ -43,7 +43,7 @@
 > | T-375 | 🔴 MUST | 🔴 open | THE CORPUS PASS, SIZED IN BYTES - 1,096 distinct library works are converted by nothing on this host, and the  | MEASURED 2026-11-11 by the FIRST live run of scripts/measure_corpus_identity.py: library 1 |
 > | T-376 | 🔴 MUST | 🔴 open | STOP THE BLEED AT THE WRITER - the write_guard must not copy a pre-state whose bytes git already holds, becaus | MEASURED 2026-11-11, by the rotation's own receipts: `governance/evidence/reclaim_audit_20 |
 >
-> _the face is a VIEW: 12 of 110 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 111 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 >
 > **STANDING RULES — in effect, never close (1):**
 >
@@ -14707,3 +14707,27 @@ population, a prompt's object and a verdict's subject are four populations that 
 equivalence depends on the moved module, which a diff cannot show. Supplied as a recorded `--context-file` (4,953 B,
 inside the 6,000-char cap, digest on the receipt) → **APPROVE** on the same digest, and the commit rail then certified
 a 97,571-byte module from a diff verdict: the exact module BUG-1498 said could not be landed at all.
+## D-3516 — A STAMP'S POPULATION IS THE WRITES, NOT THE FILE (BUG-1497, 2026-11-15)
+
+**State: ACTIVE.** The pre-S5 audit demanded a single `pipeline_commit` and a single `manifest_hash` over the whole
+S4 checkpoint. MEASURED on the frozen corpus (6,581 rows): `pipeline_commit` reads `12f04c9` on 6,578 rows,
+`3c1cab9` on 2 and `d1e11c3` on 1; `manifest_hash` reads `59c0a55b...` on 6,578 and two other values on those same
+3 rows. They are the rows a resume/repair wrote, so the values are TRUE and the check is what is wrong: it asks a
+FILE a question only each ROW can answer. D-3509 one layer down — the population was never stated, so "one value"
+was read as a fact about the file instead of a claim about one writer.
+
+**The rule.** (1) A checkpoint is written ACROSS runs and stamped per record, so the invariant over the artifact is
+*every distinct value is explained by a receipted write*, never *there is exactly one value*. (2) The check is
+TIGHTENED, never dropped, and never softened to a count: each distinct value must join to a receipt naming that
+commit (the row's own run_id joined to its run/stage receipt), and a value with no join is RED — "at most N values"
+would pass a forged stamp. (3) RESTAMPING IS REFUSED as the remedy: overwriting older rows' commits makes the record
+assert that one run produced bytes another run produced — falsifying provenance to satisfy a provenance check, which
+is D-3514's shape at the data layer. A later run may append its own rows and may never rewrite an earlier row's
+answer.
+
+**What it does not decide.** How many writes a checkpoint may hold (D-3513 already requires every write to be
+receipted), and whether the 3 rows should be re-derived — if they should, that is a repair with its own receipt and
+pre-image, and the old value stays readable in the journal rather than being overwritten in place.
+
+**Implementation owed:** the tightening in `scripts/audit_s4_final.py` is T-427, sequenced AFTER the lineage repair
+(T-418) so that a check which would fail 1,393 rows does not arrive ahead of the repair that makes them pass.

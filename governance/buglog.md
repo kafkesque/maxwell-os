@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1619 decisions (census stamp 481ed0169abf8f9d, 2026-11-15) · 1356 bugs (359 open / 995 closed / 2 held; highest OPEN = BUG-1512) · 126 open tasks (MUST 42 / SHOULD 78 / WORTH 6; OWNER-moved 1, pipeline-moved 125; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1619 decisions (census stamp 481ed0169abf8f9d, 2026-11-15) · 1358 bugs (359 open / 997 closed / 2 held; highest OPEN = BUG-1516) · 126 open tasks (MUST 42 / SHOULD 78 / WORTH 6; OWNER-moved 1, pipeline-moved 125; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1619 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 882 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 25 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1619, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 359 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 101 · 🟨 MED 193 · 🟩 LOW 50 · UNLABELLED 0 (BUG-757) of 359 open.
+> Open BUGS by severity (population = the census's 359 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 16 · 🟧 HIGH 100 · 🟨 MED 193 · 🟩 LOW 50 · UNLABELLED 0 (BUG-757) of 359 open.
 >
 > **OWNER LANE (1) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -64,7 +64,7 @@
 >
 > _the face is a VIEW: 12 of 82 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 >
-> **Open bugs, most severe first:** 🟥 BUG-1469 · 🟥 BUG-264 · 🟥 BUG-464 · 🟥 BUG-465 · 🟥 BUG-468 · 🟥 BUG-475 · 🟥 BUG-484 · 🟥 BUG-523 · 🟥 BUG-524 · 🟥 BUG-559 · 🟥 BUG-638 · 🟥 BUG-642.
+> **Open bugs, most severe first:** 🟥 BUG-1469 · 🟥 BUG-1515 · 🟥 BUG-264 · 🟥 BUG-464 · 🟥 BUG-465 · 🟥 BUG-468 · 🟥 BUG-475 · 🟥 BUG-484 · 🟥 BUG-523 · 🟥 BUG-524 · 🟥 BUG-559 · 🟥 BUG-638.
 <!-- GOV-INDEX:END -->
 
 <!-- GOV-HISTORY:START (D-2981/D-2986) - below this line a face makes NO LIVE CLAIM: the INDEX sections are declared HAND INDEXES (row-joined on every run of the rail, never the authority) and the rest is DATED HISTORY (append-only). The DERIVED block above is the ONE authority for the current state. -->
@@ -47289,7 +47289,7 @@ LIMB (b) — the report/face disagreement. MEASURED 2026-11-15: the owner's `pyt
 THE CLASS. Both limbs are the same lesson one layer up from BUG-1513: a version number moved and the CONSUMER contract (the loop's flags; the report's rank key) was not re-derived. The dependency-drift rail (BUG-1513) records pi's version; the missing half is a consumer CONTRACT check, which the 1.5.x migration must add.
 
 CORRECTION 2026-11-15 (30 minutes after limb (b) was written) — THE REPORT AND THE FACE DO NOT DISAGREE; THE 23:09 PASTE PREDATED THE 26214 RECEIPTS. The candidate cause above (the report ranks `brain` at `record.prompt_tokens` 2048 instead of the role's `rank_at` 26214) is WRONG, and it is corrected here rather than edited out, because a cause that is plausible and unverified is exactly the artifact this buglog exists to refuse. MEASURED: `render()` and `--write` call the SAME `resolve()`, and `resolve()` takes the size from `rank_prompt_tokens(spec)` (scripts/hardware_calibrate.py:410) — one home, not two. The plain report run today (no flags, 23:4x) prints `brain  Qwen3.6-35B-A3B-oQ4e-mtp  turn_seconds=88.684 [MEASURED n=3] PROVISIONAL`. The owner's output said `UNCALIBRATED` because at 23:09 there were ZERO receipts at 26,214 prompt tokens: `--record` with no `--tokens` measures every model at the declared 2,048, and brain ranks at 26,214, so the report was RIGHT and the INSTRUCTION was incomplete (it must say `--record <model> --tokens <role's rank_at>`). The real defect is therefore in the REMEDY TEXT, not in the reader: `unmeasured_remedy()` tells an operator to "run the calibration for a candidate" without naming the size, and that is what cost the owner a second failed run and the trust that goes with it.
-## BUG-1515 (FATAL, OPEN 2026-11-15) — PROVENANCE ASYMMETRY: THE SPEED RECEIPTS ARE KEYED TO THE ENGINE AND WERE INVALIDATED 97-STRONG ON THE UPGRADE; THE ACCURACY GATES HAVE NO ENGINE FIELD AT ALL, SO `QUALIFIED` TODAY MEANS "0.8.0rc1 SPEED + 0.7.3 ACCURACY"
+## BUG-1515 (CRITICAL, OPEN 2026-11-15) — PROVENANCE ASYMMETRY: THE SPEED RECEIPTS ARE KEYED TO THE ENGINE AND WERE INVALIDATED 97-STRONG ON THE UPGRADE; THE ACCURACY GATES HAVE NO ENGINE FIELD AT ALL, SO `QUALIFIED` TODAY MEANS "0.8.0rc1 SPEED + 0.7.3 ACCURACY"
 
 MEASURED 2026-11-15 (found while closing BUG-1511, not by a rail):
   governance/r5_review_gate_bench.jsonl       32 rows, ts 2026-10-27T09:42:11 .. 2026-11-10T20:52:37, `engine` field present in **0** rows

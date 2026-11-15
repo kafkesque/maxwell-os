@@ -13,9 +13,9 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1609 decisions (census stamp 598fadcedbdceaf8, 2026-11-15) · 1341 bugs (355 open / 984 closed / 2 held; highest OPEN = BUG-1499) · 112 open tasks (MUST 35 / SHOULD 71 / WORTH 6; OWNER-moved 2, pipeline-moved 110; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1610 decisions (census stamp f9428c097f1154a4, 2026-11-15) · 1341 bugs (355 open / 984 closed / 2 held; highest OPEN = BUG-1499) · 112 open tasks (MUST 35 / SHOULD 71 / WORTH 6; OWNER-moved 2, pipeline-moved 110; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1609 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 872 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 25 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1609, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1610 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 873 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 25 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1610, D-2987/BUG-765)
 >
 > Open BUGS by severity (population = the census's 355 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 97 · 🟨 MED 193 · 🟩 LOW 50 · UNLABELLED 0 (BUG-757) of 355 open.
 >
@@ -14661,3 +14661,25 @@ receipt does not name, and re-minted all three assertion sidecars with `count_be
 **A gate must not lie about its own output.** BUG-1496: the same audit changed its exit code and its violation count
 while printing neither, so a red gate showed "all PASS" above its own failure. Fixed: every fault that decides the
 exit code is named in the body.
+### D-3514 (2026-11-15) — NO REMEDY MAY CONSUME ITS OWN ROUTE
+
+**The trap, measured.** BUG-1492 said `stage6_commit.py` was 687 bytes past the R5 cap and therefore un-approvable
+whole-file, so T-420 said *shed the bytes*. The extraction worked — 100,687 → 97,585, call sites byte-unchanged — and
+the rail then refused **three times at one digest** (`INSUFFICIENT`, `finish=stop`, two different concerns, none a
+REJECT). The cause was not the file: `check_r5_verdicts.py:258` opens the diff route with `if size > cap`, so
+**shrinking the module disabled the only route that could review it**. The census demanded the shrink; the shrink
+removed the review.
+
+**The rule.** A condition that both *triggers* a remedy and *gates* an exemption must be read twice — ask what the
+exemption's input becomes **after** the condition is satisfied. Here the **symptom** (over cap) was doing duty as the
+**definition of need** (a module whose whole-file judgement is unattainable), and those are different populations: a
+file can be under the cap and unreviewable, or over cap and perfectly reviewable *by its change*. Key the route on the
+need — `size > cap OR declared shrink-only debt`, reason printed on the receipt — never on the symptom, and never by
+raising a cap.
+
+**Two corollaries, both measured the same hour.** When a remedy is blocked by the removal of its own symptom: **revert
+and record**, do not land bytes chosen to please a draw — redrawing an abstention until it turns green is the BUG-1199
+shop even when each draw is formally permitted. And the same discipline applies to the instrument's own anchor: the cap
+rests on **one** APPROVE of **one** file at 98,664 chars, while three draws of the same file 1,079 chars smaller
+abstained. That anchor proves a draw can *parse*; it does not prove a 98 KB module is *reviewable*. A route whose only
+evidence is one draw has one draw's worth of warrant.

@@ -39973,3 +39973,36 @@ decisions:
     the ceiling goes to 0 only when they are routed or receipted); and it does not make the pre-S5 gate green on the frozen corpus, which carries 7 pre-existing violations this record neither caused nor
     hides - 490 canonical-set labels (69 discipline, 421 domains), 231 sidecar wrong-content-type routings (the documented D-2938/BUG-712 residue), and 2 stamp multi-valuations now filed as BUG-1497 because
     no resumed or repaired checkpoint can satisfy a single-valued pipeline_commit and the assertion therefore needs a receipt-per-value, not a deletion.'
+- id: D-3514
+  date: 2026-11-15
+  state: ACTIVE
+  category: NO REMEDY MAY CONSUME ITS OWN ROUTE - BEFORE YOU SATISFY A GATE'S CONDITION, MEASURE WHAT THE CONDITION ITSELF GATES
+  title: A change that satisfies a gate can destroy the affordance that gate's route depended on, so the route must be keyed on the need it serves and not on the symptom it was written for
+  bugs:
+  - BUG-1498
+  tasks:
+  - T-420
+  related:
+  - D-3509
+  - D-3512
+  - D-3513
+  - BUG-1492
+  - BUG-1193
+  - D-3295
+  files:
+  - scripts/check_r5_verdicts.py
+  - config/r5_review_gate.yaml
+  decision: 'THE MEASUREMENT. BUG-1492 said pipeline/stage6_commit.py was 687 bytes past the 100,000-byte R5 cap and could therefore never receive a whole-file APPROVE, so T-420 said: shed the bytes. BUG-1498
+    is what that remedy turned out to BE: the extraction was done by T-221''s proven method, 100,687 -> 97,585, every call site byte-unchanged (the parent re-exports both moved functions and the test that
+    imports one still passes). Then the rail refused it: three draws at one digest returned INSUFFICIENT, finish=stop, two different concerns, none a REJECT. The cause was not the file. scripts/check_r5_verdicts.py:258
+    opens the diff-scope route with `if size > cap`, and size is the STAGED size - so SHRINKING the file disabled the only route that could review it, while a whole-file review of a 97 KB orchestrator abstains.
+    The census demanded the shrink; the shrink removed the review. THE RULE. (1) A condition that both TRIGGERS a remedy and GATES an exemption must be read twice: ask what the exemption''s input becomes
+    once the condition is satisfied. Here the symptom (over cap) was doing duty as the definition of need (a module whose whole-file judgement is not attainable), and the two are not the same population
+    - a file can be under the cap and still unreviewable, or over cap and perfectly reviewable by its change. (2) KEY A ROUTE ON THE NEED, NOT ON THE SYMPTOM: diff scope exists for modules whose whole-file
+    judgement is unattainable, so its condition is `size > cap OR the file is declared shrink-only debt`, with the reason printed on the receipt - never a silent widening, never a raised cap. (3) WHEN A
+    REMEDY IS BLOCKED BY ITS OWN SYMPTOM''S REMOVAL, REVERT AND RECORD: the extraction was reverted rather than landed on bytes chosen to please a draw, because redrawing an abstention until it turns green
+    is the BUG-1199 shop even when each individual draw is formally permitted - and three abstentions on one digest is evidence about the INSTRUMENT, not about the file. (4) THE SAME DISCIPLINE APPLIES
+    TO THE INSTRUMENT''S OWN ANCHOR: the cap rests on ONE APPROVE of ONE file at 98,664 chars while three draws of the same file 1,079 chars smaller abstained, so the anchor establishes that a draw can
+    PARSE, not that a 98 KB module is reliably REVIEWABLE (D-3509: state the population, here n=1, before the number). A route whose only evidence is one draw has one draw''s worth of warrant. WHAT THIS
+    DOES NOT LICENSE: it does not license landing stage6_commit.py without a verdict, does not license raising the 100,000 cap or the 60,000 diff cap, and does not settle whether the reviewer''s second
+    concern (conditional write paths) is true - it was not tested, and an untested concern is not a cleared one.'

@@ -552,6 +552,11 @@ families:
   #: F4 INGEST IDENTITY & NAMING - one work is one work; the ingest door and the naming debt are READ.
   F4:
     - scripts/apply_admission.py
+    #: BUG-1501/D-3161/T-440 (2026-11-15): the POPULATION reader for a topic feed. It belongs to F4 and not to F9:
+    #: F9 contests the machine surface (what this box will send and to whom), while this contests HOW MANY sources a
+    #: declared acquisition actually reaches - the same species as census_source_names.py, one population over (the
+    #: feed's repos instead of the corpus's files). It was a ladder rail with NO family, so its invariant had no owner.
+    - scripts/check_feed_census.py
     - scripts/census_source_names.py
     - scripts/check_ingest_identity_gate.py
     - scripts/container_alert.py
@@ -598,6 +603,11 @@ families:
     - scripts/check_instrument_cohorts.py
     - scripts/check_relevance_disclosure.py
     - scripts/check_served_fields.py
+    #: BUG-1435/T-441 (2026-11-15): the readable source projections contested against their re-derivation - the
+    #: textbook F5 sentence (what the store ADVERTISES equals what it can DERIVE) and the exact class F5 was
+    #: declared for. It was a ladder rail with NO family, so the strongest one-fact-two-homes reader in the store
+    #: had no owner at the family grain while 4,739 rows disagreed with their own re-derivation.
+    - scripts/check_source_projections.py
     - scripts/check_store_authority.py
     - scripts/check_store_columns.py
     - scripts/consolidate_anchor4_context.py
@@ -689,6 +699,16 @@ families:
     #: contests a SEAT'S OWN PROSE against the cell it names, and refuses a citation whose instrument is unrecorded.
     - scripts/check_seat_receipts.py
     - scripts/check_free_tier_delegate.py
+    #: T-439/BUG-1495 (2026-11-15): C3 AT CALL TIME, as a static reading. F9 is the family whose sentence is "the
+    #: machine surface matches its declaration", and egress is the one surface this repo asserted in prose (C3) while
+    #: every rail judged artifacts. It was a ladder rail with NO family, so the owner of the sovereignty invariant was
+    #: the one nobody had named.
+    - scripts/check_egress_surface.py
+    #: T-441/BUG-1469 (2026-11-15): an UNTIMED JOIN in a pool that calls a model. It belongs to F9 and not to a
+    #: pipeline family: its subject is the CALL PATH out of this box (pipeline/omlx_call.py's 180 s wall clock) and
+    #: whether a block's own __exit__ can re-arm the wait the guard exists to end - the same machine surface that
+    #: engine_boot_report.py and check_harness_homes.py describe, read as a failure mode instead of a layout.
+    - scripts/check_untimed_join.py
     #: D-3434/BUG-1393: the free-tier SUPERIORITY licence reader belongs to F9 and not to F7. Its subject is a
     #: ROUTE DECISION (may this rung carry work at all?), the same species as check_free_tier_delegate.py one level
     #: down: that rail asks whether a delegate CAN run on a free tier, this one asks whether it is LICENSED to -

@@ -2,7 +2,7 @@
 
 Re-derive with `python3 scripts/bug_status.py` (source: `governance/buglog.md`).
 
-**359 open** / 995 closed / 2 held of 1356 ids.
+**359 open** / 997 closed / 2 held of 1358 ids.
 C15 append-to-handoffs required: **True** (threshold 5).
 
 **DIVERGENT 0** open id(s) whose OWN last paragraph claims a
@@ -368,8 +368,8 @@ closure that no header event records (BUG-481). They stay counted OPEN - the hea
 | BUG-1499 | (MED, DISCOVERED 2026-11-15) — `source_principle_ids` IS A ONE-ELEMENT SELF-REFERENCE ON 100% OF S4 ROWS, SO THE PRE-S5 PROVENANCE CHECK IS | 1 |
 | BUG-1508 | (HIGH, OPEN 2026-11-15) — THE ANTI-MUTE ANCHOR LIVES IN A GITIGNORED FILE, SO THE PROTECTION AGAINST RAISING THE CEILING IS REMOVABLE WITH | 1 |
 | BUG-1510 | (HIGH, OPEN 2026-11-15) — THE DECLARED REMEDY FOR THE PREFIX WAS NEVER RUN: 1,298.6 s IS THE REASON, AND ITS FIRST USE FOUND 22 RED RAILS | 1 |
-| BUG-1511 | (HIGH, OPEN 2026-11-15) — THE ENGINE WAS UPGRADED 0.7.3 -> 0.8.0rc1 AND NOTHING RE-CALIBRATED THE SEATS: ALL SIX SEATS ARE DEAD AND THE | 1 |
-| BUG-1512 | (HIGH, OPEN 2026-11-15) — THE 0.8.0rc1 BRACKET RAIL CLASSIFIED AN ENGINE-VERSION CHANGE AS A NOTE, CONTRADICTING D-3179, SO THE UPGRADE | 1 |
+| BUG-1515 | (FATAL, OPEN 2026-11-15) — PROVENANCE ASYMMETRY: THE SPEED RECEIPTS ARE KEYED TO THE ENGINE AND WERE INVALIDATED 97-STRONG ON THE UPGRADE; | 1 |
+| BUG-1516 | (HIGH, OPEN 2026-11-15) — THE WHOLE-SET VERDICT COSTS 1,218.6 s AND ANY ONE JUSTFILE LINE INVALIDATES IT, SO THE CHEAPEST RELIABLE ACT IN | 1 |
 
 **HELD 2** id(s) the owner has DECIDED not to work now. They are
 not repaired and not hidden: they leave `open` so the burndown means what it says, and they

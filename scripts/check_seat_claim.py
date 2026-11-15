@@ -56,6 +56,11 @@ import yaml
 ROOT = Path(__file__).resolve().parents[1]
 PROFILE = ROOT / "config" / "hardware_profile.yaml"
 RESOLVER = ROOT / "scripts" / "hardware_calibrate.py"
+if str(ROOT) not in sys.path:  # the repo idiom: runnable AND importable (C21)
+    sys.path.insert(0, str(ROOT))
+#: BUG-1515: the ONE home of a gate verdict (scripts/lib/calib_reading.py#gates), imported rather than re-read here —
+#: a second reader of the bench ledgers would be the one-fact-two-homes defect inside the rail that contests faces.
+from scripts.lib.calib_reading import gates  # noqa: E402
 
 RC_OK, RC_FAULT, RC_LOUD = 0, 1, 2
 
@@ -196,6 +201,61 @@ def compare(claim: dict[str, Any], derived: dict[str, Any]) -> tuple[list[str], 
     return faults, notes
 
 
+def gate_notes(cfg: dict[str, Any], derived: dict[str, Any], gate_rows: dict[str, dict[str, dict[str, Any]]]) -> list[str]:
+    """NAME THE RULER BEHIND EVERY GATE (BUG-1515). PURE, so the controls can drive it directly.
+
+    A QUALIFIED seat is TWO measurements welded together: a SPEED reading (a calibration receipt, keyed to
+    chip + engine version since D-3179, so an upgrade drops the whole population by name) and an ACCURACY verdict
+    (a gate bench row, which carries NO engine field at all). MEASURED 2026-11-15: 0 of 56 rows across the two
+    bench ledgers carry `engine`, and the newest predates the 0.7.3 -> 0.8.0rc1 upgrade, so a seat reading
+    `gate=True` today welds a LIVE speed cell to an accuracy cell from the PREVIOUS ruler.
+
+    THIS IS A NOTE, NOT A FAULT, and the split is deliberate. The seat is not wrong — the reading it cites is real —
+    but its ruler is UNNAMED, and an unnamed ruler is the false pretence this file exists to make loud. A fault here
+    would delete every seat on the day of every upgrade, which is the opposite of what a note is for; a note printed
+    on every run cannot be walked past, which is what "loud" (BUG-457) means.
+    """
+    live = str((derived.get("hardware") or {}).get("engine_version") or "")
+    roles = cfg.get("roles") or {}
+    out: list[str] = []
+    for role, seat in sorted((derived.get("roles") or {}).items()):
+        seat = seat or {}
+        gate_id = (roles.get(role) or {}).get("require_gate")
+        if not gate_id:
+            continue  # a role that declares no gate has no ruler to name (D-3189 names the absence instead)
+        model = str(seat.get("model") or "")
+        row = ((gate_rows.get(str(gate_id)) or {}).get(model)) or {}
+        if not row:
+            out.append(
+                f"role {role!r}: gate {gate_id} resolves to NO row for {model!r} — the gate behind this seat is "
+                "UNRESOLVED, so its accuracy claim cites a cell nobody can read (BUG-1515)"
+            )
+            continue
+        measured_under = str(row.get("engine") or "")
+        stamp = str(row.get("ts") or "no timestamp")
+        if measured_under and measured_under == live:
+            out.append(f"role {role!r}: gate {gate_id} measured under engine {measured_under} ({stamp}) — the SAME "
+                       f"ruler as the live engine")
+            continue
+        ruler = ("engine " + measured_under) if measured_under else "NO RECORDED ENGINE"
+        out.append(
+            f"role {role!r}: gate {gate_id} measured under {ruler} ({stamp}) while the live engine is {live!r} — "
+            f"RULER STALE/UNNAMED (BUG-1515): the seat's speed cell is current, its accuracy cell is not, and a "
+            f"`gate=True` here must never be read as 'qualified under this engine'"
+        )
+    return out
+
+
+def gate_notes_from_disk(derived: dict[str, Any]) -> list[str]:
+    """The IMPURE edge: read the profile + the bench ledgers, then hand the pure classifier its two faces."""
+    try:
+        cfg = yaml.safe_load(PROFILE.read_text(encoding="utf-8")) or {}
+    except (OSError, yaml.YAMLError) as exc:  # C16: log the reason, never a silent empty note list
+        return [f"the gate ledgers could not be classified: {PROFILE} is unreadable ({exc}) — every gate's ruler "
+                f"is UNNAMED for this run"]
+    return gate_notes(cfg, derived, gates(cfg))
+
+
 def exit_code(faults: list[str], state: str) -> int:
     """The tri-state from the two answers that decide it: contradiction is FATAL, cannot-measure is LOUD."""
     if state == DERIVE_FAILED:
@@ -303,6 +363,32 @@ def controls() -> list[tuple[str, bool]]:
         "a resolver that could not re-derive is LOUD (rc 2), never a fault and never a green",
         exit_code([], DERIVE_FAILED) == RC_LOUD,
     ))
+
+    # ── BUG-1515: the gate's RULER, both directions ────────────────────────────────────────────────────────────
+    gate_cfg = {"roles": {"review": {"require_gate": "r5_review"}, "brain": {}}}
+    gate_fresh = {"hardware": {"engine_version": "1.0"},
+                  "roles": {"review": {"model": "m-review", "gate": True}, "brain": {"model": "m-brain"}}}
+    same = gate_notes(gate_cfg, gate_fresh, {"r5_review": {"m-review": {"pass": True, "engine": "1.0",
+                                                                     "ts": "2026-01-01T00:00:00"}}})
+    out.append((
+        "a gate measured under the LIVE engine is NAMED as the same ruler and never cries STALE (BUG-1515)",
+        len(same) == 1 and "SAME" in same[0] and "STALE" not in same[0],
+    ))
+    stale = gate_notes(gate_cfg, gate_fresh, {"r5_review": {"m-review": {"pass": True,
+                                                                       "ts": "2025-01-01T00:00:00"}}})
+    out.append((
+        "a gate row with NO engine field is reported RULER STALE/UNNAMED and names the role (BUG-1515)",
+        len(stale) == 1 and "STALE" in stale[0] and "review" in stale[0] and "NO RECORDED ENGINE" in stale[0],
+    ))
+    unresolved = gate_notes(gate_cfg, gate_fresh, {})
+    out.append((
+        "a seat whose gate resolves to NO row is UNRESOLVED, not silently skipped (BUG-1515)",
+        len(unresolved) == 1 and "UNRESOLVED" in unresolved[0],
+    ))
+    out.append((
+        "a role that declares NO gate produces no ruler note — the absence is D-3189's to name, not this one's",
+        gate_notes(gate_cfg, gate_fresh, {"r5_review": {}}) == unresolved,
+    ))
     return out
 
 
@@ -325,6 +411,9 @@ def audit(as_json: bool) -> int:
     notes: list[str] = []
     if state != DERIVE_FAILED:
         faults, notes = compare(claim, derived)
+        #: BUG-1515: the RULER behind each gate, named on every run. A note can never move the exit code, so the
+        #: rail keeps its tri-state while the false pretence ("QUALIFIED") loses its cover.
+        notes = notes + gate_notes_from_disk(derived)
     rc = exit_code(faults, state)
     if as_json:
         print(

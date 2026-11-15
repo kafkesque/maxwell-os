@@ -8,18 +8,17 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1615 decisions (census stamp e80aa57627d7b95e, 2026-11-15) · 1346 bugs (355 open / 989 closed / 2 held; highest OPEN = BUG-1499) · 120 open tasks (MUST 37 / SHOULD 77 / WORTH 6; OWNER-moved 2, pipeline-moved 118; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1615 decisions (census stamp e80aa57627d7b95e, 2026-11-15) · 1346 bugs (355 open / 989 closed / 2 held; highest OPEN = BUG-1499) · 119 open tasks (MUST 37 / SHOULD 76 / WORTH 6; OWNER-moved 1, pipeline-moved 118; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1615 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 878 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 25 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1615, D-2987/BUG-765)
 >
 > Open BUGS by severity (population = the census's 355 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 97 · 🟨 MED 193 · 🟩 LOW 50 · UNLABELLED 0 (BUG-757) of 355 open.
 >
-> **OWNER LANE (2) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
+> **OWNER LANE (1) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
 > | id | pri | what YOU decide | the gate |
 > |---|---|---|---|
 > | T-417 | 🔴 MUST | RUN LANE-A AS DECLARED WAVES - 237 repo-text bugs, 15 at a time, each wave closed only by a rail run the condu | (1) A wave is 15 rows or fewer, declared before it starts, and every r |
-> | T-422 | 🟠 SHOULD | RUN ONE BOUNDED CALL-TIME OBSERVATION EXPERIMENT - SAFEAGENTS IN LOG-ONLY MODE, ADOPTION CRITERION FIXED BEFOR | (1) The owner fixes the adoption criterion and the session count BEFOR |
 >
 > **PIPELINE LANE (118) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
 >

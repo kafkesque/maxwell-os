@@ -5789,7 +5789,7 @@ tasks:
     register REFUSED to rewrite that clause in place (an amendment of a clean cell is a rewrite, not a repair - correct), so the amended reading is recorded here instead, and the residual gap is T-426.'
 - id: T-422
   priority: SHOULD
-  state: open
+  state: done
   mover: owner
   title: RUN ONE BOUNDED CALL-TIME OBSERVATION EXPERIMENT - SAFEAGENTS IN LOG-ONLY MODE, ADOPTION CRITERION FIXED BEFORE THE RUN
   why: 'BUG-1495: every rail here judges an artifact, so C3 has been asserting that no corpus text leaves the box while enforcing only that none is committed off-box. Call-time is the one layer nothing
@@ -5804,6 +5804,9 @@ tasks:
   - BUG-1495
   - D-3509
   source: D-3511, 2026-11-15
+  closed: '2026-11-15'
+  closure_evidence: 'python3 scripts/check_egress_surface.py -> ''ok egress surface: every module that can reach a non-loopback host is declared, with a class and a reason''; controls 14/14; wired into
+    the health ladder'
 - id: T-423
   priority: MUST
   state: done

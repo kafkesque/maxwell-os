@@ -189,3 +189,43 @@ own it. **Naming the reason it is not minted is part of the record** (D-3034: a 
 
 **Explicit non-claims.** No claim here that any of the four systems is bad — three of them are good work. The
 claims are narrow: none of them pays an obligation this OS actually has, on this hardware, today.
+
+---
+
+## 7. TESTED 2026-11-15 (second pass) — the fast-track table, measured rather than argued
+
+The fast-track proposed in §2 of the previous round was five claims. Two are now receipts, one is a fixture that
+held twice in one turn, one is retired as undecidable, and one is untested by declaration.
+
+| # | claim | status | basis |
+|---|---|---|---|
+| 1 | review the CHANGE, not the FILE — ~30x | **CONFIRMED at 35x** | measured, both arms, cold, reviewer model: 606 tokens → **2.4 s** vs 23,111 tokens → **84.4 s** (`measure_prefill.py --model gpt-oss-20b-MXFP4-Q8 --tokens 515/23026 --max-tokens 1`) |
+| 2 | one preflight before authoring | **CONFIRMED, and now built** | `scripts/preflight_commit.py` (R5 APPROVE, 7/7 controls): 8/8 declared boundary rails in one pass; live run named exactly one refusal with its remedy, then 8/8 green after the draw. Twice earlier in the same day a refusal was discovered one rail at a time |
+| 3 | write lineage at the write (T-418) | **untested — it IS the work** | its cost is already measured in the other direction: BUG-1493's headline was wrong by ~400x because lineage was never written |
+| 4 | batch closures with delegates (T-417) | **untested by declaration** | D-3504: a delegate's output is EVIDENCE, never a VERDICT, and the adoption criterion must be fixed before the run — not after. Not started |
+| 5 | never let a module cross 100k | **CONFIRMED by BUG-1498** | crossing it costs the review ROUTE, not just time: the whole-file draw abstains and the diff route is the only one left |
+
+**THE EXACT TOKEN COUNTS, because a ratio is only as good as its denominator** (reviewer's own tokenizer, not a
+chars/4 estimate): `pipeline/pipeline_paths.py` whole = **23,026 tokens** from 81,852 bytes; its own diff = **515
+tokens** from 1,842 bytes; ratio **44.7x in tokens**, **35x in measured wall time** (the long prompt prefills
+slower per token, which *shrinks* the wall ratio rather than inflating it). `pipeline/stage6_commit.py` at HEAD =
+**24,329 tokens**.
+
+**ONE CRITERION RETIRED, AND WHY THAT IS THE HONEST RESULT.** T-421 asked for the whole verdict "against the
+intended file set **without requiring a staged index**". That is undecidable for the rails whose SUBJECT is the
+index bytes (D-3273 — the same reasoning RAIL 9 states for itself): a preflight over a hypothetical set would judge
+a *different population* than the hook judges, which is D-3509's defect one level down. The achievable tool
+preflights the index at the moment of authoring, and it is bound to the index it SAW — staging anything afterwards
+voids it (SEEN: a green R5 preflight followed by a red commit once one more path was staged, which is also the
+proof that a preview never becomes a receipt).
+
+**TWO FINDINGS ESCALATED INTO THE REGISTER RATHER THAN INTO PROSE.**
+- **T-425** (from `llm-security`, the one security population that maps onto this system): the R5 reviewer is
+  handed untrusted content and asked for a verdict, and nothing delimits the diff as DATA; and every verdict row
+  omits the size it judged (**BUG-1502**), so the rail cannot price itself. Both live in the same seat and are one
+  repair.
+- **T-426** (found by doing, not by reading): the task register **refuses to repair a criterion that has turned out
+  undecidable** ("an amendment of a clean cell is a rewrite, not a repair"), so T-421's wrong clause could only be
+  retired by closing the row, and the amended reading had to be parked in a closure note where a criterion does not
+  belong. A register of intent whose intent cannot be corrected will accumulate criteria that authors work around —
+  D-3514's shape ("no remedy may consume its own route") applied to the register itself.

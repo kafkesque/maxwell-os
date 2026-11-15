@@ -14,6 +14,20 @@
 # cannot, the backtick fails and `just` aborts the WHOLE file with the diagnostic — never a silent fallback (C16).
 export PATH := `sh scripts/resolve_python.sh --dir` + ":" + env_var_or_default("PATH", "")
 
+# ── Commit preflight (T-421) ───────────────────────────────
+# The commit BOUNDARY's declared rails, run as ONE pass BEFORE the commit — the same commands the hook runs,
+# read from config/rail_registry.yaml#commit_boundary.must_contain rather than restated, but WITHOUT the hook's
+# fail-fast: an author needs the whole refusal set at once, because discovering them one refused commit at a
+# time is the tax T-421 exists to remove. Deliberately NOT in the health ladder (it would run nine boundary
+# rails there a second time), and deliberately NOT named `preflight`: that recipe is the RUN door (RAIL 0,
+# import contract, harness homes, stacks, golden hash) and is a DIFFERENT population — one name for two
+# populations is the BUG-1465 drift. A preflight is bound to the INDEX it saw: `git add` after a green
+# preflight voids it, because a preview is not a receipt.
+#
+# ONE pass over the commit boundary's declared rails, before the commit (T-421).
+commit-preflight:
+    python3 scripts/preflight_commit.py
+
 # ── Health ───────────────────────────────────────────────────
 health:
     @echo "=== Maxwell OS v3.0 Health Check ==="

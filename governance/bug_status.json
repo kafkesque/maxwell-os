@@ -2,8 +2,8 @@
   "schema_version": "1.2",
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
-  "total_ids": 1343,
-  "open_n": 355,
+  "total_ids": 1344,
+  "open_n": 356,
   "closed_n": 986,
   "held_n": 2,
   "c15_threshold": 5,
@@ -3729,6 +3729,17 @@
       "events": 1,
       "artifacts": [
         "scripts/audit_s4_final.py"
+      ]
+    },
+    {
+      "id": "BUG-1502",
+      "title": "(MED, OPEN 2026-11-15) \u2014 THE R5 VERDICT JOURNAL RECORDS THE VERDICT AND NOT THE SIZE IT JUDGED, SO THE RAIL'S COST CANNOT BE PRICED FROM",
+      "events": 1,
+      "artifacts": [
+        "governance/MARKET_RESEARCH_20261115_EXTERNAL_SYSTEMS.md",
+        "governance/r5_reviews.jsonl",
+        "pipeline/pipeline_paths.py",
+        "scripts/measure_prefill.py"
       ]
     }
   ],

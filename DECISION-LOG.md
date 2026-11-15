@@ -13,9 +13,9 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1615 decisions (census stamp e80aa57627d7b95e, 2026-11-15) · 1346 bugs (355 open / 989 closed / 2 held; highest OPEN = BUG-1499) · 119 open tasks (MUST 37 / SHOULD 76 / WORTH 6; OWNER-moved 1, pipeline-moved 118; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1616 decisions (census stamp e8bf883cd6bb889d, 2026-11-15) · 1347 bugs (355 open / 990 closed / 2 held; highest OPEN = BUG-1499) · 119 open tasks (MUST 37 / SHOULD 76 / WORTH 6; OWNER-moved 1, pipeline-moved 118; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1615 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 878 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 25 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1615, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1616 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 879 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 25 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1616, D-2987/BUG-765)
 >
 > Open BUGS by severity (population = the census's 355 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 97 · 🟨 MED 193 · 🟩 LOW 50 · UNLABELLED 0 (BUG-757) of 355 open.
 >
@@ -14835,3 +14835,26 @@ into `config/r5_review_gate.yaml#certification.residual`, its subject is **T-436
 decided: a widening must be an **authored, minted act**, never a well-formed diff. Nor is clause 3 hypothetical — that
 hole existed in this round's own split for about two hours, found by asking the D-3518 clause 4 question of our own work
 rather than of somebody else's.
+## D-3520 — A GUARD MUST BE LOUD ON ITS BLIND SIDE (BUG-1505, 2026-11-15)
+
+**State: ACTIVE.** "There is nothing to compare" and "I could not see" are different answers, and no guard may give
+them the same return. The first is quiet because the question was not asked; the second is a refusal, because a
+comparator that cannot read one of its two sides would otherwise print a verdict it never formed.
+
+**The rule.** (1) **A proposal was refuted, and the refutation is the record.** The observation offered for approval was
+*"a constant typed where it could be derived always fails as a false RED, never as a missed one"*. MEASURED 2026-11-15,
+on the two-hour-old widening comparator, four degenerate inputs: index unreadable → **SILENT**, HEAD unreadable →
+**SILENT**, staged YAML unparseable → **SILENT**, a 24× raise → REFUSED. **Three of four were fail-OPEN**, so the claim
+is false. Typed-versus-derived was a **proxy**; the axis that decides is **the direction of the degenerate branch**.
+(2) **Four inputs, four answers**: subject absent here → quiet; subject unreadable → refuse; subject unparseable →
+refuse; subject readable and unchanged → quiet, and that is the only honest clean. "Another rail owns the unparseable
+case" is exactly the excuse that made this branch silent — **a guard does not borrow its blind side from a neighbour.**
+(3) **Ask existence of the tool that owns it**: `git cat-file -e`, never an empty string, because an empty read cannot
+distinguish a missing file from a failed one. (4) **The branch needs its own control**: all nine controls for the
+comparator passed while the wrapper was fail-open on three of four inputs, because every one drove the **pure core**.
+Six blind-side controls now substitute the wrapper's own I/O — including the two arms where quiet is correct, since a
+guard that refuses everything is BUG-540's rail nobody can satisfy.
+
+**Why the order matters.** The claim was approved **conditionally**, and the condition was that it be proven. Had it
+been codified on approval, this repository would carry a law false in its own first clause — and the defect it was
+written to prevent would have been given a citation. A rule is minted **after** its evidence, never alongside it.

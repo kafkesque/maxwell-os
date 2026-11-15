@@ -40224,3 +40224,39 @@ decisions:
   - config/r5_review_gate.yaml
   - config/task_register.yaml
   - governance/buglog.md
+- id: D-3520
+  date: 2026-11-15
+  state: ACTIVE
+  category: A GUARD MUST BE LOUD ON ITS BLIND SIDE - AN INPUT IT CANNOT READ IS NOT AN INPUT THAT DID NOT CHANGE
+  title: the degenerate branch is where a guard quietly becomes a comment, so "there is nothing to compare" and "I could not see" may never share one return - the first is quiet, the second refuses
+  bugs:
+  - BUG-1505
+  related:
+  - D-3518
+  - D-3514
+  - D-3273
+  - D-2660
+  - BUG-540
+  - BUG-492
+  decision: "TAKEN 2026-11-15 (owner-approved conditionally, and the condition was TESTED rather than met: the claim offered for\n  approval was refuted, and this is the corrected law it pointed at). (1)\
+    \ THE PROPOSAL WAS WRONG AND THE MEASUREMENT SAYS\n  SO. The observation offered was \"a constant typed where it could be derived always fails as a false RED, never as a\n  missed one\". MEASURED 2026-11-15\
+    \ by driving the two-hour-old widening comparator with four degenerate inputs: the index\n  unreadable -> SILENT, HEAD unreadable -> SILENT, staged YAML unparseable -> SILENT, a 24x raise -> REFUSED.\
+    \ Three of\n  four were fail-OPEN, so the claim is false as stated. The typed-versus-derived distinction was a PROXY; the axis that\n  decides the outcome is the DIRECTION OF THE DEGENERATE BRANCH.\
+    \ A law is written for an act and not for an anecdote\n  (D-3380), so the anecdote is recorded and the law is the axis.\n  This record owns BUG-1505, whose first instance is the comparator written above\
+    \ it: three of four\ndegenerate inputs answered clean, and the only input the controls covered was the one that worked.\n(2) TWO MEANINGS MAY NOT SHARE ONE RETURN. `if not staged_text or not head_text:\
+    \ return []` merged \"there is nothing\n  to compare\" with \"I could not see\", and the unreadable side took the silent branch. Every guard therefore has FOUR\n  inputs and must answer them separately:\
+    \ the subject does not exist here (quiet, because the question was not asked);\n  the subject cannot be READ (refuse, because the guard would be reporting a verdict it never formed); the subject\n \
+    \ cannot be PARSEd (refuse, for the same reason); and the subject is readable and unchanged (quiet, which is the only\n  honest clean). \"Another rail owns the unparseable case\" is exactly the excuse\
+    \ that made this branch silent - a guard\n  does not borrow its blind side from a neighbour.\n  (3) EXISTENCE IS ASKED OF THE INSTRUMENT THAT OWNS IT. `git_has()` asks `git cat-file -e` whether a path\
+    \ exists at a\n  ref, so \"no pre-image\" is derived from git and never inferred from an empty read. An empty string cannot distinguish\n  a missing file from a failed read, and every guard in this\
+    \ repository that treats an empty read as evidence has the\n  same latent defect. The general form: where a reader can fail, ask the question that separates absence from failure,\n  and ask it of the\
+    \ tool whose subject it is.\n  (4) THE BRANCH ITSELF NEEDS A CONTROL, AND THE PURE CORE IS NOT ENOUGH. MEASURED, and it is the sharpest part of this\n  record: all NINE controls written for the comparator\
+    \ passed while the wrapper was fail-open on three of four inputs,\n  because every one of them drove the PURE functions (`widened`, `numeric_leaves`, `licence_for`). A control that drives\n  the pure\
+    \ core certifies the core and says nothing about the branch that runs. The blind-side controls therefore\n  substitute the wrapper's own I/O functions; six of them now watch the branch, including the\
+    \ two arms where QUIET is\n  the correct answer, because a guard that refuses everything is BUG-540's rail nobody can satisfy.\n  (5) THE ORDER IS WHY THIS RECORD EXISTS AT ALL. The claim was offered\
+    \ for approval in a written answer, the owner\n  approved it CONDITIONALLY, and the condition was that it be proven. Had it been codified on approval, this repository\n  would now carry a law that is\
+    \ false in its own first clause - and the defect it was written to prevent would have been\n  given a citation. A rule is minted after its evidence, never alongside it."
+  files:
+  - scripts/check_r5_verdicts.py
+  - governance/buglog.md
+  - config/task_register.yaml

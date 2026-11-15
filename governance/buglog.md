@@ -8,9 +8,9 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1615 decisions (census stamp e80aa57627d7b95e, 2026-11-15) · 1346 bugs (355 open / 989 closed / 2 held; highest OPEN = BUG-1499) · 119 open tasks (MUST 37 / SHOULD 76 / WORTH 6; OWNER-moved 1, pipeline-moved 118; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1616 decisions (census stamp e8bf883cd6bb889d, 2026-11-15) · 1347 bugs (355 open / 990 closed / 2 held; highest OPEN = BUG-1499) · 119 open tasks (MUST 37 / SHOULD 76 / WORTH 6; OWNER-moved 1, pipeline-moved 118; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1615 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 878 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 25 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1615, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1616 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 879 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 25 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1616, D-2987/BUG-765)
 >
 > Open BUGS by severity (population = the census's 355 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 97 · 🟨 MED 193 · 🟩 LOW 50 · UNLABELLED 0 (BUG-757) of 355 open.
 >
@@ -46991,3 +46991,51 @@ bug survived six days). The residual is written into `config/r5_review_gate.yaml
 is **T-436**, and the shape of its fix is already decided: a widening must be an authored, MINTED act (D-353's
 mechanism), never a well-formed diff. Two well-formed but jointly contradictory cells also still pass, which is T-435's
 neighbour and not this bug.
+
+## BUG-1505 (MED, FIXED 2026-11-15) — A GUARD'S BLIND SIDE IS GREEN: THE WIDENING COMPARATOR ANSWERED "NOTHING ROSE" ON THREE OF FOUR DEGENERATE INPUTS, INCLUDING WHEN IT COULD NOT READ THE INDEX AT ALL
+
+**FOUND BY TRYING TO REFUTE A CLAIM, NOT BY TRYING TO DEFEND ONE.** The claim offered for approval was: *a constant typed
+by hand where it could be derived always fails as a false RED, never as a missed one*. It was offered as an
+observation and it was WRONG. It was tested by driving `widening_faults` (shipped two hours earlier) with four
+degenerate inputs and recording what it did:
+
+| input | verdict before the fix | what it should be |
+|---|---|---|
+| the INDEX could not be read | **SILENT (clean)** | REFUSED — it could not compare |
+| HEAD could not be read | **SILENT (clean)** | REFUSED, unless the file is genuinely new |
+| staged YAML did not PARSE | **SILENT (clean)** | REFUSED — an unreadable limit is not an unchanged one |
+| a 24x raise, both sides readable | REFUSED | REFUSED (this was the only arm the controls covered) |
+
+**THREE OF FOUR WERE FAIL-OPEN.** So the failure mode of a hand-typed constant is not "always a false RED"; the axis
+that actually decides is *the direction of the degenerate branch*. `if not staged_text or not head_text: return []`
+merged two opposite meanings into one return — "there is nothing to compare" and "I could not see" — and the failing
+side took the silent one. That is BUG-492's shape one layer in: a control nothing runs is a comment, and a comparator
+that cannot read its subject is a **verdict it never formed**, printed as clean.
+
+**THE FIX, and why each half is where it is.** `git_has()` asks git whether the path EXISTS at a ref, so "no pre-image"
+is DERIVED rather than assumed from an empty string; `git cat-file -e` is the instrument that owns existence. The
+comparator now separates four inputs rather than two: not in the index → quiet (the split is not being asked today);
+not in HEAD → quiet (a new declaration has nothing to widen from); present but UNREADABLE → REFUSED; present but
+UNPARSEABLE → REFUSED. Six controls watch the branch itself, including the two arms where quiet is the CORRECT answer —
+because a guard that refuses everything is BUG-540's rail nobody can satisfy, and this repository has already refused
+two of those in one day.
+
+**WHAT THE CONTROLS COULD NOT SEE, stated because it is the bug's own lesson.** All nine earlier controls drove the
+PURE comparator (`widened`, `numeric_leaves`, `licence_for`) and every one of them passed while the I/O wrapper was
+fail-open on three of four inputs. A control that drives the pure core and never the wrapper certifies the core and
+says nothing about the branch that actually runs. The blind-side controls therefore mutate the wrapper's own I/O
+functions, which is the only way to reach the branch.
+
+### BUG-1505 CLASS CENSUS (2026-11-15) — THE DEFECT IS NOT WIDESPREAD, AND THAT IS MEASURED RATHER THAN HOPED
+
+A law is only as good as its population (D-3509), so the class was counted before anything was swept:
+**91 tracked `scripts/check_*.py` and `scripts/verify_*.py` were read.** Two shapes were asked for. An `except` branch
+that RETURNS a clean verdict instead of refusing: **0**. An `if not <expr>: return [] / 0` branch that returns clean:
+**3**, in three files — `check_anchor_axis_consistency.py:183` (`if not axis`), `check_corroboration_bit.py:78` (`if not
+text`), `check_corroboration_collapse.py:269` (`if not left`).
+
+**All three are the LEGITIMATE arm of the four**, not instances of this bug: each asks "is there any subject at all?" of a
+value it has already parsed successfully, and the answer is honestly quiet. The defect this bug records needs TWO sides
+of one comparison where either READ can fail silently — a shape that exists here in one place, the comparator written
+the same evening. **So no sweep is owed**, and the three branches are named here so that the next author who greps this
+shape finds the verdict instead of re-deriving it, and so that nobody mints a sweep task for a population of zero.

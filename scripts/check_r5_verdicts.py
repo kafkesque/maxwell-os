@@ -740,6 +740,22 @@ def git_blob(path: str, ref: str) -> str:
     return completed.stdout if completed.returncode == 0 else ""
 
 
+def git_has(path: str, ref: str) -> bool:
+    """Whether `path` EXISTS at `ref` at all - the question that separates "nothing to compare" from "cannot read".
+
+    WHY THIS EXISTS (BUG-1505, MEASURED 2026-11-15). The first version of `widening_faults` returned [] both when there
+    was no pre-image (a genuinely new file) and when a read FAILED - one branch, two meanings, and the failing side was
+    the silent one. Measured on four degenerate inputs, three were fail-OPEN: an unreadable index, an unreadable HEAD and
+    an unparseable staged document each produced a CLEAN verdict. A comparator that cannot read one of its two sides must
+    never answer "nothing widened"; it must say that it could not answer. Existence is asked of git itself, so the
+    distinction is derived rather than assumed.
+    """
+    completed = subprocess.run(
+        ["git", "cat-file", "-e", ref + ":" + path], cwd=str(REPO), capture_output=True, text=True
+    )
+    return completed.returncode == 0
+
+
 def widened(rel: str, staged: dict, head: dict) -> list[str]:
     """Every numeric limit of `staged` that ROSE above the same limit in `head`, plus every one that VANISHED.
 
@@ -792,16 +808,36 @@ def widening_faults(cfg: dict) -> list[str]:
     """
     if not REVIEW_CONFIG.is_file():
         return []
-    staged_text, head_text = git_blob("config/r5_review_gate.yaml", ""), git_blob("config/r5_review_gate.yaml", "HEAD")
-    if not staged_text or not head_text:
-        # No pre-image (a first commit) or no staged bytes (the file is not in the index): neither is a widening, and a
-        # guard must never invent one out of its own blind side.
+    #: FAIL-CLOSED ON THE BLIND SIDE (BUG-1505). Four inputs, four answers, and only ONE of them means "clean":
+    #:   not in the index        -> the split is not being asked about this file today          -> []
+    #:   not in HEAD at all      -> a genuinely new declaration has no pre-image to widen from  -> []
+    #:   present but UNREADABLE -> the guard cannot compare, so it must REFUSE, never pass      -> fault
+    #:   present but UNPARSEABLE-> same, and "another rail owns it" was the excuse that made it silent -> fault
+    if not git_has("config/r5_review_gate.yaml", ""):
         return []
+    if not git_has("config/r5_review_gate.yaml", "HEAD"):
+        return []
+    staged_text, head_text = git_blob("config/r5_review_gate.yaml", ""), git_blob("config/r5_review_gate.yaml", "HEAD")
+    unreadable = [
+        side
+        for side, text in (("INDEX", staged_text), ("HEAD", head_text))
+        if not text
+    ]
+    if unreadable:
+        return [
+            "the widening comparator COULD NOT READ the " + " and ".join(unreadable) + " side of "
+            "config/r5_review_gate.yaml, so it cannot say whether a seat limit rose - a guard that answers 'clean' when "
+            "it cannot see is worse than no guard, because it reports a verdict it never formed (BUG-1505/D-3273)"
+        ]
     try:
         staged_doc = yaml.safe_load(staged_text) or {}
         head_doc = yaml.safe_load(head_text) or {}
-    except yaml.YAMLError:
-        return []  # an unparseable staged config is refusal territory for other rails; one fault, one home
+    except yaml.YAMLError as exc:
+        return [
+            "config/r5_review_gate.yaml does not PARSE on one side of the comparison (" + str(exc).splitlines()[0]
+            + ") - an unreadable limit is not an unchanged limit, and the first version of this guard returned clean "
+              "here (BUG-1505)"
+        ]
     rises = widened("config/r5_review_gate.yaml", numeric_leaves(staged_doc), numeric_leaves(head_doc))
     if not rises:
         return []
@@ -1721,6 +1757,34 @@ def selftest() -> int:
     check("WIDEN: a rise WITH a newly minted record is AUTHORISED (the authored-act arm)",
           licence_for(rises, {"D-9999"}) == ([], list(rises)), True)
     check("WIDEN: nothing rising is never a licence question", licence_for([], {"D-9999"}) == ([], []), True)
+
+    #: BUG-1505 — THE BLIND SIDE. Measured on four degenerate inputs before the fix: 3 of 4 answered CLEAN. The four are
+    #: now controls, because a guard's degenerate branch is where it quietly becomes a comment, and the only defence is
+    #: a control that watches the branch itself. The two "no subject" arms stay LOUD-FREE on purpose: they are the only
+    #: two inputs where "clean" is TRUE, and refusing them would make the rail answer a question nobody asked.
+    real_blob, real_has = git_blob, git_has
+    head_ok = "tiers:\n  deep:\n    max_tokens: 4000\n"
+    staged_big = "tiers:\n  deep:\n    max_tokens: 99000\n"
+    cases = {
+        "INDEX unreadable": (lambda p_, r: "" if r == "" else head_ok, True, True),
+        "HEAD unreadable": (lambda p_, r: "" if r != "" else head_ok, True, True),
+        "staged UNPARSEABLE": (lambda p_, r: "tiers: [oops\n" if r == "" else head_ok, True, True),
+        "raise, both readable": (lambda p_, r: staged_big if r == "" else head_ok, True, True),
+        "not in the INDEX at all": (None, False, False),
+        "not in HEAD at all (new file)": (None, True, False),
+    }
+    for label, (blob, has_index, has_head) in cases.items():
+        if blob is not None:
+            globals()["git_blob"] = blob
+        globals()["git_has"] = lambda p_, r, hi=has_index, hh=has_head: (hi if r == "" else hh)
+        out = widening_faults({})
+        quiet_expected = label.startswith("not in")
+        check(
+            "BLIND: " + label + (" is QUIET (nothing to compare)" if quiet_expected else " is LOUD, never clean"),
+            (out == []) if quiet_expected else bool(out),
+            out,
+        )
+    globals()["git_blob"], globals()["git_has"] = real_blob, real_has
 
     print("  controls " + str(sum(results)) + "/" + str(len(results)) + " held")
     return 0 if all(results) else 1

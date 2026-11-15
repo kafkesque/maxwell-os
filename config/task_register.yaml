@@ -6142,3 +6142,25 @@ tasks:
     newest entry is already dispositioned is QUIET, a feed carrying one newer entry is LOUD and NAMES it, a feed that returns ZERO entries is reported as IDLE rather than as covered (BUG-1334), and a feed
     whose cursor names an id the feed no longer carries is reported as ROTATED rather than skipped. Run: python3 scripts/check_feed_cursor.py --selftest'
   state: open
+- id: T-439
+  priority: MUST
+  mover: pipeline
+  source: 'BUG-1495 (C3 has no call-time instrument) + D-3273 (a verdict may not claim more than its instrument measures) + R-41 (a decision that needs no generative model at all) + MEASURED 2026-11-15:
+    T-422 proposes a network PROXY to observe egress, and its declared Run command is scripts/check_repo_integrity.py, which cannot see a socket'
+  why: 'T-422 asks for an OBSERVATION (a log-only proxy in the serving path) to answer a question that is DECIDABLE by a static reader: does any component of THIS repository construct an outbound client
+    to a non-loopback host? A proxy is a new failure domain inside the serving path of a system whose C3 claim is that nothing leaves the box, and its yield is a false-positive RATE - a number about the
+    proxy, not about the repository. MEASURED 2026-11-15: the declared instrument of the experiment is check_repo_integrity, which judges git metadata and namespace capture and has never opened a socket,
+    so the row as written names an instrument that cannot answer its own question - D-3273 exactly. The static question also upgrades the CLAIM rather than auditing it: from "nothing was committed off-box"
+    to "no component CAN egress at call time", which is the sentence C3 has been implicitly asserting and never enforcing.'
+  evidence: 'MEASURED 2026-11-15 by reading the two rows against each other and against R-41, which landed the same hour: a system-1 decision (deterministic, zero model calls, answers offline) is the cheapest
+    instrument that can exist, and this repository already prefers it wherever it is honest - hence the declaration rails instead of a reviewer for a declaration (D-3519), and hence this row instead of
+    a proxy. The scope must be DECLARED or it becomes a scanner that reds on 1,061 sites (BUG-540): the population is every tracked .py under pipeline/, scripts/ and tools/, the question is only which of
+    them CONSTRUCTS an outbound client (requests, httpx, urllib to a host that is not 127.0.0.1 or localhost), and the answer is a DECLARED allow-list in config/, not a judgement about whether a call is
+    acceptable.'
+  title: C3 AT CALL TIME IS A STATIC QUESTION - EVERY MODULE THAT CAN CONSTRUCT AN OUTBOUND CLIENT MUST BE DECLARED, INSTEAD OF OBSERVING THE BOX WITH A PROXY THAT ITS OWN RUN COMMAND CANNOT SEE
+  gate: 'Add scripts/check_egress_surface.py: walk every tracked .py under pipeline/, scripts/ and tools/, flag every MODULE that constructs an outbound HTTP client (an import of requests/httpx/aiohttp
+    or a urllib call site) to a non-loopback destination, and resolve each against a DECLARED allow-list in config/egress_surface.yaml with a reason per entry (a model download, the engine on 127.0.0.1,
+    the feed reader). Controls in BOTH directions: a module that builds a client to a declared host is QUIET, an undeclared one is LOUD and NAMES the host, a module that only calls 127.0.0.1 is never a
+    subject, and an allow-list entry naming a module that no longer exists is reported as STALE rather than tolerated. Then C3 can be stated as an enforced claim instead of an assumption. Run: python3 scripts/check_egress_surface.py
+    --selftest'
+  state: open

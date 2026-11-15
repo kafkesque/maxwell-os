@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1619 decisions (census stamp 481ed0169abf8f9d, 2026-11-15) · 1353 bugs (358 open / 993 closed / 2 held; highest OPEN = BUG-1511) · 126 open tasks (MUST 42 / SHOULD 78 / WORTH 6; OWNER-moved 1, pipeline-moved 125; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1619 decisions (census stamp 481ed0169abf8f9d, 2026-11-15) · 1354 bugs (359 open / 993 closed / 2 held; highest OPEN = BUG-1512) · 126 open tasks (MUST 42 / SHOULD 78 / WORTH 6; OWNER-moved 1, pipeline-moved 125; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1619 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 882 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 25 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1619, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 358 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 100 · 🟨 MED 193 · 🟩 LOW 50 · UNLABELLED 0 (BUG-757) of 358 open.
+> Open BUGS by severity (population = the census's 359 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 101 · 🟨 MED 193 · 🟩 LOW 50 · UNLABELLED 0 (BUG-757) of 359 open.
 >
 > **OWNER LANE (1) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -47260,3 +47260,10 @@ THE ROOT CAUSE IS THE ENGINE, NOT THE RAIL. `defaults read /Applications/oMLX.ap
 THIS IS BUG-1201 limb (b) RE-OCCURRING, AND THIS TIME THE RAIL CAUGHT IT. check_seat_claim is RED, not silent — the rail WORKS. The dead body is the UPGRADE PROCESS: the engine moved version and no rail reddened the moment it did, so the face kept publishing qualifications the receipts no longer support. The remedy is mechanical and $0: `python3 scripts/hardware_calibrate.py --write` under 0.8.0rc1 (re-cut the face, do not hand-edit it).
 
 CONSEQUENCE (FATAL): every "the reviewer QUALIFIED this" sentence in the decision log since 2026-11-10 is priced against a face whose `review` seat reads QUALIFIED / MEASURED / n=3 while the receipts under the live engine say UNCALIBRATED. The R5 reviewer's gate (`r5_review`, false_approve figure) was measured under 0.7.3 too, so it is stale under the live engine by the same ruler gap. This outranks the other 21 reds because it is the provenance of every other rail's "a qualified reviewer approved this" claim.
+## BUG-1512 (HIGH, OPEN 2026-11-15) — THE 0.8.0rc1 BRACKET RAIL CLASSIFIED AN ENGINE-VERSION CHANGE AS A NOTE, CONTRADICTING D-3179, SO THE UPGRADE LEFT ALL SIX SEATS DEAD
+
+MEASURED 2026-11-15, reading `scripts/omlx_upgrade_preflight.py` diff_snapshots() to the bottom: the 0.8.0rc1 bracket decision (config/decisions.yaml ~line 37258, "AN ENGINE UPGRADE IS BRACKETED...") made `--verify` return rc 1 ONLY when a served WINDOW moved, and printed `engine_version A -> B` as a NOTE. That is the one consequence D-3179 already forbade: "every calibration receipt is keyed to engine.version, so the upgrade makes all six role assignments UNCALIBRATED until re-measured." Two decisions disagreed, and the NOTE won, so the 0.7.3 -> 0.8.0rc1 upgrade bracketed the windows and SILENTLY un-calibrated every seat.
+
+THE CONFLICT IS RESOLVED, NOT EXCUSED. diff_snapshots() now returns an engine-version change as a MOVED entry (rc 1) that names the D-3179 remedy (`python3 scripts/hardware_calibrate.py` re-baseline), the selftest gained a control ("an engine version change is a MOVE (seats must be re-calibrated, D-3179)") so the refusal is SEEN (BUG-492), and verify_main's FAIL/ok text now distinguishes a moved window (repair config/agent_context.yaml) from a version change (re-baseline the seats).
+
+NOT YET DONE (the dead body is still dead): the six seats remain UNCALIBRATED under 0.8.0rc1. The remedy is mechanical and $0: run `python3 scripts/hardware_calibrate.py` (quiet samples) until the planning budget is stable, then `--write`. Logged here so the fix and the remaining re-baseline are the SAME entry, not two.

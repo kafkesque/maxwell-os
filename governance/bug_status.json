@@ -2,8 +2,8 @@
   "schema_version": "1.2",
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
-  "total_ids": 1353,
-  "open_n": 358,
+  "total_ids": 1354,
+  "open_n": 359,
   "closed_n": 993,
   "held_n": 2,
   "c15_threshold": 5,
@@ -3770,6 +3770,17 @@
         "governance/calibration_receipts.jsonl",
         "scripts/check_seat_claim.py",
         "scripts/hardware_calibrate.py"
+      ]
+    },
+    {
+      "id": "BUG-1512",
+      "title": "(HIGH, OPEN 2026-11-15) \u2014 THE 0.8.0rc1 BRACKET RAIL CLASSIFIED AN ENGINE-VERSION CHANGE AS A NOTE, CONTRADICTING D-3179, SO THE UPGRADE",
+      "events": 1,
+      "artifacts": [
+        "config/agent_context.yaml",
+        "config/decisions.yaml",
+        "scripts/hardware_calibrate.py",
+        "scripts/omlx_upgrade_preflight.py"
       ]
     }
   ],

@@ -204,11 +204,17 @@ def _plist_version() -> str | None:
 
 
 def diff_snapshots(before: dict[str, Any], after: dict[str, Any]) -> tuple[list[str], list[str]]:
-    """PURE: (moved, notes). A MOVED window is drift; every other change is a note, so the verdict stays precise."""
+    """PURE: (moved, notes). A MOVED window is drift and an engine-VERSION change is a MOVE too (D-3179: it
+    un-calibrates every seat); every other change is a note, so the verdict stays precise."""
     moved: list[str] = []
     notes: list[str] = []
     if before.get("engine_version") != after.get("engine_version"):
-        notes.append(f"engine_version {before.get('engine_version')!r} -> {after.get('engine_version')!r}")
+        # D-3179: every calibration receipt is keyed to engine.version, so a version change makes ALL SIX role
+        # seats UNCALIBRATED until re-baselined. This is a MOVE, not a note — the bracket's job is to bracket the
+        # upgrade, and an upgrade whose derived seat face did not follow is the exact silent defect BUG-1511 was.
+        moved.append(f"engine_version {before.get('engine_version')!r} -> {after.get('engine_version')!r}: "
+                     f"every calibration receipt is keyed to engine.version (D-3179), so ALL SIX role seats are "
+                     f"UNCALIBRATED until re-baselined via `python3 scripts/hardware_calibrate.py`")
     b_windows = before.get("served_windows") or {}
     a_windows = after.get("served_windows") or {}
     for name in sorted(set(b_windows) | set(a_windows)):
@@ -271,7 +277,8 @@ def snapshot_main() -> int:
 
 
 def verify_main(path: Path) -> int:
-    """`--verify <snapshot>`: rc 1 when a served window MOVED, because a stale declaration is the defect."""
+    """`--verify <snapshot>`: rc 1 when a served window MOVED or the engine VERSION changed (D-3179: the seats
+    must be re-calibrated), because a stale declaration is the defect."""
     try:
         before = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError) as exc:
@@ -284,12 +291,14 @@ def verify_main(path: Path) -> int:
     for item in moved:
         print(f"  MOVED {item}")
     if moved:
-        print(f"\nFAIL: {len(moved)} served declaration(s) moved. Re-run the rails that read them "
-              f"(python3 scripts/check_agent_surface.py --check) and repair config/agent_context.yaml + the goose "
-              f"provider BEFORE any pipeline run, or roll back to the snapshot's version "
-              f"{before.get('engine_version')!r}.")
+        print(f"\nFAIL: {len(moved)} declaration(s) moved. For a served-window move, re-run the rails that read "
+              f"them (python3 scripts/check_agent_surface.py --check) and repair config/agent_context.yaml + the "
+              f"goose provider BEFORE any pipeline run. For an engine-VERSION change, re-baseline the six seats "
+              f"(`python3 scripts/hardware_calibrate.py` until the planning budget is quiet, then --write). Roll "
+              f"back to the snapshot's version {before.get('engine_version')!r} is always available.")
         return RC_DRIFT
-    print(f"\nok: no served window moved ({len(after.get('served_windows') or {})} model(s) compared).")
+    print(f"\nok: no served window moved and the engine version is unchanged "
+          f"({len(after.get('served_windows') or {})} model(s) compared, engine {after.get('engine_version')!r}).")
     return RC_OK
 
 
@@ -322,6 +331,11 @@ def selftest() -> int:
     after4["model_settings_parses"] = False
     moved, _ = diff_snapshots(base, after4)
     cases.append(("an unparseable settings file is a MOVE", any("no longer PARSES" in m for m in moved), moved, None))
+    after6 = json.loads(json.dumps(base))
+    after6["engine_version"] = "0.8.0rc1"
+    moved, _ = diff_snapshots(base, after6)
+    cases.append(("an engine version change is a MOVE (seats must be re-calibrated, D-3179)",
+                  len(moved) == 1 and "UNCALIBRATED" in moved[0], moved, None))
     bad = 0
     for name, ok, detail, _extra in cases:
         bad += 0 if ok else 1

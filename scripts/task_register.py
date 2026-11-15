@@ -503,6 +503,104 @@ def add_row(doc: dict, record: dict, date: str, declared: dict) -> tuple[dict, l
     return new_doc, out
 
 
+def next_free_task_id(doc: dict) -> str:
+    """The NEXT FREE task id: one past the highest live T-<n>. The id space is EXTENDED, never sampled.
+
+    A skipped id is a hole a reader cannot tell from a deleted task (D-2660 clause 1, borrowed from the decision
+    mint). Reading it off the register is the ONLY way to know it: MEASURED 2026-11-15, three consecutive rows were
+    numbered by eye (T-425, T-426, T-427) because nothing could answer the question, and the fourth would have been
+    a collision the writer then refused.
+    """
+    highest = 0
+    for r in rows(doc):
+        match = TASK_ID_PATTERN.match(str(r.get(ID_KEY) or ""))
+        if match:
+            highest = max(highest, int(str(match.group(0)).split("-")[1]))
+    return "T-" + str(highest + 1)
+
+
+def _read_record(path: str) -> dict | None:
+    """Parse a record file for --add and --validate. ONE parser: two would be two birth gates (C12/T-353)."""
+    record = yaml.safe_load(Path(path).read_text(encoding="utf-8"))
+    if isinstance(record, list) and len(record) == 1:
+        record = record[0]
+    if not isinstance(record, dict):
+        print("FAIL-CLOSED (C16): " + path + " is not a single mapping")
+        return None
+    return record
+
+
+def validate_row(path: str) -> int:
+    """`--validate <record.yaml>`: run the BIRTH GATE against the live register and WRITE NOTHING (D-3510/T-428).
+
+    WHY THIS EXISTS. Every refusal this writer can make is computable BEFORE the write - from the record and the
+    register alone - and none of it was reachable without ATTEMPTING the write. MEASURED 2026-11-15: six correct
+    refusals in three turns, each paid in a full authoring cycle: `mover: 'governance'` is not one of
+    ['owner','pipeline']; required cell 'id' is missing; a `why` that restates a measured count (BUG-588/D-2692); an
+    amendment of a cell that carries no fault. A criterion that can only be learned by being violated is a criterion
+    delivered at the boundary (D-3510), and the cheapest fix is to hand the author the SAME gate one command earlier
+    rather than to invent a gentler second rule: this calls `add_row`, it does not re-implement it (C12).
+
+    WHAT IT PRINTS, and why each part earns its line: the register's POPULATION and the NEXT FREE id (an id counted
+    by eye is how a collision is born); the vocabularies read from config/gov_sync.yaml through the FACE'S OWN loader
+    (an enum restated here would drift from the oracle that enforces it); which cells are frozen, narrowing-only and
+    reclassable (the writer's own admission rules, so an author learns them before designing a repair); and the whole
+    fault list, unshortened.
+
+    IT CANNOT WRITE. It discards `add_row`'s returned document AND re-reads the register's bytes afterwards to PROVE
+    none moved - a preview that mutates is worse than no preview, and "we do not write" is exactly the kind of claim
+    this repository makes a control instead of a sentence (BUG-492).
+    """
+    record = _read_record(path)
+    if record is None:
+        return 1
+    doc = load()
+    declared = declared_hygiene()
+    before = REGISTER.read_bytes()
+    _would_be, bad = add_row(doc, record, today(), declared)
+    mutated = REGISTER.read_bytes() != before
+    live_ids = {str(r.get(ID_KEY)) for r in rows(doc)}
+    stated = str(record.get(ID_KEY) or "(none)")
+    print("row validation: " + path + "   (NOTHING is written)")
+    print(
+        "  register: "
+        + str(len(rows(doc)))
+        + " row(s)   next free id: "
+        + next_free_task_id(doc)
+        + "   the record's id: "
+        + stated
+        + (" (free)" if stated not in live_ids else " (TAKEN)")
+    )
+    print("  vocabularies, read from config/gov_sync.yaml through the face's own loader:")
+    for key, label in (
+        ("task_priorities", "priority"),
+        ("task_movers", "mover"),
+        ("task_states", "state"),
+    ):
+        print("    " + label + " in " + " | ".join(str(x) for x in (declared.get(key) or [])))
+    print("  required at birth: " + ", ".join(REQUIRED_CELLS))
+    print(
+        "  frozen forever (identity): "
+        + ", ".join(IDENTITY_CELLS)
+        + "   | narrowing-only: "
+        + ", ".join(NARROW_CELLS)
+        + "   | reclassable with a reason: "
+        + ", ".join(ATTRIBUTE_CELLS)
+    )
+    if bad:
+        for fault in bad:
+            print("  !! " + fault)
+        print("REFUSED (preview): " + str(len(bad)) + " fault(s) - --add --apply would write nothing")
+        return 1
+    if mutated:
+        print("FAIL-CLOSED (C16): a PREVIEW moved the register's bytes - a validator that writes is a silent "
+              "writer, and this one is refused exactly like a refused --add")
+        return 1
+    print("ok  the record would be ADMITTED - --add --apply would append 1 row and read back "
+          + str(len(rows(doc)) + 1) + " row(s)")
+    return 0
+
+
 def write(doc: dict) -> None:
     """The ONE write: canonical rendering (width declared, never passed) through the guard, crash-safe (C6)."""
     from lib.write_guard import (
@@ -939,6 +1037,34 @@ def selftest() -> int:
             True,
         ),
     ]
+    #: T-428's controls, and their fixtures are the three refusals this writer actually made on 2026-11-15 - a
+    #: known answer taken from a real failure outranks one invented for a test (D-3038's discipline, applied inward).
+    _gate = lambda rec: add_row(base, rec, "2026-04-04", declared)[1]  # noqa: E731 - a control's own table
+    controls.extend(
+        [
+            ("VALIDATE: a legal record is ADMITTED by the same gate --add runs", _gate(clean), []),
+            (
+                "VALIDATE: `mover` outside the declared vocabulary is REFUSED (the T-426 refusal, reconstructed)",
+                bool(_gate(dict(clean, id="T-9", mover="governance"))),
+                True,
+            ),
+            (
+                "VALIDATE: a missing required cell is REFUSED and the message NAMES it (the T-425 refusal)",
+                any("'id'" in f for f in _gate({k: v for k, v in clean.items() if k != ID_KEY})),
+                True,
+            ),
+            (
+                "VALIDATE: a count restated in a cell is REFUSED by the face's own oracle (the T-427 refusal)",
+                bool(_gate(dict(clean, id="T-10", why="closes 6,578 rows of the register"))),
+                True,
+            ),
+            (
+                "VALIDATE: the next free id is max+1, and the id space is EXTENDED (a gap is never reused)",
+                next_free_task_id({ROWS_KEY: [{"id": "T-1"}, {"id": "T-7"}], UPDATED_KEY: "2026-01-01"}),
+                "T-8",
+            ),
+        ]
+    )
     failed = [name for name, got, want in controls if got != want]
     for name in failed:
         print("  FAIL " + name)
@@ -958,6 +1084,7 @@ def main(argv: list[str]) -> int:
     ap.add_argument("--selftest", action="store_true")
     ap.add_argument("--close", metavar="T-id")
     ap.add_argument("--add", metavar="RECORD.yaml")
+    ap.add_argument("--validate", metavar="RECORD.yaml")
     ap.add_argument("--reclass", metavar="T-id")
     ap.add_argument("--amend", metavar="T-id")
     ap.add_argument("--set", metavar="CELL=VALUE")
@@ -969,6 +1096,8 @@ def main(argv: list[str]) -> int:
     args = ap.parse_args(argv)
     if args.selftest:
         return selftest()
+    if args.validate:
+        return validate_row(args.validate)
     if args.check or not (args.close or args.add or args.reclass or args.amend):
         return check()
     date = args.date or today()
@@ -1002,11 +1131,8 @@ def main(argv: list[str]) -> int:
             return 1
         doc, bad = close_row(load(), args.close, args.evidence, args.by, date)
     else:
-        record = yaml.safe_load(Path(args.add).read_text(encoding="utf-8"))
-        if isinstance(record, list) and len(record) == 1:
-            record = record[0]
-        if not isinstance(record, dict):
-            print("FAIL-CLOSED (C16): " + args.add + " is not a single mapping")
+        record = _read_record(args.add)
+        if record is None:
             return 1
         doc, bad = add_row(load(), record, date, declared_hygiene())
     if bad:

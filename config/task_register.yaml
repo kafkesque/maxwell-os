@@ -5905,3 +5905,25 @@ tasks:
   - D-3513
   source: BUG-1497 + D-3516, 2026-11-15
   state: open
+- id: T-428
+  priority: SHOULD
+  mover: pipeline
+  title: EXTEND AUTHORING-TIME VALIDATION TO THE OTHER THREE WRITER ROUTES - `--close`, `--amend` AND `--reclass` MUST BE PREVIEWABLE, BECAUSE EACH OF THEM CAN ONLY REFUSE AT THE WRITE
+  why: 'D-3510 says a criterion discovered at the boundary is one the author has already violated. `--validate` now hands the author the `--add` birth gate before the write, and the other three routes are
+    the same shape and were left behind: `--amend` refused a legitimate repair this session only AFTER the write was attempted ("gate carries no hygiene fault - an amendment of a clean cell is a rewrite,
+    not a repair", T-421/T-426), `--close` demands --evidence only at the write, and `--reclass` demands a reason only at the write. An author cannot see any of those three answers without asking the writer
+    to fail. The routes are already PURE functions (`amend_row`, `close_row`, `reclass_row`), so this is one dispatcher over the same gates - never a second rule (C12).'
+  evidence: 'MEASURED 2026-11-15: the first attempt to repair T-421''s undecidable gate clause was refused by `--amend` for a reason no reading of the register could have predicted, and the refusal cost
+    a full authoring cycle; `--validate` added the same day previews the `--add` faults exactly (both real refusals of this session reproduce verbatim in preview: `mover ''governance'' is not one of [''owner'',''pipeline'']`
+    and `restates a measured count (''6,578 rows'')`).'
+  gate: '(1) `--validate` accepts a route selector and runs the SAME pure function the write would run, discarding the document: `--validate <record.yaml>` (birth, today''s behaviour), plus a preview path
+    for `--close`, `--amend` and `--reclass` that takes their own required arguments. (2) It writes nothing and PROVES it, by re-reading the register''s bytes afterwards - the same control `--add`''s preview
+    already carries. (3) A CONTROL per route is SEEN to refuse the exact shape that was refused on 2026-11-15 and to admit a clean one, and a control proves all four previews leave the register byte-identical.
+    (4) The refusal text stays the writer''s own, never a paraphrase. Run: python3 scripts/task_register.py --selftest and python3 scripts/task_register.py --check'
+  related:
+  - D-3510
+  - T-421
+  - T-426
+  - T-353
+  source: D-3510 + the 2026-11-15 refusals (T-421 amend, T-426 mover, T-427 count), 2026-11-15
+  state: open

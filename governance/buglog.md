@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1618 decisions (census stamp 0fb3a125ed4ccfdb, 2026-11-15) · 1349 bugs (356 open / 991 closed / 2 held; highest OPEN = BUG-1507) · 122 open tasks (MUST 38 / SHOULD 78 / WORTH 6; OWNER-moved 1, pipeline-moved 121; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1619 decisions (census stamp 481ed0169abf8f9d, 2026-11-15) · 1350 bugs (356 open / 992 closed / 2 held; highest OPEN = BUG-1508) · 123 open tasks (MUST 39 / SHOULD 78 / WORTH 6; OWNER-moved 1, pipeline-moved 122; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1618 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 881 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 25 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1618, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1619 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 882 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 25 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1619, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 356 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 97 · 🟨 MED 194 · 🟩 LOW 50 · UNLABELLED 0 (BUG-757) of 356 open.
+> Open BUGS by severity (population = the census's 356 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 98 · 🟨 MED 193 · 🟩 LOW 50 · UNLABELLED 0 (BUG-757) of 356 open.
 >
 > **OWNER LANE (1) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -20,7 +20,7 @@
 > |---|---|---|---|
 > | T-417 | 🔴 MUST | RUN LANE-A AS DECLARED WAVES - 237 repo-text bugs, 15 at a time, each wave closed only by a rail run the condu | (1) A wave is 15 rows or fewer, declared before it starts, and every r |
 >
-> **PIPELINE LANE (121) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
+> **PIPELINE LANE (122) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
 >
 > | id | pri | state | task | evidence |
 > |---|---|---|---|---|
@@ -37,7 +37,7 @@
 > | T-375 | 🔴 MUST | 🔴 open | THE CORPUS PASS, SIZED IN BYTES - 1,096 distinct library works are converted by nothing on this host, and the  | MEASURED 2026-11-11 by the FIRST live run of scripts/measure_corpus_identity.py: library 1 |
 > | T-376 | 🔴 MUST | 🔴 open | STOP THE BLEED AT THE WRITER - the write_guard must not copy a pre-state whose bytes git already holds, becaus | MEASURED 2026-11-11, by the rotation's own receipts: `governance/evidence/reclaim_audit_20 |
 >
-> _the face is a VIEW: 12 of 121 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 122 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 >
 > **STANDING RULES — in effect, never close (1):**
 >
@@ -47122,3 +47122,60 @@ record, not to a patch in passing. Filed OPEN with that owner question named rat
 this repository's own rule (AUTO-LOG BUGS on discovery, never deferred). The deferral was invisible because it was
 nobody's row: a defect found in passing is exactly the kind that gets re-found instead of fixed. The rule held; the
 discipline did not — which is the argument for the rule being a written one.
+## BUG-1507 (MED, FIXED 2026-11-15) — THE RECORDER NOW WRITES WHAT IT SAW, AND THE ANTI-MUTE ANCHOR IS A SECOND FACT
+
+**Fixed the same day it was filed, by the rule it was filed under.** The rail returned at `if verdict:` BEFORE it wrote
+`temp/decidability_last.json`, so the file held the last FLATTERING reading (61, 2026-11-12) and the interval in which
+the debt grew to 94 had no witness anywhere. It now writes the observation on every run and keeps two facts apart:
+
+| fact | when it moves | why it is that fact and not the other |
+|---|---|---|
+| `undecidable` (the ANTI-MUTE ANCHOR) | only on a COMPLIANT run | `check_gate_oracle.ceiling_fault` refuses a ceiling raised above it. Writing the RED count here would let the next edit raise the ceiling to exactly the debt it measures — the fix would have disarmed the rule it exists to serve. |
+| `observed` + `observed_at` + `compliant` | EVERY run | this is the reading the rail actually took, and a recorder that writes only when it is happy reports its mood rather than the state. |
+
+**The live proof, in the same minute as the fix:** a RED run now leaves
+`{"undecidable": 61, "ceiling": 61, "observed": 90, "observed_at": "2026-11-15", "compliant": false}` — the anchor held
+at 61 while the observation says 90. The printed line reads `debt trend: first observation on record: 90`, and on the
+next run it names the DIRECTION (`UP n` / `DOWN n`), which is the fact that was missing: a bare count let 61 -> 94 read
+as "unchanged".
+
+**Controlled at the branch, not at the payload** (D-3520 clause 4): five memory arms, two of which watch the RED branch
+itself — that a red run still records the observation, and that a red run does not move the anchor. The second is the
+one that matters: it is the assertion that this repair may not become the next bug's cause.
+
+**Residual, declared rather than designed into shape:** the anchor is still a COUNT standing in for "the level that was
+last tolerated". That works because the two coincide on a compliant run, and this bug did not need to change it. Whether
+the comparison should be ceiling-against-ceiling is a contract question for its own record.
+
+**And the filing note stands:** this was found in the same hour as BUG-1506 and not logged, against this repository's
+auto-log rule. It is fixed 40 minutes after it was finally filed - which is the argument for the rule, made by
+counter-example.
+## BUG-1508 (HIGH, OPEN 2026-11-15) — THE ANTI-MUTE ANCHOR LIVES IN A GITIGNORED FILE, SO THE PROTECTION AGAINST RAISING THE CEILING IS REMOVABLE WITH `rm`
+
+**Found by a REFUSAL, which is the best way to find one.** The mint refused `D-3523` for citing `temp/decidability_last.json`
+— "an ignored prefix is a citation nobody else can open" (D-3329). Following the refusal to its consequence:
+
+`scripts/check_task_decidability.py` compares the declared ceiling against a count kept in
+`config/decidability.yaml#rail.state_path` = **`temp/decidability_last.json`**, and `temp/` is gitignored. So:
+
+| act | result today |
+|---|---|
+| `rm temp/decidability_last.json`, then raise the ceiling | `ceiling_fault(ceiling, observed, previous=None)` returns **`""`** — the raise is **accepted**, because an absent anchor is treated as "no previous run" |
+| fresh clone, then raise the ceiling | same: the anchor never existed on this machine |
+| keep the anchor, raise the ceiling | refused — the only arm that works |
+
+**So the anti-mute rule protects only the machines that have never cleaned their temp directory.** MEASURED in the
+source of the shared function: `if previous is None: return ""` is the FIRST line of `ceiling_fault`
+(`scripts/check_gate_oracle.py:325`). D-3520 clause 1 says an input that cannot be read is not an input that did not
+change — here an input that does NOT EXIST is read as an input that never objected.
+
+**The remedy is already proven elsewhere, and it is not a state file.** MEASURED 2026-11-15, earlier the same day:
+`scripts/check_r5_verdicts.py#widening_faults` (T-436) compares a NUMERIC leaf of a declaration **staged against HEAD**
+and refuses any increase unless `config/decisions.yaml` gains a record whose id does not exist at HEAD (D-353). A
+ceiling is exactly such a leaf. A staged-vs-HEAD comparison needs no local state, cannot be deleted, and survives every
+clone — which is the property the anchor was pretending to have.
+
+**Filed rather than patched in passing, on purpose.** The fix touches the shared `ceiling_fault` contract or adds a
+comparison to a boundary rail, so it needs its own decision about which of the two owns the rule (C12: one home). The
+two facts are now separate in the state file (D-3523), so the observation survives; what does not survive is the
+PROTECTION. Carried as T-445.

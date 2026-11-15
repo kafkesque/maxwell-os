@@ -6305,3 +6305,18 @@ tasks:
     citation_faults) so the two seats cannot disagree (C12); its --selftest must hold the existing seven inflow arms plus one per added predicate, in BOTH directions (a bad new row REFUSED, a clean new
     row QUIET). Acceptance is the reader on a fixture register, because a real commit cannot be made to fail on demand.
   state: open
+- id: T-445
+  priority: MUST
+  mover: pipeline
+  source: BUG-1508 (the anti-mute anchor is removable with rm) + D-3523 (the state file now keeps two facts, and only the observation survives a clean checkout) + D-353 (a widening must be a minted act)
+  why: 'The decidability rail refuses a raised ceiling by comparing it against a count kept in temp/, which is gitignored and therefore absent on every fresh clone and after any temp cleanup. MEASURED:
+    an absent anchor makes the shared function return "" (ceiling_fault, scripts/check_gate_oracle.py:325), so the one move the rail exists to refuse is ACCEPTED on a machine whose temp has been cleaned.
+    The remedy is already proven in this tree and needs no local state: check_r5_verdicts.widening_faults compares a numeric leaf STAGED against HEAD and refuses an increase unless a decision id absent
+    from HEAD licences it.'
+  evidence: 'MEASURED 2026-11-15: config/decidability.yaml#rail.state_path is temp/decidability_last.json; temp/ is gitignored (the mint refused D-3523 for citing it - D-3329); ceiling_fault returns ""
+    when previous is None, first line of its body. The 2026-11-12 anchor (61) exists only on this machine.'
+  title: MOVE THE ANTI-MUTE PROTECTION OUT OF temp/ AND INTO A STAGED-VS-HEAD COMPARISON, SO A CLEANED TEMP CANNOT BUY A CEILING
+  gate: 'Either the shared ceiling rule or a boundary rail must refuse a RAISED ceiling by comparing config/decidability.yaml staged against HEAD, licensing an increase only with a decision id absent from
+    HEAD (the T-436/D-353 shape, C12: one home for the rule, named in the change). Acceptance is a reader that prints the same verdict with temp/decidability_last.json present, absent, and unreadable -
+    three arms, and the absent arm must REFUSE a raise rather than pass it. python3 scripts/check_gate_oracle.py --selftest and python3 scripts/check_r5_verdicts.py --selftest must both still hold.'
+  state: open

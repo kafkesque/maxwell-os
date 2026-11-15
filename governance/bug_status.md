@@ -2,7 +2,7 @@
 
 Re-derive with `python3 scripts/bug_status.py` (source: `governance/buglog.md`).
 
-**356 open** / 991 closed / 2 held of 1349 ids.
+**356 open** / 992 closed / 2 held of 1350 ids.
 C15 append-to-handoffs required: **True** (threshold 5).
 
 **DIVERGENT 0** open id(s) whose OWN last paragraph claims a
@@ -366,7 +366,7 @@ closure that no header event records (BUG-481). They stay counted OPEN - the hea
 | BUG-1497 | (MED, OPEN 2026-11-15) — THE PRE-S5 AUDIT DEMANDS A SINGLE `pipeline_commit` AND `manifest_hash`, WHICH NO RESUMED OR REPAIRED RUN CAN EVER | 1 |
 | BUG-1498 | (HIGH, DISCOVERED 2026-11-15) — SHRINKING A MODULE UNDER THE CAP DESTROYS THE ONLY ROUTE THAT CAN REVIEW IT: THE DIFF ROUTE IS GATED ON | 1 |
 | BUG-1499 | (MED, DISCOVERED 2026-11-15) — `source_principle_ids` IS A ONE-ELEMENT SELF-REFERENCE ON 100% OF S4 ROWS, SO THE PRE-S5 PROVENANCE CHECK IS | 1 |
-| BUG-1507 | (MED, OPEN 2026-11-15) — THE OBSERVATION IS RECORDED ONLY WHEN IT IS FLATTERING: A RED RUN WRITES NOTHING, SO THE ONE INTERVAL THE | 1 |
+| BUG-1508 | (HIGH, OPEN 2026-11-15) — THE ANTI-MUTE ANCHOR LIVES IN A GITIGNORED FILE, SO THE PROTECTION AGAINST RAISING THE CEILING IS REMOVABLE WITH | 1 |
 
 **HELD 2** id(s) the owner has DECIDED not to work now. They are
 not repaired and not hidden: they leave `open` so the burndown means what it says, and they

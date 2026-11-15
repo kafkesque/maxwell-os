@@ -337,10 +337,48 @@ def selftest() -> int:
         got = len(inflow_faults(staged, head, REASONS)[0])
         good = (got > 0) == want_fault
         inflow_ok += good
-        print(f"{'PASS' if good else 'FAIL'} {inflow_ok}/{len(inflow_cases)}  {name} -> {got} fault(s)")
+        print(f"{'PASS' if good else 'FAIL'} {inflow_ok}/{len(inflow_cases)}  {name} -> {got} fault(s)")    #: D-3523/BUG-1507: THE MEMORY'S ARMS. The defect was a BRANCH (write only when compliant), so the control must
+    #: drive the branch and not only the payload (D-3520 clause 4 - nine pure controls passed while the wrapper was
+    #: fail-open). Two arms are the point: a RED run still RECORDS the observation, and a RED run does NOT move the
+    #: anti-mute anchor - the second is what stops this fix from disarming the ceiling it exists to witness.
+    red = json.loads(state_payload(anchor=61, ceiling=61, observed=94, compliant=False, day="2026-11-15"))
+    green = json.loads(state_payload(anchor=61, ceiling=61, observed=58, compliant=True, day="2026-11-16"))
+    fresh = json.loads(state_payload(anchor=None, ceiling=61, observed=94, compliant=False, day="2026-11-15"))
+    memory_cases: tuple[tuple[str, bool], ...] = (
+        (
+            "MEMORY: a RED run still RECORDS the observation it saw (the whole of BUG-1507)",
+            red["observed"] == 94 and red["observed_at"] == "2026-11-15" and red["compliant"] is False,
+        ),
+        (
+            "MEMORY: a RED run does NOT move the anti-mute anchor - the fix may not disarm the ceiling",
+            red["undecidable"] == 61,
+        ),
+        (
+            "MEMORY: a GREEN run moves BOTH - the anchor follows a compliant reading",
+            green["undecidable"] == 58 and green["observed"] == 58 and green["compliant"] is True,
+        ),
+        (
+            "MEMORY: a first-ever RED run invents no anchor and keeps the observation",
+            fresh["undecidable"] == 94 and fresh["observed"] == 94,
+        ),
+        (
+            "TREND: the sentence names the DIRECTION, which the old file could never give",
+            "UP 33" in observed_delta(61, 94)
+            and "DOWN 3" in observed_delta(61, 58)
+            and "first observation" in observed_delta(None, 9),
+        ),
+    )
+    memory_ok = 0
+    for name, good in memory_cases:
+        memory_ok += good
+        print(f"{'PASS' if good else 'FAIL'} {memory_ok}/{len(memory_cases)}  {name}")
     return (
         0
-        if ok == len(cases) and shrink and vocab and inflow_ok == len(inflow_cases)
+        if ok == len(cases)
+        and shrink
+        and vocab
+        and inflow_ok == len(inflow_cases)
+        and memory_ok == len(memory_cases)
         else 1
     )
 
@@ -399,6 +437,39 @@ def staged_main() -> int:
     return 0
 
 
+def state_payload(anchor: int | None, ceiling: int, observed: int, compliant: bool, day: str) -> str:
+    """The rail's memory: TWO facts, and the anchor moves only on a compliant run (BUG-1507, D-3523).
+
+    `undecidable` is the ANTI-MUTE ANCHOR, not the observation: `check_gate_oracle.ceiling_fault` refuses a ceiling
+    raised above it, so writing a RED count here would let the next edit raise the ceiling to exactly the debt it
+    measures - the fix for a blind recorder would then have disarmed the rule the recorder exists to serve. So the
+    anchor is the last COMPLIANT count (unchanged behaviour) and the OBSERVATION is a second fact that is always
+    written, with its date. Before this, a red run returned before writing anything, so the file held the last
+    flattering reading and the interval in which the debt GREW - 61 recorded on 2026-11-12, 94 measured on
+    2026-11-15 - had no witness at all. A recorder that writes only when it is happy reports its mood, not the state.
+    """
+    payload = {
+        "undecidable": observed if compliant else (anchor if anchor is not None else observed),
+        "ceiling": ceiling,
+        "observed": observed,
+        "observed_at": day,
+        "compliant": compliant,
+    }
+    return json.dumps(payload) + "\n"
+
+
+def observed_delta(previous_observation: int | None, observed: int) -> str:
+    """The sentence a reader needs and the old file could never give: WHICH WAY the debt moved since last seen."""
+    if previous_observation is None:
+        return f"first observation on record: {observed}"
+    delta = observed - previous_observation
+    if delta == 0:
+        return f"unchanged at {observed} since the last observation"
+    if delta > 0:
+        return f"UP {delta} to {observed} since the last observation ({previous_observation}) - the inflow let debt in"
+    return f"DOWN {abs(delta)} to {observed} since the last observation ({previous_observation}) - debt was paid"
+
+
 def main(argv: list[str] | None = None) -> int:
     """Report the reading, or write the receipt. The count is compared to a declared, shrink-only ceiling."""
     ap = argparse.ArgumentParser(description="is this task row closable by a machine? (T-359)")
@@ -444,11 +515,14 @@ def main(argv: list[str] | None = None) -> int:
         return 1
 
     previous: int | None = None
+    last_observation: int | None = None
     if state.is_file():
         try:
-            previous = int(json.loads(state.read_text(encoding="utf-8"))["undecidable"])
+            raw = json.loads(state.read_text(encoding="utf-8"))
+            previous = int(raw["undecidable"])
+            last_observation = int(raw["observed"]) if raw.get("observed") is not None else None
         except (OSError, ValueError, KeyError, TypeError):
-            previous = None
+            previous = last_observation = None
     verdict = ceiling_fault(ceiling, undecidable, previous)
 
     print(
@@ -459,16 +533,16 @@ def main(argv: list[str] | None = None) -> int:
         f"  ceiling {ceiling} (shrink-only, config/decidability.yaml#ceiling.undecidable_max), "
         f"{len(reasons)} declared reason(s): {', '.join(reasons)}"
     )
+    print(f"  debt trend: {observed_delta(last_observation, undecidable)}")
     for v in verdicts:
         if v["category"] in ("undecidable", "fault"):
             print(f"  {v['category']:<11} {v['code']:<28} {v['id']}")
-    if verdict:
-        print(f"REFUSED: {verdict}", file=sys.stderr)
-        return 1
-
+    #: BUG-1507/D-3523: THE OBSERVATION IS WRITTEN WHATEVER IT SAYS. The old order returned here on a breach, so the
+    #: only reading the file ever held was a flattering one and the growth of the debt had no witness. The verdict
+    #: is unchanged - a breach still exits 1 - but it no longer costs the record.
     state.parent.mkdir(parents=True, exist_ok=True)
+    payload = state_payload(previous, ceiling, undecidable, verdict == "", date.today().isoformat())
     tmp = temp_beside(state)  #: BUG-1240: unique per process, never a name two runs share
-    payload = json.dumps({"undecidable": undecidable, "ceiling": ceiling}) + "\n"
     tmp.write_text(payload, encoding="utf-8")
     tmp.replace(state)  #: C6 - atomic replace, never a torn count
     #: THE WRITE IS READ BACK (R5 deep review, 2026-11-10): the state file is the artifact a later reader compares a
@@ -488,9 +562,10 @@ def main(argv: list[str] | None = None) -> int:
             json.dumps(
                 {
                     "schema_version": "1",
-                    "authority": ["T-359", "D-3401", "D-3410", "D-3413"],
+                    "authority": ["T-359", "D-3401", "D-3410", "D-3413", "D-3523"],
                     "measured": date.today().isoformat(),
                     "population": {"source": "config/task_register.yaml", "live_rows": len(rows)},
+                    "compliant": verdict == "",
                     "ceiling": {
                         "undecidable_max": ceiling,
                         "shrink_only": True,
@@ -507,6 +582,10 @@ def main(argv: list[str] | None = None) -> int:
             owned_keys={OWNED_ANY},
         )
         print(f"\nreceipt: {path.relative_to(ROOT)}")
+
+    if verdict:
+        print(f"REFUSED: {verdict}", file=sys.stderr)
+        return 1
     return 0
 
 

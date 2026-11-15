@@ -40354,3 +40354,36 @@ decisions:
   - config/task_register.yaml
   - scripts/task_register.py
   - scripts/check_task_decidability.py
+- id: D-3523
+  date: 2026-11-15
+  state: ACTIVE
+  category: A RECORDER MUST WRITE WHAT IT SAW - AND THE ANTI-MUTE ANCHOR IS A SECOND FACT, NEVER THE SAME ONE
+  title: the decidability rail recorded only its compliant readings, so the growth of the debt had no witness; the remedy writes the observation every time and keeps the ceiling's anchor separate, because
+    one key shared by two meanings is what let the fix almost disarm the rule
+  bugs:
+  - BUG-1507
+  related:
+  - D-3520
+  - D-3518
+  - D-3509
+  - BUG-536
+  - BUG-457
+  decision: "TAKEN 2026-11-15, and it is the THIRD instance in one week of the same shape inside one subsystem, which is why it is a\n  record and not a patch. This record owns BUG-1507.\n  (1) THE MEASUREMENT.\
+    \ `check_task_decidability.py` returned at `if verdict:` BEFORE writing\n  `temp/decidability_last.json`, so the file held the last FLATTERING reading and nothing else. MEASURED: the debt was\n  61\
+    \ on 2026-11-12 (recorded, compliant) and 94 on 2026-11-15 (refused, UNRECORDED) - so the mechanism whose only\n  purpose is \"the ceiling may only fall\" had no witness for the exact interval in which\
+    \ the debt rose by 32 rows\n  through a route nobody watched. A recorder that writes only when it is happy reports its mood, not the state.\n  (2) THE FIX MAY NOT DISARM WHAT IT WITNESSES, AND THAT\
+    \ IS THE CLAUSE THIS RECORD EXISTS FOR. The obvious repair -\n  write the count every run into the one key the file has - is a WIDENING in disguise: `ceiling_fault` refuses a\n  ceiling raised above\
+    \ that key, so recording the RED count there would let the next edit declare a ceiling equal to\n  the debt it measures, and the anti-mute rule would ratify it. MEASURED against the shared function's\
+    \ own contract\n  before writing a line. So the file now holds TWO facts with two update conditions: the ANCHOR (last compliant\n  count, unchanged semantics, what the ceiling is compared against) and\
+    \ the OBSERVATION (count, date, compliant flag,\n  written EVERY run). Two meanings, two keys - the negative form of D-3520 clause 2, applied to a file instead of a\n  return.\n  (3) THE BRANCH NEEDS\
+    \ ITS OWN CONTROL. The defect was a BRANCH, not a computation (D-3520 clause 4). Five memory\n  arms now drive it, and two of them watch the RED branch: that a red run still records the observation,\
+    \ and that a\n  red run does NOT move the anchor. The second arm is the assertion that this repair cannot become the next bug's\n  cause, which is the only kind of control worth adding to a rail that\
+    \ guards a rail.\n  (4) THE DIRECTION IS THE FACT THAT WAS MISSING. A bare count let 61 -> 94 read as \"unchanged\" for three days. The\n  reader now prints `debt trend: UP 33 to 94 since the last observation\
+    \ (61)` - a sentence with a sign and a\n  pre-image, because a number without a direction cannot distinguish a debt being paid from a debt being incurred.\n  (5) THE EVIDENCE ARTIFACT CHANGES WITH IT.\
+    \ The receipt now carries `compliant`, so `governance/evidence/\n  task_decidability_<date>.json` is a record of what was OBSERVED and not only a certificate of success. An evidence\n  file that exists\
+    \ only for passing runs is a trophy.\n  (6) THE RESIDUAL, DECLARED. The anchor remains a COUNT standing in for \"the level last tolerated\"; it works because\n  the two coincide on a compliant run.\
+    \ Whether the comparison should be ceiling-against-ceiling is a contract\n  question with its own blast radius, and it is named here rather than folded in - a bug fixed inside a redesign is a\n  bug\
+    \ whose fix cannot be reviewed."
+  files:
+  - scripts/check_task_decidability.py
+  - governance/buglog.md

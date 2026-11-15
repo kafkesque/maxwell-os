@@ -8,7 +8,7 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1611 decisions (census stamp 523f291a8d598018, 2026-11-15) · 1342 bugs (355 open / 985 closed / 2 held; highest OPEN = BUG-1499) · 111 open tasks (MUST 35 / SHOULD 70 / WORTH 6; OWNER-moved 2, pipeline-moved 109; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1611 decisions (census stamp 523f291a8d598018, 2026-11-15) · 1343 bugs (355 open / 986 closed / 2 held; highest OPEN = BUG-1499) · 111 open tasks (MUST 35 / SHOULD 70 / WORTH 6; OWNER-moved 2, pipeline-moved 109; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1611 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 874 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 25 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1611, D-2987/BUG-765)
 >
@@ -46568,3 +46568,42 @@ all. It does **not** validate diff scope as a *general* substitute for whole-fil
 mechanical is now reviewable in a way a 97 KB file never was, and that asymmetry is the entire argument (D-3514).
 
 ---
+
+## BUG-1501 (MED, DISCOVERED AND FIXED 2026-11-15) — 44 OF THE 51 GITHUB TOPIC FEEDS IN `feed.opml` CARRIED NO POPULATION SIZE, SO "MINED EXHAUSTIVELY" WAS UNFALSIFIABLE FOR 86% OF THE FILE'S OWN FEED POPULATION
+
+**WHAT WAS WRONG.** `feed.opml` declares its own rule in its head: *"a topic feed is mined EXHAUSTIVELY (every
+relevant repo in the topic, not the first screen)"* (D-3161), and on 2026-11-08 it added the rule that a topic is
+**SIZED BEFORE ADDED** — the reasoning written there is exact: a topic page lists 20 repos, so on a 28,611-repo
+topic the page is 0.07% of the topic and any reading of it is *a sample by construction*. **MEASURED 2026-11-15:
+that convention had been applied to 7 of 51 GitHub topic feeds.** The other **44** carried a bare `text="Vector
+Search"` with no count, so a reader could not tell a 122-repo topic (mined exhaustively in an hour) from a
+72,990-repo topic (a page is 0.027% of it) — and D-3161's instruction was therefore addressed to every row and
+satisfiable by none of them without re-measuring the population first.
+
+**WHY IT IS A BUG AND NOT A STYLE CHOICE.** The file's own 2026-11-08 comment proves the convention existed; the
+44 unsized rows prove it had been applied only to the rows added that day. That is a declaration that does not
+resolve (D-3034), and it is D-3509's class one level up: a population that is not stated cannot be exhausted or
+sampled *knowingly* — the reader is left unable to tell which of the two they are doing, which is precisely the
+defect the 2026-11-08 comment was written to prevent.
+
+**MEASURED POPULATION (all 44, 2026-11-15, `api.github.com/search/repositories?q=topic:<t>&per_page=1`; no
+value was missing):** `cost-reduction` 122, `vector-search` 8,245, `faiss` 6,074,
+`retrieval-augmented-generation` 10,107, `vector-database` 8,917, `embedding` 1,152, `embeddings` 11,557,
+`clustering` 11,816, `approximate-nearest-neighbor-search` 249, `hnsw` 707, `continual-learning` 1,151,
+`engineering` 6,008, `ai-development` 747, `spec-driven` 274, `copilot` 5,117, `ai-tools` 18,293, `spec` 772,
+`developer-tools` 93,117, `prompt-engineering` 23,649, `orchestration` 7,311, `anti-slop` 249, `ai-slop` 573,
+`e2e-testing` 3,324, `end-to-end-testing` 882, `mlx` 3,689, `apple-silicon` 8,610, `rlm` 139, `rlms` 9,
+`speculative-decoding` 1,075, `on-device-ai` 2,857, `on-device-llm` 87, `search-engine` 6,430, `local-llm`
+11,072, `llm-inference` 4,948, `quantization` 4,042, `model-context-protocol` 44,783, `decision-model` 564,
+`system-one` 582, `calibration` 2,976, `deep-research` 962, `research` 18,944, `web-search` 1,779, `trends` 657,
+`search` 12,953.
+
+**FIXED.** Every one of the 44 rows now carries `(<N> repos — measured 2026-11-15)` in its own `text`, and the
+file's head carries the reading-not-ceiling caveat, because these counts MOVE. The six feeds added the same day
+(`harness-ai` 244, `harness` 2,829, `security` 72,990, `llm-security` 5,635, `llm-memory` 735, `llama-cpp` 5,621)
+were sized BEFORE they were added, per the convention, and the two universes among them say SAMPLE ONLY in their
+own text and point at the RANKED query. `feed.opml` validates as XML (81 `xmlUrl` entries, was 75).
+
+**WHAT THIS DOES NOT CLAIM.** Not that the 44 rows were wrong to exist, and not that a stamped count is a census:
+a size is a reading, and a feed at 93,117 (`developer-tools`) or 72,990 (`security`) is a universe whose page can
+never be exhaustive. The remedy makes the CHOICE visible; it does not make the big ones mineable.

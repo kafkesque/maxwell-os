@@ -3,8 +3,11 @@
   <head>
     <title>Maxwell OS — Pipeline Technology Feeds</title>
     <dateCreated>2026-07-16T07:59:00Z</dateCreated>
-    <dateModified>2026-11-09T11:40:00Z</dateModified>
-    <description>GitHub topic feeds, specific repos, YouTube channels, and X.com sources for pipeline technology evaluation. Updated 2026-07-27 with MLX + Apple Silicon ecosystem feeds; 2026-10-26 (D-3161) with the reference-class rule: a topic feed is mined EXHAUSTIVELY (every relevant repo in the topic, not the first screen) and a vendor throughput claim is a HYPOTHESIS until a device-matched receipt exists.</description>
+    <dateModified>2026-11-15T16:40:00Z</dateModified>
+    <description>GitHub topic feeds, specific repos, YouTube channels, and X.com sources for pipeline technology evaluation. Updated 2026-07-27 with MLX + Apple Silicon ecosystem feeds; 2026-10-26 (D-3161) with the reference-class rule: a topic feed is mined EXHAUSTIVELY (every relevant repo in the topic, not the first screen) and a vendor throughput claim is a HYPOTHESIS until a device-matched receipt exists. 2026-11-15 (BUG-1501): EVERY GitHub topic feed now carries its POPULATION SIZE in its own text - 44 of 51
+    did not, and an unsized topic feed cannot be mined exhaustively because the reader cannot tell a 122-repo
+    topic from a 72,990-repo one (D-3161 asks for exhaustiveness; D-3509 says state the population first).
+    Sizes are a READING taken 2026-11-15, never a ceiling: re-measure before declaring a topic exhausted.</description>
   </head>
   <body>
     <!-- ═══════════════════════════════════════════════════════════════ -->
@@ -13,7 +16,7 @@
     <outline text="GitHub Topic Feeds" description="Weekly review feeds">
       <!-- Added 2026-11-07 at the owner's request (rtk-ai/rtk evaluation, D-3038). A topic feed is mined
            EXHAUSTIVELY under D-3161, and the first screen is a SAMPLE, never a census. -->
-      <outline type="rss" text="Cost Reduction" xmlUrl="https://github.com/topics/cost-reduction"
+      <outline type="rss" text="Cost Reduction (122 repos — measured 2026-11-15)" xmlUrl="https://github.com/topics/cost-reduction"
                description="Token/cost optimisation for agentic coding: output compression, prompt caching, routing, context discipline"/>
       <!-- 2026-11-08 (owner's request, cost/agentic sweep). SIZED BEFORE ADDED: every row below was measured
            with `api.github.com/search/repositories?q=topic:<t>&sort=stars&per_page=1` on 2026-11-08, because
@@ -63,92 +66,92 @@
       <outline type="rss" text="LLM Tools (ranked, 5,891 repos — SAMPLE ONLY)"
                xmlUrl="https://api.github.com/search/repositories?q=topic:llm-tools&amp;sort=stars&amp;order=desc&amp;per_page=30"
                description="Census DECLARED out of reach: 5,891 repos carry this topic. Read the top 30 by stars, never claim a census. Swept 2026-11-07: 20 items classified (D-3038) - see governance/NOT-YET-EVALUATED-RESEARCH.md"/>
-      <outline type="rss" text="Vector Search" xmlUrl="https://github.com/topics/vector-search" 
+      <outline type="rss" text="Vector Search (8,245 repos — measured 2026-11-15)" xmlUrl="https://github.com/topics/vector-search" 
                description="New vector search libraries and tools"/>
-      <outline type="rss" text="FAISS" xmlUrl="https://github.com/topics/faiss" 
+      <outline type="rss" text="FAISS (6,074 repos — measured 2026-11-15)" xmlUrl="https://github.com/topics/faiss" 
                description="FAISS ecosystem: alternatives, extensions, wrappers"/>
-      <outline type="rss" text="RAG" xmlUrl="https://github.com/topics/retrieval-augmented-generation" 
+      <outline type="rss" text="RAG (10,107 repos — measured 2026-11-15)" xmlUrl="https://github.com/topics/retrieval-augmented-generation" 
                description="RAG frameworks and techniques"/>
-      <outline type="rss" text="Vector Database" xmlUrl="https://github.com/topics/vector-database" 
+      <outline type="rss" text="Vector Database (8,917 repos — measured 2026-11-15)" xmlUrl="https://github.com/topics/vector-database" 
                description="Vector DBs: embedded, cloud, local"/>
-      <outline type="rss" text="Embedding" xmlUrl="https://github.com/topics/embedding" 
+      <outline type="rss" text="Embedding (1,152 repos — measured 2026-11-15)" xmlUrl="https://github.com/topics/embedding" 
                description="Embedding models and tooling"/>
-      <outline type="rss" text="Embeddings" xmlUrl="https://github.com/topics/embeddings" 
+      <outline type="rss" text="Embeddings (11,557 repos — measured 2026-11-15)" xmlUrl="https://github.com/topics/embeddings" 
                description="Alternative embeddings topic"/>
-      <outline type="rss" text="Clustering" xmlUrl="https://github.com/topics/clustering" 
+      <outline type="rss" text="Clustering (11,816 repos — measured 2026-11-15)" xmlUrl="https://github.com/topics/clustering" 
                description="Clustering algorithms and libraries"/>
-      <outline type="rss" text="ANN Search" xmlUrl="https://github.com/topics/approximate-nearest-neighbor-search" 
+      <outline type="rss" text="ANN Search (249 repos — measured 2026-11-15)" xmlUrl="https://github.com/topics/approximate-nearest-neighbor-search" 
                description="Approximate nearest neighbor search"/>
-      <outline type="rss" text="HNSW" xmlUrl="https://github.com/topics/hnsw" 
+      <outline type="rss" text="HNSW (707 repos — measured 2026-11-15)" xmlUrl="https://github.com/topics/hnsw" 
                description="HNSW algorithm implementations"/>
-      <outline type="rss" text="Continual Learning" xmlUrl="https://github.com/topics/continual-learning" 
+      <outline type="rss" text="Continual Learning (1,151 repos — measured 2026-11-15)" xmlUrl="https://github.com/topics/continual-learning" 
                description="Incremental/continual learning methods and agent-memory libraries"/>
       <!-- D1031: Engineering & Agent Development feeds (2026-07-16) -->
-      <outline type="rss" text="Engineering" xmlUrl="https://github.com/topics/engineering" 
+      <outline type="rss" text="Engineering (6,008 repos — measured 2026-11-15)" xmlUrl="https://github.com/topics/engineering" 
                description="Software engineering tools and practices"/>
-      <outline type="rss" text="AI Development" xmlUrl="https://github.com/topics/ai-development" 
+      <outline type="rss" text="AI Development (747 repos — measured 2026-11-15)" xmlUrl="https://github.com/topics/ai-development" 
                description="AI-powered development tools and frameworks"/>
-      <outline type="rss" text="Spec-Driven" xmlUrl="https://github.com/topics/spec-driven" 
+      <outline type="rss" text="Spec-Driven (274 repos — measured 2026-11-15)" xmlUrl="https://github.com/topics/spec-driven" 
                description="Specification-driven development tools"/>
-      <outline type="rss" text="Copilot" xmlUrl="https://github.com/topics/copilot" 
+      <outline type="rss" text="Copilot (5,117 repos — measured 2026-11-15)" xmlUrl="https://github.com/topics/copilot" 
                description="AI copilot tools and extensions"/>
-      <outline type="rss" text="AI Tools" xmlUrl="https://github.com/topics/ai-tools" 
+      <outline type="rss" text="AI Tools (18,293 repos — measured 2026-11-15)" xmlUrl="https://github.com/topics/ai-tools" 
                description="General AI developer tools"/>
-      <outline type="rss" text="Spec" xmlUrl="https://github.com/topics/spec" 
+      <outline type="rss" text="Spec (772 repos — measured 2026-11-15)" xmlUrl="https://github.com/topics/spec" 
                description="Specification languages, formats, and tools"/>
-      <outline type="rss" text="Developer Tools" xmlUrl="https://github.com/topics/developer-tools" 
+      <outline type="rss" text="Developer Tools (93,117 repos — measured 2026-11-15)" xmlUrl="https://github.com/topics/developer-tools" 
                description="General developer tooling"/>
-      <outline type="rss" text="Prompt Engineering" xmlUrl="https://github.com/topics/prompt-engineering" 
+      <outline type="rss" text="Prompt Engineering (23,649 repos — measured 2026-11-15)" xmlUrl="https://github.com/topics/prompt-engineering" 
                description="Prompt engineering frameworks and tools"/>
       <!-- 2026-11-04 (owner request, cross-examination of software-factory / anti-slop literature).
            Reference-class rule (D-3161) still applies: a topic feed is mined EXHAUSTIVELY and a vendor
            throughput claim is a HYPOTHESIS until a device-matched receipt exists. These three feed the
            ORCHESTRATION (factory scaffold) and ANTI-SLOP (drift/verbosity rail) axes, not the pipeline
            retrieval axis. -->
-      <outline type="rss" text="Orchestration" xmlUrl="https://github.com/topics/orchestration" 
+      <outline type="rss" text="Orchestration (7,311 repos — measured 2026-11-15)" xmlUrl="https://github.com/topics/orchestration" 
                description="Agent/task orchestration frameworks, workflow engines, multi-agent scaffolds"/>
-      <outline type="rss" text="Anti-Slop" xmlUrl="https://github.com/topics/anti-slop" 
+      <outline type="rss" text="Anti-Slop (249 repos — measured 2026-11-15)" xmlUrl="https://github.com/topics/anti-slop" 
                description="Anti-slop tooling: filters and rails against generic AI-shaped output (drift/verbosity countermeasures)"/>
-      <outline type="rss" text="AI Slop" xmlUrl="https://github.com/topics/ai-slop" 
+      <outline type="rss" text="AI Slop (573 repos — measured 2026-11-15)" xmlUrl="https://github.com/topics/ai-slop" 
                description="AI slop detection and countermeasures (sibling topic to anti-slop)"/>
       <!-- 2026-10-14 (owner request). E2E / AGENTIC TESTING - the harness axis. Read for the VERIFICATION side of
            this repo (rails, goldens, mutation tests), not for web QA: "an agent drives a system toward a goal, then
            an assertion decides whether it got there" IS the shape of a rail that must be SEEN to fire (BUG-492),
            and of a golden set that must be re-anchored rather than remembered (T-101). -->
-      <outline type="rss" text="E2E Testing" xmlUrl="https://github.com/topics/e2e-testing" 
+      <outline type="rss" text="E2E Testing (3,324 repos — measured 2026-11-15)" xmlUrl="https://github.com/topics/e2e-testing" 
                description="End-to-end and agentic test runners, natural-language assertions"/>
-      <outline type="rss" text="End-to-End Testing" xmlUrl="https://github.com/topics/end-to-end-testing" 
+      <outline type="rss" text="End-to-End Testing (882 repos — measured 2026-11-15)" xmlUrl="https://github.com/topics/end-to-end-testing" 
                description="E2E testing across web/mobile; framework and harness patterns"/>
       <!-- E8: MLX + Apple Silicon ecosystem feeds (2026-07-27) -->
-      <outline type="rss" text="MLX" xmlUrl="https://github.com/topics/mlx"
+      <outline type="rss" text="MLX (3,689 repos — measured 2026-11-15)" xmlUrl="https://github.com/topics/mlx"
                description="Apple MLX framework ecosystem: inference engines, servers, tools, models"/>
-      <outline type="rss" text="Apple Silicon" xmlUrl="https://github.com/topics/apple-silicon"
+      <outline type="rss" text="Apple Silicon (8,610 repos — measured 2026-11-15)" xmlUrl="https://github.com/topics/apple-silicon"
                description="Apple Silicon native tools: LLM inference, optimization, monitoring"/>
       <!-- 2026-08-29: RLM (Recursive Language Models) + sPTC — long-context / recursive inference -->
-      <outline type="rss" text="RLM" xmlUrl="https://github.com/topics/rlm"
+      <outline type="rss" text="RLM (139 repos — measured 2026-11-15)" xmlUrl="https://github.com/topics/rlm"
                description="Recursive Language Models: decompose + recursively sub-query context via REPL (context-rot mitigation)"/>
-      <outline type="rss" text="RLMs" xmlUrl="https://github.com/topics/rlms"
+      <outline type="rss" text="RLMs (9 repos — measured 2026-11-15)" xmlUrl="https://github.com/topics/rlms"
                description="Recursive Language Models (plural topic alias)"/>
       <!-- 2026-08-31: D2498 — speculative decoding (lossless draft-model acceleration) -->
-      <outline type="rss" text="Speculative Decoding" xmlUrl="https://github.com/topics/speculative-decoding"
+      <outline type="rss" text="Speculative Decoding (1,075 repos — measured 2026-11-15)" xmlUrl="https://github.com/topics/speculative-decoding"
                description="Draft-model speculative decoding: DFlash, DFlare, DSpark, EAGLE, MTP, AngelSpec. Lossless; temp=0.0-safe."/>
       <!-- 2026-09-22 (D-332): on-device inference engines/models — M1 community-benchmark sweep -->
-      <outline type="rss" text="On-Device AI" xmlUrl="https://github.com/topics/on-device-ai"
+      <outline type="rss" text="On-Device AI (2,857 repos — measured 2026-11-15)" xmlUrl="https://github.com/topics/on-device-ai"
                description="On-device inference engines and models (M1/M-series desktop vs mobile/embedded). Sweep 2026-09-22: none out-serves OMLX on M1 Max."/>
-      <outline type="rss" text="On-Device LLM" xmlUrl="https://github.com/topics/on-device-llm"
+      <outline type="rss" text="On-Device LLM (87 repos — measured 2026-11-15)" xmlUrl="https://github.com/topics/on-device-llm"
                description="On-device LLM runtimes and quantized models. Community-benchmark-first (D-332)."/>
       <!-- 2026-10-26 (D-3161): a topic feed is a STANDING feed and is mined EXHAUSTIVELY - every relevant repo in
            the topic, not the first screen. The five below were added because a measured gap named them, not
            because a page listed them. -->
-      <outline type="rss" text="Search Engine" xmlUrl="https://github.com/topics/search-engine"
+      <outline type="rss" text="Search Engine (6,430 repos — measured 2026-11-15)" xmlUrl="https://github.com/topics/search-engine"
                description="D-3161/research lane: self-hostable search (searxng) and local-first search-with-MCP (xerj) - the sovereign substitute for a cloud web-search API (C3). Mined 2026-10-26: server DBs (elastic/qdrant/weaviate) are SKIP - Maxwell's SQLite+sqlite-vec+FTS5 is the correct shape."/>
-      <outline type="rss" text="Local LLM" xmlUrl="https://github.com/topics/local-llm"
+      <outline type="rss" text="Local LLM (11,072 repos — measured 2026-11-15)" xmlUrl="https://github.com/topics/local-llm"
                description="D-3161: on-machine LLM serving. rafska/awesome-local-llm maps 1:1 onto Maxwell's own concerns (memory management, context engineering, eval/observability, sandboxing, MCP, RAG) - REFERENCE, never truth."/>
-      <outline type="rss" text="LLM Inference" xmlUrl="https://github.com/topics/llm-inference"
+      <outline type="rss" text="LLM Inference (4,948 repos — measured 2026-11-15)" xmlUrl="https://github.com/topics/llm-inference"
                description="D-3161/BUG-1033: the RUNTIME is a measured variable - llama.cpp/Metal vs MLX decode is the whole distance between this stack's rate and the reference rate. The A/B lever."/>
-      <outline type="rss" text="Quantization" xmlUrl="https://github.com/topics/quantization"
+      <outline type="rss" text="Quantization (4,042 repos — measured 2026-11-15)" xmlUrl="https://github.com/topics/quantization"
                description="D-3161: quant FORMAT is a fit decision per model and per device (affine q4 g64/q32, mxfp4 g32, mixed 4/6 via quant_predicate, GGUF Q4_K_M/Q4_K_S/IQ4_XS). Bytes/weight sets the decode ceiling; the runtime sets how much of it you get."/>
-      <outline type="rss" text="Model Context Protocol" xmlUrl="https://github.com/topics/model-context-protocol"
+      <outline type="rss" text="Model Context Protocol (44,783 repos — measured 2026-11-15)" xmlUrl="https://github.com/topics/model-context-protocol"
                description="C25 agent-agnostic surface: MCP servers/clients worth adapting (xerj exposes mcp; a local search server is a gap-5 candidate)."/>
       <!-- 2026-11-02 (owner-asked): the DECISION-MODEL family. A typed decision returns choice/score/yes-no WITH
            probabilities from a single forward pass, instead of a generated sentence that has to be parsed and
@@ -157,11 +160,11 @@
            option-order invariance and a CAPPED CoT escalation), jev/von, ollaya (/v1/systemone server). Standing
            discipline: this is a ROUTE/CLASSIFY instrument, never a substitute for a GENERATING reviewer - the R5
            gap it does address is position bias, not judgement quality (see R-34/R-35 in NOT-YET-EVALUATED). -->
-      <outline type="rss" text="Decision Model" xmlUrl="https://github.com/topics/decision-model"
+      <outline type="rss" text="Decision Model (564 repos — measured 2026-11-15)" xmlUrl="https://github.com/topics/decision-model"
                description="2026-11-02: typed, local, single-forward-pass decision heads (Laya/AnyJev/jev/von/ollaya). A REJECTED candidate is registered with its receipt (D-3038); a calibration or latency claim is a HYPOTHESIS until measured on THIS box (D-3161)."/>
-      <outline type="rss" text="System One" xmlUrl="https://github.com/topics/system-one"
+      <outline type="rss" text="System One (582 repos — measured 2026-11-15)" xmlUrl="https://github.com/topics/system-one"
                description="2026-11-02: the same family's other name (fast, non-autoregressive judgement vs 'system two' deliberation). Mined for a calibration HEAD or a benchmark, never for a runtime: Maxwell already owns its runtime (MLX/oMLX)."/>
-      <outline type="rss" text="Calibration" xmlUrl="https://github.com/topics/calibration"
+      <outline type="rss" text="Calibration (2,976 repos — measured 2026-11-15)" xmlUrl="https://github.com/topics/calibration"
                description="2026-11-02 (owner-asked): the R5 gate needs a calibration RECEIPT (false_approve ceiling, margin over baseline) not a vibe - this is the standing source for calibration methods and benchmarks for the reviewer that guards every commit."/>
       <!-- 2026-11-05 (owner-asked, market-research lane). These five are the MARKET RESEARCH axis, which had no
            standing feed at all: the list above covers retrieval, orchestration, models and ECC, and NOTHING covered
@@ -170,16 +173,43 @@
            the search API (stars/license/pushed_at/archived) rather than a page scrape. The verdicts and the refs
            they rest on are governed/MARKET_RESEARCH_20261105_AGENT_LADDER.md; D-3161 still binds: mine a topic
            EXHAUSTIVELY and treat a star count as a fetch, never as a judgement. -->
-      <outline type="rss" text="Deep Research" xmlUrl="https://github.com/topics/deep-research"
+      <outline type="rss" text="Deep Research (962 repos — measured 2026-11-15)" xmlUrl="https://github.com/topics/deep-research"
                description="2026-11-05: agent harnesses that research a question end-to-end (deer-flow 85.0k, storm 31.8k, gpt-researcher 30.5k, tongyi DeepResearch 20.1k, BettaFish 42.6k). Read for the RESEARCHER role's shape - plan, fan out, fetch, judge, cite - never for the dep: every one of them assumes a cloud model and most assume a sandbox."/>
-      <outline type="rss" text="Research" xmlUrl="https://github.com/topics/research"
+      <outline type="rss" text="Research (18,944 repos — measured 2026-11-15)" xmlUrl="https://github.com/topics/research"
                description="2026-11-05: the broadest of the five and the one that needs the C1-C28 filter most (algorithms collections, simulators, quant platforms). The useful slice is the R&amp;D-agent shape (microsoft/RD-Agent, feynman, khoj) and the last30days cross-platform recency pattern."/>
-      <outline type="rss" text="Web Search" xmlUrl="https://github.com/topics/web-search"
+      <outline type="rss" text="Web Search (1,779 repos — measured 2026-11-15)" xmlUrl="https://github.com/topics/web-search"
                description="2026-11-05: the DIRECT competitors and substitutes for rung B/C (firecrawl 198.9k, wigolo 5.5k, openserp 1.6k, donsetch, mcp-searxng, search2ai). Read for what a broker owes its caller: per-engine telemetry, junk-flagging, stale-cache labels, evidence scores - none of which research_ref has yet."/>
-      <outline type="rss" text="Trends" xmlUrl="https://github.com/topics/trends"
+      <outline type="rss" text="Trends (657 repos — measured 2026-11-15)" xmlUrl="https://github.com/topics/trends"
                description="2026-11-05: the lane Maxwell declares and never built - velocity/novelty detection (new-term-radar, github-daily-rank, bestofjs). A trend is a CLAIM ABOUT A WINDOW, so it needs the window declared and the momentum measured, which is exactly the failure mode of a model recalling 'what is hot'."/>
-      <outline type="rss" text="Search" xmlUrl="https://github.com/topics/search"
+      <outline type="rss" text="Search (12,953 repos — measured 2026-11-15)" xmlUrl="https://github.com/topics/search"
                description="2026-11-05: mostly SKIP by measurement - meilisearch/typesense/sonic/zincsearch/manticore/opensearch are server databases, and Maxwell's SQLite+FTS5+sqlite-vec is the correct shape for its size (D-3161 verdict, unchanged). The two that earn a place are ripgrep and ast-grep (the code lane's local substitute for an auth-only gh_code)."/>
+      <!-- ══ 2026-11-15 (owner's request): the harness / security / memory / engine populations. SIZED BEFORE
+           ADDED under this file's own 2026-11-08 convention, measured the same day with
+           `api.github.com/search/repositories?q=topic:<t>&per_page=1`. THREE POPULATIONS, THREE TREATMENTS:
+           `harness-ai` (244) and `llm-memory` (735) are small enough to MINE EXHAUSTIVELY, which is what D-3161
+           asks of a topic feed; `harness` (2,829), `security` (72,990), `llm-security` (5,635) and `llama-cpp`
+           (5,621) are UNIVERSES - a topic page lists 20 repos, so on `security` the page is 0.027% of the topic
+           and any reading of it is a SAMPLE BY CONSTRUCTION. Those four therefore point at the RANKED query and
+           say so in their own text. A feed whose population is not stated cannot be declared exhausted (D-3509),
+           which is why every row below carries its count. -->
+      <outline type="rss" text="Harness AI (244 repos — EXHAUSTIVE-ELIGIBLE)"
+               xmlUrl="https://github.com/topics/harness-ai"
+               description="The agent-harness population: the runtime a model is wrapped in (tools, loop, context assembly, permissions). Serves the DELEGATE/HARNESS axis (D-3504) and the review route: this repository's own R5 gate is a harness for one narrow task, so a harness that solves review, permissions or context assembly better is upstream of every number the pipeline produces. Named residents at first read: gepa-ai/gepa (7,435 stars, MIT, reflective prompt/code optimisation - the same question as the S4 prompt A/Bs, asked generically), huggingface/safeagents (218, Apache-2.0, already referenced by D-3511, adopted as axioms and wired as nothing), bytedance/deer-flow (orchestration)"/>
+      <outline type="rss" text="Harness (ranked, 2,829 repos — SAMPLE ONLY)"
+               xmlUrl="https://api.github.com/search/repositories?q=topic:harness&amp;sort=stars&amp;order=desc&amp;per_page=30"
+               description="Measured 2026-11-15: total_count 2,829. The unbounded form of the population above - 'harness' also names test harnesses, CI harnesses and hardware harnesses, so the top 30 is a sample of a MIXED population and a row must be classified before it is read. The standout at first read is alibaba/open-code-review (51,807 stars, Go, Apache-2.0, pushed the morning of this reading): 'hybrid architecture code review: deterministic pipelines + LLM Agent, line-level comments, built-in multi-language ruleset' - the SAME split this repository's R5 rail already uses (deterministic checks decide, a cross-family model reviews the residue), arrived at independently at Alibaba scale. That is a REFERENCE and a cross-check of the architecture, not an adoption: this rail's verdicts are certified against our own receipts, and a second opinion that agrees with the design is evidence the design is not idiosyncratic"/>
+      <outline type="rss" text="Security (ranked, 72,990 repos — SAMPLE ONLY)"
+               xmlUrl="https://api.github.com/search/repositories?q=topic:security&amp;sort=stars&amp;order=desc&amp;per_page=30"
+               description="Measured 2026-11-15: total_count 72,990 - the largest population in this file, 598x Cost Reduction. Declared at the owner's request and read with an explicit expectation: the yield for THIS pipeline is near zero, because the pipeline's security posture is not 'find CVEs in dependencies' but 'no corpus text leaves the box' (C3) and 'no generated object is committed unverified' (R5/R14). It is kept as the OUTSIDE SIGNAL on that posture, at a cost of one ranked page per review. The narrow populations that actually serve it are llm-security below, not this one"/>
+      <outline type="rss" text="LLM Security (ranked, 5,635 repos — SAMPLE ONLY)"
+               xmlUrl="https://api.github.com/search/repositories?q=topic:llm-security&amp;sort=stars&amp;order=desc&amp;per_page=30"
+               description="Measured 2026-11-15: total_count 5,635. The security population that maps onto THIS system's real attack surface: prompt injection into the extractor (the corpus is text written by other people, so an instruction inside a book is untrusted input by construction), into the R5 reviewer (a diff could carry instructions aimed at the reviewer), and into any agent holding write access. Serves C3/C16 and the RAIL family, not the dependency scanner"/>
+      <outline type="rss" text="LLM Memory (735 repos — EXHAUSTIVE-ELIGIBLE)"
+               xmlUrl="https://github.com/topics/llm-memory"
+               description="Measured 2026-11-15: 735 repos, so a weekly review can mine the topic rather than sample it. Serves the MEMORY-COMPRESSION axis and is where Memorilla, Mem0 and MemoRAG-class systems are found. Read against this repository's own obligation: S5 must cite a SPAN, so a system that compresses N documents into k tokens is proposing to pay a DETAIL obligation with a GIST instrument (governance/MARKET_RESEARCH_20261115_EXTERNAL_SYSTEMS.md). Overlaps agent-memory (5,743) and long-term-memory, which are NOT added separately: three near-identical populations would triple the reading cost for one axis"/>
+      <outline type="rss" text="llama.cpp (ranked, 5,621 repos — SAMPLE ONLY)"
+               xmlUrl="https://api.github.com/search/repositories?q=topic:llama-cpp&amp;sort=stars&amp;order=desc&amp;per_page=30"
+               description="Measured 2026-11-15: total_count 5,621. The ENGINE axis, and the population that decides when a runtime question becomes real. It is a FEED and not a task because the question 'is another engine faster' was already answered NEGATIVE on this box by D-3279 (rapid-mlx vs omlx: every delta within +-3.4% against a 3.6% within-arm spread) and because this machine holds ZERO .gguf >100 MB, so llama.cpp cannot serve a single one of the MLX checkpoints the pipeline runs. A GGUF-based runtime is a SECOND WEIGHT FORMAT, not a speed dial (C2/C21)"/>
     </outline>
 
     <!-- ═══════════════════════════════════════════════════════════════ -->

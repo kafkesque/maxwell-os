@@ -6,8 +6,17 @@ Authority: CONSTITUTION.md §3 (Pipeline Stage 4), D1058, D150, D316
 
 Input:  Clusters from Stage 2 + Principles from Stage 2
 Output: Foundation Blocks with classified labels, checkpoint at stage4_merge.jsonl
+        + held_source_quality.jsonl for rows the source-quality gate HELD (BUG-1465; never a delete, D-2630)
 
 Process:
+  0. SOURCE-QUALITY HOLD GATE (BUG-1465, config/source_quality_census.yaml#gate, ARMED - `enabled: true`,
+     `action: hold`): BEFORE the expensive merge/classify spend, each cluster's source books are resolved
+     against the measured census (`governance/evidence/source_quality_census.jsonl`) and the record is
+     stamped with `source_quality` / `source_quality_basis`. A cluster whose EVERY resolved source is
+     uncertifiable is HELD: written to `held_source_quality.jsonl` with a receipt digest and excluded from
+     this stage's output - never deleted (D-2630). The arithmetic is a LATTICE, not a ratio (T-397:
+     unanimous certification, existential service). Setting `gate.enabled: false` restores the pre-BUG-1465
+     behaviour EXACTLY - that switch is the mechanism, and its state today is `true`.
   1. For each cluster, gather all member principles
   2. Send to Qwen3-Coder-30B: merge principles → single FB (name + 6 body fields)
   3. Classification: single-pass prompt lists all valid labels inline (D316: discipline singular, domains multi-label)
@@ -120,9 +129,18 @@ from pipeline.stage4_merged_call import (
 )
 from pipeline.intimacy_lattice import derive_context, resolve_intimacy  # W6/D369/D2375: v1 intimacy lattice + shared context derivation
 from pipeline.stamp import get_pipeline_commit, get_pipeline_run_id, stage_code_fingerprint, stamp_record
+import pipeline.source_quality as source_quality  # BUG-1465: source-quality stamp + hold gate (no model load)
 
 # ── Constants ──────────────────────────────────────────────────────────────
 MAX_PRINCIPLES_PER_CLUSTER = S4_MAX_PRINCIPLES  # D2080: from config, was hardcoded 20
+
+# BUG-1465: the gate config is loaded once at import so a malformed block fails loudly here rather
+# than halfway through a 1-2 h run (C16). `enabled: false` in config restores the previous behaviour
+# exactly — that is the kill switch, so the change is reversible without a code edit.
+_SQ_CFG = source_quality.load_config()
+_SQ_ENABLED: bool = bool(_SQ_CFG["gate"]["enabled"])
+_SQ_ACTION: str = str(_SQ_CFG["gate"]["action"])
+_ROOT_DIR = Path(__file__).resolve().parents[1]
 
 # D2410: temporal-signal match cache (compiled regexes keyed by lowercased signal).
 _TEMPORAL_SIGNAL_RE_CACHE: dict[str, "re.Pattern[str]"] = {}
@@ -1492,6 +1510,27 @@ def run_stage4(cluster_ids: list[int | str] | None = None, only_fb_ids: set[str]
             print(f"❌ No clusters found with IDs: {cluster_ids}")
             sys.exit(1)
 
+    # ── BUG-1465 remedy 1+2: source-quality stamp + hold gate ──────────────────────────
+    # The S5 evidence gate detects artifact CHARACTERS and is blind to ORDER defects, so a
+    # SCRAMBLED source commits as if clean (measured 2026-11-14: 286/286 passed). The decision is
+    # therefore taken HERE, from the measured quality of the source files, before the expensive
+    # classify call. Held rows are written to a sidecar and are NOT deleted (D-2630); they are
+    # excluded from S4 and everything downstream, which is what the owner approved.
+    # This does NOT change the S2 target list (D-3463): S2's population is untouched and the rows
+    # remain measurable in the sidecar.
+    _sq_receipt: dict | None = None
+    if _SQ_ENABLED:
+        clusters, _sq_held, _sq_receipt = source_quality.partition(
+            clusters, source_quality.books_of_fb, _SQ_CFG)
+        print(f"🔒 BUG-1465 source-quality gate: {_sq_receipt['tally']} "
+              f"-> kept {_sq_receipt['kept']}, held {_sq_receipt['held']} "
+              f"(digest {_sq_receipt['digest']})")
+        if _sq_held and _SQ_ACTION == "hold":
+            _sq_paths = source_quality.persist(_sq_held, _sq_receipt, _SQ_CFG,
+                                               get_pipeline_run_id())
+            print(f"   held sidecar -> {os.path.relpath(_sq_paths['held'], _ROOT_DIR)}")
+            print(f"   receipt      -> {os.path.relpath(_sq_paths['receipt'], _ROOT_DIR)}")
+
     # D2120: Pre-merge lightweight dedup (replaces removed Stage 3 HDBSCAN)
     if len(clusters) > 1:
         cluster_fbs = []
@@ -2437,6 +2476,13 @@ def run_stage4(cluster_ids: list[int | str] | None = None, only_fb_ids: set[str]
             # ── Provenance (simplified) ──
             "source_clusters": [cluster_id],
             "source_books": sorted(source_books),
+            # BUG-1465: measured quality of the SOURCE files, and the arithmetic basis for it.
+            # A NEW field on purpose — `classification_status` means CLASSIFICATION trust
+            # (CLEAN/FALLBACK/FAILED) and overloading it would make two different questions share one
+            # column, which is the drift this pipeline exists to prevent. S5 and S6 must read this
+            # field and must NOT re-derive it from the FB text (the whole point: the text is clean).
+            "source_quality": cluster.get("source_quality"),
+            "source_quality_basis": cluster.get("source_quality_basis"),
             "source_ids": sorted(source_ids),  # D2376: canonical hashes (D2176) — restore provenance
             # F1: S2 provenance carry-through — citation/source_authors/
             # source_diversity/primary_source were emitted by S2 but dropped at S4,

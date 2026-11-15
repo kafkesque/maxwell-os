@@ -509,9 +509,22 @@ writer_census:
     # alternative; the DECLARED route for this file is the diff scope, which is minted as D-3512 and held ready in
     # governance/BUG1264_READY_TO_LAND_20261114.md (record + patch + 6 controls, blocked only on the deep reviewer).
     #: LICENSED GROWTH, DECLARED 2026-11-15 (resolves the conflict D-3512's forensic audit found). The pin was
-    #: 152,966 B at HEAD; the WORKTREE is 155,689 B (+2,723 B, 37 inserted lines). MEASURED at the diff rather than
-    #: remembered, those 37 lines are BUG-1465's source-quality HOLD GATE (remedies 1+2, governed by **D-3469**):
-    #: the `pipeline.source_quality` import, the import-time config load behind the `enabled: false` kill switch,
+    #: 152,966 B at HEAD; the WORKTREE is 156,616 B (+3,650 B, 46 inserted lines). MEASURED at the diff rather than
+    #: remembered, 37 of those lines are BUG-1465's source-quality HOLD GATE (remedies 1+2, governed by **D-3469**):
+    #: the `pipeline.source_quality` import, the import-time config load behind the kill switch that is
+    #: **ARMED** - MEASURED 2026-11-15: `config/source_quality_census.yaml#gate` reads `enabled: true`, `action:
+    #: hold`, `on_missing_census: fail`, and the census report it reads (`report.path`,
+    #: governance/evidence/source_quality_census.jsonl, 804,301 B) EXISTS, so the fail-closed branch does not
+    #: fire. AN EARLIER DRAFT OF THIS COMMENT SAID "behind the `enabled: false` kill switch", which described the
+    #: MECHANISM as if it were the STATE - a reader would have concluded the gate was dormant while it is armed.
+    #: THE OTHER 9 LINES ARE THE REVIEWER'S OWN FINDING, and they are why this pin moved twice in one sitting. The
+    #: first diff draw on this change returned INSUFFICIENT at digest 87f5017bfc234e87 with a concern that is
+    #: TRUE and local: "The staged change introduces new behavior (a source-quality gate) that is not described
+    #: in the module's docstring." The answer was to write the behaviour into the docstring (step 0 of Process,
+    #: plus the sidecar on the Output line), NOT to re-draw until green (BUG-1199/D-3323). The re-draw therefore
+    #: carries DIFFERENT bytes and a different identity, which is a new question rather than a shopped one.
+    #: THAT IS NOT THE SAME AS A BEHAVIOUR CHANGE TODAY: the gate acts only on a run, the live S4 checkpoint
+    #: (6,581 records) is already stamped, and the first run after this commit is the first run it applies to.
     #: the 21-line `partition`/`persist` block that decides a row's fate from the measured SOURCE before the
     #: classify spend, and the two new S4 fields `source_quality` / `source_quality_basis`. A FEATURE, not bloat.
     #: NOT the `--only-fb-ids` path: that path is already at HEAD (8 call sites), and an earlier draft of this

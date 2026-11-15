@@ -6195,3 +6195,24 @@ tasks:
     than writing a row the rail would have to question (the guard that caught this row must keep firing). Acceptance is the draw itself: an R5 draw on scripts/r5_code_review.py must return a VERDICT, not
     FAIL-CLOSED. Run: python3 scripts/check_r5_verdicts.py --selftest'
   state: open
+- id: T-441
+  priority: MUST
+  mover: pipeline
+  source: 'BUG-1469 (CRITICAL: the wall-clock guard is defeated by an untimed nested join) + D-3518 (a correction is expressed as a check in the seat where the defect is born) + MEASURED 2026-11-15: the
+    fix exists at ONE call site and the class is open in 14 modules'
+  why: 'Wave A1 row 1 was diagnosed before anything was changed, and the diagnosis changes the task. BUG-1469 defect 1 is ALREADY FIXED at its incident site: pipeline/stage2_extract.py defines _thread_pool_nowait()
+    (a context manager that shuts down with wait=False, cancel_futures=True) and names the bug in three places. What is NOT fixed is the CLASS: MEASURED 2026-11-15 over every tracked .py - 29 `with concurrent.futures.ThreadPoolExecutor(...)`
+    blocks in 24 files, and 14 of them sit in modules that call the model, so each one re-arms the very wait the 180 s wall-clock guard exists to end. The correction was applied by HAND at the site that
+    hurt and by nothing anywhere else, which is precisely the shape D-3518 forbids: a sentence (and a helper) binds the author who wrote it, a check binds every author after them. A second lane will hang
+    for 18 minutes the first time someone writes a new fan-out, and nothing will name the reason.'
+  evidence: 'MEASURED 2026-11-15 by scan, not by reading: 29 with-blocks / 24 files; 14 in model-calling modules - pipeline/ladder_ab.py, omlx_parallel.py (x2), repair_elaboration.py, stage2_backfill_elaboration.py,
+    stage2_relabel_extraction_type.py (x2), stage2_singletons.py (x2), scripts/adjudicate_reanchor_two_model.py (x2), build_depth_vote_set.py, build_discipline_domain_vote.py, build_joint_vote_set.py, revote_queue_59.py,
+    run_forensic_audit_parallel.py. The 15 remaining blocks are file-IO or local work and are NOT subjects - a worker that never calls a model cannot be parked on a model call, and refusing those would
+    be BUG-540''s rail nobody can satisfy. The incident record itself (BUG-1469) is the measurement of the harm: idle=1110 s on the checkpoint, STAT=Ss at 0.0% CPU in the child, 81.0% CPU in the engine,
+    one ESTABLISHED socket, TWO parked PyThreadHandleObject_join frames, and the engine falling to 0.8% within seconds of the client dying.'
+  title: THE UNTIMED JOIN IS FIXED AT ONE CALL SITE AND NOWHERE ELSE - THE CLASS NEEDS A RAIL THAT REFUSES A THREAD-POOL BLOCK IN ANY MODULE THAT CALLS A MODEL, WITH THE FIXTURE MODULES DECLARED
+  gate: 'Add scripts/check_untimed_join.py: walk every tracked .py, find each `with concurrent.futures.ThreadPoolExecutor(...)` (or bare `with ThreadPoolExecutor`), and refuse it when the SAME module also
+    contains a model-call marker (omlx_call / call_model / _post_with_wall_clock) unless the module is DECLARED in config/untimed_join.yaml with a reason. Controls in BOTH directions: a model-calling module
+    with a with-block is LOUD, a file-IO module with a with-block is QUIET (never a subject), a module using the nowait helper is QUIET, and a declared fixture naming a module that no longer has a with-block
+    is STALE rather than tolerated. Then the 14 modules are either converted to the nowait helper or declared with a reason. Run: python3 scripts/check_untimed_join.py --selftest'
+  state: open

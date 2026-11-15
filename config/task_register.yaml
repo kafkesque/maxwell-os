@@ -6215,4 +6215,25 @@ tasks:
     contains a model-call marker (omlx_call / call_model / _post_with_wall_clock) unless the module is DECLARED in config/untimed_join.yaml with a reason. Controls in BOTH directions: a model-calling module
     with a with-block is LOUD, a file-IO module with a with-block is QUIET (never a subject), a module using the nowait helper is QUIET, and a declared fixture naming a module that no longer has a with-block
     is STALE rather than tolerated. Then the 14 modules are either converted to the nowait helper or declared with a reason. Run: python3 scripts/check_untimed_join.py --selftest'
+  state: done
+  closed: '2026-11-15'
+  closure_evidence: 'python3 scripts/check_untimed_join.py -> ''untimed join: 790 tracked module(s) scanned, 12 model-calling module(s) hold a thread-pool WITH-block, 12 declared debt'' + ''ok untimed join'';
+    --selftest -> controls 10/10 held'
+- id: T-442
+  priority: SHOULD
+  mover: pipeline
+  source: 'T-441 (the untimed-join pin landed: the rail exists and all 12 known subjects are declared) + BUG-1469 (CRITICAL) + D-3518 (the inflow is refused, the corpus is declared, never silently repaired)'
+  why: 'T-441 asked for a rail AND a disposition of the 12 known model-calling pools: "converted to the nowait helper OR declared with a reason". The rail landed and all 12 are declared, so that gate is
+    met - but a pin is not a repair, and a debt list that never shrinks becomes wallpaper, which is how a declared residual turns into a permanent defect. This row is the CONVERSION, kept separate because
+    it is a different act with a different risk profile: the rail touches no module, while the conversion touches twelve fan-out sites in the pipeline and must not change what any of them COLLECTS. Separating
+    them means the pin can be closed and the risk carried by a row with its own acceptance test.'
+  evidence: 'MEASURED 2026-11-15 by scripts/check_untimed_join.py --list: 12 modules hold 16 blocks - pipeline/ladder_ab.py L99; omlx_parallel.py L70, L114; repair_elaboration.py L166; stage2_backfill_elaboration.py
+    L142; stage2_relabel_extraction_type.py L314, L328; stage2_singletons.py L496; scripts/adjudicate_reanchor_two_model.py L189, L324; build_depth_vote_set.py L596; build_discipline_domain_vote.py L381;
+    build_joint_vote_set.py L549; revote_queue_59.py L416; run_forensic_audit_parallel.py L87. stage2_extract.py is NOT in the population because it already uses _thread_pool_nowait - the pattern to copy,
+    and the reason the reader is quiet there.'
+  title: CONVERT THE TWELVE DECLARED MODEL-CALLING POOLS TO THE NOWAIT PATTERN AND LET THE PIN SHRINK TO ZERO
+  gate: 'Convert each module in config/untimed_join.yaml#debt to the nowait pattern (yield an executor from a context manager whose finally clause shuts down with wait=False, cancel_futures=True, as in
+    pipeline/stage2_extract.py#_thread_pool_nowait), deleting its line from `debt` in the same change so the pin shrinks. Acceptance is the reader: python3 scripts/check_untimed_join.py must print a SHRINKING
+    debt count on each pass and end at `population 0 module(s); 0 declared`, and the --selftest must still hold 10/10. Any module whose workers must be JOINED to collect results keeps its join but bounds
+    it with a deadline, and says so in its own comment rather than silently reverting the pattern - a bounded join is the only acceptable reason for this pin to keep an entry, and it must name the deadline.'
   state: open

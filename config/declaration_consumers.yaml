@@ -178,3 +178,10 @@ declarations:
     T-439: the DECLARATION of every module that can reach a non-loopback host, and the reader that joins it to the tree.
     Registered here because the pair is the whole claim - C3 at call time is enforced only while both halves move
     together, and a declaration whose consumer is withheld is exactly the BUG-562 state this registry exists to refuse.
+- declaration: config/untimed_join.yaml
+  consumers: [scripts/check_untimed_join.py]
+  decisions: [D-3518, BUG-1469]
+  why: >-
+    T-441: the pin of every model-calling thread pool whose `with` block still exits with an untimed join, and the reader
+    that refuses a NEW one. Registered as a pair because the pin is only a pin while the reader that enforces it moves
+    with it (BUG-562).

@@ -1,0 +1,44 @@
+# THE UNTIMED-JOIN PIN (T-441, BUG-1469) — every model-calling thread pool in this repository, and why it is still here.
+#
+# WHY THIS FILE EXISTS. `ThreadPoolExecutor.__exit__` calls `shutdown(wait=True)`, which is an UNTIMED JOIN. A worker
+# parked inside the 180 s wall-clock guard in pipeline/omlx_call.py therefore re-arms the wait the guard exists to end:
+# MEASURED 2026-11-14 (BUG-1469) the checkpoint sat at `idle=1110s`, the child read `STAT=Ss` at 0.0 % CPU, and the
+# engine burned 81.0 % CPU for a client that had died — falling to 0.8 % within seconds of the client dying, which is
+# the proof the work was for nobody.
+#
+# THE FIX EXISTS AT ONE CALL SITE. pipeline/stage2_extract.py#_thread_pool_nowait yields an executor and shuts it down
+# with wait=False, cancel_futures=True. It was applied by HAND where the incident happened, and by no check anywhere
+# else — D-3518's exact shape. This pin is the check's population, and it MAY ONLY SHRINK: `debt` names every module the
+# reader currently finds, and a NEW one is refused at the ladder rather than added here (a debt entry without a reason
+# is refused outright, because a pin nobody can audit is a comment).
+#
+# MEASURED 2026-11-15 by the reader itself, not by a hand scan (the hand scan said 14 and the reader says 12 modules /
+# 16 blocks — the reader's number is the one that counts, D-3518 clause 5: a number must come from the reader that
+# enforces the rule. The two disagreed because the predicate is "module text contains a DECLARED model marker", and the
+# markers below are the predicate's one home).
+#
+# HOW TO RETIRE AN ENTRY: convert the module to the nowait pattern, then DELETE its line here. The reader prints a NOTE
+# when the debt shrinks and never reds for it — a rail must not punish a repair (BUG-457/BUG-536).
+schema_version: 1
+owner: T-441
+bug: BUG-1469
+
+scan_roots: [pipeline/, scripts/, tools/]
+
+#: The markers that make a module a model-caller. Asked of module TEXT, so a marker added here widens the population
+#: and a marker removed narrows it — which is why it is declared and not inlined in the reader (C12).
+model_markers: [omlx_call, call_model, _post_with_wall_clock, omlx_generate]
+
+debt:
+  pipeline/ladder_ab.py: 'A/B ladder fan-out; each worker draws a completion, so a wedged worker parks the block exit (T-441)'
+  pipeline/omlx_parallel.py: 'the parallel engine driver itself — the site most likely to be parked by the very guard it calls (T-441)'
+  pipeline/repair_elaboration.py: 'elaboration repair fan-out over clusters; workers draw completions (T-441)'
+  pipeline/stage2_backfill_elaboration.py: 'backfill fan-out for elaboration gaps; workers draw completions (T-441)'
+  pipeline/stage2_relabel_extraction_type.py: 'two relabel fan-outs; workers draw completions (T-441)'
+  pipeline/stage2_singletons.py: 'singleton extraction fan-out; workers draw completions (T-441)'
+  scripts/adjudicate_reanchor_two_model.py: 'two-model adjudication fan-out; workers draw from both families (T-441)'
+  scripts/build_depth_vote_set.py: 'cloud voter fan-out (opt-in API); a hung request parks the block exit the same way (T-441)'
+  scripts/build_discipline_domain_vote.py: 'cloud voter fan-out (opt-in API); same shape (T-441)'
+  scripts/build_joint_vote_set.py: 'cloud voter fan-out (opt-in API); same shape (T-441)'
+  scripts/revote_queue_59.py: 're-vote fan-out over the 59-item queue (T-441)'
+  scripts/run_forensic_audit_parallel.py: 'parallel forensic audit fan-out; workers draw completions (T-441)'

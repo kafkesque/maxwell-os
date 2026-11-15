@@ -5751,3 +5751,57 @@ tasks:
   - T-419
   - T-221
   source: BUG-1492 / D-3509, 2026-11-15
+- id: T-421
+  priority: MUST
+  state: open
+  mover: pipeline
+  title: ONE PREFLIGHT ENTRY POINT - RUN EVERY COMMIT-BOUNDARY RAIL AGAINST THE INTENDED SET BEFORE THE WORK IS AUTHORED
+  why: 'D-3510: landing one session cost four correct refusals, each a rule learned only at the boundary and each paid for in rework - the same act written three times because the governed writer was reached
+    after the fact instead of before it. A criterion discovered at the boundary is a criterion the author has already violated, so the criteria belong in the specification, not in the delivery gate.'
+  evidence: 'MEASURED 2026-11-15: four successive correct refusals on one landing (R5, registry-receipt, registry-style, session-plan), one of which was 1,091 drifted lines in the decisions registry that
+    made its governed writer refuse every write.'
+  gate: '(1) One command runs every boundary rail and prints the whole verdict against the intended file set without requiring a staged index. (2) A governed artifact is refused at preflight when it is
+    not the post-image of its declared writer, so the hand-append route is caught before the work exists rather than after. (3) Each boundary rail''s refusal text names the authoring-time command that would
+    have caught it. (4) A PREVIEW IS NOT A RECEIPT: no rail is skipped at commit because preflight was green, proved by a control where a green preflight is followed by a red commit. Run: python3 scripts/pre_commit_gate.py
+    and bash scripts/install_git_hooks.sh --check'
+  related:
+  - D-3510
+  - T-419
+  - T-320
+  - BUG-1492
+  source: D-3510, 2026-11-15
+- id: T-422
+  priority: SHOULD
+  state: open
+  mover: owner
+  title: RUN ONE BOUNDED CALL-TIME OBSERVATION EXPERIMENT - SAFEAGENTS IN LOG-ONLY MODE, ADOPTION CRITERION FIXED BEFORE THE RUN
+  why: 'BUG-1495: every rail here judges an artifact, so C3 has been asserting that no corpus text leaves the box while enforcing only that none is committed off-box. Call-time is the one layer nothing
+    observes, and a proxy in the serving path is a new failure domain that must be measured before it is trusted.'
+  evidence: 'READ FROM SOURCE 2026-11-15: huggingface/safeagents is an Apache-2.0 local proxy that inspects tool calls before the harness sees them, about 10-20 ms per call; its block semantics replace
+    a call with a silent notice, which is why it may not gate a governed act without a decision.'
+  gate: '(1) The owner fixes the adoption criterion and the session count BEFORE the experiment runs, and both are committed first. (2) The proxy runs in log-only mode and blocks nothing. (3) The result
+    names the false-positive rate over a named population and whether it flagged any act the artifact rails provably could not see. (4) The owner rules adopt or close, and a closed experiment makes the
+    narrower C3 claim permanent. Run: python3 scripts/check_repo_integrity.py'
+  related:
+  - D-3511
+  - BUG-1495
+  - D-3509
+  source: D-3511, 2026-11-15
+- id: T-423
+  priority: MUST
+  state: open
+  mover: pipeline
+  title: PURGE THE 10 S4 RECORDS WHOSE S2 SOURCE T-409 WITHDREW, AND MAKE CONSERVATION BIDIRECTIONAL
+  why: 'BUG-1493: T-409 correctly removed 10 FBs from S2 whose only warrant was a gated passage, but S4 still holds all 10 stamped CLEAN, so promoting S4 to S5 and S6 would publish ten principles whose
+    evidence the gate refused. Conservation was proposed in one direction only, and a withdrawn source propagates to nothing unless something reads output back to input.'
+  evidence: 'MEASURED 2026-11-15 by joining the live checkpoints: S2 holds 8,207 distinct fb_id and S4 holds 6,591; S4 minus S2 is 10 and equals the T-409 rows_dropped set exactly; S2 minus S4 is 1,626
+    and none of those ids carries a route field, because no route was ever written at write time.'
+  gate: '(1) The 10 are removed from S4 through a receipted repair that names the T-409 withdrawal as its authority, never a bare delete. (2) The repaired S4 hash and id set are re-derived and recorded.
+    (3) The rail is BIDIRECTIONAL: an S4 id absent upstream is RED, and an S2 id absent downstream carries a written route. (4) A control withdraws one upstream id on a copy and is SEEN to red the rail.
+    Run: python3 scripts/check_repo_integrity.py and python3 scripts/task_register.py --check'
+  related:
+  - BUG-1493
+  - T-418
+  - D-3509
+  - T-414
+  source: BUG-1493, 2026-11-15

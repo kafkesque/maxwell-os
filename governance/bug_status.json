@@ -2,8 +2,8 @@
   "schema_version": "1.2",
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
-  "total_ids": 1335,
-  "open_n": 350,
+  "total_ids": 1337,
+  "open_n": 352,
   "closed_n": 983,
   "held_n": 2,
   "c15_threshold": 5,
@@ -3676,6 +3676,23 @@
         "pipeline/stage4_merge.py",
         "pipeline/stage6_commit.py",
         "stage6_commit.py"
+      ]
+    },
+    {
+      "id": "BUG-1493",
+      "title": "(HIGH, DISCOVERED 2026-11-15) \u2014 10 S4 RECORDS SURVIVE THE S2 SOURCE THAT T-409 WITHDREW, ALL STAMPED `CLEAN`; AND THE ROUTE FIELD WAS NEVER",
+      "events": 1,
+      "artifacts": [
+        "checkpoint.repair_T409_20261115_150202.json",
+        "pipeline/safe_delete.py"
+      ]
+    },
+    {
+      "id": "BUG-1495",
+      "title": "(MED, DISCOVERED 2026-11-15) \u2014 C3 SOVEREIGNTY HAS NO CALL-TIME INSTRUMENT: NOTHING OBSERVES WHAT THE AGENT *DID*, ONLY WHAT IT COMMITTED",
+      "events": 1,
+      "artifacts": [
+        "check_repo_integrity.py"
       ]
     }
   ],

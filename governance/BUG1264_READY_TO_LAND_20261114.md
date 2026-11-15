@@ -201,3 +201,26 @@ so they cost nothing at the boundary) and keep the two existing known-answer con
 - [ ] `config/task_register.yaml` T-111 is CLOSED by the same commit, with the closure receipt naming the six controls
 - [ ] `config/r5_review_gate.yaml#writer_census.remedy` stops naming T-221 (a task CLOSED 2026-11-02 for a DIFFERENT
       file) and names D-3469 for over-cap modules, keeping the split as the named alternative
+
+---
+
+## 5. HARDENING ADDED 2026-11-15 BY FORENSIC AUDIT — THREE CLAUSES THE DESIGN NEEDS BEFORE IT IS MINTED
+
+**Context: the boundary window this document waited for is OPEN.** Its checklist item 1 ("the lane has ended — BUG-1181: the deep reviewer is a model") is now satisfied: no S2 lane is running, and on 2026-11-15 the deep reviewer returned **15 verdicts in one sitting** (13 staged deep-tier files plus 2 after a fix), 13 APPROVE / 2 REJECT, on the local engine. So the remedy is executable, and these three clauses are what it needs.
+
+**CLAUSE A — THE ROUTE MAY NEVER REVIEW ITS OWN LOOSENING (anti-self-licensing).**
+This change edits `scripts/check_r5_verdicts.py` and `scripts/r5_review_gate.py`, i.e. **the instrument that judges commits.** If those two files are reviewed at **diff scope**, the gate would be asked to approve its own loosening from a ~55-line window, and the window would omit the whole policy it sits inside. Ruling: **the diff-scope route may never be used to review a change to the review gate, to the writer census (`config/r5_review_gate.yaml`), to any file that defines or reads the cap, or to this document's own clauses.** Those must be reviewed **WHOLE-FILE** (both files are in-cap: measured 2026-11-15 at 44,120 and 60,543 chars). This is the one clause without which the change cannot be safely landed at all.
+
+**CLAUSE B — STATE THE WEAKENING AS A NON-CLAIM, IN THE RECORD.**
+A whole-file reading is the only instrument that can notice a change that is bad *in context* — a deleted function whose callers remain, a semantic change whose meaning lives outside the `-U3` window. For an in-cap file that reading survives. **For an over-cap file it does not exist, so a diff-scoped APPROVE is a strictly weaker reading of the same file.** The record must say so in as many words, and must say why it is nevertheless accepted: **because the alternative is that the file cannot be edited at all** (measured 2026-11-15: `git diff --cached` refuses it at every scope, forever). A weaker reading chosen knowingly is a decision; the same reading chosen silently is drift.
+
+**CLAUSE C — AFTER A DIFF-SCOPED VERDICT, COMMIT; DO NOT RE-STAGE.**
+The identity is `sha256_16(git diff --cached …)`, so **any `git add` between the review and the commit changes the digest and invalidates the verdict** — correctly, but expensively. MEASURED 2026-11-15 on the commit this remedy is meant to unblock: a `git add -A` run *after* the reviews re-staged a file and turned a green rail red. The refusal text must therefore name the rule in one line: *"a diff-scoped verdict is about the INDEX that was reviewed — after it, run `git commit`, never `git add`."* No helper, no wrapper, no new rail: a sentence in the refusal, and the digest check already enforces it.
+
+**AND ONE MEASUREMENT THAT ANCHORS THE UNANCHORED THRESHOLD.** Section 4 left `diff_cap_chars: 60000` to be "anchored on the first measured failure". It can be anchored NOW, from the other direction: the whole-file cap of 100,000 is itself anchored on `stage6_commit.py` returning a real verdict at 98,664 chars, so **the largest prompt known to return a verdict is ~98,664 chars and 60,000 sits 39 % below it.** The pending `pipeline/stage4_merge.py` diff — the change this remedy exists to land — is **4,529 chars**, i.e. **34× smaller than the file it belongs to** (155,689) and 13× inside the diff cap. `60000` is therefore conservative on measured ground, not a chosen number; the first UNPARSED/truncated diff draw still sets it downward (D-2956/C16).
+
+---
+
+## 6. WHAT THE AUDIT CHANGED ABOUT THE ORDER OF WORK
+
+`pipeline/stage4_merge.py` is **declared shrink-only debt** in `config/r5_review_gate.yaml#writer_census` and its worktree copy is **+2,723 bytes** above its HEAD size of 152,966, because the uncommitted 37 lines are the `--only-fb-ids` scoped-append path that **T-418 depends on**. So landing it under this remedy would commit a **growth on a shrink-only file**. That conflict must be resolved explicitly before the landing, not discovered during it — either the growth is declared a licensed feature (T-418's prerequisite) or it is offset. It is named here so the boundary window spends its time executing rather than negotiating a rule nobody wrote down.

@@ -8,19 +8,20 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1605 decisions (census stamp 737a23e23f900def, 2026-11-15) · 1335 bugs (350 open / 983 closed / 2 held; highest OPEN = BUG-1492) · 110 open tasks (MUST 33 / SHOULD 70 / WORTH 7; OWNER-moved 1, pipeline-moved 109; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1607 decisions (census stamp e387c065b4c4d9b4, 2026-11-15) · 1337 bugs (352 open / 983 closed / 2 held; highest OPEN = BUG-1495) · 113 open tasks (MUST 35 / SHOULD 71 / WORTH 7; OWNER-moved 2, pipeline-moved 111; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1605 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 868 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 25 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1605, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1607 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 870 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 25 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1607, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 350 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 95 · 🟨 MED 190 · 🟩 LOW 50 · UNLABELLED 0 (BUG-757) of 350 open.
+> Open BUGS by severity (population = the census's 352 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 96 · 🟨 MED 191 · 🟩 LOW 50 · UNLABELLED 0 (BUG-757) of 352 open.
 >
-> **OWNER LANE (1) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
+> **OWNER LANE (2) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
 > | id | pri | what YOU decide | the gate |
 > |---|---|---|---|
 > | T-417 | 🔴 MUST | RUN LANE-A AS DECLARED WAVES - 237 repo-text bugs, 15 at a time, each wave closed only by a rail run the condu | (1) A wave is 15 rows or fewer, declared before it starts, and every r |
+> | T-422 | 🟠 SHOULD | RUN ONE BOUNDED CALL-TIME OBSERVATION EXPERIMENT - SAFEAGENTS IN LOG-ONLY MODE, ADOPTION CRITERION FIXED BEFOR | (1) The owner fixes the adoption criterion and the session count BEFOR |
 >
-> **PIPELINE LANE (109) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
+> **PIPELINE LANE (111) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
 >
 > | id | pri | state | task | evidence |
 > |---|---|---|---|---|
@@ -37,7 +38,7 @@
 > | T-375 | 🔴 MUST | 🔴 open | THE CORPUS PASS, SIZED IN BYTES - 1,096 distinct library works are converted by nothing on this host, and the  | MEASURED 2026-11-11 by the FIRST live run of scripts/measure_corpus_identity.py: library 1 |
 > | T-376 | 🔴 MUST | 🔴 open | STOP THE BLEED AT THE WRITER - the write_guard must not copy a pre-state whose bytes git already holds, becaus | MEASURED 2026-11-11, by the rotation's own receipts: `governance/evidence/reclaim_audit_20 |
 >
-> _the face is a VIEW: 12 of 109 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 111 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 >
 > **STANDING RULES — in effect, never close (1):**
 >
@@ -46311,6 +46312,43 @@ Run today: `--census` → `ok writer census: 1 over-cap declared writer(s), all 
 **FIX (ordered, not built).** (1) Make the census population equal the claim population: every tracked deep-tier `.py` (777), with the debt list unchanged at 1. (2) Read **max(tracked, worktree)** so shrink-only growth is caught at the boundary. (3) Run `--census` in the pre-commit hook beside `--staged`, so the population reading is not a mode someone must remember (T-419). (4) Shed the 687 chars from `stage6_commit.py` by the cohesive-extraction method proved today on `pipeline/stage2_extract.py` → `pipeline/stage2_evidence_eligibility.py` (T-420). **No cap is raised** (D-3469 ruling 3).
 
 **GATE TO CLOSE:** the census population is every tracked deep-tier module; its green verdict is accompanied by a count of the population it read; a shrink-only file that grew in the worktree is RED; and `stage6_commit.py` is back under the cap so the only over-cap module is declared debt.
+
+---
+
+
+## BUG-1493 (HIGH, DISCOVERED 2026-11-15) — 10 S4 RECORDS SURVIVE THE S2 SOURCE THAT T-409 WITHDREW, ALL STAMPED `CLEAN`; AND THE ROUTE FIELD WAS NEVER WRITTEN, SO THE 1,626 ABSENT IDS ARE NOT RECOVERABLE AFTER THE FACT
+
+**MEASURED 2026-11-15** by joining the live S2 and S4 checkpoints of `rechunk-v4-20260929`:
+
+| | count |
+|---|---|
+| S2 distinct `fb_id` | **8,207** |
+| S4 distinct `fb_id` | **6,591** |
+| S2 − S4 (absent downstream) | **1,626** |
+| S4 − S2 (**present downstream, absent upstream**) | **10** |
+| intersection | 6,581 |
+
+**THE 10 ARE EXACTLY THE T-409 WITHDRAWALS — set equality, not similarity.** `checkpoint.repair_T409_20261115_150202.json#rows_dropped` lists 10 `fb_id`s; the S4-only set is those 10, and the two sets compare equal. So the propagation is broken in one direction only: T-409 correctly removed 10 FBs whose only warrant was a passage the gate disqualified, and **S4 still holds all 10, stamped `classification_status: CLEAN`**. `Modernist Aesthetic Integration`, `Isotopy in Linguistic Structure`, `Aristotelian Natural Kind Classification`, `Binary Instruction Cipher`, and six others. **Promoting S4→S5→S6 as things stand would publish ten principles whose evidence the gate refused**, certified CLEAN by a field that has no route back to the gate's verdict.
+
+**WHY NOTHING CAUGHT IT.** Two independent reasons, both structural:
+1. **No instrument reads the DOWNSTREAM direction.** S4's own resume logic asks "which S2 ids are missing here?" (the 1,626). Nothing asks the reverse — "which ids do I hold that upstream no longer has?" **Conservation was proposed in ONE direction** (input → output routes). Today's measurement proves it must be **BIDIRECTIONAL**: a withdrawn source propagates to nothing unless something reads output → input.
+2. **The route was never recorded, so it cannot be reconstructed.** An S4 record carries `classification_status` and nothing else route-bearing — no `duplicate_of`, no fold pointer, no gate reason. So the 1,626 absent ids are **not routable post hoc**: whether each was folded, gate-rejected or never attempted was destroyed at write time. This is BUG-1491's thesis, now proved rather than suspected. **A route that is not written at write time does not exist later**, and D-3465 makes the alternative — re-deriving it by re-running — a no-op the moment the prompt is unchanged.
+
+**FIX (ordered, not built).** (1) **PURGE the 10** from S4 through the same receipted repair shape T-414 used, and let the receipt name the T-409 withdrawal as its authority; never a bare delete (R-D410; `pipeline/safe_delete.py`). (2) Give S4 a **declared scoped-append/replace mode** so a 10-record correction does not become a 77 MB rewrite refused by the shrink guard (BUG-1491). (3) **Write the route at write time** — every input `fb_id` leaves S4 carrying exactly one of `present | folded_into:<id> | gated:<reason> | never_attempted`, plus **the reverse index** so a later withdrawal can find its downstream rows. (4) A rail: an S4 checkpoint holding an id upstream does not must be RED, and every absent id must carry a written route. **Both directions, or the rail is half a rail.**
+
+**GATE TO CLOSE:** S4 − S2 is empty; every S2 − S4 id carries a written route; the counts sum to the S2 distinct total; and a deliberately withdrawn upstream id is SEEN to red the rail.
+
+---
+
+## BUG-1495 (MED, DISCOVERED 2026-11-15) — C3 SOVEREIGNTY HAS NO CALL-TIME INSTRUMENT: NOTHING OBSERVES WHAT THE AGENT *DID*, ONLY WHAT IT COMMITTED
+
+**MEASURED BY ABSENCE, 2026-11-15.** The sovereignty guarantee (C3) is enforced at two points, both of them **artifact-time**: `check_repo_integrity.py` proves the git dir lies outside every declared sync root (so history cannot leak by sync), and the R5 rail proves a commit carries a reviewer's verdict. **Neither observes a tool call.** An agent that pipes corpus text to a network host, reads a credential file, or runs `unshare` leaves no artifact for any rail in this repo to read; the only record is the harness transcript, which nothing scans. The free-tier instruments (`free_delegate_gate`, `task_class_routing`) are **policies about who may be asked**, not **sensors on what was done**.
+
+So the honest statement of the current guarantee is: *"no corpus text is committed off-box"* — **not** *"no corpus text leaves the box"*. Those are different claims and the register has been asserting the second.
+
+**FIX (ordered, not built).** (1) State the narrower claim where C3 is asserted, and name the gap (D-3509: a claim must not exceed its population). (2) One bounded **observation** experiment with a call-time proxy in `--log-only` mode (Hugging Face `safeagents`, Apache-2.0, local, no egress of its own), measured over a declared number of sessions, with the adoption criterion fixed BEFORE the run: adopt only if it flags something the artifact rails provably could not see, at a false-positive rate the owner accepts. (3) Never wire it as a gate on the serving path without a decision: a block that silently replaces a tool call with a notice is a C16 violation unless the act fails closed.
+
+**GATE TO CLOSE:** either the log-only experiment reports its finding rate over a named population and the owner rules, or the experiment is closed as a no-op and the narrower C3 claim is made permanent.
 
 ---
 

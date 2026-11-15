@@ -13,19 +13,20 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1605 decisions (census stamp 737a23e23f900def, 2026-11-15) · 1335 bugs (350 open / 983 closed / 2 held; highest OPEN = BUG-1492) · 110 open tasks (MUST 33 / SHOULD 70 / WORTH 7; OWNER-moved 1, pipeline-moved 109; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1607 decisions (census stamp e387c065b4c4d9b4, 2026-11-15) · 1337 bugs (352 open / 983 closed / 2 held; highest OPEN = BUG-1495) · 113 open tasks (MUST 35 / SHOULD 71 / WORTH 7; OWNER-moved 2, pipeline-moved 111; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1605 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 868 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 25 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1605, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1607 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 870 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 25 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1607, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 350 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 95 · 🟨 MED 190 · 🟩 LOW 50 · UNLABELLED 0 (BUG-757) of 350 open.
+> Open BUGS by severity (population = the census's 352 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 96 · 🟨 MED 191 · 🟩 LOW 50 · UNLABELLED 0 (BUG-757) of 352 open.
 >
-> **OWNER LANE (1) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
+> **OWNER LANE (2) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
 > | id | pri | what YOU decide | the gate |
 > |---|---|---|---|
 > | T-417 | 🔴 MUST | RUN LANE-A AS DECLARED WAVES - 237 repo-text bugs, 15 at a time, each wave closed only by a rail run the condu | (1) A wave is 15 rows or fewer, declared before it starts, and every r |
+> | T-422 | 🟠 SHOULD | RUN ONE BOUNDED CALL-TIME OBSERVATION EXPERIMENT - SAFEAGENTS IN LOG-ONLY MODE, ADOPTION CRITERION FIXED BEFOR | (1) The owner fixes the adoption criterion and the session count BEFOR |
 >
-> **PIPELINE LANE (109) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
+> **PIPELINE LANE (111) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
 >
 > | id | pri | state | task | evidence |
 > |---|---|---|---|---|
@@ -42,7 +43,7 @@
 > | T-375 | 🔴 MUST | 🔴 open | THE CORPUS PASS, SIZED IN BYTES - 1,096 distinct library works are converted by nothing on this host, and the  | MEASURED 2026-11-11 by the FIRST live run of scripts/measure_corpus_identity.py: library 1 |
 > | T-376 | 🔴 MUST | 🔴 open | STOP THE BLEED AT THE WRITER - the write_guard must not copy a pre-state whose bytes git already holds, becaus | MEASURED 2026-11-11, by the rotation's own receipts: `governance/evidence/reclaim_audit_20 |
 >
-> _the face is a VIEW: 12 of 109 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 111 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 >
 > **STANDING RULES — in effect, never close (1):**
 >
@@ -14568,3 +14569,45 @@ The 259 corrupt chunks come from **25 distinct books**, but the book-level censu
 **What this does NOT license.** Not a demand for exhaustive re-measurement — a bounded sample is legitimate when it is **named**, drawn from the population, and the claim is scoped to it. The sin is the **unnamed** set, not the small one. Nor does it license raising a cap or widening a gate: the remedy for a narrow population is a **wider reading**; the remedy for a file past a cap stays the split (T-221) or the diff scope (D-3469), never a bigger number.
 
 **Tasks minted:** T-419 (census population = claim population, read the tree, run at the boundary), T-420 (`stage6_commit.py` back under the cap by cohesive extraction).
+### D-3510 (2026-11-15) — MOVE ACCEPTANCE CRITERIA FROM THE COMMIT BOUNDARY INTO THE AUTHORING STEP, THROUGH ONE PREFLIGHT ENTRY POINT
+
+**The observation, adopted on owner word 2026-11-15.** Landing one session's work cost **four successive refusals — and every one of them was correct**:
+
+| Rail | What it refused |
+|---|---|
+| R5 commit rail | 13 staged deep-tier files with no reviewer verdict; 2 OVERSIZED and un-reviewable at any scope |
+| registry-receipt | `config/decisions.yaml` hand-appended, so not the post-image of any governed write |
+| registry-style | both registries off their declared canonical rendering — **1,091 drifted lines** |
+| session plan | `MISSION.md` outside `may_touch` |
+
+**None was a wrong verdict. Each was a rule learned only at the boundary, after the work existed.** And the real cost was not the refusal — it was the **rework**: the decision record was written by hand, then rewritten through the mint with a narrative; its task was written by hand, then rewritten through `scripts/task_register.py`. **The same act, three times.**
+
+**The ruling.** Acceptance criteria are part of the **specification**, not a surprise at delivery:
+
+1. every rail that can refuse a commit must be runnable **at any time against the intended set**, not only against a staged index;
+2. **one entry point** runs them and prints the whole verdict **before authoring begins**;
+3. a governed artifact is authored **through its declared writer from the first keystroke** (`--mint`, `task_register.py --add`) — never appended by hand and repaired afterwards, because the repair *is* the second and third write of one act;
+4. every boundary rail's refusal text **names the authoring-time command** that would have caught it.
+
+**What this does not license.** It weakens no rail, turns no boundary check into a warning, and permits no commit to skip a rail because a preview was green. **A preview is not a receipt** — green preflight buys speed, never permission.
+
+**Implementation note, measured so the task is not overbuilt:** four of the five boundary rails already run against the worktree when handed no `--staged` flag. The missing piece is **one entry point** plus a worktree mode for the one that requires an index. That is **T-421**, and it **subsumes the tree-reading half of T-419** rather than duplicating it.
+### D-3511 (2026-11-15) — SAFEAGENTS AND ATIF-SCAN ADD THE ONE LAYER MAXWELL OS DOES NOT HAVE, AND THEIR TWO AXIOMS ARE BETTER SAID THAN OURS — BUT NOTHING IS WIRED AS A GATE
+
+**Read from source 2026-11-15, not inferred.**
+
+- **`huggingface/safeagents`** (Apache-2.0, Python, pushed 2026-11-15): a **local** proxy between an agent and its model server that inspects every tool call **before the harness sees it** — request-only checks (an undeclared tool; an argument naming a host that appears nowhere in the conversation), then `atif-scan` detectors, then an optional decision model.
+- **`huggingface/atif-scan`** (MIT, Python): offline, standard-library detectors and rules over ATIF agent trajectories — benchmark awareness, reward hacking, identity probes, cost/token integrity — with allowances, plugins, and a label store that **measures the checks themselves**. Stated cost: ~10–20 ms per call on an M-series Mac.
+
+**Two axioms worth importing verbatim, because both are sharper than this register's own phrasing:**
+
+1. **The judge never sees the generator's reasoning or its tool results** — only what the user wrote, the pending call and the findings — *"since an agent that wants a call to run would argue its case there."* That is **R5's** generator-is-not-verifier separation stated as an **attack** rather than a hygiene rule.
+2. **"Findings are review candidates, not verdicts. A severity is a review priority, not a probability of cheating. Unknown evidence is never treated as a clean result."** That is **D-3504** ('a delegate's output is EVIDENCE never a VERDICT') and **C16**'s fail-closed, in one sentence.
+
+**What is actually missing here — measured by absence (BUG-1495).** Every rail in this repo judges an **artifact**: a file, a registry, a store. **None observes a tool call.** So C3 has been asserting *"no corpus text leaves the box"* while enforcing only *"no corpus text is COMMITTED off-box."* Those are different claims, and the register has been making the second while stating the first. `safeagents` is the only instrument seen that closes that layer — and it is local, so it does not itself break C3.
+
+**Why not adopt it as a gate.** A proxy inserted between the harness and a local engine is a **new failure domain in the one place C23 cannot tolerate one**, and its block semantics replace a tool call with a **silent text notice** — a C16 violation the moment a governed act depends on the call having happened.
+
+**Ruling.** Reference both repositories; adopt the two axioms as soon as a decision cites them; authorise **one bounded experiment (T-422)** — log-only, a declared session count, and **the adoption criterion fixed before the run**, with a declared end date. **`atif-scan` is reference only for now**: its population is benchmark trajectories, and Maxwell OS is not running benchmark evaluations on its critical path — adopting it would create a second register measuring a population this repo does not yet produce.
+
+**Do not overbuild:** no plugin packs, no label store, no judge model on our side until the log-only numbers exist.

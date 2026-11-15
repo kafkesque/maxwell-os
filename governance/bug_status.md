@@ -2,7 +2,7 @@
 
 Re-derive with `python3 scripts/bug_status.py` (source: `governance/buglog.md`).
 
-**350 open** / 983 closed / 2 held of 1335 ids.
+**352 open** / 983 closed / 2 held of 1337 ids.
 C15 append-to-handoffs required: **True** (threshold 5).
 
 **DIVERGENT 0** open id(s) whose OWN last paragraph claims a
@@ -361,6 +361,8 @@ closure that no header event records (BUG-481). They stay counted OPEN - the hea
 | BUG-1489 | (HIGH — AUDIT INTEGRITY, DISCOVERED 2026-11-15) — A HAND-WRITTEN FIELD LIST REPORTED "0 FBs CARRY U+FFFD" WHEN THE TRUE NUMBER IS 5: THE | 1 |
 | BUG-1491 | (HIGH, DISCOVERED 2026-11-15) — THE COMPLETE BASELINE'S S4 CHECKPOINT COVERS 6,591 OF S2's 8,207 DISTINCT fb_ids, SO A SCOPED S4 WRITE IS | 1 |
 | BUG-1492 | (HIGH, DISCOVERED 2026-11-15) — THE WRITER CENSUS AND THE COMMIT RAIL MEASURE DIFFERENT POPULATIONS, SO `pipeline/stage6_commit.py` IS 687 | 1 |
+| BUG-1493 | (HIGH, DISCOVERED 2026-11-15) — 10 S4 RECORDS SURVIVE THE S2 SOURCE THAT T-409 WITHDREW, ALL STAMPED `CLEAN`; AND THE ROUTE FIELD WAS NEVER | 1 |
+| BUG-1495 | (MED, DISCOVERED 2026-11-15) — C3 SOVEREIGNTY HAS NO CALL-TIME INSTRUMENT: NOTHING OBSERVES WHAT THE AGENT *DID*, ONLY WHAT IT COMMITTED | 1 |
 
 **HELD 2** id(s) the owner has DECIDED not to work now. They are
 not repaired and not hidden: they leave `open` so the burndown means what it says, and they

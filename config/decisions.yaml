@@ -39802,3 +39802,77 @@ decisions:
     AS D-3508 and as BUG-1489: the count was taken over a set the claim was not about. WHAT THIS DOES NOT LICENSE. It is not a demand for exhaustive re-measurement - a bounded sample is legitimate provided
     the sample is NAMED, is drawn from the population, and the claim is scoped to it. The sin is the unnamed set, not the small one. Nor does it license raising a cap or widening a gate: the remedy for
     a narrow population is a wider READING, and the remedy for a file past a cap stays the split (T-221) or the diff scope (D-3469), never a bigger number.'
+- id: D-3510
+  date: '2026-11-15'
+  state: ACTIVE
+  category: WORK METHOD - MOVE ACCEPTANCE CRITERIA FROM THE COMMIT BOUNDARY INTO THE AUTHORING STEP, THROUGH ONE PREFLIGHT ENTRY POINT
+  title: Every rail that can refuse a commit must be runnable BEFORE the work is authored, against the intended file set, through one command - because a criterion discovered at the boundary is a criterion
+    the author has already violated
+  bugs:
+  - BUG-1492
+  tasks:
+  - T-421
+  - T-419
+  related:
+  - D-3509
+  - D-3469
+  - BUG-796
+  - BUG-1199
+  - T-111
+  does_not_supersede:
+  - D-3509
+  files:
+  - governance/buglog.md
+  - config/task_register.yaml
+  decision: 'THE OBSERVATION, ADOPTED ON OWNER WORD 2026-11-15. MEASURED the same day: landing one session''s work cost FOUR successive refusals from rails that were all CORRECT - R5 (13 files with no reviewer
+    verdict), the registry-receipt rail (config/decisions.yaml hand-appended), the registry-style rail (both registries off their declared canonical rendering: 1,091 drifted lines in decisions.yaml), and
+    the session-plan rail (MISSION.md outside may_touch). Not one of those was a wrong verdict. Each was a rule the author learned only at the boundary, after the work existed. The cost is not the refusal,
+    it is the REWORK: the decision record was written by hand, then rewritten through the mint with a narrative, then its task was written by hand, then rewritten through scripts/task_register.py - THE
+    SAME ACT THREE TIMES. THE RULING: the acceptance criteria are part of the specification, not a surprise at delivery, so (1) every rail that can refuse a commit must be runnable at any time against the
+    INTENDED set, not only against a staged index; (2) there is ONE entry point that runs them and prints the whole verdict before authoring begins; (3) a governed artifact is authored THROUGH its declared
+    writer from the first keystroke (recompute_decision_summary.py --mint, scripts/task_register.py --add) - never appended by hand and repaired afterwards, because the repair is the second and third write
+    of one act; (4) the refusal text of every boundary rail names the authoring-time command that would have caught it, so the rule is learned at the moment it is cheapest. WHAT THIS DOES NOT LICENSE: it
+    does not weaken any rail, does not turn a boundary check into a warning, and does not permit a commit to skip a rail because a preview was green. A PREVIEW IS NOT A RECEIPT - green preflight buys speed,
+    never permission. IMPLEMENTATION NOTE (measured, so the task is not overbuilt): of the five boundary rails, four already run against the worktree when handed no --staged flag; the missing piece is a
+    single entry point and a worktree mode for the one that requires an index. That is T-421, and it SUBSUMES the tree-reading half of T-419 rather than duplicating it. THE BUG THIS SERVES IS BUG-1492:
+    the boundary is exactly where its blindspot lived, and moving the reading to authoring time is the same fix applied to the WORK METHOD rather than to the census. It does not supersede D-3509 - the population
+    rule and the preflight rule are two limbs, not two owners of one bug.'
+- id: D-3511
+  date: '2026-11-15'
+  state: ACTIVE
+  category: REFERENCE, NOT ADOPTION - SAFEAGENTS AND ATIF-SCAN ADD THE ONE LAYER MAXWELL OS DOES NOT HAVE (CALL-TIME), AND THEIR TWO AXIOMS ARE BETTER SAID THAN OURS; ONE BOUNDED LOG-ONLY EXPERIMENT IS
+    AUTHORISED
+  title: Call-time observation is the missing layer, but a proxy in the serving path is a new failure domain - so adopt the two axioms now, run one measured log-only experiment, and wire nothing as a gate
+    without a decision
+  bugs:
+  - BUG-1495
+  tasks:
+  - T-422
+  related:
+  - D-3504
+  - D-3509
+  - D-3273
+  - BUG-492
+  - R5
+  - C3
+  - C16
+  - C23
+  files:
+  - governance/buglog.md
+  - config/task_register.yaml
+  decision: 'WHAT THEY ARE, READ FROM SOURCE 2026-11-15, NOT INFERRED. huggingface/safeagents (Apache-2.0, Python, pushed 2026-11-15): a LOCAL proxy between an agent and its model server that inspects every
+    tool call before the harness sees it, in three stages - request-only checks (an undeclared tool, or an argument naming a host that appears nowhere in the conversation), then atif-scan detectors, then
+    an optional decision model. huggingface/atif-scan (MIT, Python): offline, standard-library detectors and rules over ATIF agent trajectories - benchmark awareness, reward hacking, identity probes, integrity
+    checks on cost and token accounting - with allowances, plugins, and a label store that MEASURES the checks themselves. Stated cost: about 10-20 ms per call on an M-series Mac. TWO AXIOMS WORTH IMPORTING
+    VERBATIM, because both are sharper than this register''s own phrasing and both are independently arrived at: (1) THE JUDGE NEVER SEES THE GENERATOR''S REASONING OR ITS TOOL RESULTS, only what the user
+    wrote, the pending call and the findings - ''since an agent that wants a call to run would argue its case there''. That is R5''s generator-is-not-verifier separation stated as an ATTACK rather than
+    as a hygiene rule, and it should be quoted wherever R5 is justified. (2) ''FINDINGS ARE REVIEW CANDIDATES, NOT VERDICTS. A severity is a review priority, not a probability of cheating. Unknown evidence
+    is never treated as a clean result.'' That is D-3504''s delegate doctrine (''a delegate''s output is EVIDENCE never a VERDICT'') and C16''s fail-closed, in one sentence. WHAT IS ACTUALLY MISSING HERE,
+    MEASURED BY ABSENCE (BUG-1495): every rail in this repo judges an ARTIFACT - a file, a registry, a store. None observes a tool call, so C3 has been asserting ''no corpus text leaves the box'' while
+    enforcing only ''no corpus text is COMMITTED off-box''. safeagents is the only instrument seen that closes that layer, and it is local, so it does not itself break C3. WHY NOT ADOPT IT AS A GATE: a
+    proxy inserted into the serving path between the harness and a local engine is a NEW FAILURE DOMAIN in the one place C23 cannot tolerate one, and its block semantics replace a tool call with a silent
+    text notice - which is a C16 violation the moment a governed act depends on the call having happened. RULING: reference both repositories; adopt the two axioms above into the vocabulary as soon as a
+    decision is cited for them; authorise ONE experiment (T-422) - safeagents in --log-only mode over a declared number of sessions, with the adoption criterion fixed BEFORE the run (adopt only if it flags
+    something the artifact rails provably could not see, at a false-positive rate the owner accepts) and a declared end date. atif-scan is REFERENCE ONLY for now: its population is benchmark trajectories
+    and Maxwell OS is not running benchmark evaluations on its critical path, so adopting it would be a second register measuring a population this repo does not yet produce. DO NOT OVERBUILD: no plugin
+    packs, no label store, no judge model on our side until the log-only numbers exist.'

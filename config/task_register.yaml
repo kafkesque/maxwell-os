@@ -6336,3 +6336,35 @@ tasks:
     debt, C12). Acceptance is the rail printing a population first and exiting 1 on an undeclared branch; python3 scripts/check_task_decidability.py --selftest must still hold, and the rail must be seen
     to refuse a fixture rail that returns [] on a failed read.'
   state: open
+- id: T-447
+  priority: MUST
+  mover: pipeline
+  state: open
+  source: BUG-1510 (the whole-set reading costs 1,298.6 s and nothing schedules it) + BUG-1508 (a receipt in temp/ is removable with rm) + D-3521 (a refusal must ship with the route that satisfies it)
+  title: TIER THE LADDER AND SCHEDULE THE WHOLE-SET READING, SO THE HONEST VERDICT IS CHEAP ENOUGH TO TAKE EVERY SESSION AND ITS RECEIPT LIVES WHERE A DIFF CAN REVIEW IT
+  why: 'Every session runs `just health`, which executes 13 of the ladder''s 250 command lines and stops at the first red. The remedy the ladder itself declares (run_ladder --full health-full) is a 1,298.6
+    s act that nothing schedules, and its receipt is a gitignored temp/ file, so the tree''s honest state has been unknowable - and its first whole-set reading found 22 red rails where 4 were known. The
+    cost is CONCENTRATED rather than diffuse: three rails are 580.6 s of the 1,298.6 s, so the ladder can be split into a fast tier that is affordable every session and a slow tier that carries a declared
+    freshness budget, without any rail becoming unread.'
+  evidence: 'MEASURED 2026-11-15 20:27:47Z -> 20:49:26Z at HEAD d8e984f6, worktree clean: 250 ladder command lines, 22 fault(s), worst rc 1, elapsed 1298.6 s. check_tests.py 276.1 s + check_rail_mutations.py
+    249.2 s + check_boundary_rehearsal.py 55.3 s = 580.6 s. temp/ladder_receipt.json is gitignored (.gitignore:38) and its previous state was a scan that BEGAN at 2026-11-15T20:27:47Z and never recorded
+    a finish. The numbers live here and not in `why` because a register owns a count once (BUG-588/D-2692).'
+  gate: 'A reader states, per rail, its TIER and the age of its last receipt, and refuses GREEN for any rail whose receipt is older than its declared budget; the interactive tier completes inside a declared
+    wall-clock budget; and the whole-set receipt is a TRACKED file, so deleting temp/ cannot buy a verdict. This instrument is declared and MISSING: no script reads a tier or a per-rail age today, which
+    is why this row is declared instrument_missing rather than given a command it does not have.'
+  no_command_reason: instrument_missing
+- id: T-448
+  priority: MUST
+  mover: pipeline
+  state: open
+  source: BUG-1510 (18 red rails found past the prefix; five triaged by hand, every one a different invariant)
+  title: TRIAGE AND PAY THE 18 RED RAILS THE FIRST WHOLE-SET READING FOUND, EACH AS THE INVARIANT IT ACTUALLY BREAKS
+  why: 'The first whole-set reading found 22 red rails where four were known. Five of the eighteen were read the same hour and every one is a DIFFERENT invariant: an undeclared sqlite store, a seat face
+    claiming an engine version the derivation contradicts, a lint ceiling exceeded by nine, a buglog heading the coverage rail cannot parse, and a tool that fails only when invoked as the ladder invokes
+    it. Triaging the remaining thirteen as thirteen bug rows before anybody has read them is the same slop in the other direction, so they are carried here as ONE row until each is read.'
+  evidence: 'MEASURED 2026-11-15: check_store_authority - pipeline/segment_embeddings.sqlite exists and is declared NOWHERE (an undeclared store is an undeclared authority); check_seat_claim - the face
+    reads engine 0.7.3 while the derivation reads 0.8.0rc1, and 11+ role cells read a status/value/n_readings in the face and None FROM THE RECEIPTS; lint_gate - certified lint 71 EXCEEDS ceiling 62 by
+    9; check_buglog_coverage - 1 heading names a bug but does not parse (line 45570); delegate_journal - rc 1 under the ladder''s own invocation and rc 0 by hand. Reproduce the whole population with `python3
+    scripts/run_ladder.py --collect health`.'
+  gate: '`python3 scripts/run_ladder.py --collect health` - the command that produced the 22 faults. The row closes when every one of the 22 is either paid or DECLARED with a reason in the place its invariant
+    lives, and the reading names which of the two each one got.'

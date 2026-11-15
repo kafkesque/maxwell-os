@@ -2,8 +2,8 @@
   "schema_version": "1.2",
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
-  "total_ids": 1351,
-  "open_n": 356,
+  "total_ids": 1352,
+  "open_n": 357,
   "closed_n": 993,
   "held_n": 2,
   "c15_threshold": 5,
@@ -3742,6 +3742,23 @@
         "scripts/check_r5_verdicts.py",
         "scripts/check_task_decidability.py",
         "temp/decidability_last.json"
+      ]
+    },
+    {
+      "id": "BUG-1510",
+      "title": "(HIGH, OPEN 2026-11-15) \u2014 THE DECLARED REMEDY FOR THE PREFIX WAS NEVER RUN: 1,298.6 s IS THE REASON, AND ITS FIRST USE FOUND 22 RED RAILS",
+      "events": 1,
+      "artifacts": [
+        "check_boundary_rehearsal.py",
+        "check_buglog_coverage.py",
+        "check_rail_mutations.py",
+        "check_seat_claim.py",
+        "check_store_authority.py",
+        "check_tests.py",
+        "delegate_journal.py",
+        "lint_gate.py",
+        "run_ladder.py",
+        "temp/ladder_receipt.json"
       ]
     }
   ],

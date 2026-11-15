@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1619 decisions (census stamp 481ed0169abf8f9d, 2026-11-15) · 1351 bugs (356 open / 993 closed / 2 held; highest OPEN = BUG-1508) · 124 open tasks (MUST 40 / SHOULD 78 / WORTH 6; OWNER-moved 1, pipeline-moved 123; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1619 decisions (census stamp 481ed0169abf8f9d, 2026-11-15) · 1352 bugs (357 open / 993 closed / 2 held; highest OPEN = BUG-1510) · 126 open tasks (MUST 42 / SHOULD 78 / WORTH 6; OWNER-moved 1, pipeline-moved 125; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1619 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 882 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 25 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1619, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 356 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 98 · 🟨 MED 193 · 🟩 LOW 50 · UNLABELLED 0 (BUG-757) of 356 open.
+> Open BUGS by severity (population = the census's 357 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 99 · 🟨 MED 193 · 🟩 LOW 50 · UNLABELLED 0 (BUG-757) of 357 open.
 >
 > **OWNER LANE (1) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -20,7 +20,7 @@
 > |---|---|---|---|
 > | T-417 | 🔴 MUST | RUN LANE-A AS DECLARED WAVES - 237 repo-text bugs, 15 at a time, each wave closed only by a rail run the condu | (1) A wave is 15 rows or fewer, declared before it starts, and every r |
 >
-> **PIPELINE LANE (123) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
+> **PIPELINE LANE (125) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
 >
 > | id | pri | state | task | evidence |
 > |---|---|---|---|---|
@@ -37,7 +37,7 @@
 > | T-375 | 🔴 MUST | 🔴 open | THE CORPUS PASS, SIZED IN BYTES - 1,096 distinct library works are converted by nothing on this host, and the  | MEASURED 2026-11-11 by the FIRST live run of scripts/measure_corpus_identity.py: library 1 |
 > | T-376 | 🔴 MUST | 🔴 open | STOP THE BLEED AT THE WRITER - the write_guard must not copy a pre-state whose bytes git already holds, becaus | MEASURED 2026-11-11, by the rotation's own receipts: `governance/evidence/reclaim_audit_20 |
 >
-> _the face is a VIEW: 12 of 123 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 125 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 >
 > **STANDING RULES — in effect, never close (1):**
 >
@@ -47213,3 +47213,37 @@ and it is recorded so the next audit starts from a number instead of from inspir
 **What this bug does NOT claim.** Every one of the 258 was not read line by line; the 932 are not all defects. The claim
 is narrower and measured: the three above returned a verdict about a population they had not read, two of them mine,
 and one of them was red on the committed tree.
+## BUG-1510 (HIGH, OPEN 2026-11-15) — THE DECLARED REMEDY FOR THE PREFIX WAS NEVER RUN: 1,298.6 s IS THE REASON, AND ITS FIRST USE FOUND 22 RED RAILS WHERE 4 WERE KNOWN
+The PREFIX itself is declared, not news (D-2680/BUG-573/BUG-582, `justfile:33`). What was never measured is that the
+remedy the declaration names -- `run_ladder.py --full health-full` -- is a 1,298.6 s act, that NOTHING schedules it,
+that its receipt is a gitignored `temp/` file, and that the tree's honest state has therefore been unknowable for as
+long as the ladder has had a red line inside its prefix. MEASURED 2026-11-15 20:27:47Z -> 20:49:26Z at HEAD d8e984f6,
+250 ladder command lines, worktree clean:
+
+| reading | value | consequence |
+|---|---|---|
+| `just health` reaches | command 13 of 250 | 237 command lines are never executed by the recipe every session runs |
+| whole-set reading | 22 fault(s), worst rc 1 | the honest state: 22 red rails, not the 4 that were known |
+| elapsed | 1,298.6 s (21.6 min) | a verification act too expensive to run per session, so it is not run at all |
+| where the time is | `check_tests.py` 276.1 s + `check_rail_mutations.py` 249.2 s + `check_boundary_rehearsal.py` 55.3 s = 580.6 s of 1,298.6 s in THREE rails | the cost is concentrated, so a tier split is possible without hiding anything |
+| the receipt | `temp/ladder_receipt.json`, `.gitignore:38` | the whole-set verdict is machine-local: BUG-1508's shape one level up, and it cannot be reviewed in a diff |
+| the previous receipt | state "began 2026-11-15T20:27:47Z and never recorded a finish" | the one whole-set measurement on this clone was a KILLED scan, and boot step 4 reads it |
+
+THE 18 THAT WERE NOT KNOWN (4 were: decidability, registry, families, mutations). Triaged by hand the same hour --
+five read, every one a DIFFERENT invariant, so this is not one root cause wearing 18 masks:
+| rail | what it says | class |
+|---|---|---|
+| `check_store_authority.py --check` | `pipeline/segment_embeddings.sqlite` exists and is declared NOWHERE - an undeclared store is an undeclared authority | FATAL: an ungoverned authority |
+| `check_seat_claim.py --check` | the seat FACE claims `engine 0.7.3` while the derivation reads `0.8.0rc1`, and 11+ role cells read a status/value/n_readings in the face and `None` FROM THE RECEIPTS | FATAL: a capability claim with no receipt behind it |
+| `lint_gate.py --check` | `certified lint 71 EXCEEDS ceiling 62 by 9` - a second shrink-only ceiling has been breached | HIGH: 9 findings were certified without the debt being paid |
+| `check_buglog_coverage.py` | 1 heading names a bug but does not parse (`line 45570: ### PATH CORRECTION ... THE BUG-289 ...`) | MED: a bug the coverage rail cannot see |
+| `delegate_journal.py` | rc 1 when invoked as the ladder invokes it, rc 0 when run by hand | LOW: a tool wired into the ladder in a form that fails |
+The remaining 13 (`audit_flag_consumers`, `check_agent_surface` twice, `resolve_route`, `check_config_defaults`,
+`check_encoding_homes`, `check_silent_repair`, `check_source_projections`, `reconcile`, `build_archive_index`,
+`check_boundary_rehearsal`, `check_rail_mutations --selftest`, `check_seat_claim`) are UNTRIAGED and are carried as one
+row (T-448), never as 13 appointments with the register: a bug per rail before anybody has read it is the same slop
+in the other direction.
+
+WHY IT IS THIS BUG AND NOT 18: the defect that made 18 invisible is ONE thing - a reading whose POPULATION is a
+recipe that stops, whose REMEDY is an act nothing schedules, and whose RECEIPT lives where no diff can review it.
+Fix the scheduling and the tier and the receipt home, and the next 18 are found on the day they are born.

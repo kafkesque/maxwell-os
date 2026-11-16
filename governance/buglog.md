@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1630 decisions (census stamp 83b35e9fe8c9cb8a, 2026-11-16) · 1391 bugs (365 open / 1024 closed / 2 held; highest OPEN = BUG-1549) · 130 open tasks (MUST 42 / SHOULD 82 / WORTH 6; OWNER-moved 1, pipeline-moved 129; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1631 decisions (census stamp 85a263a1ce42aba6, 2026-11-16) · 1392 bugs (366 open / 1024 closed / 2 held; highest OPEN = BUG-1550) · 130 open tasks (MUST 42 / SHOULD 82 / WORTH 6; OWNER-moved 1, pipeline-moved 129; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1630 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 892 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1630, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1631 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 893 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1631, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 365 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 102 · 🟨 MED 196 · 🟩 LOW 52 · UNLABELLED 0 (BUG-757) of 365 open.
+> Open BUGS by severity (population = the census's 366 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 102 · 🟨 MED 197 · 🟩 LOW 52 · UNLABELLED 0 (BUG-757) of 366 open.
 >
 > **OWNER LANE (1) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -48665,3 +48665,52 @@ is not invented below; it is copied from the file that serves every query.
 inside the act that finds it — and the measured cost of NOT doing so is on record: BUG-1548 itself was found after
 its own act had closed and cost a whole extra commit cycle. Nothing is repaired here beyond the instance the reviewer
 named, and no ceiling moved.
+## BUG-1550 (MED, OPEN 2026-11-16) — TWO OF THE THREE FREE RUNGS DECLARE NO QUOTA AT ALL, AND THE ONLY INSTRUMENT THAT COULD PROVE THEM REFUSES TO RUN WITHOUT ONE — SO THEY ARE UNPROVABLE BY CONSTRUCTION WHILE READING AS LIVE ROUTES WITH A WORKING KEY
+
+**MEASURED 2026-11-16, in one shell line, while trying to sit the most capable free model the tree declares.**
+
+    $ python3 scripts/run_free_tier_superiority.py --rung F1_nvidia_nim \
+          --model mistralai/mistral-large-4-1t-a52b --fixture substep_plan --baseline gpt-oss-20b-MXFP4-Q8 --apply
+    REFUSED: rung 'F1_nvidia_nim' declares no positive quota.rpm, so no schedule can be derived and a run would
+    spend a cap it never read
+
+    $ python3 -c "... escalate tiers ..."
+    F0_groq_free    quota {'rpm': 30, 'rpd': 1000, 'tpm': 8000, 'tpd': 200000}
+    F1_nvidia_nim   quota ABSENT
+    F2_zai_glm_flash quota ABSENT
+    F3_paid_deepseek quota ABSENT
+
+**THE REFUSAL IS CORRECT AND IS NOT THE DEFECT.** The door may not pace a sitting against a cap it never read, so it
+stops - fail-closed, C16, exactly right. The defect is UPSTREAM of it: `config/escalation_policy.yaml#free_cloud_ladder`
+declares F1 and F2 as routable rungs with a `base_url`, an `api_key_env` whose `secret_present` reads **true**, and a
+list of models that includes frontier-scale ids (`mistralai/mistral-large-4-1t-a52b`,
+`nvidia/nemotron-3-ultra-550b-a55b`) - while giving them no quota block. So the rung LOOKS available (a key exists!),
+reads as merely `superiority: UNPROVEN`, and can never become anything else: D-3434's licence may only be resolved by
+evidence, the only instrument that produces that evidence is `run_free_tier_superiority.py`, and that instrument
+refuses the rung for a missing cell. **A rung that cannot be measured is a rung that can never be licensed, however
+many models it lists.** The three-way census the reader prints makes this look like policy - "3 declared, 1 PROVEN,
+2 UNPROVEN" - when two of the three are not UNPROVEN-by-choice but UNPROVABLE-by-construction.
+
+**WHY IT MATTERS RATHER THAN BEING TIDINESS.** Those two rungs are where the tree's largest free weights live. The one
+rung that CAN be sat was measured the same evening (D-3534): `openai/gpt-oss-20b` scored 1.0 at 0.84 s/item against
+the local deep seat's 0.8333 at 7.90 s/item, and `openai/gpt-oss-120b` also scored 1.0 at 1.20 s/item - so the free
+lane is measurable and worth measuring. Meanwhile a 550B and a 1T-parameter model sit one config cell away from being
+sittable and are, by that missing cell, permanently out of reach.
+
+**THE REMEDY, SIZED, NOT TAKEN.**
+  (a) DECLARE the quota cells (rpm/rpd/tpm/tpd per model) from the providers' published limits, the way F0's are
+      declared with their scope and their per-model independent buckets - and stamp the date they were read, because a
+      quota is a moving fact (F0's own quota block is dated and scoped "per-model, per-ORGANISATION" for exactly that
+      reason). Then sit each of the two against the local baseline ONCE and let the reader resolve them.
+  (b) OR RETIRE them: a rung nobody can measure and nobody has routed is dead weight in a ladder whose whole point is
+      that every rung carries evidence. C19's ablation is the honest alternative to a config cell nobody will maintain.
+  (c) What must NOT be done: declaring `superiority: PROVEN` without the sitting (the licence's own answer is
+      REFUSED), or relaxing the door to pace against an ASSUMED cap - that would spend a real cap on an invented
+      number, which is the shape C16 exists to stop.
+  Not taken here because (a) needs provider facts this sitting did not read from the provider, and (b) is an owner
+  decision about which rungs the ladder should carry at all.
+
+**THE CLASS.** This is the "declaration that cannot do its job" family again (BUG-1544/1545/1546/1547/1548), in its
+config-facing form: not a dead sentence and not an inert suppression, but a DECLARED ROUTE whose declaring cell is
+missing, so the route is unreachable while every reader reports it as merely unproven. And the tell is the same one
+those five shared: **the tool said so, in one sentence, and nobody had tried it.**

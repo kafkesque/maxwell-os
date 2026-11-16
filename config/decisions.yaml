@@ -41334,3 +41334,56 @@ decisions:
     \ true and the difference is the ASYMMETRY of the halves, which is the\ncorrection this record makes to D-3533's rule 3.\n\nSCOPE OF THE CLAIM (D-3273): this measures score and per-item seconds on ONE\
     \ invented fixture, by one cloud model against one\nlocal model, on one day. It does not claim a quality ordering on any other fixture, on book-derived work, or on a material\nclass a free rung may\
     \ not see.\n"
+- id: D-3535
+  date: '2026-11-16'
+  state: ACTIVE
+  category: 'THE STANDING A/B SITTING IS A PARALLEL PANEL: ONE LOCAL BASELINE PLUS TWO FREE-RUNG MODELS FROM DIFFERENT FAMILIES, SAT CONCURRENTLY, REPORTED BY MEDIAN AND BY FLIP - NEVER BY AGREEMENT'
+  title: 'Measured on the invented fixture: three free-rung models sat concurrently in 3.19 s against a 7.12 s serial sum (2.23x), while a second family disagreed on one item the same-family pair agreed
+    on - so the panel is affordable in wall clock and its product is divergence, but the rung it sat on is the only one of three that CAN be sat (BUG-1550)'
+  decision: "TAKEN 2026-11-16 on the owner's word: \"could you run with the most capable free tier api models parallelly from now the A/B\ntest - examine from an stier senior agent, system engineer pov\
+    \ if it's smart to, more efficient, faster and provides better\nresults\". It was measured rather than argued, and the answer has three parts: PARALLELISM PAYS, THE PANEL'S PRODUCT IS\nDIVERGENCE NOT\
+    \ AGREEMENT, and MOST OF THE LADDER CANNOT BE SAT AT ALL.\n\n(1) PARALLELISM PAYS WHEN THE HALVES ARE INDEPENDENT - and cloud halves are. MEASURED (temp/panel_parallel_ab.py, invented\nfixture, no witness\
+    \ writes): three F0 models on the same 3 items, each model in its own thread -> PANEL WALL 3.19 s against a\nSERIAL SUM of 7.12 s = 2.23x, with the panel's cost set by its SLOWEST member (gpt-oss-120b,\
+    \ 3.19 s) while the fastest\n(qwen3.8-27b, 1.80 s) rode free. This is the opposite of D-3319's zero return for two SAME-resource deep reviewers, and both\nreadings stand: local reviewers contend on\
+    \ one engine, cloud rungs contend on nothing this host owns. So the rule is not\n\"parallel is good\" but \"parallel pays exactly where the halves do not share the bottleneck - and a free rung shares\
+    \ nothing\".\n\n(2) THE PANEL'S PRODUCT IS DIVERGENCE. On the same fixture the two gpt-oss members both scored 1.0 (20b at 0.84 s/item\nmedian, 120b at 1.20 s/item) - agreement that told us only that\
+    \ the fixture saturates for that family - while\nqwen/qwen3.8-27b, a DIFFERENT family, scored 0.5 and failed subplt-1. That single disagreement is the only new information the\npanel produced, and it\
+    \ is exactly what D-3533/1 and D-3534 conclude: what a panel BUYS is a falsifier, so the members must be\nchosen for FAMILY DIVERGENCE, not for size. A same-family panel is one model with a longer bill.\
+    \ NOTE the licence's own\nverdict on qwen is REFUSED (\"BETTER: NO ... a rung that is worse is refused whatever its speed\"), which is the reader doing\nits job: being fast does not admit a model to\
+    \ a routing lane, and being a panel member does not either.\n\n(3) THE STANDING PROTOCOL, from now on, for any A/B this project runs:\n     - ONE local baseline (the model that would actually lose the\
+    \ work) + TWO free-rung models from DIFFERENT families;\n     - sat CONCURRENTLY (thread per model), which costs the slowest member and nothing else;\n     - on INVENTED fixture material only - C3 outranks\
+    \ C1, and a free rung never sees book text or an in-tree brief;\n     - reported as PER-ITEM MEDIANS plus the FLIP (where each member would change its answer), never as agreement;\n     - score decides\
+    \ ADMISSION (the licence), median decides SPEED, and neither decides the other.\n   The parity clause that keeps this honest: a panel is not a substitute for a deterministic reading (D-3530), and it\
+    \ does not\n   touch the R5 seat - reviewers_in_flight stays 1 and the reviewer stays one family, because a generator is never its own\n   verifier and a free rung may not read the material R5 judges.\n\
+    \n(4) THE CEILING ON THE WHOLE IDEA, measured the same evening and filed as BUG-1550: of the three declared free rungs only F0\nhas a quota block, so `run_free_tier_superiority.py` REFUSES F1_nvidia_nim\
+    \ and F2_zai_glm_flash (\"declares no positive\nquota.rpm, so no schedule can be derived and a run would spend a cap it never read\"). The two rungs that carry the LARGEST\nfree weights - a 550B and\
+    \ a 1T-parameter id - are therefore unprovable by construction while reading as live routes with\nworking keys. A panel can only be built out of rungs that can be sat; today that is one rung and three\
+    \ models. Declaring\nthose quota cells (or retiring the rungs) is the precondition for the panel this record describes, and it is deliberately\nleft to an owner word in BUG-1550 rather than guessed\
+    \ from a provider page this sitting did not read.\n"
+  bugs:
+  - BUG-1550
+  files:
+  - config/escalation_policy.yaml
+  - scripts/run_free_tier_superiority.py
+  - scripts/check_free_tier_superiority.py
+  - config/eval_integrity.yaml
+  related:
+  - D-3534
+  - D-3533
+  - D-3434
+  - D-3319
+  - D-3530
+  - BUG-1550
+  - BUG-1548
+  - T-449
+  supersedes: []
+  evidence: "MEASURED 2026-11-16, $0 marginal, on the declared INVENTED fixture (`substep_plan`, ifp 6a9160c623b16838). Nothing was\nwritten to the witness by the parallel probe; the two door sittings that\
+    \ produced the per-item medians DID write their rows\n(24 rows each, `--apply`), which is why the medians are quotable and the panel timing is a probe.\n\nTHE PANEL, CONCURRENT (temp/panel_parallel_ab.py,\
+    \ 3 models x 3 items, thread per model):\n  openai/gpt-oss-20b    wall 2.13 s   3/3   (0.95, 0.73, 0.45)\n  openai/gpt-oss-120b   wall 3.19 s   3/3   (1.11, 1.18, 0.90)\n  qwen/qwen3.8-27b      wall\
+    \ 1.80 s   2/3   (0.61, 0.53 FAIL, 0.67)\n  PANEL WALL 3.19 s | SERIAL SUM 7.12 s | SPEEDUP 2.23x | PANEL SCORE 8/9\n\nTHE FULL FIXTURE, THROUGH THE DOOR (12 items each, --apply, rows in governance/model_eval_checkpoint.jsonl):\n\
+    \  openai/gpt-oss-20b    score 1.0000   median 0.84 s     (both limbs hold)\n  openai/gpt-oss-120b   score 1.0000   median 1.20 s     (both limbs hold; 6x faster than local, no accuracy gain)\n  qwen/qwen3.8-27b\
+    \      score 0.5000   median 0.41 s     REFUSED: BETTER: NO\n  gpt-oss-20b-MXFP4-Q8  score 0.8333   median 7.25-7.90 s (local baseline, re-sat each time)\n\nTHE REFUSAL THAT DEFINES THE CEILING (BUG-1550):\n\
+    \  $ ... --rung F1_nvidia_nim --model mistralai/mistral-large-4-1t-a52b ...\n  REFUSED: rung 'F1_nvidia_nim' declares no positive quota.rpm, so no schedule can be derived and a run would spend a\n \
+    \ cap it never read\n  quota cells read from config/escalation_policy.yaml#free_cloud_ladder: F0 {rpm 30, rpd 1000, tpm 8000, tpd 200000},\n  F1 ABSENT, F2 ABSENT, F3 ABSENT.\n\nSCOPE (D-3273): one\
+    \ fixture, one day, one host, invented material only. This measures score and per-item seconds on\n`substep_plan`; it does not claim a quality ordering on book-derived work, on any material a free rung\
+    \ may not see, or on the\ntwo rungs that cannot be sat at all.\n"

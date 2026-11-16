@@ -13,11 +13,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1630 decisions (census stamp 83b35e9fe8c9cb8a, 2026-11-16) · 1391 bugs (365 open / 1024 closed / 2 held; highest OPEN = BUG-1549) · 130 open tasks (MUST 42 / SHOULD 82 / WORTH 6; OWNER-moved 1, pipeline-moved 129; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1631 decisions (census stamp 85a263a1ce42aba6, 2026-11-16) · 1392 bugs (366 open / 1024 closed / 2 held; highest OPEN = BUG-1550) · 130 open tasks (MUST 42 / SHOULD 82 / WORTH 6; OWNER-moved 1, pipeline-moved 129; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1630 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 892 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1630, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1631 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 893 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1631, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 365 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 102 · 🟨 MED 196 · 🟩 LOW 52 · UNLABELLED 0 (BUG-757) of 365 open.
+> Open BUGS by severity (population = the census's 366 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 102 · 🟨 MED 197 · 🟩 LOW 52 · UNLABELLED 0 (BUG-757) of 366 open.
 >
 > **OWNER LANE (1) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -15378,3 +15378,39 @@ presented as a right one (the breaker is already declared).
 **The operational rule.** Before spending local GPU time on a substep, ask whether a PROVEN free rung owns that
 `rung_purpose`; if it does, route there and keep the local model for work that needs sovereignty or judgement. And
 when comparing models for SPEED, compare per-item medians — pair wall clock can only ever hide the slower half.
+## D-3535 — THE STANDING A/B SITTING IS A PARALLEL PANEL; ITS PRODUCT IS DIVERGENCE (minted 2026-11-16)
+
+The owner asked for the *most capable free-tier models, in parallel, from now on* — and for a senior opinion on whether
+that is actually smarter, faster and better. It was measured, on invented fixture material, at $0.
+
+**Parallelism pays — because cloud halves share no bottleneck.** Three F0 models on the same items, a thread each:
+
+| member | wall | score | per-item |
+|---|---|---|---|
+| `openai/gpt-oss-20b` | 2.13 s | 3/3 | 0.95 / 0.73 / 0.45 |
+| `openai/gpt-oss-120b` | 3.19 s | 3/3 | 1.11 / 1.18 / 0.90 |
+| `qwen/qwen3.8-27b` | 1.80 s | 2/3 | 0.61 / 0.53 **FAIL** / 0.67 |
+
+**Panel wall 3.19 s vs serial sum 7.12 s = 2.23×**, and the panel's cost is set by its *slowest* member — the fastest rode
+free. This is the exact inverse of D-3319's zero return for two **same-resource** local reviewers: those contend on one
+engine; free rungs contend on nothing this host owns. Both readings stand, and together they say the rule is not
+"parallel is good" but "parallel pays where the halves do not share the bottleneck".
+
+**The panel's product is divergence, not agreement.** On the full fixture both gpt-oss members scored **1.0** (0.84 s and
+1.20 s medians) — agreement that told us only that the fixture saturates for that family. The one new fact came from the
+*different* family: `qwen/qwen3.8-27b` scored **0.5**, failing `subplt-1`, and the licence refused it — *"BETTER: NO … a
+rung that is worse is refused whatever its speed"*. So members are chosen for **family divergence**, not for size, and a
+same-family panel is one model with a longer bill.
+
+**The standing protocol** (codified in the record): one local baseline + **two free-rung models from different families**,
+sat **concurrently**, on **invented fixtures only** (C3 outranks C1 — never book text, never an in-tree brief), reported by
+**per-item median + flip**, never by agreement; score decides admission, median decides speed, and neither decides the
+other. It does not touch the R5 seat: `reviewers_in_flight` stays 1 and the reviewer stays one family, because a generator
+is never its own verifier and a free rung may not read what R5 judges.
+
+**And the ceiling on the idea, measured in the same sitting (BUG-1550).** Of three declared free rungs only F0 has a quota
+block, so the door **refuses** F1 and F2 — *"declares no positive quota.rpm, so no schedule can be derived and a run would
+spend a cap it never read"*. Those are the two rungs carrying the largest free weights (a 550B and a 1T-parameter id):
+**unprovable by construction while reading as live routes with working keys.** A panel can only be built from rungs that
+can be sat; today that is one rung and three models. Declaring those quota cells — or retiring the rungs — is the
+precondition, and it is left to an owner word rather than guessed from a provider page this sitting never read.

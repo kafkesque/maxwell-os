@@ -852,3 +852,22 @@ day, same `ifp`, 24 rows written, `check_free_tier_superiority.py` still resolvi
     `check_free_tier_delegate.py` refuses an in-tree brief, and the R5 seat stays one family at `reviewers_in_flight: 1`
     (a generator is never its own verifier, R5 — and a free rung may not read the material R5 judges). A prompt over the
     8K TPM wall goes to F1; it is NEVER trimmed to fit, because a truncated prompt is a wrong answer presented as a right one.
+
+**STANDING PROTOCOL, MEASURED 2026-11-16 (D-3535, owner's word "run with the most capable free tier api models
+parallelly from now"): THE A/B SITTING IS A PARALLEL PANEL OF FAMILIES, AND ITS PRODUCT IS DIVERGENCE.** Measured on the
+invented fixture, $0: three F0 models sat concurrently in **3.19 s** against a **7.12 s** serial sum = **2.23x**, with the
+panel's cost set by its SLOWEST member (the fastest rode free). The same-family pair both scored 1.0 — agreement that only
+proved the fixture saturates; the ONE new fact came from a different family (`qwen/qwen3.8-27b` scored 0.5 and the licence
+refused it: "a rung that is worse is refused whatever its speed").
+
+  * **run it as**: ONE local baseline + TWO free-rung models **from different families**, sat **concurrently** (thread per
+    model), on **INVENTED fixtures only** (C3 outranks C1 — never book text, never an in-tree brief).
+  * **report it as**: per-item MEDIAN + the FLIP. Never report agreement as a result; a panel is bought for the member that
+    DISAGREES. Score decides ADMISSION (the licence), median decides SPEED, and neither decides the other.
+  * **do not extend it to the R5 seat**: `reviewers_in_flight` stays 1 and the reviewer stays one family — a generator is
+    never its own verifier (R5), and a free rung may not read the material R5 judges.
+  * **know its ceiling (BUG-1550)**: only ONE of the three declared free rungs has a quota block, so the door REFUSES F1 and
+    F2 — the two carrying the largest free weights (550B and 1T ids) — as "no positive quota.rpm, so no schedule can be
+    derived and a run would spend a cap it never read". Unprovable by construction while reading as live routes. Declaring
+    those quota cells from the providers' published limits (dated, as F0's are) — or retiring the rungs — is the
+    precondition for a wider panel, and it needs an owner word, not a guess.

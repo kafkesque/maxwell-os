@@ -2,8 +2,8 @@
   "schema_version": "1.2",
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
-  "total_ids": 1391,
-  "open_n": 365,
+  "total_ids": 1392,
+  "open_n": 366,
   "closed_n": 1024,
   "held_n": 2,
   "c15_threshold": 5,
@@ -3846,6 +3846,16 @@
         "pipeline/pipeline_paths.py",
         "pipeline/query.py",
         "scripts/apply_dedup_marks.py"
+      ]
+    },
+    {
+      "id": "BUG-1550",
+      "title": "(MED, OPEN 2026-11-16) \u2014 TWO OF THE THREE FREE RUNGS DECLARE NO QUOTA AT ALL, AND THE ONLY INSTRUMENT THAT COULD PROVE THEM REFUSES TO RUN",
+      "events": 1,
+      "artifacts": [
+        "config/escalation_policy.yaml",
+        "run_free_tier_superiority.py",
+        "scripts/run_free_tier_superiority.py"
       ]
     }
   ],

@@ -110,39 +110,58 @@ def _selftest() -> int:
     ids = {"a", "b"}
     cfg = "cfg"
     ifp = "cur"
-    good = {"id": "a", "cfg_fp": cfg, "ifp": ifp}
+    eng = "0.0-engine"
+    good = {"id": "a", "cfg_fp": cfg, "ifp": ifp, "engine": eng}
 
     # A row that satisfies every axis is the ONLY kind a rate may be computed from.
     check("a row on the CURRENT instrument is pooled",
-          pool_decision(dict(good), current_ids=ids, want_cfg=cfg, want_ifp=ifp), POOL)
+          pool_decision(dict(good), current_ids=ids, want_cfg=cfg, want_ifp=ifp, want_engine=eng), POOL)
     # THE DEFECT ITSELF. This row's item is in the fixture and its levers match, so it survives every filter that
     # existed before BUG-1316 - and it was GRADED BY ANOTHER INSTRUMENT. Hand answer: set aside, by name.
     check("a row graded by ANOTHER instrument is SET ASIDE, not pooled",
-          pool_decision(dict(good, ifp="old"), current_ids=ids, want_cfg=cfg, want_ifp=ifp), "older_instrument")
+          pool_decision(dict(good, ifp="old"), current_ids=ids, want_cfg=cfg, want_ifp=ifp, want_engine=eng), "older_instrument")
     # ORDER IS DECLARED, so the counts on historical receipts keep their meaning: a row failing two axes is named
     # by the first. Hand answer: an out-of-fixture row is `older_fixture_id` even though its ifp is old too.
     check("a row that fails TWO axes is named by the FIRST one",
-          pool_decision({"id": "gone", "cfg_fp": "old", "ifp": "old"}, current_ids=ids,
-                        want_cfg=cfg, want_ifp=ifp), "older_fixture_id")
+          pool_decision({"id": "gone", "cfg_fp": "old", "ifp": "old", "engine": "old"}, current_ids=ids,
+                        want_cfg=cfg, want_ifp=ifp, want_engine=eng), "older_fixture_id")
     check("a TRANSPORT error is set aside before any instrument question is asked",
-          pool_decision(dict(good, err="timeout"), current_ids=ids, want_cfg=cfg, want_ifp=ifp),
+          pool_decision(dict(good, err="timeout"), current_ids=ids, want_cfg=cfg, want_ifp=ifp, want_engine=eng),
           "transport_error")
     check("a row measured under OTHER generation levers is set aside (BUG-1112)",
-          pool_decision(dict(good, cfg_fp="other"), current_ids=ids, want_cfg=cfg, want_ifp=ifp),
+          pool_decision(dict(good, cfg_fp="other"), current_ids=ids, want_cfg=cfg, want_ifp=ifp, want_engine=eng),
           "other_generation_config")
     check("a row TRUNCATED at every budget is set aside (BUG-1114)",
-          pool_decision(dict(good, na=True), current_ids=ids, want_cfg=cfg, want_ifp=ifp),
+          pool_decision(dict(good, na=True), current_ids=ids, want_cfg=cfg, want_ifp=ifp, want_engine=eng),
           "truncated_at_every_budget")
+    #: BUG-1515: THE FIFTH IDENTITY AXIS. A gate verdict is a JUDGEMENT about a model, and the engine that served
+    #: the tokens is part of the instrument that produced it - the repo already treated it that way for SPEED
+    #: receipts (97 dropped BY NAME on the 0.7.3 -> 0.8.0rc1 upgrade) and never asked the question of ACCURACY.
+    #: Both directions are proved here: the wrong ruler is set aside, the right one pools, and a row that never
+    #: recorded a ruler at all is NOT evidence under this one.
+    check("a row measured under ANOTHER ENGINE is set aside (BUG-1515)",
+          pool_decision(dict(good, engine="0.8.0rc1"), current_ids=ids, want_cfg=cfg, want_ifp=ifp,
+                        want_engine=eng), "other_engine")
+    check("a row that recorded NO engine is not evidence under this one (the absence is not a match)",
+          pool_decision({"id": "a", "cfg_fp": cfg, "ifp": ifp}, current_ids=ids, want_cfg=cfg, want_ifp=ifp,
+                        want_engine=eng), "other_engine")
+    check("a live engine that cannot be resolved pools NOTHING (fail closed, C16)",
+          pool_decision(dict(good), current_ids=ids, want_cfg=cfg, want_ifp=ifp, want_engine=None),
+          "other_engine")
     # THE VOCABULARY IS CLOSED (the partition discipline of BUG-1194). A name the rule could return but the receipt
     # does not declare would make `set_aside[key] += 1` a KeyError at run time - a gate that cannot report what it
     # threw away, which is strictly worse than one that pools it.
     check("every set-aside name the rule returns is DECLARED in SET_ASIDE_KEYS",
-          sorted({pool_decision({"id": "a", "cfg_fp": "x", "ifp": "x", "err": "e"},
-                                current_ids=ids, want_cfg=cfg, want_ifp=ifp),
-                  pool_decision({"id": "gone"}, current_ids=ids, want_cfg=cfg, want_ifp=ifp),
-                  pool_decision(dict(good, cfg_fp="x"), current_ids=ids, want_cfg=cfg, want_ifp=ifp),
-                  pool_decision(dict(good, na=True), current_ids=ids, want_cfg=cfg, want_ifp=ifp),
-                  pool_decision(dict(good, ifp="x"), current_ids=ids, want_cfg=cfg, want_ifp=ifp)}),
+          sorted({pool_decision({"id": "a", "cfg_fp": "x", "ifp": "x", "err": "e", "engine": "x"},
+                                current_ids=ids, want_cfg=cfg, want_ifp=ifp, want_engine=eng),
+                  pool_decision({"id": "gone"}, current_ids=ids, want_cfg=cfg, want_ifp=ifp, want_engine=eng),
+                  pool_decision(dict(good, cfg_fp="x"), current_ids=ids, want_cfg=cfg, want_ifp=ifp,
+                                want_engine=eng),
+                  pool_decision(dict(good, na=True), current_ids=ids, want_cfg=cfg, want_ifp=ifp, want_engine=eng),
+                  pool_decision(dict(good, ifp="x"), current_ids=ids, want_cfg=cfg, want_ifp=ifp,
+                                want_engine=eng),
+                  pool_decision(dict(good, engine="x"), current_ids=ids, want_cfg=cfg, want_ifp=ifp,
+                                want_engine=eng)}),
           sorted(SET_ASIDE_KEYS))
 
     print(("ok " if failures == before else "FAILED ") + "pool_decision controls: "

@@ -39,8 +39,9 @@ import inspect
 import json
 import sys
 import time
+from collections.abc import Callable
 from pathlib import Path
-from typing import Any, Callable
+from typing import Any
 
 import requests
 
@@ -79,8 +80,18 @@ if str(ROOT) not in sys.path:
 # scripts/omlx_raw_dump.py and tools/bench_preflight.py, and the graders keep resolving from here so no
 # caller has to learn that a lower layer moved.
 from eval_grading import (  # noqa: E402,F401
-    _load_jsonl, _make_discipline_grader, _norm_answer, _usable_letter_gold, _usable_numeric_gold,
-    extract_code, grade_code, grade_contains, grade_ifeval, grade_letter, grade_numeric, run_code_tests,
+    _load_jsonl,
+    _make_discipline_grader,
+    _norm_answer,
+    _usable_letter_gold,
+    _usable_numeric_gold,
+    extract_code,
+    grade_code,
+    grade_contains,
+    grade_ifeval,
+    grade_letter,
+    grade_numeric,
+    run_code_tests,
 )
 from eval_suites import grade_abstain, make_delegation_grader  # noqa: E402,F401
 
@@ -90,8 +101,11 @@ from eval_suites import grade_abstain, make_delegation_grader  # noqa: E402,F401
 # carry a whole-file R5 APPROVE, so every change to it would be unlandable (the BUG-746 wall). One-way layering:
 #     eval_grading  <-  eval_suites  <-  model_output_contract  <-  this harness
 from model_output_contract import (  # noqa: E402
-    _output_contract_policy, control_subject, output_contract_admission,
+    _output_contract_policy,
+    control_subject,
+    output_contract_admission,
 )
+
 # THREE IMPORTS LEFT WITH THE CONTROLS (2026-11-10, T-111/T-221): `OUTPUT_CONTRACT_UNCONTROLLED`,
 # `_control_alias_map` and the `model_output_contract` module itself were here only for the selftest, which now
 # lives in tools/model_eval_suite_controls.py and imports them itself - so it still reaches the module CACHE that
@@ -166,6 +180,35 @@ def generation_config_state() -> str:
     return "resolved" if _VERIFY_CFG_FAULT is None else "DEGRADED: " + _VERIFY_CFG_FAULT
 
 
+def engine_version() -> str | None:
+    """THE RULER THIS VERDICT WAS MEASURED UNDER (BUG-1515 limb (a)).
+
+    WHY A GATE ROW NEEDED THIS. A QUALIFIED seat welds two measurements together: a SPEED cell (a calibration
+    receipt, keyed to chip + engine version since D-3179, so an upgrade drops the population BY NAME) and an
+    ACCURACY cell (this row). MEASURED 2026-11-15: 32 r5 rows and 24 plan_quality rows, and NOT ONE carried the
+    engine, while 97 speed receipts were invalidated on the 0.7.3 -> 0.8.0rc1 upgrade in the same breath. So a
+    reader could not tell a gate measured by the live engine from one measured by the engine before it, and
+    `gate=True` silently welded a current speed cell to a stale accuracy cell.
+
+    READ THROUGH THE ONE HOME, never re-typed here (D-3034): `scripts/hardware_calibrate.py#detect` resolves the
+    engine version from `config/hardware_profile.yaml#detect.paths` (the app bundle's own Info.plist), which is the
+    same resolver every receipt uses. A second plist reader would be the one-fact-two-homes defect inside the
+    instrument that exists to detect it.
+
+    None is a RECORDED VALUE, not a silence: the row carries `"engine": null` and the reader reports an UNNAMED
+    RULER (C16: a fact that cannot be read is printed, never omitted and never fabricated).
+    """
+    try:
+        from scripts.hardware_calibrate import (  # noqa: PLC0415 - deferred: keeps tools/ importable alone
+            _cfg,
+            detect,
+        )
+
+        return str(detect(_cfg()).get("engine_version") or "") or None
+    except (ImportError, OSError, AttributeError, KeyError, SystemExit, ValueError):
+        return None
+
+
 def _verify_config() -> tuple:
     """The generation levers this harness applies per model, resolved ONCE from config.
 
@@ -187,16 +230,18 @@ def _verify_config() -> tuple:
     if str(ROOT) not in sys.path:
         sys.path.append(str(ROOT))
     try:
-        from pipeline.pipeline_paths import (  # config-driven, never hardcoded
-            VERIFY_REASONING_OFF_MODELS, VERIFY_REASONING_OFF_PREFIX,
-            VERIFY_CHAT_TEMPLATE_KWARGS, VERIFY_THINKING_BUDGET,
-            VERIFY_THINKING_OFF_MODELS,
-        )
         # BUG-875 (capturable by construction): `pipeline` has no __init__.py, so PEP 420 lets a third-party
         # distribution that ships a REGULAR `pipeline` package win over this repo's namespace portion - and every
         # lever would then resolve against a stranger's config while the fingerprint looked healthy. The ORIGIN is
         # therefore checked, not assumed (D-3034). A wrong-but-healthy identity is worse than a degraded one.
         import pipeline as _pipeline_pkg  # noqa: PLC0415 — deliberately the same lazy boundary
+        from pipeline.pipeline_paths import (  # config-driven, never hardcoded
+            VERIFY_CHAT_TEMPLATE_KWARGS,
+            VERIFY_REASONING_OFF_MODELS,
+            VERIFY_REASONING_OFF_PREFIX,
+            VERIFY_THINKING_BUDGET,
+            VERIFY_THINKING_OFF_MODELS,
+        )
         portions = [str(Path(p).resolve()) for p in list(getattr(_pipeline_pkg, "__path__", []))]
         if str((ROOT / "pipeline").resolve()) not in portions:
             raise ImportError("'pipeline' did not resolve to this repo: portions=" + str(portions))
@@ -379,7 +424,8 @@ def _instrument_fp(suite: str) -> str | None:
     return fp
 
 
-def _row_key(model: str, suite: str, item_id: Any, cfg_fp: str, ifp: str | None) -> str:
+def _row_key(model: str, suite: str, item_id: Any, cfg_fp: str, ifp: str | None,
+             engine: str | None = None) -> str:
     """The ONE definition of a checkpoint row's identity: generation config (BUG-1112) + instrument (BUG-1123).
 
     `_done_keys`, the resume skip and the gate filter all key through this shape, so identity cannot mean one
@@ -391,8 +437,19 @@ def _row_key(model: str, suite: str, item_id: Any, cfg_fp: str, ifp: str | None)
     judged by an instrument it never saw). A row recorded before this field existed carries ``unidentified`` and
     therefore re-measures once; a suite that cannot be fingerprinted keeps ``unidentified`` on both sides, so it
     is never gratuitously re-measured.
+
+    BUG-1515 (2026-11-15): THE ENGINE IS THE FIFTH COMPONENT, and the reason is measured, not argued. The repo
+    already treats an engine upgrade as invalidating SPEED receipts (97 dropped by name on 0.7.3 -> 0.8.0rc1) and
+    never asked the same question of an ACCURACY row, so 56 gate rows measured by the OLD engine sat in the
+    checkpoint looking DONE. MEASURED 2026-11-16: a re-bench run under the new engine printed "done in 25s, 0 new
+    results" and `POPULATION_INCOMPLETE: pooled 0 of 24` - it measured NOTHING and would have re-stamped the old
+    verdict with the new ruler, which is worse than leaving it stale (a stale measurement wearing current
+    provenance). A row recorded before this field existed carries ``unrecorded`` and therefore re-measures ONCE,
+    exactly like the ``unidentified`` instrument above. The default None keeps a caller that does not pass the
+    engine honest: it is compared against a run that also does not, so it re-measures rather than matches.
     """
-    return "|".join([str(model), str(suite), str(item_id), str(cfg_fp), str(ifp or "unidentified")])
+    return "|".join([str(model), str(suite), str(item_id), str(cfg_fp), str(ifp or "unidentified"),
+                     str(engine or "unrecorded")])
 
 
 def call_ex(model: str, system: str, user: str, max_tokens: int = 512,
@@ -539,7 +596,8 @@ def _done_keys() -> set[str]:
         # BUG-1123: the FIXTURE and the GRADER are part of identity too (see `_row_key`). A row measured under
         # a superseded instrument is NOT done — otherwise that instrument's verdict is permanent (BUG-1041).
         fp = str(d.get("cfg_fp") or "legacy")
-        keys.add(_row_key(str(d.get("model")), str(d.get("suite")), d.get("id"), fp, d.get("ifp")))
+        keys.add(_row_key(str(d.get("model")), str(d.get("suite")), d.get("id"), fp, d.get("ifp"),
+                        d.get("engine")))
     return keys
 
 
@@ -739,10 +797,11 @@ POOL = "pool"
 #: axes is named by the FIRST one, so the counts on historical receipts keep their meaning (`older_fixture_id` was
 #: 24 on the 2026-11-06 receipt, and it still reads 24).
 SET_ASIDE_KEYS = ("transport_error", "older_fixture_id", "other_generation_config",
-                  "truncated_at_every_budget", "older_instrument")
+                  "truncated_at_every_budget", "older_instrument", "other_engine")
 
 
-def pool_decision(record: dict[str, Any], *, current_ids: set[str], want_cfg: Any, want_ifp: str) -> str:
+def pool_decision(record: dict[str, Any], *, current_ids: set[str], want_cfg: Any, want_ifp: str,
+                  want_engine: str | None) -> str:
     """Which population a stored row belongs to: `POOL`, or the name of the reason it is set aside.
 
     ONE HOME, ONE ORDER (D-3353's discipline applied to identity instead of thresholds). Four identity axes decide
@@ -786,6 +845,17 @@ def pool_decision(record: dict[str, Any], *, current_ids: set[str], want_cfg: An
     if record.get("ifp") != want_ifp:
         # BUG-1316: placed LAST so every earlier count keeps its historical value, and named so `n=0` can say why.
         return "older_instrument"
+    #: BUG-1515 (2026-11-15): THE FIFTH IDENTITY AXIS, AND THE ONE THAT HAD NO NAME. Four axes decided whether a
+    #: stored row measures THIS gate's instrument; none of them asked which ENGINE served the tokens. MEASURED: 32
+    #: r5 rows + 24 plan_quality rows carry no engine at all, the newest predates the 0.7.3 -> 0.8.0rc1 upgrade,
+    #: and the same upgrade dropped 97 SPEED receipts BY NAME. So a gate could pool accuracy measured by an engine
+    #: that no longer exists and hand its verdict to a seat whose speed cell is current - the asymmetry BUG-1515
+    #: names. A row with NO recorded engine is not evidence under this engine either: "nobody wrote down which
+    #: engine" is the absence of a measurement identity, not a default that happens to match. Placed LAST so the
+    #: five historical counters keep their meaning, and it must be REPLACED (not just added) for `want_engine` None
+    #: - if the live engine cannot be resolved, NOTHING pools, and `n=0` names this axis (C16, fail closed).
+    if want_engine is None or record.get("engine") != want_engine:
+        return "other_engine"
     return POOL
 
 
@@ -874,6 +944,10 @@ def _bench_gate(model: str, *, gate_id: str, suite: str, config_path: Path, rece
     # written before a lever was applied (no cfg_fp) or under a different one is a DIFFERENT instrument and is
     # excluded, so a pre-fix verdict can never be read as a post-fix verdict.
     expected_fp = _gen_cfg_fp(model)
+    #: BUG-1515: THE RUBRIC'S OWN RULER, read ONCE per gate. `None` is not "match anything" - pool_decision treats
+    #: an unresolvable live engine as a mismatch for every row, so the gate reads n=0 and NAMES this axis instead
+    #: of conferring a verdict nobody can attribute (C16).
+    live_engine = engine_version()
     # BUG-1130: `n=0` names WHY it is zero. Without this, "never measured", "older fixture", "older generation
     # config" and "older instrument" were indistinguishable - and the one diagnostic on the receipt
     # (`rows_off_instrument`) only counted rows that had already survived the other two filters.
@@ -896,7 +970,7 @@ def _bench_gate(model: str, *, gate_id: str, suite: str, config_path: Path, rece
             if record.get("ifp") != instrument_digest:
                 off_instrument_total += 1
             decision = pool_decision(record, current_ids=current_ids, want_cfg=expected_fp,
-                                     want_ifp=instrument_digest)
+                                     want_ifp=instrument_digest, want_engine=live_engine)
             if decision == POOL:
                 rows.append(record)
             else:
@@ -1042,6 +1116,12 @@ def _bench_gate(model: str, *, gate_id: str, suite: str, config_path: Path, rece
         # `generation_config` STATE STRING but never the fingerprint itself, so the resolver could not state
         # which identity a seat rested on and an old row was indistinguishable from a fresh one (D-3273).
         "cfg_fp": expected_fp,
+        #: BUG-1515 limb (a): THE RULER. A gate verdict is a JUDGEMENT, and a judgement under an unnamed engine is
+        #: the one measurement in this repo that crossed the 0.7.3 -> 0.8.0rc1 upgrade without being re-keyed - 56
+        #: rows, none carrying this key, while 97 speed receipts were invalidated by name. `null` is a RECORDED
+        #: absence (the resolver could not read the bundle), reported by scripts/check_seat_claim.py as an UNNAMED
+        #: RULER, never silently dropped.
+        "engine": engine_version(),
         # BUG-1128: `resolved` or `DEGRADED: <reason>` — the state of this verdict's measurement IDENTITY.
         "generation_config": generation_config_state(),
         # BUG-1123/BUG-1316: how many stored rows for this cell were measured with a DIFFERENT instrument. The
@@ -1316,8 +1396,11 @@ def main() -> int:
             # pooling two instruments behind one number.
             expected_fp = _gen_cfg_fp(model)
             expected_ifp = _instrument_fp(suite)
+            #: BUG-1515: the RULER is part of the run's identity, so an engine upgrade re-measures instead of
+            #: resuming over rows the previous engine produced.
+            run_engine = engine_version()
             for it in items:
-                key = _row_key(model, suite, it["id"], expected_fp, expected_ifp)
+                key = _row_key(model, suite, it["id"], expected_fp, expected_ifp, run_engine)
                 if key in done:
                     skips += 1
                     continue
@@ -1349,6 +1432,12 @@ def main() -> int:
                        "prompt_tokens": reading.get("prompt_tokens"),
                        "attempts": reading.get("attempts"),
                        "cfg_fp": reading.get("cfg_fp") or expected_fp,
+                       #: BUG-1515: THE RULER ON THE EVIDENCE ROW ITSELF. `_row_key` and `pool_decision` both read
+                       #: this field, so a checkpoint row that omits it is UNKEYED. MEASURED 2026-11-16: the first
+                       #: re-bench measured 144 rows correctly and then pooled NONE of them (n=0, pass=False on
+                       #: every cell) because this writer did not carry the engine the reader demanded. `None` is a
+                       #: RECORDED absence (`engine_version()` could not read the bundle), never an omitted key (C16).
+                       "engine": run_engine,
                        "ifp": expected_ifp}
                 if reading.get("finish_reason") == "length":
                     # An exhausted truncation is a FAILURE — it was given retries up to the ceiling — and

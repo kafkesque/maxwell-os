@@ -224,6 +224,11 @@ def gate_notes(cfg: dict[str, Any], derived: dict[str, Any], gate_rows: dict[str
         if not gate_id:
             continue  # a role that declares no gate has no ruler to name (D-3189 names the absence instead)
         model = str(seat.get("model") or "")
+        if not model:
+            #: BUG-1515 (measured 2026-11-16): an UNCALIBRATED seat has no model, so it has no gate cell to
+            #: attribute — the note used to print `resolves to NO row for ''`, which reads as a broken gate when the
+            #: truth is a seat with no model. Its own `why` already names the remedy, so this axis stays silent.
+            continue
         row = ((gate_rows.get(str(gate_id)) or {}).get(model)) or {}
         if not row:
             out.append(

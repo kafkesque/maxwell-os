@@ -524,11 +524,20 @@ def resolve(
                     **({"refused": refused} if refused else {}),
                 }
         else:
+            #: BUG-1519 (2026-11-15, MEASURED on the owner's own terminal): this sentence used to read "run the
+            #: calibration for a candidate before assigning this role" - a DEAD END for any role whose act is
+            #: measured at a size other than the calibration fixture's. brain ranks at 26,214 prompt tokens and
+            #: `--record` with no `--tokens` measures every model at the declared 2,048, so the owner ran the
+            #: named command and the seat stayed UNCALIBRATED - the rail was right and its REMEDY was unreachable
+            #: (D-3273 clause 3: the act must be exact, not merely existent). `unmeasured_remedy` already knows
+            #: the size; nothing was asking it.
+            failing = [r for r in table if role in r["roles"] and r["fits"]]
+            pick = (failing[0]["model"] if failing else "<candidate-model>")
             roles[role] = {
                 "model": None,
                 "source": "UNCALIBRATED",
-                "why": "no MEASURED receipt on this hardware+engine passes the gates; run the "
-                "calibration for a candidate before assigning this role",
+                "why": "no MEASURED receipt on this hardware+engine clears this role's gate: "
+                + unmeasured_remedy(cfg, pick, size),
                 **({"refused": refused} if refused else {}),
             }
     return roles, table

@@ -39,9 +39,8 @@ from typing import Any
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 
-import yaml  # noqa: E402
-
 import model_eval_suite as mes  # noqa: E402
+import yaml  # noqa: E402
 
 CKPT = ROOT / "governance" / "model_eval_checkpoint.jsonl"
 
@@ -114,7 +113,10 @@ def select(model: str, suite: str, fixture_module: str) -> dict[str, Any]:
             continue
         if rec.get("model") != model or rec.get("suite") != suite:
             continue
-        decision = mes.pool_decision(rec, current_ids=current_ids, want_cfg=want_cfg, want_ifp=want_ifp)
+        #: BUG-1515: the reading is taken under the LIVE engine, because an accuracy cell measured by another
+        #: engine is a different instrument - the probe must not pool it any more than the gate may.
+        decision = mes.pool_decision(rec, current_ids=current_ids, want_cfg=want_cfg, want_ifp=want_ifp,
+                                    want_engine=mes.engine_version())
         if decision == mes.POOL:
             on.append(rec)
         else:

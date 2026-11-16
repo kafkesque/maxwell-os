@@ -11,6 +11,10 @@
 #   why:     >= 20 chars. A status without a reason is a convenience, not a declaration (C12).
 #   shares_tables / shares_why: REQUIRED for any non-authoritative sqlite store carrying a table name that also
 #            exists in the authoritative store. Declared, never tolerated silently.
+#   declared_in: INSTEAD OF `path`, when the store's OWN declaration home is another file (BUG-1522). The value is
+#            `<yaml>#<dotted.key>` and the rail IMPORTS the path from it, so one path has one home (D-3034). A
+#            reference that does not resolve, or that resolves to an empty value, is a FAULT and never a silence:
+#            a register that pastes a path it does not own creates the drift it exists to catch.
 #
 # BOUNDARY (a rail's blindness IS its boundary): the walk is depth-bounded by `max_depth` and prunes hidden and
 # cache directories. A store deeper than that bound is NOT seen. The bound is declared here, not hidden.
@@ -80,6 +84,16 @@ stores:
     why: >-
       22 pre-2026-09-29 parquet snapshots moved here by the 2026-09-29 bloat cleanup (safe_delete pre-image +
       archive). A frozen pre-cleanup projection of the governed store; never read to answer a knowledge query.
+  - declared_in: config/embedding_store.yaml#store.path
+    kind: sqlite
+    status: derived
+    why: >-
+      BUG-1522, MEASURED 2026-11-16: 696,627,200 bytes and 162,240 rows, reported by this rail as an UNDECLARED
+      authority because its declaration lives in ANOTHER file - two homes for "which stores exist", joined by
+      nothing. It is a CACHE WITH A PROOF (D-3454's held-arrivals posture applied to compute): every row is
+      rebuildable by re-embedding the corpus text, so it is `derived` and never a source of record. The path is
+      IMPORTED from the declaration that owns the store's identity, key, dtype and journal mode rather than copied
+      here - one path, one home (D-3034).
 
 # PRE-IMAGE REGIONS (BUG-549, 2026-09-26). The sanctioned deletion path (pipeline/safe_delete.py) COPIES a target
 # into backup/deletions/{timestamp}/ before deleting it; that copy is a TOMBSTONE, not a candidate truth. The rail
@@ -101,3 +115,12 @@ preimage_regions:
       Pre-write copies taken by editors and by the config-first data-edit protocol (PRE_*). Same role as
       backup/deletions - a reversible pre-image, never a candidate truth - declared here so the FIRST store file
       written here is COUNTED rather than reported as an undeclared authority (the BUG-549 class, pre-empted).
+  - path: governance/backups
+    why: >-
+      BUG-1523, MEASURED 2026-11-16: this is where pipeline/backup_guardian.sh (C13, MANDATED before a batch write)
+      puts its pre-write copies, so taking the backup the tree REQUIRES manufactured a new UNDECLARED-STORE fault on
+      the very next scan - a rail that reddens as a consequence of doing the right thing. Declared as a pre-image
+      region for the reason the region above is: a pre-write copy is reversible, counted, and never a candidate
+      truth. The region is a DECLARATION ABOUT A CLASS and not about an artifact: the directory is GITIGNORED (a
+      may_touch entry for it would name a subject that can never be committed, D-3034), and each member is auditable
+      through the append-only ledger that names its exact path - governance/source_projection_repairs.jsonl.

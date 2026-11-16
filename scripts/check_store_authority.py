@@ -166,16 +166,73 @@ def _preimage_regions(root: Path, reg: dict[str, Any]) -> dict[str, Any]:
     return out
 
 
-def _declared(reg: dict[str, Any]) -> list[dict[str, Any]]:
+def _resolve_declared_in(root: Path, ref: str) -> tuple[str | None, str]:
+    """Resolve `<register-relative yaml>#<dotted.key>` to the non-empty STRING it names (BUG-1522, D-3034).
+
+    WHY A REFERENCE AND NOT A COPIED PATH. A store's EXISTENCE and STATUS belong to this register; a store's
+    SEMANTICS belong to the declaration that states them - `config/embedding_store.yaml` names the path together with
+    the segment identity, the row key, the dtype and the journal mode. Pasting that path in here would create a
+    second home for one path, i.e. precisely the drift this register exists to catch, so the register IMPORTS it.
+
+    Fails CLOSED in three ways, because a reference nobody validates is a claim: an unreadable or unparseable file,
+    a dotted key that does not resolve, and a value that is not a non-empty string. Each comes back as a FAULT line
+    rather than an exception, so the rail names the declaration defect AND still measures the rest of the disk.
+
+    Returns:
+        (path, "") on success; (None, "<FAULT> ...") when the reference cannot be resolved.
+    """
+    rel, _, dotted = ref.partition("#")
+    if not rel or not dotted:
+        return None, ("DECLARATION-UNRESOLVED: `declared_in: " + ref + "` is not `<yaml>#<dotted.key>` - a reference "
+                      "that names no file or no key is a declaration with no referent (D-3034).")
+    path = (root / rel)
+    if not path.is_file():
+        return None, ("DECLARATION-UNRESOLVED: `declared_in: " + ref + "` names " + rel + ", which is NOT a file "
+                      "in this repo - an imported declaration whose source is absent cannot be checked.")
+    try:
+        doc: Any = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+    except Exception as exc:  # noqa: BLE001 - reported as a fault, never swallowed
+        return None, ("DECLARATION-UNRESOLVED: " + rel + " cannot be read as YAML (" + type(exc).__name__ + ") - "
+                      "the register imports a path from it, so its own readability is part of the declaration.")
+    node: Any = doc
+    for step in dotted.split("."):
+        if isinstance(node, dict) and step in node:
+            node = node[step]
+        else:
+            return None, ("DECLARATION-UNRESOLVED: `declared_in: " + ref + "` does not resolve - " + rel
+                          + " declares no `" + dotted + "` (D-3034).")
+    value = str(node or "").strip()
+    if not value:
+        return None, ("DECLARATION-UNRESOLVED: `declared_in: " + ref + "` resolves to an EMPTY value - a store "
+                      "declared by a blank path is declared nowhere.")
+    return value, ""
+
+
+def _declared(reg: dict[str, Any], root: Path | None = None,
+              faults: list[str] | None = None) -> list[dict[str, Any]]:
     entries = reg.get("stores")
     if not isinstance(entries, list):
         raise SystemExit("FAIL-CLOSED (" + PREFIX + "): " + str(REGISTER.name) + " declares no `stores:` list - "
                          "a register with no declarations cannot check anything (C12).")
     out = []
     for entry in entries:
-        if not isinstance(entry, dict) or "path" not in entry:
-            raise SystemExit("FAIL-CLOSED (" + PREFIX + "): a `stores:` entry has no `path`: " + repr(entry))
-        out.append(entry)
+        if not isinstance(entry, dict) or ("path" not in entry and "declared_in" not in entry):
+            raise SystemExit("FAIL-CLOSED (" + PREFIX + "): a `stores:` entry declares neither `path` nor "
+                             "`declared_in`: " + repr(entry))
+        if "path" in entry or root is None:
+            out.append(entry)
+            continue
+        #: BUG-1522: the path is IMPORTED from the declaration that owns it (one path, one home).
+        value, fault = _resolve_declared_in(root, str(entry.get("declared_in") or ""))
+        if fault:
+            if faults is None:
+                raise SystemExit("FAIL-CLOSED (" + PREFIX + "): " + fault)
+            faults.append(fault)
+            continue
+        merged: dict[str, Any] = {k: v for k, v in entry.items() if k != "declared_in"}
+        merged["path"] = value
+        merged["declared_in"] = str(entry.get("declared_in"))
+        out.append(merged)
     return out
 
 
@@ -189,7 +246,7 @@ def audit(root: Path, reg: dict[str, Any], note: dict[str, Any] | None = None) -
     scan_roots = [str(s) for s in (reg.get("scan_roots") or ["."])]
     max_depth = int(reg.get("max_depth") or 4)
     prune_dirs = {str(d) for d in (reg.get("prune_dirs") or [])}
-    declared = _declared(reg)
+    declared = _declared(reg, root=root, faults=faults)   # BUG-1522: a `declared_in` reference is IMPORTED
     on_disk = find_stores(root, scan_roots, max_depth, prune_dirs)
 
     authoritative = [d for d in declared if str(d.get("status")) == "authoritative"]
@@ -504,6 +561,51 @@ def controls() -> list[tuple[str, Callable[[], bool]]]:
                     and any(f.startswith("UNDECLARED-STORE") for f in faults)
                     and any("elsewhere/real.db" in f for f in faults))
 
+    def c18_declared_in_resolves() -> bool:
+        """BUG-1522: the path is IMPORTED from the declaration that owns it, and the store is judged normally."""
+        with tempfile.TemporaryDirectory() as td:
+            base = Path(td)
+            _seed_repo(base, {"gov/maxwell.db": ["fbs"], "cache/emb.sqlite": ["vec"]})
+            (base / "config").mkdir(parents=True, exist_ok=True)
+            (base / "config" / "embedding_store.yaml").write_text(
+                "store:\n  path: cache/emb.sqlite\n", encoding="utf-8")
+            reg = {"scan_roots": ["."], "max_depth": 4, "stores": [
+                dict(GOV),
+                {"declared_in": "config/embedding_store.yaml#store.path", "status": "derived",
+                 "why": "a rebuildable cache declared by reference, for this synthetic control case"}]}
+            note: dict = {}
+            faults = audit(base, reg, note)
+            if faults:
+                print("      faults: " + " | ".join(faults))
+            return not faults and note.get("declared") == 2
+
+    def c19_declared_in_unresolvable_key() -> bool:
+        """An imported path whose dotted key does not exist is a FAULT, never a silence (D-3034)."""
+        with tempfile.TemporaryDirectory() as td:
+            base = Path(td)
+            _seed_repo(base, {"gov/maxwell.db": ["fbs"], "cache/emb.sqlite": ["vec"]})
+            (base / "config").mkdir(parents=True, exist_ok=True)
+            (base / "config" / "embedding_store.yaml").write_text(
+                "store:\n  path: cache/emb.sqlite\n", encoding="utf-8")
+            reg = {"scan_roots": ["."], "max_depth": 4, "stores": [
+                dict(GOV),
+                {"declared_in": "config/embedding_store.yaml#store.gone", "status": "derived",
+                 "why": "a reference to a key the declaration does not carry - must be reported"}]}
+            faults = audit(base, reg)
+            return any(f.startswith("DECLARATION-UNRESOLVED") for f in faults)
+
+    def c20_declared_in_missing_file() -> bool:
+        """A reference whose SOURCE FILE is absent cannot be checked, so it is a fault rather than a pass."""
+        with tempfile.TemporaryDirectory() as td:
+            base = Path(td)
+            _seed_repo(base, {"gov/maxwell.db": ["fbs"], "cache/emb.sqlite": ["vec"]})
+            reg = {"scan_roots": ["."], "max_depth": 4, "stores": [
+                dict(GOV),
+                {"declared_in": "config/nope.yaml#store.path", "status": "derived",
+                 "why": "a reference to a file this repo does not carry - must be reported"}]}
+            faults = audit(base, reg)
+            return any(f.startswith("DECLARATION-UNRESOLVED") for f in faults)
+
     return [
         ("c01 a single authoritative store with no siblings is CLEAN", c01_clean),
         ("c02 an undeclared store is UNDECLARED-STORE", c02_undeclared),
@@ -522,8 +624,13 @@ def controls() -> list[tuple[str, Callable[[], bool]]]:
         ("c14 a region covering a DECLARED store is refused", c14_region_shadows_declaration),
         ("c15 a region covering the whole repo is refused", c15_region_blinds_repo),
         ("c16 a declared region does NOT loosen the rule elsewhere", c16_region_does_not_loosen),
+
         ("c17 a DECLARED transient dir (browser profile) is pruned by name, nothing outside it",
          c17_prune_dirs_is_declared_boundary),
+        ("c18 a `declared_in` reference is IMPORTED and the store is judged normally (BUG-1522)",
+         c18_declared_in_resolves),
+        ("c19 a `declared_in` reference whose KEY does not resolve is a FAULT", c19_declared_in_unresolvable_key),
+        ("c20 a `declared_in` reference whose FILE is absent is a FAULT", c20_declared_in_missing_file),
     ]
 
 
@@ -557,7 +664,8 @@ def main(argv: list[str]) -> int:
     if modes[0] == "--list":
         on_disk = find_stores(ROOT, [str(s) for s in (reg.get("scan_roots") or ["."])],
                               int(reg.get("max_depth") or 4))
-        declared = {str(d.get("path")): str(d.get("status")) for d in _declared(reg)}
+        declared = {str(d.get("path")): str(d.get("status"))
+                    for d in _declared(reg, root=ROOT)}   # BUG-1522: `declared_in` resolved for --list too
         for rel in sorted(on_disk):
             print("  " + rel.ljust(58) + on_disk[rel].ljust(20) + declared.get(rel, "UNDECLARED"))
         print(PREFIX + ": " + str(len(on_disk)) + " store(s) on disk, " + str(len(declared)) + " declared")

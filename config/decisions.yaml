@@ -41443,3 +41443,50 @@ decisions:
     \ them was RED in HEAD: \"(i) scripts/check_noqa_directives.py is a ladder rail with NO family\",\ni.e. the previous act landed a fault partition while reporting itself green on its own rails.\n\nSCOPE\
     \ (D-3273): one provider, one day, one path pair, invented request body. This measures the CLASSIFIER on two bodies it\nactually received; it does not claim the vocabulary now covers every envelope\
     \ any provider can emit.\n"
+- id: D-3537
+  date: '2026-11-17'
+  state: ACTIVE
+  category: A BUDGET NO INSTRUMENT CAN READ IS NOT A BUDGET - EVERY QUOTA LIMB MUST NAME ITS READER AND ITS UNIT, AND SPEND IS BOUNDED IN A UNIT A RAIL CAN COUNT
+  title: 'F1 declared 1,000 credits/month under a provenance string saying the figure was READ off the provider, while the provider dashboard shows only 40 rpm and no balance at all: the budget that alone
+    bounds a whole free rung was a reported number whose unit nothing can convert and whose page cannot be re-opened'
+  decision: "TAKEN 2026-11-17, on the owner's reading of the provider's own dashboard: \"the only available info 40rpm per minute\".\n\nTHE INSTANCE (BUG-1560). config/escalation_policy.yaml#F1_nvidia_nim.quota\
+    \ carried `credits_per_month: 1000` and\n`quota_source: PROVIDER_PUBLISHED_OWNER_READ_RPM_AND_CREDITS`. Half of that string is measured (40 rpm is on the page), half\nis reported (the credits came from\
+    \ research, and no page on this account shows a credit balance), and the two were averaged\ninto one token so a reader inherited the stronger provenance for the weaker limb. One rung, three quotients\
+    \ that matter, and\nthey are in three different conditions: rpm = PUBLISHED AND READABLE; credits = REPORTED AND UNREADABLE; tpm/rpd/tpd = NOT\nPUBLISHED AT ALL (absent, and - D-2957 - not zero and\
+    \ not a ceiling).\n\nTHE CONSEQUENCE IS A SPEND HAZARD, NOT A LABEL ERROR. On this rung `cost_usd_per_m: 0.0` does not mean unspendable, and no\nrpd/tpd exists, so `credits_per_month` is the ONLY cell\
+    \ that bounds a month of work - and nobody can convert it. With the\nunit UNKNOWN, a 12-item short-prompt sitting costs between 12 credits (1 per request) and ~200 (per 1k tokens): between 1.2 %\nand\
+    \ 20 % of a month, and nothing in the tree can say which. The probe that would resolve it (balance before - after, / 12)\nneeds the very balance that does not exist, so ONE absence blocks both the unit\
+    \ and the ceiling.\n\nTHE LAW, in three obligations:\n (1) A QUOTA LIMB THAT IS NOT READABLE IS NOT A LIMIT. Every limb is one of three declared conditions - MEASURED (an\n     instrument read it; e.g.\
+    \ F0's tpm, which arrives in response headers), REPORTED (an owner read it somewhere this\n     account cannot re-open), or ABSENT (nobody publishes it). The provenance string names WHICH, per limb,\
+    \ and may never\n     average two limbs into one token. A limb in REPORTED or ABSENT condition may not be consumed by a scheduler as if it\n     bounded anything.\n (2) DO NOT DELETE WHAT YOU CANNOT\
+    \ VERIFY (D-2957). The number stays, labelled with its condition. Deleting it would\n     substitute one falsehood for another: a rung with no budget cell reads as unbounded, which is a stronger claim\
+    \ than\n     the one we cannot check.\n (3) BOUND THE SPEND IN A UNIT A RAIL CAN COUNT. When the budgeted unit is unreadable, the enforceable quantity is the one\n     that IS readable: a request count\
+    \ against a published rate. F1 now carries `spend_policy: BOUNDED_IN_THE_ONE_READABLE_UNIT`\n     - at most ONE sitting of <= 12 requests per day, and NO long-context sitting until the unit and a readable\
+    \ balance both\n     exist. That is deliberately crude and deliberately executable: a crude bound that a rail can check outranks an exact\n     budget no instrument can.\n\nWHY THIS IS NOT BUG-1556\
+    \ AGAIN. BUG-1556 fixed a CHOSEN number wearing a PROVIDER's name (`tpm: 8000` under\n`PROVIDER_PUBLISHED_OWNER_READ`). This fixes the neighbouring case: a number that was genuinely read by a human,\
+    \ but becomes\nindistinguishable from a provider fact the moment it is written into a cell nothing can re-read. The first defect invents a\nceiling; the second makes a real reading unverifiable while\
+    \ wearing the same label. Both are D-3273 (a verdict may not claim\nmore than its instrument measures) applied to config, and both are invisible to every existing rail because `quota_source`\nhas NO\
+    \ machine consumer anywhere in this tree. That consumer rail is still owed by BUG-1554's resolution, and this record\ndoes not claim to have paid it - the comment in the file says so in as many words.\n\
+    \nWHAT THIS DOES NOT CLAIM: it does not require a readable budget before a rung may be USED. It requires that a rung whose\nbudget is unreadable be SPENT in countable units and labelled so. A free rung\
+    \ is not refused for having an unreadable\nceiling; it is refused the right to act as if it knew where that ceiling is.\n"
+  bugs:
+  - BUG-1560
+  - BUG-1556
+  files:
+  - config/escalation_policy.yaml
+  - scripts/check_free_tier_superiority.py
+  related:
+  - D-3273
+  - D-2957
+  - D-3536
+  - D-3434
+  supersedes: []
+  does_not_supersede: []
+  evidence: "MEASURED 2026-11-17, from the owner's dashboard reading, and reconcilable against the file itself:\n\n  F1_nvidia_nim.quota:\n    rpm: 40                                  # on the dashboard,\
+    \ readable, published\n    credits_per_month: 1000                  # owner's research; the dashboard shows NO balance\n    tpm: null (NOT_PUBLISHED_BY_PROVIDER)    # BUG-1556's correction, already\
+    \ in force\n    rpd: null   tpd: null                    # same\n    quota_source: PROVIDER_PUBLISHED_OWNER_READ_RPM_AND_CREDITS     <-- averaged a MEASURED limb with a REPORTED one\n\n  grep -rn \"\
+    quota_source\" --include=*.py .   ->  ONE hit, a COMMENT in run_free_tier_superiority.py\n  i.e. the provenance field that carries all of the above has no machine consumer at all.\n\nTHE READER'S OWN\
+    \ READING, unchanged by this record and correct as it stands:\n  ok free-tier superiority: 3 free tier(s) declared, 1 PROVEN (F0_groq_free), 2 UNPROVEN\n  controls 22/22 (was 20/20 before fault class\
+    \ (xi) - BUG-1559)\nand the config-integrity rail, widened in the same act (BUG-1558):\n  duplicate-keys: 173 config file(s) scanned, no duplicate keys and no displaced item\n  controls 5/5 (was 3/3)\n\
+    \nSCOPE (D-3273): one rung, one provider, one day, one owner reading. This resolves nothing about Z.ai's credit model (F2 has\nno credit cell at all - it is bounded by concurrency 1, a different and\
+    \ PERMANENT bound), and it does not measure the credit\nunit. The reading that would is named and blocked, not guessed.\n"

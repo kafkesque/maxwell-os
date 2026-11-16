@@ -8,9 +8,9 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1632 decisions (census stamp 5e4c64acf544a654, 2026-11-16) · 1398 bugs (366 open / 1030 closed / 2 held; highest OPEN = BUG-1555) · 130 open tasks (MUST 42 / SHOULD 82 / WORTH 6; OWNER-moved 1, pipeline-moved 129; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1633 decisions (census stamp 5d3e6f67a9409034, 2026-11-16) · 1402 bugs (366 open / 1034 closed / 2 held; highest OPEN = BUG-1555) · 130 open tasks (MUST 42 / SHOULD 82 / WORTH 6; OWNER-moved 1, pipeline-moved 129; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1632 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 894 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1632, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1633 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 895 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1633, D-2987/BUG-765)
 >
 > Open BUGS by severity (population = the census's 366 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 102 · 🟨 MED 197 · 🟩 LOW 52 · UNLABELLED 0 (BUG-757) of 366 open.
 >
@@ -49118,3 +49118,111 @@ The flagship ids are not reachable from this key, so no amount of declaration wo
 CONTROLS: `free-tier sitting door: 46/46` (was 42/42), four new and two-sided: a rung declaring a MEASURED tpm gets a
 window; a rung declaring `tpm: null` gets NONE; an undeclared tpm is the same absence and not a zero budget; and a zero
 tpm is absence rather than an empty window.
+
+## BUG-1557 (MED, FIXED 2026-11-17) — THREE IDS THE REGISTER CALLED ABSENT OR HOPELESS ANSWERED A LIVE REQUEST IN UNDER 2.1 s, AND THE PROBE WAS MISTAKEN FOR A LICENCE TO DECLARE THEM
+
+**TRIGGER (owner word, 2026-11-17): "in nvidia nim api dashobard the only availbe info 40rpm per minute I dont if its
+useable but if yes run the command you gave me".** Before spending a 12-item sitting the door was asked a prior
+question the register could answer for free: `resolve_model()` refuses any id that is not on the tier's declared
+`models:` list, so an undeclared id cannot be sat AT ALL. F1's `catalogue_only` block already carried
+`timed_out_twice` naming `deepseek-ai/deepseek-v4.1-flash`, `z-ai/glm-5.3-flash`, `openai/gpt-oss-20b` and
+`google/gemma-4-31b-it` from 2026-11-01, and its own comment said a 404 is a SAMPLE, not a property.
+
+**WHAT WAS MEASURED (temp/probe_nim_liveness.py, read-only, one INVENTED request per id, 16 max_tokens, 30 s
+ceiling — no credits spent beyond that):**
+
+    ALIVE  minimaxai/minimax-m3.1-flash   1.53 s
+    ALIVE  stepfun-ai/step-5-preview      0.61 s   <- the fastest reading ever taken on this rung
+    ALIVE  meta/muse-glimmer-30b          2.05 s
+    DEAD   deepseek-ai/deepseek-v4.1-flash 30.09 s TimeoutError   (5th failure)
+    DEAD   z-ai/glm-5.3-flash              30.09 s TimeoutError   (5th failure)
+
+So `timed_out_twice` was stale in its very name — five attempts, not two — and three ids the register had never
+carried were answering. The header was corrected to FIVE attempts with the contrast recorded (the rung is not slow;
+those two ids are), and the three live ids were DECLARED in `models:`.
+
+**THE MISTAKE THE PROBE INVITED, caught inside the hour and reverted (this is the part worth keeping).** Those three
+ids were ALREADY in `catalogue_only.too_slow_for_a_rung`, on a real full-cell wall clock — 81.40/62.10 s,
+41.23/109.87 s, 12.71 s. A 16-token answer measures TIME-TO-FIRST-PROMPT-ANSWER; a sitting measures COMPLETION of a
+real cell, and the second is the stronger measurement. Declaring them in `models:` would have let a future sitting
+burn credits on ids this file already knows cannot pay a wall clock. ALIVE IS NOT USABLE (D-3273: a verdict may not
+claim more than its instrument measures). The additions are reverted IN PLACE — the reversal is left in the file as
+the record, because the reasoning is the valuable artifact. What survives from the probe, honestly: their slowness
+is GENERATION, not cold loading, so they stay in `too_slow_for_a_rung` and are not moved to `cold_load_only`.
+
+**ANSWER TO THE OWNER'S QUESTION INSIDE THIS BUG: yes, 40 rpm is usable.** The door already schedules on it (2 s
+intervals = 30 rpm, under the cap), and a 12-item sitting is 12 requests. What is NOT usable is the command as
+previously framed: it was a CREDIT-DELTA probe (balance before − after, ÷ 12), and the dashboard shows no balance —
+so the delta reads UNKNOWN/UNKNOWN. That is BUG-1560, and it is why the sitting was NOT taken this act.
+
+## BUG-1558 (HIGH, FIXED 2026-11-17) — A HAND EDIT PUSHED A LIST ITEM INTO ITS NEIGHBOUR'S COMMENT, `yaml.safe_load` SAID "ok", AND `openai/gpt-oss-20b` STOPPED EXISTING
+
+**MEASURED 2026-11-17, reading back the file this session had just edited.** Inside
+`config/escalation_policy.yaml#free_cloud_ladder.tiers[F1_nvidia_nim].catalogue_only.timed_out_twice`:
+
+    - z-ai/glm-5.3-flash   # reachable; kept in the record so the desire is not re-litigated   - openai/gpt-oss-20b
+
+The fourth item had been collapsed onto the END of the third item's comment. YAML comments run to end of line, so
+`- openai/gpt-oss-20b` was PROSE. The parsed list held three items, not four, and every reader was silent:
+
+    python3 -c "import yaml; yaml.safe_load(open('config/escalation_policy.yaml')); print('yaml ok')"   ->  yaml ok
+
+This is the same question as BUG-730 one grain down. That rail's docstring asks "can any file here silently LOSE a
+key that was written into it?" — and the strict loader answered NO for keys while the file lost an ITEM. A config
+surface that can lose a written entry without a red light is the C16 class (no silent errors) at the item grain, and
+it is worse than a duplicate key because nothing warns, nothing diffs, and the item simply is not there.
+
+**REMEDY (the rail already existed; it was asked a wider question).** `scripts/check_config_duplicate_keys.py`
+now carries `displaced_items()`: it fires only when a line carries live content BEFORE its `#` AND its trailing
+comment ENDS in two-or-more spaces followed by `- item`. A line whose comment begins the line
+(`#   - some-model`) is a deliberate commented-out entry and is never reported. Detector proven over all 173
+config files BEFORE it was trusted: zero false positives, one true-negative shape exercised as a control.
+Selftest 3 -> 5 controls, two-sided (the swallow IS reported; the commented-out item is NOT).
+
+## BUG-1559 (MED, FIXED 2026-11-17) — ONE TIER DECLARED THREE IDS SAT-ABLE AND UNUSABLE AT THE SAME TIME, AND NO FAULT CLASS COULD SEE IT BECAUSE EVERY CLASS READS `superiority`
+
+**MEASURED 2026-11-17.** With BUG-1557's declaration applied, `check_free_tier_superiority.py` printed
+`ok free-tier superiority: 3 free tier(s) declared, 1 PROVEN, 2 UNPROVEN` — while `models:` listed
+`minimaxai/minimax-m3.1-flash`, `stepfun-ai/step-5-preview` and `meta/muse-glimmer-30b` and
+`catalogue_only.too_slow_for_a_rung` listed the same three. Two places in one file, opposite claims about the same
+subjects, and the reader green, because fault classes (i)–(x) all read a PROVEN cell and this tier claims nothing.
+
+**WHY IT MATTERS MORE THAN THE TYPO.** `models:` is not a comment: it is the exact list `resolve_model()` gates a
+sitting on. A contradiction there is an OPERATIONAL licence to spend a rung's credits on an id the same file records
+as unable to pay the wall clock. It was found by a human diff, which is luck, and the class is silent by construction.
+
+**REMEDY.** New fault class **(xi)** in the same reader: `declaration_conflicts(tier)` returns a fault for every id
+present in `models` AND in any `catalogue_only.*` list of that tier. Pure over its argument, so the controls drive it
+with invented tiers (D-3036). Selftest 20 -> 22 controls, two-sided (the overlap IS a fault; two disjoint lists are
+GREEN). Also recorded in the file: the reading is now taken on the CONFIG in both directions, which is the
+`quota:`/`superiority*`-consumer rail BUG-1554 still owes, in miniature.
+
+## BUG-1560 (HIGH, FIXED 2026-11-17) — F1's BUDGET NAMED A READING THAT CANNOT BE RE-READ: `quota_source` SAID THE CREDITS WERE "OWNER READ" OFF A DASHBOARD THAT SHOWS NO CREDITS
+
+**MEASURED 2026-11-17 from the owner's own reading: "in nvidia nim api dashobard the only availbe info 40rpm per
+minute".** The quota cell read:
+
+    credits_per_month: 1000
+    quota_source: PROVIDER_PUBLISHED_OWNER_READ_RPM_AND_CREDITS
+
+The rpm half is true (it is on the dashboard). The credits half is NOT: the figure came from the owner's research,
+and the page it came from cannot be re-opened on this account. One provenance string averaged a MEASURED limb with a
+REPORTED one, so the weaker reading wore the stronger one's name — BUG-1556's defect at the grain of a single word,
+in the one limb BUG-1556 did not touch (it fixed `tpm`, `rpd`, `tpd`).
+
+**THE CONSEQUENCE IS A SPEND HAZARD, NOT A LABEL ERROR.** `credits_per_month` is the ONLY cell on this rung that
+bounds a month's work (no rpd/tpd is published, and `cost_usd_per_m: 0.0` does not mean unspendable). With the unit
+UNKNOWN — 1 credit = 1 request? 1k tokens? 1M? — a 12-item short-prompt sitting costs between 12 and ~200 credits,
+i.e. between 1.2 % and 20 % of a month, and NOTHING in the tree can tell which. The probe that would have resolved it
+(balance before − balance after, ÷ 12) needs the very balance the dashboard does not show, so the same absence
+blocks the unit and the balance.
+
+**REMEDY, in the one unit an instrument CAN count.** The number is KEPT (it is the owner's reading, and D-2957:
+absent is not zero, so deleting it would invent a different falsehood), and three fields now carry the truth:
+`credits_source: OWNER_REPORTED_2026-11-16_NOT_VISIBLE_ON_DASHBOARD`, `credits_unit: UNKNOWN`, and
+`spend_policy: BOUNDED_IN_THE_ONE_READABLE_UNIT` — at most ONE sitting of <= 12 requests per day (<= 12 against a
+published 40 rpm), and NO long-context sitting until the unit and a readable balance both exist. `quota_source` is
+corrected to `PROVIDER_PUBLISHED_RPM_OWNER_READ__CREDITS_OWNER_REPORTED`. Recorded beside it, so no later reader
+mistakes it for a guard: `quota_source` has NO machine consumer in this tree (grep 2026-11-17: prose only).
+
+**CODIFIED as D-3537: A BUDGET NO INSTRUMENT CAN READ IS NOT A BUDGET — bound the spend in a unit you can count.**

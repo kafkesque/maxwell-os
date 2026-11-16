@@ -33,6 +33,8 @@ FAULT CLASSES (each one is a claim that does not resolve, which is the D-3034 er
   (viii)PROVEN whose median per-item seconds is NOT LOWER (a tie included)-> a tie is not superiority
   (ix)  UNPROVEN that nonetheless names a `superiority_cell`               -> an INERT declaration
   (x)   a cell naming a model that is not in the tier's own `models` list  -> a route that is not declared
+  (xi)  an id listed in `models` AND under `catalogue_only.*` of ONE tier  -> one file, two opposite claims
+        (BUG-1559: a tier that records an id as too slow and still lets a sitting point at it)
 
 WHY THE CELL MUST NAME A `day` (D-3438, BUG-1396, MEASURED 2026-11-11). `must_beat.faster` says the median
 per-item wall time must be lower on the SAME HOST, the SAME DAY, and until this week no witness row could
@@ -238,6 +240,46 @@ def median_secs(cell: list[dict[str, Any]]) -> float | None:
     return round(statistics.median(secs), 3)
 
 
+CATALOGUE_KEY = "catalogue_only"
+
+
+def declaration_conflicts(tier: dict[str, Any]) -> list[str]:
+    """Return the (xi) faults for one tier: ids it declares BOTH sat-able AND unusable.
+
+    `models:` is the list `scripts/run_free_tier_superiority.py#resolve_model()` will let a sitting
+    point at; every list under `catalogue_only:` is this tier's own register of ids it records as NOT
+    usable. An id in both is one declaration making two opposite claims about the same subject — and
+    no other fault class can see it, because all of them read `superiority`, which is silent here.
+
+    MEASURED 2026-11-17 (BUG-1559): a liveness probe found three ids answering in 0.61–2.05 s and they
+    were declared in `models:` — while the same file, one screen below, already listed all three under
+    `too_slow_for_a_rung` on a full-cell wall clock of 41.23–109.87 s. The edit was made, the reader ran
+    green, and only a human diff would have caught it. So the reader now asks the question the diff asked.
+
+    Args:
+        tier: one tier mapping from the ladder.
+
+    Returns:
+        One fault string per (bucket, id) that appears on both sides.
+    """
+    usable = {str(model) for model in (tier.get("models") or []) if isinstance(model, str)}
+    catalogue = tier.get(CATALOGUE_KEY) or {}
+    if not usable or not isinstance(catalogue, dict):
+        return []
+    faults: list[str] = []
+    for bucket in sorted(catalogue):
+        ids = catalogue[bucket]
+        if not isinstance(ids, list):
+            continue
+        both = sorted(usable & {str(item) for item in ids if isinstance(item, str)})
+        if both:
+            faults.append("(xi) " + str(tier.get("id") or "?") + ": " + ", ".join(both)
+                          + " is declared in `models` (a sitting may point at it) AND in `"
+                          + CATALOGUE_KEY + "." + str(bucket) + "` (this tier records it as not usable) — "
+                          "one file, two opposite claims; neither outranks the other, so remove one")
+    return faults
+
+
 def judge(ladder: dict[str, Any], rows: list[dict[str, Any]]) -> tuple[list[str], list[dict[str, Any]]]:
     """Return (faults, table) for every free tier against its own superiority claim.
 
@@ -266,6 +308,7 @@ def judge(ladder: dict[str, Any], rows: list[dict[str, Any]]) -> tuple[list[str]
             faults.append("(i) a free tier declares no id")
             table.append(entry)
             continue
+        faults.extend(declaration_conflicts(tier))
         if "superiority" not in tier:
             faults.append("(i) " + tid + ": a free tier carries no `superiority` field, so the licence "
                           "never reached it and nothing says whether it may be used")
@@ -523,6 +566,18 @@ def selftest() -> int:
                       base + _rows("cloud-z", [True] * 8, [0.5] * 8))
     check("(x) a cell measuring a model the tier does not declare is a route that is not declared",
           any(f.startswith("(x)") for f in faults), faults)
+
+    # ── BUG-1559: one file may not make two opposite claims about the same id ────────────────────────────────
+    conflicted = _tier(models=["cloud-x", "cloud-y"],
+                       catalogue_only={"too_slow_for_a_rung": ["cloud-y"]})
+    faults, _ = judge({LICENCE_KEY: {"evidence_states": states}, "tiers": [conflicted]}, base + win)
+    check("(xi) an id declared BOTH sat-able and unusable is a fault",
+          any(f.startswith("(xi)") and "cloud-y" in f for f in faults), faults)
+
+    disjoint = _tier(models=["cloud-x"], catalogue_only={"too_slow_for_a_rung": ["cloud-y"]})
+    faults, _ = judge({LICENCE_KEY: {"evidence_states": states}, "tiers": [disjoint]}, base + win)
+    check("(xi) two lists that do NOT touch are green (the inversion)",
+          not any(f.startswith("(xi)") for f in faults), faults)
 
     # ── D-3438 / BUG-1396: the cell must NAME its sitting, and a day may only NARROW ───────────────────────
     undated = dict(cell)

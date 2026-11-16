@@ -13,9 +13,9 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1632 decisions (census stamp 5e4c64acf544a654, 2026-11-16) · 1398 bugs (366 open / 1030 closed / 2 held; highest OPEN = BUG-1555) · 130 open tasks (MUST 42 / SHOULD 82 / WORTH 6; OWNER-moved 1, pipeline-moved 129; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1633 decisions (census stamp 5d3e6f67a9409034, 2026-11-16) · 1402 bugs (366 open / 1034 closed / 2 held; highest OPEN = BUG-1555) · 130 open tasks (MUST 42 / SHOULD 82 / WORTH 6; OWNER-moved 1, pipeline-moved 129; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1632 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 894 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1632, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1633 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 895 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1633, D-2987/BUG-765)
 >
 > Open BUGS by severity (population = the census's 366 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 102 · 🟨 MED 197 · 🟩 LOW 52 · UNLABELLED 0 (BUG-757) of 366 open.
 >
@@ -15460,3 +15460,38 @@ that does not exist is a fault of the caller, and retrying it spends a free tier
 **Not claimed:** that a status line is worthless — it is a real measurement of what the edge decided, and it is what a
 breaker should read. What is claimed is that the status line is not the **answer**, and a reader holding the body has no
 excuse for classifying without it.
+## D-3537 — A BUDGET NO INSTRUMENT CAN READ IS NOT A BUDGET (minted 2026-11-17)
+
+The owner opened the NVIDIA dashboard and found one number on it: **40 rpm**. The rung's config claims two.
+
+| limb | value | condition | who can re-read it |
+|---|---|---|---|
+| `rpm` | 40 | **MEASURED** | anyone with the page |
+| `credits_per_month` | 1,000 | **REPORTED** | nobody — the page shows no balance |
+| `tpm` / `rpd` / `tpd` | `null` | **ABSENT** | the provider publishes none (D-2957: not zero, not a ceiling) |
+
+One provenance string, `PROVIDER_PUBLISHED_OWNER_READ_RPM_AND_CREDITS`, averaged all three so the reported limb wore the
+measured limb's name. **BUG-1560**: same defect as BUG-1556 (a chosen ceiling wearing a provider's name), in the one limb
+BUG-1556 did not touch.
+
+**Why it is a spend hazard rather than a label error.** `cost_usd_per_m: 0.0` does not mean unspendable, and no rpd/tpd
+exists — so `credits_per_month` is the *only* thing bounding a month's work, and its unit is unmeasured. A 12-item
+short-prompt sitting costs **between 12 credits and ~200** depending on whether a credit is a request or a thousand tokens:
+1.2 %–20 % of the month, and nothing in the tree can tell which. The probe that would resolve it (balance before − after,
+÷ 12) needs the balance that does not exist.
+
+**The three obligations now binding:**
+
+1. **Per-limb condition.** Every quota limb is MEASURED, REPORTED or ABSENT, named separately. A string may never average
+   two limbs into one token.
+2. **Do not delete what you cannot verify** (D-2957). The number stays with its condition attached; a rung with no budget
+   cell would read as *unbounded*, which is a stronger claim than the one we cannot check.
+3. **Bound the spend in a unit a rail can count.** When the budgeted unit is unreadable, the enforceable quantity is the
+   readable one: **≤ 1 sitting of ≤ 12 requests per day, no long-context sitting** until the unit and a readable balance
+   exist (`spend_policy: BOUNDED_IN_THE_ONE_READABLE_UNIT`).
+
+A crude bound a rail can check outranks an exact budget no instrument can.
+
+**Not claimed:** a rung is not refused for having an unreadable ceiling — only refused the right to *act as if it knew
+where that ceiling is*. And `quota_source` still has **no machine consumer in the tree** (one grep hit: a comment). That
+consumer rail remains owed by BUG-1554's resolution; the file now says so next to the field.

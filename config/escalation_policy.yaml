@@ -502,9 +502,26 @@ free_cloud_ladder:
       quota:
         scope: 'per-ORGANISATION, free catalogue'
         rpm: 40                       #: PROVIDER-PUBLISHED, read by the owner 2026-11-16
-        credits_per_month: 1000       #: THE REAL BUDGET on this rung: credits, not requests. No rpd/tpd is published
-                                      #: by the provider, so the monthly credit balance is what bounds a day's work -
-                                      #: a rung that costs 0.0 USD can still be SPENT, and this is the cell that says so.
+        credits_per_month: 1000       #: ⚠️ BUG-1560 (MEASURED 2026-11-17): this is the cell that WOULD be the real
+                                      #: budget on this rung — credits, not requests, because a rung that costs 0.0 USD
+                                      #: can still be SPENT. It cannot bound anything yet, and the two reasons are named
+                                      #: in the two fields below rather than left for a reader to infer. The number is
+                                      #: kept (it is the owner's reading, not ours) and it is NOT deleted (D-2957: absent
+                                      #: is not zero) — but nothing may spend against a balance no instrument can read.
+        credits_source: OWNER_REPORTED_2026-11-16_NOT_VISIBLE_ON_DASHBOARD
+                                      #: the owner read "1,000 credits / month" and then reported, 2026-11-17, that
+                                      #: the provider dashboard shows ONLY "40 rpm" — so the credit figure comes from
+                                      #: the owner's research and NOT from a page this account can re-open. A budget
+                                      #: whose page cannot be re-read is a REPORTED figure, and it is labelled as one.
+        credits_unit: UNKNOWN         #: 1 credit = 1 request? 1k tokens? 1M tokens? UNMEASURED. The probe that
+                                      #: would have resolved it (balance before − balance after ÷ 12) needs the very
+                                      #: balance the dashboard does not show, so the same absence blocks both fields.
+        spend_policy: BOUNDED_IN_THE_ONE_READABLE_UNIT
+                                      #: what actually bounds this rung today, in the unit an instrument CAN count:
+                                      #: at most ONE sitting of <= 12 requests per day (<= 12 requests against a
+                                      #: published 40 rpm), and NO long-context sitting until `credits_unit` and a
+                                      #: readable balance both exist. The rule this encodes (D-3537): a budget no
+                                      #: instrument can read is not a budget — bound the spend in a unit you can count.
         tpm: null                     #: ⚠️ BUG-1556 (MEASURED 2026-11-16). This cell used to read `tpm: 8000`, and the line
                                       #: under it said `quota_source: PROVIDER_PUBLISHED_OWNER_READ` - so the MACHINE-READABLE
                                       #: provenance asserted the provider had published a figure that the owner's own reading
@@ -520,9 +537,17 @@ free_cloud_ladder:
                                       #: tpm/rpd/tpd. An ABSENT window is not zero and not a ceiling (D-2957).
         rpd: null                     #: same reason: not published. `credits_per_month` is the real budget on this rung.
         tpd: null
-        quota_source: PROVIDER_PUBLISHED_OWNER_READ_RPM_AND_CREDITS
-                                      #: corrected 2026-11-16 (BUG-1556): this names what was actually READ off the provider
-                                      #: (40 rpm, 1,000 credits/month) and NOT a figure we chose.
+        quota_source: PROVIDER_PUBLISHED_RPM_OWNER_READ__CREDITS_OWNER_REPORTED
+                                      #: corrected 2026-11-16 (BUG-1556) and AGAIN 2026-11-17 (BUG-1560): the old value
+                                      #: said `..._RPM_AND_CREDITS`, which read as "both figures were read off the
+                                      #: provider". Only ONE was: the 40 rpm is on the dashboard the owner can open,
+                                      #: the 1,000 credits is not (2026-11-17: "the only available info 40rpm per
+                                      #: minute"). A provenance string that averages a measured limb with a reported
+                                      #: one licenses the weaker reading to wear the stronger one — BUG-1556's defect
+                                      #: at the grain of a single word. The two limbs are now named separately.
+                                      #: NOTE FOR THE NEXT READER: `quota_source` has NO machine consumer in this tree
+                                      #: (grep 2026-11-17: prose only). It is therefore a label, not a guard, and the
+                                      #: `quota:`-consumer rail owed by BUG-1554 is still owed.
         read_on: '2026-11-16'         #: the day the 40 rpm / 1,000 credits were read; the provider states limits are
                                       #: ACCOUNT- and MODEL-specific and can move with traffic, so the date is part of
                                       #: the fact (D-3273: a quota is a reading, never a constant).
@@ -538,6 +563,18 @@ free_cloud_ladder:
         - nvidia/nemotron-3-nano-omni-30b-a3b-reasoning # 2.60 s, 256 k ctx — reasoning-tuned, small
         - poolside/laguna-xs-2.1                      # 1.49 s, 262 k ctx
         - mistralai/mistral-large-4-1t-a52b           # 13.64 s — a 1 T-parameter model at $0, kept LAST for speed
+        #: ⚠️ BUG-1557/BUG-1559 (MEASURED 2026-11-17, REVERSED WITHIN THE HOUR — kept as the record of the reversal
+        #: rather than deleted, because the mistake is the useful part). A liveness probe (temp/probe_nim_liveness.py,
+        #: one invented request, 16 max_tokens, 30 s ceiling) found minimaxai/minimax-m3.1-flash ALIVE 1.53 s,
+        #: stepfun-ai/step-5-preview ALIVE 0.61 s and meta/muse-glimmer-30b ALIVE 2.05 s, and they were DECLARED here
+        #: on the strength of it. That was wrong, and the same file said so one screen below: all three are already in
+        #: `catalogue_only.too_slow_for_a_rung` on a MEASURED full-cell wall clock (81.40/62.10 s, 41.23/109.87 s,
+        #: 12.71 s). A 16-token answer measures TIME-TO-FIRST-PROMPT-ANSWER; a sitting measures COMPLETION of a real
+        #: cell. The second is the stronger measurement and it outranks the first, so `models:` — the list
+        #: `resolve_model()` will let a sitting point at — must not carry them. ALIVE IS NOT USABLE (D-3273: a
+        #: reading may not claim more than its instrument measures). What the probe DID establish is worth keeping:
+        #: these ids load and answer PROMPTLY, so their slowness is GENERATION, not cold loading — which is why they
+        #: stay in `too_slow_for_a_rung` with their readings and are not moved to `cold_load_only`.
       # ENTITLED BUT NOT SERVICEABLE (D-3038: recorded so none is re-proposed from memory). All of these are
       # LISTED in this account's own /models and none can be used: a catalogue id is not an entitlement (D-3034).
       catalogue_only:
@@ -566,10 +603,19 @@ free_cloud_ladder:
           - mistralai/codestral-22b-instruct-v0.1
           - nvidia/cosmos-reason2-8b
           - "(+ 27 further legacy ids, all HTTP 404 'not found for account' — see governance/free_tier_census.jsonl)"
-        timed_out_twice:   # FOUR attempts across two passes (2 x 150 s each) and no answer: UNUSABLE
+        timed_out_twice:   # FIVE attempts and no answer: 2 x 150 s on 2026-11-01, and 1 x 30 s RE-PROBED 2026-11-17
+                           # (temp/probe_nim_liveness.py). Both ids below are listed in this account's /models and are
+                           # the two the owner most wants; neither answers. Kept so the desire is not re-litigated a
+                           # third time - and note the contrast in the SAME probe: minimax-m3.1-flash, step-5-preview
+                           # and muse-glimmer-30b all answered in under 2.1 s. The rung is not slow; these two ids are.
           - deepseek-ai/deepseek-v4.1-flash   # 1 M ctx, agentic coding — the most DESIRED id here, and the least
           - z-ai/glm-5.3-flash                # reachable; kept in the record so the desire is not re-litigated
-          - openai/gpt-oss-20b
+          - openai/gpt-oss-20b                # BUG-1558: this line was SWALLOWED into the comment above by a hand
+                                              # edit (it read `... re-litigated          - openai/gpt-oss-20b`), so the
+                                              # item vanished from the parsed list while `yaml.safe_load` said "ok".
+                                              # Restored 2026-11-17; the detector now lives in
+                                              # scripts/check_config_duplicate_keys.py (a file may not silently LOSE
+                                              # what was written into it — the same question as a duplicate key).
           - google/gemma-4-31b-it
         cold_load_only:    # a first pass of 150 s is not a verdict — MEASURED: this id timed out twice in pass 1
           - meta/llama-3.2-90b-vision-instruct # and ANSWERED in 52.58 s in pass 2. Cold, not dead (D-3273).

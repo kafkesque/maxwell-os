@@ -1,15 +1,15 @@
 {
   "schema_version": "1.0",
   "source_path": "config/decisions.yaml",
-  "source_sha256": "c5a230b2ff3f6f8ffcb03f8403acc47f9599dbee4995d6f9c2090a564b372958",
+  "source_sha256": "f88d95f37f757d942d481760948bb20aa7a923e4895424440859dd12079d108d",
   "written_by": "scripts/recompute_decision_summary.py",
-  "decisions_sha256_16": "5e4c64acf544a654",
-  "total_decisions": 1632,
+  "decisions_sha256_16": "5d3e6f67a9409034",
+  "total_decisions": 1633,
   "summary": {
-    "total": 1632,
+    "total": 1633,
     "proposed": 26,
     "draft": 1,
-    "active": 894,
+    "active": 895,
     "stale": 0,
     "superseded": 26,
     "archived": 8,
@@ -23,6 +23,7 @@
     "abandoned": 0,
     "by_category": {
       "A BATCH REPORTS WHAT IT DID, AND A TRANCHE COUNTS WORK — the applier's verdict and its unit are both declared (BUG-923/BUG-924)": 1,
+      "A BUDGET NO INSTRUMENT CAN READ IS NOT A BUDGET - EVERY QUOTA LIMB MUST NAME ITS READER AND ITS UNIT, AND SPEND IS BOUNDED IN A UNIT A RAIL CAN COUNT": 1,
       "A CERTIFIER MARKS STRANGER-WRITTEN MATERIAL AS DATA, AND THE MARK MUST BE ONE THE MATERIAL CANNOT FORGE - THE MECHANISM IS ONE FENCE AND THE LAW IS WRITTEN FOR AN ACT, SO THE REVIEW SEAT'S FENCE MAY NOT BE COPIED INTO THE EXTRACTION SEAT WHERE IT WAS MEASURED INERT": 1,
       "A CHECK MUST BE ABLE TO ANSWER WHERE IT RUNS, AND A CLAIM MUST BE CHECKED ON EVERY SIDE IT IS MADE": 1,
       "A CLASS CEILING BINDS AT THE DECISION THAT CAN ACT ON IT - THE DAILY VERDICT READS POOLED, PROMOTION READS EVERY TIER": 1,

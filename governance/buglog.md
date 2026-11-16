@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1626 decisions (census stamp 5081ede07fec6c7d, 2026-11-16) · 1381 bugs (366 open / 1013 closed / 2 held; highest OPEN = BUG-1538) · 132 open tasks (MUST 43 / SHOULD 83 / WORTH 6; OWNER-moved 1, pipeline-moved 131; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1626 decisions (census stamp 5081ede07fec6c7d, 2026-11-16) · 1381 bugs (365 open / 1014 closed / 2 held; highest OPEN = BUG-1537) · 132 open tasks (MUST 43 / SHOULD 83 / WORTH 6; OWNER-moved 1, pipeline-moved 131; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1626 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 888 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1626, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 366 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 103 · 🟨 MED 196 · 🟩 LOW 52 · UNLABELLED 0 (BUG-757) of 366 open.
+> Open BUGS by severity (population = the census's 365 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 103 · 🟨 MED 195 · 🟩 LOW 52 · UNLABELLED 0 (BUG-757) of 365 open.
 >
 > **OWNER LANE (1) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -48039,7 +48039,7 @@ Four items of accuracy and three of the four false rejects, for one declared par
 
 **Correction to this block's own closing paragraph (D-3038: quote, do not edit).** The paragraph above says the bench was run "by naming the module through a shell variable" because the launcher's own text matched. That workaround was NOT what unblocked it: the blocker was an OUTER `caffeinate` wrapper, a separate process whose argv carried the module name, and the wrapper is REDUNDANT — `tools/model_eval_suite.py#main` already holds its own power assertion through `scripts/lib/keep_awake.py` (D-3313/BUG-1526) and prints `power assertion HELD` on every run. The bench is run clean, with no wrapper. The BUG-1528 residue stands (an ancestor's TEXT is still never a command), but it was not what refused today.
 
-## BUG-1538 (MED, OPEN 2026-11-16) — THE DECLARED BOOT STEP THAT STARTS THE ENGINE SWALLOWED A FAILED CONFIG READ, COULD NOT DERIVE A TARGET, AND REPORTED THE ONLY FAULT IT COULD NOT HAVE — A TIMEOUT
+## BUG-1538 (MED, FIXED 2026-11-16) — THE DECLARED BOOT STEP THAT STARTS THE ENGINE SWALLOWED A FAILED CONFIG READ, COULD NOT DERIVE A TARGET, AND REPORTED THE ONLY FAULT IT COULD NOT HAVE — A TIMEOUT
 
 **Found by:** running boot step 3 (`bash pipeline/omlx_engine_guard.sh`) on a shell whose `python3` is `/usr/bin/python3`, where PyYAML is absent.
 
@@ -48067,3 +48067,14 @@ Four items of accuracy and three of the four false rejects, for one declared par
 **OWNER WORD, 2026-11-16: OPTION (A) TAKEN, PAIRED WITH THE DETERMINISTIC FLOOR (T-459).** Offered (A) keep `false_approve_ceiling` 0.10 and carry the seat UNCERTIFIED as named debt, (B) re-record the ceiling per class, (C) split the key into two instruments — the owner chose **(A) + T-459** on the stated recommendation. Nothing in config moved: the ceiling, `tiers.deep.status` and `tiers.deep.reviewer` are as they were, and this bug stays OPEN carrying the fact that every R5 APPROVE since the reconstruction shard landed is granted by a seat whose measured false-approve rate (0.1250, three of 24) exceeds the declared ceiling that decides who may hold it. The reason (A) is the right reading and not merely the cheap one: (B) and (C) both buy a green by re-drawing the population the number is divided by, and the class they would re-tier away is the one that produced this bug.
 
 **T-459 EXECUTED — THE BLIND CLASS HAS A DETERMINISTIC FLOOR.** The three shapes the seat cannot see are parser-decidable, so they are now read by `ast` at the commit boundary instead of asked of a 20B model: `scripts/check_record_promise.py` (fatal guard, family F6), reading (R1) a value pulled out by key whose `KeyError`/`IndexError` handler only continues while a docstring claims completeness, (R2) a count returned from a summary field under a docstring claiming derivation, and (R3) an identity matched against the raw text of a document whose own path declares a structured format. **A/B measured BEFORE it was wired** (D-3530's rule, and the first act that obeyed it): arm A over the 48-item answer key — 3 of 3 target defects convicted, **0 of 24 clean items**; arm B over the live tree — **0 sites in 799 modules**, so it is a REGRESSION GUARD and not a cleanup. Two earlier drafts fired on **191** and then **23** live sites and were falsified by reading the sites they named, which is why the rules are narrow. The rail's control set IS this bug's answer key, so the reviewer's benchmark and the rail cannot disagree about what these three defects are: a green selftest means all 48 gold items plus a synthetic positive and negative per rule plus an absent-config refusal held.
+
+
+**FIXED 2026-11-16 — the read fails closed, and the falsification is the four-arm one the boot step needed.** `read_cfg` now captures the child's status AND stderr, refuses on a non-zero status or an empty value, NAMES the interpreter it used, and prints the child's own traceback so the missing module is the first thing an operator sees. The three call sites are CHECKED (`|| exit 1`) rather than trusting the assignment — an `exit` inside the `"$(read_cfg …)"` subshell would leave the outer script holding an empty variable, which is this same bug wearing a different hat, so the refusal has to reach the caller's control flow. A defence-in-depth check refuses before the probe if any of host/port/bundle is empty, which can only fire on a path the env-var branch did not validate.
+
+Four arms, all run:
+  (a) `PATH=/usr/bin:/bin bash pipeline/omlx_engine_guard.sh` (the exact shell that produced this bug) → **0.053 s**, rc 1, naming `config/engine.yaml#host`, the interpreter, and `ModuleNotFoundError: No module named 'yaml'`. Before: **120 s**, then `FAIL: http://:/health did not answer within 120s`.
+  (b) healthy path → `ok: the engine already answers http://127.0.0.1:11435/health - nothing started`, 0.28 s, rc 0.
+  (c) the BUG-940 launchd route (`OMLX_ENGINE_HOST/PORT/BUNDLE` set, no repo read) → unchanged, rc 0.
+  (d) a config whose key does not resolve (host renamed in a scratch copy, then restored; `git diff` on config/engine.yaml is empty) → refused with `KeyError: 'host'` printed, rc 1.
+
+What is NOT fixed and is named rather than left implicit: the interpreter is still `python3` by default (now overridable via `MAXWELL_PYTHON` and always NAMED on failure). Whether this repository should pin one interpreter for every shell rail is a wider declaration than this bug — the rails' python and the engine's own `oracle_python` are two different interpreters on purpose, so the declaration belongs with them, not here.

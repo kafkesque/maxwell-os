@@ -41,15 +41,43 @@ set -o pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO="$(cd "$HERE/.." && pwd)"
 
+# BUG-1538, MEASURED 2026-11-16: this read SWALLOWED its own failure. The heredoc `python3` died on a missing
+# PyYAML, `read_cfg` returned the empty string for host, port AND bundle, and the guard then composed
+# `URL="http://:/health"`, waited the full WAIT_S (120 s) and printed `FAIL: http://:/health did not answer within
+# 120s` - a verdict about the ENGINE, arriving two minutes later, about a fault that was in THIS function. The engine
+# was UP the whole time. So the read FAILS CLOSED now (C16): a non-zero child status or an empty value is a refusal
+# that names the interpreter and prints the child's own stderr, and the CALLER checks it - an `exit` inside the
+# `"$(read_cfg ...)"` subshell would only leave the outer script holding an empty variable, which is this same bug
+# wearing a different hat.
+# The interpreter is `python3` by default with an explicit override, the same shape as MAXWELL_ENGINE_WAIT_S below.
+# It is NAMED in the failure message because the whole point is that the operator is told WHICH interpreter could not
+# read this file; the path and the key still come from the arguments (C12: no second copy of either).
 read_cfg() {
-  python3 - "$REPO/config/engine.yaml" "$1" <<'PY'
+  local key="$1" py="${MAXWELL_PYTHON:-python3}" value err rc
+  err="$(mktemp -t omlx_cfg)"
+  value="$("$py" - "$REPO/config/engine.yaml" "$key" 2>"$err" <<'PY'
 import sys, yaml
-doc = yaml.safe_load(open(sys.argv[1]))
-node = doc["engine"]
-for key in sys.argv[2].split("."):
-    node = node[key]
+with open(sys.argv[1], encoding="utf-8") as handle:
+    node = yaml.safe_load(handle)["engine"]
+for part in sys.argv[2].split("."):
+    node = node[part]
 print(node)
 PY
+)"
+  rc=$?
+  if [ "$rc" -ne 0 ] || [ -z "$value" ]; then
+    {
+      echo "FAIL-CLOSED (C16, BUG-1538): could not read config/engine.yaml#$key with '$py' (rc=$rc)."
+      echo "  This guard will NOT compose a URL out of an empty field: an empty host and port once produced"
+      echo "  'http://:/health' and a 120 s wait, reported as a TIMEOUT of the ENGINE (BUG-1538)."
+      echo "  The interpreter's own output follows - if it names no module, that interpreter cannot read YAML:"
+      sed 's/^/    /' "$err"
+    } >&2
+    rm -f "$err"
+    return 1
+  fi
+  rm -f "$err"
+  printf '%s\n' "$value"
 }
 
 # BUG-940 fix: when launchd launches this script it lives OUTSIDE the repo (in ~/.omlx/), so the
@@ -63,9 +91,18 @@ if [ -n "${OMLX_ENGINE_HOST:-}" ] && [ -n "${OMLX_ENGINE_PORT:-}" ] && [ -n "${O
   ENGINE_PORT="$OMLX_ENGINE_PORT"
   ENGINE_BUNDLE="$OMLX_ENGINE_BUNDLE"
 else
-  ENGINE_HOST="$(read_cfg host)"
-  ENGINE_PORT="$(read_cfg port)"
-  ENGINE_BUNDLE="$(read_cfg bundle)"
+  # Each read is CHECKED: a refusal here must stop the guard, never hand it an empty field to compose a target from.
+  ENGINE_HOST="$(read_cfg host)" || exit 1
+  ENGINE_PORT="$(read_cfg port)" || exit 1
+  ENGINE_BUNDLE="$(read_cfg bundle)" || exit 1
+fi
+
+# DEFENCE IN DEPTH (BUG-1538): the env-var branch validates its own three variables, so this check can only fire on a
+# path that reached here empty - and if it ever does, the guard refuses instead of asking the network about a target
+# that cannot exist. An empty component is not a default; it is a missing fact.
+if [ -z "${ENGINE_HOST}" ] || [ -z "${ENGINE_PORT}" ] || [ -z "${ENGINE_BUNDLE}" ]; then
+  echo "FAIL-CLOSED (C16, BUG-1538): engine host/port/bundle is empty (host='${ENGINE_HOST}' port='${ENGINE_PORT}' bundle='${ENGINE_BUNDLE}') - refusing to probe or start anything" >&2
+  exit 1
 fi
 
 URL="http://${ENGINE_HOST}:${ENGINE_PORT}/health"

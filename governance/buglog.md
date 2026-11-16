@@ -8,7 +8,7 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1631 decisions (census stamp 85a263a1ce42aba6, 2026-11-16) · 1392 bugs (366 open / 1024 closed / 2 held; highest OPEN = BUG-1550) · 130 open tasks (MUST 42 / SHOULD 82 / WORTH 6; OWNER-moved 1, pipeline-moved 129; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1631 decisions (census stamp 85a263a1ce42aba6, 2026-11-16) · 1393 bugs (366 open / 1025 closed / 2 held; highest OPEN = BUG-1551) · 130 open tasks (MUST 42 / SHOULD 82 / WORTH 6; OWNER-moved 1, pipeline-moved 129; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1631 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 893 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1631, D-2987/BUG-765)
 >
@@ -48665,7 +48665,7 @@ is not invented below; it is copied from the file that serves every query.
 inside the act that finds it — and the measured cost of NOT doing so is on record: BUG-1548 itself was found after
 its own act had closed and cost a whole extra commit cycle. Nothing is repaired here beyond the instance the reviewer
 named, and no ceiling moved.
-## BUG-1550 (MED, OPEN 2026-11-16) — TWO OF THE THREE FREE RUNGS DECLARE NO QUOTA AT ALL, AND THE ONLY INSTRUMENT THAT COULD PROVE THEM REFUSES TO RUN WITHOUT ONE — SO THEY ARE UNPROVABLE BY CONSTRUCTION WHILE READING AS LIVE ROUTES WITH A WORKING KEY
+## BUG-1550 (MED, FIXED 2026-11-16) — TWO OF THE THREE FREE RUNGS DECLARE NO QUOTA AT ALL, AND THE ONLY INSTRUMENT THAT COULD PROVE THEM REFUSES TO RUN WITHOUT ONE — SO THEY WERE UNPROVABLE BY CONSTRUCTION WHILE READING AS LIVE ROUTES WITH A WORKING KEY — TWO OF THE THREE FREE RUNGS DECLARE NO QUOTA AT ALL, AND THE ONLY INSTRUMENT THAT COULD PROVE THEM REFUSES TO RUN WITHOUT ONE — SO THEY ARE UNPROVABLE BY CONSTRUCTION WHILE READING AS LIVE ROUTES WITH A WORKING KEY
 
 **MEASURED 2026-11-16, in one shell line, while trying to sit the most capable free model the tree declares.**
 
@@ -48745,3 +48745,78 @@ entry above sizes the population at 68 files that carry the `maxwell.db` literal
   INVOCATION test, not a citation test, or it will report a graveyard as a live system. The refined remedy is therefore:
   one reader, two columns per file ("named by X" / "invoked by Y"), refusing the claim "live" to any file whose only Y is a
   docstring. That reader is its own act with its own R5 draw, exactly as the entry argued.
+
+**RESOLUTION 2026-11-16 — the quota cells are declared from the PROVIDERS' PUBLISHED limits, and the measurement they
+unlocked REFUSED the rung rather than blessing it. Which is the point: the bug was never "the rung is bad", it was "the
+rung could not be asked".**
+
+WHAT WAS DECLARED, and by whom: the OWNER read the provider facts and supplied them in the sitting, which is the same
+authority chain every ceiling in this tree uses (a declaration is a reading with a name and a date attached):
+  * NIM — **40 rpm, 1,000 credits per month**. No rpd/tpd is published, so the monthly CREDIT balance is the real budget:
+    a rung priced at 0.0 USD can still be SPENT, and `credits_per_month` is now the cell that says so.
+  * Z.ai — limits are **concurrency**, not a rate: the one hard published figure is **1 in-flight request per free model
+    per account**. The "~60 rpm / ~1,000 rpd" numbers circulating in forums are a third-party tracker's estimate and
+    OpenRouter's 20 rpm / 50 rpd applies to its own `:free` route, not to a direct call. So F2's cell declares
+    `concurrency: 1` beside the pace the scheduler needs, and `quota_source` keeps the two from being confused. Both
+    cells carry `read_on: '2026-11-16'` because both providers state their limits are account- and model-specific and can
+    move with traffic - a quota is a READING, never a constant (D-3273).
+  MEASURED while doing it, and recorded because it shaped the cells: a probe of ONE invented request per rung answered
+  HTTP 200 on both, and NEITHER emitted an `x-ratelimit-*` header - so the cap could not be read off the wire, which is
+  why these two cells are provider-published (owner-read) rather than wire-read, and why the tpm on both is declared as a
+  CEILING WE CHOOSE rather than dressed as a provider fact.
+
+WHAT THE MEASUREMENT THEN SAID (the invented `substep_plan` fixture, same day, through the declared door, 24 witness rows
+each):
+    nvidia/nemotron-3-ultra-550b-a55b      score 0.8333   median 9.61 s   REFUSED: FASTER: NO (tie on score, 26% slower)
+    nvidia/nemotron-3.5-lightning-30b-a3b  score 0.0833   median 4.58 s   REFUSED: BETTER: NO (1 of 12 correct)
+    gpt-oss-20b-MXFP4-Q8 (the local seat)  score 0.8333   median 7.26-7.63 s
+So the rung's FLAGSHIP is not better than the local seat on this fixture, and its FASTEST reliable id is not usable - the
+licence refused both, correctly, and F1 stays `UNPROVEN` **by evidence** instead of by absence. The interesting negative
+is worth keeping: capability did not buy accuracy here, and the 550B's 1 M context bought nothing on 12 short items. The
+fixture is not saturated in general (it separates 1.00 / 0.83 / 0.08 cleanly) - it is saturated FOR THE gpt-oss FAMILY,
+which is the finding D-3535 already suspected and this sitting confirms from the other side.
+
+WHAT REMAINS OPEN, named rather than implied: (1) F2 is still NOT sittable and the quota cell does not change that - its
+`child_wire` is `anthropic` while the door speaks only the OpenAI wire, and a sitting on the wrong wire would claim
+evidence about a route the child never uses (D-3273). The sitting that measured "glm-4.7-flash answers 200" ran on the
+OpenAI wire and is recorded here as a WIRE reading, not as a superiority cell. (2) Two ids this account's /models lists
+today - `deepseek-ai/deepseek-v4.1-flash` and `z-ai/glm-5.3-flash` - are not yet sat; each costs one sitting against a
+1,000-credit month, and neither was spent in this act. (3) BUG-1551 was filed from the same probe: this provider answers
+HTTP 200 with a `404 NOT_FOUND` body, so the door's status-line classifier can score a wrong PATH as model incompetence.
+
+## BUG-1551 (MED, OPEN 2026-11-16) — A PROVIDER ANSWERS `HTTP 200` WITH A `404 NOT_FOUND` IN THE BODY, SO EVERY INSTRUMENT THAT CLASSIFIES BY STATUS LINE RECORDS A DEAD ROUTE AS A LIVE ONE
+
+**MEASURED 2026-11-16, two calls, one path apart.** Probing the Z.ai rung while declaring its missing quota (BUG-1550):
+
+    POST https://api.z.ai/api/anthropic/messages      -> HTTP 200  {"code":500,"msg":"404 NOT_FOUND","success":false}
+    POST https://api.z.ai/api/anthropic/v1/messages   -> HTTP 200  {"id":"msg_2026...","type":"message",...}
+
+The first URL is one path segment short and does NOT exist. The provider still answers **200**, and the error is only in
+the body, as a provider-shaped envelope (`code`, `msg`, `success`). Any reader that trusts the status line sees a healthy
+route and a model that produced nothing.
+
+**WHY IT MATTERS HERE, concretely.** `scripts/run_free_tier_superiority.py#cloud_call` records `http` and a `class`
+derived from it, and the reader excludes `na` rows from BOTH numerator and denominator precisely so a transport fault
+shrinks the ruler instead of scoring as a wrong answer. A 200-carried 404 defeats exactly that: the row is written as a
+MEASURED item, the grader scores the empty text as a FAIL, and a WRONG PATH is recorded as MODEL INCOMPETENCE. That is the
+worst direction of error in this tree - it does not just lose a reading, it manufactures a false one against a model, and
+it would refuse a rung "for being worse" when the rung was never reached. The same shape is what made `qwen/qwen3.8-27b`
+worth re-reading: its 0.5 score was real (different provider, real answers), but on THIS provider a 0.5 could equally be a
+path typo.
+
+**THE REMEDY, SIZED, NOT TAKEN.**
+  (a) THE ONE HOME: `scripts/cloud_route_health.py#classify` already owns the HTTP-class vocabulary. A 2xx response whose
+      JSON body carries `success: false` (or a non-zero `code`, or `msg` matching a NOT_FOUND/unauthorised class) is not a
+      200 - it is the body's own class, and the door/reader should call it `ERROR` so the row is `na`. ONE function, its
+      own R5 draw, its own control: a fixture body `{"code":500,"msg":"404 NOT_FOUND","success":false}` must classify as
+      an error, and a real completion must not.
+  (b) AND DO NOT widen the vocabulary beyond what the providers actually emit: the envelope above is Z.ai's, and a
+      generic "any non-conforming body is an error" rule would refuse legitimate empty completions (`content: ""` with
+      `finish_reason: length` - MEASURED on this same rung, where a 16-token budget was consumed by `reasoning_content`).
+      The control must therefore be TWO-SIDED: an empty-but-conforming completion is a MEASUREMENT, an error envelope is
+      not.
+  Not taken in this act because (a) is a change to the ONE class home every route instrument shares, and that is its own
+  act with its own draw (BUG-1544's rule: a second classifier invented inside another bug's act is a fork).
+
+**THE CLASS.** Third instance this session of "the tool emitted a signal nobody read": ruff'S `warning:` line (BUG-1548),
+an exit code shared between "stale" and "human judgement owed" (BUG-1547), and now an error travelling inside a success.

@@ -2,9 +2,9 @@
   "schema_version": "1.2",
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
-  "total_ids": 1392,
+  "total_ids": 1393,
   "open_n": 366,
-  "closed_n": 1024,
+  "closed_n": 1025,
   "held_n": 2,
   "c15_threshold": 5,
   "c15_must_append_to_handoffs": true,
@@ -3849,23 +3849,12 @@
       ]
     },
     {
-      "id": "BUG-1550",
-      "title": "(MED, OPEN 2026-11-16) \u2014 TWO OF THE THREE FREE RUNGS DECLARE NO QUOTA AT ALL, AND THE ONLY INSTRUMENT THAT COULD PROVE THEM REFUSES TO RUN",
+      "id": "BUG-1551",
+      "title": "(MED, OPEN 2026-11-16) \u2014 A PROVIDER ANSWERS `HTTP 200` WITH A `404 NOT_FOUND` IN THE BODY, SO EVERY INSTRUMENT THAT CLASSIFIES BY STATUS",
       "events": 1,
       "artifacts": [
-        "config/escalation_policy.yaml",
-        "run_free_tier_superiority.py",
-        "scripts/audit_nonprinciple_axis.py",
-        "scripts/build_anchor_reattach_map.py",
-        "scripts/generate_merge_adjudication_csv.py",
-        "scripts/offmenu_stratify.py",
-        "scripts/propagate_4axis_anchor.py",
-        "scripts/reanchor_worklist.py",
-        "scripts/repair_single_concept_diversity.py",
-        "scripts/run_free_tier_superiority.py",
-        "scripts/sync_golden_bidirectional.py",
-        "scripts/vote_remaining_axes.py",
-        "tools/fetch_abstain_set.py"
+        "scripts/cloud_route_health.py",
+        "scripts/run_free_tier_superiority.py"
       ]
     }
   ],
@@ -4893,7 +4882,8 @@
     "BUG-1545",
     "BUG-1546",
     "BUG-1547",
-    "BUG-1548"
+    "BUG-1548",
+    "BUG-1550"
   ],
   "held": [
     {

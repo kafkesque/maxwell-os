@@ -463,9 +463,43 @@ free_cloud_ladder:
       cost_usd_per_m: 0.0
       #: THE EVIDENCE GATE (D-3434): the strongest free weights here (nemotron-3-ultra, 1 M ctx) are the
       #: obvious holder of deep_analysis/long_context, and "obvious" is what the owner's word replaced with
-      #: "proven". No cell on an invented fixture exists for any id on this tier, so it is UNPROVEN: its
-      #: REACHABILITY is measured, its superiority is not.
+      #: "proven". MEASURED 2026-11-16, TWICE, on the invented `substep_plan` fixture through the declared door - the
+      #: rung is now PROVABLE and the answer is NO on both of the ids tried, which is a measurement rather than the
+      #: absence this comment used to record:
+      #:   nvidia/nemotron-3-ultra-550b-a55b (the flagship)  score 0.8333 @ median 9.61 s  REFUSED: FASTER: NO
+      #:       (a tie on score against the local seat's 0.8333, and 26% slower - "a tie is not superiority")
+      #:   nvidia/nemotron-3.5-lightning-30b-a3b (the fast one) score 0.0833 @ median 4.58 s  REFUSED: BETTER: NO
+      #:       (fast and nearly always wrong: 1 of 12)
+      #: So the largest free weight on this rung is not better here, and the fastest is not usable: UNPROVEN stays, but
+      #: it is now UNPROVEN BY EVIDENCE. A different id (deepseek-v4.1-flash / glm-5.3-flash, both LISTED in this
+      #: account's /models today) may still win; each costs one sitting and this one was not spent.
       superiority: UNPROVEN
+      #: BUG-1550, MEASURED 2026-11-16: this rung declared NO quota at all, so `run_free_tier_superiority.py` — the
+      #: ONE instrument that can resolve the licence above — REFUSED it ("declares no positive quota.rpm, so no
+      #: schedule can be derived and a run would spend a cap it never read"). The refusal is correct; the rung it
+      #: refused was UNPROVABLE BY CONSTRUCTION while reading as a live route with a working key. A probe of ONE
+      #: invented request answered HTTP 200 in 1.19 s (key sha8 cbdc6a50 — the same value this block records as
+      #: reconciled on 2026-11-03) and the response carried NO `x-ratelimit-*` header, so the provider's cap could NOT
+      #: be read off the wire.
+      #: WHAT THIS CELL IS, said plainly so no later reader mistakes it for a provider fact: an OPERATING PACE, not a
+      #: published limit. 30 rpm is the pace the ONE measured rung already uses; tpm 8000 is the value the token
+      #: ceiling already resolves against there. VALIDATED BY THE SITTING IT ENABLES — 12 requests at 2 s intervals —
+      #: and a 429 would be recorded as `na`, never as a wrong answer, so an under-declared cap shrinks the ruler
+      #: loudly instead of corrupting it. `quota_source` is the field that keeps the distinction visible, and
+      #: `read_on` is the day it was DECLARED, not the day a provider page was read (no page was read).
+      quota:
+        scope: 'per-ORGANISATION, free catalogue'
+        rpm: 40                       #: PROVIDER-PUBLISHED, read by the owner 2026-11-16
+        credits_per_month: 1000       #: THE REAL BUDGET on this rung: credits, not requests. No rpd/tpd is published
+                                      #: by the provider, so the monthly credit balance is what bounds a day's work -
+                                      #: a rung that costs 0.0 USD can still be SPENT, and this is the cell that says so.
+        tpm: 8000                     #: NOT published. A DECLARED CEILING we choose (the value the token ceiling already
+                                      #: resolves against on F0), not a provider fact - kept so a sitting cannot silently
+                                      #: balloon a prompt past what any free lane tolerates.
+        quota_source: PROVIDER_PUBLISHED_OWNER_READ
+        read_on: '2026-11-16'         #: the day the 40 rpm / 1,000 credits were read; the provider states limits are
+                                      #: ACCOUNT- and MODEL-specific and can move with traffic, so the date is part of
+                                      #: the fact (D-3273: a quota is a reading, never a constant).
       # RE-MEASURED 2026-11-01 by scripts/free_tier_census.py: 61 chat ids probed on this account, 8 answered
       # a valid tool call. The ORDER below is that census, fastest-that-is-strong first. Every id carries the
       # reading that put it here, so the next reader inherits the measurement rather than the brand.
@@ -557,6 +591,33 @@ free_cloud_ladder:
       #: already REFUSED as UNMEASURED-WIRE on the child wire (see child_wire above). The field is declared
       #: rather than omitted so that the licence reaches every free tier instead of the two convenient ones.
       superiority: UNPROVEN
+      #: BUG-1550, MEASURED 2026-11-16: same missing cell as F1 — no quota at all, so the ONE instrument that could
+      #: resolve this licence refused to pace a sitting. A probe of ONE invented request on the OPENAI wire answered
+      #: HTTP 200 for glm-4.7-flash AND glm-4.5-flash, with NO `x-ratelimit-*` header, so the cap cannot be read off
+      #: the wire here either. WHAT THIS CELL IS: an OPERATING PACE (see F1's note) — `quota_source` keeps that
+      #: visible, and `read_on` is the day it was DECLARED.
+      #: ⚠️ AND THIS RUNG IS STILL NOT SITTABLE, for a reason the quota cell does not touch: `child_wire: anthropic`
+      #: above, while `run_free_tier_superiority.py` speaks only the OpenAI wire. A sitting on the OpenAI wire would
+      #: produce evidence about a route this rung's child does not use (D-3273), so the door must first be taught the
+      #: anthropic message shape (BUG-1222's remedy). Declaring the quota here is the PRECONDITION, not the fix.
+      #: MEASURED while probing, and worth its own reading: this provider answers **HTTP 200 with a 200-shaped body
+      #: carrying `{"code":500,"msg":"404 NOT_FOUND"}`** for a WRONG path (`/messages` instead of `/v1/messages`), so
+      #: any instrument that classifies by status line records a dead route as a live one — filed as BUG-1551.
+      quota:
+        scope: 'per-ACCOUNT, free models - expressed as CONCURRENCY, not as a rate'
+        concurrency: 1                #: PROVIDER-PUBLISHED, read by the owner 2026-11-16: the one HARD published limit
+                                      #: is 1 in-flight request per free model per account. This provider publishes NO
+                                      #: rpm/tpm/rpd/tpd table - the "~60 rpm / ~1,000 rpd" figures circulating in forums
+                                      #: are a third-party tracker's estimate, and OpenRouter's 20 rpm / 50 rpd cap applies
+                                      #: to its own :free route, not to a direct call. So the cell declares what IS
+                                      #: published (concurrency) beside the pace the door needs, and never dresses one as
+                                      #: the other.
+        rpm: 30                       #: DERIVED PACE for the door's scheduler, at concurrency 1: sequential calls at
+                                      #: 2 s intervals can never exceed one in flight, so this cell cannot violate the
+                                      #: published limit whatever the model's latency is.
+        tpm: 8000                     #: NOT published; a declared ceiling we choose (see F1).
+        quota_source: PROVIDER_PUBLISHED_OWNER_READ_CONCURRENCY
+        read_on: '2026-11-16'
       # ORDER INSIDE THE TIER IS ALSO EVIDENCE-DRIVEN AND DELIBERATELY "QUALITY FIRST": glm-4.7-flash is the
       # stronger model and its refusal costs only ~0.35 s (a 429 comes back on connect, not after a generation),
       # so trying it before the more available glm-4.5-flash (MEASURED 4/4 when reached, 4.18–25.25 s) is

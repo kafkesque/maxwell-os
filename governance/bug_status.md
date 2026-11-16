@@ -2,7 +2,7 @@
 
 Re-derive with `python3 scripts/bug_status.py` (source: `governance/buglog.md`).
 
-**366 open** / 1024 closed / 2 held of 1392 ids.
+**366 open** / 1025 closed / 2 held of 1393 ids.
 C15 append-to-handoffs required: **True** (threshold 5).
 
 **DIVERGENT 0** open id(s) whose OWN last paragraph claims a
@@ -376,7 +376,7 @@ closure that no header event records (BUG-481). They stay counted OPEN - the hea
 | BUG-1530 | (LOW, OPEN 2026-11-16) — THE RULER'S IDENTITY IS A VERSION STRING, SO TWO DIFFERENT BUILDS OF "0.8.0rc1" ARE THE SAME INSTRUMENT TO EVERY | 1 |
 | BUG-1531 | (MED, OPEN 2026-11-16) — THE REVIEWER WAS ASKED WHAT A CHANGE MEANT WITHOUT BEING TOLD WHAT THE FILE IS FOR, AND SAID SO IN THE ONLY WAY IT | 1 |
 | BUG-1549 | (MED, OPEN 2026-11-16) — 68 TRACKED SCRIPTS CONNECT TO A HARDCODED DATABASE PATH AND NOT ONE OF THEM ASKS WHETHER IT EXISTS, SO AN ABSENT | 1 |
-| BUG-1550 | (MED, OPEN 2026-11-16) — TWO OF THE THREE FREE RUNGS DECLARE NO QUOTA AT ALL, AND THE ONLY INSTRUMENT THAT COULD PROVE THEM REFUSES TO RUN | 1 |
+| BUG-1551 | (MED, OPEN 2026-11-16) — A PROVIDER ANSWERS `HTTP 200` WITH A `404 NOT_FOUND` IN THE BODY, SO EVERY INSTRUMENT THAT CLASSIFIES BY STATUS | 1 |
 
 **HELD 2** id(s) the owner has DECIDED not to work now. They are
 not repaired and not hidden: they leave `open` so the burndown means what it says, and they

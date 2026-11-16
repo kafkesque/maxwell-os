@@ -13,11 +13,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1622 decisions (census stamp 7e098901242d1c88, 2026-11-16) · 1373 bugs (363 open / 1008 closed / 2 held; highest OPEN = BUG-1530) · 131 open tasks (MUST 42 / SHOULD 83 / WORTH 6; OWNER-moved 1, pipeline-moved 130; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1623 decisions (census stamp bc4a9e653b53ad55, 2026-11-16) · 1376 bugs (364 open / 1010 closed / 2 held; highest OPEN = BUG-1531) · 132 open tasks (MUST 42 / SHOULD 84 / WORTH 6; OWNER-moved 1, pipeline-moved 131; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1622 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 884 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1622, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1623 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 885 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1623, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 363 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 102 · 🟨 MED 194 · 🟩 LOW 52 · UNLABELLED 0 (BUG-757) of 363 open.
+> Open BUGS by severity (population = the census's 364 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 102 · 🟨 MED 195 · 🟩 LOW 52 · UNLABELLED 0 (BUG-757) of 364 open.
 >
 > **OWNER LANE (1) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -25,7 +25,7 @@
 > |---|---|---|---|
 > | T-417 | 🔴 MUST | RUN LANE-A AS DECLARED WAVES - 237 repo-text bugs, 15 at a time, each wave closed only by a rail run the condu | (1) A wave is 15 rows or fewer, declared before it starts, and every r |
 >
-> **PIPELINE LANE (130) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
+> **PIPELINE LANE (131) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
 >
 > | id | pri | state | task | evidence |
 > |---|---|---|---|---|
@@ -42,7 +42,7 @@
 > | T-375 | 🔴 MUST | 🔴 open | THE CORPUS PASS, SIZED IN BYTES - 1,096 distinct library works are converted by nothing on this host, and the  | MEASURED 2026-11-11 by the FIRST live run of scripts/measure_corpus_identity.py: library 1 |
 > | T-376 | 🔴 MUST | 🔴 open | STOP THE BLEED AT THE WRITER - the write_guard must not copy a pre-state whose bytes git already holds, becaus | MEASURED 2026-11-11, by the rotation's own receipts: `governance/evidence/reclaim_audit_20 |
 >
-> _the face is a VIEW: 12 of 130 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 131 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 >
 > **STANDING RULES — in effect, never close (1):**
 >
@@ -15116,3 +15116,37 @@ remain indistinguishable to every reader in this tree. Adding it would change `i
 evidence — T-449's blast radius on top of a correctness fix. Filed as **BUG-1530** with its remedy declared
 (`CFBundleVersion` as a *separate* column, compared by `check_dependency_drift.py`), so a rebuild announces itself as
 drift instead of hiding inside a version string.
+### D-3527 — A CHECK MUST BE ABLE TO ANSWER WHERE IT RUNS, AND A CLAIM MUST BE CHECKED ON EVERY SIDE IT IS MADE
+
+Two defects, one shape, both measured in the act that executed T-451. The split itself was clean: two modules went
+out from under the 100,000-char cap (104,940 -> 80,273 and 110,378 -> 79,538 chars), `--selftest` printed identical
+output before and after, and both files then carried WHOLE-FILE R5 verdicts for the first time since D-3525 - which
+is the entire point, because an over-cap module can only ever be reviewed as a diff.
+
+What the audit found underneath it:
+
+* **A control that demanded the sandbox be the host.** T-447's tier-boundary control asserted the LIVE boundary
+  "resolves against the tree". `config/rail_mutations.yaml#fixture` copies `scripts`, `config` and
+  `tools/r5_fixture_items` - never `pipeline/` - and four of the 31 tier rails live there. So the control was red in
+  every sandbox, and the four mutations whose oracle is `run_ladder.py --selftest` read "the oracle's BASELINE is not
+  green". The rules those mutations prove became unprovable while the count they feed kept rising. This is D-3526
+  clause (6) one layer over: a control must speak about the world it is in. The refusal did not move out of the tree -
+  it moved to where the tree is real (`tier_declaration()`, met by every scan at the door), and the control now
+  proves that refusal FIRES, on a known answer whose root it supplies.
+
+* **A receipt whose open and close disagreed.** T-447 gave the fast tier its own home so it could never overwrite the
+  only whole-set measurement - and applied that to the FINISH write only. `record_open()` took the default
+  `tier="all"`, so one `just health-fast` opened a claim on the whole-set home and closed it on its own. The full
+  door then read UNKNOWN with a message that was true about the record and false about the world, and only a
+  1,219 s scan could clear it: the speed-up costing exactly the thing it was bought for. The claim belongs to the
+  PAIR of writes, so the tier now reaches both the payload and the home, and a control holds both directions.
+
+* **The same limb, caught from the other side by the gate.** The R5 reviewer refused to approve `run_ladder.py`
+  until `write_record()` read its own bytes back - `os.replace` proves the bytes arrived somewhere, never that they
+  are the bytes the verdict was made of. The gate found the half I had not.
+
+And the meta-consequence worth keeping: `check_rail_mutations.py` costs 241.1 s, so the fast tier skips it - correctly
+and loudly. The result was that the one rail which proves the other rails have teeth became the least-read rail in
+the tree, its reds unread behind seven unrelated faults. A skip list has to be read against the rail that guards the
+list; this decision refuses to spend the fast budget on it and hands the requirement to T-447 clause (a), the per-rail
+receipt-age reader, which is the only reader that can ask when a rail was last run at all.

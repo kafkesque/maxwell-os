@@ -40662,3 +40662,164 @@ decisions:
   - config/model_roles.yaml
   - governance/buglog.md
   - governance/evidence/RULER_NOISE_20261116.md
+- id: D-3527
+  date: 2026-11-16
+  state: ACTIVE
+  category: A CHECK MUST BE ABLE TO ANSWER WHERE IT RUNS, AND A CLAIM MUST BE CHECKED ON EVERY SIDE IT IS MADE
+  title: Two defects of one shape were measured in one act - a control that asserted a property of the TREE from inside a sandbox that is by construction a partial copy of it, and a receipt whose OPEN landed
+    on one home while its CLOSE landed on another - and in both the check was narrower than the claim it was supposed to carry
+  bugs:
+  - BUG-1533
+  - BUG-1534
+  related:
+  - D-3526
+  - D-2679
+  - D-405
+  - D-2983
+  - D-3273
+  - T-451
+  - T-447
+  - T-453
+  - BUG-1531
+  supersedes: []
+  decision: 'TAKEN 2026-11-16, in the act that executed T-451 (the split of scripts/hardware_calibrate.py and
+
+    scripts/run_ladder.py along the seam tools/model_eval_suite_controls.py already proved). The split was mechanical
+
+    and its proof was exact - `--selftest` printed IDENTICAL output before and after, diffed line for line, and each
+
+    moved block was compared against its HEAD source byte-for-byte. The forensic audit that the standing rule requires
+
+    before a serious implementation then found two failures, in code this session had written or inherited, that no
+
+    control, rail or receipt could see. They are one invariant violated twice, which is why they are one decision.
+
+
+    (1) A CHECK MUST BE ABLE TO ANSWER WHERE IT RUNS. `check_rail_mutations.py` proves every other rail''s teeth by
+
+    mutating the rule inside a SANDBOX and requiring the RED to arrive through a declared marker. The sandbox is
+
+    `config/rail_mutations.yaml#fixture`: `scripts`, `config`, `tools/r5_fixture_items`, thirty named files. It is NOT
+
+    the repository, and it cannot be - copying `pipeline/` (6.1 MB, 135 modules) into every run would make the gate
+
+    that proves the gates too slow to run. T-447 added a control asserting that the LIVE tier boundary "resolves
+
+    against the tree"; four of the 31 declared tier rails live in `pipeline/`; so in the sandbox that control was red,
+
+    and the four mutations whose oracle is `run_ladder.py --selftest` read "the oracle''s BASELINE is not green: the
+
+    runner is already red before any mutation, so its red after one proves nothing". The rules those mutations exist
+
+    to prove became UNPROVABLE, and the count they contribute to kept rising.
+
+    THIS IS D-3526 CLAUSE (6) ONE LAYER OVER, and it is the same error the owner corrected the day before: a control
+
+    that speaks about a world the host is not in certifies nothing. Here the control demanded the sandbox BE the host.
+
+    THE RULE (BUG-1534): a control''s subject must be answerable in the environment the control runs in. Where an assertion is
+
+    about the LIVE tree, the assertion belongs to the reader that runs against the live tree - the scan, which meets
+
+    `tier_declaration()`''s named refusal at the door - and the control''s job is to prove THAT REFUSAL FIRES, on a
+
+    KNOWN-ANSWER declaration whose root it supplies. So `tier_doc` is a pure parser again, `declared_boundary(doc,
+
+    root)` takes the root as a parameter, and the live assertion was reduced to what any tree can answer: the boundary
+
+    PARSES, and it names at least one deep and one always rail.
+
+
+    (2) A CLAIM MUST BE CHECKED ON EVERY SIDE IT IS MADE. T-447 split the ladder''s record into two homes so a fast
+
+    scan could never overwrite the only whole-set measurement. It applied the declaration to the FINISH write and not
+
+    to the OPEN write, and `record_open()` therefore took `write_record`''s default `tier="all"`. MEASURED, on the
+
+    first fast scan after the split: the OPEN landed on the whole-set home at 12:23:16Z with `tier: all, state:
+
+    running`, the FINISH landed on the fast home at 12:25:19Z with `tier: fast, worst_rc: 1, 7 fault(s)`, and
+
+    `--receipt-check` then answered that the whole set was UNKNOWN because "a scan BEGAN ... and never recorded a
+
+    finish". TRUE ABOUT THE RECORD, FALSE ABOUT THE WORLD: the scan finished, on the other door. Both writes were
+
+    individually well-formed; nothing in a path function, a type or a reader could see them disagree.
+
+    THE RULE (BUG-1533): a claim that spans several writes must declare its subject IN EACH WRITE, and the writer of each part
+
+    must be able to see the same subject. `opening_payload()` is now pure and carries the tier, `record_open()` passes
+
+    it to BOTH the payload and the home, and the control `a_scan_OPENS_the_claim_it_will_CLOSE` holds both directions.
+
+    The same limb was found in the SAME function from the other side by the R5 reviewer, which refused to approve
+
+    `run_ladder.py` until `write_record()` read its own result back: `tempfile -> fsync -> os.replace` proves the bytes
+
+    arrived SOMEWHERE, never that they are the bytes the verdict was made of. A receipt that differs from its payload
+
+    is worse than no receipt, because a reader would answer a question about a scan nobody ran (D-3273/D-2983).
+
+
+    (3) THE META-CONSEQUENCE, AND WHY THE FAST TIER MADE IT WORSE BEFORE IT MADE IT BETTER. `check_rail_mutations.py`
+
+    costs 241.1 s, so `just health-fast` SKIPS it - declared, printed on every run, and correct. The consequence is
+
+    that the one rail whose job is to prove the other rails have teeth became the least-read rail in the tree: its
+
+    three open faults sat unread while the fast door reported seven faults that did not include it. A skip list must
+
+    therefore be read against the rail that guards the list. This decision does NOT put that rail on the `always`
+
+    list - 241 s would spend the whole fast budget and the tier would stop being a tier - it makes the requirement
+
+    explicit and hands it to T-447 clause (a), the PER-RAIL receipt-age reader, which is the only mechanism that can
+
+    ask "when was this rail last run at all?" rather than "is the ladder''s own record fresh?".
+
+
+    (4) WHAT THIS DECISION DOES NOT DO. It does not change what any control ASSERTS about a live rule: the ghost-rail
+
+    refusal keeps its wording and its place in `tier_declaration()`, and `check_rail_registry` still independently
+
+    proves every declared rail is invoked. It does not raise any cap, population or ceiling: T-451''s whole point is
+
+    that a smaller FILE, never a higher cap, is what makes a module reviewable. It does not declare the sandbox
+
+    sufficient - it declares WHERE an assertion may be made, which is the distinction that was missing. And it does
+
+    not retire the reviewer: the `write_record` read-back exists because a REJECT named it, and the second half of
+
+    (2) was found by the gate rather than by me.'
+  verification: "python3 scripts/check_rail_mutations.py\n  -> GREEN: 90 declared rule(s) SEEN to red through their own control, 1 negative control stayed green,\n     47/18 declared subject(s) covered\
+    \ (9 derived from the commit boundary). BEFORE this decision: 6 baseline\n     faults, 1 mutation matching its find-text 0 times, 1 commit-boundary rail with no mutation at all.\npython3 scripts/run_ladder.py\
+    \ --selftest -> 70/70 known-answer controls fire (68 before; +a_scan_OPENS_the_claim,\n     the live-readability split, and the ghost refusal proven in both directions)\npython3 scripts/hardware_calibrate.py\
+    \ --selftest -> 25/25, output IDENTICAL to its pre-split run, diffed\npython3 scripts/run_ladder.py --receipt-check\n  -> after a FAST scan: \"no full scan is recorded\" (the TRUE reason). Before: \"\
+    a scan BEGAN ... never recorded a\n     finish\" (the false one, and unclearable without a 1,219 s scan)."
+  measured: 'MEASURED 2026-11-16 on this host. The mutation fixture''s include_dirs are [scripts, config, tools/r5_fixture_items]
+
+    and `pipeline/` is 6.1 MB across 135 modules, so the sandbox cannot carry the tree. `check_rail_mutations.py`
+
+    printed, before: "mutation boundary_registry_join_is_load_bearing: the oracle''s BASELINE is not green (rc=1)" and
+
+    three more of that shape, plus "contested_rule_is_load_bearing can prove nothing: the find-text matches 0 time(s)"
+
+    and "D-2679: the commit boundary names scripts/check_task_decidability.py but the standing rule''s coverage does
+
+    not". `check_rail_mutations.py --selftest` read 16/19. After: GREEN, 90/90 through their own markers. Receipts:
+
+    temp/ladder_receipt.json before the fix carried {"state": "running", "tier": "all", "measured_at":
+
+    2026-11-16T12:23:16+00:00} while temp/ladder_receipt_fast.json carried {"state": "finished", "tier": "fast",
+
+    "worst_rc": 1, "measured_at": 2026-11-16T12:25:19+00:00} - one scan, two homes, two different claims. The false
+
+    record was removed through pipeline/safe_delete.py with its backup kept (backup/deletions/20261116_135859_614036/).'
+  files:
+  - scripts/run_ladder.py
+  - scripts/run_ladder_controls.py
+  - scripts/hardware_calibrate.py
+  - scripts/hardware_calibrate_controls.py
+  - config/rail_mutations.yaml
+  - config/rail_registry.yaml
+  - governance/buglog.md

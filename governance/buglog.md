@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1622 decisions (census stamp 7e098901242d1c88, 2026-11-16) · 1373 bugs (363 open / 1008 closed / 2 held; highest OPEN = BUG-1530) · 131 open tasks (MUST 42 / SHOULD 83 / WORTH 6; OWNER-moved 1, pipeline-moved 130; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1623 decisions (census stamp bc4a9e653b53ad55, 2026-11-16) · 1376 bugs (364 open / 1010 closed / 2 held; highest OPEN = BUG-1531) · 132 open tasks (MUST 42 / SHOULD 84 / WORTH 6; OWNER-moved 1, pipeline-moved 131; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1622 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 884 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1622, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1623 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 885 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1623, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 363 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 102 · 🟨 MED 194 · 🟩 LOW 52 · UNLABELLED 0 (BUG-757) of 363 open.
+> Open BUGS by severity (population = the census's 364 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 102 · 🟨 MED 195 · 🟩 LOW 52 · UNLABELLED 0 (BUG-757) of 364 open.
 >
 > **OWNER LANE (1) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -20,7 +20,7 @@
 > |---|---|---|---|
 > | T-417 | 🔴 MUST | RUN LANE-A AS DECLARED WAVES - 237 repo-text bugs, 15 at a time, each wave closed only by a rail run the condu | (1) A wave is 15 rows or fewer, declared before it starts, and every r |
 >
-> **PIPELINE LANE (130) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
+> **PIPELINE LANE (131) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
 >
 > | id | pri | state | task | evidence |
 > |---|---|---|---|---|
@@ -37,7 +37,7 @@
 > | T-375 | 🔴 MUST | 🔴 open | THE CORPUS PASS, SIZED IN BYTES - 1,096 distinct library works are converted by nothing on this host, and the  | MEASURED 2026-11-11 by the FIRST live run of scripts/measure_corpus_identity.py: library 1 |
 > | T-376 | 🔴 MUST | 🔴 open | STOP THE BLEED AT THE WRITER - the write_guard must not copy a pre-state whose bytes git already holds, becaus | MEASURED 2026-11-11, by the rotation's own receipts: `governance/evidence/reclaim_audit_20 |
 >
-> _the face is a VIEW: 12 of 130 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 131 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 >
 > **STANDING RULES — in effect, never close (1):**
 >
@@ -47843,3 +47843,124 @@ away believing they are a third of the way done when they are not.
 FIXED here, both halves: the pointer names `check_dependency_drift.py`, and the `omlx` cell names what actually
 re-derives, INCLUDING the fact that no seat can read QUALIFIED until both populations are rebuilt. The deeper defect -
 that the checklist can only be PRINTED and has no verb to EXECUTE it, so its accuracy is never tested by use - is T-454.
+
+## BUG-1533 (HIGH, FIXED 2026-11-16) — THE FAST DOOR OPENED A CLAIM ON THE WHOLE-SET HOME AND CLOSED IT ON ITS OWN, SO ONE `just health-fast` LEFT THE FULL LADDER READING UNKNOWN
+
+T-447 split the ladder's record into two homes - `temp/ladder_receipt.json` answers "is the whole set green?", the
+fast home answers "when did I last take a wide reading?" - because a fast scan overwriting the only whole-set
+measurement would be a speed-up that costs the thing it was buying time for. The declaration was applied to ONE of
+the two writes. `record_scan()` carries the scan's own tier; `record_open()` carried none and took `write_record`'s
+`tier="all"` DEFAULT.
+
+MEASURED, by the tree, on the first fast scan after the split: at 12:23:16Z the OPEN record landed on the
+whole-set home with `{"state": "running", "tier": "all", "recipe": "health"}`; at 12:25:19Z the FINISH landed on
+the fast home with `tier: fast, worst_rc: 1, 7 fault(s)`. `--receipt-check` then answered:
+
+    the WHOLE-SET fault set of `just health` is UNKNOWN: a scan BEGAN at 2026-11-16T12:23:16+00:00 and never
+    recorded a finish, so it was killed or is still running - a half-run is not a verdict (BUG-1010)
+
+Every word of that is TRUE ABOUT THE RECORD and FALSE ABOUT THE WORLD: the scan finished, on the other door. The
+only way to clear it is a 1,219 s whole-set scan, so the honest consequence is that the fast door - the door built
+to make the daily loop affordable - would have been the thing that made the full door unaffordable to read.
+
+THE DEFECT IS THE SPLIT OF THE CLAIM, NOT THE SPLIT OF THE PATHS. A receipt is a PAIR of writes, and the pair must
+agree about which claim it is part of. Nothing in the type, the path function or the reader could see the
+disagreement, because both writes are individually well-formed.
+
+FIXED: `opening_payload()` became a PURE function that carries the tier, `record_open()` takes the tier and passes
+it to BOTH the payload and the home, `scan()` hands it its own tier, and the control
+`a_scan_OPENS_the_claim_it_will_CLOSE` holds both directions (the default still means `all`; a fast opening names
+`fast` on the fast path) - 70/70 controls. The false record was removed through `pipeline/safe_delete.py` with its
+backup kept, because the record's own `tier` field was the defect: its ABSENCE reads UNKNOWN (loud, rc 2), which
+is the truth - no whole-set scan had been run since the split. VERIFIED after the fix: a fast scan now creates no
+file on the whole-set home, and the full door says "no full scan is recorded", which is the TRUE reason.
+
+SECOND LIMB, caught by the R5 reviewer and not by me: `write_record()` is its own writer
+(`tempfile.mkstemp` -> write -> fsync -> `os.replace`) and did NOT read the result back, unlike the declared helper
+`write_guard.write_document`, which does and refuses on a mismatch. `os.replace` proves the bytes arrived SOMEWHERE;
+it never proves they are the bytes the verdict was made of, and a receipt that differs from its payload is worse
+than none - `--receipt-check` would answer a question about a scan nobody ran (D-3273/D-2983). The reviewer refused
+to approve `scripts/run_ladder.py` until it was fixed, twice, which is the gate working as designed. Now read back
+
+## BUG-1534 (HIGH, FIXED 2026-11-16) — THE MUTATION RAIL COUNTED NINETY DECLARED RULES "SEEN TO RED" WHILE THREE OF THEM PROVED NOTHING, AND ITS OWN ORACLE WAS ONE OF THE REDS
+
+`scripts/check_rail_mutations.py` is the rail that proves every OTHER rail's teeth: for each declared mutation it
+mutates the rule, runs the oracle, and requires the RED to arrive through a declared marker. It has three limbs of
+decay, all measured the same day, and the count it printed went UP while they were open.
+
+(a) T-447 BROKE FOUR MUTATIONS FROM A CONTROL. The tier boundary's control asserted that the LIVE boundary
+    "resolves against the tree". `config/rail_mutations.yaml#fixture` copies `scripts`, `config` and
+    `tools/r5_fixture_items` and NEVER `pipeline`, and four of the 31 declared tier rails live in `pipeline/`. So
+    in every sandbox that control was red, and the four mutations whose oracle is `run_ladder.py --selftest` read
+    "the oracle's BASELINE is not green: the runner is already red before any mutation, so its red after one proves
+    nothing". A control that demands the sandbox be the host is the same defect as a control that speaks about a
+    version the host never had (D-3526 clause 6) - and this one landed in the commit that minted that rule.
+
+(b) ONE MUTATION HAD BEEN MATCHING NOTHING FOR DAYS. `contested_rule_is_load_bearing`'s find-text was a snapshot
+    of `certify()` from BEFORE D-3512/D-3514 split the draw reading into `_budget_reading`. It matched 0 times, so
+    the mutation registered as declared coverage while proving nothing at all. Repointed to the same rule at its
+    current address (the contested branch of the reading itself), MEASURED by hand first: mutant rc=1 with two
+    FAIL lines, baseline rc=0.
+
+(c) A RAIL THAT GATES EVERY COMMIT HAD NO MUTATION AT ALL. `scripts/check_task_decidability.py` is named by
+    `config/rail_registry.yaml#commit_boundary.must_contain` and was absent from `coverage.required_subjects` and
+    from the mutation list - the exact D-2679 join, in the direction that join was built to catch. That absence
+    made `check_rail_mutations.py --selftest` itself red (16/19), which is why (a)'s two self-referential mutations
+    could not be read either: ONE missing coverage row silenced three proof obligations.
+
+THE META-FAULT IS THE ONE WORTH KEEPING: `check_rail_mutations.py` costs 241.1 s, so T-447's fast tier SKIPS it -
+by design and honestly, it says so on every run. The consequence is that the one rail whose job is to prove the
+other rails have teeth became the LEAST-READ rail in the tree, and its red sat unread while `just health-fast`
+reported seven faults that did not include it. A skip list must therefore be read against the rail that guards the
+list: the fast tier is a reading, and `--receipt-check` is only about the ladder's own verdict, not about whether
+the mutation rail has been run at all. That gap is exactly what T-447 clause (a) - a PER-RAIL receipt-age reader -
+is for, and this bug is its evidence.
+
+FIXED: `tier_doc` is a PURE parser again and the existence refusal moved to `declared_boundary(doc, root)`, which
+takes the ROOT as a parameter (so a known answer can drive it and a sandbox can answer honestly); the live control
+split into a readability assertion (any tree) and a ghost refusal proven on a declaration that NAMES its ghost, both
+directions. Measured after the repair: `check_rail_mutations.py` GREEN - 90 declared rule(s) SEEN to red through
+their own control, 1 negative control stayed green, 47/18 declared subject(s) covered, 9 derived from the commit
+boundary.
+
+## BUG-1531 (MED, OPEN 2026-11-16) — THE REVIEWER WAS ASKED WHAT A CHANGE MEANT WITHOUT BEING TOLD WHAT THE FILE IS FOR, AND SAID SO IN THE ONLY WAY IT COULD: BY ABSTAINING ON AN UNCHANGED DIGEST
+
+MEASURED TWICE, on the same file, one day apart, and the second measurement is what proves it is a property of the
+gate and not of a mood.
+
+FIRST. `scripts/hardware_calibrate.py` at staged digest `b709a0165fb2b440`. Alone, the reviewer returned
+INSUFFICIENT: the diff "changes the logic of the `selftest()` function ... a substantive behaviour change that must
+be reviewed in the context of the script's intended use". Re-drawn on the SAME digest with `--context-file` carrying
+the module's OWN header docstring - extracted mechanically by `ast.get_docstring`, never hand-written - it returned
+APPROVE. Same bytes, same reviewer, same tier. The only variable was whether the reviewer had been told what the file
+is for.
+
+SECOND, and it generalises past docstrings. `scripts/run_ladder.py`, over the cap, so its only reviewable scope was
+the change; the diff was APPROVE first try once the same treatment was applied. Then `scripts/hardware_calibrate.py`
+again, whole-file, at digest `64457037bb6087ad`: REJECT with one concern - that the script "does not verify that the
+writes succeeded beyond relying on the atomic-write helpers ... if a write fails silently the script will continue and
+report success". The callee in question lives in ANOTHER FILE and RAISES on failure; the reviewer had not been given
+it. Re-drawn on the SAME digest with `--context-file` carrying `inspect.getsource(write_guard.write_document)` and the
+four `raise` sites it contains - again extracted mechanically - it returned APPROVE. Same bytes. Same reviewer.
+
+WHAT THE GATE IS DOING WRONG. A diff shows WHAT MOVED; it cannot show WHAT THE FILE IS FOR, and a whole file shows
+what the code IS; neither shows the CONTRACT of a module it calls. So the reviewer is asked to judge a change in a
+context the gate chooses not to supply, and abstention or rejection is then the only honest answer it can give. The
+cost is not one draw: it is a negotiation loop of four to six draws on single-line changes (measured this session),
+each of which looks exactly like reviewer flakiness.
+
+WHY IT IS STILL OPEN. Doing this by hand is what the session did, twice, correctly - and a rule that depends on the
+operator remembering to attach the right input is a rule that will not be applied by the next operator. T-453 owns
+making the gate attach the reviewed file's declared intent ITSELF, as a declared policy key rather than a flag the
+caller may forget. The callee-contract case above widens that task: the context is not only the module's own
+docstring, it is the contract of the names the change depends on.
+
+WHAT IS ALREADY CODIFIED. `governance/AGENT_RULES.md` carries the rule and the two honest exits that are NOT
+allowed: do not re-roll a reviewer until it agrees, and do not raise the cap. The exits are: supply the missing
+input (this bug), shrink the change, or split the file under the cap (T-451, executed 2026-11-16 - which is why the
+second half of this bug's evidence is about whole-file draws that are now possible at all).
+
+AND THE CITATION HOLE THIS FILLED. `governance/AGENT_RULES.md` has cited `BUG-1531` since the day it was written,
+while no block with that id existed - a declaration that does not resolve (D-3034), inside the file that binds every
+turn. Found by the D-3527 mint gate, which refused the record rather than accept a citation to nothing. The id was
+never reused, so the citation now resolves to this block instead of being renumbered away.

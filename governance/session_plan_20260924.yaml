@@ -3048,3 +3048,35 @@ widening_log:
       item-level band. It writes nothing and calls no model.
   may_touch_untouched: false
   will_not_touch_untouched: true
+- date: '2026-11-16'
+  actor: assistant
+  owner_ack: 'the owner''s standing instruction for this sitting - "continue with the next critical step starting
+    with the highest leverage step ... make sure you start with highest leverage (cost,time, and accuracy efficiency)"
+    plus the standing rule that a serious implementation gets a forensic audit for cascades. This grant widens FORM
+    by two reader files and touches no path that was not already committable by a family grant; nothing outside
+    scripts/ becomes reachable by it.'
+  addendum: 'T-451 EXECUTED (D-3525 clause (5), BUG-746) - the calibrator''s controls moved VERBATIM into
+    scripts/hardware_calibrate_controls.py and the ladder''s controls into scripts/run_ladder_controls.py, so both
+    parents fall under the 100,000-char deep-review cap for the first time since D-3525: hardware_calibrate.py
+    104,940 -> 80,273 chars and run_ladder.py 110,378 -> 79,538 chars. The move is proven by stdout, not asserted:
+    `--selftest` printed IDENTICAL output before and after, diffed line for line (25/25 and 68/68), and each moved
+    block was compared byte-for-byte against its HEAD source (25,093 and 34,505 chars, differing only by the def line).
+    Two whole-file APPROVEs followed that were IMPOSSIBLE before this act (64457037bb6087ad, 491b61631aadfd3d), which
+    is the entire point: an over-cap module can only ever be reviewed as a diff. The audit the owner asked for found
+    three cascades in the same act - BUG-1533 (the fast tier''s OPEN record landed on the whole-set home, so one
+    `just health-fast` left the full door reading UNKNOWN) and BUG-1534 (the mutation rail counted 90 declared rules
+    "seen to red" while three proved nothing, its own oracle among the reds).'
+  additions:
+  - pattern: scripts/hardware_calibrate_controls.py
+    why: >-
+      the calibrator's 25 known-answer controls, split out along the seam T-111/T-221/T-320 already proved
+      (tools/model_eval_suite_controls.py). A dev path reached only by `--selftest` - no model call, no artifact
+      written, one exit code. NAMED rather than left to scripts/*.py because this file is the reason the parent
+      can carry a whole-file verdict at all, and a grant a glob covers cannot say that.
+  - pattern: scripts/run_ladder_controls.py
+    why: >-
+      the ladder's 70 labelled controls, split out for the same reason and by the same layering - controls import
+      the harness at module scope, the harness imports the controls inside `selftest()`, so the order stays
+      one-way. Their labels are matched by config/rail_mutations.yaml, so they moved as BYTES, never retyped.
+  may_touch_untouched: false
+  will_not_touch_untouched: true

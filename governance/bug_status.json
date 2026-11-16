@@ -2,9 +2,9 @@
   "schema_version": "1.2",
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
-  "total_ids": 1373,
-  "open_n": 363,
-  "closed_n": 1008,
+  "total_ids": 1376,
+  "open_n": 364,
+  "closed_n": 1010,
   "held_n": 2,
   "c15_threshold": 5,
   "c15_must_append_to_handoffs": true,
@@ -3823,6 +3823,16 @@
         "check_dependency_drift.py",
         "tools/model_eval_suite.py"
       ]
+    },
+    {
+      "id": "BUG-1531",
+      "title": "(MED, OPEN 2026-11-16) \u2014 THE REVIEWER WAS ASKED WHAT A CHANGE MEANT WITHOUT BEING TOLD WHAT THE FILE IS FOR, AND SAID SO IN THE ONLY WAY IT",
+      "events": 1,
+      "artifacts": [
+        "governance/AGENT_RULES.md",
+        "scripts/hardware_calibrate.py",
+        "scripts/run_ladder.py"
+      ]
     }
   ],
   "closed": [
@@ -4833,7 +4843,9 @@
     "BUG-1525",
     "BUG-1526",
     "BUG-1529",
-    "BUG-1532"
+    "BUG-1532",
+    "BUG-1533",
+    "BUG-1534"
   ],
   "held": [
     {

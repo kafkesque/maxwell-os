@@ -6418,7 +6418,7 @@ tasks:
 - id: T-451
   priority: SHOULD
   mover: pipeline
-  state: open
+  state: done
   source: D-3525 clause (5) + BUG-746 (the crash that anchored the 100,000-char cap) + the remedy the calibrator's OWN header prescribes ("a smaller FILE - never a raised CAP, because raising the cap re-admits
     the crash") + T-221's proven method (split an unreviewable module into R5-reviewable ones) + BUG-1528 (this row replaces T-450, whose gate wording the oracle could not parse)
   title: EXTRACT THE CALIBRATOR'S CONTROLS INTO A SIBLING MODULE SO THE FILE IS UNDER THE DEEP-REVIEW CAP AND EVERY EDIT STOPS COSTING A DIFF-SCOPE VERDICT
@@ -6435,6 +6435,13 @@ tasks:
     --selftest` still answers 25/25 with the leaf at 52/52; and the extracted module is declared in governance/session_plan_20260924.yaml and reviewed whole in the commit that creates it.'
   cost: one mechanical move (the controls block plus its local fixtures), one lazy import at the call site, one plan widening, and two whole-file verdicts - the calibrator (which is the point) and the new
     module
+  closed: '2026-11-16'
+  closure_evidence: 'MEASURED 2026-11-16, the act this row gates: scripts/hardware_calibrate.py fell 104,940 -> 80,273 chars and scripts/run_ladder.py 110,378 -> 79,538 by moving their controls VERBATIM
+    into scripts/hardware_calibrate_controls.py (28,130) and scripts/run_ladder_controls.py (41,506) - the proof is stdout, not assertion: --selftest printed IDENTICAL output before and after, diffed line
+    for line (25/25 and 68/68 -> 70/70), and each moved block was compared byte-for-byte against its HEAD source, differing only by the def line. Whole-file R5 APPROVEs then landed on BOTH parents, which
+    was impossible before: hardware_calibrate.py sha256_16=64457037bb6087ad and run_ladder.py sha256_16=491b61631aadfd3d, with the two new modules at 70430254a92544bd and 3c6f0b6dcfa2c289. check_r5_verdicts
+    --census no longer names a writer over the cap once this commit lands. The audit found three cascades in the same act (BUG-1533, BUG-1534, BUG-1531''s citation hole), all recorded in D-3527.'
+  closed_by: pipeline
 - id: T-452
   priority: SHOULD
   mover: pipeline
@@ -6497,3 +6504,41 @@ tasks:
     owed'
   cost: one recorded baseline per dependency (the drift reader already has --record), a DONE predicate per declared step, an --apply that shells the declared argv rather than re-implementing it (C12), and
     adoption expressed as `--adopt <version> <build>` writing the declared block so the two fields cannot disagree (D-3526)
+- id: T-455
+  priority: SHOULD
+  mover: pipeline
+  state: open
+  source: D-2665 class (i) - "a rail NOTHING RUNS is a control that cannot fire" (BUG-492) - reported by scripts/check_rail_registry.py on every scan, carried in the fast tier's 7-fault reading of 2026-11-16
+  title: GIVE THE TWO RAILS NOTHING RUNS AN OWNER - A LADDER LINE FOR check_depth_enum_guard.py, AND A DECLARED EXERCISE FOR check_run_pointer.py WHOSE INVOCATION IS TRANSITIVE AND THEREFORE INVISIBLE TO
+    THE REGISTRY
+  why: 'MEASURED 2026-11-16, on the fast tier of the ladder: `python3 scripts/check_rail_registry.py` exits 1 with two faults of class (i) and nothing else - "scripts/check_depth_enum_guard.py is invoked
+    by no declared ladder recipe and is declared dormant nowhere" and the same for "scripts/check_run_pointer.py". A rail in this state is a control that cannot fire (BUG-492): the invariant it encodes
+    is still a claim, and nothing measures it. The second one is the more interesting defect, because it is NOT dead code - it is reached transitively through pipeline/integrity_check.py, so the registry''s
+    rule ("every scripts/check_*.py / verify_*.py is either invoked by a declared ladder recipe, or declared DORMANT here with the exact thing that exercises it") cannot see the exercise. That is a registry
+    whose rule is narrower than the fact it polices, which is the same shape D-3527 names: the fix is either a dormant declaration naming the exercising path (a path that must EXIST, C16) or a widening
+    of the rule to read transitive invocation - and choosing which is an act, not an edit.'
+  evidence: 'MEASURED 2026-11-16: check_rail_registry.py -> "FAIL rail registry: 2 fault(s)" naming exactly those two paths, rc=1, in 0.2 s; the fast scan reports it as fault 6 of 7. `grep` shows no `just`
+    recipe mentioning either path and no `dormant:` entry in config/rail_registry.yaml for them; pipeline/integrity_check.py does import/call check_run_pointer. Neither path is over the cap, so whichever
+    fix is chosen costs no diff-scope review.'
+  gate: '`python3 scripts/check_rail_registry.py` exits 0 and prints no class (i) fault, and the reason for each path is READABLE in config/rail_registry.yaml - a ladder line for the one that needs one,
+    and a dormant declaration naming the exercising path for the one reached transitively (existence checked, C16), never a widened glob'
+  cost: one justfile line plus a re-measured cost cell for the first, one declared entry plus an existence check for the second, and a fast-tier scan to confirm the fault set fell by one
+- id: T-456
+  priority: SHOULD
+  mover: pipeline
+  state: open
+  source: BUG-1015 / D-2644 - the certified lint count is SHRINK-ONLY against a ceiling that may only fall, and config/pipeline_config.yaml#lint_gate says so in as many words ("a new F-finding is therefore
+    a FAULT, never a shrug") - plus the fast tier's 7-fault reading of 2026-11-16
+  title: BRING THE CERTIFIED F-FAMILY LINT COUNT BACK UNDER ITS SHRINK-ONLY CEILING OF 62, WITHOUT RAISING THE CEILING AND WITHOUT --unsafe-fixes
+  why: 'MEASURED 2026-11-16: `python3 scripts/lint_gate.py --check` prints "certified lint 77 EXCEEDS ceiling 62 by 15" in the act that split two modules, and reads 71 once those two files are clean - so
+    9 F-findings arrived after the ceiling was re-measured on 2026-10-26 and nobody saw them, which is exactly the shape the shrink-only rule calls a FAULT rather than a shrug. The population is 71 findings
+    over 53 files: 8 x F401 (unused import, SAFE autofix) and 63 x F841 (unused local whose right-hand side may carry a side effect, hence per-item review - the ceiling''s own note forbids --unsafe-fixes
+    for this family). So the F401 eight are free, and ONE more item clears the ceiling, but the honest act is to size the whole 71 rather than stop at 62: a shrink-only ceiling that is met by two fixes
+    and left eleven deep is a number that will be exceeded again silently.'
+  evidence: 'MEASURED 2026-11-16: `ruff check --select F --output-format json pipeline/ scripts/` -> 71 rows, Counter({''F841'': 63, ''F401'': 8}), across 53 files; lint_gate.py --check -> rc=1, "certified
+    lint 71 EXCEEDS ceiling 62 by 9". Ceiling, baseline 252 and measured_on 2026-10-26 are declared in config/pipeline_config.yaml#lint_gate. The split executed this session (T-451) moved the count 77 ->
+    71 by satisfying ruff on the four files it touched, which is the only movement since the re-measurement and it is not a fix of the debt.'
+  gate: '`python3 scripts/lint_gate.py --check` exits 0 and prints a count at or below 62, with the ceiling cell in config/pipeline_config.yaml UNCHANGED at 62 and no --unsafe-fixes in any repair, and `python3
+    scripts/lint_gate.py --selftest` still green so the ceiling is still SEEN to fail when it is exceeded'
+  cost: 8 safe autofixes (F401) and one per-item F841 review to reach the ceiling, then 62 per-item reviews to retire the debt - or a declared sub-task that names which files are EXEMPT and why, which is
+    a decision and not an edit

@@ -127,6 +127,7 @@ coverage:
     - scripts/check_boundary_rehearsal.py
     - scripts/check_declaration_consumers.py
     - scripts/check_rail_mutations.py
+    - scripts/check_task_decidability.py
     - scripts/check_register_divergence.py
     - scripts/check_rail_registry.py
     - scripts/check_r5_verdicts.py
@@ -183,8 +184,13 @@ mutations:
   - id: contested_rule_is_load_bearing
     subject: scripts/check_r5_verdicts.py
     op: replace
-    find: '    if terminal & {str(d.get("verdict")) for d in draws} and (rel, digest) not in acked:'
-    replace: '    if False:  # MUTATION (D-3352)'
+    #: REPOINTED 2026-11-16 - the rail caught its OWN drift, which is what it exists for. The find-text here was a
+    #: snapshot of `certify()` from BEFORE D-3512/D-3514 split the draw reading into `_budget_reading`, and it had
+    #: matched 0 times since: the mutation read as coverage while proving nothing. The target below is the SAME
+    #: rule at its CURRENT address - the contested branch of the reading itself - and the marker is unchanged
+    #: because the control that names the rule is unchanged.
+    find: '        return "contested"'
+    replace: '        return "ok"  # MUTATION (D-3352): a contested digest stops being refused'
     runner: scripts/check_r5_verdicts.py
     runner_args: [--selftest]
     expect: red
@@ -1933,3 +1939,23 @@ mutations:
       prefill-safe budget - and an admitted holder that does not fit does not refuse cleanly: it evicts the pool, runs
       a ~27-minute exclusive prefill, and cancels (BUG-1382's own log). The property a future edit is most likely to
       lose is that the comparison DECIDES, so the mutation makes it constant and the control's refusal must vanish.
+  #: APPENDED 2026-11-16 (D-2679 - the boundary grew by one rail and the coverage did not follow, so the
+  #: gate that decides EVERY commit's decidability had no mutation at all: `check_rail_mutations --selftest`
+  #: read 16/19 and two of ITS OWN mutations could prove nothing because their oracle was already red).
+  - id: decidability_existence_is_load_bearing
+    subject: scripts/check_task_decidability.py
+    op: replace
+    find: '        if target in files:'
+    replace: '        if True:  # MUTATION (D-2679): a gate naming a DEAD script reads as decidable'
+    runner: scripts/check_task_decidability.py
+    runner_args: [--selftest]
+    expect: red
+    mutated_rc: 1
+    marker: 'a gate naming a DEAD path is NOT decidable - existence is the rail''s question -> decidable'
+    why: >-
+      T-359/D-3401. The rail exists because a gate that names NOTHING runnable is a row whose repair nobody
+      can start, and its load-bearing rule is that EXISTENCE is decided against the tree rather than read off
+      the prose: MEASURED 2026-11-09, 65 of 77 live rows were prose and two MUST rows were open while their own
+      instruments read GREEN. The property a future edit is most likely to lose is that the comparison
+      DECIDES, so the mutation makes the existence test constant and the case that names a DEAD path must
+      stop being refused - MEASURED 2026-11-16 by hand: mutant rc=1 with two FAIL lines, baseline rc=0.

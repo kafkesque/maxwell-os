@@ -788,6 +788,27 @@ draw_policy:
         already answers is not made truer by repetition. This entry is the over-block cost BUG-1199 records and
         files no ceiling for, measured on one live file at five sixths of its draws.
 
+    - file: scripts/hardware_calibrate.py
+      sha256_16: 64457037bb6087ad
+      by: assistant
+      date: '2026-11-16'
+      reason: >-
+        ONE REJECT STANDS OVERTURNED BY THE TREE'S OWN CODE, AND THE SAME REVIEWER OVERTURNED IT. The draw
+        (2026-11-16T13:50:09, REJECT) rests on a single claim: that the script "does not verify that the writes
+        succeeded beyond relying on the atomic-write helpers ... if a write fails silently (e.g. due to a permission
+        error or disk full), the script will continue and report success". That premise is FALSE and checkable: the
+        file has ONE write path - `write_guard.write_document(out, text, writer=..., owned_keys={OWNED_ANY})` - and
+        the callee performs tempfile -> write -> fsync -> os.replace -> `path.read_text() != text` and RAISES
+        WriteRefused("FAIL-CLOSED: post-write verification failed") on a mismatch, with three further WriteRefused
+        raises before it ever lands. An uncaught raise TERMINATES the run, so "continue and report success" is not a
+        reachable state. THE SAME DIGEST WAS THEN DRAWN AGAIN WITH THAT CALLEE ATTACHED, mechanically, as
+        `inspect.getsource(write_guard.write_document)` plus its four raise sites (temp/hc_write_contract.py): the
+        verdict was APPROVE. Same bytes, same reviewer, same tier - the only variable was whether it had been given
+        the contract of a module in ANOTHER FILE, which a whole-file prompt cannot contain. Acknowledged on the
+        evidence of the imported helper and the reviewer's own reversal, NOT on the count of draws: this is
+        BUG-1531's measured class (a verdict narrower than the input it was given), filed the same day, and the
+        remedy is T-453 (the gate attaches the reviewed file's declared intent and the contracts it depends on)
+        rather than a sixth draw.
   #: RETIRED 2026-11-14 — AN ACKNOWLEDGEMENT FOR BYTES THAT NO LONGER EXIST, i.e. a claim that could never fire.
   #: A second entry lived here from 2026-11-13 for pipeline/stage2_extract.py @9234c174a6919822 (one REJECT + one
   #: APPROVE on identical bytes, the reject answered by the tree: io_guard.safe_write_jsonl verifies byte AND record

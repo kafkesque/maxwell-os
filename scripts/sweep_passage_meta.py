@@ -39,7 +39,6 @@ def atomic_write_jsonl(path: Path, rows: list[dict[str, Any]]) -> None:
 def build_patterns(cfg: dict[str, Any]) -> tuple[Any, Any]:
     subj = "|".join(cfg["passage_meta"]["subjects"])
     verb = "|".join(cfg["passage_meta"]["verbs"])
-    lead = "|".join(cfg["passage_meta"]["verbs"])
     # leading framing at string start: "The/This <subject> <verb> [that/how/...] "
     lead_re = "^(The|This) (" + subj + ") (" + verb + ")( (that|how|why|whether|what|the))?"
     import re

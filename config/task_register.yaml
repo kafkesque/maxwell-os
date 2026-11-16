@@ -6546,7 +6546,7 @@ tasks:
 - id: T-456
   priority: SHOULD
   mover: pipeline
-  state: open
+  state: done
   source: BUG-1015 / D-2644 - the certified lint count is SHRINK-ONLY against a ceiling that may only fall, and config/pipeline_config.yaml#lint_gate says so in as many words ("a new F-finding is therefore
     a FAULT, never a shrug") - plus the fast tier's 7-fault reading of 2026-11-16
   title: BRING THE CERTIFIED F-FAMILY LINT COUNT BACK UNDER ITS SHRINK-ONLY CEILING OF 62, WITHOUT RAISING THE CEILING AND WITHOUT --unsafe-fixes
@@ -6562,6 +6562,9 @@ tasks:
     scripts/lint_gate.py --selftest` still green so the ceiling is still SEEN to fail when it is exceeded'
   cost: 8 safe autofixes (F401) and one per-item F841 review to reach the ceiling, then 62 per-item reviews to retire the debt - or a declared sub-task that names which files are EXEMPT and why, which is
     a decision and not an edit
+  closed: '2026-11-16'
+  closure_evidence: temp/t456_evidence.txt
+  closed_by: assistant
 - id: T-457
   priority: SHOULD
   mover: pipeline
@@ -6813,3 +6816,23 @@ tasks:
   closure_evidence: 'MEASURED 2026-11-16: controls 11/11 (each able to fail; two did during construction and were fixed); --dry-run resolves all six steps with {python} read from pipeline_config#run.python_bin;
     the REAL runner refused at preflight with the rail''s own line while the file had no APPROVE, exiting 1 with nothing committed; the R5 seat''s REJECT @0c247921dd383bb2 was answered by CHANGING BYTES
     (a declared read-back on the one irreversible step, config#verify) and a fresh draw APPROVED @7c285a7319ca5099 at 22,349 B; check_rail_registry exit 0 and 163 ladder subjects.'
+- id: T-466
+  priority: SHOULD
+  mover: pipeline
+  state: open
+  source: T-456 (its own `why`, second arm - "a declared sub-task that names which files are EXEMPT and why") + BUG-1015 / D-2644 (the certified F-family count is SHRINK-ONLY against a ceiling that may
+    only fall)
+  title: RETIRE THE 60 REMAINING F841 DEAD LOCALS IN pipeline/ + scripts/, ONE PER-ITEM READING EACH, WITHOUT --unsafe-fixes AND WITHOUT MOVING THE CEILING OF 62
+  why: 'T-456 met its gate by removing 11 of the 71 findings (8 x F401, zero-judgement; 3 x F841 whose right-hand side was pure or whose call was kept) and leaving 60. The certified count now reads 60 <=
+    ceiling 62 with only TWO items of headroom, so a third new F-finding of any kind takes the ladder red again - the same silent-growth shape T-456 was filed about. The remaining population is ALL F841
+    (unused local), and unlike F401 it is not free: ruff classes every F841 repair as UNSAFE for a reason that is real, because the right-hand side may be a call whose effect would vanish with the binding
+    (`changes = update_counts_from_fbs(conn)` in scripts/rederive_demoted_fbs.py is exactly that shape). So each of the 60 is a per-item judgement about whether the binding, the call, or neither is the
+    dead part - which is why this is a task and not an edit, and why the ceiling must NOT be raised to make room for it.'
+  evidence: 'MEASURED 2026-11-16 after T-456 landed: `ruff check --select F --output-format concise pipeline scripts` -> 60 rows, Counter({F841: 60}); `lint_gate.py --check` -> rc 0, "certified lint 60
+    <= ceiling 62 (2 headroom)". Ceiling 62, baseline 252 and measured_on 2026-10-26 are declared in config/pipeline_config.yaml#lint_gate and were NOT touched by T-456. Three of the original 63 F841 were
+    removed by T-456 and are recorded in its evidence with their reasons, so the remainder is 60 exactly and not "about 60".'
+  gate: '`python3 scripts/lint_gate.py --check` exits 0 with a count at or below 48 (i.e. at least 14 retired, so the ceiling of 62 carries real headroom instead of two items), the ceiling cell UNCHANGED
+    at 62 and no --unsafe-fixes in any repair, `lint_gate.py --selftest` still green, and each removal named in the commit message with its per-item reason (binding dead / call dead / both) so a later reader
+    can audit the judgement rather than trust it.'
+  cost: 14 to 60 per-item readings of ~2 minutes each, batched by file (the 60 live in ~28 files, so an R5 draw is owed per CHANGED file, not per finding); the cheapest honest slice is the 14 that buy back
+    the original headroom

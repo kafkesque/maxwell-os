@@ -39,7 +39,7 @@ SELFTEST (known-answer, no file I/O)
 from __future__ import annotations
 
 import re
-from collections.abc import Iterable, Sequence
+from collections.abc import Sequence
 from typing import Any
 
 _WS = re.compile(r"\s+")

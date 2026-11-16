@@ -36,7 +36,6 @@ Usage:
 
 import argparse
 import ast
-import hashlib
 import json
 import os
 import random
@@ -73,11 +72,10 @@ from pipeline.pipeline_paths import (
     GEN_MODEL,
     S2_ACCEPT_CONDITIONAL,  # BUG-609: allow S4 advance when failures are within tolerance
     S2_EXTRACTION_TYPE_DOMINANCE_WARN_RATIO,  # D2376: extraction_type over-claim canary
-    S2_EVIDENCE_ENUMERATOR_PATTERN,  # BUG-1471: leading "N. : text" enumerator run (TOC/page-number)
-    S2_EVIDENCE_MAX_LEADING_ENUMERATORS,  # BUG-1471: > this many enumerators => TOC run
-    S2_EVIDENCE_MIN_ELIGIBLE_PASSAGES,  # BUG-1471: floor — fewer => RE-QUEUE, never extract on furniture
-    S2_EVIDENCE_MIN_SENTENCES,  # BUG-1471: multi-sentence prose floor
-    S2_EVIDENCE_RESIDUE_PATTERNS,  # BUG-1471: !image / entity residue allow-list
+    S2_EVIDENCE_MIN_ELIGIBLE_PASSAGES,  # BUG-1471: floor — fewer => RE-QUEUE, never extract on furniture (the
+    #   other five S2_EVIDENCE_* names were imported here for BUG-1471 and are read by NOBODY in this module: the
+    #   rule they parameterise moved INTO pipeline/stage2_evidence_eligibility.py, which imports them from their
+    #   declaring home pipeline_paths.py. T-456 removed them rather than leave six homes for one rule (C12).
     S2_GATE_ENABLED,
     S2_GATE_STRICT,
     S2_GEN_MAX_TOKENS,  # D2381: S2 output budget (was hardcoded 2048)
@@ -476,7 +474,6 @@ def llm_failure_of(rows: list[dict]) -> dict | None:
 from pipeline.stage2_evidence_eligibility import (
     _eligible_evidence,
     _excerpt_sha16,
-    _passage_is_eligible,
 )
 
 def run_stage2(
@@ -1253,7 +1250,6 @@ def run_stage2(
     print(f"⚡ Processing {len(target_clusters)} clusters with {max_workers} parallel workers...")
 
     import concurrent.futures
-    future_results: list = []
     with _thread_pool_nowait(max_workers) as executor:  # BUG-1469: shutdown(wait=False), never untimed join
         futures = {
             executor.submit(_process_cluster, c): i
@@ -1375,7 +1371,6 @@ def run_stage2(
                 # D2212: Thread-safe — minhash_cache shared with worker threads (F-H11 fix)
                 definition: str = fb.get("definition", fb.get("name", ""))
                 if minhash_ok and fb.get("minhash_signature"):
-                    sig: str = fb["minhash_signature"]
                     cur_mh = make_minhash(definition)
                     is_dup: bool = False
                     with dedup_lock:

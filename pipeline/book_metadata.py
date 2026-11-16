@@ -22,7 +22,7 @@ import json
 import re
 import unicodedata
 from pathlib import Path
-from typing import Any, Iterable
+from typing import Iterable
 
 # ── Cache (lazy-loaded once per process) ─────────────────────────────────────
 _metadata_cache: dict[str, dict[str, str]] | None = None

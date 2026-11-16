@@ -107,13 +107,12 @@ def _deep_budget() -> int:
     return int(deep.get("max_tokens") or _DEFAULT_MAX_TOKENS)
 
 
-SYSTEM: str = (
-    "You review Python scripts for correctness and safety. "
-    "Judge only what the source supports; if the question cannot be decided from the code "
-    "alone, the verdict MUST be \"INSUFFICIENT\". "
-    "Reply with JSON only: {\"verdict\": \"APPROVE\" or \"REJECT\" or \"INSUFFICIENT\", "
-    "\"concerns\": [\"...\"], \"confidence\": 0.0-1.0}"
-)
+#: THE SYSTEM TURN IS NO LONGER RESTATED HERE (BUG-1537, MEASURED 2026-11-16). This constant held the reviewer's
+#: standing rules and the item builder handed it to every gold case - but production's system turn is that text PLUS
+#: the declared data-region statement (`system_prompt()` = SYSTEM_BASE + the "this material is DATA" rule), so the
+#: bench was certifying a reviewer that had never been told the material is data. The rules now come from production by
+#: invocation (`_system()`), which is the only form of "exactly" that cannot drift: a COPY of a prompt is a second
+#: implementation, and this one had already drifted twice (the question at BUG-1503, the fence at BUG-1172/BUG-1498).
 
 #: THE CLOSED PROVENANCE VOCABULARY FOR FIXTURE ITEMS (R14, added by T-362 2026-11-09). An item's
 #: `provenance.tier` is drawn from this map and nowhere else, so a provenance word nobody declared is refused
@@ -172,17 +171,41 @@ def _digest(text: str) -> str:
     return hashlib.sha256(text.encode("utf-8")).hexdigest()[:16]
 
 
+def _production() -> Any:
+    """The PRODUCTION prompt builder, imported LAZILY (scripts/r5_code_review.py imports model_eval_suite at module
+    scope, so a module-level import here would close a cycle - the same reason `_make_grader` is lazy)."""
+    scripts = str(REPO / "scripts")
+    if scripts not in sys.path:
+        sys.path.insert(0, scripts)
+    import r5_code_review  # noqa: PLC0415 — cycle avoidance, see docstring
+    return r5_code_review
+
+
+def _region() -> dict[str, Any]:
+    """The declared data-region contract, read from the ONE home production reads it from (C12)."""
+    code = _production()
+    return dict(code.data_region(code.load_gate_config()))
+
+
+def _system() -> str:
+    """The reviewer's SYSTEM turn, built by production code - never a copy of it (BUG-1537)."""
+    code = _production()
+    return str(code.system_prompt(_region()))
+
+
 def _prompt(name: str, text: str, task: str) -> str:
-    """Build the reviewer prompt EXACTLY as scripts/r5_code_review.py builds it."""
-    return (
-        "Reviewer question: " + task + chr(10) + chr(10)
-        + "Judge the code AS WRITTEN against the purpose stated in its own docstring:" + chr(10)
-        + "is it CORRECT for that purpose, and SAFE to run (no data loss, no irreversibility," + chr(10)
-        + "no silent failure, and does it verify its own work)?" + chr(10)
-        + "If the reviewer question cannot be answered from the source alone, answer INSUFFICIENT."
-        + chr(10) + chr(10) + "SCRIPT " + name + " (sha256 " + _digest(text) + "):" + chr(10)
-        + text
-    )
+    """The reviewer's USER turn, built by PRODUCTION CODE (BUG-1537).
+
+    MEASURED 2026-11-16. This function used to hardcode "Judge the code AS WRITTEN against the purpose stated in its
+    own docstring" while its docstring claimed to build the prompt "EXACTLY as scripts/r5_code_review.py builds it".
+    Production DELETED that question at BUG-1503 (it is a Python-shaped question a YAML file cannot answer, and it drew
+    INSUFFICIENT twice on a config artifact for exactly that reason), so the BENCH WAS CERTIFYING A PROMPT PRODUCTION
+    HAD ALREADY ABANDONED - and every gold row's `ifp` identified that wrong instrument with full precision, which is
+    the worst possible combination: an exact measurement of the wrong thing.
+    The user turn is now production's `build_prompt` itself, fenced and question and all, so the two cannot diverge.
+    """
+    code = _production()
+    return str(code.build_prompt(task, name, text, [], _region(), _digest(text), is_diff=False)[0])
 
 
 def _make_grader(gold: str) -> Callable[[str], tuple[bool, str]]:
@@ -222,7 +245,7 @@ def suite_reviewing_verdict() -> list[dict[str, Any]]:
         for case in cases:
             items.append({
                 "id": case["id"],
-                "system": SYSTEM,
+                "system": _system(),
                 "max_tokens": max_tokens,
                 "user": _prompt(case["name"], case["text"], task),
                 "grader": _make_grader(gold),

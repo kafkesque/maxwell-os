@@ -2,8 +2,8 @@
   "schema_version": "1.2",
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
-  "total_ids": 1378,
-  "open_n": 364,
+  "total_ids": 1379,
+  "open_n": 365,
   "closed_n": 1012,
   "held_n": 2,
   "c15_threshold": 5,
@@ -3832,6 +3832,18 @@
         "governance/AGENT_RULES.md",
         "scripts/hardware_calibrate.py",
         "scripts/run_ladder.py"
+      ]
+    },
+    {
+      "id": "BUG-1537",
+      "title": "(HIGH, OPEN 2026-11-16) \u2014 THE REVIEWER'S CERTIFICATION BENCH REBUILT THE PROMPT BY HAND, HAD DRIFTED TWICE FROM THE PROMPT PRODUCTION",
+      "events": 1,
+      "artifacts": [
+        "config/r5_review_gate.yaml",
+        "scripts/r5_code_review.py",
+        "tools/bench_preflight.py",
+        "tools/model_eval_suite.py",
+        "tools/r5_reviewer_fixture.py"
       ]
     }
   ],

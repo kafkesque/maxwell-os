@@ -127,6 +127,7 @@ detect:
   paths:
     app_plist: /Applications/oMLX.app/Contents/Info.plist
     app_version_key: CFBundleShortVersionString
+    app_build_key: CFBundleVersion   # T-454: the SECOND field of the ruler. Every gate row keys on the version STRING alone, so two builds sharing a string are indistinguishable to every reader here (BUG-1530); the build is what makes `qualification.adopted` a pinned object, and `check_dependency_drift.py --adopt` reads BOTH keys from this one plist in one read.
     models_root: ~/.omlx/models
     server_log: ~/.omlx/logs/server.log
   engine: config/engine.yaml        # host/port have ONE home already; this file does not repeat them

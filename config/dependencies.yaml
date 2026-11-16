@@ -54,6 +54,75 @@ dependencies:
         rail: scripts/check_agent_surface.py
         re_derive: 'python3 scripts/check_agent_surface.py --check'
 
+    #: ── T-454: THE RUNBOOK, IN DECLARED ORDER — `check_dependency_drift.py --plan` prints it, `--apply` runs
+    #:    its TODOs and SKIPS the DONE ones. This is what turns "an engine upgrade" from a prose checklist a human
+    #:    re-derives from memory into ONE resumable command.
+    #: WHY THE SHAPE IS DEPENDENCY-LEVEL AND NOT PER-CONSUMER (the choice, with its reason). The sequence CROSSES
+    #: consumers: adopt rewrites qualification.adopted in config/hardware_profile.yaml, readings append calibration
+    #: receipts, gates draw the role benches, face rewrites config/model_roles.yaml, claim contests it. A `steps:`
+    #: list copied under each consumer would be five partial plans that can disagree about ORDER — and a plan whose
+    #: order is incidental is not a runbook (adopt must land before anything is measured under the new ruler; the
+    #: face must be re-cut before the claim is contested). So `consumers[].re_derive` stays the PROSE explanation
+    #: of what re-derives and WHY, and `steps` below is the ORDER plus the COMMANDS. One home for each.
+    #: EACH STEP: `id` (printed, stable), `check` (a DERIVATION the reader implements — a word, never a shell
+    #: command), and EXACTLY ONE of `argv` | `text` | `template` (the command that clears it). `{python}` resolves
+    #: to the interpreter RUNNING the reader, never to a literal `python3`: MEASURED 2026-11-16, a bare `python3` in
+    #: this owner's shell has no yaml, so a printed command with a hard-coded `python3` would not run — and --plan's
+    #: output is what --apply executes, so the two must be the same act.
+    steps:
+      - id: adopt
+        check: adopted_matches_live
+        #: THE TWO FIELDS THAT MUST AGREE (BUG-1530). DONE iff qualification.adopted.version AND .build both equal
+        #: the LIVE bundle's pair. An owner who upgrades the app and updates one field gets a ruler that names a
+        #: build it never measured and no reader in this tree can tell — which is why this act writes BOTH cells from
+        #: ONE reading of the installed bundle (app_version_key + app_build_key, one plist).
+        owner_owed: true          # --apply never runs it: it needs a version+build the OPERATOR names
+        text: '{python} scripts/check_dependency_drift.py --adopt {version} {build} --apply'
+        write: {file: config/hardware_profile.yaml, pointer: qualification.adopted,
+                cells: [version, build, adopted_on]}
+        live_pair:
+          file: config/hardware_profile.yaml
+          path_pointer: detect.paths.app_plist
+          version_key_pointer: detect.paths.app_version_key
+          build_key_pointer: detect.paths.app_build_key   # the key T-454 ADDED beside its sibling
+
+      - id: readings
+        check: candidate_reading_counts
+        #: ONE COMMAND PER CANDIDATE, never one command for "all candidates": `--record` APPENDS a receipt and a
+        #: population is counted per MODEL, so the act is per model; and a candidate already at the floor must be
+        #: SKIPPED rather than re-appended (D-3273: a duplicate reading moves the median it exists to produce).
+        #: `tokens_from` is the honest size source: the candidate's most recent SURVIVING receipt. When it has none
+        #: the reader prints `<rank_at>` and says where to declare the size — it never invents a number, because a
+        #: wrong size silently re-populates a DIFFERENT population.
+        template:
+          argv: ['{python}', scripts/hardware_calibrate.py, --record, '{model}', --tokens, '{tokens}']
+          population: calibration
+          tokens_from: latest_surviving_receipt
+
+      - id: gates
+        check: gate_ruler_rows
+        #: DONE iff every gate a declared role REQUIRES (roles[*].require_gate) has >=1 row under the ADOPTED ruler.
+        #: A row with NO `engine:` field is under NO ruler (it cannot say which instrument produced it) and is named
+        #: as missing, never counted — counting those legacy rows would make this step read DONE forever on evidence
+        #: of an unknown instrument, which is how BUG-1520 landed. The suite is read from
+        #: config/hardware_profile.yaml#gates.<id>.suite, so the command cannot drift from the gate it re-draws.
+        template:
+          argv: ['{python}', tools/model_eval_suite.py, --suites, '{suite}', '--models', '{model}']
+          per: gated_model
+
+      - id: face
+        check: face_engine_version
+        #: DONE iff the generated seat face speaks under the adopted ruler. Cheap to check, expensive to be wrong:
+        #: MEASURED 2026-10-31 (BUG-1148) the face named one brain while the resolver reading the same registers
+        #: said another, so the face most readers open was two seat-generations stale.
+        argv: ['{python}', scripts/hardware_calibrate.py, '--write']
+
+      - id: claim
+        check: seat_claim_rc
+        #: DONE iff the claim rail exits 0. A SUBPROCESS ON PURPOSE (C21): re-deriving "does the face equal its
+        #: derivation" here would be a SECOND implementation of a rail that already owns that answer.
+        argv: ['{python}', scripts/check_seat_claim.py, '--check']
+
   - id: goose
     kind: harness
     version:

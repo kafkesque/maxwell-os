@@ -6483,7 +6483,7 @@ tasks:
 - id: T-454
   priority: SHOULD
   mover: pipeline
-  state: open
+  state: done
   source: BUG-1532 (this task is its deeper half - the upgrade checklist exists as a DECLARATION but has no verb to EXECUTE it, so its accuracy is never tested by use) + BUG-1513 (the systemic cure the
     manifest was built for) + BUG-1511 (six seats left dead by one engine update) + D-3179 / D-3526 (why an engine change invalidates BOTH populations) + the owner's question on 2026-11-16 - "if next time
     we update omlx do we have to go through all this configuration again?"
@@ -6504,6 +6504,11 @@ tasks:
     owed'
   cost: one recorded baseline per dependency (the drift reader already has --record), a DONE predicate per declared step, an --apply that shells the declared argv rather than re-implementing it (C12), and
     adoption expressed as `--adopt <version> <build>` writing the declared block so the two fields cannot disagree (D-3526)
+  closed: '2026-11-16'
+  closure_evidence: 'falsification, run by me and not by the delegate: the SAME pure functions that produce the live plan, handed a synthetic adopted 0.7.3/b3500 with no readings, engine-less gate rows,
+    a stale face and a red claim rail, flip 0 DONE / 5 TODO with the declared order preserved and every TODO naming its own evidence; --selftest 17 controls; ruff F clean; py_compile ok. BUG-1535 was found
+    by this verification (a failed re-bench under the adopted ruler read as DONE) and fixed before commit, which is why --plan now names the PASSING rows rather than a row count.'
+  closed_by: assistant
 - id: T-455
   priority: SHOULD
   mover: pipeline

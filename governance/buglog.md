@@ -8,7 +8,7 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1623 decisions (census stamp bc4a9e653b53ad55, 2026-11-16) · 1376 bugs (364 open / 1010 closed / 2 held; highest OPEN = BUG-1531) · 132 open tasks (MUST 42 / SHOULD 84 / WORTH 6; OWNER-moved 1, pipeline-moved 131; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1623 decisions (census stamp bc4a9e653b53ad55, 2026-11-16) · 1377 bugs (364 open / 1011 closed / 2 held; highest OPEN = BUG-1531) · 131 open tasks (MUST 42 / SHOULD 83 / WORTH 6; OWNER-moved 1, pipeline-moved 130; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1623 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 885 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1623, D-2987/BUG-765)
 >
@@ -20,7 +20,7 @@
 > |---|---|---|---|
 > | T-417 | 🔴 MUST | RUN LANE-A AS DECLARED WAVES - 237 repo-text bugs, 15 at a time, each wave closed only by a rail run the condu | (1) A wave is 15 rows or fewer, declared before it starts, and every r |
 >
-> **PIPELINE LANE (131) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
+> **PIPELINE LANE (130) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
 >
 > | id | pri | state | task | evidence |
 > |---|---|---|---|---|
@@ -37,7 +37,7 @@
 > | T-375 | 🔴 MUST | 🔴 open | THE CORPUS PASS, SIZED IN BYTES - 1,096 distinct library works are converted by nothing on this host, and the  | MEASURED 2026-11-11 by the FIRST live run of scripts/measure_corpus_identity.py: library 1 |
 > | T-376 | 🔴 MUST | 🔴 open | STOP THE BLEED AT THE WRITER - the write_guard must not copy a pre-state whose bytes git already holds, becaus | MEASURED 2026-11-11, by the rotation's own receipts: `governance/evidence/reclaim_audit_20 |
 >
-> _the face is a VIEW: 12 of 131 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 130 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 >
 > **STANDING RULES — in effect, never close (1):**
 >
@@ -47964,3 +47964,17 @@ AND THE CITATION HOLE THIS FILLED. `governance/AGENT_RULES.md` has cited `BUG-15
 while no block with that id existed - a declaration that does not resolve (D-3034), inside the file that binds every
 turn. Found by the D-3527 mint gate, which refused the record rather than accept a citation to nothing. The id was
 never reused, so the citation now resolves to this block instead of being renumbered away.
+
+## BUG-1535 (MED, FIXED 2026-11-16) — THE PLAN'S GATE STEP COUNTED ROWS INSTEAD OF FACTS, SO A RE-BENCH THAT FAILED WOULD HAVE PRINTED AS "THE GATE IS RE-DRAWN"
+
+**Found by:** verifying the T-454 delegate's work rather than accepting its self-report (the report was accurate about what it built and silent about what it had proved).
+
+**The defect.** `check_gates` decided DONE with `sum(1 for e in eng.values() if e == ad)` — ANY row carrying the adopted ruler. A row under the right ruler is not evidence that a gate was re-drawn: it is evidence that something was RUN. MEASURED on this host, `governance/plan_quality_gate_bench.jsonl` under 0.8.0rc1 holds exactly ONE passing model (`Qwen3.6-35B-A3B-oQ4e-mtp`, acc 0.875, pass True) beside one that did NOT pass (`gpt-oss-20b-MXFP4-Q8`, acc 0.7083 then 0.625, pass None). Under the first draft, that failing row ALONE would have produced `gates DONE` — so a post-upgrade re-bench that came back worse would have printed as "the gate is re-drawn", which is precisely the fact a broken upgrade produces and precisely the fact this step exists to disprove.
+
+**Why this is a recurrence, not a curiosity.** BUG-1534 (same day, same tree) was the mutation rail counting ninety rules "seen to red" while three proved nothing. Same shape: **a total over rows standing in for a total over facts.** Fixing an instance did not fix the class, so the class is now named: a check that reports DONE must report DONE about the thing, not about the number of lines touching the thing.
+
+**A second, smaller falsehood in the same function.** A gate whose only rows were measured under ANOTHER ruler printed `no receipt at all` — reporting a receipt that EXISTS as ABSENT. The miss-message now names all three traps separately (no engine / another ruler / under the ruler but nothing passed).
+
+**Fix (pre-commit, so no shipped behaviour ever carried it).** DONE now requires `pass is True` under the adopted ruler; the new pure `_why_no_pass(gate, eng, ad)` names each trap; the `--selftest` fixture gained `pass: True` (it had NONE, which is exactly how the hole survived review — the fixture could not represent a row that funds a seat); and two controls were added, one per falsehood. `--selftest` 16 → **17 controls, all firing**; the live plan is unchanged at **5 DONE / 0 TODO** but now for a reason that can be re-derived — it NAMES the passing rows (`r5_review 2 row(s) PASS under 0.8.0rc1 (Qwen3.6-35B-A3B-6bit, gpt-oss-20b-MXFP4-Q8); plan_quality 1 row(s) PASS under 0.8.0rc1 (Qwen3.6-35B-A3B-oQ4e-mtp)`).
+
+**Instantiates:** D-3527 (a claim must be checked on every side it is made) and D-3526 (a row funds a seat only under the adopted ruler). Evidence for T-454.

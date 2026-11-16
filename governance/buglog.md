@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1623 decisions (census stamp bc4a9e653b53ad55, 2026-11-16) · 1377 bugs (364 open / 1011 closed / 2 held; highest OPEN = BUG-1531) · 131 open tasks (MUST 42 / SHOULD 83 / WORTH 6; OWNER-moved 1, pipeline-moved 130; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1623 decisions (census stamp bc4a9e653b53ad55, 2026-11-16) · 1378 bugs (365 open / 1011 closed / 2 held; highest OPEN = BUG-1536) · 130 open tasks (MUST 42 / SHOULD 82 / WORTH 6; OWNER-moved 1, pipeline-moved 129; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1623 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 885 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1623, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 364 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 102 · 🟨 MED 195 · 🟩 LOW 52 · UNLABELLED 0 (BUG-757) of 364 open.
+> Open BUGS by severity (population = the census's 365 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 102 · 🟨 MED 196 · 🟩 LOW 52 · UNLABELLED 0 (BUG-757) of 365 open.
 >
 > **OWNER LANE (1) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -20,7 +20,7 @@
 > |---|---|---|---|
 > | T-417 | 🔴 MUST | RUN LANE-A AS DECLARED WAVES - 237 repo-text bugs, 15 at a time, each wave closed only by a rail run the condu | (1) A wave is 15 rows or fewer, declared before it starts, and every r |
 >
-> **PIPELINE LANE (130) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
+> **PIPELINE LANE (129) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
 >
 > | id | pri | state | task | evidence |
 > |---|---|---|---|---|
@@ -37,7 +37,7 @@
 > | T-375 | 🔴 MUST | 🔴 open | THE CORPUS PASS, SIZED IN BYTES - 1,096 distinct library works are converted by nothing on this host, and the  | MEASURED 2026-11-11 by the FIRST live run of scripts/measure_corpus_identity.py: library 1 |
 > | T-376 | 🔴 MUST | 🔴 open | STOP THE BLEED AT THE WRITER - the write_guard must not copy a pre-state whose bytes git already holds, becaus | MEASURED 2026-11-11, by the rotation's own receipts: `governance/evidence/reclaim_audit_20 |
 >
-> _the face is a VIEW: 12 of 130 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 129 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 >
 > **STANDING RULES — in effect, never close (1):**
 >
@@ -47978,3 +47978,17 @@ never reused, so the citation now resolves to this block instead of being renumb
 **Fix (pre-commit, so no shipped behaviour ever carried it).** DONE now requires `pass is True` under the adopted ruler; the new pure `_why_no_pass(gate, eng, ad)` names each trap; the `--selftest` fixture gained `pass: True` (it had NONE, which is exactly how the hole survived review — the fixture could not represent a row that funds a seat); and two controls were added, one per falsehood. `--selftest` 16 → **17 controls, all firing**; the live plan is unchanged at **5 DONE / 0 TODO** but now for a reason that can be re-derived — it NAMES the passing rows (`r5_review 2 row(s) PASS under 0.8.0rc1 (Qwen3.6-35B-A3B-6bit, gpt-oss-20b-MXFP4-Q8); plan_quality 1 row(s) PASS under 0.8.0rc1 (Qwen3.6-35B-A3B-oQ4e-mtp)`).
 
 **Instantiates:** D-3527 (a claim must be checked on every side it is made) and D-3526 (a row funds a seat only under the adopted ruler). Evidence for T-454.
+
+## BUG-1536 (MED, OPEN 2026-11-16) — THE REVIEW RECEIPT RECORDS THE SIZE OF EVERY CONTEXT INPUT AND THE REVIEWER SILENTLY CUTS IT AT A HARDCODED 6,000 CHARS, SO A RECEIPT CAN DESCRIBE A PROMPT NO MODEL EVER SAW
+
+**Found by:** wiring T-453 (the declared-intent / callee-contract inputs) and measuring the body before sending it.
+
+**The defect.** `scripts/r5_code_review.py:569` reads every `--context-file` as `read_text()[:6000]` — a LITERAL, declared nowhere (C12), recorded nowhere on the verdict. Meanwhile `scripts/r5_review_gate.py#context_census` records each context input on the receipt by **path, sha256_16 and FULL byte size**. So a 13,299-byte context input is receipted as 13,299 bytes and truncated to 6,000 before the reviewer sees a character of it. MEASURED 2026-11-16: T-453's first declaration produced exactly that, and the receipt's own `derived_inputs.attached` list named contracts that were cut away unseen.
+
+**Why this is the tree's own disease, not a style point.** Every rail in this arc exists to stop a receipt that is true about ITSELF and false about the WORLD (BUG-1531's verdict, BUG-1533's wrong-home claim, BUG-1534's ninety unproven reds, BUG-1535's row count). This is the same fault one layer down, inside the instrument that produces the receipts: the number written down measures the FILE, and the question answered measures a PREFIX of it. Nothing in the receipt distinguishes the two.
+
+**Why it has never been caught.** Until T-453 the only context inputs were a human `--context-file` (rarely over 6,000 chars) and the DERIVED evidence file, which the gate generates under its own budget. The defect needs a context input bigger than the slice, and nothing in the tree produced one before today.
+
+**Mitigation landed with T-453 (not a fix).** `config/r5_review_gate.yaml#review_inputs.max_total_chars: 5800` sits BELOW the literal and the builder CLAMPS the whole body to it, so the inputs T-453 adds can never be truncated. That is a fence around the hole, not a repair of it: any OTHER `--context-file` over 6,000 chars is still cut silently, and the receipt still states its full size.
+
+**The fix owed.** Declare the slice in `config/r5_review_gate.yaml` (one key, e.g. `context.max_chars`), have `r5_code_review.py` read it instead of a literal (C12), record `chars_supplied` AND `chars_used` per context input on the receipt, and refuse rather than truncate when a supplied input exceeds the slice — a reviewer shown less than it was told is exactly the BUG-457 shape (unmeasured read as green). Two controls: a context input at the cap is sent whole; one over it is REFUSED with the oversize named.

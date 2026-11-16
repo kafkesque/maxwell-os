@@ -6467,7 +6467,7 @@ tasks:
 - id: T-453
   priority: SHOULD
   mover: pipeline
-  state: open
+  state: done
   source: D-3526 (the commit that measured it) + D-3311 (the review gate's declared scope and concurrency) + BUG-746 (the cap that makes a diff the ONLY reviewable scope for a large file)
   title: MAKE A DIFF-SCOPE REVIEW CARRY THE REVIEWED FILE'S DECLARED INTENT AUTOMATICALLY, SO "MUST BE REVIEWED IN THE CONTEXT OF THE SCRIPT'S INTENDED USE" STOPS BEING AN UNANSWERED REQUEST
   why: 'MEASURED 2026-11-16 on scripts/hardware_calibrate.py: the SAME staged digest b709a0165fb2b440 drew INSUFFICIENT from the diff reviewer when submitted alone and APPROVE when the same diff was submitted
@@ -6480,6 +6480,14 @@ tasks:
   gate: '`python3 scripts/r5_review_gate.py --selftest` passes with a control proving a diff-scope receipt RECORDS the intended-use region it attached, and a diff verdict drawn with no --context-file ARRIVES
     with the target''s own module docstring attached'
   cost: one declared policy key (config/r5_review_gate.yaml#diff_scope) plus one ast extraction at the call site, and one control asserting the region is present on the receipt
+  closed: '2026-11-16'
+  closure_evidence: 'PROVEN BY USE, on the file that produced the evidence: scripts/hardware_calibrate.py (the BUG-1531 subject) now yields 5,338 chars - its 2,971-char docstring plus the source of lib.write_guard.write_document
+    and four callee contracts - against the 5,800 cap that keeps the whole body inside the reviewer''s own 6,000-char slice. The gate attached inputs to ITSELF on its own review (2 inputs, 4,595 chars)
+    and both drew APPROVE (scripts/r5_review_gate.py @3734b06d344d39b1, scripts/lib/review_inputs.py @88fcf997af77c62a). 19 builder controls + 47/47 gate controls, both directions. FOUND WHILE BUILDING,
+    all three fixed before commit: (a) a name reached through an imported MODULE (write_guard.write_document - the exact BUG-1531 shape) attached nothing, because the first draft only handled name-imports
+    and my own fixture could not see it; (b) an absent declaration silently switched the input OFF (max_names read as 0), so silence disabled the feature - now a NAMED skip; (c) a budget that measured the
+    body but not the wrappers shipped a 6,146-char input against a 5,800-char cap. That third one became BUG-1536, which is live in shipped code and fenced (not fixed) by max_total_chars.'
+  closed_by: assistant
 - id: T-454
   priority: SHOULD
   mover: pipeline

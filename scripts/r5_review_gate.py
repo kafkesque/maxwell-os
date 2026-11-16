@@ -576,6 +576,46 @@ def plan_width(n_files: int, declared: int, memory_ok: bool) -> int:
     return max(1, width)
 
 
+def derived_inputs(rel: str, cfg: dict, *, region: Path | None) -> tuple[Path | None, dict]:
+    """T-453: build the declared-intent + callee-contract inputs and return them as ONE DERIVED context file.
+
+    WHY A FILE AND NOT A STRING. The gate's context contract is a list of PATHS, censused by digest onto the
+    receipt (BUG-1186, measured). Writing the body to a file means a DERIVED input is recorded on exactly the same
+    footing as a human-supplied one, so a verdict taken WITH it can never be mistaken for one taken without it -
+    no new receipt shape and no second thing to audit. It lives in the temp dir because it is regenerated per run
+    and must not become a repo artifact.
+
+    IT REFUSES NOTHING AND BLOCKS NOTHING. A subject that states no intent (a YAML file has no docstring) is a NAMED
+    skip printed into the input itself, never a gate failure: evidence that could BLOCK a review would be a new way
+    for the gate to be unusable, which is the failure this tree keeps re-learning.
+    """
+    ricfg: dict = dict(cfg.get("review_inputs") or {})
+    if not ricfg:
+        return None, {"attached": [], "skipped": [{"input": "derived", "name": rel,
+                                                   "why": "config declares no review_inputs block"}]}
+    scripts_dir = str(REPO / "scripts")
+    if scripts_dir not in sys.path:
+        sys.path.insert(0, scripts_dir)
+    from lib import review_inputs as ri
+
+    subject: Path = (REPO / rel).resolve()
+    try:
+        text: str = subject.read_text(encoding="utf-8")
+        region_text: str = region.read_text(encoding="utf-8", errors="replace") if region is not None else text
+    except OSError as exc:
+        return None, {"attached": [], "skipped": [{"input": "derived", "name": rel, "why": type(exc).__name__}]}
+    body, census = ri.build(text, subject_path=subject, region=region_text, cfg=ricfg, root=REPO)
+    if not body.strip():
+        return None, census
+    skipped = [row for row in (census.get("skipped") or []) if row.get("input") in ("intent", "contracts")]
+    if skipped:   # the absences are printed INTO the input: a silent gap is the defect this input removes
+        body += ("\n\n## WHAT IS NOT ATTACHED, AND WHY (named rather than omitted)\n\n"
+                 + "\n".join("- " + str(row.get("name")) + ": " + str(row.get("why")) for row in skipped))
+    out: Path = Path(tempfile.mkdtemp(prefix="r5inputs_")) / (subject.name + ".declared-inputs.md")
+    out.write_text(body, encoding="utf-8")
+    return out, census
+
+
 def gate_one(rel: str, cfg: dict, tier_name: str, no_llm: bool, context: list, max_tokens: int,
              conc: dict | None = None, scope: str = "file") -> dict:
     """Run the layers for ONE file, then invoke the declared reviewer unless a fatal layer failed.
@@ -694,6 +734,25 @@ def gate_one(rel: str, cfg: dict, tier_name: str, no_llm: bool, context: list, m
               " (D-3512). After a diff-scoped verdict, run `git commit` - NEVER `git add`: the identity is"
               " the INDEX that was reviewed (clause C).")
         return record
+    #: ── T-453: WHAT THE REVIEWER IS TOLD THE SUBJECT MEANS ────────────────────────────────────────────────────
+    #: Built HERE, after the route is known, because the REGION is the CHANGE at diff scope and the whole file
+    #: otherwise: a contract attached for a name the change never touches is prompt budget spent on a question
+    #: nobody asked. MEASURED (BUG-1531, twice on ONE digest): the reviewer answered a question about a callee it
+    #: had never been shown, and changed its verdict when shown the callee's own source - so this is not an
+    #: improvement to the prompt, it is the missing half of the QUESTION.
+    derived, derived_census = derived_inputs(rel, cfg, region=diff_path)
+    if derived is not None:
+        context = list(context) + [derived]
+        context_rows, context_faults = context_census(context)
+        if context_faults:
+            raise SystemExit("FAIL-CLOSED (" + "scripts/r5_review_gate.py" + "): a DERIVED input could not be"
+                             " accounted for: " + "; ".join(map(str, context_faults)))
+        record["context_files"] = context_rows
+        record["context_supplied"] = True
+        record["derived_inputs"] = {k: derived_census.get(k) for k in ("attached", "skipped", "chars", "note")}
+        _emit("  inputs   " + str(len(derived_census.get("attached") or [])) + " derived input(s), "
+              + str(derived_census.get("chars") or 0) + " chars (docstring + callee contracts, 0 model calls)")
+
     evidence: Path = evidence_file(rel, layers, cfg)
     #: The DERIVED evidence file is a context input too, and it is the one the reviewer is always shown, so it is
     #: recorded on the same footing. It lives in the temp dir by design (it is regenerated per run and must not

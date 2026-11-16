@@ -614,6 +614,45 @@ bench:
 # whole-file APPROVE: it cannot see a change that is bad IN CONTEXT (a deleted function whose callers remain). It is
 # accepted ONLY because the alternative is that the file can never be edited at all. Chosen knowingly = decision;
 # chosen silently = drift.
+# ── WHAT THE REVIEWER IS TOLD THE SUBJECT MEANS (T-453; BUG-1531) ───────────────────────────────────────────────
+# WHY THIS EXISTS, MEASURED TWICE ON ONE DIGEST. `scripts/hardware_calibrate.py` @sha256_16=64457037bb6087ad was
+# REJECTED for "does not verify that the writes succeeded ... will continue and report success" - FALSE about the
+# file, TRUE about a callee it could not see, because `lib.write_guard` verifies every write and raises at four
+# sites. Handed that callee's own source, NOTHING ELSE CHANGED, the SAME reviewer APPROVED the SAME digest. Earlier
+# and cleaner: `ast.get_docstring` alone flipped an INSUFFICIENT to an APPROVE on b709a0165fb2b440. Four of six
+# draws that day were abstentions naming a MISSING INPUT rather than a defect - the most expensive failure mode in
+# this tree, because it is indistinguishable from a real finding until a human reads it.
+# THE RULE (T-453): every verdict is handed (1) the subject's own declared intent and (2) the CONTRACTS of the
+# first-party names the change USES and does not DEFINE. Both are declarations the subject already carries, so
+# neither is a summary and neither is written by the party being reviewed.
+# BOTH INPUTS ARE RECORDED ON THE RECEIPT by path+digest like any other context file (the gate writes them as
+# context inputs), so a verdict taken with them is distinguishable from one taken without them.
+review_inputs:
+  decision: T-453
+  builder: scripts/lib/review_inputs.py   #: the ONE builder (0 model calls); the gate invokes it, never re-implements
+  #: THE WHOLE INPUT MUST SURVIVE THE REVIEWER'S OWN SLICE, OR THE CENSUS LIES. MEASURED 2026-11-16 while wiring
+  #: this: the first declaration produced a 13,299-char input while `scripts/r5_code_review.py` truncates EVERY
+  #: context input to 6,000 chars - so the receipt's `attached` list would have named contracts the reviewer never
+  #: saw. That is the exact defect this whole arc is about (a receipt that is true about itself and false about the
+  #: world), arriving through the front door. The cap below is enforced INSIDE the builder (it shrinks the CONTRACT
+  #: budget to fit), so `attached` is what the reviewer was actually shown.
+  #: NOTE THE MIRROR: 6,000 is a LITERAL at scripts/r5_code_review.py:569 and is not declared in this file. This cap
+  #: sits BELOW it, so the surviving failure direction is wasted budget, never an over-report; raising the reviewer's
+  #: slice without raising this one is harmless, lowering it silently is not (T-453 limb b: declare the slice).
+  max_total_chars: 5800
+  intent:
+    enabled: true
+    max_chars: 3000                #: the subject's docstring is the CHEAPEST input that exists and the file wrote it
+                                   #: about itself. Bounded so one long header cannot crowd out the contracts.
+  contracts:
+    enabled: true
+    max_names: 12                  #: per review. A change reaching more than 12 first-party names is not one change.
+    per_contract_chars: 3000       #: ABOVE this the body is withheld and signature+docstring is sent instead, with
+                                   #: the cut DECLARED in the text - the BUG-1531 flip needed the four raise sites
+                                   #: (short), so the source is preferred whenever it fits.
+    total_chars: 2600              #: the contract budget, further clamped so intent+contracts <= max_total_chars.
+                                   #: Over it, an input is SKIPPED BY NAME with the remaining budget printed.
+
 diff_scope:
   decision: D-3512
   scope_word: diff                 #: the value a journal row carries in `scope`; whole-file rows carry `file`

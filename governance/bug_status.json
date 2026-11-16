@@ -2,8 +2,8 @@
   "schema_version": "1.2",
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
-  "total_ids": 1377,
-  "open_n": 364,
+  "total_ids": 1378,
+  "open_n": 365,
   "closed_n": 1011,
   "held_n": 2,
   "c15_threshold": 5,
@@ -3832,6 +3832,17 @@
         "governance/AGENT_RULES.md",
         "scripts/hardware_calibrate.py",
         "scripts/run_ladder.py"
+      ]
+    },
+    {
+      "id": "BUG-1536",
+      "title": "(MED, OPEN 2026-11-16) \u2014 THE REVIEW RECEIPT RECORDS THE SIZE OF EVERY CONTEXT INPUT AND THE REVIEWER SILENTLY CUTS IT AT A HARDCODED 6,000",
+      "events": 1,
+      "artifacts": [
+        "config/r5_review_gate.yaml",
+        "r5_code_review.py",
+        "scripts/r5_code_review.py",
+        "scripts/r5_review_gate.py"
       ]
     }
   ],

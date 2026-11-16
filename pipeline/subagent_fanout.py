@@ -64,7 +64,7 @@ sys.path.insert(0, str(ROOT))
 # ONE class resolver (C21): the workstream contract lives in pipeline/research_run.py, which reads it from
 # config/agent_context.yaml. A second reader here would be a second home for the same vocabulary (C12).
 from pipeline.research_run import class_for_mode, resolve_class  # noqa: E402
-from pipeline.io_guard import safe_write  # noqa: E402  C6: the ONE atomic writer
+from pipeline.io_guard import safe_write  # noqa: E402  # C6: the ONE atomic writer
 from scripts.lib import artifact_encoding  # noqa: E402
 
 RUNS = ROOT / "temp" / "runs"

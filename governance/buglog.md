@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1628 decisions (census stamp e85a1706e04c930c, 2026-11-16) · 1390 bugs (365 open / 1023 closed / 2 held; highest OPEN = BUG-1548) · 130 open tasks (MUST 42 / SHOULD 82 / WORTH 6; OWNER-moved 1, pipeline-moved 129; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1628 decisions (census stamp e85a1706e04c930c, 2026-11-16) · 1391 bugs (365 open / 1024 closed / 2 held; highest OPEN = BUG-1549) · 130 open tasks (MUST 42 / SHOULD 82 / WORTH 6; OWNER-moved 1, pipeline-moved 129; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1628 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 890 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1628, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 365 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 102 · 🟨 MED 195 · 🟩 LOW 53 · UNLABELLED 0 (BUG-757) of 365 open.
+> Open BUGS by severity (population = the census's 365 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 102 · 🟨 MED 196 · 🟩 LOW 52 · UNLABELLED 0 (BUG-757) of 365 open.
 >
 > **OWNER LANE (1) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -48511,7 +48511,7 @@ not an editorial cell. T-447 is already MUST, so there is no rung to raise and n
 short of - it needs the INSTRUMENT BUILT. No new
 rail was built here: inventing a parallel reader beside a declared-missing one is how a fix becomes a fork
 (BUG-1544's rule), and the honest move is to cite the owed instrument with an instance that proves its value.
-## BUG-1548 (LOW, OPEN 2026-11-16) — TWO SUPPRESSIONS SUPPRESS NOTHING: A `# noqa` WITH TRAILING PROSE IS REJECTED BY RUFF, SO THE FINDING IT WAS WRITTEN TO HIDE HAS BEEN LIVE AND UNREAD THE WHOLE TIME
+## BUG-1548 (LOW, FIXED 2026-11-16) — TWO SUPPRESSIONS SUPPRESS NOTHING: A `# noqa` WITH TRAILING PROSE IS REJECTED BY RUFF, SO THE FINDING IT WAS WRITTEN TO HIDE HAS BEEN LIVE AND UNREAD THE WHOLE TIME
 
 **MEASURED 2026-11-16, four ways in one reading.**
     $ python3 -m ruff check --select E402 scripts/apply_dedup_marks.py pipeline/subagent_fanout.py
@@ -48552,3 +48552,116 @@ consequence, and the two imports at those lines are deliberate (they are `pipeli
 `pipeline.io_guard.safe_write`, both imported after a `sys.path` bootstrap, which is exactly why E402 fires). The
 severity is not the finding's; it is the DEMONSTRATION - a suppression can rot to nothing and every rail will keep
 reporting the tree as guarded.
+
+**HOW THE REMEDY WAS CHOSEN: a MEASURED two-model A/B sitting, not an argument (the owner asked for the test).**
+One brief, byte-identical, temperature as declared, both halves launched TOGETHER on this host:
+
+    gemma-4-E4B-it-MLX-4bit   (fast tier)      15.8 s   VERDICT A
+    gpt-oss-20b-MXFP4-Q8      (deep seat)      22.1 s   VERDICT A
+    PAIR, launched together                    22.1 s   (serial sum 37.8 s -> 1.7x, the cheap half cost ZERO)
+
+Both answered **A** - fix the two lines, zero risk, no new tooling - with near-identical reasoning. And **both FLIP
+lines named option B**: "a mechanism exists to validate all `# noqa` directives" / "a new file contains an invalid
+noqa that ruff reports". So under each model's OWN rule the verdict was conditional on exactly the thing option B
+builds, and the sitting's usable output was the FLIP, not the VERDICT. **A + B shipped**: the two lines are fixed
+(`# noqa: E402  # <prose>` - a second `#` ends the code list) AND `scripts/check_noqa_directives.py` exists.
+
+**THE FOUR RULES THIS SITTING CODIFIES, each one measured here rather than argued.**
+  1. ASK FOR THE FLIP, NOT THE VERDICT. Two models that agree have given one answer, not two - and here the agreed
+     answer was the one their own falsifier contradicted. The CONDITIONAL field carried all the information; the
+     unconditional field carried the bias toward "minimal change".
+  2. AGREEMENT IS NOT ACCURACY. A cheap and a capable model agreeing is a statement about the brief, not about the
+     world. What a pair BUYS is wall clock (measured 1.7x) and a falsifier you would not have written yourself.
+  3. PARALLEL PAYS ONLY ACROSS DIFFERENT RESOURCES. D-3319 measured ZERO wall-clock return for two SAME-resource
+     reviewers (both the deep model, batched by the engine). This sitting measured 1.7x for two DIFFERENT models,
+     because the cheap half finished inside the deep half. Both readings are true and neither contradicts the
+     other: width pays where the halves do not contend (here, a 4B and a 20B interleaved on one engine).
+  4. THE CLOUD HALF CANNOT BE THE SECOND OPINION ON THIS KIND OF BRIEF. The owner's request was a free-tier API
+     model beside the most capable local one. That is ALREADY governed - D-3434 (the owner's own word: a free rung
+     may be used only where a recorded cell shows it is not worse AND quicker on the same invented fixture) - and
+     it is bounded by C3: a free-tier call may carry only INVENTED fixture material (`tools/eval_seat_fixtures.py`),
+     and `check_free_tier_delegate.py` REFUSES a brief taken from inside the tree. A governance decision about this
+     repository IS such a brief, so BUG-1548 was necessarily a LOCAL two-model sitting. The instrument for the
+     cloud comparison already exists (`scripts/run_free_tier_superiority.py` + the ten-fault licence reader); what
+     it lacks is CELLS, not machinery, and building a second mechanism beside it would be a fork (BUG-1544's rule).
+
+**THE RAIL, and the one thing that nearly made it useless.** `scripts/check_noqa_directives.py` lifts ruff's own
+sentence ("Invalid `# noqa` directive on <path>:<line>") over `config/pipeline_config.yaml#lint_gate`'s DECLARED
+select+scope - no grammar of this repository's own, and no second config cell to drift. 0 clean | 1 a rejected
+directive | 2 the tool cannot run (never a green line over a scan that did not happen).
+MEASURED, and this is the part worth keeping: the FIRST live run read **CLEAN over the two known faults.**
+`ruff check` re-emits the invalid-directive warning only when it actually RE-CHECKS a file, and the cache had been
+warmed by the sitting's own earlier runs. The rail now passes `--no-cache`, and its first honest run was RED with
+exactly `scripts/apply_dedup_marks.py:34` and `pipeline/subagent_fanout.py:67`. A rail whose own tool silently
+skips its subject is class (iii) of the rail registry in its purest form - found here because the rail was tested
+against a population whose answer was already known, which is the only reason the false green was visible at all.
+Its six known-answer controls include a LIVE temp file driven through the same code path, and the ladder now runs
+both faces; `check_rail_registry` reports no declared guard disagreeing with the ladder.
+
+**VERIFIED:** rail selftest 6/6; live read RED (2 faults) -> after the two-line fix GREEN (0 faults); the underlying
+findings are genuinely gone (`ruff check --select E402` on both files: "All checks passed!"), which is the
+difference between a suppression that works and one that merely stopped being reported.
+## BUG-1549 (MED, OPEN 2026-11-16) — 68 TRACKED SCRIPTS CONNECT TO A HARDCODED DATABASE PATH AND NOT ONE OF THEM ASKS WHETHER IT EXISTS, SO AN ABSENT DB IS SILENTLY CREATED EMPTY RATHER THAN REFUSED — AND THE TREE ALREADY CARRIES THE IDIOM THAT GETS IT RIGHT
+
+**FOUND BY THE R5 SEAT, ON A ONE-CHARACTER EDIT, IN THE ACT THAT FIXED BUG-1548.** The draw that reviewed
+`scripts/apply_dedup_marks.py` (sha `5cbc80ca925694d4`, 2026-11-16T21:38) returned REJECT with ONE concern:
+
+    "The script opens the SQLite database at `DB` without verifying that the file exists or is a valid database.
+     If the file is missing or corrupted, `sqlite3.connect(DB)` will create a new empty database, and the
+     subsequent operations will silently modify this new database instead of the intended one."
+
+The change under review was `# noqa: E402 <prose>` -> `# noqa: E402  # <prose>`: it cannot have introduced this.
+The finding is PRE-EXISTING and it is TRUE, and the evidence is one `python3` line:
+
+    >>> import sqlite3, pathlib
+    >>> p = pathlib.Path(tempfile.mkdtemp())/"maxwell.db"
+    >>> sqlite3.connect(p); p.exists()
+    True
+
+`sqlite3.connect()` is a WRITER of the path it is given. So the failure mode is not "the query returns nothing": by
+the time any query runs, the EMPTY DATABASE ARTIFACT ALREADY EXISTS at the canonical path — a file that later
+readers, `backup_guardian.sh` and any `CREATE TABLE` writer will all treat as "the DB is there". The damage is done
+by the CONNECT, not by the query, which is why guarding the query (as this file did, implicitly, by raising
+`no such table: fbs`) is not a guard.
+
+**THE CENSUS, MEASURED 2026-11-16 over `pipeline/`, `scripts/`, `tools/` (python only).**
+    83 files name the `maxwell.db` literal
+      9 of them read the DECLARED path (`pipeline_paths.DB_PATH`)      <- the correct consumers
+      6 name it only in a docstring or a help string                  <- not a consumer
+     68 carry the literal AND call `sqlite3.connect(` AND never read `DB_PATH`
+`pipeline/pipeline_paths.py:1168` IS the one declared home (`DB_PATH = PROJECT_ROOT / _env("db_path", ...)`) and
+`config/db_torn_upload_guard.yaml#db_path` is a second declared cell for the same path, so C12 is satisfied at the
+top and shadowed 68 times below it. A qualification that must travel with the number: a shadow file MAY accept a
+`--db` override and use the literal only as a default, so the 68 is a population of HOMES to adjudicate, not a
+count of live faults. What is NOT measured, and is named as unmeasured: how many of the 68 are one-shot
+`apply_*`/`vote_*`/`build_*` migrations from the 2026-09 phase whose plan files no longer match any row.
+
+**THE IDIOM THAT ALREADY EXISTS IN THIS TREE, which is why this is a drift bug and not a missing capability.**
+`pipeline/query.py:33-37` — the SERVING reader — does both halves:
+
+    if not DB_PATH.exists():
+        print(f"Database not found: {DB_PATH}"); ...
+    conn = sqlite3.connect(f"file:{DB_PATH}?mode=ro", uri=True)
+
+An explicit refusal AND `mode=ro`, which cannot create. `pipeline/e2e_test.py:309` refuses too. So the correct shape
+is not invented below; it is copied from the file that serves every query.
+
+**THE REMEDY, SIZED, and only the instance is taken.**
+  (a) THE INSTANCE (TAKEN in the BUG-1548 act, on `scripts/apply_dedup_marks.py`): the two connects go through one
+      `_connect()` helper that refuses an absent path before opening, so absence can only produce an error and never
+      an artifact. MEASURED by control: a temp path that does not exist -> `FileNotFoundError`, and `path.exists()`
+      is still False afterwards (the artifact is NOT created). Two-sided control: the live DB still opens.
+  (b) THE CLASS (NOT taken, deliberately): a census reader over the 68 — "which home declares which DB path, and
+      which of them can CREATE it" — is the shape every other declared-cell family already has. It is not built
+      here for two reasons that must not be lost: it needs a declared allow-list (a `--db` script legitimately
+      defaults to the literal) and, more importantly, a rail invented inside another bug's act is a fork
+      (BUG-1544's rule). It should be its own act with its own R5 draw.
+  (c) THE ABLATION (NOT taken): if the 68 are mostly executed one-shot migrations, the cure is C19 — retire them to
+      `archive/<name>.py.archived-<date>` (the convention `config/archive_index.yaml:97` already declares) rather
+      than harden them. Polishing a corpse is how a tree grows bloat. That adjudication needs the plan/ledger state
+      of each migration, which is a measurement, not a judgement.
+
+**WHY THIS IS FILED IN THE BUG-1548 ACT RATHER THAN DEFERRED.** The owner's standing rule — a bug filing rides
+inside the act that finds it — and the measured cost of NOT doing so is on record: BUG-1548 itself was found after
+its own act had closed and cost a whole extra commit cycle. Nothing is repaired here beyond the instance the reviewer
+named, and no ceiling moved.

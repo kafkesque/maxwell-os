@@ -31,10 +31,27 @@ from typing import Any, Dict, List
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from pipeline.serving_gate import derive_status  # noqa: E402  D274h: single status rule
+from pipeline.serving_gate import derive_status  # noqa: E402  # D274h: single status rule
 
 PLAN = ROOT / "governance" / "dedup_final_apply_plan.json"
 DB = ROOT / "knowledge pipeline" / "maxwell.db"
+
+
+def _connect() -> sqlite3.Connection:
+    """The ONE connect for this script, and it fails closed on an ABSENT database.
+
+    `sqlite3.connect(path)` CREATES the file when it is missing, so a wrong ROOT (an absent
+    `knowledge pipeline/maxwell.db`, a fresh clone, a moved worktree) would leave a ZERO-BYTE database sitting at
+    the canonical path - a file that every later reader treats as "the DB exists" while every table is gone. The
+    reads below happen to raise on the first `SELECT ... FROM fbs`, but the empty file has already been created by
+    then, so the damage is done by the connect and not by the query. Refusing here instead means absence can only
+    ever produce an error, never an artifact.
+    """
+    if not DB.is_file():
+        raise FileNotFoundError(
+            f"refusing to open: {DB} does not exist, and sqlite3.connect would CREATE it empty (fail-closed)"
+        )
+    return sqlite3.connect(DB)
 
 
 def _load_duplicate_of() -> Dict[str, str]:
@@ -43,7 +60,7 @@ def _load_duplicate_of() -> Dict[str, str]:
 
 
 def _load_rows(ids: List[str]) -> Dict[str, Dict[str, Any]]:
-    conn = sqlite3.connect(DB)
+    conn = _connect()
     conn.row_factory = sqlite3.Row
     try:
         ph = ",".join("?" * len(ids))
@@ -112,7 +129,7 @@ def run(apply: bool) -> None:
     shutil.copy2(DB, bak)
     print(f"\n[C13] backup: {bak}")
 
-    conn = sqlite3.connect(DB)
+    conn = _connect()
     try:
         # integrity gate (fail-closed)
         qc = conn.execute("PRAGMA quick_check").fetchone()[0]
@@ -136,10 +153,20 @@ def run(apply: bool) -> None:
 
     print(f"\n[done] marked {len(to_mark)} rows duplicate_of + QUARANTINE (never deleted)")
 
-    # verify
-    rows2 = _load_rows(list(dup_of.keys()))
-    marked = sum(1 for r in rows2.values() if r.get("duplicate_of") and r.get("status") == "QUARANTINE")
-    print(f"verification: {marked}/{len(rows2)} dup rows now QUARANTINE with duplicate_of set")
+    # verify, FAIL-CLOSED (R5 concern, MEASURED 2026-11-16): this block used to PRINT a count and exit 0, so a mark
+    # that did not land read as a number in a log rather than as a failure - the C16 shape. The subject is EXACTLY
+    # the set this run intended to mark (`to_mark`); judging the whole `dup_of` population instead would raise on
+    # rows that were deliberately [skip]ped because their canonical is absent, which is the wrong direction.
+    intended = [c[0] for c in to_mark]
+    rows2 = _load_rows(intended)
+    short = [k for k, r in rows2.items() if not (r.get("duplicate_of") and r.get("status") == "QUARANTINE")]
+    short += [k for k in intended if k not in rows2]
+    print(f"verification: {len(intended) - len(short)}/{len(intended)} marked row(s) read back QUARANTINE + duplicate_of")
+    if short:
+        raise RuntimeError(
+            f"FAIL-CLOSED: {len(short)} of {len(intended)} intended row(s) do NOT read back as QUARANTINE with"
+            f" duplicate_of set (first: {short[0]}) - the marks were COMMITTED, so inspect before re-running"
+        )
 
 
 if __name__ == "__main__":

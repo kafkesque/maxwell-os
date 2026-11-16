@@ -2,9 +2,9 @@
   "schema_version": "1.2",
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
-  "total_ids": 1390,
+  "total_ids": 1391,
   "open_n": 365,
-  "closed_n": 1023,
+  "closed_n": 1024,
   "held_n": 2,
   "c15_threshold": 5,
   "c15_must_append_to_handoffs": true,
@@ -3835,13 +3835,17 @@
       ]
     },
     {
-      "id": "BUG-1548",
-      "title": "(LOW, OPEN 2026-11-16) \u2014 TWO SUPPRESSIONS SUPPRESS NOTHING: A `# noqa` WITH TRAILING PROSE IS REJECTED BY RUFF, SO THE FINDING IT WAS",
+      "id": "BUG-1549",
+      "title": "(MED, OPEN 2026-11-16) \u2014 68 TRACKED SCRIPTS CONNECT TO A HARDCODED DATABASE PATH AND NOT ONE OF THEM ASKS WHETHER IT EXISTS, SO AN ABSENT",
       "events": 1,
       "artifacts": [
-        "pipeline/subagent_fanout.py",
-        "scripts/apply_dedup_marks.py",
-        "scripts/lint_gate.py"
+        "backup_guardian.sh",
+        "config/archive_index.yaml",
+        "config/db_torn_upload_guard.yaml",
+        "pipeline/e2e_test.py",
+        "pipeline/pipeline_paths.py",
+        "pipeline/query.py",
+        "scripts/apply_dedup_marks.py"
       ]
     }
   ],
@@ -4868,7 +4872,8 @@
     "BUG-1544",
     "BUG-1545",
     "BUG-1546",
-    "BUG-1547"
+    "BUG-1547",
+    "BUG-1548"
   ],
   "held": [
     {

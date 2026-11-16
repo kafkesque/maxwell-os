@@ -300,6 +300,16 @@ guards:
   #: read whole. Zero model calls; two git calls for the whole 833-file population.
   scripts/check_review_class.py --selftest: fatal
   scripts/check_review_class.py: fatal
+  #: BUG-1548 (2026-11-16): the INERT SUPPRESSION. A `# noqa` whose code list is followed by prose is REJECTED
+  #: by ruff, and a rejected directive suppresses NOTHING - so the finding it was written to hide is live under a
+  #: comment every reader treats as a guard. MEASURED: two tracked lines carried `# noqa: E402  <prose>` and ruff
+  #: reported E402 on those same two lines the whole time. FATAL in both faces: this is not owner debt, it is a
+  #: declaration that cannot do its job, and its repair is one character. It reads the TOOL's own sentence - no
+  #: grammar of this repository's own - over lint_gate's DECLARED select+scope, and runs with --no-cache because a
+  #: warmed cache re-emits no warning (MEASURED: the rail read CLEAN over two known faults until the flag was
+  #: added, which is class (iii) in its purest form: a rail whose own tool skips its subject).
+  scripts/check_noqa_directives.py --selftest: fatal
+  scripts/check_noqa_directives.py: fatal
   #: D-2688: the freeze window's EXIT is settled by rc 2 (owner-owed, LOUD, not fatal, BUG-457). Pinned here so that
   #: the day someone writes `|| exit 1` - or drops the guard - the registry calls it class (ii) instead of letting
   #: the ladder silently turn "the window is due to CLOSE" into a broken build.

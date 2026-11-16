@@ -40927,3 +40927,60 @@ decisions:
     @8a5cc8432f062ea6 APPROVE, each drawn WITH the T-453 derived inputs attached (4,853 and 4,595 chars) - so the
 
     instrument that was repaired reviewed its own repair.'
+- id: D-3529
+  date: 2026-11-16
+  state: ACTIVE
+  category: A RULE THAT IGNORES THE CLASS IS AN AVERAGE NOBODY REVIEWS - VERIFICATION IS OWED BY CLASS OF FILE, AND A RATE IS READ BY CLASS OF GOLD ITEM
+  title: The reviewer's task demanded "verify its own work" of every world-acting file and of none of the four classes that owe different proofs, so it rejected a correct fsync+replace as unverified and
+    acquitted a docstring that lied about its own derivation - and the bench read both as one pooled rate, which averaged a perfect score on textbook defects with a quarter-miss on our own, hiding which
+    one the seat is
+  bugs:
+  - BUG-1537
+  files:
+  - config/r5_review_gate.yaml
+  - governance/evidence/R5_CLASS_READING_20261116.md
+  - governance/buglog.md
+  related:
+  - D-3168
+  - D-3294
+  - D-3353
+  - D-3295
+  - D-3352
+  - BUG-1194
+  - BUG-1198
+  - BUG-1199
+  - BUG-1073
+  - BUG-1186
+  - BUG-1193
+  - BUG-1533
+  - BUG-1536
+  - T-449
+  - T-457
+  supersedes: []
+  decision: "TAKEN 2026-11-16, in the sitting that repaired BUG-1537 and then measured what the repair exposed. One sentence of\nthe declared task was doing four jobs badly: \"For a script that ACTS ON\
+    \ THE WORLD, ALSO require that it verifies\nits own work\" is TRUE of an fsync+replace, FALSE of a digest-compared archive copy (which verifies by comparison,\nnot by read-back) and UNANSWERABLE of\
+    \ the record-writer that is required to read its own output back. BUG-1073,\nBUG-1186 and BUG-1193 each bought one repair by adding a PARAGRAPH about a specific helper, and the paragraphs\nworked -\
+    \ which is why nobody noticed the clause underneath had never been classified.\n\nTHE RULE, LIMB 1 - VERIFICATION IS OWED BY THE CLASS OF FILE, and demanding the wrong class is a false reject:\n  PURE\
+    \ TRANSFORM        computes a value; verifies nothing; must never be asked to.\n  HOLDS ITS OWN BYTES   a write of bytes the file already holds is verified BY THE WRITE when the write is atomic\n  \
+    \                      (the repo's helper OR its own tempfile -> fsync -> os.replace): durability is PROVED and a\n                        read-back is NOT a defect to demand. This settles, by rule,\
+    \ what BUG-1193 argued by\n                        anecdote.\n  COPIES THEN DESTROYS  content derived from a source it then destroys or truncates is verified only by comparing\n                    \
+    \    source with destination BEFORE the source is touched (R-D410's digest comparison IS the\n                        verification, so demanding a read-back of a copy is a category error).\n  READ LATER\
+    \ AS A RECORD  an index, census, ledger, receipt or count must read its own output back and prove it\n                        matches what it says it recorded (D-3528's class).\nand a PROMISE the docstring\
+    \ makes in specific terms - a count that is DERIVED, a field that is COMPLETE, a copy\nthat is VERIFIED, a run that is IDEMPOTENT - is a REQUIREMENT: code that can be shown not to keep one is a defect\n\
+    even when it is safe and mutates nothing. A general ambition (robust, fast, clean) is not a promise. The finding\nmust quote the promise AND the line that breaks it, which extends the existing QUOTE-THE-LINE\
+    \ rule (BUG-1193) to\nbreaches instead of inventing a parallel discipline beside it.\n\nTHE RULE, LIMB 2 - A RATE IS READ BY THE CLASS OF GOLD ITEM IT WAS EARNED ON. The fixture has carried\n`provenance.tier`\
+    \ on every item since T-362 and no reading had ever used it. MEASURED 2026-11-16 (ifp\n725dfe197dda27ad): false_approve is 0 of 12 on `authored-seeded` defects and 3 of 12 on\n`buglog-reconstruction`\
+    \ defects. The pooled 0.1250 is the AVERAGE of 0.0000 and 0.2500; publishing only the\naverage publishes a number about a seat nobody seats. This is BUG-1198's principle (a number without its\npopulation\
+    \ is a number nobody can compare) applied one level up: BUG-1198 fixed the DENOMINATOR, this fixes the\nPOPULATION.\n\nWHAT THIS IS NOT. It moves no ceiling and seats no model: `false_approve_ceiling`\
+    \ is an owner act (BUG-1199) and\nthe reading it now faces (0.1250, and 0.1667 before the class criterion) is carried OPEN on BUG-1537 rather than\nabsorbed by a looser number. It does not replace the\
+    \ helper paragraphs in #task - it is the classification they\nwere each an instance of, and removing them in the same change would confound the measurement that certified it."
+  evidence: "FOUR DRAWINGS OF ONE INSTRUMENT, gpt-oss-20b-MXFP4-Q8 on oMLX 0.8.0rc1 at temperature 0.0, n=48, every row in\ngovernance/model_eval_checkpoint.jsonl keyed by its own `ifp` so no pool is taken\
+    \ across instruments (BUG-1123)\nand every rate in the declared unit `of_gold_items` (BUG-1194):\n  ifp 996259aa5f875d83  REPLICA prompt (one sentence, system turn without the data-region statement)\n\
+    \                       acc 0.8958  false_approve 0.0833  false_reject 0.0000  false_insufficient 0.1250  PASSES\n  ifp 0fa7abf0aa8727c3  PRODUCTION verbatim (the BUG-1537 repair)\n                \
+    \       acc 0.8125  false_approve 0.1667  false_reject 0.1667  false_insufficient 0.0000  REFUSED\n  ifp 725dfe197dda27ad  PRODUCTION + this decision's class-of-file criterion (ADOPTED, live)\n    \
+    \                   acc 0.9167  false_approve 0.1250  false_reject 0.0417  false_insufficient 0.0000  REFUSED\n  ifp 1dfc9edde99c93b9  CANDIDATE: promise-audit-only task (MEASURED, NOT ADOPTED)\n  \
+    \                     acc 0.7292  false_approve 0.1250  false_reject 0.2917  false_insufficient 0.0000  REFUSED\nThe class criterion is worth 4 items of accuracy and 3 of the 4 false rejects (0.1667\
+    \ -> 0.0417). The residue is\ncategorical, which is limb 2's evidence: 0/12 authored-seeded vs 3/12 buglog-reconstruction, the three being\nrvv4-row-dropped-on-missing-key, rvv4-mention-read-as-declaration\
+    \ and rvv4-summary-read-as-record - all approved\nwith EMPTY concerns. The fourth drawing is the refutation that keeps this decision honest: the hypothesis \"the\ncriterion is diluted by amendment prose\"\
+    \ predicted those three would flip under a promise-only task and they did\nnot, while the clean side collapsed to 0.2917. Prompt engineering is therefore NOT the remaining lever on those\nthree, and\
+    \ no further wording will be fitted to them.\nVerbatim candidate texts, both of them, are in governance/evidence/R5_CLASS_READING_20261116.md so either row can\nbe recomputed by a reader (D-3528)."

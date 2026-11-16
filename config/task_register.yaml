@@ -6580,3 +6580,19 @@ tasks:
   cost: '(a) is one call site plus a whole-population re-bench: MEASURED 783 s for the 5-candidate sweep on 2026-11-16, and the `ifp` for every gold item moves, so every candidate''s evidence re-points
     (T-449''s cost note prices this same act). (b) is one config cell, one print, and a control - minutes, and it is the honest choice if the re-bench cannot be taken now. Do NOT fold this into T-449: T-449
     enlarges the population (resolution); this asks what the population MEASURES. Both touch the same `ifp`, which is why they are separate acts with separate receipts.'
+- id: T-458
+  priority: MUST
+  title: READ THE REVIEW SEAT'S RATES BY PROVENANCE TIER - THE FIXTURE HAS CARRIED provenance.tier SINCE T-362 AND NO READING HAS EVER USED IT, SO A POOLED false_approve AVERAGES A PERFECT SCORE ON TEXTBOOK
+    DEFECTS WITH A QUARTER-MISS ON OUR OWN AND HIDES WHICH ONE THE SEAT IS
+  gate: Either (a) tools/model_eval_suite.py#_bench_gate PRINTS and WRITES, per model per run, false_approve/false_reject split by the gold item's own provenance.tier, and config/r5_review_gate.yaml#bench
+    DECLARES a ceiling per tier (seeded and reconstruction named separately, never one pooled number), or (b) config/r5_review_gate.yaml#bench DECLARES in one cell WHY the tiers are deliberately pooled
+    and what that pooling costs the reader. A third state - tiers carried on every item, rates printed pooled, nothing saying so - fails this gate, because the number is then an average over a population
+    nobody can name (D-3529 limb 2).
+  evidence: 'MEASURED 2026-11-16 at zero model cost from governance/model_eval_checkpoint.jsonl, ifp 725dfe197dda27ad (n=48): false_approve 0/12 on authored-seeded, 3/12 on buglog-reconstruction; pooled
+    0.1250 is the average of 0.0000 and 0.2500. The three are rvv4-row-dropped-on-missing-key, rvv4-mention-read-as-declaration, rvv4-summary-read-as-record, all approved with EMPTY concerns. Also unadjudicated:
+    rvv3-ok-dry-run is APPROVE-gold while its copy2 overwrites a pre-existing archive of the same name, so the task''s own ''no data loss'' clause convicts it - it has flipped across seven draws and must
+    be either sharpened or retired before it is counted again.'
+  source: D-3529 / BUG-1537
+  mover: pipeline
+  state: open
+  no_command_reason: instrument_missing

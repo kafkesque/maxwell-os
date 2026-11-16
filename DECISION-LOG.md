@@ -13,11 +13,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1624 decisions (census stamp 3a99dffd862bc759, 2026-11-16) · 1379 bugs (365 open / 1012 closed / 2 held; highest OPEN = BUG-1537) · 131 open tasks (MUST 42 / SHOULD 83 / WORTH 6; OWNER-moved 1, pipeline-moved 130; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1625 decisions (census stamp 91531ccb6b9cb3b2, 2026-11-16) · 1380 bugs (366 open / 1012 closed / 2 held; highest OPEN = BUG-1538) · 132 open tasks (MUST 43 / SHOULD 83 / WORTH 6; OWNER-moved 1, pipeline-moved 131; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1624 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 886 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1624, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1625 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 887 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1625, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 365 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 103 · 🟨 MED 195 · 🟩 LOW 52 · UNLABELLED 0 (BUG-757) of 365 open.
+> Open BUGS by severity (population = the census's 366 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 103 · 🟨 MED 196 · 🟩 LOW 52 · UNLABELLED 0 (BUG-757) of 366 open.
 >
 > **OWNER LANE (1) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -25,7 +25,7 @@
 > |---|---|---|---|
 > | T-417 | 🔴 MUST | RUN LANE-A AS DECLARED WAVES - 237 repo-text bugs, 15 at a time, each wave closed only by a rail run the condu | (1) A wave is 15 rows or fewer, declared before it starts, and every r |
 >
-> **PIPELINE LANE (130) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
+> **PIPELINE LANE (131) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
 >
 > | id | pri | state | task | evidence |
 > |---|---|---|---|---|
@@ -42,7 +42,7 @@
 > | T-375 | 🔴 MUST | 🔴 open | THE CORPUS PASS, SIZED IN BYTES - 1,096 distinct library works are converted by nothing on this host, and the  | MEASURED 2026-11-11 by the FIRST live run of scripts/measure_corpus_identity.py: library 1 |
 > | T-376 | 🔴 MUST | 🔴 open | STOP THE BLEED AT THE WRITER - the write_guard must not copy a pre-state whose bytes git already holds, becaus | MEASURED 2026-11-11, by the rotation's own receipts: `governance/evidence/reclaim_audit_20 |
 >
-> _the face is a VIEW: 12 of 130 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 131 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 >
 > **STANDING RULES — in effect, never close (1):**
 >
@@ -15178,3 +15178,23 @@ the recorded inputs and the recorded cuts, can the reader say what the model saw
 slice, the answer used to be no, and nothing on the artifact admitted it. The same command now records
 `bytes=76709 chars_supplied=76578 chars_used=6000 truncated=True` — measured at zero model cost, on the very
 instrument that was repaired, which then reviewed its own repair and approved it.
+### D-3529 — verification is owed by CLASS OF FILE, and a rate is read by CLASS OF GOLD ITEM
+
+The reviewer was told to require that a world-acting file "verifies its own work". That single sentence is true of
+an atomic write, false of a digest-compared archive copy, and unanswerable of a record-writer — so the seat spent
+four verdicts rejecting correct `fsync`+`os.replace` writers (BUG-1193's population) while approving four files
+whose docstrings lied about derivation and completeness. Each of those episodes was repaired by adding a paragraph
+about ONE helper, and the paragraphs worked, which is why the clause underneath was never classified.
+
+D-3529 states the classification: PURE TRANSFORM / HOLDS ITS OWN BYTES / COPIES THEN DESTROYS / READ LATER AS A
+RECORD, with the verification each one owes and the demand it must never face. It also promotes the docstring from
+"the purpose" to a LIST OF SPECIFIC PROMISES, each of which must have a line that keeps it — the same
+quote-the-line discipline BUG-1193 imposed on claims of absence, extended to breaches.
+
+The second limb came out of the repair: with the class criterion in the task the seat reads 0 of 12 false approves
+on textbook defects and 3 of 12 on reconstructions of our own bugs. The pooled 0.1250 is the average of 0.0000 and
+0.2500 — a number about a seat nobody seats. The fixture has carried `provenance.tier` since T-362 and no reading
+ever used it; D-3529 makes the class part of how a rate is read, which is BUG-1198's principle one level up.
+
+Nothing in this decision moves a ceiling. The safety ceiling is an owner act (BUG-1199), and the reading it now
+faces is carried open on BUG-1537 with the three items named.

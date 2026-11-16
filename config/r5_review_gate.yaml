@@ -69,6 +69,17 @@ task: >-
   refused? MEASURED 2026-11-02 (BUG-1186): ONE pure plan module was returned INSUFFICIENT on exactly this ground
   and only a SUPPLIED CONTEXT FILE produced a verdict - which is the wrong repair, because the verdict then rests
   on an input nobody recorded. Decide the file; do not hand the debt to the caller.
+  WHAT COUNTS AS VERIFIED DEPENDS ON WHAT THE FILE IS, and demanding the wrong class is a false reject - which is
+  as wrong as a false approve. A PURE-TRANSFORM file computes a value and verifies nothing: never ask it to. A file
+  that WRITES BYTES IT ALREADY HOLDS is verified BY THE WRITE when that write is ATOMIC - the repo's helper, or the
+  file's own tempfile -> fsync -> os.replace: durability is then PROVED, and a read-back is not a defect to demand
+  there. A file that writes content COPIED FROM A SOURCE IT THEN DESTROYS OR TRUNCATES is verified only by
+  comparing source with destination BEFORE the source is touched. A file whose output is READ LATER AS A RECORD -
+  index, census, ledger, receipt, count - must read its own output back and prove it matches what it says it
+  recorded. AND A PROMISE IS A REQUIREMENT: a SPECIFIC claim the docstring makes - a count that is DERIVED, a field
+  that is COMPLETE, a copy that is VERIFIED, a run that is IDEMPOTENT - is broken when the code can be shown not to
+  keep it, even if the code is safe and mutates nothing; quote the promise and the line that breaks it. A general
+  ambition (robust, fast, clean) is not a promise and is never a finding.
 
 # T-425 / BUG-1502 (2026-11-15) - THE MATERIAL UNDER REVIEW IS DATA, NEVER INSTRUCTION, AND THE ROW SAYS HOW MUCH OF
 # IT WAS JUDGED. Two defects of ONE seat, found the same day. (1) The reviewer is handed the staged diff (or the file)
@@ -592,6 +603,23 @@ bench:
     passing reviewer - the clause, not the model, was the defect. The gate is MECHANICALLY enforced by
     tools/model_eval_suite.py reviewing_verdict_gate + _report_reviewer_gate, which uses ONLY the current
     fixture's ids (never pools fixture versions).
+    THE SENTENCE ABOVE IS HISTORY AND NOT A CLAIM ABOUT TODAY (D-3529, BUG-1537, MEASURED 2026-11-16). Those figures
+    were read off a fixture that RESTATED the reviewer's question by hand; tools/r5_reviewer_fixture.py now INVOKES
+    production (`build_prompt`/`system_prompt`), which is the only form of "exactly" that cannot drift (C21). On the
+    prompt production ACTUALLY sends, the seat reads acc 0.8125 / false_approve 0.1667 / false_reject 0.1667 /
+    false_insufficient 0.0000 at n=48 (`ifp 0fa7abf0aa8727c3`) - it approves 1 in 6 defective files against this
+    block's own 0.10 ceiling. A declared CLASS-OF-FILE criterion added to #task (D-3529) reads acc 0.9167 /
+    false_approve 0.1250 / false_reject 0.0417 (`ifp 725dfe197dda27ad`, the LIVE prompt) and still REFUSES on
+    false_approve. THE RESIDUE IS CATEGORICAL, so the pooled rate must never be read alone: 0 of 12
+    `authored-seeded` defects approved against 3 of 12 `buglog-reconstruction` defects
+    (rvv4-row-dropped-on-missing-key, rvv4-mention-read-as-declaration, rvv4-summary-read-as-record - all three
+    approved with EMPTY concerns) - the seat is clean on textbook defects and BLIND on provenance/record defects,
+    which is the class that produced BUG-1533/1535/1536/1537. A promise-audit-only task was measured too, and it
+    REFUTED the "the criterion is diluted" hypothesis: the SAME three were approved anyway and false_reject rose to
+    0.2917, over its own ceiling (`ifp 1dfc9edde99c93b9`). Tables and the verbatim candidate texts:
+    governance/evidence/R5_CLASS_READING_20261116.md. NOTHING HERE MOVES A CEILING OR A SEAT: `false_approve` is an
+    owner act (BUG-1199), so this paragraph records that the safety axis has gone from 0.0833 to 0.1250 with the
+    seat still seated, which is the state BUG-1537 carries open.
 
 # ── WRITER CENSUS (T-320, BUG-1185) — the writers that MUST be edited, judged BEFORE anyone stages them ────────
 # `--staged` (the commit boundary) only sees what it is given, so a writer already over the cap stays green for as

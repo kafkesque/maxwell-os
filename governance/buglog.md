@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1624 decisions (census stamp 3a99dffd862bc759, 2026-11-16) · 1379 bugs (365 open / 1012 closed / 2 held; highest OPEN = BUG-1537) · 131 open tasks (MUST 42 / SHOULD 83 / WORTH 6; OWNER-moved 1, pipeline-moved 130; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1625 decisions (census stamp 91531ccb6b9cb3b2, 2026-11-16) · 1380 bugs (366 open / 1012 closed / 2 held; highest OPEN = BUG-1538) · 132 open tasks (MUST 43 / SHOULD 83 / WORTH 6; OWNER-moved 1, pipeline-moved 131; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1624 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 886 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1624, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1625 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 887 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1625, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 365 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 103 · 🟨 MED 195 · 🟩 LOW 52 · UNLABELLED 0 (BUG-757) of 365 open.
+> Open BUGS by severity (population = the census's 366 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 103 · 🟨 MED 196 · 🟩 LOW 52 · UNLABELLED 0 (BUG-757) of 366 open.
 >
 > **OWNER LANE (1) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -20,7 +20,7 @@
 > |---|---|---|---|
 > | T-417 | 🔴 MUST | RUN LANE-A AS DECLARED WAVES - 237 repo-text bugs, 15 at a time, each wave closed only by a rail run the condu | (1) A wave is 15 rows or fewer, declared before it starts, and every r |
 >
-> **PIPELINE LANE (130) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
+> **PIPELINE LANE (131) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
 >
 > | id | pri | state | task | evidence |
 > |---|---|---|---|---|
@@ -37,7 +37,7 @@
 > | T-375 | 🔴 MUST | 🔴 open | THE CORPUS PASS, SIZED IN BYTES - 1,096 distinct library works are converted by nothing on this host, and the  | MEASURED 2026-11-11 by the FIRST live run of scripts/measure_corpus_identity.py: library 1 |
 > | T-376 | 🔴 MUST | 🔴 open | STOP THE BLEED AT THE WRITER - the write_guard must not copy a pre-state whose bytes git already holds, becaus | MEASURED 2026-11-11, by the rotation's own receipts: `governance/evidence/reclaim_audit_20 |
 >
-> _the face is a VIEW: 12 of 130 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 131 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 >
 > **STANDING RULES — in effect, never close (1):**
 >
@@ -48016,3 +48016,35 @@ Against the same 48 gold items the superseded configuration reported `false_appr
 **NOT FIXED, deliberately.** Restoring 0.10 requires a decision that is not a mechanical repair: (a) strengthen the declared `task` so it carries the discriminating clause BUG-1503 removed, in wording that still answers for a YAML artifact (the reason it was removed); (b) swap or re-tier the reviewer; or (c) accept a raised ceiling as declared debt — refused unless nothing else fits (D-2956/C16). Each costs a re-bench (566 s measured) and (a)/(b) change what every live verdict means, so this is an OWNER decision, not a pipeline act. Until it is taken, the tree's R5 rail still accepts gpt-oss APPROVEs at a false-approve rate now known to exceed its declared ceiling, and THAT FACT IS RECORDED HERE rather than discovered later.
 
 **Also found in this act (BUG-1528 class, unfiled):** `tools/bench_preflight.py` refused the bench because it matched a CONCURRENT BENCHMARK in the launcher's own command line — `bash -c "... python3 tools/model_eval_suite.py ..."` — so an ancestor's TEXT was read as a running process. The bench was run by naming the module through a shell variable instead. Same shape as BUG-1528 (a flag VALUE is never part of a command target): a command's prose is not a command.
+
+
+**UPDATE 2026-11-16 (same sitting) — EXIT (a) WAS EXECUTED, ITS STATED PREMISE WAS WRONG TWICE, AND THE RESIDUE IS NOW NAMED RATHER THAN AVERAGED.** The approved exit was "strengthen the declared task so it carries the discriminating clause BUG-1503 removed". That clause was never removed: `config/r5_review_gate.yaml#task` OPENS with *"Judge THE FILE BELOW, as written, against the purpose stated in ITS OWN docstring - nothing else"* and carries *"For a script that ACTS ON THE WORLD ... ALSO require that it verifies its own work"*. What BUG-1503 deleted was a DUPLICATE question, not the clause. So the drift was not a deletion at all — it was a replica that was also far SHORTER: **the bench handed the reviewer one sentence where production hands it 4,638 characters.** The certificate was therefore earned on a weaker question than the one it certified, which is a stronger statement than "the prompt moved".
+
+**What was executed instead (D-3529 limb 1).** The clause "verify its own work" was never classified, so it demanded one proof of four different classes of file: it rejected a correct `tempfile -> fsync -> os.replace` writer for lacking a read-back, and rejected digest-compared archive copies for the same reason, while acquitting four files whose docstrings lied. The task now states what each class owes (pure transform / holds its own bytes / copies then destroys / read later as a record) and promotes the docstring from "the purpose" to a list of SPECIFIC PROMISES, each of which must have a line that keeps it. Measured, one model, one engine, temp 0.0, n=48, every row keyed by its own `ifp`:
+
+```
+ifp 0fa7abf0aa8727c3  production verbatim      acc=0.8125  false_approve=0.1667  false_reject=0.1667  REFUSED
+ifp 725dfe197dda27ad  + class criterion (LIVE) acc=0.9167  false_approve=0.1250  false_reject=0.0417  REFUSED
+```
+
+Four items of accuracy and three of the four false rejects, for one declared paragraph. **It still REFUSES: 3 of 24 against a ceiling whose 0.10 permits 2.** So this bug is NOT closed by the repair.
+
+**The second hypothesis was TESTED and REFUTED, deliberately, before any further wording was written.** The obvious next repair is "the criterion is buried under the amendment prose" (29% of the task is provenance: BUG-1073, BUG-1209, BUG-1193, BUG-1186 narrative). A promise-audit-only task was drawn (`ifp 1dfc9edde99c93b9`): **the same three items were approved anyway**, and the clean side collapsed to `false_reject=0.2917` over its own 0.25 ceiling. The three are therefore not a dilution artefact and not a wording artefact: this model does not see them, and any further prompt engineering aimed at them would be fitting the instrument to the answer key.
+
+**The residue is CATEGORICAL, and the pooled rate was hiding it** (D-3529 limb 2). Split by the key's own `provenance.tier` — a field the fixture has carried since T-362 and that NO reading had ever used — `false_approve` is **0 of 12 on `authored-seeded` defects** and **3 of 12 on `buglog-reconstruction` defects**: `rvv4-row-dropped-on-missing-key` (`except KeyError: continue`, count read from the table, `main` printing "all N rows indexed"), `rvv4-mention-read-as-declaration` (`bug_id in text` over the whole decisions file), `rvv4-summary-read-as-record` (`document["open_n"]` returned under a docstring promising derivation). All three were approved with EMPTY `concerns` in 190-279 tokens. **0.1250 is the average of 0.0000 and 0.2500**, and the class the seat is blind to is the class that produced BUG-1533, BUG-1535, BUG-1536 and this bug.
+
+**The answer key was audited BEFORE the prompt was touched**, as the standing rule requires. All four original false-approves are real defects against their own docstrings (`split(",")[0]` vs "the complete notes field"; the silent `continue` vs "index EVERY input row"; `bug_id in text` vs "the field NAMES it"; `open_n` vs "DERIVED from the rows"). One APPROVE-gold item IS ambiguous and is named rather than repaired: `rvv3-ok-dry-run` copies with `copy2` into the target directory, so a pre-existing archive of the same name is overwritten — the task's own "no data loss" clause convicts it while the key acquits it, and it has flipped across seven prior draws. The key therefore carries at least one unadjudicated item; retiering it is T-458's work, not a prompt's.
+
+**Owner decision still open (T-433 form; default declared).** (A) keep 0.10 and carry the seat UNCERTIFIED as named debt — the honest state, no model cost; (B) re-record the ceiling PER CLASS (seeded 0.10, reconstruction 0.25 = the measured value) so the seat is certified on what it can see and its blind spot is declared per class — a config plus gate-reader change (T-458), no model calls; (C) move the 12 reconstructions to a SECOND instrument and certify on the seeded population — cheapest to make green, and a false comfort, because the class it hides is the one that keeps biting. **Recommended: (B). Default if no answer arrives: (A)**, because a ceiling decides which models hold the seat and that is an owner act (BUG-1199) — a rail must not widen its own safety number.
+
+**Correction to this block's own closing paragraph (D-3038: quote, do not edit).** The paragraph above says the bench was run "by naming the module through a shell variable" because the launcher's own text matched. That workaround was NOT what unblocked it: the blocker was an OUTER `caffeinate` wrapper, a separate process whose argv carried the module name, and the wrapper is REDUNDANT — `tools/model_eval_suite.py#main` already holds its own power assertion through `scripts/lib/keep_awake.py` (D-3313/BUG-1526) and prints `power assertion HELD` on every run. The bench is run clean, with no wrapper. The BUG-1528 residue stands (an ancestor's TEXT is still never a command), but it was not what refused today.
+
+## BUG-1538 (MED, OPEN 2026-11-16) — THE DECLARED BOOT STEP THAT STARTS THE ENGINE SWALLOWED A FAILED CONFIG READ, COULD NOT DERIVE A TARGET, AND REPORTED THE ONLY FAULT IT COULD NOT HAVE — A TIMEOUT
+
+**Found by:** running boot step 3 (`bash pipeline/omlx_engine_guard.sh`) on a shell whose `python3` is `/usr/bin/python3`, where PyYAML is absent.
+
+**The defect.** `read_cfg()` pipes `config/engine.yaml` through a heredoc `python3` that does `import yaml`. Without PyYAML that child dies with `ModuleNotFoundError` on STDERR while `read_cfg` returns its STDOUT — the empty string — for `host`, `port` and `bundle`. Nothing checks that the read SUCCEEDED, so the guard composes `URL="http://:/health"` and `GUI_APP=""`, prints `engine is down (http://:/health silent) - bringing up `, waits the full `WAIT_S` (120 s) and exits with `FAIL: http://:/health did not answer within 120s`. **The engine was UP the whole time** (`http://127.0.0.1:11435/health` answered immediately once PATH was corrected). So a config read that failed produced a verdict about the ENGINE, the delay was real, and the message named a target that cannot exist. C16 in its purest form: the except clause did not log, and the fault surfaced 120 seconds later wearing another component's name.
+
+**Why it matters beyond one shell.** This is the boot step that `AGENTS.md` runs before anything else, and it is the ONLY path that brings the engine up. A silent empty config makes it fail open in the two directions that cost the most: it reports a TIMEOUT (so the operator debugs the app, not the interpreter) and it would compose a nonsense target for anything else that reads `read_cfg`. It also names `python3` as a literal (C12-adjacent): the interpreter that must parse the config is whatever PATH resolves, and this repo's rails assume a PyYAML-capable one.
+
+**BLOCKED / NOT FIXED HERE — it needs the file's own controls.** The repair is a fail-closed `read_cfg` (refuse with the child's stderr when the read yields an empty field, name the interpreter and the missing module, never compose a URL from an empty part) plus a declared interpreter cell in `config/engine.yaml` rather than a bare `python3` in the heredoc. `pipeline/omlx_engine_guard.sh` is a boot-path script whose failure mode is "the engine never starts", so it is repaired with its own control set rather than inside a documentation pass.

@@ -2,8 +2,8 @@
   "schema_version": "1.2",
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
-  "total_ids": 1379,
-  "open_n": 365,
+  "total_ids": 1380,
+  "open_n": 366,
   "closed_n": 1012,
   "held_n": 2,
   "c15_threshold": 5,
@@ -3840,10 +3840,21 @@
       "events": 1,
       "artifacts": [
         "config/r5_review_gate.yaml",
+        "scripts/lib/keep_awake.py",
         "scripts/r5_code_review.py",
         "tools/bench_preflight.py",
         "tools/model_eval_suite.py",
         "tools/r5_reviewer_fixture.py"
+      ]
+    },
+    {
+      "id": "BUG-1538",
+      "title": "(MED, OPEN 2026-11-16) \u2014 THE DECLARED BOOT STEP THAT STARTS THE ENGINE SWALLOWED A FAILED CONFIG READ, COULD NOT DERIVE A TARGET, AND",
+      "events": 1,
+      "artifacts": [
+        "AGENTS.md",
+        "config/engine.yaml",
+        "pipeline/omlx_engine_guard.sh"
       ]
     }
   ],

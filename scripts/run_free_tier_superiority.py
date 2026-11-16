@@ -571,6 +571,25 @@ WINDOW_S = 60.0
 MAX_CONTENDED_WAITS = 2
 
 
+def token_window_for(tier: dict[str, Any]) -> TokenWindow | None:
+    """The rung's token window, or None when it declares NO tpm (BUG-1556).
+
+    A window is built only from a figure the provider PUBLISHED or a receipt MEASURED. A chosen ceiling stays a
+    choice, and a choice expressed as a window is worse than no window at all: it refuses every request larger than
+    itself before a byte is sent, which is how a 1M-context rung came to be unsat-able on anything long.
+
+    Args:
+        tier: the free tier mapping.
+
+    Returns:
+        A TokenWindow over the declared tpm, or None when the tpm is absent/zero/not a number.
+    """
+    tpm = (tier.get("quota") or {}).get("tpm")
+    if not isinstance(tpm, (int, float)) or isinstance(tpm, bool) or int(tpm) <= 0:
+        return None
+    return TokenWindow(int(tpm))
+
+
 class TokenWindow:
     """A sliding per-minute TOKEN budget, fed by the provider's OWN usage counts (BUG-1554).
 
@@ -713,9 +732,7 @@ def plan(surface_path: Path | None = None, integrity_path: Path | None = None, *
             "pacing_s": pacing_seconds(tier), "timeout_s": int(probe["timeout_s"]),
             "user_agent": str(probe["user_agent"]),
             "tokens_ceiling": token_ceiling(items), "tokens_per_item": token_estimate(items),
-            "token_window": (TokenWindow(int(tier["quota"]["tpm"]))
-                             if isinstance((tier.get("quota") or {}).get("tpm"), (int, float))
-                             and float(tier["quota"]["tpm"]) > 0 else None),
+            "token_window": token_window_for(tier),
             "quota": tier.get("quota") or {}, "may_only_narrow": bool(licence.get("may_only_narrow"))}
 
 
@@ -739,6 +756,12 @@ def report_plan(planned: dict[str, Any]) -> None:
     print("  budget        : " + str(planned["timeout_s"]) + " s/request; cell CEILING "
           + str(planned["tokens_ceiling"]) + " tokens (every item at its full declared budget) against tpm="
           + str(quota.get("tpm")))
+    if planned.get("token_window") is None and quota.get("tpm") is None:
+        # BUG-1556: an ABSENT window is neither zero nor a ceiling (D-2957). The pace is the published rpm and a
+        # throttle is absorbed by waiting - which is what a rung whose provider publishes no tpm can honestly do.
+        print("  token pace    : the provider publishes NO tpm for this rung (tpm_source="
+              + str(quota.get("tpm_source") or "undeclared") + "), so no token window can be derived: the pace is "
+              "the rpm floor and a 429 is WAITED OUT (bounded), never recorded as an unanswered item on sight")
     if planned.get("token_window") is not None:
         # BUG-1554: the tpm is the BINDING limb on any fixture whose prompts are not tiny, and until this line it
         # was declared and read by nothing. The pace is now stated as what it will actually be.
@@ -900,6 +923,16 @@ def selftest() -> int:
     expect("a small cell is paced by rpm and NOT by the token window", small.wait_seconds(500), 0.0)
     expect("token_estimate reads the WIDEST prompt in the cell, so the pace is set by the worst item",
            token_estimate([{"user": "x" * 400}, {"user": "x" * 40}]), 100)
+    # ── BUG-1556: an UNPUBLISHED tpm must not become a hard cap on what the rung can be sat on ──
+    # MEASURED 2026-11-16: F1 declared `tpm: 8000` under `quota_source: PROVIDER_PUBLISHED_OWNER_READ` while the
+    # provider publishes no tpm at all, so a 12k-token request REFUSED before a byte was sent - and 1M context is the
+    # ONLY reason that rung is held. An absent window is neither zero nor a ceiling (D-2957).
+    expect("a rung declaring a MEASURED tpm gets a token window", token_window_for({"quota": {"tpm": 8000}}) is not None,
+           True)
+    expect("a rung declaring NO tpm gets NO window, so nothing is capped by a number nobody published",
+           token_window_for({"quota": {"tpm": None}}), None)
+    expect("an undeclared tpm is the same absence, not a zero budget", token_window_for({"quota": {}}), None)
+    expect("and a zero/negative tpm is ABSENCE, not an empty window", token_window_for({"quota": {"tpm": 0}}), None)
 
     body = request_body("m", "s", "u", 7)
     expect("the payload samples at 0.0 (R7)", body["temperature"], 0.0)

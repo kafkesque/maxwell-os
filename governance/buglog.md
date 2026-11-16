@@ -8,7 +8,7 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1632 decisions (census stamp 5e4c64acf544a654, 2026-11-16) · 1397 bugs (366 open / 1029 closed / 2 held; highest OPEN = BUG-1555) · 130 open tasks (MUST 42 / SHOULD 82 / WORTH 6; OWNER-moved 1, pipeline-moved 129; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1632 decisions (census stamp 5e4c64acf544a654, 2026-11-16) · 1398 bugs (366 open / 1030 closed / 2 held; highest OPEN = BUG-1555) · 130 open tasks (MUST 42 / SHOULD 82 / WORTH 6; OWNER-moved 1, pipeline-moved 129; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1632 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 894 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1632, D-2987/BUG-765)
 >
@@ -49048,3 +49048,73 @@ than it knows - and the moment it states MORE than it knows (a fourth fixture, u
   Not taken in BUG-1554's act for the reason BUG-1544 named: a second evidence schema invented inside another bug's act is
   a fork, and this one changes the ONE reader every free-tier rail consults. It is its own act with its own diff-scoped R5
   draw, and §(a) is ~40 lines plus controls.
+
+## BUG-1556 (HIGH, FIXED 2026-11-16) — F1's `quota.tpm` ATTRIBUTED A CEILING **WE CHOSE** TO THE PROVIDER (`quota_source: PROVIDER_PUBLISHED_OWNER_READ`), AND THAT CEILING REFUSES EVERY REQUEST LARGER THAN ITSELF — INCLUDING THE ONLY KIND OF REQUEST THE RUNG EXISTS FOR
+
+**MEASURED 2026-11-16, while asking a plain question: "does NIM have better free models we could use?"** Reading the
+quota cell of the rung whose only advantage is 1M context:
+
+    quota:
+      rpm: 40                       #: PROVIDER-PUBLISHED, read by the owner
+      credits_per_month: 1000       #: THE REAL BUDGET
+      tpm: 8000                     #: NOT published. A DECLARED CEILING we choose (...)
+      quota_source: PROVIDER_PUBLISHED_OWNER_READ      <-- THE MACHINE-READABLE FIELD CONTRADICTS THE LINE ABOVE IT
+
+The prose tells the truth and the FIELD lies: a reader (and every rail) sees `PROVIDER_PUBLISHED_OWNER_READ` and
+inherits a provider fact where a choice was declared. The owner's own research says the opposite in as many words:
+"Neither NVIDIA nor Z.ai publishes a clean per-model RPM/TPM/RPD/TPD table. Both vendors explicitly say limits are
+account- and model-specific". So the figure is OURS, and it was declared in the act (BUG-1550) that existed to make F1
+provable at all.
+
+**THE CONSEQUENCE, which is the part that matters.** `TokenWindow` refuses ANY single request larger than the declared
+window - correctly, since pacing cannot make it fit - so an 8,000 ceiling is a hard cap on what can be SAT:
+
+    F1  prompt  6,000 tokens -> sittable
+    F1  prompt 12,000 tokens -> REFUSED  one request is estimated at 12,512 tokens against a declared tpm of 8,000
+    F1  prompt 30,000 tokens -> REFUSED
+
+A 550B with 1M context therefore could not be sat on anything longer than ~8k tokens - i.e. the ONE property that
+justifies holding the rung was forbidden by a number we invented to protect it. The same cell sits on F2, whose
+`glm-4.7-flash` is free at 200K context. Two of three free rungs were self-refused on their own advantage.
+
+**WHY THIS IS THE SAME CLASS AS BUG-1553/1554 AND STILL ITS OWN BUG.** Those two were declarations no CODE read; this one
+is a declaration that read WRONGLY - a provenance field asserted a source it did not have, and the value it carried then
+did harm. D-3273's sentence is exactly this: a verdict may not claim more than its instrument measures, and a CHOSEN
+NUMBER MAY NOT WEAR A PROVIDER'S NAME.
+
+**THE FIX.**
+  1. `quota.tpm` is NULLABLE and the door builds a window ONLY from a figure that was published or measured:
+     `token_window_for(tier)` returns None for absent / null / zero / non-numeric. An ABSENT window is neither zero nor
+     a ceiling (D-2957).
+  2. F1 and F2: `tpm: null`, `tpm_source: NOT_PUBLISHED_BY_PROVIDER`, `rpd: null`, `tpd: null`, and F1's `quota_source`
+     corrected to `PROVIDER_PUBLISHED_OWNER_READ_RPM_AND_CREDITS` - it names what was actually read (40 rpm, 1,000
+     credits/month) and nothing else.
+  3. F0 KEEPS `tpm: 8000` and gains `tpm_source: MEASURED_IN_RESPONSE_HEADERS` (`x-ratelimit-limit-tokens: 8000` was
+     seen in a live response, 2026-11-01). The distinction is now machine-readable on all three rungs, which is the
+     whole point: one rung paces on a fact, two pace on the published rpm and absorb a 429 by WAITING.
+  4. `report_plan` says so out loud: "the provider publishes NO tpm for this rung, so no token window can be derived:
+     the pace is the rpm floor and a 429 is WAITED OUT".
+
+**WHAT IT DOES NOT DO.** It removes the cap; it does not create a sitting. There is still NO long-context fixture among
+the three permitted ones (largest prompt 902 tokens), so F1/F2 remain unsat-able on long material until one is built.
+That is a TASK, not a bug, and it is the next one: an invented long-context fixture is C3-legal by construction (no book
+text, no repo text, no owner data) and is the only ruler that can license a long-context rung.
+
+**CATALOGUE RECONCILIATION, read for FREE the same evening (`GET /v1/models`, no generation, no credits):**
+    F1 reachable on THIS account : 33 ids
+    F1 declared in the tier      : 7 ids
+    declared but NOT reachable   : 0 - the declared list is valid, and NARROW
+    undeclared generatives present: deepseek-ai/deepseek-v4.1-flash, z-ai/glm-5.3-flash,
+                                    minimaxai/minimax-m3.1-flash, stepfun-ai/step-5-preview,
+                                    google/gemma-4-31b-it, meta/muse-glimmer-30b,
+                                    bigcode/starcoder2-15b, openai/gpt-oss-20b
+    the ids the OWNER'S research named as the best free models that are NOT in this account's catalogue at all:
+                                    deepseek-ai/deepseek-v4-pro, qwen/qwen3.5-*, meta/llama-4-*,
+                                    zai-org/glm-5.2, moonshotai/kimi-k2.5, openai/gpt-oss-120b
+That last block is the answer to "are there better free models": the provider-wide answer is yes, the ACCOUNT-SCOPED
+answer is "eight generative ids we have not declared, three of them already named in BUG-1550's resolution as unsat".
+The flagship ids are not reachable from this key, so no amount of declaration would make them usable.
+
+CONTROLS: `free-tier sitting door: 46/46` (was 42/42), four new and two-sided: a rung declaring a MEASURED tpm gets a
+window; a rung declaring `tpm: null` gets NONE; an undeclared tpm is the same absence and not a zero budget; and a zero
+tpm is absence rather than an empty window.

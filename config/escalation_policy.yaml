@@ -404,6 +404,12 @@ free_cloud_ladder:
         rpm: 30
         rpd: 1000                     # measured in the header, not inferred
         tpm: 8000                     # measured in the header — THE BINDING CONSTRAINT on this rung
+        tpm_source: MEASURED_IN_RESPONSE_HEADERS
+                                      #: BUG-1556: the distinction this field exists for. F0's tpm is a READING
+                                      #: (`x-ratelimit-limit-tokens: 8000` seen in a live response); F1's and F2's are
+                                      #: NOT_PUBLISHED_BY_PROVIDER and therefore null. One rung pacing on a fact and two
+                                      #: pacing on the rpm alone is the honest state of the ladder, and a reader can now
+                                      #: see which is which without reading prose.
         tpd: 200000
         weekly: none                  # declared absence, so nobody plans against a number that does not exist
         monthly: none
@@ -499,10 +505,24 @@ free_cloud_ladder:
         credits_per_month: 1000       #: THE REAL BUDGET on this rung: credits, not requests. No rpd/tpd is published
                                       #: by the provider, so the monthly credit balance is what bounds a day's work -
                                       #: a rung that costs 0.0 USD can still be SPENT, and this is the cell that says so.
-        tpm: 8000                     #: NOT published. A DECLARED CEILING we choose (the value the token ceiling already
-                                      #: resolves against on F0), not a provider fact - kept so a sitting cannot silently
-                                      #: balloon a prompt past what any free lane tolerates.
-        quota_source: PROVIDER_PUBLISHED_OWNER_READ
+        tpm: null                     #: ⚠️ BUG-1556 (MEASURED 2026-11-16). This cell used to read `tpm: 8000`, and the line
+                                      #: under it said `quota_source: PROVIDER_PUBLISHED_OWNER_READ` - so the MACHINE-READABLE
+                                      #: provenance asserted the provider had published a figure that the owner's own reading
+                                      #: says does not exist ("Neither NVIDIA nor Z.ai publishes a clean per-model
+                                      #: RPM/TPM/RPD/TPD table"). A chosen ceiling wearing a provider's name is D-3273's
+                                      #: defect in a config cell, and it had a consequence worse than the mislabel: with
+                                      #: 8,000 declared, EVERY request over ~8k tokens is REFUSED by TokenWindow, so this
+                                      #: rung could never be sat on the one thing it exists for (1M context). The ceiling
+                                      #: is REMOVED, not lowered: an unknown window is paced on the published rpm and
+                                      #: absorbs a 429 by WAITING for the window to refill (bounded, MAX_CONTENDED_WAITS).
+        tpm_source: NOT_PUBLISHED_BY_PROVIDER
+                                      #: the provider publishes rpm (40) and a monthly credit balance; it does not publish
+                                      #: tpm/rpd/tpd. An ABSENT window is not zero and not a ceiling (D-2957).
+        rpd: null                     #: same reason: not published. `credits_per_month` is the real budget on this rung.
+        tpd: null
+        quota_source: PROVIDER_PUBLISHED_OWNER_READ_RPM_AND_CREDITS
+                                      #: corrected 2026-11-16 (BUG-1556): this names what was actually READ off the provider
+                                      #: (40 rpm, 1,000 credits/month) and NOT a figure we chose.
         read_on: '2026-11-16'         #: the day the 40 rpm / 1,000 credits were read; the provider states limits are
                                       #: ACCOUNT- and MODEL-specific and can move with traffic, so the date is part of
                                       #: the fact (D-3273: a quota is a reading, never a constant).
@@ -621,7 +641,15 @@ free_cloud_ladder:
         rpm: 30                       #: DERIVED PACE for the door's scheduler, at concurrency 1: sequential calls at
                                       #: 2 s intervals can never exceed one in flight, so this cell cannot violate the
                                       #: published limit whatever the model's latency is.
-        tpm: 8000                     #: NOT published; a declared ceiling we choose (see F1).
+        tpm: null                     #: BUG-1556: same correction as F1 - 8,000 was a ceiling WE chose, not a published
+                                      #: figure, and a declared tpm is a hard cap on what can be SAT: with it, any request
+                                      #: over ~8k tokens refuses before a byte is sent, which would forbid this rung the
+                                      #: long-context work that is the ONLY reason to hold it (glm-4.7-flash is free with
+                                      #: 200K context). An unknown window is paced on the derived rpm and absorbs a 429 by
+                                      #: waiting.
+        tpm_source: NOT_PUBLISHED_BY_PROVIDER
+        rpd: null                     #: not published; the practical ceiling here is CONCURRENCY plus the account balance.
+        tpd: null
         quota_source: PROVIDER_PUBLISHED_OWNER_READ_CONCURRENCY
         read_on: '2026-11-16'
       # ORDER INSIDE THE TIER IS ALSO EVIDENCE-DRIVEN AND DELIBERATELY "QUALITY FIRST": glm-4.7-flash is the

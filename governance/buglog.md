@@ -8,7 +8,7 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1633 decisions (census stamp 5d3e6f67a9409034, 2026-11-16) · 1404 bugs (366 open / 1036 closed / 2 held; highest OPEN = BUG-1562) · 130 open tasks (MUST 42 / SHOULD 82 / WORTH 6; OWNER-moved 1, pipeline-moved 129; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1633 decisions (census stamp 5d3e6f67a9409034, 2026-11-16) · 1405 bugs (366 open / 1037 closed / 2 held; highest OPEN = BUG-1562) · 130 open tasks (MUST 42 / SHOULD 82 / WORTH 6; OWNER-moved 1, pipeline-moved 129; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1633 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 895 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1633, D-2987/BUG-765)
 >
@@ -49348,3 +49348,41 @@ be as fine as the thing it selects.**
 **STANDING UNTIL FIXED:** the summarisation_fidelity win stays UNDECLARED. That is the licence working: a true claim
 that cannot be priced is refused, and the refusal costs nothing but a class of work left unlicensed. Recorded in the
 config at the exact place the cell would have gone, so the reading is not lost with the decision.
+
+## BUG-1563 (LOW, FIXED 2026-11-17) — A TWO-CLASS LICENCE PRINTED ONE CELL'S NUMBERS UNDER ITSELF, SO `median 0.95 s vs 7.15 s` SAT NEXT TO A CLAIM ABOUT TWO CLASSES AND BELONGED TO NEITHER OF THEM BOTH
+
+**FOUND IN THE SAME ACT THAT CREATED IT (BUG-1555), reading the reader's own output back.** After the licence
+became a list, the first live reading printed:
+
+    F0_groq_free  PROVEN  substep_plan (2026-11-11), evidence_decision (2026-11-16)
+                          | score 1.0 vs 0.9167 | median 0.95s vs 7.15s | n=12 ifp=6a9160c623b16838
+                          | licensed for planning_decomposition, rule_application
+
+Every number on that line is TRUE and belongs to `substep_plan` alone. The line above it names TWO cells. `entry
+["reading"] = readings[0]` was written when a tier could only have one cell, and it kept working by accident: it
+silently picked the first resolving cell and printed its numbers as the rung's.
+
+**WHY THIS IS A BUG AND NOT A COSMETIC NIT**, in the register's own vocabulary: it is D-3273 (a verdict may not claim
+more than its instrument measures) at the grain of a REPORT LINE, and it is BUG-1551's shape (a classifier reading
+one limb of a two-limb body) in the human-facing surface instead of the machine one. A reader who sees `median
+0.95 s vs 7.15 s` beside `licensed for planning_decomposition, rule_application` will price the 12.5x cell at 7.5x.
+The machine verdict was never wrong — `licensed for` is computed from the same list that faults each cell — but the
+number that a human would quote was.
+
+**REMEDY.** `judge()` now returns `readings` (EVERY resolving cell) and `report()` prints ONE LINE PER CELL, each
+naming its own fixture:
+
+    F0_groq_free        PROVEN    substep_plan (2026-11-11), evidence_decision (2026-11-16)
+                                    substep_plan | score 1.0 vs 0.9167 | median 0.95s vs 7.15s | n=12 ifp=6a9160c6...
+                                    evidence_decision | score 1.0 vs 0.8333 | median 0.675s vs 8.425s | n=12 ifp=501d2e6a...
+                                    licensed for planning_decomposition, rule_application
+
+The `licensed for` line is the CONJUNCTION and prints from the same list, so what is claimed and what is shown
+cannot diverge. Controls 27 -> 27 (one migrated: the day-narrowing control now reads `readings[0]`, because the
+field it asserted is gone — a field removed is a field every consumer must be told about).
+
+**THE PATTERN, worth naming because it has now happened three times in two acts:** each time a surface widens, a
+consumer written for the NARROW shape keeps working by coincidence and reports something that LOOKS right. The
+widenings this session were `quota` (BUG-1554), `models` vs `catalogue_only` (BUG-1559) and one cell -> many
+(BUG-1563). A migration is not done when the new shape parses; it is done when every reader of the OLD shape has
+been found.

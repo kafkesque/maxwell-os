@@ -479,7 +479,9 @@ def judge(ladder: dict[str, Any], rows: list[dict[str, Any]]) -> tuple[list[str]
         entry["detail"] = ", ".join(str(cell.get("fixture")) + " (" + str(cell.get("day")) + ")"
                                     for cell in cells)
         entry["licensed"] = sorted(licensed)
-        entry["reading"] = readings[0] if readings else None
+        entry["readings"] = readings          #: BUG-1563: EVERY resolving cell, never the first one. A licence
+                                              #: is a set of classes, so a single reading printed beside it
+                                              #: would put one cell's numbers under another cell's name.
         if not clean:
             faults.append("(iii) " + tid + ": PROVEN, but NOT ONE of its " + str(len(cells))
                           + " declared cell(s) resolves - a verdict whose whole evidence surface is empty")
@@ -494,16 +496,17 @@ def report(table: list[dict[str, Any]]) -> None:
         table: rows from `judge`.
     """
     for row in table:
-        reading = row.get("reading")
-        suffix = ""
-        if reading:
-            suffix = (" | score " + str(reading["score_rung"]) + " vs " + str(reading["score_base"])
-                      + " | median " + str(reading["secs_rung"]) + "s vs " + str(reading["secs_base"])
-                      + "s | n=" + str(reading["n"]) + " ifp=" + str(reading["ifp"]))
+        print("  " + str(row["id"]).ljust(20) + str(row["state"]).ljust(10) + str(row.get("detail") or ""))
+        #: ONE LINE PER RESOLVING CELL (BUG-1563). Each class keeps its own numbers and its own fixture name, so
+        #: no reading is ever printed under another class's name (D-3273: a number may not wear a name it did
+        #: not earn). The `licensed for` line is the CONJUNCTION, printed from the same list.
+        for reading in row.get("readings") or []:
+            print("  " + " " * 20 + " " * 10 + "  " + str(reading["fixture"])
+                  + " | score " + str(reading["score_rung"]) + " vs " + str(reading["score_base"])
+                  + " | median " + str(reading["secs_rung"]) + "s vs " + str(reading["secs_base"])
+                  + "s | n=" + str(reading["n"]) + " ifp=" + str(reading["ifp"]))
         if row.get("licensed"):
-            suffix += " | licensed for " + ", ".join(row["licensed"])
-        print("  " + str(row["id"]).ljust(20) + str(row["state"]).ljust(10) + str(row.get("detail") or "")
-              + suffix)
+            print("  " + " " * 20 + " " * 10 + "  licensed for " + ", ".join(row["licensed"]))
 
 
 def run_check(surface_path: Path | None = None) -> int:
@@ -739,7 +742,8 @@ def selftest() -> int:
     two_days = _rows("local-y", [True] * 8, [4.0] * 8) + _rows("local-y", [True] * 8, [9.0] * 8, day="2026-11-10")
     faults, table = judge({LICENCE_KEY: {"evidence_states": states, "fixture_classes": dict(classes)},
                            "tiers": [_tier(superiority="PROVEN", superiority_cells=[cell])]}, two_days + win)
-    reading = (table[0] or {}).get("reading")
+    readings = (table[0] or {}).get("readings") or [None]
+    reading = readings[0]
     check("a day NARROWS a witness that holds two sittings, so 16 baseline rows price as 8", not faults, faults)
     check("and the reading is taken from the NAMED day alone (median 4.0 s, not a pool of 4.0 and 9.0)",
           bool(reading) and reading.get("secs_base") == 4.0 and reading.get("n") == 8, reading)

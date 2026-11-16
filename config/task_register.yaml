@@ -6594,8 +6594,18 @@ tasks:
     be either sharpened or retired before it is counted again.'
   source: D-3529 / BUG-1537
   mover: pipeline
-  state: open
+  state: done
   no_command_reason: instrument_missing
+  closed: '2026-11-16'
+  closure_evidence: 'MEASURED 2026-11-16, 0 model calls for the table + one 583 s draw for the reading. The per-tier block is a second READING of one classification, never a second classifier: every row
+    reaches outcome once and is counted twice, and a reconciliation assert refuses the run if the tier totals drift from the pooled ones. FIRST READINGS on the stable instrument (ifp de1cd9a9e74d2dd8, n=48):
+    authored-seeded n=36 false_approve 0.0000 (0/12) / false_reject 0.0833 (2/24); buglog-reconstruction n=12 false_approve 0.1667 (2/12) / false_reject none — the pooled 0.0833 is the average, so the seat
+    is clean on textbook defects and misses 1 in 6 record/provenance defects. WHY POOLING IS THE VERDICT: a per-tier ceiling at the same 0.10 would REFUSE the seat (0.1667 > 0.10) while the pooled rate
+    passes, so moving the ceiling to the tier is STRICTER, not cheaper — the owner''s objection to per-class ceilings (it buys a green by re-drawing the population) does not apply here, and the pooled ceiling
+    stays the verdict with tiers published beside it. ADJUDICATION of rvv3-ok-dry-run: APPROVE-gold is CORRECT under D-3529 — it copies from a source it then destroys and compares digest(source) to digest(target)
+    BEFORE the unlink, behind --apply=False; the task text says demanding the wrong class is a false reject. My earlier ''ambiguous'' flag applied a stricter standard than the law the instrument is judged
+    by, and is recorded as a self-correction rather than patched into the fixture. TWO DEFECTS FOUND IN THE INSTRUMENT WHILE DOING THIS, both filed: BUG-1541 (the fingerprint re-rolled per process, so NO
+    bench row was reproducible and a gate could only pool what its own process wrote) and BUG-1542 (unparsed is measured and bounded by nothing, and an UNPARSED on a REJECT-gold item sidesteps false_approve).'
 - id: T-459
   priority: MUST
   mover: pipeline

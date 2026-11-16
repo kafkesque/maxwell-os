@@ -250,6 +250,11 @@ def suite_reviewing_verdict() -> list[dict[str, Any]]:
                 "user": _prompt(case["name"], case["text"], task),
                 "grader": _make_grader(gold),
                 "gold": gold,
+                #: T-458: the item CARRIES its provenance, which it did not before - the builder dropped it, so the
+                #: one field that says which CLASS of defect an item belongs to reached no reading at all (D-3529
+                #: limb 2: a rate is read by the class of gold item it was earned on). It is not in the harness's
+                #: identity payload, so this adds no re-identification (BUG-1123).
+                "provenance": case.get("provenance") or {},
                 "why": case["why"],
             })
     return items

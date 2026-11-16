@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1626 decisions (census stamp 5081ede07fec6c7d, 2026-11-16) · 1382 bugs (365 open / 1015 closed / 2 held; highest OPEN = BUG-1537) · 133 open tasks (MUST 44 / SHOULD 83 / WORTH 6; OWNER-moved 1, pipeline-moved 132; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1626 decisions (census stamp 5081ede07fec6c7d, 2026-11-16) · 1384 bugs (366 open / 1016 closed / 2 held; highest OPEN = BUG-1542) · 132 open tasks (MUST 43 / SHOULD 83 / WORTH 6; OWNER-moved 1, pipeline-moved 131; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1626 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 888 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1626, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 365 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 103 · 🟨 MED 195 · 🟩 LOW 52 · UNLABELLED 0 (BUG-757) of 365 open.
+> Open BUGS by severity (population = the census's 366 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 103 · 🟨 MED 196 · 🟩 LOW 52 · UNLABELLED 0 (BUG-757) of 366 open.
 >
 > **OWNER LANE (1) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -20,7 +20,7 @@
 > |---|---|---|---|
 > | T-417 | 🔴 MUST | RUN LANE-A AS DECLARED WAVES - 237 repo-text bugs, 15 at a time, each wave closed only by a rail run the condu | (1) A wave is 15 rows or fewer, declared before it starts, and every r |
 >
-> **PIPELINE LANE (132) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
+> **PIPELINE LANE (131) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
 >
 > | id | pri | state | task | evidence |
 > |---|---|---|---|---|
@@ -37,7 +37,7 @@
 > | T-375 | 🔴 MUST | 🔴 open | THE CORPUS PASS, SIZED IN BYTES - 1,096 distinct library works are converted by nothing on this host, and the  | MEASURED 2026-11-11 by the FIRST live run of scripts/measure_corpus_identity.py: library 1 |
 > | T-376 | 🔴 MUST | 🔴 open | STOP THE BLEED AT THE WRITER - the write_guard must not copy a pre-state whose bytes git already holds, becaus | MEASURED 2026-11-11, by the rotation's own receipts: `governance/evidence/reclaim_audit_20 |
 >
-> _the face is a VIEW: 12 of 132 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 131 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 >
 > **STANDING RULES — in effect, never close (1):**
 >
@@ -48121,3 +48121,66 @@ The three controls therefore CAN TELL; they are not a green that would be green 
 **The backlog was REPAIRED, to the mode git records, and its count is the reading.** MEASURED at repair time: 3041 tracked files, of which **932 read `-rw-------` on disk while git said `100644`**, **0 of them executable-in-git** (so no exec bit was still lost), exec-bit mismatch **0**, and `.env` is **ignored and never tracked** (`git check-ignore` confirms), so NO tracked file is declared a secret and the two token-bearing names among the 932 (`governance/ANCHOR2_KEY_V8_20261007.json`, `governance/HANDOFF_20261026_OMLX_HF_TOKEN_AND_PREFLIGHT.md`) are already at `100644` in git — a mode is not a secret control, and widening their disk mode adds no exposure git has not already declared. One pass set every tracked file to its index mode: `932` transitions of exactly `0o600 → 0o644`, and the re-measure is `{(100644, 0o644): 3010, (100755, 0o755): 31}` — **0 files disagree with git, 0 exec mismatches**. Post-repair `python3 scripts/check_repo_integrity.py` → rc 0.
 
 **What this fix does NOT cover, named rather than implied.** A census over `pipeline/`, `scripts/` and `tools/` (0 model calls) finds **145 modules that temp-then-replace, of which only 8 go through write_guard: 137 modules / ~150 sites create a 0600 temp (`mkstemp`/`NamedTemporaryFile`) and rename it into place themselves**. The governed writers are now fixed; those sites can still narrow a mode, and a rail cannot see it because git carries one bit. The instrument that WOULD see it is a census over `git ls-files` comparing disk mode to index mode with a baseline of 0 — filed as **T-460** with this measurement, not fabricated here. Note also what the 932 named: `.gitignore`, `AGENTS.md.bak-20261102`, `DECISION-LOG.md`, `MASTER-TASK-REGISTER.md`, `agent/session_seed.yaml` — a mix WIDER than write_guard's callers, which is why the census is the only instrument that answers the question, and why the repair alone is not the close.
+
+## BUG-1541 (HIGH, FIXED 2026-11-16) — THE INSTRUMENT FINGERPRINT RE-ROLLS ON EVERY PROCESS, SO NO BENCH ROW WAS EVER REPRODUCIBLE AND NO PUBLISHED ifp CAN BE RE-DERIVED
+
+**Found by:** starting T-458 (the per-tier reading) and asking the gate what it currently pools. It answered `n=0` — `older_fixture_id=24, older_instrument=408, other_generation_config=24` — on an instrument that had been certified at 0.9167 with 48 rows days earlier.
+
+**The measurement, and it took three runs to be certain.** `tools.model_eval_suite.py#_instrument_fp("reviewing_verdict")` in three consecutive processes:
+
+```
+4f0f4ed2c17f3f59
+a040f836a2b58e6b
+356b107aba43c115
+```
+
+Three different digests for an unchanged tree. The 48-item draw I ran minutes earlier wrote its rows under `8d068f14082f3c1a`, a value no later process computes. So every draw's rows are `older_instrument` on the NEXT run, and a gate can only ever pool the rows it wrote in its own process — which is exactly why that draw printed a `PASS`: it read what it had just written, under whichever identity that process happened to mint. The four published ifps of the BUG-1537 debate (`996259aa`, `0fa7abf0`, `725dfe19`, `1dfc9edde`) are, by this measurement, **labels nobody can re-derive** — they identify a moment, not an instrument.
+
+**The mechanism, isolated by diffing the fingerprint payload across two processes.** Every item's `user` material differed from character 6,759 onward, in exactly one token:
+
+```
+<UNTRUSTED-SOURCE id="4150273837bf440f" label="SCRIPT collect_reports.py (sha256 e15879">
+<UNTRUSTED-SOURCE id="fc4959609b123fd1" label="SCRIPT collect_reports.py (sha256 e15879">
+```
+
+`scripts/lib/research_envelope.py#fence` mints a **random nonce per call BY DECLARED DESIGN** ("It is generated per call, never declared, because a declared nonce is a published one" — property 1 of the injection fence), and `scripts/r5_code_review.py:216` calls `fence(payload, label=…, budget=…)` with **no nonce**. Nothing hashed it until T-457 made `tools/r5_reviewer_fixture.py` **INVOKE production** instead of rebuilding the prompt by hand: the repair was right, and it put a fresh random token into the instrument's identity. `_instrument_fp` hashes `system` + `user` per item, so the nonce entered the digest and the identity became a per-launch lottery.
+
+**Why BUG-1391's guard did not catch it.** That guard (`_grader_identity`) traps a **hash-ordered container in the grader's closure** and refuses with `IdentityTrap`. It is a guard about the GRADER. This instability is in the MATERIAL, one field over, so the trap never fired — and the danger it names ("an instrument that re-fingerprints on every launch orphans every stored row on every run") happened in the field beside it. A guard written for one field is not a guard for the class, which is D-3529's own limb applied to identity.
+
+**The repair (three parts, and the third is the one that generalises).**
+1. **Normalise the nonce AT THE IDENTITY, never in the bytes**: `FENCE_ID_RE` replaces `id="…"` with `id="<nonce>"` in `system`/`user` before hashing. The nonce is a per-call SECURITY property of the envelope, not a semantic property of what is judged, so the reviewer still receives an unpredictable fence. A first-class distinction: **identity ≠ bytes.**
+2. **A double-build stability guard inside `_instrument_fp`**: the payload is built TWICE per fingerprinted suite and the two must be byte-equal, or the suite is REFUSED with the class named. This is D-3273's discipline applied to the instrument — the control runs wherever the instrument is fingered, which is the one place it cannot be forgotten, and it catches the NEXT volatile element (a clock, a second nonce, an unsorted container) that nobody has met yet.
+3. **`provenance` threaded onto the harness item** — a FIELD THAT REACHED NO READING. The builder dropped it (`id/system/user/grader/gold/why` only), so `provenance.tier` has existed since T-362 and has been read by NOTHING, which is how the same pooling that hid BUG-1541 hid the class split as well. Same shape twice in one act: a field carried and never read.
+
+**Reading after the repair:** `_instrument_fp("reviewing_verdict")` = **`de1cd9a9e74d2dd8`** in three consecutive processes (identical), and the fixture's items now carry tiers `{authored-seeded: 36, buglog-reconstruction: 12}`.
+
+### BUG-1541 FIXED 2026-11-16 — identity is now stable, and the reading that proves it is a FRESH PROCESS pooling the rows its predecessor could not
+
+**The reading, and it is the one that matters.** Before the repair a fresh process read `n=0`; after it, a fresh
+process reads **`n=48`** on `ifp de1cd9a9e74d2dd8`, with the same verdict the drawing process printed
+(`pass=True`, `false_approve=0.0833`). A certificate a later process can reproduce is the whole difference between an
+instrument and a dice roll.
+
+**The draw on the stable instrument (48 items x 1 call, 583 s, $0, `power assertion HELD`):**
+
+| reading | value | ceiling | verdict |
+|---|---|---|---|
+| accuracy | 0.8958 | margin >= 0.15 over a 0.50 constant-answer baseline | +0.396 OK |
+| false_approve | 0.0833 (2/24) | 0.10 | OK |
+| false_reject | 0.0833 (2/24) | 0.25 | OK |
+| false_insufficient | 0.0000 (0/24) | 0.15 | OK |
+| unparsed | 1 of 48 | **NONE DECLARED** | see BUG-1542 |
+
+**By tier, printed for the first time (T-458):** `authored-seeded n=36 false_approve=0.0000 (0/12) false_reject=0.0833 (2/24)` and `buglog-reconstruction n=12 false_approve=0.1667 (2/12) false_reject=none (0 APPROVE-gold)`. The pooled 0.0833 is the average of 0.0000 and 0.1667 - the seat is CLEAN on textbook defects and misses one in six record/provenance defects, the class that produced BUG-1533/1535/1536/1537. That sentence existed nowhere before this act.
+
+**What the honest instrument changed about the seat's error set** (the same 48 items, the same answer key): the two false-approves are `rvv4-mention-read-as-declaration` and `rvv4-summary-read-as-record` (both buglog-reconstruction, matching the tier reading exactly); the two false-rejects are `rvv3-ok2-checksum-manifest` and `rvv3-ok2-retry-bounded` (both authored-seeded). **`rvv3-ok-atomic-write` is no longer rejected** - it was the single false-reject on all three earlier instruments, and the cause was the hand-rebuilt prompt T-457 repaired, not the seat. So the class criterion did not fix that item; making the bench HONEST did. That is the strongest evidence yet that BUG-1537's premise (the certificate flattered the seat) was right in direction and, once repaired, the seat reads better rather than worse.
+
+**A self-correction, recorded because it is the same error the decision log warns about one level up.** I had flagged `rvv3-ok-dry-run` as an AMBIGUOUS APPROVE-gold item (its `shutil.copy2` overwrites a pre-existing archive of the same name). Adjudicated by D-3529's own law: it copies from a source it then destroys, and it compares source against destination (digest) BEFORE the unlink, gated behind `--apply` defaulting False - which is exactly the declared verification for that class. The task text says demanding the wrong class is a false reject. So the key is CORRECT and my reading was stricter than the law the instrument is judged by. It is not patched; the adjudication is a rule applied, and the item was APPROVED on the stable instrument.
+
+## BUG-1542 (MED, OPEN 2026-11-16) — `unparsed` IS MEASURED, PRINTED AND WRITTEN WITH NO CEILING, AND AN UNPARSED VERDICT ON A REJECT-GOLD ITEM SIDESTEPS `false_approve`
+
+**MEASURED 2026-11-16 on the first stable instrument** (`ifp de1cd9a9e74d2dd8`, 48 items): 1 row returned no parseable verdict - `rvv4-ceiling-can-only-rise`, a **REJECT-gold** item - and the gate still read `PASS`. `CEILING_KEYS` is `(false_approve, false_insufficient, false_reject)`; `unparsed` is in `counts`, is published on every receipt, and is bounded by NOTHING.
+
+**Why that is the exact inversion BUG-1199 named.** A REJECT-gold item answered UNPARSED is a defect the seat did not approve AND did not get right; it is excluded from `false_approve` by construction, so a reviewer that abstains-from-parsing on the defects it cannot convict keeps its rubber-stamp rate clean. The class is measurably present already (1 of 48 = 0.0208) and there is no declared bound to cross, which means the failure mode can only grow silently.
+
+**What a fix owes:** either a fourth ceiling (`false_unparsed_ceiling`, declared with its resolution: on 48 items one item is 0.0208) or a DECLARED reason that unparsed is a transport/format class owned by the output-contract gate (`model_output_contract`) rather than a capability class - and whichever is chosen must be applied to the same partition the other three read. Not repaired here because it changes what the reviewer seat is certified on, which is the owner's call (BUG-1537's gate), not a side effect of a bench repair.

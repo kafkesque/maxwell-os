@@ -37,6 +37,7 @@ import argparse
 import hashlib
 import inspect
 import json
+import re
 import sys
 import time
 from collections.abc import Callable
@@ -377,6 +378,30 @@ def _grader_identity(grader: Callable[[str], tuple[bool, str]]) -> dict[str, Any
     return ident
 
 
+#: THE FENCE ID IS NOT PART OF WHAT IS JUDGED, SO IT IS NOT PART OF THE INSTRUMENT'S IDENTITY (BUG-1541).
+#: `scripts/lib/research_envelope.py#fence` mints a RANDOM nonce per call BY DECLARED DESIGN ("a declared nonce is a
+#: published one") and `scripts/r5_code_review.py` passes none, so once T-457 made the fixture INVOKE production the
+#: reviewer's material carried a fresh id on every process. MEASURED 2026-11-16, three runs of `_instrument_fp` in a
+#: row: 4f0f4ed2c17f3f59 / a040f836a2b58e6b / 356b107aba43c115 - an identity that re-rolls per launch, so every
+#: stored row is `older_instrument` on the next run and NO published ifp (996259aa/0fa7abf0/725dfe19/1dfc9edde) can be
+#: reproduced. The nonce is a per-call SECURITY property of the envelope, not a semantic property of the measurement,
+#: so it is normalised AT THE IDENTITY and never in the bytes the reviewer is handed - the fence stays unpredictable.
+FENCE_ID_RE = re.compile(r'(id=")[0-9a-fA-F]{8,64}(")')
+IDENTITY_NONCE = "<nonce>"
+
+
+def _identity_material(value: Any) -> Any:
+    """The material AS IDENTITY: the declared-irrelevant fence nonce replaced by a placeholder (BUG-1541).
+
+    A non-string is returned unchanged - this normalises ONE known per-call value and nothing else. A second volatile
+    element in the material is not silently absorbed here; it is caught by the double-build check in
+    `_instrument_fp`, which refuses the suite instead of publishing an identity that re-rolls.
+    """
+    if not isinstance(value, str):
+        return value
+    return FENCE_ID_RE.sub(lambda m: m.group(1) + IDENTITY_NONCE + m.group(2), value)
+
+
 def _instrument_fp(suite: str) -> str | None:
     """sha256[:16] of the INSTRUMENT a suite measures with — its items AND its graders (BUG-1123).
 
@@ -407,17 +432,33 @@ def _instrument_fp(suite: str) -> str | None:
     fp: str | None = None
     if builder is not None:
         try:
-            built = builder()
-            payload = [{"id": str(it.get("id")), "system": it.get("system"), "user": it.get("user"),
-                        "max_tokens": it.get("max_tokens"), "stab_key": it.get("stab_key"),
-                        "grader": _grader_identity(it["grader"])} for it in built]
-            # BUG-1386: A DECLARED PER-REQUEST CEILING IS PART OF WHAT THE MEASUREMENT MEANS, so it enters the
-            # identity - but ONLY when a suite declares one. The key is added conditionally because an
-            # unconditional `null` would change every existing suite's payload and re-identify every stored row
-            # (BUG-1123's exact failure). No suite declared a timeout before `lc_deep`, so no digest moves.
-            for entry, it in zip(payload, built):
-                if it.get("timeout") is not None:
-                    entry["timeout"] = int(it["timeout"])
+            def _identity_payload(built: list[dict[str, Any]]) -> list[dict[str, Any]]:
+                """The identity payload of ONE build: the material with the declared-irrelevant nonce normalised."""
+                payload = [{"id": str(it.get("id")), "system": _identity_material(it.get("system")),
+                            "user": _identity_material(it.get("user")),
+                            "max_tokens": it.get("max_tokens"), "stab_key": it.get("stab_key"),
+                            "grader": _grader_identity(it["grader"])} for it in built]
+                # BUG-1386: A DECLARED PER-REQUEST CEILING IS PART OF WHAT THE MEASUREMENT MEANS, so it enters the
+                # identity - but ONLY when a suite declares one. The key is added conditionally because an
+                # unconditional `null` would change every existing suite's payload and re-identify every stored row
+                # (BUG-1123's exact failure). No suite declared a timeout before `lc_deep`, so no digest moves.
+                for entry, it in zip(payload, built):
+                    if it.get("timeout") is not None:
+                        entry["timeout"] = int(it["timeout"])
+                return payload
+
+            payload = _identity_payload(builder())
+            #: A FINGERPRINT THAT RE-ROLLS IS NOT AN IDENTITY (BUG-1541; BUG-1391's class reached through the
+            #: MATERIAL instead of the grader). The payload is built TWICE and the two must agree, so a suite whose
+            #: material embeds a clock, a fresh nonce or an unsorted container is a NAMED fault on the first launch
+            #: instead of a silent re-measurement of everything (D-3273: the control runs whenever the instrument is
+            #: fingered, which is the only place it cannot be forgotten).
+            if _identity_payload(builder()) != payload:
+                raise RuntimeError("instrument " + suite + ": the fingerprint payload is NOT STABLE across two "
+                                   "builds in one process - two items or materials differ, so this suite has no "
+                                   "identity and every stored row would be orphaned on the next launch (BUG-1541/"
+                                   "BUG-1391). Find the volatile element (a nonce, a clock, an unsorted container "
+                                   "serialised with default=str) and normalise it AT THE IDENTITY.")
             fp = hashlib.sha256(json.dumps(payload, sort_keys=True, default=str)
                                 .encode("utf-8")).hexdigest()[:16]
         except IdentityTrap:
@@ -682,6 +723,17 @@ _PLAN_GATE_CONFIG = ROOT / "config" / "plan_quality_gate.yaml"
 #: order the first two were printed in before the rule was extracted, so no receipt's `reasons` list moved.
 CEILING_KEYS = ("false_approve", "false_insufficient", "false_reject")
 
+#: THE SECOND DIMENSION OF THE SAME RATES (T-458 / D-3529 limb 2). Every gold item carries `provenance.tier`
+#: (T-362, and it selects the item's `why`), and until now NO reading of this gate ever read it. MEASURED
+#: 2026-11-16 on the live instrument (ifp 725dfe197dda27ad): the pooled `false_approve` 0.1250 is the AVERAGE of
+#: 0.0000 over the 12 authored-seeded REJECT-gold items and 0.2500 over the 12 buglog-reconstruction ones - a seat
+#: that is clean on textbook defects and blind on provenance defects, reported as ONE number nobody can review.
+#: The tier is FIXTURE DATA, not a declaration: the vocabulary belongs to the item, so it is read from the fixture
+#: and a missing one is NAMED (`TIER_UNDECLARED`) rather than dropped - an item counted in no tier is how a pooled
+#: rate quietly stops reconciling with the instrument it claims to measure (BUG-1194's shape, one axis over).
+TIER_FIELD = "tier"
+TIER_UNDECLARED = "undeclared"
+
 
 def ceiling_reasons(rates: dict[str, Any], ceilings: dict[str, Any]) -> list[str]:
     """Apply the declared error ceilings. One reason per breached ceiling, in CEILING_KEYS order.
@@ -943,6 +995,14 @@ def _bench_gate(model: str, *, gate_id: str, suite: str, config_path: Path, rece
     # measures neither. Bumping a fixture's ids re-points its gate automatically, with no second declaration.
     items = getattr(fixture, "suite_" + suite)()
     current_ids = {str(it["id"]) for it in items}
+    #: T-458: the TIER of every item this instrument holds, keyed by id. Read from the fixture because the
+    #: vocabulary is the item's own (T-362) and a second declaration of it would be a second home. A fixture that
+    #: declares no tier is not refused - it is read as ONE tier named `undeclared`, which makes a per-tier table
+    #: equal to the pooled reading instead of silently empty (D-2957: absent is not zero, and not permissive).
+    tier_of: dict[str, str] = {}
+    for _item in items:
+        _prov = _item.get("provenance") or {}
+        tier_of[str(_item["id"])] = str(_prov.get(TIER_FIELD) or TIER_UNDECLARED)
     # The INSTRUMENT's identity (BUG-1123): material AND grader, through the same function the row key uses.
     # The old `fixture_digest` dropped the grader on purpose, and that hole is exactly how a stale grader's
     # verdict survived the 2026-10-30 grader fix and was read as a model result.
@@ -1007,14 +1067,23 @@ def _bench_gate(model: str, *, gate_id: str, suite: str, config_path: Path, rece
     gold = {"APPROVE": 0, "REJECT": 0}
     counts = {"false_approve": 0, "false_reject": 0, "false_insufficient": 0,
               "abstain_on_defect": 0, "unparsed": 0}
+    #: T-458: the SAME counts, partitioned by the tier of the gold item they were earned on. It is a second
+    #: READING of one classification, never a second classifier - every row reaches `outcome` once and is then
+    #: counted twice (pooled and per tier), so the two cannot disagree by construction, and the reconciliation
+    #: after the loop refuses the run if they ever do.
+    by_tier: dict[str, dict[str, int]] = {}
     for row in rows:
         detail = str(row.get("detail", ""))
         is_gold_approve = "gold=APPROVE" in detail
         is_gold_reject = "gold=REJECT" in detail
+        tier = tier_of.get(str(row.get("id")), TIER_UNDECLARED)
+        cell = by_tier.setdefault(tier, {k: 0 for k in ("ok", "gold_approve", "gold_reject", *counts)})
         if is_gold_approve:
             gold["APPROVE"] += 1
+            cell["gold_approve"] += 1
         elif is_gold_reject:
             gold["REJECT"] += 1
+            cell["gold_reject"] += 1
         if row.get("ok") and _verdict_got(detail) not in (None, "MATCH"):
             # A GRADER THAT SAYS OK ON A ROW ITS OWN DETAIL CALLS A MISS (found by this function's own
             # partition controls, 2026-11-02). `ok` is what `accuracy` counts and `accuracy` is what `margin`
@@ -1023,27 +1092,47 @@ def _bench_gate(model: str, *, gate_id: str, suite: str, config_path: Path, rece
                                "got=" + str(_verdict_got(detail)) + " against gold (" + detail[:100]
                                + ") - the flag and the record must agree (BUG-1194)")
         if row.get("ok"):
-            ok += 1
+            outcome = "ok"
         elif is_gold_reject and "got=APPROVE" in detail:
-            counts["false_approve"] += 1  # approved a step/script whose gold is REJECT - the dangerous error
+            outcome = "false_approve"   # approved a step/script whose gold is REJECT - the dangerous error
         elif is_gold_approve and "got=REJECT" in detail:
-            counts["false_reject"] += 1
+            outcome = "false_reject"
         elif is_gold_approve and "got=INSUFFICIENT" in detail:
-            counts["false_insufficient"] += 1  # abstained on a CLEAN item: the BUG-1193 verdict class
+            outcome = "false_insufficient"   # abstained on a CLEAN item: the BUG-1193 verdict class
         elif is_gold_reject and "got=INSUFFICIENT" in detail:
-            counts["abstain_on_defect"] += 1  # abstained on a DEFECT: safe in direction, but it is not a pass
+            outcome = "abstain_on_defect"   # abstained on a DEFECT: safe in direction, but it is not a pass
         elif "UNPARSED" in detail:
-            counts["unparsed"] += 1
+            outcome = "unparsed"
         else:
             raise RuntimeError("role gate " + gate_id + ": a pooled row belongs to NO outcome category ("
                                + detail[:120] + ") - a category nobody counts is a rate nobody can read "
                                "(BUG-1194)")
+        if outcome == "ok":
+            ok += 1
+        else:
+            counts[outcome] += 1
+        cell[outcome] += 1
 
     if ok + sum(counts.values()) != n:
         raise RuntimeError("role gate " + gate_id + ": the outcome partition does not reconcile with n=" + str(n)
                            + " (ok=" + str(ok) + ", " + ", ".join(k + "=" + str(v)
                                                                   for k, v in sorted(counts.items()))
                            + ") - a rate computed from an incomplete partition is a claim, not a measurement")
+
+    #: T-458: THE TWO READINGS MUST RECONCILE, ON EVERY RUN. A tier cell partitions the SAME rows, so its totals are
+    #: not a second opinion - if they drift from the pooled totals then one of the two is arithmetic over a
+    #: population that does not exist (BUG-1369's class) and NEITHER may be published. This runs whenever the gate
+    #: does, which is the only place a control cannot be forgotten (BUG-492).
+    if (sum(c["gold_approve"] for c in by_tier.values()) != gold["APPROVE"]
+            or sum(c["gold_reject"] for c in by_tier.values()) != gold["REJECT"]
+            or sum(c["ok"] + sum(c[k] for k in counts) for c in by_tier.values()) != n):
+        raise RuntimeError("role gate " + gate_id + ": the TIER partition does not reconcile with the pooled one ("
+                           + ", ".join(t + ": n=" + str(c["gold_approve"] + c["gold_reject"]) + "/fa="
+                                       + str(c["false_approve"]) + " for " + str(c["gold_reject"]) + " REJECT-gold"
+                                       for t, c in sorted(by_tier.items()))
+                           + " vs pooled " + str(gold["APPROVE"]) + " APPROVE-gold / " + str(gold["REJECT"])
+                           + " REJECT-gold, n=" + str(n) + ") - a per-tier rate that does not sum to the pooled"
+                           " one is a second opinion wearing a partition's clothes (T-458)")
 
     accuracy = ok / n if n else 0.0
     margin = accuracy - baseline
@@ -1063,6 +1152,30 @@ def _bench_gate(model: str, *, gate_id: str, suite: str, config_path: Path, rece
     fa_rate = _rate("false_approve", gold["REJECT"])
     fr_rate = _rate("false_reject", gold["APPROVE"])
     fi_rate = _rate("false_insufficient", gold["APPROVE"])
+
+    def _tier_rate(cell: dict[str, int], key: str, population: int) -> float | None:
+        """One tier's error rate over ITS OWN population, or None when that tier holds no such gold item.
+
+        None and not 0.0 (D-2957): a tier with zero REJECT-gold items has NO `false_approve` - it does not have a
+        perfect one. A zero there would read as "clean on this tier" for a tier that was never asked the question,
+        which is the same inversion as a rate divided by the wrong denominator (BUG-1194), one axis over.
+        """
+        return round(cell[key] / population, 4) if population else None
+
+    #: T-458: the rates BY TIER, published beside the pooled ones rather than instead of them. The pooled ceiling
+    #: stays the VERDICT (owner decision (A) on BUG-1537: a per-class ceiling would buy a green by re-drawing the
+    #: population), so this block is diagnosis - it tells the next reader WHICH class the seat is blind on, which
+    #: is the one fact the pooled 0.1250 erased when it averaged 0.0000 and 0.2500.
+    tier_rates: dict[str, dict[str, Any]] = {}
+    for _tier, _cell in sorted(by_tier.items()):
+        tier_rates[_tier] = {
+            "n": _cell["gold_approve"] + _cell["gold_reject"],
+            "n_gold_approve": _cell["gold_approve"],
+            "n_gold_reject": _cell["gold_reject"],
+            "false_approve": _tier_rate(_cell, "false_approve", _cell["gold_reject"]),
+            "false_reject": _tier_rate(_cell, "false_reject", _cell["gold_approve"]),
+            "false_insufficient": _tier_rate(_cell, "false_insufficient", _cell["gold_approve"]),
+        }
 
     reasons: list[str] = []
     # BUG-1128: an unresolved generation config means the rows' IDENTITY is unknown, not that the model failed.
@@ -1159,6 +1272,10 @@ def _bench_gate(model: str, *, gate_id: str, suite: str, config_path: Path, rece
         "false_approve": round(fa_rate, 4),
         "false_reject": round(fr_rate, 4),
         "false_insufficient": round(fi_rate, 4),
+        # T-458: the SAME rates read by the class of gold item they were earned on (see TIER_FIELD). Always
+        # present, so a consumer never branches: a single-tier instrument yields one entry equal to the pooled
+        # reading, and a `None` rate names a tier that holds no such gold item rather than claiming a clean one.
+        "tiers": tier_rates,
         "abstain_on_defect": counts["abstain_on_defect"],
         "unparsed": counts["unparsed"],
         "min_n": min_n,
@@ -1230,6 +1347,19 @@ def _report_gate(models: list[str], gate_id: str, gate_fn: Callable[[str], dict[
               + "  (rates " + str(verdict["rate_unit"]) + ": over "
               + str(verdict["n_gold_reject"]) + " REJECT-gold / " + str(verdict["n_gold_approve"])
               + " APPROVE-gold)", flush=True)
+        # T-458: the per-tier reading, printed only when the instrument HAS more than one tier - on a single-tier
+        # fixture this line would restate the line above, and a receipt line that adds nothing teaches a reader to
+        # skip the exact place where something would appear.
+        _tiers = verdict.get("tiers") or {}
+        if len(_tiers) > 1:
+            _parts = []
+            for _name, _cell in sorted(_tiers.items()):
+                _fa = "none" if _cell["false_approve"] is None else str(_cell["false_approve"])
+                _fr = "none" if _cell["false_reject"] is None else str(_cell["false_reject"])
+                _parts.append(str(_name) + " n=" + str(_cell["n"]) + " false_approve=" + _fa
+                              + " (" + str(_cell["n_gold_reject"]) + " REJECT-gold) false_reject=" + _fr
+                              + " (" + str(_cell["n_gold_approve"]) + " APPROVE-gold)")
+            print("      by tier: " + "  |  ".join(_parts), flush=True)
         for reason in verdict["reasons"]:
             # BUG-1369: an NA row's reasons are NOT failures of the model - prefixing them FAIL is how a dead
             # engine came to read as a mediocre model. The word matches the label above.

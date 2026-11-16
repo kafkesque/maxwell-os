@@ -2,9 +2,9 @@
   "schema_version": "1.2",
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
-  "total_ids": 1382,
-  "open_n": 365,
-  "closed_n": 1015,
+  "total_ids": 1384,
+  "open_n": 366,
+  "closed_n": 1016,
   "held_n": 2,
   "c15_threshold": 5,
   "c15_must_append_to_handoffs": true,
@@ -3846,6 +3846,12 @@
         "tools/model_eval_suite.py",
         "tools/r5_reviewer_fixture.py"
       ]
+    },
+    {
+      "id": "BUG-1542",
+      "title": "(MED, OPEN 2026-11-16) \u2014 `unparsed` IS MEASURED, PRINTED AND WRITTEN WITH NO CEILING, AND AN UNPARSED VERDICT ON A REJECT-GOLD ITEM",
+      "events": 1,
+      "artifacts": []
     }
   ],
   "closed": [
@@ -4863,7 +4869,8 @@
     "BUG-1536",
     "BUG-1538",
     "BUG-1539",
-    "BUG-1540"
+    "BUG-1540",
+    "BUG-1541"
   ],
   "held": [
     {

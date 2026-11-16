@@ -451,6 +451,23 @@ bench:
   # because a number whose population is unstated cannot be compared with any other number (and that is exactly
   # how a safety ceiling silently loosens).
   rate_unit: of_gold_items
+  # THE TIERS ARE READ BESIDE THE CEILING, NEVER INSTEAD OF IT (T-458 / D-3529 limb 2). Every gold item carries
+  # `provenance.tier` (T-362) and the harness now partitions the same counts by it - a second READING of one
+  # classification, reconciled against the pooled totals on every run, so the two cannot disagree.
+  # POOLING IS DELIBERATE, and the reason is measured rather than preferred: MEASURED 2026-11-16 on the first
+  # STABLE instrument (ifp de1cd9a9e74d2dd8, 48 items, n=48, after BUG-1541), the pooled false_approve 0.0833 is
+  # the average of 0.0000 over the 12 authored-seeded REJECT-gold items and 0.1667 over the 12
+  # buglog-reconstruction ones. The split is the whole point - a seat that is clean on textbook defects and misses
+  # one in six record/provenance defects, which is the class that produced BUG-1533/1535/1536/1537. A PER-TIER
+  # CEILING would therefore be the STRICTER reading, not a cheaper one: 0.1667 is over this same 0.10, while the
+  # pooled rate is under it. So nothing is bought by moving the ceiling to the tier, and something is lost: a
+  # per-tier ceiling would let the class hide behind a population the owner has to re-derive. The verdict stays on
+  # the pooled rate (owner decision (A) on BUG-1537); `tiers` in the receipt names the residue beside it.
+  # THE TIER VOCABULARY IS NOT DECLARED HERE (C12 applied to data, not to policy): the names belong to the ITEMS
+  # (`tools/r5_fixture_items/*.json#provenance.tier`), and a second vocabulary in config would be a second home.
+  # A fixture that declares no tier reads as ONE tier named `undeclared`, which makes the table equal to the
+  # pooled line instead of silently empty.
+  tier_pooling: deliberate
   # THE THIRD RATE, and the one that had NO rate at all (BUG-1193's open limb, closed by BUG-1194/D-3295).
   # `false_insufficient` is a CLEAN item answered INSUFFICIENT. It is the only failure mode here that DEADLOCKS
   # the commit rail rather than mis-ranking a model: scripts/check_r5_verdicts.py --staged demands an APPROVE,

@@ -8,7 +8,7 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1628 decisions (census stamp e85a1706e04c930c, 2026-11-16) · 1385 bugs (364 open / 1019 closed / 2 held; highest OPEN = BUG-1531) · 132 open tasks (MUST 42 / SHOULD 84 / WORTH 6; OWNER-moved 1, pipeline-moved 131; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1628 decisions (census stamp e85a1706e04c930c, 2026-11-16) · 1386 bugs (364 open / 1020 closed / 2 held; highest OPEN = BUG-1531) · 132 open tasks (MUST 42 / SHOULD 84 / WORTH 6; OWNER-moved 1, pipeline-moved 131; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1628 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 890 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1628, D-2987/BUG-765)
 >
@@ -48280,3 +48280,66 @@ Selftest: 6/6 controls, each driving the ONE pure decision (`class_verdict`).
 **WIRED, not merely written**: `justfile` two ladder lines (control + live census) and `config/rail_registry.yaml` guards (both faces FATAL) + family F2 — F2 and not F1 beside `check_file_modes.py`, because this rail's subject is a DECLARATION ("is this fact named?") reconciled across TWO homes, which is F2's sentence; F1's members judge what the repository IS. `check_rail_registry` exit 0, `check_rail_families` 161 ladder subject(s) / 13 families, partition and census green. R5 APPROVE @88e403fee7e21953 on the new census and @42fc27eab02b4960 on the repaired rail (95,877 bytes whole-file — the largest whole-file prompt this journal has ever certified, against 98,664 as the largest known-good).
 
 **WHAT THIS DOES NOT DO.** It does not split either file. Both splits are one wave (T-462) and the census is what makes waiting safe: `pipeline/subagent_fanout.py` 99,663, `scripts/check_free_tier_delegate.py` 99,595, `pipeline/stage2_extract.py` 99,142 and `scripts/apply_admission.py` 98,874 all sit within 4 KB of the cap, so the class is about to grow — which is why it needed a census and not a one-off list.
+
+## BUG-1544 (MED, FIXED 2026-11-16) — A SUPERSEDED RULE SURVIVED IN A SECOND HOME THAT STILL CALLED ITS OWNER GATE "OPEN", AND THE OWNER READ IT AND RATIFIED THE DEAD RULE
+
+**WHAT WAS FOUND.** `config/r5_review_gate.yaml:541` declared an owner gate as open: *"QUALIFICATION EVIDENCE
+ONLY ON A NON-RC ENGINE (owner gate, open) — an RC may MEASURE, never QUALIFY."* That premise is **D-3525**, and
+`config/decisions.yaml:40452` records `state: SUPERSEDED`, `superseded_by: D-3526`, dated **the same day**
+(2026-11-16). D-3526 is ACTIVE and its category is the correction in its own words: *"THE RULER MUST BE THE
+ADOPTED ONE — QUALIFICATION IS A CLAIM ABOUT THE INSTRUMENT THE HARNESS ADOPTED, NOT ABOUT WHAT THE VENDOR CALLED
+THE BUILD (supersedes the class allow-list)."* So two homes held one fact and disagreed about which rule was in
+force — and the home a reader reaches from inside the gate config is the dead one.
+
+**THE HARM IS NOT HYPOTHETICAL, IT IS LOGGED.** On 2026-11-16 a proposal quoted that sentence VERBATIM as the
+gate awaiting the owner's word. The owner answered **"ratify the RC rule"**. A live human decision was produced by
+a superseded declaration. Nothing was implemented on it, because the next step before minting was to find the
+rule's reader — and the reader is where the contradiction surfaced. **A second home for one fact is not untidy,
+it is a fork with a signal only one branch can see.**
+
+**WHY D-3525 WAS WRONG, and why this is a measurement rather than a preference** (both already recorded; neither
+was reachable from the dead home):
+  1. **0.8.0rc1 IS this host's engine.** MEASURED 2026-11-16 from `/Applications/oMLX.app/Contents/Info.plist`:
+     `CFBundleShortVersionString 0.8.0rc1`, `CFBundleVersion 3731` — which is exactly what
+     `config/hardware_profile.yaml#qualification.adopted` pins. A release-class allow-list would therefore hold
+     **EVERY seat at PROVISIONAL for ever**, and a face that withholds every seat is indistinguishable from a
+     measurement result, so nobody would have investigated. That is the failure mode a rule survives only by
+     being read.
+  2. **The RC was MEASURED deterministic.** `governance/evidence/RULER_NOISE_20261116.md`: 48 of 48 item verdicts
+     identical across two separately registered draws an hour apart, noise band 0 of 48. Excluding a ruler we
+     measured to reproduce itself byte-identically, on the strength of a semver suffix, is discarding a
+     measurement in favour of a naming convention.
+
+**WHAT IS IN FORCE (one home).** `scripts/lib/calib_reading.py#qualifies` / `#seat_status` with
+`gate_id="r5_review"`: qualification is TWO CONJUNCTS — (i) LEGITIMACY, the gate's ruler IS the ADOPTED ruler (an
+instrument becomes this harness's by an OWNER ACT recorded in `config/hardware_profile.yaml#qualification.adopted`,
+never by being installed); (ii) CURRENCY, it IS the live ruler. Either failing yields PROVISIONAL with the ruler
+and the REMEDY named on the face, and the seat stays FILLED in every case. The semver class is an ANNOTATION.
+An RC cannot wave itself through; it qualifies only by being the engine this harness adopted AND still runs.
+
+**THE REPAIR — one site, and the dead text is QUOTED rather than deleted (D-3038).** The `(a)` block in
+`config/r5_review_gate.yaml` now names D-3525 as superseded, D-3526 as binding, the Info.plist measurement, the
+noise reading, the single home that implements it, and this bug. The only other home carrying the phrase is
+`config/decisions.yaml:40428` — inside D-3525's own record, which is dated history and correctly stays.
+
+**WHY NO NEW DECISION AND NO NEW RAIL (the deductions, recorded so they are not re-proposed).**
+  - Minting *"the owner confirms D-3526"* would be the vacuous acknowledgement D-3291 refuses: an entry whose
+    only content is that another entry exists. D-3526 is already ACTIVE and already owner-decided; the owner's
+    word adds nothing a record can hold.
+  - A rail that refuses a config comment naming a SUPERSEDED decision as authoritative would need a grammar to
+    recognise the claim *"(owner gate, open)"* inside prose — invented, not found, and it would fire on the tens
+    of legitimate historical citations in this tree. The machine-recognisable form (an open owner gate as a
+    DECLARED OBJECT joined to `decisions.yaml`) is not built here because there are exactly **two** occurrences
+    of the phrase in `config/`, one of which is history. Revisit at three.
+
+**MEASURED AT THE REPAIR, not assumed.** `check_review_class` reads 3 of 836 deep-tier tracked files over the
+100,000-char cap, all declared. `config/r5_review_gate.yaml` is **fast-tier by `tier_by_path`** (the catch-all
+`*` → fast), so the deep cap does not apply to it at all — a plausible-sounding "the gate config is approaching a
+cap it can never be reviewed against" finding was DEDUCTED here rather than filed, because the tier rule says the
+cap is not its subject. The file is 92,937 B and gains ~1.8 KB from this repair.
+
+**THE CLASS.** Fourth instance in one family, and the first whose reader was a HUMAN: BUG-1391 → BUG-1541
+(`provenance.tier`) → BUG-1543 (`declared_why`) → BUG-1544. The first three were declarations that reached no
+reader or a reader that could not disagree. This one reached a reader who could and did — and the reader was the
+owner, acting on it. A supersession that is not swept out of every home that quotes it is not a supersession; it
+is a fork.

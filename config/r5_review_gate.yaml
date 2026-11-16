@@ -538,9 +538,31 @@ bench:
   #       0.15 PERMITS THREE and REFUSES FOUR — and therefore has NO item of headroom above the current reading:
   #       one further flip to 4/24 = 0.1667 re-denies the seat. THE REMEDY FOR THAT IS NOT ANOTHER RE-RECORD, and it
   #       is deliberately not taken inside this change:
-  #         (a) QUALIFICATION EVIDENCE ONLY ON A NON-RC ENGINE (owner gate, open) — an RC may MEASURE, never
-  #             QUALIFY. This whole void happened because a release candidate was allowed to re-cut a seat's
-  #             evidence overnight; freezing that kills the recurring class instead of paying it per bump.
+  #         (a) SUPERSEDED AS WRITTEN, 2026-11-16 (BUG-1544) — and the supersession is recorded HERE because this
+  #             sentence was the one home that still advertised an OPEN gate. It first read: "QUALIFICATION
+  #             EVIDENCE ONLY ON A NON-RC ENGINE (owner gate, open) — an RC may MEASURE, never QUALIFY. This whole
+  #             void happened because a release candidate was allowed to re-cut a seat's evidence overnight;
+  #             freezing that kills the recurring class instead of paying it per bump." That premise is D-3525,
+  #             SUPERSEDED by D-3526 THE SAME DAY on a MEASUREMENT rather than a preference: 0.8.0rc1 IS the
+  #             owner-mandated engine on this host (MEASURED 2026-11-16 from
+  #             /Applications/oMLX.app/Contents/Info.plist: CFBundleShortVersionString 0.8.0rc1, CFBundleVersion
+  #             3731), so a release-class allow-list would hold EVERY seat at PROVISIONAL for ever — and a face
+  #             that withholds every seat reads identically to a measurement result, so nobody would investigate.
+  #             D-3526 also refused to discard a ruler this tree had MEASURED to be deterministic
+  #             (governance/evidence/RULER_NOISE_20261116.md: 48 of 48 item verdicts identical across two
+  #             registered draws an hour apart), which is why the semver class is an ANNOTATION here and never a
+  #             gate.
+  #             WHAT IS IN FORCE, in ONE home (scripts/lib/calib_reading.py#qualifies / #seat_status, gate_id
+  #             "r5_review"): qualification is TWO CONJUNCTS — (i) LEGITIMACY, the gate's ruler IS the ADOPTED
+  #             ruler, an instrument becoming this harness's by an OWNER ACT recorded in
+  #             config/hardware_profile.yaml#qualification.adopted and never by being installed; (ii) CURRENCY, it
+  #             IS the live ruler. Either failing yields PROVISIONAL with the ruler and the REMEDY named on the
+  #             face, and the seat stays FILLED in every case. An RC therefore cannot wave itself through: it
+  #             qualifies only by being the engine this harness adopted AND still runs.
+  #             WHY THIS PARAGRAPH EXISTS AT ALL (BUG-1544, MEASURED 2026-11-16): the superseded sentence was read
+  #             by the OWNER, who then RATIFIED it — a dead rule reached a live decision because a second home
+  #             still quoted it as an open gate. A supersession that is not swept out of every home that quotes it
+  #             is not a supersession; it is a fork.
   #         (b) T-449 — grow APPROVE-gold 24 -> >=48 (owner-approved as a SCOPED task with this re-record) so the
   #             resolution becomes 0.0208 and a ceiling can express finer than one item. It is not folded in here
   #             because a fixture bump re-points EVERY candidate's evidence via `ifp` (BUG-1123) and so forces a

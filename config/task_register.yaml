@@ -6651,7 +6651,7 @@ tasks:
 - id: T-461
   priority: MUST
   mover: pipeline
-  state: open
+  state: done
   source: BUG-1540 / D-3512
   title: WRITE_GUARD CROSSED THE 100,000-CHARACTER WHOLE-FILE REVIEW CAP, SO ITS REVIEW CLASS SILENTLY CHANGED FROM FILE TO DIFF - DECLARE THE SPLIT OR DECLARE THE CLASS, DO NOT DISCOVER IT ON THE NEXT
     DRAW
@@ -6662,3 +6662,28 @@ tasks:
     - it was discovered by a refusal at the commit boundary, which is the shape BUG-1390 names one level over. The seam is real and small: write_policy() + document_style() + canonical_text() are READERS
     OF DECLARATION, while _inherit_mode/temp_beside/append_* are the WRITE ACT - two subjects that share a file today. A split has a wide importer surface, so it is a wave and not a patch: the cheap half
     is declaring the diff-scope class explicitly, which costs one declaration.'
+  closed: '2026-11-16'
+  closure_evidence: 'MEASURED 2026-11-16: census 3 of 833 over-cap, all declared (arm A rc 0); flipping ONE cause field returns rc 1 naming exactly scripts/lib/write_guard.py 104112 bytes > 100000 (arm
+    B); both flipped names both (arm B2); a cause: cap entry whose file is under the cap is a NOTE not a fault (arm C, 99,663); a transient 67-byte probe of write_guard drew FAIL ... OVERSIZED (104179)
+    followed by the DECLARED block carrying the real why, probe reverted byte-identical to 104,112 (arm D); selftest 6/6. The SPLIT half of the gate is NOT done and is filed as T-462, so this row closes
+    on the branch it chose and the other branch has an owner.'
+- id: T-462
+  priority: SHOULD
+  state: open
+  mover: pipeline
+  source: T-461 / BUG-1543
+  title: SPLIT THE TWO OVER-CAP REVIEW-CRITICAL FILES ALONG THEIR ALREADY-LEGIBLE SEAMS - scripts/lib/write_guard.py (readers vs write act) and tools/model_eval_suite.py (identity vs gating decisions vs
+    draw loop)
+  why: 'T-461 measured that three landed repairs in one evening pushed two deep-tier files past the 100,000-character whole-file review cap: scripts/lib/write_guard.py 96,644 -> 104,112 (BUG-1540) and tools/model_eval_suite.py
+    102,320 -> 110,344 (T-458 + BUG-1541 + BUG-1542). Each repair was certified by a DIFF draw, so each bought the next one a narrower window: the diff cap is 60,000 chars and it is the real ceiling on
+    how large a reviewable change to either file can be. BUG-1543 declared the class (config#diff_scope.whole_file_infeasible, cause: cap) and built scripts/check_review_class.py so the declaration cannot
+    rot, but a declaration is not a repair. The seams are already legible in both files and were named by the declarations themselves: write_guard separates READERS OF DECLARATION (write_policy, document_style,
+    canonical_text) from the WRITE ACT (_inherit_mode, temp_beside, append_*); model_eval_suite separates the IDENTITY machinery (_instrument_fp, _identity_material, FENCE_ID_RE) from the pure GATING decisions
+    (tier_gate_reasons and the ceiling readers) from the DRAW LOOP. Both are wide importer surfaces, which is why this is a wave and not a patch - and why it was deliberately NOT done inside the act that
+    declared the class.'
+  gate: 'Each split module sits under config/r5_review_gate.yaml#tiers.deep.max_source_chars AND carries a whole-file R5 APPROVE from the declared deep reviewer; config/artifact_ownership.yaml#writer_of_record
+    is updated to the new entrypoint and every importer resolves; and python3 scripts/check_review_class.py then prints the two cause: cap entries as STALE, which is the retirement the census was built
+    to announce. Both files leaving the over-cap set is the close condition, measured by the rail, not asserted here.'
+  evidence: 'MEASURED 2026-11-16 (scripts/check_review_class.py, 0 model calls): 833 deep-tier tracked files, 3 over the 100,000-char cap - pipeline/stage4_merge.py 156,616 (writer_census debt), tools/model_eval_suite.py
+    110,344 and scripts/lib/write_guard.py 104,112 (both declared cause: cap by BUG-1543). Four more within 4 KB of the cap (pipeline/subagent_fanout.py 99,663; scripts/check_free_tier_delegate.py 99,595;
+    pipeline/stage2_extract.py 99,142; scripts/apply_admission.py 98,874), so the class is about to grow and the census is what keeps it named.'

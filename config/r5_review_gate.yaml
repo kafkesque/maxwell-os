@@ -785,14 +785,52 @@ diff_scope:
   #: WHY A DEDICATED LIST AND NOT `writer_census.debt`: that list means "must not GROW" (a size direction); this one
   #: means "cannot be judged WHOLE" (a review capability). One field carrying two meanings is the BUG-1465 drift.
   #: ADDING A PATH IS AN OWNER ACT, and its `why` is printed on the receipt. Removing it closes the route again.
+  #: CAUSE (T-461, 2026-11-16) - TWO DIFFERENT FACTS make a whole-file judgement unattainable, and until this field
+  #: existed the list could not tell a reader which one it was holding:
+  #:   draw_measured  the reviewer ABSTAINED on every tested digest, so the reading is unsound in PRINCIPLE at any
+  #:                  size. Shrinking the file cannot repair it (stage6_commit.py drew INSUFFICIENT at 97,585).
+  #:   cap            the file is OVER `tiers.deep.max_source_chars`, so the gate REFUSES TO SEND IT (BUG-746).
+  #:                  Infeasible by the declared ceiling, and therefore REPAIRABLE: a split under the cap retires the
+  #:                  entry (T-221's proven method).
+  #: An entry that omits `cause` means `draw_measured` - what every pre-T-461 entry meant, so no history migrates.
+  #: A `cause: cap` ENTRY IS TRUE ONLY WHILE ITS FILE IS OVER THE CAP, and it is pinned in BOTH directions:
+  #:   - a deep-tier file that crosses the cap with NO entry is a SILENT CHANGE OF REVIEW CLASS - the commit that
+  #:     merely grew a module would retire a whole-file judgement with nobody deciding it. That is T-461/BUG-1543 and
+  #:     `scripts/check_review_class.py` refuses it by name.
+  #:   - an entry whose file has come back UNDER the cap keeps FORCING a diff reading on a file that could be read
+  #:     whole, so the same census prints it as STALE and names the retirement. A rail never punishes a repair, but it
+  #:     does not let one rot either.
+  #: WHY NOT JUST KEY ON SIZE AT THE BOUNDARY (which is what actually happens today): the boundary infers the class
+  #: from `len(blob) > cap`. An inference is a class nobody declared, and the three files below each discovered it
+  #: from a REFUSAL at the commit boundary instead of from a decision - the shape BUG-1390 names one level over.
   whole_file_infeasible:
     - path: pipeline/stage6_commit.py
+      cause: draw_measured
       why: >-
         BUG-1498, measured 2026-11-15: a whole-file draw on this 97.6 KB orchestrator returned INSUFFICIENT 3/3 at ONE
         digest (finish=stop, two different concerns, none a REJECT), while its 2026-10-12 draws approved three
         DIFFERENT digests of the same module - so the verdict is a property of the DRAW, not of the change. Its
         assurance lives in post-write assertions (assert_vector_integrity proves both fbs<->vec_fbs join directions;
         SELECT COUNT is re-read after the commit loop), which no whole-file reading can weigh reliably.
+    - path: scripts/lib/write_guard.py
+      cause: cap
+      why: >-
+        T-461, MEASURED 2026-11-16 at ce1e68fa: BUG-1540 added 106 lines and took this file from 96,644 to 104,112
+        bytes, past the 100,000 whole-file cap - so the commit that repaired the file-mode defect could only be
+        certified by a DIFF draw (@e06ac71e03078757), and NO decision declared that its review class had changed. It
+        is the one path every governed artifact is written through, which makes the silence expensive: the cap was
+        crossed while repairing the very thing that governs every write. The seam is already legible in the file -
+        write_policy(), document_style() and canonical_text() READ declarations; _inherit_mode, temp_beside and
+        append_* are the WRITE ACT - two subjects sharing one home.
+    - path: tools/model_eval_suite.py
+      cause: cap
+      why: >-
+        T-461, MEASURED 2026-11-16: 102,320 -> 110,344 bytes across three landed repairs in one evening - T-458
+        (rates read BY TIER), BUG-1541 (a stable instrument identity) and BUG-1542 (the `unparsed` ceiling). Each was
+        certified by a DIFF draw (@8ee37e4bdec8e3ee, @82a9643adfdaacd4) because the whole-file reading had silently
+        stopped being possible, and each repair therefore bought the next one a narrower window. The instrument that
+        produces every bench certificate is now itself only reviewable by its change: the gate should STATE that,
+        not discover it.
   #: D-3512 CLAUSE A - THE ROUTE MAY NEVER REVIEW ITS OWN LOOSENING. These paths define or read the review gate, the
   #: cap, or this block. Reviewing them at diff scope would ask the gate to approve its own loosening from a window
   #: that omits the policy it sits inside. They are in-cap (measured 2026-11-15: 44,120 / 60,543 / 60,501 chars), so

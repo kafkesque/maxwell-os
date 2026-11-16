@@ -289,6 +289,17 @@ guards:
   #: only instrument that can see it.
   scripts/check_file_modes.py --selftest: fatal
   scripts/check_file_modes.py: fatal
+  #: T-461/BUG-1543 (2026-11-16): the REVIEW CLASS of a deep-tier file. A file that crosses
+  #: tiers.deep.max_source_chars changes how it is judged - whole-file to diff-slice - and until this rail the
+  #: change was inferred at the commit boundary from `len(blob) > cap` and declared NOWHERE, so a commit that
+  #: merely grew a module retired a whole-file judgement with nobody deciding it. FATAL in both faces: a deep-tier
+  #: file over the cap that NO declaration names is exactly BUG-1185's shape (a load-bearing file that is not legal
+  #: to commit) one class over, and the repair is one declaration cell, not owner debt. The census is also what
+  #: keeps a `cause: cap` declaration HONEST in the other direction - a file that came back under the cap prints a
+  #: NOTE naming its stale entry, because an entry left behind keeps forcing a diff reading on a file that could be
+  #: read whole. Zero model calls; two git calls for the whole 833-file population.
+  scripts/check_review_class.py --selftest: fatal
+  scripts/check_review_class.py: fatal
   #: D-2688: the freeze window's EXIT is settled by rc 2 (owner-owed, LOUD, not fatal, BUG-457). Pinned here so that
   #: the day someone writes `|| exit 1` - or drops the guard - the registry calls it class (ii) instead of letting
   #: the ladder silently turn "the window is due to CLOSE" into a broken build.
@@ -596,10 +607,18 @@ families:
   #: the same species as check_declaration_consumers (a declaration with no reader) one level down, at the
   #: level of the ACT the declaration prints rather than the file it names (BUG-1192/D-3293).
   F2:
+    #: T-461/BUG-1543 (2026-11-16): THE REVIEW CLASS CENSUS, and it belongs to F2 rather than F1 beside
+    #: check_file_modes for a reason worth stating, because F1 is the obvious temptation: F1's sentence is "the tree,
+    #: the commit and the hook are one legitimate unit" and its members judge what the repository IS. This rail's
+    #: subject is a DECLARATION - "is this fact named?" - and it RECONCILES one fact across TWO homes
+    #: (diff_scope.whole_file_infeasible with cause: cap, and writer_census.debt), which is F2's sentence exactly:
+    #: a declared value with ONE home and a reader. It is also the reader that makes both homes non-decorative: a
+    #: declaration with no census cannot fire (BUG-492), and a census with no declaration has no question.
     #: T-455/BUG-492 (2026-11-16): the depth ENUM's one home, its fold, its count and its retry - a declared
     #: value with ONE home and a reader, which is F2's sentence. It sat in no family because
     #: nothing ran it; the ladder line and this membership were added in the same act.
     - scripts/check_depth_enum_guard.py
+    - scripts/check_review_class.py
     - pipeline/config_audit.py
     - scripts/audit_flag_consumers.py
     - scripts/check_config_defaults.py

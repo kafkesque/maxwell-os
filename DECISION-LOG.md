@@ -13,9 +13,9 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1627 decisions (census stamp a1c391fc010b9f76, 2026-11-16) · 1384 bugs (364 open / 1018 closed / 2 held; highest OPEN = BUG-1531) · 131 open tasks (MUST 43 / SHOULD 82 / WORTH 6; OWNER-moved 1, pipeline-moved 130; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1628 decisions (census stamp e85a1706e04c930c, 2026-11-16) · 1385 bugs (364 open / 1019 closed / 2 held; highest OPEN = BUG-1531) · 131 open tasks (MUST 42 / SHOULD 83 / WORTH 6; OWNER-moved 1, pipeline-moved 130; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1627 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 889 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1627, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1628 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 890 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1628, D-2987/BUG-765)
 >
 > Open BUGS by severity (population = the census's 364 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 102 · 🟨 MED 195 · 🟩 LOW 52 · UNLABELLED 0 (BUG-757) of 364 open.
 >
@@ -15243,3 +15243,60 @@ reading it was anchored on.
 The rule is driven in both directions by six controls (including the arm that publishes the incumbent's breach and
 the arm that refuses a candidate on the identical number), and the live verdict now carries `tiers`, `tier_gate`,
 `false_unparsed` and `unparsed_ceiling` on every receipt.
+## D-3532 — A REVIEW CLASS IS A DECLARED FACT, NOT AN INFERRED ONE (minted 2026-11-16)
+
+The previous act closed BUG-1540 by repairing the one path every governed artifact is written through. This act
+is the bill for that repair, and it arrived in the form the repo keeps being handed: **three files crossed a
+declared limit while being repaired, and nobody declared it.**
+
+| what was measured | number |
+|---|---|
+| deep-tier tracked files | 833 |
+| over the 100,000-char whole-file cap | 3 |
+| over the cap and named by NO declaration | 2 |
+| within 4 KB of the cap | 4 |
+| times the change of class was discovered by a refusal | 3 |
+
+`scripts/lib/write_guard.py` went 96,644 → 104,112 in BUG-1540; `tools/model_eval_suite.py` went 102,320 →
+110,344 in T-458 + BUG-1541 + BUG-1542. Both are the modules that certify everything else, and both stopped being
+judgeable whole **in the act of being made correct**. Each repair was certified by a diff draw, which is legitimate —
+but the class change itself was nowhere: the commit boundary *inferred* it from `len(blob) > cap` and acted, and the
+only participant who ever learned about it was the one who got refused.
+
+The decision is four sentences, and the fourth is the one that generalises:
+
+1. **A class is declared per file, with its cause.** `draw_measured` (abstained at every tested digest — unsound in
+   principle, a split cannot repair it) vs `cap` (the gate refuses to send it — repairable by a split). Absent means
+   the old meaning, so nothing migrates.
+2. **An inference is not a decision.** A class computed from a byte count is a judgement nobody made.
+3. **The declaration must reach a reader.** `declared_why` had been built into the scope object since D-3514 and
+   printed by *nothing*. It now prints on the refusal, after the remedy.
+4. **A census pins both directions and reconciles rather than duplicates.** An undeclared over-cap file fails; a
+   stale `cause: cap` entry is announced, not punished — because an entry left behind keeps forcing a diff reading
+   on a file that could be read whole. And the two declaration homes for one fact (`diff_scope` and
+   `writer_census.debt`) are reconciled into one declared set, never duplicated.
+
+A/B, run against the live tree, each arm a different reading: green when declared; flipping **one field** returns
+red naming **exactly** that path; flipping both names both; a `cause: cap` entry for a sub-cap file is a NOTE with
+rc 0; and a transient 67-byte probe of `write_guard.py` produced the full `OVERSIZED` + `DECLARED` block before
+being reverted byte-identical. Six controls drive the one pure decision, including an empty population that must
+stay green.
+
+**The deduction worth keeping.** The first draft of the declaration carried two extra keys — `size_when_declared`
+and a `retire:` block. Both were read by nothing. That is this decision's own defect, one field over, committed in
+this decision's own fix, and it was caught only by applying the law to the act that states the law. They were
+removed. A rule that does not bite its author is a decoration.
+
+**What is still owed, and it has an owner.** Neither file is split. Both seams are already legible — `write_guard`
+separates readers of declaration from the write act; `model_eval_suite` separates the identity machinery from the
+pure gating decisions from the draw loop — but a split has a wide importer surface in both, so it is a wave (T-462),
+not a patch. The declaration is the cheap half that makes waiting safe: the census names the class today and will
+name its retirement the moment a split lands. Meanwhile the diff cap (60,000, never raised) is the real ceiling on
+how large a reviewable change to either file can be, and four more files sit within 4 KB of the whole-file cap —
+which is precisely why this needed a census and not a one-off list.
+
+One number to keep: the repaired rail itself was certified whole-file at **95,877 bytes**, the largest whole-file
+prompt this journal has ever approved, against 98,664 as the largest known-good. The instrument that measures the cap
+is now 4% under it. When it crosses, this rail is the first file the census will refuse — and it is on
+`never_self_review`, so a diff draw cannot rescue it. That is the next turn's problem and it is now *visible*, which
+is the whole point of the act.

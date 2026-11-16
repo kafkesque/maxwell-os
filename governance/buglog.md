@@ -8,9 +8,9 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1627 decisions (census stamp a1c391fc010b9f76, 2026-11-16) · 1384 bugs (364 open / 1018 closed / 2 held; highest OPEN = BUG-1531) · 131 open tasks (MUST 43 / SHOULD 82 / WORTH 6; OWNER-moved 1, pipeline-moved 130; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1628 decisions (census stamp e85a1706e04c930c, 2026-11-16) · 1385 bugs (364 open / 1019 closed / 2 held; highest OPEN = BUG-1531) · 131 open tasks (MUST 42 / SHOULD 83 / WORTH 6; OWNER-moved 1, pipeline-moved 130; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1627 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 889 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1627, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1628 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 890 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1628, D-2987/BUG-765)
 >
 > Open BUGS by severity (population = the census's 364 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 102 · 🟨 MED 195 · 🟩 LOW 52 · UNLABELLED 0 (BUG-757) of 364 open.
 >
@@ -48251,3 +48251,32 @@ none of which is within 1e-4 of its rate today, which is why it has never bitten
 incumbent for a rate of 0.0208 against a ceiling of 0.0208 — a refusal a reader could not reproduce by reading the
 receipt. Caught by running the gate on live rows before committing, not by a control, which is precisely the case
 D-3273 says must be run FIRST.
+
+## BUG-1543 (MED, FIXED 2026-11-16) — A REVIEW-CLASS DECLARATION WAS CARRIED INTO A DICT AND READ BY NOTHING, AND THE CLASS ITSELF WAS NEVER DECLARED AT ALL — TWO SILENT CHANGES OF HOW A FILE IS JUDGED
+
+**MEASURED 2026-11-16.** `config/r5_review_gate.yaml#diff_scope.whole_file_infeasible` exists for one purpose: to say, per file and with a stated cause, that a file cannot be judged whole and is therefore judged by its change. Since D-3514 the reader has built `scope_obj["declared_why"]` from it at `scripts/check_r5_verdicts.py:962` — and **nothing ever printed it, journalled it, or compared it to anything.** A declaration whose stated cause reaches no reader is indistinguishable from an accident at the exact moment a reader needs it: a refusal.
+
+**The class was never declared either, which is the larger half.** A deep-tier file that crosses `tiers.deep.max_source_chars` changes its review class from whole-file to diff-slice, and that change was INFERRED at the commit boundary from `len(blob) > cap` and declared NOWHERE. MEASURED over the tracked set: **833 deep-tier files, 3 over the 100,000-char cap** — `pipeline/stage4_merge.py` 156,616 (covered by `writer_census.debt`), `tools/model_eval_suite.py` 110,344 and `scripts/lib/write_guard.py` 104,112 (covered by nothing). The last two crossed while being REPAIRED, in one evening, one repaired class at a time (T-458, BUG-1541, BUG-1542 on the bench; BUG-1540 on the write path), and each repair bought the next one a narrower window: three landed fixes, each certifiable only by a DIFF draw, none of them a declared change of class.
+
+**This is the THIRD instance of one class in two turns** and the recognisable shape is "a guard written for the field it met, not for the class of inputs": BUG-1391 trapped hash-ordered containers in the grader and missed a nonce in the material; BUG-1541 found `provenance.tier` carried since T-362 and read by NOTHING; this is `declared_why` carried since D-3514 and read by NOTHING, in the same rail.
+
+**REPAIR, three parts, and the first is the one that was missing.**
+1. **Declare the class** (`config/r5_review_gate.yaml#diff_scope.whole_file_infeasible` gains a `cause` enum): `draw_measured` (the reviewer abstained at every tested digest — unsound in PRINCIPLE at any size, so a split cannot repair it) vs `cap` (the gate REFUSES TO SEND IT over `max_source_chars`, BUG-746 — infeasible by the declared ceiling, therefore REPAIRABLE by a split). Absent `cause` means `draw_measured`, so no history migrates and `pipeline/stage6_commit.py` keeps exactly the meaning it had. Two entries added with `cause: cap`, each carrying its measured crossing.
+2. **Make the declaration REACH A READER** (`scripts/check_r5_verdicts.py`): `declared_why` travels with the problem and prints on the `oversized` refusal as `DECLARED diff-scope subject - this class is a DECISION, not an accident:` followed by the stated cause, printed AFTER the remedy so the actionable line is never buried.
+3. **Make the class non-silent** (`scripts/check_review_class.py`, new, 223 lines): a census over the DERIVED population (`tier_for` from its one home, sizes from ONE `git ls-files -s -z` + ONE `git cat-file --batch-check`, cap from the config — nothing listed, so nothing drifts). An over-cap deep-tier file that NO declaration names is rc 1 and named; it reconciles TWO declaration homes for one fact (`diff_scope` `cause: cap` and `writer_census.debt`) instead of demanding a duplicate. Pinned in BOTH directions: a `cause: cap` entry whose file came back under the cap is a NOTE naming its stale retirement (an entry left behind keeps forcing a diff reading on a file that could be read whole), and shrunken debt is a NOTE. A rail never punishes a repair, but it does not let one rot either.
+
+**A/B, MEASURED, each arm run against the live tree** (the reading is the evidence, not the intention):
+| arm | change | reading |
+|---|---|---|
+| A | declarations live | `ok review class: 3 of 833 deep-tier tracked file(s) are over the 100000-char whole-file cap, and every one is declared` — rc 0 |
+| B | ONE field flipped on write_guard (`cause: cap` -> `draw_measured`) | rc 1, naming `scripts/lib/write_guard.py 104112 bytes > 100000` and nothing else |
+| B2 | both flipped | rc 1, naming exactly both paths |
+| C | a `cause: cap` entry for a file UNDER the cap (99,663) | rc 0 plus `NOTE ... is BACK UNDER the cap, so its cause: cap declaration is STALE` |
+| D | `--staged` on a transient 67-byte probe of write_guard | `FAIL ... OVERSIZED (104179 bytes)` followed by the DECLARED block carrying the real `why`; probe reverted byte-identical (104,112) |
+Selftest: 6/6 controls, each driving the ONE pure decision (`class_verdict`).
+
+**THE DEDUCTION IS PART OF THE FIX.** The first draft of the declaration carried `size_when_declared` and a `retire:` block on each entry. Both were read by NOTHING — this bug's own defect, one field over, committed in this bug's own fix. Removed before commit: the size already sits inside `why` and the retirement path is prose a reader sees. Applying the law to the fix that states the law is the only reason it was caught.
+
+**WIRED, not merely written**: `justfile` two ladder lines (control + live census) and `config/rail_registry.yaml` guards (both faces FATAL) + family F2 — F2 and not F1 beside `check_file_modes.py`, because this rail's subject is a DECLARATION ("is this fact named?") reconciled across TWO homes, which is F2's sentence; F1's members judge what the repository IS. `check_rail_registry` exit 0, `check_rail_families` 161 ladder subject(s) / 13 families, partition and census green. R5 APPROVE @88e403fee7e21953 on the new census and @42fc27eab02b4960 on the repaired rail (95,877 bytes whole-file — the largest whole-file prompt this journal has ever certified, against 98,664 as the largest known-good).
+
+**WHAT THIS DOES NOT DO.** It does not split either file. Both splits are one wave (T-462) and the census is what makes waiting safe: `pipeline/subagent_fanout.py` 99,663, `scripts/check_free_tier_delegate.py` 99,595, `pipeline/stage2_extract.py` 99,142 and `scripts/apply_admission.py` 98,874 all sit within 4 KB of the cap, so the class is about to grow — which is why it needed a census and not a one-off list.

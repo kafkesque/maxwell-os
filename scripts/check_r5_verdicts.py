@@ -971,7 +971,11 @@ def check_staged() -> int:
             1 for d in counted if str(d.get("verdict")) in {str(v) for v in policy["abstention"]}
         )
         if verdict != "ok":
-            problems.append((rel, digest, verdict, len(mine)))
+            #: T-461/BUG-1543: the DECLARED cause travels WITH the problem. It was carried into `scope_obj` since
+            #: D-3514 and printed by NOTHING - a declaration that reaches no reader is the same defect as a control
+            #: that cannot fire, one field over (BUG-1541's `provenance.tier`). An over-cap file now either NAMES its
+            #: declared class on the refusal or is undeclared by definition, and a reader never has to guess which.
+            problems.append((rel, digest, verdict, len(mine), str((scope_obj or {}).get("declared_why") or "")))
     if problems:
         print(
             "FAIL R5 commit rail: "
@@ -982,7 +986,7 @@ def check_staged() -> int:
             + REFUSAL_MARKER
             + " (R5, BUG-1106/D-3352):"
         )
-        for rel, digest, verdict, ndraws in problems:
+        for rel, digest, verdict, ndraws, declared_why in problems:
             if verdict == "diff_forbidden":
                 print(
                     "  - " + rel + "  DIFF-SCOPE FORBIDDEN (D-3512 clause A): this path defines or reads the review"
@@ -1012,6 +1016,12 @@ def check_staged() -> int:
                     " `git add`: the identity is the INDEX that was reviewed, D-3512 clause C). Otherwise split it"
                     " into R5-reviewable modules (T-221's proven method) and re-review the parts."
                 )
+                #: T-461/BUG-1543: a DECLARED subject SAYS SO, with its stated cause. Printed after the remedy so
+                #: the actionable line is never buried, and printed at all because a declaration carried into a dict
+                #: that nothing reads is a declaration that does not exist (the BUG-1541 `provenance.tier` shape).
+                if declared_why:
+                    print("    DECLARED diff-scope subject - this class is a DECISION, not an accident:")
+                    print("      " + declared_why)
             elif verdict == "contested":
                 print(
                     "  - "

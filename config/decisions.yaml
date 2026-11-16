@@ -41074,3 +41074,103 @@ decisions:
     rvv3-ok2-retry-bounded) keep every promise they make, so the seat's 0.0833 is two true errors and not a key defect.\nWHAT THIS DECISION RESTS ON, named: the reading is only reproducible because BUG-1541\
     \ was fixed in the same sitting\n(the instrument fingerprint re-rolled per process, so no earlier bench number could be re-derived), and the class\nresidue is only readable because T-458 published the\
     \ tier split and T-459 holds that class deterministically at\nthe commit boundary."
+- id: D-3532
+  date: 2026-11-16
+  state: ACTIVE
+  category: A REVIEW CLASS IS A DECLARED FACT, NOT AN INFERRED ONE - AND A DECLARATION THAT REACHES NO READER DOES NOT EXIST
+  title: How a deep-tier file is judged (whole-file or by its diff) is declared per file WITH ITS CAUSE and pinned in both directions by a census, because a class inferred at the commit boundary from `len(blob)
+    > cap` is a class nobody decided - and the cause was carried into a dict that printed nothing for two days
+  files:
+  - config/r5_review_gate.yaml
+  - scripts/check_r5_verdicts.py
+  - scripts/check_review_class.py
+  - config/rail_registry.yaml
+  bugs:
+  - BUG-1543
+  related:
+  - D-3512
+  - D-3514
+  - T-461
+  - T-462
+  - BUG-746
+  - T-221
+  - BUG-1541
+  - BUG-1391
+  - T-460
+  supersedes: []
+  decision: "TAKEN 2026-11-16 on the owner's standing word to continue the sequence at highest leverage, closing T-461 on the\nbranch its own gate offers (\"declare the class\"), with the split branch filed\
+    \ as T-462 rather than assumed away.\nBUG-1543 is what it repairs: a review-class declaration carried into a dict and read by nothing, plus the class\nitself never declared at all.\n\nTHE READING THAT\
+    \ FORCED IT (MEASURED, 0 model calls, 833 deep-tier tracked files). Three over the 100,000-char\nwhole-file cap: pipeline/stage4_merge.py 156,616 (covered by writer_census debt), tools/model_eval_suite.py\n\
+    110,344 and scripts/lib/write_guard.py 104,112 (covered by NOTHING). The last two crossed WHILE BEING REPAIRED, in\none evening, one repaired class at a time - BUG-1540 on the write path; T-458, BUG-1541,\
+    \ BUG-1542 on the bench - and\neach repair was certifiable only by a DIFF draw. Nobody declared the change of class; it was discovered by a\nREFUSAL at the commit boundary, three times. Four more files\
+    \ sit within 4 KB of the cap\n(pipeline/subagent_fanout.py 99,663; scripts/check_free_tier_delegate.py 99,595; pipeline/stage2_extract.py 99,142;\nscripts/apply_admission.py 98,874), so the class was\
+    \ about to grow and there was no instrument that could name it.\n\nTHE RULE, in four parts.\n\n1. A CLASS IS DECLARED PER FILE WITH ITS CAUSE. `diff_scope.whole_file_infeasible` gains a `cause` enum,\
+    \ because\n   two DIFFERENT facts make a whole-file judgement unattainable and until it existed the list could not say which\n   one it held:\n     draw_measured  the reviewer ABSTAINED on every tested\
+    \ digest - unsound in PRINCIPLE at any size, so shrinking\n                    cannot repair it (stage6_commit.py drew INSUFFICIENT at 97,585).\n     cap            the file is OVER tiers.deep.max_source_chars,\
+    \ so the gate REFUSES TO SEND IT (BUG-746) -\n                    infeasible by the declared ceiling, and therefore REPAIRABLE by a split under the cap.\n   An entry that omits `cause` means `draw_measured`,\
+    \ which is what every pre-T-461 entry meant, so no history\n   migrates and the list keeps ONE home and TWO stated causes instead of two lists that can drift.\n\n2. AN INFERENCE IS NOT A DECISION. The\
+    \ commit boundary already computed the class from `len(blob) > cap` and acted\n   on it. That is why the class changed silently: a number moved and the judgement moved with it, and the only\n   reader\
+    \ who ever learned about it was the one who got refused. The class is now a cell a human/agent writes.\n\n3. THE DECLARATION MUST REACH A READER. `declared_why` was loaded into the scope object at\n\
+    \   scripts/check_r5_verdicts.py:962 since D-3514 and printed, journalled and compared by NOTHING - so the stated\n   cause arrived at the exact moment a reader needed it and was dropped. The refusal\
+    \ now prints it:\n   `DECLARED diff-scope subject - this class is a DECISION, not an accident:` followed by the cause, printed AFTER\n   the remedy so the actionable line is never buried. THE GENERAL\
+    \ LAW, and it is the third time in two turns this\n   repo has paid for it: a declaration whose value reaches no reader is the same defect as a control nothing runs\n   (BUG-492), one field over - `provenance.tier`\
+    \ was carried since T-362 and read by nothing (BUG-1541), a grader\n   guard written for one field missed its sibling (BUG-1391), and this is `declared_why` since D-3514.\n\n4. A CENSUS PINS BOTH DIRECTIONS,\
+    \ AND RECONCILES RATHER THAN DUPLICATES.\n     - a deep-tier file that crosses the cap with NO declaration is rc 1, named: silent class change.\n     - a `cause: cap` entry whose file has come back\
+    \ UNDER the cap is rc 0 plus a NOTE naming its retirement,\n       because a stale entry keeps forcing a diff reading on a file that could be read whole. A rail never punishes\n       a repair, but\
+    \ it does not let one rot either.\n     - the population is DERIVED (tier from tier_for's one home, sizes from one `git ls-files -s -z` plus one\n       `git cat-file --batch-check`, cap from config),\
+    \ so nothing is listed and nothing drifts.\n     - `writer_census.debt` and `diff_scope[cause: cap]` are TWO HOMES FOR ONE FACT addressed to two audiences; the\n       census RECONCILES them into one\
+    \ declared set instead of demanding a duplicate. Duplication is how two\n       declarations start disagreeing.\n\nWHAT THIS DECISION DELIBERATELY DOES NOT DO. It does not split either over-cap file.\
+    \ A split has a wide importer\nsurface in both, so it is a wave (T-462), and the declaration is the cheap half that makes waiting safe - the\ncensus names the class today and will name its retirement\
+    \ the moment a split lands."
+  evidence: 'MEASURED 2026-11-16. Every arm below was run against the LIVE tree; the reading is the evidence.
+
+
+    ARM A (declarations live): `ok review class: 3 of 833 deep-tier tracked file(s) are over the 100000-char
+
+    whole-file cap, and every one is declared (diff scope, or the writer census debt)` - rc 0.
+
+    ARM B (ONE field flipped on write_guard, `cause: cap` -> `draw_measured`): rc 1 naming exactly
+
+    `scripts/lib/write_guard.py 104112 bytes > 100000` and nothing else - so the census keys on the DECLARATION and
+
+    not on a coincidence.
+
+    ARM B2 (both flipped): rc 1 naming exactly both paths.
+
+    ARM C (a `cause: cap` entry for a file UNDER the cap, 99,663): rc 0 plus `NOTE review class: ... is BACK UNDER the
+
+    cap, so its cause: cap declaration is STALE` - a repair is announced, never punished.
+
+    ARM D (`--staged` on a transient 67-byte probe of write_guard): `FAIL ... OVERSIZED (104179 bytes > declared cap
+
+    100000)` followed by the DECLARED block carrying the real `why`; the probe was reverted byte-identical to 104,112
+
+    in the same command block.
+
+    SELFTEST: scripts/check_review_class.py 6/6 controls, each driving the ONE pure decision (`class_verdict`) - the
+
+    over-cap undeclared file, the declared one, debt-only, the stale cause: cap, shrunken debt, and an EMPTY population
+
+    that must stay green because a rail must not go red on nothing.
+
+    WIRED, not merely written: justfile two ladder lines (control + live census) and config/rail_registry.yaml guards
+
+    in both faces FATAL plus family F2 - F2 and NOT F1 beside check_file_modes.py, because this rail''s subject is a
+
+    DECLARATION reconciled across two homes, while F1''s members judge what the repository IS. check_rail_registry exit
+
+    0; check_rail_families `161 ladder subject(s), 13 famil(ies), 161 declared member(s)`, partition and census green.
+
+    R5: APPROVE @88e403fee7e21953 on the new census, APPROVE @42fc27eab02b4960 on the repaired rail at 95,877 bytes
+
+    whole-file - the LARGEST whole-file prompt this journal has ever certified, against 98,664 as the largest known
+
+    good one, which is the measurement that says the cap is real and that this rail is itself close to it.
+
+    THE DEDUCTION IS ON THE RECORD: the first draft of the declaration carried `size_when_declared` and a `retire:`
+
+    block on each entry; BOTH were read by nothing - this decision''s own defect, one field over, committed in this
+
+    decision''s own fix - and were removed before commit. Applying the law to the act that states the law is the only
+
+    reason it was caught.'

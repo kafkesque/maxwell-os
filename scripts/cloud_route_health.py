@@ -92,6 +92,37 @@ CLASS_UNREACHABLE = "UNREACHABLE"
 CLASS_SERVER_ERROR = "SERVER_ERROR"
 CLASS_TRUNCATED = "TRUNCATED"
 CLASS_UNKNOWN = "UNKNOWN"
+#: BUG-1551, MEASURED 2026-11-16: a provider can answer 2xx and put the fault in the BODY.
+#: `POST https://api.z.ai/api/anthropic/messages` (one segment short of the real path) answered
+#: `200 {"code":500,"msg":"404 NOT_FOUND","success":false}`, so a status-line reader scored a DEAD URL as a LIVE
+#: route whose model produced nothing. That is the worst direction of error: it does not lose a reading, it
+#: MANUFACTURES one against a model (D-3273). So a 2xx is not evidence of an answer; the BODY is.
+CLASS_ERROR = "ERROR"
+
+HTTP_OK_FLOOR = 200
+HTTP_OK_CEIL = 300
+CLASS_OPENAI_CHOICES = "choices"
+CLASS_ANTHROPIC_TYPE = "message"
+
+#: The evidence a provider error envelope carries, most specific first: (lowercased token, the class it names).
+#: These are the providers' OWN words, mapped rather than flattened - a wallet fault must stay a wallet fault
+#: whether it arrives as 429 or as `success: false`. Anything an envelope carries that is NOT listed here is
+#: CLASS_ERROR, notably `404 NOT_FOUND` for a URL that does not exist: no class covers it because it is a fault
+#: of the CALLER, not of the route, and naming it as anything else is how BUG-1551 did its damage.
+ENVELOPE_FAULT_TOKENS: tuple[tuple[str, str], ...] = (
+    ("not found for account", CLASS_NOT_ENABLED),
+    ("insufficient balance", CLASS_NO_CREDIT),
+    ("no remaining credit", CLASS_NO_CREDIT),
+    ("no resource package", CLASS_NO_CREDIT),
+    ("overloaded", CLASS_CONTENDED),
+    ("rate limit", CLASS_CONTENDED),
+    ("too many requests", CLASS_CONTENDED),
+    ("unauthorized", CLASS_AUTH),
+    ("unauthorised", CLASS_AUTH),
+    ("forbidden", CLASS_AUTH),
+    ("invalid api key", CLASS_AUTH),
+    ("authentication", CLASS_AUTH),
+)
 
 # A class is RETRYABLE when the reading says nothing about the ROUTE: the provider broke for a moment, or the
 # instrument itself ran out of output budget. MEASURED 2026-11-01, the day this line was written: three
@@ -102,6 +133,9 @@ CLASS_UNKNOWN = "UNKNOWN"
 # own authority (D-3273). So: retry what says nothing about the route, and NEVER retry a verdict
 # (CONTENDED / NO_CREDIT / NOT_ENABLED / AUTH are all answers).
 RETRYABLE_CLASSES: tuple[str, ...] = (CLASS_SERVER_ERROR, CLASS_TRUNCATED)
+#: CLASS_ERROR is deliberately ABSENT from RETRYABLE_CLASSES (BUG-1551): the measured instance is a URL that does
+#: not exist, and retrying a wrong path spends a free tier's cap to learn nothing. A non-retryable fault costs at
+#: most one lost reading; a retried one costs quota and can still be read as the model's own failure.
 
 
 def config() -> dict[str, Any]:
@@ -156,6 +190,105 @@ def probeable(tier: dict[str, Any]) -> bool:
     return all(key in tier for key in TIER_PROBE_KEYS) and bool(tier.get("models"))
 
 
+def response_object(body: str) -> dict[str, Any] | None:
+    """Parse a response body as a JSON OBJECT, or None. Never raises: a body that is not one is a fact.
+
+    One parser for both readers (C21): `response_fault` decides what a 2xx body MEANS and `call()` needs the same
+    object afterwards, so a second `json.loads` with its own failure mode would be a second home for "is this a
+    JSON body".
+
+    Args:
+        body: the raw response text.
+
+    Returns:
+        The parsed mapping, or None when the body is empty, not JSON, or JSON of another shape.
+    """
+    text = (body or "").strip()
+    if not text:
+        return None
+    try:
+        payload = json.loads(text)
+    except json.JSONDecodeError:
+        return None
+    return payload if isinstance(payload, dict) else None
+
+
+def answered(payload: dict[str, Any]) -> bool:
+    """Whether a 2xx JSON body actually CARRIES a completion, on either wire this tree has measured.
+
+    A body with no completion in it is not evidence about the route, however healthy its status line. `choices`
+    is the OpenAI shape (a tool call arrives inside `choices[0].message.tool_calls`, so a valid tool-calling
+    probe passes this test too); `type: message` with `content` is the anthropic shape, MEASURED from Z.ai on
+    2026-11-16 on the path that exists.
+    """
+    if isinstance(payload.get(CLASS_OPENAI_CHOICES), list) and payload[CLASS_OPENAI_CHOICES]:
+        return True
+    return (str(payload.get("type") or "").lower() == CLASS_ANTHROPIC_TYPE and "content" in payload)
+
+
+def is_envelope(payload: dict[str, Any]) -> bool:
+    """Whether a 2xx JSON body is a provider ERROR ENVELOPE rather than a completion (BUG-1551).
+
+    The measured shape is `{"code":500,"msg":"404 NOT_FOUND","success":false}`: a `success` flag turned off, a
+    `code` outside 2xx, the anthropic `type: error`, or an `error` node. `code: 0` and any 2xx `code` are NOT
+    evidence - providers echo their own status there on healthy bodies.
+    """
+    if payload.get("success") is False:
+        return True
+    if payload.get("error"):
+        return True
+    if str(payload.get("type") or "").lower() == "error":
+        return True
+    code = payload.get("code")
+    if isinstance(code, bool):
+        return False
+    if isinstance(code, int):
+        return code != 0 and not HTTP_OK_FLOOR <= code < HTTP_OK_CEIL
+    digits = str(code).strip() if code is not None else ""
+    if digits.isdigit():
+        return int(digits) != 0 and not HTTP_OK_FLOOR <= int(digits) < HTTP_OK_CEIL
+    return False
+
+
+def response_fault(body: str) -> str | None:
+    """Name the fault a 2xx response carried in its BODY; None when the body is a completion (BUG-1551).
+
+    TWO-SIDED ON PURPOSE, and the second side is the whole reason this is not a one-line "is it empty" test. A
+    generic "a non-conforming body is an error" rule would refuse LEGITIMATE EMPTY COMPLETIONS: MEASURED on this
+    same rung, a 16-token budget was consumed by `reasoning_content` and the completion came back `content: ""`
+    with `finish_reason: length` - that is a MEASUREMENT (TRUNCATED) and retrying it at double budget is the
+    correct act. So the test is not "is the body empty", it is "did the body carry a completion at all":
+      * a non-empty `choices` list, or an anthropic `type: message`, is the wire ANSWERING -> None;
+      * a provider envelope, or any other 2xx object that carries neither, is the wire REFUSING while claiming
+        200 -> a fault class;
+      * a body that is not a JSON object at all is also a fault: both wires answer JSON, so what returns HTML
+        or prose under 2xx is a proxy or gateway page, never a completion.
+    Empty is NOT a fault here on its own: `classify(200, "")` still reads OK, because the callers that pass no
+    body are reading a status line and nothing else; a caller that DID receive a body passes it (BUG-1551's
+    second half is that `call()` and the sitting door passed `""` while holding the body - a signal nobody read).
+
+    A STREAMING wire must be assembled into its message by its own reader first: an SSE frame stream is not a
+    JSON body, so teaching this door the anthropic wire (BUG-1222) must assemble, not extrapolate.
+
+    Args:
+        body: the raw response text.
+
+    Returns:
+        A class name from this module's vocabulary, or None when the body carries a completion.
+    """
+    text = (body or "").strip()
+    payload = response_object(text)
+    if payload is not None and answered(payload):
+        return None
+    lowered = text.lower()
+    for token, cls in ENVELOPE_FAULT_TOKENS:
+        if token in lowered:
+            return cls
+    if payload is not None or text:
+        return CLASS_ERROR
+    return None
+
+
 def classify(http: int | None, body: str) -> str:
     """Name the HTTP class that actually came back. A breaker is a CLASS, never a sentence."""
     lowered = (body or "").lower()
@@ -173,8 +306,10 @@ def classify(http: int | None, body: str) -> str:
         return CLASS_AUTH
     if HTTP_SERVER_ERROR_FLOOR <= http < HTTP_SERVER_ERROR_CEIL:
         return CLASS_SERVER_ERROR      # the provider broke for a moment: says nothing about the route
-    if 200 <= http < 300:
-        return CLASS_OK
+    if HTTP_OK_FLOOR <= http < HTTP_OK_CEIL:
+        # BUG-1551: the status line is not the answer. A 2xx whose BODY is a provider error envelope is the
+        # body's class, so a wrong PATH can never be scored as a model that produced nothing.
+        return response_fault(body) or CLASS_OK
     return CLASS_UNKNOWN
 
 
@@ -227,8 +362,8 @@ def call(base_url: str, key: str, model: str, timeout_s: int, max_tokens: int,
     started = time.time()
     try:
         with urllib.request.urlopen(request, timeout=timeout_s) as response:
-            payload = json.loads(response.read().decode())
-            http, detail = response.status, ""
+            raw = response.read().decode()
+            http = response.status
     except urllib.error.HTTPError as exc:
         detail = exc.read().decode()[:300]
         return {"http": exc.code, "wall_s": round(time.time() - started, 2), "tool_call": None,
@@ -238,6 +373,14 @@ def call(base_url: str, key: str, model: str, timeout_s: int, max_tokens: int,
         return {"http": None, "wall_s": round(time.time() - started, 2), "tool_call": None,
                 "class": classify(None, note), "detail": note}
     wall = round(time.time() - started, 2)
+    # BUG-1551: THE BODY IS THE EVIDENCE. This line used to parse the body and then classify the empty string,
+    # so the ONE function that owns the class vocabulary was handed nothing to read on the only branch that
+    # matters. A 2xx carrying `{"code":500,"msg":"404 NOT_FOUND","success":false}` reached `state_of`, which
+    # called a wrong PATH a model that produced no tool call.
+    fault = response_fault(raw)
+    if fault:
+        return {"http": http, "wall_s": wall, "tool_call": None, "class": fault, "detail": raw[:300]}
+    payload = response_object(raw) or {}
     choice = (payload.get("choices") or [{}])[0]
     calls = (choice.get("message") or {}).get("tool_calls") or []
     name = ((calls[0].get("function") or {}).get("name") if calls else None) or None
@@ -348,9 +491,11 @@ def do_probe(record: bool) -> int:
 def selftest() -> int:
     """Offline known-answer controls. Every control names the mistake it would catch."""
     failures = 0
+    total = 0
 
     def control(name: str, got: Any, want: Any, why: str) -> None:
-        nonlocal failures
+        nonlocal failures, total
+        total += 1
         if got == want:
             print(f"  ok   {name}")
         else:
@@ -411,7 +556,44 @@ def selftest() -> int:
         empty_ua_refused = True
     control("an EMPTY User-Agent is refused", empty_ua_refused, True,
             "a blank UA is the exact defect this control exists for: refusing beats sending nothing")
-    total = 23
+    # ── BUG-1551: a 2xx is NOT the answer, the BODY is - and the control is TWO-SIDED on purpose ──
+    # The first body is the MEASURED one, verbatim, from the path one segment short of Z.ai's real endpoint.
+    control("a 2xx carrying an error envelope is NOT OK",
+            classify(200, '{"code":500,"msg":"404 NOT_FOUND","success":false}'), CLASS_ERROR,
+            "MEASURED 2026-11-16: this exact body came back 200 from a URL that does not exist, so a "
+            "status-line reader scored a WRONG PATH as a model that produced nothing (D-3273)")
+    control("a 2xx carrying a wallet envelope keeps its class",
+            classify(200, '{"code":1113,"msg":"Insufficient balance or no resource package","success":false}'),
+            CLASS_NO_CREDIT, "a wallet fault must stay a wallet fault whether it arrives as 429 or as 200")
+    control("a 2xx carrying an auth envelope keeps its class",
+            classify(200, '{"success":false,"msg":"Unauthorized: invalid api key"}'), CLASS_AUTH,
+            "an auth fault inside a 200 must never read as a model failure")
+    control("a 2xx carrying an account-scoped envelope is NOT_ENABLED",
+            classify(200, '{"success":false,"msg":"Function abc: Not found for account xyz"}'), CLASS_NOT_ENABLED,
+            "the catalogue fault must survive the envelope path with its own name")
+    control("a 2xx carrying the anthropic error type is a fault",
+            classify(200, '{"type":"error","error":{"type":"not_found_error","message":"no such path"}}'),
+            CLASS_ERROR, "the anthropic wire names its own fault shape; it must not need a second reader")
+    control("a bare `detail` object under 2xx is a fault",
+            classify(200, '{"detail":"Not Found"}'), CLASS_ERROR,
+            "the FastAPI shape carries NO envelope key at all: an envelope-key test alone would score it as an "
+            "empty answer, which is the same defect in a different costume")
+    control("a non-JSON 2xx body is a fault", classify(200, "<html>502 Bad Gateway</html>"), CLASS_ERROR,
+            "both wires answer JSON, so HTML under 2xx is a proxy page, never a completion")
+    control("an EMPTY completion under 2xx is a MEASUREMENT, not a fault",
+            classify(200, '{"choices":[{"message":{"content":""},"finish_reason":"length"}]}'), CLASS_OK,
+            "MEASURED on this same rung: a 16-token budget was spent on reasoning_content and content came back "
+            "empty - retrying that at double budget is CORRECT, so calling it a fault would lose a real reading")
+    control("a real completion under 2xx is OK",
+            classify(200, '{"choices":[{"message":{"content":"Vienna"}}]}'), CLASS_OK,
+            "the happy path must still be the happy path")
+    control("an anthropic message under 2xx is OK",
+            classify(200, '{"type":"message","content":[{"type":"text","text":"Vienna"}]}'), CLASS_OK,
+            "MEASURED 2026-11-16: this is the body the path that EXISTS returns, so the wire must read as answered")
+    control("a 2xx with no body is still OK", classify(200, ""), CLASS_OK,
+            "a caller that received no body is reading a status line; emptiness alone is not a fault claim")
+    control("a body-carried fault is NOT retryable", CLASS_ERROR in RETRYABLE_CLASSES, False,
+            "retrying a wrong path spends a free tier's cap to learn nothing (BUG-1551)")
     print(f"cloud_route_health selftest: {total - failures}/{total} controls")
     return 0 if failures == 0 else 1
 

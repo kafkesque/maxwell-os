@@ -877,6 +877,12 @@ families:
     #: ladder line (it spends quota); the ladder runs its 30 offline known-answer controls, because a control
     #: nothing runs is a comment (BUG-492).
     - scripts/run_free_tier_superiority.py
+    #: BUG-1551 (2026-11-16): the ONE HOME of the HTTP CLASS VOCABULARY belongs beside the door that consumes it,
+    #: for the reason the registry's own preamble gives: it was invoked by NOTHING (zero occurrences in the ladder),
+    #: so its 23 controls had never fired anywhere and the one that would have caught BUG-1551 was among them. Its
+    #: subject is the same route decision one level down - not "may this rung carry work" but "did the answer this
+    #: rung gave actually arrive", which every free-tier rail above reads through this function.
+    - scripts/cloud_route_health.py
     - scripts/delegate_journal.py
     - scripts/engine_residency_preflight.py
     - scripts/drift_gate.py
@@ -912,6 +918,12 @@ families:
     - scripts/lib/fixture.py
     - scripts/lib/write_guard.py
     - scripts/lint_gate.py
+    #: BUG-1548/BUG-1552 (2026-11-16): the INERT-SUPPRESSION rail belongs in F13 beside lint_gate.py, and its
+    #: absence was a RED rail landed by the very act that created it - the guards were declared and the family was
+    #: forgotten, so `check_rail_families` read "(i) scripts/check_noqa_directives.py is a ladder rail with NO
+    #: family". Its subject is the lint gate's OWN suppression grammar (a directive the linter rejects suppresses
+    #: nothing), which is F13's sentence: the rail system itself.
+    - scripts/check_noqa_directives.py
     - scripts/run_ladder.py
     - scripts/validate_depth_domain_contract.py
 commit_boundary:

@@ -41387,3 +41387,59 @@ decisions:
     \ cap it never read\n  quota cells read from config/escalation_policy.yaml#free_cloud_ladder: F0 {rpm 30, rpd 1000, tpm 8000, tpd 200000},\n  F1 ABSENT, F2 ABSENT, F3 ABSENT.\n\nSCOPE (D-3273): one\
     \ fixture, one day, one host, invented material only. This measures score and per-item seconds on\n`substep_plan`; it does not claim a quality ordering on book-derived work, on any material a free rung\
     \ may not see, or on the\ntwo rungs that cannot be sat at all.\n"
+- id: D-3536
+  date: '2026-11-16'
+  state: ACTIVE
+  category: AN INSTRUMENT THAT EMITS A SIGNAL NOTHING READS IS AN INSTRUMENT THAT LIES - THE CLASS OF AN ANSWER IS ITS BODY AND NOT ITS STATUS LINE, AND EVERY EMITTED SIGNAL MUST NAME ITS READER
+  title: 'Three measured instances in one session (ruff warning line, HTTP 200 carrying a 404 body, an exit code shared between stale and judgement-owed) reduce to one law: a transport protocol declares,
+    only a body measures - and the remedy that fixed one of them was inert until the body it already held was handed to the classifier'
+  decision: "TAKEN 2026-11-16, on the third instance of the same shape in one session. \"The tool emitted a signal nobody read\" is not three\nbugs; it is one defect with three costumes, and the register\
+    \ now has a home for the class instead of a fourth sibling entry.\n\nTHE THREE MEASURED INSTANCES, each in this tree, each the same sentence:\n (1) BUG-1548 - ruff PRINTS `warning: Invalid # noqa directive\
+    \ on <path>:<line>` and exits 0. Two tracked lines carried\n     `# noqa: E402  <prose>`; ruff reported E402 on those same lines the whole time. A directive the linter REJECTS\n     suppresses NOTHING,\
+    \ so the finding it was written to hide was live under a comment every reader treated as a guard.\n     The message existed. Nothing read it.\n (2) BUG-1551 - a provider answers `HTTP 200 {\"code\"\
+    :500,\"msg\":\"404 NOT_FOUND\",\"success\":false}` for a path ONE SEGMENT\n     short of the real one. scripts/cloud_route_health.py#classify read the STATUS LINE, so a DEAD URL classified as a LIVE\n\
+    \     route; and scripts/run_free_tier_superiority.py#cloud_call read the body and then handed the classifier the EMPTY\n     STRING it had replaced with it. Two faults, one shape: the evidence was\
+    \ in hand and never reached the reader. The\n     direction of that error is the worst available - it does not lose a reading, it MANUFACTURES one against a model\n     (D-3273) - and it would have\
+    \ refused a rung \"for being worse\" on a rung that was never reached.\n (3) BUG-1547 - one exit code shared between \"stale\" and \"a human judgement is owed\", so a caller could not tell a\n     re-measurement\
+    \ from a decision, and neither could a reader of the log.\n\nTHE LAW, in three obligations:\n (1) A PROTOCOL DECLARES, A BODY MEASURES. 2xx, exit 0, and a non-empty stdout are declarations by the transport.\
+    \ The\n     measurement is the body, the stream, or the row. Any reader that classifies by protocol has replaced a measurement\n     with a claim, and the claim is systematically optimistic, because\
+    \ a broken intermediary is exactly the thing that\n     answers 200 with a page it wrote itself.\n (2) CLASSIFY TWO-SIDED, ALWAYS. The remedy must not become \"any unusual body is broken\": MEASURED\
+    \ on the same rung the\n     same day, a 16-token budget was consumed by `reasoning_content` and the completion came back `content: \"\"` with\n     `finish_reason: length` - that is a MEASUREMENT (retry\
+    \ at double budget, BUG-1114) and a blanket rule would lose it.\n     So the test is \"did the body carry a completion at all\" (`choices`, or the anthropic `type: message`), not \"is the\n     body\
+    \ odd\". Both sides carry a control, and the control names the mistake it catches.\n (3) EVERY EMITTED SIGNAL NAMES ITS READER, AND THE READER IS ON THE LADDER. A control nothing runs is a comment\n\
+    \     (BUG-492); a warning nobody parses is a mood. MEASURED in the same act: scripts/cloud_route_health.py - the ONE home\n     of the HTTP class vocabulary every free-tier rail above speaks - had\
+    \ ZERO occurrences in the ladder, so its 23\n     controls had never fired anywhere, and the control that would have caught BUG-1551 was one of them (BUG-1553); and\n     the bug's own new rail had\
+    \ its guards declared and its FAMILY forgotten, so the act that fixed it landed a RED\n     partition (BUG-1552). A fix whose control does not fire is a fix that will be undone by the first refactor.\n\
+    \nTHE CONSEQUENCE FOR RETRY AND REFUSAL, stated because it is the part a later reader will re-litigate: a body-carried fault\nis a VERDICT, not a transient. `404 NOT_FOUND` for a URL that does not exist\
+    \ is a fault of the CALLER, and retrying it\nspends a free tier's cap (F1: 40 rpm against 1,000 credits a MONTH) to learn nothing. So CLASS_ERROR is deliberately absent\nfrom RETRYABLE_CLASSES, and\
+    \ a fault costs at most one lost reading instead of a spent budget.\n\nWHAT THIS DOES NOT CLAIM: it does not say every protocol reader is wrong - a status line is a real measurement of what the\nedge\
+    \ decided, and it is what a breaker should read. It says the status line is not the ANSWER, and that a reader with the\nbody in hand has no excuse for classifying without it.\n"
+  bugs:
+  - BUG-1551
+  - BUG-1552
+  - BUG-1553
+  - BUG-1548
+  files:
+  - scripts/cloud_route_health.py
+  - scripts/run_free_tier_superiority.py
+  - config/rail_registry.yaml
+  - justfile
+  related:
+  - D-3273
+  - D-3434
+  - D-2962
+  - D-3535
+  supersedes: []
+  does_not_supersede:
+  - D-3533
+  - D-3534
+  evidence: "MEASURED 2026-11-16, LIVE, two calls one path apart (temp/probe_1551.py, read-only, nothing written):\n\n  POST https://api.z.ai/api/anthropic/messages       (does not exist)\n    http=200\
+    \  class=ERROR  response_fault=ERROR\n    body='{\"code\":500,\"msg\":\"404 NOT_FOUND\",\"success\":false}'\n  POST https://api.z.ai/api/anthropic/v1/messages    (the route the child uses)\n    http=200\
+    \  class=OK     response_fault=None\n    body='{\"id\":\"msg_20261117060200aee7f75755fe4a96\",\"type\":\"message\",\"role\":\"assistant\",\"model\":\"glm-4.7-flash\",\n           \"content\":[{\"type\"\
+    :\"text\",\"text\":\"OK\"}],\"stop_reason\":\"end_turn\",...}'\n  probe_1551: 2/2 live control(s) hold\n\nBEFORE the fix both paths read `200 -> OK`, because classify never saw a body: the door passed\
+    \ `\"\"`. The second body is why\nobligation (2) is not optional in the other direction either - a rule that demanded `choices` would have called a REAL\nanthropic completion a fault.\n\nOFFLINE CONTROLS,\
+    \ both homes, both firing:\n  cloud_route_health selftest: 35/35 controls   (was 23/23, and ran NOWHERE - now a ladder line)\n  free-tier sitting door: 34/34 known-answer control(s) fire   (was 30/30)\n\
+    \nTHE PARTITION, after the two registrations:\n  rail families: 165 ladder subject(s), 13 famil(ies), 165 declared member(s)\n  ok   the families section is a PARTITION and a CENSUS\nand the state before\
+    \ them was RED in HEAD: \"(i) scripts/check_noqa_directives.py is a ladder rail with NO family\",\ni.e. the previous act landed a fault partition while reporting itself green on its own rails.\n\nSCOPE\
+    \ (D-3273): one provider, one day, one path pair, invented request body. This measures the CLASSIFIER on two bodies it\nactually received; it does not claim the vocabulary now covers every envelope\
+    \ any provider can emit.\n"

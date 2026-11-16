@@ -73,7 +73,13 @@ from scripts.check_free_tier_superiority import (  # noqa: E402
     median_secs,
     score,
 )
-from scripts.cloud_route_health import classify, headers_for  # noqa: E402
+from scripts.cloud_route_health import (  # noqa: E402
+    CLASS_ERROR,
+    CLASS_OK,
+    classify,
+    headers_for,
+    response_fault,
+)
 from scripts.vault_sync import carrier_for, fingerprint, is_placeholder, read_zshrc  # noqa: E402
 
 WRITER = "scripts/run_free_tier_superiority.py"
@@ -300,8 +306,8 @@ def cloud_call(*, base_url: str, key: str, model: str, system: str, user: str, m
     started = time.time()
     try:
         with urllib.request.urlopen(request, timeout=timeout_s) as response:
-            payload = json.loads(response.read().decode())
-            http, transport = response.status, ""
+            raw = response.read().decode()
+            http = response.status
     except urllib.error.HTTPError as exc:
         detail = exc.read().decode()[:300]
         return {"http": exc.code, "class": classify(exc.code, detail), "text": "", "finish_reason": None,
@@ -312,10 +318,19 @@ def cloud_call(*, base_url: str, key: str, model: str, system: str, user: str, m
         return {"http": None, "class": classify(None, note), "text": "", "finish_reason": None,
                 "completion_tokens": None, "prompt_tokens": None, "secs": round(time.time() - started, 2),
                 "detail": note}
+    # BUG-1551: THE BODY, not the status line. This line used to classify the EMPTY STRING it had just replaced
+    # with a parsed body, so a 2xx carrying `{"code":500,"msg":"404 NOT_FOUND","success":false}` was recorded as a
+    # MEASURED item, graded FAIL, and read as a model that answered wrongly - a WRONG PATH scored against a model.
+    fault = response_fault(raw)
+    if fault:
+        return {"http": http, "class": fault, "text": "", "finish_reason": None,
+                "completion_tokens": None, "prompt_tokens": None, "secs": round(time.time() - started, 2),
+                "detail": raw[:300]}
+    payload = json.loads(raw) if raw.strip() else {}
     choice = (payload.get("choices") or [{}])[0]
     message = choice.get("message") or {}
     usage = payload.get("usage") or {}
-    return {"http": http, "class": classify(http, transport), "text": str(message.get("content") or ""),
+    return {"http": http, "class": classify(http, raw), "text": str(message.get("content") or ""),
             "finish_reason": choice.get("finish_reason"),
             "completion_tokens": usage.get("completion_tokens"),
             "prompt_tokens": usage.get("prompt_tokens"),
@@ -729,6 +744,22 @@ def selftest() -> int:
     expect("a throttle names its class on the row", na_rows[0].get("na_reason"), "CONTENDED")
     expect("a throttled item is EXCLUDED from the cell (so a shrunk ruler cannot be read as a worse model)",
            len(cell_rows(na_rows, "s", "m")), 0)
+
+    # ── BUG-1551: the door now hands the classifier the BODY it received, and a body-carried fault is `na` ──
+    expect("a 2xx carrying a provider error envelope is a FAULT, not an answer (BUG-1551)",
+           classify(200, '{"code":500,"msg":"404 NOT_FOUND","success":false}'), CLASS_ERROR)
+    expect("and an EMPTY completion at 2xx is still a MEASUREMENT - the OTHER side of that control",
+           classify(200, '{"choices":[{"message":{"content":""},"finish_reason":"length"}]}'), CLASS_OK)
+
+    def envelope(*, model: str, system: str, user: str, max_tokens: int, timeout_s: int) -> dict[str, Any]:
+        """The measured 200-carried fault, as the door would return it (BUG-1551)."""
+        return {"text": "", "finish_reason": None, "completion_tokens": None, "prompt_tokens": None,
+                "class": CLASS_ERROR, "secs": 0.2, "detail": '{"code":500,"msg":"404 NOT_FOUND"}'}
+
+    env_rows = sit_cell([item], "m", envelope, suite="s", min_interval_s=0.0, timeout_s=5, extra={})
+    expect("a body-carried fault is recorded na, never scored against the model", env_rows[0].get("na"), True)
+    expect("and it is EXCLUDED from the cell, so a wrong PATH cannot shrink a rung's score",
+           len(cell_rows(env_rows, "s", "m")), 0)
 
     def truncated_once(*, model: str, system: str, user: str, max_tokens: int, timeout_s: int) -> dict[str, Any]:
         if max_tokens <= 16:

@@ -13,11 +13,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1631 decisions (census stamp 85a263a1ce42aba6, 2026-11-16) · 1393 bugs (366 open / 1025 closed / 2 held; highest OPEN = BUG-1551) · 130 open tasks (MUST 42 / SHOULD 82 / WORTH 6; OWNER-moved 1, pipeline-moved 129; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1632 decisions (census stamp 5e4c64acf544a654, 2026-11-16) · 1395 bugs (365 open / 1028 closed / 2 held; highest OPEN = BUG-1549) · 130 open tasks (MUST 42 / SHOULD 82 / WORTH 6; OWNER-moved 1, pipeline-moved 129; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1631 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 893 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1631, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1632 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 894 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1632, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 366 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 102 · 🟨 MED 197 · 🟩 LOW 52 · UNLABELLED 0 (BUG-757) of 366 open.
+> Open BUGS by severity (population = the census's 365 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 102 · 🟨 MED 196 · 🟩 LOW 52 · UNLABELLED 0 (BUG-757) of 365 open.
 >
 > **OWNER LANE (1) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -15414,3 +15414,49 @@ spend a cap it never read"*. Those are the two rungs carrying the largest free w
 **unprovable by construction while reading as live routes with working keys.** A panel can only be built from rungs that
 can be sat; today that is one rung and three models. Declaring those quota cells — or retiring the rungs — is the
 precondition, and it is left to an owner word rather than guessed from a provider page this sitting never read.
+## D-3536 — AN INSTRUMENT THAT EMITS A SIGNAL NOTHING READS IS AN INSTRUMENT THAT LIES (minted 2026-11-16)
+
+The third instance in one session forced the class into the register as a class rather than as another sibling entry.
+
+| # | instance | what the tool emitted | who read it |
+|---|---|---|---|
+| 1 | BUG-1548 | ruff `warning: Invalid # noqa directive on <path>:<line>`, exit 0 | **nobody** — E402 was live under the "suppression" the whole time |
+| 2 | BUG-1551 | `HTTP 200 {"code":500,"msg":"404 NOT_FOUND","success":false}` | **the wrong half** — `classify` read the status line; the door read the body and passed `""` |
+| 3 | BUG-1547 | one exit code for "stale" **and** "a human judgement is owed" | **nobody** — a caller could not tell them apart |
+
+Three costumes, one sentence: **a protocol declares, a body measures.**
+
+**The live two-sided control, one path apart** (read-only, invented body):
+
+```
+POST https://api.z.ai/api/anthropic/messages      -> 200  class=ERROR   {"code":500,"msg":"404 NOT_FOUND","success":false}
+POST https://api.z.ai/api/anthropic/v1/messages   -> 200  class=OK      {"type":"message","content":[{"type":"text","text":"OK"}],...}
+probe_1551: 2/2 live control(s) hold
+```
+
+Before the fix **both** read `200 → OK`. The direction of that error is why it was worth its own act: it does not lose a
+reading, it *manufactures* one against a model — a wrong path scored as a model that answered wrongly, and a rung refused
+"for being worse" on a rung that was never reached.
+
+**Why the remedy is two-sided.** The same rung, the same day: a 16-token budget was spent on `reasoning_content` and the
+completion came back `content: ""` with `finish_reason: length`. That is a **measurement** — retrying at double budget
+(BUG-1114) is the correct act — so a blanket "odd body ⇒ broken" rule would have lost a real reading. The test is therefore
+*"did the body carry a completion at all"* (`choices`, or the anthropic `type: message`), and the second live body above is
+exactly what a `choices`-only rule would have mis-called.
+
+**The part that made the fix real.** A fix whose control does not fire is a fix the next refactor undoes:
+
+- `scripts/cloud_route_health.py` — the ONE home of the HTTP class vocabulary — had **zero occurrences in the ladder**, so
+  its 23 controls had never fired anywhere. The control that would have caught BUG-1551 was among them (BUG-1553). Now a
+  ladder line; `35/35 controls`.
+- the previous act's own rail had its guards declared and its **family** forgotten, so HEAD was genuinely **RED**:
+  `(i) scripts/check_noqa_directives.py is a ladder rail with NO family` (BUG-1552). Partition now `165 subjects / 165
+  members`.
+
+**Retry is part of the classification.** A body-carried fault is a **verdict**, not a transient: `404 NOT_FOUND` for a URL
+that does not exist is a fault of the caller, and retrying it spends a free tier's cap (F1: 40 rpm against 1,000 credits a
+**month**) to learn nothing. `CLASS_ERROR` is deliberately absent from `RETRYABLE_CLASSES`.
+
+**Not claimed:** that a status line is worthless — it is a real measurement of what the edge decided, and it is what a
+breaker should read. What is claimed is that the status line is not the **answer**, and a reader holding the body has no
+excuse for classifying without it.

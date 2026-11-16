@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1631 decisions (census stamp 85a263a1ce42aba6, 2026-11-16) · 1393 bugs (366 open / 1025 closed / 2 held; highest OPEN = BUG-1551) · 130 open tasks (MUST 42 / SHOULD 82 / WORTH 6; OWNER-moved 1, pipeline-moved 129; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1632 decisions (census stamp 5e4c64acf544a654, 2026-11-16) · 1395 bugs (365 open / 1028 closed / 2 held; highest OPEN = BUG-1549) · 130 open tasks (MUST 42 / SHOULD 82 / WORTH 6; OWNER-moved 1, pipeline-moved 129; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1631 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 893 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1631, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1632 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 894 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1632, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 366 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 102 · 🟨 MED 197 · 🟩 LOW 52 · UNLABELLED 0 (BUG-757) of 366 open.
+> Open BUGS by severity (population = the census's 365 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 102 · 🟨 MED 196 · 🟩 LOW 52 · UNLABELLED 0 (BUG-757) of 365 open.
 >
 > **OWNER LANE (1) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -48665,7 +48665,7 @@ is not invented below; it is copied from the file that serves every query.
 inside the act that finds it — and the measured cost of NOT doing so is on record: BUG-1548 itself was found after
 its own act had closed and cost a whole extra commit cycle. Nothing is repaired here beyond the instance the reviewer
 named, and no ceiling moved.
-## BUG-1550 (MED, FIXED 2026-11-16) — TWO OF THE THREE FREE RUNGS DECLARE NO QUOTA AT ALL, AND THE ONLY INSTRUMENT THAT COULD PROVE THEM REFUSES TO RUN WITHOUT ONE — SO THEY WERE UNPROVABLE BY CONSTRUCTION WHILE READING AS LIVE ROUTES WITH A WORKING KEY — TWO OF THE THREE FREE RUNGS DECLARE NO QUOTA AT ALL, AND THE ONLY INSTRUMENT THAT COULD PROVE THEM REFUSES TO RUN WITHOUT ONE — SO THEY ARE UNPROVABLE BY CONSTRUCTION WHILE READING AS LIVE ROUTES WITH A WORKING KEY
+## BUG-1550 (MED, FIXED 2026-11-16) — TWO OF THE THREE FREE RUNGS DECLARE NO QUOTA AT ALL, AND THE ONLY INSTRUMENT THAT COULD PROVE THEM REFUSES TO RUN WITHOUT ONE — SO THEY WERE UNPROVABLE BY CONSTRUCTION WHILE READING AS LIVE ROUTES WITH A WORKING KEY
 
 **MEASURED 2026-11-16, in one shell line, while trying to sit the most capable free model the tree declares.**
 
@@ -48784,7 +48784,7 @@ today - `deepseek-ai/deepseek-v4.1-flash` and `z-ai/glm-5.3-flash` - are not yet
 1,000-credit month, and neither was spent in this act. (3) BUG-1551 was filed from the same probe: this provider answers
 HTTP 200 with a `404 NOT_FOUND` body, so the door's status-line classifier can score a wrong PATH as model incompetence.
 
-## BUG-1551 (MED, OPEN 2026-11-16) — A PROVIDER ANSWERS `HTTP 200` WITH A `404 NOT_FOUND` IN THE BODY, SO EVERY INSTRUMENT THAT CLASSIFIES BY STATUS LINE RECORDS A DEAD ROUTE AS A LIVE ONE
+## BUG-1551 (MED, FIXED 2026-11-16) — A PROVIDER ANSWERS `HTTP 200` WITH A `404 NOT_FOUND` IN THE BODY, SO EVERY INSTRUMENT THAT CLASSIFIES BY STATUS LINE RECORDS A DEAD ROUTE AS A LIVE ONE
 
 **MEASURED 2026-11-16, two calls, one path apart.** Probing the Z.ai rung while declaring its missing quota (BUG-1550):
 
@@ -48820,3 +48820,127 @@ path typo.
 
 **THE CLASS.** Third instance this session of "the tool emitted a signal nobody read": ruff'S `warning:` line (BUG-1548),
 an exit code shared between "stale" and "human judgement owed" (BUG-1547), and now an error travelling inside a success.
+
+**RESOLUTION 2026-11-16 — the body is the evidence, and the body was ALREADY IN HAND.**
+
+Measured live, two calls one path apart, read-only (`temp/probe_1551.py`, invented request body, nothing written):
+
+    POST https://api.z.ai/api/anthropic/messages       (one segment short: does not exist)
+      http=200  class=ERROR  response_fault=ERROR
+      body='{"code":500,"msg":"404 NOT_FOUND","success":false}'
+    POST https://api.z.ai/api/anthropic/v1/messages    (the route the child actually uses)
+      http=200  class=OK     response_fault=None
+      body='{"id":"msg_20261117060200aee7f75755fe4a96","type":"message","role":"assistant","model":"glm-4.7-flash",
+             "content":[{"type":"text","text":"OK"}],"stop_reason":"end_turn",...}'
+    probe_1551: 2/2 live control(s) hold
+
+THE DEFECT WAS TWO HALVES, and the second is why this took its own act: `classify` read the status line, AND
+`run_free_tier_superiority.py#cloud_call` parsed the body and then handed the classifier the EMPTY STRING it had just
+replaced with it. A fix to (a) alone would have been INERT on the only branch that matters - a signal nobody read, inside
+the remedy for a signal nobody read.
+
+WHAT WAS BUILT, all in the ONE class home (C21), no second vocabulary:
+  1. `response_object` / `answered` / `is_envelope` / `response_fault` - pure functions over the BODY. `answered` is the
+     positive test and it is what keeps the remedy two-sided: a non-empty `choices` list is the OpenAI wire answering, and
+     `type: message` with `content` is the anthropic wire answering (MEASURED above - a `choices`-only rule would have
+     called that REAL completion a fault).
+  2. `classify`'s 2xx branch now returns `response_fault(body) or CLASS_OK`. Everything above 2xx is byte-unchanged.
+  3. `ENVELOPE_FAULT_TOKENS` - the providers' OWN words mapped to the classes that already existed (`insufficient
+     balance` -> NO_CREDIT, `overloaded` -> CONTENDED, `unauthorized` -> AUTH, `not found for account` -> NOT_ENABLED),
+     so a wallet fault stays a wallet fault whether it arrives as 429 or as 200. `404 NOT_FOUND` for a URL that does not
+     exist maps to the new `CLASS_ERROR`, because it is a fault of the CALLER and no declared class covered it.
+  4. `CLASS_ERROR` is deliberately ABSENT from `RETRYABLE_CLASSES`: retrying a wrong path spends a free tier's cap to learn
+     nothing (F1: 40 rpm against 1,000 credits a MONTH). A non-retryable fault costs one lost reading; a retried one costs
+     quota and can still be read as the model's failure.
+  5. `call()` (the probe) and `cloud_call()` (the sitting door) now pass the body they received. A fault returns
+     `text: ""` + its class, so `sit_cell` records the row `na` and EXCLUDES it from both numerator and denominator.
+
+CONTROLS, both sides, both firing:
+    cloud_route_health selftest: 35/35 controls              (12 new: the measured envelope, the wallet/auth/account
+                                                              envelopes, the anthropic `type: error`, a bare
+                                                              `{"detail":"Not Found"}`, a non-JSON 2xx body, an EMPTY
+                                                              completion that must stay OK, a real completion, the
+                                                              anthropic message, an empty body, non-retryability)
+    free-tier sitting door: 34/34 controls                   (4 new: the fault classifies as a fault; the empty
+                                                              completion is still a measurement; a body-carried fault
+                                                              is recorded `na`; and it is excluded from the cell)
+
+THE ROUTE TAKEN THROUGH THE REVIEWER: two diff-scoped R5 verdicts, APPROVE both
+(`cloud_route_health.py` sha256_16 9f9b541bf2ae6063, `run_free_tier_superiority.py` c1f127fabe12c4c8), no acknowledgement
+block, no re-draw needed.
+
+WHAT THIS DOES NOT COVER: a STREAMING wire. An SSE frame stream is not a JSON body, so teaching this door the anthropic
+wire (BUG-1222) must ASSEMBLE the message before classifying it - the same mistake in a third costume is available there
+and is named rather than left to be discovered.
+
+## BUG-1552 (MED, FIXED 2026-11-16) — THE ACT THAT CREATED THE `check_noqa_directives` RAIL DECLARED ITS GUARDS AND FORGOT ITS FAMILY, SO HEAD WAS RED ON `check_rail_families` WHILE THE COMMIT READ GREEN ON ITS OWN NINE RAILS
+
+**FOUND AND FIXED IN THE SAME ACT (the act that fixes BUG-1551), by reading the partition before adding to it.**
+
+    $ python3 scripts/check_rail_families.py
+    FAIL rail families: 1 fault(s) - the partition does not cover the ladder exactly:
+      - (i) scripts/check_noqa_directives.py is a ladder rail with NO family - the invariant it guards has no owner
+
+`747d5ca3` (BUG-1548) added two `fatal` guards and two ladder lines for the new rail and did NOT add it to
+`config/rail_registry.yaml#families`. The rail therefore guarded an invariant with no owner: the partition's class (i),
+which is BUG-492's class one level up. The act's own nine commit-boundary rails were green - the commit boundary is not
+where the partition is read - so the fault landed with a green receipt and its own narrative claiming the class was fixed.
+
+**WHY IT IS NOT COSMETIC.** `check_rail_families` exists because "an entire family of rails could vanish and every
+surviving rail would still answer `owned`". A member in NO family is the same defect at the grain the registry cannot see,
+and it was introduced by the rail written specifically to answer "the tool emitted a signal nobody read" - the previous
+instance of the very class this session's D-3536 records.
+
+**RESOLUTION.** `scripts/check_noqa_directives.py` is declared in **F13** (THE RAIL SYSTEM ITSELF - the suite, the lint
+gate, the write guard, the shared fixtures, the ladder), which is where its subject lives: it guards the LINT GATE'S own
+suppression grammar. Verified by the partition itself:
+
+    rail families: 165 ladder subject(s), 13 famil(ies), 165 declared member(s)
+    ok   the families section is a PARTITION and a CENSUS
+
+The standing lesson, codified in D-3536 obligation (3): a new rail is FOUR declarations - the script, its ladder lines, its
+guards, and its FAMILY - and an act that ships three of them reads green on every rail except the one nobody ran.
+
+## BUG-1553 (MED, FIXED 2026-11-16) — THE ONE HOME OF THE HTTP CLASS VOCABULARY WAS INVOKED BY NOTHING: ZERO LADDER OCCURRENCES, SO ITS 23 CONTROLS HAD NEVER FIRED ANYWHERE, AND ITS OWN CONTROL COUNT WAS A HARDCODED 23 THAT WOULD HAVE LIED ON THE FIRST EDIT
+
+**FOUND AND FIXED IN THE SAME ACT (BUG-1551's fix), while asking where the new controls would FIRE.**
+
+    $ grep -c cloud_route_health justfile
+    0
+
+`scripts/cloud_route_health.py` owns `classify`, `state_of`, `headers_for` and `RETRYABLE_CLASSES` - the vocabulary every
+free-tier rail above it speaks, including `check_free_tier_superiority.py` and the sitting door. It carried 23 offline
+known-answer controls and NOT ONE of them was run by the ladder, `just health`, or the commit boundary. It is invisible to
+`check_rail_registry.py` for a boring reason worth naming: that rail's subject glob is `check_*.py` / `verify_*.py`, so an
+instruction whose name does not start with `check_` is not a subject at all and its controls can rot unseen forever.
+
+**THE CONTROL THAT WOULD HAVE CAUGHT BUG-1551 WAS ONE OF THEM.** The remedy for a 2xx-carried error envelope now carries 12
+new controls, and it also had no reader until this act - so the fix would have shipped as 35 assertions nobody ran, which is
+the precise shape D-3536 obligation (3) refuses.
+
+**SECOND FINDING IN THE SAME FILE, same class one level down.** `selftest()` ended with `total = 23` as a LITERAL and printed
+`f"{total - failures}/{total}"`. The moment a control was added, that number would have printed a wrong denominator - a green
+line making a false claim about its own population (C12/C20: no magic number, and no count restated in code). Fixed by
+COUNTING: `control()` increments `total`, so the printed fraction is the population that actually ran. Without that, this act's
+12 additions would have printed `23/23` over 35 controls.
+
+**RESOLUTION.** Two declarations, both verified:
+  * `justfile` - `python3 scripts/cloud_route_health.py --selftest || exit 1`, beside the sitting door's line, for the same
+    reason that line carries: "a control nothing runs is a comment (BUG-492)". Its LIVE reading (`--probe`) stays off the
+    ladder deliberately - it spends a free tier's quota.
+  * `config/rail_registry.yaml#families.F9` - the route-decision family, beside `check_free_tier_superiority.py` and
+    `scripts/run_free_tier_superiority.py`, its two consumers. Subject = "did the answer this rung gave actually arrive".
+
+    $ python3 scripts/cloud_route_health.py --selftest
+    cloud_route_health selftest: 35/35 controls
+    $ python3 scripts/check_rail_registry.py
+    ok   no rail is unowned: ... no declared guard disagrees with the ladder ...
+    $ python3 scripts/check_rail_families.py
+    rail families: 165 ladder subject(s), 13 famil(ies), 165 declared member(s)
+
+NOT DONE HERE, and named rather than implied: `check_rail_registry.py`'s subject glob is still `check_*.py` /
+`verify_*.py`, so the NEXT instrument whose name does not start with `check_` can repeat this exactly. Widening the subject
+is a change to the registry's own schema and its own act (the registry's `schema.keys` is a closed set and its preamble
+argues the narrow glob on purpose: it audits `check_*` rails on disk). The remedy when it is taken is a declared list of
+`instrument:` entries in the registry, not a wider glob, because a glob over every `scripts/*.py` would enrol 200 files that
+are not rails.

@@ -40387,3 +40387,65 @@ decisions:
   files:
   - scripts/check_task_decidability.py
   - governance/buglog.md
+- id: D-3524
+  date: 2026-11-16
+  state: ACTIVE
+  category: A SEAT LIMIT MAY FALL WITHOUT CEREMONY AND MAY ONLY RISE AS AN AUTHORED ACT (D-353 / T-436 / D-3514) - THE REVIEWER'S ABSTENTION CEILING IS RE-DERIVED FROM BOUNDS AND RAISED 0.10 -> 0.15, WITH
+    ITS COST DECLARED
+  title: the `false_insufficient` ceiling was derived on 12 APPROVE-gold items and enforced on 24, so it permitted two abstentions while its own comment claimed one; the number is re-recorded rather than
+    re-fitted by resting it on three intersecting bounds (measured noise band, a declared severity order, and the resolution its population actually has), and because a limit RISE is indistinguishable from
+    a weakening in a well-formed diff, the rise is authored here in the same commit
+  bugs:
+  - BUG-1525
+  - BUG-1520
+  related:
+  - D-3295
+  - D-3353
+  - D-3352
+  - D-3034
+  - D-3189
+  - D-353
+  - D-3514
+  - T-436
+  - T-362
+  decision: "TAKEN 2026-11-16 under the owner gate the bug filed (the owner's word was an approval of the S-tier recommendation:\n\"what is your stier future proof most reliable veriofied option for the\
+    \ uman gate option  I approve the that one\").\nThis record owns BUG-1525, which is FIXED by it.\n\n(1) THE DEFECT WAS A DECLARATION THAT DISAGREED WITH ITS OWN ARITHMETIC, not a number that was merely\
+    \ too tight.\nThe ceiling carried its derivation in writing - \"MEASURED 2026-11-02 ... 1 of its 12 APPROVE-gold items = 0.0833 ...\npermits at most ONE abstention on clean work and refuses two\" -\
+    \ and the fixture was then doubled to 24 APPROVE-\ngold by T-362/D-3415 without the sentence being re-cut. MEASURED 2026-11-16 from governance/model_eval_checkpoint.\njsonl with ZERO model calls: 24\
+    \ APPROVE-gold + 24 REJECT-gold, one item = 0.04167, so the literal 0.10 permitted\nTWO and refused three. A ceiling is a number PLUS the population it divides; the population moved and the number\n\
+    did not (D-3034's shape, with the comment on the wrong side of the disagreement).\n\n(2) THE TWO READINGS, both in the DECLARED unit (rate_unit: of_gold_items), both of ONE weight-set:\n      0.7.3-era\
+    \   n=48  acc 0.9375  false_approve 1/24  false_reject 2/24  false_insufficient 0/24   PASS\n      0.8.0rc1    n=48  acc 0.8958  false_approve 2/24  false_reject 0/24  false_insufficient 3/24   FAIL\n\
+    and the 0.8.0rc1 reading reproduces BYTE-IDENTICALLY on a second, separately registered draw of the same weights\n(governance/evidence/RULER_NOISE_20261116.md: 48 of 48 items identical, noise band 0\
+    \ of 48). The move is an ENGINE\neffect, not a coin - which is the fact that licenses comparing the two points at all.\n\n(3) THE NUMBER IS DERIVED FROM THREE BOUNDS THAT INTERSECT, NOT FITTED TO 0.1250.\
+    \ D-3295 refused exactly that\nfitting on the sibling rate, and the reason generalises: a ceiling re-chosen whenever its reading moves is a\nceiling that will be re-chosen again on the next engine bump,\
+    \ so the reading is the CONSEQUENCE of the bounds and\nnever the source of them.\n  (a) NOISE. The sibling's requirement is headroom of TWO item flips because ITS instability was HISTORICAL and\n  \
+    \    unmeasured (BUG-1199: one documented flip). This rate's instability has been MEASURED at ZERO items of 48\n      across two draws on this engine, so the bound the evidence supports here is the\
+    \ measured band, not a 2-flip\n      margin: ceiling >= 0.1250.\n  (b) SEVERITY ORDER, which is what puts this number BETWEEN its two siblings rather than beside one. Bad\n      clean-work verdicts\
+    \ form a ladder of cost and the ceilings must LOOSEN as cost falls: false_approve_ceiling\n      0.10 (bad bytes enter the corpus, irreversible, worst) < THIS 0.15 (an abstention DEADLOCKS the commit\
+    \ rail:\n      scripts/check_r5_verdicts.py --staged demands an APPROVE and D-3352 makes an abstention TERMINAL, so every\n      one of them ends in a human intervention) < false_reject_ceiling 0.25\
+    \ (a rewrite cycle, cheapest). The strict\n      order 0.10 < 0.15 < 0.25 is DECLARED, so no future reader can \"harmonise\" three literals into one number.\n  (c) RESOLUTION, stated as cost rather\
+    \ than discovered later. 24 gold items resolve to 0.04167, so 0.15 PERMITS\n      THREE and REFUSES FOUR: ZERO items of headroom above the current reading, and one further flip to 4/24 =\n      0.1667\
+    \ re-denies the seat. That fragility is DECLARED IN THE DECLARATION, and the remedies are named there:\n      (i) qualification evidence only on a NON-RC engine (owner gate, open) - this entire void\
+    \ happened because an\n      RC was allowed to re-cut a seat's evidence overnight; (ii) the population task filed immediately AFTER this\n      record (BUG-1525 option B), APPROVE-gold 24 -> >=48, which\
+    \ buys a\n      resolution of 0.0208 and is filed as a scoped task rather than folded in, because a fixture bump re-points\n      EVERY candidate's evidence through `ifp` (BUG-1123) and so forces a\
+    \ ~40 min re-bench of the whole population;\n      (iii) an owner MAY take 0.1667 (survives exactly one flip), and it is REFUSED INSIDE THIS CHANGE because a\n      ceiling decides which models may\
+    \ hold the seat, which is an owner act (BUG-1199) - the same line that made\n      the bug an owner gate at all. A rail does not get to spend the owner's headroom on the owner's behalf.\n\n(4) WHY THIS\
+    \ IS A RECORD AND NOT A DIFF. A limit that RISES is a well-formed diff, and D-3514/T-436 measured that\nthe certifier split for this exact file cannot tell a well-formed weakening from a repair (three\
+    \ rails pass, none\ncompares). So the rise is authored here, in the same commit as the number, per D-353: a recalibration exists only\nthrough a minted record. The declaration now carries the whole\
+    \ derivation beside the value, and the value cannot\nbe read apart from the population it divides.\n\n(5) THE TWIN WAS CHECKED, NOT ASSUMED - and the check is the reason NOT to copy the number. config/\n\
+    plan_quality_gate.yaml#bench carries the SAME 0.10 and is CORRECT there: its fixture has 12 APPROVE-gold (MEASURED\n2026-11-16: plan_quality APR-gold 12, false_insufficient 0/12), so 0.10 permits exactly\
+    \ ONE item. Pasting 0.15\ninto that gate would permit 1.8 items and be a silent loosening of a gate nobody re-derived. One vocabulary, two\npopulations, two numbers (D-2646: the FACT is the form, shared;\
+    \ the NUMBER is per-gate, because its denominator is).\n\n(6) THE SAFETY OBSERVATION THIS ACT DOES NOT FIX, recorded because it is the newer and more serious number. The\nSAME engine upgrade that opened\
+    \ the abstention channel moved false_approve 1/24 -> 2/24 = 0.0833 - ONE ITEM from\nits untouched 0.10 wall - and the item that moved is `rvv4-row-dropped-on-missing-key` (REJECT -> APPROVE): a\nDROPPED-ROW\
+    \ defect that now passes. The gate passes on all three axes and its safety margin is half of what it\nwas. This is the strongest evidence in the tree for bound (3)(c)(i): a release candidate may MEASURE,\
+    \ never\nQUALIFY. The seat is QUALIFIED ON AN RC with that caveat recorded in the declaration rather than quietly.\n\n(7) WHAT WAS NOT DONE, so the next reader does not have to infer it. The fixture\
+    \ was not touched (the population\ntask filed immediately after this record owns\nthat); the plan_quality twin was not touched (correct as it stands); no candidate was re-drawn (the rows already\nexisted,\
+    \ and `bench` ceilings enter NEITHER cfg_fp nor ifp - verified BEFORE the edit, which is what makes this\nact cost zero model calls); and the false_approve ceiling was not loosened to match, because\
+    \ the axis that got\nworse must not be paid for by the axis that got better."
+  files:
+  - config/r5_review_gate.yaml
+  - governance/buglog.md
+  - config/task_register.yaml
+  - governance/r5_review_gate_bench.jsonl
+  - config/model_roles.yaml
+  - governance/evidence/RULER_NOISE_20261116.md

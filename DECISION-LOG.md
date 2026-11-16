@@ -13,11 +13,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1619 decisions (census stamp 481ed0169abf8f9d, 2026-11-15) · 1368 bugs (362 open / 1004 closed / 2 held; highest OPEN = BUG-1525) · 126 open tasks (MUST 42 / SHOULD 78 / WORTH 6; OWNER-moved 1, pipeline-moved 125; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1620 decisions (census stamp dcf4ecd298d5ad02, 2026-11-16) · 1368 bugs (361 open / 1005 closed / 2 held; highest OPEN = BUG-1524) · 127 open tasks (MUST 42 / SHOULD 79 / WORTH 6; OWNER-moved 1, pipeline-moved 126; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1619 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 882 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 25 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1619, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1620 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 883 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 25 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1620, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 362 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 16 · 🟧 HIGH 102 · 🟨 MED 194 · 🟩 LOW 50 · UNLABELLED 0 (BUG-757) of 362 open.
+> Open BUGS by severity (population = the census's 361 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 16 · 🟧 HIGH 102 · 🟨 MED 193 · 🟩 LOW 50 · UNLABELLED 0 (BUG-757) of 361 open.
 >
 > **OWNER LANE (1) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -25,7 +25,7 @@
 > |---|---|---|---|
 > | T-417 | 🔴 MUST | RUN LANE-A AS DECLARED WAVES - 237 repo-text bugs, 15 at a time, each wave closed only by a rail run the condu | (1) A wave is 15 rows or fewer, declared before it starts, and every r |
 >
-> **PIPELINE LANE (125) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
+> **PIPELINE LANE (126) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
 >
 > | id | pri | state | task | evidence |
 > |---|---|---|---|---|
@@ -42,7 +42,7 @@
 > | T-375 | 🔴 MUST | 🔴 open | THE CORPUS PASS, SIZED IN BYTES - 1,096 distinct library works are converted by nothing on this host, and the  | MEASURED 2026-11-11 by the FIRST live run of scripts/measure_corpus_identity.py: library 1 |
 > | T-376 | 🔴 MUST | 🔴 open | STOP THE BLEED AT THE WRITER - the write_guard must not copy a pre-state whose bytes git already holds, becaus | MEASURED 2026-11-11, by the rotation's own receipts: `governance/evidence/reclaim_audit_20 |
 >
-> _the face is a VIEW: 12 of 125 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 126 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 >
 > **STANDING RULES — in effect, never close (1):**
 >
@@ -14956,3 +14956,47 @@ too: an evidence artifact that exists only for passing runs is a trophy.
 **Declared residual.** The anchor is still a count standing in for "the level last tolerated"; the two coincide on a
 compliant run, and this record does not redesign the comparison. A bug fixed inside a redesign is a bug whose fix
 cannot be reviewed.
+## D-3524 — A LIMIT MAY FALL IN SILENCE AND MAY ONLY RISE AS AN AUTHORED ACT: THE REVIEWER'S ABSTENTION CEILING RE-DERIVED FROM BOUNDS, 0.10 → 0.15 (BUG-1525, 2026-11-16)
+
+**The defect was not a number that was too tight. It was a sentence that had stopped being true.** The reviewer's
+`false_insufficient` ceiling carried its own derivation in writing — "1 of its 12 APPROVE-gold items = 0.0833 … permits
+at most ONE abstention on clean work and refuses two" — and the fixture was then doubled to 24 APPROVE-gold without
+the sentence being re-cut. MEASURED 2026-11-16 from the checkpoint with **zero model calls**: 24 APPROVE-gold, one item
+= 0.04167, so the literal 0.10 permitted **two** and refused three. A ceiling is a number *plus* the population it
+divides; the population moved and the number did not. That is the comment and its own arithmetic disagreeing, which is
+a worse state than a number somebody chose badly, because the file reads as though it had been reasoned about.
+
+**Two readings of one weight-set settled the direction.** Under 0.7.3 the reviewer abstained on 0 of 24 clean items;
+under 0.8.0rc1 it abstains on 3 of 24 — and a second, separately registered draw of the same weights reproduces that
+**byte for byte**, 48 of 48 items identical. The move is an engine effect, not a coin. That matters beyond this bug:
+it is the first measurement in the tree that lets a gate compare two points at all, and it is why the seat could be
+re-qualified on the same day rather than after another round of "run it again and see".
+
+**The repair is the bounds, and the reading is only their consequence.** Noise is bounded by the measured band — zero
+items of 48 — so the evidence supports clearing 0.1250, not the two-flip margin the sibling rate needs for an
+instability that was historical and never measured. Cost is bounded by a **declared severity order**: bad bytes enter
+the corpus (0.10, worst), an abstention *deadlocks* the commit rail because abstention is terminal and every one ends
+in a human (this ceiling), a rewrite cycle is cheapest (0.25). So 0.10 < 0.15 < 0.25 is a strict order, not three
+literals that happen to differ — and no future reader can "harmonise" them without noticing they measure different
+things. Resolution is stated as the cost it is: at 24 items 0.15 **permits three and refuses four**, which means
+**zero items of headroom**, and one further flip re-denies the seat. That fragility is written into the declaration
+rather than discovered on the next engine bump, and its remedies are named there: qualify only on a non-RC engine;
+grow the population to 48; or take 0.1667. The last is refused *here* on purpose — a ceiling decides which models may
+hold the seat, and that is an owner act, not a rail edit spending the owner's headroom on the owner's behalf.
+
+**Why this is a record and not a diff.** A limit that rises is a *well-formed* change, and this session's own audit
+measured that the certifier split for this exact file cannot tell a well-formed weakening from a repair: three rails
+pass on it and none compares. So the rise is authored in the same commit as the number, and the commit rail now says
+so out loud — "widening authorised by a warrant: 1 limit ROSE and a decision record was minted". That refusal firing
+correctly, once, is the whole reason this paragraph exists.
+
+**The twin was checked, and checking it is what stopped a copy.** The planning gate carries the same 0.10 and is
+correct there: its fixture has 12 APPROVE-gold, so 0.10 permits exactly one item. Pasting 0.15 across would have
+permitted 1.8 items and loosened a gate nobody had re-derived — a silent weakening produced by tidiness.
+
+**What this act does not fix, recorded because it is the more serious number.** The same upgrade that opened the
+abstention channel moved `false_approve` from 1/24 to 2/24 — one item from an untouched 0.10 wall — and the item that
+moved is a **dropped-row defect now approved**. The gate passes on all three axes while its safety margin halves. A
+gate that is green on the axis you widened and quietly thinner on the axis that matters is exactly the reading a human
+must be shown, and it is the strongest argument in the tree for the rule this record already asks for: a release
+candidate may **measure**, never **qualify**.

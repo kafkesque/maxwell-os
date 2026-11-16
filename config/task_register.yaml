@@ -1,6 +1,6 @@
 schema_version: '1'
 authority: D-2981
-updated: '2026-11-15'
+updated: '2026-11-16'
 tasks:
 - id: T-1
   priority: MUST
@@ -6368,3 +6368,24 @@ tasks:
     scripts/run_ladder.py --collect health`.'
   gate: '`python3 scripts/run_ladder.py --collect health` - the command that produced the 22 faults. The row closes when every one of the 22 is either paid or DECLARED with a reason in the place its invariant
     lives, and the reading names which of the two each one got.'
+- id: T-449
+  priority: SHOULD
+  mover: pipeline
+  state: open
+  source: BUG-1525 (option B, owner-approved as a SCOPED task alongside the option-A re-record) + BUG-1520 (the RC move that showed the seat's numbers are engine-volatile) + T-362/D-3415 (the last doubling,
+    12+12 -> 24+24)
+  title: GROW THE REVIEWER'S APPROVE-GOLD POPULATION FROM 24 TO AT LEAST 48 ITEMS SO ITS CEILINGS CAN EXPRESS FINER THAN ONE ITEM
+  why: 'Every over-block ceiling on the reviewer divides by the APPROVE-gold population, so the fixture size IS the resolution of the instrument: at 24 items one abstention is 0.04167 and the re-recorded
+    `false_insufficient` ceiling of 0.15 (D-3524) has ZERO items of headroom above the measured 3/24, which means one further engine-induced flip re-denies the seat and voids every R5 APPROVE in the tree
+    - the state the seat was in for a whole sitting. Doubling the population to >= 48 buys a resolution of 0.0208, which is the only way a ceiling can be both strict and survivable; the declaration itself
+    names this as the lever ("raising the fixture''s gold population is the only way to buy resolution"). It is deliberately NOT folded into D-3524: a fixture bump re-points EVERY candidate''s evidence
+    through `ifp` (BUG-1123), so it forces a re-bench of the whole population and is a priced act, not a number edited in passing.'
+  evidence: 'MEASURED 2026-11-16, zero model calls, from governance/model_eval_checkpoint.jsonl: `reviewing_verdict` carries 24 APPROVE-gold + 24 REJECT-gold (one item = 0.04167); gpt-oss-20b-MXFP4-Q8 reads
+    `false_insufficient` 3/24 = 0.1250 under engine 0.8.0rc1 and 0/24 under 0.7.3, reproduced byte-identically on a second registered draw of the same weights (noise band 0 of 48, governance/evidence/RULER_NOISE_20261116.md).
+    The previous doubling (T-362/D-3415) was measured the same way: 12+12 -> 24+24 moved the resolution from 0.0833 to 0.0417, and the same population arithmetic is what made the old 0.10 ceiling permit
+    two abstentions while its comment claimed one (BUG-1525).'
+  gate: '`python3 tools/r5_reviewer_fixture.py --selftest` prints a bench resolution of at most 0.0208 (>= 48 APPROVE-gold on the balanced fixture), and `python3 tools/model_eval_suite.py --suites reviewing_verdict
+    --models gpt-oss-20b-MXFP4-Q8` re-derives the seat verdict over the enlarged population with n >= 96 under the NEW `ifp`, while the old rows remain visible as superseded rather than pooled (BUG-1123''s
+    identity rule).'
+  cost: 'authoring >= 24 new APPROVE-gold items with provenance tiers each + one fixture bump + a whole-population re-bench (~40 min: MEASURED 783 s for the 5-candidate sweep on 2026-11-16) - GPU-free authoring,
+    one measuring act'

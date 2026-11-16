@@ -3,8 +3,8 @@
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
   "total_ids": 1368,
-  "open_n": 362,
-  "closed_n": 1004,
+  "open_n": 361,
+  "closed_n": 1005,
   "held_n": 2,
   "c15_threshold": 5,
   "c15_must_append_to_handoffs": true,
@@ -3804,15 +3804,6 @@
         "scripts/lib/calib_reading.py",
         "tools/model_eval_suite.py"
       ]
-    },
-    {
-      "id": "BUG-1525",
-      "title": "(MED, OPEN 2026-11-16) \u2014 THE `false_insufficient` CEILING IS STALE AGAINST ITS OWN DENOMINATOR: it was derived on 12 APPROVE-gold items and",
-      "events": 1,
-      "artifacts": [
-        "config/r5_review_gate.yaml",
-        "scripts/check_r5_verdicts.py"
-      ]
     }
   ],
   "closed": [
@@ -4819,6 +4810,7 @@
     "BUG-1519",
     "BUG-1522",
     "BUG-1523",
+    "BUG-1525",
     "BUG-1526"
   ],
   "held": [

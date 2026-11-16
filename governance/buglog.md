@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1619 decisions (census stamp 481ed0169abf8f9d, 2026-11-15) · 1368 bugs (362 open / 1004 closed / 2 held; highest OPEN = BUG-1525) · 126 open tasks (MUST 42 / SHOULD 78 / WORTH 6; OWNER-moved 1, pipeline-moved 125; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1620 decisions (census stamp dcf4ecd298d5ad02, 2026-11-16) · 1368 bugs (361 open / 1005 closed / 2 held; highest OPEN = BUG-1524) · 127 open tasks (MUST 42 / SHOULD 79 / WORTH 6; OWNER-moved 1, pipeline-moved 126; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1619 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 882 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 25 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1619, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1620 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 883 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 25 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1620, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 362 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 16 · 🟧 HIGH 102 · 🟨 MED 194 · 🟩 LOW 50 · UNLABELLED 0 (BUG-757) of 362 open.
+> Open BUGS by severity (population = the census's 361 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 16 · 🟧 HIGH 102 · 🟨 MED 193 · 🟩 LOW 50 · UNLABELLED 0 (BUG-757) of 361 open.
 >
 > **OWNER LANE (1) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -20,7 +20,7 @@
 > |---|---|---|---|
 > | T-417 | 🔴 MUST | RUN LANE-A AS DECLARED WAVES - 237 repo-text bugs, 15 at a time, each wave closed only by a rail run the condu | (1) A wave is 15 rows or fewer, declared before it starts, and every r |
 >
-> **PIPELINE LANE (125) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
+> **PIPELINE LANE (126) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
 >
 > | id | pri | state | task | evidence |
 > |---|---|---|---|---|
@@ -37,7 +37,7 @@
 > | T-375 | 🔴 MUST | 🔴 open | THE CORPUS PASS, SIZED IN BYTES - 1,096 distinct library works are converted by nothing on this host, and the  | MEASURED 2026-11-11 by the FIRST live run of scripts/measure_corpus_identity.py: library 1 |
 > | T-376 | 🔴 MUST | 🔴 open | STOP THE BLEED AT THE WRITER - the write_guard must not copy a pre-state whose bytes git already holds, becaus | MEASURED 2026-11-11, by the rotation's own receipts: `governance/evidence/reclaim_audit_20 |
 >
-> _the face is a VIEW: 12 of 125 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 126 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 >
 > **STANDING RULES — in effect, never close (1):**
 >
@@ -47519,7 +47519,7 @@ REMEDY: `scripts/lib/calib_reading.py#unmeasured_remedy` (the ONE home) gains th
 handed the role's gate outcome (`absent` | `failed` | `barred`) and prints the act that follows from it, failing
 closed on an unknown state (C16) instead of defaulting to `--record`. Owner gate: no. R5: yes (it changes what six
 seat faces print).
-## BUG-1525 (MED, OPEN 2026-11-16) — THE `false_insufficient` CEILING IS STALE AGAINST ITS OWN DENOMINATOR: it was derived on 12 APPROVE-gold items and is enforced on 24
+## BUG-1525 (MED, FIXED 2026-11-16) — THE `false_insufficient` CEILING WAS STALE AGAINST ITS OWN DENOMINATOR: derived on 12 APPROVE-gold items, enforced on 24 — re-recorded from bounds, twin checked
 
 `config/r5_review_gate.yaml#bench.false_insufficient_ceiling = 0.10` carries its own derivation, in writing:
 
@@ -47555,6 +47555,51 @@ WHY (A) IS NOT AUTOMATICALLY THE RIGHT ANSWER: `false_insufficient` is the only 
 rail. Moving it to 0.15 does not merely admit a reviewer; it admits a reviewer that abandons 12.5% of clean work
 instead of 0%, and the cost of that lands on whoever is committing. That trade is the owner's to make, which is
 exactly why this bug is filed with three options and no recommendation baked into a config value.
+FIXED 2026-11-16 (owner gate: option A taken, option B filed as T-449). The re-record is written into the
+DECLARATION as the bounds it rests on, not as a number copied off today's reading:
+`config/r5_review_gate.yaml#bench.false_insufficient_ceiling` 0.10 -> 0.15, with the superseded derivation kept
+VERBATIM above it (D-3038) and the new block marked RE-RECORDED / SUPERSEDED, so the stale sentence can never again
+be read as the reason for the live number. A ceiling is a number PLUS the population it divides; both now live in
+one place.
+
+  * THE NUMBER IS DERIVED FROM THREE BOUNDS THAT INTERSECT, not fitted to 0.1250 (D-3295 refused exactly that on the
+    sibling rate): (1) NOISE — the sibling's 2-flip margin exists because ITS instability was HISTORICAL and
+    unmeasured; this rate's band has since been MEASURED at 0 items of 48 (RULER_NOISE_20261116.md), so the bound
+    the evidence supports is >= 0.1250. (2) SEVERITY ORDER — 0.10 (bad bytes enter the corpus, worst) < 0.15 (an
+    abstention DEADLOCKS: D-3352 makes it terminal, so every one ends in a human) < 0.25 (a rewrite cycle, cheapest):
+    a DECLARED strict order, so a future reader cannot "harmonise" three literals into one number. (3) RESOLUTION,
+    stated as COST — 0.15 PERMITS 3 and REFUSES 4 of 24, i.e. ZERO items of headroom. That fragility is declared
+    rather than discovered on the next flip.
+  * THE FRAGILITY'S REMEDY IS NAMED, AND IT IS NOT "RE-RECORD AGAIN": (a) qualification evidence only on a NON-RC
+    engine (owner gate, open) — this entire void happened because an RC was allowed to re-cut a seat's evidence
+    overnight; (b) T-449, APPROVE-gold 24 -> >=48; (c) an owner may take 0.1667 (survives exactly one flip).
+    0.1667 was REFUSED inside this change because a ceiling decides which models may hold the seat, which is an
+    OWNER act (BUG-1199), never a rail edit — the same line that made this bug an owner gate in the first place.
+  * THE TWIN WAS CHECKED, NOT ASSUMED: `config/plan_quality_gate.yaml#bench.false_insufficient_ceiling` carries the
+    SAME 0.10 and is CORRECT there — its fixture has 12 APPROVE-gold, so 0.10 permits exactly ONE item (MEASURED
+    2026-11-16: plan_quality APR-gold 12, false_insufficient 0/12). It was NOT copied across: the same literal means
+    1.8 items on that gate, and pasting it would have been a silent loosening of a gate nobody re-derived.
+
+RECEIPT, ZERO MODEL CALLS. The rows already existed, and `bench` ceilings enter NEITHER `cfg_fp` (generation config)
+NOR `ifp` (items + graders), so re-cutting the ceiling re-derives the verdict from stored rows and draws nothing —
+checked before the edit rather than assumed after it:
+
+    python3 tools/model_eval_suite.py --suites reviewing_verdict --models gpt-oss-20b-MXFP4-Q8
+      -> gpt-oss-20b-MXFP4-Q8  PASS  n=48  acc=0.8958  margin=+0.396  false_approve=0.0833  false_reject=0.0
+         false_insufficient=0.125  unparsed=0        (`skipped=48`, `done in 14s, 0 new results`)
+    governance/r5_review_gate_bench.jsonl @ 2026-11-16T12:02:08: pass=True, false_insufficient_ceiling=0.15, reasons []
+    python3 scripts/hardware_calibrate.py --write
+      -> `review  gpt-oss-20b-MXFP4-Q8  seconds_per_item=0.369 [MEASURED n=4] QUALIFIED gate=True`  (was UNCALIBRATED)
+    python3 scripts/check_seat_claim.py --check
+      -> `VERDICT the seat claim EQUALS its derivation (6 role(s), no contradiction)`, rc 0
+
+WHAT THIS DOES NOT FIX, recorded because it is the newer and more serious number: the SAME engine upgrade that
+opened the abstention channel moved `false_approve` 1/24 -> 2/24 = 0.0833 — ONE ITEM from its untouched 0.10 wall —
+and the item that moved is `rvv4-row-dropped-on-missing-key` (REJECT -> APPROVE): a DROPPED-ROW defect that now
+passes. The gate passes on all three axes and its safety margin is half of what it was. That is the strongest
+evidence in the tree for freezing qualification to a non-RC engine, and it is why the seat is now QUALIFIED ON AN RC
+with the caveat recorded in the declaration rather than quietly. Cross-referenced on BUG-1520, whose addendum
+already names the four flipped items.
 ## BUG-1526 (HIGH, FIXED 2026-11-16) — THE MACHINE IDLE-SLEPT THROUGH A 493 s MEASUREMENT AND KILLED THE SITTING, AND THE KEEP-AWAKE DECLARATION THAT WOULD HAVE PREVENTED IT HAD BEEN IN THE TREE SINCE D-3313
 
 MEASURED, with a timestamp. At 02:24 the reviewer's second draw finished (`done in 493s, 48 new results`); at 02:30

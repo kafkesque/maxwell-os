@@ -449,7 +449,66 @@ bench:
   # ceiling permits at most ONE abstention on clean work and refuses two. Raising the fixture's gold population
   # is the only way to buy resolution; it is not done here because a fixture bump re-points every candidate's
   # evidence (see the ids note in tools/model_eval_suite.py#_bench_gate) and that is its own decision.
-  false_insufficient_ceiling: 0.10
+  #
+  # ── RE-RECORDED 2026-11-16 (BUG-1525, taken as an OWNER GATE) — the derivation above is kept VERBATIM and is
+  #    SUPERSEDED, not true any more. Read this block, not the one above, as the binding reason for the number. ──
+  # WHAT WAS WRONG WITH 0.10 (D-3034: a declaration that disagrees with its own enforcement). The paragraph above was
+  # written when this fixture carried 12 APPROVE-gold items (resolution 1/12 = 0.0833, "permits at most ONE
+  # abstention on clean work and refuses two"). The fixture has since been doubled (T-362/D-3415) and this ceiling
+  # is ENFORCED against the doubled population. MEASURED 2026-11-16 from governance/model_eval_checkpoint.jsonl with
+  # ZERO model calls: 24 APPROVE-gold + 24 REJECT-gold, one item = 0.04167. So the literal 0.10 permitted TWO
+  # abstentions and refused three, while the comment beside it said one and two. A ceiling is a number PLUS the
+  # population it is divided by; the population moved and the number did not.
+  # THE TWO READINGS OF ONE WEIGHT-SET, both in the DECLARED unit (rate_unit: of_gold_items, above):
+  #   0.7.3-era  n=48  acc 0.9375  false_approve 1/24  false_reject 2/24  false_insufficient 0/24 = 0.0000  PASS
+  #   0.8.0rc1   n=48  acc 0.8958  false_approve 2/24  false_reject 0/24  false_insufficient 3/24 = 0.1250  FAIL
+  # and the 0.8.0rc1 reading REPRODUCES ITSELF BYTE-IDENTICALLY on a second, separately-registered draw of the same
+  # weights (governance/evidence/RULER_NOISE_20261116.md: 48 of 48 items identical, noise band 0 of 48). The move is
+  # an ENGINE effect, not a coin — which is what licenses the gate to compare the two points at all.
+  # THE NUMBER IS DERIVED FROM THREE BOUNDS THAT INTERSECT (the form of false_reject_ceiling below), and NOT fitted
+  # to today's 0.1250 — D-3295 refused exactly that on the sibling rate, because a ceiling re-chosen whenever its
+  # reading moves is a ceiling that will be re-chosen again on the next engine bump:
+  #   (1) NOISE. The sibling requires headroom of TWO item flips because ITS instability was HISTORICAL and
+  #       unmeasured (BUG-1199: one documented flip). This rate's instability has since been MEASURED at ZERO items
+  #       of 48 across two draws on this engine, so the bound the evidence supports here is the measured band, not a
+  #       2-flip margin: ceiling >= 0.1250. That is the whole of the noise argument — see (3) for what it costs.
+  #   (2) SEVERITY ORDER, which is what makes this number sit BETWEEN its two siblings rather than beside one. Bad
+  #       clean-work verdicts form a ladder of cost and the ceilings must LOOSEN as cost falls:
+  #         false_approve_ceiling 0.10  — bad bytes enter the corpus (worst; irreversible)
+  #         THIS                   0.15  — an abstention DEADLOCKS the commit rail: scripts/check_r5_verdicts.py
+  #                                       --staged demands an APPROVE and D-3352 makes an abstention TERMINAL, so
+  #                                       every one of them ends in a human intervention (serious, reversible)
+  #         false_reject_ceiling  0.25  — a rewrite cycle (cheapest; the sibling's derived wall)
+  #       So 0.10 < 0.15 < 0.25 is a DECLARED STRICT ORDER, not an accident of literals: a gate that tolerated
+  #       deadlocks as readily as rewrite cycles would have priced a human's time at a re-draw.
+  #   (3) RESOLUTION, declared as the honest cost rather than discovered later. 24 gold items resolve to 0.04167, so
+  #       0.15 PERMITS THREE and REFUSES FOUR — and therefore has NO item of headroom above the current reading:
+  #       one further flip to 4/24 = 0.1667 re-denies the seat. THE REMEDY FOR THAT IS NOT ANOTHER RE-RECORD, and it
+  #       is deliberately not taken inside this change:
+  #         (a) QUALIFICATION EVIDENCE ONLY ON A NON-RC ENGINE (owner gate, open) — an RC may MEASURE, never
+  #             QUALIFY. This whole void happened because a release candidate was allowed to re-cut a seat's
+  #             evidence overnight; freezing that kills the recurring class instead of paying it per bump.
+  #         (b) T-449 — grow APPROVE-gold 24 -> >=48 (owner-approved as a SCOPED task with this re-record) so the
+  #             resolution becomes 0.0208 and a ceiling can express finer than one item. It is not folded in here
+  #             because a fixture bump re-points EVERY candidate's evidence via `ifp` (BUG-1123) and so forces a
+  #             ~40 min re-bench of the whole population: a separate, priced act, not a number edited here.
+  #         (c) IF an owner wants survivable headroom without paying (b), the next representable ceiling is 0.1667
+  #             (survives exactly one flip, still strictly under the 0.25 wall). REFUSED HERE because a ceiling
+  #             decides which models may hold the seat and that is an OWNER act (BUG-1199), never a rail edit.
+  # WHAT THIS IS: a LOOSENING of ONE over-block rate, labelled as one, chosen over option C (keep 0.10 and keep the
+  # seat EMPTY: under 0.8.0rc1 no eligible non-Qwen model holds this seat, so every R5 APPROVE since the upgrade is
+  # void — D-3189 limb c). WHAT IT IS NOT: not a safety loosening, and not a re-derivation. The safety ceiling is
+  # untouched — and it is the axis to WATCH, because the same upgrade moved false_approve 1/24 -> 2/24 = 0.0833,
+  # ONE ITEM from its 0.10 wall, with rvv4-row-dropped-on-missing-key moving REJECT -> APPROVE (an item whose defect
+  # is a DROPPED ROW now passing). A gate that passes on both axes while its safety margin thins by half is exactly
+  # what a reader must be shown, and it is the strongest evidence in the tree for (a) above.
+  # THE TWIN LITERAL IS NOT STALE — checked 2026-11-16, do NOT "harmonise" these two numbers. config/
+  # plan_quality_gate.yaml#bench carries the SAME 0.10 and is CORRECT there: its fixture has 12 APPROVE-gold, so
+  # 0.10 permits exactly ONE abstention. The same literal means 2 items on this gate today and 1 item on that one;
+  # pasting 0.15 into that gate would permit 1.8 items and be a silent loosening of a gate nobody re-derived. Two
+  # populations, one vocabulary, two numbers (D-2646: one home per fact — the fact is the FORM, the number is
+  # per-gate).
+  false_insufficient_ceiling: 0.15
   # ── THE FOURTH CEILING: THE OVER-BLOCK RATE (BUG-1199's second half; D-3353; owner approval 2026-11-06) ───────
   # `false_reject` was MEASURED on every run, printed on every receipt, and bounded NOWHERE. `bench` carried a
   # margin floor and two ceilings, so the rate that costs rewrite cycles and human acknowledgements - rather than

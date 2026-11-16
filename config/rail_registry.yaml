@@ -555,6 +555,13 @@ guards:
   #: staged deep-tier file with no cross-family APPROVE REFUSES the commit, never warns - that refusal is the
   #: whole point of BUG-1106, so its class may not drift to tri_state (loud, not fatal).
   scripts/check_r5_verdicts.py --selftest: fatal
+  #: T-463: the controls module's OWN entry point, and it is a separate ladder subject rather than a duplicate.
+  #: `--selftest` above HANDS the running rail in (`sys.modules[__name__]`), so the controls drive the `__main__`
+  #: that executes; THIS line reaches the lazy fallback (`_rail()`), which imports the subject dotted - the only path
+  #: on which a second, distinct copy could be built unnoticed. MEASURED 2026-11-16: without the hand-in the rail
+  #: loaded twice and all 82 controls certified the COPY (ids 4312454048 / 4319282176), so the two paths are not
+  #: interchangeable and the second one is worth a ladder step.
+  scripts/check_r5_verdicts_controls.py: fatal
   #: T-459/D-3529: THE RECORD-AND-PROVENANCE SHAPES. Its subject is the class of defect the seated reviewer is
   #: MEASURED blind to (BUG-1537), read by `ast` instead of asked of a 20B model whose attention is the wrong
   #: instrument for it. fatal in both faces: a shape that drops a row without saying so, a count read from a
@@ -740,6 +747,12 @@ families:
     #: a loss in the extraction lane belongs to the family that owns extraction loss (C12: the DECLARATION, here).
     - scripts/check_prompt_injection.py
     - scripts/check_r5_verdicts.py
+    #: T-463: the rail's KNOWN-ANSWER CONTROLS, in F6 beside the rail they prove and for the same reason T-459 gives
+    #: one level up - a proof filed in a different family from the thing it proves is a proof nobody reads. The
+    #: controls were moved OUT of the rail (95,877 -> 60,818 bytes) because that file sat 4,123 bytes under a
+    #: whole-file review cap it can never be diff-reviewed against (`diff_scope.never_self_review`), so its size is a
+    #: correctness property: crossing would have made the rail that certifies every commit uncertifiable.
+    - scripts/check_r5_verdicts_controls.py
     #: T-459: it belongs to F6 and not to F13. F13 owns the rail SUITE; this rail's subject is the same invariant
     #: its siblings in F6 hold - nothing CERTIFIED is lost between source and store - read one level down: the
     #: certificate's own blind class, so that a seat which cannot see a dropped row is not the only thing standing

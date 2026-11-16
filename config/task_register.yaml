@@ -6687,3 +6687,59 @@ tasks:
   evidence: 'MEASURED 2026-11-16 (scripts/check_review_class.py, 0 model calls): 833 deep-tier tracked files, 3 over the 100,000-char cap - pipeline/stage4_merge.py 156,616 (writer_census debt), tools/model_eval_suite.py
     110,344 and scripts/lib/write_guard.py 104,112 (both declared cause: cap by BUG-1543). Four more within 4 KB of the cap (pipeline/subagent_fanout.py 99,663; scripts/check_free_tier_delegate.py 99,595;
     pipeline/stage2_extract.py 99,142; scripts/apply_admission.py 98,874), so the class is about to grow and the census is what keeps it named.'
+- id: T-463
+  priority: MUST
+  state: done
+  mover: pipeline
+  source: T-461 / BUG-1543 / D-3532
+  title: THE RAIL THAT CERTIFIES EVERY COMMIT SAT 4,123 BYTES UNDER A WHOLE-FILE CAP IT CAN NEVER BE DIFF-REVIEWED AGAINST - MOVE ITS KNOWN-ANSWER CONTROLS OUT BEFORE IT CROSSES
+  why: 'MEASURED 2026-11-16 at 32258b6d: scripts/check_r5_verdicts.py was 95,877 bytes against tiers.deep.max_source_chars 100,000, having grown 90,045 -> 93,911 -> 94,813 -> 95,877 in roughly 36 hours.
+    It is listed in config/r5_review_gate.yaml#diff_scope.never_self_review, so the DIFF scope is FORBIDDEN for it on D-3512 clause A (the gate may not approve its own loosening from a window that omits
+    the policy it sits inside). The two facts together are a hard wall rather than a tax: an over-cap file cannot be sent whole (BUG-746), and this one cannot be judged by its diff either, so the moment
+    it crossed the cap it would become UNCOMMITTABLE - and it is the rail the commit boundary runs, so every commit would block with it. That is not a future annoyance, it is a stop-the-line event with
+    a ~4 KB fuse and no remedy available under pressure except a rushed split. The controls were the correct thing to move because they are a SEPARATE SUBJECT from the rail''s decision (they drive its pure
+    decisions with known answers, no git, no LLM, no network) and they were 706 lines / 38% of the file - the same seam T-111/T-221 already proved for tools/model_eval_suite_controls.py.'
+  gate: 'scripts/check_r5_verdicts.py is far enough under the cap that one act''s growth cannot cross it (measured after the move: 60,818 bytes, 39,182 bytes of headroom, 9.5x what it had), the controls
+    live in their own module, and `python3 scripts/check_r5_verdicts.py --selftest` still prints the SAME controls in the SAME order with the SAME expected values - the move must be provably a MOVE and
+    not a rewrite.'
+  evidence: 'MEASURED 2026-11-16. RAIL 95,877 -> 60,818 bytes after moving 706 lines / 36,568 bytes out (headroom 4,123 -> 39,182); controls module 42,191 bytes, 83 controls. THE MOVE IS PROVED, NOT ASSERTED:
+    the pre-move `--selftest` output was captured to /tmp/selftest_before.txt BEFORE any edit (83 lines, `controls 82/82 held`), and after the move `diff` against it reports EXACTLY ONE added line (the
+    one new control below) and 82/82 -> 83/83 - so all 82 inherited controls are byte-identical in label, order and value. The delegate''s own reversal proof: stripping the 123 `rail.` prefixes and undoing
+    the three monkeypatch assignments reproduces the HEAD block byte-for-byte. THE DEFECT THE MOVE MADE REACHABLE, found by verifying rather than by a failure: `python3 scripts/check_r5_verdicts.py --selftest`
+    runs the rail as `__main__`, so an eager dotted import of it inside the controls builds a SECOND, DISTINCT module object (`-X importtime` on the real command: both loaded, ids 4312454048 and 4319282176)
+    and every control would certify that COPY rather than the rail that executes. The fix is a hand-in - the rail passes `sys.modules[__name__]` and the controls import their subject LAZILY only when run
+    directly - and after it the real command loads the rail ONCE (`-X importtime` names only the controls module). A NEW CONTROL HOLDS IT (83rd): "the subject under test is the module that RUNS, not a second
+    import of it", reading `sys.modules.get("scripts.check_r5_verdicts") is None or is rail`. A/B: clean run rc 0; reproducing the defect by deleting the dotted entry and re-importing a second copy while
+    driving the first makes it FAIL and NAME it (`A SECOND COPY - see _rail()`), rc 1. A control that cannot fire is a comment (BUG-492). LIVENESS OF THE WHOLE SUITE, re-measured after the hand-in: handing
+    the controls the REAL rail gives rc 0, handing them a sabotaged shallow copy of it (digest16 -> "nope") gives rc 1 with five named failures - so the 83 really do drive the namespace they are handed.
+    NO BUG WAS MINTED FOR THE DOUBLE-LOAD, deliberately: it existed only in an uncommitted worktree for minutes and never reached the index, so logging it would inflate the register with a defect no artifact
+    ever carried. It is recorded here, and the reason is written into the controls module''s docstring so the next author does not reintroduce it. What IS minted is the pre-existing instance in the bench
+    (T-464), because that one is committed. R5 APPROVE @a24bfb5e52cac209 (rail, 60,818 B whole-file) and @c4f866703eaa70aa (controls, 42,191 B whole-file). The `--selftest` entry point is UNCHANGED on purpose:
+    the justfile (2 lines), config/capability_registry.yaml and several decision records address that path and that flag, so moving the entry point would have been a wider change than the move itself.'
+  closed: '2026-11-16'
+  closure_evidence: 'MEASURED 2026-11-16: pre-move --selftest captured to /tmp/selftest_before.txt (83 lines, controls 82/82 held); after the move diff reports EXACTLY one added control and 82/82 -> 83/83,
+    so all 82 inherited controls are byte-identical in label, order and value; rail 60,818 B and controls 42,191 B (both whole-file reviewable, APPROVE @a24bfb5e52cac209 and @c4f866703eaa70aa); ruff clean
+    on both; --census and --staged unchanged. The move made a latent defect REACHABLE and it was repaired in the same act: --selftest loaded the rail TWICE (two module objects under -X importtime), so the
+    controls certified a copy - fixed by handing sys.modules[__name__] in, proved by -X importtime naming the rail once, and HELD by a new 83rd control that fails and names A SECOND COPY when the defect
+    shape is forced (A/B: rc 0 clean, rc 1 broken). The same shape in the bench is filed as T-464 because that instance is committed and this one never left the worktree.'
+- id: T-464
+  priority: SHOULD
+  state: open
+  mover: pipeline
+  source: T-463 / BUG-1543
+  title: THE BENCH'S CONTROLS ALSO CERTIFY A SECOND COPY OF THE HARNESS - tools/model_eval_suite.py --selftest LOADS model_eval_suite TWICE, SO EVERY CONTROL DRIVES AN OBJECT THAT IS NOT THE ONE THAT RUNS
+  why: 'MEASURED 2026-11-16 with `python3 -X importtime tools/model_eval_suite.py --selftest`: the trace names BOTH `model_eval_suite` (as a module) and `model_eval_suite_controls`, while the process''s
+    actual harness is `__main__` - so the controls module''s module-scope `from model_eval_suite import ...` (line 38) builds a SECOND, DISTINCT copy of the harness and every control certifies that copy.
+    The harness''s `--selftest` already defers importing the controls on purpose to avoid a CYCLE (its own comment says so, T-111/T-221); the cycle was the problem it saw and the DUPLICATE LOAD was not.
+    It is latent rather than breaking because the two copies are behaviourally identical today: they read the same config and drive pure functions. It stops being latent the moment any module-level state
+    is read at import time - a cache, a computed constant, a registry populated at load - because the control would then assert the copy''s state while production reads its own, which is a control that
+    cannot fire where it matters (BUG-492 one level down). This is the SAME defect T-463 found and repaired one file over, which is why it is filed rather than waved through: measuring the class instead
+    of the instance is the whole of the lesson.'
+  gate: '`python3 tools/model_eval_suite.py --selftest` (traced with `-X importtime`) names the harness module EXACTLY ONCE (its `__main__` load) and the controls drive the object handed to them; a control
+    of the shape T-463 added ("the subject under test is the module that RUNS, not a second import of it") is present and is SEEN TO FAIL when a second copy is forced into sys.modules under the dotted name.
+    The bench''s control count must not fall: the same labels, the same order, the same expected values.'
+  evidence: 'MEASURED 2026-11-16. The repaired exemplar and its full reading are T-463: rail 95,877 -> 60,818 bytes, 82 inherited controls proven byte-identical by diff against a pre-move capture, one new
+    identity control that fires on the defect shape, and a liveness A/B (real rail rc 0, sabotaged copy rc 1 with five named failures). The bench carries the same shape at tools/model_eval_suite.py:1514
+    and tools/model_eval_suite_controls.py:38, MEASURED with -X importtime. NOT done in T-463''s act on purpose: tools/model_eval_suite.py is 110,344 bytes and DECLARED diff-scope by BUG-1543 (cause: cap),
+    so a change to it is judged by its diff and is a separate review draw - and a repair that rides inside an unrelated act is how a review class gets changed by accident, which is exactly what BUG-1543
+    was about.'

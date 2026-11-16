@@ -6555,3 +6555,28 @@ tasks:
     scripts/lint_gate.py --selftest` still green so the ceiling is still SEEN to fail when it is exceeded'
   cost: 8 safe autofixes (F401) and one per-item F841 review to reach the ceiling, then 62 per-item reviews to retire the debt - or a declared sub-task that names which files are EXEMPT and why, which is
     a decision and not an edit
+- id: T-457
+  priority: SHOULD
+  mover: pipeline
+  state: open
+  source: T-453 (executed 2026-11-16 - the live reviewer prompt gained the subject's own declared intent and the contracts of the names it calls) + BUG-1531 (both measured flips that motivated it) + T-449
+    (the gold population is the resolution of the instrument) + BUG-1123 (a fixture bump re-points every candidate's evidence through `ifp`) + D-3524 (the re-recorded `false_insufficient` ceiling) + D-3528
+    (a receipt must record the input it USED)
+  title: MAKE THE REVIEWER'S CERTIFICATION BENCH MEASURE THE PROMPT PRODUCTION ACTUALLY USES - OR DECLARE IN CONFIG THAT IT MEASURES THE BARE ONE - BECAUSE T-453 CHANGED THE LIVE PROMPT AND THE CEILINGS
+    ARE STILL READ FROM THE OLD SHAPE
+  why: 'MEASURED 2026-11-16 while landing T-453 and BUG-1536. `tools/r5_reviewer_fixture.py` builds the reviewer prompt "EXACTLY as scripts/r5_code_review.py builds it" from the gold item''s source plus
+    the declared task, and attaches NO derived inputs. The LIVE gate now attaches the subject''s module docstring and the source of the first-party names the change uses - 4,853 chars on `scripts/r5_code_review.py`
+    and 4,595 on `scripts/r5_review_gate.py` in the two draws made today. So the promotions and ceilings that certify this seat (`margin >= 0.15` AND `false_approve <= 0.10`, read from config/r5_review_gate.yaml)
+    were measured on a prompt the reviewer will never see again, while every live verdict is drawn on one that was never measured. This is NOT a stale number: supplying context can only make a verdict EASIER
+    to reach (the gate''s own words about `--context-file`), so the direction of the shift is genuinely unknown - it can raise false_approve, lower false_insufficient, or both - and a ceiling whose population
+    was measured on a different question cannot bound either. It is BUG-457 one level up: unmeasured read as green, about the instrument''s own certification.'
+  evidence: 'MEASURED 2026-11-16, zero model calls: `grep -n "r5_code_review\|r5_review_gate" tools/r5_reviewer_fixture.py` shows the fixture imports `build_prompt`/`extract_verdict` and assembles the prompt
+    itself; it never invokes `scripts/r5_review_gate.py`, so it cannot inherit the gate''s `derived_inputs()`. The live path is measured in the same sitting: two gate draws printed `inputs 3 derived input(s),
+    4853 chars` and `inputs 2 derived input(s), 4595 chars`. The bench population is 24 APPROVE-gold + 24 REJECT-gold (T-449''s evidence), and D-3524''s ceilings are read from config/r5_review_gate.yaml.'
+  gate: Either (a) the fixture attaches the SAME inputs by calling the ONE builder (`scripts/lib/review_inputs.py`) - never a second implementation (C21) - and `python3 tools/model_eval_suite.py --suites
+    reviewing_verdict --models gpt-oss-20b-MXFP4-Q8` re-derives the seat verdict over the gold population under the NEW prompt with n >= 96, the old rows visible as superseded rather than pooled (BUG-1123);
+    or (b) config gains a declared `bench_prompt:` cell whose value names which shape the bench measures and whose `why` states that the live inputs are additive and UNMEASURED, and the gate PRINTS that
+    declaration on every receipt so no reader mistakes the bench for the production shape. A silent third state - bench and production drifted apart, nothing saying so - fails this gate.
+  cost: '(a) is one call site plus a whole-population re-bench: MEASURED 783 s for the 5-candidate sweep on 2026-11-16, and the `ifp` for every gold item moves, so every candidate''s evidence re-points
+    (T-449''s cost note prices this same act). (b) is one config cell, one print, and a control - minutes, and it is the honest choice if the re-bench cannot be taken now. Do NOT fold this into T-449: T-449
+    enlarges the population (resolution); this asks what the population MEASURES. Both touch the same `ifp`, which is why they are separate acts with separate receipts.'

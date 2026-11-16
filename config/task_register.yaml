@@ -6613,3 +6613,17 @@ tasks:
   closed: '2026-11-16'
   closure_evidence: arm A 3/3 convict and 0/24 clean; arm B 0 sites over 799 modules; check_rail_families partition+census green (157 subjects, 13 families); two drafts falsified at 191 and 23 live sites
   closed_by: conductor
+- id: T-460
+  priority: MUST
+  mover: pipeline
+  state: open
+  source: BUG-1540 / D-3530
+  title: NO INSTRUMENT CAN SEE A TRACKED FILE WHOSE MODE IS NARROWER THAN GIT DECLARES - CENSUS git ls-files AGAINST THE INDEX MODE, BASELINE 0, SO THE 137 UNGOVERNED TEMP-THEN-REPLACE SITES ARE COUNTED
+    INSTEAD OF ASSUMED
+  gate: 'python3 scripts/check_file_modes.py --selftest reports 0 tracked files disagreeing with the index mode on a clean fixture and DETECTS a planted 0600 tracked file and a planted exec-bit drop, and
+    python3 scripts/check_file_modes.py reports 0 faults over git ls-files. The rail IS the gate: a green selftest plus a live reading whose baseline is 0 is the state this row is closed on.'
+  evidence: 'MEASURED 2026-11-16 during BUG-1540, 0 model calls. The backlog was 932 of 3041 tracked files reading -rw------- while git said 100644; it is now 0 after a one-pass restore to the index mode
+    ({(100644, 0o644): 3010, (100755, 0o755): 31}). The forward repair closed write_guard (5 mkstemp sites, controls #22-#24, A/B arm B collapses all three to 0600). What it does NOT close: a census over
+    pipeline/, scripts/ and tools/ finds 145 modules that temp-then-replace, of which only 8 go through write_guard - 137 modules and ~150 sites create a 0600 temp themselves. git carries ONE bit, so a
+    narrowing there is invisible to git status, git diff, the commit boundary and every staged-bytes rail. The census over git ls-files is the only instrument that sees it, and with the backlog at 0 it
+    has a truthful zero baseline - a later non-zero reading names the module, not the class.'

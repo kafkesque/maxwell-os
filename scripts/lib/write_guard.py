@@ -34,6 +34,7 @@ import hashlib
 import io
 import json
 import os
+import stat
 import tempfile
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
@@ -149,6 +150,61 @@ def ledger_lock(path: Path):
         handle.close()
 
 
+def write_policy() -> dict:
+    """The DECLARED filesystem contract of a guarded write, READ from artifact_ownership.yaml#write_policy.
+
+    WHY THIS IS ITS OWN BLOCK AND NOT PART OF document_style (C12, ontological home). `document_style` is how a
+    whole-document artifact is RENDERED - emitter width, flow style, which registries are checked. A mode is not a
+    rendering: it is what the artifact IS on the filesystem, and `_inherit_mode` serves EVERY writer here (rows,
+    ledgers, documents), not only document writers. Filing a write-wide property under a document-only block would
+    make the next reader look in the wrong place and the next writer read the wrong key.
+
+    Fail-closed when the declaration is absent: a mode nobody declared is an accident of mkstemp, and that accident
+    is BUG-1540 (932 of 3041 tracked files narrowed to -rw------- while git said 100644).
+    """
+    import yaml
+    if not OWNERSHIP.exists():
+        raise WriteRefused("REFUSED: config/artifact_ownership.yaml is absent - the declared write_policy is the "
+                           "ONLY source for the mode of a new artifact (C12, BUG-1540)")
+    doc = yaml.safe_load(OWNERSHIP.read_text(encoding="utf-8")) or {}
+    policy = dict(doc.get("write_policy") or {})
+    if not policy.get("new_file_mode"):
+        raise WriteRefused("REFUSED: config/artifact_ownership.yaml declares no write_policy.new_file_mode - a new "
+                           "artifact would be created with the mode mkstemp happens to use (0600), which is "
+                           "BUG-1540 measured across 932 files")
+    try:
+        int(str(policy["new_file_mode"]), 8)   # 0644 is OCTAL text; an int 420 would mean the cell was unquoted
+    except ValueError as exc:
+        raise WriteRefused("REFUSED: write_policy.new_file_mode is not an octal mode string: "
+                           + repr(policy["new_file_mode"]) + " (quote it: '0644')") from exc
+    return policy
+
+
+def _inherit_mode(tmp: Path, destination: Path) -> None:
+    """Give the TEMPORARY file the DESTINATION's mode, so `os.replace` cannot change what the artifact IS (BUG-1540).
+
+    WHY (MEASURED 2026-11-16). `tempfile.mkstemp` creates its file **0600**, and this module's own docstring beside
+    `temp_beside` said so while every writer here `os.replace`d that file onto the artifact WITHOUT reading the
+    artifact's mode. The mode therefore travelled with the TEMP file and the destination inherited it, so every
+    governed write silently narrowed what it wrote: 932 of 3041 tracked files read `-rw-------` on disk while git
+    said `100644`, because they are the artifacts the registers and the faces write, and `pipeline/
+    omlx_engine_guard.sh` lost `100755 -> 100644` - a boot script launchd runs. git records ONE permission bit, so
+    NONE of it was visible to `git status`, `git diff`, the commit boundary or any rail that reads staged bytes, and
+    the mutation journal recorded each write as clean, which it was.
+
+    A destination that does not exist has no mode to inherit, and there the DECLARED default applies: a mode nobody
+    declared is an accident of `mkstemp`, which is exactly the defect this function exists to remove (C12).
+    """
+    try:
+        mode = stat.S_IMODE(destination.stat().st_mode)
+    except FileNotFoundError:
+        declared = int(str(write_policy()["new_file_mode"]), 8)
+        umask = os.umask(0o022)                # read the process umask, then RESTORE it (reading it is the only way)
+        os.umask(umask)
+        mode = declared & ~umask
+    os.chmod(tmp, mode)
+
+
 def temp_beside(destination: Path | str, *, suffix: str = ".tmp") -> Path:
     """A UNIQUE temporary path in the DESTINATION's own directory - the ONE place that name is chosen (C6).
 
@@ -172,6 +228,7 @@ def temp_beside(destination: Path | str, *, suffix: str = ".tmp") -> Path:
     target = Path(destination)
     handle, name = tempfile.mkstemp(dir=str(target.parent), prefix="." + target.name + ".", suffix=suffix)
     os.close(handle)
+    _inherit_mode(Path(name), target)          # BUG-1540: the temp file's 0600 must not become the artifact's mode
     return Path(name)
 
 
@@ -370,6 +427,7 @@ def _write_csv_atomic(path: Path, rows: list[dict[str, str]], fieldnames: list[s
     """
     path.parent.mkdir(parents=True, exist_ok=True)
     fd, tmp = tempfile.mkstemp(dir=str(path.parent), prefix=".wg_", suffix=path.suffix)
+    _inherit_mode(Path(tmp), path)             # BUG-1540
     try:
         with os.fdopen(fd, "w", encoding=encoding, newline="") as fh:
             w = csv.DictWriter(fh, fieldnames=fieldnames, extrasaction="ignore", lineterminator=lineterminator)
@@ -566,6 +624,7 @@ def append_lines(path: Path, lines: list[str], *, writer: str, encoding: str = "
         if journal:
             JOURNAL.parent.mkdir(parents=True, exist_ok=True)
         fd, tmp = tempfile.mkstemp(dir=str(path.parent), prefix=".wg_", suffix=path.suffix)
+        _inherit_mode(Path(tmp), path)         # BUG-1540
         try:
             with os.fdopen(fd, "wb") as fh:
                 fh.write(pre + suffix)
@@ -627,6 +686,9 @@ def document_style() -> dict:
         raise WriteRefused("REFUSED: config/artifact_ownership.yaml declares no document_style.yaml_width - "
                            "every writer would have to guess the emitter width, and MEASURED 2026-10-31 a "
                            "wrong guess rewrote an append_only registry (BUG-1149)")
+    #: BUG-1540: the mode a NEW artifact is created with. Required, for the same reason the width is: `mkstemp`
+    #: creates 0600 and that inheritance is what silently narrowed 932 files, so leaving it to the umask is leaving
+    #: it to an accident. Declared in OCTAL TEXT so the value reads as permissions rather than as a decimal 420.
     return style
 
 
@@ -824,6 +886,7 @@ def write_document(path: Path, text: str, *, writer: str, owned_keys: set[str],
     backup_path: Path | None = _backup(path, writer) if backup else None
     path.parent.mkdir(parents=True, exist_ok=True)
     fd, tmp = tempfile.mkstemp(dir=str(path.parent), prefix=".wg_", suffix=path.suffix)
+    _inherit_mode(Path(tmp), path)             # BUG-1540
     try:
         with os.fdopen(fd, "w", encoding="utf-8", newline="") as fh:
             fh.write(text)
@@ -1296,6 +1359,49 @@ def selftest() -> int:
         print("ok   selftest/concurrent_append_is_mutually_exclusive (locked " + str(_rows_locked) + "/"
               + str(_workers * _per_worker) + ", unlocked baseline " + str(_rows_unlocked) + "/"
               + str(_workers * _per_worker) + " - the baseline is what makes the pass mean something)")
+        # 22-24. A GUARDED WRITE MUST NOT CHANGE WHAT THE ARTIFACT IS (BUG-1540, MEASURED 2026-11-16). mkstemp
+        #    creates 0600 and os.replace carries the TEMP file's mode onto the destination, so a rewrite of a 0644
+        #    artifact left it -rw------- and a rewrite of an EXECUTABLE dropped its exec bit - invisibly to git
+        #    (which records ONE bit), to git status/diff, to the commit boundary, and to every rail that reads
+        #    staged bytes. #22-#24 are read off the PRODUCED FILE, and #22a is the NULL BASELINE (D-3273): a raw
+        #    mkstemp file is asserted 0600 in the same run, so a pass cannot come from a wide umask or from a
+        #    control that never entered the code path it claims to test.
+        _declared_mode = int(str(write_policy()["new_file_mode"]), 8)
+        _um = os.umask(0o022)
+        os.umask(_um)                          # READING the umask is the only way; it is restored immediately
+        _raw_fd, _raw = tempfile.mkstemp(dir=str(_tmpdir), prefix=".baseline_")
+        os.close(_raw_fd)
+        _mode_ctl = [("mode_22a_baseline_mkstemp_is_owner_only",
+                      oct(stat.S_IMODE(os.stat(_raw).st_mode)), oct(0o600))]
+        #: 22. A REWRITE PRESERVES THE DESTINATION'S MODE. 0o640 is chosen because it is neither mkstemp's 0600
+        #: nor the declared 0644: a pass cannot come from either default.
+        _keep = _tmpdir / "keeps_mode.yaml"
+        _keep.write_text("a: 1" + chr(10), encoding="utf-8")
+        os.chmod(_keep, 0o640)
+        with contextlib.redirect_stdout(io.StringIO()):
+            write_document(_keep, "a: 2" + chr(10), writer="selftest", owned_keys={OWNED_ANY}, journal=False)
+        _mode_ctl.append(("mode_22_replace_preserves_destination_mode",
+                          oct(stat.S_IMODE(os.stat(_keep).st_mode)), oct(0o640)))
+        #: 23. A NEW ARTIFACT IS THE DECLARED MODE MINUS THE UMASK - not owner-only, and not the umask alone.
+        _new = _tmpdir / "brand_new.yaml"
+        with contextlib.redirect_stdout(io.StringIO()):
+            write_document(_new, "a: 1" + chr(10), writer="selftest", owned_keys={OWNED_ANY}, journal=False)
+        _mode_ctl.append(("mode_23_new_artifact_is_declared_not_owner_only",
+                          oct(stat.S_IMODE(os.stat(_new).st_mode)), oct(_declared_mode & ~_um)))
+        #: 24. AN EXECUTABLE STAYS EXECUTABLE. This is the arm that bit: pipeline/omlx_engine_guard.sh went
+        #: 100755 -> 100644 under a rewrite, and it is the file launchd runs at boot.
+        _ex = _tmpdir / "boot_script.sh"
+        _ex.write_text("#!/bin/sh" + chr(10), encoding="utf-8")
+        os.chmod(_ex, 0o755)
+        with contextlib.redirect_stdout(io.StringIO()):
+            write_document(_ex, "#!/bin/sh" + chr(10) + "echo hi" + chr(10), writer="selftest",
+                           owned_keys={OWNED_ANY}, journal=False)
+        _mode_ctl.append(("mode_24_executable_stays_executable",
+                          oct(stat.S_IMODE(os.stat(_ex).st_mode)), oct(0o755)))
+        for _n, _got, _want in _mode_ctl:
+            print(("ok   selftest/" if _got == _want else "FAIL selftest/") + _n + " (" + _got + ")")
+        if any(g != w for _n, g, w in _mode_ctl):
+            return 1
     _inv, _ref = _selftest_counts()
     print("ok write_guard selftest: " + str(_inv) + " invariants hold (own-cell edit lands, foreign-cell edit refused, row-count "
           "change refused, OWNED_ANY honoured, cell-scoped DOCUMENT write refused, document pre-image receipted, a "

@@ -36,6 +36,23 @@ guard_coverage:
     printed on every run; the ceiling makes the debt bounded and forces a decision to grow it. A writer whose
     exemption is retirable (not owner-gated) is named as the next I1 step inside its own reason.
 
+write_policy:
+  # THE MODE OF A *NEW* ARTIFACT IS DECLARED, NEVER INHERITED FROM THE TEMP FILE (C12, BUG-1540).
+  # `tempfile.mkstemp` creates 0600, and os.replace carries that mode onto the destination, so a governed write
+  # silently narrowed what it wrote: MEASURED 2026-11-16, 932 of 3041 tracked files read -rw------- on disk while
+  # git said 100644, and pipeline/omlx_engine_guard.sh lost 100755 -> 100644 - a boot script launchd runs.
+  # git records ONE permission bit, so none of it was visible to git status, git diff, the commit boundary or any
+  # rail that reads staged bytes. An EXISTING destination is not read from here: its own mode is inherited, so a
+  # rewrite can never change what the artifact IS. This value governs only a destination that does not yet exist.
+  # QUOTED ON PURPOSE: unquoted 0644 is the int 420 in YAML 1.1, and int(str(420), 8) = 272 - a wrong mode.
+  new_file_mode: '0644'
+  why: >-
+    MEASURED 2026-11-16 (BUG-1540). scripts/lib/write_guard.py#_inherit_mode is the ONE reader of this value, and
+    `python3 scripts/lib/write_guard.py --selftest` drives three controls over it: a replace PRESERVES the
+    destination's mode, a NEW artifact is not owner-only but this declared value minus the umask, and an
+    EXECUTABLE stays executable. Fail-closed when absent: a mode nobody declared is an accident of mkstemp, and
+    that accident is this bug.
+
 document_style:
   # THE EMITTER WIDTH IS DECLARED, NEVER GUESSED (C12, BUG-1149). A YAML emitter folds a long scalar at the
   # width the DUMPER chooses, so this number decides every byte of every record's rendering - it is not layout.

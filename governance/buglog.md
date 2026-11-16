@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1626 decisions (census stamp 5081ede07fec6c7d, 2026-11-16) · 1382 bugs (366 open / 1014 closed / 2 held; highest OPEN = BUG-1540) · 132 open tasks (MUST 43 / SHOULD 83 / WORTH 6; OWNER-moved 1, pipeline-moved 131; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1626 decisions (census stamp 5081ede07fec6c7d, 2026-11-16) · 1382 bugs (365 open / 1015 closed / 2 held; highest OPEN = BUG-1537) · 133 open tasks (MUST 44 / SHOULD 83 / WORTH 6; OWNER-moved 1, pipeline-moved 132; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1626 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 888 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1626, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 366 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 103 · 🟨 MED 196 · 🟩 LOW 52 · UNLABELLED 0 (BUG-757) of 366 open.
+> Open BUGS by severity (population = the census's 365 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 103 · 🟨 MED 195 · 🟩 LOW 52 · UNLABELLED 0 (BUG-757) of 365 open.
 >
 > **OWNER LANE (1) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -20,7 +20,7 @@
 > |---|---|---|---|
 > | T-417 | 🔴 MUST | RUN LANE-A AS DECLARED WAVES - 237 repo-text bugs, 15 at a time, each wave closed only by a rail run the condu | (1) A wave is 15 rows or fewer, declared before it starts, and every r |
 >
-> **PIPELINE LANE (131) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
+> **PIPELINE LANE (132) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
 >
 > | id | pri | state | task | evidence |
 > |---|---|---|---|---|
@@ -37,7 +37,7 @@
 > | T-375 | 🔴 MUST | 🔴 open | THE CORPUS PASS, SIZED IN BYTES - 1,096 distinct library works are converted by nothing on this host, and the  | MEASURED 2026-11-11 by the FIRST live run of scripts/measure_corpus_identity.py: library 1 |
 > | T-376 | 🔴 MUST | 🔴 open | STOP THE BLEED AT THE WRITER - the write_guard must not copy a pre-state whose bytes git already holds, becaus | MEASURED 2026-11-11, by the rotation's own receipts: `governance/evidence/reclaim_audit_20 |
 >
-> _the face is a VIEW: 12 of 131 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 132 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 >
 > **STANDING RULES — in effect, never close (1):**
 >
@@ -48080,7 +48080,7 @@ Four arms, all run:
 What is NOT fixed and is named rather than left implicit: the interpreter is still `python3` by default (now overridable via `MAXWELL_PYTHON` and always NAMED on failure). Whether this repository should pin one interpreter for every shell rail is a wider declaration than this bug — the rails' python and the engine's own `oracle_python` are two different interpreters on purpose, so the declaration belongs with them, not here.
 
 
-## BUG-1540 (MED, OPEN 2026-11-16) — A CRASH-SAFE WRITE INHERITS THE TEMP FILE'S MODE, SO A REWRITE OF AN EXECUTABLE ARTIFACT SILENTLY DROPS ITS EXECUTABLE BIT — AND GIT TRACKS ONLY THAT ONE BIT, SO NO RAIL CAN SEE THE REST
+## BUG-1540 (MED, FIXED 2026-11-16) — A CRASH-SAFE WRITE INHERITS THE TEMP FILE'S MODE, SO A REWRITE OF AN EXECUTABLE ARTIFACT SILENTLY DROPS ITS EXECUTABLE BIT — AND GIT TRACKS ONLY THAT ONE BIT, SO NO RAIL CAN SEE THE REST
 
 **Found by:** my own commit `0fd25798`, in its own diff line: `mode change 100755 => 100644 pipeline/omlx_engine_guard.sh`. I had rewritten the boot guard with `tempfile.NamedTemporaryFile -> os.replace` to satisfy C6 — and the temp file's mode came with it.
 
@@ -48091,3 +48091,33 @@ What is NOT fixed and is named rather than left implicit: the interpreter is sti
 **The repair, named rather than half-done.** In `scripts/lib/write_guard.py#(the mkstemp helper and the row writer)`: read the destination's mode before the replace and `os.chmod(tmp, stat.S_IMODE(...))` it onto the temp file; for a NEW artifact apply the declared default (0644 masked by umask) rather than 0600. It is one writer and one place, which is the entire argument for C21 here — but it changes the ONE path every governed artifact is written through, so it gets its own controls (a replace preserves mode; a new file does not become owner-only; an executable stays executable) and its own draw, not a footnote in a fix for something else.
 
 **What is already done:** the executable bit is restored on `pipeline/omlx_engine_guard.sh` (the artifact the defect was found on), and the class is recorded here so the next `os.replace` in this tree is written by someone who knows the mode travels with the temp file.
+
+---
+
+### BUG-1540 FIXED 2026-11-16 — the mode is now INHERITED where a destination exists and DECLARED where it does not, and the readings are these
+
+**The forward repair (one writer, five sites, one declared cell).** `scripts/lib/write_guard.py#_inherit_mode(tmp, destination)` reads the destination's mode with `stat.S_IMODE` and `os.chmod`s the TEMP file to it before the replace, so `os.replace` can no longer change what the artifact IS. A destination that does not exist has no mode to inherit; there the DECLARED value applies (`write_policy.new_file_mode: '0644'` minus the process umask, read-and-restored because reading it is the only way). Wired at all **five** mkstemp sites — `temp_beside`, `_write_csv_atomic`, `append_lines`, `write_document` (grep count 5), so a governed write of any shape is covered, not the one shape the bug was found on.
+
+**The config cell is its own block, and that is an ontological correction, not tidiness.** `document_style` is how a whole-document artifact is *rendered* (emitter width, flow style, which registries are style-checked). A mode is not a rendering: it is what the artifact *is* on the filesystem, and `_inherit_mode` serves EVERY writer here (rows, ledgers, documents), not only document writers. Filing a write-wide property under a document-only block would send the next reader to the wrong place and the next writer to the wrong key. So `config/artifact_ownership.yaml#write_policy` is a declared block of its own, `write_policy()` is its ONE reader, and it is fail-closed twice: absent cell → refusal naming mkstemp's 0600, and a non-octal cell → refusal naming the trap (`0644` is TEXT; unquoted it is the int 420 in YAML 1.1 and `int(str(420), 8)` = 272, a wrong mode). The `new_file_mode` requirement the in-flight patch had put inside `document_style()` was REMOVED from there — a key in the wrong home is the drift this bug is about, one level up.
+
+**Controls #22–#24, and the baseline that makes them mean something (D-3273).** `python3 scripts/lib/write_guard.py --selftest` → `24 invariants hold`, `9 expected refusals`:
+
+| control | reading |
+|---|---|
+| `mode_22a_baseline_mkstemp_is_owner_only` | `0o600` — the NULL BASELINE: a raw `mkstemp` file, asserted in the same run |
+| `mode_22_replace_preserves_destination_mode` | `0o640` — destination chmod'd 0640 (neither 0600 nor the declared 0644, so no default can produce the pass) |
+| `mode_23_new_artifact_is_declared_not_owner_only` | `0o644` — the declared value minus umask |
+| `mode_24_executable_stays_executable` | `0o755` — the arm that actually bit (`pipeline/omlx_engine_guard.sh`, launchd's boot script) |
+
+**A/B run BEFORE the claim, not after (D-3530).** The same three writes re-run with `_inherit_mode` monkeypatched to a no-op — i.e. the pre-fix code exactly:
+
+```
+ARM A (fix live)    rewrite-> 0o640  new-> 0o644  exec-> 0o755
+ARM B (neutered)    rewrite-> 0o600  new-> 0o600  exec-> 0o600
+```
+
+The three controls therefore CAN TELL; they are not a green that would be green anyway.
+
+**The backlog was REPAIRED, to the mode git records, and its count is the reading.** MEASURED at repair time: 3041 tracked files, of which **932 read `-rw-------` on disk while git said `100644`**, **0 of them executable-in-git** (so no exec bit was still lost), exec-bit mismatch **0**, and `.env` is **ignored and never tracked** (`git check-ignore` confirms), so NO tracked file is declared a secret and the two token-bearing names among the 932 (`governance/ANCHOR2_KEY_V8_20261007.json`, `governance/HANDOFF_20261026_OMLX_HF_TOKEN_AND_PREFLIGHT.md`) are already at `100644` in git — a mode is not a secret control, and widening their disk mode adds no exposure git has not already declared. One pass set every tracked file to its index mode: `932` transitions of exactly `0o600 → 0o644`, and the re-measure is `{(100644, 0o644): 3010, (100755, 0o755): 31}` — **0 files disagree with git, 0 exec mismatches**. Post-repair `python3 scripts/check_repo_integrity.py` → rc 0.
+
+**What this fix does NOT cover, named rather than implied.** A census over `pipeline/`, `scripts/` and `tools/` (0 model calls) finds **145 modules that temp-then-replace, of which only 8 go through write_guard: 137 modules / ~150 sites create a 0600 temp (`mkstemp`/`NamedTemporaryFile`) and rename it into place themselves**. The governed writers are now fixed; those sites can still narrow a mode, and a rail cannot see it because git carries one bit. The instrument that WOULD see it is a census over `git ls-files` comparing disk mode to index mode with a baseline of 0 — filed as **T-460** with this measurement, not fabricated here. Note also what the 932 named: `.gitignore`, `AGENTS.md.bak-20261102`, `DECISION-LOG.md`, `MASTER-TASK-REGISTER.md`, `agent/session_seed.yaml` — a mix WIDER than write_guard's callers, which is why the census is the only instrument that answers the question, and why the repair alone is not the close.

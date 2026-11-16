@@ -346,6 +346,15 @@ free_cloud_ladder:
       #: ENFORCED IN CODE (scripts/check_free_tier_superiority.py, fault class (iii)) and deliberately NOT restated
       #: as a config key nothing reads - an inert declaration reads as done while asserting nothing (D-3212).
     absent_or_unresolved_verdict: REFUSED   # absent is not zero, and not zero is not "probably fine" (D-2957)
+    #: THE CELL SELECTOR IS A DAY **AND**, OPTIONALLY, A SESSION (BUG-1562, MEASURED 2026-11-17). `day` was added
+    #: by D-3438 so a claim would name its sitting, and it was one grain too coarse: a day can hold TWO sittings,
+    #: one of them PARTIAL. MEASURED on F0: summarisation_fidelity 2026-11-16 holds 24 rows of which 8 are `na`
+    #: (the pre-TokenWindow contended run), so the rung prices 16 gradable items against the baseline's 24 and the
+    #: reader's (v) refuses a claim that is TRUE. A cell may now also name `session:` and `baseline_session:` -
+    #: the stamp `scripts/run_free_tier_superiority.py` writes ONCE per sitting on every row it takes. Naming ONE
+    #: side only is fault (xiv): a selector applied to half a comparison is two rulers again. A session that no row
+    #: carries resolves to NOTHING (absent is not a value, D-2957) - so this closes the defect for every sighting
+    #: taken from 2026-11-17 onward and CANNOT retro-fit the rows already on the witness.
     may_only_narrow: true                   # PROVEN never re-admits material sovereignty_rule refuses
   tiers:
     # ORDER IS EVIDENCE-DRIVEN, NOT BRAND-DRIVEN. Re-measured 2026-11-01 across SIX runs of
@@ -413,14 +422,15 @@ free_cloud_ladder:
           day: '2026-11-11'        #: D-3438/BUG-1396: the sitting the reading is taken from. Required, and it can
                                    #: only NARROW - the twelve legacy undated baseline rows are excluded, not
                                    #: averaged in.
-        #: ⚠️ DECLARED, MEASURED, AND **NOT LISTED** — BUG-1562. This class was WON (1.000 @ 1.07 s vs the seat's
-        #: 0.833 @ 10.79 s, 10.1x) and the cell still CANNOT be declared, because `day` is a coarser key than a
-        #: SITTING: that day holds TWO sittings of the rung on one instrument (fingerprint 609aed9a48100d9e), one
-        #: PARTIAL — 24 rows of which 8 are `na` from the pre-TokenWindow contended run — so the rung prices 16
-        #: gradable items against the baseline's 24. The reader's (v) then refuses the cell, correctly: two
-        #: denominators are two rulers. The claim this note makes is LIMITED and exact: a lawful win exists on that
-        #: day and CANNOT BE PRICED by a day-keyed selector. Fixing it needs a per-SESSION stamp on the witness
-        #: rows (the door does not write one), which is the next act — not a looser denominator here.
+        #: ⚠️ WON, MEASURED, AND STILL **NOT LISTED** — BUG-1562 (FIXED 2026-11-17, the cell needs a RE-SIT).
+        #: This class was won (1.000 @ 1.07 s vs the seat's 0.833 @ 10.79 s, 10.1x) on summarisation_fidelity,
+        #: day 2026-11-16. That day holds TWO sittings of the rung on one instrument (fingerprint
+        #: 609aed9a48100d9e), one PARTIAL — 24 rows of which 8 are `na` from the pre-TokenWindow contended run — so
+        #: a day-keyed cell prices 16 gradable items against the baseline's 24 and the reader's (v) refuses it.
+        #: The remedy is IN FORCE (the door now stamps `session` on every row, and a cell may name `session:` +
+        #: `baseline_session:`), but it cannot retro-fit: the rows of that day carry NO session and an absent stamp
+        #: is never inferred. So this cell becomes declarable the moment the fixture is RE-SAT at F0's cost — 12
+        #: invented items, ~1 s each locally, free — and NOT by loosening a denominator to make an old claim fit.
         - model: openai/gpt-oss-20b
           fixture: evidence_decision
           baseline_model: gpt-oss-20b-MXFP4-Q8

@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1633 decisions (census stamp 5d3e6f67a9409034, 2026-11-16) · 1405 bugs (366 open / 1037 closed / 2 held; highest OPEN = BUG-1562) · 130 open tasks (MUST 42 / SHOULD 82 / WORTH 6; OWNER-moved 1, pipeline-moved 129; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1633 decisions (census stamp 5d3e6f67a9409034, 2026-11-16) · 1405 bugs (365 open / 1038 closed / 2 held; highest OPEN = BUG-1549) · 130 open tasks (MUST 42 / SHOULD 82 / WORTH 6; OWNER-moved 1, pipeline-moved 129; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1633 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 895 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1633, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 366 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 102 · 🟨 MED 197 · 🟩 LOW 52 · UNLABELLED 0 (BUG-757) of 366 open.
+> Open BUGS by severity (population = the census's 365 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 102 · 🟨 MED 196 · 🟩 LOW 52 · UNLABELLED 0 (BUG-757) of 365 open.
 >
 > **OWNER LANE (1) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -49307,7 +49307,7 @@ anywhere in the tree: the `bak-` key was never needed for a reading and was not 
 transcript, and a Brev org key can launch BILLABLE GPU instances. It should be REVOKED in the console. This entry
 records the reading, not the secret.
 
-## BUG-1562 (MED, OPEN 2026-11-17) — A DAY IS COARSER THAN A SITTING: ONE DAY HOLDS A PARTIAL RUN AND A COMPLETE ONE, SO A WON CELL PRICES 16 GRADABLE ITEMS AGAINST THE BASELINE'S 24 AND THE LICENCE REFUSES A CLAIM THAT IS TRUE
+## BUG-1562 (MED, FIXED 2026-11-17) — A DAY IS COARSER THAN A SITTING: ONE DAY HOLDS A PARTIAL RUN AND A COMPLETE ONE, SO A WON CELL PRICES 16 GRADABLE ITEMS AGAINST THE BASELINE'S 24 AND THE LICENCE REFUSES A CLAIM THAT IS TRUE
 
 **FOUND BY BUG-1555's OWN FIX, within the same act.** Widening the licence's evidence surface from one cell to a
 list forced the reader to resolve a SECOND cell for the first time — and it refused it:
@@ -49348,6 +49348,41 @@ be as fine as the thing it selects.**
 **STANDING UNTIL FIXED:** the summarisation_fidelity win stays UNDECLARED. That is the licence working: a true claim
 that cannot be priced is refused, and the refusal costs nothing but a class of work left unlicensed. Recorded in the
 config at the exact place the cell would have gone, so the reading is not lost with the decision.
+
+**RESOLVED 2026-11-17 — a per-SESSION selector, one grain below the day.**
+
+    door:   SESSION_KEY = "session"; sit_cell() takes ONE `measured_utc()` BEFORE the first request and stamps it
+            on every row of that cell, so "which run do you mean" is answered by the EVIDENCE and never inferred
+            from row order. assert_row_shape() REFUSES a row with no session.
+    reader: cell_rows(..., session=...) filters one grain below `day`; a cell may name `session:` AND
+            `baseline_session:`; naming ONE side only is fault (xiv).
+    config: superiority_licence records the selector and its limits (see the block).
+
+FOUR REVERSALS AND DEDUCTIONS MADE WHILE BUILDING IT, each from a control that fired:
+ 1. A DATED GRACE WINDOW WAS WRITTEN AND DELETED. First shape: "a row may omit its session if dated before
+    2026-11-17". MEASURED: `measured_utc()` is UTC, so a row taken at 2026-11-16T23:46Z read as LEGACY against a
+    LOCAL cutoff and EVERY row passed — the exemption swallowed the rule it guarded. assert_row_shape governs the
+    rows THIS door writes (it has never validated the witness's older families, which lack `attempts`,
+    `paced_wait_s` and `cfg_fp` too), so the rule is ABSOLUTE and the date is GONE. One constant deducted, one
+    whole class of clock-boundary defect removed with it.
+ 2. THE FIRST INVENTED WITNESS COULD NOT REPRODUCE THE DEFECT, which was the useful failure: both sides carried
+    the same proportion of `na` rows, so both pools shrank equally and the day-keyed cell PASSED. The control now
+    reproduces the REAL asymmetry — the rung's partial run contributed 6 GRADABLE items before being throttled,
+    while the baseline completed both sittings — so day-keyed the sides are 14 and 16, session-keyed 8 and 8.
+ 3. A SESSION ON ONE SIDE IS A FAULT, NOT A CONVENIENCE. Selecting the rung's run and leaving the baseline on the
+    whole day is exactly the two-rulers defect (v) exists to refuse, arrived at from the other direction; (xiv).
+ 4. NO RETRO-FIT, STATED AS A LIMIT RATHER THAN A GAP. The rows already on the witness carry no session, and an
+    absent stamp is never inferred (D-2957), so the summarisation_fidelity win stays UNDECLARED until that fixture
+    is RE-SAT — 12 invented items, free, ~1 s each. The alternative (loosen (v) so old rows fit) was refused:
+    a tolerance on a denominator is a tolerance on the ruler.
+
+CONTROLS 46 -> 51 at the door, 27 -> 31 at the reader, all two-sided:
+    door:   a cell stamps ONE session on every row; it is the sitting's own start stamp, not a per-item one;
+            a row with no session REFUSES; a non-string session REFUSES.
+    reader: (v) a day-keyed cell on a day holding a partial sitting is REFUSED (the defect, reproduced);
+            the SAME witness with one session selector added LICENSES the claim it always held;
+            (xiv) a session named on one side only is refused;
+            a session that no row carries resolves to NOTHING.
 
 ## BUG-1563 (LOW, FIXED 2026-11-17) — A TWO-CLASS LICENCE PRINTED ONE CELL'S NUMBERS UNDER ITSELF, SO `median 0.95 s vs 7.15 s` SAT NEXT TO A CLAIM ABOUT TWO CLASSES AND BELONGED TO NEITHER OF THEM BOTH
 

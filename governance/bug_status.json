@@ -3,8 +3,8 @@
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
   "total_ids": 1405,
-  "open_n": 366,
-  "closed_n": 1037,
+  "open_n": 365,
+  "closed_n": 1038,
   "held_n": 2,
   "c15_threshold": 5,
   "c15_must_append_to_handoffs": true,
@@ -3847,15 +3847,6 @@
         "pipeline/query.py",
         "scripts/apply_dedup_marks.py"
       ]
-    },
-    {
-      "id": "BUG-1562",
-      "title": "(MED, OPEN 2026-11-17) \u2014 A DAY IS COARSER THAN A SITTING: ONE DAY HOLDS A PARTIAL RUN AND A COMPLETE ONE, SO A WON CELL PRICES 16 GRADABLE",
-      "events": 1,
-      "artifacts": [
-        "governance/model_eval_checkpoint.jsonl",
-        "run_free_tier_superiority.py"
-      ]
     }
   ],
   "closed": [
@@ -4895,6 +4886,7 @@
     "BUG-1559",
     "BUG-1560",
     "BUG-1561",
+    "BUG-1562",
     "BUG-1563"
   ],
   "held": [

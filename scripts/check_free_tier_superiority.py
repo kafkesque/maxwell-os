@@ -37,6 +37,8 @@ FAULT CLASSES (each one is a claim that does not resolve, which is the D-3034 er
         (BUG-1559: a tier that records an id as too slow and still lets a sitting point at it)
   (xii) a cell whose fixture carries no declared `fixture_classes` entry    -> a ruler that measures no work
         (BUG-1555: the licence is over CLASSES, so a cell that names no class licenses nothing — fail-closed)
+  (xiv) a cell naming a `session` on ONE side of the comparison only   -> two rulers, selected differently
+        (BUG-1562: a selector applied to one half is the fault (v) check refusing itself)
   (xiii) the RETIRED singular `superiority_cell`, or a `superiority_cells` that is not a list
         (BUG-1555: the surface is a LIST; a reader that honours both shapes keeps two homes for one fact)
 
@@ -194,7 +196,8 @@ def load_rows(path: Path) -> list[dict[str, Any]]:
     return rows
 
 
-def cell_rows(rows: list[dict[str, Any]], suite: str, model: str, day: str | None = None) -> list[dict[str, Any]]:
+def cell_rows(rows: list[dict[str, Any]], suite: str, model: str, day: str | None = None,
+              session: str | None = None) -> list[dict[str, Any]]:
     """Return the rows one model produced on one suite, optionally on ONE named day.
 
     Args:
@@ -205,6 +208,9 @@ def cell_rows(rows: list[dict[str, Any]], suite: str, model: str, day: str | Non
             begins with it are returned - so a witness holding two sittings of one model yields the ONE
             the claim names instead of a pool of both (D-3438/BUG-1396). A row with no `measured_utc`
             never matches a named day: its date is UNRECORDED, not guessed.
+        session: the SITTING the claim names (BUG-1562), one grain below the day. A witness can hold two
+            sittings on one day - one partial - and a day-keyed selector then prices 16 gradable items
+            against a complete 24. A row carrying no session never matches a named one.
 
     Returns:
         Rows matching both, with unmeasured rows (err set) and not-applicable rows removed.
@@ -216,6 +222,10 @@ def cell_rows(rows: list[dict[str, Any]], suite: str, model: str, day: str | Non
         if row.get("err") or row.get("na"):
             continue
         if day is not None and not str(row.get("measured_utc") or "").startswith(str(day)):
+            continue
+        #: BUG-1562: a DAY is coarser than a SITTING, so a cell may name the session it means. A row with no
+        #: session never matches a named one - absent is not a value (D-2957), the same rule the day selector uses.
+        if session is not None and str(row.get(SESSION_KEY) or "") != str(session):
             continue
         out.append(row)
     return out
@@ -254,6 +264,7 @@ def median_secs(cell: list[dict[str, Any]]) -> float | None:
 
 
 CATALOGUE_KEY = "catalogue_only"
+SESSION_KEY = "session"
 
 
 def declaration_conflicts(tier: dict[str, Any]) -> list[str]:
@@ -369,11 +380,17 @@ def judge_cell(tid: str, tier: dict[str, Any], cell: dict[str, Any], rows: list[
         faults.append("(xii) " + where + ": fixture " + fixture + " has NO declared task class in the "
                       "licence's `fixture_classes` - the licence is over CLASSES, so a cell that names no "
                       "class licenses no work (a fixture without a class is a ruler that measures nothing)")
+    rung_session = cell.get(SESSION_KEY)
+    base_session = cell.get("baseline_" + SESSION_KEY)
+    if (rung_session is None) != (base_session is None):
+        faults.append("(xiv) " + where + ": names a `" + SESSION_KEY + "` on ONE side only - a selector applied "
+                      "to one half of a comparison is two rulers again, which is the very fault (v) exists to "
+                      "refuse (BUG-1562)")
     if model not in [str(m) for m in (tier.get("models") or [])]:
         faults.append("(x) " + where + ": measures " + model + ", which is not in this tier's own models "
                       "list - a route that is not declared")
-    mine = cell_rows(rows, fixture, model, day)
-    theirs = cell_rows(rows, fixture, baseline, day)
+    mine = cell_rows(rows, fixture, model, day, rung_session)
+    theirs = cell_rows(rows, fixture, baseline, day, base_session)
     if not mine:
         return (faults + ["(iv) " + where + ": the witness carries NO row for " + model + " on " + fixture
                           + " - a claim that does not resolve (D-3034)"], None)
@@ -392,7 +409,8 @@ def judge_cell(tid: str, tier: dict[str, Any], cell: dict[str, Any], rows: list[
     score_mine, score_theirs = score(mine), score(theirs)
     secs_mine, secs_theirs = median_secs(mine), median_secs(theirs)
     reading = {"score_rung": score_mine, "score_base": score_theirs, "secs_rung": secs_mine,
-               "secs_base": secs_theirs, "n": n_mine, "ifp": fps.pop(), "fixture": fixture, "day": day}
+               "secs_base": secs_theirs, "n": n_mine, "ifp": fps.pop(), "fixture": fixture, "day": day,
+               SESSION_KEY: rung_session}
     if score_mine is None or score_theirs is None:
         return (faults + ["(iv) " + where + ": a claimed cell carries no gradable row"], None)
     if score_mine < score_theirs:
@@ -729,6 +747,47 @@ def selftest() -> int:
                        "tiers": [retired]}, base + win)
     check("(xiii) the RETIRED singular `superiority_cell` is refused, never silently promoted",
           any(f.startswith("(xiii)") and "RETIRED" in f for f in faults), faults)
+
+    # ── BUG-1562: one day, TWO sittings - the selector must be as fine as the thing it selects ───────────────
+    #: the witness as it really is: a COMPLETE sitting (s2/b2) beside a PARTIAL one (s1/b1, six items throttled)
+    complete = [dict(row, session="s2") for row in _rows("cloud-x", [True] * 8, [0.5] * 8)]
+    #: THE ASYMMETRY IS THE POINT, and it is the real one: the rung's PARTIAL run contributed 6 GRADABLE items
+    #: before it was throttled (and 6 `na` that are excluded), while the baseline was sat twice and completed
+    #: both times. Day-keyed the two sides are 14 and 16; session-keyed they are 8 and 8 - the same witness,
+    #: priced two ways, which is exactly what makes this a SELECTOR defect rather than a data defect.
+    partial_run = ([dict(row, session="s1") for row in _rows("cloud-x", [True] * 6, [0.5] * 6)]
+                   + [dict(row, session="s1", ok=False, na=True, err="CONTENDED")
+                      for row in _rows("cloud-x", [False] * 6, [0.5] * 6)])
+    base_complete = [dict(row, session="b2") for row in _rows("local-y", [True] * 8, [4.0] * 8)]
+    base_partial = [dict(row, session="b1") for row in _rows("local-y", [True] * 8, [4.0] * 8)]
+    two_sittings = complete + partial_run + base_complete + base_partial
+    by_day = {"model": "cloud-x", "fixture": "invented_suite", "baseline_model": "local-y", "day": "2026-11-11"}
+    faults, _ = judge({LICENCE_KEY: {"evidence_states": states, "fixture_classes": dict(classes)},
+                       "tiers": [_tier(models=["cloud-x"], superiority="PROVEN", superiority_cells=[by_day])]},
+                      two_sittings)
+    check("(v) a DAY-keyed cell on a day holding a partial sitting is refused (the defect)",
+          any(f.startswith("(v)") for f in faults), faults)
+
+    by_run = dict(by_day, session="s2", baseline_session="b2")
+    faults, table = judge({LICENCE_KEY: {"evidence_states": states, "fixture_classes": dict(classes)},
+                           "tiers": [_tier(models=["cloud-x"], superiority="PROVEN", superiority_cells=[by_run])]},
+                          two_sittings)
+    check("(BUG-1562) the SAME witness, one session selector added, licenses the claim it always held",
+          not faults and table[0]["licensed"] == ["invented_class"], (faults, table))
+
+    one_sided = dict(by_day, session="s2")
+    faults, _ = judge({LICENCE_KEY: {"evidence_states": states, "fixture_classes": dict(classes)},
+                       "tiers": [_tier(models=["cloud-x"], superiority="PROVEN", superiority_cells=[one_sided])]},
+                      two_sittings)
+    check("(xiv) a session named on ONE side only is two rulers, selected differently",
+          any(f.startswith("(xiv)") for f in faults), faults)
+
+    ghost_run = dict(by_day, session="s9", baseline_session="b9")
+    faults, _ = judge({LICENCE_KEY: {"evidence_states": states, "fixture_classes": dict(classes)},
+                       "tiers": [_tier(models=["cloud-x"], superiority="PROVEN", superiority_cells=[ghost_run])]},
+                      two_sittings)
+    check("a session that no row carries resolves to NOTHING (absent is not every row)",
+          any(f.startswith("(iv)") for f in faults), faults)
 
     # ── D-3438 / BUG-1396: the cell must NAME its sitting, and a day may only NARROW ───────────────────────
     undated = dict(cell)

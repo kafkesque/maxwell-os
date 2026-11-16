@@ -109,6 +109,17 @@ MAX_ATTEMPTS = 2
 #: The row shape the LOOP and the GATE both read. This door ADDS fields (measured_utc, provider, carrier,
 #: http_class) and may never OMIT one: a row that is a subset of the harness row would be pooled by `_row_key`
 #: and then priced by the reader with a hole in it. Asserted by `assert_row_shape` before every write.
+SESSION_KEY = "session"
+#: BUG-1562: A DAY IS COARSER THAN A SITTING. `measured_utc` names the day, and one day can hold two sittings -
+#: MEASURED 2026-11-16: the rung has 24 rows on summarisation_fidelity of which 8 are `na` (the pre-TokenWindow
+#: contended run) beside a complete 12/12 one, so the rung prices 16 gradable items against the baseline's 24 and
+#: the reader's (v) refuses a TRUE claim. The remedy is a selector one grain below the day: `session` is stamped
+#: ONCE per sitting, so a cell can name the run it means.
+#: AND THERE IS NO GRACE WINDOW, deliberately: a dated exemption was written first and DELETED, because the clock
+#: this file stamps with is UTC and a local date boundary let EVERY row through (MEASURED: a row at
+#: 2026-11-16T23:46Z counted as "legacy" against a 2026-11-17 local cutoff). `assert_row_shape` governs the rows
+#: THIS door writes - it has never been a validator for the witness's older families, which lack `attempts`,
+#: `paced_wait_s` and `cfg_fp` too - so an absolute rule costs nothing and a date would rot.
 CORE_ROW_KEYS = ("model", "suite", "id", "ok", "detail", "secs", "err", "ctx_tokens", "stab_key", "pred",
                  "finish_reason", "budget_tokens", "completion_tokens", "prompt_tokens", "attempts", "cfg_fp",
                  "ifp")
@@ -387,6 +398,14 @@ def assert_row_shape(row: dict[str, Any]) -> None:
     if not row.get("measured_utc"):
         raise Refusal("REFUSED (" + WRITER + "): refusing to write a row with no measured_utc - the licence's "
                       "'same day' condition would then be declared and unenforceable (D-3273)")
+    session = row.get(SESSION_KEY)
+    if session and not isinstance(session, str):
+        raise Refusal("REFUSED (" + WRITER + "): " + SESSION_KEY + " must be a string stamp, not "
+                      + type(session).__name__ + " - a selector that cannot be compared selects nothing")
+    if not session:
+        raise Refusal("REFUSED (" + WRITER + "): refusing to write a row with no " + SESSION_KEY
+                      + " - a day is COARSER than a sitting (BUG-1562): two sittings on one day pool, and the "
+                      "reader then prices a partial run against a complete one and refuses a claim that is true")
 
 
 def sit_cell(items: list[dict], model: str, call: Callable[..., dict[str, Any]], *, suite: str,
@@ -422,6 +441,10 @@ def sit_cell(items: list[dict], model: str, call: Callable[..., dict[str, Any]],
     rows: list[dict[str, Any]] = []
     last = 0.0
     last_prompt = 0
+    #: ONE stamp for the whole sitting, taken BEFORE the first request (BUG-1562). Every row of this cell carries
+    #: it, so "which run do you mean" is answered by the evidence rather than inferred from row order. Second
+    #: resolution is enough because a cell is never interleaved with another cell of the same (suite, model).
+    session = measured_utc()
     for item in items:
         budget = int(item.get("max_tokens", 512))
         attempts = 0
@@ -486,7 +509,7 @@ def sit_cell(items: list[dict], model: str, call: Callable[..., dict[str, Any]],
                "prompt_tokens": reading.get("prompt_tokens"), "attempts": attempts,
                "paced_wait_s": round(waited, 2),
                "cfg_fp": reading.get("cfg_fp") or _gen_cfg_fp(model),
-               "ifp": _instrument_fp(suite), "measured_utc": measured_utc(),
+               "ifp": _instrument_fp(suite), "measured_utc": measured_utc(), SESSION_KEY: session,
                "http_class": reading.get("class")}
         if err:
             row["na"] = True
@@ -1000,6 +1023,21 @@ def selftest() -> int:
     no_stamp["measured_utc"] = ""
     refuses("a row with no measured_utc refuses (the same-day limb would be unenforceable)",
             lambda: assert_row_shape(no_stamp), "no measured_utc")
+
+    # ── BUG-1562: one cell, one session; a day is coarser than a sitting ──────────────────────────────────────
+    expect("a cell stamps ONE session on every row it takes",
+           len({row.get(SESSION_KEY) for row in rows}), 1)
+    expect("and that session is non-empty, so 'which run' is answered by the evidence",
+           bool(str(rows[0].get(SESSION_KEY) or "")), True)
+    expect("the session IS the sitting's own start stamp, not a per-item one",
+           all(row.get(SESSION_KEY) == rows[0].get(SESSION_KEY) for row in rows), True)
+    no_session = dict(rows[0])
+    no_session.pop(SESSION_KEY)
+    refuses("a NEW row with no session refuses - else two sittings on one day stay indistinguishable",
+            lambda: assert_row_shape(no_session), "COARSER than a sitting")
+    bad_session = dict(rows[0], **{SESSION_KEY: 7})
+    refuses("a session that is not a string refuses (a selector that cannot be compared selects nothing)",
+            lambda: assert_row_shape(bad_session), "must be a string stamp")
 
     priced = readings(rows + [{**rows[0], "model": "b", "ok": False, "secs": 2.0}], "s", ["m", "b"])
     expect("readings are priced by the READER's own functions", (priced["m"]["score"], priced["b"]["score"]),

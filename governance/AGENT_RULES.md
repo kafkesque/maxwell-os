@@ -811,3 +811,26 @@ convict (the first two drafts fired on 191 and then 23 live sites).
     is a result, not a failed test.
   * **where no reading exists at any price**, propose the option as UNCALIBRATED in that word (D-3189 limb c) and
     name why. The rule is about the ORDER of the recommendation and its reading, not a demand to test everything.
+
+**NEW, MEASURED 2026-11-16 (BUG-1548 / D-3533): A SECOND MODEL IS ASKED FOR ITS FLIP, NOT FOR ITS VOTE — AND A PAIR
+IS WORTH THE WALL CLOCK IT SAVES PLUS THE FALSIFIER IT FORCES, NEVER ITS AGREEMENT.** The owner asked for a parallel
+cheap+capable A/B "if it is smart, reliable and futureproof". It was TESTED on a live remedy choice, not argued: one
+byte-identical brief, both halves launched together, gemma-4-E4B-it-MLX-4bit 15.8 s and gpt-oss-20b-MXFP4-Q8 22.1 s
+against a serial sum of 37.8 s — 1.7x, with the cheap half costing ZERO wall clock. Both returned VERDICT A, and
+**BOTH FLIP LINES NAMED OPTION B**: the field each model nominated as its own falsifier carried the information, and
+the agreed verdict was the one their own falsifier contradicted.
+
+  * **so**: a two-model sitting asks for VERDICT / WHY / **FLIP**, and the FLIP is what gets read. Two models that
+    agree have given ONE answer, not two — agreement is a statement about the BRIEF, not about the world.
+  * **and the width is only free across DIFFERENT resources.** D-3319 measured ZERO wall-clock return for two
+    SAME-resource deep reviewers (`concurrency.reviewers_in_flight: 1` is still the R5 seat's value and is NOT
+    reopened — a generator is never its own verifier, R5). 1.7x is for two DIFFERENT models whose halves do not
+    contend. Both readings are true; do not quote one against the other.
+  * **the CLOUD half of the owner's idea is bounded by law, not taste**: C3 + D-3434 + `check_free_tier_delegate.py`
+    allow a free-tier call to carry only INVENTED fixture material, and refuse a brief taken from inside the tree —
+    a governance decision about this repository IS such a brief. The instrument for a legitimate cloud comparison
+    already exists (`scripts/run_free_tier_superiority.py` + `scripts/check_free_tier_superiority.py`); it lacks
+    CELLS, not machinery, so do NOT build a second one beside it (BUG-1544's rule). Nearest cell to grow: T-449.
+  * **when NOT to use a pair**: a pair is not a substitute for a reading. If a deterministic test can separate the
+    options, that is D-3530's rule and it comes FIRST; the pair is what remains when the discriminator is a
+    judgement. And two agreeing models are never evidence that a claim about the tree is true.

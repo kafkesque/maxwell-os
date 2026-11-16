@@ -41174,3 +41174,106 @@ decisions:
     decision''s own fix - and were removed before commit. Applying the law to the act that states the law is the only
 
     reason it was caught.'
+- id: D-3533
+  date: '2026-11-16'
+  state: ACTIVE
+  category: A SECOND OPINION IS A FALSIFIER, NOT A VOTE - AND A PAIR IS WORTH THE WALL CLOCK IT SAVES PLUS THE FIELD IT FORCES, NEVER ITS AGREEMENT
+  title: 'The owner''s parallel cheap-plus-capable A/B idea was TESTED on BUG-1548 rather than argued: two different LOCAL models on one byte-identical brief, launched together, asked for the FLIP and not
+    the verdict - 1.7x wall clock, and "we both agree" was the least informative sentence either produced'
+  decision: 'TAKEN 2026-11-16 on the owner''s word: "for better accuracy speed could you do any future A/B tests with free tier api model
+
+    parallell(with the most capable) if its smart reliable and futureproof and from a stier senir principle engineer pov is smart
+
+    codify it / for that could test this with BUG-1548 to pick the right". The idea was TESTED, not adjudicated (D-3530''s own rule:
+
+    run the discriminating reading before proposing options), and this record is the test''s residue: what a pair IS worth, how to
+
+    ask it, and where the cloud half is legally impossible.
+
+
+    WHAT WAS RUN. One brief, byte-identical, asking for VERDICT / WHY / FLIP, sent to TWO DIFFERENT LOCAL MODELS in a
+
+    ThreadPoolExecutor(max_workers=2) through pipeline.omlx_call.call_omlx (temp as declared). MEASURED: gemma-4-E4B-it-MLX-4bit
+
+    15.8 s, gpt-oss-20b-MXFP4-Q8 22.1 s, PAIR 22.1 s against a serial sum of 37.8 s - 1.7x, with the cheap half costing ZERO wall
+
+    clock because it finished inside the deep half. Both answered VERDICT A. BOTH FLIP LINES NAMED OPTION B. So the pair''s
+
+    usable output was the field each model nominated as its own falsifier, and the agreed verdict was conditional on exactly the
+
+    thing B builds - which is why A + B shipped in BUG-1548 rather than A alone.
+
+
+    THE FOUR RULES. (1) ASK FOR THE FLIP, NOT THE VERDICT. Two models that agree have given ONE answer, not two, and the
+
+    unconditional field carries each model''s bias toward minimal change; the conditional field carries the information. This is
+
+    D-3530''s "state the discriminator" applied to a SECOND model rather than to a test. (2) AGREEMENT IS NOT ACCURACY. A cheap and
+
+    a capable model agreeing is a statement about the BRIEF, not about the world; what a pair BUYS is wall clock and a falsifier
+
+    nobody would have written alone. (3) PARALLEL PAYS ONLY ACROSS DIFFERENT RESOURCES. D-3319 measured ZERO wall-clock return
+
+    from width for two SAME-resource deep reviewers (the engine serialises decode, so concurrent wall equals serial sum); this
+
+    sitting measured 1.7x for two DIFFERENT models because the halves do not contend. Both readings are true, neither supersedes
+
+    the other, and D-3319''s concurrency.reviewers_in_flight: 1 is NOT reopened by this record - the R5 seat is one model family
+
+    on purpose (R5: generator is never its own verifier). (4) THE CLOUD HALF CANNOT BE THE SECOND OPINION ON AN IN-TREE BRIEF.
+
+    The owner asked for a free-tier API model beside the most capable local one. That is already governed and it is not a
+
+    preference: C3 - a free-tier call may carry only INVENTED fixture material (tools/eval_seat_fixtures.py) - plus D-3434, whose
+
+    licence is evidence and may only narrow, and scripts/check_free_tier_delegate.py REFUSES a brief taken from inside the tree.
+
+    A governance decision about THIS REPOSITORY is such a brief, so BUG-1548 was necessarily a LOCAL two-model sitting. The
+
+    instrument for a legitimate cloud comparison ALREADY EXISTS (scripts/run_free_tier_superiority.py + the ten-fault licence
+
+    reader scripts/check_free_tier_superiority.py); what it lacks is CELLS - invented fixtures exercising real workstreams - not
+
+    machinery. Building a second mechanism beside it would be a fork (BUG-1544''s rule), and T-449 (grow APPROVE-gold 24 -> 48)
+
+    is the nearest existing cell to grow.
+
+
+    WHEN A PAIR IS THE RIGHT INSTRUMENT, stated so this cannot harden into ritual: when the choice is BETWEEN OPTIONS and the
+
+    discriminator is a judgement, not a reading - i.e. exactly the case D-3530 covers, where a deterministic test exists and
+
+    must be run FIRST and a pair is what remains when the test cannot separate the options. A pair is NOT a substitute for a
+
+    reading, and two agreeing models never constitute evidence that a claim about the tree is true. Cost is measured, so the
+
+    practice is cheap to keep honest: ~38 s serial, 22 s paired, on hardware already paid for, and $0 marginal (C1).
+
+    '
+  bugs:
+  - BUG-1548
+  files:
+  - governance/AGENT_RULES.md
+  - scripts/check_free_tier_delegate.py
+  - scripts/run_free_tier_superiority.py
+  - scripts/check_free_tier_superiority.py
+  - tools/eval_seat_fixtures.py
+  related:
+  - D-3530
+  - D-3319
+  - D-3434
+  - BUG-1539
+  - BUG-1549
+  - T-449
+  supersedes: []
+  evidence: "MEASURED 2026-11-16 on the live host, oMLX 0.7.2 on localhost:11435, two models, one brief, both launched together\n(temp/ab_bug1548.py - a temp probe, deliberately NOT cited as a file: temp/\
+    \ is ignored, BUG-1269's clause).\n\n  gemma-4-E4B-it-MLX-4bit   (fast tier)   15.8 s   VERDICT A   FLIP: \"a mechanism exists to validate all `# noqa` directives\"\n  gpt-oss-20b-MXFP4-Q8      (deep\
+    \ seat)   22.1 s   VERDICT A   FLIP: \"a new file contains an invalid noqa that ruff reports\"\n  PAIR, launched together                  22.1 s   (serial sum 37.8 s -> 1.7x; the cheap half cost ZERO\
+    \ wall clock)\n\nTHE DECISION THE SITTING PRODUCED, and it is checkable in the tree: BUG-1548 shipped BOTH remedies - the two `# noqa: E402`\ndirectives repaired with a second `#` (ruff: \"All checks\
+    \ passed!\" on `--select E402` for both files) AND a new rail\n`scripts/check_noqa_directives.py` that lifts ruff's own \"Invalid `# noqa` directive on <path>:<line>\" sentence over\n`lint_gate`'s declared\
+    \ select+scope (0 clean | 1 rejected | 2 cannot run; six known-answer controls, one LIVE). The rail read\nCLEAN on its first live run over two known faults until `--no-cache` was added - a warmed ruff\
+    \ cache re-emits no warning - and\nits first honest run was RED with exactly the two paths. The rail's own R5 draw: APPROVE, sha256_16 782b6b5d2f391c80.\n\nTHE CLOUD BOUNDARY IS DECLARED, NOT INTERPRETED:\
+    \ `scripts/check_free_tier_delegate.py` refuses a brief sourced from inside\nthe tree, `tools/eval_seat_fixtures.py` is the only legal material for a free-tier cell, and D-3434's licence may only narrow.\n\
+    So the \"free-tier API model in parallel\" half of the owner's request is available for INVENTED briefs (a workstream trial on\nfixtures) and unavailable for governance decisions about this repository\
+    \ - and no reading was invented to blur that line.\n\nNOT MEASURED, and named as such: whether a free-tier rung beside a local model would return the same 1.7x on a fixture brief.\nThat is a CELL, not\
+    \ a mechanism, and it belongs to T-449's growth (APPROVE-gold 24 -> 48) rather than to a second harness.\n"

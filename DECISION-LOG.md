@@ -13,9 +13,9 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1628 decisions (census stamp e85a1706e04c930c, 2026-11-16) · 1391 bugs (365 open / 1024 closed / 2 held; highest OPEN = BUG-1549) · 130 open tasks (MUST 42 / SHOULD 82 / WORTH 6; OWNER-moved 1, pipeline-moved 129; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1629 decisions (census stamp e910c29bf3bac2eb, 2026-11-16) · 1391 bugs (365 open / 1024 closed / 2 held; highest OPEN = BUG-1549) · 130 open tasks (MUST 42 / SHOULD 82 / WORTH 6; OWNER-moved 1, pipeline-moved 129; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1628 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 890 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1628, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1629 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 891 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1629, D-2987/BUG-765)
 >
 > Open BUGS by severity (population = the census's 365 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 102 · 🟨 MED 196 · 🟩 LOW 52 · UNLABELLED 0 (BUG-757) of 365 open.
 >
@@ -15300,3 +15300,43 @@ prompt this journal has ever approved, against 98,664 as the largest known-good.
 is now 4% under it. When it crosses, this rail is the first file the census will refuse — and it is on
 `never_self_review`, so a diff draw cannot rescue it. That is the next turn's problem and it is now *visible*, which
 is the whole point of the act.
+## D-3533 — A SECOND OPINION IS A FALSIFIER, NOT A VOTE (minted 2026-11-16)
+
+The owner asked for a parallel A/B of a cheap and a capable model "if it is smart, reliable and futureproof", and
+named the test case: BUG-1548. So the idea was run, not argued — which is D-3530 applied to the second model rather
+than to the tree.
+
+| what was measured | number |
+|---|---|
+| briefs | 1, byte-identical |
+| models | 2, different families, one host |
+| cheap half (gemma-4-E4B) | 15.8 s |
+| deep half (gpt-oss-20b) | 22.1 s |
+| pair, launched together | 22.1 s |
+| serial sum | 37.8 s → **1.7x**, cheap half cost ZERO |
+| verdicts that agreed | 2 of 2 — "option A" |
+| flip lines that named option B | 2 of 2 |
+
+Both models answered A. Both named B as the condition under which their own A would be wrong. The pair's usable
+output was therefore the field each model nominated as its falsifier, and BUG-1548 shipped **A + B**: the two
+`# noqa: E402` lines repaired with a second `#`, and `scripts/check_noqa_directives.py` built to read ruff's own
+"Invalid `# noqa` directive" sentence over `lint_gate`'s declared select and scope.
+
+Four rules, each measured here:
+
+1. **Ask for the FLIP, not the verdict.** Two models that agree have given one answer, not two; the unconditional
+   field carries each model's bias toward minimal change, the conditional field carries the information.
+2. **Agreement is not accuracy.** It is a statement about the brief. What a pair buys is wall clock and a falsifier
+   nobody would have written alone.
+3. **Parallel pays only across DIFFERENT resources.** D-3319's zero return is for two SAME-resource deep reviewers;
+   this 1.7x is for two different models that do not contend. Both readings are true, and `reviewers_in_flight: 1`
+   stays exactly where D-3319 put it — the R5 seat is one family on purpose (R5: generator is never its verifier).
+4. **The cloud half cannot judge an in-tree brief.** C3 + D-3434 + `check_free_tier_delegate.py` permit a free-tier
+   call only on INVENTED fixture material (`tools/eval_seat_fixtures.py`) and refuse a brief taken from inside the
+   tree — and a governance decision about this repository is such a brief. The legit-cloud instrument already exists
+   (`run_free_tier_superiority.py` + its ten-fault licence reader); it lacks CELLS, not machinery, so no second
+   harness was built beside it.
+
+What this record does NOT claim: that a free-tier rung beside a local model would return the same 1.7x on a fixture
+brief. That is a cell (nearest: T-449's APPROVE-gold growth), not a mechanism — and a pair is never a substitute for
+a reading: where a deterministic test separates the options, D-3530 comes first and the pair is what remains.

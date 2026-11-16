@@ -283,6 +283,12 @@ writers:
 guards:
   scripts/check_measurement_baselines.py --selftest: fatal
   scripts/check_measurement_baselines.py: fatal
+  #: T-460/BUG-1540 (2026-11-16): the DISK MODE of every tracked path, judged against the mode the index records.
+  #: fatal in both faces: an artifact narrowed to owner-only or stripped of its exec bit is a defect on its own
+  #: terms (a boot script that does not start), not owner-owed debt - and git records ONE bit, so this is the
+  #: only instrument that can see it.
+  scripts/check_file_modes.py --selftest: fatal
+  scripts/check_file_modes.py: fatal
   #: D-2688: the freeze window's EXIT is settled by rc 2 (owner-owed, LOUD, not fatal, BUG-457). Pinned here so that
   #: the day someone writes `|| exit 1` - or drops the guard - the registry calls it class (ii) instead of letting
   #: the ladder silently turn "the window is due to CLOSE" into a broken build.
@@ -574,6 +580,14 @@ families:
     #: (that the registry's bytes carry a governed-write receipt; this one that they are their own rendering).
     - scripts/check_registry_style.py
     - scripts/check_repo_integrity.py
+    #: BUG-1540/T-460 (2026-11-16): THE FILE MODE ON DISK IS PART OF THE TREE'S IDENTITY, and it belongs to F1 for
+    #: the same reason check_repo_integrity does — its subject is what the repository IS, not what a declaration
+    #: says. It is NOT a commit-boundary rail and that is deliberate: git carries ONE permission bit, so a narrowing
+    #: to 0600 is invisible to the index (index 100644 vs disk 0600 agrees by construction), and a staged turn of
+    #: exec-on/exec-off is already a `mode change` line in the diff. What no other rail can see is the WORKTREE
+    #: drifting from the index, which is exactly the 932-file state BUG-1540 was found in. Baseline 0: a non-zero
+    #: reading names the writer, and 137 modules still create a 0600 temp themselves.
+    - scripts/check_file_modes.py
     - scripts/install_git_hooks.sh
     - scripts/resolve_dropbox_conflicts.py
   #: F2 DECLARATION RESOLUTION & ONE HOME - every declared value resolves, has ONE home, and a reader.

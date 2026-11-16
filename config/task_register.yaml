@@ -6616,7 +6616,7 @@ tasks:
 - id: T-460
   priority: MUST
   mover: pipeline
-  state: open
+  state: done
   source: BUG-1540 / D-3530
   title: NO INSTRUMENT CAN SEE A TRACKED FILE WHOSE MODE IS NARROWER THAN GIT DECLARES - CENSUS git ls-files AGAINST THE INDEX MODE, BASELINE 0, SO THE 137 UNGOVERNED TEMP-THEN-REPLACE SITES ARE COUNTED
     INSTEAD OF ASSUMED
@@ -6627,3 +6627,7 @@ tasks:
     pipeline/, scripts/ and tools/ finds 145 modules that temp-then-replace, of which only 8 go through write_guard - 137 modules and ~150 sites create a 0600 temp themselves. git carries ONE bit, so a
     narrowing there is invisible to git status, git diff, the commit boundary and every staged-bytes rail. The census over git ls-files is the only instrument that sees it, and with the backlog at 0 it
     has a truthful zero baseline - a later non-zero reading names the module, not the class.'
+  closed: '2026-11-16'
+  closure_evidence: 'MEASURED 2026-11-16: --selftest 13/13 held; live 0 fault(s) over 3041 tracked file(s) (executable 31, regular 3010); a transient chmod 0600 governance/CONTEXT_INDEX.md + chmod 0644
+    pipeline/calibrate.py produced exactly the two named faults (NARROWER / LOST THE EXEC BIT) and git status recorded NOTHING for either, which is the invisibility the rail exists for; both restored. Wired
+    fatal in config/rail_registry.yaml#guards and family F1 with the reason it is a LADDER rail and not a commit-boundary one.'

@@ -52,6 +52,21 @@ write_policy:
     destination's mode, a NEW artifact is not owner-only but this declared value minus the umask, and an
     EXECUTABLE stays executable. Fail-closed when absent: a mode nobody declared is an accident of mkstemp, and
     that accident is this bug.
+  # THE ON-DISK MODE OF A TRACKED FILE IS DECLARED, NOT INHERITED FROM THE SHELL'S UMASK (C12, BUG-1540).
+  # git records ONE permission bit, so 0644 and 0600 are the same `100644` and a narrowing is invisible to every rail
+  # that reads staged bytes; the mode that actually runs is the DISK one. Declaring it here means the census below has
+  # an expectation it did not invent, and a hardened umask (077 in a launchd job) cannot silently redefine the
+  # artifact. scripts/check_file_modes.py is the ONE reader, and it compares these cells against stat() for every
+  # entry in `git ls-files -s`.
+  tracked_mode:
+    # A tracked artifact git marks 100755 must be executable on disk: a boot script without S_IXUSR is a launchd job
+    # that silently does not start (pipeline/omlx_engine_guard.sh lost exactly this). Declared as '0755' rather than
+    # taken from umask so the exec bit is a property of the artifact and not of whoever ran the last write.
+    executable: '0755'
+    # A regular tracked artifact is world-readable: a 0600 file is unreadable to any other account that must read it,
+    # which is how 932 of 3041 files were found (the mkstemp signature). '0644' and not '0640': the declared value is
+    # the one the census expects, so it has to be the mode the tree is being held to, never the writer's umask.
+    regular: '0644'
 
 document_style:
   # THE EMITTER WIDTH IS DECLARED, NEVER GUESSED (C12, BUG-1149). A YAML emitter folds a long scalar at the

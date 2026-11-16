@@ -596,6 +596,10 @@ families:
   #: the same species as check_declaration_consumers (a declaration with no reader) one level down, at the
   #: level of the ACT the declaration prints rather than the file it names (BUG-1192/D-3293).
   F2:
+    #: T-455/BUG-492 (2026-11-16): the depth ENUM's one home, its fold, its count and its retry - a declared
+    #: value with ONE home and a reader, which is F2's sentence. It sat in no family because
+    #: nothing ran it; the ladder line and this membership were added in the same act.
+    - scripts/check_depth_enum_guard.py
     - pipeline/config_audit.py
     - scripts/audit_flag_consumers.py
     - scripts/check_config_defaults.py
@@ -661,6 +665,10 @@ families:
     #: nothing runs is a comment, BUG-492). MEASURED 2026-11-09: 20 s, and it can only red when a declared class
     #: DISAGREES with the store, whose remedy (edit the declaration) is reachable from the red (D-3273).
     - scripts/check_graph_edge_classes.py
+    #: T-455/BUG-492 (2026-11-16): the STAGE POINTER and the DOOR that serves it - the store's own claim about
+    #: which run is current, tested against the run it actually holds. Same class as the member above
+    #: (written as a remedy, then invoked by nothing), found the same way: by the registry, not by a memory.
+    - scripts/check_run_pointer.py
     - pipeline/stage6_commit.py
     - scripts/apply_relabel_store_write.py
     #: D-3435/BUG-1393: the ISOR repair belongs to F5 and not to F7. F7 owns the rails that CONTEST a stored cell

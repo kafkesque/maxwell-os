@@ -6520,7 +6520,7 @@ tasks:
 - id: T-455
   priority: SHOULD
   mover: pipeline
-  state: open
+  state: done
   source: D-2665 class (i) - "a rail NOTHING RUNS is a control that cannot fire" (BUG-492) - reported by scripts/check_rail_registry.py on every scan, carried in the fast tier's 7-fault reading of 2026-11-16
   title: GIVE THE TWO RAILS NOTHING RUNS AN OWNER - A LADDER LINE FOR check_depth_enum_guard.py, AND A DECLARED EXERCISE FOR check_run_pointer.py WHOSE INVOCATION IS TRANSITIVE AND THEREFORE INVISIBLE TO
     THE REGISTRY
@@ -6536,6 +6536,13 @@ tasks:
   gate: '`python3 scripts/check_rail_registry.py` exits 0 and prints no class (i) fault, and the reason for each path is READABLE in config/rail_registry.yaml - a ladder line for the one that needs one,
     and a dormant declaration naming the exercising path for the one reached transitively (existence checked, C16), never a widened glob'
   cost: one justfile line plus a re-measured cost cell for the first, one declared entry plus an existence check for the second, and a fast-tier scan to confirm the fault set fell by one
+  closed: '2026-11-16'
+  closure_evidence: 'MEASURED 2026-11-16: both rails were run by hand first and both are GREEN (check_depth_enum_guard: ''the depth enum has one home, a fold, a count and one retry''; check_run_pointer:
+    ''the stage pointer names the newest corpus and the door serves the newest populated run''). The defect was never their output - it was that the ladder invoked NEITHER, so the registry reported ''a
+    rail NOTHING RUNS ... a control that cannot fire (BUG-492)'' on every run of check_rail_registry for several turns. Wired: two ladder lines in the justfile (with the measurement in each comment) and
+    family membership F2 (the depth enum''s one home and one reader) and F5 (the store''s advertisement equals the store''s hold). check_rail_registry is now exit 0 with no fault, and check_rail_families
+    reads 160 ladder subjects / 13 families with the partition and the census both green. A registry that stays red is worth nothing: it teaches that red is the normal colour, which is the muted-critique
+    failure this repo prices everywhere.'
 - id: T-456
   priority: SHOULD
   mover: pipeline

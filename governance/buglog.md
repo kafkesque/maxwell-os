@@ -8,7 +8,7 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1628 decisions (census stamp e85a1706e04c930c, 2026-11-16) · 1386 bugs (364 open / 1020 closed / 2 held; highest OPEN = BUG-1531) · 132 open tasks (MUST 42 / SHOULD 84 / WORTH 6; OWNER-moved 1, pipeline-moved 131; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1628 decisions (census stamp e85a1706e04c930c, 2026-11-16) · 1387 bugs (364 open / 1021 closed / 2 held; highest OPEN = BUG-1531) · 132 open tasks (MUST 42 / SHOULD 84 / WORTH 6; OWNER-moved 1, pipeline-moved 131; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1628 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 890 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1628, D-2987/BUG-765)
 >
@@ -48343,3 +48343,43 @@ cap is not its subject. The file is 92,937 B and gains ~1.8 KB from this repair.
 reader or a reader that could not disagree. This one reached a reader who could and did — and the reader was the
 owner, acting on it. A supersession that is not swept out of every home that quotes it is not a supersession; it
 is a fork.
+
+## BUG-1545 (MED, FIXED 2026-11-16) — A HAND-WRITTEN CRASH-SAFE APPEND NARROWED A TRACKED LEDGER TO OWNER-ONLY, AND THE ONLY THING THAT COULD SEE IT WAS THE MODE CENSUS — `temp/` IS A JURISDICTION HOLE
+
+**WHAT HAPPENED, in this sitting.** Appending BUG-1544 to `governance/buglog.md` was done by a scratch script
+under `temp/` that used `tempfile.mkstemp` + `os.fsync` + `os.replace` — correct on every axis the script's author
+was thinking about (C6 crash-safe), and wrong on the one axis it was not: `mkstemp` creates the temp at **0o600**
+and `os.replace` **preserves the source mode**, so the destination came out owner-only. `git status` was clean
+(the index still held 100644), the content digest was unchanged, and every staged-bytes rail was green.
+`scripts/check_file_modes.py` — the census built one act earlier — was the only reader that could see it:
+
+    - governance/buglog.md  disk 0o600  declared 0o644  NARROWER (owner-only: the BUG-1540 signature)
+
+**THIS IS BUG-1540's SIGNATURE THROUGH A THIRD PATH, and the guard already knew.** `scripts/lib/write_guard.py`
+carries `_inherit_mode()`, and its OWN control asserts the mechanism: `selftest/mode_22a_baseline_mkstemp_is_owner_only
+(0o600)` and `mode_22_replace_preserves_destination_mode (0o640)`. The guard had the answer; the scratch script did
+not ask. MEASURED n=2 in two sittings, same agent, both times in `temp/`: the earlier occurrence narrowed
+`scripts/check_r5_verdicts.py` to 0o600 by the same hand-written route.
+
+**WHY `temp/` IS THE HOLE, stated as a fact about the tree rather than a caution.** `temp/` is gitignored
+(`.gitignore:38`), so: (i) nothing there is staged, so no staged-bytes rail reads it; (ii) nothing there is
+tracked, so `check_file_modes` cannot judge it; (iii) nothing there has a declared writer, so
+`write_guard.audit`'s owner-owed census does not count it; and (iv) it is **copied forward as a template** — the
+next session reaches for the last working script, which is the defective one. The repo's rule "every governed
+artifact is written through write_guard" is enforced for `scripts/`, `pipeline/` and `tools/` and is
+UNENFORCEABLE for the one directory where ad-hoc writes are most common.
+
+**THE REPAIR, three parts, only two of them mechanical.**
+  1. The mode: `chmod 644 governance/buglog.md` -> `check_file_modes: 0 fault(s) over 3046 tracked file(s)`.
+  2. The template: the scratch script's append was re-pointed at the guard's declared ledger appender
+     (`write_guard.append_lines`), which inherits the destination mode by construction and receipts the write. The
+     defect and its fix now sit in the same file, so the copy-forward carries the fix.
+  3. The declared gap: a rail over `temp/` is NOT built, and that is a decision rather than an omission. A rail
+     cannot see an untracked directory at the commit boundary, and a pre-commit hook that swept `temp/` would be
+     the first reader of a directory whose contents are by design disposable. What replaces the rail is the
+     DECLARED ROUTE: an append to a TRACKED artifact goes through `write_guard.append_lines` even from scratch,
+     and the reason is now written down where the scratch script was copied from.
+
+**WHAT THIS DOES NOT CLAIM.** It is not a defect in `write_guard` — the guard refused nothing here because it was
+never called. And it is not evidence that `check_file_modes` needs widening: it fired on the first occurrence
+after it was built, which is the strongest thing a new rail can do.

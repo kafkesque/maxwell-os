@@ -834,16 +834,22 @@ diff_scope:
         DIFFERENT digests of the same module - so the verdict is a property of the DRAW, not of the change. Its
         assurance lives in post-write assertions (assert_vector_integrity proves both fbs<->vec_fbs join directions;
         SELECT COUNT is re-read after the commit loop), which no whole-file reading can weigh reliably.
-    - path: scripts/lib/write_guard.py
-      cause: cap
-      why: >-
-        T-461, MEASURED 2026-11-16 at ce1e68fa: BUG-1540 added 106 lines and took this file from 96,644 to 104,112
-        bytes, past the 100,000 whole-file cap - so the commit that repaired the file-mode defect could only be
-        certified by a DIFF draw (@e06ac71e03078757), and NO decision declared that its review class had changed. It
-        is the one path every governed artifact is written through, which makes the silence expensive: the cap was
-        crossed while repairing the very thing that governs every write. The seam is already legible in the file -
-        write_policy(), document_style() and canonical_text() READ declarations; _inherit_mode, temp_beside and
-        append_* are the WRITE ACT - two subjects sharing one home.
+    #: RETIRED 2026-11-16 by T-462, WHICH IS THIS DECLARATION'S OWN REMEDY. The entry (kept verbatim below so a
+    #: reader can check the retirement) read: "path: scripts/lib/write_guard.py / cause: cap / T-461, MEASURED
+    #: 2026-11-16 at ce1e68fa: BUG-1540 added 106 lines and took this file from 96,644 to 104,112 bytes, past the
+    #: 100,000 whole-file cap - so the commit that repaired the file-mode defect could only be certified by a DIFF
+    #: draw (@e06ac71e03078757), and NO decision declared that its review class had changed. It is the one path every
+    #: governed artifact is written through, which makes the silence expensive: the cap was crossed while repairing
+    #: the very thing that governs every write. The seam is already legible in the file - write_policy(),
+    #: document_style() and canonical_text() READ declarations; _inherit_mode, temp_beside and append_* are the WRITE
+    #: ACT - two subjects sharing one home." THE SPLIT LANDED, and it landed on a DIFFERENT seam than the one that
+    #: entry proposed: measured 2026-11-16, the file held THREE subjects that share nothing - the guard (readers AND
+    #: write act together, 1,048 lines), its CONTROLS (367 lines, the T-463 shape), and an AST census rail for
+    #: BUG-1240's fixed temp names (342 lines, a rail over pipeline/scripts/tools and not a guard at all). Splitting
+    #: at the READER/WRITE-ACT line would have left two modules each still mixing a guard with a census. Result:
+    #: 62,488 / 27,989 / 18,394 bytes, all three whole-file reviewable, and `main()` stayed in place so not one of the
+    #: four `justfile` invocations or two `rail_registry.yaml` entries changed. A remedy that names the wrong seam is
+    #: still a remedy; what it cannot do is stay on the list after the defect has left.
     - path: tools/model_eval_suite.py
       cause: cap
       why: >-

@@ -40823,3 +40823,107 @@ decisions:
   - config/rail_mutations.yaml
   - config/rail_registry.yaml
   - governance/buglog.md
+- id: D-3528
+  date: 2026-11-16
+  state: ACTIVE
+  category: A RECEIPT MUST RECORD THE INPUT IT USED, NOT THE INPUT IT WAS GIVEN
+  title: The review receipt recorded a context input's FULL byte count while the reviewer silently cut it to a hardcoded 6,000 characters, so the artifact described a prompt no model ever saw - the same
+    class as the wrong-home claim and the row count, and this time inside the instrument that writes every other receipt
+  bugs:
+  - BUG-1536
+  files:
+  - scripts/r5_code_review.py
+  - scripts/r5_review_gate.py
+  - config/r5_review_gate.yaml
+  - scripts/lib/review_inputs.py
+  related:
+  - D-3527
+  - D-3352
+  - D-3526
+  - D-2956
+  - BUG-1531
+  - BUG-457
+  - BUG-1186
+  - T-453
+  - T-454
+  supersedes: []
+  decision: 'TAKEN 2026-11-16, in the act that executed T-453 and then closed the hole T-453 fenced. Three defects of ONE shape
+
+    were measured in two days, and the third was inside the instrument that produces the receipts the other two were
+
+    found by. That is why this is a rule rather than a fourth instance fix.
+
+
+    (1) BUG-1533 - a claim spanning two writes must declare its SUBJECT in EACH write: a scan OPENED a claim on
+
+    temp/ladder_receipt.json and CLOSED it on temp/ladder_receipt_fast.json, so `--receipt-check` read the whole set
+
+    UNKNOWN; true about the record, false about the world.
+
+    (2) BUG-1535 - a check counted ROWS where it had to count FACTS: `gates DONE` read from any row carrying the
+
+    adopted ruler, so a re-bench that FAILED would have printed as "the gate is re-drawn".
+
+    (3) BUG-1536 - a receipt recorded the SIZE OF THE FILE it was given (13,299 bytes) while the instrument cut it to
+
+    6,000 characters before the reviewer saw a character, and the fence beside it reported `chars_dropped: 0` about a
+
+    string that had already lost 7,299 of them.
+
+
+    THE RULE. Every receipt in this tree answers one question: WHAT DID THE INSTRUMENT ACTUALLY USE? Not what it was
+
+    handed, not what the caller declared, not what the artifact weighs. Where an instrument truncates, the truncation
+
+    is (a) DECLARED ONCE in config - never a literal at the read site, and (b) RECORDED PER USE on the receipt as what
+
+    was supplied beside what was used, with the comparison carrying a boolean so a reader never has to infer it. Where
+
+    an input cannot be accounted for at all, it is REFUSED, never silently dropped: this was measured at BOTH doors -
+
+    the gate refused a missing context input while r5_code_review.py dropped it with `if candidate.exists()`, and two
+
+    doors disagreeing about whether silence is acceptable is how one of them stays silent.
+
+
+    WHAT THIS IS NOT. It is not a mandate to REFUSE a truncation. Refusing looked like the cleaner fix and is WRONG at
+
+    the one site that matters: at diff scope the gate deliberately passes the whole module as context so the reviewer
+
+    can see the file the change lands in, and every real module is past the slice - a blanket refusal would have broken
+
+    every diff review in the tree. Silent truncation is the defect; DECLARED truncation is a documented condition of a
+
+    verdict. A fence around a defect is not a fix either, and both halves are stated here so neither is mistaken for
+
+    the other: `review_inputs.max_total_chars: 5800` keeps T-453''s own inputs inside the slice, and the declared slice
+
+    plus its per-use record is what repairs the instrument.
+
+
+    THE TEST THIS RULE MUST PASS. A receipt must be sufficient, on its own, for a reader to recompute the prompt: given
+
+    the recorded inputs and the recorded cuts, can the reader say what the model saw? Before this decision, for any
+
+    context input over 6,000 characters, the answer was NO - and nothing on the artifact said so.'
+  evidence: 'MEASURED 2026-11-16, at zero model cost, with the fix in place and the same command that exposes it:
+
+    `python3 scripts/r5_review_gate.py --file scripts/lib/review_inputs.py --context-file scripts/r5_review_gate.py
+
+    --no-llm` records on its receipt: bytes=76709 chars_supplied=76578 chars_used=6000 truncated=True. The row before
+
+    this decision could have carried the same bytes and NOT ONE of the last three numbers.
+
+    Controls, both directions, all offline: scripts/r5_code_review.py 19/19 held (an input AT the declared cap is sent
+
+    whole; one OVER it is cut to exactly the cap and recorded; a MISSING input is REFUSED by this door too);
+
+    scripts/r5_review_gate.py 49/49 held (the receipt records both numbers and says which one the verdict rests on; an
+
+    input at the slice is not flagged as cut, so the flag can say something).
+
+    The behaviour side: `scripts/r5_code_review.py` @c1c17ff2cd1fac0e APPROVE and `scripts/r5_review_gate.py`
+
+    @8a5cc8432f062ea6 APPROVE, each drawn WITH the T-453 derived inputs attached (4,853 and 4,595 chars) - so the
+
+    instrument that was repaired reviewed its own repair.'

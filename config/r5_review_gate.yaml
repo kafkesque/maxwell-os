@@ -627,6 +627,25 @@ bench:
 # neither is a summary and neither is written by the party being reviewed.
 # BOTH INPUTS ARE RECORDED ON THE RECEIPT by path+digest like any other context file (the gate writes them as
 # context inputs), so a verdict taken with them is distinguishable from one taken without them.
+# ── THE REVIEWER'S PER-INPUT CONTEXT SLICE (BUG-1536) ────────────────────────────────────────────────────────────
+# WHY THIS KEY EXISTS. `scripts/r5_code_review.py` read every `--context-file` as `read_text()[:6000]` - a LITERAL,
+# declared nowhere (C12), recorded nowhere - while the gate's `context_census` recorded each input's FULL byte count on
+# the receipt. MEASURED 2026-11-16: a 13,299-byte input was receipted as 13,299 bytes and cut to 6,000 before the
+# reviewer saw a character of it, so the receipt described a prompt no model ever saw. That is this tree's own disease
+# one layer down: inside the instrument that writes the receipts.
+# THE SHAPE OF THE FIX, AND WHY IT IS NOT A REFUSAL. A blanket refusal was the first instinct and it is WRONG HERE:
+# at diff scope the gate deliberately passes the WHOLE MODULE as a context input so the reviewer can see the file the
+# change lands in, and every real module is past this cap - refusing would have broken every diff review in the tree.
+# So the slice CUTS, and the cut is DECLARED THREE WAYS: here (the one home of the number), on the receipt per input
+# (chars_supplied + chars_used + truncated), and in the reviewer's own run output. Silent truncation is the defect;
+# declared truncation is a documented condition of the verdict.
+context_inputs:
+  decision: BUG-1536
+  max_chars: 6000                #: ANCHORED: the largest context input this seat is trusted with. Raising it is a new
+                                 #: measurement, not an edit (D-2956/C16). NOTE scripts/lib/review_inputs.py clamps its
+                                 #: OWN output to review_inputs.max_total_chars (5,800), BELOW this, so the inputs T-453
+                                 #: adds can never be cut - and if this moves, that fence still holds.
+
 review_inputs:
   decision: T-453
   builder: scripts/lib/review_inputs.py   #: the ONE builder (0 model calls); the gate invokes it, never re-implements

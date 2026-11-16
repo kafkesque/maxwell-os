@@ -487,6 +487,25 @@ def selftest() -> int:
     check("each region's facts say what was used and what was DROPPED, so a truncation can never be silent",
           all(facts["chars_used"] == facts["chars_in"] and facts["chars_dropped"] == 0 for facts in multi_facts),
           [(f["chars_used"], f["chars_in"]) for f in multi_facts])
+    #: BUG-1536, BOTH DIRECTIONS - and note WHY these controls did not exist before: the cut lived inside `main`
+    #: as `read_text()[:6000]`, so no control could reach it, and the fence facts immediately above reported
+    #: `chars_dropped: 0` about an input that had ALREADY lost 7,299 characters before the fence ever saw it. A
+    #: receipt that counts what was dropped from a string it did not know was cut is the precise falsehood.
+    import tempfile as _tempfile
+    with _tempfile.TemporaryDirectory() as td:
+        (Path(td) / "small.md").write_text("x" * 40, encoding="utf-8")
+        (Path(td) / "big.md").write_text("y" * 400, encoding="utf-8")
+        c_at, r_at = load_context(["small.md"], 40, Path(td))
+        c_over, r_over = load_context(["big.md"], 40, Path(td))
+        check("a context input AT the declared cap is sent WHOLE, and the row says so",
+              r_at[0]["truncated"] is False and r_at[0]["chars_used"] == 40 == r_at[0]["chars_supplied"]
+              and len(c_at[0][1]) == 40, r_at[0])
+        check("a context input OVER the cap is cut to EXACTLY the cap and RECORDED, never cut silently (BUG-1536)",
+              r_over[0]["truncated"] is True and r_over[0]["chars_used"] == 40
+              and r_over[0]["chars_supplied"] == 400 and len(c_over[0][1]) == 40, r_over[0])
+        check("a MISSING context input is REFUSED by this door too, never silently dropped (BUG-1536 limb b)",
+              raises(lambda: load_context(["nope.md"], 40, Path(td))), "refused")
+
     _z, zw_facts = fence_object("SCRIPT x.py", "value = 1\u200b" + chr(10))
     check("invisible characters are STRIPPED AND COUNTED, so the row can say the judged bytes differ from the digest's",
           zw_facts["stripped"] == 1, zw_facts["stripped"])
@@ -526,6 +545,38 @@ def selftest() -> int:
     return 0 if all(results) else 1
 
 
+def load_context(rels: list, cap: int, root: Path) -> tuple[list, list]:
+    """Read every declared context input, CUT each at `cap`, and CENSUS the cut. REFUSES a missing input.
+
+    PURE apart from reading, and separated from `main` ON PURPOSE (BUG-492): the silent `[:6000]` and the silent
+    `if candidate.exists()` both lived inside `main`, where no control could reach them - so the two defects that
+    BUG-1536 records were unreachable by any test that could have failed. A rule that cannot be exercised is a
+    comment; this function exists so the rule can be.
+
+    THE CUT IS THE DECLARED ONE, NEVER A DEFAULT: `cap` comes from config/r5_review_gate.yaml#context_inputs.max_chars
+    and a caller that cannot supply it must refuse (see main). Truncating on a fallback number is how the literal
+    survived this long.
+
+    Returns:
+        ([(rel, body)] for the prompt, [{path, chars_supplied, chars_used, truncated, max_chars}] for the receipt).
+    """
+    context: list = []
+    rows: list = []
+    for rel in rels or []:
+        candidate = Path(root) / str(rel)
+        if not candidate.is_file():
+            raise SystemExit(
+                "FAIL-CLOSED (C16): --context-file does not exist: " + str(rel) + ". It is REFUSED rather than"
+                " dropped: a verdict whose declared evidence was never shown is worse than one that claimed none"
+                " (BUG-1186/BUG-1536).")
+        supplied: str = candidate.read_text(encoding="utf-8")
+        used: str = supplied[:cap]
+        context.append((str(rel), used))
+        rows.append({"path": str(rel), "chars_supplied": len(supplied), "chars_used": len(used),
+                     "truncated": len(used) < len(supplied), "max_chars": cap})
+    return context, rows
+
+
 def main() -> int:
     """Run one review and write the artifact. Returns 0 on APPROVE, 1 otherwise."""
     ap = argparse.ArgumentParser(description=__doc__)
@@ -560,13 +611,27 @@ def main() -> int:
         ap.error("--file is required (or --selftest)")
 
     reviewer = args.reviewer or default_reviewer()
-    region: dict = data_region(load_gate_config())
+    cfg_gate: dict = load_gate_config()
+    region: dict = data_region(cfg_gate)
     path = REPO / args.file
-    context = []
-    for rel in args.context_file:
-        candidate = REPO / rel
-        if candidate.exists():
-            context.append((rel, candidate.read_text(encoding="utf-8")[:6000]))
+    #: BUG-1536, TWO DEFECTS IN THIS ONE LOOP. (1) The slice was a LITERAL `[:6000]`, declared nowhere (C12) and
+    #: recorded nowhere, while the gate receipt recorded the input's FULL byte count - so a 13,299-byte input was
+    #: receipted as 13,299 and cut to 6,000 unseen. The number is declared once, at
+    #: config/r5_review_gate.yaml#context_inputs.max_chars, and the cut is now counted per input. (2) A context file
+    #: that did not EXIST was silently DROPPED here (`if candidate.exists()`), so a direct caller got a verdict whose
+    #: declared evidence was never shown and no line said so - the gate refuses this (BUG-1186) and this door did not.
+    #: Measured 2026-11-16 while wiring T-453: two doors, two behaviours, one of them silent.
+    ctx_cap: int = int((cfg_gate.get("context_inputs") or {}).get("max_chars") or 0)
+    if ctx_cap <= 0:
+        raise SystemExit(
+            "FAIL-CLOSED (C12/C16): config/r5_review_gate.yaml#context_inputs.max_chars is not declared, so this door"
+            " cannot say how much of a context input the reviewer would actually read - and an undeclared slice is"
+            " exactly the silent truncation BUG-1536 records.")
+    context, ctx_rows = load_context(args.context_file, ctx_cap, REPO)
+    for row in ctx_rows:
+        if row["truncated"]:
+            print("  context    " + str(row["path"]) + "  CUT to " + str(row["chars_used"]) + " of "
+                  + str(row["chars_supplied"]) + " chars (declared cap " + str(ctx_cap) + ") - recorded, never silent")
     source_text: str | None = None
     if args.source_file:
         source_path = Path(args.source_file)
@@ -585,6 +650,9 @@ def main() -> int:
     # a considered one, and a verdict earned at the FAST tier's budget could certify a DEEP-tier file. The fields are
     # additive and the journal is append-only, so pre-D-3352 rows keep their meaning and are admitted as declared debt.
     row = {"generated": time.strftime("%Y-%m-%dT%H:%M:%S"), "tier": args.tier,
+           #: BUG-1536: per input, what was SUPPLIED and what was USED. Additive on an append-only journal, so rows
+           #: written before this line keep their meaning and simply carry no such field (declared debt, not a lie).
+           "context_inputs": ctx_rows,
            #: `max_tokens` is the budget this draw ACTUALLY ran under, and it comes from the reading (verdict), not
            #: from the argument: BUG-1355's whole point is that the ask and the instrument can differ, and a row that
            #: restates the argument cannot describe a draw the budget cut. The ask is kept beside it, because "we

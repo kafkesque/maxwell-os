@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1623 decisions (census stamp bc4a9e653b53ad55, 2026-11-16) · 1378 bugs (365 open / 1011 closed / 2 held; highest OPEN = BUG-1536) · 130 open tasks (MUST 42 / SHOULD 82 / WORTH 6; OWNER-moved 1, pipeline-moved 129; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1624 decisions (census stamp 3a99dffd862bc759, 2026-11-16) · 1378 bugs (364 open / 1012 closed / 2 held; highest OPEN = BUG-1531) · 130 open tasks (MUST 42 / SHOULD 82 / WORTH 6; OWNER-moved 1, pipeline-moved 129; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1623 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 885 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1623, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1624 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 886 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1624, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 365 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 102 · 🟨 MED 196 · 🟩 LOW 52 · UNLABELLED 0 (BUG-757) of 365 open.
+> Open BUGS by severity (population = the census's 364 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 102 · 🟨 MED 195 · 🟩 LOW 52 · UNLABELLED 0 (BUG-757) of 364 open.
 >
 > **OWNER LANE (1) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -47979,7 +47979,7 @@ never reused, so the citation now resolves to this block instead of being renumb
 
 **Instantiates:** D-3527 (a claim must be checked on every side it is made) and D-3526 (a row funds a seat only under the adopted ruler). Evidence for T-454.
 
-## BUG-1536 (MED, OPEN 2026-11-16) — THE REVIEW RECEIPT RECORDS THE SIZE OF EVERY CONTEXT INPUT AND THE REVIEWER SILENTLY CUTS IT AT A HARDCODED 6,000 CHARS, SO A RECEIPT CAN DESCRIBE A PROMPT NO MODEL EVER SAW
+## BUG-1536 (MED, FIXED 2026-11-16) — THE REVIEW RECEIPT RECORDED THE SIZE OF EVERY CONTEXT INPUT WHILE THE REVIEWER SILENTLY CUT IT AT A HARDCODED 6,000 CHARS, SO A RECEIPT COULD DESCRIBE A PROMPT NO MODEL EVER SAW
 
 **Found by:** wiring T-453 (the declared-intent / callee-contract inputs) and measuring the body before sending it.
 
@@ -47992,3 +47992,5 @@ never reused, so the citation now resolves to this block instead of being renumb
 **Mitigation landed with T-453 (not a fix).** `config/r5_review_gate.yaml#review_inputs.max_total_chars: 5800` sits BELOW the literal and the builder CLAMPS the whole body to it, so the inputs T-453 adds can never be truncated. That is a fence around the hole, not a repair of it: any OTHER `--context-file` over 6,000 chars is still cut silently, and the receipt still states its full size.
 
 **The fix owed.** Declare the slice in `config/r5_review_gate.yaml` (one key, e.g. `context.max_chars`), have `r5_code_review.py` read it instead of a literal (C12), record `chars_supplied` AND `chars_used` per context input on the receipt, and refuse rather than truncate when a supplied input exceeds the slice — a reviewer shown less than it was told is exactly the BUG-457 shape (unmeasured read as green). Two controls: a context input at the cap is sent whole; one over it is REFUSED with the oversize named.
+
+**FIXED 2026-11-16 (D-3528).** The slice has ONE home (`config/r5_review_gate.yaml#context_inputs.max_chars: 6000`, a declared anchor, not a literal) and the cut is now recorded from BOTH ends: `load_context()` in `scripts/r5_code_review.py` returns `{path, chars_supplied, chars_used, truncated, max_chars}` per input onto the journal row, and `context_census()` in `scripts/r5_review_gate.py` records `chars_supplied`/`chars_used`/`truncated` on the receipt, read from the SAME declared cell the reviewer obeys so the two cannot drift. PROVEN AT ZERO MODEL COST, on the command that exposes it: `r5_review_gate.py --file scripts/lib/review_inputs.py --context-file scripts/r5_review_gate.py --no-llm` now records `bytes=76709 chars_supplied=76578 chars_used=6000 truncated=True`; the row before this fix could carry the same bytes and not one of the last three numbers. The second limb was fixed too - `r5_code_review.py` silently DROPPED a missing `--context-file` with `if candidate.exists()`, so two doors disagreed about whether silence was acceptable; it now REFUSES, like the gate already did (BUG-1186). Ten controls added across the two selftests (19/19 and 49/49 held). The prose that claimed the truncation was "declared on the receipt" was itself the drift BUG-1536 named, and is now a pointer to the measurement instead of a second copy of it. **A REFUSAL WAS NOT TAKEN, DELIBERATELY**: at diff scope the gate passes the whole module as context so the reviewer can see the file the change lands in, and every real module is past the slice, so a blanket refusal would have broken every diff review in the tree - silent truncation was the defect, declared truncation is a documented condition of a verdict.

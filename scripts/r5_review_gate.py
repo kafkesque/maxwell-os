@@ -442,7 +442,7 @@ def rel_or_absolute(path: Path) -> str:
         return str(path.resolve())
 
 
-def context_census(paths: list) -> tuple[list, list]:
+def context_census(paths: list, cap: int | None = None) -> tuple[list, list]:
     """Every --context-file input as {path, sha256_16, bytes}, plus a FAULT for any that cannot be accounted for.
 
     WHY (BUG-1186, measured 2026-11-02). `--context-file` was passed straight through to the reviewer and recorded
@@ -455,6 +455,10 @@ def context_census(paths: list) -> tuple[list, list]:
     evidence it was told to read is absent produces a verdict whose inputs no longer exist, which is worse than one
     that never claimed any.
     """
+    #: The cap is READ FROM THE SAME DECLARED CELL THE REVIEWER OBEYS (BUG-1536). A receipt that measures one number
+    #: while the instrument applies another is the defect; two readers of two numbers would recreate it.
+    declared_cap: int = int(cap if cap is not None else
+                            ((load_config().get("context_inputs") or {}).get("max_chars") or 0))
     rows: list = []
     faults: list = []
     for raw in paths or []:
@@ -466,7 +470,15 @@ def context_census(paths: list) -> tuple[list, list]:
                           "asked to read a file the receipt could not name, and a verdict whose inputs are absent "
                           "is not reproducible (BUG-1186)")
             continue
-        rows.append({"path": rel_or_absolute(path), "sha256_16": digest(path), "bytes": path.stat().st_size})
+        #: BUG-1536: A RECEIPT MAY NOT DESCRIBE A PROMPT NO MODEL SAW. `bytes` alone let a 13,299-byte input be
+        #: recorded as if it had been sent whole while the reviewer read its first 6,000 chars. Both numbers are now
+        #: recorded, and `truncated` says which of the two the verdict actually rests on - read from the SAME declared
+        #: cell the reviewer obeys, so the receipt cannot drift from the instrument.
+        supplied_chars: int = len(path.read_text(encoding="utf-8", errors="replace"))
+        used_chars: int = min(supplied_chars, declared_cap) if declared_cap else supplied_chars
+        rows.append({"path": rel_or_absolute(path), "sha256_16": digest(path), "bytes": path.stat().st_size,
+                     "chars_supplied": supplied_chars, "chars_used": used_chars,
+                     "truncated": used_chars < supplied_chars})
     return rows, faults
 
 
@@ -717,9 +729,13 @@ def gate_one(rel: str, cfg: dict, tier_name: str, no_llm: bool, context: list, m
             "file_chars": source_chars,
             "file_level_reading": dcfg.get("file_level_reading"),
             #: D-3512 clause B: the weakening is stated on the ARTIFACT, not only in the decision.
-            "context_claim": "the change is the question; the module is supplied only as a 6000-char slice (the"
-                             " reviewer's own context truncation) - a diff verdict is a WEAKER reading than a"
-                             " whole-file one and is accepted only because the file cannot be edited otherwise",
+            #: BUG-1536: this sentence used to assert a slice size that no code read and no receipt recorded. The
+            #: number now has ONE home (config#context_inputs.max_chars) and the receipt states, per input, what was
+            #: supplied and what was used - so the claim is a pointer to a measurement rather than a second copy of it.
+            "context_claim": "the change is the question; the module rides along as a context input CUT at the"
+                             " declared config#context_inputs.max_chars slice, and the per-input cut is recorded on"
+                             " this receipt (chars_supplied vs chars_used) - a diff verdict is a WEAKER reading than"
+                             " a whole-file one and is accepted only because the file cannot be edited otherwise",
         }
     elif source_chars > cap:
         record["verdict"] = VERDICT_SIZE_GUARD
@@ -773,8 +789,10 @@ def gate_one(rel: str, cfg: dict, tier_name: str, no_llm: bool, context: list, m
     for extra in context:
         reviewer_argv += ["--context-file", str(extra)]
     if diff_path is not None:
-        #: D-3512: the SOURCE becomes the change and the file rides along as CONTEXT (the reviewer truncates context
-        #: to 6000 chars, which is declared on the receipt rather than pretended away).
+        #: D-3512: the SOURCE becomes the change and the file rides along as CONTEXT. BUG-1536: that sentence used to
+        #: say the truncation "is declared on the receipt" while the receipt recorded only the FULL byte count - a
+        #: claim the code did not keep. It is now true: the slice is declared once in config and both numbers are
+        #: recorded per input, so the ride-along file being cut is a documented condition, not a silent one.
         #: D-3514: and the QUESTION becomes the diff-shaped one. Measured on the route's first live use: with the
         #: whole-file question, a correct 4,646-char diff drew INSUFFICIENT because the reviewer went looking for the
         #: rest of the file. A diff route asked a file-shaped question is inert by construction, so a config that
@@ -1000,6 +1018,17 @@ def selftest() -> int:
     check("the SAME bytes give the SAME digest - a digest is an identity, never a timestamp",
           bool(rows_a) and rows_a[0]["sha256_16"] == context_census([str(ctx_a)])[0][0]["sha256_16"],
           rows_a[0]["sha256_16"] if rows_a else None)
+    #: BUG-1536: THE RECEIPT IS THE ARTIFACT THAT LIED, so it gets its own control in both directions. `bytes` alone
+    #: let a 13,299-byte input be recorded as if it were sent whole while the reviewer read its first 6,000 chars.
+    _big = tmp / "big_ctx.md"
+    _big.write_text("y" * 90, encoding="utf-8")
+    rows_cut, _cutf = context_census([str(_big)], cap=50)
+    check("a context input OVER the declared slice records BOTH numbers and says it was CUT (BUG-1536)",
+          rows_cut[0]["chars_supplied"] == 90 and rows_cut[0]["chars_used"] == 50
+          and rows_cut[0]["truncated"] is True, rows_cut[0])
+    rows_whole, _wholef = context_census([str(_big)], cap=90)
+    check("... and an input AT the slice is NOT flagged as cut, so `truncated` can say something",
+          rows_whole[0]["truncated"] is False and rows_whole[0]["chars_used"] == 90, rows_whole[0])
     ctx_missing, missing_faults = context_census([str(tmp / "does_not_exist.md")])
     check("a declared context input that does NOT exist is a FAULT, never a silent omission (C16)",
           ctx_missing == [] and len(missing_faults) == 1, len(missing_faults))

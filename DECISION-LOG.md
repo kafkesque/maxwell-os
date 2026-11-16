@@ -13,11 +13,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1623 decisions (census stamp bc4a9e653b53ad55, 2026-11-16) · 1378 bugs (365 open / 1011 closed / 2 held; highest OPEN = BUG-1536) · 130 open tasks (MUST 42 / SHOULD 82 / WORTH 6; OWNER-moved 1, pipeline-moved 129; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1624 decisions (census stamp 3a99dffd862bc759, 2026-11-16) · 1378 bugs (364 open / 1012 closed / 2 held; highest OPEN = BUG-1531) · 130 open tasks (MUST 42 / SHOULD 82 / WORTH 6; OWNER-moved 1, pipeline-moved 129; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1623 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 885 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1623, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1624 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 886 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1624, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 365 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 102 · 🟨 MED 196 · 🟩 LOW 52 · UNLABELLED 0 (BUG-757) of 365 open.
+> Open BUGS by severity (population = the census's 364 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 102 · 🟨 MED 195 · 🟩 LOW 52 · UNLABELLED 0 (BUG-757) of 364 open.
 >
 > **OWNER LANE (1) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -15150,3 +15150,31 @@ and loudly. The result was that the one rail which proves the other rails have t
 the tree, its reds unread behind seven unrelated faults. A skip list has to be read against the rail that guards the
 list; this decision refuses to spend the fast budget on it and hands the requirement to T-447 clause (a), the per-rail
 receipt-age reader, which is the only reader that can ask when a rail was last run at all.
+### D-3528 — A RECEIPT MUST RECORD THE INPUT IT USED, NOT THE INPUT IT WAS GIVEN
+
+Three defects of one shape were measured in two days, and the third was found inside the instrument that produces the
+receipts the other two were discovered by. BUG-1533 opened a claim on one home and closed it on another, so the
+reader was told the whole set was UNKNOWN — true about the record, false about the world. BUG-1535 counted rows where
+it had to count facts, so a post-upgrade re-bench that FAILED would have printed as "the gate is re-drawn". And
+BUG-1536, found while executing T-453, recorded the byte count of a context input (13,299) while the reviewer cut it
+to 6,000 characters before seeing a character of it — and the fence sitting beside it reported `chars_dropped: 0`
+about a string that had already lost 7,299.
+
+The rule that binds them: every receipt answers one question — WHAT DID THE INSTRUMENT ACTUALLY USE? Not what it was
+handed, not what the caller declared, not what the artifact weighs. Where an instrument truncates, the truncation is
+declared once in config rather than as a literal at the read site, and recorded per use as what was supplied beside
+what was used, with a boolean so no reader has to infer it. Where an input cannot be accounted for at all, it is
+refused — and refused at EVERY door: the gate already refused a missing context input while `r5_code_review.py`
+dropped it silently with `if candidate.exists()`, and two doors disagreeing about whether silence is acceptable is
+exactly how one of them stays silent.
+
+The rule deliberately does not mandate refusal of a truncation. Refusal looked cleaner and is wrong at the one site
+that matters: at diff scope the gate passes the whole module as context so the reviewer can see the file the change
+lands in, and every real module is past the slice — a blanket refusal would have broken every diff review in the
+tree. Silent truncation is the defect; declared truncation is a documented condition of a verdict.
+
+The test the rule must pass is the one it was written from. A receipt must let a reader recompute the prompt: given
+the recorded inputs and the recorded cuts, can the reader say what the model saw? For any context input over the
+slice, the answer used to be no, and nothing on the artifact admitted it. The same command now records
+`bytes=76709 chars_supplied=76578 chars_used=6000 truncated=True` — measured at zero model cost, on the very
+instrument that was repaired, which then reviewed its own repair and approved it.

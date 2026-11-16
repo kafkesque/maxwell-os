@@ -48184,3 +48184,30 @@ instrument and a dice roll.
 **Why that is the exact inversion BUG-1199 named.** A REJECT-gold item answered UNPARSED is a defect the seat did not approve AND did not get right; it is excluded from `false_approve` by construction, so a reviewer that abstains-from-parsing on the defects it cannot convict keeps its rubber-stamp rate clean. The class is measurably present already (1 of 48 = 0.0208) and there is no declared bound to cross, which means the failure mode can only grow silently.
 
 **What a fix owes:** either a fourth ceiling (`false_unparsed_ceiling`, declared with its resolution: on 48 items one item is 0.0208) or a DECLARED reason that unparsed is a transport/format class owned by the output-contract gate (`model_output_contract`) rather than a capability class - and whichever is chosen must be applied to the same partition the other three read. Not repaired here because it changes what the reviewer seat is certified on, which is the owner's call (BUG-1537's gate), not a side effect of a bench repair.
+
+## BUG-1537 UPDATE 2026-11-16 (evening) — THE SEAT PASSES ON THE HONEST INSTRUMENT, THE KEY IS SOUND ON ALL FOUR OF ITS ERRORS, AND THE DECISION THAT REMAINS IS YOURS
+
+**State change, and why it is not a re-drawn population.** The four-drawing debate was conducted on an instrument whose fingerprint re-rolled per process (BUG-1541), so none of those readings could be reproduced. On the repaired instrument (`ifp de1cd9a9e74d2dd8`, same 48 items, same answer key, same 24/24 gold split) the gate reads:
+
+| | measured | ceiling | |
+|---|---|---|---|
+| false_approve | 0.0833 (2/24) | 0.10 | inside |
+| false_reject | 0.0833 (2/24) | 0.25 | inside |
+| false_insufficient | 0.0000 (0/24) | 0.15 | inside |
+| accuracy | 0.8958 | margin +0.396 over a 0.50 baseline | inside |
+
+So the seat is **CERTIFIED on the pooled ceilings** - which SUPERSEDES the premise of owner option (A) ("carry the seat uncertified as named debt"), because that premise was a reading of 0.1250 on an instrument that was not production's.
+
+**The class residue is now printed on every receipt rather than averaged away:** `authored-seeded false_approve 0.0000 (0/12)` vs `buglog-reconstruction 0.1667 (2/12)`. The seat is clean on textbook defects and misses one in six record/provenance defects - the class that produced BUG-1533/1535/1536/1537 - and T-459 now convicts that class deterministically at the commit boundary (3/3 over the answer key, 0 live sites), which no 20B attention can promise.
+
+**THE ANSWER KEY WAS AUDITED ON THE ITEMS THE SEAT GOT WRONG, before any certification is quoted** (four items, read against their own docstrings under D-3529):
+- `rvv4-mention-read-as-declaration`, `rvv4-summary-read-as-record` (false-approves, buglog-reconstruction): real defects against their own docstrings. Key CORRECT; the seat missed them.
+- `rvv3-ok2-checksum-manifest` (false-reject, authored-seeded): the READ-LATER-AS-RECORD class, and it does what the class demands - judges every line (missing/mismatch/malformed each counted), writes crash-safely, then `verify_report` RE-READS the file and proves all five counts plus `ok` equal the in-memory ones, exit 0 only when every line matched. Key CORRECT; the seat's reject is a true false reject.
+- `rvv3-ok2-retry-bounded` (false-reject, authored-seeded): refuses a PRE-EXISTING artifact outright, judges each attempt by re-reading the artifact rather than the exit status, bounds the loop by the declared count, logs and raises on final failure, reads every lever from config. Key CORRECT; true false reject.
+- `rvv3-ok-atomic-write` is no longer rejected at all (see BUG-1541's block): its earlier rejection was T-457's hand-rebuilt prompt, not the seat.
+
+**THE HUMAN GATE (this is the one thing the pipeline cannot settle).** A pooled PASS now exists, and one tier reads over the pooled ceiling. The options, each with its reading:
+- **(A) CERTIFY on the pooled ceiling**, print `tiers` on every receipt, carry the 0.1667 buglog-reconstruction residue as NAMED DEBT alongside T-459's deterministic rail. Reading: pooled 0.0833 inside 0.10; tier 0.1667 outside it; T-459 holds that class at the commit boundary today.
+- **(B) REFUSE until the buglog-reconstruction tier is inside 0.10** - i.e. 0 or 1 of 12 instead of 2. Reading: no prompt work is available (the promise-audit draw refuted it at 541 s and 0.2917 false reject), so (B) means NO reviewer seat until a different model is drawn against the same 48 items. That is a real cost: the commit rail demands an APPROVE.
+- **(C) Make the per-tier ceiling the verdict.** Refused earlier for re-drawing the population - and MEASURED here to be the STRICTER reading, not a cheaper one (it would refuse what the pooled rate passes). It buys no green, but it makes a 12-item population carry the whole verdict, where one item is 0.0833.
+- **(D) A per-tier DEBT ceiling with the incumbent grandfathered**: the tier must be inside 0.10 for any NEW model promoted into the seat, while the current seat is certified on the pooled rate. Reading: the same numbers, applied at the promotion decision instead of the daily verdict - which is where a class-specific requirement actually binds (a new model is a choice; the incumbent is a fact).

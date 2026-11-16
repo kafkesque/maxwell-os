@@ -388,6 +388,12 @@ free_cloud_ladder:
         day: '2026-11-11'          #: D-3438/BUG-1396: the sitting the reading is taken from. Required, and it can
                                    #: only NARROW - twelve legacy baseline rows with no date are excluded, not
                                    #: averaged in with the twelve taken today.
+        #: ⚠️ THIS CELL IS THE LICENCE'S ONLY EVIDENCE SURFACE, AND TWO FURTHER WINNING CELLS NOW EXIST WITHOUT ONE
+        #: (BUG-1555). MEASURED 2026-11-16 on the SAME rung, SAME model, SAME local baseline, all 12/12 against the
+        #: local seat's 10/12: summarisation_fidelity 1.000 @ 1.07 s vs 0.833 @ 10.79 s (10.1x faster AND better);
+        #: evidence_decision 1.000 @ 0.68 s vs 0.833 @ 8.43 s (12.5x). Those rows are on the receipt and READ BY NO
+        #: DECLARATION - which is why the remedy is a per-cell schema and not another comment here. The table is also
+        #: recorded in governance/buglog.md#BUG-1554 so that a reader of this cell does not have to re-sit them.
       # QUOTA IS MEASURED, NOT QUOTED (2026-11-01): the live response headers returned
       #   x-ratelimit-limit-requests: 1000, x-ratelimit-limit-tokens: 8000, remaining 997/1000 and 7919/8000
       # and Groq's own rate-limit page declares 30 RPM / 1K RPD / 8K TPM / 200K TPD per model, per ORG.

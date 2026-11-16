@@ -390,13 +390,20 @@ def assert_row_shape(row: dict[str, Any]) -> None:
 
 
 def sit_cell(items: list[dict], model: str, call: Callable[..., dict[str, Any]], *, suite: str,
-             min_interval_s: float, timeout_s: int, extra: dict[str, Any] | None = None) -> list[dict[str, Any]]:
+             min_interval_s: float, timeout_s: int, extra: dict[str, Any] | None = None,
+             token_window: "TokenWindow | None" = None) -> list[dict[str, Any]]:
     """Sit every item of one fixture with one model, pacing the requests, and return one row per item.
 
     A row is written for every item the instrument ACTUALLY measured. An item the rung could not answer is
-    recorded as `na` with its class and is NOT retried (a verdict class already answered) and NOT scored as a wrong
-    answer - the reader excludes `na` from both the numerator and the denominator, so a throttled sitting shrinks
-    the ruler and is refused as `fault (v)` instead of being read as a worse model.
+    recorded as `na` with its class and is NOT scored as a wrong answer - the reader excludes `na` from both the
+    numerator and the denominator, so a throttled sitting shrinks the ruler and is refused as `fault (v)` instead of
+    being read as a worse model.
+
+    BUG-1554 (MEASURED 2026-11-16): a 429 is WAITED OUT, up to MAX_CONTENDED_WAITS times, before the row is
+    recorded `na`. A throttle is the one class where waiting is the physically correct act - the window refills -
+    and letting it stand as `na` is what turned a 12-item cell into a 4-item cell whose evidence the reader then
+    had to REFUSE. A class that already answered (AUTH / NO_CREDIT / ERROR) is still never retried: no wait
+    repairs a wrong key or a wrong path.
 
     Args:
         items: the built fixture items.
@@ -406,6 +413,7 @@ def sit_cell(items: list[dict], model: str, call: Callable[..., dict[str, Any]],
         min_interval_s: the pacing floor derived from the rung's declared rpm.
         timeout_s: the per-request ceiling.
         extra: row fields the caller owns (provider, carrier, http_class...).
+        token_window: the rung's per-minute TOKEN budget, when it declares a tpm. Absent for a local half.
 
     Returns:
         The rows, in item order.
@@ -413,16 +421,24 @@ def sit_cell(items: list[dict], model: str, call: Callable[..., dict[str, Any]],
     extras = dict(extra or {})
     rows: list[dict[str, Any]] = []
     last = 0.0
+    last_prompt = 0
     for item in items:
         budget = int(item.get("max_tokens", 512))
         attempts = 0
+        contended_waits = 0
+        waited = 0.0
         reading: dict[str, Any] = {}
         ok, detail, err = False, "", None
         while True:
             attempts += 1
             wait = min_interval_s - (time.time() - last) if min_interval_s > 0 else 0.0
+            if token_window is not None:
+                # The provider's own count replaces the estimate as soon as one request has come back, so the
+                # window is fed by measurement and seeded by arithmetic only once per cell (D-3273).
+                wait = max(wait, token_window.wait_seconds(budget + last_prompt))
             if wait > 0:
                 time.sleep(wait)
+                waited += wait
             started = time.time()
             try:
                 reading = call(model=model, system=str(item.get("system") or ""), user=str(item.get("user") or ""),
@@ -434,9 +450,26 @@ def sit_cell(items: list[dict], model: str, call: Callable[..., dict[str, Any]],
                 secs = round(time.time() - started, 2)
                 err = reading["detail"]
             last = time.time()
+            if token_window is not None:
+                prompt = int(reading.get("prompt_tokens") or 0)
+                used = prompt + int(reading.get("completion_tokens") or 0)
+                if used:
+                    token_window.record(used)
+                    last_prompt = prompt or last_prompt
             if reading.get("class") not in (None, "LOCAL", "OK") and not reading.get("text"):
                 # A VERDICT CLASS IS AN ANSWER, NOT A FAULT: it says the cap is spent or the key is wrong, and
                 # neither is a statement about the model's ability. It is recorded as an outcome and never scored.
+                if (str(reading.get("class")) == "CONTENDED" and token_window is not None
+                        and contended_waits < MAX_CONTENDED_WAITS):
+                    contended_waits += 1
+                    cooldown = token_window.cool_down_seconds() or WINDOW_S
+                    print("  " + model[:34].ljust(34) + " " + str(item.get("id")).ljust(6)
+                          + " WAIT " + str(round(cooldown, 1)) + "s (429: the window was spent, not the cell)",
+                          flush=True)
+                    time.sleep(cooldown)
+                    waited += cooldown
+                    err = None
+                    continue
                 err = str(reading.get("class")) + " " + str(reading.get("detail") or "")[:160]
                 break
             ok, detail = item["grader"](str(reading.get("text") or ""))
@@ -451,6 +484,7 @@ def sit_cell(items: list[dict], model: str, call: Callable[..., dict[str, Any]],
                "finish_reason": reading.get("finish_reason"), "budget_tokens": budget,
                "completion_tokens": reading.get("completion_tokens"),
                "prompt_tokens": reading.get("prompt_tokens"), "attempts": attempts,
+               "paced_wait_s": round(waited, 2),
                "cfg_fp": reading.get("cfg_fp") or _gen_cfg_fp(model),
                "ifp": _instrument_fp(suite), "measured_utc": measured_utc(),
                "http_class": reading.get("class")}
@@ -507,10 +541,116 @@ def token_ceiling(items: list[dict]) -> int:
     Returns:
         The worst-case total tokens for the cell.
     """
-    per_item_prompt = max((len(str(it.get("user") or "")) + len(str(it.get("system") or ""))) // 4
-                          for it in items) if items else 0
-    per_item_out = max(int(it.get("max_tokens", 512)) for it in items) if items else 0
-    return (per_item_prompt + per_item_out) * len(items)
+    per_item_prompt = token_estimate(items)
+    return (per_item_prompt + max((int(it.get("max_tokens", 512)) for it in items), default=0)) * len(items)
+
+
+def token_estimate(items: list[dict]) -> int:
+    """The widest PROMPT one item of a cell will send, from the only figure the door can compute without measuring.
+
+    `chars // 4` is an ESTIMATE and it is named as one; it seeds the token window only until the first real
+    `usage.prompt_tokens` arrives, after which the provider's own count replaces it (BUG-1554: a schedule built on
+    an estimate alone is the same defect as a schedule built on nothing).
+
+    Args:
+        items: the built fixture items.
+
+    Returns:
+        The widest estimated prompt in the cell, in tokens.
+    """
+    return max(((len(str(it.get("user") or "")) + len(str(it.get("system") or ""))) // 4 for it in items),
+               default=0)
+
+
+#: Every rate window this ladder speaks is per MINUTE (rpm, tpm). A declared `rpd`/`tpd` is a second, longer window
+#: and is checked by `plan()`'s ceiling report rather than by the pacer, which is a fact about one minute.
+WINDOW_S = 60.0
+#: How many times one item may WAIT OUT a 429 before the row is recorded `na`. Bounded because an unbounded wait is
+#: a sitting that never returns, which is BUG-1114's shape at the pacing layer. Two is enough for one spent window
+#: plus the cooling of a neighbour's burst, and costs at most ~2 minutes on a cell that was never going to land.
+MAX_CONTENDED_WAITS = 2
+
+
+class TokenWindow:
+    """A sliding per-minute TOKEN budget, fed by the provider's OWN usage counts (BUG-1554).
+
+    WHY THIS EXISTS, MEASURED 2026-11-16. The door derived its schedule from `quota.rpm` alone and read `quota.tpm`
+    NOWHERE, so on `summarisation_fidelity` (16,750 tokens against an 8,000 tpm window) it paced 12 requests in 24 s
+    and the provider answered **4 PASS then 8 x NA:CONTENDED**. The reader then REFUSED the cell for a denominator
+    mismatch - correct behaviour, and the point: **the instrument shrank its own ruler**. The failure was not the
+    provider's cap; it was a declared quota cell that no code read, which is BUG-1553's class in a second evening.
+
+    WHY A BUCKET AND NOT A SLOWER CONSTANT. A per-item delay computed from `tpm / items` would pace the FIRST
+    request as if it were the last, and would need a tokenizer or a chars-per-token ratio to exist at all. The
+    provider already tells us what each request cost (`usage.prompt_tokens` + `usage.completion_tokens`), so the
+    schedule is built from the only measurement in the conversation (D-3273). The window SLIDES, which is
+    deliberately more conservative than a provider's fixed-minute bucket: a sliding window always contains the
+    peak minute, so it can throttle more than the provider would, never less.
+
+    Args:
+        limit: the declared tokens-per-minute for this rung.
+        window_s: the window length (every published limit here is per minute).
+        clock: injected so the controls can drive time without sleeping.
+    """
+
+    def __init__(self, limit: int, window_s: float = WINDOW_S, clock: Callable[[], float] = time.time) -> None:
+        if int(limit) <= 0:
+            raise Refusal("REFUSED (" + WRITER + "): a token window needs a POSITIVE tpm; "
+                          + str(limit) + " is not a budget")
+        self.limit = int(limit)
+        self.window_s = float(window_s)
+        self._clock = clock
+        self._seen: list[tuple[float, int]] = []
+
+    def _prune(self, now: float) -> None:
+        """Forget the entries that have aged out of the window."""
+        self._seen = [(t, n) for t, n in self._seen if now - t < self.window_s]
+
+    def spent(self) -> int:
+        """Tokens inside the window right now, as far as the provider has told us."""
+        self._prune(self._clock())
+        return sum(n for _, n in self._seen)
+
+    def wait_seconds(self, next_tokens: int) -> float:
+        """Seconds to wait before `next_tokens` fits inside the window; 0.0 when it already does.
+
+        Args:
+            next_tokens: the tokens the next request is expected to spend.
+
+        Returns:
+            The wait, in seconds.
+
+        Raises:
+            Refusal: one request alone exceeds the whole window, so no schedule can make it fit.
+        """
+        if int(next_tokens) > self.limit:
+            raise Refusal("REFUSED (" + WRITER + "): one request is estimated at " + str(next_tokens)
+                          + " tokens against a declared tpm of " + str(self.limit) + ", so pacing cannot make it "
+                          "fit - this fixture cannot be sat on this rung at any speed")
+        now = self._clock()
+        self._prune(now)
+        excess = self.spent() + int(next_tokens) - self.limit
+        if excess <= 0:
+            return 0.0
+        wait = 0.0
+        for taken_at, tokens in self._seen:
+            wait = (taken_at + self.window_s) - now
+            excess -= tokens
+            if excess <= 0:
+                break
+        return max(0.0, round(wait, 2))
+
+    def record(self, tokens: int) -> None:
+        """Charge the window with what a request ACTUALLY spent."""
+        self._seen.append((self._clock(), max(0, int(tokens))))
+
+    def cool_down_seconds(self) -> float:
+        """Seconds until the window is EMPTY - what a 429 is telling us, since it means a window was spent."""
+        now = self._clock()
+        self._prune(now)
+        if not self._seen:
+            return 0.0
+        return max(0.0, round(max(taken_at for taken_at, _ in self._seen) + self.window_s - now, 2))
 
 
 def plan(surface_path: Path | None = None, integrity_path: Path | None = None, *, rung_id: str,
@@ -572,7 +712,10 @@ def plan(surface_path: Path | None = None, integrity_path: Path | None = None, *
     return {"tier": tier, "model": chosen, "baselines": bases, "fixture": fixture, "items": items, "ifp": ifp,
             "pacing_s": pacing_seconds(tier), "timeout_s": int(probe["timeout_s"]),
             "user_agent": str(probe["user_agent"]),
-            "tokens_ceiling": token_ceiling(items),
+            "tokens_ceiling": token_ceiling(items), "tokens_per_item": token_estimate(items),
+            "token_window": (TokenWindow(int(tier["quota"]["tpm"]))
+                             if isinstance((tier.get("quota") or {}).get("tpm"), (int, float))
+                             and float(tier["quota"]["tpm"]) > 0 else None),
             "quota": tier.get("quota") or {}, "may_only_narrow": bool(licence.get("may_only_narrow"))}
 
 
@@ -591,14 +734,24 @@ def report_plan(planned: dict[str, Any]) -> None:
     print("  local baseline: " + ", ".join(planned["baselines"]))
     print("  fixture       : " + planned["fixture"] + "  (" + str(len(planned["items"])) + " invented item(s), "
           "ifp " + str(planned["ifp"]) + ")")
-    print("  pacing        : " + str(planned["pacing_s"]) + " s/request (derived from quota.rpm="
+    print("  pacing        : " + str(planned["pacing_s"]) + " s/request (the rpm floor, quota.rpm="
           + str(quota.get("rpm")) + ")")
     print("  budget        : " + str(planned["timeout_s"]) + " s/request; cell CEILING "
           + str(planned["tokens_ceiling"]) + " tokens (every item at its full declared budget) against tpm="
           + str(quota.get("tpm")))
-    if isinstance(quota.get("tpm"), (int, float)) and planned["tokens_ceiling"] > quota["tpm"]:
-        print("  WARNING       : the cell ceiling EXCEEDS the declared tpm, so the cap may be "
-              "spent mid-cell; a throttled cell shrinks the ruler and the claim is then refused (correctly)")
+    if planned.get("token_window") is not None:
+        # BUG-1554: the tpm is the BINDING limb on any fixture whose prompts are not tiny, and until this line it
+        # was declared and read by nothing. The pace is now stated as what it will actually be.
+        seed = int(planned["tokens_per_item"]) + max((int(it.get("max_tokens", 512)) for it in planned["items"]),
+                                                    default=0)
+        tpm_s = round(seed / int(quota["tpm"]) * WINDOW_S, 1)
+        print("  token pace    : at most " + str(seed) + " tokens/request against tpm=" + str(quota["tpm"])
+              + " -> the window alone needs " + str(tpm_s) + " s between requests; the effective pace is the "
+              "MAX of that and the rpm floor, enforced by a sliding token bucket fed by usage.prompt_tokens")
+        if planned["tokens_ceiling"] > int(quota["tpm"]):
+            print("  NOTE          : the cell CEILING exceeds the tpm, so this cell takes more than one window - "
+                  "that is expected and paced, not throttled (a 429 is now waited out, MAX_CONTENDED_WAITS="
+                  + str(MAX_CONTENDED_WAITS) + ")")
 
 
 def readings(rows: list[dict[str, Any]], fixture: str, models: list[str]) -> dict[str, Any]:
@@ -715,6 +868,38 @@ def selftest() -> int:
     refuses("a rung with no positive rpm refuses (no schedule can be derived)",
             lambda: pacing_seconds({"id": "F0_free", "quota": {"rpm": 0}}), "no schedule")
     expect("pacing is DERIVED from the declared rpm", pacing_seconds({"quota": {"rpm": 30}}), 2.0)
+
+    # ── BUG-1554: the tpm is the BINDING limb on any fixture that is not tiny, and it was read by NOTHING ──
+    # MEASURED 2026-11-16: summarisation_fidelity is 16,750 tokens against F0's 8,000 tpm; the door paced 12
+    # requests in 24 s from rpm alone and the provider answered 4 PASS then 8 x NA:CONTENDED - the instrument
+    # shrank its own ruler and the reader then had to REFUSE the cell. These controls hold the bucket to account.
+    now = [1000.0]
+
+    def clock() -> float:
+        """A hand-driven clock, so a pacing control spends no wall time (and cannot flake on a slow host)."""
+        return now[0]
+
+    window = TokenWindow(8000, clock=clock)
+    expect("an empty window waits for nothing", window.wait_seconds(1414), 0.0)
+    window.record(6000)
+    expect("a charged window prices the next request at its share of the minute",
+           window.wait_seconds(3000) > 0, True)
+    expect("and it names WAIT, not 429: the pace the declared tpm implies",
+           window.wait_seconds(3000), round(60.0 - 0.0, 2))
+    now[0] += 61.0
+    expect("the window SLIDES: a minute later the budget is whole again", window.wait_seconds(3000), 0.0)
+    window.record(7000)
+    now[0] += 10.0
+    expect("a spent window cools down by the age of its newest charge",
+           window.cool_down_seconds(), round(50.0, 2))
+    refuses("a request bigger than the whole window refuses rather than pacing forever",
+            lambda: TokenWindow(100, clock=clock).wait_seconds(101), "cannot be sat")
+    # And the two-sided half: a cell that FITS the window must not be slowed by the bucket.
+    small = TokenWindow(8000, clock=clock)
+    small.record(400)
+    expect("a small cell is paced by rpm and NOT by the token window", small.wait_seconds(500), 0.0)
+    expect("token_estimate reads the WIDEST prompt in the cell, so the pace is set by the worst item",
+           token_estimate([{"user": "x" * 400}, {"user": "x" * 40}]), 100)
 
     body = request_body("m", "s", "u", 7)
     expect("the payload samples at 0.0 (R7)", body["temperature"], 0.0)
@@ -884,6 +1069,7 @@ def main(argv: list[str] | None = None) -> int:
                                                  **kw),
                          suite=planned["fixture"], min_interval_s=planned["pacing_s"],
                          timeout_s=planned["timeout_s"],
+                         token_window=planned.get("token_window"),
                          extra={"provider": str(tier.get("provider") or ""), "carrier": source}))
 
     for row in rows:

@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1632 decisions (census stamp 5e4c64acf544a654, 2026-11-16) · 1395 bugs (365 open / 1028 closed / 2 held; highest OPEN = BUG-1549) · 130 open tasks (MUST 42 / SHOULD 82 / WORTH 6; OWNER-moved 1, pipeline-moved 129; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1632 decisions (census stamp 5e4c64acf544a654, 2026-11-16) · 1397 bugs (366 open / 1029 closed / 2 held; highest OPEN = BUG-1555) · 130 open tasks (MUST 42 / SHOULD 82 / WORTH 6; OWNER-moved 1, pipeline-moved 129; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1632 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 894 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1632, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 365 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 102 · 🟨 MED 196 · 🟩 LOW 52 · UNLABELLED 0 (BUG-757) of 365 open.
+> Open BUGS by severity (population = the census's 366 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 102 · 🟨 MED 197 · 🟩 LOW 52 · UNLABELLED 0 (BUG-757) of 366 open.
 >
 > **OWNER LANE (1) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -48944,3 +48944,107 @@ is a change to the registry's own schema and its own act (the registry's `schema
 argues the narrow glob on purpose: it audits `check_*` rails on disk). The remedy when it is taken is a declared list of
 `instrument:` entries in the registry, not a wider glob, because a glob over every `scripts/*.py` would enrol 200 files that
 are not rails.
+## BUG-1554 (HIGH, FIXED 2026-11-16) — THE SITTING DOOR DERIVED ITS WHOLE SCHEDULE FROM `quota.rpm` AND READ `quota.tpm` NOWHERE, SO ON ANY FIXTURE WHOSE PROMPTS ARE NOT TINY IT THROTTLED ITSELF AND RETURNED A CELL THE READER HAD TO REFUSE
+
+**MEASURED 2026-11-16, the FIRST sitting the licence was ever asked to take on a second fixture.** The instruction was
+"implement the manual task": decide the per-task routing table the owner asked for, by sitting the two permitted fixtures
+that had never been sat. The first attempt:
+
+    $ python3 scripts/run_free_tier_superiority.py --rung F0_groq_free --fixture summarisation_fidelity \
+          --model openai/gpt-oss-20b --baseline gpt-oss-20b-MXFP4-Q8 --apply
+    sumfid-0 PASS 1.04s ... sumfid-3 PASS 1.46s
+    sumfid-4 NA:CONTENDED 0.07s   (and 7 more)
+    readings: openai/gpt-oss-20b n=4 score=1.0 ; local n=12 score=0.8333
+    REFUSED: DENOMINATOR: the rung answered 4 item(s) and the local seat answered 12 - two different rulers (fault v)
+
+Four answered, eight throttled, and the cell was then refused - correctly. **The provider was not at fault and neither was
+the model.** `F0_groq_free` declares `rpm: 30` AND `tpm: 8000`; `pacing_seconds()` derived 2.0 s from the rpm and no code
+anywhere read `quota.tpm`. The arithmetic, taken offline before spending another request:
+
+    summarisation_fidelity  prompt ~10,606 + budgets 6,144  = 16,750 tokens in one cell  -> 2.1x the 8,000 tpm window
+    evidence_decision       prompt ~ 3,512 + budgets 6,144  =  9,656 tokens               -> 1.2x the window
+    substep_plan            prompt ~ 1,705 + budgets 6,144  =  7,849 tokens               -> 0.98x: it FIT, by 151 tokens
+
+That last line is the reason this hid for five days: the ONE fixture the door was ever built and tested against sits
+**on** the ceiling, so a schedule derived from half the declaration always worked. `report_plan` even printed a WARNING
+that the ceiling exceeded the tpm - and then ran anyway, because a warning is not a schedule. Third instance of D-3536's
+class in one session, and the second in one evening: a DECLARATION (`quota.tpm`) that no code read.
+
+**WHY IT IS HIGH AND NOT MED.** The licence's growth path is exactly "sit a second task class". Every other permitted
+fixture is bigger than `substep_plan`, so the defect blocked the ONE measurement that could answer "which model for which
+job" - and it blocked it in the most expensive way available: the sitting SPENT the quota (12 requests, 8 of them 429) and
+produced evidence that had to be thrown away.
+
+**THE FIX, in the door (no second home, C21).**
+  1. `TokenWindow` - a sliding 60 s TOKEN budget charged with the provider's OWN `usage.prompt_tokens +
+     usage.completion_tokens`. No tokenizer, no chars-per-token ratio in the schedule: the provider's count replaces the
+     estimate after the first request, and the window SLIDES, which is deliberately stricter than a fixed-minute bucket
+     (it always contains the peak minute).
+  2. `sit_cell` waits `max(rpm floor, window.wait_seconds(next request))` before every request, and stamps the total wait
+     on the row as `paced_wait_s` - so a sitting SHOWS what the pace cost instead of hiding it in wall clock.
+  3. A 429 is now WAITED OUT, bounded by `MAX_CONTENDED_WAITS = 2`, instead of being recorded `na` on sight. A throttle is
+     the one class where waiting is the physically correct act: the window refills. A class that already answered (AUTH /
+     NO_CREDIT / ERROR) is still never retried - no wait repairs a wrong key or a wrong path.
+  4. `report_plan` states the DERIVED token pace instead of a warning: "at most N tokens/request against tpm=M -> the
+     window alone needs S s between requests".
+
+**THE SAME CELL, AFTER THE FIX - and this is the measurement that matters:**
+
+    openai/gpt-oss-20b    sumfid-0..11  ALL PASS   score 1.0000  median 1.065 s
+    gpt-oss-20b-MXFP4-Q8  (local)      10/12       score 0.8333  median 10.79 s
+    paced_wait_s per item: 2.0 2.0 4.0 50.06 4.0 50.02 4.0 4.0 50.19 4.02 49.67 4.0   = 228.0 s of pacing
+    measured cell spend: 17,331 tokens (against the 16,750 estimated offline, 5% UNDER)
+    http_class: {'OK'} only - zero 429s
+
+**THE THREE CELLS THIS UNLOCKED, all measured 2026-11-16, all on invented fixtures, all against the same local seat:**
+
+    suit                     class                                                  cloud            local            speed
+    substep_plan             planning / decomposition                               1.000 @ 0.86 s   0.857 @ 7.46 s    8.7x
+    summarisation_fidelity   does the summary keep the source (fabrication rate)   1.000 @ 1.07 s   0.833 @ 10.79 s  10.1x
+    evidence_decision        apply a declared decision rule to evidence             1.000 @ 0.68 s   0.833 @ 8.43 s   12.5x
+
+CONTROLS: `free-tier sitting door: 42/42 known-answer control(s) fire` (was 34/34), eight of them new, and five of those
+drive `TokenWindow` through an INJECTED CLOCK so a pacing control cannot flake on a slow host: an empty window waits for
+nothing; a charged window prices the next request; the window slides so a minute later the budget is whole; a spent window
+cools down by the age of its newest charge; a request bigger than the window is REFUSED rather than paced forever; and the
+two-sided half - a small cell is paced by rpm and NOT by the token window, so the fix cannot become a blanket slowdown.
+
+NOT TAKEN, and named: the amend route could not carry the new obligation into D-3536. `recompute_decision_summary.py --amend
+D-3536 --because D-3536` refuses ("a licence proves the act is ATTRIBUTABLE, never that it is the act the decision
+ordered"), and no existing record names D-3536, so the only way in would be to mint a record for the sole purpose of
+licensing an amendment to a record minted forty minutes earlier. That is ceremony, not governance: the law is stated here,
+enforced in code, and held by the controls, and the next record that names D-3536 may carry it.
+
+## BUG-1555 (MED, OPEN 2026-11-16) — THE LICENCE'S EVIDENCE SURFACE IS ONE CELL WIDE: THREE WINNING CELLS WERE MEASURED TONIGHT AND TWO OF THEM CANNOT BE DECLARED ANYWHERE A MACHINE READS
+
+**MEASURED 2026-11-16, by the sittings BUG-1554 unblocked.** `config/escalation_policy.yaml#free_cloud_ladder.F0_groq_free`
+carries `superiority: PROVEN` and a SINGLE `superiority_cell`:
+
+    superiority_cell: {model: openai/gpt-oss-20b, fixture: substep_plan, baseline_model: gpt-oss-20b-MXFP4-Q8, day: 2026-11-11}
+
+Tonight the same rung, the same model and the same baseline beat the local seat on TWO MORE task classes (BUG-1554's
+resolution carries the table), and there is no field to put them in. `scripts/check_free_tier_superiority.py` decides ONE
+cell per tier, so:
+
+  * the two new cells are evidence that EXISTS in `governance/model_eval_checkpoint.jsonl` and is READ by no declaration;
+  * a future reader looking at the cell cannot see that summarisation and evidence-decisions were ever measured, and will
+    re-sit them (the cost is real: 17,331 tokens and 228 s of pacing for the first one);
+  * worse in the other direction - nothing stops a sitting on a FOURTH fixture LOSING, because a loss has nowhere to be
+    recorded either. A rung proven on three classes and refused on a fourth is indistinguishable, in the declaration, from a
+    rung proven on one.
+
+**THE CLASS.** This is D-3536's class one level up from a signal nobody reads: a READING nobody can DECLARE. The
+instrument measured honestly and the surface that licenses work cannot hold what it measured, so the licence states less
+than it knows - and the moment it states MORE than it knows (a fourth fixture, unmeasured), nothing catches it either.
+
+**THE REMEDY, SIZED, NOT TAKEN.**
+  (a) `superiority_cells:` becomes a LIST of cells, each carrying `model / fixture / baseline_model / day / verdict`, and
+      the tier's `superiority` becomes the CONJUNCTION over the declared classes: PROVEN for a class only where its own
+      cell holds. `may_only_narrow` is already declared, so a losing cell ADMITS a narrower licence instead of a refusal -
+      which is what "may only narrow" was always meant to mean.
+  (b) The reader's fault classes (iii)-(viii) apply PER CELL, unchanged in substance; classes (i)-(ii) stay per tier.
+  (c) Controls: a tier with two holding cells and one losing cell must read PROVEN-for-two / REFUSED-for-one, and a tier
+      whose ONLY cell loses must not read PROVEN at all. Both directions, as always.
+  Not taken in BUG-1554's act for the reason BUG-1544 named: a second evidence schema invented inside another bug's act is
+  a fork, and this one changes the ONE reader every free-tier rail consults. It is its own act with its own diff-scoped R5
+  draw, and §(a) is ~40 lines plus controls.

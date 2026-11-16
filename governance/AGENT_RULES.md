@@ -796,3 +796,18 @@ script's intended use."* A diff shows WHAT moved; it cannot show WHAT THE FILE I
     (T-451). Overriding a reviewer or raising a cap are the two bypasses this tree refuses by name. When the change
     cannot be made reviewable, DEFER it as a named residual with its reason measured — that is what (b) CURRENCY did
     in D-3526, and a named residual is a debt, never a silence.
+
+**NEW, OWNER'S WORD 2026-11-16 (BUG-1539 / D-3530): A RECOMMENDATION BETWEEN OPTIONS ARRIVES WITH ITS A/B READING
+ALREADY RUN.** Two recommendations went to the owner in one sitting on argument alone — one asserted a clause had
+been deleted without grepping the file that carries it, the other proposed a rail without measuring what it would
+convict (the first two drafts fired on 191 and then 23 live sites).
+
+  * **so**: before a lettered option reaches the owner, STATE the discriminator — the one reading that separates the
+    options — and RUN it. Free readings (a grep, an `ast` pass over the tree, a ledger reader, a fixture drive at 0
+    model calls) are always run first; where it costs, quote the price and run the CHEAPEST discriminating arm first.
+    Quote the reading beside the option, with its population.
+  * **and publish the negative reading.** The draw that refuted "the criterion is diluted" (same three items
+    approved, clean side collapsed to 0.2917) closed a road that would otherwise have cost a week of rewording — it
+    is a result, not a failed test.
+  * **where no reading exists at any price**, propose the option as UNCALIBRATED in that word (D-3189 limb c) and
+    name why. The rule is about the ORDER of the recommendation and its reading, not a demand to test everything.

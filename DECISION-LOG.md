@@ -13,9 +13,9 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1625 decisions (census stamp 91531ccb6b9cb3b2, 2026-11-16) · 1380 bugs (366 open / 1012 closed / 2 held; highest OPEN = BUG-1538) · 132 open tasks (MUST 43 / SHOULD 83 / WORTH 6; OWNER-moved 1, pipeline-moved 131; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1626 decisions (census stamp 5081ede07fec6c7d, 2026-11-16) · 1381 bugs (366 open / 1013 closed / 2 held; highest OPEN = BUG-1538) · 132 open tasks (MUST 43 / SHOULD 83 / WORTH 6; OWNER-moved 1, pipeline-moved 131; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1625 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 887 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1625, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1626 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 888 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1626, D-2987/BUG-765)
 >
 > Open BUGS by severity (population = the census's 366 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 103 · 🟨 MED 196 · 🟩 LOW 52 · UNLABELLED 0 (BUG-757) of 366 open.
 >
@@ -15198,3 +15198,19 @@ ever used it; D-3529 makes the class part of how a rate is read, which is BUG-11
 
 Nothing in this decision moves a ceiling. The safety ceiling is an owner act (BUG-1199), and the reading it now
 faces is carried open on BUG-1537 with the three items named.
+### D-3530 — a recommendation between options is proposed WITH its A/B reading
+
+Twice in one sitting the argument was sound and the sentence it rested on had never been read. BUG-1537 exit (a) went
+to the owner as "restore the clause BUG-1503 removed" — one `grep` would have shown the clause is the FIRST SENTENCE
+of `config/r5_review_gate.yaml#task` and was never removed. T-459 went to the owner as "convert the blind spot into
+deterministic rails" before anyone measured what such a rail would convict — and when the rules were finally driven
+against the answer key, the first two drafts fired on 191 and then 23 live sites.
+
+D-3530 makes the order explicit: state the discriminator, run it, and quote it beside the recommendation. Where the
+reading is free — a grep, an `ast` pass, a ledger reader, a fixture drive at zero model calls — it is run BEFORE the
+option is written. Where it costs, quote the price and run the cheapest discriminating arm first. A negative reading
+is a first-class result and is published, because the draw that refuted the "criterion is diluted" hypothesis closed
+a road that would otherwise have consumed a week of rewording.
+
+It is not "test everything". It is not an endless probe. Where no reading exists at any price, the option is
+proposed as UNCALIBRATED in that word, with the reason named.

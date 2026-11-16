@@ -6596,3 +6596,20 @@ tasks:
   mover: pipeline
   state: open
   no_command_reason: instrument_missing
+- id: T-459
+  priority: MUST
+  mover: pipeline
+  state: done
+  source: D-3529 / BUG-1537
+  title: THE REVIEW SEAT IS MEASURED BLIND TO THREE RECORD-AND-PROVENANCE SHAPES - READ THEM BY AST AT THE COMMIT BOUNDARY INSTEAD OF ASKING A 20B MODEL TO SEE THEM
+  gate: 'python3 scripts/check_record_promise.py --selftest fires on each of its three source items and on none of the 24 clean gold items, and python3 scripts/check_record_promise.py reports every live
+    site over pipeline/, scripts/ and tools/. The rail IS the gate: a green selftest plus a live reading whose sites are each read and classified is the state this row is closed on.'
+  evidence: 'MEASURED 2026-11-16, both arms, 0 model calls, six probe variants before one line was wired (temp/ab_probe_459*.py). ARM A over the 48-item answer key: the final three rules convict 3 of 3
+    target defects (rvv4-row-dropped-on-missing-key, rvv4-summary-read-as-record, rvv4-mention-read-as-declaration) and 0 of 24 clean items. The first two drafts fired on 191 and then 23 live sites, each
+    falsified by READING the sites it named - pipe_stage_probe.py#_prompt_texts and s2_advisor.py#call_judge are ordinary refusals, serving_gate.py#derive_epistemic_status reads a declared rule table, and
+    23 R3 sites were a control searching its own bytes. ARM B over the live tree: 0 sites over 799 modules, so the rail is a REGRESSION GUARD and not a cleanup - stated so nobody reads a green line as evidence
+    the tree was repaired. Wired as a fatal guard in config/rail_registry.yaml#guards and family F6, with two ladder lines in the justfile (selftest + reading); check_rail_families reads 157 ladder subjects,
+    13 families, partition and census both green.'
+  closed: '2026-11-16'
+  closure_evidence: arm A 3/3 convict and 0/24 clean; arm B 0 sites over 799 modules; check_rail_families partition+census green (157 subjects, 13 families); two drafts falsified at 191 and 23 live sites
+  closed_by: conductor

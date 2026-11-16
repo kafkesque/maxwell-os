@@ -40984,3 +40984,44 @@ decisions:
     \ and rvv4-summary-read-as-record - all approved\nwith EMPTY concerns. The fourth drawing is the refutation that keeps this decision honest: the hypothesis \"the\ncriterion is diluted by amendment prose\"\
     \ predicted those three would flip under a promise-only task and they did\nnot, while the clean side collapsed to 0.2917. Prompt engineering is therefore NOT the remaining lever on those\nthree, and\
     \ no further wording will be fitted to them.\nVerbatim candidate texts, both of them, are in governance/evidence/R5_CLASS_READING_20261116.md so either row can\nbe recomputed by a reader (D-3528)."
+- id: D-3530
+  date: 2026-11-16
+  state: ACTIVE
+  category: A RECOMMENDATION BETWEEN OPTIONS IS PROPOSED WITH ITS A/B READING, NOT WITH ITS ARGUMENT
+  title: Two recommendations were made to the owner in one sitting from the argument rather than from a reading - the first asserted a clause had been deleted without grepping the file that carries it,
+    the second proposed a rail without measuring what it would convict - so the rule is now that a lettered option arrives with the discriminating test already run, at zero model cost where it can be
+  files:
+  - governance/AGENT_RULES.md
+  - governance/evidence/R5_CLASS_READING_20261116.md
+  bugs:
+  - BUG-1539
+  related:
+  - D-3529
+  - D-3528
+  - D-3295
+  - T-433
+  - T-458
+  - T-459
+  - BUG-1537
+  supersedes: []
+  decision: "TAKEN 2026-11-16 on the owner's word (\"whenever there are options before you propose any senior recommendation do\nA/B testing prior to that\").\n\nBUG-1539 IS THE RECORD OF THE PAIR. Two\
+    \ acts in one sitting, both mine, both wrong in the same direction: the argument\nwas sound and the sentence it rested on had never been read.\n  (1) BUG-1537 exit (a) was proposed to the owner as \"\
+    restore the clause BUG-1503 removed\". ONE `grep` would have\n      shown the clause is the FIRST SENTENCE of config/r5_review_gate.yaml#task and was never removed. The owner\n      approved a remedy\
+    \ whose premise did not exist, and the cost was paid by the owner's attention, not by mine.\n  (2) T-459 was proposed as \"convert the blind spot into deterministic rails\" without measuring whether\
+    \ such a\n      rail would convict anything. When the rules were finally built and driven against the answer key they\n      read 3/3 convict and 0 of 24 clean - but the FIRST TWO DRAFTS fired on 191\
+    \ and then 23 live sites. A rule\n      that noisy would have been wired into the commit boundary and either muted or obeyed into absurdity. The\n      reading, not the argument, is what made the rail\
+    \ narrow enough to be true.\n\nTHE RULE. Before a recommendation is put to the owner as a choice between lettered options:\n  (a) STATE the discriminator - the one reading that separates the options\
+    \ - and RUN it. Where the reading costs\n      nothing (a grep, an ast pass over the tree, a reader over the ledger, a fixture drive with 0 model calls),\n      it is run BEFORE the option is written,\
+    \ not after it is approved.\n  (b) WHERE THE READING COSTS, quote the price and run the CHEAPEST discriminating arm first. A 541 s bench that\n      refutes a hypothesis is worth its price; a 541 s\
+    \ bench that CONFIRMS what a 20 s probe would have refuted\n      is the waste this rule exists to stop.\n  (c) REPORT the reading beside the recommendation, in the same breath, with its population.\
+    \ A recommendation\n      that ships without its reading is D-3295's ceiling \"fitted to today's reading\" one level up: a judgement\n      fitted to how the argument sounds.\n  (d) A NEGATIVE reading\
+    \ is a first-class result and is quoted, never quietly dropped: the promise-audit draw\n      that approved the same three items and collapsed the clean side to 0.2917 is the most valuable thing the\n\
+    \      sitting produced, because it closed a road.\n\nWHAT THIS IS NOT. It is not \"test everything\". It is a rule about the ORDER of two acts that were being done in the\nwrong one: the recommendation\
+    \ and its reading. It does not license an endless probe; where no reading is available\nat any price, the option is proposed as UNCALIBRATED, in that word (D-3189 limb c), and the reason is named."
+  evidence: "BUG-1539 records the two instances this rule answers, and the reading below is the one that\nmade the rule bite in the SAME sitting it was stated.\nTHE READING THAT WAS TAKEN AFTER THE RULE\
+    \ WAS STATED, and the reason the rule has teeth: three candidate AST rules\ndriven in BOTH directions before a single line of the rail was wired (temp/ab_probe_459*.py, six variants, 0 model\ncalls).\n\
+    \  arm A - the 48-item answer key, i.e. the only ground truth this tree has: final rules convict 3 of 3 target\n          defects and 0 of 24 clean items. Earlier drafts fired on 24 more sites than\
+    \ the final ones and were\n          falsified by READING THE SITES THEY NAMED, not by argument (pipe_stage_probe.py#_prompt_texts and\n          s2_advisor.py#call_judge are ordinary refusals, serving_gate.py#derive_epistemic_status\
+    \ reads a declared\n          rule table, and 23 of the R3 sites were a CONTROL searching its own bytes - the legitimate use).\n  arm B - the live tree: 0 sites over 799 modules. So the rail is a REGRESSION\
+    \ GUARD and not a cleanup, which is\n          the sentence the owner is owed before approving it, not after.\nThe same act's counter-example is quoted in the decision body: BUG-1537 exit (a) was recommended\
+    \ on a premise one\ngrep would have refuted."

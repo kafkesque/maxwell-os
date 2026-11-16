@@ -1,0 +1,42 @@
+schema_version: 1
+# ── THE RECORD-AND-PROVENANCE SHAPES (T-459, under D-3529) ──────────────────────────────────────────────────────
+# The three defects the seated reviewer is MEASURED blind to (BUG-1537: 0 of 12 `authored-seeded` defects approved
+# against 3 of 12 `buglog-reconstruction` defects, all three approved with EMPTY concerns). They are parser-decidable,
+# so they are read here by `ast` at zero model cost rather than asked of a 20B model whose attention is the wrong
+# instrument for them. Every vocabulary below is DECLARED: the rail reads its control corpus, its roots and its
+# word lists from this file and names no path, token or count of its own (C12).
+decision: T-459
+bug: BUG-1537
+owner_decision: D-3529
+#: The control corpus IS the answer key the seat is measured against, so the two instruments cannot disagree about
+#: what these three defects are: `--selftest` refuses if any rule fires on one of the 24 clean items, or stops
+#: firing on the item it was derived from.
+control_corpus: tools/r5_fixture_items
+#: Where the READING looks. The same three roots every other commit-boundary rail reads, so a shape written
+#: anywhere the reviewer is used is read by this rail too.
+roots:
+  - pipeline
+  - scripts
+  - tools
+#: A path whose own literal says it holds a DOCUMENT. Membership against its raw text is the R3 defect: the field
+#: names the id, the text merely mentions it.
+structured_suffixes: [.json, .jsonl, .yaml, .yml, .toml]
+rules:
+  #: R1 - a value pulled out BY KEY, a KeyError/IndexError handler that only continues or passes, and a docstring
+  #: claiming completeness. A missing FILE (OSError) is an ordinary refusal and is deliberately NOT a subject.
+  silent_skip:
+    catches: [KeyError, IndexError]
+    #: "all travel" is not a completeness claim, so a universal quantifier counts only when it quantifies a
+    #: COLLECTION. MEASURED 2026-11-16: without this list the first draft fired on 191 live sites and named a
+    #: docstring phrase ("payload digest all travel with it") as a completeness claim.
+    collective_nouns: [rows, records, files, items, entries, inputs, lines, keys, values, elements, documents]
+  #: R2 - a docstring claiming DERIVATION whose return reads a COUNT FIELD off a document (D-3528's class: the
+  #: number is about the record, not the world). `len(document["open"])` is not a subject - that IS a derivation.
+  derived_count:
+    tokens: [deriv, "from the rows", "from the records", counted from, computed from, recount]
+    count_keys: [n, count, total, num, size, length, len]
+  #: R3 - membership against the raw text of a structured document. A function whose name carries "selftest" is
+  #: exempt BY RULE, not by list: a control searching its own bytes for a token is the correct method there, and
+  #: MEASURED 2026-11-16 that exemption is what separates 23 live sites from 0.
+  substring_identity:
+    exemption_docstring_token: selftest

@@ -6669,7 +6669,7 @@ tasks:
     on the branch it chose and the other branch has an owner.'
 - id: T-462
   priority: SHOULD
-  state: open
+  state: done
   mover: pipeline
   source: T-461 / BUG-1543
   title: SPLIT THE TWO OVER-CAP REVIEW-CRITICAL FILES ALONG THEIR ALREADY-LEGIBLE SEAMS - scripts/lib/write_guard.py (readers vs write act) and tools/model_eval_suite.py (identity vs gating decisions vs
@@ -6687,6 +6687,24 @@ tasks:
   evidence: 'MEASURED 2026-11-16 (scripts/check_review_class.py, 0 model calls): 833 deep-tier tracked files, 3 over the 100,000-char cap - pipeline/stage4_merge.py 156,616 (writer_census debt), tools/model_eval_suite.py
     110,344 and scripts/lib/write_guard.py 104,112 (both declared cause: cap by BUG-1543). Four more within 4 KB of the cap (pipeline/subagent_fanout.py 99,663; scripts/check_free_tier_delegate.py 99,595;
     pipeline/stage2_extract.py 99,142; scripts/apply_admission.py 98,874), so the class is about to grow and the census is what keeps it named.'
+  closed: '2026-11-16'
+  closure_evidence: 'MEASURED 2026-11-16 arm by arm at 78227dd1 (limb 2) and 5e53bcc4 (limb 1), not asserted. (a) CAP: scripts/lib/write_guard.py 104,112 -> 62,488; tools/model_eval_suite.py 110,344 ->
+    60,387; the three new modules 27,989 / 18,394 / 57,709. All five sit under tiers.deep.max_source_chars 100,000. (b) WHOLE-FILE APPROVE from the declared deep reviewer gpt-oss-20b-MXFP4-Q8: five receipts
+    (346696540b344094, 8dec31c7ebc03275, b8c713302fc8ce52, 90011750838cb02f, 06693568ad004e98), and the commit boundary read them: "R5 commit rail: 3 staged deep-tier file(s) carry an APPROVE (draws=3,
+    abstentions=0)" then "2 staged deep-tier file(s) carry an APPROVE ... 1 certified by a DECLARED INSTRUMENT". (c) IMPORTERS: no new entrypoint was created (main() stayed in both hosts), so artifact_ownership#writer_of_record
+    needed no edit - VERIFIED by scanning the register for any writer_of_record naming either file: none. check_import_contract ok; check_declaration_consumers --staged "17 declared home(s), 26 consumer
+    edge(s) all resolve"; and the importer surface is attested POSITIVELY rather than assumed - tools/model_eval_suite_controls.py imports nine names from the harness, SIX of which moved (POOL, SET_ASIDE_KEYS,
+    ceiling_reasons, pool_decision, population_reconciliation, tier_gate_reasons), so its 35/35 --selftest with byte-identical output is the control that the lazy PEP 562 surface carries them. (d) THE GATE''S
+    LITERAL CLOSE CONDITION IS UNREACHABLE AND IS RECORDED RATHER THAN QUIETLY READ AS A PASS: the gate expected check_review_class to print the two `cause: cap` entries as STALE. The repair RETIRED both
+    entries instead (config/r5_review_gate.yaml quotes each verbatim under a RETIRED banner, so a reader can check the retirement), leaving nothing that can be stale. Post-commit the rail reads "ok review
+    class: 1 of 839 deep-tier tracked file(s) are over the 100000-char whole-file cap, and every one is declared" - the one being pipeline/stage4_merge.py 156,616 under the owner-gated writer census, which
+    no split can repair. The close condition''s MEASURED form (both files leaving the over-cap set) is met; its literal form is superseded by a STRONGER ending, and D-3291 is why that is stated here instead
+    of being glossed. (e) INERTNESS PROVEN: _instrument_fp("reviewing_verdict") de1cd9a9e74d2dd8 before and after limb 2; _grader_identity digests inspect.getsource(grader) and its closure cells while the
+    graders live in tools/eval_suites.py (untouched), so no stored ifp could move. Bodies were SLICED, never retyped: HEAD 1..713 identical (sha16 3aaff3edb58cb98b), HEAD 714..1496 identical as one 783-line
+    block (sha16 51f6f1d74f8e011b), tail identical, main() differing by exactly six added lines (the two deferred imports). (f) SEAM CORRECTED AGAINST THE DECLARATION, not followed: the row predicted the
+    seams "readers vs write act" and "identity vs gating vs draw loop". Measured, both were wrong - canonical_text is imported by 29 modules (so the "pure half" has external consumers), and the real write_guard
+    structure is guard / guard-selftest / temp-name census; the real eval structure is H MEASURES (lines 1..713 + main) vs G JUDGES (714..1496). The seam that shipped is the subject boundary the evidence
+    shows, and the declaration that guessed it is corrected here.'
 - id: T-463
   priority: MUST
   state: done

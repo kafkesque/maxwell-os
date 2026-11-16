@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1628 decisions (census stamp e85a1706e04c930c, 2026-11-16) · 1388 bugs (364 open / 1022 closed / 2 held; highest OPEN = BUG-1531) · 132 open tasks (MUST 42 / SHOULD 84 / WORTH 6; OWNER-moved 1, pipeline-moved 131; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1628 decisions (census stamp e85a1706e04c930c, 2026-11-16) · 1389 bugs (365 open / 1022 closed / 2 held; highest OPEN = BUG-1547) · 131 open tasks (MUST 42 / SHOULD 83 / WORTH 6; OWNER-moved 1, pipeline-moved 130; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1628 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 890 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1628, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 364 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 102 · 🟨 MED 195 · 🟩 LOW 52 · UNLABELLED 0 (BUG-757) of 364 open.
+> Open BUGS by severity (population = the census's 365 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 102 · 🟨 MED 195 · 🟩 LOW 53 · UNLABELLED 0 (BUG-757) of 365 open.
 >
 > **OWNER LANE (1) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -20,7 +20,7 @@
 > |---|---|---|---|
 > | T-417 | 🔴 MUST | RUN LANE-A AS DECLARED WAVES - 237 repo-text bugs, 15 at a time, each wave closed only by a rail run the condu | (1) A wave is 15 rows or fewer, declared before it starts, and every r |
 >
-> **PIPELINE LANE (131) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
+> **PIPELINE LANE (130) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
 >
 > | id | pri | state | task | evidence |
 > |---|---|---|---|---|
@@ -37,7 +37,7 @@
 > | T-375 | 🔴 MUST | 🔴 open | THE CORPUS PASS, SIZED IN BYTES - 1,096 distinct library works are converted by nothing on this host, and the  | MEASURED 2026-11-11 by the FIRST live run of scripts/measure_corpus_identity.py: library 1 |
 > | T-376 | 🔴 MUST | 🔴 open | STOP THE BLEED AT THE WRITER - the write_guard must not copy a pre-state whose bytes git already holds, becaus | MEASURED 2026-11-11, by the rotation's own receipts: `governance/evidence/reclaim_audit_20 |
 >
-> _the face is a VIEW: 12 of 131 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 130 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 >
 > **STANDING RULES — in effect, never close (1):**
 >
@@ -48431,3 +48431,40 @@ owner decision: the owner read a dead rule and ratified it. This one is a pointe
 one `rc 2` and a usage message that lists every legal flag — which is why it is LOW. The reason to fix it anyway is
 the rule BUG-1544 established, and the reason to RECORD it is that the class now has two instances in one file and
 no rail that can ever see the third.
+## BUG-1547 (LOW, OPEN 2026-11-16) — A C12 MIGRATION READ `stage4.conservation` WITH A CODE DEFAULT INSTEAD OF `required()`, TAKING THE SHADOWED-DECLARED CENSUS 300 -> 301 — AND `just health` IS DECLARED TO SHRUG AT THAT
+
+**WHAT HAPPENED, MEASURED 2026-11-16 (found while closing T-464, unrelated to it).**
+`python3 scripts/check_config_defaults.py --check` prints:
+
+    FAIL check-config-defaults: the undeclared-default debt GREW by SET - measured 577 config-default SITE(s)
+    over 806 module(s): 301 distinct SHADOWED-DECLARED key(s), 3 distinct UNDECLARED key(s)
+      !!  NEW shadowed-declared key: conservation  @ pipeline/pipeline_paths.py:587
+      !!  shadowed_declared: declared 300 -> measured 301 - a ceiling may only be LOWERED (D-2644)
+
+The site is `S4_CONSERVATION = dict(_CFG.get("stage4", {}).get("conservation", {}) or {})`, added by
+a1d25aa9 (D-3513) on 2026-11-15 while landing BUG-1493/T-423/T-424. The key IS declared in
+`config/pipeline_config.yaml#stage4.conservation`, so the tree is not lying to itself - the CODE adds a default
+the declaration did not ask for, which is exactly the C12 shape the census exists to count.
+
+**CONFIRMED NOT CAUSED BY THE ACT THAT FOUND IT.** Verified by stashing the two files that act changed and
+re-running the rail: identical output. Recorded because a finding is worth nothing if its provenance is assumed.
+
+**WHY NOBODY SAW IT, and this is the part worth keeping.** `justfile:205` declares
+`python3 scripts/check_config_defaults.py --check || [ $? -eq 2 ]` - exit 2 ("the declared ceiling is stale,
+read-only; re-record via --record") is DELIBERATELY tolerated, so `just health` has been GREEN over a census
+that moved from 300 to 301 thirteen hours before this was written. The tolerance is defensible on its own terms
+(re-recording a ceiling is a DECISION under D-2644, not an edit) and it is ALSO the reason the growth is
+invisible: a rail whose one interesting exit code is swallowed by the recipe that runs it is a rail that reports
+green, which is this repository's most-repeated defect family (BUG-1544, BUG-1546) in a third costume.
+
+**THE REMEDY IS ALREADY ON RECORD AT THE SAME SITE.** `governance/buglog.md` records the identical shape one
+ceiling earlier: "NEW shadowed-declared key: `failure_mode_min_length` @ pipeline/pipeline_paths.py:462 (declared
+300 -> measured 301) - the C12 migration read the key with a code default, not `required()`", repaired by using
+the loud read. That is the candidate repair here too, and it is NOT applied in this entry because it must be
+MEASURED first: `pipeline/pipeline_paths` is imported tree-wide, so a FATAL read at import time changes the
+failure mode of every module that imports it, and a repair that trades a census fault for a launch-order fault is
+a worse trade than the census fault.
+
+**STATE: OPEN, deliberately.** Filing mid-act and repairing later is the rule (AUTO-LOG BUGS); the act that found
+it (T-464) is a control-identity repair and folding an unrelated config-read change into it would be the
+review-class drift BUG-1543 was about.

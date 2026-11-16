@@ -750,6 +750,16 @@ def __dir__() -> list[str]:
 
 def main() -> int:
     """Run the selected suites across the selected models, checkpointing each result."""
+    #: T-464 (the T-463 shape, in the bench). Invoked as documented, this file RUNS as `__main__`, and the
+    #: controls' module-scope `from model_eval_suite import ...` then builds a SECOND, DISTINCT harness object
+    #: with its own `_IFP_CACHE` - so every control certifies a copy while the copy is behaviourally identical
+    #: (MEASURED 2026-11-16: `_IFP_CACHE is` False, `POOL is` False, `SUITES is` False). Registering the RUNNING
+    #: module under its dotted name first makes that copy unbuildable. `setdefault`, never an assignment: on a
+    #: library import this module IS already registered under its own name, and overwriting it would be the same
+    #: defect pointing the other way. Fail-closed by construction - if a copy was built BEFORE this line, the
+    #: `harness identity` control goes RED rather than quiet (tools/model_eval_suite_controls.py).
+    sys.modules.setdefault("model_eval_suite", sys.modules[__name__])
+
     ap = argparse.ArgumentParser()
     ap.add_argument("--models", nargs="*", default=None)
     ap.add_argument("--models-file", default=None)

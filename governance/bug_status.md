@@ -2,7 +2,7 @@
 
 Re-derive with `python3 scripts/bug_status.py` (source: `governance/buglog.md`).
 
-**364 open** / 1022 closed / 2 held of 1388 ids.
+**365 open** / 1022 closed / 2 held of 1389 ids.
 C15 append-to-handoffs required: **True** (threshold 5).
 
 **DIVERGENT 0** open id(s) whose OWN last paragraph claims a
@@ -375,6 +375,7 @@ closure that no header event records (BUG-481). They stay counted OPEN - the hea
 | BUG-1528 | (LOW, OPEN 2026-11-16) — TWO RAILS DISAGREE ABOUT WHETHER ONE GATE CELL IS LEGAL, AND NEITHER CAN BE ASKED TO RECONSIDER: the register's | 1 |
 | BUG-1530 | (LOW, OPEN 2026-11-16) — THE RULER'S IDENTITY IS A VERSION STRING, SO TWO DIFFERENT BUILDS OF "0.8.0rc1" ARE THE SAME INSTRUMENT TO EVERY | 1 |
 | BUG-1531 | (MED, OPEN 2026-11-16) — THE REVIEWER WAS ASKED WHAT A CHANGE MEANT WITHOUT BEING TOLD WHAT THE FILE IS FOR, AND SAID SO IN THE ONLY WAY IT | 1 |
+| BUG-1547 | (LOW, OPEN 2026-11-16) — A C12 MIGRATION READ `stage4.conservation` WITH A CODE DEFAULT INSTEAD OF `required()`, TAKING THE | 1 |
 
 **HELD 2** id(s) the owner has DECIDED not to work now. They are
 not repaired and not hidden: they leave `open` so the burndown means what it says, and they

@@ -26,6 +26,7 @@ is that `--selftest` prints IDENTICAL output before and after the move, diffed l
 from __future__ import annotations
 
 import sys
+import types
 from pathlib import Path
 from typing import Any, Callable
 
@@ -36,13 +37,46 @@ if _HERE not in sys.path:
 import model_output_contract  # noqa: E402  (the switch control drives its CACHE, so it must reach the module)
 from eval_suites import SUITES  # noqa: E402
 from model_eval_suite import (  # noqa: E402  (the harness owns the rules these controls falsify)
-    POOL, SET_ASIDE_KEYS, IdentityTrap, _IFP_CACHE, _grader_identity, _instrument_fp, ceiling_reasons,
-    pool_decision, population_reconciliation, tier_gate_reasons,
+    _IFP_CACHE,
+    POOL,
+    SET_ASIDE_KEYS,
+    IdentityTrap,
+    _grader_identity,
+    _instrument_fp,
+    ceiling_reasons,
+    pool_decision,
+    population_reconciliation,
+    tier_gate_reasons,
 )
 from model_output_contract import (  # noqa: E402
-    OUTPUT_CONTRACT_UNCONTROLLED, _control_alias_map, _output_contract_policy, control_subject,
+    OUTPUT_CONTRACT_UNCONTROLLED,
+    _control_alias_map,
+    _output_contract_policy,
+    control_subject,
     output_contract_admission,
 )
+
+#: The ONE home of "the controls certify the module that RUNS" (T-464, the T-463 shape). Pure, and driven with
+#: known answers by the controls below, because a check that can only ever return `[]` is not a control (BUG-492).
+HARNESS_FILE = "model_eval_suite.py"
+
+
+def harness_identity_faults(entry: Any, registered: Any) -> list[str]:
+    """Do the controls certify the harness that RUNS, or a second import of it? `(entry, registered) -> faults`.
+
+    `entry` is the module the interpreter is executing as `__main__`; `registered` is whatever `sys.modules` holds
+    under the harness's dotted name. When `entry` is not the harness (a library import) the question does not apply
+    and silence is correct. When it IS, a missing or different registration means every control in this file is
+    driving a COPY - the defect T-463 repaired in the rail and T-464 repairs here.
+    """
+    if entry is None or Path(getattr(entry, "__file__", "") or "").name != HARNESS_FILE:
+        return []
+    if registered is None:
+        return ["the harness RUNS as __main__ and nothing is registered under its dotted name"]
+    if registered is not entry:
+        return ["sys.modules['model_eval_suite'] is a SECOND module object, not the harness that RUNS"]
+    return []
+
 
 def _selftest() -> int:
     """Drive `ceiling_reasons` with known answers, printing one line per control (D-2676 clauses ii and iv).
@@ -371,4 +405,29 @@ def _selftest() -> int:
 
     print(("ok " if failures == before else "FAILED ") + "output_contract controls: "
           + str(10 - (failures - before)) + "/10", flush=True)
+
+    # ── T-464 (the T-463 shape, in the bench): THE CONTROLS MUST CERTIFY THE MODULE THAT RUNS ────────────────
+    #: `--selftest` reaches this file from the harness's main(), where the harness IS `__main__`. Before T-464 the
+    #: module-scope import above then built a SECOND harness object with its own `_IFP_CACHE`, so every control
+    #: above drove a copy and not one of them could say so. The second control below is the LIVENESS half: a
+    #: forced second copy must be SEEN, or the check cannot see the defect it names (BUG-492).
+    before = failures
+    _fake = types.ModuleType("model_eval_suite")
+    _fake.__file__ = "/nowhere/" + HARNESS_FILE
+    check("harness identity: the runner registered under its own name is the SAME object (no fault)",
+          harness_identity_faults(_fake, _fake), [])
+    check("harness identity: a SECOND copy forced in under the dotted name IS a fault",
+          harness_identity_faults(_fake, types.ModuleType("model_eval_suite")),
+          ["sys.modules['model_eval_suite'] is a SECOND module object, not the harness that RUNS"])
+    check("harness identity: NOTHING registered under the dotted name IS a fault",
+          harness_identity_faults(_fake, None),
+          ["the harness RUNS as __main__ and nothing is registered under its dotted name"])
+    check("harness identity: a LIBRARY import is not this control's subject (silence, not a rubber stamp)",
+          harness_identity_faults(types.ModuleType("some_other_entry"), None), [])
+    #: THE LIVE HALF, and the only witness that the harness's registration line exists: with that line removed
+    #: this goes RED via the second branch. It is silent - correctly - when this file was imported as a library.
+    check("harness identity: the LIVE pair is faultless (the harness registers itself before importing this file)",
+          harness_identity_faults(sys.modules.get("__main__"), sys.modules.get("model_eval_suite")), [])
+    print(("ok " if failures == before else "FAILED ") + "harness_identity controls: "
+          + str(5 - (failures - before)) + "/5", flush=True)
     return 0 if not failures else 1

@@ -6631,3 +6631,17 @@ tasks:
   closure_evidence: 'MEASURED 2026-11-16: --selftest 13/13 held; live 0 fault(s) over 3041 tracked file(s) (executable 31, regular 3010); a transient chmod 0600 governance/CONTEXT_INDEX.md + chmod 0644
     pipeline/calibrate.py produced exactly the two named faults (NARROWER / LOST THE EXEC BIT) and git status recorded NOTHING for either, which is the invisibility the rail exists for; both restored. Wired
     fatal in config/rail_registry.yaml#guards and family F1 with the reason it is a LADDER rail and not a commit-boundary one.'
+- id: T-461
+  priority: MUST
+  mover: pipeline
+  state: open
+  source: BUG-1540 / D-3512
+  title: WRITE_GUARD CROSSED THE 100,000-CHARACTER WHOLE-FILE REVIEW CAP, SO ITS REVIEW CLASS SILENTLY CHANGED FROM FILE TO DIFF - DECLARE THE SPLIT OR DECLARE THE CLASS, DO NOT DISCOVER IT ON THE NEXT
+    DRAW
+  gate: either scripts/lib/write_guard.py is at or below config/r5_review_gate.yaml#deep.max_source_chars so a whole-file APPROVE is possible again, or config/artifact_ownership.yaml (or the registry that
+    classifies review subjects) DECLARES that write_guard is a diff-scope subject with the reason - and python3 scripts/check_r5_verdicts.py --staged reads whichever was chosen instead of reporting OVERSIZED.
+  evidence: 'MEASURED 2026-11-16: at d32975f1^ the file was 96,644 bytes (under the 100,000 whole-file cap); BUG-1540 added 106 lines and it is now 104,112 bytes, so the commit could only be certified by
+    a DIFF-scope draw (APPROVE @e06ac71e03078757) and every future change to the ONE path every governed artifact is written through now needs the same. No decision declared this change of review class
+    - it was discovered by a refusal at the commit boundary, which is the shape BUG-1390 names one level over. The seam is real and small: write_policy() + document_style() + canonical_text() are READERS
+    OF DECLARATION, while _inherit_mode/temp_beside/append_* are the WRITE ACT - two subjects that share a file today. A split has a wide importer surface, so it is a wave and not a patch: the cheap half
+    is declaring the diff-scope class explicitly, which costs one declaration.'

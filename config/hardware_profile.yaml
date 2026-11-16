@@ -36,6 +36,43 @@ gates:
     receipt: governance/plan_quality_gate_bench.jsonl
     row_gate_default: plan_quality
     suite: plan_quality
+# ── THE RULER'S ELIGIBILITY: which ENGINE may confer a QUALIFICATION (D-3525; owner word 2026-11-16) ──────────
+# THE RULE, in one sentence: A RELEASE CANDIDATE MAY MEASURE, NEVER QUALIFY.
+# WHY IT EXISTS. MEASURED 2026-11-16 (BUG-1520): one weight-set, two engines, one night. Under 0.7.3 the reviewer
+# abstained on 0 of 24 clean items and false-approved 1 of 24; under 0.8.0rc1 it abstains on 3 of 24 and
+# false-approves 2 of 24 - and it reproduced that byte-identically on a second registered draw, so the difference is
+# the engine and not the coin. The consequence was not cosmetic: every R5 APPROVE taken after the upgrade was
+# granted by a reviewer that its own gate refused, the whole reviewer seat read UNCALIBRATED for a sitting, and a
+# ceiling was nearly re-fitted to a release candidate's behaviour (BUG-1525). An RC is a MOVING INSTRUMENT: it is
+# exactly the thing that changes between the measurement and the decision, so evidence taken on one may inform a
+# decision and may never be the evidence a seat QUALIFIES on. This is the difference between a ruler and a draft.
+# THE COST OF BEING WITHOUT IT, recorded because it recurs: every RC bump re-cut the qualification evidence and voided
+# the seat (~40 min of measurement invalidated overnight), so the absence of this rule was paying a tax on every
+# upgrade - and the tax was invisible because it looked like a measurement problem.
+# NOT THE SAME AS REFUSING TO SERVE (the rejected option C). A seat measured under an RC stays FILLED and reads
+# PROVISIONAL with its ruler NAMED; nothing is emptied, so the machine keeps working. What it may not do is call
+# itself QUALIFIED on a draft ruler.
+qualification:
+  # AN ALLOW-LIST, NOT A DENY-LIST - the same posture as the serving gate: a class not named here may not qualify,
+  # so a future engine class (a nightly, a nightly-with-a-name) is refused BY DEFAULT rather than by remembering.
+  qualifying_classes: [final]
+  # HOW A VERSION STRING IS CLASSIFIED, declared rather than parsed by a rule hidden in code (C12). The version is
+  # split at the first character that is not a digit or '.', and the TAIL is matched against these marks, in this
+  # order, case-insensitively and by PREFIX (so 'rc1' and 'rc.1' both read as rc). No tail at all = final.
+  # `packaging.version` would answer this exactly, and it is refused here on purpose: this module is a LEAF imported
+  # by 20+ rails, and a new third-party import in it is a debt every one of them pays at import time.
+  class_marks:
+    dev: [dev]
+    prerelease: [rc, a, b, alpha, beta, pre, preview, snapshot]
+  # A TAIL THAT MATCHES NO MARK IS NOT FINAL (fail-closed): '0.8.0xyz' is unclassified, and an unclassified ruler
+  # may measure and may not qualify. Only an ABSENT tail is a release.
+  unclassified_is_qualifying: false
+  why: >-
+    An RC may MEASURE, never QUALIFY (D-3525). Qualification evidence must come from a RELEASE engine; an RC reading
+    is informational. A seat whose gate evidence rests on a release candidate reads PROVISIONAL with its ruler named,
+    never QUALIFIED - and it stays FILLED, because emptying the seat on every RC bump is the outage this rule exists
+    to prevent, not a defence against it.
+
 out: config/model_roles.yaml                      # the resolver's output (generated, never hand-edited)
 
 # ── the R5 GENERATOR, whose lineage bars every same-lineage reviewer (BUG-1116) ───────────────────────────

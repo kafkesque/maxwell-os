@@ -74,7 +74,11 @@ DERIVE_FAILED = "FAILED"
 #: work nothing measured can do.
 CLAIM_FIELDS = ("model", "source")
 #: fields that MOVE when a new measurement lands: reported, never fatal.
-STANDING_FIELDS = ("status", "value", "n_readings", "gate")
+STANDING_FIELDS = ("status", "value", "n_readings", "gate", "gate_ruler")
+#: D-3525: A QUALIFICATION IS A CLAIM ABOUT THE RULER, so claiming one the receipts do not support is a FAULT and not
+#: a stale reading. The asymmetry is the point: a face that claims LESS than its receipts support is a face nobody
+#: re-cut (a note), while a face that claims MORE is asserting evidence it does not have - the class this whole
+#: sitting was spent on (a seat reading QUALIFIED on a release candidate's verdict, BUG-1520).
 #: the IDENTITY part of the hardware stamp — the machine and the RULER, both of which a receipt is keyed to.
 IDENTITY_FIELDS = ("chip", "ram_gb", "engine_version")
 #: the ENVIRONMENT part: free disk moves every minute and an OS update moves the string, so contesting these
@@ -178,6 +182,17 @@ def compare(claim: dict[str, Any], derived: dict[str, Any]) -> tuple[list[str], 
                     f"role {role!r}: {field} reads {claimed.get(field)!r} in the face, "
                     f"{fresh.get(field)!r} from the receipts"
                 )
+        #: D-3525: OVER-CLAIMING IS A FAULT, UNDER-CLAIMING IS A NOTE. A face that says QUALIFIED while its own
+        #: receipts support only PROVISIONAL is asserting a qualification it does not have - which is exactly how the
+        #: reviewer seat read QUALIFIED on a release candidate's verdict for a whole sitting (BUG-1520). The reverse
+        #: direction stays a note below, because a seat that claims LESS is merely stale, and calling that fatal would
+        #: redden the rail every time a measurement improves.
+        if str(claimed.get("status") or "") == "QUALIFIED" and str(fresh.get("status") or "") != "QUALIFIED":
+            faults.append(
+                f"role {role!r}: the face claims QUALIFIED but its receipts support "
+                f"{fresh.get('status')!r} - a qualification is a claim about the RULER that measured it (D-3525): "
+                f"{str(fresh.get('gate_ruler') or 'the receipts name no ruler')}"
+            )
         for field in STANDING_FIELDS:
             if claimed.get(field) != fresh.get(field):
                 notes.append(
@@ -238,15 +253,21 @@ def gate_notes(cfg: dict[str, Any], derived: dict[str, Any], gate_rows: dict[str
             continue
         measured_under = str(row.get("engine") or "")
         stamp = str(row.get("ts") or "no timestamp")
+        #: D-3525: the SEAT's own verdict on whether that ruler could qualify her, APPENDED rather than re-derived.
+        #: `gate_ruler` is the resolver's output (the ONE home of the rule), so this rail reports what was decided
+        #: instead of deciding it again (C12/D-2646). Without this suffix the note below reads as a green light -
+        #: "the SAME ruler as the live engine" - while the seat is in fact withheld from QUALIFIED by that ruler.
+        ruler_claim = str(seat.get("gate_ruler") or "")
+        suffix = ("; NOT QUALIFYING: " + ruler_claim) if ruler_claim else ""
         if measured_under and measured_under == live:
             out.append(f"role {role!r}: gate {gate_id} measured under engine {measured_under} ({stamp}) — the SAME "
-                       f"ruler as the live engine")
+                       f"ruler as the live engine{suffix}")
             continue
         ruler = ("engine " + measured_under) if measured_under else "NO RECORDED ENGINE"
         out.append(
             f"role {role!r}: gate {gate_id} measured under {ruler} ({stamp}) while the live engine is {live!r} — "
             f"RULER STALE/UNNAMED (BUG-1515): the seat's speed cell is current, its accuracy cell is not, and a "
-            f"`gate=True` here must never be read as 'qualified under this engine'"
+            f"`gate=True` here must never be read as 'qualified under this engine'{suffix}"
         )
     return out
 
@@ -295,6 +316,24 @@ def controls() -> list[tuple[str, bool]]:
 
     claim, fresh = _fixture()
     out.append(("a face that EQUALS its derivation is quiet in both directions", compare(claim, fresh) == ([], [])))
+
+    # D-3525: OVER-CLAIMING A QUALIFICATION IS A FAULT; UNDER-CLAIMING IS ONLY STALE. Both directions, because a
+    # rule that fires on both directions would redden the rail every time a measurement improves.
+    claim, fresh = _fixture()
+    fresh["roles"]["review"]["status"] = "PROVISIONAL"
+    fresh["roles"]["review"]["gate_ruler"] = "the r5_review verdict was measured under 0.8.0rc1 (prerelease) - D-3525"
+    faults, notes = compare(claim, fresh)
+    out.append((
+        "a face claiming QUALIFIED on receipts that support only PROVISIONAL is a FAULT and names the ruler (D-3525)",
+        len(faults) == 1 and "QUALIFIED" in faults[0] and "D-3525" in faults[0],
+    ))
+    claim, fresh = _fixture()
+    claim["roles"]["review"]["status"] = "PROVISIONAL"
+    faults, notes = compare(claim, fresh)
+    out.append((
+        "a face claiming LESS than its receipts support stays a NOTE, never a fault (staleness is not a false claim)",
+        faults == [] and any("status" in n for n in notes),
+    ))
 
     claim, fresh = _fixture()
     fresh["roles"]["brain"]["model"] = "m-other"

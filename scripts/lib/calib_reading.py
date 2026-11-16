@@ -47,6 +47,7 @@ CONTRACT (stated because a reading layer with an implicit contract is read two w
 from __future__ import annotations
 
 import json
+import re
 import statistics
 import sys
 import tempfile
@@ -873,6 +874,109 @@ def gates(cfg: dict[str, Any], report: dict[str, Any] | None = None) -> dict[str
     return out
 
 
+#: THE RULER'S ELIGIBILITY (D-3525; owner word 2026-11-16 "I approve your recommendation (A)").
+#:
+#: AN RC MAY MEASURE, NEVER QUALIFY. MEASURED 2026-11-16 (BUG-1520): ONE weight-set, two engines, one night - 0/24
+#: abstentions and 1/24 false approves under 0.7.3, 3/24 and 2/24 under 0.8.0rc1, reproduced byte-identically on a
+#: second registered draw. So the engine moves the verdict, which makes a release candidate a MOVING INSTRUMENT: it
+#: is the thing that changes between the measurement and the decision. Evidence taken on one may inform a decision;
+#: it may never be the evidence a seat QUALIFIES on.
+#:
+#: WHY THIS LIVES HERE AND NOT IN THE CALIBRATOR. It is a READING (may this row be counted toward a qualification),
+#: which is this module's whole contract; the calibrator assigns seats and is already over the 100,000-char deep
+#: review cap, so every line added there costs a diff-scope verdict. It is also PURE and takes `cfg` by argument, so
+#: the controls below can drive it with no file, no engine and no model (C12/C21).
+#:
+#: WHAT IT IS NOT. It does not empty a seat. A seat whose gate rests on an RC stays FILLED and reads PROVISIONAL with
+#: its ruler named (the rejected option C emptied the seat on every RC bump, which manufactures the outage the rule
+#: exists to prevent).
+def engine_class(version: str | None, cfg: dict[str, Any] | None = None) -> str:
+    """`final`, `prerelease`, `dev`, `unclassified`, or `UNREADABLE` - a ruler's class, from its own version string.
+
+    THE GRAMMAR IS DECLARED, NOT REMEMBERED (`config/hardware_profile.yaml#qualification.class_marks`). The version
+    is split at the first character that is neither a digit nor '.', and the TAIL is matched by PREFIX against the
+    declared marks, in the declared order (so 'rc1' and 'rc.1' both read as rc, and 'dev3' reads as dev before it
+    reads as anything else). NO TAIL means a release; a tail matching NO mark is `unclassified`, which is NOT final -
+    a ruler this module cannot classify is not a ruler it will qualify on (C16: fail closed, never assume).
+    """
+    text = str(version or "").strip()
+    if not text:
+        return "UNREADABLE"
+    match = re.match(r"^(\d+(?:\.\d+)*)(.*)$", text)
+    if not match:
+        return "UNREADABLE"
+    tail = match.group(2).strip().lower().lstrip(".-_+")
+    if not tail:
+        return "final"
+    marks = ((cfg or {}).get("qualification") or {}).get("class_marks") or {}
+    if not isinstance(marks, dict) or not marks:
+        raise RuntimeError(
+            "calib_reading: config declares no qualification.class_marks, so no version string can be classified. "
+            "A missing grammar is a NAMED problem, never a silent 'final' - the default would qualify every ruler "
+            "including the release candidates this rule exists to exclude (D-3525/D-2644)."
+        )
+    for klass, prefixes in marks.items():  # dict order IS the declared precedence (dev before prerelease)
+        for prefix in prefixes or []:
+            if tail.startswith(str(prefix).lower()):
+                return str(klass)
+    return "unclassified"
+
+
+def qualifies(version: str | None, cfg: dict[str, Any], gate_id: str = "") -> tuple[bool, str]:
+    """May a verdict measured under `version` confer a QUALIFICATION? `(allowed, why)` - pure, never a default.
+
+    A missing allow-list RAISES rather than admitting everything: an empty rule would be the vacuous pass this guard
+    exists to prevent (D-2644), and it would read as 'every ruler qualifies' at exactly the moment nobody was looking.
+    """
+    declared = (cfg or {}).get("qualification")
+    if not isinstance(declared, dict) or not isinstance(declared.get("qualifying_classes"), list) or not declared[
+            "qualifying_classes"]:
+        raise RuntimeError(
+            "calib_reading: config declares no qualification.qualifying_classes - a rule with no allow-list admits "
+            "every ruler, which is the vacuous pass this guard exists to prevent (D-3525/D-2644)."
+        )
+    admitted = [str(c) for c in declared["qualifying_classes"]]
+    klass = engine_class(version, cfg)
+    subject = ("the " + gate_id + " verdict") if gate_id else "this verdict"
+    if klass == "UNREADABLE":
+        return False, (subject + " names NO RULER, so it may MEASURE and may never QUALIFY (C16: a fact that cannot "
+                       "be read is not a fact in favour of the seat)")
+    if klass == "final":
+        return True, subject + " was measured under " + str(version) + " (final), an ADMITTED ruler"
+    if klass in admitted:
+        return True, subject + " was measured under " + str(version) + " (" + klass + "), an ADMITTED ruler class"
+    unclassified = klass == "unclassified" and not bool(declared.get("unclassified_is_qualifying"))
+    return False, (subject + " was measured under " + str(version) + " (" + klass + "), which is not an admitted "
+                   "ruler class " + str(admitted) + (" and is UNCLASSIFIED" if unclassified else "") + " - an RC may "
+                   "MEASURE, never QUALIFY (D-3525)")
+
+
+def seat_status(gate_passed: bool | None, gate_engine: str | None, n_readings: int, min_readings: int,
+                cfg: dict[str, Any], gate_id: str = "") -> tuple[str, str]:
+    """The seat's status and the reason for it: `(status, ruler_reason)`. PURE; the ONE place D-3525 is applied.
+
+    WHY IT IS A FUNCTION AND NOT A TERNARY IN THE RESOLVER. Two reasons, both measured. (a) The ternary was a
+    three-way nested expression inside the seat dict, where no control could reach it and where the 100,000-char
+    deep-review cap on `scripts/hardware_calibrate.py` makes every line expensive - moving it here makes the
+    calibrator's diff SHORTER than it was, which is the remedy that file's own header prescribes ("the remedy is a
+    smaller FILE - never a raised cap"). (b) The rule has four outcomes and only two were ever exercised, so it needs
+    a control surface that can hit all four without a model, a receipt or an engine.
+
+    THE FOUR OUTCOMES, in the order they are decided: UNDER-SAMPLED (too few readings to speak), QUALIFIED (a gate
+    that PASSED under an admitted ruler), PROVISIONAL (everything else, INCLUDING a gate that passed under a release
+    candidate - the fact is recorded, the qualification is withheld), and the ungated case which is PROVISIONAL with
+    no ruler to name.
+    """
+    if n_readings < min_readings:
+        return "UNDER-SAMPLED", ""
+    if not gate_id:
+        return "PROVISIONAL", ""      # an ungated role has no ruler, and D-3189 limb (c) names that absence
+    if gate_passed is not True:
+        return "PROVISIONAL", ""      # the gate did not pass: the reason is the gate's, not the ruler's
+    allowed, why = qualifies(gate_engine, cfg, gate_id)
+    return ("QUALIFIED" if allowed else "PROVISIONAL"), why
+
+
 def predict_decode(
     hardware: dict[str, Any],
     cfg: dict[str, Any],
@@ -980,6 +1084,54 @@ def selftest() -> int:
     filled = reading_at(cfg, [at_2k, at_32k], 32768, "M")
     check("reading_at: the class population yields the class rates", (filled["prefill_tps"], filled["decode_tps"]),
           (120.0, 33.0))
+
+    # ── D-3525: AN RC MAY MEASURE, NEVER QUALIFY — both directions, and both fail-closed paths ────────────────
+    # A LOCAL declaration drives the parser (this module reads no config file of its own — `cfg` is always an
+    # argument, which is what makes these controls runnable with no disk and no engine). The control that the LIVE
+    # declaration is non-empty belongs where the live config is read: hardware_calibrate --selftest.
+    qc = {"qualification": {"qualifying_classes": ["final"], "class_marks": {
+        "dev": ["dev"], "prerelease": ["rc", "a", "b", "alpha", "beta", "pre", "preview", "snapshot"]}}}
+    check("engine_class: a release is FINAL", engine_class("0.7.3", qc), "final")
+    check("engine_class: an rc is a PRERELEASE", engine_class("0.8.0rc1", qc), "prerelease")
+    check("engine_class: an alpha is a PRERELEASE (prefix match, not an exact tag)", engine_class("0.8.0a1", qc),
+          "prerelease")
+    check("engine_class: a dev build is DEV, and dev is resolved before prerelease", engine_class("0.8.0.dev3", qc),
+          "dev")
+    check("engine_class: a tail matching NO mark is UNCLASSIFIED, never assumed final",
+          engine_class("0.8.0xyz", qc), "unclassified")
+    check("engine_class: no engine at all is UNREADABLE, not a release", engine_class("", qc), "UNREADABLE")
+    check("qualifies: a RELEASE may confer a qualification", qualifies("0.7.3", qc)[0], True)
+    check("qualifies: a RELEASE CANDIDATE may NOT (the whole rule)", qualifies("0.8.0rc1", qc)[0], False)
+    check("qualifies: an UNRECORDED ruler may NOT (an unreadable fact is not a fact for the seat)",
+          qualifies("", qc)[0], False)
+    check("qualifies: the refusal NAMES the version and the rule",
+          "0.8.0rc1" in qualifies("0.8.0rc1", qc)[1] and "D-3525" in qualifies("0.8.0rc1", qc)[1], True)
+    # THE FOUR OUTCOMES OF THE SEAT RULE, all four exercised. A control set that only shows the refusal cannot tell
+    # a working rule from one that refuses everything (the same argument as the barred-lineage controls).
+    check("seat_status: a gate PASSED under a RELEASE is QUALIFIED",
+          seat_status(True, "0.7.3", 3, 3, qc, "r5_review")[0], "QUALIFIED")
+    check("seat_status: the SAME pass under an RC is PROVISIONAL, and the reason names D-3525",
+          seat_status(True, "0.8.0rc1", 3, 3, qc, "r5_review")[0] == "PROVISIONAL"
+          and "D-3525" in seat_status(True, "0.8.0rc1", 3, 3, qc, "r5_review")[1], True)
+    check("seat_status: a FAILED gate is PROVISIONAL with NO ruler claim (the gate's reason, not the ruler's)",
+          seat_status(False, "0.8.0rc1", 3, 3, qc, "r5_review"), ("PROVISIONAL", ""))
+    check("seat_status: too few readings is UNDER-SAMPLED whatever the ruler says",
+          seat_status(True, "0.7.3", 1, 3, qc, "r5_review")[0], "UNDER-SAMPLED")
+    check("seat_status: an ungated role is PROVISIONAL and names no ruler",
+          seat_status(None, "", 3, 3, qc, ""), ("PROVISIONAL", ""))
+    check("seat_status: a PASS with NO recorded engine is PROVISIONAL (an unreadable ruler never qualifies)",
+          seat_status(True, "", 3, 3, qc, "r5_review")[0], "PROVISIONAL")
+
+    for label, broken in (("no qualification block", {}),
+                          ("a block with no allow-list", {"qualification": {"class_marks": {"dev": ["dev"]}}}),
+                          ("an EMPTY allow-list", {"qualification": {"qualifying_classes": [],
+                                                                     "class_marks": {"dev": ["dev"]}}})):
+        try:
+            qualifies("0.7.3", broken)
+            got = "no raise"
+        except RuntimeError:
+            got = "raise"
+        check("qualifies: " + label + " RAISES rather than admitting every ruler", got, "raise")
 
     # ── THE CONTROL THAT MATTERS: the better DECODE has the worse TURN ──────────────────────────────────────
     fast_decode = row("A", 32768, 400.0, 20.0)   # 81.9 s prefill + 6.4 s decode

@@ -736,3 +736,25 @@ bare invocation in that shell read a DIFFERENT TREE than the one the config decl
 first draft of the new keep-awake reader answered "no declaration" for a registry that declares one, because `yaml`
 was simply absent from the interpreter that ran it. The environment is not a detail of the command; it is part of
 the instrument, and an instrument that changes with the shell produces verdicts about the shell.
+
+**AND THE RULE THE OWNER TOOK ON 2026-11-16 ("I approve your recommendation (A)"): AN RC MAY MEASURE, NEVER QUALIFY
+(BUG-1520, HARNESS-GRADE, D-3525).** One weight-set, two engines, one night: 0/24 abstentions and 1/24 false approves
+under 0.7.3, 3/24 and 2/24 under 0.8.0rc1, reproduced byte-identically on a second registered draw. So a release
+candidate is a MOVING INSTRUMENT — it is exactly the thing that changes between the measurement and the decision — and
+evidence taken on one may inform a decision but may never be the evidence a seat QUALIFIES on.
+
+  * **the declaration**: `config/hardware_profile.yaml#qualification` — `qualifying_classes: [final]` plus the grammar
+    that decides a version's class. An ALLOW-LIST, so an engine class nobody has admitted yet is refused by default.
+  * **the readers**: `scripts/lib/calib_reading.py#engine_class` / `#qualifies` / `#seat_status`. Fail-closed three
+    ways: a missing declaration RAISES, an UNRECORDED ruler does not qualify, and a tail matching no mark is
+    `unclassified` and is NOT final.
+  * **the visible consequence**: a gate PASS on a non-admitted ruler still SELECTS the seat and reads PROVISIONAL with
+    `gate_ruler` naming the refusal. Emptying the seat on every bump was REFUSED as option (C): it is the outage the
+    rule exists to prevent, not a defence against it.
+  * **the asymmetry that matters in any claim**: over-claiming is a FAULT, under-claiming is a NOTE. A face asserting
+    QUALIFIED against receipts that support only PROVISIONAL is asserting evidence it does not have; a face asserting
+    less than it could is merely stale, and fatality there would redden the rail every time a measurement improved.
+  * **how to apply it without re-deriving anything**: when a verdict looks worse after an engine change, ASK THE
+    RULER FIRST — `python3 scripts/measure_ruler_noise.py` before any ceiling, model or fixture is discussed. The
+    order of suspicion is ruler, then fixture, then model; the reverse order is how a sitting gets spent measuring a
+    model that did not move.

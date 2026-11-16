@@ -6389,3 +6389,49 @@ tasks:
     identity rule).'
   cost: 'authoring >= 24 new APPROVE-gold items with provenance tiers each + one fixture bump + a whole-population re-bench (~40 min: MEASURED 783 s for the 5-candidate sweep on 2026-11-16) - GPU-free authoring,
     one measuring act'
+- id: T-450
+  priority: SHOULD
+  mover: pipeline
+  state: done
+  source: D-3525 clause (5) + BUG-746 (the crash that anchored the 100,000-char cap) + the remedy the calibrator's OWN header prescribes ("a smaller FILE - never a raised CAP, because raising the cap re-admits
+    the crash") + T-221's proven method (split an unreviewable module into R5-reviewable ones)
+  title: EXTRACT THE CALIBRATOR'S CONTROLS INTO A SIBLING MODULE SO THE FILE IS UNDER THE DEEP-REVIEW CAP AND EVERY EDIT STOPS COSTING A DIFF-SCOPE VERDICT
+  why: '`scripts/hardware_calibrate.py` is over the 100,000-char deep-review cap, so no whole-file APPROVE is possible (BUG-746) and EVERY edit to it must be reviewed as a DIFF. MEASURED 2026-11-16 while
+    committing D-3525: 101,757 bytes before that change, 104,034 after it, and the commit-boundary rail refused with "OVERSIZED (104034 bytes > declared cap 100000): no whole-file APPROVE is possible and
+    no usable DIFF verdict exists" - a diff-scope reviewer call per edit, forever, on the file the calibration work touches most. The growth was NOT the rule: moving D-3525''s rule into the leaf made the
+    STATUS expression one line where a five-line nested ternary stood, and the bytes still went UP because the reasoning had to be written down beside each cell. The file is comments and controls, and the
+    controls are the part that can live somewhere else without changing what the resolver decides. The pattern already exists in this tree and is proven: `tools/model_eval_suite_controls.py` holds that
+    harness''s controls and is imported LAZILY at call time precisely so the import cannot cycle (T-111/T-221) - and it was chosen for the same reason then.'
+  evidence: 'MEASURED 2026-11-16: `wc -c` 101,757 -> 104,034 across D-3525; cap 100,000 (`config/r5_review_gate.yaml#tiers. deep.max_source_chars`); `scripts/check_r5_verdicts.py --staged` printed the OVERSIZED
+    refusal and prescribed `--scope diff`. Both selftests were green in the same act (leaf 52/52, calibrator 25/25), so the extraction has a proof to preserve rather than a behaviour to fix: the control
+    COUNT is the receipt, and it must read the same numbers after the move (C21: the seam is a leaf, so the controls may import the calibrator, never the reverse).'
+  gate: '`wc -c scripts/hardware_calibrate.py` is under 100,000 AND `python3 scripts/r5_review_gate.py --file scripts/hardware_calibrate.py` produces a WHOLE-FILE APPROVE (not a diff verdict), AND `python3
+    scripts/hardware_calibrate.py --selftest` still answers 25/25 with the leaf''s 52/52, AND the new module is declared in governance/session_plan_20260924.yaml and reviewed whole in the same commit it
+    is created in.'
+  cost: one mechanical move (the controls block plus its local fixtures), one lazy import at the call site, one plan widening, and two R5 verdicts - the calibrator whole-file (which is the point) and the
+    new module whole-file
+  closed: '2026-11-16'
+  closure_evidence: 'SUPERSEDED BEFORE ANY WORK BEGAN: this row was filed with a gate sentence that check_gate_oracle refused as gate_command_mispathed, because its command parser spans spaces and swallowed
+    two .py targets as one command, while the register own birth gate reports the cell CLEAN - two rails disagreeing about one cell, filed as BUG-1528. No work was done under T-450. The identical task,
+    with one command per clause so the oracle can read it, is T-451, which ALSO materialises the id that BUG-1526 and governance/AGENT_RULES.md had already been citing for this debt while no such row existed.'
+  closed_by: assistant
+- id: T-451
+  priority: SHOULD
+  mover: pipeline
+  state: open
+  source: D-3525 clause (5) + BUG-746 (the crash that anchored the 100,000-char cap) + the remedy the calibrator's OWN header prescribes ("a smaller FILE - never a raised CAP, because raising the cap re-admits
+    the crash") + T-221's proven method (split an unreviewable module into R5-reviewable ones) + BUG-1528 (this row replaces T-450, whose gate wording the oracle could not parse)
+  title: EXTRACT THE CALIBRATOR'S CONTROLS INTO A SIBLING MODULE SO THE FILE IS UNDER THE DEEP-REVIEW CAP AND EVERY EDIT STOPS COSTING A DIFF-SCOPE VERDICT
+  why: 'The hardware calibrator is over the 100,000-char deep-review cap, so no whole-file APPROVE is possible (BUG-746) and EVERY edit to it must be reviewed as a DIFF. MEASURED 2026-11-16 while committing
+    D-3525: 101,757 bytes before that change and 104,034 after it, and the commit-boundary rail refused with "OVERSIZED (104034 bytes > declared cap 100000): no whole-file APPROVE is possible and no usable
+    DIFF verdict exists" - a diff-scope reviewer call per edit, for ever, on the file the calibration work touches most. The growth was NOT the rule: D-3525''s rule moved into the leaf and replaced a five-line
+    nested ternary with a one-line status cell, and the bytes still went UP because the reasoning had to be written beside each cell. The file is comments and controls, and the CONTROLS are the part that
+    can live elsewhere without changing what the resolver decides. The pattern is already proven in this tree: tools/model_eval_suite_controls.py holds that harness''s controls and is imported LAZILY at
+    call time so the import cannot cycle (T-111/T-221) - chosen for exactly this reason then.'
+  evidence: 'MEASURED 2026-11-16: `wc -c` reads 101,757 before D-3525 and 104,034 after it; the cap is 100,000 (config/r5_review_gate.yaml#tiers.deep.max_source_chars); check_r5_verdicts printed the OVERSIZED
+    refusal and prescribed a diff-scope draw. Both selftests were green in the same act (leaf 52/52, calibrator 25/25), so the extraction has a proof to PRESERVE rather than behaviour to change: the control
+    COUNT is the receipt and must read the same two numbers after the move.'
+  gate: '`wc -c scripts/hardware_calibrate.py` prints a value under 100,000; `python3 scripts/r5_review_gate.py` then issues a WHOLE-FILE APPROVE for that file rather than a diff verdict; `python3 scripts/hardware_calibrate.py
+    --selftest` still answers 25/25 with the leaf at 52/52; and the extracted module is declared in governance/session_plan_20260924.yaml and reviewed whole in the commit that creates it.'
+  cost: one mechanical move (the controls block plus its local fixtures), one lazy import at the call site, one plan widening, and two whole-file verdicts - the calibrator (which is the point) and the new
+    module

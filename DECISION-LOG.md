@@ -13,11 +13,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1620 decisions (census stamp dcf4ecd298d5ad02, 2026-11-16) · 1368 bugs (361 open / 1005 closed / 2 held; highest OPEN = BUG-1524) · 127 open tasks (MUST 42 / SHOULD 79 / WORTH 6; OWNER-moved 1, pipeline-moved 126; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1621 decisions (census stamp 93e25cbd88085d29, 2026-11-16) · 1370 bugs (362 open / 1006 closed / 2 held; highest OPEN = BUG-1528) · 128 open tasks (MUST 42 / SHOULD 80 / WORTH 6; OWNER-moved 1, pipeline-moved 127; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1620 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 883 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 25 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1620, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1621 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 884 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 25 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1621, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 361 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 16 · 🟧 HIGH 102 · 🟨 MED 193 · 🟩 LOW 50 · UNLABELLED 0 (BUG-757) of 361 open.
+> Open BUGS by severity (population = the census's 362 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 102 · 🟨 MED 194 · 🟩 LOW 51 · UNLABELLED 0 (BUG-757) of 362 open.
 >
 > **OWNER LANE (1) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -25,7 +25,7 @@
 > |---|---|---|---|
 > | T-417 | 🔴 MUST | RUN LANE-A AS DECLARED WAVES - 237 repo-text bugs, 15 at a time, each wave closed only by a rail run the condu | (1) A wave is 15 rows or fewer, declared before it starts, and every r |
 >
-> **PIPELINE LANE (126) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
+> **PIPELINE LANE (127) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
 >
 > | id | pri | state | task | evidence |
 > |---|---|---|---|---|
@@ -42,7 +42,7 @@
 > | T-375 | 🔴 MUST | 🔴 open | THE CORPUS PASS, SIZED IN BYTES - 1,096 distinct library works are converted by nothing on this host, and the  | MEASURED 2026-11-11 by the FIRST live run of scripts/measure_corpus_identity.py: library 1 |
 > | T-376 | 🔴 MUST | 🔴 open | STOP THE BLEED AT THE WRITER - the write_guard must not copy a pre-state whose bytes git already holds, becaus | MEASURED 2026-11-11, by the rotation's own receipts: `governance/evidence/reclaim_audit_20 |
 >
-> _the face is a VIEW: 12 of 126 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 127 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 >
 > **STANDING RULES — in effect, never close (1):**
 >
@@ -69,7 +69,7 @@
 >
 > _the face is a VIEW: 12 of 82 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 >
-> **Open bugs, most severe first:** 🟥 BUG-1469 · 🟥 BUG-1520 · 🟥 BUG-264 · 🟥 BUG-464 · 🟥 BUG-465 · 🟥 BUG-468 · 🟥 BUG-475 · 🟥 BUG-484 · 🟥 BUG-523 · 🟥 BUG-524 · 🟥 BUG-559 · 🟥 BUG-638.
+> **Open bugs, most severe first:** 🟥 BUG-1469 · 🟥 BUG-264 · 🟥 BUG-464 · 🟥 BUG-465 · 🟥 BUG-468 · 🟥 BUG-475 · 🟥 BUG-484 · 🟥 BUG-523 · 🟥 BUG-524 · 🟥 BUG-559 · 🟥 BUG-638 · 🟥 BUG-642.
 <!-- GOV-INDEX:END -->
 
 <!-- GOV-HISTORY:START (D-2981/D-2986) - below this line a face makes NO LIVE CLAIM: the INDEX sections are declared HAND INDEXES (row-joined on every run of the rail, never the authority) and the rest is DATED HISTORY (append-only). The DERIVED block above is the ONE authority for the current state. -->
@@ -15000,3 +15000,51 @@ moved is a **dropped-row defect now approved**. The gate passes on all three axe
 gate that is green on the axis you widened and quietly thinner on the axis that matters is exactly the reading a human
 must be shown, and it is the strongest argument in the tree for the rule this record already asks for: a release
 candidate may **measure**, never **qualify**.
+## D-3525 — AN RC MAY MEASURE, NEVER QUALIFY: THE RULER'S ELIGIBILITY BECOMES A DECLARED ALLOW-LIST (BUG-1520, BUG-1525, 2026-11-16)
+
+**The defect was not that the numbers moved. It was that nothing asked whether the ruler was allowed to speak.** One
+weight-set, two engines, one night: under 0.7.3 the reviewer abstained on **0** of 24 clean items and false-approved
+**1** of 24; under 0.8.0rc1 it abstains on **3** and false-approves **2** — and it reproduced that byte for byte on a
+second, separately registered draw of the same weights. The engine moves the verdict. So a release candidate is a
+**moving instrument**: it is precisely the thing that changes between the measurement and the decision, and evidence
+taken on one may inform a decision but may never be the evidence a seat **qualifies** on. That is the whole difference
+between a ruler and a draft.
+
+**What its absence was costing, and why nobody saw it.** Every R5 APPROVE taken after the upgrade had been granted by
+a reviewer its own gate refused; the reviewer seat read UNCALIBRATED for a whole sitting; a ceiling came within one
+edit of being re-fitted to a release candidate's behaviour; and each bump silently invalidated about forty minutes of
+qualification evidence. That is a governance hole that presents as a **measurement problem** — the seat goes quiet, the
+numbers move, somebody measures again — which is why it recurred rather than getting fixed. The rule now puts one
+sentence on the face instead.
+
+**An allow-list, declared once.** `config/hardware_profile.yaml#qualification` carries `qualifying_classes: [final]`
+and the grammar that decides a version's class, so an engine class nobody has admitted yet — a nightly, or a nightly
+with a marketing name — is refused **by default** rather than by remembering to refuse it. The same posture as the
+serving gate. `packaging.version` would answer the class exactly and is refused on purpose: the reader is a leaf
+imported by twenty-plus rails, and a new third-party import in it is a debt every one of them pays at import time.
+
+**Fail-closed in three places, because each is a way the rule could admit everything.** A missing declaration
+**raises** rather than defaulting to "final". An **unrecorded** ruler does not qualify — the 96 checkpoint rows written
+before the engine was ever put on a row are exactly the evidence that cannot speak for a seat. And a version tail that
+matches no mark is `unclassified`, never final: only an *absent* tail is a release.
+
+**The decision lives in one pure function, and moving it there made the big file smaller.** The resolver was dropping
+the engine at the exact line where it built the gate cells — `gates` kept only the boolean — so it could not tell a
+release verdict from a draft one at the point the seat was decided. It now carries `gates_engine`, and the seat
+carries `gate_ruler`: the rule's own sentence, printed where the seat is, so nobody has to infer why a passing gate
+sits under PROVISIONAL. That inference *was* the last failure mode: a seat read UNCALIBRATED for a sitting with no cell
+saying why. The decision itself is `calib_reading.seat_status`, controlled four ways — and pulling it out made the
+diff on the 100,000-char-capped calibrator **shorter than the code it replaced**, which is the remedy that file's own
+header prescribes.
+
+**The rail's asymmetry was the real hole.** `check_seat_claim` reported a `status` drift as a mild note in *both*
+directions, so a face claiming QUALIFIED against receipts that supported only PROVISIONAL was flagged exactly as
+gently as a face claiming less than it could. Over-claiming is now a **fault** and under-claiming stays a note: a face
+that claims more than its receipts support is asserting evidence it does not have, while a face that claims less is
+merely stale — and making staleness fatal would redden the rail every time a measurement improved.
+
+**Blast radius, measured before the change rather than discovered after it.** All three gated roles — review, plan,
+analyze — flip QUALIFIED → PROVISIONAL, because the newest verdict behind each rests on the release candidate. Their
+seats **stay filled**: the gate pass still selects, only the qualification is withheld. Nothing refuses on
+`status != QUALIFIED`; that was searched, not assumed, and it is exactly what separates this rule from the option that
+would have emptied the seat on every bump — the outage this rule exists to prevent rather than a defence against it.

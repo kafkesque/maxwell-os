@@ -40449,3 +40449,148 @@ decisions:
   - governance/r5_review_gate_bench.jsonl
   - config/model_roles.yaml
   - governance/evidence/RULER_NOISE_20261116.md
+- id: D-3525
+  date: 2026-11-16
+  state: ACTIVE
+  category: AN RC MAY MEASURE, NEVER QUALIFY - THE RULER'S ELIGIBILITY IS A DECLARED ALLOW-LIST ON THE ENGINE CLASS, ENFORCED WHERE THE SEAT IS DECIDED AND WHERE THE CLAIM IS COMPARED
+  title: the reviewer seat read QUALIFIED while every verdict behind it had been measured on a release candidate, so an RC bump silently invalidated a qualification nobody re-cut; the engine's CLASS is
+    now a declared allow-list, a gate pass on a non-admitted ruler confers PROVISIONAL with its ruler NAMED on the face, and a face that over-claims QUALIFIED became a FAULT instead of a note
+  bugs:
+  - BUG-1520
+  - BUG-1525
+  related:
+  - D-3524
+  - D-3179
+  - D-3189
+  - D-3352
+  - BUG-1515
+  - BUG-1116
+  - T-449
+  does_not_supersede:
+  - D-3524
+  decision: 'TAKEN 2026-11-16 on the owner''s word - "I approve your recommendation (A)" - after the alternative was put as a
+
+    three-way gate and the two other options were REFUSED BY NAME in the same breath. (A) qualification evidence only on
+
+    a NON-RC engine: an RC may MEASURE, never QUALIFY. (B) the status quo, where every bump costs an owner gate plus a
+
+    void. (C) pin a seat to the engine it was qualified on and refuse to serve elsewhere - refused because it empties
+
+    the seat, which is the outage this rule exists to prevent rather than a defence against it.
+
+
+    (1) THE MEASUREMENT THAT MADE IT UNDENIABLE. One weight-set, two engines, one night (governance/evidence/
+
+    RULER_NOISE_20261116.md): under 0.7.3 the reviewer abstained on 0 of 24 clean items and false-approved 1 of 24;
+
+    under 0.8.0rc1 it abstains on 3 of 24 and false-approves 2 of 24 - and it reproduced that BYTE-IDENTICALLY on a
+
+    second, separately registered draw of the same weights. So the engine moves the verdict, which makes a release
+
+    candidate a MOVING INSTRUMENT: it is precisely the thing that changes between the measurement and the decision.
+
+    Evidence taken on one may inform a decision; it may never be the evidence a seat QUALIFIES on. That is the
+
+    difference between a ruler and a draft.
+
+
+    (2) WHAT ITS ABSENCE WAS COSTING, because it recurred and looked like something else. Every R5 APPROVE granted
+
+    after the 0.7.3 -> 0.8.0rc1 upgrade was granted by a reviewer its own gate refused (D-3189 limb c); the reviewer
+
+    seat read UNCALIBRATED for a whole sitting; a ceiling was very nearly re-fitted to a release candidate''s behaviour
+
+    (BUG-1525, closed the same day by D-3524); and each bump silently invalidated ~40 minutes of qualification
+
+    evidence. The tax was invisible because it presented as a measurement problem - the seat went quiet, the numbers
+
+    moved - rather than as a governance hole. A rule that names the class turns that tax into a single line of prose on
+
+    the face.
+
+
+    (3) THE RULE IS AN ALLOW-LIST, NOT A DENY-LIST, and it is DECLARED ONCE. config/hardware_profile.yaml#qualification
+
+    carries `qualifying_classes: [final]` and, beside it, the GRAMMAR that decides a version''s class
+
+    (`class_marks`: dev / prerelease, matched by prefix on the tail of the version string). The same posture as the
+
+    serving gate: an engine class not named there may not qualify, so a future nightly - or a nightly with a marketing
+
+    name - is refused BY DEFAULT rather than by remembering. `packaging.version` would answer the class exactly and is
+
+    refused on purpose: the reader is a LEAF imported by 20+ rails, and a new third-party import in it is a debt every
+
+    one of them pays at import time.
+
+
+    (4) FAIL-CLOSED IN THREE PLACES, because each one is a way the rule could quietly admit everything. A MISSING
+
+    declaration RAISES (a rule with no allow-list is the vacuous pass it exists to prevent, D-2644). An UNRECORDED
+
+    ruler (the 96 checkpoint rows written before BUG-1515 put `engine` on the row) does NOT qualify: a fact that cannot
+
+    be read is not a fact in favour of the seat. A tail that matches NO mark is `unclassified` and is NOT final: only an
+
+    ABSENT tail is a release.
+
+
+    (5) WHERE IT IS ENFORCED, and the two cell changes that make it readable. `hardware_calibrate` dropped the engine at
+
+    the exact line where it built the gate cells - `gates` kept only the boolean - so the resolver could not tell a
+
+    release verdict from a draft one at the point the seat was decided. The row now carries `gates_engine`, and the
+
+    seat carries `gate_ruler`: the rule''s own sentence, on the face, so a reader never has to infer why a passing gate
+
+    sits under PROVISIONAL. That inference was the previous failure mode (BUG-1520''s seat was UNCALIBRATED for a
+
+    sitting with no cell saying why). The DECISION ITSELF is one pure function, `calib_reading.seat_status`, controlled
+
+    four ways - which also made the 100,000-char-capped calibrator''s diff SMALLER than the code it replaced, the
+
+    remedy that file''s own header prescribes ("a smaller FILE - never a raised cap").
+
+
+    (6) THE RAIL''S ASYMMETRY WAS THE REAL HOLE, and it is now closed. `check_seat_claim` treated a `status` drift as a
+
+    NOTE in both directions, so a face claiming QUALIFIED against receipts that support only PROVISIONAL was reported
+
+    exactly as mildly as a face claiming less than it could. Over-claiming is now a FAULT and under-claiming stays a
+
+    note: a face that claims MORE than its receipts support is asserting evidence it does not have (this whole bug),
+
+    while a face that claims LESS is merely stale, and treating that as fatal would redden the rail every time a
+
+    measurement improved.
+
+
+    (7) BLAST RADIUS, MEASURED BEFORE THE CHANGE RATHER THAN AFTER: all three gated roles (review, plan, analyze) flip
+
+    QUALIFIED -> PROVISIONAL, because the newest verdict for each rests on 0.8.0rc1. Their SEATS STAY FILLED - the gate
+
+    pass still selects, only the qualification is withheld - and NO consumer refuses on `status != QUALIFIED`
+
+    (searched: the only readers of the string are the two files in this decision), so this cannot deadlock the commit
+
+    rail. That check is what separates this rule from option (C).
+
+
+    (8) WHAT THIS DECISION DOES NOT DO, so the next reader does not infer a scope it never claimed. It does NOT print
+
+    the label at the gate-run site (tools/model_eval_suite.py) - a named residual: the row still carries `engine`, and
+
+    the face names the refusal, so no decision depends on the third print. It does NOT grow any population (T-449 owns
+
+    the reviewer''s gold set). It does NOT pin a seat to an engine (option C, refused in (intro)). And it does not
+
+    re-derive any ceiling: D-3524''s numbers stand exactly as minted, and this rule changes which PASSES may QUALIFY,
+
+    never what PASSES.'
+  files:
+  - config/hardware_profile.yaml
+  - scripts/lib/calib_reading.py
+  - scripts/hardware_calibrate.py
+  - scripts/check_seat_claim.py
+  - config/model_roles.yaml
+  - governance/buglog.md

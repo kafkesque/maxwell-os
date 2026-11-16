@@ -2,9 +2,9 @@
   "schema_version": "1.2",
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
-  "total_ids": 1368,
-  "open_n": 361,
-  "closed_n": 1005,
+  "total_ids": 1370,
+  "open_n": 362,
+  "closed_n": 1006,
   "held_n": 2,
   "c15_threshold": 5,
   "c15_must_append_to_handoffs": true,
@@ -3772,19 +3772,6 @@
       ]
     },
     {
-      "id": "BUG-1520",
-      "title": "(CRITICAL, OPEN 2026-11-16) \u2014 THE R5 REVIEWER DOES NOT PASS ITS OWN GATE UNDER 0.8.0rc1: `false_insufficient` 0.125 > 0.10, SO EVERY \"R5",
-      "events": 1,
-      "artifacts": [
-        "config/model_roles.yaml",
-        "config/r5_review_gate.yaml",
-        "governance/evidence/RULER_NOISE_20261116.md",
-        "governance/r5_review_gate_bench.jsonl",
-        "scripts/measure_ruler_noise.py",
-        "tools/model_eval_suite.py"
-      ]
-    },
-    {
       "id": "BUG-1521",
       "title": "(HIGH, OPEN 2026-11-16) \u2014 THE DECLARED REMEDY FOR THE REVIEW SEAT NAMES FIVE CANDIDATES AND THE OUTPUT CONTRACT REFUSES THREE OF THEM",
       "events": 1,
@@ -3803,6 +3790,29 @@
         "scripts/hardware_calibrate.py",
         "scripts/lib/calib_reading.py",
         "tools/model_eval_suite.py"
+      ]
+    },
+    {
+      "id": "BUG-1527",
+      "title": "(MED, OPEN 2026-11-16) \u2014 THE GATE THAT SPENDS THE MOST MODEL TIME HOLDS NO POWER ASSERTION, AND THE KEEP-AWAKE ROSTER IS STILL A LIST THREE",
+      "events": 1,
+      "artifacts": [
+        "governance/AGENT_RULES.md",
+        "scripts/hardware_calibrate.py",
+        "scripts/lib/keep_awake.py",
+        "scripts/r5_review_gate.py",
+        "scripts/run_ladder.py",
+        "tools/model_eval_suite.py"
+      ]
+    },
+    {
+      "id": "BUG-1528",
+      "title": "(LOW, OPEN 2026-11-16) \u2014 TWO RAILS DISAGREE ABOUT WHETHER ONE GATE CELL IS LEGAL, AND NEITHER CAN BE ASKED TO RECONSIDER: the register's",
+      "events": 1,
+      "artifacts": [
+        "scripts/hardware_calibrate.py",
+        "scripts/r5_review_gate.py",
+        "task_register.py"
       ]
     }
   ],
@@ -4808,6 +4818,7 @@
     "BUG-1517",
     "BUG-1518",
     "BUG-1519",
+    "BUG-1520",
     "BUG-1522",
     "BUG-1523",
     "BUG-1525",

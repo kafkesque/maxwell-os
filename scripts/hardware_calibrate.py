@@ -85,12 +85,14 @@ from lib.calib_reading import (  # noqa: E402
     planning_text,
     population,
     predict_decode,
+    qualifies,
     rank_prompt_tokens,
     reading_at,
     receipts,
     refusal_lines,
     replay_budget,
     row_at_class,
+    seat_status,
     turn_seconds,
     unmeasured_remedy,
     window_refusal,
@@ -370,6 +372,14 @@ def resolve(
             "gates": {
                 gid: (rows_for.get(name) or {}).get("pass") for gid, rows_for in gate_rows.items()
             },
+            #: D-3525: WHICH RULER MEASURED EACH GATE VERDICT. The engine was DROPPED here until now - `gates` kept
+            #: only the boolean - so the resolver could not tell a verdict measured by a RELEASE from one measured by
+            #: a RELEASE CANDIDATE, and a `pass` on a draft ruler conferred QUALIFIED (BUG-1515 named the axis; this
+            #: is the cell that makes it readable at the point the seat is actually decided). "" = the row records no
+            #: engine, which is a RECORDED absence and never a default (C16).
+            "gates_engine": {
+                gid: str((rows_for.get(name) or {}).get("engine") or "") for gid, rows_for in gate_rows.items()
+            },
             "decode_tps": best_decode,
             "prefill_tps": best_prefill,
             "source": "MEASURED" if usable else "UNMEASURED",
@@ -456,6 +466,19 @@ def resolve(
             #: being added without its direction.
             pool.sort(key=lambda pair: pair[1], reverse=not minimise(objective))
             winner, value = pool[0]
+            #: D-3525: A PASS ON A DRAFT RULER IS A MEASUREMENT, NOT A QUALIFICATION. The rule itself lives in the
+            #: reading layer (`calib_reading.seat_status`, PURE and four-way controlled) because this file is over the
+            #: 100,000-char deep-review cap and its own header prescribes a SMALLER file, never a raised cap. The gate
+            #: verdict still SELECTS the seat - emptying it on every RC bump manufactures the outage the rule exists
+            #: to prevent - but QUALIFIED is conferred only on an admitted ruler, and `gate_ruler` says which.
+            seat_state, gate_ruler = seat_status(
+                (winner["gates"].get(str(need_gate)) if need_gate else None),
+                ((winner.get("gates_engine") or {}).get(str(need_gate)) if need_gate else ""),
+                winner["n_readings"],
+                int(cfg["min_readings_per_candidate"]),
+                cfg,
+                str(need_gate or ""),
+            )
             roles[role] = {
                 "model": winner["model"],
                 "objective": objective,
@@ -466,18 +489,13 @@ def resolve(
                 "source": "MEASURED",
                 "n_readings": winner["n_readings"],
                 "gate": winner["gates"].get(str(need_gate)) if need_gate else None,
+                #: D-3525: WHICH RULER that gate cell was measured under, and whether it was allowed to confer a
+                #: qualification. Present only for a gated role; an ungated one has no ruler to name.
+                **({"gate_ruler": gate_ruler} if need_gate else {}),
                 #: BUG-1381: the window the seat was TESTED on, and every candidate it refused on that axis.
                 "served_ctx": (winner.get("window") or {}).get("tokens"),
                 **({"refused": refused} if refused else {}),
-                "status": (
-                    "UNDER-SAMPLED"
-                    if winner["n_readings"] < int(cfg["min_readings_per_candidate"])
-                    else (
-                        "QUALIFIED"
-                        if need_gate and winner["gates"].get(str(need_gate)) is True
-                        else "PROVISIONAL"
-                    )
-                ),
+                "status": seat_state,
                 #: BUG-1378 instance (b), fixed 2026-11-10: this field was `decided_by` and held a RECEIPT PATH.
                 #: No decision id decides a seat — a MEASUREMENT does, against a declared gate — so the key
                 #: promised a citation it could never carry while every reader of its NAME (scripts/reconcile.py
@@ -1350,6 +1368,12 @@ def selftest() -> int:
     assert "r5_review" not in fam_by["gpt-oss-20b-MXFP4-Q8"].get("barred", {}), (
         "a cross-lineage reviewer must NOT be barred"
     )
+    # CONTROL (D-3525, owner word 2026-11-16): AN RC MAY MEASURE, NEVER QUALIFY. The RULE is controlled four ways
+    # in the reading layer (`calib_reading.seat_status`, where it lives, because this file is over the deep-review
+    # cap); what is asserted HERE is the thing only the calibrator can answer - that the LIVE declaration admits a
+    # release and refuses the live release candidate, so an emptied `qualification` block cannot pass as a rule.
+    assert qualifies("0.7.3", cfg)[0] and not qualifies("0.8.0rc1", cfg)[0], (
+        "the LIVE qualification declaration must admit a release and refuse an rc (D-3525)")
     # CONTROL (BUG-1381): the window axis must reach the SEAT, not only the reading layer. Every candidate is
     # re-declared just below the brain's min_ctx, so the pool must empty and the role must say WHY, by name.
     blind = {**fam_cfg, "candidates": [{**c, "served_ctx": {"tokens": 8192}} for c in fam_cfg["candidates"]]}

@@ -30,8 +30,9 @@
       "source": "MEASURED",
       "n_readings": 4,
       "gate": true,
+      "gate_ruler": "the r5_review verdict was measured under 0.8.0rc1 (prerelease), which is not an admitted ruler class ['final'] - an RC may MEASURE, never QUALIFY (D-3525)",
       "served_ctx": 32768,
-      "status": "QUALIFIED",
+      "status": "PROVISIONAL",
       "evidence": "governance/calibration_receipts.jsonl"
     },
     "code": {
@@ -52,8 +53,9 @@
       "source": "MEASURED",
       "n_readings": 4,
       "gate": true,
+      "gate_ruler": "the plan_quality verdict was measured under 0.8.0rc1 (prerelease), which is not an admitted ruler class ['final'] - an RC may MEASURE, never QUALIFY (D-3525)",
       "served_ctx": 262144,
-      "status": "QUALIFIED",
+      "status": "PROVISIONAL",
       "evidence": "governance/calibration_receipts.jsonl"
     },
     "analyze": {
@@ -63,6 +65,7 @@
       "source": "MEASURED",
       "n_readings": 4,
       "gate": true,
+      "gate_ruler": "the plan_quality verdict was measured under 0.8.0rc1 (prerelease), which is not an admitted ruler class ['final'] - an RC may MEASURE, never QUALIFY (D-3525)",
       "served_ctx": 262144,
       "refused": [
         {
@@ -74,7 +77,7 @@
           "why": "served window 32768 < the 131072 this role declares (the artifact itself holds 131072: the gap is a per-id GRANT, not a capability)"
         }
       ],
-      "status": "QUALIFIED",
+      "status": "PROVISIONAL",
       "evidence": "governance/calibration_receipts.jsonl"
     },
     "classify": {

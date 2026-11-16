@@ -6473,3 +6473,27 @@ tasks:
   gate: '`python3 scripts/r5_review_gate.py --selftest` passes with a control proving a diff-scope receipt RECORDS the intended-use region it attached, and a diff verdict drawn with no --context-file ARRIVES
     with the target''s own module docstring attached'
   cost: one declared policy key (config/r5_review_gate.yaml#diff_scope) plus one ast extraction at the call site, and one control asserting the region is present on the receipt
+- id: T-454
+  priority: SHOULD
+  mover: pipeline
+  state: open
+  source: BUG-1532 (this task is its deeper half - the upgrade checklist exists as a DECLARATION but has no verb to EXECUTE it, so its accuracy is never tested by use) + BUG-1513 (the systemic cure the
+    manifest was built for) + BUG-1511 (six seats left dead by one engine update) + D-3179 / D-3526 (why an engine change invalidates BOTH populations) + the owner's question on 2026-11-16 - "if next time
+    we update omlx do we have to go through all this configuration again?"
+  title: MAKE AN ENGINE UPGRADE AND A MODEL CHANGE ONE RESUMABLE COMMAND OVER THE ALREADY-DECLARED CHECKLIST, WITH ADOPTION AS A STEP RATHER THAN A HAND EDIT OF TWO FIELDS THAT MUST AGREE
+  why: 'MEASURED 2026-11-16, answering the owner''s question directly. An omlx engine update currently requires, in this exact order and with nothing enforcing the order: (1) hand-edit config/hardware_profile.yaml#qualification.adopted.version
+    AND .build so they agree with the installed bundle (D-3526) - two fields, no reader that checks a human did both; (2) one `hardware_calibrate.py --record <model> --tokens <rank_at>` per declared candidate,
+    because every reading is keyed to the engine version (D-3179) and the planning budget replays 24 readings; (3) re-draw the gate bench for every gated role, because gate populations are keyed to the
+    engine too, so no seat can read QUALIFIED until they are rebuilt (D-3526); (4) --write, check_seat_claim --check, R5 verdicts, preflight, commit, gov_sync. Every step is already DECLARED in config/dependencies.yaml#consumers.re_derive
+    - the manifest was built for exactly this - and check_dependency_drift prints it on drift. What does not exist is the verb: the checklist is PROSE, so it can be printed, obeyed by hand, or silently
+    part-followed, and nothing can tell which. A MODEL change is far cheaper and already roughly proportional (that model''s readings plus its gate population); the ENGINE is the instrument, so everything
+    derived from it re-derives - that asymmetry is CORRECT and should be stated rather than optimised away.'
+  evidence: 'MEASURED 2026-11-16: config/dependencies.yaml declares re_derive per consumer and 3 dependencies; scripts/ check_dependency_drift.py reads it and prints the checklist on drift (rc 1) but has
+    no --apply and no notion of a step being DONE. The planner replays 24 readings ("planning 46.8 GiB replayed from 24 reading(s)", --write output), and receipts() requires EXACT engine equality, so one
+    engine change empties all of them at once. gate_ruler on the face names the engine per gated role, so a stale gate population reads PROVISIONAL by construction. BUG-1532 measured that the manifest''s
+    own omlx cell said "--record (x3)" for that work, i.e. the prose had already drifted from the measurement before anyone ran it.'
+  gate: '`python3 scripts/check_dependency_drift.py --plan --dependency omlx` prints every step with its DONE/TODO state derived from the receipt populations (never from prose), and `--apply` runs the TODO
+    steps in the declared order, resuming after an interruption without re-measuring a step whose receipt is already under the new ruler, and finishes by recutting the face and printing exactly what remains
+    owed'
+  cost: one recorded baseline per dependency (the drift reader already has --record), a DONE predicate per declared step, an --apply that shells the declared argv rather than re-implementing it (C12), and
+    adoption expressed as `--adopt <version> <build>` writing the declared block so the two fields cannot disagree (D-3526)

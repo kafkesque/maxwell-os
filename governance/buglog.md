@@ -8,7 +8,7 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1622 decisions (census stamp 7e098901242d1c88, 2026-11-16) · 1372 bugs (363 open / 1007 closed / 2 held; highest OPEN = BUG-1530) · 130 open tasks (MUST 42 / SHOULD 82 / WORTH 6; OWNER-moved 1, pipeline-moved 129; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1622 decisions (census stamp 7e098901242d1c88, 2026-11-16) · 1373 bugs (363 open / 1008 closed / 2 held; highest OPEN = BUG-1530) · 131 open tasks (MUST 42 / SHOULD 83 / WORTH 6; OWNER-moved 1, pipeline-moved 130; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1622 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 884 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1622, D-2987/BUG-765)
 >
@@ -20,7 +20,7 @@
 > |---|---|---|---|
 > | T-417 | 🔴 MUST | RUN LANE-A AS DECLARED WAVES - 237 repo-text bugs, 15 at a time, each wave closed only by a rail run the condu | (1) A wave is 15 rows or fewer, declared before it starts, and every r |
 >
-> **PIPELINE LANE (129) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
+> **PIPELINE LANE (130) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
 >
 > | id | pri | state | task | evidence |
 > |---|---|---|---|---|
@@ -37,7 +37,7 @@
 > | T-375 | 🔴 MUST | 🔴 open | THE CORPUS PASS, SIZED IN BYTES - 1,096 distinct library works are converted by nothing on this host, and the  | MEASURED 2026-11-11 by the FIRST live run of scripts/measure_corpus_identity.py: library 1 |
 > | T-376 | 🔴 MUST | 🔴 open | STOP THE BLEED AT THE WRITER - the write_guard must not copy a pre-state whose bytes git already holds, becaus | MEASURED 2026-11-11, by the rotation's own receipts: `governance/evidence/reclaim_audit_20 |
 >
-> _the face is a VIEW: 12 of 129 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 130 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 >
 > **STANDING RULES — in effect, never close (1):**
 >
@@ -47814,3 +47814,32 @@ REMEDY (declared): carry `CFBundleVersion` into the gate row as a SEPARATE field
 `check_dependency_drift.py` report it as a second reading of the same dependency, and let a rebuild announce itself
 as drift instead of hiding inside a version string. The adoption block already records `build: '3731'` as the
 comparison point, so the field has a home the day it is added.
+
+## BUG-1532 (LOW, FIXED 2026-11-16) — THE DEPENDENCY MANIFEST NAMED A READER THAT HAS NEVER EXISTED, AND ITS UPGRADE CHECKLIST UNDERSTATED THE WORK BY EVERY MEASURABLE AMOUNT
+
+`config/dependencies.yaml` opens by describing the file's whole purpose - "if X changes, these dependents must
+re-derive, and here is how" - and then names the module that is supposed to enforce it: `scripts/dependency_audit.py`.
+MEASURED 2026-11-16 while answering the owner's question about engine upgrades: that path does not exist. `ls` refuses
+it, and no `.py` in this tree carries that name. The real reader is `scripts/check_dependency_drift.py`, whose own
+docstring states the identical purpose, so this was a MISPATH rather than a missing tool - the BUG-1363 class, one
+level down.
+
+WHY NOTHING CAUGHT IT. The pointer sits in a COMMENT. Every rail in this tree reads a gate COMMAND, a declared path or
+a registry cell; a sentence describing which module enforces a rule is read by humans and by nobody else. `ls` is not a
+rail. So the file's self-description could drift from the tree indefinitely, and it did - for as long as the manifest
+has existed.
+
+AND THE CHECKLIST ITSELF WAS TOO SMALL, which is the part with consequences. The `omlx` consumer's `re_derive` read:
+
+    python3 scripts/hardware_calibrate.py --record (x3), then --write
+
+MEASURED cost of an engine change, from the receipts and the resolver: EVERY calibration reading is keyed to the engine
+version (D-3179), so all 24 readings behind the planning budget re-derive - one `--record` per declared candidate at its
+own rank size, not three of them; AND every GATE population is keyed to the engine too, so each gated role's bench must
+be re-drawn (r5_review for `review`, plan_quality for `plan` and `analyze`) before a qualification can be conferred
+again at all (D-3526). A checklist that names "x3" for work that is per-candidate-and-per-population sends its reader
+away believing they are a third of the way done when they are not.
+
+FIXED here, both halves: the pointer names `check_dependency_drift.py`, and the `omlx` cell names what actually
+re-derives, INCLUDING the fact that no seat can read QUALIFIED until both populations are rebuilt. The deeper defect -
+that the checklist can only be PRINTED and has no verb to EXECUTE it, so its accuracy is never tested by use - is T-454.

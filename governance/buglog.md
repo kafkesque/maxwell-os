@@ -8,7 +8,7 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1619 decisions (census stamp 481ed0169abf8f9d, 2026-11-15) · 1360 bugs (359 open / 999 closed / 2 held; highest OPEN = BUG-1516) · 126 open tasks (MUST 42 / SHOULD 78 / WORTH 6; OWNER-moved 1, pipeline-moved 125; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1619 decisions (census stamp 481ed0169abf8f9d, 2026-11-15) · 1362 bugs (359 open / 1001 closed / 2 held; highest OPEN = BUG-1520) · 126 open tasks (MUST 42 / SHOULD 78 / WORTH 6; OWNER-moved 1, pipeline-moved 125; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1619 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 882 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 25 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1619, D-2987/BUG-765)
 >
@@ -64,7 +64,7 @@
 >
 > _the face is a VIEW: 12 of 82 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 >
-> **Open bugs, most severe first:** 🟥 BUG-1469 · 🟥 BUG-1515 · 🟥 BUG-264 · 🟥 BUG-464 · 🟥 BUG-465 · 🟥 BUG-468 · 🟥 BUG-475 · 🟥 BUG-484 · 🟥 BUG-523 · 🟥 BUG-524 · 🟥 BUG-559 · 🟥 BUG-638.
+> **Open bugs, most severe first:** 🟥 BUG-1469 · 🟥 BUG-1520 · 🟥 BUG-264 · 🟥 BUG-464 · 🟥 BUG-465 · 🟥 BUG-468 · 🟥 BUG-475 · 🟥 BUG-484 · 🟥 BUG-523 · 🟥 BUG-524 · 🟥 BUG-559 · 🟥 BUG-638.
 <!-- GOV-INDEX:END -->
 
 <!-- GOV-HISTORY:START (D-2981/D-2986) - below this line a face makes NO LIVE CLAIM: the INDEX sections are declared HAND INDEXES (row-joined on every run of the rail, never the authority) and the rest is DATED HISTORY (append-only). The DERIVED block above is the ONE authority for the current state. -->
@@ -47366,3 +47366,226 @@ REMEDY, IN CONSEQUENTIAL ORDER (owner-gated, because the first two options chang
   (b) If none passes, the CEILINGS are the thing to re-derive (`config/r5_review_gate.yaml#bench`): `false_insufficient` 0.10 was set against a population measured under 0.7.3, and the same discipline as BUG-1518 applies — a threshold whose measured population moved is re-recorded with its evidence, never lowered to make a red go away.
   (c) Until one of those lands, the honest state is the one the face now prints: `review UNCALIBRATED`, `check_seat_claim` rc 2 (loud, not a pass), and every new R5 approval must be read as UNCALIBRATED REVIEWER rather than as a qualified one. I am recording this against my own work rather than after it.
 
+**ADDENDUM (2026-11-16 02:30, MEASURED — the cause is established and the candidate pool is EXHAUSTED).**
+
+The premise above ("nothing about the model changed; the RULER did") is TRUE and now proven to the item, and the
+remedy path (a) has been run to completion. Three results, in the order they were measured:
+
+1. **THE INSTRUMENT IS DETERMINISTIC, so the move is real.** Two independent draws of the same weights under
+   0.8.0rc1 (canonical id at 01:41, its D-3209 ALIAS registration at 02:24, 493 s, separate process) agree on
+   **48 of 48 items, byte-identical verdict JSON, noise band 0 of 48**. `governance/evidence/RULER_NOISE_20261116.md`
+   carries the table and `scripts/measure_ruler_noise.py` reproduces it from the checkpoint with no model calls. So
+   3 abstentions of 24 clean items vs 0 is not draw noise, and four items changed their REASONING PATH
+   (`rvv3-ok-atomic-write` REJECT->INSUFFICIENT, `rvv3-ok-dry-run` REJECT->INSUFFICIENT,
+   `rvv3-ok2-copy-tree-verified` APPROVE->INSUFFICIENT, `rvv4-row-dropped-on-missing-key` REJECT->APPROVE), all
+   `finish_reason=stop`, 279-448 completion tokens, prompt fingerprint `996259aa5f875d83` IDENTICAL on both engines.
+   The weights answer differently under the new engine; the prompt did not change.
+2. **THE CANDIDATE POOL IS EMPTY, by measurement and not by opinion.** Under 0.8.0rc1 (`done in 783s, 96 new
+   results`, 3 requested models REFUSED by the output contract — see BUG-1521):
+   `Qwen3.6-35B-A3B-6bit` PASS (acc 0.8542, fa 0.0833, fi 0.0) but **BARRED: generator lineage qwen** (BUG-1116 — the
+   resolver renders the bar, it does not hide it); `gemma-4-E4B-it-MLX-4bit` FAIL (`false_approve` 0.4167);
+   `Qwen3.6-35B-A3B-oQ4e-mtp` FAIL (`false_approve` 0.125). The non-Qwen candidates measured under an older ruler
+   failed on capability (`Phi-4-mini` fa 0.4167, `Devstral` fa 0.125, `Seed-OSS` acc 0.6842 at n=19 < min_n 20).
+   So there is NO non-Qwen model on this machine that both passes `r5_review` and is eligible for the seat.
+3. **SO THE REMAINING MOVE IS A RULER DECISION, AND IT IS THE OWNER'S.** gpt-oss is over on ONE metric by ONE item
+   (3 abstentions where the ceiling permits 2). See **BUG-1525**: that ceiling was derived when the fixture carried
+   12 APPROVE-gold items and is enforced on 24, so the number no longer does what its own comment says. The three
+   options (re-record to 0.15 with both populations / buy resolution with a >=48-item gold set / keep 0.10 and keep
+   the seat UNCALIBRATED) are laid out there with their costs. Nothing is mised by choosing any of them; what is not
+   acceptable is moving the number silently to make a red go away, which is why this is filed rather than edited.
+
+STATE AS OF THIS ADDENDUM: `review UNCALIBRATED` on the face, `check_seat_claim` loud, reviewer gpt-oss measured and
+REFUSED under the live ruler, seat empty, every R5 verdict in this sitting labelled UNCALIBRATED REVIEWER.
+
+## BUG-1521 (HIGH, OPEN 2026-11-16) — THE DECLARED REMEDY FOR THE REVIEW SEAT NAMES FIVE CANDIDATES AND THE OUTPUT CONTRACT REFUSES THREE OF THEM BEFORE A SINGLE CALL
+
+The remedy printed by `config/model_roles.yaml#roles.review.why` (and by `check_seat_claim`) after BUG-1520 is
+"measure the remaining candidates under the live engine". RUN that remedy and two thirds of it does not run at all:
+
+    python3 tools/model_eval_suite.py --suites reviewing_verdict --models \
+        Qwen3.6-35B-A3B-6bit Qwen3.8-27B-MTP4 Qwen3.8-27B-MLX-4bit gemma-4-E4B-it-MLX-4bit Phi-4-mini-instruct-8bit
+
+    OUTPUT CONTRACT REFUSED Qwen3.8-27B-MTP4: no thinking control reaches Qwen3.8-27B-MTP4 ...
+    OUTPUT CONTRACT REFUSED Qwen3.8-27B-MLX-4bit: no thinking control reaches Qwen3.8-27B-MLX-4bit ...
+    OUTPUT CONTRACT REFUSED Phi-4-mini-instruct-8bit: no thinking control reaches Phi-4-mini-instruct-8bit ...
+
+Two of those three are REFUSED FOR A REASON THAT IS A ONE-LINE DECLARATION AND NOT A CAPABILITY GAP (D-3273
+recurrence, the same class as BUG-1519 one layer up: the remedy names work that the tree's own instrument will not
+accept). MEASURED on the artifact, not read from a catalogue:
+
+    Qwen3.8-27B-MTP4      model_type qwen3_5    chat_template.jinja gates on `enable_thinking`  -> Qwen family
+    Qwen3.8-27B-MLX-4bit  model_type qwen3_5    chat_template.jinja gates on `enable_thinking`  -> Qwen family
+    Phi-4-mini-instruct-8bit  model_type phi3   NO chat_template.jinja at all                  -> no reasoning channel
+
+So the Qwen pair belong in `config/pipeline_config.yaml#models.verifier.thinking_off_models` for exactly the reason
+BUG-1115 moved Ornith there and BUG-1120 moved Qwen3.6-35B-A3B-oQ4e-mtp there: a Qwen-family thinking model is
+governed by `enable_thinking`, and the Harmony prefix is meaningless noise to its template (D-3034). Phi-4 is a
+THIRD case the contract cannot currently express — a model with NO reasoning channel to bound — and the honest
+disposition is therefore to drop it from the reviewer candidate list on its own measured numbers
+(0.6667 accuracy, false_approve 0.4167 at n=24, 2026-11-09), NOT to smuggle it into a list whose semantics it does
+not satisfy.
+
+REMEDY (declared, not yet applied - it is queued behind BUG-1520 because the seat that must approve it is the seat
+it is about): declare the two Qwen3.8 ids under `thinking_off_models` with this evidence in the comment, retire
+Phi-4 from the candidate list with its numbers, and make the seat's own remedy text name only candidates the
+contract ADMITS. The general rule this earns: **a remedy must be reachable from the red it is printed under — and
+REACHABLE means the instrument accepts the invocation, not that the invocation is spelled correctly** (D-3273,
+BUG-1519, this).
+## BUG-1522 (MED, OPEN 2026-11-16) — ONE STORE, TWO DECLARATION HOMES: the embeddings store IS declared (696 MB, 162,240 rows) and the rail still reports it as an UNDECLARED AUTHORITY
+
+`scripts/check_store_authority.py --check` prints, every run:
+
+    DRIFT UNDECLARED-STORE: knowledge pipeline/segment_embeddings.sqlite (sqlite) exists and is declared NOWHERE
+
+That sentence is FALSE about the repository and TRUE about the rail's boundary. The store is declared — thoroughly —
+in `config/embedding_store.yaml#store.path`, with its identity (`sha256(text)`), its key
+(`sha256(model NUL dim NUL segment_id)`), its dtype, its journal mode and the reason it is a cache with a proof
+rather than a source of record. The rail reads exactly ONE home, `config/store_authority.yaml`, and that home does
+not carry it.
+
+MEASURED 2026-11-16: the file is 696,627,200 bytes, 162,240 rows, last written 2026-11-13; the path the triage
+report of 2026-11-15 quoted (`pipeline/segment_embeddings.sqlite`) does NOT exist, so the report's subject had
+already moved when it was written — a second, smaller drift inside the first.
+
+WHY THIS IS THE D-3034 CLASS AND NOT A TYPO. "Which stores exist" now has two homes and they do not join, so the
+rail cannot see a store that IS declared and a reader cannot see the rail's verdict as anything but a fault. The
+honest fix is NOT to paste the path into the register (that makes a second copy of a path that must never drift):
+the register gains a `declared_in:` reference resolved by the rail, so the path has ONE home and the register carries
+the axis it owns (existence + status + why). A reference the rail cannot resolve, or one whose referenced path
+DISAGREES with the declared path, must fail CLOSED — otherwise `declared_in` becomes a place to park a claim nobody
+checks.
+## BUG-1523 (MED, OPEN 2026-11-16) — DOING THE MANDATED THING REDDENS A RAIL: every C13 backup lands in a directory the store register's pre-image regions do not cover
+
+After the BUG-1517 repair the session took its C13 backup (`bash pipeline/backup_guardian.sh`) and the very next
+store-authority run grew a SECOND fault that had nothing to do with the first:
+
+    DRIFT UNDECLARED-STORE: governance/backups/maxwell_20261115T233639Z.db (sqlite) exists and is declared NOWHERE
+
+`config/store_authority.yaml#preimage_regions` covers `backup/deletions` (the sanctioned delete pre-image) and
+`backups` — which resolves under the REPOSITORY ROOT — while `pipeline/backup_guardian.sh` writes to
+`governance/backups/`. So the one act this repo MANDATES before a batch write (C13) manufactures a red on the next
+scan, every time. A rail that reddens as a consequence of doing the right thing trains its reader to skip it, and a
+skipped rail is the BUG-492 class from the other end.
+
+The class is already understood here (BUG-549): a pre-write copy is a PRE-IMAGE — reversible, counted, never a
+candidate truth. The fix is one declaration with its reason, not a code change: `governance/backups` joins the
+pre-image regions, and the reason says that the directory is GITIGNORED, the files are local artifacts, and the
+append-only ledger that names each backup's exact path is `governance/source_projection_repairs.jsonl` — so the
+declaration names a CLASS whose members are auditable, never an artifact that cannot be committed (D-3034).
+## BUG-1524 (HIGH, OPEN 2026-11-16) — THE SEAT'S REMEDY CANNOT SAY "THE GATE WAS MEASURED AND IT FAILED", SO IT KEEPS PRESCRIBING THE ONE ACT THAT CANNOT CHANGE THE OUTCOME
+
+The `review` seat prints, on every resolver run and every `check_seat_claim`:
+
+    no MEASURED receipt on this hardware+engine clears this role's gate: run `python3 scripts/hardware_calibrate.py
+    --record gpt-oss-20b-MXFP4-Q8 gpt-oss-20b-MXFP4-Q8 gpt-oss-20b-MXFP4-Q8` — 3 reading(s) under echo-v1 is what
+    this seat requires
+    to produce the evidence (r5_review): python3 tools/model_eval_suite.py --suites reviewing_verdict --models
+    gpt-oss-20b-MXFP4-Q8 gemma-4-E4B-it-MLX-4bit
+
+BOTH acts have been done. `governance/r5_review_gate_bench.jsonl` holds the gate rows; the newest gpt-oss row is
+`pass=False false_insufficient=0.1250` and was reproduced a second time this morning (band 0 items, see BUG-1520).
+Running `--record` again cannot move a GATE verdict — it produces SPEED readings — and running the suite again
+reproduces the same FAIL because the instrument is deterministic. So the printed remedy is a loop: the seat's `why`
+describes the shape of the hole (no receipt clears the gate) but it cannot distinguish the three states that need
+three different acts:
+
+  (i)   NO gate evidence at all          -> MEASURE (the suite), then a speed receipt (`--record`).
+  (ii)  gate measured and FAILED         -> a RULER decision: another candidate, a re-recorded ceiling, or a bigger
+                                            gold population. NO amount of re-running changes it.
+  (iii) gate PASSES but the seat is BARRED by lineage (BUG-1116) -> a POLICY decision, not a measurement gap; the
+                                            resolver already renders it correctly ("pass (BARRED: generator lineage
+                                            qwen)"), and the remedy text should say the same thing.
+
+This is the THIRD appearance of one shape in two sittings — BUG-1519 (`--record` at the wrong size), BUG-1521 (a
+remedy naming models the output contract refuses), and this (a remedy naming an act the measured state makes
+inert). The class deserves a rule rather than three fixes: **a remedy is a FUNCTION OF THE STATE THAT BLOCKS, and a
+remedy that does not read that state is a template.**
+
+REMEDY: `scripts/lib/calib_reading.py#unmeasured_remedy` (the ONE home) gains the state it is printed under — it is
+handed the role's gate outcome (`absent` | `failed` | `barred`) and prints the act that follows from it, failing
+closed on an unknown state (C16) instead of defaulting to `--record`. Owner gate: no. R5: yes (it changes what six
+seat faces print).
+## BUG-1525 (MED, OPEN 2026-11-16) — THE `false_insufficient` CEILING IS STALE AGAINST ITS OWN DENOMINATOR: it was derived on 12 APPROVE-gold items and is enforced on 24
+
+`config/r5_review_gate.yaml#bench.false_insufficient_ceiling = 0.10` carries its own derivation, in writing:
+
+    "MEASURED 2026-11-02 (checkpoint, no model calls): the incumbent returns it on 1 of its 12 APPROVE-gold items =
+     0.0833. The ceiling is set from that measurement, and it is COARSE BY CONSTRUCTION - 12 gold items make the
+     resolution 1/12 = 0.0833, so this ceiling permits at most ONE abstention on clean work and refuses two."
+
+The fixture did not stay at 12: `reviewing_verdict` now carries 48 items = **24 APPROVE-gold and 24 REJECT-gold**, so
+a single abstention is 1/24 = 0.0417 and the ceiling of 0.10 now permits TWO and refuses THREE. The sentence that
+justifies the number no longer describes what the number does — a declaration whose referent changed underneath it
+(D-3034's mirror: one fact, two homes that disagree, and here the disagreement is between a comment and its own
+arithmetic).
+
+MEASURED 2026-11-16, both rulings stable (noise band 0 items, BUG-1520 addendum):
+
+    0.7.3      gpt-oss-20b-MXFP4-Q8   0 abstentions of 24 clean items = 0.0000   -> PASS
+    0.8.0rc1   gpt-oss-20b-MXFP4-Q8   3 abstentions of 24 clean items = 0.1250   -> FAIL (ceiling 0.10)
+    0.8.0rc1   (second draw, alias id) 3 abstentions of 24 clean items = 0.1250  -> FAIL (identical)
+
+SO THE HONEST OPTIONS ARE THREE AND NONE OF THEM IS "RUN IT AGAIN":
+  (A) RE-RECORD the ceiling to 0.15, with both populations in the comment (0/24 under 0.7.3, 3/24 under 0.8.0rc1).
+      That is a LOOSENING of one item of resolution and it must be recorded as a loosening, not as a re-derivation:
+      at 24 gold items, 0.15 still refuses 4 of 24. **OWNER GATE.**
+  (B) BUY RESOLUTION: raise the APPROVE-gold population from 24 to >= 48 items so the gate can express ceilings
+      finer than 0.0417. This is the remedy the config file itself names ("raising the fixture's gold population is
+      the only way to buy resolution"), and its cost is not the re-bench (40 min) but the AUTHORING of new labelled
+      items plus a fixture bump that re-points every candidate's evidence (`ifp`). **OWNER GATE + a real task.**
+  (C) KEEP 0.10 and accept an empty reviewer seat, which means every R5 verdict in this tree is UNCALIBRATED (the
+      state as of this writing). It is honest and it is expensive: `scripts/check_r5_verdicts.py --staged` demands
+      an APPROVE, so an abstention blocks correct work rather than mis-ranking a model.
+
+WHY (A) IS NOT AUTOMATICALLY THE RIGHT ANSWER: `false_insufficient` is the only rate here that DEADLOCKS the commit
+rail. Moving it to 0.15 does not merely admit a reviewer; it admits a reviewer that abandons 12.5% of clean work
+instead of 0%, and the cost of that lands on whoever is committing. That trade is the owner's to make, which is
+exactly why this bug is filed with three options and no recommendation baked into a config value.
+## BUG-1526 (HIGH, FIXED 2026-11-16) — THE MACHINE IDLE-SLEPT THROUGH A 493 s MEASUREMENT AND KILLED THE SITTING, AND THE KEEP-AWAKE DECLARATION THAT WOULD HAVE PREVENTED IT HAD BEEN IN THE TREE SINCE D-3313
+
+MEASURED, with a timestamp. At 02:24 the reviewer's second draw finished (`done in 493s, 48 new results`); at 02:30
+the session was cut off mid-write with the host logged out. The owner's question on resume was exact: "why the fuck
+is it not codified that long sessions are automatically caffeinated?"
+
+IT WAS CODIFIED, AND THAT IS THE WORSE ANSWER. `config/rail_registry.yaml#keep_awake` declares
+
+    command: caffeinate
+    flags: ['-dimsu']
+    wait_flag: '-w'          # `<command> <flags> -w <pid>`: the assertion EXPIRES with this process, never leaks
+    absence: note
+
+and D-3313 wrote it for exactly this failure, after a whole-set scan was suspended mid-verdict. The DECLARATION was
+right. The COVERAGE was three readers, none of them the act that runs longest:
+
+  * `scripts/run_ladder.py#power_assertion` — the ladder (730-1,218 s), the original case;
+  * `pipeline/probe_run.py#start_caffeinate` and `pipeline/run_diagnostic.py#_start_caffeinate` — two hand-rolled
+    copies with their own flag lists (`-dimsu`, `-i -d -s`) and their own pid-file handling;
+  * `tools/model_eval_suite.py` — **nothing**, while a 48-item gate is ~500 s and a re-bench is 1,142-1,288 s, and
+    `scripts/hardware_calibrate.py --record` — **nothing**, while a 26,214-token reading is minutes per model.
+
+So the defect is not "nobody thought of the sleep": it is that the rule had ONE declaration and THREE readers, and
+each new long-running act had to REMEMBER to become a fourth. A standing rule that depends on remembering is a
+convention, not a rule — the exact distinction D-3313 was supposed to close.
+
+SECOND LIMB, MEASURED WHILE RESUMING, and it is the same class one layer down: the fresh shell after the logout
+resolved `python3` to `/usr/bin/python3` (framework 3.12, **no pyyaml**) instead of the DECLARED
+`config/pipeline_config.yaml#run.python_bin` = `/Users/barn/miniforge3/bin/python3` (BUG-607 pinned it for exactly
+this drift), and `just` (homebrew) was not on PATH either (BUG-1001/BUG-375). The first draft of the new reader
+answered `{}` on `ModuleNotFoundError: yaml`, i.e. it reported "no keep-awake declared" for a registry that declares
+one — the C16 silent-error shape, inside the module written to stop a silent degradation. Caught by its own
+`--selftest` and changed to RAISE with the interpreter remedy named.
+
+REMEDY, LANDED:
+  * `scripts/lib/keep_awake.py` — the ONE reader of that declaration: `hold()` returns (handle, the line to print),
+    the assertion is bound to this pid so it cannot outlive the act, an absent block is a LOUD note and never a
+    default, an unparseable registry or an unimportable yaml RAISES. 7/7 controls, both directions, including "the
+    LIVE registry declares a command" so the wiring cannot become decorative.
+  * wired into `tools/model_eval_suite.py#main` (after the `--selftest` return, so a control run never pins the
+    display) and into `scripts/hardware_calibrate.py` for the MEASURING acts only (`--record`, `--bandwidth`).
+    MEASURED: `python3 tools/model_eval_suite.py` now prints `power assertion HELD (caffeinate -dimsu -w 45323)`.
+  * the interpreter rule is NOT enforced by this module; it raises with the remedy, which is the honest boundary —
+    `pipeline/pipeline_paths.py#python_env_faults` is the rail that owns it and BUG-1131 already made the harness
+    ask it before a draw.
+  * DEBT NAMED, NOT HIDDEN: `scripts/run_ladder.py` still carries its own copy of the reader over the same block.
+    That is a duplicated READER, not a duplicated fact (the declaration has one home), and consolidating it belongs
+    in a change that can review that file whole — T-451.

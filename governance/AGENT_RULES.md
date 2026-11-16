@@ -682,3 +682,57 @@ residents (`governance/NOT-YET-EVALUATED-RESEARCH.md`, R-<n> namespace), each ro
 the task or decision it becomes) / REFERENCE / REJECT, and any number the talk quotes is attributed to the talk and never
 restated as a measurement on this repository. A talk that cannot be transcribed is DISPOSITIONED BY TITLE ONLY, and says
 so - an untranscribed talk may not produce an ADOPT.
+
+**RULE (2026-11-16, owner word "I approve your grokbot recommendations") — THREE STANDING RULES THAT NO RAIL CAN
+ENFORCE, taken from the only engineering artifact in the grokbot ecosystem
+(`governance/evidence/GROKBOT_EVALUATION_20261116.md`, census of 1,250 repos, one ADOPT).**
+
+Each of these is a rule because it is an *agent behaviour*, not a repository state: a rail can read a file and cannot
+read the hand that wrote it. They are therefore carried here, where the session reads them, not in a rail.
+
+1. **URGENCY DOES NOT LOWER THE BAR.** An urgent request is answered with the same measurement, or with an explicit
+   statement of WHICH step was skipped and why. A remedy that names a command but not its SIZE is a skipped step
+   wearing the costume of an instruction (the shape that produced BUG-1519: `--record <model>` at the declared 2,048
+   tokens can never enter a role measured at 26,214, so the seat stayed UNCALIBRATED however many times the owner
+   ran it). Corollary, learned here rather than read: *urgency is highest exactly when the owner is waiting on
+   something they cannot verify themselves, which is when a skipped step is least likely to be caught.*
+2. **A MESSAGE IS NOT EVIDENCE.** A fix is announced only with the rc and the reading that shows it — never with the
+   intention that it now works. This repo already has the mechanical half (`rc=2` is loud, never a pass; BUG-457) and
+   the governance half (a claim is a receipt, not a commit message); the rule exists because the *phrasing* leaks
+   first. "Done" is a claim; `rc=0 + the reading` is a fact.
+3. **A CONTROL SURFACE HAS A BUDGET.** Every new rail, role, register or gate must name what it RETIRES, or which
+   declared tier it joins, in the same act that adds it. Growth without retirement is how 156 ladder subjects, 13
+   families, 1,619 decisions and 1,362 bugs became a map nobody holds in one head — each session re-derives a
+   fraction of it, which reads as slow progress and is actually un-held context. This is the third independent
+   argument for **T-447** (tier the ladder into fast/slow with two receipts) and the first from outside the repo.
+
+**AND ONE RE-RANKING, ON OUTSIDE EVIDENCE (not a new rail).** Their antipattern #13 — *"the launch-day path wasn't
+the tested path"* — is a red this repo already carries and has been treating as one of twenty:
+`scripts/check_boundary_rehearsal.py` (53.5 s, rc 1) exists precisely to exercise the WRITE BOUNDARY AT A REAL
+COMMIT. A boundary green in rehearsal and red in production is the failure they spent a launch day on, so that red is
+re-ranked to the **top five** of the set, above every prose red, without adding a control.
+
+**RULE (2026-11-16, owner word "why the fuck is it not codified that long sessions are automatically caffeinated")
+— EVERY ACT THAT OUTLIVES THE IDLE-SLEEP TIMER HOLDS A POWER ASSERTION, AND IT GETS ONE FROM THE ONE READER, NOT
+FROM MEMORY (BUG-1526, D-3313).**
+
+The failure this closes, with its timestamp: a 493 s reviewer draw finished at 02:24 and the sitting was severed at
+02:30 by an idle sleep. `config/rail_registry.yaml#keep_awake` had declared `caffeinate -dimsu -w <pid>` since D-3313
+— so the rule was WRITTEN and the COVERAGE was three readers, none of them the longest act
+(`tools/model_eval_suite.py`: a gate is ~500 s and a re-bench 1,142-1,288 s; `hardware_calibrate --record`: minutes
+per model). A rule that each new long act must REMEMBER to join is a convention.
+
+  * **the mechanism**: `scripts/lib/keep_awake.py#hold()` — one reader of the declared block, bound to this pid so
+    the assertion cannot outlive the act, a LOUD note when the declaration is absent, and a RAISE when the file or
+    the interpreter cannot be read (a silent "none declared" is the C16 shape). Any new act measured in minutes
+    calls it; `run_ladder.py` still carries its own copy over the same block (T-451 consolidates it).
+  * **the boundary**: an assertion is for MEASURING and SCANNING acts, not for a reading act — a `--check` that
+    pins the display awake for a rail scan is the same defect from the other side.
+
+**AND THE COMPANION RULE, learned in the same hour: NEVER A BARE `python3` — THE DECLARED INTERPRETER
+(`config/pipeline_config.yaml#run.python_bin`) OR `just` (BUG-607, BUG-1001/BUG-375).** A fresh shell after a logout
+resolved `python3` to `/usr/bin/python3` (framework 3.12, no pyyaml) and lost homebrew's `just` entirely, so every
+bare invocation in that shell read a DIFFERENT TREE than the one the config declares — MEASURED 2026-11-16: the
+first draft of the new keep-awake reader answered "no declaration" for a registry that declares one, because `yaml`
+was simply absent from the interpreter that ran it. The environment is not a detail of the command; it is part of
+the instrument, and an instrument that changes with the shell produces verdicts about the shell.

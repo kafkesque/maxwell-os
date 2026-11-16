@@ -569,6 +569,8 @@ may_touch:
 - governance/dependency_versions.jsonl   # 2026-11-15: BUG-1513 - the recorded version baseline
 - scripts/repair_source_projections.py   # 2026-11-15: BUG-1517 - the ONE declared remedy for the projection red (R5 deep-tier APPROVE, sha256_16=22e05f0c89c77f9c)
 - governance/source_projection_repairs.jsonl   # 2026-11-15: BUG-1517 - the append-only repair ledger (census + backup path + post-write re-derivation)
+- scripts/lib/keep_awake.py   # 2026-11-16: BUG-1526 - the ONE reader of config/rail_registry.yaml#keep_awake (the harness and the calibration measuring acts were holding NO assertion)
+- scripts/measure_ruler_noise.py   # 2026-11-16: BUG-1520 - the ruler's own noise floor, re-derived from two stored draws; writes nothing, calls no model
 will_not_touch:
 - governance/F11_*
 - governance/ANCHOR_RULER_CONSOLIDATED_*.csv
@@ -3017,5 +3019,32 @@ widening_log:
       orchestration / software factory / decision-making) so that later decisions can be tested against a written
       purpose rather than a remembered one. The amendment adds a section and routes nothing; it is the authoritative
       statement of intent that the standing-instruction preamble asks every answer to stay centred on.'
+  may_touch_untouched: false
+  will_not_touch_untouched: true
+
+- date: '2026-11-16'
+  actor: assistant
+  owner_ack: 'the owner''s standing instruction for this sitting: "why the fuck is it not codified that long sessions
+    are automatically caffeinated ... RESUME" - i.e. the keep-awake rule is to be MADE TRUE rather than restated. This
+    grant is a widening of FORM (two new reader files), not of scope: no path outside the two named patterns becomes
+    committable by it.'
+  addendum: 'BUG-1526 (HIGH, FIXED) - the machine idle-slept through a 493 s measurement of tools/model_eval_suite.py
+    and killed the sitting. The keep-awake declaration ALREADY existed (config/rail_registry.yaml#keep_awake:
+    caffeinate -dimsu -w <pid>, D-3313) but only the whole-set ladder and two hand-rolled pipeline probes read it, so
+    the act that runs LONGEST held nothing. scripts/lib/keep_awake.py is the ONE reader (7/7 controls, including the
+    control that an unimportable yaml RAISES instead of reading as "none declared"), wired into the harness and into
+    hardware_calibrate''s measuring acts. scripts/measure_ruler_noise.py is a pure reader that measures the RULER''S
+    OWN NOISE FLOOR from two stored draws of one weight-set (the canonical id and its D-3209 alias): MEASURED 48/48
+    identical items, band 0 - which is what turns BUG-1520 from "the reviewer got worse, maybe" into a reproducible
+    refusal (governance/evidence/RULER_NOISE_20261116.md).'
+  additions:
+  - pattern: scripts/lib/keep_awake.py
+    why: the ONE reader of the keep-awake declaration. A second reader existed (scripts/run_ladder.py#power_assertion)
+      and two more hand-rolled copies sat in pipeline/, and NONE of them ran for the 8-20 minute acts that actually
+      need the assertion; consolidating the harness onto this file is what makes the rule true rather than declared.
+  - pattern: scripts/measure_ruler_noise.py
+    why: the only instrument that can answer "is this gate reading a regression or a draw?" - it re-derives every
+      gate rate from each draw's own rows with the DECLARED denominator (of_gold_items, BUG-1194) and prints the
+      item-level band. It writes nothing and calls no model.
   may_touch_untouched: false
   will_not_touch_untouched: true

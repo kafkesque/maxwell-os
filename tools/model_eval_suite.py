@@ -114,6 +114,16 @@ from model_output_contract import (  # noqa: E402
 URL = "http://127.0.0.1:11435/v1/chat/completions"
 KEY = "sk-maxwell-local"
 
+# BUG-1526/D-3313 — THE HARNESS HOLDS A POWER ASSERTION WHILE IT MEASURES. MEASURED 2026-11-16: a 493 s
+# reviewing_verdict draw was run in the background and the machine idle-slept through the sitting; the run survived
+# but the SESSION did not, and an interrupted measurement is not a shorter one - the remaining rows resume against a
+# clock, an engine and a worktree that all moved (the D-3273 shape: a verdict with a hole the receipt cannot see).
+# `config/rail_registry.yaml#keep_awake` had declared `caffeinate -dimsu -w <pid>` since D-3313, but only the LADDER
+# and two hand-rolled pipeline probes ever read it — the act that runs LONGEST (a re-bench is 1,142-1,288 s) held
+# nothing. One reader now: scripts/lib/keep_awake.py (imported INSIDE main, because `tools/` is sys.path[0] here and
+# the repo root arrives with eval_grading). An absent declaration prints a NOTE and never a default, and the
+# assertion is bound to THIS pid, so it cannot outlive the run even if the run is killed.
+
 
 
 
@@ -1263,6 +1273,24 @@ def main() -> int:
         # At call time the harness is fully loaded, the order is one-way, and the CLI is unchanged.
         from model_eval_suite_controls import _selftest as _controls
         return _controls()
+
+    #: Held from here to process exit (BUG-1526). Registered AFTER the selftest return so a control run, which
+    #: makes no model calls and takes milliseconds, never pins the display awake for the width of a rail scan.
+    #: The import is LOCAL on purpose: `tools/` is sys.path[0] for this file and the repo root arrives with
+    #: eval_grading, so a module-level `scripts.lib` import would be resolved before ROOT is on the path.
+    import atexit as _atexit  # local: stdlib, needed only on this path
+    # INSERT, never append (BUG-875): MEASURED 2026-11-16 — `python3 tools/model_eval_suite.py` puts `tools/` at
+    # sys.path[0] and the repo root is only APPENDED below, so a regular package called `scripts` installed in
+    # site-packages (skillopt-0.1.0) resolved FIRST and the import died with "No module named 'scripts.lib'" while
+    # the same import worked under `python3 -c` from the repo root. A regular package at sys.path[0] wins on every
+    # interpreter; that is the remedy scripts/__init__.py already documents.
+    sys.path.insert(0, str(ROOT))
+    from scripts.lib.keep_awake import hold as _keep_awake_hold
+    from scripts.lib.keep_awake import release as _keep_awake_release
+
+    _awake_handle, _awake_note = _keep_awake_hold()
+    print(_awake_note, flush=True)
+    _atexit.register(_keep_awake_release, _awake_handle)
 
     models = list(args.models or [])
     if args.models_file:

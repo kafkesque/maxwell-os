@@ -1783,6 +1783,22 @@ def main(argv: list[str] | None = None) -> int:
             "change nothing (C16)."
         )
 
+    # BUG-1526/D-3313 — a MEASURING act holds the machine awake; a reading act does not. `--record` at a 26k-token
+    # prompt is minutes per model and `--bandwidth` probes the memory system for minutes more, and MEASURED
+    # 2026-11-16 the host idle-slept through exactly this kind of run, which is why the receipt ledger had a hole
+    # where a reading should have been. The declaration is read from config/rail_registry.yaml#keep_awake (ONE
+    # home) through scripts/lib/keep_awake.py (ONE reader), and the assertion is bound to this pid so it cannot
+    # outlive the run.
+    if args.record is not None or args.bandwidth:
+        import atexit as _atexit
+
+        from scripts.lib.keep_awake import hold as _awake_hold
+        from scripts.lib.keep_awake import release as _awake_release
+
+        _awake_handle, _awake_note = _awake_hold()
+        print(_awake_note, flush=True)
+        _atexit.register(_awake_release, _awake_handle)
+
     cfg = _cfg()
     hardware = detect(cfg)
     if args.check:

@@ -317,6 +317,18 @@ free_cloud_ladder:
     owner_word: 'I only allow freetier api llm in the c3 its proven to be faster/better than local llms'
     instrument: scripts/check_free_tier_superiority.py
     evidence_states: [PROVEN, UNPROVEN]
+    fixture_classes:                #: ONE HOME for "which class of work does this fixture sit" (BUG-1555).
+                                    #: A CELL NEVER NAMES ITS OWN CLASS: the class is a property of the RULER,
+                                    #: not of the sitting, so two cells on the same fixture cannot disagree about
+                                    #: what they measured, and a fixture nobody has classified licenses NOTHING
+                                    #: (reader fault (xii), fail-closed). Every permitted seat fixture must have
+                                    #: an entry here; the reader refuses a cell whose fixture is missing.
+      substep_plan: planning_decomposition
+                                    #: multi-step decomposition under a step budget
+      summarisation_fidelity: fabrication_control
+                                    #: does the answer invent what the source does not say
+      evidence_decision: rule_application
+                                    #: apply a declared decision rule to candidates, and stop
     witness:
       receipt: governance/model_eval_checkpoint.jsonl   # the ONE receipt; no second ledger for the same reading
       fixtures: tools/eval_seat_fixtures.py             # INVENTED items: the only ones that may leave the box
@@ -381,19 +393,39 @@ free_cloud_ladder:
       #: a capacity. The reader re-derives these numbers from the receipt on every run, so this claim can rot
       #: LOUDLY if a row is deleted or a day is unstamped (D-3438: the cell names its day).
       superiority: PROVEN
-      superiority_cell:
-        model: openai/gpt-oss-20b
-        fixture: substep_plan
-        baseline_model: gpt-oss-20b-MXFP4-Q8
-        day: '2026-11-11'          #: D-3438/BUG-1396: the sitting the reading is taken from. Required, and it can
-                                   #: only NARROW - twelve legacy baseline rows with no date are excluded, not
-                                   #: averaged in with the twelve taken today.
-        #: ⚠️ THIS CELL IS THE LICENCE'S ONLY EVIDENCE SURFACE, AND TWO FURTHER WINNING CELLS NOW EXIST WITHOUT ONE
-        #: (BUG-1555). MEASURED 2026-11-16 on the SAME rung, SAME model, SAME local baseline, all 12/12 against the
-        #: local seat's 10/12: summarisation_fidelity 1.000 @ 1.07 s vs 0.833 @ 10.79 s (10.1x faster AND better);
-        #: evidence_decision 1.000 @ 0.68 s vs 0.833 @ 8.43 s (12.5x). Those rows are on the receipt and READ BY NO
-        #: DECLARATION - which is why the remedy is a per-cell schema and not another comment here. The table is also
-        #: recorded in governance/buglog.md#BUG-1554 so that a reader of this cell does not have to re-sit them.
+      superiority_cells:              #: BUG-1555: THE EVIDENCE SURFACE IS A LIST, ONE CELL PER TASK CLASS.
+                                      #: It was a single `superiority_cell` until 2026-11-17, so the two further
+                                      #: classes this model WON on 2026-11-16 sat on the witness as prose and were
+                                      #: read by nothing. MEASURED, all three through the declared door, all three
+                                      #: on INVENTED fixtures only (C3), each against the SAME local seat with
+                                      #: baseline rows of its own day:
+                                      #:   substep_plan           1.000 @ 0.95 s  vs 0.917 @ 7.15 s    (7.5x)   2026-11-11
+                                      #:   summarisation_fidelity 1.000 @ 1.07 s  vs 0.833 @ 10.79 s   (10.1x)  2026-11-16
+                                      #:   evidence_decision      1.000 @ 0.68 s  vs 0.833 @ 8.43 s    (12.5x)  2026-11-16
+                                      #: WHAT THIS ADMITS: exactly the three classes declared in
+                                      #: `superiority_licence.fixture_classes` - planning_decomposition,
+                                      #: fabrication_control, rule_application - and nothing wider. WHAT IT DOES NOT
+                                      #: DO: it does not relax sovereignty_rule, does not lift max_prompt_tokens,
+                                      #: and does not touch F1/F2. A rung is licensed for WORK, and work has classes.
+        - model: openai/gpt-oss-20b
+          fixture: substep_plan
+          baseline_model: gpt-oss-20b-MXFP4-Q8
+          day: '2026-11-11'        #: D-3438/BUG-1396: the sitting the reading is taken from. Required, and it can
+                                   #: only NARROW - the twelve legacy undated baseline rows are excluded, not
+                                   #: averaged in.
+        #: ⚠️ DECLARED, MEASURED, AND **NOT LISTED** — BUG-1562. This class was WON (1.000 @ 1.07 s vs the seat's
+        #: 0.833 @ 10.79 s, 10.1x) and the cell still CANNOT be declared, because `day` is a coarser key than a
+        #: SITTING: that day holds TWO sittings of the rung on one instrument (fingerprint 609aed9a48100d9e), one
+        #: PARTIAL — 24 rows of which 8 are `na` from the pre-TokenWindow contended run — so the rung prices 16
+        #: gradable items against the baseline's 24. The reader's (v) then refuses the cell, correctly: two
+        #: denominators are two rulers. The claim this note makes is LIMITED and exact: a lawful win exists on that
+        #: day and CANNOT BE PRICED by a day-keyed selector. Fixing it needs a per-SESSION stamp on the witness
+        #: rows (the door does not write one), which is the next act — not a looser denominator here.
+        - model: openai/gpt-oss-20b
+          fixture: evidence_decision
+          baseline_model: gpt-oss-20b-MXFP4-Q8
+          day: '2026-11-16'        #: n=12 vs 12, fingerprint 501d2e6a2290d03a. The legacy undated baseline cell
+                                   #: does NOT join it - a day narrows.
       # QUOTA IS MEASURED, NOT QUOTED (2026-11-01): the live response headers returned
       #   x-ratelimit-limit-requests: 1000, x-ratelimit-limit-tokens: 8000, remaining 997/1000 and 7919/8000
       # and Groq's own rate-limit page declares 30 RPM / 1K RPD / 8K TPM / 200K TPD per model, per ORG.
@@ -513,9 +545,15 @@ free_cloud_ladder:
                                       #: the provider dashboard shows ONLY "40 rpm" — so the credit figure comes from
                                       #: the owner's research and NOT from a page this account can re-open. A budget
                                       #: whose page cannot be re-read is a REPORTED figure, and it is labelled as one.
-        credits_unit: UNKNOWN         #: 1 credit = 1 request? 1k tokens? 1M tokens? UNMEASURED. The probe that
-                                      #: would have resolved it (balance before − balance after ÷ 12) needs the very
-                                      #: balance the dashboard does not show, so the same absence blocks both fields.
+        credits_unit: UNKNOWN         #: 1 credit = 1 request? 1k tokens? 1M tokens? UNMEASURED, and now UNKNOWN BY
+                                      #: CONSTRUCTION rather than pending (BUG-1561, MEASURED 2026-11-17): the two
+                                      #: NVIDIA surfaces this account holds were both read and NEITHER carries a
+                                      #: credit balance — the API-catalog dashboard shows only `40 rpm`, and the
+                                      #: other product is `brev` (GPU RENTAL, `$30.00/hour` spend cap, usage meter
+                                      #: reading `--`, credential prefix `bak-` against this ladder's `nvapi-`).
+                                      #: So the probe that would have resolved the unit (balance before − after ÷
+                                      #: 12) has no instrument on either product, and the manual gate on this
+                                      #: rung is CLOSED rather than open: no further owner reading is owed.
         spend_policy: BOUNDED_IN_THE_ONE_READABLE_UNIT
                                       #: what actually bounds this rung today, in the unit an instrument CAN count:
                                       #: at most ONE sitting of <= 12 requests per day (<= 12 requests against a
@@ -761,6 +799,18 @@ free_cloud_ladder:
                one console step (D-3100 shape: handed over as a numbered procedure, not prose). Its named free
                quota (1M tokens per model, 90 days, one-time) is the LARGEST single free bucket on offer here,
                which is why it is worth the step rather than dismissal."
+    nvidia_brev:
+      reading: "2026-11-17, owner-supplied credential and screenshot: `brev login --api-key bak-...` against
+                org-3MCyxVgvoQMI36uXiQicoXi0E9X. The organization page reads 'Your organization has a resource
+                usage limit of $30.00 per hour', 'Current usage -- per hour', 'Available usage: -- per hour'.
+                The credential prefix is `bak-`; the API-CATALOG credential this ladder uses is `nvapi-` (70
+                chars, carrier ~/.zshrc). TWO PRODUCTS, TWO KEYS, and the page carries NO api-credit balance."
+      verdict: EXCLUDED
+      reason: "it is GPU RENTAL at a $30/hour SPEND CAP, not a free API allowance: the phrase 'resource usage
+               limit' is a ceiling on MONEY, and 'Available usage: --' means the spend meter reports nothing at
+               all. So it is neither free (C1: $0 marginal cost, all generation on local hardware) nor
+               sovereign (C3: compute leaves the box) — and it was never a candidate for a NIM credit reading,
+               which is why that reading stays UNKNOWN (BUG-1561/BUG-1560). Recorded so it is not re-proposed."
     cerebras:
       reading: "its own pricing page: the promotional credit requires ADDING A VALID PAYMENT METHOD"
       verdict: SKIP

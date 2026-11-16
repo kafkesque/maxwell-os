@@ -8,7 +8,7 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1633 decisions (census stamp 5d3e6f67a9409034, 2026-11-16) · 1402 bugs (366 open / 1034 closed / 2 held; highest OPEN = BUG-1555) · 130 open tasks (MUST 42 / SHOULD 82 / WORTH 6; OWNER-moved 1, pipeline-moved 129; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1633 decisions (census stamp 5d3e6f67a9409034, 2026-11-16) · 1404 bugs (366 open / 1036 closed / 2 held; highest OPEN = BUG-1562) · 130 open tasks (MUST 42 / SHOULD 82 / WORTH 6; OWNER-moved 1, pipeline-moved 129; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1633 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 895 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1633, D-2987/BUG-765)
 >
@@ -49015,7 +49015,7 @@ ordered"), and no existing record names D-3536, so the only way in would be to m
 licensing an amendment to a record minted forty minutes earlier. That is ceremony, not governance: the law is stated here,
 enforced in code, and held by the controls, and the next record that names D-3536 may carry it.
 
-## BUG-1555 (MED, OPEN 2026-11-16) — THE LICENCE'S EVIDENCE SURFACE IS ONE CELL WIDE: THREE WINNING CELLS WERE MEASURED TONIGHT AND TWO OF THEM CANNOT BE DECLARED ANYWHERE A MACHINE READS
+## BUG-1555 (MED, FIXED 2026-11-17) — THE LICENCE'S EVIDENCE SURFACE IS ONE CELL WIDE: THREE WINNING CELLS WERE MEASURED TONIGHT AND TWO OF THEM COULD NOT BE DECLARED ANYWHERE A MACHINE READS
 
 **MEASURED 2026-11-16, by the sittings BUG-1554 unblocked.** `config/escalation_policy.yaml#free_cloud_ladder.F0_groq_free`
 carries `superiority: PROVEN` and a SINGLE `superiority_cell`:
@@ -49048,6 +49048,49 @@ than it knows - and the moment it states MORE than it knows (a fourth fixture, u
   Not taken in BUG-1554's act for the reason BUG-1544 named: a second evidence schema invented inside another bug's act is
   a fork, and this one changes the ONE reader every free-tier rail consults. It is its own act with its own diff-scoped R5
   draw, and §(a) is ~40 lines plus controls.
+
+**RESOLVED 2026-11-17.** The surface is a LIST and each cell is judged on its own.
+
+    superiority_licence.fixture_classes:      #: ONE HOME for "which class of work does this fixture sit"
+      substep_plan: planning_decomposition
+      summarisation_fidelity: fabrication_control
+      evidence_decision: rule_application
+    tiers[F0].superiority_cells:              #: one entry per class, each {model, fixture, baseline_model, day}
+    tiers[F0].superiority: PROVEN             #: the CONJUNCTION-DERIVED state: PROVEN iff >= 1 cell resolves
+
+FOUR DESIGN CHOICES, each made against the obvious alternative:
+ 1. THE CLASS COMES FROM THE RULER, NEVER FROM THE CELL. A cell does not name its own class; the fixture does.
+    The alternative (a `task_class:` field per cell) is a SECOND vocabulary that can drift from the fixture it
+    describes, and the first thing it would do is let two cells on one fixture claim two classes. Reader fault
+    (xii) refuses a cell whose fixture has no declared class, so a new fixture that nobody has classified
+    licenses NOTHING rather than licensing something unnamed.
+ 2. THE RETIRED SINGULAR KEY IS A FAULT, NOT A ONE-ITEM LIST. Honouring both shapes forever keeps two homes for
+    one fact and the second one always rots (D-3212's direction). Fault (xiii) names it and refuses it.
+ 3. (iii)-(viii) AND (x) BECAME PER CELL. A LOSING cell now NARROWS the licence instead of voiding it, and a
+    winning class can never widen into a neighbouring one: `licensed for <classes>` is printed from the cells
+    that RESOLVED, so the claim and the evidence are the same list.
+ 4. NO DENOMINATOR WAS LOOSENED. The (v) check is untouched, and it is why the third class is NOT declared (see
+    BUG-1562 below): the fix must never make a claim admissible, only make it countable.
+
+WHY IT MATTERED AT ALL: a rung is licensed for WORK, and work has classes. With one cell, F0's licence read as
+"this model may carry substep planning" while the SAME model on the SAME day had won rule-application 12.5x
+faster and fabrication-control 10.1x faster - measurable, recorded, and unreadable by any declaration.
+
+CONTROLS 22 -> 27, five new and two-sided:
+  * TWO winning cells license TWO classes on one rung (the behaviour that did not exist before);
+  * a LOSING cell is refused WHILE the winning cell licenses its own class and no wider (both directions in one
+    control: a fault is present AND the licensed set is exactly one class);
+  * a PROVEN rung whose every cell fails to resolve is a claim with no subject;
+  * (xii) a fixture with NO declared class licenses nothing (fail-closed);
+  * (xiii) the RETIRED singular key is refused, never silently promoted.
+
+AND THE WIDENING IMMEDIATELY FOUND A SECOND-LAYER DEFECT (BUG-1562): with one cell the reader never had to
+choose between sittings, and the day-keyed selector that D-3438 added was never exercised on a day holding
+TWO of them. It is now, and it refuses - correctly.
+
+THE HONEST COST OF THIS ACT, stated because a later reader will ask why only two classes are licensed: the
+summarisation_fidelity cell was WON and is NOT declared, because its day pools a partial sitting. `may_only_narrow`
+points one way, so the licence is two classes wide rather than three-or-a-loosened-ruler.
 
 ## BUG-1556 (HIGH, FIXED 2026-11-16) — F1's `quota.tpm` ATTRIBUTED A CEILING **WE CHOSE** TO THE PROVIDER (`quota_source: PROVIDER_PUBLISHED_OWNER_READ`), AND THAT CEILING REFUSES EVERY REQUEST LARGER THAN ITSELF — INCLUDING THE ONLY KIND OF REQUEST THE RUNG EXISTS FOR
 
@@ -49226,3 +49269,82 @@ corrected to `PROVIDER_PUBLISHED_RPM_OWNER_READ__CREDITS_OWNER_REPORTED`. Record
 mistakes it for a guard: `quota_source` has NO machine consumer in this tree (grep 2026-11-17: prose only).
 
 **CODIFIED as D-3537: A BUDGET NO INSTRUMENT CAN READ IS NOT A BUDGET — bound the spend in a unit you can count.**
+
+## BUG-1561 (MED, FIXED 2026-11-17) — "NVIDIA CREDITS" IS THREE PRODUCTS AND WE ASKED ONE OF THEM FOR ANOTHER'S BALANCE, SO A MANUAL GATE THAT COULD NEVER CLOSE WAS HELD OPEN FOR TWO DAYS
+
+**TRIGGER (owner word): "I only have those info fron nvidia nim plus taatched screenshot: `brev login --api-key
+bak-...` --org-id org-3MCyxVgvoQMI36uXiQicoXi0E9X ... can you do anything with those?"** plus the organization page:
+`Your organization has a resource usage limit of $30.00 per hour` / `Current usage -- per hour` / `Available usage:
+-- per hour`.
+
+**THE DEFECT IS A MISIDENTIFIED SUBJECT, and it is the same class as BUG-1560 one grain up.** The ladder's NVIDIA
+rung reads `NVIDIA_API_KEY` from `~/.zshrc` — MEASURED: prefix `nvapi`, 70 chars. The credential the owner supplied
+is prefix `bak-`, 34 chars, and the command that consumes it is `brev login`. THREE surfaces, three credentials, and
+three different quantities:
+
+    SURFACE                     CREDENTIAL     WHAT ITS PAGE ACTUALLY SAYS                        UNIT
+    API catalog (integrate...)  nvapi-...      "40 rpm" and nothing else                          REQUESTS/min
+    Brev (GPU rental)           bak-...        "resource usage limit of $30.00 per hour"          DOLLARS/hour
+                                               "Current usage --" / "Available usage --"          REPORTING NOTHING
+    (the credit balance)        none           no page on either product carries one              UNKNOWN
+
+So the owner was asked to read an API-credit balance on a product that has no such figure, and the answer to "is
+the credit unit readable?" is now measured rather than pending: **no NVIDIA surface this account holds exposes an
+API-credit balance.** The gate is CLOSED, not deferred.
+
+**BRIEF'S `$30/hour` IS NOT A FREE ALLOWANCE.** "Resource usage limit" is a ceiling on MONEY, and Brev is GPU
+rental: using it would violate C1 ($0 marginal cost, all generation on local hardware) and C3 (compute leaves the
+box). It is therefore recorded in `free_cloud_ladder.excluded_measured.nvidia_brev` with verdict EXCLUDED and its
+reading, so that "we have $30/hour on NVIDIA" cannot be re-proposed as capacity. Also note the meter reads `--`:
+by D-3536, an instrument that reports nothing is not reporting zero.
+
+**REMEDY.** `credits_unit` is documented as UNKNOWN **BY CONSTRUCTION** (both NVIDIA surfaces read, neither carries
+a balance) rather than "pending an owner reading"; the manual gate is retired, so the standing `spend_policy:
+BOUNDED_IN_THE_ONE_READABLE_UNIT` is PERMANENT on this rung rather than temporary. No credential was written
+anywhere in the tree: the `bak-` key was never needed for a reading and was not used for one.
+
+**SECURITY, stated because it is the part that costs money if missed:** the `bak-` credential arrived in a chat
+transcript, and a Brev org key can launch BILLABLE GPU instances. It should be REVOKED in the console. This entry
+records the reading, not the secret.
+
+## BUG-1562 (MED, OPEN 2026-11-17) — A DAY IS COARSER THAN A SITTING: ONE DAY HOLDS A PARTIAL RUN AND A COMPLETE ONE, SO A WON CELL PRICES 16 GRADABLE ITEMS AGAINST THE BASELINE'S 24 AND THE LICENCE REFUSES A CLAIM THAT IS TRUE
+
+**FOUND BY BUG-1555's OWN FIX, within the same act.** Widening the licence's evidence surface from one cell to a
+list forced the reader to resolve a SECOND cell for the first time — and it refused it:
+
+    (v) F0_groq_free superiority_cells[1]: the rung was measured on 16 item(s) and the baseline on 24 - two
+        different rulers, so neither number prices the other
+
+**THE MEASUREMENT, exact:**
+
+    governance/model_eval_checkpoint.jsonl, suite=summarisation_fidelity, measured_utc starts 2026-11-16:
+      gpt-oss-20b-MXFP4-Q8 (baseline)  24 rows   all gradable      ifp 609aed9a48100d9e
+      openai/gpt-oss-20b  (rung)       24 rows   16 gradable, 8 `na`+`err`   ifp 609aed9a48100d9e
+    -> 16 vs 24. The 8 missing are the pre-TokenWindow CONTENDED run (BUG-1554), which recorded its throttled items
+       as `na` - correctly, since a 429 is not a wrong answer - and then a COMPLETE 12/12 sitting followed the fix.
+
+`cell_rows()` removes `na`/`err` rows (right: an unmeasured item is not a wrong one), so the two sides of the
+comparison are 16 and 24. The cell is TRUE — 1.000 @ 1.07 s against the seat's 0.833 @ 10.79 s — and it cannot be
+DECLARED.
+
+**WHY THIS IS A NEW CLASS AND NOT BUG-1396 AGAIN.** BUG-1396 was `day` MISSING, so two sittings pooled, 24 against
+12, and the remedy was to name a day. That remedy is in force and it worked: the day NARROWS correctly here. The
+defect is that a day is the WRONG GRAIN — it identifies a calendar date, not a run — so a second selector is needed
+one level below it. The lesson generalises and is the same one BUG-1555 taught at the class grain: **a selector must
+be as fine as the thing it selects.**
+
+**REMEDY (not taken in this act; each option priced).**
+ (a) SHIP A PER-SESSION STAMP. `run_free_tier_superiority.py` stamps every row with a `session` (it already has one
+     in the journal, BUG-1554's `paced_wait_s` write is adjacent), the cell names `session: <id>` and `cell_rows()`
+     filters on it. Cost: ~20 lines in the door, ~10 in the reader, one config key, controls both ways (a wrong
+     session resolves to nothing; the right one resolves to exactly its own sitting). THIS IS THE ONE TO TAKE.
+ (b) A ROWS-EXPECTED ASSERTION (`n: 12`) that refuses a pool of the wrong size. Cheaper, but it is a DENOMINATOR
+     assertion rather than a SELECTOR: it would refuse the 24-row baseline too, and the fix must never make a claim
+     admissible, only make it countable.
+ (c) A `day` + `attempt` pair. Two homes for the same distinction as (a), and `attempt` drifts the moment a run is
+     resumed.
+ (d) LOOSEN (v) TO A RATIO. Refused outright: a tolerance on a denominator is a tolerance on the ruler.
+
+**STANDING UNTIL FIXED:** the summarisation_fidelity win stays UNDECLARED. That is the licence working: a true claim
+that cannot be priced is refused, and the refusal costs nothing but a class of work left unlicensed. Recorded in the
+config at the exact place the cell would have gone, so the reading is not lost with the decision.

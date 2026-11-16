@@ -35,6 +35,19 @@ FAULT CLASSES (each one is a claim that does not resolve, which is the D-3034 er
   (x)   a cell naming a model that is not in the tier's own `models` list  -> a route that is not declared
   (xi)  an id listed in `models` AND under `catalogue_only.*` of ONE tier  -> one file, two opposite claims
         (BUG-1559: a tier that records an id as too slow and still lets a sitting point at it)
+  (xii) a cell whose fixture carries no declared `fixture_classes` entry    -> a ruler that measures no work
+        (BUG-1555: the licence is over CLASSES, so a cell that names no class licenses nothing — fail-closed)
+  (xiii) the RETIRED singular `superiority_cell`, or a `superiority_cells` that is not a list
+        (BUG-1555: the surface is a LIST; a reader that honours both shapes keeps two homes for one fact)
+
+FAULTS (iii)-(viii) AND (x) ARE NOW PER CELL, NOT PER TIER (BUG-1555). The evidence surface is
+`superiority_cells: [...]`, one entry per task class, and each entry is judged on its own: a rung is
+PROVEN for exactly the classes its RESOLVING cells name and for nothing else, so a LOSING cell narrows
+the licence instead of voiding it, and a winning class can never widen into another one. The task class
+is read from the RULER (`superiority_licence.fixture_classes`), never from the cell, so two cells on the
+same fixture cannot disagree about what they measured. MEASURED 2026-11-17: widening the surface from one
+cell to a list immediately EXPOSED a second-layer defect that a one-cell surface could not see — a day is
+coarser than a sitting (BUG-1562), refused by (v) rather than priced.
 
 WHY THE CELL MUST NAME A `day` (D-3438, BUG-1396, MEASURED 2026-11-11). `must_beat.faster` says the median
 per-item wall time must be lower on the SAME HOST, the SAME DAY, and until this week no witness row could
@@ -280,6 +293,121 @@ def declaration_conflicts(tier: dict[str, Any]) -> list[str]:
     return faults
 
 
+def cell_list(tier: dict[str, Any], tid: str, faults: list[str]) -> list[dict[str, Any]]:
+    """Return a tier's declared licence cells as a LIST, refusing the retired singular form (BUG-1555).
+
+    WHY. The licence's evidence surface used to be exactly ONE cell (`superiority_cell`), so when the
+    same rung won two further classes on 2026-11-16 — summarisation_fidelity 1.000 @ 1.07 s and
+    evidence_decision 1.000 @ 0.68 s, both against the same local seat — the rows sat on the witness and
+    NO DECLARATION read them. A rung is licensed for WORK, and work has classes: the surface is now
+    `superiority_cells: [...]`, one entry per class, and the tier's licence is what its RESOLVING cells
+    admit (never more, never fewer).
+
+    THE RETIRED KEY IS A FAULT AND NOT A ONE-ITEM LIST. A reader that honours both shapes would keep two
+    homes for one fact, and the second home always rots (D-3212's direction). So the old shape is named
+    and refused instead of silently promoted.
+
+    Args:
+        tier: one tier mapping from the ladder.
+        tid: the tier id, for the fault text.
+        faults: the running fault list, appended to in place.
+
+    Returns:
+        The cells that can be read; empty when the tier declares none or when the shape is refused.
+    """
+    if tier.get("superiority_cell") is not None:
+        faults.append("(xiii) " + tid + ": carries the RETIRED `superiority_cell` (singular) - the licence "
+                      "has been a LIST (`superiority_cells`) since BUG-1555, and a reader that honours both "
+                      "shapes keeps two homes for one fact; migrate the entry rather than renaming the key "
+                      "backwards")
+        return []
+    declared = tier.get("superiority_cells")
+    if declared is None:
+        return []
+    if not isinstance(declared, list):
+        faults.append("(xiii) " + tid + ": `superiority_cells` is not a list - an unreadable evidence "
+                      "surface is an empty one, and an empty one licenses nothing")
+        return []
+    cells: list[dict[str, Any]] = []
+    for index, cell in enumerate(declared):
+        if not isinstance(cell, dict):
+            faults.append("(xiii) " + tid + ": superiority_cells[" + str(index) + "] is not a mapping - "
+                          "a cell that cannot be read is not a cell")
+            continue
+        cells.append(cell)
+    return cells
+
+
+def judge_cell(tid: str, tier: dict[str, Any], cell: dict[str, Any], rows: list[dict[str, Any]],
+               classes: dict[str, Any], index: int) -> tuple[list[str], dict[str, Any] | None]:
+    """Judge ONE declared cell: does its claim resolve, and does it win?
+
+    Fault classes (iii)-(viii) and (x), now at the grain of one cell instead of one tier, plus (xii): a
+    cell whose fixture has no declared TASK CLASS licenses nothing, because the licence is over classes.
+
+    Args:
+        tid: the tier id, for the fault text.
+        tier: the tier mapping (read only for its own `models` list).
+        cell: one entry of `superiority_cells`.
+        rows: the witness receipt's rows.
+        classes: the licence's `fixture_classes` map — the ONE home of "which class does this fixture sit".
+        index: the cell's position, so a fault names WHICH cell.
+
+    Returns:
+        (faults, reading) — reading is None unless the cell resolved and its numbers are in hand.
+    """
+    where = tid + " superiority_cells[" + str(index) + "]"
+    missing = [key for key in ("model", "fixture", "baseline_model", "day") if not cell.get(key)]
+    if missing:
+        return (["(iii) " + where + " names no " + ", ".join(missing)
+                 + " - a claim with no subject cannot be checked (D-3438: `day` is required because "
+                   "`same day` is a licence condition, not a footnote)"], None)
+    model, fixture, baseline = str(cell["model"]), str(cell["fixture"]), str(cell["baseline_model"])
+    day = str(cell["day"])
+    faults: list[str] = []
+    if fixture not in classes:
+        faults.append("(xii) " + where + ": fixture " + fixture + " has NO declared task class in the "
+                      "licence's `fixture_classes` - the licence is over CLASSES, so a cell that names no "
+                      "class licenses no work (a fixture without a class is a ruler that measures nothing)")
+    if model not in [str(m) for m in (tier.get("models") or [])]:
+        faults.append("(x) " + where + ": measures " + model + ", which is not in this tier's own models "
+                      "list - a route that is not declared")
+    mine = cell_rows(rows, fixture, model, day)
+    theirs = cell_rows(rows, fixture, baseline, day)
+    if not mine:
+        return (faults + ["(iv) " + where + ": the witness carries NO row for " + model + " on " + fixture
+                          + " - a claim that does not resolve (D-3034)"], None)
+    if not theirs:
+        return (faults + ["(iv) " + where + ": the baseline " + baseline + " has NO row on " + fixture
+                          + ", so there is nothing to have beaten"], None)
+    n_mine, n_theirs = len(mine), len(theirs)
+    if n_mine != n_theirs:
+        return (faults + ["(v) " + where + ": the rung was measured on " + str(n_mine) + " item(s) and the "
+                          "baseline on " + str(n_theirs) + " - two different rulers, so neither number "
+                          "prices the other"], None)
+    fps = {str(row.get("ifp")) for row in mine} | {str(row.get("ifp")) for row in theirs}
+    if len(fps) != 1:
+        return (faults + ["(vi) " + where + ": the two cells carry DIFFERENT instrument fingerprints "
+                          + str(sorted(fps)) + " - they did not sit the same task"], None)
+    score_mine, score_theirs = score(mine), score(theirs)
+    secs_mine, secs_theirs = median_secs(mine), median_secs(theirs)
+    reading = {"score_rung": score_mine, "score_base": score_theirs, "secs_rung": secs_mine,
+               "secs_base": secs_theirs, "n": n_mine, "ifp": fps.pop(), "fixture": fixture, "day": day}
+    if score_mine is None or score_theirs is None:
+        return (faults + ["(iv) " + where + ": a claimed cell carries no gradable row"], None)
+    if score_mine < score_theirs:
+        faults.append("(vii) " + where + ": the cell reads " + str(round(score_mine, 4))
+                      + " against the baseline's " + str(round(score_theirs, 4))
+                      + " - contradicted by its own reading")
+    if secs_mine is None or secs_theirs is None:
+        faults.append("(viii) " + where + ": one of the cells carries no wall time, so `faster` is "
+                      "unmeasured")
+    elif secs_mine >= secs_theirs:
+        faults.append("(viii) " + where + ": the cell's median " + str(secs_mine) + " s is not under the "
+                      "baseline's " + str(secs_theirs) + " s - a tie is not superiority")
+    return faults, reading
+
+
 def judge(ladder: dict[str, Any], rows: list[dict[str, Any]]) -> tuple[list[str], list[dict[str, Any]]]:
     """Return (faults, table) for every free tier against its own superiority claim.
 
@@ -295,6 +423,7 @@ def judge(ladder: dict[str, Any], rows: list[dict[str, Any]]) -> tuple[list[str]
     """
     block = ladder.get(LICENCE_KEY) or {}
     states = [str(s) for s in (block.get("evidence_states") or [])]
+    classes = block.get("fixture_classes") or {}
     faults: list[str] = []
     table: list[dict[str, Any]] = []
     tiers = free_tiers(ladder)
@@ -321,75 +450,39 @@ def judge(ladder: dict[str, Any], rows: list[dict[str, Any]]) -> tuple[list[str]
                           + str(states) + " - an undeclared state is not a state")
             table.append(entry)
             continue
-        cell = tier.get("superiority_cell")
+        cells = cell_list(tier, tid, faults)
         if state != "PROVEN":
-            if cell:
-                faults.append("(ix) " + tid + ": declares " + state + " AND names a superiority_cell - "
-                              "an inert declaration reads as done while claiming nothing (D-3212 shape)")
+            if cells:
+                faults.append("(ix) " + tid + ": declares " + state + " AND names " + str(len(cells))
+                              + " superiority cell(s) - an inert declaration reads as done while "
+                              "claiming nothing (D-3212 shape)")
             entry["detail"] = "no cell claims this rung; its work is REFUSED"
             table.append(entry)
             continue
-        if not isinstance(cell, dict):
-            faults.append("(iii) " + tid + ": PROVEN with no superiority_cell - a claim with no subject")
+        if not cells:
+            faults.append("(iii) " + tid + ": PROVEN with no superiority cell - a claim with no subject")
             table.append(entry)
             continue
-        missing = [k for k in ("model", "fixture", "baseline_model", "day") if not cell.get(k)]
-        if missing:
-            faults.append("(iii) " + tid + ": superiority_cell names no " + ", ".join(missing)
-                          + " - a claim with no subject cannot be checked (D-3438: `day` is required because "
-                          "`same day` is a licence condition, not a footnote)")
-            table.append(entry)
-            continue
-        model, fixture, baseline = (str(cell["model"]), str(cell["fixture"]), str(cell["baseline_model"]))
-        day = str(cell["day"])
-        declared_models = [str(m) for m in (tier.get("models") or [])]
-        if model not in declared_models:
-            faults.append("(x) " + tid + ": the cell measures " + model + ", which is not in this tier's "
-                          "own models list - a route that is not declared")
-        mine = cell_rows(rows, fixture, model, day)
-        theirs = cell_rows(rows, fixture, baseline, day)
-        entry["detail"] = model + " vs " + baseline + " on " + fixture + " (" + day + ")"
-        if not mine:
-            faults.append("(iv) " + tid + ": PROVEN, but the witness carries NO row for " + model
-                          + " on " + fixture + " - a claim that does not resolve (D-3034)")
-            table.append(entry)
-            continue
-        if not theirs:
-            faults.append("(iv) " + tid + ": the baseline " + baseline + " has NO row on " + fixture
-                          + ", so there is nothing to have beaten")
-            table.append(entry)
-            continue
-        n_mine, n_theirs = len(mine), len(theirs)
-        if n_mine != n_theirs:
-            faults.append("(v) " + tid + ": the rung was measured on " + str(n_mine) + " item(s) and the "
-                          "baseline on " + str(n_theirs) + " - two different rulers, so neither number "
-                          "prices the other")
-            table.append(entry)
-            continue
-        fps = {str(r.get("ifp")) for r in mine} | {str(r.get("ifp")) for r in theirs}
-        if len(fps) != 1:
-            faults.append("(vi) " + tid + ": the two cells carry DIFFERENT instrument fingerprints "
-                          + str(sorted(fps)) + " - they did not sit the same task")
-            table.append(entry)
-            continue
-        s_mine, s_theirs = score(mine), score(theirs)
-        t_mine, t_theirs = median_secs(mine), median_secs(theirs)
-        entry["reading"] = {"score_rung": s_mine, "score_base": s_theirs,
-                            "secs_rung": t_mine, "secs_base": t_theirs, "n": n_mine, "ifp": fps.pop()}
-        if s_mine is None or s_theirs is None:
-            faults.append("(iv) " + tid + ": a claimed cell carries no gradable row")
-            table.append(entry)
-            continue
-        if s_mine < s_theirs:
-            faults.append("(vii) " + tid + ": PROVEN, but the cell reads " + str(round(s_mine, 4))
-                          + " against the baseline's " + str(round(s_theirs, 4))
-                          + " - contradicted by its own reading")
-        if t_mine is None or t_theirs is None:
-            faults.append("(viii) " + tid + ": PROVEN faster, but one of the cells carries no wall time, "
-                          "so `faster` is unmeasured")
-        elif t_mine >= t_theirs:
-            faults.append("(viii) " + tid + ": PROVEN faster, but the cell's median " + str(t_mine)
-                          + " s is not under the baseline's " + str(t_theirs) + " s - a tie is not superiority")
+        licensed: list[str] = []
+        readings: list[dict[str, Any]] = []
+        clean = 0
+        for index, cell in enumerate(cells):
+            cell_faults, reading = judge_cell(tid, tier, cell, rows, classes, index)
+            faults.extend(cell_faults)
+            if cell_faults:
+                continue
+            clean += 1
+            task_class = str(classes[str(cell["fixture"])])
+            if task_class not in licensed:
+                licensed.append(task_class)
+            readings.append(reading)
+        entry["detail"] = ", ".join(str(cell.get("fixture")) + " (" + str(cell.get("day")) + ")"
+                                    for cell in cells)
+        entry["licensed"] = sorted(licensed)
+        entry["reading"] = readings[0] if readings else None
+        if not clean:
+            faults.append("(iii) " + tid + ": PROVEN, but NOT ONE of its " + str(len(cells))
+                          + " declared cell(s) resolves - a verdict whose whole evidence surface is empty")
         table.append(entry)
     return faults, table
 
@@ -407,6 +500,8 @@ def report(table: list[dict[str, Any]]) -> None:
             suffix = (" | score " + str(reading["score_rung"]) + " vs " + str(reading["score_base"])
                       + " | median " + str(reading["secs_rung"]) + "s vs " + str(reading["secs_base"])
                       + "s | n=" + str(reading["n"]) + " ifp=" + str(reading["ifp"]))
+        if row.get("licensed"):
+            suffix += " | licensed for " + ", ".join(row["licensed"])
         print("  " + str(row["id"]).ljust(20) + str(row["state"]).ljust(10) + str(row.get("detail") or "")
               + suffix)
 
@@ -500,69 +595,76 @@ def selftest() -> int:
             print("  ok    " + name)
 
     states = ["PROVEN", "UNPROVEN"]
+    #: BUG-1555: the class of a cell comes from the RULER, never from the cell. Every invented licence below
+    #: therefore declares the invented fixture's class; a control that wants the UNCLASSIFIED ruler passes an
+    #: empty mapping, which is how fault class (xii) is exercised both ways.
+    classes = {"invented_suite": "invented_class"}
+
     base = _rows("local-y", [True] * 8, [4.0] * 8)
     win = _rows("cloud-x", [True] * 8, [0.5] * 8)
-    ladder = {LICENCE_KEY: {"evidence_states": states}, "tiers": [
+    ladder = {LICENCE_KEY: {"evidence_states": states, "fixture_classes": dict(classes)}, "tiers": [
         _tier(superiority="PROVEN",
-              superiority_cell={"model": "cloud-x", "fixture": "invented_suite", "baseline_model": "local-y", "day": "2026-11-11"})]}
+              superiority_cells=[{"model": "cloud-x", "fixture": "invented_suite",
+                                   "baseline_model": "local-y", "day": "2026-11-11"}])]}
 
     faults, table = judge(ladder, base + win)
     check("a PROVEN rung that is not worse and is quicker is GREEN", not faults, faults)
     check("its row is printed rather than silently passed", table and table[0]["state"] == "PROVEN", table)
 
-    faults, _ = judge({LICENCE_KEY: {"evidence_states": states},
+    faults, _ = judge({LICENCE_KEY: {"evidence_states": states, "fixture_classes": dict(classes)},
                        "tiers": [_tier(superiority="UNPROVEN",
-                                       superiority_cell={"model": "cloud-x", "fixture": "invented_suite",
-                                                         "baseline_model": "local-y", "day": "2026-11-11"})]}, base + win)
+                                       superiority_cells=[{"model": "cloud-x", "fixture": "invented_suite",
+                                                            "baseline_model": "local-y",
+                                                            "day": "2026-11-11"}])]}, base + win)
     check("(ix) UNPROVEN that names a cell is an INERT declaration",
           any(f.startswith("(ix)") for f in faults), faults)
     check("an UNPROVEN rung that claims nothing is GREEN, not a fault",
-          not judge({LICENCE_KEY: {"evidence_states": states}, "tiers": [_tier()]}, base)[0])
+          not judge({LICENCE_KEY: {"evidence_states": states, "fixture_classes": dict(classes)}, "tiers": [_tier()]}, base)[0])
 
-    faults, _ = judge({LICENCE_KEY: {"evidence_states": states},
+    faults, _ = judge({LICENCE_KEY: {"evidence_states": states, "fixture_classes": dict(classes)},
                        "tiers": [{"id": "F0_free", "cost_usd_per_m": 0.0}]}, base + win)
     check("(i) a free tier with no `superiority` field is a fault",
           any(f.startswith("(i)") for f in faults), faults)
 
-    faults, _ = judge({LICENCE_KEY: {"evidence_states": states},
+    faults, _ = judge({LICENCE_KEY: {"evidence_states": states, "fixture_classes": dict(classes)},
                        "tiers": [_tier(superiority="PROBABLY")]}, base + win)
     check("(ii) an undeclared state is not a state", any(f.startswith("(ii)") for f in faults), faults)
 
-    faults, _ = judge({LICENCE_KEY: {"evidence_states": states}, "tiers": [_tier(superiority="PROVEN")]},
+    faults, _ = judge({LICENCE_KEY: {"evidence_states": states, "fixture_classes": dict(classes)}, "tiers": [_tier(superiority="PROVEN")]},
                       base + win)
     check("(iii) PROVEN with no cell is a claim with no subject",
           any(f.startswith("(iii)") for f in faults), faults)
 
     cell = {"model": "cloud-x", "fixture": "invented_suite", "baseline_model": "local-y",
             "day": "2026-11-11"}
-    faults, _ = judge({LICENCE_KEY: {"evidence_states": states},
-                       "tiers": [_tier(superiority="PROVEN", superiority_cell=cell)]}, base)
+    faults, _ = judge({LICENCE_KEY: {"evidence_states": states, "fixture_classes": dict(classes)},
+                       "tiers": [_tier(superiority="PROVEN", superiority_cells=[cell])]}, base)
     check("(iv) PROVEN whose model has no row does not resolve", any(f.startswith("(iv)") for f in faults),
           faults)
 
     lose = _rows("cloud-x", [True, True, True, True, True, False, False, False], [0.5] * 8)
-    faults, _ = judge({LICENCE_KEY: {"evidence_states": states},
-                       "tiers": [_tier(superiority="PROVEN", superiority_cell=cell)]}, base + lose)
+    faults, _ = judge({LICENCE_KEY: {"evidence_states": states, "fixture_classes": dict(classes)},
+                       "tiers": [_tier(superiority="PROVEN", superiority_cells=[cell])]}, base + lose)
     check("(vii) a lower score contradicts the claim", any(f.startswith("(vii)") for f in faults), faults)
 
     tie = _rows("cloud-x", [True] * 8, [4.0] * 8)
-    faults, _ = judge({LICENCE_KEY: {"evidence_states": states},
-                       "tiers": [_tier(superiority="PROVEN", superiority_cell=cell)]}, base + tie)
+    faults, _ = judge({LICENCE_KEY: {"evidence_states": states, "fixture_classes": dict(classes)},
+                       "tiers": [_tier(superiority="PROVEN", superiority_cells=[cell])]}, base + tie)
     check("(viii) a tie on speed is NOT superiority", any(f.startswith("(viii)") for f in faults), faults)
 
     short = _rows("cloud-x", [True] * 7, [0.5] * 7)
-    faults, _ = judge({LICENCE_KEY: {"evidence_states": states},
-                       "tiers": [_tier(superiority="PROVEN", superiority_cell=cell)]}, base + short)
+    faults, _ = judge({LICENCE_KEY: {"evidence_states": states, "fixture_classes": dict(classes)},
+                       "tiers": [_tier(superiority="PROVEN", superiority_cells=[cell])]}, base + short)
     check("(v) two denominators are two rulers", any(f.startswith("(v)") for f in faults), faults)
 
     other = _rows("cloud-x", [True] * 8, [0.5] * 8, ifp="zzz999")
-    faults, _ = judge({LICENCE_KEY: {"evidence_states": states},
-                       "tiers": [_tier(superiority="PROVEN", superiority_cell=cell)]}, base + other)
+    faults, _ = judge({LICENCE_KEY: {"evidence_states": states, "fixture_classes": dict(classes)},
+                       "tiers": [_tier(superiority="PROVEN", superiority_cells=[cell])]}, base + other)
     check("(vi) a different instrument fingerprint did not sit the same task",
           any(f.startswith("(vi)") for f in faults), faults)
 
-    undeclared = _tier(superiority="PROVEN", superiority_cell=dict(cell, model="cloud-z"))
-    faults, _ = judge({LICENCE_KEY: {"evidence_states": states}, "tiers": [undeclared]},
+    undeclared = _tier(superiority="PROVEN", superiority_cells=[dict(cell, model="cloud-z")])
+    faults, _ = judge({LICENCE_KEY: {"evidence_states": states, "fixture_classes": dict(classes)}, "tiers": [undeclared]},
                       base + _rows("cloud-z", [True] * 8, [0.5] * 8))
     check("(x) a cell measuring a model the tier does not declare is a route that is not declared",
           any(f.startswith("(x)") for f in faults), faults)
@@ -570,43 +672,89 @@ def selftest() -> int:
     # ── BUG-1559: one file may not make two opposite claims about the same id ────────────────────────────────
     conflicted = _tier(models=["cloud-x", "cloud-y"],
                        catalogue_only={"too_slow_for_a_rung": ["cloud-y"]})
-    faults, _ = judge({LICENCE_KEY: {"evidence_states": states}, "tiers": [conflicted]}, base + win)
+    faults, _ = judge({LICENCE_KEY: {"evidence_states": states, "fixture_classes": dict(classes)}, "tiers": [conflicted]}, base + win)
     check("(xi) an id declared BOTH sat-able and unusable is a fault",
           any(f.startswith("(xi)") and "cloud-y" in f for f in faults), faults)
 
     disjoint = _tier(models=["cloud-x"], catalogue_only={"too_slow_for_a_rung": ["cloud-y"]})
-    faults, _ = judge({LICENCE_KEY: {"evidence_states": states}, "tiers": [disjoint]}, base + win)
+    faults, _ = judge({LICENCE_KEY: {"evidence_states": states, "fixture_classes": dict(classes)},
+                       "tiers": [disjoint]}, base + win)
     check("(xi) two lists that do NOT touch are green (the inversion)",
           not any(f.startswith("(xi)") for f in faults), faults)
+
+    # ── BUG-1555: the evidence surface is a LIST, and the class comes from the RULER ───────────────────────
+    other_base = [dict(row, suite="other_suite") for row in _rows("local-y", [True] * 8, [4.0] * 8)]
+    other_win = [dict(row, suite="other_suite") for row in _rows("cloud-x", [True] * 8, [0.5] * 8)]
+    other_lose = [dict(row, suite="other_suite") for row in _rows("cloud-x", [False] * 8, [0.5] * 8)]
+    two_classes = {"invented_suite": "invented_class", "other_suite": "other_class"}
+    both = _tier(models=["cloud-x"], superiority="PROVEN", superiority_cells=[
+        {"model": "cloud-x", "fixture": "invented_suite", "baseline_model": "local-y", "day": "2026-11-11"},
+        {"model": "cloud-x", "fixture": "other_suite", "baseline_model": "local-y", "day": "2026-11-11"}])
+    faults, table = judge({LICENCE_KEY: {"evidence_states": states, "fixture_classes": dict(two_classes)},
+                           "tiers": [both]}, base + win + other_base + other_win)
+    check("(BUG-1555) TWO winning cells license TWO classes on one rung",
+          not faults and table[0]["licensed"] == ["invented_class", "other_class"], (faults, table))
+
+    mixed_cells = _tier(models=["cloud-x"], superiority="PROVEN", superiority_cells=[
+        {"model": "cloud-x", "fixture": "invented_suite", "baseline_model": "local-y", "day": "2026-11-11"},
+        {"model": "cloud-x", "fixture": "other_suite", "baseline_model": "local-y", "day": "2026-11-11"}])
+    faults, table = judge({LICENCE_KEY: {"evidence_states": states, "fixture_classes": dict(two_classes)},
+                           "tiers": [mixed_cells]}, base + win + other_base + other_lose)
+    check("a LOSING cell is refused while the winning cell licenses its own class and no wider",
+          any(f.startswith("(vii)") for f in faults) and table[0]["licensed"] == ["invented_class"],
+          (faults, table[0]["licensed"]))
+
+    no_cells = _tier(models=["cloud-x"], superiority="PROVEN",
+                     superiority_cells=[{"model": "cloud-y", "fixture": "ghost_suite",
+                                         "baseline_model": "local-y", "day": "2026-11-11"}])
+    faults, _ = judge({LICENCE_KEY: {"evidence_states": states, "fixture_classes": dict(classes)},
+                       "tiers": [no_cells]}, base + win)
+    check("a PROVEN rung whose every cell fails to resolve is a claim with no subject",
+          any(f.startswith("(iii)") and "NOT ONE" in f for f in faults), faults)
+
+    unclassified = _tier(models=["cloud-x"], superiority="PROVEN", superiority_cells=[
+        {"model": "cloud-x", "fixture": "invented_suite", "baseline_model": "local-y", "day": "2026-11-11"}])
+    faults, _ = judge({LICENCE_KEY: {"evidence_states": states, "fixture_classes": {}},
+                       "tiers": [unclassified]}, base + win)
+    check("(xii) a fixture with NO declared class licenses nothing (fail-closed)",
+          any(f.startswith("(xii)") for f in faults), faults)
+
+    retired = _tier(models=["cloud-x"], superiority="PROVEN",
+                    superiority_cell={"model": "cloud-x", "fixture": "invented_suite",
+                                      "baseline_model": "local-y", "day": "2026-11-11"})
+    faults, _ = judge({LICENCE_KEY: {"evidence_states": states, "fixture_classes": dict(classes)},
+                       "tiers": [retired]}, base + win)
+    check("(xiii) the RETIRED singular `superiority_cell` is refused, never silently promoted",
+          any(f.startswith("(xiii)") and "RETIRED" in f for f in faults), faults)
 
     # ── D-3438 / BUG-1396: the cell must NAME its sitting, and a day may only NARROW ───────────────────────
     undated = dict(cell)
     undated.pop("day")
-    faults, _ = judge({LICENCE_KEY: {"evidence_states": states},
-                       "tiers": [_tier(superiority="PROVEN", superiority_cell=undated)]}, base + win)
+    faults, _ = judge({LICENCE_KEY: {"evidence_states": states, "fixture_classes": dict(classes)},
+                       "tiers": [_tier(superiority="PROVEN", superiority_cells=[undated])]}, base + win)
     check("(iii) a PROVEN cell that names no day is a claim with no subject",
           any(f.startswith("(iii)") and "day" in f for f in faults), faults)
 
     # the same baseline sat TWICE, on two days - exactly the shape the first live sitting produced
     two_days = _rows("local-y", [True] * 8, [4.0] * 8) + _rows("local-y", [True] * 8, [9.0] * 8, day="2026-11-10")
-    faults, table = judge({LICENCE_KEY: {"evidence_states": states},
-                           "tiers": [_tier(superiority="PROVEN", superiority_cell=cell)]}, two_days + win)
+    faults, table = judge({LICENCE_KEY: {"evidence_states": states, "fixture_classes": dict(classes)},
+                           "tiers": [_tier(superiority="PROVEN", superiority_cells=[cell])]}, two_days + win)
     reading = (table[0] or {}).get("reading")
     check("a day NARROWS a witness that holds two sittings, so 16 baseline rows price as 8", not faults, faults)
     check("and the reading is taken from the NAMED day alone (median 4.0 s, not a pool of 4.0 and 9.0)",
           bool(reading) and reading.get("secs_base") == 4.0 and reading.get("n") == 8, reading)
 
     legacy = _rows("local-y", [True] * 8, [4.0] * 8, day=None)
-    faults, _ = judge({LICENCE_KEY: {"evidence_states": states},
-                       "tiers": [_tier(superiority="PROVEN", superiority_cell=cell)]}, legacy + win)
+    faults, _ = judge({LICENCE_KEY: {"evidence_states": states, "fixture_classes": dict(classes)},
+                       "tiers": [_tier(superiority="PROVEN", superiority_cells=[cell])]}, legacy + win)
     check("a LEGACY row whose date is unrecorded never matches a named day",
           any(f.startswith("(iv)") and "NO row" in f for f in faults), faults)
 
-    faults, _ = judge({LICENCE_KEY: {"evidence_states": states}, "tiers": []}, base + win)
+    faults, _ = judge({LICENCE_KEY: {"evidence_states": states, "fixture_classes": dict(classes)}, "tiers": []}, base + win)
     check("(0) a ladder with no free tier is a green about nothing", any(f.startswith("(0)") for f in faults),
           faults)
     paid_and_free = {"tiers": [{"id": "F3_paid", "cost_usd_per_m": 0.66}, _tier()]}
-    mixed_faults, mixed_table = judge({LICENCE_KEY: {"evidence_states": states}, **paid_and_free}, base)
+    mixed_faults, mixed_table = judge({LICENCE_KEY: {"evidence_states": states, "fixture_classes": dict(classes)}, **paid_and_free}, base)
     check("a PAID tier is not a subject of this licence",
           [r["id"] for r in mixed_table] == ["F0_free"], [r["id"] for r in mixed_table])
     check("its presence alone is not a fault", not mixed_faults, mixed_faults)

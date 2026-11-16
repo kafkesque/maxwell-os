@@ -1,0 +1,102 @@
+# config/gov_close.yaml - THE GOVERNED ACT SEQUENCE, DECLARED.
+#
+# WHY THIS FILE EXISTS (T-465). Closing one act on this repo is a FIXED sequence of six commands, and until now that
+# sequence lived in exactly one place: the habit of whoever was driving. MEASURED 2026-11-16 over this session's own
+# acts: the sequence cost ~6 serial invocations out of ~15-25 per act, i.e. 25-30% of every act's tool calls, and the
+# ORDER was the only thing protecting several invariants - `gov_sync` must run AFTER `bug_status` (it re-derives the
+# bug faces from the re-derived register), `git add -A` must run AFTER `gov_sync` (or the rewritten faces are not
+# staged and the commit publishes stale registers), `backup_guardian` must run BEFORE the add. A habit cannot be
+# reviewed, cannot be diffed, and cannot refuse; a declaration can be all three.
+#
+# WHAT THIS IS NOT. It is a SEQUENCER, not an abstraction. It runs each declared command with the caller's own
+# environment, streams every step's FULL stdout and stderr unmodified, and REFUSES at the first non-zero exit code,
+# naming the step. It summarizes nothing, it retries nothing, and it never writes a commit message: `{message}` is a
+# path the caller supplies. A wrapper that paraphrased its steps would be the mutest thing in a tree that prices
+# muted critique.
+#
+# PLACEHOLDERS: `{python}` is resolved from config/pipeline_config.yaml#run.python_bin (the ONE home of the
+# interpreter, the same cell the R5 gate prints as its layer arbiter) - never from PATH, and never restated here.
+# `{message}` is the commit-message path the caller passes. Both are declared in `placeholders` below and the runner
+# refuses an unresolved placeholder rather than running a command with a literal `{message}` in it.
+schema_version: '1'
+task: T-465
+placeholders:
+  '{python}': config/pipeline_config.yaml#run.python_bin
+  '{message}': the --message argument, required when the sequence reaches the commit step
+
+#: EVERY STEP IS FATAL ON A NON-ZERO EXIT. That is not a default, it is the point: a sequence whose middle steps may
+#: fail silently is six commands that happen to be typed together. `on_red` is declared per step anyway so that a
+#: future step which is allowed to be red must SAY SO here, in a diff, rather than by being quietly ignored.
+steps:
+  - id: bug_status
+    run: ['{python}', 'scripts/bug_status.py']
+    on_red: stop
+    why: >-
+      Re-derives the bug faces (status json, md, buglog census) from governance/buglog.md. It must run FIRST and it
+      must run here rather than being assumed: every downstream face - gov_sync's count, the handoff's open list, the
+      task register's bug links - is a re-derivation of what this step writes. MEASURED 2026-11-16: a bug log entry
+      appended without this step leaves the next gov_sync reconciling a stale count, and the register reports a
+      DIVERGENT face instead of the bug.
+  - id: gov_sync
+    run: ['{python}', 'scripts/gov_sync.py', '--apply']
+    on_red: stop
+    why: >-
+      Makes the four governance faces equal their re-derivation from the registers (decisions / bugs / open tasks:
+      DECISION-LOG.md, MASTER-TASK-REGISTER.md, the two status faces, session_seed). This is the step that keeps the
+      human-readable documents and the machine registers from disagreeing, and it must run AFTER bug_status because
+      it READS what that step writes.
+  - id: backup
+    run: ['bash', 'pipeline/backup_guardian.sh']
+    on_red: stop
+    why: >-
+      C13: a backup after batch writes, taken BEFORE the index changes, so the snapshot is of the state the act
+      produced rather than of the state the commit published. Running it after `git add` would still back up the same
+      bytes but would no longer be able to distinguish "this act wrote it" from "this act committed it".
+  - id: stage
+    run: ['git', 'add', '-A']
+    on_red: stop
+    why: >-
+      Stages the WORKTREE the act produced - including the four faces gov_sync just rewrote. It must follow gov_sync
+      for that reason alone: staging first and syncing second is how a commit publishes last act's registers while
+      this act's are on disk, which is the desync the registry-receipt rail then refuses for a different reason.
+  - id: preflight
+    run: ['{python}', 'scripts/preflight_commit.py']
+    on_red: stop
+    why: >-
+      The nine declared commit-boundary rails over the STAGED set (the population is the register's, never a delta).
+      It is fatal by construction and it is the only step that can refuse a commit for a REVIEW reason (an oversized
+      file, a missing APPROVE, a contested digest) rather than a data reason - which is why it may never be skipped,
+      and why this sequencer exists at all: the refusals are the expensive part and they must arrive in one reading.
+  - id: commit
+    run: ['git', 'commit', '-F', '{message}']
+    on_red: stop
+    why: >-
+      The commit itself, with a message the caller WROTE. This runner never composes a message and never amends one:
+      a generated summary of an act is the one artifact in this repository that no rail reads and every human trusts,
+      so it is the one thing the sequencer may not produce.
+
+#: `--no-commit` stops after the named step and reports `stopped_after`, so a human can inspect the staged set with
+#: every rail green and no commit made. Declared here (not as a flag default) so the stop point is a decision.
+inspection_stop: preflight
+
+#: THE ONE READ-BACK (D-3532/T-465, and it exists because the R5 seat REJECTED the first draw of scripts/gov_close.py
+#: for exactly this). An R5 concern is answered by CHANGING THE BYTES, never by a sixth draw (BUG-1199/D-3352).
+#: WHY ONLY ONE. Five of the six steps are THEMSELVES verifiers: `bug_status` prints the counts it derived,
+#: `gov_sync` prints "4 face(s) equal their re-derivation", `backup_guardian` prints "integrity ok", `preflight` prints
+#: "9/9 declared commit-boundary rail(s) green", and the sequencer streams every one of those readings unmodified - so
+#: re-verifying them here would be a second, weaker copy of a check that already spoke (C12: one home per decision).
+#: `git commit` is the exception and it is the ONLY irreversible step: its exit code says "a commit was made", never
+#: "the commit I asked for is the commit that exists" - a hook may rewrite the message, or the commit may land under a
+#: different subject than the file supplied. So the last step gets a declared post-condition, and the runner compares
+#: the READ-BACK's stdout to the message's own first non-empty line. This is not a summary of the act; it is the act
+#: looking at its own result once, at the only moment where being wrong is expensive.
+verify:
+  - id: commit_landed
+    after: commit
+    run: ['git', 'log', '-1', '--format=%s']
+    expect: first_line_of_message
+    why: >-
+      The commit that exists must carry the subject the caller wrote. A mismatch means the world disagrees with the
+      command that was just reported green, and a sequencer that said DONE over that would be the same class of
+      defect as a rail that prints a verdict its exit code contradicts.
+

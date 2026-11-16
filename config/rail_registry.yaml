@@ -562,6 +562,16 @@ guards:
   #: loaded twice and all 82 controls certified the COPY (ids 4312454048 / 4319282176), so the two paths are not
   #: interchangeable and the second one is worth a ladder step.
   scripts/check_r5_verdicts_controls.py: fatal
+  #: T-465 (2026-11-16): THE GOVERNED ACT SEQUENCE. Until this rail the six commands that close an act were a HABIT
+  #: - ~6 invocations, 25-30% of every act's tool calls, with the ORDER carrying invariants nothing declared
+  #: (gov_sync after bug_status, git add after gov_sync, backup before the add). Both faces fatal: the controls assert
+  #: the CALL LOG (a red step must leave the sequence with exactly that many entries - a sequencer that continues
+  #: after a refusal is the one failure this rail exists to prevent), and --dry-run resolves every declared step
+  #: against the live config without running anything, so a step whose command no longer resolves goes red on the
+  #: LADDER rather than at the end of an act. It is a ladder rail and can never be a commit-boundary one: its last
+  #: step IS the commit.
+  scripts/gov_close.py --selftest: fatal
+  scripts/gov_close.py --dry-run: fatal
   #: T-459/D-3529: THE RECORD-AND-PROVENANCE SHAPES. Its subject is the class of defect the seated reviewer is
   #: MEASURED blind to (BUG-1537), read by `ast` instead of asked of a 20B model whose attention is the wrong
   #: instrument for it. fatal in both faces: a shape that drops a row without saying so, a count read from a
@@ -607,6 +617,11 @@ families:
     #: reading names the writer, and 137 modules still create a 0600 temp themselves.
     - scripts/check_file_modes.py
     - scripts/install_git_hooks.sh
+    #: T-465 (2026-11-16): THE GOVERNED ACT SEQUENCE belongs to F1 for its plainest reason - its subject is THE
+    #: COMMIT AND EVERYTHING THAT MUST PRECEDE IT, and it insists on the order those things happen in. F1 is where a
+    #: reader looks when asking "what has to be true before this lands", which is exactly this rail's question. It is
+    #: NOT F13 (the rail SUITE): F13 owns the ladder's shape, this owns the act's.
+    - scripts/gov_close.py
     - scripts/resolve_dropbox_conflicts.py
   #: F2 DECLARATION RESOLUTION & ONE HOME - every declared value resolves, has ONE home, and a reader.
   #: check_declared_routes.py belongs HERE and not to F3: its subject is a DECLARED VALUE (a route string in

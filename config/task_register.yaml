@@ -6743,3 +6743,40 @@ tasks:
     and tools/model_eval_suite_controls.py:38, MEASURED with -X importtime. NOT done in T-463''s act on purpose: tools/model_eval_suite.py is 110,344 bytes and DECLARED diff-scope by BUG-1543 (cause: cap),
     so a change to it is judged by its diff and is a separate review draw - and a repair that rides inside an unrelated act is how a review class gets changed by accident, which is exactly what BUG-1543
     was about.'
+- id: T-465
+  priority: MUST
+  state: done
+  mover: pipeline
+  source: T-463 / BUG-1543 / D-3532
+  title: THE SIX COMMANDS THAT CLOSE AN ACT WERE A HABIT, NOT A DECLARATION - SEQUENCE THEM FROM CONFIG SO THE ORDER THAT PROTECTS THREE INVARIANTS IS REVIEWABLE, AND READ BACK THE ONE IRREVERSIBLE STEP
+  why: 'MEASURED 2026-11-16 over this session''s own acts: closing one act costs ~6 serial invocations out of ~15-25 per act - 25-30% of every act''s tool calls - and the ORDER is what protects three invariants
+    nothing declares: gov_sync must run AFTER bug_status (it re-derives the bug faces from what that step wrote), git add -A must run AFTER gov_sync (or the rewritten faces are not staged and the commit
+    publishes LAST act''s registers), and backup_guardian must run BEFORE the add (so the snapshot is of what the act produced, not of what it published). A habit cannot be reviewed, cannot be diffed and
+    cannot refuse. The fix is not a bigger script: it is a DECLARATION of the sequence (config/gov_close.yaml - order, argv, on_red and the stop point as cells) plus a sequencer that streams every step''s
+    output UNMODIFIED and refuses at the first non-zero exit. It is a sequencer, not an abstraction: it summarizes nothing, retries nothing, and never composes a commit message, because a generated summary
+    of an act is the one artifact in this repository that no rail reads and every human trusts.'
+  gate: python3 scripts/gov_close.py --selftest holds its controls and python3 scripts/gov_close.py --dry-run resolves every declared step against the live config without running anything, and BOTH are
+    ladder rails; the suite asserts the CALL LOG and not only the return code (a red third step must leave exactly three entries), because a sequencer that keeps going after a refusal is the single failure
+    this rail exists to prevent. The commit landed is verified by the declared read-back (config#verify), not only by git's exit code.
+  evidence: 'MEASURED 2026-11-16. THE REAL END-TO-END REFUSAL, run before the file had an APPROVE and therefore a live red at step five: `python3 scripts/gov_close.py --message <probe>` ran bug_status,
+    gov_sync --apply, backup and `git add -A`, then printed `REFUSED at step preflight (rc=1) - the sequence stops HERE; nothing after it ran` and exited 1 - nothing was committed, and the failing line
+    was the rail''s own (`scripts/gov_close.py  no APPROVE ... @sha256_16=0c247921dd383bb2`). That is the refusal path proved with the REAL subprocess runner, not only with the fake one. THE R5 SEAT REJECTED
+    THE FIRST DRAW, and it was right in the narrow place that matters: "@sha256_16=0c247921dd383bb2 - it only checks the exit status of each subprocess ... The code lacks any read-back or consistency check
+    after the commands run." The remedy for a REJECT is CHANGED BYTES, never a sixth draw (BUG-1199/D-3352), so the file grew the one read-back it actually needs: a DECLARED post-condition (config#verify)
+    on `git commit` - the only irreversible step, and the only one whose exit code says "a commit was made" without saying "the commit I asked for is the commit that exists". `git log -1 --format=%s` must
+    equal the message file''s first NON-EMPTY line (non-empty because git strips leading blank lines, so a literal line 1 would fail a correct commit). Fresh draw on the new bytes: APPROVE @7c285a7319ca5099
+    at 22,349 B. WHY ONLY ONE read-back, stated so it is not read as an omission: the other five steps ARE verifiers - bug_status prints the counts it derived, gov_sync prints "4 face(s) equal their re-derivation",
+    backup_guardian prints "integrity ok", preflight prints "9/9 declared commit-boundary rail(s) green" - and the sequencer streams every one of those readings unmodified, so re-checking them here would
+    be a second, weaker copy of a check that already spoke (C12: one home per decision). CONTROLS 11/11, each able to fail (two of them DID fail during construction and were fixed, not silenced): all-green
+    runs every step; a red third step leaves exactly THREE log entries and names it; a red first step returns at once with its own rc preserved (2, not mapped to 1); stop_after runs nothing past the point;
+    argv passes through unmodified in declared order; `on_red: warn` fails closed; an unresolved placeholder fails closed; a green commit whose read-back AGREES is accepted AND the read-back is proved to
+    have run (5 calls, last one `git log`); a commit whose read-back DISAGREES is refused and the read-back is named; an unsupported `expect` fails closed; a verify naming a step that does not exist fails
+    closed. The read-back controls use a message file whose FIRST LINE IS BLANK, so a comparison against line 1 instead of the first non-empty line fails a commit that is correct. WIRED: justfile control
+    + --dry-run lines; config/rail_registry.yaml guards both faces FATAL and family F1 (its subject is THE COMMIT and what must precede it - where a reader looks when asking "what has to be true before
+    this lands"); 163 ladder subjects, partition and census green; check_rail_registry exit 0 after catching the new module as "a rail NOTHING RUNS" before it could sit uninvoked. NO DECISION WAS MINTED,
+    deliberately: a decision must name the bug it fixes and BUG-1543 already has an in-force owner (D-3532), so a new record would have had to claim a bug it does not own - the rule lives in config/gov_close.yaml,
+    which is the artifact it governs.'
+  closed: '2026-11-16'
+  closure_evidence: 'MEASURED 2026-11-16: controls 11/11 (each able to fail; two did during construction and were fixed); --dry-run resolves all six steps with {python} read from pipeline_config#run.python_bin;
+    the REAL runner refused at preflight with the rail''s own line while the file had no APPROVE, exiting 1 with nothing committed; the R5 seat''s REJECT @0c247921dd383bb2 was answered by CHANGING BYTES
+    (a declared read-back on the one irreversible step, config#verify) and a fresh draw APPROVED @7c285a7319ca5099 at 22,349 B; check_rail_registry exit 0 and 163 ladder subjects.'

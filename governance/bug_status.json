@@ -2,8 +2,8 @@
   "schema_version": "1.2",
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
-  "total_ids": 1389,
-  "open_n": 364,
+  "total_ids": 1390,
+  "open_n": 365,
   "closed_n": 1023,
   "held_n": 2,
   "c15_threshold": 5,
@@ -3832,6 +3832,16 @@
         "governance/AGENT_RULES.md",
         "scripts/hardware_calibrate.py",
         "scripts/run_ladder.py"
+      ]
+    },
+    {
+      "id": "BUG-1548",
+      "title": "(LOW, OPEN 2026-11-16) \u2014 TWO SUPPRESSIONS SUPPRESS NOTHING: A `# noqa` WITH TRAILING PROSE IS REJECTED BY RUFF, SO THE FINDING IT WAS",
+      "events": 1,
+      "artifacts": [
+        "pipeline/subagent_fanout.py",
+        "scripts/apply_dedup_marks.py",
+        "scripts/lint_gate.py"
       ]
     }
   ],

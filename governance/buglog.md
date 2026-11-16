@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1628 decisions (census stamp e85a1706e04c930c, 2026-11-16) · 1389 bugs (364 open / 1023 closed / 2 held; highest OPEN = BUG-1531) · 130 open tasks (MUST 42 / SHOULD 82 / WORTH 6; OWNER-moved 1, pipeline-moved 129; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1628 decisions (census stamp e85a1706e04c930c, 2026-11-16) · 1390 bugs (365 open / 1023 closed / 2 held; highest OPEN = BUG-1548) · 130 open tasks (MUST 42 / SHOULD 82 / WORTH 6; OWNER-moved 1, pipeline-moved 129; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1628 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 890 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1628, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 364 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 102 · 🟨 MED 195 · 🟩 LOW 52 · UNLABELLED 0 (BUG-757) of 364 open.
+> Open BUGS by severity (population = the census's 365 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 102 · 🟨 MED 195 · 🟩 LOW 53 · UNLABELLED 0 (BUG-757) of 365 open.
 >
 > **OWNER LANE (1) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -48511,3 +48511,44 @@ not an editorial cell. T-447 is already MUST, so there is no rung to raise and n
 short of - it needs the INSTRUMENT BUILT. No new
 rail was built here: inventing a parallel reader beside a declared-missing one is how a fix becomes a fork
 (BUG-1544's rule), and the honest move is to cite the owed instrument with an instance that proves its value.
+## BUG-1548 (LOW, OPEN 2026-11-16) — TWO SUPPRESSIONS SUPPRESS NOTHING: A `# noqa` WITH TRAILING PROSE IS REJECTED BY RUFF, SO THE FINDING IT WAS WRITTEN TO HIDE HAS BEEN LIVE AND UNREAD THE WHOLE TIME
+
+**MEASURED 2026-11-16, four ways in one reading.**
+    $ python3 -m ruff check --select E402 scripts/apply_dedup_marks.py pipeline/subagent_fanout.py
+    warning: Invalid `# noqa` directive on scripts/apply_dedup_marks.py:34: expected code to consist of
+             uppercase letters followed by digits only (e.g. `F401`)
+    warning: Invalid `# noqa` directive on pipeline/subagent_fanout.py:67: (same)
+    pipeline/subagent_fanout.py:67:1: E402 Module level import not at top of file
+    scripts/apply_dedup_marks.py:34:1: E402 Module level import not at top of file
+Both lines read `# noqa: E402  <prose>` (`D274h: single status rule`, `C6: the ONE atomic writer`). Ruff parses the
+code list strictly, so the trailing prose makes the DIRECTIVE invalid and the whole suppression inert - and the two
+findings it was written to suppress are both live, on the same lines, today. A comment that looks like a guard, is
+reviewed as a guard, and guards nothing.
+
+**WHY NOTHING SAW IT, and this is the general finding rather than the instance.** The certified lint ceiling
+(`scripts/lint_gate.py`, `--select F`) covers ONE rule family. Everything outside F - E402 here, but equally UP031,
+UP035, B905, I001, E741 in this tree - has no ceiling, no census and no reader, so it can neither shrink nor grow
+visibly. The R5 gate's `lint` LAYER does run and prints a finding, but it is a NON-FATAL layer and it prints the
+FIRST one. So an inert suppression's consequence lands in precisely the class the tree does not measure. And the
+tool SAID SO, on stderr, in a `warning:` line, on every run since the directives were typed - the third instance
+this session of a defect whose detector already fires and whose output nobody reads (BUG-1547 is the same shape
+through an exit code instead of stderr).
+
+**THE REMEDY, sized honestly, three options and only one of them is mine to take today.**
+  (a) THE INSTANCE: delete the prose after the two `# noqa: E402` directives so they suppress again, or delete the
+      directives and the two findings with them. Two lines, zero risk, and it does NOT stop the next one.
+  (b) THE CLASS, cheap: a rail that runs the declared linters over the tree and REFUSES when stderr carries
+      "Invalid `# noqa` directive". No invented grammar - the detector is the tool's own message - and it covers
+      every inert suppression in every file at once. This is the option that actually answers "stop generating dead
+      declarations", because a suppression is a DECLARATION and this is the only rail that reads it.
+  (c) THE CLASS, broad: widen `lint_gate` beyond the F family with a declared, shrink-only ceiling per family. This
+      is the same insight as (b) applied to findings instead of suppressions, it subsumes T-456's framing, and it
+      is genuinely larger: it requires choosing rule families deliberately rather than importing ruff's defaults.
+NOT taken in the act that found them: the act was BUG-1547's repair, and a new rail is a different review class
+(BUG-1543's rule). (b) is the recommended next step and is filed as the next critical step rather than guessed at.
+
+**WHY THIS IS LOW SEVERITY AND NOT ZERO.** The finding it hides (E402) is a style/layout rule with no runtime
+consequence, and the two imports at those lines are deliberate (they are `pipeline.serving_gate.derive_status` and
+`pipeline.io_guard.safe_write`, both imported after a `sys.path` bootstrap, which is exactly why E402 fires). The
+severity is not the finding's; it is the DEMONSTRATION - a suppression can rot to nothing and every rail will keep
+reporting the tree as guarded.

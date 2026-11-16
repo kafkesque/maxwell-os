@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1626 decisions (census stamp 5081ede07fec6c7d, 2026-11-16) · 1381 bugs (365 open / 1014 closed / 2 held; highest OPEN = BUG-1537) · 132 open tasks (MUST 43 / SHOULD 83 / WORTH 6; OWNER-moved 1, pipeline-moved 131; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1626 decisions (census stamp 5081ede07fec6c7d, 2026-11-16) · 1382 bugs (366 open / 1014 closed / 2 held; highest OPEN = BUG-1540) · 132 open tasks (MUST 43 / SHOULD 83 / WORTH 6; OWNER-moved 1, pipeline-moved 131; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1626 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 888 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1626, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 365 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 103 · 🟨 MED 195 · 🟩 LOW 52 · UNLABELLED 0 (BUG-757) of 365 open.
+> Open BUGS by severity (population = the census's 366 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 103 · 🟨 MED 196 · 🟩 LOW 52 · UNLABELLED 0 (BUG-757) of 366 open.
 >
 > **OWNER LANE (1) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -48078,3 +48078,16 @@ Four arms, all run:
   (d) a config whose key does not resolve (host renamed in a scratch copy, then restored; `git diff` on config/engine.yaml is empty) → refused with `KeyError: 'host'` printed, rc 1.
 
 What is NOT fixed and is named rather than left implicit: the interpreter is still `python3` by default (now overridable via `MAXWELL_PYTHON` and always NAMED on failure). Whether this repository should pin one interpreter for every shell rail is a wider declaration than this bug — the rails' python and the engine's own `oracle_python` are two different interpreters on purpose, so the declaration belongs with them, not here.
+
+
+## BUG-1540 (MED, OPEN 2026-11-16) — A CRASH-SAFE WRITE INHERITS THE TEMP FILE'S MODE, SO A REWRITE OF AN EXECUTABLE ARTIFACT SILENTLY DROPS ITS EXECUTABLE BIT — AND GIT TRACKS ONLY THAT ONE BIT, SO NO RAIL CAN SEE THE REST
+
+**Found by:** my own commit `0fd25798`, in its own diff line: `mode change 100755 => 100644 pipeline/omlx_engine_guard.sh`. I had rewritten the boot guard with `tempfile.NamedTemporaryFile -> os.replace` to satisfy C6 — and the temp file's mode came with it.
+
+**The defect, and it is the tree's mandated write path, not my ad-hoc one.** `tempfile.mkstemp` creates the file **0600**; `scripts/lib/write_guard.py` says so in its own docstring ("mkstemp CREATES the file (empty mode 0600)") and then `os.replace`s it onto the destination **without ever reading the destination's mode**. So every governed write NARROWS its artifact to owner-only and nothing records it. MEASURED 2026-11-16 on the tree: `governance/buglog.md`, `DECISION-LOG.md` and `config/decisions.yaml` all read **-rw-------** while git says **100644**, because they are the artifacts `gov_sync` and the registers write; the `.py` and `justfile` files beside them still read **-rw-r--r--** because git checked them out. On an executable the same inheritance is not cosmetic: it DENIES the bit, and `pipeline/omlx_engine_guard.sh` is launched by launchd — the registry already carries the identical lesson for the pre-commit hook ("a mode-644 hook is IGNORED — git LANDS the commit, runs none of the rails").
+
+**Why no rail saw it, and this is the reusable half.** git records ONE permission bit. A rewrite of a 644 file to 600 is therefore invisible to `git status`, `git diff`, the commit boundary and every rail that reads staged bytes — and the mutation journal records the write as clean, which it is. The bit is only visible when it is the EXECUTABLE one, i.e. exactly when the consequence is worst. So the class is: **a governed write silently changes the artifact's mode, and the instrument that would notice is the one git does not carry.**
+
+**The repair, named rather than half-done.** In `scripts/lib/write_guard.py#(the mkstemp helper and the row writer)`: read the destination's mode before the replace and `os.chmod(tmp, stat.S_IMODE(...))` it onto the temp file; for a NEW artifact apply the declared default (0644 masked by umask) rather than 0600. It is one writer and one place, which is the entire argument for C21 here — but it changes the ONE path every governed artifact is written through, so it gets its own controls (a replace preserves mode; a new file does not become owner-only; an executable stays executable) and its own draw, not a footnote in a fix for something else.
+
+**What is already done:** the executable bit is restored on `pipeline/omlx_engine_guard.sh` (the artifact the defect was found on), and the class is recorded here so the next `os.replace` in this tree is written by someone who knows the mode travels with the temp file.

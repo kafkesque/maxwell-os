@@ -2,8 +2,8 @@
   "schema_version": "1.2",
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
-  "total_ids": 1381,
-  "open_n": 365,
+  "total_ids": 1382,
+  "open_n": 366,
   "closed_n": 1014,
   "held_n": 2,
   "c15_threshold": 5,
@@ -3845,6 +3845,18 @@
         "tools/bench_preflight.py",
         "tools/model_eval_suite.py",
         "tools/r5_reviewer_fixture.py"
+      ]
+    },
+    {
+      "id": "BUG-1540",
+      "title": "(MED, OPEN 2026-11-16) \u2014 A CRASH-SAFE WRITE INHERITS THE TEMP FILE'S MODE, SO A REWRITE OF AN EXECUTABLE ARTIFACT SILENTLY DROPS ITS",
+      "events": 1,
+      "artifacts": [
+        "DECISION-LOG.md",
+        "config/decisions.yaml",
+        "governance/buglog.md",
+        "pipeline/omlx_engine_guard.sh",
+        "scripts/lib/write_guard.py"
       ]
     }
   ],

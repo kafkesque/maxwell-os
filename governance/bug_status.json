@@ -2,9 +2,9 @@
   "schema_version": "1.2",
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
-  "total_ids": 1362,
-  "open_n": 359,
-  "closed_n": 1001,
+  "total_ids": 1368,
+  "open_n": 364,
+  "closed_n": 1002,
   "held_n": 2,
   "c15_threshold": 5,
   "c15_must_append_to_handoffs": true,
@@ -3778,8 +3778,60 @@
       "artifacts": [
         "config/model_roles.yaml",
         "config/r5_review_gate.yaml",
+        "governance/evidence/RULER_NOISE_20261116.md",
         "governance/r5_review_gate_bench.jsonl",
+        "scripts/measure_ruler_noise.py",
         "tools/model_eval_suite.py"
+      ]
+    },
+    {
+      "id": "BUG-1521",
+      "title": "(HIGH, OPEN 2026-11-16) \u2014 THE DECLARED REMEDY FOR THE REVIEW SEAT NAMES FIVE CANDIDATES AND THE OUTPUT CONTRACT REFUSES THREE OF THEM",
+      "events": 1,
+      "artifacts": [
+        "config/model_roles.yaml",
+        "config/pipeline_config.yaml",
+        "tools/model_eval_suite.py"
+      ]
+    },
+    {
+      "id": "BUG-1522",
+      "title": "(MED, OPEN 2026-11-16) \u2014 ONE STORE, TWO DECLARATION HOMES: the embeddings store IS declared (696 MB, 162,240 rows) and the rail still",
+      "events": 1,
+      "artifacts": [
+        "config/embedding_store.yaml",
+        "config/store_authority.yaml",
+        "scripts/check_store_authority.py"
+      ]
+    },
+    {
+      "id": "BUG-1523",
+      "title": "(MED, OPEN 2026-11-16) \u2014 DOING THE MANDATED THING REDDENS A RAIL: every C13 backup lands in a directory the store register's pre-image",
+      "events": 1,
+      "artifacts": [
+        "config/store_authority.yaml",
+        "governance/source_projection_repairs.jsonl",
+        "pipeline/backup_guardian.sh"
+      ]
+    },
+    {
+      "id": "BUG-1524",
+      "title": "(HIGH, OPEN 2026-11-16) \u2014 THE SEAT'S REMEDY CANNOT SAY \"THE GATE WAS MEASURED AND IT FAILED\", SO IT KEEPS PRESCRIBING THE ONE ACT THAT",
+      "events": 1,
+      "artifacts": [
+        "governance/r5_review_gate_bench.jsonl",
+        "scripts/hardware_calibrate.py",
+        "scripts/lib/calib_reading.py",
+        "tools/model_eval_suite.py"
+      ]
+    },
+    {
+      "id": "BUG-1525",
+      "title": "(MED, OPEN 2026-11-16) \u2014 THE `false_insufficient` CEILING IS STALE AGAINST ITS OWN DENOMINATOR: it was derived on 12 APPROVE-gold items and",
+      "events": 1,
+      "artifacts": [
+        "config/r5_review_gate.yaml",
+        "scripts/check_r5_verdicts.py"
       ]
     }
   ],
@@ -4784,7 +4836,8 @@
     "BUG-1515",
     "BUG-1517",
     "BUG-1518",
-    "BUG-1519"
+    "BUG-1519",
+    "BUG-1526"
   ],
   "held": [
     {

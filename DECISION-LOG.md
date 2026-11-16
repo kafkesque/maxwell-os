@@ -13,11 +13,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1619 decisions (census stamp 481ed0169abf8f9d, 2026-11-15) · 1362 bugs (359 open / 1001 closed / 2 held; highest OPEN = BUG-1520) · 126 open tasks (MUST 42 / SHOULD 78 / WORTH 6; OWNER-moved 1, pipeline-moved 125; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1619 decisions (census stamp 481ed0169abf8f9d, 2026-11-15) · 1368 bugs (364 open / 1002 closed / 2 held; highest OPEN = BUG-1525) · 126 open tasks (MUST 42 / SHOULD 78 / WORTH 6; OWNER-moved 1, pipeline-moved 125; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1619 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 882 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 25 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1619, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 359 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 16 · 🟧 HIGH 100 · 🟨 MED 193 · 🟩 LOW 50 · UNLABELLED 0 (BUG-757) of 359 open.
+> Open BUGS by severity (population = the census's 364 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 16 · 🟧 HIGH 102 · 🟨 MED 196 · 🟩 LOW 50 · UNLABELLED 0 (BUG-757) of 364 open.
 >
 > **OWNER LANE (1) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >

@@ -2,7 +2,7 @@
 
 Re-derive with `python3 scripts/bug_status.py` (source: `governance/buglog.md`).
 
-**359 open** / 1001 closed / 2 held of 1362 ids.
+**364 open** / 1002 closed / 2 held of 1368 ids.
 C15 append-to-handoffs required: **True** (threshold 5).
 
 **DIVERGENT 0** open id(s) whose OWN last paragraph claims a
@@ -370,6 +370,11 @@ closure that no header event records (BUG-481). They stay counted OPEN - the hea
 | BUG-1510 | (HIGH, OPEN 2026-11-15) — THE DECLARED REMEDY FOR THE PREFIX WAS NEVER RUN: 1,298.6 s IS THE REASON, AND ITS FIRST USE FOUND 22 RED RAILS | 1 |
 | BUG-1516 | (HIGH, OPEN 2026-11-15) — THE WHOLE-SET VERDICT COSTS 1,218.6 s AND ANY ONE JUSTFILE LINE INVALIDATES IT, SO THE CHEAPEST RELIABLE ACT IN | 1 |
 | BUG-1520 | (CRITICAL, OPEN 2026-11-16) — THE R5 REVIEWER DOES NOT PASS ITS OWN GATE UNDER 0.8.0rc1: `false_insufficient` 0.125 > 0.10, SO EVERY "R5 | 1 |
+| BUG-1521 | (HIGH, OPEN 2026-11-16) — THE DECLARED REMEDY FOR THE REVIEW SEAT NAMES FIVE CANDIDATES AND THE OUTPUT CONTRACT REFUSES THREE OF THEM | 1 |
+| BUG-1522 | (MED, OPEN 2026-11-16) — ONE STORE, TWO DECLARATION HOMES: the embeddings store IS declared (696 MB, 162,240 rows) and the rail still | 1 |
+| BUG-1523 | (MED, OPEN 2026-11-16) — DOING THE MANDATED THING REDDENS A RAIL: every C13 backup lands in a directory the store register's pre-image | 1 |
+| BUG-1524 | (HIGH, OPEN 2026-11-16) — THE SEAT'S REMEDY CANNOT SAY "THE GATE WAS MEASURED AND IT FAILED", SO IT KEEPS PRESCRIBING THE ONE ACT THAT | 1 |
+| BUG-1525 | (MED, OPEN 2026-11-16) — THE `false_insufficient` CEILING IS STALE AGAINST ITS OWN DENOMINATOR: it was derived on 12 APPROVE-gold items and | 1 |
 
 **HELD 2** id(s) the owner has DECIDED not to work now. They are
 not repaired and not hidden: they leave `open` so the burndown means what it says, and they

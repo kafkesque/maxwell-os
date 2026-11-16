@@ -3,8 +3,8 @@
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
   "total_ids": 1368,
-  "open_n": 364,
-  "closed_n": 1002,
+  "open_n": 362,
+  "closed_n": 1004,
   "held_n": 2,
   "c15_threshold": 5,
   "c15_must_append_to_handoffs": true,
@@ -3795,26 +3795,6 @@
       ]
     },
     {
-      "id": "BUG-1522",
-      "title": "(MED, OPEN 2026-11-16) \u2014 ONE STORE, TWO DECLARATION HOMES: the embeddings store IS declared (696 MB, 162,240 rows) and the rail still",
-      "events": 1,
-      "artifacts": [
-        "config/embedding_store.yaml",
-        "config/store_authority.yaml",
-        "scripts/check_store_authority.py"
-      ]
-    },
-    {
-      "id": "BUG-1523",
-      "title": "(MED, OPEN 2026-11-16) \u2014 DOING THE MANDATED THING REDDENS A RAIL: every C13 backup lands in a directory the store register's pre-image",
-      "events": 1,
-      "artifacts": [
-        "config/store_authority.yaml",
-        "governance/source_projection_repairs.jsonl",
-        "pipeline/backup_guardian.sh"
-      ]
-    },
-    {
       "id": "BUG-1524",
       "title": "(HIGH, OPEN 2026-11-16) \u2014 THE SEAT'S REMEDY CANNOT SAY \"THE GATE WAS MEASURED AND IT FAILED\", SO IT KEEPS PRESCRIBING THE ONE ACT THAT",
       "events": 1,
@@ -4837,6 +4817,8 @@
     "BUG-1517",
     "BUG-1518",
     "BUG-1519",
+    "BUG-1522",
+    "BUG-1523",
     "BUG-1526"
   ],
   "held": [

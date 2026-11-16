@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1619 decisions (census stamp 481ed0169abf8f9d, 2026-11-15) · 1368 bugs (364 open / 1002 closed / 2 held; highest OPEN = BUG-1525) · 126 open tasks (MUST 42 / SHOULD 78 / WORTH 6; OWNER-moved 1, pipeline-moved 125; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1619 decisions (census stamp 481ed0169abf8f9d, 2026-11-15) · 1368 bugs (362 open / 1004 closed / 2 held; highest OPEN = BUG-1525) · 126 open tasks (MUST 42 / SHOULD 78 / WORTH 6; OWNER-moved 1, pipeline-moved 125; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1619 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 882 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 25 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1619, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 364 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 16 · 🟧 HIGH 102 · 🟨 MED 196 · 🟩 LOW 50 · UNLABELLED 0 (BUG-757) of 364 open.
+> Open BUGS by severity (population = the census's 362 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 16 · 🟧 HIGH 102 · 🟨 MED 194 · 🟩 LOW 50 · UNLABELLED 0 (BUG-757) of 362 open.
 >
 > **OWNER LANE (1) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -47431,7 +47431,7 @@ Phi-4 from the candidate list with its numbers, and make the seat's own remedy t
 contract ADMITS. The general rule this earns: **a remedy must be reachable from the red it is printed under — and
 REACHABLE means the instrument accepts the invocation, not that the invocation is spelled correctly** (D-3273,
 BUG-1519, this).
-## BUG-1522 (MED, OPEN 2026-11-16) — ONE STORE, TWO DECLARATION HOMES: the embeddings store IS declared (696 MB, 162,240 rows) and the rail still reports it as an UNDECLARED AUTHORITY
+## BUG-1522 (MED, FIXED 2026-11-16) — ONE STORE, TWO DECLARATION HOMES: the embeddings store IS declared (696 MB, 162,240 rows) and the rail still reports it as an UNDECLARED AUTHORITY
 
 `scripts/check_store_authority.py --check` prints, every run:
 
@@ -47454,7 +47454,14 @@ the register gains a `declared_in:` reference resolved by the rail, so the path 
 the axis it owns (existence + status + why). A reference the rail cannot resolve, or one whose referenced path
 DISAGREES with the declared path, must fail CLOSED — otherwise `declared_in` becomes a place to park a claim nobody
 checks.
-## BUG-1523 (MED, OPEN 2026-11-16) — DOING THE MANDATED THING REDDENS A RAIL: every C13 backup lands in a directory the store register's pre-image regions do not cover
+
+CLOSED 2026-11-16, commit e59c481b. `check_store_authority.py` (20/20 controls, R5 APPROVE sha256_16=f5d3e134c87d630a)
+now accepts `declared_in: <yaml>#<dotted.key>` and IMPORTS the path from the file that owns the store, so one path has
+one home (D-3034) instead of a copy that could drift. MEASURED after: `--check` -> 8 store(s) declared | 3 tombstone(s)
+in 3 declared pre-image region(s) | **0 fault(s)**. Three controls prove it in both directions: the reference resolves
+(c18), an unresolvable KEY is a fault (c19), an absent SOURCE FILE is a fault (c20).
+
+## BUG-1523 (MED, FIXED 2026-11-16) — DOING THE MANDATED THING REDDENS A RAIL: every C13 backup lands in a directory the store register's pre-image regions do not cover
 
 After the BUG-1517 repair the session took its C13 backup (`bash pipeline/backup_guardian.sh`) and the very next
 store-authority run grew a SECOND fault that had nothing to do with the first:
@@ -47472,6 +47479,13 @@ candidate truth. The fix is one declaration with its reason, not a code change: 
 pre-image regions, and the reason says that the directory is GITIGNORED, the files are local artifacts, and the
 append-only ledger that names each backup's exact path is `governance/source_projection_repairs.jsonl` — so the
 declaration names a CLASS whose members are auditable, never an artifact that cannot be committed (D-3034).
+
+CLOSED 2026-11-16, commit e59c481b. `governance/backups` is now a declared pre-image region in
+`config/store_authority.yaml`, with the reason naming the C13 mandate that writes there, the gitignore that keeps its
+members uncommittable, and the ledger (`governance/source_projection_repairs.jsonl`) that makes each member auditable.
+MEASURED: the C13 backup taken for the BUG-1517 repair now reads as a TOMBSTONE (3 counted in 3 declared regions)
+instead of an undeclared authority.
+
 ## BUG-1524 (HIGH, OPEN 2026-11-16) — THE SEAT'S REMEDY CANNOT SAY "THE GATE WAS MEASURED AND IT FAILED", SO IT KEEPS PRESCRIBING THE ONE ACT THAT CANNOT CHANGE THE OUTCOME
 
 The `review` seat prints, on every resolver run and every `check_seat_claim`:

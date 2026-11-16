@@ -6742,7 +6742,7 @@ tasks:
     shape is forced (A/B: rc 0 clean, rc 1 broken). The same shape in the bench is filed as T-464 because that instance is committed and this one never left the worktree.'
 - id: T-464
   priority: SHOULD
-  state: open
+  state: done
   mover: pipeline
   source: T-463 / BUG-1543
   title: THE BENCH'S CONTROLS ALSO CERTIFY A SECOND COPY OF THE HARNESS - tools/model_eval_suite.py --selftest LOADS model_eval_suite TWICE, SO EVERY CONTROL DRIVES AN OBJECT THAT IS NOT THE ONE THAT RUNS
@@ -6761,6 +6761,21 @@ tasks:
     and tools/model_eval_suite_controls.py:38, MEASURED with -X importtime. NOT done in T-463''s act on purpose: tools/model_eval_suite.py is 110,344 bytes and DECLARED diff-scope by BUG-1543 (cause: cap),
     so a change to it is judged by its diff and is a separate review draw - and a repair that rides inside an unrelated act is how a review class gets changed by accident, which is exactly what BUG-1543
     was about.'
+  closed: '2026-11-16'
+  closure_evidence: 'MEASURED 2026-11-16 at 94eb6c91, all three gate clauses, each read rather than asserted. (1) "names the harness module EXACTLY ONCE": `python3 -X importtime tools/model_eval_suite.py
+    --selftest` now prints ZERO `model_eval_suite` import lines, against ONE (588 us) before - and zero is the correct reading of exactly-once, because importtime lists only IMPORTED modules and never the
+    `__main__` load. So the harness is loaded once, by the interpreter, and never again. (2) "a control ... present and SEEN TO FAIL when a second copy is forced into sys.modules under the dotted name":
+    five controls over the pure rule harness_identity_faults(entry, registered), and the A/B was run on a COPY so no tracked file was edited to test it - alias PRESENT -> harness_identity 5/5 rc 0; alias
+    REMOVED from a copy that KEEPS the filename model_eval_suite.py (the rule''s subject test is that name, so a renamed copy would have been silently out of scope and the A/B would have proved nothing)
+    -> "FAIL harness identity: the LIVE pair is faultless got=[\"sys.modules[''model_eval_suite''] is a SECOND module object, not the harness that RUNS\"]", FAILED 4/5, rc 1. (3) "the control count must
+    not fall: the same labels, the same order, the same expected values": 35 -> 40 and BOTH diffs are purely additive (git diff --stat "+10 insertions, 0 deletions" and "+48 insertions, 0 deletions"), so
+    no existing label, order or hand-computed answer CAN have changed; the five earlier sections still print 6/6, 6/6, 7/7, 6/6, 10/10. (4) THE ROW''S OWN COORDINATES ARE STALE AND ARE NOT REWRITTEN HERE:
+    it cites tools/model_eval_suite.py:1514 and "110,344 bytes" - the file is now 1,013 lines / 61,333 bytes and the gate moved to tools/eval_bench_gate.py, both by T-462 limbs 1-2 landing between this
+    row being written and being closed. The historical evidence text keeps its bytes (a record is a record); this note is the correction. (5) SCOPE: the docstring claim that "the controls share the harness''s
+    SUITES, _IFP_CACHE and rule objects by identity" was true only for a LIBRARY import and false on the documented invocation; it is now true in both, so the identity-trap control''s temporary-suite registration
+    finally mutates the registry that RUNS. (6) MY OWN EARLIER PROBE OF THIS DEFECT IS RETRACTED: it inspected sys.modules AFTER runpy.run_path returned, and run_path restores the previous sys.modules["__main__"],
+    so it compared its own module against the harness and printed three False identities that proved nothing. The conclusion was right; that probe did not establish it. (7) NO RE-BENCH: _instrument_fp("reviewing_verdict")
+    de1cd9a9e74d2dd8 unchanged before and after, because the graders live in tools/eval_suites.py, which this act does not touch.'
 - id: T-465
   priority: MUST
   state: done

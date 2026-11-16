@@ -3855,7 +3855,17 @@
       "artifacts": [
         "config/escalation_policy.yaml",
         "run_free_tier_superiority.py",
-        "scripts/run_free_tier_superiority.py"
+        "scripts/audit_nonprinciple_axis.py",
+        "scripts/build_anchor_reattach_map.py",
+        "scripts/generate_merge_adjudication_csv.py",
+        "scripts/offmenu_stratify.py",
+        "scripts/propagate_4axis_anchor.py",
+        "scripts/reanchor_worklist.py",
+        "scripts/repair_single_concept_diversity.py",
+        "scripts/run_free_tier_superiority.py",
+        "scripts/sync_golden_bidirectional.py",
+        "scripts/vote_remaining_axes.py",
+        "tools/fetch_abstain_set.py"
       ]
     }
   ],

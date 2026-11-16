@@ -48714,3 +48714,34 @@ sittable and are, by that missing cell, permanently out of reach.
 config-facing form: not a dead sentence and not an inert suppression, but a DECLARED ROUTE whose declaring cell is
 missing, so the route is unreachable while every reader reports it as merely unproven. And the tell is the same one
 those five shared: **the tool said so, in one sentence, and nobody had tried it.**
+
+**BUG-1549 CENSUS, MEASURED 2026-11-16 (the discriminating reading D-3530 requires BEFORE an ablation is proposed).** The
+entry above sizes the population at 68 files that carry the `maxwell.db` literal AND call `sqlite3.connect(` AND never read
+`pipeline_paths.DB_PATH`. Sizing is not deciding, so the population was then split by WHO NAMES IT:
+
+    population                                                   68
+    named by an operational surface (justfile, config/*.yaml,
+      or another python module)                                  58
+    named ONLY in prose (a decision record or a report)            4
+    named NOWHERE in the repository                                6
+
+  NAMED NOWHERE - dead unless a human runs it by hand, and nothing in the tree says anyone does:
+    scripts/reanchor_worklist.py, scripts/sync_golden_bidirectional.py, scripts/vote_remaining_axes.py,
+    scripts/offmenu_stratify.py, scripts/generate_merge_adjudication_csv.py, tools/fetch_abstain_set.py
+  NAMED ONLY IN PROSE - a historical citation, which is not a route (BUG-1546's class, config-facing):
+    scripts/propagate_4axis_anchor.py, scripts/build_anchor_reattach_map.py, scripts/audit_nonprinciple_axis.py,
+    scripts/repair_single_concept_diversity.py
+
+  THE COUNT IS AN UPPER BOUND ON DEADNESS, AND THAT IS THE POINT. "Named by an operational surface" does not mean INVOKED:
+  the match is the file's stem appearing anywhere in a python module, which includes docstrings, comments and "see also"
+  notes - the same conflation that made a first pass report 62 live files where the truth is smaller. So the 58 need an
+  INVOCATION test (does a `just` recipe run it? does a config cell name it as a command? does a module import and CALL it?),
+  and that test is not written here. What IS established is the floor: ten files are cited by NOTHING operational, so at
+  most ten of the sixty-eight are provably retireable today, and the honest next step is the invocation test over the
+  other fifty-eight - not a bulk edit over all of them.
+
+  WHY THIS CENSUS EXISTS AT ALL. Two remedies were named in the entry: (b) a census reader over the 68, and (c) the C19
+  ablations. This reading shows (c) alone cannot carry the act - ten files is a small win - and that (b) must be built as an
+  INVOCATION test, not a citation test, or it will report a graveyard as a live system. The refined remedy is therefore:
+  one reader, two columns per file ("named by X" / "invoked by Y"), refusing the claim "live" to any file whose only Y is a
+  docstring. That reader is its own act with its own R5 draw, exactly as the entry argued.

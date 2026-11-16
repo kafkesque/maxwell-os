@@ -8,9 +8,9 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1629 decisions (census stamp e910c29bf3bac2eb, 2026-11-16) · 1391 bugs (365 open / 1024 closed / 2 held; highest OPEN = BUG-1549) · 130 open tasks (MUST 42 / SHOULD 82 / WORTH 6; OWNER-moved 1, pipeline-moved 129; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1630 decisions (census stamp 83b35e9fe8c9cb8a, 2026-11-16) · 1391 bugs (365 open / 1024 closed / 2 held; highest OPEN = BUG-1549) · 130 open tasks (MUST 42 / SHOULD 82 / WORTH 6; OWNER-moved 1, pipeline-moved 129; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1629 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 891 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1629, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1630 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 892 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1630, D-2987/BUG-765)
 >
 > Open BUGS by severity (population = the census's 365 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 102 · 🟨 MED 196 · 🟩 LOW 52 · UNLABELLED 0 (BUG-757) of 365 open.
 >

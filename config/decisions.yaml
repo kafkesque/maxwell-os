@@ -41275,5 +41275,62 @@ decisions:
     \ cache re-emits no warning - and\nits first honest run was RED with exactly the two paths. The rail's own R5 draw: APPROVE, sha256_16 782b6b5d2f391c80.\n\nTHE CLOUD BOUNDARY IS DECLARED, NOT INTERPRETED:\
     \ `scripts/check_free_tier_delegate.py` refuses a brief sourced from inside\nthe tree, `tools/eval_seat_fixtures.py` is the only legal material for a free-tier cell, and D-3434's licence may only narrow.\n\
     So the \"free-tier API model in parallel\" half of the owner's request is available for INVENTED briefs (a workstream trial on\nfixtures) and unavailable for governance decisions about this repository\
-    \ - and no reading was invented to blur that line.\n\nNOT MEASURED, and named as such: whether a free-tier rung beside a local model would return the same 1.7x on a fixture brief.\nThat is a CELL, not\
-    \ a mechanism, and it belongs to T-449's growth (APPROVE-gold 24 -> 48) rather than to a second harness.\n"
+    \ - and no reading was invented to blur that line.\n\nMEASURED 2026-11-16, and this sentence REPLACES an earlier NOT-MEASURED clause (D-3534 orders the amendment): a free-tier rung WAS sat beside the\
+    \ local model - openai/gpt-oss-20b on F0_groq_free scored 1.0000 at 0.84 s/item against gpt-oss-20b-MXFP4-Q8 at 0.8333 and 7.90 s/item, on the same 12 invented items, same day, same instrument. It does\
+    \ NOT return the 1.7x: a pair costs max(t_A, t_B), so the saving is the CHEAPER half - 96 s serial to 86 s paired is 1.09x - and the value of that rung is SUBSTITUTION, 9.4x faster AND better on its\
+    \ declared rung_purpose, not width. The full reading is D-3534; the local pair in this record stays the comparable-halves case it measured.\n"
+- id: D-3534
+  date: '2026-11-16'
+  state: ACTIVE
+  category: THE FREE-TIER HALF, MEASURED AT LAST - AND WHAT IT BUYS IS SUBSTITUTION, NOT WIDTH
+  title: 'The cloud free rung was sat beside the most capable local model on the SAME invented fixture, same day, same instrument: openai/gpt-oss-20b on F0_groq_free scored 1.0 at 0.84 s/item against the
+    local deep seat''s 0.8333 at 7.9 s/item - 9.4x faster AND better, so pairing them saves only the cheaper half and the win is routing the substep, not widening the review'
+  decision: "TAKEN 2026-11-16 on the owner's correction: \"I asked precisely your stier senior opinion do A/B testing with cloud free tier\n??? not with local!!!\" - which is fair: D-3533 (minted the same\
+    \ evening) codified the LOCAL two-model sitting and named the\ncloud half as NOT MEASURED. BUG-1548 is the sitting both records came from - the same evening's remedy choice -\nand this record corrects\
+    \ ONE of its clauses rather than replacing it. It is measured now, legally, on the only material a free rung may carry (C3: INVENTED fixtures),\nand the reading changes the rule rather than decorating\
+    \ it.\n\nWHAT WAS RUN, through the DECLARED door and nothing new: `scripts/run_free_tier_superiority.py --rung F0_groq_free --fixture\nsubstep_plan --baseline gpt-oss-20b-MXFP4-Q8 --apply`. Both halves\
+    \ sat the SAME 12 invented items in one process (same ifp\n6a9160c623b16838, same denominators, same per-item budget), credentials resolved by vault_sync.carrier_for from ~/.zshrc\n(never the keychain,\
+    \ which is GUI-gated here). 24 rows written to governance/model_eval_checkpoint.jsonl. Wall clock 2m17s.\n\nTHE READING (the reader's own arithmetic, printed by the door):\n  openai/gpt-oss-20b   (F0_groq_free,\
+    \ $0)   n=12  score=1.0000   median 0.84 s/item   (12/12 PASS)\n  gpt-oss-20b-MXFP4-Q8 (local deep seat)    n=12  score=0.8333   median 7.90 s/item   (10/12 PASS, subplt-0 and -8 FAIL)\nBoth limbs of\
+    \ the D-3434 licence hold: BETTER (1.0 > 0.8333) and FASTER (0.84 s < 7.90 s). It also REPRODUCES the cell the\nlicence already carries from 2026-11-11 (score 1.0 vs 0.9167, median 0.95 s vs 7.15 s),\
+    \ which is the strongest form available:\nthe same instrument witnesses the same ordering five days apart, and `check_free_tier_superiority.py` still resolves\nF0_groq_free as PROVEN with F1/F2 UNPROVEN\
+    \ and refused.\n\nWHAT IT CHANGES ABOUT D-3533, stated as the correction it is. D-3533's rule 3 said \"parallel pays only across different\nresources\" and its evidence left the fixture case unmeasured.\
+    \ Measured, the pair is ARITHMETIC: launched together its wall\nclock is max(t_cloud, t_local), so the saving equals the CHEAPER half - here ~10 s against a ~86 s local half, i.e. 1.09x on a\n96 s serial\
+    \ sum, not the 1.7x the two LOCAL models produced where the halves were comparable. So width across a cloud + local\npair is worth ~10% when the cloud half is 9x faster, and the value of that rung is\
+    \ not the pair at all: it is SUBSTITUTION.\nAt 0.84 s and a perfect score on this fixture, routing a substep to F0 is ~9.4x faster and better than routing it to the\ndeep local seat - which is exactly\
+    \ what the rung's declared `rung_purpose` names (fast_substep, summarisation_with_source,\nclassification_rerank), read now as a measurement instead of a declaration.\n\nWHAT THIS LICENSES AND WHAT\
+    \ IT DOES NOT. It DOES license using F0 for the declared substep work on invented or\nnon-proprietary material, at $0, within its declared quota (rpm 30 / rpd 1000 / tpm 8000 - an 8K TPM wall is a CAPABILITY\n\
+    limit, so an over-size prompt goes to F1 and is never trimmed to fit, because a silently truncated prompt is a wrong answer\npresented as a right one). It does NOT license a free rung anywhere near\
+    \ book text or an in-tree governance brief: C3 outranks\nC1, `tools/eval_seat_fixtures.py` is the only legal material, and `check_free_tier_delegate.py` refuses a brief taken from\ninside the tree.\
+    \ It also does NOT license the R5 seat: `reviewers_in_flight: 1` and the one-family reviewer stay exactly as\nD-3319 left them, because a generator is never its own verifier (R5) and the cloud half\
+    \ cannot see the material R5 judges.\n\nTHE OPERATIONAL RULE THAT FOLLOWS. Before spending local GPU time on a substep, ask whether a PROVEN free rung owns that\nrung_purpose; if it does, route there\
+    \ and keep the local model for the work that needs sovereignty or judgement. And when\ncomparing two models for SPEED, compare per-item medians, not pair wall clock - the pair can only ever hide the\
+    \ slower half.\n"
+  bugs:
+  - BUG-1548
+  files:
+  - config/escalation_policy.yaml
+  - scripts/run_free_tier_superiority.py
+  - scripts/check_free_tier_superiority.py
+  - tools/eval_seat_fixtures.py
+  - scripts/vault_sync.py
+  related:
+  - D-3533
+  - D-3434
+  - D-3319
+  - D-3530
+  - BUG-1548
+  - T-449
+  supersedes: []
+  does_not_supersede:
+  - D-3533
+  evidence: "MEASURED 2026-11-16 on the live host, $0 marginal (F0 cost_usd_per_m 0.0), 24 rows appended to\ngovernance/model_eval_checkpoint.jsonl by the door's own writer.\n\n  $ python3 scripts/run_free_tier_superiority.py\
+    \ --rung F0_groq_free --fixture substep_plan \\\n        --baseline gpt-oss-20b-MXFP4-Q8 --apply\n  fixture substep_plan (12 invented item(s), ifp 6a9160c623b16838) | pacing 2.0 s/request (quota.rpm=30)\n\
+    \  cell CEILING 7860 tokens against tpm=8000 | credential GROQ_API_KEY from ~/.zshrc\n  openai/gpt-oss-20b    n=12  score=1.0     median 0.84 s\n  gpt-oss-20b-MXFP4-Q8  n=12  score=0.8333  median 7.90\
+    \ s\n  real 2m17.010s\n\n$ python3 scripts/check_free_tier_superiority.py\n  F0_groq_free  PROVEN  openai/gpt-oss-20b vs gpt-oss-20b-MXFP4-Q8 on substep_plan (2026-11-11)\n                        |\
+    \ score 1.0 vs 0.9167 | median 0.95 s vs 7.15 s | n=12 ifp=6a9160c623b16838\n  F1_nvidia_nim UNPROVEN  no cell claims this rung; its work is REFUSED\n  F2_zai_glm_flash UNPROVEN  no cell claims this\
+    \ rung; its work is REFUSED\n  ok free-tier superiority: 3 declared, 1 PROVEN, 2 UNPROVEN\n\nTHE PAIR ARITHMETIC, stated so it is auditable rather than asserted: serial sum of the two halves = 10 s\
+    \ + 86 s = 96 s; the\nsame two launched together on different resources cost max(10, 86) = 86 s = 1.09x. Compare D-3533's local pair: 15.8 s and\n22.1 s, pair 22.1 s vs serial 37.8 s = 1.7x. Both are\
+    \ true and the difference is the ASYMMETRY of the halves, which is the\ncorrection this record makes to D-3533's rule 3.\n\nSCOPE OF THE CLAIM (D-3273): this measures score and per-item seconds on ONE\
+    \ invented fixture, by one cloud model against one\nlocal model, on one day. It does not claim a quality ordering on any other fixture, on book-derived work, or on a material\nclass a free rung may\
+    \ not see.\n"

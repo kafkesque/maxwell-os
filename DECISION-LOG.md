@@ -13,9 +13,9 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1629 decisions (census stamp e910c29bf3bac2eb, 2026-11-16) · 1391 bugs (365 open / 1024 closed / 2 held; highest OPEN = BUG-1549) · 130 open tasks (MUST 42 / SHOULD 82 / WORTH 6; OWNER-moved 1, pipeline-moved 129; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1630 decisions (census stamp 83b35e9fe8c9cb8a, 2026-11-16) · 1391 bugs (365 open / 1024 closed / 2 held; highest OPEN = BUG-1549) · 130 open tasks (MUST 42 / SHOULD 82 / WORTH 6; OWNER-moved 1, pipeline-moved 129; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1629 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 891 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1629, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1630 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 892 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1630, D-2987/BUG-765)
 >
 > Open BUGS by severity (population = the census's 365 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 102 · 🟨 MED 196 · 🟩 LOW 52 · UNLABELLED 0 (BUG-757) of 365 open.
 >
@@ -15340,3 +15340,41 @@ Four rules, each measured here:
 What this record does NOT claim: that a free-tier rung beside a local model would return the same 1.7x on a fixture
 brief. That is a cell (nearest: T-449's APPROVE-gold growth), not a mechanism — and a pair is never a substitute for
 a reading: where a deterministic test separates the options, D-3530 comes first and the pair is what remains.
+## D-3534 — THE FREE-TIER HALF, MEASURED: SUBSTITUTION, NOT WIDTH (minted 2026-11-16)
+
+D-3533 codified a LOCAL pair and named the cloud half as unmeasured. The owner's correction was exact — *"I asked
+precisely ... do A/B testing with cloud free tier ??? not with local!!!"* — so the cloud half was sat through the
+**declared** door (`run_free_tier_superiority.py`), on the only material a free rung may legally carry: an INVENTED
+fixture, not a brief taken from inside this tree.
+
+| what was measured | cloud (F0_groq_free, $0) | local (deep seat) |
+|---|---|---|
+| model | `openai/gpt-oss-20b` | `gpt-oss-20b-MXFP4-Q8` |
+| items (same fixture, same `ifp`) | 12 invented | 12 invented |
+| score | **1.0000** | 0.8333 |
+| median per item | **0.84 s** | 7.90 s |
+| fails | 0 | 2 (`subplt-0`, `subplt-8`) |
+| wall clock, whole sitting | — | 2m17s combined |
+
+Both limbs of the D-3434 licence hold — better *and* faster — and the sitting **reproduces** the cell the licence
+already carried from 2026-11-11 (1.0 vs 0.9167; 0.95 s vs 7.15 s), so `check_free_tier_superiority.py` still resolves
+F0 as PROVEN while F1/F2 stay UNPROVEN and refused.
+
+**The correction this record makes is arithmetic, not opinion.** A pair launched together costs
+`max(t_A, t_B)`; the saving is therefore the CHEAPER half. Cloud + local here: 96 s serial → 86 s paired = **1.09x**.
+Two *local* models in D-3533: 37.8 s → 22.1 s = **1.7x**. Both true; the difference is the asymmetry between halves.
+So when the cloud half is ~9× faster, width is worth ~10% and **the rung's value is substitution, not parallelism**:
+routing a substep to F0 is 9.4× faster *and* more accurate than routing it to the deep local seat — which is exactly
+what the rung's declared `rung_purpose` (`fast_substep`, `summarisation_with_source`, `classification_rerank`) says,
+now read as a measurement instead of a declaration.
+
+**What it does not license**, stated because the temptation is the whole risk: nothing near book text or an in-tree
+governance brief (C3 outranks C1; `eval_seat_fixtures.py` is the only legal material; `check_free_tier_delegate.py`
+refuses in-tree briefs); nothing on the R5 seat, which stays one family at `reviewers_in_flight: 1` because a
+generator is never its own verifier (R5) and the cloud half cannot see the material R5 judges; and no prompt trimmed
+to fit the 8K TPM wall — an over-size prompt goes to F1, since a silently truncated prompt is a wrong answer
+presented as a right one (the breaker is already declared).
+
+**The operational rule.** Before spending local GPU time on a substep, ask whether a PROVEN free rung owns that
+`rung_purpose`; if it does, route there and keep the local model for work that needs sovereignty or judgement. And
+when comparing models for SPEED, compare per-item medians — pair wall clock can only ever hide the slower half.

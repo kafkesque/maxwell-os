@@ -834,3 +834,21 @@ the agreed verdict was the one their own falsifier contradicted.
   * **when NOT to use a pair**: a pair is not a substitute for a reading. If a deterministic test can separate the
     options, that is D-3530's rule and it comes FIRST; the pair is what remains when the discriminator is a
     judgement. And two agreeing models are never evidence that a claim about the tree is true.
+
+**CORRECTION, MEASURED 2026-11-16 (D-3534, on the owner's word): THE CLOUD FREE RUNG WAS ACTUALLY SAT, AND WHAT IT BUYS
+IS SUBSTITUTION, NOT WIDTH.** The block above (D-3533) codified the LOCAL pair and left the cloud half unmeasured. It is
+measured now, through the DECLARED door and on the only material a free rung may legally see (an INVENTED fixture):
+`run_free_tier_superiority.py --rung F0_groq_free --fixture substep_plan --baseline gpt-oss-20b-MXFP4-Q8 --apply` ->
+`openai/gpt-oss-20b` **score 1.0000 at 0.84 s/item** vs `gpt-oss-20b-MXFP4-Q8` **0.8333 at 7.90 s/item**, n=12, same
+day, same `ifp`, 24 rows written, `check_free_tier_superiority.py` still resolving F0 PROVEN (and F1/F2 UNPROVEN, refused).
+
+  * **the arithmetic that corrects D-3533's rule 3**: a pair costs `max(t_A, t_B)`, so the saving is the CHEAPER half.
+    Cloud + local here: 96 s serial -> 86 s paired = **1.09x**. Two local models in D-3533: 37.8 s -> 22.1 s = 1.7x.
+    Both true; the difference is ASYMMETRY. With a 9x faster cloud half, pairing is worth ~10% — so do not buy a pair to
+    be faster. **Route the substep to the PROVEN rung instead** (that is 9.4x faster AND better here), and keep the
+    local model for work that needs sovereignty or judgement.
+  * **when comparing models for speed, compare PER-ITEM MEDIANS** — pair wall clock can only ever hide the slower half.
+  * **the free rung's boundary did not move**: C3 outranks C1, `tools/eval_seat_fixtures.py` is the only legal material,
+    `check_free_tier_delegate.py` refuses an in-tree brief, and the R5 seat stays one family at `reviewers_in_flight: 1`
+    (a generator is never its own verifier, R5 — and a free rung may not read the material R5 judges). A prompt over the
+    8K TPM wall goes to F1; it is NEVER trimmed to fit, because a truncated prompt is a wrong answer presented as a right one.

@@ -28,7 +28,7 @@ authority: D-2665
 #: `schema` LISTS ITSELF: a closure that does not cover its own description is the same defect one level up, and
 #: self-membership is what makes the NEXT stray key a fault instead of a shrug.
 schema:
-  keys: [schema, schema_version, authority, ladder, recipes, ladder_receipt, keep_awake, dormant, writers, guards, families, commit_boundary]
+  keys: [schema, schema_version, authority, ladder, recipes, ladder_receipt, keep_awake, tiers, dormant, writers, guards, families, commit_boundary]
   required: [ladder, recipes, dormant, writers, guards, commit_boundary]
 ladder: justfile
 recipes: [health, health-deep]     # the ladder(s) this registry governs; every other recipe is out of scope
@@ -47,6 +47,13 @@ ladder_receipt:
   path: temp/ladder_receipt.json
   recipe: health                 # the recipe the record is a verdict ABOUT
   max_age_hours: 72              # beyond this budget the record is UNKNOWN (owner-owed, loud): evidence ages out
+  #: T-447: THE FAST TIER GETS ITS OWN RECORD, and the reason is MEASURED rather than tidy. A fast scan would
+  #: otherwise overwrite the ONLY whole-set measurement on this machine with a record that (correctly) cannot
+  #: discharge the whole-set obligation - so running the fast door once would DESTROY the full-scan evidence and
+  #: report the ladder UNKNOWN until a 1,219 s scan was redone. That is a speed-up that costs the thing it was
+  #: buying time for. Two paths, two claims: the full record answers "is the whole set green?", the fast record
+  #: answers "when did I last take a wide reading, and what did it find?".
+  fast_path: temp/ladder_receipt_fast.json
 
   #: D-3315 / BUG-1257 (2026-11-04) - THE SCAN'S OWN BY-PRODUCTS, DECLARED. `attribution()` refuses a record in
   #: which a TRACKED file differed from HEAD when the scan ENDED, and that rule is right: something the scan ran
@@ -92,6 +99,63 @@ keep_awake:
   flags: ['-dimsu']              # -d display, -i idle, -m disk, -s system (only while on AC), -u user-active
   wait_flag: '-w'                # `<command> <flags> -w <pid>`: the assertion EXPIRES with this process, never leaks
   absence: note
+
+#: THE LADDER'S TIER BOUNDARY (T-447, D-2983), MEASURED before it was drawn. A whole-set scan of `health` is 252
+#: declaring lines and 1,219.2 s; 187 of those lines are under 1 s and together cost ~90 s, so the population is
+#: lopsided rather than slow. MEASURED 2026-11-16 (governance/evidence/LADDER_TIER_20261116.md):
+#:   cut at >= 20 s  ->  13 lines, 900.1 s (74%), leaves 319.1 s  (3.8x)  - still long enough to be skipped
+#:   cut at >=  5 s  ->  35 lines, 1,096.6 s (90%), leaves 122.6 s (9.9x) - the cut that actually pays
+#: A fast scan keeps 217 of 252 lines (86% of the POPULATION). Every skipped rail still runs in `health` and
+#: `health-full`; nothing here narrows what the COMMIT rail gates (the 9 declared commit-boundary rails are unchanged).
+#:
+#: WHY A DECLARED LIST AND NOT A COMPUTED BOUNDARY. A rail's cost cannot be known before it runs, so a cost-derived
+#: boundary would let the PREVIOUS scan decide what the NEXT scan reads - a reading deciding a reading. The seconds
+#: recorded here are the measurement that justified admission, not a threshold the collector applies.
+#:
+#: `always` is the exception list, and it exists because a raw cut is a measurement and a measurement is not a
+#: judgement: a rail whose ABSENCE would make the fast scan a licence rather than a reading must run in every tier
+#: whatever it costs. Each entry names the reason, so removing one is an argument rather than an edit.
+tiers:
+  #: T-447 clause 2: THE INTERACTIVE TIER'S WALL-CLOCK BUDGET, DECLARED. MEASURED 2026-11-16 on this host: 121.5 s
+  #: for 200 of 252 declaring lines (the earlier 150.4 s was the same set with cold caches). 180 s is the budget
+  #: because a boundary that needs re-drawing shows up as an OVERRUN, and an undeclared budget means an overrun is
+  #: discovered years later as "it got slow". The scan COMPARES against it on every run and says so either way.
+  fast_budget_seconds: 180
+  deep:
+    - {rail: scripts/check_tests.py, seconds: 332.1}
+    - {rail: scripts/check_rail_mutations.py, seconds: 241.1}
+    - {rail: scripts/check_boundary_rehearsal.py, seconds: 53.5}
+    - {rail: pipeline/model_store_census.py, seconds: 57.6}
+    - {rail: pipeline/model_store_sweep.py, seconds: 44.1}
+    - {rail: scripts/check_store_columns.py, seconds: 32.2}
+    - {rail: scripts/check_bug_recall.py, seconds: 29.1}
+    - {rail: scripts/check_graph_edge_classes.py, seconds: 26.2}
+    - {rail: scripts/check_derivation_homes.py, seconds: 25.4}
+    - {rail: scripts/reconcile.py, seconds: 26.2}
+    - {rail: pipeline/research_run.py, seconds: 22.0}
+    - {rail: scripts/normalise_corpus_names.py, seconds: 21.3}
+    - {rail: scripts/check_agent_surface.py, seconds: 26.3}
+    - {rail: scripts/recompute_decision_summary.py, seconds: 13.3}
+    - {rail: scripts/gov_sync.py, seconds: 11.8}
+    - {rail: scripts/build_archive_index.py, seconds: 11.1}
+    - {rail: scripts/task_register.py, seconds: 10.9}
+    - {rail: scripts/lib/handoff.py, seconds: 10.9}
+    - {rail: scripts/check_config_defaults.py, seconds: 8.9}
+    - {rail: scripts/audit_flag_consumers.py, seconds: 8.7}
+    - {rail: scripts/check_revoked_references.py, seconds: 8.7}
+    - {rail: scripts/rederive_isor_store.py, seconds: 7.9}
+    - {rail: scripts/check_measurement_baselines.py, seconds: 7.7}
+    - {rail: scripts/check_config_duplicate_keys.py, seconds: 7.3}
+    - {rail: scripts/check_supersession_graph.py, seconds: 7.2}
+    - {rail: scripts/resolve_route.py, seconds: 7.0}
+    - {rail: pipeline/integrity_check.py, seconds: 6.1}
+    - {rail: scripts/check_registry_style.py, seconds: 5.5}
+    - {rail: scripts/check_retired_names.py, seconds: 5.1}
+  always:
+    - {rail: scripts/check_commit_frontier.py, seconds: 5.4,
+       why: the ANTI-CIRCLE gate - a fast scan that skipped it could read green inside a governance state the tree has not ratified, and 5.4 s is not worth that}
+    - {rail: scripts/lib/write_guard.py, seconds: 16.0,
+       why: the DECLARED EMITTER - the precondition of every "the diff is the proof" claim this repo makes, and the one check whose absence is invisible to its own subject}
 
 #: Rails the ladder does NOT invoke. Each MUST name the thing that exercises it, and that path MUST exist: a
 #: dormancy claim is a declaration, and a declaration whose subject is absent is an assertion (D-405/BUG-488).

@@ -293,9 +293,124 @@ def receipt_declaration() -> dict:
     return block
 
 
-def receipt_path() -> pathlib.Path:
-    """Where THIS clone records its last full scan: the declared path, resolved against the repository."""
-    return REPO / str(receipt_declaration()["path"])
+def tier_doc(doc: dict) -> tuple[dict[str, float], dict[str, str]]:
+    """PURE: the declared tier boundary as `({deep rail: seconds}, {always rail: why})`, or a NAMED refusal.
+
+    T-447 / D-2983. A fast scan may SKIP a declared deep rail; it may never skip a rail whose absence would make
+    the fast scan a licence instead of a reading, so `always` is subtracted here rather than left to the author of
+    a line. Every declared rail must EXIST: a typo in a skip list is a rail that silently stops running, which is
+    the one failure mode a fast path introduces (D-405: a declaration whose subject is absent is an assertion).
+    """
+    block = doc.get("tiers")
+    if not isinstance(block, dict):
+        raise SystemExit("FAIL-CLOSED (C16): config/rail_registry.yaml declares no tiers block, so a fast scan "
+                         "has no declared boundary - a tier inferred in code is a second home for "
+                         "\"which rails matter\" (T-447/C12)")
+    deep: dict[str, float] = {}
+    always: dict[str, str] = {}
+    fast_budget({"tiers": block})
+    for kind, into in (("deep", deep), ("always", always)):
+        rows = block.get(kind)
+        if not isinstance(rows, list) or not rows:
+            raise SystemExit("FAIL-CLOSED (C16): config/rail_registry.yaml#tiers." + kind + " is missing or empty "
+                             "- an empty " + kind + " list would make the tier boundary vacuous (D-2644/T-447)")
+        for row in rows:
+            rail = str((row or {}).get("rail") or "")
+            if not rail:
+                raise SystemExit("FAIL-CLOSED (C16): config/rail_registry.yaml#tiers." + kind + " carries a row "
+                                 "with no rail - a skip list entry that names nothing skips nothing (T-447)")
+            if not (REPO / rail).is_file():
+                raise SystemExit("FAIL-CLOSED (C16): config/rail_registry.yaml#tiers." + kind + " names " + rail
+                                 + ", which does not exist - a typo in a skip list is a rail that silently stops "
+                                 "running, which is the one failure a fast path introduces (D-405/T-447)")
+            if kind == "always":
+                always[rail] = str((row or {}).get("why") or "")
+                if not always[rail]:
+                    raise SystemExit("FAIL-CLOSED (C16): config/rail_registry.yaml#tiers.always admits " + rail
+                                     + " with no reason - an exception without an argument is an edit, not a "
+                                     "judgement (T-447)")
+            else:
+                seconds = (row or {}).get("seconds")
+                if isinstance(seconds, bool) or not isinstance(seconds, (int, float)):
+                    raise SystemExit("FAIL-CLOSED (C16): config/rail_registry.yaml#tiers.deep admits " + rail
+                                     + " with no measured seconds - the number is the EVIDENCE the cut was drawn "
+                                     "on, and a skip without its evidence cannot be re-argued (T-447/D-3273)")
+                deep[rail] = float(seconds)
+    overlap = sorted(set(deep) & set(always))
+    if overlap:
+        raise SystemExit("FAIL-CLOSED (C16): config/rail_registry.yaml#tiers admits " + ", ".join(overlap)
+                         + " as BOTH deep and always - one rail, one verdict; an overlap is a boundary that "
+                         "depends on which list is read first (T-447/D-2646)")
+    return deep, always
+
+
+def fast_budget(doc: dict) -> float:
+    """PURE: the interactive tier's DECLARED wall-clock budget, or a NAMED refusal (T-447 clause 2).
+
+    A tier with no declared budget cannot be said to COMPLETE inside one, and that completion is the whole claim:
+    without a number, "the fast scan is affordable" is an impression that decays silently as rails grow.
+    """
+    block = doc.get("tiers") if isinstance(doc, dict) else None
+    budget = (block or {}).get("fast_budget_seconds")
+    if isinstance(budget, bool) or not isinstance(budget, (int, float)) or budget <= 0:
+        raise SystemExit("FAIL-CLOSED (C16): config/rail_registry.yaml#tiers declares no usable "
+                         "fast_budget_seconds - a tier with no declared wall-clock budget cannot be said to "
+                         "COMPLETE inside one, which is the whole claim T-447 makes")
+    return float(budget)
+
+
+def tier_declaration() -> tuple[dict[str, float], dict[str, str]]:
+    """The IMPURE edge: read the declared registry and hand the pure reader its document."""
+    try:
+        doc = yaml.safe_load(CFG.read_text(encoding="utf-8")) or {}
+    except (OSError, yaml.YAMLError) as err:
+        raise SystemExit("FAIL-CLOSED (C16): config/rail_registry.yaml cannot be read (" + str(err) + "), so no "
+                         "tier boundary can be known - an unreadable boundary is not an absent one (T-447)") from err
+    return tier_doc(doc)
+
+
+def names_rail(line: str, rail: str) -> bool:
+    """Does this declaring line invoke `rail`? PURE, and BOUNDARY-AWARE: `check_tests.py` must not match
+    `check_tests_extra.py`, because a substring rule would let a future rail inherit a skip it never asked for."""
+    return re.search(re.escape(rail) + r"(?![\w.])", line) is not None
+
+
+def tier_partition(lines: list[str], deep: dict[str, float],
+                   always: dict[str, str]) -> tuple[list[str], list[tuple[str, str, float]]]:
+    """Split a recipe's declaring lines into (RUN, SKIPPED) for a FAST scan. PURE, so a control can drive it.
+
+    A line is DEEP when it names a deep rail and no always-rail: the always list WINS, because the only reason to
+    be on it is that skipping it would make the fast scan a licence. Order is preserved on both sides - the fast
+    scan runs the ladder in the ladder's own order, so a reader diffing two runs sees the same sequence.
+    """
+    run: list[str] = []
+    skipped: list[tuple[str, str, float]] = []
+    for line in lines:
+        if any(names_rail(line, rail) for rail in always):
+            run.append(line)
+            continue
+        hit = next((rail for rail in deep if names_rail(line, rail)), "")
+        if hit:
+            skipped.append((line, hit, deep[hit]))
+            continue
+        run.append(line)
+    return run, skipped
+
+
+def receipt_path(tier: str = "all") -> pathlib.Path:
+    """Where THIS clone records its last scan OF THIS TIER: the declared path, resolved against the repository.
+
+    T-447: TWO PATHS, TWO CLAIMS. A fast record must never land on the full one, or the first use of the fast door
+    would replace the only whole-set measurement with a record that cannot discharge it (see the declaration).
+    """
+    block = receipt_declaration()
+    key = "path" if tier == "all" else "fast_path"
+    value = block.get(key)
+    if value in (None, ""):
+        raise SystemExit("FAIL-CLOSED (C16): config/rail_registry.yaml#ladder_receipt declares no " + key
+                         + " - a tier whose record has no declared home cannot be told apart from the whole-set "
+                         "verdict, which is the confusion T-447 exists to prevent")
+    return REPO / str(value)
 
 
 def file_sha16(path: pathlib.Path) -> str:
@@ -490,7 +605,8 @@ def age_hours(measured_at: Any, now: datetime) -> float | None:
 def scan_payload(recipe: str, lines: list[str], worst: int | None, faults: list[Fault], elapsed: float | None, *,
                  ladder: str, opening: dict, head_at_end: str, worktree: dict, now: datetime, state: str,
                  timings: list[tuple[str, float]] | None = None,
-                 by_products: list[dict] | None = None) -> dict:
+                 by_products: list[dict] | None = None,
+                 tier: str = "all", skipped: list[str] | None = None) -> dict:
     """What ONE scan measured, as a record: the verdict, its coverage, ITS BYTES, its cost and its moments.
 
     PURE, so a control can drive it without running a ladder. The record IS the measurement - a receipt that can
@@ -525,6 +641,11 @@ def scan_payload(recipe: str, lines: list[str], worst: int | None, faults: list[
         # verdict that does not say what produced it is wider than its instrument (D-3273). This is the SUBJECT.
         "interpreter": {"path": sys.executable, "version": sys.version.split()[0]},
         "line_count": len(lines),
+        #: T-447: WHICH TIER produced this record. `line_count` and the fingerprint stay over the WHOLE ladder, so
+        #: a fast scan and a full scan of the same ladder are COMPARABLE - only this field may tell them apart.
+        #: An absent tier reads as "all", which is what every record written before this field did.
+        "tier": tier,
+        "skipped_deep": list(skipped or []),
         "line_set_fingerprint": line_set_fingerprint(recipe, lines),
         "worst_rc": worst,
         "faults": [{"line": line, "rc": rc, "seconds": round(seconds, 1)} for line, rc, seconds in faults],
@@ -755,13 +876,14 @@ def cross_recipe_refusal(existing: dict | None, recipe: str) -> str:
             + "` scan - re-run `--collect " + prior + "` to completion, or remove the record first")
 
 
-def write_record(payload: dict) -> pathlib.Path:
+def write_record(payload: dict, tier: str = "all") -> pathlib.Path:
     """Write the record crash-safely (C6): tempfile -> fsync -> os.replace, or REFUSE loudly (never a silent loss).
 
     A cross-recipe replace is REFUSED before the write (BUG-1021): the receipt's recipe is part of its subject,
-    so a deep scan may not destroy a whole-set verdict by occupying its one home.
+    so a deep scan may not destroy a whole-set verdict by occupying its one home. T-447 adds the SAME discipline
+    one axis over: each TIER has its own declared home, so a fast record can never occupy the full-scan record.
     """
-    path = receipt_path()
+    path = receipt_path(tier)
     existing: dict | None = None
     if path.is_file():
         try:
@@ -802,7 +924,8 @@ def record_open(recipe: str, lines: list[str], opening: dict) -> pathlib.Path:
 
 def record_scan(recipe: str, lines: list[str], worst: int, faults: list[Fault], elapsed: float, *,
                 opening: dict, environ: dict[str, str] | None = None,
-                timings: list[tuple[str, float]] | None = None) -> pathlib.Path:
+                timings: list[tuple[str, float]] | None = None,
+                tier: str = "all", skipped: list[str] | None = None) -> pathlib.Path:
     """Record what this run measured. Crash-safe (C6), and written for a RED ladder too: a red is a measurement.
 
     `opening` is REQUIRED, not defaulted: a record whose opening was invented at the close would name a moment
@@ -811,12 +934,12 @@ def record_scan(recipe: str, lines: list[str], worst: int, faults: list[Fault], 
     exclusion list is derived from (D-3263 F2) - `None` is tolerated here (a caller may not have measured), and
     the payload records an empty list rather than inventing a cost (C12/D-2644).
     """
-    ladder, _recipes = declared()
+    ladder, recipes = declared()
     payload = scan_payload(recipe, lines, worst, faults, elapsed, ladder=ladder, opening=opening,
                            head_at_end=head_sha(environ), worktree=worktree_state(environ),
                            now=datetime.now(UTC), state="finished", timings=timings or [],
-                           by_products=by_product_ledger(opening))
-    return write_record(payload)
+                           by_products=by_product_ledger(opening), tier=tier, skipped=skipped)
+    return write_record(payload, tier=tier)
 
 
 def recorded_scan() -> tuple[dict | None, str]:
@@ -868,6 +991,16 @@ def receipt_verdict(payload: Any, fingerprint: str, line_count: int, *, recipe: 
                            "say it FINISHED (schema " + str(payload.get("schema_version") or "?")
                            + " carries no state) - a record that cannot say it finished is not a verdict "
                            "(BUG-1010)" + tail)
+    #: T-447: A FAST SCAN IS A READING, NOT THE WHOLE-SET VERDICT. Absent reads as "all" - that is what every
+    #: record written before the field existed did - so this refusal can only ever fire on a record that NAMES its
+    #: narrower tier, which is the only record that could otherwise pass itself off as the full claim.
+    recorded_tier = str(payload.get("tier") or "all")
+    if recorded_tier != "all":
+        return EXIT_OWED, ("the WHOLE-SET fault set of `just " + recipe + "` is UNKNOWN: the recorded scan ran at "
+                           "tier " + recorded_tier + " and skipped " + str(len(payload.get("skipped_deep") or []))
+                           + " declared deep rail(s) - a fast scan is a READING of the ladder and never the "
+                           "whole-set verdict, and this is the line that stops a fast path from satisfying the "
+                           "full-scan obligation (T-447/D-2983)" + tail)
     recorded = str(payload.get("line_set_fingerprint") or "")
     if recorded != fingerprint:
         return EXIT_OWED, ("the WHOLE-SET fault set of `just " + recipe + "` is UNKNOWN: the ladder CHANGED "
@@ -972,11 +1105,29 @@ def banner(recipe: str, full: str) -> int:
     return EXIT_CLEAN
 
 
-def scan(recipe: str) -> int:
-    """Collect every fault of one declared recipe and exit with the WORST code, never the first."""
+def scan(recipe: str, tier: str = "all") -> int:
+    """Collect every fault of one declared recipe and exit with the WORST code, never the first.
+
+    T-447: `tier="fast"` runs the declared fast population and REPORTS every line it skipped, with the measured
+    seconds it saved - a skip that is not reported is the blind spot the whole-set receipt exists to prevent.
+    The COVERAGE FINGERPRINT stays over the WHOLE ladder on purpose: a fast scan is a reading of the same ladder,
+    so its record must be comparable with a full one, and only the `tier` field may distinguish them.
+    """
     lines = body(recipe)
-    print("=== ladder scan (" + recipe + ", " + str(len(lines)) + " declaring line(s)): every line runs, "
-          "nothing is hidden (D-2680) ===" + narrowing(recipe), flush=True)
+    deep, always = tier_declaration() if tier == "fast" else ({}, {})
+    run, skipped = tier_partition(lines, deep, always) if tier == "fast" else (lines, [])
+    if tier == "fast":
+        #: DEDUPE BY RAIL, MEASURED 2026-11-16: the declared `seconds` is the rail's cost across ALL of its
+        #: declaring lines, so summing per LINE double-counts every rail that the ladder invokes twice - the first
+        #: run printed "2069.2s skipped" for a scan that saved 1,075.2 s. A cost claim that overstates itself by 2x
+        #: is the same defect as one that understates: it is wider than its measurement (D-3273).
+        saved = sum(seconds for rail, seconds in {rail: sec for _line, rail, sec in skipped}.items())
+        print("=== ladder FAST scan (" + recipe + ", " + str(len(run)) + " of " + str(len(lines))
+              + " declaring line(s), " + f"{saved:.1f}" + "s of measured cost skipped by the DECLARED boundary in "
+              "config/rail_registry.yaml#tiers - T-447) ===" + narrowing(recipe), flush=True)
+    else:
+        print("=== ladder scan (" + recipe + ", " + str(len(lines)) + " declaring line(s)): every line runs, "
+              "nothing is hidden (D-2680) ===" + narrowing(recipe), flush=True)
     # BUG-1010: the opening is read and RECORDED before the first rail, so the verdict can name the bytes it ran
     # and a killed scan leaves a record that says so. Recorded, not merely remembered: a detached scan that dies
     # leaves this row and nothing else.
@@ -990,22 +1141,44 @@ def scan(recipe: str) -> int:
     awake, awake_line = power_assertion()
     print(awake_line, flush=True)
     try:
-        worst, faults, timings = run_lines(lines)
+        worst, faults, timings = run_lines(run)
     finally:
         release_power_assertion(awake)
     elapsed = time.monotonic() - t0
-    recorded = record_scan(recipe, lines, worst, faults, elapsed, opening=opening, timings=timings)
-    print("ladder receipt: RECORDED " + str(len(lines)) + " declaring line(s), worst rc=" + str(worst) + " -> "
-          + str(recorded.relative_to(REPO)) + " (coverage " + line_set_fingerprint(recipe, lines) + ")")
+    if tier == "fast":
+        budget = fast_budget(yaml.safe_load(CFG.read_text(encoding="utf-8")) or {})
+        verdict = "INSIDE" if elapsed <= budget else "OVER"
+        print("ladder tier budget: " + f"{elapsed:.1f}" + "s against the DECLARED " + f"{budget:.0f}" + "s wall-clock "
+              "budget (config/rail_registry.yaml#tiers.fast_budget_seconds) - " + verdict
+              + ("" if verdict == "INSIDE" else ": the deep boundary needs re-drawing, which is an ARGUMENT over "
+                 "the measured numbers rather than a tolerance to widen (T-447)"), flush=True)
+    recorded = record_scan(recipe, lines, worst, faults, elapsed, opening=opening, timings=timings, tier=tier,
+                           skipped=[rail for _line, rail, _s in skipped])
+    print("ladder receipt: RECORDED " + str(len(lines)) + " declaring line(s) at tier " + tier + ", worst rc="
+          + str(worst) + " -> " + str(recorded.relative_to(REPO)) + " (coverage "
+          + line_set_fingerprint(recipe, lines) + ")")
+    if skipped:
+        #: ONE LINE PER DECLARED RAIL, not per declaring line, and TRUNCATED at the first '#' (a declaring line is a
+        #: command plus a comment that is often 300 chars of history). The full text is in the receipt; a report
+        #: nobody can read is not a report, and 52 untruncated lines buried the fault list the reader came for.
+        for rail, seconds in sorted({rail: sec for _line, rail, sec in skipped}.items(),
+                                    key=lambda pair: -pair[1]):
+            hits = sum(1 for _line, named, _s in skipped if named == rail)
+            print("  ---- " + f"{seconds:6.1f}" + "s SKIPPED (" + rail + ", " + str(hits) + " line(s)) - declared "
+                  "deep in config/rail_registry.yaml#tiers, so it still runs in `just health` and `just health-full`",
+                  flush=True)
+        print("  ---- a FAST scan is a READING of the ladder, never the whole-set verdict: the receipt records "
+              "tier=fast, so --receipt-check will NOT read it as the full-scan claim (T-447/D-2983)")
     if not faults:
-        print("ok ladder scan: " + str(len(lines)) + " line(s) RUN, 0 fault(s), " + f"{elapsed:.1f}" + "s")
+        print("ok ladder scan: " + str(len(run)) + " line(s) RUN at tier " + tier + ", 0 fault(s), "
+              + f"{elapsed:.1f}" + "s")
         return EXIT_CLEAN
     print("FAIL ladder scan: " + str(len(faults)) + " fault(s) in ONE pass (a prefix report would have shown only "
           "the FIRST):")
     for line, rc, dt in faults:
         print("  rc=" + str(rc) + " " + f"{dt:6.1f}" + "s " + line)
-    print("FAIL ladder scan: worst rc=" + str(worst) + " over " + str(len(lines)) + " line(s) in "
-          + f"{elapsed:.1f}" + "s")
+    print("FAIL ladder scan: worst rc=" + str(worst) + " over " + str(len(run)) + " line(s) run (tier " + tier
+          + ") in " + f"{elapsed:.1f}" + "s")
     return worst
 
 
@@ -1124,6 +1297,76 @@ def selftest() -> int:
           "the LIVE ladder is clean in every declared recipe - the control that would have caught BUG-584 at the "
           "boundary (MEASURED 2026-09-27 before this landing: recipe health carried 98 line(s) where 97 are "
           "DISTINCT)")
+    # ---- the TIER boundary (T-447): every input synthetic, so the cut is proved without running 1,219 s of rails
+    deep = {"scripts/slow.py": 100.0, "scripts/also_slow.py": 50.0}
+    always = {"scripts/pinned.py": "the anti-circle gate"}
+    body_tier = ["python3 scripts/slow.py --check", "python3 scripts/fast.py --check",
+                 "python3 scripts/pinned.py --check", "echo not a rail"]
+    ran, skipped = tier_partition(body_tier, deep, always)
+    check("a_fast_scan_skips_exactly_the_declared_deep_rails",
+          ran == ["python3 scripts/fast.py --check", "python3 scripts/pinned.py --check", "echo not a rail"]
+          and [rail for _line, rail, _s in skipped] == ["scripts/slow.py"],
+          "T-447: the boundary is the DECLARED list, so a line the declaration does not name can never be skipped "
+          "by it - and a line that is not a rail at all stays in the scan")
+    check("an_always_rail_outranks_the_deep_list",
+          any(names_rail(line, "scripts/pinned.py") for line in ran) and len(skipped) == 1,
+          "T-447: the always list WINS over the cheap cut, because the only reason to be on it is that skipping it "
+          "would make the fast scan a licence rather than a reading")
+    check("a_rail_name_does_not_match_a_LONGER_name",
+          not names_rail("python3 scripts/check_tests_extra.py", "scripts/check_tests.py"),
+          "T-447: the match is boundary-aware - a substring rule would let a future rail inherit a skip it never "
+          "asked for, which is the one way a fast path silently loses coverage")
+    check("the_fast_population_is_the_complement_of_the_declared_one",
+          len(ran) + len(skipped) == len(body_tier),
+          "T-447: every declaring line is accounted for exactly once - a partition that dropped a line would read "
+          "as a green scan that never ran it (C16)")
+
+    breakages = [
+        ("no tiers block", {}),
+        ("an empty deep list", {"tiers": {"deep": [], "always": [{"rail": "scripts/fast.py", "why": "w"}]}}),
+        ("a deep rail that does not exist",
+         {"tiers": {"deep": [{"rail": "scripts/no_such_rail.py", "seconds": 1.0}],
+                    "always": [{"rail": "scripts/fast.py", "why": "w"}]}}),
+        ("a deep rail with no measured seconds",
+         {"tiers": {"deep": [{"rail": "scripts/fast.py"}], "always": [{"rail": "scripts/parse.py", "why": "w"}]}}),
+        ("an always rail with no reason",
+         {"tiers": {"deep": [{"rail": "scripts/fast.py", "seconds": 1.0}],
+                    "always": [{"rail": "scripts/parse.py"}]}}),
+        ("a rail listed as BOTH deep and always",
+         {"tiers": {"deep": [{"rail": "scripts/parse.py", "seconds": 1.0}],
+                    "always": [{"rail": "scripts/parse.py", "why": "w"}]}}),
+    ]
+    for label, broken in breakages:
+        try:
+            tier_doc(broken)
+            answered = "no raise"
+        except SystemExit:
+            answered = "raise"
+        check("tier_declaration_refuses_" + label.replace(" ", "_"), answered == "raise",
+              "T-447/D-405: a skip list is the one place a fast path can lose coverage silently, so every shape "
+              "that could name nothing, name a ghost or name a rail twice is REFUSED rather than defaulted")
+
+    budgets = [("a missing budget", {"tiers": {"deep": [{"rail": "scripts/parse.py", "seconds": 1.0}],
+                                               "always": [{"rail": "scripts/fast.py", "why": "w"}]}}),
+               ("a zero budget", {"tiers": {"fast_budget_seconds": 0, "deep": [], "always": []}})]
+    for label, broken in budgets:
+        try:
+            fast_budget(broken)
+            answered = "no raise"
+        except SystemExit:
+            answered = "raise"
+        check("the_interactive_budget_refuses_" + label.replace(" ", "_"), answered == "raise",
+              "T-447 clause 2: a tier with no declared wall-clock budget cannot be claimed to COMPLETE inside "
+              "one, so the refusal is the claim's precondition rather than a formality")
+
+    try:
+        live_deep, live_always = tier_declaration()
+        named = "read (" + str(len(live_deep)) + " deep, " + str(len(live_always)) + " always)"
+    except SystemExit as err:
+        named = "REFUSED: " + str(err)
+    check("the_LIVE_tier_boundary_is_readable_and_its_subjects_exist", named.startswith("read"),
+          "T-447: the declared boundary resolves against the tree - " + named)
+
     # ---- the RECEIPT (D-2983/BUG-759): one rule, five answers, every input synthetic (no live tree)
     moment = datetime(2026, 10, 13, 12, 0, tzinfo=UTC)
     coverage = line_set_fingerprint("probe", got)
@@ -1135,6 +1378,19 @@ def selftest() -> int:
     check("a_recorded_green_scan_is_green", rc == EXIT_CLEAN and "MEASURED GREEN" in message,
           "D-2983: a whole-set verdict recorded over EXACTLY this coverage, inside its age budget, is the one "
           "state in which 'the ladder is green' is a measurement rather than a hope")
+    fast_rec = dict(fresh, tier="fast", skipped_deep=["scripts/slow.py"])
+    rc, message = receipt_verdict(fast_rec, coverage, len(got), recipe="probe", now=moment, max_age_hours=72)
+    check("a_FAST_record_never_satisfies_the_whole_set_obligation",
+          rc == EXIT_OWED and "tier fast" in message and "1 declared deep rail" in message,
+          "T-447/D-2983: the fast path exists to be SKIPPED in the daily loop, so it must never be able to "
+          "discharge the full-scan obligation - otherwise the 9.9x speed-up is bought by never measuring the "
+          "slow third of the ladder again")
+    pre_field = {k: v for k, v in fresh.items() if k != "tier"}
+    rc, message = receipt_verdict(pre_field, coverage, len(got), recipe="probe", now=moment, max_age_hours=72)
+    check("a_record_written_BEFORE_the_tier_field_still_reads_as_a_full_scan",
+          rc == EXIT_CLEAN,
+          "T-447: absent reads as 'all', which is what every pre-existing record did - a new field that silently "
+          "invalidated the history it did not describe would be a false red on a true measurement")
     red = dict(fresh, worst_rc=EXIT_FATAL, faults=[{"line": "sh -c 'exit 1'", "rc": 1, "seconds": 0.1}])
     rc, message = receipt_verdict(red, coverage, len(got), recipe="probe", now=moment, max_age_hours=72)
     check("a_recorded_ladder_red_is_not_silently_green", rc == EXIT_FATAL and "1 fault" in message,
@@ -1373,6 +1629,9 @@ def main(argv: list[str]) -> int:
     ap.add_argument("--banner", metavar="RECIPE", help="declare the prefix property of this recipe")
     ap.add_argument("--full", metavar="RECIPE", help="the recipe that reports the whole fault set (named here)")
     ap.add_argument("--collect", metavar="RECIPE", help="run every line of this recipe, reporting every fault")
+    ap.add_argument("--tier", choices=("all", "fast"), default="all",
+                    help="T-447: `fast` runs the declared fast population and REPORTS every skipped rail; its "
+                         "receipt records tier=fast, so it can never satisfy the whole-set obligation")
     ap.add_argument("--receipt-check", action="store_true",
                     help="report the RECORDED whole-set verdict as a tri-state exit code (D-2983/BUG-759)")
     ap.add_argument("--selftest", action="store_true")
@@ -1382,7 +1641,7 @@ def main(argv: list[str]) -> int:
     if a.banner:
         return banner(a.banner, a.full)
     if a.collect:
-        return scan(a.collect)
+        return scan(a.collect, a.tier)
     if a.receipt_check:
         recorded_rc, messages = receipt_lines(strict=True)
         for message in messages:

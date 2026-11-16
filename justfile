@@ -321,6 +321,25 @@ health-quick:
     python3 scripts/check_r5_verdicts.py --selftest || exit 1
     python3 scripts/check_session_plan.py --selftest || exit 1
 
+# T-447 (owner-approved 2026-11-16): THE FAST TIER - a WIDE reading of the ONE ladder, in ~144 s instead of 1,219 s.
+# WHY THIS IS A NEW LANE AND NOT A REPLACEMENT FOR `health-quick`. D-3263 chose `health-quick` deliberately as a
+# CURATED POSITIVE LIST of ~8 rails that terminates in 8.74 s (a budgeted owner check, its words). Folding the tier
+# into that recipe would have silently overturned that decision while looking like a simplification, so the two
+# doors stay separate and each keeps the property it was built for:
+#     `just health-quick`   ~9 s      8 curated front-door rails            (D-3263: "does the frontier look sane?")
+#     `just health-fast`    ~144 s    217 of 252 declaring lines            (T-447: "is anything broadly wrong?")
+#     `just health-full`    ~1,219 s  every line, every fault collected     (BUG-573: "what is the WHOLE fault set?")
+# The skipped population is DECLARED in config/rail_registry.yaml#tiers, never computed here (a rail's cost cannot
+# be known before it runs, and a cost-derived boundary would let the previous scan decide what the next one reads).
+# MEASURED 2026-11-16: 35 declaring lines cost >= 5 s and together 1,096.6 s (90% of the run); two rails are pinned
+# in by `always` (check_commit_frontier - the anti-circle gate; write_guard - the emitter, i.e. the precondition of
+# every "the diff is the proof" claim), so the fast run is 122.6 s of rails + 21.4 s pinned = ~144 s, 8.5x.
+# EVERY skipped rail is printed by name and by its measured cost, and the receipt records tier=fast, so
+# `--receipt-check` can never read this as the whole-set verdict: the speed-up is not bought by going quiet.
+health-fast:
+    @echo "=== Maxwell OS v3.0 Health Check (FAST tier, T-447 - `just health-full` for the whole set) ==="
+    python3 scripts/run_ladder.py --collect health --tier fast
+
 # D-2680/BUG-573: the WHOLE fault set in ONE run. `health` above is the fast, human-readable ladder and it
 # reports a PREFIX - a red line hides every line after it, which is why each repair round used to cost a new
 # session to discover the next fault. This recipe runs the same declared lines through the same guards and

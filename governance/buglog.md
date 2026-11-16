@@ -8,7 +8,7 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1628 decisions (census stamp e85a1706e04c930c, 2026-11-16) · 1387 bugs (364 open / 1021 closed / 2 held; highest OPEN = BUG-1531) · 132 open tasks (MUST 42 / SHOULD 84 / WORTH 6; OWNER-moved 1, pipeline-moved 131; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1628 decisions (census stamp e85a1706e04c930c, 2026-11-16) · 1388 bugs (364 open / 1022 closed / 2 held; highest OPEN = BUG-1531) · 132 open tasks (MUST 42 / SHOULD 84 / WORTH 6; OWNER-moved 1, pipeline-moved 131; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1628 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 890 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1628, D-2987/BUG-765)
 >
@@ -48383,3 +48383,51 @@ UNENFORCEABLE for the one directory where ad-hoc writes are most common.
 **WHAT THIS DOES NOT CLAIM.** It is not a defect in `write_guard` — the guard refused nothing here because it was
 never called. And it is not evidence that `check_file_modes` needs widening: it fired on the first occurrence
 after it was built, which is the strongest thing a new rail can do.
+## BUG-1546 (LOW, FIXED 2026-11-16) — THREE TRACKED HOMES CITED AN INVOCATION `model_eval_suite.py` HAS NEVER ACCEPTED, AND NOT ONE OF THEM WAS LIVE CODE, SO NO RAIL COULD SEE THEM
+
+**WHAT HAPPENED.** `config/r5_review_gate.yaml` twice named `tools/model_eval_suite.py reviewing_verdict_gate` as a
+COMMAND — once as the producer of the ceiling evidence ("MEASURED 2026-11-06 with ZERO model calls", line 613) and
+once as the mechanical enforcer of the gate (line 668). That form has never existed in any revision: the parser at
+HEAD and at every ancestor takes `--models`, `--models-file`, `--suites`, `--limit`, `--selftest` and NO positional
+(`git log -S'add_argument("gate"'` over that file = empty). MEASURED 2026-11-16: the cited form exits
+`rc 2  error: unrecognized arguments: reviewing_verdict_gate gpt-oss-20b-MXFP4-Q8`. The property the sentence
+CLAIMED is true of the tool — the supported form
+`tools/model_eval_suite.py --models <model> --suites reviewing_verdict` pools the STORED rows, prints `0 new
+results`, 37 s, rc 0, no model call — it was simply attached to a command that cannot run.
+
+**WHY IT SURVIVED, stated as the general finding.** A command citation is PROSE. The nine preflight rails read bytes,
+modes, digests, verdicts and the register. `check_revoked_references.py` is the nearest thing to a citation rail and
+its own docstring fixes the boundary: "in YAML/TOML/justfile a VALUE is a reference and a comment is not", and its
+subject is a REVOKED TOKEN in LIVE CODE, not a path inside a comment. A rail for this class would have to parse
+argparse out of a target's source and guess which embedded strings are invocations — a grammar INVENTED, not found —
+which is the same refusal BUG-1544 recorded one sitting earlier. The second reason it survived is WARMTH:
+`config/r5_review_gate.yaml` is caught by `tier_by_path`'s `*` catch-all and is FAST tier, so no reviewer token ever
+reached it either.
+
+**THE SWEEP, and where it stops — the part that matters.** A supersession that is not swept out of every home that
+quotes it is a fork (BUG-1544's rule), so every TRACKED home was enumerated rather than the one it was found in:
+  1. `config/r5_review_gate.yaml` lines 613 and 668 — **LIVE, FIXED** (now lines 613-621 and 678). Both comments name
+     the invocation that runs, name `tools/eval_bench_gate.py` as the pooling's home since T-462's split, and say in
+     place that the old text read a LOCATION as a COMMAND. The figures are untouched: this repair measured nothing.
+  2. `config/decisions.yaml`, D-3168's `decision:` scalar — **RESIDUAL, deliberately not touched.** It is a settled
+     decision record that many rails read (`check_decision_membership`, `rederive_isor_store`,
+     `check_revoked_references`); correcting a citation inside it is a REWRITE of a record, and the house form for
+     that is a BANNER, for which a YAML scalar has no room. It is corrected HERE instead, which is the append-only
+     form of the same act.
+  3. `governance/session_plan_20260924.yaml`, the 2026-11-09 T-371 grant `addendum:` — **RESIDUAL, not touched**,
+     same reason: a dated grant is the record of what was declared, and rewriting it would make the ledger agree with
+     today by forgetting yesterday.
+  4. `temp/bench1537/r5_review_gate.*.yaml`, three gitignored scratch copies — not homes at all; `temp/` is the
+     jurisdiction hole BUG-1545 named, and a stale COPY of a live config is the second class of artifact it hides.
+
+**THE COST OF THE REPAIR, measured rather than assumed.** Zero gate draws: `config/r5_review_gate.yaml` is on
+`never_self_review` and is fast tier, and the two whole-file APPROVEs already drawn for T-462 limb 2 bind
+`sha256_16` of the two SPLIT files, never the gate config (checked on the receipts: `90011750838cb02f`,
+`06693568ad004e98` both still name their files at 60,387 and 57,709 bytes). The one thing that could have gone wrong —
+a verdict that silently depended on the gate config's digest — was read off the journal before the edit, not after.
+
+**WHAT THE CLASS COSTS WHEN IT IS NOT FIXED.** BUG-1544 is the same file's other stale citation and it reached a live
+owner decision: the owner read a dead rule and ratified it. This one is a pointer rather than a rule, so its cost is
+one `rc 2` and a usage message that lists every legal flag — which is why it is LOW. The reason to fix it anyway is
+the rule BUG-1544 established, and the reason to RECORD it is that the class now has two instances in one file and
+no rail that can ever see the third.

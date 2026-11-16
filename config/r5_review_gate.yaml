@@ -610,8 +610,16 @@ bench:
   # FOUR more false rejects than the incumbent has today (7 of 24) - four times the instability ever documented.
   # 0.20 is REFUSED on (1): two item flips (0.2083) would fire it.
   #
-  # MEASURED 2026-11-06 with ZERO model calls (`tools/model_eval_suite.py reviewing_verdict_gate`, which only pools
-  # stored rows): false_reject 3/24 = 0.1250, false_approve 2/24 = 0.0833, false_insufficient 1/24 = 0.0417,
+  # MEASURED 2026-11-06 with ZERO model calls. THE INVOCATION IS NAMED HERE BECAUSE THE OLD ONE COULD NOT RUN
+  # (BUG-1546, MEASURED 2026-11-16): this line used to read `tools/model_eval_suite.py reviewing_verdict_gate`, a
+  # CLI SUBCOMMAND that argparse has never accepted in any revision of that file (`git log -S'add_argument("gate"'`
+  # is empty; the parser takes --models/--models-file/--suites/--limit/--selftest only), so the citation exited rc 2
+  # `error: unrecognized arguments` for anyone who tried to reproduce the numbers below. What DOES run, and only
+  # pools the stored rows: `tools/model_eval_suite.py --models <model> --suites reviewing_verdict` - rc 0, prints
+  # `0 new results`, 37 s, no model call - whose pooling step is `reviewing_verdict_gate`, which lives in
+  # tools/eval_bench_gate.py since T-462's H-measures/G-judges split. The figures that follow are unchanged and were
+  # not re-measured by this repair: false_reject 3/24 = 0.1250, false_approve 2/24 = 0.0833,
+  # false_insufficient 1/24 = 0.0417,
   # acc 0.8750, margin +0.3750, n=48 (24 fixture items x 2 runs). CAVEAT, carried on the receipt and NOT repaired
   # here: rows_off_instrument = 48/48 - the current instrument fingerprint `ee554da13c67296c` appears on NO row, so
   # every pooled row was measured with an instrument this tree no longer carries. The ceiling is therefore declared
@@ -665,7 +673,10 @@ bench:
     BUG-1198). v2 (D-3167) had both near chance (0.6250/0.5833); scoping "verify its own work" to
     world-acting scripts (not pure-transform functions) flipped gpt-oss from a serial-rejector to the first
     passing reviewer - the clause, not the model, was the defect. The gate is MECHANICALLY enforced by
-    tools/model_eval_suite.py reviewing_verdict_gate + _report_reviewer_gate, which uses ONLY the current
+    `reviewing_verdict_gate` + `_report_reviewer_gate`, which live in tools/eval_bench_gate.py since T-462's
+    H-measures/G-judges split and are DRIVEN from tools/model_eval_suite.py main() under `--suites reviewing_verdict`
+    (BUG-1546: this line read that older location as a COMMAND - `tools/model_eval_suite.py reviewing_verdict_gate` -
+    which was never a subcommand, so the pointer and the invocation failed together), and which use ONLY the current
     fixture's ids (never pools fixture versions).
     THE SENTENCE ABOVE IS HISTORY AND NOT A CLAIM ABOUT TODAY (D-3529, BUG-1537, MEASURED 2026-11-16). Those figures
     were read off a fixture that RESTATED the reviewer's question by hand; tools/r5_reviewer_fixture.py now INVOKES
@@ -850,15 +861,23 @@ diff_scope:
     #: 62,488 / 27,989 / 18,394 bytes, all three whole-file reviewable, and `main()` stayed in place so not one of the
     #: four `justfile` invocations or two `rail_registry.yaml` entries changed. A remedy that names the wrong seam is
     #: still a remedy; what it cannot do is stay on the list after the defect has left.
-    - path: tools/model_eval_suite.py
-      cause: cap
-      why: >-
-        T-461, MEASURED 2026-11-16: 102,320 -> 110,344 bytes across three landed repairs in one evening - T-458
-        (rates read BY TIER), BUG-1541 (a stable instrument identity) and BUG-1542 (the `unparsed` ceiling). Each was
-        certified by a DIFF draw (@8ee37e4bdec8e3ee, @82a9643adfdaacd4) because the whole-file reading had silently
-        stopped being possible, and each repair therefore bought the next one a narrower window. The instrument that
-        produces every bench certificate is now itself only reviewable by its change: the gate should STATE that,
-        not discover it.
+    #: RETIRED 2026-11-16 by T-462 limb 2. The entry (kept verbatim so a reader can check the retirement) read:
+    #: "path: tools/model_eval_suite.py / cause: cap / T-461, MEASURED 2026-11-16: 102,320 -> 110,344 bytes across three
+    #: landed repairs in one evening - T-458 (rates read BY TIER), BUG-1541 (a stable instrument identity) and BUG-1542
+    #: (the `unparsed` ceiling). Each was certified by a DIFF draw (@8ee37e4bdec8e3ee, @82a9643adfdaacd4) because the
+    #: whole-file reading had silently stopped being possible, and each repair therefore bought the next one a narrower
+    #: window. The instrument that produces every bench certificate is now itself only reviewable by its change: the
+    #: gate should STATE that, not discover it." THE SPLIT LANDED ON THE MEASURED SEAM AND IT IS THE ONE THE SUBJECT
+    #: ALREADY EXPRESSED: the harness MEASURES (draws, grades, stamps rows with an instrument fingerprint) and the gate
+    #: JUDGES (reads stored rows against a declared policy and decides pass/refuse) - and four of the gate's members,
+    #: `tier_gate_reasons`, `ceiling_reasons`, `population_reconciliation` and `pool_decision`, were already PURE
+    #: functions of dicts sitting inside the instrument for no reason but history. Separating the instrument from the
+    #: judge is R5's own generator != verifier rule made structural. Result: tools/model_eval_suite.py 60,387 and
+    #: tools/eval_bench_gate.py 57,709, both whole-file reviewable. The instrument fingerprint PROVES the move was
+    #: inert: `_instrument_fp("reviewing_verdict")` = de1cd9a9e74d2dd8 before and after, because it digests grader
+    #: SOURCE TEXT from tools/eval_suites.py and no character of the identity machinery moved. THIS IS THE LAST
+    #: `cause: cap` ENTRY IN THE TREE: what remains here is `pipeline/stage4_merge.py` (156,616) under the owner-gated
+    #: writer census, which is the one crossing no split can repair.
   #: D-3512 CLAUSE A - THE ROUTE MAY NEVER REVIEW ITS OWN LOOSENING. These paths define or read the review gate, the
   #: cap, or this block. Reviewing them at diff scope would ask the gate to approve its own loosening from a window
   #: that omits the policy it sits inside. They are in-cap (measured 2026-11-15: 44,120 / 60,543 / 60,501 chars), so

@@ -581,10 +581,18 @@ def s2_checkpoint_for(s4_checkpoint: Path) -> Path:
     return S4_DIR.parent / S2_DIR.name / s4_checkpoint.parent.name / "checkpoint.jsonl"
 
 
-#: The declared debt ceiling for the S2->S4 FORWARD direction (T-423). Read FAIL-CLOSED by
-#: scripts/audit_s4_final.py: absent is not zero, it is UNMEASURED, and a gate that cannot find its
-#: ceiling must not invent one.
-S4_CONSERVATION = dict(_CFG.get("stage4", {}).get("conservation", {}) or {})
+#: The declared debt ceiling for the S2->S4 FORWARD direction (T-423). ABSENT IS NOT ZERO - it is UNMEASURED,
+#: and a gate that cannot find its ceiling must not invent one. Since BUG-1547 that sentence is TRUE OF THIS
+#: LINE rather than delegated to its consumer: it read `dict(_CFG.get("stage4", {}).get("conservation", {}) or
+#: {})`, which is exactly the shape `required_mapping` exists to refuse (an absent block read as `{}`) while the
+#: sentence above claimed the opposite - a declaration contradicting its own code, which is the BUG-1546 family.
+#: `scripts/audit_s4_final.py` is the ONE consumer: it passes `forward_unrouted_ceiling` into `conservation()`,
+#: so a config edit that dropped the block handed that gate `None` and the audit reported on a ceiling nobody
+#: declared. MEASURED 2026-11-16: the block IS declared (config/pipeline_config.yaml#stage4.conservation,
+#: forward_unrouted_ceiling 4, declared 2026-11-15), so this read changes NO value today and cannot break a
+#: reader; it changes only what ABSENCE does. `required()` is not a new failure mode in this module - roughly
+#: thirty sibling cells one screen away are already import-fatal (D-2982), and this was the anomaly.
+S4_CONSERVATION = required_mapping(_CFG, "stage4", "conservation", where=_CFG_HOME)
 
 
 # ── BUG-1471: evidence eligibility (allow-list, D-3472 spirit) — thresholds + patterns ──────────

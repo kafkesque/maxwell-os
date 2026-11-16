@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1628 decisions (census stamp e85a1706e04c930c, 2026-11-16) · 1389 bugs (365 open / 1022 closed / 2 held; highest OPEN = BUG-1547) · 130 open tasks (MUST 42 / SHOULD 82 / WORTH 6; OWNER-moved 1, pipeline-moved 129; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1628 decisions (census stamp e85a1706e04c930c, 2026-11-16) · 1389 bugs (364 open / 1023 closed / 2 held; highest OPEN = BUG-1531) · 130 open tasks (MUST 42 / SHOULD 82 / WORTH 6; OWNER-moved 1, pipeline-moved 129; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1628 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 890 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1628, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 365 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 102 · 🟨 MED 195 · 🟩 LOW 53 · UNLABELLED 0 (BUG-757) of 365 open.
+> Open BUGS by severity (population = the census's 364 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 102 · 🟨 MED 195 · 🟩 LOW 52 · UNLABELLED 0 (BUG-757) of 364 open.
 >
 > **OWNER LANE (1) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -48431,7 +48431,7 @@ owner decision: the owner read a dead rule and ratified it. This one is a pointe
 one `rc 2` and a usage message that lists every legal flag — which is why it is LOW. The reason to fix it anyway is
 the rule BUG-1544 established, and the reason to RECORD it is that the class now has two instances in one file and
 no rail that can ever see the third.
-## BUG-1547 (LOW, OPEN 2026-11-16) — A C12 MIGRATION READ `stage4.conservation` WITH A CODE DEFAULT INSTEAD OF `required()`, TAKING THE SHADOWED-DECLARED CENSUS 300 -> 301 — AND `just health` IS DECLARED TO SHRUG AT THAT
+## BUG-1547 (LOW, FIXED 2026-11-16) — A C12 MIGRATION READ `stage4.conservation` WITH A CODE DEFAULT INSTEAD OF `required()`, TAKING THE SHADOWED-DECLARED CENSUS 300 -> 301 — AND `just health` IS DECLARED TO SHRUG AT THAT
 
 **WHAT HAPPENED, MEASURED 2026-11-16 (found while closing T-464, unrelated to it).**
 `python3 scripts/check_config_defaults.py --check` prints:
@@ -48468,3 +48468,46 @@ a worse trade than the census fault.
 **STATE: OPEN, deliberately.** Filing mid-act and repairing later is the rule (AUTO-LOG BUGS); the act that found
 it (T-464) is a control-identity repair and folding an unrelated config-read change into it would be the
 review-class drift BUG-1543 was about.
+
+**RESOLUTION (2026-11-16, owner choice: "measure `required()`").** `S4_CONSERVATION` is now
+`required_mapping(_CFG, "stage4", "conservation", where=_CFG_HOME)`. `required_mapping` is the function the
+module ALREADY carries for exactly this sentence ("an absent block must never read as {} (C16)"), so the repair
+is the module's own idiom rather than a new one - and it removes the defect instead of re-recording it: the
+shadowed-declared count returns to **300, the declared ceiling, with NO ceiling raised**, which is the stronger
+of the two remedies the entry named.
+MEASURED, each read here: (1) the value is unchanged - `S4_CONSERVATION` reads
+`{'forward_unrouted_ceiling': 4, 'declared': '2026-11-15', ...}`, ceiling 4, so no consumer can move;
+(2) `scripts/audit_s4_final.py --help` resolves, i.e. the ONE consumer's import chain is intact;
+(3) `check_config_defaults.py --check` -> **rc 0**, 300 shadowed-declared over 806 modules, key set equal to the
+receipt; (4) its own selftest still fires 15/15, so the ceiling is still SEEN to fail when it is exceeded;
+(5) `--selftest` at HEAD carries the very control that governs what happened next: "a receipt whose MODULE count
+moved is STALE and must be re-recordable by the rail (D-2989)"; (6) ruff 30 findings before and 30 after, so the
+edit introduced none - measured by stashing the file, not asserted.
+
+**WHAT THE FIX REVEALED, which is the part worth keeping.** Repairing the ceilING exposed a SECOND staleness the
+first one had been hiding: `counts.modules 781 -> 806`. It was already printed in every earlier run and unread,
+because the rail exited on the louder fault first. Re-recorded with `--record`, which the rail's own contract
+permits for a MEASURED field (D-2642) - and the diff PROVES no ceiling moved: `config/derivations.yaml` is
+byte-identical, `ceilings` stays `{shadowed_declared: 300, undeclared: 3}`. So one repair fixed two facts and one
+of them had never been visible: a defect does not arrive alone, it arrives behind the one in front of it.
+
+**THE DESIGN RULE THIS EARNS (codified here because it is one sentence and it generalises).** A rail must not
+report a DETERMINISTIC SELF-INCONSISTENCY - its own recorded baseline disagreeing with the tree - through the same
+exit code that means "a human judgement is owed". The first is re-recordable by the rail (as above, in one
+command, with no decision); the second is not (BUG-457's whole point). Sharing exit 2 makes the re-recordable one
+wait for a human who is not being asked anything: MEASURED 2026-11-16, `justfile` carries **83** lines that
+tolerate rc 2 as "owner-owed, loud, NOT fatal", so a class-(b) fact enters that chorus and is never singled out.
+This entry is the count-visible proof: the ceiling moved on 2026-11-15 and was found on 2026-11-16 only because
+one rail was run ALONE and its output read line by line.
+
+**THE PREVENTION IS ALREADY DECLARED AND IS STILL MISSING: T-447 (MUST, `instrument_missing`).** Its gate is
+exactly this class - "a reader states, per rail, its TIER and the age of its last receipt, and refuses GREEN for
+any rail whose receipt is older than its declared budget" - and its own measured cost is on the row: `just health`
+executes **13 of the ladder's 250 command lines**, and the first whole-set reading found **22 red rails where 4
+were known**. BUG-1547 is that instrument's second measured instance. It is recorded HERE and not on T-447, and that
+is not an omission: `task_register.py --amend T-447 --set evidence=...` is REFUSED by design ("evidence
+is not a narrowing cell - only gate, title, no_command_reason may be amended"), because a measurement is
+not an editorial cell. T-447 is already MUST, so there is no rung to raise and no argument the row is
+short of - it needs the INSTRUMENT BUILT. No new
+rail was built here: inventing a parallel reader beside a declared-missing one is how a fix becomes a fork
+(BUG-1544's rule), and the honest move is to cite the owed instrument with an instance that proves its value.

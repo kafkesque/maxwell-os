@@ -3,8 +3,8 @@
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
   "total_ids": 1389,
-  "open_n": 365,
-  "closed_n": 1022,
+  "open_n": 364,
+  "closed_n": 1023,
   "held_n": 2,
   "c15_threshold": 5,
   "c15_must_append_to_handoffs": true,
@@ -3833,17 +3833,6 @@
         "scripts/hardware_calibrate.py",
         "scripts/run_ladder.py"
       ]
-    },
-    {
-      "id": "BUG-1547",
-      "title": "(LOW, OPEN 2026-11-16) \u2014 A C12 MIGRATION READ `stage4.conservation` WITH A CODE DEFAULT INSTEAD OF `required()`, TAKING THE",
-      "events": 1,
-      "artifacts": [
-        "config/pipeline_config.yaml",
-        "governance/buglog.md",
-        "pipeline/pipeline_paths.py",
-        "scripts/check_config_defaults.py"
-      ]
     }
   ],
   "closed": [
@@ -4868,7 +4857,8 @@
     "BUG-1543",
     "BUG-1544",
     "BUG-1545",
-    "BUG-1546"
+    "BUG-1546",
+    "BUG-1547"
   ],
   "held": [
     {

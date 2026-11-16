@@ -75,7 +75,8 @@ DERIVE_FAILED = "FAILED"
 CLAIM_FIELDS = ("model", "source")
 #: fields that MOVE when a new measurement lands: reported, never fatal.
 STANDING_FIELDS = ("status", "value", "n_readings", "gate", "gate_ruler")
-#: D-3525: A QUALIFICATION IS A CLAIM ABOUT THE RULER, so claiming one the receipts do not support is a FAULT and not
+#: D-3526 (rule born D-3525, now superseded): A QUALIFICATION IS A CLAIM ABOUT THE RULER, so claiming one the receipts
+#: do not support is a FAULT and not
 #: a stale reading. The asymmetry is the point: a face that claims LESS than its receipts support is a face nobody
 #: re-cut (a note), while a face that claims MORE is asserting evidence it does not have - the class this whole
 #: sitting was spent on (a seat reading QUALIFIED on a release candidate's verdict, BUG-1520).
@@ -182,7 +183,7 @@ def compare(claim: dict[str, Any], derived: dict[str, Any]) -> tuple[list[str], 
                     f"role {role!r}: {field} reads {claimed.get(field)!r} in the face, "
                     f"{fresh.get(field)!r} from the receipts"
                 )
-        #: D-3525: OVER-CLAIMING IS A FAULT, UNDER-CLAIMING IS A NOTE. A face that says QUALIFIED while its own
+        #: D-3526: OVER-CLAIMING IS A FAULT, UNDER-CLAIMING IS A NOTE. A face that says QUALIFIED while its own
         #: receipts support only PROVISIONAL is asserting a qualification it does not have - which is exactly how the
         #: reviewer seat read QUALIFIED on a release candidate's verdict for a whole sitting (BUG-1520). The reverse
         #: direction stays a note below, because a seat that claims LESS is merely stale, and calling that fatal would
@@ -190,7 +191,7 @@ def compare(claim: dict[str, Any], derived: dict[str, Any]) -> tuple[list[str], 
         if str(claimed.get("status") or "") == "QUALIFIED" and str(fresh.get("status") or "") != "QUALIFIED":
             faults.append(
                 f"role {role!r}: the face claims QUALIFIED but its receipts support "
-                f"{fresh.get('status')!r} - a qualification is a claim about the RULER that measured it (D-3525): "
+                f"{fresh.get('status')!r} - a qualification is a claim about the RULER that measured it (D-3526): "
                 f"{str(fresh.get('gate_ruler') or 'the receipts name no ruler')}"
             )
         for field in STANDING_FIELDS:
@@ -253,7 +254,7 @@ def gate_notes(cfg: dict[str, Any], derived: dict[str, Any], gate_rows: dict[str
             continue
         measured_under = str(row.get("engine") or "")
         stamp = str(row.get("ts") or "no timestamp")
-        #: D-3525: the SEAT's own verdict on whether that ruler could qualify her, APPENDED rather than re-derived.
+        #: D-3526: the SEAT's own verdict on whether that ruler could qualify her, APPENDED rather than re-derived.
         #: `gate_ruler` is the resolver's output (the ONE home of the rule), so this rail reports what was decided
         #: instead of deciding it again (C12/D-2646). Without this suffix the note below reads as a green light -
         #: "the SAME ruler as the live engine" - while the seat is in fact withheld from QUALIFIED by that ruler.
@@ -272,6 +273,35 @@ def gate_notes(cfg: dict[str, Any], derived: dict[str, Any], gate_rows: dict[str
     return out
 
 
+def qualification_census(cfg: dict[str, Any], derived: dict[str, Any]) -> list[str]:
+    """A face where NOT ONE gated seat reads QUALIFIED is a NAMED alarm, never a quiet reading. PURE.
+
+    WHY THIS EXISTS (BUG-1529). D-3525 shipped a `[final]`-only allow-list onto a machine whose ONLY engine is
+    0.8.0rc1, so every gated seat flipped to PROVISIONAL - correctly applying a wrong rule - and NOTHING anywhere
+    said so. A face that withholds every qualification is indistinguishable from a face reporting a hard measurement:
+    both read as "the resolver spoke", and that ambiguity is what let the rule survive a sitting and an owner review.
+    The remedy for a mass demotion is not a rail that can go green; it is a sentence printed on every run saying the
+    harness is currently resting on ZERO qualification.
+
+    A NOTE, not a fault, and the distinction is load-bearing: a zero-qualified face is the CORRECT reading for a few
+    minutes after every engine change (the evidence under the old instrument is legitimately stale), so making it
+    fatal would teach us to skip the rail. Loud on every run is what "loud" means (BUG-457).
+    """
+    roles = cfg.get("roles") or {}
+    seats = derived.get("roles") or {}
+    gated = [role for role, spec in sorted(roles.items()) if (spec or {}).get("require_gate") and role in seats]
+    if not gated:
+        return []   # a host that gates nothing has no qualification to census (D-3189 names that absence itself)
+    qualified = [role for role in gated if str((seats.get(role) or {}).get("status") or "") == "QUALIFIED"]
+    if qualified:
+        return []
+    return [
+        f"NO SEAT READS QUALIFIED: all {len(gated)} gated role(s) ({', '.join(gated)}) hold no qualification on the "
+        f"live instrument. A face that withholds EVERY seat is indistinguishable from a measurement, which is why it "
+        f"is named here instead of inferred (D-3526/BUG-1529) - read the gate_ruler line on each seat for the reason"
+    ]
+
+
 def gate_notes_from_disk(derived: dict[str, Any]) -> list[str]:
     """The IMPURE edge: read the profile + the bench ledgers, then hand the pure classifier its two faces."""
     try:
@@ -279,7 +309,7 @@ def gate_notes_from_disk(derived: dict[str, Any]) -> list[str]:
     except (OSError, yaml.YAMLError) as exc:  # C16: log the reason, never a silent empty note list
         return [f"the gate ledgers could not be classified: {PROFILE} is unreadable ({exc}) — every gate's ruler "
                 f"is UNNAMED for this run"]
-    return gate_notes(cfg, derived, gates(cfg))
+    return gate_notes(cfg, derived, gates(cfg)) + qualification_census(cfg, derived)
 
 
 def exit_code(faults: list[str], state: str) -> int:
@@ -317,15 +347,15 @@ def controls() -> list[tuple[str, bool]]:
     claim, fresh = _fixture()
     out.append(("a face that EQUALS its derivation is quiet in both directions", compare(claim, fresh) == ([], [])))
 
-    # D-3525: OVER-CLAIMING A QUALIFICATION IS A FAULT; UNDER-CLAIMING IS ONLY STALE. Both directions, because a
+    # D-3526: OVER-CLAIMING A QUALIFICATION IS A FAULT; UNDER-CLAIMING IS ONLY STALE. Both directions, because a
     # rule that fires on both directions would redden the rail every time a measurement improves.
     claim, fresh = _fixture()
     fresh["roles"]["review"]["status"] = "PROVISIONAL"
-    fresh["roles"]["review"]["gate_ruler"] = "the r5_review verdict was measured under 0.8.0rc1 (prerelease) - D-3525"
+    fresh["roles"]["review"]["gate_ruler"] = "the r5_review verdict was measured under 0.9.0, the ADOPTED ruler is 0.8.0rc1 - D-3526"
     faults, notes = compare(claim, fresh)
     out.append((
-        "a face claiming QUALIFIED on receipts that support only PROVISIONAL is a FAULT and names the ruler (D-3525)",
-        len(faults) == 1 and "QUALIFIED" in faults[0] and "D-3525" in faults[0],
+        "a face claiming QUALIFIED on receipts that support only PROVISIONAL is a FAULT and names the ruler (D-3526)",
+        len(faults) == 1 and "QUALIFIED" in faults[0] and "D-3526" in faults[0],
     ))
     claim, fresh = _fixture()
     claim["roles"]["review"]["status"] = "PROVISIONAL"
@@ -432,6 +462,23 @@ def controls() -> list[tuple[str, bool]]:
     out.append((
         "a role that declares NO gate produces no ruler note — the absence is D-3189's to name, not this one's",
         gate_notes(gate_cfg, gate_fresh, {"r5_review": {}}) == unresolved,
+    ))
+
+    # ── BUG-1529: A FACE THAT WITHHOLDS EVERY SEAT SAYS SO — both directions, because a census that only ever
+    # fires is indistinguishable from one that always fires (the demotion must be loud, and the normal case silent).
+    zero = {"roles": {"review": {"status": "PROVISIONAL", "gate_ruler": "r"}, "brain": {"status": "UNDER-SAMPLED"}}}
+    out.append((
+        "a face where NO gated seat is QUALIFIED is NAMED loudly, not left to be inferred (BUG-1529)",
+        len(qualification_census(gate_cfg, zero)) == 1
+        and "NO SEAT READS QUALIFIED" in qualification_census(gate_cfg, zero)[0]
+        and "review" in qualification_census(gate_cfg, zero)[0]
+        and "brain" not in qualification_census(gate_cfg, zero)[0],
+    ))
+    one = {"roles": {"review": {"status": "QUALIFIED"}, "brain": {"status": "UNDER-SAMPLED"}}}
+    out.append((
+        "one QUALIFIED seat is enough to keep the census silent — an ungated role cannot mask it either way",
+        qualification_census(gate_cfg, one) == []
+        and qualification_census({"roles": {"brain": {}}}, zero) == [],
     ))
     return out
 

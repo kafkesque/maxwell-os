@@ -737,24 +737,62 @@ first draft of the new keep-awake reader answered "no declaration" for a registr
 was simply absent from the interpreter that ran it. The environment is not a detail of the command; it is part of
 the instrument, and an instrument that changes with the shell produces verdicts about the shell.
 
-**AND THE RULE THE OWNER TOOK ON 2026-11-16 ("I approve your recommendation (A)"): AN RC MAY MEASURE, NEVER QUALIFY
-(BUG-1520, HARNESS-GRADE, D-3525).** One weight-set, two engines, one night: 0/24 abstentions and 1/24 false approves
-under 0.7.3, 3/24 and 2/24 under 0.8.0rc1, reproduced byte-identically on a second registered draw. So a release
-candidate is a MOVING INSTRUMENT — it is exactly the thing that changes between the measurement and the decision — and
-evidence taken on one may inform a decision but may never be the evidence a seat QUALIFIES on.
+**AND THE RULE THAT REPLACED IT ON 2026-11-16, ON THE OWNER'S CORRECTION: THE RULER MUST BE THE ADOPTED ONE
+(BUG-1529, HARNESS-GRADE, D-3526 — D-3525 was WRONG and is SUPERSEDED).** D-3525 said "an RC may measure, never
+qualify" and made `qualifying_classes: [final]` load-bearing. On THIS machine that withholds **every** qualification,
+permanently: `0.8.0rc1` IS the engine (plist `CFBundleShortVersionString`, `CFBundleVersion 3731`), it is what every
+dependency was deliberately moved onto, and no final build is scheduled. The error in one line: it classified the
+ruler by **upstream's release label**, which answers the vendor's question, not ours — *is this the instrument we
+adopted, and is it the one installed?*
 
-  * **the declaration**: `config/hardware_profile.yaml#qualification` — `qualifying_classes: [final]` plus the grammar
-    that decides a version's class. An ALLOW-LIST, so an engine class nobody has admitted yet is refused by default.
-  * **the readers**: `scripts/lib/calib_reading.py#engine_class` / `#qualifies` / `#seat_status`. Fail-closed three
-    ways: a missing declaration RAISES, an UNRECORDED ruler does not qualify, and a tail matching no mark is
-    `unclassified` and is NOT final.
-  * **the visible consequence**: a gate PASS on a non-admitted ruler still SELECTS the seat and reads PROVISIONAL with
-    `gate_ruler` naming the refusal. Emptying the seat on every bump was REFUSED as option (C): it is the outage the
-    rule exists to prevent, not a defence against it.
-  * **the asymmetry that matters in any claim**: over-claiming is a FAULT, under-claiming is a NOTE. A face asserting
-    QUALIFIED against receipts that support only PROVISIONAL is asserting evidence it does not have; a face asserting
-    less than it could is merely stale, and fatality there would redden the rail every time a measurement improved.
+  * **the rule is ONE ENFORCED CONJUNCT in one function**, `scripts/lib/calib_reading.py#seat_status`:
+    **(a) LEGITIMACY — ENFORCED** — the verdict's ruler IS the ADOPTED ruler. **(b) CURRENCY — DEFERRED as a task
+    row in the D-3526 commit, NOT dropped** — the verdict's ruler must *also* be the LIVE one (stale evidence welds a
+    current speed cell to an old accuracy cell = the BUG-1515 false pretence). It waits because applying it needs the
+    live engine at a call site inside `hardware_calibrate.py`, which is over the review cap: FOUR measured attempts to
+    review that one-line cross-file change returned two INSUFFICIENT and two REJECT, both naming the same blind spot
+    (a diff reviewer cannot see the callee). Overriding the reviewer or raising the cap are the two bypasses this tree
+    refuses by name, so (b) lands with T-451.
+  * **the declaration**: `config/hardware_profile.yaml#qualification.adopted` — `{version, build, adopted_on, why}` —
+    is the **one** home of "which instrument this harness uses". An instrument becomes ours by an **owner act recorded
+    in config**, never by being installed. `qualification.class_marks` stays, but only to (i) make an *unclassifiable
+    adoption RAISE* and (ii) NAME the instrument's class in every refusal. The class is no longer a gate either way
+    (D-3525 also had `final` bypassing its own allow-list — an allow-list that was never authoritative).
+  * **the visible consequence**: a gate PASS on a non-adopted or non-live ruler still SELECTS the seat and reads
+    PROVISIONAL with `gate_ruler` naming the reason **and the remediation**. Emptying the seat was REFUSED as option
+    (C): that is the outage the rule exists to prevent. `gate_ruler` is EMPTY on success — a non-empty cell means
+    "this ruler could not qualify this seat".
+  * **the asymmetry that matters in any claim**: over-claiming is a FAULT, under-claiming is a NOTE.
+  * **a face where NO seat is QUALIFIED now SAYS SO**: `scripts/check_seat_claim.py#qualification_census` prints
+    "NO SEAT READS QUALIFIED" on every run. A mass demotion is indistinguishable from a hard measurement, and that
+    ambiguity is why a wrong rule survived a sitting. A NOTE, not a fault — a zero-qualified face is correct minutes
+    after any engine change, and a rail that must be skipped is not a rail.
+  * **THE TRANSFERABLE LESSON — A CONTROL MUST SPEAK ABOUT THE WORLD THIS HOST IS IN.** D-3525's only live-config
+    control asserted `qualifies("0.7.3") and not qualifies("0.8.0rc1")`: **green on a machine that has never run
+    0.7.3.** Where a rule is about a declaration, control it against the declaration actually in the tree (does it
+    name a ruler? is it classifiable? does it admit ITSELF and refuse everything else?), not against a plausible
+    fiction. Both conjuncts are now controlled independently against two declarations, because a set where both fail
+    together cannot tell the rules apart.
   * **how to apply it without re-deriving anything**: when a verdict looks worse after an engine change, ASK THE
     RULER FIRST — `python3 scripts/measure_ruler_noise.py` before any ceiling, model or fixture is discussed. The
-    order of suspicion is ruler, then fixture, then model; the reverse order is how a sitting gets spent measuring a
-    model that did not move.
+    order of suspicion is ruler, then fixture, then model. AND IF THE RULER IS FINE, the next question is CURRENCY:
+    is the evidence from the same build we are running? A label is not a measurement — RULER_NOISE measured this RC
+    reproducing 48 of 48 item verdicts byte-identically across two registered draws.
+
+**NEW, MEASURED 2026-11-16, AND IT COSTS ONE FLAG: A `--scope diff` VERDICT MUST BE HANDED THE FILE'S OWN INTENDED USE
+(BUG-1531 / T-453).** On `scripts/hardware_calibrate.py` — over the 100,000-char cap, so its ONLY reviewable scope is a
+diff — the SAME staged digest `b709a0165fb2b440` drew **INSUFFICIENT** alone and **APPROVE** with
+`--context-file` carrying the module's own header docstring, extracted verbatim by `ast` rather than written by hand.
+The reviewer's own words explain why: *"a substantive behaviour change that must be reviewed in the context of the
+script's intended use."* A diff shows WHAT moved; it cannot show WHAT THE FILE IS FOR.
+
+  * **so**: before drawing a diff-scope verdict, write the target's module docstring (plus the docstring of the
+    function the diff touches) to a temp file and pass it with `--context-file`. Extract it mechanically —
+    `ast.get_docstring` — never retype it, because a hand-written summary of intent is advocacy, and advocacy is how a
+    review becomes theatre.
+  * **and do not re-roll a reviewer until it agrees.** The same file drew two INSUFFICIENT and two REJECT across four
+    attempts on a ONE-LINE cross-file change; each named a real blind spot (a diff cannot see the callee's signature
+    either). The honest exits are: supply the missing context, SHRINK the change, or split the file under the cap
+    (T-451). Overriding a reviewer or raising a cap are the two bypasses this tree refuses by name. When the change
+    cannot be made reviewable, DEFER it as a named residual with its reason measured — that is what (b) CURRENCY did
+    in D-3526, and a named residual is a debt, never a silence.

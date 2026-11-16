@@ -40451,7 +40451,8 @@ decisions:
   - governance/evidence/RULER_NOISE_20261116.md
 - id: D-3525
   date: 2026-11-16
-  state: ACTIVE
+  state: SUPERSEDED
+  superseded_by: D-3526
   category: AN RC MAY MEASURE, NEVER QUALIFY - THE RULER'S ELIGIBILITY IS A DECLARED ALLOW-LIST ON THE ENGINE CLASS, ENFORCED WHERE THE SEAT IS DECIDED AND WHERE THE CLAIM IS COMPARED
   title: the reviewer seat read QUALIFIED while every verdict behind it had been measured on a release candidate, so an RC bump silently invalidated a qualification nobody re-cut; the engine's CLASS is
     now a declared allow-list, a gate pass on a non-admitted ruler confers PROVISIONAL with its ruler NAMED on the face, and a face that over-claims QUALIFIED became a FAULT instead of a note
@@ -40594,3 +40595,70 @@ decisions:
   - scripts/check_seat_claim.py
   - config/model_roles.yaml
   - governance/buglog.md
+- id: D-3526
+  date: 2026-11-16
+  state: ACTIVE
+  category: THE RULER MUST BE THE ADOPTED ONE - QUALIFICATION IS A CLAIM ABOUT THE INSTRUMENT THE HARNESS ADOPTED, NOT ABOUT WHAT THE VENDOR CALLED THE BUILD (supersedes the class allow-list)
+  title: D-3525 classified an engine by upstream's release label, so a `[final]`-only allow-list on a host whose only engine is 0.8.0rc1 withheld QUALIFIED from EVERY seat permanently and silently; the
+    ruler's eligibility is now the ADOPTED ruler with the class kept as an annotation, a face where not one seat is qualified must say so out loud, and the CURRENCY conjunct is deferred by name rather than
+    dropped
+  bugs:
+  - BUG-1529
+  - BUG-1530
+  - BUG-1520
+  related:
+  - D-3525
+  - D-3524
+  - D-3179
+  - D-3189
+  - BUG-1515
+  - T-449
+  supersedes:
+  - D-3525
+  does_not_supersede:
+  - D-3524
+  decision: "TAKEN 2026-11-16 on the owner's correction - \"are you retared omlx 0.8.0rc1 is abeen already up to date !!!!!\" -\none commit after D-3525 shipped the rule this replaces. The correction was\
+    \ factually right, measured on the\nmachine: /Applications/oMLX.app/Contents/Info.plist declares CFBundleShortVersionString = 0.8.0rc1 and\nCFBundleVersion 3731, and hardware_calibrate.detect(cfg)[\"\
+    engine_version\"] reads '0.8.0rc1'. There is no release\ncandidate here being staged through to a final: 0.8.0rc1 IS the engine, it is the version the owner directed every\ndependency onto, and no later\
+    \ build is scheduled. So D-3525's exit condition - \"it resolves itself when oMLX\n0.8.0 final lands\" - was an ASSUMPTION printed as a remedy.\n\n(1) THE ERROR, NAMED PRECISELY. D-3525 classified the\
+    \ ruler by UPSTREAM'S RELEASE LABEL. That answers the vendor's\nquestion (\"how confident are we in this build\") and NOT this harness's question (\"is this the instrument WE\nadopted, and is it the\
+    \ one currently installed\"). Two axes were conflated and the wrong one was made load-bearing.\nA qualification is a claim about an INSTRUMENT, and an instrument becomes this harness's by an owner act\
+    \ recorded\nin config - never by being installed, and never by the shape of its version string.\n\n(2) IT CONTRADICTED A MEASUREMENT ALREADY IN THE TREE, which is the part that should have stopped it\
+    \ before it\nshipped. governance/evidence/RULER_NOISE_20261116.md measured THIS EXACT release candidate reproducing itself\nBYTE-IDENTICALLY across two registered draws an hour apart: 48 of 48 item\
+    \ verdicts identical (including the three\nabstentions), noise band 0 of 48. The rule excluded a ruler we had PROVED deterministic, on the strength of a\nsemver suffix. A label is not a measurement,\
+    \ and where the two disagree the measurement wins.\n\n(3) THE RULE IS TWO CONJUNCTS, AND ONLY (a) IS ENFORCED HERE - (b) IS A NAMED RESIDUAL, NOT A SILENT OMISSION.\n    (a) LEGITIMACY - ENFORCED. The\
+    \ verdict's ruler IS the ADOPTED ruler.\n        config/hardware_profile.yaml#qualification.adopted declares `{version: 0.8.0rc1, build: '3731',\n        adopted_on, why}`, and it is the ONE home of\
+    \ \"which instrument this harness uses\". A verdict from a\n        different build is evidence about THAT build.\n    (b) CURRENCY - DEFERRED, AND FILED AS ITS OWN TASK IN THIS COMMIT. The verdict's\
+    \ ruler must ALSO be the LIVE ruler: evidence from an\n        instrument we no longer run welds a current speed cell to a stale accuracy cell (the BUG-1515 false\n        pretence). It is NOT in this\
+    \ change, and the reason is measured rather than convenient: applying it needs\n        the live engine at the `seat_status` call site, which lives in scripts/hardware_calibrate.py - a file over\n \
+    \       the 100,000-char deep-review cap whose only reviewable scope is a DIFF, and FOUR measured attempts to\n        review that one-line cross-file contract change returned two INSUFFICIENT and two\
+    \ REJECT, each naming the\n        same blind spot: a diff reviewer cannot see the callee. The alternatives were to override a reviewer\n        (refused - that is the bypass R5 exists to prevent) or\
+    \ to raise the cap (refused by that file's own\n        header: \"a smaller FILE, never a raised cap\"). So (b) lands WITH T-451, which is what makes it reviewable\n        at all. The residual is minted\
+    \ as its own task row AFTER this record, on purpose: a record may not cite\n        an id it cannot yet know (BUG-1242). A FAILED (a) yields PROVISIONAL with the ruler AND the remediation named on the\
+    \ face. The seat\n        stays FILLED in every outcome: only the qualification is withheld, because emptying a seat on every\n        engine change is the outage this rule exists to prevent.\n\n(4)\
+    \ THE SEMVER CLASS IS DEMOTED TO AN ANNOTATION, and kept because it is load-bearing in two other places: an\nADOPTED version the declared grammar cannot classify RAISES (an adoption nobody can read\
+    \ is not an adoption, and\nthe alternative - treating an unparseable pin as \"ineligible\" - demotes every seat for a config typo, silently),\nand the class is NAMED in every refusal so a reader always\
+    \ sees which KIND of instrument is being discussed. It no\nlonger decides admissibility in either direction. This also removed a hole D-3525 carried in silence:\n`if klass == \"final\": return True`\
+    \ sat ABOVE the allow-list, so the list was not authoritative for releases.\n\n(5) THE FAILURE MODE WAS THE REAL DEFECT, and it is now instrumented. D-3525's wrong rule produced a face where\nevery\
+    \ seat read PROVISIONAL - which is INDISTINGUISHABLE from a face reporting a hard measurement. Nothing in the\ntree said \"the harness is currently resting on ZERO qualification\", so a wrong rule and\
+    \ a bad machine read\nidentically, and the rule survived a sitting and an owner review. `check_seat_claim.qualification_census()` now\nprints that sentence on every run. It is a NOTE, not a fault: a\
+    \ zero-qualified face is the CORRECT reading for\nminutes after any engine change, and a rail that must be skipped is not a rail (BUG-457 \"loud\" is the assertion,\nnot \"fatal\").\n\n(6) THE CONTROL\
+    \ THAT CERTIFIED THE WRONG RULE IS REPLACED, and this is the transferable lesson. D-3525's only\nlive-config control was `assert qualifies(\"0.7.3\", cfg)[0] and not qualifies(\"0.8.0rc1\", cfg)[0]`\
+    \ - GREEN on a\nmachine that has never run 0.7.3. A control driven by a version this host does not have certifies a rule for a\nworld this host is not in. The replacement is a KNOWN-ANSWER control in\
+    \ a LOCAL declaration - \"1.2.3\" admitted,\n\"1.2.4\" refused - plus one assertion only the calibrator can make: that the LIVE block NAMES an adopted ruler and\nis classifiable, because `adopted_ruler`\
+    \ RAISES otherwise. Note what the refusal cell proves: \"1.2.4\" is a\nRELEASE and is still refused, because being released is not being adopted. A control whose expectation is read\nback from the declaration\
+    \ under test can never fail, and that shape is exactly what let D-3525 ship.\n\n(7) MEASURED AFTER, not asserted. `hardware_calibrate --write` recut the face: review, plan and analyze read\nQUALIFIED\
+    \ with `gate_ruler` ABSENT (empty on success is load-bearing - that cell is written to the face, and a\nnon-empty cell means \"this ruler could not qualify this seat\"). `check_seat_claim --check` returns\
+    \ rc 0, \"the seat\nclaim EQUALS its derivation (6 role(s), no contradiction)\", census silent. Controls: 55/55 in the reading leaf,\n25/25 in the calibrator, 18/18 in the claim rail.\n\n(8) WHAT THIS\
+    \ DECISION DOES NOT DO. It does not add the BUNDLE BUILD to the gate-row key: two builds sharing one\nversion string are still indistinguishable to every reader in this tree, because changing the key\
+    \ would re-point\nevery candidate's evidence (T-449's blast radius) on top of a correctness fix. That residual is named as BUG-1530\nwith its remedy declared, rather than left to be discovered by a\
+    \ rebuild. It does not unpin the reviewer's numbers\n(D-3524 stands: the ceiling was raised on bounds, and this rule changes which PASSES may QUALIFY, never what\nPASSES). And it does not grow any population\
+    \ (T-449 owns the gold set)."
+  files:
+  - config/hardware_profile.yaml
+  - scripts/lib/calib_reading.py
+  - scripts/hardware_calibrate.py
+  - scripts/check_seat_claim.py
+  - config/model_roles.yaml
+  - governance/buglog.md
+  - governance/evidence/RULER_NOISE_20261116.md

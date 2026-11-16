@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1621 decisions (census stamp 93e25cbd88085d29, 2026-11-16) · 1370 bugs (362 open / 1006 closed / 2 held; highest OPEN = BUG-1528) · 128 open tasks (MUST 42 / SHOULD 80 / WORTH 6; OWNER-moved 1, pipeline-moved 127; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1622 decisions (census stamp 7e098901242d1c88, 2026-11-16) · 1372 bugs (363 open / 1007 closed / 2 held; highest OPEN = BUG-1530) · 130 open tasks (MUST 42 / SHOULD 82 / WORTH 6; OWNER-moved 1, pipeline-moved 129; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1621 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 884 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 25 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1621, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1622 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 884 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1622, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 362 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 102 · 🟨 MED 194 · 🟩 LOW 51 · UNLABELLED 0 (BUG-757) of 362 open.
+> Open BUGS by severity (population = the census's 363 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 102 · 🟨 MED 194 · 🟩 LOW 52 · UNLABELLED 0 (BUG-757) of 363 open.
 >
 > **OWNER LANE (1) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -20,7 +20,7 @@
 > |---|---|---|---|
 > | T-417 | 🔴 MUST | RUN LANE-A AS DECLARED WAVES - 237 repo-text bugs, 15 at a time, each wave closed only by a rail run the condu | (1) A wave is 15 rows or fewer, declared before it starts, and every r |
 >
-> **PIPELINE LANE (127) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
+> **PIPELINE LANE (129) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
 >
 > | id | pri | state | task | evidence |
 > |---|---|---|---|---|
@@ -37,7 +37,7 @@
 > | T-375 | 🔴 MUST | 🔴 open | THE CORPUS PASS, SIZED IN BYTES - 1,096 distinct library works are converted by nothing on this host, and the  | MEASURED 2026-11-11 by the FIRST live run of scripts/measure_corpus_identity.py: library 1 |
 > | T-376 | 🔴 MUST | 🔴 open | STOP THE BLEED AT THE WRITER - the write_guard must not copy a pre-state whose bytes git already holds, becaus | MEASURED 2026-11-11, by the rotation's own receipts: `governance/evidence/reclaim_audit_20 |
 >
-> _the face is a VIEW: 12 of 127 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 129 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 >
 > **STANDING RULES — in effect, never close (1):**
 >
@@ -47414,6 +47414,13 @@ which is exactly why the bug could not be closed by measurement.
       refusal ON THE FACE. So the harm this bug actually did - a seat reading QUALIFIED on a verdict its own engine
       refuses, silently, for a whole sitting - is now impossible, and it is impossible for the NEXT engine bump too.
 
+  (b) CORRECTED THE SAME DAY - the limb above shipped a WRONG RULE and D-3525 is SUPERSEDED by D-3526 (BUG-1529).
+      Admitting only the `final` CLASS was answering upstream's question, not this harness's: 0.8.0rc1 IS the
+      installed and owner-mandated engine, so `[final]` withheld QUALIFIED from EVERY seat on this machine,
+      permanently. Qualification now requires the ADOPTED ruler, and the class is an annotation. The
+      defect (a seat claiming QUALIFIED on a ruler nobody had adopted) is genuinely closed; the rule that closed it
+      had to be replaced to be correct. Read (b) as: the hole is shut, the first lock fitted on it jammed.
+
 WHAT REMAINS, and it is NOT a defect: the reviewer's behaviour on 0.8.0rc1 (3 abstentions and 2 false approves of 24)
 is a MEASURED PROPERTY of that engine, carried in governance/evidence/RULER_NOISE_20261116.md. On the release engine
 it reads 0 and 1. The seat is PROVISIONAL on an RC by declaration, and it becomes QUALIFIED again the moment a
@@ -47734,3 +47741,76 @@ REMEDY (declared, not applied): make the amend route consult the SAME fault set 
 "is this cell faulty", C12), or have the oracle's remedy name the refile route it actually leaves open. The parser fix
 (narrow the capture so a flag value is never part of a command target) is the smaller change and removes the trap for
 every future author; the routing fix is the deeper one and removes the contradiction.
+
+## BUG-1529 (CRITICAL, FIXED 2026-11-16) — THE RULE THAT WAS SUPPOSED TO CLOSE A FALSE QUALIFICATION CLOSED EVERY QUALIFICATION ON THE MACHINE, AND ITS OWN FAILURE MODE WAS SILENT: a `[final]`-only allow-list on a host whose only engine is 0.8.0rc1
+
+FOUND BY THE OWNER, 2026-11-16, one commit after it shipped: "are you retared omlx 0.8.0rc1 is abeen already up to
+date !!!!!". Measured on the machine rather than argued:
+`/Applications/oMLX.app/Contents/Info.plist CFBundleShortVersionString = 0.8.0rc1` (CFBundleVersion 3731), and
+`hardware_calibrate.detect(cfg)["engine_version"] = '0.8.0rc1'`. So the release candidates are not a staging state
+this host is passing through: 0.8.0rc1 IS the engine, and the owner had already directed every dependency onto it.
+
+WHAT D-3525 DID. `config/hardware_profile.yaml#qualification` declared `qualifying_classes: [final]`, and
+`calib_reading.qualifies` refused every other class. Applied faithfully, that made review, plan and analyze read
+PROVISIONAL - and there is no installable engine in this tree that could ever change that. The handover sentence
+"it resolves itself when oMLX 0.8.0 final lands" was an ASSUMPTION dressed as a remedy: no such build is scheduled,
+and the rule had no other exit.
+
+WHY NOBODY COULD SEE IT. Three independent reasons, and each is the general lesson:
+  1. **The failure was indistinguishable from a result.** A face where every seat reads PROVISIONAL looks exactly
+     like a face reporting a hard measurement. There was no line anywhere saying "the harness is currently resting on
+     ZERO qualification" - so a wrong rule and a bad machine read identically.
+  2. **The controls proved the wrong thing.** `assert qualifies("0.7.3", cfg)[0] and not qualifies("0.8.0rc1", cfg)[0]`
+     is green on a machine that has never run 0.7.3. A control driven by a version this host does not have certifies
+     a rule for a world this host is not in.
+  3. **It contradicted a measurement already in the tree.** governance/evidence/RULER_NOISE_20261116.md measured
+     this exact RC reproducing itself BYTE-IDENTICALLY across two registered draws an hour apart (48 of 48 item
+     verdicts identical, noise band 0 of 48). The rule excluded a ruler we had PROVED deterministic, on the strength
+     of a semver suffix.
+
+THE ERROR IN ONE LINE: the rule classified the ruler by UPSTREAM's release label, which answers "how confident is the
+vendor in this build", when the question a qualification asks is "is this the instrument WE adopted, and is it the one
+installed". Two axes, conflated, with the wrong one made load-bearing.
+
+FIXED by D-3526 (owner correction, same day):
+  * `qualification.adopted` - `{version: 0.8.0rc1, build: '3731', adopted_on, why}` - is the ONE home of "which
+    instrument this harness uses". An instrument becomes the harness's by an OWNER ACT recorded in config, never by
+    being installed.
+  * `calib_reading.adopted_ruler()` RAISES on a missing, versionless or UNCLASSIFIABLE adoption, so a config that
+    cannot say what its ruler is STOPS the resolver instead of quietly withholding every seat.
+  * `calib_reading.qualifies()` is now conjunct (a) LEGITIMACY: the verdict's ruler IS the adopted one. The semver
+    class is an ANNOTATION, named in every refusal, and a gate in neither direction.
+  * `calib_reading.seat_status()` gained conjunct (b) CURRENCY (`live_engine`): evidence from an instrument we no
+    longer run welds a current speed cell to a stale accuracy cell - the BUG-1515 false pretence - so it may not
+    confer a seat. Both conjuncts are controlled INDEPENDENTLY (two declarations), because a control set where both
+    fail together cannot tell the rules apart.
+  * `check_seat_claim.qualification_census()` - NEW: a face where NOT ONE gated seat reads QUALIFIED is NAMED on
+    every run. That is the sentence whose absence let this survive a sitting. A NOTE, not a fault: a zero-qualified
+    face is the CORRECT reading for minutes after every engine change, and a rail that must be skipped is not a rail.
+  * `hardware_calibrate --selftest` now asserts the LIVE declaration names a ruler, is classifiable, and admits
+    ITSELF while refusing every other build - replacing the assertion that was green on a version this host lacks.
+
+MEASURED AFTER THE FIX: `--write` recut the face and review/plan/analyze read QUALIFIED with `gate_ruler` ABSENT
+(empty on success is load-bearing: that cell is written to the face and a non-empty cell means "this ruler could not
+qualify this seat"). `check_seat_claim --check` rc 0, "the seat claim EQUALS its derivation (6 role(s), no
+contradiction)", census silent. Controls 55/55 (leaf) and 25/25 (calibrator) and 18/18 (claim rail).
+
+RESIDUAL, NAMED RATHER THAN LEFT TO BE DISCOVERED: the gate rows key on the version STRING alone, so two builds
+sharing a string are indistinguishable to every reader in this tree; adoption records `build: '3731'` as provenance
+but nothing compares it to the live plist. Filed as BUG-1530.
+
+## BUG-1530 (LOW, OPEN 2026-11-16) — THE RULER'S IDENTITY IS A VERSION STRING, SO TWO DIFFERENT BUILDS OF "0.8.0rc1" ARE THE SAME INSTRUMENT TO EVERY READER IN THIS TREE
+
+`tools/model_eval_suite.py#_row_key` (BUG-1515) keys a checkpoint row by `(model, suite, item, cfg_fp, ifp, engine)`
+and `engine` is the plist's `CFBundleShortVersionString`. A vendor can rebuild `0.8.0rc1` without changing that
+string - and a rebuild is exactly the event that would move a bench verdict - so evidence from two different binaries
+would POOL as one population, which is the soundness the row key exists to protect.
+
+NOT fixed with the D-3526 correction, deliberately. Adding the build number to the row key would change `ifp` and
+therefore RE-POINT every candidate's evidence, which is T-449's blast radius on top of a correctness fix - the
+over-engineering this rule set refuses.
+
+REMEDY (declared): carry `CFBundleVersion` into the gate row as a SEPARATE field (never into the key), have
+`check_dependency_drift.py` report it as a second reading of the same dependency, and let a rebuild announce itself
+as drift instead of hiding inside a version string. The adoption block already records `build: '3731'` as the
+comparison point, so the field has a home the day it is added.

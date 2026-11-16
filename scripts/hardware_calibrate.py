@@ -466,11 +466,13 @@ def resolve(
             #: being added without its direction.
             pool.sort(key=lambda pair: pair[1], reverse=not minimise(objective))
             winner, value = pool[0]
-            #: D-3525: A PASS ON A DRAFT RULER IS A MEASUREMENT, NOT A QUALIFICATION. The rule itself lives in the
-            #: reading layer (`calib_reading.seat_status`, PURE and four-way controlled) because this file is over the
-            #: 100,000-char deep-review cap and its own header prescribes a SMALLER file, never a raised cap. The gate
-            #: verdict still SELECTS the seat - emptying it on every RC bump manufactures the outage the rule exists
-            #: to prevent - but QUALIFIED is conferred only on an admitted ruler, and `gate_ruler` says which.
+            #: D-3526: A PASS ON AN INSTRUMENT THIS HARNESS DID NOT ADOPT IS A MEASUREMENT, NOT A QUALIFICATION. The
+            #: rule itself lives in the reading layer (`calib_reading.seat_status`, PURE and controlled) because this
+            #: file is over the 100,000-char deep-review cap and its own header prescribes a SMALLER file, never a
+            #: raised cap. The gate verdict still SELECTS the seat - emptying it on every engine change manufactures
+            #: the outage the rule exists to prevent - but QUALIFIED is conferred only on the ADOPTED ruler, and
+            #: `gate_ruler` carries the refusal when it is not. The CURRENCY conjunct (evidence from a ruler we no
+            #: longer run) is a NAMED RESIDUAL, T-452, and lands with T-451 rather than as a reviewer override.
             seat_state, gate_ruler = seat_status(
                 (winner["gates"].get(str(need_gate)) if need_gate else None),
                 ((winner.get("gates_engine") or {}).get(str(need_gate)) if need_gate else ""),
@@ -1368,12 +1370,20 @@ def selftest() -> int:
     assert "r5_review" not in fam_by["gpt-oss-20b-MXFP4-Q8"].get("barred", {}), (
         "a cross-lineage reviewer must NOT be barred"
     )
-    # CONTROL (D-3525, owner word 2026-11-16): AN RC MAY MEASURE, NEVER QUALIFY. The RULE is controlled four ways
-    # in the reading layer (`calib_reading.seat_status`, where it lives, because this file is over the deep-review
-    # cap); what is asserted HERE is the thing only the calibrator can answer - that the LIVE declaration admits a
-    # release and refuses the live release candidate, so an emptied `qualification` block cannot pass as a rule.
-    assert qualifies("0.7.3", cfg)[0] and not qualifies("0.8.0rc1", cfg)[0], (
-        "the LIVE qualification declaration must admit a release and refuse an rc (D-3525)")
+    # CONTROL (D-3526, owner correction 2026-11-16): THE RULER MUST BE THE ADOPTED ONE. KNOWN-ANSWER, in a LOCAL
+    # declaration - a control whose expected value is READ BACK from the declaration under test can never fail, and
+    # that shape is exactly what let D-3525 ship a rule that admitted nothing this machine runs. Note what the
+    # refusal cell proves: "1.2.4" is a RELEASE and is still refused, because being released is not being adopted.
+    # The full matrix (every fail-closed path) lives with the rule in `calib_reading.selftest`.
+    known = {"qualification": {"adopted": {"version": "1.2.3"},
+                               "class_marks": {"dev": ["dev"], "prerelease": ["rc", "a", "b"]}}}
+    assert qualifies("1.2.3", known)[0] and not qualifies("1.2.4", known)[0], (
+        "the rule must admit the ruler it ADOPTS and refuse any other build, release or not (D-3526)")
+    # AND THE LIVE BLOCK MUST BE USABLE: `adopted_ruler` RAISES on a missing, versionless or UNCLASSIFIABLE
+    # adoption, so this is the line that stops an emptied or typo'd block from producing a face that withholds every
+    # seat silently. It is an assertion about READABILITY, not about the value - the value is the owner's to choose.
+    assert str(calib_reading.adopted_ruler(cfg).get("version") or "").strip(), (
+        "the LIVE qualification block must NAME an adopted ruler, or no seat on this host can ever be qualified")
     # CONTROL (BUG-1381): the window axis must reach the SEAT, not only the reading layer. Every candidate is
     # re-declared just below the brain's min_ctx, so the pool must empty and the role must say WHY, by name.
     blind = {**fam_cfg, "candidates": [{**c, "served_ctx": {"tokens": 8192}} for c in fam_cfg["candidates"]]}

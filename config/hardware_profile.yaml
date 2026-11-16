@@ -53,25 +53,55 @@ gates:
 # PROVISIONAL with its ruler NAMED; nothing is emptied, so the machine keeps working. What it may not do is call
 # itself QUALIFIED on a draft ruler.
 qualification:
-  # AN ALLOW-LIST, NOT A DENY-LIST - the same posture as the serving gate: a class not named here may not qualify,
-  # so a future engine class (a nightly, a nightly-with-a-name) is refused BY DEFAULT rather than by remembering.
-  qualifying_classes: [final]
+  # ── WHAT MAKES A RULER ELIGIBLE: BEING THE ADOPTED ONE (D-3526, CORRECTING D-3525) ────────────────────────────
+  # D-3525 CLASSIFIED THE RULER BY UPSTREAM'S RELEASE LABEL (`qualifying_classes: [final]`) AND WAS WRONG. That axis
+  # answers upstream's question - how confident is the vendor in this build - and NOT this harness's question, which
+  # is: is this the instrument WE adopted, and is it the one currently installed? Two different axes were conflated,
+  # and the conflation had a silent, permanent failure mode: because 0.8.0rc1 IS the current, owner-mandated engine
+  # (/Applications/oMLX.app CFBundleShortVersionString = 0.8.0rc1, CFBundleVersion 3731), a [final]-only allow-list
+  # put EVERY seat on this machine at PROVISIONAL forever, and "the whole face is withheld" is indistinguishable from
+  # a measurement result - so nobody would have investigated it. Raised by the owner, 2026-11-16.
+  #
+  # AND THE ALLOW-LIST CONTRADICTED OUR OWN EVIDENCE. governance/evidence/RULER_NOISE_20261116.md measured this
+  # exact RC reproducing itself BYTE-IDENTICALLY across two registered draws an hour apart (48 of 48 item verdicts
+  # identical, noise band 0 of 48). Excluding a ruler that we measured to be deterministic, on the strength of a
+  # semver suffix, is not caution - it is discarding a measurement in favour of a naming convention.
+  #
+  # SO QUALIFICATION IS NOW TWO CONJUNCTS, EACH WITH ITS OWN REFUSAL (one message, one remedy):
+  #   (a) LEGITIMACY - the gate's ruler IS the adopted ruler. An instrument becomes the harness's by an OWNER ACT
+  #       recorded here, never by being installed; a verdict from a different build is evidence about THAT build.
+  #   (b) CURRENCY   - the gate's ruler IS the live ruler. Evidence from an instrument we no longer run welds a
+  #       current speed cell to a stale accuracy cell (the BUG-1515 false pretence), so it may not confer a seat.
+  # Both are checked; either failing yields PROVISIONAL with the ruler and the REMEDY named on the face. The seat
+  # stays FILLED in every case - emptying it on an engine change is the outage this rule exists to prevent.
+  #
+  # ONE HOME. The adopted version is declared HERE and nowhere else. config/dependencies.yaml POINTS at this block
+  # for the engine's identity rather than restating a version (D-3034: a fact in two places is a fact in neither).
+  adopted:
+    version: 0.8.0rc1
+    #: The BUNDLE BUILD, recorded as adoption PROVENANCE. The gate rows key on the version STRING alone, so two
+    #: builds sharing a string are indistinguishable to every reader in this tree - the build number is what makes
+    #: the adoption a pinned object rather than a name (residual named as BUG-1530).
+    build: '3731'
+    adopted_on: '2026-11-16'
+    why: >-
+      The owner directed the 0.7.3 -> 0.8.0rc1 upgrade deliberately and every dependency was moved with it; the
+      instrument has since been measured to reproduce itself exactly across two independent registrations; and it
+      is the ONLY engine installed. An RC that is the deliberately-adopted, measured-stable, currently-installed
+      engine is this harness's ruler. Its semver suffix is recorded below as an ANNOTATION a reader can weigh - it
+      is not a disqualifier, because a label is not a measurement.
   # HOW A VERSION STRING IS CLASSIFIED, declared rather than parsed by a rule hidden in code (C12). The version is
   # split at the first character that is not a digit or '.', and the TAIL is matched against these marks, in this
   # order, case-insensitively and by PREFIX (so 'rc1' and 'rc.1' both read as rc). No tail at all = final.
   # `packaging.version` would answer this exactly, and it is refused here on purpose: this module is a LEAF imported
   # by 20+ rails, and a new third-party import in it is a debt every one of them pays at import time.
+  #
+  # THE CLASS IS NOW LOAD-BEARING IN TWO PLACES AND A GATE IN NEITHER (D-3526): an adopted version the grammar cannot
+  # classify RAISES (an adoption nobody can read is not an adoption), and the class is NAMED in every refusal so a
+  # reader always sees what kind of instrument is being discussed. It no longer decides admissibility.
   class_marks:
     dev: [dev]
     prerelease: [rc, a, b, alpha, beta, pre, preview, snapshot]
-  # A TAIL THAT MATCHES NO MARK IS NOT FINAL (fail-closed): '0.8.0xyz' is unclassified, and an unclassified ruler
-  # may measure and may not qualify. Only an ABSENT tail is a release.
-  unclassified_is_qualifying: false
-  why: >-
-    An RC may MEASURE, never QUALIFY (D-3525). Qualification evidence must come from a RELEASE engine; an RC reading
-    is informational. A seat whose gate evidence rests on a release candidate reads PROVISIONAL with its ruler named,
-    never QUALIFIED - and it stays FILLED, because emptying the seat on every RC bump is the outage this rule exists
-    to prevent, not a defence against it.
 
 out: config/model_roles.yaml                      # the resolver's output (generated, never hand-edited)
 

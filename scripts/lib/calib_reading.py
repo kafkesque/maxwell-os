@@ -922,38 +922,76 @@ def engine_class(version: str | None, cfg: dict[str, Any] | None = None) -> str:
     return "unclassified"
 
 
+def adopted_ruler(cfg: dict[str, Any]) -> dict[str, Any]:
+    """The harness's ADOPTED instrument, from its ONE home (`config/hardware_profile.yaml#qualification.adopted`).
+
+    RAISES rather than returning a default, in THREE cases, each named: no `qualification` block, no `adopted` mapping
+    with a `version`, or an adopted version the declared grammar cannot classify. The third is the important one and
+    it is what D-3525 lacked: an adoption nobody can READ is not an adoption, and the alternative - treating an
+    unparseable pin as "not eligible" - would demote every seat for a CONFIG typo, silently, which is precisely the
+    failure mode that made the previous rule survive an owner challenge. A config that cannot say what its ruler is
+    has to stop the resolver, not quietly produce a face that withholds every seat (C16).
+    """
+    declared = (cfg or {}).get("qualification")
+    if not isinstance(declared, dict):
+        raise RuntimeError(
+            "calib_reading: config declares no qualification block, so no ruler can be known to be the ADOPTED one. "
+            "A rule with no adoption admits every ruler - the vacuous pass this guard exists to prevent (D-3526/D-2644)."
+        )
+    adopted = declared.get("adopted")
+    if not isinstance(adopted, dict) or not str(adopted.get("version") or "").strip():
+        raise RuntimeError(
+            "calib_reading: config declares no qualification.adopted.version - qualification is a claim about the "
+            "instrument the harness ADOPTED, and an undeclared instrument qualifies nothing (D-3526). Declare it in "
+            "config/hardware_profile.yaml#qualification.adopted, by OWNER act, then re-record the gate."
+        )
+    klass = engine_class(str(adopted["version"]), cfg)
+    if klass in ("UNREADABLE", "unclassified"):
+        raise RuntimeError(
+            "calib_reading: the ADOPTED ruler " + repr(str(adopted["version"])) + " is " + klass + " under the "
+            "declared qualification.class_marks, so this tree cannot say what kind of instrument it adopted. That is "
+            "a CONFIG defect, not a seat verdict: teach class_marks the mark, or fix the version string (D-3526)."
+        )
+    return adopted
+
+
 def qualifies(version: str | None, cfg: dict[str, Any], gate_id: str = "") -> tuple[bool, str]:
     """May a verdict measured under `version` confer a QUALIFICATION? `(allowed, why)` - pure, never a default.
 
-    A missing allow-list RAISES rather than admitting everything: an empty rule would be the vacuous pass this guard
-    exists to prevent (D-2644), and it would read as 'every ruler qualifies' at exactly the moment nobody was looking.
+    THE RULE IS TWO CONJUNCTS (D-3526, correcting D-3525's `qualifying_classes: [final]`):
+
+      (a) LEGITIMACY - the verdict's ruler is the ADOPTED ruler. An instrument becomes this harness's by an owner act
+          recorded in config, never by being installed; a verdict measured under a different build is evidence about
+          THAT build. This is why the version's semver class is an ANNOTATION here and not a gate: the class answers
+          upstream's question ("how confident is the vendor"), not ours ("is this the instrument we adopted"), and
+          conflating the two put every seat on an RC-only machine at PROVISIONAL permanently - silently, because a
+          face that withholds everything looks like a reading.
+      (b) CURRENCY  - the verdict's ruler is the LIVE ruler, checked by the caller in `seat_status`.
+
+    (a) alone returns here; (b) needs the live reading, which this pure leaf does not have. `why` is EMPTY on success
+    on purpose: it is written into the seat's `gate_ruler` cell, and a non-empty cell means "this ruler could not
+    qualify this seat", which is what the claim rail prints as NOT QUALIFYING.
     """
-    declared = (cfg or {}).get("qualification")
-    if not isinstance(declared, dict) or not isinstance(declared.get("qualifying_classes"), list) or not declared[
-            "qualifying_classes"]:
-        raise RuntimeError(
-            "calib_reading: config declares no qualification.qualifying_classes - a rule with no allow-list admits "
-            "every ruler, which is the vacuous pass this guard exists to prevent (D-3525/D-2644)."
-        )
-    admitted = [str(c) for c in declared["qualifying_classes"]]
-    klass = engine_class(version, cfg)
+    adopted = adopted_ruler(cfg)
+    adopted_version = str(adopted["version"]).strip()
+    klass = engine_class(adopted_version, cfg)
     subject = ("the " + gate_id + " verdict") if gate_id else "this verdict"
-    if klass == "UNREADABLE":
+    measured = str(version or "").strip()
+    if not measured:
         return False, (subject + " names NO RULER, so it may MEASURE and may never QUALIFY (C16: a fact that cannot "
                        "be read is not a fact in favour of the seat)")
-    if klass == "final":
-        return True, subject + " was measured under " + str(version) + " (final), an ADMITTED ruler"
-    if klass in admitted:
-        return True, subject + " was measured under " + str(version) + " (" + klass + "), an ADMITTED ruler class"
-    unclassified = klass == "unclassified" and not bool(declared.get("unclassified_is_qualifying"))
-    return False, (subject + " was measured under " + str(version) + " (" + klass + "), which is not an admitted "
-                   "ruler class " + str(admitted) + (" and is UNCLASSIFIED" if unclassified else "") + " - an RC may "
-                   "MEASURE, never QUALIFY (D-3525)")
+    if measured != adopted_version:
+        return False, (subject + " was measured under " + measured + ", and the ADOPTED ruler is " + adopted_version +
+                       " (" + klass + "). A qualification is a claim about the instrument that produced it, so a "
+                       "verdict from a different build cannot confer one (D-3526). If " + measured + " is the new "
+                       "instrument: declare it at config/hardware_profile.yaml#qualification.adopted - an OWNER act - "
+                       "then re-record the gate. Do NOT widen this rule to make the face green.")
+    return True, ""
 
 
 def seat_status(gate_passed: bool | None, gate_engine: str | None, n_readings: int, min_readings: int,
                 cfg: dict[str, Any], gate_id: str = "") -> tuple[str, str]:
-    """The seat's status and the reason for it: `(status, ruler_reason)`. PURE; the ONE place D-3525 is applied.
+    """The seat's status and the reason for it: `(status, ruler_reason)`. PURE; the ONE place D-3526 is applied.
 
     WHY IT IS A FUNCTION AND NOT A TERNARY IN THE RESOLVER. Two reasons, both measured. (a) The ternary was a
     three-way nested expression inside the seat dict, where no control could reach it and where the 100,000-char
@@ -963,9 +1001,18 @@ def seat_status(gate_passed: bool | None, gate_engine: str | None, n_readings: i
     a control surface that can hit all four without a model, a receipt or an engine.
 
     THE FOUR OUTCOMES, in the order they are decided: UNDER-SAMPLED (too few readings to speak), QUALIFIED (a gate
-    that PASSED under an admitted ruler), PROVISIONAL (everything else, INCLUDING a gate that passed under a release
-    candidate - the fact is recorded, the qualification is withheld), and the ungated case which is PROVISIONAL with
-    no ruler to name.
+    that PASSED under the ADOPTED ruler), PROVISIONAL (everything else - including a gate that PASSED under a ruler
+    this harness never adopted, whose fact is recorded and whose qualification is withheld), and the ungated case
+    which is PROVISIONAL with no ruler to name.
+
+    CONJUNCT (b) CURRENCY IS A NAMED RESIDUAL, NOT A SILENT OMISSION (T-452). The complete rule is "the verdict's
+    ruler is BOTH the adopted one AND the live one", and only (a) is enforced here: evidence from a ruler we no
+    longer run should not confer a seat, because that welds a current speed cell to a stale accuracy cell (the
+    BUG-1515 false pretence). It is deferred because applying it needs the LIVE engine at this call site, and the
+    caller is `scripts/hardware_calibrate.py` - a file over the deep-review cap whose only reviewable scope is a
+    DIFF, and four measured attempts showed a diff reviewer cannot judge a cross-file contract change (two
+    INSUFFICIENT, two REJECT, each naming the same blind spot). Shipping (a) alone is the owner's correction; (b)
+    lands with T-451 (shrink the calibrator under the cap) rather than on the back of a reviewer override.
     """
     if n_readings < min_readings:
         return "UNDER-SAMPLED", ""
@@ -1085,12 +1132,16 @@ def selftest() -> int:
     check("reading_at: the class population yields the class rates", (filled["prefill_tps"], filled["decode_tps"]),
           (120.0, 33.0))
 
-    # ── D-3525: AN RC MAY MEASURE, NEVER QUALIFY — both directions, and both fail-closed paths ────────────────
+    # ── D-3526: THE RULER MUST BE THE ADOPTED ONE — the enforced conjunct, and every fail-closed path ────────────
     # A LOCAL declaration drives the parser (this module reads no config file of its own — `cfg` is always an
     # argument, which is what makes these controls runnable with no disk and no engine). The control that the LIVE
     # declaration is non-empty belongs where the live config is read: hardware_calibrate --selftest.
-    qc = {"qualification": {"qualifying_classes": ["final"], "class_marks": {
+    qc = {"qualification": {"adopted": {"version": "0.8.0rc1"}, "class_marks": {
         "dev": ["dev"], "prerelease": ["rc", "a", "b", "alpha", "beta", "pre", "preview", "snapshot"]}}}
+    #: A SECOND declaration whose adopted ruler is the OTHER engine. It exists to prove the refusal is about WHICH
+    #: RULER and not merely about the version string being unknown to the grammar: 0.8.0rc1 is fully classifiable
+    #: here (`prerelease`) and is still refused, because being readable is not being adopted.
+    qc_moved = {"qualification": {"adopted": {"version": "0.9.0"}, "class_marks": qc["qualification"]["class_marks"]}}
     check("engine_class: a release is FINAL", engine_class("0.7.3", qc), "final")
     check("engine_class: an rc is a PRERELEASE", engine_class("0.8.0rc1", qc), "prerelease")
     check("engine_class: an alpha is a PRERELEASE (prefix match, not an exact tag)", engine_class("0.8.0a1", qc),
@@ -1100,34 +1151,41 @@ def selftest() -> int:
     check("engine_class: a tail matching NO mark is UNCLASSIFIED, never assumed final",
           engine_class("0.8.0xyz", qc), "unclassified")
     check("engine_class: no engine at all is UNREADABLE, not a release", engine_class("", qc), "UNREADABLE")
-    check("qualifies: a RELEASE may confer a qualification", qualifies("0.7.3", qc)[0], True)
-    check("qualifies: a RELEASE CANDIDATE may NOT (the whole rule)", qualifies("0.8.0rc1", qc)[0], False)
+    check("adopted_ruler: the ADOPTED version is READ, not defaulted", str(adopted_ruler(qc).get("version")),
+          "0.8.0rc1")
+    # (a) LEGITIMACY — the correction in one control: an RC that IS the adopted instrument qualifies.
+    check("qualifies: the ADOPTED ruler MAY qualify, release candidate or not (the whole correction of D-3525)",
+          qualifies("0.8.0rc1", qc)[0], True)
+    check("qualifies: a QUALIFIED verdict names NO ruler reason (this cell is written to the face)",
+          qualifies("0.8.0rc1", qc), (True, ""))
+    check("qualifies: a DIFFERENT ruler may NOT, and the refusal names BOTH versions, the rule and the remedy",
+          qualifies("0.7.3", qc)[0] is False and "0.7.3" in qualifies("0.7.3", qc)[1]
+          and "0.8.0rc1" in qualifies("0.7.3", qc)[1] and "D-3526" in qualifies("0.7.3", qc)[1]
+          and "qualification.adopted" in qualifies("0.7.3", qc)[1], True)
     check("qualifies: an UNRECORDED ruler may NOT (an unreadable fact is not a fact for the seat)",
           qualifies("", qc)[0], False)
-    check("qualifies: the refusal NAMES the version and the rule",
-          "0.8.0rc1" in qualifies("0.8.0rc1", qc)[1] and "D-3525" in qualifies("0.8.0rc1", qc)[1], True)
-    # THE FOUR OUTCOMES OF THE SEAT RULE, all four exercised. A control set that only shows the refusal cannot tell
-    # a working rule from one that refuses everything (the same argument as the barred-lineage controls).
-    check("seat_status: a gate PASSED under a RELEASE is QUALIFIED",
-          seat_status(True, "0.7.3", 3, 3, qc, "r5_review")[0], "QUALIFIED")
-    check("seat_status: the SAME pass under an RC is PROVISIONAL, and the reason names D-3525",
-          seat_status(True, "0.8.0rc1", 3, 3, qc, "r5_review")[0] == "PROVISIONAL"
-          and "D-3525" in seat_status(True, "0.8.0rc1", 3, 3, qc, "r5_review")[1], True)
+    # THE OUTCOMES OF THE SEAT RULE. A control set that only shows one refusal cannot tell a working rule from one
+    # that refuses everything (the same argument as the barred-lineage controls).
+    check("seat_status: a gate PASSED under the ADOPTED ruler is QUALIFIED, and names no reason",
+          seat_status(True, "0.8.0rc1", 3, 3, qc, "r5_review"), ("QUALIFIED", ""))
+    check("seat_status: the SAME string under a DIFFERENT adoption is PROVISIONAL — the refusal is about the ruler",
+          seat_status(True, "0.8.0rc1", 3, 3, qc_moved, "r5_review")[0], "PROVISIONAL")
     check("seat_status: a FAILED gate is PROVISIONAL with NO ruler claim (the gate's reason, not the ruler's)",
           seat_status(False, "0.8.0rc1", 3, 3, qc, "r5_review"), ("PROVISIONAL", ""))
     check("seat_status: too few readings is UNDER-SAMPLED whatever the ruler says",
-          seat_status(True, "0.7.3", 1, 3, qc, "r5_review")[0], "UNDER-SAMPLED")
+          seat_status(True, "0.8.0rc1", 1, 3, qc, "r5_review")[0], "UNDER-SAMPLED")
     check("seat_status: an ungated role is PROVISIONAL and names no ruler",
           seat_status(None, "", 3, 3, qc, ""), ("PROVISIONAL", ""))
     check("seat_status: a PASS with NO recorded engine is PROVISIONAL (an unreadable ruler never qualifies)",
           seat_status(True, "", 3, 3, qc, "r5_review")[0], "PROVISIONAL")
 
     for label, broken in (("no qualification block", {}),
-                          ("a block with no allow-list", {"qualification": {"class_marks": {"dev": ["dev"]}}}),
-                          ("an EMPTY allow-list", {"qualification": {"qualifying_classes": [],
-                                                                     "class_marks": {"dev": ["dev"]}}})):
+                          ("a block with no adopted ruler", {"qualification": {"class_marks": {"dev": ["dev"]}}}),
+                          ("an adopted version the grammar cannot classify",
+                           {"qualification": {"adopted": {"version": "0.8.0xyz"},
+                                              "class_marks": {"dev": ["dev"]}}})):
         try:
-            qualifies("0.7.3", broken)
+            qualifies("0.8.0rc1", broken)
             got = "no raise"
         except RuntimeError:
             got = "raise"

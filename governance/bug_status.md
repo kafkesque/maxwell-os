@@ -2,7 +2,7 @@
 
 Re-derive with `python3 scripts/bug_status.py` (source: `governance/buglog.md`).
 
-**362 open** / 1006 closed / 2 held of 1370 ids.
+**363 open** / 1007 closed / 2 held of 1372 ids.
 C15 append-to-handoffs required: **True** (threshold 5).
 
 **DIVERGENT 0** open id(s) whose OWN last paragraph claims a
@@ -373,6 +373,7 @@ closure that no header event records (BUG-481). They stay counted OPEN - the hea
 | BUG-1524 | (HIGH, OPEN 2026-11-16) — THE SEAT'S REMEDY CANNOT SAY "THE GATE WAS MEASURED AND IT FAILED", SO IT KEEPS PRESCRIBING THE ONE ACT THAT | 1 |
 | BUG-1527 | (MED, OPEN 2026-11-16) — THE GATE THAT SPENDS THE MOST MODEL TIME HOLDS NO POWER ASSERTION, AND THE KEEP-AWAKE ROSTER IS STILL A LIST THREE | 1 |
 | BUG-1528 | (LOW, OPEN 2026-11-16) — TWO RAILS DISAGREE ABOUT WHETHER ONE GATE CELL IS LEGAL, AND NEITHER CAN BE ASKED TO RECONSIDER: the register's | 1 |
+| BUG-1530 | (LOW, OPEN 2026-11-16) — THE RULER'S IDENTITY IS A VERSION STRING, SO TWO DIFFERENT BUILDS OF "0.8.0rc1" ARE THE SAME INSTRUMENT TO EVERY | 1 |
 
 **HELD 2** id(s) the owner has DECIDED not to work now. They are
 not repaired and not hidden: they leave `open` so the burndown means what it says, and they

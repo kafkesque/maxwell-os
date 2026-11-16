@@ -6435,3 +6435,41 @@ tasks:
     --selftest` still answers 25/25 with the leaf at 52/52; and the extracted module is declared in governance/session_plan_20260924.yaml and reviewed whole in the commit that creates it.'
   cost: one mechanical move (the controls block plus its local fixtures), one lazy import at the call site, one plan widening, and two whole-file verdicts - the calibrator (which is the point) and the new
     module
+- id: T-452
+  priority: SHOULD
+  mover: pipeline
+  state: open
+  source: D-3526 clause (3) limb (b) - the CURRENCY conjunct, deferred BY NAME with its reason measured rather than assumed - plus BUG-1515 (an accuracy cell from the previous ruler welded to a current
+    speed cell) and T-451 (the extraction that makes the change reviewable at all)
+  title: MAKE A SEAT'S QUALIFICATION REQUIRE THAT THE GATE'S RULER IS THE LIVE RULER, NOT ONLY THE ADOPTED ONE
+  why: 'D-3526 enforces one conjunct: a verdict may qualify a seat only if its ruler is the ADOPTED ruler. The second conjunct is missing and it is a real hole: after an engine upgrade, the newest gate
+    row may still be the one measured under the OLD engine, so a seat reads QUALIFIED on evidence from an instrument the harness no longer runs - a current speed cell welded to a stale accuracy cell, which
+    is the BUG-1515 false pretence in its exact form. MEASURED 2026-11-16, the fix is one line: `seat_status` gains `live_engine`, and `hardware_calibrate.resolve` passes `hardware["engine_version"]` (already
+    in scope). It was NOT shipped with D-3526 because of the review, not the code: the call site lives in scripts/hardware_calibrate.py, which is over the 100,000-char deep-review cap, and FOUR attempts
+    to review that one-line cross-file change returned two INSUFFICIENT and two REJECT, each naming the same blind spot - a DIFF reviewer cannot see the callee it is being asked to judge. A declared context
+    file carrying the callee''s extracted signature did not resolve it. The alternatives (override the reviewer, raise the cap) are the two bypasses this tree refuses by name, so the conjunct waits for
+    T-451 to make the file whole-file reviewable.'
+  evidence: 'MEASURED 2026-11-16: `scripts/lib/calib_reading.py#seat_status` is pure, six arguments, and reads only (gate_passed, gate_engine, n_readings, min_readings, cfg, gate_id). `hardware_calibrate.resolve`
+    already holds `hardware` and already writes `gates_engine` per row, so both values the conjunct needs are in scope at the call site. R5 receipt trail for the four refused attempts: governance/r5_review_gate.jsonl
+    entries for scripts/hardware_calibrate.py at sha256_16 f46efe0b4b94cdcc (INSUFFICIENT), 8b25b9ce14c1c8db (REJECT), d446b326143ee3a7 (INSUFFICIENT), d446b326143ee3a7 with the callee context (REJECT).
+    The seat''s own gate note already prints "RULER STALE/UNNAMED" for this state, so the defect is observable TODAY at NOTE level and never at FAULT level - which is why it is a task and not an incident.'
+  gate: '`python3 scripts/hardware_calibrate.py --selftest` passes AND carries a currency control that fails closed on an unreadable live ruler, and `python3 scripts/check_seat_claim.py --check` reads rc
+    0 on a face where every gated seat was re-recorded under the live engine'
+  cost: one argument on a pure function, one call-site line, three controls (adopted-but-not-live, live-but-not-adopted, unreadable-live), and one whole-file review each for the leaf and the calibrator
+    - all of it cheap ONCE T-451 lands, which is the point of ordering it second
+- id: T-453
+  priority: SHOULD
+  mover: pipeline
+  state: open
+  source: D-3526 (the commit that measured it) + D-3311 (the review gate's declared scope and concurrency) + BUG-746 (the cap that makes a diff the ONLY reviewable scope for a large file)
+  title: MAKE A DIFF-SCOPE REVIEW CARRY THE REVIEWED FILE'S DECLARED INTENT AUTOMATICALLY, SO "MUST BE REVIEWED IN THE CONTEXT OF THE SCRIPT'S INTENDED USE" STOPS BEING AN UNANSWERED REQUEST
+  why: 'MEASURED 2026-11-16 on scripts/hardware_calibrate.py: the SAME staged digest b709a0165fb2b440 drew INSUFFICIENT from the diff reviewer when submitted alone and APPROVE when the same diff was submitted
+    with --context-file carrying the module''s own header docstring. The verdict did not change because the CODE changed - the bytes were identical - it changed because the reviewer was finally told what
+    the file is FOR. That is a 1-flag fix that every future diff-scope verdict pays for by hand today, and forgetting it produces an INSUFFICIENT that reads like a defect and is actually a missing input.
+    The harness already knows how to attach context files (`--context-file`, declared and RECORDED per region in each receipt), and the intent text is already in the tree: the module''s own docstring.'
+  evidence: 'MEASURED 2026-11-16 in governance/r5_review_gate.jsonl for scripts/hardware_calibrate.py: sha256_16 b709a0165fb2b440 INSUFFICIENT (concern: "a substantive behaviour change that must be reviewed
+    in the context of the script''s intended use") and b709a0165fb2b440 APPROVE with temp context built by ast.get_docstring. Earlier on the same file, four attempts on a one-line cross-file contract change
+    returned two INSUFFICIENT and two REJECT, each naming a missing input (the callee''s signature) rather than a defect.'
+  gate: '`python3 scripts/r5_review_gate.py --selftest` passes with a control proving a diff-scope receipt RECORDS the intended-use region it attached, and a diff verdict drawn with no --context-file ARRIVES
+    with the target''s own module docstring attached'
+  cost: one declared policy key (config/r5_review_gate.yaml#diff_scope) plus one ast extraction at the call site, and one control asserting the region is present on the receipt

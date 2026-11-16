@@ -37,7 +37,7 @@ import model_output_contract  # noqa: E402  (the switch control drives its CACHE
 from eval_suites import SUITES  # noqa: E402
 from model_eval_suite import (  # noqa: E402  (the harness owns the rules these controls falsify)
     POOL, SET_ASIDE_KEYS, IdentityTrap, _IFP_CACHE, _grader_identity, _instrument_fp, ceiling_reasons,
-    pool_decision, population_reconciliation,
+    pool_decision, population_reconciliation, tier_gate_reasons,
 )
 from model_output_contract import (  # noqa: E402
     OUTPUT_CONTRACT_UNCONTROLLED, _control_alias_map, _output_contract_policy, control_subject,
@@ -102,6 +102,50 @@ def _selftest() -> int:
                                    {"false_approve": 0.10, "false_insufficient": 0.10}))
 
     print(("ok " if not failures else "FAILED ") + "ceiling_reasons controls: " + str(6 - failures) + "/6", flush=True)
+
+    # ── WHERE THE CLASS CEILING BINDS (D-3531 / BUG-1537) ────────────────────────────────────────────────────────
+    # The owner's word: the daily verdict is certified on the POOLED rate and promotion must clear EVERY tier. The
+    # two arms below are the same breach, differing ONLY in who the model is - so a rule that published debt and
+    # refused nobody, or refused everybody, fails one of them.
+    before_tier = failures
+    breach = {"authored-seeded": {"n_gold_reject": 12, "false_approve": 0.0},
+              "buglog-reconstruction": {"n_gold_reject": 12, "false_approve": 0.1667}}
+    clean = {"authored-seeded": {"n_gold_reject": 12, "false_approve": 0.0}}
+    # The INCUMBENT: the same breach, published as DEBT, and `reasons` EMPTY - a seated model is a fact, and its
+    # certificate is the pooled bound (option A). Hand answer: one breach, zero reasons.
+    _inc = tier_gate_reasons(breach, false_approve_ceiling=0.10, min_gold_reject=6,
+                             model="seated", incumbent="seated")
+    check("the INCUMBENT's tier breach is published as DEBT and refuses nothing",
+          (_inc["debt"], _inc["reasons"]), (["buglog-reconstruction false_approve=0.1667 > 0.1 over 12 REJECT-gold "
+                                             "item(s)"], []))
+    # A CANDIDATE: the identical breach REFUSES the promotion. Hand answer: one breach, one reason.
+    _cand = tier_gate_reasons(breach, false_approve_ceiling=0.10, min_gold_reject=6,
+                              model="candidate", incumbent="seated")
+    check("the SAME breach REFUSES a CANDIDATE - the rule is about who is asking, not how bad the number is",
+          (len(_cand["reasons"]), _cand["debt"]), (1, []))
+    # A candidate inside the ceiling passes both arms: the rule must be satisfiable, or it is a wall (BUG-574).
+    check("a CANDIDATE inside every tier is promoted",
+          tier_gate_reasons(clean, false_approve_ceiling=0.10, min_gold_reject=6,
+                            model="candidate", incumbent="seated")["reasons"], [])
+    # A tier too small to speak is NAMED, never silently passed - absent is not zero (D-2957).
+    _small = tier_gate_reasons({"thin": {"n_gold_reject": 2, "false_approve": 0.5}},
+                               false_approve_ceiling=0.10, min_gold_reject=6,
+                               model="candidate", incumbent="seated")
+    check("a tier with too few REJECT-gold items is SKIPPED BY NAME and cannot refuse",
+          (_small["reasons"], _small["skipped"]), ([], ["thin (2 REJECT-gold < 6)"]))
+    # A tier whose false_approve is UNCOMPUTABLE (no REJECT-gold at all) must not be read as clean-and-passing.
+    _none = tier_gate_reasons({"approve-only": {"n_gold_reject": 0, "false_approve": None}},
+                              false_approve_ceiling=0.10, min_gold_reject=6,
+                              model="candidate", incumbent="seated")
+    check("a tier with NO REJECT-gold population is not asked and not counted as inside",
+          (_none["reasons"], len(_none["skipped"])), ([], 1))
+    # NO DECLARED SEAT: the rule cannot say who the incumbent is, so it must not refuse anybody (`applies` False) -
+    # a gate that invented an incumbent would refuse every model on a config that names no seat.
+    check("with NO declared incumbent the tier rule does not apply",
+          tier_gate_reasons(breach, false_approve_ceiling=0.10, min_gold_reject=6,
+                            model="anyone", incumbent=None)["applies"], False)
+    print(("ok " if not failures else "FAILED ") + "tier_gate controls: " + str(6 - (failures - before_tier)) + "/6",
+          flush=True)
 
     # ── THE POOLING RULE (BUG-1316) ───────────────────────────────────────────────────────────────────────────
     # Which stored rows a rate may be computed from. Every control below has a hand-computed answer, and

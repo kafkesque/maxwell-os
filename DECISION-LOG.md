@@ -13,11 +13,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1626 decisions (census stamp 5081ede07fec6c7d, 2026-11-16) · 1384 bugs (366 open / 1016 closed / 2 held; highest OPEN = BUG-1542) · 132 open tasks (MUST 43 / SHOULD 83 / WORTH 6; OWNER-moved 1, pipeline-moved 131; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1627 decisions (census stamp a1c391fc010b9f76, 2026-11-16) · 1384 bugs (364 open / 1018 closed / 2 held; highest OPEN = BUG-1531) · 132 open tasks (MUST 43 / SHOULD 83 / WORTH 6; OWNER-moved 1, pipeline-moved 131; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1626 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 888 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1626, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1627 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 889 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1627, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 366 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 103 · 🟨 MED 196 · 🟩 LOW 52 · UNLABELLED 0 (BUG-757) of 366 open.
+> Open BUGS by severity (population = the census's 364 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 102 · 🟨 MED 195 · 🟩 LOW 52 · UNLABELLED 0 (BUG-757) of 364 open.
 >
 > **OWNER LANE (1) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -15214,3 +15214,32 @@ a road that would otherwise have consumed a week of rewording.
 
 It is not "test everything". It is not an endless probe. Where no reading exists at any price, the option is
 proposed as UNCALIBRATED in that word, with the reason named.
+### D-3531 — A CLASS CEILING IS APPLIED AT THE DECISION THAT CAN ACT ON IT, NOT AT THE ONE THAT MERELY REPORTS
+
+The reviewer seat passes its declared ceilings and misses one in six record/provenance defects. The pooled
+`false_approve` is 0.0833 and the class split behind it is 0.0000 (0 of 12 authored-seeded REJECT-gold items) against
+0.1667 (2 of 12 buglog-reconstruction). One number, two answers, depending on which class is asked — and the class
+that fails is the one that produced BUG-1533/1535/1536/1537.
+
+Four options were put to the owner with their readings rather than with an argument: certify on pooled (A), refuse
+until the class is inside the bound (B), make the class the verdict (C), or bind the class at promotion with the
+incumbent grandfathered (D). The owner took **(D) with (A) as the standing verdict.**
+
+The distinction that makes it a decision rather than a preference: a fact and a choice are certified against
+different rungs of the same ruler. The daily verdict asks whether a model **already in place** is still inside its
+declared bounds, and a 12-item sample is too coarse a ruler to re-litigate a seating (one item is 0.0833 of
+resolution). Promotion asks whether a model **may take the seat**, which is a choice — and a choice must clear the
+class that keeps biting. **The ceiling does not move** (it stays 0.10); what changes is where it binds. That is what
+keeps the owner's earlier refusal of a per-class ceiling intact: a ceiling that moves to the class can buy a green by
+re-drawing the population, while a ceiling that stays put and binds at promotion buys nothing — it refuses a
+candidate the pooled rate would have admitted.
+
+Its sibling in the same act is BUG-1542: `unparsed` was measured, printed and bounded by nothing, so an UNPARSED on a
+REJECT-gold item — a defect the seat neither approved nor got right — was excluded from `false_approve` by
+construction. That bound is anchored on the measured 1 of 48 and compared at the **published** precision, because the
+first draft compared the raw 0.020833 against a ceiling declared from the printed 0.0208 and refused the very
+reading it was anchored on.
+
+The rule is driven in both directions by six controls (including the arm that publishes the incumbent's breach and
+the arm that refuses a candidate on the identical number), and the live verdict now carries `tiers`, `tier_gate`,
+`false_unparsed` and `unparsed_ceiling` on every receipt.

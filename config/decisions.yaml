@@ -41025,3 +41025,52 @@ decisions:
     \ reads a declared\n          rule table, and 23 of the R3 sites were a CONTROL searching its own bytes - the legitimate use).\n  arm B - the live tree: 0 sites over 799 modules. So the rail is a REGRESSION\
     \ GUARD and not a cleanup, which is\n          the sentence the owner is owed before approving it, not after.\nThe same act's counter-example is quoted in the decision body: BUG-1537 exit (a) was recommended\
     \ on a premise one\ngrep would have refuted."
+- id: D-3531
+  date: 2026-11-16
+  state: ACTIVE
+  category: A CLASS CEILING BINDS AT THE DECISION THAT CAN ACT ON IT - THE DAILY VERDICT READS POOLED, PROMOTION READS EVERY TIER
+  title: The reviewer seat passes its pooled ceilings and misses one in six record/provenance defects, so the per-tier ceiling is applied where a choice is made (promotion) and the seated model - a fact
+    already in place - is certified on the declared pooled bound with its class breach published as debt on every receipt
+  files:
+  - tools/model_eval_suite.py
+  - tools/model_eval_suite_controls.py
+  - config/r5_review_gate.yaml
+  bugs:
+  - BUG-1537
+  related:
+  - D-3529
+  - D-3512
+  - T-458
+  - T-459
+  - BUG-1541
+  - BUG-1542
+  supersedes: []
+  does_not_supersede:
+  - D-3529
+  decision: "TAKEN 2026-11-16 on the owner's word (\"Ok I approve your recommendation\") to option (D) below, on the reading that\nD-3530 requires be run BEFORE the option is written.\n\nBUG-1537 IS WHAT\
+    \ THIS DECIDES, and it decides it with a reading rather than a preference.\n\nTHE READING. On the first STABLE instrument (ifp de1cd9a9e74d2dd8, 48 items, 24/24 gold, one 583 s draw, $0):\npooled false_approve\
+    \ 0.0833 (2/24), false_reject 0.0833 (2/24), false_insufficient 0.0000, accuracy 0.8958 - all\ninside their declared ceilings, so the seat PASSES. Split by the class of gold item the rate was earned\
+    \ on:\nauthored-seeded false_approve 0.0000 (0/12) and buglog-reconstruction false_approve 0.1667 (2/12). The pooled\nnumber IS the average of the two, so one seat both passes and fails depending on\
+    \ which class is asked, and the\nclass that fails is the one that produced BUG-1533/1535/1536/1537.\n\nFOUR OPTIONS WERE PUT TO THE OWNER WITH THEIR READINGS (D-3530). (A) certify on pooled, print the\
+    \ tiers, carry the\nresidue as named debt; (B) refuse until that tier is inside 0.10 - which, with the prompt road refuted at 541 s,\nmeans no reviewer seat until a different model is drawn; (C) make\
+    \ the per-tier ceiling the verdict - measured to be\nthe STRICTER reading (it refuses what the pooled rate passes), but it puts a 12-item ruler under every daily\ndecision where one item is 0.0833 of\
+    \ resolution; (D) a per-tier ceiling applied at PROMOTION, with the incumbent\ngrandfathered. The owner took (D) with (A) as the standing verdict.\n\nTHE RULE. The two readings answer different questions,\
+    \ and confusing them is what made the last week expensive.\n  * The DAILY VERDICT asks \"is the seated model still inside its declared bounds\" - a FACT about a model already in\n    place. It is certified\
+    \ on the declared pooled ceilings. A model that has been seated is not re-litigated by a\n    12-item sample every time the gate runs.\n  * PROMOTION asks \"may this model take the seat\" - a CHOICE.\
+    \ A choice must clear the class ceiling on EVERY tier\n    that holds enough REJECT-gold items to speak (min_gold_reject, declared, because on 6 items one error is 0.1667\n    of resolution and a smaller\
+    \ tier would refuse on a single item).\n  * THE CEILING DOES NOT MOVE. It is the same 0.10 as the pooled one; what changes is WHERE it binds. That is the\n    distinction the owner's earlier refusal\
+    \ of a per-class ceiling was protecting: a ceiling that moves to the\n    class can buy a green by re-drawing the population. A ceiling that stays put and binds at the promotion\n    decision buys nothing\
+    \ - it refuses a candidate the pooled rate would have admitted.\n\nAND THE FOURTH OUTCOME CLASS IS NOW BOUNDED (BUG-1542, this decision's sibling in one act). `unparsed` was\nmeasured, printed and bounded\
+    \ by nothing, so an UNPARSED on a REJECT-gold item - a defect the seat neither\napproved nor got right - was excluded from false_approve BY CONSTRUCTION. The ceiling is anchored on the measured\nreading\
+    \ (1 of 48 = 0.0208, resolution one item) and it is compared at the PUBLISHED precision, because the first\ndraft compared the raw rate 0.020833 against a ceiling declared from the printed 0.0208 and\
+    \ so REFUSED THE VERY\nREADING IT WAS ANCHORED ON - a bound one item stricter than declared, which is BUG-1194's unit error in a new\nplace."
+  evidence: "MEASURED 2026-11-16, one draw (583 s, 1 call/item, $0, power assertion held) and 0 model calls for everything else.\n\nTHE RULE IS DRIVEN IN BOTH DIRECTIONS (tools/model_eval_suite_controls.py,\
+    \ `tier_gate controls: 6/6`, so it is not\na bound nobody can make fail):\n  - the INCUMBENT's breach is published as DEBT and refuses nothing (hand answer: one breach, zero reasons);\n  - the SAME\
+    \ breach REFUSES a CANDIDATE - the rule is about who is asking, not how bad the number is;\n  - a CANDIDATE inside every tier is promoted (a rule that cannot be satisfied is a wall, BUG-574);\n  - a\
+    \ tier with too few REJECT-gold items is SKIPPED BY NAME and cannot refuse;\n  - a tier with NO REJECT-gold population is not asked and not counted as inside (absent is not zero, D-2957);\n  - with\
+    \ NO declared incumbent the rule does not apply, so a config that names no seat refuses nobody.\nLIVE, on the incumbent's own 48 rows and the real config: pass=True with `tier_gate.debt` naming\n\"\
+    buglog-reconstruction false_approve=0.1667 > 0.1 over 12 REJECT-gold item(s)\" and `reasons` empty; the receipt\nnow carries `tiers`, `tier_gate`, `false_unparsed` and `unparsed_ceiling` on every run.\n\
+    THE ANSWER KEY WAS AUDITED BEFORE THE CERTIFICATE WAS QUOTED (all four of the seat's errors): the two false-approves\nare real defects against their own docstrings, and both false-rejects (rvv3-ok2-checksum-manifest,\n\
+    rvv3-ok2-retry-bounded) keep every promise they make, so the seat's 0.0833 is two true errors and not a key defect.\nWHAT THIS DECISION RESTS ON, named: the reading is only reproducible because BUG-1541\
+    \ was fixed in the same sitting\n(the instrument fingerprint re-rolled per process, so no earlier bench number could be re-derived), and the class\nresidue is only readable because T-458 published the\
+    \ tier split and T-459 holds that class deterministically at\nthe commit boundary."

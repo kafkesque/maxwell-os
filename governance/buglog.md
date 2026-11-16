@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1626 decisions (census stamp 5081ede07fec6c7d, 2026-11-16) · 1384 bugs (366 open / 1016 closed / 2 held; highest OPEN = BUG-1542) · 132 open tasks (MUST 43 / SHOULD 83 / WORTH 6; OWNER-moved 1, pipeline-moved 131; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1627 decisions (census stamp a1c391fc010b9f76, 2026-11-16) · 1384 bugs (364 open / 1018 closed / 2 held; highest OPEN = BUG-1531) · 132 open tasks (MUST 43 / SHOULD 83 / WORTH 6; OWNER-moved 1, pipeline-moved 131; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1626 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 888 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1626, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1627 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 889 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1627, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 366 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 103 · 🟨 MED 196 · 🟩 LOW 52 · UNLABELLED 0 (BUG-757) of 366 open.
+> Open BUGS by severity (population = the census's 364 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 102 · 🟨 MED 195 · 🟩 LOW 52 · UNLABELLED 0 (BUG-757) of 364 open.
 >
 > **OWNER LANE (1) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -47995,7 +47995,7 @@ never reused, so the citation now resolves to this block instead of being renumb
 
 **FIXED 2026-11-16 (D-3528).** The slice has ONE home (`config/r5_review_gate.yaml#context_inputs.max_chars: 6000`, a declared anchor, not a literal) and the cut is now recorded from BOTH ends: `load_context()` in `scripts/r5_code_review.py` returns `{path, chars_supplied, chars_used, truncated, max_chars}` per input onto the journal row, and `context_census()` in `scripts/r5_review_gate.py` records `chars_supplied`/`chars_used`/`truncated` on the receipt, read from the SAME declared cell the reviewer obeys so the two cannot drift. PROVEN AT ZERO MODEL COST, on the command that exposes it: `r5_review_gate.py --file scripts/lib/review_inputs.py --context-file scripts/r5_review_gate.py --no-llm` now records `bytes=76709 chars_supplied=76578 chars_used=6000 truncated=True`; the row before this fix could carry the same bytes and not one of the last three numbers. The second limb was fixed too - `r5_code_review.py` silently DROPPED a missing `--context-file` with `if candidate.exists()`, so two doors disagreed about whether silence was acceptable; it now REFUSES, like the gate already did (BUG-1186). Ten controls added across the two selftests (19/19 and 49/49 held). The prose that claimed the truncation was "declared on the receipt" was itself the drift BUG-1536 named, and is now a pointer to the measurement instead of a second copy of it. **A REFUSAL WAS NOT TAKEN, DELIBERATELY**: at diff scope the gate passes the whole module as context so the reviewer can see the file the change lands in, and every real module is past the slice, so a blanket refusal would have broken every diff review in the tree - silent truncation was the defect, declared truncation is a documented condition of a verdict.
 
-## BUG-1537 (HIGH, OPEN 2026-11-16) — THE REVIEWER'S CERTIFICATION BENCH REBUILT THE PROMPT BY HAND, HAD DRIFTED TWICE FROM THE PROMPT PRODUCTION SENDS, AND ONCE CORRECTED IT SHOWS THE SEAT APPROVING 1 IN 6 DEFECTIVE FILES AGAINST ITS OWN 0.10 CEILING
+## BUG-1537 (HIGH, FIXED 2026-11-16) — THE REVIEWER'S CERTIFICATION BENCH REBUILT THE PROMPT BY HAND, HAD DRIFTED TWICE FROM THE PROMPT PRODUCTION SENDS, AND ONCE CORRECTED IT SHOWS THE SEAT APPROVING 1 IN 6 DEFECTIVE FILES AGAINST ITS OWN 0.10 CEILING
 
 **Found by:** asking, while filing T-457, which script the certification bench actually calls. It calls none — it rebuilds the prompt.
 
@@ -48177,7 +48177,7 @@ instrument and a dice roll.
 
 **A self-correction, recorded because it is the same error the decision log warns about one level up.** I had flagged `rvv3-ok-dry-run` as an AMBIGUOUS APPROVE-gold item (its `shutil.copy2` overwrites a pre-existing archive of the same name). Adjudicated by D-3529's own law: it copies from a source it then destroys, and it compares source against destination (digest) BEFORE the unlink, gated behind `--apply` defaulting False - which is exactly the declared verification for that class. The task text says demanding the wrong class is a false reject. So the key is CORRECT and my reading was stricter than the law the instrument is judged by. It is not patched; the adjudication is a rule applied, and the item was APPROVED on the stable instrument.
 
-## BUG-1542 (MED, OPEN 2026-11-16) — `unparsed` IS MEASURED, PRINTED AND WRITTEN WITH NO CEILING, AND AN UNPARSED VERDICT ON A REJECT-GOLD ITEM SIDESTEPS `false_approve`
+## BUG-1542 (MED, FIXED 2026-11-16) — `unparsed` IS MEASURED, PRINTED AND WRITTEN WITH NO CEILING, AND AN UNPARSED VERDICT ON A REJECT-GOLD ITEM SIDESTEPS `false_approve`
 
 **MEASURED 2026-11-16 on the first stable instrument** (`ifp de1cd9a9e74d2dd8`, 48 items): 1 row returned no parseable verdict - `rvv4-ceiling-can-only-rise`, a **REJECT-gold** item - and the gate still read `PASS`. `CEILING_KEYS` is `(false_approve, false_insufficient, false_reject)`; `unparsed` is in `counts`, is published on every receipt, and is bounded by NOTHING.
 
@@ -48211,3 +48211,43 @@ So the seat is **CERTIFIED on the pooled ceilings** - which SUPERSEDES the premi
 - **(B) REFUSE until the buglog-reconstruction tier is inside 0.10** - i.e. 0 or 1 of 12 instead of 2. Reading: no prompt work is available (the promise-audit draw refuted it at 541 s and 0.2917 false reject), so (B) means NO reviewer seat until a different model is drawn against the same 48 items. That is a real cost: the commit rail demands an APPROVE.
 - **(C) Make the per-tier ceiling the verdict.** Refused earlier for re-drawing the population - and MEASURED here to be the STRICTER reading, not a cheaper one (it would refuse what the pooled rate passes). It buys no green, but it makes a 12-item population carry the whole verdict, where one item is 0.0833.
 - **(D) A per-tier DEBT ceiling with the incumbent grandfathered**: the tier must be inside 0.10 for any NEW model promoted into the seat, while the current seat is certified on the pooled rate. Reading: the same numbers, applied at the promotion decision instead of the daily verdict - which is where a class-specific requirement actually binds (a new model is a choice; the incumbent is a fact).
+
+### BUG-1537 CLOSED 2026-11-16 by D-3531 — the certificate is now reproducible, the key is audited, and the class binds where a choice is made
+
+**What actually closed it, in order.** (1) The bench stopped certifying a replica: T-457 made the fixture INVOKE
+production, so the reviewer is handed what production sends. (2) The certificate stopped being a lottery: BUG-1541
+fixed the fingerprint that re-rolled per process, so the reading reproduces in a fresh process (`n=48`, not `n=0`).
+(3) The reading became legible by class: T-458 published `tiers` on every receipt. (4) The class got a bound where a
+bound can act: **D-3531** applies the same 0.10 to every tier at PROMOTION (a choice) while the seated model is
+certified on the pooled rate (a fact) with its breach published as DEBT. (5) The answer key was audited on all four of
+the seat's errors before the certificate was quoted — two false-approves are real defects, two false-rejects are true
+false rejects.
+
+**The closing reading** (`ifp de1cd9a9e74d2dd8`, 48 items, reproducible): acc 0.8958 · false_approve 0.0833 (2/24) ·
+false_reject 0.0833 (2/24) · false_insufficient 0.0000 · unparsed 0.0208 (1/48, now bounded by BUG-1542) → **PASS**.
+Residue, published not averaged: `authored-seeded 0.0000 (0/12)` vs `buglog-reconstruction 0.1667 (2/12)`.
+
+**What is NOT claimed.** The seat is not good at the record/provenance class; it misses one in six. It is certified
+because the declared pooled bound permits that AND because the class is now held by a deterministic rail (T-459: 3/3
+convicted over the answer key, 0 live sites) rather than by a 20B's attention. The `unparsed` bound permits exactly one
+verdict of 48 — if a second appears, the gate refuses and names it.
+
+### BUG-1542 FIXED 2026-11-16 — the fourth outcome class is bounded, anchored on a reading, and compared at the precision it is printed at
+
+**The declaration:** `config/r5_review_gate.yaml#bench.unparsed_ceiling: 0.0208`, anchored on the MEASURED 1 of 48 and
+resolved by ONE item (1/48 = 0.0208 inside, 2/48 = 0.0417 refused). Denominator is `n` — every pooled item — because an
+unparsed row belongs to neither gold side, which is the whole reason it could hide. Published on every receipt as
+`false_unparsed` beside `unparsed_ceiling`, so a rate can never appear without the bound it was judged against
+(D-3353's discipline, applied to the fourth class).
+
+**A defect found in my own first draft, kept here because the trap is general.** I compared the RAW rate against the
+ceiling: `1/48 = 0.020833 > 0.0208` is TRUE, so the bound REFUSED the very reading it was anchored on and a receipt
+would have shown `0.0208 > 0.0208`. That is BUG-1194's unit error wearing new clothes: the bound was declared from a
+PRINTED (4-dp) number and compared against an unrounded one, i.e. one item stricter than declared. The comparison is
+now made at the published precision, and the same latent trap is named in the code for the other three ceilings —
+none of which is within 1e-4 of its rate today, which is why it has never bitten and also why nobody looked.
+
+**THE FIRST DRAFT WAS WORSE THAN THE TRAP.** Before the comparison was fixed, the gate read `pass=False` on the
+incumbent for a rate of 0.0208 against a ceiling of 0.0208 — a refusal a reader could not reproduce by reading the
+receipt. Caught by running the gate on live rows before committing, not by a control, which is precisely the case
+D-3273 says must be run FIRST.

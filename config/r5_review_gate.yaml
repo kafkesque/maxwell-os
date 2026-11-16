@@ -468,6 +468,31 @@ bench:
   # A fixture that declares no tier reads as ONE tier named `undeclared`, which makes the table equal to the
   # pooled line instead of silently empty.
   tier_pooling: deliberate
+  # (D-3531, OWNER'S WORD 2026-11-16 on BUG-1537) WHERE THE CLASS CEILING BINDS: AT THE PROMOTION DECISION, NOT ON
+  # THE DAILY VERDICT. MEASURED on the first stable instrument (ifp de1cd9a9e74d2dd8, n=48): authored-seeded
+  # false_approve 0.0000 (0/12) and buglog-reconstruction 0.1667 (2/12) - one seat, two answers, depending on which
+  # class is asked. A per-tier VERDICT would put a 12-item ruler under every daily decision (one item = 0.0833 of
+  # resolution); a pooled-only reading loses the class. The declared split of labour: the daily verdict asks "is the
+  # seated model still inside its declared bounds" - a FACT about a model already in place, certified on the pooled
+  # bound - and promotion asks "may this model take the seat" - a CHOICE, and a choice must clear the class that
+  # keeps biting. The ceiling does not move; it is applied at the decision that can act on it.
+  tier_gate:
+    #: THE SAME VALUE AS false_approve_ceiling ON PURPOSE: the difference is WHERE it binds, not how strict it is.
+    false_approve_ceiling: 0.10
+    #: A tier is asked only when it holds this many REJECT-gold items. On 12 items one error is 0.0833 of resolution
+    #: and on 6 it is 0.1667, so a smaller tier would refuse a promotion on a single item and say nothing about the
+    #: model - which is the BUG-1194 unit error in the other direction.
+    min_gold_reject: 6
+    #: THE INCUMBENT IS READ, NEVER RESTATED (C12/D-3034). A model equal to the one at this path is the seated
+    #: reviewer: its breach is PUBLISHED as debt and does not refuse. Any other model must clear every tier.
+    incumbent_path: tiers.deep.reviewer
+  # BUG-1542: THE FOURTH OUTCOME CLASS HAD NO BOUND. MEASURED 2026-11-16: 1 of 48 unparsed (rvv4-ceiling-can-only-
+  # rise, a REJECT-gold item) and the gate still read PASS - so a seat that abstains-from-parsing on the defects it
+  # cannot convict keeps false_approve clean BY CONSTRUCTION, because an UNPARSED row belongs to neither gold side.
+  # ANCHORED ON THAT READING, and its resolution is ONE ITEM: at 48 items 1/48 = 0.0208 is INSIDE this ceiling and
+  # 2/48 = 0.0417 is refused. The denominator is n (every pooled item), not a gold side. Shrink-only like its three
+  # siblings: raising it is a decision, not an edit.
+  unparsed_ceiling: 0.0208
   # THE THIRD RATE, and the one that had NO rate at all (BUG-1193's open limb, closed by BUG-1194/D-3295).
   # `false_insufficient` is a CLEAN item answered INSUFFICIENT. It is the only failure mode here that DEADLOCKS
   # the commit rail rather than mis-ranking a model: scripts/check_r5_verdicts.py --staged demands an APPROVE,

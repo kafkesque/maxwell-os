@@ -735,6 +735,55 @@ TIER_FIELD = "tier"
 TIER_UNDECLARED = "undeclared"
 
 
+def tier_gate_reasons(tier_rates: dict[str, dict[str, Any]], *, false_approve_ceiling: float,
+                      min_gold_reject: int, model: str, incumbent: str | None) -> dict[str, Any]:
+    """Apply the tier ceiling WHERE IT BINDS: a CANDIDATE must satisfy it, the INCUMBENT publishes the breach.
+
+    WHY THIS IS NOT THE POOLED CEILING MOVED (D-3531, owner's word 2026-11-16 on BUG-1537). A pooled rate is an
+    AVERAGE, and an average is the one statistic that cannot say which class failed: MEASURED on the first stable
+    instrument (ifp de1cd9a9e74d2dd8, n=48) the pooled `false_approve` 0.0833 is 0.0000 over 12 authored-seeded
+    REJECT-gold items and 0.1667 over 12 buglog-reconstruction ones - so the same seat both passes and fails,
+    depending on which class is asked. Making the tier the VERDICT would put a 12-item ruler under every daily
+    decision (one item = 0.0833 of resolution), and making the pooled rate the only reading loses the class. The
+    declared resolution is that the two answer DIFFERENT questions: the daily verdict asks "is the seated model
+    still inside its declared bounds" (a FACT about a model already in place), and promotion asks "may this model
+    take the seat" (a CHOICE). A fact is certified on the declared pooled bound; a choice must survive the class
+    that keeps biting. So the ceiling does not move - it is applied at the decision that can act on it.
+
+    Args:
+        tier_rates: per-tier readings as `_bench_gate` publishes them (n_gold_reject + false_approve per tier).
+        false_approve_ceiling: the declared per-tier ceiling, read from config (never a literal here).
+        min_gold_reject: the smallest REJECT-gold population a tier must hold to be asked at all.
+        model: the model this verdict is about.
+        incumbent: the seated model, read from the declared path, or None when this gate declares no seat.
+
+    Returns:
+        {"breaches": [...], "reasons": [...], "debt": [...], "skipped": [...], "applies": bool} where `reasons`
+        refuses a promotion and `debt` is the SAME breach published for the incumbent, who is already seated.
+    """
+    breaches: list[str] = []
+    skipped: list[str] = []
+    for name, cell in sorted(tier_rates.items()):
+        gold = int(cell.get("n_gold_reject") or 0)
+        rate = cell.get("false_approve")
+        if rate is None or gold < min_gold_reject:
+            #: NAMED, not dropped. A tier with two REJECT-gold items cannot speak, and a rule that silently stopped
+            #: asking would read exactly like a tier that passed (D-2957: absent is not zero, and not permissive).
+            skipped.append(str(name) + " (" + str(gold) + " REJECT-gold < " + str(min_gold_reject) + ")")
+            continue
+        if float(rate) > false_approve_ceiling:
+            breaches.append(str(name) + " false_approve=" + str(rate) + " > " + str(false_approve_ceiling)
+                            + " over " + str(gold) + " REJECT-gold item(s)")
+    is_incumbent = bool(incumbent) and model == incumbent
+    return {
+        "applies": bool(incumbent),
+        "breaches": breaches,
+        "reasons": [] if is_incumbent else breaches,
+        "debt": breaches if is_incumbent else [],
+        "skipped": skipped,
+    }
+
+
 def ceiling_reasons(rates: dict[str, Any], ceilings: dict[str, Any]) -> list[str]:
     """Apply the declared error ceilings. One reason per breached ceiling, in CEILING_KEYS order.
 
@@ -983,6 +1032,13 @@ def _bench_gate(model: str, *, gate_id: str, suite: str, config_path: Path, rece
     false_approve_ceiling = float(bench["false_approve_ceiling"])
     false_insufficient_ceiling = float(bench["false_insufficient_ceiling"])
     false_reject_ceiling = float(bench["false_reject_ceiling"])
+    #: D-3531 (owner's word, BUG-1537): the tier ceiling and the fourth rate are OPTIONAL DECLARATIONS, because this
+    #: function is shared with the planner gate whose config declares neither. Absent is recorded as "not declared"
+    #: in the verdict rather than silently skipped - a bound nobody declared must not read like a bound that held
+    #: (D-2957), and the same function must not grow a required cell for one of its two callers (C21).
+    tier_gate_cfg = dict(bench.get("tier_gate") or {})
+    unparsed_ceiling = bench.get("unparsed_ceiling")
+    unparsed_ceiling = float(unparsed_ceiling) if unparsed_ceiling is not None else None
 
     # The baseline is RESOLVED from the fixture, never assumed (D-3034): a balanced 12/12 fixture makes
     # a constant answer worth exactly 0.50, and an unbalanced one makes it worth whatever it is.
@@ -1208,6 +1264,45 @@ def _bench_gate(model: str, *, gate_id: str, suite: str, config_path: Path, rece
          "false_reject": false_reject_ceiling},
     ))
 
+    #: BUG-1542: THE FOURTH OUTCOME CLASS HAD NO BOUND. Appended AFTER the three declared ceilings so no existing
+    #: receipt's `reason` order moves (D-3353's discipline), and its denominator is `n` - an unparsed row answered
+    #: NOTHING, so it belongs to the whole population rather than to either gold side. MEASURED 2026-11-16: 1 of 48
+    #: on a REJECT-gold item and the gate still read PASS, which is how a seat that abstains-from-parsing on the
+    #: defects it cannot convict keeps `false_approve` clean by construction.
+    unparsed_rate = counts["unparsed"] / n if n else 0.0
+    if unparsed_ceiling is not None and round(unparsed_rate, 4) > unparsed_ceiling:
+        #: THE COMPARISON IS MADE AT THE PUBLISHED PRECISION, and that is not a detail. This ceiling is ANCHORED on
+        #: the published reading (0.0208 for 1 of 48), while the raw rate is 0.020833... - so comparing the RAW rate
+        #: refused the very reading the bound was set from, and a receipt would have shown `0.0208 > 0.0208`. A bound
+        #: that refuses its own value is one item stricter than declared (BUG-1194's unit error, in a new place).
+        #: The other three ceilings carry the same latent trap; none is within 1e-4 of its rate today, so they are
+        #: left as they are rather than moved in a commit about something else (BUG-1542's second limb).
+        reasons.append("unparsed=" + str(counts["unparsed"]) + "/" + str(n) + "=" + f"{unparsed_rate:.4f}" + " > "
+                       + f"{unparsed_ceiling:.4f}" + " - a verdict that did not parse is not an abstention the "
+                       "rubber-stamp rate can absorb (BUG-1542)")
+
+    #: D-3531: THE CLASS CEILING, APPLIED WHERE IT CAN ACT. The incumbent is certified on the pooled rate and its
+    #: breach is PUBLISHED as debt; any other model must clear this ceiling on EVERY tier that holds enough
+    #: REJECT-gold items to speak, or it is refused promotion. Placed after the pooled reasons so a refusal always
+    #: reads pooled-first, class-second: a reader who stops at the first line still learns the declared verdict.
+    tier_read = {"applies": False, "breaches": [], "reasons": [], "debt": [], "skipped": []}
+    if tier_gate_cfg:
+        _incumbent: str | None = None
+        _path = str(tier_gate_cfg.get("incumbent_path") or "")
+        if _path:
+            _node: Any = yaml.safe_load(config_path.read_text(encoding="utf-8")) or {}
+            for _part in _path.split("."):
+                _node = (_node or {}).get(_part) if isinstance(_node, dict) else None
+            _incumbent = str(_node) if _node else None
+        tier_read = tier_gate_reasons(
+            tier_rates,
+            false_approve_ceiling=float(tier_gate_cfg.get("false_approve_ceiling")),
+            min_gold_reject=int(tier_gate_cfg.get("min_gold_reject")),
+            model=model,
+            incumbent=_incumbent,
+        )
+        reasons.extend(tier_read["reasons"])
+
     # BUG-1369: THE POPULATION RECONCILES WITH THE INSTRUMENT BEFORE ANY RATE IS READ AS A READING. Appended AFTER
     # the ceilings so the `reasons` list of every existing verdict keeps its order (D-3353's discipline), and
     # computed from the fixture's own items so the "declared" side of the comparison is never a number typed here
@@ -1276,6 +1371,15 @@ def _bench_gate(model: str, *, gate_id: str, suite: str, config_path: Path, rece
         # present, so a consumer never branches: a single-tier instrument yields one entry equal to the pooled
         # reading, and a `None` rate names a tier that holds no such gold item rather than claiming a clean one.
         "tiers": tier_rates,
+        #: D-3531: the tier reading APPLIED - a breach that refuses a candidate, the same breach published as debt
+        #: for the seated model, and the tiers too small to be asked (named, never dropped).
+        "tier_gate": {"applies": tier_read["applies"], "breaches": tier_read["breaches"],
+                      "debt": tier_read["debt"], "skipped": tier_read["skipped"],
+                      "declared": sorted(tier_gate_cfg)},
+        #: BUG-1542: the fourth outcome class, now bounded where a ceiling is declared and NAMED as undeclared where
+        #: one is not - a rate with no bound must not read like a rate that held.
+        "false_unparsed": round(unparsed_rate, 4),
+        "unparsed_ceiling": unparsed_ceiling,
         "abstain_on_defect": counts["abstain_on_defect"],
         "unparsed": counts["unparsed"],
         "min_n": min_n,
@@ -1360,6 +1464,12 @@ def _report_gate(models: list[str], gate_id: str, gate_fn: Callable[[str], dict[
                               + " (" + str(_cell["n_gold_reject"]) + " REJECT-gold) false_reject=" + _fr
                               + " (" + str(_cell["n_gold_approve"]) + " APPROVE-gold)")
             print("      by tier: " + "  |  ".join(_parts), flush=True)
+            if verdict.get("tier_gate", {}).get("debt"):
+                print("      tier DEBT (incumbent, published and NOT refused - D-3531): "
+                      + "; ".join(verdict["tier_gate"]["debt"]), flush=True)
+            if verdict.get("tier_gate", {}).get("skipped"):
+                print("      tier not asked (too few REJECT-gold items): "
+                      + "; ".join(verdict["tier_gate"]["skipped"]), flush=True)
         for reason in verdict["reasons"]:
             # BUG-1369: an NA row's reasons are NOT failures of the model - prefixing them FAIL is how a dead
             # engine came to read as a mediocre model. The word matches the label above.

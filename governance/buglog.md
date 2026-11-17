@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1637 decisions (census stamp 0cce2df6ec678b17, 2026-11-17) · 1416 bugs (368 open / 1046 closed / 2 held; highest OPEN = BUG-1574) · 129 open tasks (MUST 41 / SHOULD 82 / WORTH 6; OWNER-moved 1, pipeline-moved 128; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1637 decisions (census stamp 0cce2df6ec678b17, 2026-11-17) · 1417 bugs (369 open / 1046 closed / 2 held; highest OPEN = BUG-1575) · 129 open tasks (MUST 41 / SHOULD 82 / WORTH 6; OWNER-moved 1, pipeline-moved 128; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1637 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 898 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1637, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 368 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 102 · 🟨 MED 199 · 🟩 LOW 52 · UNLABELLED 0 (BUG-757) of 368 open.
+> Open BUGS by severity (population = the census's 369 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 102 · 🟨 MED 200 · 🟩 LOW 52 · UNLABELLED 0 (BUG-757) of 369 open.
 >
 > **OWNER LANE (1) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -49900,4 +49900,39 @@ is a data artifact whose repair re-runs a pipeline stage): (1) fix the two test-
 expectation and the lambda's signature - since neither is a defect in the code they judge; (2) disposition the
 non-FB data refusal as the data debt it is, with the run named; (3) require, at the SUITE rail, that a declared-red
 entry carry the date its declaration was last TRUE, so an empty set is dated and a stale one is not silent.
+
+## BUG-1575 (MED, OPEN 2026-11-17) — THE BOUNDARY REHEARSAL REPORTED ONE RED LEG AND PRINTED ONLY A NOTE, SO THE REFUSAL NAMED NEITHER ITS CAUSE NOR ITS REMEDY — AND IT SURVIVED SIXTEEN COMMITS UNNOTICED BECAUSE NOTHING SCHEDULED IT
+
+**What is measured.** `scripts/check_boundary_rehearsal.py` exits 1, deterministically, over three consecutive runs in
+one sitting:
+
+    - fresh.first_commit: rc=1, declared 0 - the FIRST commit of a FRESH repository, staged with ONE plan-granted
+      path must be ACCEPTED - a rule that cannot fire on the legitimate case is the BUG-574 class
+          note repo-integrity: GIT_INDEX_FILE=... names THIS repository's own index ...
+
+The leg's whole evidence is a NOTE. The rehearsal captures the hook's output per leg and prints the line matching the
+declared `note_kind`/`note_field` - and for this leg that is the repo-integrity ambient note, which is TRUE, IRRELEVANT
+and printed INSTEAD of the sentence the hook refused on. So the rail knows something refused a legitimate commit and
+cannot say what, which is the dead-end shape at the instrument that guards every commit (C27 / BUG-1570's rule: a
+refusal must name the surface).
+
+**Why this is a bug and not a chore.** The other six legs of the same rehearsal were red at the start of this sitting
+and went green the moment one declaration was fixed (the session plan RECORDED a grant it did not GRANT for
+governance/ladder_scan_journal.jsonl, BUG-548) - so this leg is NOT that cause and could not be cleared by the same
+edit. It failed in BOTH whole-set scans this sitting (the 15-fault reading and the re-run after the fix), which means
+it was red while sixteen commits landed through the very boundary it rehearses, and `fresh.first_commit` is the leg
+that exists to prove the boundary does not refuse a LEGITIMATE commit - i.e. the one failure whose consequence is
+"the guard has been bypassed rather than satisfied".
+
+**What is NOT claimed, stated because the temptation is to guess.** Whether the leg is pre-existing or was introduced
+by this sitting: the rehearsal's own output cannot answer that, and a reproduction attempted by hand (a fresh
+`git init` over the fixture's work tree, staged with one plan-granted path) PASSED the hook - so the fixture's
+environment (`GIT_DIR` and `GIT_INDEX_FILE` handed to a repo whose index is the fixture's own) is part of the subject
+and the leg cannot be reproduced without it. A claim padded to look complete would be worse than this paragraph.
+
+**The remedy, in two parts and in this order.** (1) THE REHEARSAL MUST PRINT THE HOOK'S DYING LINE for a refused leg,
+exactly as `check_rail_mutations.py` does for a fixture that cannot run its runner (BUG-1566's machinery, one rail
+over): the note it prints exists to prove WHICH index a leg read, never to stand in for the refusal. (2) Once the leg
+names its cause, the cause is either a declaration to fix or the rehearsal's own fixture to repair - and only then is
+it decidable whether this was a stale fixture or a boundary that had quietly stopped accepting the legitimate case.
 

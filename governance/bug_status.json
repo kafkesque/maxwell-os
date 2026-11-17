@@ -2,8 +2,8 @@
   "schema_version": "1.2",
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
-  "total_ids": 1416,
-  "open_n": 368,
+  "total_ids": 1417,
+  "open_n": 369,
   "closed_n": 1046,
   "held_n": 2,
   "c15_threshold": 5,
@@ -3872,6 +3872,16 @@
         "scripts/check_rail_currency.py",
         "test_ladder_receipt_spec.py",
         "test_non_fb_commit.py"
+      ]
+    },
+    {
+      "id": "BUG-1575",
+      "title": "(MED, OPEN 2026-11-17) \u2014 THE BOUNDARY REHEARSAL REPORTED ONE RED LEG AND PRINTED ONLY A NOTE, SO THE REFUSAL NAMED NEITHER ITS CAUSE NOR",
+      "events": 1,
+      "artifacts": [
+        "check_rail_mutations.py",
+        "governance/ladder_scan_journal.jsonl",
+        "scripts/check_boundary_rehearsal.py"
       ]
     }
   ],

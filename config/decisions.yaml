@@ -42042,3 +42042,57 @@ decisions:
   - BUG-1586
   - BUG-1587
   does_not_supersede: []
+- id: D-3554
+  date: '2026-11-17'
+  state: ACTIVE
+  category: MAXWELL OS HAS AN EXCEPTIONAL SELF-VERIFYING RATCHET AND ONE DECLARED SELF-LEARNING LOOP THAT WAS NEVER FED - THE MISSING PIECE IS NOT A METHOD, IT IS AN OUTCOME MEASURE, AND THE ORDER OF ADOPTION
+    IS DICTATED BY IT
+  title: Self-improvement is a loop with an outcome measure at its centre. This tree has the verification half in a form better than industry practice and the improvement half blocked on T-383 (the S2 gold
+    set) - so no learning mechanism may be adopted before that instrument exists, and a declared-but-empty feedback loop is worse than none because it makes the inventory look like it learns.
+  decision: 'MEASURED 2026-11-17 by census, in answer to "do we have self-learning and self-improving mechanisms". THE INVENTORY, each item verified in code rather than in prose (D-3550: a mention is not
+    the thing). (1) THE SELF-VERIFYING HALF IS REAL AND UNUSUALLY STRONG: 169 declared rails, 105 declared mutations with 104 SEEN to red plus one negative control, shrink-only ceilings with a ZERO-SLACK
+    charge, anti-mute anchors, generator-is-not-verifier (R5 on a different model family), governed writers with receipts, and four derived faces that must equal a re-derivation. In the literature this
+    is MUTATION TESTING AS A CI GATE (DeMillo/Lipton/Sayward 1978; Jia & Harman 2011) fused with an explicit defence against SPECIFICATION GAMING (Manheim & Garrabrant 2018): every ceiling is shrink-only
+    precisely because a metric you can raise is a metric you will raise. That combination is rare and must not be diluted by anything added below. (2) THE SELF-LEARNING HALF IS DECLARED, RAILED, AND EMPTY
+    (BUG-1589). `pipeline/feedback.py` (D-2130) is a complete loop - a ledger, a denormalized cache, a fail-closed policy in config/feedback.yaml, a parity rail in the justfile - and NOTHING IMPORTS IT:
+    no stage, no rail, no agent calls `record_feedback`. MEASURED in the live store: the ledger table `fb_feedback` DOES NOT EXIST, and `fbs.feedback_score` is NULL on all 7,649 rows. `scripts/check_served_fields.py`
+    already declares it `derivations:declared_but_empty`, and `check_feedback_parity` is green because BOTH SIDES ARE EMPTY - the parity of nothing with nothing. (3) THE INSTRUMENT THAT WOULD MAKE LEARNING
+    POSSIBLE DOES NOT EXIST AND THE REGISTER ALREADY SAYS SO: T-383 "THE S2 GOLD SET - the only instrument that can say whether extraction improved" is MUST and OPEN. That is the whole answer to the question:
+    without a held-out outcome measure, every claim that a change improved something is unfalsifiable, and a loop that cannot be falsified is not a loop. (4) WHAT IS PRESENT BUT GATED: conformal/calibration
+    machinery is real code (scripts/calibrate_classifier.py, pipeline/student_classifier.py) and `config/verify_abstention.yaml` is INERT pending four declared items (D-338/D-339). (5) WHAT IS ABSENT, measured:
+    no experiment register (`hypothesis` appears in 123 files, all prose), no distributional drift statistics (the drift gates compare identity and thresholds, never a distribution - "bandit" and "ADWIN"
+    appear only inside golden FEW-SHOT CORPUS TEXT, never in code), no active-learning loop, no learned routing. THE ORDER OF ADOPTION, and the reason it is this order: FIRST T-383''s gold set, because
+    it is the prerequisite for every other item and it is already MUST/OPEN; SECOND an experiment register (config/experiments.yaml + one rail) so that every "this improves X" claim carries a named metric,
+    a baseline, a treatment, a measured delta with an interval, a cost and a decision id - that is the Plan/Execute memory a MAPE-K loop is missing here (Kephart & Chess 2003), and it is cheap because it
+    is a register, not a system; THIRD feed or RETIRE feedback.py (C19): either wire one producer - the owner''s accept/reject of an answer, or R5''s verdict, are both free ratings - or delete the module,
+    because a declared-but-empty loop makes the inventory look like it learns; FOURTH metamorphic relations for extraction (Chen/Cheung/Yiu 1998): source-name invariance, duplicate-source idempotence, cluster
+    re-extraction stability, segment-offset fixity - oracles that need no ground truth, which is exactly the knowledge pipeline''s condition, and T-398/T-401/T-412 are already metamorphic in spirit and
+    should be ONE instrument rather than three; FIFTH distributional drift detection (Gama et al. 2014) on the store''s own distributions, because today''s drift gate can see a value change but not a distribution
+    shift; SIXTH unblock conformal abstention (Angelopoulos & Bates 2021) - already gated, and the only item here that buys a COVERAGE GUARANTEE rather than another measurement. WHAT MUST NOT BE ADOPTED
+    YET, named so that the absence is a decision rather than an oversight: active learning, contextual bandits (Li et al. 2010) and any policy learning - all three need labels the tree does not have, and
+    adopting them now would be over-engineering the exact thing T-383 exists to make possible. NO NEW CITATION IS ADDED TO config/references.yaml BY THIS DECISION: that file is a VERIFIED library whose
+    DOIs are FETCHED by scripts/build_reference_library.py, so a hand-typed entry would be the very thing it exists to prevent (D-2988); adding these works is its own act through that route. THE SAME RULE
+    APPLIED TO THE OTHER QUESTION - `check_tests.py --check` AT THE COMMIT BOUNDARY: NOT the full suite (+249 s on every act, and config/rail_registry.yaml#tiers.fast_budget_seconds is a DECLARED 180 s
+    budget that the fast ladder already fills at 138 s, so moving the suite into fast would breach it fourfold and raising the budget would be a ceiling raise of exactly the kind this tree refuses); NOT
+    nothing (four of the nine reds found today were spec and receipt drift that only the suite can see, and a red suite landed four times). THE ANSWER IS IMPACT-SELECTED TESTS AT THE BOUNDARY (Rothermel
+    & Harrold 1996 test selection; Memon et al. 2021 predictive selection): derive the spec set from the staged paths by the SAME `mentions` join this tree already uses, ESCALATE TO THE FULL SUITE whenever
+    the diff touches config/, scripts/lib/, the rail surface, or whenever the selection is EMPTY - a selection that finds nothing is never a green - and record the mode and the count in the receipt so a
+    selection that stops selecting is visible. Cheap by construction (seconds, not 249 s), honest by construction (it says which mode it ran), and it respects the declared budget instead of raising it.
+    INTERIM, COSTING ZERO: the whole-set receipt from T-447 already covers the suite for 72 h, and what remains is that 72 h is long enough for a red suite to outlive several acts. NOT CLAIMED: that the
+    tree is not learning. It learns through the strongest channel available to a $0 sovereign system - the HUMAN LOOP (owner word, minted decisions, adjudicated findings), and today''s nine-red scan is
+    that channel working. What it does not have is a machine channel, and the honest statement of that gap is the deliverable.'
+  files:
+  - pipeline/feedback.py
+  - config/rail_registry.yaml
+  - config/references.yaml
+  - config/verify_abstention.yaml
+  related:
+  - D-2130
+  - D-2988
+  - D-338
+  - D-339
+  - D-3550
+  - D-3553
+  bugs:
+  - BUG-1589
+  does_not_supersede: []

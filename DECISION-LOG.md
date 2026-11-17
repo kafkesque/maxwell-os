@@ -13,11 +13,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1649 decisions (census stamp 13009afd577cb798, 2026-11-17) · 1430 bugs (370 open / 1058 closed / 2 held; highest OPEN = BUG-1587) · 122 open tasks (MUST 38 / SHOULD 80 / WORTH 4; OWNER-moved 1, pipeline-moved 121; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1650 decisions (census stamp e3027faad53081c9, 2026-11-17) · 1431 bugs (371 open / 1058 closed / 2 held; highest OPEN = BUG-1589) · 122 open tasks (MUST 38 / SHOULD 80 / WORTH 4; OWNER-moved 1, pipeline-moved 121; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1649 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 910 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1649, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1650 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 911 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1650, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 370 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 103 · 🟨 MED 200 · 🟩 LOW 52 · UNLABELLED 0 (BUG-757) of 370 open.
+> Open BUGS by severity (population = the census's 371 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 103 · 🟨 MED 201 · 🟩 LOW 52 · UNLABELLED 0 (BUG-757) of 371 open.
 >
 > **OWNER LANE (1) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -16137,3 +16137,61 @@ under 36 reasons. That is BUG-1587, and its first step is a measurement, not an 
 
 **Not claimed.** That a green ladder means the tree is right. It means 169 declared rails all answered. The two that
 did not were both doing their job.
+## D-3554 — self-improvement is a loop, and the loop needs an outcome measure at its centre
+
+**The one-sentence version.** Maxwell OS has a self-**verifying** ratchet stronger than most industry practice and a
+self-**learning** loop that was declared, configured, railed and **never fed** — so the binding constraint is not a
+method to adopt but an outcome measure that does not exist yet (T-383), and nothing may be adopted before it.
+
+**What the census found, measured in code rather than in prose.**
+
+| mechanism | verdict |
+|---|---|
+| 169 rails, 105 declared mutations (104 seen red + 1 negative control), shrink-only ceilings with a **zero-slack** charge, anti-mute anchors, generator≠verifier, governed writers with receipts, four faces that must equal a re-derivation | **real, strong, wired** |
+| `pipeline/feedback.py` (D-2130) — ledger + cache + fail-closed policy + a parity rail | **declared, railed, empty**: nothing imports it; the ledger table `fb_feedback` **does not exist**; `feedback_score` is NULL on all 7,649 rows; the parity rail is green because *both sides are empty* |
+| conformal / calibration (`calibrate_classifier.py`, `student_classifier.py`) | **real code, gated**: `verify_abstention.yaml` is INERT pending D-338/D-339's four items |
+| T-383 "THE S2 GOLD SET — the only instrument that can say whether extraction improved" | **MUST, OPEN** — the prerequisite for everything below |
+| experiment register, distributional drift statistics, active learning, learned routing | **absent** (`ADWIN`/`bandit` appear only inside golden few-shot *corpus text*) |
+
+**The strongest thing in the tree, named properly.** The rails-plus-mutations-plus-shrink-only-ceilings design is
+**mutation testing as a CI gate** (DeMillo, Lipton & Sayward 1978; Jia & Harman 2011) fused with an explicit defence
+against **specification gaming** (Manheim & Garrabrant 2018). Every ceiling is shrink-only because a metric you can raise
+is a metric you will raise. That combination is rare, and nothing added below may dilute it.
+
+**The absence that matters.** A loop needs an outcome measure. `check_feedback_parity` comparing an empty ledger to an
+empty cache is the purest possible statement of the gap: **the system verifies itself perfectly and cannot say whether it
+got better.** That is not a missing framework — it is a missing gold set.
+
+**The order, and why it is this order.** 1. **T-383's gold set** — already MUST/OPEN, and the prerequisite for every
+other item. 2. **An experiment register** (`config/experiments.yaml` + one rail): hypothesis, metric, baseline,
+treatment, measured delta with an interval, cost, decision id — this is the Plan/Execute memory a MAPE-K loop is missing
+here (Kephart & Chess 2003), and it costs a register, not a system. 3. **Feed or retire `feedback.py`** (C19): one
+producer is free — your accept/reject of an answer, or R5's verdict. 4. **Metamorphic relations** (Chen, Cheung & Yiu
+1998): source-name invariance, duplicate-source idempotence, re-extraction stability, segment-offset fixity — oracles
+that need no ground truth; T-398/T-401/T-412 are already metamorphic in spirit and should be one instrument, not three.
+5. **Distributional drift** (Gama et al. 2014) — today's gates see a value change, never a shape change. 6.
+**Conformal abstention** (Angelopoulos & Bates 2021) — already gated, and the only item that buys a *coverage guarantee*
+rather than another measurement.
+
+**What must NOT be adopted yet, said out loud so the absence is a decision.** Active learning, contextual bandits,
+policy learning. All three need labels the tree does not have. Adopting them now would over-engineer the exact thing
+T-383 exists to make possible.
+
+**And the citation discipline.** No work is added to `config/references.yaml` by this decision. That file is a
+**verified** library whose DOIs are *fetched* by `build_reference_library.py`; a hand-typed entry would be the very thing
+it exists to prevent. Adding these works is its own act through that route.
+
+**`check_tests.py --check` at the boundary — the recommendation.** Not the full suite: +249 s on every act, against a
+**declared** `fast_budget_seconds: 180` that the fast ladder already fills at 138 s, so moving the suite into fast is a
+fourfold breach and raising the budget is precisely the ceiling raise this tree refuses. Not nothing either: four of the
+nine reds found today were spec and receipt drift only the suite can see, and a red suite landed four times. **The answer
+is impact-selected tests at the boundary** (Rothermel & Harrold 1996; Memon et al. 2021): derive the spec set from the
+staged paths by the same `mentions` join the tree already uses, **escalate to the full suite** whenever the diff touches
+`config/`, `scripts/lib/`, the rail surface, or whenever the selection is **empty** — an empty selection is never a green
+— and record the mode and the count in the receipt so a selection that stops selecting is visible. Seconds instead of
+249, and it respects the declared budget instead of raising it. Interim at zero cost: the T-447 whole-set receipt already
+covers the suite for 72 h; what remains is that 72 h is long enough for a red suite to outlive several acts.
+
+**Not claimed.** That the tree does not learn. It learns through the strongest channel a $0 sovereign system has — the
+human loop: owner word, minted decisions, adjudicated findings. Today's nine-red scan is that channel working. What it
+lacks is a *machine* channel, and saying so precisely is worth more than another dashboard.

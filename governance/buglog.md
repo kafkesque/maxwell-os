@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1649 decisions (census stamp 13009afd577cb798, 2026-11-17) · 1430 bugs (370 open / 1058 closed / 2 held; highest OPEN = BUG-1587) · 122 open tasks (MUST 38 / SHOULD 80 / WORTH 4; OWNER-moved 1, pipeline-moved 121; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1650 decisions (census stamp e3027faad53081c9, 2026-11-17) · 1431 bugs (371 open / 1058 closed / 2 held; highest OPEN = BUG-1589) · 122 open tasks (MUST 38 / SHOULD 80 / WORTH 4; OWNER-moved 1, pipeline-moved 121; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1649 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 910 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1649, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1650 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 911 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1650, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 370 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 103 · 🟨 MED 200 · 🟩 LOW 52 · UNLABELLED 0 (BUG-757) of 370 open.
+> Open BUGS by severity (population = the census's 371 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 103 · 🟨 MED 201 · 🟩 LOW 52 · UNLABELLED 0 (BUG-757) of 371 open.
 >
 > **OWNER LANE (1) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -50610,3 +50610,33 @@ deliberately narrowed target stays narrowed - the writer never widens either.
 **NOT CLAIMED.** That no other writer has its own copy of this bug. `safe_write`/`safe_write_jsonl` are the canonical
 path and the only one this act proves; a writer that bypasses `io_guard` is a C21 defect of its own, and `check_file_modes`
 would catch it the next time it runs.
+
+## BUG-1589 (MED, OPEN 2026-11-17) — THE SELF-IMPROVEMENT LOOP (D-2130) HAS NO PRODUCER AND NO LEDGER TABLE, SO THE PARITY RAIL WATCHES NOTHING AGAINST NOTHING AND THE INVENTORY LOOKS LIKE IT LEARNS
+
+**Found by** the census taken for D-3554 ("do we have self-learning in this scaffold"), which is the only way this could
+be found: every individual rail is green.
+
+**MEASURED.** `pipeline/feedback.py` is a complete, well-built loop - a `fb_feedback` LEDGER as the truth, `fbs.
+feedback_score`/`feedback_count` as a declared `derived_regenerable` CACHE, a fail-closed numeric policy in
+`config/feedback.yaml`, and `scripts/check_feedback_parity.py` as its rail (two lines in the justfile). And **nothing
+imports it**: no pipeline stage, no rail, no agent calls `record_feedback`. In the live store the ledger table
+`fb_feedback` **DOES NOT EXIST**, and `fbs.feedback_score` is **NULL on all 7,649 rows**.
+
+**WHY EVERY RAIL IS GREEN.** `check_feedback_parity` asserts the cache equals what the ledger recomputes through the
+declared formula. With an absent ledger and an all-NULL cache it compares nothing to nothing and reports parity - which
+is arithmetically true and evidentially empty. This is the BUG-1505 family in its purest form: *a comparator that cannot
+read one of its two sides answers "clean"*, and here both sides are legitimate absences rather than read failures, so
+even a fail-closed branch would not fire. `scripts/check_served_fields.py` ALREADY declares the state
+(`derivations:declared_but_empty`) - the fact was known, and was never carried to the conclusion: **the loop has never
+run.**
+
+**WHY IT MATTERS MORE THAN ITS SEVERITY SUGGESTS.** A declared-but-empty loop is worse than no loop, because it makes
+the system's own inventory say it learns. The honest architecture is either a producer or a deletion (C19), and the
+choice is the owner's because it is a question about what Maxwell OS wants to know: does a consumer's accept/reject
+signal belong in the score at all?
+
+**NOTHING WAS CHANGED HERE.** Two lawful repairs exist and neither is a silent one: (a) wire ONE producer - the owner's
+accept/reject of an answer, or the R5 reviewer's verdict, both of which are already recorded elsewhere and are free
+ratings; (b) retire the module and its rail, and let `check_served_fields` report the absence as the absence it is. What
+was NOT done is the third and worst option - leaving it declared, railed and empty while a future reader counts it as a
+self-improvement mechanism.

@@ -5054,7 +5054,7 @@ tasks:
   gate: none
 - id: T-382
   priority: SHOULD
-  state: open
+  state: done
   mover: pipeline
   title: A LEARNED PRE-EXTRACTION VALUE GATE - the only scope lever above the 1.25x decode bound, trained on the 12,514 clusters we already own, with a recall floor declared before any result exists
   why: 'RE-MEASURED 2026-11-14 AND THE PREMISE IS REFUTED AT THE METADATA LEVEL. This task assumed the ~48% of clusters that contribute nothing to the corpus is PREDICTABLE before extraction, so a learned
@@ -5077,6 +5077,16 @@ tasks:
     (a text-augmented gate could do better - but BUG-289 shows the text signal belongs to dedup, not to value).'
   gate: 'CLOSES WITH BUG-289''s convergence_basis table, not with a model. Do NOT train a classifier on yield: the declared 95% recall floor leaves 5.7% headroom, which is not worth a false-skip. If a future
     corpus changes the base rate materially, re-run the receipt''s script before reviving this.'
+  closed: '2026-11-17'
+  closure_evidence: 'CLOSED ON ITS OWN DECLARED CONDITION, which is why this needed no judgement. MEASURED 2026-11-17 read-only. (1) THE PREMISE IS REFUTED BY THE ROW''S OWN RECEIPT: governance/evidence/T382_VALUE_GATE_SIZING_20261114.json
+    records n=12514 clusters, base_rate_yield 0.5185, recall_floor_declared 0.95, and three DECLARED confounds (label is post-S4/S5; rechunk-v4 != live corpus; metadata-only features = lower bound) - the
+    row''s why-cell carries the outcome (logreg AUC 0.5875 skipping 5.7% at 95.2% recall; hist-gbm AUC 0.5712 skipping 5.8% at 95.4%, both conceding ~90 yielding clusters against a 5.7% headroom). (2) THE
+    CLOSING CONDITION THE GATE NAMED HAS LANDED: ''CLOSES WITH BUG-289 convergence_basis table, not with a model'' - governance/evidence/BUG289_CONVERGENCE_BASIS_ALL_CLUSTERS_20261114.json (1,448,329 B,
+    measured 2026-11-14, 4,537 of 4,537 convergent clusters labelled, deterministic, 9.5 s, keys rows/summary/not_claimed/method) plus its re-runnable script governance/evidence/BUG289_convergence_basis_20261114.py,
+    and buglog section ''BUG-289 AMENDED (2nd) 2026-11-14 - THE OWED TABLE NOW EXISTS''. (3) WHAT SURVIVES IS NOT THIS ROW: the extraction-visible part is CONTENT REDUNDANCY (68.0% of two-segment convergent
+    clusters duplicate or near-duplicate), and the row''s own text transfers that scope to BUG-289''s dedup gate as a DETERMINISTIC decision. The learned classifier is explicitly NOT built and must not
+    be revived without re-running the receipt''s script on a corpus whose base rate has moved materially.'
+  closed_by: D-3543 payment
 - id: T-383
   priority: MUST
   state: open

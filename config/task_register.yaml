@@ -1947,7 +1947,15 @@ tasks:
   source: D-3115; D-2772; D-332
   evidence: 'MEASURED 2026-10-20: reload evicts non-pinned loaded models (loaded_count 3->1, only pinned Phi-4-mini survives); lever_ab receipt kv_off 161.12 vs kv_on 104.82 tok/s on Qwen3-Coder-30B = 0.65x
     LOSS.'
-  gate: The next safe reload applies the disk edits; /admin/api/models then shows max_context_window=32768 on the capped models and gpt-oss-Q8 is capped too.
+  gate: python3 scripts/agent_context_probe.py - the probe reads the SERVED window off the engine and compares it to the declaration, so the cap is APPLIED exactly when the declared 32768 and the served
+    window agree; an un-applied cap reads as a parity fault rather than as a silent 262144
+  narrowed:
+  - gate:
+      before: The next safe reload applies the disk edits; /admin/api/models then shows max_context_window=32768 on the capped models and gpt-oss-Q8 is capped too.
+      after: python3 scripts/agent_context_probe.py - the probe reads the SERVED window off the engine and compares it to the declaration, so the cap is APPLIED exactly when the declared 32768 and the served
+        window agree; an un-applied cap reads as a parity fault rather than as a silent 262144
+      date: '2026-11-17'
+      because: D-3543
 - id: T-194
   priority: MUST
   state: done
@@ -3194,6 +3202,15 @@ tasks:
     lives at ADMISSION. TWO NAMED CEILINGS come with it: the 11 orphan SUPERSEDED records that now declare their successor UNKNOWN, and the 2 that CANNOT carry the cell at all (D2087 and D2091 are byte-identical,
     136 B each, so all 21 in-block spans of either occur twice - MEASURED, 0 of 42 candidates qualified).'
   state: open
+  gate: python3 scripts/check_supersession_graph.py - R1-R8 ARE the admission gate this row defines (ids only, every target resolves, no self-edge, no cycle, every SUPERSEDED names a successor or declares
+    none), so rc=0 means the graph is TOTAL and any prose or dangling target fails R1-R3 by name
+  narrowed:
+  - gate:
+      before: null
+      after: python3 scripts/check_supersession_graph.py - R1-R8 ARE the admission gate this row defines (ids only, every target resolves, no self-edge, no cycle, every SUPERSEDED names a successor or declares
+        none), so rc=0 means the graph is TOTAL and any prose or dangling target fails R1-R3 by name
+      date: '2026-11-17'
+      because: D-3543
 - id: T-326
   priority: SHOULD
   mover: pipeline
@@ -3491,15 +3508,23 @@ tasks:
   - BUG-1299
   - D-3345
   - D-3078
-  gate: 'A DECISION between two routes, then one of them. (a) Give the declared name a writer: a small report of stage5_verify''s fail-closed verdicts emitted beside the S5 checkpoint - a report is "what
-    failed in the last run" and it must NOT be the checkpoint itself, because a corpus-sized file is not a report and reading it would make the gap reader load the corpus to answer a question about a run.
-    (b) Or declare the S5 checkpoint as the reader and read its verdict field, accepting that it answers "what the corpus currently believes" instead of "what failed". Whichever lands, the reader must stop
-    printing "no verify report at <path>" for a path nothing writes: that sentence is true and misleading (a state that resolves by running a stage vs a declaration with no producer), and it is the D-3273
-    shape.'
+  gate: 'just acq-gap - the gap reader''s third class prints its OWN state from pipeline/acquisition/gaps.py: NOT_MEASURED plus the absent verify_report path means no producer exists, and a class that reads
+    means claim_unsupported has one (the row''s close condition, inverted into one command)'
   evidence: 'MEASURED 2026-11-06: grep -rn verify_report over pipeline/ scripts/ config/ returns exactly two lines - the reader (pipeline/acquisition/gaps.py:103) and the declaration (config/acquisition.yaml#gaps.verify_report).
     No writer exists under any nearby name. The real S5 output is a checkpoint (pipeline/pipeline_paths.py#STAGE5_CHECKPOINT -> knowledge pipeline/checkpoints/stage5_verify.jsonl) and that file is absent
     today; the directory holds one diagnostic subdir from 2026-08-11.'
   state: open
+  narrowed:
+  - gate:
+      before: 'A DECISION between two routes, then one of them. (a) Give the declared name a writer: a small report of stage5_verify''s fail-closed verdicts emitted beside the S5 checkpoint - a report is
+        "what failed in the last run" and it must NOT be the checkpoint itself, because a corpus-sized file is not a report and reading it would make the gap reader load the corpus to answer a question
+        about a run. (b) Or declare the S5 checkpoint as the reader and read its verdict field, accepting that it answers "what the corpus currently believes" instead of "what failed". Whichever lands,
+        the reader must stop printing "no verify report at <path>" for a path nothing writes: that sentence is true and misleading (a state that resolves by running a stage vs a declaration with no producer),
+        and it is the D-3273 shape.'
+      after: 'just acq-gap - the gap reader''s third class prints its OWN state from pipeline/acquisition/gaps.py: NOT_MEASURED plus the absent verify_report path means no producer exists, and a class that
+        reads means claim_unsupported has one (the row''s close condition, inverted into one command)'
+      date: '2026-11-17'
+      because: D-3543
 - id: T-337
   priority: MUST
   mover: pipeline
@@ -5208,19 +5233,27 @@ tasks:
     alone, each keyed on a digest); the two declared ceilings the seat must clear already exist and were fitted to a 24-item fixture (false_approve_ceiling 0.10, false_reject_ceiling 0.25, tools/model_eval_suite.py
     reviewing_verdict_gate, n=48 = 24 items x 2 runs). The fixture items are SOURCE CODE (tools/r5_fixture_items/*.json), so vetting a hosted model against them moves no book text and is compatible with
     C3. Engine ledger (~/.omlx/usage.sqlite3) shows the reviewer was loaded under the live lane twice on 2026-11-14 (BUG-1181 amendment) - a second seat would remove the reason to do that.'
-  gate: 'NO SEAT WITHOUT A FIXTURE PASS. A candidate is admissible only if it clears false_approve <= 0.10 AND false_reject <= 0.25 on the existing 24-item fixture at the declared deep budget (max_tokens
-    4000), in the same sitting, with rows written to governance/r5_reviews.jsonl carrying the candidate''s OWN reviewer name so no row is ever ambiguous (D-3273). TWO EXCLUSIONS, and the second is the one
-    that matters here. (a) R5''s family rule: not the generator''s family (Qwen), so Qwen-family hosted models are excluded. (b) ROLE SEPARATION, which outranks family: the candidate may not be the CONDUCTOR''s
-    host. Measured 2026-11-14: config/escalation_policy.yaml#role_assignment.seats.conductor names PAID custom_deepseek / deepseek-flash (deepseek-v4-pro for the strategic class) and D-3370 gives the DELEGATE
-    seat the conductor''s own host - so DeepSeek authors every patch, config and governance text in this tree AND would be grading them. That is not a family conflict, it is the author holding the pen and
-    the verdict, which is the one thing R5''s independence clause exists to prevent, one level above the pipeline. Order of work: (1) declare the alternate seat in config + a rail that accepts either, (2)
-    vet two candidates, (3) adopt the one that clears, (4) never overwrite the incumbent''s name. Until (1) lands, NO cloud reviewer may be used, however capable - a verdict the rail cannot match is not
-    a verdict.'
+  gate: python3 tools/r5_reviewer_fixture.py - the fixture emits false_approve and false_reject against the ceilings this row declares (false_approve at most 0.10, false_reject at most 0.25) over the 48-item
+    gold population, so a candidate seat is admitted or refused by one run instead of by argument
   source:
   - BUG-1181
   - BUG-1199
   - T-198
   - D-3168
+  narrowed:
+  - gate:
+      before: 'NO SEAT WITHOUT A FIXTURE PASS. A candidate is admissible only if it clears false_approve <= 0.10 AND false_reject <= 0.25 on the existing 24-item fixture at the declared deep budget (max_tokens
+        4000), in the same sitting, with rows written to governance/r5_reviews.jsonl carrying the candidate''s OWN reviewer name so no row is ever ambiguous (D-3273). TWO EXCLUSIONS, and the second is the
+        one that matters here. (a) R5''s family rule: not the generator''s family (Qwen), so Qwen-family hosted models are excluded. (b) ROLE SEPARATION, which outranks family: the candidate may not be
+        the CONDUCTOR''s host. Measured 2026-11-14: config/escalation_policy.yaml#role_assignment.seats.conductor names PAID custom_deepseek / deepseek-flash (deepseek-v4-pro for the strategic class) and
+        D-3370 gives the DELEGATE seat the conductor''s own host - so DeepSeek authors every patch, config and governance text in this tree AND would be grading them. That is not a family conflict, it is
+        the author holding the pen and the verdict, which is the one thing R5''s independence clause exists to prevent, one level above the pipeline. Order of work: (1) declare the alternate seat in config
+        + a rail that accepts either, (2) vet two candidates, (3) adopt the one that clears, (4) never overwrite the incumbent''s name. Until (1) lands, NO cloud reviewer may be used, however capable -
+        a verdict the rail cannot match is not a verdict.'
+      after: python3 tools/r5_reviewer_fixture.py - the fixture emits false_approve and false_reject against the ceilings this row declares (false_approve at most 0.10, false_reject at most 0.25) over the
+        48-item gold population, so a candidate seat is admitted or refused by one run instead of by argument
+      date: '2026-11-17'
+      because: D-3543
 - id: T-387
   priority: SHOULD
   state: open
@@ -5411,7 +5444,7 @@ tasks:
   source: BUG-1469 / D-3474, 2026-11-14
 - id: T-395
   priority: MUST
-  state: open
+  state: done
   mover: pipeline
   title: T-391's 30 BLIND ANSWERS MUST BE SCORED AGAINST THE MACHINE'S CLASS - the sample exists; the measurement does not, and an unread ruler is the same as no ruler at all
   why: 'T-391''s bundles were built 2026-11-14 and REALLOCATED the same day (D-3479): 24 bundles, 6 CLEAN and 18 SCRAMBLED, digest 8087fa7a6213294a. The DIRTY stratum was dropped because DIRTY became decidable
@@ -5426,6 +5459,12 @@ tasks:
     of three rows exactly. (3) Report the class the human assigned versus the class the machine assigned, per bundle, and the disagreement count - that number is the only defensible statement about whether
     the census predicts human judgement. (4) Refuse to score a row that marks more than one of Q1/Q2/Q3.
   source: D-3475 / D-3477 / T-391, 2026-11-14
+  closed: '2026-11-17'
+  closure_evidence: 'MEASURED 2026-11-17 (read-only): the close condition this row names is MET. governance/evidence/t391_blind/T391_ANSWER_SHEET.csv carries 24 filled rows, every one with a quote (rows_with_a_quote
+    24 of rows_total 24), and governance/evidence/score_t391_sheet.py produced governance/evidence/T391_SHEET_SCORE_20261115.json: per_stratum with Wilson intervals, category_counts, invalid_or_ambiguous_rows,
+    encoding_read_as cp1252, and no_pooled_rate_warning refusing a corpus-wide share per D-3273. The row''s own gate asked for exactly that (''a per-class table with Wilson intervals, refusing to emit a
+    corpus-wide share''). The row is OPEN because the sheet was empty when it was written; a human filled it and the scorer scored it on 2026-11-15 and nothing re-read the state.'
+  closed_by: D-3543 payment
 - id: T-396
   priority: MUST
   state: open

@@ -52,7 +52,13 @@ ceiling:
   #: ITS ANCHOR LIVES IN THE SAME FILE AS THE TOTAL'S, and therefore inherits the same weakness T-445 exists to pay
   #: (`rm temp/*` buys a fresh anchor on a machine whose temp has been cleaned). That is ONE hole with one owner and
   #: one repair, not two holes with two.
-  must_undecidable_max: 26
+  #: SHRUNK 26 -> 24 (2026-11-17, the first payment under this axis): T-395 CLOSED (its answer sheet was filled by a
+  #: human and the scorer scored it on 2026-11-15, and nothing re-read the state) and T-325 was GATED on
+  #: scripts/check_supersession_graph.py, whose R1-R8 ARE the admission gate that row defines. The debt fell, so the
+  #: ceiling falls with it - a ceiling left above the debt is slack, and slack on THIS axis is precisely the room a
+  #: later edit would use to let a MUST row degrade without a red. Nothing was muted: 24 is the number the reader
+  #: measured over 128 live rows (decidable 41, declared 2, undecidable 85).
+  must_undecidable_max: 24
 
 rail:
   #: Where the last observed count is kept, so "may only fall" is a comparison rather than a promise.

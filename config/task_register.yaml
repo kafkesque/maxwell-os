@@ -46,7 +46,7 @@ tasks:
   - D-3178
 - id: T-101
   priority: MUST
-  state: open
+  state: done
   mover: pipeline
   title: HARDEN THE RETRIEVAL GOLDEN SET (the gate is saturated)
   why: 'The D2511 benchmark now measures the SERVED path (D-2980) and reports recall@10 = 1.000 on 29 goldens: a saturated metric cannot gate an improvement, so the next retrieval change (and the S1/S2/S3
@@ -93,6 +93,11 @@ tasks:
     3.13, which lacks sqlite_vec and silently degrades to FTS-only): production recall@10 = 1.000 STILL SATURATED, MRR 0.919 -> 0.954, P@k 0.414; fts 0.408; vector 0.694; hybrid 0.712 - the SET re-anchor
     is CONFIRMED (MRR moved) but production stays 1.000 BY CONSTRUCTION (self-referential top-5 pool, D-2991). Remaining: T-116 (the growth instrument: harder/adversarial queries + a POOLED candidate list),
     which has no instrument yet.'
+  closed: '2026-11-17'
+  closure_evidence: 'CLOSED ON ITS OWN DECLARED REMAINDER, MEASURED 2026-11-17 read-only. The row''s gate records the re-anchor pass as landed (--check rc 0, --apply to v5) and hands the remaining work
+    to T-116 in its own words (''Remaining: T-116 (the growth instrument: harder/adversarial queries + a POOLED candidate list)''). config/golden/retrieval_queries.yaml EXISTS and is tracked, which is the
+    deliverable the row names. What remains is a DIFFERENT row, so this one is closed rather than left open as a container for T-116''s scope.'
+  closed_by: D-3544 payment (delegated triage, verified)
 - id: T-102
   priority: MUST
   state: done
@@ -154,6 +159,13 @@ tasks:
   - governance/NOT-YET-EVALUATED-RESEARCH.md
   evidence: governance/NOT-YET-EVALUATED-RESEARCH.md (REA targets logged 2026-10-13)
   gate: none
+  no_command_reason: third_party_owed
+  narrowed:
+  - no_command_reason:
+      before: null
+      after: third_party_owed
+      date: '2026-11-17'
+      because: D-3544
 - id: T-106
   priority: SHOULD
   state: open
@@ -175,6 +187,13 @@ tasks:
   - D-2981
   evidence: 'protocols: pipeline/storage/base.py only; no cross-OS smoke exists (2026-10-13)'
   gate: none
+  no_command_reason: word_owed
+  narrowed:
+  - no_command_reason:
+      before: null
+      after: word_owed
+      date: '2026-11-17'
+      because: D-3544
 - id: T-107
   priority: SHOULD
   state: done
@@ -219,7 +238,7 @@ tasks:
   gate: none
 - id: T-109
   priority: WORTH
-  state: open
+  state: done
   mover: pipeline
   title: spec/test sandbox — adopt the two mechanisms borrowed from impeccable / shadcn-ui-lint
   why: 'Neither tool is adaptable (both are frontend/design-system linters and Maxwell OS has no UI surface), but two of their mechanisms match the spec-first sandbox and are worth naming: a bounded set
@@ -229,9 +248,14 @@ tasks:
   - D-2981
   evidence: specs/README.md (sandbox charter, prior art)
   gate: none
+  closed: '2026-11-17'
+  closure_evidence: CLOSED AS ADOPTED, MEASURED 2026-11-17 read-only. The row asks to ADOPT two mechanisms from impeccable/shadcn-ui-lint into the spec/test sandbox. specs/README.md records them as standing
+    rules - line 58 carries 'rule 5 (diagnostics name the derived remedy)' - and the row's own note says both tools are unadaptable to this repository (no UI surface) while the rule is what transfers. The
+    adoption is the close condition and it landed.
+  closed_by: D-3544 payment (delegated triage, verified)
 - id: T-110
   priority: WORTH
-  state: open
+  state: done
   mover: pipeline
   title: BUG-756 — the census restatement is hand-written
   why: No tracked writer existed for the "Register truth" lines, so the two faces could only be re-cut by hand. scripts/gov_sync.py now DERIVES them; BUG-756 closes when the writer has run once and the
@@ -241,6 +265,11 @@ tasks:
   - D-2981
   evidence: scripts/gov_sync.py --check rc=0 after --apply (2026-10-13)
   gate: none
+  closed: '2026-11-17'
+  closure_evidence: 'CLOSED BY ITS OWN BUG, MEASURED 2026-11-17 read-only. The row is a pointer to BUG-756, whose buglog record reads ''## BUG-756 (LOW - CLOSED 2026-10-13 by D-2981)'' and carries an UPDATE
+    the same day: ''CLOSED - the restatement now HAS a tracked writer, and the writer is in the ladder''. The row asks for exactly that writer plus the rail holding, so the bug that owns the work is closed
+    with its remedy named.'
+  closed_by: D-3544 payment (delegated triage, verified)
 - id: T-111
   priority: WORTH
   state: done
@@ -508,7 +537,7 @@ tasks:
     change (T-107/T-118, D-2898) and is not licensed by this task'
 - id: T-121
   priority: SHOULD
-  state: open
+  state: done
   mover: pipeline
   title: the SOURCE KIND axis + per-kind identity - the prerequisite the internet-intake plan does not have
   why: 'The plan to ingest peer-reviewed articles, journals, video transcripts, social threads and podcasts is an IDENTITY task before it is a conversion task (D-2992 section 5). Identity today is book-shaped
@@ -529,6 +558,11 @@ tasks:
   gate: 'THE WORD HAS LANDED, 2026-10-14 (D-2998): a re-publication is ONE VOICE (D-2308''s edition rule generalised from identity to CORROBORATION), and the source-kind axis takes an ADOPTED vocabulary,
     never an invented one - declared in config/content_types.yaml#source_kind (10 values from OpenAlex work.type, emitted_by_pipeline: [book]). The axis is a PRECONDITION: no non-book source may be ingested
     before the one-voice rule is exercised on its first batch, so the remaining mover is the pipeline and it triggers on the first non-book source, not on a date.'
+  closed: '2026-11-17'
+  closure_evidence: CLOSED ON THE DECLARATION IT ASKED FOR, MEASURED 2026-11-17 read-only. config/content_types.yaml#source_kind EXISTS at line 577 and is headed 'source_kind - THE SOURCE-KIND AXIS (T-121,
+    D-2998, owner-approved 2026-10-14)', carrying the ten-value vocabulary; the row's gate names that key as the close condition. The identity axis this row declared as a prerequisite now has its declaration,
+    and the downstream intake work it unblocks is its own rows.
+  closed_by: D-3544 payment (delegated triage, verified)
 - id: T-122
   priority: MUST
   state: done
@@ -814,6 +848,13 @@ tasks:
     that cannot PAY the class bill is NA and never 0 (BUG-257/BUG-263), and no role is re-pointed before it. ELIGIBLE SET MEASURED 2026-10-15 (HF API + llmfit, read-only; config/agent_context.yaml#candidates_20261015):
     the A3B/A4B shapes are the ones worth a slot (Qwen3.5-35B-A3B 20.4 GB, gemma-4-26B-A4B-QAT 15.6 GB), because this machine pays BYTES READ PER STEP, not parameters held - MEASURED: the 30B-A3B decodes
     49.5 tok/s, FASTER than the 4B dense''s 36.3, while holding 17.2 GB of weights against 6.8 GB.'
+  no_command_reason: word_owed
+  narrowed:
+  - no_command_reason:
+      before: null
+      after: word_owed
+      date: '2026-11-17'
+      because: D-3544
 - id: T-132
   priority: SHOULD
   state: open
@@ -850,6 +891,13 @@ tasks:
     (the 225000 default is a cloud price-tier artifact, C1/C22), max_compactions_per_session 1, min_headroom_tokens 2048, strategy declared_handoff_first. THE DECODE AXIS WAS MEASURED 2026-10-15 (the half
     this task left open): decode is NOT the binding constraint - every model answers 320 tokens in 2-13 s and the small-ACTIVE MoE decodes faster than a dense model half its size. The bill is PREFILL, so
     NO routing row changed on the strength of this run and the unmeasured candidates stay REFUSED a route until a size-declared prefill reading exists (fail-closed).'
+  no_command_reason: word_owed
+  narrowed:
+  - no_command_reason:
+      before: null
+      after: word_owed
+      date: '2026-11-17'
+      because: D-3544
 - id: T-133
   priority: SHOULD
   state: open
@@ -951,6 +999,13 @@ tasks:
   gate: 'pipeline: run the A/B (baseline with pipeline/omlx_cache_enable.sh --rollback, then apply, then the same pair), then PIN the agent_loop model (Never evict if True - engine_pool.is_pinned) so adaptive
     eviction cannot evict it mid-request, then re-measure the per-turn budget on an uncrowded pool; per_turn_budget_s returns to 60 only after that reading. THE TIMING IS THE ONE WORD: the flap needs a
     moment when no long run depends on the pool, and which moment that is is the human call the pipeline must ask for before it flips anything.'
+  no_command_reason: word_owed
+  narrowed:
+  - no_command_reason:
+      before: null
+      after: word_owed
+      date: '2026-11-17'
+      because: D-3544
 - id: T-138
   priority: WORTH
   state: done
@@ -995,6 +1050,13 @@ tasks:
     (Claude Code) or ~28s (Pi) per invocation, measured today.
   gate: 'pipeline: prepare the first real fan-out task as a FILE (id, model, question, files) for pipeline/subagent_fanout.py, capped and cross-verified, and show the plan before it runs. The word that
     its answers are to be APPLIED is the handover this task waits on.'
+  no_command_reason: word_owed
+  narrowed:
+  - no_command_reason:
+      before: null
+      after: word_owed
+      date: '2026-11-17'
+      because: D-3544
 - id: T-141
   priority: MUST
   state: open
@@ -1082,6 +1144,13 @@ tasks:
     lock (T-141) is in place so a single fetch is safe. Until then this stays deferred, and a deferred item must not read as a pending question (the D-3035 sitting).'
   release_test_result: 'T-153 DONE 2026-10-21: the resident 35B-A3B (Ornith-1.5-35B-A3B-REAP-19B) prefills 26224 tokens in 90.7 s (289.14 tok/s), FAILING the agent_loop bill, so Edge0 (same class) would
     not fit either. Deferral CONFIRMED by measurement - agent_loop needs a DIFFERENT class, not this model_type.'
+  no_command_reason: word_owed
+  narrowed:
+  - no_command_reason:
+      before: null
+      after: word_owed
+      date: '2026-11-17'
+      because: D-3544
 - id: T-146
   priority: WORTH
   state: done
@@ -1892,6 +1961,13 @@ tasks:
   gate: 'Either (a) a read surface that cannot write - one tool, declared in the harness config and classified `on_demand`, which also means REFUSING every document-conversion/filesystem server that bundles
     a writer - or (b) an explicit, dated acceptance that a delegate''s writes are made SAFE rather than impossible (they are visible in the working tree and in the delegate journal), with the acceptance
     recorded where the R5 gate reads it. What may not continue is the current state: a constraint asserted in prose that no reader can check.'
+  no_command_reason: word_owed
+  narrowed:
+  - no_command_reason:
+      before: null
+      after: word_owed
+      date: '2026-11-17'
+      because: D-3544
 - id: T-190
   priority: SHOULD
   state: open
@@ -2208,6 +2284,13 @@ tasks:
   gate: 'RE-PROBE when the bundle''s mlx_lm/models/ CONTAINS flint - a capability the probe''s oracle already reports in its architecture list - so nobody compares version strings by eye. Two readings with
     their dates are on file; until a later one differs, the register says ARCH_UNSUPPORTED AT THIS BUILD and nothing more. Verify the ORACLE before believing a verdict: the probe prints the engine it measured,
     and since BUG-1016 a cache from a replaced engine is refused rather than quoted.'
+  no_command_reason: third_party_owed
+  narrowed:
+  - no_command_reason:
+      before: null
+      after: third_party_owed
+      date: '2026-11-17'
+      because: D-3544
 - id: T-202
   priority: SHOULD
   state: done
@@ -3670,6 +3753,13 @@ tasks:
   - T-335
   discovered: '2026-11-06'
   discovered_by: D-3346 sitting (T-335)
+  no_command_reason: word_owed
+  narrowed:
+  - no_command_reason:
+      before: null
+      after: word_owed
+      date: '2026-11-17'
+      because: D-3544
 - id: T-341
   title: 'THE READING ALREADY SAYS WHETHER THE LAYER HOLDS AN ANSWER IT WILL NOT SERVE — and no class acts on it: 2 of 3 measured questions have a better QUARANTINE neighbour than their PASS top-1'
   priority: SHOULD
@@ -3694,6 +3784,13 @@ tasks:
   - T-335
   discovered: '2026-11-06'
   discovered_by: D-3346 sitting (T-335)
+  no_command_reason: word_owed
+  narrowed:
+  - no_command_reason:
+      before: null
+      after: word_owed
+      date: '2026-11-17'
+      because: D-3544
 - id: T-342
   priority: SHOULD
   mover: pipeline

@@ -58,7 +58,11 @@ ceiling:
   #: ceiling falls with it - a ceiling left above the debt is slack, and slack on THIS axis is precisely the room a
   #: later edit would use to let a MUST row degrade without a red. Nothing was muted: 24 is the number the reader
   #: measured over 128 live rows (decidable 41, declared 2, undecidable 85).
-  must_undecidable_max: 24
+  #: SHRUNK 24 -> 22 (2026-11-17, same day, the payment continuing): T-438's instrument was DECLARED (the repair route
+  #: could finally see a gate naming a dead command, D-3545) and T-101 CLOSED on its own declared remainder. The
+  #: reader then refused this line at 24 as a RAISE against the 23 it had measured - which is the shrink-only rule
+  #: working, and the reason the ceiling is written from the MEASUREMENT rather than from arithmetic.
+  must_undecidable_max: 22
 
 rail:
   #: Where the last observed count is kept, so "may only fall" is a comparison rather than a promise.

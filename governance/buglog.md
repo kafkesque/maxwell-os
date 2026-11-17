@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1641 decisions (census stamp 938ab5e0d13e5ec1, 2026-11-17) · 1420 bugs (368 open / 1050 closed / 2 held; highest OPEN = BUG-1574) · 127 open tasks (MUST 40 / SHOULD 81 / WORTH 6; OWNER-moved 1, pipeline-moved 126; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1641 decisions (census stamp 938ab5e0d13e5ec1, 2026-11-17) · 1421 bugs (369 open / 1050 closed / 2 held; highest OPEN = BUG-1579) · 123 open tasks (MUST 39 / SHOULD 80 / WORTH 4; OWNER-moved 1, pipeline-moved 122; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1641 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 902 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1641, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 368 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 102 · 🟨 MED 199 · 🟩 LOW 52 · UNLABELLED 0 (BUG-757) of 368 open.
+> Open BUGS by severity (population = the census's 369 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 103 · 🟨 MED 199 · 🟩 LOW 52 · UNLABELLED 0 (BUG-757) of 369 open.
 >
 > **OWNER LANE (1) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -20,12 +20,11 @@
 > |---|---|---|---|
 > | T-417 | 🔴 MUST | RUN LANE-A AS DECLARED WAVES - 237 repo-text bugs, 15 at a time, each wave closed only by a rail run the condu | (1) A wave is 15 rows or fewer, declared before it starts, and every r |
 >
-> **PIPELINE LANE (126) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
+> **PIPELINE LANE (122) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
 >
 > | id | pri | state | task | evidence |
 > |---|---|---|---|---|
 > | T-1 | 🔴 MUST | 🔴 open | ADOPT llmfit's 5-level confidence vocabulary in the resolver |  |
-> | T-101 | 🔴 MUST | 🔴 open | HARDEN THE RETRIEVAL GOLDEN SET (the gate is saturated) | MEASURED 2026-10-14 (BUG-784): the owner-signed review (governance/golden_reanchor_candida |
 > | T-120 | 🔴 MUST | 🔴 open | the ABSORPTION path - a later independent source must be able to RAISE an existing row's corroboration, and a  | MEASURED 2026-10-13 (read-only, by reading the write path and the identity model - no stor |
 > | T-141 | 🔴 MUST | 🔴 open | SERIALIZE MODEL DOWNLOADS: two overlapping attempts at one repo leave .incomplete fragments that no tool can a | MEASURED 2026-10-15: models--lmstudio-community--Qwen3.8-27B-MLX-4bit held 4.0 GB as SIX . |
 > | T-147 | 🔴 MUST | 🔴 open | WIRE THE STORE CENSUS TO EVERY DELETION BATCH: it is a generated face, and it lies the moment bytes move witho | MEASURED 2026-10-15: the census IS generated (pipeline/model_store_census.py: dir_bytes, m |
@@ -36,8 +35,9 @@
 > | T-325 | 🔴 MUST | 🔴 open | THE ADMISSION GATE - supersedes accepts ids only, prose moves to supersedes_note, a mint must declare its prio |  |
 > | T-375 | 🔴 MUST | 🔴 open | THE CORPUS PASS, SIZED IN BYTES - 1,096 distinct library works are converted by nothing on this host, and the  | MEASURED 2026-11-11 by the FIRST live run of scripts/measure_corpus_identity.py: library 1 |
 > | T-376 | 🔴 MUST | 🔴 open | STOP THE BLEED AT THE WRITER - the write_guard must not copy a pre-state whose bytes git already holds, becaus | MEASURED 2026-11-11, by the rotation's own receipts: `governance/evidence/reclaim_audit_20 |
+> | T-380 | 🔴 MUST | 🔴 open | Run the corpus pass over the works admission has already deposited, under its own run id, after proving the S1 |  |
 >
-> _the face is a VIEW: 12 of 126 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 122 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 >
 > **STANDING RULES — in effect, never close (1):**
 >
@@ -50222,3 +50222,43 @@ hand, mutant rc=1 at 56/58 with those two FAIL lines, baseline 58/58.
 
 **WHAT THIS DOES NOT CLAIM.** The birth gate still cannot see the tree, so a NEW row naming a nonexistent command is
 still admitted at birth and judged only by the rail. That is deliberate (D-3410) and unchanged.
+
+## BUG-1579 (HIGH, OPEN 2026-11-17) — THE AMEND ROUTE MOVES ONE CELL AT A TIME, SO THE ONE TRANSITION D-3544 MANDATES CANNOT BE EXPRESSED IN EITHER ORDER — AND 67 VERIFIED ROWS ARE WAITING BEHIND IT
+
+**Found by:** trying to land the 82-row triage the delegation returned and I verified. 11 declarations and 4 closures
+landed. The other 67 are `instrument_missing`, and every one of them needs the SAME two-cell transition: a prose
+`gate` becomes a gate that NAMES the instrument, and `no_command_reason` is set to `instrument_missing`. Both orders
+were measured and both are refused:
+
+    gate first:   "the amendment does NOT narrow - gate 'None' -> 'python3 scripts/check_confidence_vocabulary.py ...'
+                   introduces fault(s) undecidable.instrument_absent; a repair may only REMOVE a declared fault"
+    reason first: "the amendment changes no_command_reason but the row still carries the same fault(s)
+                   undecidable.no_command - it narrows nothing"
+
+**THE CAUSE, TWO LAYERS DOWN AND THE SAME FAMILY AS BUG-1578.** The narrowing rule is `post_codes` must be a STRICT
+SUBSET of `pre_codes`. Two facts make that unexpressible here. (1) `_decidability_codes` collapses EVERY decidability
+fault into ONE code (`UNDECIDABLE_CODE`), so "fault A became fault B" and "the fault is unchanged" are the same set and
+the rule reads a real repair as a no-op. (2) `amend_row` moves ONE cell, and this repair is inherently two: naming the
+instrument creates `undecidable.instrument_absent` (a real fault - the path does not exist yet) until the DECLARATION
+absorbs it, and only the pair together is a strict subset. Fixing (1) alone does not help: granular codes make
+gate-first ADD `undecidable.instrument_absent` rather than hide it, so it is still a widening.
+
+**WHY IT IS NOW HIGH.** D-3544 requires an `instrument_missing` declaration to name its instrument, and a named
+instrument is by definition one the tree does not hold - so the mandated form IS this two-cell transition. MEASURED
+2026-11-17: 82 rows were triaged, all 82 verified mechanically (67 instrument names, all unique, correct house shape,
+none already existing, 66 derived verbatim from the row's own words and 1 from the word root 'measure'; 4
+`done_or_superseded` claims each checked against the artefact they cite; 11 exempt-reason declarations). 67 of them
+cannot be written. The debt sits at 67 undecidable against a ceiling of 61, so SIX rows are the whole difference
+between red and green, and the blocker is not the work - it is the route.
+
+**THE FIX THIS ROW OWNS (designed, NOT shipped).** The unit of amendment must be the ACT, not the CELL: `amend_row`
+takes a SET of cells that move together (`--set` repeated, or a `cells` mapping), evaluates `pre_codes` and
+`post_codes` over the whole set, and journals one entry per cell so the pre-image is as complete as it is today. The
+strict-subset rule survives unchanged - what changes is that "one repair" may be more than one cell. That is the same
+principle D-3521 used when it made the amend route ask the decidability predicate at all: the rule was never wrong,
+the route could not express it. NOT DONE HERE because it rewrites a function with 15+ control call sites and needs its
+own R5 verdict and its own mutation; smuggling it into a payment act is how a payment becomes unauditable.
+
+**WHAT IS NOT BLOCKED.** The 11 exempt-reason declarations and the 4 closures landed and are measured: live 127 ->
+123, declared 4 -> 15, undecidable 82 -> 67, MUST axis 24 -> 22, ceilings 61 and 22 both satisfied. The register is
+also now honest about 11 rows that named no owner of their own debt.

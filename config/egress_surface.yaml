@@ -34,7 +34,15 @@ surface:
   #: reason below and the T-439 reader refuses a reason-less declaration.
   scripts/check_egress_surface.py:
     class: reference
-    reason: 'the rail scans itself; these hosts live in its OWN known-answer controls (api.vendor.example, www.w3.org/ns/shacl) and are never dialled - declaring them is what lets the controls stay strict instead of being weakened to keep the rail quiet'
+    reason: 'the rail scans itself; these hosts live in its OWN known-answer controls (api.vendor.example, www.w3.org/ns/shacl) and are never dialled - declaring them is what lets the controls stay strict instead of being weakened to keep the rail quiet'  # ── REFERENCE: a literal that is never dialled by THIS module. ──────────────────────────────────────────────────
+  #: BUG-1495/T-439 reader finding, 2026-11-17: the host below lives in a `#:` comment that RECORDS a measurement
+  #: (BUG-1551: a provider answered 2xx with the fault in the BODY, so a status-line reader scored a dead URL as
+  #: live). The probe that produced that reading was a temp/ script, never this reader, and this module dials only
+  #: the endpoints its ladder config declares. Classed `reference` because the literal is documentation of an
+  #: experiment - the one class that exists for exactly this - and NOT because a finding was inconvenient.
+  scripts/cloud_route_health.py:
+    class: reference
+    reason: 'the api.z.ai literal is a `#:` comment recording the BUG-1551 measurement (2xx status over a body carrying the fault); this reader dials the ladder endpoints its config declares and never that host'
   # ── ACQUISITION: deliberate research fetches. The corpus is gathered here; that is the pipeline's job. ──────────
   pipeline/acquisition/adapters.py:
     class: acquisition

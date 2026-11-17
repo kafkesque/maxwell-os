@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1637 decisions (census stamp 0cce2df6ec678b17, 2026-11-17) · 1417 bugs (369 open / 1046 closed / 2 held; highest OPEN = BUG-1575) · 129 open tasks (MUST 41 / SHOULD 82 / WORTH 6; OWNER-moved 1, pipeline-moved 128; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1638 decisions (census stamp d8b6446a3319d855, 2026-11-17) · 1417 bugs (368 open / 1047 closed / 2 held; highest OPEN = BUG-1574) · 129 open tasks (MUST 41 / SHOULD 82 / WORTH 6; OWNER-moved 1, pipeline-moved 128; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1637 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 898 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1637, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1638 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 899 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1638, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 369 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 102 · 🟨 MED 200 · 🟩 LOW 52 · UNLABELLED 0 (BUG-757) of 369 open.
+> Open BUGS by severity (population = the census's 368 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 102 · 🟨 MED 199 · 🟩 LOW 52 · UNLABELLED 0 (BUG-757) of 368 open.
 >
 > **OWNER LANE (1) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -49901,7 +49901,7 @@ expectation and the lambda's signature - since neither is a defect in the code t
 non-FB data refusal as the data debt it is, with the run named; (3) require, at the SUITE rail, that a declared-red
 entry carry the date its declaration was last TRUE, so an empty set is dated and a stale one is not silent.
 
-## BUG-1575 (MED, OPEN 2026-11-17) — THE BOUNDARY REHEARSAL REPORTED ONE RED LEG AND PRINTED ONLY A NOTE, SO THE REFUSAL NAMED NEITHER ITS CAUSE NOR ITS REMEDY — AND IT SURVIVED SIXTEEN COMMITS UNNOTICED BECAUSE NOTHING SCHEDULED IT
+## BUG-1575 (MED, FIXED 2026-11-17) — THE BOUNDARY REHEARSAL REPORTED ONE RED LEG AND PRINTED ONLY A NOTE, SO THE REFUSAL NAMED NEITHER ITS CAUSE NOR ITS REMEDY — AND IT SURVIVED SIXTEEN COMMITS UNNOTICED BECAUSE NOTHING SCHEDULED IT
 
 **What is measured.** `scripts/check_boundary_rehearsal.py` exits 1, deterministically, over three consecutive runs in
 one sitting:
@@ -49936,3 +49936,48 @@ over): the note it prints exists to prove WHICH index a leg read, never to stand
 names its cause, the cause is either a declaration to fix or the rehearsal's own fixture to repair - and only then is
 it decidable whether this was a stale fixture or a boundary that had quietly stopped accepting the legitimate case.
 
+**What the dying line said, once it was actually read (MEASURED 2026-11-17, the same day).** The leg was never the
+boundary. The hook refused because `scripts/check_task_decidability.py --staged` could not read the INDEX copy of
+`config/task_register.yaml`:
+
+    FAIL-CLOSED (C16): the INDEX copy of config/task_register.yaml could not be read (fatal: path
+    'config/task_register.yaml' exists on disk, but not in the index) - an input this rail cannot read is NOT an
+    input that did not change
+
+At the FIRST commit of a fresh (or freshly recovered) repository the index holds only what is STAGED - that is what
+the commit IS - so an unrelated tracked path is legitimately ABSENT. `git show :<path>` returns the same failure for
+three different conditions (absent from the index, unreadable, unborn) and the rail collapsed them into one refusal,
+in a docstring that DECLARED three arms and in code that implemented two (D-3520 clause 1). So the boundary refused
+the one case this rehearsal exists to prove it ACCEPTS, and the rehearsal reported that refusal as a fault in the
+WRITE BOUNDARY - the gate blaming its subject for its own defect, one level above BUG-589. The by-hand reproduction
+that PASSED the hook in the original report was therefore not a fixture artefact: a hand-built fresh repository
+staged ONE path too, but it had no `check_task_decidability --staged` in its hook.
+
+**Two defects, one class, FIXED in one act (three parts, each with its own known-answer control).**
+ (a) THE RULE. `scripts/lib/git_subject.py#in_index()` is the ONE home of "is this path IN the pinned index?" and it
+     ASKS git (`ls-files --error-unmatch`) rather than inferring from a failed read. `check_task_decidability` now
+     answers D-3520's three arms separately: NOT-IN-THE-INDEX is NO SUBJECT (`Staged(rows=[], in_index=False)`,
+     QUIET, rc=0), UNREADABLE and UNPARSEABLE stay REFUSALS, and the commit arm prints which arm it took. The
+     presence question is INJECTED so the control drives the arm without a repository, and one control asserts the
+     LIVE index answers YES (the rail still judges inflow where there is one).
+ (b) THE REPORTING. `Obs.dying()` prints the LAST non-empty line(s) and `classify` prints them as `cause:` - the
+     sentence the command died on, never the note that preceded it. `Obs.tail()` still answers "what did it open".
+     The control drives `classify` with a note-then-refusal observation and asserts the REFUSAL is what a human
+     sees, because a control that only exercised the formatter would certify a function nobody calls.
+ (c) THE CLASS, codified so the NEXT instance is caught as a class. `config/boundary_rehearsal.yaml#index_readers`
+     declares the read pattern and the predicate; the rehearsal DERIVES the population by scanning `scripts/` (a
+     hand-kept list would be a second home and would miss the next module) and refuses any module that reads an
+     index copy without asking presence first. `scripts/verify_recalibration_pins.py` carries the one exemption,
+     declared with its reason (it reads blobs of paths it has ALREADY enumerated out of the index, and that
+     enumeration fail-closes). Both directions are controlled: the join FIRES on a synthetic reader that never asks
+     and stays QUIET on the same reader once it does.
+
+**MEASURED after the fix.** `scripts/check_boundary_rehearsal.py` rc=0 in 52 s, seven legs green, 30/30 controls
+(was 29/30 and rc=1 through sixteen commits). `scripts/check_task_decidability.py --selftest` 24/24 with three new
+SUBJECT controls; `--staged` on this repository still reads 283 rows / 0 faults. `scripts/lib/git_subject.py
+--selftest` gains the presence question in both directions.
+
+**Why it survived sixteen commits, stated plainly, because it is the reusable half.** Nothing SCHEDULED it: the
+rehearsal is deep-tier, the nine commit-boundary rails never run it, and its own report was unreadable. That is
+BUG-1574's finding seen from the other side - a red line nobody can DATE and nobody can EXPLAIN is a red line
+everybody learns to ignore, and the fix for the second half has to come before the first can be trusted.

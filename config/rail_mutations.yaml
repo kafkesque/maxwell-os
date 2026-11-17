@@ -2060,3 +2060,38 @@ mutations:
       age: a rail covered by nothing is UNMEASURED however recent the scan that skipped it. Disabling it leaves the
       reader fully green on the live tree - which is why the witness has to be a mutation and the control has to
       assert the sentence rather than an exit code.
+  #: APPENDED 2026-11-17 (D-3542/BUG-1575): the two rules this act added are the two most likely to be quietly
+  #: removed, because BOTH of them look like reporting. Each is mutated against its own control, and each marker is
+  #: the mutant's FAIL line (the label the control prints on BOTH verdicts is never the marker - absence in the
+  #: baseline is the cheaper proof and it is the one that cannot be satisfied by a PASS line).
+  - id: index_presence_is_load_bearing
+    subject: scripts/check_task_decidability.py
+    op: replace
+    find: '    if not present(path):'
+    replace: '    if False:  # MUTATION (D-3542): a path absent from the index is read as if it were in it'
+    runner: scripts/check_task_decidability.py
+    runner_args: [--selftest]
+    expect: red
+    mutated_rc: 1
+    marker: 'FAIL 0/3  SUBJECT: a register ABSENT from the index is NO SUBJECT'
+    why: >-
+      D-3542/BUG-1575. `git show :<path>` fails for three different reasons and the rail that collapsed them refused
+      the FIRST commit of a FRESH repository - the legitimate case the write boundary exists to accept - for sixteen
+      commits, invisibly. The load-bearing clause is that presence is ASKED before the read. With the arm inert, the
+      injected predicate's NO answer is ignored and the synthetic absent register is read as a live one: the control
+      that exists for exactly that shape must red.
+  - id: the_dying_line_is_load_bearing
+    subject: scripts/check_boundary_rehearsal.py
+    op: replace
+    find: '                         + ("\n      cause: " + got.dying() if got.text.strip() else ""))'
+    replace: '                         + ("\n      cause: " + got.tail() if got.text.strip() else ""))'
+    runner: scripts/check_boundary_rehearsal.py
+    runner_args: [--selftest]
+    expect: red
+    mutated_rc: 1
+    marker: 'FAIL selftest/a RED leg reports the sentence the command DIED on'
+    why: >-
+      D-3542/BUG-1575, the reporting half. A refusal is printed AFTER the notes that precede it, so a reader that
+      shows only the HEAD reports provenance and hides the cause - one red leg survived sixteen commits that way and
+      the six legs beside it were cleared the moment the cause was printed. Reverting `dying` to `tail` must red the
+      control that drives `classify` with a note-then-refusal observation: if it does not, the rule is decoration.

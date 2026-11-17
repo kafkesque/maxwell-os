@@ -371,6 +371,21 @@ def run_git_raw(argv: Sequence[str], index_file: str | None = None) -> tuple[int
     return p.returncode, p.stdout
 
 
+def in_index(path: str, index_file: str | None = None) -> bool:
+    """Is `path` IN the pinned INDEX at all? Asked of git, never inferred (D-3520 clause 1, BUG-1575).
+
+    `git show :<path>` fails for THREE different reasons and a reader that collapses them REFUSES the legitimate
+    case: the path is not in the index (NO SUBJECT), the index cannot be read (a REFUSAL), or the repository is
+    unborn (a REFUSAL with another cause). At the FIRST commit of a fresh or freshly RECOVERED repository the index
+    holds only what is staged - which is what the commit is about - so an unrelated path is legitimately absent.
+    MEASURED 2026-11-17 (BUG-1575): scripts/check_task_decidability.py --staged collapsed the three and refused
+    that commit for sixteen commits, and the boundary rehearsal reported the refusal as a fault in the WRITE
+    BOUNDARY. This predicate answers only the first question, so a rail can say NO SUBJECT instead of FAIL-CLOSED.
+    """
+    rc, _ = run_git_raw(["ls-files", "--error-unmatch", "--", path], index_file)
+    return rc == 0
+
+
 def run_git_paths(subj: Subject, argv: Sequence[str],
                   doc: dict[str, Any] | None = None) -> tuple[int, list[str]]:
     """A git NAME-LIST read (BUG-565): the `-z` flag and the NUL parse live HERE, so no caller splits on blanks.
@@ -465,6 +480,13 @@ def selftest() -> int:
             ("BUG-566: a minted name in the pinned git dir that DOES NOT EXIST is REFUSED (a missing index reads "
              "as EMPTY - the silent wrong-subject audit of BUG-527)",
              adopt_index(doc, fake, os.path.join(gdir, "next-index-99999.lock"))[0] == ""),
+            #: BUG-1575: the INDEX-PRESENCE question, BOTH directions. A predicate that can only answer YES is not
+            #: a predicate: the whole defect was a reader that could not tell ABSENT from UNREADABLE.
+            ("BUG-1575: a TRACKED path IS in the pinned index (the presence question can answer YES)",
+             in_index("justfile")),
+            ("BUG-1575: a path the index does NOT hold is absent (the presence question can answer NO, so a rail "
+             "may say NO SUBJECT instead of FAIL-CLOSED)",
+             not in_index("governance/does_not_exist_bug1575.md")),
         ]
     bad = 0
     for name_, ok in controls:

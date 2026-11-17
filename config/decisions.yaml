@@ -41616,3 +41616,40 @@ decisions:
   - D-2676
   - D-3538
   does_not_supersede: []
+- id: D-3542
+  date: '2026-11-17'
+  state: ACTIVE
+  category: A READ THAT NAMES AN INDEX COPY MUST ASK PRESENCE FIRST, AND A RED LEG MUST PRINT THE SENTENCE ITS COMMAND DIED ON - ONE CLASS, BECAUSE BOTH ARE AN INSTRUMENT THAT CANNOT TELL NO SUBJECT FROM
+    A REFUSAL
+  title: 'The boundary must be able to say why it ACCEPTED and why it REFUSED: presence before reading an index copy, and the dying line instead of the note that preceded it'
+  decision: 'MEASURED 2026-11-17 (BUG-1575): one leg of the boundary rehearsal - `fresh.first_commit`, the leg whose entire purpose is to prove the write boundary ACCEPTS a legitimate first commit - was
+    red for sixteen commits and printed only a provenance note. Once the dying line was read, the cause was not the boundary at all: `scripts/check_task_decidability.py --staged` refused the commit because
+    `git show :config/task_register.yaml` failed. At the FIRST commit of a fresh or freshly recovered repository the index holds only what is STAGED, so an unrelated tracked path is legitimately ABSENT
+    - and `git show :<path>` returns the same failure for three different conditions: ABSENT from the index (NO SUBJECT), UNREADABLE (a refusal), UNBORN (a refusal with another cause). A reader that collapses
+    them REFUSES the legitimate case, which is the BUG-574 class exactly, and this rail''s own docstring DECLARED D-3520 clause 1''s three arms while its code implemented two. TWO OBLIGATIONS, and they
+    are one record because they are one defect seen from two sides - an instrument that cannot distinguish NO SUBJECT from a REFUSAL will both refuse the legitimate case and hide that it did. (1) PRESENCE
+    BEFORE READING: the question "is this path IN the pinned index?" has ONE home, `scripts/lib/git_subject.py#in_index()`, which ASKS git (`ls-files --error-unmatch`) rather than inferring from a failed
+    read; a rail that reads an index copy asks it first and answers NOT-IN-THE-INDEX as QUIET (`Staged.in_index is False`, no faults, rc=0) while UNREADABLE and UNPARSEABLE stay REFUSALS. The population
+    of such readers is DERIVED by scanning the declared roots, never listed, because a list is a second home and would miss the next module; the one exemption carries a declared reason (a reader that consumes
+    the staged set it already enumerated has established presence and readability before the read). (2) THE DYING LINE: a refused leg reports the LAST non-empty line(s) of the command''s output - the sentence
+    it DIED on - and never stands in the preceding note for the cause; `tail` keeps answering "what did it open" and `dying` answers "why did it stop". The reasons this is a RULE and not a reporting preference:
+    a red line that cannot name its cause is triaged by re-reading the repository, which is the tax that makes a fixed-cost act loop look slow; and the six other legs of the same rehearsal were cleared
+    by one declaration fix the moment the cause was printed, which is the cheapest repair this tree has and it was unavailable while the instrument printed the wrong line. NOT CLAIMED: that every refusal
+    in the tree now names its cause - only that the rehearsal''s own legs do, that the presence question has one home, and that the population of index readers is derived and controlled in both directions
+    (the join FIRES on a synthetic reader that never asks and stays QUIET once it does).'
+  bugs:
+  - BUG-1575
+  files:
+  - scripts/lib/git_subject.py
+  - scripts/check_task_decidability.py
+  - scripts/check_boundary_rehearsal.py
+  - config/boundary_rehearsal.yaml
+  - config/egress_surface.yaml
+  related:
+  - D-3520
+  - D-3521
+  - D-2675
+  - D-2646
+  - D-2677
+  - D-2673
+  does_not_supersede: []

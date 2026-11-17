@@ -13,11 +13,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1637 decisions (census stamp 0cce2df6ec678b17, 2026-11-17) · 1417 bugs (369 open / 1046 closed / 2 held; highest OPEN = BUG-1575) · 129 open tasks (MUST 41 / SHOULD 82 / WORTH 6; OWNER-moved 1, pipeline-moved 128; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1638 decisions (census stamp d8b6446a3319d855, 2026-11-17) · 1417 bugs (368 open / 1047 closed / 2 held; highest OPEN = BUG-1574) · 129 open tasks (MUST 41 / SHOULD 82 / WORTH 6; OWNER-moved 1, pipeline-moved 128; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1637 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 898 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1637, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1638 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 899 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1638, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 369 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 102 · 🟨 MED 200 · 🟩 LOW 52 · UNLABELLED 0 (BUG-757) of 369 open.
+> Open BUGS by severity (population = the census's 368 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 102 · 🟨 MED 199 · 🟩 LOW 52 · UNLABELLED 0 (BUG-757) of 368 open.
 >
 > **OWNER LANE (1) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -15636,3 +15636,51 @@ What this record deliberately does not claim: that the tree is now measured. The
 ladder was taken in the same sitting and it found reds that had been invisible - which is the instrument working, not
 failing. A currency reader does not make the rails green; it makes their silence legible, so the next act can be
 chosen against a real state instead of a remembered one.
+D-3542 (2026-11-17) — An instrument that cannot tell NO SUBJECT from a REFUSAL both refuses the legitimate case and
+hides that it did: presence before an index read, and the dying line instead of the note that preceded it.
+
+A rehearsal leg whose only job is to prove the write boundary ACCEPTS a legitimate first commit had been red for
+sixteen commits, and it printed a note. The note said which index the leg had read, which was true, relevant, and not
+the reason. The reason was one line further down the captured output, and nothing in the rail was ever going to show
+it: `Obs.tail()` printed the FIRST non-empty lines, and a refusal is printed after whatever notes precede it.
+
+That is worth stating as a defect in its own right, because it converts every red leg into an unpaid invoice. A rail
+that says "refused" without saying why does not save the reader the diagnosis; it makes the diagnosis more expensive,
+because the reader must now reconstruct the environment the fixture built in order to reproduce the refusal. And the
+six other legs of the same rehearsal proved the point in the same sitting: they were red until one declaration was
+fixed, and they could be cleared the moment the cause was printed.
+
+So the first obligation is the smaller one and it is about the instrument: a refused leg reports the LAST non-empty
+line of its command's output, the sentence it died on. `tail` keeps its own question - what did it open - because
+provenance is a real fact about a leg and it is separately asserted by the note count. But a fault prints the cause.
+
+The second obligation is the one that was hiding underneath. With the dying line visible, the cause was not the
+boundary. It was `scripts/check_task_decidability.py --staged` failing to read `config/task_register.yaml` out of the
+index, with git's own words: "exists on disk, but not in the index". At the FIRST commit of a fresh or freshly
+recovered repository, the index holds only what is STAGED. That is not a degenerate state of the repository; that is
+what a first commit IS. An unrelated tracked path is legitimately absent, and the rail refused it.
+
+The underlying mistake is a collapse that is easy to make and expensive to keep: `git show :<path>` fails identically
+for a path that is not in the index, for an index that cannot be read, and for a repository that has no HEAD yet.
+D-3520 already declared that these three arms must be answered separately, and the rail's own docstring said so. The
+code implemented two. So the boundary refused the exact case the rehearsal exists to certify it accepts - the BUG-574
+class, and one level above BUG-589, because the rehearsal then reported its subject's defect as a fault in the
+boundary.
+
+The fix puts the presence question in one home: `scripts/lib/git_subject.py#in_index()`, which asks git rather than
+inferring from a failed read. A rail that reads an index copy asks it first, and NOT-IN-THE-INDEX answers QUIET -
+empty rows, no refusal reason, exit zero - while UNREADABLE and UNPARSEABLE keep refusing. The three arms are now
+named in the type itself, so a caller cannot accidentally receive them merged.
+
+And the class is codified rather than remembered. The rehearsal now derives the population of index readers by
+scanning the declared roots - a hand-kept list would be a second home and would miss the next module that reads an
+index copy - and refuses any of them that does not ask presence first. There is exactly one declared exemption, with
+its reason: a reader that consumes the staged set it has already enumerated has established presence and readability
+before the read. The join is driven in both directions, because a join that cannot fail is decoration: it fires on a
+synthetic reader that never asks, and stays quiet on the same reader once it does.
+
+The honest ceiling on all of this: the tree still has other refusals that do not name their cause, and this record
+does not claim otherwise. What it claims is measurable. The rehearsal is green - rc=0 in 52 seconds, seven legs,
+30 of 30 controls, where it was 29 and red through sixteen commits - the presence question answers both ways on the
+live index, and the next module that reads an index copy without asking will be refused by a rail that can now say
+why.

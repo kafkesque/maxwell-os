@@ -29,6 +29,10 @@ WHAT IT DECIDES (0 clean | 1 FATAL fail-closed C16 | 2 owner-owed: a declared DE
     1 FATAL a declared fact about the boundary is not what the boundary DOES: a legitimate commit REFUSED, a
             planted violation ACCEPTED (a boundary with no teeth), a note whose PROVENANCE is not the declared
             one (or is absent), a rail --selftest that fails, or an observation MISSING (never a silent pass).
+    1 FATAL a RED leg cannot say WHY, or a module READS A PATH OUT OF THE INDEX without first asking whether that
+            path is IN it (BUG-1575): a refusal prints the sentence its command DIED on, never only the notes that
+            preceded it, because one leg stayed red through sixteen commits while printing a provenance note and
+            hiding a cause that was a rail refusing the legitimate FIRST commit of a fresh repository.
     1 FATAL the fixture BASE (the whole tracked tree) could be committed THROUGH the boundary: the declared
             --no-verify bootstrap would then have NO justification and must be WITHDRAWN (D-2677).
     1 FATAL the fresh-repository first commit refused for a reason the declaration does NOT name - a NEW
@@ -81,6 +85,18 @@ class Obs:
         """The first n non-empty lines, so a reason prints something a human can act on."""
         return " / ".join([ln.strip() for ln in self.text.splitlines() if ln.strip()][:n])[:300]
 
+    def dying(self, n: int = 1) -> str:
+        """The LAST n non-empty lines: the sentence a refused command DIES on (BUG-1575).
+
+        A refusal is printed AFTER whatever notes preceded it, so a reader that shows only the HEAD reports the
+        provenance note and hides the cause - the instrument then knows a leg is red and cannot say why, which is
+        how one red leg survived sixteen commits. `tail` answers "what did it open", `dying` answers "why did it
+        stop", and a fault needs the second (C16: a refusal that names neither its cause nor its remedy is a red
+        line a reader learns to ignore).
+        """
+        lines = [ln.strip() for ln in self.text.splitlines() if ln.strip()]
+        return " / ".join(lines[-n:])[:300]
+
 
 def env() -> dict[str, str]:
     """The environment every fixture command runs in: every git guard variable REMOVED (BUG-527)."""
@@ -97,7 +113,7 @@ def cfg() -> dict[str, Any]:
         raise SystemExit("FAIL-CLOSED (C16): " + str(CFG) + " is absent - a rehearsal with no declarations "
                          "rehearses nothing, and an undeclared expectation is an assertion")
     doc = yaml.safe_load(CFG.read_text(encoding="utf-8")) or {}
-    missing = [k for k in ("authority", "session_plan", "temp", "rails", "module", "scenarios", "declared_debt") if k not in doc]
+    missing = [k for k in ("authority", "session_plan", "temp", "rails", "module", "scenarios", "declared_debt", "index_readers") if k not in doc]
     if missing:
         raise SystemExit("FAIL-CLOSED (C16): " + str(CFG) + " declares no " + ", ".join(missing) + " - the "
                          "boundary would then be rehearsed against a default, which has no home (C12)")
@@ -158,6 +174,51 @@ def rail_cmd(text: str) -> list[str]:
 def note_kinds(text: str) -> list[str]:
     """The PROVENANCE of every note line printed, decided by the ONE home (D-2646)."""
     return [git_subject.note_kind(ln) for ln in NOTE_LINE.findall(text)]
+
+
+def index_reader_population(doc: dict[str, Any]) -> dict[str, str]:
+    """{relative path: source} for every module under the DECLARED roots - the population is derived, never listed.
+
+    A module this cannot READ is a refusal, never a module that does not read the index (C16): a silent skip would
+    make the join below green by forgetting its own subjects, which is the BUG-589 shape one level up.
+    """
+    roots = [str(x) for x in (doc["index_readers"].get("scan") or [])]
+    if not roots:
+        raise SystemExit("FAIL-CLOSED (C16): config/boundary_rehearsal.yaml#index_readers.scan declares no root - "
+                         "a join with no population would be green by having nothing to judge")
+    out: dict[str, str] = {}
+    for root in roots:
+        for p in sorted((REPO / root).rglob("*.py")):
+            rel = p.relative_to(REPO).as_posix()
+            try:
+                out[rel] = p.read_text(encoding="utf-8")
+            except OSError as exc:
+                raise SystemExit("FAIL-CLOSED (C16): " + rel + " cannot be read (" + str(exc) + ") - a module "
+                                 "that cannot be read cannot be certified as NOT reading the index") from exc
+    return out
+
+
+def index_reader_faults(population: dict[str, str], doc: dict[str, Any]) -> list[str]:
+    """Every module that READS A PATH OUT OF THE INDEX must first ask whether the path IS in it (BUG-1575).
+
+    PURE, so the control can drive a synthetic population and be SEEN to fire. WHY THE CLASS IS A CLASS: `git show
+    :<path>` fails for three different reasons - absent from the index, unreadable, unborn - and a reader that
+    collapses them refuses the LEGITIMATE case. MEASURED 2026-11-17: scripts/check_task_decidability.py refused the
+    FIRST commit of a fresh repository (whose index holds only what is staged) for sixteen commits, and THIS
+    rehearsal reported that refusal as a fault in the WRITE BOUNDARY - the gate blaming its subject for its own
+    defect, one level up from BUG-589.
+    """
+    rule = doc["index_readers"]
+    pattern, predicate = str(rule["readers_pattern"]), str(rule["predicate"])
+    exempt = {str(k): str(v) for k, v in (rule.get("exempt") or {}).items()}
+    out: list[str] = []
+    for rel in sorted(population):
+        if pattern not in population[rel] or predicate in population[rel] or rel in exempt:
+            continue
+        out.append(rel + " reads a path OUT OF THE INDEX (" + pattern + ") without asking whether the path IS in "
+                   "it (" + predicate + ") - a fresh repository's first commit stages what it stages, so such a "
+                   "reader REFUSES a legitimate commit (BUG-1575, D-3520 clause 1); ask git_subject.in_index first")
+    return out
 
 
 def rail_by_role(doc: dict[str, Any], role: str) -> dict[str, Any]:
@@ -456,7 +517,7 @@ def classify(obs: dict[str, Obs], doc: dict[str, Any]) -> tuple[int, list[str], 
             return None
         if got.rc != want_rc:
             fatal.append(name + ": rc=" + str(got.rc) + ", declared " + str(want_rc) + " - " + why
-                         + ("\n      " + got.tail() if got.text.strip() else ""))
+                         + ("\n      cause: " + got.dying() if got.text.strip() else ""))
             return None
         return got
 
@@ -588,6 +649,22 @@ def clean_obs(doc: dict[str, Any]) -> dict[str, Obs]:
     return obs
 
 
+def dying_reported(doc: dict[str, Any]) -> bool:
+    """Does a RED leg's message carry the sentence the command DIED on? (BUG-1575's reporting half.)
+
+    Drives `classify` with a CLEAN rehearsal in which ONE leg is a NOTE followed by a REFUSAL - the exact shape of
+    the leg that stayed unexplained for sixteen commits - and asserts the refusal is the part a human sees. A
+    control that only checked `Obs.dying()` in isolation would certify a formatter nobody calls.
+    """
+    m = clean_obs(doc)
+    m["fresh.first_commit"] = Obs(1, "note repo-integrity: GIT_INDEX_FILE=... names THIS repository's own index\n"
+                                    "note repo-integrity: git dir ... is outside every declared sync root\n"
+                                    "note repo-integrity: the first-party name 'pipeline' is a NAMESPACE package\n"
+                                    "FAIL-CLOSED (C16): the register is not in THIS index")
+    _, fatal, _ = classify(m, doc)
+    return any("the register is not in THIS index" in x for x in fatal)
+
+
 def selftest() -> int:
     """Known-answer controls: every decision above must be SEEN to fire, and the provenance join must be REAL."""
     doc = cfg()
@@ -703,7 +780,22 @@ def selftest() -> int:
              ("every planted will_not_touch subject is under a LIVE family (BUG-666: a restated family drifted on D-2801)",
               not planted_will_not_touch_drift(doc, live_will_not_touch(doc))),
              ("the drift DETECTOR fires on the exact path BUG-666 caught (pipeline/stage5_verify.py is no longer forbidden)",
-              planted_will_not_touch_drift(drift_doc, live_will_not_touch(doc)) == ["pipeline/stage5_verify.py"])]
+              planted_will_not_touch_drift(drift_doc, live_will_not_touch(doc)) == ["pipeline/stage5_verify.py"]),
+             #: BUG-1575: the INDEX-PRESENCE class, judged on a population DERIVED by scanning, plus the control
+             #: that proves the join can fire (a reader that never asks). Both directions, one file, no list.
+             ("every module that READS A PATH OUT OF THE INDEX first asks whether the path IS in it (BUG-1575: the "
+              "fresh repository's FIRST commit is the legitimate case it used to refuse)",
+              not index_reader_faults(index_reader_population(doc), doc)),
+             ("the INDEX-READ join FIRES on a reader that never asks (a join never seen to fail is not a join)",
+              bool(index_reader_faults({"scripts/synthetic_reader.py":
+                                        'run_git_raw(["show", ":" + rel], None)'}, doc))),
+             ("the INDEX-READ join stays QUIET on the same reader once it asks (the repair is reachable)",
+              index_reader_faults({"scripts/synthetic_reader.py":
+                                   'in_index(rel)\nrun_git_raw(["show", ":" + rel], None)'}, doc) == []),
+             #: BUG-1575: THE REPORTING HALF. A red leg must print the sentence the command DIED on, never only the
+             #: note that preceded it - otherwise the instrument knows a leg is red and cannot say why.
+             ("a RED leg reports the sentence the command DIED on, not the note that preceded it (BUG-1575)",
+              dying_reported(doc))]
     for why, good in joins:
         bad += 0 if good else 1
         print("  " + ("ok  " if good else "FAIL") + " selftest/" + why)

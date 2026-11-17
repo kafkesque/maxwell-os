@@ -39,8 +39,10 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+from collections.abc import Callable
 from datetime import date
 from pathlib import Path
+from typing import NamedTuple
 
 ROOT = Path(__file__).resolve().parent.parent
 REGISTER = ROOT / "config" / "task_register.yaml"
@@ -57,6 +59,7 @@ SKIP_DIRS = frozenset(
 sys.path.insert(0, str(ROOT / "scripts"))
 from check_gate_oracle import ceiling_fault  # noqa: E402 - the ONE implementation of the shrink-only rule
 from lib.write_guard import temp_beside  # noqa: E402 - BUG-1240: the ONE place a temp name is chosen (C6)
+from lib import git_subject  # noqa: E402 - BUG-1575/D-3520: "is this path IN the index" has ONE home
 from lib.decidability import (  # noqa: E402 - the ONE home of the vocabulary
     REASONS,
     command_targets,
@@ -178,27 +181,45 @@ def inflow_faults(
     return out, counts
 
 
-def staged_rows(path: str = "config/task_register.yaml") -> tuple[list[dict] | None, str]:
+class Staged(NamedTuple):
+    """What the INDEX holds for the register: the rows, a NAMED reason it cannot be read, or NO SUBJECT.
+
+    Three arms, kept apart on purpose (D-3520 clause 1). `rows is None` is a REFUSAL (unreadable or unparseable);
+    `in_index is False` is QUIET (the register is simply not in this commit) and is NEVER collapsed into a refusal.
+    """
+
+    rows: list[dict] | None
+    why: str
+    in_index: bool
+
+
+def staged_rows(path: str = "config/task_register.yaml",
+                present: Callable[[str], bool] = git_subject.in_index) -> Staged:
     """The staged copy of the register, or a NAMED reason it cannot be read. Never an empty list as a stand-in.
 
-    D-3520 clause 1: an input this cannot read is NOT an input that did not change. The three degenerate arms are
-    answered separately, because collapsing them is exactly the fail-open defect this rail's sibling was fixed for
-    on 2026-11-15 (BUG-1505): not-staged is QUIET (no subject), unreadable and unparseable are REFUSALS.
+    D-3520 clause 1 names THREE degenerate arms and this function answers all three: NOT IN THE INDEX is NO SUBJECT
+    (asked of git, never inferred from a failed read), while UNREADABLE and UNPARSEABLE are REFUSALS. MEASURED
+    2026-11-17 (BUG-1575): the third arm was documented in this docstring and never implemented, so `git show
+    :<path>` answered "exists on disk, but not in the index" and this rail refused the FIRST commit of a fresh
+    repository - the one legitimate case the write boundary exists to ACCEPT (BUG-574 class) - for sixteen commits,
+    invisibly, because the instrument that reports on the boundary printed only the note that preceded the refusal.
     """
     import subprocess
 
     import yaml
 
+    if not present(path):
+        return Staged([], "", False)
     proc = subprocess.run(
         ["git", "show", ":" + path], cwd=str(ROOT), capture_output=True, text=True
     )
     if proc.returncode != 0:
-        return None, f"the INDEX copy of {path} could not be read ({proc.stderr.strip()[:200]})"
+        return Staged(None, f"the INDEX copy of {path} could not be read ({proc.stderr.strip()[:200]})", True)
     try:
         doc = yaml.safe_load(proc.stdout) or {}
     except yaml.YAMLError as exc:
-        return None, f"the INDEX copy of {path} did not parse ({exc})"
-    return list(doc.get("tasks") or []), ""
+        return Staged(None, f"the INDEX copy of {path} did not parse ({exc})", True)
+    return Staged(list(doc.get("tasks") or []), "", True)
 
 
 def head_rows(path: str = "config/task_register.yaml") -> tuple[list[dict] | None, str]:
@@ -372,6 +393,29 @@ def selftest() -> int:
     for name, good in memory_cases:
         memory_ok += good
         print(f"{'PASS' if good else 'FAIL'} {memory_ok}/{len(memory_cases)}  {name}")
+    #: BUG-1575 / D-3520 clause 1: THE THIRD ARM. The presence question is INJECTED so the arm is driven without a
+    #: repository: an ABSENT register must answer NO SUBJECT, and it must NOT answer with a refusal reason (the
+    #: collision of the two is the whole defect). A control that only reads the live index cannot fire on a fresh
+    #: repository, and a fresh repository's first commit is the case that was refused.
+    absent, live = staged_rows(present=lambda _: False), staged_rows()
+    subject_cases: tuple[tuple[str, bool], ...] = (
+        (
+            "SUBJECT: a register ABSENT from the index is NO SUBJECT - empty rows, no refusal reason",
+            absent.rows == [] and absent.in_index is False and absent.why == "",
+        ),
+        (
+            "SUBJECT: an absent register is NOT an unreadable one (the collision BUG-1575 shipped)",
+            absent.rows is not None and not absent.why,
+        ),
+        (
+            "SUBJECT: the LIVE index answers the presence question YES, so this rail still judges inflow",
+            live.in_index is True and live.rows is not None,
+        ),
+    )
+    subject_ok = 0
+    for name, good in subject_cases:
+        subject_ok += good
+        print(f"{'PASS' if good else 'FAIL'} {subject_ok}/{len(subject_cases)}  {name}")
     return (
         0
         if ok == len(cases)
@@ -379,6 +423,7 @@ def selftest() -> int:
         and vocab
         and inflow_ok == len(inflow_cases)
         and memory_ok == len(memory_cases)
+        and subject_ok == len(subject_cases)
         else 1
     )
 
@@ -410,17 +455,23 @@ def declared_ceiling(path: Path = CFG) -> tuple[int | None, str, tuple[str, ...]
 
 def staged_main() -> int:
     """THE COMMIT-BOUNDARY ARM (D-3521). Population first (D-3509), then the faults, then one verdict."""
-    staged, why = staged_rows()
-    if staged is None:
-        print(f"FAIL-CLOSED (C16): {why} - an input this rail cannot read is NOT an input that did not change", file=sys.stderr)
+    staged = staged_rows()
+    if staged.rows is None:
+        print(f"FAIL-CLOSED (C16): {staged.why} - an input this rail cannot read is NOT an input that did not "
+              "change", file=sys.stderr)
         return 1
     head, why = head_rows()
     if head is None:
         print(f"FAIL-CLOSED (C16): {why} - the pre-image is unreadable, so no delta can be stated", file=sys.stderr)
         return 1
-    faults, counts = inflow_faults(staged, head)
+    if not staged.in_index:
+        print("ok register inflow: no subject in this commit - config/task_register.yaml is not in the INDEX, so "
+              "nothing this commit stages can move a row (D-3520 clause 1: NOT-IN-THE-INDEX is QUIET, never a "
+              "refusal - BUG-1575: the FIRST commit of a fresh repository stages what it stages)")
+        return 0
+    faults, counts = inflow_faults(staged.rows, head)
     print(
-        f"register inflow: {len(staged)} staged row(s) against {len(head)} at HEAD - "
+        f"register inflow: {len(staged.rows)} staged row(s) against {len(head)} at HEAD - "
         f"{counts['new']} NEW, {counts['changed']} carried over, {counts['quiet']} unchanged gate, {len(faults)} fault(s)"
     )
     for fault in faults:

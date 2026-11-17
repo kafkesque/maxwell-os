@@ -144,3 +144,25 @@ declared_debt: []          # EMPTY since 2026-09-27: BUG-576 was FIXED and the -
                            # The lifecycle STAYS: a debt whose observation PASSES returns OWNER-OWED (2), and
                            # scripts/check_boundary_rehearsal.py --selftest drives that with a SYNTHETIC
                            # declaration, so the mechanism stays SEEN with no debt open.
+
+#: BUG-1575 (2026-11-17): A RAIL THAT READS A PATH OUT OF THE INDEX MUST FIRST ASK WHETHER THE PATH IS IN IT.
+#: `git show :<path>` fails for THREE different reasons and a reader that collapses them refuses the legitimate
+#: case: at the FIRST commit of a fresh or freshly RECOVERED repository the index holds only what is STAGED, so an
+#: unrelated tracked path is legitimately absent. MEASURED: scripts/check_task_decidability.py refused that commit
+#: and this rehearsal reported the refusal as a fault in the WRITE BOUNDARY for sixteen commits - the boundary
+#: accusing itself of a rail's defect, which is why the population below is DERIVED by scanning rather than listed
+#: (a list is a second home, and the next module added would not be in it), and why the control that judges it is
+#: PURE (so it is SEEN to fire on a reader that never asks).
+index_readers:
+  why: >-
+    The presence question has ONE home (scripts/lib/git_subject.py#in_index, which asks git) and the pattern below
+    is the READ that must follow it. Both are cells here, never literals in the rail (C12), and `exempt` is a
+    declared reason rather than a silence: an entry without one is a reader nobody checked.
+  scan: [scripts/]                 # every module under this root is read, so the population can never drift
+  readers_pattern: '"show", ":"'   # the read that names an INDEX copy (git show :<path>)
+  predicate: 'in_index'           # the question that must precede it (one home, never restated in code)
+  exempt:
+    scripts/verify_recalibration_pins.py: >-
+      it reads the staged blob of a path it has ALREADY enumerated out of the index (scripts/verify_recalibration_pins.py#_staged_paths
+      fail-closes when that name-list read fails), so presence and readability are established before the read -
+      asking again would be a second, weaker copy of the same question.

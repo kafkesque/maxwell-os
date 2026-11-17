@@ -2095,3 +2095,23 @@ mutations:
       shows only the HEAD reports provenance and hides the cause - one red leg survived sixteen commits that way and
       the six legs beside it were cleared the moment the cause was printed. Reverting `dying` to `tail` must red the
       control that drives `classify` with a note-then-refusal observation: if it does not, the rule is decoration.
+  #: APPENDED 2026-11-17 (BUG-1540 residual): the rule had a FIX and still had instances, because 137 modules create
+  #: their own temp file instead of going through write_guard. A rule that is only asserted on its own module is not
+  #: asserted on the tree, so this mutation drives the ONE line every caller now shares.
+  - id: a_written_artifact_keeps_its_declared_mode
+    subject: scripts/lib/write_guard.py
+    op: replace
+    find: '        mode = declared & ~umask'
+    replace: '        mode = 0o600  # MUTATION (BUG-1540): the declared mode is ignored and mkstemp wins again'
+    runner: scripts/lib/write_guard.py
+    runner_args: [--selftest]
+    expect: red
+    mutated_rc: 1
+    marker: 'FAIL selftest/mode_23_new_artifact_is_declared_not_owner_only'
+    why: >-
+      BUG-1540 MEASURED 2026-11-17 from the other side: the mode rule was implemented, DECLARED in
+      config/artifact_ownership.yaml#write_policy and controlled four ways, and two TRACKED receipts under
+      governance/evidence still read 0o600 - because they were written by a module that built its own mkstemp temp
+      and never asked. `os.chmod` is the one line a new caller must reach; with it inert a new artifact is owner-only
+      again and the control that exists for exactly that shape must red. `check_file_modes` names the FILES, this
+      mutation proves the RULE is what keeps them named.

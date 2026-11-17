@@ -76,6 +76,28 @@ from typing import Any
 import yaml
 
 _ROOT = Path(__file__).resolve().parents[1]
+
+#: I001 is a false positive HERE and the reason is structural: the path bootstrap must run BEFORE the first-party
+#: import it enables, so isort cannot group them at the top of the file. Declared, not muted (the same declaration
+#: scripts/check_task_decidability.py carries for the same reason).
+# ruff: noqa: I001
+if str(_ROOT) not in sys.path:                    # importable whether this is RUN or IMPORTED
+    sys.path.insert(0, str(_ROOT))
+
+from scripts.lib import write_guard  # noqa: E402 - BUG-1540: the mode rule has ONE home, imported not copied
+
+
+def _inherit_mode(tmp: str, destination: Path) -> None:
+    """Give the temp file the DESTINATION's mode, through the rule's ONE home (BUG-1540, MEASURED 2026-11-17).
+
+    `tempfile.mkstemp` creates 0600 and `os.replace` carries that mode onto the artifact, so both writers below
+    silently NARROWED what they wrote: two tracked receipts under governance/evidence read 0o600 against the
+    declared 0o644 and `scripts/check_file_modes.py` named them, while git - which records one permission bit -
+    could not see it in `git status`, `git diff` or any staged-bytes rail. Nothing here re-implements the rule:
+    `write_guard.inherit_mode` reads the declared policy (an existing destination keeps its own mode; a new one
+    takes config/artifact_ownership.yaml#write_policy.new_file_mode).
+    """
+    write_guard.inherit_mode(tmp, destination)
 _CFG_PATH = _ROOT / "config" / "source_quality_census.yaml"
 
 # Run as a bare script (`python3 pipeline/source_quality.py`) puts pipeline/ on sys.path, not the repo
@@ -270,6 +292,7 @@ def _write_jsonl_crash_safe(records: list[dict], path: Path) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     fd, tmp = tempfile.mkstemp(dir=str(path.parent), prefix=path.name + ".", suffix=".tmp")
     try:
+        _inherit_mode(tmp, path)      # BUG-1540: mkstemp's 0600 must not become the artifact's mode
         with os.fdopen(fd, "w", encoding="utf-8") as f:
             for rec in records:
                 f.write(json.dumps(rec, ensure_ascii=False) + "\n")
@@ -339,6 +362,7 @@ def persist(held: list[dict], receipt: dict[str, Any], cfg: dict[str, Any], run_
     fd, tmp = tempfile.mkstemp(dir=str(receipt_path.parent), prefix=receipt_path.name + ".",
                                suffix=".tmp")
     try:
+        _inherit_mode(tmp, receipt_path)   # BUG-1540: mkstemp's 0600 must not become the artifact's mode
         with os.fdopen(fd, "w", encoding="utf-8") as f:
             json.dump(receipt, f, indent=2, sort_keys=True)
             f.flush()

@@ -204,6 +204,20 @@ def _inherit_mode(tmp: Path, destination: Path) -> None:
     os.chmod(tmp, mode)
 
 
+def inherit_mode(tmp: Path | str, destination: Path | str) -> None:
+    """PUBLIC name for the ONE home of the mode rule (BUG-1540), so a writer outside this module may not copy it.
+
+    WHY A SECOND NAME AND NOT A SECOND IMPLEMENTATION. `pipeline/source_quality.py` persists two artifacts of its
+    own with `tempfile.mkstemp` + `os.replace`, and both silently narrowed themselves to 0600 - MEASURED 2026-11-17
+    by `scripts/check_file_modes.py`: two TRACKED receipts under governance/evidence read 0o600 against the declared
+    0o644, and because git records ONE permission bit and it is the same bit for both, nothing in `git status`, the
+    commit boundary or any staged-bytes rail could see it. The rule already had an implementation and a declared
+    value (config/artifact_ownership.yaml#write_policy.new_file_mode); what it did not have was a name a caller
+    outside this module could use without reaching into an underscore. This is that name. It adds no behaviour.
+    """
+    _inherit_mode(Path(tmp), Path(destination))
+
+
 def temp_beside(destination: Path | str, *, suffix: str = ".tmp") -> Path:
     """A UNIQUE temporary path in the DESTINATION's own directory - the ONE place that name is chosen (C6).
 

@@ -48122,6 +48122,38 @@ The three controls therefore CAN TELL; they are not a green that would be green 
 
 **What this fix does NOT cover, named rather than implied.** A census over `pipeline/`, `scripts/` and `tools/` (0 model calls) finds **145 modules that temp-then-replace, of which only 8 go through write_guard: 137 modules / ~150 sites create a 0600 temp (`mkstemp`/`NamedTemporaryFile`) and rename it into place themselves**. The governed writers are now fixed; those sites can still narrow a mode, and a rail cannot see it because git carries one bit. The instrument that WOULD see it is a census over `git ls-files` comparing disk mode to index mode with a baseline of 0 — filed as **T-460** with this measurement, not fabricated here. Note also what the 932 named: `.gitignore`, `AGENTS.md.bak-20261102`, `DECISION-LOG.md`, `MASTER-TASK-REGISTER.md`, `agent/session_seed.yaml` — a mix WIDER than write_guard's callers, which is why the census is the only instrument that answers the question, and why the repair alone is not the close.
 
+**RESIDUAL INSTANCE, FOUND BY THE FAST TIER (2026-11-17).** This bug's fix landed the rule and DECLARED its value
+(config/artifact_ownership.yaml#write_policy.new_file_mode, '0644') and left a known residual - the file's own census
+line says "137 modules still create a 0600 temp themselves (only 8 of the 145 temp-then-replace modules go through
+write_guard)". Two of those writers turned out to be writing TRACKED evidence, and the fast ladder named them:
+
+    FAIL file modes (BUG-1540): 2 tracked file(s) disagree with the declared mode:
+      - governance/evidence/BUG1465_GATE_RECEIPT_smoke_preflight_plumbing.json  disk 0o600  declared 0o644  NARROWER
+      - governance/evidence/BUG1465_GATE_RECEIPT_smoke_preflight_q.json         disk 0o600  declared 0o644  NARROWER
+
+Both were written hours earlier by `pipeline/source_quality.py#persist`, which mkstemp'd its receipt and replaced it
+into place without asking - the exact BUG-1540 signature, in a module the fix never reached. `git status` showed
+NOTHING, which is this bug's whole thesis: git records one permission bit and it was the same bit both times.
+
+FIXED IN THREE PARTS, each with its own evidence.
+ (1) THE RULE GAINED A PUBLIC NAME. `scripts/lib/write_guard.py#inherit_mode` is the same implementation behind the
+     underscore - a caller outside the module can now reach the rule WITHOUT reaching into a private name, so "how do
+     I set the mode" has one answer and not a copy of it. No behaviour changed.
+ (2) THE WRITER ASKS. `pipeline/source_quality.py` calls it in BOTH of its crash-safe writers (the hold sidecar and
+     the receipt) and the module bootstrap makes `scripts.lib` importable whether the file is RUN or IMPORTED -
+     the same defect `scripts/run_ladder.py` carried until the suite found it (BUG-1574).
+ (3) THE TWO ARTIFACTS ARE REPAIRED at the declared mode, and `check_file_modes` reads 0 faults over 3053 tracked
+     paths (executable 31, regular 3022).
+
+BOTH DIRECTIONS ARE MEASURED, because a mode rule that only widens is as wrong as one that only narrows: a NEW
+artifact takes the declared 0o644, an EXISTING destination keeps its own mode (probed at 0o640 and preserved), so a
+rewrite can never change what an artifact IS. The rule now has a mutation of its own
+(`a_written_artifact_keeps_its_declared_mode`) so the one `os.chmod` cannot be removed quietly.
+
+WHAT IS STILL TRUE AND IS NOT CLAIMED FIXED: the residual population stands - most of those 137 modules still build
+their own temp file, and `check_file_modes` will name the next one that writes a TRACKED artifact. That is the debt
+this record's fix declared, and it is now visible per-file instead of silent per-tree.
+
 ## BUG-1541 (HIGH, FIXED 2026-11-16) — THE INSTRUMENT FINGERPRINT RE-ROLLS ON EVERY PROCESS, SO NO BENCH ROW WAS EVER REPRODUCIBLE AND NO PUBLISHED ifp CAN BE RE-DERIVED
 
 **Found by:** starting T-458 (the per-tier reading) and asking the gate what it currently pools. It answered `n=0` — `older_fixture_id=24, older_instrument=408, other_generation_config=24` — on an instrument that had been certified at 0.9167 with 48 rows days earlier.

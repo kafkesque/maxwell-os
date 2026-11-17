@@ -135,6 +135,18 @@ artifacts:
       Spend is derived as the sum of NEGATIVE deltas between consecutive rows, so a top-up can never be read as
       spend and a spend can never hide inside a top-up. Appended only through scripts/lib/write_guard.append_lines,
       so every row leaves a mutation receipt (BUG-560/D-2685).
+  governance/ladder_scan_journal.jsonl:
+    mutability: append_only
+    writer_of_record: scripts/run_ladder.py
+    unreconciled_reason: >-
+      D-401/T-447 (2026-11-17): a governed artifact with no declared home is a file nobody owns. This is the
+      LEDGER OF SCANS - one COMPACT row per ladder record written (the OPEN row of a scan and its FINISH), each
+      carrying tier, recipe, moment, ladder fingerprint, line count, commit, state and fault COUNT, and never
+      the per-line detail, which stays in the gitignored working receipt in temp/. Its reason for existing is
+      that a verdict whose only home is temp/ can be DELETED, and deleting a recorded red turns a measured
+      fault (rc 1) into an owner-owed silence (rc 2) that several ladder lines tolerate: a verdict bought by
+      `rm` (BUG-1508). No reconciliation entry is asserted here because the count of rows is a function of how
+      often somebody scanned, which no declaration carries - the ledger IS the count.
   governance/delegate_journal.jsonl:
     mutability: append_only
     writer_of_record: scripts/delegate_journal.py

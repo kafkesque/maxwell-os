@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1636 decisions (census stamp 4cfb6bd2c9587bf5, 2026-11-16) · 1415 bugs (367 open / 1046 closed / 2 held; highest OPEN = BUG-1572) · 130 open tasks (MUST 42 / SHOULD 82 / WORTH 6; OWNER-moved 1, pipeline-moved 129; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1637 decisions (census stamp 0cce2df6ec678b17, 2026-11-17) · 1416 bugs (368 open / 1046 closed / 2 held; highest OPEN = BUG-1574) · 129 open tasks (MUST 41 / SHOULD 82 / WORTH 6; OWNER-moved 1, pipeline-moved 128; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1636 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 897 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1636, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1637 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 898 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1637, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 367 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 102 · 🟨 MED 198 · 🟩 LOW 52 · UNLABELLED 0 (BUG-757) of 367 open.
+> Open BUGS by severity (population = the census's 368 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 102 · 🟨 MED 199 · 🟩 LOW 52 · UNLABELLED 0 (BUG-757) of 368 open.
 >
 > **OWNER LANE (1) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -20,7 +20,7 @@
 > |---|---|---|---|
 > | T-417 | 🔴 MUST | RUN LANE-A AS DECLARED WAVES - 237 repo-text bugs, 15 at a time, each wave closed only by a rail run the condu | (1) A wave is 15 rows or fewer, declared before it starts, and every r |
 >
-> **PIPELINE LANE (129) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
+> **PIPELINE LANE (128) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
 >
 > | id | pri | state | task | evidence |
 > |---|---|---|---|---|
@@ -37,7 +37,7 @@
 > | T-375 | 🔴 MUST | 🔴 open | THE CORPUS PASS, SIZED IN BYTES - 1,096 distinct library works are converted by nothing on this host, and the  | MEASURED 2026-11-11 by the FIRST live run of scripts/measure_corpus_identity.py: library 1 |
 > | T-376 | 🔴 MUST | 🔴 open | STOP THE BLEED AT THE WRITER - the write_guard must not copy a pre-state whose bytes git already holds, becaus | MEASURED 2026-11-11, by the rotation's own receipts: `governance/evidence/reclaim_audit_20 |
 >
-> _the face is a VIEW: 12 of 129 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 128 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 >
 > **STANDING RULES — in effect, never close (1):**
 >
@@ -49863,4 +49863,41 @@ makes EVERY diff draw legal (the state the gate spent three acts in) and the con
 **Not claimed:** that a diff draw is as strong as a whole-file one. It is a WEAKER reading and D-3512 says so on the
 artifact; this bug is only that the weaker reading was sometimes taken where the STRONGER one was required, which is
 worse than either.
+
+## BUG-1574 (MED, OPEN 2026-11-17) — AN EMPTY DECLARED-RED SET CANNOT TELL A CLEAN SUITE FROM AN UNRUN ONE, SO `check_tests` HAD BEEN RED FOR DAYS AND ITS OWN CEILING COULD NOT SAY SO
+
+**Found by the first WHOLE-SET scan in days** (T-447/D-3541: 270 declaring lines, 1216.2 s, 15 faults): `check_tests.py
+--check` measured **743 collected, 739 passed, 4 failed, 0 error; declared red = 0**. The declared ceiling is
+`config/test_isolation.yaml#suite_rail.known_red`, EMPTY since 2026-09-26 (D-2666), and its own note says a new
+failure is FATAL - which is correct, and which is exactly why an empty set is the one shape that cannot report its own
+age: a ceiling of zero measures the SUITE, never whether anybody RAN it.
+
+**One of the four was this act's own, and it is fixed the governed way.** Adding `scripts/check_rail_currency.py`
+moved the config-defaults census from 806 modules to 809, and the census receipt is a MEASURED field: re-recorded with
+`check_config_defaults.py --record` (counts.modules 806 -> 809, ceilings unchanged at shadowed_declared 300 /
+undeclared 3), never hand-edited (D-2642).
+
+**The other three PROVABLY predate the act**, which is the part that makes this a bug rather than a chore:
+  * `test_ladder_receipt_spec.py::test_the_whole_set_entry_point_is_derived` expects `health-full`; running the LIVE
+    derivation over the HEAD justfile (`git show HEAD:justfile`) returns `health-fast, health-full`, because
+    `just health-fast` declares `--collect health --tier fast` and the pattern's lookahead excludes only `-` and word
+    characters, not a SPACE. The expectation was stale before this sitting touched anything - and the pair is
+    legitimately two entry points, so the assertion, not the ladder, is what needs to move.
+  * `test_ladder_receipt_spec.py::test_the_record_equals_the_measurement` dies on its OWN fixture:
+    `TypeError: <lambda>() takes 0 positional arguments but 1 was given` - a defect in the test, not in the ladder.
+  * `test_non_fb_commit.py::test_loader_selects_by_the_rows_own_content_type_and_declares_every_exclusion` refuses
+    with `D2590: .../corpus-pass-20261112/growth_edges.jsonl does not exist ... refusing to commit a partial
+    non-principle tier (C16)` - DATA, not code: a run has no growth-edge sidecar.
+
+**The class, and it is the same one this sitting closed one level up.** A control that is not run reports nothing,
+and nothing reads as clean; a CEILING of zero additionally reads as "there is nothing to know". The ladder now says
+which of its rails has been measured (D-3541), and this is the same question asked of the suite: WHICH failures are
+declared, WHEN each declaration was last true, and what would make a stale one visible. Until that exists, an empty
+`known_red` is a claim about a moment with no date on it.
+
+**Remedy, declared and deliberately NOT taken in this act** (it needs its own forensic pass, because one of the three
+is a data artifact whose repair re-runs a pipeline stage): (1) fix the two test-side defects - the assertion's
+expectation and the lambda's signature - since neither is a defect in the code they judge; (2) disposition the
+non-FB data refusal as the data debt it is, with the run named; (3) require, at the SUITE rail, that a declared-red
+entry carry the date its declaration was last TRUE, so an empty set is dated and a stale one is not silent.
 

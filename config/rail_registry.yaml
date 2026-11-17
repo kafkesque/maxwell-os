@@ -55,6 +55,17 @@ ladder_receipt:
   #: answers "when did I last take a wide reading, and what did it find?".
   fast_path: temp/ladder_receipt_fast.json
 
+  #: T-447 (2026-11-17): THE CLAIM GETS A TRACKED HOME, BECAUSE A VERDICT IN `temp/` CAN BE DELETED. MEASURED this
+  #: sitting: `temp/` is gitignored (.gitignore:38) and both records live there, so `rm temp/ladder_receipt*.json`
+  #: moves the ladder from a RECORDED RED (rc 1) to an owner-owed silence (rc 2) - and several ladder lines tolerate
+  #: 2 by declaration, so deletion is a verdict BOUGHT by `rm` (BUG-1508's shape, one artifact over). This journal is
+  #: append-only and TRACKED: one COMPACT row per scan (~500 B), carrying the claim - tier, recipe, moment, ladder
+  #: fingerprint, line count, commit, state, fault COUNT - and never the per-line detail, which stays in the working
+  #: record above. ~500 B rather than 82 KB per scan is what makes tracking it affordable; per-rail freshness is then
+  #: a JOIN against the declared tiers below, because coverage is a property of the TIER and never a list restated
+  #: per row. Read by scripts/check_rail_currency.py.
+  journal: governance/ladder_scan_journal.jsonl
+
   #: D-3315 / BUG-1257 (2026-11-04) - THE SCAN'S OWN BY-PRODUCTS, DECLARED. `attribution()` refuses a record in
   #: which a TRACKED file differed from HEAD when the scan ENDED, and that rule is right: something the scan ran
   #: rewrote the tree it was measuring. But MEASURED 2026-11-04 (twice: 730.2 s and 721.2 s, worst rc=0, 0 faults)
@@ -83,6 +94,15 @@ ladder_receipt:
         must dirty this file. MEASURED 2026-11-04: the green run's only tracked difference was one row added by
         scripts/derive_brief.py during its selftest (stamp 20261104T212027020525Z, pre e3b0c44298fc1c14 ->
         post d8ce9f4b49e272ca).
+    - path: governance/ladder_scan_journal.jsonl
+      why: >-
+        T-447 (2026-11-17): this scan's OWN row, appended by scripts/run_ladder.py after the working record lands, so
+        the tracked evidence and the receipt are written by the same act or neither is. MEASURED before it was
+        declared: write_record is the ladder's ONE write site, so exactly one row is added per record written (one
+        for the OPEN record of a scan, one for its FINISH) and a scan therefore differs from HEAD by AT MOST two
+        rows. The row for a scan is appended AFTER the by-product ledger's post-digest is taken, so the recorded
+        post_sha16 for THIS path is the pre-append digest by construction - the difference is that scan's own row,
+        and the append is suffix-only, so no earlier row can be rewritten (write_guard.append_lines proves it).
 
 #: D-3313 (2026-11-04, owner word: "make fucking sure that computer dont log out when the process is running").
 #: A whole-set scan MEASURED 730.2 s on this host, and a Mac that idle-sleeps mid-scan does not stop the scan - it
@@ -282,6 +302,17 @@ writers:
 #: entry that disagrees with the ladder is class (ii) and fails CLOSED. fatal = `|| exit 1`; tri_state =
 #: `|| [ $? -eq 2 ]` (2 is owner-owed: loud, NOT fatal, BUG-457); report_only = `--report-only`.
 guards:
+  #: T-447 (2026-11-17): every declared rail's TIER and the AGE of the last scan that covered it,
+  #: refused past the declared budget. `fatal` in both faces, for F13's own reason: a ladder that
+  #: cannot say which of its rails has been measured reads its SILENCE as assent - BUG-1566's gate
+  #: sat red for 23 hours and the isor drift of BUG-1393/1394 stayed live for 26, and neither showed
+  #: up anywhere because not running a rail produces no evidence at all.
+  #: The LIVE face is `tri_state` and not `fatal` for the reason the ladder's own hand wrote into the line:
+  #: rc=2 says NO SCAN COVERS THIS LADDER and that is OWED, not a fault - a governed edit to the justfile
+  #: moves the fingerprint, and painting the tree red for that would have this line muted within a week.
+  #: THE SELFTEST stays `fatal`: there, a known answer that does not fire is a defect in the reader itself.
+  scripts/check_rail_currency.py --selftest: fatal
+  scripts/check_rail_currency.py: tri_state
   scripts/check_measurement_baselines.py --selftest: fatal
   scripts/check_measurement_baselines.py: fatal
   #: T-460/BUG-1540 (2026-11-16): the DISK MODE of every tracked path, judged against the mode the index records.
@@ -923,6 +954,10 @@ families:
     - scripts/lib/operator_env.py
   #: F13 THE RAIL SYSTEM ITSELF - the suite, the lint gate, the write guard, the shared fixtures, the ladder.
   F13:
+    #: T-447 (2026-11-17): the CURRENCY reader belongs to F13 because its subject is the ladder's own
+    #: coverage - which of its rails has been measured, and how long ago - exactly the family sentence
+    #: ("the rail SUITE: the ladder's shape"). It is not F1: it says nothing about a commit.
+    - scripts/check_rail_currency.py
     - scripts/check_rail_families.py
     - scripts/check_tests.py
     - scripts/lib/fixture.py

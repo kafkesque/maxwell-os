@@ -1,6 +1,6 @@
 schema_version: '1'
 authority: D-2981
-updated: '2026-11-16'
+updated: '2026-11-17'
 tasks:
 - id: T-1
   priority: MUST
@@ -6339,7 +6339,7 @@ tasks:
 - id: T-447
   priority: MUST
   mover: pipeline
-  state: open
+  state: done
   source: BUG-1510 (the whole-set reading costs 1,298.6 s and nothing schedules it) + BUG-1508 (a receipt in temp/ is removable with rm) + D-3521 (a refusal must ship with the route that satisfies it)
   title: TIER THE LADDER AND SCHEDULE THE WHOLE-SET READING, SO THE HONEST VERDICT IS CHEAP ENOUGH TO TAKE EVERY SESSION AND ITS RECEIPT LIVES WHERE A DIFF CAN REVIEW IT
   why: 'Every session runs `just health`, which executes 13 of the ladder''s 250 command lines and stops at the first red. The remedy the ladder itself declares (run_ladder --full health-full) is a 1,298.6
@@ -6353,6 +6353,10 @@ tasks:
     wall-clock budget; and the whole-set receipt is a TRACKED file, so deleting temp/ cannot buy a verdict. This instrument is declared and MISSING: no script reads a tier or a per-rail age today, which
     is why this row is declared instrument_missing rather than given a command it does not have.'
   no_command_reason: instrument_missing
+  closed: '2026-11-17'
+  closure_evidence: 'scripts/check_rail_currency.py (13 controls) states per rail its tier and the age of the last scan that COVERED it; config/rail_registry.yaml#ladder_receipt.journal is a TRACKED append-only
+    projection (~500 B/scan) so rm of temp/ cannot buy a verdict; MEASURED 2026-11-17: the first whole-set scan in days ran 270 declaring lines in 1216.2 s and its row now makes the reading 168 rails current
+    (2 always / 30 deep / 136 fast) inside the 72 h budget'
 - id: T-448
   priority: MUST
   mover: pipeline

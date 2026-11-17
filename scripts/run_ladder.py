@@ -316,7 +316,7 @@ def tier_doc(doc: dict) -> tuple[dict[str, float], dict[str, str]]:
     deep: dict[str, float] = {}
     always: dict[str, str] = {}
     fast_budget({"tiers": block})
-    for kind, into in (("deep", deep), ("always", always)):
+    for kind, _into in (("deep", deep), ("always", always)):
         rows = block.get(kind)
         if not isinstance(rows, list) or not rows:
             raise SystemExit("FAIL-CLOSED (C16): config/rail_registry.yaml#tiers." + kind + " is missing or empty "
@@ -947,6 +947,82 @@ def write_record(payload: dict, tier: str = "all") -> pathlib.Path:
         raise SystemExit("FAIL-CLOSED (C16): the ladder's receipt could not be written to " + str(path) + " ("
                          + str(err) + ") - a whole-set verdict nobody records is a verdict reasoned about from "
                          "memory, which is how BUG-759 went unnoticed (D-2983)") from err
+    #: T-447 (2026-11-17): THE TRACKED MIRROR, appended by the SAME act that lands the receipt or by neither. The
+    #: working record above lives in a gitignored temp/ path, so `rm temp/ladder_receipt*.json` could turn a
+    #: RECORDED RED into an owner-owed UNKNOWN that several ladder lines tolerate - a verdict bought by `rm`
+    #: (BUG-1508). One compact row keeps the CLAIM in a tracked, append-only ledger; the verbose per-line detail
+    #: stays here, where it belongs. Appended AFTER the read-back, because a row describing a receipt that never
+    #: landed would be evidence for an act that did not happen.
+    append_journal(payload)
+    return path
+
+
+def journal_path() -> pathlib.Path:
+    """The TRACKED, append-only home of every scan record, READ from its declared cell and never defaulted.
+
+    NO DEFAULT (C16/D-2644): a scan that quietly skipped the journal would leave the tree with no evidence it can
+    keep, and the whole point of the cell is that its absence is REFUSED instead of absorbed.
+    """
+    block = receipt_declaration()
+    value = block.get("journal")
+    if value in (None, ""):
+        raise SystemExit("FAIL-CLOSED (C16): config/rail_registry.yaml#ladder_receipt declares no journal - the "
+                         "scan's evidence would live only in a gitignored temp/ file, where DELETING a red record "
+                         "converts a measured fault into an owner-owed silence (BUG-1508/T-447)")
+    return REPO / str(value)
+
+
+def journal_row(payload: dict) -> dict:
+    """PURE: the COMPACT, tracked projection of one scan record (T-447). Never the whole receipt, and why.
+
+    `line_seconds` carries every declaring line's full text, so a receipt is ~82 KB; appending THAT per scan would
+    grow a tracked file by about a megabyte a week for detail the receipt already holds while it exists. What has
+    to SURVIVE DELETION is the claim: which tier, which recipe, which moment, which ladder (fingerprint and line
+    count), which commit, how it ended, and HOW MANY faults. Per-rail freshness is then a JOIN against the
+    DECLARED tiers - a full scan covers every declared line by construction and a fast scan covers all but the
+    declared deep set - so coverage is a property of the TIER and never a list restated on every row.
+    """
+    faults = [f for f in (payload.get("faults") or []) if isinstance(f, dict)]
+    return {
+        "schema_version": str(payload.get("schema_version") or ""),
+        "rail": str(payload.get("rail") or SELF),
+        "recipe": str(payload.get("recipe") or ""),
+        "tier": str(payload.get("tier") or "all"),
+        "state": str(payload.get("state") or ""),
+        "started_at": payload.get("started_at"),
+        "measured_at": payload.get("measured_at"),
+        "head_at_start": str(payload.get("head_at_start") or ""),
+        "head_at_end": str(payload.get("head_at_end") or ""),
+        "line_count": int(payload.get("line_count") or 0),
+        "line_set_fingerprint": str(payload.get("line_set_fingerprint") or ""),
+        "skipped_deep": len(payload.get("skipped_deep") or []),
+        "elapsed_seconds": payload.get("elapsed_seconds"),
+        "worst_rc": payload.get("worst_rc"),
+        "fault_count": len(faults),
+    }
+
+
+def append_journal(payload: dict) -> pathlib.Path:
+    """APPEND this scan's row to the tracked journal, suffix-only, through the declared emitter (C6/D-2685).
+
+    A journal that cannot be written is FATAL and not a warning: the receipt has already landed, so the pair of
+    writes is incomplete and the only evidence left would be the one that can be deleted.
+    """
+    from lib import (
+        write_guard,  # noqa: PLC0415 - the emitter is imported where it is used, as the plans are
+    )
+
+    path = journal_path()
+    row = json.dumps(journal_row(payload), sort_keys=True)
+    try:
+        write_guard.append_lines(path, [row], writer="scripts/" + SELF)
+    except SystemExit:
+        raise
+    except OSError as err:
+        raise SystemExit("FAIL-CLOSED (C16): the scan record could not be appended to "
+                         + str(path.relative_to(REPO)) + " (" + str(err) + ") - the tracked evidence and the "
+                         "receipt are written by one act or the verdict rests on the file that can be deleted "
+                         "(T-447/BUG-1508)") from err
     return path
 
 

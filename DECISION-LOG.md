@@ -13,11 +13,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1636 decisions (census stamp 4cfb6bd2c9587bf5, 2026-11-16) · 1415 bugs (367 open / 1046 closed / 2 held; highest OPEN = BUG-1572) · 130 open tasks (MUST 42 / SHOULD 82 / WORTH 6; OWNER-moved 1, pipeline-moved 129; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1637 decisions (census stamp 0cce2df6ec678b17, 2026-11-17) · 1416 bugs (368 open / 1046 closed / 2 held; highest OPEN = BUG-1574) · 129 open tasks (MUST 41 / SHOULD 82 / WORTH 6; OWNER-moved 1, pipeline-moved 128; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1636 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 897 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1636, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1637 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 898 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1637, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 367 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 102 · 🟨 MED 198 · 🟩 LOW 52 · UNLABELLED 0 (BUG-757) of 367 open.
+> Open BUGS by severity (population = the census's 368 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 102 · 🟨 MED 199 · 🟩 LOW 52 · UNLABELLED 0 (BUG-757) of 368 open.
 >
 > **OWNER LANE (1) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -25,7 +25,7 @@
 > |---|---|---|---|
 > | T-417 | 🔴 MUST | RUN LANE-A AS DECLARED WAVES - 237 repo-text bugs, 15 at a time, each wave closed only by a rail run the condu | (1) A wave is 15 rows or fewer, declared before it starts, and every r |
 >
-> **PIPELINE LANE (129) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
+> **PIPELINE LANE (128) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
 >
 > | id | pri | state | task | evidence |
 > |---|---|---|---|---|
@@ -42,7 +42,7 @@
 > | T-375 | 🔴 MUST | 🔴 open | THE CORPUS PASS, SIZED IN BYTES - 1,096 distinct library works are converted by nothing on this host, and the  | MEASURED 2026-11-11 by the FIRST live run of scripts/measure_corpus_identity.py: library 1 |
 > | T-376 | 🔴 MUST | 🔴 open | STOP THE BLEED AT THE WRITER - the write_guard must not copy a pre-state whose bytes git already holds, becaus | MEASURED 2026-11-11, by the rotation's own receipts: `governance/evidence/reclaim_audit_20 |
 >
-> _the face is a VIEW: 12 of 129 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 128 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 >
 > **STANDING RULES — in effect, never close (1):**
 >
@@ -15595,3 +15595,44 @@ VERIFIED by re-planning every writer after the first one commits, because a plan
 couple converged and a plan that still moves is the cascade, measured before anyone pays for it. Second: a green gate
 must be read against its DECLARED ceiling - a limb reporting 8 against a ceiling of 8 is converged, and a reader who
 wants 0 will be tempted to tighten a number instead of fixing a row, which is the same defect one level down.
+D-3541 (2026-11-17) — A rail that has not run has said nothing: per-rail currency, and the three clauses that make
+the reading honest instead of decorative.
+
+The ladder declares 268 lines on `just health` and the commit boundary runs nine of them. The other 259 are measured
+when somebody chooses to measure them, and the failure mode of choosing not to is not a red light: it is no light at
+all. Two instances within one day make the point better than any argument. BUG-1566's mutation gate was red for 23
+hours and nobody knew, because a gate that is not run looks exactly like a gate that passes. The isor drift of
+BUG-1393/1394 was live in the fast tier for at least 26 hours and was found by reading a file, not by a rail. In both
+cases the tree was not wrong; it was silent, and silence had been read as assent.
+
+`run_ladder --receipt-check` already answers a question one level up, and answers it well: is the whole set current,
+and does the record name the ladder and the commit it measured? What it cannot say is WHICH rail is old, because a
+whole-set verdict is a single claim about 268 subjects. So the new reader states, per rail, its tier and the age of
+the last scan that COVERED it, and refuses past the declared budget. Three clauses, each a choice:
+
+COVERAGE BEFORE AGE, AND COVERAGE IS A PROPERTY OF THE TIER. A deep rail is covered only by a whole-set scan, because
+a fast scan skips it by declaration; an always rail by any scan; every other rail by any scan. This is the clause
+that makes the instrument load-bearing, and it invents nothing: no second budget, no per-rail freshness list, no
+duplicated tier declaration. The tiers were already the ONE home of "which rails matter", and the reader joins
+against them.
+
+THE CLAIM MUST OUTLIVE THE FILE THAT CAN BE DELETED. The scan's record lives in a gitignored temp/ path. Delete it and
+the ladder falls from a recorded red (rc 1) to an owner-owed silence (rc 2) - and several ladder lines tolerate rc 2
+by declaration, so deletion is a verdict bought with `rm`. That is BUG-1508's shape one artifact over. The fix is not
+to make the receipt bigger and track it: 82 KB per scan, changing every scan, is bloat with a moral. The fix is to
+track the CLAIM and leave the detail where it can be thrown away - tier, recipe, moment, ladder fingerprint, line
+count, commit, state, fault count: about 500 bytes per scan, append-only, written by the same act that lands the
+receipt or by neither. Per-rail freshness then falls out of a join rather than out of a list restated on every row.
+
+A LADDER THAT MOVED IS OWED, NEVER FAULTED. This clause was learned by getting it wrong first. Coverage is keyed to
+the line set, so a governed edit to the justfile invalidates the previous scan's coverage - correctly, because a
+ladder that changed has not been measured. But reporting that as FATAL would paint the tree red after every
+legitimate edit, and a red line that is always red is muted within a week; reporting it as GREEN would be the exact
+defect this record exists to end. It is neither: it is the ladder's own third answer, UNKNOWN, loud and owner-owed,
+with the cost named (run the whole set, ~20 minutes) and no rail blamed. FATAL is reserved for what a rail can act
+on: the ladder is known and its evidence aged out.
+
+What this record deliberately does not claim: that the tree is now measured. The first whole-set reading of this
+ladder was taken in the same sitting and it found reds that had been invisible - which is the instrument working, not
+failing. A currency reader does not make the rails green; it makes their silence legible, so the next act can be
+chosen against a real state instead of a remembered one.

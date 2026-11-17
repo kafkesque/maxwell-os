@@ -18,6 +18,7 @@ may_touch:
 - governance/S2_LANE23_PREFLIGHT_20261114.md
 - governance/evidence/BLOAT_20260929_MANIFEST.json
 - governance/isor_rederivation_receipt.jsonl
+- governance/ladder_scan_journal.jsonl
 - governance/score_axis_rederivation_receipt.jsonl
 - governance/LIBRARY_MOVE_PLAN_*.json
 - pipeline/pipeline_paths.py
@@ -3078,5 +3079,38 @@ widening_log:
       the ladder's 70 labelled controls, split out for the same reason and by the same layering - controls import
       the harness at module scope, the harness imports the controls inside `selftest()`, so the order stays
       one-way. Their labels are matched by config/rail_mutations.yaml, so they moved as BYTES, never retyped.
+  may_touch_untouched: false
+  will_not_touch_untouched: true
+- date: '2026-11-17'
+  actor: assistant
+  owner_ack: 'the owner''s standing instruction for this sitting - "continue with the next critical step starting
+    with the highest leverage step ... make sure you start with highest leverage (cost,time, and accuracy
+    efficiency)" plus the standing rule that a serious implementation gets a forensic audit for cascades. This grant
+    widens FORM by ONE ledger path: scripts/*.py and config/*.yaml already cover the reader and its declarations, so
+    nothing outside governance/ becomes reachable by it.'
+  addendum: 'T-447 EXECUTED (D-3541) - the ladder could not say which of its own rails had been measured, and a rail
+    that does not run produces NO evidence at all, so the tree''s silence was read as assent: BUG-1566''s mutation
+    gate sat red for 23 hours and the isor drift of BUG-1393/1394 was live in the fast tier for 26, and neither
+    appeared anywhere. Three pieces, each measured before it was trusted: (1) scripts/check_rail_currency.py states,
+    PER RAIL, its tier and the age of the last scan that COVERED it - coverage before age, and coverage is a property
+    of the DECLARED tier (deep only by a whole-set scan, always and fast by any), so no second budget and no per-rail
+    list is invented (13 controls, four of them the negative direction); (2) every scan record now also appends ONE
+    COMPACT row (~500 B) to a TRACKED append-only journal, because the receipt lives in a gitignored temp/ path where
+    `rm` converts a recorded red (rc 1) into an owner-owed silence (rc 2) that several ladder lines tolerate - a
+    verdict bought by `rm` (BUG-1508''s shape, one artifact over); (3) a ladder that MOVED is OWED and not faulted:
+    a governed edit to the justfile moves the fingerprint, and painting the tree red for that would have the line
+    muted within a week, so FATAL is reserved for a KNOWN ladder whose evidence aged out. The act''s own audit found
+    the shape it was looking for in the first minute: the registry rail caught the guards/ladder disagreement on this
+    very line (declared fatal, run as tri_state), and BUG-1566''s machinery caught the missing fixture input by
+    naming the runner and its dying line instead of blaming a mutation.'
+  additions:
+  - pattern: governance/ladder_scan_journal.jsonl
+    why: >-
+      the TRACKED home of the claim each scan makes, one compact row per record written (the OPEN row of a scan and
+      its FINISH). NAMED rather than left to a glob because the point of the path is that it is the ONE artifact the
+      ladder may append to and that no `rm` of temp/ can silence: a scan journal that could be reached by a pattern
+      would be a hole with a name. It carries tier, recipe, moment, ladder fingerprint, line count, commit, state and
+      fault COUNT - never the per-line detail, which stays in the gitignored working receipt (82 KB) that this row
+      exists to outlive.
   may_touch_untouched: false
   will_not_touch_untouched: true

@@ -41583,3 +41583,36 @@ decisions:
   - D-3436
   - D-3437
   - D-3440
+- id: D-3541
+  date: '2026-11-17'
+  state: ACTIVE
+  category: A RAIL THAT HAS NOT RUN HAS SAID NOTHING - COVERAGE IS A PROPERTY OF THE TIER, THE CLAIM MUST OUTLIVE THE FILE THAT CAN BE DELETED, AND A LADDER THAT MOVED IS OWED RATHER THAN FAULTED
+  title: 'Per-rail currency: coverage before age, a tracked claim at ~500 B per scan, and UNKNOWN as the third answer where the ladder itself moved'
+  decision: 'MEASURED 2026-11-17: the ladder declares 268 lines on `just health` (391 across the recipes) and the commit boundary runs 9 of them. Everything else is measured only when somebody chooses to
+    run it, and a rail that does not run produces NO evidence - not a red, not a green, nothing - so the tree''s silence has been read as assent. Two instances in one day: BUG-1566''s mutation gate sat
+    red for 23 hours, and the isor drift of BUG-1393/BUG-1394 was live in the fast tier for at least 26. BUG-1510''s whole-set reading cost 1,298.6 s and nothing scheduled it. `run_ladder --receipt-check`
+    answers that question one level UP - is the whole set current - in a tri-state; it cannot say WHICH rail is old, because a whole-set verdict is one claim about 268 subjects. So: `scripts/check_rail_currency.py`
+    states, PER RAIL, its tier and the age of the last scan that covered it, and refuses past the declared budget. THREE CLAUSES, and each is a choice rather than an implementation detail. (1) COVERAGE
+    BEFORE AGE, and coverage is a property of the TIER: a deep rail is covered only by a whole-set scan, an always rail by any scan, every other rail by any scan - so no second budget and no per-rail list
+    is invented, and the declared tiers stay the ONE home of "which rails matter". (2) THE CLAIM MUST OUTLIVE ITS WORKING COPY: the receipt lives in a gitignored temp/ path, where `rm temp/ladder_receipt*.json`
+    converts a RECORDED RED (rc 1) into an owner-owed silence (rc 2) that several ladder lines tolerate by declaration - a verdict bought by `rm` (BUG-1508''s shape, one artifact over) - so every record
+    written also appends one COMPACT row to a TRACKED, append-only journal (~500 B, never the 82 KB per-line detail), and per-rail freshness is a JOIN against the tiers rather than a list restated per row.
+    (3) A LADDER THAT MOVED IS OWED, NEVER FAULTED: a governed edit to the justfile changes the line set, so the previous scan''s coverage belongs to a ladder that no longer exists and every rail reads
+    UNMEASURED through no rail''s fault; reporting that as FATAL would paint the tree red after every legitimate edit until the line was muted within a week, and reporting it GREEN would be the defect this
+    record ends. It is the ladder''s own third answer: UNKNOWN, loud, owner-owed, rc=2. FATAL is reserved for the case a rail can act on - the ladder is known and its evidence aged out.'
+  bugs:
+  - BUG-1508
+  - BUG-1510
+  files:
+  - scripts/check_rail_currency.py
+  - scripts/run_ladder.py
+  - config/rail_registry.yaml
+  - config/artifact_ownership.yaml
+  - governance/ladder_scan_journal.jsonl
+  related:
+  - D-2983
+  - D-3315
+  - D-3521
+  - D-2676
+  - D-3538
+  does_not_supersede: []

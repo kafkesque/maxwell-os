@@ -2,8 +2,8 @@
   "schema_version": "1.2",
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
-  "total_ids": 1415,
-  "open_n": 367,
+  "total_ids": 1416,
+  "open_n": 368,
   "closed_n": 1046,
   "held_n": 2,
   "c15_threshold": 5,
@@ -3859,6 +3859,20 @@
       "title": "(MED, OPEN-RE-SCOPED 2026-11-17) \u2014 THE CAP IS ON THE SPAN AND NEVER ON THE RECORD: A REFUSAL THAT DID NOT NAME ITS REMEDY READ AS A DEAD",
       "events": 1,
       "artifacts": []
+    },
+    {
+      "id": "BUG-1574",
+      "title": "(MED, OPEN 2026-11-17) \u2014 AN EMPTY DECLARED-RED SET CANNOT TELL A CLEAN SUITE FROM AN UNRUN ONE, SO `check_tests` HAD BEEN RED FOR DAYS AND",
+      "events": 1,
+      "artifacts": [
+        "check_config_defaults.py",
+        "check_tests.py",
+        "config/test_isolation.yaml",
+        "corpus-pass-20261112/growth_edges.jsonl",
+        "scripts/check_rail_currency.py",
+        "test_ladder_receipt_spec.py",
+        "test_non_fb_commit.py"
+      ]
     }
   ],
   "closed": [

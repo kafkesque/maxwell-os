@@ -194,9 +194,19 @@ def test_the_record_equals_the_measurement(tmp_path, monkeypatch):
     assert payload["started_at"] == _opening()["started_at"], "the opening is its OWN field, not the write time"
     assert payload["schema_version"] == rail.RECEIPT_SCHEMA and payload["rail"] == "run_ladder.py"
     target = tmp_path / "receipt.json"
-    monkeypatch.setattr(rail, "receipt_path", lambda: target)
+    #: The journal must live INSIDE the audited tree: write_guard REFUSES a journaled write outside it (a receipt
+    #: would then attribute bytes this repository does not own). temp/ is the declared scratch home, gitignored.
+    journal = rail.REPO / "temp" / "journal_owned_by_the_ladder_spec.jsonl"
+    journal.parent.mkdir(parents=True, exist_ok=True)
+    journal.write_text("", encoding="utf-8")   # append_lines reads the PRE-IMAGE: a ledger must already exist
+    monkeypatch.setattr(rail, "receipt_path", lambda *_: target)
+    monkeypatch.setattr(rail, "journal_path", lambda: journal)
     written = rail.record_scan("health", lines, rail.EXIT_CLEAN, [], 0.5, opening=_opening(), environ={})
     assert written == target and target.is_file(), "a green scan is recorded too: the record is not a failure log"
+    assert journal.is_file() and len(journal.read_text(encoding="utf-8").strip().splitlines()) == 1, (
+        "T-447: the SAME act appends ONE compact row to the TRACKED journal - the claim must outlive the "
+        "gitignored receipt that `rm temp/*` can delete (BUG-1508). A green scan records there too")
+    journal.unlink()
     back, absent = rail.recorded_scan()
     assert absent == "" and back["line_set_fingerprint"] == rail.line_set_fingerprint("health", lines)
     assert back["state"] == "finished", "a record that cannot say it FINISHED is not a verdict (BUG-1010)"

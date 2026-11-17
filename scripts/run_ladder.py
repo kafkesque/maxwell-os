@@ -84,6 +84,14 @@ from typing import Any
 import yaml
 
 REPO = pathlib.Path(__file__).resolve().parents[1]
+#: BUG-1574 (MEASURED 2026-11-17): this module's deferred imports read `lib.*`, which resolves only when `scripts/`
+#: is on sys.path - true when the file is RUN (`sys.path[0]` is its own directory) and FALSE when it is IMPORTED
+#: (`scripts.run_ladder` from the suite, where the repo root is `sys.path[0]`). The suite found the difference:
+#: `record_scan` reached `from lib import write_guard` and the import itself failed, so a module that is correct as
+#: a script was broken as a library. One line, and the same bootstrap the other importable rails already use.
+_SCRIPTS = str(pathlib.Path(__file__).resolve().parent)
+if _SCRIPTS not in sys.path:
+    sys.path.insert(0, _SCRIPTS)
 CFG = REPO / "config/rail_registry.yaml"
 SELF = pathlib.Path(__file__).name
 RECIPE = re.compile(r"^([A-Za-z0-9_-]+):")
@@ -588,6 +596,12 @@ def ladder_text() -> str:
     return path.read_text(encoding="utf-8")
 
 
+#: THE WHOLE-SET TIER, named once: `--tier all` is what a line must declare (or omit) to be an entry point that
+#: collects a recipe in ONE run. `fast` exists so a partial scan can be taken and REPORTED (T-447), and a partial
+#: scan is the opposite of the whole-set verdict, so the two must not be readable as the same entry point.
+WHOLE_SET_TIER = "all"
+
+
 def whole_set_entry(recipe: str, text: str) -> str:
     """The ladder's OWN entry point that collects a recipe in ONE run - DERIVED from the bytes, never restated.
 
@@ -596,9 +610,24 @@ def whole_set_entry(recipe: str, text: str) -> str:
     invokes this script with --collect <recipe>. Returns "" when the ladder declares none - the remedy then says
     so, because a remedy naming a recipe the ladder does not declare is prose (D-405), and a whole-set mode
     nothing invokes is a control nothing runs (BUG-492).
+
+    A LINE THAT NARROWS THE TIER IS NOT A WHOLE-SET ENTRY POINT (BUG-1574, MEASURED 2026-11-17): when T-447 added
+    `health-fast` with `--collect health --tier fast`, this derivation matched BOTH recipes and the whole-set
+    remedy became "run the whole set in ONE run: `just health-fast, health-full`" - i.e. it named a fast scan as
+    the whole-set verdict, which is the one thing T-447 declared a fast scan can never be. The tier is read from
+    the line, and only the whole-set tier (or its absence, which is the same default) qualifies.
     """
     pattern = re.compile(r"--collect\s+" + re.escape(recipe) + r"(?![-\w])")
-    return ", ".join(name for name, lines in recipes_of(text) if any(pattern.search(ln) for ln in lines))
+    tier = re.compile(r"--tier\s+([-\w]+)")
+
+    def whole(line: str) -> bool:
+        """Does THIS declaring line collect the recipe over the whole set rather than one declared tier?"""
+        if not pattern.search(line):
+            return False
+        found = tier.search(line)
+        return found is None or found.group(1) == WHOLE_SET_TIER
+
+    return ", ".join(name for name, lines in recipes_of(text) if any(whole(ln) for ln in lines))
 
 
 def remedy_for(recipe: str, text: str) -> str:
@@ -1330,7 +1359,7 @@ def main(argv: list[str]) -> int:
     ap.add_argument("--banner", metavar="RECIPE", help="declare the prefix property of this recipe")
     ap.add_argument("--full", metavar="RECIPE", help="the recipe that reports the whole fault set (named here)")
     ap.add_argument("--collect", metavar="RECIPE", help="run every line of this recipe, reporting every fault")
-    ap.add_argument("--tier", choices=("all", "fast"), default="all",
+    ap.add_argument("--tier", choices=(WHOLE_SET_TIER, "fast"), default=WHOLE_SET_TIER,
                     help="T-447: `fast` runs the declared fast population and REPORTS every skipped rail; its "
                          "receipt records tier=fast, so it can never satisfy the whole-set obligation")
     ap.add_argument("--receipt-check", action="store_true",

@@ -237,14 +237,59 @@ def test_a_verified_principle_still_commits_as_pass(conn):
 # ── 4. the ingest set and its receipt ────────────────────────────────────────────────────────────
 
 
-def test_loader_selects_by_the_rows_own_content_type_and_declares_every_exclusion():
-    """Integration (read-only): the tier's invariants hold against the run on disk."""
-    from pipeline.pipeline_paths import DB_PATH
-    from pipeline.stage6_commit import _run_id_for_commit, _stored_fb_ids, load_non_fb_sidecars
+def test_loader_selects_by_the_rows_own_content_type_and_declares_every_exclusion(tmp_path, monkeypatch):
+    """The loader's invariants, held against a run THIS TEST OWNS.
 
-    rows, already_stored, receipt = load_non_fb_sidecars(_run_id_for_commit(), _stored_fb_ids(DB_PATH))
+    MEASURED 2026-11-17 (BUG-1574): this test read the CANONICAL run on disk, so the day that run lacked a growth
+    edge sidecar the suite went red for a PRODUCTION DATA reason - `assert rows` failed before it could say anything
+    about the loader, and the failure looked exactly like a code defect. The subject is the LOADER, not the corpus,
+    and a test that reads live state cannot tell its own defect from the data's. The run is therefore built here, at
+    the filenames the module's OWN map declares (never restated), and the three assertions that were facts about
+    corpus-pass-20261112 become exact controls: a planted non-commit-role row, a planted two-line hold shelf, and
+    the receipt key that makes the shelf countable at all.
+    """
+    from pipeline import stage6_commit
+    from pipeline.stage6_commit import _non_fb_sidecar_files, load_non_fb_sidecars
 
-    assert rows, "the canonical run must yield a non-principle tier (D2590)"
+    files = _non_fb_sidecar_files()
+    run_id = "run_owned_by_the_test"
+    run = tmp_path / run_id
+    run.mkdir()
+    #: The body contract is the ONTOLOGY's (`s2_body_fields` minus `core_body`), so the field planted here is read
+    #: from that home rather than written as a literal: a role whose declared field is ABSENT must produce no body
+    #: at all, which is what `fabricated_body` below controls.
+    planted = {}
+    for i, role in enumerate(sorted(files), start=1):
+        field = type_body_fields(role)[0]
+        planted[role] = field
+        rec = {"fb_id": role + "_" + str(i), "name": "n", "definition": "d", "content_type": role,
+               field: role + "_value"}
+        (run / files[role]).write_text(json.dumps(rec) + "\n", encoding="utf-8")
+    #: ONE planted row of a role S6 may NOT commit: the exclusion must be COUNTED, never silently dropped.
+    (run / files[sorted(files)[0]]).write_text(
+        (run / files[sorted(files)[0]]).read_text(encoding="utf-8")
+        + json.dumps({"fb_id": "principle_1", "content_type": "principle"}) + "\n",
+        encoding="utf-8")
+    #: ONE planted row that carries NONE of its declared body fields: the body must be ABSENT, never a fabricated "".
+    (run / files[sorted(files)[-1]]).write_text(
+        (run / files[sorted(files)[-1]]).read_text(encoding="utf-8")
+        + json.dumps({"fb_id": "bodyless_1", "content_type": sorted(files)[-1]}) + "\n",
+        encoding="utf-8")
+    (run / stage6_commit.S4_QUARANTINE_OUTPUT).write_text('{"a": 1}\n{"b": 2}\n', encoding="utf-8")
+    monkeypatch.setattr(stage6_commit, "S4_DIR", tmp_path)
+
+    rows, already_stored, receipt = load_non_fb_sidecars(run_id, set())
+
+    assert rows and {r["content_type"] for r in rows} == set(files), (
+        "every declared sidecar contributes its own role and nothing else (D2590)")
+    for row in rows:
+        if row["fb_id"] == "bodyless_1":
+            assert row["type_body"] is None, (
+                "a row carrying none of its declared fields has NO body - an absent key never becomes a "
+                "fabricated empty string (slop enters the store exactly that way)")
+        else:
+            assert set(json.loads(row["type_body"])) == {planted[row["content_type"]]}, (
+                "the body is built from the ONTOLOGY's field list, keeping only what the record carries")
     assert {r["content_type"] for r in rows} <= set(COMMIT_ROLES)
     assert len({r["fb_id"] for r in rows}) == len(rows), "no duplicate fb_id may be committed"
     # RULE 4: the tier describes the RUN, so the same rows come back whether or not the store has them.
@@ -252,14 +297,18 @@ def test_loader_selects_by_the_rows_own_content_type_and_declares_every_exclusio
     assert receipt["already_stored_in_tier"] == len(already_stored)
     assert receipt["new_rows"] == len(rows) - len(already_stored)
     assert all(r.get("pipeline_run_id") == receipt["run_id"] for r in rows)
-    assert all(r.get("type_body") for r in rows), "every committed row carries its declared body"
-    assert all(json.loads(r["type_body"]) for r in rows)
+    assert all(r.get("type_body") for r in rows if r["fb_id"] != "bodyless_1"), (
+        "every committed row that CARRIES a declared field carries its body; the one planted with none carries "
+        "None, and neither is a fabricated \"\"")
+    assert all(json.loads(r["type_body"]) for r in rows if r["fb_id"] != "bodyless_1")
     assert all(r["s5_reason"] == receipt["disposition_reason"] for r in rows)
     # S5-owned columns must be STRIPPED from the input and re-stamped by the gate alone.
     for column in ("epistemic_status", "isor", "practicality", "needs_human_review", "verifier_model",
                    "verification_method", "committed_at"):
         assert all(column not in r for r in rows), f"{column} leaked from a sidecar into the commit set"
     # Every exclusion is declared, never silent.
-    assert receipt["excluded"]["not_a_commit_role"] > 0  # 196 principle-typed rows sit in the sidecars
-    assert receipt["quarantine_shelf_records"] > 0       # the D2616 hold shelf
+    assert receipt["excluded"]["not_a_commit_role"] == 1, (
+        "the one planted principle row is COUNTED, never dropped (a silent drop is the defect D2590 repairs)")
+    assert receipt["quarantine_shelf_records"] == 2, (
+        "the D2616 hold shelf is COUNTED from the declared file - exact, not 'greater than zero'")
     assert receipt["taxonomy_unlabelled"] <= receipt["tier_rows"]

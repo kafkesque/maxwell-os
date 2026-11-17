@@ -3869,9 +3869,13 @@
         "check_tests.py",
         "config/test_isolation.yaml",
         "corpus-pass-20261112/growth_edges.jsonl",
+        "governance/ladder_scan_journal.jsonl",
+        "run_ladder.py",
         "scripts/check_rail_currency.py",
+        "scripts/check_tests.py",
         "test_ladder_receipt_spec.py",
-        "test_non_fb_commit.py"
+        "test_non_fb_commit.py",
+        "tests/test_ladder_receipt_spec.py"
       ]
     }
   ],

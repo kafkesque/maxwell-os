@@ -49901,6 +49901,46 @@ expectation and the lambda's signature - since neither is a defect in the code t
 non-FB data refusal as the data debt it is, with the run named; (3) require, at the SUITE rail, that a declared-red
 entry carry the date its declaration was last TRUE, so an empty set is dated and a stale one is not silent.
 
+**PART (3) STILL OWED - WHAT CLOSED AND WHAT DID NOT (2026-11-17).** Parts (1) and (2) are DONE and MEASURED:
+`python3 -m pytest tests -q` reads **743 passed, 0 failed in 234 s** and `scripts/check_tests.py` reads
+`743 collected (floor 261), 743 passed, 0 declared red, 0 new, 0 skipped`, rc=0 - the suite is GREEN again on its own
+declared shape. The three failures were THREE DIFFERENT KINDS, which is why they lasted:
+
+ (1) A CODE DEFECT THE TEST CORRECTLY CAUGHT. `tests/test_ladder_receipt_spec.py::test_the_whole_set_entry_point_is_derived`
+     asserted that the derived whole-set entry point is `health-full` and read `health-fast, health-full`. The TEST was
+     right: when T-447 added `health-fast` (`--collect health --tier fast`), `run_ladder.whole_set_entry` matched BOTH
+     declaring lines and the whole-set REMEDY became "run the whole set in ONE run: `just health-fast, health-full`" -
+     i.e. it named a fast scan as the whole-set verdict, which is the one thing T-447 declares a fast scan can never
+     be. Fixed in CODE: a line that NARROWS the tier (`--tier` other than the whole-set tier) is not an entry point
+     for the whole set; `WHOLE_SET_TIER` is named once and the argparse `choices` now read it, so the vocabulary and
+     the derivation cannot drift. This is a repair of D-2680's own derivation, not a new rule, so it is recorded here
+     and not in a new decision.
+ (2) A TEST THAT OUTLIVED THE SIGNATURE IT POKED. `test_the_record_equals_the_measurement` monkeypatched
+     `receipt_path` with `lambda: target` while the production call had grown a `tier` argument (T-447/D-3541) - the
+     test was red because it was stale, not because the code was wrong. Fixed to `lambda *_: target`, and the same
+     repair exposed TWO LATENT defects underneath it, both real: (a) `run_ladder.py` was importable AS A SCRIPT but
+     not AS A LIBRARY - its deferred `from lib import write_guard` resolved only when `sys.path[0]` was its own
+     directory, which is exactly the difference the suite found; (b) `record_scan` now APPENDS to the tracked journal,
+     so the test would have written into `governance/ladder_scan_journal.jsonl` from a unit test - a side effect on a
+     governed ledger, which is why the test now patches `journal_path` AND asserts one row lands there (a control for
+     T-447's claim, which had none).
+ (3) AN INTEGRATION TEST READING LIVE CORPUS STATE. `test_non_fb_commit.py` called `_run_id_for_commit()` and probed
+     `corpus-pass-20261112` on disk, so when that run had no growth_edge sidecar the suite went red for a PRODUCTION
+     DATA reason and the failure looked like a code defect. The subject is the LOADER, not the corpus: the test now
+     BUILDS its own run in `tmp_path`, at the filenames the module's own map declares (never restated), and points
+     `stage6_commit.S4_DIR` at it. Every assertion is preserved and three got STRONGER, because they were facts about
+     one run and are now exact controls on the loader: one planted non-commit-role row must be COUNTED (`== 1`), the
+     hold shelf must be `== 2` (not "greater than zero"), and a row carrying NONE of its declared body fields must
+     produce `type_body is None` rather than a fabricated `""` - the slop door `build_type_body` exists to close.
+     The data debt itself is NOT repaired and NOT hidden: `corpus-pass-20261112` still has no growth_edge sidecar, and
+     `stage6` still refuses it fail-closed if anyone commits that run. It is now reported where it belongs.
+
+WHAT IS STILL OWED (part 3, unchanged and now the only part left): an EMPTY declared-red set cannot state the DATE it
+was last TRUE, so a clean suite and an unrun one are indistinguishable from the ceiling's own side - this bug's exact
+wording. The mechanism it asks for (every declared-red entry carries the date its declaration was last true, and an
+empty set carries the date its emptiness was last verified, refused past a declared age) is NOT built here: it needs
+its own decision, and shipping it inside a repair would be the same shortcut this record is about.
+
 ## BUG-1575 (MED, FIXED 2026-11-17) — THE BOUNDARY REHEARSAL REPORTED ONE RED LEG AND PRINTED ONLY A NOTE, SO THE REFUSAL NAMED NEITHER ITS CAUSE NOR ITS REMEDY — AND IT SURVIVED SIXTEEN COMMITS UNNOTICED BECAUSE NOTHING SCHEDULED IT
 
 **What is measured.** `scripts/check_boundary_rehearsal.py` exits 1, deterministically, over three consecutive runs in

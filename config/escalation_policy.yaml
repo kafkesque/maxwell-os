@@ -364,6 +364,27 @@ free_cloud_ladder:
     #: ranking days, not classes. Measured resolution at cell size 12: one item = 8.3 %, so a claimed score edge
     #: smaller than ~2 items is inside the opponent's own cross-day movement.
     may_only_narrow: true                   # PROVEN never re-admits material sovereignty_rule refuses
+  #: ── THE QUOTA GRAMMAR (BUG-1569): THE `quota:` BLOCK STOPS BEING PROSE NOBODY READS ────────────────────
+  #: MEASURED 2026-11-17: `quota_source`, `credits_source` and `limb` were declared across four tiers and grepped by
+  #: NOTHING - one print in the door, no consumer. That is D-3212's "an inert declaration reads as done", the class
+  #: behind twelve register instances. The remedy is not another prose review: it is a CLOSED VOCABULARY the reader
+  #: parses (C12 - the words live HERE, never in the script) plus five questions it can answer mechanically.
+  quota_grammar:
+    limb_keys: [rpm, rph, rpd, tpm, tph, tpd, credits_per_month, concurrency]
+    #: a provenance string must start with one of these. A token nobody declared is a TYPO WEARING A MEASUREMENT'S
+    #: NAME, which is the worst state a provenance field can be in: it reads as evidence to every human and to the
+    #: one machine that could have refused it.
+    source_prefixes: [MEASURED_, PROVIDER_, OWNER_, DERIVED_, NOT_PUBLISHED_, ABSENT, UNKNOWN]
+    #: the states that mean NOBODY READ IT. They may sit beside a null and NEVER beside a number (D-2957: absent is
+    #: not zero and not a ceiling - and, one level over, a number is not an absence either).
+    absence_sources: [NOT_PUBLISHED_BY_PROVIDER, ABSENT, UNKNOWN, NOT_VISIBLE]
+    #: a limb takes its source from its own `<limb>_source`, or from the block's `source`; per-limb WINS. Two homes
+    #: are allowed only with a DECLARED precedence - never as equals, because equals drift and only one can be right.
+    block_source_key: source
+    #: a limb whose source field is not `<limb>_source` declares the stem it IS spelled with. One alias in the
+    #: grammar beats a branch in the reader (C12), and it is how F1's `credits_source` - written before this
+    #: reader existed - stopped being a limb with no reader.
+    source_stems: {credits_per_month: credits}
   tiers:
     # ORDER IS EVIDENCE-DRIVEN, NOT BRAND-DRIVEN. Re-measured 2026-11-01 across SIX runs of
     # scripts/cloud_route_health.py: NVIDIA Nemotron-3-Ultra answered 6/6 with a valid tool call in
@@ -466,7 +487,12 @@ free_cloud_ladder:
       quota:
         scope: per-model, per-ORGANISATION
         rpm: 30
+        #: BUG-1569: `rpm`, `rpd` and `tpd` carried NO source until the grammar was read - three numbers with no
+        #: reader and no provenance, sitting beside a fourth that had both. rpm/tpd are the provider's published
+        #: page (the note above says so in prose, which is not a place a machine can read); rpd is the header.
+        rpm_source: PROVIDER_PUBLISHED
         rpd: 1000                     # measured in the header, not inferred
+        rpd_source: MEASURED_IN_RESPONSE_HEADERS
         tpm: 8000                     # measured in the header — THE BINDING CONSTRAINT on this rung
         tpm_source: MEASURED_IN_RESPONSE_HEADERS
                                       #: BUG-1556: the distinction this field exists for. F0's tpm is a READING
@@ -475,6 +501,7 @@ free_cloud_ladder:
                                       #: pacing on the rpm alone is the honest state of the ladder, and a reader can now
                                       #: see which is which without reading prose.
         tpd: 200000
+        tpd_source: PROVIDER_PUBLISHED
         weekly: none                  # declared absence, so nobody plans against a number that does not exist
         monthly: none
         tokens_per_day_for_three_ids: 600000   # 200K x 3 usable chat ids; 3000 requests/day across them
@@ -566,6 +593,10 @@ free_cloud_ladder:
       quota:
         scope: 'per-ORGANISATION, free catalogue'
         rpm: 40                       #: PROVIDER-PUBLISHED, read by the owner 2026-11-16
+        #: BUG-1569: the provenance existed only inside the compound `quota_source` below, and a reader cannot
+        #: join a limb to a POSITION inside a concatenated token - so the limb names its own, and the compound
+        #: stays as the human sentence it was always meant to be.
+        rpm_source: PROVIDER_PUBLISHED_RPM_OWNER_READ
         credits_per_month: 1000       #: ⚠️ BUG-1560 (MEASURED 2026-11-17): this is the cell that WOULD be the real
                                       #: budget on this rung — credits, not requests, because a rung that costs 0.0 USD
                                       #: can still be SPENT. It cannot bound anything yet, and the two reasons are named
@@ -748,6 +779,7 @@ free_cloud_ladder:
       quota:
         scope: 'per-ACCOUNT, free models - expressed as CONCURRENCY, not as a rate'
         concurrency: 1                #: PROVIDER-PUBLISHED, read by the owner 2026-11-16: the one HARD published limit
+        concurrency_source: PROVIDER_PUBLISHED
                                       #: is 1 in-flight request per free model per account. This provider publishes NO
                                       #: rpm/tpm/rpd/tpd table - the "~60 rpm / ~1,000 rpd" figures circulating in forums
                                       #: are a third-party tracker's estimate, and OpenRouter's 20 rpm / 50 rpd cap applies
@@ -755,6 +787,11 @@ free_cloud_ladder:
                                       #: published (concurrency) beside the pace the door needs, and never dresses one as
                                       #: the other.
         rpm: 30                       #: DERIVED PACE for the door's scheduler, at concurrency 1: sequential calls at
+        #: BUG-1569: THIS 30 IS NOT A PROVIDER RATE, and until the grammar was read nothing could see that - the
+        #: sentence saying so sat in a COMMENT beside a limb that sat in the same block as the published ones. A
+        #: derived number is a legitimate thing to pace on; a derived number WEARING A PROVIDER'S NAME is
+        #: BUG-1556's defect. Now the machine can tell them apart.
+        rpm_source: DERIVED_PACE_AT_CONCURRENCY_1
                                       #: 2 s intervals can never exceed one in flight, so this cell cannot violate the
                                       #: published limit whatever the model's latency is.
         tpm: null                     #: BUG-1556: same correction as F1 - 8,000 was a ceiling WE chose, not a published
@@ -839,12 +876,19 @@ free_cloud_ladder:
       quota:
         scope: 'per-model, per-ORGANISATION, MEASURED_IN_RESPONSE_HEADERS'
         limb: UNCACHED_ONLY
-        rpm: 450
-        rph: 27000
-        rpd: 648000
-        tpm: 150000
-        tph: 9000000
-        tpd: 216000000
+        #: BUG-1569 CAUGHT THIS BLOCK TWO HOURS AFTER IT WAS DECLARED, which is the best argument for the reader:
+        #: the flat limbs carried qwen-3.8-27b's buckets (450 rpm / 150,000 tpm) while `narrowest_model` below
+        #: names gpt-oss-120b - and the DOOR paces on the FLAT limb, so a mixed sitting would have spent five
+        #: requests a minute against a model that allows one. The flat limbs are now the NARROWEST model's, which
+        #: is what this tier's own breaker text always said they should be; qwen's larger buckets stay declared
+        #: under per_model, where nothing paces on them.
+        source: MEASURED_IN_RESPONSE_HEADERS
+        rpm: 5
+        rph: 150
+        rpd: 2400
+        tpm: 30000
+        tph: 1000000
+        tpd: 1000000
         tpm_source: MEASURED_IN_RESPONSE_HEADERS
         read_on: '2026-11-17'
         per_model:

@@ -1983,3 +1983,27 @@ mutations:
       instruments read GREEN. The property a future edit is most likely to lose is that the comparison
       DECIDES, so the mutation makes the existence test constant and the case that names a DEAD path must
       stop being refused - MEASURED 2026-11-16 by hand: mutant rc=1 with two FAIL lines, baseline rc=0.
+  - id: an_absence_may_not_borrow_a_reading
+    #: BUG-1569: THE KEYSTONE READER HAD 31 CONTROLS AND NO MUTATION, so the standing rule - "no rule lands
+    #: without a mutation that REDs its oracle" - was satisfied by the CONTROLS alone, and controls only prove a rule
+    #: fires on the input the author thought of. The loaded property is that a NULL limb cannot borrow a number's
+    #: provenance, so the mutation makes the absence test inert and the control that states the rule must go red.
+    subject: scripts/check_free_tier_superiority.py
+    op: replace
+    find: '            if source is not None and str(source) not in absence:'
+    replace: '            if False:  # MUTATION (BUG-1569): an absence may borrow any source'
+    runner: scripts/check_free_tier_superiority.py
+    runner_args: [--selftest]
+    expect: red
+    mutated_rc: 1
+    marker: 'FAIL  a NULL carrying a READING source is fault (xvii)'
+    why: >-
+      BUG-1569/D-3537. `quota_source`, `credits_source` and `limb` were declared on four tiers and read by NOTHING -
+      MEASURED 2026-11-17 by grepping the whole script tree: one print in the door, no consumer. The reader now asks
+      five mechanical questions about every limb, and the sharpest of them is (xvii): a limb nobody could read must
+      not carry a source that claims somebody did. With the test disabled the reader still reports every other class,
+      still prints its table, and still exits clean on the live ladder - so a green run cannot see it, which is
+      exactly why the mutation has to be the witness. The control that catches it asserts the SENTENCE (its own
+      "(xvii)" line), and two controls red with it ((xviii), the same rule in the other direction, and the live-tier
+      reading) because they assert the same clause from two other directions: a refusal that can only fail one way is
+      a sentence, not a boundary.

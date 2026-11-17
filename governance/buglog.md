@@ -8,7 +8,7 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1634 decisions (census stamp b3b1f4bddeda3be5, 2026-11-16) · 1410 bugs (366 open / 1042 closed / 2 held; highest OPEN = BUG-1564) · 130 open tasks (MUST 42 / SHOULD 82 / WORTH 6; OWNER-moved 1, pipeline-moved 129; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1634 decisions (census stamp b3b1f4bddeda3be5, 2026-11-16) · 1411 bugs (366 open / 1043 closed / 2 held; highest OPEN = BUG-1564) · 130 open tasks (MUST 42 / SHOULD 82 / WORTH 6; OWNER-moved 1, pipeline-moved 129; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1634 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 896 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1634, D-2987/BUG-765)
 >
@@ -49691,4 +49691,63 @@ live reading is now 3019 tracked files / 32 skipped / zero findings.
 **Constructive observation.** A rail's first TRUE reading is the one taken after the tree has changed under it, not
 the one taken when it was written: `3018` files at authoring time, `3019` ten minutes later, and the extra file was
 this act's own. The reading that matters is always the second one.
+
+## BUG-1569 (HIGH, FIXED 2026-11-17) — THE KEYSTONE: FOUR TIERS DECLARED WHERE EVERY QUOTA NUMBER CAME FROM AND **NOTHING READ A WORD OF IT** — INCLUDING ONE TIER WHOSE FLAT LIMBS WOULD HAVE OVERSPENT FIVE-FOLD
+
+**The measurement that starts this record.** `grep` for `quota_source`, `credits_source` and `limb` across `scripts/`,
+`tools/` and `config/declaration_consumers.yaml` returns: **one print statement in the door, one comment, and no
+consumer.** Four free tiers carried provenance — the field that exists so a number can be re-read, challenged and
+dated — and not one machine asked it a question. That is D-3212's *"an inert declaration reads as done"*, and it is
+the same class the register has caught twelve times under different names. D-3537 stated the rule a day earlier
+(*every quota limb is MEASURED / REPORTED / ABSENT, and a provenance string may never average two limbs*); this act
+gives that rule an INSTRUMENT, which is the difference between a rule and a sentence.
+
+**What the reader asks now, and where the words live.** The vocabulary is DECLARED in
+`config/escalation_policy.yaml#free_cloud_ladder.quota_grammar` (`limb_keys`, `source_prefixes`, `absence_sources`,
+`block_source_key`, `source_stems`), so the script parses no prose of its own (C12). Five questions, all mechanical:
+
+- **(xv)** a DECLARED limb with a number must NAME its reader (`<limb>_source`, else the block's `source`); a free
+  tier with no `quota` block at all is the same fault at the tier grain — *a rung whose limits nobody measured is not
+  free, it is unknown.*
+- **(xvi)** that source must be written in the declared VOCABULARY — a token nobody declared is a typo wearing a
+  measurement's name, which is the worst state a provenance field can be in: it reads as evidence.
+- **(xvii)** a NULL limb must not carry a source that claims a reading (D-2957: absent is not zero and not a ceiling).
+- **(xviii)** a NUMBER must not carry an ABSENCE source — the same error in the other direction, and it is BUG-1556's
+  exact shape.
+- **(xix)** when a tier declares `per_model` and a `narrowest_model`, every flat limb must equal the narrowest
+  model's, **because the door paces on the flat limb.**
+
+**What it caught on its first reading — none of it found by review.**
+
+1. **F0 carried three numbers with no source and no reader** (`rpm`, `rpd`, `tpd`) beside a fourth (`tpm`) that had
+   both. The provenance existed only in a COMMENT above the block. Now each limb says which it is: `rpm`/`tpd`
+   PROVIDER_PUBLISHED (the page), `rpd`/`tpm` MEASURED_IN_RESPONSE_HEADERS (the header).
+2. **F1's `credits_per_month` was attributed by a field spelled `credits_source`**, i.e. a limb whose source field is
+   not `<limb>_source`. The fix is one alias in the grammar (`source_stems`), not a branch in the reader: one
+   exception declared once beats a special case inside the thing that is supposed to be ignorant of wording.
+3. **F2's `rpm: 30` is not a provider rate and nothing could see that.** The tier's own comment says *"DERIVED PACE
+   for the door's scheduler, at concurrency 1"* — a sentence sitting beside a limb, in the same block as the two
+   published ones. A derived number is a legitimate thing to pace on; a derived number WEARING A PROVIDER'S NAME is
+   BUG-1556's defect. It now reads `DERIVED_PACE_AT_CONCURRENCY_1`.
+4. **F4's flat limbs contradicted the model the tier says to pace on — and this session declared F4 two hours
+   earlier.** The flat limbs carried qwen-3.8-27b's buckets (450 rpm / 150,000 tpm) while `narrowest_model` named
+   gpt-oss-120b, which allows **5 rpm / 30,000 tpm**. The DOOR paces on the FLAT limb, so the first mixed sitting
+   would have spent five requests a minute against a model that allows one — a five-fold overspend over a limit the
+   tier itself had declared, invisible to every reader in the repository. The flat limbs are now the narrowest
+   model's; qwen's larger buckets stay under `per_model`, where nothing paces on them.
+
+**The standing rule applied to the rule-keeper.** The reader had 31 controls and **no mutation** — controls prove a
+rule fires on the input its author thought of, and nothing more. It now has one (`an_absence_may_not_borrow_a_reading`)
+that makes the (xvii) test inert and requires the reader to go red *through its own control sentence, not merely
+red*. MEASURED on the final bytes: **92 mutations, 91 declared rules seen to red through their own control, 40/40
+reader controls, 169.36 s.**
+
+**NOT CLAIMED:** that a provenance string is TRUE. The reader proves a limb HAS a reader and that absence and numbers
+cannot borrow each other's provenance; it cannot see the provider's page, and it cannot tell a stale reading from a
+fresh one (D-3273: a verdict may not claim more than its instrument). What it does claim is narrow and measured: the
+four declared tiers now answer five questions each, and four of them answered WRONG when first asked.
+
+**Constructive observation.** The defect was not in the tiers, and it was not in the reader that did not exist. It
+was in the distance between a DECLARATION and the QUESTION nobody had written down — and the cheapest way to close
+that distance is not to read the file again, it is to write the question once and let it run forever.
 

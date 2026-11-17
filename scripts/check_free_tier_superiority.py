@@ -304,6 +304,95 @@ def declaration_conflicts(tier: dict[str, Any]) -> list[str]:
     return faults
 
 
+GRAMMAR_KEY = "quota_grammar"
+
+
+def quota_provenance(tier: dict[str, Any], grammar: dict[str, Any]) -> list[str]:
+    """Fault classes (xv)-(xix): a quota limb must NAME ITS READER, and a null must not borrow a number's source.
+
+    WHY THIS IS THE KEYSTONE (BUG-1569, D-3537, D-3212). `quota_source`, `credits_source` and `limb` were declared
+    on four tiers and read by NOTHING - measured 2026-11-17 by grepping the whole script tree. A provenance field no
+    machine reads is a comment with better spelling, and it is the exact class the register has caught twelve times
+    ("a declaration that lost its subject"). So every question below is mechanical and every answer comes from the
+    DECLARED grammar (`free_cloud_ladder.quota_grammar`), never from words hardcoded here (C12):
+
+    (xv)    a DECLARED limb with a number must name its source (`<limb>_source`, else the block's `source`), and a
+            free tier with no `quota` block at all is the same fault at the tier grain - a rung whose limits nobody
+            measured is not free, it is unknown.
+    (xvi)   that source must be written in the declared VOCABULARY. A token nobody declared is a typo wearing a
+            measurement's name.
+    (xvii)  a NULL limb must not carry a source that claims a reading: absent is not zero and not a ceiling (D-2957).
+    (xviii) a NUMBER must not carry an ABSENCE source: that is the same error in the other direction, and it was the
+            shape of BUG-1556 (a chosen ceiling wearing a provider's name).
+    (xix)   when a tier declares `per_model` AND a `narrowest_model`, every flat limb must equal the narrowest
+            model's, because the DOOR paces on the FLAT limb. MEASURED 2026-11-17 on this session's own F4: the flat
+            limbs were qwen's (450 rpm) while `narrowest_model` named gpt-oss-120b (5 rpm) - a five-fold overspend
+            waiting for the first mixed sitting, and no rail could see it.
+
+    Args:
+        tier: one free tier mapping from the ladder.
+        grammar: the declared provenance grammar.
+
+    Returns:
+        One fault string per limb that cannot answer a question, in limb order then (xix).
+    """
+    tid = str(tier.get("id") or "?")
+    quota = tier.get("quota")
+    if not isinstance(quota, dict) or not quota:
+        return ["(xv) " + tid + ": a free tier declares NO `quota` block, so no limb names a reader and nothing can "
+                "pace it - a rung whose limits nobody measured is not free, it is unknown"]
+    limbs = [str(x) for x in (grammar.get("limb_keys") or [])]
+    prefixes = [str(x) for x in (grammar.get("source_prefixes") or [])]
+    absence = {str(x) for x in (grammar.get("absence_sources") or [])}
+    block_key = str(grammar.get("block_source_key") or "source")
+    stems = grammar.get("source_stems") or {}
+    if not isinstance(stems, dict):
+        stems = {}
+    block_source = quota.get(block_key)
+    faults: list[str] = []
+    for limb in limbs:
+        if limb not in quota:
+            continue
+        value = quota[limb]
+        stem = str(stems.get(limb) or limb)
+        source = quota.get(stem + "_source") or block_source
+        if value is None:
+            if source is not None and str(source) not in absence:
+                faults.append("(xvii) " + tid + ": `quota." + limb + "` is null while its source says " + repr(str(source))
+                              + " - ABSENT is not zero and not a reading (D-2957); a limb nobody could read cannot "
+                              "carry a source that claims somebody did")
+            continue
+        if source is None:
+            faults.append("(xv) " + tid + ": `quota." + limb + "` = " + repr(value) + " names NO reader - neither `"
+                          + stem + "_source` nor the block's `" + block_key + "` - so the number is evidence of "
+                          "nothing and nothing can re-read it")
+            continue
+        token = str(source)
+        if not any(token.startswith(p) for p in prefixes):
+            faults.append("(xvi) " + tid + ": `quota." + stem + "_source` = " + repr(token) + " is not in the declared "
+                          "vocabulary " + str(prefixes) + " - a token nobody declared is a typo wearing a "
+                          "measurement's name")
+        elif token in absence:
+            faults.append("(xviii) " + tid + ": `quota." + limb + "` = " + repr(value) + " arrives with the ABSENCE "
+                          "source " + repr(token) + " - a number with no provenance reads exactly like a measured one, "
+                          "which is BUG-1556's shape")
+    per_model = quota.get("per_model")
+    narrow = quota.get("narrowest_model")
+    if isinstance(per_model, dict) and narrow is not None:
+        row = per_model.get(str(narrow))
+        if not isinstance(row, dict):
+            faults.append("(xix) " + tid + ": `narrowest_model` names " + repr(str(narrow)) + ", a model with NO row "
+                          "in `per_model` - the tier says which id it paces on and does not say what that id allows")
+        else:
+            for limb in limbs:
+                if limb in row and quota.get(limb) is not None and row[limb] != quota[limb]:
+                    faults.append("(xix) " + tid + ": flat `quota." + limb + "` = " + repr(quota[limb]) + " but the "
+                                  "narrowest model " + str(narrow) + " allows " + repr(row[limb]) + " - the DOOR "
+                                  "paces on the FLAT limb, so the tier would spend " + str(quota[limb]) + " where "
+                                  "this id allows " + str(row[limb]))
+    return faults
+
+
 def cell_list(tier: dict[str, Any], tid: str, faults: list[str]) -> list[dict[str, Any]]:
     """Return a tier's declared licence cells as a LIST, refusing the retired singular form (BUG-1555).
 
@@ -440,9 +529,15 @@ def judge(ladder: dict[str, Any], rows: list[dict[str, Any]]) -> tuple[list[str]
         Fault strings (empty when every claim is honest) and one table row per free tier.
     """
     block = ladder.get(LICENCE_KEY) or {}
+    #: BUG-1569: the quota grammar is DECLARED and read here; an absent grammar is a fault, never a
+    #: vacuous pass - a reader that silently validates nothing is the state this class started in.
+    grammar = ladder.get(GRAMMAR_KEY)
     states = [str(s) for s in (block.get("evidence_states") or [])]
     classes = block.get("fixture_classes") or {}
     faults: list[str] = []
+    if not isinstance(grammar, dict) or not grammar.get("limb_keys") or not grammar.get("source_prefixes"):
+        faults.append("(xv) the ladder declares no `" + GRAMMAR_KEY + "` (limb_keys + source_prefixes), so no "
+                      "quota limb can be asked who read it - the provenance vocabulary has ONE home and it is absent")
     table: list[dict[str, Any]] = []
     tiers = free_tiers(ladder)
     if not tiers:
@@ -456,6 +551,7 @@ def judge(ladder: dict[str, Any], rows: list[dict[str, Any]]) -> tuple[list[str]
             table.append(entry)
             continue
         faults.extend(declaration_conflicts(tier))
+        faults.extend(quota_provenance(tier, grammar if isinstance(grammar, dict) else {}))
         if "superiority" not in tier:
             faults.append("(i) " + tid + ": a free tier carries no `superiority` field, so the licence "
                           "never reached it and nothing says whether it may be used")
@@ -560,6 +656,17 @@ def run_check(surface_path: Path | None = None) -> int:
     return EXIT_OK
 
 
+#: BUG-1569: the grammar the CONTROLS use. Invented on purpose: a control that read the live file's
+#: vocabulary would fail for a wording change and pass for a rule change, which is backwards.
+INVENTED_GRAMMAR: dict[str, Any] = {
+    "limb_keys": ["rpm", "tpm"],
+    "source_prefixes": ["MEASURED_", "PROVIDER_", "NOT_PUBLISHED_"],
+    "absence_sources": ["NOT_PUBLISHED_BY_PROVIDER"],
+    "block_source_key": "source",
+    "source_stems": {"credits_per_month": "credits"},
+}
+
+
 def _tier(**kwargs: Any) -> dict[str, Any]:
     """Build one invented free tier for the controls.
 
@@ -569,8 +676,12 @@ def _tier(**kwargs: Any) -> dict[str, Any]:
     Returns:
         A tier mapping priced at zero.
     """
+    #: BUG-1569: the invented tier carries an ATTRIBUTED quota, because a free tier with no `quota`
+    #: block is a fault now (a rung whose limits nobody measured is not free, it is unknown). A
+    #: control that only passes because a rule was skipped is the vacuous pass the rule ends.
     tier: dict[str, Any] = {"id": "F0_free", "cost_usd_per_m": 0.0, "models": ["cloud-x"],
-                            "superiority": "UNPROVEN"}
+                            "superiority": "UNPROVEN",
+                            "quota": {"rpm": 30, "rpm_source": "PROVIDER_PUBLISHED"}}
     tier.update(kwargs)
     return tier
 
@@ -623,7 +734,8 @@ def selftest() -> int:
 
     base = _rows("local-y", [True] * 8, [4.0] * 8)
     win = _rows("cloud-x", [True] * 8, [0.5] * 8)
-    ladder = {LICENCE_KEY: {"evidence_states": states, "fixture_classes": dict(classes)}, "tiers": [
+    ladder = {GRAMMAR_KEY: INVENTED_GRAMMAR,
+              LICENCE_KEY: {"evidence_states": states, "fixture_classes": dict(classes)}, "tiers": [
         _tier(superiority="PROVEN",
               superiority_cells=[{"model": "cloud-x", "fixture": "invented_suite",
                                    "baseline_model": "local-y", "day": "2026-11-11"}])]}
@@ -632,7 +744,7 @@ def selftest() -> int:
     check("a PROVEN rung that is not worse and is quicker is GREEN", not faults, faults)
     check("its row is printed rather than silently passed", table and table[0]["state"] == "PROVEN", table)
 
-    faults, _ = judge({LICENCE_KEY: {"evidence_states": states, "fixture_classes": dict(classes)},
+    faults, _ = judge({GRAMMAR_KEY: INVENTED_GRAMMAR, LICENCE_KEY: {"evidence_states": states, "fixture_classes": dict(classes)},
                        "tiers": [_tier(superiority="UNPROVEN",
                                        superiority_cells=[{"model": "cloud-x", "fixture": "invented_suite",
                                                             "baseline_model": "local-y",
@@ -640,52 +752,52 @@ def selftest() -> int:
     check("(ix) UNPROVEN that names a cell is an INERT declaration",
           any(f.startswith("(ix)") for f in faults), faults)
     check("an UNPROVEN rung that claims nothing is GREEN, not a fault",
-          not judge({LICENCE_KEY: {"evidence_states": states, "fixture_classes": dict(classes)}, "tiers": [_tier()]}, base)[0])
+          not judge({GRAMMAR_KEY: INVENTED_GRAMMAR, LICENCE_KEY: {"evidence_states": states, "fixture_classes": dict(classes)}, "tiers": [_tier()]}, base)[0])
 
-    faults, _ = judge({LICENCE_KEY: {"evidence_states": states, "fixture_classes": dict(classes)},
+    faults, _ = judge({GRAMMAR_KEY: INVENTED_GRAMMAR, LICENCE_KEY: {"evidence_states": states, "fixture_classes": dict(classes)},
                        "tiers": [{"id": "F0_free", "cost_usd_per_m": 0.0}]}, base + win)
     check("(i) a free tier with no `superiority` field is a fault",
           any(f.startswith("(i)") for f in faults), faults)
 
-    faults, _ = judge({LICENCE_KEY: {"evidence_states": states, "fixture_classes": dict(classes)},
+    faults, _ = judge({GRAMMAR_KEY: INVENTED_GRAMMAR, LICENCE_KEY: {"evidence_states": states, "fixture_classes": dict(classes)},
                        "tiers": [_tier(superiority="PROBABLY")]}, base + win)
     check("(ii) an undeclared state is not a state", any(f.startswith("(ii)") for f in faults), faults)
 
-    faults, _ = judge({LICENCE_KEY: {"evidence_states": states, "fixture_classes": dict(classes)}, "tiers": [_tier(superiority="PROVEN")]},
+    faults, _ = judge({GRAMMAR_KEY: INVENTED_GRAMMAR, LICENCE_KEY: {"evidence_states": states, "fixture_classes": dict(classes)}, "tiers": [_tier(superiority="PROVEN")]},
                       base + win)
     check("(iii) PROVEN with no cell is a claim with no subject",
           any(f.startswith("(iii)") for f in faults), faults)
 
     cell = {"model": "cloud-x", "fixture": "invented_suite", "baseline_model": "local-y",
             "day": "2026-11-11"}
-    faults, _ = judge({LICENCE_KEY: {"evidence_states": states, "fixture_classes": dict(classes)},
+    faults, _ = judge({GRAMMAR_KEY: INVENTED_GRAMMAR, LICENCE_KEY: {"evidence_states": states, "fixture_classes": dict(classes)},
                        "tiers": [_tier(superiority="PROVEN", superiority_cells=[cell])]}, base)
     check("(iv) PROVEN whose model has no row does not resolve", any(f.startswith("(iv)") for f in faults),
           faults)
 
     lose = _rows("cloud-x", [True, True, True, True, True, False, False, False], [0.5] * 8)
-    faults, _ = judge({LICENCE_KEY: {"evidence_states": states, "fixture_classes": dict(classes)},
+    faults, _ = judge({GRAMMAR_KEY: INVENTED_GRAMMAR, LICENCE_KEY: {"evidence_states": states, "fixture_classes": dict(classes)},
                        "tiers": [_tier(superiority="PROVEN", superiority_cells=[cell])]}, base + lose)
     check("(vii) a lower score contradicts the claim", any(f.startswith("(vii)") for f in faults), faults)
 
     tie = _rows("cloud-x", [True] * 8, [4.0] * 8)
-    faults, _ = judge({LICENCE_KEY: {"evidence_states": states, "fixture_classes": dict(classes)},
+    faults, _ = judge({GRAMMAR_KEY: INVENTED_GRAMMAR, LICENCE_KEY: {"evidence_states": states, "fixture_classes": dict(classes)},
                        "tiers": [_tier(superiority="PROVEN", superiority_cells=[cell])]}, base + tie)
     check("(viii) a tie on speed is NOT superiority", any(f.startswith("(viii)") for f in faults), faults)
 
     short = _rows("cloud-x", [True] * 7, [0.5] * 7)
-    faults, _ = judge({LICENCE_KEY: {"evidence_states": states, "fixture_classes": dict(classes)},
+    faults, _ = judge({GRAMMAR_KEY: INVENTED_GRAMMAR, LICENCE_KEY: {"evidence_states": states, "fixture_classes": dict(classes)},
                        "tiers": [_tier(superiority="PROVEN", superiority_cells=[cell])]}, base + short)
     check("(v) two denominators are two rulers", any(f.startswith("(v)") for f in faults), faults)
 
     other = _rows("cloud-x", [True] * 8, [0.5] * 8, ifp="zzz999")
-    faults, _ = judge({LICENCE_KEY: {"evidence_states": states, "fixture_classes": dict(classes)},
+    faults, _ = judge({GRAMMAR_KEY: INVENTED_GRAMMAR, LICENCE_KEY: {"evidence_states": states, "fixture_classes": dict(classes)},
                        "tiers": [_tier(superiority="PROVEN", superiority_cells=[cell])]}, base + other)
     check("(vi) a different instrument fingerprint did not sit the same task",
           any(f.startswith("(vi)") for f in faults), faults)
 
     undeclared = _tier(superiority="PROVEN", superiority_cells=[dict(cell, model="cloud-z")])
-    faults, _ = judge({LICENCE_KEY: {"evidence_states": states, "fixture_classes": dict(classes)}, "tiers": [undeclared]},
+    faults, _ = judge({GRAMMAR_KEY: INVENTED_GRAMMAR, LICENCE_KEY: {"evidence_states": states, "fixture_classes": dict(classes)}, "tiers": [undeclared]},
                       base + _rows("cloud-z", [True] * 8, [0.5] * 8))
     check("(x) a cell measuring a model the tier does not declare is a route that is not declared",
           any(f.startswith("(x)") for f in faults), faults)
@@ -693,12 +805,12 @@ def selftest() -> int:
     # ── BUG-1559: one file may not make two opposite claims about the same id ────────────────────────────────
     conflicted = _tier(models=["cloud-x", "cloud-y"],
                        catalogue_only={"too_slow_for_a_rung": ["cloud-y"]})
-    faults, _ = judge({LICENCE_KEY: {"evidence_states": states, "fixture_classes": dict(classes)}, "tiers": [conflicted]}, base + win)
+    faults, _ = judge({GRAMMAR_KEY: INVENTED_GRAMMAR, LICENCE_KEY: {"evidence_states": states, "fixture_classes": dict(classes)}, "tiers": [conflicted]}, base + win)
     check("(xi) an id declared BOTH sat-able and unusable is a fault",
           any(f.startswith("(xi)") and "cloud-y" in f for f in faults), faults)
 
     disjoint = _tier(models=["cloud-x"], catalogue_only={"too_slow_for_a_rung": ["cloud-y"]})
-    faults, _ = judge({LICENCE_KEY: {"evidence_states": states, "fixture_classes": dict(classes)},
+    faults, _ = judge({GRAMMAR_KEY: INVENTED_GRAMMAR, LICENCE_KEY: {"evidence_states": states, "fixture_classes": dict(classes)},
                        "tiers": [disjoint]}, base + win)
     check("(xi) two lists that do NOT touch are green (the inversion)",
           not any(f.startswith("(xi)") for f in faults), faults)
@@ -711,7 +823,7 @@ def selftest() -> int:
     both = _tier(models=["cloud-x"], superiority="PROVEN", superiority_cells=[
         {"model": "cloud-x", "fixture": "invented_suite", "baseline_model": "local-y", "day": "2026-11-11"},
         {"model": "cloud-x", "fixture": "other_suite", "baseline_model": "local-y", "day": "2026-11-11"}])
-    faults, table = judge({LICENCE_KEY: {"evidence_states": states, "fixture_classes": dict(two_classes)},
+    faults, table = judge({GRAMMAR_KEY: INVENTED_GRAMMAR, LICENCE_KEY: {"evidence_states": states, "fixture_classes": dict(two_classes)},
                            "tiers": [both]}, base + win + other_base + other_win)
     check("(BUG-1555) TWO winning cells license TWO classes on one rung",
           not faults and table[0]["licensed"] == ["invented_class", "other_class"], (faults, table))
@@ -719,7 +831,7 @@ def selftest() -> int:
     mixed_cells = _tier(models=["cloud-x"], superiority="PROVEN", superiority_cells=[
         {"model": "cloud-x", "fixture": "invented_suite", "baseline_model": "local-y", "day": "2026-11-11"},
         {"model": "cloud-x", "fixture": "other_suite", "baseline_model": "local-y", "day": "2026-11-11"}])
-    faults, table = judge({LICENCE_KEY: {"evidence_states": states, "fixture_classes": dict(two_classes)},
+    faults, table = judge({GRAMMAR_KEY: INVENTED_GRAMMAR, LICENCE_KEY: {"evidence_states": states, "fixture_classes": dict(two_classes)},
                            "tiers": [mixed_cells]}, base + win + other_base + other_lose)
     check("a LOSING cell is refused while the winning cell licenses its own class and no wider",
           any(f.startswith("(vii)") for f in faults) and table[0]["licensed"] == ["invented_class"],
@@ -728,14 +840,14 @@ def selftest() -> int:
     no_cells = _tier(models=["cloud-x"], superiority="PROVEN",
                      superiority_cells=[{"model": "cloud-y", "fixture": "ghost_suite",
                                          "baseline_model": "local-y", "day": "2026-11-11"}])
-    faults, _ = judge({LICENCE_KEY: {"evidence_states": states, "fixture_classes": dict(classes)},
+    faults, _ = judge({GRAMMAR_KEY: INVENTED_GRAMMAR, LICENCE_KEY: {"evidence_states": states, "fixture_classes": dict(classes)},
                        "tiers": [no_cells]}, base + win)
     check("a PROVEN rung whose every cell fails to resolve is a claim with no subject",
           any(f.startswith("(iii)") and "NOT ONE" in f for f in faults), faults)
 
     unclassified = _tier(models=["cloud-x"], superiority="PROVEN", superiority_cells=[
         {"model": "cloud-x", "fixture": "invented_suite", "baseline_model": "local-y", "day": "2026-11-11"}])
-    faults, _ = judge({LICENCE_KEY: {"evidence_states": states, "fixture_classes": {}},
+    faults, _ = judge({GRAMMAR_KEY: INVENTED_GRAMMAR, LICENCE_KEY: {"evidence_states": states, "fixture_classes": {}},
                        "tiers": [unclassified]}, base + win)
     check("(xii) a fixture with NO declared class licenses nothing (fail-closed)",
           any(f.startswith("(xii)") for f in faults), faults)
@@ -743,7 +855,7 @@ def selftest() -> int:
     retired = _tier(models=["cloud-x"], superiority="PROVEN",
                     superiority_cell={"model": "cloud-x", "fixture": "invented_suite",
                                       "baseline_model": "local-y", "day": "2026-11-11"})
-    faults, _ = judge({LICENCE_KEY: {"evidence_states": states, "fixture_classes": dict(classes)},
+    faults, _ = judge({GRAMMAR_KEY: INVENTED_GRAMMAR, LICENCE_KEY: {"evidence_states": states, "fixture_classes": dict(classes)},
                        "tiers": [retired]}, base + win)
     check("(xiii) the RETIRED singular `superiority_cell` is refused, never silently promoted",
           any(f.startswith("(xiii)") and "RETIRED" in f for f in faults), faults)
@@ -762,28 +874,28 @@ def selftest() -> int:
     base_partial = [dict(row, session="b1") for row in _rows("local-y", [True] * 8, [4.0] * 8)]
     two_sittings = complete + partial_run + base_complete + base_partial
     by_day = {"model": "cloud-x", "fixture": "invented_suite", "baseline_model": "local-y", "day": "2026-11-11"}
-    faults, _ = judge({LICENCE_KEY: {"evidence_states": states, "fixture_classes": dict(classes)},
+    faults, _ = judge({GRAMMAR_KEY: INVENTED_GRAMMAR, LICENCE_KEY: {"evidence_states": states, "fixture_classes": dict(classes)},
                        "tiers": [_tier(models=["cloud-x"], superiority="PROVEN", superiority_cells=[by_day])]},
                       two_sittings)
     check("(v) a DAY-keyed cell on a day holding a partial sitting is refused (the defect)",
           any(f.startswith("(v)") for f in faults), faults)
 
     by_run = dict(by_day, session="s2", baseline_session="b2")
-    faults, table = judge({LICENCE_KEY: {"evidence_states": states, "fixture_classes": dict(classes)},
+    faults, table = judge({GRAMMAR_KEY: INVENTED_GRAMMAR, LICENCE_KEY: {"evidence_states": states, "fixture_classes": dict(classes)},
                            "tiers": [_tier(models=["cloud-x"], superiority="PROVEN", superiority_cells=[by_run])]},
                           two_sittings)
     check("(BUG-1562) the SAME witness, one session selector added, licenses the claim it always held",
           not faults and table[0]["licensed"] == ["invented_class"], (faults, table))
 
     one_sided = dict(by_day, session="s2")
-    faults, _ = judge({LICENCE_KEY: {"evidence_states": states, "fixture_classes": dict(classes)},
+    faults, _ = judge({GRAMMAR_KEY: INVENTED_GRAMMAR, LICENCE_KEY: {"evidence_states": states, "fixture_classes": dict(classes)},
                        "tiers": [_tier(models=["cloud-x"], superiority="PROVEN", superiority_cells=[one_sided])]},
                       two_sittings)
     check("(xiv) a session named on ONE side only is two rulers, selected differently",
           any(f.startswith("(xiv)") for f in faults), faults)
 
     ghost_run = dict(by_day, session="s9", baseline_session="b9")
-    faults, _ = judge({LICENCE_KEY: {"evidence_states": states, "fixture_classes": dict(classes)},
+    faults, _ = judge({GRAMMAR_KEY: INVENTED_GRAMMAR, LICENCE_KEY: {"evidence_states": states, "fixture_classes": dict(classes)},
                        "tiers": [_tier(models=["cloud-x"], superiority="PROVEN", superiority_cells=[ghost_run])]},
                       two_sittings)
     check("a session that no row carries resolves to NOTHING (absent is not every row)",
@@ -792,14 +904,14 @@ def selftest() -> int:
     # ── D-3438 / BUG-1396: the cell must NAME its sitting, and a day may only NARROW ───────────────────────
     undated = dict(cell)
     undated.pop("day")
-    faults, _ = judge({LICENCE_KEY: {"evidence_states": states, "fixture_classes": dict(classes)},
+    faults, _ = judge({GRAMMAR_KEY: INVENTED_GRAMMAR, LICENCE_KEY: {"evidence_states": states, "fixture_classes": dict(classes)},
                        "tiers": [_tier(superiority="PROVEN", superiority_cells=[undated])]}, base + win)
     check("(iii) a PROVEN cell that names no day is a claim with no subject",
           any(f.startswith("(iii)") and "day" in f for f in faults), faults)
 
     # the same baseline sat TWICE, on two days - exactly the shape the first live sitting produced
     two_days = _rows("local-y", [True] * 8, [4.0] * 8) + _rows("local-y", [True] * 8, [9.0] * 8, day="2026-11-10")
-    faults, table = judge({LICENCE_KEY: {"evidence_states": states, "fixture_classes": dict(classes)},
+    faults, table = judge({GRAMMAR_KEY: INVENTED_GRAMMAR, LICENCE_KEY: {"evidence_states": states, "fixture_classes": dict(classes)},
                            "tiers": [_tier(superiority="PROVEN", superiority_cells=[cell])]}, two_days + win)
     readings = (table[0] or {}).get("readings") or [None]
     reading = readings[0]
@@ -808,19 +920,55 @@ def selftest() -> int:
           bool(reading) and reading.get("secs_base") == 4.0 and reading.get("n") == 8, reading)
 
     legacy = _rows("local-y", [True] * 8, [4.0] * 8, day=None)
-    faults, _ = judge({LICENCE_KEY: {"evidence_states": states, "fixture_classes": dict(classes)},
+    faults, _ = judge({GRAMMAR_KEY: INVENTED_GRAMMAR, LICENCE_KEY: {"evidence_states": states, "fixture_classes": dict(classes)},
                        "tiers": [_tier(superiority="PROVEN", superiority_cells=[cell])]}, legacy + win)
     check("a LEGACY row whose date is unrecorded never matches a named day",
           any(f.startswith("(iv)") and "NO row" in f for f in faults), faults)
 
-    faults, _ = judge({LICENCE_KEY: {"evidence_states": states, "fixture_classes": dict(classes)}, "tiers": []}, base + win)
+    faults, _ = judge({GRAMMAR_KEY: INVENTED_GRAMMAR, LICENCE_KEY: {"evidence_states": states, "fixture_classes": dict(classes)}, "tiers": []}, base + win)
     check("(0) a ladder with no free tier is a green about nothing", any(f.startswith("(0)") for f in faults),
           faults)
     paid_and_free = {"tiers": [{"id": "F3_paid", "cost_usd_per_m": 0.66}, _tier()]}
-    mixed_faults, mixed_table = judge({LICENCE_KEY: {"evidence_states": states, "fixture_classes": dict(classes)}, **paid_and_free}, base)
+    mixed_faults, mixed_table = judge({GRAMMAR_KEY: INVENTED_GRAMMAR, LICENCE_KEY: {"evidence_states": states, "fixture_classes": dict(classes)}, **paid_and_free}, base)
     check("a PAID tier is not a subject of this licence",
           [r["id"] for r in mixed_table] == ["F0_free"], [r["id"] for r in mixed_table])
     check("its presence alone is not a fault", not mixed_faults, mixed_faults)
+
+    #: BUG-1569: the provenance reader's five classes, driven by an INVENTED grammar so the control does not
+    #: depend on the live file's wording - and one live reading that says the four real tiers answer their own.
+    g = {"limb_keys": ["rpm", "tpm"], "source_prefixes": ["MEASURED_", "PROVIDER_", "NOT_PUBLISHED_"],
+         "absence_sources": ["NOT_PUBLISHED_BY_PROVIDER"], "block_source_key": "source"}
+    clean_tier = _tier(quota={"rpm": 10, "rpm_source": "PROVIDER_PUBLISHED", "tpm": None,
+                              "tpm_source": "NOT_PUBLISHED_BY_PROVIDER"})
+    check("a limb that names its reader and a null that names its absence are both CLEAN",
+          not quota_provenance(clean_tier, g), quota_provenance(clean_tier, g))
+    check("a DECLARED number with no source is fault (xv): the number is evidence of nothing",
+          any(f.startswith("(xv)") for f in quota_provenance(_tier(quota={"rpm": 10}), g)), "no (xv)")
+    check("a token outside the declared vocabulary is fault (xvi): a typo wearing a measurement's name",
+          any(f.startswith("(xvi)") for f in quota_provenance(_tier(quota={"rpm": 10, "rpm_source": "I_SAW_IT"}), g)),
+          "no (xvi)")
+    check("a NULL carrying a READING source is fault (xvii): absent is not zero (D-2957)",
+          any(f.startswith("(xvii)") for f in quota_provenance(
+              _tier(quota={"tpm": None, "tpm_source": "MEASURED_IN_RESPONSE_HEADERS"}), g)), "no (xvii)")
+    check("a NUMBER carrying an ABSENCE source is fault (xviii): BUG-1556's shape",
+          any(f.startswith("(xviii)") for f in quota_provenance(
+              _tier(quota={"tpm": 8000, "tpm_source": "NOT_PUBLISHED_BY_PROVIDER"}), g)), "no (xviii)")
+    check("a flat limb that disagrees with the NARROWEST model is fault (xix): the door paces on the flat limb",
+          any(f.startswith("(xix)") for f in quota_provenance(
+              _tier(quota={"rpm": 450, "rpm_source": "MEASURED_IN_HEADERS", "narrowest_model": "narrow",
+                           "per_model": {"narrow": {"rpm": 5}}}), g)), "no (xix)")
+    check("a null limb with NO source at all is SILENCE, not a fault (absence needs no alibi)",
+          not quota_provenance(_tier(quota={"rpm": 10, "rpm_source": "PROVIDER_PUBLISHED", "tpm": None}), g), "faulted")
+    check("a free tier with NO quota block at all is fault (xv) at the tier grain",
+          any(f.startswith("(xv)") for f in quota_provenance(_tier(quota=None), g)), "no (xv)")
+    try:
+        live_ladder = surface()
+        real_grammar = (live_ladder.get(LADDER_KEY) or {}).get(GRAMMAR_KEY) or {}
+        live_faults = [f for t in free_tiers(live_ladder.get(LADDER_KEY) or {})
+                       for f in quota_provenance(t, real_grammar)]
+        check("every tier of the LIVE ladder answers its own grammar", not live_faults, live_faults)
+    except Unreadable as exc:
+        print("  SKIP  the LIVE quota grammar is not readable here (" + str(exc)[:100] + ")")
 
     # The LIVE reading is printed, never claimed as passing: inside a mutation fixture the surface or the
     # receipt may legitimately be absent, and a green there would be a claim about a machine never measured

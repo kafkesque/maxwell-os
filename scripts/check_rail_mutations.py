@@ -63,6 +63,7 @@ from lib import fixture  # noqa: E402 - BUG-577: the fixture rules have ONE home
 
 CFG = REPO / "config" / "rail_mutations.yaml"
 EXIT_CLEAN, EXIT_FATAL, EXIT_OWED = 0, 1, 2
+FIXTURE_PREFIX = "fixture#"  # BUG-1566: an observation about the FIXTURE, keyed by runner+argv, never by mutation
 REQUIRED_KEYS = ("id", "subject", "op", "runner", "runner_args", "expect", "mutated_rc", "marker", "why")
 
 
@@ -177,10 +178,49 @@ def run(root: Path, rel: str, args: list[str], timeout: int, seconds: float | No
     return Obs(rc, out, seconds if seconds is not None else time.time() - t0)
 
 
+def runner_key(m: dict[str, Any]) -> str:
+    """The identity of a BASELINE: a runner and its argv. Two mutations on one runner share one baseline."""
+    return str(m["runner"]) + " " + " ".join(str(a) for a in m["runner_args"])
+
+
+def baseline_plan(doc: dict[str, Any]) -> list[dict[str, Any]]:
+    """Every DISTINCT (runner, argv) ONCE - a baseline is a property of the FIXTURE, not of the mutation.
+
+    WHY THIS IS A PLAN AND NOT A LOOP (BUG-1566). The baseline was re-run once per mutation and it is the same
+    run every time: the fixture is restored after each mutated run, so the bytes before mutation N+1 equal the
+    bytes before mutation 1. MEASURED 2026-11-17: 91 mutations over 42 distinct (runner, argv) pairs - 49 runs,
+    27% of the gate's 245 s, spent re-measuring one thing. Deduplicating is also what makes the FIXTURE
+    diagnosable: a red baseline is one fact about the fixture, and it must be reported ONCE rather than as one
+    fault per mutation that happens to share the runner.
+    """
+    plan: list[dict[str, Any]] = []
+    seen: set[str] = set()
+    for m in doc["mutations"]:
+        key = runner_key(m)
+        if key in seen:
+            continue
+        seen.add(key)
+        plan.append({"key": key, "runner": str(m["runner"]), "args": [str(a) for a in m["runner_args"]],
+                     "timeout": int(m.get("timeout_seconds") or doc["fixture"]["timeout_seconds"])})
+    return plan
+
+
+def last_line(text: str) -> str:
+    """The line a human needs: a traceback's LAST non-empty line names the missing module or the exception."""
+    for line in reversed(text.splitlines()):
+        if line.strip():
+            return line.strip()[:300]
+    return "(no output)"
+
+
 def measure(doc: dict[str, Any]) -> tuple[dict[str, Obs], Path]:
     """Baseline then mutated, per entry; the FIXTURE copy is restored in a finally - the live tree is never written."""
     root = build(doc)
     obs: dict[str, Obs] = {}
+    bases: dict[str, Obs] = {}
+    for step in baseline_plan(doc):
+        bases[step["key"]] = run(root, step["runner"], step["args"], step["timeout"])
+        obs["fixture#" + step["key"]] = bases[step["key"]]
     for m in doc["mutations"]:
         mid = str(m["id"])
         subj = REPO / str(m["subject"])
@@ -189,7 +229,7 @@ def measure(doc: dict[str, Any]) -> tuple[dict[str, Obs], Path]:
             continue
         tmo = int(m.get("timeout_seconds") or doc["fixture"]["timeout_seconds"])
         args = [str(a) for a in m["runner_args"]]
-        obs[mid + ".base"] = run(root, str(m["runner"]), args, tmo)
+        obs[mid + ".base"] = bases[runner_key(m)]
         original = subj.read_text(encoding="utf-8")
         if str(m["op"]) == "replace":
             n = original.count(str(m["find"]))
@@ -254,9 +294,27 @@ def classify(obs: dict[str, Obs], doc: dict[str, Any]) -> tuple[int, list[str], 
     fatal: list[str] = []
     owed: list[str] = []
     ceiling = float(doc["budget"]["max_seconds_per_runner"])
+    # BUG-1566: THE FIXTURE IS A SUBJECT IN ITS OWN RIGHT. A fixture that cannot run its runner reds every
+    # baseline of that runner, and the per-mutation reports that follow are both wrong-headed ("the mutation
+    # DRIFTED") and unreadable (five faults for one missing module). One line, naming the runner AND the line
+    # the runner died on, is the whole diagnosis - the BUG-589 shape the fixture note in the YAML describes.
+    unmeasurable: set[str] = set()
+    for key in sorted(k for k in obs if k.startswith(FIXTURE_PREFIX)):
+        ob = obs[key]
+        if ob.rc == 0:
+            continue
+        runner = key[len(FIXTURE_PREFIX):]
+        unmeasurable.add(runner)
+        fatal.append("the FIXTURE cannot run `" + runner + "` (rc=" + str(ob.rc) + " over " + str(len(ob.text))
+                     + " bytes), so every mutation whose runner it is proves nothing: " + last_line(ob.text)
+                     + " - an input this runner OPENS is not declared in config/rail_mutations.yaml#fixture, and "
+                       "that is a fault about the FIXTURE, never about a mutation (BUG-589/BUG-1367/BUG-1566)")
+    slow_base: set[str] = set()
     red = [m for m in doc["mutations"] if str(m["expect"]) == "red"]
     for m in doc["mutations"]:
         mid = str(m["id"])
+        if runner_key(m) in unmeasurable:
+            continue  # already named ONCE, as a fixture fault; a red after a red proves nothing
         drift = obs.get(mid + ".declared")
         if drift is not None:
             fatal.append("mutation " + mid + " can prove nothing: " + drift.text)
@@ -287,7 +345,13 @@ def classify(obs: dict[str, Obs], doc: dict[str, Any]) -> tuple[int, list[str], 
                              + " - a no-op mutation that reds means the runner's input is uncontrolled (class iii)")
         for ob, lbl in ((base, "baseline"), (mut, "mutated")):
             if ob.secs > ceiling:
-                owed.append("mutation " + mid + ": the " + lbl + " run took " + ("%.1f" % ob.secs) + "s, over the "
+                # BUG-1566: a baseline is now SHARED by every mutation on its runner, so it is reported ONCE -
+                # otherwise one slow runner prints one identical owner-owed line per mutation that uses it.
+                tag = runner_key(m) + "/" + lbl
+                if tag in slow_base:
+                    continue
+                slow_base.add(tag)
+                owed.append("mutation " + mid + ": the " + lbl + " run took " + f"{ob.secs:.1f}" + "s, over the "
                             "declared ceiling of " + str(ceiling) + "s - a runner that slow has an uncontrolled "
                             "input (class iii of D-2665); owner-owed, never fatal (BUG-457)")
     for p in sorted({str(m[k]) for m in doc["mutations"] for k in ("subject", "runner")}):
@@ -333,6 +397,22 @@ def clean_obs(doc: dict[str, Any]) -> dict[str, Obs]:
     return obs
 
 
+def _blame_is_the_fixture(base: dict[str, Obs], doc: dict[str, Any], red0: dict[str, Any]) -> bool:
+    """Known-answer control for BUG-1566's blame rule: ONE fault, naming the FIXTURE and the runner's own last line.
+
+    The rc alone would pass under the old code too, so this control asserts the SENTENCE: a fixture fault must
+    start with "the FIXTURE cannot run", must name the runner, and must carry the line the runner died on -
+    because the sentence is what a reader follows back to the missing declaration.
+    """
+    obs = dict(base)
+    obs[FIXTURE_PREFIX + runner_key(red0)] = Obs(1, "Traceback (most recent call last):\n"
+                                                   "ModuleNotFoundError: No module named 'gone'\n")
+    rc, fatal, _owed = classify(obs, doc)
+    return (rc == EXIT_FATAL and len(fatal) == 1 and fatal[0].startswith("the FIXTURE cannot run `"
+                                                                       + runner_key(red0))
+            and "ModuleNotFoundError: No module named 'gone'" in fatal[0])
+
+
 def selftest() -> int:
     """Known-answer controls: every decision must be SEEN to fire, including the joins that read the DECLARATION."""
     doc = cfg()
@@ -360,6 +440,15 @@ def selftest() -> int:
     m = dict(base)
     m[rid + ".base"] = Obs(1, "FAIL some-other-control: the runner is already red")
     cases.append(("baseline_not_green (a red proves nothing)", m, EXIT_FATAL))
+    # BUG-1566: a fixture that cannot run its runner is ONE fault about the FIXTURE - never five about mutations.
+    # The control asserts the BLAME, not just the rc: with the old code the same input produced "the runner DID go
+    # red, but not through the declared control", which sent a reader looking at a declaration that had not moved.
+    m = dict(base)
+    m[FIXTURE_PREFIX + runner_key(red0)] = Obs(1, "Traceback ...\nModuleNotFoundError: No module named 'gone'")
+    cases.append(("fixture_cannot_run_its_runner_is_blamed_on_the_fixture", m, EXIT_FATAL))
+    m = dict(base)
+    m[FIXTURE_PREFIX + runner_key(red0)] = Obs(0, "clean fixture")
+    cases.append(("a GREEN fixture observation is not a fault", m, EXIT_CLEAN))
     m = dict(base)
     m[gid + ".mut"] = Obs(1, "FAIL selftest/anything: a no-op mutation changed a verdict")
     cases.append(("no_op_mutation_red (input uncontrolled)", m, EXIT_FATAL))
@@ -402,6 +491,16 @@ def selftest() -> int:
               not fixture_declaration_problems(doc["fixture"], REPO)
               and bool(fixture_declaration_problems({"include_files": ["governance/no_such_input.json"]}, REPO))
               and bool(fixture_declaration_problems({"include_globs": ["governance/no_such_glob_*.yaml"]}, REPO))),
+             ("a baseline is taken ONCE per runner, not once per mutation (BUG-1566: MEASURED "
+              + str(len(baseline_plan(doc))) + " distinct runner(s) for " + str(len(doc["mutations"]))
+              + " mutation(s), so the old loop re-ran " + str(len(doc["mutations"]) - len(baseline_plan(doc)))
+              + " identical baselines)",
+              len(baseline_plan(doc)) == len({runner_key(m) for m in doc["mutations"]})
+              and len(baseline_plan(doc)) <= len(doc["mutations"])),
+             ("a fixture fault BLAMES THE FIXTURE and names the line the runner died on, once for the whole run "
+              "(BUG-1566: the old verdict said five declarations had drifted and one had gone red for an "
+              "undeclared reason, and none of the six was the cause)",
+              _blame_is_the_fixture(base, doc, red0)),
              ("the gate has a NEGATIVE control: >=1 mutation that must NOT red (BUG-492, inverted)",
               any(str(m["expect"]) == "green" for m in doc["mutations"])),
              ("the COMMIT BOUNDARY is READ from its ONE home and every rail there is inside the declared coverage "

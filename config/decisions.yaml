@@ -41490,3 +41490,32 @@ decisions:
     \ (xi) - BUG-1559)\nand the config-integrity rail, widened in the same act (BUG-1558):\n  duplicate-keys: 173 config file(s) scanned, no duplicate keys and no displaced item\n  controls 5/5 (was 3/3)\n\
     \nSCOPE (D-3273): one rung, one provider, one day, one owner reading. This resolves nothing about Z.ai's credit model (F2 has\nno credit cell at all - it is bounded by concurrency 1, a different and\
     \ PERMANENT bound), and it does not measure the credit\nunit. The reading that would is named and blocked, not guessed.\n"
+- id: D-3538
+  date: '2026-11-17'
+  state: ACTIVE
+  category: A VERDICT IS BLAMED ON THE THING IT IS A FACT ABOUT, AND ONE FACT IS REPORTED ONCE - A BASELINE BELONGS TO THE FIXTURE, NOT TO THE MUTATION, AND A FIXTURE THAT CANNOT RUN ITS RUNNER IS ONE FAULT,
+    NOT ONE PER DECLARATION THAT NAMES IT
+  title: 'Blame the subject a fault is a fact about: a fixture fault is reported once, by runner, and never as one fault per mutation'
+  decision: 'When one measurement is reused by many declarations, it is a fact about the SETUP and must be taken, priced and reported at that grain. Concretely: (1) every distinct (runner, argv) pair in
+    the mutation gate has its baseline taken ONCE per run, because the fixture is restored between mutated runs and the bytes before mutation N+1 equal the bytes before mutation 1 - a baseline is a property
+    of the FIXTURE, not of the mutation that consumes it; (2) a baseline that does not run is ONE fatal whose subject is the FIXTURE, keyed by runner+argv, carrying the runner''s own last output line, and
+    every mutation on that runner is then NOT MEASURABLE rather than separately faulted - so a missing module produces one sentence naming the module instead of six faults naming declarations; (3) the waste
+    a shared measurement hides is cheapest exactly where it is wrong (broken baselines died in ~0.3 s while green ones cost 1.0 s), so a dedup is priced on the SAME measurement taken green, never on the
+    broken run; (4) a control for a blame rule asserts the SENTENCE and not the exit code, because the old code returned the same exit code while naming the wrong subject. MEASURED on BUG-1566''s fixture
+    (91 mutations, 42 distinct runners, 43.5 s of baseline work, ~51 s of re-measurement removed per run) and applied to the credential rail of BUG-1565 in the same act: a rail that cannot fire (BUG-1565''s
+    class) and a verdict that blames the wrong subject (BUG-1566''s) are the same invariant at two grains - whether ANY instrument can see the thing the declaration claims.'
+  bugs:
+  - BUG-1566
+  - BUG-1565
+  files:
+  - scripts/check_rail_mutations.py
+  - config/rail_mutations.yaml
+  - scripts/check_no_secrets.py
+  - config/rail_registry.yaml
+  - justfile
+  related:
+  - D-2676
+  - D-2679
+  - D-3212
+  - D-3536
+  does_not_supersede: []

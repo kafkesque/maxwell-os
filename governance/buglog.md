@@ -8,9 +8,9 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1633 decisions (census stamp 5d3e6f67a9409034, 2026-11-16) · 1406 bugs (366 open / 1038 closed / 2 held; highest OPEN = BUG-1564) · 130 open tasks (MUST 42 / SHOULD 82 / WORTH 6; OWNER-moved 1, pipeline-moved 129; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1634 decisions (census stamp b3b1f4bddeda3be5, 2026-11-16) · 1408 bugs (366 open / 1040 closed / 2 held; highest OPEN = BUG-1564) · 130 open tasks (MUST 42 / SHOULD 82 / WORTH 6; OWNER-moved 1, pipeline-moved 129; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1633 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 895 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1633, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1634 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 896 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1634, D-2987/BUG-765)
 >
 > Open BUGS by severity (population = the census's 366 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 102 · 🟨 MED 197 · 🟩 LOW 52 · UNLABELLED 0 (BUG-757) of 366 open.
 >
@@ -49485,3 +49485,133 @@ it is the wrong key for COMPARING two cells: a speedup ratio is a SAME-DAY quant
 
 **NOT CLAIMED:** that the seat is wrong, or that the rung is not quicker. The 10x is measured twice and stable. The
 open question is only how much of a SCORE difference this instrument can honestly see.
+
+## BUG-1565 (HIGH, FIXED 2026-11-17) — NO RAIL COULD SEE A CREDENTIAL IN A TRACKED FILE, AND THE ONLY SWEEP THAT EVER LOOKED WAS RUN BY HAND WHILE ANSWERING A DIFFERENT QUESTION
+
+**The class.** Every other defect in this register can be repaired by a LATER COMMIT. A credential that reaches a
+tracked file cannot: the commit writes it into the object database, and the only remedies left are a history rewrite
+or a rotation at the provider. This is therefore the one defect whose repair window closes at the moment of discovery
+- and until this act the repository had **no rail that looked for one at all**. The 35 rails in
+`config/rail_registry.yaml` covered declarations, receipts, gates, pins, boundaries, lanes, styles, families and
+mutations; not one of them opened a file and asked whether it contained a key.
+
+**What was measured (2026-11-17).** Two facts, both from the same hour of work, and neither of them from a rail:
+
+1. `git grep -lIE "(nvapi-|bak-|gsk_|sk-)"` over the whole tree: **10 files, 36 matches**, and the LONGEST match is
+   **19 characters** - every one of them a `bak-2026...` backup id this repo generates itself. So no credential was
+   committed, and the sentence "no credential is committed" was TRUE when it was written. It was also true by luck and
+   by nobody having run the command before.
+2. `git log --all --oneline -S"bak-3MD4DG7"` returned **EMPTY**. The Brev key that started the question had never
+   been in the tree and never been in history - its home was OUTSIDE the repository entirely
+   (`~/.local/share/goose/sessions/sessions.db`, its `-wal`, and `~/Library/Application Support/goose/logs/main.log`),
+   which is why "delete it from the repo" was a question with no subject.
+
+**The defect the evidence names, stated exactly.** The instrument that would answer "is a credential in this tree?"
+did not exist, so the answer came from a shell one-liner typed by an agent under time pressure, delivering a verdict
+with no controls, no scope, no mask and no receipt. A sweep with no controls cannot distinguish "clean" from "did not
+look": the pattern above would have missed a `sk-ant-` key, a GitHub token, a Slack token, an AWS key and a PEM block,
+because it names four prefixes and not nine shapes.
+
+**The remedy (a rail, not a habit).** `scripts/check_no_secrets.py`, 188 lines:
+
+- **Nine provider-shaped patterns**, each with a LENGTH FLOOR so a look-alike id cannot fire it:
+  `nvapi-{20,}`, `bak-{24,}`, `gsk_{40,}`, `sk-ant-{20,}`, `sk-{40,}`, `AKIA`+16, `gh[pousr]_{30,}`,
+  `xox[baprs]-{10,}`, and `-----BEGIN ... PRIVATE KEY-----`.
+- **The `bak-` floor is 24 and the repo's own ids are 19** - which is the whole point of a floor. The alternative,
+  an ALLOWLIST of known-good ids, is the loophole this class always grows: an allowlist is a list somebody must
+  maintain, and the next real key pasted beside an allowed id inherits its silence.
+- **`mask()` prints the first FOUR characters and the LENGTH, never a tail.** A detector that prints the secret to
+  prove it found the secret has published the secret into a log, a receipt, a transcript and a paste.
+- **Scope is `git ls-files -z`** - a credential in a tracked file is permanent; one in an ignored scratch file is
+  local, and conflating the two produces a rail people learn to skip.
+- **Seven controls, two-sided by construction**: a provider-shaped key IS caught, AND the repo's own 19-character
+  `bak-2026...` ids are NOT. The fake keys are ASSEMBLED AT RUNTIME from fragments, so the selftest file cannot trip
+  the live scan - a detector that flags itself is a detector nobody runs twice.
+- **MEASURED before it was trusted**: 3018 tracked files, 32 skipped (binary/oversized), **4.6 s**, zero findings,
+  rc=0. A rail whose reading nobody has taken is a declaration, not an instrument (D-3212).
+
+**Wiring (a rail that nothing runs is BUG-492's class).** Two `justfile` lines - `--selftest` and live - and BOTH were
+demanded by a rail before this one would pass: `check_rail_registry.py` refused it ("a rail NOTHING RUNS ... a control
+that cannot fire") and `check_rail_families.py` refused it again ("a ladder rail with NO family - the invariant it
+guards has no owner"). Family **F1** and not F2, and the reason is the invariant: F2 members' defects a later commit
+can repair; this one's cannot.
+
+**NOT CLAIMED:** that the tree is free of credentials because the rail says so. The rail reads TRACKED files under
+1 MB with nine known shapes; an unknown provider's shape, a key split across lines, an untracked file, and anything in
+the HISTORY before this act's first run are all outside its verdict. The two claims it does make are narrow and
+measured: nine shapes, 3018 files, 4.6 s, zero findings - and the history search for the one key that prompted all of
+this, which is empty.
+
+## BUG-1566 (HIGH, FIXED 2026-11-17) — A SPLIT MOVED THE SUBJECT AND NOTHING RE-POINTED THE FIVE DECLARATIONS THAT NAMED IT; THE GATE REPORTED SIX FAULTS OF WHICH NONE WAS THE CAUSE
+
+**What was measured (2026-11-17, first whole-set run of the standing rule in 23 hours).**
+
+```
+FAIL rail mutations: the standing rule's teeth are not what the declarations say they are:
+  - mutation over_block_ceiling_is_load_bearing can prove nothing: find-text matches 0 time(s)   [x4]
+  - mutation an_uncontrolled_model_is_refused_before_the_draw: the oracle's BASELINE is not green (rc=1)
+  - mutation an_uncontrolled_model_is_refused_before_the_draw: the runner DID go red, but not through the
+    declared control 'FAIL  output contract: a PREFIX-ONLY declaration is REFUSED' - a RED for an undeclared
+    reason is a crash, not a control
+```
+
+**One cause, six symptoms.** Commit `78227dd1` (2026-11-16 20:38, T-462 limb 2) split the eval harness at the
+measurer/judge boundary: it created `tools/eval_bench_gate.py` and left `import eval_bench_gate` as a DEFERRED
+back-edge inside `model_eval_suite.__getattr__`. Two consequences, both mechanical:
+
+1. **Four mutations' find-text moved with the rule.** MEASURED in the audit that produced this fix: each of the four
+   matched **0** times in `tools/model_eval_suite.py` and **1** time in `tools/eval_bench_gate.py`. A mutation whose
+   find-text matches nothing is a declaration that has DRIFTED FROM REALITY - the gate's own words - and it proves
+   nothing about a rule it can no longer reach.
+2. **The fixture never carried the new module.** `config/rail_mutations.yaml#fixture.include_files` is
+   FILE-GRANULAR BY DESIGN, so a new file must be ADDED to it - and it was not. Every baseline of
+   `tools/model_eval_suite.py --selftest` therefore died in ~0.3 s with
+   `ModuleNotFoundError: No module named 'eval_bench_gate'`, which is why the sixth fault exists and why its cause
+   was printed as a SUBORDINATE clause ("the oracle's BASELINE is not green") rather than as the verdict.
+
+**Why it is a bug and not a nuisance.** The gate that guards the standing rule - *no rule lands without a mutation
+that REDs its oracle* - was itself RED, so for 23 hours every claim that "the rule is declared AND read" rested on a
+gate nobody had seen go green. It was not caught because `scripts/check_rail_mutations.py` is **not a commit-boundary
+rail** (MEASURED today: 167.6 s, and the boundary's nine rails are chosen to stay inside a commit's patience). The
+boundary is exactly where a fleet of declarations is written, and the standing rule is the one declaration fleet that
+no boundary rail reads. That structural gap is T-447's freshness reader, still owed, and it is NOT fixed here.
+
+**This is the THIRD instance of one shape in one file, which is the actual finding.** `config/rail_mutations.yaml`
+already carries two written post-mortems of it: BUG-589 (`governance/bug_status.json` was opened by a runner and not
+carried, so every baseline reddened and "the gate reported the MUTATION as the fault") and BUG-1367 (`tools/r5_fixture_items`
+- the code was carried and the DATA it opens at import was not). Each was fixed by hand-appending one path, and each
+note says the same thing: this list is a SECOND HOME of the runner's import graph, and it drifts. A third hand-append
+would have been the same mistake with a third paragraph.
+
+**The remedy, in the order a reader needs it.**
+
+1. **The four subjects are re-pointed** to `tools/eval_bench_gate.py` and the module is carried, each with the note
+   that the subject MOVED (the file's own convention for this, established by T-374).
+2. **The gate now blames the FIXTURE.** Before any mutation is classified, every DISTINCT `(runner, argv)` is run ONCE
+   against the unmutated fixture. A baseline that is not rc=0 becomes ONE fatal whose subject is the FIXTURE and whose
+   text carries the last non-empty line of the runner's own output -
+   `the FIXTURE cannot run <runner> (rc=1 over N bytes) ... ModuleNotFoundError: No module named 'eval_bench_gate'`.
+   A mutation whose baseline could not run is **not measurable** and is skipped, so the six faults above become ONE
+   sentence that names the missing module. This is BUG-589's lesson applied one level up: *a missing input is a fault
+   about the fixture, never about the mutation.*
+3. **A baseline is a property of the FIXTURE, not of the mutation.** The baseline was re-run once per mutation and it
+   is the same run every time - the fixture is restored after each mutated run, so the bytes before mutation N+1 equal
+   the bytes before mutation 1. MEASURED: **91 mutations over 42 distinct runners**, so 49 runs were re-measuring one
+   thing; the 42 green baselines cost **43.5 s** together, priced at 1.036 s each, so the dedup removes **~51 s per
+   run** of work that measured nothing new. The old loop also hid it: the five broken baselines died in ~0.3 s, so the
+   waste was cheapest exactly where it was wrong.
+4. **Four new controls (19 -> 23), and the blame control asserts the SENTENCE, not the rc.** The rc alone would have
+   passed under the old code too: `_blame_is_the_fixture` requires exactly ONE fatal, starting with
+   `the FIXTURE cannot run \`<runner>\``, carrying the runner's own dying line. A second control prices the dedup
+   (`42 distinct runners for 91 mutations`); a third asserts a GREEN fixture observation is not a fault.
+
+**NOT CLAIMED:** that a green gate now proves the standing rule holds. It proves 90 declared rules red through their
+own controls, 1 negative control stayed green, and 42/42 baselines ran - which is what this instrument measures. What
+it does not measure is whether anything RUNS the instrument on a day nobody commits to it: that is T-447, and the 23
+hours are the receipt.
+
+**Construction observation (recorded because it repeats):** the defect was found by running a rail that had ALREADY
+been run earlier in the session - the first run's six faults were read as "an unrelated red" and set aside while a
+different act was finished. Six faults is not a nuisance, it is a fleet: **a verdict with more than two independent
+faults is a signal that they share a cause, and the cause is usually below the level the faults are stated at.**
+

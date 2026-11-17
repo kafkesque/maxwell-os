@@ -205,6 +205,8 @@ health:
     python3 scripts/check_config_defaults.py --check || [ $? -eq 2 ]   # D-2644: a config value read with a code default is UNDECLARED; 2 = the declared ceiling is stale (read-only; re-record via --record)
     python3 scripts/check_config_duplicate_keys.py --selftest || exit 1   # BUG-730/BUG-492: the duplicate-config-key detector must be SEEN to fire
     python3 scripts/check_config_duplicate_keys.py || exit 1  # BUG-730/C16: a duplicate config key REPLACES its twin SILENTLY (PyYAML last-wins) - one such key emptied ti_to_pt_keywords and killed a routing tier with every other rail green
+    python3 scripts/check_no_secrets.py --selftest || exit 1   # BUG-1565/BUG-492: the credential detector must be SEEN to fire AND seen to stay QUIET on the 19-char `bak-2026...` backup ids this repo really carries - a detector that fires on its own housekeeping is a detector nobody keeps
+    python3 scripts/check_no_secrets.py || exit 1   # BUG-1565: a credential in a TRACKED file is in the history FOREVER - the only defect here that a later commit cannot repair. MEASURED before it was trusted: 3018 tracked files, 4.6 s, zero findings; the sweep that motivated it was done BY HAND while answering a different question, which is why it needed a ladder line
     python3 scripts/lib/handoff.py --selftest || exit 1
     python3 scripts/verify_handoffs.py --check || [ $? -eq 2 ]      # 2 = owner-owed: loud, NOT fatal (BUG-457); D-403; read-only (publish via --record)
     python3 scripts/resolve_dropbox_conflicts.py --selftest || exit 1     # D-2647 tri-state controls (BUG-492)

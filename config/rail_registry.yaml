@@ -146,6 +146,7 @@ tiers:
     - {rail: scripts/rederive_isor_store.py, seconds: 7.9}
     - {rail: scripts/check_measurement_baselines.py, seconds: 7.7}
     - {rail: scripts/check_config_duplicate_keys.py, seconds: 7.3}
+    - {rail: scripts/check_no_secrets.py, seconds: 4.6}
     - {rail: scripts/check_supersession_graph.py, seconds: 7.2}
     - {rail: scripts/resolve_route.py, seconds: 7.0}
     - {rail: pipeline/integrity_check.py, seconds: 6.1}
@@ -633,6 +634,15 @@ families:
     #: NOT F13 (the rail SUITE): F13 owns the ladder's shape, this owns the act's.
     - scripts/gov_close.py
     - scripts/resolve_dropbox_conflicts.py
+    #: BUG-1565 (2026-11-17): THE CREDENTIAL SCAN belongs to F1 and not to F2. F2's sentence is "a declared value
+    #: resolves, has ONE home and a reader"; this rail's subject is not a declaration at all - it is WHAT A COMMIT
+    #: CAN CARRY INTO HISTORY, which is F1's sentence exactly ("the tree, the commit and the hook are one
+    #: legitimate unit"; its members judge what the repository IS). It is also the only rail here whose defect a
+    #: LATER COMMIT CANNOT REPAIR: a committed credential stays in the history, and a history rewrite is the one
+    #: operation this repository has no governed procedure for. MEASURED before it was trusted: 3018 tracked
+    #: files, 4.6 s, zero findings, and 7 controls two-sided - a provider-shaped key IS caught, and the 19-char
+    #: `bak-2026...` backup ids this repo really carries are NOT.
+    - scripts/check_no_secrets.py
   #: F2 DECLARATION RESOLUTION & ONE HOME - every declared value resolves, has ONE home, and a reader.
   #: check_declared_routes.py belongs HERE and not to F3: its subject is a DECLARED VALUE (a route string in
   #: config/decisions_policy.yaml) whose every flag must RESOLVE to a constant the named script actually reads -

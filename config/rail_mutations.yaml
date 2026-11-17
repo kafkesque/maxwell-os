@@ -36,7 +36,15 @@ fixture:
   # MEASURED 2026-09-27: recompute_decision_summary.py --selftest checks its own bug citations against the
   # register, so it reads governance/bug_status.json; while the fixture did not carry it, EVERY baseline of that
   # runner was red and the gate reported the MUTATION as the fault. A declared input that EXISTS is the point.
-  include_files: [scripts/ingest_relabel_rulings.py, scripts/reanchor_retrieval_goldens.py, justfile, governance/bug_status.json, pipeline/feedback.py, pipeline/pipeline_paths.py, scripts/reanchor_retrieval_goldens.py, config/pipeline_config.yaml, maxwell_mcp_server.py, pipeline/corroboration.py, pipeline/stage6_okf_export.py, pipeline/stage6b_anytype_push.py, pipeline/ingest_gate.py, pipeline/book_metadata.py, pipeline/io_guard.py, pipeline/stamp.py, scripts/agent_context_probe.py, knowledge pipeline/checkpoints/book_metadata.jsonl, governance/duplicate_adjudication.json, governance/MUTATION_JOURNAL.jsonl, tools/model_eval_suite.py, tools/model_eval_suite_controls.py, tools/eval_grading.py, tools/eval_suites.py, tools/eval_seat_fixtures.py, tools/model_output_contract.py, tools/r5_reviewer_fixture.py, tools/plan_quality_fixture.py, governance/METRICS.jsonl, pipeline/retrieval_benchmark.py]
+  #: BUG-1566 (2026-11-17): THE THIRD INSTANCE OF THIS SHAPE IN THIS FILE, and the reason the gate now
+  #: blames the FIXTURE instead of the mutation. T-462 limb 2 created tools/eval_bench_gate.py and left
+  #: `import eval_bench_gate` as a DEFERRED back-edge inside model_eval_suite.__getattr__, so the
+  #: fixture ran, the import fired at the attribute access, and EVERY baseline died with
+  #: `ModuleNotFoundError: No module named 'eval_bench_gate'` - which the gate then reported as five
+  #: drifted declarations plus one red-for-an-undeclared-reason, none of which was the cause. The
+  #: previous two instances are recorded below (BUG-589, BUG-1367) and each was fixed the same
+  #: hand-maintained way: this list is a SECOND HOME of the runner's import graph and it drifts.
+  include_files: [scripts/ingest_relabel_rulings.py, scripts/reanchor_retrieval_goldens.py, justfile, governance/bug_status.json, pipeline/feedback.py, pipeline/pipeline_paths.py, scripts/reanchor_retrieval_goldens.py, config/pipeline_config.yaml, maxwell_mcp_server.py, pipeline/corroboration.py, pipeline/stage6_okf_export.py, pipeline/stage6b_anytype_push.py, pipeline/ingest_gate.py, pipeline/book_metadata.py, pipeline/io_guard.py, pipeline/stamp.py, scripts/agent_context_probe.py, knowledge pipeline/checkpoints/book_metadata.jsonl, governance/duplicate_adjudication.json, governance/MUTATION_JOURNAL.jsonl, tools/model_eval_suite.py, tools/model_eval_suite_controls.py, tools/eval_grading.py, tools/eval_suites.py, tools/eval_seat_fixtures.py, tools/model_output_contract.py, tools/eval_bench_gate.py, tools/r5_reviewer_fixture.py, tools/plan_quality_fixture.py, governance/METRICS.jsonl, pipeline/retrieval_benchmark.py]
   # ^ MEASURED 2026-11-06 (D-3353, `over_block_ceiling_is_load_bearing`): the bench ceilings' runner is
   #   tools/model_eval_suite.py and its import chain is FLAT SIBLINGS (eval_grading, eval_suites) plus the two
   #   fixture modules eval_suites imports at the bottom of its own file - `include_dirs` carries only scripts and
@@ -1491,7 +1499,11 @@ mutations:
       direction on a record whose payload really does not name the token.
 
   - id: over_block_ceiling_is_load_bearing
-    subject: tools/model_eval_suite.py
+    #: BUG-1566 (2026-11-17): THE SUBJECT MOVED AND THE DECLARATION DID NOT - T-462 limb 2 (78227dd1)
+    #: split the harness at the measurer/judge boundary and this rule's bytes went into
+    #: tools/eval_bench_gate.py. MEASURED: the find-text matched 0 times in the old subject for 23 hours,
+    #: and a mutation whose find-text matches nothing proves nothing (the entry says so in those words).
+    subject: tools/eval_bench_gate.py
     op: replace
     find: '        if rate > ceiling:'
     replace: '        if False:  # MUTATION (D-3353)'
@@ -1511,7 +1523,11 @@ mutations:
       mutation could make either of them fail on purpose.
 
   - id: ceiling_comparison_is_strict_at_its_own_value
-    subject: tools/model_eval_suite.py
+    #: BUG-1566 (2026-11-17): THE SUBJECT MOVED AND THE DECLARATION DID NOT - T-462 limb 2 (78227dd1)
+    #: split the harness at the measurer/judge boundary and this rule's bytes went into
+    #: tools/eval_bench_gate.py. MEASURED: the find-text matched 0 times in the old subject for 23 hours,
+    #: and a mutation whose find-text matches nothing proves nothing (the entry says so in those words).
+    subject: tools/eval_bench_gate.py
     op: replace
     find: '        if rate > ceiling:'
     replace: '        if rate >= ceiling:'
@@ -1530,7 +1546,11 @@ mutations:
       failure modes are opposite directions of the same line.
 
   - id: off_instrument_rows_are_excluded
-    subject: tools/model_eval_suite.py
+    #: BUG-1566 (2026-11-17): THE SUBJECT MOVED AND THE DECLARATION DID NOT - T-462 limb 2 (78227dd1)
+    #: split the harness at the measurer/judge boundary and this rule's bytes went into
+    #: tools/eval_bench_gate.py. MEASURED: the find-text matched 0 times in the old subject for 23 hours,
+    #: and a mutation whose find-text matches nothing proves nothing (the entry says so in those words).
+    subject: tools/eval_bench_gate.py
     op: replace
     find: '        return "older_instrument"'
     replace: '        return POOL  # MUTATION (BUG-1316)'
@@ -1551,7 +1571,11 @@ mutations:
       that can return it.
 
   - id: an_incomplete_population_is_a_reading
-    subject: tools/model_eval_suite.py
+    #: BUG-1566 (2026-11-17): THE SUBJECT MOVED AND THE DECLARATION DID NOT - T-462 limb 2 (78227dd1)
+    #: split the harness at the measurer/judge boundary and this rule's bytes went into
+    #: tools/eval_bench_gate.py. MEASURED: the find-text matched 0 times in the old subject for 23 hours,
+    #: and a mutation whose find-text matches nothing proves nothing (the entry says so in those words).
+    subject: tools/eval_bench_gate.py
     op: replace
     find: '    complete = unreached == 0 and not gold_mismatch'
     replace: '    complete = True  # MUTATION (BUG-1369)'

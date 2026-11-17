@@ -13,9 +13,9 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1633 decisions (census stamp 5d3e6f67a9409034, 2026-11-16) · 1406 bugs (366 open / 1038 closed / 2 held; highest OPEN = BUG-1564) · 130 open tasks (MUST 42 / SHOULD 82 / WORTH 6; OWNER-moved 1, pipeline-moved 129; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1634 decisions (census stamp b3b1f4bddeda3be5, 2026-11-16) · 1408 bugs (366 open / 1040 closed / 2 held; highest OPEN = BUG-1564) · 130 open tasks (MUST 42 / SHOULD 82 / WORTH 6; OWNER-moved 1, pipeline-moved 129; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1633 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 895 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1633, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1634 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 896 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1634, D-2987/BUG-765)
 >
 > Open BUGS by severity (population = the census's 366 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 102 · 🟨 MED 197 · 🟩 LOW 52 · UNLABELLED 0 (BUG-757) of 366 open.
 >
@@ -15495,3 +15495,25 @@ A crude bound a rail can check outranks an exact budget no instrument can.
 **Not claimed:** a rung is not refused for having an unreadable ceiling — only refused the right to *act as if it knew
 where that ceiling is*. And `quota_source` still has **no machine consumer in the tree** (one grep hit: a comment). That
 consumer rail remains owed by BUG-1554's resolution; the file now says so next to the field.
+D-3538 (2026-11-17) — Two rails, one invariant: a control that cannot fire, and a verdict that names the wrong subject.
+
+BUG-1565 landed the credential scan (nine provider shapes, masks that print a prefix and a length and never a tail,
+scope = git ls-files, seven two-sided controls, 3018 tracked files in 4.6 s with zero findings) because no rail in
+this repository looked at a file's CONTENT for a key - the one defect class a later commit cannot repair.
+
+BUG-1566 repaired the standing rule's own gate, which had been red for 23 hours because a split (78227dd1) moved a
+rule's bytes into tools/eval_bench_gate.py and nothing re-pointed the four declarations that named the old home, while
+the gate's own fixture never carried the module the split created. The verdict the gate printed was six faults, and
+the cause appeared as a subordinate clause: five declarations had drifted and one mutation went red for an undeclared
+reason, when the truth was that the fixture could not import its runner at all.
+
+What was learned and is now declared rather than remembered: a baseline is a property of the FIXTURE, not of the
+mutation that consumes it (91 mutations share 42 baselines, and re-running the other 49 measured nothing new: 43.5 s
+of baseline work measured green, ~51 s removed per run), and a fault about the setup must be reported ONCE, at the
+grain of the setup, carrying the line the runner died on. A control for that rule has to assert the sentence, because
+the exit code was identical when the blame was wrong.
+
+What is deliberately NOT claimed: that a green mutation gate proves the standing rule holds on a day nobody commits.
+The gate is not at the commit boundary (167.6 s, and the boundary's nine rails are chosen to stay inside a commit's
+patience), so the freshness gap that let five declarations rot through a whole working day is T-447's reader, still
+owed. This decision governs the BLAME and the GRAIN; the cadence is a separate debt and it stays named.

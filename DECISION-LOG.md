@@ -13,9 +13,9 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1644 decisions (census stamp c7f4adf27e543933, 2026-11-17) · 1424 bugs (369 open / 1053 closed / 2 held; highest OPEN = BUG-1582) · 123 open tasks (MUST 39 / SHOULD 80 / WORTH 4; OWNER-moved 1, pipeline-moved 122; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1645 decisions (census stamp 9e845c450795cb99, 2026-11-17) · 1425 bugs (369 open / 1054 closed / 2 held; highest OPEN = BUG-1582) · 123 open tasks (MUST 39 / SHOULD 80 / WORTH 4; OWNER-moved 1, pipeline-moved 122; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1644 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 905 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1644, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1645 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 906 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1645, D-2987/BUG-765)
 >
 > Open BUGS by severity (population = the census's 369 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 102 · 🟨 MED 200 · 🟩 LOW 52 · UNLABELLED 0 (BUG-757) of 369 open.
 >
@@ -15913,3 +15913,21 @@ LAST mention pays.
 anchor tracks the last *compliant observation* and had ratcheted down when the ruler was wrong. The only lawful move was
 to re-baseline a gitignored file: T-445's hole, used deliberately and disclosed in BUG-1582. The diff shows the ruler
 change and the ceilings sit AT the measurement with zero slack, which is the only reason it is not a mute.
+## D-3549 — a declared owed instrument is not a citation
+
+**The one-sentence version.** Two correct rules met head-on the first time a declaration named a file: a face may not
+assert an absent path, and a declaration must name one — so the faces needed to ask *which kind of absence* they were
+looking at, which is a question the gate oracle one level down had already answered.
+
+**How it was found.** At the preflight of the payment commit. Three faults, one per face, one line, same path.
+
+**Why the fault was wrong even though the rule was right.** The register said, in the row itself, that this path is the
+instrument T-417 owes and nobody has written. A face rendering that row is not asserting a file; it is rendering a debt.
+
+**The precedent that made the fix obvious.** `gate_command_absent` is a NOTE in `check_gate_oracle`, with the reasoning
+recorded: faulting a row for naming its own deliverable teaches the next author to stop naming it. The faces had no way
+to make that distinction; now they do.
+
+**Why it cannot be widened cheaply.** The set comes from the register's own declarations on live rows, it shrinks by
+itself as instruments are written, and both directions are controlled — an undeclared path still fires, even beside a
+declared one.

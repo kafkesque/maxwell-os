@@ -41844,3 +41844,30 @@ decisions:
   bugs:
   - BUG-1581
   does_not_supersede: []
+- id: D-3549
+  date: '2026-11-17'
+  state: ACTIVE
+  category: A DECLARED OWED INSTRUMENT IS NOT A CITATION - TWO CORRECT RULES MET HEAD-ON THE MOMENT A DECLARATION NAMED A FILE, AND THE FACES NEEDED TO ASK WHICH KIND OF ABSENCE THEY WERE LOOKING AT
+  title: A face may name a path the register itself declares as owed. The D-405 assertion rule keeps its full force everywhere else, and the exemption shrinks by itself as instruments get written.
+  decision: 'MEASURED 2026-11-17 (BUG-1583), at the preflight of the commit that paid 67 declarations: all three governance faces went RED with "cites scripts/lane_a_wave_report.py, which does not exist
+    - a citation whose subject is absent is an assertion (D-405)". Both rules were right. D-405 stops a live claim asserting a file it never had; D-3544 REQUIRES a declaration to name the instrument it
+    owes, which is by definition a file nobody has written. The faces render each live row WITH ITS GATE, so the two rules met the moment the first declaration landed - and they had never met before because
+    no declaration had ever named anything. THE RULE. `owed_instruments()` returns every path a LIVE `instrument_missing` row declares as owed, and `live_faults` exempts exactly those. THE PRINCIPLE IS
+    NOT NEW AND IT ALREADY HAD A HOME: `check_gate_oracle` treats `gate_command_absent` as a NOTE, never a fault, on the stated ground that "a rail that faults a row for naming its own deliverable would
+    teach the next author to stop naming it". A row that is CREATING a path is not ASSERTING it, and this decision is that distinction applied one surface over rather than a new judgement. WHY THE EXEMPTION
+    CANNOT BE WIDENED CHEAPLY. It is scoped to the register''s own declarations on live rows, it is checked in both directions (the same line still fires when the path is not declared owed, and an undeclared
+    path fires BESIDE a declared one), and it SHRINKS BY ITSELF: the day an instrument is written the row becomes decidable and the path leaves the set, and a row that drops its declaration stops being
+    exempt immediately. NOT CLAIMED: that a face citing an owed instrument is informative to a reader who does not also read the register - it renders a debt, and a debt is only legible beside the row that
+    owes it.'
+  files:
+  - scripts/check_governance_faces.py
+  - config/rail_mutations.yaml
+  related:
+  - D-3401
+  - D-3544
+  - D-3546
+  - D-3547
+  - D-3548
+  bugs:
+  - BUG-1583
+  does_not_supersede: []

@@ -8,9 +8,9 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1644 decisions (census stamp c7f4adf27e543933, 2026-11-17) · 1424 bugs (369 open / 1053 closed / 2 held; highest OPEN = BUG-1582) · 123 open tasks (MUST 39 / SHOULD 80 / WORTH 4; OWNER-moved 1, pipeline-moved 122; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1645 decisions (census stamp 9e845c450795cb99, 2026-11-17) · 1425 bugs (369 open / 1054 closed / 2 held; highest OPEN = BUG-1582) · 123 open tasks (MUST 39 / SHOULD 80 / WORTH 4; OWNER-moved 1, pipeline-moved 122; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1644 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 905 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1644, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1645 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 906 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1645, D-2987/BUG-765)
 >
 > Open BUGS by severity (population = the census's 369 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 102 · 🟨 MED 200 · 🟩 LOW 52 · UNLABELLED 0 (BUG-757) of 369 open.
 >
@@ -50386,3 +50386,31 @@ the next reader does not have to reconstruct why the anchor moved.
 that measures it: the ceiling may rise when (a) the diff contains the instrument change, and (b) the new ceiling equals
 the new measurement exactly. That is the same licence shape T-445 was designed to require (a decision id absent from
 HEAD), and the two should be built together rather than twice.
+
+## BUG-1583 (MED, FIXED 2026-11-17 by D-3549) — TWO CORRECT RULES COLLIDED: A DECLARATION MUST NAME A FILE THAT DOES NOT EXIST, AND NO FACE MAY CITE ONE — SO PAYING 67 DECLARATIONS TURNED ALL THREE GOVERNANCE FACES RED
+
+**Found by** the commit that paid the declarations, at the preflight: `check_governance_faces` failed with three faults,
+one per face, all the same line:
+
+    MASTER-TASK-REGISTER.md:24 cites scripts/lane_a_wave_report.py, which does not exist - a citation whose subject is
+    absent is an assertion (D-405): cite the file that runs, or drop the citation
+
+Every part of that is right and the fault was still wrong. D-405 exists so a face cannot assert a file it never had.
+D-3544 requires a declaration to NAME the instrument it owes - by definition a file that does not exist yet. The faces
+render each live row WITH ITS GATE, so the two rules met head-on the moment the first declaration landed, and they had
+never met before only because no declaration had ever named something.
+
+**THE DISTINCTION THE FACES WERE MISSING, AND IT ALREADY HAD A HOME.** `check_gate_oracle` settled this one level down
+and its own docstring says why: `gate_command_absent` is a NOTE, never a fault, because "a rail that faults a row for
+naming its own deliverable would teach the next author to stop naming it". A row that is CREATING a path is not
+ASSERTING it. The faces simply had no way to ask which kind of absence they were looking at.
+
+**FIXED (D-3549).** `owed_instruments()` reads the register and returns every path that a LIVE `instrument_missing` row
+declares as owed; `live_faults` exempts exactly those and nothing else. Deliberately narrow, and controlled in both
+directions: the same line still fires when the path is NOT declared owed, and an undeclared path fires BESIDE a declared
+one, so declaring one instrument cannot launder another. Three controls (49 -> 52), one mutation
+(`a_declared_owed_instrument_is_not_a_citation`).
+
+**NOT CLAIMED: that the exemption makes the faces weaker.** It is scoped to paths the register itself declares, on live
+rows only, so the set shrinks by itself as instruments get written - and a row that DROPS its declaration immediately
+stops being exempt.

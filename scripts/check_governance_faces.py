@@ -159,7 +159,38 @@ def owner_moved_count() -> int:
                if str(t.get("state")) not in ("done", "superseded", "rule") and t.get("mover") == "owner")
 
 
-def live_faults(path: Path, lines: list[str], cfg_d: dict, owner_moved: int) -> list[str]:
+def owed_instruments() -> set[str]:
+    """The paths the register DECLARES as instruments it owes - by D-3544 a declaration MUST name one (BUG-1583).
+
+    MEASURED 2026-11-17, on the payment that made the declarations: the faces render each live row with its gate, so
+    the moment T-417's gate named `scripts/lane_a_wave_report.py` - an instrument the row OWES and nobody has written
+    - all three faces went red with "cites ... which does not exist - a citation whose subject is absent is an
+    assertion (D-405)". Two rules were both right and they collided: D-405 says a live claim may not cite an absent
+    file, and D-3544 REQUIRES the declaration to name exactly such a file. The distinction the faces were missing is
+    the one `check_gate_oracle` already makes one home over: a row that is CREATING a path is not ASSERTING it
+    (`gate_command_absent` is a NOTE, never a fault - "a rail that faults a row for naming its own deliverable would
+    teach the next author to stop naming it"). So an absent citation is an assertion UNLESS the register declares it
+    as owed, and this is that set.
+    """
+    from lib.decidability import (
+        command_targets,  # noqa: PLC0415 - one home for "what does this gate name"
+    )
+
+    reg = yaml.safe_load((REPO / "config" / "task_register.yaml").read_text(encoding="utf-8")) or {}
+    owed: set[str] = set()
+    for row in reg.get("tasks") or []:
+        if str(row.get("state")) not in ("open", "blocked", "doing"):
+            continue
+        if str(row.get("no_command_reason") or "") != "instrument_missing":
+            continue
+        scripts, _ = command_targets(row.get("gate"))
+        owed.update(scripts)
+    return owed
+
+
+def live_faults(
+    path: Path, lines: list[str], cfg_d: dict, owner_moved: int, owed: set[str] | None = None
+) -> list[str]:
     """D-2985: the LIVE region (above the history marker) is a claim surface. Three limbs, each with its repair:
     (1) a hand line may not claim to BE the live index - the label has one home;
     (2) a file a live claim NAMES must exist (D-405: a citation whose subject is absent is an assertion);
@@ -182,7 +213,10 @@ def live_faults(path: Path, lines: list[str], cfg_d: dict, owner_moved: int) -> 
                             f"date-scope it so it reads as a snapshot")
         for m in LIVE_PATH_RE.finditer(line):
             rel = m.group(1)
-            if not (REPO / rel).exists():
+            #: A DECLARED OWED INSTRUMENT IS NOT A CITATION (BUG-1583/D-3544). The register says in the row itself
+            #: that this path is the instrument the row owes and nobody has written, so the face is not asserting a
+            #: file - it is rendering a debt. Every OTHER absent path is the assertion D-405 polices, unchanged.
+            if not (REPO / rel).exists() and rel not in (owed or set()):
                 problems.append(f"{path.name}:{n} cites {rel}, which does not exist - a citation whose subject is "
                                 f"absent is an assertion (D-405): cite the file that runs, or drop the citation")
     return problems
@@ -770,9 +804,8 @@ def _selftest_history_faults() -> list[tuple[str, bool]]:
 
 def _selftest_live_region(cfg_d: dict) -> list[tuple[str, bool]]:
     """D-2985: the LIVE region's three limbs, in BOTH directions (BUG-492)."""
-    def faults(body: list[str], owner: int = 0) -> list[str]:
-        return live_faults(Path("FACE.md"), body, cfg_d, owner)
-
+    def faults(body: list[str], owner: int = 0, owed: set[str] | None = None) -> list[str]:
+        return live_faults(Path("FACE.md"), body, cfg_d, owner, owed)
     lane = "> **OWNER LANE (1) — what ONLY YOU can move:**"
     return [
         ("a HAND HEADING that claims to be the live index must fire (the shape the first rule was blind to)",
@@ -789,6 +822,16 @@ def _selftest_live_region(cfg_d: dict) -> list[tuple[str, bool]]:
          len(faults(["MEASURED 2026-10-15: ~/.config/goose/config.yaml:311 reads active_provider: custom_deepseek"])) == 0),
         ("a genuinely dangling repo citation still fires BESIDE the same home path (the fix must not blind the rule)",
          len(faults(["~/.config/goose/config.yaml:311 and scripts/no_such_rail.py"])) == 1),
+        # BUG-1583/D-3544: the collision the payment produced. A DECLARED owed instrument is not a citation, and the
+        # exemption is NARROW - it covers only the paths the register says in the row itself that it owes.
+        ("a DECLARED owed instrument makes no problem - the face is rendering a debt, not asserting a file",
+         len(faults(["| T-417 | python3 scripts/lane_a_wave_report.py - a wave |"],
+                    owed={"scripts/lane_a_wave_report.py"})) == 0),
+        ("the SAME line still fires when the path is NOT declared owed - the exemption is not a blanket",
+         len(faults(["| T-417 | python3 scripts/lane_a_wave_report.py - a wave |"], owed=set())) == 1),
+        ("an undeclared path fires BESIDE a declared one (declaring one instrument cannot launder another)",
+         len(faults(["scripts/lane_a_wave_report.py and scripts/no_such_rail.py"],
+                    owed={"scripts/lane_a_wave_report.py"})) == 1),
         ("owner-moved work with no owner lane in the face must fire",
          len(faults(["the face says nothing about who moves what"], owner=2)) == 1),
         ("the same face carrying the owner lane makes no problem",
@@ -956,14 +999,14 @@ def main(argv: list[str] | None = None) -> int:
         problems.extend(check_header_census(face, bug, dec))
         problems.extend(check_live_census(face, bug, dec))
         problems.extend(history_faults(face, face_lines, states, closed, known))
-        problems.extend(live_faults(face, face_lines, sync_cfg, owner_moved))
+        problems.extend(live_faults(face, face_lines, sync_cfg, owner_moved, owed_instruments()))
         problems.extend(heading_faults(face, face_lines, sync_cfg))
         problems.extend(glyph_faults(sync_cfg, face))
     if BUGLOG_FACE.exists():
         problems.extend(check_buglog_tiers(BUGLOG_FACE, open_ids, known))
         blog_lines = BUGLOG_FACE.read_text(encoding="utf-8").splitlines()
         problems.extend(history_faults(BUGLOG_FACE, blog_lines, states, closed, known))
-        problems.extend(live_faults(BUGLOG_FACE, blog_lines, sync_cfg, owner_moved))
+        problems.extend(live_faults(BUGLOG_FACE, blog_lines, sync_cfg, owner_moved, owed_instruments()))
         problems.extend(heading_faults(BUGLOG_FACE, blog_lines, sync_cfg))
         problems.extend(glyph_faults(sync_cfg, BUGLOG_FACE))
     else:

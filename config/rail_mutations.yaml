@@ -2258,3 +2258,26 @@ mutations:
       by a mention, which is the same defect as an excuse wearing a declared code's clothes, one population over. The
       loaded property is that the instrument is what the gate names FIRST, because that is what an author wrote down
       to be RUN; the mutation inverts the rule so the last mention pays, and every control that states it reds.
+
+  #: APPENDED 2026-11-17 (D-3549/BUG-1583): the collision the payment produced. D-405 says a live claim may not cite
+  #: an absent file; D-3544 REQUIRES a declaration to name exactly such a file. Both were right, and the moment T-417
+  #: declared `scripts/lane_a_wave_report.py` all three faces went red citing D-405. The mutation removes the
+  #: exemption, so a declared debt reads as an assertion again, and the two controls that state the boundary must red.
+  - id: a_declared_owed_instrument_is_not_a_citation
+    subject: scripts/check_governance_faces.py
+    op: replace
+    find: '            if not (REPO / rel).exists() and rel not in (owed or set()):'
+    replace: '            if not (REPO / rel).exists():  # MUTATION (D-3549): a declared owed instrument is a citation again'
+    runner: scripts/check_governance_faces.py
+    runner_args: [--selftest]
+    expect: red
+    mutated_rc: 1
+    marker: '!!  a DECLARED owed instrument makes no problem - the face is rendering a debt, not asserting a file'
+    why: >-
+      BUG-1583 MEASURED 2026-11-17, in the commit that paid 67 declarations: the faces render each live row WITH ITS
+      GATE, so naming an owed instrument turned three faces red. The distinction is the one `check_gate_oracle` already
+      makes one home over - a row that is CREATING a path is not ASSERTING it, and `gate_command_absent` is a NOTE
+      there for exactly that reason ("a rail that faults a row for naming its own deliverable would teach the next
+      author to stop naming it"). The exemption is deliberately NARROW: only paths the register itself declares as
+      owed on a live `instrument_missing` row, so declaring one instrument cannot launder another - which is the
+      second control the mutation reds.

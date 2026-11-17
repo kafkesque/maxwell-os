@@ -827,11 +827,10 @@ unrouted:
   #: rather than by a rail. Declared rather than papered over; the cure is a `conversion_admission` capability owning
   #: stage0_convert.py, the receipt schema and the validator set, which would LOWER the debt.
   T-393: route_graph_incomplete
-  #: T-395 (2026-11-14): the subject is the T-391 SCORER, which does not exist yet - governance/evidence/t391_blind/ holds
-  #: the sample and the answer sheet, and nothing owns reading them. Declared rather than routed to a capability that
-  #: would have to invent its own receipt; the cure is the same gold_set capability that would route T-383, T-389 and
-  #: T-391 at once.
-  T-395: route_graph_incomplete
+  #: T-395's `route_graph_incomplete` declaration was REMOVED 2026-11-17: the row is `done` (the 30 blind answers were
+  #: scored against the machine's class), so the reason outlived the item it explained and `resolve_route` reported it as
+  #: a STALE unrouted declaration - the first whole-set ladder scan found it after it had been carried for three days
+  #: (T-447). A per-item override is a claim about an OPEN row; when the row closes, the claim must close with it.
   #: BUG-1239 (2026-11-04): `MAXWELL_RUN_ID` is derived from a second-resolution stamp and EVERY stage directory
   #: is derived from it, so two pipeline runs started in one second share one eight-stage tree. Declared
   #: route_graph_incomplete rather than routed, and the reason is MEASURED, not convenient: this registry's own

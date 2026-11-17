@@ -66,7 +66,7 @@ columns:
   pipeline_run_id: {role: state, why: "MEASURED 2026-10-24: ONE value on 7,649/7,649 rows (rechunk-v4-20260929) - the store holds ONE run's artifact (D-2943). REVERTED from `sparse` to `state` on the BUG-990 evidence row's withdrawal (BUG-994): the single blank (f523504e) is gone, so `sparse` (0 < nonblank < rows) became a false claim and the single-run stamp is `state` (one fact per row)."}
   citation: {role: value, why: "REVERTED from `sparse` to default `value` on the BUG-990 evidence row's withdrawal (BUG-994): non-blank 7,649/7,649 (720 distinct) - the single blank (f523504e) is gone, so the column now satisfies `value` (non-blank on every row, varies)."}
   primary_source: {role: value, why: "REVERTED from `sparse` to `value` on the BUG-990 evidence row's withdrawal (BUG-994): non-blank 7,649/7,649 (968 distinct) - the single blank (f523504e) is gone."}
-  source_authors: {role: sparse, why: "non-blank 7,634/7,649 (1,505 distinct) - the 15 single-concept rows (D-3130) are blank because source_provenance reads book identity but not the author list; `sparse` keeps that 15-row gap visible."}
+  source_authors: {role: value, why: "REVERTED from `sparse` to `value` on 2026-11-17, the same move BUG-994 made for source_diversity one line below: the declaration said 'non-blank 7,634/7,649 - the 15 single-concept rows (D-3130) are blank', and MEASURED today the gap it existed to keep visible has CLOSED - non-blank 7,649/7,649 (1,477 distinct), 0 hollow. A `sparse` role whose stated reason has no rows left is a declaration describing a store that no longer exists, and `check_store_columns` said so as a SPARSE-VIOLATION rather than as drift. The 15 rows gained an author list in the D-3540/D-3440 re-derivation (commit 8ae1b009, 2026-11-17), which rewrote the derived cells; if a future run writes a blank author list again the SPARSE-VIOLATION returns by itself, because the role is what makes the gap visible."}
   source_diversity: {role: value, why: "REVERTED from `sparse` to default `value` on the BUG-990 evidence row's withdrawal (BUG-994): non-blank 7,649/7,649 (94 distinct). The value is DERIVED (== |source_ids|, D-2309/D-2993); the 14 single-concept PASS rows were re-derived to 1 (BUG-989) and the single f523504e blank is gone."}
   verifier_model: {role: state, population: s5_verified, outside: absent, why: "MEASURED 2026-10-12: ONE value inside the S5 tier (6,591/6,591 rows, distinct 1) - the pinned DeBERTa-v3-large NLI + threshold that judged those rows. RESHAPED 2026-10-12 (BUG-737, scripts/normalize_absent_shape.py): the 1,049 sidecar rows now carry a TRUE NULL, so count(verifier_model) reads 6,591 and can no longer claim a value on a row no verifier judged (D-2957). The manufacturing point is closed too: pipeline/stage6_commit.py now writes _safe_str(...) or None, so a new run cannot reintroduce the blank."}
   # ---- state: one value that IS this run's fact (a stamp or a genuinely single-state flag) ----
@@ -122,7 +122,7 @@ measured:
     application:
       distinct: 6600
       hollow: 0
-      mentions: 106
+      mentions: 108
       nonblank: 6600
       nonnull: 7649
       rows: 7649
@@ -136,14 +136,14 @@ measured:
     boundary:
       distinct: 7648
       hollow: 0
-      mentions: 181
+      mentions: 199
       nonblank: 7649
       nonnull: 7649
       rows: 7649
     citation:
-      distinct: 720
+      distinct: 1477
       hollow: 0
-      mentions: 70
+      mentions: 78
       nonblank: 7649
       nonnull: 7649
       rows: 7649
@@ -164,7 +164,7 @@ measured:
     classification_status:
       distinct: 2
       hollow: 0
-      mentions: 18
+      mentions: 19
       nonblank: 7649
       nonnull: 7649
       rows: 7649
@@ -183,23 +183,23 @@ measured:
       nonnull: 7649
       rows: 7649
     confidence_score:
-      distinct: 118
+      distinct: 127
       hollow: 0
-      mentions: 16
+      mentions: 17
       nonblank: 6600
       nonnull: 6600
       rows: 7649
     consequence:
       distinct: 7649
       hollow: 0
-      mentions: 79
+      mentions: 86
       nonblank: 7649
       nonnull: 7649
       rows: 7649
     content_type:
       distinct: 5
       hollow: 0
-      mentions: 145
+      mentions: 148
       nonblank: 7649
       nonnull: 7649
       rows: 7649
@@ -213,7 +213,7 @@ measured:
     context:
       distinct: 13
       hollow: 0
-      mentions: 110
+      mentions: 117
       nonblank: 6600
       nonnull: 6600
       rows: 7649
@@ -234,14 +234,14 @@ measured:
     definition:
       distinct: 7649
       hollow: 0
-      mentions: 238
+      mentions: 247
       nonblank: 7649
       nonnull: 7649
       rows: 7649
     depth:
       distinct: 4
       hollow: 0
-      mentions: 159
+      mentions: 161
       nonblank: 7649
       nonnull: 7649
       rows: 7649
@@ -255,7 +255,7 @@ measured:
     discipline:
       distinct: 67
       hollow: 0
-      mentions: 248
+      mentions: 257
       nonblank: 7649
       nonnull: 7649
       rows: 7649
@@ -283,7 +283,7 @@ measured:
     domains:
       distinct: 1328
       hollow: 1055
-      mentions: 187
+      mentions: 189
       nonblank: 7649
       nonnull: 7649
       rows: 7649
@@ -297,35 +297,35 @@ measured:
     duplicate_of:
       distinct: 0
       hollow: 0
-      mentions: 17
+      mentions: 18
       nonblank: 0
       nonnull: 0
       rows: 7649
     elaboration:
       distinct: 6600
       hollow: 0
-      mentions: 47
+      mentions: 49
       nonblank: 6600
       nonnull: 6600
       rows: 7649
     epistemic_status:
       distinct: 4
       hollow: 0
-      mentions: 18
+      mentions: 19
       nonblank: 6600
       nonnull: 6600
       rows: 7649
     evidence:
       distinct: 2
       hollow: 0
-      mentions: 218
+      mentions: 245
       nonblank: 7649
       nonnull: 7649
       rows: 7649
     evidence_passages:
       distinct: 7649
       hollow: 0
-      mentions: 55
+      mentions: 58
       nonblank: 7649
       nonnull: 7649
       rows: 7649
@@ -339,7 +339,7 @@ measured:
     extraction_type:
       distinct: 4
       hollow: 0
-      mentions: 80
+      mentions: 81
       nonblank: 7649
       nonnull: 7649
       rows: 7649
@@ -353,14 +353,14 @@ measured:
     failure_mode:
       distinct: 7374
       hollow: 0
-      mentions: 37
+      mentions: 38
       nonblank: 7374
       nonnull: 7649
       rows: 7649
     fb_id:
       distinct: 7649
       hollow: 0
-      mentions: 226
+      mentions: 235
       nonblank: 7649
       nonnull: 7649
       rows: 7649
@@ -388,7 +388,7 @@ measured:
     gen_model:
       distinct: 1
       hollow: 0
-      mentions: 101
+      mentions: 104
       nonblank: 7649
       nonnull: 7649
       rows: 7649
@@ -402,21 +402,21 @@ measured:
     is_convergent:
       distinct: 2
       hollow: 0
-      mentions: 57
+      mentions: 59
       nonblank: 7649
       nonnull: 7649
       rows: 7649
     is_summary:
       distinct: 1
       hollow: 0
-      mentions: 28
+      mentions: 29
       nonblank: 7649
       nonnull: 7649
       rows: 7649
     isor:
       distinct: 403
       hollow: 0
-      mentions: 17
+      mentions: 19
       nonblank: 6600
       nonnull: 6600
       rows: 7649
@@ -430,7 +430,7 @@ measured:
     keywords:
       distinct: 6585
       hollow: 0
-      mentions: 24
+      mentions: 25
       nonblank: 6585
       nonnull: 6585
       rows: 7649
@@ -444,7 +444,7 @@ measured:
     mechanism:
       distinct: 7649
       hollow: 0
-      mentions: 168
+      mentions: 175
       nonblank: 7649
       nonnull: 7649
       rows: 7649
@@ -458,14 +458,14 @@ measured:
     name:
       distinct: 7646
       hollow: 0
-      mentions: 534
+      mentions: 573
       nonblank: 7649
       nonnull: 7649
       rows: 7649
     needs_human_review:
       distinct: 2
       hollow: 0
-      mentions: 14
+      mentions: 15
       nonblank: 7649
       nonnull: 7649
       rows: 7649
@@ -479,21 +479,21 @@ measured:
     pipeline_commit:
       distinct: 4
       hollow: 0
-      mentions: 94
+      mentions: 100
       nonblank: 7649
       nonnull: 7649
       rows: 7649
     pipeline_run_id:
       distinct: 1
       hollow: 0
-      mentions: 49
+      mentions: 53
       nonblank: 7649
       nonnull: 7649
       rows: 7649
     practicality:
       distinct: 3
       hollow: 0
-      mentions: 11
+      mentions: 12
       nonblank: 6600
       nonnull: 6600
       rows: 7649
@@ -505,9 +505,9 @@ measured:
       nonnull: 6585
       rows: 7649
     primary_source:
-      distinct: 968
+      distinct: 967
       hollow: 0
-      mentions: 24
+      mentions: 28
       nonblank: 7649
       nonnull: 7649
       rows: 7649
@@ -521,7 +521,7 @@ measured:
     provenance:
       distinct: 1
       hollow: 0
-      mentions: 167
+      mentions: 182
       nonblank: 7649
       nonnull: 7649
       rows: 7649
@@ -535,77 +535,77 @@ measured:
     s5_reason:
       distinct: 8
       hollow: 0
-      mentions: 12
+      mentions: 13
       nonblank: 7649
       nonnull: 7649
       rows: 7649
     schema_version:
       distinct: 1
       hollow: 0
-      mentions: 165
+      mentions: 171
       nonblank: 7649
       nonnull: 7649
       rows: 7649
     source_authors:
-      distinct: 1505
+      distinct: 1477
       hollow: 0
-      mentions: 26
-      nonblank: 7635
-      nonnull: 7635
+      mentions: 30
+      nonblank: 7649
+      nonnull: 7649
       rows: 7649
     source_books:
-      distinct: 1504
+      distinct: 1477
       hollow: 0
-      mentions: 56
+      mentions: 63
       nonblank: 7649
       nonnull: 7649
       rows: 7649
     source_clusters:
       distinct: 6586
       hollow: 1064
-      mentions: 18
+      mentions: 19
       nonblank: 7649
       nonnull: 7649
       rows: 7649
     source_diversity:
       distinct: 94
       hollow: 0
-      mentions: 39
+      mentions: 41
       nonblank: 7649
       nonnull: 7649
       rows: 7649
     source_ids:
       distinct: 1477
       hollow: 0
-      mentions: 44
+      mentions: 47
       nonblank: 7649
       nonnull: 7649
       rows: 7649
     source_principle_ids:
       distinct: 6586
       hollow: 1064
-      mentions: 14
+      mentions: 15
       nonblank: 7649
       nonnull: 7649
       rows: 7649
     source_segments:
       distinct: 7635
       hollow: 15
-      mentions: 21
+      mentions: 24
       nonblank: 7649
       nonnull: 7649
       rows: 7649
     source_text:
       distinct: 6600
       hollow: 0
-      mentions: 26
+      mentions: 28
       nonblank: 6600
       nonnull: 6600
       rows: 7649
     status:
       distinct: 2
       hollow: 0
-      mentions: 177
+      mentions: 188
       nonblank: 7649
       nonnull: 7649
       rows: 7649
@@ -633,7 +633,7 @@ measured:
     type_body:
       distinct: 1049
       hollow: 0
-      mentions: 5
+      mentions: 6
       nonblank: 1049
       nonnull: 1049
       rows: 7649
@@ -647,21 +647,21 @@ measured:
     verification_method:
       distinct: 3
       hollow: 0
-      mentions: 7
+      mentions: 8
       nonblank: 6600
       nonnull: 6600
       rows: 7649
     verification_results:
       distinct: 4920
       hollow: 1049
-      mentions: 22
+      mentions: 23
       nonblank: 7649
       nonnull: 7649
       rows: 7649
     verifier_model:
       distinct: 1
       hollow: 0
-      mentions: 10
+      mentions: 11
       nonblank: 6600
       nonnull: 6600
       rows: 7649

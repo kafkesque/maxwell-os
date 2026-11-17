@@ -2,9 +2,9 @@
   "schema_version": "1.2",
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
-  "total_ids": 1427,
-  "open_n": 369,
-  "closed_n": 1056,
+  "total_ids": 1429,
+  "open_n": 370,
+  "closed_n": 1057,
   "held_n": 2,
   "c15_threshold": 5,
   "c15_must_append_to_handoffs": true,
@@ -3885,6 +3885,15 @@
       "artifacts": [
         "temp/decidability_last.json"
       ]
+    },
+    {
+      "id": "BUG-1587",
+      "title": "(HIGH, OPEN 2026-11-17) \u2014 THE ROUTE GRAPH'S DEBT MORE THAN DOUBLED AGAINST A SHRINK-ONLY CEILING, AND THE POPULATION CONTAINS ROWS OLDER",
+      "events": 1,
+      "artifacts": [
+        "config/capability_registry.yaml",
+        "scripts/resolve_route.py"
+      ]
     }
   ],
   "closed": [
@@ -4943,7 +4952,8 @@
     "BUG-1581",
     "BUG-1583",
     "BUG-1584",
-    "BUG-1585"
+    "BUG-1585",
+    "BUG-1586"
   ],
   "held": [
     {

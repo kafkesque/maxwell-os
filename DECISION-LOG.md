@@ -13,11 +13,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1648 decisions (census stamp 52a84cdaf31e2505, 2026-11-17) · 1427 bugs (369 open / 1056 closed / 2 held; highest OPEN = BUG-1582) · 122 open tasks (MUST 38 / SHOULD 80 / WORTH 4; OWNER-moved 1, pipeline-moved 121; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1649 decisions (census stamp 13009afd577cb798, 2026-11-17) · 1429 bugs (370 open / 1057 closed / 2 held; highest OPEN = BUG-1587) · 122 open tasks (MUST 38 / SHOULD 80 / WORTH 4; OWNER-moved 1, pipeline-moved 121; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1648 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 909 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1648, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1649 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 910 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1649, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 369 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 102 · 🟨 MED 200 · 🟩 LOW 52 · UNLABELLED 0 (BUG-757) of 369 open.
+> Open BUGS by severity (population = the census's 370 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 103 · 🟨 MED 200 · 🟩 LOW 52 · UNLABELLED 0 (BUG-757) of 370 open.
 >
 > **OWNER LANE (1) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -16089,3 +16089,51 @@ strictness would convert a readable log into a crash, which is why KIND 3b exist
 
 **And it did not touch the day's real debt.** The slack rule from D-3551 makes every future debt payment couple to a
 config edit in the *same* act. That tax is intentional and was just paid once; this act neither widens nor relieves it.
+## D-3553 — a receipt is a number with an instrument and a date
+
+**The one-sentence version.** The first full ladder scan in this tree's life returned nine red rails from six different
+days, and four of them were the same defect: an act moved a governed measurement and the artifact that records it was
+left standing — so re-measuring the receipt is now part of the act that moves it, and a spec must call the function its
+rail calls.
+
+**How it was found.** Not by review — by finally taking a measurement. `check_rail_currency` had been red with one
+sentence for as long as it had existed: *the whole set has never been scanned once*. `python3 scripts/run_ladder.py
+--collect health` ran 169 rails in 1,219 s and reported every fault each one can state. The fast tier had been green
+apart from that line, which is precisely what a fast tier is for and precisely what it cannot do: the four suite reds,
+the route graph, the store census and the surface rail all live in the population the fast tier skips.
+
+**The mechanism, four times.** A census said 809 modules and the tree held 810 (T-408's new rail). A store census dated
+2026-11-11 was compared against a store rewritten at 16:55 the same day, and four aggregate columns had converged on
+1,477 distinct over an unchanged 7,649 rows. A spec asserted six mutation-locked limbs and the register carried seven.
+A spec called the rail with four arguments while the rail calls it with five.
+
+**The one that matters most is the fifth.** D-3549 added the owed-instrument exemption to `live_faults` as a
+**defaulted** fifth parameter. A defaulted parameter is an *invisible* signature change: every existing caller still
+compiles, still runs, and now silently measures a different function. The spec was one of those callers, so its
+assertion that no face cites a missing file was true of the pre-exemption rail — and it had been failing for hours on
+`DECISION-LOG.md:26 cites scripts/lane_a_wave_report.py` **while the rail itself was green**, because the rail passes
+`owed_instruments()` and the spec did not. A test that fails while the thing it tests passes is worse than no test: it
+teaches the reader that red is noise.
+
+**And the reason the spec *could not* pass the exemption.** `check_governance_faces.py` imported `lib.decidability`
+lazily and had no `sys.path` bootstrap, so that import worked only under `__main__`. The function that decides whether a
+citation is a rendered debt was unreachable from any harness. It now carries the bootstrap every other rail carries:
+the same bytes must resolve as a module and as a script, or one of the two is untested by construction.
+
+**The rule, in four clauses.** A receipt is a number **with an instrument and a date**. An act that moves a governed
+measurement re-records the receipt **in the same act**. A spec calls the function its rail calls. A population count in
+a spec is a second home, and the act that changes the population moves it.
+
+**Why the rule is not a rail.** The four sites have nothing in common except that a person read them. A boundary check
+that guessed which receipts a diff invalidates would be inventing its own subject, and its guesses would be wrong in
+the expensive direction — refusing lawful commits. What *is* general is now in place: a full-set receipt with a 72-hour
+budget, so no deep rail can go unmeasured for a week and a half again.
+
+**Two faults were deliberately left red.** `resolve_route` reports 33 unrouted tasks and 74 unrouted bugs against
+ceilings of 14 and 57, and the population opens with T-105, T-106, T-108, T-159 — rows **older than the ceiling** — so
+this is coverage *leaving* items, not new work arriving. Raising the ceiling is what D-3023 refuses; re-recording it
+would ratify a movement whose cause nobody has measured; and 36 per-item dispositions would bury a coverage defect
+under 36 reasons. That is BUG-1587, and its first step is a measurement, not an edit.
+
+**Not claimed.** That a green ladder means the tree is right. It means 169 declared rails all answered. The two that
+did not were both doing their job.

@@ -49,6 +49,17 @@ from pathlib import Path
 import yaml
 
 REPO = Path(__file__).resolve().parents[1]
+#: THE PATH BOOTSTRAP (2026-11-17, found by the first whole-set ladder scan, T-447). This rail imports
+#: `lib.decidability` LAZILY inside `owed_instruments()`, and it had no bootstrap, so that import resolved ONLY when the
+#: file ran as `__main__` (sys.path[0] = scripts/). MEASURED: the suite's own spec calls `owed_instruments()` through
+#: `importlib`, where the import raised ModuleNotFoundError - so the one function that decides whether a citation is a
+#: rendered debt was UNTESTABLE, and the spec silently measured the pre-exemption function instead (D-3549/BUG-1583).
+#: The bootstrap is the shape every other rail uses (check_task_decidability.py:72) and it is the difference between a
+#: module and a script: the same bytes must resolve in both.
+#: I001 is a false positive HERE and the reason is structural - the bootstrap must run BEFORE the imports it enables.
+# ruff: noqa: I001
+sys.path.insert(0, str(REPO / "scripts"))
+
 BUG_STATUS = REPO / "governance" / "bug_status.json"
 DECISIONS_SUMMARY = REPO / "config" / "decisions_summary.json"
 FACES = (REPO / "DECISION-LOG.md", REPO / "MASTER-TASK-REGISTER.md")

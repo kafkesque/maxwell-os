@@ -302,9 +302,17 @@ flags:
     to satisfy a text match would be gaming the control rather than passing it.'
 - config: config/pipeline_config.yaml
   path: stage2.split_probe_enabled
-  required: true
+  #: CHANGED true -> false 2026-11-17 (D-3468/BUG-1444), found by the FIRST whole-set ladder scan (T-447): this entry
+  #: still required the value observed at REGISTRATION (D-338/D-339, true) while the artifact had read false since
+  #: 2026-11-14, so `scripts/audit_flag_consumers.py` had been red for three days and no fast-tier rail saw it. The
+  #: off is not a mute: D-3468 MEASURED the probe as 1,966.1 s of dead time and ZERO splits over 844 qualifying
+  #: clusters (sentence_transformers is absent from the run interpreter), and it is reversible only as a declared A/B.
+  #: `required` follows the DECISION, and the decision moved - so the later act is cited alongside the first, and a
+  #: future flip must cite the act that flips it rather than editing this line alone.
+  required: false
   decisions:
   - D-339
+  - D-3468
   consumers:
   - pipeline/pipeline_paths.py
   consumer_symbols:

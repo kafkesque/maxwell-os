@@ -41992,3 +41992,53 @@ decisions:
   bugs:
   - BUG-1585
   does_not_supersede: []
+- id: D-3553
+  date: '2026-11-17'
+  state: ACTIVE
+  category: A RECEIPT IS A NUMBER WITH AN INSTRUMENT AND A DATE - AN ACT THAT MOVES A GOVERNED MEASUREMENT MUST RE-MEASURE THE RECEIPT IT INVALIDATES, AND A SPEC MUST CALL THE FUNCTION ITS RAIL CALLS -
+    NINE RED RAILS FROM SIX DAYS WERE INVISIBLE BECAUSE THE WHOLE-SET SCAN HAD NEVER BEEN TAKEN
+  title: An act that moves a governed measurement re-records the receipt in the same act; a spec calls the function its rail calls; and a population count in a spec is a second home that an act changing
+    the population moves with it. A defaulted parameter is an invisible signature change to every existing caller.
+  decision: 'MEASURED 2026-11-17 (BUG-1586) by taking the measurement `check_rail_currency` had been asking for since it was written: the FIRST full ladder scan in this tree''s life (`python3 scripts/run_ladder.py
+    --collect health`, 1,219 s over 169 rails). NINE faults came back from SIX rails and NONE of them was new. (1) THE FOUR THAT WERE RECEIPTS AND COUNTS, one mechanism with four sites - an act moved a
+    governed measurement or changed a population and the artifact that RECORDS it was left as it was. `config/config_defaults_census.json#counts.modules` said 809 and the tree held 810, because commit `8b49ca7d`
+    (T-408) added `scripts/check_column_resolver.py`; the debt was unchanged (300 shadowed / 3 undeclared / 575 sites), so the receipt''s only drift was its own population. `config/store_columns.yaml#measured`
+    was recorded 2026-11-11 (f4006c30) while the store was rewritten 2026-11-17 16:55 by `8ae1b009` (D-3540/D-3440, the derived-cell repair): four aggregate columns converged on 1,477 distinct over an UNCHANGED
+    7,649 rows, and the rail had been red for six hours with `census moves 0` - the drift was in the STORE, not the code census. `tests/test_governance_faces_spec.py` asserted six mutation-locked limbs
+    while `config/rail_mutations.yaml` carried seven, because D-3549 added the owed-instrument exemption and its mutation: a COUNT in a spec is a second home for a population. And the same spec called `rail.live_faults(...)`
+    with FOUR arguments while the rail calls it with FIVE - D-3549''s exemption arrived as a DEFAULTED fifth parameter, so the spec kept measuring the PRE-exemption function and its limb-2 assertions were
+    true of a function nothing runs; it had been red since D-3549 landed, on `DECISION-LOG.md:26 cites scripts/lane_a_wave_report.py, which does not exist`, while the rail itself was GREEN, because the
+    rail passes `owed_instruments()` and the spec did not. (2) THE FIFTH WAS A MODULE THAT WAS ONLY A SCRIPT. `scripts/check_governance_faces.py` imported `lib.decidability` lazily and carried no `sys.path`
+    bootstrap, so that import resolved ONLY under `__main__`: the one function deciding whether a citation is a rendered debt was UNTESTABLE from any harness, which is WHY (1)''s fourth site could not see
+    the exemption. It now carries the bootstrap every other rail uses (check_task_decidability.py:72) - the same bytes must resolve as a module and as a script. (3) THE OTHER FOUR were stale faces and drift,
+    each from a different day: `audit_flag_consumers` required `stage2.split_probe_enabled: true` from the value observed at REGISTRATION (D-338/D-339) while the artifact had read false since 2026-11-14
+    under D-3468 (measured: 1,966.1 s of dead time and ZERO splits over 844 qualifying clusters); `check_agent_surface` was red TWICE over because `scripts/omlx_upgrade_preflight.py` RESTATED a client home
+    in its docstring - a path that already has a declared home in `config/agent_context.yaml#homes.declaration`, restated for the third time in a tree whose rule is that a value with a home is CITED, never
+    copied (D-2646); `archive/index.yaml` was generated 2026-11-10 and three directories entered `archive/` since; and `capability_registry.yaml#routing_debt.unrouted` declared a reason for T-395, `done`
+    since 2026-11-14. THE RULE: a receipt is a number WITH AN INSTRUMENT AND A DATE, so an act that moves the measurement re-records the receipt in the SAME act; a spec calls the function its rail calls;
+    a population count in a spec is a second home that the act changing the population must move with it; and a defaulted parameter is an INVISIBLE signature change to every existing caller. WHY THIS IS
+    NOT ENFORCED GENERALLY: the four re-measurement sites have nothing in common except that a human read them, and a boundary rail that guessed which receipts a diff invalidates would be a rail inventing
+    its own subject. The remedy that IS general is the one now in place - a FULL-set receipt with a 72 h budget, so no deep rail can go unmeasured for a week and a half again (T-447). NOT CLAIMED: that
+    the scan found everything; it found every fault the 169 declared rails can state, and two of them (BUG-1587 routing debt, and the store-columns convergence) are recorded as OPEN because the honest next
+    move is a measurement, not an edit.'
+  files:
+  - config/config_defaults_census.json
+  - config/store_columns.yaml
+  - config/flag_consumer_registry.yaml
+  - config/capability_registry.yaml
+  - archive/index.yaml
+  - scripts/check_governance_faces.py
+  - scripts/omlx_upgrade_preflight.py
+  - tests/test_governance_faces_spec.py
+  related:
+  - D-2644
+  - D-2646
+  - D-2649
+  - D-2676
+  - D-2983
+  - D-3549
+  - D-3552
+  bugs:
+  - BUG-1586
+  - BUG-1587
+  does_not_supersede: []

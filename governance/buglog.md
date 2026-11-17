@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1648 decisions (census stamp 52a84cdaf31e2505, 2026-11-17) · 1427 bugs (369 open / 1056 closed / 2 held; highest OPEN = BUG-1582) · 122 open tasks (MUST 38 / SHOULD 80 / WORTH 4; OWNER-moved 1, pipeline-moved 121; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1649 decisions (census stamp 13009afd577cb798, 2026-11-17) · 1429 bugs (370 open / 1057 closed / 2 held; highest OPEN = BUG-1587) · 122 open tasks (MUST 38 / SHOULD 80 / WORTH 4; OWNER-moved 1, pipeline-moved 121; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1648 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 909 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1648, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1649 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 910 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1649, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 369 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 102 · 🟨 MED 200 · 🟩 LOW 52 · UNLABELLED 0 (BUG-757) of 369 open.
+> Open BUGS by severity (population = the census's 370 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 103 · 🟨 MED 200 · 🟩 LOW 52 · UNLABELLED 0 (BUG-757) of 370 open.
 >
 > **OWNER LANE (1) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -74,6 +74,7 @@
 
 | Bug | Date | Issue |
 |---|---|---|
+| BUG-1587 | 2026-11-17 | **THE ROUTE GRAPH'S DEBT MORE THAN DOUBLED AGAINST A SHRINK-ONLY CEILING AND THE POPULATION CONTAINS ROWS OLDER THAN THE CEILING'S OWN MEASUREMENT — so the movement is NOT new work arriving unrouted, it is COVERAGE LEAVING items that were routed when the ceiling was set.** MEASURED 2026-11-17 by the first FULL ladder scan (T-447): `resolve_route --check` reports 33 unrouted open tasks against a ceiling of 14 and 74 unrouted open bugs against 57 (`config/capability_registry.yaml#routing_debt`, measured 2026-11-10). The unrouted task list begins T-105, T-106, T-108, T-113, T-116, T-126, T-133, T-134, T-152, T-159 — every one older than the ceiling — which is the tell that a capability stopped resolving for them rather than that they were born without a route. No entrypoint is reported ABSENT, so the loss is in the JOIN, not in a missing file. NOT FIXED HERE: the ceiling may not be raised (D-3023) and re-recording it would ratify the movement without naming its cause. Remedy: measure which capability's coverage fell between 2026-11-10 and today, then either restore the join or disposition the items. |
 | BUG-781 | 2026-10-14 | **THE IDENTITY MACHINERY EXISTED; ITS ENFORCEMENT POINT DID NOT — so "a duplicate work may not enter the corpus" was a DECLARATION with nothing reading it, and the door stayed shut only on paper.** MEASURED 2026-10-14: `governance/duplicate_adjudication.json` (D-2738, the ONE owner ledger built from `detect_title_renames.py` D-2736 + `detect_same_work_content.py` D-2737) holds **59 adjudicable pairs with `adjudicated: 0`**, unmoved since **2026-09-30**; its declared fail-closed reader `verify_duplicate_gate.py --gate` is declared **POST-RUN apply only**, and NO line of the ingest path (`pipeline/stage0_convert.py`, `justfile#triad`, `justfile#stage0`) read the ledger at all. BUG-780 then measured what a fortnight of an unguarded door costs: 530 of the 1,393 count-corroborated rows are ONE TEXT under TWO NAMES, 369 served. The class is the repo's own (i) "a rail NOTHING RUNS" (D-2665) — except the thing nothing ran was the INGEST GUARANTEE itself. FIX: T-130 — the ingest door (`pipeline/ingest_gate.py` + `scripts/check_ingest_identity_gate.py`), DELTA-SCOPED so only files absent from the metadata cache are candidates and no ingested file can move, wired into `stage0` (unbypassable) and into the ladder as a tri-state line whose rc 2 REFUSES at the door by DECLARATION. |
 | BUG-780 | 2026-10-14 | **WORK IDENTITY COLLAPSE — 84 work-pairs are ONE TEXT under TWO NAMES, so 530 "corroborated" rows (369 of them SERVED) are certified by a SINGLE VOICE, and `isor` rates 205 of them strong/medium.** Measured read-only 2026-10-14 over the 1,393 `is_convergent = 1` rows: 84 collapsing pairs at containment ≥0.80 (37 IDENTICAL normalised text, i.e. no threshold at all) forming 72 duplicate-work groups; the dominant shape is one book ingested twice — once by TITLE, once by FILENAME (`Hustle Harder, Hustle Smarter (Curtis 50 Cent…)` vs `Hustle Harder, Hustle Smarter.md`). `isor` is a METADATA measure, so a duplicate under a second name looks independent and rates STRONG — a content-level fact cannot be screened by a metadata-level measure, which is why `tier_policy` currently publishes "convergent: true, independence: strong" about one voice. Not a count defect (raising `min_source_diversity` is risk R2) and not a scoring gap (a duplicate-adjusted scalar would be a fourth home, D-2646): an IDENTITY defect one level below D-2309. FIX: T-129 (collapse the duplicates, then let `check_corroboration_bit` re-prove the population); write-up `governance/WORK_IDENTITY_COLLAPSE_20261014.md`; sheet `governance/work_identity_collapse_review_20261014.csv`. |
 | BUG-773 | 2026-10-13 | **The declared rule “a commit may never rewrite an existing row’s body” (D-2933 rule V, `config/dedup_identity.yaml` → `never_at_commit: true`) is CONTRADICTED by the live write path.** The commit is `INSERT OR REPLACE INTO fbs` on a `fb_id TEXT PRIMARY KEY` seeded by `SHA-256(name + definition)` (`pipeline/stage6_commit.py:764`, `pipeline/schemas.py:175`): a SAME-definition re-read rewrites all 77 columns — the prior reading is destroyed (C6) with no revision — and a one-character definition move FORKS a twin row that nothing reconciles. `content_basis` (the pointer saying which text the body was read from) is a RESERVED NAME WITH NO WRITER, so neither case is invisible-but-recorded; both are simply invisible. FIX: the append-only revision trail + the `content_basis` writer at extraction (D-2992 R2). |
@@ -50500,3 +50501,83 @@ the rail moves from rc=1 to rc=2, the ladder's declared-debt exit.
 **NOT CLAIMED.** `tools/model_eval_suite.py` carries the IDENTICAL checkpoint read and stays `allowed`, because it uses
 the result to identify rows rather than to count them. The difference is real but it is a difference of USE, not of
 CALL, and it is written down rather than smoothed over; unifying the two is a follow-up.
+
+## BUG-1586 (HIGH, FIXED 2026-11-17 by D-3553) — NINE RED RAILS FROM SIX DIFFERENT DAYS SAT INVISIBLE, BECAUSE THE WHOLE-SET SCAN HAD NEVER BEEN TAKEN AND FOUR OF THE REDS WERE RECEIPTS AND COUNTS THAT NO ACT RE-MEASURED
+
+**Found by** taking the measurement `check_rail_currency` had been asking for since it was written: the first FULL
+ladder scan in this tree's life (`python3 scripts/run_ladder.py --collect health`, 1,219 s, 169 rails). The fast tier had
+been green apart from `check_rail_currency` itself, and `check_rail_currency` was red for exactly one reason - the whole
+set had never been scanned, so no receipt could say any deep rail had ever run. **Nine faults came back from six rails,
+and none of them was new.**
+
+**THE FOUR THAT WERE RECEIPTS AND COUNTS - one mechanism, four sites.** In every one, an act moved a governed
+measurement, or changed a population, and the artifact that RECORDS it was left as it was:
+
+- `config/config_defaults_census.json#counts.modules` said **809** and the tree held **810**: commit `8b49ca7d` (T-408)
+  added `scripts/check_column_resolver.py`, and nothing re-measured the census. Debt was unchanged (300 shadowed / 3
+  undeclared / 575 sites), so the receipt's only drift was its own population.
+- `config/store_columns.yaml#measured` was recorded **2026-11-11** (f4006c30) and the store was rewritten **2026-11-17
+  16:55** by `8ae1b009` (D-3540/D-3440, the derived-cell repair). Four aggregate columns converged on **1,477** distinct
+  (`citation` 720 -> 1477, `source_books` 1504 -> 1477, `source_authors` 1505 -> 1477, `source_ids` 1477) over an
+  UNCHANGED **7,649 rows**. The rail had been red for six hours and `census moves 0` - the drift was in the store, not
+  the code census, and the act that moved it never re-recorded it.
+- `tests/test_governance_faces_spec.py` asserted **six** mutation-locked limbs while `config/rail_mutations.yaml` carried
+  **seven**: D-3549 added the owed-instrument exemption and its mutation, and the count is a second home for a population.
+- `tests/test_governance_faces_spec.py#live()` called `rail.live_faults(...)` with **four** arguments while the rail calls
+  it with **five**. D-3549's exemption arrived as a DEFAULTED fifth parameter, so the spec kept measuring the
+  PRE-exemption function: its limb-2 assertions were true of a function nothing runs. The spec had been red since D-3549
+  landed, on `DECISION-LOG.md:26 cites scripts/lane_a_wave_report.py, which does not exist` - while the rail itself was
+  GREEN, because the rail passes `owed_instruments()` and the spec did not.
+
+**THE FIFTH WAS A MODULE THAT WAS ONLY A SCRIPT.** `scripts/check_governance_faces.py` imported `lib.decidability`
+lazily inside `owed_instruments()` and carried no `sys.path` bootstrap, so that import resolved ONLY when the file ran as
+`__main__`. The one function that decides whether a citation is a rendered debt was therefore UNTESTABLE from any
+harness - which is *why* the spec above could not see the exemption. Fixed with the bootstrap every other rail already
+uses (check_task_decidability.py:72): the same bytes must resolve as a module and as a script.
+
+**THE OTHER FOUR WERE STALE FACES AND DRIFT, each from a different day.**
+`scripts/audit_flag_consumers.py` required `stage2.split_probe_enabled: true` from the value observed at REGISTRATION
+(D-338/D-339) while the artifact had read **false** since 2026-11-14 under **D-3468** (measured: 1,966.1 s of dead time
+and ZERO splits over 844 qualifying clusters). `check_agent_surface` was red twice over, because
+`scripts/omlx_upgrade_preflight.py` RESTATED a client home in its docstring - a path that already has a declared home in
+`config/agent_context.yaml#homes.declaration`, restated for the third time in a tree whose rule is that a value with a
+home is cited, never copied (D-2646). `archive/index.yaml` was generated 2026-11-10 and three directories had entered
+`archive/` since. `capability_registry.yaml#routing_debt.unrouted.T-395` declared a reason for a row that had been
+`done` since 2026-11-14.
+
+**THE RULE (D-3553).** A receipt is a number WITH AN INSTRUMENT AND A DATE. An act that moves the measurement must
+re-record the receipt in the SAME act, a spec must call the function its rail calls, and a population count in a spec is
+a second home that an act changing the population must move with it. A defaulted parameter is an INVISIBLE signature
+change to every existing caller - which is the mechanism that made the exemption invisible.
+
+**NOT CLAIMED.** That the boundary can enforce this generally. The four re-measurement sites have nothing in common
+except that a human read them; the honest remedy is the one now in place - a FULL-set receipt with a 72 h budget, so a
+deep rail cannot go unmeasured for a week and a half again (T-447).
+
+## BUG-1587 (HIGH, OPEN 2026-11-17) — THE ROUTE GRAPH'S DEBT MORE THAN DOUBLED AGAINST A SHRINK-ONLY CEILING, AND THE POPULATION CONTAINS ROWS OLDER THAN THE CEILING'S OWN MEASUREMENT — SO COVERAGE LEFT ITEMS THAT WERE ROUTED WHEN THE CEILING WAS SET
+
+**Found by** the first FULL ladder scan in this tree's life (T-447/BUG-1586), which is the only place
+`scripts/resolve_route.py --check` runs: it is not in the fast tier.
+
+**MEASURED.** 33 unrouted open tasks against a declared ceiling of 14, and 74 unrouted open bugs against 57
+(`config/capability_registry.yaml#routing_debt`, both measured 2026-11-10). The ceiling is SHRINK-ONLY (D-3023), and its
+own comment states the intent it was set with: *"from here EVERY new finding must be BORN routed or explicitly
+dispositioned, because one unrouted item is over a ceiling set at today's reading"*.
+
+**THE TELL, AND WHY THIS IS NOT "NEW WORK ARRIVED UNROUTED".** The unrouted task list opens with T-105, T-106, T-108,
+T-113, T-116, T-126, T-133, T-134, T-152, T-159 — every one of them older than the ceiling. A ceiling measured a week ago
+cannot be breached by +19 items that were already open and already routed at the time. Something REMOVED the route: a
+capability's entrypoint, check or receipt stopped resolving for them, or the JOIN between an item's artifacts and a
+capability's artifacts changed. No `entrypoint ABSENT` fault is reported, so the missing thing is not a file - it is a
+MATCH.
+
+**WHY IT WAS NOT FIXED IN THE ACT THAT FOUND IT.** Both available moves are forbidden or worthless. Raising the ceiling
+is what D-3023 exists to refuse. Re-recording it (`--record`) would ratify the movement without naming its cause, and a
+number whose cause nobody measured is exactly the class BUG-1586 records. The `unrouted:` per-item override is the
+legitimate escape, but it is a per-item DISPOSITION with a reason each - 36 judgements, not a line - and applying it
+before the cause is known would hide a coverage defect under 36 reasons.
+
+**THE REMEDY, IN ORDER.** (1) Measure which capability's coverage fell between 2026-11-10 and today - the rail prints
+`routes to <capability>: N open item(s)` per capability, so the delta is already computed and merely unreported as a
+series. (2) Restore the join if it was a regression; if the items genuinely have no owner, disposition them per item.
+(3) THEN the ceiling follows the reading down, which is the only direction it may move.

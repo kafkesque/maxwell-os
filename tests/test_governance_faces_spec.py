@@ -137,8 +137,14 @@ def test_the_rule_is_mutation_locked_and_its_controls_run() -> None:
     """INV-9 (D-2676 iv): the mutation exists, is expected RED, and its find-text is in the bytes TODAY."""
     doc = yaml.safe_load((PROJECT_ROOT / "config" / "rail_mutations.yaml").read_text(encoding="utf-8"))
     entries = [e for e in doc.get("mutations", []) if e.get("subject") == "scripts/check_governance_faces.py"]
-    assert len(entries) == 6, ("both claim surfaces (history and LIVE), both heading limbs and both state "
-                                  "limbs (the sign's completeness, the partition) must be locked")
+    assert len(entries) == 7, ("both claim surfaces (history and LIVE), both heading limbs, both state limbs (the "
+                               "sign's completeness, the partition) AND the owed-instrument exemption that D-3549 added "
+                               "to the citation limb must be locked - SEVEN since 2026-11-17. The count is asserted "
+                               "rather than derived because the population IS the claim: a limb whose mutation is "
+                               "deleted is a limb nothing proves fires (BUG-492), and this assertion is the only thing "
+                               "that notices. It went stale the day D-3549 landed, which the first whole-set scan "
+                               "found (T-447) - so an act that adds a limb now breaks the suite in the same commit "
+                               "only if the suite RUNS in that commit, which is the standing T-447 hole.")
     for entry in entries:
         assert entry.get("expect") == "red"
         assert str(entry.get("marker", "")).strip()
@@ -152,9 +158,19 @@ SYNC_CFG = yaml.safe_load((PROJECT_ROOT / "config" / "gov_sync.yaml").read_text(
 LANE_CFG = {"face_owner_lane_label": SYNC_CFG["face_owner_lane_label"], "task_movers": SYNC_CFG["task_movers"]}
 
 
-def live(body: list[str], owner: int = 0) -> list[str]:
-    """The rail's LIVE-region join, driven with a synthetic face body (no write, no scan of the tree)."""
-    return rail.live_faults(Path("FACE.md"), body, LANE_CFG, owner)
+def live(body: list[str], owner: int = 0, owed: set[str] | None = None) -> list[str]:
+    """The rail's LIVE-region join, driven with a synthetic face body (no write, no scan of the tree).
+
+    `owed` IS PASSED THROUGH, AND THE DEFAULT IS THE DECLARED SET (D-3549/BUG-1583). This helper used to call
+    `live_faults` with four arguments while the LIVE rail calls it with five, so when D-3549 added the owed-instrument
+    exemption as a DEFAULTED parameter this spec kept measuring the PRE-exemption function: the limb-2 assertions below
+    were true of a function nothing runs. MEASURED 2026-11-17 by the first whole-set ladder scan (T-447): the suite had
+    been red since D-3549 landed, on `DECISION-LOG.md:26 cites scripts/lane_a_wave_report.py, which does not exist`,
+    while the rail itself was green - because the rail passes `owed_instruments()` and this helper did not. A defaulted
+    parameter is an INVISIBLE signature change to every existing caller, which is what made the drift silent.
+    """
+    return rail.live_faults(Path("FACE.md"), body, LANE_CFG, owner,
+                            rail.owed_instruments() if owed is None else owed)
 
 
 def test_a_hand_line_may_not_claim_to_be_the_live_index() -> None:
@@ -170,12 +186,26 @@ def test_a_hand_line_may_not_claim_to_be_the_live_index() -> None:
 
 
 def test_a_citation_in_the_live_region_resolves() -> None:
-    """INV-11 (D-405): a live claim naming a file that does not exist is an assertion, not a citation."""
-    assert len(live(["see scripts/no_such_rail_at_all.py for the join"])) == 1
+    """INV-11 (D-405): a live claim naming a file that does not exist is an assertion, not a citation.
+
+    THE EXEMPTION IS DRIVEN IN BOTH DIRECTIONS (D-3549): a path the register DECLARES as owed is a rendered debt, and
+    the SAME line without that declaration is still the assertion this limb exists to catch. Without the second arm a
+    spec could pass by exempting everything; without the first it fails on the tree's own lawful state.
+    """
+    assert len(live(["see scripts/no_such_rail_at_all.py for the join"], owed=set())) == 1
     assert live(["see config/gov_sync.yaml for the join"]) == []
+    owed_now = rail.owed_instruments()
+    assert owed_now, ("the register currently declares at least one owed instrument (T-417's "
+                      "scripts/lane_a_wave_report.py); an EMPTY set would make the exemption arm below vacuous")
+    sample = sorted(p for p in owed_now if not (PROJECT_ROOT / p).exists())[0]
+    assert live([f"| T-417 | `{sample}` renders the debt |"], owed=owed_now) == [], \
+        "a DECLARED owed instrument must not be read as a citation"
+    assert len(live([f"| T-417 | `{sample}` renders the debt |"], owed=set())) == 1, \
+        "the SAME line must still fire when the register does not declare the path owed"
     for face in FACES:
         lines = face.read_text(encoding="utf-8").splitlines()
-        bad = [f for f in rail.live_faults(face, lines, LANE_CFG, 0) if "does not exist" in f]
+        bad = [f for f in rail.live_faults(face, lines, LANE_CFG, 0, rail.owed_instruments())
+               if "does not exist" in f]
         assert not bad, f"{face.name}: cites a file that does not exist: {bad}"
 
 

@@ -5,9 +5,9 @@ WHY THIS EXISTS (2026-11-12, owner asked "is it worth updating to 0.8.0rc1"). Th
 right artifact rather than a promise to be careful:
 
 1. The REPOSITORY DECLARES what the engine serves. `config/agent_context.yaml` binds `served_window` to
-   `~/.omlx/model_settings.json#models.<model>.max_context_window`, and the agent-side declaration lives in
-   `~/.config/goose/custom_providers/maxwell_omlx.json`. An app upgrade that rewrites `settings.json` /
-   `model_settings.json` can move a window WITHOUT touching the repo, so the declaration goes stale silently -
+   `homes.served_window`, and the AGENT-side declaration is a second declared home, `homes.declaration`, which
+   points into the harness's own custom-provider file. An app upgrade that rewrites the server's settings can move
+   a window WITHOUT touching the repo, so the declaration goes stale silently -
    and a stale window is the class of defect this tree has already paid for (D-3151: a refusal spoken from
    recollection instead of an engine reading).
 2. The release notes claim speed changes (gpt-oss prefill ~4x on 0.8.0rc1). A claim is not a measurement on THIS

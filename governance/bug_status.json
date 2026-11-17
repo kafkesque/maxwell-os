@@ -2,8 +2,8 @@
   "schema_version": "1.2",
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
-  "total_ids": 1405,
-  "open_n": 365,
+  "total_ids": 1406,
+  "open_n": 366,
   "closed_n": 1038,
   "held_n": 2,
   "c15_threshold": 5,
@@ -3847,6 +3847,12 @@
         "pipeline/query.py",
         "scripts/apply_dedup_marks.py"
       ]
+    },
+    {
+      "id": "BUG-1564",
+      "title": "(MED, OPEN 2026-11-17) \u2014 THE LOCAL BASELINE IS A NON-DETERMINISTIC OPPONENT: TWO OF TWELVE ITEMS FLIP BETWEEN DAYS WITH AN IDENTICAL",
+      "events": 1,
+      "artifacts": []
     }
   ],
   "closed": [

@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1633 decisions (census stamp 5d3e6f67a9409034, 2026-11-16) · 1405 bugs (365 open / 1038 closed / 2 held; highest OPEN = BUG-1549) · 130 open tasks (MUST 42 / SHOULD 82 / WORTH 6; OWNER-moved 1, pipeline-moved 129; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1633 decisions (census stamp 5d3e6f67a9409034, 2026-11-16) · 1406 bugs (366 open / 1038 closed / 2 held; highest OPEN = BUG-1564) · 130 open tasks (MUST 42 / SHOULD 82 / WORTH 6; OWNER-moved 1, pipeline-moved 129; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1633 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 895 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1633, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 365 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 102 · 🟨 MED 196 · 🟩 LOW 52 · UNLABELLED 0 (BUG-757) of 365 open.
+> Open BUGS by severity (population = the census's 366 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 102 · 🟨 MED 197 · 🟩 LOW 52 · UNLABELLED 0 (BUG-757) of 366 open.
 >
 > **OWNER LANE (1) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -49421,3 +49421,67 @@ consumer written for the NARROW shape keeps working by coincidence and reports s
 widenings this session were `quota` (BUG-1554), `models` vs `catalogue_only` (BUG-1559) and one cell -> many
 (BUG-1563). A migration is not done when the new shape parses; it is done when every reader of the OLD shape has
 been found.
+
+## BUG-1564 (MED, OPEN 2026-11-17) — THE LOCAL BASELINE IS A NON-DETERMINISTIC OPPONENT: TWO OF TWELVE ITEMS FLIP BETWEEN DAYS WITH AN IDENTICAL `cfg_fp`, SO "BETTER **AND** QUICKER" CAN BE THE SEAT'S BAD DAY WEARING THE RUNG'S NAME
+
+**MEASURED 2026-11-17 while re-sitting `summarisation_fidelity` cleanly to declare the third class (BUG-1562's
+remedy).** The re-sit was necessary because the 2026-11-16 day pooled a partial sitting. Comparing the two days:
+
+    2026-11-16, gpt-oss-20b-MXFP4-Q8 (the LOCAL seat), 24 rows = TWO sittings of 12
+        cfg_fp 0691c43a1e3311f9 · budget 512 · 20 of 24 ok (0.833)
+        the 4 failures are TWO DISTINCT ids, each failing in BOTH sittings: sumfid-10 (x2), sumfid-11 (x2)
+    2026-11-17, same model, same cfg_fp, same budget, 12 rows
+        12 of 12 ok (1.000) - INCLUDING sumfid-10 and sumfid-11
+
+So this is not pool contamination: the pool held two independent sittings and BOTH failed the SAME two items, then
+one day later the same configuration passed both. The generation config is identical (`cfg_fp` equal), the
+instrument fingerprint is identical (`ifp 609aed9a48100d9e`), and the budget is identical (512) — so nothing the
+witness RECORDS explains the flip. Two readings, one day apart, of the same model on the same items.
+
+**WHY IT MATTERS, precisely.** The licence's `must_beat.better` is `score >= baseline`, so a TIE PASSES and the
+rule is robust to this: today's cell is "NOT WORSE and 10.0x QUICKER", which is exactly what the evidence shows.
+But the same fixture on 2026-11-16 read `1.000 vs 0.833` and that was quoted — in the config, in BUG-1555's
+resolution and in the commit messages — as "10.1x faster **AND better**". The "and better" half was not a property
+of the rung: it was the SEAT failing two items it now passes. A licence that quotes the flattering pair is quoting
+variance as quality, which is D-3273's defect with a day of sleep in between.
+
+**THE RESOLUTION FLOOR THIS IMPLIES, which is the part with future tax.** A 12-item cell's score moves in steps of
+1/12 = 8.3 %. If the seat alone flips ~2 items between sittings, then any claimed score difference smaller than
+roughly two items (17 %) is INDISTINGUISHABLE from the opponent's own noise at this cell size. Every future cell -
+including every long-context cell, which will be MORE expensive to replicate - inherits that floor. Declaring cells
+without knowing it means the ladder will eventually REFUSE a rung for being 1 item worse, and ACCEPT one for being
+1 item better, on a ruler that cannot see the difference.
+
+**THE SAME-DAY FLOOR IS ALREADY MEASURED, FOR FREE, FROM ROWS ON DISK — and it changes the diagnosis.** The two
+2026-11-16 sittings are five minutes apart (22:19:03-22:21:09Z and 22:24:06-22:25:50Z) and they agree on EVERY ITEM:
+
+    sumfid-0..9   ok=[True, True]        sumfid-10  ok=[False, False]        sumfid-11  ok=[False, False]
+    -> same-day flip rate  0 of 12.   cross-day flip rate (11-16 vs 11-17)  2 of 12.
+
+So the seat is NOT run-to-run noisy; it is **reproducible within a day and different across days**. That kills the
+first remedy I was about to take (repeat the sitting twice in one day) because a within-day repeat CANNOT see the
+spread at all — it would have measured 0/12 and "proved" the ruler was clean. Recorded here because the wrong
+remedy was one command away and looked obvious.
+
+WHY THIS VINDICATES D-3438 RATHER THAN CONTRADICTING IT: "same host, same day" was chosen as a licence condition
+for a reason nobody had measured until now — and the measurement says the ruler is stable at exactly that grain and
+unstable across it. The day is the right key for REPRODUCIBILITY. It is the wrong key for identity (BUG-1562), and
+it is the wrong key for COMPARING two cells: a speedup ratio is a SAME-DAY quantity, so the ladder's three F0 cells
+(2026-11-11 / 11-16 / 11-17) may each be read against their own baseline and may NOT be read against each other.
+
+**REMEDY, in order of cost.**
+ (a) MEASURE THE CROSS-DAY FLOOR (the question that is actually open): re-sit the local seat on
+     `summarisation_fidelity` on a THIRD day and diff per-item `ok` against both existing days. Two cross-day pairs
+     would turn "2 of 12" from an anecdote into a rate. ~2 min per day, free. NOT YET TAKEN.
+ (b) PRICE ONLY PAIRED SITTINGS. A cell's two halves must come from the SAME run (minutes apart, same host), never
+     from two days — today's cell already satisfies this, and the `session`/`baseline_session` pair now makes it
+     checkable rather than assumed. The reader does not yet REQUIRE that the two sessions are from one run; the
+     remedy is a declared maximum gap between `session` and `baseline_session`.
+ (c) NEVER QUOTE "AND BETTER" FROM A SINGLE PAIR. The rule is `not worse AND quicker`; "better" is a separate
+     claim that needs either a larger cell or repeated sittings, and the register now says so in as many words.
+ (d) IF (a) SHOWS A REAL FLIP RATE, raise the item count for the classes that matter rather than adding rungs: a
+     24-item cell halves the noise floor, and the fixture is invented so the items are free to write (T-449's
+     direction, which the reviewer's gold population already needs).
+
+**NOT CLAIMED:** that the seat is wrong, or that the rung is not quicker. The 10x is measured twice and stable. The
+open question is only how much of a SCORE difference this instrument can honestly see.

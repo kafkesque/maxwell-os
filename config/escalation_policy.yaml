@@ -355,6 +355,14 @@ free_cloud_ladder:
     #: side only is fault (xiv): a selector applied to half a comparison is two rulers again. A session that no row
     #: carries resolves to NOTHING (absent is not a value, D-2957) - so this closes the defect for every sighting
     #: taken from 2026-11-17 onward and CANNOT retro-fit the rows already on the witness.
+    #: A CELL MAY NOT BE COMPARED TO ANOTHER CELL FROM A DIFFERENT DAY (BUG-1564, MEASURED 2026-11-17). The local
+    #: seat on summarisation_fidelity agreed with itself on 12 of 12 items across two sittings five minutes apart,
+    #: and differed on 2 of 12 between 2026-11-16 and 2026-11-17 with an IDENTICAL cfg_fp and budget. So the ruler
+    #: is reproducible at the DAY grain and moves ACROSS it, which is exactly why D-3438's "same day" condition is
+    #: right for a cell - and why a SPEEDUP RATIO is a same-day quantity. F0's three cells (11-11, 11-16, 11-17) are
+    #: each valid against their OWN baseline and are NOT comparable to one another; a summary that ranks them is
+    #: ranking days, not classes. Measured resolution at cell size 12: one item = 8.3 %, so a claimed score edge
+    #: smaller than ~2 items is inside the opponent's own cross-day movement.
     may_only_narrow: true                   # PROVEN never re-admits material sovereignty_rule refuses
   tiers:
     # ORDER IS EVIDENCE-DRIVEN, NOT BRAND-DRIVEN. Re-measured 2026-11-01 across SIX runs of
@@ -409,8 +417,14 @@ free_cloud_ladder:
                                       #: on INVENTED fixtures only (C3), each against the SAME local seat with
                                       #: baseline rows of its own day:
                                       #:   substep_plan           1.000 @ 0.95 s  vs 0.917 @ 7.15 s    (7.5x)   2026-11-11
-                                      #:   summarisation_fidelity 1.000 @ 1.07 s  vs 0.833 @ 10.79 s   (10.1x)  2026-11-16
                                       #:   evidence_decision      1.000 @ 0.68 s  vs 0.833 @ 8.43 s    (12.5x)  2026-11-16
+                                      #:   summarisation_fidelity 1.000 @ 1.09 s  vs 1.000 @ 10.88 s   (10.0x)  2026-11-17  <-
+                                      #:     RE-SAT CLEAN, and the number changed: on 2026-11-16 the same rung read 1.000
+                                      #:     against the seat's 0.833 and today both read 1.000. The claim that survives is
+                                      #:     "not worse, ten times quicker", NOT "better AND quicker" - so the third line is
+                                      #:     quoted from the clean pair and the older 0.833 is left where it was measured
+                                      #:     (BUG-1564 records that the seat's own score moved and that nothing on the
+                                      #:     witness explains it yet).
                                       #: WHAT THIS ADMITS: exactly the three classes declared in
                                       #: `superiority_licence.fixture_classes` - planning_decomposition,
                                       #: fabrication_control, rule_application - and nothing wider. WHAT IT DOES NOT
@@ -422,15 +436,23 @@ free_cloud_ladder:
           day: '2026-11-11'        #: D-3438/BUG-1396: the sitting the reading is taken from. Required, and it can
                                    #: only NARROW - the twelve legacy undated baseline rows are excluded, not
                                    #: averaged in.
-        #: ⚠️ WON, MEASURED, AND STILL **NOT LISTED** — BUG-1562 (FIXED 2026-11-17, the cell needs a RE-SIT).
-        #: This class was won (1.000 @ 1.07 s vs the seat's 0.833 @ 10.79 s, 10.1x) on summarisation_fidelity,
-        #: day 2026-11-16. That day holds TWO sittings of the rung on one instrument (fingerprint
+        #: THE THIRD CLASS — DECLARED 2026-11-17, and it is the FIRST CELL TO USE THE SESSION SELECTOR (BUG-1562).
+        #: WHY IT NEEDED ONE: the 2026-11-16 day holds TWO sittings of the rung on one instrument (fingerprint
         #: 609aed9a48100d9e), one PARTIAL — 24 rows of which 8 are `na` from the pre-TokenWindow contended run — so
-        #: a day-keyed cell prices 16 gradable items against the baseline's 24 and the reader's (v) refuses it.
-        #: The remedy is IN FORCE (the door now stamps `session` on every row, and a cell may name `session:` +
-        #: `baseline_session:`), but it cannot retro-fit: the rows of that day carry NO session and an absent stamp
-        #: is never inferred. So this cell becomes declarable the moment the fixture is RE-SAT at F0's cost — 12
-        #: invented items, ~1 s each locally, free — and NOT by loosening a denominator to make an old claim fit.
+        #: a day-keyed cell priced 16 gradable items against the baseline's 24 and the reader's (v) refused a claim
+        #: that was true. Rather than loosen the denominator, the fixture was RE-SAT clean today: 12 invented items,
+        #: free, and the two sides now come from two NAMED sittings rather than from a day.
+        #: MEASURED 2026-11-17 09:39-09:45 local, this host, one instrument, 12 items each, NO `na` rows:
+        #:   openai/gpt-oss-20b  1.000 @ median 1.09 s
+        #:   gpt-oss-20b-MXFP4-Q8 1.000 @ median 10.88 s
+        #: i.e. NOT WORSE (a tie on score) and strictly QUICKER (10.0x). The licence requires exactly that pair, and
+        #: this cell must never be quoted as "better AND quicker": today the seat made no error to beat.
+        - model: openai/gpt-oss-20b
+          fixture: summarisation_fidelity
+          baseline_model: gpt-oss-20b-MXFP4-Q8
+          day: '2026-11-17'
+          session: '2026-11-17T09:42:00Z'          #: the rung's OWN sitting (the door stamps one per cell)
+          baseline_session: '2026-11-17T09:39:57Z'  #: the seat's, sat first on the same day, same host
         - model: openai/gpt-oss-20b
           fixture: evidence_decision
           baseline_model: gpt-oss-20b-MXFP4-Q8

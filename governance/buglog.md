@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1634 decisions (census stamp b3b1f4bddeda3be5, 2026-11-16) · 1411 bugs (366 open / 1043 closed / 2 held; highest OPEN = BUG-1564) · 130 open tasks (MUST 42 / SHOULD 82 / WORTH 6; OWNER-moved 1, pipeline-moved 129; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1635 decisions (census stamp 7dda0f7c22af622d, 2026-11-16) · 1414 bugs (367 open / 1045 closed / 2 held; highest OPEN = BUG-1572) · 130 open tasks (MUST 42 / SHOULD 82 / WORTH 6; OWNER-moved 1, pipeline-moved 129; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1634 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 896 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1634, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1635 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 897 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1635, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 366 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 102 · 🟨 MED 197 · 🟩 LOW 52 · UNLABELLED 0 (BUG-757) of 366 open.
+> Open BUGS by severity (population = the census's 367 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 102 · 🟨 MED 198 · 🟩 LOW 52 · UNLABELLED 0 (BUG-757) of 367 open.
 >
 > **OWNER LANE (1) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -49751,3 +49751,88 @@ four declared tiers now answer five questions each, and four of them answered WR
 was in the distance between a DECLARATION and the QUESTION nobody had written down — and the cheapest way to close
 that distance is not to read the file again, it is to write the question once and let it run forever.
 
+## BUG-1570 (MED, FIXED 2026-11-17) — A MANUAL GATE NAMED A SURFACE THAT DOES NOT EXIST, AND I REPEATED IT FOUR TIMES: THE REMEDY WAS THE VERY DEFECT BUG-1561 WAS FILED TO END
+
+**What the owner said, twice, and was right both times:** there is no "Secrets" page on `brev.nvidia.com`, and no
+secret was ever created. **What was measured after that (2026-11-17):** `~/.brev`, `~/.config/brev` and `~/.cache/brev`
+do not exist, `env | grep -i brev` is empty, and `brev` is not installed. So there is NOTHING to revoke on this
+machine and nothing was ever created in the org - the `bak-` value the owner pasted in conversation was the only copy
+that ever existed anywhere.
+
+**The defect, stated at the grain that matters.** BUG-1561 was filed because *"a manual gate that could never close was
+held open for two days"*. This act re-created exactly that: a standing instruction ("revoke `bak-3MD4…` at Settings →
+Secrets") that names a surface the owner cannot reach, repeated across four turns, each repetition adding authority to
+something that was never checked. A gate whose surface is invented is worse than no gate: it transfers work to the
+owner and then blames them for not doing it.
+
+**The rule this act codifies (and the reason it is a bug record rather than a sentence):** a manual gate may be
+declared ONLY with (i) the surface it lives on, named precisely enough for the owner to reach it in one attempt, (ii)
+evidence that the surface EXISTS - a screenshot, a URL that was opened, or the owner's own word - and (iii) what
+happens if it cannot be closed. Without (ii) it is not a gate, it is a rumour with a deadline. D-3273's rule applies
+to instructions as much as to verdicts: a claim may not exceed what was measured.
+
+**Disposition.** The gate is RETIRED (not deferred): there is no credential on this machine to revoke and none was
+created. The residual risk is exactly one artifact - the value in this conversation's transcript, which lives in the
+local goose store (outside the repository, outside Dropbox) and is worthless unless it was ever registered to an org
+that can spend. If the owner ever sees that `bak-` value in an org console, that console IS the surface, and this
+record is the place to note it.
+
+**Constructive observation.** The register is supposed to be the place that stops this class. It held the class
+statement and still let the class back in, because the statement was about a GATE CLOSING and the new instance was a
+gate OPENING. A rule written from one direction only reads as satisfied by its opposite.
+
+## BUG-1571 (HIGH, FIXED 2026-11-17) — A DECISION MINTED BY ITS OWN BUG IS UN-AMENDABLE: NO RECORD NAMED D-3537, SO THE ONLY IN-PLACE REPAIR ROUTE HAD NO LICENCE THAT COULD REACH IT
+
+**What was measured.** The amend route requires an ordering record that NAMES its target (D-2972 generalised). Attempts
+on D-3537, in order: `--because BUG-1569` → *"names no record in config/decisions.yaml"*; `--because D-3536` →
+*"does not NAME D-3537 in its own payload"*; then a scan of all **1634** records → **NOTHING names D-3537** anywhere.
+A record minted by its own bugs, rather than by an order that names it, is therefore born with no reachable repair
+path - a DEAD END, which C27 forbids and which D-3273 clause 3 already answered once (*"the remedy must stay
+reachable"*).
+
+**Why it is not a corner case.** Every decision in this register that was minted from a finding rather than from a
+prior decision shares the property, and this session minted two that way (D-3537, D-3538). The failure mode is quiet:
+`--amend` is REFUSED, the operator assumes the refusal is about the content, and the record keeps a defect it can
+never lose.
+
+**The remedy, and the rule that is deliberately NOT relaxed.** An order may now be a BUG RECORD, and the test is the
+same one in the same direction: the bug's own section must NAME the record it moves (`bug_licence_names_target`, the
+bug-grain twin of `licence_names_target`, in the same module so the rule has ONE home). Nothing is loosened - an
+unnamed order is refused at both grains, an empty record licences nothing, and the decision branch of the route is
+untouched. **3 controls added, in both directions** (a bug that names its target IS an order; a bug that names nothing
+is refused; an empty section can licence nothing): MEASURED **114/114** controls fire.
+
+**And the second half, which is the general fix rather than the local one:** the way to make a record amendable is to
+MINT A RECORD THAT NAMES IT. D-3539 does exactly that for D-3537, so the taxonomy hole closes through a door that was
+always open, and D-3537's prose becomes reachable for the next correction.
+
+## BUG-1572 (MED, OPEN-RE-SCOPED 2026-11-17) — THE CAP IS ON THE SPAN AND NEVER ON THE RECORD: A REFUSAL THAT DID NOT NAME ITS REMEDY READ AS A DEAD END, AND I BELIEVED IT
+
+**Falsified by the fix it was blocking, one command later.** As first filed, this record said a `decision:` cell larger
+than `#amendment.max_bytes` (4000 B) could never be amended. That is false, and `route_prose.amend_plan` says so in
+three lines: the limit is applied to `max(len(old), len(new))` - the SPAN - and a span may be any sub-range of the
+record block below its `id:` line. D-3537's cell measures 4040 B; the minimal span carrying the taxonomy correction
+measures **366 B**; the amend landed on the FIRST attempt under the D-3539 licence, and that cell now declares FOUR
+provenance states. The blocked repair was never blocked.
+
+**What the real defect was.** The refusal read: *"a span of 4468 B exceeds the 4000 B declared in #amendment.max_bytes
+- this route repairs a span, it never re-publishes a record (C12)"*. True, and silent about the way out, so its reader
+concludes the door is shut. This session did conclude that, minted a bug on it, and spent a detour on it. A refusal
+that does not name its remedy is a DEAD END WITH A RECEIPT (C27), and the failure mode is one line: the message now
+names the narrower span as the remedy, and a control asserts the SENTENCE - so the remedy cannot be edited away
+without a red.
+
+**The census, now taken** (the first step the first version of this record owed): 897 records carry a `decision:`
+cell; **129 of them (14.4 %) exceed 4000 B**; the largest is D-3341 at 9966 B; median 1568 B, p90 4617 B. That REFUTES
+the remedy the first version proposed. Enforcing the cap at MINT time would have refused the shape of one record in
+seven, so the bound was never a record-size bound, and a mint gate over it would have been a rule written against the
+corpus it governs - the exact move this register exists to refuse, wearing the clothes of rigour.
+
+**The residual class, now narrow and decidable.** An amendment whose MINIMAL truthful span still exceeds 4000 B has no
+route. Two exits already exist and neither needs new machinery: (a) split the correction across successive licensed
+amends, each a span; (b) mint the superseding record, which is what supersession is for. No instance has been
+measured, so this stays OPEN with a subject that can be answered by one command instead of a premise that was false.
+
+**What is owed:** a census over minimal SPANS is NOT a census over cells - the 129 above bound the problem, not the
+class. The first instance that genuinely needs a >4000 B span is the measurement that decides whether (a) and (b) are
+sufficient in practice, and it is not worth searching for until a repair demands it.

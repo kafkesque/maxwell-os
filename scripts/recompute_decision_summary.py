@@ -121,6 +121,7 @@ from lib.decisions.narrative import (  # noqa: E402 - R-29/D-3321: the narrative
 )
 from lib.decisions.registry import (  # noqa: E402 - D-401/I1: the package is importable only after sys.path names scripts/
     _diff,
+    bug_licence_names_target,
     census_document,
     census_problems,
     census_text,
@@ -421,6 +422,26 @@ def _record_in(document: dict, wanted: str) -> dict | None:
     return None
 
 
+BUGLOG = ROOT / "governance" / "buglog.md"
+
+
+def bug_record_section(bug_id: str) -> str | None:
+    """Return ONE bug's section of `governance/buglog.md`, or None when the register does not carry it.
+
+    A section is the text from its `## BUG-<n> (` heading to the next such heading. It is returned WHOLE rather than
+    as a match, because the licence question is "does this bug speak about that record", and the answer has to be
+    read in the bug's own words rather than inferred from a field.
+    """
+    if not BUGLOG.is_file():
+        return None
+    text = BUGLOG.read_text(encoding="utf-8")
+    start = text.find("## " + bug_id + " (")
+    if start < 0:
+        return None
+    end = text.find("\n## BUG-", start + 4)
+    return text[start:] if end < 0 else text[start:end]
+
+
 def amend_main(argv: list[str]) -> int:
     """`--amend <D-id> --old <file> --new <file> --because <D-id> [--apply]`: repair ONE span of ONE record.
 
@@ -442,15 +463,31 @@ def amend_main(argv: list[str]) -> int:
                          + "#amendment.route is " + repr(route) + ", which does not name " + WRITER + " - an "
                          "in-place edit of an append_only artifact is a RULE, and a rule with no home is a favour "
                          "(C12/D-2655/BUG-583)")
-    if because not in handoff.decision_ids():
-        raise SystemExit("FAIL-CLOSED (" + WRITER + "): " + LICENCE_FLAG + " " + because + " names no record in "
-                         + DECISIONS_YAML.relative_to(ROOT).as_posix() + " - the edit would be attributable to a "
-                         "decision that does not exist (D-2972)")
-    if not licence_names_target(because, target):
-        raise SystemExit("FAIL-CLOSED (" + WRITER + "): " + because + " does not NAME " + target + " in its own "
-                         "payload - a licence proves the act is ATTRIBUTABLE, never that it is the act the "
-                         "decision ordered (D-2972 generalised); an order that cannot speak its subject is a "
-                         "blanket licence, and a blanket licence cannot cover the registry")
+    #: BUG-1571: THE ORDER MAY BE A BUG. MEASURED 2026-11-17: D-3537 was minted by its own bugs, no record names it,
+    #: and the in-place repair route therefore had NO licence that could reach it - a dead end (C27). The rule is
+    #: unchanged (the order must speak its subject); the subject set of "order" now includes a bug RECORD, whose
+    #: section must name the target exactly as a decision payload must. Nothing is relaxed: an unnamed order is
+    #: refused at both grains, and the decision route below is untouched.
+    if because.startswith("BUG-"):
+        section = bug_record_section(because)
+        if section is None:
+            raise SystemExit("FAIL-CLOSED (" + WRITER + "): " + LICENCE_FLAG + " " + because + " names no record in "
+                             + BUGLOG.relative_to(ROOT).as_posix() + " - the same rule at the bug grain: an order "
+                             "that does not exist cannot carry an edit (D-2972)")
+        if not bug_licence_names_target(section, target):
+            raise SystemExit("FAIL-CLOSED (" + WRITER + "): " + because + " does not NAME " + target + " in its own "
+                             "record - a bug that says nothing about the record it moves is a blanket licence at the "
+                             "bug grain, which is the same defect this gate was built to refuse (D-2972 generalised)")
+    else:
+        if because not in handoff.decision_ids():
+            raise SystemExit("FAIL-CLOSED (" + WRITER + "): " + LICENCE_FLAG + " " + because + " names no record in "
+                             + DECISIONS_YAML.relative_to(ROOT).as_posix() + " - the edit would be attributable to a "
+                             "decision that does not exist (D-2972)")
+        if not licence_names_target(because, target):
+            raise SystemExit("FAIL-CLOSED (" + WRITER + "): " + because + " does not NAME " + target + " in its own "
+                             "payload - a licence proves the act is ATTRIBUTABLE, never that it is the act the "
+                             "decision ordered (D-2972 generalised); an order that cannot speak its subject is a "
+                             "blanket licence, and a blanket licence cannot cover the registry")
     old = read_span_file(AMEND_OLD_FLAG, old_path)
     new = read_span_file(AMEND_NEW_FLAG, new_path)
     text = DECISIONS_YAML.read_text(encoding="utf-8")

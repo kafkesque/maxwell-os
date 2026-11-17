@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 from pathlib import Path
 
 import yaml
@@ -60,6 +61,22 @@ def licence_names(because: str, tokens: list[str]) -> list[str]:
 def licence_names_target(because: str, target: str) -> bool:
     """True when the ORDERING decision's own payload NAMES the record it moves (the one-token case)."""
     return not licence_names(because, [target])
+
+
+def bug_licence_names_target(bug_text: str, target: str) -> bool:
+    """True when a BUG record's own text NAMES the record it moves - the bug-grain twin of licence_names_target.
+
+    WHY THIS EXISTS (BUG-1571, MEASURED 2026-11-17). A decision minted BY ITS OWN BUG, rather than by an order that
+    names it, is UN-AMENDABLE: the in-place route requires an ordering record that names its target, and D-3537 -
+    minted the same day from BUG-1560 and BUG-1556 - is named by NO record in the registry at all (scanned: 1634
+    decisions, zero hits). So the only repair route for its prose was a DEAD END, which C27 forbids and which D-3273
+    clause 3 already answered for a different rail ("the remedy must stay reachable").
+
+    The RULE IS UNCHANGED and that is the point: the ordering record must SPEAK ITS SUBJECT. What widens is the
+    SUBJECT SET of "ordering record" - a bug record is an order too, and a bug that names the record it moves is the
+    same evidence a decision would be. Nothing is relaxed: a blank licence is still refused at both grains.
+    """
+    return bool(str(target or "").strip()) and re.search(re.escape(str(target)), str(bug_text or "")) is not None
 
 
 def record_problems(decisions: list) -> list[str]:

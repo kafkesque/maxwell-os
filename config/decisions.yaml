@@ -41456,19 +41456,20 @@ decisions:
     \ not a ceiling).\n\nTHE CONSEQUENCE IS A SPEND HAZARD, NOT A LABEL ERROR. On this rung `cost_usd_per_m: 0.0` does not mean unspendable, and no\nrpd/tpd exists, so `credits_per_month` is the ONLY cell\
     \ that bounds a month of work - and nobody can convert it. With the\nunit UNKNOWN, a 12-item short-prompt sitting costs between 12 credits (1 per request) and ~200 (per 1k tokens): between 1.2 %\nand\
     \ 20 % of a month, and nothing in the tree can say which. The probe that would resolve it (balance before - after, / 12)\nneeds the very balance that does not exist, so ONE absence blocks both the unit\
-    \ and the ceiling.\n\nTHE LAW, in three obligations:\n (1) A QUOTA LIMB THAT IS NOT READABLE IS NOT A LIMIT. Every limb is one of three declared conditions - MEASURED (an\n     instrument read it; e.g.\
-    \ F0's tpm, which arrives in response headers), REPORTED (an owner read it somewhere this\n     account cannot re-open), or ABSENT (nobody publishes it). The provenance string names WHICH, per limb,\
-    \ and may never\n     average two limbs into one token. A limb in REPORTED or ABSENT condition may not be consumed by a scheduler as if it\n     bounded anything.\n (2) DO NOT DELETE WHAT YOU CANNOT\
-    \ VERIFY (D-2957). The number stays, labelled with its condition. Deleting it would\n     substitute one falsehood for another: a rung with no budget cell reads as unbounded, which is a stronger claim\
-    \ than\n     the one we cannot check.\n (3) BOUND THE SPEND IN A UNIT A RAIL CAN COUNT. When the budgeted unit is unreadable, the enforceable quantity is the one\n     that IS readable: a request count\
-    \ against a published rate. F1 now carries `spend_policy: BOUNDED_IN_THE_ONE_READABLE_UNIT`\n     - at most ONE sitting of <= 12 requests per day, and NO long-context sitting until the unit and a readable\
-    \ balance both\n     exist. That is deliberately crude and deliberately executable: a crude bound that a rail can check outranks an exact\n     budget no instrument can.\n\nWHY THIS IS NOT BUG-1556\
-    \ AGAIN. BUG-1556 fixed a CHOSEN number wearing a PROVIDER's name (`tpm: 8000` under\n`PROVIDER_PUBLISHED_OWNER_READ`). This fixes the neighbouring case: a number that was genuinely read by a human,\
-    \ but becomes\nindistinguishable from a provider fact the moment it is written into a cell nothing can re-read. The first defect invents a\nceiling; the second makes a real reading unverifiable while\
-    \ wearing the same label. Both are D-3273 (a verdict may not claim\nmore than its instrument measures) applied to config, and both are invisible to every existing rail because `quota_source`\nhas NO\
-    \ machine consumer anywhere in this tree. That consumer rail is still owed by BUG-1554's resolution, and this record\ndoes not claim to have paid it - the comment in the file says so in as many words.\n\
-    \nWHAT THIS DOES NOT CLAIM: it does not require a readable budget before a rung may be USED. It requires that a rung whose\nbudget is unreadable be SPENT in countable units and labelled so. A free rung\
-    \ is not refused for having an unreadable\nceiling; it is refused the right to act as if it knew where that ceiling is.\n"
+    \ and the ceiling.\n\nTHE LAW, in three obligations:\n (1) A QUOTA LIMB THAT IS NOT READABLE IS NOT A LIMIT. Every limb is one of FOUR declared conditions - MEASURED (an instrument read it; e.g. F0's\
+    \ tpm, which arrives in response headers), REPORTED (an owner read it somewhere this account cannot re-open), DERIVED (this repository COMPUTED it from a published quantity - legitimate to pace on,\
+    \ never to publish as a provider limit, D-3539), or ABSENT (nobody publishes it). The provenance string names WHICH, per limb, and may never\n     average two limbs into one token. A limb in REPORTED\
+    \ or ABSENT condition may not be consumed by a scheduler as if it\n     bounded anything.\n (2) DO NOT DELETE WHAT YOU CANNOT VERIFY (D-2957). The number stays, labelled with its condition. Deleting\
+    \ it would\n     substitute one falsehood for another: a rung with no budget cell reads as unbounded, which is a stronger claim than\n     the one we cannot check.\n (3) BOUND THE SPEND IN A UNIT A\
+    \ RAIL CAN COUNT. When the budgeted unit is unreadable, the enforceable quantity is the one\n     that IS readable: a request count against a published rate. F1 now carries `spend_policy: BOUNDED_IN_THE_ONE_READABLE_UNIT`\n\
+    \     - at most ONE sitting of <= 12 requests per day, and NO long-context sitting until the unit and a readable balance both\n     exist. That is deliberately crude and deliberately executable: a crude\
+    \ bound that a rail can check outranks an exact\n     budget no instrument can.\n\nWHY THIS IS NOT BUG-1556 AGAIN. BUG-1556 fixed a CHOSEN number wearing a PROVIDER's name (`tpm: 8000` under\n`PROVIDER_PUBLISHED_OWNER_READ`).\
+    \ This fixes the neighbouring case: a number that was genuinely read by a human, but becomes\nindistinguishable from a provider fact the moment it is written into a cell nothing can re-read. The first\
+    \ defect invents a\nceiling; the second makes a real reading unverifiable while wearing the same label. Both are D-3273 (a verdict may not claim\nmore than its instrument measures) applied to config,\
+    \ and both are invisible to every existing rail because `quota_source`\nhas NO machine consumer anywhere in this tree. That consumer rail is still owed by BUG-1554's resolution, and this record\ndoes\
+    \ not claim to have paid it - the comment in the file says so in as many words.\n\nWHAT THIS DOES NOT CLAIM: it does not require a readable budget before a rung may be USED. It requires that a rung\
+    \ whose\nbudget is unreadable be SPENT in countable units and labelled so. A free rung is not refused for having an unreadable\nceiling; it is refused the right to act as if it knew where that ceiling\
+    \ is.\n"
   bugs:
   - BUG-1560
   - BUG-1556
@@ -41518,4 +41519,32 @@ decisions:
   - D-2679
   - D-3212
   - D-3536
+  does_not_supersede: []
+- id: D-3539
+  date: '2026-11-17'
+  state: ACTIVE
+  category: A PROVENANCE TAXONOMY HAS FOUR STATES, NOT THREE - MEASURED, REPORTED, DERIVED AND ABSENT - AND A DERIVED NUMBER MAY BE PACED ON BUT MAY NEVER WEAR A PROVIDER NAME
+  title: 'D-3537 extended: DERIVED is a fourth provenance state, and an ordering record may be a BUG'
+  decision: 'D-3537 named three provenance states (MEASURED / REPORTED / ABSENT) and the instrument built the next day found a fourth that no taxonomy could place: a number this repository COMPUTES. F2_zai_glm_flash''s
+    `quota.rpm: 30` is exactly that - a pace derived from a published concurrency of 1, so sequential calls at 2 s intervals can never exceed one in flight - and until DERIVED existed it sat in the same
+    block as the published limbs wearing a quota limb''s clothes, which is BUG-1556''s defect (a number WE CHOSE attributed to a provider). So: a quota limb is MEASURED, REPORTED, DERIVED or ABSENT, the
+    four are declared as a CLOSED GRAMMAR (config/escalation_policy.yaml#free_cloud_ladder.quota_grammar), and five fault classes read it - a limb with a number must name its reader, a token outside the
+    vocabulary is a typo wearing a measurement''s name, a NULL may not borrow a reading''s source, a NUMBER may not borrow an absence''s, and a flat limb must equal the NARROWEST model''s because the door
+    paces on the flat limb. A DERIVED number is legitimate to pace on and illegitimate to dress as a provider limit. SECOND CLAUSE, from BUG-1571: an ORDERING RECORD may be a bug rather than a decision,
+    and the test is unchanged in direction - the order must NAME the record it moves, so a bug section that speaks its subject licenses an in-place amend and one that does not is refused at both grains.
+    This record NAMES D-3537, which is how a decision minted by its own bug stops being un-amendable: the repair path is minting the record that names it, never relaxing the rule that an order must speak
+    its subject.'
+  bugs:
+  - BUG-1569
+  - BUG-1571
+  files:
+  - config/escalation_policy.yaml
+  - scripts/check_free_tier_superiority.py
+  - scripts/lib/decisions/registry.py
+  - scripts/recompute_decision_summary.py
+  related:
+  - D-3537
+  - D-3536
+  - D-3273
+  - D-2957
   does_not_supersede: []

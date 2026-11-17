@@ -247,7 +247,9 @@ def amend_plan(text: str, target: str, old: str, new: str, rule: dict | None = N
     widest = max(len(old.encode("utf-8")), len(new.encode("utf-8")))
     if limit and widest > limit:
         problems.append("a span of " + str(widest) + " B exceeds the " + str(limit) + " B declared in #amendment."
-                        "max_bytes - this route repairs a span, it never re-publishes a record (C12)")
+                        "max_bytes - this route repairs a span, it never re-publishes a record (C12). THE BOUND IS ON "
+                        "THE SPAN AND NEVER ON THE RECORD (BUG-1572): name the narrower span - the sentences that are "
+                        "actually wrong - and the repair is reachable however large the cell is")
     if problems:
         return text, problems
     want = int(rule.get("occurrences") or 1)

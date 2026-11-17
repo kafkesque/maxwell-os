@@ -2,9 +2,9 @@
   "schema_version": "1.2",
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
-  "total_ids": 1411,
-  "open_n": 366,
-  "closed_n": 1043,
+  "total_ids": 1414,
+  "open_n": 367,
+  "closed_n": 1045,
   "held_n": 2,
   "c15_threshold": 5,
   "c15_must_append_to_handoffs": true,
@@ -3853,6 +3853,12 @@
       "title": "(MED, OPEN 2026-11-17) \u2014 THE LOCAL BASELINE IS A NON-DETERMINISTIC OPPONENT: TWO OF TWELVE ITEMS FLIP BETWEEN DAYS WITH AN IDENTICAL",
       "events": 1,
       "artifacts": []
+    },
+    {
+      "id": "BUG-1572",
+      "title": "(MED, OPEN-RE-SCOPED 2026-11-17) \u2014 THE CAP IS ON THE SPAN AND NEVER ON THE RECORD: A REFUSAL THAT DID NOT NAME ITS REMEDY READ AS A DEAD",
+      "events": 1,
+      "artifacts": []
     }
   ],
   "closed": [
@@ -4898,7 +4904,9 @@
     "BUG-1566",
     "BUG-1567",
     "BUG-1568",
-    "BUG-1569"
+    "BUG-1569",
+    "BUG-1570",
+    "BUG-1571"
   ],
   "held": [
     {

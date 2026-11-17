@@ -13,11 +13,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1634 decisions (census stamp b3b1f4bddeda3be5, 2026-11-16) · 1411 bugs (366 open / 1043 closed / 2 held; highest OPEN = BUG-1564) · 130 open tasks (MUST 42 / SHOULD 82 / WORTH 6; OWNER-moved 1, pipeline-moved 129; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1635 decisions (census stamp 7dda0f7c22af622d, 2026-11-16) · 1414 bugs (367 open / 1045 closed / 2 held; highest OPEN = BUG-1572) · 130 open tasks (MUST 42 / SHOULD 82 / WORTH 6; OWNER-moved 1, pipeline-moved 129; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1634 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 896 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1634, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1635 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 897 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1635, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 366 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 102 · 🟨 MED 197 · 🟩 LOW 52 · UNLABELLED 0 (BUG-757) of 366 open.
+> Open BUGS by severity (population = the census's 367 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 102 · 🟨 MED 198 · 🟩 LOW 52 · UNLABELLED 0 (BUG-757) of 367 open.
 >
 > **OWNER LANE (1) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -15517,3 +15517,51 @@ What is deliberately NOT claimed: that a green mutation gate proves the standing
 The gate is not at the commit boundary (167.6 s, and the boundary's nine rails are chosen to stay inside a commit's
 patience), so the freshness gap that let five declarations rot through a whole working day is T-447's reader, still
 owed. This decision governs the BLAME and the GRAIN; the cadence is a separate debt and it stays named.
+D-3539 (2026-11-17) — The fourth provenance state, and the second kind of ordering record: two rules widened by the
+instrument that outgrew them.
+
+D-3537 was minted twelve hours before the instrument that reads it, and the instrument found it wrong in two
+directions at once — one in its taxonomy, one in its jurisdiction.
+
+THE TAXONOMY WAS ONE STATE SHORT. D-3537 named three provenance states: MEASURED, REPORTED, ABSENT. The reader found
+a number that fits none of them — `F2_zai_glm_flash`'s `quota.rpm: 30`, which is not a provider rate at all but a
+PACE this repository DERIVES from a published concurrency of 1 (one request in flight, so thirty sequential calls a
+minute can never be exceeded). Before DERIVED existed, that number sat in the same block as the published limbs
+wearing a quota limb's clothes, which is BUG-1556's exact defect wearing a new hat: a number WE CHOSE attributed to a
+provider. So the state set is closed at four, declared in machine-readable form in
+`config/escalation_policy.yaml#free_cloud_ladder.quota_grammar`, and the rule that separates them is directional: a
+DERIVED number is legitimate to PACE ON and illegitimate to DRESS AS A LIMIT. The distinction matters because the two
+uses fail differently — a derived pace that is wrong makes the door slower, which is a cost; a derived pace published
+as a provider limit makes the operator believe a ceiling that does not exist, which is a correctness fault that no
+later measurement repairs.
+
+The five fault classes that read the grammar (xv–xix) were the point of BUG-1569, and they earned their keep on the
+first live reading: they found four tiers' worth of unattributed numbers, including a tier declared two hours earlier
+whose flat limbs carried one model's 450 rpm beside a `narrowest_model` naming another model's 5 — a five-fold
+overspend waiting for the first mixed sitting. Nothing was found by review. The distance between a DECLARATION and the
+QUESTION nobody had written down is where this class of defect lives, and the only durable remedy is a reader that
+asks the same question on every file, forever, including the file its own author wrote that day.
+
+THE JURISDICTION WAS ONE GRAIN SHORT. BUG-1571 found the second wall, and found it by trying to use the first fix: a
+decision minted by the bug it fixes (D-3537, cited by BUG-1569) could not be amended in place, because the amend door
+demanded that some DECISION record name the target — and a full scan showed no record anywhere in the registry named
+D-3537. The record that ordered it WAS a bug. The rule was not relaxed to fit: the subject SET of 'ordering record'
+was widened to include a bug record, and the test is unchanged in direction — the order must NAME the record it moves,
+exactly as a decision payload must. A bug section that speaks its subject licenses an in-place amend; one that does
+not is refused at both grains. Three controls assert it in both directions, and the door's control population went to
+114/114.
+
+THE GENERAL FIX IS MINTING THE RECORD THAT NAMES IT, not lowering the bar. This record names D-3537, so the taxonomy
+correction above becomes reachable by an order, through a door that was already open.
+
+WHAT IS DELIBERATELY NOT CLAIMED. This decision does NOT repair D-3537's prose, and it does not raise the size cap
+that blocks the repair. `#amendment.max_bytes: 4000` is correct — it keeps an amend a REPAIR rather than a
+re-publication — but it is enforced at amend time only, so a record discovers its own un-amendability at the worst
+possible moment, with the correction already written. D-3537's `decision:` cell measures 4040 B against that 4000 B
+cap. That is BUG-1572, filed OPEN, remedy declared and deliberately not taken: enforcing a cap at MINT time
+retroactively invalidates existing records, so it needs its own act, its own cell-size census, and a remediation plan
+for whatever the census finds.
+
+So this record closes the taxonomy split (three states in prose, four in the grammar) and the jurisdiction hole (an
+order that could only be a decision), and it leaves the third defect exactly where it belongs: named, bounded,
+unclaimed, and one command away from being measurable.

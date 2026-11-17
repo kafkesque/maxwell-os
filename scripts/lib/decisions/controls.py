@@ -21,7 +21,7 @@ from .graph import (
     successor_field,
 )
 from .narrative import membership_grammar, narrative_leg
-from .registry import licence_names
+from .registry import bug_licence_names_target, licence_names
 from .route_mint import (
     _file_list,
     amendment_ref_problems,
@@ -67,6 +67,16 @@ def amend_controls() -> list[tuple[str, bool]]:
     wide, wide_problems = amend_plan(fixture, "D-9001", "D-9001s own", "D-9001''s own",
                                      {"route": WRITER, "occurrences": 1, "max_bytes": 4})
     homeless, homeless_problems = amend_plan(fixture, "D-9001", "D-9001s own", "D-9001''s own", {})
+    #: BUG-1571: the bug-grain licence. Two directions, because a widened subject set is exactly where a gate
+    #: turns into a rubber stamp - so the missing-target case must be REFUSED as firmly as the named one is allowed.
+    check_named = bug_licence_names_target("## BUG-9001 (MED, FIXED) - prose that names D-9001 in its body",
+                                           "D-9001")
+    check_absent = not bug_licence_names_target("## BUG-9002 (MED, FIXED) - prose about something else", "D-9001")
+    check_empty = not bug_licence_names_target("", "D-9001")
+    rows_bug_licence = [("a BUG record that names the record it moves IS an order (BUG-1571)", check_named),
+                        ("a BUG record that names nothing is refused at the bug grain too", check_absent),
+                        ("an empty bug record cannot licence anything", check_empty)]
+
     fixed_data = yaml.safe_load(fixed) or {}
     untouched = [r for r in (fixed_data.get("decisions") or []) if isinstance(r, dict) and r.get("id") == "D-9002"]
     before_data = yaml.safe_load(fixture) or {}
@@ -92,7 +102,7 @@ def amend_controls() -> list[tuple[str, bool]]:
         drifted, drifted.replace("D-9001SENTINEL", "D-9001MARKERED"), "D-9001")
     plain, plain_problems = amend_plan(canonical, "D-9001", "D-9001SENTINEL", "D-9001MARKERED", rule)
     quiet, quiet_problems, quiet_notes = amend_admit(canonical, plain, "D-9001")
-    return [
+    return list(rows_bug_licence) + [
         ("the 2026-11-02 shape: a possessive typed without its apostrophe is REPAIRED inside the named record",
          not fixed_problems and fixed != fixture and "D-9001''s own" in fixed
          and "D-9001's own" in str((yaml.safe_load(fixed) or {}).get("decisions", [{}])[0].get("decision"))),
@@ -110,6 +120,8 @@ def amend_controls() -> list[tuple[str, bool]]:
          bool(same_problems) and same == fixture),
         ("a span wider than #amendment.max_bytes is refused - this route repairs, it never re-publishes (C12)",
          bool(wide_problems) and wide == fixture),
+        ("a span refused for SIZE names its remedy - the bound is on the SPAN, never on the record (BUG-1572)",
+         bool(wide_problems) and "narrower span" in str(wide_problems[0])),
         ("a route with NO declared home refuses rather than editing (C12/C27: a rule with no home is a favour)",
          bool(homeless_problems) and homeless == fixture),
         ("ADMITTED: a spliced text that is NOT its own rendering is written as the EMITTER renders it, not as it was "

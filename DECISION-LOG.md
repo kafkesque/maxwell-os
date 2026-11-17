@@ -13,9 +13,9 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1635 decisions (census stamp 7dda0f7c22af622d, 2026-11-16) · 1415 bugs (367 open / 1046 closed / 2 held; highest OPEN = BUG-1572) · 130 open tasks (MUST 42 / SHOULD 82 / WORTH 6; OWNER-moved 1, pipeline-moved 129; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1636 decisions (census stamp 4cfb6bd2c9587bf5, 2026-11-16) · 1415 bugs (367 open / 1046 closed / 2 held; highest OPEN = BUG-1572) · 130 open tasks (MUST 42 / SHOULD 82 / WORTH 6; OWNER-moved 1, pipeline-moved 129; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1635 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 897 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1635, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1636 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 897 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1636, D-2987/BUG-765)
 >
 > Open BUGS by severity (population = the census's 367 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 102 · 🟨 MED 198 · 🟩 LOW 52 · UNLABELLED 0 (BUG-757) of 367 open.
 >
@@ -15565,3 +15565,33 @@ for whatever the census finds.
 So this record closes the taxonomy split (three states in prose, four in the grammar) and the jurisdiction hole (an
 order that could only be a decision), and it leaves the third defect exactly where it belongs: named, bounded,
 unclaimed, and one command away from being measurable.
+D-3540 (2026-11-17) — Two writers, one window, and the plan that proves it: the isor drift was repaired in the order
+its decision demanded, and the residual 8 are a ceiling, not a debt.
+
+D-3440 was ACTIVE for six days while the tree served 181 rows whose stored `isor` no longer matched the ONE derivation,
+179 of them the COMPOSITE limb that no other rail could see. The finding was not subtle; the risk was. Two writers
+touch overlapping state - `rederive_isor_store.py` writes `isor` and the label it induces, and
+`rederive_score_axis_store.py` writes the confidence that CONSUMES `isor['score']` at a 0.4 weight - and repairing the
+producer alone is precisely how D-3437 inherited a 367-row cascade.
+
+So the order was executed as the decision stated it, in one window 15 seconds wide, and the ORDER was measured rather
+than asserted: after the first writer alone, the score axis plan read 125 rows to rewrite (125 served), which is what
+a consumer resting on a composite that no longer exists looks like from the outside. That number is the cascade,
+caught before it was paid for.
+
+What the two writers did, each fail-closed with a per-row before/after receipt: isor re-derived on 181 rows (125
+served, 2 label moves, 8 refused by `guard/strengthen` because the re-derivation would RAISE the rating); score axis
+re-derived on 125 rows, 10 raised and 115 lowered. Both re-plans then returned 0, which is the fixed point, and
+`check_serving_gate` now reads 6592 MATCH with 8 rating mismatches against a ceiling of 8 and 0 score mismatches
+against a ceiling of 0.
+
+The residual is the part worth keeping in view. Eight rows would be STRONGER under the current derivation than they
+are as stored, and the writer refuses to mint a stronger epistemic claim on its own authority. That refusal is the
+invariant, not an obstacle: those rows are the ceiling, the ceiling is shrink-only, and the only legitimate way to
+move it is an owner ruling that says the store may now claim more - never an edit to the number.
+
+Two general lessons are carried by this record rather than by its commit message. First: a multi-writer order is
+VERIFIED by re-planning every writer after the first one commits, because a plan of 0 is the only evidence that the
+couple converged and a plan that still moves is the cascade, measured before anyone pays for it. Second: a green gate
+must be read against its DECLARED ceiling - a limb reporting 8 against a ceiling of 8 is converged, and a reader who
+wants 0 will be tempted to tighten a number instead of fixing a row, which is the same defect one level down.

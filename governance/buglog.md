@@ -8,7 +8,7 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1635 decisions (census stamp 7dda0f7c22af622d, 2026-11-16) · 1414 bugs (367 open / 1045 closed / 2 held; highest OPEN = BUG-1572) · 130 open tasks (MUST 42 / SHOULD 82 / WORTH 6; OWNER-moved 1, pipeline-moved 129; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1635 decisions (census stamp 7dda0f7c22af622d, 2026-11-16) · 1415 bugs (367 open / 1046 closed / 2 held; highest OPEN = BUG-1572) · 130 open tasks (MUST 42 / SHOULD 82 / WORTH 6; OWNER-moved 1, pipeline-moved 129; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1635 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 897 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1635, D-2987/BUG-765)
 >
@@ -49836,3 +49836,31 @@ measured, so this stays OPEN with a subject that can be answered by one command 
 **What is owed:** a census over minimal SPANS is NOT a census over cells - the 129 above bound the problem, not the
 class. The first instance that genuinely needs a >4000 B span is the measurement that decides whether (a) and (b) are
 sufficient in practice, and it is not worth searching for until a repair demands it.
+
+## BUG-1573 (MED, FIXED 2026-11-17) — THE DRAW AND THE BOUNDARY ASKED DIFFERENT QUESTIONS ABOUT THE SAME VERDICT, SO A LEGAL DRAW COULD BE PAID FOR AND THEN IGNORED
+
+**What was measured.** `scripts/r5_review_gate.py --scope diff` accepted a diff-scoped draw for ANY file. The commit
+boundary accepts a diff draw only where the STAGED blob exceeds `tiers.deep.max_source_chars`, or the file is DECLARED
+in `config/r5_review_gate.yaml#diff_scope.whole_file_infeasible` (BUG-1498) - because the identity it joins on is
+otherwise the file's own `sha256_16`, while a diff draw is keyed on the DIFF digest. So for a file UNDER the cap the
+gate produced a verdict that was legal, journaled, paid for, and invisible to the boundary, which then demanded a
+whole-file approve: two draws and two waits for one file. Measured across three acts in one session (~2 min and two
+extra draws per act), and the cost was invisible because both instruments were individually correct.
+
+**Why no control saw it.** The two acceptance tests lived in two scripts and NOTHING compared them. The gate's own
+question was "can this file be sent to the reviewer?" and the boundary's was "can this verdict be JOINED to a staged
+blob?" - and a verdict nobody can join is not a verdict, it is a receipt (D-2971's shape, at the draw grain).
+
+**The fix.** The rule is extracted as a predicate, `diff_scope_refusal(rel, source_chars, cfg)`, which reads the
+BOUNDARY's own config cells (`tiers.deep.max_source_chars`, `diff_scope.whole_file_infeasible`) rather than restating
+them, and the gate refuses AT DRAW TIME with the sentence that names why. Three directions are controlled (mid-size
+refused, over-cap allowed - the only route that can review such a module, declared-infeasible allowed at any size) and
+a FOURTH was found while wiring it: `diff_scope.never_self_review` files are refused by the boundary at ANY size, so a
+draw there was the same trap one branch over - also refused, also controlled. Controls 52 -> 53; and the predicate
+exists as a predicate precisely so it could be mutated at all: `a_draw_the_boundary_would_refuse_may_not_be_taken`
+makes EVERY diff draw legal (the state the gate spent three acts in) and the control goes red through its own sentence.
+
+**Not claimed:** that a diff draw is as strong as a whole-file one. It is a WEAKER reading and D-3512 says so on the
+artifact; this bug is only that the weaker reading was sometimes taken where the STRONGER one was required, which is
+worse than either.
+

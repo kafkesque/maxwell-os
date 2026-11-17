@@ -628,6 +628,39 @@ def derived_inputs(rel: str, cfg: dict, *, region: Path | None) -> tuple[Path | 
     return out, census
 
 
+def diff_scope_refusal(rel: str, source_chars: int, cfg: dict) -> str | None:
+    """(refusal sentence, or None): is `--scope diff` a DRAW THE BOUNDARY WILL ACCEPT for this file? (BUG-1573)
+
+    THE TRAP, MEASURED 2026-11-17 and paid for across three acts: `check_r5_verdicts.py --staged` accepts a diff
+    draw only for a file whose STAGED blob exceeds the DEEP tier's cap, or that
+    `config/r5_review_gate.yaml#diff_scope.whole_file_infeasible` DECLARES infeasible (BUG-1498) - because the
+    identity it joins on is otherwise the file's own `sha256_16`. This gate accepted `--scope diff` for ANY file,
+    so a file UNDER the cap could be drawn at diff scope, and the verdict was keyed on the DIFF digest: legal,
+    recorded, paid for, and INVISIBLE to the boundary, which then demanded a whole-file approve and cost a second
+    draw plus a second wait. Two instruments, two acceptance tests, and nothing compared them.
+
+    So the rule lives HERE, as a predicate, and both directions are controlled: the acceptance test is the
+    BOUNDARY's (read from the same config cell it reads), never this gate's convenience.
+    """
+    dcfg: dict = cfg.get(DIFF_SCOPE_KEY) or {}
+    boundary_cap: int = int((cfg.get("tiers") or {}).get("deep", {}).get("max_source_chars") or 0)
+    infeasible: set = {str(m.get("path")) for m in (dcfg.get("whole_file_infeasible") or []) if isinstance(m, dict)}
+    forbidden: set = {str(x) for x in (dcfg.get("never_self_review") or [])}
+    if rel in forbidden:
+        return ("--scope diff for " + rel + ": the boundary FORBIDS a diff draw for this file "
+                "(config/r5_review_gate.yaml#diff_scope.never_self_review - an instrument may not sign its own "
+                "change), so a draw taken here would be legal, recorded, paid for and UNUSABLE. Its change is "
+                "reviewed by the seat's own declared instrument, not by this route (BUG-1573)")
+    if source_chars > boundary_cap or rel in infeasible:
+        return None
+    return ("--scope diff for " + rel + ": " + str(source_chars) + " chars FITS the DEEP tier's declared cap of "
+            + str(boundary_cap) + ", so the commit boundary will demand a WHOLE-FILE approve keyed on this file's "
+            "sha256_16 while a diff draw is keyed on the DIFF digest - the draw you are about to take is legal, "
+            "recorded, paid for and UNUSABLE (BUG-1573). Drop --scope diff and review the file whole. Diff scope is "
+            "legal ONLY where the file exceeds the cap or config/r5_review_gate.yaml#diff_scope.whole_file_infeasible "
+            "DECLARES it infeasible with a stated cause")
+
+
 def gate_one(rel: str, cfg: dict, tier_name: str, no_llm: bool, context: list, max_tokens: int,
              conc: dict | None = None, scope: str = "file") -> dict:
     """Run the layers for ONE file, then invoke the declared reviewer unless a fatal layer failed.
@@ -702,6 +735,10 @@ def gate_one(rel: str, cfg: dict, tier_name: str, no_llm: bool, context: list, m
         if not dcfg:
             raise SystemExit("FAIL-CLOSED (C12/C16): --scope diff but config/r5_review_gate.yaml#" + DIFF_SCOPE_KEY
                              + " is not declared - refusing to guess what a diff verdict means")
+        #: BUG-1573: the boundary's OWN acceptance test, asked BEFORE a draw is bought (see diff_scope_refusal).
+        _refused: str | None = diff_scope_refusal(rel, source_chars, cfg)
+        if _refused is not None:
+            raise SystemExit("FAIL-CLOSED (C16): " + _refused)
         diff_blob: bytes = staged_diff(rel, dcfg)
         if not diff_blob.strip():
             raise SystemExit("FAIL-CLOSED (C16): --scope diff for " + rel + " but NOTHING IS STAGED. A verdict about"
@@ -907,6 +944,24 @@ def selftest() -> int:
           tier_for("governance/whatever.md", cfg) in cfg["tiers"], tier_for("governance/whatever.md", cfg))
     check("scripts/* resolves to the DEEP tier", tier_for("scripts/r5_review_gate.py", cfg) == "deep",
           tier_for("scripts/r5_review_gate.py", cfg))
+    #: BUG-1573: the draw-vs-boundary acceptance test, BOTH directions and a declared exception. A refusal that fires
+    #: on every diff draw is as unusable as one that never fires: the first forbids the only legal route for an
+    #: over-cap module, the second is the trap.
+    _deep_cap: int = int(cfg["tiers"]["deep"]["max_source_chars"])
+    _infeasible: str = str(((cfg.get(DIFF_SCOPE_KEY) or {}).get("whole_file_infeasible") or [{}])[0].get("path") or "")
+    check("a MID-SIZE file is REFUSED at diff scope - the boundary would not accept the draw (BUG-1573)",
+          bool(diff_scope_refusal("scripts/anything.py", _deep_cap // 2, cfg)),
+          diff_scope_refusal("scripts/anything.py", _deep_cap // 2, cfg))
+    check("an OVER-CAP file is ALLOWED at diff scope - it is the only route that can review it (D-3512)",
+          diff_scope_refusal("scripts/anything.py", _deep_cap + 1, cfg) is None,
+          diff_scope_refusal("scripts/anything.py", _deep_cap + 1, cfg))
+    check("a file DECLARED whole-file-infeasible is allowed at diff scope whatever its size (BUG-1498)",
+          bool(_infeasible) and diff_scope_refusal(_infeasible, 10, cfg) is None,
+          {"declared": _infeasible, "verdict": diff_scope_refusal(_infeasible, 10, cfg)})
+    _self: str = str(((cfg.get(DIFF_SCOPE_KEY) or {}).get("never_self_review") or [""])[0])
+    check("a NEVER-SELF-REVIEW file is refused at diff scope whatever its size - the boundary forbids that draw",
+          bool(_self) and diff_scope_refusal(_self, _deep_cap + 1, cfg) is not None,
+          {"declared": _self, "verdict": diff_scope_refusal(_self, _deep_cap + 1, cfg)})
     check("every tier declares a reviewer and a budget that can hold a verdict",
           all(str(t.get("reviewer") or "").strip() and int(t.get("max_tokens") or 0) >= 256 for t in cfg["tiers"].values()),
           {name: t["max_tokens"] for name, t in cfg["tiers"].items()})

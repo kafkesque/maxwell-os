@@ -2007,3 +2007,28 @@ mutations:
       "(xvii)" line), and two controls red with it ((xviii), the same rule in the other direction, and the live-tier
       reading) because they assert the same clause from two other directions: a refusal that can only fail one way is
       a sentence, not a boundary.
+
+  #: BUG-1573 (2026-11-17): THE DRAW AND THE BOUNDARY ASK DIFFERENT QUESTIONS. `check_r5_verdicts.py --staged`
+  #: accepts a diff draw only for a file past the DEEP cap or DECLARED whole-file-infeasible, because the identity it
+  #: joins on is otherwise the file's own sha256_16 - while the gate accepted `--scope diff` for ANY file and keyed
+  #: the verdict on the DIFF digest. The draw was legal, recorded, paid for, and invisible to the boundary, which then
+  #: demanded a whole-file approve: two instruments, two acceptance tests, nothing comparing them. The predicate is
+  #: extracted so it can be mutated at all; the mutation makes EVERY diff draw legal, which is precisely the state
+  #: the gate spent three acts in, and the control asserts the SENTENCE.
+  - id: a_draw_the_boundary_would_refuse_may_not_be_taken
+    subject: scripts/r5_review_gate.py
+    op: replace
+    find: '    if source_chars > boundary_cap or rel in infeasible:'
+    replace: '    if True:  # MUTATION (BUG-1573): every diff draw is legal, whatever the boundary would accept'
+    runner: scripts/r5_review_gate.py
+    runner_args: [--selftest]
+    expect: red
+    mutated_rc: 1
+    marker: 'FAIL  a MID-SIZE file is REFUSED at diff scope'
+    why: >-
+      BUG-1573/D-3512/BUG-1498. The refusal exists because a verdict is only a verdict where the BOUNDARY can join
+      it, and the boundary's acceptance test is not this gate's convenience. Disabling it leaves the gate fully
+      green on every real file - the trap is invisible from the inside, which is why the witness must be a mutation
+      and why the control asserts the sentence rather than an exit code. Two neighbours go red with it (the
+      over-cap ALLOW and the declared-infeasible ALLOW), because the same clause is asserted from both directions:
+      a refusal that fires on every draw is as unusable as one that never fires.

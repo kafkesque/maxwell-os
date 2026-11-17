@@ -6144,6 +6144,13 @@ tasks:
     is not absence. The population is stated on the green line (tokens read / resolved / unresolved) rather than assumed from a count, and the rail must refuse (exit 2) when it cannot see config/decisions.yaml.
     Run: python3 scripts/check_added_citations.py --selftest'
   state: open
+  no_command_reason: instrument_missing
+  narrowed:
+  - no_command_reason:
+      before: null
+      after: instrument_missing
+      date: '2026-11-17'
+      because: D-3545
 - id: T-434
   priority: SHOULD
   mover: pipeline
@@ -6249,6 +6256,13 @@ tasks:
     newest entry is already dispositioned is QUIET, a feed carrying one newer entry is LOUD and NAMES it, a feed that returns ZERO entries is reported as IDLE rather than as covered (BUG-1334), and a feed
     whose cursor names an id the feed no longer carries is reported as ROTATED rather than skipped. Run: python3 scripts/check_feed_cursor.py --selftest'
   state: open
+  no_command_reason: instrument_missing
+  narrowed:
+  - no_command_reason:
+      before: null
+      after: instrument_missing
+      date: '2026-11-17'
+      because: D-3545
 - id: T-439
   priority: MUST
   mover: pipeline

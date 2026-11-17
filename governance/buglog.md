@@ -8,9 +8,9 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1640 decisions (census stamp 1fcf328d4ea48426, 2026-11-17) · 1419 bugs (368 open / 1049 closed / 2 held; highest OPEN = BUG-1574) · 127 open tasks (MUST 40 / SHOULD 81 / WORTH 6; OWNER-moved 1, pipeline-moved 126; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1641 decisions (census stamp 938ab5e0d13e5ec1, 2026-11-17) · 1420 bugs (368 open / 1050 closed / 2 held; highest OPEN = BUG-1574) · 127 open tasks (MUST 40 / SHOULD 81 / WORTH 6; OWNER-moved 1, pipeline-moved 126; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1640 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 901 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1640, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1641 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 902 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1641, D-2987/BUG-765)
 >
 > Open BUGS by severity (population = the census's 368 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 102 · 🟨 MED 199 · 🟩 LOW 52 · UNLABELLED 0 (BUG-757) of 368 open.
 >
@@ -50179,3 +50179,46 @@ rc=0.
 **WHAT THIS DOES NOT CLAIM.** It does not make a declared reason TRUE - nothing in this tree can, and the rail's own
 docstring says so. It claims only that a declaration names a checkable subject, that a fault reaches the verdict, and
 that the sentence a human reads names which of the two failed.
+
+## BUG-1578 (MED, FIXED 2026-11-17) — A ROW WHOSE ONLY FAULT IS A GATE NAMING A DEAD COMMAND IS UNREPAIRABLE, SO EVERY ROW D-3544 ONE HOUR EARLIER HAD JUST MADE MANDATORY WAS LANDING OUTSIDE THE ONLY ROUTE THAT REPAIRS
+
+**Found by:** trying the cheap version of the next act. T-433 and T-438 already name the exact script they exist to
+create (`scripts/check_feed_cursor.py` and the D-token rail), so declaring them `instrument_missing` looked like two
+one-line amends. Both were refused: `T-433: no_command_reason carries no fault (hygiene or decidability) - an
+amendment of a clean cell is a rewrite, not a repair; there is nothing to narrow`.
+
+**The cause is a mismatch of GRAIN, not of truth.** `amend_row` builds its pre-image from `_decidability_codes`,
+which asks `lib.decidability.reason_faults` - and that predicate is SYNTAX ONLY by declaration (D-3410: an existence
+test inside a pure oracle makes it impure and false-faults every fixture). So the rail's TWO undecidable arms are
+not the writer's: `undecidable.no_command` has a pure counterpart, and `undecidable.instrument_absent` - "the gate
+names a command the tree does not HOLD" - has none. A row in that state is undecidable at the rail and CLEAN at the
+writer, so the one route that repairs a cell refuses it as a rewrite. D-3521 fixed exactly this shape for the first
+arm and could not fix the second, because the second is the arm that needs the tree.
+
+**Why it mattered immediately rather than theoretically.** D-3544, landed one act earlier, REQUIRES an
+`instrument_missing` declaration to NAME its instrument - and the instrument it names is, by definition, one the tree
+does not hold yet. So every row the new rule governs lands in `undecidable.instrument_absent`, the one arm the repair
+route cannot see. The rule made the repair route unreachable for exactly the population it governs.
+
+**FIXED by giving the WRITER the tree, without giving it to the oracle.** `lib.decidability.absent_targets(gate,
+exists)` asks which named targets the tree lacks, taking the oracle as a PARAMETER - the same injection BUG-1575
+established for the index-presence question, so the module stays I/O-free and a control can drive both answers
+without a repository. `task_register._decidability_codes(record, exists=None)` adds `undecidable.instrument_absent`
+from it, and `amend_row` takes the same keyword-only oracle; the CLI builds one `tree_exists()` per invocation from
+`git ls-files` + the justfile's recipe names. The BIRTH oracle is untouched and still cannot look (D-3410 holds).
+
+**THE MIRROR IS THE LOAD-BEARING PART.** A declared, subject-bearing `instrument_missing` row is a TERMINAL state
+the rail accepts, so the writer must not call it a fault: `_declares_its_instrument` is the amend route's mirror of
+`classify`'s `declared.instrument_missing` arm. Without it, declaring an instrument nobody has written yet would be
+refused as "narrows nothing" - the mandated form would be unreachable a second way. The first attempt shipped without
+the mirror and was refused by exactly that sentence, which is how the mirror was found.
+
+**MEASURED, BOTH DIRECTIONS.** T-433 and T-438 now amend and the rail reads declared 2 -> 4, undecidable 84 -> 82,
+fault 0. Three new controls in `task_register --selftest` (58/58 fire): a dead target carries the absence code; the
+SAME row is fault-free once the target exists (the code is the TREE's answer, never the prose's); and declaring
+`instrument_missing` on such a row is a NARROWING with no faults. A 100th mutation,
+`a_dead_target_is_visible_to_the_repair_route`, makes the arm inert and reds both controls that state it: MEASURED by
+hand, mutant rc=1 at 56/58 with those two FAIL lines, baseline 58/58.
+
+**WHAT THIS DOES NOT CLAIM.** The birth gate still cannot see the tree, so a NEW row naming a nonexistent command is
+still admitted at birth and judged only by the rail. That is deliberate (D-3410) and unchanged.

@@ -59,7 +59,9 @@ from __future__ import annotations
 import argparse
 import datetime as _dt
 import re
+import subprocess
 import sys
+from collections.abc import Callable
 from pathlib import Path
 
 import yaml
@@ -125,18 +127,50 @@ NARROW_KEY = "narrowed"
 #: only asks it a yes/no question and attaches the label the rail already prints. Namespaced like the rail's own
 #: codes so the two readings join without a translation table.
 UNDECIDABLE_CODE = "undecidable.no_command"
+#: The rail's SECOND undecidable arm, reachable by the REPAIR route only (D-3545/BUG-1578): a gate that names a
+#: command the tree does not HOLD. It cannot live in the birth oracle (D-3410 forbids I/O there), so before this it
+#: existed only at the rail - and a row whose ONLY fault was a dead target therefore carried no code the amend route
+#: could see, which made every row D-3544 requires to name a not-yet-written instrument UNREPAIRABLE.
+INSTRUMENT_ABSENT_CODE = "undecidable.instrument_absent"
 
 
-def _decidability_codes(record: dict) -> set[str]:
+def _decidability_codes(record: dict, exists: Callable[[str], bool] | None = None) -> set[str]:
     """The decidability FAULT CODES for one record, from the ONE pure predicate (C12; no I/O, D-3410).
 
     Asked through `lib.decidability.reason_faults` so the narrowing route and the birth gate can never disagree
     about what "undecidable" means - which is exactly how this cell class became a dead end: the birth gate asked
     a question that no repair route ever asked, so a row could be refused forever and amended never.
     """
-    from lib.decidability import reason_faults  # noqa: PLC0415 - one home for the rule, not for the label
+    from lib.decidability import (  # noqa: PLC0415 - one home for the rule
+        absent_targets,
+        reason_faults,
+    )
 
-    return {UNDECIDABLE_CODE} if reason_faults(record) else set()
+    codes = {UNDECIDABLE_CODE} if reason_faults(record) else set()
+    #: THE ARM THE AMEND ROUTE COULD NOT SEE (D-3545). `reason_faults` is SYNTAX ONLY by design (D-3410), so a gate
+    #: naming a DEAD command is fault-free there and the rail's own `undecidable.instrument_absent` had no pure
+    #: counterpart - the row was undecidable at the rail and clean at the writer, and "a clean cell is a rewrite"
+    #: closed the only route that could repair it. The oracle is INJECTED so this file stays testable without a tree
+    #: and so the birth gate still cannot look.
+    if exists is not None and absent_targets(record.get("gate"), exists) and not _declares_its_instrument(record):
+        codes.add(INSTRUMENT_ABSENT_CODE)
+    return codes
+
+
+def _declares_its_instrument(record: dict) -> bool:
+    """True when the row LAWFULLY declares a missing instrument: a subject-bearing `instrument_missing`.
+
+    This is the amend route's mirror of the rail's `declared.instrument_missing` arm, and the mirroring is the whole
+    point (C12): the rail reads that shape as a TERMINAL, accepted state, so the writer must not call it a fault -
+    otherwise declaring an instrument nobody has written yet would be refused as "narrows nothing", which is exactly
+    what D-3544's mandated form would then be unable to reach. Absence is a fault only when it is UNDECLARED.
+    """
+    from lib.decidability import (  # noqa: PLC0415 - one home for the rule
+        NEEDS_SUBJECT,
+        names_command,
+    )
+
+    return str(record.get("no_command_reason") or "") in NEEDS_SUBJECT and names_command(record.get("gate"))
 #: REQUIRED is not FROZEN: a row must CARRY these from birth, while only IDENTITY_CELLS may never move.
 REQUIRED_CELLS: tuple[str, ...] = IDENTITY_CELLS + ATTRIBUTE_CELLS + (STATE_KEY,)
 
@@ -350,8 +384,35 @@ def _hygiene_codes(record: dict, declared: dict) -> set[str]:
     return {code for _, code, _ in task_faults_coded([record], declared)}
 
 
+def tree_exists() -> Callable[[str], bool]:
+    """Is this named target IN the tree - a TRACKED path, or a justfile recipe? Built once per invocation.
+
+    Deliberately HERE and not in `lib.decidability`: that module is I/O-free by declaration (D-3410), and the one
+    place allowed to look is the REPAIR route, which is a writer. A gate names one or the other, never both, and a
+    recipe that exists only as an alias still answers YES, because `just <name>` is what the gate would run.
+    """
+    tracked = set(
+        subprocess.run(["git", "ls-files"], cwd=ROOT, capture_output=True, text=True, check=False).stdout.split()
+    )
+    justfile = ROOT / "justfile"
+    recipes = {
+        m.group(1)
+        for m in (re.match(r"^([a-z][a-z0-9-]*):", line) for line in justfile.read_text(encoding="utf-8").splitlines())
+        if m
+    } if justfile.is_file() else set()
+    return lambda name: name in tracked or name in recipes
+
+
 def amend_row(
-    doc: dict, tid: str, cell: str, value: str, because: str, date: str, declared: dict
+    doc: dict,
+    tid: str,
+    cell: str,
+    value: str,
+    because: str,
+    date: str,
+    declared: dict,
+    *,
+    exists: Callable[[str], bool] | None = None,
 ) -> tuple[dict, list[str]]:
     """Narrow ONE cell (gate | title | no_command_reason) — the ONLY route a frozen-or-unclassified cell may move.
 
@@ -392,7 +453,7 @@ def amend_row(
     #: TWO ORACLES, ONE COMPARISON (D-3521). Mint hygiene is the writer's own fault set; DECIDABILITY is the birth
     #: gate's, and until 2026-11-15 it was absent here - so the exact fault a row is REFUSED for at birth was the
     #: one fault this route could not see, and an undecidable row was unamendable by construction.
-    pre_codes = _hygiene_codes(pre, declared) | _decidability_codes(pre)
+    pre_codes = _hygiene_codes(pre, declared) | _decidability_codes(pre, exists)
     if not pre_codes:
         return doc, [
             tid
@@ -402,7 +463,7 @@ def amend_row(
             "not a repair; there is nothing to narrow"
         ]
     post = dict(pre, **{cell: value})
-    post_codes = _hygiene_codes(post, declared) | _decidability_codes(post)
+    post_codes = _hygiene_codes(post, declared) | _decidability_codes(post, exists)
     if post_codes - pre_codes:
         return doc, [
             tid
@@ -1267,6 +1328,36 @@ def selftest() -> int:
             amend_row(amend_base, "T-13", "title", "y", "why", "2026-04-04", declared)[1] != [],
             True,
         ),
+        #: D-3545/BUG-1578: THE ARM THE ROUTE COULD NOT SEE. `reason_faults` is SYNTAX ONLY (D-3410), so before this a
+        #: gate naming a DEAD command carried NO code the amend route could act on - the row was undecidable at the
+        #: rail and clean at the writer. That dead end is not academic: D-3544 REQUIRES a declared instrument to name a
+        #: command that does not exist yet, so every row it governs was landing outside the only route that repairs.
+        (
+            "AMEND: a gate naming a DEAD command carries the rail's absence code, so the route can SEE it",
+            _decidability_codes({"gate": "run `python3 scripts/never_written.py`"}, lambda _: False),
+            {INSTRUMENT_ABSENT_CODE},
+        ),
+        (
+            "AMEND: the SAME row is fault-free once the target EXISTS - the code is the tree's answer, not the prose's",
+            _decidability_codes({"gate": "run `python3 scripts/never_written.py`"}, lambda _: True),
+            set(),
+        ),
+        (
+            "AMEND: declaring instrument_missing on that row is a NARROWING - the dead end is closed",
+            amend_row(
+                {ROWS_KEY: [{"id": "T-1", "title": "t", "source": "s", "priority": "SHOULD", "mover": "pipeline",
+                             "state": "open", "gate": "run `python3 scripts/never_written.py`"}],
+                 UPDATED_KEY: "2026-01-01"},
+                "T-1",
+                "no_command_reason",
+                "instrument_missing",
+                "names the instrument it owes",
+                "2026-04-04",
+                declared,
+                exists=lambda _: False,
+            )[1],
+            [],
+        ),
         (
             "AMEND: BLANKING a cell is REFUSED (the BUG-478 shape)",
             amend_row(amend_base, "T-11", "gate", "", "why", "2026-04-04", declared)[1] != [],
@@ -1483,7 +1574,14 @@ def main(argv: list[str]) -> int:
             return 1
         cell, _, value = args.set.partition("=")
         doc, bad = amend_row(
-            pre_doc, args.amend, cell.strip(), value.strip(), args.because, date, declared_hygiene()
+            pre_doc,
+            args.amend,
+            cell.strip(),
+            value.strip(),
+            args.because,
+            date,
+            declared_hygiene(),
+            exists=tree_exists(),
         )
     elif args.close:
         if not args.evidence:

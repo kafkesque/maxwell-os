@@ -41721,3 +41721,34 @@ decisions:
   bugs:
   - BUG-1577
   does_not_supersede: []
+- id: D-3545
+  date: '2026-11-17'
+  state: ACTIVE
+  category: THE REPAIR ROUTE MAY ASK THE TREE, THE BIRTH ORACLE MAY NOT - AND THE AMEND ROUTE MUST MIRROR THE RAIL'S ARMS ONE FOR ONE, OR A RULE THAT REQUIRES AN UNWRITTEN INSTRUMENT PUTS ITS OWN ROWS BEYOND
+    REPAIR
+  title: A writer that repairs may look; a predicate that admits at birth may not. The amend route asks an injected existence oracle so that the rail's two undecidable arms are both reachable by repair.
+  decision: 'MEASURED 2026-11-17 (BUG-1578), one act after D-3544 made the subject-bearing `instrument_missing` form mandatory: the amend route REFUSED to declare `instrument_missing` on the very rows that
+    form requires. `amend_row` builds its pre-image from `_decidability_codes`, which asks `lib.decidability.reason_faults` - SYNTAX ONLY by D-3410, because an existence test in a pure oracle makes it impure
+    and false-faults every fixture. So the rail''s two undecidable arms are not the writer''s: `undecidable.no_command` has a pure counterpart and `undecidable.instrument_absent` has none, and a row in
+    the second state is undecidable at the rail and CLEAN at the writer, which makes it a rewrite under the amend rule. D-3521 closed this for the first arm and could not close it for the second, because
+    the second is the arm that needs the tree. THE RULE. The question "does this named target EXIST" is answered by the caller and passed IN (`lib.decidability.absent_targets(gate, exists)`), the pattern
+    BUG-1575 established for index presence: the pure module stays I/O-free, controls drive both answers without a repository, and the writer that repairs supplies a real tree (`task_register.tree_exists()`,
+    `git ls-files` plus the justfile''s recipe names, built once per invocation). The BIRTH oracle is untouched and still cannot look - D-3410 holds, and a NEW row naming a nonexistent command is still
+    admitted at birth and judged only by the rail. THE MIRROR IS THE LOAD-BEARING CLAUSE. The amend route''s fault set must equal the rail''s verdict set, arm for arm: a declared, subject-bearing `instrument_missing`
+    row is a TERMINAL state the rail ACCEPTS, so the writer must not call it a fault (`_declares_its_instrument`). The first attempt shipped without the mirror and was refused with "the amendment changes
+    no_command_reason but the row still carries the same fault(s) undecidable.instrument_absent - it narrows nothing" - which is how the clause was found rather than reasoned: two grains that disagree do
+    not fail loudly, they fail as "narrows nothing". NOT CLAIMED: that the birth gate now refuses a row whose named command does not exist. It does not, and on the day it does, every fixture in the tree
+    that names a hypothetical script will fault - the reason D-3410 exists.'
+  files:
+  - scripts/lib/decidability.py
+  - scripts/task_register.py
+  - config/rail_mutations.yaml
+  related:
+  - D-3401
+  - D-3410
+  - D-3521
+  - D-3543
+  - D-3544
+  bugs:
+  - BUG-1578
+  does_not_supersede: []

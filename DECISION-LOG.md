@@ -13,9 +13,9 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1640 decisions (census stamp 1fcf328d4ea48426, 2026-11-17) · 1419 bugs (368 open / 1049 closed / 2 held; highest OPEN = BUG-1574) · 127 open tasks (MUST 40 / SHOULD 81 / WORTH 6; OWNER-moved 1, pipeline-moved 126; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1641 decisions (census stamp 938ab5e0d13e5ec1, 2026-11-17) · 1420 bugs (368 open / 1050 closed / 2 held; highest OPEN = BUG-1574) · 127 open tasks (MUST 40 / SHOULD 81 / WORTH 6; OWNER-moved 1, pipeline-moved 126; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1640 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 901 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1640, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1641 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 902 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1641, D-2987/BUG-765)
 >
 > Open BUGS by severity (population = the census's 368 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 102 · 🟨 MED 199 · 🟩 LOW 52 · UNLABELLED 0 (BUG-757) of 368 open.
 >
@@ -15787,3 +15787,43 @@ matches it.
 The honest ceiling on this: none of it makes a declared reason true. Nothing in this tree can check that, and the
 record says so. What it makes true is narrower and more useful - a declaration names something, a fault reaches the
 verdict, and the sentence a person reads says which of the two failed.
+D-3545 (2026-11-17) — The repair route may ask the tree and the birth oracle may not, because a writer that repairs
+may look and a predicate that admits at birth may not.
+
+One act after the subject rule became mandatory, the repair route refused to apply it. The rows that changed
+required an `instrument_missing` declaration naming an instrument the tree does not hold, and the amend route
+answered that they carried no fault worth repairing.
+
+The reason is a mismatch of grain rather than of truth, and it is the kind that hides well. The repair route builds
+its pre-image from the same pure predicate the birth gate uses, and that predicate is syntax only by design: an
+existence test inside it would make it impure and would fault every fixture that names a hypothetical script. That
+design is right. What was missing is that the rail has TWO undecidable arms and the predicate only ever had one of
+them. "The gate names nothing" is a fact about the prose. "The gate names a command this tree does not contain" is a
+fact about the tree. The first arm was made repairable years of sittings ago; the second never was, because the
+question it asks is the question the pure module is forbidden to ask.
+
+So the row was undecidable at the rail and clean at the writer, and the amend rule - a clean cell is a rewrite, not
+a repair - closed the only route that could have fixed it. That had been true all along and harmed nothing, because
+nothing in the tree named a not-yet-written instrument. Then one rule changed that: a missing instrument must be
+NAMED. Every row the new rule governs now points at a path that must not exist yet. The rule made the repair route
+unreachable for precisely the population it governs, one hour after landing.
+
+The fix is to let the caller supply the answer. The question lives in the same pure module as a function that TAKES
+the oracle as a parameter, which is the pattern already proven for the index-presence question: the module stays
+free of I/O, a control can drive both answers without a repository, and the writer that repairs passes a real tree.
+The birth oracle is not touched. It still cannot look, and a new row naming a nonexistent command is still admitted
+at birth and judged by the rail - which is the arrangement D-3410 established and this record leaves alone.
+
+The load-bearing clause turned out to be the mirror, and it was found rather than reasoned. Declaring a missing
+instrument produces a row the rail calls a TERMINAL, accepted state, so the writer must not also call it a fault. The
+first attempt omitted that and was refused with the sentence "the amendment changes no_command_reason but the row
+still carries the same fault(s) undecidable.instrument_absent - it narrows nothing". Two grains that disagree do not
+fail loudly. They fail as "narrows nothing", which reads like a harmless no-op and is in fact a closed door.
+
+That is worth keeping as the general lesson: when a writer and a reader are built on two different oracles, the
+failure mode is never "the answer is wrong". It is "there was nothing to do", which nobody investigates.
+
+The honest ceiling: the birth gate still cannot see the tree, and every row that names a deliverable it has not
+written yet is admitted at birth and judged later. That is deliberate. What is now true is narrower - the two arms
+the rail reports are both reachable by the only route that repairs, and the counts say so: declared two to four,
+undecidable eighty-four to eighty-two, and no fault anywhere.

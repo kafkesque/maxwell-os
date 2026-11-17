@@ -33,6 +33,7 @@ third party's release have no path to name, and demanding one would be decoratio
 from __future__ import annotations
 
 import re
+from collections.abc import Callable
 
 #: The reason names, ONCE. Each has a home here so the vocabulary, the subject rule and every caller read the same
 #: string; the rail's closed-vocabulary control deliberately keeps its own literals, because a control that reads
@@ -66,6 +67,18 @@ def command_targets(gate: object) -> tuple[list[str], list[str]]:
     """The script paths and just recipe names a gate names, in order. For the rail, never for the birth gate."""
     text = str(gate or "")
     return ([c.strip() for c in CMD_RE.findall(text)], JUST_RE.findall(text))
+
+
+def absent_targets(gate: object, exists: Callable[[str], bool]) -> list[str]:
+    """The command targets a gate NAMES that the tree does not hold - the rail's question, asked by a caller that can.
+
+    INJECTED, not looked up (the pattern BUG-1575/D-3520 established for the index-presence question): the module
+    stays I/O-free so a control can drive both answers without a repository, and the caller that HAS a tree passes
+    one. D-3410 forbids an existence test inside the BIRTH oracle, and this keeps that promise while giving the
+    REPAIR route - which is a writer, not an oracle, and may look - the same question.
+    """
+    scripts, justs = command_targets(gate)
+    return [name for name in scripts + justs if not exists(name)]
 
 
 def reason_faults(record: dict, reasons: tuple[str, ...] = REASONS) -> list[str]:

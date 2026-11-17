@@ -2156,3 +2156,24 @@ mutations:
       an out-of-vocabulary reason exited zero and the count that governed and the count that was tolerated were two
       different populations. The loaded property is that a fault reaches the VERDICT and not merely the page, so the
       mutation drops it at the last line and the arm that states the rule must red.
+  #: APPENDED 2026-11-17 (D-3545/BUG-1578): the repair route's absence arm, and the reason it had to exist at all -
+  #: D-3544 REQUIRES a declared instrument to name a command that does not exist yet, so a repair route that cannot
+  #: see an absent target puts every row the new rule governs outside the only route that repairs. The mutation makes
+  #: the arm inert and both controls that state it must red.
+  - id: a_dead_target_is_visible_to_the_repair_route
+    subject: scripts/task_register.py
+    op: replace
+    find: '    if exists is not None and absent_targets(record.get("gate"), exists) and not _declares_its_instrument(record):'
+    replace: '    if False:  # MUTATION (D-3545): the absence arm is invisible to the repair route again'
+    runner: scripts/task_register.py
+    runner_args: [--selftest]
+    expect: red
+    mutated_rc: 1
+    marker: 'FAIL AMEND: a gate naming a DEAD command carries the rail''s absence code, so the route can SEE it'
+    why: >-
+      BUG-1578 MEASURED 2026-11-17 by trying the amend on T-433 and reading "no_command_reason carries no fault
+      (hygiene or decidability) - an amendment of a clean cell is a rewrite": `reason_faults` is SYNTAX ONLY by
+      D-3410, so the rail's existence arm had no counterpart the writer could see, and a row whose ONLY fault was a
+      dead target was unrepairable by construction. The loaded property is that the WRITER asks the TREE (injected,
+      never looked up in the pure module), so with the arm inert the dead target is invisible again and both controls
+      that state it must red - MEASURED by hand: mutant rc=1 with 56/58 and those two FAIL lines, baseline 58/58.

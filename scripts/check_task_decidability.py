@@ -76,6 +76,7 @@ from lib.decidability import (  # noqa: E402 - the ONE home of the vocabulary
     NEEDS_SUBJECT,
     REASONS,
     command_targets,
+    first_target,
     names_command,
     reason_faults,
 )
@@ -106,14 +107,23 @@ def just_recipes(path: Path = JUSTFILE) -> set[str]:
 def classify(
     row: dict, files: set[str], recipes: set[str], reasons: tuple[str, ...]
 ) -> tuple[str, str]:
-    """The ONE verdict for a row: (category, declared code). Never a guess, never prose."""
+    """The ONE verdict for a row: (category, declared code). Never a guess, never prose.
+
+    ONLY THE INSTRUMENT THE GATE NAMES FIRST CAN PAY THE ROW (D-3548/BUG-1581). MEASURED 2026-11-17: T-5's gate is
+    "python3 scripts/check_boot_calibration.py - RUN the resolver at engine boot (or on `just health`) so a fresh
+    install calibrates itself". The instrument is the script; the recipe is a bracketed SIDE MENTION. `command_targets`
+    returns both and the row was read as DECIDABLE because `just health` exists - a false green produced by a
+    mention, which is the same defect as an excuse wearing a declared code's clothes, one population over. A row is
+    paid by what it names FIRST, because that is what an author wrote down to be RUN.
+    """
     reason = str(row.get("no_command_reason") or "")
     scripts, justs = command_targets(row.get("gate"))
-    for target in scripts:
-        if target in files:
+    first = first_target(row.get("gate"))
+    if first is not None:
+        kind, name = first
+        if kind == "script" and name in files:
             return "decidable", "decidable.command"
-    for recipe in justs:
-        if recipe in recipes:
+        if kind == "just" and name in recipes:
             return "decidable", "decidable.just_recipe"
     if reason:
         if reason in reasons:
@@ -730,6 +740,71 @@ def selftest() -> int:
     for name, good in fault_cases:
         fault_ok += good
         print(f"{'PASS' if good else 'FAIL'} {fault_ok}/{len(fault_cases)}  {name}")
+    #: D-3548/BUG-1581: ONLY THE INSTRUMENT THE GATE NAMES FIRST CAN PAY THE ROW. The fixtures are T-5's real gate,
+    #: because the defect was found by paying 67 declarations and watching ONE of them go falsely green - a control
+    #: invented for a rail nobody has used yet is worth less than the row that actually lied.
+    payment_cases: tuple[tuple[str, bool], ...] = (
+        (
+            "FIRST TARGET: a LATER bracket mention cannot pay the row (T-5's own gate, reconstructed)",
+            classify(
+                {
+                    "gate": "python3 scripts/check_boot_calibration.py - RUN the resolver at engine boot (or on "
+                    "`just health`) so a fresh install calibrates itself"
+                },
+                set(),
+                {"health"},
+                REASONS,
+            )
+            == ("undecidable", "undecidable.instrument_absent"),
+        ),
+        (
+            "FIRST TARGET: the same row DECLARED is owed, not decidable - the false green is the whole bug",
+            classify(
+                {
+                    "gate": "python3 scripts/check_boot_calibration.py - RUN it (or on `just health`)",
+                    "no_command_reason": "instrument_missing",
+                },
+                set(),
+                {"health"},
+                REASONS,
+            )
+            == ("declared", "declared.instrument_missing"),
+        ),
+        (
+            "FIRST TARGET: a row whose FIRST target exists is still decidable - the fix cannot hide a real instrument",
+            classify(
+                {"gate": "python3 scripts/check_boundary.py --all, then `just health`"},
+                {"scripts/check_boundary.py"},
+                {"health"},
+                REASONS,
+            )
+            == ("decidable", "decidable.command"),
+        ),
+        (
+            "FIRST TARGET: order is decided ACROSS kinds - a recipe named before a script is the instrument",
+            classify(
+                {"gate": "just health, then python3 scripts/never_written.py"},
+                {"scripts/never_written.py"},
+                {"health"},
+                REASONS,
+            )
+            == ("decidable", "decidable.just_recipe"),
+        ),
+        (
+            "FIRST TARGET: an absent first SCRIPT is not rescued by an existing later script either",
+            classify(
+                {"gate": "python3 scripts/never_written.py then python3 scripts/check_boundary.py"},
+                {"scripts/check_boundary.py"},
+                set(),
+                REASONS,
+            )
+            == ("undecidable", "undecidable.instrument_absent"),
+        ),
+    )
+    payment_ok = 0
+    for name, good in payment_cases:
+        payment_ok += good
+        print(f"{'PASS' if good else 'FAIL'} {payment_ok}/{len(payment_cases)}  {name}")
     return (
         0
         if ok == len(cases)
@@ -741,6 +816,7 @@ def selftest() -> int:
         and must_ok == len(must_cases)
         and outstanding_ok == len(outstanding_cases)
         and fault_ok == len(fault_cases)
+        and payment_ok == len(payment_cases)
         else 1
     )
 

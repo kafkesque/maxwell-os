@@ -13,17 +13,17 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1643 decisions (census stamp 5b838ccc9eb34989, 2026-11-17) · 1422 bugs (368 open / 1052 closed / 2 held; highest OPEN = BUG-1574) · 123 open tasks (MUST 39 / SHOULD 80 / WORTH 4; OWNER-moved 1, pipeline-moved 122; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1644 decisions (census stamp c7f4adf27e543933, 2026-11-17) · 1424 bugs (369 open / 1053 closed / 2 held; highest OPEN = BUG-1582) · 123 open tasks (MUST 39 / SHOULD 80 / WORTH 4; OWNER-moved 1, pipeline-moved 122; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1643 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 904 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1643, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1644 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 905 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1644, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 368 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 102 · 🟨 MED 199 · 🟩 LOW 52 · UNLABELLED 0 (BUG-757) of 368 open.
+> Open BUGS by severity (population = the census's 369 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 102 · 🟨 MED 200 · 🟩 LOW 52 · UNLABELLED 0 (BUG-757) of 369 open.
 >
 > **OWNER LANE (1) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
 > | id | pri | what YOU decide | the gate |
 > |---|---|---|---|
-> | T-417 | 🔴 MUST | RUN LANE-A AS DECLARED WAVES - 237 repo-text bugs, 15 at a time, each wave closed only by a rail run the condu | (1) A wave is 15 rows or fewer, declared before it starts, and every r |
+> | T-417 | 🔴 MUST | RUN LANE-A AS DECLARED WAVES - 237 repo-text bugs, 15 at a time, each wave closed only by a rail run the condu | python3 scripts/lane_a_wave_report.py - (1) A wave is 15 rows or fewer |
 >
 > **PIPELINE LANE (122) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
 >
@@ -15891,3 +15891,25 @@ than one line of arithmetic, and the `why` now records why.
 
 **Cost.** 46/46 controls (38 + 8 new, of which the load-bearing one is INVARIANCE: declaring every undecidable row
 pays nothing), 101 mutations SEEN red + 1 negative control, one R5 APPROVE, one commit.
+## D-3548 — only the instrument a gate names FIRST can pay a row
+
+**The one-sentence version.** A later mention is prose about where else the answer shows up; a row paid by a mention is a
+row nobody watches, and it is the exact inverse of the defect this rail exists to remove.
+
+**How it was caught — by arithmetic, not by reading.** After declaring all 67 owed rows, the tally should have read
+declared 82 / decidable 41. It read 81 / 42. One row had become *decidable by being given a gate*, which no declaration
+should ever do. That row was T-5, whose gate names its instrument first and mentions `just health` in brackets after it.
+
+**Why it would have recurred.** Every future declaration of the same shape — command first, then the row's own
+explanatory prose — would have produced the same false green, because the prose of these rows is full of mentions. The
+class was caught while it was one row wide.
+
+**The fix.** `first_target(gate)` in the one home, built from the same regexes, ordered by position across both kinds;
+`classify` resolves only that one. Five controls built from T-5's real gate; one mutation that inverts the rule so the
+LAST mention pays.
+
+**The cost the fix revealed, and it is filed rather than hidden.** Correcting the measurement moved `outstanding` 69 →
+70 — a debt the ruler had been under-reporting — and the anti-mute anchor refused it as a ceiling RAISE, because the
+anchor tracks the last *compliant observation* and had ratcheted down when the ruler was wrong. The only lawful move was
+to re-baseline a gitignored file: T-445's hole, used deliberately and disclosed in BUG-1582. The diff shows the ruler
+change and the ceilings sit AT the measurement with zero slack, which is the only reason it is not a mute.

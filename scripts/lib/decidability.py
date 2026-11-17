@@ -69,6 +69,33 @@ def command_targets(gate: object) -> tuple[list[str], list[str]]:
     return ([c.strip() for c in CMD_RE.findall(text)], JUST_RE.findall(text))
 
 
+def first_target(gate: object) -> tuple[str, str] | None:
+    """THE instrument the gate names FIRST - ("script"|"just", name) - or None when it names none (BUG-1581).
+
+    MEASURED 2026-11-17, one act after 67 declarations were written: T-5's gate reads "python3
+    scripts/check_boot_calibration.py - RUN the resolver at engine boot (or on `just health`) so a fresh install
+    calibrates itself". The row's instrument is the script, which does not exist; the recipe is a SIDE MENTION, in
+    brackets, describing where the answer would also be visible. `command_targets` returns both, the rail resolves
+    ANY of them, and `just health` exists - so the row was read as DECIDABLE and the false green was invisible for
+    exactly the reason every mute here is invisible: the number moved in the flattering direction and nothing
+    contradicted it. A later mention cannot pay a row; the instrument is the one the gate names FIRST, which is the
+    one an author wrote down to be run.
+
+    The two shapes are the SAME regexes `command_targets` uses, because two spellings of "what counts as a command"
+    is how a reader and a writer begin to disagree (C12). Ordering is by position in the text, across both kinds -
+    a gate that names `just x` before `scripts/y.py` means `just x`.
+    """
+    text = str(gate or "")
+    found: list[tuple[int, str, str]] = [
+        (m.start(), "script", m.group(1).strip()) for m in CMD_RE.finditer(text)
+    ]
+    found.extend((m.start(), "just", m.group(1)) for m in JUST_RE.finditer(text))
+    if not found:
+        return None
+    _, kind, name = min(found, key=lambda item: item[0])
+    return kind, name
+
+
 def absent_targets(gate: object, exists: Callable[[str], bool]) -> list[str]:
     """The command targets a gate NAMES that the tree does not hold - the rail's question, asked by a caller that can.
 

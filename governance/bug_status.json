@@ -2,9 +2,9 @@
   "schema_version": "1.2",
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
-  "total_ids": 1422,
-  "open_n": 368,
-  "closed_n": 1052,
+  "total_ids": 1424,
+  "open_n": 369,
+  "closed_n": 1053,
   "held_n": 2,
   "c15_threshold": 5,
   "c15_must_append_to_handoffs": true,
@@ -3877,6 +3877,14 @@
         "test_non_fb_commit.py",
         "tests/test_ladder_receipt_spec.py"
       ]
+    },
+    {
+      "id": "BUG-1582",
+      "title": "(MED, OPEN 2026-11-17) \u2014 THE ANTI-MUTE ANCHOR RATCHETS: A DEBT THAT WAS MISMEASURED DOWNWARD CAN NEVER BE CORRECTED UPWARD, SO THE ONLY",
+      "events": 1,
+      "artifacts": [
+        "temp/decidability_last.json"
+      ]
     }
   ],
   "closed": [
@@ -4931,7 +4939,8 @@
     "BUG-1577",
     "BUG-1578",
     "BUG-1579",
-    "BUG-1580"
+    "BUG-1580",
+    "BUG-1581"
   ],
   "held": [
     {

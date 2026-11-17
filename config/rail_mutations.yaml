@@ -1974,8 +1974,8 @@ mutations:
   - id: decidability_existence_is_load_bearing
     subject: scripts/check_task_decidability.py
     op: replace
-    find: '        if target in files:'
-    replace: '        if True:  # MUTATION (D-2679): a gate naming a DEAD script reads as decidable'
+    find: '        if kind == "script" and name in files:'
+    replace: '        if kind == "script":  # MUTATION (D-2679): a gate naming a DEAD script reads as decidable'
     runner: scripts/check_task_decidability.py
     runner_args: [--selftest]
     expect: red
@@ -2235,3 +2235,26 @@ mutations:
       payment again, and the three controls that state the sum's invariance red. The fourth property - that BUILDING an
       instrument lowers it - is what distinguishes this axis from a second ledger of owed work, and it is controlled
       too: a row that names an existing command leaves BOTH addends.
+
+  #: APPENDED 2026-11-17 (D-3548/BUG-1581): WHICH mention pays a row. Found by paying 67 declarations and watching
+  #: exactly ONE of them go falsely green: T-5's gate names its instrument first and mentions a live recipe in
+  #: brackets afterwards, and the rail resolved ANY mention. The mutation makes the LAST mention pay instead of the
+  #: first, and all five controls that state the rule must red - MEASURED by hand: mutant rc=1, five FAIL lines.
+  - id: only_the_first_named_instrument_pays_a_row
+    subject: scripts/lib/decidability.py
+    op: replace
+    find: '    _, kind, name = min(found, key=lambda item: item[0])'
+    replace: '    _, kind, name = max(found, key=lambda item: item[0])  # MUTATION (D-3548): the LAST mention pays'
+    runner: scripts/check_task_decidability.py
+    runner_args: [--selftest]
+    expect: red
+    mutated_rc: 1
+    marker: 'FAIL 0/5  FIRST TARGET: a LATER bracket mention cannot pay the row (T-5''s own gate, reconstructed)'
+    why: >-
+      BUG-1581 MEASURED 2026-11-17, minutes after the 67 declarations landed: T-5 reads "python3
+      scripts/check_boot_calibration.py - RUN the resolver at engine boot (or on `just health`) so a fresh install
+      calibrates itself". The instrument is the script, which does not exist; the recipe is a bracketed side mention.
+      The rail resolved ANY mention, `just health` exists, and the row was counted DECIDABLE - a false green produced
+      by a mention, which is the same defect as an excuse wearing a declared code's clothes, one population over. The
+      loaded property is that the instrument is what the gate names FIRST, because that is what an author wrote down
+      to be RUN; the mutation inverts the rule so the last mention pays, and every control that states it reds.

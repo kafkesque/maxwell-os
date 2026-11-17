@@ -39,7 +39,12 @@ ceiling:
   #: then REFUSED the declaration of 62 as a RAISE against the 61 the previous run had recorded
   #: (temp/decidability_last.json). The debt fell, so the ceiling falls with it - the debt fell because rows CLOSED
   #: and because rows that named no command now name one; nothing was muted, and this line may not be paid back.
-  undecidable_max: 61
+  #: SHRUNK 61 -> 0 (2026-11-17, the payment the two axes above finally made honest). 67 rows were declared with the
+  #: instrument each one owes, so nothing is left in the UNDECIDABLE population: 67 -> 0, measured over 123 live rows.
+  #: Zero is the correct number and not an aspiration - the BIRTH gate refuses a new row that names nothing and
+  #: declares nothing, so the only way back above zero is a row that loses its declaration, which the inflow rail
+  #: reports. And the payment paid NOTHING: `outstanding_max` below is where the debt went, and it did not fall.
+  undecidable_max: 0
   shrink_only: true
   #: THE LOAD-BEARING SUBSET, GOVERNED SEPARATELY (D-3543). MEASURED 2026-11-17 over 129 live rows: 90 undecidable,
   #: of which 26 are MUST - 63% of the 41 live MUST rows name no command any instrument can run. One undifferentiated
@@ -62,7 +67,10 @@ ceiling:
   #: could finally see a gate naming a dead command, D-3545) and T-101 CLOSED on its own declared remainder. The
   #: reader then refused this line at 24 as a RAISE against the 23 it had measured - which is the shrink-only rule
   #: working, and the reason the ceiling is written from the MEASUREMENT rather than from arithmetic.
-  must_undecidable_max: 22
+  #: SHRUNK 22 -> 0 (2026-11-17, same payment): every live MUST row that named nothing now names the instrument it
+  #: owes, so the load-bearing UNKNOWN population is empty. The load-bearing DEBT is not: `must_outstanding_max`
+  #: below is 23 and every one of those 23 is a MUST row waiting on an instrument nobody has written.
+  must_undecidable_max: 0
   #: THE OUTSTANDING POPULATION, AND IT IS THE ONE A DECLARATION CANNOT PAY (D-3547). MEASURED 2026-11-17 over the 123
   #: live rows: 67 undecidable + 3 owed = 70. THE HOLE THIS CLOSES, found the same day the repair route was fixed
   #: (D-3546): a verified triage had 67 rows ready to declare `instrument_missing`, and declaring them would have taken

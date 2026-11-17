@@ -41815,3 +41815,32 @@ decisions:
   bugs:
   - BUG-1580
   does_not_supersede: []
+- id: D-3548
+  date: '2026-11-17'
+  state: ACTIVE
+  category: ONLY THE INSTRUMENT A GATE NAMES FIRST CAN PAY A ROW - A LATER MENTION IS PROSE ABOUT WHERE ELSE THE ANSWER SHOWS, AND A ROW PAID BY A MENTION IS A FALSE GREEN NOBODY CONTROLS
+  title: A row is decidable when what it names FIRST exists. Any-mention resolution let a bracketed side mention pay a row, which is an excuse wearing a command's clothes - the inverse of the defect this
+    rail exists to remove.
+  decision: 'MEASURED 2026-11-17 (BUG-1581), one act after 67 declarations were written: T-5''s gate reads "python3 scripts/check_boot_calibration.py - RUN the resolver at engine boot (or on `just health`)
+    so a fresh install calibrates itself". The instrument is the script, which does not exist; `just health` is a bracketed side mention and it exists; `classify` resolved ANY mention, found the recipe,
+    and counted the row DECIDABLE. It was caught by arithmetic rather than by reading: after declaring 67 rows the tally read declared 81 / decidable 42 where 82 / 41 was owed, and one row had become decidable
+    BY BEING GIVEN A GATE, which no declaration should ever do. THE RULE. `lib.decidability.first_target(gate)` returns the instrument named FIRST, ordered by position across BOTH kinds (script and just),
+    built from the SAME two regexes `command_targets` already uses, and `classify` resolves only that one. THE REASON IT IS A NARROWING AND NOT A PERFECTION CLAIM. A gate that opens with a recipe and then
+    names the real script would now read as owed rather than decidable. That is the SAFE failure: a row that should be decidable reads as owed, which is visible, countable, capped by the outstanding ceiling,
+    and expires the moment someone reorders the gate. The failure being removed is the unsafe one - a row nobody watches, whose numbers move in the flattering direction with nothing to contradict them.
+    THIS IS THE SAME CLASS AS BUG-1577, INVERTED. There, a row named no instrument and wore a declared code; here, a row names several and wears whichever one happens to exist. Both are the vocabulary of
+    a check without the check, and both were found by a payment rather than by a review. NOT CLAIMED: that one first-target flip is the whole blast radius of a wrong reading - MEASURED it is one row of
+    123 today, and the class is kept from growing by the outstanding ceiling, not by this rule alone.'
+  files:
+  - scripts/lib/decidability.py
+  - scripts/check_task_decidability.py
+  - config/rail_mutations.yaml
+  related:
+  - D-3401
+  - D-3410
+  - D-3543
+  - D-3544
+  - D-3547
+  bugs:
+  - BUG-1581
+  does_not_supersede: []

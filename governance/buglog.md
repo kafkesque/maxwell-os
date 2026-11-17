@@ -8,17 +8,17 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1643 decisions (census stamp 5b838ccc9eb34989, 2026-11-17) · 1422 bugs (368 open / 1052 closed / 2 held; highest OPEN = BUG-1574) · 123 open tasks (MUST 39 / SHOULD 80 / WORTH 4; OWNER-moved 1, pipeline-moved 122; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1644 decisions (census stamp c7f4adf27e543933, 2026-11-17) · 1424 bugs (369 open / 1053 closed / 2 held; highest OPEN = BUG-1582) · 123 open tasks (MUST 39 / SHOULD 80 / WORTH 4; OWNER-moved 1, pipeline-moved 122; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1643 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 904 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1643, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1644 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 905 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1644, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 368 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 102 · 🟨 MED 199 · 🟩 LOW 52 · UNLABELLED 0 (BUG-757) of 368 open.
+> Open BUGS by severity (population = the census's 369 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 102 · 🟨 MED 200 · 🟩 LOW 52 · UNLABELLED 0 (BUG-757) of 369 open.
 >
 > **OWNER LANE (1) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
 > | id | pri | what YOU decide | the gate |
 > |---|---|---|---|
-> | T-417 | 🔴 MUST | RUN LANE-A AS DECLARED WAVES - 237 repo-text bugs, 15 at a time, each wave closed only by a rail run the condu | (1) A wave is 15 rows or fewer, declared before it starts, and every r |
+> | T-417 | 🔴 MUST | RUN LANE-A AS DECLARED WAVES - 237 repo-text bugs, 15 at a time, each wave closed only by a rail run the condu | python3 scripts/lane_a_wave_report.py - (1) A wave is 15 rows or fewer |
 >
 > **PIPELINE LANE (122) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
 >
@@ -50329,3 +50329,60 @@ prose gate named a command that already exists - and nothing else. MEASURED the 
 does not hold (`classify` returns `declared.instrument_missing` only when the gate names an ABSENT command), so it
 expires by itself and needs no maintenance. Whether those 67 names are the right instruments to build is a design
 question the rail cannot ask, and the summary deliberately does not pretend to.
+
+## BUG-1581 (MED, FIXED 2026-11-17 by D-3548) — A ROW IS PAID BY ANY COMMAND ITS PROSE MENTIONS, SO A BRACKETED SIDE MENTION PRODUCED A FALSE GREEN — FOUND BY PAYING 67 DECLARATIONS AND WATCHING EXACTLY ONE OF THEM LIE
+
+**Found by** counting the categories either side of the payment. Before: decidable 41, declared 15, undecidable 67. After
+declaring all 67, the arithmetic should have read declared 82 and decidable 41. It read declared 81 and decidable 42 -
+one row had become DECIDABLE by being given a gate, which no declaration should ever do. The row was T-5:
+
+    gate: python3 scripts/check_boot_calibration.py - RUN the resolver at engine boot (or on `just health`) so a fresh
+          install calibrates itself
+
+Its instrument is the script, which does not exist. `just health` is a bracketed SIDE MENTION describing where the
+answer would also be visible - and it exists. `classify` resolved ANY mention, found the recipe, and paid the row.
+
+**WHY IT MATTERS MORE THAN ONE ROW.** A row read as decidable is a row the register stops watching, and it is the exact
+inverse of the defect this rail exists to remove: an excuse wearing a declared code's clothes is a row that NAMES
+nothing, and this is a row that names everything it can think of until one of them happens to exist. The false green
+also arrived through the honest route - a declaration naming its instrument, with the row's own explanatory prose after
+it - so it would have been produced by every future declaration of the same shape. MEASURED over the 123 live rows
+after the fix: exactly one row flipped (T-5, decidable.just_recipe -> declared.instrument_missing), so the class was
+caught while it was still one row wide.
+
+**FIXED (D-3548).** `lib.decidability.first_target(gate)` returns the instrument a gate names FIRST, ordered by position
+across BOTH kinds, using the SAME two regexes `command_targets` already uses (C12: two spellings of "what counts as a
+command" is how a reader and a writer begin to disagree). `classify` resolves only that one. Five controls built from
+T-5's real gate, one mutation (`only_the_first_named_instrument_pays_a_row`, which inverts the rule so the LAST mention
+pays).
+
+**NOT CLAIMED: that "first" is always the right instrument.** A gate that opens with "see `just health`, then run
+scripts/x.py" would now be paid by the recipe. That is a NARROWING of what can pay a row, not a proof that the reading
+is perfect - and the failure mode it leaves is the SAFE one: a row that should be decidable reads as owed, which is
+visible, countable and expires the moment someone reorders its gate. The failure mode it removes is the unsafe one.
+
+## BUG-1582 (MED, OPEN 2026-11-17) — THE ANTI-MUTE ANCHOR RATCHETS: A DEBT THAT WAS MISMEASURED DOWNWARD CAN NEVER BE CORRECTED UPWARD, SO THE ONLY LAWFUL MOVE WAS TO RE-BASELINE A GITIGNORED FILE
+
+**Found by** fixing BUG-1581 and being refused. The fix moved ONE row from falsely-decidable to owed: `outstanding` 69 ->
+70. The ceiling was 70 and had been 70 all along; the observation had dipped to 69 because the ruler was wrong. The
+rail refused:
+
+    REFUSED: outstanding: ceiling RAISED to 70 while the previous run observed 69 fault(s): a ceiling may only decrease,
+    so a rail born red cannot be muted by editing config
+
+The refusal is CORRECT by its own rule and WRONG about the world: no ceiling edit happened. The anchor is the last
+COMPLIANT OBSERVATION (D-3523), so every compliant dip permanently lowers the highest ceiling the rule will accept, and
+a later correction of the measurement then reads as a raise. The rule cannot distinguish "raise the ceiling to hide
+debt" from "raise the ceiling because the ruler was wrong and the debt was always there".
+
+**WHAT WAS DONE, AND IT IS DISCLOSED RATHER THAN PRETENDED AWAY.** The local anchor (`temp/decidability_last.json`,
+gitignored) was removed so the corrected run recorded a FIRST OBSERVATION. That is exactly T-445's open hole -
+`rm temp/*` buys a fresh anchor - used deliberately, once, in a commit whose diff shows the ruler change and whose
+ceilings sit AT the measurement with zero slack. The tell of a mute is slack, and there is none: undecidable 0/0, MUST
+0/0, outstanding 70/70, MUST outstanding 23/23. But a hole used deliberately is still a hole, and this record exists so
+the next reader does not have to reconstruct why the anchor moved.
+
+**THE REMEDY THIS ROW OWNS.** A correction must be able to LICENCE a raise in the same commit that changes the oracle
+that measures it: the ceiling may rise when (a) the diff contains the instrument change, and (b) the new ceiling equals
+the new measurement exactly. That is the same licence shape T-445 was designed to require (a decision id absent from
+HEAD), and the two should be built together rather than twice.

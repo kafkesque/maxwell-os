@@ -568,7 +568,12 @@ def selftest() -> int:
         ),
         (
             "MUST AXIS: the load-bearing ceiling is SHRINK-ONLY like the total - 26 -> 30 is refused as a RAISE",
-            ceiling_verdicts(Axis("", 61, 26, 26), Axis("MUST rows: ", 30, 26, 26)) != "",
+            #: THE FIXTURE IS ISOLATED ON PURPOSE. It read Axis("", 61, 26, 26) + Axis("MUST rows: ", 30, 26, 26),
+            #: and once ZERO-SLACK was added the observed 26 under a ceiling of 30 made the sentence non-empty for a
+            #: SECOND reason - so the control would have passed with the RAISE arm deleted, which is a control that
+            #: cannot fail and therefore proves nothing. `30 over a previous 26 with the observation AT the ceiling`
+            #: isolates the one arm it names, and the assertion names the sentence rather than its emptiness.
+            "RAISED to 30" in ceiling_verdicts(Axis("", 61, 61, 61), Axis("MUST rows: ", 30, 30, 26)),
         ),
         (
             "MUST AXIS: both axes compliant is SILENT - the second axis cannot invent a fault",
@@ -600,6 +605,52 @@ def selftest() -> int:
     for name, good in must_cases:
         must_ok += good
         print(f"{'PASS' if good else 'FAIL'} {must_ok}/{len(must_cases)}  {name}")
+    #: D-3551/BUG-1584 (2026-11-17): ZERO SLACK, AND THE REASON IT NEEDS CONTROLS RATHER THAN A COMMENT. The rule was
+    #: learned by being charged one run LATE at commit 8b49ca7d: the act that BUILT T-408's instrument took outstanding
+    #: 70 -> 69, the commit-boundary run recorded 69 and PASSED, and the next run refused the declaration it had just
+    #: been given. A fault that arrives after the act that earned it is a fault the author cannot act on, so the arm
+    #: that charges it must be SEEN to fire in the run that measures the fall.
+    slack_cases: tuple[tuple[str, bool], ...] = (
+        (
+            "SLACK: a ceiling left ABOVE its measurement is a FAULT, and it NAMES the number to shrink to",
+            "SLACK" in slack_verdict(Axis("outstanding: ", 70, 69, 70))
+            and "shrink it to 69" in slack_verdict(Axis("outstanding: ", 70, 69, 70)),
+        ),
+        (
+            "SLACK: a ceiling AT its measurement is SILENT - zero slack is the doctrine, never a fault",
+            slack_verdict(Axis("", 69, 69, 69)) == "" and slack_verdict(Axis("MUST outstanding: ", 22, 22, 22)) == "",
+        ),
+        (
+            "SLACK: a BREACH is not slack - the two directions of a wrong ceiling stay distinct",
+            slack_verdict(Axis("", 61, 90, 90)) == "" and "SLACK" not in ceiling_verdicts(Axis("", 61, 90, 90)),
+        ),
+        (
+            "SLACK: the state at 8b49ca7d is REFUSED by the combined fold - the exact defect this arm exists for",
+            "SLACK" in ceiling_verdicts(
+                Axis("", 0, 0, 0),
+                Axis("MUST rows: ", 0, 0, 0),
+                Axis("outstanding: ", 70, 69, 70),
+                Axis("MUST outstanding: ", 23, 22, 23),
+            ),
+        ),
+        (
+            "SLACK: a HEALTHY state stays silent, so the new arm cannot invent a red on a compliant tree",
+            ceiling_verdicts(
+                Axis("", 0, 0, 0),
+                Axis("MUST rows: ", 0, 0, 0),
+                Axis("outstanding: ", 69, 69, 69),
+                Axis("MUST outstanding: ", 22, 22, 22),
+            )
+            == "",
+        ),
+    )
+    slack_ok = 0
+    for name, good in slack_cases:
+        slack_ok += good
+        #: LABEL BEFORE COUNT, the convention the column-resolver rail established (D-3550): a mutation marker must be
+        #: verbatim AND stable, so a marker that carries "1/5" breaks the day a sixth slack control is added - and the
+        #: older groups here print count-first, which is why their markers carry a number this one does not.
+        print(f"{'PASS' if good else 'FAIL'} {name}  ({slack_ok}/{len(slack_cases)})")
     #: D-3547: THE OUTSTANDING AXES, and the control that matters is the INVARIANCE one. MEASURED 2026-11-17: with 67
     #: rows verified and ready to declare, a lawful payment would have taken `undecidable` 67 -> 0 AND the MUST axis
     #: 22 -> 0 - both ceilings satisfied, rail green, ZERO instruments built. That is the BUG-1576 mute door one floor
@@ -805,6 +856,12 @@ def selftest() -> int:
     for name, good in payment_cases:
         payment_ok += good
         print(f"{'PASS' if good else 'FAIL'} {payment_ok}/{len(payment_cases)}  {name}")
+    #: BUG-1584's SECOND HALF, MEASURED while proving the arm above: the slack group was added, its five controls PASSED,
+    #: and the MUTATED run still exited ZERO - the new counter was never folded into this verdict, so the arm could be
+    #: deleted with the rail green and only a printed FAIL to show for it. That is registry class (ii) ("a rail whose
+    #: PRINTED verdict and EXIT CODE disagree") committed INSIDE the selftest that exists to catch it. Every group's
+    #: counter is therefore named here explicitly, and adding a sixth group without adding its name is the fault this
+    #: comment is here to prevent.
     return (
         0
         if ok == len(cases)
@@ -814,6 +871,7 @@ def selftest() -> int:
         and memory_ok == len(memory_cases)
         and subject_ok == len(subject_cases)
         and must_ok == len(must_cases)
+        and slack_ok == len(slack_cases)
         and outstanding_ok == len(outstanding_cases)
         and fault_ok == len(fault_cases)
         and payment_ok == len(payment_cases)
@@ -1013,6 +1071,40 @@ def observed_delta(previous_observation: int | None, observed: int) -> str:
     return f"DOWN {abs(delta)} to {observed} since the last observation ({previous_observation}) - debt was paid"
 
 
+def slack_verdict(axis: Axis) -> str:
+    """THE ZERO-SLACK RULE: a decidability ceiling is a RECORD of the last measurement, never a limit above it.
+
+    MEASURED 2026-11-17 at commit 8b49ca7d, and this exists because of it. The act that BUILT T-408's instrument took
+    `outstanding` 70 -> 69 and left the declaration at 70. The commit-boundary run RECORDED the new observation and
+    PASSED, so that commit landed GREEN - and the very NEXT run refused with "outstanding: ceiling RAISED to 70 while
+    the previous run observed 69 fault(s)". Nothing was raised: the debt FELL and the declaration did not follow. The
+    charge arrived ONE RUN LATE, so the act that PAID the debt landed a red for the next reader, and the only repair
+    left was a second commit moving two keys.
+
+    WHY A LATE CHARGE IS A REAL DEFECT AND NOT TIDINESS. It makes every payment a two-act move (pay, then be told), and
+    it means the tree is RED at every moment between them - so `just health` between the two acts reports a fault that
+    the paying author has already earned the right to be rid of, and the next reader cannot tell a fresh red from a
+    stale one. Charging it HERE, in the run that MEASURES the fall, makes the payment and its declaration ONE act. It is
+    the same move D-2983 makes for the ladder - move acceptance criteria from the commit boundary into the authoring
+    step - because a fault is cheapest at the instant it becomes true.
+
+    WHY IT IS NOT A CONFIG KEY. `shrink_only` is declared in config, but a `slack_allowed` key would be a mute in one
+    line: set it true and every axis below its ceiling stops being charged, which is precisely the door the anchor
+    exists to close. Zero slack is the DOCTRINE of these four axes, not a tolerance, so it lives here as code the
+    anchor cannot loosen, and the axis's own ceiling already carries the number.
+
+    A ceiling ABOVE its measurement is the room a later edit would use to let an owed instrument degrade without a red:
+    the debt can rise to the ceiling and nothing notices. That is why the recorded number must never be slack.
+    """
+    if axis.observed >= axis.ceiling:
+        return ""
+    return (
+        axis.label + f"SLACK: the population FELL to {axis.observed} while the ceiling still declares {axis.ceiling} - "
+        "a decidability ceiling is a RECORD of the last measurement, not a limit above it, and the gap is the room a "
+        f"later edit would use to let debt grow without a red; shrink it to {axis.observed} in THIS act"
+    )
+
+
 def ceiling_verdicts(*axes: Axis) -> str:
     """EVERY axis in ONE sentence, and each one that is NOT the total NAMES ITSELF (D-3543, D-3547).
 
@@ -1020,12 +1112,20 @@ def ceiling_verdicts(*axes: Axis) -> str:
     marker) that knows that sentence still matches it; a breach on any OTHER axis is prefixed with that axis's label,
     because a bare "1 fault(s) exceed the declared ceiling of 0" would leave a human unable to tell WHICH population
     owed - and "which population" is the only question the sentence exists to answer.
+
+    TWO rules per axis, because a ceiling can be wrong in TWO directions and only one of them was ever charged:
+    `ceiling_fault` (imported, the ONE home of the shrink-only rule) catches a BREACH and a RAISE; `slack_verdict` here
+    catches the ceiling standing ABOVE its measurement. Each produces at most one sentence, so an axis can contribute
+    two only if it is both breached and slack, which is arithmetically impossible.
     """
     faults: list[str] = []
     for axis in axes:
         fault = ceiling_fault(axis.ceiling, axis.observed, axis.previous)
         if fault:
             faults.append(axis.label + fault if axis.label else fault)
+        slack = slack_verdict(axis)
+        if slack:
+            faults.append(slack)
     return " | ".join(faults)
 
 

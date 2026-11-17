@@ -41913,3 +41913,44 @@ decisions:
   bugs:
   - BUG-1480
   does_not_supersede: []
+- id: D-3551
+  date: '2026-11-17'
+  state: ACTIVE
+  category: A CEILING IS A RECORD OF THE LAST MEASUREMENT, NOT A LIMIT ABOVE IT - THE SLACK CHARGE ARRIVED ONE RUN LATE, SO THE ACT THAT PAID A DEBT LANDED A RED FOR THE NEXT READER, AND THE NEW CONTROLS
+    FAILED WITHOUT CHANGING THE EXIT CODE
+  title: 'Slack is a fault in the run that MEASURES it: a decidability ceiling must equal its measurement, and the selftest verdict names every control group it prints.'
+  decision: 'MEASURED 2026-11-17 (BUG-1584), at commit 8b49ca7d - the first act in this repo that ever paid a decidability debt by BUILDING an instrument rather than declaring one. `scripts/check_column_resolver.py`
+    was written for T-408, the row went decidable.command with no edit to the register, and `outstanding` fell 70 -> 69 (MUST 23 -> 22). The commit was GREEN - 9/9 boundary rails, including `check_task_decidability
+    --staged`, which printed the new measurement and passed. The NEXT run refused: "outstanding: ceiling RAISED to 70 while the previous run observed 69". Nothing was raised; the debt FELL and the declaration
+    did not follow. (1) THE CHARGE ARRIVED ONE RUN LATE, AND THAT IS THE DEFECT. A fault that becomes true at the instant a measurement falls must be charged in the run that MEASURES the fall. Charged later
+    it is a fault the author cannot act on while acting: every payment becomes a two-act move, the tree is RED at every moment between them, and a reader cannot tell a fresh red from a stale one. This is
+    D-2983''s rule - move acceptance criteria from the commit boundary into the authoring step - arriving on a rail instead of on the ladder. (2) THE RULE ITSELF, now stated in both directions: a decidability
+    ceiling is a RECORD of the last measurement, never a limit above it. `ceiling_fault` (imported, the ONE home of the shrink-only rule) charges a BREACH and a RAISE; `slack_verdict` charges the ceiling
+    standing ABOVE its measurement and names the number to shrink to. A ceiling with slack is the room a later edit would use to let an owed instrument degrade without a red - the debt can rise to the ceiling
+    and nothing notices - so zero slack is the DOCTRINE of these four axes, not a tolerance. (3) IT IS DELIBERATELY NOT A CONFIG KEY: a `slack_allowed` flag would be a mute in one line, which is exactly
+    the door the anti-mute anchor exists to close, so the rule lives in code the anchor cannot loosen while the NUMBER it compares lives in config. (4) THE SECOND HALF, FOUND WHILE PROVING THE FIRST, AND
+    THE ONE THAT NEARLY SHIPPED: the five new SLACK controls were added, all five printed PASS, and the MUTATED run - the arm deleted - printed two FAILs and EXITED ZERO, because the new group''s counter
+    was never folded into the selftest''s verdict. That is registry class (ii), "a rail whose PRINTED verdict and EXIT CODE disagree", committed INSIDE the selftest that exists to catch that class; it was
+    found by running the mutation rather than by reading the code, exactly one act after the same file had been the subject of a green. The verdict now names `slack_ok` beside every other group, and the
+    comment there says that adding a sixth group without naming it is the fault it exists to prevent. (5) A CONTROL THAT PASSES FOR THE WRONG REASON IS NOT A CONTROL: adding zero-slack silently gave the
+    existing "26 -> 30 is refused as a RAISE" case a SECOND reason to be non-empty (the observation 26 sat under a ceiling of 30), so it would have passed with the RAISE arm deleted. Its fixture is now
+    isolated (ceiling 30, observation 30, previous 26) and it asserts the SENTENCE rather than its emptiness - the same lesson as D-3550 (a mention is not the thing), applied to a fixture instead of to
+    a marker. (6) IT CORRECTED A NOTE FROM THE SAME SESSION: T-376 was recorded as a STALE declaration that failed to expire. It is not. `first_target` resolves `scripts/reclaim_audit.py`, the file exists,
+    the row reads decidable.command and left the owed population by itself - which is the self-expiry D-3547 claims, working. Over the 122 live rows, 69 are owed and NOT ONE names an existing file as its
+    first target; the earlier list of "24 owed MUST instruments" was built from `no_command_reason` rather than from the verdict, and the true queue is 22, from which T-408 has now departed. NOT CLAIMED:
+    that the anchor''s own weakness is repaired - it still lives in gitignored `temp/`, so `rm` still buys a fresh anchor, which is T-445 and BUG-1582''s hole. This decision makes the ratchet CHARGE ITS
+    DEBT AT THE RIGHT MOMENT; it does not make the ratchet itself unlosable.'
+  files:
+  - scripts/check_task_decidability.py
+  - config/decidability.yaml
+  - config/rail_mutations.yaml
+  related:
+  - D-2983
+  - D-3401
+  - D-3543
+  - D-3544
+  - D-3547
+  - D-3550
+  bugs:
+  - BUG-1584
+  does_not_supersede: []

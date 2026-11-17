@@ -8,9 +8,9 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1646 decisions (census stamp ad8e5ab3806198cd, 2026-11-17) · 1425 bugs (369 open / 1054 closed / 2 held; highest OPEN = BUG-1582) · 122 open tasks (MUST 38 / SHOULD 80 / WORTH 4; OWNER-moved 1, pipeline-moved 121; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1647 decisions (census stamp 68f7a944af59ae9f, 2026-11-17) · 1426 bugs (369 open / 1055 closed / 2 held; highest OPEN = BUG-1582) · 122 open tasks (MUST 38 / SHOULD 80 / WORTH 4; OWNER-moved 1, pipeline-moved 121; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1646 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 907 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1646, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1647 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 908 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1647, D-2987/BUG-765)
 >
 > Open BUGS by severity (population = the census's 369 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 102 · 🟨 MED 200 · 🟩 LOW 52 · UNLABELLED 0 (BUG-757) of 369 open.
 >
@@ -50414,3 +50414,48 @@ one, so declaring one instrument cannot launder another. Three controls (49 -> 5
 **NOT CLAIMED: that the exemption makes the faces weaker.** It is scoped to paths the register itself declares, on live
 rows only, so the set shrinks by itself as instruments get written - and a row that DROPS its declaration immediately
 stops being exempt.
+
+## BUG-1584 (HIGH, FIXED 2026-11-17 by D-3551) — THE SLACK CHARGE ARRIVED ONE RUN LATE, SO THE ACT THAT PAID A DEBT LANDED A RED FOR THE NEXT READER — AND THE NEW CONTROL GROUP'S FAILURES NEVER REACHED THE EXIT CODE
+
+**Found by** the act that BUILT the first owed instrument in this repo. `scripts/check_column_resolver.py` was written for
+T-408, the row went `decidable.command` with no edit to the register, and `outstanding` fell 70 -> 69 (MUST 23 -> 22) —
+the first time any act here paid a decidability debt by WORK rather than by declaration.
+
+The commit was green. All 9/9 commit-boundary rails passed, including `check_task_decidability --staged`, which printed
+`outstanding axis: 69 ... against a shrink-only ceiling of 70`. The very next run of the same rail then refused:
+
+    REFUSED: outstanding: ceiling RAISED to 70 while the previous run observed 69 fault(s): a ceiling may only
+    decrease, so a rail born red cannot be muted by editing config | MUST outstanding: ceiling RAISED to 23 while
+    the previous run observed 22 fault(s)
+
+Nothing had been raised. The debt FELL and the declaration did not follow it, and the shrink-only rule — reading a
+ceiling above its measurement as a mute — was right. What was wrong is that the charge arrived AFTER the act that
+earned it. The paying author was told on the next read, so every payment was necessarily a two-act move, and the tree
+was RED at every moment between the two.
+
+**THE CLASS.** A fault that becomes true at the moment a measurement falls must be charged in the run that MEASURES the
+fall. Charged later, it is a fault the author cannot act on while acting — which is the same defect D-2983 names for the
+ladder ("move acceptance criteria from the commit boundary into the authoring step"), arriving on a rail instead of on
+the ladder. The commit-boundary rail was, for exactly one commit, a green line over a tree that was already red.
+
+**AND THE SECOND HALF, FOUND WHILE PROVING THE FIX — the one that nearly shipped.** The five new `SLACK` controls were
+added and all five printed PASS. The mutated run — the arm deleted — printed two FAILs **and exited ZERO**. The new
+group's counter was never folded into the selftest's verdict, so the arm could have been deleted with the rail green and
+only a scrolling `FAIL` to show for it. That is registry class (ii) — "a printed verdict and an exit code that
+disagree" — committed INSIDE the selftest that exists to catch that class. MEASURED, not reasoned: `mutated rc=0` before
+the fold, `mutated rc=1` after it.
+
+**FIXED (D-3551).** `slack_verdict(axis)` returns a fault whenever the observation stands BELOW its ceiling, naming the
+number to shrink to, and `ceiling_verdicts` folds it beside the imported `ceiling_fault` so a ceiling can be wrong in
+both directions and both are charged. It is deliberately NOT a config key: a `slack_allowed` flag would be a mute in one
+line, which is the door the anchor exists to close. Five controls (`slack_cases`, in the label-before-count order so a
+mutation marker cannot be invalidated by adding a sixth), the selftest verdict now names `slack_ok`, and one mutation
+(`the_slack_charge_arrives_when_it_is_measured`) — baseline rc=0 (56/56), mutated rc=1 with exactly the two intended
+FAILs, 105 declared rules all SEEN to red.
+
+**ALSO MEASURED, AND IT CORRECTS AN EARLIER NOTE IN THIS SESSION.** T-376 was called a STALE declaration that should
+have expired and did not. It is not: `first_target` resolves `scripts/reclaim_audit.py`, the file exists, and the row
+reads `decidable.command` — it left the owed population by itself, which is the self-expiry D-3547 claims. Over the 122
+live rows, **69 rows are owed and NOT ONE of them names an existing file as its first target**. The earlier list of "24
+owed MUST instruments" was built from `no_command_reason` rather than from the verdict; the true queue is 22, and
+T-408 is no longer in it.

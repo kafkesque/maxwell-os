@@ -2311,3 +2311,34 @@ mutations:
       controls rather than arguments: a bare module import is not a resolution (control 3) and `columns.cell` with a
       LITERAL column is the BUG-1480 shape executed through the resolver (control 14) - which is why `columns.cell`
       is not in `resolve_markers` even though both live readers call it.
+
+  #: APPENDED 2026-11-17 (D-3551/BUG-1584): the charge that arrived ONE RUN LATE. The previous act BUILT T-408's
+  #: instrument, took `outstanding` 70 -> 69, and left the declaration at 70; the commit-boundary run recorded 69 and
+  #: PASSED, so the commit landed green - and the NEXT run refused "ceiling RAISED to 70 while the previous run observed
+  #: 69". The author could not act on a fault that arrived after the act that earned it, and the tree was red at every
+  #: moment in between. The mutation makes slack UNCHARGEABLE again, so the ceiling may stand above its measurement and
+  #: the two controls that state the rule red - measured on 2026-11-17 before this line was written: baseline rc=0
+  #: (56/56), mutated rc=1 with exactly those two FAILs.
+  #: THE SECOND HALF OF THE SAME MEASUREMENT, recorded because it nearly shipped: with the slack group added, its five
+  #: controls PASSED and the mutated run STILL exited ZERO - the new counter was not folded into the selftest's verdict,
+  #: so the arm could have been deleted with the rail green and only a printed FAIL to show for it (registry class ii,
+  #: inside the selftest that exists to catch it). The verdict now names `slack_ok`, and THAT is what makes this
+  #: mutation's `expect: red` true rather than theatrical.
+  - id: the_slack_charge_arrives_when_it_is_measured
+    subject: scripts/check_task_decidability.py
+    op: replace
+    find: '    if axis.observed >= axis.ceiling:'
+    replace: '    if True:  # MUTATION (D-3551): slack is never charged, so a ceiling may stand above its measurement'
+    runner: scripts/check_task_decidability.py
+    runner_args: [--selftest]
+    expect: red
+    mutated_rc: 1
+    marker: 'FAIL SLACK: a ceiling left ABOVE its measurement is a FAULT'
+    why: >-
+      BUG-1584 MEASURED 2026-11-17 at commit 8b49ca7d, the first act in this repo that ever PAID a decidability debt by
+      building an instrument rather than by declaring one. The ceiling is a RECORD of the last measurement, not a limit
+      above it: a ceiling left above its measurement is slack, and slack is exactly the room a later edit would use to
+      let an owed instrument degrade without a red (debt can rise to the ceiling and nothing notices). Charging it in
+      the run that MEASURES the fall is the same move D-2983 makes for the ladder - move acceptance criteria from the
+      commit boundary into the authoring step - because a fault is cheapest at the instant it becomes true. NOT A CONFIG
+      KEY on purpose: a `slack_allowed` key would be a mute in one line, which is the door the anchor exists to close.

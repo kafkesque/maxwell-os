@@ -84,12 +84,26 @@ ceiling:
   #: named file appears.
   #: BORN AT THE MEASUREMENT (70), like the axis above it, and for the same reason: a rail born red is the one a reader
   #: learns to ignore, and this axis exists to stop a MUTE, not to demand payment today. Every fall is a payment.
-  outstanding_max: 70
+  #: SHRUNK 70 -> 69 (2026-11-17, the FIRST instrument built rather than declared): `scripts/check_column_resolver.py`
+  #: was WRITTEN for T-408 (the first end-to-end declare -> write -> self-expire run), the row became
+  #: `decidable.command` with no edit to the register, and the sum fell 70 -> 69 - which is the only thing this axis
+  #: accepts as payment (D-3547). The rail then REFUSED this line at 70 as a RAISE against the 69 the previous run had
+  #: recorded, which is the shrink-only rule working exactly as the 62 -> 61 shrink above describes: a ceiling left
+  #: above the debt is SLACK, and slack on this axis is precisely the room a later edit would use to let an owed
+  #: instrument degrade without a red. Zero slack is the doctrine, not an aspiration.
+  #: MEASURED with the shrink, over 122 live rows: 69 owed rows, and NOT ONE of them names an existing file as its
+  #: first target - the declaration population is honest in both directions, so this number can only fall by building.
+  outstanding_max: 69
   #: THE SAME SUM ON THE LOAD-BEARING SUBSET: 22 undecidable + 1 owed = 23. It needs its own because the pair above
   #: would still permit a MUST declaration to pay the load-bearing axis to zero: declaring all 22 MUST rows leaves the
   #: TOTAL outstanding at 70, but takes `must_undecidable_max` 22 -> 0. Two axes, two sums, and neither can be moved by
   #: a declaration - only by work.
-  must_outstanding_max: 23
+  #: SHRUNK 23 -> 22 (2026-11-17, same act as the line above): T-408 was one of the 23, and its instrument now exists,
+  #: so the load-bearing debt is 22. The queue is named rather than summarised, because a debt with no visible next
+  #: item is a ceiling nobody re-reads: T-398 check_loss_origin.py, T-418 check_absent_id_routes.py, T-417
+  #: lane_a_wave_report.py, T-394 check_call_deadline.py are the four highest-value, and T-406/T-412/T-381 are the
+  #: three that report on runs rather than gate them.
+  must_outstanding_max: 22
 
 rail:
   #: Where the last observed count is kept, so "may only fall" is a comparison rather than a promise.

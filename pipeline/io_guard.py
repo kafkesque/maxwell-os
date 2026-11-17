@@ -41,6 +41,58 @@ import tempfile
 from datetime import datetime
 from pathlib import Path
 
+_ROOT = Path(__file__).resolve().parents[1]
+
+#: The declared regular-artifact mode, cached: read once per process, and None when the declaration cannot be read.
+_DECLARED_MODE: dict[str, int | None] = {}
+
+
+def _declared_regular_mode() -> int | None:
+    """The mode a regular tracked artifact is HELD TO, read from its ONE home (C12/D-2642); None when unreadable.
+
+    The number lives in `config/artifact_ownership.yaml#write_policy.tracked_mode.regular` and NOT here, for the
+    reason that file states: the mode is a property of the ARTIFACT, never of whoever ran the last write. An
+    unreadable declaration returns None and the writer keeps whatever mode the platform gave it - the mode is then
+    reported by `scripts/check_file_modes.py`, which is the rail that owns this verdict. A writer that refused to
+    write because a declaration about presentation was missing would trade a mode fault for a lost artifact.
+    """
+    if "regular" in _DECLARED_MODE:
+        return _DECLARED_MODE["regular"]
+    value: int | None = None
+    try:
+        import yaml  # local: this module is imported by pipelines that must run without site-packages help
+
+        cfg = yaml.safe_load((_ROOT / "config" / "artifact_ownership.yaml").read_text(encoding="utf-8")) or {}
+        value = int(str(cfg["write_policy"]["tracked_mode"]["regular"]), 8)
+    except Exception:  # noqa: BLE001 - a presentation declaration may not block a write; the rail reports it
+        value = None
+    _DECLARED_MODE["regular"] = value
+    return value
+
+
+def _restore_mode(tmp_path: Path, path: Path) -> None:
+    """Give the temp file the mode the ARTIFACT is held to, before it replaces the target (BUG-1588/T-460).
+
+    THE DEFECT THIS CLOSES, MEASURED 2026-11-17. `tempfile.mkstemp` creates its file 0o600, and both writers below
+    called it and then `os.replace`d it over the target without ever restoring the mode. So EVERY derived artifact
+    written through this module landed owner-only. BUG-1540 found 932 of 3041 files in exactly that state, named it
+    "the mkstemp signature", and was closed by chmod-ing the AFFECTED FILES - the writer was never touched. The defect
+    therefore came back the first time any writer ran: `python3 scripts/build_archive_index.py` regenerated
+    `archive/index.yaml` and `scripts/check_file_modes.py` went red with `disk 0o600 declared 0o644 NARROWER
+    (owner-only: the BUG-1540 signature)`. THE RULE: a repair applied to the artifacts and not to the instrument is a
+    repair with a scheduled relapse.
+
+    An EXISTING target keeps its own mode (the artifact's declared mode, which git already records); a NEW target
+    takes the declared regular mode. Both are the artifact's property, never the umask.
+    """
+    mode: int | None
+    try:
+        mode = os.stat(path).st_mode & 0o777
+    except OSError:
+        mode = _declared_regular_mode()
+    if mode is not None:
+        os.chmod(tmp_path, mode)
+
 
 def load_jsonl(path, *, context: str = "", fail_closed: bool = True) -> list[dict]:
     """Load a JSONL file, one JSON object per line — fail-closed (D2332).
@@ -148,6 +200,7 @@ def safe_write(path, content, shrink_guard=True, force_shrink=False):
                 f"Refusing to replace with a partial file."
             )
         os.close(fd)
+        _restore_mode(Path(tmp_path), path)  # BUG-1588: mkstemp's 0o600 is not the artifact's mode
         os.replace(tmp_path, path)
     except Exception:
         # Clean up temp file on failure (fd may already be closed)
@@ -217,6 +270,7 @@ def safe_write_jsonl(path, records, shrink_guard=True, force_shrink=False):
                     f"({(1 - actual_bytes / existing_size) * 100:.1f}% reduction). "
                     f"Use force_shrink=True to override."
                 )
+        _restore_mode(Path(tmp_path), path)  # BUG-1588: mkstemp's 0o600 is not the artifact's mode
         os.replace(tmp_path, path)
     except Exception:
         try:

@@ -8,7 +8,7 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1649 decisions (census stamp 13009afd577cb798, 2026-11-17) · 1429 bugs (370 open / 1057 closed / 2 held; highest OPEN = BUG-1587) · 122 open tasks (MUST 38 / SHOULD 80 / WORTH 4; OWNER-moved 1, pipeline-moved 121; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1649 decisions (census stamp 13009afd577cb798, 2026-11-17) · 1430 bugs (370 open / 1058 closed / 2 held; highest OPEN = BUG-1587) · 122 open tasks (MUST 38 / SHOULD 80 / WORTH 4; OWNER-moved 1, pipeline-moved 121; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1649 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 910 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1649, D-2987/BUG-765)
 >
@@ -50581,3 +50581,32 @@ before the cause is known would hide a coverage defect under 36 reasons.
 `routes to <capability>: N open item(s)` per capability, so the delta is already computed and merely unreported as a
 series. (2) Restore the join if it was a regression; if the items genuinely have no owner, disposition them per item.
 (3) THEN the ceiling follows the reading down, which is the only direction it may move.
+
+## BUG-1588 (HIGH, FIXED 2026-11-17 by D-3553's act) — BUG-1540 WAS CLOSED BY CHMOD-ING 932 FILES AND THE WRITER WAS NEVER TOUCHED, SO THE NEXT RUN OF ANY WRITER RE-CREATED THE DEFECT — A REPAIR APPLIED TO THE ARTIFACTS AND NOT TO THE INSTRUMENT IS A REPAIR WITH A SCHEDULED RELAPSE
+
+**Found by my own act, which is the only honest way to report it.** Regenerating `archive/index.yaml` (the stale-face fix
+in the same act) took the fast ladder from green to RED:
+`check_file_modes` -> `archive/index.yaml  disk 0o600  declared 0o644  NARROWER (owner-only: the BUG-1540 signature)`.
+
+**THE MECHANISM.** `pipeline/io_guard.py` is the ONE canonical atomic writer (C6/C21/D-2646) and BOTH of its writers -
+`safe_write` and `safe_write_jsonl` - call `tempfile.mkstemp`, which creates its file **0o600**, and then `os.replace`
+it over the target WITHOUT EVER RESTORING THE MODE. So every derived artifact written through this module lands
+owner-only. That is precisely the "mkstemp signature" BUG-1540 named when it found 932 of 3041 tracked files in that
+state.
+
+**WHY IT CAME BACK.** BUG-1540 was closed by repairing the SYMPTOM: 932 files were chmod-ed. The writer that had made
+them was not changed, so nothing prevented the 933rd. MEASURED 2026-11-17: one regeneration of one file reintroduced the
+exact fault the bug was closed for. The class is not "some files have the wrong mode"; it is "the writer does not know
+the artifact's mode", and only the second one is repairable.
+
+**THE FIX.** `_restore_mode(tmp_path, path)` runs before `os.replace` in both writers: an EXISTING target keeps its own
+mode (the artifact's declared mode, which git already records), and a NEW target takes
+`config/artifact_ownership.yaml#write_policy.tracked_mode.regular` - read from its ONE home, never hardcoded (C12). An
+unreadable declaration returns None and the writer keeps the platform's mode, because a writer that refused to write
+over a declaration about presentation would trade a mode fault for a lost artifact; `check_file_modes` owns that
+verdict. PROVED both ways in a tmp dir: a new file lands 0o644, an existing file's mode is preserved exactly, and a
+deliberately narrowed target stays narrowed - the writer never widens either.
+
+**NOT CLAIMED.** That no other writer has its own copy of this bug. `safe_write`/`safe_write_jsonl` are the canonical
+path and the only one this act proves; a writer that bypasses `io_guard` is a C21 defect of its own, and `check_file_modes`
+would catch it the next time it runs.

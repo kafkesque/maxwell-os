@@ -2115,3 +2115,24 @@ mutations:
       and never asked. `os.chmod` is the one line a new caller must reach; with it inert a new artifact is owner-only
       again and the control that exists for exactly that shape must red. `check_file_modes` names the FILES, this
       mutation proves the RULE is what keeps them named.
+  #: APPENDED 2026-11-17 (D-3543): the second decidability axis is the purest "looks like reporting" rule in the
+  #: tree - it only adds a comparison - so it is the one a future edit is most likely to delete, and the tree would
+  #: go green in the same commit that removed the guard. The mutation makes the load-bearing comparison inert and
+  #: requires the axis's FIRST control to red, because that control is the one that states the rule.
+  - id: the_load_bearing_ceiling_is_load_bearing
+    subject: scripts/check_task_decidability.py
+    op: replace
+    find: '    must_fault = ceiling_fault(must_max, must_observed, must_previous)'
+    replace: '    must_fault = ""  # MUTATION (D-3543): the load-bearing axis is compared no longer'
+    runner: scripts/check_task_decidability.py
+    runner_args: [--selftest]
+    expect: red
+    mutated_rc: 1
+    marker: 'FAIL 0/7  MUST AXIS: a load-bearing breach is REFUSED, and the sentence NAMES the axis an author must repair'
+    why: >-
+      D-3543, MEASURED 2026-11-17: 90 live rows were undecidable and 26 of them were MUST, and the ceiling could
+      not say so - worse, declaring the 59 SHOULD and 5 WORTH rows takes the count to 26, under the ceiling of 61,
+      rail green, with 63% of the live MUST population still uncheckable. The loaded property is that the
+      LOAD-BEARING subset is compared rather than counted, so the mutation makes that comparison constant and the
+      control that asserts a MUST breach is REFUSED must red. The TOTAL's sentence is deliberately untouched by
+      this mutation: if both axes went inert the marker would prove nothing about which one was load-bearing.

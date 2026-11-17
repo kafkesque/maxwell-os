@@ -41653,3 +41653,38 @@ decisions:
   - D-2677
   - D-2673
   does_not_supersede: []
+- id: D-3543
+  date: '2026-11-17'
+  state: ACTIVE
+  category: A PRIORITY THAT NO INSTRUMENT CAN READ CLOSED IS A LABEL, NOT A CONTRACT - THE DECIDABILITY CEILING IS SPLIT SO THAT A CORRECT DECLARATION OF THE CHEAP ROWS CANNOT BUY SILENCE FOR THE LOAD-BEARING
+    ONES
+  title: 'The undecidable population is governed on two axes: the total, and the subset whose priority is MUST - because declaring a row costs nothing and a MUST row you cannot check is a wish'
+  decision: 'MEASURED 2026-11-17 (BUG-1576) over 129 live task rows: 37 decidable, 2 declared, 90 undecidable, against a shrink-only ceiling of 61. That single number had never said WHICH rows it was made
+    of, and the split is the finding: 41 live rows carry priority MUST and 26 of them - 63% - name no command any instrument can run. The ceiling is therefore ONE undifferentiated count over a population
+    in which a MUST row and a WORTH row are not the same debt, and that is not merely imprecise, it is MUTABLE in one direction. `no_command_reason` moves a row from `undecidable` to `declared` WITHOUT
+    any instrument being built: declaring the 59 SHOULD and 5 WORTH rows takes the count from 90 to 26, which is UNDER the ceiling of 61, so the rail reads GREEN with every load-bearing row still uncheckable.
+    The move is not a lie - each of those declarations can be true - which is exactly why the total can never see it: it is a correct declaration of the wrong population. THE RULE. The load-bearing subset
+    is governed on its own axis: `config/decidability.yaml#ceiling.must_undecidable_max`, SHRINK-ONLY by the same imported `check_gate_oracle.ceiling_fault` that governs the total, so the two cannot drift
+    apart on "a ceiling may only decrease" (one implementation, one home, C12). It is BORN AT THE MEASUREMENT (26) and not at an aspiration of zero: a rail born red with a week-scale payment ahead of it
+    is the one a reader learns to ignore (BUG-1574), and this axis exists to stop a MUTE rather than to demand payment today - every fall is a payment, and the floor is 0. THREE CLAUSES that make it a rule
+    rather than a second number. (1) EACH AXIS HAS ITS OWN ANTI-MUTE ANCHOR, and an anchor follows its OWN axis: a breach of the MUST ceiling must not freeze the total''s anchor, or the two would silently
+    share one memory and one of them would stop reporting its own direction (the BUG-1507 shape, doubled). (2) THE TOTAL''S SENTENCE IS UNTOUCHED: a breach of the total alone produces the byte-identical
+    "N fault(s) exceed the declared ceiling of M" it produced before this record existed, and only a MUST breach is prefixed with the axis, because a bare "1 exceeds 0" would leave a human unable to tell
+    which population owed. A reader or a log marker that knows the old sentence still matches it. (3) THE SECOND KEY IS REQUIRED, NOT DEFAULTED: a missing `must_undecidable_max` is a resolution failure
+    that names the key and exits FAIL-CLOSED. An axis that silently resolves to "no ceiling" when its line is deleted would be fail-open in precisely the direction it was built to close. NOT CLAIMED: that
+    the 26 MUST rows are now paid - only that they can no longer be reclassified into silence, and that the count they are is now printed every run with its own anchor and its own trend. NOT CLAIMED: that
+    the axis is durable against a cleaned temp/ - its anchor lives in the same gitignored state file as the total''s, so it inherits the same hole T-445 already exists to pay (`rm temp/*` buys a fresh anchor).
+    That is ONE hole with one owner and one repair, deliberately, instead of two holes with two.'
+  files:
+  - scripts/check_task_decidability.py
+  - config/decidability.yaml
+  - config/rail_mutations.yaml
+  related:
+  - D-3401
+  - D-3410
+  - D-3413
+  - D-3523
+  - D-3542
+  bugs:
+  - BUG-1576
+  does_not_supersede: []

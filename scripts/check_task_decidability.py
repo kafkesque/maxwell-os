@@ -21,10 +21,19 @@ PURE (syntax only) because `gov_sync.task_faults_coded` is declared pure and an 
 impure AND false-fault every fixture. The EXISTENCE question is asked HERE, against the tree, and this file is not
 a pure oracle - it is a rail, and it is allowed to look.
 
-SHRINK-ONLY, ENFORCED BY A READER. The ceiling is `config/decidability.yaml#ceiling.undecidable_max` (65 on the day
-of writing) and `ceiling_fault` is IMPORTED from `scripts/check_gate_oracle.py` rather than re-implemented: one
-implementation of "a ceiling may only decrease" in the tree, so the two rails cannot drift apart on the rule that
-keeps both honest. Each run records its observation atomically (C6) in temp/.
+SHRINK-ONLY, AND ON TWO AXES (D-3543). The ceilings are `config/decidability.yaml#ceiling.undecidable_max` (the
+TOTAL) and `#ceiling.must_undecidable_max` (the LOAD-BEARING subset), and `ceiling_fault` is IMPORTED from
+`scripts/check_gate_oracle.py` rather than re-implemented: one implementation of "a ceiling may only decrease" in
+the tree, so the rails cannot drift apart on the rule that keeps them honest. Each run records its observations
+atomically (C6) in temp/, with an anti-mute anchor per axis.
+
+WHY A SECOND AXIS AND NOT A SECOND RAIL (D-3543, MEASURED 2026-11-17). One undifferentiated count let the CHEAP
+rows buy silence for the EXPENSIVE ones: 90 live rows were undecidable and 26 of them were MUST, and because
+`no_command_reason` moves a row from `undecidable` to `declared` WITHOUT any instrument being built, declaring the
+59 SHOULD and 5 WORTH rows would have taken the count to 26 - under the ceiling of 61, rail green - with 63% of the
+live MUST population still uncheckable. That is a mute the total can never see, because it is a correct declaration
+of the wrong population. A MUST row that no instrument can read closed is not a requirement, it is a wish, so the
+load-bearing subset is governed on its own axis and may only fall.
 
 SCOPE. It does NOT repair the 65 rows (D-3401 clause 2 forbids inventing a close condition nobody authored) and it
 does not read prose for hints of completion (a keyword scan is a worklist, never a state reading).
@@ -49,6 +58,9 @@ REGISTER = ROOT / "config" / "task_register.yaml"
 CFG = ROOT / "config" / "decidability.yaml"
 JUSTFILE = ROOT / "justfile"
 LIVE_STATES = frozenset({"open", "blocked", "doing"})
+#: The one priority whose decidability is a CONTRACT rather than an aspiration (D-3543). Named once: the axis, its
+#: config key and every control read this constant, so a second spelling of "the load-bearing priority" cannot appear.
+MUST_PRIORITY = "MUST"
 SKIP_DIRS = frozenset(
     {"archive", "books", "temp", "node_modules", "__pycache__", ".git", ".venv", "frozen"}
 )
@@ -118,6 +130,16 @@ def classify(
     if scripts or justs:
         return "undecidable", "undecidable.instrument_absent"
     return "undecidable", "undecidable.no_command"
+
+
+def undecidable_counts(verdicts: list[dict]) -> tuple[int, int]:
+    """(TOTAL undecidable, undecidable rows whose priority is MUST) - the two numbers the two ceilings govern.
+
+    ONE function so the report, the receipt, the state file and every control read the same arithmetic: a second
+    spelling of "how many" is how two maxima of the same quantity begin to disagree (C12).
+    """
+    undecidable = [v for v in verdicts if v["category"] == "undecidable"]
+    return len(undecidable), sum(1 for v in undecidable if str(v.get("priority") or "") == MUST_PRIORITY)
 
 
 INFLOW_RESIDUAL = (
@@ -362,9 +384,45 @@ def selftest() -> int:
     #: drive the branch and not only the payload (D-3520 clause 4 - nine pure controls passed while the wrapper was
     #: fail-open). Two arms are the point: a RED run still RECORDS the observation, and a RED run does NOT move the
     #: anti-mute anchor - the second is what stops this fix from disarming the ceiling it exists to witness.
-    red = json.loads(state_payload(anchor=61, ceiling=61, observed=94, compliant=False, day="2026-11-15"))
-    green = json.loads(state_payload(anchor=61, ceiling=61, observed=58, compliant=True, day="2026-11-16"))
-    fresh = json.loads(state_payload(anchor=None, ceiling=61, observed=94, compliant=False, day="2026-11-15"))
+    red = json.loads(
+        state_payload(
+            anchor=61,
+            ceiling=61,
+            observed=94,
+            compliant=False,
+            day="2026-11-15",
+            must_anchor=26,
+            must_ceiling=26,
+            must_observed=28,
+            must_compliant=False,
+        )
+    )
+    green = json.loads(
+        state_payload(
+            anchor=61,
+            ceiling=61,
+            observed=58,
+            compliant=True,
+            day="2026-11-16",
+            must_anchor=26,
+            must_ceiling=26,
+            must_observed=25,
+            must_compliant=True,
+        )
+    )
+    fresh = json.loads(
+        state_payload(
+            anchor=None,
+            ceiling=61,
+            observed=94,
+            compliant=False,
+            day="2026-11-15",
+            must_anchor=None,
+            must_ceiling=26,
+            must_observed=26,
+            must_compliant=True,
+        )
+    )
     memory_cases: tuple[tuple[str, bool], ...] = (
         (
             "MEMORY: a RED run still RECORDS the observation it saw (the whole of BUG-1507)",
@@ -416,6 +474,77 @@ def selftest() -> int:
     for name, good in subject_cases:
         subject_ok += good
         print(f"{'PASS' if good else 'FAIL'} {subject_ok}/{len(subject_cases)}  {name}")
+    #: D-3543: THE SECOND AXIS, and the THIRD arm below is the whole reason it exists. The mute the total can never
+    #: see is not a wrong number, it is a CORRECT declaration of the wrong population: `no_command_reason` moves a row
+    #: from `undecidable` to `declared` without any instrument being built, so declaring 59 SHOULD and 5 WORTH rows
+    #: takes 90 to 26 - under a ceiling of 61, rail green - with 63% of the live MUST population still uncheckable.
+    cheap_declared = [
+        {"id": "T-1", "category": "declared", "code": "declared.instrument_missing", "priority": "SHOULD"},
+        {"id": "T-2", "category": "declared", "code": "declared.third_party_owed", "priority": "SHOULD"},
+        {
+            "id": "T-3",
+            "category": "undecidable",
+            "code": "undecidable.no_command",
+            "priority": MUST_PRIORITY,
+        },
+    ]
+    cheap_open = [
+        {"id": "T-1", "category": "undecidable", "code": "undecidable.no_command", "priority": "SHOULD"},
+        {"id": "T-2", "category": "undecidable", "code": "undecidable.no_command", "priority": "WORTH"},
+        {
+            "id": "T-3",
+            "category": "undecidable",
+            "code": "undecidable.no_command",
+            "priority": MUST_PRIORITY,
+        },
+    ]
+    must_cases: tuple[tuple[str, bool], ...] = (
+        (
+            "MUST AXIS: a load-bearing breach is REFUSED, and the sentence NAMES the axis an author must repair",
+            "MUST rows:" in ceiling_verdicts(61, 90, 90, 26, 27, 26),
+        ),
+        (
+            "MUST AXIS: declaring the cheap rows pays the TOTAL and NEVER the load-bearing axis - the mute door",
+            undecidable_counts(cheap_open) == (3, 1) and undecidable_counts(cheap_declared) == (1, 1),
+        ),
+        (
+            "MUST AXIS: a total breach ALONE keeps the pre-D-3543 sentence byte-identical (no reader breaks)",
+            ceiling_verdicts(61, 90, 90, 26, 26, 26) == "90 fault(s) exceed the declared ceiling of 61",
+        ),
+        (
+            "MUST AXIS: the load-bearing ceiling is SHRINK-ONLY like the total - 26 -> 30 is refused as a RAISE",
+            ceiling_verdicts(61, 26, 26, 30, 26, 26) != "",
+        ),
+        (
+            "MUST AXIS: both axes compliant is SILENT - the second axis cannot invent a fault",
+            ceiling_verdicts(61, 61, 61, 26, 26, 26) == "",
+        ),
+        (
+            "MUST AXIS: the payload carries the load-bearing anchor, and only a COMPLIANT run moves it",
+            red["must"]["undecidable"] == 26
+            and red["must"]["observed"] == 28
+            and red["must"]["compliant"] is False
+            and green["must"]["undecidable"] == 25,
+        ),
+        (
+            "MUST AXIS: a MUST row that NAMES an existing command stops being counted on either axis",
+            undecidable_counts(
+                [
+                    {
+                        "id": "T-1",
+                        "category": "decidable",
+                        "code": "decidable.command",
+                        "priority": MUST_PRIORITY,
+                    }
+                ]
+            )
+            == (0, 0),
+        ),
+    )
+    must_ok = 0
+    for name, good in must_cases:
+        must_ok += good
+        print(f"{'PASS' if good else 'FAIL'} {must_ok}/{len(must_cases)}  {name}")
     return (
         0
         if ok == len(cases)
@@ -424,32 +553,48 @@ def selftest() -> int:
         and inflow_ok == len(inflow_cases)
         and memory_ok == len(memory_cases)
         and subject_ok == len(subject_cases)
+        and must_ok == len(must_cases)
         else 1
     )
 
 
-def declared_ceiling(path: Path = CFG) -> tuple[int | None, str, tuple[str, ...]]:
-    """Read the ceiling and vocabulary from their ONE home; a failure names the cause and never invents a value."""
+class Ceilings(NamedTuple):
+    """Both declared ceilings plus the vocabulary, read from their ONE home. `why` is '' or the cause."""
+
+    total: int | None
+    must: int | None
+    reasons: tuple[str, ...]
+    why: str
+
+
+def declared_ceiling(path: Path = CFG) -> Ceilings:
+    """Read BOTH ceilings and the vocabulary from their ONE home; a failure NAMES THE CAUSE and invents no value.
+
+    `must_undecidable_max` is REQUIRED, not defaulted (D-3543). A second axis that silently resolves to None when
+    its key is missing would be fail-open in exactly the direction this axis exists to close: the day someone
+    removes the line, the load-bearing population stops being governed and the rail still reads green. Its absence
+    is therefore a resolution failure that names the key, like every other unresolvable declaration in this tree.
+    """
     import yaml
 
     if not path.is_file():
-        return (
-            None,
-            f"ceiling UNRESOLVED: {path.relative_to(ROOT)} is missing - not inventing one",
-            REASONS,
+        return Ceilings(
+            None, None, REASONS, f"ceiling UNRESOLVED: {path.relative_to(ROOT)} is missing - not inventing one"
         )
     try:
         doc = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
-        value = doc["ceiling"]["undecidable_max"]
+        ceiling = doc["ceiling"]
+        total = ceiling["undecidable_max"]
+        must = ceiling["must_undecidable_max"]
         reasons = tuple(doc.get("reasons") or REASONS)
-        if not isinstance(value, int) or isinstance(value, bool) or value < 0:
-            return None, f"ceiling UNRESOLVED: undecidable_max={value!r} is not a count", REASONS
-        return value, "", reasons
+        for name, value in (("undecidable_max", total), (f"{MUST_PRIORITY.lower()}_undecidable_max", must)):
+            if not isinstance(value, int) or isinstance(value, bool) or value < 0:
+                return Ceilings(None, None, REASONS, f"ceiling UNRESOLVED: {name}={value!r} is not a count")
+        return Ceilings(total, must, reasons, "")
     except (OSError, KeyError, TypeError, ValueError) as exc:
-        return (
-            None,
-            f"ceiling UNRESOLVED: ceiling.undecidable_max ({exc}) - not inventing one",
-            REASONS,
+        return Ceilings(
+            None, None, REASONS, f"ceiling UNRESOLVED: ceiling.undecidable_max / must_undecidable_max ({exc}) - "
+            "not inventing one"
         )
 
 
@@ -488,8 +633,19 @@ def staged_main() -> int:
     return 0
 
 
-def state_payload(anchor: int | None, ceiling: int, observed: int, compliant: bool, day: str) -> str:
-    """The rail's memory: TWO facts, and the anchor moves only on a compliant run (BUG-1507, D-3523).
+def state_payload(
+    anchor: int | None,
+    ceiling: int,
+    observed: int,
+    compliant: bool,
+    day: str,
+    *,
+    must_anchor: int | None,
+    must_ceiling: int,
+    must_observed: int,
+    must_compliant: bool,
+) -> str:
+    """The rail's memory: TWO facts per axis, and each anchor moves only on a COMPLIANT run (BUG-1507, D-3523).
 
     `undecidable` is the ANTI-MUTE ANCHOR, not the observation: `check_gate_oracle.ceiling_fault` refuses a ceiling
     raised above it, so writing a RED count here would let the next edit raise the ceiling to exactly the debt it
@@ -498,6 +654,11 @@ def state_payload(anchor: int | None, ceiling: int, observed: int, compliant: bo
     written, with its date. Before this, a red run returned before writing anything, so the file held the last
     flattering reading and the interval in which the debt GREW - 61 recorded on 2026-11-12, 94 measured on
     2026-11-15 - had no witness at all. A recorder that writes only when it is happy reports its mood, not the state.
+
+    THE SECOND AXIS IS THE SAME SHAPE ON PURPOSE (D-3543): `must` carries the identical four keys, so there is one
+    mechanism to read, one to get right, and one place a future fix (T-445: this file lives in a gitignored temp/,
+    so `rm temp/*` still buys a fresh anchor for BOTH axes) has to change. A different shape for the second axis
+    would have doubled the surface a mute has to be closed on.
     """
     payload = {
         "undecidable": observed if compliant else (anchor if anchor is not None else observed),
@@ -505,6 +666,14 @@ def state_payload(anchor: int | None, ceiling: int, observed: int, compliant: bo
         "observed": observed,
         "observed_at": day,
         "compliant": compliant,
+        "must": {
+            "undecidable": must_observed
+            if must_compliant
+            else (must_anchor if must_anchor is not None else must_observed),
+            "ceiling": must_ceiling,
+            "observed": must_observed,
+            "compliant": must_compliant,
+        },
     }
     return json.dumps(payload) + "\n"
 
@@ -519,6 +688,30 @@ def observed_delta(previous_observation: int | None, observed: int) -> str:
     if delta > 0:
         return f"UP {delta} to {observed} since the last observation ({previous_observation}) - the inflow let debt in"
     return f"DOWN {abs(delta)} to {observed} since the last observation ({previous_observation}) - debt was paid"
+
+
+def ceiling_verdicts(
+    total_max: int,
+    total_observed: int,
+    total_previous: int | None,
+    must_max: int,
+    must_observed: int,
+    must_previous: int | None,
+) -> str:
+    """BOTH axes in ONE sentence, and the load-bearing one NAMES ITSELF (D-3543).
+
+    The total's sentence is kept byte-identical to what it was before the second axis existed, so a reader (or a
+    log marker) that knows that sentence still matches it; only a breach of the MUST axis is prefixed, because a
+    bare "1 fault(s) exceed the declared ceiling of 0" would leave a human unable to tell WHICH population owed.
+    """
+    faults: list[str] = []
+    total_fault = ceiling_fault(total_max, total_observed, total_previous)
+    if total_fault:
+        faults.append(total_fault)
+    must_fault = ceiling_fault(must_max, must_observed, must_previous)
+    if must_fault:
+        faults.append(MUST_PRIORITY + " rows: " + must_fault)
+    return " | ".join(faults)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -539,10 +732,11 @@ def main(argv: list[str] | None = None) -> int:
 
     import yaml
 
-    ceiling, why, reasons = declared_ceiling()
-    if ceiling is None:
-        print(f"FAIL-CLOSED (C16): {why}", file=sys.stderr)
+    ceilings = declared_ceiling()
+    if ceilings.total is None or ceilings.must is None:
+        print(f"FAIL-CLOSED (C16): {ceilings.why}", file=sys.stderr)
         return 1
+    ceiling, must_max, reasons = ceilings.total, ceilings.must, ceilings.reasons
     cfg = yaml.safe_load(CFG.read_text(encoding="utf-8")) or {}
     state = ROOT / str((cfg.get("rail") or {}).get("state_path") or "temp/decidability_last.json")
 
@@ -553,28 +747,35 @@ def main(argv: list[str] | None = None) -> int:
     ]
     files, recipes = rel_files(), just_recipes()
     verdicts = [
-        {"id": str(r["id"]), "category": c, "code": d}
+        {"id": str(r["id"]), "category": c, "code": d, "priority": str(r.get("priority") or "")}
         for r in rows
         for c, d in [classify(r, files, recipes, reasons)]
     ]
     counts: dict[str, int] = {}
     for v in verdicts:
         counts[v["category"]] = counts.get(v["category"], 0) + 1
-    undecidable = counts.get("undecidable", 0)
+    undecidable, undecidable_must = undecidable_counts(verdicts)
     if sum(counts.values()) != len(rows):
         print("FAIL: the verdicts do not sum to the live population", file=sys.stderr)
         return 1
 
     previous: int | None = None
     last_observation: int | None = None
+    must_previous: int | None = None
+    must_last_observation: int | None = None
     if state.is_file():
         try:
             raw = json.loads(state.read_text(encoding="utf-8"))
             previous = int(raw["undecidable"])
             last_observation = int(raw["observed"]) if raw.get("observed") is not None else None
+            must_block = raw.get("must") or {}
+            must_previous = int(must_block["undecidable"]) if must_block.get("undecidable") is not None else None
+            must_last_observation = (
+                int(must_block["observed"]) if must_block.get("observed") is not None else None
+            )
         except (OSError, ValueError, KeyError, TypeError):
-            previous = last_observation = None
-    verdict = ceiling_fault(ceiling, undecidable, previous)
+            previous = last_observation = must_previous = must_last_observation = None
+    verdict = ceiling_verdicts(ceiling, undecidable, previous, must_max, undecidable_must, must_previous)
 
     print(
         f"task decidability: {len(rows)} live row(s) - decidable {counts.get('decidable', 0)}, "
@@ -585,6 +786,13 @@ def main(argv: list[str] | None = None) -> int:
         f"{len(reasons)} declared reason(s): {', '.join(reasons)}"
     )
     print(f"  debt trend: {observed_delta(last_observation, undecidable)}")
+    print(
+        f"  {MUST_PRIORITY} axis: {undecidable_must} of {undecidable} undecidable row(s) are {MUST_PRIORITY}, against a "
+        f"shrink-only ceiling of {must_max} (config/decidability.yaml#ceiling."
+        f"{MUST_PRIORITY.lower()}_undecidable_max, D-3543) - a declaration of cheap rows pays the total and NEVER "
+        "this one"
+    )
+    print(f"  {MUST_PRIORITY} trend: {observed_delta(must_last_observation, undecidable_must)}")
     for v in verdicts:
         if v["category"] in ("undecidable", "fault"):
             print(f"  {v['category']:<11} {v['code']:<28} {v['id']}")
@@ -592,7 +800,19 @@ def main(argv: list[str] | None = None) -> int:
     #: only reading the file ever held was a flattering one and the growth of the debt had no witness. The verdict
     #: is unchanged - a breach still exits 1 - but it no longer costs the record.
     state.parent.mkdir(parents=True, exist_ok=True)
-    payload = state_payload(previous, ceiling, undecidable, verdict == "", date.today().isoformat())
+    #: EACH ANCHOR FOLLOWS ITS OWN AXIS, not the combined verdict (D-3543): a MUST breach must not freeze the TOTAL
+    #: anchor, or the two axes would silently share one memory and the total would stop reporting its own direction.
+    payload = state_payload(
+        previous,
+        ceiling,
+        undecidable,
+        ceiling_fault(ceiling, undecidable, previous) == "",
+        date.today().isoformat(),
+        must_anchor=must_previous,
+        must_ceiling=must_max,
+        must_observed=undecidable_must,
+        must_compliant=ceiling_fault(must_max, undecidable_must, must_previous) == "",
+    )
     tmp = temp_beside(state)  #: BUG-1240: unique per process, never a name two runs share
     tmp.write_text(payload, encoding="utf-8")
     tmp.replace(state)  #: C6 - atomic replace, never a torn count
@@ -619,8 +839,10 @@ def main(argv: list[str] | None = None) -> int:
                     "compliant": verdict == "",
                     "ceiling": {
                         "undecidable_max": ceiling,
+                        "must_undecidable_max": must_max,
                         "shrink_only": True,
                         "observed": undecidable,
+                        "must_observed": undecidable_must,
                     },
                     "reasons": list(reasons),
                     "counts": counts,

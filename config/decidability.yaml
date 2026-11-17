@@ -10,9 +10,11 @@
 #   * the VOCABULARY of reasons a row may declare instead of a command. Three, no fourth: `word_owed` (a human
 #     must sign), `third_party_owed` (the answer lives outside this tree), `instrument_missing` (an instrument
 #     should exist and does not - a task of its own). A fourth would have to be vaguer than all three.
-#   * the CEILING of undecidable rows. 65, measured on the day the rail was written. SHRINK-ONLY, enforced by the
-#     reader: a ceiling RAISED above what a previous run observed is refused, because that is the one move that
-#     mutes a rail born red (same mechanism as config/gate_oracle.yaml, same reader rule).
+#   * the CEILINGS of undecidable rows, and since D-3543 there are TWO on purpose: the TOTAL, and the LOAD-BEARING
+#     subset (priority MUST). Both are SHRINK-ONLY, enforced by the same imported reader: a ceiling RAISED above what
+#     a previous run observed is refused, because that is the one move that mutes a rail born red (same mechanism as
+#     config/gate_oracle.yaml, same reader rule). The subset needs its own because a DECLARATION pays the total
+#     without building anything, so one number would let the cheap rows buy silence for the load-bearing ones.
 #
 # THE BIRTH RULE THIS CONFIG FEEDS. `scripts/task_register.py` refuses a NEW row that names no command and declares
 # no reason - and it asks a PURE predicate (`scripts/lib/decidability.py#reason_faults`), syntax only, because the
@@ -39,6 +41,18 @@ ceiling:
   #: and because rows that named no command now name one; nothing was muted, and this line may not be paid back.
   undecidable_max: 61
   shrink_only: true
+  #: THE LOAD-BEARING SUBSET, GOVERNED SEPARATELY (D-3543). MEASURED 2026-11-17 over 129 live rows: 90 undecidable,
+  #: of which 26 are MUST - 63% of the 41 live MUST rows name no command any instrument can run. One undifferentiated
+  #: count could not say that, and worse, it could not PREVENT it: `no_command_reason` moves a row from `undecidable`
+  #: to `declared` with no instrument built, so declaring the 59 SHOULD and 5 WORTH rows takes the count 90 -> 26,
+  #: under the ceiling of 61, rail green, with every load-bearing row still uncheckable. A MUST row no instrument can
+  #: read closed is not a requirement, it is a wish, so the subset has its own ceiling and it too MAY ONLY FALL.
+  #: BORN AT THE MEASUREMENT (26), not at an aspiration: a rail born red is the one a reader learns to ignore, and
+  #: the axis exists to stop a MUTE, not to demand payment today. Every fall is a payment; the floor is 0.
+  #: ITS ANCHOR LIVES IN THE SAME FILE AS THE TOTAL'S, and therefore inherits the same weakness T-445 exists to pay
+  #: (`rm temp/*` buys a fresh anchor on a machine whose temp has been cleaned). That is ONE hole with one owner and
+  #: one repair, not two holes with two.
+  must_undecidable_max: 26
 
 rail:
   #: Where the last observed count is kept, so "may only fall" is a comparison rather than a promise.

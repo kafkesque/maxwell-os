@@ -13,9 +13,9 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1638 decisions (census stamp d8b6446a3319d855, 2026-11-17) · 1417 bugs (368 open / 1047 closed / 2 held; highest OPEN = BUG-1574) · 129 open tasks (MUST 41 / SHOULD 82 / WORTH 6; OWNER-moved 1, pipeline-moved 128; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1639 decisions (census stamp 63a1d1b4a05e2b30, 2026-11-17) · 1418 bugs (368 open / 1048 closed / 2 held; highest OPEN = BUG-1574) · 129 open tasks (MUST 41 / SHOULD 82 / WORTH 6; OWNER-moved 1, pipeline-moved 128; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1638 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 899 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1638, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1639 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 900 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1639, D-2987/BUG-765)
 >
 > Open BUGS by severity (population = the census's 368 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 102 · 🟨 MED 199 · 🟩 LOW 52 · UNLABELLED 0 (BUG-757) of 368 open.
 >
@@ -15684,3 +15684,54 @@ does not claim otherwise. What it claims is measurable. The rehearsal is green -
 30 of 30 controls, where it was 29 and red through sixteen commits - the presence question answers both ways on the
 live index, and the next module that reads an index copy without asking will be refused by a rail that can now say
 why.
+D-3543 (2026-11-17) — A priority no instrument can read closed is a label, not a contract: the undecidable population
+is governed on two axes, because a correct declaration of the cheap rows can buy silence for the load-bearing ones.
+
+Ninety live task rows name no command any instrument can run. That has been the tree's largest governance red for
+days, and the number has been read as one number: 90 against a ceiling of 61. Reading it by priority changes what it
+says. Forty-one live rows carry MUST, and twenty-six of them cannot be checked by anything. That is 63% of the
+population the register calls mandatory.
+
+A MUST row that no instrument can read closed is not a requirement. It is a wish with a priority attached. That is
+worth stating plainly because the register is where work is chosen from, and a queue in which 63% of the mandatory
+items cannot be read closed is not a queue - it is a reading list, which is the exact tax T-359 was filed about.
+
+But the sharper problem is not that the ceiling was imprecise. It is that the ceiling was MUTABLE in one direction and
+nobody had noticed, because the mutation is a truthful act. `no_command_reason` moves a row out of the undecidable
+population into the declared one, and it does so without any instrument being built. Declare the 59 SHOULD rows and
+the 5 WORTH rows and the count falls from 90 to 26 - under the ceiling of 61. The rail goes green. Every load-bearing
+row is still uncheckable, and nothing in the instrument can say so, because the instrument was asked a question about
+a total and the answer it got was arithmetically correct.
+
+This is the failure mode worth naming: a mute that works by being RIGHT. Every one of those declarations can be true -
+`instrument_missing` is an honest code for a row that needs an instrument nobody has written. The rail is not being
+deceived. It is being answered at the wrong grain. A single count cannot distinguish "the cheap rows are honestly
+declared" from "the expensive rows were avoided", because both are the same subtraction.
+
+So the load-bearing subset gets its own ceiling. Not a second rail - a second axis on the same measurement, in the
+same config file, enforced by the same imported function, so there is one implementation of "a ceiling may only
+decrease" and the two axes cannot drift apart about it.
+
+Three clauses make it a rule rather than an extra number. Each axis carries its own anti-mute anchor, and an anchor
+follows its own axis - if a MUST breach froze the total's anchor, the two would share one memory and one of them
+would stop reporting its direction, which is the BUG-1507 defect wearing a second hat. The total's refusal sentence
+is deliberately left byte-identical, so a reader, a log marker or a bug report that knows the old sentence still
+matches it; only a MUST breach is prefixed with the axis that owes, because a bare "1 fault exceeds the declared
+ceiling of 0" would leave a human unable to tell which population to repair. And the second key is required rather
+than defaulted: delete the line and the rail fails closed naming the key, because an axis that quietly resolves to
+"no ceiling" is fail-open in precisely the direction it was built to close.
+
+It is born at twenty-six, the measurement, and not at zero. That is a deliberate choice and it is the same choice
+D-3401 made at sixty-five. A rail born red with a week-scale payment ahead of it is the rail a reader learns to
+ignore - the lesson BUG-1574 taught at the cost of sixteen commits and one unreadable red line. This axis exists to
+stop a mute, not to demand payment today. If the number falls it must fall; it can never rise; and the floor is zero.
+
+The honest ceiling on this record: none of the twenty-six rows is paid by it. What changed is that they can no longer
+be reclassified into silence, that the count they are is printed on every run with its own anchor and its own trend
+line, and that a mutation makes the comparison itself load-bearing - with the axis inert, the control that states the
+rule goes red, so the guard cannot be deleted in the same commit that stops needing it.
+
+One more thing is true and is not fixed here. The new anchor lives in the same gitignored state file as the old one,
+so it inherits the same weakness T-445 already exists to pay: `rm temp/*` on a cleaned machine buys a fresh anchor and
+a fresh anchor makes the raise check vacuous. That is one hole with one owner and one repair. Building a second, more
+durable state mechanism for the second axis would have been two holes with two.

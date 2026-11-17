@@ -8,9 +8,9 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1638 decisions (census stamp d8b6446a3319d855, 2026-11-17) · 1417 bugs (368 open / 1047 closed / 2 held; highest OPEN = BUG-1574) · 129 open tasks (MUST 41 / SHOULD 82 / WORTH 6; OWNER-moved 1, pipeline-moved 128; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1639 decisions (census stamp 63a1d1b4a05e2b30, 2026-11-17) · 1418 bugs (368 open / 1048 closed / 2 held; highest OPEN = BUG-1574) · 129 open tasks (MUST 41 / SHOULD 82 / WORTH 6; OWNER-moved 1, pipeline-moved 128; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1638 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 899 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1638, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1639 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 900 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1639, D-2987/BUG-765)
 >
 > Open BUGS by severity (population = the census's 368 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 102 · 🟨 MED 199 · 🟩 LOW 52 · UNLABELLED 0 (BUG-757) of 368 open.
 >
@@ -50053,3 +50053,71 @@ SUBJECT controls; `--staged` on this repository still reads 283 rows / 0 faults.
 rehearsal is deep-tier, the nine commit-boundary rails never run it, and its own report was unreadable. That is
 BUG-1574's finding seen from the other side - a red line nobody can DATE and nobody can EXPLAIN is a red line
 everybody learns to ignore, and the fix for the second half has to come before the first can be trusted.
+
+## BUG-1576 (MED, FIXED 2026-11-17) — THE DECIDABILITY CEILING IS ONE UNDIFFERENTIATED COUNT, SO DECLARING THE CHEAP ROWS TAKES THE RAIL GREEN WITH 63% OF THE MUST POPULATION STILL UNCHECKABLE — A MUTE THAT WORKS BY BEING ARITHMETICALLY CORRECT
+
+**Found by:** starting the 90-row triage the previous sitting had delegated, and asking the population a question the
+rail never asks - WHICH rows is the 90 made of. The delegation had answered "instrument" or "instrument_missing" per
+row, and the obvious next move was to write those verdicts into the register. Before doing it, the arithmetic of that
+move was checked against the ceiling. It was wrong in a way nothing in the tree could see.
+
+**Symptom, and it is not a wrong number.** `config/decidability.yaml#ceiling.undecidable_max` is 61 against 90
+measured. `no_command_reason` moves a row OUT of that population and INTO `declared` with no instrument built, and
+`classify` is explicit that this is the lawful outcome ("the DECLARATION (`instrument_missing`) that moves it to
+`declared`"). MEASURED 2026-11-17: the 90 are 26 MUST, 59 SHOULD and 5 WORTH. Declaring the 59 SHOULD and 5 WORTH
+rows takes the count 90 -> 26 - under the ceiling of 61 - so the rail reads GREEN. The 26 MUST rows, 63% of the 41
+live MUST rows, are untouched and uncheckable. Every one of those declarations can be TRUE: `instrument_missing` is
+the honest code for "an instrument should exist and does not". So the rail is not deceived; it is answered at the
+wrong grain, and a single count cannot distinguish "the cheap rows are honestly declared" from "the expensive rows
+were avoided" because both are the same subtraction.
+
+**Why it is a defect and not a taste.** A MUST row that no instrument can read closed is not a requirement, it is a
+wish with a priority attached - and the register is where work is CHOSEN FROM, so a queue whose mandatory items
+cannot be read closed is a reading list. T-359 was filed on exactly this tax ("it makes 'is this done?' cost a
+re-reading of the repository, and it makes work that IS done look like work that is not") and the ceiling it produced
+governed the one population in which a load-bearing row and an optional row are indistinguishable. The rail can be
+driven green without paying the debt it exists to measure, by a route the rail itself declares lawful.
+
+**FIXED: A SECOND AXIS, NOT A SECOND RAIL.** `config/decidability.yaml#ceiling.must_undecidable_max` (26, the
+measurement) governs the undecidable rows whose priority is MUST, SHRINK-ONLY through the SAME imported
+`check_gate_oracle.ceiling_fault` that governs the total, so there is one implementation of "a ceiling may only
+decrease" and the two axes cannot drift apart about it (C12). Three clauses make it a rule rather than an extra
+number, and each one closes a way two axes go wrong: (1) EACH AXIS CARRIES ITS OWN ANTI-MUTE ANCHOR and an anchor
+follows its OWN axis, because a MUST breach that froze the total's anchor would leave the two sharing one memory and
+one of them silent about its direction (BUG-1507, doubled); (2) THE TOTAL'S SENTENCE IS UNTOUCHED - a breach of the
+total alone still prints the byte-identical `N fault(s) exceed the declared ceiling of M`, and only a MUST breach is
+prefixed with the axis, because a bare `1 fault(s) exceed the declared ceiling of 0` would not tell a human WHICH
+population owed; (3) THE KEY IS REQUIRED, NOT DEFAULTED - a missing `must_undecidable_max` fails closed naming the
+key, because an axis that resolves to "no ceiling" when its line is deleted is fail-open in precisely the direction
+it was built to close.
+
+**BORN AT THE MEASUREMENT (26), NOT AT ZERO - and that is the same choice D-3401 made at 65.** A rail born red with
+a week-scale payment ahead of it is the rail a reader learns to ignore: BUG-1574 paid sixteen commits for that
+lesson. This axis exists to stop a mute, not to demand payment today. If the number falls it must fall; it can never
+rise; the floor is zero.
+
+**MEASURED, both directions.** `check_task_decidability.py --selftest` reads 31 controls, 7 of them new and one of
+them the mute door itself: declaring the cheap rows pays the TOTAL and NEVER the load-bearing axis (a 3-row fixture
+reads (3, 1) open and (1, 1) declared - the total falls by two, the axis does not move). Five more arms prove a MUST
+breach is refused and NAMES its axis, the total's sentence is byte-identical, 26 -> 30 is refused as a RAISE, both
+axes compliant are silent, the payload carries the load-bearing anchor and only a compliant run moves it, and a MUST
+row that names an existing command stops being counted on either axis. `--selftest` writes
+`{"undecidable": 61, ..., "must": {"undecidable": 26, "ceiling": 26, "observed": 26, "compliant": true}}` - the total
+anchor held at 61 by the red run while the new axis recorded its first observation. The live run now prints
+`MUST axis: 26 of 90 undecidable row(s) are MUST, against a shrink-only ceiling of 26 ... a declaration of cheap rows
+pays the total and NEVER this one` and `MUST trend: first observation on record: 26`. A 98th mutation,
+`the_load_bearing_ceiling_is_load_bearing`, makes the comparison inert and requires the axis's first control to red:
+MEASURED by hand, mutant rc=1 with `FAIL 0/7  MUST AXIS: a load-bearing breach is REFUSED, and the sentence NAMES the
+axis an author must repair`, baseline rc=0. The total's comparison is deliberately left untouched by that mutation -
+if both axes went inert the marker would prove nothing about which one was load-bearing.
+
+**WHAT THIS DOES NOT CLAIM.** None of the 26 rows is paid by this. The axis makes them un-reclassifiable into
+silence, prints their count every run with their own anchor and trend, and makes the comparison a mutation. It does
+not make them checkable, and the next act is the one that does: the delegated triage named an instrument for 22 of
+the 90, mechanically verified, and those gate repairs are the payment.
+
+**A HOLE THIS INHERITS AND DOES NOT ENLARGE.** The new anchor lives in the same gitignored `temp/decidability_last.json`
+as the total's, so `rm temp/*` buys a fresh anchor on a cleaned machine and a fresh anchor makes the raise check
+vacuous (`ceiling_fault` returns "" when `previous is None`). That is T-445's hole, already filed, MUST, with its own
+gate and its own acceptance criteria. One hole with one owner and one repair; a second, more durable state mechanism
+for the second axis would have been two holes with two.

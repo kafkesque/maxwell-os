@@ -41752,3 +41752,34 @@ decisions:
   bugs:
   - BUG-1578
   does_not_supersede: []
+- id: D-3546
+  date: '2026-11-17'
+  state: ACTIVE
+  category: THE UNIT OF AMENDMENT IS THE ACT, NOT THE CELL - A REPAIR THAT IS INHERENTLY TWO CELLS CANNOT BE EXPRESSED BY A ROUTE THAT MOVES ONE, AND THE RULE WAS NEVER WRONG, THE ROUTE COULD NOT SPEAK
+    IT
+  title: A repair may move a SET of cells as one act. The strict-subset test is evaluated over the whole set, which is also the only order-free way to state it - and it is what makes the one transition
+    D-3544 mandates expressible at all.
+  decision: 'MEASURED 2026-11-17 (BUG-1579), the same day D-3544 made the subject-bearing `instrument_missing` form mandatory and a verified triage of 82 rows found 67 of them needing the SAME transition:
+    a prose `gate` becomes a gate that NAMES the instrument, AND `no_command_reason` becomes `instrument_missing`. The amend route refused it in BOTH orders - gate first with "introduces fault(s) undecidable.instrument_absent",
+    reason first with "the row still carries the same fault(s) undecidable.no_command - it narrows nothing" - and 67 rows therefore sat outside the only route that repairs, against a ceiling of 61. THE
+    RULE. `amend_row` takes a SET of cells that move together, and the strict-subset test is evaluated over the WHOLE SET. A cell already holding its target value is dropped rather than refused (a partially-repaired
+    row is a real state), an act of only no-ops is refused, an empty act is refused, and the journal keeps ONE entry per cell in the shape the 25 existing pre-images already use, so the pre-image is as
+    complete as it was. THE PROPERTY THAT MATTERS IS ORDER-FREEDOM, and it is why granular fault codes alone would not have fixed this: `_decidability_codes` collapses every decidability fault into one
+    code, but a finer grain only makes gate-first ADD `undecidable.instrument_absent` rather than hide it. An act has no first cell, so "which order" stops being a question a reader must answer before the
+    repair can be made - and atomicity is not leniency: an act that introduces a fault, names a non-narrowing cell, or moves nothing is refused exactly as before, because the strict-subset rule itself is
+    unchanged. THE BOUNDARY. `--set` is repeatable for `--amend` and REFUSED as more than one for `--reclass`: two classifications in one act would have to answer which of them the stated reason justifies,
+    whereas a narrowing act''s mandated repairs are inherently multi-cell. NOT CLAIMED: that the 67 names the triage returned are the right instruments. This decision is the ROUTE; a name is a design, and
+    a wrong name surfaces as a row that stays declared forever - the visible failure the declaration form was chosen for.'
+  files:
+  - scripts/task_register.py
+  - config/rail_mutations.yaml
+  related:
+  - D-3401
+  - D-3410
+  - D-3521
+  - D-3543
+  - D-3544
+  - D-3545
+  bugs:
+  - BUG-1579
+  does_not_supersede: []

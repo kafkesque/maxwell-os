@@ -3,8 +3,8 @@
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
   "total_ids": 1421,
-  "open_n": 369,
-  "closed_n": 1050,
+  "open_n": 368,
+  "closed_n": 1051,
   "held_n": 2,
   "c15_threshold": 5,
   "c15_must_append_to_handoffs": true,
@@ -3877,14 +3877,6 @@
         "test_non_fb_commit.py",
         "tests/test_ladder_receipt_spec.py"
       ]
-    },
-    {
-      "id": "BUG-1579",
-      "title": "(HIGH, OPEN 2026-11-17) \u2014 THE AMEND ROUTE MOVES ONE CELL AT A TIME, SO THE ONE TRANSITION D-3544 MANDATES CANNOT BE EXPRESSED IN EITHER",
-      "events": 1,
-      "artifacts": [
-        "scripts/check_confidence_vocabulary.py"
-      ]
     }
   ],
   "closed": [
@@ -4937,7 +4929,8 @@
     "BUG-1575",
     "BUG-1576",
     "BUG-1577",
-    "BUG-1578"
+    "BUG-1578",
+    "BUG-1579"
   ],
   "held": [
     {

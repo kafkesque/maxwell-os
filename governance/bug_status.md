@@ -2,7 +2,7 @@
 
 Re-derive with `python3 scripts/bug_status.py` (source: `governance/buglog.md`).
 
-**369 open** / 1050 closed / 2 held of 1421 ids.
+**368 open** / 1051 closed / 2 held of 1421 ids.
 C15 append-to-handoffs required: **True** (threshold 5).
 
 **DIVERGENT 0** open id(s) whose OWN last paragraph claims a
@@ -379,7 +379,6 @@ closure that no header event records (BUG-481). They stay counted OPEN - the hea
 | BUG-1564 | (MED, OPEN 2026-11-17) — THE LOCAL BASELINE IS A NON-DETERMINISTIC OPPONENT: TWO OF TWELVE ITEMS FLIP BETWEEN DAYS WITH AN IDENTICAL | 1 |
 | BUG-1572 | (MED, OPEN-RE-SCOPED 2026-11-17) — THE CAP IS ON THE SPAN AND NEVER ON THE RECORD: A REFUSAL THAT DID NOT NAME ITS REMEDY READ AS A DEAD | 1 |
 | BUG-1574 | (MED, OPEN 2026-11-17) — AN EMPTY DECLARED-RED SET CANNOT TELL A CLEAN SUITE FROM AN UNRUN ONE, SO `check_tests` HAD BEEN RED FOR DAYS AND | 1 |
-| BUG-1579 | (HIGH, OPEN 2026-11-17) — THE AMEND ROUTE MOVES ONE CELL AT A TIME, SO THE ONE TRANSITION D-3544 MANDATES CANNOT BE EXPRESSED IN EITHER | 1 |
 
 **HELD 2** id(s) the owner has DECIDED not to work now. They are
 not repaired and not hidden: they leave `open` so the burndown means what it says, and they

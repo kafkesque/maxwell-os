@@ -13,11 +13,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1641 decisions (census stamp 938ab5e0d13e5ec1, 2026-11-17) · 1421 bugs (369 open / 1050 closed / 2 held; highest OPEN = BUG-1579) · 123 open tasks (MUST 39 / SHOULD 80 / WORTH 4; OWNER-moved 1, pipeline-moved 122; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1642 decisions (census stamp dc5c33dc52d01944, 2026-11-17) · 1421 bugs (368 open / 1051 closed / 2 held; highest OPEN = BUG-1574) · 123 open tasks (MUST 39 / SHOULD 80 / WORTH 4; OWNER-moved 1, pipeline-moved 122; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1641 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 902 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1641, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1642 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 903 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1642, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 369 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 103 · 🟨 MED 199 · 🟩 LOW 52 · UNLABELLED 0 (BUG-757) of 369 open.
+> Open BUGS by severity (population = the census's 368 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 102 · 🟨 MED 199 · 🟩 LOW 52 · UNLABELLED 0 (BUG-757) of 368 open.
 >
 > **OWNER LANE (1) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -15827,3 +15827,33 @@ The honest ceiling: the birth gate still cannot see the tree, and every row that
 written yet is admitted at birth and judged later. That is deliberate. What is now true is narrower - the two arms
 the rail reports are both reachable by the only route that repairs, and the counts say so: declared two to four,
 undecidable eighty-four to eighty-two, and no fault anywhere.
+## D-3546 — the unit of amendment is the ACT, not the cell
+
+**The one-sentence version.** A repair that is inherently two cells could not be expressed by a route that moves one,
+so the register could not perform the transition its own newest rule made mandatory — 67 verified rows sat outside the
+only route that repairs, and no amount of retrying changed that.
+
+**How it was found.** Not by design review, but by trying to do the work. A delegated triage returned 82 verdicts; I
+verified all 82 mechanically (67 instrument names, all unique, correct house shape, none already existing, 66 derived
+from the row's own words); 15 could be written and 67 could not. Both single-cell orders were measured on a real row and
+both were refused. That is the honest origin of this decision: a rule and a route disagreed, and only the ROUTE was
+wrong.
+
+**Why the obvious fix does not work.** The tempting fix is to give `_decidability_codes` a finer grain, so that "fault A
+became fault B" reads as a change. It does not help: gate-first would then ADD `undecidable.instrument_absent` rather
+than hide it, and the strict-subset test is still violated. The fault was never in the vocabulary; it was in the UNIT.
+
+**The fix.** `amend_row(doc, tid, cells, because, date, declared, *, exists)` takes a mapping, drops no-op cells,
+evaluates the two oracles over the WHOLE SET, and journals one entry per cell. `--set` is repeatable for `--amend` and
+still exactly one for `--reclass`.
+
+**The property, stated so a mutation can attack it.** *The act is evaluated as a whole.* The mutation
+`the_act_is_atomic_not_the_cell` degenerates the act back to its first cell and four controls go red — including the
+order-free control, which is the one that proves the property rather than merely the outcome.
+
+**A control lesson worth more than this decision.** The journal control originally indexed `[NARROW_KEY]`, so a REFUSED
+act made it CRASH rather than FAIL — and the mutation gate reads a crash as "not a control", because a red for an
+undeclared reason is exactly what a crash is. The control now uses `.get(...) or []` and carries the comment that says
+why. This is the second time this sitting that a control's own shape hid the property it existed to state.
+
+**Cost.** 65/65 controls (58 + 7 new), one mutation, one R5 APPROVE (`sha256_16=4a32554e1bf1ad80`), 39 s to land.

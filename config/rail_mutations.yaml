@@ -2177,3 +2177,29 @@ mutations:
       dead target was unrepairable by construction. The loaded property is that the WRITER asks the TREE (injected,
       never looked up in the pure module), so with the arm inert the dead target is invisible again and both controls
       that state it must red - MEASURED by hand: mutant rc=1 with 56/58 and those two FAIL lines, baseline 58/58.
+
+  #: APPENDED 2026-11-17 (D-3546/BUG-1579): the amend route's UNIT. A delegated triage returned 82 verdicts and 67 of
+  #: them need ONE transition - a prose gate becomes a gate NAMING an instrument, and `no_command_reason` becomes
+  #: `instrument_missing` - which a ONE-CELL route refused in BOTH orders ("introduces fault(s)
+  #: undecidable.instrument_absent" / "the row still carries the same fault(s) undecidable.no_command"). The loaded
+  #: property is that the strict-subset test is evaluated over the WHOLE ACT, so the mutant degenerates the act back
+  #: to its first cell and every control that states the property must red - MEASURED by hand before declaring it:
+  #: mutant rc=1 with the four FAIL lines, baseline 65/65.
+  - id: the_act_is_atomic_not_the_cell
+    subject: scripts/task_register.py
+    op: replace
+    find: '    post = dict(pre, **moved)'
+    replace: '    post = dict(pre, **{next(iter(moved)): moved[next(iter(moved))]})  # MUTATION (D-3546): the act degenerates to ONE cell'
+    runner: scripts/task_register.py
+    runner_args: [--selftest]
+    expect: red
+    mutated_rc: 1
+    marker: 'FAIL AMEND (D-3546): the MANDATED two-cell act is ADMITTED as ONE act - the repair 67 rows were waiting for'
+    why: >-
+      BUG-1579 MEASURED 2026-11-17 by trying the repair on T-1 in both single-cell orders and reading both refusals.
+      Two layers caused it: `_decidability_codes` collapses every decidability fault into ONE code, so "fault A became
+      fault B" is the same SET as "nothing changed"; and the repair is inherently two cells, because naming an
+      instrument that does not exist YET is a real fault until the declaration absorbs it. Granular codes alone would
+      NOT have fixed it - gate-first would have ADDED the absence code rather than hidden it - so the fix is the UNIT:
+      the act. The mutation restores the one-cell behaviour and the three controls that state the property red, plus
+      the laundering control, whose fixture now carries two cells and therefore also depends on the whole-set test.

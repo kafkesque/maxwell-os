@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1641 decisions (census stamp 938ab5e0d13e5ec1, 2026-11-17) · 1421 bugs (369 open / 1050 closed / 2 held; highest OPEN = BUG-1579) · 123 open tasks (MUST 39 / SHOULD 80 / WORTH 4; OWNER-moved 1, pipeline-moved 122; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1642 decisions (census stamp dc5c33dc52d01944, 2026-11-17) · 1421 bugs (368 open / 1051 closed / 2 held; highest OPEN = BUG-1574) · 123 open tasks (MUST 39 / SHOULD 80 / WORTH 4; OWNER-moved 1, pipeline-moved 122; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1641 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 902 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1641, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1642 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 903 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1642, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 369 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 103 · 🟨 MED 199 · 🟩 LOW 52 · UNLABELLED 0 (BUG-757) of 369 open.
+> Open BUGS by severity (population = the census's 368 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 102 · 🟨 MED 199 · 🟩 LOW 52 · UNLABELLED 0 (BUG-757) of 368 open.
 >
 > **OWNER LANE (1) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -50223,7 +50223,7 @@ hand, mutant rc=1 at 56/58 with those two FAIL lines, baseline 58/58.
 **WHAT THIS DOES NOT CLAIM.** The birth gate still cannot see the tree, so a NEW row naming a nonexistent command is
 still admitted at birth and judged only by the rail. That is deliberate (D-3410) and unchanged.
 
-## BUG-1579 (HIGH, OPEN 2026-11-17) — THE AMEND ROUTE MOVES ONE CELL AT A TIME, SO THE ONE TRANSITION D-3544 MANDATES CANNOT BE EXPRESSED IN EITHER ORDER — AND 67 VERIFIED ROWS ARE WAITING BEHIND IT
+## BUG-1579 (HIGH, FIXED 2026-11-17 by D-3546) — THE AMEND ROUTE MOVES ONE CELL AT A TIME, SO THE ONE TRANSITION D-3544 MANDATES CANNOT BE EXPRESSED IN EITHER ORDER — AND 67 VERIFIED ROWS ARE WAITING BEHIND IT
 
 **Found by:** trying to land the 82-row triage the delegation returned and I verified. 11 declarations and 4 closures
 landed. The other 67 are `instrument_missing`, and every one of them needs the SAME two-cell transition: a prose
@@ -50262,3 +50262,30 @@ own R5 verdict and its own mutation; smuggling it into a payment act is how a pa
 **WHAT IS NOT BLOCKED.** The 11 exempt-reason declarations and the 4 closures landed and are measured: live 127 ->
 123, declared 4 -> 15, undecidable 82 -> 67, MUST axis 24 -> 22, ceilings 61 and 22 both satisfied. The register is
 also now honest about 11 rows that named no owner of their own debt.
+
+**FIXED 2026-11-17 (D-3546).** The unit of amendment is now the ACT. `amend_row(doc, tid, cells, because, date, declared,
+*, exists=None)` takes a `cells` mapping, drops cells that already hold their value, evaluates `pre_codes` and
+`post_codes` over the WHOLE SET, and journals ONE entry per cell in the shape the 25 existing pre-images already use
+(no migration). The strict-subset rule is unchanged - what changed is that ONE repair may be more than one cell. The
+CLI's `--set` is now repeatable; `--reclass` still takes exactly ONE, because two classifications in one act would have
+to answer which of them the reason justifies.
+
+MEASURED on the real row T-1, the row that was refused in BOTH orders:
+
+    plan: 283 row(s) would be written; nothing changed without --apply
+      would move  T-1: gate None -> "python3 scripts/check_confidence_vocabulary.py - ...";
+                      narrowed None -> [{'gate': {...}}, {'no_command_reason': {...}}];
+                      no_command_reason None -> 'instrument_missing'
+
+Seven new known-answer controls (58/58 -> 65/65), including the two that state the property directly: the mandated
+two-cell act is ADMITTED as ONE act, and it decides the SAME with the two cells in the opposite insertion order (an act
+has no first cell, so "which order" stops being a question). The three refusals are kept and controlled: an act that
+introduces a fault, an act naming a non-narrowing cell (refused, and the refusal NAMES the cell), an act of only no-ops,
+and an empty act. Declared as the mutation `the_act_is_atomic_not_the_cell`, which degenerates the act back to its first
+cell: SEEN to red four controls, rc=1, no crash - and the journal control was rebuilt with `.get` precisely so a REFUSED
+act FAILS instead of CRASHING (a crash is a red for an undeclared reason, which the mutation gate reads as "not a
+control"). R5: APPROVE from `gpt-oss-20b-MXFP4-Q8`, `sha256_16=4a32554e1bf1ad80`.
+
+**NOT CLAIMED: that the 67 names are the right instruments.** The route now CAN declare them; this bug was the route,
+not the design. And an act being atomic does not make a name correct - a wrong name surfaces as a row that stays
+declared forever, which is the visible failure the declaration form was chosen for.

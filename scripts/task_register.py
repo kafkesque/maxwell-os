@@ -45,12 +45,20 @@ MODES
                        after the register's own audit caught T-323 filed mover: pipeline while its gate described an
                        OWNER judgement - a mis-classification that was PERMANENT while `mover` was classed as
                        identity, in a register whose whole purpose is accurate classification.
-  --amend T-n --set CELL=VALUE --because <reason> [--apply]
-                       NARROW ONE cell (gate | title) so the row leaves the mint-hygiene oracle with a STRICT
-                       SUBSET of its fault codes - the cell-mutability act (T-353). The pre-image is journalled
-                       under `narrowed`. A clean cell, a blanking, a fault that stays put, or a fault introduced
-                       is REFUSED. This is the one lawful repair for the rows the birth gate froze (T-351 title,
-                       T-353/T-354 gate).
+  --amend T-n --set CELL=VALUE [--set CELL=VALUE ...] --because <reason> [--apply]
+                       NARROW a SET of cells as ONE ACT (gate | title | no_command_reason) so the row leaves the
+                       birth gate's oracles with a STRICT SUBSET of its fault codes - the cell-mutability act
+                       (T-353/D-3521), atomic since D-3546. `--set` may be repeated and the act is evaluated as a
+                       WHOLE, so it is ORDER-FREE: this is what makes the one transition D-3544 mandates - a prose
+                       gate becomes a gate NAMING an instrument, AND `no_command_reason` becomes
+                       `instrument_missing` - expressible at all (BUG-1579 refused it in both single-cell orders).
+                       The pre-image is journalled under `narrowed`, ONE entry per cell. A clean row, a blanking,
+                       a fault that stays put, a fault introduced, or an act naming a non-narrowing cell is
+                       REFUSED. This is the one lawful repair for the rows the birth gate froze (T-351 title,
+                       T-353/T-354 gate) and for every row D-3544 obliges to name an instrument.
+  --reclass T-n --set CELL=VALUE --because <reason> [--apply]
+                       re-assign exactly ONE attribute; a repeated --set is REFUSED here, because two
+                       classifications in one act would have to answer which of them the reason justifies.
   --selftest           known-answer controls over the pure parts: no disk write, no network, no LLM (BUG-492).
 """
 
@@ -61,7 +69,7 @@ import datetime as _dt
 import re
 import subprocess
 import sys
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from pathlib import Path
 
 import yaml
@@ -406,15 +414,22 @@ def tree_exists() -> Callable[[str], bool]:
 def amend_row(
     doc: dict,
     tid: str,
-    cell: str,
-    value: str,
+    cells: Mapping[str, str],
     because: str,
     date: str,
     declared: dict,
     *,
     exists: Callable[[str], bool] | None = None,
 ) -> tuple[dict, list[str]]:
-    """Narrow ONE cell (gate | title | no_command_reason) — the ONLY route a frozen-or-unclassified cell may move.
+    """Narrow a SET of cells as ONE ACT (gate | title | no_command_reason) — the ONLY route such cells may move.
+
+    THE UNIT IS THE ACT, NOT THE CELL (D-3546/BUG-1579). A repair that is inherently two cells - the one D-3544
+    mandates, where a prose gate must become a gate NAMING an instrument and `no_command_reason` must be set to
+    `instrument_missing` - is INEXPRESSIBLE on a one-cell route, and MEASURED 2026-11-17 it was refused in both
+    orders (gate first: "introduces fault(s) undecidable.instrument_absent"; reason first: "the row still carries
+    the same fault(s) undecidable.no_command"). 67 verified rows were blocked behind that. Evaluating the strict
+    subset over the WHOLE SET is also the only ORDER-FREE test: an act has no first cell, so "which order" stops
+    being a question a reader has to answer before the repair can be made.
 
     A cell that already carries no fault may not be amended (that would be a rewrite, not a repair), and
     an amendment must leave the row with a STRICT SUBSET of its pre-image fault codes (mint hygiene AND
@@ -426,9 +441,12 @@ def amend_row(
     strict-subset rule refuses that amendment with no extra code. `state`, `priority`, `mover`, `id` and `source`
     are never touched here.
     """
-    if cell not in NARROW_CELLS:
+    if not cells:
+        return doc, [tid + ": the amendment moves NO cell - an act with no cells repairs nothing"]
+    illegal = sorted(c for c in cells if c not in NARROW_CELLS)
+    if illegal:
         return doc, [
-            cell
+            ", ".join(illegal)
             + " is not a narrowing cell - only "
             + ", ".join(NARROW_CELLS)
             + " may be amended (a measured fault there is repaired by narrowing); id and source are "
@@ -440,16 +458,26 @@ def amend_row(
             tid + ": " + str(len(targets)) + " row(s) carry this id; an amendment names exactly one"
         ]
     pre = dict(targets[0])
-    if not value:
+    blank = sorted(c for c, v in cells.items() if not v)
+    if blank:
         return doc, [
             tid
             + ": "
-            + cell
+            + ", ".join(blank)
             + " may not be blanked (the BUG-478 shape: an existing value is never "
             "emptied by a writer)"
         ]
-    if str(pre.get(cell)) == value:
-        return doc, [tid + ": " + cell + " is already '" + value + "' - nothing to narrow"]
+    #: A cell already holding its target value moves nothing, so it is not part of the act - it is DROPPED, not
+    #: refused. A partially-repaired row is a real state (a later act may lawfully restate one cell while moving
+    #: another), and an act of ONLY no-ops is refused below, so nothing is smuggled through as a silent no-change.
+    moved = {c: v for c, v in cells.items() if str(pre.get(c)) != v}
+    if not moved:
+        return doc, [
+            tid
+            + ": every cell in the act already carries its value ("
+            + ", ".join(sorted(cells))
+            + ") - nothing to narrow"
+        ]
     #: TWO ORACLES, ONE COMPARISON (D-3521). Mint hygiene is the writer's own fault set; DECIDABILITY is the birth
     #: gate's, and until 2026-11-15 it was absent here - so the exact fault a row is REFUSED for at birth was the
     #: one fault this route could not see, and an undecidable row was unamendable by construction.
@@ -458,38 +486,45 @@ def amend_row(
         return doc, [
             tid
             + ": "
-            + cell
+            + ", ".join(sorted(moved))
             + " carries no fault (hygiene or decidability) - an amendment of a clean cell is a rewrite, "
             "not a repair; there is nothing to narrow"
         ]
-    post = dict(pre, **{cell: value})
+    post = dict(pre, **moved)
     post_codes = _hygiene_codes(post, declared) | _decidability_codes(post, exists)
     if post_codes - pre_codes:
         return doc, [
             tid
             + ": the amendment does NOT narrow - "
-            + cell
-            + " '"
-            + str(pre.get(cell))
-            + "' -> '"
-            + value
-            + "' introduces fault(s) "
+            + ", ".join(sorted(moved))
+            + " introduces fault(s) "
             + ", ".join(sorted(post_codes - pre_codes))
             + "; a repair may only REMOVE a declared fault"
         ]
     if post_codes == pre_codes:
         return doc, [
             tid
-            + ": the amendment changes "
-            + cell
+            + ": the act changes "
+            + ", ".join(sorted(moved))
             + " but the row still carries the same fault(s) "
             + ", ".join(sorted(pre_codes))
             + " - it narrows nothing"
         ]
+    #: ONE ENTRY PER CELL, in the shape the journalled pre-images already use: a journal is a history of CELL moves,
+    #: and an act that moved three cells IS three moves. One entry per act would make "when did this cell last
+    #: change" a question about a set instead of a question about a cell.
     journal = list(pre.get(NARROW_KEY) or [])
-    journal.append(
-        {cell: {"before": pre.get(cell), "after": value, "date": date, "because": because}}
-    )
+    for moved_cell in sorted(moved):
+        journal.append(
+            {
+                moved_cell: {
+                    "before": pre.get(moved_cell),
+                    "after": moved[moved_cell],
+                    "date": date,
+                    "because": because,
+                }
+            }
+        )
     post[NARROW_KEY] = journal
     new_doc = dict(doc)
     new_doc[ROWS_KEY] = [post if str(r.get(ID_KEY)) == tid else r for r in doc[ROWS_KEY]]
@@ -1072,6 +1107,39 @@ def selftest() -> int:
         ROWS_KEY: [amend_gate_bad, amend_title_bad, amend_clean],
         UPDATED_KEY: "2026-01-01",
     }
+    #: D-3546's fixture: the ROW SHAPE the mandated act repairs, taken from a real row (T-398) rather than invented -
+    #: a load-bearing row whose gate is 90 characters of prose and which declares nothing. On a one-cell route this
+    #: row was unrepairable in both directions; it is the shape 67 verified rows carry.
+    amend_act_base = {
+        ROWS_KEY: [
+            {
+                "id": "T-1",
+                "state": "open",
+                "priority": "MUST",
+                "mover": "pipeline",
+                "title": "g",
+                "source": ["D-1"],
+                "gate": "RECORD loss_origin ON THE CENSUS AND RE-EXTRACT THE 19 DIRTY_LOSSY BOOKS",
+            }
+        ],
+        UPDATED_KEY: "2026-01-01",
+    }
+    #: The shape that must stay REFUSED: repairing a hygiene cell while laundering the gate into prose. Atomicity is a
+    #: licence to move two cells at once, never a licence to introduce a fault while removing a different one.
+    amend_mixed_base = {
+        ROWS_KEY: [
+            {
+                "id": "T-2",
+                "state": "open",
+                "priority": "MUST",
+                "mover": "pipeline",
+                "title": "closes 24 rows of the register",
+                "source": ["D-1"],
+                "gate": "run `python3 scripts/check_repo_integrity.py`",
+            }
+        ],
+        UPDATED_KEY: "2026-01-01",
+    }
 
     controls = [
         ("a legal register reports NO structural fault", faults(base), []),
@@ -1287,8 +1355,7 @@ def selftest() -> int:
             amend_row(
                 amend_base,
                 "T-11",
-                "gate",
-                "none - the pipeline moves this alone",
+                {"gate": "none - the pipeline moves this alone"},
                 "no owner word needed",
                 "2026-04-04",
                 declared,
@@ -1300,8 +1367,7 @@ def selftest() -> int:
             amend_row(
                 amend_base,
                 "T-12",
-                "title",
-                "a title that restates nothing",
+                {"title": "a title that restates nothing"},
                 "counts live in evidence",
                 "2026-04-04",
                 declared,
@@ -1314,8 +1380,7 @@ def selftest() -> int:
                 amend_row(
                     amend_base,
                     "T-11",
-                    "gate",
-                    "none - the pipeline moves this alone",
+                    {"gate": "none - the pipeline moves this alone"},
                     "why",
                     "2026-04-04",
                     declared,
@@ -1325,7 +1390,14 @@ def selftest() -> int:
         ),
         (
             "AMEND: a record with NO hygiene fault is REFUSED (a clean cell is a rewrite, not a repair)",
-            amend_row(amend_base, "T-13", "title", "y", "why", "2026-04-04", declared)[1] != [],
+            amend_row(
+                amend_base,
+                "T-13",
+                {"title": "y"},
+                "why",
+                "2026-04-04",
+                declared,
+            )[1] != [],
             True,
         ),
         #: D-3545/BUG-1578: THE ARM THE ROUTE COULD NOT SEE. `reason_faults` is SYNTAX ONLY (D-3410), so before this a
@@ -1349,8 +1421,7 @@ def selftest() -> int:
                              "state": "open", "gate": "run `python3 scripts/never_written.py`"}],
                  UPDATED_KEY: "2026-01-01"},
                 "T-1",
-                "no_command_reason",
-                "instrument_missing",
+                {"no_command_reason": "instrument_missing"},
                 "names the instrument it owes",
                 "2026-04-04",
                 declared,
@@ -1360,7 +1431,14 @@ def selftest() -> int:
         ),
         (
             "AMEND: BLANKING a cell is REFUSED (the BUG-478 shape)",
-            amend_row(amend_base, "T-11", "gate", "", "why", "2026-04-04", declared)[1] != [],
+            amend_row(
+                amend_base,
+                "T-11",
+                {"gate": ""},
+                "why",
+                "2026-04-04",
+                declared,
+            )[1] != [],
             True,
         ),
         (
@@ -1368,8 +1446,7 @@ def selftest() -> int:
             amend_row(
                 amend_base,
                 "T-11",
-                "gate",
-                "none - still needs the owner",
+                {"gate": "none - still needs the owner"},
                 "why",
                 "2026-04-04",
                 declared,
@@ -1379,13 +1456,27 @@ def selftest() -> int:
         ),
         (
             "AMEND: a non-narrowing cell is REFUSED (id/source frozen; priority/mover reclass; state lifecycle)",
-            amend_row(amend_base, "T-11", "priority", "MUST", "why", "2026-04-04", declared)[1]
+            amend_row(
+                amend_base,
+                "T-11",
+                {"priority": "MUST"},
+                "why",
+                "2026-04-04",
+                declared,
+            )[1]
             != [],
             True,
         ),
         (
             "AMEND: an absent id changes nothing",
-            amend_row(amend_base, "T-404", "gate", "none", "why", "2026-04-04", declared)[1] != [],
+            amend_row(
+                amend_base,
+                "T-404",
+                {"gate": "none"},
+                "why",
+                "2026-04-04",
+                declared,
+            )[1] != [],
             True,
         ),
         #: D-3521's controls. The route that did not exist is controlled in BOTH directions: the repair must be
@@ -1397,8 +1488,7 @@ def selftest() -> int:
             amend_row(
                 {"tasks": [{"id": "T-11", "gate": "it will be obvious", "state": "open"}]},
                 "T-11",
-                "gate",
-                "run `python3 scripts/check_repo_integrity.py`",
+                {"gate": "run `python3 scripts/check_repo_integrity.py`"},
                 "why",
                 "2026-04-04",
                 declared,
@@ -1411,8 +1501,7 @@ def selftest() -> int:
             amend_row(
                 {"tasks": [{"id": "T-11", "gate": "none", "state": "open"}]},
                 "T-11",
-                "no_command_reason",
-                "word_owed",
+                {"no_command_reason": "word_owed"},
                 "why",
                 "2026-04-04",
                 declared,
@@ -1425,8 +1514,7 @@ def selftest() -> int:
             amend_row(
                 {"tasks": [{"id": "T-11", "gate": "run `python3 scripts/check_repo_integrity.py`", "state": "open"}]},
                 "T-11",
-                "gate",
-                "it will be obvious",
+                {"gate": "it will be obvious"},
                 "why",
                 "2026-04-04",
                 declared,
@@ -1439,13 +1527,123 @@ def selftest() -> int:
             amend_row(
                 {"tasks": [{"id": "T-11", "gate": "none", "state": "open"}]},
                 "T-11",
-                "no_command_reason",
-                "because",
+                {"no_command_reason": "because"},
                 "why",
                 "2026-04-04",
                 declared,
             )[1]
             != [],
+            True,
+        ),
+        #: ── THE UNIT IS THE ACT, NOT THE CELL (D-3546/BUG-1579) ────────────────────────────────────────────────
+        #: D-3544 mandates ONE transition: a prose gate becomes a gate NAMING an instrument, AND `no_command_reason`
+        #: becomes `instrument_missing`. It is inherently two cells, and naming an instrument that does not exist yet
+        #: IS a fault until the declaration absorbs it - so in EITHER single-cell order the row is briefly illegal.
+        #: MEASURED 2026-11-17 on real row T-1: gate-first was refused for "introduces fault(s)
+        #: undecidable.instrument_absent", reason-first for "the row still carries the same fault(s)
+        #: undecidable.no_command". 67 verified rows were waiting behind that; this is the control that says so.
+        (
+            "AMEND (D-3546): the MANDATED two-cell act is ADMITTED as ONE act - the repair 67 rows were waiting for",
+            amend_row(
+                amend_act_base,
+                "T-1",
+                {
+                    "gate": "python3 scripts/check_loss_origin.py - RECORD loss_origin on the census",
+                    "no_command_reason": "instrument_missing",
+                },
+                "D-3544 requires the instrument to be NAMED",
+                "2026-04-04",
+                declared,
+                exists=lambda _: False,
+            )[1],
+            [],
+        ),
+        (
+            "AMEND (D-3546): the act is ORDER-FREE - the same two cells in the opposite insertion order decide the same",
+            amend_row(
+                amend_act_base,
+                "T-1",
+                {
+                    "no_command_reason": "instrument_missing",
+                    "gate": "python3 scripts/check_loss_origin.py - RECORD loss_origin on the census",
+                },
+                "D-3544 requires the instrument to be NAMED",
+                "2026-04-04",
+                declared,
+                exists=lambda _: False,
+            )[1],
+            [],
+        ),
+        (
+            "AMEND (D-3546): the journal carries ONE entry PER CELL - a two-cell act is two moves, not one",
+            sorted(
+                cell
+                for entry in (
+                    amend_row(
+                        amend_act_base,
+                        "T-1",
+                        {
+                            "gate": "python3 scripts/check_loss_origin.py - RECORD loss_origin on the census",
+                            "no_command_reason": "instrument_missing",
+                        },
+                        "why",
+                        "2026-04-04",
+                        declared,
+                        exists=lambda _: False,
+                    )[0][ROWS_KEY][0].get(NARROW_KEY)
+                    #: .get, not []: a REFUSED act returns the document untouched, so an indexing control would
+                    #: CRASH on the refusal instead of FAILING - and a crash is a red for an undeclared reason,
+                    #: which the mutation gate reads as "not a control" (BUG-492's rule, applied to a control).
+                    or []
+                )
+                for cell in entry
+            ),
+            ["gate", "no_command_reason"],
+        ),
+        (
+            "AMEND (D-3546): an act that INTRODUCES a fault is still refused - atomicity is not leniency",
+            amend_row(
+                amend_mixed_base,
+                "T-2",
+                {"title": "a title that restates nothing", "gate": "it will be obvious"},
+                "why",
+                "2026-04-04",
+                declared,
+            )[1]
+            != [],
+            True,
+        ),
+        (
+            "AMEND (D-3546): an act naming a NON-narrowing cell is refused, and the refusal NAMES that cell",
+            any(
+                "priority" in message
+                for message in amend_row(
+                    amend_act_base,
+                    "T-1",
+                    {"gate": "x", "priority": "MUST"},
+                    "why",
+                    "2026-04-04",
+                    declared,
+                )[1]
+            ),
+            True,
+        ),
+        (
+            "AMEND (D-3546): an act of ONLY no-ops is refused (nothing can ride in as a silent no-change)",
+            amend_row(
+                amend_act_base,
+                "T-1",
+                {"gate": "RECORD loss_origin ON THE CENSUS AND RE-EXTRACT THE 19 DIRTY_LOSSY BOOKS"},
+                "why",
+                "2026-04-04",
+                declared,
+            )[1]
+            != [],
+            True,
+        ),
+        (
+            "AMEND (D-3546): an EMPTY act is refused - a repair that moves no cell repairs nothing",
+            amend_row(amend_act_base, "T-1", {}, "why", "2026-04-04", declared)[1] != [],
             True,
         ),
     ]
@@ -1526,6 +1724,41 @@ def selftest() -> int:
     return 1 if failed else 0
 
 
+def _cell_pairs(raw: list[str] | None) -> tuple[dict[str, str], list[str]]:
+    """Parse repeated `--set CELL=VALUE` flags into ONE act of cells (D-3546).
+
+    A repeated flag is not a convenience, it is the SHAPE the repair has: `amend_row` takes a set, and a CLI that
+    could only express one cell would make the mandated two-cell transition inexpressible at the ONLY place an
+    operator can perform it - which is precisely how BUG-1579 survived a full day of one-cell refusals.
+
+    A cell named twice in one act is REFUSED rather than last-wins: "which of the two values is the repair" is a
+    question the writer must not answer on the operator's behalf.
+
+    Args:
+        raw: the `--set` strings as argparse collected them, in command-line order, or None.
+
+    Returns:
+        The act as `{cell: value}`, plus one message per malformed or repeated flag (empty when the act is readable).
+    """
+    cells: dict[str, str] = {}
+    bad: list[str] = []
+    for item in raw or []:
+        cell, sep, value = item.partition("=")
+        cell = cell.strip()
+        if not sep or not cell:
+            bad.append("--set " + repr(item) + " is not CELL=VALUE - a cell with no value names nothing")
+            continue
+        if cell in cells:
+            bad.append(
+                "--set names "
+                + cell
+                + " twice in ONE act - an act is a set, so a cell appears once and no writer picks a winner"
+            )
+            continue
+        cells[cell] = value.strip()
+    return cells, bad
+
+
 def main(argv: list[str]) -> int:
     ap = argparse.ArgumentParser(add_help=True)
     ap.add_argument("--check", action="store_true")
@@ -1535,7 +1768,7 @@ def main(argv: list[str]) -> int:
     ap.add_argument("--validate", metavar="RECORD.yaml")
     ap.add_argument("--reclass", metavar="T-id")
     ap.add_argument("--amend", metavar="T-id")
-    ap.add_argument("--set", metavar="CELL=VALUE")
+    ap.add_argument("--set", metavar="CELL=VALUE", action="append")
     ap.add_argument("--because")
     ap.add_argument("--evidence")
     ap.add_argument("--by")
@@ -1555,29 +1788,40 @@ def main(argv: list[str]) -> int:
     pre_doc: dict = load()
     pre_bytes: bytes = REGISTER.read_bytes()
     if args.reclass:
-        if not (args.set and "=" in args.set and args.because):
+        reclass_cells, reclass_bad = _cell_pairs(args.set)
+        if reclass_bad:
+            for msg in reclass_bad:
+                print("  !! " + msg)
+            print("REFUSED: nothing was written (C16)")
+            return 1
+        #: A reclass moves ONE attribute: `mover` and `priority` are two classifications, and an act that set both
+        #: would have to answer which of them the reason justifies. The act form exists for the NARROWING route,
+        #: whose mandated repairs are inherently multi-cell; it is not a licence to bundle reclassifications.
+        if len(reclass_cells) != 1 or not args.because:
             print(
-                "FAIL-CLOSED (C16): --reclass requires --set CELL=VALUE and --because <reason> - a re-label "
-                "without a reason is a silent rewrite of what the task IS"
+                "FAIL-CLOSED (C16): --reclass requires exactly one --set CELL=VALUE and --because <reason> - a "
+                "re-label without a reason is a silent rewrite of what the task IS"
             )
             return 1
-        cell, _, value = args.set.partition("=")
-        doc, bad = reclass_row(
-            pre_doc, args.reclass, cell.strip(), value.strip(), args.because, date
-        )
+        (cell, value), = reclass_cells.items()
+        doc, bad = reclass_row(pre_doc, args.reclass, cell, value, args.because, date)
     elif args.amend:
-        if not (args.set and "=" in args.set and args.because):
+        amend_cells, amend_bad = _cell_pairs(args.set)
+        if amend_bad:
+            for msg in amend_bad:
+                print("  !! " + msg)
+            print("REFUSED: nothing was written (C16)")
+            return 1
+        if not (amend_cells and args.because):
             print(
-                "FAIL-CLOSED (C16): --amend requires --set CELL=VALUE and --because <reason> - a narrowing "
-                "without a reason is a silent rewrite of what the row IS"
+                "FAIL-CLOSED (C16): --amend requires at least one --set CELL=VALUE and --because <reason> - a "
+                "narrowing without a reason is a silent rewrite of what the row IS"
             )
             return 1
-        cell, _, value = args.set.partition("=")
         doc, bad = amend_row(
             pre_doc,
             args.amend,
-            cell.strip(),
-            value.strip(),
+            amend_cells,
             args.because,
             date,
             declared_hygiene(),

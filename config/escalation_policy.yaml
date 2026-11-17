@@ -794,6 +794,81 @@ free_cloud_ladder:
         deepseek-flash first; deepseek-v4-pro is a QUALITY choice for architecture_decision, never the default.
         Its input price falls ~50x on a cache hit (pricing.cost_levers.stable_prefix), so a repeat escalation
         with a stable prefix is cheap even paid.
+    # ── F4: Cerebras. DECLARED 2026-11-17 from RESPONSE HEADERS, not from a dashboard. ────────────────────────
+    #: WHY THIS RUNG EXISTS AT ALL, in one sentence: it serves the SAME two weight families F0 serves, from a
+    #: second supplier, at $0, with 15x the rpm, ~16x the tpm and 131K context - so it is a FAILOVER for F0's ids
+    #: AND the only free rung that can carry a long-context sitting (F0's 8,000 tpm wall disqualifies it there).
+    - id: F4_cerebras_free
+      provider: cerebras
+      base_url: https://api.cerebras.ai/v1
+      api_key_env: CEREBRAS_API_KEY
+      child_wire: openai
+      secret_present: true
+      cost_usd_per_m: 0.0
+      superiority: PROVEN          #: D-3434, MEASURED 2026-11-17 in ONE sitting on substep_plan: the rung scored
+                                   #: 12/12 at a 0.58 s median against the local seat's 9/12 at 8.385 s - a 3-item
+                                   #: score edge (2.5x the 8.3 %/item resolution at n=12) and a 14.5x speed edge.
+                                   #: BOTH limbs were taken in the same session window on the same day, which is the
+                                   #: only comparability BUG-1564 permits: the seat is reproducible WITHIN a day
+                                   #: (0/12 flips across two sittings five minutes apart) and moves ACROSS one (2/12).
+      superiority_cells:
+        - model: qwen-3.8-27b
+          fixture: substep_plan
+          baseline_model: gpt-oss-20b-MXFP4-Q8
+          day: '2026-11-17'
+          session: '2026-11-17T13:39:02Z'
+          baseline_session: '2026-11-17T13:37:35Z'
+      #: ── ONE CELL IS PROVEN, NOT A TIER: the licence maps a fixture to a TASK CLASS, so this rung may carry
+      #: planning_decomposition work on qwen-3.8-27b and NOTHING ELSE until a second cell exists. A cell does not
+      #: widen to the tier (D-3434, may_only_narrow).
+      #: ── D-3421's EVIDENCE, MEASURED 2026-11-17, and the reason this rung carries a request_extra at all ──
+      #: With NO thinking control, `qwen-3.8-27b` spent ALL 256 completion tokens on reasoning, returned
+      #: `finish_reason: length` and an EMPTY content string - a fully-funded model published as a total failure,
+      #: which is D-3421's defect exactly (the Seed-OSS-36B shape: UNMEASURED, published as mediocre). The
+      #: `chat_template_kwargs.enable_thinking` lever is REJECTED by this provider (HTTP 400), so `reasoning_effort`
+      #: is the ONE lever that works, and it is DECLARED HERE rather than hardcoded in the door (C12). MEASURED
+      #: under it: qwen answers in 0.35 s with 60 reasoning tokens; gpt-oss-120b in 0.41 s with 13. Both correct.
+      request_extra:
+        reasoning_effort: low
+      #: ── D-3537: THE HEADER REPORTS THE **UNCACHED** LIMB, measured two-sided rather than assumed ──────────
+      #: qwen-3.8-27b's header reads 150,000 tokens/min while the dashboard's TOTAL row reads 750,000; its header
+      #: day reads 216,000,000 against 1,080,000,000. gpt-oss-120b's header day reads 1,000,000 against 3,000,000.
+      #: In BOTH cases the header equals the dashboard's UNCACHED row - so the binding limb is uncached, which is
+      #: also the honest one (every fixture prompt is new material, so no cache hit is ever counted). One token,
+      #: one limb, never an average of two.
+      quota:
+        scope: 'per-model, per-ORGANISATION, MEASURED_IN_RESPONSE_HEADERS'
+        limb: UNCACHED_ONLY
+        rpm: 450
+        rph: 27000
+        rpd: 648000
+        tpm: 150000
+        tph: 9000000
+        tpd: 216000000
+        tpm_source: MEASURED_IN_RESPONSE_HEADERS
+        read_on: '2026-11-17'
+        per_model:
+          qwen-3.8-27b: {rpm: 450, rph: 27000, rpd: 648000, tpm: 150000, tph: 9000000, tpd: 216000000}
+          gpt-oss-120b: {rpm: 5, rph: 150, rpd: 2400, tpm: 30000, tph: 1000000, tpd: 1000000}
+        narrowest_model: gpt-oss-120b   #: the SCHEDULER must pace on THIS one: a tier paced on its widest model
+                                        #: would spend five requests where this id allows one (BUG-1554's shape)
+      models: [qwen-3.8-27b, gpt-oss-120b]
+      capability:
+        context_window_tokens: {qwen-3.8-27b: 131072, gpt-oss-120b: 131000}
+        max_completion_tokens: {qwen-3.8-27b: 40960, gpt-oss-120b: 40000}
+        source: 'MEASURED_IN_RESPONSE_HEADERS_NOT_A_DASHBOARD_CLAIM - the /v1/models list names the ids and the
+          Limits page names the windows; the windows are DECLARED by the provider, the rates above are MEASURED'
+      hosts_a_session: false       #: C3: a free tier may carry only INVENTED fixture material
+      hosts_a_delegate: true       #: and a delegate brief from inside the tree is refused by check_free_tier_delegate
+      rung_purpose: [fast_substep, summarisation_with_source, classification_rerank, long_context_sitting]
+      breakers:
+        - "a THINKING model with no reasoning control returns EMPTY content and finish_reason=length - the reading must be refused as UNMEASURED, never scored as a wrong answer (D-3421, MEASURED here 2026-11-17)"
+        - "gpt-oss-120b's 5 rpm / 30,000 tpm is the tier's real ceiling: pace on the NARROWEST model, not on qwen's 450, or a mixed sitting spends buckets it does not have"
+      note: >-
+        The 131K context is the half of this rung that matters strategically: the three permitted seat fixtures top
+        out at a 902-token prompt, so NO free rung's long-context property can be tested today. This one can carry
+        that fixture once it is written, which is the precondition for licensing F1 (1M) or F2 (200K) on the
+        property they actually win on - and it can do it for $0.
   # ── THE RECORDED NEGATIVES (D-3038: what was rejected, WITH its reason, so it cannot be re-proposed) ──
   excluded_measured:
     moonshot / kimi_code / custom_moonshot_kimi:

@@ -129,7 +129,10 @@ def _selftest() -> int:
         fake_groq = "gsk_" + "aB3d" * 15
         fake_brev = "bak-" + "Z9y2" * 9
         backup_id = "bak-20261117T094512"          #: 19 chars - the shape this repo really carries
-        pem = "-----BEGIN OPENSSH PRIVATE KEY-----"
+        #: BUG-1565's own second reading caught this line: the PEM was the ONE literal in the file that its own
+        #: pattern matches, so the rail reported itself - the exact contradiction of the sentence above it. The
+        #: three dashes are therefore split too, and the pattern that finds it is unchanged.
+        pem = "-----" + "BEGIN OPENSSH PRIVATE KEY" + "-----"
         cases = {
             "a provider-shaped key IS reported": (fake_nvapi + "\n", True),
             "a GROQ-shaped key IS reported": (fake_groq + "\n", True),

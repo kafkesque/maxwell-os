@@ -8,7 +8,7 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1634 decisions (census stamp b3b1f4bddeda3be5, 2026-11-16) · 1408 bugs (366 open / 1040 closed / 2 held; highest OPEN = BUG-1564) · 130 open tasks (MUST 42 / SHOULD 82 / WORTH 6; OWNER-moved 1, pipeline-moved 129; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1634 decisions (census stamp b3b1f4bddeda3be5, 2026-11-16) · 1410 bugs (366 open / 1042 closed / 2 held; highest OPEN = BUG-1564) · 130 open tasks (MUST 42 / SHOULD 82 / WORTH 6; OWNER-moved 1, pipeline-moved 129; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1634 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 896 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1634, D-2987/BUG-765)
 >
@@ -49614,4 +49614,81 @@ hours are the receipt.
 been run earlier in the session - the first run's six faults were read as "an unrelated red" and set aside while a
 different act was finished. Six faults is not a nuisance, it is a fleet: **a verdict with more than two independent
 faults is a signal that they share a cause, and the cause is usually below the level the faults are stated at.**
+
+## BUG-1567 (HIGH, FIXED 2026-11-17) — THE SITTING DOOR SENT NO THINKING CONTROL, SO THE FIRST REASONING-CLASS RUNG WOULD HAVE BEEN PUBLISHED AS A TOTAL FAILURE WITH ITS WHOLE BUDGET SPENT THINKING
+
+**What was measured (2026-11-17, before a single cell was written).** Cerebras answers `qwen-3.8-27b` with no
+thinking control and a 256-token budget as: **256 completion tokens, ALL of them reasoning, `finish_reason: length`,
+`content: ""`**. Not a wrong answer - no answer. The door's `request_body` carried only `model`, `temperature`,
+`max_tokens` and `messages`, so that is exactly what the first sitting on this rung would have produced, and the
+scanner would have graded twelve empty strings as twelve FAILs: a fully-funded frontier-class model published as
+hopeless, which is D-3421's defect (the Seed-OSS-36B shape) reaching the newest rung.
+
+**Why the obvious remedies were refused.** `chat_template_kwargs.enable_thinking: false` - the lever Harmony models
+accept, and the one `tools/model_output_contract.py` enforces as a PREFIX-ONLY refusal - is REJECTED here with HTTP
+400. A larger budget is not a control either: it buys the model more room to reason and still returns nothing when
+the budget ends mid-thought, so the reading stays unmeasured and only looks more expensive. `reasoning_effort: low`
+is the ONE lever this provider honours, and it is measured two-sided: qwen then answers in **0.35 s with 60
+reasoning tokens**; `gpt-oss-120b` in **0.41 s with 13** (it answers even uncontrolled, at 86 of 105 tokens).
+
+**The remedy, and the design choice inside it.** The lever is declared by the RUNG (`request_extra` in
+`config/escalation_policy.yaml#free_cloud_ladder.tiers[F4_cerebras_free]`), never in the door (C12): a second rung
+that needs a different lever adds a line to a config file rather than a branch to an instrument, and the instrument
+stays ignorant of which providers think. The door gained one optional argument threaded from `cloud_call` into
+`request_body`, and **two controls**: the declared `request_extra` reaches the payload, and **an ABSENT
+`request_extra` leaves the payload byte-identical to the pre-Cerebras shape** - which is the control that protects
+F0's four measured cells, because a door that quietly changed its payload would move every number ever measured
+through it. Door controls: 51 -> 53.
+
+**The rung, declared from headers rather than from the dashboard (D-3537's second instance).** MEASURED 2026-11-17,
+`GET /v1/models` plus one completion per id:
+- `qwen-3.8-27b`: 450 rpm / 27,000 rph / 648,000 rpd; 150,000 tpm / 9,000,000 tph / 216,000,000 tpd; 131,072 ctx.
+- `gpt-oss-120b`: 5 rpm / 150 rph / 2,400 rpd; 30,000 tpm / 1,000,000 tph / 1,000,000 tpd; 131,000 ctx.
+- **The header reports the UNCACHED limb, and that is measured two-sided**: qwen's header reads 150,000/min while
+  the dashboard's TOTAL row reads 750,000; gpt-oss-120b's header day reads 1,000,000 against the dashboard's
+  3,000,000. In both cases the header equals the dashboard's *Uncached tokens* row. One token, one limb, never an
+  average - and uncached is also the honest limb here, because every fixture prompt is new material.
+- The tier declares `narrowest_model: gpt-oss-120b` for the scheduler: pacing a mixed sitting on qwen's 450 rpm
+  would spend five buckets where that id allows one (BUG-1554's shape, one tier down).
+
+**The cell (D-3434), taken the same day in one sitting, on `substep_plan`, ifp 6a9160c623b16838, n=12 both limbs:**
+
+| limb | score | median | session |
+|---|---|---|---|
+| `qwen-3.8-27b` (F4) | **1.000 (12/12)** | **0.58 s** | `2026-11-17T13:39:02Z` |
+| `gpt-oss-20b-MXFP4-Q8` (local seat) | 0.750 (9/12) | 8.385 s | `2026-11-17T13:37:35Z` |
+
+A 3-item score edge (2.5x the 8.3 %/item resolution at n=12) and a **14.5x speed edge**, both limbs inside one
+session window on one day - the only comparability BUG-1564 permits. F4 is therefore **PROVEN for
+`planning_decomposition` and for nothing else**: a cell licenses a fixture's task class, never a tier.
+
+**NOT CLAIMED:** that Cerebras carries the repository's work. C3 is unchanged - a free tier may carry only INVENTED
+fixture material, so this rung is a MEASUREMENT INSTRUMENT and a delegate for invented briefs, never a home for the
+pipeline's own text. And one cell on one fixture is one cell: `summarisation_fidelity` (fabrication control) and
+`evidence_decision` (rule application) are unmeasured on this rung, which is why the licence sentence reads
+`licensed for planning_decomposition` rather than "F4 is good".
+
+## BUG-1568 (LOW, FIXED 2026-11-17) — THE CREDENTIAL RAIL'S OWN SECOND READING CAUGHT ITS OWN SELFTEST LITERAL, WHILE THE FILE CLAIMED EVERY LOOK-ALIKE WAS ASSEMBLED AT RUNTIME
+
+**What was measured.** The first live run after the tree changed reported:
+`❌ scripts/check_no_secrets.py:132  private-key-block  ----…(35)`. The file carries the sentence *"The look-alike
+strings are ASSEMBLED at runtime rather than written literally, so this file does not itself contain a
+credential-shaped string — a rail that trips itself is a rail nobody can run"*, and one line contradicted it:
+`pem = "-----BEGIN OPENSSH PRIVATE KEY-----"`. The pattern was right, the claim was wrong, and the rail was the only
+reader that could see the difference.
+
+**Why it is filed rather than quietly patched.** The sentence is the DECLARATION, and a declaration that is true for
+six of seven controls reads exactly like one that is true for all seven - which is this session's recurring class
+(D-3212, an inert declaration reads as done). A file that states its own discipline and breaks it in one line is the
+cheapest possible instance of the thing the rail exists to find, and it was found by the rail, on its second run,
+with no help.
+
+**The remedy.** The three dashes are split as well (`"-----" + "BEGIN OPENSSH PRIVATE KEY" + "-----"`), so no
+contiguous literal exists while the DETECTOR is unchanged: the fix is in the fixture, never in the pattern - silencing
+a detector to make its own selftest pass is the allowlist loophole one level down. Verified: 7/7 controls, and the
+live reading is now 3019 tracked files / 32 skipped / zero findings.
+
+**Constructive observation.** A rail's first TRUE reading is the one taken after the tree has changed under it, not
+the one taken when it was written: `3018` files at authoring time, `3019` ten minutes later, and the extra file was
+this act's own. The reading that matters is always the second one.
 

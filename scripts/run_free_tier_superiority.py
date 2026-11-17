@@ -272,7 +272,8 @@ def credential(name: str, shell: dict[str, str] | None = None) -> tuple[str, str
     return value, source
 
 
-def request_body(model: str, system: str, user: str, max_tokens: int) -> dict[str, Any]:
+def request_body(model: str, system: str, user: str, max_tokens: int,
+                 request_extra: dict[str, Any] | None = None) -> dict[str, Any]:
     """The exact payload one free-tier request carries. PURE, so the shape is checkable offline.
 
     Args:
@@ -284,12 +285,20 @@ def request_body(model: str, system: str, user: str, max_tokens: int) -> dict[st
     Returns:
         The JSON body.
     """
-    return {"model": model, "temperature": TEMPERATURE, "max_tokens": int(max_tokens),
-            "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}]}
+    body: dict[str, Any] = {"model": model, "temperature": TEMPERATURE, "max_tokens": int(max_tokens),
+                            "messages": [{"role": "system", "content": system},
+                                         {"role": "user", "content": user}]}
+    # BUG-1567: a rung that reasons by default must be TOLD how much to reason, and the lever belongs to the RUNG's
+    # declaration, not to this file (C12). MEASURED 2026-11-17: without this, qwen-3.8-27b spent its whole budget
+    # reasoning and returned EMPTY content - D-3421's defect. An absent key changes NOTHING about the payload, which
+    # is the property the control asserts.
+    if request_extra:
+        body.update(dict(request_extra))
+    return body
 
 
 def cloud_call(*, base_url: str, key: str, model: str, system: str, user: str, max_tokens: int,
-               timeout_s: int, user_agent: str) -> dict[str, Any]:
+               timeout_s: int, user_agent: str, request_extra: dict[str, Any] | None = None) -> dict[str, Any]:
     """POST one chat completion to a free rung and return the FULL reading, transport fault included.
 
     `headers_for` and `classify` are imported from `cloud_route_health` (C21): the header set is what BUG-1175
@@ -310,7 +319,7 @@ def cloud_call(*, base_url: str, key: str, model: str, system: str, user: str, m
     Returns:
         A reading: `http`, `class`, `text`, `finish_reason`, token counts, `secs`, `detail`.
     """
-    body = request_body(model, system, user, max_tokens)
+    body = request_body(model, system, user, max_tokens, request_extra)
     request = urllib.request.Request(base_url.rstrip("/") + "/chat/completions",
                                      data=json.dumps(body).encode(),
                                      headers=headers_for(key, user_agent), method="POST")
@@ -410,7 +419,7 @@ def assert_row_shape(row: dict[str, Any]) -> None:
 
 def sit_cell(items: list[dict], model: str, call: Callable[..., dict[str, Any]], *, suite: str,
              min_interval_s: float, timeout_s: int, extra: dict[str, Any] | None = None,
-             token_window: "TokenWindow | None" = None) -> list[dict[str, Any]]:
+             token_window: TokenWindow | None = None) -> list[dict[str, Any]]:
     """Sit every item of one fixture with one model, pacing the requests, and return one row per item.
 
     A row is written for every item the instrument ACTUALLY measured. An item the rung could not answer is
@@ -960,6 +969,13 @@ def selftest() -> int:
     body = request_body("m", "s", "u", 7)
     expect("the payload samples at 0.0 (R7)", body["temperature"], 0.0)
     expect("the payload carries the ITEM's budget, never a door default", body["max_tokens"], 7)
+    # BUG-1567: the thinking control belongs to the RUNG, and ABSENT must mean absent.
+    expect("a rung's declared request_extra reaches the payload",
+           request_body("m", "s", "u", 7, {"reasoning_effort": "low"}).get("reasoning_effort"), "low")
+    expect("NO request_extra leaves the payload byte-identical to the pre-Cerebras shape (every other rung's "
+           "evidence stays exactly as measured)", request_body("m", "s", "u", 7),
+           {"model": "m", "temperature": 0.0, "max_tokens": 7,
+            "messages": [{"role": "system", "content": "s"}, {"role": "user", "content": "u"}]})
 
     item = {"id": "i-0", "system": "s", "user": "u", "max_tokens": 16,
             "grader": lambda pred: (pred == "GOOD", "exact")}
@@ -1137,6 +1153,7 @@ def main(argv: list[str] | None = None) -> int:
     print("\n=== FREE rung " + str(tier.get("id")) + " (" + planned["model"] + ") on " + planned["fixture"])
     rows.extend(sit_cell(planned["items"], planned["model"],
                          lambda **kw: cloud_call(base_url=base_url, key=key, user_agent=planned["user_agent"],
+                                                 request_extra=dict(tier.get("request_extra") or {}) or None,
                                                  **kw),
                          suite=planned["fixture"], min_interval_s=planned["pacing_s"],
                          timeout_s=planned["timeout_s"],

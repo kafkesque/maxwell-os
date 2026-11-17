@@ -1,0 +1,95 @@
+# config/column_resolver_rail.yaml - THE ONE HOME of what the column-resolver rail knows (T-408/D-3497).
+#
+# WHY THIS FILE EXISTS. `scripts/lib/columns.py` was built because a reader of a human-labelled annotator sheet asked
+# for `row.get("YOUR_VERDICT")` on a column actually named `YOUR_VERDICT (which principles are really in the text?)`.
+# `dict.get` cannot fail, so a missing column and a blank cell share one representation, and the invented emptiness
+# went on to become a decision, a bug entry and a report to the owner about a sheet a human had fully answered
+# (BUG-1480). The resolver closed that hole for the TWO readers that existed on 2026-11-15 - and nothing stops the
+# next reader, which is why T-408 exists: an unenforced rule is a comment, and this repo has already paid for that
+# lesson three times.
+#
+# MEASURED 2026-11-17, before this rail was written, by a read-only survey of the three roots: 42 CSV readers exist,
+# and only TWO resolve their columns through the resolver. Five files MENTION the annotator directory at all, and of
+# those: one DEFINES the resolver, two BUILD or EXPORT the sheet (neither opens a reader), one RESOLVES correctly, and
+# one READS it with raw keys - the live BUG-1480 shape, sitting in the tree today as declared DEBT rather than as a
+# fault, because a rail born red is the one a reader learns to ignore.
+#
+# THE SCOPING SIGNAL IS THE DIRECTORY, NOT THE CALL SHAPE. The survey measured NINE annotator sheets opened through SIX
+# different expressions (`open()`, `path.open()`, `read_bytes()` + StringIO, `read_text().splitlines()`, nested
+# `io.StringIO`, `artifact_encoding.open_artifact()`) and, in most files, through a local helper with the path coming
+# from CONFIG. A rail that tried to recognise the call shape would be guessing; the one unambiguous anchor is the
+# literal `annotator_csv` directory in the source. So scope is the DECLARED marker, and a file that reaches a sheet
+# without naming the directory is outside this rail's reach - stated here rather than implied, because a rail's
+# blind spot that nobody wrote down is the one that gets trusted.
+schema_version: '1'
+authority: [T-408, D-3497, BUG-1480]
+
+scope:
+  #: The roots the rail reads. Declared, never passed: a rail whose population is a command-line flag has no population.
+  roots: [governance/evidence, scripts, pipeline]
+  #: The ONE unambiguous marker that a file touches the annotator directory at all.
+  marker: annotator_csv
+
+resolver:
+  #: THE resolver, by path - limb 1 runs its own selftest, and `defines_the_resolver` is checked by EQUALITY with this
+  #: path rather than promised in prose.
+  path: scripts/lib/columns.py
+  #: A CALL of one of the resolver's two RESOLVING functions, and nothing weaker - this is T-408's own gate text
+  #: ("a columns.resolve/require call") read literally. THREE weaker markers were tried and all three were false
+  #: greens, each measured rather than imagined:
+  #:   * the bare MODULE IMPORT (`from lib import columns`): a file that imports the resolver and then indexes raw
+  #:     keys PASSED - the defect wearing the fix's clothes (control 3);
+  #:   * the dotted NAME IMPORT (`from lib.columns import resolve`): the marker matches the IMPORT LINE, never a use,
+  #:     so a file that imports `resolve` and never calls it PASSES. MEASURED 2026-11-17: no file in this tree uses
+  #:     that form at all, so the marker had no consumer AND no proof - a dead declaration that could only ever pay a
+  #:     row falsely;
+  #:   * `columns.cell` alone: `cell(row, "HUMAN_VERDICT")` is the EXACT BUG-1480 shape executed through the resolver -
+  #:     a literal where the header may have drifted, and a blank answer where the column may be gone (control 13).
+  #: A DIRECT-IMPORT CALL (`from lib.columns import resolve` then `resolve(...)`) is therefore NOT recognised and would
+  #: FAULT. That asymmetry is deliberate and it is the fail-closed direction: a false fault names a file and costs one
+  #: line to answer, while a false green publishes a false fact about a human's work, which is what BUG-1480 cost.
+  resolve_markers:
+    - 'columns.resolve('
+    - 'columns.require('
+  #: The signal that a file OPENS a sheet's rows - and therefore that a "writes_or_exports" claim about it is false.
+  #: This is what makes that exemption CHECKED rather than promised: the day a builder starts reading, its exemption
+  #: dies and it faults by itself.
+  reader_markers:
+    - DictReader
+    - csv.reader
+
+#: A CLOSED vocabulary of the reasons a file inside the scope may be excused, exactly three lines of logic, and a
+#: fourth would have to be vaguer than all three (the same discipline config/decidability.yaml applies to task rows).
+#: `defines_the_resolver` and `writes_or_exports_the_directory` are MECHANICALLY VERIFIED in check_column_resolver.py;
+#: the third is the debt route and is COUNTED rather than excused.
+reasons: [defines_the_resolver, writes_or_exports_the_directory]
+
+declared:
+  - path: scripts/lib/columns.py
+    reason: defines_the_resolver
+    why: >-
+      the resolver itself. Verified by EQUALITY with resolver.path, not by trust: a declaration naming any other path
+      with this reason is a fault, because the reason has exactly one true subject.
+  - path: governance/evidence/build_bundle_review_20261114.py
+    reason: writes_or_exports_the_directory
+    why: >-
+      BUILDS the sheet - it imports the exporter and writes `annotator_csv/BUNDLE_REVIEW.csv`. It opens no reader, so
+      it cannot misread a column; the exemption is verified by the ABSENCE of reader_markers and dies the day one appears.
+  - path: governance/evidence/export_annotator_csv_20261114.py
+    reason: writes_or_exports_the_directory
+    why: >-
+      the exporter - it WRITES the annotator directory from reply text. Same verified absence of a reader.
+
+debt:
+  #: DECLARED DEBT, COUNTED AND CAPPED (the check_silent_repair / known_red shape). The rail is green on land because
+  #: these are declared, not because they are absent - and a new entry costs a config edit a human reads in the diff.
+  #: `max` may fall without ceremony and may not be exceeded: adding a fourth entry means raising the cap, which is the
+  #: one line a reviewer will see. Slack (items < max) is PRINTED so it gets shrunk rather than forgotten.
+  max: 1
+  items:
+    - path: governance/evidence/l1_calibrate_20261115.py
+      why: >-
+        MEASURED 2026-11-17: it reads `annotator_csv/BUNDLE_REVIEW.csv` through csv.DictReader and reaches cells with
+        `r.get("cluster_id")` - the exact BUG-1480 shape, where a drifted header and a blank cell are the same value.
+        It is DEBT, not a fault, because it predates the rail and converting it is a change to a calibration script
+        whose numbers are cited elsewhere; the remedy is its own act with its own before/after proof.

@@ -833,6 +833,16 @@ families:
   #: and a rate measured by a ruler is never published as a measurement without its baseline and its
   #: ceiling (T-127/D-3361: an accuracy with no baseline is not a measurement - BoolQ, N19-1300).
   F7:
+    #: T-408/D-3497/BUG-1480 (2026-11-17): THE COLUMN-RESOLVER RAIL belongs to F7 because its subject is a HUMAN
+    #: ANNOTATOR SHEET - the ruler itself, in its blind-sheet / answer-sheet / adjudication-workbook form, beside
+    #: depth_pass_agreement.py and verify_anchor_manifest.py which read the same surfaces. Its sentence is F7's
+    #: sentence one layer down: a reader that cannot RESOLVE the ruler's columns publishes an EMPTY ruler, and an
+    #: empty ruler is a rate measured against nothing. MEASURED in BUG-1480: a fully-answered owner column read as
+    #: blank on all 11 rows, and that blankness became a decision, a bug entry and a report to the owner.
+    #: NOT F12, which is the tempting neighbour: F12's subject is the BYTES of a file (an undeclared codec, a silent
+    #: repair of bytes), while this rail's subject is the CELLS of a sheet - `dict.get`'s silent repair happens above
+    #: the byte layer, where F12's rails cannot see it.
+    - scripts/check_column_resolver.py
     - pipeline/retrieval_benchmark.py
     - scripts/check_label_provenance.py
     - scripts/check_measurement_baselines.py

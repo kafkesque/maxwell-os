@@ -41871,3 +41871,45 @@ decisions:
   bugs:
   - BUG-1583
   does_not_supersede: []
+- id: D-3550
+  date: '2026-11-17'
+  state: ACTIVE
+  category: 'A MENTION IS NOT THE THING - FIVE FALSE GREENS IN ONE NEW RAIL, EACH FOUND BY RUNNING IT: A CITATION OF ITSELF, A BARE IMPORT, A NAME IMPORT, A WRAPPER CALL, AND AN ASSUMED YAML SHAPE'
+  title: A marker that evidences a resolution names a CALL (columns.resolve( / columns.require() and nothing weaker; a registry reader is shape-indifferent. Five weaker forms were each MEASURED as false
+    greens before the rail landed.
+  decision: 'MEASURED 2026-11-17, building T-408''s instrument - the first owed instrument built end to end in this repo. FIVE false greens in one rail, every one found by RUNNING the rail rather than reading
+    it, and none of them a coding slip. (1) THE RAIL POLICED ITSELF WITH ITS OWN PROSE. Its population is "every .py that NAMES the annotator directory", and its own search marker IS that directory''s name
+    in quotes, so on the first live run this file appeared among the six in-scope files and PASSED the resolve check by QUOTING `columns.resolve` in its own docstring - a false green inside the rail built
+    to catch false greens. `in_scope()` now excludes the rail itself by construction and the exclusion is control 12, not a comment. (2) AN IMPORT IS NOT A RESOLUTION: `resolve_markers` held the bare module
+    import, so a file that imported the resolver and then indexed `r.get("HUMAN_VERDICT")` passed - the defect wearing the fix''s clothes (control 3). (3) A NAME IMPORT IS NOT A USE: the dotted form `from
+    lib.columns import` matched the IMPORT LINE and never a call, so a file that imported `resolve` and never called it passed; MEASURED the same day, no file in the tree uses that form, so the marker had
+    no consumer AND no proof - a dead declaration inside a config, which can only ever pay a row falsely (C19''s shape, in a place C19 does not usually look). (4) A WRAPPER CALL IS NOT A RESOLUTION: `columns.cell`
+    was a marker, so `columns.cell(r, "YOUR_VERDICT")` - a LITERAL where the header may have drifted - would have passed: the EXACT BUG-1480 shape executed THROUGH the resolver (control 14). Both live readers
+    call `cell`, which is why it looked natural and why it is the most dangerous of the four. THE RULE. A marker that evidences a resolution must name a CALL of a resolving function - `columns.resolve(`
+    or `columns.require(` - and nothing weaker. THE ASYMMETRY IS DECLARED: a direct-import caller (`from lib.columns import resolve` then `resolve(...)`) is NOT recognised and would FAULT, which is the
+    fail-closed direction, because a false fault names a file and costs one line to answer while a false green publishes a false fact about a human''s work, which is exactly what BUG-1480 cost. (5) AND
+    THE SAME CLASS ON THE OTHER AXIS, which is why this is one decision and not two: the limb that asks the registry about itself accepted only sections shaped as a LIST, while `config/rail_registry.yaml`
+    declares its families as a MAPPING of lists - so a correctly registered rail read as "not declared, a rail nothing runs is a comment" WHILE `check_rail_registry.py` read the same file and returned rc=0.
+    Two readers of one declaration disagreed because one assumed a SHAPE. The reader is now `declares()`: a shape-indifferent walk with EXACT scalar equality, so a rail is declared as a list item, a mapping
+    value OR a mapping key, and a path merely MENTIONED in a `why:` sentence is not a declaration. THE GENERAL FORM. A machine that decides whether a declaration is satisfied must accept the THING the declaration
+    names, spelled the way the thing is actually written - a mention is not the thing, an import is not the use, a wrapper is not the resolution, and an assumed shape is a shape that will change. Every
+    one of the five was a green verdict about a document the machine had not actually read. (6) A DECLARED GATE IS A SPECIFICATION AND MUST BE READ LIMB BY LIMB: T-408''s gate names FIVE limbs and three
+    had been built when the instrument "looked finished"; re-reading the gate''s own text produced limb 5 ("argued from a real offender - demonstrated on the pre-refactor text of score_owner_verdicts.py"),
+    which became control 13, and it is the whole difference between a rail argued from a real offender and one argued from an invented one. ONE CONVENTION WORTH KEEPING: the selftest prints the control
+    LABEL BEFORE THE COUNT, so this decision''s mutation marker cannot be invalidated by adding a seventeenth control - D-3541''s drift, made unreachable by word order rather than by discipline. NOT CLAIMED:
+    that these five exhaust the ways a marker list can be wrong; they are the five that this rail''s own live run produced in one sitting, and the shape of the lesson is that each was found by using the
+    rule once, not by reviewing it.'
+  files:
+  - scripts/check_column_resolver.py
+  - config/column_resolver_rail.yaml
+  - config/rail_registry.yaml
+  - config/rail_mutations.yaml
+  - justfile
+  related:
+  - D-3497
+  - D-3541
+  - D-3544
+  - D-2649
+  bugs:
+  - BUG-1480
+  does_not_supersede: []

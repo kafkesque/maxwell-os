@@ -13,9 +13,9 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1645 decisions (census stamp 9e845c450795cb99, 2026-11-17) · 1425 bugs (369 open / 1054 closed / 2 held; highest OPEN = BUG-1582) · 123 open tasks (MUST 39 / SHOULD 80 / WORTH 4; OWNER-moved 1, pipeline-moved 122; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1646 decisions (census stamp ad8e5ab3806198cd, 2026-11-17) · 1425 bugs (369 open / 1054 closed / 2 held; highest OPEN = BUG-1582) · 122 open tasks (MUST 38 / SHOULD 80 / WORTH 4; OWNER-moved 1, pipeline-moved 121; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1645 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 906 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1645, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1646 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 907 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1646, D-2987/BUG-765)
 >
 > Open BUGS by severity (population = the census's 369 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 102 · 🟨 MED 200 · 🟩 LOW 52 · UNLABELLED 0 (BUG-757) of 369 open.
 >
@@ -25,7 +25,7 @@
 > |---|---|---|---|
 > | T-417 | 🔴 MUST | RUN LANE-A AS DECLARED WAVES - 237 repo-text bugs, 15 at a time, each wave closed only by a rail run the condu | python3 scripts/lane_a_wave_report.py - (1) A wave is 15 rows or fewer |
 >
-> **PIPELINE LANE (122) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
+> **PIPELINE LANE (121) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
 >
 > | id | pri | state | task | evidence |
 > |---|---|---|---|---|
@@ -42,7 +42,7 @@
 > | T-376 | 🔴 MUST | 🔴 open | STOP THE BLEED AT THE WRITER - the write_guard must not copy a pre-state whose bytes git already holds, becaus | MEASURED 2026-11-11, by the rotation's own receipts: `governance/evidence/reclaim_audit_20 |
 > | T-380 | 🔴 MUST | 🔴 open | Run the corpus pass over the works admission has already deposited, under its own run id, after proving the S1 |  |
 >
-> _the face is a VIEW: 12 of 122 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 121 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 >
 > **STANDING RULES — in effect, never close (1):**
 >
@@ -15931,3 +15931,51 @@ to make that distinction; now they do.
 **Why it cannot be widened cheaply.** The set comes from the register's own declarations on live rows, it shrinks by
 itself as instruments are written, and both directions are controlled — an undeclared path still fires, even beside a
 declared one.
+## D-3550 — a mention is not the thing
+
+**The one-sentence version.** A machine that decides whether a declaration is satisfied must accept *the thing the
+declaration names*, spelled the way the thing is actually written — a mention is not the thing, an import is not the
+use, a wrapper call is not the resolution, and an assumed shape is a shape that will change.
+
+**How it was found.** By *running* the new rail, four times, on the day it was built. None of the five was a coding
+slip; every one was a green verdict about a document the machine had not actually read.
+
+**1. The rail policed itself with its own prose.** The population is "every `.py` that names the annotator directory",
+and the rail's own search marker *is* that directory's name in quotes — so on the first live run this file appeared
+among the six in-scope files and **passed the resolve check by quoting `columns.resolve` in its own docstring**. A
+false green inside the rail built to catch false greens. `in_scope()` now excludes the rail itself by construction, and
+that exclusion is control 12 rather than a comment.
+
+**2. An import is not a resolution.** `resolve_markers` contained the bare module import, so a file that imported the
+resolver and then indexed `r.get("HUMAN_VERDICT")` passed — the defect wearing the fix's clothes (control 3).
+
+**3. A name import is not a use.** The dotted form matched the *import line*, never a call, so a file that imported
+`resolve` and never called it would pass. Measured the same day: no file in the tree uses that form, so the marker had
+no consumer *and* no proof — a dead declaration inside a config, which can only ever pay a row falsely (C19's shape).
+
+**4. A wrapper call is not a resolution.** `columns.cell` was a marker, so `columns.cell(r, "YOUR_VERDICT")` — a literal
+where the header may have drifted — would have passed: **the exact BUG-1480 shape executed through the resolver**
+(control 14). Both live readers call `cell`, which is why it looked natural, and that is exactly why it was the most
+dangerous of the four.
+
+**The rule.** A marker that evidences a resolution must name a *call* of a resolving function — `columns.resolve(` or
+`columns.require(` — and nothing weaker. **The asymmetry is declared:** a direct-import caller would now *fault*, and
+that is the fail-closed direction. A false fault names a file and costs one line to answer; a false green publishes a
+false fact about a human's work, which is precisely what BUG-1480 cost.
+
+**5. The same class on the other axis, which is why this is one decision and not two.** The limb that asks the registry
+about itself accepted only sections shaped as a *list*; `config/rail_registry.yaml` declares its families as a mapping
+of lists, so a correctly registered rail read as "not declared — a rail nothing runs is a comment" **while
+`check_rail_registry.py` read the same file and returned rc=0.** Two readers of one declaration disagreed because one
+assumed a shape. The reader is now `declares()`: a shape-indifferent walk with exact scalar equality, so a rail is
+declared as a list item, a mapping value or a mapping key — and a path merely mentioned in a `why:` sentence is not a
+declaration.
+
+**6. A declared gate is a specification; read it limb by limb.** T-408's gate names five limbs. Three had been built
+when the instrument "looked finished". Re-reading the gate's own text produced limb 5 ("argued from a real offender —
+demonstrated on the pre-refactor text of `score_owner_verdicts.py`"), which became control 13 and is the difference
+between a rail argued from a real offender and one argued from an invented one.
+
+**One convention worth keeping.** The selftest prints the control *label before* the count, so a mutation's marker
+(`FAIL a reader that RESOLVES through the resolver makes no fault`) cannot be invalidated by adding a seventeenth
+control — D-3541's drift, made unreachable by word order rather than by discipline.

@@ -2281,3 +2281,33 @@ mutations:
       author to stop naming it"). The exemption is deliberately NARROW: only paths the register itself declares as
       owed on a live `instrument_missing` row, so declaring one instrument cannot launder another - which is the
       second control the mutation reds.
+
+  #: APPENDED 2026-11-17 (T-408/D-3497/BUG-1480): the FIRST owed instrument built end to end, and the first rail
+  #: whose declared absence is what paid for it. The load-bearing property is the resolve check itself: an in-scope
+  #: file that NAMES the annotator directory must reference a RESOLVING call (`columns.resolve(`/`columns.require(`),
+  #: or the rail says so. The mutation deletes that check, so EVERY in-scope file becomes a self-declared resolver and
+  #: the control that states the property reds - one control, which is the point: the arm is one sentence and one
+  #: mutant is enough to show it is the sentence doing the work.
+  #: MEASURED 2026-11-17 before it was declared, by hand: baseline `--selftest` rc=0 (16/16); mutated rc=1 with exactly
+  #: `FAIL a reader that RESOLVES through the resolver makes no fault` and 15 other PASSes. The marker is the control
+  #: LABEL with its FAIL prefix, and the LABEL deliberately precedes the count in the print (see selftest) so that
+  #: adding the 17th control cannot silently invalidate this declaration (D-3541's drift, made unreachable).
+  - id: the_resolve_check_is_the_rail
+    subject: scripts/check_column_resolver.py
+    op: replace
+    find: '        if any(marker in text for marker in cfg.resolve_markers):'
+    replace: '        if False:  # MUTATION (T-408): the resolve check is deleted - every in-scope file now resolves itself'
+    runner: scripts/check_column_resolver.py
+    runner_args: [--selftest]
+    expect: red
+    mutated_rc: 1
+    marker: 'FAIL a reader that RESOLVES through the resolver makes no fault'
+    why: >-
+      T-408/BUG-1480 MEASURED 2026-11-17: `dict.get` cannot fail, so a drifted header and a human's blank answer shared
+      one representation and a fully-answered owner sheet read as empty - an invented fact about a person's work that
+      became a decision, a bug entry and a report to the owner (D-3497). The resolver fixed the two readers that
+      existed; this rail is what stops the third. Its population is the files that NAME the annotator directory, its
+      verdict is "does this file reference a RESOLVING call", and the two ways of weakening that verdict are both
+      controls rather than arguments: a bare module import is not a resolution (control 3) and `columns.cell` with a
+      LITERAL column is the BUG-1480 shape executed through the resolver (control 14) - which is why `columns.cell`
+      is not in `resolve_markers` even though both live readers call it.

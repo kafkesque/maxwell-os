@@ -6836,7 +6836,7 @@ tasks:
         ceiling counts it
 - id: T-408
   priority: MUST
-  state: open
+  state: done
   mover: pipeline
   title: MAKE THE COLUMN RESOLVER A RAIL - a human-sheet reader that does not resolve through scripts.lib.columns must go red
   why: 'D-3497: the resolver exists with known-answer controls that reproduce BUG-1480 in both directions, and both live readers now use it, but nothing runs the controls and nothing stops the next reader
@@ -6866,6 +6866,11 @@ tasks:
       date: '2026-11-17'
       because: the 82-row triage verified this instrument name from the row's own words; D-3544 requires the declaration to NAME its instrument, and D-3547 makes the payment honest because the outstanding
         ceiling counts it
+  closed: '2026-11-17'
+  closure_evidence: 'APPLIED 2026-11-17: scripts/check_column_resolver.py (16/16 known-answer controls, LIMB 5 of the gate demonstrated on the PRE-REFACTOR score_owner_verdicts.py that carried r.get(VERDICT_COL)
+    or '''', per D-3497 clause 4); live reading 5 in-scope file(s) - 1 resolves, 3 declared, 1 declared DEBT; registered in config/rail_registry.yaml#families.F7 and invoked from justfile health (both lines)
+    in the same change; mutation the_resolve_check_is_the_rail SEEN to red through its own control, 104/104 declared rules red. The declaration EXPIRED BY ITSELF with no register edit: decidable 41 -> 42,
+    declared 82 -> 81, owed 70 -> 69, MUST owed 23 -> 22, outstanding 70 -> 69.'
 - id: T-409
   priority: MUST
   state: done

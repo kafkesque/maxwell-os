@@ -13,9 +13,9 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1647 decisions (census stamp 68f7a944af59ae9f, 2026-11-17) · 1426 bugs (369 open / 1055 closed / 2 held; highest OPEN = BUG-1582) · 122 open tasks (MUST 38 / SHOULD 80 / WORTH 4; OWNER-moved 1, pipeline-moved 121; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1648 decisions (census stamp 52a84cdaf31e2505, 2026-11-17) · 1427 bugs (369 open / 1056 closed / 2 held; highest OPEN = BUG-1582) · 122 open tasks (MUST 38 / SHOULD 80 / WORTH 4; OWNER-moved 1, pipeline-moved 121; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1647 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 908 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1647, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1648 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 909 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1648, D-2987/BUG-765)
 >
 > Open BUGS by severity (population = the census's 369 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 102 · 🟨 MED 200 · 🟩 LOW 52 · UNLABELLED 0 (BUG-757) of 369 open.
 >
@@ -16025,3 +16025,67 @@ rather than from the verdict, and the true queue is 22.
 **Not claimed.** The anchor's own weakness is untouched: it still lives in gitignored `temp/`, so `rm` still buys a fresh
 anchor — that is T-445 and BUG-1582's hole. This makes the ratchet **charge at the right moment**; it does not make the
 ratchet unlosable.
+## D-3552 — a repair is a signal or a silence, and the register now says which
+
+**The one-sentence version.** A byte repair is `allowed` when the repair is **reported** as a fact or when the bytes are
+not an artifact whose encoding is a declared fact; where the bytes feed a **published number**, the repair is repaired —
+and the decode register, which had two kinds, now records the three that reality has.
+
+**How it was found.** By *taking* a measurement, not by reading code. The ladder reported two pre-existing reds that had
+sat untriaged for a day: `check_encoding_homes` named `pipeline/source_quality.py` for the label `utf-8-sig`, and
+`check_silent_repair` counted eleven undeclared `errors="replace"` sites. Neither was visible by review — both are
+labels that only a scan over a *population* of files produces.
+
+**The first red: a BOM-stripping codec under a certification gate.** `pipeline/source_quality.py` read the source-quality
+census with `encoding="utf-8-sig"`, whose only effect over `utf-8` is to **strip a BOM it finds**. That is a silent repair
+of the exact bytes from which a gate's numbers are derived — the BUG-1480 class one layer *below* the number. Measured
+before the change: the census begins `b'{"rel_'` (no BOM), no writer in this repo emits one, and the label appeared
+nowhere else under the scan roots. So the tolerance **could never fire on a real census**; it existed to hide a writer
+change rather than to read one. It now decodes strictly and fails loud **with its subject named**, because D-2644's own
+complaint is that a bare `UnicodeDecodeError` names no artifact and reads as a bug in the reader. Proved
+behaviour-neutral: the class and severity maps are byte-identical row for row over **1,531 rows**, and `--selftest` passes.
+
+**The second red: the repair that could move a published count.** Eleven sites decoded with `errors="replace"` and none
+was declared. Ten are harmless in the sense this act defines; **one was not**. `tools/eval_bench_gate.py` read the
+benchmark checkpoint through `replace` and derived `off_instrument_total` from it — the number printed as
+`off-instrument rows=N` and consumed by `scripts/drift_gate.py`. A repaired byte can break a row's `model`/`suite` keys,
+so a corrupt checkpoint could move a **published** count with nothing anywhere saying so. It now reads strictly through
+`_checkpoint_lines()`, and the failure names the artifact and the remedy. Two **pre-existing** `UP031` ruff errors in the
+same file were fixed in the same change — they would have failed R5's deterministic lint layer, which fails closed, and
+blocked the verdict the change needs.
+
+**The rule, stated so it can be applied to the next site without re-deriving it.** A repair is `allowed` when **(a)** the
+repair is *returned* as a measured signal, or **(b)** the bytes are the repo's own tracked text or a runtime stream —
+not an artifact whose encoding is a declared fact. Where the bytes feed a **published number**, the repair is
+**repaired**, and the failure names the artifact.
+
+**The ontological half, which is why this is a decision and not a chore.** The register declared **two** kinds — `allowed`
+(the repair is correct: a runtime log or a foreign stream) and debt (this still owes a repoint to the decode home). The
+eleven sites are evidence that reality has **three**:
+
+- **KIND 3a — the repair is returned as a fact.** `scripts/source_quality_census.py:_read_strict` returns
+  `(text, encoding_error)` and the error becomes a *column on the census row*. It was never silent. Declaring it debt
+  would have **deleted a signal that already exists** — the BUG-1480 discipline ("a fact about the input is recorded,
+  not smoothed away") applied to the register itself.
+- **KIND 3b — the bytes are the repo's own text or a runtime stream.** Five S2 runtime logs, and four scanners over
+  tracked text or over the file under review, where the stated invariant is that an unreadable subject **stays a
+  subject** (BUG-1505/BUG-1509). "Is this file UTF-8" is F12's question answered by F12's rails; a scanner that crashed
+  on such a file would answer it by *removing the subject* — the very silence those bugs name.
+
+All ten are declared with the **kind written into each `why`**. The debt ceiling is untouched (12 of 13); the rail moves
+from `rc=1` to `rc=2`, which is the ladder's declared-debt exit and therefore accepted.
+
+**Why the vocabulary was not extended in code.** A third `kind` field would be a schema change across the rail, its
+controls and its mutation, to express what a `why` already expresses truthfully. The classification a reader needs is
+*"which of the three is this, and why"* — and that sentence **is** the entry. Extending the schema stays open as a
+follow-up the day a machine — not a reader — needs to branch on the distinction. Not over-engineering a taxonomy for a
+consumer that does not exist is the same discipline as not building an instrument for a row that has no debt.
+
+**Not claimed.** That the register is complete. `tools/model_eval_suite.py` carries the **identical checkpoint read** as
+the site repaired here — same call, same file, different **use** (it identifies rows; this counts them) — and it stays
+`allowed`. That asymmetry is written down rather than smoothed over, and unifying the two is a named follow-up. Also not
+claimed: that a strict decode is always right. It is right **where the bytes are an artifact**; where they are a stream,
+strictness would convert a readable log into a crash, which is why KIND 3b exists at all.
+
+**And it did not touch the day's real debt.** The slack rule from D-3551 makes every future debt payment couple to a
+config edit in the *same* act. That tax is intentional and was just paid once; this act neither widens nor relieves it.

@@ -159,8 +159,35 @@ def build_folder(rec: dict[str, Any]) -> Callable[[str], str]:
     return fold
 
 
+def _census_text(path: Path) -> str:
+    """The census bytes as TEXT, strictly - a BOM is a change in the WRITER, never something a reader repairs.
+
+    D-2646 keeps every byte-level decode decision in ONE home (`scripts/lib/artifact_encoding.py`) and this reader
+    carried a SECOND one: `encoding="utf-8-sig"`. Its only effect over `utf-8` is to STRIP a BOM when one is present,
+    which is a SILENT REPAIR of bytes that a GATING measurement is then derived from - the BUG-1480 class (a number
+    that is internally consistent and externally misleading), one layer below the number.
+
+    MEASURED 2026-11-17 before the change: `governance/evidence/source_quality_census.jsonl` begins `b'{"rel_'` (no
+    BOM), no writer in this repo emits one, and the only occurrence of the label anywhere under the scan roots was
+    this line - so the tolerance could never fire on a real census. It existed to HIDE a writer change rather than to
+    read one, and `check_encoding_homes` was RED with exactly that finding ("names utf-8-sig with no allow entry").
+
+    The decode stays FAIL-CLOSED and NAMES ITS SUBJECT (C16/D-2644's own complaint: a bare UnicodeDecodeError reads
+    as a bug in the reader and names no artifact). Verified byte-identical for the live census: the class and severity
+    maps are unchanged row for row.
+    """
+    try:
+        return path.read_text(encoding="utf-8")
+    except UnicodeDecodeError as exc:
+        raise SystemExit(
+            f"FAIL: {path} is not UTF-8 ({exc.reason} at byte {exc.start}) - the census is MACHINE-GENERATED, so a BOM "
+            "or a foreign codec means something other than the writer wrote it; regenerate with "
+            "`python3 scripts/source_quality_census.py --write` rather than teaching the reader to repair the bytes"
+        ) from exc
+
+
 def _load_census_axis(cfg: dict[str, Any], fold: Callable[[str], str], axis: str) -> dict[str, str]:
-    """Load {folded_book_key: <axis>} from the census report (BOM-tolerant, one JSON object per line).
+    """Load {folded_book_key: <axis>} from the census report (strict UTF-8, one JSON object per line).
 
     TWO AXES, TWO ACCESSORS (T-397). `class` says which rule fired; `severity` says how much damage
     the firing represents. They are NOT interchangeable, so they are not one function with a default:
@@ -182,26 +209,25 @@ def _load_census_axis(cfg: dict[str, Any], fold: Callable[[str], str], axis: str
     out: dict[str, str] = {}
     rank = cfg["gate"]["severity_rank"]
     unknown: set[str] = set()
-    with open(path, encoding="utf-8-sig") as f:
-        for line in f:
-            line = line.strip()
-            if not line:
-                continue
-            rec = json.loads(line)
-            key = fold(os.path.basename(rec["rel_path"]))
-            if axis == "class":
-                out[key] = rec["class"]
-                continue
-            # BUG-1483: severity is the axis that says HOW MUCH damage. `or rec["class"]` keeps
-            # an older census (no severity column) readable AND still gating on its class, rather
-            # than silently defaulting every book to a permissive value.
-            sev = rec.get("severity") or rec["class"]
-            if sev not in rank:
-                unknown.add(sev)
-            prev = out.get(key)
-            # Collision -> the HIGHER rank wins (conservative + independent of file order).
-            if prev is None or rank.get(sev, -1) > rank.get(prev, -1):
-                out[key] = sev
+    for line in _census_text(path).splitlines():
+        line = line.strip()
+        if not line:
+            continue
+        rec = json.loads(line)
+        key = fold(os.path.basename(rec["rel_path"]))
+        if axis == "class":
+            out[key] = rec["class"]
+            continue
+        # BUG-1483: severity is the axis that says HOW MUCH damage. `or rec["class"]` keeps
+        # an older census (no severity column) readable AND still gating on its class, rather
+        # than silently defaulting every book to a permissive value.
+        sev = rec.get("severity") or rec["class"]
+        if sev not in rank:
+            unknown.add(sev)
+        prev = out.get(key)
+        # Collision -> the HIGHER rank wins (conservative + independent of file order).
+        if prev is None or rank.get(sev, -1) > rank.get(prev, -1):
+            out[key] = sev
     if unknown:
         raise SystemExit(f"FAIL: census carries severity value(s) {sorted(unknown)} that "
                          f"gate.severity_rank does not declare — the collision rule would be "

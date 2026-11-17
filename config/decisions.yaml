@@ -41954,3 +41954,41 @@ decisions:
   bugs:
   - BUG-1584
   does_not_supersede: []
+- id: D-3552
+  date: '2026-11-17'
+  state: ACTIVE
+  category: A BYTE REPAIR IS FORBIDDEN WHERE IT CAN MOVE A PUBLISHED NUMBER, AND THE DECODE REGISTER HAD TWO KINDS WHERE REALITY HAS THREE - A REPAIR THAT IS RETURNED AS A FACT IS NOT A SILENCE
+  title: A repair is allowed when it is REPORTED as a fact, or when the bytes are not an artifact whose encoding is a declared fact; where the bytes feed a published number, the repair is repaired. The
+    register now says WHICH kind each site is.
+  decision: 'MEASURED 2026-11-17 (BUG-1585) by running the ladder, which reported TWO pre-existing faults that had sat untriaged for a day. (1) THE GATING INPUT WAS DECODED WITH A BOM-STRIPPING CODEC. `pipeline/source_quality.py`
+    read the source-quality census with `encoding="utf-8-sig"`, whose only effect over `utf-8` is to STRIP a BOM it finds - a silent repair of the bytes from which a certification gate''s numbers are derived,
+    which is the BUG-1480 class one layer BELOW the number. MEASURED before the change: the census begins `b''{"rel_''` (no BOM), no writer in this repo emits one, and the label appeared nowhere else under
+    the scan roots - so the tolerance could never fire on a real census and existed to hide a writer change rather than to read one. It now reads strictly and fails loud WITH ITS SUBJECT NAMED, because
+    D-2644''s own complaint is that a bare UnicodeDecodeError names no artifact and reads as a bug in the reader. Proved behaviour-neutral - the class and severity maps are byte-identical row for row over
+    1,531 rows. (2) ELEVEN UNDECLARED `errors="replace"` SITES, AND THE ONE THAT MATTERED. `tools/eval_bench_gate.py` decoded the benchmark checkpoint with `replace` and derived `off_instrument_total` from
+    it - the number printed as `off-instrument rows=N` and read by `scripts/drift_gate.py`. A repaired byte can break a row''s `model`/`suite` keys, so a corrupt checkpoint could move a PUBLISHED COUNT
+    with nothing saying so. THE RULE THIS ACT ESTABLISHES: a repair is `allowed` when the repair is REPORTED as a fact, or when the bytes are not an artifact whose encoding is a declared fact; where the
+    bytes DO feed a published number, the repair is REPAIRED rather than declared, and the failure names the artifact and the remedy. (3) THE ONTOLOGICAL HALF, which is the reason this is a decision and
+    not a chore. The register declared TWO kinds - `allowed` (the repair is correct - a runtime log or a foreign stream) and debt (this still owes a repoint to the decode home) - and the eleven sites are
+    evidence that reality has THREE. FIVE are S2 runtime logs (foreign streams). ONE, `scripts/source_quality_census.py:_read_strict`, RETURNS the repair as a MEASURED SIGNAL - `encoding_error` becomes
+    a column on the census row - so it was never silent, and declaring it as debt would have DELETED a signal that exists; that is the BUG-1480 discipline ("a fact about the input is recorded, not smoothed
+    away") applied to the register itself. FOUR are scanners over the repo''s own tracked text or over the file under review, where the stated invariant is that an unreadable subject STAYS A SUBJECT (BUG-1505/BUG-1509),
+    and "is this file UTF-8" is F12''s question answered by F12''s rails; a scanner that crashed on such a file would answer it by removing the subject, which is the silence those bugs name. All ten are
+    declared with the KIND written into each `why`, the debt ceiling is untouched (12 of 13), and the rail moves from rc=1 to rc=2, the ladder''s declared-debt exit. (4) WHY THE VOCABULARY WAS NOT EXTENDED
+    IN CODE: a third `kind` would be a schema change across the rail, its controls and its mutation to express what a `why` already expresses truthfully - the classification a reader needs is "which of
+    the three is this and why", and that sentence is the entry. Extending the schema remains open as a follow-up if a machine ever needs to read the distinction. NOT CLAIMED: that the register is now complete.
+    `tools/model_eval_suite.py` carries the IDENTICAL checkpoint read as the site repaired here - same call, same file, different USE (it identifies rows, this counts them) - and it stays `allowed`. That
+    inconsistency is written down rather than smoothed over, and unifying the two is a follow-up.'
+  files:
+  - pipeline/source_quality.py
+  - tools/eval_bench_gate.py
+  - config/silent_repair.yaml
+  related:
+  - D-2644
+  - D-2646
+  - D-2649
+  - D-2809
+  - D-3050
+  bugs:
+  - BUG-1585
+  does_not_supersede: []

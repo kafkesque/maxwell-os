@@ -331,6 +331,32 @@ def pool_decision(record: dict[str, Any], *, current_ids: set[str], want_cfg: An
     return POOL
 
 
+def _checkpoint_lines() -> list[str]:
+    """The benchmark checkpoint's lines, decoded STRICTLY - a repaired byte would silently move a COUNT.
+
+    C16/D-2646. This reader used to be `CKPT.read_text(encoding="utf-8", errors="replace")`, and the `replace` was not
+    cosmetic: the loop below derives `off_instrument_total` (printed as "off-instrument rows=N" and read by
+    `scripts/drift_gate.py`) by matching `record.get("model")` and `record.get("suite")` on every stored row. A row whose
+    bytes were repaired into U+FFFD is a row whose keys may no longer match, so a corrupt checkpoint would move a
+    reported NUMBER with no line anywhere saying so - the BUG-1480 class (a number that is internally consistent and
+    externally misleading), and the checkpoint is an ARTIFACT whose encoding is a declared fact, not a foreign stream.
+
+    MEASURED 2026-11-17: `check_silent_repair --check` reported this among 11 undeclared sites. The other ten are
+    declared in config/silent_repair.yaml, because their bytes are a runtime log, a repo-text scan whose subject must
+    stay in the population, or a repair RETURNED as a measured signal - only this one can move a published count.
+
+    The failure NAMES the artifact and the remedy (D-2644: a bare UnicodeDecodeError reads as a bug in the reader).
+    """
+    try:
+        return CKPT.read_text(encoding="utf-8").splitlines()
+    except UnicodeDecodeError as exc:
+        raise SystemExit(
+            f"FAIL: the benchmark checkpoint {CKPT} is not UTF-8 ({exc.reason} at byte {exc.start}) - every number this "
+            "gate prints is derived from it, so a repaired byte would move a count without saying so; regenerate the "
+            "checkpoint rather than teaching the gate to replace bytes it cannot read"
+        ) from exc
+
+
 def _bench_gate(model: str, *, gate_id: str, suite: str, config_path: Path, receipt_path: Path,
                 fixture_module: str, baseline_kind: str) -> dict[str, Any]:
     """Enforce ONE role gate's declared promotion criteria against measured rows (D-3034).
@@ -445,7 +471,7 @@ def _bench_gate(model: str, *, gate_id: str, suite: str, config_path: Path, rece
     # prints it as "off-instrument rows=N" and is unaffected by which population the number came from.
     off_instrument_total = 0
     if CKPT.exists():
-        for line in CKPT.read_text(encoding="utf-8", errors="replace").splitlines():
+        for line in _checkpoint_lines():
             if not line.strip():
                 continue
             try:
@@ -601,14 +627,14 @@ def _bench_gate(model: str, *, gate_id: str, suite: str, config_path: Path, rece
         reasons.append("generation config unresolved (" + _VERIFY_CFG_FAULT
                        + ") - stored rows cannot be identified, so this is NOT a model verdict")
     if n < min_n:
-        reasons.append("n=%d < min_n=%d" % (n, min_n))
+        reasons.append(f"n={n} < min_n={min_n}")
     if n == 0 and sum(set_aside.values()):
         # BUG-1130: a refusal caused by an IDENTITY gap is named, so it cannot be read as a model verdict.
         reasons.append("n=0 because every stored row was set aside ("
                        + ", ".join(k + "=" + str(v) for k, v in sorted(set_aside.items()) if v)
                        + ") - a MEASUREMENT gap, not a model failure")
     if margin < min_margin:
-        reasons.append("margin=%.4f < %.2f" % (margin, min_margin))
+        reasons.append(f"margin={margin:.4f} < {min_margin:.2f}")
     if not gold["REJECT"]:
         reasons.append("no REJECT-gold row was pooled, so the rubber-stamp rate is UNCOMPUTABLE - a rate of 0.0 "
                        "over an empty population is not a measurement (BUG-1128)")

@@ -8,9 +8,9 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1647 decisions (census stamp 68f7a944af59ae9f, 2026-11-17) · 1426 bugs (369 open / 1055 closed / 2 held; highest OPEN = BUG-1582) · 122 open tasks (MUST 38 / SHOULD 80 / WORTH 4; OWNER-moved 1, pipeline-moved 121; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1648 decisions (census stamp 52a84cdaf31e2505, 2026-11-17) · 1427 bugs (369 open / 1056 closed / 2 held; highest OPEN = BUG-1582) · 122 open tasks (MUST 38 / SHOULD 80 / WORTH 4; OWNER-moved 1, pipeline-moved 121; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1647 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 908 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1647, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1648 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 909 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1648, D-2987/BUG-765)
 >
 > Open BUGS by severity (population = the census's 369 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 102 · 🟨 MED 200 · 🟩 LOW 52 · UNLABELLED 0 (BUG-757) of 369 open.
 >
@@ -50459,3 +50459,44 @@ reads `decidable.command` — it left the owed population by itself, which is th
 live rows, **69 rows are owed and NOT ONE of them names an existing file as its first target**. The earlier list of "24
 owed MUST instruments" was built from `no_command_reason` rather than from the verdict; the true queue is 22, and
 T-408 is no longer in it.
+
+## BUG-1585 (MED, FIXED 2026-11-17 by D-3552) — THE SOURCE-QUALITY GATE READ ITS OWN INPUT THROUGH A CODEC THAT SILENTLY STRIPPED A BOM, AND ELEVEN UNDECLARED BYTE REPAIRS SAT UNDERNEATH IT — TWO RED RAILS THAT HAD SAT UNTRIAGED FOR A DAY
+
+**Found by** the fastest possible route: running the ladder. `just health --tier fast` reported TWO faults, both
+pre-existing, and `check_rail_currency`'s own line in the justfile already said so in its comment — "status quo
+2026-11-17: the whole set had not been scanned ONCE, and two fast-tier reds sat untriaged for a day". A red ladder is
+not a cosmetic problem: every green sentence a reader takes from it afterwards is taken from a reading known to contain
+faults, which is exactly the "rail born red is the one a reader learns to ignore" defect the registry exists to prevent.
+
+**FAULT 1 — `check_encoding_homes`: a second decode decision, inside a GATING input.** `pipeline/source_quality.py`
+read the source-quality census with `encoding="utf-8-sig"`. That name's only effect over `utf-8` is to STRIP A BOM it
+finds — a silent repair of bytes from which a certification gate's numbers are then derived, i.e. the BUG-1480 class one
+layer below the number. MEASURED before the change: `governance/evidence/source_quality_census.jsonl` begins `b'{"rel_'`
+(no BOM), NO writer in this repo emits one, and the only occurrence of the label anywhere under the scan roots was that
+line — so the tolerance could never fire on a real census. It existed to hide a writer change rather than to read one.
+
+FIXED: `_census_text()` reads strictly and fails loud WITH ITS SUBJECT NAMED (`path`, the reason, the byte offset, and
+the remedy), because D-2644's own complaint is that a bare `UnicodeDecodeError` names no artifact and reads as a bug in
+the reader. The change is proved behaviour-neutral: the class and severity maps are **byte-identical row for row**
+(1,531 rows each) against the pre-change JSON, and `pipeline/source_quality.py --selftest` passes.
+
+**FAULT 2 — `check_silent_repair`: 11 undeclared `errors="replace"` sites.** Ten are correctly declared (below). The
+eleventh is the one that mattered: `tools/eval_bench_gate.py` read the benchmark checkpoint with `errors="replace"` and
+derived `off_instrument_total` from it — the number printed as `off-instrument rows=N` and read by
+`scripts/drift_gate.py`. A row whose bytes were repaired into U+FFFD is a row whose `model`/`suite` keys may no longer
+match, so a corrupt checkpoint could move a REPORTED COUNT with nothing anywhere saying so. FIXED: `_checkpoint_lines()`
+decodes strictly and names the checkpoint and the remedy.
+
+**THE ONTOLOGICAL HALF, WHICH IS THE REAL FINDING.** The register declared TWO kinds — `allowed` (the repair is correct:
+a runtime log or a foreign stream) and debt (this still owes a repoint to the decode home) — and the eleven sites were
+evidence that reality has THREE. Five are S2 runtime logs (kind 2b, foreign stream). One,
+`scripts/source_quality_census.py:_read_strict`, RETURNS the repair as a measured signal (`encoding_error` becomes a
+column on the census row) — it is not silent at all, so "declare it as debt and delete the signal" would have been the
+wrong repair. Four are scanners over the repo's own tracked text or the file under review, where the stated invariant is
+that an unreadable subject STAYS A SUBJECT (BUG-1505/BUG-1509), and "is this file UTF-8" is F12's question answered by
+F12's rails. Those ten are now declared with the KIND named in each `why`; the ceiling is untouched (debt 12 of 13) and
+the rail moves from rc=1 to rc=2, the ladder's declared-debt exit.
+
+**NOT CLAIMED.** `tools/model_eval_suite.py` carries the IDENTICAL checkpoint read and stays `allowed`, because it uses
+the result to identify rows rather than to count them. The difference is real but it is a difference of USE, not of
+CALL, and it is written down rather than smoothed over; unifying the two is a follow-up.

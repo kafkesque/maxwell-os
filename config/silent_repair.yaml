@@ -165,6 +165,91 @@ allowed:
     why: the engine log is a runtime log, not an artifact - the match decides only whether a KV width is reported as
       engine_log EVIDENCE; a repaired byte becomes U+FFFD inside a displayed string and is never stored as truth.
 
+  # ------------------------------------------------------------------------------------------------------------------
+  # APPENDED 2026-11-17 (D-3552, BUG-1585) - THE REGISTER HAD TWO KINDS AND REALITY HAS THREE, and the eleven sites
+  # `check_silent_repair --check` reported UNDECLARED were the evidence. The two declared kinds were `allowed` ("the
+  # repair is correct: a runtime log or a foreign stream") and debt ("this still owes a repoint to the decode home").
+  # Neither covered the two shapes below:
+  #   KIND 3a - THE REPAIR IS RETURNED AS A FACT, not performed silently. scripts/source_quality_census.py's
+  #     `_read_strict` returns `(text, encoding_error)` and that flag becomes a MEASURED SIGNAL on the census row, so
+  #     the caller is told. `errors="replace"` there is the second half of a report, not a silence.
+  #   KIND 3b - THE BYTES ARE THE REPO'S OWN TEXT OR A RUNTIME STREAM, so the repair cannot move a stored fact, and the
+  #     byte question belongs to the rail with the authority to answer it. F12's `check_undeclared_encoding` and
+  #     `check_encoding_homes` own "is this file UTF-8"; a scanner that CRASHED on a file it cannot decode would remove
+  #     a subject from its own population, which is the exact silence BUG-1505 names.
+  # THE RULE THIS LEAVES BEHIND, and it decided the eleventh site - a repair is `allowed` when the repair is REPORTED as
+  # a fact, or when the bytes are not an artifact whose encoding is a declared fact. Where the bytes DO feed a published
+  # number, the repair is repaired rather than declared, which is why tools/eval_bench_gate.py's checkpoint read was
+  # changed to STRICT (its count is printed as off-instrument rows=N) while tools/model_eval_suite.py's line, which only
+  # identifies rows, stays allowed. THAT INCONSISTENCY IS DECLARED, NOT HIDDEN - two lines, the same call, the same
+  # file, different uses of the result; unifying them is a follow-up rather than a silent claim.
+  # MEASURED before these declarations - 11 undeclared sites, 5 of them S2 runtime logs. After - 0 undeclared, debt
+  # unchanged at 12 of a shrink-only ceiling of 13.
+  # ------------------------------------------------------------------------------------------------------------------
+  - path: scripts/s2_advisor.py
+    match: ' in path.read_text(encoding="utf-8", errors="replace")'
+    mode: replace
+    why: >-
+      KIND 3b - an S2 ATTEMPT progress log, a runtime stream written by the engine while it runs. Its bytes are not an
+      artifact and no stored fact is derived from them; the reader is deciding whether to keep waiting.
+  - path: scripts/s2_advisor.py
+    match: ' in log_path.read_text(encoding="utf-8", errors="replace")'
+    mode: replace
+    why: >-
+      KIND 3b - the same attempt log, read for the progress COUNTERS. A repair here can only make a live readout
+      uglier, never a stored or published number wrong.
+  - path: scripts/s2_resume_stress.py
+    match: 'lines = log_path.read_text(encoding="utf-8", errors="replace").splitlines()'
+    mode: replace
+    why: >-
+      KIND 3b - the tail of an attempt log, shown so a failure explains itself. A runtime stream; nothing is stored.
+  - path: scripts/s2_supervise.py
+    match: 'text = log_path.read_text(encoding="utf-8", errors="replace")'
+    mode: replace
+    why: >-
+      KIND 3b - searches an attempt log for its FIRST verdict marker. The marker is ASCII in a stream we write, and a
+      repair cannot turn a crash into a verdict, because the marker either matches or it does not.
+  - path: scripts/s2_supervise.py
+    match: 'lines = log_path.read_text(encoding="utf-8", errors="replace").splitlines()'
+    mode: replace
+    why: >-
+      KIND 3b - the last lines of an attempt log, surfaced for diagnosis. A runtime stream, never an artifact.
+  - path: scripts/source_quality_census.py
+    match: 'return path.read_text(encoding="utf-8", errors="replace"), True'
+    mode: replace
+    why: >-
+      KIND 3a - THE REPAIR IS RETURNED, NOT SILENT. `_read_strict` answers `(text, encoding_error)` and the flag becomes
+      a measured signal on the census row, so the corpus file is REPORTED as unreadable rather than quietly rewritten.
+      Declaring this as debt would delete a signal that exists - the BUG-1480 discipline, in which a fact about the
+      input is recorded rather than smoothed away.
+  - path: scripts/check_egress_surface.py
+    match: 'out[rel] = (ROOT / rel).read_text(encoding="utf-8", errors="replace")'
+    mode: replace
+    why: >-
+      KIND 3b - a SCANNER over the repo's own tracked text. Its docstring states the invariant this serves (BUG-1505) -
+      a file it cannot decode is returned EMPTY, never dropped, because a subject that silently leaves the population
+      makes every later green sentence vacuously true. Whether a tracked file is UTF-8 is F12's question and F12
+      answers it; crashing here would answer it by removing the subject.
+  - path: scripts/check_untimed_join.py
+    match: 'out[rel] = (ROOT / rel).read_text(encoding="utf-8", errors="replace")'
+    mode: replace
+    why: >-
+      KIND 3b - the same scanner shape as above, with the same stated invariant (BUG-1505/BUG-1509) - an unreadable
+      subject stays a subject. The byte question is F12's, not this rail's.
+  - path: scripts/r5_review_gate.py
+    match: 'supplied_chars: int = len(path.read_text(encoding="utf-8", errors="replace"))'
+    mode: replace
+    why: >-
+      KIND 3b - a declared review INPUT's character count for the receipt (BUG-1536 records chars_supplied and
+      chars_used). A repair can shift that count by at most the number of bad bytes, the file it measures is repo text
+      whose encoding F12 enforces, and aborting the whole review over it would lose the other inputs' verdict.
+  - path: scripts/r5_review_gate.py
+    match: 'region_text: str = region.read_text(encoding="utf-8", errors="replace") if region is not None else text'
+    mode: replace
+    why: >-
+      KIND 3b - the declared REGION of the file under review, fed to the reviewer as context. It is the subject of the
+      review, not a stored artifact, and the receipt records both counts; a decode failure here must not abort a review
+      whose other inputs are sound. The subject's own read, one line above, is STRICT.
 debt:
   # 2026-11-07 (BUG-1328): the three UNDECLARED sites this file reported as `unknown 3` were PAID IN CODE, not
   # declared, because `allowed` would have been a FALSE classification for all three - each reads an ARTIFACT whose
@@ -238,3 +323,4 @@ debt:
     lines: [57]
     mode: replace
     why: tools/ was outside the first census - declared from measurement so the debt is visible, not forgotten.
+  # ------------------------------------------------------------------------------------------------------------------

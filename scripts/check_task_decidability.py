@@ -145,6 +145,35 @@ def undecidable_counts(verdicts: list[dict]) -> tuple[int, int]:
     return len(undecidable), sum(1 for v in undecidable if str(v.get("priority") or "") == MUST_PRIORITY)
 
 
+#: THE OWED POPULATION (D-3547). `classify` returns this code ONLY when a row declares `instrument_missing` AND names a
+#: command the tree does not hold, so the code IS the population "instruments this register is waiting for". It EXPIRES
+#: BY ITSELF: the day the named file exists, `classify` returns `decidable.command` and the row leaves with no edit -
+#: which is what makes a ceiling on it safe to declare, and why it is not a second ledger of owed work.
+OWED_CODE = "declared.instrument_missing"
+
+
+def owed_counts(verdicts: list[dict]) -> tuple[int, int]:
+    """(TOTAL owed instruments, owed rows whose priority is MUST) - the debt a DECLARATION brings on to the books."""
+    owed = [v for v in verdicts if v["code"] == OWED_CODE]
+    return len(owed), sum(1 for v in owed if str(v.get("priority") or "") == MUST_PRIORITY)
+
+
+def outstanding_counts(verdicts: list[dict]) -> tuple[int, int]:
+    """(TOTAL outstanding, MUST outstanding) = UNDECIDABLE + OWED, on each axis (D-3547).
+
+    THE SUM IS THE ONE NUMBER A DECLARATION CANNOT MOVE, and that is the whole reason it exists. `no_command_reason`
+    moves a row from `undecidable` to `declared.instrument_missing` without building anything, so a ceiling on EITHER
+    addend alone can be paid by RELABELLING. MEASURED 2026-11-17: a verified triage of 82 rows had 67 ready to declare,
+    which would have taken `undecidable` 67 -> 0 AND the load-bearing axis 22 -> 0 - both ceilings satisfied, rail
+    green, ZERO instruments built. That is the BUG-1576 mute door one floor up: the same trick, a different population.
+    The sum is 70 either way (67 + 3), so it is the number that only falls when an instrument is BUILT, a row CLOSES,
+    or a prose gate names a command that already exists.
+    """
+    undecidable, undecidable_must = undecidable_counts(verdicts)
+    owed, owed_must = owed_counts(verdicts)
+    return undecidable + owed, undecidable_must + owed_must
+
+
 INFLOW_RESIDUAL = (
     "STRUCTURE, NOT TRUTH: this answers whether a row that ENTERS the register is decidable at the same grain the "
     "birth gate asks, and whether a row that changes LOSES a command it had. It cannot ask whether a DECLARED "
@@ -516,7 +545,7 @@ def selftest() -> int:
     must_cases: tuple[tuple[str, bool], ...] = (
         (
             "MUST AXIS: a load-bearing breach is REFUSED, and the sentence NAMES the axis an author must repair",
-            "MUST rows:" in ceiling_verdicts(61, 90, 90, 26, 27, 26),
+            "MUST rows:" in ceiling_verdicts(Axis("", 61, 90, 90), Axis("MUST rows: ", 26, 27, 26)),
         ),
         (
             "MUST AXIS: declaring the cheap rows pays the TOTAL and NEVER the load-bearing axis - the mute door",
@@ -524,15 +553,16 @@ def selftest() -> int:
         ),
         (
             "MUST AXIS: a total breach ALONE keeps the pre-D-3543 sentence byte-identical (no reader breaks)",
-            ceiling_verdicts(61, 90, 90, 26, 26, 26) == "90 fault(s) exceed the declared ceiling of 61",
+            ceiling_verdicts(Axis("", 61, 90, 90), Axis("MUST rows: ", 26, 26, 26))
+            == "90 fault(s) exceed the declared ceiling of 61",
         ),
         (
             "MUST AXIS: the load-bearing ceiling is SHRINK-ONLY like the total - 26 -> 30 is refused as a RAISE",
-            ceiling_verdicts(61, 26, 26, 30, 26, 26) != "",
+            ceiling_verdicts(Axis("", 61, 26, 26), Axis("MUST rows: ", 30, 26, 26)) != "",
         ),
         (
             "MUST AXIS: both axes compliant is SILENT - the second axis cannot invent a fault",
-            ceiling_verdicts(61, 61, 61, 26, 26, 26) == "",
+            ceiling_verdicts(Axis("", 61, 61, 61), Axis("MUST rows: ", 26, 26, 26)) == "",
         ),
         (
             "MUST AXIS: the payload carries the load-bearing anchor, and only a COMPLIANT run moves it",
@@ -560,6 +590,107 @@ def selftest() -> int:
     for name, good in must_cases:
         must_ok += good
         print(f"{'PASS' if good else 'FAIL'} {must_ok}/{len(must_cases)}  {name}")
+    #: D-3547: THE OUTSTANDING AXES, and the control that matters is the INVARIANCE one. MEASURED 2026-11-17: with 67
+    #: rows verified and ready to declare, a lawful payment would have taken `undecidable` 67 -> 0 AND the MUST axis
+    #: 22 -> 0 - both ceilings satisfied, rail green, ZERO instruments built. That is the BUG-1576 mute door one floor
+    #: up: same trick, different population. The sum cannot be moved by relabelling, which is the property under test.
+    declaration_act = [
+        {"id": "T-1", "category": "declared", "code": OWED_CODE, "priority": MUST_PRIORITY},
+        {"id": "T-2", "category": "declared", "code": OWED_CODE, "priority": "SHOULD"},
+        {"id": "T-3", "category": "declared", "code": "declared.word_owed", "priority": "SHOULD"},
+    ]
+    #: THE SAME THREE ROWS as `cheap_open`, declared as OWED instead of undecided - the exact transformation a
+    #: payment makes, and the one the invariance control below is built on.
+    all_owed = [
+        {"id": "T-1", "category": "declared", "code": OWED_CODE, "priority": "SHOULD"},
+        {"id": "T-2", "category": "declared", "code": OWED_CODE, "priority": "WORTH"},
+        {"id": "T-3", "category": "declared", "code": OWED_CODE, "priority": MUST_PRIORITY},
+    ]
+    outstanding_cases: tuple[tuple[str, bool], ...] = (
+        (
+            "OUTSTANDING: the sum counts BOTH addends - undecidable AND owed",
+            outstanding_counts(cheap_open + declaration_act) == (5, 2),
+        ),
+        (
+            "OUTSTANDING: DECLARING every undecidable row pays NOTHING - the sum is identical before and after",
+            outstanding_counts(cheap_open) == outstanding_counts(all_owed) == (3, 1),
+        ),
+        (
+            "OUTSTANDING: a declaration moves a row BETWEEN the addends and the total does not notice",
+            undecidable_counts(cheap_open)[0] == 3
+            and owed_counts(cheap_open)[0] == 0
+            and undecidable_counts(all_owed)[0] == 0
+            and owed_counts(all_owed)[0] == 3,
+        ),
+        (
+            "OUTSTANDING: BUILDING the instrument is the only thing that lowers it - the row leaves both addends",
+            outstanding_counts(
+                [
+                    {"id": "T-1", "category": "decidable", "code": "decidable.command", "priority": MUST_PRIORITY},
+                    {"id": "T-2", "category": "declared", "code": OWED_CODE, "priority": "SHOULD"},
+                ]
+            )
+            == (1, 0),
+        ),
+        (
+            "OUTSTANDING: the word/third-party declarations are NOT owed instruments - they are not this axis",
+            owed_counts(declaration_act) == (2, 1),
+        ),
+        (
+            "OUTSTANDING: a breach NAMES its axis, so a human knows WHICH population owes",
+            "outstanding:" in ceiling_verdicts(Axis("", 70, 70, 70), Axis("outstanding: ", 70, 71, 70)),
+        ),
+        (
+            "OUTSTANDING: the payload carries BOTH new axes with their own anchors",
+            json.loads(
+                state_payload(
+                    70,
+                    70,
+                    70,
+                    True,
+                    "2026-11-17",
+                    must_anchor=23,
+                    must_ceiling=23,
+                    must_observed=23,
+                    must_compliant=True,
+                    outstanding_anchor=70,
+                    outstanding_ceiling=70,
+                    outstanding_observed=71,
+                    outstanding_compliant=False,
+                    must_outstanding_anchor=23,
+                    must_outstanding_ceiling=23,
+                    must_outstanding_observed=24,
+                    must_outstanding_compliant=False,
+                )
+            )["outstanding"]
+            == {"undecidable": 70, "ceiling": 70, "observed": 71, "compliant": False},
+        ),
+        (
+            "OUTSTANDING: an axis whose run is RED does not move its anchor - the anti-mute rule, third time",
+            json.loads(
+                state_payload(
+                    70,
+                    70,
+                    70,
+                    True,
+                    "2026-11-17",
+                    must_anchor=None,
+                    must_ceiling=23,
+                    must_observed=24,
+                    must_compliant=False,
+                    outstanding_anchor=None,
+                    outstanding_ceiling=70,
+                    outstanding_observed=75,
+                    outstanding_compliant=False,
+                )
+            )["outstanding"]["undecidable"]
+            == 75,
+        ),
+    )
+    outstanding_ok = 0
+    for name, good in outstanding_cases:
+        outstanding_ok += good
+        print(f"{'PASS' if good else 'FAIL'} {outstanding_ok}/{len(outstanding_cases)}  {name}")
     #: D-3544/BUG-1577: THE FAULT ARM. A fault was PRINTED and never REACHED THE VERDICT, so a row with an
     #: out-of-vocabulary reason exited zero - the row was named and nothing acted on it, which is worse than silence
     #: because it looks like the rail noticed. Three arms: a clean run stays silent, the ceiling sentence survives
@@ -608,48 +739,75 @@ def selftest() -> int:
         and memory_ok == len(memory_cases)
         and subject_ok == len(subject_cases)
         and must_ok == len(must_cases)
+        and outstanding_ok == len(outstanding_cases)
         and fault_ok == len(fault_cases)
         else 1
     )
 
 
 class Ceilings(NamedTuple):
-    """Both declared ceilings plus the vocabulary, read from their ONE home. `why` is '' or the cause."""
+    """The declared ceilings plus the vocabulary, read from their ONE home. `why` is '' or the cause."""
 
     total: int | None
     must: int | None
+    outstanding: int | None
+    must_outstanding: int | None
     reasons: tuple[str, ...]
     why: str
 
 
-def declared_ceiling(path: Path = CFG) -> Ceilings:
-    """Read BOTH ceilings and the vocabulary from their ONE home; a failure NAMES THE CAUSE and invents no value.
+class Axis(NamedTuple):
+    """One governed population, as DATA: what it is CALLED, what it is ALLOWED, what it MEASURED, and its ANCHOR.
 
-    `must_undecidable_max` is REQUIRED, not defaulted (D-3543). A second axis that silently resolves to None when
-    its key is missing would be fail-open in exactly the direction this axis exists to close: the day someone
-    removes the line, the load-bearing population stops being governed and the rail still reads green. Its absence
-    is therefore a resolution failure that names the key, like every other unresolvable declaration in this tree.
+    The first two axes were hard-coded as six positional arguments, which made a third axis a signature change at
+    every call site. A ceiling is a NUMBER WITH A NAME, so it is a named tuple and the sentence is a fold over them -
+    the same move `config/rail_mutations.yaml` made when a rule became data instead of code (C12/C27).
+    """
+
+    label: str
+    ceiling: int
+    observed: int
+    previous: int | None
+
+
+def declared_ceiling(path: Path = CFG) -> Ceilings:
+    """Read EVERY ceiling and the vocabulary from their ONE home; a failure NAMES THE CAUSE and invents no value.
+
+    `must_undecidable_max` is REQUIRED, not defaulted (D-3543), and so are the two OUTSTANDING ceilings (D-3547). An
+    axis that silently resolves to None when its key is missing would be fail-open in exactly the direction the axis
+    exists to close: the day someone removes the line, that population stops being governed and the rail still reads
+    green. Its absence is therefore a resolution failure that NAMES the key, like every other unresolvable
+    declaration in this tree.
     """
     import yaml
 
+    keys = ("undecidable_max", "must_undecidable_max", "outstanding_max", "must_outstanding_max")
     if not path.is_file():
         return Ceilings(
-            None, None, REASONS, f"ceiling UNRESOLVED: {path.relative_to(ROOT)} is missing - not inventing one"
+            None, None, None, None, REASONS, f"ceiling UNRESOLVED: {path.relative_to(ROOT)} is missing - not inventing one"
         )
     try:
         doc = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
         ceiling = doc["ceiling"]
         total = ceiling["undecidable_max"]
         must = ceiling["must_undecidable_max"]
+        outstanding = ceiling["outstanding_max"]
+        must_outstanding = ceiling["must_outstanding_max"]
         reasons = tuple(doc.get("reasons") or REASONS)
-        for name, value in (("undecidable_max", total), (f"{MUST_PRIORITY.lower()}_undecidable_max", must)):
+        for name, value in zip(keys, (total, must, outstanding, must_outstanding), strict=True):
             if not isinstance(value, int) or isinstance(value, bool) or value < 0:
-                return Ceilings(None, None, REASONS, f"ceiling UNRESOLVED: {name}={value!r} is not a count")
-        return Ceilings(total, must, reasons, "")
+                return Ceilings(
+                    None, None, None, None, REASONS, f"ceiling UNRESOLVED: {name}={value!r} is not a count"
+                )
+        return Ceilings(total, must, outstanding, must_outstanding, reasons, "")
     except (OSError, KeyError, TypeError, ValueError) as exc:
         return Ceilings(
-            None, None, REASONS, f"ceiling UNRESOLVED: ceiling.undecidable_max / must_undecidable_max ({exc}) - "
-            "not inventing one"
+            None,
+            None,
+            None,
+            None,
+            REASONS,
+            f"ceiling UNRESOLVED: ceiling ({', '.join(keys)}) ({exc}) - not inventing one",
         )
 
 
@@ -688,6 +846,25 @@ def staged_main() -> int:
     return 0
 
 
+def anchor_value(anchor: int | None, observed: int, compliant: bool) -> int:
+    """The number written as an axis's ANCHOR: the observation when it is compliant, else the last compliant count.
+
+    ONE function because the rule is the anti-mute rule and it must not have a second spelling: an axis whose anchor
+    was written from a RED count would let the next edit raise its ceiling to exactly the debt it measures.
+    """
+    return observed if compliant else (anchor if anchor is not None else observed)
+
+
+def axis_block(anchor: int | None, ceiling: int, observed: int, compliant: bool) -> dict:
+    """One axis's four facts, in the shape every axis already uses (D-3543): one mechanism to read, one to get right."""
+    return {
+        "undecidable": anchor_value(anchor, observed, compliant),
+        "ceiling": ceiling,
+        "observed": observed,
+        "compliant": compliant,
+    }
+
+
 def state_payload(
     anchor: int | None,
     ceiling: int,
@@ -699,8 +876,16 @@ def state_payload(
     must_ceiling: int,
     must_observed: int,
     must_compliant: bool,
+    outstanding_anchor: int | None = None,
+    outstanding_ceiling: int = 0,
+    outstanding_observed: int = 0,
+    outstanding_compliant: bool = False,
+    must_outstanding_anchor: int | None = None,
+    must_outstanding_ceiling: int = 0,
+    must_outstanding_observed: int = 0,
+    must_outstanding_compliant: bool = False,
 ) -> str:
-    """The rail's memory: TWO facts per axis, and each anchor moves only on a COMPLIANT run (BUG-1507, D-3523).
+    """The rail's memory: two facts per axis, and each anchor moves only on a COMPLIANT run (BUG-1507, D-3523).
 
     `undecidable` is the ANTI-MUTE ANCHOR, not the observation: `check_gate_oracle.ceiling_fault` refuses a ceiling
     raised above it, so writing a RED count here would let the next edit raise the ceiling to exactly the debt it
@@ -710,25 +895,32 @@ def state_payload(
     flattering reading and the interval in which the debt GREW - 61 recorded on 2026-11-12, 94 measured on
     2026-11-15 - had no witness at all. A recorder that writes only when it is happy reports its mood, not the state.
 
-    THE SECOND AXIS IS THE SAME SHAPE ON PURPOSE (D-3543): `must` carries the identical four keys, so there is one
-    mechanism to read, one to get right, and one place a future fix (T-445: this file lives in a gitignored temp/,
-    so `rm temp/*` still buys a fresh anchor for BOTH axes) has to change. A different shape for the second axis
-    would have doubled the surface a mute has to be closed on.
+    EVERY AXIS IS THE SAME SHAPE ON PURPOSE (D-3543, D-3547): each named axis carries the identical four keys, so
+    there is one mechanism to read, one to get right, and one place a future fix (T-445: this file lives in a
+    gitignored temp/, so `rm temp/*` still buys a fresh anchor for EVERY axis) has to change. A different shape for a
+    later axis would have doubled the surface a mute has to be closed on.
+
+    THE TWO OUTSTANDING AXES ARE DEFAULTED ON PURPOSE, and it is the one place a default is honest here: they are
+    ADDITIVE, so a caller that does not know about them (a control, a fixture built before D-3547) writes a payload
+    that is complete for the axes it names, rather than failing on a keyword it has no reading for. The CEILINGS
+    themselves are never defaulted - those are read from config and refused when absent.
     """
     payload = {
-        "undecidable": observed if compliant else (anchor if anchor is not None else observed),
+        "undecidable": anchor_value(anchor, observed, compliant),
         "ceiling": ceiling,
         "observed": observed,
         "observed_at": day,
         "compliant": compliant,
-        "must": {
-            "undecidable": must_observed
-            if must_compliant
-            else (must_anchor if must_anchor is not None else must_observed),
-            "ceiling": must_ceiling,
-            "observed": must_observed,
-            "compliant": must_compliant,
-        },
+        "must": axis_block(must_anchor, must_ceiling, must_observed, must_compliant),
+        "outstanding": axis_block(
+            outstanding_anchor, outstanding_ceiling, outstanding_observed, outstanding_compliant
+        ),
+        "must_outstanding": axis_block(
+            must_outstanding_anchor,
+            must_outstanding_ceiling,
+            must_outstanding_observed,
+            must_outstanding_compliant,
+        ),
     }
     return json.dumps(payload) + "\n"
 
@@ -745,27 +937,19 @@ def observed_delta(previous_observation: int | None, observed: int) -> str:
     return f"DOWN {abs(delta)} to {observed} since the last observation ({previous_observation}) - debt was paid"
 
 
-def ceiling_verdicts(
-    total_max: int,
-    total_observed: int,
-    total_previous: int | None,
-    must_max: int,
-    must_observed: int,
-    must_previous: int | None,
-) -> str:
-    """BOTH axes in ONE sentence, and the load-bearing one NAMES ITSELF (D-3543).
+def ceiling_verdicts(*axes: Axis) -> str:
+    """EVERY axis in ONE sentence, and each one that is NOT the total NAMES ITSELF (D-3543, D-3547).
 
-    The total's sentence is kept byte-identical to what it was before the second axis existed, so a reader (or a
-    log marker) that knows that sentence still matches it; only a breach of the MUST axis is prefixed, because a
-    bare "1 fault(s) exceed the declared ceiling of 0" would leave a human unable to tell WHICH population owed.
+    The total's sentence is kept byte-identical to what it was before any second axis existed, so a reader (or a log
+    marker) that knows that sentence still matches it; a breach on any OTHER axis is prefixed with that axis's label,
+    because a bare "1 fault(s) exceed the declared ceiling of 0" would leave a human unable to tell WHICH population
+    owed - and "which population" is the only question the sentence exists to answer.
     """
     faults: list[str] = []
-    total_fault = ceiling_fault(total_max, total_observed, total_previous)
-    if total_fault:
-        faults.append(total_fault)
-    must_fault = ceiling_fault(must_max, must_observed, must_previous)
-    if must_fault:
-        faults.append(MUST_PRIORITY + " rows: " + must_fault)
+    for axis in axes:
+        fault = ceiling_fault(axis.ceiling, axis.observed, axis.previous)
+        if fault:
+            faults.append(axis.label + fault if axis.label else fault)
     return " | ".join(faults)
 
 
@@ -809,10 +993,11 @@ def main(argv: list[str] | None = None) -> int:
     import yaml
 
     ceilings = declared_ceiling()
-    if ceilings.total is None or ceilings.must is None:
+    if None in (ceilings.total, ceilings.must, ceilings.outstanding, ceilings.must_outstanding):
         print(f"FAIL-CLOSED (C16): {ceilings.why}", file=sys.stderr)
         return 1
     ceiling, must_max, reasons = ceilings.total, ceilings.must, ceilings.reasons
+    outstanding_max, must_outstanding_max = ceilings.outstanding, ceilings.must_outstanding
     cfg = yaml.safe_load(CFG.read_text(encoding="utf-8")) or {}
     state = ROOT / str((cfg.get("rail") or {}).get("state_path") or "temp/decidability_last.json")
 
@@ -831,6 +1016,8 @@ def main(argv: list[str] | None = None) -> int:
     for v in verdicts:
         counts[v["category"]] = counts.get(v["category"], 0) + 1
     undecidable, undecidable_must = undecidable_counts(verdicts)
+    owed, owed_must = owed_counts(verdicts)
+    outstanding, outstanding_must = outstanding_counts(verdicts)
     if sum(counts.values()) != len(rows):
         print("FAIL: the verdicts do not sum to the live population", file=sys.stderr)
         return 1
@@ -839,6 +1026,10 @@ def main(argv: list[str] | None = None) -> int:
     last_observation: int | None = None
     must_previous: int | None = None
     must_last_observation: int | None = None
+    outstanding_previous: int | None = None
+    outstanding_last_observation: int | None = None
+    must_outstanding_previous: int | None = None
+    must_outstanding_last_observation: int | None = None
     if state.is_file():
         try:
             raw = json.loads(state.read_text(encoding="utf-8"))
@@ -849,9 +1040,39 @@ def main(argv: list[str] | None = None) -> int:
             must_last_observation = (
                 int(must_block["observed"]) if must_block.get("observed") is not None else None
             )
+            #: THE TWO OUTSTANDING AXES ARE READ THE SAME WAY, and a file written before D-3547 simply has no block:
+            #: `previous` stays None, which `ceiling_fault` reads as a FIRST OBSERVATION rather than as a pass. That
+            #: is the correct reading - the axis has never been seen before - and it is why the born-at-measurement
+            #: value below is lawful on the day it lands.
+            owed_block = raw.get("outstanding") or {}
+            outstanding_previous = (
+                int(owed_block["undecidable"]) if owed_block.get("undecidable") is not None else None
+            )
+            outstanding_last_observation = (
+                int(owed_block["observed"]) if owed_block.get("observed") is not None else None
+            )
+            must_owed_block = raw.get("must_outstanding") or {}
+            must_outstanding_previous = (
+                int(must_owed_block["undecidable"]) if must_owed_block.get("undecidable") is not None else None
+            )
+            must_outstanding_last_observation = (
+                int(must_owed_block["observed"]) if must_owed_block.get("observed") is not None else None
+            )
         except (OSError, ValueError, KeyError, TypeError):
             previous = last_observation = must_previous = must_last_observation = None
-    verdict = ceiling_verdicts(ceiling, undecidable, previous, must_max, undecidable_must, must_previous)
+            outstanding_previous = outstanding_last_observation = None
+            must_outstanding_previous = must_outstanding_last_observation = None
+    verdict = ceiling_verdicts(
+        Axis("", ceiling, undecidable, previous),
+        Axis(MUST_PRIORITY + " rows: ", must_max, undecidable_must, must_previous),
+        Axis("outstanding: ", outstanding_max, outstanding, outstanding_previous),
+        Axis(
+            MUST_PRIORITY + " outstanding: ",
+            must_outstanding_max,
+            outstanding_must,
+            must_outstanding_previous,
+        ),
+    )
     refusal = refusal_sentence(verdict, counts.get("fault", 0))
 
     print(
@@ -870,6 +1091,23 @@ def main(argv: list[str] | None = None) -> int:
         "this one"
     )
     print(f"  {MUST_PRIORITY} trend: {observed_delta(must_last_observation, undecidable_must)}")
+    print(
+        f"  owed axis: {owed} row(s) declare `instrument_missing` and NAME an instrument the tree does not hold "
+        f"({owed_must} of them {MUST_PRIORITY}) - this population EXPIRES BY ITSELF: the day a named file exists, the "
+        "rail reads that row as decidable and it leaves with no edit (D-3547)"
+    )
+    print(
+        f"  outstanding axis: {outstanding} = {undecidable} undecidable + {owed} owed, against a shrink-only ceiling "
+        f"of {outstanding_max} (config/decidability.yaml#ceiling.outstanding_max); {MUST_PRIORITY}: "
+        f"{outstanding_must} = {undecidable_must} + {owed_must}, against {must_outstanding_max}. THIS is the number a "
+        "declaration cannot move: `no_command_reason` moves a row from one addend to the other and pays nothing, so a "
+        "fall here means an instrument was BUILT or a row CLOSED"
+    )
+    print(f"  outstanding trend: {observed_delta(outstanding_last_observation, outstanding)}")
+    print(
+        f"  {MUST_PRIORITY} outstanding trend: "
+        f"{observed_delta(must_outstanding_last_observation, outstanding_must)}"
+    )
     for v in verdicts:
         if v["category"] in ("undecidable", "fault"):
             print(f"  {v['category']:<11} {v['code']:<28} {v['id']}")
@@ -889,6 +1127,16 @@ def main(argv: list[str] | None = None) -> int:
         must_ceiling=must_max,
         must_observed=undecidable_must,
         must_compliant=ceiling_fault(must_max, undecidable_must, must_previous) == "",
+        outstanding_anchor=outstanding_previous,
+        outstanding_ceiling=outstanding_max,
+        outstanding_observed=outstanding,
+        outstanding_compliant=ceiling_fault(outstanding_max, outstanding, outstanding_previous) == "",
+        must_outstanding_anchor=must_outstanding_previous,
+        must_outstanding_ceiling=must_outstanding_max,
+        must_outstanding_observed=outstanding_must,
+        must_outstanding_compliant=(
+            ceiling_fault(must_outstanding_max, outstanding_must, must_outstanding_previous) == ""
+        ),
     )
     tmp = temp_beside(state)  #: BUG-1240: unique per process, never a name two runs share
     tmp.write_text(payload, encoding="utf-8")

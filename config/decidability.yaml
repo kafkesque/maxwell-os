@@ -63,6 +63,25 @@ ceiling:
   #: reader then refused this line at 24 as a RAISE against the 23 it had measured - which is the shrink-only rule
   #: working, and the reason the ceiling is written from the MEASUREMENT rather than from arithmetic.
   must_undecidable_max: 22
+  #: THE OUTSTANDING POPULATION, AND IT IS THE ONE A DECLARATION CANNOT PAY (D-3547). MEASURED 2026-11-17 over the 123
+  #: live rows: 67 undecidable + 3 owed = 70. THE HOLE THIS CLOSES, found the same day the repair route was fixed
+  #: (D-3546): a verified triage had 67 rows ready to declare `instrument_missing`, and declaring them would have taken
+  #: `undecidable` 67 -> 0 AND the load-bearing axis 22 -> 0 - BOTH ceilings satisfied, rail green, ZERO instruments
+  #: built. That is BUG-1576's mute door one floor up: the same trick against a different population. Each addend alone
+  #: can be paid by RELABELLING, because `no_command_reason` moves a row from `undecidable` to `declared` without
+  #: building anything; the SUM cannot, because the row lands in the other addend. So a fall here means an instrument
+  #: was BUILT, a row CLOSED, or a prose gate named a command that already exists - and nothing else. It is not a
+  #: second ledger of owed work: the owed addend is read from the rows themselves (`declared.instrument_missing`, which
+  #: `classify` returns only when the row NAMES a command the tree does not hold), so it EXPIRES BY ITSELF the day the
+  #: named file appears.
+  #: BORN AT THE MEASUREMENT (70), like the axis above it, and for the same reason: a rail born red is the one a reader
+  #: learns to ignore, and this axis exists to stop a MUTE, not to demand payment today. Every fall is a payment.
+  outstanding_max: 70
+  #: THE SAME SUM ON THE LOAD-BEARING SUBSET: 22 undecidable + 1 owed = 23. It needs its own because the pair above
+  #: would still permit a MUST declaration to pay the load-bearing axis to zero: declaring all 22 MUST rows leaves the
+  #: TOTAL outstanding at 70, but takes `must_undecidable_max` 22 -> 0. Two axes, two sums, and neither can be moved by
+  #: a declaration - only by work.
+  must_outstanding_max: 23
 
 rail:
   #: Where the last observed count is kept, so "may only fall" is a comparison rather than a promise.

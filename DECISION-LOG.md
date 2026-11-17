@@ -13,9 +13,9 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1642 decisions (census stamp dc5c33dc52d01944, 2026-11-17) · 1421 bugs (368 open / 1051 closed / 2 held; highest OPEN = BUG-1574) · 123 open tasks (MUST 39 / SHOULD 80 / WORTH 4; OWNER-moved 1, pipeline-moved 122; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1643 decisions (census stamp 5b838ccc9eb34989, 2026-11-17) · 1422 bugs (368 open / 1052 closed / 2 held; highest OPEN = BUG-1574) · 123 open tasks (MUST 39 / SHOULD 80 / WORTH 4; OWNER-moved 1, pipeline-moved 122; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1642 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 903 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1642, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1643 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 904 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1643, D-2987/BUG-765)
 >
 > Open BUGS by severity (population = the census's 368 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 102 · 🟨 MED 199 · 🟩 LOW 52 · UNLABELLED 0 (BUG-757) of 368 open.
 >
@@ -15857,3 +15857,37 @@ undeclared reason is exactly what a crash is. The control now uses `.get(...) or
 why. This is the second time this sitting that a control's own shape hid the property it existed to state.
 
 **Cost.** 65/65 controls (58 + 7 new), one mutation, one R5 APPROVE (`sha256_16=4a32554e1bf1ad80`), 39 s to land.
+## D-3547 — debt that can be renamed is not governed by a ceiling on its name
+
+**The one-sentence version.** A declaration moves a row from one ceiling's population into another's without building
+anything, so two ceilings on two addends can both be satisfied by one act that moves rows between them — only a ceiling
+on the SUM can tell "I built it" from "I said I would".
+
+**How it was found.** By working out what the next act should be, minutes after the repair route became able to write
+the act. Writing the 67 verified declarations was lawful, honest row by row — and would have read:
+
+    before:  undecidable 67 (MUST 22), owed 3  — total ceiling BREACHED
+    after:   undecidable  0 (MUST  0), owed 70 — both ceilings met, rail GREEN, zero instruments built
+
+The hole was opened BY the fix that made the payment possible. That is the ordinary way this class is found: not by
+reading the rail, but by being one keystroke from using it.
+
+**Why the previous answer was right and incomplete.** D-3543 answered the same trick against one undifferentiated count
+by splitting the population by PRIORITY. That was correct, and it does not generalise: a subject-bearing declaration is
+a legitimate move, so no axis over either addend can distinguish building from promising. The arithmetic that does
+distinguish them is addition.
+
+**What is now measured, and it is four numbers instead of two.** `undecidable 67`, `owed 3`, `outstanding 70`,
+`MUST outstanding 23` — and the two new ceilings are born at exactly those measurements, so the rail is green on them
+today and can only fall.
+
+**The refactor that came with it, and the gate that caught its cost.** `ceiling_verdicts` is now a fold over `Axis`
+tuples, so a fourth axis would be data rather than a signature change. That refactor silently invalidated the declared
+mutation `the_load_bearing_ceiling_is_load_bearing`, whose `find` text stopped existing — and the mutation gate refused
+the ENTIRE run with "the declaration has DRIFTED from the bytes it claims to mutate, so it proves nothing", rather than
+passing quietly or skipping the entry. First time in this tree that a class of drift was caught by a REFACTOR rather
+than by a rule being deleted. The entry was repaired to mutate the PROPERTY (a non-total axis is compared at all) rather
+than one line of arithmetic, and the `why` now records why.
+
+**Cost.** 46/46 controls (38 + 8 new, of which the load-bearing one is INVARIANCE: declaring every undecidable row
+pays nothing), 101 mutations SEEN red + 1 negative control, one R5 APPROVE, one commit.

@@ -8,9 +8,9 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1642 decisions (census stamp dc5c33dc52d01944, 2026-11-17) · 1421 bugs (368 open / 1051 closed / 2 held; highest OPEN = BUG-1574) · 123 open tasks (MUST 39 / SHOULD 80 / WORTH 4; OWNER-moved 1, pipeline-moved 122; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1643 decisions (census stamp 5b838ccc9eb34989, 2026-11-17) · 1422 bugs (368 open / 1052 closed / 2 held; highest OPEN = BUG-1574) · 123 open tasks (MUST 39 / SHOULD 80 / WORTH 4; OWNER-moved 1, pipeline-moved 122; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1642 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 903 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1642, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1643 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 904 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1643, D-2987/BUG-765)
 >
 > Open BUGS by severity (population = the census's 368 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 102 · 🟨 MED 199 · 🟩 LOW 52 · UNLABELLED 0 (BUG-757) of 368 open.
 >
@@ -50289,3 +50289,43 @@ control"). R5: APPROVE from `gpt-oss-20b-MXFP4-Q8`, `sha256_16=4a32554e1bf1ad80`
 **NOT CLAIMED: that the 67 names are the right instruments.** The route now CAN declare them; this bug was the route,
 not the design. And an act being atomic does not make a name correct - a wrong name surfaces as a row that stays
 declared forever, which is the visible failure the declaration form was chosen for.
+
+## BUG-1580 (HIGH, FIXED 2026-11-17 by D-3547) — BOTH DECIDABILITY CEILINGS CAN BE PAID BY RELABELLING: DECLARING EVERY UNDECIDABLE ROW TAKES THE TOTAL AND THE LOAD-BEARING AXIS TO ZERO WHILE BUILDING NOTHING
+
+**Found by:** working out what the NEXT act should be, the minute the repair route was fixed. With `amend_row` able to
+perform the two-cell act (D-3546), the 67 verified `instrument_missing` declarations became WRITABLE for the first time.
+Writing them would have been lawful, honest row by row, and would have produced this reading:
+
+    before:  undecidable 67 (MUST 22), owed 3  - ceiling 61 BREACHED, MUST ceiling 22 met (at it)
+    after:   undecidable  0 (MUST  0), owed 70 - BOTH ceilings met, rail GREEN, ZERO instruments built
+
+Every one of those 67 declarations is TRUE - each names the instrument it owes, and each expires by itself the day that
+file appears. That is exactly what makes it dangerous: the mute needs no lie. `no_command_reason` moves a row from
+`undecidable` to `declared` without an instrument existing, so each addend is INDIVIDUALLY payable by relabelling, and
+two ceilings that govern two addends separately can both be paid by one act that moves rows between them.
+
+**THIS IS BUG-1576 ONE FLOOR UP.** That bug was the same trick against one undifferentiated count, and D-3543 answered
+it with a second AXIS (the MUST subset). The answer was right and incomplete: a declaration that names its instrument is
+a LEGITIMATE move, so no axis on either addend can distinguish "I built it" from "I said I would". Only the SUM can,
+because a relabelled row lands in the other addend and the sum does not move.
+
+**WHY IT WAS NOT FOUND EARLIER.** Because until this sitting the repair route could not write a two-cell act at all
+(BUG-1579), so the 67 declarations were not reachable and the hole had never been stood in front of. The hole was opened
+BY the fix that made the payment possible - which is the ordinary way this class is found: not by reading the rail, but
+by being one keystroke from using it.
+
+**FIXED (D-3547).** Two more shrink-only ceilings, both born at the measurement and both read through the SAME imported
+`ceiling_fault`:
+
+    outstanding_max        = undecidable + owed            = 70  (MUST: 23 = 22 + 1)
+    must_outstanding_max   = MUST undecidable + MUST owed  = 23
+
+Each carries its own anti-mute anchor in the same state file. A `declaration` now pays NOTHING toward either: it moves a
+row between the addends and the sum is invariant. A fall in the sum means an instrument was BUILT, a row CLOSED, or a
+prose gate named a command that already exists - and nothing else. MEASURED the same day, over 123 live rows: decidable
+41, declared 15, undecidable 67, owed 3, outstanding 70, MUST outstanding 23.
+
+**NOT CLAIMED: that the owed population is a good instrument.** It is a COUNT of rows that name an instrument the tree
+does not hold (`classify` returns `declared.instrument_missing` only when the gate names an ABSENT command), so it
+expires by itself and needs no maintenance. Whether those 67 names are the right instruments to build is a design
+question the rail cannot ask, and the summary deliberately does not pretend to.

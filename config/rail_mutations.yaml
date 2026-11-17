@@ -2122,8 +2122,8 @@ mutations:
   - id: the_load_bearing_ceiling_is_load_bearing
     subject: scripts/check_task_decidability.py
     op: replace
-    find: '    must_fault = ceiling_fault(must_max, must_observed, must_previous)'
-    replace: '    must_fault = ""  # MUTATION (D-3543): the load-bearing axis is compared no longer'
+    find: '    for axis in axes:'
+    replace: '    for axis in axes[:1]:  # MUTATION (D-3543): only the TOTAL is compared; every named axis is skipped'
     runner: scripts/check_task_decidability.py
     runner_args: [--selftest]
     expect: red
@@ -2136,6 +2136,13 @@ mutations:
       LOAD-BEARING subset is compared rather than counted, so the mutation makes that comparison constant and the
       control that asserts a MUST breach is REFUSED must red. The TOTAL's sentence is deliberately untouched by
       this mutation: if both axes went inert the marker would prove nothing about which one was load-bearing.
+      REPAIRED 2026-11-17 (D-3547) FOR EXACTLY THE REASON THIS ENTRY EXISTS: its original find-text was
+      `must_fault = ceiling_fault(must_max, must_observed, must_previous)`, and turning `ceiling_verdicts` into a
+      fold over `Axis` tuples made that line stop existing. The gate refused the ENTIRE run as "the declaration has
+      DRIFTED from the bytes it claims to mutate, so it proves nothing" - not a quiet pass, not a skipped entry. That
+      is the first time this class was caught by a REFACTOR rather than by a rule being deleted, and it is worth
+      recording: the mutation's subject is the PROPERTY (a non-total axis is compared at all), so the find-text
+      follows the code and the property stays.
   #: APPENDED 2026-11-17 (D-3544/BUG-1577): the fault was COMPUTED, PRINTED and then DISCARDED before the verdict, so
   #: the one rule the vocabulary exists to enforce ("an excuse wearing a declared code's clothes" is a fault, never an
   #: exemption) exited ZERO. The mutation is exactly the original defect - the sentence is built and then dropped -
@@ -2203,3 +2210,28 @@ mutations:
       NOT have fixed it - gate-first would have ADDED the absence code rather than hidden it - so the fix is the UNIT:
       the act. The mutation restores the one-cell behaviour and the three controls that state the property red, plus
       the laundering control, whose fixture now carries two cells and therefore also depends on the whole-set test.
+
+  #: APPENDED 2026-11-17 (D-3547): the OUTSTANDING axis, and the mute it exists to stop. A subject-bearing
+  #: `instrument_missing` declaration moves a row from `undecidable` to `declared` WITHOUT building anything, so 67
+  #: verified rows could have been declared in one lawful act that took `undecidable` 67 -> 0 and the load-bearing axis
+  #: 22 -> 0 - both ceilings satisfied, rail green, zero instruments built. The mutation drops the OWED addend, which is
+  #: exactly the state the axis was built to make impossible, and every control that states the invariance must red.
+  #: MEASURED by hand before declaring it: mutant rc=1 with the three FAIL lines below, baseline 46/46.
+  - id: the_outstanding_sum_counts_both_addends
+    subject: scripts/check_task_decidability.py
+    op: replace
+    find: '    return undecidable + owed, undecidable_must + owed_must'
+    replace: '    return undecidable, undecidable_must  # MUTATION (D-3547): the owed addend is forgotten'
+    runner: scripts/check_task_decidability.py
+    runner_args: [--selftest]
+    expect: red
+    mutated_rc: 1
+    marker: 'FAIL 0/8  OUTSTANDING: DECLARING every undecidable row pays NOTHING - the sum is identical before and after'
+    why: >-
+      D-3547 MEASURED 2026-11-17, one act after the repair route was fixed: with the route working, 67 verified rows
+      could be declared `instrument_missing` - honestly, each naming the instrument it owes - and both existing ceilings
+      would have gone GREEN while nothing was built. Each addend is individually payable by relabelling; the SUM is not,
+      because the row lands in the other addend. The mutation forgets the owed addend, so a declaration becomes a
+      payment again, and the three controls that state the sum's invariance red. The fourth property - that BUILDING an
+      instrument lowers it - is what distinguishes this axis from a second ledger of owed work, and it is controlled
+      too: a row that names an existing command leaves BOTH addends.

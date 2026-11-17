@@ -41783,3 +41783,35 @@ decisions:
   bugs:
   - BUG-1579
   does_not_supersede: []
+- id: D-3547
+  date: '2026-11-17'
+  state: ACTIVE
+  category: A CEILING ON ONE ADDEND CAN ALWAYS BE PAID BY RELABELLING - THE OUTSTANDING AXIS COUNTS UNDECIDABLE PLUS OWED, SO A DECLARATION MOVES A ROW BETWEEN THE ADDENDS AND THE SUM DOES NOT MOVE
+  title: Debt that can be renamed is not governed by a ceiling on its name. Two shrink-only outstanding ceilings - total and load-bearing - count undecidable PLUS owed, so only building an instrument (or
+    closing a row) can lower them.
+  decision: 'MEASURED 2026-11-17 (BUG-1580), the act after D-3546 made the two-cell declaration writable: `no_command_reason` moves a row from `undecidable` to `declared.instrument_missing` WITHOUT any
+    instrument existing, so 67 verified rows could have been declared in one lawful act that took `undecidable` 67 -> 0 AND the load-bearing axis 22 -> 0 - both ceilings satisfied, rail green, zero instruments
+    built. Every one of those declarations would have been TRUE, which is what makes it a mute: it needs no lie. THE RULE. `ceiling.outstanding_max` = undecidable + owed, and `ceiling.must_outstanding_max`
+    = MUST undecidable + MUST owed, both shrink-only, both enforced by the same imported `check_gate_oracle.ceiling_fault`, each with its own anti-mute anchor in the same state file. BORN AT THE MEASUREMENT
+    (70 = 67 + 3; 23 = 22 + 1), because a rail born red is the one a reader learns to ignore and this axis exists to stop a MUTE, not to demand payment today. THE PROPERTY. The sum is invariant under declaration
+    - the relabelled row lands in the other addend - so a fall in the sum means an instrument was BUILT, a row CLOSED, or a prose gate named a command that already exists, and nothing else. THE OWED ADDEND
+    IS NOT A SECOND LEDGER: it is read from the rows themselves, because `classify` returns `declared.instrument_missing` only when a row names a command the tree does not hold, so the population EXPIRES
+    BY ITSELF the day the named file appears. A ledger maintained beside the register would be a second home for one fact, which is how two homes begin to disagree (BUG-550''s family). THE SECOND AXIS IS
+    NOT OPTIONAL: declaring all 22 MUST rows leaves the total sum at 70 and takes the load-bearing axis 22 -> 0, so the pair must be summed on both populations or the load-bearing mute simply moves one
+    level up again. THE REFACTOR. `ceiling_verdicts` takes `Axis` tuples instead of six positional arguments, so a ceiling is a NUMBER WITH A NAME and a future axis is data rather than a signature change;
+    the total''s sentence is still emitted byte-identically so no existing reader or log marker breaks. NOT CLAIMED: that the 67 owed names are the right instruments, and NOT CLAIMED that the outstanding
+    ceiling makes the register honest - it makes the register unable to become dishonest by renaming, which is a smaller and provable claim.'
+  files:
+  - scripts/check_task_decidability.py
+  - config/decidability.yaml
+  - config/rail_mutations.yaml
+  related:
+  - D-3401
+  - D-3410
+  - D-3543
+  - D-3544
+  - D-3545
+  - D-3546
+  bugs:
+  - BUG-1580
+  does_not_supersede: []

@@ -2136,3 +2136,23 @@ mutations:
       LOAD-BEARING subset is compared rather than counted, so the mutation makes that comparison constant and the
       control that asserts a MUST breach is REFUSED must red. The TOTAL's sentence is deliberately untouched by
       this mutation: if both axes went inert the marker would prove nothing about which one was load-bearing.
+  #: APPENDED 2026-11-17 (D-3544/BUG-1577): the fault was COMPUTED, PRINTED and then DISCARDED before the verdict, so
+  #: the one rule the vocabulary exists to enforce ("an excuse wearing a declared code's clothes" is a fault, never an
+  #: exemption) exited ZERO. The mutation is exactly the original defect - the sentence is built and then dropped -
+  #: and it must red the arm that asserts a fault ALONE refuses the rail.
+  - id: a_fault_must_reach_the_verdict
+    subject: scripts/check_task_decidability.py
+    op: replace
+    find: '    return " | ".join(part for part in (ceiling_sentence, faults_sentence) if part)'
+    replace: '    return ceiling_sentence  # MUTATION (D-3544): the fault sentence is computed and then dropped'
+    runner: scripts/check_task_decidability.py
+    runner_args: [--selftest]
+    expect: red
+    mutated_rc: 1
+    marker: 'FAIL 0/5  FAULT ARM: a fault ALONE refuses the rail - both ceilings met and the run is still not green'
+    why: >-
+      BUG-1577, MEASURED 2026-11-17 while adding the subject rule and finding the subject rule would have inherited
+      the defect: faults were listed in the report but only the CEILING sentence reached the verdict, so a row with
+      an out-of-vocabulary reason exited zero and the count that governed and the count that was tolerated were two
+      different populations. The loaded property is that a fault reaches the VERDICT and not merely the page, so the
+      mutation drops it at the last line and the arm that states the rule must red.

@@ -73,6 +73,7 @@ from check_gate_oracle import ceiling_fault  # noqa: E402 - the ONE implementati
 from lib.write_guard import temp_beside  # noqa: E402 - BUG-1240: the ONE place a temp name is chosen (C6)
 from lib import git_subject  # noqa: E402 - BUG-1575/D-3520: "is this path IN the index" has ONE home
 from lib.decidability import (  # noqa: E402 - the ONE home of the vocabulary
+    NEEDS_SUBJECT,
     REASONS,
     command_targets,
     names_command,
@@ -116,6 +117,8 @@ def classify(
             return "decidable", "decidable.just_recipe"
     if reason:
         if reason in reasons:
+            if reason in NEEDS_SUBJECT and not (scripts or justs):
+                return "fault", "fault.reason_without_subject"
             return "declared", f"declared.{reason}"
         return "fault", "fault.reason_off_vocabulary"
     #: TWO MEANINGS, TWO CODES (D-3520 clause 2, measured 2026-11-15). A gate that NAMES a command the tree does
@@ -301,6 +304,18 @@ def selftest() -> int:
             {"gate": "none", "no_command_reason": "word_owed"},
             "declared",
             "declared.word_owed",
+        ),
+        (
+            "an instrument_missing row that NAMES its instrument is DECLARED - and self-expires the day it exists",
+            {"gate": "run `python3 scripts/should_exist_someday.py`", "no_command_reason": "instrument_missing"},
+            "declared",
+            "declared.instrument_missing",
+        ),
+        (
+            "an instrument_missing row that names NO instrument is a FAULT - a subjectless declaration cannot expire",
+            {"gate": "a command that prints every module over the cap", "no_command_reason": "instrument_missing"},
+            "fault",
+            "fault.reason_without_subject",
         ),
         (
             "an OUT-OF-VOCABULARY reason is a FAULT, never an exemption",
@@ -545,6 +560,45 @@ def selftest() -> int:
     for name, good in must_cases:
         must_ok += good
         print(f"{'PASS' if good else 'FAIL'} {must_ok}/{len(must_cases)}  {name}")
+    #: D-3544/BUG-1577: THE FAULT ARM. A fault was PRINTED and never REACHED THE VERDICT, so a row with an
+    #: out-of-vocabulary reason exited zero - the row was named and nothing acted on it, which is worse than silence
+    #: because it looks like the rail noticed. Three arms: a clean run stays silent, the ceiling sentence survives
+    #: byte-identically so no existing reader breaks, and a fault ALONE refuses even when both ceilings are met.
+    fault_cases: tuple[tuple[str, bool], ...] = (
+        (
+            "FAULT ARM: a fault ALONE refuses the rail - both ceilings met and the run is still not green",
+            refusal_sentence("", 1) != "" and "1 row(s) carry a FAULT" in refusal_sentence("", 1),
+        ),
+        (
+            "FAULT ARM: the ceiling sentence survives byte-identically inside the refusal (no reader breaks)",
+            refusal_sentence("90 fault(s) exceed the declared ceiling of 61", 0)
+            == "90 fault(s) exceed the declared ceiling of 61",
+        ),
+        (
+            "FAULT ARM: a clean run is SILENT - the arm cannot invent a fault",
+            refusal_sentence("", 0) == "",
+        ),
+        (
+            "FAULT ARM: the reason_faults home and this rail AGREE about a subjectless declaration (C12)",
+            bool(reason_faults({"gate": "a command that prints things", "no_command_reason": "instrument_missing"}))
+            and classify(
+                {"gate": "a command that prints things", "no_command_reason": "instrument_missing"},
+                files,
+                recipes,
+                REASONS,
+            )
+            == ("fault", "fault.reason_without_subject"),
+        ),
+        (
+            "FAULT ARM: the other two reasons are EXEMPT from the subject rule (a person is not a path)",
+            not reason_faults({"gate": "none", "no_command_reason": "word_owed"})
+            and not reason_faults({"gate": "none", "no_command_reason": "third_party_owed"}),
+        ),
+    )
+    fault_ok = 0
+    for name, good in fault_cases:
+        fault_ok += good
+        print(f"{'PASS' if good else 'FAIL'} {fault_ok}/{len(fault_cases)}  {name}")
     return (
         0
         if ok == len(cases)
@@ -554,6 +608,7 @@ def selftest() -> int:
         and memory_ok == len(memory_cases)
         and subject_ok == len(subject_cases)
         and must_ok == len(must_cases)
+        and fault_ok == len(fault_cases)
         else 1
     )
 
@@ -714,6 +769,27 @@ def ceiling_verdicts(
     return " | ".join(faults)
 
 
+def refusal_sentence(ceiling_sentence: str, faults: int) -> str:
+    """THE RAIL'S EXIT DECISION: a ceiling breach OR any fault (D-3544/BUG-1577).
+
+    MEASURED 2026-11-17 and it was fail-open: faults were PRINTED (`undecidable`/`fault` both listed) but only the
+    ceiling sentence reached the verdict, so a row with an out-of-vocabulary reason - "an excuse wearing a declared
+    code's clothes", the one thing this rail exists to remove - exited ZERO. The count that governs and the count
+    that is tolerated were two different populations, and the smaller one decided.
+
+    The ceiling sentence is returned BYTE-IDENTICAL when there are no faults, so a reader, a log marker or a bug
+    report that knows the old message still matches it (the same discipline D-3543 clause 2 applied to the axes).
+    """
+    faults_sentence = ""
+    if faults:
+        faults_sentence = (
+            f"{faults} row(s) carry a FAULT (an out-of-vocabulary reason, or a declaration that names no instrument) - "
+            "a fault is never tolerated and is never counted away by a ceiling, because the row is not merely "
+            "undecidable, it is MISSTATED (D-3544)"
+        )
+    return " | ".join(part for part in (ceiling_sentence, faults_sentence) if part)
+
+
 def main(argv: list[str] | None = None) -> int:
     """Report the reading, or write the receipt. The count is compared to a declared, shrink-only ceiling."""
     ap = argparse.ArgumentParser(description="is this task row closable by a machine? (T-359)")
@@ -776,6 +852,7 @@ def main(argv: list[str] | None = None) -> int:
         except (OSError, ValueError, KeyError, TypeError):
             previous = last_observation = must_previous = must_last_observation = None
     verdict = ceiling_verdicts(ceiling, undecidable, previous, must_max, undecidable_must, must_previous)
+    refusal = refusal_sentence(verdict, counts.get("fault", 0))
 
     print(
         f"task decidability: {len(rows)} live row(s) - decidable {counts.get('decidable', 0)}, "
@@ -836,7 +913,7 @@ def main(argv: list[str] | None = None) -> int:
                     "authority": ["T-359", "D-3401", "D-3410", "D-3413", "D-3523"],
                     "measured": date.today().isoformat(),
                     "population": {"source": "config/task_register.yaml", "live_rows": len(rows)},
-                    "compliant": verdict == "",
+                    "compliant": refusal == "",
                     "ceiling": {
                         "undecidable_max": ceiling,
                         "must_undecidable_max": must_max,
@@ -856,8 +933,8 @@ def main(argv: list[str] | None = None) -> int:
         )
         print(f"\nreceipt: {path.relative_to(ROOT)}")
 
-    if verdict:
-        print(f"REFUSED: {verdict}", file=sys.stderr)
+    if refusal:
+        print(f"REFUSED: {refusal}", file=sys.stderr)
         return 1
     return 0
 

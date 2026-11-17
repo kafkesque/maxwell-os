@@ -13,9 +13,9 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1639 decisions (census stamp 63a1d1b4a05e2b30, 2026-11-17) · 1418 bugs (368 open / 1048 closed / 2 held; highest OPEN = BUG-1574) · 127 open tasks (MUST 40 / SHOULD 81 / WORTH 6; OWNER-moved 1, pipeline-moved 126; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1640 decisions (census stamp 1fcf328d4ea48426, 2026-11-17) · 1419 bugs (368 open / 1049 closed / 2 held; highest OPEN = BUG-1574) · 127 open tasks (MUST 40 / SHOULD 81 / WORTH 6; OWNER-moved 1, pipeline-moved 126; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1639 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 900 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1639, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1640 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 901 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1640, D-2987/BUG-765)
 >
 > Open BUGS by severity (population = the census's 368 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 102 · 🟨 MED 199 · 🟩 LOW 52 · UNLABELLED 0 (BUG-757) of 368 open.
 >
@@ -15735,3 +15735,55 @@ One more thing is true and is not fixed here. The new anchor lives in the same g
 so it inherits the same weakness T-445 already exists to pay: `rm temp/*` on a cleaned machine buys a fresh anchor and
 a fresh anchor makes the raise check vacuous. That is one hole with one owner and one repair. Building a second, more
 durable state mechanism for the second axis would have been two holes with two.
+D-3544 (2026-11-17) — A declaration must name its subject and a fault must reach the verdict, because an instrument
+that can name a problem without acting on it is the defect it was built to remove.
+
+The question was small and specific: what does `instrument_missing` mean? The vocabulary answers it well. An
+instrument should exist and does not yet, which is a task of its own; each reason names who owes the missing command.
+Then the predicate was read, and it accepted the reason with no subject at all.
+
+That matters because a missing instrument is a COMMAND, and a command has a path. A declaration that names no path
+is not a weaker declaration, it is an unfalsifiable one. It says "something should exist", forever. The day the
+something exists, nothing can tell, because nothing knows what to look for. And there is a second cost that is worse
+than the first: a declared row carries no fault code, so the one route that could have named its subject - the
+amendment route, which requires a fault to repair - was closed to it. The row was not merely vague. It was stuck.
+
+T-378 is the tree's only such row and it is a good illustration of the shape: 926 bytes, careful prose, "a command
+that prints every module the deep tier would be asked to review over the declared cap", and no name. Anyone reading
+it after the work is done has to re-derive whether it was done. That is the exact tax T-359 was filed about, one
+level down.
+
+So the rule is that an `instrument_missing` row must name the instrument it says is missing. The lawful form already
+existed and had simply never been required: the gate names the command, the reason declares it absent. It has a
+property no other declaration in this tree has - it expires by itself. The day the path appears, the rail flips the
+row from declared to decidable with no edit, no decision, and nobody's memory. That is why I would not build a
+hand-kept list of owed instruments or a second ledger for them: the register row already is the ledger, and a second
+home for a fact is how two homes start disagreeing.
+
+The other two reasons are exempt and the exemption is deliberate. A human signature and a third party's release have
+no path to name. Demanding one would be decoration that no reader could check, and this rail's own doctrine is that
+it cannot ask whether a declared reason is true. Adding a requirement it cannot verify would be the vocabulary
+acquiring a fourth, vaguer member by the back door.
+
+Then the measurement that was written to enforce this found something it was not looking for. Faults were listed on
+the page and then dropped before the verdict: the rail decided on the ceiling sentence alone. A row with an
+out-of-vocabulary reason - the thing the rail's own docstring calls an excuse wearing a declared code's clothes -
+exited zero. The count that governed and the count that was tolerated were two different populations, and the
+smaller one decided. It had never been noticed because the tree happened to carry no faults at that moment, so the
+arm had never been exercised and nothing had ever disagreed with it.
+
+That is why both clauses are one record. They are the same failure from two ends: a row that misstates its own debt
+and nothing detects it, and a rail that detects a misstatement and nothing acts. Shipping the new fault code into a
+rail that prints faults and ignores them would have been the defect reproducing itself inside the commit that fixed
+it.
+
+The fix is small and its shape is the point. A missing instrument now carries a fault, so it becomes amendable for
+the first time; naming the instrument removes the fault and leaves a declaration that expires on its own. That was
+proven, not argued: T-378 was amended to name `python3 scripts/deep_tier_cap_report.py`, the amend was accepted, and
+the fault count went to zero with the refusal sentence back to the ceiling alone. And the verdict now takes both
+numbers, with the ceiling sentence preserved byte for byte so that anything which knows the old message still
+matches it.
+
+The honest ceiling on this: none of it makes a declared reason true. Nothing in this tree can check that, and the
+record says so. What it makes true is narrower and more useful - a declaration names something, a fault reaches the
+verdict, and the sentence a person reads says which of the two failed.

@@ -4982,12 +4982,28 @@ tasks:
   evidence: 'MEASURED 2026-11-12 by `for f in scripts/*.py pipeline/*.py scripts/lib/*.py; do wc -c` (2 past the cap, 13 in the 80k-100k band, listed above). The rail''s own refusal names the class: `scripts/check_r5_verdicts.py::certify()`
     returns `oversized` BEFORE it looks at any draw, so an oversized module is MECHANICAL and UNEXEMPTABLE - it cannot carry a verdict at any budget, which is why `scripts/apply_admission.py` at 152,894
     bytes was un-reviewable and therefore un-committable until D-3448 split it.'
-  gate: 'ONE READING, ONE INSTRUMENT, AND NO SPLIT ORDERED BY THIS ROW. (1) A command that prints every module the deep tier would be asked to review over the declared cap, with the headroom in bytes and
-    the declaring key read from `config/r5_review_gate.yaml` rather than restated (C12), so the debt is known BEFORE an edit rather than at the rail. (2) Its output is recorded once as evidence, so the
-    next session inherits a number instead of a surprise. (3) Wiring it into `scripts/run_ladder.py` is a SEPARATE, optional step and is deliberately NOT part of this row: a check that fails a scan for
-    a debt nobody is about to pay turns the ladder red for a condition that harms nothing until the next edit. (4) No module is split by this row: a split is its own sitting with its own controls and its
-    own R5 verdict (D-3448''s shape), because a split performed to satisfy a counter is a refactor a reviewer cannot tell from a regression.'
+  gate: 'ONE READING, ONE INSTRUMENT, AND NO SPLIT ORDERED BY THIS ROW. (1) `python3 scripts/deep_tier_cap_report.py` - THE INSTRUMENT THIS ROW OWES, NAMED SO THE DECLARATION CAN EXPIRE (D-3544): a command
+    that prints every module the deep tier would be asked to review over the declared cap, with the headroom in bytes and the declaring key read from `config/r5_review_gate.yaml` rather than restated (C12),
+    so the debt is known BEFORE an edit rather than at the rail. (2) Its output is recorded once as evidence, so the next session inherits a number instead of a surprise. (3) Wiring it into `scripts/run_ladder.py`
+    is a SEPARATE, optional step and is deliberately NOT part of this row: a check that fails a scan for a debt nobody is about to pay turns the ladder red for a condition that harms nothing until the next
+    edit. (4) No module is split by this row: a split is its own sitting with its own controls and its own R5 verdict (D-3448''s shape), because a split performed to satisfy a counter is a refactor a reviewer
+    cannot tell from a regression.'
   no_command_reason: instrument_missing
+  narrowed:
+  - gate:
+      before: 'ONE READING, ONE INSTRUMENT, AND NO SPLIT ORDERED BY THIS ROW. (1) A command that prints every module the deep tier would be asked to review over the declared cap, with the headroom in bytes
+        and the declaring key read from `config/r5_review_gate.yaml` rather than restated (C12), so the debt is known BEFORE an edit rather than at the rail. (2) Its output is recorded once as evidence,
+        so the next session inherits a number instead of a surprise. (3) Wiring it into `scripts/run_ladder.py` is a SEPARATE, optional step and is deliberately NOT part of this row: a check that fails
+        a scan for a debt nobody is about to pay turns the ladder red for a condition that harms nothing until the next edit. (4) No module is split by this row: a split is its own sitting with its own
+        controls and its own R5 verdict (D-3448''s shape), because a split performed to satisfy a counter is a refactor a reviewer cannot tell from a regression.'
+      after: 'ONE READING, ONE INSTRUMENT, AND NO SPLIT ORDERED BY THIS ROW. (1) `python3 scripts/deep_tier_cap_report.py` - THE INSTRUMENT THIS ROW OWES, NAMED SO THE DECLARATION CAN EXPIRE (D-3544): a
+        command that prints every module the deep tier would be asked to review over the declared cap, with the headroom in bytes and the declaring key read from `config/r5_review_gate.yaml` rather than
+        restated (C12), so the debt is known BEFORE an edit rather than at the rail. (2) Its output is recorded once as evidence, so the next session inherits a number instead of a surprise. (3) Wiring
+        it into `scripts/run_ladder.py` is a SEPARATE, optional step and is deliberately NOT part of this row: a check that fails a scan for a debt nobody is about to pay turns the ladder red for a condition
+        that harms nothing until the next edit. (4) No module is split by this row: a split is its own sitting with its own controls and its own R5 verdict (D-3448''s shape), because a split performed to
+        satisfy a counter is a refactor a reviewer cannot tell from a regression.'
+      date: '2026-11-17'
+      because: D-3544
 - id: T-377
   priority: MUST
   state: done

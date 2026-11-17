@@ -41688,3 +41688,36 @@ decisions:
   bugs:
   - BUG-1576
   does_not_supersede: []
+- id: D-3544
+  date: '2026-11-17'
+  state: ACTIVE
+  category: A DECLARATION MUST NAME ITS SUBJECT, AND A FAULT MUST REACH THE VERDICT - BECAUSE AN INSTRUMENT THAT CAN NAME A PROBLEM WITHOUT ACTING ON IT IS THE DEFECT IT WAS BUILT TO REMOVE
+  title: A missing instrument has a PATH, so a declaration that names none can be neither checked nor expired; and a fault that is printed without reaching the verdict is not a finding, it is decoration
+  decision: 'MEASURED 2026-11-17 (BUG-1577) by asking a narrower question than usual: what does `instrument_missing` actually mean? The vocabulary''s own docstring answers "an instrument SHOULD exist and
+    does not yet, which is a task of its own", and "each names WHO owes the missing command" - and the predicate accepted it with NO SUBJECT AT ALL. T-378 was the tree''s only such row: 926 bytes describing
+    "a command that prints every module the deep tier would be asked to review over the declared cap" and not naming it. Such a declaration can be neither checked nor EXPIRED - the day the instrument is
+    written nothing can tell - and because a DECLARED row carries no fault code it was also UNREPAIRABLE, since `amend_row` refuses a cell that carries no fault. THE RULE. An `instrument_missing` row must
+    name the command that should exist; the lawful form is the SUBJECT-BEARING one (`gate` names the command, `no_command_reason: instrument_missing` declares it absent), and it carries its own expiry because
+    the rail flips `declared.instrument_missing` to `decidable.command` by itself the day the path appears. It is the only form of debt in this tree that pays itself off without an edit, and that is the
+    whole argument for it over a hand-kept list of owed instruments or a second ledger - either of which would be a second home for a fact the register row already holds. A subjectless one is `fault.reason_without_subject`,
+    from `NEEDS_SUBJECT` in the ONE pure home, so the birth gate and the corpus rail read the same constant (C12). THE OTHER TWO REASONS ARE EXEMPT ON PURPOSE: a human signature and a third party''s release
+    have no path to name, and a path requirement there would be decoration no reader could check - the rail''s own doctrine is that it cannot ask whether a declared reason is TRUE, and pretending otherwise
+    is how a vocabulary acquires a fourth, vaguer member. AND A FAULT MUST REACH THE VERDICT. The measurement that found limb 1 found that faults were LISTED and then dropped: `main` decided on the ceiling
+    sentence alone, so a row with an out-of-vocabulary reason - "an excuse wearing a declared code''s clothes", the one thing this rail exists to remove - exited ZERO, and the count that governed and the
+    count that was tolerated were two different populations. `refusal_sentence(ceiling_sentence, faults)` is now the ONE exit decision, returning the ceiling sentence BYTE-IDENTICAL when there are no faults
+    so every existing reader still matches it (the discipline D-3543 clause 2 established). This clause had to land BEFORE the rule that depends on it: shipping a new fault code into a rail that prints
+    faults and ignores them would have been the defect reproducing itself in the same commit. NOT CLAIMED: that a declared reason is true - nothing in this tree can check that, and this record does not
+    pretend to. It claims that a declaration names a checkable subject, that a fault reaches the verdict, and that the sentence a human reads names which of the two failed.'
+  files:
+  - scripts/lib/decidability.py
+  - scripts/check_task_decidability.py
+  - config/rail_mutations.yaml
+  related:
+  - D-3401
+  - D-3410
+  - D-3413
+  - D-3521
+  - D-3543
+  bugs:
+  - BUG-1577
+  does_not_supersede: []

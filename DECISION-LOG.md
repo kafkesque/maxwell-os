@@ -13,11 +13,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1654 decisions (census stamp be7dcdb7430409fa, 2026-11-18) · 1434 bugs (369 open / 1063 closed / 2 held; highest OPEN = BUG-1587) · 122 open tasks (MUST 38 / SHOULD 80 / WORTH 4; OWNER-moved 1, pipeline-moved 121; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1655 decisions (census stamp cbdbafed8ec6c801, 2026-11-18) · 1435 bugs (368 open / 1065 closed / 2 held; highest OPEN = BUG-1587) · 122 open tasks (MUST 38 / SHOULD 80 / WORTH 4; OWNER-moved 1, pipeline-moved 121; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1654 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 915 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1654, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1655 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 916 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1655, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 369 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 103 · 🟨 MED 199 · 🟩 LOW 52 · UNLABELLED 0 (BUG-757) of 369 open.
+> Open BUGS by severity (population = the census's 368 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 102 · 🟨 MED 199 · 🟩 LOW 52 · UNLABELLED 0 (BUG-757) of 368 open.
 >
 > **OWNER LANE (1) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -16353,3 +16353,28 @@ printed twenty-seven rows where fourteen were `from pipeline import <someone els
 the loud direction is unusable as evidence (D-3273). Three shapes are edges, a fourth question — configs, rails and
 specs that merely MENTION the path — is answered by a separate recipe labelled TEXTUAL, and an unresolvable subject
 exits differently from one with no importers, because that empty answer is the inference that produced the bug.
+D3559 (2026-11-18) — a shared rule is not shared protection.
+
+T-445 closed the anti-mute defect for the decidability ceilings and ended its evidence with "NOT DONE: the
+gate-oracle half". Doing that half found two bypasses, and only one of them was the one the bug described. The
+gate-oracle ceiling kept its pre-image in a gitignored runtime file, so `rm` made the raise lawful; and it was read
+only inside an arm that returned early unless the task register was itself in the commit, so a commit that raised the
+number and touched nothing else never ran the check at all. The mute did not need the file deleted. It needed a commit
+with no register in it.
+
+The class is the reason the first fix missed it: the RULE is shared, `check_task_decidability` imports `ceiling_fault`
+from this rail, and the fix landed on one caller's anchor while the shared rule's other caller kept a deletable one. A
+shared rule is not shared protection, because the pre-image is each caller's own question and only one of the two was
+asked.
+
+So the repair is order, commit and price. The check runs before the subject question, so the second door closes by
+sequence rather than by another rule; the pre-image is the staged blob against HEAD through the imported licence
+implementation, so it cannot be deleted because git is not a file on this machine to be cleaned; and the price of a
+rise is a decision the commit adds, with the map empty today. The rail's own runtime anchor, its atomic write and its
+read-back are deleted with it - once git answers the raise question, a file that only that question read is pure
+attack surface. What remains in temp is the observation a TREND needs, which is a different fact and is not the
+protection.
+
+Two faults of prose survive and no writer can repair them: T-367's `why` describes the deleted write, and T-445's
+closure still says this half was owed. Both routes refuse an amendment of a clean cell, so the correction lives in
+BUG-1593, in BUG-1508's own close and here, where a reader searching this subject will meet it.

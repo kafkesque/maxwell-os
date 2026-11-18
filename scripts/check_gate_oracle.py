@@ -44,6 +44,7 @@ Run:  python3 scripts/check_gate_oracle.py            # report (exit 1 when a FA
 from __future__ import annotations
 
 import argparse
+import ast
 import json
 import re
 import subprocess
@@ -51,14 +52,24 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-#: The path bootstrap runs BEFORE the first-party import it enables (the same shape check_task_decidability declares):
-#: BUG-1240's remedy is ONE helper, so this rail imports it rather than composing a temp name of its own (C12).
+#: The path bootstrap runs BEFORE the first-party import it enables (the same shape check_task_decidability declares).
 sys.path.insert(0, str(ROOT / "scripts"))
-from lib.write_guard import temp_beside  # noqa: E402
+#: T-445's REMAINING HALF (D-3559): the shrink-only rule's PRE-IMAGE is a commit, not a file. `ceiling_fault` below
+#: is still the ONE implementation of the rule and is IMPORTED BY check_task_decidability, so it is not re-written
+#: here; what moved is the thing this rail compares the ceiling AGAINST. `ceiling_licence_faults` compares the staged
+#: blob with HEAD and prices a rise with a decision, and it lives in `lib.decidability` because that is where the
+#: anchor's history already is - one home, imported, never copied (C12).
+from lib.decidability import ceiling_licence_faults  # noqa: E402
 
 REGISTER = ROOT / "config" / "task_register.yaml"
 #: The rail's tolerated-fault ceiling and its trigger path: ONE home, read at run time (T-367, C12).
 GATE_CFG = ROOT / "config" / "gate_oracle.yaml"
+#: THE SAME CONFIG AS AN AXIS, in the shape the licence rule compares: a label -> dotted path map, so the fault
+#: sentence and the config address cannot drift apart, and a second ceiling added here is declared rather than
+#: remembered.
+GATE_REL = "config/gate_oracle.yaml"
+GATE_AXES: dict[str, str] = {"tolerated_faults": "commit_rail.tolerated_faults"}
+GATE_LICENCE = "commit_rail.ceiling_raise_licence"
 LIVE_STATES = frozenset({"open", "blocked", "doing"})
 #: Directories whose contents are NOT candidate command targets: historical, generated, or a corpus. A basename
 #: found only here does not establish that a gate's path is "wrong" - it establishes nothing.
@@ -264,7 +275,7 @@ def selftest() -> int:
     )
     checks.append(
         (
-            "a RAISED ceiling is REFUSED above what a previous run observed",
+            "a RAISED ceiling is REFUSED above its pre-image (the shared arm check_task_decidability feeds)",
             ceiling_fault(1, 0, 0) != "",
         )
     )
@@ -272,6 +283,20 @@ def selftest() -> int:
         (
             "a first run with no recorded observation is ALLOWED (monotonicity is stated, not invented)",
             ceiling_fault(0, 0, None) == "",
+        )
+    )
+    # 14-15. THE ANCHOR IS A COMMIT (T-445's remaining half, D-3559). Two controls, because the repair is two claims:
+    # the arm this rail now asks must leave the BREACH rule untouched, and the rail must hold no path it could open.
+    checks.append(
+        (
+            "a LICENSED raise leaves only the BREACH arm live (0 faults under it passes, 1 still does not)",
+            ceiling_fault(1, 0, 1) == "" and ceiling_fault(1, 2, 1) != "",
+        )
+    )
+    checks.append(
+        (
+            "no string constant in this rail names a path under a gitignored directory (the anchor is the COMMIT)",
+            not gitignored_path_constants(),
         )
     )
 
@@ -321,6 +346,14 @@ def ceiling_fault(ceiling: int, observed: int, previous: int | None) -> str:
 
     Returns a fault sentence or ''. A rail born red is muted in exactly one move - someone raises the
     tolerated count - so the move itself has to be refused, not merely discouraged (T-367 clause c).
+
+    TWO ARMS, AND A CALLER MAY ASK FOR ONLY ONE. `previous=None` is the documented NO-PRE-IMAGE arm and returns '' -
+    right for a ceiling nobody has ever observed, and the arm that turned a DELETABLE anchor into a whole bypass
+    (T-445/BUG-1508). The RAISE arm is therefore no longer fed by a file: `main` asks `ceiling_licence_faults`, whose
+    pre-image is the COMMIT and whose price is a decision, and then calls THIS function with the pre-image set to the
+    new ceiling, which leaves only the BREACH arm live. That is the same call `check_task_decidability
+    .ceiling_verdicts` already makes for a licensed axis, and it is deliberately the same implementation rather than
+    a second statement of the rule (C12/D-353).
     """
     if previous is None:
         return ""
@@ -334,6 +367,27 @@ def ceiling_fault(ceiling: int, observed: int, previous: int | None) -> str:
     return ""
 
 
+def gitignored_path_constants() -> list[str]:
+    """Every STRING CONSTANT in this module naming a path under a gitignored directory. Expected: none.
+
+    T-445's pin, and it is a pin rather than a comment because a comment cannot run. This rail kept its anti-mute
+    pre-image in a file under the gitignored temp directory, so `rm` on that file was a COMPLETE bypass of the
+    shrink-only rule: `previous` became None, and `ceiling_fault` reads None as "first observation" (BUG-1508, the
+    same defect one ceiling over). The history stays in the source as prose; what a control can hold is the part
+    that made the file reachable - a constant a caller could hand to `open`. Prose about the past is allowed to name
+    the path; a CONSTANT is what a bypass is built out of.
+    """
+    tree = ast.parse(Path(__file__).read_text(encoding="utf-8"))
+    return [
+        node.value
+        for node in ast.walk(tree)
+        if isinstance(node, ast.Constant)
+        and isinstance(node.value, str)
+        and "temp" in node.value
+        and "/" in node.value
+    ]
+
+
 def staged_paths() -> set[str]:
     """The staged set, as git answers it. Used only to decide whether this rail has a subject this commit."""
     out = subprocess.run(
@@ -344,11 +398,6 @@ def staged_paths() -> set[str]:
         check=False,
     )
     return {line.strip() for line in out.stdout.splitlines() if line.strip()}
-
-
-def state_path() -> Path:
-    """Where the last observed fault count is kept - runtime state, gitignored, same disposition as the ladder."""
-    return ROOT / "temp" / "gate_oracle_last.json"
 
 
 def main(argv: list[str]) -> int:
@@ -368,9 +417,35 @@ def main(argv: list[str]) -> int:
 
     import yaml  # local import: --selftest must run without site-packages yaml
 
-    if args.staged and "config/task_register.yaml" not in staged_paths():
-        print("gate oracle: no subject in this commit (config/task_register.yaml is not staged)")
-        return 0
+    if args.staged:
+        #: T-445'S REMAINING HALF (D-3559) — ASKED BEFORE THE SUBJECT QUESTION, for the reason
+        #: check_task_decidability#staged_main asks it there: a ceiling can be RAISED by a commit that touches neither
+        #: the register nor any row, so a check that runs only when the trigger path is staged is skipped by exactly
+        #: the commit that moves the number.
+        #:
+        #: WHAT WAS WRONG. The pre-image was `temp/gate_oracle_last.json`, a gitignored runtime file, so `rm temp/*`
+        #: (or a fresh clone, which never had it) made `previous` None - and `ceiling_fault` reads a None pre-image as
+        #: "first observation" and returns ''. The one move this rail exists to refuse was therefore ACCEPTED on any
+        #: machine whose temp directory had been cleaned, which is BUG-1508 exactly, one ceiling over: the remedy was
+        #: applied to the decidability ceilings (D-3556/D-3557) and this one kept the anchored-in-a-file shape.
+        #:
+        #: WHAT REPLACES IT. The pre-image is the COMMIT (staged blob versus HEAD) and the price of a rise is a
+        #: DECISION this commit ADDS. A licence that already existed at HEAD licenses nothing - otherwise any later
+        #: edit could spend it again - so the map in config/gate_oracle.yaml is empty by default and a lawful rise
+        #: costs an act on the same terms the decidability ceilings do.
+        licence = ceiling_licence_faults(GATE_REL, GATE_AXES, GATE_LICENCE)
+        if licence:
+            for fault in licence:
+                print("  " + fault)
+            print(
+                f"REFUSED: {len(licence)} ceiling change(s) that no decision of THIS commit licenses "
+                "(T-445/BUG-1508)",
+                file=sys.stderr,
+            )
+            return 1
+        if "config/task_register.yaml" not in staged_paths():
+            print("gate oracle: no subject in this commit (config/task_register.yaml is not staged)")
+            return 0
 
     doc = yaml.safe_load(REGISTER.read_text(encoding="utf-8")) or {}
     tasks = doc.get("tasks") or []
@@ -382,15 +457,11 @@ def main(argv: list[str]) -> int:
         if ceiling is None:
             print(f"FAIL-CLOSED (C16): {why}", file=sys.stderr)
             return 1
-        previous: int | None = None
-        if state_path().is_file():
-            try:
-                previous = int(
-                    json.loads(state_path().read_text(encoding="utf-8"))["observed_faults"]
-                )
-            except (OSError, ValueError, KeyError, TypeError):
-                previous = None
-        verdict = ceiling_fault(ceiling, len(faults), previous)
+        #: The BREACH arm only. The RAISE is priced above by `ceiling_licence_faults`, and asking this function with
+        #: the pre-image set to the new ceiling is how the same implementation says "HEAD already declares this
+        #: number" - the raise arm cannot fire and the breach arm is untouched. Asked with `None` instead it would
+        #: waive BOTH (that is the arm the deleted anchor used to reach).
+        verdict = ceiling_fault(ceiling, len(faults), ceiling)
         print(
             f"gate oracle (commit rail): {len(faults)} fault(s) against a declared ceiling of {ceiling}, "
             f"{len(notes)} note(s) - notes never fail a commit"
@@ -399,18 +470,6 @@ def main(argv: list[str]) -> int:
             print(f"  FAULT [{code}] {msg}")
         if verdict:
             print(f"REFUSED: {verdict}", file=sys.stderr)
-            return 1
-        state_path().parent.mkdir(parents=True, exist_ok=True)
-        tmp = temp_beside(state_path())  #: BUG-1240: unique per process, never a name two runs share
-        payload = json.dumps({"observed_faults": len(faults), "ceiling": ceiling}) + "\n"
-        tmp.write_text(payload, encoding="utf-8")
-        tmp.replace(state_path())  #: C6 - atomic replace, never a torn count
-        #: THE WRITE IS READ BACK (the same clause the decidability rail carries, R5 deep review 2026-11-10): the
-        #: state file is what a later run compares its fault count against, so the bytes on disk must be PROVED to
-        #: be the bytes intended rather than assumed from a successful rename (C16).
-        if state_path().read_text(encoding="utf-8") != payload:
-            print("FAIL: " + str(state_path().relative_to(ROOT)) + " does not read back the bytes that were "
-                  "written - the count a later run compares its ceiling against is unproved (C16)", file=sys.stderr)
             return 1
         return 0
 

@@ -42325,3 +42325,57 @@ decisions:
   - BUG-1592
   does_not_supersede:
   - D-3555
+- id: D-3559
+  date: '2026-11-18'
+  state: ACTIVE
+  category: A SHARED RULE IS NOT SHARED PROTECTION - THE ANTI-MUTE ANCHOR WAS REMOVED FROM ONE OF THE TWO CEILINGS THAT USE IT, AND THE OTHER BOTH KEPT THE DELETABLE FILE AND COULD BE SKIPPED ENTIRELY BY
+    A COMMIT WITH NO REGISTER IN IT
+  title: Give the gate-oracle ceiling the pre-image the decidability ceilings already have - the COMMIT, priced by a decision - and delete the last runtime anchor from the code path. Closes the remainder
+    T-445 declared and fixes BUG-1593.
+  decision: 'THE REMAINDER, NAMED BY THE ROW THAT CLOSED THE FIRST HALF. T-445''s closure evidence ends "NOT DONE: the gate-oracle half". This act is that half, and it was found to be more than a copy-paste:
+    the rail had TWO bypasses and only one of them was the one the bug described. THE ONE THE BUG DESCRIBED. `check_gate_oracle` kept its pre-image in `temp/gate_oracle_last.json` - a gitignored runtime
+    file - and passed the previous fault count to `ceiling_fault` as the third argument. `rm` on that file (or a fresh clone, which never had it) made the pre-image None, and that function returns "" for
+    a None pre-image: the documented "first observation" arm. So `tolerated_faults` could be raised to any number on any machine that had cleaned its temp directory. Byte for byte BUG-1508, one ceiling
+    over. THE ONE NOBODY HAD NAMED. The ceiling was read only inside `if args.staged`, and that arm returned early unless `config/task_register.yaml` was itself in the commit. A commit that raised `tolerated_faults`
+    and touched nothing else never ran the check at all - it printed "no subject in this commit" and exited 0. The mute did not need the file deleted; it needed only a commit with no register in it. This
+    is why the act that fixes an anchor must also ask WHERE the reading is reached: a guard whose trigger can be avoided is a guard about the trigger. WHY THE FIRST FIX MISSED IT (the class). BUG-1508 was
+    filed against `check_task_decidability` and fixed there, by moving that rail''s anchor onto a staged-versus-HEAD pre-image. But the RULE is shared: `ceiling_fault` lives here and is IMPORTED there.
+    The fix therefore landed on the caller''s anchor and left the shared rule''s other caller untouched. A shared rule is not shared protection, because the PRE-IMAGE is each caller''s own question and
+    only one of the two was asked. This is the same shape `config/rail_mutations.yaml` records for `include_files` ("a SECOND HOME of the runner''s import graph, and it drifts") with the polarity reversed:
+    one rule, two callers, one guarded. THE REPAIR IS THREE MOVES AND NONE OF THEM IS A COPY. (1) The check runs BEFORE the subject question, so any commit that stages a raised ceiling is refused whatever
+    else it stages - the second door is closed by ORDER, not by another rule. (2) The pre-image is the COMMIT: `lib.decidability.ceiling_licence_faults` compares the staged blob with HEAD through the pinned
+    index (BUG-574), so the comparison is imported rather than re-stated (C12/D-353) and cannot be deleted, because git is not on this machine''s disk to be cleaned. (3) The price of a rise is a decision
+    the commit ADDS - `config/gate_oracle.yaml#commit_rail.ceiling_raise_licence` is EMPTY, and the same rule that makes a stale licence inert makes it unspendable twice. That is deliberately the mechanism
+    D-3556 built, not a second vocabulary. WHAT WAS DELETED, AND WHY DELETION WAS THE POINT. `state_path()`, its atomic write, its read-back and the `temp_beside` import are gone: the rail now opens no
+    path of its own. The old write existed only to feed the raise rule, and once the raise rule is answered by git, a runtime file that only the raise rule read is pure attack surface. `ceiling_fault` is
+    asked with the pre-image set to the NEW ceiling, which leaves only the BREACH arm live - the identical call `check_task_decidability.ceiling_verdicts` already makes for a licensed axis, so the two rails
+    now ask the shared rule the same way. THE ANCHOR IS PINNED, NOT MERELY REMOVED. Two controls, both two-directional. One asserts that the licensed call cannot smuggle a breach: zero faults under a paid
+    raise passes, one fault is still refused - the arm that a `None` pre-image would have waived on both sides. The other scans this module''s own AST for a string constant naming a path under a gitignored
+    directory, and it is a PIN rather than a comment because a comment cannot run: prose may describe the past, a CONSTANT is what a bypass is built out of. MEASURED that the predicate discriminates - it
+    catches `temp/gate_oracle_last.json` as a constant, ignores the same words in prose, and ignores the bare `temp` entry in `SKIP_DIRS`. Controls 13 -> 15. ACCEPTANCE WAS FOUR PROBES ON THE LIVE TREE,
+    not an assertion. (1) `tolerated_faults: 0 -> 1` staged with no licence: REFUSED rc 1 - and refused with `config/task_register.yaml` absent from the commit, which is the second door. (2) The same raise
+    with `ceiling_raise_licence: {tolerated_faults: D-3559}` where D-3559 is a decision this act adds: ACCEPTED rc 0. (3) The same raise with the state file moved away: still REFUSED - the file is not read,
+    which is what "the anchor is the commit" means. (4) Back to 0 with the licence still naming the now-committed D-3559: quiet, because a FALL is lawful and a spent licence is inert. WHAT THIS ACT DOES
+    NOT DO, AND SAYS SO. The decidability rail still READS `temp/decidability_last.json` for its TREND, and that is deliberate - a trend needs machine-local state and D-3523 records two facts there on purpose.
+    What no longer lives in temp is the PROTECTION. Two registers now carry stale prose about the deleted anchor and no route can repair them: T-367''s `why` (which describes writing observations atomically
+    into the file) and T-445''s `closure_evidence` (whose last clause says this half was NOT DONE). MEASURED by running the route: `task_register.py --amend T-445 --set closure_evidence=...` refuses - "closure_evidence
+    is not a narrowing cell" - and the same is true of `why`. So the correction lives in BUG-1593, in BUG-1508''s close and here, at an address a reader reaches when they search this subject, rather than
+    in a cell no writer will ever open.'
+  files:
+  - scripts/check_gate_oracle.py
+  - config/gate_oracle.yaml
+  - governance/buglog.md
+  related:
+  - T-445
+  - T-367
+  - BUG-1508
+  - BUG-1593
+  - D-3556
+  - D-3557
+  - D-353
+  bugs:
+  - BUG-1508
+  - BUG-1593
+  does_not_supersede:
+  - D-3541
+  - D-3556

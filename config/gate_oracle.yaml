@@ -9,13 +9,16 @@
 #   * HOW MANY FAULTS IT TOLERATES. Measured on the day the rail was wired: 0 faults over 78 live rows. A ceiling
 #     of zero is achievable NOW, and that is the only honest moment to declare one — a tolerance written after the
 #     rail went red is a mute button with a comment.
-# SHRINK-ONLY is enforced BY THE RAIL, not by this comment: the reader refuses a ceiling that is HIGHER than the
-# fault count a previous run observed (`scripts/check_gate_oracle.py#ceiling_fault`), so raising the number is the
-# one edit that cannot quietly disarm it. A missing or unreadable file fails CLOSED with a named cause.
+# SHRINK-ONLY is enforced BY THE RAIL, not by this comment, and since D-3559 by the rule the decidability ceilings
+# already use: the pre-image of `tolerated_faults` is the COMMIT (the staged blob against HEAD), and a RISE is refused
+# unless `ceiling_raise_licence` below names a decision id this commit ADDS. It used to be compared against
+# `temp/gate_oracle_last.json`, a gitignored file - so `rm temp/*`, or a fresh clone that never had it, made the
+# pre-image absent and the raise ACCEPTED (T-445/BUG-1508, one ceiling over). A missing or unreadable file still fails
+# CLOSED with a named cause.
 #
 # NOTHING HERE IS A POLICY ABOUT WHICH FAULTS ARE ACCEPTABLE: 0 is not "tolerable", it is the measured count.
 schema_version: '1'
-authority: [T-367, BUG-1363, D-3410, D-3413]
+authority: [T-367, BUG-1363, D-3410, D-3413, D-3559]
 
 commit_rail:
   #: The staged path that gives this rail a subject. Any other commit set is skipped, loudly and at rc 0.
@@ -26,3 +29,10 @@ commit_rail:
   tolerated_faults: 0
   #: Declared so the rule is readable at the same address as the number it constrains.
   shrink_only: true
+  #: THE PRICE OF A RISE (D-3559), read by scripts/check_gate_oracle.py through lib.decidability.ceiling_licence_faults
+  #: and EMPTY ON PURPOSE: no raise is licensed today, which is the strongest true statement. A lawful rise adds
+  #: `tolerated_faults: <new count>` AND a sibling entry under THIS key (`tolerated_faults: D-NNNN`) naming a
+  #: decision the same commit mints, and the licence is INERT afterwards - the rule only accepts an id absent from
+  #: HEAD, so it cannot be spent twice and cannot be inherited. This is deliberately the same mechanism as
+  #: config/decidability.yaml#ceiling_raise_licence (D-3556), not a second vocabulary for the same problem (D-353).
+  ceiling_raise_licence: {}

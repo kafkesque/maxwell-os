@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1654 decisions (census stamp be7dcdb7430409fa, 2026-11-18) · 1434 bugs (369 open / 1063 closed / 2 held; highest OPEN = BUG-1587) · 122 open tasks (MUST 38 / SHOULD 80 / WORTH 4; OWNER-moved 1, pipeline-moved 121; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1655 decisions (census stamp cbdbafed8ec6c801, 2026-11-18) · 1435 bugs (368 open / 1065 closed / 2 held; highest OPEN = BUG-1587) · 122 open tasks (MUST 38 / SHOULD 80 / WORTH 4; OWNER-moved 1, pipeline-moved 121; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1654 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 915 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1654, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1655 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 916 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1655, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 369 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 103 · 🟨 MED 199 · 🟩 LOW 52 · UNLABELLED 0 (BUG-757) of 369 open.
+> Open BUGS by severity (population = the census's 368 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 102 · 🟨 MED 199 · 🟩 LOW 52 · UNLABELLED 0 (BUG-757) of 368 open.
 >
 > **OWNER LANE (1) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -47151,7 +47151,7 @@ the comparison should be ceiling-against-ceiling is a contract question for its 
 **And the filing note stands:** this was found in the same hour as BUG-1506 and not logged, against this repository's
 auto-log rule. It is fixed 40 minutes after it was finally filed - which is the argument for the rule, made by
 counter-example.
-## BUG-1508 (HIGH, OPEN 2026-11-15) — THE ANTI-MUTE ANCHOR LIVES IN A GITIGNORED FILE, SO THE PROTECTION AGAINST RAISING THE CEILING IS REMOVABLE WITH `rm`
+## BUG-1508 (HIGH, FIXED 2026-11-18 by D-3556, D-3557, D-3559) — THE ANTI-MUTE ANCHOR LIVES IN A GITIGNORED FILE, SO THE PROTECTION AGAINST RAISING THE CEILING IS REMOVABLE WITH `rm`
 
 **Found by a REFUSAL, which is the best way to find one.** The mint refused `D-3523` for citing `temp/decidability_last.json`
 — "an ignored prefix is a citation nobody else can open" (D-3329). Following the refusal to its consequence:
@@ -47180,6 +47180,23 @@ clone — which is the property the anchor was pretending to have.
 comparison to a boundary rail, so it needs its own decision about which of the two owns the rule (C12: one home). The
 two facts are now separate in the state file (D-3523), so the observation survives; what does not survive is the
 PROTECTION. Carried as T-445.
+
+**CLOSED 2026-11-18 (D-3556, D-3557, D-3559), in three acts and in that order.** D-3556 moved the DECIDABILITY ceilings
+onto a staged-versus-HEAD pre-image and priced a rise with a decision the commit ADDS. D-3557 exercised that licence
+for the first time and found it had been wired into the commit boundary ONLY — the runtime reader still compared
+against the temp anchor, so a lawful rise stayed red for ever; `licensed_axes_worktree` closed that. D-3559 did the
+GATE-ORACLE ceiling, which was never converted, and found a SECOND door nobody had named: the ceiling was read only
+when `config/task_register.yaml` was itself staged, so a commit that raised the number and touched nothing else never
+ran the check at all (BUG-1593). Both rails now refuse a rise against the COMMIT, and both licence maps are EMPTY —
+which is the strongest true statement available, not a placeholder.
+
+**WHAT THIS CLOSE DOES NOT CLAIM.** `temp/decidability_last.json` still exists and still holds the last observation,
+because a TREND needs machine-local state and D-3523 deliberately keeps two facts there. What no longer lives in temp
+is the PROTECTION: a rise is refused at the boundary from git, so `rm` on that file can now only make the trend read
+"first observation" — it cannot buy a ceiling. The bug is fixed about the anchor-that-guards, not about the recorder,
+and the difference is written down here because the next reader will see the file and will otherwise assume the
+defect is back.
+
 ## BUG-1509 (HIGH, FIXED 2026-11-15) — A GREEN LINE OVER AN EMPTY POPULATION: TWO RAILS I WROTE TWO DAYS AGO REPORTED A VERDICT ABOUT ZERO MODULES, AND A C3 RAIL WAS RED AT HEAD WITH NOBODY KNOWING
 
 **The audit was prompted by a fair question** ("are there more hidden issues that were claimed to work?"), and the honest
@@ -50824,3 +50841,54 @@ could not have seen the importer that mattered most. `just why <path>` adds the 
 analysis can see. Controls: SIX new known answers, including the over-report arm - the FIRST cut reported 27
 module-level rows for `pipeline.feedback` and 14 of them were `from pipeline import <other leaf>`, i.e. an instrument
 lying in the LOUD direction; a prefix is not a dependency, and that is now pinned.
+
+## BUG-1593 (HIGH, FIXED 2026-11-18 by D-3559) — BUG-1508 WAS FIXED FOR ONE OF THE TWO CEILINGS; THE OTHER KEPT ITS ANTI-MUTE ANCHOR IN THE SAME DELETABLE FILE, AND COULD BE SKIPPED ENTIRELY
+
+**Found by** doing the remainder T-445's own closure note declared ("NOT DONE: the gate-oracle half"), and by reading
+the rail before trusting the register's promise that the shape was closed.
+
+**MEASURED.** `scripts/check_gate_oracle.py#state_path` returned `temp/gate_oracle_last.json` - a gitignored runtime
+file, present on this machine (37 bytes, written 12:36 by the previous commit's boundary run). The rail read the
+previous fault count from it and passed that as the pre-image of the shrink-only rule. So `rm
+temp/gate_oracle_last.json` (or a fresh clone, which never had it) made `previous` None, and `ceiling_fault` returns
+`""` for a None pre-image - the documented "first observation" arm. `tolerated_faults` could then be raised to
+anything. That is BUG-1508's finding, byte for byte, one ceiling over: D-3556 and D-3557 moved the DECIDABILITY
+ceilings onto a staged-versus-HEAD pre-image and this one was never converted.
+
+**AND THERE WAS A SECOND DOOR, WHICH NOBODY HAD NAMED.** The ceiling was read only inside `if args.staged`, and that
+arm returned early unless `config/task_register.yaml` was itself in the commit. So a commit that raised
+`tolerated_faults` and touched nothing else **did not run the ceiling check at all** - the rail printed "no subject in
+this commit" and exited 0. The mute did not even need the file deleted; it needed only a commit with no register in
+it. Two bypasses, one of them invisible to the whole T-445 discussion, because that discussion was about the FILE.
+
+**WHY IT HAPPENED (the class).** A remedy applied to the instance that produced it and not to the mechanism that
+produced the instance. BUG-1508 was filed against `check_task_decidability` and fixed there; the SAME RULE lives in
+`check_gate_oracle` and was imported BY that rail, so the fix landed on the caller's anchor and left the shared
+rule's other caller untouched. `config/rail_mutations.yaml` records this class for a different fact ("include_files
+is a SECOND HOME of the runner's import graph and it drifts"); here it is a second CALLER of one rule, which is the
+same thing with the polarity reversed. A shared rule is not shared protection: each caller's PRE-IMAGE is its own
+question, and only one of the two was asked.
+
+**FIXED IN THE SAME ACT (D-3559).** The ceiling check now runs BEFORE the subject question, so any commit that stages
+a raised ceiling is refused regardless of what else it stages. The pre-image is the COMMIT (staged blob against HEAD,
+through `lib.decidability.ceiling_licence_faults` - the same implementation, not a copy), and the price of a rise is a
+decision this commit ADDS: `config/gate_oracle.yaml#commit_rail.ceiling_raise_licence` is EMPTY, and a licence naming
+an id that already existed at HEAD licenses nothing, so it cannot be spent twice. `state_path()`, its atomic write and
+its read-back are gone with it - the rail now opens no path of its own, and a control pins that (no string constant in
+the module names a path under a gitignored directory). `ceiling_fault` is asked with the pre-image set to the new
+ceiling, which leaves only the BREACH arm live - the same call `check_task_decidability.ceiling_verdicts` already
+makes for a licensed axis. Controls 13 -> 15, both directions, and the licensed arm is pinned so a paid raise cannot
+smuggle a breach through.
+
+**PROBES, because "the anchor is gone" is a claim about behaviour.** (1) `tolerated_faults: 0 -> 1` staged with no
+licence: REFUSED rc 1, and refused even though `config/task_register.yaml` was NOT staged - the second door.
+(2) The same raise staged with `ceiling_raise_licence: {tolerated_faults: D-3559}`, where D-3559 is a decision this
+same commit adds: ACCEPTED rc 0. (3) The raise staged with the state file `mv`d away: still REFUSED - the file is no
+longer read, which is what "the anchor is the commit" means. (4) Falling back to 0 with the licence still naming the
+now-committed D-3559: quiet, because a FALL is lawful and a spent licence is inert.
+
+**THE PROSE THAT COULD NOT BE REPAIRED, STATED RATHER THAN LEFT TO BE DISCOVERED.** T-367's register row still says
+the rail writes "each observation atomically to temp/gate_oracle_last.json". That sentence is now false, and the
+register's own amend route cannot touch it: `task_register.py#amend_row` may only narrow a cell that carries a
+fault, and `why` carries none. The record of the change is therefore here and in D-3559, and the rail's own source
+and `config/gate_oracle.yaml` now say the true thing at the address a reader goes to first.

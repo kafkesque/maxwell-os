@@ -2,9 +2,9 @@
   "schema_version": "1.2",
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
-  "total_ids": 1434,
-  "open_n": 369,
-  "closed_n": 1063,
+  "total_ids": 1435,
+  "open_n": 368,
+  "closed_n": 1065,
   "held_n": 2,
   "c15_threshold": 5,
   "c15_must_append_to_handoffs": true,
@@ -3732,19 +3732,6 @@
       ]
     },
     {
-      "id": "BUG-1508",
-      "title": "(HIGH, OPEN 2026-11-15) \u2014 THE ANTI-MUTE ANCHOR LIVES IN A GITIGNORED FILE, SO THE PROTECTION AGAINST RAISING THE CEILING IS REMOVABLE WITH",
-      "events": 1,
-      "artifacts": [
-        "config/decidability.yaml",
-        "config/decisions.yaml",
-        "scripts/check_gate_oracle.py",
-        "scripts/check_r5_verdicts.py",
-        "scripts/check_task_decidability.py",
-        "temp/decidability_last.json"
-      ]
-    },
-    {
       "id": "BUG-1510",
       "title": "(HIGH, OPEN 2026-11-15) \u2014 THE DECLARED REMEDY FOR THE PREFIX WAS NEVER RUN: 1,298.6 s IS THE REASON, AND ITS FIRST USE FOUND 22 RED RAILS",
       "events": 1,
@@ -4881,6 +4868,7 @@
     "BUG-1505",
     "BUG-1506",
     "BUG-1507",
+    "BUG-1508",
     "BUG-1509",
     "BUG-1511",
     "BUG-1512",
@@ -4951,7 +4939,8 @@
     "BUG-1589",
     "BUG-1590",
     "BUG-1591",
-    "BUG-1592"
+    "BUG-1592",
+    "BUG-1593"
   ],
   "held": [
     {

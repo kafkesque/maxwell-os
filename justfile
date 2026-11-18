@@ -1124,3 +1124,10 @@ r5-width-reading:
 # must be reachable from the red). Reachable, counted and shrink-only - the debt may only fall.
 absent-id-routes:
     @python3 scripts/check_absent_id_routes.py
+
+# BUG-1600/T-381: THE CORPUS LANDING CENSUS. An OPERATOR lane and never a ladder line, for the SAME measured reason as
+# `absent-id-routes`: its subject is the S1.5 clustering (41 MB) plus 41,889 singletons, all UNTRACKED, so a fresh clone
+# has no subject and a ladder line would turn green health red on a fact the tree cannot repair. Its `--selftest`
+# (11/11 known-answer controls) is the part a ladder could run - it needs no corpus.
+corpus-landing:
+    @python3 scripts/check_corpus_landing.py

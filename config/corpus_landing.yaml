@@ -1,0 +1,90 @@
+schema_version: "1.0"
+updated: "2026-11-18"
+authority: [BUG-1600, BUG-1599, T-375, T-380, T-381, D-3459, D-3467]
+
+#: WHAT THIS FILE DECLARES. The corpus-pass question ("process all of it, or only what the current
+#: task needs?") has a third answer, and it is a property of the CLUSTERING, not of a query: extract
+#: only the lanes convergence has already settled. A lane is settled when more books cannot raise it.
+#: This file is the doctrine; `scripts/check_corpus_landing.py` measures it and refuses a premature
+#: lane. Every number below was MEASURED on 2026-11-18 and each carries its source.
+
+subject:
+  run: corpus-pass-20261112
+  s1: knowledge pipeline/stage1_chunk/corpus-pass-20261112/checkpoint.jsonl
+  clusters: knowledge pipeline/stage1_5_embed_cluster/corpus-pass-20261112/checkpoint.jsonl
+  singletons: knowledge pipeline/stage1_5_embed_cluster/corpus-pass-20261112/singletons.jsonl
+  s2: knowledge pipeline/stage2_extract/corpus-pass-20261112/checkpoint.jsonl
+
+serving:
+  kb: knowledge pipeline/maxwell.db
+  table: fbs
+  run: rechunk-v4-20260929
+  status_served_by_default: PASS
+  because: >-
+    MEASURED 2026-11-18: 7,649 rows, 100% pipeline_run_id=rechunk-v4-20260929, of which 4,514 PASS
+    and 3,135 QUARANTINE. `pipeline/retrieve.py:419` defaults status="PASS", so 41.0% of the store is
+    not served unless a caller asks for it. The declared run corpus-pass-20261112 has ZERO rows.
+
+#: THE CORPUS IS NOT CLOSED, AND THAT IS THE WHOLE POINT. Extraction may only run over lanes that a
+#: future batch cannot improve; the other two lanes are SNAPSHOTS OF NON-CONVERGENCE and are worth
+#: strictly more after the next batch lands.
+corpus_state:
+  open: true
+  because: >-
+    MEASURED: 1,096 distinct library BYTES are converted by nothing on this host (T-375) and 555 of
+    1,490 corpus works have never been chunked at all (T-380). Every work that lands later adds
+    segments, and segments are what turn a single-source cluster into a corroborated one and a
+    singleton into a cluster. Until those bytes are in, lane_2 and lane_3 are pre-convergence.
+
+lanes:
+  lane_1:
+    rule: 'source_diversity >= 2'
+    meaning: corroborated - two or more distinct works agree
+    settled: true
+    because: >-
+      more books cannot REDUCE a cluster's diversity, so an extraction here cannot be invalidated by
+      a later batch. MEASURED 2026-11-18: 4,537 clusters of 17,905, of which 2,064 are extracted
+      (45.5%), leaving 2,473 = 10.6 h at the measured 15.4 s/cluster (T-381/D-3459).
+  lane_2:
+    rule: 'source_diversity == 1'
+    meaning: single-source - one work, no second voice
+    settled: false
+    because: >-
+      MEASURED: 13,368 clusters. A single-source cluster is the DEFINITION of convergence that has
+      not happened yet: the next book to land nearby makes it lane_1. Extracting it now freezes a
+      single-source-trust FB (T-118) that a later batch would have corroborated, at ~57 h.
+  lane_3:
+    rule: 'singleton'
+    meaning: a segment that found no sibling at all
+    settled: false
+    because: >-
+      MEASURED: 41,889 singletons over 41,890 unclustered segments. A singleton is the population
+      MOST likely to be rescued by more books, so it is the LAST thing that may ever be extracted,
+      at ~45 h. Extracting it while the corpus is open is the single most wasteful act available.
+
+doctrine:
+  extract_now: [lane_1]
+  deferred_while_open: [lane_2, lane_3]
+  release_condition: >-
+    lane_2 and lane_3 may be extracted only after `corpus_state.open` is declared false, which means
+    the corpus pass has consumed the worklist and no further batch is planned. The release is a
+    DECLARATION in this file, not a judgment call at the shell: the rail reads it.
+
+#: THE DEFECT THIS DOCTRINE DOES NOT FIX, DECLARED SO IT IS NOT MISTAKEN FOR FIXED.
+reconciliation:
+  identity_today: 'normalised name + source_ids (pipeline/dedup_gate.py:110)'
+  modes: [report, enforce]
+  decision_vocabulary: [link_duplicate, insert]
+  embedding_join: false
+  measured_name_collision: 0.067
+  measured_work_overlap_segments: 118050
+  measured_work_overlap_share: 0.267
+  because: >-
+    A second chunking of a work the serving KB already holds produces principles whose fb_id differs
+    (identity IS the generator's phrasing, stage2_extract.py:1186) and whose NAME differs in 93.3% of
+    cases, so neither dedup layer links them. MEASURED: 366 works held in both, 118,050 of 442,840
+    segments (26.7%), while only 137 of 2,047 extracted names collide (6.7%). THE OVERLAP IS NOT
+    WASTE - 83% of clustered segments sit in MIXED clusters (2,363 clusters, 333,506 segments) and
+    that mixing IS the convergence mechanism, which is why the corpus must NOT be filtered by work.
+    The defect is in the OUTPUT: new FBs must be reconciled to the committed ones before they are
+    served as independent corroboration. No embedding join exists today. BUG-1600 carries this.

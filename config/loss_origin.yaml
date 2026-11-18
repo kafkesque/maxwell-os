@@ -1,0 +1,29 @@
+# config/loss_origin.yaml — T-398 / BUG-1478 / D-3488: the DECLARED COMPLETENESS of the loss_origin census.
+#
+# BUG-1478/D-3488 measured that 24 provenance-census rows are DIRTY_LOSSY and, of those, 19 have a SOURCE text
+# layer containing ZERO U+FFFD — the converter manufactured the loss marks, so re-extraction recovers the author
+# characters losslessly. 1 source is itself lossy, 4 have no source PDF. Treating all 24 as acquisitions cost 19
+# unnecessary acquisitions and held 19 books out of serving for no reason.
+#
+# The repair is T-398's pipeline act (re-convert with backup_guardian.sh, drop the S0 checkpoint, regenerate the
+# census). This file DECLARES the census field that repair must write — `loss_origin` — and its vocabulary, so
+# scripts/check_loss_origin.py can FALSIFY the claim "every DIRTY_LOSSY row is classified" on every run, instead
+# of the classification being an assumption nobody re-checks.
+#
+# Green (exit 0) = every DIRTY_LOSSY row carries loss_origin ∈ {CONVERTER, SOURCE, UNKNOWN}, MEASURED.
+# A FAULT (exit 1) = some row is missing or mis-valued, so the census is INCOMPLETE and the repair is not finished.
+# The classification is OWED (T-398) — its arrival is progress, not regression — but it may not appear SILENTLY,
+# which is the same defect one layer up from BUG-1591: a number that is assumed is a fabricated measure, and the
+# loss_origin field is exactly the number that tells acquisition from re-extraction apart.
+schema_version: '1'
+decided: D-3488
+bug: BUG-1478
+rail: scripts/check_loss_origin.py
+census: governance/evidence/provenance_census.jsonl
+#: The severity value that marks a row whose loss must be classified (24 rows measured, 2026-11-15).
+severity: DIRTY_LOSSY
+#: The field every such row must carry, once classified.
+field: loss_origin
+#: The vocabulary. CONVERTER = the converter manufactured the marks (repairable by re-extraction, 19 rows);
+#: SOURCE = the source text layer is itself lossy (1 row); UNKNOWN = no source PDF to check (4 rows).
+valid_values: [CONVERTER, SOURCE, UNKNOWN]

@@ -1173,6 +1173,15 @@ outcome-limb:
 outcome-limb-selftest:
     @python3 scripts/check_outcome_limb.py --selftest
 
+# T-398: the loss_origin census is COMPLETE or it is measured as incomplete, never assumed (BUG-1478/D-3488).
+# Read-only JSONL census, no model — cheap; its subject is the tracked census but it measures an INCOMPLETE
+# state only the repair act (re-convert + regenerate) can fix, so it is not a ladder line.
+loss-origin:
+    @python3 scripts/check_loss_origin.py
+
+loss-origin-selftest:
+    @python3 scripts/check_loss_origin.py --selftest
+
 # ── Progress (owner question, 2026-11-18): "how do I know we actually progress?"
 # A DASHBOARD, not a gate — so it needs no controls, but it must never print a plausible number it
 # could not read. Every figure below comes from an EXISTING reader; nothing here re-derives a metric

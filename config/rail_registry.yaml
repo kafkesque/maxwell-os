@@ -253,6 +253,9 @@ dormant:
   scripts/check_outcome_limb.py:
     exercised_by: ['justfile']
     reason: 'the `outcome-limb` recipe (justfile) is its only invoker; its subject is the UNTRACKED governed store (219 MB, gitignored) which a fresh clone does not carry, so a ladder line would turn green health red on a fact the tree cannot repair — and it is a FALSIFIER for the declared absence of the outcome limb (T-467/BUG-1591/D-3557), not a boot-time gate'
+  scripts/check_loss_origin.py:
+    exercised_by: ['justfile']
+    reason: 'the `loss-origin` recipe (justfile) is its only invoker; its subject is the TRACKED provenance census, but it measures T-398''s incompleteness (24 DIRTY_LOSSY rows lack loss_origin today) and will stay RED until the repair act (re-convert with backup_guardian.sh, drop the S0 checkpoint, regenerate the census) runs — it is a FALSIFIER for the declared completeness of the loss_origin census (T-398/BUG-1478/D-3488), not a boot-time gate, and promoting it to the ladder needs the repair act to run first'
 writers:
   scripts/delegate_journal.py:
     writes: ['governance/delegate_journal.jsonl (append-only; every row is a suffix proof under write_guard)']

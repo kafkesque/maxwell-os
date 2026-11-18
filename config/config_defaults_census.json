@@ -1,6 +1,6 @@
 {
  "counts": {
-  "modules": 820,
+  "modules": 821,
   "shadowed_declared": 300,
   "sites": 575,
   "undeclared": 3
@@ -333,7 +333,7 @@
    "text_config"
   ]
  },
- "measured_at": "2026-11-18",
+ "measured_at": "2026-11-19",
  "rail": "scripts/check_config_defaults.py",
  "schema_version": "1"
 }

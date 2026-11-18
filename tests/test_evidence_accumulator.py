@@ -135,6 +135,75 @@ def test_apply_is_montonic_and_idempotent() -> None:
         conn.close()
 
 
+# ── 2b. THE FULL CLI PATH, AGAINST A FIXTURE STORE (the `db_path` seam) ───────────────────────────
+def _fixture_store_file(tmp_path: Path, rows: list[dict]) -> Path:
+    """A REAL sqlite file carrying only the columns `_load_rows` and `_apply` touch.
+
+    File-backed on purpose: `run()` opens a path, takes a C13 backup beside it, and self-verifies by
+    reading back. None of that is exercised by an in-memory connection.
+    """
+    path = tmp_path / "fixture.db"
+    conn = sqlite3.connect(str(path))
+    cols = ["fb_id", "name", "content_type", "concept_key", "source_ids", "source_diversity",
+            "is_convergent", "origin", "source_books", "source_authors", "citation",
+            "primary_source", *BODY_FIELDS]
+    names = ", ".join(f'"{c}"' for c in cols)
+    conn.execute(f"CREATE TABLE fbs ({names})")
+    for row in rows:
+        conn.execute(f"INSERT INTO fbs ({names}) VALUES ({', '.join('?' * len(cols))})",
+                     [row.get(c) if c not in BODY_FIELDS else (row.get(c) or "") for c in cols])
+    conn.commit()
+    conn.close()
+    return path
+
+
+def test_run_apply_through_the_cli_seam_promotes_and_backs_up(tmp_path: Path) -> None:
+    """The last unproven inch: `run()` itself, end to end, on a store it did not have to write live.
+
+    Before this seam existed, no test could reach `run()` without writing the SERVING store, which is
+    why the promotion could be proven at the rule and the write but never at the command.
+    """
+    cfg = _cfg()
+    store = _fixture_store_file(tmp_path, [_row("fb-a", ["s1"]), _row("fb-b", ["s2"])])
+
+    ea.run("apply", str(tmp_path / "receipt.jsonl"), cfg, db_path=store)
+
+    conn = sqlite3.connect(str(store))
+    conn.row_factory = sqlite3.Row
+    try:
+        got = {r["fb_id"]: r for r in conn.execute("SELECT * FROM fbs")}
+    finally:
+        conn.close()
+    for fb_id in ("fb-a", "fb-b"):
+        assert json.loads(got[fb_id]["source_ids"]) == ["s1", "s2"], "both members must carry the union"
+        assert int(got[fb_id]["source_diversity"]) == 2
+        assert int(got[fb_id]["is_convergent"]) == 1, "the CLI path must write the flip, not only compute it"
+    assert list(tmp_path.glob("fixture.db.bak_accumulate_*")), "C13: the apply must leave a backup BESIDE the store"
+
+    # idempotent through the command, not only through `_apply`
+    before = {fb: (got[fb]["source_ids"], got[fb]["source_diversity"]) for fb in got}
+    ea.run("apply", str(tmp_path / "receipt.jsonl"), cfg, db_path=store)
+    conn = sqlite3.connect(str(store))
+    conn.row_factory = sqlite3.Row
+    try:
+        after = {r["fb_id"]: (r["source_ids"], r["source_diversity"]) for r in conn.execute("SELECT * FROM fbs")}
+    finally:
+        conn.close()
+    assert after == before, "a second CLI apply must be a no-op"
+
+
+def test_report_mode_never_writes_the_fixture_store(tmp_path: Path) -> None:
+    """Report is the default and must remain a pure read of the store it is pointed at."""
+    cfg = _cfg()
+    store = _fixture_store_file(tmp_path, [_row("fb-a", ["s1"]), _row("fb-b", ["s2"])])
+    before = store.read_bytes()
+    receipt = tmp_path / "receipt.jsonl"
+    records = ea.run("report", str(receipt), cfg, db_path=store)
+    assert store.read_bytes() == before, "report mode changed the store - it must not"
+    assert records and records[0]["would_accumulate"] is True
+    assert receipt.is_file(), "report mode must write its receipt (C6)"
+
+
 # ── 3. DIVERGENCE IS REPORTED, NEVER A BLOCKING REJECT ───────────────────────────────────────────
 def test_divergent_bodies_are_reported_and_still_accumulate() -> None:
     """D-3117 phase 0 measured body survival 0%: a hard body gate would reject the layer's own case."""

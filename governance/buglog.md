@@ -51413,3 +51413,29 @@ Same concept. Two labels. Two extraction_types. Two depths. Two disciplines. Bot
 4. Decide the `INSERT OR REPLACE` limb separately: an identical `fb_id` re-insert must be either a declared SUPERSEDE (with the old body preserved, BUG-773) or a refusal. Silent rewrite of 79 columns is neither.
 
 **WHAT THIS DOES NOT ASSERT.** It does not say the `content_type` guard is wrong - it is right, and BUG-959 proved why. It says the guard is doing TWO jobs, and one of them (revision) has no instrument.
+## BUG-1602 AMENDMENT 2 (2026-11-18, same day) — THE DB SEAM IS PAID, AND THE FULL COMMAND PATH IS NOW PROVEN
+
+**THE SEAM.** `run()` opened `pipeline.pipeline_paths.DB_PATH` with no override, so no test could drive the command
+without writing the SERVING store. Amendment 1 recorded that as owed rather than papering over it with a monkeypatch.
+It is now paid: `run(..., db_path=None)` and a `--db` flag, with `_backup()` backing up the database it was HANDED
+(beside that database) instead of a configured default - so a fixture store can never cause the serving store to be
+copied, and a fixture backup can never land on the live tree.
+
+**WHAT THAT BOUGHT.** Two controls that did not exist and could not exist before:
+  - `test_run_apply_through_the_cli_seam_promotes_and_backs_up` - the COMMAND, not the rule: two single-source rows in a
+    real sqlite file, both carrying the union, both flipped to `is_convergent = 1`, a `.bak_accumulate_*` file left
+    beside the store (C13), and a second apply byte-identical (idempotent through the CLI, not only through `_apply`).
+  - `test_report_mode_never_writes_the_fixture_store` - report is the default and must remain a pure read: the store's
+    bytes are compared before and after, and the receipt must still be written (C6).
+  Suite: **14 passed**, ruff clean. The promotion is now proven at three levels - the rule, the write, and the command.
+
+**LINT DEBT IN THE FILE, PAID AND RECORDED.** The governed file carried six findings that a newer ruff reports and that
+had never blocked a commit: `zip()` without `strict`, `datetime.timezone.utc` instead of `datetime.UTC`, an unused local,
+and two unused loop variables. All fixed; `zip(..., strict=True)` is the only behavioural change and it is STRICTER (a
+column/row length mismatch must raise rather than silently truncate).
+
+**AND ONE SELF-CORRECTION, because the near-miss is more instructive than the fix.** My first pass removed the `F841`
+unused local with a string replacement that matched BOTH functions, including the `_group_disposition` declaration that
+`eligible = new_diversity >= min_sources` actually reads. Eight of twelve tests failed within four seconds with
+`NameError: name 'min_sources' is not defined`. This is the suite doing exactly what it was built for in the act before
+it - and it is the second demonstration in one day that a green count is worth nothing unless the red can happen.

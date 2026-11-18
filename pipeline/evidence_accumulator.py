@@ -31,7 +31,7 @@ import argparse
 import json
 import sqlite3
 import sys
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -136,13 +136,19 @@ def _load_rows(conn: sqlite3.Connection, merge_fields: list[str]) -> list[dict]:
              "is_convergent", "origin")]
     quoted = ", ".join(f'"{c}"' for c in cols)
     rows = conn.execute(f"SELECT {quoted} FROM fbs WHERE concept_key IS NOT NULL").fetchall()
-    return [dict(zip(cols, r)) for r in rows]
+    return [dict(zip(cols, r, strict=True)) for r in rows]
 
 
-def _backup(conn: sqlite3.Connection) -> str:
-    """C13 backup of the live store before any apply (crash-safe, online-backup API)."""
-    ts = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
-    dest = Path(str(DB_PATH) + f".bak_accumulate_{ts}")
+def _backup(conn: sqlite3.Connection, db_path: Path | None = None) -> str:
+    """C13 backup of the store before any apply (crash-safe, online-backup API).
+
+    Backs up the database it was HANDED, beside that database - never a configured default, so a
+    test store cannot cause the serving store to be copied (or worse, a fixture to be backed up
+    onto the live tree).
+    """
+    ts = datetime.now(UTC).strftime("%Y%m%d_%H%M%S")
+    target = Path(db_path) if db_path else DB_PATH
+    dest = Path(str(target) + f".bak_accumulate_{ts}")
     dest_conn = sqlite3.connect(str(dest))
     try:
         conn.backup(dest_conn)
@@ -161,12 +167,11 @@ def _apply(conn: sqlite3.Connection, groups: list[tuple[tuple[str, str], list[di
     is_convergent flip is applied only when eligible. Body fields are filled only when empty.
     Runs in one transaction (C6); caller already backed up (C13).
     """
-    min_sources = int(cfg["convergent_min_sources"])
     scope = str(cfg.get("is_convergent_scope", _PRINCIPLE_SCOPE))
     merge_fields: list[str] = list(cfg["merge_fields"])
     applied = 0
     expected: dict[str, dict[str, object]] = {}
-    for key, members in groups:
+    for _key, members in groups:
         disp = _group_disposition(members, cfg)
         union_json = json.dumps(disp["source_ids_union"])
         new_diversity = disp["source_diversity_after"]
@@ -198,10 +203,20 @@ def _apply(conn: sqlite3.Connection, groups: list[tuple[tuple[str, str], list[di
     return applied, expected
 
 
-def run(mode: str, receipt_path: str, cfg: dict) -> list[dict]:
-    """Run the accumulator; returns the receipt records (report mode) or [] (apply)."""
+def run(mode: str, receipt_path: str, cfg: dict, db_path: Path | str | None = None) -> list[dict]:
+    """Run the accumulator; returns the receipt records (report mode) or [] (apply).
+
+    Args:
+        mode: 'report' (compute only) or 'apply' (monotonic write behind a C13 backup).
+        receipt_path: where report mode writes its JSONL receipt (C6 crash-safe).
+        cfg: the #accumulate block; every flag and threshold comes from it (C12).
+        db_path: the store to operate on. Defaults to the declared DB_PATH. This parameter exists
+            because without it the layer could not be exercised by any test without writing the
+            SERVING store - the seam BUG-1602 recorded as owed, paid here.
+    """
     merge_fields: list[str] = list(cfg["merge_fields"])
-    conn = sqlite3.connect(str(DB_PATH))
+    store = Path(db_path) if db_path is not None else DB_PATH
+    conn = sqlite3.connect(str(store))
     try:
         conn.row_factory = sqlite3.Row
         rows = _load_rows(conn, merge_fields)
@@ -217,9 +232,9 @@ def run(mode: str, receipt_path: str, cfg: dict) -> list[dict]:
         groups.setdefault((r["concept_key"], r["content_type"]), []).append(dict(r))
     multi = {k: v for k, v in groups.items() if len(v) >= 2}
     receipt: list[dict] = []
-    for key, members in multi.items():
+    for _key, members in multi.items():
         disp = _group_disposition(members, cfg)
-        disp["_ts"] = datetime.now(timezone.utc).isoformat()
+        disp["_ts"] = datetime.now(UTC).isoformat()
         disp["_mode"] = mode
         receipt.append(disp)
     # Surface cross-type collisions the guard SUPPRESSES (distinct concepts, never accumulated) —
@@ -232,7 +247,7 @@ def run(mode: str, receipt_path: str, cfg: dict) -> list[dict]:
         print(f"evidence_accumulator: cross-type collision(s) SUPPRESSED by content_type guard: "
               f"{len(cross_type)} concept_key(s) spanning >1 content_type")
     if mode == "apply" and receipt:
-        _backup(conn)
+        _backup(conn, store)
         _, expected = _apply(conn, list(multi.items()), cfg)
         conn.commit()
         # C16 self-verification: read back the mutated rows and refuse to report
@@ -265,8 +280,11 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--mode", choices=["report", "apply"], default=str(cfg["mode"]))
     ap.add_argument("--check", action="store_true", help="report mode + exit 1 when any group WOULD accumulate (red-loop probe)")
     ap.add_argument("--receipt", default=str(cfg["receipt_path"]))
+    ap.add_argument("--db", default=None,
+                    help="store to operate on (default: the declared DB_PATH). Exists so a fixture store can be "
+                         "driven end to end without touching the serving store.")
     args = ap.parse_args(argv)
-    receipt = run(args.mode, args.receipt, cfg)
+    receipt = run(args.mode, args.receipt, cfg, db_path=args.db)
     n = len(receipt)
     would = sum(1 for rec in receipt if rec["would_accumulate"])
     print(f"evidence_accumulator: mode={args.mode} groups={n} would_accumulate={would}")

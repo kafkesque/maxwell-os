@@ -457,6 +457,116 @@ def undeclared_sizes(draws: dict[tuple[str, str], list[dict]], fields: list[str]
     return faults, sized
 
 
+def sampling_contract(cfg: dict) -> tuple[float, str, str, str]:
+    """The SEAT's declared sampling contract: (temperature, transport, function, reviewer_script).
+
+    FAIL-CLOSED on every limb (BUG-1364/D-3571). A seat whose sampling contract is undeclared is a seat nobody can
+    re-certify: the published accuracy, the abstention rate and the truncation budget were all measured under SOME
+    sampling, and a boundary that samples differently from the bench is a boundary the bench does not describe. The
+    declaration is refused rather than defaulted, because a defaulted 0.0 is indistinguishable from a deliberate one
+    at exactly the moment the difference matters.
+    """
+    policy = cfg.get("draw_policy")
+    if not isinstance(policy, dict):
+        raise SystemExit(
+            "FAIL-CLOSED: config/r5_review_gate.yaml#draw_policy is not declared, so this rail cannot say what"
+            " sampling the seat is certified under (BUG-1364)"
+        )
+    block = policy.get("sampling")
+    if not isinstance(block, dict):
+        raise SystemExit(
+            "FAIL-CLOSED: config/r5_review_gate.yaml#draw_policy.sampling is not declared. The seat is DEPLOYED at"
+            " whatever its transport sends and CERTIFIED at whatever the bench sent; while that pair is undeclared"
+            " nothing can compare them, and 0.0 is currently hardcoded inside the transport (BUG-1364/D-3571)"
+        )
+    value = block.get("temperature")
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        raise SystemExit(
+            "FAIL-CLOSED: config/r5_review_gate.yaml#draw_policy.sampling.temperature must be a number, read "
+            + repr(value)
+        )
+    transport = str(block.get("transport") or "").strip()
+    function = str(block.get("function") or "").strip()
+    reviewer = str(block.get("reviewer") or "").strip()
+    if not transport or not function or not reviewer:
+        raise SystemExit(
+            "FAIL-CLOSED: config/r5_review_gate.yaml#draw_policy.sampling must name a transport, a function and the"
+            " reviewer script that imports it - a contract with no site is a comment (read transport="
+            + repr(transport) + ", function=" + repr(function) + ", reviewer=" + repr(reviewer) + ")"
+        )
+    return float(value), transport, function, reviewer
+
+
+def sampling_faults(cfg: dict, root: Path | None = None) -> list[str]:
+    """The declared sampling contract vs the bytes that actually send it. Returns the faults, empty when agreed.
+
+    THREE ASSERTIONS, and each closes a real way the two can drift apart:
+
+      (1) the declared transport CONTAINS the declared value as a literal, so the deployment is the one the bench
+          describes. A value that drifted inside the transport would leave every past accuracy reading describing a
+          seat that no longer exists.
+      (2) the reviewer IMPORTS its callable from the declared module, which is the C21 limb: a second copy of the
+          request shape with its own temperature is one import line away, and nothing else in the tree would notice.
+      (3) neither check may pass on an EMPTY subject - an unreadable transport or a reviewer with no import line is
+          a broken census, not a green one (BUG-1596's class, caught here before it could repeat).
+
+    Args:
+        cfg: the parsed config (the declared contract lives in `draw_policy.sampling`).
+        root: the tree to read; the live repo unless a control hands in a fixture tree.
+    """
+    base = REPO if root is None else Path(root)
+    temperature, transport, function, reviewer = sampling_contract(cfg)
+    faults: list[str] = []
+    want = '"temperature": ' + repr(float(temperature))
+    try:
+        sent = (base / transport).read_text(encoding="utf-8")
+    except OSError as exc:
+        return [f"the declared transport {transport} is unreadable ({exc}), so the seat's sampling cannot be verified"]
+    if want not in sent:
+        faults.append(
+            f"{transport} does not send the DECLARED sampling contract: expected the literal `{want}` and did not"
+            " find it - the seat is deployed at a temperature the declaration does not name (BUG-1364)"
+        )
+    try:
+        reviewer_text = (base / reviewer).read_text(encoding="utf-8")
+    except OSError as exc:
+        return faults + [f"the declared reviewer {reviewer} is unreadable ({exc})"]
+    stem = Path(transport).stem
+    imports = [
+        line.strip()
+        for line in reviewer_text.splitlines()
+        if line.strip().startswith("from " + stem + " import") or line.strip().startswith("import " + stem)
+    ]
+    if not imports:
+        faults.append(
+            f"{reviewer} does not import from {stem}, so the transport this rail verifies is NOT the one the seat"
+            f" calls - a second copy of the request shape would carry its own temperature (C21, BUG-1364)"
+        )
+    elif not any(function in line for line in imports):
+        faults.append(
+            f"{reviewer} imports from {stem} but not `{function}`: {imports[0]} - the declared callable is not the"
+            " one the seat makes (BUG-1364)"
+        )
+    return faults
+
+
+def report_sampling_contract(cfg: dict) -> int:
+    """Print the sampling-contract verdict (BUG-1364/D-3571). Returns 0 or 1; reads two declared files, no model."""
+    temperature, transport, function, reviewer = sampling_contract(cfg)
+    faults = sampling_faults(cfg)
+    if faults:
+        print("FAIL sampling contract (BUG-1364/D-3571): the seat is not sampled the way it was certified:")
+        for fault in faults:
+            print("  - " + fault)
+        return 1
+    print(
+        "  ok sampling contract: the seat is certified and deployed at temperature "
+        + repr(float(temperature))
+        + ", sent by " + transport + "#" + function + ", and " + reviewer + " imports THAT transport"
+    )
+    return 0
+
+
 def report_draw_sizes(cfg: dict) -> int:
     """Print the draw-size verdict (T-425/BUG-1502). Returns 0 or 1; reads the journal the verdicts live in."""
     fields, min_version = size_contract(cfg)
@@ -519,6 +629,11 @@ def check_census() -> int:
     #: contract state the size it judged? It is reported even when the writer census passes, so a caller cannot read
     #: one green line as an answer to both.
     size_rc: int = report_draw_sizes(cfg)
+    #: BUG-1364/D-3571: a THIRD independent question with its own verdict - is the seat sampled the way it was
+    #: CERTIFIED? Reported beside the other two so a caller cannot read one green line as an answer to all three,
+    #: and folded into this rc because a boundary that samples differently from its bench is a boundary the bench
+    #: does not describe (the seat's false_approve ceiling has ZERO margin).
+    size_rc = report_sampling_contract(cfg) or size_rc
     if rc != 0:
         print(
             "FAIL writer census (T-320): "

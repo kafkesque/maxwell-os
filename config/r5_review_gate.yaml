@@ -970,6 +970,33 @@ draw_policy:
     are ~0.22% IF the draws are independent — and 5 of the 6 observed multi-draw approvals arrived by draw 3. The
     independence is an ASSUMPTION and is named as one: 44 repeated digests cannot measure dependence between draws,
     only bound it, and a population that small must not be quoted as a rate (D-3273).
+  #: THE SEAT'S SAMPLING CONTRACT, DECLARED (BUG-1364 / D-3571, 2026-11-18). BUG-1364's own first entry ended with the
+  #: question nobody had asked: "whether R7's temp=0.0 rule reaches this reviewer". IT DOES, and it took three reads to
+  #: answer because the answer lived in a transport rather than in this file: scripts/r5_code_review.py sends no
+  #: sampling parameter of its own, it calls `call_ex` from tools/model_eval_suite.py, and THAT function hardcodes
+  #: "temperature": 0.0. So the flip recorded on sha256_16 c2a2918ba2dee115 happened UNDER the pin - which REFUTES the
+  #: first of the three remedies BUG-1364 listed ("a pinned sampling parameter"), because the parameter was already
+  #: pinned and the disagreement survived it. The variance is in the RUNTIME (quantised kernels, MoE routing, batching),
+  #: not in the request, and a remedy aimed at the request cannot reach it.
+  #: WHY THIS IS DECLARED HERE RATHER THAN LEFT AS A DIAGNOSIS: the seat was CERTIFIED at 0.0 (tiers.deep.why: "24 FRESH
+  #: calls at temp 0.0", acc 0.8750, false_approve 0.0833 against a 0.10 ceiling with ZERO margin). A published
+  #: accuracy describes the BOUNDARY only while the boundary sends what the bench sent, and until now that agreement
+  #: was prose in two files that nothing compared. `scripts/check_r5_verdicts.py --census` now compares them: the
+  #: declared value must be the literal in the declared transport, and the reviewer must import THAT transport (the
+  #: C21 defect - a second copy of the request shape with its own temperature - is one import line away and invisible).
+  #: NOT declared here: an enumeration of every `"temperature"` literal in the tree (MEASURED: 58 sites), because a
+  #: rule that lists 58 sites is a rule that gets silenced; the subject is the SEAT's transport, one hop from the
+  #: reviewer, and that hop is what is checked.
+  sampling:
+    temperature: 0.0
+    decision: R7
+    transport: tools/model_eval_suite.py
+    function: call_ex
+    reviewer: scripts/r5_code_review.py
+    because: >-
+      R7 pins temperature 0.0 on generation, and this seat IS generation. The pin was measured to be live on
+      2026-11-18 and it did NOT prevent the APPROVE/REJECT flip on identical bytes, so the pin is a declared
+      CONDITION of the seat and not a guarantee of determinism; the guarantee is draw_policy.terminal.
   #: THE FIELD a verdict row must carry to prove WHICH budget produced it. It is NOT optional: the reviewer's output
   #: budget is the quantity whose truncation produced every UNPARSED row in this journal, and until D-3352 it appeared
   #: on NO artifact — not the row, not the gate receipt — so a cut-off draw was indistinguishable from a considered

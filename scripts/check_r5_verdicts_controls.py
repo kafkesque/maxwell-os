@@ -774,6 +774,68 @@ def selftest(rail_module: object | None = None) -> int:
         )
     rail.git_blob, rail.git_has = real_blob, real_has
 
+    #: BUG-1364/D-3571 — THE SEAT'S SAMPLING CONTRACT, in BOTH directions. The defect these controls exist for is a
+    #: MEASUREMENT-vs-DEPLOYMENT mismatch, which is invisible by construction: every past accuracy reading keeps its
+    #: published number while the boundary quietly samples differently. Control 1 is the LIVE agreement; 2 and 3 are
+    #: the two ways it can break (the value drifts inside the transport, the seat switches transport); 4 is the
+    #: fail-closed limb, because an undeclared contract must refuse rather than default to the value it happens to
+    #: already send.
+    live_cfg = rail.load_config()
+    check(
+        "SAMPLING: the live declaration is the contract the seat's transport actually SENDS",
+        rail.sampling_faults(live_cfg) == [],
+        rail.sampling_faults(live_cfg),
+    )
+    with tempfile.TemporaryDirectory() as fx:
+        fx_path = Path(fx)
+        (fx_path / "tools").mkdir()
+        (fx_path / "scripts").mkdir()
+        (fx_path / "tools" / "t_mod.py").write_text('payload = {"temperature": 0.7}\n', encoding="utf-8")
+        (fx_path / "scripts" / "r_mod.py").write_text(
+            "from t_mod import call_ex\n", encoding="utf-8"
+        )
+        drifted = {
+            "draw_policy": {
+                "sampling": {
+                    "temperature": 0.0,
+                    "transport": "tools/t_mod.py",
+                    "function": "call_ex",
+                    "reviewer": "scripts/r_mod.py",
+                }
+            }
+        }
+        out = rail.sampling_faults(drifted, root=fx_path)
+        check(
+            "SAMPLING: a transport sending a DIFFERENT temperature is a FAULT, never a note",
+            len(out) == 1 and "does not send the DECLARED" in out[0],
+            out,
+        )
+        (fx_path / "tools" / "t_mod.py").write_text('payload = {"temperature": 0.0}\n', encoding="utf-8")
+        (fx_path / "scripts" / "r_mod.py").write_text("from other_mod import call_ex\n", encoding="utf-8")
+        out = rail.sampling_faults(drifted, root=fx_path)
+        check(
+            "SAMPLING: a seat that imports a DIFFERENT transport is a FAULT (C21 second request shape)",
+            len(out) == 1 and "does not import from" in out[0],
+            out,
+        )
+        (fx_path / "scripts" / "r_mod.py").write_text("from t_mod import something_else\n", encoding="utf-8")
+        out = rail.sampling_faults(drifted, root=fx_path)
+        check(
+            "SAMPLING: importing the transport but NOT the declared callable is a FAULT",
+            len(out) == 1 and "not `call_ex`" in out[0],
+            out,
+        )
+    try:
+        rail.sampling_contract({"draw_policy": {}})
+        undeclared = "PASSED - an undeclared contract reads green"
+    except SystemExit:
+        undeclared = "refused"
+    check(
+        "SAMPLING: an UNDECLARED sampling contract is FAIL-CLOSED, never defaulted to 0.0",
+        undeclared == "refused",
+        undeclared,
+    )
+
     print("  controls " + str(sum(results)) + "/" + str(len(results)) + " held")
     return 0 if all(results) else 1
 

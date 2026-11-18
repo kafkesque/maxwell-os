@@ -42880,3 +42880,45 @@ decisions:
   - D-3569
   - D-3567
   - D-3568
+- id: D-3571
+  date: '2026-11-18'
+  state: ACTIVE
+  category: A MEASUREMENT DESCRIBES A BOUNDARY ONLY WHILE THE BOUNDARY SENDS WHAT THE BENCH SENT, so the R5 seat's sampling contract is DECLARED in config and CHECKED against the bytes that send it - because
+    the answer to BUG-1364's own open question lived in a transport, and nothing in the tree compared the two
+  title: Declare and check the seat's sampling contract (temperature 0.0, tools/model_eval_suite.py#call_ex, imported by scripts/r5_code_review.py), which answers BUG-1364's unasked question, refutes its
+    first candidate remedy, and closes the bug on a mechanism rather than on a hope
+  decision: 'THE QUESTION BUG-1364 OPENED AND NEVER ANSWERED WAS "whether R7''s temp=0.0 rule reaches this reviewer". IT DOES. `scripts/r5_code_review.py` sets no sampling parameter of its own; it calls
+    `call_ex` from `tools/model_eval_suite.py`, and that function''s payload carries `"temperature": 0.0` at line 531. The answer took three reads because it lives in a TRANSPORT rather than in the file
+    that governs the seat - which is the same ordering defect D-3414 (born from this bug''s own retraction) names one level up. WHAT THAT MEASUREMENT SETTLES, AND IT IS NOT A DETAIL. The flip on sha256_16
+    c2a2918ba2dee115 - two journal rows, APPROVE and REJECT, both at budget 4000, the REJECT with an EMPTY concern - happened AT temperature 0.0 on identical bytes. So BUG-1364''s first candidate remedy
+    ("a pinned sampling parameter") was ALREADY IMPLEMENTED and the disagreement survived it: the variance is in the RUNTIME (quantised kernels, MoE routing, batch composition), not in the request, and
+    no request-side parameter can reach it. A remedy aimed at the sampler would have been written, tested against a symptom it cannot affect, and recorded as a fix. The second candidate (majority of k)
+    is DECLINED: at temperature 0.0 the draws are near-replays, so averaging them is not averaging independent evidence (`max_draws_why` already names independence as an ASSUMPTION, and D-3273 forbids quoting
+    a rate from 44 digests), and it would triple the boundary''s model time on the surface where the operator is already waiting. The third candidate is HALF satisfied and the half is DISCLOSED: the census
+    prints 10 system-1 instruments + 1 system-2 in the commit boundary, so the seat is not the only thing between a file and the tree STRUCTURALLY - but the deterministic layers judge FORM, and the seat
+    is the only instrument that judges MEANING. THE COST THIS ACT CLOSES IS A SILENT DIVERGENCE. The seat was CERTIFIED at 0.0 (`tiers.deep.why`: "24 FRESH calls at temp 0.0", acc 0.8750, false_approve
+    0.0833 against a 0.10 ceiling with ZERO margin) and is DEPLOYED at whatever its transport sends. Until today that agreement was prose in two files that nothing compared, so the boundary could have started
+    sampling differently and every published number would have gone on describing a seat that no longer existed. `config/r5_review_gate.yaml#draw_policy.sampling` now DECLARES the contract and `scripts/check_r5_verdicts.py
+    --census` CHECKS three limbs: the declared value is the literal inside the declared transport; the reviewer IMPORTS its callable from that transport (the C21 defect - a second copy of the request shape
+    with its own temperature - is one import line away and every other rail is blind to it); and neither check may pass on an unreadable subject (BUG-1596''s class, refused before it could repeat). An UNDECLARED
+    contract is FAIL-CLOSED rather than defaulted to 0.0, because a defaulted pin is indistinguishable from a deliberate one at exactly the moment the difference matters. CONTROLS 83 -> 88, all fire, in
+    both directions: the live agreement PASSES; a transport sending a different temperature FAULTS; a reviewer importing a different transport FAULTS; importing the transport but not the declared callable
+    FAULTS; an undeclared contract REFUSES. The rule was designed AFTER measuring that 58 `temperature` literals exist across scripts/, tools/ and pipeline/ and REFUSING to enumerate them - a rule that
+    lists 58 sites is a rule that gets silenced, so the subject is the SEAT''s one-hop transport and that hop is what is checked. WHAT THIS DOES NOT DO: it does not change any verdict rule, draw count,
+    budget, tier or tier assignment; it does not claim the reviewer is deterministic (at 0.0 it demonstrably is not - that IS the finding); and it does not license the residual under-block exposure, which
+    is the seat''s own published false_approve of 0.0833 of 12 gold items against a 0.10 ceiling with zero margin, governed by the promotion rule rather than by this record.'
+  files:
+  - config/r5_review_gate.yaml
+  - scripts/check_r5_verdicts.py
+  - scripts/check_r5_verdicts_controls.py
+  - governance/buglog.md
+  related:
+  - R7
+  - D-3352
+  - D-3414
+  - D-3273
+  - T-370
+  bugs:
+  - BUG-1364
+  does_not_supersede:
+  - D-3414

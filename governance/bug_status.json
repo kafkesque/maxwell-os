@@ -3,8 +3,8 @@
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
   "total_ids": 1438,
-  "open_n": 366,
-  "closed_n": 1070,
+  "open_n": 365,
+  "closed_n": 1071,
   "held_n": 2,
   "c15_threshold": 5,
   "c15_must_append_to_handoffs": true,
@@ -2985,20 +2985,6 @@
       ]
     },
     {
-      "id": "BUG-1364",
-      "title": "(HIGH, OPEN 2026-11-09) \u2014 THE R5 REVIEWER RETURNED APPROVE AND THEN REJECT ON BYTE-IDENTICAL CONTENT, so the commit gate's verdict is",
-      "events": 3,
-      "artifacts": [
-        "config/r5_review_gate.yaml",
-        "governance/r5_reviews.jsonl",
-        "scripts/check_bug_lanes.py",
-        "scripts/check_r5_verdicts.py",
-        "scripts/check_task_decidability.py",
-        "scripts/r5_code_review.py",
-        "scripts/r5_review_gate.py"
-      ]
-    },
-    {
       "id": "BUG-1366",
       "title": "(LOW, OPEN 2026-11-09) \u2014 A RESTART RE-DERIVES THE ENGINE'S `default_model`, WHILE TWO CONFIG FILES CARRY HAND-WRITTEN CLAIMS ABOUT WHICH",
       "events": 1,
@@ -4785,6 +4771,7 @@
     "BUG-1357",
     "BUG-1359",
     "BUG-1360",
+    "BUG-1364",
     "BUG-1365",
     "BUG-1368",
     "BUG-1369",

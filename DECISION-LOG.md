@@ -13,11 +13,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1666 decisions (census stamp 759b21eb6f2464b1, 2026-11-18) · 1438 bugs (366 open / 1070 closed / 2 held; highest OPEN = BUG-1587) · 122 open tasks (MUST 38 / SHOULD 80 / WORTH 4; OWNER-moved 1, pipeline-moved 121; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1667 decisions (census stamp c4837287481bb321, 2026-11-18) · 1438 bugs (365 open / 1071 closed / 2 held; highest OPEN = BUG-1587) · 122 open tasks (MUST 38 / SHOULD 80 / WORTH 4; OWNER-moved 1, pipeline-moved 121; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1666 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 927 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1666, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1667 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 928 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1667, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 366 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 101 · 🟨 MED 198 · 🟩 LOW 52 · UNLABELLED 0 (BUG-757) of 366 open.
+> Open BUGS by severity (population = the census's 365 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 100 · 🟨 MED 198 · 🟩 LOW 52 · UNLABELLED 0 (BUG-757) of 365 open.
 >
 > **OWNER LANE (1) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -16745,3 +16745,12 @@ The rule is now a fault, not a note. Audit rule (7) refuses a licence whose bug 
 The controls run in both directions, because "the licence expired" is only half a rule. A licence for a row still declared must stay quiet, or the check would refuse the very exception it exists to police. The live reading is quiet today for the right reason: BUG-1157 is still a declared row of W-001.
 
 The config comment that carried the sentence was corrected too, and that matters as much as the rule. Leaving it would have left one file claiming an intention while the rail enforced a rule — a second home for one fact, and the exact drift D-3567 was filed about.
+D3571 (2026-11-18) — a measurement describes a boundary only while the boundary sends what the bench sent, so the seat's sampling contract is declared and checked rather than remembered.
+
+BUG-1364 asked one question in its first entry and never answered it: whether R7's temp=0.0 reaches the R5 reviewer. It does. The answer was three reads away, in a transport rather than in the file that governs the seat: scripts/r5_code_review.py sends no sampling parameter, it calls `call_ex` from tools/model_eval_suite.py, and that payload hardcodes "temperature": 0.0.
+
+That answer is not a footnote. It REFUTES the bug's own first candidate remedy. The flip on sha256_16 c2a2918ba2dee115 — APPROVE then REJECT, both at budget 4000, the REJECT with an empty concern — happened UNDER the pin. The variance is in the runtime, and a request-side parameter cannot reach it.
+
+So the act is not a fix to the sampler. It is the removal of a silent divergence: the seat is certified at 0.0 with a false_approve of 0.0833 against a 0.10 ceiling and zero margin, and until today nothing compared the bench to the boundary. Now config declares the contract and the census checks three limbs — the value is the literal in the declared transport, the reviewer imports THAT transport, and neither check may pass on an unreadable subject. Undeclared is fail-closed, never defaulted.
+
+The enumeration was refuted before it was written: 58 temperature literals exist across the code directories, and a rule that lists 58 sites is a rule that gets silenced. The subject is one hop, and that hop is what is checked.

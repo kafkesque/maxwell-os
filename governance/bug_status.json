@@ -2,8 +2,8 @@
   "schema_version": "1.2",
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
-  "total_ids": 1443,
-  "open_n": 365,
+  "total_ids": 1444,
+  "open_n": 366,
   "closed_n": 1076,
   "held_n": 2,
   "c15_threshold": 5,
@@ -3812,6 +3812,24 @@
       "events": 1,
       "artifacts": [
         "pipeline/stage2_extract/corpus-pass-20261112/checkpoint.jsonl"
+      ]
+    },
+    {
+      "id": "BUG-1602",
+      "title": "(MED, OPEN 2026-11-18) \u2014 THE CROSS-BATCH PROMOTION LAYER IS DECLARED TESTED, HOMED AND CONFIGURED; IT IS NONE OF THE THREE, AND ITS",
+      "events": 1,
+      "artifacts": [
+        "check_corroboration_bit.py",
+        "config/accumulate.yaml",
+        "config/corpus_generations.yaml",
+        "config/decisions.yaml",
+        "config/derivations.yaml",
+        "config/pipeline_config.yaml",
+        "pipeline/dedup_identity.py",
+        "pipeline/evidence_accumulator.py",
+        "pipeline/stage1_5_embed_cluster.py",
+        "scripts/check_corroboration_bit.py",
+        "tests/test_evidence_accumulator.py"
       ]
     }
   ],

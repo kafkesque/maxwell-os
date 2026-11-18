@@ -37,7 +37,9 @@ CONFIG_REL = "config/corpus_generations.yaml"
 
 SCOPES: tuple[str, ...] = ("content_addressed", "generation_local", "phrasing_local", "cross_generation")
 EVIDENCE_LAYER = "evidence"
+CONCEPT_LAYER = "concept"
 STABILITY_TOLERANCE = 0.005
+CLUSTER_PROMOTION = "never"
 
 
 def load_config(path: Path | None = None) -> dict:
@@ -97,17 +99,49 @@ def declaration_faults(cfg: dict) -> list[str]:
         faults.append("identity.layers is empty - the four layer identities are the whole contract")
         layers = []
     names: list[str] = []
+    stamps: dict[str, bool] = {}
     for layer in layers:
         if not isinstance(layer, dict) or not layer.get("layer") or layer.get("scope") not in SCOPES:
             faults.append(f"an identity layer is unreadable or has an unknown scope ({layer!r}) - scopes are {list(SCOPES)}")
             continue
         names.append(str(layer["layer"]))
+        stamps[str(layer["layer"])] = layer.get("stamped") is True
         if layer["layer"] == EVIDENCE_LAYER and not isinstance(layer.get("stamped"), bool):
             faults.append("the evidence layer must declare a boolean `stamped` - an unstated stamp is read as absent")
     if join_key not in names:
         faults.append(f"identity.join_key {join_key!r} is not one of the declared layers {names} - the key that crosses generations must BE a layer")
     if join_key in forbidden:
         faults.append(f"identity.join_key {join_key!r} also appears in forbidden_joins - the contract joins on the key it forbids")
+    building = (cfg.get("generations") or {}).get("building") or {}
+    if not isinstance(building, dict) or not isinstance(building.get("lands"), bool):
+        faults.append(
+            "generations.building does not declare a boolean `lands` - whether a generation is allowed to reach "
+            "the store is the one fact this contract exists to state (fail-closed)"
+        )
+    promo = (cfg.get("convergence") or {}).get("promotion") or {}
+    if not isinstance(promo, dict) or not promo:
+        faults.append(
+            "convergence.promotion is absent - the contract must state WHAT a later batch can raise (a row) and what it "
+            "can never raise (a cluster), or a reader is free to assume the cluster grows (fail-closed)"
+        )
+    else:
+        if promo.get("cluster") != CLUSTER_PROMOTION:
+            faults.append(
+                f"convergence.promotion.cluster is {promo.get('cluster')!r}, not {CLUSTER_PROMOTION!r} - a cluster is "
+                "generation-local and its partition is a function of the whole segment set (Fortunato & Barthelemy, "
+                "PNAS 2007: modularity's intrinsic scale depends on the total link count), so 'grows' is not an option"
+            )
+        row_layer = str(promo.get("row_layer") or "")
+        if row_layer not in names:
+            faults.append(
+                f"convergence.promotion.row_layer {row_layer!r} is not a declared identity layer {names} - a promotion "
+                "must name the layer it joins on, not describe it in prose"
+            )
+        elif not stamps.get(row_layer):
+            faults.append(
+                f"convergence.promotion.row_layer {row_layer!r} is NOT stamped - nothing can execute a promotion on a "
+                "key no checkpoint, receipt or column carries, so the declaration would be a claim with no instrument"
+            )
     ceiling = (cfg.get("ceiling") or {}).get("cross_generation_landing_while_unstamped")
     if not isinstance(ceiling, int):
         faults.append("ceiling.cross_generation_landing_while_unstamped is not an integer - the lawful count must be COUNTED, never assumed")
@@ -148,6 +182,13 @@ def census(cfg: dict, root: Path | None = None) -> tuple[dict, list[str]]:
     report["evidence_stamped"] = stamped
     s4_path = base / str(building.get("s4", ""))
     report["building_at_s4"] = s4_path.is_file()
+    report["lands"] = building.get("lands")
+    if report["building_at_s4"] and building.get("lands") is False:
+        faults.append(
+            "a generation declared `lands: false` has reached S4 - it is being closed, and this run is the "
+            "re-chunk D-3500 rule 4 makes a frozen-invariant violation: it re-keys segments and orphans the "
+            "S0-S6 pass that is currently served (D-3503: grow by a separate additive pass, merged at S6)"
+        )
     if report["building_at_s4"] and not stamped:
         faults.append(
             "the building generation has reached S4 while the evidence key (source_book, excerpt_sha16) is "
@@ -220,7 +261,7 @@ def _fixture(tmp: Path, *, shared: bool, stamped: bool, s4: bool) -> dict:
     return {
         "generations": {
             "serving": {"s1": "old.jsonl"},
-            "building": {"s1": "new.jsonl", "s4": "s4.jsonl"},
+            "building": {"s1": "new.jsonl", "s4": "s4.jsonl", "lands": True},
         },
         "identity": {
             "join_key": EVIDENCE_LAYER,
@@ -229,9 +270,11 @@ def _fixture(tmp: Path, *, shared: bool, stamped: bool, s4: bool) -> dict:
                 {"layer": "segment", "scope": "content_addressed"},
                 {"layer": "cluster", "scope": "generation_local"},
                 {"layer": "fb", "scope": "phrasing_local"},
+                {"layer": CONCEPT_LAYER, "scope": "cross_generation", "stamped": True},
                 {"layer": EVIDENCE_LAYER, "scope": "cross_generation", "stamped": stamped},
             ],
         },
+        "convergence": {"promotion": {"cluster": CLUSTER_PROMOTION, "row": "rises", "row_layer": CONCEPT_LAYER}},
         "measured": {"segment_id_chunk_stability": 1.0, "chunk_churn": 0.0},
         "ceiling": {"cross_generation_landing_while_unstamped": 0},
     }
@@ -267,6 +310,42 @@ def selftest() -> int:
         check(
             "a re-cut book (0.000 stability) against a 1.000 declaration is a FAULT: re-record, never hand-edit",
             any("re-run with --record" in f for f in faults),
+            faults,
+        )
+
+        cfg = _fixture(tmp, shared=True, stamped=False, s4=True)
+        cfg["generations"]["building"]["lands"] = False
+        _, faults = census(cfg, root=tmp)
+        check(
+            "a generation declared `lands: false` reaching S4 is a FAULT naming the frozen chunk space",
+            any("frozen-invariant violation" in f for f in faults),
+            faults,
+        )
+
+        cfg = _fixture(tmp, shared=True, stamped=True, s4=False)
+        cfg["convergence"]["promotion"]["cluster"] = "grows"
+        _, faults = census(cfg, root=tmp)
+        check(
+            "a promotion that lets a CLUSTER grow is a FAULT naming the modularity scale",
+            any("modularity's intrinsic scale" in f for f in faults),
+            faults,
+        )
+
+        cfg = _fixture(tmp, shared=True, stamped=False, s4=False)
+        cfg["convergence"]["promotion"]["row_layer"] = EVIDENCE_LAYER
+        _, faults = census(cfg, root=tmp)
+        check(
+            "a promotion whose row layer is UNSTAMPED is a FAULT (a claim with no instrument)",
+            any("no instrument" in f for f in faults),
+            faults,
+        )
+
+        cfg = _fixture(tmp, shared=True, stamped=True, s4=False)
+        del cfg["convergence"]["promotion"]
+        _, faults = census(cfg, root=tmp)
+        check(
+            "an absent promotion block is a FAULT (the reader is free to assume a cluster grows)",
+            any("convergence.promotion is absent" in f for f in faults),
             faults,
         )
 

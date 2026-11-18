@@ -46,10 +46,15 @@ lanes:
       a later batch. MEASURED 2026-11-18: 4,537 clusters of 17,905, of which 2,064 are extracted
       (45.5%), leaving 2,473 = 10.6 h at the measured 15.4 s/cluster (T-381/D-3459).
       CONVERGENCE-SETTLED IS NECESSARY AND NOT SUFFICIENT: it says the cluster will not improve, not
-      that its TEXT can certify a claim. Lane 1 is the WORST lane by source quality - MEASURED by
-      worst-class over the S1.5 frame (BUG-1467): CLEAN 1.6% (73 of 4,537), DIRTY 42.1% (1,912),
-      SCRAMBLED 56.2% (2,552). The `admissibility` block below is the second gate, and an extraction
-      that satisfies this clause while failing that one is the act this file exists to refuse.
+      that its TEXT can certify a claim. THE DECISION MEASURE IS THE PASSAGE, NOT THE BOOK CLASS
+      (D-3501/D-3502): on rechunk-v4, 259 of 295,079 segments carry U+FFFD = 0.088%, and 220 of those
+      sit inside 79 of 12,514 clusters = 0.63%; the repair unit was 57 convergent FBs and it was
+      EXECUTED (T-409, under 2 h, T-423 purged the 10 withdrawn S4 records). The worst-class figure
+      (CLEAN 1.6% of lane 1, BUG-1467) says a cluster CONTAINS a non-clean book, which most of them do -
+      it is not the uncertifiable share and it must not be used as one (BUG-1465's own second
+      amendment measured that error at ~2.3x on the population and ~9x on the headline). The
+      `admissibility` block below is the second gate; a lane can be settled and the generator still
+      not be admissible.
   lane_2:
     rule: 'source_diversity == 1'
     meaning: single-source - one work, no second voice

@@ -1,6 +1,6 @@
 schema_version: "1.0"
 updated: "2026-11-18"
-authority: [T-392, T-413, T-396, T-407, BUG-1432, BUG-1433, BUG-1435, BUG-1600]
+authority: [T-392, T-413, T-396, T-407, BUG-1432, BUG-1433, BUG-1435, BUG-1600, T-120, BUG-1602, D-3117, D-3118]
 
 #: THE QUESTION THIS FILE ANSWERS. "If clustering must happen all at once, what does a future batch
 #: look like - do clusters expand? how does convergence survive?" The answer is a CONTRACT about
@@ -9,8 +9,17 @@ authority: [T-392, T-413, T-396, T-407, BUG-1432, BUG-1433, BUG-1435, BUG-1600]
 statement: >-
   A cluster is immutable once named. A batch does not grow a cluster; it creates a new cluster space
   under a new run id, and coherence between generations is carried at the STORE by content identity,
-  never by cluster id. Within a generation the key is the run id; across generations it is the
-  evidence key. There is no third rule.
+  never by cluster id. Within a generation the key is the run id; across generations there are exactly
+  TWO keys and no more, because there are exactly two things a later batch can do to an earlier row:
+  RAISE ITS CORROBORATION (concept_key, D-3118 - a name-token key, live on 7,649/7,649 rows) and
+  ATTACH ITS EVIDENCE (the evidence key, (source_book, excerpt_sha16) - declared and NOT stamped yet).
+  A third key would have to name a third act. There is none.
+corrected: >-
+  This statement previously read "across generations it is the evidence key. There is no third rule."
+  That was false as built, in the direction that hides work: concept_key is a generation-invariant
+  match key declared by D-3118, backfilled on all 7,649 served rows (7,644 distinct), and ALREADY the
+  grouping key of pipeline/evidence_accumulator.py. Withdrawing the claim rather than the code, because
+  the code is the better half: the row is what can rise, and the cluster never can.
 
 generations:
   serving:
@@ -24,20 +33,33 @@ generations:
     run: corpus-pass-20261112
     s1: knowledge pipeline/stage1_chunk/corpus-pass-20261112/checkpoint.jsonl
     s4: knowledge pipeline/stage4_merge/corpus-pass-20261112/checkpoint.jsonl
-    state: under_construction
-    recuttable: true
+    state: cancelled_pending_delta
+    lands: false
     because: >-
-      It has produced ZERO served rows (its S4/S5/S6 do not exist). Re-cutting a clustering costs what
-      has been EXTRACTED, not what has been clustered: 2,064 clusters x 15.4 s = 8.8 h, and nothing in
-      the store. That is the cheapest a clean re-cut will ever be, and it stops being cheap the moment
-      a pass lands.
-  future:
+      D-3500 rule 4 makes THE CHUNK SPACE A FROZEN INVARIANT, and corpus-pass is the re-chunk that broke
+      it: 295,079 -> 442,840 chunks, 101,680 prior segments re-keyed or absent, only 193,399 overlapping,
+      which orphaned a complete and proven S0-S6 pass. D-3503 then named the plan of record, and it is
+      NOT this generation: repair the baseline (T-409, executed: 57 FBs, under 2 h) and grow by a
+      SEPARATE ADDITIVE pass over the ~557 books the baseline does not hold, merged at S6. So this run
+      LANDS NOTHING. It is retained for two reasons that are worth more than its 8.8 h of extraction:
+      its S1/S1.5/S2 are the only measured lane-yield evidence for a 1,519-book corpus, and the T-391
+      human oracle is anchored to its cluster_ids (D-3500 clause 7) - re-anchoring that oracle is a
+      booking cost of the fork, not a reason to finish the run.
+    an_earlier_draft_was_wrong: >-
+      An earlier revision of this file called this generation `under_construction` and `recuttable: true`
+      and proposed one final cut over it. That advice CONTRADICTED D-3503 and T-413 and was withdrawn the
+      same day. Recorded here because a contract that silently changes its mind is indistinguishable from
+      one that was never read.
+  next:
     rule: delta
-    authority: T-413
+    authority: [T-413, D-3500, D-3503]
+    state: not_started
+    scope: 'the ~557 books the served baseline does not hold (corpus-pass 1,486 source_books vs rechunk-v4 929)'
     because: >-
-      D-3500 rule 4: grow by ADDITION, never by re-chunk. corpus-pass re-chunked the corpus and
-      orphaned a complete S0-S6 pass, which is why the project had nothing servable while holding
-      1,486 books. A new batch enters under its own run id and is merged at S6.
+      D-3500 rule 4: grow by ADDITION, never by re-chunk. A new batch enters under its own run id, S0-S6,
+      and is merged at S6. Estimated ~6,700 clusters for 557 books at the measured 12 clusters/book and
+      15.4 s/cluster = ~29 h, against ~85 h to finish the re-chunked run - and it leaves the served
+      baseline intact for the whole duration, which is the property that matters.
 
 identity:
   join_key: evidence
@@ -68,6 +90,20 @@ identity:
         stage2_extract.py:1186. Identity IS the generator's wording, so a re-extracted principle is a
         new id by construction; MEASURED 2026-11-18, only 6.7% of one run's extracted names collide
         with the store's (BUG-1600).
+    - layer: concept
+      key: 'concept_key = sha256(sorted stopword-filtered tokens of normalize_name(name))'
+      scope: cross_generation
+      survives_generation: always
+      stamped: true
+      owned_by: [D-3118, D-3117]
+      because: >-
+        pipeline/dedup_identity.py::concept_key, declared by D-3118 Phase A. Deliberately distinct from
+        fb_id: fb_id is definition-sensitive, so a re-extraction of the same concept is a new row; the
+        concept key folds name paraphrase to ONE bucket, so the second extraction can FIND the first.
+        MEASURED 2026-11-18 on the live store: 7,649/7,649 rows carry it, 7,644 distinct. LIMIT, stated
+        so it is not over-claimed: it matches CONCEPTS BY NAME, so a re-description that renames the
+        concept is invisible to it - that is the case the evidence key exists for, and the case T-392
+        limb (4) requires to be SURFACED to the verifier rather than scored (D-3476).
     - layer: evidence
       key: '(source_book, excerpt_sha16)'
       scope: cross_generation
@@ -76,16 +112,51 @@ identity:
       owned_by: [T-396, T-407]
       because: >-
         The gold frame's identity (T-392 evidence) and the ONLY key whose definition does not depend on
-        where a chunk boundary fell. It is the key cross-generation convergence will be accumulated on.
-        NOT STAMPED: no checkpoint, receipt or store column carries it, which is why every batch today
-        would duplicate rather than corroborate.
+        where a chunk boundary fell. It is the key cross-generation PROVENANCE will be carried on: which
+        passage, in which book, at which bytes. NOT STAMPED: no checkpoint, receipt or store column
+        carries it, which is why every batch today would duplicate rather than corroborate.
+        It is NOT the promotion key: a passage key cannot decide that two rows are the same claim.
 
-#: HOW CONVERGENCE ACCUMULATES ACROSS BATCHES, AND WHERE IT BREAKS TODAY.
+#: HOW A BATCH CHANGES AN EXISTING ROW. Two mechanisms, and only one of them is wired.
 convergence:
   within_a_generation: 'source_diversity >= 2 inside one clustering (config/corpus_landing.yaml lanes)'
-  across_generations: >-
-    at S6, by the dedup gate's link_duplicate path: an arriving FB that resolves to a served row merges
-    its source set into that row (source_ids unions). This is the ONLY accumulation mechanism.
+  across_generations:
+    mechanism_1_wired: >-
+      the dedup gate at S6 (pipeline/dedup_gate.py, group_key = (normalize_name, source_ids)): an arriving
+      FB that resolves to a served row merges its source set into that row (source_ids unions). WIRED.
+      Its reach is bounded by NAME EQUALITY - MEASURED 2026-11-18, only 137 of 2,047 extracted names
+      collide with the store's (6.7%), so this path sees about one concept in fifteen.
+    mechanism_2_built_not_wired: >-
+      pipeline/evidence_accumulator.py (D-3117 + D-3118): groups by (concept_key, content_type), unions
+      source_ids, bumps source_diversity, recomputes the four source projections from the union, and
+      flips is_convergent when source_diversity >= accumulate.convergent_min_sources. Deterministic,
+      LLM-free (D-343), monotonic (source_ids never shrink), one transaction behind a C13 backup.
+      IT HAS NO CALL SITE IN stage6_commit.py. Measured 2026-11-18 in report mode on the live store:
+      groups=4, would_accumulate=0 - so WIRING IT IS PROVABLY A NO-OP TODAY, which is the cheapest
+      possible moment to wire it.
+  promotion:
+    cluster: never
+    why_cluster_cannot: >-
+      The cluster is generation-local and its membership is a function of the WHOLE segment set (Louvain
+      over a graph whose modularity has an intrinsic scale set by the total link count - Fortunato &
+      Barthelemy, PNAS 104(1) 2007, doi:10.1073/pnas.0605965104). Add a batch and the resolution the
+      algorithm sees changes, so the SAME partition is not even a well-defined object to preserve:
+      "grows" is not an option the mathematics offers. BUG-1432/1433 measured the practical size of the
+      effect - ids re-cut almost entirely on a tiny insertion.
+    row: rises
+    row_layer: concept
+    why_row_can: >-
+      is_convergent is DECLARED a derivation of the row's OWN source_ids (config/derivations.yaml,
+      kind: derived_regenerable) and MEASURED exact: P(works>=2 | is_convergent=1) = 898/898 and
+      P(works>=2 | is_convergent=0) = 0/6751 (scripts/check_corroboration_bit.py, 7,649/7,649 rows).
+      A value that is a function of the row's own evidence CAN be recomputed when that evidence grows;
+      that is the entire reason the bit was declared a derivation instead of a run's memory (D-2992).
+      So a lane_2 or lane_3 row EXTRACTED IN BATCH 1 can become convergent in batch 5 without any batch
+      ever being re-clustered, and without the batch-1 cluster changing by one segment.
+    requires:
+      - 'T-120 second half: the accumulator must have a call site at S6, not just a module'
+      - 'BUG-1435 residual: source_segments / evidence_passages / source_clusters / source_principle_ids still name the FIRST generation, so a promoted row can claim voices whose passages are not in its own evidence list'
+      - 'BUG-1602: the accumulator has never executed a case that would promote (its declared pytest file does not exist); promotion is BUILT, not PROVEN'
   broken_limb: >-
     BUG-1435 (MED, PARTIALLY FIXED): source_books / source_authors / citation / primary_source now
     derive from the unioned source_ids, but source_segments / evidence_passages / source_clusters /
@@ -102,6 +173,11 @@ measured:
   shared_books: 933
   segment_id_chunk_stability: 0.576
   chunk_churn: 0.424
+  store_rows: 7649
+  store_rows_with_concept_key: 7649
+  store_distinct_concept_keys: 7644
+  store_is_convergent_true: 898
+  store_is_convergent_false: 6751
   because: >-
     MEASURED 2026-11-18, read-only, from the two S1 checkpoints. This is the number that decides the
     whole cross-generation design, and it must be RE-RECORDED (never hand-edited, D-2642) whenever the

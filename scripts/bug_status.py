@@ -88,6 +88,60 @@ NEGATED_WORDS = ("UNRESOLVED", "UNFIXED", "NOT RESOLVED", "NOT FIXED", "STILL OP
 QQ = chr(34) + chr(8220) + chr(8221) + chr(39)
 QUOTE_RE = re.compile("[" + QQ + "][^" + QQ + "]*[" + QQ + "]")
 PAREN_RE = re.compile("[(]([^)]*)[)]")
+#: BUG-1466: the tokens a parenthetical is measured in, for the TRAILING slot's length budget. `-` and `_` stay
+#: INSIDE a token so `HELD-OUT`, `FREE-HELD` and `2026-11-05` are single words.
+STATUS_TOKEN_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.\-]*")
+_TRAILING_BUDGET: int | None = None
+
+
+def trailing_budget() -> int:
+    """
+    Return the DECLARED word budget for a TRAILING parenthetical to be a status slot (config#status_slot, BUG-1466).
+
+    Read from `config/gov_sync.yaml` and cached, because `status_slot` runs once per heading and the number may not
+    live in code (C12). MEASURED 2026-11-18 on the live register: 19 trailing parentheticals decide a state today
+    and the LONGEST is 9 words (`(7/11 unambiguous resolved; 4 ambiguous + 2 misplacements -> batch)`); the false
+    park that BUG-1466 records is 22. The declared 12 therefore sits above every legitimate use and 10 words below
+    the defect. A LOWERING IS FREE; a RAISING RE-OPENS THE DEFECT, so the sweep 4..22 was run and every value in
+    it produced 0 state changes on the live register, which is why the number is safe to move but not free to move.
+    """
+    global _TRAILING_BUDGET
+    if _TRAILING_BUDGET is not None:
+        return _TRAILING_BUDGET
+    import yaml  # lazy, the idiom this module already uses for config/artifact_ownership.yaml (keeps imports minimal)
+    path = REPO / "config" / "gov_sync.yaml"
+    try:
+        doc = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+    except OSError as exc:  # C16: log AND raise, never swallow
+        raise SystemExit("FAIL-CLOSED (BUG-1466): config/gov_sync.yaml is unreadable: " + str(exc)) from exc
+    block = doc.get("status_slot") or {}
+    value = block.get("trailing_max_words")
+    if isinstance(value, bool) or not isinstance(value, int) or value < 1:
+        raise SystemExit("FAIL-CLOSED (BUG-1466): config/gov_sync.yaml#status_slot.trailing_max_words must be a "
+                         "positive int, read " + repr(value))
+    _TRAILING_BUDGET = value
+    return value
+
+
+def trailing_decides(text: str) -> bool:
+    """
+    True when this TRAILING parenthetical is short enough to be a status slot rather than prose (BUG-1466).
+
+    WHY LENGTH MEANS OPPOSITE THINGS IN THE TWO SLOTS, which is the whole finding. MEASURED 2026-11-18: the register
+    writes a STATE TUPLE into the LEADING parenthetical - `(HIGH, HELD 2026-11-05 - PARKED BY DECISION, NOT
+    REPAIRED: ...)` is 14 words and is a REAL park - and a NOTE into the TRAILING one, whose longest legitimate use
+    is 9 words. So a long leading parenthetical is legitimate and a long trailing one is prose wearing brackets.
+    Gating BOTH by length, or by clause position alone, was measured to RETIRE 15 genuinely CLOSED bugs
+    (`(MED -> FIXED 2026-09-21)`, `(HIGH, code-side FIXED 2026-09-23)`, `(LOW, half-FIXED 2026-09-23)`,
+    `(HIGH, FIXED-DOCUMENTED 2026-09-23)` and 11 more) - a false RED, which spends the register's authority just as
+    surely as a false green does. The gate is therefore TRAILING-ONLY.
+
+    DISCLOSED LIMITATION, not hidden: a sentence-length LEADING parenthetical still decides, because the leading
+    slot is authoritative by the register's own convention and every legal park lives there. BUG-1466's defect
+    arrived through the trailing slot; a recurrence through the leading one would be a NEW shape to measure, and
+    the control set would not fire on it. Nothing here claims otherwise.
+    """
+    return len(STATUS_TOKEN_RE.findall(text)) <= trailing_budget()
 # BUG-634 (2026-10-04): a fenced code block delimiter at column 0. A header QUOTED inside a repro fence is
 # documentation, not a status event, so scan() masks fenced regions instead of parsing them.
 FENCE_RE = re.compile(r"^(`{3,}|~{3,})")
@@ -146,7 +200,10 @@ def status_slot(rest: str) -> str:
     if sep and post.strip():
         cands.append(post.split()[0])
     trailing = PAREN_RE.findall(rest)
-    if trailing:
+    #: BUG-1466: the TRAILING parenthetical is a slot only while it is SHORT enough to be a status tuple. See
+    #: trailing_decides for the measurement (the longest legitimate trailing slot is 9 words; the false park is 22)
+    #: and for why the LEADING parenthetical above is deliberately NOT gated.
+    if trailing and trailing_decides(trailing[-1]):
         cands.append(trailing[-1])
     for index, cand in enumerate(cands):
         clean = QUOTE_RE.sub(chr(32), cand).strip()
@@ -154,8 +211,9 @@ def status_slot(rest: str) -> str:
         #: the free-prose fallback. MEASURED on the live log: `### BUG-456 (MED) - OPEN - the S4 "rolling" backup HELD 6
         #: byte-identical ...` carries no status word in its leading paren, so the fall-through candidate is the WHOLE
         #: title, and a HELD matching anywhere in it retired a live OPEN bug into a park (a title word may not decide a
-        #: state - BUG-350). The FIRST candidate is that wide fallback exactly when no colon delimits the header; the
-        #: parentheticals (index > 0) are always structural, and so is the pre-colon segment when a colon exists.
+        #: state - BUG-350). The FIRST candidate is that wide fallback exactly when no colon delimits the header; a
+        #: parenthetical reaches this loop only after the BUG-1466 position test, and so does the pre-colon segment
+        #: when a colon exists.
         words = (STATUS_WORDS if (sep or index > 0)
                  else tuple(word for word in STATUS_WORDS if word != HELD_WORD))
         if any(w in clean.upper() for w in words):
@@ -311,6 +369,25 @@ def classify(text: str) -> str:
 # had done. The rest are the SHAPES THAT MUST NOT MOVE (a fix that tightens one direction must not lose the
 # legal slot in another); the alternatives measured on 2026-09-27 broke exactly these.
 SLOT_CASES: tuple[tuple[str, str, str], ...] = (
+    #: BUG-1466 (2026-11-18): A TRAILING PARENTHETICAL IS A SLOT ONLY WHILE IT IS SHORT. The first case below
+    #: reproduced LIVE on 2026-11-14 and silently parked a bug with an open remedy; the second is the same shape on
+    #: a header that carries a colon, where the free-prose fallback cannot rescue it. The last two are the legal
+    #: shapes the fix must not lose, and they are here because the remedy BUG-1466 first proposed (accept only
+    #: tokens drawn from the status vocabulary) would have RETIRED BOTH REAL PARKS: `PARKED` and `DECISION` are
+    #: prose that no status vocabulary can hold. The existing case
+    #: `(LOW - filed 2026-09-27, D-2686 audit, HELD behind the META-LANE FREEZE)` is the third direction: a real
+    #: park whose status word is the SIXTH word of its parenthetical, which is why a token-index window could not
+    #: be used - the control fired on that case at every budget wide enough to admit it.
+    ("a_sentence_in_brackets_may_not_park_a_bug",
+     "AMENDMENT 2026-11-14 (SECOND \u2014 I OVERSTATED THE HELD POPULATION BY ~2.3x AND THE BUG'S OWN HEADLINE "
+     "NUMBERS BY ~9x, BECAUSE TWO MEASUREMENTS WERE SHARING ONE WORD)", "open"),
+    ("a_long_trailing_parenthetical_after_a_colon_may_not_close_a_bug",
+     "UPDATE: the note is long (MED, and the re-run FIXED nothing at all and the lane is still wedged exactly as it was before)", "open"),
+    ("a_declared_park_still_binds_however_long_its_parenthetical",
+     "(HIGH, HELD 2026-11-05 - PARKED BY DECISION, NOT REPAIRED: NO PARSER REACHES A CLIENT-RENDERED SERP) - "
+     "RUNG B IS HOLLOW", "held"),
+    ("a_short_trailing_slot_still_decides_after_the_gate",
+     "No degenerate-arm guard: a collapsed arm could be read as a tie (HIGH, fixed 2026-09-21)", "closed"),
     ("the_title_may_not_decide",
      "(OPEN, LOW): the duplicate BUG-493 CLOSED block is NOT byte-identical (the earlier claim was FALSE)", "open"),
     ("a_noun_in_the_title_may_not_decide",

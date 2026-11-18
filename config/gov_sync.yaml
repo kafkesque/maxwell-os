@@ -70,6 +70,21 @@ decision_void_states: [stale, revoked, abandoned]
 # A bug heading must carry a STATE and a SEVERITY: "## BUG-nnn (SEVERITY - STATE ...)".
 severity_tokens: [CRITICAL, HIGH, MED, LOW]
 state_tokens: [OPEN, CLOSED, FIXED, RESOLVED, SUPERSEDED, FILED, HELD]
+# BUG-1466 (2026-11-18): HOW LONG A PARENTHETICAL MAY BE AND STILL DECIDE A BUG'S STATE. `scripts/bug_status.py`
+# treated EVERY parenthetical as a structural status slot, which is true of `(HIGH, OPEN ...)` and false of a
+# sentence-length one, which is prose wearing brackets. REPRODUCED LIVE 2026-11-14: a header whose TRAILING
+# parenthetical read "(SECOND — I OVERSTATED THE HELD POPULATION BY ~2.3x ...)" was read as a PARK, silently
+# removing a bug with an open remedy from the working queue. The word, not the state, decided the state.
+# THE BUDGET IS TRAILING-ONLY, and that is a MEASUREMENT rather than a preference: the register writes a STATE
+# TUPLE into the LEADING parenthetical and a NOTE into the TRAILING one, so length means opposite things in the
+# two slots. MEASURED 2026-11-18 across all 1,842 headings: 19 trailing parentheticals decide a state today and
+# the longest is 9 words, while the two real parks are LEADING and one of them is 14 words ("(HIGH, HELD
+# 2026-11-05 - PARKED BY DECISION, NOT REPAIRED: ...)"). Gating both slots by length retired 15 genuinely CLOSED
+# bugs - `(MED → FIXED 2026-09-21)`, `(HIGH, code-side FIXED ...)`, `(LOW, half-FIXED ...)`,
+# `(HIGH, FIXED-DOCUMENTED ...)` - which is a false RED. A sweep of every value 4..22 changed NOTHING on the live
+# register, so the number is safe to move but not free to move: raising it past the measured defect re-opens it.
+status_slot:
+  trailing_max_words: 12   # longest legitimate trailing slot measured 9; the false park measured 22
 task_priorities: [MUST, SHOULD, WORTH]
 # D-2985: the two axes EVERY task must declare. `state` says whether it is live; `mover` says WHO must
 # act for it to advance. Before this there was one axis and one word for three different things - a

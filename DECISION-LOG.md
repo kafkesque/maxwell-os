@@ -13,11 +13,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1661 decisions (census stamp 835492835b591a21, 2026-11-18) · 1437 bugs (368 open / 1067 closed / 2 held; highest OPEN = BUG-1587) · 122 open tasks (MUST 38 / SHOULD 80 / WORTH 4; OWNER-moved 1, pipeline-moved 121; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1662 decisions (census stamp 82539db743b1f2bd, 2026-11-18) · 1437 bugs (367 open / 1068 closed / 2 held; highest OPEN = BUG-1587) · 122 open tasks (MUST 38 / SHOULD 80 / WORTH 4; OWNER-moved 1, pipeline-moved 121; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1661 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 922 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1661, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1662 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 923 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1662, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 368 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 102 · 🟨 MED 199 · 🟩 LOW 52 · UNLABELLED 0 (BUG-757) of 368 open.
+> Open BUGS by severity (population = the census's 367 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 102 · 🟨 MED 198 · 🟩 LOW 52 · UNLABELLED 0 (BUG-757) of 367 open.
 >
 > **OWNER LANE (1) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -16665,3 +16665,36 @@ the same shape a layer apart — the measuring apparatus and the measured world 
 instruments that already existed. That is why this cost one commit instead of a week of false confidence, and why the
 right response was to fix two fixtures and one anchor rather than to build a third rail that would duplicate the two
 that already worked.
+D3566 (2026-11-18) — a slot is defined by its position in the record, and length means opposite things in the two parenthetical slots.
+
+`scripts/bug_status.py#status_slot` treated every parenthetical at `index > 0` as a structural status slot by comment.
+A sentence in brackets is prose wearing brackets, so the guard that keeps a title from deciding a state was bypassed by
+the simplest way of writing an explanation. Reproduced on the unmodified tree before anything was touched: a heading
+whose trailing parenthetical read "(SECOND — I OVERSTATED THE HELD POPULATION BY ~2.3x …)" returned that whole
+sentence as the slot and read the bug `held`. On 2026-11-14 the same shape silently parked a bug that had an open
+remedy and a live remedy receipt.
+
+This record is filed before the wave's first closure for one reason: `bug_status.json` is a derived source. It feeds
+the C15 count, the GOV-INDEX blocks on four faces, and `lane_a_wave_report.py#live_open_bugs`, which decides whether a
+wave row is open at all. A census that can silently park live work makes every closure recorded against it a claim
+about a register that may be wrong.
+
+The remedy the bug itself proposed — accept only tokens drawn from the status vocabulary — was built and refuted: it
+retires BOTH real parks, whose status word is followed by `PARKED`, `DECISION`, `NOT` and `REPAIRED`. A second
+alternative, clause-initial position, separated all four controls it was built for and then retired 15 genuinely
+CLOSED bugs on the live register, because the register spells a closure with a qualifier in front of the status word
+(`code-side FIXED`, `half-FIXED`, `FIXED-DOCUMENTED`, `MED → FIXED`). Both were REFUSED rather than tuned.
+
+What survived: length means opposite things in the two slots. The register writes a state tuple into the LEADING
+parenthetical and a note into the TRAILING one. Over all 1,842 headings, 19 trailing parentheticals decide a state and
+the longest is 9 words, while both parks are leading and one is 14 words long. The gate is therefore trailing-only, at
+a declared 12 words, and a sweep of every value 4..22 changed nothing on the live register — which is what makes the
+number safe to move and what makes raising it past 22 a re-opening rather than a preference.
+
+The census did not move (368/1067/2, 0 divergent): this was a latent mechanism, not a live miscount. The one
+historical instance was repaired prose-side, and nothing recorded that the mechanism still armed — a prose repair and
+a mechanism repair are indistinguishable to every reader afterwards.
+
+Two limitations are disclosed in the code rather than hidden: a sentence-length LEADING parenthetical still decides
+(the leading slot is authoritative by convention and every legal park lives there), and on a colon-less heading the
+free-prose fallback still reads the whole heading.

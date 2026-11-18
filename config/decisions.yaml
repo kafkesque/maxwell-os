@@ -42683,3 +42683,48 @@ decisions:
   bugs:
   - BUG-1595
   does_not_supersede: []
+- id: D-3566
+  date: '2026-11-18'
+  state: ACTIVE
+  category: 'A SLOT IS DEFINED BY ITS POSITION IN THE RECORD, AND LENGTH MEANS OPPOSITE THINGS IN THE TWO PARENTHETICAL SLOTS: the bug register votes a STATE TUPLE into the leading one and a NOTE into the
+    trailing one, so a length gate must be applied to one slot and never to both'
+  title: Gate the TRAILING parenthetical of a bug heading by a declared length, so a sentence in brackets can no longer park or close a live bug - and record that the two alternative discriminators were
+    measured and refuted before either was written
+  decision: 'THE DEFECT THIS ACT CLOSES IS BUG-1466. `scripts/bug_status.py#status_slot` gated its free-prose fallback (BUG-350/BUG-1283) and then treated every parenthetical at `index > 0` as a STRUCTURAL
+    status slot by comment: "the parentheticals (index > 0) are always structural". True of `(HIGH, OPEN ...)`, false of a sentence in brackets, which is prose wearing brackets. REPRODUCED ON THE UNMODIFIED
+    TREE 2026-11-18 before anything was touched: a heading whose trailing parenthetical read "(SECOND - I OVERSTATED THE HELD POPULATION BY ~2.3x ...)" returned that whole sentence AS THE SLOT and classified
+    the bug `held`. On 2026-11-14 the same shape silently parked BUG-1465, a bug with an open remedy and a live remedy receipt. A park is the one state that removes a bug from the working queue without
+    closing it, so the word decided the state and the state decided whether the work was still anyone''s. WHY THIS IS UPSTREAM OF EVERY OTHER ROW IN THE WAVE. `bug_status.json` is a DERIVED SOURCE: it feeds
+    the C15 unresolved count, the GOV-INDEX blocks on four faces, the severity ordering of T-104/D-2985, and `scripts/lane_a_wave_report.py#live_open_bugs`, which decides whether a LANE-A wave row is still
+    open at all. A census that can silently park live work makes every closure recorded against it a claim about a register that may be wrong, so this row was worked BEFORE the wave''s first closure rather
+    than after fifteen of them. THE TWO ALTERNATIVE DISCRIMINATORS WERE BUILT AND REFUTED, WHICH IS THE SUBSTANCE OF THIS RECORD. The bug''s own proposed remedy was vocabulary-only ("tokens drawn from the
+    status vocabulary"). (1) VOCABULARY-ONLY retires BOTH real parks, whose status word is followed by `PARKED`, `DECISION`, `NOT` and `REPAIRED` - prose no status vocabulary can hold. (2) CLAUSE-INITIAL
+    POSITION separated all four controls it was built for and then RETIRED 15 GENUINELY CLOSED bugs on the live register - `(MED -> FIXED 2026-09-21)`, `(HIGH, code-side FIXED 2026-09-23)`, `(LOW, half-FIXED
+    2026-09-23)`, `(HIGH, FIXED-DOCUMENTED 2026-09-23)`, `(MED, SUPERSEDED-BY-THE-FIXED-ENTRY-BELOW ...)` and ten more - because the register spells a closure with a QUALIFIER in front of the status word.
+    That is a false RED, and a false RED spends the register''s authority exactly as surely as a false green does, so it was REFUSED rather than tuned until the controls passed. THE FINDING THAT SURVIVED:
+    LENGTH MEANS OPPOSITE THINGS IN THE TWO SLOTS. The register writes a STATE TUPLE into the LEADING parenthetical and a NOTE into the TRAILING one. MEASURED over all 1,842 headings: 19 trailing parentheticals
+    decide a state today and the LONGEST is 9 words, while both real parks are LEADING and one of them is 14 words. So the gate is TRAILING-ONLY at a declared 12 words (`config/gov_sync.yaml#status_slot.trailing_max_words`)
+    - above every legitimate use, ten words below the defect. A sweep of every value 4..22 produced ZERO state changes on the live register, which is what makes the number safe to move and what makes raising
+    it past 22 a RE-OPENING of this bug rather than a preference. This is the general shape worth keeping: WHEN ONE RECORD USES THE SAME SYNTAX FOR A DECLARATION AND FOR A NOTE, THE DISCRIMINATOR IS THE
+    POSITION, AND MEASURING THE POPULATION BY POSITION IS THE ONLY WAY TO FIND WHICH POSITION CARRIES THE DECLARATION. THE CENSUS DID NOT MOVE, AND THAT IS A FINDING RATHER THAN A NULL RESULT. OPEN 368
+    / CLOSED 1067 / HELD 2 / DIVERGENT 0 before and after the code change, and OPEN 367 / CLOSED 1068 once this bug''s own closure landed. The defect is a LATENT MECHANISM: the one historical instance was
+    repaired PROSE-SIDE on 2026-11-14 by renaming a parenthetical, and nothing recorded that the mechanism still armed. A prose repair and a mechanism repair are indistinguishable to every reader afterwards,
+    which is how a fixed symptom gets mistaken for a fixed class. DISCLOSED, NOT HIDDEN. (a) A sentence-length LEADING parenthetical still decides, because the leading slot is authoritative by the register''s
+    own convention (BUG-633) and every legal park lives there; this defect arrived through the trailing slot, and a recurrence through the leading one would be a NEW shape the control set does not fire
+    on. (b) On a heading with no colon the free-prose fallback reads the whole heading, so a close word inside a trailing prose parenthetical remains reachable through that PRE-EXISTING path - unchanged
+    here, and not the shape reported. Both limitations are written into `trailing_decides`'' own docstring rather than left to a reader. CONTROLS 61 -> 65, all fire: the live defect (now OPEN), the same
+    shape behind a colon where the fallback cannot rescue it, a 14-word declared park (still HELD), and a 3-word trailing slot (still CLOSED).'
+  files:
+  - scripts/bug_status.py
+  - config/gov_sync.yaml
+  - governance/buglog.md
+  - governance/bug_status.json
+  related:
+  - D-2981
+  - D-2985
+  - D-2689
+  - D-3507
+  - T-417
+  bugs:
+  - BUG-1466
+  does_not_supersede: []

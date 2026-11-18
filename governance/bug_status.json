@@ -3,8 +3,8 @@
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
   "total_ids": 1437,
-  "open_n": 368,
-  "closed_n": 1067,
+  "open_n": 367,
+  "closed_n": 1068,
   "held_n": 2,
   "c15_threshold": 5,
   "c15_must_append_to_handoffs": true,
@@ -3481,17 +3481,6 @@
       ]
     },
     {
-      "id": "BUG-1466",
-      "title": "(MED, OPEN 2026-11-14) \u2014 AN EXPLANATORY PARENTHETICAL IS READ AS A STATUS SLOT, SO A HEADER THAT MENTIONS A PARKED STATE IN PROSE PARKS A",
-      "events": 1,
-      "artifacts": [
-        "bug_status.py",
-        "config/gov_sync.yaml",
-        "governance/bug_status.json",
-        "scripts/bug_status.py"
-      ]
-    },
-    {
       "id": "BUG-1467",
       "title": "(HIGH, OPEN 2026-11-14) \u2014 `DIRTY` IS NOT A SAFE CLASS AND `fragment_share` IS NOT A CORRUPTION VERDICT: ON 7 HUMAN-JUDGED `DIRTY` BUNDLES",
       "events": 1,
@@ -4887,6 +4876,7 @@
     "BUG-1454",
     "BUG-1456",
     "BUG-1457",
+    "BUG-1466",
     "BUG-1468",
     "BUG-1470",
     "BUG-1471",

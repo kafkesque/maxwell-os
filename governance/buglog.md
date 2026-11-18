@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1661 decisions (census stamp 835492835b591a21, 2026-11-18) · 1437 bugs (368 open / 1067 closed / 2 held; highest OPEN = BUG-1587) · 122 open tasks (MUST 38 / SHOULD 80 / WORTH 4; OWNER-moved 1, pipeline-moved 121; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1662 decisions (census stamp 82539db743b1f2bd, 2026-11-18) · 1437 bugs (367 open / 1068 closed / 2 held; highest OPEN = BUG-1587) · 122 open tasks (MUST 38 / SHOULD 80 / WORTH 4; OWNER-moved 1, pipeline-moved 121; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1661 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 922 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1661, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1662 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 923 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1662, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 368 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 102 · 🟨 MED 199 · 🟩 LOW 52 · UNLABELLED 0 (BUG-757) of 368 open.
+> Open BUGS by severity (population = the census's 367 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 102 · 🟨 MED 198 · 🟩 LOW 52 · UNLABELLED 0 (BUG-757) of 367 open.
 >
 > **OWNER LANE (1) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -51111,3 +51111,53 @@ insertion is the sibling KEY LINE and never the parent line: appending after `  
 PARSES (last-wins) and lies. Both limbs are the same shape one layer apart — an act that changes the world retires the
 instrument that was measuring the old world — and both were caught by rails that existed for exactly that, which is the
 only reason the repair cost one commit instead of a week.
+
+## BUG-1466 (MED, FIXED 2026-11-18 by D-3566) — THE TRAILING PARENTHETICAL IS NOW A SLOT BY LENGTH, AND THE TWO ALTERNATIVE DISCRIMINATORS WERE MEASURED AND REFUTED BEFORE EITHER WAS WRITTEN
+
+**THE DEFECT, RE-REPRODUCED ON 2026-11-18 BEFORE IT WAS TOUCHED.** `status_slot()` gated the free-prose fallback
+(BUG-350/BUG-1283) but treated every parenthetical at `index > 0` as structural BY COMMENT — "the parentheticals
+(index > 0) are always structural". A sentence in brackets is prose wearing brackets, so the guard was bypassed by
+the simplest way of writing an explanation. Measured on the unmodified tree, verbatim:
+
+    BUG.status_slot("AMENDMENT 2026-11-14 (SECOND — I OVERSTATED THE HELD POPULATION BY ~2.3x ...)")
+      -> 'SECOND — I OVERSTATED THE HELD POPULATION BY ~2.3x ...'   => classifies `held`
+
+That is the 2026-11-14 instance, which parked a bug with an open remedy into a state that removes it from the working
+queue without closing it.
+
+**THE REMEDY THIS BUG FIRST PROPOSED WAS WRONG, AND MEASUREMENT SAID SO.** The block asked for "short (a declared
+maximum) and consisting only of tokens drawn from that vocabulary plus separators". Two alternatives were built and
+run against the register's own 61 known-answer controls:
+
+1. **VOCABULARY-ONLY** retires BOTH real parks. They read `(HIGH, HELD 2026-11-05 - PARKED BY DECISION, NOT REPAIRED:
+   NO PARSER REACHES A CLIENT-RENDERED SERP)`, and `PARKED`, `DECISION`, `NOT` and `REPAIRED` are prose that no
+   status vocabulary can hold.
+2. **CLAUSE-INITIAL POSITION** (a status word must BEGIN its own comma/dash-delimited clause) separates the four
+   controls it was built for, and then RETIRED 15 GENUINELY CLOSED BUGS on the live register: `(MED → FIXED
+   2026-09-21)`, `(HIGH, code-side FIXED 2026-09-23)`, `(LOW, half-FIXED 2026-09-23)`, `(HIGH,
+   FIXED-DOCUMENTED 2026-09-23)`, `(MED, SUPERSEDED-BY-THE-FIXED-ENTRY-BELOW ...)` and 10 more. A false RED spends
+   the register's authority exactly as surely as a false green does, so this was REFUSED, not tuned.
+
+**WHAT THE MEASUREMENT ACTUALLY FOUND: LENGTH MEANS OPPOSITE THINGS IN THE TWO SLOTS.** The register writes a STATE
+TUPLE into the LEADING parenthetical and a NOTE into the TRAILING one. MEASURED over all 1,842 headings: 19 trailing
+parentheticals decide a state today and the LONGEST is 9 words; the false park above is 22. Meanwhile the parks are
+LEADING and one of them is 14 words. So the gate is TRAILING-ONLY, at a declared 12 words
+(`config/gov_sync.yaml#status_slot.trailing_max_words`) — above every legitimate use and ten words below the defect.
+A sweep of every value 4..22 produced ZERO state changes on the live register, which is what makes the number safe
+to move and what makes raising it past 22 a re-opening of this bug rather than a preference.
+
+**DISCLOSED, NOT HIDDEN.** (a) A sentence-length LEADING parenthetical still decides, because the leading slot is
+authoritative by the register's own convention (BUG-633) and every legal park lives there; this bug arrived through
+the trailing slot, and a recurrence through the leading one would be a NEW shape the control set does not fire on.
+(b) On a header with NO colon the free-prose fallback reads the whole header, so a CLOSE word in a trailing prose
+parenthetical is still reachable through that pre-existing path — unchanged by this act and not the shape reported.
+
+**CONTROLS: 61 -> 65, all fire.** `a_sentence_in_brackets_may_not_park_a_bug` (the live defect, now OPEN),
+`a_long_trailing_parenthetical_after_a_colon_may_not_close_a_bug` (same shape where the fallback cannot rescue it),
+`a_declared_park_still_binds_however_long_its_parenthetical` (14 words, still HELD),
+`a_short_trailing_slot_still_decides_after_the_gate` (3 words, still CLOSED).
+
+**CENSUS UNCHANGED, WHICH IS THE POINT AND ALSO THE FINDING.** OPEN 368 / CLOSED 1067 / HELD 2 / DIVERGENT 0 before
+and after. The defect is a LATENT mechanism, not a live miscount: the one historical instance was repaired prose-side
+on 2026-11-14 by renaming a parenthetical, and nothing recorded that the MECHANISM still armed. The next explanatory
+parenthetical would have parked the next bug in silence, and after this act it cannot.

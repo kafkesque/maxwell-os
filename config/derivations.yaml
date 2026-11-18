@@ -136,13 +136,29 @@ derivations:
 - name: fbs.feedback_score
   table: fbs
   column: feedback_score
-  kind: derived_regenerable
-  home: pipeline/feedback.py::_update_fb_aggregates
-  parity_rail: scripts/check_feedback_parity.py   # D-2989: the ledger->cache parity rail this row lacked (D-2642)
-  status: declared_but_empty
+  kind: derived_regenerable   # historical: it WAS a denormalization of the ledger. Nothing regenerates it now; the
+                              # machine-readable field below is `status: retired`, which this rail validates (D-3555).
+  home: null
+  parity_rail: scripts/check_feedback_parity.py   # D-3555: the rail KEPT its home and changed its SUBJECT - it now
+                              # proves the retirement (no ledger, no stored score, no declared writer) instead of a
+                              # parity of nothing with nothing (BUG-1589). A retired row still owes a guard: the
+                              # column is still SERVED, so "permanently absent" must be a measured claim (D-2957).
+  status: retired
+  retirement:
+    decision: D-3555
+    date: '2026-11-18'
+    key: config/feedback.yaml#retirement   # the measurement of record (rows, non-NULL scores, ledger, callers)
   note: >-
-    MEASURED 2026-09-25: 0 of 7995 rows populated; the writer is never called by any run. A column declared but
-    never populated is a lie the schema tells. T2 wires a call site or declares the field unpopulated.
+    RETIRED 2026-11-18 (D-3555, owner word; BUG-1589). MEASURED: the ledger table `fb_feedback` DOES NOT EXIST,
+    `feedback_score` is NULL on 7,649/7,649 rows, `feedback_count` is 0 on all of them, and NO stage, rail or agent
+    called the producer - the D-2130 loop was declared, railed and never fed. Its writer (`_update_fb_aggregates`),
+    its producer (`record_feedback`), its formula (`declared_aggregate`) and its ledger DDL were DELETED in the same
+    commit, so `home: null` is now literally true: no code decides this value. The earlier note was right about the
+    symptom and wrong about the remedy ("T2 wires a call site or declares the field unpopulated") - a producer was
+    NOT wired, because a reward signal no consumer can validate manufactures the Goodhart pressure the tree exists to
+    resist (Manheim & Garrabrant 2018; D-3554 item 3). This row STAYS registered: deleting it would delete the only
+    machine-readable statement that the column is permanently absent while the store keeps the column, and the
+    column is still published on three serving surfaces as an EXPLICIT absence (feedback_wire, D-2957).
 - name: fbs.is_convergent
   table: fbs
   column: is_convergent

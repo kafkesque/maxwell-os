@@ -31,7 +31,9 @@ _spec.loader.exec_module(sf)
 
 DECL = yaml.safe_load(DECLARATION.read_text())
 VOCAB = set(DECL["owner_word"]["vocabulary"])
-FLAGGED_DERIVED = {"derivations:dead_but_read", "derivations:declared_but_empty", "derivations:orphan_magic_threshold"}
+#: DERIVED FROM THE DECLARATION, never restated (D-2646/BUG-589): the test used to carry its own copy of the flag
+#: vocabulary, so adding a status in config made the spec silently wrong - the second-home class this whole file guards.
+FLAGGED_DERIVED = {f"derivations:{s}" for s in DECL["flagged_status"]["derived"]}
 
 
 def _state(**kw) -> dict:
@@ -162,45 +164,66 @@ def test_every_declared_row_names_a_flag_a_register_actually_raises() -> None:
         assert any(f in FLAGGED_DERIVED or f.startswith("store_columns:") for f in flags[str(row["field"])])
 
 
-# ── INV-7 — the cache is reproducible from its ledger through ONE formula ─────────────────────────────────────────
+# ── INV-7 — the loop is RETIRED and the guard proves the ABSENCE (D-3555) ────────────────────────────────────────
 
-def test_the_parity_rail_drives_the_writer_formula() -> None:
-    """INV-7: the parity rail's known answers fire (empty failures) and the writer lands the declared value."""
+def test_the_retirement_guard_fires_and_the_formula_is_gone() -> None:
+    """INV-7 (D-3555): the guard's known answers fire, and the formula it used to defend NO LONGER EXISTS.
+
+    This test used to drive `declared_aggregate` - the formula that turned ledger ratings into the cache. The
+    formula, the producer and the cache writer were deleted with the loop, so the assertion is now BOTH ways: the
+    guard fires on the absence, AND the retired symbols are unimportable (a half-retirement would leave a formula
+    with no caller, which C19 forbids and which invites a future reader to "just wire it up").
+    """
     spec = importlib.util.spec_from_file_location("check_feedback_parity", PARITY)
     cp = importlib.util.module_from_spec(spec)
     assert spec and spec.loader
     spec.loader.exec_module(cp)
     assert cp.controls() == [], cp.controls()
-    assert cp.declared_aggregate([0.6, 0.9, 0.9]) == 0.8
-    assert cp.declared_aggregate([]) is None
+    from pipeline import feedback as fb
+
+    for gone in ("declared_aggregate", "record_feedback", "_update_fb_aggregates", "_ensure_feedback_table",
+                 "get_retirement_candidates", "FEEDBACK_TABLE"):
+        assert not hasattr(fb, gone), f"D-3555 retired {gone}; a survivor is the loop half-deleted"
 
 
-def test_the_formula_is_not_restated_in_the_rail() -> None:
-    """INV-7: the formula has ONE home - the LIVE path may not compute an aggregate of its own (BUG-502 class)."""
+def test_the_rail_owns_no_formula_and_reads_no_ledger() -> None:
+    """INV-7 (D-3555): the guard is an ABSENCE check - it may not carry an aggregate or touch the module's wiring."""
     src = PARITY.read_text()
-    assert "from pipeline.feedback import" in src and "declared_aggregate" in src
     tree = ast.parse(src)
     assert not any(
-        isinstance(node, ast.FunctionDef) and node.name == "declared_aggregate" for node in ast.walk(tree)
-    ), "the rail imports the formula; it may not own a copy"
+        isinstance(node, ast.FunctionDef) and "aggregate" in node.name.lower() for node in ast.walk(tree)
+    ), "the guard owns no aggregate: the loop's formula was deleted, not relocated (D-2646)"
+    assert "pipeline.feedback" not in src, (
+        "the guard must not import the serving module - it asserts the STORE's shape, and an import would couple the"
+        " retirement proof to the code it retired"
+    )
     main = next(node for node in tree.body if isinstance(node, ast.FunctionDef) and node.name == "main")
-    live_path = ast.unparse(main)
-    assert "sum(" not in live_path, "the LIVE path must call declared_aggregate, not sum ratings itself (D-2642)"
-    # the CONTROL is allowed to compute the expected value independently - a circular oracle proves nothing
-    assert "round(sum(FIXTURE_RATINGS)" in src, "the control must keep an INDEPENDENT expectation"
+    assert "mode=ro" in src and "uri=True" in src, (
+        "the live arm must open the store READ-ONLY (the store carries a vec0 table; D-2915/BUG-1346)"
+    )
+    assert "live()" in ast.unparse(main), "the live arm must call the same guard the controls drive"
 
 
-# ── INV-8 — absence is NULL, never hollow, and DECLARED ─────────────────────────────────────────────────────────
+# ── INV-8 — absence is NULL, never hollow, DECLARED, and now PERMANENT ───────────────────────────────────────────
 
-def test_an_empty_ledger_leaves_the_absence_absent() -> None:
-    """INV-8: `declared_aggregate([])` is None and the declared absence shape is NULL + count 0 (D-2957)."""
-    from pipeline.feedback import declared_aggregate
-
-    assert declared_aggregate([]) is None
+def test_the_absence_is_permanent_and_declared() -> None:
+    """INV-8 (D-2957/D-3555): the absence shape holds, the retired blocks are GONE, and the SURVIVOR is declared."""
     policy = yaml.safe_load(FEEDBACK_POLICY.read_text())
     assert policy["absence"]["shape"] == "feedback_score IS NULL AND feedback_count = 0"
-    assert policy["aggregate"]["home"] == "pipeline/feedback.py::declared_aggregate"
-    assert "prior_weight" in policy["aggregate"] and "prior" in policy["aggregate"]
+    assert policy["absence"]["permanent"] is True, "D-3555: nothing can ever write the score again"
+    for key in ("ledger", "aggregate", "thresholds"):
+        assert key not in policy, (
+            f"D-3555 retired `{key}`; a surviving block is a policy nothing enforces (C19) and it re-opens the door"
+            " scripts/check_feedback_parity.py holds shut"
+        )
+    assert policy["retirement"]["decision"] == "D-3555"
+    assert policy["retirement"]["measured_nonnull_scores"] == 0
+    # BOTH DIRECTIONS: the retirement must not have swept away the SURVIVOR (the ranking's neutral prior).
+    assert policy["serving"]["neutral_prior"] == 0.5
+    from pipeline.feedback import feedback_wire
+
+    wire = feedback_wire({"feedback_score": None, "feedback_count": 0})
+    assert wire["state"] == "no_feedback" and wire["score"] is None and wire["effective"] == 0.5
 
 
 # ── INV-9 — a failed read is never a healthy verdict ────────────────────────────────────────────────────────────
@@ -215,18 +238,20 @@ def test_a_failed_read_reports_unmeasured(tmp_path: Path) -> None:
     assert stats.get("error")
 
 
-def test_the_thresholds_have_one_home_and_no_code_default() -> None:
-    """INV-8/INV-9: the thresholds are declared, and the module holds no literal fallback (C12/D-2644)."""
+def test_the_surviving_policy_has_one_home_and_no_code_default() -> None:
+    """INV-8/INV-9 (C12/D-2644/D-3555): the read is fail-closed, and the RETIRED keys are unreachable."""
     src = FEEDBACK_SRC.read_text()
-    policy = yaml.safe_load(FEEDBACK_POLICY.read_text())
     for literal in ("RETIREMENT_THRESHOLD", "RETIREMENT_MIN_FEEDBACKS", "BOOST_THRESHOLD"):
         assert literal not in src, f"{literal} is a policy value with no home (C12)"
     assert "no default" in src.lower() or "fail-closed" in src
-    assert policy["thresholds"]["retirement"]["min_feedback"] == 5
-    with pytest.raises(KeyError):
-        from pipeline import feedback as fb
+    from pipeline import feedback as fb
 
+    # BOTH DIRECTIONS: a retired key is UNREACHABLE through the same fail-closed read that serves the survivor.
+    with pytest.raises(KeyError):
+        fb.declared("ledger.table")
+    with pytest.raises(KeyError):
         fb.declared("thresholds.retirement.not_a_key")
+    assert fb.declared("serving.neutral_prior") == 0.5
 
 # ── INV-10 — a granted owner word is JOINED to the thing it names, never restated ─────────────────────────────────
 

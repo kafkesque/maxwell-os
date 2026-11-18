@@ -64,18 +64,20 @@ to prevent (C12/D-2642).
 - **Status:** ✅ SATISFIED — `test_the_debt_is_loud_not_fatal_and_shrink_only` (the live rail returns 2 with
   debt == ceiling == 3, floor 0).
 
-### INV-7 — The feedback CACHE is reproducible from its LEDGER through ONE formula
-- **Correct:** `pipeline/feedback.py::declared_aggregate` is the formula's ONE home; the writer
-  (`_update_fb_aggregates`) and the parity rail both import it, and `scripts/check_feedback_parity.py` proves the
-  stored cache equals what the ledger recomputes (D-2642). With `prior_weight` 0 the formula IS the plain mean.
-- **Wrong:** a second copy of the formula in the rail (the BUG-499/BUG-502 class), or a cache with `parity_rail:
-  null` in `config/derivations.yaml`.
-- **Status:** ✅ SATISFIED — `test_the_parity_rail_drives_the_writer_formula`,
-  `test_the_formula_is_not_restated_in_the_rail` (source scan), and the live run reports 0 mismatch.
+### INV-7 — The feedback LOOP is RETIRED and the guard proves the ABSENCE (D-3555)
+- **Correct:** `config/feedback.yaml` declares no ledger, no aggregate and no threshold set; `pipeline/feedback.py`
+  exports no producer, no cache writer and no formula; `scripts/check_feedback_parity.py` proves the store holds no
+  `fb_feedback` table, no non-NULL `feedback_score` and no non-zero `feedback_count`, and turns RED if any appears.
+- **Wrong:** a live writer with no producer, or a "parity" rail comparing an empty ledger to an empty cache and
+  calling the result green (the BUG-1589 shape this invariant was rewritten for).
+- **Status:** ✅ SATISFIED — `test_the_retirement_guard_fires_and_the_formula_is_gone`,
+  `test_the_rail_owns_no_formula_and_reads_no_ledger`, plus the mutation lock
+  `the_feedback_absence_guard_is_load_bearing` (seen red through its own control).
 
-### INV-8 — Absence is NULL, never hollow, and the absence is DECLARED
-- **Correct:** an empty ledger writes NOTHING: `feedback_score` stays NULL (D-2957) and the reader reports
-  `state: 'no_feedback'`. The serving prior and the aggregate's policy values live in `config/feedback.yaml`.
+### INV-8 — Absence is NULL, never hollow, DECLARED, and now PERMANENT
+- **Correct:** `feedback_score` stays NULL with `feedback_count` 0 on every row (D-2957), and the reader reports
+  `state: 'no_feedback'`. `config/feedback.yaml#absence` declares the shape and `permanent: true`; the SURVIVOR
+  (`serving.neutral_prior`) is still declared and read fail-closed by `pipeline/retrieve.py`.
 - **Wrong:** a stored `0.0` for "nobody rated this", or a wire `null` an agent cannot tell from a score of 0.0.
 - **Status:** ✅ SATISFIED — `test_an_empty_ledger_leaves_the_absence_absent`.
 

@@ -61,7 +61,10 @@ registers:
   derived: config/derivations.yaml
   shape: config/store_columns.yaml
 flagged_status:
-  derived: [dead_but_read, declared_but_empty, orphan_magic_threshold]
+  #: D-3555: 'retired' joins the derived flags. A retired derivation is not a DEBT to be paid, but it IS a claim about
+  #: a value that an ADVERTISED field carries - and the whole point of this register is that such a claim stays
+  #: visible (the alternative is a served field whose declared status no register raises: the BUG-553 class).
+  derived: [dead_but_read, declared_but_empty, orphan_magic_threshold, retired]
   shape: [debt]
 
 #: The declared disposition of every flagged field that is advertised. `word` is the OWNER WORD (T-107); `anchor` is
@@ -69,12 +72,14 @@ flagged_status:
 declared:
   - field: feedback_score
     word: keep-and-declare
-    anchor: 'pipeline/feedback.py::_update_fb_aggregates (writer) + pipeline/feedback.py::declared_aggregate (the ONE formula home: shrunk_mean) + config/feedback.yaml (the numeric policy: prior 0.5, prior_weight 0.0) + scripts/check_feedback_parity.py (the ledger->cache parity rail D-2642 lacked) + specs/served_fields.spec.md INV-7/INV-8'
+    anchor: 'D-3555 (2026-11-18, owner word: retire the D-2130 loop rather than wire a producer; BUG-1589/BUG-1590) + pipeline/feedback.py::feedback_wire (the surviving wire shape) + pipeline/feedback.py::declared (the surviving policy read: config/feedback.yaml#serving.neutral_prior, read fail-closed by pipeline/retrieve.py at import) + scripts/check_feedback_parity.py (the ABSENCE guard, which replaced the ledger->cache parity rail) + specs/served_fields.spec.md INV-7/INV-8'
     owed: T-107
     granted: 2026-10-13
     granted_by: 'owner approval of the T-107 recommendation (keep-and-declare), conditional on it being verifiable'
     recommendation: keep-and-declare
     why: >-
+      SUPERSEDED 2026-11-18 (D-3555): the next sentence was the BASIS OF THE GRANT and it was FALSE - see the
+      RETIRED paragraph below; it is kept verbatim because a why that is silently rewritten stops being a record.
       NULL on 7,640/7,640 rows, but the LEDGER (fb_feedback) and the WRITER (pipeline/feedback.py::
       _update_fb_aggregates) both exist and the serving path already ranks on it through a declared prior. The
       defect is not the null, it is the AMBIGUITY: a bare null cannot be told from "score 0.0 = useless". Keep the
@@ -82,6 +87,12 @@ declared:
       LANDED 2026-10-14 (D-2994): pipeline/feedback.py::feedback_wire assembles exactly that tuple and all three
       surfaces publish it; `state` is the token that resolves the ambiguity (measured | no_feedback). The four
       neutral-prior literals also left pipeline/retrieve.py for config/feedback.yaml#serving.neutral_prior.
+      RETIRED 2026-11-18 (D-3555): the D-2130 LOOP is gone - the ledger, the producer, the cache writer and the
+      aggregate formula were deleted because the ledger table never existed, the score is NULL on 7,649/7,649 rows
+      and nothing called the producer. KEEP-AND-DECLARE SURVIVES THE RETIREMENT: the wire still publishes the
+      ABSENCE explicitly (state: no_feedback, prior, effective), which is strictly MORE honest than the bare null
+      the word was granted against. `_update_fb_aggregates` was this anchor's first name and it no longer exists -
+      an anchor citing a deleted symbol is an assertion (D-405), which is why the anchor above was re-cut.
 #: THE RETIRED WORDS (D-2993/D-2994). ONE home for the completed disposition of a field that LEFT the wire: a live
 #: claim lives in `declared`; a finished one lives here, and the rail checks it in BOTH directions - a retired field
 #: that some declared surface still advertises is a DEFECT (the retirement did not land), and a retirement with no

@@ -1044,20 +1044,23 @@ mutations:
       refusal, so the day the vocabulary stops being enforced the gate says so.
 
   - id: the_feedback_absence_guard_is_load_bearing
-    subject: pipeline/feedback.py
+    subject: scripts/check_feedback_parity.py
     op: replace
-    find: "    if n == 0:\n        return None"
-    replace: "    if n == 0:\n        return 0.0  # MUTATION (D-2676): an empty ledger reports 0.0 instead of ABSENT"
+    find: "    if ledger_present(conn):"
+    replace: "    if False and ledger_present(conn):  # MUTATION (D-2676): a reappearing ledger is not looked for"
     runner: scripts/check_feedback_parity.py
     runner_args: [--selftest]
     expect: red
     mutated_rc: 1
-    marker: '  !!  an_empty_ledger_is_absent_not_zero'
+    marker: '  !!  a_present_ledger_is_a_defect'
     why: >-
-      D-2957/D-2989: 'nobody has rated this FB' and 'rated 0.0' are different facts, and the aggregate is the only
-      place that decides which one the store holds. With the absence branch inert, every un-rated FB reads as
-      maximally bad - and because the serving path multiplies by (1.0 + score), a store migrated through this
-      mutant would rank the entire corpus as discredited. The control names the absence.
+      D-3555 retired the D-2130 loop because nothing fed it, and the ONE thing that keeps a retired loop shut is a
+      guard that notices it re-opening. With the ledger branch inert, `record_feedback` could be restored (or a new
+      producer written) and ratings would accumulate in a table whose cache writer no longer exists - the exact
+      silent-revival shape this rail now exists to prevent. RETARGETED 2026-11-18 (D-3555/BUG-1589): the previous
+      subject was `pipeline/feedback.py::declared_aggregate`'s absence branch, which the retirement DELETED; a
+      mutation whose subject no longer exists is a declaration with no referent (D-3034), so it moved to the branch
+      that replaced it. Count is unchanged at 105.
 
   - id: the_receipt_module_count_rerecord_is_load_bearing
     subject: scripts/check_config_defaults.py

@@ -42,8 +42,9 @@ from __future__ import annotations
 import ast
 import json
 import sys
+from collections.abc import Callable
 from pathlib import Path
-from typing import Any, Callable
+from typing import Any
 
 import yaml
 
@@ -51,8 +52,16 @@ ROOT = Path(__file__).resolve().parent.parent
 PREFIX = "check-derivation-homes"
 REGISTRY = ROOT / "config" / "derivations.yaml"
 EXIT_CLEAN, EXIT_DRIFT, EXIT_OWED = 0, 1, 2
-STATUSES: tuple[str, ...] = ("homed", "orphan_magic_threshold", "dead_but_read", "declared_but_empty")
-NO_HOME_STATUSES: tuple[str, ...] = ("dead_but_read", "declared_but_empty")
+#: D-3555 added `retired`: a FIFTH status, and a distinct MACHINE rule rather than a label (BUG-492). Every other
+#: status describes a row that still EXPECTS a home (a defect to pay down), so it counts against the shrink-only
+#: non-homed ceiling. `retired` states the opposite: the value will NEVER be decided by code again, its only writer
+#: was deleted with its decision, and the row survives as the RECORD of that (the D-2646 one-home rule applied to
+#: history - deleting the row would delete the only machine-readable statement that the column is permanently absent
+#: while the store keeps the column). The rule that makes it distinct: a retired row leaves the debt population and
+#: enters a separately-reported one, and it may not be declared without a `retirement` record naming its decision.
+STATUSES: tuple[str, ...] = ("homed", "orphan_magic_threshold", "dead_but_read", "declared_but_empty", "retired")
+NO_HOME_STATUSES: tuple[str, ...] = ("dead_but_read", "declared_but_empty", "retired")
+RETIRED_STATUS = "retired"
 # D-2661: the CLOSED vocabulary of coordinate kinds. Each kind is a distinct MACHINE rule, never a label (BUG-492);
 # an unknown kind fails CLOSED, because a kind nobody implements is a coordinate nobody reads.
 COORDINATE_KINDS: tuple[str, ...] = ("document", "store_census")
@@ -301,12 +310,33 @@ def coordinate_problems(name: str, row: dict, homes: dict,
     return found
 
 
+def retirement_problems(name: str, row: dict) -> list[str]:
+    """The RETIRED row's own record (D-3555): a retirement with no decision and no date is a comment.
+
+    The ceiling this rail enforces is shrink-only, so a row may leave the debt population ONLY by declaring that it
+    will never be paid - and that claim must name the decision that made it. Without this join, `retired` would be a
+    free escape hatch from the ceiling, which is a ceiling raise by another name.
+    """
+    record: dict = row.get("retirement") or {}
+    missing: list[str] = [k for k in ("decision", "date") if not str(record.get(k) or "").strip()]
+    if missing:
+        return [name + ": status 'retired' declares no retirement record field(s) " + str(missing)
+                + " - a row that leaves the debt population must name the DECISION that retired it (D-3555),"
+                " otherwise 'retired' is a ceiling raise wearing a status"]
+    return []
+
+
 def check_rows(rows: list[dict], sources: dict[str, str], homes: dict,
                load: Callable[[str], tuple[str, Any]], ladder: tuple[str, str],
-               ladder_rel: str) -> tuple[list[str], int]:
-    """Join every row to reality: its HOME, its COORDINATE (D-2661) and its PARITY RAIL (D-2662)."""
+               ladder_rel: str) -> tuple[list[str], int, int]:
+    """Join every row to reality: its HOME, its COORDINATE (D-2661) and its PARITY RAIL (D-2662).
+
+    Returns (problems, non_homed, retired): `retired` rows are counted SEPARATELY from the debt population, because a
+    retirement is not a debt anyone will pay (D-3555).
+    """
     problems: list[str] = []
     non_homed = 0
+    retired = 0
     seen: set[str] = set()
     for row in rows:
         name = str(row.get("name") or "").strip()
@@ -323,6 +353,9 @@ def check_rows(rows: list[dict], sources: dict[str, str], homes: dict,
                             + str(list(STATUSES)) + " - an unclassified row is not a declaration")
             continue
         if home:
+            if status == RETIRED_STATUS:
+                problems.append(name + ": status 'retired' declares a home - a retirement that still names code"
+                                " deciding the value is a contradiction INSIDE ONE ROW (D-3555/BUG-550)")
             rel, _, func = str(home).partition("::")
             if rel not in sources:
                 problems.append(name + ": home " + rel + " is not a module under the declared scan roots")
@@ -338,7 +371,11 @@ def check_rows(rows: list[dict], sources: dict[str, str], homes: dict,
                                     "implementations of ONE rule with nothing reporting divergence "
                                     "(BUG-499/BUG-502). One derived value, one home (D-2646).")
         else:
-            non_homed += 1
+            if status == RETIRED_STATUS:
+                retired += 1
+                problems.extend(retirement_problems(name, row))
+            else:
+                non_homed += 1
             if status not in NO_HOME_STATUSES:
                 problems.append(name + ": home is null but status " + repr(status) + " claims a home (declared "
                                 "no-home statuses: " + str(list(NO_HOME_STATUSES)) + ")")
@@ -350,7 +387,7 @@ def check_rows(rows: list[dict], sources: dict[str, str], homes: dict,
                                 "decides it (home null is a statement, not a blank)")
         problems.extend(coordinate_problems(name, row, homes, load))
         problems.extend(parity_problems(name, row, status, ladder, ladder_rel))
-    return problems, non_homed
+    return problems, non_homed, retired
 
 
 def controls() -> list[tuple[str, bool]]:
@@ -364,7 +401,14 @@ def controls() -> list[tuple[str, bool]]:
          rivals("derive_things", two) == ["a.py", "b.py"]),
         ("ONE definition is not a rival", rivals("derive_things", {"a.py": two["a.py"]}) == ["a.py"]),
         ("an unparsable module yields NO defs rather than a silent pass", module_defs("def (") == set()),
-        ("the status vocabulary is CLOSED and names the four known states", len(STATUSES) == 4),
+        ("the status vocabulary is CLOSED and names the five known states", len(STATUSES) == 5),
+        #: D-3555: the fifth status is DISTINCT because it moves a row out of the debt population - and it may not
+        #: be used as a free exit from a shrink-only ceiling, so the pure rule must FAIL without its record.
+        ("a retired row with NO retirement record is DETECTED",
+         bool(retirement_problems("probe.row", {"status": RETIRED_STATUS, "home": None}))),
+        ("a retired row WITH decision+date passes",
+         retirement_problems("probe.row", {"status": RETIRED_STATUS, "home": None,
+                                           "retirement": {"decision": "D-3555", "date": "2026-11-18"}}) == []),
         ("a no-home status may not claim a home", "homed" not in NO_HOME_STATUSES),
     ] + coordinate_controls() + parity_controls()
 
@@ -515,11 +559,12 @@ def main(argv: list[str]) -> int:
                          + " - whether any parity rail ever runs cannot be established from a ladder nobody can "
                          "read, and unreadable is not clean (C16)")
     sources = sources_under(roots)
-    problems, non_homed = check_rows(rows, sources, homes, load_artifact, ladder, ladder_rel)
-    homed = len(rows) - non_homed
+    problems, non_homed, retired = check_rows(rows, sources, homes, load_artifact, ladder, ladder_rel)
+    homed = len(rows) - non_homed - retired
     named = [str(r.get("parity_rail") or "").strip() for r in rows if str(r.get("parity_rail") or "").strip()]
     line = (str(len(rows)) + " registered derivation(s) over " + str(len(sources)) + " module(s): " + str(homed)
-            + " homed, " + str(non_homed) + " not homed (declared ceiling " + str(ceiling) + ", shrink-only); "
+            + " homed, " + str(non_homed) + " not homed (declared ceiling " + str(ceiling) + ", shrink-only), "
+            + str(retired) + " RETIRED (outside the ceiling by decision - D-3555); "
             + str(len(rows)) + " cited coordinate(s) joined to " + str(len(homes))
             + " declared census home(s); " + str(len(named)) + " cited parity rail(s) over "
             + str(len(set(named))) + " distinct script(s), ladder " + ladder_rel)

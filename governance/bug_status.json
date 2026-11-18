@@ -2,9 +2,9 @@
   "schema_version": "1.2",
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
-  "total_ids": 1431,
-  "open_n": 371,
-  "closed_n": 1058,
+  "total_ids": 1432,
+  "open_n": 370,
+  "closed_n": 1060,
   "held_n": 2,
   "c15_threshold": 5,
   "c15_must_append_to_handoffs": true,
@@ -3894,17 +3894,6 @@
         "config/capability_registry.yaml",
         "scripts/resolve_route.py"
       ]
-    },
-    {
-      "id": "BUG-1589",
-      "title": "(MED, OPEN 2026-11-17) \u2014 THE SELF-IMPROVEMENT LOOP (D-2130) HAS NO PRODUCER AND NO LEDGER TABLE, SO THE PARITY RAIL WATCHES NOTHING AGAINST",
-      "events": 1,
-      "artifacts": [
-        "config/feedback.yaml",
-        "pipeline/feedback.py",
-        "scripts/check_feedback_parity.py",
-        "scripts/check_served_fields.py"
-      ]
     }
   ],
   "closed": [
@@ -4965,7 +4954,9 @@
     "BUG-1584",
     "BUG-1585",
     "BUG-1586",
-    "BUG-1588"
+    "BUG-1588",
+    "BUG-1589",
+    "BUG-1590"
   ],
   "held": [
     {

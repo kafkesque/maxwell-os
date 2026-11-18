@@ -42096,3 +42096,59 @@ decisions:
   bugs:
   - BUG-1589
   does_not_supersede: []
+- id: D-3555
+  date: '2026-11-18'
+  state: ACTIVE
+  category: A RETIREMENT IS A MOVE OF A RESPONSIBILITY, NOT OF A FILE - THE D-2130 LOOP IS RETIRED AT THE FUNCTION, THE SERVING SHAPE SURVIVES, AND THE VACUOUS PARITY RAIL BECOMES THE GUARD THAT KEEPS THE
+    LOOP SHUT
+  title: 'Retire the never-fed feedback loop (D-2130) at the granularity of the responsibility: delete the ledger, the producer, the cache writer and the formula; keep the owner-granted wire shape, the
+    serving prior and the live usage writer; convert the parity rail into an absence guard that goes RED if the loop re-opens. Cut at the FILE and the act would have taken the MCP door down (BUG-1590).'
+  decision: 'THE OWNER WORD (2026-11-18): "retire pipeline/feedback.py (D-2130 loop) rather than wire a producer". TWO BUGS ARE FIXED BY THIS ACT, AND THE SECOND ONE WAS MADE AND CAUGHT INSIDE IT. (1) BUG-1589:
+    the D-2130 self-improvement loop was declared, configured, railed and NEVER FED - the ledger table `fb_feedback` does not exist, `fbs.feedback_score` is NULL on 7,649/7,649 rows, `feedback_count` is
+    0 on all of them, and no stage, rail or agent called `record_feedback`. The parity rail was green because it compared an empty ledger to an empty cache: the parity of nothing with nothing. (2) BUG-1590,
+    found by measuring the call graph BEFORE committing: the first cut of the retirement moved the FILE (`git mv pipeline/feedback.py archive/`, plus its YAML and its rail), and FOUR modules import that
+    module at MODULE LEVEL for its SERVING half - `pipeline/retrieve.py:36` (the fail-closed `serving.neutral_prior` read, i.e. the whole retrieval path), `pipeline/stage6_okf_export.py:42`, `maxwell_mcp_server.py:64`
+    (the DOOR) and `pipeline/stage6b_anytype_push.py:177` (inside a `try` - the silent one). Archiving the file would have taken the door, the export stage and retrieval down at import time, and archiving
+    `config/feedback.yaml` would have killed retrieval on its own. D-3554''s sentence is TRUE and is about the PRODUCER ("nothing CALLS record_feedback"); the act generalised it to the MODULE. THE CORRECT
+    UNIT OF A RETIREMENT IS THE RESPONSIBILITY, NOT THE FILE, so the whole file-level move was REVERTED to HEAD before it landed and the retirement was re-cut at the function. DELETED (the loop): `_ensure_feedback_table`
+    + `FEEDBACK_TABLE` (the ledger DDL), `record_feedback` (the producer with no caller), `_update_fb_aggregates` (the cache writer no run ever reached), `declared_aggregate` (the formula whose only callers
+    were the writer and the rail) and `get_retirement_candidates` (a reader of the dead cache with no caller). DELETED from `config/feedback.yaml`: `ledger`, `aggregate`, `thresholds` - a policy nothing
+    enforces is the same defect class as dead code (C19), and deleting the keys is what makes their return a RED rail instead of a silent revival. KEPT, because they are NOT the loop and each has a live
+    consumer: `feedback_wire` + `WIRE_KEYS` (the owner-granted payload shape, T-107/D-2994, published by three surfaces), `declared`/`policy_doc` (`serving.neutral_prior`, read FAIL-CLOSED by `pipeline/retrieve.py`
+    at import - the BUG-504 class the file exists to prevent), `mark_fb_retrieved` (the LIVE writer of `usage_count`/ `last_retrieved_at`: 88 real retrievals, D-2957) and `get_fb_feedback_stats`, which
+    no longer SELECTs from the table that does not exist - it used to raise on EVERY call, catch, and publish `state: unmeasured` plus an error string into the MCP door''s `feedback_history`, an error presented
+    as a verdict (C16). THE RAIL CHANGED SUBJECT RATHER THAN DYING: `scripts/check_feedback_parity.py` now proves the RETIREMENT - no `fb_feedback` table, no non-NULL `feedback_score`, no non-zero `feedback_count`,
+    no declared writer, and the SURVIVOR still declared - with a fixture in which any of those APPEARS SEEN to fire (7 controls, joined declared-vs-evaluated two ways, plus a `the_surviving_prior_is_required`
+    control so a future retirement that sweeps away a survivor is red rather than quiet). The mutation `the_feedback_absence_guard_is_load_bearing` was RETARGETED to the branch that replaced its subject
+    (count unchanged at 105): a mutation whose subject no longer exists is a declaration with no referent (D-3034). `config/derivations.yaml` gained a FIFTH status, `retired`, which is a distinct MACHINE
+    rule and not a label: a retired row LEAVES the shrink-only non-homed debt population and is reported separately, and it may not be declared without a `retirement` record naming its decision - without
+    that join, `retired` would be a ceiling raise wearing a status. MEASURED AFTER: `check_derivation_homes` rc 0 (14 homed, 1 not homed, 1 retired, ceiling 1 unchanged), `check_feedback_parity` rc 0 over
+    7,649 rows, `check_served_fields` UNCHANGED (48 advertised-and-true, 2 source-owned acknowledged, 1 declared-absent at ceiling 1 - the field is advertised and permanently absent, which is the debt the
+    owner word T-107 already covers), `check_retired_names` rc 0 both directions, `check_declaration_consumers` 17 homes / 26 edges, spec 20/20, and `pipeline/stage6_okf_export.py`, `maxwell_mcp_server.py`
+    and `pipeline/retrieve.py` all still import. WHAT THIS DECISION EXPLICITLY REFUSES: wiring a producer. An unmeasured reward signal is worse than none - it invites optimisation against a number no consumer
+    can validate (Manheim & Garrabrant 2018) - and the instrument that would make a producer meaningful is T-383, the S2 gold set, which is still MUST and OPEN. THE TRANSFERABLE RULE THIS ACT ADDS: before
+    retiring anything, measure the edge type you are actually cutting (`from X import` at module level, not only calls to the symbol you named), and retire the SMALLEST object that carries the responsibility.'
+  files:
+  - pipeline/feedback.py
+  - scripts/check_feedback_parity.py
+  - config/feedback.yaml
+  - config/derivations.yaml
+  - scripts/check_derivation_homes.py
+  - config/served_fields.yaml
+  - config/rail_mutations.yaml
+  - tests/test_served_fields_spec.py
+  - specs/served_fields.spec.md
+  - governance/buglog.md
+  related:
+  - D-2130
+  - D-2642
+  - D-2957
+  - D-2989
+  - D-2994
+  - D-3034
+  - D-3554
+  bugs:
+  - BUG-1589
+  - BUG-1590
+  does_not_supersede:
+  - D-3554

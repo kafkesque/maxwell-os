@@ -1,74 +1,75 @@
-# config/feedback.yaml - THE ONE HOME of the feedback loop's numeric policy (C12/D-2644).
+# config/feedback.yaml - THE ONE HOME of what SURVIVES the feedback loop, and the RECORD of its retirement.
 #
-# WHY. The feedback loop's thresholds and its neutral prior lived in CODE: pipeline/feedback.py carried
-# RETIREMENT_THRESHOLD = 0.3, RETIREMENT_MIN_FEEDBACKS = 5, BOOST_THRESHOLD = 0.8 and a literal `count >= 3`, and
-# pipeline/retrieve.py carried the neutral prior 0.5 in FOUR places inside ONE function (SQL x2, Python x2, two of
-# which disagree about what a stored 0.0 means). A policy value with no home cannot be reviewed, ratcheted or
-# reverted - and a policy value with TWO homes is the BUG-499/BUG-502 class.
+# WHY THIS FILE CHANGED ON 2026-11-18 (D-3555, owner word; BUG-1589/BUG-1590). It used to be the numeric policy of
+# the D2130 self-improvement loop: a ledger (`fb_feedback`), an aggregate formula, a cache writer, retirement/boost
+# thresholds and the serving prior, all in one home. MEASURED: the ledger table DOES NOT EXIST, `feedback_score` is
+# NULL on 7,649/7,649 rows, `feedback_count` is 0 on all of them, and NOTHING called the producer - the loop was
+# declared, railed and never fed. It is RETIRED, and the retired keys are GONE from this file (ledger, aggregate,
+# thresholds): a declaration nothing enforces is the same defect class as dead code (C19), and deleting them is what
+# makes their reappearance a RED RAIL rather than a silent revival (scripts/check_feedback_parity.py).
 #
-# THE ONTOLOGY (D-2642/D-2989). Two layers, one home each:
-#   * the LEDGER `fb_feedback` is the TRUTH - an append-only event record, one row per (FB, agent, task) rating;
-#   * the CACHE `fbs.feedback_score` / `fbs.feedback_count` is a DENORMALIZATION of the ledger, declared
-#     `derived_regenerable` in config/derivations.yaml, and therefore owed a PARITY RAIL
-#     (scripts/check_feedback_parity.py recomputes it from the ledger through the SAME function the writer uses).
-# A cache you intend to fill is never dropped; it is declared and proved reproducible.
-schema_version: '1'
-authority: D-2989
-decisions: [D2130, D-2642, D-2989]
+# WHAT SURVIVES, AND WHY IT IS NOT THE LOOP:
+#   * `serving.neutral_prior` - the ranking's neutral belief about an unrated FB. pipeline/retrieve.py reads it
+#     FAIL-CLOSED at import time and uses it in the SQL and in Python, so the two copies cannot disagree about what a
+#     stored 0.0 means (the BUG-499/BUG-502 class inside ONE function; D-2989/T-107 landed that change).
+#   * `serving.rank_factor` / `serving.max_skew` - the DECLARED ceiling of the feedback term's influence.
+#   * `wire.*` - the payload shape published by the three serving surfaces; `scripts/check_served_fields.py` asserts
+#     this key list against `pipeline/feedback.py::WIRE_KEYS`, so the contract cannot drift (D-2993/D-2994).
+#   * `absence.shape` - the D-2957 rule that absence is NULL-and-zero, never a hollow blank and never 0.0. With the
+#     loop retired this is the ONLY live statement about the value: it is absent, and it says so.
+schema_version: '2'
+authority: D-3555
+decisions: [D2130, D-2642, D-2989, D-3555]
 assessment: governance/BORP_FEEDBACK_ASSESSMENT_20261013.md
+#: NO ARCHIVE COPY (D-3555). The retired code was REMOVED, not moved: `record_feedback`, `_update_fb_aggregates`,
+#: `_ensure_feedback_table`, `declared_aggregate` and `get_retirement_candidates` were deleted from
+#: pipeline/feedback.py in the same commit that retired them. D-3555 carries the design and the measurement of
+#: record, and git holds the bytes, so a second copy inside archive/ would be a SECOND HOME of one truth (D-2646).
+#: An earlier draft of this act DID move the module, and that draft was WRONG: the module is imported at module
+#: level by pipeline/retrieve.py, pipeline/stage6_okf_export.py and maxwell_mcp_server.py for its SERVING half, so
+#: moving the file would have taken the MCP door and the retrieval path down (BUG-1590).
 
-ledger:
-  table: fb_feedback
-  writer: pipeline/feedback.py::record_feedback
-  columns: [id, fb_id, agent_id, task_id, rating, was_correct, was_actionable, was_timely, notes, created_at]
-  rating:
-    kind: real
-    scale: [0.0, 1.0]        # enforced in the ledger DDL (CHECK(rating >= 0.0 AND rating <= 1.0))
-    clipped: true
-
-aggregate:
-  score_column: feedback_score
-  count_column: feedback_count
-  home: pipeline/feedback.py::declared_aggregate          # the FORMULA's ONE home (imported by the writer AND the rail)
-  writer: pipeline/feedback.py::_update_fb_aggregates     # the CACHE's ONE writer
-  formula: shrunk_mean      # mean | shrunk_mean  -- `shrunk_mean` with prior_weight 0 IS the plain mean
-  prior: 0.5                # the neutral belief about an FB nobody has rated
-  prior_weight: 0.0         # k: 0.0 == today's behaviour (byte-identical). Raise to 3.0 to activate shrinkage:
-                            #   effective = (n*mean + k*prior) / (n + k)  -- one 1.0 rating stops outranking twenty 0.9s
-  rounding: 3
+retirement:
+  decision: D-3555
+  date: '2026-11-18'
+  owner_word: 'retire pipeline/feedback.py (D-2130 loop) rather than wire a producer'
+  #: THE MEASUREMENT the retirement rests on. A retirement block with no numbers is a comment; these two are re-read
+  #: from the live store by scripts/check_feedback_parity.py on every run, so the claim cannot decay silently.
+  measured_rows: 7649
+  measured_nonnull_scores: 0
+  measured_ledger_table: absent
+  measured_producer_callers: 0
+  why: >-
+    D-3554's census found the self-VERIFYING half of Maxwell OS strong (169 rails, 105 mutations, shrink-only
+    ceilings) and the self-LEARNING half declared, railed and empty. The missing piece is not a method, it is an
+    OUTCOME MEASURE (T-383, the S2 gold set). An unmeasured reward signal is worse than none: it invites
+    optimisation against a number nobody can check (Manheim & Garrabrant 2018), and a cache whose writer never ran
+    is a false trust claim on the store's only ranking input. RETIRED rather than wired, because wiring a producer
+    for a signal no consumer can validate would manufacture the very Goodhart pressure the tree is built to resist.
 
 serving:
-  #: OWED (T-107): this value is a LITERAL in pipeline/retrieve.py:1070,1071 (SQL) and :1090,1091 (Python); the
-  #: change-set moves all four reads onto this key, so SQL and Python can no longer disagree about the same row.
+  #: The neutral belief about an FB nobody has rated. Read FAIL-CLOSED by pipeline/retrieve.py (import time) and
+  #: used in four places (two SQL, two Python) so the copies cannot disagree (D-2989/T-107).
   neutral_prior: 0.5
   rank_factor: 'quality * (1.0 + effective) * graph_boost'
   max_skew: 1.0             # DECLARED ceiling of the feedback term: an FB rated 1.0 may at most DOUBLE the
                             # quality factor (2.0x) while one rated 0.0 keeps it (1.0x) - an asymmetric skew that
                             # used to be undeclared.
 
-thresholds:
-  retirement: {max_avg: 0.3, min_feedback: 5}   # reported by get_fb_feedback_stats (NOT enforced by a gate)
-  boost: {min_avg: 0.8, min_feedback: 3}
-
 #: THE WIRE SHAPE (D-2989/D-2993). ONE home: pipeline/feedback.py::feedback_wire assembles it and the serving
 #: surfaces publish it; scripts/check_served_fields.py asserts this key list against that function's own WIRE_KEYS,
 #: so the contract cannot drift between the payload and the two exports. `state` is the token that resolves the
 #: ambiguity a bare null creates: the scale's WORST value is 0.0, so an absent score must SAY it is absent.
+#: TODAY the `measured` arm cannot occur (D-3555): nothing writes the cache, so `no_feedback` is the live arm and
+#: the shape is kept because it is owner-granted (T-107/D-2994), not because a producer is expected.
 wire:
   keys: [score, count, state, prior, effective]
   state_measured: measured
   state_absent: no_feedback
 
 absence:
-  shape: 'feedback_score IS NULL AND feedback_count = 0'   # D-2957: absent must be NULL, never a hollow blank
-  wire: >-
-    OWED (T-107): the payload must publish the absence EXPLICITLY - {score: null, count: 0, state: 'no_feedback',
-    prior, effective} - because a bare null cannot be told from a score of 0.0 (= maximally bad).
-
-residual:
-  needs_boost_unconsumed: >-
-    get_fb_feedback_stats computes needs_boost and NOTHING reads it (C19: a declaration nothing reads). Either the
-    boost is wired into the ranking policy (a retrieval-policy ruling) or the flag is retired. NAMED, not silent.
-  retain_on_row_delete: >-
-    the ledger holds a FOREIGN KEY to fbs(fb_id) but no ON DELETE action; a retired FB would orphan its ratings.
-    No FB has ever been deleted (D2625/D2630: mark, never delete), so this is declared, not repaired.
+  shape: 'feedback_score IS NULL AND feedback_count = 0'   # D-2957: absent must be NULL, never a hollow blank.
+  #: The value is now PERMANENTLY absent (D-3555), so this key is the whole truth about the column, not a
+  #: description of a pre-first-rating state: there is no first rating, and there is no writer that could make one.
+  permanent: true
+  guard: scripts/check_feedback_parity.py   # proves the absence holds and turns RED if a score or a ledger appears

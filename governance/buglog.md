@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1650 decisions (census stamp e3027faad53081c9, 2026-11-17) · 1431 bugs (371 open / 1058 closed / 2 held; highest OPEN = BUG-1589) · 122 open tasks (MUST 38 / SHOULD 80 / WORTH 4; OWNER-moved 1, pipeline-moved 121; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1651 decisions (census stamp 42515b558c3b9275, 2026-11-17) · 1432 bugs (370 open / 1060 closed / 2 held; highest OPEN = BUG-1587) · 122 open tasks (MUST 38 / SHOULD 80 / WORTH 4; OWNER-moved 1, pipeline-moved 121; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1650 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 911 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1650, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1651 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 912 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1651, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 371 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 103 · 🟨 MED 201 · 🟩 LOW 52 · UNLABELLED 0 (BUG-757) of 371 open.
+> Open BUGS by severity (population = the census's 370 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 103 · 🟨 MED 200 · 🟩 LOW 52 · UNLABELLED 0 (BUG-757) of 370 open.
 >
 > **OWNER LANE (1) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -50611,7 +50611,7 @@ deliberately narrowed target stays narrowed - the writer never widens either.
 path and the only one this act proves; a writer that bypasses `io_guard` is a C21 defect of its own, and `check_file_modes`
 would catch it the next time it runs.
 
-## BUG-1589 (MED, OPEN 2026-11-17) — THE SELF-IMPROVEMENT LOOP (D-2130) HAS NO PRODUCER AND NO LEDGER TABLE, SO THE PARITY RAIL WATCHES NOTHING AGAINST NOTHING AND THE INVENTORY LOOKS LIKE IT LEARNS
+## BUG-1589 (MED, FIXED 2026-11-18 by D-3555) — THE SELF-IMPROVEMENT LOOP (D-2130) HAS NO PRODUCER AND NO LEDGER TABLE, SO THE PARITY RAIL WATCHES NOTHING AGAINST NOTHING AND THE INVENTORY LOOKS LIKE IT LEARNS
 
 **Found by** the census taken for D-3554 ("do we have self-learning in this scaffold"), which is the only way this could
 be found: every individual rail is green.
@@ -50640,3 +50640,55 @@ accept/reject of an answer, or the R5 reviewer's verdict, both of which are alre
 ratings; (b) retire the module and its rail, and let `check_served_fields` report the absence as the absence it is. What
 was NOT done is the third and worst option - leaving it declared, railed and empty while a future reader counts it as a
 self-improvement mechanism.
+
+**RESOLVED 2026-11-18 by D-3555 (owner word: "retire pipeline/feedback.py (D-2130 loop) rather than wire a
+producer").** Executed as a retirement of the LOOP, not of the FILE - see BUG-1590 for why the file-level move was
+withdrawn before it landed. Deleted: the ledger DDL (`_ensure_feedback_table`, `FEEDBACK_TABLE`), the producer
+(`record_feedback`), the cache writer (`_update_fb_aggregates`), the aggregate formula (`declared_aggregate`) and
+the never-called `get_retirement_candidates`. Deleted from `config/feedback.yaml`: `ledger`, `aggregate`, `thresholds`
+- a policy nothing enforces is the same defect class as dead code (C19), and deleting the keys is what makes their
+return a RED rail instead of a silent revival. KEPT, because they are NOT the loop: `feedback_wire`/`WIRE_KEYS` (the
+owner-granted payload shape, T-107/D-2994, published by three surfaces), `declared`/`policy_doc`
+(`serving.neutral_prior`, read fail-closed by `pipeline/retrieve.py` at import), `mark_fb_retrieved` (the LIVE
+writer of `usage_count`, 88 retrievals, D-2957) and `get_fb_feedback_stats`, which no longer SELECTs from the table
+that does not exist - it used to raise on EVERY call, catch, and publish `state: unmeasured` plus an error string
+into the MCP door's `feedback_history` (an error read as a verdict, C16). `scripts/check_feedback_parity.py` CHANGED
+SUBJECT rather than dying: from "the cache equals its ledger" (parity of nothing with nothing) to "the retirement
+holds" - no `fb_feedback` table, no non-NULL score, no non-zero count, no declared writer, and a fixture in which
+any of them APPEARS is SEEN to fire (7/7 controls, joined declared-vs-evaluated). `config/derivations.yaml` gained
+the fifth status `retired`, which is a DISTINCT MACHINE RULE (it moves a row OUT of the shrink-only non-homed debt
+population and requires a `retirement` record naming its decision - without that join, `retired` would be a ceiling
+raise wearing a status). Measured after: `check_derivation_homes` rc 0 (14 homed, 1 not homed, 1 retired),
+`check_feedback_parity` rc 0 over 7,649 rows, `check_served_fields` unchanged (48 true / 2 acknowledged / 1 declared
+debt at ceiling), spec 20/20.
+
+## BUG-1590 (HIGH, FIXED 2026-11-18 by D-3555) — THE RETIREMENT WAS CUT AT THE FILE WHEN THE EVIDENCE ONLY SUPPORTED THE FUNCTION, AND THAT CUT WOULD HAVE TAKEN THE MCP DOOR AND THE RETRIEVAL IMPORT PATH DOWN
+
+**Found by** executing the approved retirement and checking the call graph BEFORE committing - which is the only
+reason it was found: every rail was green with the module archived.
+
+**MEASURED.** D-3554's census is correct in the claim it makes and wrong in the claim a reader infers from it. The
+sentence is "no stage, no rail, no agent calls `record_feedback`" - true, and it is about the PRODUCER. The act
+generalised it to the MODULE and `git mv`-ed `pipeline/feedback.py` into `archive/`. Four modules import that module
+at MODULE LEVEL: `pipeline/retrieve.py:36` (`declared` - the fail-closed `serving.neutral_prior` read, i.e. the
+whole retrieval path), `pipeline/stage6_okf_export.py:42` (`feedback_wire`, the export stage),
+`maxwell_mcp_server.py:64` (`get_fb_feedback_stats`, `feedback_wire` - the DOOR), and
+`pipeline/stage6b_anytype_push.py:177` (inside a `try` - the silent one). Archiving the file would have raised
+`ModuleNotFoundError` at import time in three of them: the MCP server would not start, the S6 export stage would
+die, and retrieval would not import. `config/feedback.yaml` is likewise the ONE home of `serving.neutral_prior`,
+which `pipeline/retrieve.py:78` reads at import with a fail-closed raise - so archiving the YAML kills retrieval
+too.
+
+**WHY IT HAPPENED (the transferable defect).** An "is anything using this?" question was answered with ONE edge type
+(calls to the named function) and applied to a DIFFERENT object (the module file). The tree already has the
+instrument for this and the act did not run it: `grep -rn 'from pipeline.feedback import'` costs one second, and a
+compiled-import scan costs a minute. The class is D-405/BUG-488 next door: an assertion whose subject is not what it
+names. A retirement is a MOVE of a RESPONSIBILITY, and the unit of a responsibility is the FUNCTION, not the file
+that happens to hold it.
+
+**FIXED IN THE SAME ACT, BEFORE THE COMMIT.** The three file moves and every dependent edit were reverted to HEAD
+and the retirement was re-cut at the function level (D-3555). The file-level disposition is now a DECLARED non-goal
+in `config/feedback.yaml`: the module survives because its serving half is load-bearing, and the loop half is gone.
+Guard added: `test_the_retirement_guard_fires_and_the_formula_is_gone` asserts BOTH directions (the retired symbols
+are unimportable AND the guard fires), and `check_feedback_parity`'s control set now includes
+`the_surviving_prior_is_required`, so a future retirement that sweeps away a survivor is RED rather than quiet.

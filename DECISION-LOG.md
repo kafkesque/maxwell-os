@@ -13,11 +13,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1650 decisions (census stamp e3027faad53081c9, 2026-11-17) · 1431 bugs (371 open / 1058 closed / 2 held; highest OPEN = BUG-1589) · 122 open tasks (MUST 38 / SHOULD 80 / WORTH 4; OWNER-moved 1, pipeline-moved 121; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1651 decisions (census stamp 42515b558c3b9275, 2026-11-17) · 1432 bugs (370 open / 1060 closed / 2 held; highest OPEN = BUG-1587) · 122 open tasks (MUST 38 / SHOULD 80 / WORTH 4; OWNER-moved 1, pipeline-moved 121; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1650 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 911 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1650, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1651 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 912 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1651, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 371 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 103 · 🟨 MED 201 · 🟩 LOW 52 · UNLABELLED 0 (BUG-757) of 371 open.
+> Open BUGS by severity (population = the census's 370 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 103 · 🟨 MED 200 · 🟩 LOW 52 · UNLABELLED 0 (BUG-757) of 370 open.
 >
 > **OWNER LANE (1) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -16195,3 +16195,56 @@ covers the suite for 72 h; what remains is that 72 h is long enough for a red su
 **Not claimed.** That the tree does not learn. It learns through the strongest channel a $0 sovereign system has — the
 human loop: owner word, minted decisions, adjudicated findings. Today's nine-red scan is that channel working. What it
 lacks is a *machine* channel, and saying so precisely is worth more than another dashboard.
+## D-3555 — a retirement is a move of a RESPONSIBILITY, not of a file
+
+**The one-sentence version.** The D-2130 feedback loop was declared, railed and never fed, so the owner's word was to
+retire it — and the correct unit of that retirement turned out to be the **function**, not the file: cut at the file,
+the act would have taken the MCP door and the retrieval import path down, which is why the first cut was reverted
+before it landed.
+
+**What was measured, and what it changed.**
+
+| claim | how it was measured | verdict |
+|---|---|---|
+| the loop was never fed | `fb_feedback` absent from the store; `feedback_score` NULL on 7,649/7,649; `feedback_count` 0 on all; zero callers of `record_feedback` | **BUG-1589 confirmed** |
+| the module is dead | `grep -rn 'from pipeline.feedback import'` | **FALSE — four module-level importers** (`retrieve.py`, `stage6_okf_export.py`, `maxwell_mcp_server.py`, `stage6b_anytype_push.py` inside a `try`) |
+| the YAML is loop-only | `pipeline/retrieve.py:78` reads `serving.neutral_prior` **fail-closed at import** | **FALSE — archiving it kills retrieval** |
+| the parity rail proves parity | it compared an empty ledger to an all-NULL cache | **vacuous: parity of nothing with nothing** |
+
+**The mistake, named precisely (BUG-1590).** D-3554 wrote “no stage, no rail, no agent *calls* `record_feedback`” —
+true, and about the **producer**. The act generalised it to the **module** and `git mv`-ed the file. Three of the four
+importers import at module level, so the commit would have produced `ModuleNotFoundError` in the door, the export
+stage and retrieval. One second of `grep` would have found it; the discipline that found it instead was *measuring the
+call graph before committing*, which is the rule this act adds: **retire the smallest object that carries the
+responsibility, and measure the edge type you are actually cutting.**
+
+**What was deleted (the loop).** The ledger DDL, `record_feedback`, `_update_fb_aggregates`, `declared_aggregate`,
+`get_retirement_candidates`; and from `config/feedback.yaml` the `ledger`, `aggregate` and `thresholds` blocks — a
+policy nothing enforces is dead code with a schema (C19).
+
+**What survived (not the loop).**
+
+| survivor | why it is load-bearing |
+|---|---|
+| `feedback_wire` / `WIRE_KEYS` | the owner-granted payload shape (T-107/D-2994), published by the MCP door and both exports |
+| `declared` / `policy_doc` | `serving.neutral_prior`, read fail-closed by `retrieve.py` at import — SQL and Python cannot disagree about a stored 0.0 |
+| `mark_fb_retrieved` | the live writer of `usage_count` / `last_retrieved_at` (88 real retrievals) |
+| `get_fb_feedback_stats` | rewired to the **cache columns**; it used to SELECT the missing table, raise, and publish the error as this row's `feedback_history` |
+
+**The rail changed subject instead of dying.** `check_feedback_parity` now proves the *retirement*: no ledger, no
+stored score, no non-zero count, no declared writer, and the survivor still declared — with a fixture in which any of
+those appears seen to fire (7/7 controls, joined declared-vs-evaluated both ways). The mutation lock was retargeted to
+the branch that replaced its subject; the count is unchanged at 105.
+
+**The fifth derivation status.** `retired` is a **machine rule**, not a label: it moves a row **out of** the shrink-only
+non-homed debt population (reported separately) and it may not be declared without a `retirement` record naming its
+decision. Without that join, `retired` would be a ceiling raise wearing a status — the exact move D-3023 refuses.
+
+**Measured after.** `check_derivation_homes` rc 0 · 14 homed / 1 not homed / 1 retired (ceiling 1, unchanged) ·
+`check_feedback_parity` rc 0 over 7,649 rows · `check_served_fields` unchanged (48 true / 2 acknowledged / 1 declared
+debt at ceiling) · `check_retired_names` rc 0 · `check_declaration_consumers` 17 homes / 26 edges · spec 20/20 · all
+four import sites still import.
+
+**What this decision refuses.** Wiring a producer. An unmeasured reward signal is worse than none — it invites
+optimisation against a number nobody can validate (Manheim & Garrabrant 2018) — and the instrument that would make a
+producer *meaningful* is T-383, the S2 gold set, still MUST and OPEN.

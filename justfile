@@ -1117,3 +1117,10 @@ temp-race:
 # instrument had to be re-measured because it recorded no per-row summary - its own receipt could not be read back).
 r5-width-reading:
     @python3 scripts/r5_width_reading.py
+
+# T-418/D-3573: THE ABSENT-ID ROUTE CENSUS. An OPERATOR lane and never a ladder line, BY MEASUREMENT: its two subjects
+# are `knowledge pipeline/.../checkpoint.jsonl` (58 MB and 77 MB) and BOTH ARE UNTRACKED, so a fresh clone has no
+# subject at all and a ladder line would turn green health red on a fact the tree cannot repair (D-3273: the remedy
+# must be reachable from the red). Reachable, counted and shrink-only - the debt may only fall.
+absent-id-routes:
+    @python3 scripts/check_absent_id_routes.py

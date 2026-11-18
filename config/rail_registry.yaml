@@ -181,6 +181,14 @@ tiers:
 #: Rails the ladder does NOT invoke. Each MUST name the thing that exercises it, and that path MUST exist: a
 #: dormancy claim is a declaration, and a declaration whose subject is absent is an assertion (D-405/BUG-488).
 dormant:
+  #: T-418/D-3573: reachable by the `absent-id-routes` recipe and deliberately NOT in the ladder. MEASURED
+  #: 2026-11-18: its two subjects are `knowledge pipeline/stage2_extract/rechunk-v4-20260929/checkpoint.jsonl`
+  #: (58 MB) and `knowledge pipeline/stage4_merge/rechunk-v4-20260929/checkpoint.jsonl` (77 MB), and BOTH ARE
+  #: UNTRACKED by git (`git ls-files --error-unmatch` refuses each). A ladder line would therefore be FATAL on a
+  #: fresh clone - a rail that cannot fire where it is green is a rail that cannot be trusted where it is red.
+  scripts/check_absent_id_routes.py:
+    exercised_by: ['justfile']
+    reason: 'the `absent-id-routes` recipe (justfile) is its only invoker; its subject is ~135 MB of UNTRACKED run data that a fresh clone does not carry, so it measures when a run lands rather than on every health'
   #: BUG-1336/D-3372 PROMOTED 2026-11-08 — the entry that used to sit at this line is GONE from this section, and the
   #: reason it gave is preserved because it is the whole story of why the seat took a day to earn. It was dormant by a
   #: MEASUREMENT, not by convenience: it reads the MACHINE's scheduler surface (crontab + ~/Library/LaunchAgents),

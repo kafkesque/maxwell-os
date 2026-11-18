@@ -1,0 +1,51 @@
+# config/absent_id_routes.yaml — T-418: WHICH RUN IS THE SUBJECT, AND HOW MUCH UNROUTED ABSENCE IS TOLERATED.
+#
+# WHY THIS FILE EXISTS (T-418 / BUG-1491 / D-3508, 2026-11-18). T-418's gate asks every S2 `fb_id` that never
+# reached S4 to carry a WRITTEN route, and its limb (1) requires the counts to sum to the S2 distinct total. That
+# question has no answer until the run is named, and MEASURED 2026-11-18 there are TWO candidate subjects on disk:
+#
+#   * THE DECLARED RUN, `corpus-pass-20261112` (pipeline/pipeline_paths.py#STAGE2_CHECKPOINT): S2 holds **2,059**
+#     distinct fb_ids, and its S4 checkpoint, fbs.jsonl and enriched checkpoint DO NOT EXIST. It has no S4 at all.
+#   * THE RUN T-418's OWN EVIDENCE WAS MEASURED AGAINST, `rechunk-v4-20260929`: S2 **8,207** distinct, S4 **6,581**,
+#     and S4 is a strict SUBSET of its S2 (6,581 shared, 0 S4-only).
+#
+# The two share **9 ids**. They are DISJOINT CORPORA, so any sentence of the form "S4 covers 6,581 of S2's 8,207"
+# is true only inside `rechunk-v4-20260929` and is a category error about the declared run - the exact defect
+# T-418 limb (5) exists to refuse ("a rail refuses a future S4 checkpoint whose distinct id set is smaller than
+# S2's without a counted route per absent id"), one level up: the rail cannot refuse a subject it was never given.
+# This block is that subject, declared rather than resolved from whichever path the code happened to compose.
+#
+# WHY `rechunk-v4-20260929` IS THE SUBJECT AND NOT THE DECLARED RUN: the declared run has NO S4, so it has no
+# coverage question to answer - every one of its 2,059 fb_ids is trivially unmerged, and a rail over it would read
+# 100% absence and call it a coverage loss. The question T-418 poses ("is the checkpoint distinguishable from a
+# 20% loss") is only askable where both populations exist. The declared run is NOT forgotten: the census refuses
+# to compare runs, and the day `corpus-pass-20261112`'s S4 lands this block must be re-pointed in a declared act.
+schema_version: '1'
+authority: [T-418, BUG-1491, D-3508, T-409]
+
+run:
+  id: rechunk-v4-20260929
+  s2: knowledge pipeline/stage2_extract/rechunk-v4-20260929/checkpoint.jsonl
+  s4: knowledge pipeline/stage4_merge/rechunk-v4-20260929/checkpoint.jsonl
+  #: MEASURED 2026-11-18 by this file's own reader: S2 8,212 rows / 8,207 distinct; S4 6,581 distinct; shared
+  #: 6,581; S4-only 0. The id field is `fb_id` on both sides, read rather than assumed.
+
+#: THE ROUTES, WRITTEN AND NEVER INFERRED (limb 2). Keys are the absent fb_ids; values are one of
+#: `duplicate_of:<id>`, `gated:<reason>` or `never-attempted`. EMPTY IS THE HONEST READING TODAY: no route has
+#: been written for any of the 1,626 absent ids, so the whole population is debt and the ceiling below is the
+#: exact size of it. A route is added by the session that establishes it, never by a script that guesses from a
+#: field that happens to be blank.
+routes: {}
+
+ceiling:
+  #: SHRINK-ONLY, on the same reader rule as every other ceiling here: a number ABOVE the previous observation is
+  #: refused, because that is the one move that mutes a rail born red. Writing routes pays the debt and the number
+  #: falls with it; nothing may pay it back.
+  absent_without_route: 1626
+  because: >-
+    MEASURED 2026-11-18: 8,207 S2 distinct minus 6,581 S4 distinct = 1,626, with S4 a strict subset (0 S4-only ids,
+    so the subtraction is a coverage statement rather than a set artefact). T-418's own evidence states 1,616: the
+    ten-id difference is the 2026-11-15 16:18 WITHDRAW, which took the checkpoint from 77,299,745 bytes (sha256
+    16-prefix ef77e346) to 77,176,235 and its distinct ids from 6,591 to 6,581 - the pre-withdraw file is preserved
+    beside it as `checkpoint.jsonl.pre_withdraw_20261115_161800` (R-D410). The ceiling follows the CHECKPOINT, not
+    the row's prose, because the checkpoint is the thing that can be re-read.

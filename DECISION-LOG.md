@@ -13,9 +13,9 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1668 decisions (census stamp 1a5e81b8d37e1ffa, 2026-11-18) · 1439 bugs (362 open / 1075 closed / 2 held; highest OPEN = BUG-1587) · 122 open tasks (MUST 38 / SHOULD 80 / WORTH 4; OWNER-moved 1, pipeline-moved 121; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1669 decisions (census stamp 34a2c72d7ab8ded5, 2026-11-18) · 1440 bugs (362 open / 1076 closed / 2 held; highest OPEN = BUG-1587) · 122 open tasks (MUST 38 / SHOULD 80 / WORTH 4; OWNER-moved 1, pipeline-moved 121; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1668 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 929 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1668, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1669 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 930 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1669, D-2987/BUG-765)
 >
 > Open BUGS by severity (population = the census's 362 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 14 · 🟧 HIGH 99 · 🟨 MED 197 · 🟩 LOW 52 · UNLABELLED 0 (BUG-757) of 362 open.
 >
@@ -16761,3 +16761,12 @@ Three W-001 rows were verified in one act and their closure blocks written in on
 The fix is the batch the register already took: all rows validated, one audit over the post-state, one append. Atomic — one bad row refuses the whole batch, because a partial batch is the intermediate state this exists to remove. The new surface is the pairing rule, so it is a controlled unit rather than a line in main(): three bugs with two rcs must refuse, never zip to the shorter length and record a rail run nobody made in a file that cannot take it back.
 
 The same instrument had a second defect. Its selftest printed "controls 52/52 held" and returned 1, comparing a count that included the five licence controls against a denominator that did not. It survived a day because callers read the line, and the line was true. A selftest that always reds is a selftest whose red means nothing. The denominator is now computed once: 55/55 held and rc 0, the first run in which the line and the exit code agree.
+D3573 (2026-11-18) — a census must name its subject, and a debt is paid by building the instrument rather than by raising its ceiling.
+
+The declared run has no S4 at all, and it shares nine fb_ids with the run every coverage claim quotes. The two are disjoint corpora, so "S4 covers 6,581 of S2's 8,207" is true inside one run and a category error about the other. T-418's own evidence carries the smaller version of the same drift: 1,626 absent, not 1,616, because the 2026-11-15 withdraw moved the checkpoint from 6,591 distinct ids to 6,581 and the row went stale while the data was safely preserved.
+
+The owner approved raising the decidability ceiling so a blocked limb could be filed. That raise is not taken. The debt was payable today: building the named instrument makes the owed population expire by itself, and the reader moved 69 to 68 and MUST 22 to 21 with no register edit, its trend line reading "debt was paid". The ceilings then followed the debt down, because they may only fall.
+
+The instrument refuses three ways the census can lie — an S4 id from another run, a route outside the vocabulary, a route whose subject has left the absent set — and holds the unrouted population to a shrink-only ceiling compared against HEAD through the shared reader. It reads 1,626 unrouted of a ceiling of 1,626: green at the ceiling with the whole population counted, which is the honest state, and the number can only fall.
+
+It is reachable by a recipe and dormant in the registry, because both of its subjects are untracked and a ladder line would be fatal on a fresh clone.

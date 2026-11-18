@@ -42959,3 +42959,46 @@ decisions:
   - BUG-1597
   does_not_supersede:
   - D-3263
+- id: D-3573
+  date: '2026-11-18'
+  state: ACTIVE
+  category: 'A CENSUS MUST NAME ITS SUBJECT, AND A DEBT IS PAID BY BUILDING THE INSTRUMENT RATHER THAN BY RAISING ITS CEILING: the coverage number every claim about the S4 checkpoint quotes belongs to a
+    run that is not the declared one, and the two share nine fb_ids'
+  title: Build scripts/check_absent_id_routes.py (T-418 limb 1/2/5) over a DECLARED run with a shrink-only unrouted ceiling, which pays one MUST owed instrument off the decidability axis by construction
+    - and refuse the ceiling raise that was on the table
+  decision: 'BUG-1598 IS THE DEFECT THIS RECORD CLOSES, AND THE INSTRUMENT IS ITS REPAIR RATHER THAN ITS DESCRIPTION. THE MEASUREMENT, TAKEN BEFORE ANY CODE. Reading both populations instead of the task
+    row''s prose: the DECLARED run `corpus-pass-20261112` has 2,059 distinct S2 fb_ids and NO S4 checkpoint, no fbs.jsonl and no enriched checkpoint at all; the run every coverage claim is actually measured
+    against, `rechunk-v4-20260929`, has S2 8,212 rows / 8,207 distinct and S4 6,581 distinct, with S4 a STRICT SUBSET of its own S2 (shared 6,581, S4-only 0). The two S2 populations share NINE ids. So "S4
+    covers 6,581 of S2''s 8,207" is true inside one run and a category error about the other, and T-418''s own evidence carries the smaller version of the same drift: the absent count is 1,626, not 1,616,
+    because the 2026-11-15 withdraw took the checkpoint from 77,299,745 bytes to 77,176,235 and its distinct ids from 6,591 to 6,581 (the pre-withdraw file is preserved beside it, R-D410 - the ROW went
+    stale, not the data). THE DECISION WAS BETWEEN TWO MOVES, AND THE CHEAPER ONE WAS REFUSED. The owner approved raising `config/decidability.yaml#ceiling.outstanding_max` so the D-3214 completeness limb
+    could be filed. THAT RAISE IS NOT TAKEN. The file''s own rule is that a ceiling may only fall, because a raise is the one move that mutes a rail born red - and the debt in question was PAYABLE today:
+    `scripts/check_absent_id_routes.py` is a real instrument with real content over real data. Building it paid the debt by construction, because the owed population EXPIRES BY ITSELF the day the named
+    file exists (D-3547): MEASURED, the reader moved outstanding 69 -> 68 and MUST 22 -> 21 with no register edit, and its trend line reads "debt was paid". The ceilings were then LOWERED to 68 and 21 -
+    a fall needs no licence - so the two units cannot be quietly re-occupied by a future declaration. WHAT THE INSTRUMENT REFUSES, AND EACH REFUSAL IS A MEASURED WAY THE CENSUS COULD LIE. (a) An S4 id that
+    is not in THIS run''s S2 is a FAULT naming a different run - the defect above, refused by construction rather than remembered. (b) A route outside `duplicate_of:<id> | gated:<reason> | never-attempted`
+    is a FAULT, because a route nobody can read is not a route. (c) A route for an id that is NOT absent is a STALE-route FAULT: the id reached S4 and the claim outlived its subject. (d) The unrouted count
+    above a SHRINK-ONLY ceiling is a FAULT naming the count, because growth there means ids were lost with nothing written about where they went; the ceiling is compared against HEAD through `scripts/lib/decidability.py`
+    (ONE home for the shrink-only reader), so a mute by editing config is refused before it can be committed, and no raise is licensable because growth is never legitimate here. THE LIVE READING. `run rechunk-v4-20260929
+    | S2 8,207 distinct (8,212 rows) | S4 6,581 | shared 6,581 | absent 1,626 | routed 0 | UNROUTED 1,626 of a declared shrink-only ceiling 1,626`. Green at the ceiling with the whole population counted,
+    which is the honest state: nothing has been routed yet, and the number can only fall. Controls 5/5 in 0.75 s. WHERE IT LIVES, BY MEASUREMENT RATHER THAN BY CONVENIENCE. Both subjects are UNTRACKED (`git
+    ls-files --error-unmatch` refuses each of the 58 MB and 77 MB checkpoints), so a ladder line would be FATAL on a fresh clone - a rail that cannot fire where it is green is not trustworthy where it is
+    red (BUG-1596''s class, refused before it repeated). It is reachable by the `absent-id-routes` recipe and declared dormant in config/rail_registry.yaml with that measured reason, which is what limb
+    (i) accepts: invoked, and honestly not in the ladder. WHAT THIS DOES NOT DO: it does not route a single id (routes: {} is the truthful reading and the entire population is debt), it does not re-point
+    the census at the declared run (that run has no S4, so the census over it would read 100% absence and call it a loss), and it does not close T-418 - limbs (3) scoped APPEND, (4) the 5 repaired FBs at
+    S4/S5/S6 and (6) the re-minted manifest all need the pipeline to run.'
+  files:
+  - config/absent_id_routes.yaml
+  - scripts/check_absent_id_routes.py
+  - config/rail_registry.yaml
+  - config/decidability.yaml
+  - justfile
+  - governance/buglog.md
+  related:
+  - T-418
+  - D-3547
+  - D-3543
+  - BUG-1491
+  - T-409
+  bugs:
+  - BUG-1598

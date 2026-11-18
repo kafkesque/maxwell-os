@@ -3817,7 +3817,7 @@
     {
       "id": "BUG-1602",
       "title": "(MED, OPEN 2026-11-18) \u2014 THE CROSS-BATCH PROMOTION LAYER IS DECLARED TESTED, HOMED AND CONFIGURED; IT IS NONE OF THE THREE, AND ITS",
-      "events": 1,
+      "events": 2,
       "artifacts": [
         "check_corroboration_bit.py",
         "config/accumulate.yaml",
@@ -3829,6 +3829,7 @@
         "pipeline/evidence_accumulator.py",
         "pipeline/stage1_5_embed_cluster.py",
         "scripts/check_corroboration_bit.py",
+        "stage6_commit.py",
         "tests/test_evidence_accumulator.py"
       ]
     }

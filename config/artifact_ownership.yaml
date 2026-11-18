@@ -148,6 +148,18 @@ artifacts:
       `rm` (BUG-1508). No reconciliation entry is asserted here because the count of rows is a function of how
       often somebody scanned, which no declaration carries - the ledger IS the count.
   governance/delegate_journal.jsonl:
+    mutability: append_only
+    writer_of_record: scripts/delegate_journal.py
+    unreconciled_reason: >-
+      T-168/BUG-844/D-3036: this file is a LEDGER OF ACTS, not a generated artifact. A reconciliation entry would
+      have to assert a count of delegated runs, and no declaration carries one - the count is what a sitting actually
+      did, measured after the fact, never predicted (the same reason the handoff journal carries a prefix rule rather
+      than a total). Append-only by construction and proved as a SUFFIX by the guard (BUG-560/D-2685), so history is
+      never rewritten (R-D410); the reader folds the rows and refuses to skip an unreadable line (C16).
+    note: >-
+      A start row is written BEFORE the delegate call and an end row after it, so a call that HUNG, a call that was
+      KILLED and a call that SUCCEEDED are three different readings of this file instead of one silence (BUG-844).
+      Written only through scripts/lib/write_guard.append_lines, so every row leaves a mutation receipt.
   governance/lane_a_wave_journal.jsonl:
     mutability: append_only
     writer_of_record: scripts/lane_a_wave_report.py
@@ -161,24 +173,12 @@ artifacts:
       (BUG-560/D-2685), so history is never rewritten (R-D410); the reader folds every row and fails closed on one it
       cannot parse (C16). There is deliberately no wave_closed event: completion is DERIVED from the rows.
     note: >-
-      Written only through scripts/lib/write_guard.append_lines, so every row leaves a mutation receipt. Every
-      WRITE VERB audits the proposed ledger before appending it, because an append-only ledger cannot take a faulting
-      row back: `--move --to LANE-C` without `--parked`, a second move of one row and a close of an already-closed row
-      each used to append a row that made the ledger permanently red (measured by the 2026-11-18 forensic audit).
-      A ledger that git TRACKS and the disk lacks is FAIL-CLOSED, never re-born empty - an empty re-birth reads as
-      "no wave was ever declared", which is a clean verdict bought with `rm`.
-    mutability: append_only
-    writer_of_record: scripts/delegate_journal.py
-    unreconciled_reason: >-
-      T-168/BUG-844/D-3036: this file is a LEDGER OF ACTS, not a generated artifact. A reconciliation entry would
-      have to assert a count of delegated runs, and no declaration carries one - the count is what a sitting actually
-      did, measured after the fact, never predicted (the same reason the handoff journal carries a prefix rule rather
-      than a total). Append-only by construction and proved as a SUFFIX by the guard (BUG-560/D-2685), so history is
-      never rewritten (R-D410); the reader folds the rows and refuses to skip an unreadable line (C16).
-    note: >-
-      A start row is written BEFORE the delegate call and an end row after it, so a call that HUNG, a call that was
-      KILLED and a call that SUCCEEDED are three different readings of this file instead of one silence (BUG-844).
-      Written only through scripts/lib/write_guard.append_lines, so every row leaves a mutation receipt.
+      Written only through scripts/lib/write_guard.append_lines, so every row leaves a mutation receipt. Every WRITE
+      VERB audits the proposed ledger before appending it, because an append-only ledger cannot take a faulting row
+      back: `--move --to LANE-C` without `--parked`, a second move of one row and a close of an already-closed row each
+      used to append a row that made the ledger permanently red (measured by the 2026-11-18 forensic audit). A ledger
+      that git TRACKS and the disk lacks is FAIL-CLOSED, never re-born empty - an empty re-birth reads as "no wave was
+      ever declared", which is a clean verdict bought with `rm`.
   config/model_roles.yaml:
     mutability: derived_regenerable
     writer_of_record: scripts/hardware_calibrate.py

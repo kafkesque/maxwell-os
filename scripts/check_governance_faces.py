@@ -835,14 +835,20 @@ def _selftest_live_region(cfg_d: dict) -> list[tuple[str, bool]]:
          len(faults(["~/.config/goose/config.yaml:311 and scripts/no_such_rail.py"])) == 1),
         # BUG-1583/D-3544: the collision the payment produced. A DECLARED owed instrument is not a citation, and the
         # exemption is NARROW - it covers only the paths the register says in the row itself that it owes.
+        #: THE FIXTURE PATH MUST BE ONE THAT CANNOT EXIST, OR THE CONTROL STOPS MEANING ANYTHING. MEASURED 2026-11-18:
+        #: these two controls were written when `scripts/lane_a_wave_report.py` was an OWED path the tree did not hold,
+        #: and D-3564 BUILT it. From that commit on, the "not declared owed" arm could never fire again - the file
+        #: exists, so the line is a lawful citation whatever the exemption says - which is precisely BUG-492's shape (a
+        #: control nothing can trigger is a comment). The fixture is now a path no act intends to create, so the
+        #: EXEMPTION is what is being tested, which is what the control's own sentence claims.
         ("a DECLARED owed instrument makes no problem - the face is rendering a debt, not asserting a file",
-         len(faults(["| T-417 | python3 scripts/lane_a_wave_report.py - a wave |"],
-                    owed={"scripts/lane_a_wave_report.py"})) == 0),
+         len(faults(["| T-000 | python3 scripts/no_such_rail.py - an owed instrument |"],
+                    owed={"scripts/no_such_rail.py"})) == 0),
         ("the SAME line still fires when the path is NOT declared owed - the exemption is not a blanket",
-         len(faults(["| T-417 | python3 scripts/lane_a_wave_report.py - a wave |"], owed=set())) == 1),
+         len(faults(["| T-000 | python3 scripts/no_such_rail.py - an owed instrument |"], owed=set())) == 1),
         ("an undeclared path fires BESIDE a declared one (declaring one instrument cannot launder another)",
-         len(faults(["scripts/lane_a_wave_report.py and scripts/no_such_rail.py"],
-                    owed={"scripts/lane_a_wave_report.py"})) == 1),
+         len(faults(["scripts/no_such_rail.py and scripts/another_no_such_rail.py"],
+                    owed={"scripts/no_such_rail.py"})) == 1),
         ("owner-moved work with no owner lane in the face must fire",
          len(faults(["the face says nothing about who moves what"], owner=2)) == 1),
         ("the same face carrying the owner lane makes no problem",

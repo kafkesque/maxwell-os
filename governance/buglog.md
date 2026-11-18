@@ -8,9 +8,9 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1660 decisions (census stamp 6b0458567105d132, 2026-11-18) · 1436 bugs (368 open / 1066 closed / 2 held; highest OPEN = BUG-1587) · 122 open tasks (MUST 38 / SHOULD 80 / WORTH 4; OWNER-moved 1, pipeline-moved 121; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1661 decisions (census stamp 835492835b591a21, 2026-11-18) · 1437 bugs (368 open / 1067 closed / 2 held; highest OPEN = BUG-1587) · 122 open tasks (MUST 38 / SHOULD 80 / WORTH 4; OWNER-moved 1, pipeline-moved 121; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1660 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 921 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1660, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1661 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 922 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1661, D-2987/BUG-765)
 >
 > Open BUGS by severity (population = the census's 368 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 102 · 🟨 MED 199 · 🟩 LOW 52 · UNLABELLED 0 (BUG-757) of 368 open.
 >
@@ -51080,3 +51080,34 @@ weaker class was now in force — the one thing a reader of `governance/r5_revie
 from a byte count. Nor does this close the declaration route: an owner may still declare a file under
 `config/r5_review_gate.yaml#diff_scope.whole_file_infeasible` with `cause: cap`, and the new rail prints that remedy
 when it refuses. What the rail removes is the SILENT version of the same move.
+
+## BUG-1595 (MED, FIXED 2026-11-18 by D-3565) — THE ACT THAT BUILT AN OWED INSTRUMENT RETIRED THE KNOWN-ANSWER CONTROL THAT NAMED IT, AND SPLICED ITS NEW REGISTRY BLOCK INTO ITS NEIGHBOUR'S MAPPING
+
+**Found by** the tree, in the same sitting and one step late: `3f4e8a0b` (D-3564) landed green through a 10/10
+preflight, and the NEXT `python3 scripts/run_ladder.py --collect health --tier fast` printed
+`FAIL ladder scan: 2 fault(s) in ONE pass`.
+
+**LIMB 1 — A CONTROL WHOSE PREMISE THE ACT INVALIDATED.** `scripts/check_governance_faces.py` keeps three controls
+for the D-3544/D-1583 exemption ("a declared owed instrument is a rendered debt, not an assertion"). Two of them used
+`scripts/lane_a_wave_report.py` as their fixture BECAUSE IT DID NOT EXIST. D-3564 created it, so from that commit on
+the arm "the SAME line still fires when the path is NOT declared owed" could never fire again: the line cites an
+existing file, and `live_faults` faults only an ABSENT one. MEASURED: `--selftest` printed `1 of 52 control(s) did not
+fire` with the silent `  !!  ` arm, i.e. the exemption lost its negative control on the exact day it was used. The
+fixture is now `scripts/no_such_rail.py` — a path no act intends to create — so the control tests the EXEMPTION rather
+than one row, which is what its own sentence always claimed. Note what saved the SPEC: `tests/test_governance_faces_spec.py`
+already filtered `owed_instruments()` to paths that do NOT exist (`sorted(p for p in owed_now if not
+(PROJECT_ROOT / p).exists())[0]`), so it stayed honest without an edit and still passes 17/17.
+
+**LIMB 2 — A REGISTRY BLOCK SPLICED INTO ITS NEIGHBOUR.** The new ledger's declaration was inserted immediately after
+the LINE `governance/delegate_journal.jsonl:`, which put four keys INSIDE that mapping and left the neighbour with an
+empty value. `scripts/lib/yaml_guard.py --check` named it exactly: `DRIFT DUP-KEY: config/artifact_ownership.yaml
+declares 'unreconciled_reason' at line 154 and AGAIN at line 172 - PyYAML keeps the LAST and silently drops the first`.
+The effect was worse than a duplicate: `governance/lane_a_wave_journal.jsonl` was declared with
+`writer_of_record: scripts/delegate_journal.py` — a FALSE declaration of ownership — while
+`governance/delegate_journal.jsonl` declared nothing at all.
+
+**THE RULE THIS PAID FOR (D-3565).** A fact declared in a YAML LIST-OF-MAPPINGS joins on the KEY, so the anchor for an
+insertion is the sibling KEY LINE and never the parent line: appending after `  <parent>:` produces a document that
+PARSES (last-wins) and lies. Both limbs are the same shape one layer apart — an act that changes the world retires the
+instrument that was measuring the old world — and both were caught by rails that existed for exactly that, which is the
+only reason the repair cost one commit instead of a week.

@@ -42648,3 +42648,38 @@ decisions:
   - D-3405
   - D-3406
   - D-3411
+- id: D-3565
+  date: '2026-11-18'
+  state: ACTIVE
+  category: 'AN ACT THAT CHANGES THE WORLD RETIRES THE INSTRUMENT THAT WAS MEASURING THE OLD ONE: building an owed instrument turned its own known-answer control into a control nothing can trigger, and
+    a registry block anchored on a PARENT key line parsed cleanly while declaring the WRONG OWNER'
+  title: Re-point the exemption controls at a path no act intends to create, and repair a declaration that was spliced into its neighbour mapping - the two ways a green commit leaves an instrument that
+    can no longer see
+  decision: 'THE DEFECT THIS ACT CLOSES IS BUG-1595, AND IT HAS TWO LIMBS. BOTH WERE FOUND BY THE LADDER, ONE STEP AFTER A 10/10 PREFLIGHT PASSED, WHICH IS THE POINT. `3f4e8a0b` (D-3564) built `scripts/lane_a_wave_report.py`
+    and the next fast scan printed `FAIL ladder scan: 2 fault(s) in ONE pass`. LIMB 1 - A CONTROL WHOSE PREMISE THE ACT INVALIDATED. `scripts/check_governance_faces.py` keeps three controls for the exemption
+    that lets a face render an owed instrument instead of being faulted for citing an absent file. Two used `scripts/lane_a_wave_report.py` as their fixture BECAUSE IT DID NOT EXIST. The act created it,
+    so from that commit on the negative arm - "the SAME line still fires when the path is NOT declared owed" - could never fire again: the line cites an existing file and `live_faults` faults only an ABSENT
+    one. MEASURED: the selftest printed `1 of the 52 control(s) did not fire` with a silent `  !!  ` arm. THE EXEMPTION LOST ITS NEGATIVE CONTROL ON THE EXACT DAY IT WAS USED, and the exemption is the mechanism
+    D-3544 depends on to require a row to name an instrument it does not have. The fixture is now `scripts/no_such_rail.py`, a path no act intends to create, so the control tests the EXEMPTION rather than
+    one row - which is what its own sentence always claimed. What survived without an edit is instructive: `tests/test_governance_faces_spec.py` had already filtered `owed_instruments()` to paths that do
+    NOT exist, so the spec stayed honest; the rail''s own controls had no such filter, and that asymmetry is the finding. LIMB 2 - AN ANCHOR ON A PARENT KEY LINE. The new ledger''s declaration was inserted
+    immediately after the LINE `governance/delegate_journal.jsonl:`, which placed four keys INSIDE that mapping and left the neighbour with an empty value. `scripts/lib/yaml_guard.py` named it: `DRIFT DUP-KEY
+    ... ''unreconciled_reason'' at line 154 and AGAIN at line 172 - PyYAML keeps the LAST and silently drops the first` (D-2649). The consequence was worse than a duplicate: `governance/lane_a_wave_journal.jsonl`
+    was declared `writer_of_record: scripts/delegate_journal.py` - a FALSE ownership declaration - while `governance/delegate_journal.jsonl` declared nothing at all. A document that PARSES and LIES is the
+    class this repository''s yaml guard exists for, and it fired on its first opportunity. THE RULE COODIFIED HERE, AND IT IS ONE RULE WITH TWO FACES. (a) A known-answer control may not use as its fixture
+    a path that a PLANNED act will create; the fixture must be a path no act intends to create, or the control''s truth is rented from the tree''s current shape. (b) A fact declared in a YAML list-of-mappings
+    joins on the KEY, so an insertion is anchored on a sibling KEY LINE and never on the parent line: appending after `  <parent>:` produces a document that parses under last-wins semantics and declares
+    the wrong thing. Both limbs are one shape a layer apart - the measuring apparatus and the measured world moved at once - and both were visible to a rail that already existed, which is why the repair
+    cost one commit rather than a week of false confidence. WHAT WAS NOT DONE: no new rail was built to catch the class. `yaml_guard` already catches (b) and the selftest counter already catches (a) - the
+    second only if somebody reads the `  !!  ` line, which is why the fix is the fixture and not a new instrument. A rail that duplicates a rail is the bloat C19 refuses.'
+  files:
+  - config/artifact_ownership.yaml
+  - scripts/check_governance_faces.py
+  related:
+  - D-3564
+  - D-3544
+  - D-2649
+  - T-417
+  bugs:
+  - BUG-1595
+  does_not_supersede: []

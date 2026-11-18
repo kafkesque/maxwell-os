@@ -13,9 +13,9 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1660 decisions (census stamp 6b0458567105d132, 2026-11-18) · 1436 bugs (368 open / 1066 closed / 2 held; highest OPEN = BUG-1587) · 122 open tasks (MUST 38 / SHOULD 80 / WORTH 4; OWNER-moved 1, pipeline-moved 121; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1661 decisions (census stamp 835492835b591a21, 2026-11-18) · 1437 bugs (368 open / 1067 closed / 2 held; highest OPEN = BUG-1587) · 122 open tasks (MUST 38 / SHOULD 80 / WORTH 4; OWNER-moved 1, pipeline-moved 121; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1660 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 921 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1660, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1661 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 922 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1661, D-2987/BUG-765)
 >
 > Open BUGS by severity (population = the census's 368 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 102 · 🟨 MED 199 · 🟩 LOW 52 · UNLABELLED 0 (BUG-757) of 368 open.
 >
@@ -16627,3 +16627,41 @@ Two neighbouring vocabularies use the same words and the file says so rather tha
 shapes of a free-tier fan-out wave, a wave of delegated tasks. This file's lane is D-3507's repo-text/corpus/decision
 axis and its wave is a declared set of at most fifteen bugs. The three are disjoint, and the cost of saying so is one
 paragraph.
+D3565 (2026-11-18) — the act that changed the world retired the instrument that was measuring the old one.
+
+Two faults, one act, and both were found by the ladder one step after a 10/10 preflight passed. That timing is the
+whole lesson: the preflight asks whether a commit is lawful, and it does not ask whether the commit left any instrument
+unable to see. `3f4e8a0b` built `scripts/lane_a_wave_report.py`, and the next fast scan printed two faults in one pass.
+
+The first is the one worth keeping. `scripts/check_governance_faces.py` holds three controls for the exemption that
+lets a face RENDER an owed instrument rather than be faulted for citing a file that does not exist. The exemption is
+load-bearing: D-3544 requires a row to name the instrument it owes, and a row that names a file is, by D-405, asserting
+that the file exists. Two of the controls used `scripts/lane_a_wave_report.py` as their fixture — and they used it
+precisely because it did not exist. The act created it. From that commit onward the negative arm, "the SAME line still
+fires when the path is NOT declared owed", could never fire again: the line cites an existing file, and the reader
+faults only an absent one. The exemption lost its negative control on the exact day the exemption was used. The
+selftest said so — `1 of 52 control(s) did not fire` — but it says so with a quiet `  !!  ` line among fifty-one `ok`
+lines, which is the shape of a warning nobody reads.
+
+The repair is not a new rail. It is a fixture: `scripts/no_such_rail.py`, a path no act intends to create, so the
+control tests the EXEMPTION instead of one particular row — which is what its own sentence always claimed it did. And
+what survived without an edit is the more interesting half. `tests/test_governance_faces_spec.py` had already learned
+this: it filters the owed set to paths that do not currently exist before sampling one. The spec was right and the
+rail's controls were not, and the asymmetry is the finding, because the spec is not on the fast tier and the controls
+are.
+
+The second fault is duller and worse. The new ledger's declaration was inserted immediately after the line
+`governance/delegate_journal.jsonl:`, which put four keys INSIDE that mapping and left the neighbour with an empty
+value. `yaml_guard` named it exactly — a key declared twice, PyYAML keeping the last and silently dropping the first —
+but the consequence is not a duplicate: `governance/lane_a_wave_journal.jsonl` was declared with
+`writer_of_record: scripts/delegate_journal.py`, a false statement of ownership, while `governance/delegate_journal.jsonl`
+declared nothing at all. A document that parses and lies is the exact class that guard exists for, and it fired on its
+first opportunity.
+
+One rule, two faces. A known-answer control may not take as its fixture a path that a planned act will create, or its
+truth is rented from the shape of the tree today. And an insertion into a YAML list-of-mappings anchors on a sibling KEY
+line, never on the parent line, because the mapping boundary is the key and not the indentation a reader sees. Both are
+the same shape a layer apart — the measuring apparatus and the measured world moving at once — and both were visible to
+instruments that already existed. That is why this cost one commit instead of a week of false confidence, and why the
+right response was to fix two fixtures and one anchor rather than to build a third rail that would duplicate the two
+that already worked.

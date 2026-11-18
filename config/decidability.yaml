@@ -109,7 +109,12 @@ ceiling:
   #: leaves the owed axis by itself (D-3547) - 69 -> 68 total and 22 -> 21 MUST, with no register edit. The
   #: ceiling follows the debt down because this number may only fall: leaving 69 above a measured 68 would be
   #: one unit of slack for a future declaration to quietly occupy.
-  outstanding_max: 68
+  #: SHRUNK 68 -> 67 (2026-11-18, the same act): T-390's gate named
+  #: `scripts/check_source_quality_consumption.py`, that file now EXISTS, and the rail read the row as decidable
+  #: with NO register edit - which is D-3547 working as designed, and the reason a debt is paid by building the
+  #: instrument rather than by raising a ceiling. The ceiling follows the debt down in the same act, because a
+  #: ceiling above the last measurement is one unit of slack a later declaration could quietly occupy.
+  outstanding_max: 67
   #: THE SAME SUM ON THE LOAD-BEARING SUBSET: 22 undecidable + 1 owed = 23. It needs its own because the pair above
   #: would still permit a MUST declaration to pay the load-bearing axis to zero: declaring all 22 MUST rows leaves the
   #: TOTAL outstanding at 70, but takes `must_undecidable_max` 22 -> 0. Two axes, two sums, and neither can be moved by
@@ -125,7 +130,10 @@ ceiling:
   #: consequential rather than alphabetical: T-418's absent-id routes decide whether the S4 checkpoint can be told
   #: from a 20 per cent coverage loss, which is the difference between a corpus that can be served and one that
   #: cannot be trusted. Nothing was raised and nothing was muted; the shrink follows a MEASUREMENT, as it must.
-  must_outstanding_max: 21
+  #: SHRUNK 21 -> 20 (2026-11-18, the same act): T-390 is a MUST row, so building its instrument paid one unit of
+  #: the LOAD-BEARING debt too. Nothing was declared, muted or re-labelled - the row left the owed axis because the
+  #: instrument it named became real. The named queue above loses T-390 and keeps T-398, T-418 and T-394.
+  must_outstanding_max: 20
 
 #: THE LICENCE MAP (T-445, BUG-1582, 2026-11-18). EMPTY IS THE CORRECT STATE AND AN EMPTY MAP DENIES EVERY RAISE.
 #: A raise costs a DECISION, and the decision must be minted in the SAME COMMIT that raises the ceiling: the rail

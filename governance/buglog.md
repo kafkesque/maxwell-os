@@ -8,9 +8,9 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1655 decisions (census stamp cbdbafed8ec6c801, 2026-11-18) · 1435 bugs (368 open / 1065 closed / 2 held; highest OPEN = BUG-1587) · 122 open tasks (MUST 38 / SHOULD 80 / WORTH 4; OWNER-moved 1, pipeline-moved 121; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1656 decisions (census stamp 15ba038c88145661, 2026-11-18) · 1435 bugs (368 open / 1065 closed / 2 held; highest OPEN = BUG-1587) · 122 open tasks (MUST 38 / SHOULD 80 / WORTH 4; OWNER-moved 1, pipeline-moved 121; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1655 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 916 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1655, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1656 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 917 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1656, D-2987/BUG-765)
 >
 > Open BUGS by severity (population = the census's 368 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 102 · 🟨 MED 199 · 🟩 LOW 52 · UNLABELLED 0 (BUG-757) of 368 open.
 >
@@ -50671,6 +50671,27 @@ EXISTING artifact genuinely has an owner-shaped home but no capability claims it
 `scripts/agent_context_probe.py` (T-193). (3) ONLY THEN the ceiling follows the reading down, and a BIRTH door at the
 register inflow (the D-3521 predicate set) stops the population growing again — a door that, today, would refuse
 exactly the rows D-3544 REQUIRES, which is why (1) must land first.
+
+
+**STEP 1 OF THE REVISED REMEDY LANDED 2026-11-18 (D-3560), AND THE BUG STAYS OPEN.** The graph now has a fifth
+outcome, `owed_instrument`: a task whose `no_command_reason` is `instrument_missing` and whose gate names a command
+the tree does not hold is NOT route debt. It is judged AFTER `unowned_artifact` on purpose, so an item citing an
+artifact that exists and that nobody owns stays debt — 14 live rows do — and it expires by itself in both directions
+(the day the instrument exists, an owned one routes the row and an unowned one makes it real debt again).
+
+MEASURED after the act: **tasks 33 -> 26, bugs 73 (unmoved by construction — a bug has no gate to owe anything
+through), NEITHER CEILING MOVED.** The rail is still RED on both classses and must be: what remains is genuinely the
+graph's — **156 distinct artifacts that EXIST and that no capability owns, cited by 197 un-overridden items**, ranked
+and printed by `--check` on every run now rather than reconstructed by hand. The containment that makes the exemption
+safe was measured, not asserted: the 15 exempted rows are a strict SUBSET of the 70 rows `check_task_decidability`
+declares owed, the route-only set is EMPTY, and that ceiling sits at zero slack — so the exemption cannot be bought
+without breaching a rail that charges it.
+
+WHAT IS LEFT IS STILL STEP 2, unchanged: declare the owner for those 156 artifacts where the owner is unambiguous
+(`config/eval_integrity.yaml` is cited by 7 un-overridden items, `config/pipeline_config.yaml` by 6,
+`scripts/check_task_decidability.py` by 4, `scripts/audit_s4_final.py` by 4), disposition the rest per item, and only
+then let `--rebaseline` follow the reading down. Step 3 — the birth door at the register inflow — can now be
+considered without it refusing the rows D-3544 requires, because such rows no longer count as debt.
 ## BUG-1588 (HIGH, FIXED 2026-11-17 by D-3553's act) — BUG-1540 WAS CLOSED BY CHMOD-ING 932 FILES AND THE WRITER WAS NEVER TOUCHED, SO THE NEXT RUN OF ANY WRITER RE-CREATED THE DEFECT — A REPAIR APPLIED TO THE ARTIFACTS AND NOT TO THE INSTRUMENT IS A REPAIR WITH A SCHEDULED RELAPSE
 
 **Found by my own act, which is the only honest way to report it.** Regenerating `archive/index.yaml` (the stale-face fix

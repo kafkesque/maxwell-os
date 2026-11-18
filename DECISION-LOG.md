@@ -13,9 +13,9 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1655 decisions (census stamp cbdbafed8ec6c801, 2026-11-18) · 1435 bugs (368 open / 1065 closed / 2 held; highest OPEN = BUG-1587) · 122 open tasks (MUST 38 / SHOULD 80 / WORTH 4; OWNER-moved 1, pipeline-moved 121; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1656 decisions (census stamp 15ba038c88145661, 2026-11-18) · 1435 bugs (368 open / 1065 closed / 2 held; highest OPEN = BUG-1587) · 122 open tasks (MUST 38 / SHOULD 80 / WORTH 4; OWNER-moved 1, pipeline-moved 121; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1655 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 916 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1655, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1656 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 917 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1656, D-2987/BUG-765)
 >
 > Open BUGS by severity (population = the census's 368 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 102 · 🟨 MED 199 · 🟩 LOW 52 · UNLABELLED 0 (BUG-757) of 368 open.
 >
@@ -16378,3 +16378,26 @@ protection.
 Two faults of prose survive and no writer can repair them: T-367's `why` describes the deleted write, and T-445's
 closure still says this half was owed. Both routes refuse an amendment of a clean cell, so the correction lives in
 BUG-1593, in BUG-1508's own close and here, where a reader searching this subject will meet it.
+D3560 (2026-11-18) — one fact, one ceiling.
+
+BUG-1587 reported routing debt at 33 tasks and 74 bugs and inferred that coverage had left items that were routed
+when the ceiling was set. Re-measured, the inference was wrong and the outcome was right: the rail is byte-identical
+to the commit that set the ceiling, no capability lost an owned token, and a worktree at that commit still reads
+14/57. The whole delta is rows created after the ceiling date.
+
+The cause is not an oversight but a conflict between three rules that no single row can satisfy. The decidability
+birth gate requires an `instrument_missing` row to name its instrument as a command, which means citing a path that
+does not exist; the route graph routes an item only by an artifact that exists and is owned; and no capability may
+claim to own a path that does not exist. So a row written exactly as the tree demands was born as permanent route
+debt, charged a second time for a fact the decidability ceiling already counts — and that ceiling's population
+expires by itself the day the file appears, while this one could not expire at all.
+
+The repair is a fifth outcome, `owed_instrument`, judged last and narrowest: it needs the declared reason, a gate
+that names a command, and a first target the tree does not hold. It is the decidability rail's own judgement re-asked
+through the same primitives, and it is measured to be a strict subset of the rows that rail already charges — so the
+exemption cannot be bought without breaching a ceiling that sits at zero slack. It expires by itself in both
+directions: the day the instrument exists, an owned one routes the row and an unowned one makes it real debt again.
+
+Tasks fell 33 to 26 and the bugs did not move, because a bug has no gate to owe anything through. Neither ceiling
+moved: the debt is still over both, and what remains is genuinely the graph's — 156 artifacts that exist and that
+nobody owns. That is the next act, and its work-list is now printed on every run rather than inferred.

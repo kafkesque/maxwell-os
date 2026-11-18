@@ -769,8 +769,11 @@ lanes:
     why: 'parks a model; the BYTES need pipeline/safe_delete.py (R-D410), so the lane never deletes'
 
   # ─── THE ITEM CENSUS (does open WORK route to a declared capability?) ───
-  #: A disposition is what an item gets when it does NOT route. It is keyed by MOVER for tasks (the register's own
-  #: vocabulary) and by class for bugs, and every reason must be DECLARED below: an item is never silently unrouted.
+  #: A disposition is what an item gets when it does NOT route AND has no owed instrument it already names. It is
+  #: keyed by MOVER for tasks (the register's own vocabulary) and by class for bugs, and every reason must be
+  #: DECLARED below: an item is never silently unrouted. A THIRD state exists since D-3560 and is neither a route nor
+  #: a disposition: `owed_instrument`, a row whose gate names the instrument it owes - counted once, by the
+  #: decidability rail, never by this one.
 dispositions:
   tasks:
     pipeline: route_graph_incomplete
@@ -781,9 +784,14 @@ dispositions:
 reasons:
   route_graph_incomplete: >-
     the item names no artifact owned by a declared capability. MEASURED, not assumed: the reader reports which of
-    the item's artifacts exist but are owned by NO declared capability (artifact_has_no_route) separately from the
+    the item's artifacts exist but are owned by NO declared capability (unowned_artifact) separately from the
     items whose text names no repo artifact at all (no_artifact_named), because only the first kind is a missing
-    ROUTE while the second is prose that cannot be routed by a join.
+    ROUTE while the second is prose that cannot be routed by a join. (This sentence used to name
+    `artifact_has_no_route`, a category `outcome()` no longer emits - D-3560 corrects the word and the count below.)
+    A THIRD kind is not debt at all since D-3560: `owed_instrument`, a row whose ONLY missing thing is the
+    instrument its own gate names and `no_command_reason: instrument_missing` declares. It is counted and charged
+    ONCE, by config/decidability.yaml#ceiling.outstanding_max, whose population expires by itself the day the named
+    file exists (D-3547) - and charging one fact to two ceilings is how a tree learns to ignore both.
   owner_gate: >-
     an owner-moved item is an OWNER'S word to give (D-2941: a gate carries INTENT or POLICY), so it is not routable
     to a capability until the word exists - routing it would be an agent minting the intent.
@@ -1312,7 +1320,8 @@ unrouted:
   #: an INERT declaration ("routed AND declared unrouted"), which is the rail catching a disposition that outlived the
   #: reason it excused. The finding stands; only the label was wrong.
 #: when the measured debt EXCEEDS the declared number, so inherited debt cannot grow unnoticed, and it reports a
-#: SHRINK as good news. Clearing an item is a route declaration or an item edit - never a raised ceiling.
+#: SHRINK as good news. Clearing an item is a route declaration, an item edit, or (since D-3560) a row turning out to
+#: be an `owed_instrument` that was being counted twice - never a raised ceiling.
 routing_debt:
   #: T-130 option (B), 2026-10-16: both ceilings LOWERED to the measured reading. The new capability
   #: `ingest_identity_door` routed 2 tasks (T-172, T-173) and 3 bugs that resolved to NOTHING before - the debt
@@ -1326,6 +1335,13 @@ routing_debt:
   #: (D-2644/D-3023), and that is deliberate: from here EVERY new finding must be BORN routed or explicitly
   #: dispositioned, because one unrouted item is over a ceiling set at today's reading. That is the whole
   #: closure mechanism - the register stops being a pool of observations with no owner (D-3212).
+  #: RE-MEASURED 2026-11-18 (D-3560): tasks 33 -> 26, bugs 74 -> 73, and NEITHER CEILING MOVED. The reading fell
+  #: because a row whose only missing thing is the instrument IT OWES stopped being counted twice (`owed_instrument`,
+  #: see `reasons.route_graph_incomplete`), NOT because a route was declared - so the debt is still OVER both
+  #: ceilings and this rail stays RED. What is left is genuinely the graph's: 156 distinct artifacts that EXIST and
+  #: that no capability owns, cited by 197 un-overridden items (BUG-1587 step 2, ranked by the probe recorded in
+  #: that bug). The ceiling may fall only when those declarations land, and `--rebaseline` is the only route that
+  #: moves it. THIS ACT DOES NOT LICENSE A RAISE: not one line above is an argument for a bigger number.
   measured: '2026-11-10'
   unrouted_open_tasks: 14
   #: RE-MEASURED 222 -> 225 on 2026-10-17 by D-3080, and the raise is DISCLOSED rather than smuggled: two bugs

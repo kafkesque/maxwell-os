@@ -42379,3 +42379,61 @@ decisions:
   does_not_supersede:
   - D-3541
   - D-3556
+- id: D-3560
+  date: '2026-11-18'
+  state: ACTIVE
+  category: A ROW CANNOT SATISFY THREE LIVE RULES AT ONCE - THE DECIDABILITY BIRTH GATE FORCES A CITATION THAT EXISTS NOWHERE, THE ROUTE GRAPH ROUTES ONLY BY AN EXISTING OWNED ARTIFACT, AND NO CAPABILITY
+    MAY OWN AN ABSENT PATH - SO EVERY CORRECTLY-WRITTEN MUST ROW WAS BORN AS PERMANENT ROUTE DEBT
+  title: Give the route graph a fifth outcome - `owed_instrument` - for the row whose only missing thing is the instrument it declares it owes, so one fact is charged once and the population stops ratcheting.
+    Fixes the cause BUG-1587 measured.
+  decision: 'THE MEASUREMENT THAT FOUND IT. BUG-1587 reported routing debt at 33 tasks / 74 bugs against a shrink-only ceiling of 14 / 57, and inferred that coverage had LEFT items that were routed when
+    the ceiling was set. Re-measured 2026-11-18, that inference was wrong and the outcome was right: `scripts/resolve_route.py` is byte-identical to the commit that measured 14/57, NO capability lost an
+    owned token (two were added, two gained), and a detached worktree at that commit still reads 14/57. The delta is 24 newly-unrouted tasks, every one of them CREATED after the ceiling date, plus three
+    old ones that were closed. Not one previously-routed item lost its route. THE CAUSE IS A CONFLICT BETWEEN THREE RULES, AND IT IS STRUCTURAL. (A) D-3544/BUG-1577: a row with `no_command_reason: instrument_missing`
+    MUST name its instrument as a command, i.e. cite a path that does not exist yet. (B) the route graph: an item routes only by citing an artifact that EXISTS and that a capability OWNS. (C) D-405/BUG-488:
+    a capability may NOT claim `owns:` a path that does not exist, so the owed instrument cannot be pre-declared into the graph either. A is mandatory; B and C make A''s output unroutable for ever. MEASURED:
+    every one of the 21 new unrouted task rows cites as its absent fact exactly the instrument it owes. So the tree was charging ONE fact to TWO ceilings: `config/decidability.yaml#ceiling.outstanding_max`
+    already counts those rows, in a population that "EXPIRES BY ITSELF the day a named file exists" (D-3547), and `routing_debt` charged them again with no expiry at all. That is the future tax the arrangement
+    created: the repo''s own discipline made every correctly-written MUST row a permanent debt unit, and the only ways out were to weaken the discipline or to hand-disposition 100+ rows. THE REPAIR IS A
+    FIFTH OUTCOME, JUDGED LAST AND NARROWEST. `owed_instrument`: the item is a task, its `no_command_reason` is `instrument_missing`, its gate names a command, and the command that gate names FIRST does
+    not exist (or, for a `just` target, is not a recipe the ladder carries). It is NOT debt. Three deliberate narrowings, each of which a control turns false in isolation: (1) JUDGED AFTER `unowned_artifact`,
+    so an item citing an artifact that EXISTS and that nobody owns is still debt - 14 live rows stay in the population exactly because of this ordering, and calling them "owed" would have hidden 14 genuine
+    graph gaps behind the new exemption; (2) the reason must be `instrument_missing`, so `word_owed` and `third_party_owed` buy nothing - they have no instrument to name, and the same absent gate under
+    those reasons stays debt; (3) a reason with NO command named gets no exemption, because that row is `fault.reason_without_subject` in the decidability rail - an excuse with nothing named is the one
+    thing the vocabulary exists to refuse. IT IS THE OTHER RAIL''S JUDGEMENT, RE-ASKED RATHER THAN RE-STATED. The predicate imports `INSTRUMENT_MISSING`, `command_targets` and `first_target` from `lib.decidability`,
+    so "which rows owe an instrument" has ONE answer in this tree. MEASURED containment, the abuse control the design was audited against: the set of rows this rail exempts (15) is a strict SUBSET of the
+    rows the decidability rail declares owed (70), and the route-only set is EMPTY. It cannot be equality, and should not be: the route graph judges an existing-unowned artifact first and therefore exempts
+    55 fewer rows than decidability declares. What must never happen is an exemption with no charge behind it, and that is what was measured. Nor can the exemption be bought: the decidability population
+    sits exactly at its ceiling (70/70, zero slack, D-3551), so a fabricated `instrument_missing` row breaches THAT ceiling immediately - the price of the exemption is a red somebody else''s rail will charge.
+    IT EXPIRES BY ITSELF, WHICH IS THE WHOLE POINT. The day the named script exists - or the ladder carries the named recipe - the exemption is gone: the row falls back to the ordinary judgement, and if
+    the artifact exists and nobody owns it the row becomes `unowned_artifact`, REAL debt. Both directions are controlled, including the one that costs, because the direction that flatters is the one a mute
+    would hide. ONE PREDICATE, TWO READERS. `is_debt(item, category, overridden)` is now the single definition of debt, read by the COUNT and by the (vi) fault''s own LIST. BUG-1151 was exactly the drift
+    of those two populations computed in two places - the count subtracted what the sentence still named - and a category this act ADDS would have been the next chance to reintroduce it. `route_lines`''
+    census seed now reads the declared category tuples rather than re-spelling them, for the same reason. WHAT MOVED AND WHAT DELIBERATELY DID NOT. Tasks 33 -> 26 (15 rows owed, 7 of them previously counted
+    as debt); bugs 73, untouched by construction, because a bug carries no gate and no `no_command_reason`, so it can never be owed. NEITHER CEILING MOVED: 26 > 14 and 73 > 57, so the rail stays RED - and
+    that is the honest reading, because what is left is genuinely the graph''s: 156 distinct artifacts that EXIST and that no capability owns, cited by 197 un-overridden items. The ceiling may fall only
+    when those declarations land, and `--rebaseline` is the only route that moves it. The registry''s own prose is corrected where this act made it false (the reason vocabulary named a category `outcome()`
+    no longer emits; "a disposition is what an item gets when it does NOT route"; "every new finding must be BORN routed or explicitly dispositioned"; "clearing an item is a route declaration or an item
+    edit"). THE RULE WAS SEEN TO FAIL, because a rule nobody has seen fail is a comment (BUG-492): the new entry in `config/rail_mutations.yaml` disables the exemption and the control that says "OWED -
+    the decidability ceiling already charges it and this one must not" goes RED, while its four siblings stay green - so it is ONE rule being seen, not a cascade. Controls 35 -> 40. The rail''s own ruff
+    class is unchanged at 20 findings (12 UP037, 3 E741, 2 I001, B905, UP034, UP035): this act adds no new class and fixes none, because auto-fixing an import block that must stay BELOW the `sys.path` bootstrap
+    would break the bootstrap itself.'
+  files:
+  - scripts/resolve_route.py
+  - config/capability_registry.yaml
+  - config/rail_mutations.yaml
+  related:
+  - T-156
+  - BUG-1587
+  - BUG-1151
+  - BUG-492
+  - D-3544
+  - D-3547
+  - D-3551
+  - D-405
+  - D-3023
+  - D-3212
+  bugs:
+  - BUG-1587
+  does_not_supersede:
+  - D-3553

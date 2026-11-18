@@ -73,11 +73,31 @@ PRODUCES = ("reading", "receipt", "state")
 # ARTIFACT is IMPORTED, not restated (D-3212 / D-2642): the census (scripts/bug_status.py) must publish exactly
 # the tokens this rail recognises, so the pattern has ONE home - scripts/lib/artifact_tokens.py.
 from lib.artifact_tokens import ARTIFACT  # noqa: E402  (after the path constants, matching this file's idiom)
+#: D-3560: the OWED-INSTRUMENT category asks the question the DECIDABILITY rail already owns, with its own
+#: primitives rather than a second spelling of them (C12). `instrument_missing` is the declared reason whose subject
+#: is a COMMAND the tree does not hold; `first_target` is the ONE ruling on WHICH named command pays a row (BUG-1581);
+#: `command_targets` is the ONE parser of a gate. A copy of any of the three here would be the drift this repository
+#: files as a bug, so they are imported.
+from lib.decidability import (  # noqa: E402
+    INSTRUMENT_MISSING,
+    command_targets,
+    first_target,
+)
+
 JUST = re.compile(r"\bjust\s+([A-Za-z0-9][A-Za-z0-9_-]*)")   # a recipe name may carry _ and - (justfile)
 TIER = re.compile(r"\bT[0-2]\b")
 RECIPE = re.compile(r"^([A-Za-z0-9_-]+)(?:\s+[^:\n]+)?:\s*(?:#.*)?$")
 PATHISH = re.compile(r"^[\w.-]+(?:/[\w .&()-]+)+$")
 DEBT_CLASSES = ("tasks", "bugs")            # the ceiling key is `unrouted_open_<cls>`; the item class is singular
+#: D-3560: WHICH unresolved categories are DEBT - ONE tuple, read by the COUNT and by the FAULT'S LIST. BUG-1151 was
+#: exactly the drift of two populations computed in two places (the count subtracted what the sentence still named),
+#: so the predicate is a value here and both readers read it.
+DEBT_CATEGORIES = ("unowned_artifact", "absent_path", "no_artifact_named")
+#: The categories that are NOT debt, each for a stated reason: `routed` has an owner; `owed_instrument` is a row whose
+#: only missing thing is the instrument IT DECLARES IT OWES, already counted - and charged - by
+#: `config/decidability.yaml#ceiling.outstanding_max`, whose population "expires by itself the day a named file
+#: exists" (D-3547/D-3560). Charging one fact to two ceilings is how a tree learns to ignore both.
+NON_DEBT_CATEGORIES = ("routed", "owed_instrument")
 HISTORY_KEY = "ceiling_changed"             # append-only: the anchor the declared number must END at (BUG-1097)
 ISO_DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 
@@ -176,11 +196,20 @@ def read_pointer(ref: str, exists: Callable[[str], bool]) -> list[str]:
 
 @dataclasses.dataclass(frozen=True)
 class Item:
-    """One OPEN item of work: a task (it has a mover) or a bug (it does not)."""
+    """One OPEN item of work: a task (it has a mover) or a bug (it does not).
+
+    D-3560 added the last two fields. `gate` and `reason` (the row's `no_command_reason`) are the DECLARATION the row
+    makes about the instrument it owes, and the route graph could not read it: a task born under D-3544 - which
+    REQUIRES its gate to name a command that does not exist yet - therefore read as an item with no route, forever,
+    which is BUG-1587's whole population. Defaulted, so a fixture written before this field existed is still a valid
+    item (the same reason `World` injects every fact: a control must not need a register to be a control).
+    """
     id: str
     cls: str
     mover: str
     text: str
+    gate: str = ""
+    reason: str = ""
 
 
 @dataclasses.dataclass(frozen=True)
@@ -229,7 +258,8 @@ def load_items() -> list[Item]:
         if str(t.get("state")) != "open":
             continue
         text = " ".join(str(t.get(f) or "") for f in TASK_TEXT_FIELDS)
-        items.append(Item(id=str(t["id"]), cls="task", mover=str(t.get("mover") or ""), text=text))
+        items.append(Item(id=str(t["id"]), cls="task", mover=str(t.get("mover") or ""), text=text,
+                          gate=str(t.get("gate") or ""), reason=str(t.get("no_command_reason") or "")))
     bugs = json.loads(BUGS.read_text(encoding="utf-8"))
     for b in bugs.get("open") or []:
         # D-3212 (2026-10-28): A TASK IS READ FROM SIX EVIDENCE FIELDS AND A BUG WAS READ FROM TWO OF ITS OWN
@@ -389,9 +419,52 @@ def owning(caps: list[dict], token: str) -> list[str]:
     return sorted(hits)
 
 
+def owed_instrument(item: Item, w: World) -> bool:
+    """Is this row's ONLY missing thing the instrument it DECLARES it owes (D-3560)?
+
+    THE CONFLICT THIS EXISTS TO RESOLVE, because it is not an oversight and it will not go away. Three live rules
+    cannot all be satisfied by one row:
+      * D-3544/BUG-1577 — a row with `no_command_reason: instrument_missing` MUST NAME its instrument as a command,
+        which means the path it names does not exist yet;
+      * the route graph — an item routes only by citing an artifact that EXISTS and that a capability OWNS;
+      * D-405/BUG-488 — a capability may NOT declare `owns:` a path that does not exist, so the owed instrument
+        cannot be pre-declared into the graph either.
+    So a row written EXACTLY as the tree demands reads as an item with no route, for ever. MEASURED 2026-11-18: every
+    one of the 21 task rows that entered the unrouted population since the ceiling date cites as its absent fact
+    precisely the instrument it owes. The graph was charging one fact twice: the row is already counted, and
+    charged, by `config/decidability.yaml#ceiling.outstanding_max`, a population that "EXPIRES BY ITSELF the day a
+    named file exists" (D-3547). This function is that expiry, read from the route side.
+
+    THE JUDGEMENT IS THE DECIDABILITY RAIL'S OWN, RE-ASKED RATHER THAN RE-STATED. The same three primitives
+    (`command_targets`, `first_target`, `INSTRUMENT_MISSING`) answer "would `check_task_decidability` call this row
+    `declared.instrument_missing`?", so the two rails cannot disagree about WHICH rows owe an instrument - a
+    disagreement there would be one fact with two spellings, which is the drift this file's own header refuses.
+
+    IT EXPIRES BY ITSELF, and both directions are controlled. The day the named script exists (a script target) or the
+    ladder carries the named recipe (a `just` target) this returns False, the item falls back to the ordinary
+    judgement, and if the artifact exists but nobody owns it the row becomes `unowned_artifact` - REAL debt. A reason
+    with NO subject is `fault.reason_without_subject` in the decidability rail, never an owed instrument, so it gets
+    no exemption here: an excuse with nothing named is the one thing that vocabulary exists to refuse.
+    """
+    if item.cls != "task" or item.reason != INSTRUMENT_MISSING:
+        return False
+    scripts, justs = command_targets(item.gate)
+    if not (scripts or justs):
+        return False
+    first = first_target(item.gate)
+    if first is None:
+        return False
+    kind, name = first
+    if kind == "script" and w.exists(name):
+        return False
+    if kind == "just" and name in w.recipes:
+        return False
+    return True
+
+
 def outcome(item: Item, caps: list[dict], w: World) -> tuple[str, list[str], dict]:
     """ONE open item -> (category, capabilities, FACTS). The categories are MEASURED, never guessed:
-    routed | unowned_artifact | absent_path | no_artifact_named.
+    routed | unowned_artifact | owed_instrument | absent_path | no_artifact_named.
 
     The two FACTS are returned ALONGSIDE the category, not instead of it (R5 review, run t156r5b): an item that
     names BOTH an existing artifact nobody owns and an ABSENT path is categorized by the more actionable fact, and
@@ -433,10 +506,28 @@ def outcome(item: Item, caps: list[dict], w: World) -> tuple[str, list[str], dic
     if hits:
         return "routed", hits, facts
     if facts["exists_unowned"]:
+        #: ORDER MATTERS AND THIS DIRECTION IS THE CONSERVATIVE ONE (D-3560). An item that cites an artifact which
+        #: EXISTS and that nobody owns has a MISSING ROUTE, whoever else it also cites - the declaration is cheap,
+        #: the artifact is right there, and calling it "owed" would hide 14 genuine graph gaps behind a new
+        #: exemption. The owed category is therefore judged only for items with nothing existing-and-unowned to
+        #: route to, which is the narrowest reading that still ends the double charge.
         return "unowned_artifact", [], facts
+    if owed_instrument(item, w):
+        return "owed_instrument", [], facts
     if facts["absent"]:
         return "absent_path", [], facts
     return "no_artifact_named", [], facts
+
+
+def is_debt(item: Item, category: str, overridden: set[str]) -> bool:
+    """Is THIS judged item a unit of routing debt? ONE home, read by the count and by the fault's own list (D-3560).
+
+    BUG-1151 measured what happens when the two are computed separately: the count subtracted the per-item
+    overrides and the sentence naming the items did not, so the one message whose job is to say WHAT to fix named 88
+    items that were not debt. The predicate is a function so that cannot recur - and so the next category added
+    (this act adds one) cannot be exempted from the count and left in the list, or the reverse.
+    """
+    return category in DEBT_CATEGORIES and str(item.id) not in overridden
 
 
 def item_faults(w: World) -> tuple[list[str], list[tuple[Item, str, list[str]]], dict]:
@@ -491,8 +582,10 @@ def item_faults(w: World) -> tuple[list[str], list[tuple[Item, str, list[str]]],
     # override is subtracted: subtracting `dispositions.bugs.default` (which covers every bug) would zero the debt
     # and make it meaningless.
     overridden = {str(k) for k in (w.cfg.get("unrouted") or {})}
-    debt = {"tasks": sum(1 for i, c, _ in rows if i.cls == "task" and c != "routed" and str(i.id) not in overridden),
-            "bugs": sum(1 for i, c, _ in rows if i.cls == "bug" and c != "routed" and str(i.id) not in overridden)}
+    #: D-3560: the population is `DEBT_CATEGORIES`, as a VALUE, and the fault at (vi) reads the same one. BUG-1151
+    #: was the count and the list computed in two places; that cannot recur while both read `is_debt`.
+    debt = {"tasks": sum(1 for i, c, _ in rows if i.cls == "task" and is_debt(i, c, overridden)),
+            "bugs": sum(1 for i, c, _ in rows if i.cls == "bug" and is_debt(i, c, overridden))}
     return faults, rows, debt
 
 
@@ -501,13 +594,18 @@ def facts_census(w: World, caps: list[dict]) -> dict:
     named path that does not exist is a STALE CITATION (BUG-488). Kept SEPARATE from the category counts on
     purpose: a category picks the more actionable fact, and a report that silently dropped the other one would be
     the very defect this registry exists to refuse (R5 review, run t156r5b)."""
-    out = {"exists_unowned": [], "absent": [], "bare": []}
+    out = {"exists_unowned": [], "absent": [], "bare": [], "owed": []}
     for item in w.items:
-        _, hits, facts = outcome(item, caps, w)
+        category, hits, facts = outcome(item, caps, w)
         if hits:
             continue
+        if category == "owed_instrument":
+            #: D-3560: the population the debt NO LONGER counts, printed anyway (D-3509 - a number that shrank must
+            #: say what left it, or a reader cannot tell a repair from a mute).
+            out["owed"].append(item.id)
+            continue
         for key in out:
-            if facts[key]:
+            if key != "owed" and facts[key]:
                 out[key].append(item.id)
     return {k: sorted(v) for k, v in out.items()}
 
@@ -901,7 +999,7 @@ def check(w: World) -> tuple[list[str], dict]:
             # fault whose whole purpose is to name the items named none of them. `debt` above already compares with
             # the singular, which is why the count and the ceiling were right while the LIST was empty.
             grown = [i.id for i, c, _ in rows
-                     if i.cls == cls[:-1] and c != "routed" and str(i.id) not in overridden]
+                     if i.cls == cls[:-1] and is_debt(i, c, overridden)]
             faults.append(f"(vi) ROUTING DEBT GREW: {debt[cls]} open {cls} resolve to no declared capability AND "
                           f"carry no per-item disposition, against a declared ceiling of {ceiling} (SHRINK-ONLY, "
                           f"the D-3023 shape). Declare the route, or disposition the item - never raise the "
@@ -940,7 +1038,10 @@ def route_lines(census: dict, w: World) -> list[str]:
         lines.append(f"  lane {str(lane.get('recipe')):16s} {str(lane.get('produces')):8s} {str(lane.get('cmd'))}")
     for cls in ("task", "bug"):
         rows = [(i, c) for i, c, _ in census["rows"] if i.cls == cls]
-        by = {k: 0 for k in ("routed", "unowned_artifact", "absent_path", "no_artifact_named")}
+        #: D-3560: the seed is ONE vocabulary, read from the declared tuples rather than re-spelled, so a category
+        #: added to the judgement cannot be missing from its own census line (it would then read as zero of
+        #: something nobody can see).
+        by = {k: 0 for k in NON_DEBT_CATEGORIES + DEBT_CATEGORIES}
         for _, cat in rows:
             by[cat] = by.get(cat, 0) + 1
         lines.append(f"item census ({cls}s): {len(rows)} open | " +
@@ -958,6 +1059,13 @@ def route_lines(census: dict, w: World) -> list[str]:
                  f"bugs {census['debt']['bugs']}/{census['ceiling']['bugs']} (measured/ceiling, SHRINK-ONLY; a bug "
                  f"is read by id + title + the artifacts its OWN evidence names, D-3212 - before that correction "
                  f"the reader saw only id + title and 69 open bugs read as unrouted debt)")
+    #: D-3560: the population that LEFT the debt, named with its expiry. A ceiling that fell without this line would
+    #: be indistinguishable from a mute, and the next reader would have to re-derive why the number moved.
+    owed = census["facts"]["owed"]
+    lines.append(f"owed instruments (NOT debt): {len(owed)} item(s) whose only missing thing is the instrument their "
+                 f"own gate names and `no_command_reason: {INSTRUMENT_MISSING}` declares - counted and charged once, "
+                 f"by config/decidability.yaml#ceiling.outstanding_max, and this entry EXPIRES BY ITSELF the day the "
+                 f"named file exists (D-3547/D-3560)" + (f": {', '.join(owed)}" if owed else ""))
     lines.append(f"ceiling anchor: measured {census.get('ceiling_measured')}, {census.get('ceiling_acts')} "
                  f"recorded act(s) in routing_debt.{HISTORY_KEY} - the declared number must be the number the "
                  f"record ENDS at, and a raise must cite a decision that exists (BUG-1097: the ceiling used to "
@@ -1366,6 +1474,55 @@ def selftest() -> int:
     cat, facts = classify("cites config.json", lambda t: {"config.json": ["a/x.json", "b/x.json"]}.get(t, []))
     cat_control("bare_basename_ambiguous_is_named", cat, facts, "no_artifact_named", ["config.json"],
                 "a bare basename resolving to MANY files is NAMED in the `bare` fact, never guessed (D-3034)")
+
+    # --- D-3560: a row whose only missing thing is the instrument IT OWES is not route debt ---
+    #: Every control below drives the SAME row and turns ONE declared fact false, because the exemption is a
+    #: NARROW reading and a rule never seen failing is a comment (BUG-492). The four facts are: the reason, the
+    #: named target's existence, who owns it, and whether the gate names anything at all.
+    def owed_control(name: str, *, gate: str, reason: str, exists: set[str] | None = None,
+                     owned: tuple[str, ...] = (), want: str, want_debt: bool, why: str) -> None:
+        nonlocal ok, fail
+        w = synthetic()
+        w.cfg["capabilities"][0]["owns"] = list(owned)
+        w = dataclasses.replace(w, items=[Item("T-Y", "task", "pipeline", f"no artifact here {gate}", gate, reason)],
+                                exists=lambda p, _e=exists or set(): p in _e)
+        rows = [(i, *outcome(i, list(w.cfg["capabilities"] or []), w)[:2]) for i in w.items]
+        cat = rows[0][1]
+        _faults, _rows, debt = item_faults(w)
+        got_debt = bool(debt["tasks"])
+        if cat == want and got_debt == want_debt:
+            ok += 1
+            print(f"  ok   selftest/{name}: {why}")
+        else:
+            fail += 1
+            print(f"  FAIL selftest/{name}: {why} (got {cat!r} debt={got_debt}, want {want!r} debt={want_debt})")
+
+    owed_control("owed_instrument_is_not_debt",
+                 gate="python3 scripts/check_new_thing.py", reason=INSTRUMENT_MISSING,
+                 want="owed_instrument", want_debt=False,
+                 why="a row whose gate names a script the tree does not hold, with `instrument_missing` declared, "
+                     "is OWED - the decidability ceiling already charges it and this one must not")
+    owed_control("a_reason_with_no_subject_is_not_owed",
+                 gate="rebuild the thing by hand", reason=INSTRUMENT_MISSING,
+                 want="no_artifact_named", want_debt=True,
+                 why="`instrument_missing` with NO command named is a FAULT in the decidability rail "
+                     "(fault.reason_without_subject), so it buys no exemption here either")
+    owed_control("the_other_reasons_are_not_owed",
+                 gate="python3 scripts/check_new_thing.py", reason="word_owed",
+                 want="absent_path", want_debt=True,
+                 why="`word_owed` is a human signature, not an instrument: the same absent gate is real debt")
+    owed_control("an_owed_instrument_that_EXISTS_lapses",
+                 gate="python3 scripts/check_new_thing.py", reason=INSTRUMENT_MISSING,
+                 exists={"scripts/check_new_thing.py"}, owned=("scripts/",),
+                 want="routed", want_debt=False,
+                 why="the day the named instrument exists the exemption is GONE, and if a capability owns it the row "
+                     "routes instead - the expiry in the flattering direction")
+    owed_control("an_owed_instrument_that_exists_UNOWNED_is_debt",
+                 gate="python3 scripts/check_new_thing.py", reason=INSTRUMENT_MISSING,
+                 exists={"scripts/check_new_thing.py"},
+                 want="unowned_artifact", want_debt=True,
+                 why="the day the named instrument exists and nobody owns it, the row is REAL debt - the expiry in "
+                     "the direction that costs, which is the one a mute would have hidden")
 
     print(f"resolve-route controls: {ok}/{ok + fail} known-answer control(s) fire")
     return 1 if fail else 0

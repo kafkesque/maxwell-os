@@ -1622,6 +1622,26 @@ mutations:
       whose basename lives elsewhere stops being a FAULT and the control that says so goes RED. MEASURED by hand
       2026-11-09 (11/13 controls, marker exactly as declared) and then through the gate itself.
 
+  - id: the_owed_instrument_exemption_is_load_bearing
+    subject: scripts/resolve_route.py
+    op: replace
+    find: '    if owed_instrument(item, w):'
+    replace: '    if False:  # MUTATION (D-3560)'
+    runner: scripts/resolve_route.py
+    runner_args: [--selftest]
+    expect: red
+    mutated_rc: 1
+    marker: '  FAIL selftest/owed_instrument_is_not_debt'
+    why: >-
+      D-3560. This rail had NO mutation at all until now, which the standing rule treats as the defect itself: a
+      rule nobody has seen fail is a comment (BUG-492), and the new category is precisely a claim that a population
+      is NOT debt - the one shape a rail can get wrong in the flattering direction with no other symptom. The
+      mutation disables the exemption, so the row whose gate names the instrument it owes falls back to
+      `absent_path`, counts as debt again, and the control that says "OWED - the decidability ceiling already
+      charges it and this one must not" goes RED. Its four sibling controls stay green, which is what makes this
+      ONE rule the thing being seen: the reason, the target's existence, the ownership and the presence of a
+      subject are each turned false by a different control.
+
   - id: a_quoted_bugs_cell_is_a_character_walk
     subject: scripts/check_bug_lanes.py
     op: replace

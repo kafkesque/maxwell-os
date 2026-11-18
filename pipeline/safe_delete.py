@@ -160,6 +160,96 @@ def delete_rail_gate(path):
     return False, f"USAGE/CONFIG ERROR rc={proc.returncode} (the delete guard could not run, so nothing is deleted)"
 
 
+#: A path named by one of these is a LIVE READER - a declaration or a caller, not history. Deleting its
+#: subject leaves a claim about bytes that no longer exist (D-403), which is what `verify_handoffs` reads.
+_LIVE_DEPENDENT_GLOBS: tuple[str, ...] = ("config/*.yaml", "config/*.json", "scripts/*.py", "pipeline/*.py",
+                                          "justfile", "tools/*.py")
+
+
+def _relative_target(path: Path) -> str:
+    """The repo-relative path string a tracked reader would have written, or "" when it is outside the repo."""
+    try:
+        return str(Path(path).resolve().relative_to(ROOT.resolve()))
+    except (ValueError, OSError):
+        return ""
+
+
+def dependents_of(path, repo: Path | None = None) -> tuple[list[str], list[str], bool]:
+    """(live, historical, proven) tracked files naming `path`.
+
+    WHY THIS EXISTS (BUG-1606). An archive is a claim that NOTHING depends on a path, and it was made
+    twice on one day without asking. `safe_delete.py` proved the BYTES were reconstructible - it copies
+    to a vault and verifies the digest - and nothing proved the DEPENDENCIES were absent. So a
+    directory whose files were receipted by `config/handoffs.yaml` (D-403) and consumed by three smoke
+    tests was archived as if it were junk, and two declared handoff receipts began describing bytes
+    that no longer existed. A confident zero, one directory up (DC-09).
+
+    `proven` is the important return. When the dependency question CANNOT be answered - not a checkout,
+    git absent, a subprocess failure - this returns proven=False and the caller REFUSES. A check whose
+    inability to look reads as "no dependents" is the defect class this gate exists to remove (DC-01).
+
+    Args:
+        path: the file or directory about to be archived.
+        repo: repository root (injectable for the controls).
+
+    Returns:
+        (live, historical, proven): live readers that refuse, non-live references that only warn, and
+        whether the scan actually ran.
+    """
+    base = Path(repo) if repo else ROOT
+    rel = _relative_target(path) if repo is None else str(path).replace(str(base) + "/", "", 1)
+    if not rel:
+        return [], [], False   # outside the repo: the question is unanswerable, so it is NOT "no dependents"
+    probes = [rel]
+    parent = str(Path(rel).parent)
+    if Path(rel).suffix == "" and parent not in ("", "."):
+        probes.append(parent)   # a directory is named by its stage/run id, never only by its children
+    live: set[str] = set()
+    seen: set[str] = set()
+    for probe in probes:
+        try:
+            out = __import__("subprocess").run(
+                ["git", "-C", str(base), "grep", "-l", "-F", "--", probe],
+                capture_output=True, text=True, timeout=120, check=False,
+            )
+        except Exception:
+            return [], [], False
+        if out.returncode not in (0, 1):     # 1 = no match (a real answer); anything else = could not ask
+            return [], [], False
+        seen.update(line.strip() for line in out.stdout.splitlines() if line.strip())
+    seen.discard("")
+    for name in sorted(seen):
+        if any(Path(name).match(g) for g in _LIVE_DEPENDENT_GLOBS):
+            live.add(name)
+    historical = sorted(seen - live)
+    return sorted(live), historical, True
+
+
+def dependents_gate(path, acknowledged: str | None = None) -> tuple[bool, str]:
+    """Ask the dependency question BEFORE any copy or unlink. Returns (may_proceed, detail).
+
+    `acknowledged` is an owner sentence recording that the live readers were inspected and the archive
+    is still intended. It is a RECORD, not a bypass: the count is printed either way, and an
+    unanswerable scan refuses even with it, because a licence that also licenses not-looking is not a gate.
+    """
+    live, historical, proven = dependents_of(path)
+    if not proven:
+        return False, ("the dependency scan COULD NOT RUN (not a git checkout, git absent, or the query failed) - "
+                       "an archive whose dependents cannot be enumerated is not an archive, it is a guess (C16)")
+    where = ", ".join(live[:6]) + (" ..." if len(live) > 6 else "")
+    if live and not acknowledged:
+        return False, (f"{len(live)} LIVE reader(s) name this path: {where}\n"
+                       f"   These are declarations and callers, so archiving leaves a claim about bytes that no "
+                       f"longer exist (D-403 - `python3 scripts/verify_handoffs.py` is what reads it).\n"
+                       f"   Restore them from the vault, or record the judgement: "
+                       f'--dependents-ok "<why the live readers survive losing this>"')
+    if live:
+        return True, f"{len(live)} live reader(s) acknowledged: {where} | because: {acknowledged}"
+    if historical:
+        return True, f"no live reader; {len(historical)} historical reference(s) only (docs, registers)"
+    return True, "no tracked file names this path"
+
+
 def _tree_stats(path):
     """(file_count, total_bytes) for a file or a directory (recursive, stat only — no read)."""
     path = Path(path)
@@ -355,7 +445,7 @@ def _write_receipt(receipt, row):
 
 
 def backup_then_delete(path, reason, no_confirm=False, maxwell_confirmed=None, git_proof=None,
-                       held_at=None, receipt=None):
+                       held_at=None, receipt=None, dependents_ok=None):
     """Backup then delete the target path, or - when git PROVES it holds the bytes - delete with no copy.
 
     `git_proof` is a blob sha and `held_at` is a path to an IDENTICAL byte-set held elsewhere (the
@@ -378,6 +468,20 @@ def backup_then_delete(path, reason, no_confirm=False, maxwell_confirmed=None, g
         print(f"🔒 PROTECTED: {path} is inside a pipeline output tree.")
         print('   Use --maxwell-confirmed "<reason from DECISION-LOG>" to proceed.')
         sys.exit(1)
+
+    # BUG-1606 GATE: DOES ANYTHING STILL NAME THIS PATH? Asked FIRST, because it is the one question
+    # whose wrong answer costs nothing to discover late and everything to discover after: the bytes are
+    # always reconstructible from the vault, and the DEPENDENTS are not. An owner word cannot make this
+    # gate pass, because `--maxwell-confirmed` answers "am I allowed to" and this answers "is anything
+    # still reading it" - and the second question is not the owner's to answer (C16).
+    dependents_detail = ""
+    may_archive, dependents_detail = dependents_gate(path, acknowledged=dependents_ok)
+    if not may_archive:
+        print(f"⛔ REFUSING (dependency gate, BUG-1606): {path}")
+        print(f"   {dependents_detail}")
+        sys.exit(1)
+    if dependents_detail:
+        print(f"   dependents: {dependents_detail}")
 
     # BUG-1102 GATE (read-only): the four irreversibility axes, asked BEFORE any copy or delete.
     # Placed ahead of the backup so a REFUSED deletion never copies 15 GB of a served model first.
@@ -721,6 +825,29 @@ def selftest():
 
     if failures:
         return 1
+    # ── BUG-1606: the dependency gate, in both directions ─────────────────────────────────────────
+    # A gate that only ever refuses is as useless as one that never fires: the subject here is "does
+    # anything still NAME this path", so the controls must show a named path refused AND an unnamed one
+    # allowed, and must show that an UNANSWERABLE scan refuses rather than reading as "no dependents".
+    live_dir = "knowledge pipeline/stage4_merge/t11"       # receipted by config/handoffs.yaml
+    quiet_dir = "knowledge pipeline/stage1_3_prefilter/t11"
+    live, _hist, proven = dependents_of(live_dir)
+    check("the dependency scan runs on a checkout", proven is True)
+    check("a receipted archive path has LIVE readers (the BUG-1606 case)", len(live) > 0, f"live={len(live)}")
+    ok, detail = dependents_gate(live_dir)
+    check("a path with LIVE readers is REFUSED", ok is False and "LIVE reader" in detail, detail[:80])
+    ok, detail = dependents_gate(live_dir, acknowledged="owner inspected them")
+    check("an acknowledged archive still records the count instead of hiding it",
+          ok is True and "acknowledged" in detail, detail[:80])
+
+    import tempfile as _tf
+    with _tf.TemporaryDirectory() as _tmp:
+        ok, detail = dependents_gate(Path(_tmp) / "nowhere", )
+        check("a path OUTSIDE the checkout is REFUSED, never read as 'no dependents'",
+              ok is False and "COULD NOT RUN" in detail, detail[:80])
+        ok, detail = dependents_gate(Path(_tmp) / "nowhere", acknowledged="because I said so")
+        check("an owner word cannot license NOT LOOKING", ok is False and "COULD NOT RUN" in detail, detail[:80])
+
     print(f"ok safe_delete selftest: {checks - len(failures)}/{checks} controls")
     return 0
 
@@ -755,6 +882,12 @@ def main():
              "PATH - the library's own copy of an arrival (BUG-1431); a same-size twin is REFUSED",
     )
     parser.add_argument(
+        "--dependents-ok",
+        metavar="REASON",
+        help="record that the LIVE readers naming this path were inspected and the archive is still intended "
+             "(BUG-1606). A record, never a bypass: an unanswerable scan refuses even with it",
+    )
+    parser.add_argument(
         "--receipt",
         metavar="PATH",
         help="append one JSONL line (source, bytes, sha256, licence, backup) to this receipt file",
@@ -784,6 +917,7 @@ def main():
         git_proof=args.git_proof,
         held_at=args.held_at,
         receipt=args.receipt,
+        dependents_ok=args.dependents_ok,
     )
 
 

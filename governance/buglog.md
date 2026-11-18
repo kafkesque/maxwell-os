@@ -51552,3 +51552,54 @@ without asking the instruments. `safe_delete.py` proves the BYTES can be reconst
 DEPENDENCIES do not exist. That is DC-09 (a confident zero) applied to a directory: "nothing needs this" was asserted,
 never measured. The cheap instrument is `git grep` for the path across tests/, scripts/ and config/ before any archive
 runs - and it costs one command.
+
+## BUG-1606 AMENDMENT (2026-11-18, same day) - THE DAMAGE WAS LARGER THAN FILED AND THE ARCHIVE IS FULLY REVERSED; THE GATE THAT SHOULD HAVE ASKED NOW EXISTS AND REFUSES ALL THREE PATHS
+
+**THE ENTRY ABOVE UNDERSTATED THIS BUG.** It reported four failing tests. The owner asked a harder question - "what
+happens with the source of truth?" - and the honest measurement is worse: the archive removed the SUBJECT of two
+DECLARED HANDOFF RECEIPTS (D-403). `config/handoffs.yaml` names
+`knowledge pipeline/stage4_merge/t11/checkpoint_enriched.jsonl` and
+`knowledge pipeline/stage5_verify/t11/checkpoint.jsonl` as its declared artifacts, and `scripts/verify_handoffs.py`
+went RED on both:
+
+    !! s4_enriched_checkpoint: receipted .../stage4_merge/t11/checkpoint_enriched.jsonl is ABSENT now - the artifact the claim rests on was deleted
+    !! s5_verify_checkpoint:   receipted .../stage5_verify/t11/checkpoint.jsonl is ABSENT now - the artifact the claim rests on was deleted
+
+A receipt whose subject is gone is not a stale receipt; it is a CLAIM ABOUT BYTES THAT DO NOT EXIST, which is the exact
+thing D-403 exists to make impossible. Two declared handoff receipts, three smoke tests and a fingerprint declaration
+(`config/verify_declared_inputs.yaml` names the S5 input fingerprint) were all resting on a directory treated as junk.
+
+**REVERSED, IN FULL, NOT PARTIALLY.** All three receipts were restored byte-for-byte from the vault
+(871 MB / 67 files, 841 MB / 31 files, 683 MB / 21 files - the exact original footprint, 3.16 GB). Verified after:
+`verify_handoffs.py` -> "6 declared path(s), 13 digest(s) and 3 revision(s) all agree with their bytes"; suite ->
+766 collected / 766 passed / 0 declared red. The partial restore attempted earlier in the day (the single
+`stage2_extract/t11/checkpoint.jsonl`, 67.7 MB) was the WRONG SHAPE of fix: it made the tests green while two receipts
+stayed broken, which is what "fix the symptom you measured" looks like when you have measured the wrong symptom.
+
+**WHY THE RECOMMENDATION WAS WRONG, STATED PRECISELY.** a2 was argued on one axis - REPRODUCIBILITY. The reasoning was
+that S2 is the LLM's output (~80 h decode, not bit-reproducible), so it must be HELD in the vault rather than deleted;
+and that `safe_delete.py` copies and digest-verifies before unlinking, so the bytes are always recoverable. Every word
+of that was true and it answered the wrong question. The question an archive must answer is not "can we rebuild it" but
+"who still names it". `safe_delete.py` proved RECONSTRUCTIBILITY and nothing proved DEPENDENCY, so the stronger the
+byte-proof, the safer the archive FELT. Two axes, one checked, and the unchecked one was the one that broke.
+
+**THE GATE, AT THE ONE DOOR EVERY ARCHIVE GOES THROUGH (paid, same commit).** `pipeline/safe_delete.py` gains
+`dependents_of()` + `dependents_gate()`, asked BEFORE any copy or unlink: it git-greps the tracked tree for the
+repo-relative path AND its parent directory, splits the hits into LIVE readers (`config/*.yaml`, `config/*.json`,
+`scripts/*.py`, `pipeline/*.py`, `justfile`, `tools/*.py` - declarations and callers) and HISTORICAL references (docs,
+registers, the buglog), and REFUSES when any live reader remains. `--dependents-ok "<reason>"` records that the readers
+were inspected and the archive is still intended, and the count is printed either way.
+The scan returns `proven=False` when it CANNOT answer - not a checkout, git absent, subprocess failure - and that
+refuses even WITH an owner word, because a licence that also licenses not-looking is not a gate (DC-01).
+Controls 18 -> 23, all held, mutation-proved (`if False and live and not acknowledged:` fails the REFUSED control and
+the file restores byte-identical).
+
+**AND ITS VERDICT ON MY OWN RECOMMENDATION, WHICH IS THE POINT OF BUILDING IT.** Replayed against the three directories
+a2 archived, every one is refused: `stage2_extract/t11` 22 live readers, `stage4_merge/t11` 14, `stage5_verify/t11` 7.
+The recommendation was not merely unwise in hindsight; it is refused by its own instrument, three out of three. That is
+the standard an archive recommendation should have been held to BEFORE it was made, and the instrument now exists so
+that it will be.
+
+**WHAT THIS DOES NOT FIX.** The 803 MB of superseded `.pre_*` variants inside `stage2_extract/t11` are still the only
+genuinely reclaimable mass in t11, and the gate cannot see a file that is referenced only by another file's directory
+name. Reclaiming them is a separate act with its own evidence: name the specific variant files, not the directory.

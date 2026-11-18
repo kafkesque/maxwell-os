@@ -3876,18 +3876,27 @@
     {
       "id": "BUG-1606",
       "title": "(MED, OPEN 2026-11-18) - ARCHIVING t11's stage2_extract TURNED THE SUITE RAIL RED AND NOBODY RAN IT, AND THE BULK OF THAT DIRECTORY WAS",
-      "events": 1,
+      "events": 2,
       "artifacts": [
         "check_tests.py",
         "checkpoint.jsonl",
         "config/config_defaults_census.json",
+        "config/handoffs.yaml",
+        "config/verify_declared_inputs.yaml",
+        "pipeline/safe_delete.py",
+        "pipeline/stage4_merge/t11/checkpoint_enriched.jsonl",
+        "pipeline/stage5_verify/t11/checkpoint.jsonl",
         "relabel_work/checkpoint_gemma.jsonl",
         "safe_delete.py",
         "scripts/check_config_defaults.py",
         "scripts/check_tests.py",
+        "scripts/verify_handoffs.py",
         "stage2_extract/t11/checkpoint.jsonl",
+        "stage4_merge/t11/checkpoint_enriched.jsonl",
+        "stage5_verify/t11/checkpoint.jsonl",
         "tests/test_config_defaults_census_spec.py",
-        "tests/test_stage4_preflight_smoke_stress.py"
+        "tests/test_stage4_preflight_smoke_stress.py",
+        "verify_handoffs.py"
       ]
     }
   ],

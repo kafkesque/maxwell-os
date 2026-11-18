@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1669 decisions (census stamp 34a2c72d7ab8ded5, 2026-11-18) · 1442 bugs (364 open / 1076 closed / 2 held; highest OPEN = BUG-1600) · 122 open tasks (MUST 38 / SHOULD 80 / WORTH 4; OWNER-moved 1, pipeline-moved 121; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1669 decisions (census stamp 34a2c72d7ab8ded5, 2026-11-18) · 1443 bugs (365 open / 1076 closed / 2 held; highest OPEN = BUG-1601) · 122 open tasks (MUST 38 / SHOULD 80 / WORTH 4; OWNER-moved 1, pipeline-moved 121; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1669 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 930 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1669, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 364 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 14 · 🟧 HIGH 101 · 🟨 MED 197 · 🟩 LOW 52 · UNLABELLED 0 (BUG-757) of 364 open.
+> Open BUGS by severity (population = the census's 365 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 14 · 🟧 HIGH 101 · 🟨 MED 198 · 🟩 LOW 52 · UNLABELLED 0 (BUG-757) of 365 open.
 >
 > **OWNER LANE (1) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -51322,3 +51322,16 @@ which is the worse error because it blocks work rather than reporting it.
 **REMEDY DIRECTION (deliberately NOT implemented in the same act).** The S2 door joins work identity to the serving KB's works and classifies each cluster's work: NEW, or ALREADY-HELD. An already-held work is **DEFERRED as a declared replacement backlog** - never silently skipped, and never landed as an addition - and is re-landed later as REPLACE-ON-CONFLICT at WORK granularity, which is BUG-1599's open half one layer up: there the unit of replacement is the fb_id, here it is the work. The two halves share a semantic and must not be built to disagree.
 
 **WHY NOT FIXED IN THE SAME ACT.** Two reasons, both recorded rather than worked around. (1) The disposition is the owner's: defer-and-replace (aim the pass at the 73.3%, keep 7,649 rows from one chunking) or wholesale re-landing (113 h against the measured lanes, one generation, `rechunk-v4-20260929` retired with a receipt) - a corpus posture, not a code change. (2) The replacement semantic it depends on is BUG-1599's larger half, still open, and building the door's deferral ahead of the mechanism that would make deferral finite would create a backlog with no discharge path.
+## BUG-1601 (MED, OPEN 2026-11-18) — `source_books` / `source_ids` / `source_segments` ARE WRITTEN AS PYTHON REPRS, SO EVERY GENERIC READER THAT `json.loads` THEM GETS `[]` AND REPORTS A CONFIDENT ZERO
+
+**FOUND BY BEING FOOLED BY IT, 2026-11-18.** Measuring which works the declared corpus's extracted FBs come from (BUG-1600), a `json.loads(row["source_books"])` join returned **0 distinct books over 2,064 rows** and the script printed `books in BOTH: 0` - a clean, confident, entirely false reading. The field is not JSON: it is `str()` of a Python list, `"['Graphic design the new basics Lupton, Ellen;Phillips, Jennifer Cole liber3-1.epub', ...]"`. `ast.literal_eval` gives the truth (1,262 distinct books). The first reading was not an error message; it was a NUMBER, and it was wrong.
+
+**SCOPE, MEASURED.** In `knowledge pipeline/stage2_extract/corpus-pass-20261112/checkpoint.jsonl` the three multi-valued provenance fields - `source_books`, `source_ids`, `source_segments` - are all stringified lists with single quotes. The same shape appears in the KB: `select source_books from fbs` returns the identical repr form, so the defect survived S4, S5 and S6 and is now in the serving store.
+
+**WHY IT IS A DEFECT AND NOT A STYLE.** C16 forbids a silent error, and this is the quietest kind: the parse failure is CAUGHT, ignored, and replaced with the empty list, so the caller has no signal. Any rail, census or join written against these fields with the obvious parser reports zero rather than failing - and zero is a plausible answer, so nothing looks wrong. The bug class is BUG-574's ("a check that cannot fire") inverted: a reader that cannot fail.
+
+**WHAT IT DOES NOT BREAK.** Every in-repo consumer of these fields parses them deliberately (the stage4 merge and the store reader carry their own handling), which is why the pipeline's own numbers are right. The exposure is the NEXT reader - a rail, a census, an audit script, an analyst - and this session was that reader.
+
+**REMEDY DIRECTION (not implemented in this act).** Declare ONE parsing home for the three fields (a single `as_list` in the shared library) and give it a FAIL-CLOSED mode that REFUSES a string it cannot parse instead of returning `[]`; then a census that reads them cannot report a false zero. The producer's serialisation is a separate, larger question (changing it would invalidate every fingerprint and re-open D-2642's measured fields) and is deliberately NOT proposed here.
+
+**WHY NOT FIXED IN THE SAME ACT.** The fix belongs in the shared library and must be taken with the readers that already carry private handling, so it is one act, not a patchline in the middle of a measurement commit. Recorded so the next reader of these fields is warned by the register rather than by a wrong number.

@@ -2,8 +2,8 @@
   "schema_version": "1.2",
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
-  "total_ids": 1442,
-  "open_n": 364,
+  "total_ids": 1443,
+  "open_n": 365,
   "closed_n": 1076,
   "held_n": 2,
   "c15_threshold": 5,
@@ -3802,6 +3802,14 @@
         "pipeline/dedup_gate.py",
         "pipeline/retrieve.py",
         "pipeline/stage2_extract.py"
+      ]
+    },
+    {
+      "id": "BUG-1601",
+      "title": "(MED, OPEN 2026-11-18) \u2014 `source_books` / `source_ids` / `source_segments` ARE WRITTEN AS PYTHON REPRS, SO EVERY GENERIC READER THAT",
+      "events": 1,
+      "artifacts": [
+        "pipeline/stage2_extract/corpus-pass-20261112/checkpoint.jsonl"
       ]
     }
   ],

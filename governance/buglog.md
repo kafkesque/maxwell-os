@@ -8,9 +8,9 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1656 decisions (census stamp 15ba038c88145661, 2026-11-18) · 1435 bugs (368 open / 1065 closed / 2 held; highest OPEN = BUG-1587) · 122 open tasks (MUST 38 / SHOULD 80 / WORTH 4; OWNER-moved 1, pipeline-moved 121; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1657 decisions (census stamp a502dc54664f9085, 2026-11-18) · 1436 bugs (368 open / 1066 closed / 2 held; highest OPEN = BUG-1587) · 122 open tasks (MUST 38 / SHOULD 80 / WORTH 4; OWNER-moved 1, pipeline-moved 121; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1656 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 917 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1656, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1657 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 918 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1657, D-2987/BUG-765)
 >
 > Open BUGS by severity (population = the census's 368 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 102 · 🟨 MED 199 · 🟩 LOW 52 · UNLABELLED 0 (BUG-757) of 368 open.
 >
@@ -50966,3 +50966,42 @@ the rail writes "each observation atomically to temp/gate_oracle_last.json". Tha
 register's own amend route cannot touch it: `task_register.py#amend_row` may only narrow a cell that carries a
 fault, and `why` carries none. The record of the change is therefore here and in D-3559, and the rail's own source
 and `config/gate_oracle.yaml` now say the true thing at the address a reader goes to first.
+
+## BUG-1594 (MED, FIXED 2026-11-18 by D-3561) — THE ACT THAT CHANGED A FILE'S REVIEW CLASS WAS THE ACT THE CLASS PROTECTS, AND THE ONE RAIL THAT CAN SEE IT RAN ON THE LADDER INSTEAD OF AT THE DOOR
+
+**Found by** the tree itself, one act late. `fbd4f3d9` (D-3560) landed, and the NEXT
+`python3 scripts/run_ladder.py --collect health --tier fast` printed `FAIL ladder scan: worst rc=1 over 218 line(s)`
+whose failing line was `rc=1 0.3s python3 scripts/check_review_class.py || exit 1`.
+
+**MEASURED.** `git show f660233f:scripts/resolve_route.py | wc -c` = **91,107**; after D-3560 = **102,224**, against
+the deep-tier WHOLE-FILE cap `config/r5_review_gate.yaml#deep.max_source_chars` = 100,000. The crossing is not in
+dispute and neither is the consequence: D-3560's own review returned `INDECISIVE(SIZE_GUARD)` on the whole-file draw
+and had to be re-drawn with `--scope diff` (D-3512) — so the file's **review class changed from whole-file to diff at
+the moment it crossed**, and nothing in the commit recorded that it had. `scripts/check_review_class.py` exists for
+exactly this (T-461/BUG-1543) and answers rc 1 for a deep-tier file over the cap with no declaration; it was declared
+as a LADDER subject and in the `families` section, and **not** in
+`config/rail_registry.yaml#commit_boundary.must_contain`. Nine rails stood at the door and this one did not, so the
+gate that refuses the class of act that produced the red could not refuse the red.
+
+**WHY IT IS A BUG AND NOT A MISCOUNT.** A declaration that a file is reviewed WHOLE-FILE was true at 91,107 bytes and
+became false at 102,224 with no byte of the declaration changing, and the reviewer's verdict — the one artifact a
+reader trusts — kept saying APPROVE. That is the D-3273 shape one instrument over: the census measured the RIGHT
+subject, correctly, and stood where the commit could not hear it. The same shape as BUG-1593 (a rail built, green and
+called by nobody at the boundary) in the one place where the subject is the commit's own bytes.
+
+**FIX, TWO LIMBS, ONE SUBJECT (D-3561).** (1) THE INSTANCE: `scripts/resolve_route.py` was **SPLIT on its measured
+seam** — the rail's known-answer CONTROLS moved to `scripts/lib/resolve_route_controls.py` as a **byte slice** (417
+lines, proven identical line by line against the pre-split file), 102,224 → **76,922** bytes, with `--selftest` still
+answering **40/40** and the `--check` census DIGEST **unchanged** at `1c71af265016f8e3`. (2) THE CLASS:
+`python3 scripts/check_review_class.py` is now **RAIL 11** of the commit boundary, declared in
+`config/rail_registry.yaml#commit_boundary.must_contain` and rendered into `scripts/install_git_hooks.sh` (the hook's
+only home, BUG-526), re-installed, and verified twice — the installer's `--check` byte-compares the installed hook
+against its own re-derivation, and `check_rail_registry.py` confirms the file git actually runs holds every declared
+line.
+
+**WHAT THIS DOES NOT CLAIM.** No review was absent. D-3560's diff-scope APPROVE (`sha256_16 dbfd231eec217251`) is a
+real verdict about a real diff, and the diff is what it says it is. What was missing is the **declaration** that the
+weaker class was now in force — the one thing a reader of `governance/r5_reviews.jsonl` would otherwise have to infer
+from a byte count. Nor does this close the declaration route: an owner may still declare a file under
+`config/r5_review_gate.yaml#diff_scope.whole_file_infeasible` with `cause: cap`, and the new rail prints that remedy
+when it refuses. What the rail removes is the SILENT version of the same move.

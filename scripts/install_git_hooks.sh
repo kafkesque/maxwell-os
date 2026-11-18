@@ -78,6 +78,16 @@ python3 scripts/check_registry_style.py --staged || exit 1
 # act could satisfy it. This asks the DELTA only - a NEW row must pass the same PURE predicate the writer asks, and
 # a row present in both may not lose a command - never the corpus, which is the ceiling's own judgement (D-3518).
 python3 scripts/check_task_decidability.py --staged || exit 1
+# RAIL 11 - refuse a commit that would change a file's REVIEW CLASS and not say so (T-461/D-3561). MEASURED
+# 2026-11-18: D-3560 grew scripts/resolve_route.py 91,107 -> 102,224 bytes, past the deep-tier WHOLE-FILE review cap
+# of 100,000 chars, so its verdict could only be drawn with `--scope diff` - and the commit landed anyway. The tree
+# learned it at the NEXT ladder run, one act later, from a rail that had existed since T-461/BUG-1543 and ran only
+# there. THE SAME ACT THEN SPLIT THE FILE (76,922 bytes, class back to whole-file), so the number above is the record
+# of what this line was built to refuse, not the file a reader will find. The subject is the INDEX (the blobs a
+# commit publishes, D-3273), the cap and the declarations are READ from
+# config/r5_review_gate.yaml (C12), and it writes nothing: a declared `cause: cap` is rc 0 and prints its why, so
+# this refuses a SILENT class change and never a DECLARED one.
+python3 scripts/check_review_class.py || exit 1
 # RAIL 4 - refuse a commit whose staged paths are outside the session plan. Never bypass with --no-verify.
 exec python3 scripts/check_session_plan.py --staged
 HOOK

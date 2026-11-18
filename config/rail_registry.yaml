@@ -1021,6 +1021,19 @@ commit_boundary:
   #: charging every register edit for debt it did not create is how a rail teaches people to stop touching the
   #: register. Same script as the ladder line, different subject - the INDEX against HEAD, never the worktree.
   - 'python3 scripts/check_task_decidability.py --staged'
+  #: RAIL 11 (T-461 / D-3561) — THE REVIEW CLASS AT THE DOOR. MEASURED 2026-11-18: D-3560 grew
+  #: scripts/resolve_route.py from 91,107 to 102,224 bytes, past the deep-tier WHOLE-FILE cap of 100,000 chars
+  #: (config/r5_review_gate.yaml#deep.max_source_chars), so its verdict could only be drawn at `--scope diff` -
+  #: and the commit landed anyway. THE SAME ACT THEN SPLIT IT (76,922 bytes, class back to whole-file), so the
+  #: numbers above are the record of what this line was built to refuse, not the file a reader will find. The rail
+  #: that sees this class (scripts/check_review_class.py, built for
+  #: T-461/BUG-1543) ran on the LADDER and not at the door, so the tree learned it one act later, and the act
+  #: that learns it is the act AFTER the one that could still have chosen a different seam. The subject is the
+  #: INDEX (D-3273: the blobs a commit publishes), the cap and the declaration list are READ from config (C12),
+  #: and the verdict does not punish a repair: a `cause: cap` entry that has come back under the cap is a NOTE,
+  #: and debt that shrank is a NOTE. So this line refuses a SILENT class change, never a DECLARED one - the
+  #: declaration route stays open, which is the whole of what T-461 permits.
+  - 'python3 scripts/check_review_class.py'
   #: BUG-1000/BUG-1260 - THE HOOK'S PATH IS A DECLARED CLOSURE, and this is the section that says so. The hook
   #: prepends the PINNED interpreter's directory (scripts/resolve_python.sh, whose value is
   #: config/pipeline_config.yaml#run.python_bin) and inherits the rest. The prelude used to be the ONE part of the

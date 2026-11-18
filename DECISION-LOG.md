@@ -13,9 +13,9 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1656 decisions (census stamp 15ba038c88145661, 2026-11-18) · 1435 bugs (368 open / 1065 closed / 2 held; highest OPEN = BUG-1587) · 122 open tasks (MUST 38 / SHOULD 80 / WORTH 4; OWNER-moved 1, pipeline-moved 121; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1657 decisions (census stamp a502dc54664f9085, 2026-11-18) · 1436 bugs (368 open / 1066 closed / 2 held; highest OPEN = BUG-1587) · 122 open tasks (MUST 38 / SHOULD 80 / WORTH 4; OWNER-moved 1, pipeline-moved 121; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1656 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 917 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1656, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1657 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 918 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1657, D-2987/BUG-765)
 >
 > Open BUGS by severity (population = the census's 368 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 102 · 🟨 MED 199 · 🟩 LOW 52 · UNLABELLED 0 (BUG-757) of 368 open.
 >
@@ -16401,3 +16401,56 @@ directions: the day the instrument exists, an owned one routes the row and an un
 Tasks fell 33 to 26 and the bugs did not move, because a bug has no gate to owe anything through. Neither ceiling
 moved: the debt is still over both, and what remains is genuinely the graph's — 156 artifacts that exist and that
 nobody owns. That is the next act, and its work-list is now printed on every run rather than inferred.
+D3561 (2026-11-18) — the act that crosses the cap is the act that cannot see it cross, and the rail that could stood one door away.
+
+The tree found this itself, one act late. D-3560 landed, and the next fast ladder scan printed `FAIL ladder scan`
+whose only failing line was `python3 scripts/check_review_class.py`. The rail's message is the whole diagnosis:
+`scripts/resolve_route.py 102224 bytes > 100000` and no declaration names it. The file was 91,107 bytes at
+`f660233f`. So the act that added the owed-instrument judgement changed its own file's REVIEW CLASS — whole-file to
+diff — and D-3560's own review had already said so in the only vocabulary it had, because the whole-file draw
+returned `INDECISIVE(SIZE_GUARD)` and the verdict had to be re-drawn at `--scope diff`. The class change happened,
+was observed by the reviewer, and was recorded nowhere a reader of the commit could see. That is BUG-1594.
+
+There were two lawful repairs and the cheaper one was the worse one. `config/r5_review_gate.yaml` permits an owner to
+DECLARE the class change with `cause: cap`, and it prints the why on the receipt. But every prior `cause: cap` entry
+in this repository has been retired by a split on a measured seam — `scripts/lib/write_guard.py` into three subjects,
+`tools/model_eval_suite.py` into an instrument and a judge — and only two remain, each for a stated reason that does
+not apply here. Declaring would have bought a diff-only review class for a 100KB rail, for ever, in exchange for
+saving an afternoon. So the split was taken, and the declaration route stays open and lawful for the case where a
+real seam does not exist.
+
+The seam is the one the rail already expressed. It measures and judges and writes; the controls PROVE that the
+judgements fire. `ceiling_fixture`, `synthetic`, `selftest`, `check_world` and the nested control helpers moved to
+`scripts/lib/resolve_route_controls.py` BY INDEX, through a splitter that refuses a shifted file rather than cutting
+the wrong lines — because the T-462 precedent is exact: a control that was retyped during a refactor is a control
+nobody has measured. 417 moved lines are identical one by one to the pre-split slice. The one deletion is a
+proven-dead `if False` no-op whose only effect was to keep the name `check` referenced for a linter; `check_world`
+reaches `check`, so nothing was load-bearing, and removing it is why this act REMOVES a pre-existing ruff finding
+(UP034) instead of adding one. 102,224 bytes became 76,922 plus 29,577, both well under the cap.
+
+The one real risk was the import direction, and it was measured rather than assumed. The controls import the rail;
+`main()` imports `selftest` lazily. When the rail runs as a script — which is what the `justfile`, the rail registry
+and the mutation runner all do — a flat import would build a second module object distinct from the running code,
+and the T-463 lesson is that this repository has already paid for that mistake twice. So `main()` aliases the running
+module under its import name first, exactly as `scripts/lib/write_guard.py` does. Probed on both paths: under the
+script, the controls' `resolve_route` IS `__main__`; imported as a module, `controls.check is resolve_route.check`.
+And the declared mutation still reds exactly one control and leaves its four siblings green, so the exemption is
+still seen to be load-bearing.
+
+Inertness is measured, not asserted: 40/40 controls before and after, the census DIGEST unchanged at
+`1c71af265016f8e3`, the same item census, the same routing debt 26/14 and 73/57. Nothing was rewired, because
+`main()` did not move.
+
+The second limb is the one that outlives this act. `scripts/check_review_class.py` was built for this class of defect
+in T-461/BUG-1543 and ran only on the ladder, so the rail that refuses a silent class change could not refuse it at
+the only moment when a different seam was still choosable. It is now RAIL 11 of the commit boundary, declared in
+`config/rail_registry.yaml` and rendered into `scripts/install_git_hooks.sh`, which is the hook's only home. Its
+subject is the index, its cap and declarations are read from config, and it does not punish a repair — a declared
+`cause: cap`, or a file that came back under the cap, is quiet or a NOTE. So it refuses the SILENT move and never the
+DECLARED one. Verified from both sides: the installer re-derives the hook and byte-compares it, and the registry rail
+confirms the file git actually runs holds every declared line.
+
+What this does not do, said plainly so nobody infers it: BUG-1587 stays open and no ceiling moved. 26 > 14 and
+73 > 57, the route rail stays RED, and that is the honest reading — the remaining debt is 156 artifacts that exist
+and that no capability owns. The next act is to declare the unambiguous ones an owner, starting with the seven that
+cite `config/eval_integrity.yaml`.

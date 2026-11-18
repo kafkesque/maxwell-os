@@ -171,6 +171,13 @@ coverage:
     # gate as a coverage FATAL and - by removing the oracle's own baseline - takes out every mutation whose runner is
     # this gate's selftest (the BUG-1370 limb (c) shape, one rail over).
     - scripts/check_registry_style.py
+    # D-3561, MEASURED 2026-11-18 by the audit that landed it: the commit boundary now names
+    # `python3 scripts/check_review_class.py` (RAIL 11) and this list did not, so `check_rail_mutations.py --selftest`
+    # went 18/23 with three controls naming this exact join - the BUG-1370 limb (c) shape once more, one rail over.
+    # APPENDED for the same reason every row above is appended: a member of must_contain that is not the subject of
+    # a mutation is a commit-boundary rail whose rule has never been SEEN to fail, and the join is what makes that
+    # impossible to introduce quietly.
+    - scripts/check_review_class.py
 budget:
   max_seconds_per_runner: 120 # a slower runner has an UNCONTROLLED INPUT (class iii of D-2665) -> OWNER-OWED, loud
 mutations:
@@ -2365,3 +2372,24 @@ mutations:
       the run that MEASURES the fall is the same move D-2983 makes for the ladder - move acceptance criteria from the
       commit boundary into the authoring step - because a fault is cheapest at the instant it becomes true. NOT A CONFIG
       KEY on purpose: a `slack_allowed` key would be a mute in one line, which is the door the anchor exists to close.
+
+  - id: a_review_class_change_that_nobody_declares_is_load_bearing
+    subject: scripts/check_review_class.py
+    op: replace
+    find: '    undeclared: list[str] = sorted(over - cap_declared - debt)'
+    replace: '    undeclared: list[str] = []  # MUTATION (D-3561): an over-cap file is never a fault'
+    runner: scripts/check_review_class.py
+    runner_args: [--selftest]
+    expect: red
+    mutated_rc: 1
+    marker: '  FAIL  an over-cap deep file declared NOWHERE'
+    why: >-
+      D-3561/BUG-1594. This rail became RAIL 11 of the commit boundary, so the standing rule (D-2676/D-2679) asks
+      for the one thing that makes a boundary line more than decoration: a mutation that reds the rule the boundary
+      now refuses on. The rule is narrow on purpose - an over-cap deep-tier file that NEITHER a `cause: cap`
+      declaration NOR writer-census debt names is a SILENT class change from whole-file to diff, which is the one
+      shape a reviewer cannot see in a diff, because the class is a property of the file's SIZE and the diff is
+      silent about sizes. The mutation deletes the fault itself, so the control that says "declared NOWHERE -> rc 1,
+      and it is named in undeclared" goes RED. Its five siblings stay green - the DECLARED case, the debt-only case,
+      the stale-cap NOTE, the stale-debt NOTE and the empty population - so exactly ONE rule is being seen, and the
+      repair direction (a declaration, or a file that came back under the cap) remains lawful and quiet.

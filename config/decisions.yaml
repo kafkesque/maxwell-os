@@ -42437,3 +42437,59 @@ decisions:
   - BUG-1587
   does_not_supersede:
   - D-3553
+- id: D-3561
+  date: '2026-11-18'
+  state: ACTIVE
+  category: A REVIEW CLASS IS SET BY THE BYTE SIZE OF THE COMMIT THAT CHANGES THE FILE, SO THE ACT THAT CROSSES THE CAP IS THE ONE ACT THAT CANNOT SEE IT CROSSING - AND THE RAIL THAT CAN SEE IT STOOD ON
+    THE LADDER INSTEAD OF AT THE DOOR
+  title: Split the route graph's known-answer controls into `scripts/lib/resolve_route_controls.py` as a byte slice, and make `scripts/check_review_class.py` RAIL 11 of the commit boundary - so a silent
+    whole-file-to-diff class change is refused at the door rather than diagnosed one act later.
+  decision: 'THE MEASUREMENT THAT FOUND IT. `fbd4f3d9` (D-3560) landed and the NEXT fast ladder scan printed `FAIL ladder scan: worst rc=1 over 218 line(s)`, on one line: `python3 scripts/check_review_class.py`.
+    `git show f660233f:scripts/resolve_route.py | wc -c` = 91,107 and the file measured 102,224 after, against the deep-tier WHOLE-FILE cap of 100,000 characters. D-3560''s own review had already said so
+    in the only vocabulary it had: the whole-file draw returned `INDECISIVE(SIZE_GUARD)` and the verdict was re-drawn at `--scope diff` (D-3512). So the class change happened, was OBSERVED by the reviewer,
+    and was recorded NOWHERE a reader of the commit could see. TWO LAWFUL ROUTES, AND WHY THIS ONE. `config/r5_review_gate.yaml#diff_scope.whole_file_infeasible` permits an owner to DECLARE the class change
+    with `cause: cap`, and the receipt prints the why. The file''s own record argues against taking it here: every prior `cause: cap` entry in this repository has ultimately been RETIRED by a split that
+    landed on a measured seam - `scripts/lib/write_guard.py` 104,112 -> 62,488 / 27,989 / 18,394 bytes (T-462, three subjects), `tools/model_eval_suite.py` 110,344 -> `tools/model_eval_suite.py` 60,387
+    + `tools/eval_bench_gate.py` 57,709 (T-462/T-463, instrument vs judge, proven inert by an unchanged `_instrument_fp`) - leaving only `pipeline/stage4_merge.py` (owner-gated writer census, BUG-487/BUG-746)
+    and `pipeline/stage6_commit.py` (whose class is a property of the DRAW, `cause: draw_measured`). A declaration here would therefore have been a debt with a known outcome, and it would have made every
+    future review of a 100KB+ rail a diff-only review. The split costs nothing the tree was not already paying: the controls are a SUBJECT with their own lifetime, they change when a rule is added, and
+    separating a rail''s judgements from the proof that they fire is R5''s generator != verifier principle applied one level down. THE SEAM IS THE ONE THE FILE ALREADY EXPRESSED, AND THE MOVE IS A BYTE
+    SLICE. The rail measures, judges and writes (the graph, the ceiling ledger, the census); the controls PROVE those judgements fire. `ceiling_fixture`, `synthetic`, `selftest`, `check_world` and the nested
+    control helpers moved to `scripts/lib/resolve_route_controls.py` by INDEX, through `temp/split_resolve_route_t461.py`, which refuses a shifted file rather than cutting the wrong lines (the T-462 precedent,
+    which says a control that was RETYPED during a refactor is a control nobody has measured). PROVEN: 417 moved lines are identical, one by one, to the pre-split slice; the only deletion is a proven-dead
+    `if False` no-op whose sole effect was to keep the name `check` referenced for a linter, which is also why the act REMOVES one pre-existing ruff finding (UP034) instead of adding any. 102,224 -> 76,922
+    bytes in the rail, 29,577 in the controls, both comfortably under the cap. THE IMPORT DIRECTION IS ONE-WAY AND THE `__main__` TRAP IS ANSWERED, NOT ASSUMED. The controls import the rail; `main()` imports
+    `selftest` LAZILY inside its branch. When the rail runs as a script - the documented invocation, the `justfile` line, the `rail_registry` guard and the mutation runner all use it - `__name__` is `__main__`,
+    and a flat import in the controls would have built a SECOND module object distinct from the running code (T-463: measured twice in this repository, and the reason `scripts/lib/write_guard.py` carries
+    the same remedy). So `main()` aliases the running module under its import name first. MEASURED, both paths: under `python3 scripts/resolve_route.py --selftest` the controls'' `resolve_route` IS `sys.modules["__main__"]`;
+    imported as `resolve_route`, `controls.check is resolve_route.check`; and the declared mutation (`the_owed_instrument_exemption_is_load_bearing`) still reds exactly ONE control and leaves its siblings
+    green. INERTNESS IS MEASURED, NOT ASSERTED. Controls 40/40 before and after, the `--check` census DIGEST unchanged at `1c71af265016f8e3`, the item census unchanged (tasks 122 open, bugs 368 open), and
+    routing debt unchanged at 26/14 tasks and 73/57 bugs - the rail still RED, because BUG-1587''s 156 existing-and-unowned artifacts are still the graph''s to declare. Nothing in `justfile`, `config/rail_registry.yaml`,
+    `config/rail_mutations.yaml` or the mutation runner needed rewiring: `main()` did not move, so no call site moved. THE SECOND LIMB IS THE CLASS, NOT THE INSTANCE, AND IT IS THE CHEAPER HALF. `scripts/check_review_class.py`
+    has existed since T-461/BUG-1543 and was declared as a LADDER subject; the commit boundary declared nine rails and not this one, so the rail that refuses this exact class of act could not refuse it
+    at the only moment a different seam was still choosable. That gap is BUG-1594, and this act closes it at the door: it is now RAIL 11 of `config/rail_registry.yaml#commit_boundary.must_contain` and of
+    `scripts/install_git_hooks.sh` (the hook''s ONLY home, BUG-526). Its subject is the INDEX - the blobs a commit publishes (D-3273), not the worktree - and its cap and declaration list are READ from config
+    (C12). It does not punish repairs: a `cause: cap` entry that has come back under the cap is a NOTE and debt that shrank is a NOTE, so the rail refuses a SILENT class change and never a DECLARED one,
+    which is the whole of what T-461 permits. VERIFIED from both sides: `bash scripts/install_git_hooks.sh --check` byte-compares the installed hook against its own re-derivation, and `scripts/check_rail_registry.py`
+    confirms the file git actually runs holds every declared line. WHAT THIS DOES NOT DO. It does not close BUG-1587 and it does not move a ceiling: 26 > 14 and 73 > 57, so the route rail stays RED by design.
+    It does not declare any file''s review class - the declaration route stays open and is now printed by the refusing rail. It does not touch `pipeline/stage4_merge.py` or `pipeline/stage6_commit.py`:
+    one is owner-gated and one is a property of the draw, and neither is a seam this act could see.'
+  files:
+  - scripts/resolve_route.py
+  - scripts/lib/resolve_route_controls.py
+  - config/rail_registry.yaml
+  - scripts/install_git_hooks.sh
+  related:
+  - T-461
+  - T-462
+  - T-463
+  - BUG-1543
+  - BUG-1593
+  - BUG-1587
+  - D-3512
+  - D-3560
+  - D-3273
+  - D-2676
+  bugs:
+  - BUG-1594
+  does_not_supersede: []

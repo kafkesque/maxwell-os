@@ -369,25 +369,6 @@ def classify(text: str) -> str:
 # had done. The rest are the SHAPES THAT MUST NOT MOVE (a fix that tightens one direction must not lose the
 # legal slot in another); the alternatives measured on 2026-09-27 broke exactly these.
 SLOT_CASES: tuple[tuple[str, str, str], ...] = (
-    #: BUG-1466 (2026-11-18): A TRAILING PARENTHETICAL IS A SLOT ONLY WHILE IT IS SHORT. The first case below
-    #: reproduced LIVE on 2026-11-14 and silently parked a bug with an open remedy; the second is the same shape on
-    #: a header that carries a colon, where the free-prose fallback cannot rescue it. The last two are the legal
-    #: shapes the fix must not lose, and they are here because the remedy BUG-1466 first proposed (accept only
-    #: tokens drawn from the status vocabulary) would have RETIRED BOTH REAL PARKS: `PARKED` and `DECISION` are
-    #: prose that no status vocabulary can hold. The existing case
-    #: `(LOW - filed 2026-09-27, D-2686 audit, HELD behind the META-LANE FREEZE)` is the third direction: a real
-    #: park whose status word is the SIXTH word of its parenthetical, which is why a token-index window could not
-    #: be used - the control fired on that case at every budget wide enough to admit it.
-    ("a_sentence_in_brackets_may_not_park_a_bug",
-     "AMENDMENT 2026-11-14 (SECOND \u2014 I OVERSTATED THE HELD POPULATION BY ~2.3x AND THE BUG'S OWN HEADLINE "
-     "NUMBERS BY ~9x, BECAUSE TWO MEASUREMENTS WERE SHARING ONE WORD)", "open"),
-    ("a_long_trailing_parenthetical_after_a_colon_may_not_close_a_bug",
-     "UPDATE: the note is long (MED, and the re-run FIXED nothing at all and the lane is still wedged exactly as it was before)", "open"),
-    ("a_declared_park_still_binds_however_long_its_parenthetical",
-     "(HIGH, HELD 2026-11-05 - PARKED BY DECISION, NOT REPAIRED: NO PARSER REACHES A CLIENT-RENDERED SERP) - "
-     "RUNG B IS HOLLOW", "held"),
-    ("a_short_trailing_slot_still_decides_after_the_gate",
-     "No degenerate-arm guard: a collapsed arm could be read as a tie (HIGH, fixed 2026-09-21)", "closed"),
     ("the_title_may_not_decide",
      "(OPEN, LOW): the duplicate BUG-493 CLOSED block is NOT byte-identical (the earlier claim was FALSE)", "open"),
     ("a_noun_in_the_title_may_not_decide",
@@ -411,6 +392,30 @@ SLOT_CASES: tuple[tuple[str, str, str], ...] = (
     ("an_explicit_open_leading_slot_outranks_trailing_prose",
      "(OPEN, 2026-10-04) \u2014 the D2496 gate CANNOT DISTINGUISH a declared failure "
      "(the BUG-609 class, fixed for S2 only)", "open"),
+    #: ORDER IS PART OF THE CONTRACT (D-2676 iv). These BUG-1466 controls are LAST on purpose: the mutation
+    #: `status_slot_is_a_boundary_not_prose` declares `a_clause_about_the_incident_may_not_decide` as the control
+    #: it expects to see fire, and the selftest is fail-fast, so a control placed above that declaration would
+    #: pre-empt it and make a reviewed mutation unreadable. MEASURED 2026-11-18: with these first, the whole-set
+    #: scan reported 'the runner DID go red, but not through the declared control'.
+    #: BUG-1466 (2026-11-18): A TRAILING PARENTHETICAL IS A SLOT ONLY WHILE IT IS SHORT. The first case below
+    #: reproduced LIVE on 2026-11-14 and silently parked a bug with an open remedy; the second is the same shape on
+    #: a header that carries a colon, where the free-prose fallback cannot rescue it. The last two are the legal
+    #: shapes the fix must not lose, and they are here because the remedy BUG-1466 first proposed (accept only
+    #: tokens drawn from the status vocabulary) would have RETIRED BOTH REAL PARKS: `PARKED` and `DECISION` are
+    #: prose that no status vocabulary can hold. The existing case
+    #: `(LOW - filed 2026-09-27, D-2686 audit, HELD behind the META-LANE FREEZE)` is the third direction: a real
+    #: park whose status word is the SIXTH word of its parenthetical, which is why a token-index window could not
+    #: be used - the control fired on that case at every budget wide enough to admit it.
+    ("a_sentence_in_brackets_may_not_park_a_bug",
+     "AMENDMENT 2026-11-14 (SECOND \u2014 I OVERSTATED THE HELD POPULATION BY ~2.3x AND THE BUG'S OWN HEADLINE "
+     "NUMBERS BY ~9x, BECAUSE TWO MEASUREMENTS WERE SHARING ONE WORD)", "open"),
+    ("a_long_trailing_parenthetical_after_a_colon_may_not_close_a_bug",
+     "UPDATE: the note is long (MED, and the re-run FIXED nothing at all and the lane is still wedged exactly as it was before)", "open"),
+    ("a_declared_park_still_binds_however_long_its_parenthetical",
+     "(HIGH, HELD 2026-11-05 - PARKED BY DECISION, NOT REPAIRED: NO PARSER REACHES A CLIENT-RENDERED SERP) - "
+     "RUNG B IS HOLLOW", "held"),
+    ("a_short_trailing_slot_still_decides_after_the_gate",
+     "No degenerate-arm guard: a collapsed arm could be read as a tie (HIGH, fixed 2026-09-21)", "closed"),
 )
 
 #: BUG-1224's controls: the note-kind words that make no status claim, and the header shapes that must STILL

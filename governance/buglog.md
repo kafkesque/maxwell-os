@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1662 decisions (census stamp 82539db743b1f2bd, 2026-11-18) · 1437 bugs (367 open / 1068 closed / 2 held; highest OPEN = BUG-1587) · 122 open tasks (MUST 38 / SHOULD 80 / WORTH 4; OWNER-moved 1, pipeline-moved 121; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1663 decisions (census stamp aff1f8d0d9a2ffe5, 2026-11-18) · 1438 bugs (368 open / 1068 closed / 2 held; highest OPEN = BUG-1596) · 122 open tasks (MUST 38 / SHOULD 80 / WORTH 4; OWNER-moved 1, pipeline-moved 121; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1662 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 923 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1662, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1663 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 924 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1663, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 367 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 102 · 🟨 MED 198 · 🟩 LOW 52 · UNLABELLED 0 (BUG-757) of 367 open.
+> Open BUGS by severity (population = the census's 368 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 102 · 🟨 MED 199 · 🟩 LOW 52 · UNLABELLED 0 (BUG-757) of 368 open.
 >
 > **OWNER LANE (1) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -51161,3 +51161,37 @@ parenthetical is still reachable through that pre-existing path — unchanged by
 and after. The defect is a LATENT mechanism, not a live miscount: the one historical instance was repaired prose-side
 on 2026-11-14 by renaming a parenthetical, and nothing recorded that the MECHANISM still armed. The next explanatory
 parenthetical would have parked the next bug in silence, and after this act it cannot.
+
+## BUG-1596 (MED, OPEN 2026-11-18) — THE COMMIT BOUNDARY REFUSES THE FIRST COMMIT OF A FRESH REPOSITORY, BECAUSE RAIL 11 CANNOT TELL A POPULATION THAT IS EMPTY BY CONSTRUCTION FROM A CENSUS THAT BROKE
+
+**FOUND BY THE FIRST WHOLE-SET SCAN IN THIS TREE FOR 16.7 HOURS, ON THE FIRST RUN AFTER `scripts/bug_status.py` WAS
+CHANGED.** `python3 scripts/check_boundary_rehearsal.py` reports one fault:
+
+    FAIL boundary rehearsal: the write boundary is not what the declarations say it is:
+      - fresh.first_commit: rc=1, declared 0 - the FIRST commit of a FRESH repository, staged with ONE plan-granted
+        path must be ACCEPTED - a rule that cannot fire on the legitimate case is the BUG-574 class
+          cause: FAIL-CLOSED: the deep-tier population is EMPTY - an empty population is a broken census, not a
+          green one
+
+**THE DEFECT.** The rehearsal builds a real fresh repository (git init, one plan-granted path, nothing else) and runs
+the commit boundary against it. RAIL 11 (`scripts/check_review_class.py`) computes its deep-tier population by matching
+TRACKED files against `config/r5_review_gate.yaml`. In a fresh repository that population is empty BY CONSTRUCTION -
+there is one file and it is not deep-tier - and the rail reads that as `FAIL-CLOSED: the deep-tier population is
+EMPTY`, refusing the commit. So a rule built to stop a BROKEN CENSUS from reading green also rejects the one case where
+an empty census is the correct answer, which is the BUG-574 class stated exactly: a rule that cannot fire on the
+legitimate case is not a rule about that case.
+
+**WHY IT WAS INVISIBLE, AND THE GENERAL LESSON.** The fast tier reported `0 fault(s)` before this scan and the commit
+boundary reported `10/10` green on the commit that introduced the change, because `check_boundary_rehearsal.py` is
+DECLARED DEEP (`config/rail_registry.yaml#tiers`) and a fast scan is a READING of the ladder, never the whole-set verdict
+(T-447/D-2983). This is BUG-1157's own thesis reproduced a second time, on itself: the instrument that would have shown
+it is the one nothing ran. It is recorded here rather than repaired in the same sitting because the repair changes a
+COMMIT GATE, and a gate edited at the end of a session is a gate whose own negative controls have not been re-run
+against the new shape.
+
+**THE REPAIR THE RAIL'S OWN WORDING IMPLIES, not yet applied.** "An empty population is a broken census" is true of a
+population that OUGHT to be non-empty. The discriminator is the SUBJECT, not the count: a fresh repository (HEAD unborn,
+or fewer tracked files than the smallest declared deep-tier population) makes an empty deep-tier population a FACT,
+while a repository that has deep-tier files and matches none of them is a BROKEN CENSUS. The rail already knows which
+files are tracked, so it can distinguish the two without a new declaration. It must keep failing closed for the second
+case - that is the case it was built for (BUG-1509).

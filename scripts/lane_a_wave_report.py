@@ -571,7 +571,7 @@ def audit(
             faults.append(f"(1) {tag} is declared with no reason - a declaration without a reason is a rumour")
         # ── (6) THE CORPUS OBSERVATION, AUDITED AFTER THE FACT ───────────────────────────────────────────
         acts = [str(a) for a in _need(cfg_corpus_acts, "acts", "corpus_acts")]
-        if bool(cfg_corpus_acts.get("record_observation", False)):
+        if bool(_need(cfg_corpus_acts, "record_observation", "corpus_acts")):
             if not wave.corpus_acts:
                 faults.append(f"(6) {tag} records NO corpus-act observation - clause 6 was checked at declaration "
                               f"time or it was not, and this row cannot tell a reader which: the declaration must "

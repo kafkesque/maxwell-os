@@ -13,11 +13,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1662 decisions (census stamp 82539db743b1f2bd, 2026-11-18) · 1437 bugs (367 open / 1068 closed / 2 held; highest OPEN = BUG-1587) · 122 open tasks (MUST 38 / SHOULD 80 / WORTH 4; OWNER-moved 1, pipeline-moved 121; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1663 decisions (census stamp aff1f8d0d9a2ffe5, 2026-11-18) · 1438 bugs (368 open / 1068 closed / 2 held; highest OPEN = BUG-1596) · 122 open tasks (MUST 38 / SHOULD 80 / WORTH 4; OWNER-moved 1, pipeline-moved 121; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1662 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 923 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1662, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1663 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 924 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1663, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 367 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 102 · 🟨 MED 198 · 🟩 LOW 52 · UNLABELLED 0 (BUG-757) of 367 open.
+> Open BUGS by severity (population = the census's 368 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 102 · 🟨 MED 199 · 🟩 LOW 52 · UNLABELLED 0 (BUG-757) of 368 open.
 >
 > **OWNER LANE (1) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -16698,3 +16698,21 @@ a mechanism repair are indistinguishable to every reader afterwards.
 Two limitations are disclosed in the code rather than hidden: a sentence-length LEADING parenthetical still decides
 (the leading slot is authoritative by convention and every legal park lives there), and on a colon-less heading the
 free-prose fallback still reads the whole heading.
+D3567 (2026-11-18) — delegation granularity is the lever, not the provider, and the tree already owns a fan-out door the conductor bypassed.
+
+A conductor declared "multi-step delegation is broken" after eight failures. That was wrong in the costly direction: the claim stops parallelising exactly where parallelising works. The 2x2, measured on the production harness with the same task, tools and instructions:
+
+- local, ONE unit per delegate, four in parallel: 4 of 4 completed, correct, 253 s each, $0.00
+- local, FOUR units batched into one brief: died twice (940 s and 807 s), no artifact, no verdict
+- free cloud, ONE unit: completed
+- free cloud, FOUR units batched: completed, and materially deeper — it quoted the blocks rather than paraphrasing them
+
+So the boundary is the local model at multi-step scale, and the harness is exonerated by its own evidence: the same call shape that failed at four units succeeded at one, on the same model, minutes later. The rule is therefore: fan out one unit of work per delegate, and escalate a multi-step brief to a free cloud provider. A batched brief is not more efficient — it is a single point of failure that costs the whole batch, and both failures burned fifteen minutes before reporting nothing.
+
+The larger finding: the tree already owns the governed door. `pipeline/subagent_fanout.py` implements the declared free-delegate wave with a concurrency cap, its own wave ledger, a pure planner, a three-name shape vocabulary and mutation coverage. Every ad-hoc delegate call in this session was a second, ungoverned path around machinery that already had a ledger and a refusal rule. That is BUG-1157's class a second time — the instrument exists and the invocation is missing — and the OS cannot see the difference, because an ad-hoc delegate writes its trace to the same journal the governed door writes to.
+
+Three faults the whole-set scan found, none of them visible to the fast tier: this session's own BUG-1466 controls were placed first in a fail-fast control list and pre-empted the control a reviewed mutation declares it expects to fire (order is part of the contract, D-2676 iv); a declared config key was read with a code default, the shadowed-declared shape D-2644 exists to catch; and a receipt pinned to the module count was re-recorded by its own printed remedy.
+
+Not done, deliberately: the boundary rehearsal's `fresh.first_commit` fault is a commit gate, and a gate edited at the end of a session is a gate whose negative controls have not been re-run against the new shape. It is filed as BUG-1596 with the discriminator the repair needs — the subject, not the count, decides whether an empty population is a fact or a broken census — and left open and red.
+
+The lesson worth carrying: the fast tier said zero faults and the commit boundary said ten of ten green on the commit that introduced one of these, because both subjects are declared deep. The cost of not running the whole set is not a slower session; it is a session that believes a measurement it never took.

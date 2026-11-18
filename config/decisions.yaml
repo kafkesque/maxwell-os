@@ -42728,3 +42728,54 @@ decisions:
   bugs:
   - BUG-1466
   does_not_supersede: []
+- id: D-3567
+  date: '2026-11-18'
+  state: ACTIVE
+  category: 'DELEGATION GRANULARITY IS THE LEVER, NOT THE PROVIDER: a local delegate is reliable at ONE unit of work and dies when four are batched into one brief, while a free cloud delegate survives the
+    batch - so a conductor that blames "the delegation harness" is blaming the wrong component and stops parallelising work that would parallelise fine'
+  title: 'Measure the delegation boundary instead of generalising from failures: four one-bug local delegates in parallel all succeeded and four bugs batched into one local delegate died twice, while the
+    same batch succeeded on a free cloud provider - and the tree already owns a governed fan-out door the conductor had bypassed'
+  decision: "THE DEFECT THIS ACT CLOSES IS BUG-1596, WHICH THE WHOLE-SET SCAN FOUND. A conductor session declared that \"multi-step delegation is broken\" after eight delegate failures in a row, and was\
+    \ WRONG in a way that costs real throughput: the claim stops parallelisation exactly where parallelisation works. MEASURED 2026-11-18, in a 2x2, on the production harness, same task, same tools, same\
+    \ instructions:\n  * LOCAL, ONE UNIT (gpt-oss-20b-MXFP4-Q8, one bug per delegate, FOUR delegates in parallel): 4 of 4 COMPLETED,\n    correct answers, 253 s wall each, $0.00.\n  * LOCAL, FOUR UNITS\
+    \ BATCHED into one brief (Qwen3.6-35B-A3B-oQ4e-mtp and Qwen3-Coder-30B-A3B-Instruct): died\n    TWICE, 940 s and 807 s of wall clock, `Other` and max-turns, no artifact and no verdict.\n  * FREE CLOUD,\
+    \ ONE UNIT (deepseek-v4-flash): COMPLETED.\n  * FREE CLOUD, FOUR UNITS BATCHED: COMPLETED, and its answers were materially deeper than the local batch's -\n    it quoted \"THE OPEN HALF, stated rather\
+    \ than hidden\" and \"REMEDY OWED (owner-held)\" from the blocks.\nSO THE BOUNDARY IS THE LOCAL MODEL AT MULTI-STEP SCALE, NOT THE HARNESS. The harness is exonerated by its own evidence: the same call\
+    \ shape that failed at four units succeeded at one, on the same model, minutes later. THE RULE, WHICH IS THE WHOLE POINT: FAN OUT ONE UNIT OF WORK PER DELEGATE AND ESCALATE A MULTI-STEP BRIEF TO A FREE\
+    \ CLOUD PROVIDER. Granularity is the parameter a conductor actually controls, and it was the only one that mattered. Corollary worth keeping: a batched brief is not \"more efficient\" - it is a single\
+    \ point of failure that costs the WHOLE batch when it dies, and both failures here burned fifteen minutes each before reporting nothing. A SECOND FINDING, LARGER THAN THE FIRST: THE TREE ALREADY OWNS\
+    \ A GOVERNED FAN-OUT DOOR AND THE CONDUCTOR BYPASSED IT. `pipeline/subagent_fanout.py` (capability `fanout`, entrypoint `start`, check `--selftest`) implements the declared free-delegate wave with `free_delegate_gate.fanout.concurrency`\
+    \ (= 3, \"one per declared rung\"), its own wave ledger (`governance/free_fanout_waves.jsonl`), a pure planner (`scripts/lib/free_fanout_plan.py`), a PURE shape classifier with a closed three-name vocabulary\
+    \ (`scripts/lib/free_wave_shape.py`, D-3357) and a brief deriver. Every ad-hoc goose `delegate` call in this session was a second, ungoverned path around machinery that already had a ledger, a concurrency\
+    \ cap, a refusal rule and mutation coverage. THAT IS BUG-1157's CLASS A SECOND TIME - the instrument exists and the invocation is missing - and it is the general form of the mistake: a conductor asked\
+    \ to parallelise reaches for the tool in its hand instead of the door the OS declared, and the OS cannot tell the difference because an ad-hoc delegate leaves its trace in the same journal the governed\
+    \ door writes to. WHAT WAS ALSO REPAIRED IN THIS ACT, ALL THREE FOUND BY THE WHOLE-SET SCAN AND NONE BY THE FAST TIER. (1) `scripts/bug_status.py` - this session's own BUG-1466 controls were placed\
+    \ FIRST in `SLOT_CASES`, and the selftest is FAIL-FAST, so they pre-empted the control that the reviewed mutation `status_slot_is_a_boundary_not_prose` DECLARES it expects to see fire. The mutation\
+    \ reported \"the runner DID go red, but not through the declared control\". The controls moved to the END of the tuple with the reason recorded beside them, because ORDER IS PART OF THE CONTRACT (D-2676\
+    \ iv): a mutation names its control, so a new control may not stand in front of a declaration. MEASURED after: `check_rail_mutations` 107 rules seen to red, rc 0. (2) `scripts/lane_a_wave_report.py`\
+    \ - `record_observation` is DECLARED in `config/lane_a_waves.yaml` and was read with a code default (`cfg.get(\"record_observation\", False)`), which is the shadowed-declared shape D-2644 exists to\
+    \ catch: the declared value and the fallback are two homes for one fact. Read now through `_need`, so a missing declaration is a refusal rather than a silent False. MEASURED after: 300 distinct shadowed-declared\
+    \ key(s), back under its shrink-only ceiling of 300. (3) the `check_config_defaults` receipt re-recorded 811 -> 813 modules by the rail's own printed remedy (D-2642: a measured field is re-recorded,\
+    \ never hand-edited). WHAT WAS DELIBERATELY NOT DONE: `check_boundary_rehearsal`'s `fresh.first_commit` fault was NOT repaired. It is a COMMIT GATE, and a gate edited at the end of a session is a gate\
+    \ whose negative controls have not been re-run against the new shape. It is filed as BUG-1596 with the discriminator the repair needs (the subject, not the count, decides whether an empty population\
+    \ is a fact or a broken census) and left OPEN and RED, honestly. THE META-LESSON, WHICH IS THE ONE WORTH CARRYING: THE FAST TIER REPORTED `0 fault(s)` AND THE COMMIT BOUNDARY REPORTED `10/10` ON THE\
+    \ COMMIT THAT INTRODUCED (1), because `check_boundary_rehearsal` and the shadowed-declared census are DECLARED DEEP. A fast scan is a READING of the ladder and never the whole-set verdict (T-447/D-2983),\
+    \ so three faults - one of them introduced by the conductor itself - sat behind a green receipt until a 1172.8 s scan ran. The cost of not running the whole set is not a slower session; it is a session\
+    \ that believes a measurement it never took. That is BUG-1157's thesis, and this act is its second independent confirmation."
+  files:
+  - scripts/bug_status.py
+  - scripts/lane_a_wave_report.py
+  - governance/buglog.md
+  - governance/ladder_scan_journal.jsonl
+  related:
+  - D-3357
+  - D-2689
+  - D-2644
+  - D-3036
+  - T-447
+  - T-417
+  bugs:
+  - BUG-1596
+  - BUG-1466
+  does_not_supersede:
+  - D-3566

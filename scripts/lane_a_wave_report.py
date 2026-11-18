@@ -719,6 +719,20 @@ def audit(
         faults.append(f"(6) {len(open_waves)} wave(s) are open at once ({', '.join(open_waves)}) against "
                       f"rules.max_concurrent_waves={max_open} - parallel waves are parallel acts writing one "
                       "register, which is what clause 6 bounds")
+    #: D-3570 (owner word 2026-11-18): A LICENCE MUST EXPIRE. `closure.pass_rc_licence` admits a non-zero exit code
+    #: for ONE bug, and its duration was the sentence "a licence is deleted when its bug closes" - a CONVENTION where
+    #: a CHECK belongs, which is the class this repository punishes everywhere else and which this rail itself was
+    #: written to refuse one field over. A licence is an exception to a gate; an exception with no expiry is a
+    #: permanent widening that nobody re-reads. So: every declared licence must name a row that is STILL DECLARED by
+    #: SOME wave. Once the row leaves its wave - closed, or moved to another lane - the licence has done its work and
+    #: must be deleted, and leaving it behind is a FAULT rather than a note, because a stale licence is a gate that
+    #: would still admit a non-zero code for a bug nobody is working.
+    declared_rows = {bug for wave in waves for bug in wave.rows}
+    for licensed_bug in sorted(cfg["closure"].get("pass_rc_licence") or {}):
+        if licensed_bug not in declared_rows:
+            faults.append(f"(7) the pass_rc licence for {licensed_bug} names a bug that NO wave declares any more - "
+                          "the licence has done its work and must be DELETED, because an exception that outlives its "
+                          "row is a gate quietly admitting a non-zero exit code for work nobody is doing")
     return (1 if faults else 0), faults, notes
 
 
@@ -1259,6 +1273,18 @@ def selftest() -> int:
                   corpus_acts={"T-409": "done", "T-415": "done"})
     cases.append(("(1) two open waves against max_concurrent_waves=1 -> rc 1", False,
                   audit([_wave(["BUG-1"]), second], part, {"BUG-1", "BUG-3"}, {}, cfg, tracked)))
+
+    # ── (7) D-3570: a licence admits a non-zero code for ONE row and MUST EXPIRE with that row ──────────
+    #: Two directions, because "the licence expired" is only half a rule: a licence for a row that IS still declared
+    #: must stay quiet, or the check would refuse the very exception it exists to police.
+    live_lic = dict(cfg["closure"])
+    live_lic["pass_rc_licence"] = {"BUG-1": {"rc": 1, "decision": "D-3568"}}
+    lic_cfg = dict(cfg)
+    lic_cfg["closure"] = live_lic
+    cases.append(("(7) a licence for a row the wave still declares -> rc 0", True,
+                  audit([_wave(["BUG-1"])], part, {"BUG-1"}, {}, lic_cfg, tracked)))
+    cases.append(("(7) a licence whose row NO wave declares any more -> rc 1", False,
+                  audit([_wave(["BUG-2"])], part, {"BUG-1", "BUG-2"}, {}, lic_cfg, tracked)))
 
     # ── clause 2: a delegate cannot be the closer, and an unattributed closure is not a closure ──────────
     cases.append(("(2) a closure attributed to a delegate -> rc 1", False,

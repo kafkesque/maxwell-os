@@ -116,8 +116,13 @@ closure:
   #:   * DECISION-BACKED: the named decision must RESOLVE in config/decisions.yaml, so the exception is accountable
   #:     to a record rather than to the conductor's memory (a licence whose decision does not resolve is refused).
   #:   * NON-SUPPRESSING: the rail has already printed every fault the rc reports; the licence never silences one.
-  #: It is also SHRINK-ONLY in spirit: a licence is deleted when its bug closes, and a second bug wanting one is a
-  #: decision, not an edit.
+  #: D-3570 (owner word 2026-11-18): A LICENCE MUST EXPIRE, AND EXPIRY IS A CHECK RATHER THAN A SENTENCE. This comment
+  #: used to say the licence is "shrink-only in spirit: a licence is deleted when its bug closes" - a CONVENTION where
+  #: a CHECK belongs, which is the class this repository punishes everywhere else and which this file was written to
+  #: refuse one field over. `scripts/lane_a_wave_report.py#audit` rule (7) now REFUSES a licence whose bug NO wave
+  #: declares any more: once the row leaves its wave the licence has done its work and must be deleted, because an
+  #: exception that outlives its row is a gate quietly admitting a non-zero exit code for work nobody is doing.
+  #: A second bug wanting a licence is still a decision, not an edit.
   pass_rc_licence:
     BUG-1157:
       rc: 1

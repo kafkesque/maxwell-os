@@ -42847,3 +42847,36 @@ decisions:
   - BUG-1596
   does_not_supersede:
   - D-3567
+- id: D-3570
+  date: '2026-11-18'
+  state: ACTIVE
+  category: 'AN EXCEPTION MUST EXPIRE, AND EXPIRY IS A CHECK RATHER THAN A SENTENCE: a licence that admits a non-zero exit code for one row was governed by the sentence "it is deleted when its bug closes",
+    which is a convention where a check belongs and the exact class this repository refuses everywhere else'
+  title: Refuse a pass_rc licence whose row no wave declares any more, so a closure exception cannot outlive the work it was granted for - and make the config comment name the rule instead of the intention
+  decision: 'THE DEFECT THIS ACT CLOSES IS BUG-1596, WHICH D-3569 REPAIRED; THIS RECORD REPLACES THE HOLE THE REPAIR ITSELF INTRODUCED. D-3568 admitted a non-zero exit code for BUG-1157 through `closure.pass_rc_licence`,
+    and hardened it five ways (per-bug, exact, decision-backed, one home, non-suppressing). Its DURATION was governed by a sentence: "It is also SHRINK-ONLY in spirit: a licence is deleted when its bug
+    closes". That is a CONVENTION where a CHECK belongs - the same class this repository refuses everywhere else, and the same class the rail carrying the sentence was written to police one field over.
+    The conductor who introduced the exception introduced the defect with it, in the same commit, which is exactly the pattern worth naming: an exception is a widening, and a widening with no expiry is
+    a permanent one that nobody re-reads. THE RULE. `scripts/lane_a_wave_report.py#audit` rule (7) REFUSES a `pass_rc_licence` whose bug no wave declares any more. Once a row leaves its wave - closed, or
+    moved to another lane - the licence has done its work and must be DELETED, because an exception that outlives its row is a gate quietly admitting a non-zero exit code for work nobody is doing. It is
+    a FAULT and not a note, because the failure mode is silent: a stale licence adds a permission no reader is looking for. CONTROLS 50 -> 52, in BOTH directions, because "the licence expired" is only half
+    a rule. A licence for a row that IS still declared must stay QUIET, or the check would refuse the very exception it exists to police; and a licence whose row no wave declares must FIRE. The live reading
+    is quiet today for the right reason: BUG-1157 is still a declared row of W-001, so its licence is live and valid. WHAT WAS ALSO CORRECTED, AND IT MATTERS AS MUCH AS THE RULE. `config/lane_a_waves.yaml`
+    carried the sentence this check replaces. Leaving it would have left the file claiming an intention while the rail enforced a rule - a second home for one fact, and the exact drift D-3567 was filed
+    about. The comment now NAMES the enforcement (rule (7)) and keeps the shrinking instruction as the operational consequence rather than as the guarantee. WHAT THIS DOES NOT DO: it does not shorten the
+    licence while its row is live (BUG-1157''s closure legitimately rests on it), it does not license any other bug, and it does not retroactively justify an earlier closure. rc 2 remains FATAL and unlicensable.'
+  files:
+  - config/lane_a_waves.yaml
+  - scripts/lane_a_wave_report.py
+  related:
+  - D-3568
+  - D-3569
+  - D-3507
+  - T-417
+  bugs:
+  - BUG-1596
+  - BUG-1157
+  does_not_supersede:
+  - D-3569
+  - D-3567
+  - D-3568

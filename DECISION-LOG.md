@@ -13,9 +13,9 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1665 decisions (census stamp 521d0594c57558f7, 2026-11-18) · 1438 bugs (366 open / 1070 closed / 2 held; highest OPEN = BUG-1587) · 122 open tasks (MUST 38 / SHOULD 80 / WORTH 4; OWNER-moved 1, pipeline-moved 121; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1666 decisions (census stamp 759b21eb6f2464b1, 2026-11-18) · 1438 bugs (366 open / 1070 closed / 2 held; highest OPEN = BUG-1587) · 122 open tasks (MUST 38 / SHOULD 80 / WORTH 4; OWNER-moved 1, pipeline-moved 121; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1665 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 926 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1665, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1666 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 927 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1666, D-2987/BUG-765)
 >
 > Open BUGS by severity (population = the census's 366 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 101 · 🟨 MED 198 · 🟩 LOW 52 · UNLABELLED 0 (BUG-757) of 366 open.
 >
@@ -16736,3 +16736,12 @@ The fix is the discriminator the bug already named before anybody wrote it. Zero
 The residual is disclosed. A tier rule whose declarations stopped matching anything would now read as the same note. A real tree always holds deep-tier files, so the first run that has one is the run that detects a rule which stopped matching. The alternative — failing closed on an empty subset — was measured to refuse a legitimate commit, and that is the worse error: it blocks work instead of reporting it. A guard that cannot fire on the legitimate case has already decided the legitimate case is impossible.
 
 Measured after: the rehearsal is green end to end — fresh first commit, normal commit, partial commit, two planted violations refused by their declared rail, seven rail selftests firing, no declared debt — and the live reading is unchanged in substance at one declared file of 846.
+D3570 (2026-11-18) — an exception must expire, and expiry is a check rather than a sentence.
+
+D-3568 admitted a non-zero exit code for BUG-1157 and hardened the admission five ways. Its duration was governed by a sentence: "shrink-only in spirit: a licence is deleted when its bug closes". That is a convention where a check belongs — the same class this repository refuses everywhere else, and the same class the rail carrying the sentence was written to police one field over. The conductor who introduced the exception introduced the defect with it, in the same commit. That is the pattern worth naming: an exception is a widening, and a widening with no expiry is a permanent one that nobody re-reads.
+
+The rule is now a fault, not a note. Audit rule (7) refuses a licence whose bug no wave declares any more. Once a row leaves its wave — closed, or moved to another lane — the licence has done its work and must be deleted, because an exception that outlives its row is a gate quietly admitting a non-zero exit code for work nobody is doing. It fires as a fault because the failure mode is silent: a stale licence adds a permission no reader is looking for.
+
+The controls run in both directions, because "the licence expired" is only half a rule. A licence for a row still declared must stay quiet, or the check would refuse the very exception it exists to police. The live reading is quiet today for the right reason: BUG-1157 is still a declared row of W-001.
+
+The config comment that carried the sentence was corrected too, and that matters as much as the rule. Leaving it would have left one file claiming an intention while the rail enforced a rule — a second home for one fact, and the exact drift D-3567 was filed about.

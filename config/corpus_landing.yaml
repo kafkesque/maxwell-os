@@ -45,6 +45,11 @@ lanes:
       more books cannot REDUCE a cluster's diversity, so an extraction here cannot be invalidated by
       a later batch. MEASURED 2026-11-18: 4,537 clusters of 17,905, of which 2,064 are extracted
       (45.5%), leaving 2,473 = 10.6 h at the measured 15.4 s/cluster (T-381/D-3459).
+      CONVERGENCE-SETTLED IS NECESSARY AND NOT SUFFICIENT: it says the cluster will not improve, not
+      that its TEXT can certify a claim. Lane 1 is the WORST lane by source quality - MEASURED by
+      worst-class over the S1.5 frame (BUG-1467): CLEAN 1.6% (73 of 4,537), DIRTY 42.1% (1,912),
+      SCRAMBLED 56.2% (2,552). The `admissibility` block below is the second gate, and an extraction
+      that satisfies this clause while failing that one is the act this file exists to refuse.
   lane_2:
     rule: 'source_diversity == 1'
     meaning: single-source - one work, no second voice
@@ -69,6 +74,41 @@ doctrine:
     lane_2 and lane_3 may be extracted only after `corpus_state.open` is declared false, which means
     the corpus pass has consumed the worklist and no further batch is planned. The release is a
     DECLARATION in this file, not a judgment call at the shell: the rail reads it.
+
+#: THE SECOND GATE. A lane can be convergence-settled and the corpus still inadmissible, so an
+#: extraction must satisfy BOTH clauses. Every prerequisite below is an OPEN MUST row with its own
+#: named instrument - this block is not new debt, it is the map of debt that already exists, and it
+#: lives here because THIS is the decision point where the debt turns into a 10.6 h spend.
+admissibility:
+  baseline_extracted:
+    lane_1: 2064
+  prerequisites:
+    - id: T-396
+      what: >-
+        the S0 provenance stamp (source_container_path + source_container_sha256 + text_layer) on
+        every derived .md. BUG-1477: 19 books served as CLEAN / CLEAN_MINOR are unverified OCR
+        transcriptions, and nothing in the pipeline can tell a native layer from a machine one.
+      discharged: false
+    - id: T-392
+      what: >-
+        the supersede / content-identity merge layer. Without it a repaired book's re-extraction
+        either CLOBBERS a live FB (INSERT OR REPLACE on fb_id - the BUG-195 class) or forks a twin
+        and leaves the corrupted row in the store forever (BUG-700). D-3473: also the reason batch 2
+        cannot be glued to batch 1 on cluster id.
+      discharged: false
+    - id: T-390
+      what: >-
+        S5 and S6 consume source_quality. MEASURED: the live store holds 1,359 ALL-corrupt rows of
+        7,649, of which 758 carry classification_status CLEAN and s5_reason entail - corruption is
+        retrievable as trusted knowledge TODAY, and the missing consumer is why.
+      discharged: false
+  because: >-
+    MEASURED 2026-11-18 (BUG-1467 worst-class over the S1.5 frame): lane 1 is 1.6% CLEAN. MEASURED
+    2026-11-15 (REMEDIATION_V2_20261115.md, D-3489): the whole remediation is 5 DOWNLOAD, 422
+    RECONVERT, 182 RESOLVE_ID - so "re-download the corrupt books" is 5 books, not hundreds, and the
+    real upstream cost is 422 conversions. Until those land, every lane-1 cluster extracted from a
+    to-be-re-converted book is extraction that the repair invalidates (T-398's rule: zero download,
+    re-extract the 19 whose SOURCE is clean).
 
 #: THE DEFECT THIS DOCTRINE DOES NOT FIX, DECLARED SO IT IS NOT MISTAKEN FOR FIXED.
 reconciliation:

@@ -141,6 +141,54 @@ def doctrine_faults(cfg: dict) -> list[str]:
     return faults
 
 
+def admissibility_faults(cfg: dict, report: dict) -> list[str]:
+    """The SECOND gate: a lane may be convergence-settled and the corpus still inadmissible.
+
+    Convergence tells you a cluster will not improve; it says nothing about whether the cluster's TEXT
+    can certify a claim. Lane 1 is the worst lane by source quality (1.6% CLEAN, BUG-1467), so an
+    extraction there is refused while a declared prerequisite is undischarged - and the refusal is
+    counted against a BASELINE, so the population already extracted before this gate existed is
+    grandfathered rather than made permanently red (a rail that always reds carries no information).
+    """
+    block = cfg.get("admissibility")
+    if not isinstance(block, dict) or "prerequisites" not in block:
+        return [
+            "no `admissibility` block - a doctrine that states no prerequisite is stating that NOTHING "
+            "is owed, which must be an explicit declaration and never an omission (fail-closed)"
+        ]
+    prereqs = block.get("prerequisites")
+    if not isinstance(prereqs, list):
+        return ["admissibility.prerequisites is not a list"]
+    if not prereqs and not block.get("none_because"):
+        return [
+            "admissibility.prerequisites is EMPTY with no `none_because` - an empty debt list must be "
+            "declared with its reason, never inferred from an absent key"
+        ]
+    undischarged: list[str] = []
+    for item in prereqs:
+        if not isinstance(item, dict) or not item.get("id") or not isinstance(item.get("discharged"), bool):
+            return [f"an admissibility prerequisite is unreadable ({item!r}) - each must name an id and a boolean `discharged`"]
+        if item["discharged"] is not True:
+            undischarged.append(str(item["id"]))
+    baseline_map = block.get("baseline_extracted")
+    baseline = baseline_map.get(LANE_1) if isinstance(baseline_map, dict) else None
+    if not isinstance(baseline, int):
+        return [
+            "admissibility.baseline_extracted.lane_1 is not an integer - the already-extracted population "
+            "must be COUNTED (a measured field), never assumed"
+        ]
+    grown = int(report.get("extracted", {}).get(LANE_1, 0)) - baseline
+    report["admissible"] = {"undischarged": undischarged, "baseline": baseline, "grown": grown}
+    if report.get("open") is True and undischarged and grown > 0:
+        return [
+            f"{grown} lane_1 cluster(s) extracted BEYOND the declared baseline {baseline} while "
+            f"{len(undischarged)} admissibility prerequisite(s) are undischarged {undischarged} - a "
+            "convergence-settled lane is not an ADMISSIBLE one: the repair these rows owe would "
+            "invalidate the extraction, and T-392 makes a re-extraction clobber or fork (BUG-195/BUG-700)"
+        ]
+    return []
+
+
 def census(cfg: dict, root: Path | None = None) -> tuple[dict, list[str]]:
     """Count the lanes, join the extraction to them, and refuse a premature lane."""
     base = REPO if root is None else Path(root)
@@ -181,6 +229,7 @@ def census(cfg: dict, root: Path | None = None) -> tuple[dict, list[str]]:
         report["extracted"] = per
         report["extracted_total"] = len(done)
         report["extracted_unknown"] = unknown
+        faults.extend(admissibility_faults(cfg, report))
     else:
         faults.append(
             f"the declared S2 checkpoint is ABSENT ({s2_path}) - the extraction cannot be joined to "
@@ -218,6 +267,13 @@ def _print_report(report: dict, faults: list[str]) -> None:
     unknown = report.get("extracted_unknown")
     if unknown:
         print(f"  note         : {unknown} extracted cluster id(s) are not in this clustering")
+    admissible = report.get("admissible") or {}
+    if admissible.get("undischarged"):
+        print(
+            f"  admissibility: {len(admissible['undischarged'])} prerequisite(s) UNDISCHARGED "
+            f"{admissible['undischarged']} - extracted {admissible.get('grown', 0)} cluster(s) beyond "
+            f"the declared baseline {admissible.get('baseline')}; further extraction is refused"
+        )
     recon = (report.get("reconciliation") or {})
     if recon:
         print(
@@ -253,7 +309,8 @@ def main(argv: list[str] | None = None) -> int:
 
 # ── controls: known-answer, each asserting the rail CANNOT pass the case it exists for ────────────
 
-def _fixture(tmp: Path, *, open_state: object, extracted: list[str], singletons: list[str] | None = None) -> dict:
+def _fixture(tmp: Path, *, open_state: object, extracted: list[str], singletons: list[str] | None = None,
+             prereqs: list[dict] | None = None, baseline: int = 0) -> dict:
     """A tiny corpus tree whose lanes are known by construction: c1 corroborated, c2 single, s0 alone."""
     (tmp / "clusters.jsonl").write_text(
         json.dumps({"cluster_id": "c1", "source_diversity": 2}) + "\n"
@@ -275,6 +332,12 @@ def _fixture(tmp: Path, *, open_state: object, extracted: list[str], singletons:
             LANE_3: {"settled": False},
         },
         "doctrine": {"extract_now": [LANE_1], "deferred_while_open": [LANE_2, LANE_3]},
+        "admissibility": {
+            "baseline_extracted": {LANE_1: baseline},
+            "prerequisites": (
+                prereqs if prereqs is not None else [{"id": "T-000", "what": "fixture", "discharged": True}]
+            ),
+        },
     }
 
 
@@ -377,6 +440,43 @@ def selftest() -> int:
         check(
             "a lane outside the declared vocabulary is a FAULT",
             any("unknown lane" in f for f in faults),
+            faults,
+        )
+
+    open_prereqs = [{"id": "T-396", "what": "provenance stamp", "discharged": False}]
+
+    with tempfile.TemporaryDirectory() as tmpdir:
+        tmp = Path(tmpdir)
+        cfg = _fixture(tmp, open_state=True, extracted=["c1"], prereqs=open_prereqs, baseline=1)
+        report, faults = census(cfg, root=tmp)
+        check(
+            "an ALREADY-EXTRACTED population inside the baseline is grandfathered, not made red",
+            not faults and report["admissible"]["grown"] == 0,
+            (report, faults),
+        )
+
+        cfg = _fixture(tmp, open_state=True, extracted=["c1"], prereqs=open_prereqs, baseline=0)
+        _, faults = census(cfg, root=tmp)
+        check(
+            "a lane_1 extraction BEYOND the baseline while a prerequisite is undischarged is a FAULT",
+            len(faults) == 1 and "T-396" in faults[0] and "ADMISSIBLE" in faults[0],
+            faults,
+        )
+
+        cfg = _fixture(tmp, open_state=True, extracted=["c1"], prereqs=[{"id": "T-396", "what": "x"}], baseline=1)
+        _, faults = census(cfg, root=tmp)
+        check(
+            "a prerequisite with no boolean `discharged` is a FAULT, never read as discharged",
+            any("unreadable" in f for f in faults),
+            faults,
+        )
+
+        cfg = _fixture(tmp, open_state=True, extracted=["c1"])
+        cfg.pop("admissibility")
+        _, faults = census(cfg, root=tmp)
+        check(
+            "an ABSENT admissibility block is a FAULT - nothing owed must be declared, not omitted",
+            any("no `admissibility` block" in f for f in faults),
             faults,
         )
 

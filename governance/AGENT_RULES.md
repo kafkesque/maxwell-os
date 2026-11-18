@@ -895,3 +895,39 @@ finding, and it must be stated rather than assumed.
 **What it does NOT license.** It is not a permission gate: it never blocks a run the owner has already approved. It is a
 DISCLOSURE duty, so a run is never proposed against a register nobody read, and a refutation arrives before the work
 rather than after it.
+
+## STANDING RULE (owner question, 2026-11-18) — A RECOMMENDATION WITHOUT A FALSIFIER IS A HYPOTHESIS, AND HYPOTHESES MAY NOT BE ACTED ON
+
+The owner asked the only question that matters after a2: *"how should I trust any of your recommendations from now on?"*
+The answer is not "trust me more carefully". It is that a recommendation should not be trusted at all, and should not need
+to be. Every recommendation made in this repository must now carry TWO things, and a recommendation missing either is
+downgraded to a hypothesis that may be discussed and may not be executed:
+
+  1. **THE FALSIFIER.** The measurement that would prove the recommendation WRONG. Not a risk, not a caveat - a number
+     with a direction. "It is safe to delete X" is not a recommendation; "X has 0 live readers, measured by Y" is.
+  2. **THE COMMAND.** The exact invocation that takes that measurement, so the owner can run it without believing
+     anything. A falsifier nobody can execute is a rhetorical device.
+
+**IF NO COMMAND EXISTS, THE FIRST ACTION IS TO BUILD IT — NOT TO PROCEED.** This is the rule whose absence produced
+a2. The archive was argued on REPRODUCIBILITY (`safe_delete.py` copies and digest-verifies, so the bytes are always
+recoverable - true) and nobody asked the second question, DEPENDENCY (does anything still name this path?). One axis was
+cheap to measure and the other had no instrument at all, so the argument converged on the axis that could be measured.
+That is not carelessness; it is what happens when a decision is made in the shape of the available evidence. The
+remedy is not more care, it is refusing to decide on a partial axis.
+
+**IRREVERSIBLE ACTS ARE REPLAYED AGAINST THEIR INSTRUMENT BEFORE THEY ARE PROPOSED.** Archives, store writes,
+re-clusterings, migrations: the act is run through the gate first, in a form that changes nothing, and the gate's
+verdict is quoted in the proposal. `pipeline/safe_delete.py --dependents-ok` exists because of this rule; replayed
+against a2 it refuses all three directories, 22 / 14 / 7 live readers. A recommendation refused by its own instrument
+was never a recommendation.
+
+**THE COROLLARY, WHICH IS THE PART THAT KEEPS THIS HONEST.** A gate that cannot answer must REFUSE. `dependents_of()`
+returns `proven=False` when it cannot scan (not a checkout, git absent, subprocess failure) and that refuses even with
+an owner word, because a licence that also licenses not-looking is not a gate (DC-01). Every new gate written under
+this rule carries that limb, and its controls must include the cannot-answer case, not only the broken-subject case.
+
+**WHY THE EXISTING 1,448 GUARDRAILS DID NOT STOP IT.** They were all checks of the same two axes - do the bytes match
+their receipts, and does a declaration agree with its code. None of them asked who NAMES a path, so every one of them
+read green while the act that broke two declared receipts proceeded. A guardrail set is only as strong as its axes, and
+a new axis is discovered by a failure, never by adding a second check to an axis already covered. The response to a
+failure of this kind is therefore a NEW QUESTION AT THE CHOKEPOINT, not a new guard beside the old ones.

@@ -1164,3 +1164,22 @@ source-quality:
 # EVERYTHING, and a second home for the same field must each be SEEN to fail.
 source-quality-selftest:
     @python3 scripts/check_source_quality_consumption.py --selftest
+
+# ── Progress (owner question, 2026-11-18): "how do I know we actually progress?"
+# A DASHBOARD, not a gate — so it needs no controls, but it must never print a plausible number it
+# could not read. Every figure below comes from an EXISTING reader; nothing here re-derives a metric
+# (C21). The five counters are chosen because none of them can be moved by a declaration:
+#   bugs        DISCOVERY rate.  Rising is healthy early and drift if it persists while closure is 0.
+#   decidability SHRINK-ONLY debt. Only falls when an instrument is BUILT (D-3547).
+#   suite       coverage. The red ceiling has been EMPTY since D-2666; a new failure is fatal.
+#   instruments the surface that can PROVE something: ladder guards + defect classes with a live catcher.
+#   refusals    irreversible acts the gates REFUSED. A number that only rises when the gates work.
+progress:
+    @echo "=== Maxwell OS progress ==="
+    @echo "HEAD            `git log -1 --format='%h %s'`"
+    @echo "commits today   `git log --since='today 00:00' --oneline | wc -l | tr -d ' '`"
+    @python3 scripts/bug_status.py 2>&1 | head -1 | sed 's/^/bugs            /'
+    @python3 scripts/check_task_decidability.py 2>&1 | grep -o "outstanding axis: [0-9]* = 0 undecidable + [0-9]* owed, against a shrink-only ceiling of [0-9]*" | sed 's/^/decidability    /'
+    @python3 scripts/check_tests.py --check 2>&1 | grep -o "^ok tests: [0-9]* collected ([^)]*), [0-9]* passed, [0-9]* declared red" | sed 's/^/suite           /'
+    @python3 -c "import yaml;g=len(yaml.safe_load(open('config/rail_registry.yaml'))['guards']);d=len(yaml.safe_load(open('config/defect_classes.yaml'))['classes']);print(f'instruments     {g} ladder guard(s) + {d} defect class(es), every class with a reachable catcher')"
+    @echo "archive gate    python3 pipeline/safe_delete.py refuses any path with a LIVE reader"

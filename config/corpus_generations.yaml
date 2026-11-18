@@ -1,0 +1,114 @@
+schema_version: "1.0"
+updated: "2026-11-18"
+authority: [T-392, T-413, T-396, T-407, BUG-1432, BUG-1433, BUG-1435, BUG-1600]
+
+#: THE QUESTION THIS FILE ANSWERS. "If clustering must happen all at once, what does a future batch
+#: look like - do clusters expand? how does convergence survive?" The answer is a CONTRACT about
+#: identity, not a mechanism: a cluster NEVER expands, every layer has exactly one identity, only ONE
+#: of those identities may cross a generation boundary, and that one is not stamped yet.
+statement: >-
+  A cluster is immutable once named. A batch does not grow a cluster; it creates a new cluster space
+  under a new run id, and coherence between generations is carried at the STORE by content identity,
+  never by cluster id. Within a generation the key is the run id; across generations it is the
+  evidence key. There is no third rule.
+
+generations:
+  serving:
+    run: rechunk-v4-20260929
+    s1: knowledge pipeline/stage1_chunk/rechunk-v4-20260929/checkpoint.jsonl
+    state: served_frozen
+    because: >-
+      7,649 store rows cite this run. It is never re-cut, never re-chunked, never deleted: a served row
+      whose provenance names a file that no longer exists is a debt no later stage can pay.
+  building:
+    run: corpus-pass-20261112
+    s1: knowledge pipeline/stage1_chunk/corpus-pass-20261112/checkpoint.jsonl
+    s4: knowledge pipeline/stage4_merge/corpus-pass-20261112/checkpoint.jsonl
+    state: under_construction
+    recuttable: true
+    because: >-
+      It has produced ZERO served rows (its S4/S5/S6 do not exist). Re-cutting a clustering costs what
+      has been EXTRACTED, not what has been clustered: 2,064 clusters x 15.4 s = 8.8 h, and nothing in
+      the store. That is the cheapest a clean re-cut will ever be, and it stops being cheap the moment
+      a pass lands.
+  future:
+    rule: delta
+    authority: T-413
+    because: >-
+      D-3500 rule 4: grow by ADDITION, never by re-chunk. corpus-pass re-chunked the corpus and
+      orphaned a complete S0-S6 pass, which is why the project had nothing servable while holding
+      1,486 books. A new batch enters under its own run id and is merged at S6.
+
+identity:
+  join_key: evidence
+  forbidden_joins: [cluster_id, fb_id, segment_id]
+  layers:
+    - layer: segment
+      key: 'segment_id = sha256(text)'
+      scope: content_addressed
+      survives_generation: partial
+      because: >-
+        MEASURED 2026-11-18 against the two live S1 checkpoints: of the 933 books both runs hold,
+        193,163 of 335,602 segments (57.6%) carry the SAME segment_id. The other 42.4% were re-cut,
+        so content addressing survives MOSTLY and cannot be relied on - a key that misses 42% of the
+        same book's text is a sampling key, not an identity.
+    - layer: cluster
+      key: cluster_id
+      scope: generation_local
+      survives_generation: never
+      because: >-
+        BUG-1432/BUG-1433: cluster ids re-cut ALMOST ENTIRELY on a tiny insertion, and
+        run_stage1_5() loads every segment and clusters globally with no subset mode (T-392 evidence).
+        Joining on cluster_id across generations is a category error, not a risk.
+    - layer: fb
+      key: 'fb_id = sha256(name + definition)'
+      scope: phrasing_local
+      survives_generation: never
+      because: >-
+        stage2_extract.py:1186. Identity IS the generator's wording, so a re-extracted principle is a
+        new id by construction; MEASURED 2026-11-18, only 6.7% of one run's extracted names collide
+        with the store's (BUG-1600).
+    - layer: evidence
+      key: '(source_book, excerpt_sha16)'
+      scope: cross_generation
+      survives_generation: always
+      stamped: false
+      owned_by: [T-396, T-407]
+      because: >-
+        The gold frame's identity (T-392 evidence) and the ONLY key whose definition does not depend on
+        where a chunk boundary fell. It is the key cross-generation convergence will be accumulated on.
+        NOT STAMPED: no checkpoint, receipt or store column carries it, which is why every batch today
+        would duplicate rather than corroborate.
+
+#: HOW CONVERGENCE ACCUMULATES ACROSS BATCHES, AND WHERE IT BREAKS TODAY.
+convergence:
+  within_a_generation: 'source_diversity >= 2 inside one clustering (config/corpus_landing.yaml lanes)'
+  across_generations: >-
+    at S6, by the dedup gate's link_duplicate path: an arriving FB that resolves to a served row merges
+    its source set into that row (source_ids unions). This is the ONLY accumulation mechanism.
+  broken_limb: >-
+    BUG-1435 (MED, PARTIALLY FIXED): source_books / source_authors / citation / primary_source now
+    derive from the unioned source_ids, but source_segments / evidence_passages / source_clusters /
+    source_principle_ids still name the FIRST generation. A row that claims five voices and cites one
+    is a corroboration collapse (T-119) in the exact column this contract depends on.
+  near_duplicate_rule: >-
+    T-392 limb (4): a REWORDED principle must be SURFACED as a near-duplicate candidate and must be
+    neither silently merged nor silently served twice. The decision belongs to the verifier, never to a
+    similarity score (D-3476).
+
+measured:
+  serving_s1_segments: 295079
+  building_s1_segments: 442840
+  shared_books: 933
+  segment_id_chunk_stability: 0.576
+  chunk_churn: 0.424
+  because: >-
+    MEASURED 2026-11-18, read-only, from the two S1 checkpoints. This is the number that decides the
+    whole cross-generation design, and it must be RE-RECORDED (never hand-edited, D-2642) whenever the
+    chunker changes: a change that moves this figure is a change to how batches join.
+
+ceiling:
+  cross_generation_landing_while_unstamped: 0
+  because: >-
+    Until the evidence key is stamped, a second generation can only DUPLICATE, never corroborate, so
+    the number of legal unattributed cross-generation landings is zero. Build the stamp, then land.

@@ -186,6 +186,9 @@ dormant:
   #: (58 MB) and `knowledge pipeline/stage4_merge/rechunk-v4-20260929/checkpoint.jsonl` (77 MB), and BOTH ARE
   #: UNTRACKED by git (`git ls-files --error-unmatch` refuses each). A ladder line would therefore be FATAL on a
   #: fresh clone - a rail that cannot fire where it is green is a rail that cannot be trusted where it is red.
+  scripts/check_generation_identity.py:
+    exercised_by: ['justfile']
+    reason: 'the `generation-identity` recipe (justfile) is its only invoker; its subject is the two S1 checkpoints (~1.2 GB, UNTRACKED) plus a live re-measure of chunk stability, so a fresh clone has no joint to measure and a ladder line would turn green health red on a fact the tree cannot repair (the same measured reason as scripts/check_absent_id_routes.py)'
   scripts/check_corpus_landing.py:
     exercised_by: ['justfile']
     reason: 'the `corpus-landing` recipe (justfile) is its only invoker; its subject is the 41 MB S1.5 clustering plus 41,889 singletons, all UNTRACKED run data a fresh clone does not carry, so it measures when a corpus lands rather than on every health (the same measured reason as scripts/check_absent_id_routes.py)'

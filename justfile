@@ -1131,3 +1131,10 @@ absent-id-routes:
 # (11/11 known-answer controls) is the part a ladder could run - it needs no corpus.
 corpus-landing:
     @python3 scripts/check_corpus_landing.py
+
+# T-392/T-413: THE GENERATION IDENTITY CENSUS. An OPERATOR lane, never a ladder line, for the measured reason the two
+# rails above share: its subjects are the two S1 checkpoints (~1.2 GB, UNTRACKED), so a fresh clone has no joint to
+# measure and a ladder line would turn green health red on a fact the tree cannot repair. `--record` re-records the
+# measured chunk stability (D-2642) when the chunker moves, which is what changes HOW BATCHES JOIN.
+generation-identity:
+    @python3 scripts/check_generation_identity.py

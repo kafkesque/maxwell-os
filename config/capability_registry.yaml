@@ -193,13 +193,22 @@ capabilities:
     - scripts/check_tests.py
     - scripts/check_untimed_join.py
     - scripts/check_verification_sequence.py
+    #: D-3563 (BUG-1587 step 2): TWO DECLARATIONS DERIVED FROM THE ONE HOME THAT ALREADY SAYS WHO READS THEM, not from
+    #: a grep. `config/declaration_consumers.yaml` declares each declaration's consumers and calls itself "the ONE home
+    #: of the fact '<declaration> is read by <code>'", so the owner of a config whose every declared consumer is owned
+    #: by ONE capability is a join. MEASURED over the 17 declared declarations: exactly two are both cited by an
+    #: unrouted item and single-capability - these two, both read by this bucket's own rails. The third candidate,
+    #: `config/eval_integrity.yaml`, has FIVE declared consumers spread over `bench_measurement` and this bucket, so
+    #: naming one of them its owner would be a false claim (D-3034) and it is deliberately NOT declared here.
+    - config/config_defaults_census.json
+    - config/flag_consumer_registry.yaml
   - id: governance_faces
     kind: script
     entrypoint: python3 scripts/gov_sync.py --apply
     check: python3 scripts/check_governance_faces.py
     receipt: DECISION-LOG.md
     cost_tier: T0
-    owns: [config/gov_sync.yaml, DECISION-LOG.md, MASTER-TASK-REGISTER.md, governance/buglog.md, scripts/lib/write_guard.py, governance/MUTATION_JOURNAL.jsonl]
+    owns: [config/gov_sync.yaml,  DECISION-LOG.md,  MASTER-TASK-REGISTER.md,  governance/buglog.md,  scripts/lib/write_guard.py,  governance/MUTATION_JOURNAL.jsonl]
     note: 'the four USER-FACING faces are one capability: they are re-cut from one register and one reader (D-2981). D-3315 (2026-11-04) added the MECHANISM that writes them - scripts/lib/write_guard.py - and its receipt LEDGER governance/MUTATION_JOURNAL.jsonl, because MEASURED that day the ledger had NO owning capability at all while EVERY governed write appends to it: an artifact that records the integrity of all four faces was itself unrouted, so a defect in it (BUG-1257) could only be expressed as routing debt.'
   - id: decision_mint
     kind: script
@@ -304,50 +313,50 @@ capabilities:
     check: python3 scripts/route_seat.py --check
     receipt: governance/cloud_route_health.jsonl
     cost_tier: T1
-    owns: [config/escalation_policy.yaml, scripts/route_seat.py, scripts/check_free_tier_delegate.py,
-           scripts/session_birth_preflight.py, pipeline/delegation_economy.py, scripts/cloud_balance.py,
-           scripts/cloud_route_health.py,
-           #: ADDED 2026-11-04 (BUG-1246): the door was owned and its three companions were not, so a bug ABOUT
+    owns: [config/escalation_policy.yaml,  scripts/route_seat.py,  scripts/check_free_tier_delegate.py, 
+           scripts/session_birth_preflight.py,  pipeline/delegation_economy.py,  scripts/cloud_balance.py, 
+           scripts/cloud_route_health.py, 
+           #: ADDED 2026-11-04 (BUG-1246): the door was owned and its three companions were not,  so a bug ABOUT
            #: them resolved to no capability at all — BUG-1246 was filed with this list already stale and the
            #: route graph caught it (routing debt 61 vs ceiling 60) on the next health run. The planner is the
-           #: door's pure half (T-221), the controls module is its specification, the scheduler is P4's
-           #: `enforced_by`, and the LEDGER is the receipt the whole concern files into: four artifacts of ONE
-           #: bound, which is the same argument this capability's own note already makes.
-           scripts/lib/free_fanout_plan.py, scripts/free_tier_delegate_selftest.py,
-           scripts/free_fanout_parallel.py, governance/free_delegate_fanout.jsonl,
+           #: door's pure half (T-221),  the controls module is its specification,  the scheduler is P4's
+           #: `enforced_by`,  and the LEDGER is the receipt the whole concern files into: four artifacts of ONE
+           #: bound,  which is the same argument this capability's own note already makes.
+           scripts/lib/free_fanout_plan.py,  scripts/free_tier_delegate_selftest.py, 
+           scripts/free_fanout_parallel.py,  governance/free_delegate_fanout.jsonl, 
            #: ADDED 2026-11-06 (D-3357/BUG-1319): the wave's OWN row and the PURE rule that decides its shape. The
            #: scheduler files one row per wave into the first (the child rows cannot express a wall clock — they
-           #: carry a second-resolution `ts`), and the second is the half of the rule a mutation can measure,
+           #: carry a second-resolution `ts`),  and the second is the half of the rule a mutation can measure, 
            #: because the scheduler itself cannot run inside the mutation gate's fixture. Two artifacts of ONE
-           #: concern, on the same argument this list already makes about its other four.
-           scripts/lib/free_wave_shape.py, scripts/free_wave_shape_selftest.py,
+           #: concern,  on the same argument this list already makes about its other four.
+           scripts/lib/free_wave_shape.py,  scripts/free_wave_shape_selftest.py, 
            #: 2026-11-06 (BUG-1323): THE ROW ABOVE WAS AN ASSERTION FOR AS LONG AS THE FILE DID NOT EXIST - the
-           #: route graph said so on every health run ("ownership of an absent path", D-405/BUG-488) and it was
+           #: route graph said so on every health run ("ownership of an absent path",  D-405/BUG-488) and it was
            #: right: a claim with no referent is not a claim. The referent existed all along on the OTHER side
            #: (`escalation_policy.yaml#free_delegate_gate.fanout.wave_ledger` DECLARES this path as the wave row's
-           #: home, and `free_fanout_parallel.py::file_wave` creates it with `touch(exist_ok=True)` before its
-           #: first append), so the file was materialised as the ZERO-LINE pre-image both of them presuppose -
-           #: "a journal that has never been written is a zero-byte pre-image, not a missing subject". Creating it
-           #: is not the forbidden move here (that would be RAISING a ceiling): the ownership claim is now TRUE,
+           #: home,  and `free_fanout_parallel.py::file_wave` creates it with `touch(exist_ok=True)` before its
+           #: first append),  so the file was materialised as the ZERO-LINE pre-image both of them presuppose -
+           #: "a journal that has never been written is a zero-byte pre-image,  not a missing subject". Creating it
+           #: is not the forbidden move here (that would be RAISING a ceiling): the ownership claim is now TRUE, 
            #: and a wave filed tomorrow appends to a real ledger instead of failing on a missing one.
-           governance/free_fanout_waves.jsonl,
-           #: D-3438/D-3439 (2026-11-11): the free-tier EVIDENCE LICENCE and the SITTING DOOR - one concern, and it
+           governance/free_fanout_waves.jsonl, 
+           #: D-3438/D-3439 (2026-11-11): the free-tier EVIDENCE LICENCE and the SITTING DOOR - one concern,  and it
            #: is this one: the reader judges whether a rung may carry work at all and the door takes the paired
-           #: sitting that decides it. Declared here for the reason BUG-1246 states, one turn earlier in this same
-           #: list: a door was owned and its companions were not, so a bug ABOUT them resolved to no capability
+           #: sitting that decides it. Declared here for the reason BUG-1246 states,  one turn earlier in this same
+           #: list: a door was owned and its companions were not,  so a bug ABOUT them resolved to no capability
            #: at all. Neither file was owned while both were on the ladder (MEASURED 2026-11-11).
-           scripts/check_free_tier_superiority.py, scripts/run_free_tier_superiority.py,
-           #: 2026-11-14 (BUG-1461): NINE SUPERSEDED SCRIPTS THAT EACH CARRY A LIVE POST TO A PAID ENDPOINT, owned here
+           scripts/check_free_tier_superiority.py,  scripts/run_free_tier_superiority.py, 
+           #: 2026-11-14 (BUG-1461): NINE SUPERSEDED SCRIPTS THAT EACH CARRY A LIVE POST TO A PAID ENDPOINT,  owned here
            #: for the reason this capability's own note gives rather than because they are live entrypoints. They are
-           #: unreachable (no `justfile`, `recipes/`, `pipeline/` or capability names them) and were superseded by the
-           #: local gpt-oss-20b classifier (D-2249/D-2549), but each one spends real money the moment anyone runs it,
+           #: unreachable (no `justfile`,  `recipes/`,  `pipeline/` or capability names them) and were superseded by the
+           #: local gpt-oss-20b classifier (D-2249/D-2549),  but each one spends real money the moment anyone runs it, 
            #: and BUG-949's static-scan receipt had named them as a "follow-on" that was never filed - so a bug ABOUT
            #: them resolved to no capability at all. Same argument as BUG-1246 one block up: the door was owned and its
-           #: companions were not, and the graph reported the gap on the next health run. Their remedy (retire to
+           #: companions were not,  and the graph reported the gap on the next health run. Their remedy (retire to
            #: archive/ under C19 via `pipeline/safe_delete.py --git-proof`) is recorded in BUG-1461.
-           scripts/deepseek_p5_review.py, scripts/deepseek_p5_verify.py, scripts/build_depth_vote_set.py,
-           scripts/build_joint_vote_set.py, scripts/build_discipline_domain_vote.py, scripts/revote_queue_59.py,
-           scripts/revote_stragglers.py, scripts/tier_b_adjudicate.py, scripts/label_vote.py]
+           scripts/deepseek_p5_review.py,  scripts/deepseek_p5_verify.py,  scripts/build_depth_vote_set.py, 
+           scripts/build_joint_vote_set.py,  scripts/build_discipline_domain_vote.py,  scripts/revote_queue_59.py, 
+           scripts/revote_stragglers.py,  scripts/tier_b_adjudicate.py,  scripts/label_vote.py, pipeline/json_fixer.py, pipeline/model_lazyload.py]
     note: 'the bound on WHERE work may run and WHAT it may cost'
   # ── the delegation fleet (D-3020/D-3028) ──
   - id: fanout
@@ -535,8 +544,8 @@ capabilities:
     check: python3 scripts/verify_handoffs.py
     receipt: config/handoffs.yaml#journal
     cost_tier: T1
-    owns: [pipeline/stage2_extract.py, pipeline/stage2_schema.py, pipeline/stage2_prompts.py,
-           pipeline/stage2_dedup.py, pipeline/stage2_engine.py, pipeline/stage2_singletons.py]
+    owns: [pipeline/stage2_extract.py,  pipeline/stage2_schema.py,  pipeline/stage2_prompts.py, 
+           pipeline/stage2_dedup.py,  pipeline/stage2_engine.py,  pipeline/stage2_singletons.py, pipeline/passage_gate.py]
     #: BUG-1344/T-221 (2026-11-07): the extractor was ONE 168,512-byte file, which could not be committed at all
     #: (the R5 whole-file review cap is 100,000 B). The split's modules are all the SAME capability's code - one
     #: act, six files - so they are declared here: a reader asking "which files implement extraction" must not get
@@ -552,6 +561,13 @@ capabilities:
     owns:
     - pipeline/stage4_merge.py
     - pipeline/stage4_merged_call.py
+    #: D-3563 (BUG-1587 step 2): `pipeline/source_quality.py` is reachable from this capability's surface by exactly
+    #: ONE import edge and from no other capability's - `pipeline/stage4_merge.py` imports it (MEASURED by ast over
+    #: every tracked module). The ownership is therefore a JOIN, not a judgement: the module a stage's own call path
+    #: imports is the stage's. This is the first of the four such artifacts the measurement found, and the reason the
+    #: rest could NOT be declared the same way is recorded in D-3563 (49 cited code artifacts are LEAVES - nothing
+    #: imports them - and 12 more are imported only by scripts no capability owns).
+    - pipeline/source_quality.py
   - id: pipeline_verify
     kind: recipe
     entrypoint: just stage5

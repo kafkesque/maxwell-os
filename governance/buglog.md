@@ -8,9 +8,9 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1658 decisions (census stamp 94c34cbf9c47f68d, 2026-11-18) · 1436 bugs (368 open / 1066 closed / 2 held; highest OPEN = BUG-1587) · 122 open tasks (MUST 38 / SHOULD 80 / WORTH 4; OWNER-moved 1, pipeline-moved 121; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1659 decisions (census stamp 54b435844d01f727, 2026-11-18) · 1436 bugs (368 open / 1066 closed / 2 held; highest OPEN = BUG-1587) · 122 open tasks (MUST 38 / SHOULD 80 / WORTH 4; OWNER-moved 1, pipeline-moved 121; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1658 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 919 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1658, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1659 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 920 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1659, D-2987/BUG-765)
 >
 > Open BUGS by severity (population = the census's 368 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 102 · 🟨 MED 199 · 🟩 LOW 52 · UNLABELLED 0 (BUG-757) of 368 open.
 >
@@ -50727,6 +50727,46 @@ control + mutation) and it is NOT filed as a new owed-instrument task, because
 `instrument_missing` row would breach a ceiling the day it was born. That is the next act's problem, and it is
 recorded rather than worked around.
 
+**STEP 2, RE-MEASURED BEFORE SPENDING IT — AND THE PLAN AS WRITTEN IS NOT EXECUTABLE (2026-11-18, D-3563).** Step 2
+was "declare an owner for the 156 existing-and-unowned artifacts where the owner is unambiguous". MEASURED, the
+unambiguous population is **6 artifacts of 150 — 4% of it** — and the reason is not laziness, it is the shape of the
+tree. The measurement, run over every cited artifact and every tracked module with `ast` (never a text grep, because
+"a dependency edge is a fact, a mention is a CLAIM about one"):
+
+- **71 cited CODE artifacts.** By import edge: **4** are imported by exactly one capability's code and by nothing
+  else (now declared: `pipeline/source_quality.py` -> `pipeline_merge`, `pipeline/passage_gate.py` ->
+  `pipeline_extract`, `pipeline/json_fixer.py` and `pipeline/model_lazyload.py` -> `provider_bounds`); **6** are
+  imported by two or more capabilities (contracts: `pipeline/retrieve.py`, `pipeline/pipeline_paths.py`,
+  `pipeline/omlx_call.py`, `pipeline/stamp.py`, `pipeline/closed_menu.py`, `pipeline/discipline_macro.py`); **12**
+  are imported ONLY by scripts and tests that no capability owns (`pipeline/query.py`, `pipeline/omlx_watchdog.py`,
+  `scripts/build_t391_blind_sample.py`, ...); and **49 are LEAVES — nothing imports them at all** (one-off probes,
+  evidence scripts, CLIs).
+- **43 config citations.** `config/declaration_consumers.yaml` calls itself "the ONE home of the fact '<declaration>
+  is read by <code>'", so a config whose every declared consumer sits in ONE capability is a join. Over its 17
+  declarations, exactly **2** are both cited by an unrouted item and single-capability — both now declared to
+  `rail_registry`. The biggest one is NOT: `config/eval_integrity.yaml` has **five declared consumers spread over
+  `bench_measurement` and `rail_registry`**, so the "obvious" owner I had queued for it would have been a false
+  claim (D-3034). It stays unrouted.
+- **57 governance / evidence citations** are artifacts of an ACT (a census, a report, a plan), not of a capability.
+- The rest name no artifact at all, or name `temp/`, `tests/`, `requirements.txt`.
+
+**WHAT DECLARED IT, AND HOW THE NUMBER LIED FOR A MOMENT.** Six declarations landed and debt fell 20 -> 17 tasks and
+70 -> 67 bugs. On the first attempt a single regex edit placed three of them in the WRONG capability blocks — and the
+route graph routed the same three items and the debt fell by exactly the same amount. **The count cannot tell a true
+owner from a false one**; only the edge can. They were caught by re-printing each artifact's owner set and comparing
+it with the intended one, corrected, and the corrected reading is identical (17/67) — which is the whole lesson: a
+declaration that moves the number is not evidence that the declaration is true.
+
+**WHAT THIS MEANS FOR THIS BUG.** The remaining ~90 items are not a queue of declarations; they are four classes that
+`owns:` cannot express: leaf artifacts (no edge), artefacts whose importers are themselves unowned (an ownership gap
+one layer up), shared contracts (naming one owner is false), and by-products of acts. Step 3 as written — "a birth
+door at the register inflow" — cannot fix any of them, because the inflow is not where the mismatch lives. The
+decision this bug now needs is a MODEL one and it is owner-gated: either per-artifact ownership is kept (weeks of
+judgements, and it re-accumulates — 68 rails grew past D-3214 in months), or two mechanical route kinds are added and
+declared once: `reachable_from` (an artifact reachable by import from exactly ONE capability's declared surface routes
+to it, path printed, nothing widened by hand) and an `evidence_of_act` artifact CLASS (declared by predicate, so a
+report is dispositioned by what it IS rather than item by item). Both change what "routed" means, so neither is an
+agent's call.
 ## BUG-1588 (HIGH, FIXED 2026-11-17 by D-3553's act) — BUG-1540 WAS CLOSED BY CHMOD-ING 932 FILES AND THE WRITER WAS NEVER TOUCHED, SO THE NEXT RUN OF ANY WRITER RE-CREATED THE DEFECT — A REPAIR APPLIED TO THE ARTIFACTS AND NOT TO THE INSTRUMENT IS A REPAIR WITH A SCHEDULED RELAPSE
 
 **Found by my own act, which is the only honest way to report it.** Regenerating `archive/index.yaml` (the stale-face fix

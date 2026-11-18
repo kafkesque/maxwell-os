@@ -42545,3 +42545,50 @@ decisions:
   does_not_supersede:
   - D-3553
   - D-3560
+- id: D-3563
+  date: '2026-11-18'
+  state: ACTIVE
+  category: 'THE ROUTE GRAPH ASSUMES EVERY ARTIFACT HAS ONE OWNER, AND MEASURED OVER THE ARTIFACTS THAT ARE ACTUALLY CITED, 96 PER CENT CANNOT HAVE ONE: 49 CODE ARTIFACTS ARE LEAVES NOBODY IMPORTS, 12 ARE
+    IMPORTED ONLY BY UNOWNED SCRIPTS, 6 ARE CONTRACTS BETWEEN CAPABILITIES, AND 57 ARE BY-PRODUCTS OF AN ACT RATHER THAN OF A CAPABILITY'
+  title: Declare the six owners that are a JOIN rather than a judgement (four by import edge, two by the declared-consumer home), and record that BUG-1587 step 2 as written is executable for 4 per cent
+    of its population - so the remaining debt needs a MODEL decision, not ninety declarations.
+  decision: 'WHY THIS RECORD EXISTS. BUG-1587 step 2 was written as "declare an owner for the 156 existing-and-unowned artifacts where the owner is unambiguous, then disposition the rest per item, and only
+    then let --rebaseline follow the reading down". Before spending the work, the population was MEASURED against the two homes that could make an owner a JOIN rather than a judgement: import edges over
+    every tracked module (`ast`, never a text grep - this repository''s own `just why` says "a dependency edge is a fact. A mention is a CLAIM about one"), and `config/declaration_consumers.yaml`, which
+    calls itself "the ONE home of the fact ''<declaration> is read by <code>''". THE MEASUREMENT, AND IT REFUTES THE PLAN. Of 150 cited unowned artifacts, SIX are unambiguous - 4 per cent. (1) CODE: of
+    71 cited code artifacts, 4 are imported by exactly one capability''s code and by nothing else; 6 are imported by two or more capabilities (`pipeline/retrieve.py`, `pipeline/pipeline_paths.py`, `pipeline/omlx_call.py`,
+    `pipeline/stamp.py`, `pipeline/closed_menu.py`, `pipeline/discipline_macro.py`) - contracts, where naming one owner is a false claim; 12 are imported ONLY by scripts and tests that no capability owns,
+    which is an ownership gap ONE LAYER UP rather than a missing declaration; and 49 are LEAVES - nothing imports them at all. (2) CONFIGS: of 43 config citations, 3 appear in the declared-consumer home
+    and only 2 are single-capability. The artifact I had queued as the biggest win, `config/eval_integrity.yaml` (7 items), has FIVE declared consumers split across `bench_measurement` and `rail_registry`
+    - so the "obvious" owner would have been exactly the convenient-but-false declaration D-3034 exists to refuse, and it is NOT declared. (3) 57 citations name governance/evidence artifacts: by-products
+    of an ACT, not of a capability. The remainder name no artifact at all, or name `temp/`, `tests/`, `requirements.txt`. WHAT WAS DECLARED, AND ON WHAT EVIDENCE. Four by import edge: `pipeline/source_quality.py`
+    -> `pipeline_merge` (imported by stage4''s own call path), `pipeline/passage_gate.py` -> `pipeline_extract` (imported by stage2_prompts), `pipeline/json_fixer.py` and `pipeline/model_lazyload.py` ->
+    `provider_bounds` (imported by the vote builders). Two by the declared-consumer home: `config/config_defaults_census.json` and `config/flag_consumer_registry.yaml` -> `rail_registry` (every declared
+    consumer is one of that bucket''s rails). MEASURED EFFECT: 6 open items routed, unowned_artifact 27 -> 24 on tasks and 87 -> 84 on bugs, debt tasks 20 -> 17 and bugs 67 -> 70 -> 67 after the correction
+    below. The rail is STILL RED (17 > 14, 67 > 57) and NO CEILING MOVED. THE DRIFT THIS ACT CAUGHT, AND IT IS THE MOST IMPORTANT SENTENCE HERE. The first attempt placed the declarations with one regex,
+    and it silently put three of them in the WRONG capability blocks (`pipeline/source_quality.py` into `pipeline_verify`, the two configs into `governance_faces`). The route graph then routed the same
+    three items and the debt fell by EXACTLY the same amount. **The count cannot distinguish a true owner from a false one; only the edge can.** The misplacement was caught by re-deriving each artifact''s
+    owner set and comparing it with the intended one, not by any rail - and the corrected tree reads identically (17/67), which is the proof that a fall is not evidence of a repair. That is why the remaining
+    96 per cent is not being "declared down" by hand. THE MODEL QUESTION THIS ACT HANDS TO THE OWNER. `owns:` is a per-ARTIFACT predicate, but the tree''s artifacts come in four kinds and only one fits
+    it: library code reached from exactly one capability''s surface (class 1); shared contracts (class 2); by-products of an act - reports, censuses, evidence (class 3); and one-off probes/CLIs that nothing
+    reaches (class 4). Two mechanical route kinds would cover classes 1 and 3 without a single hand declaration, and both are owner-gated because both change what "routed" MEANS: (a) `reachable_from` -
+    an item citing an artifact that is reachable BY IMPORT from exactly ONE capability''s declared surface routes to it, the path printed, nothing widened by hand; (b) an `evidence_of_act` artifact CLASS
+    declared once by predicate in this registry, so a report is dispositioned by what it IS instead of once per item. Classes 2 and 4 stay debt or get individual judgements, which is correct: a contract
+    genuinely has no single owner, and a probe nothing reaches is a finding about the probe. WHY NOT SIMPLY LOWER THE CEILING BY DISPOSITIONS. Because `route_graph_incomplete` on an item whose artifact
+    is a leaf would be the same bookkeeping claim read in the other direction: the item''s artifact would still have no owner, and the number would stop saying so. The ceiling is shrink-only precisely so
+    that a fall must come from a route, and the only honest routes left are the two model kinds above.'
+  files:
+  - config/capability_registry.yaml
+  related:
+  - BUG-1587
+  - D-3214
+  - D-3034
+  - D-3023
+  - D-3562
+  - T-156
+  bugs:
+  - BUG-1587
+  does_not_supersede:
+  - D-3553
+  - D-3560
+  - D-3562

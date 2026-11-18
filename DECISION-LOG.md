@@ -13,9 +13,9 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1658 decisions (census stamp 94c34cbf9c47f68d, 2026-11-18) · 1436 bugs (368 open / 1066 closed / 2 held; highest OPEN = BUG-1587) · 122 open tasks (MUST 38 / SHOULD 80 / WORTH 4; OWNER-moved 1, pipeline-moved 121; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1659 decisions (census stamp 54b435844d01f727, 2026-11-18) · 1436 bugs (368 open / 1066 closed / 2 held; highest OPEN = BUG-1587) · 122 open tasks (MUST 38 / SHOULD 80 / WORTH 4; OWNER-moved 1, pipeline-moved 121; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1658 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 919 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1658, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1659 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 920 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1659, D-2987/BUG-765)
 >
 > Open BUGS by severity (population = the census's 368 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 102 · 🟨 MED 199 · 🟩 LOW 52 · UNLABELLED 0 (BUG-757) of 368 open.
 >
@@ -16502,3 +16502,66 @@ that would stop it belongs inside `scripts/check_rail_registry.py` — "every tr
 by a capability or enumerated in the bucket" — and it is not built here, one subject per act. It is not filed as a
 new owed-instrument task either, and that is the fact the next act has to face: `outstanding_max` sits at 70 of 70
 with zero slack, so a new `instrument_missing` row would breach a ceiling the day it was born.
+D3563 (2026-11-18) — the plan was measured before it was spent, and 96 per cent of its population cannot be owned.
+
+BUG-1587 step 2 was written as a work order: declare an owner for the 156 existing-and-unowned artifacts where the
+owner is unambiguous, disposition the rest per item, and only then let `--rebaseline` follow the reading down. It is
+a good plan in the shape every good plan has — it spends the cheap rows first and defers the judgement. So the cheap
+rows were measured before being spent, against the two homes in this tree that can make an owner a JOIN rather than a
+judgement: import edges over every tracked module, parsed with `ast`, and `config/declaration_consumers.yaml`, which
+calls itself "the ONE home of the fact '<declaration> is read by <code>'". The measurement refutes the plan.
+
+Of 150 cited unowned artifacts, six are unambiguous: four per cent. The code half is the instructive half. Seventy-one
+cited code artifacts: four are imported by exactly one capability's code and by nothing else. Six are imported by two
+or more (`pipeline/retrieve.py`, `pipeline/pipeline_paths.py`, `pipeline/omlx_call.py`, `pipeline/stamp.py`,
+`pipeline/closed_menu.py`, `pipeline/discipline_macro.py`) — contracts, where naming one owner is not a convenience but
+a false statement. Twelve are imported only by scripts and tests that no capability owns, which is an ownership gap
+one layer UP, not a missing declaration. And forty-nine are leaves: nothing imports them at all. The config half is
+worse for the plan's confidence: of 43 config citations, three appear in the declared-consumer home and only two are
+single-capability. The artifact queued as the biggest single win, `config/eval_integrity.yaml`, seven items, has five
+declared consumers split across `bench_measurement` and `rail_registry` — so the "obvious" owner would have been
+exactly the convenient-but-false declaration D-3034 exists to refuse. It is not declared. The remaining 57 citations
+name governance and evidence artifacts: by-products of an ACT, not of a capability. The remainder names no artifact at
+all, or names `temp/`, `tests/`, `requirements.txt`.
+
+Six owners are declared, and every one of them is derived rather than chosen. Four by import edge:
+`pipeline/source_quality.py` to `pipeline_merge`, because stage4's own call path imports it;
+`pipeline/passage_gate.py` to `pipeline_extract`, because stage2_prompts does; `pipeline/json_fixer.py` and
+`pipeline/model_lazyload.py` to `provider_bounds`, because the vote builders do. Two by the declared-consumer home:
+`config/config_defaults_census.json` and `config/flag_consumer_registry.yaml` to `rail_registry`, because every
+declared consumer of each is one of that bucket's rails. Measured effect: six open items routed, `unowned_artifact`
+27 to 24 on tasks and 87 to 84 on bugs, debt 20 to 17 and 70 to 67. The rail is still red at 17 against 14 and 67
+against 57, and no ceiling moved. A diagnosis is not a repair, and a fall is not evidence of one.
+
+That last sentence is not rhetorical, because this act caught itself committing the error it warns about. The first
+attempt placed the declarations with one regex, and it silently put three of them in the WRONG capability blocks —
+`pipeline/source_quality.py` landed under `pipeline_verify`, the two configs under `governance_faces` — because the
+non-greedy match walked into an earlier block's inline `owns:`. The route graph then routed the same three items and
+the debt fell by EXACTLY the same amount as the corrected tree. The count cannot distinguish a true owner from a false
+one; only the edge can. The misplacement was found by re-deriving each artifact's owner set and comparing it with the
+intended set, not by any rail — and the fact that the wrong tree and the right tree read identically is the proof that
+a falling number is not a measurement of truth. It is why the remaining 96 per cent is not being declared down by
+hand: a hand-written line and a checked edge produce the same delta, and only one of them is a fact.
+
+What this hands to the owner is a MODEL question, not ninety declarations. `owns:` is a per-ARTIFACT predicate, but the
+artifacts in this tree come in four kinds and only one of them fits that predicate: library code reachable from
+exactly one capability's surface; shared contracts; by-products of an act, meaning reports, censuses and evidence; and
+one-off probes and CLIs that nothing reaches. Two mechanical route kinds would cover the first and third without a
+single hand declaration, and both are owner-gated because both change what "routed" MEANS: `reachable_from`, where an
+item citing an artifact reachable by import from exactly ONE capability's declared surface routes to it with the path
+printed and nothing widened by hand; and an `evidence_of_act` artifact CLASS declared once by predicate in the
+registry, so a report is dispositioned by what it IS instead of once per item. Contracts and leaves stay debt or get
+individual judgements — correctly, because a contract genuinely has no single owner, and a probe nothing reaches is a
+finding about the probe rather than about the item citing it.
+
+The alternative, lowering the ceiling by dispositions, is refused for the reason the ceiling is shrink-only. An item
+dispositioned `route_graph_incomplete` because its artifact is a leaf would be the same bookkeeping claim read in the
+other direction: the artifact would still have no owner, and the number would stop saying so. The number is the only
+thing that has been telling the truth about this bug.
+
+And the rule will keep re-accumulating. D-3214's completeness limb — "every tracked `check_*`/`audit_*` is either
+named by a capability or enumerated in the bucket" — belongs inside `scripts/check_rail_registry.py` and is not built
+here, one subject per act. It is not filed as a new owed-instrument task either, and that is the fact this act has to
+leave standing in plain sight: `outstanding_max` sits at 70 of 70 with zero slack, so the task that would stop the rot
+would breach the ceiling on the day it was born. The rule that forces an instrument and the ceiling that counts them
+are now in direct conflict, and that conflict is the next thing worth an owner's attention.

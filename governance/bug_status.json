@@ -2,8 +2,8 @@
   "schema_version": "1.2",
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
-  "total_ids": 1441,
-  "open_n": 363,
+  "total_ids": 1442,
+  "open_n": 364,
   "closed_n": 1076,
   "held_n": 2,
   "c15_threshold": 5,
@@ -3791,6 +3791,17 @@
       "artifacts": [
         "pipeline/stage4_merge.py",
         "stage4_merge.py"
+      ]
+    },
+    {
+      "id": "BUG-1600",
+      "title": "(HIGH, OPEN 2026-11-18) \u2014 THE S2 DOOR HAS NO WORK-IDENTITY JOIN, SO IT RE-EXTRACTS WHAT THE SERVING KB ALREADY HOLDS AND MINTS PARAPHRASES",
+      "events": 1,
+      "artifacts": [
+        "illustrator_reference.md",
+        "pipeline/dedup_gate.py",
+        "pipeline/retrieve.py",
+        "pipeline/stage2_extract.py"
       ]
     }
   ],

@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1663 decisions (census stamp aff1f8d0d9a2ffe5, 2026-11-18) · 1438 bugs (368 open / 1068 closed / 2 held; highest OPEN = BUG-1596) · 122 open tasks (MUST 38 / SHOULD 80 / WORTH 4; OWNER-moved 1, pipeline-moved 121; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1664 decisions (census stamp f4e4a352d5af3815, 2026-11-18) · 1438 bugs (367 open / 1069 closed / 2 held; highest OPEN = BUG-1596) · 122 open tasks (MUST 38 / SHOULD 80 / WORTH 4; OWNER-moved 1, pipeline-moved 121; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1663 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 924 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1663, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1664 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 925 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1664, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 368 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 102 · 🟨 MED 199 · 🟩 LOW 52 · UNLABELLED 0 (BUG-757) of 368 open.
+> Open BUGS by severity (population = the census's 367 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 101 · 🟨 MED 199 · 🟩 LOW 52 · UNLABELLED 0 (BUG-757) of 367 open.
 >
 > **OWNER LANE (1) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -51195,3 +51195,38 @@ or fewer tracked files than the smallest declared deep-tier population) makes an
 while a repository that has deep-tier files and matches none of them is a BROKEN CENSUS. The rail already knows which
 files are tracked, so it can distinguish the two without a new declaration. It must keep failing closed for the second
 case - that is the case it was built for (BUG-1509).
+
+## BUG-1157 (HIGH, FIXED 2026-11-18 by D-3568) — THE INVOCATION LANDED, THE SIX FAULTS IT EXPOSED ARE CLOSED, AND THE SEVENTH BELONGS TO ANOTHER RECORD
+
+**THE SUBJECT OF THIS BUG WAS NEVER GREENNESS.** It was "the ladder reports a prefix and the whole-set instrument is run
+by nothing", and its own remedy said so: "one line of wiring, not a new instrument: put the whole-set reading in the boot
+sequence (or `just preflight`)". That wiring is now in place and is a boot step: `AGENTS.md` boot step 4 is
+`just health-boot`, and the recipe runs `python3 scripts/run_ladder.py --receipt-check`, which reads the RECORDED
+whole-set verdict as a tri-state. MEASURED 2026-11-18: a whole-set scan of 272 lines ran to completion in 1172.8 s under
+HEAD, and `--receipt-check` reads it back at rc 1 - A RED IS RECORDED UNDER EXACTLY THIS COVERAGE, with every fault
+printed. That is the state this bug asked for; its own recipe comment says "blindness was the defect, not non-fatality".
+
+**ALL SEVEN FAULTS THE BUG LISTED RE-MEASURED, 2026-11-18, BEFORE ANY CLOSURE WAS RECORDED.**
+
+| # | fault as listed | measured now |
+|---|---|---|
+| 4 | `drift_gate` in no family | CLOSED - `check_rail_families` rc 0, 168 subject(s), 13 famil(ies), 168 member(s), a PARTITION and a CENSUS |
+| 3 | undeclared repair site `engine_ab.py:169` | CLOSED - `check_silent_repair --check` rc 0, debt 12 of 13, `unknown 0` |
+| 5 | `check_tests` regression | CLOSED - 750 collected, 750 passed, 0 new |
+| 6+7 | the two halves of D-2679 | CLOSED - `check_rail_mutations` rc 0, 107 rule(s) SEEN to red including `registry_receipt_verdict_is_load_bearing` |
+| 2 | `decisions.yaml` append_only receipt | CLOSED - `verify_handoffs --check` rc 0, 6 path(s) and 13 digest(s) agree with their bytes |
+| 1 | routing debt (17 tasks / 69 bugs against 14 / 68) | **STILL RED, AND NOT THIS BUG'S LIMB** - the bug's own text says "see the separate finding on `routing_debt`", which is BUG-1587 |
+
+**WHY IT TOOK A DECISION (D-3568) RATHER THAN AN EDIT.** The wave's closure gate required `rc 0` from a target the bug
+names, and the only such target is a tri-state reader whose non-zero code is a DECLARED PASS. Demanding zero would have
+demanded that the whole tree be green, which no single bug can deliver, so this row could never close and the only
+outcomes were a false closure or a permanent park. D-3568 replaced the assertion with a per-bug licence: one bug, one
+exact code, one decision that must RESOLVE, and the row keeps `rc: 1` verbatim so a later reader sees which code was
+admitted rather than a normalised zero. rc 2 remains FATAL and cannot be licensed at all - "cannot decide" is the one
+state a closure may never record as done.
+
+**THE FALSIFIABLE CLAIM THIS CLOSURE RESTS ON, STATED SO A LATER READER CAN BREAK IT.** A session now SEES the whole
+fault set at boot, and the count is a measured number rather than an impression. If a future whole-set run cannot be
+read at boot, or `--receipt-check` returns 2 (UNKNOWN: never measured here, measured against a DIFFERENT ladder, or
+older than the window), this bug has REGRESSED and must be re-opened - the wiring is only as good as the receipt it
+reads, and a stale receipt is exactly the blindness the bug named.

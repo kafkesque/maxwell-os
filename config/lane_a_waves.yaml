@@ -100,6 +100,39 @@ closure:
   #: A closure row must therefore carry the command, the rc the conductor observed, and closed_by: conductor.
   require_conductor: true
   conductor_token: conductor
+  #: D-3568 (BUG-1157, owner word 2026-11-18): A ROW MAY DECLARE ITS OWN PASSING EXIT CODE, AND THE DECLARATION IS
+  #: A LICENCE WITH A DECISION BEHIND IT. The general rule is `closed_rc: 0` below, and it is right: a non-zero rc is
+  #: the rail saying the bug is NOT closed. It is wrong for exactly one shape - a bug whose own remedy is a TRI-STATE
+  #: reading where the bug's own block declares a NON-ZERO code a pass. BUG-1157 is that shape: its remedy is
+  #: `scripts/run_ladder.py --receipt-check`, whose contract is 0 = a whole-set run under this exact coverage was
+  #: MEASURED GREEN, 1 = A RED IS RECORDED under this exact coverage (PASS WITH THE FAULTS PRINTED - "blindness was
+  #: the defect, not non-fatality"), 2 = UNKNOWN, FATAL. Demanding rc 0 of it would demand that the WHOLE TREE be green,
+  #: which no single bug can deliver, so the row could never close and the only alternatives were a false closure or a
+  #: permanent park.
+  #: THE LICENCE IS DELIBERATELY NARROW, and every narrowing is load-bearing:
+  #:   * PER BUG, never a blanket: there is no `closed_rc: [0, 1]` and there never should be - that would make every
+  #:     failing rail a pass.
+  #:   * EXACT: the licence names the ONE code it admits; rc 2 stays FATAL and cannot be licensed at all.
+  #:   * DECISION-BACKED: the named decision must RESOLVE in config/decisions.yaml, so the exception is accountable
+  #:     to a record rather than to the conductor's memory (a licence whose decision does not resolve is refused).
+  #:   * NON-SUPPRESSING: the rail has already printed every fault the rc reports; the licence never silences one.
+  #: It is also SHRINK-ONLY in spirit: a licence is deleted when its bug closes, and a second bug wanting one is a
+  #: decision, not an edit.
+  pass_rc_licence:
+    BUG-1157:
+      rc: 1
+      decision: D-3568
+      because: >-
+        BUG-1157's subject is "the whole-set instrument is run by NOTHING", not "the tree is green". Its remedy is
+        wired: `just health-boot` (boot step 4) reads the recorded whole-set verdict through
+        `scripts/run_ladder.py --receipt-check`, which is a tri-state whose rc 1 means A RED IS RECORDED WITH EVERY
+        FAULT PRINTED - the state the bug asked for, because "blindness was the defect, not non-fatality". The six
+        faults the bug itself discovered and listed are each verified closed on 2026-11-18 (handoffs 6/6, silent
+        repair 12/13 under its ceiling, rail families 168/13/168 a partition AND a census, the suite 750/750, and
+        D-2679's two halves covering check_registry_receipt); the seventh, routing debt, is BUG-1587's subject and
+        this bug's own text says so ("see the separate finding on routing_debt"). So the correct reading of rc 1
+        here is PASS WITH FAULTS PRINTED, and the licence is what lets that reading be a DECLARATION instead of a
+        conductor's assertion.
   #: T-417 clause 2, "a delegate DIAGNOSES and DRAFTS; it never closes a bug". Named here so the refusal quotes the
   #: clause instead of inventing a second vocabulary for the same rule.
   refused_closers: [delegate, agent, subagent]

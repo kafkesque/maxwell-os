@@ -13,11 +13,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1663 decisions (census stamp aff1f8d0d9a2ffe5, 2026-11-18) · 1438 bugs (368 open / 1068 closed / 2 held; highest OPEN = BUG-1596) · 122 open tasks (MUST 38 / SHOULD 80 / WORTH 4; OWNER-moved 1, pipeline-moved 121; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1664 decisions (census stamp f4e4a352d5af3815, 2026-11-18) · 1438 bugs (367 open / 1069 closed / 2 held; highest OPEN = BUG-1596) · 122 open tasks (MUST 38 / SHOULD 80 / WORTH 4; OWNER-moved 1, pipeline-moved 121; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1663 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 924 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1663, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1664 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 925 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1664, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 368 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 102 · 🟨 MED 199 · 🟩 LOW 52 · UNLABELLED 0 (BUG-757) of 368 open.
+> Open BUGS by severity (population = the census's 367 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 101 · 🟨 MED 199 · 🟩 LOW 52 · UNLABELLED 0 (BUG-757) of 367 open.
 >
 > **OWNER LANE (1) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -16716,3 +16716,14 @@ Three faults the whole-set scan found, none of them visible to the fast tier: th
 Not done, deliberately: the boundary rehearsal's `fresh.first_commit` fault is a commit gate, and a gate edited at the end of a session is a gate whose negative controls have not been re-run against the new shape. It is filed as BUG-1596 with the discriminator the repair needs — the subject, not the count, decides whether an empty population is a fact or a broken census — and left open and red.
 
 The lesson worth carrying: the fast tier said zero faults and the commit boundary said ten of ten green on the commit that introduced one of these, because both subjects are declared deep. The cost of not running the whole set is not a slower session; it is a session that believes a measurement it never took.
+D3568 (2026-11-18) — a closure gate must admit the reading its own bug declares a pass, and the admission must be a licence with a decision behind it.
+
+BUG-1157's subject is "the whole-set instrument is run by nothing". Its remedy was one line of wiring and it landed: `just health-boot` is boot step 4 and reads the recorded whole-set verdict through `run_ladder.py --receipt-check`. So the bug was fixed and still could not be closed, because the wave's closure gate required `rc 0` from a target the bug names — and that target is a tri-state reader whose 1 means A RED IS RECORDED UNDER EXACTLY THIS COVERAGE.
+
+That conflict is structural, not a detail. rc 1 is not "the bug is not fixed"; it is the state the bug asked for, in the recipe's own words: "PASS WITH THE FAULTS PRINTED. The session now KNOWS the count and the lines; blindness was the defect, not non-fatality." Demanding zero therefore demands that the whole tree be green, which no single bug can deliver. The row could never close, and the only two outcomes available were a false closure or a permanent park. Both are worse than a declared exception.
+
+So the exception is declared where exceptions belong. `closure.pass_rc_licence` names a bug, the one exit code it admits, a decision id and a because. Every narrowing is load-bearing: per-bug, never a blanket (`closed_rc: [0, 1]` would make every failing rail a pass); exact, so rc 2 stays fatal and unlicensable, because "cannot decide" is the one state a closure may never record as done; decision-backed, so the decision must resolve in the register or the licence is refused; and non-suppressing, so the row keeps `rc: 1` verbatim and a later reader sees which code was admitted rather than a normalised zero.
+
+Before using it, all seven faults the bug itself listed were re-measured, because a licence that closes a bug on its headline rather than its limbs is the false closure it exists to prevent. Six are closed — handoffs 6/6, silent repair 12 of 13 under its ceiling, rail families 168/13/168 a partition and a census, the suite 750/750, and both halves of D-2679. The seventh, routing debt, is BUG-1587's subject by the bug's own text.
+
+The general rule worth reusing: when a bug's own remedy is a tri-state reading, the closure gate must admit the state the bug declared a pass — and the admission must be named, decision-backed and per-row, because a gate that cannot be satisfied honestly pushes its reader toward the one thing it exists to prevent.

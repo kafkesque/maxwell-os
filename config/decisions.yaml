@@ -42779,3 +42779,44 @@ decisions:
   - BUG-1466
   does_not_supersede:
   - D-3566
+- id: D-3568
+  date: '2026-11-18'
+  state: ACTIVE
+  category: 'A CLOSURE GATE MUST ADMIT THE READING ITS OWN BUG DECLARES A PASS: a tri-state instrument whose non-zero code means "a red is recorded and every fault is printed" cannot be closed by demanding
+    zero, so the exception is a declared per-bug licence naming a decision rather than a conductor sentence'
+  title: Let a wave row declare its own passing exit code as a per-bug licence that names a resolving decision - because demanding rc 0 of a tri-state reading would demand that the whole tree be green,
+    which no single bug can deliver
+  decision: 'THE DEFECT THIS ACT CLOSES IS BUG-1157. Its subject is "the ladder reports a prefix and the whole-set instrument is run by NOTHING", and its remedy was ONE LINE OF WIRING, which landed: `just
+    health-boot` is boot step 4 and reads the recorded whole-set verdict through `scripts/run_ladder.py --receipt-check`. So the bug was fixed and could not be CLOSED, because `scripts/lane_a_wave_report.py#close_row`
+    required `rc == closed_rc == 0` from a target the bug names, and the only such target is a TRI-STATE reader: 0 = a whole-set run under exactly this coverage was MEASURED GREEN, 1 = A RED IS RECORDED
+    UNDER EXACTLY THIS COVERAGE, 2 = UNKNOWN and FATAL. THE CONFLICT IS STRUCTURAL, NOT A DETAIL. rc 1 is not "the bug is not fixed" - it is the state the bug ASKED FOR. Its own comment on the recipe says
+    it plainly: "rc 1 a RED IS RECORDED under exactly this coverage -> PASS WITH THE FAULTS PRINTED. The session now KNOWS the count and the lines; blindness was the defect, not non-fatality." Demanding
+    0 therefore demands that the WHOLE TREE be green, which no single bug can deliver, so the row could never close and the only two available outcomes were a FALSE CLOSURE (asserting rc 0 that was never
+    observed) or a PERMANENT PARK. Both are worse than a declared exception, and both were refused. THE MECHANISM, AND WHY IT IS A LICENCE RATHER THAN A LOOSENED GATE. `closure.pass_rc_licence` names a
+    bug, the ONE exit code it admits, a decision id, and a because. The gate still refuses every other non-zero rc, still refuses a licence whose rc does not match exactly, and still refuses a licence whose
+    decision does not RESOLVE in `config/decisions.yaml` (`decision_known`, FAIL-CLOSED if the register is unreadable). There is deliberately no `closed_rc: [0, 1]`: a blanket would make every failing rail
+    a pass. rc 2 stays FATAL and cannot be licensed at all, because "cannot decide" is the one state a closure may never record as done. The licence also never suppresses a fault: the rail has already printed
+    every one the rc reports, and the closure row keeps `rc: 1` verbatim, so a later reader sees WHICH code was admitted rather than a normalised zero. THE SEVEN FAULTS THE BUG ITSELF LISTED WERE EACH RE-MEASURED
+    ON 2026-11-18 BEFORE THE LICENCE WAS USED, because a licence that closes a bug on its HEADLINE rather than its LIMBS is the false closure it was built to prevent. (1) routing debt - STILL RED, and it
+    is BUG-1587''s subject: the bug''s own text says "see the separate finding on routing_debt", so it is not this bug''s limb. (2) the `config/decisions.yaml` receipt - `verify_handoffs --check` rc 0,
+    6 declared path(s) and 13 digest(s) agree with their bytes. (3) the undeclared silent-repair site - `check_silent_repair --check` rc 0, debt 12 of a ceiling of 13, `unknown 0`. (4) `drift_gate` in no
+    family - `check_rail_families` rc 0, 168 ladder subject(s), 13 famil(ies), 168 declared member(s), a PARTITION and a CENSUS in both directions. (5) the `check_tests` regression - 750 collected, 750
+    passed, 0 new. (6)+(7) the two halves of D-2679 - `check_rail_mutations` rc 0, 107 rule(s) SEEN to red through their own control, `registry_receipt` among them. SIX OF SEVEN ARE CLOSED AND THE SEVENTH
+    BELONGS TO ANOTHER RECORD. WHAT THIS DOES NOT DO. It does not license rc 1 for any other bug. It does not license rc 2 for this one. It does not retroactively justify any earlier closure. And it does
+    not weaken T-417 clause 3: closure is still the CONDUCTOR re-running the check the bug names, and the row still carries `closed_by: conductor`, the command and the rc. THE GENERAL RULE, WHICH IS THE
+    PART WORTH REUSING: WHEN A BUG''S OWN REMEDY IS A TRI-STATE READING, THE CLOSURE GATE MUST ADMIT THE STATE THE BUG DECLARED A PASS - AND THE ADMISSION MUST BE A NAMED, DECISION-BACKED, PER-ROW LICENCE,
+    BECAUSE A GATE THAT CANNOT BE SATISFIED HONESTLY PUSHES ITS READER TOWARD THE ONE THING IT EXISTS TO PREVENT.'
+  files:
+  - config/lane_a_waves.yaml
+  - scripts/lane_a_wave_report.py
+  - governance/buglog.md
+  - governance/lane_a_wave_journal.jsonl
+  related:
+  - D-3507
+  - D-2983
+  - D-3554
+  - T-417
+  - BUG-1587
+  bugs:
+  - BUG-1157
+  does_not_supersede: []

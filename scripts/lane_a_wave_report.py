@@ -106,6 +106,7 @@ import yaml
 REPO: Path = Path(__file__).resolve().parent.parent
 CONFIG: Path = REPO / "config" / "lane_a_waves.yaml"
 WRITER: str = "scripts/lane_a_wave_report.py"
+DECISIONS: Path = REPO / "config" / "decisions.yaml"
 
 sys.path.insert(0, str(REPO))
 #: IMPORTED AFTER the sys.path insert DELIBERATELY, and lazily for the same reason as `delegate_journal.py`: the ONE
@@ -153,6 +154,39 @@ def bug_id(raw: object) -> str:
 def now_iso() -> str:
     """One timestamp shape for every journal row: UTC, second resolution, explicit offset."""
     return datetime.now(UTC).replace(microsecond=0).isoformat()
+
+
+def rc_admitted(closure: dict[str, Any], bug: str, observed: object, required: int) -> bool:
+    """
+    True when this closure row's observed rc is the required one OR the bug's own DECLARED licence admits that code.
+
+    ONE HOME FOR THE LICENCE (D-3568). The writer and the audit ask the SAME question here, because a writer that
+    admits a row its own audit then faults would append an unrepairable fault to an append-only ledger - which is
+    exactly what happened the first time this licence was exercised (MEASURED 2026-11-18: the writer printed the
+    licence note and `_may_write` refused the row with "(3) ... observed rc=1 against a required 0"). Two spellings of
+    one rule is the drift this file exists to refuse, so the licence lives in one predicate and both callers use it.
+    """
+    if observed == required:
+        return True
+    licensed = (closure.get("pass_rc_licence") or {}).get(bug)
+    if not isinstance(licensed, dict):
+        return False
+    return licensed.get("rc") == observed and decision_known(str(licensed.get("decision") or ""))
+
+
+def decision_known(decision: str) -> bool:
+    """
+    True when `decision` is a record the register actually carries (D-3568).
+
+    A pass_rc licence is an EXCEPTION to a closure gate, so it must name a decision that RESOLVES rather than a
+    sentence a conductor wrote. FAIL-CLOSED if the register cannot be read: a licence that cannot be checked is not
+    a licence, and the failure mode of guessing here is a closed bug nobody can account for.
+    """
+    try:
+        text = DECISIONS.read_text(encoding="utf-8")
+    except OSError as exc:  # C16: log AND raise
+        fail_closed(f"config/decisions.yaml is unreadable, so a pass_rc licence cannot be verified: {exc}")
+    return re.search(rf"^- id: {re.escape(decision)}$", text, re.MULTILINE) is not None
 
 
 def load_config(path: Path = CONFIG) -> dict[str, Any]:
@@ -627,9 +661,10 @@ def audit(
                 reason = command_fault(command, shapes, tracked, named)
                 if reason:
                     faults.append(f"(3) {tag} row {bug} names an unresolvable closure command {command!r}: {reason}")
-            if ev.get("rc") != closed_rc:
-                faults.append(f"(3) {tag} row {bug} observed rc={ev.get('rc')!r} against a required {closed_rc} - a "
-                              "non-zero rc is the rail saying the bug is NOT closed")
+            if not rc_admitted(closure, bug, ev.get("rc"), closed_rc):
+                faults.append(f"(3) {tag} row {bug} observed rc={ev.get('rc')!r} against a required {closed_rc} and "
+                              "carries no declared pass_rc licence admitting that exact code - a non-zero rc is the "
+                              "rail saying the bug is NOT closed")
             if bug in live_open:
                 faults.append(f"(3) {tag} row {bug} is recorded CLOSED and the register still holds it OPEN - the "
                               "claim and the reading disagree, and the reading is what a reader consults")
@@ -860,8 +895,13 @@ def live(cfg: dict[str, Any]) -> int:
     for note in notes:
         print(f"  NOTE  {note}")
     if not faults:
+        #: D-3568: this sentence used to claim "every closure names a conductor's rail run at rc=0". That stopped being
+        #: true the moment a declared pass_rc licence admitted a non-zero code, and a green line that misdescribes the
+        #: rule it just applied is the BUG-1083 class (a face of a rail disagreeing with the rail). It now states the
+        #: rule the audit ACTUALLY enforced, so a reader cannot infer a stricter invariant than the one held.
         print(f"ok lane-a waves: every declared row is {eligible} by the reading, every closure names a conductor's "
-              f"rail run at rc=0, and no wave is open beyond its declared ceiling")
+              "rail run at either the required rc or an EXACT code a declared pass_rc licence admits, and no wave is "
+              "open beyond its declared ceiling")
     max_open = int(_need(cfg["rules"], "max_concurrent_waves", "rules"))
     if len(open_waves) >= max_open:
         print(f"next wave: HELD - {len(open_waves)} wave(s) open against rules.max_concurrent_waves={max_open}; "
@@ -1060,10 +1100,26 @@ def close_row(cfg: dict[str, Any], bug: str, rail: str, rc: int, closed_by: str)
     if reason:
         print(f"REFUSED close: the command {rail!r} does not resolve - {reason}")
         return 1
-    if rc != int(_need(closure, "closed_rc", "closure")):
-        print(f"REFUSED close: rc={rc} against a required {_need(closure, 'closed_rc', 'closure')} - a non-zero rc is "
-              "the rail saying the bug is NOT closed")
+    #: D-3568 (BUG-1157, owner word 2026-11-18): A ROW MAY DECLARE ITS OWN PASSING EXIT CODE, AND THE DECLARATION
+    #: LIVES IN CONFIG, NAMING A DECISION THAT MUST RESOLVE. The refusal this replaces was right in general - a
+    #: non-zero rc is a rail saying the bug is NOT closed - and wrong for exactly one shape: a bug whose OWN remedy is
+    #: a TRI-STATE reading, where the bug's own block declares a non-zero code a PASS ("a RED IS RECORDED under exactly
+    #: this coverage -> PASS WITH THE FAULTS PRINTED; blindness was the defect, not non-fatality"). Such a row could
+    #: never close, and the alternative - a conductor asserting "rc 1 is fine" - is the unaccountable exception this
+    #: repository refuses everywhere else. So the licence is a DECLARED fact with a NAMED decision behind it, per-bug
+    #: (never a blanket), matched EXACTLY, and its decision must RESOLVE in the register. A licence that cannot name
+    #: its decision is an excuse with a YAML spelling. The predicate is SHARED with the audit so the writer can never
+    #: admit a row the ledger would then fault (see rc_admitted).
+    required_rc = int(_need(closure, "closed_rc", "closure"))
+    if not rc_admitted(closure, bug, rc, required_rc):
+        print(f"REFUSED close: rc={rc} against a required {required_rc} and this row carries no declared pass_rc "
+              "licence admitting that exact code - a non-zero rc is the rail saying the bug is NOT closed")
         return 1
+    if rc != required_rc:
+        decision = str(_need((closure.get("pass_rc_licence") or {})[bug], "decision", "closure.pass_rc_licence"))
+        print(f"note close: {bug} closes at rc={rc} under its DECLARED pass_rc licence ({decision}) - the licence is "
+              "per-bug, exact, and its decision resolves; the faults that rc reports are printed by the rail itself "
+              "and are NOT suppressed here")
     if bug in live_open_bugs(cfg):
         print(f"REFUSED close: {bug} still reads OPEN in the register - close the bug through its own writer first, "
               "then record the rail run that proved it (a claim the register contradicts is a claim, not a closure)")
@@ -1336,13 +1392,36 @@ def selftest() -> int:
                    [], [])))
 
     held = 0
+    #: D-3568: the pass_rc LICENCE is an EXCEPTION to a closure gate, so it carries its own controls in BOTH
+    #: directions. An exception nobody can see refuse is an exception that will grow; each case below is a way a
+    #: licence could be abused, and the answer is the answer the predicate must give.
+    lic = dict(cfg["closure"])
+    lic["closed_rc"] = 0
+    licensed = {"BUG-9001": {"rc": 1, "decision": "D-3568"}}
+    lic["pass_rc_licence"] = licensed
+    for label, want, args in (
+        ("licence: the REQUIRED code passes with no licence at all", True, (lic, "BUG-9002", 0, 0)),
+        ("licence: the declared code passes for the DECLARED bug", True, (lic, "BUG-9001", 1, 0)),
+        ("licence: a different non-zero code is still refused", False, (lic, "BUG-9001", 2, 0)),
+        ("licence: the same code is refused for a bug with NO licence", False, (lic, "BUG-9002", 1, 0)),
+        ("licence: a licence naming a decision the register does not carry is refused", False,
+         ({"closed_rc": 0, "pass_rc_licence": {"BUG-9003": {"rc": 1, "decision": "D-999999"}}}, "BUG-9003", 1, 0)),
+    ):
+        got = rc_admitted(*args)
+        ok = got == want
+        held += int(ok)
+        print(f"  {'PASS' if ok else 'FAIL'}  {label} ({'admitted' if got else 'refused'})")
+        if not ok:
+            print(f"  controls {held}/{len(cases) + 5} held")
+            return 1
+
     for label, want_green, (rc, faults, _notes) in cases:
         got_green = rc == 0
         ok = got_green == want_green
         held += int(ok)
         detail = "" if ok else f"  rc={rc} faults={faults[:2]}"
         print(f"  {'PASS' if ok else 'FAIL'}  {label} ({'rc 0' if got_green else 'rc 1'}){detail}")
-    print(f"  controls {held}/{len(cases)} held")
+    print(f"  controls {held}/{len(cases) + 5} held")
     return 0 if held == len(cases) else 1
 
 

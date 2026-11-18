@@ -871,3 +871,27 @@ refused it: "a rung that is worse is refused whatever its speed").
     derived and a run would spend a cap it never read". Unprovable by construction while reading as live routes. Declaring
     those quota cells from the providers' published limits (dated, as F0's are) — or retiring the rungs — is the
     precondition for a wider panel, and it needs an owner word, not a guess.
+
+---
+
+## STANDING RULE (owner word, 2026-11-18) — BEFORE PROPOSING ANY PIPELINE RUN, CITE THE OPEN MUST ROWS THAT GOVERN IT
+
+**The rule.** No session may propose, book or start a pipeline run without first naming — in the same message — every
+`MUST` row in `config/task_register.yaml` and every OPEN bug in `governance/bug_status.json` whose subject is the stage
+that run would touch. A run proposed without its governing rows is a run proposed against a register nobody read.
+
+**Why it binds, measured.** On 2026-11-18 the corpus strategy was derived FOUR times in one session. Three derivations
+were wrong, and all three failed the same way: the governing rows already existed and were not read.
+`D-3500`–`D-3503` (frozen chunk space; fork D; repair-then-grow) were in `config/decisions.yaml`; `T-120` (the ABSORPTION
+path, naming the promotion mechanism *and* its remedy) was in `config/task_register.yaml`; `BUG-1465`/`BUG-1467`/`T-396`/
+`T-392`/`T-390` (admissibility) were all open. The proposal "extract the 2,473 remaining lane_1 clusters now, 10.6 h" was
+therefore refuted by the register before it was typed, and each retraction cost a turn.
+
+**Its cheapest enforcement.** The rows are already machine-readable. The failure is not missing data; it is a missing
+step. The step is: `grep` the stage name across `config/task_register.yaml`, `config/decisions.yaml` and the OPEN ids in
+`governance/bug_status.json`, and quote what governs. If nothing governs, say so explicitly — an empty result is a
+finding, and it must be stated rather than assumed.
+
+**What it does NOT license.** It is not a permission gate: it never blocks a run the owner has already approved. It is a
+DISCLOSURE duty, so a run is never proposed against a register nobody read, and a refutation arrives before the work
+rather than after it.

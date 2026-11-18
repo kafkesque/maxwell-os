@@ -1,0 +1,169 @@
+# config/cross_batch_updates.yaml — WHAT A LATER BATCH MAY WRITE ON AN EXISTING ROW.
+#
+# WHY THIS FILE EXISTS (owner question, 2026-11-18): "if a future batch affects an old batch,
+# how do they get synced - metadata, content_type (can a growth edge become a principle and vice
+# versa), extraction_type, depth, domain/discipline canonical+raw, and the body fields?"
+#
+# The answer was spread across one config block (accumulate.merge_fields), one module's UPDATE
+# dict, four columns repaired by BUG-1435, four columns still naming the first generation, and
+# about ten one-shot remediation scripts. Nothing joined them, so the honest answer to the owner
+# was "it depends which column you mean, and nobody wrote it down". This file writes it down.
+#
+# THE RULE. A row has four kinds of field and they move for four different reasons. Only the first
+# two move because EVIDENCE arrived:
+#
+#   union              evidence is monotonic: two independent sources asserting the same claim
+#                      produce a set, and a set only grows. source_ids NEVER shrinks (D-3117).
+#   recompute          a projection OF the union. Re-derived on every apply from the one home
+#                      (pipeline.book_metadata.materialize_source_projections) so it can never
+#                      name a book the union does not contain (BUG-1435 / D-3457 class 2).
+#   conditional_flip   a DERIVATION of the union against a declared threshold (D-2992). It is
+#                      declared derived_regenerable in config/derivations.yaml, which is exactly
+#                      what licenses a later batch to raise it.
+#   fill_only          a member's OWN words. Non-empty beats empty, never overwritten, never
+#                      concatenated (D-2933 rule V). A written definition belongs to a revision
+#                      trail (BUG-773), never to a merge.
+#   adjudication_required  an ONTOLOGICAL LABEL. Freezing it is correct (a category is a claim,
+#                      D-2898) and refusing to reconsider it is a defect (see `gap` below).
+#   union_owed         ought to be `union`, is not yet: the debt is named by a bug and COUNTED here
+#                      so it cannot be forgotten (BUG-1435 residual).
+#   frozen             identity, provenance and lifecycle. A later batch may not touch these.
+#   observable         counters written by USE, never by the pipeline (feedback, retrieval).
+#
+# THE GAP THIS FILE MAKES MACHINE-VISIBLE, stated plainly rather than buried:
+#   config/content_types.yaml:32 says principle is discriminated from growth_edge "by epistemic
+#   STATUS (established vs speculative) - NOT by scope". So the taxonomy itself declares that this
+#   label is decided BY EVIDENCE. But content_type is (a) frozen against later evidence and (b) a
+#   GROUPING GUARD in the accumulator (BUG-959), so two classifications of one concept can never
+#   even meet. Nothing raises a revision candidate. The label is therefore mutable only by decree.
+#   MEASURED 2026-11-18: exactly one concept_key in the serving store already carries two different
+#   content_types ('Poker As Decision-making Framework' principle/causal_mechanism/cross-domain vs
+#   'Poker Decision-Making Framework' process_template/normative_heuristic/specialized, both
+#   QUARANTINE, both single-source). That is the population the adjudication instrument owes.
+#
+# WHAT THIS FILE IS NOT: a census. Column EXISTENCE has a home (scripts/check_store_columns.py);
+# this file joins the DECLARATION to the STORE's column list and to the accumulator's actual write
+# set, and never re-measures a column's values (D-2646: one fact, one home).
+
+schema_version: "1.0"
+updated: "2026-11-18"
+authority: [D-3117, D-3118, D-2933, D-2898, D-2992, BUG-1435, BUG-959, BUG-773, T-120, T-392]
+
+#: The instrument that would raise an ontological revision. NULL today, and declared null so the
+#: absence is a fact rather than an oversight: no code path compares a later batch's label against
+#: a served row's label for the same concept.
+adjudication_instrument: null
+#: MEASURED 2026-11-18 on the serving store (rechunk-v4-20260929): 1 concept_key carries two
+#: content_types. The Poker twin, both QUARANTINE, both single-source:
+#:   'Poker As Decision-making Framework'  principle        causal_mechanism     cross-domain  decision making
+#:   'Poker Decision-Making Framework'     process_template normative_heuristic  specialized   emerging
+#: A COUNTED BASELINE, not a tolerance - the same shape as corpus_landing.yaml#baseline_extracted:
+#: the population that exists is declared, and GROWTH beyond it is the fault (D-3547: a debt is
+#: paid by building its instrument, never by raising a ceiling).
+adjudication_baseline: 1
+adjudication_ceiling: 1
+adjudication_because: >-
+  Baseline 1 + ZERO slack. The single live case is the debt the candidate-raising instrument owes
+  (T-392 limb 4): deterministic detection of "same concept_key, DIFFERENT ontological label", the
+  candidate SURFACED to the verifier and decided there, never scored (D-3476). Until that exists the
+  label is mutable only by decree (propagate_content_type_decisions.py and its siblings), and a
+  SECOND case appearing anywhere in the store is the fault, not the baseline.
+
+fields:
+  union:
+    why: 'evidence is monotonic - a set of independent voices only grows (D-3117)'
+    columns: [source_ids]
+
+  recompute:
+    why: 'a projection of the union, re-derived from its one home so it cannot name a book the union lacks (BUG-1435)'
+    columns: [source_diversity, source_books, source_authors, citation, primary_source]
+
+  conditional_flip:
+    why: 'a declared derivation of the union against a counted threshold - this is what licenses a later batch to raise the bit (D-2992)'
+    columns: [is_convergent]
+
+  fill_only:
+    why: 'a member''s own words: non-empty beats empty, never overwritten, never concatenated (D-2933 rule V)'
+    columns: [definition, mechanism, boundary, consequence, application, failure_mode, elaboration]
+
+  adjudication_required:
+    why: >-
+      An ontological LABEL. Not writable by evidence (a category is a claim, D-2898), and not
+      writable by the accumulator either, because content_type is its own grouping guard (BUG-959)
+      - so a later batch cannot even put two classifications of one concept in the same group.
+      Reachable today only by a human-run one-shot remediation script. That is the gap.
+    instrument: null
+    columns:
+      - content_type
+      - extraction_type
+      - depth
+      - domains
+      - domains_raw
+      - discipline
+      - discipline_raw
+      - discipline_macro
+      - keywords
+      - jargon
+      - isor
+      - epistemic_status
+      - practicality
+      - borp_score
+      - status
+      - classification_status
+      - needs_human_review
+      - type_body
+
+  union_owed:
+    why: >-
+      These four name the FIRST generation while their four siblings above are recomputed from the
+      union. A promoted row would therefore claim N voices and cite one generation's passages -
+      a corroboration collapse in the column the cross-batch contract depends on. Declared as OWED
+      rather than as frozen, so the debt is counted instead of described.
+    bug: BUG-1435
+    columns: [source_segments, evidence_passages, source_clusters, source_principle_ids]
+
+  frozen:
+    why: 'identity, provenance and lifecycle - a later batch may not touch these at all'
+    columns:
+      - fb_id
+      - name
+      - concept_key
+      - origin
+      - taxonomy_match_method
+      - taxonomy_version
+      - evidence
+      - context
+      - accessibility
+      - intimacy_boundary
+      - provenance
+      - source_text
+      - is_summary
+      - difficulty_level
+      - temporal_scope
+      - confidence_score
+      - prerequisite_fbs
+      - procedural_skill
+      - contradicts_fbs
+      - related_fbs
+      - evidence_passages_shown
+      - classification_errors
+      - classification_error
+      - verification_results
+      - verifier_model
+      - s5_reason
+      - verification_method
+      - content_type_source
+      - discipline_source
+      - extraction_type_source
+      - menu_hash
+      - schema_version
+      - gen_model
+      - pipeline_commit
+      - pipeline_run_id
+      - created_at
+      - committed_at
+      - duplicate_of
+
+  observable:
+    why: 'counters written by USE, never by the pipeline - a batch has no opinion about them'
+    columns: [usage_count, last_retrieved_at, feedback_score, feedback_count, fb_version]

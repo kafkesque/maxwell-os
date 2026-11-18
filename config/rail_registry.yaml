@@ -241,6 +241,9 @@ dormant:
     reason: 'the `delete-check *PATHS` recipe in justfile (justfile:328) is its only invoker; needs caller-supplied paths, so it cannot be a ladder line (measured 2026-10-28)'
 #: Rails that WRITE or REGENERATE an artifact. Each must be run with --selftest BY THE LADDER, because such a
 #: rail's remedy is a claim about bytes it replaces, and an unproven remedy is where BUG-537/BUG-556 came from.
+  scripts/check_cross_batch_updates.py:
+    exercised_by: ['justfile']
+    reason: 'the `cross-batch-updates` recipe (justfile) is its only invoker; its subject is a LIVE store column census plus a cross-label population measured against a counted baseline, so a fresh clone has no store to classify and a ladder line would turn green health red on a debt (BUG-1603) that no code path can pay until the candidate-raising instrument exists'
 writers:
   scripts/delegate_journal.py:
     writes: ['governance/delegate_journal.jsonl (append-only; every row is a suffix proof under write_guard)']

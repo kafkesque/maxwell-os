@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1669 decisions (census stamp 34a2c72d7ab8ded5, 2026-11-18) · 1444 bugs (366 open / 1076 closed / 2 held; highest OPEN = BUG-1602) · 122 open tasks (MUST 38 / SHOULD 80 / WORTH 4; OWNER-moved 1, pipeline-moved 121; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1669 decisions (census stamp 34a2c72d7ab8ded5, 2026-11-18) · 1445 bugs (367 open / 1076 closed / 2 held; highest OPEN = BUG-1603) · 122 open tasks (MUST 38 / SHOULD 80 / WORTH 4; OWNER-moved 1, pipeline-moved 121; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1669 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 930 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1669, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 366 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 14 · 🟧 HIGH 101 · 🟨 MED 199 · 🟩 LOW 52 · UNLABELLED 0 (BUG-757) of 366 open.
+> Open BUGS by severity (population = the census's 367 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 14 · 🟧 HIGH 101 · 🟨 MED 200 · 🟩 LOW 52 · UNLABELLED 0 (BUG-757) of 367 open.
 >
 > **OWNER LANE (1) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -51380,3 +51380,36 @@ which is the worse error because it blocks work rather than reporting it.
 **THE CALL SITE REMAINS OPEN, AND THAT IS STILL THE WHOLE ANSWER.** Nothing in `stage6_commit.py` invokes the layer. The promotion is now PROVEN but not REACHED, so a delta batch today would still duplicate rather than corroborate. Measured report mode remains `groups=4 would_accumulate=0`, so wiring it is a provable no-op on the live store — the cheapest moment it will ever be.
 
 **ONE SEAM RECORDED, NOT WORKED AROUND.** `run()` opens `pipeline.pipeline_paths.DB_PATH` with no override, so no test can exercise the CLI path without writing the LIVE store. The rule (`_group_disposition`) and the write (`_apply`) are both reachable without it, which is why the promotion is proven here — but the missing DB seam is a real testability debt and is recorded as such rather than papered over with a monkeypatch that would also hide it.
+## BUG-1603 (MED, OPEN 2026-11-18) — `content_type` IS FROZEN AGAINST THE VERY FIELD THE TAXONOMY NAMES AS ITS DISCRIMINATOR, AND IT IS THE ACCUMULATOR'S OWN GROUPING GUARD, SO TWO CLASSIFICATIONS OF ONE CONCEPT CAN NEVER EVEN MEET
+
+**THE OWNER'S QUESTION THAT FOUND IT.** "Content type (a growth edge, for example, can become a principle or vice versa) - how does a later batch syncronise that?" Tracing the answer through the declaration, the accumulator and the store produced a contradiction inside the taxonomy itself.
+
+**THE TAXONOMY DECLARES THE LABEL IS EVIDENCE-DECIDED.** `config/content_types.yaml:32`, on `principle`: "Discriminated from process_template by procedural INTENT + a done-condition ... and **from growth_edge by epistemic STATUS (established vs speculative)** - NOT by scope." So the principle/growth_edge boundary is a judgement about *evidence*, by the taxonomy's own words.
+
+**AND THE LABEL CANNOT MOVE WHEN EVIDENCE ARRIVES.** Three independent blocks, each measured 2026-11-18:
+1. `pipeline/evidence_accumulator.py::run` groups by `(concept_key, content_type)`. Two rows that share a concept but carry different content_types land in DIFFERENT GROUPS and are never compared. The guard is CORRECT for its purpose (BUG-959: content_type is axis 1 = functional ROLE, so a genuine role difference must never cross-fill body fields) - and it is exactly what makes a RECLASSIFICATION indistinguishable from a role difference. Nothing decides which of the two you are looking at.
+2. `_apply` writes 14 of 79 columns and `content_type` is not one of them (`config/cross_batch_updates.yaml` declares it `adjudication_required`).
+3. The only writers that can change `content_type` are SIX hand-run one-shot scripts (`propagate_content_type_decisions.py`, `apply_phase1_adjudication.py`, `apply_phase1_finalize.py`, `apply_phase0_relabels.py`, `propagate_p5_final.py`, `restamp_content_type_adjudications.py`). There is no candidate-raising path: nothing compares a later batch's label against a served row's label for the same concept.
+
+**THE LIVE CASE, MEASURED - it is already in the serving store.** Exactly ONE `concept_key` carries two content_types, and it is precisely the owner's example:
+
+```
+'Poker As Decision-making Framework'   principle          causal_mechanism     cross-domain  discipline='decision making'  conv=0  QUARANTINE
+'Poker Decision-Making Framework'      process_template   normative_heuristic  specialized   discipline='emerging'         conv=0  QUARANTINE
+```
+
+Same concept. Two labels. Two extraction_types. Two depths. Two disciplines. Both single-source, both QUARANTINE, and neither can ever corroborate the other because the guard keeps them apart.
+
+**THE `growth_edge` POPULATION, MEASURED - and this is the reassuring half.** All **25** `growth_edge` rows carry `epistemic_status = NULL`, `is_convergent = 0`, `source_diversity = 1`, `status = QUARANTINE`, `depth = specialized`. So the *present* harm is contained: none of them is retrievable by default. The exposure is FUTURE and specific: if a second independent source asserts one of them, `is_convergent` flips to 1 while `content_type` stays `growth_edge` - and the row's own `epistemic_status` (the field the taxonomy names as the discriminator) is NULL, so the row contradicts nothing only because the discriminating field was never written.
+
+**THE OTHER PATH IS OPPOSITE AND SILENT.** `pipeline/stage6_commit.py:774` is `INSERT OR REPLACE INTO fbs` and its own comment at :642 states it "re-writes all 79 columns from the S5 checkpoint". So when a later batch re-extracts the SAME name AND the SAME definition (identical `fb_id`), the ENTIRE row - including `content_type`, `discipline`, `depth`, `epistemic_status` - is silently rewritten, while `_assert_fb_id_unique` refuses WITHIN-run duplicates only. Two adjacent cases therefore behave in opposite ways with nothing choosing between them: **a different wording is frozen forever; an identical wording is clobbered.** That is the BUG-195/BUG-700 class sitting one definition-match away.
+
+**WHY IT MATTERS MORE THAN IT LOOKS.** Maxwell's mission is ontologically reliable classification. A label that cannot be revised by evidence is not a classification, it is a first impression with a primary key. The accumulator can now (BUG-1602) raise a row's CORROBORATION while its ROLE stays frozen - so a promoted row can claim two voices and still be filed under the role one batch guessed. Wiring the accumulator before this is fixed lands that contradiction in the store.
+
+**REMEDY, in order.**
+1. BUILD the candidate-raising surface (T-392 limb 4): deterministic detection of "same `concept_key`, DIFFERENT ontological label" across batches, the candidate **SURFACED to the verifier** and decided there, recorded in the revision trail - never scored (D-3476).
+2. **Do not wire the accumulator at S6 before (1)**, or a promotion lands on a row whose label contradicts its own evidence.
+3. `scripts/check_cross_batch_updates.py` now COUNTS this population against a declared baseline of 1 with zero slack, so a SECOND case anywhere in the store is a fault rather than a discovery (`just cross-batch-updates`).
+4. Decide the `INSERT OR REPLACE` limb separately: an identical `fb_id` re-insert must be either a declared SUPERSEDE (with the old body preserved, BUG-773) or a refusal. Silent rewrite of 79 columns is neither.
+
+**WHAT THIS DOES NOT ASSERT.** It does not say the `content_type` guard is wrong - it is right, and BUG-959 proved why. It says the guard is doing TWO jobs, and one of them (revision) has no instrument.

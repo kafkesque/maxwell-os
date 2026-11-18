@@ -2,8 +2,8 @@
   "schema_version": "1.2",
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
-  "total_ids": 1444,
-  "open_n": 366,
+  "total_ids": 1445,
+  "open_n": 367,
   "closed_n": 1076,
   "held_n": 2,
   "c15_threshold": 5,
@@ -3831,6 +3831,24 @@
         "scripts/check_corroboration_bit.py",
         "stage6_commit.py",
         "tests/test_evidence_accumulator.py"
+      ]
+    },
+    {
+      "id": "BUG-1603",
+      "title": "(MED, OPEN 2026-11-18) \u2014 `content_type` IS FROZEN AGAINST THE VERY FIELD THE TAXONOMY NAMES AS ITS DISCRIMINATOR, AND IT IS THE",
+      "events": 1,
+      "artifacts": [
+        "apply_phase0_relabels.py",
+        "apply_phase1_adjudication.py",
+        "apply_phase1_finalize.py",
+        "config/content_types.yaml",
+        "config/cross_batch_updates.yaml",
+        "pipeline/evidence_accumulator.py",
+        "pipeline/stage6_commit.py",
+        "propagate_content_type_decisions.py",
+        "propagate_p5_final.py",
+        "restamp_content_type_adjudications.py",
+        "scripts/check_cross_batch_updates.py"
       ]
     }
   ],

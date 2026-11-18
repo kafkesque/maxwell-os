@@ -1138,3 +1138,10 @@ corpus-landing:
 # measured chunk stability (D-2642) when the chunker moves, which is what changes HOW BATCHES JOIN.
 generation-identity:
     @python3 scripts/check_generation_identity.py
+
+# A later batch may write 14 of 79 columns; the other 65 are frozen, owed, or need adjudication.
+# OPERATOR lane, never a ladder line: the subject is a LIVE store column census plus a cross-label
+# population measured against a counted baseline (1 today), so the line would turn green health red
+# on a fact no code path can repair until the candidate-raising instrument exists (BUG-1603).
+cross-batch-updates:
+    @python3 scripts/check_cross_batch_updates.py

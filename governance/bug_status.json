@@ -2,9 +2,9 @@
   "schema_version": "1.2",
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
-  "total_ids": 1438,
-  "open_n": 365,
-  "closed_n": 1071,
+  "total_ids": 1439,
+  "open_n": 362,
+  "closed_n": 1075,
   "held_n": 2,
   "c15_threshold": 5,
   "c15_must_append_to_handoffs": true,
@@ -935,17 +935,6 @@
       ]
     },
     {
-      "id": "BUG-523",
-      "title": "(CRITICAL, OPEN - found 2026-09-26 only because a human asked \"what exactly must I ratify in D-2650?\") - the reserved-fixture rule covered",
-      "events": 1,
-      "artifacts": [
-        "config/decisions.yaml",
-        "config/decisions_policy.yaml",
-        "governance/bug_status.json",
-        "scripts/check_revoked_references.py"
-      ]
-    },
-    {
       "id": "BUG-524",
       "title": "(CRITICAL, OPEN 2026-09-26) - the STORES and COLUMNS axes had NO machine: two rails land, and their own controls found 3 defects in the",
       "events": 1,
@@ -980,50 +969,6 @@
         "config/artifact_ownership.yaml",
         "config/human_instrument_locks.yaml",
         "scripts/probe_apple_fm.py"
-      ]
-    },
-    {
-      "id": "BUG-545",
-      "title": "(MED - OPEN, MEASURED 2026-09-26): 17 of the 60 rails the health ladder invokes are NOT tracked by git - the control plane has no history",
-      "events": 1,
-      "artifacts": [
-        "check_config_defaults.py",
-        "check_derivation_homes.py",
-        "check_encoding_homes.py",
-        "check_label_provenance.py",
-        "check_revoked_references.py",
-        "check_s5_score_axis.py",
-        "check_serving_gate.py",
-        "check_silent_repair.py",
-        "check_store_authority.py",
-        "check_store_columns.py",
-        "check_undeclared_encoding.py",
-        "config/apple_fm.yaml",
-        "config/artifact_ownership.yaml",
-        "config/decisions.yaml",
-        "config/decisions_policy.yaml",
-        "config/decisions_summary.json",
-        "config/derivations.yaml",
-        "config/silent_repair.yaml",
-        "config/store_authority.yaml",
-        "decisions.yaml",
-        "derivations.yaml",
-        "governance/METRICS.jsonl",
-        "handoff.py",
-        "recompute_decision_summary.py",
-        "resolve_dropbox_conflicts.py",
-        "scripts/check_repo_integrity.py",
-        "scripts/lib/artifact_encoding.py",
-        "scripts/lib/handoff.py",
-        "scripts/lib/operator_env.py",
-        "scripts/lib/yaml_guard.py",
-        "scripts/recompute_decision_summary.py",
-        "scripts/reconcile.py",
-        "scripts/verify_handoffs.py",
-        "test_decision_summary_sync.py",
-        "tests/test_decision_summary_sync.py",
-        "tmp/mint_both.yaml",
-        "verify_generator_pins.py"
       ]
     },
     {
@@ -1774,24 +1719,6 @@
         "scripts/plan_admission.py",
         "scripts/r5_review_gate.py",
         "tools/model_eval_suite.py"
-      ]
-    },
-    {
-      "id": "BUG-875",
-      "title": "(HIGH, OPEN) \u2014 A FIRST-PARTY IMPORT NAME RESOLVES OUTSIDE THE TREE, so the delegated-run journal and 16 import sites read ANOTHER PROJECT'S",
-      "events": 1,
-      "artifacts": [
-        "Users/barn/miniforge3/lib/python3.13/site-packages/scripts/__init__.py",
-        "__init__.py",
-        "agent_surface.yaml",
-        "config/rail_registry.yaml",
-        "config/repo_integrity.yaml",
-        "pipeline/config_audit.py",
-        "resolve_route.py",
-        "scripts/__init__.py",
-        "scripts/check_repo_integrity.py",
-        "scripts/delegate_journal.py",
-        "scripts/resolve_domains_emerging.py"
       ]
     },
     {
@@ -4120,6 +4047,7 @@
     "BUG-519",
     "BUG-521",
     "BUG-522",
+    "BUG-523",
     "BUG-525",
     "BUG-526",
     "BUG-527",
@@ -4138,6 +4066,7 @@
     "BUG-542",
     "BUG-543",
     "BUG-544",
+    "BUG-545",
     "BUG-546",
     "BUG-547",
     "BUG-548",
@@ -4395,6 +4324,7 @@
     "BUG-872",
     "BUG-873",
     "BUG-874",
+    "BUG-875",
     "BUG-878",
     "BUG-880",
     "BUG-881",
@@ -4929,7 +4859,8 @@
     "BUG-1593",
     "BUG-1594",
     "BUG-1595",
-    "BUG-1596"
+    "BUG-1596",
+    "BUG-1597"
   ],
   "held": [
     {

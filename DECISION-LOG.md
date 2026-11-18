@@ -13,11 +13,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1667 decisions (census stamp c4837287481bb321, 2026-11-18) · 1438 bugs (365 open / 1071 closed / 2 held; highest OPEN = BUG-1587) · 122 open tasks (MUST 38 / SHOULD 80 / WORTH 4; OWNER-moved 1, pipeline-moved 121; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1668 decisions (census stamp 1a5e81b8d37e1ffa, 2026-11-18) · 1439 bugs (362 open / 1075 closed / 2 held; highest OPEN = BUG-1587) · 122 open tasks (MUST 38 / SHOULD 80 / WORTH 4; OWNER-moved 1, pipeline-moved 121; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1667 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 928 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1667, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1668 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 929 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1668, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 365 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 100 · 🟨 MED 198 · 🟩 LOW 52 · UNLABELLED 0 (BUG-757) of 365 open.
+> Open BUGS by severity (population = the census's 362 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 14 · 🟧 HIGH 99 · 🟨 MED 197 · 🟩 LOW 52 · UNLABELLED 0 (BUG-757) of 362 open.
 >
 > **OWNER LANE (1) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -69,7 +69,7 @@
 >
 > _the face is a VIEW: 12 of 82 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 >
-> **Open bugs, most severe first:** 🟥 BUG-1469 · 🟥 BUG-264 · 🟥 BUG-464 · 🟥 BUG-465 · 🟥 BUG-468 · 🟥 BUG-475 · 🟥 BUG-484 · 🟥 BUG-523 · 🟥 BUG-524 · 🟥 BUG-559 · 🟥 BUG-638 · 🟥 BUG-642.
+> **Open bugs, most severe first:** 🟥 BUG-1469 · 🟥 BUG-264 · 🟥 BUG-464 · 🟥 BUG-465 · 🟥 BUG-468 · 🟥 BUG-475 · 🟥 BUG-484 · 🟥 BUG-524 · 🟥 BUG-559 · 🟥 BUG-638 · 🟥 BUG-642 · 🟥 BUG-650.
 <!-- GOV-INDEX:END -->
 
 <!-- GOV-HISTORY:START (D-2981/D-2986) - below this line a face makes NO LIVE CLAIM: the INDEX sections are declared HAND INDEXES (row-joined on every run of the rail, never the authority) and the rest is DATED HISTORY (append-only). The DERIVED block above is the ONE authority for the current state. -->
@@ -16754,3 +16754,10 @@ That answer is not a footnote. It REFUTES the bug's own first candidate remedy. 
 So the act is not a fix to the sampler. It is the removal of a silent divergence: the seat is certified at 0.0 with a false_approve of 0.0833 against a 0.10 ceiling and zero margin, and until today nothing compared the bench to the boundary. Now config declares the contract and the census checks three limbs — the value is the literal in the declared transport, the reviewer imports THAT transport, and neither check may pass on an unreadable subject. Undeclared is fail-closed, never defaulted.
 
 The enumeration was refuted before it was written: 58 temperature literals exist across the code directories, and a rule that lists 58 sites is a rule that gets silenced. The subject is one hop, and that hop is what is checked.
+D3572 (2026-11-18) — an append-only ledger with an unrecordable legitimate act is the BUG-1157 class a second time.
+
+Three W-001 rows were verified in one act and their closure blocks written in one commit, because that is how a register is written. The ledger then refused every row: audit rule (3) faults a row whose bug reads CLOSED with no rail run recorded, and the writer audits the proposed ledger before writing, so each single row faulted on the two not yet written. The ledger went FAULT and its own writer could not repair it — found by using the tool, not by reading it.
+
+The fix is the batch the register already took: all rows validated, one audit over the post-state, one append. Atomic — one bad row refuses the whole batch, because a partial batch is the intermediate state this exists to remove. The new surface is the pairing rule, so it is a controlled unit rather than a line in main(): three bugs with two rcs must refuse, never zip to the shorter length and record a rail run nobody made in a file that cannot take it back.
+
+The same instrument had a second defect. Its selftest printed "controls 52/52 held" and returned 1, comparing a count that included the five licence controls against a denominator that did not. It survived a day because callers read the line, and the line was true. A selftest that always reds is a selftest whose red means nothing. The denominator is now computed once: 55/55 held and rc 0, the first run in which the line and the exit code agree.

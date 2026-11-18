@@ -1083,18 +1083,50 @@ def move_row(cfg: dict[str, Any], bug: str, to_lane: str, because: str, parked: 
     return 0
 
 
+def pair_specs(bugs: list[str], rails: list[str], rcs: list[int]) -> list[tuple[str, str, int]] | None:
+    """Pair one rail and one rc with each bug, or broadcast a single one of either. None when the counts cannot pair.
+
+    THE FAILURE THIS PREVENTS IS A FALSE CLOSURE, not a crash: three bugs, three rails and two rcs would otherwise
+    pair the SECOND rail with the THIRD bug, and the ledger would record a rail run nobody made against a bug nobody
+    ran it for. The ledger is append-only, so such a row can never be taken back - which is why the counts are
+    REFUSED rather than zipped to the shorter length (D-3572).
+    """
+    if not bugs:
+        return None
+    if len(rails) == 1:
+        rails = rails * len(bugs)
+    if len(rcs) == 1:
+        rcs = rcs * len(bugs)
+    if not (len(bugs) == len(rails) == len(rcs)):
+        return None
+    return list(zip(bugs, rails, rcs, strict=True))
+
+
 def close_row(cfg: dict[str, Any], bug: str, rail: str, rc: int, closed_by: str) -> int:
-    """Record a closure: the conductor's rail run, its rc, and who ran it (T-417 clauses 2 and 3)."""
+    """Record ONE closure. Kept as the single-bug spelling of close_rows so every caller and control still works."""
+    return close_rows(cfg, [(bug, rail, rc)], closed_by)
+
+
+def close_rows(cfg: dict[str, Any], specs: list[tuple[str, str, int]], closed_by: str) -> int:
+    """Record closures: the conductor's rail runs, their rcs, and who ran them (T-417 clauses 2 and 3).
+
+    WHY THIS TAKES A LIST (D-3572, 2026-11-18, found by using it). The register is written in BATCHES - one commit can
+    verifiably close three bugs - and the ledger could only take them ONE AT A TIME. That is not a style preference, it
+    is an UNRECORDABLE STATE: audit rule (3) faults any row whose bug reads CLOSED in the register with no rail run
+    recorded, so after a batched register write EVERY single-row append faults on the others, and `_may_write` - which
+    audits the proposed ledger before writing - refuses all of them. MEASURED: three closures verified in one act, and
+    the ledger went FAULT and could not be repaired by its own writer. An append-only ledger with an unrecordable
+    legitimate act is the BUG-1157 class a second time (the instrument exists and the invocation is missing), so the
+    fix is to let the writer take the same batch the register took: all rows validated, ONE audit over the POST-state,
+    ONE append. ATOMIC: one bad row refuses the WHOLE batch, because a partial batch is exactly the intermediate state
+    this exists to remove.
+    """
     events = [str(kind) for kind in _need(cfg["journal"], "events", "journal")]
     waves, fold_faults = fold(read_journal(_ensure_ledger(cfg)), events)
     if fold_faults:
         print("REFUSED: the ledger does not hold, so no row is added to it until it is repaired")
         for fault in fold_faults:
             print(f"  FAIL  {fault}")
-        return 1
-    wave = open_wave_of(waves, bug)
-    if wave is None:
-        print(f"REFUSED close: {bug} is not in an OPEN wave")
         return 1
     closure = cfg["closure"]
     refused = {str(x) for x in _need(closure, "refused_closers", "closure")}
@@ -1106,57 +1138,62 @@ def close_row(cfg: dict[str, Any], bug: str, rail: str, rc: int, closed_by: str)
     if closed_by != conductor:
         print(f"REFUSED close: --closed-by must be {conductor!r} - closure is the conductor re-running the check")
         return 1
-    #: The bar is the target the BUG names, so the bug's own block is read BEFORE the command is judged.
-    named: set[str] | None = None
-    if bool(_need(closure, "bug_named_rail", "closure")):
-        named = bug_named_targets(cfg).get(bug) or None
-    reason = command_fault(rail, list(_need(closure, "command_shapes", "closure")), tracked_paths(), named)
-    if reason:
-        print(f"REFUSED close: the command {rail!r} does not resolve - {reason}")
-        return 1
-    #: D-3568 (BUG-1157, owner word 2026-11-18): A ROW MAY DECLARE ITS OWN PASSING EXIT CODE, AND THE DECLARATION
-    #: LIVES IN CONFIG, NAMING A DECISION THAT MUST RESOLVE. The refusal this replaces was right in general - a
-    #: non-zero rc is a rail saying the bug is NOT closed - and wrong for exactly one shape: a bug whose OWN remedy is
-    #: a TRI-STATE reading, where the bug's own block declares a non-zero code a PASS ("a RED IS RECORDED under exactly
-    #: this coverage -> PASS WITH THE FAULTS PRINTED; blindness was the defect, not non-fatality"). Such a row could
-    #: never close, and the alternative - a conductor asserting "rc 1 is fine" - is the unaccountable exception this
-    #: repository refuses everywhere else. So the licence is a DECLARED fact with a NAMED decision behind it, per-bug
-    #: (never a blanket), matched EXACTLY, and its decision must RESOLVE in the register. A licence that cannot name
-    #: its decision is an excuse with a YAML spelling. The predicate is SHARED with the audit so the writer can never
-    #: admit a row the ledger would then fault (see rc_admitted).
     required_rc = int(_need(closure, "closed_rc", "closure"))
-    if not rc_admitted(closure, bug, rc, required_rc):
-        print(f"REFUSED close: rc={rc} against a required {required_rc} and this row carries no declared pass_rc "
-              "licence admitting that exact code - a non-zero rc is the rail saying the bug is NOT closed")
+    named_all: dict[str, set[str] | None] = {}
+    if bool(_need(closure, "bug_named_rail", "closure")):
+        named_all = bug_named_targets(cfg)
+    open_now = live_open_bugs(cfg)
+    rows: list[dict[str, Any]] = []
+    seen: set[str] = set()
+    for bug, rail, rc in specs:
+        if bug in seen:
+            print(f"REFUSED close: {bug} is named TWICE in one batch - the ledger would carry two rows for one act")
+            return 1
+        seen.add(bug)
+        wave = open_wave_of(waves, bug)
+        if wave is None:
+            print(f"REFUSED close: {bug} is not in an OPEN wave")
+            return 1
+        #: The bar is the target the BUG names, so the bug's own block is read BEFORE the command is judged.
+        named = named_all.get(bug) or None
+        reason = command_fault(rail, list(_need(closure, "command_shapes", "closure")), tracked_paths(), named)
+        if reason:
+            print(f"REFUSED close: the command {rail!r} does not resolve for {bug} - {reason}")
+            return 1
+        if not rc_admitted(closure, bug, rc, required_rc):
+            print(f"REFUSED close: {bug} rc={rc} against a required {required_rc} and this row carries no declared "
+                  "pass_rc licence admitting that exact code - a non-zero rc is the rail saying the bug is NOT closed")
+            return 1
+        if rc != required_rc:
+            decision = str(_need((closure.get("pass_rc_licence") or {})[bug], "decision", "closure.pass_rc_licence"))
+            print(f"note close: {bug} closes at rc={rc} under its DECLARED pass_rc licence ({decision}) - the licence "
+                  "is per-bug, exact, and its decision resolves; the faults that rc reports are printed by the rail "
+                  "itself and are NOT suppressed here")
+        if bug in open_now:
+            print(f"REFUSED close: {bug} still reads OPEN in the register - close the bug through its own writer "
+                  "first, then record the rail run that proved it (a claim the register contradicts is a claim, not "
+                  "a closure)")
+            return 1
+        if bug in wave.closed:
+            print(f"REFUSED close: {bug} already carries a closure row in {wave.name}")
+            return 1
+        rows.append({
+            "kind": "row_closed",
+            "row_schema_version": str(_need(cfg["journal"], "row_schema_version", "journal")),
+            "wave": wave.name,
+            "bug": bug,
+            "at": now_iso(),
+            "rail": rail,
+            "rc": rc,
+            "closed_by": closed_by,
+            "bug_named_rail": bool(named),
+            "writer": WRITER,
+        })
+    if not _may_write(cfg, read_journal(_ensure_ledger(cfg)) + rows):
         return 1
-    if rc != required_rc:
-        decision = str(_need((closure.get("pass_rc_licence") or {})[bug], "decision", "closure.pass_rc_licence"))
-        print(f"note close: {bug} closes at rc={rc} under its DECLARED pass_rc licence ({decision}) - the licence is "
-              "per-bug, exact, and its decision resolves; the faults that rc reports are printed by the rail itself "
-              "and are NOT suppressed here")
-    if bug in live_open_bugs(cfg):
-        print(f"REFUSED close: {bug} still reads OPEN in the register - close the bug through its own writer first, "
-              "then record the rail run that proved it (a claim the register contradicts is a claim, not a closure)")
-        return 1
-    if bug in wave.closed:
-        print(f"REFUSED close: {bug} already carries a closure row in {wave.name}")
-        return 1
-    row = {
-        "kind": "row_closed",
-        "row_schema_version": str(_need(cfg["journal"], "row_schema_version", "journal")),
-        "wave": wave.name,
-        "bug": bug,
-        "at": now_iso(),
-        "rail": rail,
-        "rc": rc,
-        "closed_by": closed_by,
-        "bug_named_rail": bool(named),
-        "writer": WRITER,
-    }
-    if not _may_write(cfg, read_journal(_ensure_ledger(cfg)) + [row]):
-        return 1
-    _append(cfg, [row])
-    print(f"recorded {bug} CLOSED in {wave.name} by `{rail}` at rc={rc}")
+    _append(cfg, rows)
+    for row in rows:
+        print(f"recorded {row['bug']} CLOSED in {row['wave']} by `{row['rail']}` at rc={row['rc']}")
     return 0
 
 
@@ -1418,6 +1455,14 @@ def selftest() -> int:
                    [], [])))
 
     held = 0
+    #: THE DENOMINATOR IS COMPUTED ONCE (BUG-1597, D-3572). MEASURED 2026-11-18: this selftest printed
+    #: "controls 52/52 held" and returned rc 1, because the tail compared `held` (which counts the five licence
+    #: controls) against `len(cases)` (which does not). A selftest that ALWAYS reds is a selftest whose red means
+    #: nothing - the BUG-574 class inverted - and it survived only because callers read the printed LINE instead of
+    #: the exit code. Every count below is now derived from ONE total, so adding a control cannot re-open the gap.
+    LICENCE_CONTROLS = 5
+    PAIRING_CONTROLS = 3
+    total = len(cases) + LICENCE_CONTROLS + PAIRING_CONTROLS
     #: D-3568: the pass_rc LICENCE is an EXCEPTION to a closure gate, so it carries its own controls in BOTH
     #: directions. An exception nobody can see refuse is an exception that will grow; each case below is a way a
     #: licence could be abused, and the answer is the answer the predicate must give.
@@ -1438,7 +1483,25 @@ def selftest() -> int:
         held += int(ok)
         print(f"  {'PASS' if ok else 'FAIL'}  {label} ({'admitted' if got else 'refused'})")
         if not ok:
-            print(f"  controls {held}/{len(cases) + 5} held")
+            print(f"  controls {held}/{total} held")
+            return 1
+
+    #: D-3572: THE PAIRING RULE, because a batch closure's only new way to go wrong is pairing the wrong rail with
+    #: the wrong bug - and an append-only ledger cannot take such a row back. Three cases: the broadcast, the full
+    #: pairing, and the count mismatch that must refuse rather than zip to the shorter length.
+    for label, want, got in (
+        ("batch: one --rail/--rc BROADCAST to every --bug",
+         [("A", "r", 0), ("B", "r", 0)], pair_specs(["A", "B"], ["r"], [0])),
+        ("batch: one rail and rc per bug, PAIRED IN ORDER",
+         [("A", "r1", 0), ("B", "r2", 1)], pair_specs(["A", "B"], ["r1", "r2"], [0, 1])),
+        ("batch: counts that cannot pair are REFUSED, never zipped to the shorter length",
+         None, pair_specs(["A", "B", "C"], ["r1", "r2"], [0, 1, 0])),
+    ):
+        ok = got == want
+        held += int(ok)
+        print(f"  {'PASS' if ok else 'FAIL'}  {label} ({got})")
+        if not ok:
+            print(f"  controls {held}/{total} held")
             return 1
 
     for label, want_green, (rc, faults, _notes) in cases:
@@ -1447,8 +1510,8 @@ def selftest() -> int:
         held += int(ok)
         detail = "" if ok else f"  rc={rc} faults={faults[:2]}"
         print(f"  {'PASS' if ok else 'FAIL'}  {label} ({'rc 0' if got_green else 'rc 1'}){detail}")
-    print(f"  controls {held}/{len(cases) + 5} held")
-    return 0 if held == len(cases) else 1
+    print(f"  controls {held}/{total} held")
+    return 0 if held == total else 1
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -1458,11 +1521,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--declare-wave", action="store_true", help="declare the next wave from the reading")
     parser.add_argument("--move", action="store_true", help="record that a row belongs in another lane")
     parser.add_argument("--close", action="store_true", help="record a conductor's rail run closing a row")
-    parser.add_argument("--bug", help="the row a --move or --close acts on")
+    parser.add_argument("--bug", action="append", help="the row a --move or --close acts on (repeatable for --close)")
     parser.add_argument("--to", help="the lane a --move sends the row to (journal.move_targets)")
     parser.add_argument("--parked", help="the OPEN register row a move to park_target is parked on")
-    parser.add_argument("--rail", help="the command a --close re-ran (closure.command_shapes)")
-    parser.add_argument("--rc", type=int, default=None, help="the rc the conductor observed for --rail")
+    parser.add_argument("--rail", action="append", help="the command a --close re-ran (closure.command_shapes)")
+    parser.add_argument("--rc", type=int, action="append", default=None, help="the rc the conductor observed for --rail")
     parser.add_argument("--closed-by", help="who ran the rail: required, and must equal closure.conductor_token")
     parser.add_argument("--because", default="", help="why - required by --declare-wave and --move")
     parser.add_argument("--rows", type=int, default=None, help="--declare-wave size (capped by rules.max_rows_per_wave)")
@@ -1475,12 +1538,19 @@ def main(argv: list[str] | None = None) -> int:
     if args.move:
         if not (args.bug and args.to):
             parser.error("--move needs --bug and --to")
-        return move_row(cfg, bug_id(args.bug), str(args.to), args.because, args.parked)
+        return move_row(cfg, bug_id(args.bug[0]), str(args.to), args.because, args.parked)
     if args.close:
-        if not (args.bug and args.rail and args.closed_by) or args.rc is None:
+        if not (args.bug and args.rail and args.closed_by) or not args.rc:
             parser.error("--close needs --bug, --rail, --rc and --closed-by - a closure with no author is "
                          "indistinguishable from a delegate's")
-        return close_row(cfg, bug_id(args.bug), str(args.rail), int(args.rc), str(args.closed_by))
+        #: A BATCH IS ONE ACT (D-3572). One --rail/--rc per --bug, or a single one of either broadcast to all, so the
+        #: common case stays one line and the batched case cannot silently pair the wrong rail with the wrong bug.
+        bugs = [bug_id(b) for b in args.bug]
+        specs = pair_specs(bugs, [str(r) for r in args.rail], [int(x) for x in args.rc])
+        if specs is None:
+            parser.error(f"--close got {len(bugs)} --bug, {len(args.rail)} --rail and {len(args.rc)} --rc: give one "
+                         "of each per bug, or exactly one --rail/--rc to broadcast")
+        return close_rows(cfg, specs, str(args.closed_by))
     return live(cfg)
 
 

@@ -42922,3 +42922,40 @@ decisions:
   - BUG-1364
   does_not_supersede:
   - D-3414
+- id: D-3572
+  date: '2026-11-18'
+  state: ACTIVE
+  category: 'AN APPEND-ONLY LEDGER WITH AN UNRECORDABLE LEGITIMATE ACT IS THE BUG-1157 CLASS A SECOND TIME: the register is written in batches and the wave ledger could only take closures one at a time,
+    so a batched verification left the ledger in FAULT with no path back through its own writer - and the same instrument printed "52/52 held" while returning 1'
+  title: Let the wave ledger take a closure batch as ONE act and ONE append, with the pairing rule as a controlled unit, and compute the selftest denominator once so its exit code agrees with its own printed
+    line
+  decision: 'THE DEFECT WAS FOUND BY USING THE TOOL, WHICH IS THE ONLY WAY THIS ONE COULD BE FOUND. Three W-001 rows (BUG-545, BUG-875, BUG-523) were verified in one act and their closure blocks appended
+    in one write, because that is how a register is written. Recording the rows then failed: audit rule (3) faults any row whose bug reads CLOSED in the register with no rail run recorded, and `_may_write`
+    - which audits the PROPOSED ledger before writing, precisely so an append-only file never takes a row it would have to take back - refused EVERY single-row append, each faulting on the two not yet written.
+    MEASURED: the ledger went FAULT and its own writer could not repair it. That is the BUG-1157 class a second time: the instrument exists and the invocation is missing. THE RULE. `close_rows()` takes
+    the batch the register took: every per-row refusal is applied to every row FIRST, then ONE audit over the POST-state, then ONE append through the one primitive. It is ATOMIC - one bad row refuses the
+    WHOLE batch, because a partial batch is exactly the intermediate state this exists to remove. `close_row()` stays as the single-bug spelling so every existing caller and control is unchanged, and the
+    live act that motivated it is the red-then-green: the FAULTed ledger was repaired by one call carrying three rows. THE PAIRING RULE IS THE NEW SURFACE, SO IT IS A CONTROLLED UNIT RATHER THAN A LINE
+    IN `main()`. A batch''s only new way to go wrong is pairing the WRONG rail with the WRONG bug - three bugs, three rails and two rcs would otherwise zip to the shorter length and record a rail run nobody
+    made, in a file that cannot take the row back. `pair_specs()` returns None on a count that cannot pair, broadcasts a single rail/rc to every bug, and is covered by three controls: the broadcast, the
+    full pairing, and the refusal. THE SECOND DEFECT, IN THE SAME INSTRUMENT. `--selftest` printed "controls 52/52 held" and returned rc 1: the tail compared `held` (which counts the five `pass_rc_licence`
+    controls) against `len(cases)` (which does not). It survived a day of use because every caller read the printed LINE, and the line was TRUE - the controls did hold. The exit code is the only channel
+    a rail has, and it was answering a different question. A selftest that always reds is a selftest whose red means nothing: BUG-574''s class inverted. The denominator is now computed ONCE from `len(cases)`
+    plus the two control groups, so adding a control cannot re-open the gap. Verified: 55/55 held AND rc 0, the first run in which the line and the exit code agree. WHAT THIS DOES NOT DO: it does not widen
+    what may be recorded (every refusal is unchanged and applies per row), it does not license a batch to carry two rows for one bug, and it does not change the audit rules - it makes the writer able to
+    take a state the audit already considers legitimate.'
+  files:
+  - scripts/lane_a_wave_report.py
+  - governance/buglog.md
+  - governance/lane_a_wave_journal.jsonl
+  related:
+  - D-3568
+  - D-3570
+  - T-417
+  bugs:
+  - BUG-545
+  - BUG-875
+  - BUG-523
+  - BUG-1597
+  does_not_supersede:
+  - D-3263

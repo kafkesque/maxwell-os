@@ -244,6 +244,9 @@ dormant:
   scripts/check_cross_batch_updates.py:
     exercised_by: ['justfile']
     reason: 'the `cross-batch-updates` recipe (justfile) is its only invoker; its subject is a LIVE store column census plus a cross-label population measured against a counted baseline, so a fresh clone has no store to classify and a ladder line would turn green health red on a debt (BUG-1603) that no code path can pay until the candidate-raising instrument exists'
+  scripts/check_source_quality_consumption.py:
+    exercised_by: ['justfile']
+    reason: 'the `source-quality` recipe (justfile) is its only invoker; it patches the verifier module attribute to prove branch ORDER without loading 435M parameters, which is a control rather than a health check, and its remaining subject (the S6 store column) is an OWED limb of T-390 by owner word 2026-11-18 (C then A) - promoting it to the ladder needs a guards: declaration, a separate act'
   scripts/check_defect_classes.py:
     exercised_by: ['justfile']
     reason: 'the `defect-classes` recipe (justfile) is its only invoker; it joins a declared catalogue to the bug register, so it is cheap and tree-repairable, but promoting it to the ladder needs a guards: declaration and that is a separate act'

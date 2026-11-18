@@ -91,6 +91,14 @@ serving_gate:
       passed: false
       negative: true
       meaning: "BUG-181 EPUB→MD conversion artifacts in evidence_passages"
+    #: T-390 / D-3469 — the SOURCE-CERTIFICATION reason. Distinct from evidence_contaminated on purpose:
+    #: that one judges the PASSAGES the generator quoted, this one judges the BOOK they came from. A row can
+    #: carry clean-looking passages copied out of destroyed source text, which is why the stamp must decide
+    #: before the verifier is consulted.
+    source_uncertifiable:
+      passed: false
+      negative: true
+      meaning: "T-390: source_quality = HELD_ALL_CORRUPT — every resolved source is uncertifiable (STUB / SCRAMBLED / DIRTY_LOSSY), so the claim is quarantined on the STAMP and no NLI agreement can launder destroyed source text"
     duplicate:
       passed: false
       negative: false
@@ -111,6 +119,10 @@ serving_gate:
     - {prefix: "MECH FAIL: Mechanism too short", reason: vacuous}
     - {prefix: "MECH FAIL",                      reason: mech_fail}
     - {prefix: "BUG-181#1",                      reason: evidence_contaminated}
+    #: T-390 — emitted by `pipeline/verify_record.py` BEFORE any NLI. The prefix names the FINDING, never a
+    #: task id: a task id is a token that expires, and the vocabulary would then silently fall back to
+    #: `unknown` — which is how a gate reads as green while deciding nothing.
+    - {prefix: "SOURCE UNCERTIFIABLE",           reason: source_uncertifiable}
   fallback_reason: "unknown"
 
 # ── EPISTEMIC LABEL (D2284) — the ONTOLOGY, ruled 2026-09-25 (BUG-499) ───────────────────────────

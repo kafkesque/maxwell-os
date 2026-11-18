@@ -54,6 +54,7 @@ from typing import Any
 # THE INSTRUMENTS ARE IMPORTED HERE, never by `stage5_verify` at module level: the cycle is broken on the OTHER
 # side, where `run_stage5` imports `verify_one_record` inside the function. This module may therefore be imported
 # first (a rail, a repair tool) without a partially-initialised `stage5_verify`.
+from pipeline import source_quality as _source_quality
 from pipeline import stage5_verify
 from pipeline.pipeline_paths import S5_NLI_MODEL_LARGE, S5_NLI_PASS_THRESHOLD
 from pipeline.practicality import classify_practicality
@@ -103,8 +104,37 @@ def hydrate_json_lists(fb: dict[str, Any]) -> dict[str, Any]:
 
 #: The methods this sequence can NAME. A method outside this set would be an unexplained verdict.
 VERIFICATION_METHODS: frozenset[str] = frozenset(
-    {"deberta-nli", "mech_quality", "classification_failed", "evidence_contaminated"}
+    {"deberta-nli", "mech_quality", "classification_failed", "evidence_contaminated", "source_quality_held"}
 )
+
+
+def source_quality_gate() -> tuple[str, str]:
+    """Return (field, held_value) for the source-certification gate, READ from the census config.
+
+    T-390 / D-3469. A stamp is not a gate. `pipeline/source_quality.py` stamps every S4 record with
+    `source_quality`, and S4 HOLDS a cluster whose every resolved source is uncertifiable - but a
+    record can reach S5 by other routes (a legacy checkpoint, a sidecar replay, a hand-built row), and
+    such a row would be judged by NLI against the very scrambled passage that made it uncertifiable.
+    BUG-1465 measured exactly that self-consistent blindness: a verifier agreeing with a destroyed
+    source and calling the agreement certification.
+
+    WHY THE VALUES ARE READ AND NOT WRITTEN HERE (C12): `HELD_ALL_CORRUPT` is a config value, and a
+    second home for it is how a gate and its producer drift apart. An undeclared field or held value
+    RAISES - a gate that cannot find its own subject must not quietly verify everything.
+
+    Returns:
+        (field, held_value): the store/checkpoint column name and the one verdict that excludes a row.
+    """
+    gate = (_source_quality.load_config() or {}).get("gate") or {}
+    field = str(gate.get("field") or "")
+    held = str((gate.get("values") or {}).get("held") or "")
+    if not field or not held:
+        raise RuntimeError(
+            "source-quality gate is UNDECLARED (gate.field / gate.values.held in "
+            "config/source_quality_census.yaml) - refusing to verify records whose source "
+            "certification cannot be read (C12/C16, T-390)"
+        )
+    return field, held
 
 
 @dataclass(frozen=True)
@@ -225,7 +255,27 @@ def verify_one_record(
     fact_score: float
     fact_detail: str
     method = "deberta-nli"
-    if str(fb.get("classification_status") or "") == "FAILED":
+    # 0. SOURCE CERTIFICATION (T-390 / D-3469) — FIRST, because it judges the BOOK, not the row.
+    #    Every gate below reads something the record says about itself; this one reads whether the text
+    #    the record was extracted from can be read at all. A row whose every resolved source is
+    #    uncertifiable is a QUARANTINE on the STAMP, and the NLI is never consulted — otherwise the
+    #    verifier scores entailment against destroyed characters and the agreement reads as
+    #    certification (BUG-1465's self-consistent blindness).
+    #    ABSENT IS NOT ZERO (D-2957): a row carrying no stamp is not accused. Only the declared held
+    #    value gates, so a legacy checkpoint cannot be condemned by a field it predates.
+    _sq_field, _sq_held = source_quality_gate()
+    if str(fb.get(_sq_field) or "") == _sq_held:
+        fact_passed = False
+        fact_score = 0.0
+        #: The literal prefix is what `config/serving_gate.yaml#detail_rules` maps to the typed reason
+        #: (the same contract every other branch here follows: the code emits a stable token, the config
+        #: owns what it MEANS). A task id would be a prefix that expires; this one names the finding.
+        fact_detail = (
+            f"SOURCE UNCERTIFIABLE: {_sq_field} = {_sq_held} — the sources cannot certify this claim, so "
+            f"the NLI was never consulted (T-390/D-3469)"
+        )
+        method = "source_quality_held"
+    elif str(fb.get("classification_status") or "") == "FAILED":
         fact_passed = False
         fact_score = 0.0
         fact_detail = f"S4 classification FAILED: {str(fb.get('classification_error', 'unknown'))[:120]}"

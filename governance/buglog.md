@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1671 decisions (census stamp 6445387d3d2ea3a0, 2026-11-18) · 1447 bugs (369 open / 1076 closed / 2 held; highest OPEN = BUG-1605) · 122 open tasks (MUST 38 / SHOULD 80 / WORTH 4; OWNER-moved 1, pipeline-moved 121; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1672 decisions (census stamp 3c15e7eea472de9e, 2026-11-18) · 1448 bugs (370 open / 1076 closed / 2 held; highest OPEN = BUG-1606) · 122 open tasks (MUST 38 / SHOULD 80 / WORTH 4; OWNER-moved 1, pipeline-moved 121; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1671 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 932 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1671, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1672 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 933 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1672, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 369 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 14 · 🟧 HIGH 101 · 🟨 MED 201 · 🟩 LOW 53 · UNLABELLED 0 (BUG-757) of 369 open.
+> Open BUGS by severity (population = the census's 370 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 14 · 🟧 HIGH 101 · 🟨 MED 202 · 🟩 LOW 53 · UNLABELLED 0 (BUG-757) of 370 open.
 >
 > **OWNER LANE (1) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -51510,3 +51510,45 @@ controls added (`test_report_mode_does_not_rewrite_an_unchanged_receipt`,
 guard with `if True:` fails the first control in one run, and the restored file is byte-identical
 (sha256 verified before and after). Verified against the COMMITTED baseline as well: with the receipt restored to
 HEAD, a fresh `--mode report` leaves it untouched.
+
+## BUG-1606 (MED, OPEN 2026-11-18) - ARCHIVING t11's stage2_extract TURNED THE SUITE RAIL RED AND NOBODY RAN IT, AND THE BULK OF THAT DIRECTORY WAS NEVER WHAT THE TESTS NEEDED
+
+**WHAT HAPPENED.** The owner-approved a2 archive (D-3574) moved `knowledge pipeline/stage2_extract/t11/` to the vault
+and kept stage1_chunk, stage1_5 and stage6_commit. Three smoke tests in
+`tests/test_stage4_preflight_smoke_stress.py` read `stage2_extract/t11/checkpoint.jsonl` as their SOURCE OF TRUTH -
+`_pick_diverse_s2()` deliberately takes one representative per content_type "from the real S2 checkpoint" - and
+`tests/test_config_defaults_census_spec.py` compares a recorded module count against a live measurement. `check_tests.py
+--check` therefore reported **4 NEW failures outside the declared red set** and called them a REGRESSION, correctly.
+
+**AND IT WAS COMMITTED THAT WAY.** The archive landed in 4f38eba5 with `just defect-classes` and the cross-batch rail
+green, and `scripts/check_tests.py` was never run. The suite rail is a DECLARED rail (D-2656) and it was the only
+instrument that could see this. A commit that makes a declared rail red is worse than a red rail: it teaches everyone
+that red is the normal state.
+
+**THE MEASUREMENT THAT REFRAMES THE ARCHIVE.** The directory was 870.6 MB. `checkpoint.jsonl` - the ONE file the tests
+consume - is **67,742,049 bytes (67.7 MB)**. The remaining ~803 MB is a museum of historical variants
+(`checkpoint.jsonl.pre_p13`, `.pre_promote_20260827_162824`, `.pre_posthoc_20260827_160434`,
+`relabel_work/checkpoint_gemma.jsonl`, a `.pre_p13` twin, `.DS_Store`). So a2 was RIGHT about the 803 MB and WRONG
+about the 67.7 MB: the reclaimable bulk is the superseded variants, and the live checkpoint is a test fixture. Archived
+by directory, the distinction was invisible.
+
+**THE FIX (PAID, same commit).** The live `checkpoint.jsonl` is restored from the vault at 67.7 MB with mode 0644
+(it copied as 0600, the BUG-1540 shape, and was corrected before it landed). The 803 MB of superseded variants stays
+in the vault. `just cross-batch-updates` still shows the archive kept its own promise: the 2.40 GB of S2/S4/S5
+intermediates are still out of the working tree except for this one file. Stage4 smoke suite: 30/30.
+
+**A SECOND, UNRELATED STALENESS PAID IN THE SAME PASS.** `config/config_defaults_census.json` recorded
+`counts.modules: 814` against a measured **819** - five modules have been added since it was recorded. A measured
+field the contract compares may never be hand-edited (D-2642), so it was re-recorded through the rail's own route
+(`python3 scripts/check_config_defaults.py --record`, which printed `counts.modules 814 -> 819; ceilings unchanged at
+{'shadowed_declared': 300, 'undeclared': 3}`). Ceilings unchanged is the important half: the DEBT did not grow, only
+the denominator did.
+
+**RESULT.** `python3 scripts/check_tests.py --check` -> 766 collected, **766 passed**, 0 declared red, 0 new, 0 skipped.
+The suite rail is green and was green BY MEASUREMENT, not by declaration.
+
+**THE LESSON, WHICH IS THE ONE WORTH KEEPING.** An archive is a claim about what nothing depends on, and I made it
+without asking the instruments. `safe_delete.py` proves the BYTES can be reconstructed; nothing proves the
+DEPENDENCIES do not exist. That is DC-09 (a confident zero) applied to a directory: "nothing needs this" was asserted,
+never measured. The cheap instrument is `git grep` for the path across tests/, scripts/ and config/ before any archive
+runs - and it costs one command.

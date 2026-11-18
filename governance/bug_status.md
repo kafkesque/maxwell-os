@@ -2,7 +2,7 @@
 
 Re-derive with `python3 scripts/bug_status.py` (source: `governance/buglog.md`).
 
-**369 open** / 1076 closed / 2 held of 1447 ids.
+**370 open** / 1076 closed / 2 held of 1448 ids.
 C15 append-to-handoffs required: **True** (threshold 5).
 
 **DIVERGENT 0** open id(s) whose OWN last paragraph claims a
@@ -380,6 +380,7 @@ closure that no header event records (BUG-481). They stay counted OPEN - the hea
 | BUG-1603 | (MED, OPEN 2026-11-18) — `content_type` IS FROZEN AGAINST THE VERY FIELD THE TAXONOMY NAMES AS ITS DISCRIMINATOR, AND IT IS THE | 1 |
 | BUG-1604 | (MED, OPEN 2026-11-18) - THE DEFECT-CLASS CATALOGUE PROVED ITS CATCHERS EXIST AND NEVER ASKED WHETHER ANYTHING RUNS THEM | 1 |
 | BUG-1605 | (LOW, OPEN 2026-11-18) - A READ-ONLY REPORT REWROTE A TRACKED RECEIPT ON EVERY INSPECTION, SO THE WORKTREE WAS DIRTY BY DEFAULT AND A REAL | 1 |
+| BUG-1606 | (MED, OPEN 2026-11-18) - ARCHIVING t11's stage2_extract TURNED THE SUITE RAIL RED AND NOBODY RAN IT, AND THE BULK OF THAT DIRECTORY WAS | 1 |
 
 **HELD 2** id(s) the owner has DECIDED not to work now. They are
 not repaired and not hidden: they leave `open` so the burndown means what it says, and they

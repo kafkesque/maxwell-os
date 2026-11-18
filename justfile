@@ -1151,3 +1151,16 @@ cross-batch-updates:
 # 58 `hunt-*` skills, ONE PER BUG CLASS, rather than one large skill.
 defect-classes:
     @python3 scripts/check_defect_classes.py
+
+# T-390: prove the SOURCE-QUALITY stamp is READ, not only written. The gate: a synthetic row carrying
+# the declared HELD value must quarantine on the STAMP with the NLI NEVER CONSULTED - because a
+# verifier that agrees with destroyed source text manufactures certification (BUG-1465 measured 758
+# ALL-corrupt rows served as CLEAN/entail). Cheap ($0, no model: the probe patches the verifier's own
+# model call), so it is a candidate for the ladder once its subject stops moving.
+source-quality:
+    @python3 scripts/check_source_quality_consumption.py
+
+# The known-answer controls for that rail: a gate that ignores the stamp, one that quarantines
+# EVERYTHING, and a second home for the same field must each be SEEN to fail.
+source-quality-selftest:
+    @python3 scripts/check_source_quality_consumption.py --selftest

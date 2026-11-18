@@ -43065,3 +43065,54 @@ decisions:
   bugs:
   - BUG-1600
   - BUG-1602
+- id: D-3576
+  date: '2026-11-18'
+  state: ACTIVE
+  category: 'T-390 SPLIT BY THE OWNER: the CONSUMER lands now, the STORE COLUMN lands with the delta - because a stamp nobody reads is an annotation, and a schema migration on the serving store is not a
+    code change'
+  title: 'T-390 (owner-approved C then A): S5 now quarantines on the SOURCE-QUALITY STAMP before the verifier is consulted; the S6 store column + back-stamp of 7,649 served rows is DEFERRED to the delta''s
+    S6, not refused'
+  bugs:
+  - BUG-1465
+  - BUG-1606
+  does_not_supersede:
+  - D-3469
+  - D-3470
+  - D-3472
+  - D-3475
+  - D-3477
+  files:
+  - pipeline/verify_record.py
+  - config/serving_gate.yaml
+  - scripts/check_source_quality_consumption.py
+  - justfile
+  - config/rail_registry.yaml
+  - tests/test_stage4_preflight_smoke_stress.py
+  decision: 'WHAT WAS DECIDED, by the owner on 2026-11-18 as an explicit fork with three options. T-390 names three missing consumers of `source_quality`: (a) S5 never read the stamp, so an ALL-corrupt
+    row was judged by NLI against the same scrambled passage that made it uncorruptible - BUG-1465''s self-consistent blindness, measured as 1,359 ALL-corrupt rows in the live store of which 758 carry `classification_status
+    = CLEAN` and `s5_reason = entail`; (b) S6 never reads it, so the store has NO `source_quality` COLUMN AT ALL (verified by PRAGMA: `source_quality` is absent from `fbs`), which means the 758 cannot be
+    filtered, excluded or even named; (c) nothing asserts the two columns stay separate. Option (A) was to defer everything to the delta; (B) was a back-stamp migration of all 7,649 served rows now; (C)
+    was the S5 consumer alone, with the store column riding the delta. THE OWNER CHOSE C THEN A. WHAT (C) IS, exactly: `pipeline/verify_record.py` - the ONE declared home of S5''s per-record sequence (T-196/D-3136,
+    the fix for BUG-978''s four copies) - gains a FIRST short-circuit: when the record''s declared gate field equals the declared held value, the record is QUARANTINED on the STAMP and the NLI is never
+    consulted. Field name and held value are READ from `config/source_quality_census.yaml#gate`, never restated (C12); an undeclared pair RAISES rather than defaulting. The detail string begins with `SOURCE
+    UNCERTIFIABLE`, mapped by `config/serving_gate.yaml#detail_rules` to the typed reason `source_uncertifiable`, because a verdict that falls back to `unknown` reads as a decision while naming nothing.
+    VERIFICATION_METHODS gained `source_quality_held` so the verdict names what decided it. WHAT (A) IS: no `ALTER TABLE`, no back-stamp, no `schema_version` bump on the serving store now. The delta rewrites
+    the store at S6 anyway; paying a migration twice is the definition of future tax. WHY (C) IS NOT ENOUGH ON ITS OWN AND WHY THAT IS ACCEPTED: S4 already HOLDS an all-corrupt cluster, so a fresh run cannot
+    produce one - (C) is DEFENCE IN DEPTH for the routes that are not a fresh S4 (a legacy checkpoint, a sidecar replay, a hand-built row), and it stops the NEXT run re-certifying what the last one held.
+    It does nothing for the 758 rows already served. That residue is declared, dated and owned, not forgotten. THE PROOF IS A CONTROL, NOT AN INSPECTION (the gate''s own condition): `scripts/check_source_quality_consumption.py`
+    feeds a synthetic HELD row to the real `verify_one_record` with `stage5_verify.deberta_check` replaced by a sentinel, and requires (1) QUARANTINE, (2) method `source_quality_held`, (3) reason `source_uncertifiable`
+    and not the fallback, (4) the sentinel NEVER CALLED; then requires that the SAME row without the held value REACH the verifier, because a gate that quarantines everything would pass (1)-(4) while destroying
+    S5; then requires an UNSTAMPED row to pass, because absent is not zero (D-2957); then AST-scans `pipeline/` for a second assignment of `source_quality`, because the gate forbids deriving it from the
+    FB text, which is clean by construction and therefore proves nothing. 10/10 controls. Mutation-proved: replacing the branch with `if False:` makes the live rail report "the held row was judged by ''deberta-nli'',
+    not by the stamp"; restoring it is byte-identical. WHAT THIS DECISION DOES NOT DO: it does not merge `source_quality` into `classification_status` to simplify a query (the gate forbids it); it does
+    not claim fewer rows will commit (the pass condition is that a held row cannot reach the served corpus by ANY route); and it does not touch the 7,649 rows.'
+  measured: 'live store: `source_quality` ABSENT from the `fbs` schema (PRAGMA table_info) - the missing column is not a hypothesis. T-390 evidence: 1,359 ALL-corrupt rows of 7,649, of which 758 carry CLEAN/entail.
+    Suite rail after the change: 766 collected / 766 passed / 0 declared red. Census after the two bugs filed in this pass: 370 OPEN / 1076 CLOSED / 2 HELD of 1448. Gate vocabulary: `source_uncertifiable`
+    added to `config/serving_gate.yaml`, negative AND typed, so a PASS row can never carry it.'
+  consequences: 'A held record can no longer be re-certified by a verifier that agrees with its own destroyed source text, which was the one route by which corruption became trusted knowledge. The residue
+    is now NAMED: 758 served rows whose source cannot certify them, filterable only after the delta lands the column - so any answer given between now and the delta carries that known, measured uncertainty,
+    and it must be stated rather than discovered later. BUG-1606 rides this commit: the a2 archive removed the ONE S2 checkpoint three smoke tests read as their source of truth, and the suite rail went
+    red and was never run before the commit that caused it. It was restored at 67.7 MB (the directory was 870.6 MB; 803 MB of it is superseded `.pre_*` variants), and the general lesson is that `safe_delete.py`
+    proves the BYTES are reconstructible while NOTHING proves the DEPENDENCIES are absent - a confident zero, one directory up.'
+  verification: python3 scripts/check_source_quality_consumption.py (10/10 controls, live green) | python3 scripts/check_tests.py --check (766/766, 0 new) | python3 scripts/check_rail_registry.py (no rail
+    unowned)

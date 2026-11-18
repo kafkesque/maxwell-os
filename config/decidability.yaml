@@ -105,6 +105,17 @@ ceiling:
   #: three that report on runs rather than gate them.
   must_outstanding_max: 22
 
+#: THE LICENCE MAP (T-445, BUG-1582, 2026-11-18). EMPTY IS THE CORRECT STATE AND AN EMPTY MAP DENIES EVERY RAISE.
+#: A raise costs a DECISION, and the decision must be minted in the SAME COMMIT that raises the ceiling: the rail
+#: compares the ceiling this commit STAGES against the ceiling at HEAD and accepts a rise only when the id named here
+#: is present in the INDEX and ABSENT at HEAD. Why this exists: the old guard compared against an ANCHOR FILE in
+#: GITIGNORED temp/, so `rm temp/*` bought a fresh anchor and muted any raise - the anti-mute mechanism had an
+#: anti-mute hole. The pre-image is now the COMMIT (the D-353/T-436 shape, already proven for the flag registry),
+#: and it cannot be deleted. To raise a ceiling: mint the decision FIRST, then write the id here and the new number
+#: in the same commit. A licence left behind after its raise is inert (it names an id that is no longer NEW), so it
+#: can never license a later edit for free.
+ceiling_raise_licence: {}
+
 rail:
   #: Where the last observed count is kept, so "may only fall" is a comparison rather than a promise.
   state_path: temp/decidability_last.json

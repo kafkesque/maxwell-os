@@ -13,11 +13,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1651 decisions (census stamp 42515b558c3b9275, 2026-11-17) · 1432 bugs (370 open / 1060 closed / 2 held; highest OPEN = BUG-1587) · 122 open tasks (MUST 38 / SHOULD 80 / WORTH 4; OWNER-moved 1, pipeline-moved 121; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1652 decisions (census stamp b1f53802a6eb288c, 2026-11-18) · 1432 bugs (369 open / 1061 closed / 2 held; highest OPEN = BUG-1587) · 121 open tasks (MUST 37 / SHOULD 80 / WORTH 4; OWNER-moved 1, pipeline-moved 120; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1651 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 912 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1651, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1652 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 913 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1652, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 370 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 103 · 🟨 MED 200 · 🟩 LOW 52 · UNLABELLED 0 (BUG-757) of 370 open.
+> Open BUGS by severity (population = the census's 369 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 103 · 🟨 MED 199 · 🟩 LOW 52 · UNLABELLED 0 (BUG-757) of 369 open.
 >
 > **OWNER LANE (1) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -25,7 +25,7 @@
 > |---|---|---|---|
 > | T-417 | 🔴 MUST | RUN LANE-A AS DECLARED WAVES - 237 repo-text bugs, 15 at a time, each wave closed only by a rail run the condu | python3 scripts/lane_a_wave_report.py - (1) A wave is 15 rows or fewer |
 >
-> **PIPELINE LANE (121) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
+> **PIPELINE LANE (120) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
 >
 > | id | pri | state | task | evidence |
 > |---|---|---|---|---|
@@ -42,7 +42,7 @@
 > | T-376 | 🔴 MUST | 🔴 open | STOP THE BLEED AT THE WRITER - the write_guard must not copy a pre-state whose bytes git already holds, becaus | MEASURED 2026-11-11, by the rotation's own receipts: `governance/evidence/reclaim_audit_20 |
 > | T-380 | 🔴 MUST | 🔴 open | Run the corpus pass over the works admission has already deposited, under its own run id, after proving the S1 |  |
 >
-> _the face is a VIEW: 12 of 121 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 120 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 >
 > **STANDING RULES — in effect, never close (1):**
 >
@@ -16248,3 +16248,70 @@ four import sites still import.
 **What this decision refuses.** Wiring a producer. An unmeasured reward signal is worse than none — it invites
 optimisation against a number nobody can validate (Manheim & Garrabrant 2018) — and the instrument that would make a
 producer *meaningful* is T-383, the S2 gold set, still MUST and OPEN.
+## D-3556 — a ceiling may rise only with a decision this commit adds
+
+**The one-sentence version.** The rule that stops a red rail being muted by a one-line config edit was itself
+mutable by `rm temp/*`, because it compared the ceiling against an anchor file in gitignored `temp/`; the reference
+is now the **commit** — staged vs HEAD — and a rise costs a decision that this commit adds.
+
+**One cause, two failures.**
+
+| defect | what it looked like |
+|---|---|
+| **BUG-1508 / T-445** | `rm temp/*` → `previous is None` → `ceiling_fault` returns `""` for **any** raise. The anti-mute mechanism had an anti-mute hole, and the file it depended on is absent on every fresh clone. |
+| **BUG-1582** | the same anchor refused a lawful **upward** correction forever: the only permitted move was re-baselining a gitignored file, which is not an act anyone can review. |
+
+A guard whose reference is runtime state is simultaneously **deletable** and **unfalsifiable**. That is the whole
+finding, and it is why both bugs have one repair rather than two.
+
+**The repair** — the shape D-353/T-436 already proved for the flag registry:
+
+- `scripts/lib/decidability.py#ceiling_licence_faults` reads the config **staged** (the INDEX blob, through
+  `lib.git_subject.run_git_raw`, so the pinned `GIT_INDEX_FILE` and the external git dir are honoured — BUG-574)
+  and at **HEAD**, and reports every axis whose ceiling **rose**;
+- a rise is accepted only when `config/decidability.yaml#ceiling_raise_licence` names a decision id that is
+  **present in the staged register and absent at HEAD**;
+- `scripts/check_task_decidability.py#staged_main` calls it **before** the register-presence question, because a
+  ceiling can be raised by a commit that stages neither the register nor a row.
+
+**Two arms, both controlled** (a licence rule with one arm licenses everything):
+
+| control | verdict |
+|---|---|
+| raise with no licence | **REFUSED** |
+| raise with a fresh decision (INDEX \ {HEAD}) | **ACCEPTED** |
+| raise with a **stale** licence (already at HEAD) | **REFUSED** — otherwise the first licensed raise licenses every later one for free |
+| a **fall** | silent — a guard that fires on a lawful shrink is a guard a reader learns to ignore |
+| unchanged ceiling | silent |
+
+5 new arms → **61 PASS / 0 FAIL**.
+
+**Live probe, not a claim.** A staged `69 -> 70` with no licence printed
+`config/decidability.yaml#ceiling.outstanding_max RAISED 69 -> 70 on outstanding_max: no licence is declared for
+this axis` and exited **1**.
+
+**The debt this act pays.** Closing T-445 was measured to move **nothing**: T-445's gate names instruments that
+already exist, so it was `decidable`, never `owed` — `outstanding` stays 69 and `must_outstanding` stays 22, and no
+ceiling falls. The zero-slack rule would have demanded the fall if the measurement had moved; it did not, and the
+rail reads green at 69/22 unchanged.
+
+**Scope, stated.** This closes the **four decidability ceilings**. The gate oracle's own ceiling
+(`config/gate_oracle.yaml#commit_rail.tolerated_faults`) is the same shape and the same library call away, and it is
+**not** in this act: its `previous` is read inside `check_gate_oracle.main` and needs the same restructuring plus
+its own controls. Named here so the remaining half of T-445 is a decision rather than an oversight.
+
+**What evaluates content now** (measured while confirming the D-3555 retirement left no content type unevaluated):
+
+| content type | rows | evaluator | outcome |
+|---|---|---|---|
+| `principle` | 6,592 | S5 NLI (DeBERTa-v3-large, fail-closed, 3-of-5 OR-rule) | 4,508 entail → CLEAN; 1,252 neutral + 783 contra → FAILED |
+| `process_template` | 777 | **not applicable by rule** (`serving_gate.derive_status`: carries no factual claim) → QUARANTINE | 3 verified, 774 excluded |
+| `process_instance` | 157 | same | 157 excluded |
+| `tool_instruction` | 98 | same | 3 verified, 95 excluded |
+| `growth_edge` | 25 | same | 25 excluded |
+
+`confidence_score` is declared `population: s5_verified, outside: absent` — a verification score exists only where a
+verification happened (6,591/6,591 inside, NULL on the 1,049-row sidecar tier). Excluding a procedure from an
+entailment test is an **evaluation**, not an absence of one: NLI is the wrong instrument for "here is a process".
+What does not exist is the **outcome** limb — did the consumer find it useful — and that is T-383, unchanged by the
+retirement because the loop never produced one.

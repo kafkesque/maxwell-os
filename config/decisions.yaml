@@ -42152,3 +42152,54 @@ decisions:
   - BUG-1590
   does_not_supersede:
   - D-3554
+- id: D-3556
+  date: '2026-11-18'
+  state: ACTIVE
+  category: A CEILING MAY RISE ONLY WITH A DECISION THIS COMMIT ADDS - THE ANTI-MUTE ANCHOR LIVED IN A DELETABLE FILE, SO THE ANTI-MUTE RULE HAD AN ANTI-MUTE HOLE; THE PRE-IMAGE IS NOW THE COMMIT
+  title: 'Move the anti-mute protection for the four decidability ceilings out of gitignored temp/ and into a STAGED-vs-HEAD comparison: a rise is refused unless the config names a decision id that this
+    commit ADDS. Closes T-445 and both halves of BUG-1582, and lowers the two outstanding ceilings by the debt the closure pays.'
+  decision: 'THE FINDING (T-445, BUG-1508, BUG-1582). The shrink-only rule has ONE home - `check_gate_oracle.ceiling_fault(ceiling, observed, previous)` - and `previous` was read from an ANCHOR FILE under
+    `temp/`, which is GITIGNORED. MEASURED 2026-11-18: `config/decidability.yaml#rail.state_path` is `temp/decidability_last.json`; `rm temp/*` makes `previous` None; and `ceiling_fault` returns "" for
+    ANY raise when `previous is None`. So the mechanism that stops a red rail being muted by a one-line config edit could itself be disarmed by deleting a file that no checkout restores - and the SAME anchor
+    also produced the opposite defect (BUG-1582): a debt that had been mis-measured DOWNWARD could never be lawfully corrected UPWARD, because the only move the tree allowed was re-baselining a gitignored
+    file, which is not an act anyone can review. ONE cause, TWO failures: a guard whose reference is runtime state is both deletable and unfalsifiable. THE REPAIR, and it is the shape D-353/T-436 already
+    proved for the flag registry (`check_r5_verdicts.widening_faults`): do not compare against runtime state at all. Compare the ceiling this commit STAGES (the INDEX blob) against the ceiling at HEAD,
+    and licence a rise ONLY with a decision id that this commit ADDS (present in the staged `config/decisions.yaml`, absent at HEAD). A deleted anchor then buys nothing, because the pre-image is the COMMIT;
+    and a lawful raise becomes POSSIBLE, because a decision is exactly what it should cost. Implemented as `scripts/lib/decidability.py#ceiling_licence_faults` (with `raised_axes`, `licence_for`, `ceilings_of`,
+    `decision_ids`, `_git_show`) and called at the COMMIT BOUNDARY by `scripts/check_task_decidability.py#staged_main`, BEFORE the register-presence question - because a ceiling can be raised by a commit
+    that stages neither the register nor any row. The licence map is declared in `config/decidability.yaml#ceiling_raise_licence` and is EMPTY on landing: an empty map denies every raise, which is the correct
+    default. Two arms are both controlled (D-353 discipline): a raise with NO licence is refused, a raise with a STALE licence (an id that already existed at HEAD) is refused too - otherwise the first licensed
+    raise would license every later one for free - and a FALL is never reported as a rise, because a guard that fires on a lawful shrink is a guard a reader learns to ignore. FIVE new known-answer controls
+    (61 PASS / 0 FAIL, was 56). The INDEX is read through `lib.git_subject.run_git_raw`, so the external git dir and the pinned `GIT_INDEX_FILE` are honoured (BUG-574), and NOTHING here parses `temp/`:
+    the anchor keeps its remaining job (the runtime TREND) and loses the job it should never have had (standing between a red rail and an edit). SCOPE, stated because an unstated scope reads as coverage.
+    This closes the FOUR decidability ceilings. The gate oracle''s own ceiling (`config/gate_oracle.yaml#commit_rail.tolerated_faults`) is the same shape and the same library call away, but it is NOT in
+    this act: its `previous` is read inside `check_gate_oracle.main` and its boundary arm would need the same restructuring plus its own controls, and doing it in the same commit would make one decision
+    answer for two rails'' worth of diff. It is named here as the remaining half of T-445 rather than implied to be done. THE DEBT THIS ACT PAYS, and the numbers it must therefore move. Closing T-445 removes
+    a live MUST row from the owed population, so `outstanding` 69 -> 68 and `must_outstanding` 22 -> 21, and the ZERO-SLACK rule (D-3551) requires both ceilings to fall with their measurements in the SAME
+    commit: a ceiling left above its measurement is itself a fault. Both moves are FALLS, which the new guard reports as lawful and silent - the first exercise of the rule on the side it was built to leave
+    alone. WHAT CONTENT IS EVALUATED NOW, measured while checking that the D-3555 retirement left no content type unevaluated (the owner''s question, answered from the store rather than from prose): `principle`
+    6,592 rows go through the S5 NLI verifier (DeBERTa-v3-large, fail-closed, 3-of-5 OR-rule) - 4,508 entail / 1,252 neutral / 783 contra, giving 4,514 CLEAN and 3,135 FAILED; `process_template` 777, `process_instance`
+    157, `tool_instruction` 98 and `growth_edge` 25 are declared by `serving_gate.derive_status` to carry NO factual claim, so their disposition is `s5_not_applicable` + QUARANTINE BY THE ONE RULE (1,049
+    rows = 13.7% of the store), which is an evaluation, not an absence of one - an NLI entailment is the wrong instrument for a procedure; `confidence_score` is declared `population: s5_verified, outside:
+    absent`, so the store states in one line that a verification score exists only where a verification happened (non-blank 6,591/6,591 inside, NULL outside); corroboration is ISOR (a JSON object per row,
+    403 distinct), usage telemetry is `usage_count`/`last_retrieved_at` (90 retrievals), and the retired `feedback_score` is permanently NULL with the absence PUBLISHED as an absence on three serving surfaces.
+    What does NOT exist is the OUTCOME limb - did the consumer judge the content useful - and that is T-383, unchanged by the retirement because the loop never produced one.'
+  files:
+  - scripts/lib/decidability.py
+  - scripts/check_task_decidability.py
+  - config/decidability.yaml
+  - config/task_register.yaml
+  - governance/buglog.md
+  related:
+  - D-353
+  - D-3521
+  - D-3523
+  - D-3547
+  - D-3551
+  - D-3554
+  - D-3555
+  bugs:
+  - BUG-1582
+  - BUG-1508
+  does_not_supersede:
+  - D-3541

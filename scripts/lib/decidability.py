@@ -141,3 +141,142 @@ def reason_faults(record: dict, reasons: tuple[str, ...] = REASONS) -> list[str]
             "row from declared to decidable by itself the day it does"
         ]
     return []
+
+
+# ── T-445 / BUG-1582: A CEILING MAY RISE ONLY WITH A DECISION THIS COMMIT ADDS ───────────────────────────────────
+#
+# WHY THIS LIVES HERE AND NOT IN THE RAILS. The shrink-only rule has ONE home (check_gate_oracle.ceiling_fault) and
+# it is fed `previous` from an ANCHOR FILE under temp/ - which is GITIGNORED. So the anti-mute mechanism has an
+# anti-mute hole of its own: `rm temp/*` buys a fresh anchor, `previous` becomes None, and ceiling_fault returns ""
+# for ANY raise. MEASURED 2026-11-18 (BUG-1582): the anchor is the only thing standing between a red rail and a
+# one-line config edit, and it is a file anyone can delete.
+#
+# THE REPAIR IS THE SHAPE D-353/T-436 ALREADY PROVED FOR A DIFFERENT REGISTRY (check_r5_verdicts.widening_faults):
+# do not compare against RUNTIME STATE at all. Compare the ceiling this commit STAGES against the ceiling at HEAD,
+# and licence a rise ONLY with a decision id that this commit ADDS (present in the INDEX, absent at HEAD). A deleted
+# anchor then buys nothing, because the pre-image is the COMMIT, not a temp file; and a legitimate raise stays
+# possible, because a decision is exactly what a raise is supposed to cost.
+#
+# SCOPE, stated because an unstated scope reads as coverage: this function judges CEILINGS in a declared config. It
+# does not judge the MEASURED counts, it does not replace the anchor (the anchor still drives the runtime trend), and
+# it runs at the COMMIT BOUNDARY only, where INDEX and HEAD are both well defined. The ladder's reading is unchanged.
+
+#: A decision id as the register writes it. SCANNED, never parsed: decisions.yaml is a 42k-line document and this
+#: check has to stay cheap enough to run on every commit.
+DECISION_ID = re.compile(r"^- id: (D-\d+)", re.M)
+
+
+def _git_show(spec: str) -> str | None:
+    """The bytes of one git object through the PINNED index (BUG-574); None when git refuses (absent, not empty)."""
+    from lib.git_subject import run_git_raw
+
+    rc, out = run_git_raw(["show", spec])
+    return out.decode("utf-8", "replace") if rc == 0 else None
+
+
+def decision_ids(text: str | None) -> set[str]:
+    """Every decision id in a register rendered in the writer's own shape (`- id: D-NNNN`)."""
+    return set(DECISION_ID.findall(text or ""))
+
+
+def ceilings_of(doc: dict, keypaths: dict[str, str]) -> dict[str, int]:
+    """Read the declared ceilings by dotted path. An absent or non-integer ceiling is OMITTED, never defaulted."""
+    found: dict[str, int] = {}
+    for axis, path in keypaths.items():
+        node: object = doc
+        for part in path.split("."):
+            node = node.get(part) if isinstance(node, dict) else None
+        if isinstance(node, int) and not isinstance(node, bool):
+            found[axis] = node
+    return found
+
+
+def raised_axes(head: dict[str, int], staged: dict[str, int]) -> list[tuple[str, int, int]]:
+    """(axis, at_head, staged) for every ceiling this commit RAISES. A fall is lawful and is not reported."""
+    return [
+        (axis, head[axis], staged[axis])
+        for axis in sorted(staged)
+        if axis in head and staged[axis] > head[axis]
+    ]
+
+
+def licence_for(axis: str, licence: dict, added: set[str]) -> tuple[bool, str]:
+    """Whether ONE raise is licensed by a decision this commit ADDS. Two arms, both controlled (D-353).
+
+    Args:
+        axis: the ceiling's axis label as declared in the config.
+        licence: the declared licence mapping (axis -> decision id), read from the same config as the ceiling.
+        added: decision ids present in the staged register and ABSENT at HEAD.
+
+    Returns:
+        (licensed, explanation). An unlicensed raise is the fault this function exists to name.
+    """
+    named = str((licence or {}).get(axis) or "").strip()
+    if not named:
+        return False, "no licence is declared for this axis - a raise must name a decision in the config's own map"
+    if named not in added:
+        return False, (
+            "the licence names "
+            + named
+            + ", which this commit does NOT add (a licence that already existed at HEAD licenses nothing: it would"
+            " let any later edit raise the ceiling for free)"
+        )
+    return True, "licensed by " + named + ", a decision this commit ADDS"
+
+
+def ceiling_licence_faults(
+    rel: str,
+    keypaths: dict[str, str],
+    licence_path: str,
+    decisions_rel: str = "config/decisions.yaml",
+) -> list[str]:
+    """Refuse a ceiling RAISE that no decision of THIS commit licenses (T-445, BUG-1582).
+
+    Args:
+        rel: the config that declares the ceilings, repo-relative.
+        keypaths: axis label -> dotted path to its ceiling.
+        licence_path: dotted path to the axis -> decision-id licence mapping.
+        decisions_rel: the decisions register, scanned for ids on both sides.
+
+    Returns:
+        One fault per unlicensed raise, plus a fault when the pre-image cannot be read at all. Empty when no ceiling
+        rises (quiet is the correct answer for a commit that does not move them).
+    """
+    import yaml
+
+    staged_text = _git_show(":" + rel)
+    if staged_text is None:
+        return []  #: not in the INDEX: this commit cannot move these ceilings (BUG-1575's quiet arm)
+    try:
+        staged_doc = yaml.safe_load(staged_text) or {}
+    except yaml.YAMLError as exc:
+        return [rel + ": the STAGED copy did not parse (" + str(exc)[:160] + ") - unreadable is not clean (C16)"]
+    staged = ceilings_of(staged_doc, keypaths)
+    head_text = _git_show("HEAD:" + rel)
+    if head_text is None:
+        return [
+            rel + ": the HEAD pre-image could not be read, so no rise can be ruled out - an unreadable pre-image is"
+            " not a clean one (C16), and the anchor file this replaces was DELETABLE for exactly that reason (T-445)"
+        ]
+    try:
+        head_doc = yaml.safe_load(head_text) or {}
+    except yaml.YAMLError as exc:
+        return [rel + ": the HEAD copy did not parse (" + str(exc)[:160] + ") - not inventing a comparison"]
+    rises = raised_axes(ceilings_of(head_doc, keypaths), staged)
+    if not rises:
+        return []
+    added = decision_ids(_git_show(":" + decisions_rel)) - decision_ids(_git_show("HEAD:" + decisions_rel))
+    licence: object = staged_doc
+    for part in licence_path.split("."):
+        licence = licence.get(part) if isinstance(licence, dict) else {}
+    faults: list[str] = []
+    for axis, at_head, now in rises:
+        ok, why = licence_for(axis, licence if isinstance(licence, dict) else {}, added)
+        if not ok:
+            faults.append(
+                rel + "#" + keypaths[axis] + " RAISED " + str(at_head) + " -> " + str(now) + " on " + axis + ": "
+                + why + ". A ceiling is the ONE move that mutes a rail born red, so it costs a DECISION, and that"
+                " decision must be new in THIS commit (T-445/BUG-1582: the anchor it used to be compared against"
+                " lived in a gitignored temp file and could simply be deleted)"
+            )
+    return faults

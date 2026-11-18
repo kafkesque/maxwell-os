@@ -75,11 +75,24 @@ from lib import git_subject  # noqa: E402 - BUG-1575/D-3520: "is this path IN th
 from lib.decidability import (  # noqa: E402 - the ONE home of the vocabulary
     NEEDS_SUBJECT,
     REASONS,
+    ceiling_licence_faults,
     command_targets,
+    licence_for,
+    raised_axes,
     first_target,
     names_command,
     reason_faults,
 )
+
+#: T-445/BUG-1582: the FOUR ceilings this rail enforces, each mapped to its declared home. The mapping is here and
+#: not in the library because it is THIS rail's population (the gate oracle has one ceiling of its own, under
+#: config/gate_oracle.yaml#commit_rail.tolerated_faults, and must not inherit this list).
+AXIS_KEYPATHS: dict[str, str] = {
+    "undecidable_max": "ceiling.undecidable_max",
+    "must_undecidable_max": "ceiling.must_undecidable_max",
+    "outstanding_max": "ceiling.outstanding_max",
+    "must_outstanding_max": "ceiling.must_outstanding_max",
+}
 
 
 def rel_files(root: Path = ROOT) -> set[str]:
@@ -528,6 +541,38 @@ def selftest() -> int:
     for name, good in subject_cases:
         subject_ok += good
         print(f"{'PASS' if good else 'FAIL'} {subject_ok}/{len(subject_cases)}  {name}")
+    #: T-445/BUG-1582: THE LICENCE ARMS. Five controls, because the guard is directional and the dangerous arm is the
+    #: SILENT one: a raise must be refused with no licence, accepted with a decision this commit ADDS, refused with a
+    #: STALE licence (an id that already existed at HEAD would license every later raise for free), and a FALL must
+    #: never be reported as a rise (a guard that fires on a lawful shrink is a guard a reader learns to ignore).
+    head_map = {"outstanding_max": 69, "undecidable_max": 0}
+    licence_cases: tuple[tuple[str, bool], ...] = (
+        (
+            "LICENCE: a RAISE with no licence is REFUSED",
+            not licence_for("outstanding_max", {}, {"D-9"})[0],
+        ),
+        (
+            "LICENCE: a raise licensed by a decision this commit ADDS is ACCEPTED",
+            licence_for("outstanding_max", {"outstanding_max": "D-9"}, {"D-9"})[0],
+        ),
+        (
+            "LICENCE: a STALE licence (the id already existed at HEAD) licenses NOTHING",
+            not licence_for("outstanding_max", {"outstanding_max": "D-9"}, set())[0],
+        ),
+        (
+            "LICENCE: only the RAISED axis is reported - a FALL is lawful and silent",
+            raised_axes(head_map, {"outstanding_max": 70, "undecidable_max": 0})
+            == [("outstanding_max", 69, 70)],
+        ),
+        (
+            "LICENCE: an UNCHANGED ceiling raises nothing",
+            raised_axes(head_map, dict(head_map)) == [],
+        ),
+    )
+    licence_ok = 0
+    for name, good in licence_cases:
+        licence_ok += good
+        print(f"{'PASS' if good else 'FAIL'} {licence_ok}/{len(licence_cases)}  {name}")
     #: D-3543: THE SECOND AXIS, and the THIRD arm below is the whole reason it exists. The mute the total can never
     #: see is not a wrong number, it is a CORRECT declaration of the wrong population: `no_command_reason` moves a row
     #: from `undecidable` to `declared` without any instrument being built, so declaring 59 SHOULD and 5 WORTH rows
@@ -955,6 +1000,16 @@ def staged_main() -> int:
     head, why = head_rows()
     if head is None:
         print(f"FAIL-CLOSED (C16): {why} - the pre-image is unreadable, so no delta can be stated", file=sys.stderr)
+        return 1
+    #: T-445/BUG-1582 - ASKED BEFORE THE REGISTER QUESTION, because a ceiling can be raised by a commit that
+    #: touches neither the register nor any row, and the anchor this replaces (temp/decidability_last.json) was a
+    #: DELETABLE file: `rm temp/*` made `previous` None and muted every raise. The pre-image is now the COMMIT.
+    licence = ceiling_licence_faults("config/decidability.yaml", AXIS_KEYPATHS, "ceiling_raise_licence")
+    if licence:
+        for fault in licence:
+            print("  " + fault)
+        print(f"REFUSED: {len(licence)} ceiling change(s) that no decision of THIS commit licenses (T-445/BUG-1582)",
+              file=sys.stderr)
         return 1
     if not staged.in_index:
         print("ok register inflow: no subject in this commit - config/task_register.yaml is not in the INDEX, so "

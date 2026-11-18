@@ -1,6 +1,6 @@
 schema_version: '1'
 authority: D-2981
-updated: '2026-11-17'
+updated: '2026-11-18'
 tasks:
 - id: T-1
   priority: MUST
@@ -7728,7 +7728,13 @@ tasks:
   gate: 'Either the shared ceiling rule or a boundary rail must refuse a RAISED ceiling by comparing config/decidability.yaml staged against HEAD, licensing an increase only with a decision id absent from
     HEAD (the T-436/D-353 shape, C12: one home for the rule, named in the change). Acceptance is a reader that prints the same verdict with temp/decidability_last.json present, absent, and unreadable -
     three arms, and the absent arm must REFUSE a raise rather than pass it. python3 scripts/check_gate_oracle.py --selftest and python3 scripts/check_r5_verdicts.py --selftest must both still hold.'
-  state: open
+  state: done
+  closed: '2026-11-18'
+  closure_evidence: 'APPLIED 2026-11-18 (D-3556): scripts/lib/decidability.py#ceiling_licence_faults compares the ceiling STAGED (INDEX blob via lib.git_subject.run_git_raw, so the pinned GIT_INDEX_FILE
+    and external git dir are honoured - BUG-574) against HEAD, and refuses a RISE unless config/decidability.yaml#ceiling_raise_licence names a decision id this commit ADDS. Called by check_task_decidability#staged_main
+    BEFORE the register-presence question. Probes: no licence REFUSED (rc 1); fresh licence ACCEPTED (rc 0); stale licence REFUSED. Controls 61 PASS / 0 FAIL. Closing moves no count: T-445 was decidable,
+    never owed, so outstanding stays 69 and must_outstanding 22. NOT DONE: the gate-oracle half (config/gate_oracle.yaml#commit_rail.tolerated_faults).'
+  closed_by: pipeline
 - id: T-446
   priority: MUST
   mover: pipeline

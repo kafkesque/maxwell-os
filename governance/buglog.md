@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1651 decisions (census stamp 42515b558c3b9275, 2026-11-17) · 1432 bugs (370 open / 1060 closed / 2 held; highest OPEN = BUG-1587) · 122 open tasks (MUST 38 / SHOULD 80 / WORTH 4; OWNER-moved 1, pipeline-moved 121; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1652 decisions (census stamp b1f53802a6eb288c, 2026-11-18) · 1432 bugs (369 open / 1061 closed / 2 held; highest OPEN = BUG-1587) · 121 open tasks (MUST 37 / SHOULD 80 / WORTH 4; OWNER-moved 1, pipeline-moved 120; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1651 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 912 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1651, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1652 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 913 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1652, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 370 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 103 · 🟨 MED 200 · 🟩 LOW 52 · UNLABELLED 0 (BUG-757) of 370 open.
+> Open BUGS by severity (population = the census's 369 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 103 · 🟨 MED 199 · 🟩 LOW 52 · UNLABELLED 0 (BUG-757) of 369 open.
 >
 > **OWNER LANE (1) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -20,7 +20,7 @@
 > |---|---|---|---|
 > | T-417 | 🔴 MUST | RUN LANE-A AS DECLARED WAVES - 237 repo-text bugs, 15 at a time, each wave closed only by a rail run the condu | python3 scripts/lane_a_wave_report.py - (1) A wave is 15 rows or fewer |
 >
-> **PIPELINE LANE (121) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
+> **PIPELINE LANE (120) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
 >
 > | id | pri | state | task | evidence |
 > |---|---|---|---|---|
@@ -37,7 +37,7 @@
 > | T-376 | 🔴 MUST | 🔴 open | STOP THE BLEED AT THE WRITER - the write_guard must not copy a pre-state whose bytes git already holds, becaus | MEASURED 2026-11-11, by the rotation's own receipts: `governance/evidence/reclaim_audit_20 |
 > | T-380 | 🔴 MUST | 🔴 open | Run the corpus pass over the works admission has already deposited, under its own run id, after proving the S1 |  |
 >
-> _the face is a VIEW: 12 of 121 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 120 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 >
 > **STANDING RULES — in effect, never close (1):**
 >
@@ -50362,7 +50362,7 @@ scripts/x.py" would now be paid by the recipe. That is a NARROWING of what can p
 is perfect - and the failure mode it leaves is the SAFE one: a row that should be decidable reads as owed, which is
 visible, countable and expires the moment someone reorders its gate. The failure mode it removes is the unsafe one.
 
-## BUG-1582 (MED, OPEN 2026-11-17) — THE ANTI-MUTE ANCHOR RATCHETS: A DEBT THAT WAS MISMEASURED DOWNWARD CAN NEVER BE CORRECTED UPWARD, SO THE ONLY LAWFUL MOVE WAS TO RE-BASELINE A GITIGNORED FILE
+## BUG-1582 (MED, FIXED 2026-11-18 by D-3556) — THE ANTI-MUTE ANCHOR RATCHETS: A DEBT THAT WAS MISMEASURED DOWNWARD CAN NEVER BE CORRECTED UPWARD, SO THE ONLY LAWFUL MOVE WAS TO RE-BASELINE A GITIGNORED FILE
 
 **Found by** fixing BUG-1581 and being refused. The fix moved ONE row from falsely-decidable to owed: `outstanding` 69 ->
 70. The ceiling was 70 and had been 70 all along; the observation had dipped to 69 because the ruler was wrong. The
@@ -50387,6 +50387,25 @@ the next reader does not have to reconstruct why the anchor moved.
 that measures it: the ceiling may rise when (a) the diff contains the instrument change, and (b) the new ceiling equals
 the new measurement exactly. That is the same licence shape T-445 was designed to require (a decision id absent from
 HEAD), and the two should be built together rather than twice.
+
+**RESOLVED 2026-11-18 by D-3556 (T-445, both halves).** The ratchet and the deletable anchor are ONE cause: the
+shrink-only rule compared a ceiling against `previous`, read from a GITIGNORED state file
+(`config/decidability.yaml#rail.state_path = temp/decidability_last.json`). A runtime reference is simultaneously
+DELETABLE (BUG-1508/T-445: `rm temp/*` → `previous is None` → `ceiling_fault` returns "" for ANY raise) and
+UNFALSIFIABLE (this bug: a compliant dip lowers the highest ceiling the rule will ever accept, so a mis-measured
+downward debt can never be corrected upward - the only lawful move was re-baselining a file nobody can review). The
+reference is now the COMMIT: `scripts/lib/decidability.py#ceiling_licence_faults` compares the ceiling STAGED (INDEX
+blob, read through `lib.git_subject.run_git_raw` so the pinned `GIT_INDEX_FILE` and the external git dir are honoured
+- BUG-574) against the ceiling at HEAD, and accepts a rise only when `config/decidability.yaml#ceiling_raise_licence`
+names a decision id that this commit ADDS (present in the staged register, absent at HEAD). Three END-TO-END probes,
+not assertions: a staged 69 -> 70 with NO licence is REFUSED (rc 1); the same raise is ACCEPTED when the licence names
+D-3556 and the decision is staged with it; and the same raise is REFUSED again when the licence is STALE (the decision
+not staged, so it "already existed at HEAD") - which is the arm that stops the first licensed raise licensing every
+later one for free. Five pure controls joined (61 PASS / 0 FAIL). The anchor keeps the job it is good at (the runtime
+TREND) and loses the job it should never have had (standing between a red rail and a one-line config edit).
+NOT DONE, named: the gate oracle's own ceiling (`config/gate_oracle.yaml#commit_rail.tolerated_faults`) is the same
+shape and the same library call away; it needs its `previous` read restructured out of `check_gate_oracle.main` plus
+its own controls, so it is the remaining half of T-445 and its own act.
 
 ## BUG-1583 (MED, FIXED 2026-11-17 by D-3549) — TWO CORRECT RULES COLLIDED: A DECLARATION MUST NAME A FILE THAT DOES NOT EXIST, AND NO FACE MAY CITE ONE — SO PAYING 67 DECLARATIONS TURNED ALL THREE GOVERNANCE FACES RED
 

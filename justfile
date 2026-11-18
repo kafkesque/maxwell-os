@@ -1145,3 +1145,9 @@ generation-identity:
 # on a fact no code path can repair until the candidate-raising instrument exists (BUG-1603).
 cross-batch-updates:
     @python3 scripts/check_cross_batch_updates.py
+
+# The index of failure SHAPES this repo has already suffered, one page per class, each naming the
+# instrument that catches it (D-3575). The shape adapted from an offensive-security skill bundle:
+# 58 `hunt-*` skills, ONE PER BUG CLASS, rather than one large skill.
+defect-classes:
+    @python3 scripts/check_defect_classes.py

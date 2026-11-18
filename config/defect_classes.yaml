@@ -1,0 +1,181 @@
+# config/defect_classes.yaml — ONE PAGE PER FAILURE CLASS, EACH NAMING THE INSTRUMENT THAT CATCHES IT.
+#
+# WHY THIS FILE EXISTS (owner request, 2026-11-18): "examine whether Claude-BugHunter can be
+# utilised, adapted and referenced in the Maxwell OS scaffold to improve debugging."
+#
+# THE ONE TRANSFERABLE THING IN IT IS NOT THE SECURITY CONTENT. `claude-bughunter` ships 83 skills
+# and 58 of them are `hunt-*`, ONE PER BUG CLASS, each carrying the detection pattern, the payload,
+# the bypass table and the chain template. It does not ship "a big security skill". It ships a
+# CATALOGUE OF RECOGNISABLE FAILURE SHAPES, and that is the shape Maxwell was missing for its OWN
+# defects. MAXWELL HAS 367 OPEN BUGS AND NO INDEX OF THE SHAPES THEY BELONG TO.
+#
+# WHY THAT COSTS REAL TIME, MEASURED. Between 2026-11-17 and 2026-11-18 three classes were
+# REDISCOVERED rather than looked up:
+#   - BUG-1600 re-proposed a remedy that BUG-959's guard had already refuted (class DC-05/DC-06);
+#   - a new rail's selftest had an inverted tuple unpack that made eight controls print FAIL while
+#     the rule was fine (class DC-03, found only because the controls existed);
+#   - a `dormant:` entry was appended at column 0 and parsed as a key of a DIFFERENT mapping - the
+#     exact mistake the file's own comment warns about ("THE EIGHT STRAYS"), caught by the registry's
+#     schema-closure check (class DC-10).
+# Each rediscovery cost a turn. A catalogue would have cost a lookup.
+#
+# WHAT THIS FILE IS NOT, stated so it cannot be read as a taxonomy exercise. It introduces NO new
+# classification and NO new severity. Every class is drawn from a defect ALREADY on the register,
+# every `catches:` names an instrument that EXISTS in the tree, and the rail refuses a class whose
+# instrument or bug id does not resolve. Ten classes, because ten are what this repository has
+# actually suffered; a class with no instance would be speculation.
+#
+# THE SECOND TRANSFERABLE THING, AND IT IS A WARNING RATHER THAN A FEATURE. The video's own
+# post-mortem: "Curl shut down its bug bounty after 7 years because it was drowning in AI reports
+# that were simply wrong. Tools like this make that flood easier." An agent that raises report
+# VOLUME without raising FALSIFIABILITY destroys the reviewer. Maxwell already lived the small
+# version of this - 2,064 extracted FBs of which 72.7% came from books the KB already held, minting
+# paraphrases neither dedup layer could see (BUG-1600). Every class below is a falsifiability
+# mechanism, never a throughput one.
+
+schema_version: "1.0"
+updated: "2026-11-18"
+authority: [BUG-574, BUG-1435, BUG-1600, BUG-1601, BUG-1602, BUG-1603, D-2646, D-3476]
+
+classes:
+  - id: DC-01
+    name: A CHECK THAT CANNOT FIRE
+    bug: BUG-574
+    recognised_by: >-
+      The instrument reports a confident pass over a subject that does not exist, or is invoked by no
+      recipe and declared dormant nowhere, or refuses only in a branch that no input reaches.
+    instance: >-
+      `scripts/check_corpus_landing.py` was written, self-tested and could never run: no ladder line, no
+      recipe, no dormant entry - a control whose job is to refuse an act it had no route to observe.
+    catches: scripts/check_rail_registry.py
+    remedy: >-
+      Declare an OWNER for the invariant: a ladder line, or a recipe PLUS a rail-registry dormant entry
+      naming its exerciser and the measured reason it cannot be a ladder line.
+  - id: DC-02
+    name: A READER THAT CANNOT FAIL (a field that fails to parse answers ZERO)
+    bug: BUG-1601
+    recognised_by: >-
+      A parse error is caught, discarded, and replaced by an empty value - so the caller's failure mode
+      is a PLAUSIBLE NUMBER rather than an exception.
+    instance: >-
+      `source_books` / `source_ids` / `source_segments` are Python reprs, not JSON. `json.loads` returns
+      `[]`, and a join printed `books in BOTH: 0` over 2,064 rows that actually cite 1,262 books.
+    catches: scripts/check_source_projections.py
+    remedy: >-
+      ONE parsing home with a FAIL-CLOSED mode that refuses what it cannot parse, and a reader that
+      cannot answer zero by accident.
+  - id: DC-03
+    name: A GREEN THAT SURVIVES A BROKEN RULE
+    bug: BUG-1602
+    recognised_by: >-
+      A test or rail that would still pass if the rule it certifies were deleted or inverted.
+    instance: >-
+      The promotion layer's declared pytest file did not exist (0 items collected), and its only runnable
+      instrument reported `groups=4 would_accumulate=0` on a single-generation store - so the promotion
+      path had never executed. Deleting `updates["is_convergent"] = 1` now fails the suite in one run,
+      which is the only reason the suite counts.
+    catches: tests/test_evidence_accumulator.py
+    remedy: >-
+      MUTATION-TEST IT ONCE. Remove or invert the rule, re-run, confirm a RED, restore and verify the
+      module byte-identical. A green that survives the broken rule is decoration.
+  - id: DC-04
+    name: A CONTRACT THAT DENIES ITS OWN CODE
+    bug: BUG-1435
+    recognised_by: >-
+      A declaration says N columns move together; the implementation moves N-4 of them; only prose says
+      which - so the divergence is invisible until someone counts.
+    instance: >-
+      `source_books` / `source_authors` / `citation` / `primary_source` were recomputed from the unioned
+      source_ids while `source_segments` / `evidence_passages` / `source_clusters` /
+      `source_principle_ids` silently kept naming the FIRST generation.
+    catches: scripts/check_cross_batch_updates.py
+    remedy: >-
+      Join the DECLARATION to the CODE in BOTH directions (promised-but-never-assigned, and
+      assigned-but-not-licensed), read from the AST so the join cannot be satisfied by a comment.
+  - id: DC-05
+    name: TWO COPIES OF ONE RULE (and a rail that checks the value, not the writer)
+    bug: BUG-502
+    recognised_by: >-
+      The same threshold or formula appears in two config files, and the parity rail re-derives the VALUE
+      (so it is green either way) instead of joining the two declarations.
+    instance: >-
+      `config/accumulate.yaml#convergent_min_sources` and `config/pipeline_config.yaml#stage1_5.min_source_diversity`
+      both decide `is_convergent`; `scripts/check_corroboration_bit.py` re-derives every row from its own
+      `source_ids`, so a divergence between the two would stay green.
+    catches: tests/test_evidence_accumulator.py
+    remedy: >-
+      ONE home (D-2646) - or, until the duplication is removed, a parity ASSERTION that fails on
+      disagreement, so drift fires instead of accumulating.
+  - id: DC-06
+    name: A DECLARED VERIFICATION THAT DOES NOT EXIST
+    bug: BUG-1602
+    recognised_by: >-
+      A decision or task names a command as its proof, and the command does not run: a missing file, an
+      empty collection, a flag that was renamed, a path that moved.
+    instance: >-
+      `config/decisions.yaml` carried `python3 -m pytest tests/test_evidence_accumulator.py -q` as the
+      layer's verification line for weeks; the file did not exist and pytest collected 0 items.
+    catches: scripts/check_declaration_consumers.py
+    remedy: >-
+      RUN every declared verification on the day it is written, and let the rail refuse a declared
+      command whose subject is absent.
+  - id: DC-07
+    name: A LABEL FROZEN AGAINST ITS OWN DISCRIMINATOR
+    bug: BUG-1603
+    recognised_by: >-
+      The taxonomy says a label is decided by field X, the label cannot be written after first insert, and
+      X is unpopulated on exactly the rows that need it.
+    instance: >-
+      `config/content_types.yaml:32` says principle is discriminated from growth_edge "by epistemic STATUS
+      (established vs speculative)". `content_type` is unwritable by evidence, all 25 growth_edge rows carry
+      `epistemic_status = NULL`, and the live store holds one concept with two contradictory labels.
+    catches: scripts/check_cross_batch_updates.py
+    remedy: >-
+      A candidate-raising surface: detect "same concept, different label", SURFACE it to the verifier,
+      decide there, record it. Never an automatic merge, never a similarity score (D-3476).
+  - id: DC-08
+    name: A CATEGORY ERROR ACROSS GENERATIONS (joining on a run-local id)
+    bug: BUG-1433
+    recognised_by: >-
+      Two artefacts are joined on an identifier that only means something inside one run, so the join
+      returns a small plausible number instead of failing.
+    instance: >-
+      `cluster_id` is an ordinal into a global Louvain partition (`cluster_{cid}`); a batch re-mints every
+      id, so a cross-generation cluster join is not risky, it is meaningless. Same for `fb_id`, which is
+      the generator's phrasing (stage2_extract.py:1186).
+    catches: scripts/check_generation_identity.py
+    remedy: >-
+      Declare the identity contract: one key per layer, and only cross-generation keys may cross. Measured
+      rather than assumed - `segment_id` survives a re-chunk at 57.6%, so it is a SAMPLING key.
+  - id: DC-09
+    name: A CONFIDENT ZERO (the missing-key join)
+    bug: BUG-1600
+    recognised_by: >-
+      A measurement returns 0 or a tiny count and the number is ACCEPTED, because zero is a plausible
+      answer - when the real cause is that no key existed to join on.
+    instance: >-
+      2,064 extracted FBs, 72.7% of them from books the serving KB already held, with only 6.7% of names
+      colliding: three numbers that cannot all be true unless the S2 door had no work-identity key.
+    catches: scripts/check_cross_batch_updates.py
+    remedy: >-
+      Before trusting any join, measure a KNOWN-ANSWER control through the same path. If the control cannot
+      be built, the join is a guess.
+  - id: DC-10
+    name: A GUARD THAT GUARDS THE SUBJECT AND NOT ITSELF
+    bug: null
+    because: >-
+      No bug id: this class has been observed twice in one evening and neither instance was ever filed,
+      because each was caught by a DIFFERENT instrument before it landed. Filed as a class so the third
+      occurrence is a lookup rather than a surprise.
+    recognised_by: >-
+      The instrument that protects the corpus has its own defect, and only an OUTSIDE instrument sees it.
+    instance: >-
+      (a) `claude-bughunter`'s own last tagged release "patched real holes in the toolkit's own code, a path
+      traversal and a shell injection" - an offensive toolkit that was itself exploitable. (b) 2026-11-18:
+      a new rail shipped with an inverted tuple unpack (8 controls printed FAIL while the rule was correct),
+      and a `dormant:` entry appended at column 0 parsed as a key of a different mapping - caught by the
+      registry's schema-closure check and by the selftest, never by the rail itself.
+    catches: scripts/check_rail_registry.py
+    remedy: >-
+      Every guard ships with (i) a self-test whose controls FAIL on a broken fixture, and (ii) a
+      schema-closure check owned by a DIFFERENT file. A guard whose only critic is itself has no critic.

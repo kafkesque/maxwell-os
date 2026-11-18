@@ -244,6 +244,9 @@ dormant:
   scripts/check_cross_batch_updates.py:
     exercised_by: ['justfile']
     reason: 'the `cross-batch-updates` recipe (justfile) is its only invoker; its subject is a LIVE store column census plus a cross-label population measured against a counted baseline, so a fresh clone has no store to classify and a ladder line would turn green health red on a debt (BUG-1603) that no code path can pay until the candidate-raising instrument exists'
+  scripts/check_defect_classes.py:
+    exercised_by: ['justfile']
+    reason: 'the `defect-classes` recipe (justfile) is its only invoker; it joins a declared catalogue to the bug register, so it is cheap and tree-repairable, but promoting it to the ladder needs a guards: declaration and that is a separate act'
 writers:
   scripts/delegate_journal.py:
     writes: ['governance/delegate_journal.jsonl (append-only; every row is a suffix proof under write_guard)']

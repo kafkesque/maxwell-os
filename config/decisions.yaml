@@ -43002,3 +43002,66 @@ decisions:
   - T-409
   bugs:
   - BUG-1598
+- id: D-3574
+  date: '2026-11-18'
+  state: ACTIVE
+  category: 'AN ARCHIVE IS A MOVE, NOT A DESTRUCTION, AND THE CHEAP BYTES ARE NOT THE CONSTRAINT: t11 is the ONLY full S0-S6 pass the project holds besides rechunk-v4, so its intermediates are archived
+    to the vault with receipts and its reproducible baseline is KEPT'
+  title: 'Owner-approved (a2): archive t11''s S2/S4/S5 intermediates (2.40 GB) to the vault through pipeline/safe_delete.py with receipts, and KEEP stage1_chunk (707 MB, the reproducible baseline), stage1_5
+    (54 MB) and stage6 (4.4 MB, the run''s verdict receipt)'
+  decision: 'THE NUMBER I GAVE THE OWNER WAS WRONG FIRST, AND I CORRECTED IT BEFORE ASKING ANYTHING TO BE DELETED. I had recorded t11 as ''~1.5 GB''; the measured footprint is 3.16 GB (stage2_extract 871
+    MB, stage4_merge 841 MB, stage5_verify 683 MB, stage1_chunk 707 MB, stage1_5 54 MB, stage6_commit 4.4 MB, plus 924 KB across stage0/1.3/checkpoints). The owner then chose (a2) over (a1) a full 3.16
+    GB archive and (a3) keeping everything. WHY NOT A FULL DELETE: t11 is the only complete S0-S6 pass besides rechunk-v4, and RESEARCH_SWEEP_20261114 section 7.2 states that ''the checkpoints are a QUALITY
+    baseline'' - so the second full pass is a MEASUREMENT BASIS, not junk, and 3.16 GB is not the binding constraint on this host. WHAT IS KEPT IS THE REPRODUCIBLE PATH: stage1_chunk holds the segments
+    the chunker actually produced, so S1.5 -> S6 can be re-derived from it with the declared engine and the committed code; stage6_commit keeps the run''s verdict receipt (7,995 rows, every one commit_status
+    SKIPPED - which is exactly why nothing of t11 is served and why the archive costs the serving KB nothing). WHAT IS REVERSIBLE, STATED SO THE ARCHIVE IS NOT MISREAD AS A DESTRUCTION: pipeline/safe_delete.py
+    copies to the vault BEFORE unlinking (C6/R-D410), so the 2.40 GB moves rather than disappears, and the receipt carries the backup path for each target. THE ONE PROPERTY THE APPROVED OPTION GIVES UP,
+    recorded because it is the only irreversible-feeling part: stage2_extract is the LLM''s actual output and re-creating it would cost roughly 80 h of decode and would not be bit-identical (extraction
+    is never idempotent, arXiv 2408.04667). It is therefore HELD IN THE VAULT rather than deleted, and the vault copy is the reason a2 - not a1 - is safe.'
+  files:
+  - config/decisions.yaml
+  - feed.opml
+  - governance/buglog.md
+  related:
+  - D-3500
+  - D-3503
+  - D-3573
+  - T-111
+  - T-413
+  bugs:
+  - BUG-1402
+- id: D-3575
+  date: '2026-11-18'
+  state: ACTIVE
+  category: 'REFERENCE, DO NOT ADOPT: the transferable part of an offensive-security skill bundle is its CATALOGUE OF FAILURE SHAPES (one page per class, each naming its catcher), not its content - and
+    a generator that raises report VOLUME without raising FALSIFIABILITY destroys the reviewer'
+  title: 'Claude-BugHunter evaluation (owner request): adopt ONE pattern - config/defect_classes.yaml + scripts/check_defect_classes.py - and refuse the bundle; add the two requested GitHub topics as SIZED
+    ranked feeds in feed.opml'
+  decision: 'WHAT WAS READ, dated: the README and the docs site on 2026-11-18, and the video transcript (ZBIskc_4XNg). The project is 83 Claude-Code skills plus 15 slash commands plus 681 disclosed-report
+    patterns (433 individually cited), 58 of which are `hunt-*`, ONE PER VULNERABILITY CLASS, auto-loaded by topic with no invocation by name. WHAT IS TRANSFERABLE IS THE SHAPE, NOT THE SUBJECT: a catalogue
+    where every entry is a recognisable FAILURE SHAPE carrying its detection pattern and the instrument that catches it. Maxwell has 367 open bugs and NO index of the shapes they belong to, so on 2026-11-17/18
+    three classes were REDISCOVERED rather than looked up and each rediscovery cost a turn. That is `config/defect_classes.yaml` (10 classes, every one drawn from a bug already on the register, every `catches:`
+    a script that exists) plus `scripts/check_defect_classes.py` (three joins: the instrument resolves, the bug id resolves, the page is complete; 9/9 controls). WHAT IS REFUSED, and why: (1) the attack
+    content - Maxwell OS is a knowledge pipeline and adopting 58 hunting skills would be bloat, which C28 makes opt-in, and it would put offensive tooling inside a sovereign corpus; (2) the Claude-Code-specific
+    install path (`/plugin install`, `~/.claude/`) - Maxwell is agent-agnostic through MCP (C25) and a bundle that installs into one agent''s directory is vendor coupling by construction; (3) the Burp MCP
+    bridge - no subject in this repository. THE WARNING THAT IS WORTH MORE THAN THE FEATURE, quoted from the video''s own post-mortem: Curl shut down its bug bounty after seven years ''because it was drowning
+    in AI reports that were simply wrong. Tools like this make that flood easier.'' Maxwell already lived the small version - 2,064 extracted FBs, 72.7% of them from books the KB already held, minting paraphrases
+    neither dedup layer could see (BUG-1600). The lesson is not ''add more agents''; it is that every mechanism added must raise FALSIFIABILITY, never volume. THE SECOND WARNING, from the same project''s
+    own changelog: its last tagged release ''patched real holes in the toolkit''s own code, a path traversal and a shell injection''. A guard that guards the subject and not itself is now class DC-10, with
+    last night''s two live instances (an inverted tuple unpack in a brand-new rail, and a `dormant:` entry appended at column 0 that parsed into a different mapping) recorded as its measured examples.'
+  files:
+  - config/defect_classes.yaml
+  - scripts/check_defect_classes.py
+  - feed.opml
+  - justfile
+  - config/rail_registry.yaml
+  related:
+  - D-3574
+  - D-3161
+  - BUG-1501
+  - BUG-1600
+  - BUG-574
+  - T-120
+  bugs:
+  - BUG-1600
+  - BUG-1602

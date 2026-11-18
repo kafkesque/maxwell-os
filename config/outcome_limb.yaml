@@ -1,0 +1,32 @@
+# config/outcome_limb.yaml — T-467 / BUG-1591 / D-3557: the DECLARED ABSENCE of the OUTCOME limb.
+#
+# BUG-1591 measured that the governed store can say how often content was SERVED (usage_count /
+# last_retrieved_at — the retrieval projection) but NOT whether it ever WORKED: feedback_score is NULL on every
+# row, feedback_count is 0 on every row, and sqlite_master holds no outcome/usage/deploy/event/feedback table of
+# any kind. That absence is the measured state. This file DECLARES it so scripts/check_outcome_limb.py can FALSIFY
+# it on every run, instead of the absence being an assumption nobody re-checks.
+#
+# Green (exit 0) = the limb is still absent, MEASURED. A FAULT (exit 1) = an outcome surface appeared that this
+# baseline did not declare, so the claim is stale and a RE-BASELINE DECISION is owed. The limb is OWED to exist
+# someday — its appearance is progress, not regression — but it may not appear SILENTLY, which is the whole defect:
+# D-2980's clause is "a surface that is not DECLARED can bypass the adopted path with every rail green", and
+# BUG-1591 found its un-written corollary — a surface that serves and does not RECORD is invisible for the same
+# reason, because "this file serves" had a home and "this file counts what it serves" had none.
+schema_version: '1'
+decided: D-3557
+bug: BUG-1591
+rail: scripts/check_outcome_limb.py
+store: knowledge pipeline/maxwell.db
+table: fbs
+#: A table whose NAME carries any of these tokens is an outcome/telemetry surface. EXPECTED NONE today (BUG-1591:
+#: sqlite_master lists only fbs, its FTS mirrors, the sqlite-vec tables and taxonomy_counts).
+outcome_table_tokens: [outcome, deploy, usage, retrieval, event, feedback]
+#: The columns that would carry "did it work". Each declares the value EVERY row must hold for the limb to remain
+#: absent: feedback_score NULL on every row, feedback_count 0 on every row (both measured 7,649/7,649, 2026-11-18).
+#: `null` means "the column is never written"; a scalar means "every row carries exactly that value".
+outcome_columns:
+  feedback_score: null
+  feedback_count: 0
+#: The SERVED projection (retrieval). Reported by the rail, NEVER gated: it is BUG-1591's OTHER half and its repair
+#: is the serving_deployments ledger (pipeline/serving_events.py), not this rail's subject.
+served_columns: [usage_count, last_retrieved_at]

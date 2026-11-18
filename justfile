@@ -1165,6 +1165,14 @@ source-quality:
 source-quality-selftest:
     @python3 scripts/check_source_quality_consumption.py --selftest
 
+# T-467: the OUTCOME limb's absence is measured, not assumed (BUG-1591/D-3557). Read-only sqlite census,
+# no model, so it is cheap — but its subject is the gitignored store, so it is not a ladder line.
+outcome-limb:
+    @python3 scripts/check_outcome_limb.py
+
+outcome-limb-selftest:
+    @python3 scripts/check_outcome_limb.py --selftest
+
 # ── Progress (owner question, 2026-11-18): "how do I know we actually progress?"
 # A DASHBOARD, not a gate — so it needs no controls, but it must never print a plausible number it
 # could not read. Every figure below comes from an EXISTING reader; nothing here re-derives a metric

@@ -250,6 +250,9 @@ dormant:
   scripts/check_defect_classes.py:
     exercised_by: ['justfile']
     reason: 'the `defect-classes` recipe (justfile) is its only invoker; it joins a declared catalogue to the bug register, so it is cheap and tree-repairable, but promoting it to the ladder needs a guards: declaration and that is a separate act'
+  scripts/check_outcome_limb.py:
+    exercised_by: ['justfile']
+    reason: 'the `outcome-limb` recipe (justfile) is its only invoker; its subject is the UNTRACKED governed store (219 MB, gitignored) which a fresh clone does not carry, so a ladder line would turn green health red on a fact the tree cannot repair — and it is a FALSIFIER for the declared absence of the outcome limb (T-467/BUG-1591/D-3557), not a boot-time gate'
 writers:
   scripts/delegate_journal.py:
     writes: ['governance/delegate_journal.jsonl (append-only; every row is a suffix proof under write_guard)']

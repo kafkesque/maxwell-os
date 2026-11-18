@@ -116,6 +116,83 @@ capabilities:
     - scripts/check_store_authority.py
     - scripts/check_store_columns.py
     - scripts/check_undeclared_encoding.py
+    #: D-3214 (OWNER'S WORD) APPLIED COMPLETELY, 2026-11-18 (D-3562/BUG-1587 step 2). The rule above says every
+    #: `scripts/check_*` or `scripts/audit_*` that NO declared capability names in its own entrypoint/check/receipt is
+    #: a rail nobody owns, and that the bucket ENUMERATES them one per line. MEASURED: 110 tracked files match, 42 are
+    #: named by a capability, and 68 were named by nobody - so the rule had been applied to the 31 entries above and
+    #: never re-run as the tree grew, which is the shape a rule with no census takes. The 68 below are that
+    #: measurement, appended in sorted order, each one still a single enumerated claim (D-3034: a `scripts/` prefix
+    #: would claim everything and own nothing). NOT ONE LINE HERE IS A JUDGEMENT about what a rail is FOR; it is the
+    #: owner's own rule, applied to the population it names. Effect on the route graph, measured before and after:
+    #: 13 open items routed, `unowned_artifact` 127 -> 114, debt tasks 26 -> 20 and bugs 73 -> 70.
+    - scripts/audit_content_type_contract.py
+    - scripts/audit_diverse_smoke.py
+    - scripts/audit_duplicate_identity.py
+    - scripts/audit_edition_layers.py
+    - scripts/audit_eval_integrity.py
+    - scripts/audit_evidence.py
+    - scripts/audit_evidence_cleanliness.py
+    - scripts/audit_nonprinciple_axis.py
+    - scripts/audit_principle_purity.py
+    - scripts/audit_relabel_provenance.py
+    - scripts/audit_runtime_vs_gold.py
+    - scripts/audit_s4_fields.py
+    - scripts/audit_s4_final.py
+    - scripts/audit_singleton_s2_contract.py
+    - scripts/audit_taxonomy_disjointness.py
+    - scripts/check_bug_lanes.py
+    - scripts/check_buglog_coverage.py
+    - scripts/check_column_resolver.py
+    - scripts/check_commit_frontier.py
+    - scripts/check_commit_scope_guard.py
+    - scripts/check_config_duplicate_keys.py
+    - scripts/check_corroboration_bit.py
+    - scripts/check_decision_membership.py
+    - scripts/check_declaration_consumers.py
+    - scripts/check_dependency_drift.py
+    - scripts/check_depth_enum_guard.py
+    - scripts/check_depth_menu.py
+    - scripts/check_derivation_homes.py
+    - scripts/check_domain_cardinality.py
+    - scripts/check_egress_surface.py
+    - scripts/check_engine_batching.py
+    - scripts/check_existence_negatives.py
+    - scripts/check_extraction_recall.py
+    - scripts/check_feed_census.py
+    - scripts/check_feedback_parity.py
+    - scripts/check_file_modes.py
+    - scripts/check_freeze_window.py
+    - scripts/check_gate_oracle.py
+    - scripts/check_graph_edge_classes.py
+    - scripts/check_import_contract.py
+    - scripts/check_instrument_cohorts.py
+    - scripts/check_label_provenance.py
+    - scripts/check_model_claims.py
+    - scripts/check_no_secrets.py
+    - scripts/check_noqa_directives.py
+    - scripts/check_prompt_injection.py
+    - scripts/check_r5_verdicts_controls.py
+    - scripts/check_rail_currency.py
+    - scripts/check_rail_families.py
+    - scripts/check_record_promise.py
+    - scripts/check_registry_receipt.py
+    - scripts/check_registry_style.py
+    - scripts/check_relevance_disclosure.py
+    - scripts/check_repo_integrity.py
+    - scripts/check_retired_names.py
+    - scripts/check_review_class.py
+    - scripts/check_revoked_references.py
+    - scripts/check_run_pointer.py
+    - scripts/check_s5_score_axis.py
+    - scripts/check_schedule_health.py
+    - scripts/check_served_fields.py
+    - scripts/check_source_projections.py
+    - scripts/check_suite_coverage.py
+    - scripts/check_supersession_graph.py
+    - scripts/check_task_decidability.py
+    - scripts/check_tests.py
+    - scripts/check_untimed_join.py
+    - scripts/check_verification_sequence.py
   - id: governance_faces
     kind: script
     entrypoint: python3 scripts/gov_sync.py --apply
@@ -859,7 +936,6 @@ unrouted:
   #: pipeline/pipeline_paths.py, which pipeline_extract's own rule accepts — the difference is the artifact named,
   #: not the severity. The moment a run-identity capability exists and owns these artifacts, fault (vii) will read
   #: this line as INERT and refuse it: the intended lifecycle, not a loophole.
-  BUG-1447: route_graph_incomplete
   #: BUG-1348 / BUG-1352 (2026-11-08). Two findings about the SERVED DOOR: the payload could not say "the corpus
   #: has no answer" (and published `confidence_score: None` where a caller needed a relevance measure), and the
   #: door's DEFAULT path ordered every answer by a query-independent quality prior while the cross-encoder it pays
@@ -869,7 +945,6 @@ unrouted:
   #: already declares the retrieval lane as the capability this graph LACKS. Inventing a capability to hold two
   #: bugs would be a route to nowhere (D-3034). The moment that lane owns those artifacts, fault (vii) will read
   #: these lines as INERT and refuse them — the intended lifecycle, not a loophole.
-  BUG-1348: route_graph_incomplete
   #: RETIRED 2026-11-08, BY THE SAME PREDICTION THE BLOCK ABOVE MAKES. BUG-1352 is CLOSED, so this rail refuses its
   #: disposition on the next run — exactly the "the reason outlived the item it explained" fault (D-405), and the
   #: same lifecycle the BUG-1251 note below records. The original line, kept verbatim so a reader can check the
@@ -962,7 +1037,6 @@ unrouted:
   #: outlives its item). BUG-1179 (same audit) is NOT listed here: it ROUTES to harness_adapter by the artifacts its
   #: own evidence names, and fault (vii) REFUSED this block's first draft for declaring it unrouted anyway — the
   #: rail refusing a convenience disposition is the rail working.
-  BUG-1178: route_graph_incomplete
   #: T-325 (2026-11-02, D-3289's own consequence clause): the ADMISSION GATE for the supersession graph. Its
   #: work is to CREATE an instrument - a totality check over every supersession edge - and an artifact that does not
   #: exist owns nothing (D-3034), so there is no capability to join it to until it lands. Note the shape: the TITLE
@@ -971,7 +1045,6 @@ unrouted:
   #: becomes INERT the moment the check exists and T-325 routes through it, which fault (vii) refuses to let pass
   #: silently. Debt stays at the declared ceiling of 14 because the ITEM is dispositioned, not because the ceiling
   #: moved (D-3023: declare the route or disposition the item, never move the number the reader is told to move).
-  T-325: route_graph_incomplete
   #: BUG-1190 RETIRED 2026-11-02, by the rail rather than by judgement. The finding is about the JUSTFILE's review
   #: unit (no capability owns a review unit, so `bug_is_a_finding` was the honest class), but its EVIDENCE also names
   #: scripts/recompute_decision_summary.py - and when this sitting added that script to `decision_mint.owns` (a
@@ -1342,6 +1415,15 @@ routing_debt:
   #: that no capability owns, cited by 197 un-overridden items (BUG-1587 step 2, ranked by the probe recorded in
   #: that bug). The ceiling may fall only when those declarations land, and `--rebaseline` is the only route that
   #: moves it. THIS ACT DOES NOT LICENSE A RAISE: not one line above is an argument for a bigger number.
+  #: RE-MEASURED 2026-11-18 (D-3562, BUG-1587 step 2): tasks 26 -> 20, bugs 73 -> 70, and NEITHER CEILING MOVED.
+  #: The D-3214 bucket rule was applied to the population it NAMES and had never been re-run against it: of 110
+  #: tracked `scripts/check_*|audit_*`, 42 are named by a capability and 68 were named by nobody. Those 68 are now
+  #: enumerated in `rail_registry.owns`, which routed 13 open items (`unowned_artifact` 127 -> 114). The rail's own
+  #: (vii) rule then refused four per-item declarations that had OUTLIVED their defect - BUG-1178, BUG-1348,
+  #: BUG-1447, T-325, each excused because its only artifact was a rail no capability owned - so the excuse was
+  #: retired rather than left to look like coverage. STILL RED: 20 > 14 and 70 > 57. What remains is the population
+  #: that NO existing rule places: artifacts whose owning capability is a JUDGEMENT (config/ and governance/ files)
+  #: or that name no artifact at all, and `declaring` those is exactly the move this ceiling exists to refuse.
   measured: '2026-11-10'
   unrouted_open_tasks: 14
   #: RE-MEASURED 222 -> 225 on 2026-10-17 by D-3080, and the raise is DISCLOSED rather than smuggled: two bugs

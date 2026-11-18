@@ -42493,3 +42493,55 @@ decisions:
   bugs:
   - BUG-1594
   does_not_supersede: []
+- id: D-3562
+  date: '2026-11-18'
+  state: ACTIVE
+  category: AN OWNER RULE THAT WAS APPLIED ONCE AND NEVER RE-RUN IS A RULE THE TREE GROWS PAST - THE RAIL BUCKET DECLARED THAT EVERY UNNAMED `scripts/check_*|audit_*` BELONGS TO IT, AND SIXTY-EIGHT HAD
+    ACCUMULATED BEHIND THAT SENTENCE
+  title: 'Apply the D-3214 rail-bucket rule to the population it names (68 enumerated `scripts/check_*|audit_*` no capability named) and retire the four per-item declarations the new routes made INERT -
+    BUG-1587 step 2 begins: debt tasks 26 -> 20, bugs 73 -> 70.'
+  decision: 'WHERE THIS SITS. BUG-1587 is open with two live faults: 26 open tasks and 73 open bugs resolve to no declared capability and carry no per-item disposition, against shrink-only ceilings of 14
+    and 57. Its measured cause is not that items lost routes - it is that 156 distinct artifacts EXIST and no capability owns them, cited by 197 un-overridden items, and the debt is the shadow of that gap.
+    So the repair has to be ownership declarations, not dispositions: a disposition says "this item needs no route", and for these items that would be a fiction. THE HIGHEST-LEVERAGE SLICE IS NOT A JUDGEMENT,
+    IT IS A RULE. `config/capability_registry.yaml` already carries, as the OWNER''S WORD (D-3214), the principle that resolves the biggest part of this population: every `scripts/check_*` or `scripts/audit_*`
+    that NO declared capability names in its own entrypoint/check/receipt is a rail that nobody owns, and the `rail_registry` bucket enumerates them one per line - because that capability''s whole subject
+    is the fact "this rail is a rail". The rule had been applied to the 31 entries it was written beside and NEVER RE-RUN, which is the failure mode every rule with no census has. MEASURED 2026-11-18: 110
+    tracked files match the pattern, 42 are named by a capability, 68 are named by nobody. So the rule was incomplete over 68 real rails, and each one is exactly the kind of artifact an item cites when
+    it cannot route. WHAT WAS DONE, AND WHY IT IS NOT A WIDENING. The 68 are appended to `rail_registry.owns` in sorted order, each one a single enumerated claim (D-3034: a `scripts/` prefix would claim
+    every artifact in the directory and own nothing in particular). NOT ONE LINE IS A JUDGEMENT ABOUT WHAT A RAIL IS FOR: the rule is the owner''s, and this act only applies it to the population the rule
+    names. Deliberately NOT applied to rail-SHAPED files outside the rule''s words - `scripts/agent_context_probe.py`, `scripts/reanchor_retrieval_goldens.py`, `scripts/validate_depth_domain_contract.py`
+    are each a declared `guards` member and each arguably belongs in the bucket, but "guards member" is not the phrase D-3214 uses, and widening an owner''s rule is an owner act, not an agent one. They
+    stay unrouted, and they are named here so that the omission is visible rather than silent. THE MEASUREMENT, BEFORE AND AFTER. `unowned_artifact` on tasks 34 -> 27 and on bugs 93 -> 87; routed 288 ->
+    301 (13 open items); routing debt tasks 26 -> 20 and bugs 73 -> 70. The rail is STILL RED - 20 > 14 and 70 > 57 - and neither ceiling moved: a ceiling that follows a reading down is a record, and moving
+    this one now would be the rebaseline-shaped mute D-3023 forbids. THE RAIL''S OWN (vii) RULE CAUGHT THE OTHER HALF, WHICH IS THE PART WORTH RECORDING. Applying an ownership rule makes previously-unroutable
+    items ROUTE, and four per-item declarations then became referentless: BUG-1178, BUG-1348, BUG-1447 and T-325 were each declared `route_graph_incomplete` because their only artifact was a rail no capability
+    owned. The rail refused all four with "(vii) INERT unrouted declaration ... the reason outlived the defect it excused (D-3034). Retire the declaration, or the route - but not both" - so the declarations
+    were RETIRED, because the route is the true reading now. This is the check working in the direction that costs: an ownership sweep that left those four overrides standing would have manufactured coverage
+    out of a fix, and the count would have looked the same. Faults went 6 -> 2 on the strength of it, and the 2 that remain are the debt. WHAT IS LEFT, STATED SO IT IS NOT MISTAKEN FOR PROGRESS. 20 tasks
+    and 70 bugs. Their artifacts are the ones NO existing rule places: `config/` and `governance/` files whose owning capability is a genuine judgement (`config/eval_integrity.yaml` 7 items, `config/pipeline_config.yaml`
+    6, `governance/evidence/PROVENANCE_CENSUS_20261115.md` 4, `config/closed_menu_v5.json` 3), scripts that are not check_/audit_ and not declared guards (`scripts/audit_s4_final.py` is one of the 68 and
+    now routes; `scripts/build_t391_blind_sample.py` is not), and items that name no artifact at all. Declaring an owner for those is exactly the act this ceiling exists to make expensive, so each one needs
+    its own proof - and `scripts/task_register.py`, a governed WRITER that no capability owns and that `config/rail_registry.yaml` names only in `tiers`/`families`, is the sharpest instance. THE CLASS-LEVEL
+    CONTROL IS NAMED AND NOT BUILT. The rule will re-accumulate: 68 rails were born after the rule was written and nothing noticed. The census that would stop it is a completeness limb inside `scripts/check_rail_registry.py`
+    (the rail that already verifies "no rail is unowned" in the INVOCATION sense) - "every tracked `scripts/check_*|audit_*` is either named by a capability or enumerated in the bucket". It is NOT built
+    in this act (one subject per act, and that limb needs its own control + mutation), and it is NOT filed as a new `instrument_missing` task either: `config/decidability.yaml#ceiling.outstanding_max` sits
+    at 70/70 with ZERO slack (D-3551), so a new owed-instrument row would breach a ceiling on the day it was born. That is a fact the next act must handle before it can file instruments, and it is the reason
+    this paragraph exists.'
+  files:
+  - config/capability_registry.yaml
+  related:
+  - BUG-1587
+  - BUG-1178
+  - BUG-1348
+  - BUG-1447
+  - T-325
+  - D-3214
+  - D-3034
+  - D-3023
+  - D-3551
+  - D-3560
+  bugs:
+  - BUG-1587
+  does_not_supersede:
+  - D-3553
+  - D-3560

@@ -8,9 +8,9 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1657 decisions (census stamp a502dc54664f9085, 2026-11-18) · 1436 bugs (368 open / 1066 closed / 2 held; highest OPEN = BUG-1587) · 122 open tasks (MUST 38 / SHOULD 80 / WORTH 4; OWNER-moved 1, pipeline-moved 121; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1658 decisions (census stamp 94c34cbf9c47f68d, 2026-11-18) · 1436 bugs (368 open / 1066 closed / 2 held; highest OPEN = BUG-1587) · 122 open tasks (MUST 38 / SHOULD 80 / WORTH 4; OWNER-moved 1, pipeline-moved 121; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1657 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 918 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1657, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1658 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 919 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1658, D-2987/BUG-765)
 >
 > Open BUGS by severity (population = the census's 368 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 102 · 🟨 MED 199 · 🟩 LOW 52 · UNLABELLED 0 (BUG-757) of 368 open.
 >
@@ -50692,6 +50692,41 @@ WHAT IS LEFT IS STILL STEP 2, unchanged: declare the owner for those 156 artifac
 `scripts/check_task_decidability.py` by 4, `scripts/audit_s4_final.py` by 4), disposition the rest per item, and only
 then let `--rebaseline` follow the reading down. Step 3 — the birth door at the register inflow — can now be
 considered without it refusing the rows D-3544 requires, because such rows no longer count as debt.
+**STEP 2 BEGINS — THE PART THAT IS A RULE, NOT A JUDGEMENT (2026-11-18, D-3562).** The population to pay is 156
+artifacts that EXIST and that no capability owns, cited by 197 un-overridden items; the debt is their shadow, so the
+cure is ownership declarations and not dispositions. The owner already wrote the rule for the largest slice:
+`rail_registry.owns` exists because of D-3214 - every `scripts/check_*` or `scripts/audit_*` that NO declared
+capability names in its own entrypoint/check/receipt is a rail nobody owns, enumerated one per line. MEASURED that
+the rule had been applied to the 31 entries beside it and never re-run: of 110 tracked files matching the pattern, 42
+are named by a capability and **68 were named by nobody**. Those 68 are now enumerated, each a single claim (D-3034:
+a prefix would own nothing in particular). Deliberately NOT applied to rail-SHAPED files outside the rule's words -
+`scripts/agent_context_probe.py`, `scripts/reanchor_retrieval_goldens.py`,
+`scripts/validate_depth_domain_contract.py` are declared `guards` members, and "guards member" is not the phrase the
+owner used; widening an owner's rule is an owner act.
+
+**THE RAIL'S (vii) RULE CAUGHT THE HALF THAT WOULD HAVE BEEN A LIE.** An ownership sweep makes previously-unroutable
+items ROUTE, and four declarations then excused nothing: BUG-1178, BUG-1348, BUG-1447, T-325 were each declared
+`route_graph_incomplete` because their only artifact was a rail no capability owned, and all four were refused as
+"(vii) INERT ... the reason outlived the defect it excused (D-3034). Retire the declaration, or the route - but not
+both." The declarations were RETIRED, because the route is the true reading now. Left standing, this act would have
+manufactured coverage out of a repair while the number looked identical. Faults 6 -> 2, and the 2 that remain are the
+debt itself.
+
+**MEASURED AFTER: `unowned_artifact` tasks 34 -> 27, bugs 93 -> 87; routed 288 -> 301 (13 open items); debt tasks
+26 -> 20, bugs 73 -> 70. NEITHER CEILING MOVED** - 20 > 14 and 70 > 57, so this rail stays RED, and that is the
+honest reading: the remainder is the population NO rule places (`config/eval_integrity.yaml` 7 items,
+`config/pipeline_config.yaml` 6, `governance/evidence/PROVENANCE_CENSUS_20261115.md` 4, `config/closed_menu_v5.json`
+3, items naming no artifact at all). The sharpest instance is `scripts/task_register.py`: a governed WRITER that no
+capability owns, named by `config/rail_registry.yaml` only in `tiers`/`families`.
+
+**THE CLASS-LEVEL CONTROL IS NAMED AND NOT BUILT, AND THE REASON IS A CEILING.** The census that stops this
+re-accumulating belongs inside `scripts/check_rail_registry.py` ("every tracked `scripts/check_*|audit_*` is either
+named by a capability or enumerated in the bucket"). It is not built here (one subject per act, and it needs its own
+control + mutation) and it is NOT filed as a new owed-instrument task, because
+`config/decidability.yaml#ceiling.outstanding_max` sits at **70/70 with zero slack** (D-3551): a new
+`instrument_missing` row would breach a ceiling the day it was born. That is the next act's problem, and it is
+recorded rather than worked around.
+
 ## BUG-1588 (HIGH, FIXED 2026-11-17 by D-3553's act) — BUG-1540 WAS CLOSED BY CHMOD-ING 932 FILES AND THE WRITER WAS NEVER TOUCHED, SO THE NEXT RUN OF ANY WRITER RE-CREATED THE DEFECT — A REPAIR APPLIED TO THE ARTIFACTS AND NOT TO THE INSTRUMENT IS A REPAIR WITH A SCHEDULED RELAPSE
 
 **Found by my own act, which is the only honest way to report it.** Regenerating `archive/index.yaml` (the stale-face fix

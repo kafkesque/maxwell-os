@@ -3871,20 +3871,27 @@
       "events": 1,
       "artifacts": [
         "config/capability_registry.yaml",
+        "config/closed_menu_v5.json",
         "config/config_defaults_census.json",
         "config/decidability.yaml",
         "config/eval_integrity.yaml",
         "config/pipeline_config.yaml",
+        "config/rail_registry.yaml",
+        "governance/evidence/PROVENANCE_CENSUS_20261115.md",
         "scripts/agent_context_probe.py",
         "scripts/audit_s4_final.py",
         "scripts/check_excerpt_boundary.py",
         "scripts/check_figure_index.py",
         "scripts/check_loss_origin.py",
         "scripts/check_page_image_scope.py",
+        "scripts/check_rail_registry.py",
         "scripts/check_supersession_graph.py",
         "scripts/check_task_decidability.py",
         "scripts/micro_run_report.py",
-        "scripts/resolve_route.py"
+        "scripts/reanchor_retrieval_goldens.py",
+        "scripts/resolve_route.py",
+        "scripts/task_register.py",
+        "scripts/validate_depth_domain_contract.py"
       ]
     }
   ],

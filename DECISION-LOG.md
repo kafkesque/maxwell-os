@@ -13,9 +13,9 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1657 decisions (census stamp a502dc54664f9085, 2026-11-18) · 1436 bugs (368 open / 1066 closed / 2 held; highest OPEN = BUG-1587) · 122 open tasks (MUST 38 / SHOULD 80 / WORTH 4; OWNER-moved 1, pipeline-moved 121; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1658 decisions (census stamp 94c34cbf9c47f68d, 2026-11-18) · 1436 bugs (368 open / 1066 closed / 2 held; highest OPEN = BUG-1587) · 122 open tasks (MUST 38 / SHOULD 80 / WORTH 4; OWNER-moved 1, pipeline-moved 121; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1657 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 918 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1657, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1658 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 919 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1658, D-2987/BUG-765)
 >
 > Open BUGS by severity (population = the census's 368 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 102 · 🟨 MED 199 · 🟩 LOW 52 · UNLABELLED 0 (BUG-757) of 368 open.
 >
@@ -16454,3 +16454,51 @@ What this does not do, said plainly so nobody infers it: BUG-1587 stays open and
 73 > 57, the route rail stays RED, and that is the honest reading — the remaining debt is 156 artifacts that exist
 and that no capability owns. The next act is to declare the unambiguous ones an owner, starting with the seven that
 cite `config/eval_integrity.yaml`.
+D3562 (2026-11-18) — an owner rule applied once and never re-run is a rule the tree grows past.
+
+BUG-1587 step 2 begins here, and it begins with the part that is not a judgement call. The bug's ceiling is red at
+20 tasks and 70 bugs against 14 and 57, and its measured cause is that 156 artifacts EXIST that no capability owns,
+cited by 197 un-overridden items. The debt is the shadow of that gap, so the cure has to be ownership declarations,
+not dispositions: a disposition says "this item needs no route", and for these items that would be a fiction.
+
+The owner already wrote the rule that resolves the biggest part of the population. `rail_registry.owns` exists
+because of D-3214, the owner's word: every `scripts/check_*` or `scripts/audit_*` that no declared capability names
+in its own entrypoint, check or receipt is a rail nobody owns, and the bucket enumerates them one per line, because
+this capability's whole subject is the fact that a rail is a rail. The rule had been applied to the 31 entries
+written beside it and never re-run. Measured today: 110 tracked files match the pattern, 42 are named by a
+capability, 68 are named by nobody. So the rule was incomplete over 68 real rails — and a rail nobody owns is
+precisely the artifact an item cites when it cannot route.
+
+The 68 are appended in sorted order, each one a single enumerated claim, because D-3034 says a `scripts/` prefix
+would claim every artifact in a directory and own nothing in particular. Not one of those lines is a judgement about
+what a rail is for: the rule is the owner's, and this act only applies it to the population the rule names. What was
+deliberately NOT done matters as much. `scripts/agent_context_probe.py`, `scripts/reanchor_retrieval_goldens.py`
+and `scripts/validate_depth_domain_contract.py` are rail-shaped files whose only claim to the bucket is that
+`rail_registry` declares them `guards` members — and "guards member" is not the phrase the owner used. Widening an
+owner's rule is an owner's act, not an agent's, so they stay unrouted and are named in the record rather than
+quietly added.
+
+The measurement, before and after: `unowned_artifact` 34 -> 27 on tasks and 93 -> 87 on bugs, routed 288 -> 301,
+routing debt 26 -> 20 and 73 -> 70. Neither ceiling moved. The rail is still red, and it should be: a ceiling that
+follows a reading down is a record of where the reading WAS, and moving it now would be the rebaseline-shaped mute
+D-3023 forbids.
+
+The part worth keeping is what the rail did next. Making items route makes old excuses referentless, and the rail's
+own (vii) rule refused four of them — BUG-1178, BUG-1348, BUG-1447 and T-325 were each declared unroutable because
+their only artifact was a rail no capability owned. "The reason outlived the defect it excused. Retire the
+declaration, or the route — but not both." The declarations were retired, because the route is the true reading now.
+Had they been left standing, this act would have manufactured coverage out of a repair while the number looked
+identical. Faults went 6 to 2 on the strength of it.
+
+What is left is stated so it cannot be mistaken for progress: 20 tasks and 70 bugs, whose artifacts are the ones no
+existing rule places — `config/` and `governance/` files whose owner is a genuine judgement, scripts that are
+neither check_/audit_ nor declared guards, and items that name no artifact at all. Each of those needs its own
+proof, which is exactly the expense the ceiling exists to impose. The sharpest instance is
+`scripts/task_register.py`: a governed WRITER that no capability owns, named by `config/rail_registry.yaml` only in
+`tiers` and `families`.
+
+And the rule will re-accumulate, because 68 rails were born after it was written and nothing noticed. The census
+that would stop it belongs inside `scripts/check_rail_registry.py` — "every tracked check_*/audit_* is either named
+by a capability or enumerated in the bucket" — and it is not built here, one subject per act. It is not filed as a
+new owed-instrument task either, and that is the fact the next act has to face: `outstanding_max` sits at 70 of 70
+with zero slack, so a new `instrument_missing` row would breach a ceiling the day it was born.

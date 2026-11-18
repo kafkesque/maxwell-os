@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1664 decisions (census stamp f4e4a352d5af3815, 2026-11-18) · 1438 bugs (367 open / 1069 closed / 2 held; highest OPEN = BUG-1596) · 122 open tasks (MUST 38 / SHOULD 80 / WORTH 4; OWNER-moved 1, pipeline-moved 121; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1665 decisions (census stamp 521d0594c57558f7, 2026-11-18) · 1438 bugs (366 open / 1070 closed / 2 held; highest OPEN = BUG-1587) · 122 open tasks (MUST 38 / SHOULD 80 / WORTH 4; OWNER-moved 1, pipeline-moved 121; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1664 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 925 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1664, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1665 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 926 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1665, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 367 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 101 · 🟨 MED 199 · 🟩 LOW 52 · UNLABELLED 0 (BUG-757) of 367 open.
+> Open BUGS by severity (population = the census's 366 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 101 · 🟨 MED 198 · 🟩 LOW 52 · UNLABELLED 0 (BUG-757) of 366 open.
 >
 > **OWNER LANE (1) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -51230,3 +51230,26 @@ fault set at boot, and the count is a measured number rather than an impression.
 read at boot, or `--receipt-check` returns 2 (UNKNOWN: never measured here, measured against a DIFFERENT ladder, or
 older than the window), this bug has REGRESSED and must be re-opened - the wiring is only as good as the receipt it
 reads, and a stale receipt is exactly the blindness the bug named.
+
+## BUG-1596 (MED, FIXED 2026-11-18 by D-3569) — THE CENSUS GUARDED ITS SUBSET INSTEAD OF ITS SUBJECT, SO IT REFUSED THE ONE COMMIT A GATE MUST ACCEPT
+
+**THE REPAIR IS THE DISCRIMINATOR THIS BUG NAMED BEFORE ANYBODY WROTE IT.** `scripts/check_review_class.py#live` computed
+the tracked set (its SUBJECT, read from git), derived the deep-tier subset from it, and then failed closed when the
+SUBSET was empty. A populated subject with an empty subset says "no tracked file is deep-tier" - a READING of the tree.
+A subject with nothing in it says the census measured nothing. Those are different facts and the guard conflated them,
+so a fresh repository with one tracked file and no deep-tier file was refused at its first commit.
+
+**MEASURED AFTER, NOT ASSERTED.** `check_boundary_rehearsal` now reads rc 0: "a FRESH repository FIRST commit, a real
+NORMAL commit and a real PARTIAL commit all PASSED through the hook ... 2 planted violation(s) REFUSED by their declared
+rail, 7 rail selftest(s) fire, 0 declared debt(s) open". `check_review_class` still sees its real subject on the live
+tree - "1 of 846 deep-tier tracked file(s) are over the 100000-char whole-file cap, and every one is declared" - and its
+OWN six controls still hold, including `an EMPTY population -> rc 0 with every list empty (the rail must not go red on
+nothing)`.
+
+**THE GUARD THAT REMAINS, AND THE ONE THAT IS DISCLOSED RATHER THAN HIDDEN.** The zero-tracked-file case is still
+FATAL: a tree with no tracked file is a broken census (BUG-1509) and is also exactly how a fresh repository looks before
+its first commit. What is DISCLOSED, in the printed note and in the code, is that a tier RULE whose declarations stopped
+matching anything would now read as the same note rather than as a fault. The reason that is tolerable rather than
+silent: a real tree always holds deep-tier files, so the first run that HAS one is the run that detects a rule which
+stopped matching - and the alternative, failing closed on an empty subset, was measured to refuse a legitimate commit,
+which is the worse error because it blocks work rather than reporting it.

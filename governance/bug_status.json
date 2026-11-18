@@ -3,8 +3,8 @@
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
   "total_ids": 1438,
-  "open_n": 367,
-  "closed_n": 1069,
+  "open_n": 366,
+  "closed_n": 1070,
   "held_n": 2,
   "c15_threshold": 5,
   "c15_must_append_to_handoffs": true,
@@ -3870,19 +3870,6 @@
         "scripts/task_register.py",
         "scripts/validate_depth_domain_contract.py"
       ]
-    },
-    {
-      "id": "BUG-1596",
-      "title": "(MED, OPEN 2026-11-18) \u2014 THE COMMIT BOUNDARY REFUSES THE FIRST COMMIT OF A FRESH REPOSITORY, BECAUSE RAIL 11 CANNOT TELL A POPULATION THAT",
-      "events": 1,
-      "artifacts": [
-        "check_boundary_rehearsal.py",
-        "config/r5_review_gate.yaml",
-        "config/rail_registry.yaml",
-        "scripts/bug_status.py",
-        "scripts/check_boundary_rehearsal.py",
-        "scripts/check_review_class.py"
-      ]
     }
   ],
   "closed": [
@@ -4954,7 +4941,8 @@
     "BUG-1592",
     "BUG-1593",
     "BUG-1594",
-    "BUG-1595"
+    "BUG-1595",
+    "BUG-1596"
   ],
   "held": [
     {

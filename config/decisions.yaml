@@ -42820,3 +42820,30 @@ decisions:
   bugs:
   - BUG-1157
   does_not_supersede: []
+- id: D-3569
+  date: '2026-11-18'
+  state: ACTIVE
+  category: 'A CENSUS GUARDS ITS SUBJECT, NOT ITS SUBSET: a guard that fails closed on an empty SUBSET cannot fire on the legitimate case where the subset is empty by construction, and it blocks work instead
+    of reporting it'
+  title: Guard the tracked population in check_review_class instead of the deep-tier subset, so a fresh repository accepts its first commit - and disclose the residual rather than leaving it silent
+  decision: 'THE DEFECT THIS ACT CLOSES IS BUG-1596. `scripts/check_review_class.py#live` read the tracked set from git (its SUBJECT), derived the deep-tier SUBSET from it, and failed closed when the SUBSET
+    was empty. Those are two different facts: a populated subject with an empty subset says "no tracked file is deep-tier", which is a READING; a subject with nothing in it says the census measured nothing.
+    Conflating them refused the FIRST commit of a fresh repository - one tracked file, none of it deep-tier - which is the BUG-574 class exactly, and it was measured: `check_boundary_rehearsal` reported
+    `fresh.first_commit: rc=1, declared 0` with this as the cause. The gate whose whole job is to prove the commit boundary ACCEPTS a legitimate first commit was itself refusing it. THE FIX IS THE DISCRIMINATOR
+    THE BUG ALREADY NAMED: ZERO tracked files stays FATAL (a tree with no tracked file is a broken census, BUG-1509, and is also how a fresh repository looks before its first commit); an empty deep-tier
+    SUBSET becomes a PRINTED NOTE and rc 0, because it is a fact about the tree. THE RESIDUAL IS DISCLOSED, NOT HIDDEN, and the reason it is tolerable is worth recording. A tier RULE whose declarations
+    stopped matching anything would now read as the same note rather than as a fault. A real tree always holds deep-tier files, so the first run that HAS one is the run that detects a rule which stopped
+    matching. The alternative - failing closed on an empty subset - was MEASURED to refuse a legitimate commit, and that is the worse error of the two: it blocks work rather than reporting it. A guard that
+    cannot fire on the legitimate case is not strictly safer than one with a disclosed blind spot; it is a guard that has already decided the legitimate case is impossible. MEASURED AFTER: `check_boundary_rehearsal`
+    rc 0 - a fresh FIRST commit, a real NORMAL commit and a real PARTIAL commit all pass, 2 planted violations refused by their declared rail, 7 rail selftests fire, 0 declared debt. The live reading is
+    unchanged in substance (1 of 846 deep-tier files over the cap, declared), and the rail''s own six controls still hold, including the one that says an empty population must not go red on nothing.'
+  files:
+  - scripts/check_review_class.py
+  - governance/buglog.md
+  related:
+  - D-2675
+  - D-2677
+  bugs:
+  - BUG-1596
+  does_not_supersede:
+  - D-3567

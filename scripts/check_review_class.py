@@ -148,8 +148,26 @@ def live() -> int:
         deep: dict[str, int] = {path: size for path, size in sizes.items() if tier_for(path, cfg) == "deep"}
     except (KeyError, SystemExit) as exc:
         fail_closed(f"the tier rule cannot be applied to the tracked set ({exc})")
+    #: BUG-1596 (2026-11-18): AN EMPTY SUBSET IS A FACT; AN EMPTY POPULATION IS A BROKEN CENSUS. This guard used to
+    #: fire on the SUBSET, so it refused the FIRST commit of a fresh repository - one tracked file, none of it deep-tier
+    #: - which is the BUG-574 class exactly: a rule that cannot fire on the legitimate case is not a rule about that
+    #: case. MEASURED: `check_boundary_rehearsal` reported `fresh.first_commit: rc=1, declared 0` with this as the
+    #: cause, so a gate whose whole job is to prove the commit boundary accepts a legitimate first commit was itself
+    #: the thing refusing it.
+    #: THE DISCRIMINATOR IS THE SUBJECT, NOT THE COUNT (the repair BUG-1596 named before it was made). The census's
+    #: SUBJECT is the tracked set, read from git; `deep` is a SUBSET of it. A populated subject with an empty subset
+    #: says "no tracked file is deep-tier", which is a READING of the tree. A subject with NOTHING IN IT says the
+    #: census measured nothing, and that is the state this file must never report green - the same distinction
+    #: tracker_sizes() cannot fake, because git is the one thing that knows what the tree contains.
+    if not sizes:
+        fail_closed("the census read ZERO tracked file(s) - a tree with no tracked file is a broken census, not a "
+                    "green one (BUG-1509), and it is also how a fresh repository looks before its first commit")
     if not deep:
-        fail_closed("the deep-tier population is EMPTY - an empty population is a broken census, not a green one")
+        print(f"note review class: 0 of {len(sizes)} tracked file(s) is deep-tier, so this census has NO SUBJECT - a "
+              "fact about the tree and not a green reading. DISCLOSED: a tier rule whose declarations matched nothing "
+              "would read here as the same note; the guard against that is that a real tree always holds deep-tier "
+              "files, so the next run that HAS one is the run that detects a rule which stopped matching (BUG-1596)")
+        return 0
     over: set[str] = {path for path, size in deep.items() if size > cap}
     rc, undeclared, stale_cap, stale_debt = class_verdict(over, cap_declared, debt)
     cfg_rel: Path = CONFIG.relative_to(REPO)

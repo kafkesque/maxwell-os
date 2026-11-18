@@ -13,11 +13,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1664 decisions (census stamp f4e4a352d5af3815, 2026-11-18) · 1438 bugs (367 open / 1069 closed / 2 held; highest OPEN = BUG-1596) · 122 open tasks (MUST 38 / SHOULD 80 / WORTH 4; OWNER-moved 1, pipeline-moved 121; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1665 decisions (census stamp 521d0594c57558f7, 2026-11-18) · 1438 bugs (366 open / 1070 closed / 2 held; highest OPEN = BUG-1587) · 122 open tasks (MUST 38 / SHOULD 80 / WORTH 4; OWNER-moved 1, pipeline-moved 121; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1664 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 925 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1664, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1665 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 926 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1665, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 367 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 101 · 🟨 MED 199 · 🟩 LOW 52 · UNLABELLED 0 (BUG-757) of 367 open.
+> Open BUGS by severity (population = the census's 366 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 101 · 🟨 MED 198 · 🟩 LOW 52 · UNLABELLED 0 (BUG-757) of 366 open.
 >
 > **OWNER LANE (1) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -16727,3 +16727,12 @@ So the exception is declared where exceptions belong. `closure.pass_rc_licence` 
 Before using it, all seven faults the bug itself listed were re-measured, because a licence that closes a bug on its headline rather than its limbs is the false closure it exists to prevent. Six are closed — handoffs 6/6, silent repair 12 of 13 under its ceiling, rail families 168/13/168 a partition and a census, the suite 750/750, and both halves of D-2679. The seventh, routing debt, is BUG-1587's subject by the bug's own text.
 
 The general rule worth reusing: when a bug's own remedy is a tri-state reading, the closure gate must admit the state the bug declared a pass — and the admission must be named, decision-backed and per-row, because a gate that cannot be satisfied honestly pushes its reader toward the one thing it exists to prevent.
+D3569 (2026-11-18) — a census guards its subject, not its subset.
+
+`check_review_class.py#live` read the tracked set from git, derived the deep-tier subset from it, and failed closed when the SUBSET was empty. Those are two different facts. A populated subject with an empty subset says "no tracked file is deep-tier", which is a reading of the tree. A subject with nothing in it says the census measured nothing. Conflating them refused the first commit of a fresh repository — one tracked file, none of it deep-tier — and the measurement is unambiguous: `check_boundary_rehearsal` reported `fresh.first_commit: rc=1, declared 0`, so the gate whose whole job is to prove the commit boundary accepts a legitimate first commit was itself refusing it. That is the BUG-574 class exactly.
+
+The fix is the discriminator the bug already named before anybody wrote it. Zero tracked files stays fatal; an empty deep-tier subset becomes a printed note and a zero exit, because it is a fact about the tree rather than a broken census.
+
+The residual is disclosed. A tier rule whose declarations stopped matching anything would now read as the same note. A real tree always holds deep-tier files, so the first run that has one is the run that detects a rule which stopped matching. The alternative — failing closed on an empty subset — was measured to refuse a legitimate commit, and that is the worse error: it blocks work instead of reporting it. A guard that cannot fire on the legitimate case has already decided the legitimate case is impossible.
+
+Measured after: the rehearsal is green end to end — fresh first commit, normal commit, partial commit, two planted violations refused by their declared rail, seven rail selftests firing, no declared debt — and the live reading is unchanged in substance at one declared file of 846.

@@ -2561,6 +2561,23 @@ def run_stage4(cluster_ids: list[int | str] | None = None, only_fb_ids: set[str]
             # name-disambiguated records. Merge the duplicate's provenance into the
             # kept record and skip it (fail-closed, deterministic).
             if fb_id_val in seen_fb_ids:
+                #: BUG-1599 (C16, 2026-11-18): A SCOPED RUN CANNOT REPLACE A RECORD IT NAMES, AND UNTIL IT CAN IT MUST
+                #: NOT PRETEND. `seen_fb_ids` is seeded from `fbs`, which is itself seeded from STAGE4_CHECKPOINT, so on
+                #: a `--only-fb-ids` run every id the caller NAMED is already "seen" - and the branch below would merge
+                #: this record's provenance into the STALE one and discard its CONTENT, then exit 0. That is the exact
+                #: shape of a repair that reports success and changes nothing, so the scoped case REFUSES loudly instead
+                #: of skipping quietly. The remedy (replace-on-conflict for named ids, with provenance unioned) alters
+                #: the identity semantics of the KB writer and is BUG-1599's own act; this line only makes the silence
+                #: impossible in the meantime, which is what C16 asks of it.
+                if only_fb_ids and fb_id_val in only_fb_ids:
+                    print(
+                        f"❌ REFUSED (BUG-1599): --only-fb-ids named {fb_id_val[:12]}… but that id is ALREADY in "
+                        f"{STAGE4_CHECKPOINT.name}, and this path can only merge provenance - it cannot REPLACE the "
+                        "record. Promoting a repaired FB through this run would report success and change nothing, so "
+                        "the write is refused rather than silently discarded. The scoped REPLACE is BUG-1599's remedy.",
+                        file=sys.stderr,
+                    )
+                    raise SystemExit(2)
                 _kept = next((x for x in fbs if x.get("fb_id") == fb_id_val), None)
                 if _kept is not None:
                     for _sc in fb.get("source_clusters") or []:

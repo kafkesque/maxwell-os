@@ -2,8 +2,8 @@
   "schema_version": "1.2",
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
-  "total_ids": 1440,
-  "open_n": 362,
+  "total_ids": 1441,
+  "open_n": 363,
   "closed_n": 1076,
   "held_n": 2,
   "c15_threshold": 5,
@@ -3782,6 +3782,15 @@
         "scripts/resolve_route.py",
         "scripts/task_register.py",
         "scripts/validate_depth_domain_contract.py"
+      ]
+    },
+    {
+      "id": "BUG-1599",
+      "title": "(HIGH, OPEN 2026-11-18) \u2014 A SCOPED PROMOTION OF REPAIRED FBs CANNOT WORK BY CONSTRUCTION: the seeded dedup set makes the repaired record a",
+      "events": 2,
+      "artifacts": [
+        "pipeline/stage4_merge.py",
+        "stage4_merge.py"
       ]
     }
   ],

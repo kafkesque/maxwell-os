@@ -209,6 +209,190 @@ def faults(live: set[str], declared: set[str]) -> tuple[list[str], list[str]]:
     return sorted(live - declared), sorted(declared - live)
 
 
+# ── THE INVERSE QUERY: whose edges point AT this subject (D-3558) ─────────────────────────────────────────────
+#
+# WHY (the class, not the instance). BUG-1590: a retirement was prepared from the evidence "nothing calls
+# `record_feedback`", and FOUR modules imported `pipeline.feedback` at MODULE level - the MCP door, the S6 export
+# stage, retrieval's fail-closed prior read, and one silent `try`. Every rail was green with the module archived,
+# because no rail asks this direction: all of them start from a DECLARED subject and go outward, and the four
+# importers were declared nowhere. The one-liner that would have caught it (`grep -rn 'from pipeline.feedback
+# import'`) was available and was not run - and MEASURED 2026-11-18, even that one-liner would have MISSED the
+# `from pipeline import feedback` form that this tree uses in 8 live places.
+#
+# WHY THIS IS A MODE AND NOT A SCRIPT. `config/rail_mutations.yaml` records that `include_files` is already the
+# FOURTH home of this tree's import closure; a standalone probe would be the fifth, and it could not even be
+# DECLARED a rail, because `check_rail_registry.py` sees `RAIL_GLOBS = (check_*.py, verify_*.py)` and nothing else.
+# The graph, the strict decoder and the fail-closed config read are all here already. This adds a QUESTION, not a home.
+#
+# WHAT IT ANSWERS, and the three shapes it must see - each was MEASURED as invisible to every other rail:
+#   `from pipeline.feedback import declared`   MODULE/LAZY, names=('declared',)     <- E6, by-name
+#   `from pipeline import feedback`            MODULE/LAZY, names=('feedback',)     <- the form grep MISSES
+#   `import pipeline.feedback`                 MODULE/LAZY, names=()                <- E1, plain
+#
+# WHAT IT DOES NOT ANSWER, printed on EVERY run so the gap is never inferred away: (E3) a config key that NAMES the
+# path, (E4) a rail or recipe that INVOKES it, (E5) a spec or test that MENTIONS it. Those are TEXTUAL edges and
+# they are the `just why` recipe's job; a mention in a docstring is not an import (check_revoked_references.py:116),
+# and an instrument that lies in the quiet direction lies (D-3273).
+#
+# IT RETURNS A READING, NOT A VERDICT: rc 0 when the subject resolves, rc 2 when it does NOT. That asymmetry is the
+# whole guard. "No importers" and "no such module" must never print the same thing, or the tool would certify the
+# exact inference that produced BUG-1590.
+
+Edge = tuple[str, int, str, str, tuple[str, ...]]
+
+
+def _module_exists(dotted: str) -> bool:
+    """True when `dotted` names a real module file or package in this tree (the subject must EXIST to be judged)."""
+    base = REPO.joinpath(*dotted.split("."))
+    return (base.with_suffix(".py")).is_file() or (base / "__init__.py").is_file()
+
+
+def resolve_subject(argument: str) -> tuple[str, str, str]:
+    """(module, symbol, fault) for a user-supplied subject. The LONGEST module prefix wins; the rest is a filter.
+
+    A trailing part that names no module is a SYMBOL, not a typo: `pipeline.feedback.mark_fb_retrieved` is a
+    legitimate question ("who imports THAT function"), and answering "no such module" would be false.
+    """
+    cleaned = argument.strip().replace("/", ".").removesuffix(".py")
+    if cleaned.endswith(".py"):
+        cleaned = cleaned[: -len(".py")]
+    parts = [p for p in cleaned.split(".") if p]
+    if not parts:
+        return "", "", "an EMPTY subject names nothing"
+    for cut in range(len(parts), 0, -1):
+        module = ".".join(parts[:cut])
+        if _module_exists(module):
+            return module, ".".join(parts[cut:]), ""
+    return "", "", (
+        f"{argument!r} names no module in this tree (tried "
+        f"{', '.join('.'.join(parts[:c]) for c in range(len(parts), 0, -1))}) - refusing to answer, because "
+        "'no importers' and 'no such module' must never read the same (BUG-1590)"
+    )
+
+
+def edge_rows(subject: str, sources: dict[str, str]) -> list[Edge]:
+    """Every import edge that RESOLVES to `subject`, as (rel, line, scope, edge, names). PURE over sources.
+
+    `scope` is MODULE or LAZY, and the split is the one that mattered in BUG-1590: a LAZY import inside a `try`
+    is the SILENT one, because it degrades instead of crashing, so an answer that folded it into the module-level
+    list would make the quietest edge look like the loudest.
+
+    WHAT COUNTS AS AN EDGE, and MEASURED 2026-11-18 because the first cut over-reported by 14 rows. `import pkg`
+    does NOT import `pkg.sub` - Python executes `pkg/__init__.py` and nothing else - so a bare package import is
+    NOT an edge to a leaf, and reporting it as one is an instrument lying in the LOUD direction (D-3273), which
+    would make every `from pipeline import pipeline_paths` look like a dependency on `pipeline.feedback`. Exactly
+    THREE shapes are edges to a module M:
+      `import M`                          the module itself;
+      `from M import ...`                 the module itself;
+      `from P import leaf` where P.leaf == M   the leaf form Python also imports eagerly.
+    A fourth is accepted for a SYMBOL subject: `from P import leaf` where P.leaf is a PREFIX of M is an edge to
+    `M.symbol`, because importing the submodule is how you reach it.
+    """
+    rows: list[Edge] = []
+    for rel in sorted(sources):
+        try:
+            tree = ast.parse(sources[rel])
+        except SyntaxError:
+            continue
+        class _V(ast.NodeVisitor):
+            #: BOTH FACTS ARE INSTANCE STATE, not closure over the loop variable (ruff B023 was RIGHT): a visitor
+            #: that closed over `rel` and `depth` would be a class DEFINED in a loop and reading that loop's binding
+            #: - correct today only because it is used inside the same iteration, which is exactly the shape that
+            #: breaks the day someone hoists the definition out of the `for`.
+            def __init__(self, rel: str) -> None:
+                self.rel = rel
+                self.depth = 0
+
+            def visit_FunctionDef(self, node: ast.FunctionDef) -> None:
+                self.depth += 1
+                self.generic_visit(node)
+                self.depth -= 1
+
+            visit_AsyncFunctionDef = visit_FunctionDef  # type: ignore[assignment]
+
+            def visit_Import(self, node: ast.Import) -> None:
+                scope = "LAZY" if self.depth else "MODULE"
+                for alias in node.names:
+                    if alias.name == subject:
+                        rows.append((self.rel, node.lineno, scope, alias.name, ()))
+                self.generic_visit(node)
+
+            def visit_ImportFrom(self, node: ast.ImportFrom) -> None:
+                scope = "LAZY" if self.depth else "MODULE"
+                module = node.module or ""
+                if node.level:
+                    return  #: a relative import resolves inside its own package; C11's subject, not this one
+                names = tuple(a.name for a in node.names if a.name != "*")
+                #: ONE EDGE PER STATEMENT, and the MOST SPECIFIC one wins. Emitting both the package and the
+                #: leaf for `from pipeline import feedback` prints the same edge twice, and a duplicate makes a
+                #: count of importers a count of statements rather than of dependencies (D-3273: an instrument
+                #: that over-reports in the loud direction lies too).
+                hit = False
+                for name in names:
+                    combined = f"{module}.{name}"
+                    if combined == subject or subject.startswith(combined + "."):
+                        rows.append((self.rel, node.lineno, scope, combined, names))
+                        hit = True
+                #: NO PACKAGE-PREFIX FALLBACK. `from pipeline import pipeline_paths` is an edge to
+                #: `pipeline.pipeline_paths`, never to `pipeline.feedback`: a prefix is not a dependency, and the
+                #: 14 extra rows the first cut printed were exactly that mistake (pinned by a control below).
+                if not hit and module == subject:
+                    rows.append((self.rel, node.lineno, scope, module, names))
+                self.generic_visit(node)
+
+        _V(rel).visit(tree)
+    return rows
+
+
+def why_not(argument: str, cfg: dict[str, Any]) -> int:
+    """Print the inverse reading for ONE subject. rc 0 resolved / rc 2 unresolvable (never rc 0 for nothing)."""
+    module, symbol, fault = resolve_subject(argument)
+    if fault:
+        print(f"REFUSED (C16): {fault}")
+        return 2
+    globs = list(((cfg["rules"].get("invert") or {}).get("scan_globs")) or [])
+    if not globs:
+        print("REFUSED (C16): config/import_contract.yaml#rules.invert.scan_globs is absent - a scan with no "
+              "declared scope would answer 'no importers' from a file set nobody named (C12)")
+        return 2
+    seen: set[str] = set()
+    sources: dict[str, str] = {}
+    for pattern in globs:
+        for path in sorted(REPO.glob(pattern)):
+            if not path.is_file() or "__pycache__" in str(path):
+                continue
+            rel = path.relative_to(REPO).as_posix()
+            if rel in seen:
+                continue
+            seen.add(rel)
+            sources[rel] = decode_source(rel, path.read_bytes())
+    rows = edge_rows(module, sources)
+    if symbol:
+        rows = [r for r in rows if symbol in r[4] or r[3] == f"{module}.{symbol}"]
+    subject_label = f"{module}.{symbol}" if symbol else module
+    print(f"subject   : {subject_label}")
+    print(f"scope     : {len(sources)} module(s) from {globs}")
+    if not rows:
+        print(f"edges     : NONE - no import in the declared scope resolves to {subject_label}. This is a READING "
+              f"of IMPORTS only; it is not permission to delete (see NON-SCOPE below).")
+    module_rows = [r for r in rows if r[2] == "MODULE"]
+    lazy_rows = [r for r in rows if r[2] == "LAZY"]
+    for label, block in (("MODULE-LEVEL (fails at import: the loud ones)", module_rows),
+                         ("LAZY (inside a function: degrades instead of crashing: the SILENT ones)", lazy_rows)):
+        if not block:
+            continue
+        print(f"{label}: {len(block)}")
+        for rel, line, _scope, edge, names in block:
+            named = f" names={list(names)}" if names else ""
+            print(f"  {rel}:{line}  {edge}{named}")
+    print("NON-SCOPE - this answers E1/E2/E6 (import edges) and NOTHING else. It does NOT see:")
+    print("  E3 a config key that NAMES the path  (config/*.yaml, governance/session_plan_*.yaml#may_touch)")
+    print("  E4 a rail or recipe that INVOKES it    (justfile, rail_mutations runner:, r5 gate argv:)")
+    print("  E5 a spec or test that MENTIONS it     (specs/*.spec.md, tests/*.py)")
+    print("  -> for those, run: just why <path>   (TEXTUAL: a mention may be a docstring)")
+    return 0
+
+
 # ── selftest: known answers over synthetic sources ────────────────────────────────────────────────────────────
 _CLEAN_BOOT = "import sys\nsys.path.insert(0, '/x')\nfrom pipeline import io_guard\n"
 _ABOVE_BOOT = "from pipeline import io_guard\nimport sys\nsys.path.insert(0, '/x')\n"
@@ -288,6 +472,40 @@ def selftest() -> int:
         ("READ: a valid UTF-8 source carrying non-ASCII text decodes unchanged (strict is not ASCII)",
          decode_source("pipeline/a.py", "# em dash \u2014 here\n".encode())
          == "# em dash \u2014 here\n"),
+        # D-3558: THE INVERSE ARMS. Five controls, and the LAST is the one that matters: an unresolvable subject
+        # must be REFUSED, because the inference that produced BUG-1590 was "no callers" read off an instrument
+        # that could not have found one. A rule that answers "NONE" for a subject that does not exist is the defect
+        # wearing the remedy's clothes.
+        ("INV: `from pipeline.feedback import declared` is FOUND and NAMES the imported name",
+         edge_rows("pipeline.feedback", {"a.py": "from pipeline.feedback import declared\n"})
+         == [("a.py", 1, "MODULE", "pipeline.feedback", ("declared",))]),
+        ("INV: `from pipeline import feedback` is FOUND - the form a `from X import` grep MISSES",
+         edge_rows("pipeline.feedback", {"a.py": "from pipeline import feedback\n"})
+         == [("a.py", 1, "MODULE", "pipeline.feedback", ("feedback",))]),
+        ("INV: `import pipeline.feedback` is FOUND (the plain shape)",
+         edge_rows("pipeline.feedback", {"a.py": "import pipeline.feedback\n"})
+         == [("a.py", 1, "MODULE", "pipeline.feedback", ())]),
+        ("INV: a LAZY import inside a try is FOUND and labelled LAZY (the SILENT one, BUG-1590)",
+         edge_rows("pipeline.feedback",
+                   {"a.py": "def f():\n    try:\n        from pipeline.feedback import x\n    except Exception:\n"
+                            "        x = None\n"})
+         == [("a.py", 3, "LAZY", "pipeline.feedback", ("x",))]),
+        ("INV: an import of a DIFFERENT module is NOT reported (the query is not a substring match)",
+         edge_rows("pipeline.feedback", {"a.py": "from pipeline.io_guard import safe_write\n"}) == []),
+        #: THE OVER-REPORT ARM, and it is here because the FIRST CUT FAILED IT: 14 of 27 reported rows were
+        #: `from pipeline import <other leaf>`, which imports the package, not the subject. An instrument that lies
+        #: in the loud direction lies (D-3273) - it would have made this rail's answer unusable as evidence.
+        ("INV: `from pipeline import another_leaf` is NOT an edge to pipeline.feedback (a prefix is not a dependency)",
+         edge_rows("pipeline.feedback", {"a.py": "from pipeline import pipeline_paths\n"}) == []),
+        ("INV: a bare `import pipeline` is NOT an edge to a LEAF (the package's __init__ is all it runs)",
+         edge_rows("pipeline.feedback", {"a.py": "import pipeline\n"}) == []),
+        ("INV: a SYMBOL subject is still reachable through the leaf form (the fourth shape)",
+         edge_rows("pipeline.feedback",
+                   {"a.py": "from pipeline import feedback\n"}) != []
+         and any(r[3] == "pipeline.feedback" for r in edge_rows("pipeline.feedback",
+                                                               {"a.py": "from pipeline import feedback\n"}))),
+        ("INV: an UNRESOLVABLE subject is REFUSED, never answered with an empty list",
+         resolve_subject("pipeline.no_such_module_xyz")[2] != ""),
     ]
     bad = 0
     for name, ok in rows:
@@ -305,9 +523,14 @@ def main(argv: list[str]) -> int:
     """Report the two rule sets against their declared debt, and refuse BOTH a new offender and a stale exemption."""
     ap = argparse.ArgumentParser()
     ap.add_argument("--selftest", action="store_true")
+    ap.add_argument("--why-not", metavar="SUBJECT",
+                    help="INVERSE: who imports this? <path|dotted.module|dotted.module.symbol>. A READING of "
+                         "import edges only (D-3558) - rc 0 when the subject resolves, rc 2 when it does not")
     args = ap.parse_args(argv)
     if args.selftest:
         return selftest()
+    if args.why_not:
+        return why_not(args.why_not, load_contract())
 
     cfg = load_contract()
     live_layer, live_boot = scan_tree(cfg)

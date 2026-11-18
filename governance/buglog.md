@@ -8,9 +8,9 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1653 decisions (census stamp 786880663fc47663, 2026-11-18) · 1433 bugs (369 open / 1062 closed / 2 held; highest OPEN = BUG-1587) · 122 open tasks (MUST 38 / SHOULD 80 / WORTH 4; OWNER-moved 1, pipeline-moved 121; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1654 decisions (census stamp be7dcdb7430409fa, 2026-11-18) · 1434 bugs (369 open / 1063 closed / 2 held; highest OPEN = BUG-1587) · 122 open tasks (MUST 38 / SHOULD 80 / WORTH 4; OWNER-moved 1, pipeline-moved 121; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1653 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 914 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1653, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1654 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 915 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1654, D-2987/BUG-765)
 >
 > Open BUGS by severity (population = the census's 369 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 103 · 🟨 MED 199 · 🟩 LOW 52 · UNLABELLED 0 (BUG-757) of 369 open.
 >
@@ -50713,6 +50713,28 @@ are unimportable AND the guard fires), and `check_feedback_parity`'s control set
 `the_surviving_prior_is_required`, so a future retirement that sweeps away a survivor is RED rather than quiet.
 
 
+**SUPPLEMENT 2026-11-18 (D-3558) — the remedy this entry filed was ITSELF incomplete, and that is why the
+question now has an instrument instead of a habit.**
+
+The paragraph above ends with the lesson "`grep -rn 'from pipeline.feedback import'` costs one second, and a
+compiled-import scan costs a minute". MEASURED the same day, that grep would have MISSED a live shape this tree uses
+in EIGHT places: `from pipeline import feedback`. It matches `from pipeline.feedback import ...` and it does not
+match the package form, so a reader who trusted the filed lesson would have run it, seen nothing, and cut again. A
+remedy that is believed to be sufficient and is not is the BUG-726 class one register over: a declaration asserting
+a state the tree contradicts. Filed as BUG-1592.
+
+Both shapes are now answered by `python3 scripts/check_import_contract.py --why-not <path|dotted.module|symbol>`
+(the import graph this tree already owned, inverted) and by `just why <path>` for the TEXTUAL edges no import
+analysis can see (a config key naming the path, a rail invoking it, a spec or test mentioning it). The instrument
+refuses an unresolvable subject with rc 2 rather than printing "no importers", because that empty answer is exactly
+the inference that produced this bug.
+
+MEASURED as the acceptance test, against this bug's own subject: `--why-not pipeline/feedback.py` reports FOUR
+module-level importers (`maxwell_mcp_server.py:64`, `pipeline/retrieve.py:36`, `pipeline/retrieve.py:39`,
+`pipeline/stage6_okf_export.py:42`) and the LAZY silent one (`pipeline/stage6b_anytype_push.py:177`) - the exact set
+a human found by hand after nearly landing the cut.
+
+
 ## BUG-1591 (HIGH, FIXED 2026-11-18 by D-3557) — THE STORE COULD NOT SAY WHETHER ANY CONTENT TYPE WAS EVER USED, AND THE REASON WAS NOT THAT NOTHING WAS USED: THE INSTRUMENT WAS ATTACHED TO THE ONE SURFACE NOBODY USES
 
 **Found by** answering the owner's question - "how many times was each content type deployed, how many times did it
@@ -50772,3 +50794,33 @@ re-declared in `config/store_columns.yaml` as ONE SURFACE'S PROJECTION rather th
 WORKED. The outcome limb is still absent and is still owed - it needs a consumer verdict surface, not a retrieval
 count. `config/decisions.yaml` recorded that limb as "T-383"; T-383 is the S2 GOLD SET, so that pointer named the wrong
 task and is corrected in D-3557.
+
+
+## BUG-1592 (MED, FIXED 2026-11-18 by D-3558) — THE REMEDY FILED FOR BUG-1590 WAS BELIEVED SUFFICIENT AND WAS NOT: THE GREP IT PRESCRIBED CANNOT SEE `from pkg import leaf`
+
+**Found by** building the instrument the BUG-1590 lesson asked for, and measuring the grep against the tree before
+trusting it.
+
+**MEASURED.** BUG-1590's closing lesson is a one-liner: `grep -rn 'from pipeline.feedback import'`. It matches the
+`from <module> import <name>` shape. It does NOT match `from pipeline import feedback` - a PACKAGE import that
+Python resolves to the same module and that this tree uses in eight live places
+(`pipeline/stage0_convert.py:40`, `pipeline/stage2_extract.py:56`, `pipeline/stage2_singletons.py:27`,
+`pipeline/verify_record.py:57`, `pipeline/model_store_sweep.py:58`, `mcp_doc_guard.py:43`,
+`pipeline/stage6_commit.py:1707`, `tests/test_adjudication_map_split.py:22` - plus the `tests/` fixtures). A reader
+following the filed lesson would have run it, seen nothing about the package form, and repeated the same cut.
+
+**WHY IT HAPPENED (the class).** A lesson is a declaration, and a declaration that asserts a CHECK is sufficient when
+the check is one shape of three is the BUG-726 class one register over - the artifact testifying about itself. The
+generic form: a remedy recorded as a COMMAND rather than as a QUESTION inherits the command's blind spots, and the
+next reader cannot tell. BUG-1590 was fixed; its remedy was not, and a fixed bug with a broken remedy is the shape
+that recurs.
+
+**FIXED IN THE SAME ACT.** The question is now the instrument, not the habit: `--why-not` inverts the import graph
+already owned by `scripts/check_import_contract.py` (AST, so a docstring cannot lie to it; MODULE-LEVEL separated
+from LAZY because the silent edge is a `try` inside a function), the scan scope is DECLARED in
+`config/import_contract.yaml#rules.invert.scan_globs` and includes the two modules at the repo ROOT - MEASURED, the
+door `maxwell_mcp_server.py` is in neither `first_party_roots` nor `SCAN_ROOTS`, so before this key the instrument
+could not have seen the importer that mattered most. `just why <path>` adds the three TEXTUAL edges no import
+analysis can see. Controls: SIX new known answers, including the over-report arm - the FIRST cut reported 27
+module-level rows for `pipeline.feedback` and 14 of them were `from pipeline import <other leaf>`, i.e. an instrument
+lying in the LOUD direction; a prefix is not a dependency, and that is now pinned.

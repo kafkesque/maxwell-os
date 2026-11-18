@@ -39,6 +39,18 @@ rules:
       - {from: scripts.lib, to: scripts,     except: scripts.lib}
       - {from: scripts.lib, to: tools}
 
+  #: THE INVERSE QUERY'S OWN SCOPE (D-3558). What `--why-not <subject>` scans, declared rather than inherited.
+  #:
+  #: WHY NOT `layer.first_party_roots`. Those three roots are the R1/R2 SUBJECT set, and adding to them would change
+  #: what those rules judge about a `pipeline/*.py` constant's direction - a repair must not move a debt it was not
+  #: asked about. MEASURED 2026-11-18: the two modules at the repo ROOT are `maxwell_mcp_server.py` (the agent door)
+  #: and `mcp_doc_guard.py`, and BOTH import first party. The door is the module BUG-1590 would have taken down, and
+  #: it is in neither `first_party_roots` nor `SCAN_ROOTS`, so before this key the inverse query could not have seen
+  #: the one importer that mattered most.
+  #: A GLOB, never a directory walk: an added subpackage is then a visible edit rather than an implicit grant (C12).
+  invert:
+    scan_globs: ['pipeline/**/*.py', 'scripts/**/*.py', 'tools/**/*.py', 'tests/**/*.py', '*.py']
+
   #: R2 — BOOTSTRAP ORDER. A MODULE-LEVEL `sys.path` mutation is THE bootstrap. No first-party import (a root, or a
   #: bare name that resolves to a SIBLING of the importing file — i.e. reachable only because the launcher's own
   #: directory is sys.path[0]) may precede it, because such an import works from one directory and dies from every

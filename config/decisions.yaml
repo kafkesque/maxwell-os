@@ -42274,3 +42274,54 @@ decisions:
   - T-467
   bugs:
   - BUG-1591
+- id: D-3558
+  date: '2026-11-18'
+  state: ACTIVE
+  category: A FILE MOVE IS A QUESTION ABOUT EDGES, AND THE TREE HAD NO INSTRUMENT THAT ASKED IT IN THE INVERSE DIRECTION - EVERY RAIL GOES DECLARATION-TO-READER, SO FOUR UNDECLARED IMPORTERS OF A FILE WERE
+    INVISIBLE WITH EVERY RAIL GREEN; AND THE LESSON FILED AFTERWARDS PRESCRIBED A GREP THAT CANNOT SEE ONE OF THE THREE IMPORT SHAPES
+  title: Give the import graph an INVERSE query (--why-not) instead of building a fifth home for it, and pair it with a TEXTUAL recipe for the edges no import analysis can see. Fixes BUG-1592 (the BUG-1590
+    remedy was incomplete) and makes the pre-move question mechanical rather than habitual.
+  decision: 'THE DEFECT, MEASURED. BUG-1590: a `git mv` retirement was prepared on the evidence "nothing calls this function", and FOUR modules imported that file at MODULE level - `maxwell_mcp_server.py:64`
+    (the agent door), `pipeline/stage6_okf_export.py:42` (the export stage), `pipeline/retrieve.py:36` (the fail-closed `serving.neutral_prior` read, i.e. the whole retrieval path) and `pipeline/stage6b_anytype_push.py:177`
+    (inside a `try`, the silent one). Every rail was green. The structural reason is not carelessness: EVERY rail in this tree starts from a DECLARED subject and walks outward (`check_declaration_consumers`
+    joins a declaration to its reader, `check_derivation_homes` asks who DEFINES a symbol, `check_revoked_references` asks who MENTIONS a revoked token, `integrity_check` asks whether a named file EXISTS).
+    Not one of them answers "whose edges point AT this file", and the four importers were declared nowhere, so a join could not have found them either. THE REMEDY THAT WAS FILED WAS ITSELF INCOMPLETE (BUG-1592).
+    BUG-1590''s closing lesson prescribes `grep -rn ''from pipeline.feedback import''`. MEASURED: that matches one of the three import shapes and MISSES `from pipeline import feedback`, which Python resolves
+    to the same module and which this tree uses in eight live places. A remedy recorded as a COMMAND rather than as a QUESTION inherits the command''s blind spots, and the next reader cannot tell - the
+    BUG-726 class one register over, an artifact testifying about itself. THE REPAIR IS A QUESTION, AND IT GOES WHERE THE GRAPH ALREADY LIVES. `scripts/check_import_contract.py` already parses every module
+    into an import graph for R1/R2, already distinguishes module-level from lazy (`_imports(tree, deep)`), already owns the strict decoder and the fail-closed config read. `--why-not <subject>` adds the
+    INVERSE question there. It does NOT become a new script, and the reason is declarative rather than aesthetic: `config/rail_mutations.yaml` records that `include_files` is already the FOURTH home of
+    this tree''s import closure, and a standalone `scripts/probe_blast_radius.py` would be the fifth AND could not be declared a rail at all, because `check_rail_registry.py` sees `RAIL_GLOBS = (check_*.py,
+    verify_*.py)` and nothing else - a rail nothing can declare as a rail is the class (i) defect `config/rail_registry.yaml` exists to name. THREE IMPORT SHAPES ARE EDGES, AND THE SCOPE IS DECLARED. `import
+    M`, `from M import ...`, and `from P import leaf` where `P.leaf == M`; nothing else. The package-prefix reading was CUT, and that is the most important single decision in this act: the first cut reported
+    27 module-level rows for `pipeline.feedback` and 14 of them were `from pipeline import <other leaf>`, which imports the PACKAGE and not the subject. An instrument that lies in the LOUD direction lies
+    (D-3273) - it would have made this rail''s answer unusable as evidence and would have taught the next reader to skim it. A prefix is not a dependency, and a control now pins that. The scan scope is
+    `config/import_contract.yaml#rules.invert.scan_globs` - a GLOB, never a directory walk (C12) - and it is deliberately NOT `layer.first_party_roots`: adding to those would change what R1/R2 judge, i.e.
+    a repair moving a debt it was not asked about. It DOES include the two modules at the repo ROOT, and that is a measured correction: `maxwell_mcp_server.py` is in neither `first_party_roots` nor `SCAN_ROOTS`,
+    so before this key the instrument could not have seen the importer that mattered most. THE SCOPE IT REFUSES TO CLAIM, PRINTED ON EVERY RUN. An import edge is not the only edge. Three more exist and
+    no import analysis can see them: a config key that NAMES the path (`config/rail_mutations.yaml#include_files`, `#homes`, `session_plan#may_touch`), a rail or recipe that INVOKES it, and a spec or test
+    that MENTIONS it. Those are the `just why <path>` recipe''s job, they are LABELLED TEXTUAL because a mention may be a docstring (`check_revoked_references.py:116` is this tree''s own precedent for excluding
+    them), and the recipe''s closing line states the distinction so a reader cannot mistake one for the other: a dependency edge is a FACT, a mention is a CLAIM about one. THE ASYMMETRY THAT IS THE WHOLE
+    GUARD. `--why-not` exits 0 when the subject resolves and 2 when it does NOT. "No importers" and "no such module" must never print the same thing, because that empty answer IS the inference that produced
+    BUG-1590. A tool that answers "NONE" for a subject that does not exist wears the remedy''s clothes. ACCEPTANCE WAS MEASURED, NOT ASSERTED. Against this act''s own subject, `--why-not pipeline/feedback.py`
+    returns exactly the set a human found by hand after nearly landing the cut: FOUR module-level importers (the door, `retrieve.py:36`, `retrieve.py:39`, the export stage) and the LAZY silent one at `stage6b_anytype_push.py:177`.
+    A symbol subject works too (`--why-not pipeline.feedback.mark_fb_retrieved` returns the single importer). Six new known answers, including the over-report arm; the rail''s own debt is untouched (R1/
+    R2 still 4 declared bootstrap offenders, shrink-only, no new offender and no stale exemption). WHAT THIS ACT DOES NOT DO. It does not add `--why-not` to the ladder, and that is on purpose: a fast-tier
+    line costs a budget on every run to answer a question asked before a move, which is a few times a month. It also does not close the two root modules'' absence from R1/R2 - that is a DIFFERENT question
+    (would adding them move the declared debt?) and folding it in would make this act answer for two rails'' worth of diff.'
+  files:
+  - scripts/check_import_contract.py
+  - config/import_contract.yaml
+  - justfile
+  - governance/buglog.md
+  related:
+  - T-360
+  - BUG-1590
+  - BUG-1592
+  - D-3273
+  - D-2642
+  bugs:
+  - BUG-1590
+  - BUG-1592
+  does_not_supersede:
+  - D-3555

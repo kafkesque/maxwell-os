@@ -13,9 +13,9 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1653 decisions (census stamp 786880663fc47663, 2026-11-18) · 1433 bugs (369 open / 1062 closed / 2 held; highest OPEN = BUG-1587) · 122 open tasks (MUST 38 / SHOULD 80 / WORTH 4; OWNER-moved 1, pipeline-moved 121; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1654 decisions (census stamp be7dcdb7430409fa, 2026-11-18) · 1434 bugs (369 open / 1063 closed / 2 held; highest OPEN = BUG-1587) · 122 open tasks (MUST 38 / SHOULD 80 / WORTH 4; OWNER-moved 1, pipeline-moved 121; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1653 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 914 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1653, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1654 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 915 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1654, D-2987/BUG-765)
 >
 > Open BUGS by severity (population = the census's 369 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 103 · 🟨 MED 199 · 🟩 LOW 52 · UNLABELLED 0 (BUG-757) of 369 open.
 >
@@ -16334,3 +16334,22 @@ has no surface in this tree at all, and the register's pointer at T-383 named th
 That is now T-467, honestly owed, and its entry into the owed population is the first licensed ceiling rise under
 D3556's mechanism - D-3557 pays for a real, newly-measured MUST debt, instead of holding a number still by
 suppressing the finding.
+D3558 (2026-11-18) — the question behind a move.
+
+A file move is one question — whose edges point at this — and this tree could not ask it. Every rail starts from a
+DECLARED subject and walks outward: a declaration to its reader, a symbol to who defines it, a revoked token to who
+mentions it, a named file to whether it exists. BUG-1590 happened inside that gap: four modules imported the module
+being retired, one of them the agent door, one inside a `try`, and every rail was green because the importers were
+declared nowhere and no join could discover an edge nobody declared.
+
+The remedy filed afterwards was a grep, and it was itself incomplete (BUG-1592): `from pipeline.feedback import`
+misses `from pipeline import feedback`, the same module by a second shape, used in eight live places here. A remedy
+recorded as a COMMAND inherits the command's blind spots and the next reader cannot tell. So the repair is recorded
+as a QUESTION instead, and it goes where the graph already lives rather than into a fifth script: the rail that
+already parses every module into an import graph gains `--why-not`.
+
+The decision that matters most is what it REFUSES to report. A package prefix is not a dependency; the first cut
+printed twenty-seven rows where fourteen were `from pipeline import <someone else>`, and an instrument that lies in
+the loud direction is unusable as evidence (D-3273). Three shapes are edges, a fourth question — configs, rails and
+specs that merely MENTION the path — is answered by a separate recipe labelled TEXTUAL, and an unresolvable subject
+exits differently from one with no importers, because that empty answer is the inference that produced the bug.

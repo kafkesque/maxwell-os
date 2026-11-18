@@ -384,6 +384,42 @@ health-boot:
     @python3 scripts/run_ladder.py --receipt-check || [ $? -eq 1 ]
     @python3 scripts/session_birth_preflight.py --record || [ $? -eq 2 ]   # BUG-1262/D-3320: THE BIRTH READING IS A BOOT STEP, NOT A RECIPE NOBODY REMEMBERS. Boot step 4 is `just health-boot`, and until this line the declaration D-3317 built was read only when a human typed `just birth-preflight` — a gate nothing runs is a comment (BUG-492), which is the same INVOCATION gap BUG-1157/BUG-1160 closed for the receipt and the engine guard. 1 = BREACH is FATAL here on purpose: a declared class the birth does not permit is the one thing a sitting must resolve before it conducts. 2 = CANNOT DECIDE is tolerated and loud (a resumed session inherits a stale declaration; re-declaring is the sitting's next act, per handoff §4.4). The row is idempotent per (session, class, source, declaration, verdict), so a re-run appends nothing and the governance tree stays clean.
 
+# ── The blast radius of a move, delete or rename (D-3558) ──
+# WHY THIS RECIPE EXISTS. BUG-1590: a `git mv` retirement was prepared on the evidence "nothing calls this function",
+# and FOUR modules imported the file at MODULE level - the agent door, the S6 export stage, retrieval's fail-closed
+# prior read and one silent `try`. Every rail was green. The lesson was filed as "run `grep -rn 'from X import'`
+# first", and MEASURED 2026-11-18 that lesson was itself INCOMPLETE: the `from pkg import leaf` form this tree uses
+# in 8 live places is invisible to that grep. So the question gets an instrument rather than a habit.
+#
+# TWO HALVES, because there are two kinds of edge and one instrument cannot honestly answer both:
+#   IMPORTS   - `check_import_contract.py --why-not` inverts the import graph the rail ALREADY owns. AST, so a
+#               docstring cannot lie to it, and it separates MODULE-LEVEL (fails at import) from LAZY (degrades
+#               silently). It answers E1/E2/E6 only, and prints its own non-scope on every run.
+#   TEXTUAL   - the greps below answer E3/E4/E5: a config key that NAMES the path, a rail or recipe that INVOKES it,
+#               a spec or test that MENTIONS it. A mention may be a docstring, so these are LABELLED TEXTUAL and
+#               are never a verdict - an import edge is a dependency, a mention is a claim about one.
+#
+# NOTHING HERE IS A GATE. It returns a READING, and the reading it must never give is "nothing" for a subject that
+# does not exist - which is why the import half REFUSES an unresolvable subject with rc 2 instead of printing zero.
+why P:
+    #!/bin/sh
+    set -u
+    subject="{{P}}"   # just interpolates a parameter into a shebang recipe; it does not pass it positionally
+    echo "══ IMPORTS (AST: a dependency edge, not a mention) ══"
+    python3 scripts/check_import_contract.py --why-not "$subject" || exit $?
+    echo
+    echo "══ TEXTUAL (a mention may be a DOCSTRING - never a verdict) ══"
+    leaf=$(basename "$subject" .py)
+    echo "-- path literal in config / governance / specs / justfile --"
+    grep -rn -- "$subject" config governance specs justfile 2>/dev/null | grep -v "^config/decisions.yaml" | head -40
+    echo "-- the module named in Python (docstrings INCLUDED, by design: this half is the blunt one) --"
+    # `.` alone covers pipeline/scripts/tools/tests AND the two repo-ROOT modules; naming both would print every
+    # hit twice, and a duplicated row is how a reader learns to skim an instrument.
+    grep -rn --include=*.py -E "(^|[^A-Za-z0-9_.])${leaf}([^A-Za-z0-9_]|$)" . 2>/dev/null \
+        | grep -v "^./temp/" | grep -v "^./archive/" | head -40
+    echo
+    echo "A dependency edge is a fact. A mention is a CLAIM about one - check which you are looking at."
+
 # ── One-panel inference stack monitor (D2456): versions + drift + single-source ──
 stacks:
     @python3 scripts/monitor_stacks.py

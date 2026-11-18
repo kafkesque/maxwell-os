@@ -93,7 +93,7 @@ ceiling:
   #: instrument degrade without a red. Zero slack is the doctrine, not an aspiration.
   #: MEASURED with the shrink, over 122 live rows: 69 owed rows, and NOT ONE of them names an existing file as its
   #: first target - the declaration population is honest in both directions, so this number can only fall by building.
-  outstanding_max: 69
+  outstanding_max: 70
   #: THE SAME SUM ON THE LOAD-BEARING SUBSET: 22 undecidable + 1 owed = 23. It needs its own because the pair above
   #: would still permit a MUST declaration to pay the load-bearing axis to zero: declaring all 22 MUST rows leaves the
   #: TOTAL outstanding at 70, but takes `must_undecidable_max` 22 -> 0. Two axes, two sums, and neither can be moved by
@@ -103,7 +103,7 @@ ceiling:
   #: item is a ceiling nobody re-reads: T-398 check_loss_origin.py, T-418 check_absent_id_routes.py, T-417
   #: lane_a_wave_report.py, T-394 check_call_deadline.py are the four highest-value, and T-406/T-412/T-381 are the
   #: three that report on runs rather than gate them.
-  must_outstanding_max: 22
+  must_outstanding_max: 23
 
 #: THE LICENCE MAP (T-445, BUG-1582, 2026-11-18). EMPTY IS THE CORRECT STATE AND AN EMPTY MAP DENIES EVERY RAISE.
 #: A raise costs a DECISION, and the decision must be minted in the SAME COMMIT that raises the ceiling: the rail
@@ -114,7 +114,20 @@ ceiling:
 #: and it cannot be deleted. To raise a ceiling: mint the decision FIRST, then write the id here and the new number
 #: in the same commit. A licence left behind after its raise is inert (it names an id that is no longer NEW), so it
 #: can never license a later edit for free.
-ceiling_raise_licence: {}
+#: LIVE LICENCE (D-3557, 2026-11-18) - the FIRST use of this mechanism, and it exists because the alternative was
+#: to suppress the finding. Closing BUG-1591 attached the DEPLOYMENT limb and measured, in the same act, that the
+#: OUTCOME limb has no surface anywhere in the tree: `sqlite_master` holds only fbs, its FTS mirrors, the sqlite-vec
+#: tables and taxonomy_counts, and the one column that could have carried a verdict is permanently NULL because its
+#: producer never ran (D-3555). So T-467 was registered as a MUST row whose instrument
+#: (`scripts/check_outcome_limb.py`) does not exist - `instrument_missing`, the ONE reason no declaration can pay.
+#: Both ceilings therefore rise by exactly 1 (69 -> 70, 22 -> 23) and the ZERO-SLACK rule (D-3551) holds at the new
+#: numbers: each ceiling EQUALS its measurement, never stands above it. The licence names D-3557 because D-3557 is
+#: added by THIS commit; once it is no longer new the entry is INERT, so it can never license a later edit for free.
+#: A DECLARATION WOULD NOT HAVE PAID: the row could have been written with a `word_owed` reason to hold the number
+#: still, and that is exactly the muting this mechanism exists to refuse.
+ceiling_raise_licence:
+  outstanding_max: D-3557
+  must_outstanding_max: D-3557
 
 rail:
   #: Where the last observed count is kept, so "may only fall" is a comparison rather than a promise.

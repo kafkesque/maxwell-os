@@ -70,6 +70,7 @@ SKIP_DIRS = frozenset(
 # ruff: noqa: I001
 sys.path.insert(0, str(ROOT / "scripts"))
 from check_gate_oracle import ceiling_fault  # noqa: E402 - the ONE implementation of the shrink-only rule
+from lib.decidability import licensed_axes_worktree  # noqa: E402 - D-3557: the WORKING-TREE twin of the licence
 from lib.write_guard import temp_beside  # noqa: E402 - BUG-1240: the ONE place a temp name is chosen (C6)
 from lib import git_subject  # noqa: E402 - BUG-1575/D-3520: "is this path IN the index" has ONE home
 from lib.decidability import (  # noqa: E402 - the ONE home of the vocabulary
@@ -93,6 +94,11 @@ AXIS_KEYPATHS: dict[str, str] = {
     "outstanding_max": "ceiling.outstanding_max",
     "must_outstanding_max": "ceiling.must_outstanding_max",
 }
+#: D-3557: the config this rail reads and the licence map inside it, named so the WORKING-TREE arm and the STAGED arm
+#: cannot drift to two different files. Both are strings, so the numeric-literal audit (pipeline/config_audit.py)
+#: has nothing to say about them.
+CFG_REL: str = "config/decidability.yaml"
+LICENCE_PATH: str = "ceiling_raise_licence"
 
 
 def rel_files(root: Path = ROOT) -> set[str]:
@@ -568,6 +574,25 @@ def selftest() -> int:
             "LICENCE: an UNCHANGED ceiling raises nothing",
             raised_axes(head_map, dict(head_map)) == [],
         ),
+        #: D-3557: THE READING ARM. The five above decide whether a raise is PAID; these three decide what a PAID
+        #: raise does to the READER, and they exist because the first live use of the licence proved the reader
+        #: refused it: D-3556 wired the licence into the COMMIT BOUNDARY only, so the runtime arm compared the new
+        #: ceiling against an anti-mute anchor that advances only on a compliant run - and a paid raise is
+        #: non-compliant BY CONSTRUCTION, so the anchor froze one below it and the rail stayed red for ever on a move
+        #: the tree had just authorised. The dangerous arm is the SECOND one: a licence must buy the RAISE and never
+        #: the BREACH, or it would waive both rules at once.
+        (
+            "LICENCE: a RAISE whose observation MEETS the new ceiling is QUIET once licensed",
+            ceiling_verdicts(Axis("", 70, 70, 69, licensed=True)) == "",
+        ),
+        (
+            "LICENCE: the SAME raise with the observation ABOVE the ceiling is still a BREACH",
+            ceiling_verdicts(Axis("", 70, 71, 69, licensed=True)) != "",
+        ),
+        (
+            "LICENCE: the SAME raise is REFUSED when the axis is NOT licensed (the guard is directional)",
+            ceiling_verdicts(Axis("", 70, 70, 69, licensed=False)) != "",
+        ),
     )
     licence_ok = 0
     for name, good in licence_cases:
@@ -947,6 +972,10 @@ class Axis(NamedTuple):
     ceiling: int
     observed: int
     previous: int | None
+    #: D-3557: TRUE when this axis's RAISE is paid for by a decision the tree ADDS. A paid raise is not a raise -
+    #: but it is still a ceiling, so the BREACH arm must keep firing. The default is FALSE so every existing
+    #: construction and every control keeps the old, stricter reading until a licence says otherwise.
+    licensed: bool = False
 
 
 def declared_ceiling(path: Path = CFG) -> Ceilings:
@@ -1176,6 +1205,14 @@ def ceiling_verdicts(*axes: Axis) -> str:
     faults: list[str] = []
     for axis in axes:
         fault = ceiling_fault(axis.ceiling, axis.observed, axis.previous)
+        if fault and axis.licensed:
+            #: D-3557: A PAID RAISE IS NOT A RAISE, and the residue is asked of the SAME implementation rather than
+            #: re-stated here. The pre-image is set to the NEW ceiling - the reading "HEAD already declared this
+            #: number" - so the raise arm cannot fire (`ceiling > previous` is false by construction) and the BREACH
+            #: arm is untouched. ASKED WITH `previous=None` INSTEAD THIS WOULD HAVE WAIVED BOTH RULES: that function
+            #: returns "" for a None pre-image, i.e. "first observation", which is a quiet whole-rule bypass and not
+            #: a narrower question. One control below pins exactly that (`... ABOVE the ceiling is still a BREACH`).
+            fault = ceiling_fault(axis.ceiling, axis.observed, axis.ceiling)
         if fault:
             faults.append(axis.label + fault if axis.label else fault)
         slack = slack_verdict(axis)
@@ -1293,15 +1330,22 @@ def main(argv: list[str] | None = None) -> int:
             previous = last_observation = must_previous = must_last_observation = None
             outstanding_previous = outstanding_last_observation = None
             must_outstanding_previous = must_outstanding_last_observation = None
+    #: D-3557: the WORKING-TREE licence, read ONCE per run. The commit boundary refuses an unpaid raise outright;
+    #: this arm exists so a LAW paid raise can actually take effect in the tree that `just health` reads. Without it
+    #: the anti-mute anchor froze one count below a licensed rise and the rail stayed red for ever on a move the
+    #: tree had just authorised - the licence worked at the boundary and was refused by the reader.
+    paid_axes = licensed_axes_worktree(CFG_REL, AXIS_KEYPATHS, LICENCE_PATH)
     verdict = ceiling_verdicts(
         Axis("", ceiling, undecidable, previous),
         Axis(MUST_PRIORITY + " rows: ", must_max, undecidable_must, must_previous),
-        Axis("outstanding: ", outstanding_max, outstanding, outstanding_previous),
+        Axis("outstanding: ", outstanding_max, outstanding, outstanding_previous,
+             AXIS_KEYPATHS["outstanding_max"] in paid_axes),
         Axis(
             MUST_PRIORITY + " outstanding: ",
             must_outstanding_max,
             outstanding_must,
             must_outstanding_previous,
+            AXIS_KEYPATHS["must_outstanding_max"] in paid_axes,
         ),
     )
     refusal = refusal_sentence(verdict, counts.get("fault", 0))

@@ -48,6 +48,81 @@ production_call_sites:
   why: >-
     the human CLI. Its DEFAULT query path (-q/--query) called search_hybrid() directly until
     D-2980; --fts/--vector/--hybrid remain explicit leg switches, declared below.
+# ─────────────────────────────────────────────────────────────────────────────────────────────
+# DEPLOYMENT TELEMETRY (D-3557) — the matrix now also says WHAT EACH SURFACE RECORDS.
+#
+# WHY IT LIVES HERE AND NOT IN A SIXTH REGISTER. D-2980's own lesson is that a serving surface
+# which is not DECLARED is a surface that can bypass the adopted path for a year with every rail
+# green. The same fact has a second clause nobody declared: a surface that serves and does not
+# RECORD is a surface whose worth can never be read. "This file serves" and "this file counts what
+# it serves" are one statement about one file, so they are one home (C12/BUG-589).
+#
+# MEASURED 2026-11-18, the defect this block was cut for: FOUR production call sites are declared
+# above and exactly ONE records anything. `pipeline.feedback.mark_fb_retrieved` — the only writer
+# of `fbs.usage_count`/`last_retrieved_at` — has ONE caller, `pipeline/retrieve.py::main`, the human
+# CLI. The MCP door cannot be the second: it opens the store `mode=ro` on purpose (the correct
+# property for a serving door), and a serving door that mutated the knowledge store to count itself
+# would be trading a measurement for the integrity of the thing measured. Hence a LEDGER.
+#
+# THE THREE DISPOSITIONS, and `none` is only legal with a reason:
+#   journal      — appends to `ledger` through pipeline/serving_events.record_served
+#   cli_counter  — writes fbs.usage_count/last_retrieved_at directly (the pre-existing T4 path)
+#   none         — records nothing, and MUST say why; the rail reads the why for length, not intent
+telemetry:
+  schema_version: '1'
+  ledger: governance/evidence/serving_deployments.jsonl
+  writer: pipeline/serving_events.record_served
+  #: The rail that holds this block to the code both ways: a declared `journal` surface must call the
+  #: writer, and a writer call in an undeclared function is a silent bypass (INV-8).
+  reader: tests/test_retrieval_serving_spec.py
+  #: Every surface in `production_call_sites` MUST appear here — that join is what makes the
+  #: inventory complete, and it is why `get_fb_detail` can be declared here without becoming a
+  #: dispatcher call site above (it retrieves ONE named row, so it has no leg to dispatch).
+  surfaces:
+  - file: maxwell_mcp_server.py
+    function: _tool_query_knowledge
+    surface: mcp.query_knowledge
+    records: journal
+    why: >-
+      the agent-facing door (C25). It served an unmeasured number of retrievals until D-3557: the payload it returns
+      is `output` (post `results[:limit]`, the RESULT SET), so that is what is recorded — recording the pre-limit
+      rerank pool would overstate what the caller was given, which is the BUG-1353/D-3273 defect one field over.
+  - file: maxwell_mcp_server.py
+    function: _tool_get_fb_detail
+    surface: mcp.get_fb_detail
+    records: journal
+    why: >-
+      a named single-FB read is a DEPLOYMENT of that FB — the strongest kind: the caller already knew its id. It is
+      NOT a production call site above because it dispatches nothing (no leg, no query); it is a telemetry surface
+      for the same reason it is a retrieval: one row was handed to one caller.
+  - file: pipeline/retrieve.py
+    function: graph_aware_search
+    surface: retrieve.graph_aware
+    records: none
+    why: >-
+      an INNER leg of the served path: `_tool_query_knowledge` and `agentic_search` both call it, so the events it
+      would record are already recorded once by its caller. Recording here as well would double-count every
+      graph-aware query and make the door's numbers unreadable. Declared rather than left silent, so the absence is
+      a decision a reader can find.
+  - file: pipeline/retrieve.py
+    function: agentic_search
+    surface: retrieve.agentic
+    records: none
+    why: >-
+      same reason: it is reached only from a caller that records. Its ITERATIONS are already published in the
+      `agentic_meta` payload, which is where a per-iteration fact belongs — the ledger counts deployments of FBs,
+      not rounds of a loop.
+  - file: pipeline/retrieve.py
+    function: main
+    surface: cli.retrieve
+    records: cli_counter
+    why: >-
+      the human CLI, and the ONLY writer of `fbs.usage_count`/`last_retrieved_at` (T4/D2188, read-back at
+      D-3273/BUG-1348). Kept as a live counter because it is already proven by read-back and it is declared as such
+      in config/store_columns.yaml; the ledger is the FULL record and the columns are this surface's own projection.
+      Moving that write into a drain was CONSIDERED and REJECTED for this act: it would change the meaning of a
+      declared column from live to batch-lagged in the same change that first attached the instrument, so a reading
+      that moved could not be attributed to either (one act, one claim).
 leg_callers:
 - file: pipeline/retrieve.py
   function: search

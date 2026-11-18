@@ -42203,3 +42203,74 @@ decisions:
   - BUG-1508
   does_not_supersede:
   - D-3541
+- id: D-3557
+  date: '2026-11-18'
+  state: ACTIVE
+  category: THE INSTRUMENT WAS ATTACHED TO THE ONE SURFACE NOBODY USES - A SERVING SURFACE THAT DOES NOT RECORD ITS OWN DEPLOYMENTS MAKES EVERY CLAIM ABOUT CONTENT-TYPE WORTH UNFALSIFIABLE; DEPLOYMENT TELEMETRY
+    BECOMES AN APPEND-ONLY LEDGER APPENDED BY EVERY SURFACE
+  title: 'Attach the DEPLOYMENT limb: every production serving surface declares what it records, the MCP door appends to a tracked ledger rather than mutating the store it serves (mode=ro), and the store
+    column is re-declared as ONE surface''s projection. Closes BUG-1591 and names the OUTCOME limb as T-467, correcting the register''s pointer at T-383.'
+  decision: 'THE QUESTION THAT FOUND THE DEFECT. The owner asked how many times each content type was DEPLOYED and how many times it WORKED, to prove its practical worth. Measured rather than argued, the
+    answer was neither number. MEASURED 2026-11-18 against the live store (read-only): `config/serving_call_sites.yaml` declares FOUR production serving call sites; exactly ONE records anything. `pipeline.feedback.mark_fb_retrieved`
+    - the only writer of the store''s two runtime columns - has ONE caller, `pipeline/retrieve.py::main`, the human CLI. The MCP door cannot be a second caller even in principle: `maxwell_mcp_server.py::_get_readonly_conn`
+    opens the store `mode=ro`, which is the CORRECT property for a serving door and is precisely why deployment telemetry may not live in the store it measures. The reading on offer was therefore 90 retrievals
+    total - 88 before 2026-10-12, 2 in the month since - distributed principle 82 of 6,592 rows / process_template 4 of 777 / growth_edge 4 of 25 / tool_instruction 0 of 98 / process_instance 0 of 157.
+    Read alone that says the store has served almost nothing and stopped in October. It does not say that. It says ONE surface reported. "The content was never needed" and "the instrument was never attached"
+    are the same reading of the same 90 rows, and from the store alone they are indistinguishable. THE CLASS, not the instance. D-2980 established that an UNDECLARED serving surface can bypass the adopted
+    retrieval path for a year with every rail green, and built `config/serving_call_sites.yaml` to hold the routing fact. The same file had a second clause nobody wrote: a surface that serves and does not
+    RECORD is a surface whose worth can never be read - invisible for the identical reason, because "this file serves" had a home and "this file counts what it serves" had none. It is T-445/BUG-1582''s
+    shape in another dimension: the measurement lived where the measurement was not being written. THE REPAIR IS A LEDGER, NOT A COUNTER, and the reason is the one `config/acquisition.yaml#research_ref.door_calls`
+    already states for the metered-call register: a counter is read-modify-written on every query, so a crash between the read and the write silently loses an event and a re-declared window inherits a stale
+    label instead of re-reading history. An append is crash-safe by shape (C6), auditable with `cat`, and re-bucketable from each row''s own `at`. `pipeline/serving_events.py#record_served` appends ONE
+    record per serving event - surface, moment, a 16-hex digest of the NORMALISED question, and the ordered `fb_id`s actually returned - through the repo''s verified appender `pipeline.io_guard.PrincipleJournal`
+    (O_APPEND, looped write that raises on a short append, fsync, and no rewrite, so it cannot destroy a foreign row). It NEVER RAISES into a read path (C23) and never fails silently (C16): a failure returns
+    0 and names itself on STDERR, because stdout is the MCP server''s JSON-RPC channel and a diagnostic written there corrupts the stream. The ledger is `governance/evidence/serving_deployments.jsonl` -
+    TRACKED, not under `temp/` or `logs/`, because the reading it produces is the evidence a decision about a content type may cite, and an anti-mute anchor in a deletable file is the defect this session
+    already paid for once. FOUR DESIGN CHOICES, each because the obvious alternative is a defect this repo has already filed: (1) `fb_id`s, never the KIND. The ledger records what was SERVED and the projection
+    joins the row''s declared kind when the reading is taken, so a re-classified row re-reads correctly instead of inheriting the label it carried on the day it was served - and the serving path is not
+    made to run a second query per answer. (2) `output`, never `results`. `results` is the pre-`limit` rerank pool (RERANK_POOL_WIDTH wide), so a ledger fed from it would count rows the caller never saw
+    and overstate every surface''s reach. That is the BUG-1353/D-3273 defect one field over: a measure reporting what was AVAILABLE as what was SERVED. (3) A MISS RECORDS NOTHING. `get_fb_detail` on an
+    unknown id returns before the writer. An abstention is not a deployment, and a ledger that counted it would make a surface look productive in proportion to how often it was asked for things it did not
+    have. (4) THE STORE COLUMN STAYS, AS ONE SURFACE''S PROJECTION. `usage_count`/`last_retrieved_at` keep their writer and their read-back contract (D-2957, D-3273/BUG-1348); both are re-declared in `config/store_columns.yaml`
+    to say that the CLI is the only surface that writes them and that the LEDGER is the deployment count. Moving that write into a drain was CONSIDERED AND REJECTED for this act: it would change a declared
+    column from live to batch-lagged in the same change that first attached the instrument, so a reading that moved could not be attributed to either. One act, one claim. THE RAIL IS THE OTHER HALF, and
+    its green is a MEASUREMENT. `tests/test_retrieval_serving_spec.py` INV-8 holds `config/serving_call_sites.yaml#telemetry.surfaces` to the code in BOTH directions: every `production_call_sites` entry
+    must appear in the inventory (a surface cannot serve unmeasured); a declared `journal` surface must contain a LIVE call to the writer; a writer call in an undeclared function is a fault (a silent bypass);
+    `records: none` is legal only with a reason; and `cli_counter` must actually be called. Six known-answer controls show the rule FAILING, and the live run is non-empty on both sides (journal calls: `_tool_query_knowledge`,
+    `_tool_get_fb_detail`; counter calls: `retrieve.py::main`), so an empty set cannot pass as agreement. A second pin, `test_the_telemetry_ledger_is_not_the_store`, keeps `sqlite3` and the two runtime
+    column names out of the module by AST - so the ledger can never quietly become a weaker second copy of a counter. The module also names neither column even in PROSE, deliberately: `check_store_columns.py::mention_census`
+    counts the .py FILES that NAME a column as the files that DEPEND on it, and this module depends on none - a file counted for explaining a column is a ruler measuring prose (the BUG-726 shape). The dependency
+    is declared where it belongs, in store_columns itself. WHAT THIS DOES NOT DO, and it is the larger half. A ledger row says an FB was SERVED, never that it WORKED. The OUTCOME limb has no surface anywhere
+    in this tree: `sqlite_master` holds only `fbs`, its FTS mirrors, the sqlite-vec tables and `taxonomy_counts` - no deploy/usage/outcome/event table - and the one column that could have carried a verdict,
+    `feedback_score`, is permanently NULL because its producer never ran and the loop was retired at D-3555. So "how many times did it work" has ZERO DATA today, and any sentence turning a retrieval count
+    into a usefulness claim is a fabricated measure. That limb is now T-467. Note the CORRECTION: `config/decisions.yaml` recorded the missing limb as "T-383", and T-383 in the register is the S2 GOLD SET
+    - the pointer named the wrong task, which is why the limb stayed invisible. THE DEBT THIS ACT ADMITS, and the ceiling rise it must therefore licence. T-467 is a MUST row whose instrument (`scripts/check_outcome_limb.py`)
+    does not exist, so it enters the owed population: `outstanding` 69 -> 70 and `must_outstanding` 22 -> 23. The zero-slack rule (D-3551) forbids a ceiling standing above its measurement, and the shrink-only
+    rule forbids a rise without a licence - so this act uses, for the first time, the mechanism D-3556 built: `config/decidability.yaml#ceiling_raise_licence` names D-3557 against BOTH axes, and D-3557
+    is added by THIS commit, so the licence is live exactly once and is inert the moment it is no longer new. A rise that admitted a real, newly-measured MUST debt and cost one decision is the shape the
+    mechanism was built for; the alternative was to suppress the finding to keep a number still, which is the muting the mechanism exists to refuse.'
+  files:
+  - pipeline/serving_events.py
+  - maxwell_mcp_server.py
+  - config/serving_call_sites.yaml
+  - config/store_columns.yaml
+  - config/declaration_consumers.yaml
+  - config/decidability.yaml
+  - config/task_register.yaml
+  - tests/test_retrieval_serving_spec.py
+  - specs/retrieval_serving.spec.md
+  - governance/buglog.md
+  - governance/evidence/serving_deployments.jsonl
+  - governance/evidence/serving_ledger_wiring_probe_20261118.json
+  - governance/session_plan_20260924.yaml
+  related:
+  - D-2980
+  - D-2957
+  - D-3273
+  - D-3555
+  - D-3556
+  - D-3551
+  tasks:
+  - T-467
+  bugs:
+  - BUG-1591

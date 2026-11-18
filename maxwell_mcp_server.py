@@ -219,6 +219,25 @@ async def _tool_query_knowledge(args: dict) -> list[TextContent]:
         if agentic_meta:
             response["agentic_meta"] = agentic_meta
 
+        # D-3557: THE DEPLOYMENT IS RECORDED, and it is `output` that is recorded. The import is
+        # DEFERRED to this line: this module imports AFTER `sys.path.insert` (so every top-level import
+        # here is an E402), and the house rule is that the SEAM moves rather than the rule (C12).
+        # `results` is the pre-`limit` rerank pool (RERANK_POOL_WIDTH wide), so a ledger fed from it
+        # would count rows
+        # the caller never saw and overstate every surface's reach - the BUG-1353/D-3273 defect one
+        # field over, where a measure reports what was AVAILABLE as what was SERVED. `mode` names the
+        # branch, because "graph_aware" and "agentic" retrieve differently and a count that cannot be
+        # split by mode is a count of three different instruments added together.
+        from pipeline.serving_events import record_served
+
+        record_served(
+            "mcp.query_knowledge",
+            [entry["fb_id"] for entry in output],
+            query=query,
+            mode="agentic" if agentic else ("graph_aware" if graph_aware else "dispatcher"),
+            returned=len(output),
+        )
+
         return [TextContent(type="text", text=json.dumps(response, indent=2, default=str))]
     finally:
         conn.close()
@@ -278,6 +297,13 @@ async def _tool_get_fb_detail(args: dict) -> list[TextContent]:
                     except json.JSONDecodeError:
                         pass
                 output[field] = val
+
+        # D-3557: a NAMED read is a deployment, and the strongest kind — the caller already held the
+        # id. Recorded only on the SUCCESS path: the `not row` return above is an abstention, and a
+        # miss is not a deployment. No `query` and no `mode`: this surface was not asked a question.
+        from pipeline.serving_events import record_served
+
+        record_served("mcp.get_fb_detail", [str(fb.get("fb_id") or fb_id)], returned=1)
 
         return [TextContent(type="text", text=json.dumps(output, indent=2, default=str))]
     finally:

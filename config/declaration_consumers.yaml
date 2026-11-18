@@ -79,13 +79,18 @@ declarations:
     staged receipt with a withheld reader is refused at the commit boundary (the BUG-562 shape) - and a receipt
     nobody reads is exactly the state in which a ceiling becomes a rubber stamp.
 - declaration: config/serving_call_sites.yaml
-  consumers: [tests/test_retrieval_serving_spec.py]
-  decisions: [D-2980]
+  consumers: [tests/test_retrieval_serving_spec.py, pipeline/serving_events.py]
+  decisions: [D-2980, D-3557]
   why: >-
     the serving call-site matrix is read by the spec contract (INV-5): the contract asserts the
     ROUTING rule (every production call site calls the dispatcher) and the INVENTORY rule
     (every leg call is declared, every declaration is live). Joining them here means a staged
     matrix with a withheld reader is refused at the commit boundary (the BUG-562 shape).
+    D-3557 added the SECOND reader and a second question of the same file: pipeline/serving_events.py
+    reads `telemetry.ledger` and `telemetry.schema_version` FAIL-CLOSED, and INV-8 holds the
+    `telemetry.surfaces` inventory to the code in both directions. The file is now both a routing
+    declaration and a telemetry declaration - one home, because "this file serves" and "this file
+    counts what it serves" are one statement about one file (C12).
 - declaration: config/delegation_economy.yaml
   consumers: [pipeline/delegation_economy.py]
   decisions: [D-3023, BUG-832]

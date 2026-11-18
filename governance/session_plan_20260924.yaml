@@ -3114,3 +3114,39 @@ widening_log:
       exists to outlive.
   may_touch_untouched: false
   will_not_touch_untouched: true
+- date: '2026-11-18'
+  actor: assistant
+  owner_ack: 'the owner''s standing instruction for this sitting - "how many times where the content type deploy
+    how many times it worked etc to prove its practical worth" plus "continue with the next critical step starting
+    with the highest leverage step ... make sure you start with highest leverage (cost,time, and accuracy
+    efficiency)". This grant widens FORM by ONE ledger path and its own probe receipt: pipeline/**, config/*.yaml,
+    tests/**, specs/** and maxwell_mcp_server.py already cover every code and declaration path this act touches, so
+    nothing outside governance/ becomes reachable by it.'
+  addendum: 'D-3557 EXECUTED - the deployment ledger. MEASURED: four production serving call sites are declared in
+    config/serving_call_sites.yaml and ONE recorded anything; the only writer of the store''s two runtime columns
+    has ONE caller (pipeline/retrieve.py::main, the human CLI) and the MCP door opens the store mode=ro on purpose,
+    so the surface agents actually use could not count itself at all. 90 retrievals in the store total, 88 before
+    2026-10-12 and 2 in the month since - and "the content was never used" is indistinguishable from "the instrument
+    was never attached". The repair is a LEDGER, not a counter: one append per serving event, written by
+    pipeline/serving_events.py through the repo''s verified appender (pipeline.io_guard.PrincipleJournal), never
+    raising into a read path (C23) and never silent (C16). The store column STAYS as the CLI surface''s own
+    projection and its declaration now says so; moving that write into a drain was considered and rejected for one
+    act, because a reading that moved could then not be attributed to either change. The rail is
+    tests/test_retrieval_serving_spec.py INV-8, both directions, six known-answer controls, and its green is a
+    MEASUREMENT: journal calls and counter calls are each non-empty, so an empty set cannot pass as agreement.'
+  additions:
+  - pattern: governance/evidence/serving_deployments.jsonl
+    why: >-
+      the TRACKED, append-only DEPLOYMENT ledger - one row per serving event, carrying the surface, the moment, a
+      digest of the question and the fb_ids actually returned. TRACKED rather than left under temp/ or logs/ because
+      the reading it produces ("was this content ever used, and how often") is the evidence a decision about a
+      content type may cite, and an anti-mute anchor in a deletable file is the T-445/BUG-1582 defect this session
+      already paid for once. COMMITTED EMPTY on purpose: every row in it must be a real deployment.
+  - pattern: governance/evidence/serving_ledger_wiring_probe_20261118.json
+    why: >-
+      the receipt for the act that attached the instrument - the door was DRIVEN (a query, a hit and a miss), not
+      inspected, and the receipt holds the probe's own output plus the two negative controls (an unwritable path
+      returns 0 and names the failure; the rail's green is a measurement rather than an empty set). It exists so
+      the ledger may be committed EMPTY without that emptiness being an unverifiable claim.
+  may_touch_untouched: false
+  will_not_touch_untouched: true

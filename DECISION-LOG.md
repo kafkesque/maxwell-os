@@ -13,9 +13,9 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1652 decisions (census stamp b1f53802a6eb288c, 2026-11-18) · 1432 bugs (369 open / 1061 closed / 2 held; highest OPEN = BUG-1587) · 121 open tasks (MUST 37 / SHOULD 80 / WORTH 4; OWNER-moved 1, pipeline-moved 120; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1653 decisions (census stamp 786880663fc47663, 2026-11-18) · 1433 bugs (369 open / 1062 closed / 2 held; highest OPEN = BUG-1587) · 122 open tasks (MUST 38 / SHOULD 80 / WORTH 4; OWNER-moved 1, pipeline-moved 121; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1652 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 913 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1652, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1653 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 914 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1653, D-2987/BUG-765)
 >
 > Open BUGS by severity (population = the census's 369 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 103 · 🟨 MED 199 · 🟩 LOW 52 · UNLABELLED 0 (BUG-757) of 369 open.
 >
@@ -25,7 +25,7 @@
 > |---|---|---|---|
 > | T-417 | 🔴 MUST | RUN LANE-A AS DECLARED WAVES - 237 repo-text bugs, 15 at a time, each wave closed only by a rail run the condu | python3 scripts/lane_a_wave_report.py - (1) A wave is 15 rows or fewer |
 >
-> **PIPELINE LANE (120) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
+> **PIPELINE LANE (121) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
 >
 > | id | pri | state | task | evidence |
 > |---|---|---|---|---|
@@ -42,7 +42,7 @@
 > | T-376 | 🔴 MUST | 🔴 open | STOP THE BLEED AT THE WRITER - the write_guard must not copy a pre-state whose bytes git already holds, becaus | MEASURED 2026-11-11, by the rotation's own receipts: `governance/evidence/reclaim_audit_20 |
 > | T-380 | 🔴 MUST | 🔴 open | Run the corpus pass over the works admission has already deposited, under its own run id, after proving the S1 |  |
 >
-> _the face is a VIEW: 12 of 120 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 121 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 >
 > **STANDING RULES — in effect, never close (1):**
 >
@@ -16315,3 +16315,22 @@ verification happened (6,591/6,591 inside, NULL on the 1,049-row sidecar tier). 
 entailment test is an **evaluation**, not an absence of one: NLI is the wrong instrument for "here is a process".
 What does not exist is the **outcome** limb — did the consumer find it useful — and that is T-383, unchanged by the
 retirement because the loop never produced one.
+D3557 (2026-11-18) — the deployment limb.
+
+The owner asked how many times each content type was deployed and how many times it worked. Measured, the answer
+was neither number: four production serving surfaces are declared and ONE records anything, because the only writer
+of the store's runtime columns has one caller (the human CLI) and the MCP door opens the store `mode=ro` on purpose.
+So 90 retrievals in the store and an unmeasured number behind the door are the same reading, and "the content was
+never needed" is indistinguishable from "the instrument was never attached".
+
+The repair is a ledger appended by every surface (`pipeline/serving_events.py` through `io_guard.PrincipleJournal`,
+tracked at `governance/evidence/serving_deployments.jsonl`), a per-surface declaration in the file that already owns
+"this file serves", and a rail that holds the declaration to the code in both directions with its green proved to be
+a measurement rather than an empty set. The store column stays as one surface's projection and is re-declared as
+such - moving that write into a drain in the same act would make a reading that moved unattributable to either change.
+
+What it does not do is the larger half: a ledger row says an FB was SERVED, never that it WORKED. The outcome limb
+has no surface in this tree at all, and the register's pointer at T-383 named the gold set rather than the limb.
+That is now T-467, honestly owed, and its entry into the owed population is the first licensed ceiling rise under
+D3556's mechanism - D-3557 pays for a real, newly-measured MUST debt, instead of holding a number still by
+suppressing the finding.

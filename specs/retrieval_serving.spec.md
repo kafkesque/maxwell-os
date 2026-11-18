@@ -99,6 +99,31 @@ its test module; history lives in git plus the D-number that changed it.
   headline was therefore a property of the harness's `-k`, not of the served path.
 - **Status:** ✅ SATISFIED (D-2980 retired the two inline literals; D-3386/BUG-1335 made the width a constant).
 
+### INV-8 — Every serving surface DECLARES what it records, and the declaration is LIVE (D-3557)
+- **Correct:** `config/serving_call_sites.yaml#telemetry` is the ONE home of the deployment-telemetry
+  inventory. Each entry names a surface with a closed-vocabulary disposition — `journal` (appends to
+  `telemetry.ledger` through `pipeline/serving_events.record_served`), `cli_counter` (writes the store's
+  two runtime columns directly, the pre-existing T4 path), or `none` (**only** with a reason of at least
+  20 characters). Every entry in `production_call_sites` must appear in the inventory, so a surface
+  cannot serve unmeasured. `pipeline/serving_events.py` records `fb_id`s and never joins the store: it
+  must not open a database at all, and it never names a store column in code — a store-column mention
+  census counts the files that NAME a column as the files that DEPEND on it, and this module
+  deliberately depends on none.
+- **Failure it prevents:** the measured defect this invariant was cut for. FOUR production call sites
+  were declared and exactly ONE recorded anything. `pipeline.feedback.mark_fb_retrieved` — the only
+  writer of the store's deployment columns — has ONE caller, the human CLI. The MCP door, the surface
+  agents actually use, opens the store `mode=ro` on purpose (the correct property for a serving door)
+  and therefore could not count itself at all. MEASURED 2026-11-18: 90 retrievals in the store in
+  total, 88 of them before 2026-10-12 and 2 in the month since, and no way to tell "the content was
+  never used" from "the instrument was never attached" — the unfalsifiable shape already paid for once
+  in T-445/BUG-1582.
+- **What it does NOT claim.** A ledger row says an FB was SERVED, never that it WORKED. The outcome limb
+  has no surface anywhere in this tree; treating a retrieval count as a usefulness count is the
+  BUG-1353/D-3273 defect (a fabricated measure standing where a measured one is absent).
+- **Status:** ✅ SATISFIED — `test_every_serving_surface_declares_what_it_records` (both directions, six
+  known-answer controls), `test_the_telemetry_ledger_is_not_the_store`, plus the end-to-end wiring probe
+  at `governance/evidence/serving_ledger_wiring_probe_20261118.json`.
+
 ## Non-goals (out of scope for this spec)
 - BUG-712 content_type routing collapse — a separate surface.
 - The 4-factor WEIGHTS themselves live in config/pipeline_config.yaml (C12), not here.

@@ -8,9 +8,9 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1652 decisions (census stamp b1f53802a6eb288c, 2026-11-18) · 1432 bugs (369 open / 1061 closed / 2 held; highest OPEN = BUG-1587) · 121 open tasks (MUST 37 / SHOULD 80 / WORTH 4; OWNER-moved 1, pipeline-moved 120; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1653 decisions (census stamp 786880663fc47663, 2026-11-18) · 1433 bugs (369 open / 1062 closed / 2 held; highest OPEN = BUG-1587) · 122 open tasks (MUST 38 / SHOULD 80 / WORTH 4; OWNER-moved 1, pipeline-moved 121; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1652 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 913 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1652, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1653 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 914 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1653, D-2987/BUG-765)
 >
 > Open BUGS by severity (population = the census's 369 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 103 · 🟨 MED 199 · 🟩 LOW 52 · UNLABELLED 0 (BUG-757) of 369 open.
 >
@@ -20,7 +20,7 @@
 > |---|---|---|---|
 > | T-417 | 🔴 MUST | RUN LANE-A AS DECLARED WAVES - 237 repo-text bugs, 15 at a time, each wave closed only by a rail run the condu | python3 scripts/lane_a_wave_report.py - (1) A wave is 15 rows or fewer |
 >
-> **PIPELINE LANE (120) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
+> **PIPELINE LANE (121) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
 >
 > | id | pri | state | task | evidence |
 > |---|---|---|---|---|
@@ -37,7 +37,7 @@
 > | T-376 | 🔴 MUST | 🔴 open | STOP THE BLEED AT THE WRITER - the write_guard must not copy a pre-state whose bytes git already holds, becaus | MEASURED 2026-11-11, by the rotation's own receipts: `governance/evidence/reclaim_audit_20 |
 > | T-380 | 🔴 MUST | 🔴 open | Run the corpus pass over the works admission has already deposited, under its own run id, after proving the S1 |  |
 >
-> _the face is a VIEW: 12 of 120 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 121 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 >
 > **STANDING RULES — in effect, never close (1):**
 >
@@ -50711,3 +50711,64 @@ in `config/feedback.yaml`: the module survives because its serving half is load-
 Guard added: `test_the_retirement_guard_fires_and_the_formula_is_gone` asserts BOTH directions (the retired symbols
 are unimportable AND the guard fires), and `check_feedback_parity`'s control set now includes
 `the_surviving_prior_is_required`, so a future retirement that sweeps away a survivor is RED rather than quiet.
+
+
+## BUG-1591 (HIGH, FIXED 2026-11-18 by D-3557) — THE STORE COULD NOT SAY WHETHER ANY CONTENT TYPE WAS EVER USED, AND THE REASON WAS NOT THAT NOTHING WAS USED: THE INSTRUMENT WAS ATTACHED TO THE ONE SURFACE NOBODY USES
+
+**Found by** answering the owner's question - "how many times was each content type deployed, how many times did it
+work, to prove its practical worth" - and measuring instead of arguing. The measurement produced the defect, not the
+number.
+
+**MEASURED (2026-11-18, live store, read-only).** `config/serving_call_sites.yaml` declares FOUR production serving
+call sites. Exactly ONE records anything:
+
+| surface | declared | records |
+|---|---|---|
+| `maxwell_mcp_server.py::_tool_query_knowledge` | production call site | **nothing** |
+| `maxwell_mcp_server.py::_tool_get_fb_detail` | (not a call site: dispatches nothing) | **nothing** |
+| `pipeline/retrieve.py::graph_aware_search` | production call site | nothing (inner leg) |
+| `pipeline/retrieve.py::agentic_search` | production call site | nothing (inner leg) |
+| `pipeline/retrieve.py::main` | production call site | `mark_fb_retrieved` |
+
+`pipeline.feedback.mark_fb_retrieved` - the only writer of the store's two runtime columns - has exactly ONE caller:
+`pipeline/retrieve.py::main`, the human CLI. The MCP door cannot be a second caller even in principle:
+`maxwell_mcp_server.py::_get_readonly_conn` opens the store `mode=ro`, which is the CORRECT property for a serving
+door and is precisely why deployment telemetry cannot live in the store it measures.
+
+**THE READING.** 90 retrievals in the store, total, across 7,649 rows: `usage_count` 0 on 7,559 / 1 on 67 / 2 on 18 /
+3 on 4 / 4 on 1, window 2026-10-10T15:10:45Z .. 2026-10-13T14:41:11Z - i.e. 88 before 2026-10-12 and **2 in the month
+since**. By content type: principle 82 of 6,592 ever served (108 deployments, max 4); process_template 4 of 777 (7,
+max 2); growth_edge 4 of 25 (4, max 1); tool_instruction 0 of 98; process_instance 0 of 157. Read alone, that table
+says the store has served almost nothing and stopped serving in October. It does not say that. It says one surface
+reported. The MCP door - the surface agents actually use, registered with Claude Desktop and Goose - has served an
+unmeasured number and recorded zero, so **"the content was never needed" and "the instrument was never attached" are
+the same reading of the same 90 rows.**
+
+**THE OUTCOME LIMB DOES NOT EXIST ANYWHERE, and this is the second half of the answer.** The store has no
+`deploy` / `usage` / `retrieval` / `outcome` event table: `sqlite_master` lists only `fbs`, its FTS mirrors, the
+sqlite-vec tables and `taxonomy_counts`. The one column that could have carried "did it work" was `feedback_score`,
+and it is permanently NULL (7,649/7,649) because its producer never ran and the loop was retired at D-3555. So
+"how many times it WORKED" has no data at all today, only "how many times it was RETRIEVED" - and conflating the two
+is the BUG-1353/D-3273 defect, a fabricated measure standing where a measured one is absent.
+
+**WHY IT HAPPENED (the transferable defect).** D-2980 established that a serving surface which is not DECLARED can
+bypass the adopted path for a year with every rail green. The same fact has a clause nobody wrote down: a surface
+that serves and does not RECORD is a surface whose practical worth can never be read - and it is invisible for the
+same reason, because "this file serves" had a home and "this file counts what it serves" had none. It is T-445/
+BUG-1582's shape in a different dimension: the measurement lived where the measurement was not being written.
+
+**FIXED IN THE SAME ACT.** `pipeline/serving_events.py` appends ONE record per serving event to the TRACKED ledger
+`governance/evidence/serving_deployments.jsonl` (surface, moment, query digest, ordered `fb_id`s), through the repo's
+verified appender `pipeline.io_guard.PrincipleJournal` (O_APPEND, looped write, fsync - and no rewrite, so it cannot
+destroy a foreign row). It NEVER RAISES into a read path (C23) and never fails silently (C16): a failure returns 0 and
+names itself on stderr, because stdout is the MCP server's JSON-RPC channel. The MCP door records `output`, the RESULT
+SET - not `results`, the pre-`limit` rerank pool - so the count is what the caller was GIVEN, and a `get_fb_detail`
+MISS records nothing because an abstention is not a deployment. Rail: `tests/test_retrieval_serving_spec.py` INV-8
+holds the `telemetry.surfaces` inventory to the code in BOTH directions (a declared `journal` surface must call the
+writer; a writer call no declaration accounts for is a fault), with six known-answer controls, and the store column is
+re-declared in `config/store_columns.yaml` as ONE SURFACE'S PROJECTION rather than the deployment count.
+
+**WHAT THE FIX DOES NOT DO, stated so it cannot be read as done.** A ledger row says an FB was SERVED, never that it
+WORKED. The outcome limb is still absent and is still owed - it needs a consumer verdict surface, not a retrieval
+count. `config/decisions.yaml` recorded that limb as "T-383"; T-383 is the S2 GOLD SET, so that pointer named the wrong
+task and is corrected in D-3557.

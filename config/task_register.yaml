@@ -8255,3 +8255,34 @@ tasks:
     can audit the judgement rather than trust it.'
   cost: 14 to 60 per-item readings of ~2 minutes each, batched by file (the 60 live in ~28 files, so an R5 draw is owed per CHANGED file, not per finding); the cheapest honest slice is the 14 that buy back
     the original headroom
+- id: T-467
+  priority: MUST
+  mover: pipeline
+  state: open
+  source: 'BUG-1591 (the deployment limb was unmeasured on three of four serving surfaces) and its OWN second half - the outcome limb, which has never had a surface at all. Corrects a mispointer: config/decisions.yaml
+    recorded "the missing limb is OUTCOME (did the consumer find it useful) = T-383", and T-383 in the register is the S2 GOLD SET, so the pointer named the wrong task. The owner''s question ("how many
+    times was the content type deployed, how many times did it WORK, to prove its practical worth") cannot be answered by deployments alone and never could.'
+  title: THE OUTCOME LIMB - A CONSUMER VERDICT SURFACE, SO A CONTENT TYPE'S PRACTICAL WORTH CAN BE READ RATHER THAN ARGUED
+  why: 'The DEPLOYMENT limb now has an append-only record of which FBs were served, by which surface, for which question (BUG-1591''s own act). That is half the question and the smaller half. "It was retrieved
+    108 times" and "it was useful 0 times" are compatible readings of the same ledger, and every decision about which content types to keep generating, which to stop, and which to re-extract needs the second
+    number. MEASURED 2026-11-18: there is no surface for it anywhere - sqlite_master holds only fbs, its FTS mirrors, the sqlite-vec tables and taxonomy_counts, with NO deploy/usage/outcome/event table;
+    the one column that could have carried a verdict (feedback_score) is permanently NULL because its producer never ran and the loop was retired at D-3555. So today the honest answer to "how many times
+    did it work" is ZERO DATA, and any sentence that turns a retrieval count into a usefulness claim is the BUG-1353/D-3273 defect - a fabricated measure standing where a measured one is absent. THE SHAPE
+    MUST NOT BE A GUESSED SCORE. A "usefulness" number derived from retrieval counts, rerank logits or confidence would be a fabricated measure one level up. The limb has to be a VERDICT THE CONSUMER MAKES
+    about an FB it was served - and the reason it can be cheap is that the deployment ledger already knows exactly which FB went to which surface for which question digest, so a verdict needs to carry only
+    (fb_id, verdict, at, surface) and nothing that has to be inferred. It must also stay OUTSIDE the store: the serving door opens the store mode=ro on purpose, and the same append-only reasoning that produced
+    the deployment ledger applies unchanged.'
+  evidence: 'MEASURED 2026-11-18 (live store, read-only) during BUG-1591: (a) `sqlite_master` type=table lists fbs, fbs_fts, fbs_fts_config, fbs_fts_data, fbs_fts_docsize, fbs_fts_idx, sqlite_sequence,
+    taxonomy_counts and the vec_* tables - no event, outcome, usage or deploy surface of any kind; (b) the fbs column list contains exactly four runtime-ish names (usage_count, last_retrieved_at, feedback_score,
+    feedback_count) and two of them are zero-by-construction; (c) feedback_score IS NULL on 7,649/7,649 and feedback_count is 0 on 7,649/7,649; (d) usage_count distribution 0->7,559 / 1->67 / 2->18 / 3->4
+    / 4->1, window 2026-10-10T15:10:45Z .. 2026-10-13T14:41:11Z; (e) the deployment ledger from BUG-1591''s own act exists but is COMMITTED EMPTY, and it records SERVED, never USEFUL.'
+  gate: python3 scripts/check_outcome_limb.py
+  no_command_reason: instrument_missing
+  gate_spec: 'A verdict can be recorded and RE-READ: a surface (the MCP door or a CLI) accepts a verdict about an FB it was served, appends it to a declared tracked ledger exactly as the deployment ledger
+    does, and a reader derives per content type the triple (deployed, verdict-bearing, useful-rate) with the DENOMINATOR NAMED - a rate over verdicts, never over deployments, because the gap between them
+    is the answer to "how often does an agent bother to judge". The rail holds three properties: a verdict for an FB that was never served is REFUSED (a fabricated measurement cannot enter), an abstention
+    is recorded as an abstention and never folded into a rate, and the empty case is a READING with rc 0 rather than a silent zero. The gate also requires that the ledger is NOT the store, pinned the way
+    INV-8 pins pipeline/serving_events.py.'
+  cost: 'ONE module (append + read, the deployment-ledger shape, ~200 lines), ONE declaration (the ledger path + the verdict vocabulary, in config/serving_call_sites.yaml#telemetry beside the deployment
+    ledger), ONE surface change (a verdict tool on the MCP door plus a CLI verb), ONE rail with controls. No store write, no schema change, no model call. The expensive half is not the instrument - it is
+    the POPULATION: whether any agent will ever vote, which is why the gate''s headline is a useful-rate over verdicts WITH the deployment/verdict gap published beside it.'

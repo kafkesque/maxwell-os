@@ -10,8 +10,23 @@ remedy has two halves and they must not become two vocabularies:
     oracle makes it impure AND false-faults every fixture;
   * an I/O rail that asks the tree whether the named command EXISTS (`scripts/check_task_decidability.py`).
 
-So THIS module holds the vocabulary and the syntax, and nothing here touches the disk. The reasons are three and
-there is no fourth: "no command" is otherwise indistinguishable from "nobody looked", which is the whole defect.
+So THIS module holds the vocabulary and the syntax. The reasons are three and there is no fourth: "no command" is
+otherwise indistinguishable from "nobody looked", which is the whole defect.
+
+SCOPE, CORRECTED 2026-11-18 because this very sentence was the reason an R5 reviewer returned INSUFFICIENT on the
+module and it was RIGHT to. It used to read "nothing here touches the disk". That was true of the vocabulary and the
+syntax and is NOT true of the module any more: since T-445/BUG-1582 it also owns the CEILING LICENCE, whose whole
+point is that the pre-image must be a COMMIT rather than a deletable runtime file - so `_git_show` reads git
+objects through the pinned index (BUG-574) and `ceiling_licence_faults` reads two config blobs, and
+`licensed_axes_worktree` reads the working tree against HEAD so the runtime reader reaches the same verdict the
+commit boundary does. The honest statement is therefore TWO halves with ONE boundary between them:
+  * PURE - `reason_faults`, `names_command`, `command_targets`, `first_target`, `absent_targets`, `ceilings_of`,
+    `raised_axes`, `licence_for`, `decision_ids`. These may be imported by a declared-pure oracle (D-3410).
+  * I/O - `ceiling_licence_faults`, `licensed_axes_worktree`, `_git_show`. These read git and the tree, so a caller
+    that must stay pure may NOT use them, and a caller that uses them is a RAIL and is where the tree is asked.
+The rule that matters is unchanged and is why the boundary is written down instead of the old sentence being quietly
+deleted: a module that claims purity it does not have makes every impure caller look pure, and "this predicate is
+syntax-only" is a claim other code now relies on.
 
 WHY THREE. `word_owed` — the close condition is a human's signature, so no instrument may invent one.
 `third_party_owed` — the answer lives in a system this tree does not control (a provider, a vendor, a jurisdiction).
@@ -280,3 +295,75 @@ def ceiling_licence_faults(
                 " lived in a gitignored temp file and could simply be deleted)"
             )
     return faults
+
+
+def licensed_axes_worktree(
+    rel: str,
+    keypaths: dict[str, str],
+    licence_path: str,
+    decisions_rel: str = "config/decisions.yaml",
+) -> set[str]:
+    """The axes whose RAISE the WORKING TREE is licensed to make — the RUNTIME twin of `ceiling_licence_faults`.
+
+    WHY THIS HAD TO EXIST (measured 2026-11-18, the FIRST time the licence was ever exercised). D-3556 wired the
+    licence into the COMMIT BOUNDARY only. The runtime reader (`check_task_decidability.main`) still compared every
+    ceiling against an ANTI-MUTE ANCHOR that advances ONLY on a compliant run — which is correct for a mute and
+    fatal for a lawful raise: a licensed rise is non-compliant by construction, so the anchor froze one below it and
+    the rail stayed RED FOR EVER, on a move the tree had just authorised. The licence worked at the commit boundary
+    and was refused by the reader that `just health` runs, so `D-3556`'s mechanism could not survive its own first
+    use. That is the same one-sided-repair shape the licence was built to remove, one level down.
+
+    THE PRE-IMAGE IS THE WORKING TREE, not the INDEX, and it is chosen rather than inherited: this function answers a
+    question asked BEFORE anything is staged (`just health`, a ladder run, a session probe), so the honest comparison
+    is "what this file says now" against "what HEAD says". A raise that is not yet staged is still a raise, and a
+    reader that ignored it would be green on a value no commit has authorised.
+
+    A DECISION IS STILL THE PRICE. `added` is the same rule as the commit arm: an id present in the register here
+    and absent at HEAD. A licence naming an id that already existed licenses nothing, so this can never be used to
+    let a stale entry raise a ceiling for free.
+
+    Args:
+        rel: the config that declares the ceilings, repo-relative.
+        keypaths: axis label -> dotted path to its ceiling.
+        licence_path: dotted path to the axis -> decision-id licence mapping.
+        decisions_rel: the decisions register, scanned for ids on both sides.
+
+    Returns:
+        The set of axis labels a licensed raise may move. EMPTY is the correct answer for a tree that raises nothing,
+        and an unreadable config yields EMPTY — the caller's raise then stays refused, which is the fail-closed side.
+    """
+    from pathlib import Path
+
+    import yaml
+
+    here = Path(__file__).resolve().parent.parent.parent
+    try:
+        now_doc = yaml.safe_load((here / rel).read_text(encoding="utf-8")) or {}
+    except (OSError, yaml.YAMLError):
+        return set()
+    if not isinstance(now_doc, dict):
+        return set()
+    head_text = _git_show("HEAD:" + rel)
+    if head_text is None:
+        return set()
+    try:
+        head_doc = yaml.safe_load(head_text) or {}
+    except yaml.YAMLError:
+        return set()
+    rises = raised_axes(ceilings_of(head_doc, keypaths), ceilings_of(now_doc, keypaths))
+    if not rises:
+        return set()
+    added = decision_ids((here / decisions_rel).read_text(encoding="utf-8")) - decision_ids(
+        _git_show("HEAD:" + decisions_rel)
+    )
+    licence: object = now_doc
+    for part in licence_path.split("."):
+        licence = licence.get(part) if isinstance(licence, dict) else {}
+    licensed: set[str] = set()
+    if not isinstance(licence, dict):
+        return licensed
+    for axis, _at_head, _now in rises:
+        ok, _why = licence_for(axis, licence, added)
+        if ok:
+            licensed.add(axis)
+    return licensed

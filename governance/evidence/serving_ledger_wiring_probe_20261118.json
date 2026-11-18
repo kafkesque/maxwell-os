@@ -1,0 +1,63 @@
+{
+  "what": "END-TO-END WIRING PROBE for the deployment ledger (D-3557) - the door was DRIVEN, not inspected",
+  "when": "2026-11-18",
+  "why": "the ledger is EMPTY in the commit that lands this: the probe's rows are NOT kept, because every row in that file must be a real deployment and these were synthetic queries served to a harness. This file is the evidence that the writer is attached; the rows below are the probe's own output, verbatim.",
+  "calls": [
+    "_tool_query_knowledge(query, limit=3)",
+    "_tool_get_fb_detail(hit)",
+    "_tool_get_fb_detail(miss)"
+  ],
+  "expect": {
+    "_tool_query_knowledge": "1 event, 3 fb_ids, mode=graph_aware",
+    "_tool_get_fb_detail hit": "1 event, 1 fb_id",
+    "_tool_get_fb_detail miss": "NOTHING - an abstention is not a deployment"
+  },
+  "measured": {
+    "events": 2,
+    "surfaces": [
+      "mcp.query_knowledge",
+      "mcp.get_fb_detail"
+    ],
+    "returned": [
+      3,
+      1
+    ],
+    "deployments": {
+      "ba2daf8b01927381245f56079c9cc05533bfe549e2e3548bd409bd12f7719556": 2,
+      "6089ddd0fb0607c31db6c1702e9a0bbb2d479c86b0c9ade99767f613e31a663c": 1,
+      "53a221ed8a2ce2f871ce5c776d6db2b2da1f28e90854f02da8af8397c337a230": 1
+    }
+  },
+  "rows": [
+    {
+      "schema_version": "1",
+      "event": "deployed",
+      "at": "2026-11-18T11:10:41.710621+00:00",
+      "surface": "mcp.query_knowledge",
+      "query_digest": "b11ad3314508b930",
+      "mode": "graph_aware",
+      "returned": 3,
+      "fb_ids": [
+        "ba2daf8b01927381245f56079c9cc05533bfe549e2e3548bd409bd12f7719556",
+        "6089ddd0fb0607c31db6c1702e9a0bbb2d479c86b0c9ade99767f613e31a663c",
+        "53a221ed8a2ce2f871ce5c776d6db2b2da1f28e90854f02da8af8397c337a230"
+      ]
+    },
+    {
+      "schema_version": "1",
+      "event": "deployed",
+      "at": "2026-11-18T11:10:41.740944+00:00",
+      "surface": "mcp.get_fb_detail",
+      "query_digest": "e3b0c44298fc1c14",
+      "mode": "",
+      "returned": 1,
+      "fb_ids": [
+        "ba2daf8b01927381245f56079c9cc05533bfe549e2e3548bd409bd12f7719556"
+      ]
+    }
+  ],
+  "negative_controls": [
+    "record_served() with an unwritable path returned 0, raised nothing, and named the failure on stderr (C23: a serving path may never fail because its telemetry did; C16: it may never be silent)",
+    "tests/test_retrieval_serving_spec.py::test_every_serving_surface_declares_what_it_records measures BOTH directions: journal calls = {(maxwell_mcp_server.py, _tool_query_knowledge), (maxwell_mcp_server.py, _tool_get_fb_detail)}, counter calls = {(pipeline/retrieve.py, main)} - non-empty on each side, so a green rail is a measurement and not an empty set"
+  ]
+}

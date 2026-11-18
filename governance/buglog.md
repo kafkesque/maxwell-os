@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1671 decisions (census stamp 6445387d3d2ea3a0, 2026-11-18) · 1445 bugs (367 open / 1076 closed / 2 held; highest OPEN = BUG-1603) · 122 open tasks (MUST 38 / SHOULD 80 / WORTH 4; OWNER-moved 1, pipeline-moved 121; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1671 decisions (census stamp 6445387d3d2ea3a0, 2026-11-18) · 1447 bugs (369 open / 1076 closed / 2 held; highest OPEN = BUG-1605) · 122 open tasks (MUST 38 / SHOULD 80 / WORTH 4; OWNER-moved 1, pipeline-moved 121; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1671 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 932 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1671, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 367 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 14 · 🟧 HIGH 101 · 🟨 MED 200 · 🟩 LOW 52 · UNLABELLED 0 (BUG-757) of 367 open.
+> Open BUGS by severity (population = the census's 369 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 14 · 🟧 HIGH 101 · 🟨 MED 201 · 🟩 LOW 53 · UNLABELLED 0 (BUG-757) of 369 open.
 >
 > **OWNER LANE (1) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -51439,3 +51439,74 @@ unused local with a string replacement that matched BOTH functions, including th
 `eligible = new_diversity >= min_sources` actually reads. Eight of twelve tests failed within four seconds with
 `NameError: name 'min_sources' is not defined`. This is the suite doing exactly what it was built for in the act before
 it - and it is the second demonstration in one day that a green count is worth nothing unless the red can happen.
+
+## BUG-1604 (MED, OPEN 2026-11-18) - THE DEFECT-CLASS CATALOGUE PROVED ITS CATCHERS EXIST AND NEVER ASKED WHETHER ANYTHING RUNS THEM
+
+**THE SHAPE.** DC-01 is `A CHECK THAT CANNOT FIRE`. The catalogue built an hour earlier to index that shape committed
+it one level up: join 1 read `(base / catcher).is_file()` and joined the instrument to the TREE, never to a CALLER. A
+renamed or deleted catcher was a fault; a catcher that exists and is invoked by nothing was clean. So a dormant
+instrument read as coverage in exactly the way this roster says a prose catalogue does - the class was indexed and
+simultaneously assured, which is the combination that stops anyone looking.
+
+**MEASURED, before the fix.** Six distinct catchers across ten classes. All six files existed. The inventory reported
+`ok defect classes` and the census joined. Nothing anywhere stated which of the six were RUN, and the honest answer
+turned out to be: five are reachable only through a justfile recipe and one (`tests/test_evidence_accumulator.py`,
+the catcher for DC-03 and DC-05) only through `scripts/check_tests.py` on `just health-deep`. Every one of them was
+reachable. NOT ONE of those facts was checked - they are all facts this paragraph had to establish by hand, which is
+the definition of a claim with no instrument (the same defect as BUG-1602 limb 3).
+
+**WHY IT MATTERS NOW AND NOT LATER.** The plan of record depends on `scripts/check_cross_batch_updates.py` - the rail
+that reads what a later batch may write to an earlier row. If that rail is invoked nowhere, then the delta run lands
+and the ladder reads green while the contract that governs the landing was never consulted. That is DC-04 (`a contract
+that denies its own code`) with the contract's own guard asleep.
+
+**THE FIX (PAID, same commit).** Join 4 in `scripts/check_defect_classes.py`: every `catches:` must be reached by one
+of four routes, and the ROUTE is reported per class so the claim has a witness rather than a shape -
+`guards` (a `config/rail_registry.yaml#guards` key, i.e. a ladder command), `recipe` (invoked from a justfile RECIPE
+BODY, comments excluded - a comment naming a script is documentation, not a caller), `suite` (a `tests/test_*.py`
+collected by `scripts/check_tests.py`, counting ONLY while that runner is itself invoked from a recipe body, otherwise
+the route names nothing), and `declared` (a `dormant` key with a non-empty `exercised_by` that NOTHING invokes, so the
+label says exactly that). Controls 9 -> 16, all held; the live tree reports `recipe` x8 and `suite` x2. Mutation-proved:
+removing `scripts/check_tests.py` from the invocation set makes the live run fail with `DC-03 -> tests/...`,
+`DC-05 -> tests/...`, `a class names a catcher that EXISTS but NOTHING RUNS`.
+
+**AND ONE CORRECTION THE MUTANT FORCED.** The first implementation tested `dormant` BEFORE `recipe`, so
+`scripts/check_cross_batch_updates.py` reported `dormant` while `just cross-batch-updates` demonstrably invokes it -
+a label saying something the tree contradicts (DC-07, inside the catalogue). Reordered to strongest-witness-first:
+guards, recipe, suite, declared. A label that overstates inactivity is as wrong as one that overstates coverage.
+
+**LIMB 2 (OPEN). THE DELTA RUN HAS NO PREFLIGHT.** The reachability join answers "is this guard reachable at all". It
+does not answer "is it invoked at the moment it governs". `check_cross_batch_updates.py` and
+`check_generation_identity.py` are reachable through operator recipes that a human must remember to type; the delta
+pass (D-3500 rule 4 / D-3503 fork D) is the ONE operation both of them exist to constrain. Until a delta preflight
+invokes both - and refuses to start without them - the contract is enforceable in principle and unenforced in
+practice. This is the residual, and it is the item that must be built before the first delta run is booked.
+
+## BUG-1605 (LOW, OPEN 2026-11-18) - A READ-ONLY REPORT REWROTE A TRACKED RECEIPT ON EVERY INSPECTION, SO THE WORKTREE WAS DIRTY BY DEFAULT AND A REAL CHANGE COULD NOT BE TOLD FROM THE CLOCK
+
+**FOUND BY THE FORENSIC PASS, NOT BY A FAILURE.** `git status` before the BUG-1604 commit listed
+`governance/evidence_accumulator_receipt.jsonl` as modified, and the diff was eight lines where only `_ts` had moved:
+identical `concept_key`, identical names, identical `source_ids_union`, identical `projections`, identical `fills`,
+identical `would_accumulate`. Four records, two distinct runs, same measurement, different timestamps.
+
+**THE MECHANISM.** `run()` ended with `elif mode == "report" and receipt: safe_write_jsonl(Path(receipt_path),
+receipt)`. Unconditional. Report mode exists to READ the store and say what it found, so every diagnostic run
+replaced a tracked evidence file with a snapshot that differed only in when it was taken. MEASURED: two consecutive
+`--mode report` runs on the serving store produced sha256 `f49a144b62948e51` both times only AFTER the fix; before it,
+each run changed the bytes.
+
+**WHY IT IS A DEFECT AND NOT ANNOYANCE.** A tracked artifact that changes on every read makes "the worktree is dirty"
+the constant state, so the one diff that matters - a store measurement that genuinely moved - arrives looking exactly
+like the forty that did not. That is the same shape as BUG-1600's confident zero and BUG-1601's confident empty: a
+signal destroyed by its own noise. It also cost real time twice in one session, because a modified receipt had to be
+inspected by hand to find out whether anything had actually happened.
+
+**THE FIX (PAID, same commit).** `_snapshot_unchanged(path, receipt)` compares the receipt on disk against the one
+about to be written with `_ts` removed, and the write is skipped only when they are equal in every other field. A
+missing, unreadable, unparseable or different-length file is NOT unchanged - the guard fails toward WRITE, never
+toward SKIP, because a receipt that stops being written is a stale receipt, which is a worse lie than churn. Two
+controls added (`test_report_mode_does_not_rewrite_an_unchanged_receipt`,
+`test_report_mode_rewrites_the_receipt_when_the_measurement_changes`), suite 14 -> 16, mutation-proved: replacing the
+guard with `if True:` fails the first control in one run, and the restored file is byte-identical
+(sha256 verified before and after). Verified against the COMMITTED baseline as well: with the receipt restored to
+HEAD, a fresh `--mode report` leaves it untouched.

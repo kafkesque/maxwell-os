@@ -2,8 +2,8 @@
   "schema_version": "1.2",
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
-  "total_ids": 1445,
-  "open_n": 367,
+  "total_ids": 1447,
+  "open_n": 369,
   "closed_n": 1076,
   "held_n": 2,
   "c15_threshold": 5,
@@ -3849,6 +3849,28 @@
         "propagate_p5_final.py",
         "restamp_content_type_adjudications.py",
         "scripts/check_cross_batch_updates.py"
+      ]
+    },
+    {
+      "id": "BUG-1604",
+      "title": "(MED, OPEN 2026-11-18) - THE DEFECT-CLASS CATALOGUE PROVED ITS CATCHERS EXIST AND NEVER ASKED WHETHER ANYTHING RUNS THEM",
+      "events": 1,
+      "artifacts": [
+        "check_cross_batch_updates.py",
+        "check_generation_identity.py",
+        "config/rail_registry.yaml",
+        "scripts/check_cross_batch_updates.py",
+        "scripts/check_defect_classes.py",
+        "scripts/check_tests.py",
+        "tests/test_evidence_accumulator.py"
+      ]
+    },
+    {
+      "id": "BUG-1605",
+      "title": "(LOW, OPEN 2026-11-18) - A READ-ONLY REPORT REWROTE A TRACKED RECEIPT ON EVERY INSPECTION, SO THE WORKTREE WAS DIRTY BY DEFAULT AND A REAL",
+      "events": 1,
+      "artifacts": [
+        "governance/evidence_accumulator_receipt.jsonl"
       ]
     }
   ],

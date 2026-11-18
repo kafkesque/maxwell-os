@@ -203,6 +203,25 @@ def _apply(conn: sqlite3.Connection, groups: list[tuple[tuple[str, str], list[di
     return applied, expected
 
 
+def _snapshot_unchanged(path: Path, receipt: list[dict]) -> bool:
+    """True when the receipt on disk already says this, `_ts` aside (BUG-1605).
+
+    REPORT mode reads the store and records what it found. Writing that record unconditionally made
+    `governance/evidence_accumulator_receipt.jsonl` change bytes on every inspection - only `_ts`
+    differed - so the worktree was dirty by default and a genuine change was indistinguishable from
+    the clock. A missing or unreadable file is NOT unchanged: it is unwritten, and writing it is the
+    point. Fail-open here means "write", never "skip".
+    """
+    try:
+        rows = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
+    except (OSError, ValueError):
+        return False
+    if len(rows) != len(receipt):
+        return False
+    without_ts = [{k: v for k, v in row.items() if k != "_ts"} for row in rows]
+    return without_ts == [{k: v for k, v in row.items() if k != "_ts"} for row in receipt]
+
+
 def run(mode: str, receipt_path: str, cfg: dict, db_path: Path | str | None = None) -> list[dict]:
     """Run the accumulator; returns the receipt records (report mode) or [] (apply).
 
@@ -269,7 +288,12 @@ def run(mode: str, receipt_path: str, cfg: dict, db_path: Path | str | None = No
     elif mode == "report" and receipt:
         # BUG-1435 / D2487: C6 crash-safe JSONL write — never a plain open()/write() without
         # byte+record verification (the reviewer REJECTed the prior plain write on this line).
-        safe_write_jsonl(Path(receipt_path), receipt)
+        # BUG-1605: a REPORT is a READ of the store. Rewriting a tracked receipt on every read left the
+        # worktree dirty as the NORMAL state, so a real change could not be told from the clock. The
+        # snapshot is written only when it says something the file on disk does not (`_ts` aside).
+        target = Path(receipt_path)
+        if not _snapshot_unchanged(target, receipt):
+            safe_write_jsonl(target, receipt)
     conn.close()
     return receipt
 

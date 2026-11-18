@@ -204,6 +204,39 @@ def test_report_mode_never_writes_the_fixture_store(tmp_path: Path) -> None:
     assert receipt.is_file(), "report mode must write its receipt (C6)"
 
 
+def test_report_mode_does_not_rewrite_an_unchanged_receipt(tmp_path: Path) -> None:
+    """BUG-1605: a READ must not dirty a tracked artifact.
+
+    Report mode stamped `_ts` into every record and rewrote the receipt unconditionally, so
+    `governance/evidence_accumulator_receipt.jsonl` changed bytes on every inspection while saying
+    exactly the same thing. A worktree that is dirty by default cannot show a real change.
+    """
+    cfg = _cfg()
+    store = _fixture_store_file(tmp_path, [_row("fb-a", ["s1"]), _row("fb-b", ["s2"])])
+    receipt = tmp_path / "receipt.jsonl"
+    ea.run("report", str(receipt), cfg, db_path=store)
+    first = receipt.read_bytes()
+    ea.run("report", str(receipt), cfg, db_path=store)
+    assert receipt.read_bytes() == first, "an unchanged measurement must not be rewritten (BUG-1605)"
+
+
+def test_report_mode_rewrites_the_receipt_when_the_measurement_changes(tmp_path: Path) -> None:
+    """The suppression must be a comparison, not a refusal to write - otherwise it is a stale receipt."""
+    cfg = _cfg()
+    store = _fixture_store_file(tmp_path, [_row("fb-a", ["s1"]), _row("fb-b", ["s2"])])
+    receipt = tmp_path / "receipt.jsonl"
+    ea.run("report", str(receipt), cfg, db_path=store)
+    before = receipt.read_bytes()
+    store2_dir = tmp_path / "second"
+    store2_dir.mkdir()
+    store2 = _fixture_store_file(store2_dir, [
+        _row("fb-a", ["s1"]),
+        _row("fb-b", ["s2"], definition="Entirely different wording: entropy, closure, second law."),
+    ])
+    ea.run("report", str(receipt), cfg, db_path=store2)
+    assert receipt.read_bytes() != before, "a CHANGED measurement must be written - a stale receipt lies"
+
+
 # ── 3. DIVERGENCE IS REPORTED, NEVER A BLOCKING REJECT ───────────────────────────────────────────
 def test_divergent_bodies_are_reported_and_still_accumulate() -> None:
     """D-3117 phase 0 measured body survival 0%: a hard body gate would reject the layer's own case."""

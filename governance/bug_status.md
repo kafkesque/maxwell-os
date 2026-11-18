@@ -2,7 +2,7 @@
 
 Re-derive with `python3 scripts/bug_status.py` (source: `governance/buglog.md`).
 
-**367 open** / 1076 closed / 2 held of 1445 ids.
+**369 open** / 1076 closed / 2 held of 1447 ids.
 C15 append-to-handoffs required: **True** (threshold 5).
 
 **DIVERGENT 0** open id(s) whose OWN last paragraph claims a
@@ -378,6 +378,8 @@ closure that no header event records (BUG-481). They stay counted OPEN - the hea
 | BUG-1601 | (MED, OPEN 2026-11-18) — `source_books` / `source_ids` / `source_segments` ARE WRITTEN AS PYTHON REPRS, SO EVERY GENERIC READER THAT | 1 |
 | BUG-1602 | (MED, OPEN 2026-11-18) — THE CROSS-BATCH PROMOTION LAYER IS DECLARED TESTED, HOMED AND CONFIGURED; IT IS NONE OF THE THREE, AND ITS | 3 |
 | BUG-1603 | (MED, OPEN 2026-11-18) — `content_type` IS FROZEN AGAINST THE VERY FIELD THE TAXONOMY NAMES AS ITS DISCRIMINATOR, AND IT IS THE | 1 |
+| BUG-1604 | (MED, OPEN 2026-11-18) - THE DEFECT-CLASS CATALOGUE PROVED ITS CATCHERS EXIST AND NEVER ASKED WHETHER ANYTHING RUNS THEM | 1 |
+| BUG-1605 | (LOW, OPEN 2026-11-18) - A READ-ONLY REPORT REWROTE A TRACKED RECEIPT ON EVERY INSPECTION, SO THE WORKTREE WAS DIRTY BY DEFAULT AND A REAL | 1 |
 
 **HELD 2** id(s) the owner has DECIDED not to work now. They are
 not repaired and not hidden: they leave `open` so the burndown means what it says, and they

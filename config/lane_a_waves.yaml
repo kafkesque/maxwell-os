@@ -1,0 +1,125 @@
+# config/lane_a_waves.yaml — THE DECLARED RULES OF A LANE-A WAVE (T-417 / D-3507).
+#
+# WHY THIS FILE EXISTS. T-417's gate names six clauses a wave must satisfy, and every one of them is a NUMBER, a
+# NAME or a PATH: fifteen rows, the LANE-A partition, the one journal, the register, the acts whose writing excludes
+# a wave. A clause enforced from a literal in a script is a clause that drifts the day the literal is retyped (C12),
+# so the literal lives here and `scripts/lane_a_wave_report.py` holds none of them.
+#
+# WHAT THIS FILE IS NOT. It is not the lane partition. The partition is a READING of the bug population taken on
+# 2026-11-15 by body-level triage and it stays where it was published, under `partition.artifact`; this file names
+# where to find it, never a copy of what it says. A second copy of the reading would be the drift (D-3034).
+#
+# WHY THE JOURNAL IS APPEND-ONLY AND SEPARATE FROM THE REGISTERS. A wave is a PROCESS claim ("these fifteen rows
+# were declared before they were worked, and each closure was a rail run the conductor repeated"), and a process
+# claim cannot be reconstructed from the registers afterwards: the registers record that a bug CLOSED, never who
+# closed it or whether anybody re-ran the check. So the act leaves rows as it happens, in the order it happens,
+# through the one append primitive that proves a SUFFIX (BUG-560/D-2685) — which is also what makes "declared
+# BEFORE it started" checkable at all: a declaration's position in the log is its timestamp.
+schema_version: '1'
+authority: D-3507
+updated: '2026-11-18'
+
+rules:
+  #: T-417 clause 1, "a wave is 15 rows or fewer". The number is the gate's, not this instrument's.
+  max_rows_per_wave: 15
+  #: T-417 clause 1, "every row is LANE-A by D-3507". The eligible lane is a NAME the partition uses, not a rank.
+  eligible_lane: LANE-A
+  #: T-417 clause 6 read through the wave ledger: one wave at a time. A second declaration is refused while any
+  #: row of the open wave is neither closed nor moved, because parallel waves are two acts writing one register.
+  max_concurrent_waves: 1
+  #: A wave whose oldest unrecorded row is older than this prints a NOTE. A stalled wave is not a fault (an owner
+  #: lane may pause), but a stalled wave NOBODY CAN SEE is how a declared sequence becomes folklore.
+  wave_stale_after_days: 14
+
+partition:
+  #: THE READING, not a copy of it. Parsed on every live run, so the day the partition is superseded this rail
+  #: reads the superseding artifact rather than a stale memory of this one.
+  artifact: governance/evidence/BUG_LANE_PARTITION_20261115.md
+  #: The lane sections are headed `## LANE-A — 237 (...)`. The heading GRAMMAR is declared here because it belongs
+  #: to the ARTIFACT: the day a superseding partition numbers its sections differently, this cell changes and no
+  #: code does. The heading's own count is read and RECONCILED against the ids actually listed, so a partition that
+  #: stops summing to its own header is a fault, never a footnote.
+  heading_pattern: '^##\s+(LANE-[A-Z])\s+[—-]\s+(\d+)'
+  lanes: [LANE-A, LANE-B, LANE-C]
+  #: The section that carries the RANKED first wave. Its order is the recommended order; the ids are reconciled
+  #: against the LANE-A section, so a ranked id that is not LANE-A is a fault of the reading, not a preference.
+  ranked_heading_token: 'The first wave'
+  #: A ranked section that parses to NO row is a FAILURE, not an empty preference. MEASURED 2026-11-18 by the
+  #: forensic audit: renaming the heading produced ranked=[] with zero faults, so --declare-wave silently fell back
+  #: to the listed order and still printed "ok" - a reading that degrades quietly is the defect this file's own
+  #: subject is about. With this cell true, an empty ranked set is a fault and the declaration is refused.
+  ranked_required: true
+
+journal:
+  path: governance/lane_a_wave_journal.jsonl
+  row_schema_version: '1'
+  #: The wave id is FORMATTED from its ordinal with this pattern. It is here because it is the ledger's naming
+  #: convention, not an algorithm: an id scheme that lives in an f-string is one nobody can read off this file.
+  id_format: 'W-{n:03d}'
+  #: The three events. There is deliberately no `wave_closed`: a wave's completion is DERIVED from its rows, so a
+  #: wave cannot be declared finished while a row of it is neither closed nor moved.
+  events: [wave_declared, row_moved, row_closed]
+  #: The lanes a row may be MOVED to (T-417 clauses 4 and 5). A move is terminal: a moved row is never closed in
+  #: the wave it left, because the wave's closure evidence would then be evidence about a different closing act.
+  move_targets: [LANE-B, LANE-C]
+  #: The one move target that must be PARKED as a row rather than merely named (T-417 clause 5, BUG-1361: an owner
+  #: act that is never parked as a row reads zero on the owner lane). The parked id is checked against the register.
+  park_target: LANE-C
+
+report:
+  #: How many unplaced ids a NOTE prints before it summarises. The count is ALWAYS printed: a reading taken on a
+  #: date cannot classify a bug born after it, and the population that has no lane is the signal that the reading
+  #: needs retaking - it must not be silent, and it must not be a wall of text either.
+  unplaced_note_limit: 5
+
+register:
+  tasks: config/task_register.yaml
+  bug_status: governance/bug_status.json
+  bugs: governance/buglog.md
+
+corpus_acts:
+  #: T-417 clause 6, "no wave opens while a corpus act of T-409/T-415 is writing". The clause NAMES its acts, and
+  #: the rail enforces it over exactly those: every id here must read `done` in the register before a wave may be
+  #: declared. MEASURED 2026-11-18: no general "a corpus act is writing" predicate exists in this repository (33
+  #: open tasks name an S0-S6 artifact or checkpoint in their own gate, so a registry-wide predicate would refuse
+  #: every wave for ever). Generalising this clause beyond the acts it names is an OWNER act, not an agent's.
+  acts: [T-409, T-415]
+  #: THE OBSERVATION IS RECORDED IN THE DECLARATION ROW, because a clause enforced only at the moment it is
+  #: checked cannot be audited afterwards: T-409 and T-415 both read `done` today, so a bare latch is vacuous by
+  #: construction. The row carries `corpus_acts: {<id>: <state>}` as read at declaration time, and the audit refuses
+  #: a declaration that carries no observation or one that saw an act that was NOT done.
+  record_observation: true
+  #: WHAT THIS CLAUSE DOES NOT COVER, DISCLOSED RATHER THAN HIDDEN. T-418 is the S4 append - a corpus act by the
+  #: same reading - and it is OPEN. It is not in `acts` because the clause names T-409 and T-415 and widening an
+  #: owner's clause is an owner act; it is named HERE so the omission is a declaration a reader can contradict
+  #: rather than a blind spot. The report prints it whenever one of these reads open in the register.
+  disclosed_uncovered: [T-418]
+
+closure:
+  #: T-417 clause 3, "closure is the CONDUCTOR re-running the rail or check the bug names and seeing it green".
+  #: A closure row must therefore carry the command, the rc the conductor observed, and closed_by: conductor.
+  require_conductor: true
+  conductor_token: conductor
+  #: T-417 clause 2, "a delegate DIAGNOSES and DRAFTS; it never closes a bug". Named here so the refusal quotes the
+  #: clause instead of inventing a second vocabulary for the same rule.
+  refused_closers: [delegate, agent, subagent]
+  #: The rc a closure must have observed. A non-zero rc is the rail reporting the bug is NOT closed.
+  closed_rc: 0
+  #: A named command must point at a tracked artifact. The SHAPES are declared, never inferred: a new interpreter
+  #: is a config row, not a code change (C12c), and an interpreter that is not declared here is REFUSED rather than
+  #: half-verified. `python3 scripts/imagine_a_rail.py` therefore cannot close a bug: the target is resolved against
+  #: `git ls-files`, and a `just` target is resolved against the justfile's own recipe names.
+  command_shapes:
+    - {interpreter: python3, target: tracked_path}
+    - {interpreter: bash, target: tracked_path}
+    - {interpreter: sh, target: tracked_path}
+    - {interpreter: just, target: justfile_recipe, justfile: justfile}
+  #: The CLOSED vocabulary of target kinds a shape may name. Code holds one dispatch entry per member and the
+  #: selftest asserts the two SETS are equal, so a kind declared here and unimplemented (or the reverse) is a
+  #: failure rather than a silent default - the same control `lib/free_wave_shape.py` holds for its vocabulary.
+  target_kinds: [tracked_path, justfile_recipe]
+  #: T-417 clause 3 says "the rail or check the BUG NAMES". A command that merely EXISTS is a weaker claim, so the
+  #: bug's own block in `register.bugs` is read for the targets it names: when it names at least one, the closure
+  #: command must be one of THEM. When it names none, any tracked target is accepted and the closure row records
+  #: `bug_named_rail: false`, so "the conductor chose this command" is visible instead of implied.
+  bug_named_rail: true

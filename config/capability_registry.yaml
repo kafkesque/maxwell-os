@@ -509,6 +509,26 @@ capabilities:
     receipt: governance/delegate_journal.jsonl
     cost_tier: T0
     owns: [scripts/delegate_journal.py, governance/delegate_journal.jsonl]
+  - id: lane_a_waves
+    kind: script
+    #: T-417/D-3507: THE OWNER LANE'S UNIT OF WORK. The 2026-11-15 body-level partition found that the largest block
+    #: of the open backlog closes on repo text alone - the only class a single-shot no-loop auditor can carry - and
+    #: that a keyword screen over the titles was the worst possible instrument for finding it (30 per cent of what it
+    #: placed was wrong, 43 per cent of the population it declined to place at all, of which 102 were LANE-A). T-417
+    #: is that finding run as declared waves, and this capability is the instrument its gate names: it holds the six
+    #: clauses (size and lane, a delegate never closes, closure is a conductor's rail run, LANE-B is a move, LANE-C
+    #: is parked as a row, no wave opens while a corpus act writes) as a standing audit over an append-only ledger.
+    #: DECLARED 2026-11-18 as a ROUTE and not only as a script, because the row is a MUST that named this file as
+    #: OWED: the day the file existed, an unowned artifact would have converted a non-debt row into routing debt,
+    #: which is the accounting shape D-3560 exists to end (resolve_route judges unowned_artifact BEFORE owed).
+    entrypoint: python3 scripts/lane_a_wave_report.py
+    check: python3 scripts/lane_a_wave_report.py --selftest
+    receipt: governance/lane_a_wave_journal.jsonl
+    cost_tier: T0
+    #: The PARTITION artifact is owned here because this capability is the only reader of it and its own control
+    #: reconciles that reading against itself; the journal and the rules file are the act's other two homes.
+    owns: [scripts/lane_a_wave_report.py, config/lane_a_waves.yaml, governance/lane_a_wave_journal.jsonl,
+      governance/evidence/BUG_LANE_PARTITION_20261115.md]
   - id: model_fetch
     kind: script
     # BUG-842/T-146: the BARE form, because that is how an OPERATOR-typed command is declared in this file

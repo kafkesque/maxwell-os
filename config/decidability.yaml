@@ -93,7 +93,19 @@ ceiling:
   #: instrument degrade without a red. Zero slack is the doctrine, not an aspiration.
   #: MEASURED with the shrink, over 122 live rows: 69 owed rows, and NOT ONE of them names an existing file as its
   #: first target - the declaration population is honest in both directions, so this number can only fall by building.
-  outstanding_max: 70
+  #: SHRUNK 70 -> 69 (2026-11-18, THE FIRST INSTRUMENT BUILT RATHER THAN DECLARED SINCE THE AXIS WAS BORN, and the
+  #: first shaped by an OWNER approval of the queue rather than by a repair): `scripts/lane_a_wave_report.py` was
+  #: WRITTEN for T-417, the row whose gate has named it since 2026-11-17, and T-417 left this population with NO
+  #: EDIT to the register - which is the only thing this axis accepts as payment. The act also DECLARED THE ROUTE
+  #: (capability `lane_a_waves`) in the same commit, and that half is not decoration: resolve_route judges an
+  #: existing-but-unowned artifact BEFORE it judges an owed instrument (D-3560), so building the file and leaving it
+  #: unowned would have moved T-417 from a non-debt category into routing debt - a transfer dressed as a payment.
+  #: MEASURED 2026-11-18 over 122 live rows: 69 owed, 0 undecidable, and `--selftest` on the new instrument reports
+  #: 45 controls held. The register still carries T-417's `no_command_reason: instrument_missing`, and it is HISTORY
+  #: rather than a live claim: `classify` reads that declaration only when the row names a command the tree does not
+  #: hold, and `scripts/task_register.py --amend --set no_command_reason=` REFUSES to blank an existing value
+  #: (BUG-478), so the expiry is left to the reader that already implements it (D-3547).
+  outstanding_max: 69
   #: THE SAME SUM ON THE LOAD-BEARING SUBSET: 22 undecidable + 1 owed = 23. It needs its own because the pair above
   #: would still permit a MUST declaration to pay the load-bearing axis to zero: declaring all 22 MUST rows leaves the
   #: TOTAL outstanding at 70, but takes `must_undecidable_max` 22 -> 0. Two axes, two sums, and neither can be moved by
@@ -103,7 +115,13 @@ ceiling:
   #: item is a ceiling nobody re-reads: T-398 check_loss_origin.py, T-418 check_absent_id_routes.py, T-417
   #: lane_a_wave_report.py, T-394 check_call_deadline.py are the four highest-value, and T-406/T-412/T-381 are the
   #: three that report on runs rather than gate them.
-  must_outstanding_max: 23
+  #: SHRUNK 23 -> 22 (2026-11-18, the same act): T-417 was one of the 23, so the load-bearing debt is 22 and the
+  #: queue named in the paragraph above loses one of its four. T-398 check_loss_origin.py, T-418
+  #: check_absent_id_routes.py and T-394 check_call_deadline.py remain, and the next act's choice among them is
+  #: consequential rather than alphabetical: T-418's absent-id routes decide whether the S4 checkpoint can be told
+  #: from a 20 per cent coverage loss, which is the difference between a corpus that can be served and one that
+  #: cannot be trusted. Nothing was raised and nothing was muted; the shrink follows a MEASUREMENT, as it must.
+  must_outstanding_max: 22
 
 #: THE LICENCE MAP (T-445, BUG-1582, 2026-11-18). EMPTY IS THE CORRECT STATE AND AN EMPTY MAP DENIES EVERY RAISE.
 #: A raise costs a DECISION, and the decision must be minted in the SAME COMMIT that raises the ceiling: the rail

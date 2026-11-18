@@ -572,6 +572,7 @@ may_touch:
 - governance/source_projection_repairs.jsonl   # 2026-11-15: BUG-1517 - the append-only repair ledger (census + backup path + post-write re-derivation)
 - scripts/lib/keep_awake.py   # 2026-11-16: BUG-1526 - the ONE reader of config/rail_registry.yaml#keep_awake (the harness and the calibration measuring acts were holding NO assertion)
 - scripts/measure_ruler_noise.py   # 2026-11-16: BUG-1520 - the ruler's own noise floor, re-derived from two stored draws; writes nothing, calls no model
+- governance/lane_a_wave_journal.jsonl   # 2026-11-18: T-417/D-3564 - the append-only LANE-A wave ledger (declaration, move, conductor closure); its writer refuses to append a row its own audit would fault
 will_not_touch:
 - governance/F11_*
 - governance/ANCHOR_RULER_CONSOLIDATED_*.csv
@@ -3150,3 +3151,21 @@ widening_log:
       the ledger may be committed EMPTY without that emptiness being an unverifiable claim.
   may_touch_untouched: false
   will_not_touch_untouched: true
+
+- date: '2026-11-18'
+  actor: assistant
+  owner_ack: 'the owner''s word on the queue this sitting was offered: "ok I approve your recommendation a)". FORM widening: the three paths are the artifacts of the ONE owed instrument that approval selected (T-417), and nothing else becomes committable. config/*.yaml and scripts/*.py already admit two of them by glob; the LEDGER is named explicitly because governance/*.jsonl is not a glob in this plan.'
+  addendum: 'T-417/D-3507 - THE FIRST INSTRUMENT BUILT RATHER THAN DECLARED SINCE THE DECIDABILITY AXIS WAS BORN. The row has named scripts/lane_a_wave_report.py in its gate since 2026-11-17 and the file did not exist, so the row sat in the owed population that `outstanding_max` counts (D-3547). It exists now: six clauses (wave size and lane, a delegate never closes, closure is a conductor''s rail run, LANE-B is a MOVE, LANE-C is PARKED as a row, no wave opens while a named corpus act writes) held as a standing audit over an append-only ledger, 45 known-answer controls, R5 deep-tier verdict on the source. The same act DECLARED THE ROUTE (capability lane_a_waves) because resolve_route judges an existing-but-unowned artifact BEFORE an owed instrument (D-3560): building the file alone would have moved T-417 from a non-debt category into routing debt, a transfer dressed as a payment. Owed 70 -> 69 and MUST 23 -> 22, and both shrink-only ceilings followed the MEASUREMENT down in this same commit (config/decidability.yaml, no --because: a lowering needs none).'
+  additions:
+  - pattern: governance/lane_a_wave_journal.jsonl
+    why: >-
+      the append-only wave ledger - one row per DECLARED wave, per LANE move and per conductor closure. A PROCESS
+      claim ("this wave was declared before it was worked", "this row closed by a check somebody re-ran") cannot be
+      reconstructed from the registers afterwards: governance/bug_status.json records that a bug CLOSED and never who
+      closed it or whether the check the bug named was ever run. Named explicitly rather than left to a glob, and
+      committed with exactly ONE row - the declaration of wave W-001 - so the ledger's first byte is a real act.
+
+- date: '2026-11-18'
+  actor: assistant
+  owner_ack: "same approval, same act. FORM widening: no new path - this entry records that a governed ceiling MOVED, so the shrink is not mistaken for an edit made elsewhere."
+  addendum: "NOT A PATH WIDENING: this entry documents the shrink (owed 70 -> 69, MUST 23 -> 22) recorded in config/decidability.yaml, which config/*.yaml already admits. It is logged here because a ceiling that falls without a sentence beside it is indistinguishable from a ceiling somebody edited to fit a run - and this axis exists precisely because that edit was once possible."

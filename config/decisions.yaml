@@ -42592,3 +42592,59 @@ decisions:
   - D-3553
   - D-3560
   - D-3562
+- id: D-3564
+  date: '2026-11-18'
+  state: ACTIVE
+  category: 'THE OWNER LANE COULD NOT BE WORKED AND COULD NOT BE AUDITED, BECAUSE ITS UNIT OF WORK HAD NO LEDGER: a wave is a PROCESS claim - these fifteen rows were declared BEFORE they were worked, and
+    each closure is a check the conductor RE-RAN - and NOT ONE OF THOSE FACTS SURVIVES IN A REGISTER, which records only that a bug closed'
+  title: Build the instrument T-417 has owed since 2026-11-17 - six clauses held as a standing audit over an append-only wave ledger - and declare the route in the same act, so the debt falls by building
+    rather than by being moved
+  decision: 'WHY THIS ACT. T-417 is a MUST row of the owner lane and its gate has named `scripts/lane_a_wave_report.py` since 2026-11-17. The file did not exist, so the row sat in the `instrument_missing`
+    population that the decidability axis counts, and the 2026-11-15 body-level partition - which found that the largest block of the backlog closes on repo text alone, the only class a single-shot no-loop
+    auditor can carry - had no instrument that could hold its own process claims. The owner approved building one such instrument; this is it. THE FACT THAT DECIDED THE SHAPE. A wave is a claim about a
+    PROCESS, and the registers cannot reconstruct it. `governance/bug_status.json` records that a bug CLOSED; it does not record who closed it, whether the check the bug names was ever run, or whether the
+    wave existed before the work started. Those three facts are exactly T-417''s clauses 1, 2 and 3, and all three are unobservable after the fact - so the act has to leave rows while it happens, in an
+    append-only ledger, where a declaration''s POSITION is its timestamp. THE SIX CLAUSES, EACH DECIDED RATHER THAN DESCRIBED. (1) size and lane: the row count is checked against the config''s ceiling and
+    every row''s lane is DERIVED from the partition artifact on every run - never stored, because a stored lane is a second copy of a reading - and a row the reading does not place is a FAULT, not an abstention:
+    an unclassified row is unread, and the reading is the whole reason a wave may run. (2) a delegate never closes: `closed_by` must equal the conductor token, so a delegate''s claim of green is not REPRESENTABLE
+    in the ledger, which is stronger than checking for one. (3) closure is a rail run the conductor repeated: the command is resolved against the tree (a `python3`/`bash` target must be TRACKED, a `just`
+    target must be a recipe), AND - the strongest reading - when the bug''s own block names a target, the command must be one of THEM, because clause 3''s words are "the rail or check the BUG NAMES"; the
+    rc must be 0; the bug must READ CLOSED in the register; and a row the register closed with NO recorded rail run is a fault, because that is the one fact this ledger exists to hold. (4) LANE-B is a dated,
+    reasoned, TERMINAL move. (5) a LANE-C move must be PARKED as a row that reads OPEN in the registers - BUG-1361''s measured shape is an owner act that was never parked, so the lane read zero while the
+    work was blocked. (6) no wave opens while a corpus act is writing, enforced over the acts the clause NAMES and with the OBSERVATION WRITTEN INTO THE DECLARATION ROW, so the claim is auditable afterwards
+    instead of only at the instant it was made. THE WRITE RULE THAT MAKES AN APPEND-ONLY LEDGER USABLE. A row the audit faults can never be corrected: there is no compensating event, and deleting a row
+    would break the suffix invariant the append primitive proves. So every verb FOLDS AND AUDITS THE PROPOSED LEDGER BEFORE IT WRITES IT and refuses when the proposal would fault. Measured before that rule
+    existed: `--move --to LANE-C` without `--parked`, a second move of one row and a close of an already-closed row each appended a row that made the ledger PERMANENTLY red - a writer that can only add
+    faults. THE ROUTE IS DECLARED IN THE SAME ACT, AND THAT IS NOT DECORATION. `resolve_route.audit` judges an existing-but-unowned artifact BEFORE it judges an owed instrument (D-3560). Building the file
+    and leaving it unowned would have moved T-417 out of the owed population and into routing debt - the count would have looked like progress while nothing had been paid. So capability `lane_a_waves` is
+    declared with the instrument as its check and the ledger as its receipt, and the partition artifact in `owns` because this capability is its only reader and its own control reconciles the reading against
+    itself. MEASURED EFFECT: owed 70 -> 69, MUST 23 -> 22, and BOTH shrink-only ceilings followed the MEASUREMENT down in this commit with no licence, because a lowering needs none. Routing debt unchanged
+    at 16 tasks / 67 bugs. The instrument reports 45/45 known-answer controls, ruff clean, and the default run writes nothing (three ledgers byte-identical, `git status` identical). The first wave, W-001,
+    is DECLARED with the partition''s own fifteen ranked rows and ZERO closed: declaring a wave is the act that must precede working it, and claiming closures nobody has run would be the one thing this
+    ledger exists to make impossible. WHAT IS DELIBERATELY NOT DONE. No wave is worked here, no bug is closed by it, and BUG-1361 is NOT closed: its closure is the register-and-face repair its three in-force
+    owners describe. What this act builds is the door at which its cause is refused. The general reading of clause 6 ("a corpus act is WRITING") is not invented either: MEASURED 2026-11-18, 33 open tasks
+    name an S0-S6 artifact or checkpoint in their own gate, so a registry-wide predicate would refuse every wave for ever - the acts the clause does not cover are DISCLOSED in `corpus_acts.disclosed_uncovered`
+    (T-418) and printed whenever one reads open. And the 20 open bugs born after 2026-11-15 carry no lane: the report prints them as a NOTE, because a dated reading cannot classify a later bug and the honest
+    signal is that the reading needs retaking.'
+  files:
+  - scripts/lane_a_wave_report.py
+  - config/lane_a_waves.yaml
+  - config/capability_registry.yaml
+  - config/artifact_ownership.yaml
+  - config/decidability.yaml
+  - governance/lane_a_wave_journal.jsonl
+  - governance/session_plan_20260924.yaml
+  related:
+  - T-417
+  - D-3507
+  - D-3504
+  - D-3547
+  - D-3560
+  - D-3411
+  - D-3357
+  bugs:
+  - BUG-1361
+  does_not_supersede:
+  - D-3405
+  - D-3406
+  - D-3411

@@ -13,9 +13,9 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1659 decisions (census stamp 54b435844d01f727, 2026-11-18) · 1436 bugs (368 open / 1066 closed / 2 held; highest OPEN = BUG-1587) · 122 open tasks (MUST 38 / SHOULD 80 / WORTH 4; OWNER-moved 1, pipeline-moved 121; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1660 decisions (census stamp 6b0458567105d132, 2026-11-18) · 1436 bugs (368 open / 1066 closed / 2 held; highest OPEN = BUG-1587) · 122 open tasks (MUST 38 / SHOULD 80 / WORTH 4; OWNER-moved 1, pipeline-moved 121; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1659 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 920 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1659, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1660 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 921 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1660, D-2987/BUG-765)
 >
 > Open BUGS by severity (population = the census's 368 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 102 · 🟨 MED 199 · 🟩 LOW 52 · UNLABELLED 0 (BUG-757) of 368 open.
 >
@@ -16565,3 +16565,65 @@ here, one subject per act. It is not filed as a new owed-instrument task either,
 leave standing in plain sight: `outstanding_max` sits at 70 of 70 with zero slack, so the task that would stop the rot
 would breach the ceiling on the day it was born. The rule that forces an instrument and the ceiling that counts them
 are now in direct conflict, and that conflict is the next thing worth an owner's attention.
+D3564 (2026-11-18) — a wave is a claim about a process, and the registers cannot hold one.
+
+T-417 is a MUST row of the owner lane and its gate has named `scripts/lane_a_wave_report.py` since 2026-11-17. The
+file did not exist. That is a perfectly normal state for this repository — an owed instrument is a task that says
+"this could be decided if an instrument existed" — except that this row sits on top of the largest measured block of
+delegable work in the tree, and nothing could hold that block together without it.
+
+The fact that decided the shape is simple and was not obvious until it was written down: a wave is a claim about a
+PROCESS, and the registers cannot reconstruct a process. `governance/bug_status.json` records that a bug CLOSED. It
+does not record who closed it, whether the check the bug names was ever run, or whether the wave that contained the
+row existed before the work started. Those are exactly T-417's first three clauses, and all three are unobservable
+after the fact. So the act has to leave rows while it happens, in an append-only ledger, where a declaration's
+POSITION is its timestamp — which is what makes "declared before it started" checkable instead of asserted.
+
+Each clause is decided rather than described. A wave's row count is checked against the declared ceiling, and every
+row's lane is DERIVED from the partition artifact on every run, never stored: a stored lane is a second copy of a
+reading, which is the drift the route graph exists to end. A row the reading does not place is a fault and not an
+abstention, because an unclassified row is not LANE-A, it is unread — and the reading is the whole reason a wave may
+be run at all. A closure must name the conductor, so a delegate's claim of green is not representable in this ledger,
+which is a stronger guarantee than checking for one. And the closure command must resolve: a `python3` or `bash`
+target must be a tracked path, a `just` target must be a recipe the justfile defines, the rc must be the declared
+zero, and the bug must READ CLOSED in the register. The strongest version of that clause is the one worth keeping —
+when the bug's own block names a target, the command must be one of THEM, because clause 3's words are "the rail or
+check the bug NAMES", and a command that merely exists is a weaker claim than the gate made. Measured on the first
+attempt: `python3 scripts/gov_sync.py` could have closed any bug in the tree.
+
+The write rule is where an append-only ledger becomes usable at all. A row the audit faults can never be corrected:
+there is no compensating event, and deleting a row would break the suffix invariant the append primitive proves. So
+every verb folds and audits the PROPOSED ledger before it writes it, and refuses when the proposal would fault.
+Before that rule existed, three separate verbs appended rows that made the ledger permanently red — a move to LANE-C
+without the row it must park, a second move of one row, a close of an already-closed row — and the writer had no way
+back. A writer that can only add faults is a writer nobody can use.
+
+The route is declared in the same act, and that half is not bookkeeping. `resolve_route` judges an
+existing-but-unowned artifact BEFORE it judges an owed instrument. Building this file and leaving it unowned would
+have moved T-417 out of the owed population and into routing debt: the count would have improved while nothing had
+been paid, which is the accounting shape D-3560 exists to end. So the capability `lane_a_waves` is declared with the
+instrument as its check, the ledger as its receipt, and the partition artifact in `owns` — the last one because this
+capability is the only reader of that reading, and its own control reconciles the reading against itself.
+
+Measured: owed 70 to 69, MUST 23 to 22, and both shrink-only ceilings followed the measurement down in this commit.
+A lowering needs no licence, which is the point — the axis can only be paid by building, and this is the first time
+that payment arrived without a repair happening first. The instrument reports 45 known-answer controls held, ruff
+clean, and a default run that writes nothing: three ledgers byte-identical before and after, `git status` identical.
+Wave W-001 is declared with the partition's own fifteen ranked rows and zero closed. Declaring a wave is the act that
+must precede working it, and recording closures nobody has run would be the one thing this ledger exists to make
+impossible.
+
+What is deliberately not done matters as much. No wave is worked here and no bug is closed by it. BUG-1361 is not
+closed either: its closure is the register-and-face repair its three in-force owners describe, and what this act
+builds is the door at which its cause is refused. Clause 6 is not generalised: measured on the day, 33 open tasks
+name an S0-S6 artifact or checkpoint in their own gate, so a registry-wide "a corpus act is writing" predicate would
+refuse every wave for ever — the acts the clause does not cover are declared instead, one of them (T-418) reads open
+today, and the report prints it. And twenty open bugs born after 2026-11-15 carry no lane, because a reading taken on
+a date cannot place a bug born after it; the report prints the count, the head of the population and the sentence
+that makes it actionable: retake the reading.
+
+Two neighbouring vocabularies use the same words and the file says so rather than leaving a reader to reconcile them.
+`check_bug_lanes.py` declares lanes of CLOSING ACT — how a row is closed — and `lib/free_wave_shape.py` declares the
+shapes of a free-tier fan-out wave, a wave of delegated tasks. This file's lane is D-3507's repo-text/corpus/decision
+axis and its wave is a declared set of at most fifteen bugs. The three are disjoint, and the cost of saying so is one
+paragraph.

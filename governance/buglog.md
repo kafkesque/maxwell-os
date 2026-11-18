@@ -50618,6 +50618,59 @@ before the cause is known would hide a coverage defect under 36 reasons.
 series. (2) Restore the join if it was a regression; if the items genuinely have no owner, disposition them per item.
 (3) THEN the ceiling follows the reading down, which is the only direction it may move.
 
+
+
+**RE-MEASURED 2026-11-18 (the bug's own remedy step 1), AND THE "TELL" ABOVE IS WRONG WHILE THE OUTCOME IS RIGHT.**
+This is written before any repair, so the next reader does not chase the cause this paragraph names.
+
+*(a) The instrument did not change.* `git diff 51a1324d HEAD -- scripts/resolve_route.py` is EMPTY: the matcher, `owning`,
+`outcome` and the ceiling rule are byte-identical to the commit that MEASURED 14/57. So no regression can be hidden in
+the reader.
+
+*(b) No capability lost an artifact.* Diffed `owns:` per capability between `51a1324d:config/capability_registry.yaml`
+and HEAD: **0 owned tokens lost**, two capabilities ADDED (`production_distance`, `reclaim`), and two existing ones
+GAINED tokens (11 and 4). The join did not shrink.
+
+*(c) The old tree really did read 14/57.* A detached worktree at `51a1324d` runs its own rail and prints
+`tasks 14/14 bugs 57/57`. The ceiling was honest on the day it was measured.
+
+*(d) So WHERE the delta came from, measured item by item.* Same probe, both trees: unrouted open items **162 -> 202**;
+unrouted TASKS **30 -> 51** (debt 14 -> 33 after per-item overrides); 49 items NEWLY unrouted, of which **24 are
+tasks**, and `T-391, T-393, T-398, T-399, T-402..T-407, T-410, T-412, T-413, T-416, T-417` and the bugs
+`BUG-1419..BUG-1572` were all CREATED AFTER 2026-11-10. Three old tasks left by being CLOSED (T-109, T-110, T-374).
+**Not one previously-routed item lost its route.** The list "opens with T-105, T-106, T-108, T-113..." because those ids
+sort first and they were ALREADY unrouted on the ceiling's own day — the inference from that ordering ("something
+REMOVED the route") does not follow, and this is the BUG-1353/D-3273 shape again: a true observation read as a claim
+it does not support. The debt rose because new rows are born unrouted, which is precisely what the ceiling's comment
+tried to forbid and what nothing at the door enforces.
+
+**THE ACTUAL CAUSE IS A CONFLICT BETWEEN TWO LIVE RULES, AND IT IS STRUCTURAL RATHER THAN AN OVERSIGHT.** Every one of
+the 21 new unrouted tasks cites, as its `absent` fact, exactly the instrument it OWES — `scripts/check_loss_origin.py`,
+`scripts/check_excerpt_boundary.py`, `scripts/check_figure_index.py`, `scripts/check_page_image_scope.py`,
+`scripts/micro_run_report.py` — and its `exists_unowned` fact is a receipt or config file (`governance/evidence/*`,
+`config/eval_integrity.yaml`). Then:
+  * **RULE A** — D-3544/BUG-1577: an `instrument_missing` row MUST NAME a runnable command as its `gate`, so a
+    correctly-born row cites a path that does not exist.
+  * **RULE B** — the route graph's own definition: an item routes only when it cites an artifact that EXISTS and is
+    OWNED. An absent path routes to nothing, by design and correctly.
+  * **RULE C** — D-405/BUG-488: a capability may NOT claim to own a path that does not exist, so the instrument can
+    not be pre-declared into a capability's `owns:` either.
+A is mandatory, B and C make A's output unroutable, and the only escape is the per-item `unrouted:` override — a
+judgement each. So the graph double-charges one fact: the row is already tracked as OWED by
+`config/decidability.yaml#ceiling.outstanding_max`, whose population "EXPIRES BY ITSELF the day a named file exists"
+(D-3547), and it is charged again here as route debt that cannot expire. That is the future tax: the tree's own
+discipline makes every correctly-written MUST row a permanent route-debt unit, and the ceiling can only fall by
+weakening the discipline or by hand-dispositioning 33+74 rows.
+
+**REVISED REMEDY, IN ORDER — the first step is a DECISION, not a disposition.** (1) Give the graph a declared outcome
+for a row whose `gate` names its own owed instrument and which carries `no_command_reason: instrument_missing` — it is
+ROUTED BY DIRECTION, not unowned, and its arrival is already the decidability rail's expiry event. That is a
+capability/semantics decision (D-3023/D-3212 lineage) and must be minted, not patched. (2) Restore routes where an
+EXISTING artifact genuinely has an owner-shaped home but no capability claims it — measured, these are real:
+`scripts/check_supersession_graph.py` (T-325), `config/config_defaults_census.json` (T-113),
+`scripts/agent_context_probe.py` (T-193). (3) ONLY THEN the ceiling follows the reading down, and a BIRTH door at the
+register inflow (the D-3521 predicate set) stops the population growing again — a door that, today, would refuse
+exactly the rows D-3544 REQUIRES, which is why (1) must land first.
 ## BUG-1588 (HIGH, FIXED 2026-11-17 by D-3553's act) — BUG-1540 WAS CLOSED BY CHMOD-ING 932 FILES AND THE WRITER WAS NEVER TOUCHED, SO THE NEXT RUN OF ANY WRITER RE-CREATED THE DEFECT — A REPAIR APPLIED TO THE ARTIFACTS AND NOT TO THE INSTRUMENT IS A REPAIR WITH A SCHEDULED RELAPSE
 
 **Found by my own act, which is the only honest way to report it.** Regenerating `archive/index.yaml` (the stale-face fix

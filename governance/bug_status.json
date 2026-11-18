@@ -3871,6 +3871,16 @@
       "events": 1,
       "artifacts": [
         "config/capability_registry.yaml",
+        "config/config_defaults_census.json",
+        "config/decidability.yaml",
+        "config/eval_integrity.yaml",
+        "scripts/agent_context_probe.py",
+        "scripts/check_excerpt_boundary.py",
+        "scripts/check_figure_index.py",
+        "scripts/check_loss_origin.py",
+        "scripts/check_page_image_scope.py",
+        "scripts/check_supersession_graph.py",
+        "scripts/micro_run_report.py",
         "scripts/resolve_route.py"
       ]
     }

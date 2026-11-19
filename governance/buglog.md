@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1685 decisions (census stamp 8e9289044d8c85da, 2026-11-19) · 1456 bugs (365 open / 1089 closed / 2 held; highest OPEN = BUG-1614) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1685 decisions (census stamp 8e9289044d8c85da, 2026-11-19) · 1456 bugs (364 open / 1090 closed / 2 held; highest OPEN = BUG-1614) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1685 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 946 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1685, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 365 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 13 · 🟧 HIGH 103 · 🟨 MED 198 · 🟩 LOW 51 · UNLABELLED 0 (BUG-757) of 365 open.
+> Open BUGS by severity (population = the census's 364 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 13 · 🟧 HIGH 103 · 🟨 MED 197 · 🟩 LOW 51 · UNLABELLED 0 (BUG-757) of 364 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -65,7 +65,7 @@
 >
 > **Open bugs, most severe first:** 🟥 BUG-264 · 🟥 BUG-464 · 🟥 BUG-465 · 🟥 BUG-468 · 🟥 BUG-475 · 🟥 BUG-484 · 🟥 BUG-524 · 🟥 BUG-559 · 🟥 BUG-638 · 🟥 BUG-642 · 🟥 BUG-650 · 🟥 BUG-651.
 >
-> _the face is a VIEW: 12 of 365 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 364 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 <!-- GOV-INDEX:END -->
 
 <!-- GOV-HISTORY:START (D-2981/D-2986) - below this line a face makes NO LIVE CLAIM: the INDEX sections are declared HAND INDEXES (row-joined on every run of the rail, never the authority) and the rest is DATED HISTORY (append-only). The DERIVED block above is the ONE authority for the current state. -->
@@ -52533,3 +52533,25 @@ the pinned run is retired. Prefer the census population.
 
 WHAT IS NOT CLAIMED. The rail is not wrong today: it names its checkpoint, prints 592/0, and its config declares the
 legacy position. This bug is about the population surviving a change of run, not about today's verdict.
+
+## BUG-223 (MED, CLOSED 2026-11-19 by measurement — no corpus act, no model) — THE `'[]'` SHAPE HAS NO POPULATION AND THE SHARED PARSER ALREADY NORMALISES IT
+
+CLOSED ON TWO MEASUREMENTS TAKEN TODAY, both re-runnable in seconds. This row sat in LANE-B because its closing act
+was read as "corpus act"; it needed two reads.
+
+ (1) THE POPULATION IS ZERO, in both places the bug could live:
+       sqlite3 -> select count(*) from fbs where discipline_raw='[]'            -> 0
+       frozen batch-1 fixture (stage2_extract/corpus-pass-20261112, 2064 rows)  -> 0 unparseable, 0 with the shape
+ (2) THE REMEDY THE BUG ITSELF NAMED HAS LANDED: `pipeline/schemas.py#parse_domains` short-circuits
+     `if not text or text in ("[]", "null", "None"): return []` (line ~646), so the empty-list shape is normalised
+     at READ time by the one shared parser, not repaired row by row. The bug's own text asked for exactly this
+     helper and for the 17,247-false-flag class that hand-written `strip("[]")` parsers caused to be ended.
+
+WHAT IS NOT CLAIMED. Not that the shape can never be written again - only that no row carries it, and that every
+reader goes through one parser that cannot mis-read it. If a future writer emits it, the population query above is
+the one-line detector and it is cheap to re-run.
+
+WHY THIS MATTERS BEYOND THE ROW. It is the first LANE-B row closed without a corpus act, and it is the shape of most
+of the rest: the lane was populated by "the closing act is a pipeline act", and nobody asked whether the act in
+question needs COMPUTE or only a READ. D-3474 clause 3 forbids RE-EXTRACTION (its words: "a rerun would re-spend
+~117 h to produce rows the same gate would hold"); it does not forbid reading what those rows already recorded.

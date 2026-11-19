@@ -2,7 +2,7 @@
 
 Re-derive with `python3 scripts/bug_status.py` (source: `governance/buglog.md`).
 
-**365 open** / 1089 closed / 2 held of 1456 ids.
+**364 open** / 1090 closed / 2 held of 1456 ids.
 C15 append-to-handoffs required: **True** (threshold 5).
 
 **DIVERGENT 0** open id(s) whose OWN last paragraph claims a
@@ -15,7 +15,6 @@ closure that no header event records (BUG-481). They stay counted OPEN - the hea
 | BUG-151 | (MED, OPEN, 2026-08-20) — taxonomy structural overlap (education dual-listed + 267 raw aliases) | 1 |
 | BUG-160 | (MED, OPEN, 2026-08-21) — evidence-passage topical relevance not verified | 1 |
 | BUG-169 | (MED, OPEN, 2026-08-24) — TI parameters empty on 31/143 single-source + 100/307 singleton | 1 |
-| BUG-223 | (MED, OPEN, 2026-09-05) — '[]' literal-array hygiene (54 emerging FBs) | 1 |
 | BUG-224 | (HIGH, OPEN, 2026-09-05) — OMLX server wedges under sustained load (MITIGATED D2581) | 1 |
 | BUG-228 | (LOW, OPEN, 2026-09-08) — Dead/aspirational schema fields — 0 code references | 1 |
 | BUG-237 | (MED, OPEN, 2026-09-10) — production fbs.depth unverified silver (PARTIALLY ADDRESSED D2610/D2611) | 1 |

@@ -3,8 +3,8 @@
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
   "total_ids": 1456,
-  "open_n": 365,
-  "closed_n": 1089,
+  "open_n": 364,
+  "closed_n": 1090,
   "held_n": 2,
   "c15_threshold": 5,
   "c15_must_append_to_handoffs": true,
@@ -32,12 +32,6 @@
     {
       "id": "BUG-169",
       "title": "(MED, OPEN, 2026-08-24) \u2014 TI parameters empty on 31/143 single-source + 100/307 singleton",
-      "events": 1,
-      "artifacts": []
-    },
-    {
-      "id": "BUG-223",
-      "title": "(MED, OPEN, 2026-09-05) \u2014 '[]' literal-array hygiene (54 emerging FBs)",
       "events": 1,
       "artifacts": []
     },
@@ -3916,6 +3910,7 @@
     "BUG-220",
     "BUG-221",
     "BUG-222",
+    "BUG-223",
     "BUG-226",
     "BUG-227",
     "BUG-229",

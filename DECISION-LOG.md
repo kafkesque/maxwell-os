@@ -13,9 +13,9 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1697 decisions (census stamp fa4a97d502874196, 2026-11-19) · 1463 bugs (366 open / 1095 closed / 2 held; highest OPEN = BUG-1621) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1698 decisions (census stamp 3d0af741168041a6, 2026-11-19) · 1463 bugs (366 open / 1095 closed / 2 held; highest OPEN = BUG-1621) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1697 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 958 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1697, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1698 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 959 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1698, D-2987/BUG-765)
 >
 > Open BUGS by severity (population = the census's 366 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 13 · 🟧 HIGH 106 · 🟨 MED 196 · 🟩 LOW 51 · UNLABELLED 0 (BUG-757) of 366 open.
 >
@@ -17621,3 +17621,87 @@ rather than implying the axis is now correct.
 **0.50** of its composite from a ratio that is *vacuous* rather than independent. Same defect class as the domain limb,
 on **double** the weight. Bundling two ontology rulings into one act is how a repair becomes unauditable, so it is
 filed, measured and left for its own ruling.
+# D-3602 — a repair that makes a cell load-bearing owes an instrument that reads that cell
+
+## The one-sentence version
+
+The serving gate grew a **fifth limb** that reads the three numbers every ISOR composite is made of — `author_score`,
+`domain_score`, `count_score` — because until tonight **nothing in the tree read them**, and last night's repair (D-3601)
+rewrote one of them 5,698 times.
+
+## Why this, and why now
+
+Four limbs already existed. They compare:
+
+| limb | what it compares | what it cannot see |
+|---|---|---|
+| 1 (D274a) | stored **status** vs the verification record | — |
+| 2 (BUG-499) | stored **label** vs the same record | — |
+| 3 (BUG-1393/1394) | stored **rating** and stored **composite** | the numbers the composite is a sum *of* |
+| 4 (BUG-1620) | what a **query returns** | — (it measures the read path) |
+| **5 (this)** | the three **component scores** | — |
+
+So a wrong component sitting under a right composite was **green in every instrument in the tree**. That is BUG-1617's
+defect class — *a cell exists, is load-bearing, and nothing reads it* — one level down, resting on the very cell D-3601
+had just rewritten.
+
+It arrived **after** the repair on purpose: before D-3601 the domain component had one value shape and no reader, so the
+repair is what made it load-bearing — and *a repair may not be settled by an instrument that cannot see it* (D-3273 read
+backwards).
+
+## Measured
+
+- selftest **33/33** controls fire (was 27/27); six are new and **paired**.
+- full rail, exit 0: rating 6,597 MATCH / 3 mismatch (ceiling 3) / 1,049 absent; composite **0** mismatch; counts **0**;
+  **components 0** (ceiling 0); read path opt-in 7,649 of 7,649, default 4,514.
+- predicted before the code was written: the limb reads **0**, because the only three rows whose components materially
+  disagree are the three the **rating** limb already owns. Predicted 0, produced 0, for the stated reason.
+
+## The zero is not a hole — and it was verified, not assumed
+
+A row whose rating mismatches is owned by the rating limb and is **never counted here** (D-3436: one defect, one owner).
+That single owner is sufficient only because the one lawful repair writes the **whole** `isor` object in a single
+`SET isor = ?` — so the components are corrected **with** the rating. The owner is single because there is one *action*,
+not because the component was judged unimportant.
+
+## One control caught this act
+
+The first stale-component control was written with a hardcoded value and read **MATCH** — the fixture's derived
+`domain_score` is already 0.0, so the "perturbation" was a no-op. It now perturbs to a value that provably differs
+whichever value the derivation returns. *A control that cannot fire is a comment with a tick beside it.*
+
+## Monitoring round 2 on the domain repair — still provisional
+
+The bug entry's own declared snippet, run unchanged: **5,704** single-work rows; `domain_score > 0` **0** (band 0);
+`composite > 0.583` **0** (band 0); mean composite **0.5829** (band ≈0.583). All four in band, second round. D-3601 stays
+provisional by your word, and this record ships the **instrument**, not the consolidation.
+
+## The near-miss worth keeping
+
+The same question asked over a *different* population reads: 6,600 rows with a composite, **825** above 0.5833, mean
+**0.6169**. Both numbers are true and only one belongs to D-3601. A reader who pasted the corpus-wide query against a band
+that says "MUST be 0" would have concluded that an act **in band** had failed. *A reading without its population is a
+number nobody can check* — a principle this corpus already carries, so nothing new was minted for it; the population is
+restated at the point of use instead.
+
+## The lever that turned out to be already installed
+
+The fast-track plan named a "pre-mint linter" (~20 lines) as the second-highest-leverage saving, because the mint refused
+tonight's work four times. On inspection **the linter exists**: `--mint <record.yaml>` without `--apply` is a fail-closed
+preview that already refuses an unowned bug, a second in-force owner without an acknowledgement, a D-token that resolves
+to no record, a missing file, and a whole-payload clone. Every one of tonight's four refusals was catchable by it.
+
+So the defect was never a missing instrument — it was **order**: the preview was run last instead of first. Writing a
+20-line copy of those rules would have created a **second home** for the mint's own validators (C12/C21) — precisely the
+class of defect the standing rule of 2026-11-19 forbids. **The lever is deducted, not built.**
+
+## What it found on its first run
+
+The preview refused this record for not acknowledging **D-3600** as an owner of BUG-1619 — because D-3600's `bugs:` list
+names BUG-1619 although its subject is the **re-take gate**, and BUG-1619 appears there only as a fixture.
+
+`bugs:` is an **ownership** claim, not a citation. An act that merely *reads* a bug's id should name it in prose. The tax
+is visible immediately: every future record on a long-lived bug must enumerate every prior owner, so **one fixture-use
+adds a permanent acknowledgement to every future act on that bug**. D-3600's cell is not rewritten here (an ownership list
+is not cosmetic and this route does not amend history); the question to ask before naming a bug is recorded instead:
+*does this act CHANGE this bug, or merely READ it?*

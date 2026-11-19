@@ -45473,3 +45473,195 @@ decisions:
     measured and NOT bundled: bundling two ontology rulings into one act is how a repair becomes unauditable.
 
     '
+- id: D-3602
+  state: ACTIVE
+  date: 2026-11-19
+  by: 'owner word (provisional path: keep D-3601 and the fast-track levers provisional, add the instrument that makes the repaired cell falsifiable); R5 APPROVE sha256_16=cd468b18c9980c6c on a different
+    model family'
+  category: SERVING GATE / ISOR COMPONENT SCORES (BUG-1619, D-3601, D-3436, D-3273, BUG-1617, BUG-1394)
+  title: A REPAIR THAT MAKES A CELL LOAD-BEARING OWES AN INSTRUMENT THAT READS THAT CELL - THE FIFTH RAIL LIMB MEASURES THE THREE COMPONENT SCORES THE COMPOSITE IS A SUM OF, AND IT READ 0 ON THE DAY IT
+    WAS BUILT BECAUSE THE THREE DISAGREEING ROWS ALREADY HAVE AN OWNER WHOSE ONE REPAIR FIXES ALL THREE
+  bugs:
+  - BUG-1619
+  does_not_supersede:
+  - D-3600
+  - D-3601
+  files:
+  - scripts/check_serving_gate.py
+  - config/serving_gate.yaml
+  - governance/buglog.md
+  decision: 'THE FIFTH LIMB OF THE SERVING GATE IS `evaluate_isor_components`, AND IT COMPARES THE THREE NUMBERS THE COMPOSITE IS
+
+    A WEIGHTED SUM OF: `author_score`, `domain_score`, `count_score`.
+
+
+    WHY IT DID NOT EXIST AND WHY IT DOES NOW. The four limbs that preceded it compare a stored RATING (a claim about the
+
+    world), a stored COMPOSITE (a sum), a stored COUNT (what the object summarises) and a read PATH (what a query
+
+    returns). NONE of them compared the components. So a wrong component carrying a right composite was GREEN in every
+
+    instrument in this tree - BUG-1617''s defect class (a cell no instrument reads) one level down, resting on the very
+
+    cell D-3601 rewrote 5,698 times. The limb arrived AFTER the repair rather than before it on purpose: before
+
+    2026-11-19 `domain_score` had one value shape and no reader, so the repair is what made the cell load-bearing, and a
+
+    repair may not be settled by an instrument that cannot see it (D-3273 read backwards).
+
+
+    WHAT IT MEASURES, IN ONE SENTENCE. Given a row whose rating, composite and counts ALL re-derive, does each of the
+
+    three component scores still equal the value the ONE derivation (`pipeline.schema_accessor.isor_score`) produces for
+
+    that row''s own cells - with an ABSENT component reported as ABSENT and never as zero (D-2957), and a non-numeric
+
+    component reported as a mismatch rather than an exemption.
+
+
+    WHY THE SEED IS 0 AND NOT A MEASURED RESIDUE. MEASURED at birth: 3 rows in the store have components that disagree,
+
+    and they are EXACTLY the 3 BUG-1616 held rows the RATING limb already reports (78f2b11049bc, ab0be39eb8c1,
+
+    a8d1c57c6519). A rating-mismatched row is owned by the rating limb and is never counted here - the same rule the
+
+    score and count limbs already follow (D-3436: one defect, one owner, no second bookkeeping). The limb therefore
+
+    reads 0 against a ceiling of 0, and the next component that disagrees with its derivation is a DEFECT on the first
+
+    occurrence.
+
+
+    AND THE SINGLE OWNER IS SUFFICIENT, VERIFIED RATHER THAN ASSUMED. The only lawful repair for a rating-mismatched row
+
+    is `scripts/rederive_isor_store.py`, whose write is ONE statement - `SET isor = ?` carrying the WHOLE derived object
+
+    - so the components are corrected WITH the rating. The owner is single because there is one ACTION, not because the
+
+    component was judged unimportant.
+
+
+    THE CONTROLS ARE PAIRED, AND ONE OF THEM CAUGHT THIS ACT. Six new known-answer controls (selftest 27 -> 33): a
+
+    component that disagrees while claim, composite and counts all agree MUST fire; the same row carrying the DERIVED
+
+    components MUST NOT; a component the object does not carry is a MISMATCH not a zero; a component that is not a
+
+    number is a MISMATCH not an exemption; a rating-mismatched row is not double-booked; an absent `isor` cell stays
+
+    ABSENT. The first control was written with a hardcoded stale value and read MATCH - because the fixture''s derived
+
+    `domain_score` is already 0.0, so the "perturbation" was a no-op. It now perturbs to a value that provably differs
+
+    whichever value the derivation returns. A control that cannot fire is a comment with a tick beside it.
+
+
+    WHAT THIS DOES NOT DO. It does not touch D-3601, which stays PROVISIONAL by owner word: this record ships the
+
+    instrument, not the consolidation. It does not repair BUG-1621 (the author limb) - that ratio is still 1.0 on a
+
+    single-work row and its ceiling of 0.583 must not be read as "a single-work claim now scores low". And it does not
+
+    close BUG-1619: the monitoring readings are the instrument that decides when that closes.
+
+    '
+  measured: 'MEASURED 2026-11-19, $0 marginal, local only, read-only: the rail opens the store `mode=ro` and this act contains no
+
+    write path at all.
+
+
+    SELFTEST: 33 of 33 known-answer controls fire (was 27 of 27 before this limb).
+
+    RAIL, full store, exit 0: 7,649 rows; 7,649 status MATCH; isor RATING 6,597 MATCH / 3 mismatch (ceiling 3) / 1,049
+
+    absent; isor SCORE 6,597 MATCH / 0 mismatch; isor COUNTS 6,597 MATCH / 0 mismatch; isor COMPONENT SCORES 6,597 MATCH
+
+    / 0 mismatch (ceiling 0); D2330 read path opt-in 7,649 of 7,649, default 4,514.
+
+
+    THE PRE-MEASUREMENT THAT PREDICTED THE ZERO: 3 rows carry component disagreements and all 3 are rating mismatches, so
+
+    the limb''s own population is empty by construction. Predicted 0, produced 0, for the stated reason.
+
+
+    MONITORING ROUND 2 FOR D-3601 (the bug entry''s own declared re-take snippet, run unchanged): single-work rows 5,704;
+
+    `domain_score > 0` 0 (band: 0); `composite > 0.583` 0 (band: 0); mean composite 0.5829 (band: ~0.583). All four in
+
+    band, second consecutive round, so D-3601 remains provisional rather than consolidated - as instructed.
+
+
+    THE NEAR-MISS THIS ACT RECORDED RATHER THAN FIXED. The same question asked over a DIFFERENT population reads: 6,600
+
+    rows carrying a composite, 825 rows above 0.5833, mean 0.6169. Both readings are true and only one belongs to
+
+    D-3601. A reader who pasted the corpus-wide query against a band that says "MUST be 0" would have concluded that an
+
+    act that is in band had failed. A reading without its population is a number nobody can check - a principle this
+
+    corpus already carries (`task_register.citation_debt`), so nothing new was minted for it; the block restates the
+
+    population at the point of use instead.
+
+    '
+  verification: "Re-runnable, deterministic, $0, no writes:\n  python3 scripts/check_serving_gate.py --selftest   # 33/33 controls, 6 of them this limb's, paired\n  python3 scripts/check_serving_gate.py\
+    \              # the COMPONENT limb must read 0 mismatch (ceiling 0)\n  pytest -q  (or) python3 scripts/check_serving_gate.py --selftest && python3 tests/test_retrieval_quarantine_contract.py\nThe limb\
+    \ fails CLOSED by construction: an unreadable config key, an absent component, a non-numeric component and a\nstore column that is not JSON all produce a DEFECT (exit 1) or a named non-match, never\
+    \ a green.\n"
+  rationale: 'WHY AN INSTRUMENT AND NOT ANOTHER REPAIR. The defect class this closes is "a cell exists, is load-bearing, and nothing
+
+    reads it". The repair for that class is never another repair - it is a reader. Two of tonight''s four findings were
+
+    instances of it (BUG-1620''s read path, and this), and both were invisible to every rail while being visible to one
+
+    well-aimed comparator.
+
+
+    WHY IT WAS NOT BUNDLED INTO D-3601. A repair''s record may state what the repair did; an instrument''s record states
+
+    what is now falsifiable. Bundling them would let the repair''s success be evidence for the instrument''s correctness,
+
+    which is the generator-is-not-the-verifier error one level up (R5/D-3435 clause 2).
+
+
+    THE LEVER THAT TURNED OUT TO BE ALREADY INSTALLED, MEASURED AND DEDUCTED RATHER THAN BUILT. The fast-track plan named a
+
+    "pre-mint linter" (~20 lines) as the second-highest-leverage saving, on the evidence that tonight''s minting was
+
+    refused four times. On inspection the linter EXISTS: `scripts/recompute_decision_summary.py --mint <record.yaml>`
+
+    without `--apply` is a fail-closed PREVIEW that already refuses an unowned bug, a second in-force owner without
+
+    `does_not_supersede:`, a D-token that resolves to no record (D-3034), a cited file that does not exist, and a
+
+    whole-payload clone of a record on disk. Every one of tonight''s four refusals was catchable by it. So the defect was
+
+    never a missing instrument - it was ORDER: the preview was run last instead of first. Writing a 20-line copy of those
+
+    rules would have created a SECOND HOME for the mint''s own validators, which is C12/C21 and precisely the class of
+
+    defect the standing rule of 2026-11-19 forbids. The lever is therefore DEDUCTED: preview the payload in the same
+
+    second it is authored, before the act''s other work is paid for.
+
+    AND THE PREVIEW CAUGHT AN OWNERSHIP DEFECT IN THE REGISTER WHILE IT WAS AT IT, WHICH IS THE POINT OF RUNNING IT
+
+    FIRST. This act''s payload acknowledged D-3601 (the repair) and was refused for not acknowledging D-3600 as well -
+
+    because D-3600''s `bugs:` list names BUG-1619 although its subject is the RE-TAKE GATE and BUG-1619 appears in it only
+
+    as a boundary-control FIXTURE. `bugs:` is an OWNERSHIP claim, not a citation: an act that merely READS a bug''s id
+
+    should name it in prose and leave `bugs:` to the acts that change the bug''s state or evidence. The tax that
+
+    over-claim creates is exactly what was paid here - the next record on a long-lived bug must enumerate every prior
+
+    owner, so ONE fixture-use adds a permanent acknowledgement to every future act on that bug. D-3600''s cell is not
+
+    repaired here (an ownership list is not a cosmetic field and this route does not amend history); it is recorded so
+
+    the mistake is not repeated, and the question asked before naming a bug is: does this act CHANGE this bug, or merely
+
+    READ it?
+
+    '

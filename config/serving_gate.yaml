@@ -237,6 +237,21 @@ rail:
   #: selftest controls come as a PAIR (too narrow on the opt-in; too wide on the default).
   #: SHRINK-ONLY, seeded at the post-repair measurement of 0.
   max_retrieval_mismatch: 0
+  #: BUG-1619/D-3601 (2026-11-19): the FIFTH limb - the object's COMPONENT SCORES. The four limbs above compare a
+  #: stored RATING, a stored COMPOSITE, a stored COUNT and a read PATH; NONE compares author_score / domain_score /
+  #: count_score, the three numbers the composite is a weighted sum OF. A wrong component under a right composite
+  #: was therefore green in every instrument in this tree - BUG-1617's defect class (a cell nothing reads) one
+  #: level down, on the very cell D-3601 rewrote 5,698 times.
+  #: WHY IT ARRIVED AFTER THE REPAIR, NOT BEFORE: before D-3601 domain_score had one value shape and no reader; the
+  #: repair is what made it load-bearing, so the repair is what owes it an instrument (D-3273 read backwards: a
+  #: repair may not be settled by an instrument that cannot see it).
+  #: MEASURED at birth, and why the seed is 0 rather than a residue: 3 rows disagree, and they are EXACTLY the 3
+  #: BUG-1616 held rows the RATING limb already owns - so this limb adds no second bookkeeping (D-3436). A row whose
+  #: rating mismatches is never counted here, exactly as in the score and count limbs, and that single owner is
+  #: sufficient ONLY because the lawful repair (scripts/rederive_isor_store.py) writes SET isor = ? with the WHOLE
+  #: derived object - the components are corrected WITH the rating, so there is one defect and one action.
+  #: SHRINK-ONLY: the next component that disagrees with its derivation is a DEFECT on the first occurrence.
+  max_isor_component_mismatch: 0
   # SHRINK-ONLY tolerances. MEASURED 2026-09-25 (first run of the rail): 7,995 rows, 0 status mismatch,
   # 0 reason mismatch, 0 undecidable, PASS 5,023 all carrying reason 'entail'. Raising either number is a
   # declared decision, not an edit.

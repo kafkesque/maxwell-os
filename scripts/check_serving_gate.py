@@ -90,6 +90,12 @@ ISOR_COUNT_MATCH, ISOR_COUNT_MISMATCH = "ISOR_COUNT_MATCH", "ISOR_COUNT_MISMATCH
 #: quarantined rows - because a SECOND filter on `classification_status`, added when that column was constant 'CLEAN'
 #: (a no-op) and later re-derived FROM `status` (a copy), excluded exactly the population the opt-in exists for.
 RETRIEVE_MATCH, RETRIEVE_MISMATCH = "RETRIEVE_MATCH", "RETRIEVE_MISMATCH"
+#: BUG-1619/D-3601: the FIFTH limb - the object's COMPONENT SCORES. Three limbs already compare a stored cell
+#: (rating, composite, counts) and NONE compares the three numbers the composite is made of. D-3601 rewrote
+#: `domain_score` on 5,698 rows, and until this limb exists a wrong component with a right composite would have been
+#: invisible to every instrument in the tree. MEASURED at the moment it was added: 3 rows disagree, and they are
+#: THE SAME 3 rows the rating limb already owns - so this limb reads 0 and adds no second bookkeeping (D-3436).
+ISOR_COMPONENT_MATCH, ISOR_COMPONENT_MISMATCH = "ISOR_COMPONENT_MATCH", "ISOR_COMPONENT_MISMATCH"
 #: The composite's own tolerance, IMPORTED from the derivation that rounds it (C21): two numbers differing by less
 #: than half the last printed digit are the SAME number, and a comparator that used `==` on floats would invent a
 #: defect out of binary representation - the instrument's error, never the store's.
@@ -99,6 +105,7 @@ REQUIRED_KEYS = (
     "col_isor", "max_status_mismatch", "max_reason_mismatch", "max_undecidable", "max_label_mismatch",
     "label_relationship", "col_source_books", "col_source_ids", "col_domains", "max_isor_mismatch",
     "max_isor_score_mismatch", "max_isor_count_mismatch", "max_retrieval_mismatch",
+    "max_isor_component_mismatch",
 )
 
 
@@ -365,6 +372,69 @@ def evaluate_isor_count(
     return ISOR_COUNT_MATCH, ""
 
 
+COMPONENT_KEYS: tuple[str, ...] = ("author_score", "domain_score", "count_score")
+
+
+def evaluate_isor_components(
+    isor_raw: object, source_books: object, source_ids: object, domains: object
+) -> tuple[str, str]:
+    """BUG-1619/D-3601: re-derive the three COMPONENT SCORES the composite is a weighted sum of.
+
+    WHY THIS LIMB EXISTS, AND WHY IT ARRIVED AFTER THE REPAIR RATHER THAN BEFORE IT. `evaluate_isor` compares the
+    RATING (a claim about the world), `evaluate_isor_score` compares the COMPOSITE (a sum), and `evaluate_isor_count`
+    compares the COUNTS (the inputs the object summarises). NONE of them compares `author_score`, `domain_score` or
+    `count_score` - the three numbers the sum is made of. MEASURED 2026-11-19, the day D-3601 rewrote `domain_score`
+    on 5,698 rows: a wrong component carrying a right composite would have been green in every rail in this tree,
+    which is BUG-1617's defect class one level down (a cell no instrument reads).
+
+    It arrived AFTER the repair because the repair is what made the cell load-bearing: before 2026-11-19 the
+    domain component had one value shape and no reader; now it is the cell that decides whether a single-work claim
+    is credited with corroboration breadth, so it must be falsifiable (D-3273: a verdict may not claim more than its
+    instrument - and here the reverse: a REPAIR may not be settled by an instrument that cannot see it).
+
+    DOUBLE-BOOKING (D-3436): a row whose RATING already mismatches is owned by the rating limb and is NOT counted
+    here, exactly as in the score and count limbs. The three rows this limb would otherwise report are precisely
+    the three the rating limb reports. THAT IS SUFFICIENT, and it was verified rather than assumed: the only lawful
+    repair for a rating-mismatched row is scripts/rederive_isor_store.py, whose write is a single statement
+    "SET isor = ?" carrying the WHOLE derived object - so the components are corrected WITH the rating, and the
+    owner is single because there is one ACTION, not because the component was judged unimportant.
+
+    Args:
+        isor_raw: the stored `isor` cell (JSON string or parsed dict).
+        source_books: the stored raw provenance (filenames).
+        source_ids: the stored CANONICAL source identities.
+        domains: the stored domains list.
+
+    Returns:
+        (outcome, detail) where outcome is one of ISOR_COMPONENT_MATCH / ISOR_COMPONENT_MISMATCH, or one of the
+        rating limb's outcomes when the row belongs to it.
+    """
+    outcome, detail = evaluate_isor(isor_raw, source_books, source_ids, domains)
+    if outcome != ISOR_MATCH:
+        return outcome, detail
+    stored = _parse_isor(isor_raw) or {}
+    derived = _derive_isor(source_books, source_ids, domains)
+    bad: list[str] = []
+    for key in COMPONENT_KEYS:
+        have, want = stored.get(key), derived.get(key)
+        if have is None:
+            #: ABSENT IS NOT ZERO (D-2957): a component the object does not carry cannot be compared, and calling
+            #: it a match would let a stripped object pass every limb.
+            bad.append(str(key) + " ABSENT")
+            continue
+        if isinstance(have, bool) or not isinstance(have, (int, float)):
+            bad.append(str(key) + " " + repr(have) + " is not a number")
+            continue
+        if abs(float(have) - float(want)) > 1e-9:
+            bad.append(str(key) + " " + repr(have) + "!=" + repr(want))
+    if bad:
+        return ISOR_COMPONENT_MISMATCH, ("stored isor components disagree with the ONE derivation: " + ", ".join(bad)
+                                         + f" (n_sources={derived.get('n_sources')!r}, "
+                                           f"n_authors={derived.get('n_authors')!r}, "
+                                           f"n_domains={derived.get('n_domains')!r})")
+    return ISOR_COMPONENT_MATCH, ""
+
+
 def evaluate_retrieval_contract(
     conn: sqlite3.Connection,
     *,
@@ -595,6 +665,40 @@ def selftest(cfg: dict[str, Any], neg: set[str], lab_cfg: dict[str, Any]) -> int
             print(f"FAIL check-serving-gate --selftest: {name} -> {got} ({detail}); expected {want}")
         else:
             print(f"  control ok: {got:19s} {name}")
+    #: BUG-1619/D-3601 PAIRED CONTROLS - the FIFTH limb. Every control row below has a rating, a composite AND
+    #: counts that all re-derive, so the four limbs above stay green and this one is the only thing that can see
+    #: the defect. That is the whole point: D-3601 rewrote domain_score on 5,698 rows, and until this pair exists a
+    #: wrong component under a right composite was invisible to every instrument in the tree.
+    #: The perturbation must PROVABLY differ from the derived value, whichever value that is (a hardcoded 0.0 would
+    #: be a no-op on this fixture, whose derived domain_score is already 0.0 - a control that cannot fire).
+    comp_stale = dict(_derived)
+    comp_stale["domain_score"] = 0.0 if float(_derived["domain_score"]) != 0.0 else 1.0
+    comp_absent = dict(_derived)
+    del comp_absent["count_score"]
+    comp_notnum = dict(_derived)
+    comp_notnum["author_score"] = None
+    component_controls = [
+        ("a stored COMPONENT the ONE derivation does not produce is a COMPONENT MISMATCH while claim, composite "
+         "and counts all re-derive (the only limb that can see it)",
+         (json.dumps(comp_stale), "[]", json.dumps(["a", "b"]), "[]"), ISOR_COMPONENT_MISMATCH),
+        ("the same row carrying the DERIVED components is a COMPONENT MATCH",
+         (same_rating_correct, "[]", json.dumps(["a", "b"]), "[]"), ISOR_COMPONENT_MATCH),
+        ("a component the object does not CARRY is a MISMATCH, not a zero (D-2957 absent is not zero)",
+         (json.dumps(comp_absent), "[]", json.dumps(["a", "b"]), "[]"), ISOR_COMPONENT_MISMATCH),
+        ("a component that is not a NUMBER is a MISMATCH, not an exemption",
+         (json.dumps(comp_notnum), "[]", json.dumps(["a", "b"]), "[]"), ISOR_COMPONENT_MISMATCH),
+        ("a row whose RATING already mismatches is NOT counted twice - the rating limb owns it",
+         (stale_strong, editions, one_work, "[]"), ISOR_MISMATCH),
+        ("no stored isor is ABSENT here too (absent is not zero)",
+         (None, editions, one_work, "[]"), ISOR_ABSENT),
+    ]
+    for name, args, want in component_controls:
+        got, detail = evaluate_isor_components(*args)
+        if got != want:
+            failed += 1
+            print(f"FAIL check-serving-gate --selftest: {name} -> {got} ({detail}); expected {want}")
+        else:
+            print(f"  control ok: {got:23s} {name}")
     label_controls = [
         ("a strong-ISOR passed row derives corroborated", ("corroborated", good, '{"rating": "strong"}'), LABEL_MATCH),
         ("a strong-ISOR failed row derives cross-source-unverified",
@@ -633,7 +737,8 @@ def selftest(cfg: dict[str, Any], neg: set[str], lab_cfg: dict[str, Any]) -> int
                 print(f"  control ok: {got:19s} {name}")
     finally:
         _rc.close()
-    total = len(controls) + len(score_controls) + len(count_controls) + len(label_controls) + len(retrieve_controls)
+    total = (len(controls) + len(score_controls) + len(count_controls) + len(component_controls)
+             + len(label_controls) + len(retrieve_controls))
     if failed:
         print(f"FAIL check-serving-gate --selftest: {failed} of {total} known-answer control(s) did not fire")
         return EXIT_DEFECT
@@ -666,6 +771,8 @@ def main() -> int:
     isor_score_samples: list[str] = []
     isor_count_tally: collections.Counter[str] = collections.Counter()
     isor_count_samples: list[str] = []
+    isor_component_tally: collections.Counter[str] = collections.Counter()
+    isor_component_samples: list[str] = []
     for status, reason, vr, dup, label, isor, content_type, books, ids, domains in rows:
         verdict, detail = evaluate_row(status, reason, vr, dup, cfg, neg, content_type=content_type)
         tally[verdict] += 1
@@ -688,6 +795,10 @@ def main() -> int:
         isor_count_tally[cv] += 1
         if cv == ISOR_COUNT_MISMATCH and len(isor_count_samples) < 3:
             isor_count_samples.append(cdd)
+        mv, mdd = evaluate_isor_components(isor, books, ids, domains)
+        isor_component_tally[mv] += 1
+        if mv == ISOR_COMPONENT_MISMATCH and len(isor_component_samples) < 3:
+            isor_component_samples.append(mdd)
 
     # BUG-1620 limb: the READ PATH, measured through the serving layer's own function (a promise about a query is
     # not checkable by comparing cells).
@@ -708,6 +819,8 @@ def main() -> int:
         "isor mismatch": isor_tally[ISOR_MISMATCH] - int(rail["max_isor_mismatch"]),
         "isor score mismatch": isor_score_tally[ISOR_SCORE_MISMATCH] - int(rail["max_isor_score_mismatch"]),
         "isor count mismatch": isor_count_tally[ISOR_COUNT_MISMATCH] - int(rail["max_isor_count_mismatch"]),
+        "isor component mismatch": (isor_component_tally[ISOR_COMPONENT_MISMATCH]
+                                    - int(rail["max_isor_component_mismatch"])),
     }
     over = {k: v for k, v in bad.items() if v > 0}
     n = len(rows)
@@ -746,6 +859,13 @@ def main() -> int:
                   f"disagree with the very cells they summarise, over the declared shrink-only baseline "
                   f"({rail['max_isor_count_mismatch']}): the object states an evidence breadth its own inputs do not "
                   f"support (BUG-1617); samples {isor_count_samples}")
+        if bad["isor component mismatch"] > 0:
+            print(f"FAIL check-serving-gate: {isor_component_tally[ISOR_COMPONENT_MISMATCH]} row(s) hold an isor "
+                  f"COMPONENT SCORE the ONE derivation no longer produces, over the declared shrink-only baseline "
+                  f"({rail['max_isor_component_mismatch']}): author_score/domain_score/count_score are the three "
+                  f"numbers the composite is a weighted sum OF, so a wrong component under a right composite is a "
+                  f"served rating built on a number no instrument read (BUG-1619/D-3601); "
+                  f"samples {isor_component_samples}")
         if bad["retrieval contract"] > 0:
             print(f"FAIL check-serving-gate: the D2330 retrieval contract is FALSE - {retrieve_detail} (BUG-1620)")
         return EXIT_DEFECT
@@ -760,7 +880,11 @@ def main() -> int:
                 f"{isor_score_tally[ISOR_SCORE_MISMATCH]} mismatch (ceiling {rail['max_isor_score_mismatch']}, "
                 f"BUG-1394 - the cell confidence_score consumes); isor COUNTS re-derived from the same inputs: "
                 f"{isor_count_tally[ISOR_COUNT_MATCH]} MATCH, {isor_count_tally[ISOR_COUNT_MISMATCH]} mismatch "
-                f"(ceiling {rail['max_isor_count_mismatch']}, BUG-1617); the D2330 READ PATH measured through the "
+                f"(ceiling {rail['max_isor_count_mismatch']}, BUG-1617); isor COMPONENT SCORES re-derived from "
+                f"the same inputs: {isor_component_tally[ISOR_COMPONENT_MATCH]} MATCH, "
+                f"{isor_component_tally[ISOR_COMPONENT_MISMATCH]} mismatch "
+                f"(ceiling {rail['max_isor_component_mismatch']}, BUG-1619/D-3601 - the three numbers the "
+                f"composite is a sum of); the D2330 READ PATH measured through the "
                 f"serving layer itself: opt-in {opt_in_n} row(s) of {n}, default {default_n} (BUG-1620)")
     counted = {k: sorted(v) for k, v in forward.items()}
 

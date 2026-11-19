@@ -8,9 +8,9 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1697 decisions (census stamp fa4a97d502874196, 2026-11-19) · 1463 bugs (366 open / 1095 closed / 2 held; highest OPEN = BUG-1621) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1698 decisions (census stamp 3d0af741168041a6, 2026-11-19) · 1463 bugs (366 open / 1095 closed / 2 held; highest OPEN = BUG-1621) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1697 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 958 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1697, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1698 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 959 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1698, D-2987/BUG-765)
 >
 > Open BUGS by severity (population = the census's 366 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 13 · 🟧 HIGH 106 · 🟨 MED 196 · 🟩 LOW 51 · UNLABELLED 0 (BUG-757) of 366 open.
 >
@@ -53204,6 +53204,54 @@ MONITORING — the three readings that decide whether this consolidates. Paste a
   AND THE HONEST CAVEAT, MEASURED AND FILED AS BUG-1621: that ~0.583 is STILL 0.50 of VACUOUS author ratio plus 0.083
   count. Consolidating this record certifies the DOMAIN limb only — it must not be read as 'a single-work claim now
   scores low', because it does not.
+
+### BUG-1619 — FIFTH RAIL LIMB LANDED (D-3602), MONITORING ROUND 2 IN BAND — STILL OPEN, STILL PROVISIONAL
+
+WHAT LANDED, AND WHY IT WAS OWED. `scripts/check_serving_gate.py` grew its FIFTH limb, `evaluate_isor_components`:
+it re-derives `author_score`, `domain_score` and `count_score` against the ONE derivation. The four limbs that already
+existed compare a stored RATING, a stored COMPOSITE, a stored COUNT and a read PATH — none compared the three numbers
+the composite is a weighted SUM OF. So a wrong component under a right composite was GREEN in every instrument in this
+tree, on the very cell D-3601 rewrote 5,698 times. It arrived after the repair because the repair is what made the cell
+load-bearing: a repair may not be settled by an instrument that cannot see it (D-3273, read backwards).
+
+MEASURED AT BIRTH — predicted first, then produced. Selftest 33/33 (was 27/27; six new controls, paired). Full rail,
+exit 0: rating 6,597 MATCH / 3 mismatch (ceiling 3) / 1,049 absent; composite 0 mismatch; counts 0 mismatch;
+COMPONENTS 0 mismatch (ceiling 0); D2330 read path opt-in 7,649 of 7,649, default 4,514. The zero was PREDICTED, not
+discovered: only 3 rows have component disagreements and all 3 are RATING mismatches the rating limb already owns, so
+the new limb's own population is empty by construction (D-3436, no second bookkeeping).
+
+THE ZERO IS NOT A HOLE, AND THAT WAS VERIFIED. A rating-mismatched row is owned by the rating limb, and the single
+owner suffices only because the one lawful repair (`scripts/rederive_isor_store.py`) writes the WHOLE object in one
+`SET isor = ?` — components are corrected WITH the rating. One defect, one owner, one ACTION.
+
+ONE CONTROL CAUGHT THIS ACT. The first stale-component control hardcoded a stale value and read MATCH, because the
+fixture's derived `domain_score` is already 0.0 — the "perturbation" was a no-op. It now perturbs to a value that
+provably differs whichever value the derivation returns. A control that cannot fire is a comment with a tick beside it.
+
+MONITORING ROUND 2 — the declared snippet above, run unchanged, all four readings in band:
+
+    single-work rows 5704
+      domain_score>0 : 0 (MUST be 0)
+      composite>0.583: 0 (MUST be 0)
+      mean composite : 0.5829
+
+  (1) in band, (2) in band, (3) in band — second consecutive round. D-3601 therefore REMAINS PROVISIONAL, per owner
+  word; D-3602 ships the instrument, not the consolidation.
+
+THE NEAR-MISS, RECORDED BECAUSE IT ALMOST PRODUCED A FALSE ALARM. The same question asked over a DIFFERENT population
+reads: 6,600 rows carrying a composite, 825 rows above 0.5833, mean 0.6169. Both numbers are true and only ONE belongs
+to this act. Pasted against a band that says "MUST be 0", the corpus-wide query would have read as a failure of an act
+that is in band. A reading without its population is a number nobody can check — a principle the corpus already
+carries (`task_register.citation_debt`), so no new rule was minted for it; the population is restated at the point of
+use instead.
+
+THE INSTRUMENT'S FIRST RUN FOUND A REGISTER DEFECT, NOT A STORE DEFECT. The mint PREVIEW refused D-3602 for not
+acknowledging D-3600 as an owner of THIS bug — because D-3600's `bugs:` list names BUG-1619 although its subject is the
+re-take gate and BUG-1619 appears there only as a boundary-control FIXTURE. `bugs:` is an OWNERSHIP claim, not a
+citation: an act that merely READS a bug's id belongs in prose. The tax is immediate — every future record on a
+long-lived bug must enumerate every prior owner, so one fixture-use adds a permanent acknowledgement to every future
+act. D-3600's cell is not rewritten (this route does not amend ownership history); the question is recorded instead:
+does this act CHANGE this bug, or merely READ it?
 
 ---
 

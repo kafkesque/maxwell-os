@@ -1133,3 +1133,31 @@ that cannot fail is worse than no control: it converts an unverified claim into 
 failure mode the whole rail budget exists to prevent. The cost of finding these was three mutants; the cost of NOT
 finding them would have been a false "all controls held" printed over a broken instrument and quoted by the next
 sitting as evidence.
+
+## WORKING RULE (2026-11-19, BUG-1630 / BUG-1459 lineage)
+
+**ATOMIC IS NOT RETAINED. A WRITE THAT TARGETS ONE FIXED PATH IS AN EVIDENCE DESTROYER UNLESS IT ALSO KEEPS ITS PREDECESSOR — KEYED BY CONTENT, NEVER BY CLOCK.**
+
+Three instances of one shape in four sittings, each caught only after it cost something:
+
+- **BUG-1630.** `pipeline/nli_calibrate.py` wrote one fixed path through `safe_write` — atomic, crash-safe, fsynced,
+  and every re-run DESTROYED the reading it replaced. That is why a claim I had made about the 2026-10-07 threshold
+  grid became unfalsifiable, and why the retraction had to rest on the new reading alone. Atomicity is the property
+  owed to a *reader of one file*; retention is the property owed to the *next sitting*.
+- **BUG-1459.** The S2 supervisor truncates `s2_supervisor.attempt01.log` in place on every restart, so the runbook
+  has to instruct a human to `cp` it first. A runbook step a human must remember is a retention policy with no
+  instrument — it holds exactly as long as attention does.
+- **2026-11-19 (this sitting).** The documented restart command redirects the supervisor's stdout to
+  `...supervisor.out` — the same file the DEAD attempt wrote. Following the runbook *verbatim* destroys the only
+  record of the death, and the death is the whole evidence base of BUG-1633.
+
+**How to apply it.** Before adding or following a write to a fixed path, ask one question: *what does the NEXT run of
+this do to the LAST run's evidence?* If the answer is "replaces it", the write owes one of two things:
+1. **a content-keyed retention** — `name__<sha16-of-the-bytes>__<utc>.json` — because a clock-keyed name dedupes
+   nothing (two writes in the same second collapse; that is the vacuous control BUG-1630's repair was caught by);
+2. **or an append**, when the artifact is a log whose order carries meaning.
+
+**Why it belongs beside the D-492 rule.** That rule says a control that cannot fail is a claim, not a control. This
+one says an archive that cannot be distinguished from its successor is not an archive. Both are the same failure: a
+thing that LOOKS like protection while protecting nothing. And both were found the same way — by asking what the
+broken version would ALSO have produced.

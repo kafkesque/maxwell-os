@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1703 decisions (census stamp e81c79df0951b1e9, 2026-11-19) · 1474 bugs (372 open / 1100 closed / 2 held; highest OPEN = BUG-1632) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1703 decisions (census stamp e81c79df0951b1e9, 2026-11-19) · 1475 bugs (373 open / 1100 closed / 2 held; highest OPEN = BUG-1633) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1703 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 964 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1703, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 372 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 13 · 🟧 HIGH 108 · 🟨 MED 198 · 🟩 LOW 53 · UNLABELLED 0 (BUG-757) of 372 open.
+> Open BUGS by severity (population = the census's 373 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 13 · 🟧 HIGH 109 · 🟨 MED 198 · 🟩 LOW 53 · UNLABELLED 0 (BUG-757) of 373 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -65,7 +65,7 @@
 >
 > **Open bugs, most severe first:** 🟥 BUG-264 · 🟥 BUG-464 · 🟥 BUG-465 · 🟥 BUG-468 · 🟥 BUG-475 · 🟥 BUG-484 · 🟥 BUG-524 · 🟥 BUG-559 · 🟥 BUG-638 · 🟥 BUG-642 · 🟥 BUG-650 · 🟥 BUG-651.
 >
-> _the face is a VIEW: 12 of 372 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 373 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 <!-- GOV-INDEX:END -->
 
 <!-- GOV-HISTORY:START (D-2981/D-2986) - below this line a face makes NO LIVE CLAIM: the INDEX sections are declared HAND INDEXES (row-joined on every run of the rail, never the authority) and the rest is DATED HISTORY (append-only). The DERIVED block above is the ONE authority for the current state. -->
@@ -54574,3 +54574,112 @@ RE-TAKE (read-only, $0) — the headline numbers are the three bucket counts, wh
 
     Expected today: `remaining=15841 served_only=7410 new_book=6654 mixed=1777 sum=15841` (run and confirmed
     before this block was written, so the command is not a promise).
+
+## BUG-1633 (HIGH, OPEN, 2026-11-19) — the corpus pass has no reboot-resume: the lane died at shutdown with no terminal event, nothing resumed it for 119.6 h, and the watchdog meant to is DISABLED and names a path that no longer exists
+
+**MEASURED this sitting, before this block was written. Every number was printed, not recalled.**
+
+1. **The lane died with the MACHINE, not with an error.**
+   - last checkpoint write `2026-11-14T20:37Z` (checkpoint.jsonl, 2,064 claims, 28,922,834 B).
+   - last heartbeat `2026-11-14T20:56:30Z` `event="poll"` `idle_seconds=1110`. **There is NO terminal event** — the
+     last row is a poll, not an exit, a refusal, or a stall_kill.
+   - the supervisor's kill bar at launch was `kill=7200s` (its own header). 1,110 s of idleness is BELOW its own
+     bar, so this was not a hang it judged and killed: it was taken down from outside, under the bar.
+   - `sysctl -n kern.boottime` -> `Sun Nov 15 21:15:06 2026`. The machine went down ~23 h after the run died and came
+     back the next evening. A shutdown kills the process group and writes no terminal heartbeat. That is the shape
+     the evidence has.
+
+2. **Nothing resumed it, and nothing was armed to.**
+   - `launchctl list | grep maxwell` -> exactly two jobs, `com.maxwell.omlx-engine` and `com.maxwell.omlx-api-key`.
+     **Both are ENGINE jobs. There is no pipeline-supervisor job at all.**
+   - `~/Library/LaunchAgents/com.maxwellos.watchdog.plist.DISABLED` exists, is disabled, AND its ProgramArguments
+     name `/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os/tools/watchdog_guard.py` — a path in
+     the PRE-RESTRUCTURE tree (`maxwell os`, not `maxwell os 2.0`). `ls` on it: No such file or directory.
+     So the one artifact whose NAME says it watches the pipeline is, if enabled, a no-op that exits — the
+     D-492/BUG-492 shape exactly: a control that cannot be seen to fail because it cannot be seen to run.
+   - uptime at filing: `up 4 days, 19 mins`.
+
+3. **The cost, as a duty cycle.**
+   - lane start `2026-11-14T00:33:49Z` (the register's own FIRST heartbeat row) -> filing `2026-11-19T20:40Z` = **140.1 h elapsed**.
+   - clusters attempted across that window: **2,435** (the run's own resume line).
+   - inside that window: attempt died `00:58:49Z` (exit -15, machine logout) and sat until the manual restart at
+     `10:05:51Z` — **9.1 h idle**; then ran 10.5 h to 2,331 clusters; then died at the shutdown and sat **119.6 h**.
+   - net ~11 h of compute in 140.1 h => **~7.9% duty cycle. ~92% of the elapsed time since this lane started, the
+     pipeline was not computing.** The pipeline is not slow. It is IDLE.
+
+4. **What the idle time would have bought.** At the rate the lane demonstrably achieved once started (2,331 clusters
+   in 10.5 h = **16.2 s/cluster, ~222 clusters/h**), the 119.6 h lost to the shutdown alone is ~26,600 cluster-slots,
+   i.e. **~12.6x the entire remaining lane-1 queue (2,102 clusters)**. The 9.1 h lost to the logout is a further
+   ~2,000 slots. Both losses are larger than the work that remains.
+
+5. **Corrected population (this block supersedes the population frame in BUG-1632, which conflated two lanes).**
+   The run's own header: `Stage 2: Convergent Extraction — 4537 clusters / Convergent (>=2 books): 4537 /
+   Single-source: 13368 / Noise: 0`. The child is `stage2_extract.py --only-convergent`, so **lane 1 is 4,537
+   clusters and lane 2 is 13,368**, and the `17,905` figure (and every "X% of the corpus" statement built on it) is
+   the SUM of the two lanes, not the run's queue. Lane 2 has **no recorded duration anywhere** — the one unmeasured
+   quantity in the S2 -> S5 path, and it is 3.0x lane 1 by population.
+
+**WHY IT IS HIGH.** Every other "why are we slow" candidate on the table — serialisation of decisions, the 3.5x
+engine-contention tax, lane 2 being unmeasured — is SMALLER than this one, and this one is the only one that recurs
+on a schedule: it fires at every logout, every shutdown, and every reboot, on every run that is longer than a day.
+S2 is 19-93 h BY DESIGN (BUG-1434's own words). A 19-93 h run on a laptop whose owner sleeps it nightly has a
+structural duty cycle near 50% at best, and ~8% as measured.
+
+**THE REPAIR (declared, NOT applied — and the reason is stated so the next sitting cannot mistake progress for a fix).**
+A pipeline LaunchAgent modelled on `com.maxwell.omlx-engine`, which already solves this exact problem for the ENGINE
+and documents why it does:
+  - `RunAtLoad` + `StartInterval` — the engine's own BUG-802 LIMB B comment records the measured failure mode: the
+    engine logged a clean `Engine pool shutdown` at 01:27:30 and nothing brought it back until 10:47;
+  - an IDEMPOTENT guard that exits 0 when the run is already alive, so a double start is impossible (the singleton
+    contract `scripts/audit_singleton_s2_contract.py` exists for precisely this);
+  - every threshold read from config, nothing exec'd from above the TCC boundary (BUG-940, which the engine job
+    already paid for with `Operation not permitted`);
+  - and it MUST be proved by KILLING the run and counting the restarts, never by reading the plist (D-492).
+**Not done this sitting because the lane restart was the higher-leverage act** (2,102 clusters of real progress beat
+a supervision feature that can be installed while the lane runs). Filed so that "the lane is running again" is not
+mistaken for "the reason it stopped is fixed".
+
+Re-take:
+    python3 - <<'PY'
+    import json, os, pathlib, plistlib, subprocess
+    out = subprocess.run(["launchctl", "list"], capture_output=True, text=True).stdout
+    jobs = [l.split("\t")[-1] for l in out.splitlines() if "maxwell" in l]
+    print("loaded maxwell jobs:", jobs)
+    print("pipeline-supervisor jobs:", [j for j in jobs if "s2" in j or "pipeline" in j] or "NONE")
+    p = pathlib.Path.home() / "Library/LaunchAgents/com.maxwellos.watchdog.plist.DISABLED"
+    if p.exists():
+        d = plistlib.loads(p.read_bytes())
+        prog = [a for a in d["ProgramArguments"] if a.endswith(".py")][0]
+        print("watchdog program:", prog, "| exists:", os.path.exists(prog))
+    hb = pathlib.Path("knowledge pipeline/stage2_extract/corpus-pass-20261112/s2_supervisor.jsonl")
+    rows = [json.loads(l) for l in hb.open(encoding="utf-8") if l.strip()]
+    print("heartbeat rows:", len(rows), "| first:", rows[0]["at"], "| last:", rows[-1]["at"])
+    PY
+
+    Expected today: `pipeline-supervisor jobs: NONE`, `watchdog program: .../maxwell os/tools/watchdog_guard.py |
+    exists: False`. When the repair lands, the FIRST line changes to name the job and this bug closes on that reading.
+
+### RECEIPT 2026-11-19T20:35:19Z — S2 LANE 1 RESUMED
+
+Lane 1 of `corpus-pass-20261112` was resumed by this sitting after 119.6 h dead. Everything below is the run's own
+output, not a description of it.
+
+- launch: `MAXWELL_RUN_ID=corpus-pass-20261112 nohup caffeinate -is python3 scripts/s2_supervise.py --run-id
+  corpus-pass-20261112 -- --only-convergent` (the documented restart in
+  `governance/SESSION-HANDOFF-20261114-S2-LIVE-LANE.md` §1, plus `caffeinate -is` so an idle sleep cannot repeat the
+  2026-11-14 death).
+- supervisor header: `poll=30s warn=600s kill=1800s max_restarts=8` — the CURRENT config (the dead attempt ran with
+  the older `warn=1800s kill=7200s`, so a restart also tightens the stall bar).
+- resume line, verbatim: `Resuming: 2435 clusters processed -> 2064 FBs` /
+  `Remaining after resume filter: 2102 clusters (skipped 2435 already-processed)`. **2,435 + 2,102 = 4,537**, which is
+  lane 1 exactly: the filter accounts for every cluster and invents none.
+- it resumed at `cluster_37648_s7`, the first cluster AFTER `cluster_37648_s7`'s predecessors in the dead attempt's
+  last logged line `[2331/4432] cluster_37648_s7 ...`. Zero lost, zero duplicated — D-3466's thesis meeting its
+  second real kill.
+- RETENTION ACT (BUG-1459, and the rule this sitting codified): the 187,815 B `s2_supervisor.attempt01.log` was
+  copied to `s2_supervisor.attempt01.20261119T2035Z.log` BEFORE the restart, and the new stdout went to
+  `corpus-pass-20261112.supervisor.attempt02.out` rather than the `...supervisor.out` the runbook names. The runbook's
+  own redirect would have overwritten the dead attempt's stdout — the third instance of atomic-is-not-retained.
+- honesty note: the handoff's restart line truncates `s2_supervisor.attempt01.log` in place on every restart. After
+  this restart that file is 392 B; the retained copy is 187,815 B. A reader who finds only the 392 B file would
+  conclude the lane had always been short.

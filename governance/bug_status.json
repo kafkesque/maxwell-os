@@ -2,8 +2,8 @@
   "schema_version": "1.2",
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
-  "total_ids": 1453,
-  "open_n": 363,
+  "total_ids": 1454,
+  "open_n": 364,
   "closed_n": 1088,
   "held_n": 2,
   "c15_threshold": 5,
@@ -3812,6 +3812,12 @@
         "scripts/check_task_decidability.py",
         "temp/decidability_last.json"
       ]
+    },
+    {
+      "id": "BUG-1612",
+      "title": "(HIGH, OPEN 2026-11-19) \u2014 THE DERIVED FACE ASSERTED THREE THINGS IT DID NOT DO: AN INVISIBLE CRITICAL, A \"NEWEST FIRST\" LIST FROZEN ON THE",
+      "events": 1,
+      "artifacts": []
     }
   ],
   "closed": [

@@ -521,9 +521,17 @@ def render_block(d: dict, x: dict, decs: list | None = None) -> str:
     for e in decs[:lim]:
         out.append(f"> | {e['id']} | {e['state']} | {str(e.get('category',''))[:26]} | {str(e.get('title',''))[:100]} |")
     out += _hidden_rows(d, lim, len(decs))
+    severe = _severe(x)
     out += [">",
             "> **Open bugs, most severe first:** " +
-            " · ".join(_cell(d, _sev_of(b), b["id"]) for b in _severe(x)[:lim]) + ".",
+            " · ".join(_cell(d, _sev_of(b), b["id"]) for b in severe[:lim]) + ".",
+            # MEASURED 2026-11-19 (BUG-1612): this line was the ONLY lane with no truncation note, so with 13
+            # CRITICAL open it printed 12 and said nothing - and the row it dropped was BUG-677. The rule the
+            # PIPELINE LANE already carries (BUG-842/T-142: a view that does not SAY it is one reports 35 and
+            # shows 12 with no lie anyone can catch) applies here for exactly the same reason, and the ordering
+            # makes it worse: sorted by (severity, id), the row that falls off is the HIGHEST-ID critical, not
+            # the least important one.
+            *_hidden_rows(d, lim, len(severe)),
             IDX_E]
     return "\n".join(out)
 
@@ -535,7 +543,15 @@ def _open_decisions(d: dict, x: dict) -> list:
     for e in doc.get("decisions") or []:
         if str(e.get("state", "")).lower() in d["open_decision_states"]:
             out.append({"id": e.get("id"), "state": e.get("state"), "category": e.get("category"), "title": e.get("title")})
-    return sorted(out, key=lambda e: str(e["id"]), reverse=True)
+    # MEASURED 2026-11-19 (BUG-1612): this used to be `sorted(out, key=str(id), reverse=True)`, and the id space
+    # has TWO SPELLINGS - 42 of the 82 needing-action rows are written `D299` and the rest `D-3172`. In ASCII
+    # `D3...` > `D-...`, so EVERY legacy id outranked EVERY canonical one and the face's "newest first" was in
+    # fact the OLDEST first: it showed D312, D311, D299, D280 forever, while the true newest was D-3172, and no
+    # canonical id could ever reach the list. THE FIX IS TO STOP PARSING THE ID AT ALL: the register is
+    # append-only (D-2655), so FILE ORDER *IS* CHRONOLOGICAL ORDER, and reversing it is "newest first" by
+    # construction - immune to the spelling, the zero-padding and any future id format (the same "one fact, two
+    # spellings" trap D-3289 closed in the supersession graph).
+    return list(reversed(out))
 
 
 def _severe(x: dict) -> list:
@@ -1225,6 +1241,26 @@ def selftest() -> int:
          and "20" in render_block(d, {**x, "pipeline_moved": one_lane(20)}, decs=[])),
         ("a lane that FITS carries NO truncation note",
          "row(s) shown" not in render_block(d, {**x, "pipeline_moved": one_lane(3)}, decs=[])),
+        #: BUG-1612, control 1. The BUG lane had no truncation note at all, so with 13 CRITICAL open it printed
+        #: 12 and said nothing - and the row it dropped was BUG-677. A view that does not SAY it is one is the
+        #: exact defect BUG-842/T-142 repaired for the PIPELINE LANE and never applied here.
+        ("the BUG lane NAMES the rows it did not print, so a 13th CRITICAL cannot vanish silently (BUG-1612)",
+         #: both lanes are given 20 rows, so the note must appear TWICE: once for the pipeline lane and once for
+         #: the bug lane. Counting occurrences is what makes the control fail if the bug-lane call is deleted -
+         #: asserting merely that SOME note exists would stay green on the pipeline lane's own note.
+         render_block(d, {**x, "pipeline_moved": one_lane(20),
+                          "open_bugs": [{"id": f"BUG-9{i:02d}", "title": "(CRITICAL, OPEN)"} for i in range(20)]},
+                      decs=[]).count("12 of 20") == 2),
+        #: BUG-1612, control 2. The decision lane claimed "newest first" while sorting by ID STRING, and the id
+        #: space has two spellings - so every legacy `D299` outranked every canonical `D-3172` in ASCII and the
+        #: face was frozen on the oldest era. The control gives the fixture the LEGACY id NEWER in file order and
+        #: asserts the face prints it first: a fix that went back to parsing ids would fail this immediately.
+        ("the decision lane is NEWEST FIRST by REGISTER ORDER, immune to the two id spellings (BUG-1612)",
+         render_block(d, x, decs=[{"id": "D-3174", "state": "OPEN", "category": "C", "title": "newest"},
+                                  {"id": "D299", "state": "PROPOSED", "category": "C", "title": "oldest"}]
+                      ).index("D-3174") < render_block(
+             d, x, decs=[{"id": "D-3174", "state": "OPEN", "category": "C", "title": "newest"},
+                         {"id": "D299", "state": "PROPOSED", "category": "C", "title": "oldest"}]).index("D299")),
         ("the pipeline lane declares the ORDER the renderer sorts by, not a strategic order it cannot support",
          d["face_pipeline_lane_note"] in render_block(d, x, decs=[])
          and "strategic" not in render_block(d, x, decs=[]).lower()),

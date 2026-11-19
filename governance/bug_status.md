@@ -2,7 +2,7 @@
 
 Re-derive with `python3 scripts/bug_status.py` (source: `governance/buglog.md`).
 
-**363 open** / 1088 closed / 2 held of 1453 ids.
+**364 open** / 1088 closed / 2 held of 1454 ids.
 C15 append-to-handoffs required: **True** (threshold 5).
 
 **DIVERGENT 0** open id(s) whose OWN last paragraph claims a
@@ -374,6 +374,7 @@ closure that no header event records (BUG-481). They stay counted OPEN - the hea
 | BUG-1607 | (HIGH, OPEN 2026-11-19) — AN ATOMICALLY-REPLACED ARTIFACT UNDER THE SYNCED EVIDENCE TREE DISAPPEARED AFTER ITS OWN READ-BACK PASSED, | 2 |
 | BUG-1610 | (HIGH, OPEN 2026-11-19) — THE REGISTER HAS NO LAWFUL ROUTE TO CHANGE A GATE WHEN THE RULING CHANGES, SO A CLOSED ROW CAN CARRY A GATE THAT | 3 |
 | BUG-1611 | (HIGH, OPEN 2026-11-19) — ONE SHRINK-ONLY CEILING IS IN A DEADLOCK: THE REFUSAL BLOCKS THE STATE WRITE, SO ITS PRE-IMAGE NEVER ADVANCES AND | 1 |
+| BUG-1612 | (HIGH, OPEN 2026-11-19) — THE DERIVED FACE ASSERTED THREE THINGS IT DID NOT DO: AN INVISIBLE CRITICAL, A "NEWEST FIRST" LIST FROZEN ON THE | 1 |
 
 **HELD 2** id(s) the owner has DECIDED not to work now. They are
 not repaired and not hidden: they leave `open` so the burndown means what it says, and they

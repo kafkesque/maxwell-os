@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1684 decisions (census stamp bb33c54971c8a50c, 2026-11-19) · 1453 bugs (363 open / 1088 closed / 2 held; highest OPEN = BUG-1611) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1684 decisions (census stamp bb33c54971c8a50c, 2026-11-19) · 1454 bugs (364 open / 1088 closed / 2 held; highest OPEN = BUG-1612) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1684 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 945 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1684, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 363 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 13 · 🟧 HIGH 102 · 🟨 MED 197 · 🟩 LOW 51 · UNLABELLED 0 (BUG-757) of 363 open.
+> Open BUGS by severity (population = the census's 364 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 13 · 🟧 HIGH 103 · 🟨 MED 197 · 🟩 LOW 51 · UNLABELLED 0 (BUG-757) of 364 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -48,22 +48,24 @@
 >
 > | id | state | category | title |
 > |---|---|---|---|
-> | D312 | PROPOSED | VERIFICATION | Calibrated abstention design - inert config, fail-closed production preserved |
-> | D311 | PROPOSED | VERIFICATION | R3 held-out validation pre-registered (adoption blocked until the held-out run is published) |
-> | D299 | PROPOSED | OPS | ANCHOR-1 audit follow-ups (goose main model, frozen hash re-stamp, normalisation policy) |
-> | D280 | PROPOSED | MEASUREMENT | Single-coder ceiling — 30-row second-coder blind sheet prepared (D-280) |
-> | D274g | OPEN | LABEL QUALITY / PROCEDURE | Implement the decision procedure the config already declares instead of free generation (D-274g) |
-> | D274f | OPEN | MEASUREMENT / ANCHOR | The anchor is a conformance set, not a training set (D-274f) |
-> | D274e | OPEN | VERIFICATION | Persist the verification tier Stage 5 already computes; fix the literal verifier stamp (D-274e) |
-> | D274d | OPEN | MEASUREMENT / PROVENANCE | No label carries human provenance; no axis may gate a model comparison (D-274d) |
-> | D274c | OPEN | LABEL QUALITY / MEASUREMEN | The ruler FLOOR column is void: accuracy was compared to a provenance share (D-274c) |
-> | D274b | OPEN | RETRIEVAL / ONTOLOGY | ROLE is the highest-leverage axis, not a decorative one (D-274b) |
-> | D273h | OPEN | LABEL QUALITY / MEASUREMEN | Cross the ruler strata with status and always report both frames (D-273h) |
-> | D273g | OPEN | RETRIEVAL / ONTOLOGY | A chunk/evidence leg IS worth it -- at step 8, and only after the filters constrain (D-273g) |
+> | D-3172 | OPEN | VERIFIER GATE / MODEL PORT | Reviewer market research register (D-3161): gemma-4-12B-it is the only candidate inside the 14 GB bo |
+> | D-3121 | DEFERRED | INFRASTRUCTURE / RUNTIME | Qwen3.6-35B-A3B evaluated for generator role - DEFER swap (measure-gated); no omlx upgrade (confirms |
+> | D-3120 | DEFERRED | INFRASTRUCTURE / RUNTIME | Defer oMLX 0.7.2 upgrade — no relevant commits for Maxwell fleet; revisit on trigger |
+> | D-3015 | PROPOSED | EXECUTION / PARALLELISM | PARALLELISM IS A RESOURCE-CLASS DECISION: the engine pool is a mutex, the governed homes are a singl |
+> | D-3012 | PROPOSED | DELEGATION / PREMISE | None |
+> | D-3011 | PROPOSED | AGENT / HARNESS POLICY | None |
+> | D-3010 | PROPOSED | STORE / HYGIENE | None |
+> | D-3009 | PROPOSED | MODEL / PORTFOLIO | None |
+> | D-3008 | PROPOSED | MEASUREMENT DISCIPLINE | None |
+> | D-3007 | PROPOSED | ENGINE / LIFECYCLE | None |
+> | D-3006 | PROPOSED | MODEL / SELECTION | None |
+> | D-3005 | PROPOSED | RESEARCH / INFRASTRUCTURE | None |
 >
 > _the face is a VIEW: 12 of 82 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 >
 > **Open bugs, most severe first:** 🟥 BUG-264 · 🟥 BUG-464 · 🟥 BUG-465 · 🟥 BUG-468 · 🟥 BUG-475 · 🟥 BUG-484 · 🟥 BUG-524 · 🟥 BUG-559 · 🟥 BUG-638 · 🟥 BUG-642 · 🟥 BUG-650 · 🟥 BUG-651.
+>
+> _the face is a VIEW: 12 of 364 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 <!-- GOV-INDEX:END -->
 
 <!-- GOV-HISTORY:START (D-2981/D-2986) - below this line a face makes NO LIVE CLAIM: the INDEX sections are declared HAND INDEXES (row-joined on every run of the rail, never the authority) and the rest is DATED HISTORY (append-only). The DERIVED block above is the ONE authority for the current state. -->
@@ -52338,3 +52340,43 @@ This is the same hole in a cell the writer itself authors — so the repair rout
 writer can emit, and the writer must refuse to emit a measurement with no date in the first place (C16: no silent
 error is the same as no self-invalidating write). Two controls: (a) `--close` refuses an `--evidence` string with no
 date, naming the field; (b) the repair route reaches `closure_evidence` when the schema faults on it.
+
+## BUG-1612 (HIGH, OPEN 2026-11-19) — THE DERIVED FACE ASSERTED THREE THINGS IT DID NOT DO: AN INVISIBLE CRITICAL, A "NEWEST FIRST" LIST FROZEN ON THE OLDEST ERA, AND 30 ROWS THAT PRINT AS `None`
+
+The owner read a number that disagreed with the register (371 vs 363) and asked the right follow-up: **is this class
+anywhere else in the faces?** It was, three times, and all three are the same shape — the deriver WRITES A CLAIM and
+its own output does not perform the claim. `gov_sync` could not catch any of them, because it checks that the face
+EQUALS its derivation (B-2981) and the derivation was the thing that was wrong.
+
+(A) THE BUG LANE TRUNCATED IN SILENCE, AND THE ROW IT DROPPED WAS A CRITICAL. 13 CRITICAL open, `face_list_limit` 12,
+nothing said a row was missing — `_severe(x)[:lim]` with no note. The row that fell off was **BUG-677**, because the
+order is `(severity, id)` and the 13th is the highest id. The tree had ALREADY learned this rule for the PIPELINE LANE
+(BUG-842/T-142: "a view that does not SAY it is one reports 35 and shows 12 with no lie anyone can catch") and applied
+it to tasks and decisions — but never to the bug line. FIXED: the note now reads `12 of 363 row(s) shown`.
+
+(B) "NEWEST FIRST" WAS IN FACT OLDEST FIRST, PERMANENTLY. `_open_decisions` did
+`sorted(out, key=lambda e: str(e["id"]), reverse=True)`, and **the id space has two spellings**: 42 of the 82
+needing-action rows are written `D299` and the rest `D-3172`. In ASCII `'D3'` > `'D-'`, so EVERY legacy id outranked
+EVERY canonical one, and the face showed `D312 · D311 · D299 · D280 · D274g …` forever while the true newest was
+`D-3172`. The 82-row set was therefore reachable only through its oldest era, and no decision minted after the
+two-spelling split could ever appear. FIXED by deleting the id parse: the register is append-only (D-2655), so FILE
+ORDER IS CHRONOLOGICAL ORDER and `reversed()` is "newest first" by construction — immune to spelling, zero-padding and
+any future id format (the same "one fact, two spellings" trap D-3289 closed in the supersession graph).
+
+(C) 30 OF 82 NEEDING-ACTION DECISIONS PRINT AS `None`. After (B) was fixed the face showed the genuinely newest rows
+and eight of the twelve were `| D-3012 | PROPOSED | DELEGATION / PREMISE | None |`. A decision record with a category
+and no title is not a decision an operator can act on: it is a row that spends a slot on the one list whose purpose is
+"what needs a word". MEASURED: 30 of 82 carry no `title`. **NOT FIXED** — repairing a record is not a rendering
+change, and inventing a title for an old decision would be authoring history. Disposition: either the record is
+re-minted with its real title, or the owner retires it; the face should also REFUSE to print a needing-action row
+whose title is empty and name it as unserviceable, so the count becomes visible instead of the `None`.
+
+WHY THIS IS THE SAME FAMILY AS BUG-1610/1611 AND THE 371 COUNT. Four instances in two days of one defect: **a claim
+restated away from its source.** A count in a standing rule, a gate that prescribes a forbidden act, a rail that
+cannot record what it measured, and a face whose heading describes an ordering the code does not implement. The
+general rule, now earned four times: **every restatement must be re-derivable, and a derived thing must be checked
+against the claim in its own heading — not only against its input.**
+
+CONTROLS ADDED (both fail if the fix is reverted): the bug lane names the rows it did not print (counted TWICE, so
+deleting the bug-lane call cannot stay green on the pipeline lane's note); the decision lane prints a NEWER legacy id
+before an OLDER one, which fails immediately if anyone goes back to parsing ids.

@@ -54,6 +54,7 @@ from pipeline.stage5_verify import NLI_PRECISION_FLOOR, _load_dual_encoders, _nl
 # C20 (BUG-670): named constants, not magic numbers.
 _MARGINAL_BELOW_ENTAILMENT = 0.10  # the marginal band sits this far below the entailment bar
 _DRIFT_TOLERANCE = 0.10            # warn when the recommended entailment bar drifts this far from config
+_CALIBRATION_HISTORY_DIR = "calibration_history"  # BUG-1630: where a superseded reading is retained, never lost
 #: BUG-651: how many times the negative draw may redraw before it gives up and scans for a foreign passage. A cap,
 #: not a probability: an uncapped redraw on a corpus with one FB would loop for ever, and a cap that silently emitted
 #: a SAME-FB pair would relabel the defect as a measurement.
@@ -436,8 +437,44 @@ def print_report(calibration: dict) -> None:
     # Save raw scores for analysis
     out_path = DATA_DIR / "metrics" / "nli_calibration.json"
     out_path.parent.mkdir(parents=True, exist_ok=True)
+    retain_previous_reading(out_path)  # BUG-1630: atomicity is not retention
     safe_write(out_path, json.dumps(calibration, indent=2, default=str))  # D2496: C6
     print(f"\n💾 Full results saved to {out_path}")
+
+
+def retain_previous_reading(out_path: Path) -> Path | None:
+    """Copy the reading this run is about to REPLACE into a history file, named by its own sha.
+
+    BUG-1630 (D-329/D-331): `safe_write` is atomic and crash-safe, but atomicity is not RETENTION. Before this,
+    every re-run overwrote the single artifact, so a re-mint could never be audited against the reading it
+    superseded and any claim about the old reading became unfalsifiable. (Measured cost: a whole sitting could not
+    settle whether the 2026-10-07 sweep reached 0.55, because the evidence behind it had already been replaced.)
+
+    The fixed path keeps its exact meaning — this only ADDS a copy beside it, so no consumer changes and no second
+    home for the current reading is created (C21). The name carries the CONTENT sha and the UTC stamp so a reader
+    can tell two readings apart without opening them; an identical copy is not re-written (idempotent).
+
+    Returns the history path (or None when there was nothing to retain).
+    """
+    if not out_path.exists():
+        return None
+    previous = out_path.read_bytes()
+    if not previous.strip():
+        return None
+    history = out_path.parent / _CALIBRATION_HISTORY_DIR
+    history.mkdir(parents=True, exist_ok=True)
+    sha16 = hashlib.sha256(previous).hexdigest()[:DIGEST_HEX_CHARS]
+    # Dedupe by CONTENT, never by filename. The filename carries a clock, so a name-existence test is
+    # idempotent only within one second — two runs a minute apart would archive the SAME reading twice and
+    # the next reader would count two readings. Keying on the sha makes "one reading, one file" true by
+    # construction (self-caught: the first version of this guard was timestamp-dependent and the control
+    # that should have caught it passed a mutant, because both calls landed in the same second).
+    for existing in sorted(history.glob(f"{out_path.stem}__{sha16}__*.json")):
+        return existing
+    dest = history / f"{out_path.stem}__{sha16}__{time.strftime('%Y%m%dT%H%M%SZ', time.gmtime())}.json"
+    safe_write(dest, previous)  # bytes in, bytes out: the old reading is copied VERBATIM, never re-serialised
+    print(f"\n🗄  retained the previous calibration reading -> {history.name}/{dest.name}")
+    return dest
 
 
 def _fixture(n_claims: int = 40, passages: int = 3) -> list[dict]:
@@ -552,6 +589,38 @@ def selftest() -> int:
     _row2, _met2 = select_pass_threshold(_low, 0.85)
     check("(8c) an unreachable floor is reported UNMET, never silently satisfied", _met2, False)
     check("(8d) and the row returned is the CEILING, not the median", _row2["threshold"], 0.60)
+
+    # (9) BUG-1630: ATOMICITY IS NOT RETENTION. A superseded reading must survive the write that replaces it, and it
+    #     must survive BYTE-IDENTICAL — a re-serialised copy would silently launder a schema change — while the fixed
+    #     path keeps its exact meaning. (9b) makes retention idempotent: without it a re-run would fill the history with
+    #     duplicates of ONE reading, which looks like two readings to the next reader.
+    with tempfile.TemporaryDirectory() as _tmp:
+        _p = Path(_tmp) / "nli_calibration.json"
+        _p.write_text('{"reading": "old"}', encoding="utf-8")
+        _h1 = retain_previous_reading(_p)
+        check("(9) the superseded reading is retained beside the artifact",
+              _h1 is not None and _h1.exists(), True)
+        check("(9a) and retained BYTE-IDENTICAL, not re-serialised",
+              _h1.read_text(encoding="utf-8") if _h1 else None, '{"reading": "old"}')
+        # (9b)/(9d) IDEMPOTENCE MUST BE BY CONTENT, NOT BY FILENAME. The archive name carries a clock, so two
+        #     calls in the SAME second collide on the name and even a broken guard yields one file — which is how
+        #     the first version of this control passed a mutant. The control therefore forces two DIFFERENT clocks
+        #     and counts files: only a content-keyed guard can still return one.
+        _real_strftime = time.strftime
+        _stamps = iter(["20260101T000000Z", "20260101T000001Z"])
+        time.strftime = lambda fmt, *a: (next(_stamps) if fmt == "%Y%m%dT%H%M%SZ" else _real_strftime(fmt, *a))
+        try:
+            _h2 = retain_previous_reading(_p)
+            _h3 = retain_previous_reading(_p)
+        finally:
+            time.strftime = _real_strftime
+        check("(9b) retention is IDEMPOTENT across two CLOCKS - one reading is never archived twice", _h2, _h1)
+        check("(9b-ii) and the second call at a later clock also returns the first file", _h3, _h1)
+        # (9d) THE COUNT IS THE CONTROL A READER WOULD RUN, and it cannot be satisfied by clock luck.
+        _hist_files = sorted((Path(_tmp) / _CALIBRATION_HISTORY_DIR).glob("*.json"))
+        check("(9d) the history holds exactly ONE file after three retains", len(_hist_files), 1)
+        check("(9c) the fixed path is NOT touched by retention",
+              _p.read_text(encoding="utf-8"), '{"reading": "old"}')
 
     print(f"nli_calibrate (BUG-651) selftest: {checks} control(s)")
     if failures:

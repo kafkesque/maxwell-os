@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1703 decisions (census stamp e81c79df0951b1e9, 2026-11-19) · 1473 bugs (372 open / 1099 closed / 2 held; highest OPEN = BUG-1630) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1703 decisions (census stamp e81c79df0951b1e9, 2026-11-19) · 1473 bugs (371 open / 1100 closed / 2 held; highest OPEN = BUG-1626) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1703 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 964 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1703, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 372 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 13 · 🟧 HIGH 108 · 🟨 MED 198 · 🟩 LOW 53 · UNLABELLED 0 (BUG-757) of 372 open.
+> Open BUGS by severity (population = the census's 371 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 13 · 🟧 HIGH 108 · 🟨 MED 197 · 🟩 LOW 53 · UNLABELLED 0 (BUG-757) of 371 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -65,7 +65,7 @@
 >
 > **Open bugs, most severe first:** 🟥 BUG-264 · 🟥 BUG-464 · 🟥 BUG-465 · 🟥 BUG-468 · 🟥 BUG-475 · 🟥 BUG-484 · 🟥 BUG-524 · 🟥 BUG-559 · 🟥 BUG-638 · 🟥 BUG-642 · 🟥 BUG-650 · 🟥 BUG-651.
 >
-> _the face is a VIEW: 12 of 372 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 371 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 <!-- GOV-INDEX:END -->
 
 <!-- GOV-HISTORY:START (D-2981/D-2986) - below this line a face makes NO LIVE CLAIM: the INDEX sections are declared HAND INDEXES (row-joined on every run of the rail, never the authority) and the rest is DATED HISTORY (append-only). The DERIVED block above is the ONE authority for the current state. -->
@@ -54451,3 +54451,37 @@ run that can discard it**, not "the rail protects it".
 have produced rows whose bar was recorded nowhere the data could see, merging into a store verified at 0.50. The
 cheap moment to fix provenance is **before** the data exists, not after — a lesson this sitting has now paid for
 twice (BUG-1630 made the same point by destroying the evidence that would have settled a claim).
+
+### BUG-1630 — FIXED 2026-11-19 (plus a self-caught vacuous control, which is the more useful half of this entry)
+
+**Repair.** `pipeline/nli_calibrate.py` now calls `retain_previous_reading(out_path)` immediately before the
+`safe_write` that replaces the artifact. It copies the superseded reading **byte-for-byte** into
+`metrics/calibration_history/nli_calibration__<sha16>__<utc>.json`. The fixed path keeps its exact meaning, so no
+consumer changes and the current reading does not acquire a second home (C21). The live reading — the only evidence
+behind the D-3607 re-mint — was archived immediately after the repair landed:
+`nli_calibration__f0a29f2f957e621e__20261119T201337Z.json` (27,601,538 bytes).
+
+**THE VACUOUS CONTROL, caught by its own mutant.** The first version of this repair guarded idempotence with
+`if dest.exists(): return dest` — where `dest`'s name carries a **clock**. The selftest called the function twice,
+both calls landed in the **same second**, so the names collided and the mutant (guard deleted) still produced
+**one** file. The control reported ✅ against a broken implementation. That is the third instance of this exact
+defect class in this sitting, and it is the reason the rule exists: **a control that cannot be seen to fail is not a
+control (BUG-492).**
+
+**The fix was to the REPAIR, not to the assertion.** Dedupe is now keyed on the **content sha**, not on filename
+existence — so "one reading, one file" is true by construction rather than by clock luck. A repair that is only
+idempotent inside a one-second window was not idempotent.
+
+**The control that bites.** The selftest now forces **two different clocks** (a scoped `time.strftime` substitution,
+restored in `finally`) and counts files. Mutant (content-dedupe removed):
+
+    ❌ (9b) retention is IDEMPOTENT across two CLOCKS ... got ...__20260101T000000Z.json, want ...__20261119T201400Z.json
+    ❌ (9b-ii) and the second call at a later clock also returns the first file ...
+    ❌ (9d) the history holds exactly ONE file after three retains: got 3, want 1
+    3 FAILED - the calibration instrument is NOT trustworthy (fail-closed)
+
+Control count 22 → **28**, still derived from the `check()` calls, never declared. `ruff` clean.
+
+**Boundary (D-3273).** Retention makes a superseded reading *recoverable*, not *correct*. It would not have rescued
+the 2026-10-07 grid question after the fact — it rescues the NEXT one, which is the whole point of writing it down
+before the loss rather than after.

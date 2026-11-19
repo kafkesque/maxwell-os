@@ -39,6 +39,7 @@ from scripts.lib import artifact_encoding  # noqa: E402
 
 from pipeline import ingest_gate  # D-2997/BUG-781: the INGEST DOOR (delta-scoped; never re-classifies an ingested file)
 from pipeline.io_guard import load_jsonl, safe_write  # D2332 fail-closed read + D2487 atomic write
+from pipeline.source_provenance import provenance_fields  # BUG-1476/BUG-1477: WHICH container, WHAT kind of text
 from pipeline.pipeline_paths import (
     BOOKS_DIR,
     CHECKPOINT_DIR,
@@ -932,6 +933,10 @@ def run_stage0(
                     "elapsed_s": round(elapsed, 1),
                     "quality_warnings": quality_warnings,
                     "quality_status": quality_status,
+                    # BUG-1476: the container this .md came from, by path AND content, so the census,
+                    # the S4 gate and every audit read THAT container instead of "a sibling by stem".
+                    # BUG-1477: and whether its text layer was the author's or a transcription.
+                    **provenance_fields(book_path),
                 },
                 gen_model="pandoc/docling",
             )

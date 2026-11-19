@@ -2,7 +2,7 @@
 """
 integrity_check.py — Maxwell OS System Integrity Validator
 
-D2203: 18 automated checks that turn the CONSTITUTION.md from prose into
+D2203: 21 automated checks that turn the CONSTITUTION.md from prose into
 an executable specification. Run via `just integrity`.
 
 WHY THE COUNT IS DERIVED, NOT REMEMBERED: this header said "17" while CHECKS below held 18 entries (check 18,
@@ -29,6 +29,9 @@ Checks:
  16.  No zero-vector fallback (D2196 compliance)
  17.  No FAILED state can become PASS (monotonic trust)
  18.  No canonical-promotion drift (D2478)
+ 19.  Entry point order (BUG-1443)
+ 20.  Run identity pointers (D-3464)
+ 21.  Engine decode policy (BUG-1448/D-3465)
 
 Usage:
     python3 pipeline/integrity_check.py              # Full check
@@ -236,6 +239,7 @@ KNOWN_PACKAGES = {
     "fastembed",       # stage1_5_fastembed: alternative embedding backend
     "dspy",            # dspy_trainer: MIPROv2 optimization harness (optional, post-T1.1)
     "mobi",            # stage0_convert: Kindle container (.mobi/.azw) converter (optional, imported inline)
+    "pymupdf",         # source_provenance: PDF text-layer probe (optional, imported inline; BUG-1476/D-3487)
 }
 LOCAL_MODULES = {"pipeline", "config", "tools", "tests", "providers", "storage", "sync", "memory", "pipeline_paths",
                  "scripts", "audit_evidence_cleanliness"}  # audit_evidence_cleanliness: deferred standalone scripts/ import (stage5_verify.py)

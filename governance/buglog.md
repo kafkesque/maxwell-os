@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1684 decisions (census stamp bb33c54971c8a50c, 2026-11-19) · 1452 bugs (362 open / 1088 closed / 2 held; highest OPEN = BUG-1610) · 121 open tasks (MUST 36 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 121; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1684 decisions (census stamp bb33c54971c8a50c, 2026-11-19) · 1453 bugs (363 open / 1088 closed / 2 held; highest OPEN = BUG-1611) · 121 open tasks (MUST 36 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 121; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1684 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 945 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1684, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 362 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 13 · 🟧 HIGH 101 · 🟨 MED 197 · 🟩 LOW 51 · UNLABELLED 0 (BUG-757) of 362 open.
+> Open BUGS by severity (population = the census's 363 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 13 · 🟧 HIGH 102 · 🟨 MED 197 · 🟩 LOW 51 · UNLABELLED 0 (BUG-757) of 363 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -52229,3 +52229,52 @@ then becomes answerable instead of decided by one row. Until that exists, ONE re
 and the gate already enforces it (`reviewers_in_flight: 1`, one verdict per file+digest). The bench re-run of
 Qwen3.6-35B-A3B-6bit on the current instrument is worth ONE draw only to know whether the bar is lineage or accuracy -
 it cannot seat the model either way.
+
+## BUG-1611 (HIGH, OPEN 2026-11-19) — ONE SHRINK-ONLY CEILING IS IN A DEADLOCK: THE REFUSAL BLOCKS THE STATE WRITE, SO ITS PRE-IMAGE NEVER ADVANCES AND THE SAME FAULT REPEATS EVERY RUN
+
+FOUND BY SWEEPING FOR THE T-394 SHAPE (a gate that can never return green), which is the class D-3588 had just
+retired in one cell. `scripts/check_task_decidability.py` is RED RIGHT NOW, reproducibly, and not because the debt
+is unpayable — because the rail cannot record what it measured:
+
+    $ python3 scripts/check_task_decidability.py ; echo $?
+    REFUSED: outstanding: ceiling RAISED to 63 while the previous run observed 62 fault(s): a ceiling may only
+    decrease, so a rail born red cannot be muted by editing config
+    1
+    $ python3 scripts/check_task_decidability.py   # SECOND run, byte-identical
+    REFUSED: outstanding: ceiling RAISED to 63 while the previous run observed 62 fault(s): ...
+    1
+    temp/decidability_last.json -> {"outstanding": {"undecidable": 62, "ceiling": 63, "observed": 63, "compliant": false}}
+
+THE STATE FILE NEVER MOVED (62 on both runs) because the write is gated on `compliant`, and the run is never
+compliant. So `previous` is frozen at 62 while the population is 63, and the fault is self-perpetuating.
+
+WHY IT CANNOT BE SATISFIED BY ANY CONFIG VALUE. The rule as implemented is "the ceiling must EQUAL the previous
+observation": higher reads as RAISED (forbidden), lower reads as SLACK (also forbidden). With previous frozen at 62
+and the true population at 63, ceiling 62 satisfies the first arm and BREACHES the second (63 > 62); ceiling 63
+breaches the first. There is no value that satisfies both. The designed escape — a licensed raise (T-445/BUG-1582,
+`ceiling_raise_licence`) — is UNREACHABLE HERE because the licence is only consulted when the STAGED ceiling RISES
+against HEAD, and this ceiling is ALREADY 63 at HEAD. So the one door built for this situation is behind the wall
+it was built for.
+
+THE TRIGGER WAS LAWFUL. T-468 was created by D-3588 to re-home the determinism half of the old T-394 clause 4, and it
+declares `instrument_missing` — a declaration the config's own vocabulary permits and 62 rows already carry. Creating
+the 63rd one filled a slack of exactly one and exposed the deadlock. **A vocabulary may permit a declaration that the
+ceiling cannot accommodate — that is the contract disagreeing with itself**, not an author's error.
+
+MEASURED PARTIAL REPAIR, LANDED THIS ACT: `ceiling.must_outstanding_max` 16 -> 15, which the rail itself demands
+("shrink it to 15 in THIS act"). That removed the MUST-axis fault and left only the unsatisfiable one — the proof
+that the remaining fault is structural rather than arithmetic.
+
+WHY THIS IS THE SAME CLASS AS BUG-1610, ONE LAYER DOWN. BUG-1610: the register has no route to change a gate when the
+ruling changes. This: the rail has no route to record a measurement that fails its own rule. Both are *an authority
+change with no reachable door* — and both were found by asking "which instruments can never return green?" rather
+than by reading a backlog.
+
+REMEDY (declared, not applied - it changes a governance rail): SEPARATE RECORDING FROM VERDICT. The receipt must be
+written on EVERY run, compliant or not, because a pre-image is a MEASUREMENT and the verdict is about the ceiling —
+conflating them means a red rail cannot remember what it saw. Then the RAISE arm compares the ceiling against the
+last RECORDED CEILING (not the last observed count), so lawful inflow shows up as a BREACH (population grew past what
+was declared) instead of as a phantom raise, and the licensed-raise door becomes reachable for axes that never moved
+at HEAD. Controls that must fail if the fix is wrong: (a) a run over a non-compliant population STILL advances the
+pre-image; (b) a config raise with no decision of the same commit is still REFUSED (the T-445 protection survives);
+(c) two consecutive runs over an unchanged population produce ONE distinct state, not two.

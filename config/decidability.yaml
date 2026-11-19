@@ -158,7 +158,10 @@ ceiling:
   #: of the load-bearing debt in the same act. The named queue loses T-394 and keeps T-418.
   #: SHRUNK 17 -> 16 (2026-11-19): T-396 is a MUST row, so building `scripts/check_s0_provenance_stamp.py` paid one
   #: unit of the load-bearing debt in the same act. The named queue loses T-396 and keeps T-418.
-  must_outstanding_max: 16
+  #: SHRUNK 16 -> 15 (2026-11-19): the rail MEASURED 15 load-bearing owed rows, and a decidability ceiling is a
+  #: RECORD of the last measurement, not a limit above it - the rail's own sentence - so the record is cut to what
+  #: was measured in the same act. The gap 16 was the room a later edit could have used to let debt grow unnoticed.
+  must_outstanding_max: 15
 
 #: THE LICENCE MAP (T-445, BUG-1582, 2026-11-18). EMPTY IS THE CORRECT STATE AND AN EMPTY MAP DENIES EVERY RAISE.
 #: A raise costs a DECISION, and the decision must be minted in the SAME COMMIT that raises the ceiling: the rail

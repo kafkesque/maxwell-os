@@ -2,8 +2,8 @@
   "schema_version": "1.2",
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
-  "total_ids": 1452,
-  "open_n": 362,
+  "total_ids": 1453,
+  "open_n": 363,
   "closed_n": 1088,
   "held_n": 2,
   "c15_threshold": 5,
@@ -3801,6 +3801,15 @@
       "events": 1,
       "artifacts": [
         "scripts/task_register.py"
+      ]
+    },
+    {
+      "id": "BUG-1611",
+      "title": "(HIGH, OPEN 2026-11-19) \u2014 ONE SHRINK-ONLY CEILING IS IN A DEADLOCK: THE REFUSAL BLOCKS THE STATE WRITE, SO ITS PRE-IMAGE NEVER ADVANCES AND",
+      "events": 1,
+      "artifacts": [
+        "scripts/check_task_decidability.py",
+        "temp/decidability_last.json"
       ]
     }
   ],

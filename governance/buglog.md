@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1692 decisions (census stamp fe5f26a73416c3d1, 2026-11-19) · 1459 bugs (364 open / 1093 closed / 2 held; highest OPEN = BUG-1617) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1693 decisions (census stamp 88e41bd7adf7ee7d, 2026-11-19) · 1460 bugs (365 open / 1093 closed / 2 held; highest OPEN = BUG-1618) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1692 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 953 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1692, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1693 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 954 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1693, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 364 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 13 · 🟧 HIGH 103 · 🟨 MED 197 · 🟩 LOW 51 · UNLABELLED 0 (BUG-757) of 364 open.
+> Open BUGS by severity (population = the census's 365 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 13 · 🟧 HIGH 104 · 🟨 MED 197 · 🟩 LOW 51 · UNLABELLED 0 (BUG-757) of 365 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -65,7 +65,7 @@
 >
 > **Open bugs, most severe first:** 🟥 BUG-264 · 🟥 BUG-464 · 🟥 BUG-465 · 🟥 BUG-468 · 🟥 BUG-475 · 🟥 BUG-484 · 🟥 BUG-524 · 🟥 BUG-559 · 🟥 BUG-638 · 🟥 BUG-642 · 🟥 BUG-650 · 🟥 BUG-651.
 >
-> _the face is a VIEW: 12 of 364 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 365 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 <!-- GOV-INDEX:END -->
 
 <!-- GOV-HISTORY:START (D-2981/D-2986) - below this line a face makes NO LIVE CLAIM: the INDEX sections are declared HAND INDEXES (row-joined on every run of the rail, never the authority) and the rest is DATED HISTORY (append-only). The DERIVED block above is the ONE authority for the current state. -->
@@ -53043,4 +53043,41 @@ WHAT REMAINS HELD, 3 ROWS, EACH WITH ITS WITNESS PRINTED: `78f2b11049bc` (n_sour
 `ab0be39eb8c1` (7!=6, 1!=2), `a8d1c57c6519` (28!=27, 1!=3). All three are SERVED and all three would reach
 `corroborated`. The question for a person is now precise and small: is the `domains` cell right on these three? If it
 is, the write follows; if it is not, the defect is upstream in the domain stamping, not in the isor.
+
+
+## BUG-1618 (HIGH, OPEN 2026-11-19) — NOTHING RE-DERIVES A BUG'S HEADLINE NUMBER, SO THE REGISTER'S NUMBERS DECAY FASTER THAN THEY ARE CONSUMED: SIX STALE CENSUSES THIS SESSION, AND 5 OF 10 CLOSURES WERE REFUTATIONS RATHER THAN FIXES
+
+THE COST, MEASURED, because 'progress is slow' is a claim that needs an instrument like any other.
+**5 of the last 10 bug closures** on 2026-11-19 closed by REFUTING a number an earlier entry asserted, not by fixing
+code. **Six stale-census instances** are on the record: the 371-vs-363 bug count; the lane partition inherited as
+348/59 when the artifact said 347/58; BUG-1478's '19 of 24 losslessly re-extractable' (refuted by measuring the
+sources: 20 of 24 carry the identical mark count in their OWN text layer, so a re-convert reproduces 40,533 marks
+unchanged); the 12-page probe behind the loss-origin verdict; BUG-712's '14,574 FBs / process_template 0' (the live
+store carries 777); and BUG-1181's '3 TTL expiries' (2 in the rotated log, the 2026-11-01 window gone). A refutation
+and a fix look IDENTICAL from outside - 'a bug closed today' - which is why the cost was invisible for so long.
+
+THE MECHANISM IS STRUCTURAL, NOT CARELESSNESS. The live store was rebuilt (rechunk-v4-20260929) while the register
+kept numbers measured against the PREVIOUS population. Nothing in the system can notice, because a bug's headline is
+PROSE: there is no cell, no command and no rail attached to it. BUG-977 is the adjacent class (a premise measured
+before an act and never re-taken AFTER it) and BUG-780 is the adjacent failure (a green instrument read as a done
+limb); this one is the base case both sit on: **a number written once and never re-taken at all**.
+
+THE READ SURFACE IS ALSO THE TAX, MEASURED. buglog.md 5.16 MB (~1,290k tokens), DECISION-LOG.md 1.65 MB (~413k),
+config/decisions.yaml 3.98 MB (~996k), against a derived bug_status.md of 0.05 MB (~13k). Total governance
+read-surface **~2,737k tokens, about 13.7x a 200k context window** - so no session can read it, every session must
+SEARCH it, and each act pays that tax before it can pay for work. Median time per act on 2026-11-19: **~11 minutes**
+(09:59-14:19, 24 commits) - the acts are not slow; there are simply too many of them spent re-establishing facts.
+
+THE CONTROL WAS VERIFIED BEFORE BEING PROPOSED. Three independent cloud families were asked the abstract question
+(no repo content): 3/3 chose 'a lint requiring every NEW entry to carry a one-line re-runnable command that re-takes
+its headline number; legacy entries measured, not rewritten', and 3/3 chose 'yearly archive shards with a derived
+one-line-per-claim index as the read path' (D-3596 measured section).
+
+WHAT IS OWED, AND WHY IT IS NOT IN THIS ENTRY. (1) The re-take gate as a BIRTH gate on NEW bug entries - the pattern
+the register already uses elsewhere ('every NEW row passes the birth gate the writer asks'), so it is green on day
+one and binds only what is written next, never a mass rewrite of 1,459 entries. (2) bug_status.py grows the re-take
+column, making the derived view the read path rather than a search index. NOT DONE HERE ON PURPOSE: the rail
+registry is family-closed (a new rail must join a declared family or it breaks check_rail_families), and bolting a
+rail onto that closure at the end of a long act is precisely the move that produces the next stale number. The
+schedule and the spec are D-3597.
 

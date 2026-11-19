@@ -44779,3 +44779,135 @@ decisions:
     it removed one explanation for a recommendation, nothing more.
 
     '
+- id: D-3597
+  state: ACTIVE
+  date: 2026-11-19
+  by: assistant, measured; the control was chosen by three independent models before it was adopted
+  category: GOVERNANCE READ SURFACE / STALE CENSUS (BUG-1618, BUG-977, BUG-780, BUG-712, BUG-1478, BUG-1181)
+  title: A NUMBER WRITTEN ONCE AND NEVER RE-TAKEN IS THE REGISTER'S DOMINANT DEFECT CLASS - SO THE RE-TAKE COMMAND BECOMES A BIRTH GATE ON NEW BUGS AND THE DERIVED VIEW BECOMES THE READ PATH, NOT A SEARCH
+    INDEX
+  bugs:
+  - BUG-1618
+  files:
+  - governance/buglog.md
+  - config/decisions.yaml
+  decision: 'BUG-1618 IS SCOPED BY THIS RECORD AND THE CONTROL IS SCHEDULED, NOT BOLTED ON. Two cells are owed and neither is
+
+    written here.
+
+
+    THE DIAGNOSIS, MEASURED RATHER THAN FELT. 5 of the last 10 bug closures on 2026-11-19 closed by REFUTING a number
+
+    an earlier entry asserted, not by fixing code; six stale-census instances are on the record. The mechanism is
+
+    structural: a bug''s headline is PROSE, so no cell, command or rail is attached to it, and the store was rebuilt
+
+    under numbers measured against the previous population. The read surface compounds it: buglog 5.16 MB, decisions
+
+    3.98 MB, DECISION-LOG 1.65 MB - about 2,737k tokens, roughly 13.7x a 200k window - against a derived bug_status.md
+
+    of 0.05 MB. No session can read the register; every session must search it, and each act pays that tax before it
+
+    can pay for work.
+
+
+    CELL 1 - THE RE-TAKE GATE, AS A BIRTH GATE. Every NEW bug entry must carry one line naming a re-runnable command
+
+    that re-takes its headline number. Legacy entries are MEASURED AND COUNTED, never rewritten: charging 1,459
+
+    entries for debt they did not create is how a rail teaches people to stop touching the register (the reason
+
+    check_task_decidability is deliberately not a corpus re-reading, D-3518 clause 1). The pattern is the one the
+
+    register already uses - "every NEW row passes the birth gate the writer asks" - so the gate is green on day one
+
+    and binds only what is written next.
+
+
+    CELL 2 - THE DERIVED VIEW AS THE READ PATH. bug_status.py grows the re-take column, so a reader starts from 387
+
+    lines of claims-with-commands instead of searching 53,010 lines of prose. The append-only history stays exactly
+
+    where it is (D824 is not touched); what changes is which surface a session reads first.
+
+
+    WHY THIS RECORD DOES NOT IMPLEMENT THEM, stated so it cannot look like an omission. The rail registry is
+
+    FAMILY-CLOSED: check_rail_families reads 146 subjects against 145 declared members, so a new rail that does not
+
+    join a declared family breaks an existing rail. Bolting one on at the end of a long act is precisely the move that
+
+    produces the next stale number - the defect this record is about. The act is scheduled as the next one with the
+
+    closure read first.
+
+
+    THE CONTROL WAS VERIFIED BEFORE IT WAS PROPOSED. Three independent cloud families, given the abstract question and
+
+    no repo content, chose the birth-gate lint 3/3 and the archive-plus-index read path 3/3 (D-3596 measured). That is
+
+    not correctness - agreement is not a measurement (D-3273) - but it removes "the assistant''s preference" as the
+
+    explanation, which is the only thing a vote can do.
+
+
+    THE RULE THIS EARNS. A CLAIM THAT CARRIES NO WAY TO RE-TAKE IT IS NOT A FINDING, IT IS A MEMORY. The register''s
+
+    value is not that it remembers what was true; it is that a later reader can cheaply re-establish what is true NOW.
+
+    A number without a command is one edit away from being a rumour, and the six instances above are what that looks
+
+    like when it happens.
+
+    '
+  measured: 'MEASURED 2026-11-19, $0, read-only for this record.
+
+
+    Read surface (bytes / ~tokens at 4 chars per token): buglog.md 5,160,000 / 1,290k (53,010 lines); DECISION-LOG.md
+
+    1,650,000 / 413k (17,351 lines); config/decisions.yaml 3,980,000 / 996k (44,640 lines); governance/bug_status.md
+
+    52,000 / 13k (387 lines); AGENT_RULES.md 100,000 / 25k. Total ~2,737k tokens.
+
+
+    Act cadence: 24 commits between 09:59 and 14:19 on 2026-11-19, median gap ~11 minutes.
+
+
+    Independent measurement of two of the six instances, by a read-only subagent given one rule (every number must come
+
+    from a command it ran; write UNMEASURED otherwise): BUG-712''s census refuted against the live store (6,592
+
+    principle / 777 PT / 157 PI / 98 TI / 25 GE), and BUG-1181''s count refuted (2, not 3; the quoted window rotated
+
+    away). The subagent measured 6 of 6 targets with 0 invented numbers, which is the evidence that a re-take can be
+
+    DELEGATED rather than done by the session that pays the retrieval tax.
+
+    '
+  verification: 'Re-runnable: the sizes are `du -h` and `wc -l` over named files; the cadence is `git log --since --pretty=''%ad''`;
+
+    the closure that blocks immediate implementation is `scripts/check_rail_families.py` (146 subjects against 145
+
+    declared members).
+
+    '
+  rationale: 'WHY THIS OUTRANKS THE NEXT BUG IN THE LADDER. Every act this session paid a re-take before it could pay a fix, and
+
+    the ratio is now 1:1. A control that makes the NEXT number cost one command instead of one act does not save a
+
+    step - it changes the ratio, which is the only thing that makes the remaining workload tractable. The alternative
+
+    (work harder, accept the refutations) leaves the ratio where it is and keeps producing acts that look like
+
+    progress.
+
+
+    WHAT IS NOT CLAIMED. Not that prose is the wrong medium for a buglog - the narrative is why the register is usable
+
+    at all. Not that every headline is measurable; some are judgements, and the gate must admit a declared
+
+    "not re-takeable, because <reason>" rather than force a fake command. And not that the read surface should shrink:
+
+    the append-only history is the audit trail (D824), and this record archives nothing.
+
+    '

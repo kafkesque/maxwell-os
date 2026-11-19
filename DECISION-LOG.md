@@ -13,11 +13,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1692 decisions (census stamp fe5f26a73416c3d1, 2026-11-19) · 1459 bugs (364 open / 1093 closed / 2 held; highest OPEN = BUG-1617) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1693 decisions (census stamp 88e41bd7adf7ee7d, 2026-11-19) · 1460 bugs (365 open / 1093 closed / 2 held; highest OPEN = BUG-1618) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1692 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 953 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1692, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1693 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 954 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1693, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 364 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 13 · 🟧 HIGH 103 · 🟨 MED 197 · 🟩 LOW 51 · UNLABELLED 0 (BUG-757) of 364 open.
+> Open BUGS by severity (population = the census's 365 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 13 · 🟧 HIGH 104 · 🟨 MED 197 · 🟩 LOW 51 · UNLABELLED 0 (BUG-757) of 365 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -70,7 +70,7 @@
 >
 > **Open bugs, most severe first:** 🟥 BUG-264 · 🟥 BUG-464 · 🟥 BUG-465 · 🟥 BUG-468 · 🟥 BUG-475 · 🟥 BUG-484 · 🟥 BUG-524 · 🟥 BUG-559 · 🟥 BUG-638 · 🟥 BUG-642 · 🟥 BUG-650 · 🟥 BUG-651.
 >
-> _the face is a VIEW: 12 of 364 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 365 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 <!-- GOV-INDEX:END -->
 
 <!-- GOV-HISTORY:START (D-2981/D-2986) - below this line a face makes NO LIVE CLAIM: the INDEX sections are declared HAND INDEXES (row-joined on every run of the rail, never the authority) and the rest is DATED HISTORY (append-only). The DERIVED block above is the ONE authority for the current state. -->
@@ -17382,3 +17382,28 @@ a "match"; both rails were green over 47 such rows because the writer compared *
 
 **Rule earned: a proven-stale snapshot licenses the cell to converge, never the claim to strengthen.** A witness and
 the licence it grants are not proportional — re-derivation is licensed, promotion is not.
+### D-3597 — A CLAIM THAT CARRIES NO WAY TO RE-TAKE IT IS NOT A FINDING, IT IS A MEMORY
+
+**The measured diagnosis.** 5 of the last 10 bug closures today closed by *refuting* a number an earlier entry
+asserted; six stale-census instances are on the record (371-vs-363 bug count · lane partition 348/59 vs 347/58 ·
+"19 of 24 losslessly re-extractable" · the 12-page probe · BUG-712's "process_template 0" · BUG-1181's TTL count).
+A refutation and a fix look identical from outside — *"a bug closed today"* — which is why the cost stayed invisible.
+
+**Two compounding mechanisms, both measured:** a headline is **prose**, so no cell, command or rail is attached to
+it; and the read surface is **~2,737k tokens** (buglog 1,290k + decisions 996k + DECISION-LOG 413k) against a derived
+`bug_status.md` of 13k — about **13.7× a 200k window**. No session can read the register; every session must search
+it. Median act cadence: **~11 minutes**. The acts aren't slow — there are too many spent re-establishing facts.
+
+**Two cells, both scheduled rather than bolted on:**
+1. **Re-take as a birth gate** — every NEW bug entry carries one line naming a command that re-takes its headline.
+   Legacy entries are *counted, not rewritten* (charging 1,459 entries for debt they didn't create is how a rail
+   teaches people to stop touching the register — D-3518 clause 1).
+2. **The derived view as the read path** — `bug_status.py` grows the re-take column, so a reader starts from 387
+   lines of claims-with-commands instead of searching 53,010 lines of prose. Append-only history is untouched (D824).
+
+**Why not now:** the rail registry is **family-closed** (146 subjects / 145 declared members). A new rail that doesn't
+join a declared family breaks an existing one — and bolting it on at the end of a long act is exactly the move that
+produces the next stale number. The closure gets read first, then the rail lands.
+
+**Rule earned:** a claim that carries no way to re-take it is not a finding, it is a memory. The register's value is
+not that it remembers what *was* true — it is that a later reader can cheaply establish what is true **now**.

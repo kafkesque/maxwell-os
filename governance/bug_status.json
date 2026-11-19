@@ -3,8 +3,8 @@
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
   "total_ids": 1457,
-  "open_n": 364,
-  "closed_n": 1091,
+  "open_n": 363,
+  "closed_n": 1092,
   "held_n": 2,
   "c15_threshold": 5,
   "c15_must_append_to_handoffs": true,
@@ -1172,15 +1172,6 @@
       "artifacts": [
         "discipline_macro.py",
         "scripts/discipline_macro_classify.py"
-      ]
-    },
-    {
-      "id": "BUG-711",
-      "title": "(HIGH \u2014 OPEN): 173 canonical rows still carry a DISPLACED canonical domain label in the STORE",
-      "events": 2,
-      "artifacts": [
-        "config/alias_map.yaml",
-        "scripts/repair_displaced_canonical_domains.py"
       ]
     },
     {
@@ -4256,6 +4247,7 @@
     "BUG-708",
     "BUG-709",
     "BUG-710",
+    "BUG-711",
     "BUG-712",
     "BUG-713",
     "BUG-714",

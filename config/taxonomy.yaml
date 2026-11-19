@@ -1955,6 +1955,10 @@ meta:
   - visual semiotics
   - information retrieval
   - computational theory
+  #: OWNER WORD 2026-11-19 (D-3592): the third member of one retirement, and until now it was never DECLARED
+  #: retired at all - it left the DOMAIN menu at the axis-collision fix (the DISCIPLINE `research methodology`
+  #: survives; both were canonical together on 909 rows) and entered neither list.
+  - research & methodology
   # D-2935 (2026-10-11): the EXECUTABLE counterpart of displaced_canonicals.
   # displaced_canonicals declares WHAT was retired; displaced_to declares WHERE each
   # retired label must land. It is axis-aware because the retired set mixes two axes,
@@ -1977,6 +1981,14 @@ meta:
       status: ratified_deterministic
       per_alias_required: true
       per_alias_note: resolve each row through domains_raw via alias_map.domain_aliases FIRST; the ratified fold is the fallback, and any fallback row is flagged for owner triage
+    #: OWNER WORD 2026-11-19 (D-3592). MEASURED the same day: the live store carries this token in `domains` on 34
+    #: rows, and because it was un-declared the repair passed it through untouched and its own axis guard then
+    #: fired on it - ONE undeclared retirement aborting the re-home of all 238 rows that carry a retired domain.
+    research & methodology:
+      axis: domain
+      target: research practice
+      basis: D-3592 owner word (fold to research practice - the same home D-2865 gave science & research and social sciences, so the 42-value menu stays closed and no axis collision is re-created)
+      status: ratified_deterministic
     visual semiotics:
       axis: discipline
       target: semiotics

@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1687 decisions (census stamp 81ebfc830ba7fc34, 2026-11-19) · 1457 bugs (364 open / 1091 closed / 2 held; highest OPEN = BUG-1615) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1689 decisions (census stamp 894cb93f1e927f78, 2026-11-19) · 1457 bugs (363 open / 1092 closed / 2 held; highest OPEN = BUG-1615) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1687 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 948 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1687, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1689 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 950 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1689, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 364 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 13 · 🟧 HIGH 104 · 🟨 MED 196 · 🟩 LOW 51 · UNLABELLED 0 (BUG-757) of 364 open.
+> Open BUGS by severity (population = the census's 363 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 13 · 🟧 HIGH 103 · 🟨 MED 196 · 🟩 LOW 51 · UNLABELLED 0 (BUG-757) of 363 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -65,7 +65,7 @@
 >
 > **Open bugs, most severe first:** 🟥 BUG-264 · 🟥 BUG-464 · 🟥 BUG-465 · 🟥 BUG-468 · 🟥 BUG-475 · 🟥 BUG-484 · 🟥 BUG-524 · 🟥 BUG-559 · 🟥 BUG-638 · 🟥 BUG-642 · 🟥 BUG-650 · 🟥 BUG-651.
 >
-> _the face is a VIEW: 12 of 364 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 363 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 <!-- GOV-INDEX:END -->
 
 <!-- GOV-HISTORY:START (D-2981/D-2986) - below this line a face makes NO LIVE CLAIM: the INDEX sections are declared HAND INDEXES (row-joined on every run of the rail, never the authority) and the rest is DATED HISTORY (append-only). The DERIVED block above is the ONE authority for the current state. -->
@@ -52688,3 +52688,45 @@ decide, per book: passage-anchored-clean ⇒ RE-CONVERT (and the converter is th
 bug and not a corpus bug); passage-anchored-lossy ⇒ RE-ACQUIRE, priced. (4) `Design Beyond Limits with Figma` has
 `containers: []` — no source on disk — so it is the one row where acquisition is the only route, and it is 3,574 marks
 of prose, not a rounding error.
+
+## BUG-711 (HIGH, CLOSED 2026-11-19 by D-3592, owner word) — THE STORE CARRIES ZERO RETIRED CANONICAL LABELS; THE BLOCKER WAS A RETIREMENT NOBODY DECLARED
+
+CLOSED ON A GOVERNED WRITE AND AN INDEPENDENT RE-READ, not on the writer's own "applied" line.
+
+EVERY LIMB, ACCOUNTED. (1) THE 249 ROWS carrying a retired label: `--apply --accept-ratified-fold` under the owner's
+word changed **249 rows** and reported "rows still carrying a retired token: **0 (was 249)**". (2) THE 40 OWNER-TRIAGE
+ROWS — the earlier CSV said 21, the store carries 40 because that CSV held 91 `social sciences` rows against the 119
+the store actually carries — all fell back to the same target `research practice`, which is exactly what the owner
+signed. (3) THE REPAIR SCRIPT itself is unchanged: deterministic, LLM-free, dry-run by default, `backup_guardian` before
+the write, and it refuses to empty a row or to write a crossed target.
+
+THE ROOT CAUSE WAS NOT THE MENU, THE OWNER OR THE CODE. `research & methodology` was a canonical DOMAIN that collided
+with the canonical DISCIPLINE `research methodology`; when the collision was resolved the domain member left the menu
+and entered **neither** `meta.displaced_canonicals` nor `meta.displaced_to`. It was retired without ever being declared
+retired — so the repair passed it through as if canonical and its own axis guard then refused the whole run on it:
+
+    RuntimeError: axis guard: ['research & methodology'] on a60ecbb8... is not a canonical domain
+
+One undeclared retirement held 238 domain rows and 11 discipline-axis rows behind it, for six weeks, while the register
+said "staged and NOT applied". The guard was right every time.
+
+MEASURED BEFORE / AFTER (independent read, not the writer's claim):
+
+| | before | after |
+| BUG rows carrying a retired token | 249 | **0** |
+| non-canonical domain tokens | 3 (`social sciences` 119 · `science & research` 105 · `research & methodology` 34) | **0** |
+| non-canonical disciplines | 0 | **0** |
+| rows with an EMPTY domain list | 1,055 | **1,055 (unchanged — not this bug, not this act)** |
+
+ATTRIBUTION OF THE ONE RED SEEN AFTERWARDS. `check_serving_gate` returns rc=1 — "37 row(s) hold an isor SCORE the ONE
+derivation no longer produces, over the declared shrink-only ceiling". It is **PRE-EXISTING and untouched**: `isor`,
+`evidence_passages` and `definition` changed on **0 rows** between the pre-write backup and the live store. It is
+recorded here so the next reader does not attribute it to this repair, and it is owed as its own row (shrink-only
+ceiling again — the BUG-1611 family).
+
+THE CSV IS SUPERSEDED. `governance/displaced_domain_repair_triage_20261011.csv` (176 cell rows, 21 owner-triage, 91
+`social sciences` rows) is retained unedited as the historical reading; the live population is the one above.
+
+WHAT IS NOT CLAIMED. Not that the taxonomy is clean: **1,055 rows carry an empty domain list** (unmeasured debt, named
+and not fixed here). Not that the 34 `research & methodology` rows were wrong — they were right when written; only the
+label moved, their FBs stay where they are.

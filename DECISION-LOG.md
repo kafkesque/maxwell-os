@@ -13,11 +13,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1687 decisions (census stamp 81ebfc830ba7fc34, 2026-11-19) · 1457 bugs (364 open / 1091 closed / 2 held; highest OPEN = BUG-1615) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1689 decisions (census stamp 894cb93f1e927f78, 2026-11-19) · 1457 bugs (363 open / 1092 closed / 2 held; highest OPEN = BUG-1615) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1687 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 948 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1687, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1689 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 950 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1689, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 364 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 13 · 🟧 HIGH 104 · 🟨 MED 196 · 🟩 LOW 51 · UNLABELLED 0 (BUG-757) of 364 open.
+> Open BUGS by severity (population = the census's 363 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 13 · 🟧 HIGH 103 · 🟨 MED 196 · 🟩 LOW 51 · UNLABELLED 0 (BUG-757) of 363 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -70,7 +70,7 @@
 >
 > **Open bugs, most severe first:** 🟥 BUG-264 · 🟥 BUG-464 · 🟥 BUG-465 · 🟥 BUG-468 · 🟥 BUG-475 · 🟥 BUG-484 · 🟥 BUG-524 · 🟥 BUG-559 · 🟥 BUG-638 · 🟥 BUG-642 · 🟥 BUG-650 · 🟥 BUG-651.
 >
-> _the face is a VIEW: 12 of 364 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 363 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 <!-- GOV-INDEX:END -->
 
 <!-- GOV-HISTORY:START (D-2981/D-2986) - below this line a face makes NO LIVE CLAIM: the INDEX sections are declared HAND INDEXES (row-joined on every run of the rail, never the authority) and the rest is DATED HISTORY (append-only). The DERIVED block above is the ONE authority for the current state. -->
@@ -17202,3 +17202,87 @@ forget, and the mechanism now reports the two populations it reads and the reaso
 LANE-A 240 / LANE-B 59 / LANE-C 49 = 348. The artifact then corrected itself in the same act — **BUG-223 is closed and
 was still listed, so the list is 240 / 58 / 49 = 347**. The artifact is the home of the count; the decision states the
 rule. A reader comparing the two numbers finds that sentence, not a contradiction.
+### D-3592 — A LABEL THAT LEFT THE MENU BUT NEVER ENTERED THE RETIREMENT REGISTER
+
+**Owner word, 2026-11-19: "ok research practice".** `research & methodology` folds to `research practice`; the rows
+where `social sciences` has no alias evidence take the same fold. No new canonical, the 42-value domain menu unchanged,
+the two axes stay disjoint.
+
+**Why this is an application of an existing ruling, not a new one.** `research & methodology` was a canonical **domain**
+that collided with the canonical **discipline** `research methodology` — both legal together on 909 live rows until the
+D2620/BUG-197 non-contamination guard was strengthened. When the collision was resolved the *domain* member left the
+menu and entered **neither** `meta.displaced_canonicals` nor `meta.displaced_to`. **It was retired without ever being
+declared retired.** The fold target is D-2865's own home for the other two members of the same retirement.
+
+**What that omission cost, measured.** The repair script passes through any canonical-column token it does not find in
+`displaced_to`, then runs its axis guard — so an *undeclared* retirement becomes a *crossed target*, and the guard
+refused the entire run:
+
+```
+RuntimeError: axis guard: ['research & methodology'] on a60ecbb8… is not a canonical domain
+```
+
+The refusal was right. It was a dead end only because the missing declaration had no route to be noticed (C27). The
+repair had read *"staged and NOT applied"* for six weeks — and the blocker was neither the menu, nor the owner, nor the
+code: it was a hand-written census missing one of its three members.
+
+**The rule this earns:** *a retirement is TWO cells or it is not a retirement.* Deleting a label from the menu retires it
+in the mind of whoever deleted it; only `displaced_canonicals` + `displaced_to` retire it for every reader, guard and
+repair. The loader already enforces set-equality between the two — an invariant that **could not** catch this case,
+because both lists were equally silent. The durable control is a census, and it is cheap enough to re-take in one read.
+
+| measured | before | after |
+|---|---|---|
+| non-canonical domain tokens in the store | 3 (`social sciences` 119 · `science & research` 105 · `research & methodology` 34) | **0** |
+| rows carrying a retired token | 249 | **0** |
+| dry run | rc=1, axis guard refuses | rc=0, 249 rows |
+| rows emptied | — | **0** (empty-domain population 1,055 → 1,055) |
+
+Independent re-read after the write, against the backup (`maxwell.db.bak_20261119_151831`, integrity ok): same 7,649
+id set, `domains` changed on **238** rows (exactly the census), `discipline` on 14, and `isor` / `evidence_passages` /
+`definition` changed on **0 rows** — which is how the `check_serving_gate` red seen afterwards (37 isor rows over a
+shrink-only ceiling) is *attributed as pre-existing* rather than assumed.
+
+**The triage CSV is superseded and its population was short:** it held 176 cell rows with 21 owner-triage rows over 91
+`social sciences` rows; the store carries **119**, and the live owner-triage count is **40**. The CSV stays unedited as
+the historical reading.
+
+**What is not claimed.** Not that the taxonomy is clean — **1,055 rows carry an empty domain list**, which this act did
+not create and did not fix. Not that the 34 rows were ever wrong: their FBs stay where they are, only the label moves.
+### D-3593 — TWO CONTROLS MUST NOT BE SCHEDULED YET
+
+Two owner words, one subject: **a control whose SUBJECT does not yet exist cannot be satisfied by work done on the
+control.**
+
+**1 · The claim-shape gate is not scheduled, and its 11 blank cells are not debt to pay.** The gate refuses (rc=3) on 11
+rows with a blank `claim_shape_bit` and no named elicitor. Filling them would make it green, and that would be wrong
+twice over. **First**, the gate's own docstring says the rule was *derived from the same 11 rows it scores* — 11/11 is
+circular by construction. **Second, and decisively**, the population it scores **does not exist**: BUG-712 (CRITICAL)
+measures a `content_type` routing collapse — **14,560 of 14,574 FBs are `principle`**, and `process_template`,
+`process_instance`, `growth_edge` produce **zero**. There is no variety of claim shape to score.
+
+Disposition: keep it a **diagnostic with a caller** (`just claim-shape`), dormancy declared **with its reason** (D-3591
+made the reason a required field). Spend nothing on the cells. Re-open when BUG-712 produces non-principle shapes — the
+gate then needs a *population* before it needs a *score*.
+
+**2 · T-418 is not widened into clause 6 yet, because the clause's predicate is not the register's state.** The clause
+says *"no wave opens while a corpus act of T-409/T-415 **is writing**"*. The register knows OPEN and CLOSED. T-418 is
+**open but not necessarily writing** — so adding it to `acts` today converts an honest disclosure into a throughput
+freeze on a predicate the clause never asked for, and it would hold the 5 remaining W-001 rows that touch no S4 write at
+all. The general predicate is already refused by measurement (33 open tasks name an S0–S6 artefact ⇒ every wave
+refused for ever).
+
+**Order, and it is not negotiable in the reverse direction:** **BUG-1434 first** (the RUNNING marker), so the clause can
+ask *"is this act writing NOW?"*; **then** the widening, as one act with the predicate. Until then
+`disclosed_uncovered: [T-418]` stands — and the wave rail **prints that disclosure on every run**, which is the
+strongest claim available without a live-writer check.
+
+| control | today | becomes scheduled when |
+|---|---|---|
+| claim-shape gate | diagnostic, rc=3, dormant + reason | BUG-712 produces non-principle claim shapes |
+| T-418 in clause 6 | disclosed, printed every run | BUG-1434 lands the RUNNING marker (same act as the widening) |
+
+**The shared shape:** a rail registry whose scan was narrower than its bug (D-3591), a loss-origin verdict decided by a
+12-page window (BUG-1615), a lane partition inherited as a fact (D-3590) — and now two controls that look unowned and
+are not. The test is unchanged: **ask what measurement would change the disposition**, and schedule the control only
+when that measurement exists.

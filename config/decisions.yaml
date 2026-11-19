@@ -44016,3 +44016,287 @@ decisions:
     exclusion.
 
     '
+- id: D-3592
+  state: ACTIVE
+  date: 2026-11-19
+  by: owner word (2026-11-19, "ok research practice"); executed by assistant
+  category: TAXONOMY / RETIREMENT COMPLETENESS (BUG-711, D-2865, D-2898, D-2902, D-2935, D2620/BUG-197)
+  title: A LABEL THAT LEFT THE MENU BUT NEVER ENTERED THE RETIREMENT REGISTER - `research & methodology` FOLDS TO `research practice` BY OWNER WORD, AND ONE UNDECLARED RETIREMENT HAD BEEN ABORTING THE RE-HOME
+    OF ALL 249 ROWS THAT CARRY A RETIRED DOMAIN
+  bugs:
+  - BUG-711
+  does_not_supersede:
+  - D-2935
+  - D-3590
+  files:
+  - config/taxonomy.yaml
+  - governance/buglog.md
+  decision: 'BUG-711 IS FIXED BY THIS RECORD: the re-home that had been "staged and NOT applied" for six weeks now runs, and the
+
+    store carries zero retired canonical labels. D-2935 remains the authority for the repair INSTRUMENT and D-3590 keeps
+
+    its own subject (the lane partition); neither is replaced, and both are acknowledged above.
+
+
+    THE OWNER''S WORD, RECORDED VERBATIM IN EFFECT: fold `research & methodology` to `research practice`, and accept the
+
+    same fold for the rows where `social sciences` has no alias evidence. No new canonical is minted, the 42-value
+
+    domain menu (41 canonicals + the `emerging` abstention) is unchanged, and the two label axes stay disjoint.
+
+
+    WHY THIS IS A DETERMINISTIC APPLICATION AND NOT A NEW RULING. `research & methodology` was a canonical DOMAIN that
+
+    collided with the canonical DISCIPLINE `research methodology` (both were legal together on 909 live rows until the
+
+    D2620/BUG-197 non-contamination guard was strengthened). When the axis collision was resolved the DOMAIN member left
+
+    the menu - and it entered NEITHER `meta.displaced_canonicals` (what was retired) NOR `meta.displaced_to` (where each
+
+    retired label must land). It was retired without ever being declared retired. The fold target is D-2865''s own home
+
+    for the other two members of the same retirement (`science & research`, `social sciences` -> `research practice`),
+
+    so this adds the third member to an existing ruling rather than inventing a home.
+
+
+    THE COST OF THAT OMISSION, MEASURED. `scripts/repair_displaced_canonical_domains.py` treats a canonical-column token
+
+    that is NOT in `displaced_to` as a pass-through and then runs its own axis guard over the result, so an UNDECLARED
+
+    retirement becomes a CROSSED TARGET: the guard refused the entire run with
+
+    "axis guard: [''research & methodology''] ... is not a canonical domain", and the 238 domain rows plus 11
+
+    discipline-axis rows that needed re-homing were held behind one row the register had forgotten. The refusal was
+
+    correct - a crossed target would mint the very violation the guard exists for - and it was a DEAD END only because
+
+    the missing declaration had no route to be noticed (C27).
+
+
+    THE RULE THIS EARNS, and it is the reason the act is a decision rather than a config edit: A RETIREMENT IS TWO CELLS
+
+    OR IT IS NOT A RETIREMENT. Deleting a label from the menu retires it in the mind of whoever deleted it; only
+
+    `displaced_canonicals` + `displaced_to` retire it for every reader, guard and repair. The script already enforces
+
+    set-equality between the two (a good invariant that could not catch this case, because BOTH were equally silent), so
+
+    the durable control is the one this act adds by measurement: census the live canonical column against the live menu,
+
+    and any token that is in neither list is an UNDECLARED retirement - a number small enough (3 tokens, 238 rows) that
+
+    it can be re-taken in one read.
+
+    '
+  measured: 'MEASURED 2026-11-19, $0, one governed write with a pre-write backup (`maxwell.db.bak_20261119_151831`, integrity ok).
+
+
+    BEFORE the act, the live store''s domain column censused against the 42-value menu: exactly 3 non-canonical tokens -
+
+    `social sciences` 119 rows, `science & research` 105, `research & methodology` 34 - 238 rows in total. The third was
+
+    in neither retirement list. Dry run: rc=1, "axis guard: [''research & methodology''] on a60ecbb8... is not a canonical
+
+    domain". AFTER declaring the two cells: dry run rc=0 - 249 affected rows, 216 would change, and the disposition
+
+    counts reconcile exactly (79 per_alias_derived + 40 ratified_fold_owner_triage = 119 = the `social sciences`
+
+    population; 153 ratified_deterministic). Applied with `--accept-ratified-fold` under the owner''s word: 249 rows
+
+    changed, "rows still carrying a retired token: 0 (was 249)".
+
+
+    INDEPENDENT RE-READ OF THE STORE AFTER THE WRITE (not the writer''s own claim): 7,649 rows, SAME id set as the
+
+    backup, **0 non-canonical domain tokens, 0 non-canonical disciplines**; `domains` changed on 238 rows (exactly the
+
+    census), `discipline` on 14, **0 rows emptied**, empty-domain population unchanged 1,055 -> 1,055, and columns
+
+    `isor`, `evidence_passages`, `definition` changed on **0 rows** - so the `check_serving_gate` red observed after the
+
+    write (37 isor rows over a shrink-only ceiling) is PRE-EXISTING and untouched by this act, attributed rather than
+
+    assumed.
+
+
+    THE TRIAGE CSV IS SUPERSEDED, AND ITS OWN POPULATION WAS SHORT: `governance/displaced_domain_repair_triage_20261011.csv`
+
+    carried 176 cell rows with 21 `ratified_fold_owner_triage`; the live population is 40 owner-triage rows, because the
+
+    CSV held 91 `social sciences` rows against the 119 the store actually carries. The CSV is retained unedited as the
+
+    historical reading; this record is the current one.
+
+    '
+  verification: 'Re-runnable and deterministic. `scripts/repair_displaced_canonical_domains.py` (dry) now exits 0 with "rows still
+
+    carrying a retired token: 0"; the census that found the defect is one read over `fbs` compared against
+
+    `config/closed_menu_v10.json`; and `check_domain_cardinality` returns 0 over-cap and 0 parse-defect cells. The
+
+    set-equality invariant the loader enforces between `displaced_canonicals` and `displaced_to` still holds with 9
+
+    entries in each, so the two-cell rule cannot drift silently in one direction.
+
+    '
+  rationale: 'WHY THIS MATTERED BEYOND ONE BUG. A repair that cannot run looks exactly like a repair with nothing to do, and the
+
+    register had said "staged and NOT applied" for six weeks. The blocker was not the menu, not the owner, and not the
+
+    code: it was a retirement record missing one of its three members, i.e. a CENSUS written by hand and never re-taken.
+
+    This is the fifth instance in this session of one shape - the 371-vs-363 bug count, the BUG-1611 pre-image that could
+
+    not advance, the lane partition inherited as a fact, the rail registry whose scan was narrower than its bug, and the
+
+    12-page probe behind a loss-origin verdict - and the mechanical test is now the same every time: ASK WHAT MEASUREMENT
+
+    WOULD CHANGE THE NUMBER, and if the answer is "none", it is a belief wearing a declaration''s clothes.
+
+
+    WHAT IS NOT CLAIMED. Not that the taxonomy is clean: 1,055 rows carry an EMPTY domain list, which this act did not
+
+    create and did not fix. Not that `research & methodology` was ever wrong on those 34 rows - it was correct when it
+
+    was written and its FBs stay where they are; only the label moves. And not that the fold is beyond review: it is a
+
+    fold, not a merge of meaning, and if a future reading finds a row whose content is genuinely about research METHOD
+
+    rather than research PRACTICE, the ROW-level domain is still editable through the governed re-stamp path.
+
+    '
+- id: D-3593
+  state: ACTIVE
+  date: 2026-11-19
+  by: owner word 2026-11-19 (approved both recommendations); recorded by assistant
+  category: SEQUENCING OF CONTROLS (BUG-482 class, BUG-712, BUG-1434, T-417 clause 6, T-418, D-3591)
+  title: TWO CONTROLS MUST NOT BE SCHEDULED YET - A GATE WHOSE POPULATION IS STRUCTURALLY EMPTY IS DOWNSTREAM OF A ROUTING DEFECT, AND A WAVE CLAUSE'S PREDICATE IS "IS WRITING", NOT "READS OPEN"
+  bugs:
+  - BUG-712
+  does_not_supersede:
+  - D-2943
+  - D-2944
+  - D-2949
+  - D-2953
+  - D-2964
+  - D-2965
+  - D-2966
+  - D-2967
+  - D-2968
+  files:
+  - governance/buglog.md
+  - config/lane_a_waves.yaml
+  - config/rail_registry.yaml
+  decision: 'TWO OWNER WORDS, ONE SUBJECT: A CONTROL THAT CANNOT YET MEAN ANYTHING MUST NOT BE SCHEDULED, AND THE REASON MUST BE
+
+    WRITTEN DOWN SO IT IS NOT RE-DISCOVERED AS DEBT. Both controls below look unowned. Neither is.
+
+
+    (1) THE CLAIM-SHAPE GATE IS NOT SCHEDULED, AND ITS 11 BLANK CELLS ARE NOT DEBT TO PAY. `scripts/score_claim_shape_gate.py`
+
+    (D-399) refuses (exit 3) while 11 of its own rows carry a blank `claim_shape_bit` and no named elicitor. The
+
+    temptation is to fill 11 cells and turn it green. That would be a mistake for two independent reasons, and each alone
+
+    is sufficient. FIRST, the gate''s own docstring states the rule was DERIVED from the same 11 rows it scores, so 11/11
+
+    is circular by construction: it is a sanity check on an already-known answer, not evidence about the corpus. SECOND,
+
+    and decisively, the population it would score does not exist: BUG-712 (CRITICAL) measures a content_type ROUTING
+
+    COLLAPSE - of 14,574 FBs, 14,560 are `principle` and the declared primitives `process_template`, `process_instance`
+
+    and `growth_edge` produce ZERO. There is no variety of claim shape in the corpus to score. Filling the cells would
+
+    make a circular gate green about a population the pipeline cannot produce, and the register would then carry a
+
+    satisfied-looking control over an empty set - the BUG-482 class in its most expensive form.
+
+    DISPOSITION: keep the gate as a DIAGNOSTIC with a caller (`just claim-shape`) and its dormancy declared WITH its
+
+    reason in `config/rail_registry.yaml#dormant` (D-3591 made the reason a required field). Spend nothing on the 11
+
+    cells. Re-open the question only when BUG-712 produces non-principle claim shapes, at which point the gate needs a
+
+    POPULATION before it needs a score.
+
+
+    (2) T-418 IS NOT WIDENED INTO T-417 CLAUSE 6 YET, BECAUSE THE CLAUSE''S PREDICATE IS NOT THE REGISTER''S STATE. The
+
+    clause reads "no wave opens while a corpus act of T-409/T-415 IS WRITING", and `config/lane_a_waves.yaml` names T-418
+
+    in `corpus_acts.disclosed_uncovered` because widening an owner''s clause is an owner act. The obvious owner act -
+
+    add T-418 to `acts` - would be WRONG today for a reason the clause itself supplies: the register knows OPEN and
+
+    CLOSED, and T-418 is OPEN but is not necessarily WRITING. To hold every wave behind an open-but-idle act converts a
+
+    disclosure into a throughput freeze on a predicate the clause never asked for, and it freezes 5 remaining W-001 rows
+
+    that touch no S4 write at all. The general predicate is already refused by measurement (33 open tasks name an S0-S6
+
+    artefact, so "any corpus act is writing" would refuse every wave for ever - that measurement is in the same config).
+
+    DISPOSITION AND ORDER: (a) the widening lands when the LIVE predicate lands, i.e. after BUG-1434 gives the stages a
+
+    RUNNING marker, so the clause can ask "is this act writing NOW?" instead of "does a row say open?"; (b) until then
+
+    `disclosed_uncovered: [T-418]` stands unchanged, because a disclosed omission is honest and a vacuous predicate is
+
+    not; (c) the widening must be ONE act with the predicate, never before it.
+
+    '
+  measured: 'MEASURED 2026-11-19, $0, read-only. Claim-shape: `python3 scripts/score_claim_shape_gate.py` -> rc=3, "blank
+
+    claim_shape_bit: [''U001'',''U002'',''U003'',''U004'',''R033'',''R049'',''R062'',''R085'',''R087'',''R101'',''R139'']; no named elicitor:
+
+    [same 11]", and `check_rail_registry.py` -> rc=0 with the gate declared dormant under the reason recorded there.
+
+    BUG-712''s population: 14,560 of 14,574 FBs `principle`, `process_template` 0 / `process_instance` 0 / `growth_edge` 0
+
+    (the served-run correction in the same bug gives 6,577 principle of 6,591).
+
+    T-418: `lane_a_wave_report.py` prints, on every run, "clause 6 covers T-409, T-415 and NOT T-418, which read open -
+
+    the omission is declared in config#corpus_acts.disclosed_uncovered" - so the omission is a visible declaration today
+
+    and widening it now would make the wave lane refuse on T-418''s OPEN state rather than on a live write.
+
+    '
+  verification: 'Both dispositions are checkable from the register without trusting this record: the gate''s state and reason are in
+
+    `config/rail_registry.yaml#dormant` and its live rc is 3; the clause''s act list and disclosure are in
+
+    `config/lane_a_waves.yaml#corpus_acts`; and the wave rail prints the disclosure on every run. The day either premise
+
+    changes (BUG-712 produces non-principle shapes; BUG-1434 lands the RUNNING marker), the corresponding disposition
+
+    becomes false and its control must be scheduled - which is the point of writing the premise down instead of the
+
+    instruction alone.
+
+    '
+  rationale: 'THE SHAPE BOTH DISPOSITIONS SHARE: a control whose SUBJECT does not yet exist cannot be satisfied by work done on the
+
+    control. Filling 11 cells would satisfy a score, not a population; adding an id to a clause would satisfy a
+
+    configuration, not a write. The repository has paid for this shape repeatedly this session - a rail registry whose
+
+    scan was narrower than its bug (D-3591), a loss-origin verdict decided by a 12-page window (BUG-1615), a lane
+
+    partition inherited as a fact (D-3590). The mechanical test is unchanged: ASK WHAT MEASUREMENT WOULD CHANGE THE
+
+    DISPOSITION, and schedule the control only when that measurement exists.
+
+
+    WHAT IS NOT CLAIMED. Not that the claim-shape rule is worthless - it becomes valuable the moment there are claim
+
+    shapes to score, and its 11 rows stay in the register as the owner''s authoring debt, not the pipeline''s. Not that
+
+    T-418 may be ignored while it is open: it is DISCLOSED, and the wave rail prints the disclosure every run, which is
+
+    the strongest claim available until a live-writer predicate exists.
+
+    '

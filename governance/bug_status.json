@@ -2,8 +2,8 @@
   "schema_version": "1.2",
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
-  "total_ids": 1475,
-  "open_n": 373,
+  "total_ids": 1477,
+  "open_n": 375,
   "closed_n": 1100,
   "held_n": 2,
   "c15_threshold": 5,
@@ -4318,6 +4318,39 @@
         "scripts/audit_singleton_s2_contract.py",
         "scripts/s2_supervise.py",
         "stage2_extract.py"
+      ]
+    },
+    {
+      "id": "BUG-1634",
+      "title": "(MED, OPEN, 2026-11-19) \u2014 the D-3600 re-take detector does not declare the SCOPE over which it looks for a command, and the same register",
+      "events": 1,
+      "retake": true,
+      "artifacts": [
+        "MASTER-TASK-REGISTER.md",
+        "config/buglog_retake.yaml",
+        "governance/bug_status.json",
+        "governance/buglog.md"
+      ]
+    },
+    {
+      "id": "BUG-1635",
+      "title": "(MED, OPEN, 2026-11-19) \u2014 the corpus provenance stamp is per-ATTEMPT, not per-RUN: every resume re-stamps the run with a different commit,",
+      "events": 1,
+      "retake": true,
+      "artifacts": [
+        "DECISION-LOG.md",
+        "MASTER-TASK-REGISTER.md",
+        "agent/session_seed.yaml",
+        "checkpoint.jsonl",
+        "governance/AGENT_RULES.md",
+        "governance/MUTATION_JOURNAL.jsonl",
+        "governance/bug_status.json",
+        "governance/bug_status.md",
+        "governance/buglog.md",
+        "pipeline/stage2_schema.py",
+        "pipeline/stamp.py",
+        "run_provenance.json",
+        "stage5_verify.py"
       ]
     }
   ],

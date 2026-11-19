@@ -4,7 +4,7 @@ Re-derive with `python3 scripts/bug_status.py` (source: `governance/buglog.md`).
 
 **366 open** / 1095 closed / 2 held of 1463 ids.
 C15 append-to-handoffs required: **True** (threshold 5).
-Re-take gate (D-3600): **0 new / 356 legacy** open id(s) carry no runnable re-take command
+Re-take gate (D-3600): **0 new / 355 legacy** open id(s) carry no runnable re-take command
 (boundary BUG-1620; the legacy ceiling is shrink-only, so this number may fall and may not rise).
 
 **DIVERGENT 0** open id(s) whose OWN last paragraph claims a
@@ -132,7 +132,7 @@ closure that no header event records (BUG-481). They stay counted OPEN - the hea
 | BUG-643 | (MED, IN PROGRESS, 2026-10-05) — dual abstention token 'none' (_ABSTENTION_VALUE) vs 'emerging' (catch_all); owner ruling D-2830 | 1 | no |
 | BUG-648 | (MED, OPEN, 2026-10-05) — definition-anchored menu ~5k tokens/call bloat (prefix-cache amortization) | 1 | no |
 | BUG-650 | (CRITICAL, PARTIAL, 2026-10-05) — full-204 A/B (D-2767) has no fail-closed guard against a frozen-invalid anchor; a pre-D-2820 kappa is | 1 | no |
-| BUG-651 | (CRITICAL, PARTIAL, 2026-10-05) — S5 majority NLI aggregation hides supported claims + passes contradictory claims (D-2822 Gate A(d)) | 1 | no |
+| BUG-651 | (CRITICAL, PARTIAL, 2026-10-05) — S5 majority NLI aggregation hides supported claims + passes contradictory claims (D-2822 Gate A(d)) | 2 | yes |
 | BUG-677 | (CRITICAL, OPEN, 2026-10-08) — two owner-facing truths for the SAME 60 items (ANCHOR-2 sheet vs frozen ruler) | 3 | no |
 | BUG-680 | (MED, OPEN, 2026-10-08) — the upstream anchor faces still encode discipline abstention as the out-of-menu token 'emerging' (BUG-676 | 2 | no |
 | BUG-698 | (HIGH, OPEN, 2026-10-10) — v8→v9 discipline-anchor off-menu rows are 22 in THREE categories, not the "7 delta rows" assumed in GATE-2; | 1 | no |

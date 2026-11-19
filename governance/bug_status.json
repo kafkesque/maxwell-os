@@ -11,7 +11,7 @@
   "divergent_n": 0,
   "retake_n": {
     "new_missing": 0,
-    "legacy_missing": 356
+    "legacy_missing": 355
   },
   "retake_gate_after_id": "BUG-1620",
   "divergent": [],
@@ -1203,10 +1203,11 @@
     {
       "id": "BUG-651",
       "title": "(CRITICAL, PARTIAL, 2026-10-05) \u2014 S5 majority NLI aggregation hides supported claims + passes contradictory claims (D-2822 Gate A(d))",
-      "events": 1,
-      "retake": false,
+      "events": 2,
+      "retake": true,
       "artifacts": [
         "nli_calibrate.py",
+        "pipeline/nli_calibrate.py",
         "pipeline/stage5_verify.py",
         "tests/test_or_entail_no_contra.py"
       ]

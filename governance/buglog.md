@@ -9021,6 +9021,41 @@ contradiction is universal (AND-no-contra: ANY contradicting passage vetoes).
 D-2822 threshold recalibration (nli_calibrate.py) — the new rule lets a claim survive on ONE entail, so the
 per-passage threshold must be re-swept — then re-run S5 on rechunk-v4-20260929.
 
+### BUG-651 AMENDMENT 2026-11-19 — THE CALIBRATION INSTRUMENT CANNOT BE JOINED TO THE ROWS IT JUDGES, AND SOME OF ITS NEGATIVE LABELS ARE NOT NEGATIVE
+
+Both findings are by READING the live instrument, no code changed, nothing run. They are recorded here because this
+instrument is the gate on ingesting anything new: the flip to `or_entail_and_no_contra` is forbidden until a
+re-minted calibration stamp exists (D-2858), so every defect in the calibrator is a delay on the whole corpus.
+
+(1) THE RETRO-JOIN IS IMPOSSIBLE BY CONSTRUCTION. `build_auto_pairs` returns 3-tuples
+`(definition, evidence, expected_label)` with NO identity, and `calibrate()` stores `definition[:100]` and
+`evidence[:100]`. So a pair the sweep finds misclassified cannot be traced back to the FB, the book or the claim it
+came from — and two different FB definitions sharing their first 100 characters are indistinguishable in the report.
+The consequence is precise: the calibration can recommend a THRESHOLD but can never answer WHAT MOVED, which is the
+one question a re-run of S5 has to answer before the 506 ENTAIL-majority quarantined rows can be re-served.
+
+(2) THE NEGATIVE LABELS ARE NOT GUARANTEED NEGATIVE. Negative pairs are drawn as
+`fb = random.choice(fbs)` then `ev = random.choice(all_evidence)`, and `all_evidence` is built from EVERY FB's
+passages INCLUDING `fb`'s own. There is no exclusion of the anchor's own evidence and no redraw on collision, so a
+share of pairs labelled NEGATIVE ("must CONTRADICT or NEUTRAL") are in fact SAME-FB pairs that the same function
+declares POSITIVE for the positive set. The share is small but it is not zero and it is biased in ONE direction: it
+makes the corpus look harder than it is, which pushes the swept threshold UP, and a threshold that is too high
+quarantines supported claims — the exact defect BUG-651 exists to stop. A calibration instrument that can mislabel
+its own controls cannot certify the operating point of the verifier (D-3273).
+
+(3) THE REMEDY SHAPE, and why it is one act and not three. Every pair carries `(fb_id, pair_kind, evidence_index)`
+with `pair_kind` in {own_evidence, foreign_evidence}; the negative draw excludes the anchor FB (or redraws on
+collision); the report stores FULL-LENGTH digests (`sha256_16` of the definition and of the evidence) instead of the
+100-character prefixes, so a finding joins back to a row without storing the text a second time (C12: a second copy
+is a second truth). Without (3) the ONE $0 local re-run (~32,030 DeBERTa inferences) produces a stamp nobody can
+audit; with it, the re-run produces a stamp that names its own population.
+
+(4) NOT APPLIED, and the gate is not weakened by saying so. D-2858 still refuses the aggregation flip without a
+re-minted calibration stamp, and this amendment changes no code and no config.
+
+RE-TAKE for this amendment (the question is whether the exclusion exists yet):
+    python3 -c "import re;s=open('pipeline/nli_calibrate.py').read();print('exclusion present:', 'fb_id' in s and 'pair_kind' in s);print('truncation present:', '[:100]' in s)"
+
 ## BUG-652 (RESOLVED, 2026-10-06) — scripts/rederive_anchor_axes_v6.py `--run-id` flag was DEAD (parsed but never used)
 
 `--run-id` was parsed but never used (all path helpers + `finalize_manifest` artifact_id hardcoded `_run_id()`).

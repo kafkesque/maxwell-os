@@ -1030,3 +1030,53 @@ failure of this kind is therefore a NEW QUESTION AT THE CHOKEPOINT, not a new gu
   consequential, which is how a session spends its budget on mints for row closures and then has none left for the
   transport bug that actually burns CPU (BUG-1609). A tier is a claim about blast radius, and a claim about blast
   radius is checkable; "we always do everything" is not.
+
+## STANDING RULE (owner word, 2026-11-19) — BEFORE AN OWNER-GATE RECOMMENDATION, GET ONE INDEPENDENT READING FROM THE FREE LADDER; AND AN AGREEMENT IS NOT A CONFIRMATION
+
+WHAT THE OWNER ASKED FOR. 'From now could you automatically do A/B test with free tier api models whenever you have to
+recommend the most futureproof and reliable senior recommendation prior to any owner gate decision' - and the same
+discipline wherever a recommendation would otherwise rest on the assistant's own reasoning alone.
+
+WHAT THE RULE OBLIGES, in order:
+  1. **ABSTRACT THE QUESTION FIRST.** Each option is re-stated as a decision problem with NO repo path, NO row id, NO
+     corpus text, NO owner data. That is not politeness: `config/escalation_policy.yaml#free_cloud_ladder.sovereignty_rule`
+     admits only non-proprietary material to a free tier, and C3 outranks C1. A question that CANNOT be abstracted - one
+     whose answer depends on a specific row, a specific number, or proprietary content - is not a candidate; it is a
+     MEASUREMENT, and a measurement is taken with an instrument, not a vote.
+  2. **AT LEAST TWO INDEPENDENT FAMILIES.** One model is an opinion; two families is a reading. Record every answer AND
+     every non-answer (a 429 is UNMEASURED, never imputed).
+  3. **REPORT IT AS AGREEMENT, NEVER AS CONFIRMATION.** D-3273 binds: a verdict may not claim more than its instrument.
+     Agreement removes ONE explanation - 'the assistant's idiosyncratic preference' - and can never establish that an
+     option is right.
+  4. **THE DESIGN STILL HAS TO SURVIVE ITS OWN DRY RUN.** MEASURED 2026-11-19, the first use: three families voted 2/2 for
+     'allow a raising write when the stored snapshot is provably stale', and the option was STILL WRONG as drafted - the
+     dry run showed 3 served rows being promoted to the corpus's strongest epistemic label on an unverified cell, so the
+     rule was narrowed before a single row was written. A unanimous vote that had been acted on unexamined would have
+     shipped a claim upgrade. **The dry run outranks the vote, every time.**
+  5. **WHEN THE LADDER IS DOWN, SAY SO.** The practice degrades to a single local reading plus an explicit
+     'no independent reading was obtainable', and it never degrades to silence.
+
+WHY THIS IS SAFER THAN NOT DOING IT, and cheaper than the alternative. It costs four abstract prompts and ~90 seconds.
+The alternative it replaces is an owner spending their authority on a judgement the assistant could have second-sourced
+first - and the failure mode it catches is the specific one this session kept hitting: a confident recommendation that
+looks verified because it is well-argued.
+
+## STANDING RULE (owner word, 2026-11-19) — A CLAIM THAT CARRIES NO WAY TO RE-TAKE IT IS NOT A FINDING, IT IS A MEMORY
+
+WHAT THE OWNER ASKED FOR. That the 'ratio fix' (the re-take gate) be adopted, not just noted.
+
+WHAT IT OBLIGES. (1) Every NEW bug entry carries ONE line naming a runnable command that re-takes its headline number, or
+a declared 'not re-takeable, because <reason>' - a birth gate on what is written NEXT, never a rewrite of 1,459 legacy
+entries (charging them for debt they did not create is how a rail teaches people to stop touching the register,
+D-3518 clause 1). (2) The derived view (`bug_status.py`) grows that column so the read path is 387 lines of
+claims-with-commands rather than a search over 53,010 lines of prose.
+
+WHY, MEASURED 2026-11-19: 5 of the last 10 bug closures closed by REFUTING a number an earlier entry asserted; six
+stale-census instances are on the record, including a CRITICAL bug whose stated cause was the wrong component entirely
+(BUG-712). The read surface is ~2,737k tokens (~13.7x a 200k window), so every session must SEARCH the register before
+it can work. The ratio of refutation-acts to fix-acts is the single number that decides how fast this system can move,
+and this rule is the only change that moves it.
+
+WHAT IT DOES NOT AUTHORISE: no deletion, no compaction, no rewriting of history (D824 stands). The archive stays
+append-only; what changes is what a reader reads FIRST.
+

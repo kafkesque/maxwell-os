@@ -13,11 +13,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1693 decisions (census stamp 88e41bd7adf7ee7d, 2026-11-19) · 1460 bugs (365 open / 1093 closed / 2 held; highest OPEN = BUG-1618) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1694 decisions (census stamp 2327aa7001f972ee, 2026-11-19) · 1462 bugs (367 open / 1093 closed / 2 held; highest OPEN = BUG-1620) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1693 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 954 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1693, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1694 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 955 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1694, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 365 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 13 · 🟧 HIGH 104 · 🟨 MED 197 · 🟩 LOW 51 · UNLABELLED 0 (BUG-757) of 365 open.
+> Open BUGS by severity (population = the census's 367 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 13 · 🟧 HIGH 106 · 🟨 MED 197 · 🟩 LOW 51 · UNLABELLED 0 (BUG-757) of 367 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -70,7 +70,7 @@
 >
 > **Open bugs, most severe first:** 🟥 BUG-264 · 🟥 BUG-464 · 🟥 BUG-465 · 🟥 BUG-468 · 🟥 BUG-475 · 🟥 BUG-484 · 🟥 BUG-524 · 🟥 BUG-559 · 🟥 BUG-638 · 🟥 BUG-642 · 🟥 BUG-650 · 🟥 BUG-651.
 >
-> _the face is a VIEW: 12 of 365 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 367 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 <!-- GOV-INDEX:END -->
 
 <!-- GOV-HISTORY:START (D-2981/D-2986) - below this line a face makes NO LIVE CLAIM: the INDEX sections are declared HAND INDEXES (row-joined on every run of the rail, never the authority) and the rest is DATED HISTORY (append-only). The DERIVED block above is the ONE authority for the current state. -->
@@ -17407,3 +17407,24 @@ produces the next stale number. The closure gets read first, then the rail lands
 
 **Rule earned:** a claim that carries no way to re-take it is not a finding, it is a memory. The register's value is
 not that it remembers what *was* true — it is that a later reader can cheaply establish what is true **now**.
+### D-3598 — TWO STANDING RULES CODIFIED
+
+**Rule 1 — an owner-gate recommendation owes one independent reading, and the dry run still outranks the vote.**
+Abstract the question (no repo content — the free ladder's sovereignty gate, because C3 outranks C1) → at least two
+independent model families → record every answer *and* every non-answer (a 429 is UNMEASURED, never imputed) → report
+as **agreement, never confirmation** (D-3273) → and the design must still survive its own dry run.
+
+> That last clause earned its place: three families voted **2/2** for allowing the raising write, and the option was
+> *still wrong* — the dry run caught 3 served rows being promoted to `corroborated` on an unverified cell.
+
+**When it does not apply:** a question whose answer depends on a specific row, number or proprietary content is a
+**measurement**, not a vote. The rule binds only where a preference over values genuinely remains — otherwise it is
+ceremony.
+
+**Rule 2 — a claim that carries no way to re-take it is not a finding, it is a memory.** Every new bug entry names a
+runnable command that re-takes its headline (or declares "not re-takeable, because …"). Legacy entries are *measured,
+not rewritten*. The derived view carries the column, so the read path is 387 lines of claims-with-commands instead of
+a search over 53,010 lines of prose.
+
+**The pair together:** an independent reading and a re-take command are the *same move* — they convert *"I believe
+this"* into *"here is something you can check."* One checks the reasoning, the other the fact.

@@ -44911,3 +44911,121 @@ decisions:
     the append-only history is the audit trail (D824), and this record archives nothing.
 
     '
+- id: D-3598
+  state: ACTIVE
+  date: 2026-11-19
+  by: owner word (2026-11-19, approving both standing rules after the critique); codified by assistant
+  category: GOVERNANCE METHOD (AGENT_RULES, D-3273, D-3434, D-3518, D-3597, C3, C22)
+  title: TWO STANDING RULES CODIFIED - AN OWNER-GATE RECOMMENDATION OWES ONE INDEPENDENT READING FROM THE FREE LADDER AND THE DRY RUN STILL OUTRANKS THE VOTE; AND A CLAIM THAT CARRIES NO WAY TO RE-TAKE
+    IT IS NOT A FINDING
+  bugs:
+  - BUG-1618
+  does_not_supersede:
+  - D-3597
+  files:
+  - governance/AGENT_RULES.md
+  - config/decisions.yaml
+  - governance/buglog.md
+  decision: 'THE OWNER APPROVED CODIFYING BOTH PRACTICES, and this record is the codification rather than the proposal. Neither is
+
+    new behaviour: both were used before they were ruled on, and the rule exists so the next session uses them without
+
+    having to re-derive why.
+
+
+    RULE 1 - INDEPENDENT READING BEFORE AN OWNER GATE. Before recommending an option at an owner gate, the question is
+
+    ABSTRACTED (no repo path, no row id, no corpus text, no owner data - the material the free ladder''s sovereignty rule
+
+    admits, because C3 outranks C1) and put to at least two independent model families; every answer AND every non-answer
+
+    is recorded (a 429 is UNMEASURED, never imputed); the result is reported as AGREEMENT, never as confirmation
+
+    (D-3273); and THE DESIGN STILL HAS TO SURVIVE ITS OWN DRY RUN. That last clause is the one that earned its place:
+
+    MEASURED 2026-11-19, three families voted 2/2 for allowing a raising write on a provably stale snapshot, and the
+
+    option was still WRONG as drafted - the dry run showed 3 served rows being promoted to the corpus''s strongest
+
+    epistemic label on an unverified cell, and the rule was narrowed before a single row was written. A unanimous vote
+
+    acted on unexamined would have shipped a claim upgrade.
+
+    WHEN IT DOES NOT APPLY, stated so the rule cannot become ceremony: a question whose answer depends on a specific row,
+
+    a specific number or proprietary content is a MEASUREMENT, not a vote - it is taken with an instrument. The rule binds
+
+    the class of question where a preference over values genuinely remains, and it degrades to "one local reading plus an
+
+    explicit ''no independent reading was obtainable''" when the ladder is down, never to silence.
+
+
+    RULE 2 - THE RE-TAKE GATE (D-3597''s mechanism, now standing). Every NEW bug entry carries one line naming a runnable
+
+    command that re-takes its headline number, or a declared "not re-takeable, because <reason>"; legacy entries are
+
+    MEASURED AND COUNTED, never rewritten (D-3518 clause 1). The derived view grows that column so the read path is 387
+
+    lines of claims-with-commands instead of a search over 53,010 lines of prose.
+
+
+    WHY THESE TWO AND NOT TEN: each answers a measured failure of THIS session - a recommendation that looked verified
+
+    because it was well-argued, and a register whose numbers decay faster than they are consumed (5 of 10 closures were
+
+    refutations; six stale censuses on record; ~2,737k tokens of read surface). A rule added for a failure nobody has
+
+    measured is how a governance file becomes the next thing nobody reads.
+
+
+    THE RULE THIS EARNS, stated for the pair together. AN INDEPENDENT READING AND A RE-TAKE COMMAND ARE THE SAME
+
+    MOVE - they both convert "I believe this" into "here is something you can check". One checks the reasoning; the other
+
+    checks the fact. A register that carries neither is a memory with good formatting.
+
+    '
+  measured: 'MEASURED 2026-11-19, $0 marginal.
+
+
+    Rule 1 was exercised before it was codified: 4 abstract questions x 3 cloud families (Groq gpt-oss-20b, NVIDIA
+
+    nemotron-3-ultra-550b, Z.AI glm-4.5-flash), temperature 0, strict JSON, no repo content sent. 11 of 12 answered (one
+
+    429 after 3 attempts, recorded UNMEASURED); every question unanimous (2/2, 3/3, 3/3, 3/3). The vote did not change the
+
+    design; the dry run did (3 label promotions caught before any write).
+
+
+    Rule 2''s evidence is BUG-1618''s: 5 of the last 10 closures were refutations; six stale censuses; read surface
+
+    ~2,737k tokens (buglog 5.16 MB / decisions 3.98 MB / DECISION-LOG 1.65 MB) against a derived view of 52 KB; median act
+
+    cadence ~11 minutes over 24 commits.
+
+    '
+  verification: 'Rule 1 is checkable after the fact: the A/B artefact records the exact abstract prompts, the model ids, the raw
+
+    non-answers and the verdicts, so a later reader can see whether the framing was honest or leading. Rule 2 is
+
+    checkable at the commit boundary once its rail lands (D-3597 schedules it behind the rail registry''s family closure).
+
+    Neither rule is self-certifying.
+
+    '
+  rationale: 'WHY CODIFY RATHER THAN REMEMBER. Both practices were used successfully in one session by one participant. A practice
+
+    that lives in a session''s memory is lost at the next compaction - which is the same defect class as a bug headline
+
+    with no re-take command, one level up: a method with no home is a method that will be re-invented worse.
+
+
+    WHAT IS NOT CLAIMED. Not that every future question should be put to a vote - the "when it does not apply" clause is
+
+    the point, not a caveat. Not that three models agreeing makes an option safe: the dry run is what makes it safe, and
+
+    the vote only removes one alternative explanation. And not that these two rules fix the pace on their own: they change
+
+    the refutation:fix ratio, which is necessary but not sufficient.
+
+    '

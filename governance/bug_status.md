@@ -2,7 +2,7 @@
 
 Re-derive with `python3 scripts/bug_status.py` (source: `governance/buglog.md`).
 
-**365 open** / 1093 closed / 2 held of 1460 ids.
+**367 open** / 1093 closed / 2 held of 1462 ids.
 C15 append-to-handoffs required: **True** (threshold 5).
 
 **DIVERGENT 0** open id(s) whose OWN last paragraph claims a
@@ -376,6 +376,8 @@ closure that no header event records (BUG-481). They stay counted OPEN - the hea
 | BUG-1615 | (HIGH, OPEN 2026-11-19) — THE LOSS-ORIGIN VERDICT IS A 12-PAGE SAMPLE: THE DERIVED FILES CARRY 40,533 U+FFFD, 99.7% OF THEM IN PROSE, AND A | 2 |
 | BUG-1617 | (MED, OPEN 2026-11-19) — 47 STORED `isor` OBJECTS CONTRADICT THE CELLS THEY SUMMARISE, AND BOTH ISOR RAILS ARE GREEN OVER THEM BECAUSE THE | 1 |
 | BUG-1618 | (HIGH, OPEN 2026-11-19) — NOTHING RE-DERIVES A BUG'S HEADLINE NUMBER, SO THE REGISTER'S NUMBERS DECAY FASTER THAN THEY ARE CONSUMED: SIX | 1 |
+| BUG-1619 | (HIGH, OPEN 2026-11-19) — ISOR'S DOMAIN LIMB READS A CLAIM-LEVEL LABEL AS AN EVIDENCE-LEVEL PROPERTY: A CLAIM THAT TOUCHES THREE TOPICS IS | 1 |
+| BUG-1620 | (HIGH, OPEN 2026-11-19) — THE QUARANTINE OPT-IN CANNOT REACH A SINGLE QUARANTINED ROW: A 2026-10-14 REPAIR TURNED A HARMLESS CLASSIFICATION | 1 |
 
 **HELD 2** id(s) the owner has DECIDED not to work now. They are
 not repaired and not hidden: they leave `open` so the burndown means what it says, and they

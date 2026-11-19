@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1693 decisions (census stamp 88e41bd7adf7ee7d, 2026-11-19) · 1460 bugs (365 open / 1093 closed / 2 held; highest OPEN = BUG-1618) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1694 decisions (census stamp 2327aa7001f972ee, 2026-11-19) · 1462 bugs (367 open / 1093 closed / 2 held; highest OPEN = BUG-1620) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1693 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 954 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1693, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1694 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 955 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1694, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 365 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 13 · 🟧 HIGH 104 · 🟨 MED 197 · 🟩 LOW 51 · UNLABELLED 0 (BUG-757) of 365 open.
+> Open BUGS by severity (population = the census's 367 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 13 · 🟧 HIGH 106 · 🟨 MED 197 · 🟩 LOW 51 · UNLABELLED 0 (BUG-757) of 367 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -65,7 +65,7 @@
 >
 > **Open bugs, most severe first:** 🟥 BUG-264 · 🟥 BUG-464 · 🟥 BUG-465 · 🟥 BUG-468 · 🟥 BUG-475 · 🟥 BUG-484 · 🟥 BUG-524 · 🟥 BUG-559 · 🟥 BUG-638 · 🟥 BUG-642 · 🟥 BUG-650 · 🟥 BUG-651.
 >
-> _the face is a VIEW: 12 of 365 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 367 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 <!-- GOV-INDEX:END -->
 
 <!-- GOV-HISTORY:START (D-2981/D-2986) - below this line a face makes NO LIVE CLAIM: the INDEX sections are declared HAND INDEXES (row-joined on every run of the rail, never the authority) and the rest is DATED HISTORY (append-only). The DERIVED block above is the ONE authority for the current state. -->
@@ -53081,3 +53081,99 @@ registry is family-closed (a new rail must join a declared family or it breaks c
 rail onto that closure at the end of a long act is precisely the move that produces the next stale number. The
 schedule and the spec are D-3597.
 
+
+## BUG-1619 (HIGH, OPEN 2026-11-19) — ISOR'S DOMAIN LIMB READS A CLAIM-LEVEL LABEL AS AN EVIDENCE-LEVEL PROPERTY: A CLAIM THAT TOUCHES THREE TOPICS IS SCORED AS IF IT RESTS ON THREE TRADITIONS, AND 86% OF THE CORPUS IS AFFECTED
+
+FOUND while trying to answer the only remaining question on BUG-1616 - are the three held rows' domains cells right? - and the
+answer turned out to be a question about the axis, not about three cells.
+
+THE MEASUREMENT THAT OPENED IT. Across 632 FB pairs sharing at least HALF their canonical source ids (many drawn from the same
+evidence), only **9.3% carry identical domain sets** and **27.2% share NO domain at all**. That is CORRECT for a per-claim
+label - two claims from the same books may genuinely be about different subjects - and it is the point: `domains` is assigned
+by the stage4 classifier as a property of the CLAIM, while `pipeline/schema_accessor.isor_score` consumes it as a property of
+the EVIDENCE (its own docstring: 'Domain diversity: distinct domains across sources (proxy for evidence tradition)'). The two
+readings are not the same quantity, and the derivation uses the claim-level one to measure the evidence-level one.
+
+WHY THAT MATTERS AT SCALE. `domain_score = min(n_domains / 3, 1)` carries 0.25 of the composite, and `strong` REQUIRES
+n_domains >= 2. MEASURED over the 7,649 rows: **5,704 (86%) rest on a SINGLE work** (n_sources == 1), and **4,184 rows carry
+two or fewer works while claiming two or more domains**. A single-source row with three domains scores
+0.50x1.0 + 0.25x1.0 + 0.25x0.333 = 0.833, and that composite is consumed by `derive_conf_and_review` at a 0.4 weight - so a
+claim with ONE source is credited with corroboration breadth it does not have, on an axis that measures what the claim is
+ABOUT rather than how many independent works agree with it. The clearest samples: 35bcae87db and 414c788591 (1 source, 2
+authors, 3 domains, score 0.833).
+
+BLAST RADIUS, SIMULATED (not written). If domain diversity is UNDEFINED for a single work - a defensible definition: one work
+cannot carry two traditions - then 5,698 rows of 7,649 lower their composite (**all 5,698 downward, none raised**), 3,925 of
+them SERVED, and **zero rating transitions** (single-source rows are already `weak`, so the claim tier does not move; only the
+served confidence does). The consumer limb must be re-derived in the SAME act or the score-axis rail reddens by construction
+(D-3436).
+
+WHAT IS OWED IS A RULING, NOT A PATCH, because the alternatives are genuinely different ontologies:
+  (a) domain diversity is UNDEFINED below two works (domain_score = 0, or the limb dropped and weights renormalised) - the
+      composite then measures independence only, and 3,925 served confidences fall;
+  (b) keep the limb but rename the quantity and stop calling it evidence diversity - then `strong` must stop requiring
+      n_domains >= 2, or the strongest tier keeps resting on topic breadth;
+  (c) make domain diversity read SOURCE-level domains - the honest version of the original intent, but the store carries no
+      source-level domain truth (measured: `fbs` is the only content table), so it needs a new classification of 1,591 works
+      before it can be computed at all.
+
+AND IT DECIDES BUG-1616's RESIDUE. The 3 held rows (78f2b11049bc, ab0be39eb8c1, a8d1c57c6519) would be PROMOTED to
+`corroborated` on exactly this limb, and their near-identical siblings carry different domain sets - so the promotion would rest
+on the axis this record shows to be unstable. **They are NOT written, and the residue is now a declared consequence of
+BUG-1619 rather than an open question**: writing them would entrench the defect one row at a time. The shrink-only ceiling
+stays at 3 for exactly as long as the ruling is open, and the reason is recorded here rather than in someone's memory.
+
+## BUG-1620 (HIGH, OPEN 2026-11-19) — THE QUARANTINE OPT-IN CANNOT REACH A SINGLE QUARANTINED ROW: A 2026-10-14 REPAIR TURNED A HARMLESS CLASSIFICATION FILTER INTO A MIRROR OF THE SERVING GATE, AND THE CONTRACT TEST THAT WOULD HAVE CAUGHT IT HAS BEEN DEAD ON A MISSING COLUMN
+
+FOUND while finishing the SERVABLE_BY_ROLE safety census. The census was asking which of 13 status readers a THIRD status would
+break. The answer is: none, because no third status is needed — the population the third status was going to serve is ALREADY
+unreachable, and the reason is a SECOND gate, not a missing one.
+
+THE MEASUREMENT (live store, this session).
+  `retrieve.search_keyword(conn, include_quarantine=True, limit=100000)` returns **4,514 rows of 7,649**. D2330 declares
+  QUARANTINE "only retrievable when the caller explicitly opts in"; the opt-in reaches ZERO quarantined rows. The declared
+  contract has been false since 2026-10-14, and every rail stayed green because the rail measures status/label agreement and
+  never what a query RETURNS.
+
+THE CAUSE, IN TWO COMMITS.
+  (1) `5b1a703a` (D2179 Tier 0) added `pipeline/retrieve.py:453` — `(classification_status IS NULL OR classification_status != 'FAILED')`.
+      At that moment `classification_status` was CONSTANT 'CLEAN' on every row (D-2987), so the clause was a NO-OP: it could not
+      subtract anything. A gate that cannot fire is indistinguishable from a correct gate.
+  (2) `scripts/repair_classification_status.py` (T-122 / D-2987, owner-granted D-2994, 2026-10-14) then re-derived
+      `classification_status` **FROM the row's own `status`** — PASS->CLEAN, QUARANTINE->FAILED. Its own docstring says so.
+      MEASURED now: CLEAN<->PASS 4,514/4,514 and FAILED<->QUARANTINE 3,135/3,135, a perfect partition. The column is no longer
+      a classification verdict at all: it is a COPY of the serving verdict in a second home (C12, "a second home is a second
+      truth"), and because `status` is two-valued the copy can only ever SUBTRACT — and it subtracts exactly the population the
+      opt-in exists to reach.
+
+WHO PAYS.
+  - **1,049 procedural rows** (process_template 774 / process_instance 157 / tool_instruction 93 / growth_edge 25) that
+    `pipeline/stage6_commit.py:1141` declares "PERSISTENT and EXPLICITLY retrievable (include_quarantine=True + the
+    `content_type` facet)". They are retrievable by NO path: not by default (status != PASS), not by the opt-in (FAILED).
+    Two of the four product roles are unreachable not because of a verification ruling but because of a copy.
+  - **2,086 quarantined principle rows** carrying a real NLI verdict (`neutral` 1,253, `contra` 783, `no_evidence` 29,
+    `vacuous` 19, `evidence_contaminated` 1, `mech_fail` 1) — also unreachable.
+  - `pipeline/acquisition/primitive_readings.py:233` — `exists_quarantined = held[0].get('status') != 'PASS'` — has been
+    answering the wrong question forever: its `search_vector(..., include_quarantine=True)` returns PASS rows only, so the
+    existence check is structurally False for every quarantined row it is asked about.
+
+WHY NOTHING CAUGHT IT — LAYER 3. `tests/test_retrieval_quarantine_contract.py` is the guard for D2330 and it **CRASHES**:
+`sqlite3.OperationalError: no such column: confidence_score` at its FIRST query, because its fixture creates 8 columns and
+`_rank_sql()` orders by a column added later. It is in no ladder, so a dead guard reads exactly like a green one (BUG-492).
+
+AND IT MISLABELS. All 3,135 FAILED rows carry an EMPTY `classification_error`. The 774 templates carry discipline 774/774,
+depth 774/774 and definition 774/774 but `domains` EMPTY 774/774 — the classifier RAN and produced three of its four outputs;
+what never ran was domain assignment for sidecar rows. The stored label says "classification FAILED"; the truth is "domain
+assignment not performed". `pipeline/verify_record.py:278` reads that label as a verdict and would stamp
+`S4 classification FAILED: unknown` onto any stored row it re-verified — a false cause replacing a true one (BUG-1618's class).
+
+WHAT IS OWED (the fix shape, not yet applied): the serving axis is `status` (D274a: "status is a function of the verification
+record ONLY"). A COPY of it must not be a second serving gate. The classification axis belongs to stage5's
+`classification_failed` branch for NEW rows and must stop deciding what a query returns. The contract test must be repaired to
+construct a FAILED row and prove the opt-in reaches it.
+
+RE-TAKE (D-3597 birth-gate shape, adopted here before the gate exists):
+    python3 -c "import sys,sqlite3;sys.path.insert(0,'.');from pipeline.retrieve import search_keyword as s;c=sqlite3.connect('knowledge pipeline/maxwell.db');c.row_factory=sqlite3.Row;print(len(s(c,include_quarantine=True,limit=100000)))"
+  MUST equal `SELECT count(*) FROM fbs`. Today: 4514 vs 7649.
+
+---

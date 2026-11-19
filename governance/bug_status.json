@@ -2,8 +2,8 @@
   "schema_version": "1.2",
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
-  "total_ids": 1460,
-  "open_n": 365,
+  "total_ids": 1462,
+  "open_n": 367,
   "closed_n": 1093,
   "held_n": 2,
   "c15_threshold": 5,
@@ -3840,6 +3840,25 @@
         "bug_status.py",
         "buglog.md",
         "config/decisions.yaml"
+      ]
+    },
+    {
+      "id": "BUG-1619",
+      "title": "(HIGH, OPEN 2026-11-19) \u2014 ISOR'S DOMAIN LIMB READS A CLAIM-LEVEL LABEL AS AN EVIDENCE-LEVEL PROPERTY: A CLAIM THAT TOUCHES THREE TOPICS IS",
+      "events": 1,
+      "artifacts": []
+    },
+    {
+      "id": "BUG-1620",
+      "title": "(HIGH, OPEN 2026-11-19) \u2014 THE QUARANTINE OPT-IN CANNOT REACH A SINGLE QUARANTINED ROW: A 2026-10-14 REPAIR TURNED A HARMLESS CLASSIFICATION",
+      "events": 1,
+      "artifacts": [
+        "pipeline/acquisition/primitive_readings.py",
+        "pipeline/retrieve.py",
+        "pipeline/stage6_commit.py",
+        "pipeline/verify_record.py",
+        "scripts/repair_classification_status.py",
+        "tests/test_retrieval_quarantine_contract.py"
       ]
     }
   ],

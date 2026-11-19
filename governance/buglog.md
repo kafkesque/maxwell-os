@@ -52651,6 +52651,51 @@ RE-TAKE:
 ---
 
 
+### BUG-1614 AMENDMENT 2, 2026-11-19 (before implementing it) — THE REMEDY'S ASSUMED DEDUP KEY DOES NOT EXIST ON A SINGLE ROW, AND THE OBVIOUS FALLBACK IS NOT AN IDENTITY
+
+THE POPULATION CHANGE IS STILL THE RIGHT SHAPE. Amendment 1 established that a census over all runs SUMS 1,744 (now
+measured 1,774) rows for what is really one library, so the population must be DEDUPED CONTAINER IDENTITY. What follows
+is the measurement that the DECLARED KEY has to be chosen from, taken before writing a line of it - because the key in
+the recommendation (`source_container_path`, with `source_container_sha256` as the destination) is the STAMP, and the
+stamp is the thing that does not exist yet.
+
+MEASURED 2026-11-19 over every S0 run directory that carries a checkpoint (11 of the 33 dirs; the rest are .md-only
+passthrough sets), read-only:
+
+    container rows total                          1,774   (corpus 592 + probe_d1423 590 + rechunk 592, identical books)
+    rows carrying `source_container_path`             0
+    rows carrying `source_container_sha256`           0
+    rows carrying `text_layer`                        0
+    distinct `source_file` per run             592 / 590 / 592
+    distinct `source_file` over ALL runs              592   <- the library, measured, not summed
+    books present in all three big runs               590   (the other 2 appear in two of them)
+
+  -> THE KEY CANNOT BE THE CONTAINER PATH TODAY. Zero of 1,774 container rows carry it, so a "dedup by container path"
+     would collapse nothing: every row would be its own book and the population would stay 1,774 - the defect the
+     amendment exists to fix, wearing the fix's name.
+
+  -> AND THE OBVIOUS FALLBACK IS A TRAP. `sha256` (the produced .md) is present on every row and looks like identity,
+     but it is NOT distinct per book: MEASURED 589 distinct over 592 rows in corpus-pass, 587 over 590 in probe_d1423,
+     589 over 592 in rechunk. Three pairs per run produce the SAME .md bytes (tiny or empty conversions), so a
+     hash-keyed dedup would merge three genuinely different books per run - a population that SHRINKS by an artefact
+     of the converter, which is the same class of false reading as the summed one, in the other direction.
+
+  -> THE KEY THAT SURVIVES THE MEASUREMENT IS `source_file`: present on 1,774 / 1,774 container rows, 592 distinct
+     across all runs, 590 shared by all three big runs. It is the book as the converter named it, it is stable across
+     runs, and it is the only field that answers "is this the same book?" without either being absent or colliding.
+
+WHAT THIS CHANGES FOR THE IMPLEMENTATION (unchanged in shape, corrected in substance):
+  * `population.identity_key: source_file` TODAY, with `source_container_sha256` declared as the DESTINATION - it
+    becomes the key the day the stamp lands (T-398), and until then it is a declared future, not an assumed present.
+  * the legacy debt is a DECLARED shrink-only count over the deduped population: `stampless` today = 592 of 592 books.
+  * a keyed dedup must PREFER a stamped representative when one exists and must never silently drop an unstamped
+    duplicate, or the first run that stamps half a library would report a cleaner library than it has.
+  * the count 592 is stated as BOOKS, never as rows. Any future reading that prints 1,774 is measuring rows for a
+    question about books.
+
+NOTHING WAS APPLIED. The rail still reads one run and still prints 592/0 honestly; this entry records a key choice
+that a wrong line of code would have made unfalsifiable.
+
 ## BUG-223 (MED, CLOSED 2026-11-19 by measurement — no corpus act, no model) — THE `'[]'` SHAPE HAS NO POPULATION AND THE SHARED PARSER ALREADY NORMALISES IT
 
 CLOSED ON TWO MEASUREMENTS TAKEN TODAY, both re-runnable in seconds. This row sat in LANE-B because its closing act

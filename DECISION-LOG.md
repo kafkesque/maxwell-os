@@ -13,11 +13,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1678 decisions (census stamp 3670eef86640a6f8, 2026-11-18) · 1450 bugs (370 open / 1078 closed / 2 held; highest OPEN = BUG-1607) · 121 open tasks (MUST 37 / SHOULD 80 / WORTH 4; OWNER-moved 1, pipeline-moved 120; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1679 decisions (census stamp d6f23075116d1b67, 2026-11-18) · 1450 bugs (369 open / 1079 closed / 2 held; highest OPEN = BUG-1607) · 121 open tasks (MUST 37 / SHOULD 80 / WORTH 4; OWNER-moved 1, pipeline-moved 120; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1678 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 939 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1678, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1679 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 940 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1679, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 370 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 14 · 🟧 HIGH 102 · 🟨 MED 201 · 🟩 LOW 53 · UNLABELLED 0 (BUG-757) of 370 open.
+> Open BUGS by severity (population = the census's 369 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 14 · 🟧 HIGH 101 · 🟨 MED 201 · 🟩 LOW 53 · UNLABELLED 0 (BUG-757) of 369 open.
 >
 > **OWNER LANE (1) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -16874,3 +16874,34 @@ so the pair moved to `pipeline/stage6_supersede.py` and the orchestrator returne
 
 One number is carried forward deliberately: `stage6_commit.py` is **144 bytes** under its cap. The next change to
 it must be a split, not an addition.
+<!-- NARRATIVE FOR D-3583 — appended verbatim to DECISION-LOG.md by the mint's --narrative leg (R-29/D-3321). -->
+
+### D-3583 — throughput is the standing priority, and it is the whole workload (2026-11-19)
+
+The owner has now said twice that the priority is to speed up the **whole** workload — bugs, tasks, decisions — and
+not the pipeline alone, always taking the highest-leverage item in consequential order. It had been codified zero
+times. A priority that lives only in a conversation is re-litigated every session, which is the strategic form of
+BUG-1361: an owner act that never becomes a row.
+
+**The rule, in four clauses.** Every session names the one highest-leverage workload item *before* any governance
+act. Governance acts are allowed and are counted **against** that budget, never in place of it. Leverage is
+measured, never felt — the item that retires the most downstream rows per hour. And a session whose only output is
+governance obliges the next one to open with a workload item.
+
+**Why it was needed.** Over the 14 days to today: 584 commits, 70 touching `pipeline/`; 2,803 governance
+file-touches against 124. The system was being maintained thirty times more than advanced, and the backlog shows it.
+
+**What it bought in its first hour, which is the only test that matters.** Two HIGH rows closed on re-measured
+premises rather than inherited as blockers:
+
+- **BUG-1153** said the decision register's writer of record was 129,514 bytes against a 100,000-byte cap and could
+  not be changed at all. It is **81,314 bytes** — the split had already happened — and the hardcoded `width=110` is
+  gone, replaced by `canonical_text()`. A HIGH bug had been telling every future session to route around an open door.
+- **BUG-1048** said review coverage depends on file length, from three invocations on one file. The journal's 243
+  rows carry 54 approvals above 60 KB. A sample of one had been in force for three weeks.
+
+Both closures share one shape, and it is now the second rule in this block: **re-measure a bug's premise before
+believing its title.** A byte count, a line number and a one-file diagnosis all go stale in silence, and a stale
+blocker costs more than an unfixed bug because it redirects work away from a door that is already open.
+
+Wave 1 moved from 6 of 15 to 8 of 15 in the same hour.

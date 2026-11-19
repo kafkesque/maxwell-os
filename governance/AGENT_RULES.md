@@ -975,3 +975,29 @@ failure of this kind is therefore a NEW QUESTION AT THE CHOKEPOINT, not a new gu
   explicitly (`--sheet …20261007.csv`). MEASURED after the change: a bare run now FAILS CLOSED at the BUG-650 menu
   guard instead of producing a confident number against a superseded referee — which is the correct output for a
   referee that cannot yet be certified.
+
+<!-- ════════════════════════════════════════════════════════════════════════════════════════════
+     WORKING RULE ADDED 2026-11-19 (D-3583, owner standing rule - stated twice, codified zero times before now).
+     Appended (AGENTS.md / AGENT_RULES.md are append_only per D824) - same mechanism as the blocks above.
+     ════════════════════════════════════════════════════════════════════════════════════════════ -->
+
+- **THROUGHPUT IS THE PRIORITY, AND IT IS THE WHOLE WORKLOAD — NOT THE PIPELINE ALONE** (D-3583, owner word
+  2026-11-19). Bugs, tasks and decisions all count; take the item with the HIGHEST LEVERAGE in consequential order.
+  The binding shape is four clauses: (1) name the ONE highest-leverage workload item BEFORE any governance act; (2)
+  governance acts are permitted and are counted **against** that budget, never in place of it; (3) leverage is
+  MEASURED, never felt — the item that retires the most downstream rows per hour; (4) a session whose only output is
+  governance obliges the NEXT session to open with a workload item. MEASURED BASIS: 14 days to 2026-11-19 = 584
+  commits, 70 (12%) touching `pipeline/`; 2,803 governance file-touches against 124 pipeline. Maintenance was running
+  ~30× ahead of advancement, and the backlog says so: 371 open bugs, 229 of them LANE-A. WHY A RULE AND NOT A
+  PREFERENCE: a standing priority has three possible homes — a conversation (re-litigated every session), a task row
+  (moves once), or a working rule (binds every session). Only the third survives a compaction or a new agent.
+
+- **RE-MEASURE A BUG'S PREMISE BEFORE BELIEVING ITS TITLE** (D-3583, earned twice in one hour on 2026-11-19). A byte
+  count, a line number and a one-file diagnosis all go STALE IN SILENCE, and a stale blocker costs more than an
+  unfixed bug because it redirects work away from a door that is already open. MEASURED: **BUG-1153** claimed the
+  decision register's writer of record was 129,514 bytes against a 100,000-byte cap and could not be changed at all —
+  it is **81,314 bytes**, the split had already happened, and the hardcoded `width=110` it named is gone (replaced by
+  `canonical_text()`). It had been telling every future session to route around an open door for nineteen days.
+  **BUG-1048** claimed review coverage depends on file length, from three invocations on one file — the journal's 243
+  rows carry **54 approvals above 60 KB**. The check is one command per limb (`wc -c`, `grep -n`, or a tabulation over
+  the artifact the bug cites); the cost of not running it is a HIGH row that outlives its own repair.

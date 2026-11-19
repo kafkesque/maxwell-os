@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1678 decisions (census stamp 3670eef86640a6f8, 2026-11-18) · 1450 bugs (370 open / 1078 closed / 2 held; highest OPEN = BUG-1607) · 121 open tasks (MUST 37 / SHOULD 80 / WORTH 4; OWNER-moved 1, pipeline-moved 120; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1679 decisions (census stamp d6f23075116d1b67, 2026-11-18) · 1450 bugs (369 open / 1079 closed / 2 held; highest OPEN = BUG-1607) · 121 open tasks (MUST 37 / SHOULD 80 / WORTH 4; OWNER-moved 1, pipeline-moved 120; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1678 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 939 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1678, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1679 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 940 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1679, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 370 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 14 · 🟧 HIGH 102 · 🟨 MED 201 · 🟩 LOW 53 · UNLABELLED 0 (BUG-757) of 370 open.
+> Open BUGS by severity (population = the census's 369 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 14 · 🟧 HIGH 101 · 🟨 MED 201 · 🟩 LOW 53 · UNLABELLED 0 (BUG-757) of 369 open.
 >
 > **OWNER LANE (1) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -51886,3 +51886,42 @@ on limb 4, with the reason corrected from "waits for a person" to "waits for a j
 **RECEIPT.** `python3 scripts/rederive_anchor_axes_v6.py --plan` -> the FAIL line quoted verbatim above, run
 2026-11-19; the 12-of-202 count is reproducible from the two artifacts named here in one command. No model call, no
 store write.
+
+## BUG-1153 (HIGH, CLOSED 2026-11-19) - THE WRITER OF RECORD IS NO LONGER FROZEN: ALL THREE LIMBS ARE DISCHARGED, AND TWO OF THEM WERE DISCHARGED WITHOUT ANYBODY UPDATING THIS BUG
+
+**WHY IT LOOKED ALARMING.** As written, the ONE writer of record for the whole decision register could not be changed
+at all: 129,514 bytes against a 100,000-byte review cap, so the rail returned OVERSIZED BEFORE any verdict was read,
+and no verdict could ever satisfy it. Every future fix to the registry's append, census, lineage or rendering logic
+was blocked - by a byte count, not by a judgement.
+
+**LIMB 1 - THE SIZE - IS DISCHARGED, and the file never needed a new act to do it.** MEASURED 2026-11-19:
+`wc -c scripts/recompute_decision_summary.py` = **81,314 bytes**, 18,686 under the cap. The T-221 split that limb 1
+asked for HAS HAPPENED: `scripts/lib/decisions/` now carries eleven modules (constants 14,718 · controls 46,999 ·
+graph 27,846 · narrative 6,696 · registry 16,736 · route_declared 27,511 · route_mint 25,031 · route_pins 10,193 ·
+route_prose 25,782 · route_spelling 8,418 · vocabulary 7,795 - 300,172 total), so the writer is an orchestrator over
+named homes rather than one monolith. `check_r5_verdicts.py --census` now reports "1 over-cap declared writer(s),
+all declared debt (pipeline/stage4_merge.py)" - the registry writer is NOT in that population any more, which is a
+whole-file verdict away rather than a byte count away.
+
+**LIMB 3 - THE TYPED-IN WIDTH - IS DISCHARGED, and the repair is visible in the code.** The defect was a literal
+`width=110, indent=2` at the mint site, re-flowing records at a width that `config/artifact_ownership.yaml#document_style`
+declares as 200. MEASURED 2026-11-19: `grep -rn "width=110" scripts/` returns only COMMENTS that describe the old
+defect (`constants.py:151`, `recompute_decision_summary.py:642,1144`); the mint site itself now reads
+`block = canonical_text(records).rstrip(chr(10))` at line 1151 - the one reader of the declared emitter settings
+(C12/D-3034). And the proof is the rail the bug named:
+`python3 scripts/lib/write_guard.py --check-style` -> **rc 0, both registries equal their canonical rendering at width
+200**, against the RED at line 26010 that this bug recorded.
+
+**LIMB 2 - THE UNPARSED IDIOLECT - IS NOT THIS BUG.** That limb recorded that the substance was in fact approved (a
+raw reply opening `**Verdict: APPROVE**`) and lost to the parser class BUG-1122. It is tracked there, and closing it
+here would claim a parser repair this bug never owned.
+
+**THE LESSON WORTH KEEPING, because it is the second time this sitting.** A bug whose premise is a BYTE COUNT or a
+LINE NUMBER goes stale in silence: the close is real but nothing in the register notices, so the next reader treats
+a fixed defect as a live blocker and routes around a door that is open. MEASURED instances on 2026-11-19: this bug
+(129,514 -> 81,314) and BUG-1048 (a sample-of-one generalised into a rule). The remedy is the one both closures used:
+RE-MEASURE THE PREMISE BEFORE BELIEVING THE TITLE.
+
+**RECEIPT.** Rails re-run by the conductor 2026-11-19: `python3 scripts/recompute_decision_summary.py` -> rc 0
+(1,678 decisions, stamp 3670eef86640a6f8, census json agrees with those exact bytes) and
+`python3 scripts/lib/write_guard.py --check-style` -> rc 0. LANE-A W-001 row closed per T-417 clause 3.

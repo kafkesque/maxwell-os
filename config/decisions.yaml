@@ -43376,3 +43376,48 @@ decisions:
   rationale: 'Two instruments, two different questions, and the defects split cleanly between them: the reviewer found the two cases where a file claims more than it does (narration, and trust in rowcount),
     and the control found the case where the file does something other than what it says. A session that ran only the reviewer would have shipped the swap; a session that ran only the control would have
     shipped the silent `ok`. That is the argument for keeping both, stated with the receipts rather than as a preference.'
+- id: D-3583
+  state: ACTIVE
+  date: '2026-11-19'
+  by: 'assistant (OWNER STANDING RULE 2026-11-19: "I WANT TO SPEED UP THE WORKLOAD (BUGS, TASKS) not just pipeline related BUT GENERAL prioritising always the highest leverage, that brings the most benefits
+    and helps strategically consequential next steps")'
+  category: GOVERNANCE / THROUGHPUT PRIORITY (C28, D-3036, T-417)
+  title: THROUGHPUT IS THE OWNER'S STANDING PRIORITY AND IT IS THE WHOLE WORKLOAD, NOT THE PIPELINE - every session owes a workload item, chosen by measured leverage, and governance acts are counted against
+    that budget and never in place of it
+  bugs:
+  - BUG-1361
+  does_not_supersede:
+  - D-3405
+  - D-3406
+  - D-3411
+  - D-3564
+  files:
+  - governance/AGENT_RULES.md
+  - config/task_register.yaml
+  decision: 'THE OWNER''S PRIORITY, REGISTERED AS A RULE RATHER THAN A PREFERENCE. Speed the WHOLE workload - bugs, tasks and decisions, not the pipeline alone - and always the item with the highest leverage,
+    in consequential order, so each session buys the most downstream movement it can. This is recorded because it was stated twice and codified zero times: an owner priority that lives only in a conversation
+    is re-litigated every session, which is BUG-1361''s subject (an owner act is never parked as a row) arriving at the level of strategy instead of a single decision.
+
+    WHAT IT BINDS, CONCRETELY. (1) Every session names the ONE highest-leverage workload item BEFORE any governance act, and closes having either closed it or advanced it with a receipt. (2) Governance
+    acts (mints, syncs, rail additions, handoffs) are permitted and are counted AGAINST that budget, never in place of it - a session whose only output is governance has moved nothing the owner can see.
+    (3) Leverage is MEASURED, never felt: the item that unblocks the most downstream rows per hour. (4) If a session''s only output is governance, the NEXT session opens with a workload item.
+
+    THE MEASUREMENT THAT MAKES THIS NECESSARY. Over the 14 days to 2026-11-19: 584 commits, of which 70 (12%) touch pipeline/; file-touches 2,803 governance / 985 config / 379 scripts against 124 pipeline.
+    The system was being maintained roughly thirty times more than it was being advanced, and the backlog reflects it: 371 open bugs, 229 of them LANE-A and reachable only through waves that had not moved.
+
+    WHAT THE RULE ALREADY BOUGHT, in its first hour. Two HIGH rows closed against re-measured premises instead of being inherited as blockers - BUG-1153 (the decision writer was 81,314 bytes, NOT the 129,514
+    the bug recorded, so the freeze it reported had already been split away) and BUG-1048 (a sample-of-one generalised into "coverage depends on file length", refuted by 243 journal rows showing 54 APPROVEs
+    above 60 KB). LANE-A W-001 moved 6/15 to 8/15.
+
+    WHY LEVERAGE AND NOT VOLUME. The backlog cannot be finished by trying harder: one wave may be open at a time, and only the conductor may close a row, so the ceiling is conductor-hours. Leverage is therefore
+    the only free variable - the item whose closure retires the most downstream work. Both closures above qualified: one unfroze the writer of record for 1,678 records, the other retired a HIGH bug that
+    had been telling sessions to route around an open door.'
+  measured: 'MEASURED 2026-11-19, $0, no model call for the priority itself: (a) the 14-day commit/file census above, read from git; (b) BUG-1153 `wc -c scripts/recompute_decision_summary.py` = 81,314 against
+    the declared 100,000 cap, and `check_r5_verdicts.py --census` reporting the over-cap writer population as stage4_merge alone; (c) BUG-1048''s 243-row tabulation with 54 APPROVEs above 60 KB; (d) W-001
+    8 of 15 closed, journal rows appended through `lane_a_wave_report.py --close`.'
+  verification: 'Re-runnable: `python3 scripts/lane_a_wave_report.py` prints the wave state and the unplaced population; `python3 scripts/bug_status.py` prints the census and DIVERGENT count; the 14-day
+    census is one git invocation (`git log --since="14 days ago" --pretty=format:%H -- pipeline/ | wc -l` against the same without the path).'
+  rationale: 'A standing priority has three possible homes: a conversation (re-litigated every session), a task row (moves once), or a working rule (binds every session). Only the third survives a compaction,
+    a handoff or a new agent - and this register already knows what happens when a load-bearing statement lives in the wrong one: the Falsifier discipline (D-3036), the grep rule (D-3577) and BUG-1361 all
+    exist because something true was not written where it would be read. Naming the budget also makes the failure VISIBLE: "this session produced only governance" becomes a statement a reader can check
+    rather than an impression, which is the only way a throughput rule can fail closed.'

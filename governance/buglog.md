@@ -54683,3 +54683,176 @@ output, not a description of it.
 - honesty note: the handoff's restart line truncates `s2_supervisor.attempt01.log` in place on every restart. After
   this restart that file is 392 B; the retained copy is 187,815 B. A reader who finds only the 392 B file would
   conclude the lane had always been short.
+
+## BUG-1634 (MED, OPEN, 2026-11-19) — the D-3600 re-take detector does not declare the SCOPE over which it looks for a command, and the same register reads 355 or 359 against a ceiling of 357
+
+**MEASURED. This is the answer to "the bug count shrank but the register grew", and the answer is that neither
+number is a bug count.**
+
+1. **The register itself grew by exactly one, and nothing closed.** `git show HEAD~2:governance/bug_status.json`
+   vs `HEAD`: open 372 -> 373, newly open `['BUG-1633']`, newly closed `[]`. `MASTER-TASK-REGISTER.md` line 14
+   re-derives from the same registers and says `1475 bugs (373 open / 1100 closed / 2 held)`. The two faces AGREE.
+   MTR grew because BUG-1633 was filed; it did not grow while anything shrank.
+
+2. **The number that fell is a different population.** The gate prints `0 new / 355 legacy open bug(s) carry no
+   runnable re-take command (ceilings 0 / 357, legacy shrink-only) of 373 open`. Its denominator is NOT 1,475 and
+   not even 373: it is the **365 open ids at or below the boundary `BUG-1620`**. Verified independently here:
+   legacy open population prev 365, now 365, left 0, joined 0 — *unchanged*.
+
+3. **The 357 -> 355 move is a SCOPE artifact, and it decides a rail.** Re-measuring the same 365 legacy open ids
+   with two conventions over the same bytes:
+   - command searched over the **whole entry**: **355** missing
+   - command searched over the **LAST block only**: **359** missing
+   The four ids that differ — `BUG-1380`, `BUG-1614`, `BUG-1619`, `BUG-832` — carry a command in an earlier
+   paragraph but not in their latest status block. **The declared ceiling is 357.** So the rail PASSES at 355 and
+   FAILS at 359 with nothing in the register changing: an undeclared scope choice flips a shrink-only ceiling.
+   This is D-3273 ("a verdict may not claim more than its instrument") applied to the instrument that enforces it.
+
+**WHY IT MATTERS.** A shrink-only ceiling exists so that a repair visibly lowers a number and a regression cannot
+hide. A reading that moves 4 ids on an undeclared convention can absorb a real 4-id regression and still print
+"shrink-only satisfied". The register is not wrong; the instrument's scope is unnamed.
+
+**DECLARED REPAIR (not applied).** `config/buglog_retake.yaml` gains an explicit `scope:` key (`whole_entry` |
+`last_block`), the gate prints it on its own line, and the ceiling is compared against THAT scope. Choosing
+`whole_entry` matches the rail's stated intent ("a bug carries no way to re-take it" — a command anywhere in the
+entry is a way), so the expected outcome is `scope: whole_entry` with the ceiling lowered 357 -> 355 as a
+one-time, declared, shrink-only re-baseline.
+
+Re-take:
+    python3 - <<'PY'
+    import json, re, pathlib, subprocess
+    txt = pathlib.Path("governance/buglog.md").read_text(encoding="utf-8")
+    st = json.loads(subprocess.run(["git", "show", "HEAD:governance/bug_status.json"], capture_output=True, text=True).stdout)
+    open_ids = {r["id"] for r in st["open"]}
+    B = int(st["retake_gate_after_id"].split("-")[1])
+    legacy = sorted(i for i in open_ids if int(i.split("-")[1]) <= B)
+    pref = ("python3 ", "just ", "bash ", "sh scripts/", "sqlite3 ", "git ")
+    parts = re.split(r"(?m)^(#{2,3})\s+(BUG-\d+).*$", txt)
+    allb, lastb, i = {}, {}, 1
+    while i + 2 < len(parts):
+        bid, body = parts[i + 1], parts[i + 2]
+        allb.setdefault(bid, []).append(body); lastb[bid] = body
+        i += 3
+    def miss(get):
+        return [i for i in legacy if not any(l.strip().startswith(pref) for l in (get(i) or "").splitlines())]
+    print("legacy open ids:", len(legacy))
+    print("whole entry  :", len(miss(lambda i: "\n".join(allb.get(i, [])))))
+    print("last block   :", len(miss(lastb.get)))
+    print("ceiling      : 357 (config/buglog_retake.yaml max_missing_legacy)")
+    PY
+
+    Expected today: `legacy open ids: 365`, `whole entry  : 355`, `last block   : 359`, `ceiling      : 357`.
+    When the repair lands, a `scope:` line prints and the two readings collapse into one declared number.
+
+## BUG-1635 (MED, OPEN, 2026-11-19) — the corpus provenance stamp is per-ATTEMPT, not per-RUN: every resume re-stamps the run with a different commit, and `get_manifest_hash` documents the opposite
+
+**MEASURED on both runs of this corpus, and it is the same shape in both — which is what proves it is structural
+and not an incident.**
+
+| run | distinct `pipeline_commit` | distinct `manifest_hash` |
+| served `rechunk-v4-20260929` (8,212 rows) | **2** — `49c17e4` x8,207 · `1e8f61eb` x5 | **2** — `b3d0fdab1160…` x8,207 · `087328a836ff…` x5 |
+| new `corpus-pass-20261112` (2,100 rows) | **2** — `64c77fda` x2,064 · `1ddea160` x36 | **2** |
+
+1. **The mechanism, measured not assumed.** `pipeline/stamp.py:39 get_git_commit()` is **memoized per process**
+   (`_GIT_COMMIT`), and `get_manifest_hash()` folds `manifest["_git_commit"] = get_git_commit()` into the hash. So
+   one process stamps one commit for its whole life — verified: 23 rows written AFTER this sitting's first commit
+   still carry `1ddea160`, i.e. committing during a lane does **not** re-stamp it. But a **restart** re-reads
+   `rev-parse` and stamps a new one. With `stage2_supervisor.max_restarts: 8`, one run may carry **up to 9**
+   provenance values.
+2. **Commit identity here was verified NOT to be code identity.** `git diff --name-only 1ddea160 0960d833` touches
+   `DECISION-LOG.md MASTER-TASK-REGISTER.md agent/session_seed.yaml governance/AGENT_RULES.md
+   governance/MUTATION_JOURNAL.jsonl governance/bug_status.json governance/bug_status.md governance/buglog.md` —
+   **zero pipeline files**. Yet the rows stamped after that restart differ, because the commit hash moved.
+3. **The docstring asserts the property that does not hold.** `pipeline/stamp.py:161` promises *"Returns the same
+   hash for all records in a single pipeline run."* Two runs, two violations, both caused by a resume — which is
+   the normal, designed recovery path (`max_restarts: 8`, D-3466). A documented invariant falsified by the
+   documented recovery policy.
+
+**WHAT IS AND IS NOT AT STAKE.** S5's *identity* was already fixed for exactly this: `stage5_verify.py:977-979`
+(D-330/BUG-362) records that "global HEAD and the whole-config manifest_hash moved on governance-only commits and
+hard-discarded a live 1,250-row checkpoint", and demoted both to INFORMATION. **That repair covered the S5
+fingerprint and did not cover the record stamp**, so rows keep carrying an attempt-scoped value. The `fbs` table is
+not harmed (one row per fb_id), but any future audit that reads `pipeline_commit` off the store to ask "which code
+produced this corpus" gets a set of up to 9 answers for code that never changed, and the honest answer lives in the
+S2 code fingerprint written at the FINAL checkpoint instead.
+
+**DECLARED REPAIR (not applied — this is a T2 and it touches the writer).** Retain the run's provenance at FIRST
+write rather than recomputing it per process: a `run_provenance.json` beside the checkpoint holding
+`schema_version / gen_model / pipeline_commit / manifest_hash / taxonomy_version / first-seen timestamp`, read back
+on resume, so every row of a run carries the identity the run STARTED with (plus, optionally, an
+`attempt_commit` field for the per-attempt truth). This is the same repair shape as the working rule codified
+2026-11-19 — *atomic is not retained*: the run's identity is currently RECOMPUTED, and a recomputed identity is not
+an identity.
+
+Re-take:
+    python3 - <<'PY'
+    import json, pathlib, subprocess
+    from collections import Counter
+    for run in ("rechunk-v4-20260929", "corpus-pass-20261112"):
+        p = pathlib.Path("knowledge pipeline/stage2_extract") / run / "checkpoint.jsonl"
+        rows = [json.loads(l) for l in p.open(encoding="utf-8") if l.strip()]
+        print(run, "rows=", len(rows),
+              "| commits=", len({r.get("pipeline_commit") for r in rows}),
+              "| manifests=", len({r.get("manifest_hash") for r in rows}),
+              "|", Counter(str(r.get("pipeline_commit"))[:9] for r in rows).most_common(4))
+    print(subprocess.run(["sed", "-n", "161,167p", "pipeline/stamp.py"], capture_output=True, text=True).stdout)
+    PY
+
+    Expected today: both runs report `commits= 2 | manifests= 2`. The repair collapses each run to 1 and the
+    docstring becomes true.
+
+### AUDIT RECEIPT 2026-11-19 — S2 CLAIM SHAPE VERIFIED AGAINST THE DECLARED SCHEMA AND AGAINST THE COMPLETED-RUN CONTROL
+
+Owner asked: are the text body (`name, definition, mechanism, boundary, consequence, elaboration`) and the metadata
+and properties correctly present, in the agreed manner. Measured over all 2,096 rows of the live checkpoint, with
+the completed run as the control. **Result: conformant, with two stable pre-existing irregularities named below.**
+
+**1. The declared schema is the instrument, not an opinion.** `pipeline/stage2_schema.py:45 _FB_REQUIRED_FIELDS`
+requires `name` (>=3 ch), `definition` (>=30 ch), `mechanism`, `boundary`, `consequence`, `is_summary` (bool),
+`route`; `extraction_type`, `content_type`, `elaboration` are optional by D2214/D2215.
+
+| field | present | empty | <20 chars | label leak ("Definition: ...") |
+| `name` | 2,096/2,096 | 0 | 37 | 0 |
+| `definition` | 2,096/2,096 | 0 | 0 | 0 |
+| `mechanism` | 2,096/2,096 | 0 | 0 | 0 |
+| `boundary` | 2,096/2,096 | 0 | 0 | 0 |
+| `consequence` | 2,096/2,096 | 0 | 0 | 0 |
+| `elaboration` | 2,096/2,096 | 0 | 0 | 0 |
+
+Presence is not correctness, so the empties, the sub-20-char values and the label-leak pattern were counted
+separately. All six fields are populated with prose; no field carries its own label back as content. The 37 short
+names are names, not stubs (that population is dominated by eponyms); the served run shows the same shape.
+
+**2. Metadata and R14 stamps: present 100%, values single-valued except two (BUG-1635).**
+`schema_version 3.0` x2,096 · `gen_model Qwen3-Coder-30B-A3B-Instruct-MLX-4bit` x2,096 · `taxonomy_version v5.7`
+x2,096 · `pipeline_run_id corpus-pass-20261112` x2,096 · `manifest_hash` 2 values · `pipeline_commit` 2 values ·
+`created_at` 2,096. R14 is satisfied on presence; BUG-1635 records that two of the values describe the attempt,
+not the code.
+
+**3. `content_type` at 100% `principle` is CORRECT here, and the control proves it — this looked like a regression
+and is not one.** Served run, split by the run's own flag:
+- `is_convergent=True`: 1,571 rows, **100% `principle`**
+- `is_convergent=False`: 6,641 rows, 5 types — `principle` 5,575 / `process_template` 774 / `process_instance` 156 /
+  `tool_instruction` 109 / `growth_edge` 27
+
+The new run's 2,096 rows are **all `is_convergent=True`** (lane 1). So the typed content populations belong to the
+single-source lane (lane 2), consistent with the run's own banner (`Single-source golden few-shot: 14 pos
+(roles=[... 'process_template', 'tool_instruction', 'process_instance', 'growth_edge'])`). **No degradation; the
+types are scheduled, not lost.** Had this not been checked against the control, a correct lane-1 profile would have
+been filed as an ontological-classification failure.
+
+**4. `is_summary` is False on all 2,096 rows — and on all 8,212 rows of the served run.** Not a gap: identical in
+the completed run, at the same 100%.
+
+**5. Two stable irregularities, identical in both runs, so structural rather than incidents.**
+- **5 rows carry no `minhash_signature`** in the new run, and **5** in the served run (2,091/2,096 and
+  8,207/8,212). `minhash` is a writer field, not schema-required. The identical count in two independent runs
+  points at one fixed code path rather than a race; it is recorded here rather than filed, because a bug whose
+  headline number appeared unchanged in the prior run would be a claim this instrument cannot stand behind.
+- **Two different key-sets inside one checkpoint**: 32 rows carry `cluster_id` + `excerpt_sha16`, 2,064 do not.
+  Those 32 belong to the split clusters `cluster_37648_s7/s13/s14`, i.e. the path that lands them writes one extra
+  pair of keys. Harmless for `fbs` (keyed by `fb_id`), but it means "the checkpoint's schema" is two schemas.
+
+**6. Identity behaved as designed.** One `fb_id` (`334554e09e9caaf4`) appears 6 times — six byte-different rows,
+six different `source_cluster` values, i.e. **one concept converged out of six clusters**, which is `fb_id =
+sha256(name|definition)` doing exactly its job, not a duplicate write. Surplus rows: 5 of 2,096 (0.24%).

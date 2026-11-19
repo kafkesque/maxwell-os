@@ -3258,3 +3258,40 @@ than the within-arm spread (D-3279); (b) a *latency-bound* workload appears wher
 candidates is the actual shape (CLM's caching advantage is real but only pays in that shape — nothing in this repo
 is that shape today); (c) CLM-35B ships with a Metal-native path AND a published NLI/entailment evaluation. Absent
 one of those, **do not re-open this row.**
+
+### 2026-11-19 — R-49: the WHOLE CONTRASTIVE/CLM FAMILY SURVEYED, AND NONE OF IT IS ADOPTABLE — BUT NOT FOR THE REASON THE FILE PREVIOUSLY GAVE
+
+Asked directly: *are there any CLM models worth adopting?* Six candidates read live (cards, org pages, repo, one
+sibling licence page). The answer is **no**, and the reason is a single shared property that no benchmark number can
+fix.
+
+| candidate | what it is | verdict | the ground |
+|---|---|---|---|
+| **`Contrastive-LM/CLM-v0.1-8B`** | typed-decision head (state + action, 20M params each) over a **frozen Qwen3-8B**; InfoNCE; Apache-2.0 | **WATCH-LIST (not adopt)** | encoder-locked to Qwen3-8B last-token pooling; **no generation** (scores only the candidate set you hand it); HF task = **Text Ranking**; the headline agentic numbers are **fine-tuned heads**, not this checkpoint; 795 downloads/month, v0.1, CLM-35B still unreleased |
+| **`Contrastive-LM/deepswe-clm-heads-8k`** | the actual SOTA head behind "DeepSWE 81.6%" | **REJECT as a candidate** | it is a **task-specific head** trained on **75 tasks / 38 held out**, seed 42, Bo4. It is not a general model; it is one benchmark's operating point. Adopting it would adopt a benchmark, not a capability |
+| **`Qwen/Qwen3-Reranker-0.6B`** | 0.6B cross-encoder, 32k ctx, 100+ languages, Text Reranking | **REJECT (wrong primitive)** | it scores **query→document relevance**. Maxwell's open question is **entailment between two claim records**. See the row below — this exact confusion already cost us |
+| **`BAAI/bge-reranker-v2-m3`** | lightweight multilingual reranker on bge-m3 | **REJECT (wrong primitive)** | same objection; also it would put a *reranker* on top of an *embedder* we already own, which is a second relevance home (C21) |
+| **`jinaai/jina-reranker-v2-base-multilingual`** | cross-encoder reranker | **REJECT (LICENCE)** | **CC-BY-NC-4.0 — research/eval only; commercial use requires Jina's paid API.** That is a C2/C4 violation *by construction*: a model whose lawful local use expires the moment the project is not research is not sovereign |
+| **`Contrastive-LM` org (2 models / 2 datasets)** | the whole published footprint | **REFERENCE** | measured for churn: 2 models, 2 datasets, last update ~2 months, 986 likes / **795 downloads per month** |
+
+**THE SHARED REASON, and it is the reusable finding.** Every candidate in this family is a **relevance ranker**:
+it answers *"which of these N candidates best matches this state?"* Maxwell's verification question is *"do these two
+records assert the same thing?"* — a binary/three-way **entailment** call. **We have already paid for this lesson
+once, in a different model:** D-2932 retired the paraphrase path because *"bge-m3 STS cosine measures semantic
+relatedness, NOT paraphrase/entailment — it is the WRONG primitive to override the stronger DeBERTa entailment
+signal"* (measured non-discriminative, Δ=0.048). A reranker is the same primitive wearing a better costume. So the
+answer is not "this one is too big" or "this one is too new" — it is **category error**, and category errors do not
+improve with scale.
+
+**WHAT IS ADOPTED FROM THE FAMILY (unchanged from the amendment above, restated because it is the only live part).**
+The **recipe**: one frozen encoder + a small trainable projection head + InfoNCE + hard negatives mined from your own
+ANN index + cached side-specific embeddings. Runnable at our scale as **SetFit** (arXiv:2209.11055), trained on the
+**15,989 + 15,989** pairs the calibration now produces, entering ONLY as a **labeler arm** against DeBERTa under
+**D-3279** (must beat the seated model by more than the within-arm spread), through the **already-declared stub**
+`arm_typed_head()` (`scripts/bakeoff_typed_decision.py:365`, `NotImplementedError`). No new dependency, no 8B
+residency, no vLLM.
+
+**FLIPPING CONDITION (unchanged, so it cannot be re-proposed from vibes).** (a) the typed-head arm wins the
+D-3279 bake-off; (b) a genuinely **latency-bound best-of-N** workload appears (CLM's caching pays only in that
+shape — nothing here is that shape); (c) CLM-35B ships Metal-native **with** a published entailment/NLI evaluation.
+Absent one of those, **do not re-open this row.**

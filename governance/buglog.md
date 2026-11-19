@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1685 decisions (census stamp 8e9289044d8c85da, 2026-11-19) · 1454 bugs (363 open / 1089 closed / 2 held; highest OPEN = BUG-1612) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1685 decisions (census stamp 8e9289044d8c85da, 2026-11-19) · 1455 bugs (364 open / 1089 closed / 2 held; highest OPEN = BUG-1613) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1685 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 946 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1685, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 363 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 13 · 🟧 HIGH 102 · 🟨 MED 197 · 🟩 LOW 51 · UNLABELLED 0 (BUG-757) of 363 open.
+> Open BUGS by severity (population = the census's 364 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 13 · 🟧 HIGH 103 · 🟨 MED 197 · 🟩 LOW 51 · UNLABELLED 0 (BUG-757) of 364 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -65,7 +65,7 @@
 >
 > **Open bugs, most severe first:** 🟥 BUG-264 · 🟥 BUG-464 · 🟥 BUG-465 · 🟥 BUG-468 · 🟥 BUG-475 · 🟥 BUG-484 · 🟥 BUG-524 · 🟥 BUG-559 · 🟥 BUG-638 · 🟥 BUG-642 · 🟥 BUG-650 · 🟥 BUG-651.
 >
-> _the face is a VIEW: 12 of 363 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 364 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 <!-- GOV-INDEX:END -->
 
 <!-- GOV-HISTORY:START (D-2981/D-2986) - below this line a face makes NO LIVE CLAIM: the INDEX sections are declared HAND INDEXES (row-joined on every run of the rail, never the authority) and the rest is DATED HISTORY (append-only). The DERIVED block above is the ONE authority for the current state. -->
@@ -52428,3 +52428,71 @@ this be prevented by the rule it feeds?", and for every pair of arms over one st
 value satisfies both?". This rail answered YES to both and nobody had asked. The sweep that found it (32 live gates,
 each run with its own arguments) is the instrument that answers the question cheaply, and it is now the recommended
 first move whenever a ruling changes.
+
+## BUG-1613 (HIGH, OPEN 2026-11-19) — THE RESUME MANIFEST IS WRITTEN ONLY ON EXIT 0, WHILE S4'S DESIGNED CONDITIONAL-SUCCESS EXIT IS 2, SO A RUN THAT IS TOLERATED-AND-INCOMPLETE CAN NEVER BE RECORDED AS HAVING REACHED S4
+
+FOUND BY THE CLASS HUNT THAT FOLLOWED BUG-1611 (D-3589), not by reading a backlog: the question asked of every
+persisted pre-image was "can the condition that advances this be PREVENTED by the rule it feeds?".
+
+VERIFIED IN CODE, 2026-11-19 (not a hypothesis - both sites read this session):
+
+    pipeline/runner.py:484    if result.returncode == 0:
+    pipeline/runner.py:487        _write_resume_marker(stage_id)
+    pipeline/runner.py:489        _write_checkpoint_manifest(stage_id)
+    ...
+    pipeline/stage4_merge.py:2820     sys.exit(2)  # non-zero -> runner does NOT auto-advance to S5
+
+THE REACHABLE STATE. S4 exits 2 on CONDITIONAL_SUCCESS - failures within `S4_MAX_FAILED_RATIO` - and says so in
+prose ("Re-run to retry failed clusters"). MEASURED 2026-11-14 on `rechunk-v4-20260929`: 6,587 FBs on disk against an
+expected 6,591, four deterministic failures at 0.06% (≤ the 1% D2338 gate, so exit 1 is never reached), so EVERY run
+of that stage ends at exit 2. Consequence: the marker and the manifest are never written, `_checkpoint_is_valid('4')`
+is False on a 77 MB checkpoint, `find_resume_point()` answers "4" forever, and the D2487 SHA-256 pin is absent for the
+whole checkpoint. A stage that is DESIGNED to report "tolerated but incomplete" has no way to record that it ran.
+
+WHY IT IS NOT THE SAME AS BUG-1611, AND IS STILL THE SAME CLASS. BUG-1611's guard prevented its own repair, so no
+config value existed. Here the state is honest - S4 really did not fully complete - but the RECORD has no shape for
+"ran and is owed 4 clusters", so the only representation available is "never ran". An absence read as a zero is
+BUG-1601's shape; a success code made unreachable by the design is BUG-1611's. This bug is both.
+
+WHAT IS NOT CLAIMED. The sidecars (`.segids`, `.state.json`) ARE preserved on exit 2 (BUG-636's comment says so, and
+it is deliberate), so a retry does resume at cluster level and does retry the four - the loss is the MANIFEST's
+validity claim and its hash pin, not the cluster work. Severity HIGH rather than CRITICAL for that reason.
+
+REMEDY (declared, NOT applied - it changes what a resume may trust): write the marker and the manifest on
+`returncode in (0, 2)`, with the manifest carrying the CONDITION (complete vs owed-N-clusters) rather than a boolean
+COMPLETE, so "valid checkpoint" and "checkpoint with declared debt" stop being the same claim. Exit 1 stays the only
+non-advancing code. A control must show that an exit-2 run writes a manifest that NAMES its shortfall, and that a
+later exit-0 run replaces it rather than being masked by it.
+
+HISTORY, SO THE NEXT READER DOES NOT RE-DISCOVER THIS AS NEW. Filed once as a SECONDARY finding of BUG-632
+(buglog:8806) and handed to BUG-636, which CLOSED 2026-11-13 on its own two limbs and DROPPED this one - which makes
+this the THIRD instance in two days of "a closure that retires a bug while an unfixed limb it named has no home"
+(T-426/BUG-1610 is the task-register spelling of the same defect). The pattern is now strong enough to be stated as
+a rule: CLOSING A BUG MUST ACCOUNT FOR EVERY LIMB ITS OWN TEXT NAMES.
+
+## TWO SIBLING LIMBS OF THE SAME CLASS, FOUND IN THE SAME HUNT, NOT FIXED HERE (each needs its own row in the wave)
+
+Neither is closed by this entry; naming them here so the reading is not lost - a finding written nowhere is a finding
+nobody has (BUG-588: the census is the ONE home for counts, and a buglog entry is the one home for a FINDING that has
+no row yet).
+
+  (1) `pipeline/stage4_merge.py:2679` - the EXPECTED-COUNT sidecar is rewritten through
+      `safe_write(..., force_shrink=bool(cluster_ids))`, so the FULL-RUN path (no `--cluster`, `force_shrink=False`)
+      refuses a >10% shrink with an uncaught `ValueError` from `pipeline/io_guard.py:174`. Reachable state: a sidecar
+      declaring 60 failed clusters is followed by a run that RECOVERS all 60 (a classifier fix, not a retry) and the
+      payload shrinks ~97% - S4 dies rc 1 while the sidecar still declares 60 failures, and every re-run reproduces
+      it. The recorder refuses to record what it just measured. BUG-639 fixed this for the DELTA path only and is
+      CLOSED; the full-run limb is unfiled (see the rule above).
+
+  (2) `scripts/lib/measure.py:551` - `_write_floor(_current + 1)` advances the METRICS truncation guard's pre-image,
+      but `.gitignore:99` carries `governance/METRICS.jsonl.floor` and the file is UNTRACKED (verified:
+      `git ls-files --error-unmatch` fails). So `rm` of an ignored file - invisible in every diff - disarms the guard
+      for one append and then REBASES the floor onto the truncated count: 817 samples become 70 and 70 becomes the
+      declared normal. This is the exact hole T-445/D-3556 closed for the decidability anchor by moving the pre-image
+      into the COMMIT; the same move applies here. The truncation itself is BUG-638 (OPEN).
+
+THE MECHANICAL TEST, NOW WRITTEN DOWN SO THE NEXT SWEEP IS A CHECKLIST RATHER THAN A RE-DISCOVERY. For every
+persisted pre-image ask: (a) can the condition that advances this be prevented by the rule it feeds? (b) is there a
+state in which no value satisfies both arms? (c) is the pre-image removable without a diff? (d) does the writer ever
+refuse to record what it just measured? Three sites answered yes today, one of them (BUG-1611) was fixed and pinned,
+and all three were found by RUNNING the gates rather than reading them.

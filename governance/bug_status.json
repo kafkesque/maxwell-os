@@ -2,8 +2,8 @@
   "schema_version": "1.2",
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
-  "total_ids": 1454,
-  "open_n": 363,
+  "total_ids": 1455,
+  "open_n": 364,
   "closed_n": 1089,
   "held_n": 2,
   "c15_threshold": 5,
@@ -3809,6 +3809,19 @@
       "title": "(HIGH, OPEN 2026-11-19) \u2014 THE DERIVED FACE ASSERTED THREE THINGS IT DID NOT DO: AN INVISIBLE CRITICAL, A \"NEWEST FIRST\" LIST FROZEN ON THE",
       "events": 1,
       "artifacts": []
+    },
+    {
+      "id": "BUG-1613",
+      "title": "(HIGH, OPEN 2026-11-19) \u2014 THE RESUME MANIFEST IS WRITTEN ONLY ON EXIT 0, WHILE S4'S DESIGNED CONDITIONAL-SUCCESS EXIT IS 2, SO A RUN THAT",
+      "events": 1,
+      "artifacts": [
+        "governance/METRICS.jsonl",
+        "pipeline/io_guard.py",
+        "pipeline/runner.py",
+        "pipeline/stage4_merge.py",
+        "scripts/lib/measure.py",
+        "state.json"
+      ]
     }
   ],
   "closed": [

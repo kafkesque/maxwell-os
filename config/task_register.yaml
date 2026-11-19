@@ -3974,7 +3974,7 @@ tasks:
     The rail is DECIDABLE, which is the whole point: a post-hoc CONFLICT DETECTOR is measurably useless (397 files carry two or more in-force decisions; 37,574 unlinked in-force pairs), so the prevention
     lives at ADMISSION. TWO NAMED CEILINGS come with it: the 11 orphan SUPERSEDED records that now declare their successor UNKNOWN, and the 2 that CANNOT carry the cell at all (D2087 and D2091 are byte-identical,
     136 B each, so all 21 in-block spans of either occur twice - MEASURED, 0 of 42 candidates qualified).'
-  state: open
+  state: done
   gate: python3 scripts/check_supersession_graph.py - R1-R8 ARE the admission gate this row defines (ids only, every target resolves, no self-edge, no cycle, every SUPERSEDED names a successor or declares
     none), so rc=0 means the graph is TOTAL and any prose or dangling target fails R1-R3 by name
   narrowed:
@@ -3984,6 +3984,9 @@ tasks:
         none), so rc=0 means the graph is TOTAL and any prose or dangling target fails R1-R3 by name
       date: '2026-11-17'
       because: D-3543
+  closed: '2026-11-19'
+  closure_evidence: python3 scripts/check_supersession_graph.py -> rc 0 (1684 record(s), 29 edge(s), 17 retired naming a successor), measured 2026-11-19
+  closed_by: assistant (conductor)
 - id: T-326
   priority: SHOULD
   mover: pipeline
@@ -8278,7 +8281,7 @@ tasks:
 - id: T-467
   priority: MUST
   mover: pipeline
-  state: open
+  state: done
   source: 'BUG-1591 (the deployment limb was unmeasured on three of four serving surfaces) and its OWN second half - the outcome limb, which has never had a surface at all. Corrects a mispointer: config/decisions.yaml
     recorded "the missing limb is OUTCOME (did the consumer find it useful) = T-383", and T-383 in the register is the S2 GOLD SET, so the pointer named the wrong task. The owner''s question ("how many
     times was the content type deployed, how many times did it WORK, to prove its practical worth") cannot be answered by deployments alone and never could.'
@@ -8306,6 +8309,9 @@ tasks:
   cost: 'ONE module (append + read, the deployment-ledger shape, ~200 lines), ONE declaration (the ledger path + the verdict vocabulary, in config/serving_call_sites.yaml#telemetry beside the deployment
     ledger), ONE surface change (a verdict tool on the MCP door plus a CLI verb), ONE rail with controls. No store write, no schema change, no model call. The expensive half is not the instrument - it is
     the POPULATION: whether any agent will ever vote, which is why the gate''s headline is a useful-rate over verdicts WITH the deployment/verdict gap published beside it.'
+  closed: '2026-11-19'
+  closure_evidence: python3 scripts/check_outcome_limb.py -> ok rc 0 (absence holds over 18 tables); python3 scripts/check_supersession_graph.py -> rc 0 (1684 records, 29 edges, 17 retired naming a successor)
+  closed_by: assistant (conductor)
 - id: T-468
   priority: SHOULD
   state: open

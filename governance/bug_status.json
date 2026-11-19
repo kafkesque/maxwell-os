@@ -3798,9 +3798,10 @@
     {
       "id": "BUG-1610",
       "title": "(HIGH, OPEN 2026-11-19) \u2014 THE REGISTER HAS NO LAWFUL ROUTE TO CHANGE A GATE WHEN THE RULING CHANGES, SO A CLOSED ROW CAN CARRY A GATE THAT",
-      "events": 1,
+      "events": 3,
       "artifacts": [
-        "scripts/task_register.py"
+        "scripts/task_register.py",
+        "task_register.py"
       ]
     },
     {

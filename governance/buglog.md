@@ -8,7 +8,7 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1684 decisions (census stamp bb33c54971c8a50c, 2026-11-19) · 1453 bugs (363 open / 1088 closed / 2 held; highest OPEN = BUG-1611) · 121 open tasks (MUST 36 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 121; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1684 decisions (census stamp bb33c54971c8a50c, 2026-11-19) · 1453 bugs (363 open / 1088 closed / 2 held; highest OPEN = BUG-1611) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1684 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 945 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1684, D-2987/BUG-765)
 >
@@ -19,7 +19,7 @@
 > | id | pri | what YOU decide | the gate |
 > |---|---|---|---|
 >
-> **PIPELINE LANE (121) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
+> **PIPELINE LANE (119) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
 >
 > | id | pri | state | task | evidence |
 > |---|---|---|---|---|
@@ -31,12 +31,12 @@
 > | T-181 | 🔴 MUST | 🔴 open | THE ADMISSION - the fifth transition is DECLARED, counted and PLANNED (D-3051): what remains is the word on wh | MEASURED 2026-10-16 by the FIRST live reading of scripts/plan_admission.py: 2,811 files in |
 > | T-207 | 🔴 MUST | 🔴 open | EXECUTE governance consolidation PHASE-1-ONLY — rearrange the rail surface into ~12 invariant rails and collap | Five couplings measured 2026-10-26 (BUG-1030): rail_registry ladder source-of-truth transa |
 > | T-313 | 🔴 MUST | 🔴 open | BUILD THE BRAIN GATE - a per-task-class fixture suite with deterministic grading, a fixed budget, and refusal  |  |
-> | T-325 | 🔴 MUST | 🔴 open | THE ADMISSION GATE - supersedes accepts ids only, prose moves to supersedes_note, a mint must declare its prio |  |
 > | T-375 | 🔴 MUST | 🔴 open | THE CORPUS PASS, SIZED IN BYTES - 1,096 distinct library works are converted by nothing on this host, and the  | MEASURED 2026-11-11 by the FIRST live run of scripts/measure_corpus_identity.py: library 1 |
 > | T-376 | 🔴 MUST | 🔴 open | STOP THE BLEED AT THE WRITER - the write_guard must not copy a pre-state whose bytes git already holds, becaus | MEASURED 2026-11-11, by the rotation's own receipts: `governance/evidence/reclaim_audit_20 |
 > | T-380 | 🔴 MUST | 🔴 open | Run the corpus pass over the works admission has already deposited, under its own run id, after proving the S1 |  |
+> | T-381 | 🔴 MUST | 🔴 open | PRE-FLIGHT FOR LANES 2 AND 3 - every extraction setting is unmeasured, and the only big lever was measured and | MEASURED 2026-11-14, read-only during the live lane, no model called: prefilter 41,889 sin |
 >
-> _the face is a VIEW: 12 of 121 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 119 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 >
 > **STANDING RULES — in effect, never close (1):**
 >
@@ -52278,3 +52278,63 @@ was declared) instead of as a phantom raise, and the licensed-raise door becomes
 at HEAD. Controls that must fail if the fix is wrong: (a) a run over a non-compliant population STILL advances the
 pre-image; (b) a config raise with no decision of the same commit is still REFUSED (the T-445 protection survives);
 (c) two consecutive runs over an unchanged population produce ONE distinct state, not two.
+
+## BUG-1610 UPDATE (2026-11-19) — THE SUBJECT WAS ALREADY OWNED BY T-426, WHICH IS OLDER AND BROADER; THE REMEDY IS RECONCILED, NOT DUPLICATED
+
+An inconsistency audit of the TASK register (not the bug register) found that this bug's subject is already an OPEN
+SHOULD task, and had been since before the bug existed:
+
+    T-426 (SHOULD, open) — A CRITERION THAT TURNS OUT UNDECIDABLE CANNOT BE REPAIRED IN PLACE - GIVE THE TASK
+    REGISTER A REPAIR ROUTE THAT KEEPS THE PRE-IMAGE
+    why: "`--amend --set gate=...` refuses with 'gate carries no hygiene fault - an amendment of a clean cell is a
+    rewrite, not a repair'; ... the only remaining route is to CLOSE the row and open a new one, which retires the
+    evidence instead of correcting the claim."
+
+That is the SAME refusal this bug was filed from, quoted almost verbatim, found the same way (by doing). Filing a new
+HIGH bug for a condition already owned by a live task is the register disagreeing with itself — the class the mint
+gate already refuses on the DECISION side ("a second in-force owner is the register disagreeing with itself") and
+the task register has no equivalent for.
+
+RECONCILED DISPOSITION, and T-426 is the home:
+  * T-426's gate admits a repair only when a cell is **provably UNDECIDABLE** ("it names a path that does not exist,
+    or a criterion the rails whose subject it names cannot answer"). This bug is the SECOND kind of case and T-426's
+    gate cannot express it: the cell was perfectly decidable when it was authored, and an IN-FORCE DECISION later
+    made it unsatisfiable (D-3588 re-scoping T-394 clause 4 out of a 117-hour corpus rerun that D-3474 clause 3
+    forbids). **An authority change is not a defect in the cell** — so a route that only repairs "undecidable" will
+    never reach it, and T-394 today carries `state: done` with a gate that still prescribes the forbidden act.
+  * ACCEPTANCE CRITERION ADDED TO T-426: the repair route must admit a cell whose criterion became unsatisfiable
+    because of a decision minted AFTER it, and it must require that decision to be NAMED — a general rewrite stays
+    refused, exactly as T-426 clause (2) insists.
+  * THIS BUG STAYS OPEN and is the EVIDENCE for T-426's third control, because it is a real instance rather than a
+    constructed one: `state: done`, `closed: 2026-11-19`, and `"2,064-row fixture and show row-for-row identical" in
+    gate` is True on T-394 today.
+
+THE GENERAL RULE THIS EARNS (and it is why the audit was worth running): **before filing a bug, ask whether an OPEN
+TASK already owns its subject.** Two registers that both track "work not done" will otherwise grow two homes for one
+piece of work, and the second home is always the one that gets fixed while the first rots — or the reverse. The
+cheap test is one grep of the register for the distinguishing phrase the bug was found from.
+
+### BUG-1610 — SECOND INSTANCE, AND IT IS SELF-INFLICTED: THE WRITER CAN EMIT A ROW ITS OWN SCHEMA REJECTS
+
+Found while closing T-325 and T-467 in the same act. `task_register.py --close` wrote a `closure_evidence` cell that
+carried two readings and NO measurement date. `gov_sync` then refused to re-derive ANY face:
+
+    !! T-325.evidence carries a measurement with no date - a citation is a claim at the MOMENT OF MINT (D-2660)
+    FAIL gov-sync: GOV-FROZEN (T-356) - NOT re-derived: the task register carries 1 schema fault(s)
+
+That is correct of gov_sync. The defect is upstream: **the declared writer produced a row that fails the register's
+own schema, and the repair route refuses the cell it wrote:**
+
+    python3 scripts/task_register.py --amend T-325 --set evidence="<dated>"
+    !! evidence is not a narrowing cell - only gate, title, no_command_reason may be amended
+
+The only route that works is to RE-CLOSE the row with a dated evidence string, which happens to be accepted because
+`--close` may rewrite `closure_evidence`. So the writer's own output is repairable ONLY through the writer, and nothing
+in the register said so: the failure surfaced as a FROZEN GOVERNANCE TREE, which reads like a governance emergency and
+is actually a missing date on a cell no one can amend.
+
+THIS STRENGTHENS T-426's CASE rather than duplicating it: T-426 was filed about a GATE cell that cannot be repaired.
+This is the same hole in a cell the writer itself authors — so the repair route T-426 asks for must cover EVERY cell a
+writer can emit, and the writer must refuse to emit a measurement with no date in the first place (C16: no silent
+error is the same as no self-invalidating write). Two controls: (a) `--close` refuses an `--evidence` string with no
+date, naming the field; (b) the repair route reaches `closure_evidence` when the schema faults on it.

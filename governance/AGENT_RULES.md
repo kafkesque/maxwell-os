@@ -988,7 +988,12 @@ failure of this kind is therefore a NEW QUESTION AT THE CHOKEPOINT, not a new gu
   MEASURED, never felt — the item that retires the most downstream rows per hour; (4) a session whose only output is
   governance obliges the NEXT session to open with a workload item. MEASURED BASIS: 14 days to 2026-11-19 = 584
   commits, 70 (12%) touching `pipeline/`; 2,803 governance file-touches against 124 pipeline. Maintenance was running
-  ~30× ahead of advancement, and the backlog says so: 371 open bugs, 229 of them LANE-A. WHY A RULE AND NOT A
+  ~30× ahead of advancement, and the backlog said so. **THE TWO COUNTS THAT STOOD HERE ("371 open bugs, 229 of them LANE-A") ARE DELETED, NOT
+  UPDATED** (2026-11-19): they were a SNAPSHOT quoted in prose, so they were wrong within a day — the census read
+  363 open / 224 LANE-A while this line still claimed 371/229, and the owner read the stale one. BUG-588/D-2692 is
+  explicit that the census is the ONE home and nothing below restates a count; this line was breaking that rule.
+  Read counts from `governance/bug_status.md` or the GOV-INDEX block, which are RE-DERIVED on every sync — a count
+  inside a standing rule is a second home for a fact that already has one (C12), and it fails silently by design. WHY A RULE AND NOT A
   PREFERENCE: a standing priority has three possible homes — a conversation (re-litigated every session), a task row
   (moves once), or a working rule (binds every session). Only the third survives a compaction or a new agent.
 

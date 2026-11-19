@@ -84,6 +84,12 @@ ISOR_SCORE_MATCH, ISOR_SCORE_MISMATCH = "ISOR_SCORE_MATCH", "ISOR_SCORE_MISMATCH
 #: the object's own COMPONENT COUNTS against the lists they summarise, so 47 stored objects could assert 42 sources
 #: over 39 ids while both rails stayed green.
 ISOR_COUNT_MATCH, ISOR_COUNT_MISMATCH = "ISOR_COUNT_MATCH", "ISOR_COUNT_MISMATCH"
+#: BUG-1620: the FOURTH limb, and the first one that measures what a QUERY RETURNS rather than what a row HOLDS.
+#: Every limb above compares a stored cell against its derivation, so all of them can be green over a READ PATH that
+#: cannot reach the rows at all. MEASURED 2026-11-19: `include_quarantine=True` returned 4,514 of 7,649 rows - zero
+#: quarantined rows - because a SECOND filter on `classification_status`, added when that column was constant 'CLEAN'
+#: (a no-op) and later re-derived FROM `status` (a copy), excluded exactly the population the opt-in exists for.
+RETRIEVE_MATCH, RETRIEVE_MISMATCH = "RETRIEVE_MATCH", "RETRIEVE_MISMATCH"
 #: The composite's own tolerance, IMPORTED from the derivation that rounds it (C21): two numbers differing by less
 #: than half the last printed digit are the SAME number, and a comparator that used `==` on floats would invent a
 #: defect out of binary representation - the instrument's error, never the store's.
@@ -92,7 +98,7 @@ REQUIRED_KEYS = (
     "db", "table", "col_status", "col_reason", "col_verification", "col_duplicate_of", "col_label",
     "col_isor", "max_status_mismatch", "max_reason_mismatch", "max_undecidable", "max_label_mismatch",
     "label_relationship", "col_source_books", "col_source_ids", "col_domains", "max_isor_mismatch",
-    "max_isor_score_mismatch", "max_isor_count_mismatch",
+    "max_isor_score_mismatch", "max_isor_count_mismatch", "max_retrieval_mismatch",
 )
 
 
@@ -359,6 +365,59 @@ def evaluate_isor_count(
     return ISOR_COUNT_MATCH, ""
 
 
+def evaluate_retrieval_contract(
+    conn: sqlite3.Connection,
+    *,
+    opt_in_rows: int | None = None,
+    default_rows: int | None = None,
+) -> tuple[str, str, int, int]:
+    """D2330's retrieval contract as a MEASUREMENT of what a query RETURNS (BUG-1620).
+
+    WHY THIS LIMB EXISTS. The four limbs above compare CELLS; D2330 is a promise about a QUERY, and nothing in this
+    tree measured one. The contract has two halves and they point in opposite directions, so a single count cannot
+    see it: the DEFAULT path must return exactly the PASS rows (quarantine is never surfaced unasked), and the OPT-IN
+    path must return the WHOLE store (the flag's only meaning). A filter that is too narrow on the opt-in and a
+    filter that is too wide on the default are the same defect class seen from two sides, which is why both are
+    checked and why the controls come in a PAIR.
+
+    INSTRUMENT, NOT OPINION (D-3273): it calls the SAME `search_keyword` the serving layer calls, with the same
+    arguments, and counts what comes back. It re-implements no predicate; a change to the read path changes this
+    reading in the same commit (C21).
+
+    `opt_in_rows`/`default_rows` exist ONLY so the known-answer controls can feed a deliberately-wrong count in and
+    watch this function refuse it - the same shape the other limbs use (`evaluate_isor_count` takes its cells, not
+    its verdict). Nothing in production passes them.
+
+    Returns (outcome, detail, opt_in_count, default_count).
+    """
+    from pipeline.retrieve import CANONICAL_RUN, search_keyword
+
+    has_run = "pipeline_run_id" in {r[1] for r in conn.execute("PRAGMA table_info(fbs)")}
+    if has_run:
+        total = int(conn.execute("SELECT count(*) FROM fbs WHERE pipeline_run_id = ?", (CANONICAL_RUN,)).fetchone()[0])
+        passed = int(conn.execute("SELECT count(*) FROM fbs WHERE status = ? AND pipeline_run_id = ?",
+                                  (PASS, CANONICAL_RUN)).fetchone()[0])
+    else:
+        total = int(conn.execute("SELECT count(*) FROM fbs").fetchone()[0])
+        passed = int(conn.execute("SELECT count(*) FROM fbs WHERE status = ?", (PASS,)).fetchone()[0])
+    # limit is total + 1 so a TRUNCATED read can never be mistaken for a short one (D-3273: the instrument must be
+    # able to tell "the query stopped" from "the store is short").
+    opt_in = opt_in_rows if opt_in_rows is not None else len(
+        search_keyword(conn, query=None, include_quarantine=True, limit=total + 1))
+    default = default_rows if default_rows is not None else len(
+        search_keyword(conn, query=None, limit=total + 1))
+    faults: list[str] = []
+    if opt_in != total:
+        faults.append(f"the opt-in returned {opt_in} of {total} row(s): D2330 makes QUARANTINE retrievable when the "
+                      f"caller asks, so a short read means a SECOND gate is excluding the population the flag exists for")
+    if default != passed:
+        faults.append(f"the default path returned {default}, not the {passed} PASS row(s): quarantined content is "
+                      f"opt-in only, and a wider default serves unverified rows unasked")
+    if faults:
+        return RETRIEVE_MISMATCH, "; ".join(faults), opt_in, default
+    return RETRIEVE_MATCH, "", opt_in, default
+
+
 def read_rows(rail: dict[str, Any]) -> tuple[list[tuple[Any, ...]], list[str]]:
     """Read (status, reason, verification, duplicate_of, label, isor, content_type, books, ids, domains).
 
@@ -388,6 +447,33 @@ def read_rows(rail: dict[str, Any]) -> tuple[list[tuple[Any, ...]], list[str]]:
     finally:
         conn.close()
     return rows, [f"{table} carries {len(present)} column(s)"]
+
+
+def _retrieval_fixture() -> sqlite3.Connection:
+    """A three-row store for D2330's controls: one PASS, two QUARANTINE (one `neutral`, one not-applicable).
+
+    Both quarantined rows carry classification_status='FAILED', because that is the value the retired second filter
+    keyed on: a fixture without it would have passed against the DEFECT, which is how the dead contract test stayed
+    "green" (BUG-1620). The columns present are exactly those `search_keyword` reads or orders by.
+    """
+    from pipeline.retrieve import CANONICAL_RUN
+
+    conn = sqlite3.connect(":memory:")
+    conn.row_factory = sqlite3.Row
+    conn.execute("""CREATE TABLE fbs (fb_id TEXT, name TEXT, definition TEXT, keywords TEXT, status TEXT,
+                    s5_reason TEXT, confidence_score REAL, is_convergent INTEGER, source_diversity INTEGER,
+                    is_summary INTEGER, pipeline_run_id TEXT, classification_status TEXT)""")
+    for fb_id, status, reason, class_status in (
+        ("pass1", PASS, "entail", "CLEAN"),
+        ("q_neutral", "QUARANTINE", "neutral", "FAILED"),
+        ("q_na", "QUARANTINE", "s5_not_applicable", "FAILED"),
+    ):
+        conn.execute(
+            "INSERT INTO fbs (fb_id, name, definition, keywords, status, s5_reason, confidence_score, is_convergent, "
+            "source_diversity, is_summary, pipeline_run_id, classification_status) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
+            (fb_id, fb_id, fb_id, "", status, reason, 0.5, 0, 1, 0, CANONICAL_RUN, class_status),
+        )
+    return conn
 
 
 def selftest(cfg: dict[str, Any], neg: set[str], lab_cfg: dict[str, Any]) -> int:
@@ -525,7 +611,29 @@ def selftest(cfg: dict[str, Any], neg: set[str], lab_cfg: dict[str, Any]) -> int
             print(f"FAIL check-serving-gate --selftest: {name} -> {got} ({detail}); expected {want}")
         else:
             print(f"  control ok: {got:15s} {name}")
-    total = len(controls) + len(score_controls) + len(count_controls) + len(label_controls)
+    #: BUG-1620 PAIRED CONTROLS. The fixture holds ONE PASS row and TWO QUARANTINE rows that both carry
+    #: classification_status='FAILED' - i.e. exactly the population the retired filter made unreachable. The first
+    #: control is therefore the bug itself: against the code as it stood this morning it returns 1 of 3 and FAILS.
+    _rc = _retrieval_fixture()
+    try:
+        retrieve_controls = [
+            ("the opt-in reaches the WHOLE store, including two QUARANTINE rows flagged classification=FAILED",
+             {}, RETRIEVE_MATCH),
+            ("an opt-in that stops at PASS is a RETRIEVE MISMATCH (the BUG-1620 shape)",
+             {"opt_in_rows": 1}, RETRIEVE_MISMATCH),
+            ("a DEFAULT path that returns quarantined rows is a RETRIEVE MISMATCH (quarantine is opt-in only)",
+             {"default_rows": 3}, RETRIEVE_MISMATCH),
+        ]
+        for name, kwargs, want in retrieve_controls:
+            got, detail, _o, _d = evaluate_retrieval_contract(_rc, **kwargs)
+            if got != want:
+                failed += 1
+                print(f"FAIL check-serving-gate --selftest: {name} -> {got} ({detail}); expected {want}")
+            else:
+                print(f"  control ok: {got:19s} {name}")
+    finally:
+        _rc.close()
+    total = len(controls) + len(score_controls) + len(count_controls) + len(label_controls) + len(retrieve_controls)
     if failed:
         print(f"FAIL check-serving-gate --selftest: {failed} of {total} known-answer control(s) did not fire")
         return EXIT_DEFECT
@@ -581,7 +689,18 @@ def main() -> int:
         if cv == ISOR_COUNT_MISMATCH and len(isor_count_samples) < 3:
             isor_count_samples.append(cdd)
 
+    # BUG-1620 limb: the READ PATH, measured through the serving layer's own function (a promise about a query is
+    # not checkable by comparing cells).
+    _rconn = sqlite3.connect(f"file:{ROOT / str(rail['db'])}?mode=ro", uri=True)
+    #: `search_keyword` returns dicts and therefore needs a Row factory; the caller owns its connection (the evaluator
+    #: does not mutate one it was handed) - so it is set HERE, on the one connection this limb opens.
+    _rconn.row_factory = sqlite3.Row
+    try:
+        retrieve_outcome, retrieve_detail, opt_in_n, default_n = evaluate_retrieval_contract(_rconn)
+    finally:
+        _rconn.close()
     bad = {
+        "retrieval contract": (0 if retrieve_outcome == RETRIEVE_MATCH else 1) - int(rail["max_retrieval_mismatch"]),
         "status mismatch": tally[STATUS_MISMATCH] - int(rail["max_status_mismatch"]),
         "reason mismatch": tally[REASON_MISMATCH] - int(rail["max_reason_mismatch"]),
         "undecidable": tally[UNDECIDABLE] - int(rail["max_undecidable"]),
@@ -627,6 +746,8 @@ def main() -> int:
                   f"disagree with the very cells they summarise, over the declared shrink-only baseline "
                   f"({rail['max_isor_count_mismatch']}): the object states an evidence breadth its own inputs do not "
                   f"support (BUG-1617); samples {isor_count_samples}")
+        if bad["retrieval contract"] > 0:
+            print(f"FAIL check-serving-gate: the D2330 retrieval contract is FALSE - {retrieve_detail} (BUG-1620)")
         return EXIT_DEFECT
 
     headline = (f"{n} row(s) re-derived from the verification record: {tally[MATCH]} MATCH, "
@@ -639,7 +760,8 @@ def main() -> int:
                 f"{isor_score_tally[ISOR_SCORE_MISMATCH]} mismatch (ceiling {rail['max_isor_score_mismatch']}, "
                 f"BUG-1394 - the cell confidence_score consumes); isor COUNTS re-derived from the same inputs: "
                 f"{isor_count_tally[ISOR_COUNT_MATCH]} MATCH, {isor_count_tally[ISOR_COUNT_MISMATCH]} mismatch "
-                f"(ceiling {rail['max_isor_count_mismatch']}, BUG-1617)")
+                f"(ceiling {rail['max_isor_count_mismatch']}, BUG-1617); the D2330 READ PATH measured through the "
+                f"serving layer itself: opt-in {opt_in_n} row(s) of {n}, default {default_n} (BUG-1620)")
     counted = {k: sorted(v) for k, v in forward.items()}
 
     if relationship == "independent" and label_is_function:

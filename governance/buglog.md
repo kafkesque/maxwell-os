@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1694 decisions (census stamp 2327aa7001f972ee, 2026-11-19) · 1462 bugs (367 open / 1093 closed / 2 held; highest OPEN = BUG-1620) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1695 decisions (census stamp 31e5c79726b0a7bf, 2026-11-19) · 1462 bugs (365 open / 1095 closed / 2 held; highest OPEN = BUG-1619) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1694 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 955 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1694, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1695 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 956 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1695, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 367 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 13 · 🟧 HIGH 106 · 🟨 MED 197 · 🟩 LOW 51 · UNLABELLED 0 (BUG-757) of 367 open.
+> Open BUGS by severity (population = the census's 365 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 13 · 🟧 HIGH 105 · 🟨 MED 196 · 🟩 LOW 51 · UNLABELLED 0 (BUG-757) of 365 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -65,7 +65,7 @@
 >
 > **Open bugs, most severe first:** 🟥 BUG-264 · 🟥 BUG-464 · 🟥 BUG-465 · 🟥 BUG-468 · 🟥 BUG-475 · 🟥 BUG-484 · 🟥 BUG-524 · 🟥 BUG-559 · 🟥 BUG-638 · 🟥 BUG-642 · 🟥 BUG-650 · 🟥 BUG-651.
 >
-> _the face is a VIEW: 12 of 367 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 365 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 <!-- GOV-INDEX:END -->
 
 <!-- GOV-HISTORY:START (D-2981/D-2986) - below this line a face makes NO LIVE CLAIM: the INDEX sections are declared HAND INDEXES (row-joined on every run of the rail, never the authority) and the rest is DATED HISTORY (append-only). The DERIVED block above is the ONE authority for the current state. -->
@@ -52921,7 +52921,7 @@ in each act's narrative, and the reason each cannot be a control is written abov
 enforce one of them must first produce a detector with a MEASURED precision over a closed population - the standard
 this trial applied and failed.
 
-## BUG-1617 (MED, OPEN 2026-11-19) — 47 STORED `isor` OBJECTS CONTRADICT THE CELLS THEY SUMMARISE, AND BOTH ISOR RAILS ARE GREEN OVER THEM BECAUSE THE WRITER'S EQUALITY TEST COMPARES ONLY THE COMPOSITE
+## BUG-1617 (MED, CLOSED 2026-11-19) — 47 STORED `isor` OBJECTS CONTRADICT THE CELLS THEY SUMMARISE, AND BOTH ISOR RAILS ARE GREEN OVER THEM BECAUSE THE WRITER'S EQUALITY TEST COMPARES ONLY THE COMPOSITE
 
 FOUND while diagnosing BUG-1616's residue, and it is the reason that residue looked like a rule collision rather
 than a measurement. `scripts/rederive_isor_store.py` decides "this cell already re-derives" with
@@ -53123,7 +53123,7 @@ on the axis this record shows to be unstable. **They are NOT written, and the re
 BUG-1619 rather than an open question**: writing them would entrench the defect one row at a time. The shrink-only ceiling
 stays at 3 for exactly as long as the ruling is open, and the reason is recorded here rather than in someone's memory.
 
-## BUG-1620 (HIGH, OPEN 2026-11-19) — THE QUARANTINE OPT-IN CANNOT REACH A SINGLE QUARANTINED ROW: A 2026-10-14 REPAIR TURNED A HARMLESS CLASSIFICATION FILTER INTO A MIRROR OF THE SERVING GATE, AND THE CONTRACT TEST THAT WOULD HAVE CAUGHT IT HAS BEEN DEAD ON A MISSING COLUMN
+## BUG-1620 (HIGH, CLOSED 2026-11-19) — THE QUARANTINE OPT-IN CANNOT REACH A SINGLE QUARANTINED ROW: A 2026-10-14 REPAIR TURNED A HARMLESS CLASSIFICATION FILTER INTO A MIRROR OF THE SERVING GATE, AND THE CONTRACT TEST THAT WOULD HAVE CAUGHT IT HAS BEEN DEAD ON A MISSING COLUMN
 
 FOUND while finishing the SERVABLE_BY_ROLE safety census. The census was asking which of 13 status readers a THIRD status would
 break. The answer is: none, because no third status is needed — the population the third status was going to serve is ALREADY
@@ -53136,7 +53136,7 @@ THE MEASUREMENT (live store, this session).
   never what a query RETURNS.
 
 THE CAUSE, IN TWO COMMITS.
-  (1) `5b1a703a` (D2179 Tier 0) added `pipeline/retrieve.py:453` — `(classification_status IS NULL OR classification_status != 'FAILED')`.
+  (1) `5b1a703a` (the Tier 0 commit) added `pipeline/retrieve.py:453` — `(classification_status IS NULL OR classification_status != 'FAILED')`.
       At that moment `classification_status` was CONSTANT 'CLEAN' on every row (D-2987), so the clause was a NO-OP: it could not
       subtract anything. A gate that cannot fire is indistinguishable from a correct gate.
   (2) `scripts/repair_classification_status.py` (T-122 / D-2987, owner-granted D-2994, 2026-10-14) then re-derived
@@ -53149,13 +53149,23 @@ THE CAUSE, IN TWO COMMITS.
 WHO PAYS.
   - **1,049 procedural rows** (process_template 774 / process_instance 157 / tool_instruction 93 / growth_edge 25) that
     `pipeline/stage6_commit.py:1141` declares "PERSISTENT and EXPLICITLY retrievable (include_quarantine=True + the
-    `content_type` facet)". They are retrievable by NO path: not by default (status != PASS), not by the opt-in (FAILED).
-    Two of the four product roles are unreachable not because of a verification ruling but because of a copy.
+    `content_type` facet)". Through the KEYWORD and FULL-TEXT legs they are reachable by NO path: not by default
+    (status != PASS), not by the opt-in (FAILED). Two of the four product roles are unreachable on the product's own
+    read path not because of a verification ruling but because of a copy. The VECTOR leg did honour the opt-in
+    (measured: `search_vector` filters on `_status_predicate` only), which is the only reason this was not fatal —
+    and it has its own half of the same defect, see LAYER 1b.
   - **2,086 quarantined principle rows** carrying a real NLI verdict (`neutral` 1,253, `contra` 783, `no_evidence` 29,
     `vacuous` 19, `evidence_contaminated` 1, `mech_fail` 1) — also unreachable.
   - `pipeline/acquisition/primitive_readings.py:233` — `exists_quarantined = held[0].get('status') != 'PASS'` — has been
     answering the wrong question forever: its `search_vector(..., include_quarantine=True)` returns PASS rows only, so the
     existence check is structurally False for every quarantined row it is asked about.
+
+LAYER 1b — THE DEGRADED ARM DROPPED THE FLAG TOO. `search_vector` fell back to `search_fts(conn, query, limit)` at
+FOUR sites (embedding failure, no vec index, ImportError, any exception) without passing `include_quarantine` OR any
+facet. So the one leg that honoured the contract lost it the moment the index was missing — a caller who asked for
+quarantined rows got PASS-only, and a caller scoped to a `content_type` got the whole corpus. A fallback that changes
+the population is not a degraded arm; it is a different answer (the BUG-511 class). All four now route through ONE
+`_fts_fallback()` that carries the caller's contract.
 
 WHY NOTHING CAUGHT IT — LAYER 3. `tests/test_retrieval_quarantine_contract.py` is the guard for D2330 and it **CRASHES**:
 `sqlite3.OperationalError: no such column: confidence_score` at its FIRST query, because its fixture creates 8 columns and
@@ -53172,8 +53182,52 @@ record ONLY"). A COPY of it must not be a second serving gate. The classificatio
 `classification_failed` branch for NEW rows and must stop deciding what a query returns. The contract test must be repaired to
 construct a FAILED row and prove the opt-in reaches it.
 
+STATUS 2026-11-19 — FIXED IN THE SAME ACT (D-3599). The 4 keyword/FTS filters are removed, the 4 vector fallbacks
+carry the contract, a FOURTH limb on `scripts/check_serving_gate.py` measures the read path (opt-in must return the
+whole canonical-run store; default must return exactly the PASS rows) with three PAIRED known-answer controls, and
+`tests/test_retrieval_quarantine_contract.py` is REPAIRED (its fixture now carries the columns the query orders by and
+a quarantined row stamped `classification_status='FAILED'`, so it FAILS against the old code) and WIRED into
+`just health`. Measured after: opt-in 7,649 of 7,649, default 4,514.
+
 RE-TAKE (D-3597 birth-gate shape, adopted here before the gate exists):
     python3 -c "import sys,sqlite3;sys.path.insert(0,'.');from pipeline.retrieve import search_keyword as s;c=sqlite3.connect('knowledge pipeline/maxwell.db');c.row_factory=sqlite3.Row;print(len(s(c,include_quarantine=True,limit=100000)))"
   MUST equal `SELECT count(*) FROM fbs`. Today: 4514 vs 7649.
 
+---
+
+### BUG-1617 CLOSED 2026-11-19 (D-3596) — and this is the FIRST closure written under D-3597's shape: the claim carries the command that re-takes it.
+
+RE-TAKE:
+    python3 scripts/check_serving_gate.py
+  The isor COUNTS limb must read `N MATCH, 0 mismatch (ceiling 0)`. Today: 6,597 MATCH / 0 mismatch, over 6,597 rows that
+  carry a comparable count (1,049 are absent by disposition, D-2957). The ceiling is SHRINK-ONLY and already at 0, so the
+  reading cannot be improved by editing a tolerance.
+
+WHAT CLOSED IT: `scripts/rederive_isor_store.py --apply` rewrote 44 stored `isor` objects (39 by the composite limb, 5 by
+the proven-stale witness) and the third rail limb was added because both existing limbs compared the CLAIM and the SUM
+and neither compared the object's own COMPONENT COUNTS. MEASURED after: 47 -> 0.
+---
+
+
+### BUG-1620 CLOSED 2026-11-19 (D-3599) — same act, three layers, and the fix is four deletions rather than one addition.
+
+RE-TAKE (both halves of D2330, in the two directions the contract points):
+    python3 scripts/check_serving_gate.py            # the 4th limb must read: opt-in 7649 of 7649, default 4514
+    python3 tests/test_retrieval_quarantine_contract.py   # 12 executable checks, incl. the FAILED-row control
+    just health                                      # both now run in the health ladder
+
+WHAT CLOSED IT: (1) the FOUR filters over `classification_status` in the keyword and full-text legs are deleted - `status`
+is the one serving axis (D274a) and a column re-derived FROM it cannot add information to it; (2) the FOUR vector-leg
+fallbacks now route through one `_fts_fallback()` that carries `include_quarantine` and every facet, because a degraded
+arm that changes the POPULATION is a different answer, not a degraded one; (3) the dead guard is repaired (its fixture now
+carries the columns the query orders by, and a quarantined row stamped `classification_status='FAILED'`, so it FAILS
+against the old code) and wired into `just health`; (4) the rail grew a FOURTH limb that measures what a QUERY RETURNS,
+with three paired known-answer controls.
+
+MEASURED AFTER: keyword opt-in 7,649 of 7,649 (was 4,514), default 4,514 (unchanged, byte-for-byte the PASS population);
+full-text facet `process_template` default 3 -> opt-in 219; rail selftest 27/27; `check_serving_gate` rc=0.
+NOT WRITTEN, NOT NEEDED: a third status. The census that produced this bug was asking which reader a third status would
+break; the answer is that no reader breaks because nothing needed one - the population was unreachable for a different
+reason, and `status` stays two-valued. D-2942 is UPHOLDED in full: a role with no factual claim derives QUARANTINE +
+`s5_not_applicable` and never PASS.
 ---

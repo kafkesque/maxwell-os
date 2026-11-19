@@ -427,12 +427,21 @@ def search_keyword(
 ) -> list[dict]:
     """Keyword-based SQL search. Gracefully handles missing optional columns.
 
-    Columns is_summary and classification_status may not exist in older DBs.
-    Filters for them are applied only when the columns are present.
+    Columns is_summary may not exist in older DBs; its filter is applied only when the column is present.
+
+    BUG-1620 (2026-11-19): this function used to ALSO filter
+    `(classification_status IS NULL OR classification_status != 'FAILED')`. That filter is GONE, deliberately, and the
+    reason is measured rather than stylistic. It was added by the Tier 0 commit `5b1a703a` when `classification_status` was CONSTANT 'CLEAN' on
+    every row, so it could subtract nothing; the 2026-10-14 repair (D-2987/D-2994) then re-derived that column FROM
+    `status` (PASS->CLEAN, QUARANTINE->FAILED, measured 4,514/4,514 and 3,135/3,135). It therefore became a COPY of the
+    serving verdict in a second home, and because `status` is two-valued the copy could only SUBTRACT — subtracting exactly
+    the population `include_quarantine=True` exists to reach: the opt-in returned 4,514 of 7,649 rows and not one
+    quarantined row. `status` is the ONE serving axis (D274a); a copy of it is not a second gate. The classification axis
+    still decides what STAGE 5 does with a NEW row (`verify_record`'s `classification_failed` branch), which is where a
+    classification verdict belongs.
     """
     # Check which optional columns exist in this DB
     db_cols: set[str] = {r[1] for r in conn.execute("PRAGMA table_info(fbs)")}
-    has_class_status: bool = "classification_status" in db_cols
     has_is_summary: bool = "is_summary" in db_cols
     has_run_id: bool = "pipeline_run_id" in db_cols  # D-2881: column-aware canonical-run pin
 
@@ -449,8 +458,7 @@ def search_keyword(
     elif status:
         conditions.append("status = ?")
         params.append(status)
-    if has_class_status:
-        conditions.append("(classification_status IS NULL OR classification_status != 'FAILED')")
+    # BUG-1620: NO classification filter here — `status` is the ONE serving axis (D274a). See this function's docstring.
     # D273a/G12: shared facet predicate (exact discipline / depth, substring domain).
     facet_conds, facet_params = _facet_conditions(
         domain=domain, discipline=discipline, macro=macro, depth=depth,
@@ -514,17 +522,17 @@ def search_fts(conn: sqlite3.Connection, query: str, limit: int = 20,
     D2330: defaults to status='PASS' — quarantined FBs are never surfaced by
     default; pass include_quarantine=True to include them.
 
-    Gracefully handles missing is_summary and classification_status columns
-    which may not exist in older DB schemas.
+    Gracefully handles a missing is_summary column which may not exist in older DB schemas.
+
+    BUG-1620: no classification_status filter here either — see `search_keyword`'s docstring for the measurement. One
+    copy of the serving verdict was enough to make the quarantine opt-in unreachable, and it was in FOUR places.
     """
     db_cols: set[str] = {r[1] for r in conn.execute("PRAGMA table_info(fbs)")}
-    has_class_status: bool = "classification_status" in db_cols
     has_is_summary: bool = "is_summary" in db_cols
     has_run_id: bool = "pipeline_run_id" in db_cols  # D-2881
 
     status_f: str = f"AND f.{_status_predicate(include_quarantine)}"
     summary_f: str = "AND (f.is_summary = 0 OR f.is_summary IS NULL)" if has_is_summary else ""
-    class_f: str = "AND (f.classification_status IS NULL OR f.classification_status != 'FAILED')" if has_class_status else ""
     run_f: str = "AND f.pipeline_run_id = ?" if has_run_id else ""
     facet_conds, facet_params = _facet_conditions(
         domain=domain, discipline=discipline, macro=macro, depth=depth,
@@ -544,7 +552,6 @@ def search_fts(conn: sqlite3.Connection, query: str, limit: int = 20,
               {status_f}
               {facet_f}
               {summary_f}
-              {class_f}
               {run_f}
             ORDER BY rank
             LIMIT ?
@@ -558,7 +565,6 @@ def search_fts(conn: sqlite3.Connection, query: str, limit: int = 20,
         like_query: str = f"%{query}%"
         like_status: str = f"AND {_status_predicate(include_quarantine)}"
         like_summary: str = "AND (is_summary = 0 OR is_summary IS NULL)" if (has_is_summary and exclude_summaries) else ""
-        like_class: str = "AND (classification_status IS NULL OR classification_status != 'FAILED')" if has_class_status else ""
         like_facet_conds, like_facet_params = _facet_conditions(
             domain=domain, discipline=discipline, macro=macro, depth=depth,
             discipline_raw=discipline_raw, domains_raw=domains_raw, practicality=practicality, content_type=content_type,
@@ -575,7 +581,6 @@ def search_fts(conn: sqlite3.Connection, query: str, limit: int = 20,
               {like_status}
               {like_facet_f}
               {like_summary}
-              {like_class}
               {like_run_f}
             ORDER BY {_rank_sql()}
             LIMIT ?
@@ -610,6 +615,21 @@ def search_vector(
     """
     db_cols: set[str] = {r[1] for r in conn.execute("PRAGMA table_info(fbs)")}
     has_run_id: bool = "pipeline_run_id" in db_cols  # D-2881: canonical-run pin
+
+    def _fts_fallback() -> list[dict]:
+        """The degraded arm, carrying the CALLER'S contract (BUG-1620).
+
+        WHY THIS IS A FUNCTION AND NOT THREE CALLS: every fallback out of the vector leg used to read
+        `return search_fts(conn, query, limit)` — dropping `include_quarantine` AND every facet. So the moment the
+        vec index was missing (or the embedding failed, or matplotlib-style import breakage), a caller who asked for
+        quarantined rows silently got PASS-only, and a caller who scoped to a content_type silently got the whole
+        corpus. A degraded arm that changes the ANSWER is not degraded, it is a different answer (the BUG-511 class).
+        """
+        return search_fts(conn, query, limit=limit, include_quarantine=include_quarantine,
+                          domain=domain, discipline=discipline, macro=macro, depth=depth,
+                          discipline_raw=discipline_raw, domains_raw=domains_raw,
+                          practicality=practicality, content_type=content_type)
+
     try:
         import struct
 
@@ -621,7 +641,7 @@ def search_vector(
         arr = embed_texts_bge_m3([query])
         if arr.size == 0:
             print("  ⚠️  Embedding failed, falling back to FTS")
-            return search_fts(conn, query, limit)
+            return _fts_fallback()
 
         query_vec = [float(x) for x in arr[0]]
         query_blob = struct.pack(f'{len(query_vec)}f', *query_vec)
@@ -675,14 +695,14 @@ def search_vector(
 
         # Fallback: FTS on definition
         print("  ⚠️  vec_fbs unavailable, falling back to FTS")
-        return search_fts(conn, query, limit)
+        return _fts_fallback()
 
     except ImportError:
         print("  ⚠️  numpy/struct not available, falling back to FTS")
-        return search_fts(conn, query, limit)
+        return _fts_fallback()
     except Exception as e:
         print(f"  ⚠️  Vector search error: {e}, falling back to FTS")
-        return search_fts(conn, query, limit)
+        return _fts_fallback()
 
 
 def search_hybrid(
@@ -1324,12 +1344,9 @@ def graph_aware_search(
         for pid in edges.get("prerequisites", []):
             all_fb_ids.add(str(pid))
 
-    # 4. Fetch all FBs with scores (column-aware — classification_status may not exist)
+    # 4. Fetch all FBs with scores (column-aware — pipeline_run_id may not exist; BUG-1620: `status` is the ONE
+    #    serving axis, so no classification_status filter is applied here either)
     db_cols_gas: set[str] = {r[1] for r in conn.execute("PRAGMA table_info(fbs)")}
-    class_filter_gas: str = (
-        "AND (classification_status IS NULL OR classification_status != 'FAILED')"
-        if "classification_status" in db_cols_gas else ""
-    )
     run_filter_gas: str = "AND pipeline_run_id = ?" if "pipeline_run_id" in db_cols_gas else ""
     placeholders: str = ",".join("?" * len(all_fb_ids))
     gas_params: list = list(all_fb_ids)
@@ -1341,7 +1358,6 @@ def graph_aware_search(
             COALESCE(feedback_score, {NEUTRAL_PRIOR}) AS _feedback
             FROM fbs
             WHERE fb_id IN ({placeholders})
-            {class_filter_gas}
             {run_filter_gas}
             ORDER BY _quality DESC, _feedback DESC""",
         gas_params,

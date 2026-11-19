@@ -223,6 +223,20 @@ rail:
   #: rows whose counts still disagree are RATING mismatches and belong to the ceiling above - double-bookkeeping is
   #: forbidden, D-3436). SHRINK-ONLY: the next stale count is a defect on the first occurrence.
   max_isor_count_mismatch: 0
+  #: BUG-1620 (2026-11-19): the FOURTH limb, and the first that measures the READ PATH instead of a stored cell.
+  #: WHY IT WAS NEEDED: every limb above compares a cell against its derivation, so all of them were green while
+  #: `include_quarantine=True` - D2330's whole contract - returned 4,514 of 7,649 rows and not one quarantined row.
+  #: The cause was a SECOND serving gate on `classification_status`, added by the Tier 0 commit `5b1a703a` when that column was constant
+  #: 'CLEAN' (a filter that could subtract nothing) and made fatal by the 2026-10-14 repair that re-derived it FROM
+  #: `status` (measured CLEAN<->PASS 4,514/4,514, FAILED<->QUARANTINE 3,135/3,135 - a copy, C12). A copy of an axis
+  #: cannot add information to it, so the clause could only ever SUBTRACT, and it subtracted the opt-in population.
+  #: `status` is the ONE serving axis (D274a); the classification axis still decides what STAGE 5 does with a NEW
+  #: row, which is where a classification verdict belongs.
+  #: WHAT IT MEASURES: both halves of D2330, in opposite directions - the opt-in must return the WHOLE canonical-run
+  #: store, and the default path must return exactly the PASS rows. One count cannot see the pair, which is why the
+  #: selftest controls come as a PAIR (too narrow on the opt-in; too wide on the default).
+  #: SHRINK-ONLY, seeded at the post-repair measurement of 0.
+  max_retrieval_mismatch: 0
   # SHRINK-ONLY tolerances. MEASURED 2026-09-25 (first run of the rail): 7,995 rows, 0 status mismatch,
   # 0 reason mismatch, 0 undecidable, PASS 5,023 all carrying reason 'entail'. Raising either number is a
   # declared decision, not an edit.

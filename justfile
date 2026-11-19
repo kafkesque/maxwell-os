@@ -180,6 +180,7 @@ health:
     python3 scripts/check_depth_load_bearing.py || exit 1
     python3 scripts/check_serving_gate.py --selftest || exit 1   # the D274a invariant's known-answer controls (a guardrail never seen failing is not a guardrail)
     python3 scripts/check_serving_gate.py || [ $? -eq 2 ]        # D274a CI invariant over every stored row: 1 defect | 2 owner-owed label/status ontology (BUG-499), loud NOT fatal
+    python3 tests/test_retrieval_quarantine_contract.py || exit 1   # BUG-1620: D2330's contract as an EXECUTABLE control - the opt-in must reach the whole store and the default must reach only PASS rows. This file had been DEAD for months (its fixture was missing the column the query orders by) and no recipe ran it, so a guard that could not start read as green in every review
     python3 scripts/check_label_provenance.py --selftest || exit 1   # the BUG-497 boundary classifier's known-answer controls
     python3 scripts/check_label_provenance.py || exit 1   # BUG-497/D-2640: a row OUTSIDE the declared boundary without the R1 stamp is a DEFECT - a broken stamp must not hide behind the boundary
     python3 scripts/check_column_resolver.py --selftest || exit 1   # T-408/BUG-492: the column-resolver rail's OWN controls must be SEEN to fire - including LIMB 5 of its gate, the rail demonstrated on the PRE-REFACTOR score_owner_verdicts.py that carried `r.get(VERDICT_COL) or ''` (D-3497)

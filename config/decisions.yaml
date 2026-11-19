@@ -45029,3 +45029,187 @@ decisions:
     the refutation:fix ratio, which is necessary but not sufficient.
 
     '
+- id: D-3599
+  state: ACTIVE
+  date: 2026-11-19
+  by: owner word (approved the most reliable verified option set); A/B-tested on the free ladder, then decided by measurement
+  category: SERVING / RETRIEVAL CONTRACT (BUG-1620, BUG-1617 closure, D2330, D274a, D-2942, D-3595 correction)
+  title: THE QUARANTINE OPT-IN COULD NOT REACH A SINGLE QUARANTINED ROW - A COPY OF THE SERVING VERDICT WAS ACTING AS A SECOND GATE, AND THE ONLY FIX THAT NEEDED NO NEW STATUS WAS TO DELETE IT
+  bugs:
+  - BUG-1620
+  - BUG-712
+  does_not_supersede:
+  - D-2943
+  - D-2944
+  - D-2949
+  - D-2953
+  - D-2964
+  - D-2965
+  - D-2966
+  - D-2967
+  - D-2968
+  - D-3593
+  - D-3595
+  files:
+  - pipeline/retrieve.py
+  - scripts/check_serving_gate.py
+  - config/serving_gate.yaml
+  - tests/test_retrieval_quarantine_contract.py
+  - justfile
+  - governance/buglog.md
+  - governance/AGENT_RULES.md
+  decision: 'THE QUESTION THE ACT WAS SENT TO ANSWER WAS "IS A THIRD STATUS SAFE?", AND THE HONEST ANSWER WAS "IT IS NOT NEEDED".
+
+    The owner had authorised the optional SERVABLE_BY_ROLE work on condition that it be proven to help. It does help in
+
+    the sense the census assumed (1,049 procedural rows are unreachable on the keyword and full-text legs, 6 of 1,057
+
+    non-principle rows serve), but a safety census over 13 status readers turned up something better than a verdict on
+
+    the third status: THE POPULATION WAS UNREACHABLE FOR A COMPLETELY DIFFERENT REASON, and removing that reason needs no
+
+    new status, no reader census, no store write and no retrieval vocabulary.
+
+
+    THE MEASUREMENT THAT REPLACED THE DESIGN ARGUMENT (BUG-1620). `retrieve.search_keyword(conn, include_quarantine=True)` - D2330''s
+
+    entire opt-in contract - returned 4,514 of 7,649 rows. Not a single quarantined row. `pipeline/retrieve.py` carried a
+
+    second filter, `(classification_status IS NULL OR classification_status != ''FAILED'')`, in FOUR places. It was added by
+
+    `5b1a703a` (the Tier 0 commit) when `classification_status` was CONSTANT ''CLEAN'' on every row, so it could subtract nothing; the
+
+    2026-10-14 repair (`scripts/repair_classification_status.py`, T-122/D-2987, owner-granted D-2994) then re-derived that
+
+    column FROM `status` (PASS->CLEAN, QUARANTINE->FAILED - MEASURED 4,514/4,514 and 3,135/3,135, a perfect partition).
+
+    The no-op became a COPY of the serving verdict, and because `status` is two-valued the copy could only ever SUBTRACT -
+
+    subtracting precisely the population the opt-in exists for. That is C12''s "a second home is a second truth" in its
+
+    most expensive form: not two values that disagree, but one value that can only censor.
+
+
+    WHY IT WAS NOT A THIRD STATUS. D274a rules that status is a function of the verification record ONLY. A third status
+
+    would have broken that clause, re-opened D-2942''s measured rationale ("a reason, not a new status", recorded because
+
+    reusing QUARANTINE keeps the retrieval predicate byte-identical), and required every one of the 180 `''PASS''`
+
+    references to be re-argued. Restoring the declared contract accomplishes what the third status was invented for, with
+
+    a negative diff. D-2942 is UPHOLDED IN FULL: a role with no factual claim still derives QUARANTINE +
+
+    `s5_not_applicable` and never PASS.
+
+
+    WHAT THE ACT DOES. (1) Deletes the four filters. (2) Routes the four vector-leg fallbacks through ONE `_fts_fallback()`
+
+    that carries `include_quarantine` and every facet - because a degraded arm that changes the POPULATION is a different
+
+    answer, not a degraded one (measured: the fallback dropped both, so an opt-in query silently became PASS-only and a
+
+    content_type-scoped query silently became corpus-wide whenever the vec index was absent). (3) Gives the rail a FOURTH
+
+    limb that measures what a QUERY RETURNS, with paired known-answer controls, because every existing limb compared cells
+
+    and was therefore structurally blind to this. (4) Repairs the guard that should have caught it:
+
+    `tests/test_retrieval_quarantine_contract.py` had been DEAD for months (its fixture created eight columns while the
+
+    query orders by `confidence_score`, so it raised before its first assertion) and, worse, its quarantined row carried
+
+    no `classification_status` - a fixture that would have passed against the defect. It now carries the defect''s exact
+
+    value and is WIRED INTO `just health`, which it never was.
+
+
+    THE GENERAL RULE, CODIFIED (governance/AGENT_RULES.md, owner word): a gate may not read a copy of another gate''s
+
+    column - if re-deriving the column from its axis could not change a decision, delete it from the decision path and
+
+    keep it as a report. And: a fallback may not change the population, the argument set or the facets.
+
+
+    WHAT IS NOT CLAIMED. Not that the procedural roles are now DEFAULT-served - they are not, and that remains the
+
+    verification-design question it always was (how IS a tool instruction verified? BUG-714''s contract, owner-gated). Not
+
+    that D-3595 was wrong about its cause ranking - it was right that the classifier is not collapsed and that the serving
+
+    model is the defect; only its WORD "unservable" was too strong, since the vector leg did honour the opt-in. That
+
+    correction is made here and D-3595 is not superseded: the ranking stands, the adjective shrinks.
+
+    '
+  measured: 'MEASURED 2026-11-19, $0 marginal (the A/B ran on free tiers; every check, rail and test is local).
+
+
+    BEFORE: keyword opt-in 4,514 of 7,649 (zero quarantined rows); default 4,514.
+
+    AFTER : keyword opt-in 7,649 of 7,649; default 4,514 - byte-for-byte the PASS population, so the default answer path
+
+    is unchanged for every caller that did not opt in.
+
+    Full-text, facet `process_template`: default 3, opt-in 219. All four roles reachable by opt-in + content_type.
+
+    Rail: rc=0, and the new fourth limb reads "opt-in 7649 row(s) of 7649, default 4514". Selftest 27/27 (24 + 3 new
+
+    paired controls: the opt-in over a fixture whose quarantined rows carry classification_status=''FAILED'' must MATCH; a
+
+    short opt-in must MISMATCH; a leaking default must MISMATCH).
+
+    Guard: tests/test_retrieval_quarantine_contract.py now runs - 12 executable checks, all pass - and is in `just health`.
+
+
+    A/B (standing rule: at least two independent families, abstracted question, agreement never confirmation):
+
+    q1 "keep the copy as a gate / delete it / delete the flag" -> A/A/A, unanimous for deleting the copy.
+
+    q2 "one flip as declared / staged by reason / nothing until a per-reason vocabulary exists" -> A/A/C (2 of 3 for the
+
+    one flip; one family preferred gating by reason first). q3 "repair the dead guard / replace it with a live count /
+
+    both" -> C/A/C (2 of 3 for both). The DRY RUN — not the vote — decided the rest: the staged alternative lost because
+
+    the default path is provably unchanged, and the "both" answer is exactly what shipped (unit control in the rail''s
+
+    selftest, live count in the rail''s run).
+
+    '
+  verification: "Re-runnable, deterministic, $0:\n  python3 scripts/check_serving_gate.py                      # 4 limbs; the 4th reads opt-in 7649 of 7649, default 4514\n  python3 scripts/check_serving_gate.py\
+    \ --selftest            # 27/27 known-answer controls, three of them paired for this bug\n  python3 tests/test_retrieval_quarantine_contract.py         # 12 executable contract checks\n  just health\
+    \                                                 # runs both\nThe rail's fourth limb calls the SAME `search_keyword` the serving layer calls (C21 - no re-implemented predicate), so a\nfuture change\
+    \ to the read path moves this reading in the same commit. The instrument's own error is bounded: the\nopt-in count is taken with `limit = total + 1`, so a truncated read can never be mistaken for a\
+    \ short store (D-3273).\n"
+  rationale: 'WHY A NEGATIVE DIFF WAS THE SENIOR ANSWER. The instinct in front of "1,049 rows are unservable" is to add a status, and
+
+    a third status FEELS like progress because it has a name. Measured, it would have added a 180-reference burden, broken
+
+    D274a''s one-line invariant, and still not reached the rows - because the rows were being excluded by a copy of the
+
+    verdict, not by the absence of a word. The cheapest correct act was to delete four conditions and measure what a query
+
+    returns. That is the pattern worth keeping: before minting a new state, ask what the CURRENT state is and whether the
+
+    instrument ever measured the promise.
+
+
+    WHY THE DEAD GUARD MATTERS MORE THAN THE BUG. The contract had a test. The test crashed on a missing column, was in no
+
+    ladder, and was listed as passing in every review for months - so the register''s guard count and its actual coverage
+
+    disagreed by one, silently (BUG-492). The repair is not "make the test pass"; it is "make the test able to FAIL", which
+
+    is why its fixture now carries the exact value the defect keyed on.
+
+
+    WHAT WOULD MAKE THIS RULE WRONG: if some consumer genuinely needs "classification failed" as a RETRIEVAL distinction,
+
+    then the answer is a declared facet computed from a real classification verdict - not a filter over a copy. No such
+
+    consumer exists today (measured: the column''s other reader is `verify_record`''s per-row stage-5 branch, which is where
+
+    a classification verdict belongs and is untouched by this act).
+
+    '

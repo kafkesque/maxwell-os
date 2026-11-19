@@ -13,11 +13,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1694 decisions (census stamp 2327aa7001f972ee, 2026-11-19) · 1462 bugs (367 open / 1093 closed / 2 held; highest OPEN = BUG-1620) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1695 decisions (census stamp 31e5c79726b0a7bf, 2026-11-19) · 1462 bugs (365 open / 1095 closed / 2 held; highest OPEN = BUG-1619) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1694 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 955 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1694, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1695 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 956 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1695, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 367 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 13 · 🟧 HIGH 106 · 🟨 MED 197 · 🟩 LOW 51 · UNLABELLED 0 (BUG-757) of 367 open.
+> Open BUGS by severity (population = the census's 365 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 13 · 🟧 HIGH 105 · 🟨 MED 196 · 🟩 LOW 51 · UNLABELLED 0 (BUG-757) of 365 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -70,7 +70,7 @@
 >
 > **Open bugs, most severe first:** 🟥 BUG-264 · 🟥 BUG-464 · 🟥 BUG-465 · 🟥 BUG-468 · 🟥 BUG-475 · 🟥 BUG-484 · 🟥 BUG-524 · 🟥 BUG-559 · 🟥 BUG-638 · 🟥 BUG-642 · 🟥 BUG-650 · 🟥 BUG-651.
 >
-> _the face is a VIEW: 12 of 367 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 365 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 <!-- GOV-INDEX:END -->
 
 <!-- GOV-HISTORY:START (D-2981/D-2986) - below this line a face makes NO LIVE CLAIM: the INDEX sections are declared HAND INDEXES (row-joined on every run of the rail, never the authority) and the rest is DATED HISTORY (append-only). The DERIVED block above is the ONE authority for the current state. -->
@@ -17428,3 +17428,86 @@ a search over 53,010 lines of prose.
 
 **The pair together:** an independent reading and a re-take command are the *same move* — they convert *"I believe
 this"* into *"here is something you can check."* One checks the reasoning, the other the fact.
+# D-3599 — the quarantine opt-in could not reach a single quarantined row
+
+## What was asked
+
+"Is SERVABLE_BY_ROLE safe, and if it helps, do the optional." A census over 13 status readers was the assignment.
+
+## What the census found
+
+It found that the question was mis-framed, and the measurement is the finding:
+
+```
+retrieve.search_keyword(conn, include_quarantine=True, limit=100000)  ->  4514 rows of 7649
+```
+
+D2330 declares that quarantined rows are retrievable *when the caller asks*. The caller asked. Not one quarantined row
+came back. The 1,049 procedural rows that `stage6_commit.py` calls "PERSISTENT and EXPLICITLY retrievable
+(include_quarantine=True + the content_type facet)" were retrievable by no keyword or full-text path at all — not by
+default (status != PASS) and not by the opt-in (classification_status = FAILED).
+
+## The mechanism, in two commits
+
+`5b1a703a` (the Tier 0 commit) added a filter over `classification_status` while that column was **constant 'CLEAN' on every row**.
+A filter over a constant cannot subtract; it was indistinguishable from a correct gate.
+
+`scripts/repair_classification_status.py` (T-122 / D-2987, owner-granted D-2994, 2026-10-14) then re-derived
+`classification_status` **from the row's own `status`** — its docstring says so. Measured now:
+
+| status | classification_status | rows |
+|---|---|---|
+| PASS | CLEAN | 4,514 / 4,514 |
+| QUARANTINE | FAILED | 3,135 / 3,135 |
+
+A perfect partition. The column stopped being a classification verdict and became a copy of the serving verdict, in a
+second home. Because `status` is two-valued, the copy could only subtract — and it subtracted exactly the population the
+opt-in exists to reach.
+
+## Why a third status was the wrong answer
+
+- D274a: "status is a function of the verification record ONLY." A third status breaks that clause.
+- D-2942 already recorded, with a measured rationale, why the split went into `s5_reason` and not into a status.
+- 180 `'PASS'` references would have had to be re-argued for something a deletion accomplishes.
+
+The negative diff reaches the same rows with no new state. D-2942 is upheld in full: no factual claim still means
+QUARANTINE + `s5_not_applicable`, never PASS.
+
+## What shipped
+
+1. Four filters deleted from `pipeline/retrieve.py` (keyword, full-text ×2, and the uncalled `get_all_scores`).
+2. Four vector-leg fallbacks routed through one `_fts_fallback()` carrying `include_quarantine` and every facet — the
+   fallback used to drop both, so an opt-in query silently became PASS-only and a scoped query silently became
+   corpus-wide whenever the vector index was missing.
+3. A **fourth limb** on `scripts/check_serving_gate.py`: the first that measures what a *query returns* rather than what
+   a *row holds*, with three paired known-answer controls (opt-in reaches a FAILED-stamped quarantined row; a short
+   opt-in fires; a leaking default fires).
+4. `tests/test_retrieval_quarantine_contract.py` repaired — it had been dead for months on a missing column and its
+   fixture would have passed against the defect — and **wired into `just health`**, which no test in `tests/` was.
+
+## Measured after
+
+| reading | before | after |
+|---|---|---|
+| keyword opt-in | 4,514 of 7,649 | **7,649 of 7,649** |
+| keyword default | 4,514 | 4,514 (unchanged) |
+| full-text, `process_template`, default | 3 | 3 |
+| full-text, `process_template`, opt-in | 3 | **219** |
+| rail | rc=0 | rc=0, 4 limbs |
+| rail selftest | 24/24 | **27/27** |
+| contract test | crashed | 12/12, in `just health` |
+
+## A/B, and what it did not decide
+
+Three independent free-tier families, abstract questions, temperature 0: q1 (keep the copy / delete it) **A/A/A**;
+q2 (one flip / staged by reason / nothing yet) **A/A/C**; q3 (repair the dead guard / live count / both) **C/A/C**.
+Agreement, not confirmation. The default path is provably unchanged, which is what let the "one flip" answer stand
+against the staged alternative; the "both" answer is what shipped, because a unit control and a live count fail
+differently.
+
+## The rule this earns
+
+**A gate may not read a copy of another gate's column — and a fallback may not change the population.** Both are now
+standing rules in `governance/AGENT_RULES.md` (owner word, 2026-11-19). The test to apply before trusting any filter:
+*if I re-derived this column from the axis it came from, would any decision change?* If not, the filter can only
+subtract.

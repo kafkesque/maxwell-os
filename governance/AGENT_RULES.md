@@ -1080,3 +1080,27 @@ and this rule is the only change that moves it.
 WHAT IT DOES NOT AUTHORISE: no deletion, no compaction, no rewriting of history (D824 stands). The archive stays
 append-only; what changes is what a reader reads FIRST.
 
+## STANDING RULE (owner word, 2026-11-19) — A GATE MAY NOT READ A COPY OF ANOTHER GATE'S COLUMN, AND A FALLBACK MAY NOT CHANGE THE POPULATION
+
+1. THE TEST, applied to every filter, gate and predicate before it is trusted: *if I deleted this column and re-derived it
+   from the axis it came from, would any DECISION change?* If the answer is no, the column carries no information the other
+   axis lacks, so a filter over it can only SUBTRACT — and it will subtract whatever its writer happened not to agree with.
+   Delete it from the decision path. Keep it as a REPORT (derived, checkable, recomputable), never as an INPUT to a gate.
+2. WHY THIS IS A RULE AND NOT A STYLE NOTE, MEASURED 2026-11-19: `pipeline/retrieve.py` filtered on `classification_status`,
+   added when that column was constant 'CLEAN' (so the filter could subtract nothing), and then a granted repair
+   re-derived that column FROM `status` (PASS->CLEAN, QUARANTINE->FAILED, a perfect 4,514/4,514 + 3,135/3,135 partition).
+   The no-op became a copy of the serving verdict, and because `status` is two-valued the copy could only subtract: the
+   quarantine opt-in — D2330's entire contract, and the declared retrieval path for 1,049 procedural rows — returned 4,514
+   of 7,649 rows and not one quarantined row. Every rail stayed green for a month because every rail compared CELLS and
+   none measured what a QUERY RETURNS (BUG-1620, D-3599).
+3. A REPAIR THAT MAKES ONE COLUMN A FUNCTION OF ANOTHER OWES A CENSUS OF THAT COLUMN'S READERS **in the same act**. This is
+   D-3284's chain rule seen from the other end: it is not only that a producer repaired without its consumer is a red rail
+   moved to the next limb — a producer repaired INTO A COPY silently redefines every consumer that read it as if it were
+   independent. The repair is not finished when the column is correct; it is finished when its readers have been asked what
+   they now mean by it.
+4. A FALLBACK THAT CHANGES THE POPULATION, THE ARGUMENT SET OR THE FACETS IS NOT A DEGRADED ARM — IT IS A DIFFERENT ANSWER.
+   MEASURED: `search_vector` fell back to `search_fts(conn, query, limit)` at four sites, dropping `include_quarantine` and
+   every facet, so an opt-in query silently became a PASS-only query and a content_type-scoped query silently became
+   corpus-wide the moment the vector index was unavailable. A fallback must carry the caller's contract or refuse (C16).
+5. WHAT THIS DOES NOT AUTHORISE: deleting a column, or a gate. It forbids a COPY deciding anything, and it requires the
+   instrument to measure the thing promised (a query, not just a cell) — D-3273 one layer out.

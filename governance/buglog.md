@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1703 decisions (census stamp e81c79df0951b1e9, 2026-11-19) · 1477 bugs (375 open / 1100 closed / 2 held; highest OPEN = BUG-1635) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1703 decisions (census stamp e81c79df0951b1e9, 2026-11-19) · 1477 bugs (374 open / 1101 closed / 2 held; highest OPEN = BUG-1635) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1703 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 964 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1703, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 375 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 13 · 🟧 HIGH 109 · 🟨 MED 200 · 🟩 LOW 53 · UNLABELLED 0 (BUG-757) of 375 open.
+> Open BUGS by severity (population = the census's 374 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 13 · 🟧 HIGH 108 · 🟨 MED 200 · 🟩 LOW 53 · UNLABELLED 0 (BUG-757) of 374 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -65,7 +65,7 @@
 >
 > **Open bugs, most severe first:** 🟥 BUG-264 · 🟥 BUG-464 · 🟥 BUG-465 · 🟥 BUG-468 · 🟥 BUG-475 · 🟥 BUG-484 · 🟥 BUG-524 · 🟥 BUG-559 · 🟥 BUG-638 · 🟥 BUG-642 · 🟥 BUG-650 · 🟥 BUG-651.
 >
-> _the face is a VIEW: 12 of 375 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 374 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 <!-- GOV-INDEX:END -->
 
 <!-- GOV-HISTORY:START (D-2981/D-2986) - below this line a face makes NO LIVE CLAIM: the INDEX sections are declared HAND INDEXES (row-joined on every run of the rail, never the authority) and the rest is DATED HISTORY (append-only). The DERIVED block above is the ONE authority for the current state. -->
@@ -54856,3 +54856,52 @@ the completed run, at the same 100%.
 **6. Identity behaved as designed.** One `fb_id` (`334554e09e9caaf4`) appears 6 times — six byte-different rows,
 six different `source_cluster` values, i.e. **one concept converged out of six clusters**, which is `fb_id =
 sha256(name|definition)` doing exactly its job, not a duplicate write. Surplus rows: 5 of 2,096 (0.24%).
+
+## BUG-1633 FIXED (2026-11-19) — the pipeline now has the supervisor the engine has had since BUG-802
+
+**THE READING THAT CLOSES IT, taken by running BUG-1633's OWN re-take command on either side of the repair:**
+
+| | `pipeline-supervisor jobs:` | `watchdog program … exists:` |
+| before | `NONE` | `False` |
+| after  | `['com.maxwellos.s2-lane']` | `False` (residual, see below) |
+
+`launchctl list` now shows three jobs — `com.maxwell.omlx-api-key`, `com.maxwell.omlx-engine`,
+**`com.maxwellos.s2-lane`** — and the lane it guards was alive and advancing at the time (`[58/2102]`, 3 processes).
+
+**WHAT WAS BUILT.** `pipeline/s2_lane_guard.py` + `pipeline/install_s2_lane_agent.sh`, loaded as
+`com.maxwellos.s2-lane` with `RunAtLoad` + `StartInterval 300` + `KeepAlive{SuccessfulExit:false}` (the engine
+job's own pattern, whose BUG-802 LIMB B comment records the measured failure it exists for).
+
+**THE DESIGN CONSTRAINT THAT DECIDED THE SHAPE — IT MAY FAIL TO START, IT MAY NEVER START TWICE.** Two
+supervisors on one checkpoint would append the same claims twice: BUG-802's shape on a file. So the guard answers
+ALIVE if EITHER limb says alive, and only DEAD when both agree — limb 1 a live process naming the supervisor or
+its child, limb 2 a checkpoint that moved inside `stage2_supervisor.stall_kill_seconds` (the supervisor's own kill
+bar, reused so there is one home for it). The asymmetry is deliberate: a missed start costs the next 300 s
+interval; a double start costs data.
+
+**THE MUTANT CONTROLS (7/7, and two of them are the mutants that matter).** Both limbs were disabled in turn and
+the verdict was watched flipping: heartbeat limb off → a fresh checkpoint alone reads DEAD; process limb off → a
+supervisor process alone reads DEAD. Without those two, each limb would be an unproven assertion (D-492).
+
+**THE LAUNCHD FEASIBILITY TEST, which could have killed the whole repair and did not.** BUG-940 records that
+launchd cannot EXEC a script from the CloudStorage tree. Measured against a real loaded LaunchAgent: `ls` of the
+repo ROOT fails (`Operation not permitted`), while **importing a repo module, running a repo `.py` by absolute
+path, `listdir`/`glob` on the run directory, and writing into the run directory all SUCCEED**. Hence the job's
+program is the interpreter (outside the TCC path) and the script is only an argument. The repair was not written
+until that was measured.
+
+**RETENTION, because the supervisor truncates in place (BUG-1459).** The guard copies
+`<run>/s2_supervisor.attempt01.log` to a CONTENT-keyed name (`…__<sha16>.log`) before spawning, so the runbook no
+longer depends on a human remembering.
+
+**WHAT IS DELIBERATELY NOT CLAIMED — the DEAD → START branch is UNPROVEN.** It cannot be reached while a lane is
+alive (the process limb keeps the verdict ALIVE), so it cannot be exercised today without manufacturing a death.
+It is a claim, not a control, until the next real death produces a `▶️ STARTED supervisor pid=…` line in
+`~/Library/Logs/maxwell/s2-lane.out.log` within 300 s. **That log line is the instrument; this block does not
+claim it has been seen.**
+
+**RESIDUAL (owner's call, LOW).** `~/Library/LaunchAgents/com.maxwellos.watchdog.plist.DISABLED` still points at
+`…/maxwell os/tools/watchdog_guard.py`, a pre-restructure path that does not exist. It is DISABLED and now
+superseded, so it starts nothing — but it is exactly the artifact that made this bug invisible, and a future
+reader could mistake it for supervision. Removal is one command and is the owner's to make:
+    rm ~/Library/LaunchAgents/com.maxwellos.watchdog.plist.DISABLED

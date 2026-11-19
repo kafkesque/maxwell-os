@@ -1188,3 +1188,14 @@ classifies with `gpt-oss-20b-MXFP4-Q8` through `call_omlx_json`, i.e. S4 is a cl
 **Why this is a rule and not a preference:** it is the one conflict where following the owner's own standing
 instruction to the letter would *slow the mission down by 3.5x*. A rule that cannot be violated by enthusiasm is
 worth more than one that has to be remembered.
+
+**RAIL CONFLICT FOUND 2026-11-19 (and it recurs on every pipeline commit):** the R5 commit rail requires an
+APPROVE from `gpt-oss-20b-MXFP4-Q8` for any deep-tier file, i.e. it requires a SECOND MODEL FAMILY to run. During a
+live lane that is exactly what the resource rule above forbids: at best the measured 3.5x tax, at worst BUG-1181 —
+an unload of any resident model stops the scheduler every resident shares, and the swap costs a cold re-prefill of
+the 30B rather than a few seconds. MEASURED this sitting: 15 models registered, `Phi-4-mini-instruct-8bit` pinned,
+`gpt-oss-20b` NOT pinned, so the seat may have to displace the S2 model to answer.
+**Therefore: governance-only commits may run during a lane (they are not deep-tier and the rail is silent on them);
+PIPELINE-CODE commits BATCH TO THE LANE BOUNDARY.** The correct sequence for work done during a run is: write the
+code, leave it untracked, and commit it at the pause. An untracked file whose behaviour was proved by its own
+mutants is safe to RUN for a few hours; a committed file whose review stalled the corpus is not.

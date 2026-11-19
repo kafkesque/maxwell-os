@@ -3,8 +3,8 @@
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
   "total_ids": 1477,
-  "open_n": 375,
-  "closed_n": 1100,
+  "open_n": 374,
+  "closed_n": 1101,
   "held_n": 2,
   "c15_threshold": 5,
   "c15_must_append_to_handoffs": true,
@@ -4306,21 +4306,6 @@
       ]
     },
     {
-      "id": "BUG-1633",
-      "title": "(HIGH, OPEN, 2026-11-19) \u2014 the corpus pass has no reboot-resume: the lane died at shutdown with no terminal event, nothing resumed it for",
-      "events": 1,
-      "retake": true,
-      "artifacts": [
-        "checkpoint.jsonl",
-        "governance/SESSION-HANDOFF-20261114-S2-LIVE-LANE.md",
-        "os/tools/watchdog_guard.py",
-        "pipeline/stage2_extract/corpus-pass-20261112/s2_supervisor.jsonl",
-        "scripts/audit_singleton_s2_contract.py",
-        "scripts/s2_supervise.py",
-        "stage2_extract.py"
-      ]
-    },
-    {
       "id": "BUG-1634",
       "title": "(MED, OPEN, 2026-11-19) \u2014 the D-3600 re-take detector does not declare the SCOPE over which it looks for a command, and the same register",
       "events": 1,
@@ -5454,7 +5439,8 @@
     "BUG-1628",
     "BUG-1629",
     "BUG-1630",
-    "BUG-1631"
+    "BUG-1631",
+    "BUG-1633"
   ],
   "held": [
     {

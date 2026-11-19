@@ -52571,6 +52571,51 @@ the pinned run is retired. Prefer the census population.
 WHAT IS NOT CLAIMED. The rail is not wrong today: it names its checkpoint, prints 592/0, and its config declares the
 legacy position. This bug is about the population surviving a change of run, not about today's verdict.
 
+### BUG-1614 AMENDMENT 2026-11-19 (same day, by measurement) — THE BUG'S NUMBER IS TRUE AND THE REMEDY'S ARITHMETIC IS WRONG: A CENSUS OVER ALL RUNS TRIPLES THE DEBT, SO THE POPULATION MUST BE DEDUPED CONTAINERS, NOT SUMMED ROWS
+
+THE COMMITTED NUMBER IS ACCURATE. `scripts/check_s0_provenance_stamp.py` reads corpus-pass-20261112: 1,532 rows, 940 .md
+passthrough excluded, **592 container rows, 0 stamped**. Nothing in the entry above is wrong.
+
+WHAT THE REMEDY HIDES. That entry prefers 'the DECLARED CORPUS (the census rows, or an explicitly listed set of runs)'
+over pinning the run id - and that preference is right in intent and wrong in arithmetic. MEASURED today over all 33 S0
+run directories:
+
+    corpus-pass-20261112   1,532 rows, 582 container, 0 stamped
+    probe_d1423            1,530 rows, 580 container, 0 stamped
+    rechunk-v4-20260929    1,532 rows, 582 container, 0 stamped
+    t11 / latest / e2e / smoke / idem_* / ...   .md-only passthrough sets, 0 container rows
+    LIBRARY TOTAL          1,744 container rows, 0 stamped
+
+Three of those runs are THE SAME ~582 BOOKS converted three times (582 x 3 = 1,746; the 2-row delta is the extension
+edge between this count and the rail's). So a naive census - sum the checkpoints - would report a library debt of
+1,744 for a library of 582 books, and it would report **1,746** the day a fourth pass runs, with nothing having
+changed. THAT IS THE SAME DEFECT THE BUG WAS FILED ABOUT, one layer out: a number that is true of its subject (rows in
+run directories) and false of the thing the reader thinks it is about (books in the library). The remedy would have
+replaced a silent GREEN with a silent INFLATION.
+
+THE RULING OWED, THREE OPTIONS (this is D-3509 clause 1 territory - it changes what a rail's population IS):
+  (A) PIN the run id in `config/s0_provenance.yaml`. Cheapest, explicit, reviewable. The debt vanishes from the reading
+      the day that run is retired - which the entry above already names as its weakness.
+  (B) CENSUS BY SUMMATION over declared runs. REJECT: measured 3x inflation today, and it grows with every pass.
+  (C) CENSUS BY DEDUPED CONTAINER IDENTITY across every run - distinct `source_container_path` (or its sha256), so a
+      book converted in three passes counts once. Library-wide (~582 today), non-inflating, and it grows ONLY when a
+      NEW book arrives, which is the property a library debt must have.
+
+RECOMMENDATION: (C), with the dedup key DECLARED in config rather than chosen in code (C12), and the debt carried as a
+shrink-only count so a re-conversion can only ever ADD stamps to a fixed population. (C) also subsumes the bug's own
+worry: no run can retire a book out of the reading, because the reading is not organised by run.
+
+NOT DONE HERE, ON PURPOSE: changing a rail's population is a declaration, and a declaration made in the same act as the
+measurement that argues for it is exactly how a rail becomes an opinion. The measurement is what was owed today.
+
+RE-TAKE:
+    python3 scripts/check_s0_provenance_stamp.py 2>&1 | tail -1
+  prints the rail's own reading (currently 'corpus-pass-20261112 ... 592 container rows | stamped 0'). The library-wide
+  number needs the census, which is the thing (C) would build; until then this bug's 592 is a RUN count and says so.
+
+---
+
+
 ## BUG-223 (MED, CLOSED 2026-11-19 by measurement — no corpus act, no model) — THE `'[]'` SHAPE HAS NO POPULATION AND THE SHARED PARSER ALREADY NORMALISES IT
 
 CLOSED ON TWO MEASUREMENTS TAKEN TODAY, both re-runnable in seconds. This row sat in LANE-B because its closing act

@@ -4,7 +4,7 @@ Re-derive with `python3 scripts/bug_status.py` (source: `governance/buglog.md`).
 
 **366 open** / 1095 closed / 2 held of 1463 ids.
 C15 append-to-handoffs required: **True** (threshold 5).
-Re-take gate (D-3600): **0 new / 357 legacy** open id(s) carry no runnable re-take command
+Re-take gate (D-3600): **0 new / 356 legacy** open id(s) carry no runnable re-take command
 (boundary BUG-1620; the legacy ceiling is shrink-only, so this number may fall and may not rise).
 
 **DIVERGENT 0** open id(s) whose OWN last paragraph claims a
@@ -374,7 +374,7 @@ closure that no header event records (BUG-481). They stay counted OPEN - the hea
 | BUG-1610 | (HIGH, OPEN 2026-11-19) — THE REGISTER HAS NO LAWFUL ROUTE TO CHANGE A GATE WHEN THE RULING CHANGES, SO A CLOSED ROW CAN CARRY A GATE THAT | 3 | yes |
 | BUG-1612 | (HIGH, OPEN 2026-11-19) — THE DERIVED FACE ASSERTED THREE THINGS IT DID NOT DO: AN INVISIBLE CRITICAL, A "NEWEST FIRST" LIST FROZEN ON THE | 1 | no |
 | BUG-1613 | (HIGH, OPEN 2026-11-19) — THE RESUME MANIFEST IS WRITTEN ONLY ON EXIT 0, WHILE S4'S DESIGNED CONDITIONAL-SUCCESS EXIT IS 2, SO A RUN THAT | 1 | no |
-| BUG-1614 | (MED, OPEN 2026-11-19) — THE S0 STAMP GATE'S POPULATION IS ONE RUN, SO THE 592 LEGACY ROWS LEAVE ITS COUNT THE DAY THE NEXT PASS STARTS, | 1 | no |
+| BUG-1614 | (MED, OPEN 2026-11-19) — THE S0 STAMP GATE'S POPULATION IS ONE RUN, SO THE 592 LEGACY ROWS LEAVE ITS COUNT THE DAY THE NEXT PASS STARTS, | 2 | yes |
 | BUG-1615 | (HIGH, OPEN 2026-11-19) — THE LOSS-ORIGIN VERDICT IS A 12-PAGE SAMPLE: THE DERIVED FILES CARRY 40,533 U+FFFD, 99.7% OF THEM IN PROSE, AND A | 2 | no |
 | BUG-1618 | (HIGH, OPEN 2026-11-19) — NOTHING RE-DERIVES A BUG'S HEADLINE NUMBER, SO THE REGISTER'S NUMBERS DECAY FASTER THAN THEY ARE CONSUMED: SIX | 1 | yes |
 | BUG-1619 | (HIGH, OPEN 2026-11-19) — ISOR'S DOMAIN LIMB READS A CLAIM-LEVEL LABEL AS AN EVIDENCE-LEVEL PROPERTY: A CLAIM THAT TOUCHES THREE TOPICS IS | 2 | yes |

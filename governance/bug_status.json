@@ -11,7 +11,7 @@
   "divergent_n": 0,
   "retake_n": {
     "new_missing": 0,
-    "legacy_missing": 357
+    "legacy_missing": 356
   },
   "retake_gate_after_id": "BUG-1620",
   "divergent": [],
@@ -4168,8 +4168,8 @@
     {
       "id": "BUG-1614",
       "title": "(MED, OPEN 2026-11-19) \u2014 THE S0 STAMP GATE'S POPULATION IS ONE RUN, SO THE 592 LEGACY ROWS LEAVE ITS COUNT THE DAY THE NEXT PASS STARTS,",
-      "events": 1,
-      "retake": false,
+      "events": 2,
+      "retake": true,
       "artifacts": [
         "checkpoint.jsonl",
         "config/pipeline_config.yaml",

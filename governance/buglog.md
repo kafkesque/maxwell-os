@@ -53453,3 +53453,47 @@ RE-TAKE (the defect is a count and a weight, so both are the instrument):
   mean reads ~0.583, and 0.50 of that is still this term.
 
 ---
+
+### BUG-1621 — A/B RESULT, CONSEQUENCE MEASURED, AND THE THING NOBODY HAS NAMED: THE CONFIDENCE AXIS IS A CONSTANT FOR 87% OF THE SERVED CORPUS (2026-11-19)
+
+THE A/B, RUN BEFORE ASKING THE OWNER, PER THE STANDING APPROVAL (free ladder, abstract questions only, temperature 0,
+no proprietary material, secrets through the ONE store). The question named the three options without naming this repo.
+RESULT: q1 (which repair) **A / A / EMPTY** - F0_groq_free and F1_nvidia_nim both chose (a) "score it 0 below two
+works, monotone, no reweighting", F2 returned an EMPTY reply (recorded as ABSENT, never as agreement, D-2957), F4 has
+no secret. q2 (should ingestion wait for the repair) **A** by the one seat that answered: wait. q3 (how to certify a
+monotone repair) **A / A**: keep it provisional with an explicit monitoring band. AGREEMENT IS NOT CONFIRMATION
+(D-3273); the recommendation below rests on the measurement, and the vote merely failed to contradict it.
+
+CONSEQUENCE OF (a), MEASURED ON THE LIVE STORE, so the owner rules on numbers rather than on adjectives:
+  single-work rows with a composite .... 5,704   (author_score >= 1.0 on 5,703 of them)
+  of those SERVED (status = PASS) ...... 3,931
+  composite range now .................. 0.083 - 0.583   (0.583 is the author-at-maximum ceiling)
+  composite range after (a) ............ 0.083 - 0.083   for the single-work population
+  served confidence now ................ 0.8332 - 0.8332  (a CONSTANT across all 3,931 rows)
+  served confidence after (a) .......... 0.6332 - 0.6332  (a CONSTANT still)
+  human-review flags ................... 148 rows, of which 0 are single-work; `derive_conf_and_review` raises the
+                                         flag from `(not fact_passed) and rating == human_review_isor`, so it does
+                                         NOT read confidence and cannot flood from this change.
+
+THE RECONCILIATION NOBODY HAD DONE: D-3601 reported 3,925 served rewrites for 3,931 served single-work rows. The six-row
+gap is not a defect - six rows carry NO domains list, so their `domain_score` was already 0.0 and the derivation matched
+them; they were never rewritten because nothing needed to move.
+
+THE FINDING THAT OUTRANKS THE RULING. `confidence_score` is **0.8332 for every one of the 3,931 served single-work
+rows** - one value, no spread. So for 87% of the served corpus the confidence axis carries NO within-population
+information: it is a CLASS LABEL wearing a continuous column's name. Any reader that ranks, sorts, thresholds or
+prioritises by `confidence_score` is ordering a constant. And this is NOT a side effect of the domain repair or of the
+author limb: it is what a weighted sum of three quantities must produce when two of them are structurally the same for
+every member of the class. The 0.6332 that (a) would produce is equally constant - so **(a) corrects the LEVEL and does
+not restore the DISCRIMINATION**, and no arithmetic on the same three inputs can.
+
+WHAT THAT MEANS FOR THE RULING, STATED PLAINLY. (a) is still the right next act: a uniform 0.8332 is a false statement
+and a uniform 0.6332 is a true one. But the owner should rule knowing that the deeper question - "should a
+corroboration composite be DEFINED at all below two works, or should it be declared NOT APPLICABLE the way D-2942
+declares a role with no factual claim not-applicable" - is a FOURTH option nobody has named, and it is the one that
+would stop a constant from being mistaken for a measurement. It is recorded here as an open design fork, NOT proposed
+as a bundle: bundling an ontology ruling into a monotone repair is how a repair becomes unauditable.
+
+RE-TAKE (the population must be named, or the reading is uncheckable):
+    python3 -c "import sqlite3,json;c=sqlite3.connect('knowledge pipeline/maxwell.db');r=[(s,cf,json.loads(i)) for s,cf,i in c.execute('SELECT status,confidence_score,isor FROM fbs WHERE isor IS NOT NULL')];a=[(s,cf,o) for s,cf,o in r if (o.get('n_sources') or 0)<2];p=[cf for s,cf,o in a if s=='PASS'];print('single-work',len(a),'served',len(p),'confidence set',sorted(set(p))[:3])"
+

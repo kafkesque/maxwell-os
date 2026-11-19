@@ -51845,3 +51845,44 @@ survive three weeks. The tabulation is therefore recorded in full above (buckets
 byte size) so it can be re-derived by hand in one command, and a future session that wants it RAILED has the
 specification. `python3 scripts/bug_status.py` DIVERGENT 0. LANE-A W-001 row closed by the CONDUCTOR's own rail run
 (T-417 clause 3), not by a delegate's claim of green (D-3504 clause 4).
+
+## BUG-677 AMENDMENT 2 (2026-11-19) - LIMB 4 IS NOT A HUMAN GATE YET: THE DECLARED RE-DERIVATION HARNESS FAILS AT ITS FIRST ROW, AND ONLY 12 OF ITS 202 ANCHOR ROWS JOIN THE LIVE STORE AT ALL
+
+**THE CORRECTION, MEASURED.** The word given this session (D-3581 gate 1) closed the part of this bug that needed
+a person: D-2874/75/76 + the 2026-10-08 sheet ARE the authority, the two truths are reconciled by a derived referee,
+and the divergence is published (discipline 33/60, domains 47/60). What remained was called "limb 4: the referee
+re-derivation against the LIVE menu, then owner sign-off". **That sequence does not run.**
+
+    $ python3 scripts/rederive_anchor_axes_v6.py --plan
+    FAIL: anchor row R001 name not joinable to maxwell.db
+
+`--plan` is declared "load + join text + render menu v6 + verify pins. NO inference, NO writes" - so this is not a
+model or an engine failing; the JOIN itself is empty. Measured directly:
+
+  - `governance/discipline_anchor_rederived_v8_20261007.json`: **202 rows**.
+  - the live store (`knowledge pipeline/maxwell.db#fbs`): **7,646 distinct names**.
+  - joinable by EXACT name: **12 of 202**. Joinable after case/whitespace normalisation: **12 of 202** (no change,
+    so this is not a typographic drift that a normaliser would repair).
+
+**SO THE BLOCKER IS NOT THE MENU PIN, AND IT IS NOT THE OWNER.** BUG-650 refuses the kappa because the ANCHOR-2 key
+carries v8 menu pins against a v10 live menu - that is reason one, and it is a real one. This is reason two, and it
+is upstream of it: the harness that was declared to REPAIR reason one cannot address 190 of its own 202 subjects,
+because the anchor's rows are adjudication items that mostly do not exist as FBs in the live store at all. A
+six-step procedure whose first step exits non-zero is not a gate a human can walk through, and telling the owner to
+"run --plan then adjudicate" would have spent their time on a command that cannot succeed.
+
+**WHAT THIS CHANGES ABOUT THE OWNER'S QUEUE - the actual point of this amendment.** Limb 4 is REMOVED from the human
+gates. It becomes ordinary engineering work with two sub-acts: (a) establish a join that is not a name string (the
+gold frame's own identity is `(source_book, excerpt_sha16)`, which is precisely what D-3476 says retirement should
+be keyed on, so the anchor may need to carry the same anchor rather than a title), and (b) only then re-run the
+harness, and only after THAT does an owner adjudication pass become meaningful. Until (a) lands, an adjudication
+pass would be the owner grading rows the machine cannot locate.
+
+**WHAT IS STILL TRUE.** The 60-item reconciliation stands (D-3578/D-3579, 0 undeclared absences). The kappa remains
+UNCERTIFIED and that is the declared state, not a gap: `scripts/anchor2_kappa.py` now defaults to the authority and
+fails closed at the menu guard, so no run can quietly produce a number that cannot be certified. The bug stays OPEN
+on limb 4, with the reason corrected from "waits for a person" to "waits for a join".
+
+**RECEIPT.** `python3 scripts/rederive_anchor_axes_v6.py --plan` -> the FAIL line quoted verbatim above, run
+2026-11-19; the 12-of-202 count is reproducible from the two artifacts named here in one command. No model call, no
+store write.

@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1672 decisions (census stamp 3c15e7eea472de9e, 2026-11-18) · 1448 bugs (370 open / 1076 closed / 2 held; highest OPEN = BUG-1606) · 122 open tasks (MUST 38 / SHOULD 80 / WORTH 4; OWNER-moved 1, pipeline-moved 121; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1678 decisions (census stamp 3670eef86640a6f8, 2026-11-18) · 1450 bugs (371 open / 1077 closed / 2 held; highest OPEN = BUG-1607) · 121 open tasks (MUST 37 / SHOULD 80 / WORTH 4; OWNER-moved 1, pipeline-moved 120; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1672 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 933 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1672, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1678 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 939 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1678, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 370 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 14 · 🟧 HIGH 101 · 🟨 MED 202 · 🟩 LOW 53 · UNLABELLED 0 (BUG-757) of 370 open.
+> Open BUGS by severity (population = the census's 371 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 14 · 🟧 HIGH 102 · 🟨 MED 202 · 🟩 LOW 53 · UNLABELLED 0 (BUG-757) of 371 open.
 >
 > **OWNER LANE (1) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -20,7 +20,7 @@
 > |---|---|---|---|
 > | T-417 | 🔴 MUST | RUN LANE-A AS DECLARED WAVES - 237 repo-text bugs, 15 at a time, each wave closed only by a rail run the condu | python3 scripts/lane_a_wave_report.py - (1) A wave is 15 rows or fewer |
 >
-> **PIPELINE LANE (121) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
+> **PIPELINE LANE (120) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
 >
 > | id | pri | state | task | evidence |
 > |---|---|---|---|---|
@@ -37,7 +37,7 @@
 > | T-376 | 🔴 MUST | 🔴 open | STOP THE BLEED AT THE WRITER - the write_guard must not copy a pre-state whose bytes git already holds, becaus | MEASURED 2026-11-11, by the rotation's own receipts: `governance/evidence/reclaim_audit_20 |
 > | T-380 | 🔴 MUST | 🔴 open | Run the corpus pass over the works admission has already deposited, under its own run id, after proving the S1 |  |
 >
-> _the face is a VIEW: 12 of 121 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 120 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 >
 > **STANDING RULES — in effect, never close (1):**
 >
@@ -51756,3 +51756,43 @@ a two-command run against a pair whose bytes it names. Evidence packet:
 `governance/evidence/BUG677_AUTHORITY_ALIGNMENT_20261119.md`. Decisions: D-3578, D-3579.
 PROOF (green today): `python3 scripts/derive_anchor2_authority_sheet.py --check` → 60 rows, 0 out-of-menu, artifacts
 reproduce, undeclared absence 0 == ceiling 0.
+
+## BUG-1608 (HIGH, FIXED 2026-11-19 by D-3582) - A WRITER THAT NARRATES ITS WRITE INSTEAD OF PROVING IT: THREE LIMBS ON THE SUPERSEDE LAYER, TWO FOUND BY THE R5 SEAT AND ONE BY A SMOKE TEST THE SEAT COULD NOT REPLACE
+
+**FOUND BY THE REVIEW, NOT BY A FAILURE — AND THAT IS THE POINT OF LOGGING IT.** No limb reached a commit. Two were
+caught by the deep R5 seat over the staged supersede layer (INSUFFICIENT, then REJECT twice), and the third was
+introduced by the FIX for the second and caught by a 6-assertion smoke test on a real SQLite store. It is logged
+because the class is reusable, and because a defect caught pre-commit is still a defect the design produced.
+
+**LIMB 1 — THE MIGRATION REPORTED `ok` OVER A HALF-APPLIED STORE.** `pipeline/migrate_supersede_columns.py`
+committed the backfill, RE-READ the store through its own `_state` reading, printed it, and returned 0 whatever it
+said. A run that added no column and stamped no row would print the same `ok` as a run that succeeded: the reading
+existed, the refusal did not. The one silent failure this instrument exists to make impossible (C16) was its default
+outcome. MEASURED on a synthetic store: with `_state` stubbed to report 1 absent column and 2 NULL states, the old
+path returned 0; it now exits 3. Both directions are controlled, including the C13 backup gate.
+
+**LIMB 2 — A RECORD VERIFIED BY `rowcount`, WHICH DESCRIBES THE STATEMENT.** The supersede stamp writes five columns
+that are read LATER (`prior_stamp` refuses a re-write because of them), so by the commit rail's own definition it is
+a record — and a record must prove it says what it says. `cursor.rowcount == 1` proves a row was TOUCHED; it cannot
+say which VALUES the row now holds. Any trigger, ON CONFLICT clause or later refactor that coerces the cell leaves
+rowcount at 1 and the record wrong. Both write branches now re-read the row and raise unless it carries exactly what
+was written. The `except` behind the prior read was also one member of the sqlite3 family
+(`OperationalError`); it is now `sqlite3.Error`.
+
+**LIMB 3 — AND THE FIX FOR LIMB 2 WROTE A SWAPPED STAMP.** The first cut emitted
+`SET supersede_state = ?, generation = ?` while passing `(generation, supersede_state, ...)`. A re-commit therefore
+wrote `supersede_state = 1` and `generation = 'served'` — a corrupt retirement record that no layer parse and no
+whole-file review would see (the R5 seat approved the SHAPE of exactly this code) and that the smoke test saw on its
+first run, because it asserted `(supersede_state, generation) == ('served', 1)`. Fixed by deriving the SET list and
+the parameter tuple from ONE declared order (`STAMP_COLUMNS`) instead of two parallel lists.
+
+**WHY THIS IS ONE BUG AND NOT THREE.** The class is "the code asserts a fact about its own effect": a print standing
+in for an exit code, a rowcount standing in for a read, and a column list standing in for a parameter order. Each is
+a place where a reader downstream would trust something nothing had checked. The instruments that caught them are
+also the argument for keeping BOTH: the reviewer read INTENT (the missing read-back, the narrowed except), and the
+control read EFFECT (the swap). A session that ran only one of them would have shipped what the other caught.
+
+**THE RECEIPT.** Commit 161bfb86 (the layer) and its successor (this fix); R5 draws 11, APPROVE x8, 0 abstentions,
+`python3 scripts/check_r5_verdicts.py --staged` green, `python3 scripts/preflight_commit.py` 10/10. The falsifier
+`python3 scripts/check_supersede_merge.py` 5 clauses / 4 controls, and the 6 smoke controls in the session's own
+transcript (they build their own temp store; no engine, no model).

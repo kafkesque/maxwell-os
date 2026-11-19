@@ -6343,7 +6343,7 @@ tasks:
         the deferral readable instead of re-derived.'
 - id: T-392
   priority: MUST
-  state: open
+  state: done
   mover: pipeline
   title: THE SUPERSEDE / CONTENT-IDENTITY MERGE LAYER MUST LAND BEFORE ANY REPAIR EXTRACTION - today a re-extraction can only clobber or fork, and stage1_5 has no book-scoped or incremental clustering mode
     at all
@@ -6362,7 +6362,16 @@ tasks:
     claim withdrawn in D-3476. Then, and only then, add a book-scoped clustering path (or accept a full re-cluster) and record which one was chosen and what it cost. The pass condition is not fewer rows
     - it is that no row can be silently lost and no twin can be silently created.'
   source: D-3473 / BUG-1468 / BUG-700, 2026-11-14
-  no_command_reason: instrument_missing
+  closed: 2026-11-19
+  closed_by: D-3580 (layer landed) + D-3582 (the three R5 findings it cost, each fixed and controlled)
+  closure_evidence: 'MEASURED 2026-11-19 at 161bfb86, against the gate THIS ROW declares rather than a paraphrase of it. (1) unchanged book -> plan {new: 0, superseded: 0, identical: n}: the identity is
+    stable. (2) a REPAIRED book -> the earlier FBs are scoped stale_source/superseded and every OTHER book is untouched (clause 2 carries its own control: a plan with the retirements stripped is REFUSED).
+    (3) conservation closes: served_before + new - retired with unexplained_delta 0, and the arithmetic control fires on a forged delta. (4) a REWORDED principle is FLAGGED near_duplicate_pending and neither
+    merged nor silently served: token containment 0.50 for the reworded pair vs 0.00 for the unrelated pair - MEASURED, after SimHash was REFUSED (hamming 41 on the pair it must catch, 29 on the pair it
+    must ignore: it ranked its own two cases backwards; the numbers are recorded in the config comment). Book-scoped clustering exists (pipeline/stage1_5_embed_cluster.py --books, which REFUSES a book carrying
+    no segment) and the choice is RECORDED (config/supersede_merge.yaml#clustering.scope: book). --selftest: 4/4 controls fire. WHAT THIS CLOSURE DOES NOT CLAIM: the live store still carries none of the
+    five columns - the migration is DEFERRED BY DECISION to the delta, whose S6 rewrites the store anyway (paying it twice is future tax), and the rail PRINTS that as OWED rather than turning the absence
+    into a green (D-3273).'
   narrowed:
   - gate:
       before: 'Prove the merge on fixtures before any real book is touched: (1) re-extracting an unchanged book must produce zero new served rows and zero supersessions - the identity is stable; (2) re-extracting

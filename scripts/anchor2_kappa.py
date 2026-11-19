@@ -32,11 +32,18 @@ sys.path.insert(0, str(ROOT))
 from pipeline.anchor_menu_guard import assert_referee_menu_current  # noqa: E402
 from pipeline.io_guard import safe_write  # noqa: E402  (C6: the ONE atomic writer)
 
-SHEET = ROOT / "governance" / "ANCHOR2_BLIND_SHEET_V8_20261007.csv"
-KEY = ROOT / "governance" / "ANCHOR2_KEY_V8_20261007.json"
+# D-3578 (owner-confirmed 2026-11-19): THE DEFAULT REFEREE IS THE DECLARED AUTHORITY. A bare run measures the
+# authority-aligned sheet and key (the frozen ruler + the 2026-10-08 sheet), because leaving the default on the
+# pre-alignment pair would make every unflagged invocation answer a question D-3578 has already answered — the
+# divergence is measured at discipline 33/60 and domains 47/60, so the two referees are not interchangeable.
+# The unaligned pair is still reachable EXPLICITLY (--sheet …20261007.csv --key …20261007.json) for reproducing
+# the historical reading. The OUTPUT names moved with the subject for the mirror-image reason: a bare run that kept
+# writing anchor2_kappa_v8_20261007.* would overwrite a 2026-10-07 citation with a measurement of DIFFERENT bytes.
+SHEET = ROOT / "governance" / "ANCHOR2_BLIND_SHEET_V8_AUTHORITY_20261119.csv"
+KEY = ROOT / "governance" / "ANCHOR2_KEY_V8_AUTHORITY_20261119.json"
 TAXONOMY = ROOT / "config" / "taxonomy_v8.yaml"
-OUT_JSON = ROOT / "governance" / "anchor2_kappa_v8_20261007.json"
-OUT_MD = ROOT / "governance" / "anchor2_kappa_v8_20261007.md"
+OUT_JSON = ROOT / "governance" / "anchor2_kappa_authority_20261119.json"
+OUT_MD = ROOT / "governance" / "anchor2_kappa_authority_20261119.md"
 AXES = ("discipline", "domains", "content_type")
 
 
@@ -185,8 +192,10 @@ def main() -> int:
     #: BUG-677/D-3578: the referee pair is a PARAMETER, so the authority-aligned pair can be measured by the SAME
     #: instrument as the historical one. Defaults are unchanged — an invocation without flags still reads the pair
     #: every earlier kappa read, so this cannot silently re-point an existing citation.
-    ap.add_argument("--sheet", help="adjudication sheet (default: the 2026-11-19 constant, unchanged)")
-    ap.add_argument("--key", help="pipeline label key (default: the 2026-11-19 constant, unchanged)")
+    ap.add_argument("--sheet", help="adjudication sheet (default: the D-3578 AUTHORITY sheet; pass the "
+                            "2026-10-07 file explicitly to reproduce the pre-alignment reading)")
+    ap.add_argument("--key", help="pipeline label key (default: the D-3578 AUTHORITY key, re-minted against "
+                          "the frozen ruler; the 2026-10-07 key is reachable explicitly)")
     ap.add_argument("--out-json", help="report path (default: the 2026-11-19 constant, unchanged)")
     ap.add_argument("--out-md", help="summary path (default: the 2026-11-19 constant, unchanged)")
     args = ap.parse_args()

@@ -950,3 +950,28 @@ failure of this kind is therefore a NEW QUESTION AT THE CHOKEPOINT, not a new gu
   known-native controls — and the session that built the writer half did not read it first (BUG-1476). One
   30-second grep would have replaced the design phase. This rule buys the cheapest possible thing: it adds no rail,
   no config key and no dependency, and its only failure mode is a grep whose result was not written down.
+
+<!-- ════════════════════════════════════════════════════════════════════════════════════════════
+     WORKING RULES ADDED 2026-11-19 (D-3582 + the cap encounter): TWO RULES THE SESSION EARNED BY MEASUREMENT.
+     Appended (AGENTS.md / AGENT_RULES.md are append_only per D824) - same mechanism as the blocks above.
+     ════════════════════════════════════════════════════════════════════════════════════════════ -->
+
+- **FIX A STANDING LINT FAULT AT THE MOMENT OF TOUCH ONLY IF THE FIX IS SMALLER THAN THE NOISE IT REMOVES.** Two deep-tier
+  files carried a pre-existing `I001` this session. In `pipeline/stage1_5_embed_cluster.py` the mechanical fix was **5
+  lines** and the file is reviewed WHOLE, so the fault recurred in every future review — fixed. In
+  `pipeline/stage6_commit.py` the same fix is **107 lines** that rewrap single-name imports into three-line blocks and
+  would GROW a module already at its R5 cap — refused, and the refusal is recorded with the line and the number
+  instead of performed. The rule is not "don't clean up" and not "always clean up": it is that a mechanical fix
+  larger than the change being certified is *a second, unreviewed change riding on the first*. Record the fault as a
+  measured constraint and leave it.
+
+- **WHEN AN AUTHORITY IS SUPERSEDED, EVERY DEFAULT MOVES WITH IT — AND EVERY HISTORICAL ARTIFACT KEEPS ITS OWN NAME.**
+  `scripts/anchor2_kappa.py` defaulted to the pre-alignment referee, so a bare run would have silently measured the
+  truth D-3578 had just replaced (divergence discipline 33/60, domains 47/60 — the two referees are not
+  interchangeable). The one-line caution "defaults unchanged so no citation is silently re-pointed" had it exactly
+  backwards for the SHEET and exactly right for the OUTPUTS: leaving the input default on the old authority is the
+  silence, while re-using an old output filename for new bytes is the re-point. Move the input default to the declared
+  authority, move the output names with the subject, and leave the historical artifact reachable only by naming it
+  explicitly (`--sheet …20261007.csv`). MEASURED after the change: a bare run now FAILS CLOSED at the BUG-650 menu
+  guard instead of producing a confident number against a superseded referee — which is the correct output for a
+  referee that cannot yet be certified.

@@ -13,11 +13,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1672 decisions (census stamp 3c15e7eea472de9e, 2026-11-18) · 1448 bugs (370 open / 1076 closed / 2 held; highest OPEN = BUG-1606) · 122 open tasks (MUST 38 / SHOULD 80 / WORTH 4; OWNER-moved 1, pipeline-moved 121; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1678 decisions (census stamp 3670eef86640a6f8, 2026-11-18) · 1450 bugs (371 open / 1077 closed / 2 held; highest OPEN = BUG-1607) · 121 open tasks (MUST 37 / SHOULD 80 / WORTH 4; OWNER-moved 1, pipeline-moved 120; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1672 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 933 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1672, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1678 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 939 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1678, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 370 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 14 · 🟧 HIGH 101 · 🟨 MED 202 · 🟩 LOW 53 · UNLABELLED 0 (BUG-757) of 370 open.
+> Open BUGS by severity (population = the census's 371 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 14 · 🟧 HIGH 102 · 🟨 MED 202 · 🟩 LOW 53 · UNLABELLED 0 (BUG-757) of 371 open.
 >
 > **OWNER LANE (1) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -25,7 +25,7 @@
 > |---|---|---|---|
 > | T-417 | 🔴 MUST | RUN LANE-A AS DECLARED WAVES - 237 repo-text bugs, 15 at a time, each wave closed only by a rail run the condu | python3 scripts/lane_a_wave_report.py - (1) A wave is 15 rows or fewer |
 >
-> **PIPELINE LANE (121) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
+> **PIPELINE LANE (120) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
 >
 > | id | pri | state | task | evidence |
 > |---|---|---|---|---|
@@ -42,7 +42,7 @@
 > | T-376 | 🔴 MUST | 🔴 open | STOP THE BLEED AT THE WRITER - the write_guard must not copy a pre-state whose bytes git already holds, becaus | MEASURED 2026-11-11, by the rotation's own receipts: `governance/evidence/reclaim_audit_20 |
 > | T-380 | 🔴 MUST | 🔴 open | Run the corpus pass over the works admission has already deposited, under its own run id, after proving the S1 |  |
 >
-> _the face is a VIEW: 12 of 121 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 120 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 >
 > **STANDING RULES — in effect, never close (1):**
 >
@@ -16823,3 +16823,54 @@ Similarity flags and never merges, which is the correction the earlier version o
 The clustering question the task asks — book-scoped or full re-cluster — is answered with the cheaper and now safe option: book scope, because identity no longer depends on a cluster id, and a scope naming a book with no segments refuses rather than clustering nothing.
 
 The columns are deliberately not on the live store. The delta rewrites it at S6 anyway, and paying a migration twice is the future tax this project keeps refusing to pay. The rail prints that absence in every run rather than converting it into a green, so the merge layer is proven today and populated later, and the difference is stated in the artifact instead of being remembered.
+<!-- NARRATIVE FOR D-3581 — appended verbatim to DECISION-LOG.md by the mint's --narrative leg (R-29/D-3321). -->
+
+### D-3581 — the three human gates of the 2026-11-19 handoff are closed by owner word (2026-11-19)
+
+The handoff named three gates. All three now have an answer, and each answer names something a machine can check.
+
+**Gate 1 — BUG-677, "one word".** Confirmed: D-2874/D-2875/D-2876 plus the 2026-10-08 sheet are the authority to
+align to. That one sentence is what BUG-677 had been waiting on since 2026-10-08, and it was the only part of the
+bug that could not be computed. The act it licensed is D-3578, with D-3579 as its own correction.
+
+**Gate 2 — the AGENT_RULES pre-flight.** Authorised, and realised in the file rather than recorded about it: the
+rule "grep `governance/evidence/` for an R5 packet naming the instrument before building one from scratch" is now
+appended to `governance/AGENT_RULES.md` as D-3577. A rule that lives only in a decision record is a rule the next
+session does not read — which is precisely the cost BUG-1476 paid.
+
+**Gate 3 — oMLX, "do NOT update yet".** Confirmed as *no action*. D-3314 already holds the verdict, the trigger and
+the six-step procedure, so approving the recommendation closes the gate without performing anything. The closure is
+recorded rather than acted on, and the receipt is that the host still reads 0.7.3.
+
+What this record buys is the one thing a gate costs when it closes badly: the next session re-reading a handoff,
+re-listing three questions, and spending its first twenty minutes asking about a decision that has been made. A
+stale fact still in force is drift of the expensive kind.
+<!-- NARRATIVE FOR D-3582 — appended verbatim to DECISION-LOG.md by the mint's --narrative leg (R-29/D-3321). -->
+
+### D-3582 — the R5 seat found three real defects, and a smoke test found the one it could not (2026-11-19)
+
+Eleven draws from the deep seat over eight staged files. Eight APPROVEs, three readings that were not approvals, and
+every one of those three was a defect rather than a disagreement.
+
+**The file narrated its write instead of proving it.** `pipeline/migrate_supersede_columns.py` committed, re-read,
+printed the reading — and returned 0 whatever it said. A half-applied migration would have reported `ok`. It now
+exits 3 unless the columns are present and no row is left unstamped, and both directions are controlled.
+
+**The record had no read-back.** The supersede stamp trusted `rowcount`. `rowcount` describes the statement; only a
+read proves the values. Since `prior_stamp` refuses a re-write *because of* that stamp, the stamp is a record by the
+gate's own definition, and records must prove themselves. Both branches now re-read and raise on a mismatch.
+
+**And a swap no reviewer caught.** The first cut of that fix emitted `SET supersede_state = ?, generation = ?` while
+passing `(generation, state)` — a re-commit wrote `state = 1, generation = 'served'`. The seat approved the shape;
+the smoke test saw the values. The SET list and its parameters now come from one tuple.
+
+That split is the whole argument for keeping both instruments: the reviewer reads intent, the control reads effect.
+
+The cap forced a further act. Adding the stamp inline took `stage6_commit.py` to 101,856 bytes, past the deep
+tier's 100,000, and `check_review_class` refused the commit because the module's declared cause of
+over-cap-ness is `draw_measured`, not `cap`. The module already records this exact repair for the type_body pair,
+so the pair moved to `pipeline/stage6_supersede.py` and the orchestrator returned to 99,856 bytes. Amputating
+1,856 bytes of comment would have paid the cap with the WHY, and that is the one currency this repo does not spend.
+
+One number is carried forward deliberately: `stage6_commit.py` is **144 bytes** under its cap. The next change to
+it must be a split, not an addition.

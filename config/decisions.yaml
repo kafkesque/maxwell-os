@@ -43289,3 +43289,90 @@ decisions:
     implied. T-392 gate satisfied: its four clauses hold on fixtures and the clustering choice with its cost is recorded.'
   verification: python3 scripts/check_supersede_merge.py && python3 scripts/check_supersede_merge.py --selftest && python3 pipeline/migrate_supersede_columns.py --check (rc 2 = the declared owed reading,
     not a fault)
+- id: D-3581
+  state: ACTIVE
+  date: '2026-11-19'
+  by: 'assistant (owner word 2026-11-19: "I confirm D-2874/75/76 + the 2026-10-08 sheet is the authority to align to ... there are 2 more human gate related manual things ... and I approve")'
+  category: GOVERNANCE / HUMAN GATES (D-3034, D-3577, D-3578, D-3314)
+  title: THE THREE HUMAN GATES OF THE 2026-11-19 HANDOFF ARE CLOSED BY OWNER WORD - one confirmed, one authorised and realised, one confirmed as "no action", and each closure names the artifact that makes
+    it checkable
+  bugs:
+  - BUG-677
+  does_not_supersede:
+  - D-2877
+  - D-3578
+  - D-3579
+  files:
+  - governance/AGENT_RULES.md
+  - config/decisions.yaml
+  - governance/ANCHOR2_BLIND_SHEET_V8_AUTHORITY_20261119.csv
+  - config/anchor2_authority.yaml
+  decision: 'The 2026-11-19 handoff named exactly three human gates (governance/HANDOFF_20261119_T396_STAMP_AND_BUG_CENSUS.md section 7). The owner has now given the word on all three, so none of them may
+    remain "awaiting owner" in any register - an open gate that is in fact closed is the same defect as a closed bug left OPEN (D-3034: a declaration must resolve).
+
+    GATE 1, BUG-677 "one word": CONFIRMED. D-2874/D-2875/D-2876 plus the 2026-10-08 sheet ARE the authority to align to. The act it licensed is D-3578 (a DERIVED referee beside the immutable original, zero
+    undeclared absences) with D-3579 as its correction. The gate was the DECISION; the remainder is a script, and the script is written.
+
+    GATE 2, AGENT_RULES pre-flight "authorise the grep rule": AUTHORISED AND REALISED. The rule is D-3577 and it is now a working rule in the protected file itself (governance/AGENT_RULES.md, appended 2026-11-19),
+    not merely a record ABOUT the rule - because a rule that lives only in a decision is a rule the next session does not read.
+
+    GATE 3, oMLX "do NOT update yet": CONFIRMED AS NO ACTION. The standing verdict is D-3314 (oMLX 0.7.4.dev1 EXAMINED AND DEFERRED, with its trigger and six-step procedure recorded there) and the bracketing
+    rule is D-3455. Nothing is installed, nothing is prepared, and no work is owed: the owner approving this recommendation closes the gate WITHOUT an act, which is why it is written down rather than performed.
+
+    WHAT MAKES THESE CLOSURES CHECKABLE RATHER THAN ASSERTED. Each names an artifact that exists at this commit: the authority sheet and its config contract for gate 1, the appended rule text at governance/AGENT_RULES.md
+    for gate 2, and the still-ACTIVE D-3314 for gate 3. A closure that named no artifact would be an assertion, and this register accepts no other kind of claim (BUG-1193).'
+  measured: '2026-11-19, $0 marginal cost, no model call for the closure itself. Gate 1: `python3 scripts/derive_anchor2_authority_sheet.py --check` re-derives in memory and compares byte-identically to
+    governance/ANCHOR2_AUTHORITY_ALIGNMENT_20261119.json (60 rows, basis counts ruler 51 / ruler_abstention 3 / noise_drop 4 / ruler_folded 2, undeclared_absence 0 of ceiling 0). Gate 2: the rule text is
+    present in governance/AGENT_RULES.md (grep -n "D-3577" returns the appended block). Gate 3: `defaults read /Applications/oMLX.app/Contents/Info.plist CFBundleShortVersionString` still reads 0.7.3, i.e.
+    the gate closed with the host unchanged - which is the whole content of the closure.'
+  verification: 'Re-runnable without a model: the three artifacts above, plus config/decisions.yaml itself. The one thing a reader may NOT conclude from this record is that BUG-677 is closed: its fourth
+    limb (the referee re-derivation against the LIVE menu, scripts/rederive_anchor_axes_v6.py, ending in --finalize) is a separate human gate and remains open (D-3578, governance/buglog.md).'
+  rationale: 'A gate is a queue item in a human''s attention, and the failure mode is not the human forgetting to decide - it is the DECISION landing in a conversation while every register still says "awaiting".
+    Three gates were closed in one sentence of owner word; without this record the next session would re-read the handoff, re-list three gates, and spend its first twenty minutes asking a question that
+    has been answered. That is the expensive kind of drift: not a wrong fact, but a stale one still in force (D-3273).'
+- id: D-3582
+  state: ACTIVE
+  date: '2026-11-19'
+  by: assistant (R5 seat gpt-oss-20b-MXFP4-Q8, 11 draws over 8 staged deep-tier files, 0 abstentions)
+  category: CODE REVIEW / FALSIFIER (R5, D-3352, D-3036, C16, D-3273)
+  title: THE R5 SEAT FOUND THREE REAL DEFECTS IN THE SUPERSEDE LAYER AND EACH IS FIXED WITH A CONTROL - and one found by a smoke test that no reviewer would have caught, which is why both instruments ran
+  bugs:
+  - BUG-1608
+  files:
+  - pipeline/stage6_supersede.py
+  - pipeline/stage6_commit.py
+  - pipeline/migrate_supersede_columns.py
+  - scripts/anchor2_kappa.py
+  - config/supersede_merge.yaml
+  decision: 'Three findings from the deep reviewer were DEFECTS, not disagreements (all three are BUG-1608), and each was fixed by making the file prove what it previously narrated. They are recorded because
+    the fix shape is reusable and the defects are one class.
+
+    (1) NARRATION INSTEAD OF PROOF. pipeline/migrate_supersede_columns.py committed its backfill, RE-READ the store, printed the reading - and returned 0 whatever it said. A half-applied migration therefore
+    reported `ok`, which is the exact silent failure C16 forbids and the one this instrument exists to make impossible. It now exits 3 unless every declared column is present and no row is left with a NULL
+    state or anchor. Both directions are controlled: a real synthetic store proves the green path, a stubbed state proves the refusal.
+
+    (2) A RECORD WITH NO READ-BACK. pipeline/stage6_supersede.py (the pair moved out of stage6_commit, see below) wrote the supersede stamp and trusted `rowcount`. `rowcount` is a claim about the STATEMENT;
+    only a read proves which VALUES the row now holds - and the stamp is read LATER (`prior_stamp` refuses a re-write because of it), which makes it a record by the gate''s own definition. Both write branches
+    now re-read the row and raise unless it carries exactly what was written. The except clause behind it was also narrowed to `sqlite3.OperationalError`, i.e. one member of the family; it is now `sqlite3.Error`.
+
+    (3) A SWAP THAT NO REVIEWER CAUGHT. The first refactor of (2) emitted `SET supersede_state = ?, generation = ?` while passing `(generation, state)`, so a re-commit wrote `state = 1, generation = ''served''`.
+    The R5 seat read the file and approved the SHAPE; only a smoke test on a real store saw the values. Fixed by deriving the SET list and the parameters from ONE order (STAMP_COLUMNS) instead of two. This
+    is why R5 and the falsifier are not substitutes: a reviewer reads intent, a control reads effect.
+
+    THE CAP FORCED A SPLIT, AND THE FILE''S OWN RECORDED METHOD WAS THE ANSWER. Adding the stamp inline took pipeline/stage6_commit.py from 97,571 to 101,856 bytes, past the deep tier''s 100,000 cap, and
+    scripts/check_review_class.py refused the commit: a module over the cap must be DECLARED whole_file_infeasible with a cause that is TRUE, and that module''s declared cause is `draw_measured`, not `cap`.
+    The module already records this repair for the type_body pair ("moved to its own module so THIS file could return under the 100,000-byte R5 cap (BUG-1492)"), so the same method applied: the pair moved
+    to pipeline/stage6_supersede.py and the orchestrator is back to 99,856 bytes. The alternative - amputating 1,856 bytes of explanatory comment - would have paid a cap with the WHY, which is the one currency
+    this repo does not spend.
+
+    ONE STANDING CONSTRAINT IS CARRIED FORWARD AS A MEASURED FACT, not as advice: pipeline/stage6_commit.py now sits 144 bytes under its cap, so the NEXT change to it must be a split (T-221), not an addition.
+    A reader who does not find that number here will find it out at the commit boundary instead.'
+  measured: 'MEASURED 2026-11-19, gpt-oss-20b-MXFP4-Q8, temperature 0.0, 11 draws: 8 whole-file/diff APPROVEs across the 8 staged deep-tier files, 0 abstentions, and 3 REJECT/INSUFFICIENT readings that
+    produced the three fixes above (the migrate defect drew INSUFFICIENT, stage6_supersede drew REJECT twice - first for the missing read-back, then again after the fix named a second real gap, and APPROVED
+    on the third). Deterministic layers on all 8: ruff select=F clean, lint_gate 60 <= ceiling 62, C11/C12 contract green over 148 modules. Falsifier: 4/4 controls fire, 5 clauses hold. Smoke test: 6/6,
+    of which control 3 (carry a DISTINCT generation forward) is the one the swap bug failed. check_review_class green: 1 of 862 deep-tier files over cap, and every one declared.'
+  verification: python3 scripts/check_r5_verdicts.py --staged (8 APPROVEs, 0 abstentions) then python3 scripts/preflight_commit.py (10/10 commit-boundary rails green). The smoke controls and the migrate
+    controls are reproducible from the fixtures in this session's commits; neither needs the engine (they build their own store in a temp dir).
+  rationale: 'Two instruments, two different questions, and the defects split cleanly between them: the reviewer found the two cases where a file claims more than it does (narration, and trust in rowcount),
+    and the control found the case where the file does something other than what it says. A session that ran only the reviewer would have shipped the swap; a session that ran only the control would have
+    shipped the silent `ok`. That is the argument for keeping both, stated with the receipts rather than as a preference.'

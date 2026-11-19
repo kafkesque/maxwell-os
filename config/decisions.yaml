@@ -45347,3 +45347,129 @@ decisions:
     layer (an owner or reviewer reading the command) remains human, and is named.
 
     '
+- id: D-3601
+  state: ACTIVE
+  date: 2026-11-19
+  by: owner word ("I approve your domain check recommendation but monitor it and consolidate when I verified to be correct")
+  category: ISOR ONTOLOGY / DOMAIN LIMB (BUG-1619, BUG-1616 residue, D-3435, D-3436, D-3600)
+  title: DOMAIN DIVERSITY IS UNDEFINED BELOW TWO WORKS - A CLAIM THAT NAMES THREE TOPICS IS NO LONGER SCORED AS IF IT RESTS ON THREE TRADITIONS, AND THE ACT IS HELD PROVISIONAL UNTIL THE OWNER VERIFIES
+    IT
+  bugs:
+  - BUG-1619
+  does_not_supersede:
+  - D-3600
+  files:
+  - pipeline/schema_accessor.py
+  - governance/buglog.md
+  decision: 'THE RULING APPLIED IS OPTION (a) OF BUG-1619, AND ONLY OPTION (a). `pipeline/schema_accessor.isor_score` now derives
+
+    `domain_score = 0.0` when `n_sources < 2`, and `min(n_domains / 3, 1)` at two works or more.
+
+
+    WHY (a). `domains` is assigned by the stage-4 classifier as a property of the CLAIM - measured across 632 FB pairs
+
+    sharing at least half their canonical source ids, only 9.3% carry identical domain sets and 27.2% share NO domain,
+
+    which is correct for a per-claim label - while the limb consumes it as a property of the EVIDENCE ("distinct domains
+
+    across sources, proxy for evidence tradition"). One work cannot carry two traditions, so below two works the
+
+    quantity is UNDEFINED rather than "however many topics the claim mentions". (a) is also the only option that cannot
+
+    mint a stronger claim: every affected composite moves DOWN (D-3435 clause 2), and it requires no new classification.
+
+
+    WHY NOT (b). Dropping `n_domains >= 2` from the `strong` tier - the other way to stop the tier resting on topic
+
+    breadth - can RAISE ratings, which is the forbidden direction. It stays unruled and unapplied.
+
+    WHY NOT (c) YET. Source-level domains are the honest version of the original intent, but the store carries no
+
+    source-level domain truth (measured: `fbs` is the only content table), so it needs a classification of 1,591 works
+
+    before it can be computed at all. (c) remains the DECLARED DESTINATION, not the act.
+
+
+    WHAT (a) DOES NOT FIX, STATED SO IT CANNOT BE MISTAKEN FOR FIXED: at two works or more the limb still reads a
+
+    claim-level label. This is the monotone first step, and the record says so rather than implying the axis is now
+
+    correct.
+
+
+    PROVISIONAL BY OWNER WORD. The owner approved the recommendation and asked that it be MONITORED and CONSOLIDATED
+
+    only once verified. So: BUG-1619 stays OPEN, the decision states the act rather than a closure, and the re-take
+
+    command in the bug entry is the instrument that decides when it consolidates.
+
+
+    AND IT DOES NOT DISTURB BUG-1616''S RESIDUE. The three held rows (78f2b11049bc, ab0be39eb8c1, a8d1c57c6519) are
+
+    refused by the SAME `guard/strengthen-label` before and after this act, for exactly the same reason, so the rating
+
+    ceiling stays at 3. The act changes composites, not claims.
+
+    '
+  measured: 'MEASURED 2026-11-19, $0 marginal, local only. The prediction was made when BUG-1619 was FILED, before any ruling;
+
+    the act is reported against it rather than after it.
+
+
+    PREDICTED (BUG-1619, filed hours earlier): 5,698 rows lower their composite, 3,925 of them SERVED, ZERO rating
+
+    transitions, all movement downward.
+
+    PLANNED (producer, `--plan`): 5,698 to rewrite (3,925 served), 0 label moves, 0 served label moves, 1,049 absent,
+
+    3 refused `strengthen-label` - the same three held rows.
+
+    CHAIN SIMULATED BEFORE ANY WRITE (D-3436), using the PRODUCER''S OWN plan so the simulation cannot disagree with the
+
+    act (D-3036): consumer 3,925 writes, **all 3,925 LOWERED, 0 raised, 0 review moves, 0 review cleared**, 1,049
+
+    refused `no-record`.
+
+    MATCH: every number agrees with the prediction to the row.
+
+
+    WHAT THE 3 REFUSED ROWS TEACH: a naive simulation that re-derives EVERY row showed 3 confidences RISING
+
+    (0.9284 -> 0.9668, 0.9048 -> 0.9668, 0.926 -> 0.9924) - the held rows, whose correct-but-refused rating would raise
+
+    them. Simulating with the producer''s actual write set removes them, which is why the chain is simulated from the
+
+    plan and never from the derivation.
+
+    '
+  verification: "Re-runnable, deterministic, $0:\n  python3 scripts/check_serving_gate.py            # isor SCORE limb must read 0 mismatch (ceiling 0)\n  python3 scripts/check_s5_score_axis.py        \
+    \   # the ONE score-axis home must reproduce the stored corpus\n  python3 -c \"import sqlite3;c=sqlite3.connect('knowledge pipeline/maxwell.db');print(c.execute('SELECT count(*) FROM fbs WHERE json_array_length(domains)>=2\
+    \ AND json_array_length(source_ids)<=2').fetchone()[0])\"\n    # BUG-1619's re-take: 4,184 rows claimed >= 2 domains on <= 2 works BEFORE this act. The act does not change the\n    # LABEL, it stops\
+    \ the composite CONSUMING it below two works - so this number stays and the composite moves. A\n    # reader who wants the act's own number must read the score limb of the rail, not this count.\nThe\
+    \ producer and the consumer are separate writers on separate limbs (D-3436), each printing its plan before it\nwrites, each taking a C13 backup, and each emitting a receipt naming the decision that\
+    \ licensed it.\n"
+  rationale: 'WHY THE SMALLEST OF THREE ONTOLOGIES WAS THE RIGHT ONE TODAY. (b) and (c) are both better in some respect - (b) stops
+
+    the strongest tier resting on topic breadth, (c) measures the right thing - and both are unusable now: (b) can raise
+
+    a claim, (c) needs a classification that does not exist. (a) is the only option that is monotone, needs no new data,
+
+    and removes the largest false signal (86% of the corpus resting on a single work while claiming breadth).
+
+
+    WHY IT IS PROVISIONAL. A repair that lowers 3,925 served numbers is exactly the kind the owner should see before it
+
+    is consolidated as fact. The register now carries it as an ACT with an open bug behind it, so "provisional" is a
+
+    state a reader can check rather than a word in someone''s memory.
+
+
+    THE OBSERVATION THIS ACT LEAVES ON THE TABLE, MEASURED AND NOT FIXED (BUG-1621): `author_score = min(n_authors /
+
+    n_sources, 1)` is 1.0 on a single-work row, so a one-source claim still collects 0.50 of its composite from a ratio
+
+    that is vacuous rather than independent - the same defect class as the domain limb, on a DOUBLE weight. It is filed,
+
+    measured and NOT bundled: bundling two ontology rulings into one act is how a repair becomes unauditable.
+
+    '

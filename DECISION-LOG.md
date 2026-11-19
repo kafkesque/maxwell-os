@@ -13,11 +13,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1696 decisions (census stamp 91d5bb23597b679a, 2026-11-19) · 1462 bugs (365 open / 1095 closed / 2 held; highest OPEN = BUG-1619) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1697 decisions (census stamp fa4a97d502874196, 2026-11-19) · 1463 bugs (366 open / 1095 closed / 2 held; highest OPEN = BUG-1621) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1696 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 957 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1696, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1697 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 958 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1697, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 365 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 13 · 🟧 HIGH 105 · 🟨 MED 196 · 🟩 LOW 51 · UNLABELLED 0 (BUG-757) of 365 open.
+> Open BUGS by severity (population = the census's 366 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 13 · 🟧 HIGH 106 · 🟨 MED 196 · 🟩 LOW 51 · UNLABELLED 0 (BUG-757) of 366 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -70,7 +70,7 @@
 >
 > **Open bugs, most severe first:** 🟥 BUG-264 · 🟥 BUG-464 · 🟥 BUG-465 · 🟥 BUG-468 · 🟥 BUG-475 · 🟥 BUG-484 · 🟥 BUG-524 · 🟥 BUG-559 · 🟥 BUG-638 · 🟥 BUG-642 · 🟥 BUG-650 · 🟥 BUG-651.
 >
-> _the face is a VIEW: 12 of 365 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 366 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 <!-- GOV-INDEX:END -->
 
 <!-- GOV-HISTORY:START (D-2981/D-2986) - below this line a face makes NO LIVE CLAIM: the INDEX sections are declared HAND INDEXES (row-joined on every run of the rail, never the authority) and the rest is DATED HISTORY (append-only). The DERIVED block above is the ONE authority for the current state. -->
@@ -17562,3 +17562,62 @@ headings.
 
 This is precisely why the gate reads **per-bug** evidence and not the whole file: a file-level count would have read
 green while three bugs shared one command.
+# D-3601 — domain diversity is undefined below two works
+
+## The ruling
+
+`isor_score`'s domain limb is now:
+
+```python
+domain_score = 0.0 if n_sources < 2 else min(n_domains / 3.0, 1.0)
+```
+
+The limb's docstring says it measures *distinct domains across sources — a proxy for evidence tradition*. The store's
+`domains` column is a stage-4 label about **what the claim is about**. Measured across 632 FB pairs sharing at least
+half their canonical source ids: only **9.3%** carry identical domain sets, **27.2% share no domain** — correct for a
+per-claim label, and exactly the point. **One work cannot carry two traditions.**
+
+## Why this option and not the other two
+
+| option | verdict | reason |
+|---|---|---|
+| **(a)** undefined below two works | **applied** | monotone downward; needs no new data; removes the largest false signal |
+| (b) drop `n_domains ≥ 2` from `strong` | **rejected** | can **raise** ratings — the forbidden direction (D-3435/2) |
+| (c) read source-level domains | **declared destination** | honest, but needs a classification of 1,591 works first |
+
+## Measured — prediction first, act second
+
+Predicted when BUG-1619 was filed, hours before the ruling:
+
+| reading | predicted | produced |
+|---|---|---|
+| isor rows to rewrite | 5,698 | **5,698** |
+| of those, served | 3,925 | **3,925** |
+| rating transitions | 0 | **0** |
+| label moves | 0 | **0** |
+| consumer confidences changed | 3,925 | **3,925** |
+| consumer confidences **raised** | 0 | **0** |
+| review flips | 0 | **0** |
+| refused (BUG-1616 residue) | 3 | **3**, same rows, same guard |
+
+The simulation that would have been wrong: re-deriving *every* row showed three confidences **rising** (0.9284→0.9668
+and two like it). Those were the three held rows, whose correct-but-refused rating would have lifted them. Simulating
+from the **producer's actual write set** — not from the derivation — removes them. That is why the chain is simulated
+from the plan (D-3436/D-3036), never from the ideal.
+
+## Provisional
+
+You asked for monitoring before consolidation. So: **BUG-1619 stays OPEN**, this decision records the act rather than a
+closure, and the bug's re-take command is what decides when it consolidates.
+
+## What this does *not* fix
+
+At two works or more, the limb still reads a claim-level label. This is the monotone first step, and the record says so
+rather than implying the axis is now correct.
+
+## The observation it leaves behind (filed as BUG-1621, measured, **not** bundled)
+
+`author_score = min(n_authors / n_sources, 1)` is **1.0 on a single-work row** — so a one-source claim still collects
+**0.50** of its composite from a ratio that is *vacuous* rather than independent. Same defect class as the domain limb,
+on **double** the weight. Bundling two ontology rulings into one act is how a repair becomes unauditable, so it is
+filed, measured and left for its own ruling.

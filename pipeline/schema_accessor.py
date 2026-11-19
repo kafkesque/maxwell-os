@@ -441,7 +441,7 @@ def isor_score(fb: dict[str, Any]) -> dict[str, Any]:
 
     Beyond simple BORP≥2 count. Evaluates three dimensions:
       1. Author independence: distinct authors / total sources
-      2. Domain diversity: distinct domains across sources (proxy for evidence tradition)
+      2. Domain diversity: distinct domains, DEFINED ONLY FROM TWO WORKS UPWARDS (BUG-1619 / D-3601)
       3. Source count: raw distinct source book count
 
     Returns dict with scores and a composite independence rating.
@@ -477,12 +477,23 @@ def isor_score(fb: dict[str, Any]) -> dict[str, Any]:
     n_authors = len(authors)
     author_score = min(n_authors / max(n_sources, 1), 1.0)
 
-    # 2. Domain diversity (from FB domains field)
+    # 2. Domain diversity (from FB domains field) — BUG-1619 (D-3601): UNDEFINED BELOW TWO WORKS.
+    #    WHAT WAS WRONG, MEASURED 2026-11-19. `domains` is assigned by the stage-4 classifier as a property of the
+    #    CLAIM (measured: across 632 FB pairs sharing at least half their canonical source ids, only 9.3% carry
+    #    identical domain sets and 27.2% share NO domain - correct for a per-claim label), while this limb consumes it
+    #    as a property of the EVIDENCE ("distinct domains across sources, proxy for evidence tradition"). The two are
+    #    not the same quantity, and one work cannot carry two traditions: 5,704 of 7,649 rows (86%) rest on a SINGLE
+    #    work, and 4,184 rows claimed >= 2 domains on <= 2 works, so a single-source row could score 0.833 on
+    #    corroboration breadth it does not have - and `derive_conf_and_review` consumes that composite at a 0.4 weight.
+    #    THE RULE: below two works the quantity is UNDEFINED, not "however many topics the claim mentions". At two or
+    #    more works the limb is still claim-level and its DESTINATION is source-level domains (option (c): the honest
+    #    version, which needs a classification of 1,591 works) - so this is the monotone first step, not the final
+    #    ontology. It moves every affected composite DOWN and can raise none (D-3435 clause 2).
     domains = fb.get("domains", [])
     if not isinstance(domains, list):
         domains = [domains] if domains else []
     n_domains = len(set(domains))
-    domain_score = min(n_domains / 3.0, 1.0)  # 3+ domains = full score
+    domain_score = 0.0 if n_sources < 2 else min(n_domains / 3.0, 1.0)  # 3+ domains = full score, 2+ works
 
     # 3. Raw source count score (canonical works)
     count_score = min(n_sources / 3.0, 1.0)  # 3+ works = full score

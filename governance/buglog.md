@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1696 decisions (census stamp 91d5bb23597b679a, 2026-11-19) · 1462 bugs (365 open / 1095 closed / 2 held; highest OPEN = BUG-1619) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1697 decisions (census stamp fa4a97d502874196, 2026-11-19) · 1463 bugs (366 open / 1095 closed / 2 held; highest OPEN = BUG-1621) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1696 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 957 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1696, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1697 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 958 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1697, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 365 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 13 · 🟧 HIGH 105 · 🟨 MED 196 · 🟩 LOW 51 · UNLABELLED 0 (BUG-757) of 365 open.
+> Open BUGS by severity (population = the census's 366 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 13 · 🟧 HIGH 106 · 🟨 MED 196 · 🟩 LOW 51 · UNLABELLED 0 (BUG-757) of 366 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -65,7 +65,7 @@
 >
 > **Open bugs, most severe first:** 🟥 BUG-264 · 🟥 BUG-464 · 🟥 BUG-465 · 🟥 BUG-468 · 🟥 BUG-475 · 🟥 BUG-484 · 🟥 BUG-524 · 🟥 BUG-559 · 🟥 BUG-638 · 🟥 BUG-642 · 🟥 BUG-650 · 🟥 BUG-651.
 >
-> _the face is a VIEW: 12 of 365 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 366 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 <!-- GOV-INDEX:END -->
 
 <!-- GOV-HISTORY:START (D-2981/D-2986) - below this line a face makes NO LIVE CLAIM: the INDEX sections are declared HAND INDEXES (row-joined on every run of the rail, never the authority) and the rest is DATED HISTORY (append-only). The DERIVED block above is the ONE authority for the current state. -->
@@ -53136,6 +53136,33 @@ RE-TAKE (the defect is a COUNT, so the count is the instrument):
   Today: 4,184 rows claim >= 2 domains on <= 2 works. Whichever ontology the ruling picks, it must move this number or
   name why it does not - a ruling that leaves it unchanged has not been applied.
 
+### BUG-1619 — D-3601 APPLIED 2026-11-19, HELD OPEN BY OWNER WORD ("monitor it and consolidate when I verified to be correct")
+
+WHAT LANDED: option (a) only. `pipeline/schema_accessor.isor_score` derives `domain_score = 0.0` when `n_sources < 2`.
+MEASURED, independently re-read against `knowledge pipeline/maxwell.db.bak-20261119T174836`: exactly TWO columns moved and
+no others — `isor` 5,698 rows and `confidence_score` 3,925 rows; `status`, `epistemic_status`, `needs_human_review`,
+`verification_results`, `source_ids`, `source_books` and `domains` changed on ZERO rows each. Rail: isor score limb 0
+mismatch (ceiling 0), rating limb 3 (ceiling 3 — the same three held rows, refused by the same guard, before and after),
+reads 7,649 of 7,649 opt-in. `check_s5_score_axis` rc=0. Chains simulated from the PRODUCER'S PLAN before any write, and
+the act matched the plan to the row.
+
+MONITORING — the three readings that decide whether this consolidates. Paste and compare against the declared bands:
+
+    python3 -c "import sqlite3,json;c=sqlite3.connect('knowledge pipeline/maxwell.db');r=[json.loads(x[0]) for x in c.execute('SELECT isor FROM fbs WHERE isor IS NOT NULL')];s=[d for d in r if d.get('n_sources')==1];print('single-work rows',len(s));print('  domain_score>0 :',sum(1 for d in s if float(d.get('domain_score') or 0)>0),'(MUST be 0)');print('  composite>0.583:',sum(1 for d in s if float(d.get('score') or 0)>0.583+1e-9),'(MUST be 0)');print('  mean composite :',round(sum(float(d.get('score') or 0) for d in s)/len(s),4))"
+
+  (1) `domain_score > 0` on a single-work row MUST be 0 — that is the rule itself.
+  (2) `composite > 0.583` on a single-work row MUST be 0 — 0.583 is the arithmetic ceiling under the new rule
+      (0.50 author + 0.083 count), so anything above it came from somewhere the rule does not reach.
+  (3) the mean composite of the single-work population: 0.7358 before, ~0.583 after. If it is not ~0.583, the act is
+      being undone by something and this record should not be consolidated.
+
+  AND THE HONEST CAVEAT, MEASURED AND FILED AS BUG-1621: that ~0.583 is STILL 0.50 of VACUOUS author ratio plus 0.083
+  count. Consolidating this record certifies the DOMAIN limb only — it must not be read as 'a single-work claim now
+  scores low', because it does not.
+
+---
+
+
 
 ## BUG-1620 (HIGH, CLOSED 2026-11-19) — THE QUARANTINE OPT-IN CANNOT REACH A SINGLE QUARANTINED ROW: A 2026-10-14 REPAIR TURNED A HARMLESS CLASSIFICATION FILTER INTO A MIRROR OF THE SERVING GATE, AND THE CONTRACT TEST THAT WOULD HAVE CAUGHT IT HAS BEEN DEAD ON A MISSING COLUMN
 
@@ -53259,4 +53286,42 @@ RE-TAKE (the defect is a COUNT, so the count is the instrument):
     python3 -c "import sqlite3;c=sqlite3.connect('knowledge pipeline/maxwell.db');print(c.execute('SELECT count(*) FROM fbs WHERE json_array_length(domains)>=2 AND json_array_length(source_ids)<=2').fetchone()[0])"
   Today: 4,184 rows claim >= 2 domains on <= 2 works. The ruling, whichever of the three ontologies it picks, must move
   this number or name why it does not - a ruling that leaves it unchanged has not been applied.
+---
+
+## BUG-1621 (HIGH, OPEN 2026-11-19) — THE AUTHOR LIMB SCORES A SINGLE WORK AS MAXIMUM AUTHOR INDEPENDENCE: `n_authors / n_sources` IS 1.0 WHEN THERE IS ONE OF EACH, SO 5,703 ROWS COLLECT 0.50 OF THEIR COMPOSITE FROM A RATIO THAT IS VACUOUS RATHER THAN INDEPENDENT
+
+FOUND while applying D-3601, and DELIBERATELY NOT BUNDLED WITH IT. D-3601 removed the domain limb's false breadth below
+two works; this is the same defect class on DOUBLE the weight, and bundling two ontology rulings into one act is how a
+repair becomes unauditable.
+
+THE MECHANISM. `author_score = min(n_authors / n_sources, 1.0)`. The quantity is meant to answer 'are the sources
+written by different people?'. With ONE source and ONE author it returns 1/1 = 1.0 - the maximum - which is a VACUOUS
+truth, not evidence of independence. Measured over the 6,600 rows carrying an isor object: **5,704 rows (86.4%) rest on a
+single work**, **5,703 of them carry author_score = 1.0**, and each collects **0.50 of the composite** from it (the
+weight is half the total; the domain limb D-3601 just corrected carries a quarter).
+
+WHY IT SURVIVED THE LAST REPAIR. D-3601 lowered the single-work composite by removing the domain term, so those rows now
+read ~0.583 - and that residue is ALMOST ENTIRELY the vacuous author term (0.50 of 0.583). A reader who saw 'the domain
+limb is fixed' could reasonably assume a single-work claim now scores low. It does not: it scores 0.583, and 0.50 of that
+is the same defect wearing a different name.
+
+THE THREE ONTOLOGIES OWED (mirroring BUG-1619's, because the alternatives are genuinely different):
+  (a) author independence is UNDEFINED below two works, exactly as D-3601 ruled for domains: author_score = 0 when
+      n_sources < 2. Monotone downward, no new data: 5,703 rows lower by 0.50, another ~0.25 if the domain term is
+      already gone, ZERO rating transitions (the `strong` tier reads n_authors >= 2, not author_score).
+  (b) keep the ratio but renormalise the composite over the limbs that are DEFINED for the row (author dropped, weights
+      renormalised to 1/3 and 2/3) - defensible, but it makes the composite a moving scale across rows, which is worse
+      for a served ordering that compares composites to each other.
+  (c) define the quantity as 'distinct authors across the WHOLE store's evidence for this claim', which needs an
+      author-level join that does not exist on a single-work row either - i.e. the same shape as BUG-1619 (c).
+
+RECOMMENDATION: (a), for the same three reasons D-3601 chose it - monotone, needs no new classification, and removes the
+largest remaining false signal. NOT APPLIED: it is a second ontology ruling and the owner has asked to verify D-3601
+first, so this one waits for its own word.
+
+RE-TAKE (the defect is a count and a weight, so both are the instrument):
+    python3 -c "import sqlite3,json;c=sqlite3.connect('knowledge pipeline/maxwell.db');r=[json.loads(x[0]) for x in c.execute('SELECT isor FROM fbs WHERE isor IS NOT NULL')];s=[d for d in r if d.get('n_sources')==1];print(len(s),'single-work rows;',sum(1 for d in s if d.get('author_score')==1.0),'with author_score==1.0; mean composite',round(sum(float(d.get('score') or 0) for d in s)/len(s),4))"
+  Today: 5,704 single-work rows; 5,703 with author_score == 1.0; mean composite 0.7358 (pre-D-3601). After D-3601 the
+  mean reads ~0.583, and 0.50 of that is still this term.
+
 ---

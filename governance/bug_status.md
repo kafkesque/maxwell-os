@@ -2,7 +2,7 @@
 
 Re-derive with `python3 scripts/bug_status.py` (source: `governance/buglog.md`).
 
-**365 open** / 1092 closed / 2 held of 1459 ids.
+**364 open** / 1093 closed / 2 held of 1459 ids.
 C15 append-to-handoffs required: **True** (threshold 5).
 
 **DIVERGENT 0** open id(s) whose OWN last paragraph claims a
@@ -374,7 +374,6 @@ closure that no header event records (BUG-481). They stay counted OPEN - the hea
 | BUG-1613 | (HIGH, OPEN 2026-11-19) — THE RESUME MANIFEST IS WRITTEN ONLY ON EXIT 0, WHILE S4'S DESIGNED CONDITIONAL-SUCCESS EXIT IS 2, SO A RUN THAT | 1 |
 | BUG-1614 | (MED, OPEN 2026-11-19) — THE S0 STAMP GATE'S POPULATION IS ONE RUN, SO THE 592 LEGACY ROWS LEAVE ITS COUNT THE DAY THE NEXT PASS STARTS, | 1 |
 | BUG-1615 | (HIGH, OPEN 2026-11-19) — THE LOSS-ORIGIN VERDICT IS A 12-PAGE SAMPLE: THE DERIVED FILES CARRY 40,533 U+FFFD, 99.7% OF THEM IN PROSE, AND A | 2 |
-| BUG-1616 | (HIGH, OPEN 2026-11-19) — BOTH ISOR DRIFT LIMBS ARE OVER THEIR SHRINK-ONLY BASELINE, AND THE TWO EXISTING REMEDIES REFUSE THE ROWS THAT | 2 |
 | BUG-1617 | (MED, OPEN 2026-11-19) — 47 STORED `isor` OBJECTS CONTRADICT THE CELLS THEY SUMMARISE, AND BOTH ISOR RAILS ARE GREEN OVER THEM BECAUSE THE | 1 |
 
 **HELD 2** id(s) the owner has DECIDED not to work now. They are

@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1691 decisions (census stamp 45350d8e7f3c2fcc, 2026-11-19) · 1459 bugs (365 open / 1092 closed / 2 held; highest OPEN = BUG-1617) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1692 decisions (census stamp fe5f26a73416c3d1, 2026-11-19) · 1459 bugs (364 open / 1093 closed / 2 held; highest OPEN = BUG-1617) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1691 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 952 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1691, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1692 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 953 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1692, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 365 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 13 · 🟧 HIGH 104 · 🟨 MED 197 · 🟩 LOW 51 · UNLABELLED 0 (BUG-757) of 365 open.
+> Open BUGS by severity (population = the census's 364 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 13 · 🟧 HIGH 103 · 🟨 MED 197 · 🟩 LOW 51 · UNLABELLED 0 (BUG-757) of 364 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -65,7 +65,7 @@
 >
 > **Open bugs, most severe first:** 🟥 BUG-264 · 🟥 BUG-464 · 🟥 BUG-465 · 🟥 BUG-468 · 🟥 BUG-475 · 🟥 BUG-484 · 🟥 BUG-524 · 🟥 BUG-559 · 🟥 BUG-638 · 🟥 BUG-642 · 🟥 BUG-650 · 🟥 BUG-651.
 >
-> _the face is a VIEW: 12 of 365 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 364 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 <!-- GOV-INDEX:END -->
 
 <!-- GOV-HISTORY:START (D-2981/D-2986) - below this line a face makes NO LIVE CLAIM: the INDEX sections are declared HAND INDEXES (row-joined on every run of the rail, never the authority) and the rest is DATED HISTORY (append-only). The DERIVED block above is the ONE authority for the current state. -->
@@ -53007,4 +53007,40 @@ NOT CLAIMED: that the 777 process templates are correctly classified (a calibrat
 precision 0.5 on one class - BUG-1617 class of question, separate); that the 3 PT rows carrying `s5_reason=entail`
 are consistent with the other 774 (they were verified as claims, which is itself an open question); or that any row
 should move status before the owner rules.
+
+
+## BUG-1616 RESIDUE 8 -> 3 AND BUG-1617 FIXED 2026-11-19 (D-3596) — THE WITNESS WAS RIGHT ABOUT THE SNAPSHOT AND THE ACT'S OWN DRY RUN PROVED IT WAS NOT A LICENCE TO PROMOTE A CLAIM
+
+THE RULE WAS VERIFIED BEFORE IT WAS TRUSTED. Three independent cloud model families were given four ABSTRACT decision
+problems (no repo content, no ids, no book text - the material the ladder's sovereignty_rule admits and no more).
+Eleven of twelve answers returned and every question was unanimous: stale-snapshot witness 2/2, third serving status
+3/3, re-take-command lint 3/3, archive-shards-plus-index 3/3. That removes "the assistant's preference" as an
+explanation of the recommendation. It is NOT evidence of correctness - agreement is not a measurement (D-3273).
+
+WHAT THE VOTE DID NOT DO, AND THE DRY RUN DID. The first implementation wrote all 8 residue rows. The plan showed
+**3 of them being promoted from `source-supported` to `corroborated`** - the corpus's strongest epistemic claim - on a
+`domains` cell no instrument has verified. That is precisely the risk BOTH reviewers named when they chose the option
+("count mismatch might not always imply safe raise direction"). The rule was therefore narrowed BEFORE any write:
+**a proven-stale snapshot licenses the CELL to converge on its own definition; it never licenses the CLAIM to
+strengthen** (`guard/strengthen-label`, compared against the strength ladder DECLARED in
+`config/serving_gate.yaml#epistemic_label.vocabulary`, never restated in code).
+
+WHAT WAS WRITTEN: `rederive_isor_store.py --apply --because D-3596` rewrote **44** rows (39 composite/count + 5
+proven-stale), refused **3** with the witness recorded, **0 label moves**; then `rederive_score_axis_store.py`
+rewrote the **5** consumer cells it moved (4 score raised, 1 review raised, 0 lowered). Two backups, two receipts.
+
+THE RAIL AFTER: rc=0 - isor 6,597 MATCH / **3** mismatch, ceiling **LOWERED 8 -> 3** (the only direction a shrink-only
+ceiling may move); isor SCORE 6,597 MATCH / 0; isor COUNTS 6,597 MATCH / **0** on a limb that did not exist before
+this act. Selftest 14 -> **24/24**, with the new limb's controls PAIRED (a disagreeing count fires; the same row with
+derived counts does not; a rating-mismatched row is not double-booked - D-3436). R5: APPROVE on both files
+(`397b9ec2223a788f`, `67432be9c28a89cb`).
+
+BUG-1617 IS FIXED BY THE SAME ACT, and the reason it mattered is the shape it hid: the writer's own equality test
+compared ONE field (`score`), so a stored object could assert 42 sources over 39 ids, or n_domains 1 over 2-3, while
+BOTH rails stayed green. **47** such objects were measured. They are now 0 on a limb that reads the counts.
+
+WHAT REMAINS HELD, 3 ROWS, EACH WITH ITS WITNESS PRINTED: `78f2b11049bc` (n_sources 42!=39, n_domains 1!=2),
+`ab0be39eb8c1` (7!=6, 1!=2), `a8d1c57c6519` (28!=27, 1!=3). All three are SERVED and all three would reach
+`corroborated`. The question for a person is now precise and small: is the `domains` cell right on these three? If it
+is, the write follows; if it is not, the defect is upstream in the domain stamping, not in the isor.
 

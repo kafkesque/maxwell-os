@@ -161,6 +161,62 @@ def _composite_agrees(stored: dict[str, Any], derived: dict[str, Any]) -> bool:
     return abs(float(left) - float(right)) <= ISOR_SCORE_TOLERANCE
 
 
+#: The component counts that are PURE FUNCTIONS of the lists the row stores, with no parser in between:
+#: n_sources == len(set(source_ids)) and n_domains == len(set(domains)). `n_authors` is deliberately EXCLUDED - it
+#: runs through `_author_identity`, so a changed parser would make the witness fire on a row whose inputs never
+#: moved. A witness that cannot tell "the inputs changed" from "the code changed" is not a witness.
+WITNESS_KEYS: tuple[tuple[str, str], ...] = (("n_sources", "source_ids"), ("n_domains", "domains"))
+
+
+def label_rank(label: str, lab_cfg: dict[str, Any]) -> int:
+    """Where a label sits on the DECLARED strength ladder, as an index (0 = strongest).
+
+    The ladder is never restated here: `config/serving_gate.yaml#epistemic_label.vocabulary` declares the values in
+    strength order (corroborated, source-supported, cross-source-unverified, speculative), and an unknown or absent
+    label ranks LAST so that any comparison against it refuses rather than promotes (C16).
+
+    Args:
+        label: the epistemic label.
+        lab_cfg: the declared ontology.
+
+    Returns:
+        The index in the declared vocabulary, or its length when the label is not declared.
+    """
+    vocab = [str(v) for v in (lab_cfg.get("vocabulary") or [])]
+    return vocab.index(label) if label in vocab else len(vocab)
+
+
+def stale_witness(stored: dict[str, Any], row: dict[str, Any]) -> list[str]:
+    """The stored object's OWN component counts that disagree with the lists it claims to summarise (BUG-1616).
+
+    WHAT THIS IS FOR. The shrink-only rating ceiling holds rows whose re-derivation would RAISE the rating, because
+    a repair may not mint a stronger claim (D-3435 clause 2). That refusal is right for a row whose inputs never
+    moved - the write would assert a claim nothing verified. It is the WRONG refusal for a row whose stored object
+    provably PREDATES its inputs, because the object's own arithmetic says so without any external authority.
+
+    WHY A WITNESS AND NOT A LICENCE. It proves the SNAPSHOT is stale; it does not prove the inputs are right. The
+    store carries no source-level domain truth to check them against (measured: `fbs` is the only content table), so
+    the rule stays narrow - it lets a cell converge on its own definition in the direction the definition moved, and
+    nothing more. Absent counts are not a witness: fail-closed (C16).
+
+    Args:
+        stored: the stored `isor` mapping.
+        row: the store row, carrying the raw list columns.
+
+    Returns:
+        One "key stored!=live" string per disagreeing count; empty when every count agrees or is absent.
+    """
+    out: list[str] = []
+    for count_key, list_key in WITNESS_KEYS:
+        have = stored.get(count_key)
+        if isinstance(have, bool) or not isinstance(have, int):
+            continue
+        want = len(set(_list(row.get(list_key))))
+        if have != want:
+            out.append(str(count_key) + " " + str(have) + "!=" + str(want))
+    return out
+
+
 def plan(rows: list[dict[str, Any]], lab_cfg: dict[str, Any]) -> dict[str, Any]:
     """Decide, per row, whether the stored isor cell still re-derives — and what the repair may write.
 
@@ -181,6 +237,7 @@ def plan(rows: list[dict[str, Any]], lab_cfg: dict[str, Any]) -> dict[str, Any]:
     absent = 0
     match = 0
     composite = 0
+    proven_stale = 0
     for row in rows:
         fb_id = str(row.get("fb_id") or "")
         stored = _stored_isor(row.get("isor"))
@@ -198,6 +255,7 @@ def plan(rows: list[dict[str, Any]], lab_cfg: dict[str, Any]) -> dict[str, Any]:
             continue
         derived = isor_score({"source_books": _list(row.get("source_books")), "source_ids": ids,
                               "domains": _list(row.get("domains"))})
+        witness = stale_witness(stored, row)
         if str(stored.get("rating")) == str(derived.get("rating")):
             #: BUG-1394 (the PRODUCER limb, 2026-11-11): a MATCHING RATING is not a matching CELL. `isor.score`
             #: is a weighted sum over cells the row already carries, and `derive_conf_and_review` consumes it with a
@@ -206,7 +264,11 @@ def plan(rows: list[dict[str, Any]], lab_cfg: dict[str, Any]) -> dict[str, Any]:
             #: NO STRENGTHEN GUARD HERE, and the asymmetry is deliberate (D-3437): the guard exists because a
             #: RATING is a claim about the world and arithmetic may not mint a stronger one. A composite asserts
             #: nothing - it must EQUAL its definition, so it is rewritten whichever way it moves.
-            if _composite_agrees(stored, derived):
+            #: BUG-1617 (2026-11-19): "matches" means the WHOLE cell, not just the composite. A stored object whose
+            #: own n_sources/n_domains disagree with the lists it summarises is not a match - it is a record that
+            #: asserts something false about its own evidence, and the two rails were green over 47 of them because
+            #: this test compared one field.
+            if _composite_agrees(stored, derived) and not witness:
                 match += 1
                 continue
             composite += 1
@@ -215,12 +277,38 @@ def plan(rows: list[dict[str, Any]], lab_cfg: dict[str, Any]) -> dict[str, Any]:
             apply_rows.append({"fb_id": fb_id, "from_isor": stored, "to_isor": derived,
                                "from_label": str(row.get("epistemic_status") or ""), "to_label": to_label,
                                "served": str(row.get("status") or "") == "PASS",
-                               "limb": "composite"})
+                               "limb": "composite", "witness": witness})
             continue
         if RANK.get(str(derived.get("rating")), 0) > RANK.get(str(stored.get("rating")), 0):
-            refused.append({"fb_id": fb_id, "guard": "strengthen",
-                            "detail": "re-derivation RAISES the rating " + str(stored.get("rating")) + " -> "
-                                      + str(derived.get("rating")) + "; a repair may not mint a stronger claim"})
+            #: BUG-1616 clause 8(b), owner-approved: the refusal is KEPT for a row whose inputs never moved, and
+            #: LIFTED for a row carrying a stale-snapshot witness. Two different facts, two named guards.
+            if not witness:
+                refused.append({"fb_id": fb_id, "guard": "strengthen",
+                                "detail": "re-derivation RAISES the rating " + str(stored.get("rating")) + " -> "
+                                          + str(derived.get("rating")) + "; a repair may not mint a stronger "
+                                          "claim and the stored snapshot is NOT proven stale"})
+                continue
+            proven_stale += 1
+            passed = bool(factual.get("passed"))
+            to_label = derive_epistemic_status(passed, str(derived.get("rating")), lab_cfg)
+            from_label = str(row.get("epistemic_status") or "")
+            #: THE CLAIM MAY NOT STRENGTHEN EVEN WHEN THE CELL IS PROVEN STALE (2026-11-19, this act's own audit).
+            #: The witness proves the snapshot predates its inputs; it does not prove the inputs are right. So the
+            #: write is held one rung short of what measured rows actually required: 3 of the 8 would have been
+            #: PROMOTED to `corroborated`, the corpus's strongest claim, on a `domains` cell no instrument has
+            #: verified - which is exactly the risk both independent reviewers named when they chose this option.
+            if label_rank(to_label, lab_cfg) < label_rank(from_label, lab_cfg):
+                proven_stale -= 1
+                refused.append({"fb_id": fb_id, "guard": "strengthen-label",
+                                "witness": witness,
+                                "detail": "the cell is proven stale (" + ", ".join(witness) + ") but the write "
+                                          "would PROMOTE the claim " + from_label + " -> " + to_label
+                                          + "; a stale snapshot licenses convergence, never a stronger claim"})
+                continue
+            apply_rows.append({"fb_id": fb_id, "from_isor": stored, "to_isor": derived,
+                               "from_label": str(row.get("epistemic_status") or ""), "to_label": to_label,
+                               "served": str(row.get("status") or "") == "PASS",
+                               "limb": "strengthen-proven-stale", "witness": witness})
             continue
         passed = bool(factual.get("passed"))
         to_label = derive_epistemic_status(passed, str(derived.get("rating")), lab_cfg)
@@ -237,6 +325,7 @@ def plan(rows: list[dict[str, Any]], lab_cfg: dict[str, Any]) -> dict[str, Any]:
         "served_rewrite": sum(1 for r in apply_rows if r["served"]),
         "served_label_moves": sum(1 for r in apply_rows if r["served"] and r["from_label"] != r["to_label"]),
         "composite_rewrite": sum(1 for r in apply_rows if r.get("limb") == "composite"),
+        "strengthen_proven_stale": proven_stale,
     }
     return {"apply": apply_rows, "refused": refused, "counts": counts}
 
@@ -429,10 +518,41 @@ def selftest() -> int:
     check("the write is counted as a SERVED label move", result["counts"]["served_label_moves"] == 1,
           result["counts"])
 
-    under = _row("b", "weak", 1, ["x.md"], ["w1", "w2"], True, "source-supported", domains=["d1", "d2"])
+    under = _row("b", "weak", 2, ["x.md"], ["w1", "w2"], True, "source-supported", domains=["d1", "d2"])
     result = plan([under], lab)
-    check("guard/strengthen REFUSES a re-derivation that would RAISE the rating",
+    check("guard/strengthen REFUSES a re-derivation that would RAISE the rating when the stored counts AGREE "
+          "with the lists they summarise (the row is not stale, so nothing licenses the write)",
           result["counts"]["rewrite"] == 0 and result["refused"][0]["guard"] == "strengthen", result["refused"])
+
+    #: BUG-1616 clause 8(b) / the owner-approved rule: the SAME raising shape, the opposite outcome, because the
+    #: stored object's own n_sources (1) disagrees with the list it summarises (2 ids). Paired with the control
+    #: above so the pair proves the guard is not switched off - it is SPLIT.
+    stale_raise = _row("b2", "weak", 1, ["x.md"], ["w1", "w2"], True, "source-supported", domains=["d1", "d2"])
+    result = plan([stale_raise], lab)
+    check("a RAISE with a stale-snapshot witness IS written, under its own limb",
+          result["counts"]["rewrite"] == 1 and result["counts"]["strengthen_proven_stale"] == 1
+          and result["refused"] == [], result["counts"])
+    check("the write RECORDS the witness, so the act is auditable after the fact",
+          result["apply"][0].get("witness") == ["n_sources 1!=2"], result["apply"][0].get("witness"))
+
+    #: THE CLAIM CEILING THAT SURVIVES THE WITNESS: the same raising shape, a verified stale snapshot, and the
+    #: derived label would PROMOTE source-supported -> corroborated. Refused - a stale snapshot licenses the CELL
+    #: to converge, never the CLAIM to strengthen (the risk both independent reviewers named).
+    # The author identity is resolved from the parenthesised form, so the control names two authors the same
+    # way the store's own filenames do - a control that cannot raise would test nothing.
+    promote = _row("b4", "medium", 1, ["Book A (Alice).md", "Book B (Bob).md"], ["w1", "w2", "w3"], True,
+                   "source-supported", domains=["d1", "d2", "d3"])
+    result = plan([promote], lab)
+    check("guard/strengthen-label REFUSES a proven-stale write that would PROMOTE the claim",
+          result["counts"]["rewrite"] == 0 and result["refused"][0]["guard"] == "strengthen-label",
+          result["refused"])
+
+    #: BUG-1617: a matching rating with a matching composite is still NOT a match when the cell's own counts
+    #: disagree with its inputs. Both rails were green over 47 such rows because this test compared one field.
+    count_only = _row("b3", "weak", 1, ["x.md"], ["w1", "w2"], True, "source-supported")
+    result = plan([count_only], lab)
+    check("a matching rating + matching composite with a DISAGREEING count is rewritten (BUG-1617)",
+          result["counts"]["rewrite"] == 1, result["counts"])
 
     absent = _row("c", "weak", 1, ["x.md"], ["w1"], True, "source-supported")
     absent["isor"] = None

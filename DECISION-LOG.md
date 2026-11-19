@@ -13,11 +13,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1691 decisions (census stamp 45350d8e7f3c2fcc, 2026-11-19) · 1459 bugs (365 open / 1092 closed / 2 held; highest OPEN = BUG-1617) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1692 decisions (census stamp fe5f26a73416c3d1, 2026-11-19) · 1459 bugs (364 open / 1093 closed / 2 held; highest OPEN = BUG-1617) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1691 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 952 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1691, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1692 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 953 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1692, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 365 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 13 · 🟧 HIGH 104 · 🟨 MED 197 · 🟩 LOW 51 · UNLABELLED 0 (BUG-757) of 365 open.
+> Open BUGS by severity (population = the census's 364 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 13 · 🟧 HIGH 103 · 🟨 MED 197 · 🟩 LOW 51 · UNLABELLED 0 (BUG-757) of 364 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -70,7 +70,7 @@
 >
 > **Open bugs, most severe first:** 🟥 BUG-264 · 🟥 BUG-464 · 🟥 BUG-465 · 🟥 BUG-468 · 🟥 BUG-475 · 🟥 BUG-484 · 🟥 BUG-524 · 🟥 BUG-559 · 🟥 BUG-638 · 🟥 BUG-642 · 🟥 BUG-650 · 🟥 BUG-651.
 >
-> _the face is a VIEW: 12 of 365 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 364 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 <!-- GOV-INDEX:END -->
 
 <!-- GOV-HISTORY:START (D-2981/D-2986) - below this line a face makes NO LIVE CLAIM: the INDEX sections are declared HAND INDEXES (row-joined on every run of the rail, never the authority) and the rest is DATED HISTORY (append-only). The DERIVED block above is the ONE authority for the current state. -->
@@ -17349,3 +17349,36 @@ R139) — owner data entry, a finite list — not on an empty population. Correc
 
 **Rule earned: not applicable is not the same as not servable.** A disposition with no value of its own borrows the
 nearest legal value, and every downstream consumer reads the borrow as a denial.
+### D-3596 — A PROVEN-STALE SNAPSHOT LICENSES THE CELL TO CONVERGE, NEVER THE CLAIM TO STRENGTHEN
+
+**Verified, not assumed.** Three independent cloud families (Groq gpt-oss-20b, NVIDIA nemotron-3-ultra-550b, Z.AI
+glm-4.5-flash) were given the same four **abstract** decisions — no repo content, no ids, no book text, which is
+exactly what the ladder's sovereignty rule admits. **11 of 12 answered, and every question was unanimous:**
+
+| question | verdict | my recommendation |
+|---|---|---|
+| raise on a proven-stale snapshot? | **B** (2/2) | B ✓ |
+| third serving status vs widening PASS? | **A** (3/3) | A ✓ |
+| re-take-command lint for new bugs? | **A** (3/3) | A ✓ |
+| archive shards + derived index? | **A** (3/3) | A ✓ |
+
+This removes *"the assistant's preference"* as an explanation. It is **not** correctness — agreement is not a
+measurement (D-3273).
+
+**The vote did not change the design; the dry run did.** The first implementation wrote all 8 stale rows — and the
+plan showed **3 of them being promoted from `source-supported` to `corroborated`** on a `domains` cell nothing has
+verified. That is exactly the risk *both* reviewers named ("count mismatch might not always imply safe raise
+direction"). So the rule was narrowed **before a single row was written**:
+
+- **The witness is two parser-free counts**: `n_sources == len(set(source_ids))`, `n_domains == len(set(domains))`.
+  `n_authors` is excluded — it runs through a parser, so a code change would fire it on inputs that never moved.
+- **`guard/strengthen-label`**: a stale snapshot licenses the **cell** to converge on its definition; it never
+  licenses the **claim** to strengthen. Enforced against the strength ladder *declared in config*, not restated.
+
+**What writes:** 44 rows — 39 by the composite limb (BUG-1617: a cell whose own counts contradict its inputs is not
+a "match"; both rails were green over 47 such rows because the writer compared **one field**), 5 by the new limb.
+**Label moves: zero.** The rating ceiling then falls **8 → 3** — the only direction a shrink-only ceiling may move.
+3 rows stay held, each with its witness printed.
+
+**Rule earned: a proven-stale snapshot licenses the cell to converge, never the claim to strengthen.** A witness and
+the licence it grants are not proportional — re-derivation is licensed, promotion is not.

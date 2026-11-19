@@ -194,7 +194,7 @@ rail:
   # this rail can clear, it is a QUESTION for a person. Each needs a word: is the stored cell stale, or did the
   # re-derivation's inputs change underneath it? The ceiling may only ever FALL; raising it is a declared
   # decision, never an edit.
-  max_isor_mismatch: 8
+  max_isor_mismatch: 3
   #: BUG-1394 (2026-11-11): the PRODUCER limb. `isor.score` is the composite that
   #: `serving_gate.derive_conf_and_review` consumes with a 0.4 weight, and until this line existed NOTHING read it:
   #: the isor limb above compares the stored RATING (a claim about the world) and the score (a weighted sum over
@@ -212,6 +212,17 @@ rail:
   #: has no lawful residue - unlike max_isor_mismatch: 8, which is a question for a person and not debt a rail may
   #: clear. 0 is a real ceiling, not a disabled check: the next stale composite is a DEFECT on the first occurrence.
   max_isor_score_mismatch: 0
+  #: BUG-1617 (2026-11-19): the THIRD limb. A stored `isor` object carries n_sources / n_authors / n_domains, each a
+  #: function of the row's own cells. The rating limb compares the CLAIM and the score limb compares the SUM; the
+  #: COUNTS were compared by nothing, and the writer's own equality test compared one field - so MEASURED 47 stored
+  #: objects asserted an evidence breadth their inputs did not support (42 sources over 39 ids, n_domains 1 over 2-3)
+  #: with every rail green. The two compared counts are PURE FUNCTIONS of the stored lists (len(set(...)) with no
+  #: parser in between); n_authors is excluded on purpose, because it runs through _author_identity and a parser change
+  #: would fire the limb on rows whose inputs never moved.
+  #: SEEDED AT THE MEASURED POST-REPAIR RESIDUE, not at a prediction: after D-3596 the count-only class is 0 (the 3
+  #: rows whose counts still disagree are RATING mismatches and belong to the ceiling above - double-bookkeeping is
+  #: forbidden, D-3436). SHRINK-ONLY: the next stale count is a defect on the first occurrence.
+  max_isor_count_mismatch: 0
   # SHRINK-ONLY tolerances. MEASURED 2026-09-25 (first run of the rail): 7,995 rows, 0 status mismatch,
   # 0 reason mismatch, 0 undecidable, PASS 5,023 all carrying reason 'entail'. Raising either number is a
   # declared decision, not an edit.

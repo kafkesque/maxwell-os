@@ -80,6 +80,10 @@ ISOR_ABSENT, ISOR_UNMEASURED = "ISOR_ABSENT", "ISOR_UNMEASURED_CANONICAL"
 #: rating limb on purpose - they are the same two reasons a row cannot be compared at all, counted in each limb so
 #: a shrinking comparison population stays visible (D-3273).
 ISOR_SCORE_MATCH, ISOR_SCORE_MISMATCH = "ISOR_SCORE_MATCH", "ISOR_SCORE_MISMATCH"
+#: BUG-1617: the third limb. The rating limb compares a CLAIM and the score limb compares a SUM; neither compares
+#: the object's own COMPONENT COUNTS against the lists they summarise, so 47 stored objects could assert 42 sources
+#: over 39 ids while both rails stayed green.
+ISOR_COUNT_MATCH, ISOR_COUNT_MISMATCH = "ISOR_COUNT_MATCH", "ISOR_COUNT_MISMATCH"
 #: The composite's own tolerance, IMPORTED from the derivation that rounds it (C21): two numbers differing by less
 #: than half the last printed digit are the SAME number, and a comparator that used `==` on floats would invent a
 #: defect out of binary representation - the instrument's error, never the store's.
@@ -88,7 +92,7 @@ REQUIRED_KEYS = (
     "db", "table", "col_status", "col_reason", "col_verification", "col_duplicate_of", "col_label",
     "col_isor", "max_status_mismatch", "max_reason_mismatch", "max_undecidable", "max_label_mismatch",
     "label_relationship", "col_source_books", "col_source_ids", "col_domains", "max_isor_mismatch",
-    "max_isor_score_mismatch",
+    "max_isor_score_mismatch", "max_isor_count_mismatch",
 )
 
 
@@ -308,6 +312,53 @@ def evaluate_isor_score(
                                  f"from {len(_json_list(source_ids))} canonical source id(s)")
 
 
+#: The counts that are PURE FUNCTIONS of the row's own lists, with no parser in between (BUG-1617). Kept
+#: identical to the writer's WITNESS_KEYS by construction rather than by coincidence: n_authors is excluded in both
+#: because it runs through _author_identity, so a parser change would fire both instruments on unchanged inputs.
+COUNT_KEYS: tuple[tuple[str, str], ...] = (("n_sources", "source_ids"), ("n_domains", "domains"))
+
+
+def evaluate_isor_count(
+    isor_raw: object, source_books: object, source_ids: object, domains: object
+) -> tuple[str, str]:
+    """BUG-1617: re-derive the stored object's OWN component counts against the lists it summarises.
+
+    WHY THIS LIMB EXISTS. A stored `isor` object carries `n_sources`, `n_authors` and `n_domains`, each a function
+    of the row's own cells. The rating limb compares the CLAIM and the score limb compares the weighted SUM; the
+    counts were compared by NOTHING, and the writer's own equality test compared one field, so 47 objects could
+    assert 42 sources over 39 ids with every rail green. The count is what a reader would quote as the evidence
+    breadth, so a wrong count is a false statement about the evidence even where the derived claim is unchanged.
+
+    A row whose RATING already mismatches is NOT counted here (the rating limb owns it, D-3436 double-bookkeeping),
+    so this ceiling means exactly one thing: "the counts disagree on N rows whose claims all re-derive".
+
+    Args:
+        isor_raw: the stored `isor` cell.
+        source_books: the stored raw provenance (read by the derivation, not by this comparator).
+        source_ids: the stored CANONICAL source identities.
+        domains: the stored domains list.
+
+    Returns:
+        (outcome, detail).
+    """
+    outcome, detail = evaluate_isor(isor_raw, source_books, source_ids, domains)
+    if outcome != ISOR_MATCH:
+        return outcome, detail
+    stored = _parse_isor(isor_raw) or {}
+    live = {"source_ids": _json_list(source_ids) or [], "domains": _json_list(domains) or []}
+    bad: list[str] = []
+    for count_key, list_key in COUNT_KEYS:
+        have = stored.get(count_key)
+        if isinstance(have, bool) or not isinstance(have, int):
+            continue
+        want = len(set(live[list_key]))
+        if have != want:
+            bad.append(str(count_key) + " " + str(have) + "!=" + str(want))
+    if bad:
+        return ISOR_COUNT_MISMATCH, "stored isor counts disagree with the cells they summarise: " + ", ".join(bad)
+    return ISOR_COUNT_MATCH, ""
+
+
 def read_rows(rail: dict[str, Any]) -> tuple[list[tuple[Any, ...]], list[str]]:
     """Read (status, reason, verification, duplicate_of, label, isor, content_type, books, ids, domains).
 
@@ -434,6 +485,30 @@ def selftest(cfg: dict[str, Any], neg: set[str], lab_cfg: dict[str, Any]) -> int
             print(f"FAIL check-serving-gate --selftest: {name} -> {got} ({detail}); expected {want}")
         else:
             print(f"  control ok: {got:26s} {name}")
+    #: BUG-1617 PAIRED CONTROLS. The population this limb exists for is "counts disagree while the claim and the
+    #: composite both re-derive" - so both controls are built from the derivation, and the ONLY difference between
+    #: them is one stored count. A pair, because a single control would pass whether the limb fired on the right
+    #: field or on all of them.
+    count_bad = dict(_derived)
+    count_bad["n_sources"] = int(_derived["n_sources"]) + 1
+    count_controls = [
+        ("a stored count that disagrees with the list it summarises is a COUNT MISMATCH while claim and composite "
+         "both re-derive",
+         (json.dumps(count_bad), "[]", json.dumps(["a", "b"]), "[]"), ISOR_COUNT_MISMATCH),
+        ("the same row with the DERIVED counts is a COUNT MATCH",
+         (same_rating_correct, "[]", json.dumps(["a", "b"]), "[]"), ISOR_COUNT_MATCH),
+        ("a row whose RATING already mismatches is NOT counted twice - the rating limb owns it",
+         (stale_strong, editions, one_work, "[]"), ISOR_MISMATCH),
+        ("no stored isor is ABSENT here too (absent is not zero)",
+         (None, editions, one_work, "[]"), ISOR_ABSENT),
+    ]
+    for name, args, want in count_controls:
+        got, detail = evaluate_isor_count(*args)
+        if got != want:
+            failed += 1
+            print(f"FAIL check-serving-gate --selftest: {name} -> {got} ({detail}); expected {want}")
+        else:
+            print(f"  control ok: {got:19s} {name}")
     label_controls = [
         ("a strong-ISOR passed row derives corroborated", ("corroborated", good, '{"rating": "strong"}'), LABEL_MATCH),
         ("a strong-ISOR failed row derives cross-source-unverified",
@@ -450,7 +525,7 @@ def selftest(cfg: dict[str, Any], neg: set[str], lab_cfg: dict[str, Any]) -> int
             print(f"FAIL check-serving-gate --selftest: {name} -> {got} ({detail}); expected {want}")
         else:
             print(f"  control ok: {got:15s} {name}")
-    total = len(controls) + len(label_controls)
+    total = len(controls) + len(score_controls) + len(count_controls) + len(label_controls)
     if failed:
         print(f"FAIL check-serving-gate --selftest: {failed} of {total} known-answer control(s) did not fire")
         return EXIT_DEFECT
@@ -481,6 +556,8 @@ def main() -> int:
     isor_samples: list[str] = []
     isor_score_tally: collections.Counter[str] = collections.Counter()
     isor_score_samples: list[str] = []
+    isor_count_tally: collections.Counter[str] = collections.Counter()
+    isor_count_samples: list[str] = []
     for status, reason, vr, dup, label, isor, content_type, books, ids, domains in rows:
         verdict, detail = evaluate_row(status, reason, vr, dup, cfg, neg, content_type=content_type)
         tally[verdict] += 1
@@ -499,6 +576,10 @@ def main() -> int:
         isor_score_tally[sv] += 1
         if sv == ISOR_SCORE_MISMATCH and len(isor_score_samples) < 3:
             isor_score_samples.append(sdd)
+        cv, cdd = evaluate_isor_count(isor, books, ids, domains)
+        isor_count_tally[cv] += 1
+        if cv == ISOR_COUNT_MISMATCH and len(isor_count_samples) < 3:
+            isor_count_samples.append(cdd)
 
     bad = {
         "status mismatch": tally[STATUS_MISMATCH] - int(rail["max_status_mismatch"]),
@@ -507,6 +588,7 @@ def main() -> int:
         "label mismatch": label_tally[LABEL_MISMATCH] - int(rail["max_label_mismatch"]),
         "isor mismatch": isor_tally[ISOR_MISMATCH] - int(rail["max_isor_mismatch"]),
         "isor score mismatch": isor_score_tally[ISOR_SCORE_MISMATCH] - int(rail["max_isor_score_mismatch"]),
+        "isor count mismatch": isor_count_tally[ISOR_COUNT_MISMATCH] - int(rail["max_isor_count_mismatch"]),
     }
     over = {k: v for k, v in bad.items() if v > 0}
     n = len(rows)
@@ -540,6 +622,11 @@ def main() -> int:
                   f"({rail['max_isor_score_mismatch']}): `isor.score` is a weighted sum over cells the row already "
                   f"carries, and `derive_conf_and_review` consumes it with a 0.4 weight, so a stale composite is a "
                   f"served confidence resting on a number nothing checked (BUG-1394); samples {isor_score_samples}")
+        if bad["isor count mismatch"] > 0:
+            print(f"FAIL check-serving-gate: {isor_count_tally[ISOR_COUNT_MISMATCH]} row(s) hold isor COUNTS that "
+                  f"disagree with the very cells they summarise, over the declared shrink-only baseline "
+                  f"({rail['max_isor_count_mismatch']}): the object states an evidence breadth its own inputs do not "
+                  f"support (BUG-1617); samples {isor_count_samples}")
         return EXIT_DEFECT
 
     headline = (f"{n} row(s) re-derived from the verification record: {tally[MATCH]} MATCH, "
@@ -550,7 +637,9 @@ def main() -> int:
                 f"{isor_tally[ISOR_UNMEASURED]} without canonical source_ids (unmeasurable, not matched); isor "
                 f"SCORE re-derived from the same inputs: {isor_score_tally[ISOR_SCORE_MATCH]} MATCH, "
                 f"{isor_score_tally[ISOR_SCORE_MISMATCH]} mismatch (ceiling {rail['max_isor_score_mismatch']}, "
-                f"BUG-1394 - the cell confidence_score consumes)")
+                f"BUG-1394 - the cell confidence_score consumes); isor COUNTS re-derived from the same inputs: "
+                f"{isor_count_tally[ISOR_COUNT_MATCH]} MATCH, {isor_count_tally[ISOR_COUNT_MISMATCH]} mismatch "
+                f"(ceiling {rail['max_isor_count_mismatch']}, BUG-1617)")
     counted = {k: sorted(v) for k, v in forward.items()}
 
     if relationship == "independent" and label_is_function:

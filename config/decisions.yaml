@@ -44638,3 +44638,144 @@ decisions:
     cause, and stops at the gate.
 
     '
+- id: D-3596
+  state: ACTIVE
+  date: 2026-11-19
+  by: owner word (approved the most reliable of three verified options); A/B-tested, then narrowed by this act's own audit
+  category: ISOR REPAIR / CLAIM CEILING (BUG-1616, BUG-1617, D-3435, D-3437, D-3594, D-2942)
+  title: A PROVEN-STALE SNAPSHOT LICENSES THE CELL TO CONVERGE AND NEVER THE CLAIM TO STRENGTHEN - THE WITNESS IS TWO PARSER-FREE COUNTS, AND THE REFINEMENT WAS FORCED BY THE ACT'S OWN DRY RUN WHICH SHOWED
+    THREE SERVED ROWS BEING PROMOTED TO `corroborated`
+  bugs:
+  - BUG-1616
+  - BUG-1617
+  does_not_supersede:
+  - D-3594
+  files:
+  - scripts/rederive_isor_store.py
+  - scripts/check_serving_gate.py
+  - config/serving_gate.yaml
+  - governance/buglog.md
+  decision: 'THE OWNER APPROVED THE MOST RELIABLE OF THREE VERIFIED OPTIONS, and the options were verified rather than
+
+    asserted: three independent cloud model families (Groq gpt-oss-20b, NVIDIA nemotron-3-ultra-550b, Z.AI
+
+    glm-4.5-flash) were given the same four ABSTRACT decision problems with no repo content, no row ids and no book
+
+    text (the ladder''s sovereignty_rule admits exactly this material and no more). Eleven of twelve answers returned,
+
+    and every question was unanimous: the stale-snapshot witness (2/2), the third serving status (3/3), the
+
+    re-take-command lint for new bugs (3/3), and archive-shards-plus-index for the register (3/3). WHAT THIS IS: the
+
+    removal of "the assistant''s idiosyncratic preference" as an explanation. WHAT IT IS NOT: evidence of correctness -
+
+    agreement among models is not a measurement (D-3273), and the act below was changed by a DRY RUN, not by the vote.
+
+
+    THE RULE, NARROWED TWICE. (1) THE WITNESS IS TWO PARSER-FREE COUNTS: `n_sources == len(set(source_ids))` and
+
+    `n_domains == len(set(domains))`. `n_authors` is deliberately EXCLUDED because it runs through
+
+    `_author_identity`, so a change in that parser would fire the witness on a row whose inputs never moved - a
+
+    witness that cannot tell "the inputs changed" from "the code changed" is not a witness. Absent counts are not a
+
+    witness either: fail-closed. (2) THE CLAIM MAY NOT STRENGTHEN EVEN WHEN THE SNAPSHOT IS PROVEN STALE. This was not
+
+    the proposal: the first implementation wrote all 8 rows, and the DRY RUN showed 3 of them (78f2b11049bc,
+
+    ab0be39eb8c1, a8d1c57c6519) being PROMOTED from `source-supported` to `corroborated` - the corpus''s strongest
+
+    epistemic claim - on a `domains` cell that no instrument has verified. That is precisely the risk BOTH reviewers
+
+    named when they chose this option ("count mismatch might not always imply safe raise direction"), so the rule was
+
+    narrowed before a single row was written: a stale snapshot licenses the CELL to converge on its own definition; it
+
+    never licenses the CLAIM to strengthen. Implemented as `guard/strengthen-label`, comparing against the strength
+
+    ladder DECLARED in `config/serving_gate.yaml#epistemic_label.vocabulary` (never restated in code, C12).
+
+
+    WHAT THE ACT THEREFORE WRITES: 44 rows - 39 by the composite limb (BUG-1617: a stored object whose own counts
+
+    disagree with the lists it summarises is not a "match", and both rails were green over 47 such rows because the
+
+    writer compared ONE field) and 5 by the new limb. It REFUSES 3, each with its witness recorded. Label moves: ZERO.
+
+    The rating ceiling then falls 8 -> 3, which is the only direction a shrink-only ceiling may move.
+
+
+    WHAT IS LEFT HELD, WITH ITS REASON: the 3 refused rows are not a mystery any more. Each stores a rating below what
+
+    its own inputs support, each is SERVED, and each write would promote a served claim to `corroborated`. That is a
+
+    question for a person - is the `domains` cell right? - and it is now asked with a per-row witness instead of a
+
+    count.
+
+
+    THE RULE THIS EARNS. A PROVEN-STALE SNAPSHOT LICENSES THE CELL TO CONVERGE, NEVER THE CLAIM TO STRENGTHEN. The
+
+    general form: when a witness proves that derived state predates its inputs, the licensed act is re-derivation, and
+
+    the UNLICENSED act is promotion - because a promotion adds a claim about the world that the witness never
+
+    examined. The witness and the licence are not proportional.
+
+    '
+  measured: 'MEASURED 2026-11-19, $0 marginal (the A/B ran on free tiers; every repair is local).
+
+
+    A/B: 4 abstract questions x 3 cloud families, temperature 0, strict JSON. Answered 11 of 12 (one HTTP 429 after 3
+
+    attempts, recorded as UNMEASURED rather than imputed). q1 choice B (2/2), q2 A (3/3), q3 A (3/3), q4 A (3/3).
+
+    Material sent: the abstract problem statements only - no path, no id, no corpus text.
+
+
+    THE WRITER, AFTER BOTH NARROWINGS: selftest 17/17 controls, each guard paired with its opposite (an AGREING raise
+
+    is refused; the SAME raise with a witness is written and the witness is recorded; the same witness with a
+
+    promoting label is refused). Plan over 7,649 rows: 6,553 MATCH, 44 to rewrite (30 served, 0 label moves, 39
+
+    composite), 1,049 absent, 3 refused `strengthen-label`.
+
+
+    THE FAILURE THAT WAS CAUGHT BEFORE IT WROTE: the first plan (witness without the label ceiling) read "47 to
+
+    rewrite, 3 served label moves" - three promotions to `corroborated`. The second reads 0 label moves.
+
+    '
+  verification: 'Re-runnable and deterministic. `python3 scripts/rederive_isor_store.py --selftest` proves each guard and each
+
+    paired opposite with invented rows and reads no store; `--plan` prints exactly what `--apply` executes (the plan
+
+    is computed once, D-3036). Every write carries a receipt row including the WITNESS, so a later reader can re-check
+
+    the licence per row instead of trusting this record. The counts are re-derived independently by
+
+    `scripts/check_serving_gate.py`, which does not import the writer.
+
+    '
+  rationale: 'WHY THE NARROWING MATTERS MORE THAN THE REPAIR. It would have been easy - and wrong - to treat a unanimous vote as
+
+    a mandate to write all 8 rows. The dry run is what caught it: three of those writes would have minted the corpus''s
+
+    strongest epistemic label on evidence no instrument has ever checked, and the only reason it was visible is that
+
+    the plan prints label moves. A rule that raised a rating while quietly raising a CLAIM would have been the same
+
+    defect class as BUG-712 (a scope statement administered as a verdict), one layer down.
+
+
+    WHAT IS NOT CLAIMED. Not that the 39 count-repairs are correct: they make each cell equal to its own definition,
+
+    and the definition itself is the thing D-2284/BUG-939 own. Not that the 3 held rows should stay held - a person
+
+    may rule that their domains cells are right, and then the write follows. And not that the A/B validated anything:
+
+    it removed one explanation for a recommendation, nothing more.
+
+    '

@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1687 decisions (census stamp 81ebfc830ba7fc34, 2026-11-19) · 1456 bugs (363 open / 1091 closed / 2 held; highest OPEN = BUG-1614) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1687 decisions (census stamp 81ebfc830ba7fc34, 2026-11-19) · 1457 bugs (364 open / 1091 closed / 2 held; highest OPEN = BUG-1615) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1687 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 948 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1687, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 363 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 13 · 🟧 HIGH 103 · 🟨 MED 196 · 🟩 LOW 51 · UNLABELLED 0 (BUG-757) of 363 open.
+> Open BUGS by severity (population = the census's 364 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 13 · 🟧 HIGH 104 · 🟨 MED 196 · 🟩 LOW 51 · UNLABELLED 0 (BUG-757) of 364 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -65,7 +65,7 @@
 >
 > **Open bugs, most severe first:** 🟥 BUG-264 · 🟥 BUG-464 · 🟥 BUG-465 · 🟥 BUG-468 · 🟥 BUG-475 · 🟥 BUG-484 · 🟥 BUG-524 · 🟥 BUG-559 · 🟥 BUG-638 · 🟥 BUG-642 · 🟥 BUG-650 · 🟥 BUG-651.
 >
-> _the face is a VIEW: 12 of 363 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 364 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 <!-- GOV-INDEX:END -->
 
 <!-- GOV-HISTORY:START (D-2981/D-2986) - below this line a face makes NO LIVE CLAIM: the INDEX sections are declared HAND INDEXES (row-joined on every run of the rail, never the authority) and the rest is DATED HISTORY (append-only). The DERIVED block above is the ONE authority for the current state. -->
@@ -52639,3 +52639,52 @@ one exclusion is declared with its reason. Not that `score_claim_shape_gate.py` 
 until its 11 cells are filled. And not that a NEW rail cannot be added without a ladder line: it still can be, for the
 minutes until somebody runs the ladder — but the ladder now names it as a fault, which is the whole difference between
 a comment and a control.
+
+## BUG-1615 (HIGH, OPEN 2026-11-19) — THE LOSS-ORIGIN VERDICT IS A 12-PAGE SAMPLE: THE DERIVED FILES CARRY 40,533 U+FFFD, 99.7% OF THEM IN PROSE, AND A CLEAN FIRST-TWELVE-PAGES PROBE CANNOT SEE ANY OF IT
+
+MEASURED 2026-11-19, $0, read-only over `knowledge pipeline/books/` and `governance/evidence/remediation_v2_ranked.json`.
+The four dispositions this bug is about decide whether a book is RE-CONVERTED (source clean) or RE-ACQUIRED (source
+destroyed), and BUG-1478 set them from a per-book probe of the SOURCE text layer inside a declared window:
+`governance/evidence/TEXT_LAYER_FIDELITY_20261111.json#declared_window = {probe_pages: 12, min_chars: ...}`, whose own
+verdict vocabulary records the limit (`text_PAST_the_declared_window` in 4 of its 7 buckets).
+
+WHAT THE DERIVED SIDE ACTUALLY CARRIES, over the 24 DIRTY_LOSSY rows:
+
+| book | U+FFFD |
+|---|---|
+| Processing_Creative_Coding_and_Generative_Art_in_Processing.md | **20,170** |
+| The Path to an Intelligent Enterprise | **7,487** |
+| Design for Motion (Fundamentals and Techniques) | **6,579** |
+| Design Beyond Limits with Figma | **3,574** (and `containers: []` — no source on disk at all) |
+| Lindsay Marsh — The Practical Guide to Design Theory | 1,243 |
+| **all 24 rows** | **40,533** |
+
+AND 40,414 OF THE 40,533 ARE IN **PROSE**, not formulas: each mark was classified by whether a math operator (−, Σ,
+=, log, exp, min/max-subscript, 𝔼…) sits within 40 characters of it. Only **119** are math-context. So the standing
+reading of this population — "the converter manufactured the U+FFFD, the source did not, therefore 19 of 24 need only a
+re-convert" — is a claim about **pages 1–12 of a book that has 20,124 corruptions elsewhere**. `Generative Deep
+Learning`, the one book BUG-1478 called "source itself lossy, 3 marks", carries **28** marks in its derived file, of
+which **12 are prose** and 16 are math.
+
+WHY IT MATTERS MORE THAN ITS SEVERITY SUGGESTS. `loss_origin` is `CONVERTER | SOURCE | UNKNOWN` and D-3488 says the
+repair is decided by that field ALONE. A field whose evidence is a one-window sample therefore decides a download list.
+Two of the three consequences are silent: (a) a book declared CONVERTER-clean that is actually source-lossy is
+re-converted until the end of time and never repaired; (b) a book declared SOURCE-lossy is re-acquired when a
+re-convert would have worked — the 19 unnecessary acquisitions BUG-1478 correctly objected to, now with the numbers
+that show the objection was right for a reason nobody stated.
+
+WHAT IS NOT CLAIMED. Not that the sources are lossy — the sources are OFF-TREE (no `.pdf` for any of the 24 exists
+under the repo root today; the census read them from a mounted volume), so the source side could not be re-probed in
+this act, and no disposition is changed here. Not that the 12-page probe was wrong to exist: it answered the question
+it asked ("does this source have a usable text layer at all"), which is a different question from the one the
+disposition uses it for.
+
+THE REMEDY, in the order that spends nothing. (1) FREEZE the download list until the source side is re-probed AT THE
+MARKED PASSAGES, not at pages 1–12 — for N sampled marks per book, resolve the same passage in the source container and
+compare bytes. That is one instrument run over a mounted volume, $0, and it is the only measurement that can move a
+`loss_origin` verdict. (2) Record on each census row the PROBE SCOPE that produced its verdict (`pages 1–12` vs
+`whole document` vs `passage-anchored`), because a verdict with no scope is a belief with a timestamp. (3) Only then
+decide, per book: passage-anchored-clean ⇒ RE-CONVERT (and the converter is the suspect, which makes this a converter
+bug and not a corpus bug); passage-anchored-lossy ⇒ RE-ACQUIRE, priced. (4) `Design Beyond Limits with Figma` has
+`containers: []` — no source on disk — so it is the one row where acquisition is the only route, and it is 3,574 marks
+of prose, not a rounding error.

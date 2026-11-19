@@ -54018,3 +54018,71 @@ class `duplicate_suspected -> hold` is a population change (D-3509 clause 1) and
 
 RE-TAKE (read-only, $0):
     python3 temp/dedup_detector_ab.py        # the table above, rebuilt from the live store
+
+### BUG-1619 / BUG-1621 — PROVISIONAL AUDIT, ROUND 3 (2026-11-19): ALL FIVE DECLARED BANDS HOLD, AND THEY RECONCILE WITH THE ACTS' OWN WRITE COUNTS
+
+The two ISOR limbs (D-3601 domain, D-3603 author) were held PROVISIONAL by owner word, with five declared bands. They
+were re-read tonight from the live store, independently of the acts' own receipts:
+
+    B1  single-work rows                                 6,751   of which carrying an isor: 5,704  (= the declared 5,704)
+    B2  single-work rows with author_score > 0                0   (must be 0)
+    B3  single-work rows with domain_score > 0                0   (must be 0)
+    B4  composite values on those rows            {0.083: 5704}   (must be exactly {0.083})
+    B5  PASS single-work confidence values       {0.6332: 3931}   (= the 3,931 served rows D-3603 lowered)
+        ratings on single-work rows                        ['weak']
+    cross-check via isor.n_sources < 2: author_score>0 -> 0 | domain_score>0 -> 0
+
+ROUND 3 VERDICT: every band holds, and the numbers agree with what the acts claimed at the time (5,703 rewritten + 1
+already matching = 5,704; 3,931 served lowered = 3,931 at 0.6332). Two independent readings of the same fact — the
+act's own plan and the store's current state — now agree, which is the condition the provisional period existed to
+establish.
+
+A MEASUREMENT DEFECT IN MY OWN FIRST READ, recorded because it is the same class as everything else tonight: the first
+query used `json_extract(isor,'$.author')` and `'$.composite'`, keys that DO NOT EXIST — the real schema is
+`{score, rating, n_sources, n_authors, n_domains, author_score, domain_score, count_score, detail}`. Those two queries
+returned 0 for every row and would have "confirmed" the repair whether or not it held (D-3273: a verdict may not claim
+more than its instrument). B1 likewise first read 6,751 against a declared 5,704 because it counted ALL single-work
+rows rather than those carrying an isor — the denominator, not the number, was wrong.
+
+CODIFIED (the defect in the provisional regime itself): "keep it provisional until assured" has NO EXIT CRITERION, so
+a provisional decision becomes permanent by default and its monitoring becomes a ritual. A provisional decision must
+therefore declare, at birth: (i) the re-runnable command, (ii) the exact expected value per band, (iii) the number of
+consecutive rounds, (iv) the date after which silence ratifies. Bands that cannot be re-read exactly are not bands.
+
+### BUG-1622 AMENDMENT 4 (2026-11-19) — THE POLICY A/B: BOOK PROVENANCE IS THE DISCRIMINATOR (100% OF EVERY >=0.90 MATCH IS SAME-BOOK), SO THE HOLD CAN BE NARROW AND THE HOMONYM RISK IS 5%
+
+Each candidate rule was run over the same 2,064 new claims, and scored on what it would HOLD (a real loss if the claim
+was legitimate) versus QUEUE for review (costs time, loses nothing):
+
+    arm  rule                                          held  queued   held %
+    A0   identity only (today)                            0       0     0.00%
+    A1   canonical key                                    9       0     0.44%
+    A2   A1 or cosine >= 0.95                            37       0     1.79%
+    A3   A1 or cosine >= 0.90                           122       0     5.91%
+    A4   A2 held; the 0.90-0.95 band REVIEWED            37      85     1.79%
+
+    PROVENANCE SPLIT (same-book = almost certainly one concept; cross-book = possible homonym)
+      A1         n=  9 | same-book   9 (100.0%) | cross-book 0
+      A2 band    n= 28 | same-book  28 (100.0%) | cross-book 0
+      A3 band    n= 85 | same-book  85 (100.0%) | cross-book 0
+      name collisions n=139 | same-book 132 (95.0%) | cross-book 7
+
+THE RESULT THAT DECIDES THE POLICY: every semantic match at or above 0.90 is SAME-BOOK — 122 of 122. The cross-book
+risk the literature warns about (homonyms) is real but SMALL and confined to 7 of 139 name collisions (5%), which is
+exactly the population that must never be held automatically (D-271a proved a declared homonym already exists in this
+corpus).
+
+RECOMMENDED RULE (narrow hold, explicit review, never merge - D-271b/D-3476):
+    HOLD    same-book AND (canonical OR cosine >= 0.95)              -> 37 per 2,064 (1.79%)
+    REVIEW  same-book AND 0.90 <= cosine < 0.95                      -> 85 per 2,064 (4.12%)
+    REVIEW  cross-book AND (canonical OR cosine >= 0.90)             ->  7 per 2,064 (0.34%)
+    INSERT  everything else
+    WRITE   a LINK edge in every HOLD and REVIEW case (D-271b), so the edition records that two claims are about one
+            concept without deleting either.
+Measured review load ~130 rows per 2,064 claims, i.e. ~950 for a full 15,000-claim run: a batch review, not a backlog.
+
+BOUNDARY OF THIS MEASUREMENT (D-3273): cross-book CONCEPT identity, if it exists, sits BELOW 0.90 and is therefore
+INVISIBLE to this instrument. Nothing here says "duplicates across books do not exist" - only that none were observed at
+or above 0.90 in this population.
+
+RE-TAKE (read-only, $0): python3 temp/dedup_policy_ab.py

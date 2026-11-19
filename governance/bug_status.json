@@ -3907,14 +3907,15 @@
     {
       "id": "BUG-1607",
       "title": "(HIGH, OPEN 2026-11-19) \u2014 AN ATOMICALLY-REPLACED ARTIFACT UNDER THE SYNCED EVIDENCE TREE DISAPPEARED AFTER ITS OWN READ-BACK PASSED,",
-      "events": 1,
+      "events": 2,
       "artifacts": [
         "MUTATION_JOURNAL.jsonl",
         "config/loss_origin.yaml",
         "governance/evidence/provenance_census.jsonl",
         "governance/evidence/provenance_census.py",
         "governance/evidence/remediation_plan_v2.py",
-        "pipeline/source_quality.py"
+        "pipeline/source_quality.py",
+        "provenance_census.py"
       ]
     }
   ],

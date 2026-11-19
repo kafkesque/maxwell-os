@@ -51681,3 +51681,29 @@ survived); (3) a `--verify-published` flag that re-stats the target after N seco
 external delete happens after any in-process check, and pretending otherwise would be the fabricated-measure
 defect this repo has already logged twice. Do (1) and (2) in ONE act with a control that proves the directory
 entry is durable; until then, treat a census artifact as re-derivable, never as evidence of record.
+
+## BUG-1607 UPDATE 2026-11-19 (OPEN — `os.replace` is PROVEN correct on this volume; the anomaly is a resurrected path, and a stale resurrection is the dangerous case)
+
+**THE FIRST HYPOTHESIS IS REFUTED, MEASURED.** Two controlled probes in the same directory as the vanished
+artifact: `mkstemp` → write → `fsync` → `os.replace` returned `tmp exists False | target exists True | bytes 1000`,
+and the same-name replace over an EXISTING target returned `tmp exists False | target bytes 2000`. Replace semantics
+are correct on this volume. The write path in `provenance_census.py` is therefore NOT the defect.
+
+**WHAT ACTUALLY HAPPENS (second observation).** After the second census run at 10:27 — which published correctly
+and was verified byte-identical (sha256 `e2ac8d2f13c7e586…`, 1,531 rows) — a tempfile `tmpqnjqqb_m.tmp` appeared
+again with the SAME 709,624 bytes and the SAME mtime as the run. A path that `os.replace` had already consumed
+re-materialised. That is a SYNC-LAYER resurrection, not a rename failure: the file was uploaded before its
+deletion and the client restored it.
+
+**WHY THE DIRECTION MATTERS.** A resurrected `*.tmp` is harmless noise. A resurrected **stale target** is not: it
+would put a previous measurement back under the name every reader trusts, so the census would silently disagree
+with the run that produced it — two truths for one artifact, the BUG-677 shape applied to an instrument. The only
+defence that survives an external write is a CONTENT check at read time, not a check at write time: the artifact
+should carry its own digest (or the reader should compare against a receipt). Recorded as the remedy direction;
+**`fsync` on the directory does NOT help here** and is explicitly withdrawn from the remedy list above, because
+durability is not the failure — resurrection is.
+
+**MEASURED RISK, CURRENT.** None known: both observed resurrections were tempfiles, and the published census was
+verified byte-identical after each run. The exposed readers fail closed on a missing census
+(`gate.on_missing_census: fail`), which covers absence but NOT a stale present file. That gap is the whole of this
+entry.

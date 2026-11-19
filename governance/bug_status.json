@@ -3814,7 +3814,7 @@
     {
       "id": "BUG-1615",
       "title": "(HIGH, OPEN 2026-11-19) \u2014 THE LOSS-ORIGIN VERDICT IS A 12-PAGE SAMPLE: THE DERIVED FILES CARRY 40,533 U+FFFD, 99.7% OF THEM IN PROSE, AND A",
-      "events": 1,
+      "events": 2,
       "artifacts": [
         "Processing_Creative_Coding_and_Generative_Art_in_Processing.md",
         "governance/evidence/TEXT_LAYER_FIDELITY_20261111.json",

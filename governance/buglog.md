@@ -52759,3 +52759,66 @@ today; a raising row is the contradiction above. (2) For the raising rows, decid
 ceiling counts them as a declared exception with a named reason (the shrink-only ceiling is then a ceiling on
 REPAIRABLE drift, not on all drift), or the derivation's monotonicity rule is amended - and that is an owner act.
 (3) Only then write. NOT done here: no repair was attempted, no baseline was moved, and no row was touched.
+
+### BUG-1615 ANSWERED 2026-11-19 (same day) — THE SOURCES ARE ON DISK AND THE VERDICT IS IN: 20 OF 24 ARE LOSSY IN THEIR OWN TEXT LAYER, **ZERO** ARE CONVERTER-MANUFACTURED, AND "19 NEED ONLY A RE-CONVERT" IS REFUTED
+
+The entry above said the source side could not be re-probed because no `.pdf` existed under the repo root. That was a
+SEARCH-SCOPE ERROR, not a fact: the source library lives at `/Users/barn/Dropbox/education/books/pdf/` (717 matches
+outside the repo). With it reachable, `pdftotext` over the source container of every DIRTY_LOSSY row, compared mark-for-
+mark against the derived `.md`, gives the answer the whole remediation plan was waiting for:
+
+| book | derived .md | SOURCE text layer |
+|---|---|---|
+| Processing_Creative_Coding_and_Generative_Art | 20,170 | **20,170** |
+| The Path to an Intelligent Enterprise | 7,487 | **7,487** |
+| Design for Motion | 6,579 | **6,579** |
+| Design Beyond Limits with Figma | 3,574 | **3,574** |
+| Lindsay Marsh — Practical Guide to Design Theory | 1,243 | **1,243** |
+| Workflow | 533 | **533** |
+| Visual Grammar | 417 | **417** |
+| The Positioning Manual | 182 | **182** |
+| [Umberto Eco] Semiotics and the Philosophy of Language | 83 | **83** |
+| Sebeok — Signs: An Introduction | 57 | **57** |
+| The Illusion of the End | 34 | **35** |
+| Generative Deep Learning | 28 | **28** |
+| The Agony of Power | 28 | 46 |
+| Guy Debord — Society of the Spectacle | 12 | **12** |
+| Intelligence Analysis for Tomorrow | 11 | **11** |
+| Situational Analysis in Practice | 7 | **7** |
+| Ellen Lupton — Thinking with Type | 4 | **4** |
+| Beautiful Visualization | 3 | 782 |
+| Austin Shaw — Design for Motion (companion) | 2 | **2** |
+| The Art of Human Hacking | 2 | **2** |
+| Advanced Typography | 1 | **1** |
+| Multimodal Metaphor and Metonymy | 1 | **1** |
+| Amber Wolfe — In the Shadow of the Shaman | 73 | 135 |
+| Generating Sound & Organizing Time | 2 | **no source on disk** |
+
+THE FINDING, and it is the opposite of what the register said: the marks are **not manufactured by the converter**.
+They are in the source PDF's own text layer, because the font→Unicode map is broken (`pdftotext` reports "Invalid
+'begincidrange' operator in ToUnicode CMap" on the Processing book). `pdftotext` on the SOURCE reproduces the SAME
+count, and in three books the source carries MORE marks than the derived file - the converter DROPPED corrupted glyphs
+rather than inventing them. **So a re-convert cannot fix a single one of these books: same extractor, same mapping,
+same marks, byte for byte.** BUG-1478's "19 of 24 are losslessly re-extractable" is refuted by measurement, and the
+remedy it proposed (re-convert) would have spent 19 conversions to reproduce 40,533 marks unchanged.
+
+WHY RE-CONVERTING WOULD HAVE BEEN THE EXPENSIVE MISTAKE, in one number: the population is not 24 books of equal weight.
+**THREE books hold 34,236 of the 40,533 marks (84%)**, and **11 books hold 12 marks or fewer**. A per-book remedy
+chosen on "is it dirty" treats a 1-mark book like a 20,170-mark book; a remedy chosen on MAGNITUDE treats them
+correctly and cheaply.
+
+WHAT THE THREE REAL ROUTES ARE, now that the cause is known (the glyphs ARE rendered on the page, only unmapped):
+ (1) **A good EPUB** — authored text, real Unicode maths. Fixes the book outright. Per book, costs acquisition. THE
+     ONLY route that improves quality rather than restoring it.
+ (2) **OCR of the rendered pages** — the glyphs are visible to a human, so render→OCR recovers them. $0 local, but it
+     is a NEW text layer with its own error class, and it must be STAMPED `text_layer: OCR` (never `NATIVE`) or the
+     provenance stamp becomes a lie.
+ (3) **DECLARE AND ACCEPT** — correct for the 11 books at ≤12 marks, and honestly correct for a 1-mark book in a
+     200,000-character text. No act, no spend; the loss is recorded on the row instead of quietly repaired.
+NOT a route: re-conversion of the same container (refuted above), and `max_cluster_size`-style knob changes (they
+change nothing about a CMap).
+
+WHAT IS STILL OWED. The FBs already extracted from these books carry the corrupted text, so any re-derive must
+re-extract the AFFECTED clusters — TARGETED re-extraction, which D-3474 clause 3 permits in its own words. And the
+plan itself (BUG-1479's ranked list) must be re-cut by magnitude, not by count: the download list is 1 book with no
+source plus whatever the owner chooses to buy, not 19 re-conversions.

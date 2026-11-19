@@ -24,8 +24,9 @@ a pure oracle - it is a rail, and it is allowed to look.
 SHRINK-ONLY, AND ON TWO AXES (D-3543). The ceilings are `config/decidability.yaml#ceiling.undecidable_max` (the
 TOTAL) and `#ceiling.must_undecidable_max` (the LOAD-BEARING subset), and `ceiling_fault` is IMPORTED from
 `scripts/check_gate_oracle.py` rather than re-implemented: one implementation of "a ceiling may only decrease" in
-the tree, so the rails cannot drift apart on the rule that keeps them honest. Each run records its observations
-atomically (C6) in temp/, with an anti-mute anchor per axis.
+the tree, so the rails cannot drift apart on the rule that keeps them honest. Each run records what each axis
+DECLARED, what it was HELD TO, and what it MEASURED, atomically (C6) in temp/ - three facts because two of them
+wearing one number is BUG-1611.
 
 WHY A SECOND AXIS AND NOT A SECOND RAIL (D-3543, MEASURED 2026-11-17). One undifferentiated count let the CHEAP
 rows buy silence for the EXPENSIVE ones: 90 live rows were undecidable and 26 of them were MUST, and because
@@ -453,18 +454,18 @@ def selftest() -> int:
         got = len(inflow_faults(staged, head, REASONS)[0])
         good = (got > 0) == want_fault
         inflow_ok += good
-        print(f"{'PASS' if good else 'FAIL'} {inflow_ok}/{len(inflow_cases)}  {name} -> {got} fault(s)")    #: D-3523/BUG-1507: THE MEMORY'S ARMS. The defect was a BRANCH (write only when compliant), so the control must
-    #: drive the branch and not only the payload (D-3520 clause 4 - nine pure controls passed while the wrapper was
-    #: fail-open). Two arms are the point: a RED run still RECORDS the observation, and a RED run does NOT move the
-    #: anti-mute anchor - the second is what stops this fix from disarming the ceiling it exists to witness.
+        print(f"{'PASS' if good else 'FAIL'} {inflow_ok}/{len(inflow_cases)}  {name} -> {got} fault(s)")    #: D-3523/BUG-1507 + BUG-1611: THE MEMORY'S ARMS. The original defect was a BRANCH (write only when compliant),
+    #: so the control must drive the branch and not only the payload (D-3520 clause 4 - nine pure controls passed
+    #: while the wrapper was fail-open). THREE arms are the point: a RED run still RECORDS the observation, a RED run
+    #: does NOT adopt a ceiling it moved UP, and a run that lowered its ceiling adopts it even while red.
     red = json.loads(
         state_payload(
-            anchor=61,
+            previous=61,
             ceiling=61,
             observed=94,
             compliant=False,
             day="2026-11-15",
-            must_anchor=26,
+            must_previous=26,
             must_ceiling=26,
             must_observed=28,
             must_compliant=False,
@@ -472,25 +473,38 @@ def selftest() -> int:
     )
     green = json.loads(
         state_payload(
-            anchor=61,
-            ceiling=61,
+            previous=61,
+            ceiling=58,
             observed=58,
             compliant=True,
             day="2026-11-16",
-            must_anchor=26,
-            must_ceiling=26,
+            must_previous=26,
+            must_ceiling=25,
             must_observed=25,
             must_compliant=True,
         )
     )
     fresh = json.loads(
         state_payload(
-            anchor=None,
+            previous=None,
             ceiling=61,
             observed=94,
             compliant=False,
             day="2026-11-15",
-            must_anchor=None,
+            must_previous=None,
+            must_ceiling=26,
+            must_observed=26,
+            must_compliant=True,
+        )
+    )
+    lowered = json.loads(
+        state_payload(
+            previous=64,
+            ceiling=63,
+            observed=65,
+            compliant=False,
+            day="2026-11-16",
+            must_previous=26,
             must_ceiling=26,
             must_observed=26,
             must_compliant=True,
@@ -502,16 +516,20 @@ def selftest() -> int:
             red["observed"] == 94 and red["observed_at"] == "2026-11-15" and red["compliant"] is False,
         ),
         (
-            "MEMORY: a RED run does NOT move the anti-mute anchor - the fix may not disarm the ceiling",
-            red["undecidable"] == 61,
+            "MEMORY: a RED run does NOT adopt a ceiling it moved UP - the fix may not disarm the ceiling",
+            red["baseline"] == 61 and red["ceiling"] == 61,
         ),
         (
-            "MEMORY: a GREEN run moves BOTH - the anchor follows a compliant reading",
-            green["undecidable"] == 58 and green["observed"] == 58 and green["compliant"] is True,
+            "MEMORY: a GREEN run adopts the declaration, so the baseline follows the ceiling that was agreed",
+            green["baseline"] == 58 and green["ceiling"] == 58 and green["observed"] == 58,
         ),
         (
-            "MEMORY: a first-ever RED run invents no anchor and keeps the observation",
-            fresh["undecidable"] == 94 and fresh["observed"] == 94,
+            "MEMORY: a first-ever run invents no baseline and keeps the observation",
+            fresh["baseline"] == 61 and fresh["observed"] == 94,
+        ),
+        (
+            "MEMORY: a ceiling LOWERED on a RED run is still adopted - lowering can never mute a rail",
+            lowered["baseline"] == 63 and lowered["observed"] == 65,
         ),
         (
             "TREND: the sentence names the DIRECTION, which the old file could never give",
@@ -524,6 +542,115 @@ def selftest() -> int:
     for name, good in memory_cases:
         memory_ok += good
         print(f"{'PASS' if good else 'FAIL'} {memory_ok}/{len(memory_cases)}  {name}")
+    #: BUG-1611 (MEASURED 2026-11-19): THE SELF-PERPETUATING CEILING. The rail wrote its pre-image from the last
+    #: COMPLIANT observation while the RAISE arm was itself what turned the run red, so a ceiling lawfully declared at
+    #: 63 with debt at 62 froze the pre-image at 62 for ever. These four controls are the acceptance criteria the
+    #: buglog names, and each one FAILS on the old code: (a) the recorded triple is no longer a raise, (b) an unpaid
+    #: raise is still refused AND still not adopted, (c) two runs over an unchanged population yield ONE state, and
+    #: (d) the licensed door still opens while the breach arm still bites.
+    deadlock_old = {"undecidable": 62, "ceiling": 63, "observed": 63, "compliant": False}
+    deadlock_pre = read_baseline(deadlock_old)
+    deadlock = json.loads(
+        state_payload(
+            63,
+            63,
+            63,
+            True,
+            "2026-11-19",
+            must_previous=15,
+            must_ceiling=15,
+            must_observed=15,
+            must_compliant=True,
+            outstanding_previous=deadlock_pre,
+            outstanding_ceiling=63,
+            outstanding_observed=63,
+            outstanding_compliant=ceiling_fault(63, 63, deadlock_pre) == "",
+        )
+    )
+    unpaid = json.loads(
+        state_payload(
+            63,
+            63,
+            63,
+            True,
+            "2026-11-19",
+            must_previous=15,
+            must_ceiling=15,
+            must_observed=15,
+            must_compliant=True,
+            outstanding_previous=63,
+            outstanding_ceiling=64,
+            outstanding_observed=63,
+            outstanding_compliant=False,
+        )
+    )
+    paid = json.loads(
+        state_payload(
+            63,
+            63,
+            63,
+            True,
+            "2026-11-19",
+            must_previous=15,
+            must_ceiling=15,
+            must_observed=15,
+            must_compliant=True,
+            outstanding_previous=63,
+            outstanding_ceiling=64,
+            outstanding_observed=64,
+            outstanding_compliant=True,
+        )
+    )
+    deadlock_cases: tuple[tuple[str, bool], ...] = (
+        (
+            "BUG-1611: reading the RECORDED deadlock makes the axis compliant - a ceiling that never moved is not a raise",
+            deadlock_pre == 63
+            and ceiling_verdicts(Axis("outstanding: ", 63, 63, deadlock_pre)) == ""
+            and deadlock["outstanding"]
+            == {"ceiling": 63, "baseline": 63, "observed": 63, "compliant": True},
+        ),
+        (
+            "BUG-1611: the OLD triple really did deadlock under the OLD pre-image - the control can fail",
+            ceiling_verdicts(Axis("outstanding: ", 63, 63, deadlock_old["undecidable"])) != ""
+            and "RAISED to 63" in ceiling_verdicts(Axis("outstanding: ", 63, 63, deadlock_old["undecidable"])),
+        ),
+        (
+            "BUG-1611: an UNPAID raise is still REFUSED, and the refused number is not adopted as the baseline",
+            "RAISED to 64" in ceiling_verdicts(Axis("outstanding: ", 64, 63, 63))
+            and unpaid["outstanding"]["baseline"] == 63,
+        ),
+        (
+            "BUG-1611: two runs over an UNCHANGED population write ONE state - the fault cannot be self-perpetuating",
+            state_payload(
+                63, 63, 63, True, "2026-11-19",
+                must_previous=15, must_ceiling=15, must_observed=15, must_compliant=True,
+                outstanding_previous=deadlock["outstanding"]["baseline"],
+                outstanding_ceiling=63,
+                outstanding_observed=63,
+                outstanding_compliant=False,
+            )
+            == state_payload(
+                63, 63, 63, True, "2026-11-19",
+                must_previous=15, must_ceiling=15, must_observed=15, must_compliant=True,
+                outstanding_previous=deadlock["outstanding"]["baseline"],
+                outstanding_ceiling=63,
+                outstanding_observed=63,
+                outstanding_compliant=False,
+            ),
+        ),
+        (
+            "BUG-1611: a LICENSED raise is adopted by the baseline (D-3557's paid door still opens)",
+            paid["outstanding"] == {"ceiling": 64, "baseline": 64, "observed": 64, "compliant": True},
+        ),
+        (
+            "BUG-1611: the OLD file's `ceiling` key is read as the baseline, so the repair lands without an edit",
+            read_baseline({"undecidable": 62, "ceiling": 63, "observed": 63, "compliant": False}) == 63,
+        ),
+    )
+    deadlock_ok = 0
+    for name, good in deadlock_cases:
+        deadlock_ok += good
+        print(f"{'PASS' if good else 'FAIL'} {deadlock_ok}/{len(deadlock_cases)}  {name}")
     #: BUG-1575 / D-3520 clause 1: THE THIRD ARM. The presence question is INJECTED so the arm is driven without a
     #: repository: an ABSENT register must answer NO SUBJECT, and it must NOT answer with a refusal reason (the
     #: collision of the two is the whole defect). A control that only reads the live index cannot fire on a fresh
@@ -577,10 +704,10 @@ def selftest() -> int:
         #: D-3557: THE READING ARM. The five above decide whether a raise is PAID; these three decide what a PAID
         #: raise does to the READER, and they exist because the first live use of the licence proved the reader
         #: refused it: D-3556 wired the licence into the COMMIT BOUNDARY only, so the runtime arm compared the new
-        #: ceiling against an anti-mute anchor that advances only on a compliant run - and a paid raise is
-        #: non-compliant BY CONSTRUCTION, so the anchor froze one below it and the rail stayed red for ever on a move
-        #: the tree had just authorised. The dangerous arm is the SECOND one: a licence must buy the RAISE and never
-        #: the BREACH, or it would waive both rules at once.
+        #: ceiling against a pre-image that a paid raise could never advance - so the raise froze one below it and the
+        #: rail stayed red for ever on a move the tree had just authorised. BUG-1611 found the same freeze with no
+        #: licence involved at all; the baseline repair closes both. The dangerous arm is the SECOND one: a licence
+        #: must buy the RAISE and never the BREACH, or it would waive both rules at once.
         (
             "LICENCE: a RAISE whose observation MEETS the new ceiling is QUIET once licensed",
             ceiling_verdicts(Axis("", 70, 70, 69, licensed=True)) == "",
@@ -650,11 +777,11 @@ def selftest() -> int:
             ceiling_verdicts(Axis("", 61, 61, 61), Axis("MUST rows: ", 26, 26, 26)) == "",
         ),
         (
-            "MUST AXIS: the payload carries the load-bearing anchor, and only a COMPLIANT run moves it",
-            red["must"]["undecidable"] == 26
+            "MUST AXIS: the payload carries the load-bearing baseline, and only a compliant or LOWERING run adopts one",
+            red["must"]["baseline"] == 26
             and red["must"]["observed"] == 28
             and red["must"]["compliant"] is False
-            and green["must"]["undecidable"] == 25,
+            and green["must"]["baseline"] == 25,
         ),
         (
             "MUST AXIS: a MUST row that NAMES an existing command stops being counted on either axis",
@@ -772,7 +899,7 @@ def selftest() -> int:
             "outstanding:" in ceiling_verdicts(Axis("", 70, 70, 70), Axis("outstanding: ", 70, 71, 70)),
         ),
         (
-            "OUTSTANDING: the payload carries BOTH new axes with their own anchors",
+            "OUTSTANDING: the payload carries BOTH new axes with their own baselines",
             json.loads(
                 state_payload(
                     70,
@@ -780,24 +907,26 @@ def selftest() -> int:
                     70,
                     True,
                     "2026-11-17",
-                    must_anchor=23,
+                    must_previous=23,
                     must_ceiling=23,
                     must_observed=23,
                     must_compliant=True,
-                    outstanding_anchor=70,
+                    outstanding_previous=70,
                     outstanding_ceiling=70,
                     outstanding_observed=71,
                     outstanding_compliant=False,
-                    must_outstanding_anchor=23,
+                    must_outstanding_previous=23,
                     must_outstanding_ceiling=23,
                     must_outstanding_observed=24,
                     must_outstanding_compliant=False,
                 )
             )["outstanding"]
-            == {"undecidable": 70, "ceiling": 70, "observed": 71, "compliant": False},
+            == {"ceiling": 70, "baseline": 70, "observed": 71, "compliant": False},
         ),
         (
-            "OUTSTANDING: an axis whose run is RED does not move its anchor - the anti-mute rule, third time",
+            #: BUG-1611, and this one FAILS on the old code (it wrote the RED count, 75, as the pre-image - so the
+            #: first edit after a red run could raise the ceiling to exactly the debt it measured).
+            "OUTSTANDING: a first-ever RED run takes the DECLARED ceiling as its baseline, never the count it measured",
             json.loads(
                 state_payload(
                     70,
@@ -805,17 +934,17 @@ def selftest() -> int:
                     70,
                     True,
                     "2026-11-17",
-                    must_anchor=None,
+                    must_previous=None,
                     must_ceiling=23,
                     must_observed=24,
                     must_compliant=False,
-                    outstanding_anchor=None,
+                    outstanding_previous=None,
                     outstanding_ceiling=70,
                     outstanding_observed=75,
                     outstanding_compliant=False,
                 )
-            )["outstanding"]["undecidable"]
-            == 75,
+            )["outstanding"]["baseline"]
+            == 70,
         ),
     )
     outstanding_ok = 0
@@ -939,6 +1068,7 @@ def selftest() -> int:
         and vocab
         and inflow_ok == len(inflow_cases)
         and memory_ok == len(memory_cases)
+        and deadlock_ok == len(deadlock_cases)
         and subject_ok == len(subject_cases)
         and must_ok == len(must_cases)
         and slack_ok == len(slack_cases)
@@ -961,11 +1091,16 @@ class Ceilings(NamedTuple):
 
 
 class Axis(NamedTuple):
-    """One governed population, as DATA: what it is CALLED, what it is ALLOWED, what it MEASURED, and its ANCHOR.
+    """One governed population, as DATA: what it is CALLED, what it is ALLOWED, what it MEASURED, and its BASELINE.
 
     The first two axes were hard-coded as six positional arguments, which made a third axis a signature change at
     every call site. A ceiling is a NUMBER WITH A NAME, so it is a named tuple and the sentence is a fold over them -
     the same move `config/rail_mutations.yaml` made when a rule became data instead of code (C12/C27).
+
+    `previous` is the BASELINE CEILING - the number the last run accepted - and it was an OBSERVATION until BUG-1611.
+    The name survived the change because it is still literally "the previous ceiling", which is the only thing the
+    raise arm ever claimed to compare against; the old value was the previous COUNT, which is why a ceiling that had
+    not moved could be charged as a raise.
     """
 
     label: str
@@ -1031,7 +1166,7 @@ def staged_main() -> int:
         print(f"FAIL-CLOSED (C16): {why} - the pre-image is unreadable, so no delta can be stated", file=sys.stderr)
         return 1
     #: T-445/BUG-1582 - ASKED BEFORE THE REGISTER QUESTION, because a ceiling can be raised by a commit that
-    #: touches neither the register nor any row, and the anchor this replaces (temp/decidability_last.json) was a
+    #: touches neither the register nor any row, and the baseline this replaces (temp/decidability_last.json) was a
     #: DELETABLE file: `rm temp/*` made `previous` None and muted every raise. The pre-image is now the COMMIT.
     licence = ceiling_licence_faults("config/decidability.yaml", AXIS_KEYPATHS, "ceiling_raise_licence")
     if licence:
@@ -1064,58 +1199,113 @@ def staged_main() -> int:
     return 0
 
 
-def anchor_value(anchor: int | None, observed: int, compliant: bool) -> int:
-    """The number written as an axis's ANCHOR: the observation when it is compliant, else the last compliant count.
+def recorded_baseline(previous: int | None, ceiling: int, compliant: bool) -> int:
+    """The ceiling the NEXT run holds config to: a declaration is adopted unless it MOVED UP on a run that did not pass.
 
-    ONE function because the rule is the anti-mute rule and it must not have a second spelling: an axis whose anchor
-    was written from a RED count would let the next edit raise its ceiling to exactly the debt it measures.
+    THIS IS THE WHOLE OF BUG-1611, AND IT IS ONE PREDICATE ON PURPOSE. This rail used to remember the last COMPLIANT
+    OBSERVATION and compare the ceiling against it, so its pre-image could only advance on a green run - while the
+    RAISE arm is itself what turned the run red. A ceiling lawfully declared at 63 while the debt stood at 62 froze
+    its own pre-image at 62 for ever: 63 tripped "ceiling RAISED to 63 while the previous run observed 62", 62 tripped
+    "63 fault(s) exceed the declared ceiling of 62", and NO value in config satisfied both arms. MEASURED 2026-11-19:
+    `outstanding` read {anchor 62, ceiling 63, observed 63, compliant false} and reproduced identically every run.
+
+    TWO FACTS WERE WEARING ONE NUMBER, which is why the repair is a split rather than a patch. "What did we last
+    measure?" and "what number will we allow next time?" are different questions with different answers, so the
+    block carries `observed` and `baseline` as separate keys and the verdict compares the ceiling against the
+    BASELINE. A baseline is a record of an ACCEPTED ceiling, and a ceiling can only be wrong in the UPWARD direction
+    (D-3551's zero-slack arm already refuses a ceiling standing above its measurement), so three cases must hold:
+
+      - a compliant run adopts whatever is declared, including a LICENSED raise (D-3557's paid door);
+      - a run that moved the declaration DOWN adopts it too - lowering a ceiling can never mute a rail;
+      - only an UNPAID raise is refused adoption, so it trips the raise arm on EVERY run instead of being laundered
+        into the baseline by the first reading that happened to disagree with it.
+
+    WHAT THIS DOES NOT WEAKEN. The mute this pre-image exists to refuse is "raise the ceiling to exactly the debt it
+    measures". A refusal is not a mute, and this rule cannot adopt a number a refusal rejected - so the tree stays red,
+    with the raise arm named, for as long as the unpaid number stands in config. The BREACH arm never consults the
+    baseline at all (`observed > ceiling`), so a licensed raise still cannot buy silence above the ceiling (D-3557).
+
+    AND IT REMOVES A LATE CHARGE OF THE SAME FAMILY AS D-3551's. Under the old pre-image, a payment (70 -> 69) was
+    recorded and PASSED, and the NEXT run refused the declaration that had just been earned. Here the baseline moves
+    with the declaration in the very run that measures it, so a shrink or a paid raise is never charged one run late.
     """
-    return observed if compliant else (anchor if anchor is not None else observed)
+    if previous is None:
+        return ceiling
+    return ceiling if (compliant or ceiling <= previous) else previous
 
 
-def axis_block(anchor: int | None, ceiling: int, observed: int, compliant: bool) -> dict:
-    """One axis's four facts, in the shape every axis already uses (D-3543): one mechanism to read, one to get right."""
+def axis_block(previous: int | None, ceiling: int, observed: int, compliant: bool) -> dict:
+    """One axis's four facts, in the shape every axis already uses (D-3543): one mechanism to read, one to get right.
+
+    `ceiling` is what config declared THIS run; `baseline` is what the next run compares against. They are equal
+    except in the one state that matters - an unpaid raise, where the rail declines to record the number it just
+    refused (BUG-1611). A reader that sees them differ knows a raise was attempted and not paid for.
+    """
     return {
-        "undecidable": anchor_value(anchor, observed, compliant),
         "ceiling": ceiling,
+        "baseline": recorded_baseline(previous, ceiling, compliant),
         "observed": observed,
         "compliant": compliant,
     }
 
 
+def read_baseline(block: dict) -> int | None:
+    """The ceiling a previous run was held to, from a file this code may not have written.
+
+    ONE transitional read, and it is deliberate rather than tidiness: `temp/` is gitignored, so the file on disk was
+    written by the old writer and its `ceiling` key held the number that run was JUDGED against - the same question
+    this key now answers. Reading it as the baseline is what lets the repair take effect on the very next run instead
+    of demanding a hand-edited state file, and it cannot resurrect the defect: the defect was the OBSERVATION being
+    used as the pre-image, and the observation was never the value under the `ceiling` key.
+    """
+    for key in ("baseline", "ceiling"):
+        value = block.get(key)
+        if isinstance(value, int) and not isinstance(value, bool):
+            return value
+    return None
+
+
+def _count(value: object) -> int | None:
+    """A count read off a state file, or None when the file does not carry one - never an invented zero (BUG-1601)."""
+    return value if isinstance(value, int) and not isinstance(value, bool) else None
+
+
 def state_payload(
-    anchor: int | None,
+    previous: int | None,
     ceiling: int,
     observed: int,
     compliant: bool,
     day: str,
     *,
-    must_anchor: int | None,
+    must_previous: int | None,
     must_ceiling: int,
     must_observed: int,
     must_compliant: bool,
-    outstanding_anchor: int | None = None,
+    outstanding_previous: int | None = None,
     outstanding_ceiling: int = 0,
     outstanding_observed: int = 0,
     outstanding_compliant: bool = False,
-    must_outstanding_anchor: int | None = None,
+    must_outstanding_previous: int | None = None,
     must_outstanding_ceiling: int = 0,
     must_outstanding_observed: int = 0,
     must_outstanding_compliant: bool = False,
 ) -> str:
-    """The rail's memory: two facts per axis, and each anchor moves only on a COMPLIANT run (BUG-1507, D-3523).
+    """The rail's memory: what each axis DECLARED, what it was HELD TO, and what it MEASURED (BUG-1507, BUG-1611).
 
-    `undecidable` is the ANTI-MUTE ANCHOR, not the observation: `check_gate_oracle.ceiling_fault` refuses a ceiling
-    raised above it, so writing a RED count here would let the next edit raise the ceiling to exactly the debt it
-    measures - the fix for a blind recorder would then have disarmed the rule the recorder exists to serve. So the
-    anchor is the last COMPLIANT count (unchanged behaviour) and the OBSERVATION is a second fact that is always
-    written, with its date. Before this, a red run returned before writing anything, so the file held the last
-    flattering reading and the interval in which the debt GREW - 61 recorded on 2026-11-12, 94 measured on
-    2026-11-15 - had no witness at all. A recorder that writes only when it is happy reports its mood, not the state.
+    THE OBSERVATION IS WRITTEN WHATEVER IT SAYS. Before BUG-1507 a red run returned before writing anything, so the
+    file held the last flattering reading and the interval in which the debt GREW - 61 recorded on 2026-11-12, 94
+    measured on 2026-11-15 - had no witness at all. A recorder that writes only when it is happy reports its mood,
+    not the state.
+
+    THE BASELINE IS NOT THE OBSERVATION, and separating them is BUG-1611. Writing the observation as the pre-image
+    let a RED count become the number the next edit could raise its ceiling to (BUG-1507's dilemma); writing only the
+    last COMPLIANT observation as the pre-image made the pre-image unreachable whenever the run could not go green
+    (BUG-1611's deadlock). The pre-image is therefore a third fact - the last ACCEPTED CEILING - computed in
+    `recorded_baseline`, which is the ONE home of that rule.
 
     EVERY AXIS IS THE SAME SHAPE ON PURPOSE (D-3543, D-3547): each named axis carries the identical four keys, so
     there is one mechanism to read, one to get right, and one place a future fix (T-445: this file lives in a
-    gitignored temp/, so `rm temp/*` still buys a fresh anchor for EVERY axis) has to change. A different shape for a
+    gitignored temp/, so `rm temp/*` still buys a fresh baseline for EVERY axis) has to change. A different shape for a
     later axis would have doubled the surface a mute has to be closed on.
 
     THE TWO OUTSTANDING AXES ARE DEFAULTED ON PURPOSE, and it is the one place a default is honest here: they are
@@ -1124,17 +1314,14 @@ def state_payload(
     themselves are never defaulted - those are read from config and refused when absent.
     """
     payload = {
-        "undecidable": anchor_value(anchor, observed, compliant),
-        "ceiling": ceiling,
-        "observed": observed,
+        **axis_block(previous, ceiling, observed, compliant),
         "observed_at": day,
-        "compliant": compliant,
-        "must": axis_block(must_anchor, must_ceiling, must_observed, must_compliant),
+        "must": axis_block(must_previous, must_ceiling, must_observed, must_compliant),
         "outstanding": axis_block(
-            outstanding_anchor, outstanding_ceiling, outstanding_observed, outstanding_compliant
+            outstanding_previous, outstanding_ceiling, outstanding_observed, outstanding_compliant
         ),
         "must_outstanding": axis_block(
-            must_outstanding_anchor,
+            must_outstanding_previous,
             must_outstanding_ceiling,
             must_outstanding_observed,
             must_outstanding_compliant,
@@ -1173,9 +1360,9 @@ def slack_verdict(axis: Axis) -> str:
     step - because a fault is cheapest at the instant it becomes true.
 
     WHY IT IS NOT A CONFIG KEY. `shrink_only` is declared in config, but a `slack_allowed` key would be a mute in one
-    line: set it true and every axis below its ceiling stops being charged, which is precisely the door the anchor
+    line: set it true and every axis below its ceiling stops being charged, which is precisely the door the baseline
     exists to close. Zero slack is the DOCTRINE of these four axes, not a tolerance, so it lives here as code the
-    anchor cannot loosen, and the axis's own ceiling already carries the number.
+    baseline cannot loosen, and the axis's own ceiling already carries the number.
 
     A ceiling ABOVE its measurement is the room a later edit would use to let an owed instrument degrade without a red:
     the debt can rise to the ceiling and nothing notices. That is why the recorded number must never be slack.
@@ -1301,39 +1488,34 @@ def main(argv: list[str] | None = None) -> int:
     if state.is_file():
         try:
             raw = json.loads(state.read_text(encoding="utf-8"))
-            previous = int(raw["undecidable"])
-            last_observation = int(raw["observed"]) if raw.get("observed") is not None else None
+            #: BUG-1611: THE PRE-IMAGE IS THE LAST ACCEPTED CEILING, never the last observed count. The old read
+            #: (`previous = raw["undecidable"]`) is what made this rail unfixable by any config value: a ceiling that
+            #: had never moved was charged as a RAISE because the debt had risen to meet it.
+            previous = read_baseline(raw)
+            last_observation = _count(raw.get("observed"))
             must_block = raw.get("must") or {}
-            must_previous = int(must_block["undecidable"]) if must_block.get("undecidable") is not None else None
-            must_last_observation = (
-                int(must_block["observed"]) if must_block.get("observed") is not None else None
-            )
+            must_previous = read_baseline(must_block)
+            must_last_observation = _count(must_block.get("observed"))
             #: THE TWO OUTSTANDING AXES ARE READ THE SAME WAY, and a file written before D-3547 simply has no block:
             #: `previous` stays None, which `ceiling_fault` reads as a FIRST OBSERVATION rather than as a pass. That
             #: is the correct reading - the axis has never been seen before - and it is why the born-at-measurement
             #: value below is lawful on the day it lands.
             owed_block = raw.get("outstanding") or {}
-            outstanding_previous = (
-                int(owed_block["undecidable"]) if owed_block.get("undecidable") is not None else None
-            )
-            outstanding_last_observation = (
-                int(owed_block["observed"]) if owed_block.get("observed") is not None else None
-            )
+            outstanding_previous = read_baseline(owed_block)
+            outstanding_last_observation = _count(owed_block.get("observed"))
             must_owed_block = raw.get("must_outstanding") or {}
-            must_outstanding_previous = (
-                int(must_owed_block["undecidable"]) if must_owed_block.get("undecidable") is not None else None
-            )
-            must_outstanding_last_observation = (
-                int(must_owed_block["observed"]) if must_owed_block.get("observed") is not None else None
-            )
+            must_outstanding_previous = read_baseline(must_owed_block)
+            must_outstanding_last_observation = _count(must_owed_block.get("observed"))
         except (OSError, ValueError, KeyError, TypeError):
             previous = last_observation = must_previous = must_last_observation = None
             outstanding_previous = outstanding_last_observation = None
             must_outstanding_previous = must_outstanding_last_observation = None
     #: D-3557: the WORKING-TREE licence, read ONCE per run. The commit boundary refuses an unpaid raise outright;
-    #: this arm exists so a LAW paid raise can actually take effect in the tree that `just health` reads. Without it
-    #: the anti-mute anchor froze one count below a licensed rise and the rail stayed red for ever on a move the
-    #: tree had just authorised - the licence worked at the boundary and was refused by the reader.
+    #: this arm exists so a LAW paid raise can actually take effect in the tree that `just health` reads. The first
+    #: live use proved the reader refused it: D-3556 wired the licence into the COMMIT BOUNDARY only, so the runtime
+    #: arm compared the new ceiling against a pre-image that a paid raise could never advance - the licence worked at
+    #: the boundary and was refused by the reader. BUG-1611 then removed the last way that freeze could happen
+    #: WITHOUT a licence, which is why this arm and the baseline repair are one act and not two.
     paid_axes = licensed_axes_worktree(CFG_REL, AXIS_KEYPATHS, LICENCE_PATH)
     verdict = ceiling_verdicts(
         Axis("", ceiling, undecidable, previous),
@@ -1390,23 +1572,23 @@ def main(argv: list[str] | None = None) -> int:
     #: only reading the file ever held was a flattering one and the growth of the debt had no witness. The verdict
     #: is unchanged - a breach still exits 1 - but it no longer costs the record.
     state.parent.mkdir(parents=True, exist_ok=True)
-    #: EACH ANCHOR FOLLOWS ITS OWN AXIS, not the combined verdict (D-3543): a MUST breach must not freeze the TOTAL
-    #: anchor, or the two axes would silently share one memory and the total would stop reporting its own direction.
+    #: EACH AXIS IS HELD TO ITS OWN BASELINE, not the combined verdict (D-3543): a MUST breach must not freeze the
+    #: TOTAL baseline, or the two axes would silently share one memory and the total would stop reporting its direction.
     payload = state_payload(
         previous,
         ceiling,
         undecidable,
         ceiling_fault(ceiling, undecidable, previous) == "",
         date.today().isoformat(),
-        must_anchor=must_previous,
+        must_previous=must_previous,
         must_ceiling=must_max,
         must_observed=undecidable_must,
         must_compliant=ceiling_fault(must_max, undecidable_must, must_previous) == "",
-        outstanding_anchor=outstanding_previous,
+        outstanding_previous=outstanding_previous,
         outstanding_ceiling=outstanding_max,
         outstanding_observed=outstanding,
         outstanding_compliant=ceiling_fault(outstanding_max, outstanding, outstanding_previous) == "",
-        must_outstanding_anchor=must_outstanding_previous,
+        must_outstanding_previous=must_outstanding_previous,
         must_outstanding_ceiling=must_outstanding_max,
         must_outstanding_observed=outstanding_must,
         must_outstanding_compliant=(

@@ -43671,3 +43671,132 @@ decisions:
     1-3 are LIVE BEHAVIOURS on a stub engine; clause 4 is a STATISTICAL PROPERTY of a frozen ledger. Merging them would have produced a script that either cannot run without a socket or cannot claim a margin,
     and the honest disposition of a rail is to measure the smallest thing that can be false. The second lesson is C12-shaped and was paid for here: `interruption_key: stall_warn_seconds` exists so this
     decision declares NO new number. A second adjacent threshold ("a gap over X is not a call") would be a second place to be wrong about the same idea, and nobody has measured an X.'
+- id: D-3589
+  state: ACTIVE
+  date: 2026-11-19
+  by: assistant (BUG-1611 repair, measured and landed this session)
+  category: RAIL MEMORY / SELF-PERPETUATING GUARD (BUG-1611, amends the pre-image clause of D-3523/D-3543/D-3547 without retiring them)
+  title: ONE NUMBER WAS DOING TWO JOBS - THE DECIDABILITY RAIL'S PRE-IMAGE IS THE LAST ACCEPTED CEILING, NOT THE LAST COMPLIANT OBSERVATION, SO A FAULT CAN NO LONGER FREEZE ITS OWN REPAIR
+  bugs:
+  - BUG-1611
+  files:
+  - scripts/check_task_decidability.py
+  - config/decidability.yaml
+  decision: 'THE RAIL THAT GUARDS THE CEILING COULD NOT RECORD WHAT IT MEASURED, SO IT FROZE ITS OWN PRE-IMAGE AND REPRODUCED
+
+    THE SAME REFUSAL FOR EVER. It compared the declared ceiling against the last COMPLIANT observation - but the RAISE
+
+    arm is itself what turned a run non-compliant, so the pre-image could only advance on a green run that the arm
+
+    prevented. MEASURED 2026-11-19: `outstanding` read {anchor 62, ceiling 63, observed 63, compliant false}; 63 gave
+
+    "ceiling RAISED to 63 while the previous run observed 62 fault(s)", 62 gave "63 fault(s) exceed the declared
+
+    ceiling of 62", and 64 gave both. NO VALUE IN CONFIG SATISFIED ALL ARMS - the gate was unsatisfiable by
+
+    construction, and it had been reached by a LAWFUL act (T-468 declared `instrument_missing`, a permitted vocabulary
+
+    that 62 rows already carried: a vocabulary may permit a declaration the ceiling cannot accommodate, and that is the
+
+    contract disagreeing with itself).
+
+
+    THE DEFECT IS NOT THE BRANCH, IT IS THE CONFLATION. Two questions were wearing one number: "what did we last
+
+    MEASURE?" and "what will we ALLOW next time?". They have different answers exactly when a guard is doing its job,
+
+    so the memory now carries them as different keys - `observed` (always written, with its date, since BUG-1507) and
+
+    `baseline` (the ceiling the next run compares against). The `undecidable` anchor is RETIRED: with the raise arm
+
+    reading `baseline` it had no reader left, and a field whose name says "undecidable" while it holds a count is the
+
+    kind of second truth C12 exists to prevent.
+
+
+    ONE PREDICATE, `recorded_baseline`: the declaration is ADOPTED unless it MOVED UP on a run that did not pass.
+
+    Three cases, and each is load-bearing - a compliant run adopts whatever is declared, including a LICENSED raise
+
+    (D-3557''s paid door); a run that moved the declaration DOWN adopts it too, because lowering a ceiling can never
+
+    mute a rail; and only an UNPAID raise is refused adoption, so it keeps tripping the raise arm on EVERY run instead
+
+    of being laundered into the baseline by the first reading that happened to disagree with it. A first-ever run takes
+
+    the declared ceiling, never the count it measured - the old code wrote the RED count, which is how the first edit
+
+    after a red run could raise a ceiling to exactly the debt it measured.
+
+
+    WHAT THIS DOES NOT WEAKEN. The BREACH arm (`observed > ceiling`) never consults the baseline, so a licensed raise
+
+    cannot buy silence above the ceiling. The commit boundary''s licence door is untouched and still compares the STAGED
+
+    ceiling against HEAD, so an unpaid raise is still refused there on every attempt. Zero-slack is untouched. And it
+
+    removes a LATE CHARGE of the family D-3551 already paid for: a payment (70 -> 69) is now recorded and declared in
+
+    the same run, instead of landing green and being refused one run later.
+
+    '
+  measured: 'MEASURED 2026-11-19, $0, no model. BEFORE: `python3 scripts/check_task_decidability.py` refused every run with
+
+    "outstanding: ceiling RAISED to 63 while the previous run observed 62 fault(s): a ceiling may only decrease, so a
+
+    rail born red cannot be muted by editing config", and `temp/decidability_last.json` read
+
+    {"outstanding": {"undecidable": 62, "ceiling": 63, "observed": 63, "compliant": false}} - the ceiling had never
+
+    moved; the debt rose INTO it. AFTER, same command, same tree: 119 live rows, all four axes compliant, exit 0,
+
+    outstanding 63 = 0 undecidable + 63 owed, MUST 15 = 0 + 15, and the state file reads
+
+    {"outstanding": {"ceiling": 63, "baseline": 63, "observed": 63, "compliant": true}}. ONE EARLIER PARTIAL REPAIR
+
+    LANDED IN THE SAME ACT: `must_outstanding_max` 16 -> 15, the lawful shrink the rail itself demanded, which removed
+
+    the MUST faults and left the structural deadlock as the only remaining fault.
+
+    '
+  verification: 'Re-runnable and deterministic. `python3 scripts/check_task_decidability.py --selftest` exits 0 with a new
+
+    6-control BUG-1611 group, of which TWO fail on the old code (the recorded deadlock is no longer a raise; a
+
+    first-ever RED run takes the declared ceiling) and ONE asserts that the OLD pre-image still deadlocks in the same
+
+    test - a control that cannot fail proves nothing (BUG-1584''s lesson, which also refuses a group that is not folded
+
+    into the verdict: the return now names `deadlock_ok`). `python3 -m ruff check` clean. The mutation registry''s SIX
+
+    entries for this file still KILL (base rc 0 -> mutated rc 1, measured via the gate''s own `measure`/`classify`), so
+
+    the rewrite did not make any declared rule untestable. The repair needed NO hand edit of the state file: one
+
+    transitional read (`read_baseline`) accepts the old `ceiling` key as the baseline, with its own control.
+
+    '
+  rationale: 'THE GENERAL RULE, EARNED AGAIN: a pre-image that can only advance on a PASS is a guard that can deadlock itself,
+
+    and the deadlock is invisible because the rail looks like it is working - it refuses, loudly, correctly-sounding,
+
+    for ever, while the tree it guards cannot obey. The test for the class is mechanical: ask of every persisted
+
+    pre-image "can the condition that advances this be prevented by the rule it feeds?", and of every pair of arms
+
+    "is there a state in which no value satisfies both?". Here the answer was yes on both counts, and the reachable
+
+    state is now pinned by a control.
+
+
+    It is also the SECOND instance of the family BUG-1507 opened: a recorder that writes only when it is happy reports
+
+    its mood, not the state (D-3523), and this repair completes that ruling''s intent rather than reversing it - which
+
+    is why D-3523, D-3543, D-3547 and D-3551 stay IN FORCE and only the pre-image CLAUSE moves. The retained lesson is
+
+    narrower and more useful than "write everything": SEPARATE WHAT YOU MEASURED FROM WHAT YOU WILL ALLOW, and make
+
+    only an ILLEGAL move un-adoptable.
+
+    '

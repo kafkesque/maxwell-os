@@ -11,10 +11,12 @@
 #     must sign), `third_party_owed` (the answer lives outside this tree), `instrument_missing` (an instrument
 #     should exist and does not - a task of its own). A fourth would have to be vaguer than all three.
 #   * the CEILINGS of undecidable rows, and since D-3543 there are TWO on purpose: the TOTAL, and the LOAD-BEARING
-#     subset (priority MUST). Both are SHRINK-ONLY, enforced by the same imported reader: a ceiling RAISED above what
-#     a previous run observed is refused, because that is the one move that mutes a rail born red (same mechanism as
-#     config/gate_oracle.yaml, same reader rule). The subset needs its own because a DECLARATION pays the total
-#     without building anything, so one number would let the cheap rows buy silence for the load-bearing ones.
+#     subset (priority MUST). Both are SHRINK-ONLY, enforced by the same imported reader: a ceiling RAISED above the
+#     last ACCEPTED ceiling is refused (D-3589; it read "above what a previous run OBSERVED" until BUG-1611, which is
+#     what let an inflow that met an already-declared ceiling be charged as a phantom raise for ever), because that is
+#     the one move that mutes a rail born red (same mechanism as config/gate_oracle.yaml, same reader rule). The subset
+#     needs its own because a DECLARATION pays the total without building anything, so one number would let the cheap
+#     rows buy silence for the load-bearing ones.
 #
 # THE BIRTH RULE THIS CONFIG FEEDS. `scripts/task_register.py` refuses a NEW row that names no command and declares
 # no reason - and it asks a PURE predicate (`scripts/lib/decidability.py#reason_faults`), syntax only, because the
@@ -54,9 +56,11 @@ ceiling:
   #: read closed is not a requirement, it is a wish, so the subset has its own ceiling and it too MAY ONLY FALL.
   #: BORN AT THE MEASUREMENT (26), not at an aspiration: a rail born red is the one a reader learns to ignore, and
   #: the axis exists to stop a MUTE, not to demand payment today. Every fall is a payment; the floor is 0.
-  #: ITS ANCHOR LIVES IN THE SAME FILE AS THE TOTAL'S, and therefore inherits the same weakness T-445 exists to pay
-  #: (`rm temp/*` buys a fresh anchor on a machine whose temp has been cleaned). That is ONE hole with one owner and
-  #: one repair, not two holes with two.
+  #: ITS BASELINE LIVES IN THE SAME FILE AS THE TOTAL'S, and therefore inherits the same weakness T-445 exists to pay
+  #: (`rm temp/*` buys a fresh baseline on a machine whose temp has been cleaned). That is ONE hole with one owner and
+  #: one repair, not two holes with two. "ANCHOR" WAS ITS NAME UNTIL D-3589: the field held the last ACCEPTED CEILING,
+  #: and calling it an anchor while it was written from an OBSERVATION is what made a lawful inflow read as a raise
+  #: and froze the rail for ever (BUG-1611). The word changed because the fact did.
   #: SHRUNK 26 -> 24 (2026-11-17, the first payment under this axis): T-395 CLOSED (its answer sheet was filled by a
   #: human and the scorer scored it on 2026-11-15, and nothing re-read the state) and T-325 was GATED on
   #: scripts/check_supersession_graph.py, whose R1-R8 ARE the admission gate that row defines. The debt fell, so the
@@ -172,6 +176,11 @@ ceiling:
 #: and it cannot be deleted. To raise a ceiling: mint the decision FIRST, then write the id here and the new number
 #: in the same commit. A licence left behind after its raise is inert (it names an id that is no longer NEW), so it
 #: can never license a later edit for free.
+#: THIS IS THE DOOR THE WORKING TREE CANNOT REACH ON ITS OWN (D-3589, 2026-11-19). The commit boundary asks "did the
+#: STAGED ceiling rise against HEAD?", so a ceiling ALREADY raised at HEAD is invisible to it - which is exactly why
+#: the runtime arm had to stop freezing its own baseline. Two arms, two questions: the BOUNDARY refuses a raise no
+#: decision paid for; the RUN compares the ceiling against the last ACCEPTED ceiling, so a refusal is never
+#: laundered into a memory by the next reading.
 #: LIVE LICENCE (D-3557, 2026-11-18) - the FIRST use of this mechanism, and it exists because the alternative was
 #: to suppress the finding. Closing BUG-1591 attached the DEPLOYMENT limb and measured, in the same act, that the
 #: OUTCOME limb has no surface anywhere in the tree: `sqlite_master` holds only fbs, its FTS mirrors, the sqlite-vec

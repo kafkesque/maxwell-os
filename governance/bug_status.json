@@ -3,8 +3,8 @@
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
   "total_ids": 1454,
-  "open_n": 364,
-  "closed_n": 1088,
+  "open_n": 363,
+  "closed_n": 1089,
   "held_n": 2,
   "c15_threshold": 5,
   "c15_must_append_to_handoffs": true,
@@ -3805,15 +3805,6 @@
       ]
     },
     {
-      "id": "BUG-1611",
-      "title": "(HIGH, OPEN 2026-11-19) \u2014 ONE SHRINK-ONLY CEILING IS IN A DEADLOCK: THE REFUSAL BLOCKS THE STATE WRITE, SO ITS PRE-IMAGE NEVER ADVANCES AND",
-      "events": 1,
-      "artifacts": [
-        "scripts/check_task_decidability.py",
-        "temp/decidability_last.json"
-      ]
-    },
-    {
       "id": "BUG-1612",
       "title": "(HIGH, OPEN 2026-11-19) \u2014 THE DERIVED FACE ASSERTED THREE THINGS IT DID NOT DO: AN INVISIBLE CRITICAL, A \"NEWEST FIRST\" LIST FROZEN ON THE",
       "events": 1,
@@ -4908,7 +4899,8 @@
     "BUG-1605",
     "BUG-1606",
     "BUG-1608",
-    "BUG-1609"
+    "BUG-1609",
+    "BUG-1611"
   ],
   "held": [
     {

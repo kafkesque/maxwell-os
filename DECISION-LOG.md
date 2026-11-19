@@ -13,11 +13,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1684 decisions (census stamp bb33c54971c8a50c, 2026-11-19) · 1454 bugs (364 open / 1088 closed / 2 held; highest OPEN = BUG-1612) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1685 decisions (census stamp 8e9289044d8c85da, 2026-11-19) · 1454 bugs (363 open / 1089 closed / 2 held; highest OPEN = BUG-1612) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1684 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 945 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1684, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1685 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 946 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1685, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 364 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 13 · 🟧 HIGH 103 · 🟨 MED 197 · 🟩 LOW 51 · UNLABELLED 0 (BUG-757) of 364 open.
+> Open BUGS by severity (population = the census's 363 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 13 · 🟧 HIGH 102 · 🟨 MED 197 · 🟩 LOW 51 · UNLABELLED 0 (BUG-757) of 363 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -70,7 +70,7 @@
 >
 > **Open bugs, most severe first:** 🟥 BUG-264 · 🟥 BUG-464 · 🟥 BUG-465 · 🟥 BUG-468 · 🟥 BUG-475 · 🟥 BUG-484 · 🟥 BUG-524 · 🟥 BUG-559 · 🟥 BUG-638 · 🟥 BUG-642 · 🟥 BUG-650 · 🟥 BUG-651.
 >
-> _the face is a VIEW: 12 of 364 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 363 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 <!-- GOV-INDEX:END -->
 
 <!-- GOV-HISTORY:START (D-2981/D-2986) - below this line a face makes NO LIVE CLAIM: the INDEX sections are declared HAND INDEXES (row-joined on every run of the rail, never the authority) and the rest is DATED HISTORY (append-only). The DERIVED block above is the ONE authority for the current state. -->
@@ -17061,3 +17061,50 @@ rather than deleted: a requirement that cannot be met gets re-scoped on the reco
 **Rail state after this decision:** `check_call_deadline.py` GREEN (10/10 landmarks, 2/2 config keys, clauses
 [1, 2, 3, 4]); `--selftest` 12/12, of which two controls are new and both test supersession in a different
 direction; `check_deadline_margin.py --selftest` 10/10.
+### D-3589 — ONE NUMBER WAS DOING TWO JOBS
+
+**The rail was not wrong. It was unfixable.** Every run of `scripts/check_task_decidability.py` printed the same
+refusal: *outstanding: ceiling RAISED to 63 while the previous run observed 62 fault(s)*. It was reading the truth
+correctly and doing nothing wrong — and there was no value of the ceiling that would let it pass. 63 was "a raise",
+62 was "a breach", 64 was both. The gate that guards the ceiling had become the thing the tree could not satisfy.
+
+**How it got there, and why it was lawful.** The ceiling was declared at 63 while the debt stood at 62. Then a task
+row declared `instrument_missing` — a reason the config's own vocabulary permits, which 62 rows already carried —
+and the debt rose to 63, exactly meeting the ceiling. Nothing improper happened at any step. The contract simply
+permitted a declaration the ceiling could not accommodate, and the two halves of the same file disagreed with each
+other about what was allowed.
+
+**The defect was not the branch, it was the conflation.** The rail remembered the last **compliant observation** and
+compared the ceiling against it. But the comparison is what made runs non-compliant, so the memory could only
+advance on a run that the memory itself prevented. Two questions were wearing one number:
+
+> what did we last **measure**?  ·  what will we **allow** next time?
+
+They have different answers precisely when a guard is doing its job. So they are now different keys: `observed`,
+written on every run with its date (BUG-1507's ruling, intact), and `baseline`, the ceiling the next run is held to.
+The `undecidable` anchor is retired — with the raise arm reading the baseline it had no reader left, and a field
+named "undecidable" holding a count is a second truth by another name.
+
+**One predicate decides adoption.** A declaration is adopted unless it **moved up on a run that did not pass**:
+
+- a compliant run adopts whatever is declared, including a licensed raise (D-3557's paid door);
+- a run that moved the declaration **down** adopts it, because lowering a ceiling can never mute a rail;
+- an **unpaid raise is refused adoption**, so it trips the raise arm on every run instead of being laundered into the
+  baseline by the next reading that disagrees with it;
+- a first-ever run takes the declared ceiling, never the count it measured — the old code wrote the red count, which
+  is how the first edit after a red run could raise a ceiling to exactly the debt it measured.
+
+**What it does not weaken.** The breach arm never consults the baseline, so a licensed raise cannot buy silence above
+the ceiling. The commit boundary still compares the staged ceiling against HEAD, so an unpaid raise is still refused
+there on every attempt. Zero-slack is untouched. And it removes a **late charge** of the family D-3551 already paid
+for: a payment is now recorded and declared in the same run, not green now and refused next time.
+
+**The instruments that could have caught this earlier.** The defect was found by sweeping 32 live gates rather than
+by reading the bug register — the register had no row for it. Its acceptance criteria are now five controls, two of
+which fail on the old code and one of which asserts that the **old** pre-image really does deadlock, so the group
+can be seen to fail. The six mutation entries for this file still kill their controls, which is how the rewrite is
+known not to have made any declared rule untestable.
+
+**Rail state after this decision:** `check_task_decidability.py` GREEN — 119 live rows, four axes compliant,
+outstanding 63 = 0 undecidable + 63 owed, MUST 15, `--selftest` exit 0. `must_outstanding_max` 16 → 15 was the
+lawful shrink the rail demanded in the same act.

@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1684 decisions (census stamp bb33c54971c8a50c, 2026-11-19) · 1454 bugs (364 open / 1088 closed / 2 held; highest OPEN = BUG-1612) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1685 decisions (census stamp 8e9289044d8c85da, 2026-11-19) · 1454 bugs (363 open / 1089 closed / 2 held; highest OPEN = BUG-1612) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1684 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 945 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1684, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1685 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 946 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1685, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 364 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 13 · 🟧 HIGH 103 · 🟨 MED 197 · 🟩 LOW 51 · UNLABELLED 0 (BUG-757) of 364 open.
+> Open BUGS by severity (population = the census's 363 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 13 · 🟧 HIGH 102 · 🟨 MED 197 · 🟩 LOW 51 · UNLABELLED 0 (BUG-757) of 363 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -65,7 +65,7 @@
 >
 > **Open bugs, most severe first:** 🟥 BUG-264 · 🟥 BUG-464 · 🟥 BUG-465 · 🟥 BUG-468 · 🟥 BUG-475 · 🟥 BUG-484 · 🟥 BUG-524 · 🟥 BUG-559 · 🟥 BUG-638 · 🟥 BUG-642 · 🟥 BUG-650 · 🟥 BUG-651.
 >
-> _the face is a VIEW: 12 of 364 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 363 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 <!-- GOV-INDEX:END -->
 
 <!-- GOV-HISTORY:START (D-2981/D-2986) - below this line a face makes NO LIVE CLAIM: the INDEX sections are declared HAND INDEXES (row-joined on every run of the rail, never the authority) and the rest is DATED HISTORY (append-only). The DERIVED block above is the ONE authority for the current state. -->
@@ -52380,3 +52380,51 @@ against the claim in its own heading — not only against its input.**
 CONTROLS ADDED (both fail if the fix is reverted): the bug lane names the rows it did not print (counted TWICE, so
 deleting the bug-lane call cannot stay green on the pipeline lane's note); the decision lane prints a NEWER legacy id
 before an OLDER one, which fails immediately if anyone goes back to parsing ids.
+
+## BUG-1611 (HIGH, FIXED 2026-11-19 by D-3589) — ONE SHRINK-ONLY CEILING WAS IN A DEADLOCK: THE REFUSAL BLOCKED THE STATE WRITE, SO ITS PRE-IMAGE NEVER ADVANCED AND THE SAME FAULT REPEATED EVERY RUN
+
+THE REMEDY AS APPLIED, AND THE ONE PLACE IT IS NARROWER THAN DECLARED. The declared remedy said "the RAISE arm
+compares the ceiling against the last RECORDED CEILING, so lawful inflow shows up as a BREACH". Half of that was
+right, half was loose, and the loose half matters: an inflow that MEETS an already-declared ceiling is not a breach
+and must not be charged as one - in this very case the ceiling was already 63 and the debt rose to 63, so the honest
+reading is COMPLIANT. A breach is `observed > ceiling`, unchanged and untouched. What the repair actually does:
+
+    observed   written on EVERY run, with its date (BUG-1507's ruling, intact)
+    baseline   the ceiling the NEXT run compares against - the last ACCEPTED ceiling
+    ceiling    what config declared THIS run, so a reader can see them differ and know a raise was refused
+
+ONE PREDICATE, `recorded_baseline`: a declaration is ADOPTED unless it MOVED UP on a run that did not pass. Compliant
+runs adopt (including a LICENSED raise, D-3557's paid door); a run that LOWERED its ceiling adopts, because lowering
+can never mute a rail; only an UNPAID raise is refused adoption, so it trips the raise arm on EVERY run instead of
+being laundered into the baseline by the first reading that disagreed with it; and a first-ever run takes the
+DECLARED ceiling, never the count it measured - the old code wrote the red count, which is how the first edit after a
+red run could raise a ceiling to exactly the debt it measured (BUG-1507's original dilemma, closed properly here).
+
+WHAT WAS NOT WEAKENED, AND IS NOW PINNED BY A CONTROL RATHER THAN BY ARGUMENT. The BREACH arm never consults the
+baseline, so a licensed raise cannot buy silence above the ceiling. The COMMIT BOUNDARY's licence door is untouched
+(it still compares the STAGED ceiling against HEAD, so an unpaid raise is refused there on every attempt). Zero-slack
+is untouched. And the fix removes a LATE CHARGE of the family D-3551 already paid for: a payment (70 -> 69) is now
+recorded AND declared in the same run, instead of landing green and being refused one run later.
+
+THE THREE ACCEPTANCE CONTROLS AS DECLARED, PLUS TWO THE DECLARATION DID NOT ASK FOR:
+
+ (a) a run over a non-compliant population STILL records what it saw - `MEMORY: a RED run still RECORDS the
+     observation it saw` and `...a ceiling LOWERED on a RED run is still adopted`, both green;
+ (b) an unlicensed raise is still REFUSED and its number is NOT adopted - `BUG-1611: an UNPAID raise is still
+     REFUSED, and the refused number is not adopted as the baseline`, green;
+ (c) two consecutive runs over an unchanged population produce ONE distinct state - `BUG-1611: two runs over an
+     UNCHANGED population write ONE state`, green;
+ (d) THE DECLARATION'S OWN TEST: the recorded deadlock must stop being a raise - green, and beside it a control
+     asserting that the OLD pre-image really did deadlock (`RAISED to 63`), so the group is SEEN to be able to fail;
+ (e) the repair lands with NO hand edit - `read_baseline` accepts the old file's `ceiling` key as the baseline.
+
+MEASURED AFTER: 119 live rows, all four axes compliant, `outstanding` 63 = 0 undecidable + 63 owed, MUST 15 = 0 + 15,
+exit 0, and `temp/decidability_last.json` reads
+{"outstanding": {"ceiling": 63, "baseline": 63, "observed": 63, "compliant": true}}. The rail had refused the SAME
+sentence on every run for a day; it now reads the same tree and passes, because the tree was never the problem.
+
+THE CLASS RULE THIS EARNS, AND IT IS MECHANICAL: for every persisted pre-image, ask "can the condition that advances
+this be prevented by the rule it feeds?", and for every pair of arms over one state, ask "is there a state in which NO
+value satisfies both?". This rail answered YES to both and nobody had asked. The sweep that found it (32 live gates,
+each run with its own arguments) is the instrument that answers the question cheaply, and it is now the recommended
+first move whenever a ruling changes.

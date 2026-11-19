@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1699 decisions (census stamp 91ce3c22ce2141f2, 2026-11-19) · 1463 bugs (366 open / 1095 closed / 2 held; highest OPEN = BUG-1621) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1699 decisions (census stamp 91ce3c22ce2141f2, 2026-11-19) · 1464 bugs (367 open / 1095 closed / 2 held; highest OPEN = BUG-1622) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1699 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 960 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1699, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 366 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 13 · 🟧 HIGH 106 · 🟨 MED 196 · 🟩 LOW 51 · UNLABELLED 0 (BUG-757) of 366 open.
+> Open BUGS by severity (population = the census's 367 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 13 · 🟧 HIGH 107 · 🟨 MED 196 · 🟩 LOW 51 · UNLABELLED 0 (BUG-757) of 367 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -65,7 +65,7 @@
 >
 > **Open bugs, most severe first:** 🟥 BUG-264 · 🟥 BUG-464 · 🟥 BUG-465 · 🟥 BUG-468 · 🟥 BUG-475 · 🟥 BUG-484 · 🟥 BUG-524 · 🟥 BUG-559 · 🟥 BUG-638 · 🟥 BUG-642 · 🟥 BUG-650 · 🟥 BUG-651.
 >
-> _the face is a VIEW: 12 of 366 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 367 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 <!-- GOV-INDEX:END -->
 
 <!-- GOV-HISTORY:START (D-2981/D-2986) - below this line a face makes NO LIVE CLAIM: the INDEX sections are declared HAND INDEXES (row-joined on every run of the rail, never the authority) and the rest is DATED HISTORY (append-only). The DERIVED block above is the ONE authority for the current state. -->
@@ -53543,3 +53543,66 @@ THE OPEN FORK THIS ACT LEAVES, NAMED AND NOT BUNDLED: a composite that is a CONS
 class label, not a measurement. Whether the corroboration axis should be declared NOT APPLICABLE below two works (the
 D-2942 pattern for a role that asserts no factual claim) instead of scored 0.083 is a separate ontology ruling. It is
 recorded so that no future act mints a threshold on 0.083 believing it to be a calibrated score.
+
+## BUG-1622 (HIGH, OPEN 2026-11-19) — A RE-RUN MERGES INTO THE EXISTING EDITION WHILE CLAIMING TO BE A NEW RUN: `fb_id` IS SHA-256(name|definition) AND THE PRIMARY KEY IS GLOBAL, SO EVERY CLAIM THAT SURVIVES A RE-CUT IS OVERWRITTEN IN PLACE — INCLUDING ITS VERIFICATION RECORD
+
+FOUND while answering "should the next full-corpus run overwrite the 7,649 or sit beside them". The answer is that
+NEITHER is what happens today, and the third thing that does happen is worse than both. Measured by reading, nothing
+executed.
+
+THE FOUR FACTS, each read from its one home:
+  1. `fb_id = make_hash_id(name, definition)` = `sha256("name|definition")` — CONTENT-ADDRESSED and deterministic
+     (pipeline/stage2_extract.py:1186, pipeline/stage2_singletons.py:153, pipeline/stamp.py:232, schemas.py:175).
+  2. The table's primary key is `fb_id TEXT PRIMARY KEY` — GLOBAL, with no run component
+     (pipeline/stage6_commit.py:117).
+  3. The write is `INSERT OR REPLACE INTO fbs` (pipeline/stage6_commit.py:793) — a colliding id REPLACES the row,
+     carrying the new `pipeline_run_id`, `committed_at` and verification record over the old row's.
+  4. The duplicate guard `_assert_fb_id_unique` (stage6_commit.py:1093) checks duplicates WITHIN the incoming batch
+     only. It never looks at the table it is about to replace into.
+
+WHAT THAT MEANS FOR EVERY ROW A RE-RUN PRODUCES:
+  * NEW id (a claim the re-cut produced that did not exist) -> inserted. This is the GROWTH case, and it is the only
+    case that behaves the way a reader assumes.
+  * EXISTING id (the same name and definition survived the re-cut) -> REPLACED IN PLACE: the row's run id moves to the
+    new run, its `committed_at` moves, and its ENTIRE verification record is replaced by whatever the new S5 run
+    produced. Deterministic extraction (temp=0) makes this the COMMON case for a re-run of the same books, not the
+    rare one.
+  * EXISTING id with a DIFFERENT provenance (same claim text, different chunk lineage / source_ids) -> also REPLACED,
+    so the witness set moves with no record that it moved.
+
+WHY THIS IS DANGEROUS IN THREE DISTINCT WAYS, AND EACH IS SILENT:
+  (a) A DOWNGRADE WITH NO RECEIPT. `INSERT OR REPLACE` does not ask whether the incoming record is STRONGER or WEAKER
+      than the one it destroys. A served PASS row can be replaced by a QUARANTINE row. Every other writer in this tree
+      obeys a strengthen guard (the isor re-derivation REFUSED three such rows on the day this was filed); the S6 path
+      obeys none, and its write is the one that reaches the store.
+  (b) THE OLD EDITION IS PARTIALLY GUTTED, SILENTLY. Its row count falls by exactly the number of claims that survived
+      the re-cut, and nothing records that this happened. A later reader comparing "7,649" with a smaller number will
+      have no receipt to explain it.
+  (c) THE NEW RUN ID HOLDS ONLY THE CLAIMS THAT WERE NEW. Because every colliding row's run id MOVED, the new edition
+      is not a corpus — it is a FRAGMENT. And `CANONICAL_RUN` (D-2881, one home: config/anchor_family.yaml
+      store_bridge.canonical_run) is what every serving path pins to. So flipping it to the new run after ingestion
+      would make the SERVED corpus SHRINK to the fragment — the exact inversion of the seven-week freeze: ingest, and
+      the product gets smaller. Not flipping it means the new claims are inserted and INVISIBLE, so the corpus grows
+      and the product does not change.
+
+THE REMEDY, AND WHY IT IS NOT "OVERWRITE" OR "COEXIST". Content-addressing makes true coexistence impossible (there is
+one row per claim, by construction) and makes blind overwrite destructive. The only correct model is a DECLARED MERGE
+with five receipted classes per incoming id:
+    new                  -> insert
+    unchanged            -> no write (the claim and its record already agree)
+    strengthened         -> write, with the from->to of the record named
+    weakened             -> DO NOT WRITE; hold and report (the direction rule, D-3435 clause 2)
+    provenance_changed   -> write, with the witness delta named
+and a receipt that states the class per row, so "what did this run do to the edition" is answerable without inference.
+
+WHY IT IS NOT FIXED HERE. `pipeline/stage6_commit.py` is 99,856 bytes — 144 bytes under the 100,000-character cap the
+commit-boundary rail enforces. The merge policy CANNOT be added in place without either breaking the cap or growing
+declared debt in the one file that writes the store. So the policy must live in its own module (imported by S6 in two
+lines, which still costs bytes) or S6 must be SPLIT first. That cap is now a blocker on the ingestion path, and this
+entry says so rather than pretending the fix is a small one.
+
+RE-TAKE (measures whether the collision model is still the one described here, without writing anything):
+    python3 -c "import sqlite3;c=sqlite3.connect('knowledge pipeline/maxwell.db');print('pk:', [r[1] for r in c.execute('PRAGMA table_info(fbs)') if r[5]); print('runs:', c.execute('SELECT pipeline_run_id, count(*) FROM fbs GROUP BY 1').fetchall())"
+    grep -n "INSERT OR REPLACE INTO fbs" pipeline/stage6_commit.py
+    python3 -c "from pipeline.stamp import make_hash_id; print('content-addressed:', make_hash_id('n','d') == make_hash_id('n','d'))"
+

@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1689 decisions (census stamp 894cb93f1e927f78, 2026-11-19) · 1457 bugs (363 open / 1092 closed / 2 held; highest OPEN = BUG-1615) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1689 decisions (census stamp 894cb93f1e927f78, 2026-11-19) · 1458 bugs (364 open / 1092 closed / 2 held; highest OPEN = BUG-1616) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1689 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 950 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1689, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 363 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 13 · 🟧 HIGH 103 · 🟨 MED 196 · 🟩 LOW 51 · UNLABELLED 0 (BUG-757) of 363 open.
+> Open BUGS by severity (population = the census's 364 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 13 · 🟧 HIGH 104 · 🟨 MED 196 · 🟩 LOW 51 · UNLABELLED 0 (BUG-757) of 364 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -65,7 +65,7 @@
 >
 > **Open bugs, most severe first:** 🟥 BUG-264 · 🟥 BUG-464 · 🟥 BUG-465 · 🟥 BUG-468 · 🟥 BUG-475 · 🟥 BUG-484 · 🟥 BUG-524 · 🟥 BUG-559 · 🟥 BUG-638 · 🟥 BUG-642 · 🟥 BUG-650 · 🟥 BUG-651.
 >
-> _the face is a VIEW: 12 of 363 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 364 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 <!-- GOV-INDEX:END -->
 
 <!-- GOV-HISTORY:START (D-2981/D-2986) - below this line a face makes NO LIVE CLAIM: the INDEX sections are declared HAND INDEXES (row-joined on every run of the rail, never the authority) and the rest is DATED HISTORY (append-only). The DERIVED block above is the ONE authority for the current state. -->
@@ -52730,3 +52730,32 @@ THE CSV IS SUPERSEDED. `governance/displaced_domain_repair_triage_20261011.csv` 
 WHAT IS NOT CLAIMED. Not that the taxonomy is clean: **1,055 rows carry an empty domain list** (unmeasured debt, named
 and not fixed here). Not that the 34 `research & methodology` rows were wrong — they were right when written; only the
 label moved, their FBs stay where they are.
+
+## BUG-1616 (HIGH, OPEN 2026-11-19) — BOTH ISOR DRIFT LIMBS ARE OVER THEIR SHRINK-ONLY BASELINE, AND THE TWO EXISTING REMEDIES REFUSE THE ROWS THAT CAUSE IT
+
+FOUND by running the rail after the BUG-711 write and proving the write did not cause it (`isor`, `evidence_passages`
+and `definition` changed on 0 rows between the pre-write backup and the live store - the attribution is measured, not
+assumed).
+
+`python3 scripts/check_serving_gate.py` **rc=1**, two limbs:
+ (1) **9 rows** hold an isor RATING the ONE derivation no longer produces - `medium`(42 sources) stored where the
+     derivation reads `strong`(39); `strong`(75) vs `medium`(75); `medium`(23) vs `strong`(22) - against a declared
+     **shrink-only baseline of 8**. Over by 1.
+ (2) **37 rows** hold an isor SCORE the derivation no longer produces - e.g. stored `0.917` where the derivation reads
+     `0.833` - against a declared **shrink-only baseline of 0**. `isor.score` is consumed by `derive_conf_and_review` at
+     a 0.4 weight, so a stale composite is a **served confidence resting on a number nothing checked** (BUG-1394).
+
+WHY IT IS NOT CLOSED BY THE OBVIOUS ACT, MEASURED. Both remedies exist and were dry-run:
+`scripts/rederive_isor_store.py` **refuses the RAISING rows by design** - "re-derivation RAISES the rating weak ->
+medium; a repair may not mint a stronger claim" (4 rows shown); `scripts/rederive_score_axis_store.py` refuses rows
+with "guard/no-record". So a blind `--apply` would leave the offending population standing and turn a red into a
+silently-shrunken red - the exact defect D-3589 was minted for. **The refusals are correct; the RAIL's premise is what
+needs reading**: it compares the stored value against the CURRENT derivation, while the repair is forbidden from
+minting a stronger claim, so for every row whose true derivation is STRONGER than what is stored the two rules
+contradict and the ceiling can only be reached by declaring the contradiction, not by writing.
+
+WHAT IS OWED, in order. (1) Classify the 46 rows by direction (lowering vs raising) - a lowering row is repairable
+today; a raising row is the contradiction above. (2) For the raising rows, decide ONE rule and record it: either the
+ceiling counts them as a declared exception with a named reason (the shrink-only ceiling is then a ceiling on
+REPAIRABLE drift, not on all drift), or the derivation's monotonicity rule is amended - and that is an owner act.
+(3) Only then write. NOT done here: no repair was attempted, no baseline was moved, and no row was touched.

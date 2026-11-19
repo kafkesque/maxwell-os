@@ -1104,3 +1104,32 @@ append-only; what changes is what a reader reads FIRST.
    corpus-wide the moment the vector index was unavailable. A fallback must carry the caller's contract or refuse (C16).
 5. WHAT THIS DOES NOT AUTHORISE: deleting a column, or a gate. It forbids a COPY deciding anything, and it requires the
    instrument to measure the thing promised (a query, not just a cell) — D-3273 one layer out.
+
+## WORKING RULE (2026-11-19, D-492 lineage — codified from THREE self-caught instances in one sitting)
+
+**AN ASSERTION THAT PASSES BECAUSE TWO THINGS HAPPENED TO BE IDENTICAL IS NOT A CONTROL. FORCE THE DIFFERENCE, THEN COUNT.**
+
+The rule exists because three controls written in one sitting all passed against broken implementations, and each
+failure had the same shape: the control compared two things that were *incidentally* equal, so the defect had nowhere
+to show.
+
+| instance | the control | why it passed a mutant | the fix |
+|---|---|---|---|
+| **1. the docstring control** | `check("(2c) the exclusion was EXERCISED", build_auto_pairs.__doc__ is not None, True)` | a function having a docstring says nothing about whether a guard fired | the function returns `DrawStats(...)`; the control asserts `rejected > 0` |
+| **2. the median fallback** | `best_precision` compared only *within* the grid | with the grid ending at 0.50, the median and the correct answer were the same row | `select_pass_threshold()` returns `(row, floor_met)`; a fixture where the median ≠ the ceiling |
+| **3. the retention guard** | `if dest.exists(): return dest`, where `dest`'s name carries a **clock** | both selftest calls landed in the same second, so the names collided and one file appeared either way | dedupe by **content sha**; the control forces **two different clocks** and counts files |
+
+**HOW TO APPLY IT, in order:**
+1. **Name the quantity the defect would change.** Not the mechanism ("the guard exists"), the *observable* ("how many
+   files", "how many draws were refused", "which row was returned").
+2. **Ask what the broken version would ALSO produce.** If that set overlaps the correct answer for *any* input, the
+   control is vacuous on that input — pick an input that separates them, or return a value that cannot coincide.
+3. **Prefer a COUNT to a boolean.** Counting is what a reader would do, and it cannot be satisfied by luck.
+4. **Then run the mutant.** A control never seen to fail is a claim, not a control (BUG-492). Every control added this
+   sitting was proved by deleting the thing it protects and watching it report the failure with the right message.
+
+**Why it matters here more than elsewhere.** This repository's product is that its vouchers are true, so a control
+that cannot fail is worse than no control: it converts an unverified claim into a *verified-looking* one, which is the
+failure mode the whole rail budget exists to prevent. The cost of finding these was three mutants; the cost of NOT
+finding them would have been a false "all controls held" printed over a broken instrument and quoted by the next
+sitting as evidence.

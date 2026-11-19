@@ -2,8 +2,8 @@
   "schema_version": "1.2",
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
-  "total_ids": 1473,
-  "open_n": 371,
+  "total_ids": 1474,
+  "open_n": 372,
   "closed_n": 1100,
   "held_n": 2,
   "c15_threshold": 5,
@@ -4293,6 +4293,16 @@
         "governance/NOT-YET-EVALUATED-RESEARCH.md",
         "scripts/check_decision_membership.py",
         "scripts/check_revoked_references.py"
+      ]
+    },
+    {
+      "id": "BUG-1632",
+      "title": "(MED, OPEN 2026-11-19) \u2014 THE NEW CORPUS WAS CUT WITHOUT INTERSECTING THE STORE, SO HALF OF THE REMAINING S2 QUEUE RE-EXTRACTS BOOKS WE",
+      "events": 1,
+      "retake": true,
+      "artifacts": [
+        "pipeline/stage1_5_embed_cluster/corpus-pass-20261112/checkpoint.jsonl",
+        "pipeline/stage2_extract/corpus-pass-20261112/checkpoint.jsonl"
       ]
     }
   ],

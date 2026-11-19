@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1703 decisions (census stamp e81c79df0951b1e9, 2026-11-19) · 1473 bugs (371 open / 1100 closed / 2 held; highest OPEN = BUG-1626) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1703 decisions (census stamp e81c79df0951b1e9, 2026-11-19) · 1474 bugs (372 open / 1100 closed / 2 held; highest OPEN = BUG-1632) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1703 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 964 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1703, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 371 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 13 · 🟧 HIGH 108 · 🟨 MED 197 · 🟩 LOW 53 · UNLABELLED 0 (BUG-757) of 371 open.
+> Open BUGS by severity (population = the census's 372 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 13 · 🟧 HIGH 108 · 🟨 MED 198 · 🟩 LOW 53 · UNLABELLED 0 (BUG-757) of 372 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -65,7 +65,7 @@
 >
 > **Open bugs, most severe first:** 🟥 BUG-264 · 🟥 BUG-464 · 🟥 BUG-465 · 🟥 BUG-468 · 🟥 BUG-475 · 🟥 BUG-484 · 🟥 BUG-524 · 🟥 BUG-559 · 🟥 BUG-638 · 🟥 BUG-642 · 🟥 BUG-650 · 🟥 BUG-651.
 >
-> _the face is a VIEW: 12 of 371 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 372 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 <!-- GOV-INDEX:END -->
 
 <!-- GOV-HISTORY:START (D-2981/D-2986) - below this line a face makes NO LIVE CLAIM: the INDEX sections are declared HAND INDEXES (row-joined on every run of the rail, never the authority) and the rest is DATED HISTORY (append-only). The DERIVED block above is the ONE authority for the current state. -->
@@ -54485,3 +54485,92 @@ Control count 22 → **28**, still derived from the `check()` calls, never decla
 **Boundary (D-3273).** Retention makes a superseded reading *recoverable*, not *correct*. It would not have rescued
 the 2026-10-07 grid question after the fact — it rescues the NEXT one, which is the whole point of writing it down
 before the loss rather than after.
+
+## BUG-1632 (MED, OPEN 2026-11-19) — THE NEW CORPUS WAS CUT WITHOUT INTERSECTING THE STORE, SO HALF OF THE REMAINING S2 QUEUE RE-EXTRACTS BOOKS WE ALREADY SERVE, AND THE QUEUE HAS NO PRIORITY ORDER
+
+**FOUND** because the owner rejected a confused explanation and was right to. *"We already have 7,600+ principles
+from a completed S0-S6 run — why rerun the whole corpus?"* The honest answer required measuring, not asserting.
+
+**THE TWO RUNS, which I had been describing as if they were one (the actual defect in my reporting, now stated
+plainly so no future sitting inherits the confusion):**
+
+| | run `rechunk-v4-20260929` | run `corpus-pass-20261112` |
+|---|---|---|
+| role | **SERVED** — the 7,649 rows in the store | **NEW** — the corpus being processed now |
+| S0-S1.5 | complete (295,079 segments, 933 books) | complete (442,840 segments, **1,519 books**, 17,905 clusters) |
+| S2 | complete | **2,064 of 17,905 (11.5%)** |
+| S4 / S5 / S6 | **all complete** | S4 barely started; **S5 and S6 have never run** |
+| re-processed by the other run? | **NO — never touched by the new run** | — |
+
+So "S5 never ran" is true of the NEW run only. Nothing re-runs the old corpus, and the old corpus is not
+incomplete. **The new run is not a re-cut of the corpus; it is a second, wider book set** — and that is precisely
+where the problem lives.
+
+**THE MEASUREMENT (the number that was missing from every previous explanation).** Each cluster carries
+`source_books`; the store carries `source_books` per claim (845 distinct served book keys). Classifying all
+**15,841 remaining clusters**:
+
+| remaining clusters | count | share |
+|---|---|---|
+| books **ALL** already served | **7,410** | **46.8%** |
+| touching **at least one book the store has never seen** | **6,654** | **42.0%** |
+| **MIXED** (served + new book in one cluster = cross-book convergence) | **1,777** | **11.2%** |
+
+**WHAT THIS DOES AND DOES NOT MEAN — the distinction that changes the recommendation.** It is tempting to call the
+46.8% "duplicate work". **It is not**, and the earlier dedupe measurement is what forbids that reading: of 400
+sampled new claims from already-served books, the nearest same-book served claim had a **median token-Jaccard of
+0.119** and **83.2% fell below 0.20**, with only **6.6%** name-level collisions. So extracting from a served book
+mostly yields **principles the store does not have** — extra depth in a corpus where 7,649 claims cover 933 books
+(~8 claims/book). Dropping those clusters would throw away real coverage, not duplicates.
+
+**THE ACTUAL DEFECT IS PRIORITY INVERSION, not waste.** The run spends its first ~3 days of remaining work adding
+depth to books already represented, while the **717 distinct books the store has never seen** sit mixed into the
+same queue — and the queue **has no order**: cluster ids are sparse (`cluster_160` … `cluster_3401624`, not 1..17,905)
+and the 2,064 done clusters are **non-contiguous**, so new-book work is scattered uniformly rather than front-loaded.
+The result is that 100% of the *new coverage* arrives only when 100% of the queue finishes: **6.4 days to get
+anything that was not already available in some form.**
+
+**REPAIR (specified; a T2 because it changes what the queue serves, and NOT applied in this sitting).** Order the
+remaining S2 queue so that clusters touching a **not-yet-served book come first** — mixed clusters included, because
+cross-book convergence is the product's core value. That is **8,431 clusters ≈ 3.4 days** to reach *complete*
+coverage of every new book, with the 7,410 depth clusters continuing afterwards. It changes **order, never
+population**: nothing is dropped, every cluster is still processed, so it is reversible (re-sort back) and produces
+no loss if the estimate is wrong. Required receipts: the ordering key written beside the checkpoint, and a count of
+clusters per bucket.
+
+**Boundary (D-3273).** Book matching is by folded title with a 55-char prefix (the store mixes `.md` filenames with
+titles, which UNDERSTATES coverage). So 46.8% is a **lower bound on served-book work**, and the 717 "new" books may
+include a few that are represented under a different name. The ordering recommendation is robust to that error
+either way: misclassifying a served book as new costs only a re-ordering, never a loss.
+
+RE-TAKE (read-only, $0) — the headline numbers are the three bucket counts, which must sum to the remaining total:
+
+    python3 - <<'PY'
+    import json, re, sqlite3, unicodedata
+    f=lambda s: re.sub(r"\s+"," ",re.sub(r"[^a-z0-9]+"," ",unicodedata.normalize("NFKC",s or "").casefold())).strip()
+    c=sqlite3.connect("knowledge pipeline/maxwell.db")
+    S=set()
+    for (sb,) in c.execute("select source_books from fbs where source_books is not null"):
+        try:
+            v=json.loads(sb); v=v if isinstance(v,list) else [v]
+        except Exception: v=[sb]
+        for b in v:
+            if b: S.add(f(b))
+    P={k[:55] for k in S if len(k)>=20}
+    D={json.loads(l)["source_cluster"] for l in open("knowledge pipeline/stage2_extract/corpus-pass-20261112/checkpoint.jsonl",encoding="utf-8") if l.strip()}
+    served=new=mixed=rem=0
+    for l in open("knowledge pipeline/stage1_5_embed_cluster/corpus-pass-20261112/checkpoint.jsonl",encoding="utf-8"):
+        l=l.strip()
+        if not l: continue
+        r=json.loads(l)
+        if r["cluster_id"] in D: continue
+        bs=[f(b) for b in (r.get("source_books") or []) if b]
+        if not bs: continue
+        rem+=1
+        hit=sum(1 for b in bs if b in S or (len(b)>=20 and b[:55] in P))
+        served+= hit==len(bs); new+= hit==0; mixed+= 0<hit<len(bs)
+    print(f"remaining={rem} served_only={served} new_book={new} mixed={mixed} sum={served+new+mixed}")
+    PY
+
+    Expected today: `remaining=15841 served_only=7410 new_book=6654 mixed=1777 sum=15841` (run and confirmed
+    before this block was written, so the command is not a promise).

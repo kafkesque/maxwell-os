@@ -2,7 +2,7 @@
 
 Re-derive with `python3 scripts/bug_status.py` (source: `governance/buglog.md`).
 
-**371 open** / 1100 closed / 2 held of 1473 ids.
+**372 open** / 1100 closed / 2 held of 1474 ids.
 C15 append-to-handoffs required: **True** (threshold 5).
 Re-take gate (D-3600): **0 new / 355 legacy** open id(s) carry no runnable re-take command
 (boundary BUG-1620; the legacy ceiling is shrink-only, so this number may fall and may not rise).
@@ -384,6 +384,7 @@ closure that no header event records (BUG-481). They stay counted OPEN - the hea
 | BUG-1624 | (LOW, OPEN 2026-11-19) — TWO CONTROLS IN THE SUITE ARE RED AND NEITHER IS ABOUT THE CODE THEY TEST: THE RETRIEVAL-LEG INVENTORY OMITS TWO | 1 | yes |
 | BUG-1625 | (MED, OPEN 2026-11-19 — INSTRUMENT REPAIRED AND VERIFIED; THE STAMP IT UNBLOCKS IS STILL OWED) — THE CALIBRATION INSTRUMENT ASSUMED THE | 1 | yes |
 | BUG-1626 | (LOW, OPEN) — THE RESEARCH-REGISTER ID SPACE WAS NEVER UNIQUE AND ITS SCOPING WAS NEVER DECLARED, SO FIFTEEN IDS ARE CLAIMED TWICE AND A | 1 | yes |
+| BUG-1632 | (MED, OPEN 2026-11-19) — THE NEW CORPUS WAS CUT WITHOUT INTERSECTING THE STORE, SO HALF OF THE REMAINING S2 QUEUE RE-EXTRACTS BOOKS WE | 1 | yes |
 
 **HELD 2** id(s) the owner has DECIDED not to work now. They are
 not repaired and not hidden: they leave `open` so the burndown means what it says, and they

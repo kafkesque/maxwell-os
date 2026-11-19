@@ -1161,3 +1161,30 @@ this do to the LAST run's evidence?* If the answer is "replaces it", the write o
 one says an archive that cannot be distinguished from its successor is not an archive. Both are the same failure: a
 thing that LOOKS like protection while protecting nothing. And both were found the same way — by asking what the
 broken version would ALSO have produced.
+
+## RESOURCE RULE (2026-11-19) — THE ENGINE IS A SINGLE TENANT DURING A LIVE LANE
+
+**DELEGATE THINKING FREELY. NEVER DELEGATE LOCAL INFERENCE WHILE A PIPELINE LANE IS LIVE.**
+
+This bounds the standing instruction "delegate subtasks to the right local LLMs so steps run in parallel", because
+that instruction and the pipeline both draw on ONE resource: the oMLX engine on 127.0.0.1:11435.
+
+**MEASURED, on this corpus, this run** (`governance/SESSION-HANDOFF-20261114-S2-LIVE-LANE.md` §2): the lane ran at
+**~19 s/cluster** alone and fell to **~67 s/cluster** while R5 gates, pytest and two delegate attempts ran against the
+same engine — **a 3.5x tax caused by the verification work, not by the corpus**. Worse than the tax is the stall:
+**BUG-1181** — an unload of ANY resident model stops the scheduler every resident shares, and `stage4_merge.py`
+classifies with `gpt-oss-20b-MXFP4-Q8` through `call_omlx_json`, i.e. S4 is a client of the same engine S2 is using.
+
+**What this means in practice:**
+1. Delegation is for work that does not touch the local engine — synthesis, review of a diff, reading a register,
+   drafting a spec. That work costs the lane nothing.
+2. Local-model verification (R5 seats, S4, S5's model load, pytest that imports a model) runs in a **pause window** or
+   **not at all** while a lane is live. A "parallel" verification that triples the critical path is not parallel.
+3. The correct unit of parallelism on this host is **lanes that are serial by construction** (S2 -> S4 -> S5), with
+   the *thinking* around them parallelised. That is a cheaper system than a second GPU.
+4. Before promising a speed-up from concurrency, name the resource it parallelises. On a 30B MoE decode the resource
+   is memory bandwidth: a wider wave divides it, it does not add to it (the G/H arm table, `config/engine.yaml`).
+
+**Why this is a rule and not a preference:** it is the one conflict where following the owner's own standing
+instruction to the letter would *slow the mission down by 3.5x*. A rule that cannot be violated by enthusiasm is
+worth more than one that has to be remembered.

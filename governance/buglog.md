@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1678 decisions (census stamp 3670eef86640a6f8, 2026-11-18) · 1450 bugs (371 open / 1077 closed / 2 held; highest OPEN = BUG-1607) · 121 open tasks (MUST 37 / SHOULD 80 / WORTH 4; OWNER-moved 1, pipeline-moved 120; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1678 decisions (census stamp 3670eef86640a6f8, 2026-11-18) · 1450 bugs (370 open / 1078 closed / 2 held; highest OPEN = BUG-1607) · 121 open tasks (MUST 37 / SHOULD 80 / WORTH 4; OWNER-moved 1, pipeline-moved 120; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1678 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 939 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1678, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 371 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 14 · 🟧 HIGH 102 · 🟨 MED 202 · 🟩 LOW 53 · UNLABELLED 0 (BUG-757) of 371 open.
+> Open BUGS by severity (population = the census's 370 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 14 · 🟧 HIGH 102 · 🟨 MED 201 · 🟩 LOW 53 · UNLABELLED 0 (BUG-757) of 370 open.
 >
 > **OWNER LANE (1) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -51796,3 +51796,52 @@ control read EFFECT (the swap). A session that ran only one of them would have s
 `python3 scripts/check_r5_verdicts.py --staged` green, `python3 scripts/preflight_commit.py` 10/10. The falsifier
 `python3 scripts/check_supersede_merge.py` 5 clauses / 4 controls, and the 6 smoke controls in the session's own
 transcript (they build their own temp store; no engine, no model).
+
+## BUG-1048 (MED, CLOSED 2026-11-19) - REFUTED BY THE POPULATION: R5 COVERAGE IS NOT A FUNCTION OF FILE LENGTH, AND THE SALVAGE PARSER THAT WOULD MAKE IT ONE ALREADY EXISTED
+
+**THE CLAIM THIS BUG MADE, AND WHY IT WAS PLAUSIBLE.** Diagnosed 2026-10-27 from three invocations on ONE file
+(`scripts/hardware_calibrate.py`, 26 KB): UNPARSED at the default budget, UNPARSED again at `--max-tokens 3000`
+(so not truncation), while gemma answered APPROVE on the same file and gpt-oss answered APPROVE on a 10 KB YAML
+about the same subject. The stated conclusion was that "R5 coverage is a function of the reviewed file's LENGTH".
+That is a sample of one, generalised - and limb 3 of the bug said so itself: "NOT YET DIAGNOSED".
+
+**THE MEASUREMENT THAT REFUTES IT (2026-11-19, read-only, $0, no model call).** The journal now carries 243 rows
+with a `source_bytes` field, all from the seated reviewer (gpt-oss-20b-MXFP4-Q8), so this is a like-for-like
+population rather than a cross-model comparison:
+
+| size bucket | APPROVE | REJECT | INSUFFICIENT | abstention rate |
+|---|---|---|---|---|
+| < 8 KB | 23 | 11 | 4 | 10.5% |
+| 8-15 KB | 31 | 3 | 0 | 0.0% |
+| 15-30 KB | 61 | 0 | 1 | 1.6% |
+| 30-60 KB | 44 | 1 | 1 | 2.2% |
+| > 60 KB | **54** | 2 | 7 | 11.1% |
+
+**54 APPROVEs above 60 KB**, and abstentions at 4,615 B, 5,201 B, 7,953 B, 19,149 B, 34,747 B, 62,843 B, 78,473 B
+and 99,013 B. The relation is not monotone in either direction, so "coverage depends on length" is not supported
+by the population it was inferred from. The two higher buckets are also the two smallest populations, which is why
+a rate read off them is a reading and not a rate (D-3273).
+
+**AND THE MECHANISM THAT WOULD HAVE MADE LENGTH MATTER IS ALREADY HANDLED.** `scripts/r5_code_review.py` does not
+`json.loads` the raw reply: it strips a code fence, finds the first `{`, walks braces with string/escape awareness,
+and parses the first complete object it closes (`parse_answer`, lines ~318-352). A reviewer that TALKS around a
+verdict is therefore already salvaged. So the 13 abstentions in this population are the model DECLINING - not the
+transport truncating and not the parser failing - which is a different defect and is the one D-3352's draw policy
+was built for (max_draws 3, abstention 5.4% here against the 13.0% the policy quotes).
+
+**WHAT IS STILL TRUE AND IS NOT THIS BUG.** The seat abstains ~5.4% of the time, and the independence that makes
+three consecutive abstentions ~0.16% remains an ASSUMPTION that 44 repeated digests cannot measure (config
+#draw_policy, stated there already). That is governed, and it is not length-dependent. The residual content-shape
+question (does a subject's prose invite rambling?) is left OPEN as a named question with no owner, because nothing
+measured here can answer it and a guess would be a second sample-of-one.
+
+**RECEIPT, AND THE BOUND ON WHAT IT PROVES.** The closure rail is the instrument this bug's own block names:
+`python3 scripts/r5_code_review.py --selftest` -> **19/19 controls, rc 0**. What that rail PROVES is the thing the
+tabulation depends on: `source_bytes` is a MEASURED field written by the reviewer on every draw (the control reads
+"the row states the size it judged: source_bytes measured in bytes"), so the 243-row grouping above is read from a
+trustworthy column rather than from a claim. What it does NOT prove is the inference itself - no rail in this tree
+tabulates verdict against size, which is precisely why the original diagnosis could generalise from one file and
+survive three weeks. The tabulation is therefore recorded in full above (buckets, counts, and every abstention's
+byte size) so it can be re-derived by hand in one command, and a future session that wants it RAILED has the
+specification. `python3 scripts/bug_status.py` DIVERGENT 0. LANE-A W-001 row closed by the CONDUCTOR's own rail run
+(T-417 clause 3), not by a delegate's claim of green (D-3504 clause 4).

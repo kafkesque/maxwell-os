@@ -53942,3 +53942,79 @@ STATE OF THE NEW GENERATION (measured here, it is what "S1–S6 on the new corpu
 RE-TAKE (read-only):
     python3 pipeline/nli_calibrate.py --auto --run-id rechunk-v4-20260929 --dry-run
     python3 pipeline/nli_calibrate.py --selftest ; echo rc=$?
+
+### BUG-1622 AMENDMENT 3 (2026-11-19) — DETECTOR A/B FOR SEMANTIC DUPLICATES: THE CHEAP LAYERS CARRY THE LOAD, AND THE "7-FIELD OVERLAP" CONFIRM REJECTS TRUE POSITIVES
+
+The open class is "same concept, different name". Four detectors were measured on ONE population (2,064 new claims
+from the new generation's S2 checkpoint vs the 7,649 stored claims), $0 and read-only:
+
+    D1 identity            fb_id equality                                   9   (0.4%)
+    C  canonical key       fold(name) AND fold(definition) equal             9
+    D2 folded name         fold(name) equal, definition may differ          139 (6.7%)  [9 of them are also C]
+    E  embedding cosine    store's own derivation (bge-m3 -> 512d MRL, L2)  >=0.99 11 (0.5%) | >=0.95 37 (1.8%)
+                                                                           >=0.90 122 (5.9%) | >=0.85 252 (12.2%)
+    median best cosine 0.757 | p90 0.864 | max 1.000
+
+THE STRUCTURAL FACT THIS EXPOSES: `fb_id = sha256(name | definition)` couples the label to the WORDING. Of the 139
+claims whose folded NAME already exists in the edition, only 9 also have a canonical-equal definition; the remaining
+130 are the same label with a reworded definition, and NO identity key built on the definition text can ever collide
+with them. Their cosine profile — >=0.95: 21, >=0.90: 72, median 0.909, min 0.579 — says about half are near-identical
+in substance and about half are the same label used for a genuinely different claim. Both halves exist; only
+adjudication can separate them, and today both are inserted as `new`.
+
+PROVENANCE NOTE ON ONE NUMBER: an earlier run of the same census printed 138 rather than 139, because it folded with
+punctuation-stripping and no NFKC. Two folds, one idea, two answers — which is the same defect class the duplicate
+detector is being built to catch, committed by the instrument that catches it. The canonical fold is now defined in ONE
+place (`fold()` in the re-take script): NFKC -> casefold -> collapse every non-alphanumeric run to a space.
+
+INSIDE THE STORE, semantic duplication is essentially absent: of 7,649 claims, ZERO pairs reach cosine 0.95, five reach
+0.90, 88 reach 0.85 (median best-match 0.744). The duplicate question is therefore a CROSS-GENERATION question, not an
+internal-cleanliness one — which is what a single-run store should look like.
+
+WHAT THE EXAMPLES SAY (the owner's own scenario, measured): the dominant real shape is `Mad-Dog Defense` vs `Mad-dog
+Defense` (cosine 0.984), `Puzzle-Mystery` vs `Puzzle-mystery` (0.986), `Virtual Co-Creation` vs `Virtual Co-creation`
+(0.949). The SEMANTIC content is identical and the IDENTITY differs only in the name's spelling — so `fb_id` misses 130
+of the 139 folded-name collisions, and those 130 enter the edition as `new` -> INSERT.
+
+FINDING THAT KILLED A PROPOSED DESIGN (self-caught, twice):
+  1. The first multi-field metric scored empty-vs-empty as disagreement; it reported 0/37 of the cosine>=0.95 band as
+     "confirmed". Wrong instrument, not a wrong population. Fixed to average only over fields BOTH sides carry.
+  2. After the fix, a pair whose NAME IS IDENTICAL AND WHOSE DEFINITION IS IDENTICAL (`Documentation Gap Pattern`,
+     cosine 1.000) still scores a field-mean token-Jaccard of only 0.48; the median of the 0.95 band is 0.457 and NO
+     row reaches 0.70. Reason: two human-written paragraphs about one concept do not share half their tokens.
+     CONCLUSION: a ">= 3 of 7 fields overlap" gate (a common entity-resolution rule) would REJECT TRUE DUPLICATES on
+     this corpus. Lexical multi-field overlap is a TIE-BREAKER, never a gate.
+
+FIELD SPARSITY (it decides which confirm is even available):
+    stored   : name/definition/boundary/mechanism/consequence 100% | failure_mode 96.4% | elaboration/application 86.3%
+    new S2   : name/definition/boundary/mechanism/consequence 100% | elaboration 100% | application 0% | failure_mode 0%
+  The two missing fields are populated at S4, so a confirm AT S6 sees all eight; a confirm at S2 does not.
+
+LITERATURE, VERIFIED LIVE THIS SESSION (fetched, not recalled):
+  * SemDeDup (arXiv 2303.09540) — embedding-based semantic dedup removes 50% of a LAION subset with minimal performance
+    loss and effectively halves training time. The 0.95 threshold is in the paper body, NOT in the abstract: UNVERIFIED.
+  * D4 (arXiv 2107.06499) — near-duplicates are pervasive in C4 (a 61-word sentence repeated over 60,000 times);
+    deduplication makes verbatim memorisation ~10x rarer. The J>=0.8 / ~50%-removed figure was NOT in the abstract:
+    UNVERIFIED.
+  * Wikidata Help:Merge (help page is a language index; the redirect rule was NOT verified from the page): UNVERIFIED.
+  * Everything else in the 20-URL survey came from a subagent with no network tool: treat as ASSERTED, not measured.
+
+RECOMMENDED SHAPE (four layers, cost measured; never merges — D-3476):
+  L0 canonical key      fold(NFKC, casefold, collapse non-alnum) on name and definition -> the 138-name class, $0, exact
+  L1 candidate blocking cosine >= 0.90 against the store (one matmul: 1.4 s for 2,064 x 7,649 at 512d) -> 122 rows
+  L2 confirm            NLI mutual entailment on (definition, definition) with the SAME calibrated DeBERTa instrument
+                        that BUG-651 repaired tonight — a duplicate must entail AND be entailed; a contradiction is NOT
+                        a duplicate (this is why a cross-encoder is the right confirm and token overlap is not)
+  L3 adjudicate         the residual band only (~tens of rows/run) by a local LLM judge, temp 0, forced verdict
+                        {SAME, SUBSET, CONTRADICTS, DIFFERENT, UNSURE}, field-by-field rationale, UNSURE -> human
+  WRITE                 an append-only relation edge (a, b, relation, score, method, model_version, judged_at) plus a
+                        `duplicate_suspected` state; supersede-by-anchor (D-3473) keeps both rows addressable and the
+                        decision reversible. Nothing is deleted, nothing is merged (D-3476).
+
+OWNER FORK (unchanged by this amendment, now with numbers): `edition_merge` has five classes and none means "new id,
+same concept". Measured exposure per full run at today's rate: ~0.4-0.5% identical-in-substance claims inserting as
+growth (>=0.99 cosine: 11 of 2,064 so far), plus ~6% label variants carried by the canonical key. Declaring a sixth
+class `duplicate_suspected -> hold` is a population change (D-3509 clause 1) and needs the owner's word.
+
+RE-TAKE (read-only, $0):
+    python3 temp/dedup_detector_ab.py        # the table above, rebuilt from the live store

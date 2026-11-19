@@ -4225,7 +4225,7 @@
     {
       "id": "BUG-1622",
       "title": "(HIGH, OPEN 2026-11-19) \u2014 A RE-RUN MERGES INTO THE EXISTING EDITION WHILE CLAIMING TO BE A NEW RUN: `fb_id` IS SHA-256(name|definition) AND",
-      "events": 3,
+      "events": 4,
       "retake": true,
       "artifacts": [
         "config/anchor_family.yaml",
@@ -4240,7 +4240,8 @@
         "pipeline/stamp.py",
         "schemas.py",
         "scripts/plan_merge.py",
-        "stage6_commit.py"
+        "stage6_commit.py",
+        "temp/dedup_detector_ab.py"
       ]
     },
     {

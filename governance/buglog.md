@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1702 decisions (census stamp 278b40e1f89a2981, 2026-11-19) · 1467 bugs (370 open / 1095 closed / 2 held; highest OPEN = BUG-1625) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1702 decisions (census stamp 278b40e1f89a2981, 2026-11-19) · 1470 bugs (371 open / 1097 closed / 2 held; highest OPEN = BUG-1626) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1702 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 963 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1702, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 370 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 13 · 🟧 HIGH 108 · 🟨 MED 197 · 🟩 LOW 52 · UNLABELLED 0 (BUG-757) of 370 open.
+> Open BUGS by severity (population = the census's 371 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 13 · 🟧 HIGH 108 · 🟨 MED 197 · 🟩 LOW 53 · UNLABELLED 0 (BUG-757) of 371 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -65,7 +65,7 @@
 >
 > **Open bugs, most severe first:** 🟥 BUG-264 · 🟥 BUG-464 · 🟥 BUG-465 · 🟥 BUG-468 · 🟥 BUG-475 · 🟥 BUG-484 · 🟥 BUG-524 · 🟥 BUG-559 · 🟥 BUG-638 · 🟥 BUG-642 · 🟥 BUG-650 · 🟥 BUG-651.
 >
-> _the face is a VIEW: 12 of 370 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 371 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 <!-- GOV-INDEX:END -->
 
 <!-- GOV-HISTORY:START (D-2981/D-2986) - below this line a face makes NO LIVE CLAIM: the INDEX sections are declared HAND INDEXES (row-joined on every run of the rail, never the authority) and the rest is DATED HISTORY (append-only). The DERIVED block above is the ONE authority for the current state. -->
@@ -54086,3 +54086,198 @@ INVISIBLE to this instrument. Nothing here says "duplicates across books do not 
 or above 0.90 in this population.
 
 RE-TAKE (read-only, $0): python3 temp/dedup_policy_ab.py
+
+## BUG-1626 (LOW, OPEN) — THE RESEARCH-REGISTER ID SPACE WAS NEVER UNIQUE AND ITS SCOPING WAS NEVER DECLARED, SO FIFTEEN IDS ARE CLAIMED TWICE AND A CITED ID CAN RESOLVE TO THE WRONG CANDIDATE
+
+**FOUND** 2026-11-19, while re-reading `governance/NOT-YET-EVALUATED-RESEARCH.md` row 3 to correct the CLM reason.
+**FIXED IN PLACE the same hour** (aacr-bench `R-39` → `R-48`; highest live id is R-47; one grep found one site, so
+the blast radius was one row). **This bug is about the MISSING RAIL, not about the row.**
+
+**What happened, exactly.** The aacr-bench row was filed earlier the same day as `R-39`. `R-39` was already
+owned: the 2026-11-15 AI Engineer block is *headed* `R-39` and carries `R-39a` / `R-39b`, and `R-39a` is cited by
+`T-434`. The renumber that produced `R-39` was itself a repair — the row had first been written as `R-38`, and
+`R-38` was taken at line 1928 by the "super-agent doubles efficiency" REJECT row. **Two consecutive allocations, two
+collisions, one cause:** the id was chosen by reading nearby rows and taking "the next number that looks free".
+
+**Why it matters more than a typo.** `governance/NOT-YET-EVALUATED-RESEARCH.md` is the register whose stated
+purpose is that *"a rejected project cannot be re-proposed from memory"* (D-3038). A register is an id space; if one
+id addresses two candidates, a future sitting that reads "we already dispositioned R-39" learns the wrong fact about
+whichever entry it happened to load, and the disposition silently mutates. That is the same failure class as a
+duplicated `fb_id` in the store (the D-271 finding) one level up: **an identifier that is not unique is not an
+identifier.** It also produces exactly the wrong repair instinct — the tempting fix is to renumber the *older* entry
+so the newest looks consistent, which rewrites settled history instead of correcting the new row.
+
+**The precise state of the rail (verified, not assumed).** R-38's block records that an id-integrity check *"is not
+written yet, and writing it is the honest repair rather than a warning in prose."* Checked again today: the check
+still does not exist. `scripts/check_decision_membership.py` resolves decision ids **named in DECISION-LOG**;
+`scripts/check_revoked_references.py` resolves revoked **tokens**; nothing reads the research register's own id space.
+So the invariant "the R-xx ids in this file are unique" is true only by luck and by hand-check.
+
+**Repair — SUPERSEDED BY THE RE-MEASUREMENT BELOW; read that one, not this.** The first shape proposed here was a
+control asserting "(a) every `R-<n>` used as a **row** id appears once". The census below shows fifteen pre-existing
+rows already violate (a), so that control would be an unsatisfiable rail over history. Kept on the record only so the
+correction can be seen: it is the same "a rail nobody can satisfy" defect as `T-431`/BUG-540, caught before it was
+built rather than after.
+**The two limbs worth keeping from that draft:** (b) every `R-<n>x` **sub-row** prefix has a parent `R-<n>` that
+exists; (c) every `R-<n>` cited in governance prose (T-4xx rows, buglog blocks) resolves to exactly one owner — the
+only limb that was actually broken tonight. (a) is replaced by the shrink-only form described below.
+Obligation shape matters more than the check: **(a) is a precondition for (c)**, so the rail must be written with
+its own confusion matrix on a sealed control — one seeded collision it must catch, one legal `R-39`/`R-39a`
+parent-child pair it must NOT flag (D-400: no instrument may decide without a known-answer control; and the first
+version of exactly this shape would have flagged every legitimate sub-row).
+
+**Why it is LOW and not MED.** No claim, no served row, no stamp and no measurement was affected; the collision
+lived in a reference register and lasted hours. But it is not a no-op either: it was found by *reading*, which is
+the one method this repo has repeatedly measured as unreliable, and it was found only because the same row was
+being re-read for an unrelated reason.
+
+**Retro-rule (codified here because it generalises past this file).** *An identifier is allocated by a LOOKUP against
+the register, never by inspection of the neighbourhood.* Where a register has no lookup, the allocation is a guess
+dressed as a fact.
+
+RE-TAKE (read-only, $0) — the headline number is "R-xx ids claimed by more than one entry", which must be 0:
+
+    python3 -c "import re,collections,io; p='governance/NOT-YET-EVALUATED-RESEARCH.md'; s=open(p,encoding='utf-8').read(); ids=[m for m in re.findall(r'\\| \\*\\*(R-\\d+)\\*\\*', s)]; d=collections.Counter(ids); dup={k:v for k,v in d.items() if v>1}; print('row-id collisions:', dup or 'NONE', '| distinct row ids:', len(d))"
+
+**Re-measured the same hour, and the scope is 15× larger than the first report said.** Running the re-take command
+below (written because the D-3600 gate refused this bug without one) returned
+`row-id collisions: {'R-22': 2, 'R-23': 2, …, 'R-37': 2} | distinct row ids: 47` — **fifteen ids, each claimed by
+two different candidates in two different research rounds** (e.g. `R-22` at line 1787 under
+"LOCAL-BRAIN LAYER SWEEP (R-22..R-29)" and again at line 2003 under "4. R-22 … R-27 — THE FIELDS THE VIDEO NAMES";
+`R-37` at line 1927 and again at line 3079 under the 2026-11-15 populations round). So the defect is **not** the
+one row I created tonight; it is that **the register has never had a unique global id space, and its numbering
+convention was never declared** — some rounds continued the global count, others restarted. Tonight's `R-39` was
+simply the first time the duplication landed on an id that something else had already *cited* (`R-39a` ← `T-434`).
+
+**This is the important correction, and it is the D-3273 discipline applied to my own report:** my first inspection
+was *one grep for one id*, which cannot see a register's scoping. The instrument that actually decides the question
+is the collision census above, and it says the bug is structural, not incidental. The `R-39 → R-48` rename stands
+(R-48 now has exactly one site and `R-39` has no row at all), but it repaired **the instance, not the class**.
+
+**Repair, now correctly scoped — and it must NOT be a uniqueness rail yet.** A rail asserting global uniqueness
+would flag **15 pre-existing rows**, i.e. it would be an unsatisfiable rail over history — the exact shape `T-431`
+was closed for (BUG-540: 1,061 pre-existing sites; a rail nobody can satisfy is not a rail). So the order is:
+**(1) DECLARE the scoping rule** — global, or per-round with the round id as the namespace (`R-22@2026-10-31` vs
+`R-22@2026-11-15`) — as a decision, because that choice decides what the register even means; **(2) make the rail
+SHRINK-ONLY over the 15-legacy set** (the D-3518 clause 1 pattern the re-take gate already uses: legacy ids are
+counted and never rewritten, ids ABOVE a declared baseline must be unique); **(3) require every id cited in
+governance prose (T-4xx, buglog) to resolve to exactly one OWNER**, which is the only limb that was actually broken
+tonight, and the only one a future reader is harmed by.
+
+**Do not "fix" the 15 by renumbering them.** They are cited across rounds and renumbering settled history to satisfy
+a new rail is the failure mode the append-only policy exists to prevent; the ceiling is declared, not repaired
+retroactively.
+
+## BUG-1627 (MED, FIXED 2026-11-19) — THE PASS-THRESHOLD SELECTOR CARRIED ITS FLOOR AS A LITERAL AND, WHEN THE FLOOR WAS UNREACHABLE, RETURNED THE MEDIAN THRESHOLD WHILE THE REPORT LABELLED IT "FAIL-CLOSED"
+
+**FOUND** while reading `pipeline/nli_calibrate.py` to answer a different question (whether the PASS bar should
+move). Two defects, one function, both of the class this repo treats as fatal: **a number with a second home, and a
+fail-closed path that fails open behind a safe-sounding label.**
+
+**Defect 1 — the floor was a literal (C12/C20).** `best_precision = max([r for r in results if r["precision"] >= 0.85], …)`.
+The 0.85 is the precision floor the whole or-entail PASS bar rests on, and it existed only as a magic number inside
+the instrument that measures it. `stage5.nli_pass_threshold` is config; its floor was not. Now
+`stage5.nli_precision_floor: 0.85` in `config/pipeline_config.yaml`, surfaced once through `_cfg5` as
+`NLI_PRECISION_FLOOR` in `pipeline/stage5_verify.py` (defined at the `_cfg5` derivation, because a constant that
+re-read `_CFG` would be a *second derivation* of the same lookup — C12's real teeth).
+
+**Defect 2 — the fallback lied (C16).** `default=results[len(results)//2]` returned the **median threshold** when no
+candidate reached the floor — usually whatever was already configured — and `print_report` then marked that exact row
+`← best precision (fail-closed)`. So the failure mode was: *floor unreachable → the instrument recommends the status
+quo and calls it the safest possible choice.* A human reading the report sees the word "fail-closed" attached to a
+median. `select_pass_threshold()` now returns `(row, floor_met)`; when `floor_met` is False it returns the precision
+**ceiling** and the report prints `❌ PRECISION FLOOR UNREACHABLE … the row marked above is the CEILING, NOT a
+recommendation`. The rule is also stated rather than implied: **the lowest bar that clears the floor** (max recall
+subject to precision), not argmax precision — because precision is monotone in the threshold, so argmax always walks
+to the grid edge and silently converts a calibration into a recall sacrifice.
+
+**Controls (4 new, count still DERIVED — 18 → 22):** (8) the selector takes the lowest bar that clears the floor,
+not the highest-precision one; (8b) it reports the floor met; (8c) an unreachable floor is reported UNMET; (8d) the
+row returned is the CEILING, not the median. **Mutant proved they bite** — restoring the original one-liner
+(`results[len//2]`, floor_met=True) yields exactly:
+`❌ (8c) an unreachable floor is reported UNMET, never silently satisfied: got True, want False` /
+`❌ (8d) and the row returned is the CEILING, not the median: got 0.55, want 0.6` / `2 FAILED` — the mutant returns
+the median 0.55 *and* claims the floor was met, which is precisely the original defect. `ruff check` clean on both
+files; `--selftest` 22/22.
+
+### The calibration reproduction this instrument was blocking (run `rechunk-v4-20260929`, 2026-11-19, 60 min, MPS)
+
+Population written into the artifact: **6,581 claims → 15,989 positive + 15,989 negative = 31,978 pairs**, DeBERTa-v3-large,
+**1 same-claim draw refused, 0 claims with no foreign passage** — i.e. the BUG-651 repair is *live in the population*,
+not merely in the code, and `raw_scores` now carry `fb_id`/`evidence_fb_id`/`same_fb`, so the 31,978 scores can be
+regrouped into claims for the first time (`nli_calibration.json` 27.6 MB, `same_fb=true` on 15,989/15,989 positives
+and **0** negatives).
+
+| reading | D-2863 (2026-10-07, 6,591 FBs / 32,030 pairs) | tonight (6,581 / 31,978) | verdict |
+|---|---|---|---|
+| best_f1 threshold / F1 | 0.05 / 0.612 | 0.05 / **0.614** | **REPRODUCED** |
+| precision @ 0.50 | 0.852 | **0.843** | **BELOW the 0.85 floor** |
+| recall @ 0.50 | 0.414 | 0.414 | reproduced |
+| selector's pick | 0.50 (grid ended at 0.50) | **0.55** (P=0.859, R=0.401) | grid now reaches 0.95 |
+
+**The decisive detail: the old grid STOPPED at 0.50.** D-2863's "best precision" was the grid edge, not a choice — it
+passed the floor by luck of where the sweep ended. Extended to 0.95, the same population says the configured bar
+sits **1.6 points below the floor it is supposed to respect**.
+
+**Banded impact, measured exactly from the artifact's own joinable scores (not estimated):** per claim, or-entail PASS
+= max(entailment over its own passages) ≥ T AND no contradiction ≥ 0.5.
+
+| T | FBs that would PASS | note |
+|---|---|---|
+| 0.45 | 4,485 | |
+| **0.50** | **4,379** | configured today |
+| **0.55** | **4,281** | meets the floor |
+| 0.60 | 4,210 | |
+
+**The band [0.50, 0.55) contains 109 FBs, of which 98 carry no contradiction → 98 rows (1.49% of 6,578) would move
+PASS → QUARANTINE** on a 0.50→0.55 re-mint. Store today: 4,514 PASS. Boundary (D-3273): the calibration's PASS
+count (4,379) is *not* the store's (4,514) — the calibration draws the claim's own evidence passages whereas S5 also
+applies garbage/citation filters, so this instrument measures the **shift**, not the store's absolute count. The 98
+is a population-within-instrument figure and is named as such.
+
+**Why this is a gate and not an auto-apply.** A PASS row is a claim the store will serve. Moving 98 of them to
+QUARANTINE is a **real loss** (the "held" category, not the "queued" one) and it changes the population a rail
+serves — **D-3509 clause 1** and **D-3606 class T2** both say that is a declaration, not a preference. The band is
+published with exact expected values so the act is reversible on evidence: *expected 1.49% of PASS rows move; revert
+if the measured move exceeds 2% or if any single-work row (the 3,931 at confidence 0.6332) is touched* — those rows
+are not NLI-driven and must not move.
+
+## BUG-1628 (MED, FIXED 2026-11-19) — THE S5 INPUT FINGERPRINT AND THE SINGLE-WRITER LOCK WERE BARE `write_text()` CALLS, AND THE FINGERPRINT'S FAILURE PATH SWALLOWED THE ERROR AND CONTINUED
+
+**FOUND BY R5, not by me.** Adding one constant to `pipeline/stage5_verify.py` forced the cross-family seat to
+re-review the whole file (generator ≠ verifier, C8/R5). It returned **REJECT** with the concern: *"the script writes
+the S5 input fingerprint to disk via `_write_input_fingerprint()` (and similarly in `_adopt_fingerprint()`) using
+`Path.write_text()`"*. I had not touched that code and had no reason to open it. **This is the gate earning its
+keep:** a file that changes only by a constant still hands its writes to a second family.
+
+**Why it matters — the docstring states the requirement the code violates.** `_write_input_fingerprint()` says it is
+*"written BEFORE verification begins so a mid-run crash leaves a valid fingerprint for the next resume attempt to
+validate against."* A bare `write_text()` has no `fsync` and no atomic replace (C6), so a crash mid-write leaves a
+**truncated JSON**. `_load_stored_fingerprint()` wraps its read in `except Exception: return None` — so a truncated
+fingerprint is indistinguishable from *no fingerprint*, and the resume path then does not know it was ever meant to
+validate against one. The failure is silent in both directions, which is precisely the shape this function exists to
+prevent.
+
+**Second defect, same function (C16).** The write was wrapped in `except Exception as e: print("⚠️ Could not persist
+S5 input fingerprint")` — **print and carry on**. A run could therefore complete with no fingerprint while claiming
+to have written one. C16 is explicit: an except clause must log AND raise.
+
+**Repair.** Both writes now go through `pipeline.io_guard.safe_write` (already imported in this module, so no new
+dependency), with `shrink_guard=False` and a stated reason: a fingerprint legitimately *shrinks* when an input key
+disappears, so **atomicity** — not monotonic size — is the property owed here; leaving the shrink guard on would
+refuse exactly the writes that are legal. The fingerprint's error handler now prints and **re-raises** (C16). The
+single-writer lock (line ~900) had the same bare write and now uses `safe_write` too: the next run reads that file to
+decide whether a writer is live, so a torn lock is a *spurious* "another S5 writer is LIVE" refusal.
+
+**Re-measured:** `ruff check` clean; module imports; `NLI_PRECISION_FLOOR` resolves to 0.85 from config; re-review
+returns **VERDICT APPROVE** at `sha256_16=b70222341e5cc39b`. Boundary (D-3273): the seat read the file plus its
+callee contracts, not a runtime reproduction of a mid-write crash — the defect is argued from the code shape and
+from the loader's own `except`, not from a manufactured torn file.
+
+RE-TAKE (read-only, $0) — the headline number is "bare `write_text` calls left in stage5_verify.py", which must be 0
+outside the paths this repair covers:
+
+    grep -n "write_text" pipeline/stage5_verify.py
+
+Expected today: no hits on the lock, the fingerprint, or anything in the checkpoint write path (the remaining hits,
+if any, are on files this bug did not cover and must each be dispositioned rather than assumed safe).

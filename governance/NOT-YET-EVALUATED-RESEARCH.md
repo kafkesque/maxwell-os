@@ -104,7 +104,7 @@ knowledge, NOT verified here (must be verified before adoption).
 |---|---|---|---|
 | 1 | **Grammar / structured decoding** - `outlines` + `pydantic` present; Ollama 0.34.2 `format: <json schema>`; `xgrammar` ABSENT | **ADOPT (first)** | [M] dependencies measured present. The single biggest accuracy/tool-calling lever for the S4/menu-routing chores, and it costs no new dependency. `xgrammar` only if benchmarked. |
 | 2 | **Prefix/prompt caching + speculative decoding** - `mlx_lm.generate --prompt-cache-file`; draft-model speculation | **ADOPT behind a config flag** | [M] the capability exists in the installed `mlx_lm`; the 1.5-2.5x speedup itself is [K] LITERATURE, NOT measured here - adopt behind a flag, then measure on the eval rail (row 10). |
-| 3 | **Typed-decision / verifier arms** - laya-mlx, CLM (Contrastive-LM/CLM, CLM-8B), Jev-class heads | **WATCH-LIST, not adopt** | [D] `config/bakeoff_laya.yaml` role=labeler, phase_a=feasibility, `imports_in_production_code:false`; the arm is a STUB (`arm_typed_head()` raises NotImplementedError) so it has never produced a number. [D] CLM is the same lineage: a typed decision head over a CALLER-SUPPLIED criteria vocabulary; an 8B Qwen3 encoder served by vllm = no Metal/MLX path (breaks C1/C3), repo 3 days old, self-reported benchmarks. Its real claim is VERIFIER on agentic coding - which is row 9's loop, and it is still gated by D-300 + Phase B (D-317). |
+| 3 | **Typed-decision / verifier arms** - laya-mlx, CLM (Contrastive-LM/CLM, CLM-8B), Jev-class heads | **WATCH-LIST, not adopt** | [D] `config/bakeoff_laya.yaml` role=labeler, phase_a=feasibility, `imports_in_production_code:false`; the arm is a STUB (`arm_typed_head()` raises NotImplementedError) so it has never produced a number. [D] CLM is the same lineage: a typed decision head over a CALLER-SUPPLIED criteria vocabulary; an 8B Qwen3 encoder served by vllm (the "no Metal/MLX path" ground is **RETIRED 2026-11-19**, see the amendment below: vLLM now documents an Apple Silicon path via vllm-metal plus an Apple-silicon CPU path, so engine portability is no longer the objection), repo 3 days old at filing, self-reported benchmarks, and the card's OWN Limitations: **ENCODER-LOCKED** to Qwen3-8B last-token pooling, **NO GENERATION** (it only scores the candidates you hand it, and its probabilities are relative to that set), and the SOTA agentic numbers come from **FINE-TUNED** heads, not this zero-shot checkpoint; HF task tag = Text Ranking, 986 likes / 795 downloads per month. Its real claim is VERIFIER on agentic coding - which is row 9's loop, and it is still gated by D-300 + Phase B (D-317). |
 | 4 | **Verification COVERAGE (NLI)** - DeBERTa-v3-large, fail-closed | **EXTEND COVERAGE** | [D] "less hallucinatory" in a pipeline is coverage of verification, not model IQ. Swapping the verifier is C2/C4 risk; extending what it covers is free and monotone. |
 | 5 | **Agent frameworks** - LangGraph, CrewAI, AutoGen, OpenAI Agents SDK, smolagents | **REJECT** | [D] goose + MCP already provide the loop and the tool surface (C25); a framework would be a second orchestration home (the D-2646 one-home rule) plus future tax (C27). |
 | 6 | **Hosted workspaces** - Notion (the notion.site link), cloud agent platforms | **REJECT** | [M] HTTP 200, `<title>Notion</title>` - a marketing/workspace page, not a model or library; and hosted = C3/C1/C2 violations by construction. |
@@ -3077,7 +3077,7 @@ register entry, because the register exists so a rejected project cannot be re-p
 | **R-35** | **`Niko1221/Strata`** (44,421 stars, C++, MIT, pushed 2026-11-12, macOS arm64 builds, OpenAI/Anthropic-compatible local server) | **a model larger than unified memory, streamed from SSD** - a capability this OS does not have - plus a one-click installer | **REFERENCE (capability note)** | Its own hardware table: **19-21 tok-s decode** on a 128 GB Strix Halo and **87 tok/s prefill at 4K**, against this box's measured ~250/~33 on a 30B-A3B at 4-bit - so it buys a BIGGER MODEL, not a faster pipeline, and it buys it at **IQ2/IQ3 (2-3 bits)**, which the accuracy rail cannot accept for the generator seat. The technique is the only part worth carrying: if the deep tier ever needs a model that will not fit in 64 GB, SSD streaming is how, PRICED AS A QUALITY TRADE and not as a speed one |
 | **R-36** | **`alibaba/open-code-review`** (51,807 stars, Go, Apache-2.0, pushed 2026-11-15): "hybrid architecture code review: deterministic pipelines + LLM Agent, line-level comments, built-in multi-language ruleset" | a cross-check of the R5 architecture at industrial scale | **REFERENCE** | It is the SAME SPLIT this repository's R5 rail already uses - deterministic checks decide what they can, a cross-family model reviews the residue, the output is line-level - reached independently at Alibaba scale. Worth exactly what convergent evidence is worth: it says the split is not idiosyncratic. NOT an adoption: R5's verdicts certify against OUR receipts, and importing a ruleset would import a second authority for "is this change safe" |
 | **R-37** | **`gepa-ai/gepa`** (7,435 stars, MIT): reflective optimisation of prompts, code and pipelines | a generic optimiser for the S4 prompts | **REFERENCE** | It asks the same question as the existing `scripts/benchmark_s4_*` A/Bs, generically. It does not displace them: a generic optimiser has no access to this pipeline's objective (convergent frequency under a verification floor), and optimising against a proxy is how a generator drifts off the mission |
-| **R-39** | **`huggingface/Alibaba-Aone/aacr-bench`**: real-PR diffs (C++/Python/…) with HUMAN-labelled review comments — each row carries the file, the side, the line span, a defect/refactor/performance class, the granularity (file or diff level), and WHICH model produced the comment | a **sealed known-answer control for a code-reviewer instrument** — exactly what D-400 demands before an instrument may decide | **REFERENCE (calibration candidate, not adopted)** | It answers a DIFFERENT question than the one this repository asks. R5 is a GATE: its verdict is certified against our own receipts (the reviewed INDEX, the file hash, the rails), not measured as a classifier against someone else's labels. aacr-bench would measure reviewer precision on OTHER projects' diffs, while every failure this repo actually had is project-specific — namespace capture (BUG-875), a config default shadowed twice (C12), a census that overstated its instrument (D-3273). The domain shift makes a good score uninformative and a bad score ambiguous. **Condition that would flip it:** a SEAT BAKE-OFF between two local reviewer models, or a need to justify R5's precision to a third party — then run both seats over the same N PRs, score line-level precision/recall against the human labels, and require the winner to beat the seated model by MORE than the within-arm spread (the D-3279 rule). It is also the evidence half of the programme whose tool half is R-36 (both Aone), which is why the pair is recorded together |
+| **R-48** | **`huggingface/Alibaba-Aone/aacr-bench`**: real-PR diffs (C++/Python/…) with HUMAN-labelled review comments — each row carries the file, the side, the line span, a defect/refactor/performance class, the granularity (file or diff level), and WHICH model produced the comment | a **sealed known-answer control for a code-reviewer instrument** — exactly what D-400 demands before an instrument may decide | **REFERENCE (calibration candidate, not adopted)** | It answers a DIFFERENT question than the one this repository asks. R5 is a GATE: its verdict is certified against our own receipts (the reviewed INDEX, the file hash, the rails), not measured as a classifier against someone else's labels. aacr-bench would measure reviewer precision on OTHER projects' diffs, while every failure this repo actually had is project-specific — namespace capture (BUG-875), a config default shadowed twice (C12), a census that overstated its instrument (D-3273). The domain shift makes a good score uninformative and a bad score ambiguous. **Condition that would flip it:** a SEAT BAKE-OFF between two local reviewer models, or a need to justify R5's precision to a third party — then run both seats over the same N PRs, score line-level precision/recall against the human labels, and require the winner to beat the seated model by MORE than the within-arm spread (the D-3279 rule). It is also the evidence half of the programme whose tool half is R-36 (both Aone), which is why the pair is recorded together |
 | — | `huggingface/safeagents` (218 stars) | constrained agent execution | **already dispositioned** | D-3511: two axioms adopted, nothing wired as a gate, no new failure domain in the serving path. Re-reading it on 2026-11-15 changes nothing |
 | — | the six topic populations | feed coverage | **feeds, sized before added** | `harness-ai` **244** (exhaustive-eligible), `harness` **2,829**, `security` **72,990**, `llm-security` **5,635**, `llm-memory` **735** (exhaustive-eligible), `llama-cpp` **5,621**. `security` is the WRONG population for this system (a page is 0.027% of the topic and the posture is not CVE-hunting); `llm-security` is the right one and it escalated into **T-425** - the reviewer is handed a staged diff as untrusted input with nothing marking it as DATA, which is a gate that can be talked into an APPROVE |
 
@@ -3196,3 +3196,65 @@ refused the citation in the cell that is permanent, and the prose accepted it, b
 asymmetry is the whole reason D-3518 puts the check at the inflow: **the same author, in the same hour, produced the
 same wrong id twice, and only one of the two seats could see it.** The row was repointed to `D-3273`; this paragraph is
 the prose's equivalent, appended rather than edited because a governance face is a record of what was claimed.
+
+### 2026-11-19 — R-48 (id corrected from R-39) and the CLM amendment: the RECIPE is adopted, the ARTIFACT is not
+
+**Two acts, both corrections, both cheap, both of the drift class this register exists to prevent.**
+
+**(1) ID COLLISION, mine, corrected in place.** The aacr-bench row was filed earlier today as **R-39**. R-39 was
+already owned: the AI Engineer block of 2026-11-15 is headed `R-39` and carries `R-39a`/`R-39b`, and `R-39a` is
+cited by `T-434`. The renumber that produced R-39 was itself the fix for an earlier collision (R-38 was taken at
+line 1928), which is the lesson: **an id is allocated by a lookup, never by "the next number looks free."** The row
+is now **R-48** (highest live id is R-47; nothing else referenced it — one grep, one site). The id was rewritten in
+place rather than superseded because **a duplicate identifier is not history, it is a defect**: leaving two R-39s
+makes every future citation of "R-39" ambiguous, and a register whose ids are ambiguous stops being a register
+(D-3038). The rewrite is declared here so the record still shows its own edit.
+
+**(2) CLM — the ground under the verdict was stale, the verdict is not.** Row 3 of the table above rejected the
+CLM lineage partly on "an 8B Qwen3 encoder served by vllm = **no Metal/MLX path** (breaks C1/C3)". Re-verified
+2026-11-19 against vLLM's own installation docs: vLLM documents an **Apple Silicon** path (via `vllm-metal`) and an
+Apple-silicon CPU path. **That ground is RETIRED.** A reason that has outlived its truth is worse than no reason,
+because it argues in the wrong direction later — it would have been quoted to reject some *other* candidate that
+is in fact Metal-viable. Re-read live, the model card and the repo supply durable grounds instead:
+
+| ground | reading | tier |
+|---|---|---|
+| CHECKPOINT IS ENCODER-LOCKED | the heads require **Qwen3-8B last-token-pooled** embeddings; "a head only makes sense with the encoder and pooling it was trained with" | [M] card + README, read 2026-11-19 |
+| IT CANNOT GENERATE | "CLM only scores the candidates you give it, and its probabilities are relative to that set" — it is a **ranker**, HF task tag `Text Ranking` | [M] card |
+| THE HEADLINE NUMBERS ARE FINE-TUNED | DeepSWE 81.6 / Terminal-Bench 2.1 87.6 are **fine-tuned heads**, not this zero-shot checkpoint (the card's own Limitations say so) | [M] card |
+| THE SPLIT IS HEADS-ON-CPU, ENCODER-ON-GPU | `clm-serve` (CPU, :8700) holds 20M-param heads + an embedding cache; `vLLM Qwen3-8B pooling` sits on the GPU at :8090 | [M] README architecture diagram |
+| TASK MISMATCH | training = 60M Nemotron Q&A + 30M synthetic hard negatives + 1M agentic trajectories. Our confirm question is *principle-level mutual entailment between two claim records* | [M] card/README |
+| ADOPTION IS THIN AND v0.1 IS MOVING | 2 models, 2 datasets, 986 likes / **795 downloads per month**, org last updated ~2 months; CLM-35B announced for "early October" and still unreleased | [M] org page |
+
+**VERDICT: unchanged (WATCH-LIST, not adopt) — but now for reasons that will still be true next year.** The
+decisive one is not hardware, it is **shape**: CLM answers *"which of these N candidates best matches this state"*.
+Maxwell's open question is *"do these two records assert the same thing"* — a binary/3-way **entailment** call, which
+the seated `DeBERTa-v3-large` NLI already makes at $0, offline, on this machine, inside the fail-closed S5 rail
+(row 4 of the table: **EXTEND COVERAGE**, do not swap the verifier).
+
+**WHAT IS ADOPTED FROM IT — the RECIPE, which is C1-compatible at our scale.** CLM's transferable engineering is:
+*one frozen encoder + a small trainable projection head + a contrastive (InfoNCE) objective + hard negatives mined
+from your own index + cached side-specific embeddings*. That is exactly what **SetFit** (arXiv:2209.11055, verified
+live 2026-11-19) formalises at a scale we can run: a contrastive Siamese fine-tune of a sentence transformer on a
+few labelled pairs, then a classification head — "orders of magnitude fewer parameters", "an order of magnitude
+faster to train", CPU/MPS-friendly. Two supporting live-verified results: InfoNCE itself (arXiv:1807.03748,
+contrastive loss with negative sampling) and the hard-negative mechanism CLM's mid-training depends on
+(arXiv:2007.00808, ANCE: draw negatives from the ANN index of the *corpus*, not at random — CLM's "30M synthetic
+hard negatives" is the same insight). MTEB (arXiv:2210.07316) is the standing caution: **"no particular text
+embedding method dominates across all tasks"** — so a swap is never free and never assumed.
+
+**Where the recipe would be used, and what blocks it.** Maxwell already holds the scarce input: the calibration run
+produces **15,989 positive + 15,989 negative** NLI pairs over 6,581 claims, and S5 carries real verdicts
+(entail / neutral / contra). A typed head trained on *our own receipts* is therefore feasible at $0. It may only
+enter as a **LABELER ARM in a bake-off against the seated DeBERTa**, never as a silent replacement: R5 keeps
+generator ≠ verifier by model family, and **D-3279** requires a challenger to beat the seated model by **more than
+the within-arm spread**. The seat for this is *already reserved and still a stub* —
+`arm_typed_head()` at `scripts/bakeoff_typed_decision.py:365` raises `NotImplementedError`, so the honest act is to
+**implement the declared stub**, not to import a second mechanism (C21, one home).
+
+**FLIPPING CONDITION (named, so this cannot be re-proposed from vibes).** Any of:
+(a) the typed-head arm is implemented and, on the sealed 15,989+15,989 pair set, beats DeBERTa-v3-large by more
+than the within-arm spread (D-3279); (b) a *latency-bound* workload appears where best-of-N selection over ~1k
+candidates is the actual shape (CLM's caching advantage is real but only pays in that shape — nothing in this repo
+is that shape today); (c) CLM-35B ships with a Metal-native path AND a published NLI/entailment evaluation. Absent
+one of those, **do not re-open this row.**

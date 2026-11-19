@@ -1222,6 +1222,12 @@ stage5:
     decision: D-2863
     precision: 0.852
     recall: 0.414
+  # D-3606/C12/C20: the PRECISION FLOOR the PASS-threshold selector must respect. The selector
+  # picks the HIGHEST-RECALL candidate whose precision is >= this floor. If NO candidate reaches
+  # it, the instrument must SAY SO and return the precision CEILING — never a median dressed up
+  # as a fail-closed pick (BUG-1627; C16). Before this key existed the 0.85 was a literal in
+  # pipeline/nli_calibrate.py, i.e. a second home for a threshold that config already owns.
+  nli_precision_floor: 0.85
   # D-B (BUG-705): paraphrase-aware grounding — RECALL path. ⛔ RETIRED (D-2932, owner approved
   # 2026-10-11). bge-m3 STS cosine measures semantic relatedness, NOT paraphrase/entailment — it
   # is the WRONG primitive to override the stronger DeBERTa entailment signal. Measured

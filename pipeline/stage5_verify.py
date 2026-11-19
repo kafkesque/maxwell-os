@@ -559,6 +559,11 @@ def load_stage4_fbs() -> list[dict]:
 # D2220/D2405: Citation echo detection thresholds — config-first (C12) via stage5.* keys;
 # fallback defaults if keys not present.
 _cfg5 = _CFG.get("stage5", {})
+# BUG-1627 / C12: the precision floor nli_calibrate.py's PASS-threshold selector must respect.
+# ONE home (config), not a literal inside the instrument. It is defined HERE because `_cfg5` is
+# the single derivation of the stage5 block, and a constant that re-reads `_CFG` would be a
+# second derivation of the same lookup (C12: a second home is a second truth).
+NLI_PRECISION_FLOOR: float = float(_cfg5.get("nli_precision_floor", 0.85))
 MECHANISM_MIN_LENGTH: int = int(_cfg5.get("mechanism_min_length", 150))
 CITATION_ECHO_SOURCE_THRESHOLD: int = int(_cfg5.get("citation_echo_source_threshold", 20))
 BANNED_MECHANISM_PREFIXES: tuple[str, ...] = tuple(_cfg5.get("banned_mechanism_prefixes", [
@@ -892,7 +897,9 @@ def _acquire_single_writer_lock() -> None:
             )
         print(f"   ⚠️  reclaiming stale S5 lock (pid {held} is gone)")
         S5_LOCK_PATH.unlink(missing_ok=True)
-    S5_LOCK_PATH.write_text(f"{os.getpid()} {time.strftime('%Y-%m-%dT%H:%M:%S')}\n", encoding='utf-8')
+    # C6/BUG-1628: the lock is read by the next run to decide whether a writer is live, so a torn
+    # write must be impossible — safe_write, shrink_guard off (a pid line may be shorter than the last).
+    safe_write(S5_LOCK_PATH, f"{os.getpid()} {time.strftime('%Y-%m-%dT%H:%M:%S')}\n", shrink_guard=False)
     import atexit
     atexit.register(lambda: S5_LOCK_PATH.unlink(missing_ok=True))
     print(f"   🔒 S5 single-writer lock held (pid {os.getpid()})")
@@ -991,11 +998,21 @@ def _write_input_fingerprint() -> None:
     }
     try:
         S5_INPUT_FINGERPRINT_PATH.parent.mkdir(parents=True, exist_ok=True)
-        S5_INPUT_FINGERPRINT_PATH.write_text(
-            json.dumps(payload, indent=2, sort_keys=True) + "\n", encoding='utf-8'
+        # C6/BUG-1628: this file is the ONE thing a mid-run crash is supposed to leave behind for the
+        # resume path to validate against, so it may not be a bare write_text (no fsync, no atomic
+        # replace: a crash mid-write leaves a truncated JSON that _load_stored_fingerprint swallows
+        # as "no fingerprint"). shrink_guard=False because a fingerprint legitimately SHRINKS when an
+        # input key disappears; ATOMICITY is the property we need here, not monotonic size.
+        safe_write(
+            S5_INPUT_FINGERPRINT_PATH,
+            json.dumps(payload, indent=2, sort_keys=True) + "\n",
+            shrink_guard=False,
         )
     except Exception as e:
-        print(f"   ⚠️  Could not persist S5 input fingerprint: {e}")
+        # C16/BUG-1628: printing and carrying on is how a run ends with NO fingerprint while claiming
+        # to write one — the exact scenario this function's docstring says it defends against.
+        print(f"   🛑 could not persist the S5 input fingerprint: {e}")
+        raise
 
 
 # ── Main ────────────────────────────────────────────────────────────────────

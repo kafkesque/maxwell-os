@@ -49,7 +49,7 @@ from pipeline.pipeline_paths import (
     STAGE4_CHECKPOINT,
     checkpoint_for,
 )
-from pipeline.stage5_verify import _load_dual_encoders, _nli_pair_scores
+from pipeline.stage5_verify import NLI_PRECISION_FLOOR, _load_dual_encoders, _nli_pair_scores
 
 # C20 (BUG-670): named constants, not magic numbers.
 _MARGINAL_BELOW_ENTAILMENT = 0.10  # the marginal band sits this far below the entailment bar
@@ -336,19 +336,37 @@ def calibrate(pairs: list[Pair] | list[tuple[str, str, str]], dry_run: bool = Fa
 
     # Find best threshold by F1 (balanced) and by precision (fail-closed)
     best_f1 = max(results, key=lambda r: r["f1"])
-    best_precision = max(
-        [r for r in results if r["precision"] >= 0.85],
-        key=lambda r: r["recall"],
-        default=results[len(results)//2],
-    )
+    best_precision, _floor_met = select_pass_threshold(results, NLI_PRECISION_FLOOR)
 
     return {
         "pair_count": len(pairs),
         "threshold_candidates": results,
         "best_f1_threshold": best_f1,
         "best_precision_threshold": best_precision,
+        "precision_floor": NLI_PRECISION_FLOOR,
+        "precision_floor_met": _floor_met,
         "raw_scores": scores,
     }
+
+
+def select_pass_threshold(results: list[dict], floor: float) -> tuple[dict, bool]:
+    """Pick the PASS bar: highest-RECALL candidate whose precision still meets `floor`.
+
+    Returns ``(row, floor_met)``. The rule is deliberately "lowest threshold that clears the
+    floor", not "highest precision": precision is monotone in the threshold, so argmax-precision
+    always walks to the grid edge and converts a calibration into a recall sacrifice.
+
+    BUG-1627 (C16): when NO candidate reaches the floor this returns the precision CEILING with
+    ``floor_met=False`` and the report says the floor is unreachable on this population. The
+    previous version fell back to ``results[len(results)//2]`` — the MEDIAN threshold, usually
+    whatever was already configured — and the report then labelled that row
+    "best precision (fail-closed)". A fail-closed selector that silently fails OPEN is worse
+    than no selector, because the label is what a human reads.
+    """
+    meeting = [r for r in results if r["precision"] >= floor]
+    if meeting:
+        return max(meeting, key=lambda r: r["recall"]), True
+    return max(results, key=lambda r: (r["precision"], -r["threshold"])), False
 
 
 def print_report(calibration: dict) -> None:
@@ -369,7 +387,9 @@ def print_report(calibration: dict) -> None:
         if r == calibration["best_f1_threshold"]:
             marker = " ← best F1"
         elif r == calibration["best_precision_threshold"]:
-            marker = " ← best precision (fail-closed)"
+            _met = calibration.get("precision_floor_met", True)
+            marker = (" ← PASS bar (meets precision floor)" if _met
+                      else " ← CEILING ONLY — NO THRESHOLD MEETS THE FLOOR")
         print(f"{r['threshold']:>10.2f} {r['precision']:>7.3f} {r['recall']:>7.3f} "
               f"{r['f1']:>7.3f} {r['tp']:>5} {r['fp']:>5} {r['tn']:>5} {r['fn']:>5}{marker}")
 
@@ -394,6 +414,12 @@ def print_report(calibration: dict) -> None:
     print(f"   NLI_ENTAILMENT_THRESHOLD = {best_f1['threshold']:.2f}  (F1={best_f1['f1']:.3f})")
     print(f"   NLI_PASS_THRESHOLD      = {best_prec['threshold']:.2f}  (precision={best_prec['precision']:.3f})")
     print(f"   NLI_MARGINAL_THRESHOLD  = {marginal:.2f}  (invariant-safe lower bound)")
+
+    # BUG-1627 (C16): an unreachable floor is a RESULT, not something to paper over with a median.
+    if not calibration.get("precision_floor_met", True):
+        print(f"\n\u274c PRECISION FLOOR UNREACHABLE: no threshold in this sweep reaches precision >= "
+              f"{calibration.get('precision_floor')}. The row marked above is the precision CEILING, "
+              "NOT a recommendation — do not re-mint a PASS bar from it (C16).")
 
     # Compare with the CURRENT config (C20/BUG-670: read, do not hardcode — the defaults
     # drifted 0.10 -> 0.05/0.5/0.0 under D-2863).
@@ -502,6 +528,30 @@ def selftest() -> int:
         named = checkpoint_for(Path(_tmp), "some-other-run")
         check("(7b) a named run resolves to that run's own directory", (named.parent.name, named.name),
               ("some-other-run", STAGE4_CHECKPOINT.name))
+
+    # (8) THE PASS-BAR SELECTOR IS RULE-DRIVEN, NOT GRID-EDGE-DRIVEN. Precision is monotone in the
+    #     threshold, so argmax-precision always walks to the grid edge and silently trades recall away.
+    #     The rule is "the lowest bar that clears the floor" — every point of recall the floor permits.
+    _grid = [
+        {"threshold": 0.50, "precision": 0.843, "recall": 0.414},
+        {"threshold": 0.55, "precision": 0.859, "recall": 0.401},
+        {"threshold": 0.60, "precision": 0.874, "recall": 0.389},
+    ]
+    _row, _met = select_pass_threshold(_grid, 0.85)
+    check("(8) the selector takes the LOWEST bar that clears the floor (max recall, not max precision)",
+          _row["threshold"], 0.55)
+    check("(8b) and reports the floor as MET", _met, True)
+    # (8c)/(8d) THE DEFECT ITSELF (BUG-1627): an unreachable floor must be an UNAMBIGUOUS RESULT.
+    #     The old code returned results[len//2] == 0.55 on this fixture and print_report labelled that
+    #     same row "best precision (fail-closed)" — a fail-closed selector failing OPEN with a safe label.
+    _low = [
+        {"threshold": 0.50, "precision": 0.700, "recall": 0.500},
+        {"threshold": 0.55, "precision": 0.710, "recall": 0.480},
+        {"threshold": 0.60, "precision": 0.760, "recall": 0.450},
+    ]
+    _row2, _met2 = select_pass_threshold(_low, 0.85)
+    check("(8c) an unreachable floor is reported UNMET, never silently satisfied", _met2, False)
+    check("(8d) and the row returned is the CEILING, not the median", _row2["threshold"], 0.60)
 
     print(f"nli_calibrate (BUG-651) selftest: {checks} control(s)")
     if failures:

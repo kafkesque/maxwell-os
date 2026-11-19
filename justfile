@@ -1185,11 +1185,18 @@ loss-origin-selftest:
 # T-394: the model call is bounded on the clock and the engine stops when the reader is gone (BUG-1469/D-3474).
 # Read-only falsifier of the four wired remedies + the live-wedge receipt; no model, so it is cheap — but it
 # measures an UNPROVEN state (the wedge has not run), so it is not a ladder line.
+#
+# D-3588/BUG-482: THE CLAUSE AND ITS INSTRUMENT ARE ONE COMMAND. `check_deadline_margin.py` owns clause 4 (the
+# ledger read of the frozen fixture) and writes the evidence this reader takes, so leaving it reachable only by
+# hand made the clause re-derivable in principle and frozen in practice — BUG-482's exact class, on a rail built
+# after that bug was filed. Both lines run, cheapest first, and the second is the one that produces evidence.
 call-deadline:
+    @python3 scripts/check_deadline_margin.py
     @python3 scripts/check_call_deadline.py
 
 call-deadline-selftest:
     @python3 scripts/check_call_deadline.py --selftest
+    @python3 scripts/check_deadline_margin.py --selftest
 
 # T-396: the S0 provenance stamp is READ, not written and forgotten (BUG-1476/BUG-1477/D-3487).
 # Read-only: it reads the S0 checkpoint and three readers' source text — no model, no conversion. RED today by

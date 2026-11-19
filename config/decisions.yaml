@@ -43625,3 +43625,49 @@ decisions:
   rationale: 'The reason this could not be reviewed into existence: the previous code carried a comment saying it cancels the generation, and the reviewer read intent - `session.close()` plus a comment
     looks like a cancel. Only a control pair could see that the cancel path and the abandon path were the same behaviour to within one CPU slice. Landing the fix also required MOVING THE LANDMARK, and that
     is the generalisable lesson: when a rail certifies a mechanism, the mechanism changing must change the rail in the same act, or the rail becomes the thing that hides the next defect.'
+- id: D-3588
+  state: ACTIVE
+  date: 2026-11-19
+  by: assistant (T-394 clause 4 scoping, landed and measured this session)
+  category: PIPELINE / BOUNDED MODEL CALL (T-394 clause 4, BUG-1469, D-3474, D-3585, D-3587)
+  title: CLAUSE 4 ASKS WHETHER THE BOUND EVER CUTS A REAL CALL - A DEADLINE THAT NEVER FIRES CANNOT CHANGE OUTPUT, SO IT IS A LEDGER READ, NOT A 117-HOUR CORPUS RERUN
+  bugs:
+  - BUG-1469
+  does_not_supersede:
+  - D-3474
+  - D-3585
+  - D-3587
+  files:
+  - config/call_deadline.yaml
+  - scripts/check_deadline_margin.py
+  - scripts/check_call_deadline.py
+  - scripts/wedge_call_deadline.py
+  - governance/evidence/call_deadline_wedge.jsonl
+  decision: 'BUG-1469''S GATE (T-394) CONTRADICTED THE RULING THAT CREATED IT. Clause 4 read "Re-run the frozen 2,064-row fixture and show row-for-row identical output except for ledger fields", while D-3474
+    clause 3 reads "NO CORPUS RERUN IS AUTHORISED" (~117 h) and freezes those 2,064 rows as batch 1''s provenance. Both were right about their own subject and the pair could never be satisfied, so `scripts/check_call_deadline.py`
+    could only print `not_run` — a gate that can never go green, which is worse than no gate because it trains an operator to ignore red. THE RULING IS THAT CLAUSE 4 WAS ASKING THE WRONG INSTRUMENT A RIGHT
+    QUESTION. Its purpose is "the bound costs nothing in quality". A deadline that never fires cannot change what the pipeline produces, so the falsifiable form is narrower: DOES ANY LEGITIMATE CALL EXCEED
+    THE DEADLINE? That is a read of the frozen fixture''s own `created_at` ledger. It starts no extraction, re-admits nothing as a corpus, touches no artifact D-3474 froze, and costs $0. FOUR CELLS MOVE.
+    (1) `config/call_deadline.yaml` gains a `margin:` block declaring the instrument, the fixture, the timestamp field, and — instead of a new magic number — `interruption_key: stall_warn_seconds`, the
+    value that ALREADY means "this long without a beat is not slow progress". `max_boundaries: 1` names what the fixture contains: attempt 01 was killed at 00:58:23Z and resumed at 10:06:24Z. (2) `scripts/check_deadline_margin.py`
+    is the new rail, 10 known-answer controls. (3) `scripts/wedge_call_deadline.py` WRITES NO CLAUSE-4 ROW: the evidence reader now takes the LAST row per clause, so a stale `not_run` appended by the wedge
+    would SUPERSEDE the margin PASS and turn the rail red again. (4) The evidence reader itself gains last-wins, because an append-only receipt that can be superseded must be read that way — the same rule
+    the bug register already learned, where closure prose never reached state. WHAT THIS DECISION DOES NOT DO: it does not claim the pipeline is deterministic. Re-extraction at temp 0.0 is not bit-reproducible
+    across engine builds or batching, so "row-for-row identical output" is a claim about the MODEL, not about this deadline fix. It is preserved as its own task (T-418) rather than deleted, because a requirement
+    that cannot be met must be RE-SCOPED on the record, never dropped quietly (C15).'
+  measured: 'MEASURED 2026-11-19, $0, no model, no corpus, one read of a frozen file. `python3 scripts/check_deadline_margin.py` over `knowledge pipeline/stage2_extract/corpus-pass-20261112/checkpoint.jsonl`
+    (2,064 rows, 28,922,834 bytes, the frozen batch-1 fixture): 2,062 calls, worst 116.5 s against the 180 s deadline (p50 17.3 s, p90 24.5 s, p99 46.8 s, p99.9 86.1 s), margin 63.5 s = 1.545x, ZERO calls
+    over the deadline. One interruption: 32,880.6 s from 2026-11-14T00:58:23Z to 10:06:24Z, which is the killed attempt (`s2_supervisor.attempt01.KILLED_20261114T0058Z.log`), not a call. THE READING IS
+    AN UPPER BOUND AND THAT IS DELIBERATE: `config/pipeline_config.yaml#stage2.max_workers: 1` (pinned to `config/engine.yaml#engine.batching. stage_concurrency` by `scripts/check_engine_batching.py`),
+    so extraction is SERIAL and an inter-completion gap contains the call plus its pre/post work. Under concurrency a gap is a FRACTION of a call, so the rail reads the worker count and REFUSES to make
+    the claim when it is not 1 rather than print a number it cannot defend. After the margin row: `python3 scripts/check_call_deadline.py` is GREEN — 10 of 10 landmarks, both config keys, clauses [1, 2,
+    3, 4]. `--selftest` 12/12 on the call-deadline rail (two of them new: a later FAIL supersedes an earlier PASS, and a later PASS clears a recorded FAIL) and 10/10 on the margin rail.'
+  verification: 'Re-runnable and deterministic. `python3 scripts/check_deadline_margin.py` prints the reading and, with `--record`, appends one clause-4 row naming its instrument to `governance/evidence/call_deadline_wedge.jsonl`.
+    `python3 scripts/check_deadline_margin.py --selftest` (10 controls: green inside the bound; a call past the bound, an undeclared interruption, a missing timestamp, a backwards clock and an empty fixture
+    each FAULT; an absent fixture, a missing declaration limb and a two-home deadline each FATAL). `python3 scripts/check_call_deadline.py` exits 0. `python3 scripts/check_call_deadline.py --selftest` 12/12.
+    No model call, no network, no write outside the evidence append.'
+  rationale: 'The general lesson is the one D-3587 already earned in a different cell: A GATE CLAUSE AND ITS INSTRUMENT MUST MOVE TOGETHER, AND A CLAUSE WHOSE INSTRUMENT CONTRADICTS AN IN-FORCE RULING IS
+    A PERMANENT RED. The wedge and the margin read are not competing readings of one fact — they measure different facts, which is why they are separate instruments rather than one script with a flag. Clauses
+    1-3 are LIVE BEHAVIOURS on a stub engine; clause 4 is a STATISTICAL PROPERTY of a frozen ledger. Merging them would have produced a script that either cannot run without a socket or cannot claim a margin,
+    and the honest disposition of a rail is to measure the smallest thing that can be false. The second lesson is C12-shaped and was paid for here: `interruption_key: stall_warn_seconds` exists so this
+    decision declares NO new number. A second adjacent threshold ("a gap over X is not a call") would be a second place to be wrong about the same idea, and nobody has measured an X.'

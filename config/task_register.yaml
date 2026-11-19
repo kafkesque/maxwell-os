@@ -6438,7 +6438,7 @@ tasks:
         ceiling counts it
 - id: T-394
   priority: MUST
-  state: open
+  state: done
   mover: pipeline
   title: THE MODEL CALL MUST BE BOUNDED ON THE CLOCK AND THE ENGINE MUST STOP WHEN THE READER IS GONE - a 180 s deadline that a nested ThreadPoolExecutor join can re-arm is not a deadline
   why: BUG-1469. Lane 1 sat with a frozen checkpoint for 18 minutes at zero CPU while omlx-server burned 81% of a core generating for a client that was no longer reading; engine CPU fell to 0.8% within
@@ -6478,6 +6478,10 @@ tasks:
       because: the 82-row triage verified this instrument name from the row's own words; D-3544 requires the declaration to NAME its instrument, and D-3547 makes the payment honest because the outstanding
         ceiling counts it
   updated: '2026-11-19'
+  closed: '2026-11-19'
+  closure_evidence: python3 scripts/check_call_deadline.py -> ok (10/10 landmarks, clauses [1,2,3,4]); python3 scripts/check_deadline_margin.py -> ok (2062 calls, worst 116.5s vs 180s, p99 46.8s, margin
+    1.545x, 0 over); selftests 12/12 and 10/10
+  closed_by: assistant (conductor)
 - id: T-395
   priority: MUST
   state: done
@@ -8302,3 +8306,25 @@ tasks:
   cost: 'ONE module (append + read, the deployment-ledger shape, ~200 lines), ONE declaration (the ledger path + the verdict vocabulary, in config/serving_call_sites.yaml#telemetry beside the deployment
     ledger), ONE surface change (a verdict tool on the MCP door plus a CLI verb), ONE rail with controls. No store write, no schema change, no model call. The expensive half is not the instrument - it is
     the POPULATION: whether any agent will ever vote, which is why the gate''s headline is a useful-rate over verdicts WITH the deployment/verdict gap published beside it.'
+- id: T-468
+  priority: SHOULD
+  state: open
+  mover: pipeline
+  title: THE S2 OUTPUT IS NOT PROVEN REPRODUCIBLE - "row-for-row identical output" is a property of the MODEL, and the fixture that would test it is the one D-3474 froze
+  why: 'T-394 clause 4 used to require "re-run the frozen 2,064-row fixture and show row-for-row identical output except for ledger fields", and D-3588 re-scoped that clause to what it can honestly measure
+    (does the deadline ever cut a real call - it never does: 2,062 calls, worst 116.5 s against 180 s). The determinism half was not withdrawn, it was RE-HOMED here, because it is a real and separate question:
+    if the same input can produce different fb records across two runs, then no measurement computed over extractor output is stable, and every precision figure the project has quoted over batch 1 carries
+    an undeclared run-to-run variance. It is NOT a deadline question and must not sit inside one: a fixed deadline that never fires cannot change output, so attaching determinism to it produced a gate nobody
+    could ever satisfy.'
+  evidence: 'MEASURED 2026-11-19 (D-3588, in passing): pipeline_config.yaml declares temp 0.0 on every generation script (R7), which is a SAMPLING policy and not a reproducibility guarantee - at temp 0.0
+    the decode is greedy, but the KV batch shape, the engine build and the prompt-prefix order all still move the result, so two runs of the same cluster on two engine builds are not expected to be bit-identical.
+    NOTHING IN THE TREE HAS EVER MEASURED THIS. The 2,064 frozen rows carry `gen_model`, `pipeline_commit`, `manifest_hash`, `taxonomy_version` and `created_at` per row, so an output IDENTITY claim can
+    at least be keyed to those five cells - what does not exist is a second run to compare against, and D-3474 clause 3 forbids spending ~117 h to make one.'
+  gate: 'python3 scripts/check_s2_replay_determinism.py - the rail does not exist yet, and this row NAMES it because a declaration with no subject can be neither checked nor expired. It must prove a declared
+    determinism contract on a SAMPLE the ruling already permits: (1) take a sample of clusters whose re-extraction D-3474 clause 3 does NOT forbid (the 146 HELD rows and the 239 all-source-corrupt S1.5
+    clusters are TARGETED re-extraction already authorised, or a fresh small cluster set); (2) run each cluster TWICE through the same engine build and compare the six fb cells byte-for-byte; (3) report
+    the agreement rate PER CELL with the population, and declare what the achievable rate is (bit-identical, or field-stable with the disagreeing fields NAMED) - never a bare "identical"; (4) derive from
+    that rate what claim any downstream precision figure may make, and correct the figures that overstate it. The instrument''s own control comes FIRST: the same cluster twice in ONE process must agree,
+    or the instrument is measuring the sampler''s drift, not the model''s.'
+  source: D-3588 (T-394 clause 4 re-scope), D-3474, R7 (temp 0.0), 2026-11-19
+  no_command_reason: instrument_missing

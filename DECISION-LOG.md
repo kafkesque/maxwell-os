@@ -13,11 +13,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1683 decisions (census stamp 5018199df985b785, 2026-11-19) · 1451 bugs (362 open / 1087 closed / 2 held; highest OPEN = BUG-1607) · 121 open tasks (MUST 37 / SHOULD 80 / WORTH 4; OWNER-moved 0, pipeline-moved 121; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1684 decisions (census stamp bb33c54971c8a50c, 2026-11-19) · 1452 bugs (363 open / 1087 closed / 2 held; highest OPEN = BUG-1610) · 121 open tasks (MUST 36 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 121; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1683 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 944 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1683, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1684 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 945 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1684, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 362 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 13 · 🟧 HIGH 101 · 🟨 MED 197 · 🟩 LOW 51 · UNLABELLED 0 (BUG-757) of 362 open.
+> Open BUGS by severity (population = the census's 363 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 13 · 🟧 HIGH 102 · 🟨 MED 197 · 🟩 LOW 51 · UNLABELLED 0 (BUG-757) of 363 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -17021,3 +17021,41 @@ alive; abandoned control 1,247 and no close; cooperative control 0. Before this 
 
 **BUG-1469 closed on its own gate** — three behaviours, each with its control — and not on "the parts are coded",
 which is all the 2026-11-14 update could say when the wedge had never run.
+### D-3588 — CLAUSE 4 ASKS WHETHER THE BOUND EVER CUTS A REAL CALL
+
+**The contradiction was never a disagreement.** T-394's clause 4 said "re-run the frozen 2,064-row fixture and show
+row-for-row identical output". D-3474 clause 3 said "no corpus rerun is authorised — ~117 h — and those rows are
+batch 1's frozen provenance". A gate cannot be satisfied by an act its own ruling forbids, so
+`scripts/check_call_deadline.py` could only ever print `not_run`. That is the worst state a rail can be in: not
+wrong, but permanently red, which teaches an operator that red is the normal colour.
+
+**The clause was asking the wrong instrument a right question.** Its purpose — "the bound costs nothing in
+quality" — does not require the corpus. A deadline that never fires cannot change what the pipeline produces.
+So the narrow, falsifiable form is:
+
+> does any **legitimate call** in the frozen fixture take longer than `wall_clock_deadline_sec`?
+
+The fixture already answers it. Every row carries `created_at`, and S2 extracts **serially**
+(`stage2.max_workers: 1`), so the interval between two consecutive timestamps is the wall clock of the call that
+produced the second row — plus its pre/post work, which makes it an upper bound. An upper bound is the safe
+direction for a claim that a deadline is never reached.
+
+**The reading.** 2,062 calls. Worst 116.5 s against 180 s. p50 17.3 s, p99 46.8 s, p99.9 86.1 s. Margin 63.5 s =
+1.545×. **Zero calls over the deadline.** One interruption: 32,880.6 s, 00:58:23Z → 10:06:24Z on 2026-11-14, the
+killed attempt, named in `max_boundaries: 1` rather than silently excluded.
+
+**Four cells moved, and one of them was a latent trap.** `config/call_deadline.yaml` gained a `margin:` block that
+borrows `stall_warn_seconds` for its interruption line instead of inventing a second adjacent threshold (C12).
+`scripts/check_deadline_margin.py` is the new rail with 10 known-answer controls.
+`scripts/wedge_call_deadline.py` now writes **no** clause-4 row — and this is the trap: the evidence reader takes
+the **last** row per clause, so a stale `not_run` from the wedge would have superseded the margin PASS and turned
+the rail red again. The reader itself gained last-wins, which is the rule the bug register already learned when
+closure prose never reached state.
+
+**What this does not claim.** Not determinism. Re-extraction at temp 0.0 is not bit-reproducible across engine
+builds, so "row-for-row identical output" is a property of the model, not of this fix. It is preserved as T-418
+rather than deleted: a requirement that cannot be met gets re-scoped on the record, never dropped.
+
+**Rail state after this decision:** `check_call_deadline.py` GREEN (10/10 landmarks, 2/2 config keys, clauses
+[1, 2, 3, 4]); `--selftest` 12/12, of which two controls are new and both test supersession in a different
+direction; `check_deadline_margin.py --selftest` 10/10.

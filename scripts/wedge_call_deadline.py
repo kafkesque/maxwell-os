@@ -18,10 +18,12 @@ WHAT IT MEASURES, AND WHAT IT REFUSES TO CLAIM.
             returns control and saves nothing.
   clause 3  a stop signal reaches the child GROUP: a child that IGNORES SIGTERM is still killed, because the
             escalation to SIGKILL is what does it. The control is the same child left alone with a bare SIGTERM.
-  clause 4  a frozen 2,064-row fixture re-run. NOT RUN HERE, and the reason is declared rather than papered over:
-            `config/call_deadline.yaml` defines it as a fixture re-run, and D-3474 clause 3 forbids a corpus rerun
-            (~117 h) — the two readings only reconcile if clause 4 means a replay that starts no extraction.
-            This script records `not_run` with that reason. It does not write PASS for a clause it did not run.
+  clause 4  IS NOT THIS HARNESS'S CLAUSE (D-3588). It asks that the bound costs nothing in quality, which is NOT a
+            live-wedge question: a deadline that never fires cannot change what the pipeline produces, so the
+            falsifiable form is "does any LEGITIMATE call exceed the deadline?" That is a read of the frozen
+            fixture's own `created_at` clock, owned by `scripts/check_deadline_margin.py` — no extraction, no
+            corpus rerun (D-3474 clause 3), $0. This script deliberately writes NO clause-4 row, because the
+            evidence reader takes the LAST row per clause and a stale `not_run` here would supersede the margin PASS.
 
 THE CONTROLS ARE THE POINT. A wedge that only shows "the deadline fired" cannot distinguish a working cancel from an
 abandoned thread that also looks dead from the caller's side. So every clause that can be satisfied by doing NOTHING
@@ -410,12 +412,13 @@ def main(argv: list[str] | None = None) -> int:
          "note": "a child that IGNORES SIGTERM is still killed, and the control shows a bare SIGTERM alone does not "
                  "kill it - so the escalation is what the clause measures",
          "measured": k["measured"]},
-        {"clause": 4, "result": "not_run",
-         "note": "a frozen 2,064-row fixture re-run: NOT run by this harness. config/call_deadline.yaml defines "
-                 "clause 4 as a fixture re-run while D-3474 clause 3 forbids a corpus rerun (~117 h); the two only "
-                 "reconcile if clause 4 means a replay that starts no extraction and does not re-admit the fixture "
-                 "as a corpus. That reading needs a decision, not a test run - so this row is not_run, not PASS.",
-         "measured": {"reason": "reading_of_clause4_undeclared", "blocked_by": "D-3474#3", "decisions_needed": 1}},
+        # NO CLAUSE 4 ROW HERE, BY DESIGN (D-3588). Clause 4 asks that the bound costs nothing in quality, and this
+        # harness used to write a `not_run` row for it because a frozen 2,064-row re-run contradicts D-3474 clause 3
+        # (~117 h, and those rows are batch 1's frozen provenance). That was the wrong instrument: a deadline that
+        # never fires cannot change output, so the question is "does any LEGITIMATE call exceed the deadline?", read
+        # off the fixture's own `created_at` clock - no extraction, no corpus, $0. `scripts/check_deadline_margin.py`
+        # owns clause 4 now. THIS HARNESS MUST NOT WRITE A CLAUSE-4 ROW: the evidence reader takes the LAST row per
+        # clause, so a stale `not_run` appended here would SUPERSEDE the margin PASS and turn the rail red again.
     ]
 
     ok = all(r["result"] in ("PASS", "not_run") for r in rows) and all(

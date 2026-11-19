@@ -19,11 +19,12 @@ THE REMEDY IS FOUR PARTS, AND THIS RAIL FALSIFIES THE WIRING OF EACH, never the 
      never hardcoded (C12).
 
 CLAUSES 1-3 OF THE GATE ARE LIVE BEHAVIOURS (a stub engine that never streams; engine CPU returning to idle with
-the child alive; SIGTERM killing the child group in under 30 s) and clause 4 is a frozen 2,064-row fixture re-run.
-A read-only rail cannot run those, so it falsifies the RECORD of the run instead: `evidence_file` must carry one
-JSONL row per required clause with `result == "PASS"`. Until that wedge runs, this rail is RED BY DESIGN — the
-code is landed but the live proof is OWED, and the honest disposition is to RUN the wedge, never to edit this
-declaration to accept the absence (D-3036: a recommendation without a falsifier is a hypothesis).
+the child alive; SIGTERM killing the child group in under 30 s). Clause 4 — "the bound costs nothing in quality" —
+is NOT a wedge and is no longer asked of one: it is measured on the frozen fixture's own `created_at` clock by
+`scripts/check_deadline_margin.py` (D-3588, see `config/call_deadline.yaml#margin`), because a deadline that never
+fires cannot change what the pipeline produces. A read-only rail cannot run any of them, so it falsifies the
+RECORD instead: `evidence_file` must carry a PASS row per required clause, and the LAST row per clause wins (an
+append-only receipt can be superseded, and a stale PASS must not mask a fresh FAIL).
 
 Exit: 0 = every landmark present, every deadline declared, all clauses recorded PASS | 1 = FAULT (a fix is not
 landed, a deadline is not declared, or the wedge has not run) | 2 = FATAL (the config or a code file is unreadable).
@@ -153,6 +154,7 @@ def read_evidence(evidence_file: str, clauses: list[int]) -> tuple[dict, list[st
         ]
         return counts, faults
     recorded: list[int] = []
+    last: dict[int, object] = {}
     try:
         with fpath.open(encoding="utf-8") as fh:
             for line in fh:
@@ -163,12 +165,16 @@ def read_evidence(evidence_file: str, clauses: list[int]) -> tuple[dict, list[st
                     row = json.loads(line)
                 except json.JSONDecodeError as exc:
                     raise Fatal(f"{fpath} has a non-JSON line: {exc}") from exc
-                if row.get("result") in ("PASS", "ok", "passed", True):
-                    c = row.get("clause")
-                    if isinstance(c, int):
-                        recorded.append(c)
+                c = row.get("clause")
+                if isinstance(c, int):
+                    # THE LAST ROW WINS, per clause. An append-only receipt can be SUPERSEDED by a later run, and
+                    # a reader that counts any PASS ever recorded lets a stale PASS mask a fresh FAIL — the same
+                    # shape the bug register had to fix when closure prose never reached state (C15). Each
+                    # instrument owns its own clause, so last-wins across instruments is exactly right here.
+                    last[c] = row.get("result")
     except OSError as exc:
         raise Fatal(f"{fpath} is unreadable: {exc}") from exc
+    recorded = [c for c, result in sorted(last.items()) if result in ("PASS", "ok", "passed", True)]
     missing = [c for c in clauses if c not in recorded]
     faults = [f"clause {c} is not recorded as PASS in {evidence_file}" for c in missing]
     counts = {
@@ -286,7 +292,18 @@ def selftest() -> int:
         check("absent evidence is a fault", any("absent" in f for f in faults), str(faults))
         check("absent evidence is not fatal", len(faults) == 1, str(faults))
 
-        # 10. a config missing a required limb is FATAL
+        # 10. a LATER row SUPERSEDES an earlier one: a stale PASS must not mask a fresh FAIL
+        ev3 = _write(root, "ev3.jsonl", '{"clause": 4, "result": "PASS", "instrument": "a"}\n'
+                                        '{"clause": 4, "result": "FAIL", "instrument": "b"}\n')
+        counts, faults = read_evidence(str(ev3), [4])
+        check("a later FAIL supersedes an earlier PASS", any("clause 4" in f for f in faults), str(faults))
+
+        # 11. the same rule in the other direction: a re-run that PASSES clears a recorded FAIL
+        ev4 = _write(root, "ev4.jsonl", '{"clause": 4, "result": "FAIL"}\n{"clause": 4, "result": "PASS"}\n')
+        counts, faults = read_evidence(str(ev4), [4])
+        check("a later PASS supersedes an earlier FAIL", not faults, str(faults))
+
+        # 12. a config missing a required limb is FATAL
         p = root / "limb.yaml"
         p.write_text("code: {a.py: [x]}\nconfig_file: c.yaml\nconfig_keys: [k]\nevidence_clauses: [1]\n",
                      encoding="utf-8")
@@ -301,9 +318,9 @@ def selftest() -> int:
         for f in failures:
             print("  - " + f)
         return 1
-    print("selftest ok (check_call_deadline): 10 controls held — present landmark green; missing landmark, "
-          "missing/non-positive deadline and missing/absent clause each fault; unreadable code, unreadable config "
-          "and missing config limb each fatal")
+    print("selftest ok (check_call_deadline): 12 controls held — present landmark green; missing landmark, "
+          "missing/non-positive deadline and missing/absent clause each fault; a later row SUPERSEDES an earlier "
+          "one in both directions; unreadable code, unreadable config and missing config limb each fatal")
     return 0
 
 

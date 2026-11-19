@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1683 decisions (census stamp 5018199df985b785, 2026-11-19) · 1451 bugs (362 open / 1087 closed / 2 held; highest OPEN = BUG-1607) · 121 open tasks (MUST 37 / SHOULD 80 / WORTH 4; OWNER-moved 0, pipeline-moved 121; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1684 decisions (census stamp bb33c54971c8a50c, 2026-11-19) · 1452 bugs (363 open / 1087 closed / 2 held; highest OPEN = BUG-1610) · 121 open tasks (MUST 36 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 121; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1683 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 944 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1683, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1684 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 945 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1684, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 362 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 13 · 🟧 HIGH 101 · 🟨 MED 197 · 🟩 LOW 51 · UNLABELLED 0 (BUG-757) of 362 open.
+> Open BUGS by severity (population = the census's 363 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 13 · 🟧 HIGH 102 · 🟨 MED 197 · 🟩 LOW 51 · UNLABELLED 0 (BUG-757) of 363 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -52118,3 +52118,71 @@ asked for a corpus replay; its gate names the three behaviours above.
 here, and the session-close placebo, BUG-1609), the supervisor's `stall_kill_seconds` is 1800 rather than 7200, and a
 child that ignores SIGTERM is escalated to SIGKILL. A hang now costs at most one deadline plus one stall window, with
 a named reason in the log.
+
+## BUG-1469 UPDATE 4 (2026-11-19) — THE RAIL IS NO LONGER RED ON CLAUSE 4, AND THE READING THAT CLEARED IT COST $0
+
+The closure block above says the rail "stays red on exactly one clause - an honest red, not an unknown one". TRUE
+WHEN WRITTEN, FALSE NOW, and the reason is D-3588: clause 4 was asking the wrong instrument a right question.
+A deadline that never fires cannot change what the pipeline produces, so "the bound costs nothing in quality"
+falsifies as **does any legitimate call exceed the deadline?** — a read of the frozen fixture's own `created_at`
+clock, not a 117-hour corpus rerun that D-3474 clause 3 forbids.
+
+  `python3 scripts/check_deadline_margin.py` -> ok: 2,062 calls from 2,064 rows, worst 116.5 s against the 180 s
+  deadline (p50 17.3, p90 24.5, p99 46.8, p99.9 86.1), margin 63.5 s = 1.545x, ZERO calls over. One interruption,
+  32,880.6 s from 00:58:23Z to 10:06:24Z, is the killed attempt, named rather than silently excluded.
+  `python3 scripts/check_call_deadline.py` -> ok: 10/10 landmarks, 2/2 config keys, clauses [1, 2, 3, 4].
+
+The reading is an UPPER bound and that is the safe direction: `stage2.max_workers: 1` means extraction is serial,
+so an inter-completion gap contains the call plus its pre/post work. The rail reads that worker count and REFUSES
+to make the claim when it is not 1.
+
+## BUG-1610 (HIGH, OPEN 2026-11-19) — THE REGISTER HAS NO LAWFUL ROUTE TO CHANGE A GATE WHEN THE RULING CHANGES, SO A CLOSED ROW CAN CARRY A GATE THAT PRESCRIBES A FORBIDDEN ACT
+
+FOUND WHILE CLOSING T-394 UNDER D-3588. The re-scope succeeded everywhere EXCEPT the row's own `gate` cell:
+
+    python3 scripts/task_register.py --amend T-394 --set gate="<the two rails, clause 4 re-scoped>"
+    !! T-394: gate carries no fault (hygiene or decidability) - an amendment of a clean cell is a rewrite, not a
+       repair; there is nothing to narrow
+    REFUSED: nothing was written (C16)
+
+The refusal is RIGHT BY ITS OWN RULE (D-3521: `--amend` is a NARROWING route, so an authority cannot quietly rewrite
+a row). But there is NO OTHER ROUTE. `--close` moves `state`/`closed`/`closure_evidence` and leaves `gate` alone, and
+the mint does not touch the register. So the lawful act — the ruling changed, therefore the gate must change — has no
+door, and the only reachable outcome is a `done` row whose gate still reads:
+
+    (4) Re-run the frozen 2,064-row fixture and show row-for-row identical output except for ledger fields
+
+which is the exact act D-3474 clause 3 forbids. MEASURED on the artifact, not inferred: T-394 is `state: done`,
+`closed: 2026-11-19`, and `"2,064-row fixture and show row-for-row identical" in gate` is True.
+
+WHY THIS IS HIGH AND NOT HOUSEKEEPING. This is the third appearance of ONE shape in this tree, and the first two are
+already filed: BUG-1519 (`--record` at the wrong size), BUG-1521 (a remedy naming models the output contract refuses),
+BUG-1524 (a remedy naming an act the measured state makes inert). All four are the same defect one layer apart:
+**an instruction is printed from a template instead of from the state that blocks.** The general rule they earn:
+*an authority change must be able to reach every cell it authorises* — otherwise the register keeps a phantom
+requirement and the next reader re-opens a closed row, or worse, re-runs the 117-hour act because the row told them to.
+
+REMEDY (declared, not applied): a `--regate` route on the declared writer, which rewrites `gate` ONLY when the
+invocation cites an in-force decision that changes the row's authority, and which appends the before/after pair to
+`narrowed:` exactly as `--amend` does — a rewrite that is DECLARED and attributable, not one that is silent. Its
+control: a `--regate` citing a decision that does not exist, or one that does not mention the row, must be REFUSED.
+Owner gate: no. R5: yes (it is a writer on the register).
+
+## BUG-1524 UPDATE (2026-11-19) — THE INSTANTIATING STATE IS GONE BY MEASUREMENT, AND THE CLASS IS NOW BUG-1610
+
+The premise quoted in this bug's body — "the newest gpt-oss row is `pass=False false_insufficient=0.1250`", so the seat
+keeps prescribing `--record` for a gate that has already been measured and failed — WAS TRUE ON 2026-11-16 AT 16:08Z
+AND IS FALSE NOW. Five instrument digests were cut that same day (`996259aa` -> `0fa7abf0` -> `725dfe19` -> `1dfc9de`
+-> `8d068f14` -> `de1cd9a9`), and the two newest rows under the current instrument PASS:
+
+  gpt-oss-20b-MXFP4-Q8  ts 2026-11-16T20:35:33  pass=True  n=48  false_approve 0.0833  false_insufficient 0.0  unparsed 1
+  `python3 scripts/check_seat_claim.py` -> role 'review': gate r5_review measured under engine 0.8.0rc1
+  (2026-11-16T20:35:33) - the SAME ruler as the live engine; VERDICT the seat claim EQUALS its derivation
+  `python3 scripts/route_seat.py --seat r5_review_and_classification` -> primary LOCAL gpt-oss-20b-MXFP4-Q8 pass=True
+
+So state (ii) — "gate measured and FAILED" — no longer describes this seat, and the loop it printed is gone because
+nothing is unmet. LEFT OPEN, DELIBERATELY, for one reason: the DEFECT is the remedy FUNCTION, not this seat's state,
+and a reviewer that happens to be passing today does not make `unmeasured_remedy()` able to express `absent` vs
+`failed` vs `barred` (it still fails closed on an unknown state, which is the correct half). The class it shares with
+BUG-1519/1521/1524/1610 — AN INSTRUCTION PRINTED FROM A TEMPLATE INSTEAD OF FROM THE STATE THAT BLOCKS — now has a
+single named home in BUG-1610, and the fix belongs there once, not four times.

@@ -1203,7 +1203,7 @@
     {
       "id": "BUG-651",
       "title": "(CRITICAL, PARTIAL, 2026-10-05) \u2014 S5 majority NLI aggregation hides supported claims + passes contradictory claims (D-2822 Gate A(d))",
-      "events": 2,
+      "events": 3,
       "retake": true,
       "artifacts": [
         "nli_calibrate.py",

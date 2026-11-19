@@ -9056,6 +9056,61 @@ re-minted calibration stamp, and this amendment changes no code and no config.
 RE-TAKE for this amendment (the question is whether the exclusion exists yet):
     python3 -c "import re;s=open('pipeline/nli_calibrate.py').read();print('exclusion present:', 'fb_id' in s and 'pair_kind' in s);print('truncation present:', '[:100]' in s)"
 
+### BUG-651 AMENDMENT 2 2026-11-19 — REPAIRED IN CODE: THE EXCLUSION NOW EXISTS, AND THE GUARD IS PROVEN REACHED
+
+Status: the three findings of Amendment 1 are answered IN CODE, `pipeline/nli_calibrate.py`, R5 APPROVE
+`gpt-oss-20b-MXFP4-Q8 @sha256_16=57115e1b3e2d8642`. The calibrator is now JOINABLE and its negatives are TRUE BY
+CONSTRUCTION. The defect class itself (the majority-vote aggregation) is untouched — it still waits on the ONE $0
+re-run, which this repair unblocks.
+
+(1) JOINTABLE — `Pair(NamedTuple)` carries `definition/evidence/label/fb_id/evidence_fb_id/pair_kind/evidence_index`,
+and `calibrate()` records `definition_head`/`evidence_head` (100 chars, for a human) alongside
+`definition_sha16`/`evidence_sha16` (the IDENTITY, `sha256[:16]` of the WHOLE text) plus `same_fb`. A finding now
+names the claim that moved the bar. Two passages that share 100 characters are no longer indistinguishable.
+
+(2) NEGATIVES ARE FOREIGN BY CONSTRUCTION — the draw iterates `entries = [(fb_id, idx, text)]` and redraws (up to
+`_NEG_DRAW_ATTEMPTS = 20`) until the passage's OWNER differs from the anchor; a redraw cap that expires falls back to
+a scan, and if no foreign passage exists at all the anchor is counted `unlabelable` rather than given a false label.
+The function then RE-READS its own output (`same`) and raises `SystemExit` if any NEGATIVE carries the anchor's own
+passage — the label is checked, not hoped for (C16).
+
+(3) THE ORDERING WAS FIXED BEFORE THE RUN, which is the point of the whole session's pattern: this instrument feeds a
+threshold that is FORBIDDEN to move until a re-minted calibration stamp exists (D-2858). Repairing it after the
+32,030-inference run would have burned the run on a stamp nobody could audit.
+
+(4) SELF-CAUGHT DEFECT IN MY OWN FIRST REPAIR, RECORDED BECAUSE IT IS THE SAME CLASS AS BUG-651 ITSELF: the first
+version of the controls contained `check("(2c) the exclusion was EXERCISED, not merely present",
+build_auto_pairs.__doc__ is not None, True)` — a control that asserted the function HAD A DOCSTRING. It passed
+whether or not the exclusion ever fired, i.e. a green control over a claim it did not measure (D-3273). The refusal
+count existed only inside a `print`, so nothing could read it. Fix, in two parts: `build_auto_pairs` now RETURNS
+`DrawStats(positives, negatives, rejected, unlabelable)`, and the controls bind to it —
+(2c) `stats.rejected > 0` on the 40-claim fixture, (2c-ii) `rejected < negatives * _NEG_DRAW_ATTEMPTS` (refusing
+everything is not the same as filtering), (5b) `unlabelable == 1` on a one-claim corpus, (5c) `rejected ==
+_NEG_DRAW_ATTEMPTS` exactly (the cap binds — no infinite redraw, and no same-FB pair emitted in its place), (5d)
+`negatives == 0` (no pair invented to fill the hole). The control COUNT is now derived from the `check()` calls, not
+hand-declared (`checks = 11` was a magic number that had already drifted).
+
+(5) THE CONTROLS WERE PROVEN TO BITE, not merely to pass — two mutants against the live file:
+    M1 (guard present, `rejected += 1` replaced by `pass` — the count not recorded):
+       ❌ (2c) the exclusion was EXERCISED, not merely present: got False, want True
+       ❌ (5c) the redraw cap binds at exactly _NEG_DRAW_ATTEMPTS: got 0, want 20          -> rc=1
+    M2 (exclusion REMOVED, `cand[0] != anchor_id` replaced by `True` — the original BUG-651 draw):
+       BUG-651: 2 pair(s) labelled NEGATIVE carry the anchor's OWN passage ... Refusing to calibrate (C16).
+Clean file: `nli_calibrate (BUG-651) selftest: 16 control(s) ✅ all controls held`, rc=0, ruff clean.
+Fixture output: `120 positive, 120 negative pairs (2 same-claim draw(s) refused, 0 claim(s) with no foreign passage)`.
+
+(6) BLAST RADIUS MEASURED BEFORE THE EDIT: `build_auto_pairs` has ZERO consumers outside its own file (three call
+sites, all internal), so the return-type change was contained; `calibrate` still accepts a bare
+`(definition, evidence, label)` triple and normalises it with EMPTY identity — an older hand-written pair list keeps
+working and its provenance is honestly ABSENT rather than invented (D-2957).
+
+(7) STILL OPEN, and the order is now fixed: run the ONE $0 local calibration (~32,030 DeBERTa inferences, ~30 min)
+→ re-mint the threshold → flip `stage5.nli_aggregation` to `or_entail_and_no_contra` under the D-2858 gate → re-run
+S5. Nothing else stands between the repair and that run.
+
+RE-TAKE (Amendment 2 — the question is whether the guard is REACHED and REPORTED, not merely present):
+    python3 pipeline/nli_calibrate.py --selftest ; echo rc=$?
+
 ## BUG-652 (RESOLVED, 2026-10-06) — scripts/rederive_anchor_axes_v6.py `--run-id` flag was DEAD (parsed but never used)
 
 `--run-id` was parsed but never used (all path helpers + `finalize_manifest` artifact_id hardcoded `_run_id()`).

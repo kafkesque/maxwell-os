@@ -26,16 +26,18 @@ Usage:
   python3 pipeline/nli_calibrate.py --auto --dry-run  # Test without loading model
 """
 import argparse
+import hashlib
 import json
+import random
 import sys
 import time
 from pathlib import Path
+from typing import NamedTuple
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from pipeline.io_guard import safe_write  # D2496: C6 crash-safe writes
-
 import numpy as np
 
+from pipeline.io_guard import safe_write  # D2496: C6 crash-safe writes
 from pipeline.pipeline_paths import (
     DATA_DIR,
     S5_NLI_ENTAILMENT_THRESHOLD,
@@ -48,6 +50,58 @@ from pipeline.stage5_verify import _load_dual_encoders, _nli_pair_scores
 # C20 (BUG-670): named constants, not magic numbers.
 _MARGINAL_BELOW_ENTAILMENT = 0.10  # the marginal band sits this far below the entailment bar
 _DRIFT_TOLERANCE = 0.10            # warn when the recommended entailment bar drifts this far from config
+#: BUG-651: how many times the negative draw may redraw before it gives up and scans for a foreign passage. A cap,
+#: not a probability: an uncapped redraw on a corpus with one FB would loop for ever, and a cap that silently emitted
+#: a SAME-FB pair would relabel the defect as a measurement.
+_NEG_DRAW_ATTEMPTS = 20
+#: How much of a passage is kept as a human-readable HEAD, and how much of its digest is kept as IDENTITY (BUG-651).
+HEAD_CHARS = 100
+DIGEST_HEX_CHARS = 16
+
+
+class Pair(NamedTuple):
+    """One calibration pair, WITH the identity the sweep needs to say WHAT MOVED (BUG-651).
+
+    WHY IDENTITY IS PART OF THE RECORD. Before this, a pair was `(definition, evidence, label)` and the sweep stored
+    `definition[:100]` / `evidence[:100]`. Two consequences, both measured 2026-11-19 by reading the file:
+      * the result could never be JOINED back to a claim, so a threshold could be recommended but never explained -
+        "the bar moved" with no answer to "because of which claim";
+      * two different passages that share 100 characters were INDISTINGUISHABLE in the output, so a pair could be
+        counted twice and a reader could not tell.
+    The head stays for a human reading the report; the digest is the identity, and `evidence_fb_id` is what makes a
+    NEGATIVE pair's label TRUE rather than assumed.
+    """
+
+    definition: str
+    evidence: str
+    label: str
+    fb_id: str = ""                     # the claim the DEFINITION belongs to
+    evidence_fb_id: str = ""            # the claim the EVIDENCE belongs to
+    pair_kind: str = ""                 # POSITIVE | NEGATIVE (the drawn kind, kept apart from the label)
+    evidence_index: int = -1            # which passage of `evidence_fb_id`
+
+
+class DrawStats(NamedTuple):
+    """What the draw actually DID, returned rather than printed (BUG-651, second-order).
+
+    WHY THIS IS A RETURN VALUE AND NOT A PRINT. The refusal count is the only evidence that the guard was REACHED,
+    and a measurement that exists solely inside a `print` cannot be controlled: the first version of this repair
+    shipped a control that asserted the function had a docstring and called that "the exclusion was exercised". A
+    number a control cannot read is a number nobody checks, so the counts travel with the pairs.
+
+    rejected: draws refused because the passage belonged to the anchor's own claim.
+    unlabelable: anchors for which NO foreign passage existed at all (a one-claim corpus).
+    """
+
+    positives: int
+    negatives: int
+    rejected: int
+    unlabelable: int
+
+
+def digest(text: str) -> str:
+    """The IDENTITY of a passage: a digest of the WHOLE text, not of the first 100 characters (BUG-651)."""
+    return hashlib.sha256(str(text).encode("utf-8")).hexdigest()[:DIGEST_HEX_CHARS]
 
 
 def load_fbs_from_stage4() -> list[dict]:
@@ -66,55 +120,87 @@ def load_fbs_from_stage4() -> list[dict]:
     return fbs
 
 
-def build_auto_pairs(fbs: list[dict]) -> tuple[list[tuple[str, str, str]], list[str]]:
-    """Build calibration pairs automatically from FB evidence.
+def build_auto_pairs(fbs: list[dict]) -> tuple[list[Pair], list[str], DrawStats]:
+    """Build calibration pairs automatically from FB evidence, with identity and an HONEST negative.
 
-    Positive pairs: definition ↔ its own evidence_passages (should ENTAIL or NEUTRAL)
-    Negative pairs: definition ↔ random evidence from OTHER FBs (should CONTRADICT or NEUTRAL)
+    Positives: a claim's definition against ITS OWN evidence passages (should ENTAIL or be NEUTRAL).
+    Negatives: a claim's definition against a passage that provably belongs to a DIFFERENT claim.
 
-    Returns (labeled_pairs, passages) where each pair is
-    (definition, evidence, expected_label).
-    Labels are "POSITIVE" (same FB) or "NEGATIVE" (different FB).
+    THE DEFECT THIS REPAIRS (BUG-651, measured by reading the file 2026-11-19). The negative draw was
+    `fb = random.choice(fbs); ev = random.choice(all_evidence)` where `all_evidence` was the concatenation of EVERY
+    claim's passages - the anchor's own included, with no exclusion and no redraw. Some pairs labelled NEGATIVE were
+    therefore SAME-FB POSITIVES. The bias is one-directional: a true positive scored as a negative makes the sweep
+    believe the model over-entails, which pushes the recommended threshold UP - and an inflated entailment bar
+    quarantines supported claims, which is the exact defect BUG-651 exists to stop. A label that is not guaranteed by
+    construction is a hypothesis, so the draw now EXCLUDES the anchor's own passages and refuses to emit a pair it
+    cannot label.
+
+    Returns:
+        (pairs, all_evidence, stats) where every pair carries `fb_id`, `evidence_fb_id`, `pair_kind` and
+        `evidence_index`, `all_evidence` is the flat passage list (kept for callers that want the corpus of passages
+        itself), and `stats` reports the refusal counts so a control can assert the guard was REACHED.
     """
-    import random
     random.seed(42)
 
-    pairs: list[tuple[str, str, str]] = []
+    pairs: list[Pair] = []
 
     for fb in fbs:
         definition = fb.get("definition", "")
         if not definition:
             continue
-
-        # Evidence passages from this FB (positive examples)
         evidence = fb.get("evidence_passages", [])
         if isinstance(evidence, list):
-            for ev in evidence[:3]:  # Max 3 per FB
+            for idx, ev in enumerate(evidence[:3]):  # Max 3 per FB
                 ev_text = ev if isinstance(ev, str) else str(ev)
                 if len(ev_text) > 50 and len(definition) > 50:
-                    pairs.append((definition, ev_text, "POSITIVE"))
+                    pairs.append(Pair(definition, ev_text, "POSITIVE", str(fb.get("fb_id") or ""),
+                                      str(fb.get("fb_id") or ""), "POSITIVE", idx))
 
-    # Build negative pairs: definition ↔ random evidence from OTHER FBs
-    all_evidence = []
+    #: Every passage WITH the claim it came from, so "different FB" is answerable rather than hoped for.
+    entries: list[tuple[str, int, str]] = []
+    all_evidence: list[str] = []
     for fb in fbs:
         evidence = fb.get("evidence_passages", [])
         if isinstance(evidence, list):
-            for ev in evidence:
+            for idx, ev in enumerate(evidence):
                 ev_text = ev if isinstance(ev, str) else str(ev)
                 if len(ev_text) > 50:
+                    entries.append((str(fb.get("fb_id") or ""), idx, ev_text))
                     all_evidence.append(ev_text)
 
     neg_count = min(len(pairs), len(all_evidence) * 2)
+    rejected = 0        # draws refused because the passage belonged to the anchor claim
+    unlabelable = 0     # anchors for which NO foreign passage existed (a one-claim corpus)
     for _ in range(neg_count):
-        fb = random.choice(fbs)
-        definition = fb.get("definition", "")
-        ev = random.choice(all_evidence)
-        if definition and ev:
-            pairs.append((definition, ev, "NEGATIVE"))
+        anchor = random.choice(fbs)
+        anchor_id = str(anchor.get("fb_id") or "")
+        definition = anchor.get("definition", "")
+        if not definition:
+            continue
+        chosen: tuple[str, int, str] | None = None
+        for _attempt in range(_NEG_DRAW_ATTEMPTS):
+            cand = random.choice(entries)
+            if cand[0] != anchor_id:
+                chosen = cand
+                break
+            rejected += 1
+        if chosen is None:
+            chosen = next((e for e in entries if e[0] != anchor_id), None)
+        if chosen is None:
+            unlabelable += 1
+            continue
+        pairs.append(Pair(definition, chosen[2], "NEGATIVE", anchor_id, chosen[0], "NEGATIVE", chosen[1]))
 
-    print(f"🧪 Auto-calibration: {len([p for p in pairs if p[2]=='POSITIVE'])} positive, "
-          f"{len([p for p in pairs if p[2]=='NEGATIVE'])} negative pairs")
-    return pairs, all_evidence
+    positives = sum(1 for p in pairs if p.label == "POSITIVE")
+    negatives = sum(1 for p in pairs if p.label == "NEGATIVE")
+    same = sum(1 for p in pairs if p.label == "NEGATIVE" and p.fb_id == p.evidence_fb_id)
+    stats = DrawStats(positives, negatives, rejected, unlabelable)
+    print(f"🧪 Auto-calibration: {stats.positives} positive, {stats.negatives} negative pairs "
+          f"({stats.rejected} same-claim draw(s) refused, {stats.unlabelable} claim(s) with no foreign passage)")
+    if same:
+        raise SystemExit(f"BUG-651: {same} pair(s) labelled NEGATIVE carry the anchor's OWN passage - the label is "
+                         f"false and the sweep would be biased upward. Refusing to calibrate (C16).")
+    return pairs, all_evidence, stats
 
 
 def load_labeled_pairs(path: str) -> list[tuple[str, str, str]]:
@@ -130,7 +216,7 @@ def load_labeled_pairs(path: str) -> list[tuple[str, str, str]]:
             if not line or line.startswith("#"):
                 continue
             rec = json.loads(line)
-            pairs.append((
+            pairs.append(Pair(
                 rec["definition"],
                 rec["evidence"],
                 rec.get("label", "NEUTRAL"),
@@ -139,16 +225,19 @@ def load_labeled_pairs(path: str) -> list[tuple[str, str, str]]:
     return pairs
 
 
-def calibrate(pairs: list[tuple[str, str, str]], dry_run: bool = False) -> dict:
+def calibrate(pairs: list[Pair] | list[tuple[str, str, str]], dry_run: bool = False) -> dict:
     """Run NLI on all pairs and compute threshold recommendations.
 
     Args:
-        pairs: List of (definition, evidence, expected_label) tuples.
+        pairs: `Pair` records, or bare (definition, evidence, expected_label) triples from an older caller - which are
+            normalised here, with EMPTY identity, so a hand-written pair list still works and its provenance is
+            honestly absent rather than invented.
         dry_run: If True, skip model loading (syntax check only).
 
     Returns:
         Dict with threshold_candidates, best_thresholds, and raw scores.
     """
+    pairs = [p if isinstance(p, Pair) else Pair(*p) for p in pairs]
     if dry_run:
         print("🔍 DRY RUN — skipping NLI model load")
         return {"dry_run": True, "pair_count": len(pairs)}
@@ -160,7 +249,8 @@ def calibrate(pairs: list[tuple[str, str, str]], dry_run: bool = False) -> dict:
 
     scores: list[dict] = []
     start = time.time()
-    for i, (definition, evidence, label) in enumerate(pairs):
+    for i, pair in enumerate(pairs):
+        definition, evidence, label = pair.definition, pair.evidence, pair.label
         if i % 50 == 0 and i > 0:
             elapsed = time.time() - start
             rate = i / elapsed
@@ -173,9 +263,18 @@ def calibrate(pairs: list[tuple[str, str, str]], dry_run: bool = False) -> dict:
         # which made the sweep collapse to a binary pass/fail — BUG-092 family).
         _ent, _neu, _con = _nli_pair_scores(premise=evidence, hypothesis=definition)
         _passed = _ent >= 0.10
+        # BUG-651: the HEAD is for a human reading the report; the DIGEST is the identity a later reader can JOIN on,
+        # and the two claim ids are what make a NEGATIVE's label checkable after the fact instead of assumed.
         scores.append({
-            "definition": definition[:100],
-            "evidence": evidence[:100],
+            "definition_head": definition[:HEAD_CHARS],
+            "evidence_head": evidence[:HEAD_CHARS],
+            "definition_sha16": digest(definition),
+            "evidence_sha16": digest(evidence),
+            "fb_id": pair.fb_id,
+            "evidence_fb_id": pair.evidence_fb_id,
+            "pair_kind": pair.pair_kind or label,
+            "evidence_index": pair.evidence_index,
+            "same_fb": bool(pair.fb_id) and pair.fb_id == pair.evidence_fb_id,
             "expected_label": label,
             "nli_label": "ENTAILMENT" if _passed else "NEUTRAL",
             "nli_score": _ent,
@@ -301,6 +400,97 @@ def print_report(calibration: dict) -> None:
     print(f"\n💾 Full results saved to {out_path}")
 
 
+def _fixture(n_claims: int = 40, passages: int = 3) -> list[dict]:
+    """A synthetic FB set whose every passage is UNIQUE and attributable, so a mislabelled pair is detectable."""
+    out = []
+    for i in range(n_claims):
+        out.append({
+            "fb_id": f"claim{i:03d}",
+            "definition": f"Claim {i} states that mechanism number {i} produces consequence {i} under boundary {i}.",
+            "evidence_passages": [f"Passage {i}-{j}: a distinct sentence about mechanism {i} and effect {j}." * 2
+                                  for j in range(passages)],
+        })
+    return out
+
+
+def selftest() -> int:
+    """Known-answer controls for the BUG-651 repair, and for the defect they are aimed at.
+
+    Every control is PAIRED, because a repair that merely stops producing one class of row passes a one-sided test:
+    the negatives must be provably foreign AND still be produced, the positives must still be own-passage, the digest
+    must separate two passages that a 100-character head cannot, and the digest must not be an accident of one text.
+
+    Returns:
+        0 when every control held, 1 when any failed (fail-closed, never an approval).
+    """
+    failures: list[str] = []
+    checks = 0          # DERIVED, never declared: a hand-maintained control count is a magic number that drifts (C20)
+
+    def check(label: str, got: object, want: object) -> None:
+        nonlocal checks
+        checks += 1
+        if got != want:
+            failures.append(f"{label}: got {got!r}, want {want!r}")
+
+    fbs = _fixture()
+    pairs, evidence, stats = build_auto_pairs(fbs)
+
+    # (1)/(2) THE LABEL IS TRUE BY CONSTRUCTION, IN BOTH DIRECTIONS.
+    negatives = [p for p in pairs if p.label == "NEGATIVE"]
+    positives = [p for p in pairs if p.label == "POSITIVE"]
+    check("(1) no NEGATIVE pair carries the anchor's own passage",
+          sum(1 for p in negatives if p.fb_id == p.evidence_fb_id), 0)
+    check("(1b) negatives are still PRODUCED (a vacuous pass is not a pass)", len(negatives) > 0, True)
+    check("(2) every POSITIVE pair points at the anchor's own passage",
+          all(p.fb_id == p.evidence_fb_id for p in positives), True)
+    check("(2b) positives are still PRODUCED", len(positives) > 0, True)
+
+    # (2c) THE GUARD ACTUALLY FIRED. With 40 claims x 3 passages, an unfiltered draw lands on the anchor ~2.5% of the
+    #      time, so a repair that is present but never reached would report zero refusals here. This control reads the
+    #      returned count - the first version asserted that the function had a docstring, which proves nothing.
+    check("(2c) the exclusion was EXERCISED, not merely present", stats.rejected > 0, True)
+    check("(2c-ii) the fixture's negatives were not manufactured by refusing everything",
+          stats.negatives > 0 and stats.rejected < stats.negatives * _NEG_DRAW_ATTEMPTS, True)
+
+    # (3) EVERY PAIR IS JOINABLE: a threshold that cannot name the claim that moved it is a number, not evidence.
+    check("(3) every pair carries a non-empty fb_id", all(p.fb_id for p in pairs), True)
+    check("(3b) every pair carries the drawn kind", all(p.pair_kind in ("POSITIVE", "NEGATIVE") for p in pairs), True)
+
+    # (4) THE DEFECT ITSELF: two passages that share their first 100 characters must NOT share an identity.
+    head = "x" * HEAD_CHARS
+    a, b = head + " first ending", head + " second ending"
+    check("(4) a 100-char head cannot distinguish two passages (the defect)", a[:HEAD_CHARS] == b[:HEAD_CHARS], True)
+    check("(4b) the digest CAN distinguish them", digest(a) == digest(b), False)
+    check("(4c) the digest is stable for one text", digest(a), digest(a))
+
+    # (5) A CORPUS THAT CANNOT SUPPLY A NEGATIVE MUST NOT INVENT ONE: one claim, so no foreign passage exists.
+    lone = [{"fb_id": "only", "definition": "A single claim with a definition long enough to be usable by the sweep.",
+             "evidence_passages": ["The only passage this corpus holds, long enough to pass the length filter."]}]
+    lone_pairs, _, lone_stats = build_auto_pairs(lone)
+    check("(5) a one-claim corpus yields POSITIVES only", [p.label for p in lone_pairs], ["POSITIVE"])
+    check("(5b) the one-claim corpus reports the anchor as UNLABELABLE", lone_stats.unlabelable, 1)
+    # (5c) THE CAP BINDS: every attempt is refused, then the scan finds nothing. A cap that did not bind would either
+    #      loop for ever or (worse) emit the same-FB pair as a negative; the count proves which branch ran.
+    check("(5c) the redraw cap binds at exactly _NEG_DRAW_ATTEMPTS", lone_stats.rejected, _NEG_DRAW_ATTEMPTS)
+    check("(5d) no NEGATIVE was invented to fill the hole", lone_stats.negatives, 0)
+
+    # (6) A BARE TRIPLE STILL WORKS (an older caller) and is normalised with EMPTY identity - absent, not invented.
+    from pipeline.nli_calibrate import Pair as _Pair
+    normalised = [_Pair(*p) if not isinstance(p, _Pair) else p for p in [("d" * 60, "e" * 60, "POSITIVE")]]
+    check("(6) a bare triple normalises with empty identity", normalised[0].fb_id, "")
+
+    print(f"nli_calibrate (BUG-651) selftest: {checks} control(s)")
+    if failures:
+        for f in failures:
+            print(f"   \u274c {f}")
+        print(f"   {len(failures)} FAILED - the calibration instrument is NOT trustworthy (fail-closed)")
+        return 1
+    print("   \u2705 all controls held - negatives are provably foreign AND produced, positives are still own-passage, "
+          "pairs are joinable, a 100-char head cannot masquerade as identity, and a corpus with no foreign passage "
+          "invents none")
+    return 0
+
+
 def main():
     parser = argparse.ArgumentParser(description="NLI Threshold Calibration")
     parser.add_argument("--auto", action="store_true",
@@ -311,15 +501,20 @@ def main():
                         help="Validate inputs without loading NLI model")
     parser.add_argument("--output", type=str, default=str(DATA_DIR / "metrics" / "nli_calibration.json"),
                         help="Output path for calibration results")
+    parser.add_argument("--selftest", action="store_true",
+                        help="Run the BUG-651 known-answer controls (no model, no corpus, no files written)")
 
     args = parser.parse_args()
+
+    if args.selftest:
+        sys.exit(selftest())
 
     if args.auto:
         fbs = load_fbs_from_stage4()
         if len(fbs) < 3:
             print("❌ Need ≥3 FBs for auto-calibration. Run S2+S4 first.")
             sys.exit(1)
-        pairs, _ = build_auto_pairs(fbs)
+        pairs, _, _ = build_auto_pairs(fbs)
     elif args.labeled:
         pairs = load_labeled_pairs(args.labeled)
     else:

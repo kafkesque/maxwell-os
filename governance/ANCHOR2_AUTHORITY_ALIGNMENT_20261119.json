@@ -1,0 +1,754 @@
+{
+  "schema_version": "1.0",
+  "generated_by": "scripts/derive_anchor2_authority_sheet.py",
+  "gen_model": "none",
+  "decision": "D-3578",
+  "bug": "BUG-677",
+  "authority": "governance/DOMAIN_RULER_FROZEN_20261008.json (owner word 2026-11-19: D-2874/75/76 + the 2026-10-08 sheet)",
+  "n_rows": 60,
+  "n_key_rows": 60,
+  "basis_counts": {
+    "noise_drop": 4,
+    "ruler": 51,
+    "ruler_abstention": 3,
+    "ruler_folded": 2
+  },
+  "sheet_vs_ruler_divergence": {
+    "what_it_is": "rows whose sheet label differed from the authority BEFORE alignment - the annotation-reliability ceiling for any kappa measured against the unaligned sheet",
+    "rows_compared": 60,
+    "discipline": 33,
+    "domains": 47
+  },
+  "changes": [
+    {
+      "row": 1,
+      "item_id": "R151",
+      "basis": "ruler",
+      "discipline": {
+        "before": "cognitive science",
+        "after": "cognitive science"
+      },
+      "domains": {
+        "before": "user experience, marketing & communications",
+        "after": "education, research practice"
+      }
+    },
+    {
+      "row": 2,
+      "item_id": "R152",
+      "basis": "ruler",
+      "discipline": {
+        "before": "political economy",
+        "after": "political economy"
+      },
+      "domains": {
+        "before": "industrial design, legal & public policy",
+        "after": "business development, marketing & communications, legal & public policy"
+      }
+    },
+    {
+      "row": 3,
+      "item_id": "R153",
+      "basis": "ruler",
+      "discipline": {
+        "before": "research methodology",
+        "after": "cognitive science"
+      },
+      "domains": {
+        "before": "research practice",
+        "after": "user experience"
+      }
+    },
+    {
+      "row": 4,
+      "item_id": "R154",
+      "basis": "ruler",
+      "discipline": {
+        "before": "finance",
+        "after": "finance"
+      },
+      "domains": {
+        "before": "business operations, finance & investment",
+        "after": "business operations, finance & investment, leadership"
+      }
+    },
+    {
+      "row": 5,
+      "item_id": "R155",
+      "basis": "ruler",
+      "discipline": {
+        "before": "strategic thinking",
+        "after": "business administration"
+      },
+      "domains": {
+        "before": "entrepreneurship, personal productivity",
+        "after": "personal productivity, business development, leadership"
+      }
+    },
+    {
+      "row": 6,
+      "item_id": "R156",
+      "basis": "ruler",
+      "discipline": {
+        "before": "cognitive science",
+        "after": "cognitive science"
+      },
+      "domains": {
+        "before": "personal productivity, product design, systems & frameworks, graphic design, editorial & advertising, illustration, industrial design, web & ui, user experience, media & entertainment, digital product",
+        "after": "design strategy, design systems, user experience, education"
+      }
+    },
+    {
+      "row": 7,
+      "item_id": "R157",
+      "basis": "ruler",
+      "discipline": {
+        "before": "cognitive science",
+        "after": "cognitive science"
+      },
+      "domains": {
+        "before": "arts & culture, user experience, education, leadership, organizational behavior",
+        "after": "marketing & communications, education, user experience, personal productivity, semiotics & communication, arts & culture"
+      }
+    },
+    {
+      "row": 8,
+      "item_id": "R158",
+      "basis": "ruler",
+      "discipline": {
+        "before": "cultural design",
+        "after": "cultural design"
+      },
+      "domains": {
+        "before": "systems & frameworks, product design, arts & culture, graphic design, user experience, engineering practice",
+        "after": "design strategy, design systems, user experience, semiotics & communication, arts & culture, illustration, graphic design"
+      }
+    },
+    {
+      "row": 9,
+      "item_id": "R159",
+      "basis": "ruler",
+      "discipline": {
+        "before": "research methodology",
+        "after": "risk management"
+      },
+      "domains": {
+        "before": "research practice, product design",
+        "after": "research practice, user experience, digital product, product design"
+      }
+    },
+    {
+      "row": 10,
+      "item_id": "R160",
+      "basis": "ruler",
+      "discipline": {
+        "before": "operations research",
+        "after": "operations research"
+      },
+      "domains": {
+        "before": "business operations",
+        "after": "business development, marketing & communications, finance & investment"
+      }
+    },
+    {
+      "row": 11,
+      "item_id": "R055",
+      "basis": "ruler_folded",
+      "discipline": {
+        "before": "operations research",
+        "after": "operations research"
+      },
+      "domains": {
+        "before": "business operations",
+        "after": "business development, marketing & communications, finance & investment"
+      }
+    },
+    {
+      "row": 13,
+      "item_id": "R163",
+      "basis": "ruler",
+      "discipline": {
+        "before": "visual semiotics",
+        "after": "communication theory"
+      },
+      "domains": {
+        "before": "semiotics & communication, marketing & communications, editorial & advertising",
+        "after": "marketing & communications, editorial & advertising, packaging, semiotics & communication"
+      }
+    },
+    {
+      "row": 14,
+      "item_id": "R164",
+      "basis": "ruler",
+      "discipline": {
+        "before": "research methodology",
+        "after": "philosophy"
+      },
+      "domains": {
+        "before": "user experience",
+        "after": "research practice, education, semiotics & communication"
+      }
+    },
+    {
+      "row": 15,
+      "item_id": "R165",
+      "basis": "ruler_abstention",
+      "discipline": {
+        "before": "emerging",
+        "after": ""
+      },
+      "domains": {
+        "before": "media & entertainment, editorial & advertising, research practice",
+        "after": "editorial & advertising"
+      }
+    },
+    {
+      "row": 16,
+      "item_id": "R166",
+      "basis": "ruler",
+      "discipline": {
+        "before": "artificial intelligence",
+        "after": "economics"
+      },
+      "domains": {
+        "before": "ai & agents, engineering & infrastructure",
+        "after": "ai & agents, engineering & infrastructure"
+      }
+    },
+    {
+      "row": 17,
+      "item_id": "R080",
+      "basis": "noise_drop",
+      "discipline": {
+        "before": "emerging",
+        "after": ""
+      },
+      "domains": {
+        "before": "brand identity, organizational behavior",
+        "after": ""
+      }
+    },
+    {
+      "row": 18,
+      "item_id": "R168",
+      "basis": "ruler",
+      "discipline": {
+        "before": "research methodology",
+        "after": "marketing"
+      },
+      "domains": {
+        "before": "marketing & communications, user experience",
+        "after": "research practice"
+      }
+    },
+    {
+      "row": 19,
+      "item_id": "R169",
+      "basis": "ruler",
+      "discipline": {
+        "before": "emerging",
+        "after": "psychology"
+      },
+      "domains": {
+        "before": "leadership, personal productivity",
+        "after": "leadership"
+      }
+    },
+    {
+      "row": 20,
+      "item_id": "R170",
+      "basis": "ruler",
+      "discipline": {
+        "before": "psychology",
+        "after": "decision making"
+      },
+      "domains": {
+        "before": "personal productivity, business operations",
+        "after": "personal productivity"
+      }
+    },
+    {
+      "row": 21,
+      "item_id": "R171",
+      "basis": "ruler",
+      "discipline": {
+        "before": "computer graphics",
+        "after": "computer graphics"
+      },
+      "domains": {
+        "before": "code & computation, media & entertainment",
+        "after": "code & computation"
+      }
+    },
+    {
+      "row": 22,
+      "item_id": "R172",
+      "basis": "ruler",
+      "discipline": {
+        "before": "systems thinking",
+        "after": "engineering"
+      },
+      "domains": {
+        "before": "systems & frameworks, engineering practice, product design",
+        "after": "engineering practice, engineering & infrastructure, product design"
+      }
+    },
+    {
+      "row": 23,
+      "item_id": "R173",
+      "basis": "ruler",
+      "discipline": {
+        "before": "social network analysis",
+        "after": "social network analysis"
+      },
+      "domains": {
+        "before": "business development, marketing & communications, personal productivity",
+        "after": "business development"
+      }
+    },
+    {
+      "row": 25,
+      "item_id": "R175",
+      "basis": "ruler",
+      "discipline": {
+        "before": "human-computer interaction",
+        "after": "artificial intelligence"
+      },
+      "domains": {
+        "before": "ai & agents",
+        "after": "ai & agents"
+      }
+    },
+    {
+      "row": 26,
+      "item_id": "R176",
+      "basis": "ruler",
+      "discipline": {
+        "before": "finance",
+        "after": "finance"
+      },
+      "domains": {
+        "before": "entrepreneurship, finance & investment, legal & public policy",
+        "after": "finance & investment"
+      }
+    },
+    {
+      "row": 27,
+      "item_id": "R177",
+      "basis": "ruler",
+      "discipline": {
+        "before": "visual semiotics",
+        "after": "semiotics"
+      },
+      "domains": {
+        "before": "semiotics & communication, graphic design, user experience, marketing & communications, brand identity",
+        "after": "semiotics & communication, marketing & communications"
+      }
+    },
+    {
+      "row": 29,
+      "item_id": "R179",
+      "basis": "ruler",
+      "discipline": {
+        "before": "creative process",
+        "after": "creative process"
+      },
+      "domains": {
+        "before": "graphic design, semiotics & communication",
+        "after": "graphic design, semiotics & communication, editorial & advertising, marketing & communications, brand identity"
+      }
+    },
+    {
+      "row": 30,
+      "item_id": "R180",
+      "basis": "noise_drop",
+      "discipline": {
+        "before": "design thinking",
+        "after": ""
+      },
+      "domains": {
+        "before": "user experience",
+        "after": ""
+      }
+    },
+    {
+      "row": 31,
+      "item_id": "R181",
+      "basis": "ruler",
+      "discipline": {
+        "before": "political economy",
+        "after": "economics"
+      },
+      "domains": {
+        "before": "business development",
+        "after": "systems & frameworks"
+      }
+    },
+    {
+      "row": 32,
+      "item_id": "R182",
+      "basis": "noise_drop",
+      "discipline": {
+        "before": "anthropology",
+        "after": ""
+      },
+      "domains": {
+        "before": "emerging",
+        "after": ""
+      }
+    },
+    {
+      "row": 33,
+      "item_id": "R183",
+      "basis": "ruler_abstention",
+      "discipline": {
+        "before": "design thinking",
+        "after": ""
+      },
+      "domains": {
+        "before": "urban planning, environmental design",
+        "after": "urban planning"
+      }
+    },
+    {
+      "row": 34,
+      "item_id": "R184",
+      "basis": "ruler",
+      "discipline": {
+        "before": "psychology",
+        "after": "behavioral economics"
+      },
+      "domains": {
+        "before": "health & wellness",
+        "after": "health & wellness"
+      }
+    },
+    {
+      "row": 35,
+      "item_id": "R185",
+      "basis": "ruler",
+      "discipline": {
+        "before": "behavioral economics",
+        "after": "marketing"
+      },
+      "domains": {
+        "before": "marketing & communications, editorial & advertising",
+        "after": "editorial & advertising, marketing & communications, media & entertainment"
+      }
+    },
+    {
+      "row": 36,
+      "item_id": "R186",
+      "basis": "ruler",
+      "discipline": {
+        "before": "research methodology",
+        "after": "research methodology"
+      },
+      "domains": {
+        "before": "research practice",
+        "after": "research practice, marketing & communications"
+      }
+    },
+    {
+      "row": 37,
+      "item_id": "R187",
+      "basis": "ruler",
+      "discipline": {
+        "before": "strategic thinking",
+        "after": "communication theory"
+      },
+      "domains": {
+        "before": "marketing & communications, business development, design strategy, entrepreneurship, organizational behavior",
+        "after": "marketing & communications"
+      }
+    },
+    {
+      "row": 39,
+      "item_id": "R189",
+      "basis": "ruler",
+      "discipline": {
+        "before": "computational physics & simulation",
+        "after": "computational physics & simulation"
+      },
+      "domains": {
+        "before": "computational science & physics",
+        "after": "engineering practice, systems & frameworks"
+      }
+    },
+    {
+      "row": 40,
+      "item_id": "R190",
+      "basis": "ruler",
+      "discipline": {
+        "before": "operations research",
+        "after": "design thinking"
+      },
+      "domains": {
+        "before": "design strategy, business operations, digital product",
+        "after": "design strategy, business operations, leadership, project management"
+      }
+    },
+    {
+      "row": 41,
+      "item_id": "R191",
+      "basis": "ruler",
+      "discipline": {
+        "before": "motion & time",
+        "after": "motion & time"
+      },
+      "domains": {
+        "before": "motion design, user experience, digital product",
+        "after": "motion design"
+      }
+    },
+    {
+      "row": 43,
+      "item_id": "R193",
+      "basis": "ruler",
+      "discipline": {
+        "before": "emerging",
+        "after": "political economy"
+      },
+      "domains": {
+        "before": "legal & public policy, marketing & communications, organizational behavior",
+        "after": "legal & public policy"
+      }
+    },
+    {
+      "row": 44,
+      "item_id": "R041",
+      "basis": "ruler_folded",
+      "discipline": {
+        "before": "design psychology",
+        "after": "political economy"
+      },
+      "domains": {
+        "before": "product design, user experience",
+        "after": "legal & public policy"
+      }
+    },
+    {
+      "row": 45,
+      "item_id": "R195",
+      "basis": "ruler",
+      "discipline": {
+        "before": "artificial intelligence",
+        "after": "generative ai"
+      },
+      "domains": {
+        "before": "ai & agents, engineering practice",
+        "after": "ai & agents, engineering & infrastructure"
+      }
+    },
+    {
+      "row": 46,
+      "item_id": "R196",
+      "basis": "ruler",
+      "discipline": {
+        "before": "human-computer interaction",
+        "after": "human-computer interaction"
+      },
+      "domains": {
+        "before": "design systems, user experience, web & ui",
+        "after": "design systems, user experience, semiotics & communication"
+      }
+    },
+    {
+      "row": 47,
+      "item_id": "R197",
+      "basis": "ruler",
+      "discipline": {
+        "before": "psychology",
+        "after": "cognitive science"
+      },
+      "domains": {
+        "before": "user experience, leadership, personal productivity",
+        "after": "user experience"
+      }
+    },
+    {
+      "row": 48,
+      "item_id": "R198",
+      "basis": "ruler",
+      "discipline": {
+        "before": "psychology",
+        "after": "behavioral economics"
+      },
+      "domains": {
+        "before": "personal productivity, finance & investment, entrepreneurship",
+        "after": "personal productivity, finance & investment, entrepreneurship"
+      }
+    },
+    {
+      "row": 49,
+      "item_id": "R199",
+      "basis": "ruler",
+      "discipline": {
+        "before": "psychology",
+        "after": "psychology"
+      },
+      "domains": {
+        "before": "personal productivity",
+        "after": "user experience"
+      }
+    },
+    {
+      "row": 50,
+      "item_id": "R200",
+      "basis": "noise_drop",
+      "discipline": {
+        "before": "strategic thinking",
+        "after": ""
+      },
+      "domains": {
+        "before": "business development, entrepreneurship, marketing & communications",
+        "after": ""
+      }
+    },
+    {
+      "row": 51,
+      "item_id": "R201",
+      "basis": "ruler",
+      "discipline": {
+        "before": "neuroscience",
+        "after": "health & medicine"
+      },
+      "domains": {
+        "before": "health & wellness",
+        "after": "health & wellness"
+      }
+    },
+    {
+      "row": 52,
+      "item_id": "R202",
+      "basis": "ruler_abstention",
+      "discipline": {
+        "before": "performing arts",
+        "after": ""
+      },
+      "domains": {
+        "before": "arts & culture, creative technology, media & entertainment",
+        "after": "creative technology, media & entertainment, user experience"
+      }
+    },
+    {
+      "row": 53,
+      "item_id": "R203",
+      "basis": "ruler",
+      "discipline": {
+        "before": "design thinking",
+        "after": "design thinking"
+      },
+      "domains": {
+        "before": "user experience, digital product, project management",
+        "after": "user experience"
+      }
+    },
+    {
+      "row": 54,
+      "item_id": "R204",
+      "basis": "ruler",
+      "discipline": {
+        "before": "psychology",
+        "after": "psychology"
+      },
+      "domains": {
+        "before": "organizational behavior",
+        "after": "user experience, organizational behavior"
+      }
+    },
+    {
+      "row": 55,
+      "item_id": "R205",
+      "basis": "ruler",
+      "discipline": {
+        "before": "cultural design",
+        "after": "cultural studies"
+      },
+      "domains": {
+        "before": "arts & culture, creative technology",
+        "after": "arts & culture, media & entertainment, design strategy, systems & frameworks"
+      }
+    },
+    {
+      "row": 56,
+      "item_id": "R206",
+      "basis": "ruler",
+      "discipline": {
+        "before": "research methodology",
+        "after": "finance"
+      },
+      "domains": {
+        "before": "finance & investment",
+        "after": "finance & investment"
+      }
+    },
+    {
+      "row": 57,
+      "item_id": "R207",
+      "basis": "ruler",
+      "discipline": {
+        "before": "strategic thinking",
+        "after": "marketing"
+      },
+      "domains": {
+        "before": "marketing & communications",
+        "after": "marketing & communications"
+      }
+    },
+    {
+      "row": 58,
+      "item_id": "R208",
+      "basis": "ruler",
+      "discipline": {
+        "before": "psychology",
+        "after": "psychology"
+      },
+      "domains": {
+        "before": "health & wellness, legal & public policy",
+        "after": "health & wellness"
+      }
+    },
+    {
+      "row": 59,
+      "item_id": "R209",
+      "basis": "ruler",
+      "discipline": {
+        "before": "cognitive science",
+        "after": "cognitive science"
+      },
+      "domains": {
+        "before": "user experience, education",
+        "after": "ai & agents, education, information architecture"
+      }
+    }
+  ],
+  "folded": [
+    {
+      "row": 11,
+      "from": "R161",
+      "to": "R055",
+      "decision": "D-2701",
+      "name_verified": true
+    },
+    {
+      "row": 44,
+      "from": "R194",
+      "to": "R041",
+      "decision": "D-2701",
+      "name_verified": true
+    }
+  ],
+  "undeclared_absence": {
+    "rows": [],
+    "measured": 0,
+    "ceiling": 0
+  },
+  "unkeyed_rows": [],
+  "freeze": {
+    "sheet_source_sha256": "4dc734814eda33317a3dc795a1b9ee68ec3563423d232b39ca0d4015a47026f3",
+    "key_source_sha256": "6cbab0019b90d67c4c0e93fff679ef6bce680014ddc2e9edf4f2d4e91d041370",
+    "ruler_sha256": "7843253a710df2373579347a28eb6a49b0c4012473193c4371938a577a6dfa2c",
+    "immutable_sheet_sha256": "c5f95ce4568c260c7917b5afa0d3b6004f57b3b7fb478705e8850e0792592869"
+  }
+}

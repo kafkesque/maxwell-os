@@ -1117,9 +1117,16 @@
     {
       "id": "BUG-677",
       "title": "(CRITICAL, OPEN, 2026-10-08) \u2014 two owner-facing truths for the SAME 60 items (ANCHOR-2 sheet vs frozen ruler)",
-      "events": 1,
+      "events": 2,
       "artifacts": [
+        "KEY_V8_AUTHORITY_20261119.json",
+        "config/closed_menu_v10.json",
+        "config/menu_axis_hashes.yaml",
         "governance/anchor2_kappa_v8_20261007.json",
+        "governance/evidence/BUG677_AUTHORITY_ALIGNMENT_20261119.md",
+        "scripts/anchor2_kappa.py",
+        "scripts/derive_anchor2_authority_sheet.py",
+        "scripts/rederive_anchor_axes_v6.py",
         "scripts/remint_anchor2_v8.py"
       ]
     },

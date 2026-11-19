@@ -30,6 +30,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
 from pipeline.anchor_menu_guard import assert_referee_menu_current  # noqa: E402
+from pipeline.io_guard import safe_write  # noqa: E402  (C6: the ONE atomic writer)
 
 SHEET = ROOT / "governance" / "ANCHOR2_BLIND_SHEET_V8_20261007.csv"
 KEY = ROOT / "governance" / "ANCHOR2_KEY_V8_20261007.json"
@@ -140,21 +141,74 @@ def domain_metrics(rows: list[dict], dom_vocab: list[str]) -> dict:
     }
 
 
+def referee_freeze(sheet_path: Path, key_path: Path) -> dict:
+    """Return the identity of the BYTES this kappa was measured against (BUG-677): the freeze, or a refusal.
+
+    WHY A FREEZE AND NOT A FILENAME. BUG-677's lesson is that a kappa is a claim about a PAIR of artifacts, and a
+    filename survives the pair changing underneath it — the 2026-10-07 sheet kept its name while the owner's later
+    adjudication made it a superseded referee. So the artifact names the sha256 of what it read, and a reader can
+    tell a current measurement from a historical one without opening anything else. When the sheet declares an
+    authority (its header carries `authority_item_id`), the AUTHORITY artifact it was aligned to is named and
+    hashed too: a kappa measured against an authority-aligned sheet must say WHICH authority.
+    """
+    import hashlib
+
+    freeze = {"sheet_sha256": hashlib.sha256(sheet_path.read_bytes()).hexdigest(),
+              "key_sha256": hashlib.sha256(key_path.read_bytes()).hexdigest(),
+              "sheet": "governance/" + sheet_path.name, "key": "governance/" + key_path.name}
+    header = next(csv.reader(sheet_path.open(encoding="utf-8")), [])
+    if "authority_item_id" in header:
+        cfg_path = ROOT / "config" / "anchor2_authority.yaml"
+        if not cfg_path.exists():
+            raise SystemExit(f"FAIL-CLOSED ({Path(__file__).name}): the sheet declares an authority column but "
+                             f"{cfg_path.relative_to(ROOT)} is absent - a kappa cannot name the authority it was "
+                             "aligned to (D-3273: refuse rather than infer)")
+        import yaml as _yaml
+
+        cfg = _yaml.safe_load(cfg_path.read_text(encoding="utf-8")) or {}
+        ruler_rel = str((cfg.get("inputs") or {}).get("ruler") or "")
+        if not ruler_rel:
+            raise SystemExit(f"FAIL-CLOSED ({Path(__file__).name}): {cfg_path.relative_to(ROOT)} names no ruler")
+        ruler_path = ROOT / ruler_rel
+        freeze["authority"] = ruler_rel
+        freeze["authority_sha256"] = hashlib.sha256(ruler_path.read_bytes()).hexdigest()
+        report_rel = str((cfg.get("outputs") or {}).get("report") or "")
+        if report_rel and (ROOT / report_rel).exists():
+            freeze["alignment_report"] = report_rel
+    return freeze
+
+
 def main() -> int:
     """Compute per-axis agreement, write artifacts, print the headline block."""
     ap = argparse.ArgumentParser()
     ap.add_argument("--check", action="store_true", help="exit 1 if a human label is out-of-vocabulary")
+    #: BUG-677/D-3578: the referee pair is a PARAMETER, so the authority-aligned pair can be measured by the SAME
+    #: instrument as the historical one. Defaults are unchanged — an invocation without flags still reads the pair
+    #: every earlier kappa read, so this cannot silently re-point an existing citation.
+    ap.add_argument("--sheet", help="adjudication sheet (default: the 2026-11-19 constant, unchanged)")
+    ap.add_argument("--key", help="pipeline label key (default: the 2026-11-19 constant, unchanged)")
+    ap.add_argument("--out-json", help="report path (default: the 2026-11-19 constant, unchanged)")
+    ap.add_argument("--out-md", help="summary path (default: the 2026-11-19 constant, unchanged)")
     args = ap.parse_args()
+
+    sheet_path = Path(args.sheet) if args.sheet else SHEET
+    key_path = Path(args.key) if args.key else KEY
+    out_json = Path(args.out_json) if args.out_json else OUT_JSON
+    out_md = Path(args.out_md) if args.out_md else OUT_MD
+    for p in (sheet_path, key_path):
+        if not p.exists():
+            raise SystemExit(f"FAIL-CLOSED (anchor2_kappa.py): {p} is absent - a kappa over a missing referee is "
+                             "not a measurement (C16)")
 
     disc_vocab, dom_vocab, alias, dom_alias = load_vocab()
     dom_list = sorted(dom_vocab)
-    key_doc = json.loads(KEY.read_text(encoding="utf-8"))
+    key_doc = json.loads(key_path.read_text(encoding="utf-8"))
     # BUG-650 / D-2839: ANCHOR-2's discipline/domains axis is menu-v8 stamped
     # (KEY re-minted by remint_anchor2_v8.py to the LIVE pins). Refuse kappa unless the
     # referee is menu-current — a stale-menu kappa is CIRCULAR.
-    assert_referee_menu_current(key_doc, label=KEY.name, axis="discipline")
+    assert_referee_menu_current(key_doc, label=key_path.name, axis="discipline")
     key = key_doc["key"]
-    sheet = read_sheet(SHEET)
+    sheet = read_sheet(sheet_path)
 
     rows, invalid = [], []
     for r in sheet:
@@ -174,8 +228,10 @@ def main() -> int:
             if d not in dom_vocab and d not in ("emerging",):
                 invalid.append({"row": r["row"], "axis": "domains", "value": d})
 
-    report: dict = {"schema_version": "1.0", "sheet": "governance/" + SHEET.name,
-                    "key": "governance/" + KEY.name, "n_rows": len(rows),
+    report: dict = {"schema_version": "1.0", "sheet": "governance/" + sheet_path.name,
+                    "key": "governance/" + key_path.name, "n_rows": len(rows),
+                    # BUG-677/D-3578: a kappa never travels without the identity of the bytes it measured.
+                    "referee_freeze": referee_freeze(sheet_path, key_path),
                     "out_of_vocab": invalid, "axes": {}}
 
     for axis in AXES:
@@ -187,10 +243,11 @@ def main() -> int:
                 met[stratum] = {k: v for k, v in sm.items() if k != "per_domain"}
             report["axes"][axis] = met
             continue
-        def pick(r: dict, human: bool) -> str | None:
+        def pick(r: dict, human: bool, _axis: str = axis) -> str | None:
+            """Read one row's value on the current axis (bound now, not at call time — B023)."""
             if human:
-                return r["disc"] if axis == "discipline" else r["ct"]
-            return r["pipeline_discipline"] if axis == "discipline" else r["pipeline_content_type"]
+                return r["disc"] if _axis == "discipline" else r["ct"]
+            return r["pipeline_discipline"] if _axis == "discipline" else r["pipeline_content_type"]
         pairs = [(pick(r, True), pick(r, False)) for r in rows if pick(r, True) is not None]
         met = cohen_kappa(pairs)
         met["pipeline_distinct"] = len({b for _, b in pairs})
@@ -217,7 +274,7 @@ def main() -> int:
                           "max_contra": r["max_contra"], "issues": issues, "note": r["note"]})
     report["repair_queue"] = {"n": len(queue), "items": queue}
 
-    OUT_JSON.write_text(json.dumps(report, indent=1, ensure_ascii=False), encoding="utf-8")
+    safe_write(out_json, json.dumps(report, indent=1, ensure_ascii=False))
 
     a = report["axes"]
     lines = ["# ANCHOR-2 per-axis agreement (60-row R2 adjudication sheet)", "",
@@ -252,12 +309,15 @@ def main() -> int:
     if invalid:
         lines += ["", "## Out-of-vocabulary human tokens (normalisation debt)", ""] + \
                  ["- row " + str(i["row"]) + " [" + i["axis"] + "] '" + str(i["value"]) + "'" for i in invalid]
-    OUT_MD.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    safe_write(out_md, "\n".join(lines) + "\n")
 
     print(json.dumps({k: {kk: vv for kk, vv in v.items() if not isinstance(vv, (dict, list))}
                       for k, v in a.items()}, indent=1))
     print("queue=" + str(len(queue)) + " out_of_vocab=" + str(len(invalid)) +
-          " wrote " + OUT_JSON.name + " + " + OUT_MD.name)
+          " wrote " + out_json.name + " + " + out_md.name)
+    print("freeze sheet=" + report["referee_freeze"]["sheet_sha256"][:16] + " key=" +
+          report["referee_freeze"]["key_sha256"][:16] + (" authority=" +
+          report["referee_freeze"]["authority_sha256"][:16] if "authority_sha256" in report["referee_freeze"] else ""))
     return 1 if (args.check and invalid) else 0
 
 

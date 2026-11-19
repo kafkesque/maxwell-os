@@ -51707,3 +51707,52 @@ durability is not the failure — resurrection is.
 verified byte-identical after each run. The exposed readers fail closed on a missing census
 (`gate.on_missing_census: fail`), which covers absence but NOT a stale present file. That gap is the whole of this
 entry.
+
+## BUG-677 (CRITICAL, OPEN 2026-11-19) — AMENDED: THE TWO TRUTHS ARE NOW RECONCILED BY A DERIVED REFEREE, AND THE KAPPA IS STILL REFUSED — FOR A DIFFERENT REASON THAN THE LABELS
+
+**The one word this entry waited six weeks for arrived**, verbatim 2026-11-19: *"I confirm D-2874/75/76 + the
+2026-10-08 sheet is the authority to align to."* Three of the four limbs this entry names are now PAID; the fourth
+is REFUSED by an instrument, and the refusal is recorded rather than worked around.
+
+**(1) THE DIVERGENCE IS RECONCILED AND PUBLISHED (D-3578).** `scripts/derive_anchor2_authority_sheet.py` derives an
+authority-aligned ANCHOR-2 referee beside the original: the frozen ruler is the human side, the original blind sheet
+stays BYTE-IDENTICAL (it is the independent-pass signal, and a mutated original would destroy the only record that
+two truths existed), the pipeline labels are carried from the existing key by `fb_id`, and the sheet-vs-ruler
+divergence is published as the annotation-reliability ceiling. MEASURED 2026-11-19 on all 60 rows: **discipline
+33/60, domains 47/60 disagree before alignment** — BUG-677's own October reading (31/45) confirmed, not re-derived
+from memory. Basis counts: ruler 51 / ruler_abstention 3 / noise_drop 4 / ruler_folded 2. `--check` reproduces all
+three artifacts byte-identically and holds 0 out-of-menu labels.
+
+**(2) THE JOIN IS POSITIONAL, AND EVERY ABSENCE IS A DECLARED DISPOSITION.** Row N is item `R(150+N)` (verified: 60/60
+names agree; a name join fails on 4 rows because the ruler truncates at 40 chars), one declared exception (row 17 =
+`R080`). Four rows are owner-ratified `noise_drop` (axes blanked), three carry a ruler abstention (empty discipline),
+two are DUPLICATES STRIPPED BY D-2701 (`R161=R055`, `R194=R041`) and are aligned to their surviving row — and that
+fold is verified BY NAME at derive time, because a fold that landed on a stranger would read as agreement.
+
+**(3) A NEAR-MISS, RECORDED BECAUSE IT IS THE CHEAPEST LESSON IN THE SITTING (D-3579).** The first run of the
+instrument reported `R161`/`R194` as absent with NO declared disposition, and that was recorded as measured debt
+against a shrink-only ceiling of 2. It was WRONG: the declaration existed as a DECISION (D-2701) that the instrument
+had not read. The fold is declared, the ceiling moved 2 → 0 in the same act (D-3551 zero-slack), and the rule that
+generalises is that "no declaration found" is a statement about the READER and never about the world.
+
+**(4) THE KAPPA RE-MEASUREMENT IS REFUSED, AND IT IS NOT THE LABELS THAT REFUSE IT.** With the aligned pair in place,
+`python3 scripts/anchor2_kappa.py --sheet …AUTHORITY_20261119.csv --key …KEY_V8_AUTHORITY_20261119.json` answers:
+
+```
+BUG-650 FAIL-CLOSED: anchor menu stamp(s) ['5bd9456802db9efe…', '8218d6db91add988…'] match NEITHER menu-v6 live
+pin — cannot certify referee (BUG-650).
+```
+
+The referee is not MENU-CURRENT: `config/menu_axis_hashes.yaml` is generated from `config/closed_menu_v10.json` while
+the ANCHOR-2 key carries a v8 stamp, so any kappa drawn from it is the circular measurement D-2839 exists to forbid.
+This is independent of the alignment — reconciling two human sources says nothing about which menu they were
+adjudicated under. THE REMEDY IS ONE ACT AND IT IS A HUMAN ONE: re-derive the referee against the live menu
+(`scripts/rederive_anchor_axes_v6.py` is the declared harness for the sibling 201-row authority: `--plan →
+--generate → owner adjudicates → --adjudicate → --verify → --finalize`, and `--finalize` is the only step that can
+flip D-2839). Re-stamping the key's pins instead would have minted a menu-current claim nobody could defend.
+
+**WHAT THIS ENTRY NOW OWES: exactly one limb** — the referee re-derivation + owner sign-off, after which the kappa is
+a two-command run against a pair whose bytes it names. Evidence packet:
+`governance/evidence/BUG677_AUTHORITY_ALIGNMENT_20261119.md`. Decisions: D-3578, D-3579.
+PROOF (green today): `python3 scripts/derive_anchor2_authority_sheet.py --check` → 60 rows, 0 out-of-menu, artifacts
+reproduce, undeclared absence 0 == ceiling 0.

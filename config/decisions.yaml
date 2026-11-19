@@ -43116,3 +43116,176 @@ decisions:
     proves the BYTES are reconstructible while NOTHING proves the DEPENDENCIES are absent - a confident zero, one directory up.'
   verification: python3 scripts/check_source_quality_consumption.py (10/10 controls, live green) | python3 scripts/check_tests.py --check (766/766, 0 new) | python3 scripts/check_rail_registry.py (no rail
     unowned)
+- id: D-3577
+  date: '2026-11-19'
+  state: ACTIVE
+  category: AN APPLY-WITH-FIXES PRECEDENT IS PRECEDENCE - grep governance/evidence/ FOR A NAMED PACKET BEFORE DESIGNING AN INSTRUMENT FROM ZERO
+  title: BEFORE BUILDING ANY INSTRUMENT FROM SCRATCH, GREP governance/evidence/ FOR AN R5 PACKET NAMING IT - an apply-with-fixes precedent beats design-from-zero
+  bugs:
+  - BUG-1476
+  tasks:
+  - T-396
+  related:
+  - D-3109
+  - D-3274
+  - D-3036
+  files:
+  - governance/AGENT_RULES.md
+  decision: 'A WORKING RULE, owner-authorised 2026-11-19 (AGENT_RULES pre-flight gate, handoff item 7.2). THE TRIGGER IS THE MOMENT A DESIGN IS ABOUT TO BE AUTHORED, not after it is written: before building
+    an instrument from scratch, grep governance/evidence/ for a packet NAMING it. WHERE A PACKET EXISTS, the task becomes APPLY-WITH-FIXES - read the packet, take its source and its acceptance tests, repair
+    what measurement shows to be wrong - and design-from-zero is refused as the more expensive route. WHERE NO PACKET EXISTS, the negative is RECORDED (the grep and its result), so the next reader inherits
+    the search instead of repeating it (the D-3274 clause 4 shape). WHY IT IS A RULE AND NOT ADVICE, MEASURED: the T-396 provenance stamp had a complete R5 packet on disk - governance/evidence/BUG1476_PROVENANCE_STAMP_20261115.md,
+    holding the module source, the exact stage0 hunk, the three readers and six acceptance tests - and the session that built the writer half did not read it first; ONE 30-second grep would have replaced
+    the design phase entirely (BUG-1476). The cost is not the grep, it is the four days a hand-redesigned instrument spends re-discovering a packet somebody already reviewed.'
+  measured: 'the packet exists and predates the build: governance/evidence/BUG1476_PROVENANCE_STAMP_20261115.md (R5 review packet, written 2026-11-15) against the writer commit d0f97b89 (2026-11-19). The
+    same grep today returns REMEDIATION_V2_20261115.md and MULTIMODAL_MARKET_RESEARCH_20261115.md for the word supersede, and NO packet naming the T-392 merge layer - which is itself the two-sided reading
+    this rule needs: it finds precedents where they exist and proves their absence where they do not.'
+  consequences: Every future instrument task begins with a grep and records its result. The rule adds no pipeline behaviour, no rail and no dependency; its cost is one command and its failure mode is a
+    grep whose result is not written down.
+  verification: grep -ril '<instrument subject>' governance/evidence/*.md | head  (the command the rule names; a hit is a packet to apply, a miss is a RECORDED negative)
+- id: D-3578
+  date: '2026-11-19'
+  state: ACTIVE
+  category: BUG-677 RECONCILED BY DERIVATION - THE FROZEN RULER IS THE HUMAN SIDE, THE ORIGINAL SHEET STAYS IMMUTABLE, AND THE DIVERGENCE IS PUBLISHED AS THE CEILING
+  title: 'TWO OWNER-FACING TRUTHS FOR ONE 60-ROW REFEREE ARE RECONCILED BY A DERIVED, BYTE-REPRODUCIBLE ALIGNED SHEET: the frozen ruler is the authority the owner named, the kappa re-measurement stays REFUSED
+    until the referee is menu-current, and no label is minted by a script'
+  bugs:
+  - BUG-677
+  - BUG-679
+  does_not_supersede:
+  - D-2877
+  - D-2878
+  - D-2879
+  - D-2880
+  related:
+  - D-2874
+  - D-2875
+  - D-2876
+  - D-2839
+  - D-2820
+  - D-3273
+  files:
+  - config/anchor2_authority.yaml
+  - scripts/derive_anchor2_authority_sheet.py
+  - scripts/anchor2_kappa.py
+  - governance/ANCHOR2_BLIND_SHEET_V8_AUTHORITY_20261119.csv
+  - governance/ANCHOR2_KEY_V8_AUTHORITY_20261119.json
+  - governance/ANCHOR2_AUTHORITY_ALIGNMENT_20261119.json
+  decision: 'THE OWNER WORD THAT UNBLOCKS BUG-677, verbatim 2026-11-19: "I confirm D-2874/75/76 + the 2026-10-08 sheet is the authority to align to." BUG-677 has been OPEN since 2026-10-08 because its fix
+    is a FOLLOW-THROUGH DECISION and not a defect repair: two owner-facing authorities described the same 60 ANCHOR-2 items (the 2026-10-07 blind sheet and the frozen domain ruler) and nothing said which
+    one a kappa should be measured against. THE RULING: the frozen ruler IS the human side wherever it carries a row; the ORIGINAL blind sheet is IMMUTABLE PROVENANCE and is never rewritten (it is the independent-pass
+    signal, and a mutated original would destroy the only record that two truths ever existed); the aligned referee is DERIVED beside it by `scripts/derive_anchor2_authority_sheet.py`, byte-reproducible
+    under `--check`, and the sheet-vs-ruler divergence is PUBLISHED as the annotation-reliability ceiling rather than tidied away. MEASURED 2026-11-19 on the 60 rows: discipline disagreed on 32, domains
+    on 45 (BUG-677 recorded 31 and 45 on the pre-CTFIX sheet) - so the divergence is confirmed, not hoped for. THE JOIN IS POSITIONAL AND DECLARED (row N -> R(150+N), one exception: row 17 is R080), because
+    a NAME join fails on four rows: the ruler truncates names at 40 characters. A row whose item is absent from the ruler is classified by its DECLARED disposition - 4 noise_drop rows have their axes blanked
+    and their basis recorded, 3 ruler-ABSTENTION rows keep an empty discipline, and 2 rows (R161, R194) are absent with NO declared disposition at all; those two are counted against a SHRINK-ONLY ceiling
+    of 2 that was measured, not chosen (D-3551 zero-slack), and are amended onto BUG-679 rather than filed as a new bug. THE FOURTH LIMB IS BLOCKED AND IS NOT FAKED: BUG-677 also asks for the kappa to be
+    RE-MEASURED, and `pipeline/anchor_menu_guard.py` refuses the ANCHOR-2 key because its menu stamp (8218d6db...) is neither the LIVE pin nor the frozen one, so the referee is not MENU-CURRENT and any
+    kappa drawn from it is the CIRCULAR measurement D-2839 exists to forbid. The remedy is a REFEREE RE-DERIVATION plus owner sign-off (`scripts/rederive_anchor_axes_v6.py` is the declared harness for the
+    sibling 201-row authority), which is a human gate and not a script edit; the aligned sheet is NOT a substitute, because alignment reconciles two human sources and says nothing about menu currency. `scripts/anchor2_kappa.py`
+    therefore gained `--sheet/--key/--out-json/--out-md` (the pair is now a PARAMETER, so the aligned pair can be measured by the SAME instrument once the referee is certified) and every kappa artifact
+    now carries `referee_freeze` - the sha256 of the sheet and key it read, plus the ruler when the sheet declares an authority - so no kappa can be quoted without naming the bytes it was measured against.
+    Defaults are unchanged, so no existing citation is silently re-pointed.'
+  measured: '60 rows aligned: basis ruler 51 / ruler_abstention 3 / noise_drop 4 / undeclared_absence 2. Divergence before alignment: discipline 32/60, domains 45/60 (BUG-677 recorded 31/60 and 45/60 on
+    the 2026-10-07 sheet, so the CTFIX sheet moved one discipline cell and the domains divergence is unchanged). Freeze pins recorded in the report: sheet 4dc734814eda3331, ruler 7843253a710df237, immutable
+    sheet c5f95ce4568c260c. `--check` reproduces all three derived artifacts byte-identically and holds undeclared absence at 2 of ceiling 2. Kappa re-measurement REFUSED, verbatim: "BUG-650 FAIL-CLOSED:
+    ANCHOR2_KEY_V8_20261007.json: anchor menu stamp(s) [5bd9456802db9efe..., 8218d6db91add988...] match NEITHER menu-v6 live pin". Ruler absence set measured: 16 of 210 items (14 declared noise_drop + R161
+    + R194 with no declaration), and the owner review sheet itself lacks 9 (R021 R040 R080 R084 R091 R106 R148 R161 R194).'
+  consequences: 'A single authority-aligned referee exists for ANCHOR-2 and any future kappa can name the exact bytes it measured. The annotation-reliability ceiling is now a number (32/60 discipline, 45/60
+    domains) instead of a sentence, so the question "was the old 0.6408 domains kappa measuring the pipeline or the sheet" is answerable without re-running anything. The 0.6408 figure is NOT withdrawn:
+    it remains the reading of the pair it was measured on, and the freeze field is what makes that pair identifiable. BUG-677 stays OPEN on its fourth limb with a named gate and a named harness, and the
+    two undeclared absences are now carried as measured debt (ceiling 2) instead of an unnoticed hole.'
+  verification: python3 scripts/derive_anchor2_authority_sheet.py --check | python3 scripts/anchor2_kappa.py --sheet governance/ANCHOR2_BLIND_SHEET_V8_AUTHORITY_20261119.csv --key governance/ANCHOR2_KEY_V8_AUTHORITY_20261119.json
+    --out-json governance/anchor2_kappa_authority_20261119.json --out-md governance/anchor2_kappa_authority_20261119.md  (REFUSED today by pipeline/anchor_menu_guard.py - that refusal is the receipt for
+    the remaining gate)
+- id: D-3579
+  date: '2026-11-19'
+  state: ACTIVE
+  category: AMENDMENT D-3578 - THE TWO "UNDECLARED ABSENCES" WERE A REGISTER THIS INSTRUMENT HAD NOT READ (D-2701 FOLDED R161 INTO R055 AND R194 INTO R041), SO THE CEILING IS 0 AND THE DIVERGENCE IS 33/47
+  title: 'D-3578 AMENDED BY MEASUREMENT ONE HOUR OLDER: R161 and R194 are DUPLICATE ROWS STRIPPED BY D-2701, not undeclared holes; the fold is now declared, verified by NAME, and the shrink-only ceiling
+    moves 2 -> 0'
+  bugs:
+  - BUG-677
+  does_not_supersede:
+  - D-3578
+  - D-2877
+  related:
+  - D-2701
+  - D-3551
+  - D-3273
+  files:
+  - config/anchor2_authority.yaml
+  - scripts/derive_anchor2_authority_sheet.py
+  - governance/ANCHOR2_AUTHORITY_ALIGNMENT_20261119.json
+  decision: 'THE CORRECTION, and the defect it names is the instrument own: the first reading of `scripts/derive_anchor2_authority_sheet.py` reported 2 rows (R161, R194) absent from the frozen ruler with
+    NO declared disposition, and D-3578 recorded that as measured debt against a shrink-only ceiling of 2. That reading was WRONG and the register said so, on the BUG-677 authority chain: D-2701 (2026-09-29)
+    consolidated the 210-row workbook to 208 by stripping two DUPLICATE rows - R161=R055 and R194=R041 - so the authority for those items exists under the surviving id, and the instrument had read ONE disposition
+    register (`config/owner_domain_rulings_20261008.yaml`) while the fold lives in a DECISION. The fold is now DECLARED in `config/anchor2_authority.yaml#join.folded_items` with `folded_decision: D-2701`,
+    and it is VERIFIED BY NAME at derive time: a fold whose target does not describe the same item RAISES, because a fold that lands on a stranger would align a principle to an unrelated row and would read
+    as agreement (D-3273). THE NUMBERS MOVE BECAUSE THE SUBJECT WIDENED, not because the earlier figure was unstable: with the two folded rows now carrying an authority, they enter the comparison, so the
+    sheet-vs-ruler divergence goes from discipline 32/60 to 33/60 and domains 45/60 to 47/60, and the basis counts go from ruler 51 / abstention 3 / noise_drop 4 / undeclared 2 to ruler 51 / abstention
+    3 / noise_drop 4 / folded 2. THE CEILING MOVES 2 -> 0 (D-3551 zero-slack): the debt was never real, so the tolerance must not survive it, and a future row that genuinely leaves the authority with no
+    disposition is now a FAULT on the first occurrence rather than the third. WHAT THIS DOES NOT CHANGE: D-3578 ruling stands in every other limb - the frozen ruler is the human side, the original sheet
+    stays immutable, the aligned referee is derived and byte-reproducible, and the kappa re-measurement stays REFUSED by `pipeline/anchor_menu_guard.py` until the referee is menu-current (D-2839/D-2820).
+    WHAT IT TEACHES, and it is the cheapest lesson in this sitting: "no declaration found" is a statement about the READER, never about the world, and the fix is to find the register that owns the fact
+    - here, a decision four weeks older than the gap.'
+  measured: 'After the fold: basis ruler 51 / ruler_abstention 3 / noise_drop 4 / ruler_folded 2 (60 rows, 60 keyed). Divergence before alignment: discipline 33/60, domains 47/60. Undeclared absence 0 of
+    ceiling 0. `--check` green: 60 rows, 0 out-of-menu label, all three derived artifacts reproduce byte-identically. The fold is name-verified: R055 = "Demand-side Sales Pattern" (sheet row 11), R041 =
+    "Consumer Anticipation of Objections" (sheet row 44).'
+  consequences: The aligned referee now covers all 60 rows with a declared basis for every one of them, and the instrument no longer reports a hole where a decision had already spoken. The ceiling is 0,
+    so the class this amendment was nearly filed as a bug (a row leaving the authority with no disposition) is now refused on its first occurrence instead of being tolerated twice.
+  verification: python3 scripts/derive_anchor2_authority_sheet.py --check
+- id: D-3580
+  date: '2026-11-19'
+  state: ACTIVE
+  category: 'T-392 LANDED: THE SUPERSEDE / CONTENT-IDENTITY MERGE LAYER, PROVED ON FIXTURES, WITH THE STORE MIGRATION DEFERRED TO THE DELTA'
+  title: 'T-392: a repaired book retires by ANCHOR and never overwrites, an unchanged book is idempotent because identity is CONTENT-BASED, similarity FLAGS but may never merge, and S1.5 gains a book-scoped
+    entry point (the recorded choice)'
+  bugs:
+  - BUG-700
+  - BUG-195
+  tasks:
+  - T-392
+  does_not_supersede:
+  - D-3473
+  - D-3476
+  related:
+  - D-3473
+  - D-3476
+  - D-3477
+  - D-3576
+  - D-3273
+  files:
+  - config/supersede_merge.yaml
+  - pipeline/supersede_merge.py
+  - pipeline/stage6_commit.py
+  - pipeline/stage1_5_embed_cluster.py
+  - pipeline/migrate_supersede_columns.py
+  - scripts/check_supersede_merge.py
+  - justfile
+  - config/rail_registry.yaml
+  decision: 'WHAT WAS BUILT, in the three layers D-3473 ruled and D-3476 corrected. (1) IDENTITY IS CONTENT: `pipeline/supersede_merge.identity_key` = sha256(normalised name | sorted source ids), with the
+    normalisation imported from `pipeline.dedup_identity.normalize_name` so there is ONE spelling of a normalised concept name. (2) SUPERSEDE, NEVER OVERWRITE: `plan_merge` classifies every previous row
+    as identical / superseded / stale_source / untouched and the WRITER follows it - `stage6_commit.insert_fb` refuses to re-write a row whose state is not `served` (a retired row may not be laundered back
+    by re-committing the old bytes) and re-stamps the prior state after the insert, because `INSERT OR REPLACE` deletes and re-inserts and would otherwise reset the column. (3) RETIRE BY ANCHOR: `provenance_anchor`
+    = (book, excerpt_sha16) so a re-converted book retires its own rows with nothing matched on wording. THE ONE THING THIS DECISION ADDS TO THE RULING (it closes the BUG-700 twin route and the BUG-195
+    overwrite route at the writer), AND IT WAS MEASURED RATHER THAN ASSUMED: identity alone is NOT enough to decide idempotence. A repair keeps the name and the source ids, so the key does not move while
+    the TEXT does - and with the key alone a repaired book would be classified `identical` and its corrected text would never land. So `content_digest` (a digest of the declared body fields) joins it: same
+    key + same body = identical; same key + different body = the SCD-2 case, close the old row and write the new generation. NEAR-DUPLICATES: similarity FLAGS and never merges (D-3476), and the METHOD was
+    chosen by measurement, not preference - 64-bit SimHash put the reworded fixture pair at Hamming 41 and an UNRELATED pair at 29, ranking the pair it must catch as LESS similar than the pair it must ignore;
+    token-set containment puts them at 0.50 and 0.00, so containment is the instrument and the SimHash is recorded as REFUSED (the config carries the measurement). THE CLUSTERING CHOICE T-392 asks for is
+    `scope: book` and the cost is recorded in the same block: embedding is content-addressed on segment_id = sha256(text), so a book-scoped re-run pays only the segments of that book and moves only the
+    locators of that book, which is safe BECAUSE identity no longer depends on the cluster id (D-3473). `run_stage1_5`/`load_segments` gained a `books` parameter and the CLI a `--books` flag; a scope naming
+    a book that carries no segment REFUSES rather than clustering nothing. WHAT IS DELIBERATELY NOT DONE: the five columns are NOT migrated onto the live store. `pipeline/migrate_supersede_columns.py` exists,
+    is idempotent, and reports the absence honestly; the delta rewrites the store at S6 anyway and paying a migration twice is future tax (D-3576, one column set over). The rail therefore PRINTS that owed
+    reading instead of turning it into a green (D-3273).'
+  measured: 'Fixtures, 5 clauses green with 4 known-answer controls firing: an unchanged BookA produces 0 new and 0 retirements; a repaired BookA retires both its rows (one superseded because the concept
+    returned with a new body, one stale_source because it did not) and leaves BookB untouched; conservation closes (served_before + new - retired == served_after) and a plan with its retirements stripped
+    is REFUSED by the same comparison; a reworded principle is flagged (containment 0.50) and never merged, an unrelated one is quiet (0.00). Wiring audited from SOURCE, never by importing the pipeline:
+    stage6_commit calls supersede_columns() and uses _supersede_prior/_stamp_supersede, stage1_5 declares books in both entry points, the migration module exists. Live store reading: 5 of 5 columns ABSENT
+    (migrate --check rc 2).'
+  consequences: 'A book-scoped repair can now land without forking a twin (BUG-700) (BUG-700) and without silently overwriting a live row (BUG-195, BUG-700): the old row is CLOSED with a successor named,
+    or declared stale_source so the absence is visible. The store keeps nothing today - the columns arrive with the delta - so the merge layer is PROVEN and not yet POPULATED, which is stated rather than
+    implied. T-392 gate satisfied: its four clauses hold on fixtures and the clustering choice with its cost is recorded.'
+  verification: python3 scripts/check_supersede_merge.py && python3 scripts/check_supersede_merge.py --selftest && python3 pipeline/migrate_supersede_columns.py --check (rc 2 = the declared owed reading,
+    not a fault)

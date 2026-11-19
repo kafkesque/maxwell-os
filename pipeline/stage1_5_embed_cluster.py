@@ -71,7 +71,12 @@ from pipeline.pipeline_paths import (
     STAGE1_CHECKPOINT,
     get_run_id,
 )
-from pipeline.stamp import check_stage_code_fingerprint, get_pipeline_commit, stamp_record, write_stage_code_fingerprint
+from pipeline.stamp import (
+    check_stage_code_fingerprint,
+    get_pipeline_commit,
+    stamp_record,
+    write_stage_code_fingerprint,
+)
 
 # ── Constants ──────────────────────────────────────────────────────────────
 FAISS_SEED: int = 42
@@ -143,8 +148,15 @@ def _write_embed_state(fp: str, total: int, dim: int, done_batches: set[int]) ->
     write_stage_code_fingerprint(state_path, "stage1_5")  # BUG-614: bind embed cache to producing code
 
 
-def load_segments() -> list[dict]:
+def load_segments(books: list[str] | None = None) -> list[dict]:
     """Load segments from Stage 1.3 prefilter or Stage 1 fallback.
+
+    Args:
+        books: when given, keep ONLY segments whose `source_book` is in this list (T-392). A book-scoped run is
+            safe BECAUSE identity no longer depends on the cluster id (D-3473): the cluster is a LOCATOR for one
+            generation, so a subset re-cluster moves locators without moving a single row's identity. A name in
+            this list that matches NOTHING is reported and the run REFUSES, because a filter that silently keeps
+            everything is a filter nobody can audit (C16).
 
     Returns:
         List of segment dicts with at minimum: segment_id, text, source_book.
@@ -181,6 +193,20 @@ def load_segments() -> list[dict]:
             if not text or len(text) < 20:
                 continue
             segments.append(seg)
+
+    if books:
+        wanted = {b.strip() for b in books if str(b).strip()}
+        selected = [seg for seg in segments if str(seg.get("source_book") or "").strip() in wanted]
+        seen = {str(seg.get("source_book") or "").strip() for seg in selected}
+        missing = sorted(wanted - seen)
+        print(f"   📚 Book scope: {len(wanted)} requested | {len(selected)} of {len(segments)} segment(s) kept")
+        if missing:
+            raise SystemExit(
+                f"❌ Stage 1.5: book scope names {len(missing)} book(s) that carry NO segment in this checkpoint "
+                f"({missing[:5]}) — refusing rather than clustering a scope that does not exist (C16)")
+        if not selected:
+            raise SystemExit("❌ Stage 1.5: the book scope selected 0 segments — nothing to cluster (C16)")
+        return selected
 
     return segments
 
@@ -720,16 +746,21 @@ def build_clusters(
 def run_stage1_5(
     threshold: float = S15_FAISS_THRESHOLD,
     min_diversity: int = S15_MIN_SOURCE_DIVERSITY,
+    books: list[str] | None = None,
 ) -> None:
     """Run Stage 1.5: Embed segments + FAISS cosine clustering.
 
     Args:
         threshold: Cosine similarity threshold for cluster membership.
         min_diversity: Minimum distinct books for convergent flag.
+        books: T-392's BOOK-SCOPED entry point. When given, only those books' segments are embedded and clustered,
+            so a repair run never re-cuts the whole corpus's locators. The choice and its cost are declared in
+            config/supersede_merge.yaml#clustering (`scope: book`); an empty/None value is the historical
+            whole-corpus run and is recorded as such in the same place.
     """
     CHECKPOINT_DIR.mkdir(parents=True, exist_ok=True)
 
-    segments: list[dict] = load_segments()
+    segments: list[dict] = load_segments(books)
     if not segments:
         print("❌ No segments loaded.")
         sys.exit(1)
@@ -826,9 +857,15 @@ def main() -> None:
         "--min-diversity", type=int, default=S15_MIN_SOURCE_DIVERSITY,
         help=f"Minimum distinct books for convergent flag (default: {S15_MIN_SOURCE_DIVERSITY})"
     )
+    parser.add_argument(
+        "--books", default="",
+        help="T-392: comma-separated source books to embed+cluster (book-scoped repair run). "
+             "Empty = the whole corpus, as before."
+    )
     args: argparse.Namespace = parser.parse_args()
 
-    run_stage1_5(threshold=args.threshold, min_diversity=args.min_diversity)
+    scoped: list[str] = [b.strip() for b in str(args.books).split(",") if b.strip()]
+    run_stage1_5(threshold=args.threshold, min_diversity=args.min_diversity, books=scoped or None)
 
 
 if __name__ == "__main__":

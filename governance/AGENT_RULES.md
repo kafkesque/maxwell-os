@@ -931,3 +931,22 @@ their receipts, and does a declaration agree with its code. None of them asked w
 read green while the act that broke two declared receipts proceeded. A guardrail set is only as strong as its axes, and
 a new axis is discovered by a failure, never by adding a second check to an axis already covered. The response to a
 failure of this kind is therefore a NEW QUESTION AT THE CHOKEPOINT, not a new guard beside the old ones.
+
+<!-- ════════════════════════════════════════════════════════════════════════════════════════════
+     WORKING RULE ADDED 2026-11-19 (D-3577, owner word): AN APPLY-WITH-FIXES PRECEDENT IS PRECEDENCE.
+     Appended (AGENTS.md / AGENT_RULES.md are append_only per D824) - same mechanism as the blocks above.
+     ════════════════════════════════════════════════════════════════════════════════════════════ -->
+
+- **BEFORE BUILDING ANY INSTRUMENT FROM SCRATCH, GREP `governance/evidence/` FOR AN R5 PACKET NAMING IT** (D-3577,
+  owner-authorised 2026-11-19). An **apply-with-fixes precedent beats design-from-zero**. The trigger is the moment a
+  design is about to be AUTHORED, because that is the only moment the grep is cheap:
+  `grep -ril '<instrument subject>' governance/evidence/*.md`. **A HIT** means the packet is the input: take its
+  source, take its acceptance tests, repair what measurement shows to be wrong, and refuse design-from-zero as the
+  more expensive route. **A MISS** is a RECORDED negative — write the grep and its result down, so the next reader
+  inherits the search instead of repeating it (the D-3274 clause 4 shape). WHY IT IS A RULE AND NOT ADVICE,
+  MEASURED: the T-396 provenance stamp had a complete R5 packet on disk —
+  `governance/evidence/BUG1476_PROVENANCE_STAMP_20261115.md`, holding the module source, the exact `stage0_convert.py`
+  hunk, the three readers that had to consume it in the same commit, and six acceptance tests with known-OCR and
+  known-native controls — and the session that built the writer half did not read it first (BUG-1476). One
+  30-second grep would have replaced the design phase. This rule buys the cheapest possible thing: it adds no rail,
+  no config key and no dependency, and its only failure mode is a grep whose result was not written down.

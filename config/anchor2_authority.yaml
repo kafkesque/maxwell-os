@@ -1,0 +1,75 @@
+# anchor2_authority.yaml — BUG-677 / D-3578: the AUTHORITY-ALIGNED ANCHOR-2 referee.
+#
+# WHY THIS FILE EXISTS (C12: every path, pin and disposition that the alignment rests on lives HERE, never in
+# the script). ANCHOR-2 is the 60-row human referee the discipline and domains kappa are measured against. Two
+# owner-facing authorities describe the SAME 60 items and were never reconciled: the blind sheet carries the
+# 2026-10-07 verdicts, and the owner's later adjudication (D-2874/D-2875/D-2876 + the 2026-10-08 review sheet)
+# lives in the FROZEN RULER. BUG-677 measured the consequence — 45/60 rows disagree on domains and 31/60 on
+# discipline — so a kappa measured against the sheet measures the pipeline against labels the owner has since
+# corrected.
+#
+# THE FIX IS NON-MUTATING BY CONSTRUCTION. The original sheet is IMMUTABLE PROVENANCE: it is the independent-pass
+# signal and rewriting it would destroy the only record that two truths ever existed. The aligned referee is
+# DERIVED beside it, the divergence between the two is MEASURED and published as the annotation-reliability
+# ceiling, and the key is re-minted against the derived sheet so no reader can pair an aligned sheet with a
+# stale key.
+schema_version: '1.0'
+decision: D-3578
+bug: BUG-677
+writer: scripts/derive_anchor2_authority_sheet.py
+authority: >-
+  The owner's word, 2026-11-19: "I confirm D-2874/75/76 + the 2026-10-08 sheet is the authority to align to."
+  That answers the one question BUG-677 was waiting on (its fix was a follow-through decision, not a defect
+  repair) and it makes the frozen ruler the human side wherever the ruler carries a row.
+
+inputs:
+  # The owner's LATEST blind sheet (2026-10-08 content-type fix), the human side as it stands today.
+  sheet_source: governance/ANCHOR2_BLIND_SHEET_V8_CTFIX_20261008.csv
+  # The pipeline side. Read by fb_id, so an aligned sheet can never be paired with a stale key by row order.
+  key_source: governance/ANCHOR2_KEY_V8_20261007.json
+  # THE AUTHORITY: the frozen domain ruler, re-derivable from the owner's own .numbers export.
+  ruler: governance/DOMAIN_RULER_FROZEN_20261008.json
+  # The declared dispositions: why an item has no axis-bearing ruler row (noise_drop, abstention, cap-drop).
+  dispositions: config/owner_domain_rulings_20261008.yaml
+  # IMMUTABLE — the original blind sheet this workspace measured. `--check` refuses if its bytes moved, because
+  # a mutated "immutable provenance" is the one failure this whole design exists to make impossible.
+  immutable_sheet: governance/ANCHOR2_BLIND_SHEET_V8_20261007.csv
+
+outputs:
+  sheet: governance/ANCHOR2_BLIND_SHEET_V8_AUTHORITY_20261119.csv
+  key: governance/ANCHOR2_KEY_V8_AUTHORITY_20261119.json
+  report: governance/ANCHOR2_AUTHORITY_ALIGNMENT_20261119.json
+
+# THE JOIN IS POSITIONAL, NOT BY NAME. ANCHOR-2 row N is anchor item R(150+N) — verified 2026-11-19: all 60
+# sheet names agree with their positional item id, while a name join fails on 4 rows because the ruler's names
+# are truncated at 40 characters. One declared exception (row 17 is R080, a bug-676 row that sits in the sheet
+# for content-type reasons and carries no domain cell).
+join:
+  item_prefix: R
+  item_width: 3
+  row_to_item_offset: 150
+  exceptions:
+    17: R080
+  # ITEMS THAT NO LONGER EXIST AS THEMSELVES. D-2701 consolidated the 210-row workbook to 208 by stripping two
+  # duplicate rows (R161=R055, R194=R041). A sheet row carrying a folded id therefore has an authority row - under
+  # the SURVIVING id - and reading it as "absent" would report a declared fold as a hole. The fold is verified by
+  # NAME at derive time (a fold that lands on a row describing something else RAISES rather than aligning).
+  folded_items:
+    R161: R055
+    R194: R041
+  folded_decision: D-2701
+  # The axes this alignment REPLACES. content_type_verdict and disposition_verdict are NOT touched: the
+  # authority rules on discipline and domains only, and an alignment that silently rewrote a third axis would be
+  # a label minted by script (D-2898).
+  axes_aligned: [discipline, domains]
+
+# A ruler row absent from the frozen ruler with NO declared disposition is an UNDECLARED ABSENCE, and the
+# instrument refuses to hide it behind a default. The ceiling is SHRINK-ONLY (D-3551 zero-slack): it equals the
+# last measurement, so paying the debt is the only way the number falls and a new hole cannot be absorbed.
+undeclared_absence:
+  ceiling: 0
+  measured: '2026-11-19: ZERO, after the D-2701 fold was applied. The first reading of this instrument reported 2
+    (R161, R194) because it looked only at `config/owner_domain_rulings_20261008.yaml`; both are duplicate rows
+    STRIPPED by D-2701 (R161=R055, R194=R041), so the authority for those items exists under the surviving id and
+    the "hole" was a register this instrument had not read. Recorded rather than tidied away: the ceiling is now
+    0, which zero-slack (D-3551) makes permanent for the same reason it was 2 for an hour.'

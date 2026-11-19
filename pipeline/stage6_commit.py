@@ -98,6 +98,11 @@ from pipeline.dedup_gate import (  # D-2951: commit-time dedup gate (D-2949 prev
 from pipeline.dedup_identity import concept_key  # D-3118 Phase A: generation-invariant match key
 from pipeline.discipline_macro import macro_for  # D-2884(a): C21 single home for fine->macro collapse
 from pipeline.stamp import get_pipeline_commit, stamp_record, write_stage_code_fingerprint
+# T-392/D-3473: the supersede layer — columns from config, the stamp from its own module (BUG-1492 method: this
+# file's 100 KB cap is why the pair lives outside it; the rationale is stated there, not repeated here).
+from pipeline.supersede_merge import declared_columns as supersede_columns
+from pipeline.stage6_supersede import prior_stamp as _supersede_prior
+from pipeline.stage6_supersede import stamp as _stamp_supersede
 from pipeline.sqlite_vec_loader import load_sqlite_vec  # D-2915: shared sqlite-vec loader (ctypes fallback)
 from pipeline.schemas import (  # D2616 Phase 0: runtime ontology boundary
     validate_fb_content_type,
@@ -297,6 +302,11 @@ def init_db(db_path: Path) -> sqlite3.Connection:
     _migrate_add_column(conn, "fbs", "discipline_raw", "TEXT")  # D316: singular
     _migrate_add_column(conn, "fbs", "discipline_macro", "TEXT")  # D-2884(a): operative 3-way macro routing facet
     _migrate_add_column(conn, "fbs", "pipeline_run_id", "TEXT")
+    # T-392/D-3473 layer 2: SUPERSEDE, NEVER OVERWRITE. The columns are declared ONCE in
+    # config/supersede_merge.yaml and added through the same idempotent helper every other column
+    # uses, so a fresh store and an existing store converge on one schema (C12 — no second DDL home).
+    for _col, _sql_type in supersede_columns().items():
+        _migrate_add_column(conn, "fbs", _col, _sql_type)
     # v1 parity columns
     _migrate_add_column(conn, "fbs", "context", "TEXT")
     _migrate_add_column(conn, "fbs", "accessibility", "TEXT")
@@ -769,6 +779,15 @@ def insert_fb(conn: sqlite3.Connection, fb: dict) -> bool:
     if not storable:
         print(f"   ❌ insert_fb: {complaint} on {fb.get('name', fb.get('fb_id', '?'))!r} — REJECTED (fail-closed, D274a)")
         return False
+    # T-392/D-3473 layer 2: THE WRITER REFUSES TO RE-WRITE A RETIRED ROW. A superseded or stale_source row is
+    # retired by ANCHOR and its successor is a DIFFERENT identity, so nothing legitimate re-inserts over it. The
+    # merge layer decides retirement; the writer must not be able to undo it by re-committing the old bytes.
+    _prior = _supersede_prior(conn, _safe_str(fb_id(fb)))
+    if _prior and str(_prior.get("supersede_state") or "served") != "served":
+        print(f"   ❌ insert_fb: {fb.get('name', fb_id(fb))!r} is {_prior.get('supersede_state')!r} (superseded_by="
+              f"{_prior.get('superseded_by')!r}) - REFUSED: re-writing a retired row would launder it back into the "
+              f"served population (T-392/D-3473; the successor is a different identity, not a re-insert)")
+        return False
     try:
         conn.execute("""
             INSERT OR REPLACE INTO fbs (
@@ -955,8 +974,18 @@ def insert_fb(conn: sqlite3.Connection, fb: dict) -> bool:
             # '' on EVERY row, so the D-271d predicate `duplicate_of IS NULL` matched zero rows.
             duplicate_marker(fb.get("duplicate_of")),  # D2627: canonical fb_id for a dedup row
         ))
+        _stamp_supersede(conn, _safe_str(fb_id(fb)), fb, _prior)
         return True
     except Exception as e:
+        # T-392: an unwritten stamp would leave this INSERT pending for the batch commit to persist as an UNSTAMPED
+        # served row. Undo what we wrote, then report the failure.
+        try:
+            conn.execute("DELETE FROM fbs WHERE fb_id = ? AND supersede_state IS NULL",
+                         (_safe_str(fb_id(fb)),))
+        except sqlite3.Error as undo_exc:
+            print(f"  ❌ insert_fb: could not undo an unstamped row for {fb_id(fb)!r}: {undo_exc} "
+                  f"(the commit must not proceed — C16)")
+            raise
         print(f"  ❌ Insert failed: {e}")
         return False
 

@@ -1,0 +1,99 @@
+# supersede_merge.yaml — T-392 / D-3473 / D-3476: identity is CONTENT, a new generation SUPERSEDES and never
+# overwrites, and similarity may FLAG but may never MERGE.
+#
+# WHY THIS FILE EXISTS (C12: every threshold, token and recipe version that the merge layer rests on lives HERE).
+# A repair extraction cannot start from the extraction pass: `pipeline/stage1_5_embed_cluster.py` clusters the WHOLE
+# corpus with no subset mode and cluster ids re-cut ~99% on a tiny insertion (BUG-1432/1433), while `fb_id` is
+# sha256(name + definition) so it moves whenever a principle is reworded. Without a supersede layer every repaired
+# book either silently overwrites a live row (INSERT OR REPLACE, the BUG-195 class) or forks a twin and leaves the
+# old corrupted row served for ever (BUG-700).
+#
+# WHAT THE THREE LAYERS ARE (D-3476, and this file names the literature rather than inventing a vocabulary):
+#   1. CONTENT-ADDRESSED IDENTITY  — a content hash gives IDEMPOTENCE on identical input (git objects, IPFS CIDs,
+#      Nix store paths all do this). It does NOT give semantic identity, and D-3476 withdrew the claim that it did.
+#   2. SUPERSEDE, NEVER OVERWRITE  — SCD Type 2 (Kimball): a change appends a row and CLOSES the old one.
+#   3. RETIRE BY ANCHOR            — a re-converted book changes (source_book, excerpt_sha16), so the new row is
+#      legitimately new and the old row is retired by ANCHOR, with nothing matched on wording.
+schema_version: '1.0'
+decision: D-3473
+amended_by: D-3476
+bug: [BUG-700, BUG-1468, BUG-1432]
+task: T-392
+module: pipeline/supersede_merge.py
+rail: scripts/check_supersede_merge.py
+
+identity:
+  #: The recipe version is part of every stored key, so a changed recipe cannot silently re-key old rows.
+  recipe_version: 1
+  #: What the key is made of, in this ORDER (D-3473 layer 1). The normalisation itself is NOT restated here: it is
+  #: `pipeline.dedup_identity.normalize_name`, the ONE spelling of "a normalised concept name" this repo has (C21).
+  components: [name, source_ids]
+  separator: '|'
+  hash: sha256
+  hex_chars: 32
+  #: IDENTITY IS NOT THE WHOLE STORY. The key answers "same concept from the same sources" and does NOT move when
+  #: the concept's WORDING changes inside one book, because a repair keeps the name and the source ids. So a
+  #: re-commit is IDEMPOTENT only when its BODY is unchanged too; a changed body under an unchanged key is the
+  #: SCD-2 case (close the old row, write the new generation). Without this list a repaired book would be declared
+  #: "identical" and its corrected text would never land.
+  body_fields: [definition, application, failure_mode, elaboration, mechanism, boundary, consequence]
+
+provenance:
+  #: The anchor is (book, excerpt digest) — D-3476 tier 3. `book` resolves through these fields IN ORDER; the first
+  #: that yields exactly ONE value wins, because an anchor over several books is not an anchor.
+  book_fields: [primary_source, source_books]
+  #: The excerpt is the row's own evidence, in this order of preference (longest verbatim passage wins).
+  excerpt_fields: [evidence_passages, source_text]
+  excerpt_normalisation: collapse_whitespace
+  excerpt_hex_chars: 16
+
+supersede:
+  #: The CLOSED vocabulary of a row's state. Nothing else may be written to the column.
+  states:
+    served: 'in the served population; no later generation has retired it'
+    superseded: 'a later generation of the SAME book carries this concept'
+    stale_source: 'this row cited a re-extracted book and the concept was not reproduced; nothing replaced it'
+  #: The state a freshly committed row carries.
+  initial_state: served
+  #: The column names this layer writes. Declared once here, read by the migration and the rail (C12).
+  columns:
+    generation: INTEGER
+    supersede_state: TEXT
+    superseded_by: TEXT
+    superseded_at: TEXT
+    provenance_anchor: TEXT
+
+near_duplicate:
+  #: WHY THIS IS A FLAG AND NOT A MERGE. D-3476 withdrew "a reworded principle resolves to the same identity": a
+  #: content hash is idempotent on identical input and blind to a paraphrase. So a reworded principle must be
+  #: SURFACED, never merged by a similarity score and never served twice in silence.
+  #:
+  #: METHOD: TOKEN-SET CONTAINMENT, |A and B| / min(|A|, |B|) over the definition's content tokens. Measured
+  #: 2026-11-19, and the measurement REFUSED the obvious alternative: 64-bit SimHash over 3-token shingles put a
+  #: REWORDED pair ("Choices shift with presentation." vs "Choices shift when the same option is presented as a
+  #: gain or as a loss.") at Hamming 41, and an UNRELATED pair ("…" vs "Work expands to fill the time available
+  #: for its completion.") at 29 — the metric ranks the pair it must catch as LESS similar than the pair it must
+  #: ignore, because a short definition shares almost no contiguous shingle after a paraphrase. Containment puts
+  #: the same pair at 0.50 and the unrelated pair at 0.00. A near-duplicate detector that cannot separate its own
+  #: two cases is not a weak detector, it is the wrong instrument (D-3273), so SimHash is not used here.
+  method: token_containment
+  #: The single bar. Containment rather than Jaccard because a repair usually ADDS words to one side: Jaccard punishes
+  #: the length difference that is the normal shape of a reword.
+  min_containment: 0.5
+  #: The decision is the VERIFIER's (never the score's). A flagged pair is written with this state and is excluded
+  #: from the default served answer path until a verifier or a human rules on it.
+  flag_state: near_duplicate_pending
+
+clustering:
+  #: THE RECORDED CHOICE T-392's gate asks for: which route a repaired book takes through S1.5, and what it costs.
+  scope: book
+  why: >-
+    A book-scoped run is SAFE here only because identity no longer depends on the cluster id (D-3473): the cluster is
+    a locator for one generation, and a subset re-cluster changes every locator without moving a single row's
+    identity. Cost MEASURED 2026-11-19 from the S1.5 constants and the Lane-1 throughput: embedding is ~22.5 h for
+    the full corpus and is content-addressed (segment_id = sha256(text)), so a re-run pays only for NEW segments; a
+    book-scoped run pays the same per-segment cost for that book's segments alone and re-cuts only that book's
+    cluster ids. A full re-cluster of the corpus remains the fallback when the book list is empty.
+  #: Where the book list comes from when a caller does not pass one (the S0 census is the declared source of "which
+  #: books changed"). Empty means: cluster everything, as today.
+  default_scope_source: ''

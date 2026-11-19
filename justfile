@@ -1200,6 +1200,16 @@ s0-provenance:
 s0-provenance-selftest:
     @python3 scripts/check_s0_provenance_stamp.py --selftest
 
+# T-392: the supersede / content-identity merge layer, proved on FIXTURES before any real book is touched
+# (D-3473/D-3476/D-3580). Read-only and model-free: it plans merges over in-memory rows and audits that the
+# declared columns and the book-scope entry point actually exist. Prints the live store's column state as an OWED
+# reading (the migration is deliberately deferred to the delta's S6, D-3576's reasoning one column set over).
+supersede-merge:
+    @python3 scripts/check_supersede_merge.py
+
+supersede-merge-selftest:
+    @python3 scripts/check_supersede_merge.py --selftest
+
 # ── Progress (owner question, 2026-11-18): "how do I know we actually progress?"
 # A DASHBOARD, not a gate — so it needs no controls, but it must never print a plausible number it
 # could not read. Every figure below comes from an EXISTING reader; nothing here re-derives a metric

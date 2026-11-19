@@ -19,6 +19,7 @@ import json
 import sqlite3
 import sys
 import tempfile
+from datetime import datetime, timedelta
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
@@ -73,7 +74,8 @@ def count_parquet_snapshots() -> int:
 
 def get_db_stats(db_path: Path) -> dict:
     """Get summary statistics from the SQLite database."""
-    stats = {"total_fbs": 0, "pass": 0, "flag": 0, "quarantine": 0}
+    stats = {"total_fbs": 0, "pass": 0, "flag": 0, "quarantine": 0,
+             "runs": 0, "last_commit": None}
     if not db_path.exists():
         return stats
 
@@ -83,6 +85,21 @@ def get_db_stats(db_path: Path) -> dict:
 
         # D-2881: pin stats to the canonical run (column-aware for test DBs).
         cols: set[str] = {r[1] for r in conn.execute("PRAGMA table_info(fbs)")}
+
+        # THE INFLOW GAUGE (2026-11-19). Every other number in this file measures what is INSIDE the store and none
+        # measures what is GETTING IN, which is why a corpus that had not grown since 2026-09-29 read as entirely
+        # healthy: there was no gauge on the door. Deliberately read over the WHOLE table, never through the
+        # canonical-run pin below - a reading that can only see the pinned run could never report a second one
+        # arriving, which is the one thing it exists to report. No threshold here on purpose: a threshold is a
+        # declaration and would need a config home (C12); this is a READING, and a reading with no verdict cannot
+        # be wrong.
+        if {"pipeline_run_id", "committed_at"} <= cols:
+            row = conn.execute(
+                "SELECT COUNT(DISTINCT pipeline_run_id) AS runs, MAX(committed_at) AS last FROM fbs"
+            ).fetchone()
+            if row:
+                stats["runs"] = int(row["runs"] or 0)
+                stats["last_commit"] = row["last"]
         run_where: str = "WHERE pipeline_run_id = ?" if "pipeline_run_id" in cols else ""
         run_param: tuple = (CANONICAL_RUN,) if run_where else ()
 
@@ -580,9 +597,31 @@ def get_status(json_output: bool = False) -> dict:
     print(f"    FLAG:         {db_stats['flag']}")
     print(f"    QUARANTINE:   {db_stats['quarantine']}")
     print(f"    Snapshots:    {parquet_count} Parquet files")
+    #: The one line about the INFLOW. A frozen corpus with perfect bookkeeping reads as healthy on every other
+    #: line of this screen, so the age of the newest row is printed rather than left to be remembered.
+    print(f"    Inflow:       {db_stats['runs']} distinct run(s); newest row "
+          f"{db_stats['last_commit'] or 'n/a'}{_age_suffix(db_stats['last_commit'])}")
     print()
 
     return status
+
+
+def _age_suffix(stamp: object) -> str:
+    """How long ago the newest row entered the store, as a parenthetical - or "" when it cannot be read.
+
+    WHY A READING AND NOT A VERDICT. This says how old the newest knowledge is; it does not say whether that is
+    too old, because "too old" is a policy a config file should declare and this module may not invent (C12).
+    An unparsable stamp returns "" rather than 0 days: absent is not zero (D-2957), and a stamp nobody can read
+    must not render as freshness.
+    """
+    #: The comparison is aware on both sides: a stamp WITHOUT a zone cannot be subtracted from an aware "now", and
+    #: that TypeError is caught below so an unreadable stamp reports NOTHING rather than a made-up age (D-2957).
+    try:
+        when = datetime.fromisoformat(str(stamp))
+        days = (datetime.now().astimezone() - when).days
+    except (TypeError, ValueError):
+        return ""
+    return f" ({days} day(s) ago)"
 
 
 def _bar(value: int, max_value: int, width: int = 20) -> str:
@@ -640,6 +679,16 @@ def selftest() -> int:
     check("a continuation line is indented past the label, never truncated to it",
           all(("│" + " " * BOX_LABEL_WIDTH) in line for line in box[2:-1]),
           str([line for line in box[2:-1]]))
+
+    # (3b) THE INFLOW GAUGE: a reading that can be compared with a known answer, and two ways it must NOT read.
+    #      The gauge exists because every other line on this screen measures what is INSIDE the store, so a frozen
+    #      corpus with perfect bookkeeping was indistinguishable from a growing one. A control that only tested the
+    #      happy path would let "0 day(s) ago" stand in for "unreadable", which is the whole defect class (D-2957).
+    _t3 = (datetime.now().astimezone() - timedelta(days=3)).isoformat()
+    check("_age_suffix reads a 3-day-old stamp as 3 days", _age_suffix(_t3) == " (3 day(s) ago)", repr(_age_suffix(_t3)))
+    check("_age_suffix reads an UNPARSABLE stamp as NOTHING, never as fresh",
+          _age_suffix("not a date") == "", repr(_age_suffix("not a date")))
+    check("_age_suffix reads NO stamp as NOTHING", _age_suffix(None) == "", repr(_age_suffix(None)))
 
     # (4) THE FUNNEL on a tree whose answers are known BY CONSTRUCTION.
     with tempfile.TemporaryDirectory() as tmp:

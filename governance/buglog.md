@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1701 decisions (census stamp 103042d1f44e41f4, 2026-11-19) · 1466 bugs (369 open / 1095 closed / 2 held; highest OPEN = BUG-1624) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1701 decisions (census stamp 103042d1f44e41f4, 2026-11-19) · 1467 bugs (370 open / 1095 closed / 2 held; highest OPEN = BUG-1625) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1701 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 962 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1701, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 369 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 13 · 🟧 HIGH 108 · 🟨 MED 196 · 🟩 LOW 52 · UNLABELLED 0 (BUG-757) of 369 open.
+> Open BUGS by severity (population = the census's 370 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 13 · 🟧 HIGH 108 · 🟨 MED 197 · 🟩 LOW 52 · UNLABELLED 0 (BUG-757) of 370 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -65,7 +65,7 @@
 >
 > **Open bugs, most severe first:** 🟥 BUG-264 · 🟥 BUG-464 · 🟥 BUG-465 · 🟥 BUG-468 · 🟥 BUG-475 · 🟥 BUG-484 · 🟥 BUG-524 · 🟥 BUG-559 · 🟥 BUG-638 · 🟥 BUG-642 · 🟥 BUG-650 · 🟥 BUG-651.
 >
-> _the face is a VIEW: 12 of 369 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 370 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 <!-- GOV-INDEX:END -->
 
 <!-- GOV-HISTORY:START (D-2981/D-2986) - below this line a face makes NO LIVE CLAIM: the INDEX sections are declared HAND INDEXES (row-joined on every run of the rail, never the authority) and the rest is DATED HISTORY (append-only). The DERIVED block above is the ONE authority for the current state. -->
@@ -53864,3 +53864,50 @@ RE-TAKE (read-only, names both sides):
     grep -n "search_fts\|search_keyword" pipeline/retrieve.py scripts/check_serving_gate.py
 FIX DIRECTION: declare the two callers where the inventory lives (with the reason each may bypass the dispatcher), or
 route them through it — the instrument chooses, not convenience.
+
+## BUG-1625 (MED, OPEN 2026-11-19 — INSTRUMENT REPAIRED AND VERIFIED; THE STAMP IT UNBLOCKS IS STILL OWED) — THE CALIBRATION INSTRUMENT ASSUMED THE PROCESS'S OWN RUN HAS AN S4 ARTIFACT; ON THE LIVE TREE IT DOES NOT, SO THE GATE ON THE AGGREGATION FLIP WAS UN-RUNNABLE
+
+Found while starting the ONE $0 calibration run that BUG-651's repair unblocks. `nli_calibrate.py --auto` (its own
+documented invocation) calls `load_fbs_from_stage4()`, which read `STAGE4_CHECKPOINT` — the checkpoint of
+`run.default_id`, i.e. THIS PROCESS'S run. Measured 2026-11-19:
+
+    run.default_id (config/pipeline_config.yaml)   = corpus-pass-20261112   S4 checkpoint ABSENT
+    store_bridge.canonical_run (anchor_family)     = rechunk-v4-20260929    S4 checkpoint 74 MB, 6,581 rows
+
+So the instrument died on a missing file and, before it died, could not have said WHICH run a stamp measured. This is
+not a broken pointer: the split is DELIBERATE and enforced (D-3464 pointer flip #2; `scripts/check_run_pointer.py`
+prints `(S) run.default_id = corpus-pass-20261112` / `(V) store_bridge.canonical_run = rechunk-v4-20260929` and
+refuses an S6 commit that moves only half). The defect is the instrument's assumption, not the declaration.
+
+WHY IT BOUNDS EVERYTHING ELSE. The 32k-inference calibration is the gate on the D-2858 aggregation flip, and the flip
+is the gate on re-serving the 506 ENTAIL-majority quarantined rows. An instrument that cannot name its population
+cannot mint the stamp the flip requires (D-3273) — so this blocked the highest-leverage act in the queue.
+
+FIX (landed, R5 APPROVE gpt-oss-20b-MXFP4-Q8 @sha256_16=4a17b96aa2c45d78 / 58f6a934564a1258):
+  * `pipeline/pipeline_paths.py`: `_ckpt(stage_dir, n=0, run_id=None)` + public `checkpoint_for(stage_dir, run_id)` —
+    ONE home for `{stage}/{run_id}/{checkpoint}` (C12/C21), so a caller that must read ANOTHER run's artifact does not
+    re-derive the layout. Default behaviour unchanged: `checkpoint_for(S4_DIR) == STAGE4_CHECKPOINT` is a control.
+  * `pipeline/nli_calibrate.py`: `--run-id`; the failure message NAMES the run and the flag; and the population
+    (`run_id`, `claims`, `positives`, `negatives`, `same_claim_draws_refused`, `claims_with_no_foreign_passage`) is
+    written INTO the calibration JSON, so the stamp says what it measured.
+  * Verified both branches: `--run-id rechunk-v4-20260929 --dry-run` → 6,581 claims, 31,978 pairs (0.96 s);
+    no flag → fails closed, names the run and the fix. Selftest 18 controls, ruff clean.
+
+SUB-FINDING (recorded, not fixed — it is a property of the path helper, not a defect of its own): `_ckpt`/`_sp`
+`mkdir(parents=True, exist_ok=True)` AT IMPORT, so `stageN/{run_id}/` exists for runs that never produced an
+artifact. The S4/S5/S6 directories for the new generation are import-minted EMPTIES (0 files). "The directory exists"
+is therefore not evidence a run happened; a census must test the FILE.
+
+ANTI-FUTURE-TAX NOTE — DO NOT "REPAIR" THE POINTER. `default_id` names the NEW corpus (the stage user) and
+`canonical_run` names the newest POPULATED run (the serving user); they move together at S6. Anyone who "fixes" the
+mismatch by pointing `default_id` at the served run re-opens D-3464 and makes the next generation's S2 write into the
+old run id.
+
+STATE OF THE NEW GENERATION (measured here, it is what "S1–S6 on the new corpus" means):
+    S0  3 files, 1.5 MB          S1  1.0 GB, 2 files          S1.5 956 MB, 4 files (17,905 clusters)
+    S2  2,064 claims written / 2,435 segments of 17,905 targets ≈ 13.6% — interrupted 2026-11-14 21:56
+    S4/S5/S6  ABSENT (import-minted empty directories only)
+
+RE-TAKE (read-only):
+    python3 pipeline/nli_calibrate.py --auto --run-id rechunk-v4-20260929 --dry-run
+    python3 pipeline/nli_calibrate.py --selftest ; echo rc=$?

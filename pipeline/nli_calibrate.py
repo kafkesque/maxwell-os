@@ -30,6 +30,7 @@ import hashlib
 import json
 import random
 import sys
+import tempfile
 import time
 from pathlib import Path
 from typing import NamedTuple
@@ -40,10 +41,13 @@ import numpy as np
 from pipeline.io_guard import safe_write  # D2496: C6 crash-safe writes
 from pipeline.pipeline_paths import (
     DATA_DIR,
+    S4_DIR,
     S5_NLI_ENTAILMENT_THRESHOLD,
     S5_NLI_MARGINAL_THRESHOLD,
     S5_NLI_MODEL,
     S5_NLI_PASS_THRESHOLD,
+    STAGE4_CHECKPOINT,
+    checkpoint_for,
 )
 from pipeline.stage5_verify import _load_dual_encoders, _nli_pair_scores
 
@@ -104,19 +108,29 @@ def digest(text: str) -> str:
     return hashlib.sha256(str(text).encode("utf-8")).hexdigest()[:DIGEST_HEX_CHARS]
 
 
-def load_fbs_from_stage4() -> list[dict]:
-    """Load FBs from Stage 4 checkpoint."""
-    from pipeline.pipeline_paths import STAGE4_CHECKPOINT
-    if not STAGE4_CHECKPOINT.exists():
-        print(f"❌ Stage 4 checkpoint not found at {STAGE4_CHECKPOINT}")
+def load_fbs_from_stage4(run_id: str | None = None) -> list[dict]:
+    """Load FBs from a Stage 4 checkpoint.
+
+    MEASURED 2026-11-19, before the $0 calibration run: this function read `STAGE4_CHECKPOINT`, which derives from
+    `run.default_id` (corpus-pass-20261112) — a run whose S4 checkpoint DOES NOT EXIST, while the run that produced the
+    live store (rechunk-v4-20260929) has one with 6,581 rows. The documented invocation therefore died on a missing
+    file, and the population a stamp measured was never named. `run_id` makes the population explicit and is written
+    into the calibration JSON; the default stays this process's run so no caller changes behaviour silently.
+    """
+    from pipeline.pipeline_paths import S4_DIR, checkpoint_for, get_run_id
+    ckpt = checkpoint_for(S4_DIR, run_id) if run_id else STAGE4_CHECKPOINT
+    if not ckpt.exists():
+        print(f"❌ Stage 4 checkpoint not found: {ckpt}")
+        print(f"   run_id = {run_id or get_run_id()} — pass --run-id <run> to calibrate against another run's S4 "
+              f"artifact (the DEFAULT run id is not necessarily the run that produced the store; D-2881).")
         sys.exit(1)
     fbs = []
-    with open(STAGE4_CHECKPOINT, encoding='utf-8') as f:
+    with open(ckpt, encoding='utf-8') as f:
         for line in f:
             line = line.strip()
             if line:
                 fbs.append(json.loads(line))
-    print(f"📂 Loaded {len(fbs)} FBs from Stage 4 checkpoint")
+    print(f"📂 Loaded {len(fbs)} FBs from Stage 4 checkpoint (run_id={run_id or get_run_id()})")
     return fbs
 
 
@@ -479,6 +493,16 @@ def selftest() -> int:
     normalised = [_Pair(*p) if not isinstance(p, _Pair) else p for p in [("d" * 60, "e" * 60, "POSITIVE")]]
     check("(6) a bare triple normalises with empty identity", normalised[0].fb_id, "")
 
+    # (7) THE POPULATION HELPER IS THE DERIVATION THE CONSTANTS USE. A --run-id that re-derived the path itself would
+    #     be a second home for the layout (C12) and could name a run it did not read; this control proves one derivation.
+    #     (7b) runs against a THROWAWAY root, because `_ckpt` mints its parent directory - a control must not leave an
+    #     empty run directory inside the pipeline tree that a later census would read as "this run happened".
+    check("(7) checkpoint_for(S4_DIR) IS STAGE4_CHECKPOINT", checkpoint_for(S4_DIR), STAGE4_CHECKPOINT)
+    with tempfile.TemporaryDirectory() as _tmp:
+        named = checkpoint_for(Path(_tmp), "some-other-run")
+        check("(7b) a named run resolves to that run's own directory", (named.parent.name, named.name),
+              ("some-other-run", STAGE4_CHECKPOINT.name))
+
     print(f"nli_calibrate (BUG-651) selftest: {checks} control(s)")
     if failures:
         for f in failures:
@@ -503,18 +527,26 @@ def main():
                         help="Output path for calibration results")
     parser.add_argument("--selftest", action="store_true",
                         help="Run the BUG-651 known-answer controls (no model, no corpus, no files written)")
+    parser.add_argument("--run-id", type=str, default=None,
+                        help="Stage 4 run to calibrate against (default: this process's run). Recorded in the output "
+                             "so the stamp names the population it measured (D-3273).")
 
     args = parser.parse_args()
 
     if args.selftest:
         sys.exit(selftest())
 
+    population: dict[str, object] = {}
     if args.auto:
-        fbs = load_fbs_from_stage4()
+        fbs = load_fbs_from_stage4(args.run_id)
         if len(fbs) < 3:
             print("❌ Need ≥3 FBs for auto-calibration. Run S2+S4 first.")
             sys.exit(1)
-        pairs, _, _ = build_auto_pairs(fbs)
+        pairs, _, draw = build_auto_pairs(fbs)
+        from pipeline.pipeline_paths import get_run_id
+        population = {"source": "stage4_checkpoint", "run_id": args.run_id or get_run_id(),
+                      "claims": len(fbs), "positives": draw.positives, "negatives": draw.negatives,
+                      "same_claim_draws_refused": draw.rejected, "claims_with_no_foreign_passage": draw.unlabelable}
     elif args.labeled:
         pairs = load_labeled_pairs(args.labeled)
     else:
@@ -526,6 +558,7 @@ def main():
         sys.exit(1)
 
     calibration = calibrate(pairs, dry_run=args.dry_run)
+    calibration["population"] = population
     print_report(calibration)
 
 

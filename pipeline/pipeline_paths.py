@@ -183,9 +183,21 @@ STAGE6_DB           = _sp(S6_DIR, "stage6_db")
 STAGE6_PARQUET      = _sp(S6_DIR, "stage6_parquet")
 
 # ── Checkpoints/logs/meta — nested inside each stage/{run_id}/ ───────────
-def _ckpt(stage_dir, n):
-    p = stage_dir / _rid() / _CFG["stage_files"]["checkpoint"]
-    p.parent.mkdir(parents=True, exist_ok=True); return p
+def _ckpt(stage_dir, n=0, run_id=None):
+    """{stage}/{run_id}/{checkpoint} — ONE home for the layout (C12/C21).
+
+    `n` is the stage number, kept for the call sites that name it. `run_id` exists because an instrument may have to
+    read ANOTHER run's artifact and must then SAY which run it measured (D-3273): without it, a caller re-derives the
+    path itself and the layout acquires a second home.
+    """
+    p = stage_dir / (run_id or _rid()) / _CFG["stage_files"]["checkpoint"]
+    p.parent.mkdir(parents=True, exist_ok=True)
+    return p
+
+
+def checkpoint_for(stage_dir, run_id=None):
+    """The checkpoint path for `run_id` (default: this process's run) — the SAME derivation as every STAGE*_CHECKPOINT."""
+    return _ckpt(stage_dir, 0, run_id)
 
 STAGE0_CHECKPOINT=_ckpt(S0_DIR,0); STAGE1_CHECKPOINT=_ckpt(S1_DIR,1); STAGE2_CHECKPOINT=_ckpt(S2_DIR,2)
 # D2177: STAGE3_CHECKPOINT removed (Stage 3 dead, D2120)

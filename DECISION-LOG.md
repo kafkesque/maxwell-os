@@ -13,9 +13,9 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1698 decisions (census stamp 3d0af741168041a6, 2026-11-19) · 1463 bugs (366 open / 1095 closed / 2 held; highest OPEN = BUG-1621) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1699 decisions (census stamp 91ce3c22ce2141f2, 2026-11-19) · 1463 bugs (366 open / 1095 closed / 2 held; highest OPEN = BUG-1621) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1698 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 959 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1698, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1699 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 960 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1699, D-2987/BUG-765)
 >
 > Open BUGS by severity (population = the census's 366 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 13 · 🟧 HIGH 106 · 🟨 MED 196 · 🟩 LOW 51 · UNLABELLED 0 (BUG-757) of 366 open.
 >
@@ -17705,3 +17705,72 @@ is visible immediately: every future record on a long-lived bug must enumerate e
 adds a permanent acknowledgement to every future act on that bug**. D-3600's cell is not rewritten here (an ownership list
 is not cosmetic and this route does not amend history); the question to ask before naming a bug is recorded instead:
 *does this act CHANGE this bug, or merely READ it?*
+# D-3603 — a ratio of a thing to itself is not a measurement of anything
+
+## The one-sentence version
+
+`author_score = min(authors / works, 1)` gave a claim resting on **one author's one book** the **maximum** independence
+score, and paid it **half of every composite**. Below two works the quantity does not exist, so it is now `0.0`.
+
+## The defect, in plain terms
+
+Imagine two claims:
+
+| claim | evidence | independence score before |
+|---|---|---|
+| A | one author, one book | **1.00** ← maximum |
+| B | two authors, three books | 0.67 |
+
+Claim A is the weakest evidence in the corpus and it scored *highest*. `authors / works` is `1 / 1`, and `1 / 1` is
+1.0 — a ratio of a thing to itself. It measured nothing; it just happened to divide out to the maximum.
+
+**5,703 of the 5,704 single-work rows** (86% of the corpus) collected **0.50** of their composite from it — the heaviest
+weight in the composite, double the domain limb's.
+
+## Why this option
+
+| option | verdict | reason |
+|---|---|---|
+| **(a)** 0 below two works | **applied** | monotone down; no new data; states an undefined quantity as undefined |
+| (b) renormalise the weights per row | rejected | makes the composite a **moving scale** — two rows compared on different denominators |
+| (c) author-level identity data | declared destination | honest, but the store carries no author-level truth (same shape as BUG-1619(c)) |
+
+## Measured — plan first, then the act
+
+| reading | planned | produced |
+|---|---|---|
+| rows to rewrite | 5,703 | **5,703** |
+| of those, served | 3,931 | **3,931** |
+| rating transitions | 0 | **0** |
+| label moves | 0 | **0** |
+| consumer confidences changed | 3,931 | **3,931** |
+| consumer confidences **raised** | 0 | **0** |
+| review flags moved | 0 | **0** |
+| refused (held rows) | 3 | **3**, same rows, same guard |
+
+The rating cannot move **structurally**, not luckily: `strong` and `medium` read `n_authors` / `n_domains` /
+`n_sources`, and **neither reads `author_score`**.
+
+## Provisional
+
+BUG-1621 stays **OPEN**. The readings that would consolidate it are stated in the bug entry, and the direction was
+provably monotone before the act — but a repair that lowers 3,931 served numbers is one the owner should see twice.
+
+## What it does *not* fix — and the honest consequence
+
+For the 3,931 served single-work rows the composite is now a **constant 0.083**, and their confidence is a **constant
+0.6332** (it was a constant 0.8332 before). Nothing got noisier; the number simply stopped lying about its magnitude.
+
+But a constant cannot rank anything. Which is why the real question this act exposes is *not* arithmetic:
+
+> Should a corroboration composite be **defined at all** below two works, or should it be declared **NOT APPLICABLE** —
+> the way D-2942 already declares a role with no factual claim not-applicable?
+
+That is recorded as an open fork. It is deliberately **not** bundled here: two ontology rulings in one act is how a
+repair stops being auditable.
+
+## The control that made this safe to run
+
+The chain was simulated **from the producer's own write set**, not from an ideal re-derivation. Re-deriving every row
+independently shows **three confidences rising** — the three held rows whose correct-but-refused rating would lift them.
+The producer will not touch those rows, so the simulation must not either. Predicted 0 raised; produced 0.

@@ -4218,7 +4218,7 @@
     {
       "id": "BUG-1621",
       "title": "(HIGH, OPEN 2026-11-19) \u2014 THE AUTHOR LIMB SCORES A SINGLE WORK AS MAXIMUM AUTHOR INDEPENDENCE: `n_authors / n_sources` IS 1.0 WHEN THERE IS",
-      "events": 2,
+      "events": 3,
       "retake": true,
       "artifacts": []
     }

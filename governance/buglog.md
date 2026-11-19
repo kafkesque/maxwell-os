@@ -8,9 +8,9 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1698 decisions (census stamp 3d0af741168041a6, 2026-11-19) · 1463 bugs (366 open / 1095 closed / 2 held; highest OPEN = BUG-1621) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1699 decisions (census stamp 91ce3c22ce2141f2, 2026-11-19) · 1463 bugs (366 open / 1095 closed / 2 held; highest OPEN = BUG-1621) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1698 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 959 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1698, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1699 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 960 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1699, D-2987/BUG-765)
 >
 > Open BUGS by severity (population = the census's 366 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 13 · 🟧 HIGH 106 · 🟨 MED 196 · 🟩 LOW 51 · UNLABELLED 0 (BUG-757) of 366 open.
 >
@@ -53238,6 +53238,14 @@ MONITORING — the three readings that decide whether this consolidates. Paste a
 
   AND THE HONEST CAVEAT, MEASURED AND FILED AS BUG-1621: that ~0.583 is STILL 0.50 of VACUOUS author ratio plus 0.083
   count. Consolidating this record certifies the DOMAIN limb only — it must not be read as 'a single-work claim now
+  ANNOTATED 2026-11-19 (D-3603, LATER THE SAME DAY) - READ THIS BEFORE PASTING THE SNIPPET ABOVE. That snippet's THIRD
+  reading (mean composite ~0.583) is HISTORICAL. D-3603 fixed the author limb that the caveat above names, so the
+  single-work mean is now 0.083 and the served confidence is 0.6332. Readings (1) and (2) of that snippet - 
+  `domain_score > 0` MUST be 0, `composite > 0.583` MUST be 0 - REMAIN VALID and are still the ones that prove the
+  DOMAIN rule. The live readings that decide whether THIS bug consolidates are now the five bands in the BUG-1621 block
+  below. A band that is not restated where its population changed becomes a false alarm, and this note exists so that
+  0.083 can never be read as D-3601 being undone.
+
   scores low', because it does not.
 
 ### BUG-1619 — FIFTH RAIL LIMB LANDED (D-3602), MONITORING ROUND 2 IN BAND — STILL OPEN, STILL PROVISIONAL
@@ -53287,6 +53295,8 @@ citation: an act that merely READS a bug's id belongs in prose. The tax is immed
 long-lived bug must enumerate every prior owner, so one fixture-use adds a permanent acknowledgement to every future
 act. D-3600's cell is not rewritten (this route does not amend ownership history); the question is recorded instead:
 does this act CHANGE this bug, or merely READ it?
+
+
 
 ---
 
@@ -53497,3 +53507,39 @@ as a bundle: bundling an ontology ruling into a monotone repair is how a repair 
 RE-TAKE (the population must be named, or the reading is uncheckable):
     python3 -c "import sqlite3,json;c=sqlite3.connect('knowledge pipeline/maxwell.db');r=[(s,cf,json.loads(i)) for s,cf,i in c.execute('SELECT status,confidence_score,isor FROM fbs WHERE isor IS NOT NULL')];a=[(s,cf,o) for s,cf,o in r if (o.get('n_sources') or 0)<2];p=[cf for s,cf,o in a if s=='PASS'];print('single-work',len(a),'served',len(p),'confidence set',sorted(set(p))[:3])"
 
+### BUG-1621 — D-3603 APPLIED 2026-11-19, HELD OPEN BY OWNER WORD ("monitor it and consolidate when I verified to be correct")
+
+WHAT LANDED: option (a) only. `pipeline/schema_accessor.isor_score` now derives
+`author_score = 0.0 when n_sources < 2`, else `min(n_authors / n_sources, 1)`. 5,703 rows rewritten, 3,931 of them
+served. 0 rating transitions, 0 label moves, 3 refused by the SAME `strengthen-label` guard on the SAME three held
+rows, 1,049 absent (no stored isor - not zero, D-2957), 894 already matching.
+
+PLANNED BEFORE THE WRITE, PRODUCED AFTER IT: 5,703 / 3,931 served / 0 label moves / 1,049 absent / 3 refused -
+every number to the row. The consumer chain was simulated from the producer's OWN write set (D-3036), never from an
+independent re-derivation: 3,931 writes, ALL LOWERED, 0 raised, 0 review raised, 0 review cleared.
+
+INDEPENDENT RE-READ against `knowledge pipeline/maxwell.db.bak-20261119T182911`, all 79 columns compared: EXACTLY TWO
+columns moved - `isor` 5,703 and `confidence_score` 3,931. `status`, `epistemic_status`, `needs_human_review`,
+`verification_results`, `source_ids`, `source_books` and `domains` changed on ZERO rows each.
+
+THE FIVE BANDS THAT DECIDE CONSOLIDATION (they REPLACE the single-work readings in the BUG-1619 block, whose third
+reading is now historical - see the annotation there):
+
+    python3 -c "import sqlite3,json;c=sqlite3.connect('knowledge pipeline/maxwell.db');r=[(s,cf,json.loads(i)) for s,cf,i in c.execute('SELECT status,confidence_score,isor FROM fbs WHERE isor IS NOT NULL')];s=[(st,cf,o) for st,cf,o in r if (o.get('n_sources') or 99)<2];p=[cf for st,cf,o in s if st=='PASS'];print('1 single-work rows',len(s));print('2 author_score>0',sum(1 for _s,_c,o in s if float(o.get('author_score') or 0)>0),'(MUST be 0)');print('3 domain_score>0',sum(1 for _s,_c,o in s if float(o.get('domain_score') or 0)>0),'(MUST be 0)');print('4 composite set',sorted({round(float(o["score"]),3) for _s,_c,o in s}),'(MUST be [0.083])');print('5 served confidence set',sorted({round(float(x),4) for x in p}),'(MUST be [0.6332])')"
+
+  (1) 5,704 single-work rows - the population, not a target;
+  (2) `author_score > 0` MUST be 0 - that is this rule, and it was measured 0 on the day of the act;
+  (3) `domain_score > 0` MUST be 0 - D-3601's rule, still the one that proves the domain limb;
+  (4) the single-work composite set MUST be exactly [0.083] - 0.25 * 1/3, the count term alone;
+  (5) the served single-work confidence set MUST be exactly [0.6332] - one value, because the composite is a constant.
+  If (5) ever shows TWO values, something is writing confidence outside the ONE derivation; that is the reading this
+  bug consolidates on.
+
+RATINGS, STRUCTURALLY UNTOUCHED (measured, not assumed): all 5,704 single-work rows are `weak`, before and after,
+because `strong` and `medium` read n_authors / n_domains / n_sources and NEVER `author_score`. The rating limb's
+ceiling of 3 held rows is therefore unchanged by this act and cannot be changed by it.
+
+THE OPEN FORK THIS ACT LEAVES, NAMED AND NOT BUNDLED: a composite that is a CONSTANT for 87% of the served corpus is a
+class label, not a measurement. Whether the corroboration axis should be declared NOT APPLICABLE below two works (the
+D-2942 pattern for a role that asserts no factual claim) instead of scored 0.083 is a separate ontology ruling. It is
+recorded so that no future act mints a threshold on 0.083 believing it to be a calibrated score.

@@ -45665,3 +45665,132 @@ decisions:
     READ it?
 
     '
+- id: D-3603
+  state: ACTIVE
+  date: 2026-11-19
+  by: owner word ("for BUG 1621 and BUG 1614 I approve your recommendation") - option (a) executed; R5 APPROVE sha256_16=eee617678eb7dc97 on a different model family
+  category: ISOR ONTOLOGY / AUTHOR LIMB (BUG-1621, BUG-1619, D-3601, D-3435, D-3436, D-2957, D-2942)
+  title: AUTHOR INDEPENDENCE IS UNDEFINED BELOW TWO WORKS - A RATIO WHOSE NUMERATOR AND DENOMINATOR ARE THE SAME SINGLE OBJECT IS A TAUTOLOGY, AND IT WAS PAYING 5,703 SINGLE-WORK CLAIMS HALF THEIR COMPOSITE
+  bugs:
+  - BUG-1621
+  files:
+  - pipeline/schema_accessor.py
+  - governance/buglog.md
+  decision: 'THE RULING APPLIED IS OPTION (a) OF BUG-1621, AND ONLY OPTION (a). `pipeline/schema_accessor.isor_score` now derives
+
+    `author_score = 0.0` when `n_sources < 2`, and `min(n_authors / n_sources, 1)` at two works or more.
+
+
+    WHY THE RATIO WAS A TAUTOLOGY. `n_authors / n_sources` reaches 1.0 whenever there is exactly one of each - the
+
+    ratio''s MAXIMUM on the WEAKEST possible evidence - so a claim resting on one author''s one book scored 1.0 on
+
+    "independence" while a claim corroborated by two authors across three works scored 0.667. Measured: 5,703 of the
+
+    5,704 single-work rows collected 0.50 of their composite from it (the composite''s heaviest weight, double the domain
+
+    limb''s). With one work there is nothing to be independent OF: the numerator and the denominator are the same single
+
+    object, and a ratio of a thing to itself is not a measurement of anything.
+
+
+    WHY (a) AND NOT (b) OR (c). (b) renormalises the weights over the limbs that are defined per row, which makes the
+
+    composite a MOVING SCALE - two rows would then be compared on different denominators, and no reader could tell
+
+    which. (c) joins author-level identity data, which is the honest version of the original intent, but the store
+
+    carries no author-level truth (the same shape as BUG-1619 option (c)), so it needs data that does not exist. (a) is
+
+    the only option that is monotone, needs no new data, and states the truth: below two works the quantity is undefined.
+
+
+    IT CANNOT MOVE A RATING, AND THAT IS STRUCTURAL, NOT LUCKY. `strong` reads (n_authors >= 2 AND n_domains >= 2 AND
+
+    n_sources >= 3) and `medium` reads (n_authors >= 2 OR n_domains >= 2) AND n_sources >= 2. Neither tier reads
+
+    `author_score`, so no row can gain or lose a tier from this act. Measured: 0 label moves, 0 served label moves.
+
+
+    PROVISIONAL, BY THE OWNER''S STANDING INSTRUCTION. The owner asked that repairs of this class be monitored across
+
+    readings before being consolidated. So BUG-1621 stays OPEN and this record states an ACT rather than a closure.
+
+
+    WHAT IT DOES NOT FIX, STATED SO IT CANNOT BE MISTAKEN FOR FIXED. For the 3,931 served single-work rows the composite
+
+    is now a CONSTANT (0.083) - measured before and after: served confidence is 0.6332 for every one of them, exactly as
+
+    it was 0.8332 for every one of them before. With one work there is no corroboration breadth to encode, so the value
+
+    is a CLASS LABEL rather than a gradient. The separate question - whether such a composite should be declared NOT
+
+    APPLICABLE rather than scored 0.083, the way D-2942 declares a role with no factual claim not-applicable - is
+
+    recorded as an open fork and deliberately NOT bundled into a monotone repair.
+
+    '
+  measured: 'MEASURED 2026-11-19, $0 marginal, local only.
+
+
+    PLANNED by the producer before any write (`--plan`): 5,703 to rewrite (3,931 served), 0 label moves, 0 served label
+
+    moves, 1,049 absent (no stored isor - not zero, D-2957), 3 refused `strengthen-label`, 894 rows already matching.
+
+    CHAIN SIMULATED BEFORE ANY WRITE (D-3436), from the producer''s OWN write set rather than from an independent
+
+    re-derivation (D-3036): consumer 3,931 rewrites, ALL LOWERED, 0 raised, 0 review raised, 0 review cleared 2,669
+
+    rows already matching, 1,049 refused `no-record`.
+
+    KNOWN-ANSWER CONTROLS BEFORE THE WRITE: one work with one author and three topic labels -> author 0.0, domain 0.0,
+
+    composite 0.083, rating weak; two works with two authors -> author 1.0, composite 0.667, rating medium; two works
+
+    with one author -> author 0.5 (the ratio still discriminates once a second work exists).
+
+
+    WHAT THE SIMULATION WOULD HAVE SAID IF IT HAD BEEN RUN WRONG: re-deriving EVERY row independently shows three
+
+    confidences RISING, because the three BUG-1616 held rows carry a rating the producer REFUSES to rewrite (it would
+
+    promote source-supported -> corroborated). Simulating from the plan removes rows the producer will not touch, which
+
+    is why the chain is simulated from the write set and never from the ideal.
+
+    '
+  verification: "Re-runnable, deterministic, $0:\n  python3 scripts/rederive_isor_store.py --plan          # must print 5,703 / 3,931 served / 0 label moves AFTER the act\n  python3 scripts/check_serving_gate.py\
+    \                  # COMPONENT limb 0 mismatch (ceiling 0); rating limb 3 (ceiling 3)\n  python3 scripts/check_s5_score_axis.py                 # the ONE score-axis home must reproduce the stored corpus\n\
+    Independent re-read of the store against the C13 backup taken by the writer must show EXACTLY TWO columns moved -\n`isor` (5,703) and `confidence_score` (3,931) - with `status`, `epistemic_status`,\
+    \ `needs_human_review`,\n`verification_results`, `source_ids`, `source_books` and `domains` unchanged on every row.\n"
+  rationale: 'WHY THE SMALLEST OF THREE AGAIN. Every repair in this family has the same shape: the cheapest option that can only
+
+    move a number DOWN, needs no new data, and states an UNDEFINED quantity as undefined. (b) and (c) are both better on
+
+    some axis and unusable now: (b) makes the composite incomparable between rows, (c) needs data the corpus does not
+
+    carry. The monotone option is also the one that cannot mint a stronger claim (D-3435 clause 2).
+
+
+    WHY THE TWO LIMBS HAD TO BE FIXED IN THIS ORDER. The domain limb (D-3601) was fixed first because it hid this one:
+
+    both were "breadth credited where no breadth exists", and the domain repair lowered every composite by at most 0.25
+
+    while this one lowers by 0.50. A reader who consolidated after the first repair would have certified a composite
+
+    still carrying the larger of the two false terms. That is the argument for fixing a limb FAMILY together and for
+
+    holding each repair provisional until its neighbours are known.
+
+
+    THE DECISION THAT THIS RECORD LEAVES TO THE OWNER, NAMED. A composite that is a constant for 87% of the served
+
+    corpus is a class label. Anyone who later wants to rank, prioritise or threshold by `confidence_score` is ordering a
+
+    constant for that population, and no arithmetic on the same three inputs can change that. The open fork is whether
+
+    the corroboration axis should become NOT APPLICABLE below two works (D-2942''s pattern) so that a constant can never
+
+    again be mistaken for a measurement.
+
+    '

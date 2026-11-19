@@ -440,7 +440,7 @@ def isor_score(fb: dict[str, Any]) -> dict[str, Any]:
     """D2284: Compute ISOR (Independent Source Support Ratio) for an FB.
 
     Beyond simple BORP≥2 count. Evaluates three dimensions:
-      1. Author independence: distinct authors / total sources
+      1. Author independence: distinct authors / total sources, DEFINED ONLY FROM TWO WORKS UPWARDS (BUG-1621)
       2. Domain diversity: distinct domains, DEFINED ONLY FROM TWO WORKS UPWARDS (BUG-1619 / D-3601)
       3. Source count: raw distinct source book count
 
@@ -475,7 +475,23 @@ def isor_score(fb: dict[str, Any]) -> dict[str, Any]:
         if ident:
             authors.add(ident)
     n_authors = len(authors)
-    author_score = min(n_authors / max(n_sources, 1), 1.0)
+    #: Author independence - a RATIO OF AUTHORS TO WORKS, UNDEFINED BELOW TWO WORKS (BUG-1621 / D-3603).
+    #: WHAT WAS WRONG, MEASURED 2026-11-19. `n_authors / n_sources` reaches 1.0 whenever there is exactly one of
+    #: each - the ratio's MAXIMUM on the WEAKEST possible evidence. 5,703 of the 5,704 single-work rows collected
+    #: 0.50 of their composite from it, so a claim resting on one author's one book scored higher on "independence"
+    #: than a claim corroborated by two authors out of three works (0.667). The quantity the limb is named for does
+    #: not exist with one work: there is nothing to be independent OF, and a ratio whose numerator and denominator
+    #: are the same single object is a tautology, not a measurement.
+    #: THE RULE: below two works it is 0.0, matching the domain limb (D-3601) - the same defect class, on double the
+    #: weight. It moves every affected composite DOWN and can raise none (D-3435 clause 2), and it needs no new data.
+    #: IT CANNOT MOVE A RATING: `strong` and `medium` both read n_authors / n_domains / n_sources, never this score,
+    #: so the rating limb's ceiling of 3 held rows is untouched (measured: 0 rating transitions).
+    #: WHAT IT DOES NOT FIX, SAID HERE SO IT CANNOT BE MISTAKEN FOR FIXED: for the 3,931 served single-work rows the
+    #: composite becomes a CONSTANT (0.083), because with one work there is no corroboration breadth to encode. The
+    #: composite for that population is therefore a CLASS LABEL, not a gradient - which is why a separate question
+    #: (should it be NOT APPLICABLE rather than 0.083, as D-2942 declares for a role with no factual claim) is
+    #: recorded open and NOT bundled into this monotone repair.
+    author_score = 0.0 if n_sources < 2 else min(n_authors / max(n_sources, 1), 1.0)
 
     # 2. Domain diversity (from FB domains field) — BUG-1619 (D-3601): UNDEFINED BELOW TWO WORKS.
     #    WHAT WAS WRONG, MEASURED 2026-11-19. `domains` is assigned by the stage-4 classifier as a property of the

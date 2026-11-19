@@ -52822,3 +52822,30 @@ WHAT IS STILL OWED. The FBs already extracted from these books carry the corrupt
 re-extract the AFFECTED clusters — TARGETED re-extraction, which D-3474 clause 3 permits in its own words. And the
 plan itself (BUG-1479's ranked list) must be re-cut by magnitude, not by count: the download list is 1 book with no
 source plus whatever the owner chooses to buy, not 19 re-conversions.
+
+## RULE TRIAL 2026-11-19 (owner: "test fast-track rules first, enforce only if worthy") — ONE OF FOUR IS MECHANISABLE, AND IT IS ALREADY MECHANISED; THE OTHER THREE MUST STAY REVIEW DISCIPLINES
+
+Four rules were proposed this session as fast-track controls. Before enforcing any of them, each was TRIED against the
+live registers. Three trials are decisive and NEGATIVE, and the negative result is the whole value of running them
+first: enforcing them would have built controls that fire on nothing, or fire wrongly - which is BUG-482's own class
+("a check that nothing invokes is a comment") in a new costume.
+
+| rule | trial | result | verdict |
+|---|---|---|---|
+| **1. Run the instrument before believing the row** | is it mechanised? | **YES, three times over**: `check_task_decidability` (measurable/decidable/owed), `check_rail_registry` (a rail no recipe invokes), the wave closure rule (a conductor must re-run the rail the bug names and record its rc) | ALREADY ENFORCED - no new rail |
+| **2. A green instrument is not a done limb** | keyword scan of every wave-closed bug's LAST block for `not_run / NOT closable / STILL OPEN / REMAINS / still owed` | **10 closed rows, 3 flags, 3 FALSE POSITIVES (0% precision)**: BUG-1157's "rc 2 **remains** FATAL", BUG-1364's "the only **remaining** tolerance", BUG-1048's "**is not this bug**" | **DO NOT ENFORCE** - the words are prose, not state |
+| **3. A verdict with no probe scope is a belief** | scan every `governance/evidence/*.json` carrying a verdict-like field for a scope/population key | **116 of 116 ALREADY declare scope** - the rail would be vacuously green for ever | **DO NOT ENFORCE** as a field check |
+| **4. A refusing repair means the rail's premise is wrong** | candidate detector? | none - the signal is a REFUSAL inside a tool's own output, and the judgement is whether refusal or premise is wrong | review discipline only |
+
+WHAT THE TWO NEGATIVES ACTUALLY TEACH, and it is sharper than the rules. Rule 3's two real failures this session - the
+12-page `loss_origin` probe, and my own "the sources are off-tree" claim - were **not missing fields**. The scope was
+declared both times (`declared_window: probe_pages: 12`; the repo root). The defect was a CLAIM WHOSE QUANTIFIER
+EXCEEDED THE DECLARED SCOPE: "19 of 24 books need only a re-convert" quantifies over whole books while its evidence
+covers pages 1-12. No field-presence check can see that, because every field is present. The mechanisable version is
+narrower and is NOT built: refuse a claim of the form "N of M" whose N and M are not drawn from the artifact that
+declares the scope. That is a report-grammar check, not a metadata check.
+
+CONSEQUENCE, RECORDED SO IT IS NOT RE-LITIGATED. Rule 1 is enforced; Rules 2, 3 and 4 remain review disciplines carried
+in each act's narrative, and the reason each cannot be a control is written above. A future session that wants to
+enforce one of them must first produce a detector with a MEASURED precision over a closed population - the standard
+this trial applied and failed.

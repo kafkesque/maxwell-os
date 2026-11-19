@@ -142,7 +142,7 @@ closure that no header event records (BUG-481). They stay counted OPEN - the hea
 | BUG-704 | (MED - OPEN 2026-10-10): S4 taxonomy scatter — engineering/agentic principles misclassified into Human&Design / Method&Business / emerging | 1 |
 | BUG-705 | (HIGH - OPEN 2026-10-10): the S5 recall path is still-pending code — and 2,258 neutral rows are recoverable | 1 |
 | BUG-706 | (MED - OPEN 2026-10-10): the macro re-classify gate needs a v9-stamped referee | 1 |
-| BUG-711 | (HIGH — OPEN): 173 canonical rows still carry a DISPLACED canonical domain label in the STORE | 1 |
+| BUG-711 | (HIGH — OPEN): 173 canonical rows still carry a DISPLACED canonical domain label in the STORE | 2 |
 | BUG-719 | (MED - OPEN 2026-10-12): the non-principle sidecars are not content-type pure, and the "81 tool_instruction remaining" figure was an | 1 |
 | BUG-720 | (LOW - OPEN 2026-10-12): the S4 sidecar reconciliation tolerates a magic 7 instead of reconciling exactly | 1 |
 | BUG-721 | (HIGH - OPEN 2026-10-12): a DELEGATE returned a FABRICATED code-review verdict without reading the code (false assurance) | 1 |
@@ -159,7 +159,7 @@ closure that no header event records (BUG-481). They stay counted OPEN - the hea
 | BUG-757 | (MED - OPEN, found 2026-10-13 while auditing the user-facing faces) - 125 open bugs carry NO severity token, so the open register cannot be | 1 |
 | BUG-771 | (MED - OPEN 2026-10-13) - the review sheet compared every candidate against a golden state that no longer existed | 1 |
 | BUG-772 | (HIGH - OPEN 2026-10-13) - corroboration is frozen by ONE run's clustering, so a later independent source can never raise a row's tier | 1 |
-| BUG-773 | (HIGH - OPEN 2026-10-13) - the declared rule "a commit may never rewrite an existing row's body" is contradicted by the live upsert | 3 |
+| BUG-773 | (HIGH - OPEN 2026-10-13) - the declared rule "a commit may never rewrite an existing row's body" is contradicted by the live upsert | 4 |
 | BUG-774 | (MED - OPEN 2026-10-13, PREVENTIVE) - the planned non-book intake has no identity, and the branch it would fall to is the one a closed | 1 |
 | BUG-780 | (HIGH - OPEN 2026-10-14) - WORK IDENTITY COLLAPSE: 84 work-pairs are ONE TEXT under TWO NAMES, so 530 "corroborated" rows (369 of them | 1 |
 | BUG-781 | (HIGH - OPEN 2026-10-14) - THE IDENTITY MACHINERY HAD NO ENFORCEMENT POINT: the owner ledger sat 59 pairs PENDING for a fortnight while the | 1 |
@@ -311,7 +311,7 @@ closure that no header event records (BUG-481). They stay counted OPEN - the hea
 | BUG-1430 | (MED, OPEN 2026-11-12) — THE PEN LANE'S PROBE PROVES THE CONTAINER OPENS, NOT THAT THE CONTAINER CARRIES TEXT: 18 OF 27 PDFs IN ONE FOLDER | 1 |
 | BUG-1432 | (HIGH, OPEN 2026-11-12) — CLUSTER IDENTITY IS AN ORDINAL, NOT A FUNCTION OF THE CLUSTER'S CONTENT: `cluster_id` names "the 7th community | 1 |
 | BUG-1433 | (HIGH, OPEN 2026-11-12) — THE PARTITION IS NOT INSERTION-STABLE: adding 5% to the corpus re-cuts 98.9% of the cluster memberships, so no | 1 |
-| BUG-1435 | (MED, OPEN 2026-11-13) — THE ACCUMULATOR GROWS THE EVIDENCE SET BUT NOT ITS PROJECTIONS: `source_ids` unions to N sources while | 2 |
+| BUG-1435 | (MED, OPEN 2026-11-13) — THE ACCUMULATOR GROWS THE EVIDENCE SET BUT NOT ITS PROJECTIONS: `source_ids` unions to N sources while | 3 |
 | BUG-1436 | (HIGH, OPEN 2026-11-13) — A TORN CHECKPOINT LINE IS DATA LOSS NOTHING COUNTS: `stage2_extract/t11/checkpoint.jsonl` line 1 lost 8 field(s) | 1 |
 | BUG-1437 | (LOW, OPEN 2026-11-13) — THE TEST-ISOLATION GUARD ATTRIBUTES ANY FILESYSTEM CHANGE TO THE TEST SUITE, so while a real stage is running it | 1 |
 | BUG-1438 | (HIGH, OPEN 2026-11-13) — continuous batching is NOT bitwise-deterministic on oMLX 0.8.0rc1: the D2492 byte-identity gate FAILS, and the | 2 |
@@ -327,7 +327,7 @@ closure that no header event records (BUG-481). They stay counted OPEN - the hea
 | BUG-1461 | (MED, OPEN 2026-11-14) — NINE SUPERSEDED SCRIPTS CARRY A LIVE POST TO A PAID ENDPOINT, AND THE FOLLOW-ON THAT NAMED THEM WAS NEVER GIVEN A | 1 |
 | BUG-1462 | (MED, OPEN 2026-11-14) — THE CORPUS'S PROVENANCE IS ASSEMBLED FROM THINGS THAT ARE NOT THE CODE THAT RAN: HEAD RE-STAMPS A DOCS-ONLY | 1 |
 | BUG-1463 | (MED, OPEN 2026-11-14) — THE R14 STAMP NAMES THE ENGINE ARM AND NOT THE PIPELINE KNOBS, SO TWO ARMS TAKEN FROM ONE COMMIT CARRY ONE | 1 |
-| BUG-1464 | (MED, OPEN 2026-11-14) — `max_cluster_size` IS A REQUEST, NOT A CONTROL: ALL 284 BREACHES ARE CONVERGENT AND THEY CARRY 51.1% OF THE | 1 |
+| BUG-1464 | (MED, OPEN 2026-11-14) — `max_cluster_size` IS A REQUEST, NOT A CONTROL: ALL 284 BREACHES ARE CONVERGENT AND THEY CARRY 51.1% OF THE | 2 |
 | BUG-1465 | (HIGH, OPEN 2026-11-14) — THE S5 EVIDENCE GATE IS BLIND TO TWO-COLUMN SCRAMBLED SOURCE: 100% OF SCRAMBLED-SOURCE FBs PASS IT UNTOUCHED, SO | 3 |
 | BUG-1467 | (HIGH, OPEN 2026-11-14) — `DIRTY` IS NOT A SAFE CLASS AND `fragment_share` IS NOT A CORRUPTION VERDICT: ON 7 HUMAN-JUDGED `DIRTY` BUNDLES | 1 |
 | BUG-1472 | (MED, OPEN 2026-11-14) — THE GOLD FILTER REGENERATES THE ANSWER SHEET FROM ITS OWN SOURCE AND WOULD SILENTLY DESTROY THE HUMAN COLUMNS | 1 |

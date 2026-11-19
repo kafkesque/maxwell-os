@@ -43800,3 +43800,121 @@ decisions:
     only an ILLEGAL move un-adoptable.
 
     '
+- id: D-3590
+  state: ACTIVE
+  date: 2026-11-19
+  by: assistant (LANE-B re-partition, measured and landed this session; owner approved the approach)
+  category: LANE PARTITION / SCOPE OF D-3474 CLAUSE 3 (D-3507 reading, D-3474, BUG-223, BUG-651, BUG-1464, BUG-711)
+  title: A LANE IS A MEASUREMENT, NOT A LABEL - D-3474 CLAUSE 3 FORBIDS RE-EXTRACTION, NOT READING WHAT THOSE ROWS ALREADY RECORDED, SO LANE-B IS RE-READ BY MEASUREMENT AND 26 OF ITS 62 ROWS ARE DECIDABLE
+    FROM DISK
+  bugs:
+  - BUG-223
+  - BUG-1464
+  - BUG-711
+  does_not_supersede:
+  - D-2935
+  files:
+  - governance/evidence/BUG_LANE_PARTITION_20261119.md
+  - config/lane_a_waves.yaml
+  - governance/buglog.md
+  decision: 'THE PARTITION WAS A READING TAKEN ON A DATE AND INHERITED AS A FACT. D-3507 governs placements with one rule -
+
+    "the lane is the lane of the CLOSING ACT" - and the 2026-11-15 reading interpreted every closing act that touches
+
+    the pipeline as a CORPUS ACT, which put 62 bugs in LANE-B. D-3474 clause 3 then parked them, because it says NO
+
+    CORPUS RERUN IS AUTHORISED. Nobody re-read the 62 to ask what their closing act actually NEEDS.
+
+
+    THE RULING IS IN D-3474''S OWN WORDS, AND IT IS NARROWER THAN THE LANE ASSUMED. Clause 3 reads: "a rerun would
+
+    re-spend ~117 h to produce rows the same gate would hold ... re-extraction is TARGETED only." The prohibition is on
+
+    RE-EXTRACTION - spending model calls to produce rows the same gate would re-default. It is NOT a prohibition on
+
+    reading a checkpoint, re-aggregating a stored score, running a rail that already exists, or re-verifying passages
+
+    that are already on disk. This decision READS that scope; it does not amend the clause, and the clause stands.
+
+
+    WHAT THE MEASUREMENT FOUND, and why it is small enough to be worth stating: of the 62, 26 name a closing proof that
+
+    is a read or a deterministic transform of artefacts already on disk, and 36 genuinely need compute. TWO OF THE
+
+    EIGHT THAT WERE RUN TURNED OUT TO BE RED OR PARTIAL - which is exactly why rows do NOT re-lane on identification.
+
+
+    THE DISCIPLINE THIS DECISION BINDS, and it is the load-bearing part: A ROW MOVES LANE ONLY WHEN ITS PROOF HAS BEEN
+
+    RUN, and the run is recorded with its rc. A row whose proof is merely IDENTIFIED stays in LANE-B as a CANDIDATE.
+
+    Mass re-laning on unverified claims would be the same defect as counting a gate as passed because it names a
+
+    script. This act therefore moved exactly THREE (BUG-773, BUG-1435, BUG-1464) and closed ONE (BUG-223), and named
+
+    TWO live defects that the lane had been hiding (BUG-711''s dry run refuses on a non-canonical target domain;
+
+    BUG-1464''s measured 284 clusters over a declared cap of 500, worst 1,111, holding 183,548 segments).
+
+
+    THE CRITICAL IS NOT A 117-HOUR ITEM. BUG-651 needs a verification pass over 19,078 evidence passages that are
+
+    ALREADY in the S5 checkpoint, re-aggregated by a rule that has already landed in code. Its only prerequisite is that
+
+    `nli_calibration.json#raw_scores` carries no `fb_id`, so its 32,030 scores cannot be regrouped into FBs - a ~10-line
+
+    producer change that must land BEFORE any inference, or the pass produces scores that still cannot be re-aggregated.
+
+    '
+  measured: 'MEASURED 2026-11-19, $0, one session, no corpus act. The 62 rows re-read against their own stated proof:
+
+    DISK 26 / CORPUS 36. RUN, with rc: check_corroboration_collapse rc=0 but "limb_voice not_run" (NOT closable);
+
+    check_commit_scope_guard rc=0; check_source_projections rc=0 (7,649/7,649 re-derive); audit_edition_layers rc=0;
+
+    repair_displaced_canonical_domains rc=1 (axis guard: [''research & methodology''] is not a canonical domain);
+
+    normalize_absent_shape --list rc=0 (0 non-conforming, 19 declared-absent); S1.5 read: 17,905 clusters, 284 over
+
+    the declared max_cluster_size 500, worst 1,111, 183,548 segments. BUG-223 closed: `discipline_raw=''[]''` = 0 rows in
+
+    the live store AND 0 unparseable in the frozen 2,064-row fixture, and `pipeline/schemas.py#parse_domains` already
+
+    normalises the shape at read time. Partition after the act: LANE-A 240 / LANE-B 59 / LANE-C 49 = 348 placed, with
+
+    the rail reconciling every section against its own heading count.
+
+    '
+  verification: 'Re-runnable and deterministic. `python3 scripts/lane_a_wave_report.py` parses the new artifact, reconciles
+
+    LANE-A 240 / LANE-B 59 / LANE-C 49 (348 ids placed, unchanged total) and still reports W-001 at 9/15 open with the
+
+    same 6 rows - so the move changed no wave. Each of the eight runs above is a command whose rc is recorded, and the
+
+    two live defects are numbers a reader can re-take in one line each. The artifact is a NEW dated file; the 2026-11-15
+
+    reading is retained unedited, so the change is a diff between two readings rather than an edit of history.
+
+    '
+  rationale: 'THE GENERAL RULE, EARNED FOR THE THIRD TIME IN THIS FAMILY: a label that was once a measurement decays into an
+
+    assumption, and an assumption that gates 32 rows is invisible by construction. The same shape produced the
+
+    371-vs-363 count (a snapshot quoted in prose), the BUG-1611 deadlock (a pre-image that could not advance), and now
+
+    a lane populated by an inference about what a closing act costs. The test is mechanical: for every label, ask WHAT
+
+    MEASUREMENT WOULD CHANGE IT, and if the answer is "none", the label is a belief.
+
+
+    AND A FUTURE TAX THIS DECISION DOES NOT FIX, STATED SO IT IS NOT DISCOVERED LATER: the partition is still a reading
+
+    with a DATE, so every bug born after it is unlaned - 30 today, up from 28 this morning, growing with each new bug.
+
+    A partition that must be retaken to stay true is a standing tax. The durable fix is to DERIVE a bug''s lane at birth
+
+    from what its closing act names (a gate naming a script is LANE-A; a row citing a corpus fixture is LANE-B), so the
+
+    reading only ever fills gaps. That is a separate decision and it is not claimed here.
+
+    '

@@ -8,9 +8,9 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1685 decisions (census stamp 8e9289044d8c85da, 2026-11-19) · 1456 bugs (364 open / 1090 closed / 2 held; highest OPEN = BUG-1614) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1686 decisions (census stamp 468d638415a2491f, 2026-11-19) · 1456 bugs (364 open / 1090 closed / 2 held; highest OPEN = BUG-1614) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1685 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 946 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1685, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1686 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 947 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1686, D-2987/BUG-765)
 >
 > Open BUGS by severity (population = the census's 364 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 13 · 🟧 HIGH 103 · 🟨 MED 197 · 🟩 LOW 51 · UNLABELLED 0 (BUG-757) of 364 open.
 >
@@ -10492,6 +10492,18 @@ split: 85 ratified_deterministic (science & research -> research practice, D-286
 (resolved through each row's own domains_raw, D-2902 — NOT a blind rewrite), 21 ratified_fold_owner_triage
 (no alias evidence; the D-2865 fold target needs an owner signature). 152 rows would change. OPEN 2026-10-11.
 
+### BUG-711 RE-TAKEN 2026-11-19 (D-3590) — THE STAGED REPAIR CANNOT RUN AT ALL: THE AXIS GUARD REFUSES ONE TARGET DOMAIN
+`python3 scripts/repair_displaced_canonical_domains.py` (dry-run by default) **rc=1**:
+`RuntimeError: axis guard: ['research & methodology'] on a60ecbb805ebd418684dbbba90973530f4acf483ea36b320980a67689381bbbc
+is not a canonical domain. A crossed target would mint a D2620/BUG-197 violation — aborting (C16).`
+So the 173-row repair is blocked BEFORE application, by ONE target value the axis guard does not recognise. The guard
+is right to refuse (a crossed target would mint the same class of displacement this bug is about), which means the
+repair's own PLAN is not yet runnable — 21 of the 173 rows that were waiting only on an owner signature now wait behind
+this reconciliation too. Two observations, neither filed as a new bug: (a) the refusal arrives as an UNCAUGHT
+TRACEBACK rather than a named refusal line — fail-closed, but it leaks a stack to the operator (C16's spirit, not its
+letter); (b) the guard's canonical menu and the D-2865 fold target disagree on at least one value, and that menu
+question is what an owner signs, not a code change.
+
 ## BUG-712 (CRITICAL — OPEN): content_type routing collapse — 6 of 8 declared primitives produce ZERO output
 Store census across ALL runs (14,574 FBs): principle 14,560 / tool_instruction 14 / process_template 0 /
 process_instance 0 / growth_edge 0. config/content_types.yaml and closed_menu_v10.json both DECLARE 8 values,
@@ -16359,6 +16371,12 @@ FIX (T-185, three limbs, each a rule the repository already declares elsewhere):
 - **STILL OPEN, unchanged:** (1) `stage6.commit_scope: full_upsert` remains an ESCAPE ROUTE one config edit away.
   The rail now goes RED on that edit instead of leaving it unwatched - fenced, not repaired; (2) `content_basis` is
   still a reserved name with no writer, so a supersession stays invisible on both paths.
+
+### BUG-773 RE-TAKEN 2026-11-19 (D-3590) — THE FENCE IS GREEN AND THE ROW IS STILL NOT CLOSABLE
+`python3 scripts/check_commit_scope_guard.py` rc=0 (`never_at_commit=True`, `scope=verification_scoped`, dispatch
+present, writer scoped). Re-running the rail proves the FENCE, not the bug: limb (2) — `content_basis` is still a
+reserved name with NO WRITER — is untouched, and limb (1) `full_upsert` is fenced, not repaired. Recorded here because
+a green instrument is exactly what made BUG-780 look closable the same week. Bytes of work done on this row: 0.
 
 ### BUG-873 — THE ZERO-TOOL CLASS NOW HAS A POLICY HOME 2026-10-17 (the harness defect is still OPEN)
 - The sweep measured three extensions contributing ZERO tools while enabled (`reddit` before its repair) or while
@@ -44539,6 +44557,13 @@ filename through the author/title/YEAR + primary_source lookup, sanitise ONLY th
 year-preservation control in `tests/test_bug1435_source_projections.py` fails on the pre-fix code. R5 APPROVE
 (sha256_16=efc19e92e8afe799). The 9,141-row backfill remains OPEN and is now safe to run.
 
+### BUG-1435 RE-TAKEN 2026-11-19 (D-3590) — PARITY IS CLEAN ON 7,649 ROWS; THE 9,141-ROW BACKFILL IS STILL OWED
+`python3 scripts/check_source_projections.py` rc=0: "7649/7649 row(s) re-derive their projections exactly from their
+OWN source_ids". That is the FUTURE-drift rail doing its job, which the 2026-11-13 fix claimed and this re-take
+confirms. The bug's open limb is untouched: the 9,141 canonical-run rows the rail was built to flag, and the missing
+source_id→segment/cluster index. The backfill is ONE deterministic governed write (no model, $0) and the index is repo
+text, so the row is LANE-A — but neither is done, and rc=0 is not evidence that they are.
+
 ## BUG-1437 (LOW, OPEN 2026-11-13) — THE TEST-ISOLATION GUARD ATTRIBUTES ANY FILESYSTEM CHANGE TO THE TEST SUITE, so while a real stage is running it accuses the tests of that stage's writes
 
 - **Where.** `tests/conftest.py`'s BUG-473 guard snapshots the tree around each test and reports everything created or
@@ -45450,6 +45475,18 @@ it) and **e-means** (it is a faster k-means solver: it changes the optimiser and
 cap, or the sampling rule - it cannot fix a 1,111-member sub-cluster and it cannot see this bug).
 BOUNDARY: any change to (1) or (2) is a MID-PASS TARGET CHANGE and may not happen while lane 1 runs (D-3463 - it
 destroys pass^k comparability). Both land at a run-id boundary; the measurement is what is owed today.
+
+### BUG-1464 RE-TAKEN 2026-11-19 (D-3590) — THE READING IS UNCHANGED AND THE ROW HAS TWO LIMBS, NOT ONE
+Re-measured over `stage1_5_embed_cluster/corpus-pass-20261112/checkpoint.jsonl`: 17,905 clusters, **284 over the
+declared `max_cluster_size: 500`, worst 1,111, holding 183,548 segments** — the same numbers as 2026-11-14, so nothing
+has moved since and the enforcement is genuinely absent rather than merely unrecorded.
+**LIMB 1 (LANE-A, repo text):** the re-cut after the k-means split + a declared sampling rule. Both are MID-PASS TARGET
+CHANGES and may only land at a run-id boundary (D-3463, pass^k comparability); they repair FUTURE passes only.
+**LIMB 2 (LANE-B, compute, NOT previously separated from limb 1):** the 183,548 segments are already inside over-cap
+clusters of which `stage2.max_cluster_samples: 5` read 5, so the convergent FBs built from those clusters claim
+cross-book convergence on 0.77% coverage. Re-cutting the 284 is **TARGETED re-extraction**, which D-3474 clause 3
+permits in its own words ("re-extraction is TARGETED only") — 284 clusters, ~5 segments each, $0 local. Priced, not
+claimed, and equally bound by the run-id boundary.
 
 ### BUG-289 AMENDED 2026-11-14 — RE-MEASURED ON THE LIVE CORPUS: THE DEFECT IS UNREPAIRED, ITS POPULATION HAS TRIPLED, AND THE FILENAME KEY CANNOT SETTLE IT
 Receipt: `governance/evidence/BUG289_CONVERGENCE_BASIS_20261114.json` (numbers, method, limits).

@@ -1187,7 +1187,7 @@
     {
       "id": "BUG-711",
       "title": "(HIGH \u2014 OPEN): 173 canonical rows still carry a DISPLACED canonical domain label in the STORE",
-      "events": 1,
+      "events": 2,
       "artifacts": [
         "config/alias_map.yaml",
         "scripts/repair_displaced_canonical_domains.py"
@@ -1394,7 +1394,7 @@
     {
       "id": "BUG-773",
       "title": "(HIGH - OPEN 2026-10-13) - the declared rule \"a commit may never rewrite an existing row's body\" is contradicted by the live upsert",
-      "events": 3,
+      "events": 4,
       "artifacts": [
         "config/dedup_identity.yaml",
         "config/pipeline_config.yaml",
@@ -3058,7 +3058,7 @@
     {
       "id": "BUG-1435",
       "title": "(MED, OPEN 2026-11-13) \u2014 THE ACCUMULATOR GROWS THE EVIDENCE SET BUT NOT ITS PROJECTIONS: `source_ids` unions to N sources while",
-      "events": 2,
+      "events": 3,
       "artifacts": [
         "book_metadata.jsonl",
         "config/derivations.yaml",
@@ -3267,11 +3267,12 @@
     {
       "id": "BUG-1464",
       "title": "(MED, OPEN 2026-11-14) \u2014 `max_cluster_size` IS A REQUEST, NOT A CONTROL: ALL 284 BREACHES ARE CONVERGENT AND THEY CARRY 51.1% OF THE",
-      "events": 1,
+      "events": 2,
       "artifacts": [
         "pipeline/stage1_5_embed_cluster.py",
         "pipeline/stage1_5_embed_cluster/corpus-pass-20261112/checkpoint.jsonl",
-        "pipeline/stage2_schema.py"
+        "pipeline/stage2_schema.py",
+        "stage1_5_embed_cluster/corpus-pass-20261112/checkpoint.jsonl"
       ]
     },
     {

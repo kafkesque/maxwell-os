@@ -13,9 +13,9 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1685 decisions (census stamp 8e9289044d8c85da, 2026-11-19) · 1456 bugs (364 open / 1090 closed / 2 held; highest OPEN = BUG-1614) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1686 decisions (census stamp 468d638415a2491f, 2026-11-19) · 1456 bugs (364 open / 1090 closed / 2 held; highest OPEN = BUG-1614) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1685 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 946 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1685, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1686 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 947 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1686, D-2987/BUG-765)
 >
 > Open BUGS by severity (population = the census's 364 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 13 · 🟧 HIGH 103 · 🟨 MED 197 · 🟩 LOW 51 · UNLABELLED 0 (BUG-757) of 364 open.
 >
@@ -17108,3 +17108,49 @@ known not to have made any declared rule untestable.
 **Rail state after this decision:** `check_task_decidability.py` GREEN — 119 live rows, four axes compliant,
 outstanding 63 = 0 undecidable + 63 owed, MUST 15, `--selftest` exit 0. `must_outstanding_max` 16 → 15 was the
 lawful shrink the rail demanded in the same act.
+### D-3590 — A LANE IS A MEASUREMENT, NOT A LABEL
+
+**The partition was a reading taken on a date, and it was inherited as a fact.** D-3507 places a bug by "the lane of
+the closing act". The 2026-11-15 reading treated every closing act that touches the pipeline as a **corpus act**, which
+put 62 bugs in LANE-B. D-3474 clause 3 then parked them, because it says no corpus rerun is authorised. Nobody
+re-read the 62 to ask what their closing act actually *needs*.
+
+**The ruling is narrower than the lane assumed, in D-3474's own words.** Clause 3: *"a rerun would re-spend ~117 h to
+produce rows the same gate would hold … re-extraction is TARGETED only."* The prohibition is on **re-extraction** —
+spending model calls to produce rows the gate would re-default. It is not a prohibition on reading a checkpoint,
+re-aggregating a stored score, running a rail that already exists, or re-verifying passages already on disk. This
+decision **reads** that scope; it does not amend the clause.
+
+**What the re-read found.** Of the 62, **26** name a closing proof that is a read or a deterministic transform of
+artefacts already on disk; **36** genuinely need compute.
+
+**Two of the eight that were run came back red or partial — which is why nothing re-lanes on identification.**
+
+| row | run | result |
+|---|---|---|
+| BUG-773 | `check_commit_scope_guard.py` | rc 0 — green |
+| BUG-1435 | `check_source_projections.py` | rc 0 — 7,649/7,649 re-derive |
+| BUG-1464 | one read over the S1.5 checkpoint | **284 clusters over a declared cap of 500, worst 1,111, holding 183,548 segments** |
+| BUG-711 | `repair_displaced_canonical_domains.py` (dry) | rc 1 — axis guard refuses, `'research & methodology'` is not a canonical domain |
+| BUG-780 | `check_corroboration_collapse.py` | rc 0 but **`limb_voice not_run`** — not closable |
+| BUG-737 | `normalize_absent_shape.py --list` | rc 0 — normalise limb done, per-reader audit not evidenced |
+| BUG-728 | `audit_edition_layers.py` | rc 0 — census emits; the dedupe is a write, not run |
+| BUG-1408 | not run | instrument present; execution is a governed write |
+
+**The discipline this binds — the load-bearing part.** A row moves lane **only when its proof has been run**, and the
+run is recorded with its rc. A row whose proof is merely identified stays a **candidate** in LANE-B. This act moved
+exactly three, closed one (BUG-223 — population zero on the store *and* the frozen fixture, and the shared parser
+already normalises the shape), and named two live defects the lane had been hiding.
+
+**The CRITICAL is not a 117-hour item.** BUG-651 needs a verification pass over **19,078 evidence passages already in
+the S5 checkpoint**, re-aggregated by a rule that has already landed in code. Its only prerequisite: `raw_scores`
+carries no `fb_id`, so its 32,030 scores cannot be regrouped into FBs — a ~10-line producer change that must land
+**before** any inference, or the pass produces scores that still cannot be re-aggregated.
+
+**A future tax this decision does not fix.** The partition is still a reading with a date, so every bug born after it
+is unlaned — **30 today, up from 28 this morning**, growing with each new bug. The durable fix is to derive a bug's
+lane at birth from what its closing act names, so the reading only fills gaps. That is a separate decision and it is
+not claimed here.
+
+**State after this act:** partition LANE-A 240 / LANE-B 59 / LANE-C 49 = 348 placed (total unchanged), W-001 still
+9/15 with the same six rows, no wave disturbed.

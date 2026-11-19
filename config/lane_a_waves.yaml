@@ -34,7 +34,17 @@ rules:
 partition:
   #: THE READING, not a copy of it. Parsed on every live run, so the day the partition is superseded this rail
   #: reads the superseding artifact rather than a stale memory of this one.
-  artifact: governance/evidence/BUG_LANE_PARTITION_20261115.md
+  #: RETAKE 2026-11-19 (D-3590): the 2026-11-15 reading placed 62 rows in LANE-B by reading every closing act that
+  #: touches the pipeline as a CORPUS ACT. D-3474 clause 3 forbids RE-EXTRACTION ("a rerun would re-spend ~117 h to
+  #: produce rows the same gate would hold"), not reading what those rows already recorded - so the lane was re-read
+  #: by MEASUREMENT and 26 of the 62 proved decidable from artefacts already on disk. Three were VERIFIED by running
+  #: them and moved to LANE-A here; the rest stay candidates until each is run. The 2026-11-15 file is retained
+  #: unedited as the historical reading.
+  #: CORRECTED IN THE SAME ACT, before this pointer was committed: (a) BUG-223 was CLOSED on 2026-11-19 and was still
+  #: listed in LANE-B - the LIST was corrected, not just the count, so the placed total is 347 not 348; (b) the
+  #: artifact briefly claimed "3 rows are closable from this act", which is the BUG-780 defect (a green instrument
+  #: read as a done limb) applied to itself - all three keep a named limb and the file now says so in a table.
+  artifact: governance/evidence/BUG_LANE_PARTITION_20261119.md
   #: The lane sections are headed `## LANE-A — 237 (...)`. The heading GRAMMAR is declared here because it belongs
   #: to the ARTIFACT: the day a superseding partition numbers its sections differently, this cell changes and no
   #: code does. The heading's own count is read and RECONCILED against the ids actually listed, so a partition that

@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1703 decisions (census stamp e81c79df0951b1e9, 2026-11-19) · 1472 bugs (372 open / 1098 closed / 2 held; highest OPEN = BUG-1630) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1703 decisions (census stamp e81c79df0951b1e9, 2026-11-19) · 1473 bugs (373 open / 1098 closed / 2 held; highest OPEN = BUG-1631) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1703 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 964 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1703, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 372 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 13 · 🟧 HIGH 108 · 🟨 MED 198 · 🟩 LOW 53 · UNLABELLED 0 (BUG-757) of 372 open.
+> Open BUGS by severity (population = the census's 373 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 13 · 🟧 HIGH 108 · 🟨 MED 199 · 🟩 LOW 53 · UNLABELLED 0 (BUG-757) of 373 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -65,7 +65,7 @@
 >
 > **Open bugs, most severe first:** 🟥 BUG-264 · 🟥 BUG-464 · 🟥 BUG-465 · 🟥 BUG-468 · 🟥 BUG-475 · 🟥 BUG-484 · 🟥 BUG-524 · 🟥 BUG-559 · 🟥 BUG-638 · 🟥 BUG-642 · 🟥 BUG-650 · 🟥 BUG-651.
 >
-> _the face is a VIEW: 12 of 372 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 373 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 <!-- GOV-INDEX:END -->
 
 <!-- GOV-HISTORY:START (D-2981/D-2986) - below this line a face makes NO LIVE CLAIM: the INDEX sections are declared HAND INDEXES (row-joined on every run of the rail, never the authority) and the rest is DATED HISTORY (append-only). The DERIVED block above is the ONE authority for the current state. -->
@@ -54379,3 +54379,46 @@ Restored immediately; import re-verified (`pass 0.55`). The re-take command from
 **Boundary of this act (D-3273, restated because it is easy to over-read).** This does NOT move any stored row.
 The 4,514 rows in the store were verified at 0.50 and keep that reading; the 98-row band lands when S5 next
 runs. Two readings will coexist until the separate re-verification act, and D-3607 owns that difference.
+
+## BUG-1631 (MED, OPEN 2026-11-19) — THE S5 FINGERPRINT TREATS THE NLI *MODEL* AS SUBSTANTIVE BUT THE NLI *BAR* AS INFORMATIONAL, SO A CHECKPOINT CAN BE ADOPTED ACROSS A THRESHOLD CHANGE AND THE EDITION MIXES READINGS INVISIBLY
+
+**FOUND** immediately after applying D-3607, by asking the one question a re-mint makes unavoidable: *does the row
+know which bar verified it?*
+
+**The inconsistency, read directly off the code.** `_s5_input_fingerprint()` builds a dict containing
+`s4_checkpoint`, `s4_checkpoint_sha256`, `schema_version`, `taxonomy_version`, `s5_code_sha256`,
+`s5_config_sha256`, `gen_model`, `classify_model`, `nli_model`. `_adopt_fingerprint()` then declares
+`substantive = ("s4_checkpoint", "s4_checkpoint_sha256", "schema_version", "taxonomy_version", "gen_model",
+"classify_model", "nli_model")` — and refuses the adoption if ANY of those differ. **`s5_config_sha256` is in the
+fingerprint but NOT in the substantive set**, and `nli_pass_threshold` is not a named key at all.
+
+So: *swapping the NLI model* blocks an adoption ("this checkpoint is NOT about the same input"), while *moving the
+NLI decision bar from 0.50 to 0.55* — which changes the **verdicts** for 98 of 6,578 claims — is classified as an
+informational/scheme change and prints only `changed keys (informational/scheme): ['s5_config_sha256']`.
+
+**Why this is a cascade, not a nit — and why it is live right now.** D-3607 has just moved the bar, and the immediate
+next step is S4 -> S5 -> S6 on the new generation at **0.55**, merging into a store whose 4,514 PASS rows were
+verified at **0.50**. Two readings will coexist. That is declared in D-3607 and is acceptable *only if the reading is
+recorded on the artifact*. Today it is not: no row column carries the bar, and the fingerprint is the only place it
+appears — where it is filed as non-substantive. A future session that adopts a checkpoint across a bar change can
+therefore produce an edition in which two populations of rows were verified under different rules and **nothing in the
+data says so**. Every downstream comparison (a census, a merge decision, a precision claim) then silently averages
+two different instruments.
+
+**The test that exposes the asymmetry.** The rule implied by the substantive set is "a change that can move a verdict
+is substantive". `nli_model` passes that test. `nli_pass_threshold` passes it just as plainly (it moved 98 verdicts
+tonight by measurement), and is excluded. The set is not wrong about the model; it is **incomplete about the bar**.
+
+**REPAIR (specified, deliberately NOT applied in this sitting — it is a T2).** Add `nli_pass_threshold` and the
+aggregation mode as FIRST-CLASS fingerprint keys, and add both to `substantive`. Consequence, stated honestly: the
+fingerprint id changes, so an existing S5 checkpoint can no longer be adopted across a bar change and must
+re-verify — which is the correct fail-closed behaviour but **is a population change** and needs its own band
+(how many checkpoints lose adoptability, and whether any in-flight run is mid-verify). Applying it in the same
+sitting as the re-mint would be smuggling a population change inside a research turn.
+
+**Boundary (D-3273).** This bug does not claim any stored row is wrong. It claims the **provenance of "which bar"`
+is not recorded, so two correct readings cannot be told apart after the fact.
+
+RE-TAKE (read-only, $0) — the headline is "is the decision bar part of the substantive input set", which must be True:
+
+    python3 -c "import re; s=open('pipeline/stage5_verify.py').read(); m=re.search(r'substantive = \((.*?)\)', s, re.S).group(1); ks=[x.strip('\",\n ') for x in m.split(',') if x.strip()]; print('substantive:', ks); print('bar is substantive:', any(k in ks for k in ('nli_pass_threshold','s5_config_sha256')))"

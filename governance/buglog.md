@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1685 decisions (census stamp 8e9289044d8c85da, 2026-11-19) · 1455 bugs (364 open / 1089 closed / 2 held; highest OPEN = BUG-1613) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1685 decisions (census stamp 8e9289044d8c85da, 2026-11-19) · 1456 bugs (365 open / 1089 closed / 2 held; highest OPEN = BUG-1614) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1685 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 946 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1685, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 364 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 13 · 🟧 HIGH 103 · 🟨 MED 197 · 🟩 LOW 51 · UNLABELLED 0 (BUG-757) of 364 open.
+> Open BUGS by severity (population = the census's 365 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 13 · 🟧 HIGH 103 · 🟨 MED 198 · 🟩 LOW 51 · UNLABELLED 0 (BUG-757) of 365 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -65,7 +65,7 @@
 >
 > **Open bugs, most severe first:** 🟥 BUG-264 · 🟥 BUG-464 · 🟥 BUG-465 · 🟥 BUG-468 · 🟥 BUG-475 · 🟥 BUG-484 · 🟥 BUG-524 · 🟥 BUG-559 · 🟥 BUG-638 · 🟥 BUG-642 · 🟥 BUG-650 · 🟥 BUG-651.
 >
-> _the face is a VIEW: 12 of 364 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 365 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 <!-- GOV-INDEX:END -->
 
 <!-- GOV-HISTORY:START (D-2981/D-2986) - below this line a face makes NO LIVE CLAIM: the INDEX sections are declared HAND INDEXES (row-joined on every run of the rail, never the authority) and the rest is DATED HISTORY (append-only). The DERIVED block above is the ONE authority for the current state. -->
@@ -52496,3 +52496,40 @@ persisted pre-image ask: (a) can the condition that advances this be prevented b
 state in which no value satisfies both arms? (c) is the pre-image removable without a diff? (d) does the writer ever
 refuse to record what it just measured? Three sites answered yes today, one of them (BUG-1611) was fixed and pinned,
 and all three were found by RUNNING the gates rather than reading them.
+
+## BUG-1614 (MED, OPEN 2026-11-19) — THE S0 STAMP GATE'S POPULATION IS ONE RUN, SO THE 592 LEGACY ROWS LEAVE ITS COUNT THE DAY THE NEXT PASS STARTS, WITHOUT ANYTHING BEING FIXED
+
+FOUND BY ASKING THE QUESTION FROM BUG-1611 ONE LAYER UP: can this fault be made to disappear by an act that fixes
+nothing? For a shrink-only ceiling the answer was "raise the config". Here it is "start a run".
+
+VERIFIED IN CODE, 2026-11-19 (read, not inferred):
+    scripts/check_s0_provenance_stamp.py:72  resolve_checkpoint(attr) -> getattr(pipeline_paths, attr)
+    pipeline/pipeline_paths.py:190           STAGE0_CHECKPOINT = S0_DIR / _rid() / checkpoint.jsonl
+    pipeline/pipeline_paths.py:127           run id = MAXWELL run_id env, else config run.default_id
+    config/pipeline_config.yaml              run.default_id = corpus-pass-20261112
+
+So the population is `knowledge pipeline/stage0_convert/<ONE run>/checkpoint.jsonl`. TODAY that run is the frozen
+batch-1 pass, whose 592 container rows were all converted BEFORE the stamp landed (d0f97b89) - which is why the rail
+is honestly red at 0 of 592, and `config/s0_provenance.yaml` says exactly that ("the honest CURRENT state ... the
+arrival of stamps is T-398's re-conversion").
+
+THE FUTURE TAX, AND IT ARRIVES SILENTLY. The next corpus pass converts NEW books and sets `run.default_id` to its own
+id. At that moment the rail's population becomes that run's rows - which ARE stamped, because the writer exists -
+so the rail turns GREEN while 592 legacy books in the previous run remain unstamped, now outside every reading. No
+edit is needed to produce that green: only time, and a batch that is already planned. The population is not the
+library the claim is about; it is the newest run that happens to be configured.
+
+WHY THIS IS NOT HYPOTHETICAL BOOKKEEPING. The claim the rail makes is "every container row is stamped". The debt below
+that claim is a property of the LIBRARY (1,531 derived rows, of which 592 have a container), and a run-scoped
+population cannot hold a library-wide debt. It is the same shape as the 371-vs-363 count defect: a number that is
+true of its subject and false of the thing the reader thinks it is about.
+
+REMEDY (declared, NOT applied - it changes what a rail's population IS, which is D-3509 clause 1 territory): make the
+population the DECLARED CORPUS (the census rows, or an explicitly listed set of runs) and carry the legacy debt as a
+declared shrink-only count, so a new pass can only ever ADD stamps to a fixed population rather than replacing the
+population with a fresh one. The alternative - pinning the run id in `config/s0_provenance.yaml` - is cheaper and also
+honest, because it makes the choice explicit and reviewable; it does not, however, make the debt visible on the day
+the pinned run is retired. Prefer the census population.
+
+WHAT IS NOT CLAIMED. The rail is not wrong today: it names its checkpoint, prints 592/0, and its config declares the
+legacy position. This bug is about the population surviving a change of run, not about today's verdict.

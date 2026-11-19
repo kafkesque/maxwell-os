@@ -2,8 +2,8 @@
   "schema_version": "1.2",
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
-  "total_ids": 1455,
-  "open_n": 364,
+  "total_ids": 1456,
+  "open_n": 365,
   "closed_n": 1089,
   "held_n": 2,
   "c15_threshold": 5,
@@ -3821,6 +3821,18 @@
         "pipeline/stage4_merge.py",
         "scripts/lib/measure.py",
         "state.json"
+      ]
+    },
+    {
+      "id": "BUG-1614",
+      "title": "(MED, OPEN 2026-11-19) \u2014 THE S0 STAMP GATE'S POPULATION IS ONE RUN, SO THE 592 LEGACY ROWS LEAVE ITS COUNT THE DAY THE NEXT PASS STARTS,",
+      "events": 1,
+      "artifacts": [
+        "checkpoint.jsonl",
+        "config/pipeline_config.yaml",
+        "config/s0_provenance.yaml",
+        "pipeline/pipeline_paths.py",
+        "scripts/check_s0_provenance_stamp.py"
       ]
     }
   ],

@@ -3,8 +3,8 @@
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
   "total_ids": 1456,
-  "open_n": 364,
-  "closed_n": 1090,
+  "open_n": 363,
+  "closed_n": 1091,
   "held_n": 2,
   "c15_threshold": 5,
   "c15_must_append_to_handoffs": true,
@@ -886,16 +886,6 @@
       "events": 1,
       "artifacts": [
         "score_claim_shape_gate.py"
-      ]
-    },
-    {
-      "id": "BUG-482",
-      "title": "OPEN (severity MED) - three checks built this week are invoked by nothing, so they cannot report",
-      "events": 1,
-      "artifacts": [
-        "scripts/check_depth_load_bearing.py",
-        "scripts/ingest_panel_column.py",
-        "scripts/score_claim_shape_gate.py"
       ]
     },
     {
@@ -4062,6 +4052,7 @@
     "BUG-476",
     "BUG-479",
     "BUG-481",
+    "BUG-482",
     "BUG-483",
     "BUG-485",
     "BUG-486",

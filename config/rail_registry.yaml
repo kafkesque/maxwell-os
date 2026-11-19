@@ -28,10 +28,30 @@ authority: D-2665
 #: `schema` LISTS ITSELF: a closure that does not cover its own description is the same defect one level up, and
 #: self-membership is what makes the NEXT stray key a fault instead of a shrug.
 schema:
-  keys: [schema, schema_version, authority, ladder, recipes, ladder_receipt, keep_awake, tiers, dormant, writers, guards, families, commit_boundary]
-  required: [ladder, recipes, dormant, writers, guards, commit_boundary]
+  keys: [schema, schema_version, authority, ladder, recipes, ladder_receipt, keep_awake, tiers, dormant, writers, guards, families, commit_boundary, scan_globs, scan_extra, declared_non_rail]
+  required: [ladder, recipes, dormant, writers, guards, commit_boundary, scan_globs]
 ladder: justfile
 recipes: [health, health-deep]     # the ladder(s) this registry governs; every other recipe is out of scope
+
+#: THE SCAN'S POPULATION (BUG-482/D-3591). BUG-482's complaint was "a check that nothing invokes is a comment"; the
+#: rail that answers it scanned only `check_*.py` / `verify_*.py`, so a GATE named `score_claim_shape_gate.py` - one
+#: of the three scripts BUG-482 names by name - was outside the population it was reported green about. A scan
+#: defined by naming is a DECLARED population, so the population is declared here, in three cells whose meanings are
+#: deliberately different: what the naming convention catches, what it cannot, and what this registry EXCLUDES.
+scan_globs: ['check_*.py', 'verify_*.py']
+
+scan_extra:
+  #: A rail the names cannot catch. `reason` is REQUIRED and is the whole point of the entry: it is the only thing
+  #: this list adds over the globs, so an entry without one is the same blind spot in a longer form.
+  - path: scripts/score_claim_shape_gate.py
+    reason: 'a GATE, not a name (D-399): it scores whether the claim-shape rule reproduces 7/7 retractions and 4/4 candidates, refusing (exit 3) until every row carries a gate bit and a named elicitor. BUG-482 named it as unseen by every recipe; the name-based scan could not see it either, which is why it is declared here by hand'
+
+declared_non_rail:
+  #: AN EXCLUSION IS A DECLARATION. This registry's invariant is "every INVARIANT has an owner". A tool that has no
+  #: caller is a different defect (reachability of TOOLS), and folding it in here would make this rail govern a
+  #: population it has no rule for. Recorded rather than dropped, because BUG-482 named it and a dropped limb is how
+  #: BUG-636 lost BUG-1613.
+  scripts/ingest_panel_column.py: 'an INGESTER (D-398, the declared SAFE panel ingester), not an invariant: nothing in it asserts anything about the corpus, so there is no verdict that could go unchecked. BUG-482 names it because no recipe invokes it - a TOOL-reachability question this rail does not answer, disclosed here so the omission is visible'
 
 #: D-2983 (BUG-759): the ladder's verdict is a MEASUREMENT, not a moment. `just health` reports a PREFIX, and a
 #: prefix read as a verdict is how the full ladder stood RED on SEVEN lines while nobody knew - a session that
@@ -205,6 +225,16 @@ dormant:
   #: `VERDICT OK`, 2 own-prefix job(s) installed, 3 declared). The reader therefore has a seat in `health` (both its
   #: --selftest and its --check) and its family is F9 MACHINE SURFACE. Removing this dormancy is the OTHER half of the
   #: promotion: an entry left here would now be the "(i) STALE dormancy" fault this rail exists to catch.
+  #: BUG-482/D-3591: THE ONE LIVE (i) FAULT, and it was a SCRIPT BUILT AFTER BUG-482 WAS FILED - the class reproducing
+  #: itself on its own repair. Its subject is `stage2_extract/corpus-pass-20261112/checkpoint.jsonl`, which MEASURED
+  #: 2026-11-19 is UNTRACKED (`git ls-files --error-unmatch` refuses it), so a ladder line would turn green health red
+  #: on a fresh clone - the same measured reason as the three entries below. Its home is the `call-deadline` recipe.
+  scripts/check_deadline_margin.py:
+    exercised_by: ['justfile']
+    reason: 'the `call-deadline` recipe (justfile) is its only invoker; its subject is the frozen batch-1 fixture (2,064 rows, UNTRACKED), so a fresh clone has no joint to measure and a ladder line would turn green health red on a fact the tree cannot repair (the same measured reason as scripts/check_absent_id_routes.py)'
+  scripts/score_claim_shape_gate.py:
+    exercised_by: ['justfile']
+    reason: 'the `claim-shape` recipe (justfile) is its only invoker, and it MAY NOT sit in the ladder: it exits 3 while 11 of its own rows (U001-U004, R033, R049, R062, R085, R087, R101, R139) carry a blank claim_shape_bit and no named elicitor - an owner data-entry fact the tree cannot repair, so a ladder line would be permanently red for a reason the ladder cannot act on (D-3273)'
   scripts/check_stale_toolcall_rows.py:
     exercised_by: ['governance/p0_p1_criteria.yaml']
     reason: 'a CRITERION of drift_monitor.py, declared as an args/cmd line in governance/p0_p1_criteria.yaml (measured 2026-09-26)'

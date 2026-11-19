@@ -13,11 +13,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1686 decisions (census stamp 468d638415a2491f, 2026-11-19) · 1456 bugs (364 open / 1090 closed / 2 held; highest OPEN = BUG-1614) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1687 decisions (census stamp 81ebfc830ba7fc34, 2026-11-19) · 1456 bugs (363 open / 1091 closed / 2 held; highest OPEN = BUG-1614) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1686 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 947 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1686, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1687 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 948 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1687, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 364 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 13 · 🟧 HIGH 103 · 🟨 MED 197 · 🟩 LOW 51 · UNLABELLED 0 (BUG-757) of 364 open.
+> Open BUGS by severity (population = the census's 363 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 13 · 🟧 HIGH 103 · 🟨 MED 196 · 🟩 LOW 51 · UNLABELLED 0 (BUG-757) of 363 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -70,7 +70,7 @@
 >
 > **Open bugs, most severe first:** 🟥 BUG-264 · 🟥 BUG-464 · 🟥 BUG-465 · 🟥 BUG-468 · 🟥 BUG-475 · 🟥 BUG-484 · 🟥 BUG-524 · 🟥 BUG-559 · 🟥 BUG-638 · 🟥 BUG-642 · 🟥 BUG-650 · 🟥 BUG-651.
 >
-> _the face is a VIEW: 12 of 364 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 363 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 <!-- GOV-INDEX:END -->
 
 <!-- GOV-HISTORY:START (D-2981/D-2986) - below this line a face makes NO LIVE CLAIM: the INDEX sections are declared HAND INDEXES (row-joined on every run of the rail, never the authority) and the rest is DATED HISTORY (append-only). The DERIVED block above is the ONE authority for the current state. -->
@@ -17154,3 +17154,51 @@ not claimed here.
 
 **State after this act:** partition LANE-A 240 / LANE-B 59 / LANE-C 49 = 348 placed (total unchanged), W-001 still
 9/15 with the same six rows, no wave disturbed.
+### D-3591 — A SCAN DEFINED BY NAME PATTERNS IS A DECLARED POPULATION
+
+**The bug says "a check that nothing invokes is a comment", and the repository had already built the rail that asks
+it.** `scripts/check_rail_registry.py` (D-2665) reports every `scripts/check_*.py` / `verify_*.py` that no ladder
+recipe invokes and no dormancy declares. It was found before a new script was written — which is D-3414's rule, *read
+the declaration before you write the remedy* — and it was **RED, on exactly one fault**. So the class was not closed,
+and it was not invisible either.
+
+**The one fault was self-inflicted, and the shape is the point.** `scripts/check_deadline_margin.py` was built this
+week to answer T-394 clause 4 — i.e. **BUG-482's class reproduced itself on a script written after the bug was filed,
+by an author who had read the bug.** Its subject is the frozen batch-1 fixture, which measured today is **untracked**
+by git, so a ladder line would turn a green `health` red on a fresh clone — the same measured reason three dormancy
+entries already carry. It is now dormant *with that reason* and with its real invoker, not promoted to a line that
+cannot fire where the tree is green.
+
+**The decision is about the scan's POPULATION.** The population was a literal in code (`RAIL_GLOBS`), and a scan
+defined by naming cannot contain a rail that is not named like one. `scripts/score_claim_shape_gate.py` is a gate by
+D-399, it is one of the three scripts **BUG-482 names by name**, and the rail built to answer BUG-482 had been
+printing *"no rail is unowned"* over a population it never looked at — **a true sentence about the wrong set**, which
+is the same defect the registry's own schema section was amended for (T-164/BUG-837). The population now lives in the
+registry as three cells whose meanings differ, because they answer three different questions:
+
+| cell | the question it answers |
+|---|---|
+| `scan_globs` | what the naming convention catches — cheap, admits new files by itself, honest about being a convention |
+| `scan_extra` | a rail the names cannot catch, **with the reason** it cannot — the reason is the whole declaration |
+| `declared_non_rail` | an exclusion **with its reason**, so a script this rail chooses not to govern is a declaration a reader can contradict |
+
+`scripts/ingest_panel_column.py` is the exclusion: an **ingester** (D-398), asserting nothing about the corpus, whose
+no-caller symptom is a *tool* reachability question — named here so it is seen to have been considered rather than
+dropped. BUG-636 dropped BUG-1613 by exactly that route.
+
+**Measured before and after.** Rail `rc=1` (one fault) → `rc=0`; population now read from the registry: 113 rail
+scripts from the globs **plus 1 declared extra, 1 declared non-rail**. `score_claim_shape_gate.py` run live returns
+**rc=3, refusing** — 11 rows carry a blank `claim_shape_bit` and no named elicitor — which is precisely why it may not
+take a ladder seat (a permanently red line for an owner data-entry fact, D-3273) and why it has a recipe instead.
+Selftest **24/24 → 30/30**: six new controls, each seen able to fail; the two disclosure lines print on every run,
+green or red.
+
+**What this does not claim.** Not that every script is reachable — tool reachability is a different question, and the
+exclusion is declared rather than hidden. Not that the gate is green — its 11 blank rows are an owner data-entry act.
+Not an amendment of BUG-482's text: the bug asked for a mechanism that makes an unreferenced check impossible to
+forget, and the mechanism now reports the two populations it reads and the reason for every exclusion.
+
+**One correction to D-3590, which is minutes older.** D-3590's record was minted (correctly, of that moment) at
+LANE-A 240 / LANE-B 59 / LANE-C 49 = 348. The artifact then corrected itself in the same act — **BUG-223 is closed and
+was still listed, so the list is 240 / 58 / 49 = 347**. The artifact is the home of the count; the decision states the
+rule. A reader comparing the two numbers finds that sentence, not a contradiction.

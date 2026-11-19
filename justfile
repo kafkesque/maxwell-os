@@ -1198,6 +1198,13 @@ call-deadline-selftest:
     @python3 scripts/check_call_deadline.py --selftest
     @python3 scripts/check_deadline_margin.py --selftest
 
+# BUG-482/D-3591: the GATE BUG-482 NAMED HAD NO CALLER, and no ladder seat either. It refuses (exit 3) until 11 of
+# its own rows carry a claim_shape_bit and a named elicitor — an owner data-entry fact — so it may not sit in `just
+# health` without turning the ladder red on something the ladder cannot act on (D-3273). Its home is this recipe,
+# which is exactly what `config/rail_registry.yaml#dormant` declares as its exerciser.
+claim-shape:
+    @python3 scripts/score_claim_shape_gate.py
+
 # T-396: the S0 provenance stamp is READ, not written and forgotten (BUG-1476/BUG-1477/D-3487).
 # Read-only: it reads the S0 checkpoint and three readers' source text — no model, no conversion. RED today by
 # design (0 of 592 container rows are stamped); the stamps arrive with T-398's re-conversion.

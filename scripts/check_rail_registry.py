@@ -29,6 +29,7 @@ from __future__ import annotations
 
 import argparse
 import dataclasses
+import fnmatch
 import os
 import pathlib
 import re
@@ -39,7 +40,14 @@ import yaml
 
 REPO = pathlib.Path(__file__).resolve().parents[1]
 CFG = REPO / "config/rail_registry.yaml"
-RAIL_GLOBS = ("check_*.py", "verify_*.py")
+#: BUG-482/D-3591: THE SCAN IS A CONFIG CELL, NOT A LITERAL HERE (C12). A scan defined by NAME PATTERNS cannot
+#: see a rail that is not named like one, so `scripts/score_claim_shape_gate.py` - a gate, named by BUG-482 itself -
+#: was invisible to the one rail built to make invisible rails impossible: it reported "no rail is unowned" over a
+#: population it never looked at. Three cells close that, and each is a DIFFERENT kind of statement:
+#:   scan_globs        what the naming convention catches (cheap, admits new files by itself)
+#:   scan_extra        a rail the names cannot catch, WITH the reason it cannot - the reason IS the declaration
+#:   declared_non_rail an EXCLUSION with its reason, so a script this rail chooses not to govern is a declaration a
+#:                     reader can contradict rather than a blind spot (the `disclosed_uncovered` pattern).
 RECIPE = re.compile(r"^([A-Za-z0-9_-]+):")
 SCRIPT = re.compile(r"((?:scripts|pipeline)/[\w./-]+\.py)")
 GUARDS = {"fatal": "exit 1", "tri_state": "[ $? -eq 2 ]"}
@@ -274,6 +282,38 @@ def audit(ladder: str, discovered: list[str], cfg: dict, exists=lambda p: True,
         if script in invoked:
             faults.append(f"(i) STALE dormancy: {script} is declared dormant and IS invoked by the ladder")
 
+    # (v) THE SCAN'S OWN BLIND SPOT (BUG-482/D-3591). A name-based scan is a DECLARED population, and a population
+    # defined by naming cannot contain a rail that is not named like one. So an entry here is checked for the four
+    # things that make it a declaration rather than a convenience: a path, a REASON (the only thing the entry adds
+    # over the glob), no overlap with the globs (two homes for one fact), and existence (C19).
+    globs = [str(g) for g in (cfg.get("scan_globs") or [])]
+    for entry in (cfg.get("scan_extra") or []):
+        path = str((entry or {}).get("path") or "").strip()
+        if not path:
+            faults.append("(v) a scan_extra entry declares no path - an unnamed rail is a blind spot by construction")
+            continue
+        if not str((entry or {}).get("reason") or "").strip():
+            faults.append(f"(v) scan_extra declares {path} with NO REASON - the reason is the whole declaration, "
+                          f"because the name-based scan could not reach it")
+        if any(fnmatch.fnmatch(pathlib.Path(path).name, g) for g in globs):
+            faults.append(f"(v) scan_extra declares {path}, which scan_globs ALREADY matches - a second home for "
+                          f"one fact (C12); widen nothing twice")
+        if not exists(path):
+            faults.append(f"(v) scan_extra declares {path}, which DOES NOT EXIST (C19)")
+
+    # (vi) AN EXCLUSION IS A DECLARATION. BUG-482 named three scripts; two do not carry a rail name at all. A script
+    # this registry chooses NOT to govern must say so WITH a reason, and must not simultaneously be covered by the
+    # scan - a map that contradicts itself settles nothing.
+    for path, reason in sorted((cfg.get("declared_non_rail") or {}).items()):
+        if not str(reason or "").strip():
+            faults.append(f"(vi) declared_non_rail names {path} with NO REASON - an unexplained exclusion is "
+                          f"indistinguishable from an oversight")
+        if path in discovered:
+            faults.append(f"(vi) declared_non_rail names {path}, which the SCAN covers - the exclusion contradicts "
+                          f"the scan, and the contradiction is the fault, not either side alone")
+        if not exists(path):
+            faults.append(f"(vi) declared_non_rail names {path}, which DOES NOT EXIST (C19)")
+
     # COMMIT BOUNDARY (BUG-564/D-2687): a dormancy claim says WHICH file exercises a rail; it cannot say the file
     # still DOES, nor that it is the file GIT RUNS. This hook lives OUTSIDE the synced tree (BUG-500), so no diff
     # would show a deleted line - and no diff would show a deleted EXEC BIT either. Both are settled by ONE pure
@@ -339,11 +379,21 @@ def load_cfg() -> dict:
     return cfg
 
 
-def discover() -> list[str]:
+def discover(cfg: dict) -> list[str]:
+    """The rail population: what the declared globs catch PLUS what scan_extra names by hand.
+
+    The globs are READ from the registry (C12): a pattern restated in code is a second home for the scan's own
+    definition, and the entry that widened it would then have to be edited in two places.
+    """
+    globs = [str(g) for g in (cfg.get("scan_globs") or [])]
     out: set[str] = set()
-    for g in RAIL_GLOBS:
+    for g in globs:
         for p in sorted((REPO / "scripts").glob(g)):
             out.add(str(p.relative_to(REPO)))
+    for entry in (cfg.get("scan_extra") or []):
+        path = str((entry or {}).get("path") or "").strip()
+        if path:
+            out.add(path)
     return sorted(out)
 
 
@@ -351,9 +401,12 @@ def discover() -> list[str]:
 def selftest() -> int:
     """Known-answer controls over SYNTHETIC ladders: a registry that never reports a fault is not a registry."""
     schema = {"keys": ["schema", "schema_version", "authority", "ladder", "recipes", "ladder_receipt",
-                       "dormant", "writers", "guards", "families", "commit_boundary"],
-              "required": ["ladder", "recipes", "dormant", "writers", "guards", "commit_boundary"]}
-    base = {"schema": schema, "recipes": ["health"], "ladder": "justfile", "dormant": {}, "writers": {}, "guards": {}}
+                       "dormant", "writers", "guards", "families", "commit_boundary",
+                       "scan_globs", "scan_extra", "declared_non_rail"],
+              "required": ["ladder", "recipes", "dormant", "writers", "guards", "commit_boundary",
+                           "scan_globs"]}
+    base = {"schema": schema, "recipes": ["health"], "ladder": "justfile", "dormant": {}, "writers": {}, "guards": {},
+            "scan_globs": ["check_*.py", "verify_*.py"]}
     ok = fail = 0
 
     def check(name: str, got: int, want: int, why: str) -> None:
@@ -380,6 +433,40 @@ def selftest() -> int:
     f, _ = audit(L, [], {**base, "dormant": {"scripts/check_a.py": {"exercised_by": ["justfile"],
                                                                    "reason": "fixture"}}})
     check("stale_dormancy", len([x for x in f if "STALE" in x]), 1, "a dormancy that IS invoked is stale (i)")
+
+    # BUG-482/D-3591: THE SCAN'S BLIND SPOT. Four controls, one per thing that makes a scan_extra entry a
+    # declaration: the reason, the redundancy with the globs, the path, and existence. The PAIRS matter - the same
+    # entry is silent when it is complete and refused when one half is missing, so a rule that fires on every entry
+    # (or on none) fails a control.
+    f, _ = audit(L, ["scripts/check_a.py"], {**base, "scan_extra": [
+        {"path": "scripts/score_claim_shape_gate.py", "reason": "a gate the globs cannot catch"}]},
+        exists=lambda p: True)
+    check("scan_extra_declared", len(f), 0, "a scan_extra entry with a path and a reason is silent")
+
+    f, _ = audit(L, ["scripts/check_a.py"], {**base, "scan_extra": [
+        {"path": "scripts/score_claim_shape_gate.py", "reason": "  "}]})
+    check("scan_extra_without_a_reason", len([x for x in f if "(v)" in x]), 1,
+          "a scan_extra entry with NO REASON is reported: the reason is the declaration")
+
+    f, _ = audit(L, ["scripts/check_a.py"], {**base, "scan_extra": [
+        {"path": "scripts/check_a.py", "reason": "already matched by the globs"}]})
+    check("scan_extra_duplicates_the_globs", len([x for x in f if "ALREADY matches" in x]), 1,
+          "an entry the globs already match is a second home for one fact (C12)")
+
+    f, _ = audit(L, ["scripts/check_a.py"], {**base, "scan_extra": [
+        {"path": "scripts/gone.py", "reason": "fixture"}]}, exists=lambda p: False)
+    check("scan_extra_path_absent", len([x for x in f if "DOES NOT EXIST" in x]), 1,
+          "a scan_extra entry whose path is gone is reported (C19)")
+
+    f, _ = audit(L, ["scripts/check_a.py"], {**base, "declared_non_rail": {
+        "scripts/ingest_panel_column.py": ""}})
+    check("non_rail_without_a_reason", len([x for x in f if "(vi)" in x]), 1,
+          "an EXCLUSION with no reason is indistinguishable from an oversight (vi)")
+
+    f, _ = audit(L, ["scripts/check_a.py"], {**base, "declared_non_rail": {
+        "scripts/check_a.py": "contradicts the scan"}})
+    check("non_rail_contradicts_the_scan", len([x for x in f if "contradicts the scan" in x]), 1,
+          "a non-rail that the SCAN covers is a contradiction, and the contradiction is the fault")
 
     f, _ = audit(L, ["scripts/check_a.py"], {**base, "guards": {"scripts/check_a.py": "tri_state"}})
     check("guard_ladder_disagree", len([x for x in f if "(ii)" in x]), 1, "declared guard != ladder guard (ii)")
@@ -508,7 +595,7 @@ def main() -> int:
         return selftest()
     cfg = load_cfg()
     text = (REPO / str(cfg["ladder"])).read_text(encoding="utf-8")
-    rails = discover()
+    rails = discover(cfg)
     declared = sorted(set(rails) | set(cfg.get("dormant") or {}) | set(cfg.get("writers") or {}))
     gd = subprocess.run(["git", "rev-parse", "--git-dir"], cwd=REPO, capture_output=True, text=True)
     gitdir = pathlib.Path(gd.stdout.strip()).resolve() if gd.returncode == 0 and gd.stdout.strip() else None
@@ -551,13 +638,21 @@ def main() -> int:
           f"{len(census['writers'])} declared writer(s)")
     for name, g in sorted(census["guards"].items()):
         print(f"  guard {g:11s} {name}")
+    #: The exclusions print on EVERY run, green or red: an exclusion a reader only finds by opening the config is
+    #: the same blind spot in a politer form.
+    for entry in (cfg.get("scan_extra") or []):
+        print(f"  extra  {str(entry.get('path')):56s} {str(entry.get('reason'))[:110]}")
+    for path, reason in sorted((cfg.get("declared_non_rail") or {}).items()):
+        print(f"  non-rail {path:54s} {str(reason)[:110]}")
     if faults:
         print(f"\nFAIL rail registry: {len(faults)} fault(s) - every rail needs an owner for its invariant:")
         for x in faults:
             print("  - " + x)
         return 1
     print("  ok   no rail is unowned: every rail is invoked or declared dormant with an existing exerciser, every "
-          "declared writer's remedy is proven by the ladder, no declared guard disagrees with the ladder, the "
+          "declared writer's remedy is proven by the ladder, no declared guard disagrees with the ladder, and the "
+          "scan's own blind spot is DECLARED (" + str(len(cfg.get("scan_extra") or [])) + " extra "
+          "rail(s), " + str(len(cfg.get("declared_non_rail") or {})) + " declared non-rail(s)); the "
           "REGISTRY'S OWN SCHEMA is closed (" + str(census["schema_keys"]) + " declared key(s), no stray "
           "top-level declaration), and the COMMIT BOUNDARY is the file git runs (" + str(boundary.resolved) +
           "), executable, holding every line")

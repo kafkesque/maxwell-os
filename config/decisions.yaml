@@ -43918,3 +43918,101 @@ decisions:
     reading only ever fills gaps. That is a separate decision and it is not claimed here.
 
     '
+- id: D-3591
+  state: ACTIVE
+  date: 2026-11-19
+  by: assistant (BUG-482 closure; the scan's declared population)
+  category: RAIL REACHABILITY / A SCAN'S POPULATION IS A DECLARATION (BUG-482, T-164/BUG-837, D-3414, D-3031, D-3507)
+  title: A SCAN DEFINED BY NAME PATTERNS IS A DECLARED POPULATION - THE RAIL THAT MAKES INVISIBLE RAILS IMPOSSIBLE COULD NOT SEE A GATE THAT WAS NOT NAMED LIKE ONE, SO THE POPULATION MOVES INTO THE REGISTRY
+    AS THREE CELLS WITH THREE DIFFERENT MEANINGS
+  bugs:
+  - BUG-482
+  does_not_supersede:
+  - D-3024
+  - D-3031
+  - D-3413
+  - D-3414
+  files:
+  - scripts/check_rail_registry.py
+  - config/rail_registry.yaml
+  - justfile
+  - governance/buglog.md
+  decision: "BUG-482 SAYS \"A CHECK THAT NOTHING INVOKES IS A COMMENT\", and the repository answered it by building the rail that\nasks exactly that: `scripts/check_rail_registry.py` (D-2665) reports every\
+    \ `scripts/check_*.py` / `verify_*.py`\nthat no ladder recipe invokes and no dormancy declares. That rail was found BEFORE a new script was written, which\nis D-3414's rule - read the declaration before\
+    \ you write the remedy - and it was RED, on ONE fault, so the class\nwas neither closed nor invisible. What follows is what the fault and the rail itself taught.\n\nFIRST, THE LIVE FAULT WAS SELF-INFLICTED\
+    \ AND THE SHAPE IS THE POINT. The one (i) fault was\n`scripts/check_deadline_margin.py`, a rail BUILT THIS WEEK to answer T-394 clause 4 - i.e. BUG-482's class\nreproduced itself on a script written\
+    \ after the bug was filed, by an author who had read the bug. Its subject is\nthe frozen batch-1 fixture, which MEASURED 2026-11-19 is UNTRACKED by git, so a ladder line would turn a green\n`health`\
+    \ red on a fresh clone: the same measured reason three dormancy entries already carry. Declared dormant with\nthat reason and with its real invoker (`call-deadline`), rather than promoted to a ladder\
+    \ line that cannot fire\nwhere the tree is green.\n\nSECOND, AND THIS IS THE DECISION: the scan's POPULATION was a literal in code (`RAIL_GLOBS`), and a scan defined by\nNAMING cannot contain a rail\
+    \ that is not named like one. `scripts/score_claim_shape_gate.py` is a GATE by D-399,\nit is one of the three scripts BUG-482 names BY NAME, and the rail built to answer BUG-482 had been printing \"\
+    no\nrail is unowned\" over a population it never looked at - a TRUE sentence about the WRONG SET, which is the same\ndefect the registry's own schema section was amended for (T-164/BUG-837: a registry\
+    \ that can lose a section\nsilently reports green about what remains). The population therefore leaves the code and becomes three cells whose\nMEANINGS differ, because they answer three different questions:\n\
+    \  scan_globs         what the naming convention catches - cheap, admits new files by itself, and honest about being\n                     a convention rather than a census;\n  scan_extra         a\
+    \ rail the names cannot catch, WITH the reason it cannot. The reason is REQUIRED because it is\n                     the only thing the entry adds over the globs: an entry without one is the same blind\
+    \ spot in a\n                     longer form;\n  declared_non_rail  an EXCLUSION with its reason, so a script this registry chooses NOT to govern is a declaration\n                     a reader can\
+    \ contradict rather than an omission nobody sees (the `disclosed_uncovered` pattern).\n`scripts/ingest_panel_column.py` is the exclusion: it is an INGESTER (D-398), it asserts nothing about the corpus,\n\
+    and folding it in would make this rail govern a population it has no rule for. Its no-caller symptom is a TOOL\nreachability question, named here so the reader sees it was considered rather than dropped\
+    \ - BUG-636 dropped\nBUG-1613 by exactly this route.\n\nTHIRD, THE RULE THE SCAN NOW ENFORCES ON ITSELF, which is why this is a decision and not a config edit: a\nname-based scan may be WIDENED but\
+    \ may never be SILENTLY NARROWER than the rails it claims to cover, and every\nnarrowing it does make must be a line a reader can read and contradict. The registry's closed schema set\n(T-164/BUG-837)\
+    \ grew by exactly three keys for this, and the rail warns when a `scan_extra` entry is REDUNDANT\n(already matched by a glob - two homes for one fact, C12), when it carries no reason, when it names\
+    \ a path that\ndoes not exist (C19), and when a `declared_non_rail` entry CONTRADICTS the scan it is excluded from.\n"
+  measured: 'MEASURED 2026-11-19, $0, no corpus act. `scripts/check_rail_registry.py` BEFORE: rc=1, exactly one fault - "(i) a
+
+    rail NOTHING RUNS: scripts/check_deadline_margin.py ... (BUG-492)". AFTER: rc=0, with the population read from the
+
+    registry: 113 rail script(s) on disk (the 113 that RAIL_GLOBS reached) plus 1 declared extra, 1 declared non-rail.
+
+    The two scripts BUG-482 named that the globs could never catch were verified present and unreached:
+
+    `score_claim_shape_gate.py` (justfile=0, registry=0 before this act) and `ingest_panel_column.py` (justfile=0,
+
+    registry=0). `score_claim_shape_gate.py` run live: rc=3, REFUSING - "blank claim_shape_bit: [''U001'',''U002'',''U003'',
+
+    ''U004'',''R033'',''R049'',''R062'',''R085'',''R087'',''R101'',''R139'']; no named elicitor: [same 11]" - which is WHY it may not
+
+    take a ladder seat (a permanently red line for an owner data-entry fact, D-3273) and why it has a recipe instead.
+
+    `ingest_panel_column.py`''s subject: an ingester with no verdict. Selftest 24/24 before, 30/30 after: six new
+
+    controls, each seen able to FAIL - scan_extra without a reason, an entry the globs already match, an absent path, a
+
+    non-rail without a reason, a non-rail that contradicts the scan, and the clean pair that must stay silent.
+
+    '
+  verification: 'Re-runnable in one command each: `python3 scripts/check_rail_registry.py` (rc=0) and `--selftest` (30/30). The
+
+    census line prints the population it actually read, not the one it assumed, and the two disclosure lines print on
+
+    EVERY run whether the verdict is green or red - an exclusion a reader only finds by opening the config is the same
+
+    blind spot in a politer form. `just claim-shape` is the exerciser the dormancy entry names, so the declaration is
+
+    checkable against the ladder''s own text rather than against a promise.
+
+    '
+  rationale: 'THE CLASS, EARNED: a control is only as wide as its POPULATION, and a population defined inside the control is a
+
+    population nobody can review. The repository has now paid for this four times in three shapes - the 371-vs-363
+
+    open-bug count (a snapshot quoted in prose), the BUG-1611 deadlock (a pre-image that could not advance), the lane
+
+    partition (a reading inherited as a fact), and now a scan (a population declared in code). The mechanical test is
+
+    the same every time: ASK WHAT MEASUREMENT WOULD CHANGE THE NUMBER, and if the answer is "none", it is a belief.
+
+
+    WHAT THIS DOES NOT CLAIM. It does not make every script reachable: reachability of TOOLS is a different question
+
+    and `ingest_panel_column.py` is named as out of scope WITH its reason, not silently. It does not put
+
+    `score_claim_shape_gate.py` in the ladder: it must stay out until its 11 blank rows carry a gate bit and a named
+
+    elicitor, and that is an owner data-entry act - the recipe exists so the instrument has a caller, not so it can be
+
+    called green. And it does not amend BUG-482''s own text: the bug asked for a mechanism that makes an unreferenced
+
+    check impossible to forget, and the mechanism now reports the two populations it reads and the reason for every
+
+    exclusion.
+
+    '

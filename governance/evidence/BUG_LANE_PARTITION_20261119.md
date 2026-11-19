@@ -106,6 +106,12 @@ it is not re-extraction, and no new corpus is produced.
 | — genuinely CORPUS | 62 | **36** |
 | — closable from this act | — | **0** (see above: each of the three keeps a named limb) |
 
+**D-3590's record was minted at 348 / 59, minutes before this correction, and that is not a contradiction.** The
+sentence was true of the artifact at the moment of mint; the artifact then corrected itself in the same act. **The
+artifact is the home of the count** (it is what `config/lane_a_waves.yaml#partition.artifact` parses), and a decision
+states a rule. D-3591 carries the one-line reconciliation so a reader who compares the two numbers finds the
+explanation rather than a discrepancy.
+
 ## What this does NOT claim
 
 1. **Not** that the 18 candidates are closable — only that their proof needs no compute. Each must be run; two of the

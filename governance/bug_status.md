@@ -2,7 +2,7 @@
 
 Re-derive with `python3 scripts/bug_status.py` (source: `governance/buglog.md`).
 
-**364 open** / 1090 closed / 2 held of 1456 ids.
+**363 open** / 1091 closed / 2 held of 1456 ids.
 C15 append-to-handoffs required: **True** (threshold 5).
 
 **DIVERGENT 0** open id(s) whose OWN last paragraph claims a
@@ -111,7 +111,6 @@ closure that no header event records (BUG-481). They stay counted OPEN - the hea
 | BUG-477 | (LOW) - OPEN - the FORM coder columns are `label (margin)` strings, and `owner_form` is declared but empty | 1 |
 | BUG-478 | OPEN (severity HIGH) - the only declared panel ingester REWRITES the ANCHOR-4 workbook and blanks the owner's adjudicated cells | 1 |
 | BUG-480 | OPEN (severity MED) - the CLAIM-SHAPE gate is a perfect screen and a weak classifier: 10/11, not shippable | 1 |
-| BUG-482 | OPEN (severity MED) - three checks built this week are invoked by nothing, so they cannot report | 1 |
 | BUG-484 | (CRITICAL) - OPEN | 1 |
 | BUG-520 | (MED, DETECTOR LANDED 2026-09-26) - a silent repair is not a protection from crashing; it is a protection from NOTICING | 2 |
 | BUG-524 | (CRITICAL, OPEN 2026-09-26) - the STORES and COLUMNS axes had NO machine: two rails land, and their own controls found 3 defects in the | 1 |

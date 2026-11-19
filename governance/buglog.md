@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1686 decisions (census stamp 468d638415a2491f, 2026-11-19) · 1456 bugs (364 open / 1090 closed / 2 held; highest OPEN = BUG-1614) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1687 decisions (census stamp 81ebfc830ba7fc34, 2026-11-19) · 1456 bugs (363 open / 1091 closed / 2 held; highest OPEN = BUG-1614) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1686 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 947 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1686, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1687 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 948 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1687, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 364 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 13 · 🟧 HIGH 103 · 🟨 MED 197 · 🟩 LOW 51 · UNLABELLED 0 (BUG-757) of 364 open.
+> Open BUGS by severity (population = the census's 363 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 13 · 🟧 HIGH 103 · 🟨 MED 196 · 🟩 LOW 51 · UNLABELLED 0 (BUG-757) of 363 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -65,7 +65,7 @@
 >
 > **Open bugs, most severe first:** 🟥 BUG-264 · 🟥 BUG-464 · 🟥 BUG-465 · 🟥 BUG-468 · 🟥 BUG-475 · 🟥 BUG-484 · 🟥 BUG-524 · 🟥 BUG-559 · 🟥 BUG-638 · 🟥 BUG-642 · 🟥 BUG-650 · 🟥 BUG-651.
 >
-> _the face is a VIEW: 12 of 364 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 363 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 <!-- GOV-INDEX:END -->
 
 <!-- GOV-HISTORY:START (D-2981/D-2986) - below this line a face makes NO LIVE CLAIM: the INDEX sections are declared HAND INDEXES (row-joined on every run of the rail, never the authority) and the rest is DATED HISTORY (append-only). The DERIVED block above is the ONE authority for the current state. -->
@@ -52592,3 +52592,50 @@ WHY THIS MATTERS BEYOND THE ROW. It is the first LANE-B row closed without a cor
 of the rest: the lane was populated by "the closing act is a pipeline act", and nobody asked whether the act in
 question needs COMPUTE or only a READ. D-3474 clause 3 forbids RE-EXTRACTION (its words: "a rerun would re-spend
 ~117 h to produce rows the same gate would hold"); it does not forbid reading what those rows already recorded.
+
+## BUG-482 (MED, CLOSED 2026-11-19 by D-3591) — "A CHECK THAT NOTHING INVOKES IS A COMMENT": THE MECHANISM EXISTED, IT WAS RED, AND ITS OWN SCAN WAS NARROWER THAN THE BUG
+
+CLOSED ON ONE RUN OF THE MECHANISM THE BUG ASKED FOR, plus a repair to that mechanism's population. The bug was filed
+2026-09-25 saying three checks built in one week are invoked by nothing, and that the ROOT CAUSE is "`just health` is
+a hand-maintained list. Adding a rail is an edit to a prose block, and nothing" — the sentence stops there in the
+original, and it did not need finishing: nothing made the omission VISIBLE.
+
+EVERY LIMB THE BUG'S OWN TEXT NAMES, ACCOUNTED (the rule BUG-636 broke by dropping BUG-1613):
+
+| limb | disposition | proof |
+|---|---|---|
+| `scripts/check_depth_load_bearing.py` | INVOKED by the ladder (`justfile:180`, `|| exit 1`) and declared in the registry's own family list | run live: **rc=0** — "depth load-bearing: enabled=False decided=D-394 -- PROHIBITIVE (axis declared NOT load-bearing)" |
+| `scripts/ingest_panel_column.py` | **declared_non_rail** with its reason: an INGESTER (D-398), asserting nothing about the corpus, so the no-caller symptom is a TOOL-reachability question this registry does not govern | the exclusion prints on every run of the rail, green or red |
+| `scripts/score_claim_shape_gate.py` | SCANNED (it is a gate by D-399 whose name `check_*`/`verify_*` could never catch), declared dormant with its reason, and given a caller: `just claim-shape` | run live: **rc=3, REFUSING** — "blank claim_shape_bit: ['U001','U002','U003','U004','R033','R049','R062','R085','R087','R101','R139']; no named elicitor: [same 11]" |
+
+WHY THE LAST ONE IS A CLOSURE AND NOT A NEW BUG. A gate that refuses because 11 of its own rows lack a gate bit and a
+named elicitor cannot take a ladder seat — that would put a permanently red line in `health` for an owner data-entry
+fact the tree cannot repair (D-3273). What the bug asked for is a CALLER, and a recipe is a caller. Its 11 blank rows
+are an owner act and they are named, not hidden.
+
+THE MECHANISM WAS FOUND, NOT BUILT (D-3414). `scripts/check_rail_registry.py` (D-2665) already asks exactly the bug's
+question and was **RED on one fault**: `scripts/check_deadline_margin.py`, a rail built THIS WEEK — BUG-482's class
+reproducing itself on a script written by an author who had read BUG-482. Its subject is the frozen batch-1 fixture,
+which MEASURED today is UNTRACKED by git, so a ladder line would turn a green `health` red on a fresh clone; it is
+declared dormant with that measured reason and its real invoker, not promoted to a line that cannot fire.
+
+THE SECOND DEFECT WAS THE ONE THAT MATTERED, AND IT WAS THE REGISTRY'S OWN (D-3591). The scan's population was a
+LITERAL in code (`RAIL_GLOBS = ("check_*.py", "verify_*.py")`), so the rail built to make invisible rails impossible
+had been printing "no rail is unowned" over a population it never looked at — a TRUE sentence about the WRONG SET, and
+`score_claim_shape_gate.py` — one of the three scripts THIS BUG NAMES — was outside it. The population is now three
+cells in `config/rail_registry.yaml`: `scan_globs` (what a naming convention catches), `scan_extra` (a rail the names
+cannot catch, WITH the reason — the reason is the whole declaration), and `declared_non_rail` (an exclusion with its
+reason, so choosing not to govern a script is a line a reader can contradict). The rail also faults when a `scan_extra`
+entry is redundant with the globs (two homes for one fact, C12), carries no reason, names an absent path (C19), or when
+a `declared_non_rail` entry contradicts the scan.
+
+MEASURED. Rail BEFORE: rc=1, exactly one fault. AFTER: **rc=0**, population read from the registry — 113 rail scripts
+from the globs **plus 1 declared extra and 1 declared non-rail**, both disclosed in the output on every run. Selftest
+**24/24 before, 30/30 after**: six new controls, and the pairs are chosen so a rule that fires on everything (or
+nothing) fails one of them.
+
+WHAT IS NOT CLAIMED. Not that every script in the repo is reachable — tool reachability is a different question and the
+one exclusion is declared with its reason. Not that `score_claim_shape_gate.py` is green — it refuses, and it must,
+until its 11 cells are filled. And not that a NEW rail cannot be added without a ladder line: it still can be, for the
+minutes until somebody runs the ladder — but the ladder now names it as a fault, which is the whole difference between
+a comment and a control.

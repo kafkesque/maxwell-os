@@ -62,17 +62,23 @@ sys.path.insert(0, str(ROOT))
 import yaml  # noqa: E402
 
 from pipeline.schema_accessor import ISOR_SCORE_TOLERANCE, isor_score  # noqa: E402
+
+#: D-3604: the TWO strength ladders (label and rating) are read from their ONE declared home, never restated here.
 from pipeline.serving_gate import (  # noqa: E402
     derive_epistemic_status,
     factual_check,
+    label_rank,
     load_label_config,
+    rating_rank,
 )
 
 GATE_CONFIG = ROOT / "config" / "serving_gate.yaml"
 DECISIONS = ROOT / "config" / "decisions.yaml"
 RECEIPT = ROOT / "governance" / "isor_rederivation_receipt.jsonl"
 WRITER = "scripts/rederive_isor_store.py"
-RANK = {"weak": 0, "medium": 1, "strong": 2}
+#: D-3604: the rating ladder is DECLARED in config/serving_gate.yaml#isor_rating.vocabulary and read through
+#: `pipeline.serving_gate.rating_rank` - this script used to hold a literal `{"weak": 0, "medium": 1, "strong": 2}`
+#: (C12: an ontology in code) and so did every future reader, each agreeing with the others by coincidence.
 EXIT_OK, EXIT_REFUSED, EXIT_UNREADABLE = 0, 1, 2
 
 
@@ -168,24 +174,6 @@ def _composite_agrees(stored: dict[str, Any], derived: dict[str, Any]) -> bool:
 WITNESS_KEYS: tuple[tuple[str, str], ...] = (("n_sources", "source_ids"), ("n_domains", "domains"))
 
 
-def label_rank(label: str, lab_cfg: dict[str, Any]) -> int:
-    """Where a label sits on the DECLARED strength ladder, as an index (0 = strongest).
-
-    The ladder is never restated here: `config/serving_gate.yaml#epistemic_label.vocabulary` declares the values in
-    strength order (corroborated, source-supported, cross-source-unverified, speculative), and an unknown or absent
-    label ranks LAST so that any comparison against it refuses rather than promotes (C16).
-
-    Args:
-        label: the epistemic label.
-        lab_cfg: the declared ontology.
-
-    Returns:
-        The index in the declared vocabulary, or its length when the label is not declared.
-    """
-    vocab = [str(v) for v in (lab_cfg.get("vocabulary") or [])]
-    return vocab.index(label) if label in vocab else len(vocab)
-
-
 def stale_witness(stored: dict[str, Any], row: dict[str, Any]) -> list[str]:
     """The stored object's OWN component counts that disagree with the lists it claims to summarise (BUG-1616).
 
@@ -279,7 +267,9 @@ def plan(rows: list[dict[str, Any]], lab_cfg: dict[str, Any]) -> dict[str, Any]:
                                "served": str(row.get("status") or "") == "PASS",
                                "limb": "composite", "witness": witness})
             continue
-        if RANK.get(str(derived.get("rating")), 0) > RANK.get(str(stored.get("rating")), 0):
+        #: D-3604: `0` is the STRONGEST rung on the declared ladder, so "derived is stronger" is a SMALLER index. An
+        #: undeclared rating ranks last, which fails closed in the refusing direction (no comparison can promote it).
+        if rating_rank(derived.get("rating")) < rating_rank(stored.get("rating")):
             #: BUG-1616 clause 8(b), owner-approved: the refusal is KEPT for a row whose inputs never moved, and
             #: LIFTED for a row carrying a stale-snapshot witness. Two different facts, two named guards.
             if not witness:

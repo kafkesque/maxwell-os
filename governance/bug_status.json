@@ -2,8 +2,8 @@
   "schema_version": "1.2",
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
-  "total_ids": 1464,
-  "open_n": 367,
+  "total_ids": 1465,
+  "open_n": 368,
   "closed_n": 1095,
   "held_n": 2,
   "c15_threshold": 5,
@@ -4225,16 +4225,28 @@
     {
       "id": "BUG-1622",
       "title": "(HIGH, OPEN 2026-11-19) \u2014 A RE-RUN MERGES INTO THE EXISTING EDITION WHILE CLAIMING TO BE A NEW RUN: `fb_id` IS SHA-256(name|definition) AND",
-      "events": 1,
+      "events": 2,
       "retake": true,
       "artifacts": [
         "config/anchor_family.yaml",
         "pipeline/stage2_extract.py",
         "pipeline/stage2_singletons.py",
+        "pipeline/stage5_verify/rechunk-v4-20260929/checkpoint.jsonl",
         "pipeline/stage6_commit.py",
         "pipeline/stamp.py",
         "schemas.py",
+        "scripts/plan_merge.py",
         "stage6_commit.py"
+      ]
+    },
+    {
+      "id": "BUG-1623",
+      "title": "(HIGH, OPEN 2026-11-19) \u2014 SIX CLAIMS WERE VERIFIED AT S5, ARE PRESENT IN THE S6 CHECKPOINT, AND ARE ABSENT FROM THE STORE \u2014 FOUR OF THEM",
+      "events": 1,
+      "retake": true,
+      "artifacts": [
+        "pipeline/stage6_commit/rechunk-v4-20260929/checkpoint.jsonl",
+        "scripts/plan_merge.py"
       ]
     }
   ],

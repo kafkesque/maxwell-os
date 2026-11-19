@@ -146,6 +146,33 @@ epistemic_label:
     - {label: speculative,             requires_factual_pass: false}
   fallback: speculative
 
+#: THE ISOR RATING LADDER (D-3604). Declared in STRENGTH order, strongest first, exactly as the label ladder above is -
+#: so "index 0" means "strongest" for BOTH, and a reader that compares two values never has to know which convention it
+#: is holding. WHY IT IS DECLARED HERE AND NOT IN CODE: until this block existed the ladder was a literal
+#: `RANK = {"weak": 0, "medium": 1, "strong": 2}` inside a repair script - a hardcoded ordering that decides whether a
+#: write is a STRENGTHENING (refused) or a weakening (allowed), which is an ontology, not an implementation detail (C12).
+#: Two writers now compare ratings against ONE declared ladder instead of agreeing by coincidence (C21).
+isor_rating:
+  vocabulary: [strong, medium, weak]
+
+#: THE EDITION MERGE POLICY (D-3604, BUG-1622). When a re-run produces a claim the store already holds, the S6 write
+#: must classify the pair before it replaces anything, because `fb_id` is content-addressed and the primary key is
+#: global: an unclassified write can silently DOWNGRADE a served record, and no receipt says it happened.
+#: The five classes and their actions are declared here; the classifier reads them, and none of them is invented in code.
+edition_merge:
+  #: A claim the store does not hold. The only class that is GROWTH.
+  new: insert
+  #: Same claim, and the stored record already equals the incoming one. Nothing to write.
+  unchanged: skip
+  #: The incoming record is STRONGER on at least one ladder and weaker on none.
+  strengthened: write
+  #: The incoming record is WEAKER on any ladder. HELD, never written (owner word 2026-11-19: "weakened: always hold").
+  #: A re-run may discover that it knows less than the stored record; it may not act on that discovery by replacing it.
+  weakened: hold
+  #: Same strength, different evidence (the witness set moved: source_ids / source_books / domains). Written, because the
+  #: record's CLAIM is unchanged while its PROVENANCE is now truer - and the receipt names the delta.
+  provenance_changed: write
+
 # The RAIL over the live store: the D274a invariant, evaluated against rows rather than asserted by the
 # writer (BUG-499). Every path, column name and tolerance lives HERE - the check script hardcodes none of
 # them (C12). The rule itself is NOT re-declared: the script imports pipeline.serving_gate (C21).

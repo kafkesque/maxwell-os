@@ -149,6 +149,64 @@ def assert_invariant(
 
 
 _label_cache: dict[str, Any] | None = None
+_ladder_cache: dict[str, Any] | None = None
+
+
+def label_rank(label: object, lab_cfg: dict[str, Any]) -> int:
+    """Where a label sits on the DECLARED strength ladder, as an index (0 = strongest).
+
+    The ladder is never restated here: `config/serving_gate.yaml#epistemic_label.vocabulary` declares the values in
+    strength order, and an unknown or absent label ranks LAST so that any comparison against it refuses rather than
+    promotes (C16).
+
+    Args:
+        label: the epistemic label.
+        lab_cfg: the declared ontology (from load_label_config).
+
+    Returns:
+        The index in the declared vocabulary, or its length when the label is not declared.
+    """
+    vocab = [str(v) for v in (lab_cfg.get("vocabulary") or [])]
+    return vocab.index(str(label)) if str(label) in vocab else len(vocab)
+
+
+def load_rating_ladder() -> dict[str, Any]:
+    """Load (and cache) the `isor_rating` block - the DECLARED strength order of the rating.
+
+    Read from the FILE and not from `load_config()`, deliberately: `load_config()` returns the nested
+    `serving_gate:` block, while the ontologies (`epistemic_label`, `isor_rating`) are declared at the top level
+    beside the rail. Reading the wrong block would have raised "no declared ladder" on a file that declares one -
+    which is what the first version of this function did, loudly, in its own control.
+    """
+    global _ladder_cache
+    if _ladder_cache is None:
+        with CONFIG_PATH.open(encoding="utf-8") as f:
+            doc = yaml.safe_load(f) or {}
+        block = doc.get("isor_rating")
+        if not isinstance(block, dict) or not block.get("vocabulary"):
+            raise ValueError("config/serving_gate.yaml has no 'isor_rating.vocabulary' - the rating has no declared "
+                             "ladder, and an undeclared ladder cannot decide whether a write strengthens a claim")
+        _ladder_cache = block
+    return _ladder_cache
+
+
+def rating_rank(rating: object, block: dict[str, Any] | None = None) -> int:
+    """Where an ISOR rating sits on the DECLARED strength ladder, as an index (0 = strongest).
+
+    WHY THIS IS A FUNCTION AND NOT A DICT IN A SCRIPT (D-3604). The ordering decides whether a write STRENGTHENS a
+    claim (refused everywhere) or weakens it (allowed only where declared) - an ontology, so it lives in
+    `config/serving_gate.yaml#isor_rating.vocabulary` (C12) and every reader imports it (C21). Fail-closed: an
+    undeclared rating ranks LAST, so no comparison can ever promote a value nobody declared.
+
+    Args:
+        rating: the stored or derived rating.
+        block: optional pre-loaded `isor_rating` block; loaded from the ONE path when absent.
+
+    Returns:
+        The index in the declared vocabulary, or its length when the rating is not declared.
+    """
+    vocab = [str(v) for v in ((block or load_rating_ladder()).get("vocabulary") or [])]
+    return vocab.index(str(rating)) if str(rating) in vocab else len(vocab)
 
 
 def load_label_config() -> dict[str, Any]:

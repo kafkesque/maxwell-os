@@ -45794,3 +45794,122 @@ decisions:
     again be mistaken for a measurement.
 
     '
+- id: D-3604
+  state: ACTIVE
+  date: 2026-11-19
+  by: 'owner word ("Ok I approve your senior recommendation" - "weakened: always hold"); R5 APPROVE sha256_16=eabfdeeb89ae65e3 (edition_merge), 689aa6eaf7223a4f (plan_merge), 9ffbf23f25e342d9 (serving_gate)'
+  category: EPISTEMIC LADDERS / EDITION MERGE (BUG-1622, BUG-1623, D-3603, D-3435, D-2881, C12, C21)
+  title: THE STRENGTH LADDER HAS ONE DECLARED HOME, AND A RE-RUN'S EFFECT ON THE EDITION IS CLASSIFIED BEFORE IT IS WRITTEN - FIVE CLASSES, ONE OF WHICH IS HELD BECAUSE A RE-RUN MAY NOT ACT ON KNOWING LESS
+  bugs:
+  - BUG-1622
+  - BUG-1623
+  files:
+  - config/serving_gate.yaml
+  - pipeline/serving_gate.py
+  - pipeline/edition_merge.py
+  - scripts/plan_merge.py
+  - scripts/rederive_isor_store.py
+  - governance/buglog.md
+  decision: 'TWO DECLARATIONS AND ONE INSTRUMENT.
+
+
+    (1) THE RATING LADDER IS DECLARED, NOT CODED. `config/serving_gate.yaml#isor_rating.vocabulary` now names the order
+
+    [strong, medium, weak], strongest first - the same convention as the label ladder beside it - and
+
+    `pipeline.serving_gate.rating_rank` is the ONE reader of it, returning 0 for the strongest rung and the vocabulary''s
+
+    length for a value it does not declare (fail-closed: no comparison can promote an undeclared value). Until this act
+
+    the order was a literal `RANK = {"weak": 0, "medium": 1, "strong": 2}` inside a repair script, and the ordering
+
+    decides whether a write STRENGTHENS a claim (refused everywhere) or weakens it - an ontology, not an implementation
+
+    detail (C12). `label_rank` moved to the same home for the same reason, and `scripts/rederive_isor_store.py` now
+
+    imports both instead of holding one and agreeing with itself.
+
+
+    (2) THE MERGE IS CLASSIFIED BEFORE IT IS WRITTEN. `config/serving_gate.yaml#edition_merge` declares five classes and
+
+    the action for each: new -> insert; unchanged -> skip; strengthened -> write; weakened -> HOLD;
+
+    provenance_changed -> write, naming the witness delta. `pipeline/edition_merge.py` is a PURE classifier over
+
+    (incoming, stored) and `scripts/plan_merge.py` is its census, read-only, which prints what a candidate run WOULD do
+
+    to the edition before anything is written.
+
+
+    (3) WHY `weakened` IS HELD, IN THE OWNER''S WORDS AND IN ONE SENTENCE: a re-run may discover that it knows LESS about a
+
+    claim than the stored record says, and it may not act on that discovery by replacing the record. The discovery is
+
+    reported; a person decides. This is the same direction rule every other writer in this tree already obeys (D-3435
+
+    clause 2) - the difference is that the S6 path, the one write that reaches the store, obeyed none.
+
+
+    (4) THE CLASSIFIER ASKS THE DIRECTION QUESTION FIRST. WEAKENED outranks PROVENANCE_CHANGED deliberately: a row that
+
+    both loses its factual check and gains a source is held, not waved through as "provenance changed". Otherwise the one
+
+    forbidden direction would be reachable through the one allowed class.
+
+
+    (5) STRENGTH IS A 3-TUPLE COMPARED LEXICOGRAPHICALLY, LABEL FIRST: (label rank, rating rank, factual-pass rank). The
+
+    axes are not interchangeable - a row can gain a stronger label while losing its factual check - and calling that
+
+    "strengthened" would be the same error class as comparing a composite to a count (D-3437).
+
+
+    WHAT IT DOES NOT DO, AND THE BUG SAYS SO. The census ENFORCES nothing. The S6 write path still replaces
+
+    unconditionally, because `stage6_commit.py` sits 144 bytes under the 100,000-character rail cap, so the policy cannot
+
+    be added there in place. The enforcement act is a SPLIT of S6 followed by a two-line call site, and it is queued as
+
+    BUG-1622''s next step rather than smuggled into this one.
+
+    '
+  measured: "MEASURED 2026-11-19, $0 marginal, local only, READ-ONLY: the census opens the store `mode=ro` and this act writes no\nrow into it.\n\nTHE CENSUS AGAINST THE RUN THAT BUILT THE STORE (`rechunk-v4-20260929`,\
+    \ 6,591 claims, 6,585 stored matches):\nnew 6, unchanged 4,810, strengthened 535, WEAKENED 5, provenance_changed 1,235.\n  * the 5 weakened rows are the defect replaying: under today's unconditional\
+    \ write they would lose strength with no\n    receipt (e.g. 204cbc26520c stored (label=2, rating=0, pass=1) replaced by (label=2, rating=1, pass=1));\n  * the 535 \"strengthened\" rows are NOT good\
+    \ news - the S5 checkpoint predates D-3601 and D-3603, so re-committing it\n    would RAISE 535 ratings back to their pre-repair values. A re-commit must never use a stale checkpoint, and no\n    instrument\
+    \ said so before this one printed it;\n  * 1,235 rows moved their witness set with an unchanged claim - a distinction that was invisible inside \"unchanged\".\n\nCONTROLS: `plan_merge.py --selftest`\
+    \ 9/9 (all five classes in both directions, the WEAKENED-over-PROVENANCE ordering,\na lost factual check, an undeclared rating that cannot be promoted, and a re-ordered witness that is still\nunchanged).\
+    \ `rederive_isor_store.py --selftest` 17/17 after losing its local ladder, and a re-plan over the store\nreturns 6,597 MATCH / 0 to rewrite - the earlier repair is idempotent under the refactor, so\
+    \ no behaviour moved.\n\nAND THE INSTRUMENT FOUND A REAL DEFECT ON ITS FIRST RUN, which is the only evidence that matters for whether an\ninstrument was worth building: 6 claims are present in the S6\
+    \ checkpoint, absent from the store, and four of them are\nserved PASS rows (BUG-1623, filed with the ids).\n"
+  verification: "Re-runnable, deterministic, $0:\n  python3 scripts/plan_merge.py --selftest\n  python3 scripts/plan_merge.py --s5 \"knowledge pipeline/stage5_verify/rechunk-v4-20260929/checkpoint.jsonl\"\
+    \n  python3 scripts/rederive_isor_store.py --selftest    # 17/17, the ladder is no longer local\n  python3 scripts/rederive_isor_store.py --plan        # 6,597 MATCH / 0 to rewrite (idempotent)\nThe\
+    \ census fails CLOSED on the two ways a census can lie: a checkpoint line that is not JSON aborts rather than\nshrinking the population, and a candidate row without an fb_id aborts rather than being\
+    \ inserted as \"new\".\n"
+  rationale: 'WHY THE LADDER HAD TO BE FIXED BEFORE THE CLASSIFIER EXISTED. A classifier needs to know what "weaker" means, and there
+
+    were two candidate homes: a dict in a script and a vocabulary in config. Choosing the script would have made a repair
+
+    tool the authority over an ontology that the serving gate also relies on - the dependency direction is wrong, and C21
+
+    says one home. Declaring it first is what let the classifier import rather than restate.
+
+
+    WHY A CENSUS BEFORE THE ENFORCEMENT. The enforcement is a refactor of the file that writes the store, and a refactor
+
+    of that file is exactly where a silent regression would hide. A read-only census that prints the five classes lets the
+
+    owner see what the policy will do to REAL rows before any code path can act on it - and it produced the five-row
+
+    measurement above on its first run, plus a bug nobody had named (BUG-1623).
+
+
+    WHY BUG-1623 CHANGES A REQUIREMENT ON THE NEXT ACT. A claim absent from the store is not necessarily a claim that was
+
+    never seen: it may have been removed deliberately. There is no tombstone in this database (the writer references a
+
+    `supersede_state` column that does not exist here), so today absence proves nothing. The enforcement act therefore owes
+
+    a tombstone before the `new` class may insert - recorded here so it cannot be forgotten under time pressure.
+
+    '

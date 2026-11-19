@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1699 decisions (census stamp 91ce3c22ce2141f2, 2026-11-19) · 1464 bugs (367 open / 1095 closed / 2 held; highest OPEN = BUG-1622) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1700 decisions (census stamp b582faa8f72002bf, 2026-11-19) · 1465 bugs (368 open / 1095 closed / 2 held; highest OPEN = BUG-1623) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1699 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 960 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1699, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1700 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 961 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1700, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 367 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 13 · 🟧 HIGH 107 · 🟨 MED 196 · 🟩 LOW 51 · UNLABELLED 0 (BUG-757) of 367 open.
+> Open BUGS by severity (population = the census's 368 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 13 · 🟧 HIGH 108 · 🟨 MED 196 · 🟩 LOW 51 · UNLABELLED 0 (BUG-757) of 368 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -65,7 +65,7 @@
 >
 > **Open bugs, most severe first:** 🟥 BUG-264 · 🟥 BUG-464 · 🟥 BUG-465 · 🟥 BUG-468 · 🟥 BUG-475 · 🟥 BUG-484 · 🟥 BUG-524 · 🟥 BUG-559 · 🟥 BUG-638 · 🟥 BUG-642 · 🟥 BUG-650 · 🟥 BUG-651.
 >
-> _the face is a VIEW: 12 of 367 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 368 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 <!-- GOV-INDEX:END -->
 
 <!-- GOV-HISTORY:START (D-2981/D-2986) - below this line a face makes NO LIVE CLAIM: the INDEX sections are declared HAND INDEXES (row-joined on every run of the rail, never the authority) and the rest is DATED HISTORY (append-only). The DERIVED block above is the ONE authority for the current state. -->
@@ -53606,3 +53606,72 @@ RE-TAKE (measures whether the collision model is still the one described here, w
     grep -n "INSERT OR REPLACE INTO fbs" pipeline/stage6_commit.py
     python3 -c "from pipeline.stamp import make_hash_id; print('content-addressed:', make_hash_id('n','d') == make_hash_id('n','d'))"
 
+### BUG-1622 — MEASURED 2026-11-19 (D-3604): THE CLASSIFIER RAN AGAINST THE RUN THAT PRODUCED THE STORE, AND FIVE ROWS WOULD BE SILENTLY DOWNGRADED
+
+The census (`scripts/plan_merge.py`, READ-ONLY) classified every claim of `rechunk-v4-20260929` against the live store
+through the five declared classes. This is the run that BUILT the store, so the result is the defect replaying, not a
+constructed example:
+
+    candidate claims 6,591 | stored matches 6,585
+    new                  6   -> insert
+    unchanged        4,810   -> skip
+    strengthened       535   -> write
+    weakened             5   -> HOLD   (owner word: a re-run may not act on knowing less)
+    provenance_changed 1,235 -> write
+
+  * THE FIVE `weakened` ROWS are the reason this bug exists: under today's unconditional `INSERT OR REPLACE` those five
+    rows would lose strength with no receipt. Example: `204cbc26520c` stored (label=2, rating=0, pass_rank=1) would be
+    replaced by (label=2, rating=1, pass_rank=1).
+  * THE 535 `strengthened` ROWS ARE NOT GOOD NEWS - THEY ARE THE REPAIRS BEING UNDONE. The S5 checkpoint is a snapshot
+    of verification taken BEFORE D-3601 and D-3603 lowered the composites, so re-committing it would RAISE 535 rows'
+    ratings back to their pre-repair values. The lesson is not "the policy would allow it": it is that **a re-commit
+    must never use a STALE checkpoint**, and no instrument said so before this one printed it.
+  * 1,235 `provenance_changed` rows moved their witness set (source_ids / source_books). The record's CLAIM is
+    unchanged while its PROVENANCE is now different - a class that would have been invisible inside "unchanged".
+
+  WHAT IT STILL DOES NOT DO: enforce. The classifier is a CENSUS; the S6 write path is still unconditional. The
+  enforcement act is blocked by the 100,000-character rail cap on `stage6_commit.py` (144 bytes of headroom), so S6
+  must be SPLIT before the policy can live in the write path. That is the next act, and it is a refactor, not a feature.
+
+  RE-TAKE:
+      python3 scripts/plan_merge.py --s5 "knowledge pipeline/stage5_verify/rechunk-v4-20260929/checkpoint.jsonl"
+      python3 scripts/plan_merge.py --selftest        # 9/9 controls, including the direction-ordering pair
+
+
+## BUG-1623 (HIGH, OPEN 2026-11-19) — SIX CLAIMS WERE VERIFIED AT S5, ARE PRESENT IN THE S6 CHECKPOINT, AND ARE ABSENT FROM THE STORE — FOUR OF THEM SERVED `PASS` ROWS — WITH NO RECEIPT SAYING WHY
+
+FOUND BY THE NEW MERGE CENSUS (D-3604) on its FIRST run, which is the argument for the instrument: `scripts/plan_merge.py`
+classifies every claim of a checkpoint against the store, and the `new` class it reported was not "claims from a future
+run" but "claims the store never received".
+
+MEASURED (all three sets compared exactly, nothing sampled):
+  S5 checkpoint `rechunk-v4-20260929`: 6,591 rows / 6,591 distinct ids  -> 0 lost between S5 and S6
+  S6 checkpoint `rechunk-v4-20260929`: 7,640 rows / 7,640 distinct ids  -> 0 of the S5 ids missing
+  live store: 7,649 rows
+  S6-checkpoint ids ABSENT FROM THE STORE: 6
+     ffc145ef648afb  principle  QUARANTINE  Credential-based Professional Development
+     9a0c8c21fda71e  principle  PASS        Symbolic Resonance in Cultural Narratives
+     ff3b9d60fca8c6  principle  PASS        Musical Text Composition and Interpretation
+     ab935d3561c651  principle  QUARANTINE  Logic Approach Vs Random Variable Approach
+     31747d7edebec8  principle  PASS        Coordinate Transformation Complexity in Radar Systems
+     32cd25785a3ae8  principle  PASS        Recognition-driven Serotonin Reward Mechanism
+
+WHY THIS IS THE BAD SHAPE. `insert_fb` catches its own exception, prints `Insert failed`, and returns False; the stage's
+ratio guard only aborts the COMMIT when the failed share exceeds `max_failed_ratio`. A previous attempt DID fail loudly
+and correctly - `run_s6_or_entail_195901.log` records 6,591/6,591 failures with `Insert failed: 76 values for 77 columns`
+(the schema-drift class the file's own comment warns about) and refused to mark the run COMPLETE. The successful run is
+NOT that one, and it left no line anywhere that explains these six. So the store reports a complete run while six
+verified claims - FOUR of them served quality - were never written.
+
+WHAT IS NOT YET KNOWN, STATED SO IT IS NOT ASSUMED: whether the six failed to insert, were inserted and later deleted,
+or were dropped by a dedup path that does not receipt. The store carries no `supersede_state` column (the writer
+references one, so the tombstone mechanism is declared but absent from THIS database), which means a row deleted at
+commit time leaves NO trace at all - absent is not zero, and here it is not even evidence.
+
+THE DIRECTION THAT HAPPENS TO BE SAFE: these six are ABSENT, so a re-run that reproduces them would INSERT them (the
+`new` class) and the corpus would GAIN four served claims. But the merge policy must not assume that: absence can also
+mean "deliberately removed", so the classifier's `new` class owes a tombstone check once a tombstone exists. Recorded
+as a requirement on BUG-1622's enforcement act rather than quietly assumed here.
+
+RE-TAKE (read-only, names both populations):
+    python3 -c "import json,sqlite3;ck={json.loads(l)['fb_id'] for l in open('knowledge pipeline/stage6_commit/rechunk-v4-20260929/checkpoint.jsonl') if l.strip()};c=sqlite3.connect('file:knowledge pipeline/maxwell.db?mode=ro',uri=True);have={r[0] for r in c.execute('SELECT fb_id FROM fbs')};print('checkpoint',len(ck),'store',len(have),'absent',len(ck-have));print(sorted(ck-have))"

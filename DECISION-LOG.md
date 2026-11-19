@@ -13,11 +13,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1699 decisions (census stamp 91ce3c22ce2141f2, 2026-11-19) · 1464 bugs (367 open / 1095 closed / 2 held; highest OPEN = BUG-1622) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1700 decisions (census stamp b582faa8f72002bf, 2026-11-19) · 1465 bugs (368 open / 1095 closed / 2 held; highest OPEN = BUG-1623) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1699 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 960 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1699, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1700 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 961 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1700, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 367 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 13 · 🟧 HIGH 107 · 🟨 MED 196 · 🟩 LOW 51 · UNLABELLED 0 (BUG-757) of 367 open.
+> Open BUGS by severity (population = the census's 368 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 13 · 🟧 HIGH 108 · 🟨 MED 196 · 🟩 LOW 51 · UNLABELLED 0 (BUG-757) of 368 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -70,7 +70,7 @@
 >
 > **Open bugs, most severe first:** 🟥 BUG-264 · 🟥 BUG-464 · 🟥 BUG-465 · 🟥 BUG-468 · 🟥 BUG-475 · 🟥 BUG-484 · 🟥 BUG-524 · 🟥 BUG-559 · 🟥 BUG-638 · 🟥 BUG-642 · 🟥 BUG-650 · 🟥 BUG-651.
 >
-> _the face is a VIEW: 12 of 367 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 368 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 <!-- GOV-INDEX:END -->
 
 <!-- GOV-HISTORY:START (D-2981/D-2986) - below this line a face makes NO LIVE CLAIM: the INDEX sections are declared HAND INDEXES (row-joined on every run of the rail, never the authority) and the rest is DATED HISTORY (append-only). The DERIVED block above is the ONE authority for the current state. -->
@@ -17774,3 +17774,125 @@ repair stops being auditable.
 The chain was simulated **from the producer's own write set**, not from an ideal re-derivation. Re-deriving every row
 independently shows **three confidences rising** — the three held rows whose correct-but-refused rating would lift them.
 The producer will not touch those rows, so the simulation must not either. Predicted 0 raised; produced 0.
+# D-3604 — a re-run may not replace a record with a weaker one, and no instrument could see that before tonight
+
+## The one-sentence version
+
+The store's only writer **replaces unconditionally**, and the claim key is content-addressed with a global primary
+key — so a re-run that knows *less* about a claim silently overwrites what the store says. This act **declares** the
+five classes that write is allowed to fall into, puts **one home** under the strength ladder the classes are read from,
+and ships a **read-only census** that prints what a candidate run would do to the live edition *before* anything acts.
+
+It enforces nothing yet. That is the point: the census found a real defect on its first run.
+
+## The defect in plain terms
+
+Every writer in this tree already obeys one direction rule: **a repair may not mint a stronger claim** (D-3435 clause 2).
+The scheduler's writer obeyed it. The isor repair obeyed it — it refused 3 rows the same day for exactly this reason.
+
+The **stage-6 commit path obeyed none.** Its key `fb_id` is `sha256(name|definition)`, the primary key is global, and
+the write is `INSERT OR REPLACE`. Consequences, all measurable today:
+
+| what a re-run can do | current behaviour | receipt |
+|---|---|---|
+| a PASS served row comes back QUARANTINE | **replaced** | none |
+| a claim's witnesses move entirely | replaced, indistinguishably | none |
+| a claim is re-asserted in a stale review state | replaced | none |
+| a claim vanishes from the new run | survives — the edition is **partially gutted**, silently | none |
+| the new run partition is flipped canonical | the served corpus **shrinks** | none |
+
+So the honest answer to "should the new corpus overwrite the old one?" was neither *overwrite* nor *coexist*:
+**it already merges** — badly, and without saying so. BUG-1622 records the four facts that make that true.
+
+## What was declared, and where
+
+Two declarations, both in `config/serving_gate.yaml`, because both are ontology, not implementation detail (C12).
+
+**(1) The rating ladder.** `isor_rating.vocabulary: [strong, medium, weak]`, strongest first — the same convention as
+the label ladder beside it. `pipeline.serving_gate.rating_rank` is the ONE reader: 0 for the strongest rung, and the
+vocabulary's length for any value it does not declare, so **no comparison can promote an undeclared value**.
+
+Until this act the order lived as a literal `RANK = {"weak": 0, "medium": 1, "strong": 2}` **inside a repair script** —
+i.e. the tool that repairs the store was the authority over whether a write strengthens or weakens a claim, while the
+serving gate held a second, unstated opinion. `label_rank` moved to the same home for the same reason, and the repair
+script now **imports** both instead of agreeing with itself.
+
+**(2) The merge policy.**
+
+| class | action | why |
+|---|---|---|
+| new | insert | the store does not hold it |
+| unchanged | skip | no write, no receipt needed |
+| strengthened | write | the direction rule permits it |
+| **weakened** | **HOLD** | a re-run may not act on knowing less |
+| provenance_changed | write, naming the witness delta | the claim is the same; the witness moved |
+
+`pipeline/edition_merge.py` is a **pure** classifier over `(incoming, stored)` — it opens no connection. `label_rank`,
+`rating_rank` and the five class names all come from the one home.
+
+## The two ordering decisions, because ordering is where a policy leaks
+
+**WEAKENED is asked before PROVENANCE_CHANGED.** A row that both loses its factual check *and* gains a source is
+**held**, not waved through as "provenance changed". Ask them the other way round and the one forbidden direction
+becomes reachable through the one allowed class.
+
+**Strength is a 3-tuple compared lexicographically, label first:** `(label rank, rating rank, factual-pass rank)`.
+The axes are not interchangeable — a row can gain a stronger label while losing its factual check — and collapsing
+them into one number would be the same error class as comparing a composite to a count.
+
+## Measured — and the number that matters is the one nobody expected
+
+The census was pointed at the very run that **built** the store (`rechunk-v4-20260929`, 6,591 claims, 6,585 stored
+matches). Read-only, `mode=ro`, $0, local.
+
+| class | rows | reading |
+|---|---|---|
+| new | 6 | claims in the S6 checkpoint that the store does not hold |
+| unchanged | 4,810 | stable |
+| strengthened | 535 | **not good news** — see below |
+| weakened | 5 | the defect, replayed on real rows |
+| provenance_changed | 1,235 | witness moved, claim identical — previously invisible inside "unchanged" |
+
+* The **5 weakened** are the defect replaying: e.g. `204cbc26520c` stored `(label 2, rating 0, pass 1)` would become
+  `(label 2, rating 1, pass 1)`. Under today's unconditional write it loses strength with no receipt.
+* The **535 "strengthened"** are a trap, not a win: the checkpoint **predates the two limb repairs**, so re-committing
+  it would **raise 535 ratings back to their pre-repair values**. A re-commit must never use a **stale** checkpoint,
+  and nothing in the tree said so before this instrument printed it.
+* The **6 new** are BUG-1623: claims present in the S6 checkpoint, **absent from the store, four of them served PASS
+  rows**. A historical log in the same directory records a different run failing 6,591/6,591 on `76 values for 77
+  columns`; this store is not that run and nothing explains these six. Because there is no tombstone column here (the
+  writer references `supersede_state`, which does not exist in this database), **absence proves nothing**.
+
+## What this act deliberately does not do
+
+The census **enforces nothing**. The S6 write path still replaces unconditionally, because `stage6_commit.py` sits
+**144 bytes under the 100,000-character rail cap** — the policy cannot be added there in place. The enforcement act is
+a **split** of that file plus a two-line call site, queued as BUG-1622's next step rather than smuggled into this one.
+
+And the enforcement now owes one extra requirement, because BUG-1623 changed the requirement: **a tombstone must exist
+before the `new` class may insert.** A claim absent from the store may have been removed on purpose.
+
+## Controls, and the proof nothing moved
+
+`scripts/plan_merge.py --selftest` → **9/9**, all five classes in both directions, plus the WEAKENED-over-
+PROVENANCE ordering, a lost factual check, an undeclared rating that cannot be promoted, and a **re-ordered** witness
+that is still unchanged (order is not evidence).
+
+`scripts/rederive_isor_store.py --selftest` → **17/17** after losing its local ladder, and a re-plan over the store
+returns **6,597 MATCH / 0 to rewrite** — the earlier repair is **idempotent** under the refactor, so consolidating the
+ladder into one home moved no behaviour.
+
+The census **fails closed** on the two ways a census can lie: a checkpoint line that is not JSON aborts rather than
+shrinking the population, and a candidate row without an `fb_id` aborts rather than being inserted as "new".
+
+## Provisional
+
+Per the owner's word this stays provisional: the ladder and policy are declared and measured, but **not yet load-bearing
+on any write path**. The enforcement act is what will test them on real rows, and it gets its own census before it runs.
+
+## Consequence for the question that started this
+
+**Do not overwrite, and do not assume coexistence.** Classify, then act per class: a re-run inserts what is new, skips
+what is unchanged, writes what it can prove stronger, and **holds** anything weaker for a person — while naming every
+witness that moved. That is what the five classes buy, and it is the only shape in which ingesting new knowledge can
+make the product **larger** without making it **quieter**.

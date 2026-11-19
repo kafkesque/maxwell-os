@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1684 decisions (census stamp bb33c54971c8a50c, 2026-11-19) · 1452 bugs (363 open / 1087 closed / 2 held; highest OPEN = BUG-1610) · 121 open tasks (MUST 36 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 121; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1684 decisions (census stamp bb33c54971c8a50c, 2026-11-19) · 1452 bugs (362 open / 1088 closed / 2 held; highest OPEN = BUG-1610) · 121 open tasks (MUST 36 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 121; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1684 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 945 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1684, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 363 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 13 · 🟧 HIGH 102 · 🟨 MED 197 · 🟩 LOW 51 · UNLABELLED 0 (BUG-757) of 363 open.
+> Open BUGS by severity (population = the census's 362 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 13 · 🟧 HIGH 101 · 🟨 MED 197 · 🟩 LOW 51 · UNLABELLED 0 (BUG-757) of 362 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -52186,3 +52186,46 @@ and a reviewer that happens to be passing today does not make `unmeasured_remedy
 `failed` vs `barred` (it still fails closed on an unknown state, which is the correct half). The class it shares with
 BUG-1519/1521/1524/1610 — AN INSTRUCTION PRINTED FROM A TEMPLATE INSTEAD OF FROM THE STATE THAT BLOCKS — now has a
 single named home in BUG-1610, and the fix belongs there once, not four times.
+
+## BUG-1521 UPDATE (2026-11-19) — THE R5 SECOND-REVIEWER HUNT IS CLOSED BY MEASUREMENT: THE BINDING CONSTRAINT IS THE INSTRUMENT, NOT THE MODEL SHELF
+
+The user asked the question this bug's remedy never asked: was the recommended candidate MEASURED? It was, and the
+answer was already on disk. `governance/r5_review_gate_bench.jsonl` holds 50 rows; every candidate under the current
+48-item instrument reads as follows (rates of_gold_items, 24 REJECT-gold / 24 APPROVE-gold, ceiling 0.10 = 2 of 24):
+
+  gpt-oss-20b-MXFP4-Q8               n=48  fa 0.0833 (2/24)  fi 0.0     unp 1  PASS  <- incumbent, cross-lineage
+  mlx-community--gpt-oss-20b-MXFP4-Q8 n=48 fa 0.0833         fi 0.1250  unp 0  FAIL  <- SAME weights, not independent
+  Devstral-Small-2-24B-2512-4bit     n=48  fa 0.1250 (3/24)  fr 0.0833  unp 0  FAIL  <- Mistral, cross-lineage, 3/24
+  Qwen3.6-35B-A3B-oQ4e-mtp           n=48  fa 0.1250 (3/24)             unp 3  FAIL  <- Qwen lineage, BARRED anyway
+  Seed-OSS-36B-Instruct-4bit         n=19  fa 0.1053         fr 0.0     unp 4  FAIL  <- n<20, no APPROVE-gold pooled,
+                                                                                   29 of 48 rows set aside as transport_error
+  gemma-4-E4B-it-MLX-4bit            n=48  fa 0.4167                            FAIL
+  Phi-4-mini-instruct-8bit           n=24  fa 0.4167         fr 0.25            FAIL  <- no reasoning channel at all
+  Qwen3.6-35B-A3B-6bit               n=48  fa 0.0833         fr 0.125   unp 2  PASS **on instrument 996259aa (2026-11-16T02:12Z)**
+
+THREE FINDINGS, AND THE THIRD IS THE ONE THAT MATTERS.
+
+(1) SEED-OSS WAS NEVER A CANDIDATE, IT WAS A HYPOTHESIS. It fails on THREE independent axes, not one: too few usable
+rows (19 of 48 - it could not complete the suite, 29 transport errors), no APPROVE-gold row in the pool so its
+over-block rate is UNCOMPUTABLE (BUG-1128), and false_approve 0.1053 over a 0.10 ceiling. Recommending it without
+reading this row was the error; the row was already there.
+
+(2) THE ONE PASSING ALTERNATIVE IS BARRED BY LINEAGE, NOT BY ACCURACY. Qwen3.6-35B-A3B-6bit passed, but (a) on an
+instrument that is no longer current (`996259aa5f875d83` -> `de1cd9a9e74d2dd8`), so under D-3273 the reading cannot
+be compared to today's ruler and needs ONE re-run, and (b) it is QWEN LINEAGE while the generator is
+`Qwen3-Coder-30B-A3B-Instruct-MLX-4bit`, so `scripts/hardware_calibrate.py` renders it `pass (BARRED: generator
+lineage qwen)` and the SEAT cannot use it however well it scores. R5 is not negotiable to buy a number.
+
+(3) **THE CEILING IS MEASURED IN UNITS THE POPULATION CANNOT RESOLVE.** One false approve is 0.0417; the ceiling
+0.10 tolerates exactly TWO of 24. So the pass/fail line for a whole model shelf is ONE ITEM. THREE different families
+(Devstral, Qwen-oQ4e, and the mlx gpt-oss build) landed on 3 of 24 and were refused - that is not a model-strength
+signal, it is what a 24-item gold population looks like when the threshold sits one item away from the observed rate.
+The seat's own text says it: "the binding constraint is the INSTRUMENT RESOLUTION ... not the model shelf."
+
+REMEDY (re-scoped, and the original remedy is REFUTED): do NOT go shopping for a third family. The only act that
+changes this outcome is WIDENING THE GOLD POPULATION (24 -> >=60 REJECT-gold items puts one item at <=0.0167, so the
+0.10 ceiling tolerates 6 and a 3/24 model becomes distinguishable from a 2/24 one), and the second reviewer question
+then becomes answerable instead of decided by one row. Until that exists, ONE reviewer per file is the correct state
+and the gate already enforces it (`reviewers_in_flight: 1`, one verdict per file+digest). The bench re-run of
+Qwen3.6-35B-A3B-6bit on the current instrument is worth ONE draw only to know whether the bar is lineage or accuracy -
+it cannot seat the model either way.

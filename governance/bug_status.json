@@ -3,8 +3,8 @@
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
   "total_ids": 1452,
-  "open_n": 363,
-  "closed_n": 1087,
+  "open_n": 362,
+  "closed_n": 1088,
   "held_n": 2,
   "c15_threshold": 5,
   "c15_must_append_to_handoffs": true,
@@ -3558,16 +3558,6 @@
       ]
     },
     {
-      "id": "BUG-1521",
-      "title": "(HIGH, OPEN 2026-11-16) \u2014 THE DECLARED REMEDY FOR THE REVIEW SEAT NAMES FIVE CANDIDATES AND THE OUTPUT CONTRACT REFUSES THREE OF THEM",
-      "events": 1,
-      "artifacts": [
-        "config/model_roles.yaml",
-        "config/pipeline_config.yaml",
-        "tools/model_eval_suite.py"
-      ]
-    },
-    {
       "id": "BUG-1524",
       "title": "(HIGH, OPEN 2026-11-16) \u2014 THE SEAT'S REMEDY CANNOT SAY \"THE GATE WAS MEASURED AND IT FAILED\", SO IT KEEPS PRESCRIBING THE ONE ACT THAT",
       "events": 2,
@@ -4831,6 +4821,7 @@
     "BUG-1518",
     "BUG-1519",
     "BUG-1520",
+    "BUG-1521",
     "BUG-1522",
     "BUG-1523",
     "BUG-1525",

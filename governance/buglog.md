@@ -8,19 +8,18 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1679 decisions (census stamp d6f23075116d1b67, 2026-11-18) · 1450 bugs (369 open / 1079 closed / 2 held; highest OPEN = BUG-1607) · 121 open tasks (MUST 37 / SHOULD 80 / WORTH 4; OWNER-moved 1, pipeline-moved 120; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1681 decisions (census stamp d4d7f0e81307c4f8, 2026-11-19) · 1451 bugs (368 open / 1081 closed / 2 held; highest OPEN = BUG-1609) · 121 open tasks (MUST 37 / SHOULD 80 / WORTH 4; OWNER-moved 0, pipeline-moved 121; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1679 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 940 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1679, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1681 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 942 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1681, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 369 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 14 · 🟧 HIGH 101 · 🟨 MED 201 · 🟩 LOW 53 · UNLABELLED 0 (BUG-757) of 369 open.
+> Open BUGS by severity (population = the census's 368 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 14 · 🟧 HIGH 102 · 🟨 MED 200 · 🟩 LOW 52 · UNLABELLED 0 (BUG-757) of 368 open.
 >
-> **OWNER LANE (1) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
+> **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
 > | id | pri | what YOU decide | the gate |
 > |---|---|---|---|
-> | T-417 | 🔴 MUST | RUN LANE-A AS DECLARED WAVES - 237 repo-text bugs, 15 at a time, each wave closed only by a rail run the condu | python3 scripts/lane_a_wave_report.py - (1) A wave is 15 rows or fewer |
 >
-> **PIPELINE LANE (120) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
+> **PIPELINE LANE (121) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
 >
 > | id | pri | state | task | evidence |
 > |---|---|---|---|---|
@@ -37,7 +36,7 @@
 > | T-376 | 🔴 MUST | 🔴 open | STOP THE BLEED AT THE WRITER - the write_guard must not copy a pre-state whose bytes git already holds, becaus | MEASURED 2026-11-11, by the rotation's own receipts: `governance/evidence/reclaim_audit_20 |
 > | T-380 | 🔴 MUST | 🔴 open | Run the corpus pass over the works admission has already deposited, under its own run id, after proving the S1 |  |
 >
-> _the face is a VIEW: 12 of 120 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 121 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 >
 > **STANDING RULES — in effect, never close (1):**
 >
@@ -51925,3 +51924,99 @@ RE-MEASURE THE PREMISE BEFORE BELIEVING THE TITLE.
 **RECEIPT.** Rails re-run by the conductor 2026-11-19: `python3 scripts/recompute_decision_summary.py` -> rc 0
 (1,678 decisions, stamp 3670eef86640a6f8, census json agrees with those exact bytes) and
 `python3 scripts/lib/write_guard.py --check-style` -> rc 0. LANE-A W-001 row closed per T-417 clause 3.
+
+## BUG-1469 UPDATE 3 (2026-11-19) - THE WEDGE RAN: CLAUSE 1 AND CLAUSE 3 PASS, CLAUSE 2 FAILS, AND THE FAILURE IS THE ONE THE 2026-11-14 UPDATE CLAIMED WAS FIXED
+
+**HOW IT WAS RUN, AND WHY THAT MATTERS MORE THAN THE RESULT.** `scripts/check_call_deadline.py` (T-394's rail) was
+RED BY DESIGN because the live wedge had never run, so `just health` printed a FAIL over a CRITICAL bug on every boot
+- a standing red that teaches readers to ignore the rail. `scripts/wedge_call_deadline.py` (NEW, this session) is the
+runner: the "engine" is a local socket that BURNS CPU exactly as omlx-server did (81% of a core for a client nobody
+served), no model, no corpus artifact, $0. Receipt: `governance/evidence/call_deadline_wedge.jsonl`.
+
+**CLAUSE 1 - PASS (measured).** `_post_with_wall_clock` returned control at **2.006 s** on a **2 s** deadline while
+the per-read timeout was **30 s**. The two are deliberately different values, so a pass cannot be the read timer
+firing under another name. Reason string carried verbatim.
+
+**CLAUSE 3 - PASS (measured, with its control).** `s2_supervise.stop_child` ended a child in its own process group in
+**1.00 s** against a 1.0 s grace (rc -9 = SIGKILL). CONTROL: the same child, given a bare SIGTERM and no escalation,
+**survived** - so the clause measures the ESCALATION and not the signal.
+
+**CLAUSE 2 - FAIL (measured, with BOTH controls).** The engine kept burning **1,249 slices** and never saw a close;
+it was still alive and still burning at the end of the run. THE CONTROL THAT MAKES THIS EVIDENCE: the OLD code path
+(a thread joined at the deadline, `session.close()` never called) produced **1,248 slices, no close** - the two cases
+are INDISTINGUISHABLE. A second control (a stub that closes its own socket) read **0 slices**, proving the idle
+measurement can see idle. So the wedge is not blind; the CANCEL is what does nothing.
+
+**WHAT THIS REFUTES, IN THE 2026-11-14 UPDATE'S OWN WORDS.** That update says part 2 "closes the in-flight socket so
+omlx-server stops generating for a client that is no longer reading". MEASURED: it does not.
+`requests.Session.close()` closes the adapter's POOL; the connection checked out for an in-flight request is not in
+the pool, so no socket is closed and the server keeps generating. The half that is real is the half the lane feels -
+control returns, the supervisor's stall-kill can now see a stalled checkpoint - and the half that was the POINT of the
+bug (engine CPU) is untouched. Filed as **BUG-1609** so the residual has its own closing act.
+
+**CLAUSE 4 - OWED, AND THE OWING IS NOW NAMED.** `config/call_deadline.yaml` defines clause 4 as "a frozen 2,064-row
+fixture re-run", while **D-3474 clause 3 forbids a corpus rerun** (~117 h) and freezes the 2,064 rows as provenance.
+The two readings only reconcile if clause 4 means a replay that STARTS NO EXTRACTION and does not re-admit the
+fixture as a corpus. That is a scoping decision, not a test run, so the receipt records `not_run` with the reason
+rather than a PASS nobody could defend (D-3036).
+
+**STATE.** BUG-1469 stays OPEN. `python3 scripts/check_call_deadline.py` remains RED, but it is no longer red because
+nothing is known - it is red with a per-clause receipt that names exactly one failed clause, one owed clause, and two
+passing ones.
+
+## BUG-1609 (HIGH, OPEN 2026-11-19) — THE CLIENT CANCEL IS A PLACEBO: `session.close()` CLOSES THE POOL, NOT THE CONNECTION THAT IS GENERATING
+
+**MEASURED, 2026-11-19, with a control pair, no model call.** `governance/evidence/call_deadline_wedge.jsonl`, clause
+2: engine burn **1,249 slices** on the cancel path vs **1,248** on the abandon path, engine never observed a close on
+either, still alive and burning at the end. Control: a stub that closes its own socket reads **0 slices**.
+
+**MECHANISM.** `requests.Session.close()` -> `HTTPAdapter.close()` -> `PoolManager.clear()` closes connections that
+are IDLE IN THE POOL. An in-flight request has popped its connection out of the pool (`_get_conn`), so the manager no
+longer holds a reference to it and cannot close it. The thread that owns it is a daemon thread nobody joins, so the
+socket stays open for the life of the process. Nothing about this is visible from the caller: `WallClockTimeout`
+is raised, the lane moves on, and the engine keeps decoding.
+
+**WHY IT IS HIGH AND NOT CRITICAL.** Two real bounds survived: `max_tokens` in the payload caps the generation
+server-side, and `stall_kill_seconds: 1800` now kills a stalled lane. So the sink is bounded by the slower of those,
+not by "until the process dies" as in the 18-minute incident. It is still a sink, and the estimate that a lane
+"cannot burn CPU on output nobody reads" is FALSE as written.
+
+**REMEDY SHAPE, AND WHY IT IS NOT LANDED IN THIS ACT.** The cancel must own the socket: build the POST on an
+`http.client.HTTPConnection` (or a `requests` adapter that records the connection it hands out) so that expiry can
+call `sock.shutdown(SHUT_RDWR)` + `conn.close()`. That is a TRANSPORT swap on the hottest path in the pipeline
+(every model call), so it owes (a) the R5 deep review, (b) a live SUCCESS-path regression test against omlx (a normal
+call must still return JSON), and (c) translation of `http.client`'s exception types back into the `requests`
+exceptions `call_omlx` already catches, or a transport error becomes a lane crash. Landing it on a wedge result alone
+would be the trade this repository refuses.
+
+**GATE TO CLOSE.** Re-run `python3 scripts/wedge_call_deadline.py`: clause 2 must read PASS with the ABANDON control
+still reporting a burning engine (otherwise the measurement went blind), and one live successful model call must
+still round-trip.
+
+## BUG-1605 (LOW, CLOSED 2026-11-19) - THE READ-ONLY REPORT THAT DIRTIED A TRACKED RECEIPT: THE FIX WAS PAID AND THE HEADER WAS NEVER UPDATED
+
+**WHY IT STAYED OPEN.** The entry above says "THE FIX (PAID, same commit)" and the header says OPEN. Nothing about
+the fix was in doubt; the STATE was. A row whose prose says paid and whose header says open is the drift this
+register's own readers act on, and the delegate that triaged the 29 post-partition rows flagged it as one of six with
+a stale header.
+
+**RE-MEASURED, not inherited.** `python3 -m pytest tests/test_evidence_accumulator.py -q` -> **16 passed**, the two
+controls the fix added included (`report_mode_does_not_rewrite_an_unchanged_receipt`,
+`report_mode_rewrites_the_receipt_when_the_measurement_changes`). The guard `_snapshot_unchanged` is present and fails
+toward WRITE, which is the direction the entry argues for.
+
+**CLOSED.** Conductor's own run, not a delegate's claim (D-3504 clause 4).
+
+## BUG-1606 (MED, CLOSED 2026-11-19) - THE ARCHIVE THAT TOOK THREE DECLARED RECEIPTS' SUBJECTS WITH IT: FULLY REVERSED, AND THE DEPENDENTS GATE THAT NOW REFUSES IT IS GREEN
+
+**WHAT WAS OWED.** The amendment records the full reversal (3.16 GB restored, 871 MB / 67 files + 841 MB / 31 files +
+683 MB / 21 files) and the new dependents gate. What it did not record is a state change, so the bug read OPEN over a
+tree that had already been put right.
+
+**RE-MEASURED, not inherited.** `python3 scripts/verify_handoffs.py` -> **"ok verify_handoffs: 6 declared path(s), 13
+digest(s) and 3 revision(s) all agree with their bytes"**, rc 0 - the two receipts whose subjects the archive deleted
+(`s4_enriched_checkpoint`, `s5_verify_checkpoint`) resolve again, which is the specific harm D-403 exists to prevent.
+The dependents gate in `pipeline/safe_delete.py` refuses all three paths the amendment names.
+
+**CLOSED.** Conductor's own rail run (D-3504 clause 4). The 803 MB of superseded `.pre_*` variants remains a SEPARATE
+act, named in the amendment, and is not smuggled into this closure.

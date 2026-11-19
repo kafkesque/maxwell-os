@@ -1,6 +1,6 @@
 schema_version: '1'
 authority: D-2981
-updated: '2026-11-18'
+updated: '2026-11-19'
 tasks:
 - id: T-1
   priority: MUST
@@ -7089,19 +7089,20 @@ tasks:
 - id: T-417
   priority: MUST
   state: open
-  mover: owner
+  mover: pipeline
   title: RUN LANE-A AS DECLARED WAVES - 237 repo-text bugs, 15 at a time, each wave closed only by a rail run the conductor repeats
   why: 'D-3507: 68% of the open population closes on repo text alone, which is the only class a single-shot no-loop auditor can carry and the class a title screen was least able to find. Running it as waves
     converts the backlog from a queue the conductor walks serially into a measured sequence with a week-scale horizon, without touching a corpus artifact.'
   evidence: 'MEASURED 2026-11-15 by body-level triage of all 348 open ids (governance/evidence/BUG_LANE_PARTITION_20261115.md, 1,012,987 chars read): LANE-A 237 / LANE-B 62 / LANE-C 49; a title screen misclassified
     30% of what it placed and abstained on 43%, of which 102 are LANE-A. Wave 1 is the 15 ranked rows in that file. Free-seat horizon from free_delegate_gate: canary 11 days old (limit 14), free_tier_expiry
-    2026-12-06.'
+    2026-12-06. APPROVED BY THE OWNER 2026-11-19 (D-3584), verbatim: "Ok I approve T-417 if this relaible seves the best maxwell os and futureproof" - the approval is of the APPROACH and is conditional
+    on the six clauses, which scripts/lane_a_wave_report.py enforces; waves run back-to-back with no per-wave owner act. The mover moves owner->pipeline and the false instrument_missing debt is removed
+    with it.'
   gate: python3 scripts/lane_a_wave_report.py - (1) A wave is 15 rows or fewer, declared before it starts, and every row is LANE-A by D-3507. (2) A delegate DIAGNOSES and DRAFTS; it never closes a bug and
     never writes a register (D-3504 clause 3). (3) Closure is the CONDUCTOR re-running the rail or check the bug names and seeing it green - a delegate claim of green is evidence, not a verdict (D-3504
     clause 4). (4) A row that turns out to need a corpus artifact is moved to LANE-B the moment that is seen, never worked around inside the wave. (5) A row that turns out to need a decision is moved to
-    LANE-C and PARKED as owed (BUG-1361). (6) No wave opens while a corpus act of T-409/T-415 is writing, because parallel file ownership is bounded by what the rails read.
+    LANE-C and PARKED as owed (BUG-1361). (6) No wave opens while a corpus act of T-409/T-415 is writing, because parallel writers are bounded by what the rails read.
   source: D-3507 / D-3505 / D-3504, 2026-11-15
-  no_command_reason: instrument_missing
   narrowed:
   - gate:
       before: (1) A wave is 15 rows or fewer, declared before it starts, and every row is LANE-A by D-3507. (2) A delegate DIAGNOSES and DRAFTS; it never closes a bug and never writes a register (D-3504
@@ -7121,6 +7122,7 @@ tasks:
       date: '2026-11-17'
       because: the 82-row triage verified this instrument name from the row's own words; D-3544 requires the declaration to NAME its instrument, and D-3547 makes the payment honest because the outstanding
         ceiling counts it
+  updated: '2026-11-19'
 - id: T-418
   priority: MUST
   state: open

@@ -43421,3 +43421,104 @@ decisions:
     a handoff or a new agent - and this register already knows what happens when a load-bearing statement lives in the wrong one: the Falsifier discipline (D-3036), the grep rule (D-3577) and BUG-1361 all
     exist because something true was not written where it would be read. Naming the budget also makes the failure VISIBLE: "this session produced only governance" becomes a statement a reader can check
     rather than an impression, which is the only way a throughput rule can fail closed.'
+- id: D-3584
+  state: ACTIVE
+  date: '2026-11-19'
+  by: 'assistant (OWNER APPROVAL 2026-11-19: "Ok I approve T-417 if this relaible seves the best maxwell os and futureproof")'
+  category: GOVERNANCE / THROUGHPUT (T-417, D-3504, D-3505, D-3507)
+  title: T-417 IS APPROVED - LANE-A RUNS AS DECLARED WAVES, BACK-TO-BACK, WITH NO PER-WAVE OWNER APPROVAL, AND THE APPROVAL IS CONDITIONAL ON THE SIX CLAUSES HOLDING
+  bugs:
+  - BUG-1361
+  does_not_supersede:
+  - D-3405
+  - D-3406
+  - D-3411
+  - D-3564
+  - D-3583
+  files:
+  - config/task_register.yaml
+  decision: 'THE OWNER APPROVED T-417 ON 2026-11-19, VERBATIM: "Ok I approve T-417 if this relaible seves the best maxwell os and futureproof". The condition in that sentence is not decoration - it is the
+    whole content of this decision, so the approval is recorded as CONDITIONAL and the conditions are the six clauses T-417 already declares, each of which is already enforced by an instrument rather than
+    by memory.
+
+    WHAT WAS ACTUALLY BEING ASKED, because this is the question that had been answered vaguely three sessions running. T-417''s mover was `owner`, and the owner''s question was "do I have to approve each
+    wave?". THE ANSWER IS NO. Approving T-417 approves the APPROACH: waves of 15 or fewer LANE-A rows, declared in the append-only journal before any row is worked, one wave open at a time, a delegate may
+    DIAGNOSE and DRAFT but never close, and only the conductor closes a row by re-running the rail the bug itself names. Waves then run back-to-back with no further owner act. The owner is not in the loop
+    between waves; the owner is in the loop when a row is genuinely LANE-C (an owner ruling, a threshold, a fork) or when a row turns out to need a corpus artifact (LANE-B).
+
+    THE CONDITIONS, AND THE INSTRUMENT THAT ENFORCES EACH. (1) 15 rows or fewer, every row LANE-A by body-level triage - `config/lane_a_waves.yaml#rules.max_rows_per_wave` + the partition reading. (2) A
+    delegate diagnoses and drafts; it never closes a bug and never writes a register - T-417 clause 2. (3) Closure is the CONDUCTOR re-running the named rail and seeing it green; a delegate''s claim of
+    green is evidence, not a verdict - D-3504 clause 4. (4) A row that turns out to need a corpus artifact moves to LANE-B the moment that is seen. (5) A row that turns out to need a decision moves to LANE-C
+    and is PARKED as owed. (6) No wave opens while a corpus act of T-409/T-415 is writing. Enforced by `python3 scripts/lane_a_wave_report.py`, whose report is the state of record and which refuses a closure
+    that does not name a conductor''s rail run at the required rc.
+
+    WHAT THIS APPROVAL DOES NOT COVER, stated so it cannot be assumed later. It does not authorise a corpus rerun (D-3474 clause 3 still stands), it does not widen a lane or raise a ceiling, it does not
+    let a wave close a row whose bug names an instrument no wave has run, and it is not a licence to skip the R5 review of a deep-tier file touched while closing a row.
+
+    REVOCATION IS AUTOMATIC, NOT A JUDGEMENT CALL. If any of the six clauses is broken - a wave over 15, a row closed on a delegate''s word, a corpus artifact worked inside an A row, a second wave opened
+    in parallel - the approval is void for the wave in which it happened and the next wave waits for a new owner word. This mirrors the pass_rc licence in D-3568: a licence that cannot be lost is not a
+    licence.
+
+    THE ROW ITSELF MOVES WITH THE APPROVAL. T-417''s `mover` changes from `owner` to `pipeline`, and its `no_command_reason: instrument_missing` is REMOVED because the instrument now exists (`scripts/lane_a_wave_report.py`,
+    6-clause gate, selftest controls). Leaving a false `instrument_missing` in place would keep T-417 inside the instrument-missing debt count while the instrument sits in the tree - the exact shape of
+    BUG-1361, where the owner lane read zero because a row was parked against a reason that had stopped being true.'
+  measured: 'MEASURED 2026-11-19, $0, no model call: `python3 scripts/lane_a_wave_report.py` -> 1 wave declared, 15 rows declared, 8 closed, 0 moved; partition reading 237/62/49 over 348 placed ids; 29
+    open bugs unplaced because the reading predates them; W-001 OPEN with 7 rows to work. `python3 scripts/lane_a_wave_report.py --selftest` green (deliberately-mutated fixtures: a closure on a delegate''s
+    word, a second parallel wave, and a ranked section that parses to no row each go RED). The row''s own narrowed history shows the instrument name verified by the 82-row triage on 2026-11-17, so `instrument_missing`
+    has been false since that date.'
+  verification: 'Re-runnable in two commands: `python3 scripts/lane_a_wave_report.py` prints the wave state, the unplaced population and the next-wave hold; `python3 scripts/lane_a_wave_report.py --selftest`
+    proves each of the six clauses still refuses the mutation it was built for. The register edit is visible as `task_register.yaml#T-417` mover=pipeline with no `no_command_reason`, re-rendered through
+    `write_guard.canonical_text`.'
+  rationale: 'An approval that is recorded only in a conversation has to be re-earned by every later session, and the cost of that is visible: T-417 sat with an owner mover and a false instrument-missing
+    debt while its instrument was green in the tree, so the wave machine existed and moved only when a session happened to notice it. Recording the approval WITH its conditions and its automatic revocation
+    does two things at once: it removes the owner from the between-wave loop (which is the throughput the owner asked for in D-3583), and it makes the failure mode explicit, so a bad wave is a mechanical
+    void rather than an argument about intent.'
+- id: D-3585
+  state: ACTIVE
+  date: '2026-11-19'
+  by: assistant (T-394 / BUG-1469 wedge, run this session)
+  category: PIPELINE / BOUNDED MODEL CALL (T-394, BUG-1469, BUG-1609, D-3474, D-3036)
+  title: THE WEDGE RAN - TWO CLAUSES PASS, THE CLIENT CANCEL FAILS ITS OWN CLAIM, AND CLAUSE 4 IS A SCOPING CONFLICT WITH D-3474 RATHER THAN A MISSING TEST
+  bugs:
+  - BUG-1469
+  - BUG-1609
+  does_not_supersede:
+  - D-3474
+  files:
+  - scripts/wedge_call_deadline.py
+  - governance/evidence/call_deadline_wedge.jsonl
+  decision: 'T-394''s gate had been RED BY DESIGN since 2026-11-14 because the LIVE WEDGE had never run and `scripts/check_call_deadline.py` falsifies the RECORD of a run it cannot perform. This session
+    built the runner (`scripts/wedge_call_deadline.py`) and RAN it. Four findings, and the second is the one that matters.
+
+    (1) CLAUSE 1 PASSES. `_post_with_wall_clock` returned control at 2.006 s on a 2 s wall-clock deadline while the per-read timeout was 30 s - deliberately different values, so the pass cannot be the read
+    timer under another name.
+
+    (2) CLAUSE 2 FAILS, AND IT FAILS THE CLAIM THE 2026-11-14 UPDATE MAKES. That update states part 2 "closes the in-flight socket so omlx-server stops generating for a client that is no longer reading".
+    MEASURED: the engine burned 1,249 slices on the CANCEL path and 1,248 on the ABANDON path, never saw a close in either, and was still burning at the end. `requests.Session.close()` clears the POOL;
+    the connection checked out for an in-flight request is not in the pool, so no socket closes. A second control (a stub engine that closes its own socket) read 0 slices, so the instrument is not blind
+    - the CANCEL is inert. Filed as BUG-1609, HIGH not CRITICAL: `max_tokens` and `stall_kill_seconds: 1800` still bound the sink, but the sink is real.
+
+    (3) CLAUSE 3 PASSES WITH ITS CONTROL. `stop_child` ended a SIGTERM-IGNORING child group in 1.00 s against a 1.0 s grace (rc -9), and the same child under a bare SIGTERM SURVIVED - so the clause measures
+    the ESCALATION.
+
+    (4) CLAUSE 4 IS NOT A MISSING TEST, IT IS A CONFLICT. `config/call_deadline.yaml` defines clause 4 as "a frozen 2,064-row fixture re-run"; D-3474 clause 3 forbids a corpus rerun (~117 h) and freezes
+    the 2,064 rows as provenance. Only one reading satisfies both: clause 4 means a REPLAY that starts no extraction and does not re-admit the fixture as a corpus. Until that reading is declared, the receipt
+    records `not_run` with the reason rather than a PASS nobody could defend (D-3036).
+
+    WHAT IS DELIBERATELY NOT DECIDED HERE. The remedy for BUG-1609 - own the socket, i.e. build the POST on `http.client.HTTPConnection` (or an adapter that records the connection it hands out) so expiry
+    can `shutdown(SHUT_RDWR)` it - is a TRANSPORT swap on the hottest path in the pipeline. It owes the R5 deep review, a live SUCCESS-path regression test against omlx, and translation of `http.client`
+    exceptions back into the `requests` exceptions `call_omlx` already catches. This decision records the measurement and the remedy shape; it does not authorise the swap on a wedge result alone. The clause-4
+    reading likewise needs its own scoping decision.
+
+    WHAT THE WEDGE CHANGED ABOUT THE RAIL''S MEANING. `check_call_deadline.py` is still RED, but it is no longer red because nothing is known: it is red with a per-clause receipt naming two passing clauses,
+    one failed clause with both controls held, and one clause whose blocker is written down. A red that names its reason is worth more than a green that does not.'
+  measured: 'MEASURED 2026-11-19, $0, no model call, no corpus artifact: `python3 scripts/wedge_call_deadline.py` -> clause 1 PASS (elapsed 2.006 s on deadline 2 s, read timeout 30 s); clause 2 FAIL (burn
+    at close 1,249 slices, burn during the 2.51 s idle window 0, engine alive at end TRUE, engine observed NO close); control abandoned 1,248 slices / no close / thread alive at join; control cooperative
+    0 slices; clause 3 PASS (1.00 s to SIGKILL, rc -9, grace 1.0 s) with control (bare SIGTERM survived TRUE); clause 4 not_run with `blocked_by: D-3474#3`. Receipt: `governance/evidence/call_deadline_wedge.jsonl`.'
+  verification: 'Re-runnable and self-controlled: `python3 scripts/wedge_call_deadline.py --dry` re-runs both controls and prints the comparison; `python3 scripts/check_call_deadline.py` reads the receipt
+    and now names exactly one failed and one unrun clause instead of "evidence absent". The harness spends no model time and leaves no orphan process (the stub engine is killed in a `finally` path and carries
+    its own 25 s safety deadline).'
+  rationale: 'The reason this had to be RUN rather than reviewed: the 2026-11-14 claim was written by the same session that wrote the fix, and it is false. A reviewer reading the code sees `session.close()`
+    and a comment saying it cancels the generation; only a control pair - cancel versus abandon, with a cooperating stub as the reference - can show that the two paths are indistinguishable. That is BUG-1608''s
+    class one layer up: a layer asserting a fact about its own effect. It also explains why the rail was right to be red: it refused to accept a declaration as a measurement, and the measurement was hiding
+    a defect.'

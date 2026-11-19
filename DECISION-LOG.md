@@ -13,19 +13,18 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1679 decisions (census stamp d6f23075116d1b67, 2026-11-18) · 1450 bugs (369 open / 1079 closed / 2 held; highest OPEN = BUG-1607) · 121 open tasks (MUST 37 / SHOULD 80 / WORTH 4; OWNER-moved 1, pipeline-moved 120; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1681 decisions (census stamp d4d7f0e81307c4f8, 2026-11-19) · 1451 bugs (368 open / 1081 closed / 2 held; highest OPEN = BUG-1609) · 121 open tasks (MUST 37 / SHOULD 80 / WORTH 4; OWNER-moved 0, pipeline-moved 121; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1679 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 940 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1679, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1681 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 942 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1681, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 369 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 14 · 🟧 HIGH 101 · 🟨 MED 201 · 🟩 LOW 53 · UNLABELLED 0 (BUG-757) of 369 open.
+> Open BUGS by severity (population = the census's 368 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 14 · 🟧 HIGH 102 · 🟨 MED 200 · 🟩 LOW 52 · UNLABELLED 0 (BUG-757) of 368 open.
 >
-> **OWNER LANE (1) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
+> **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
 > | id | pri | what YOU decide | the gate |
 > |---|---|---|---|
-> | T-417 | 🔴 MUST | RUN LANE-A AS DECLARED WAVES - 237 repo-text bugs, 15 at a time, each wave closed only by a rail run the condu | python3 scripts/lane_a_wave_report.py - (1) A wave is 15 rows or fewer |
 >
-> **PIPELINE LANE (120) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
+> **PIPELINE LANE (121) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
 >
 > | id | pri | state | task | evidence |
 > |---|---|---|---|---|
@@ -42,7 +41,7 @@
 > | T-376 | 🔴 MUST | 🔴 open | STOP THE BLEED AT THE WRITER - the write_guard must not copy a pre-state whose bytes git already holds, becaus | MEASURED 2026-11-11, by the rotation's own receipts: `governance/evidence/reclaim_audit_20 |
 > | T-380 | 🔴 MUST | 🔴 open | Run the corpus pass over the works admission has already deposited, under its own run id, after proving the S1 |  |
 >
-> _the face is a VIEW: 12 of 120 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 121 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 >
 > **STANDING RULES — in effect, never close (1):**
 >
@@ -16905,3 +16904,61 @@ believing its title.** A byte count, a line number and a one-file diagnosis all 
 blocker costs more than an unfixed bug because it redirects work away from a door that is already open.
 
 Wave 1 moved from 6 of 15 to 8 of 15 in the same hour.
+<!-- NARRATIVE FOR D-3584 — appended verbatim to DECISION-LOG.md by the mint's --narrative leg (R-29/D-3321). -->
+
+### D-3584 — T-417 is approved, and the approval is conditional because the sentence said so (2026-11-19)
+
+The owner approved T-417 with a condition attached: *"if this reliable serves the best Maxwell OS and futureproof."*
+That clause is the decision. So the approval is recorded with the conditions enumerated and each one bound to the
+instrument that enforces it — 15 rows and LANE-A only, a delegate diagnoses but never closes, the conductor closes by
+re-running the named rail, a corpus-bound row leaves for LANE-B at the moment that is seen, a decision-bound row is
+parked in LANE-C, and no wave runs beside a corpus act.
+
+**The question being answered.** T-417's `mover` was `owner`, and the owner had asked three times, in different
+words, "do I have to approve each wave?". No. Approving T-417 approves the **approach**; waves then run back-to-back.
+The owner returns to the loop only for a genuine LANE-C ruling or a LANE-B corpus act — not for each fifteen rows.
+
+**What the approval does not cover**, said out loud so nobody infers it later: no corpus rerun (D-3474 clause 3
+stands), no widened lane, no raised ceiling, no closure on a delegate's word, no skipped R5 review of a deep-tier file
+touched on the way.
+
+**Revocation is mechanical.** Break any of the six clauses and the approval is void for that wave, and the next wave
+waits for a new owner word — the same shape as the `pass_rc` licence in D-3568, because a licence that cannot be lost
+is not a licence.
+
+**And the row moves with it.** `mover: owner` → `pipeline`, and a `no_command_reason: instrument_missing` that had
+been false since the 82-row triage verified the instrument on 2026-11-17 is removed. That stale field is BUG-1361's
+shape exactly: an owner lane reading zero because rows were parked against reasons that had stopped being true. The
+wave machine was green in the tree the whole time; what was missing was a row that said so.
+<!-- NARRATIVE FOR D-3585 — appended verbatim to DECISION-LOG.md by the mint's --narrative leg (R-29/D-3321). -->
+
+### D-3585 — the wedge ran, and the half of BUG-1469 everyone believed was fixed is inert (2026-11-19)
+
+T-394's rail had been **red by design** since 2026-11-14: it falsifies the *record* of a live wedge it could not run,
+and the record did not exist. So `just health` printed a FAIL over a CRITICAL bug on every boot — the kind of standing
+red that trains a reader to skip the line. `scripts/wedge_call_deadline.py` is the runner, and it costs nothing: the
+"engine" is a local socket that burns CPU exactly as omlx-server did, no model, no corpus artifact.
+
+**What passed.** Control returns at the wall-clock deadline, not at the read timeout — 2.006 s on 2 s, with the read
+timer deliberately set to 30 s so the two cannot be confused. And a stop signal reaches the child **group**: a child
+that ignores SIGTERM is still dead in 1.00 s, because the escalation to SIGKILL is what kills it. Its control is the
+same child left alone with a bare SIGTERM, which **survives**.
+
+**What failed, and it is the clause that matters.** The engine kept burning — **1,249 CPU slices on the cancel path
+against 1,248 on the abandoned path**, never seeing a close, still burning at the end. `requests.Session.close()`
+clears the *pool*; the connection checked out for an in-flight request is not in the pool, so nothing shuts its
+socket. A third stub, one that closes its own socket, reads **0 slices** — which is how we know the instrument can see
+idle and the cancel is simply inert.
+
+That refutes the 2026-11-14 update in its own words ("closes the in-flight socket so omlx-server stops generating").
+It is BUG-1608's class one layer up: a layer asserting a fact about its own effect. Filed as **BUG-1609**, HIGH rather
+than CRITICAL because `max_tokens` and the 1,800 s stall-kill still bound the sink — but a sink it is.
+
+**What turned out not to be a missing test.** Clause 4 asks for "a frozen 2,064-row fixture re-run" while D-3474
+clause 3 forbids a corpus rerun and freezes those rows as provenance. Only one reading satisfies both: a replay that
+starts no extraction. Until that reading is declared, the receipt says `not_run` with the reason — not a PASS nobody
+could defend.
+
+**What is not decided here.** The remedy — own the socket, via `http.client` or an adapter that records the
+connection it hands out — is a transport swap on the hottest path in the pipeline. It owes the R5 review, a live
+success-path round-trip, and exception translation. The wedge buys the diagnosis; it does not buy the swap.

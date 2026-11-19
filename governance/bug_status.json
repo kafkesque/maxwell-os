@@ -2,9 +2,9 @@
   "schema_version": "1.2",
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
-  "total_ids": 1450,
-  "open_n": 369,
-  "closed_n": 1079,
+  "total_ids": 1451,
+  "open_n": 368,
+  "closed_n": 1081,
   "held_n": 2,
   "c15_threshold": 5,
   "c15_must_append_to_handoffs": true,
@@ -3359,12 +3359,16 @@
     {
       "id": "BUG-1469",
       "title": "(CRITICAL, OPEN 2026-11-14) \u2014 THE MODEL-CALL WALL-CLOCK GUARD IS DEFEATED BY A NESTED THREAD JOIN, SO A LANE CAN SIT DEAD FOR HOURS WHILE",
-      "events": 2,
+      "events": 3,
       "artifacts": [
+        "config/call_deadline.yaml",
         "config/pipeline_config.yaml",
+        "governance/evidence/call_deadline_wedge.jsonl",
         "pipeline/omlx_call.py",
         "pipeline/stage2_extract.py",
         "s2_supervise.py",
+        "scripts/check_call_deadline.py",
+        "scripts/wedge_call_deadline.py",
         "stage2_extract.py"
       ]
     },
@@ -3855,40 +3859,6 @@
       ]
     },
     {
-      "id": "BUG-1605",
-      "title": "(LOW, OPEN 2026-11-18) - A READ-ONLY REPORT REWROTE A TRACKED RECEIPT ON EVERY INSPECTION, SO THE WORKTREE WAS DIRTY BY DEFAULT AND A REAL",
-      "events": 1,
-      "artifacts": [
-        "governance/evidence_accumulator_receipt.jsonl"
-      ]
-    },
-    {
-      "id": "BUG-1606",
-      "title": "(MED, OPEN 2026-11-18) - ARCHIVING t11's stage2_extract TURNED THE SUITE RAIL RED AND NOBODY RAN IT, AND THE BULK OF THAT DIRECTORY WAS",
-      "events": 2,
-      "artifacts": [
-        "check_tests.py",
-        "checkpoint.jsonl",
-        "config/config_defaults_census.json",
-        "config/handoffs.yaml",
-        "config/verify_declared_inputs.yaml",
-        "pipeline/safe_delete.py",
-        "pipeline/stage4_merge/t11/checkpoint_enriched.jsonl",
-        "pipeline/stage5_verify/t11/checkpoint.jsonl",
-        "relabel_work/checkpoint_gemma.jsonl",
-        "safe_delete.py",
-        "scripts/check_config_defaults.py",
-        "scripts/check_tests.py",
-        "scripts/verify_handoffs.py",
-        "stage2_extract/t11/checkpoint.jsonl",
-        "stage4_merge/t11/checkpoint_enriched.jsonl",
-        "stage5_verify/t11/checkpoint.jsonl",
-        "tests/test_config_defaults_census_spec.py",
-        "tests/test_stage4_preflight_smoke_stress.py",
-        "verify_handoffs.py"
-      ]
-    },
-    {
       "id": "BUG-1607",
       "title": "(HIGH, OPEN 2026-11-19) \u2014 AN ATOMICALLY-REPLACED ARTIFACT UNDER THE SYNCED EVIDENCE TREE DISAPPEARED AFTER ITS OWN READ-BACK PASSED,",
       "events": 2,
@@ -3900,6 +3870,15 @@
         "governance/evidence/remediation_plan_v2.py",
         "pipeline/source_quality.py",
         "provenance_census.py"
+      ]
+    },
+    {
+      "id": "BUG-1609",
+      "title": "(HIGH, OPEN 2026-11-19) \u2014 THE CLIENT CANCEL IS A PLACEBO: `session.close()` CLOSES THE POOL, NOT THE CONNECTION THAT IS GENERATING",
+      "events": 1,
+      "artifacts": [
+        "governance/evidence/call_deadline_wedge.jsonl",
+        "scripts/wedge_call_deadline.py"
       ]
     }
   ],
@@ -4982,6 +4961,8 @@
     "BUG-1596",
     "BUG-1597",
     "BUG-1598",
+    "BUG-1605",
+    "BUG-1606",
     "BUG-1608"
   ],
   "held": [

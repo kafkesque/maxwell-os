@@ -2,8 +2,8 @@
   "schema_version": "1.2",
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
-  "total_ids": 1465,
-  "open_n": 368,
+  "total_ids": 1466,
+  "open_n": 369,
   "closed_n": 1095,
   "held_n": 2,
   "c15_threshold": 5,
@@ -4229,10 +4229,13 @@
       "retake": true,
       "artifacts": [
         "config/anchor_family.yaml",
+        "config/serving_gate.yaml",
         "pipeline/stage2_extract.py",
         "pipeline/stage2_singletons.py",
         "pipeline/stage5_verify/rechunk-v4-20260929/checkpoint.jsonl",
         "pipeline/stage6_commit.py",
+        "pipeline/stage6_leaf_gate_selftest.py",
+        "pipeline/stage6_merge_gate.py",
         "pipeline/stamp.py",
         "schemas.py",
         "scripts/plan_merge.py",
@@ -4245,8 +4248,24 @@
       "events": 1,
       "retake": true,
       "artifacts": [
+        "config/supersede_merge.yaml",
+        "pipeline/migrate_supersede_columns.py",
         "pipeline/stage6_commit/rechunk-v4-20260929/checkpoint.jsonl",
+        "scripts/check_supersede_merge.py",
         "scripts/plan_merge.py"
+      ]
+    },
+    {
+      "id": "BUG-1624",
+      "title": "(LOW, OPEN 2026-11-19) \u2014 TWO CONTROLS IN THE SUITE ARE RED AND NEITHER IS ABOUT THE CODE THEY TEST: THE RETRIEVAL-LEG INVENTORY OMITS TWO",
+      "events": 1,
+      "retake": true,
+      "artifacts": [
+        "pipeline/retrieve.py",
+        "scripts/check_config_defaults.py",
+        "scripts/check_serving_gate.py",
+        "tests/test_config_defaults_census_spec.py",
+        "tests/test_retrieval_serving_spec.py"
       ]
     }
   ],

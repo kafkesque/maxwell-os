@@ -45913,3 +45913,158 @@ decisions:
     a tombstone before the `new` class may insert - recorded here so it cannot be forgotten under time pressure.
 
     '
+- id: D-3605
+  state: ACTIVE
+  date: 2026-11-19
+  by: 'owner word ("Ok I approve your senior recommendation" - "weakened: always hold"); R5 APPROVE pending-until-drawn (stage6_merge_gate, stage6_commit, serving_gate, edition_merge, stage6_leaf_gate_selftest)'
+  category: EDITION MERGE ENFORCEMENT / ARTIFACT INTEGRITY (BUG-1622, BUG-1623, D-3604, D-3473, D-2933, D-3273, C16, C21)
+  title: THE MERGE IS DECLARED AND ENFORCED, AND AN ARTIFACT THAT CANNOT REPRODUCE ITS OWN RECORD MAY NOT ACT ON THE STORE - ONE PRECONDITION LIVES INSIDE THE CLASSIFICATION, THE OTHER SITS OUTSIDE IT BECAUSE
+    NO PER-ROW CLASS CAN EXPRESS IT
+  bugs:
+  - BUG-1622
+  - BUG-1623
+  does_not_supersede:
+  - D-3604
+  files:
+  - pipeline/stage6_merge_gate.py
+  - pipeline/stage6_commit.py
+  - pipeline/stage6_leaf_gate_selftest.py
+  - pipeline/serving_gate.py
+  - pipeline/edition_merge.py
+  - scripts/check_commit_scope_guard.py
+  - tests/test_stage6_duplicate_marker.py
+  - governance/buglog.md
+  decision: 'THE CLASSIFICATION D-3604 DECLARED IS NOW THE DECISION THE WRITER TAKES, AND IT OWES TWO PRECONDITIONS.
+
+
+    (1) THE SIXTH ASK. Before this act the S6 write path asked one question - "does the store already hold this fb_id?" -
+
+    and the answer chose between a full replace and a verification-scoped update. That question cannot see the thing that
+
+    matters: `fb_id` is content-addressed and the primary key is GLOBAL, so a re-run lands on the SAME row, and
+
+    "the row exists" is not "the artifact is saying more than the row already says". `pipeline/stage6_merge_gate.py` asks
+
+    the second question for every candidate row, maps the five classes to the actions DECLARED in
+
+    `config/serving_gate.yaml#edition_merge` (new -> insert, unchanged -> skip, strengthened -> write, weakened -> hold,
+
+    provenance_changed -> write), and hands the writer a decision it cannot misread.
+
+
+    (2) THE FIRST PRECONDITION LIVES INSIDE THE CLASSIFICATION. A witness can only be said to have MOVED in a write that
+
+    carries the witness. Under `commit_scope: verification_scoped` the writer carries `source_ids`, `source_books` and
+
+    `domains` NOT AT ALL, so the census''s 1,235 `provenance_changed` rows are `unchanged` for this writer. The classifier
+
+    therefore takes the caller''s DECLARED WRITE SET: an unobservable move is not a move, and a receipt for a write that
+
+    never happens is the instrument claiming more than it can see (D-3273). Measured: provenance_changed 1,235 ->
+
+    0, unchanged 4,810 -> 6,045. The earlier census is not withdrawn - it is the answer of a DIFFERENT instrument (a full
+
+    upsert) and it now says so.
+
+
+    (3) THE SECOND PRECONDITION SITS OUTSIDE THE CLASSIFICATION, AND THIS IS THE ACT''S REAL FINDING. A checkpoint carries
+
+    a PRECOMPUTED `isor`, and the strength tuple consumes it. Comparing a value produced by a retired derivation with one
+
+    produced by the current derivation does not measure the claim; it measures the derivation history. And because the
+
+    LABEL is derived FROM the rating, a stale rating contaminates the artifact''s verdict on BOTH axes - so the fault is
+
+    not "this row weakened", it is "this artifact cannot tell me which rows weakened". MEASURED on the only checkpoint on
+
+    disk: 5,298 of 6,591 rows carry an `isor` that `pipeline.schema_accessor.isor_score` does not reproduce from their own
+
+    `source_ids`/`source_books`/`domains`. The gate therefore REFUSES THE RUN before the first write and names the remedy
+
+    (re-run S5). Without this, the wiring would have WRITTEN the 535 rows that classify as "strengthened" only because the
+
+    artifact predates the two limb repairs - raising a rating that two repairs had just lowered, under a policy that
+
+    permits strengthening. A policy that says "a re-run may act on knowing MORE" is only safe if the artifact''s "more" is
+
+    measured by the derivation that is actually in force.
+
+
+    (4) WHAT A REFUSAL AND A SKIP ARE NOT. `held` and `unchanged` are their own commit statuses and are NOT failures: the
+
+    stage''s `failed` counter drives a ROLLBACK, and a hold is a decision, never an error. `UNCHANGED` joins
+
+    `committed_to_sqlite` (the row IS still in the store) while `HELD` does not (nothing was written). Every refusal is
+
+    named in `stage6_commit/rechunk-*/merge_gate_receipt.json`, because the rows a hold protects are invisible in the
+
+    store BY CONSTRUCTION - a ledger that lives only in stdout is lost with the terminal (BUG-743).
+
+
+    (5) THE TOMBSTONE REQUIREMENT IS ANSWERED BY DEDUCTION, NOT BY A SECOND MECHANISM. BUG-1623 asked for a tombstone
+
+    before the `new` class may insert. It exists: retirement is a STATE (`config/supersede_merge.yaml#supersede.states`)
+
+    whose columns `init_db` migrates through the ONE DDL home, and `pipeline.stage6_supersede.prior_stamp` FAILS CLOSED
+
+    when the store cannot answer. `insert_fb` already consults it before every write. A `claim_tombstones` table beside it
+
+    would be a second home for one question (C21). The live store carries NONE of those columns today - the migration is
+
+    declared-owed and printed by `scripts/check_supersede_merge.py` - which is precisely why absence proves nothing yet.
+
+
+    (6) THE COST OF THE ROOM. The wiring needed bytes that `pipeline/stage6_commit.py` did not have (144 under the
+
+    100,000-byte cap), so the leaf-label gate''s known-answer controls moved, byte for byte, to
+
+    `pipeline/stage6_leaf_gate_selftest.py` (T-221/BUG-1492 method). A self-test is the only extraction in that file that
+
+    cannot change what the writer does. The file is now 99,137 bytes: 863 bytes of margin, and the NEXT act on it must
+
+    extract the Parquet snapshot (~4 KB) rather than squeeze prose again.
+
+    '
+  measured: "MEASURED 2026-11-19, $0 marginal, local only. The store was opened `mode=ro` for every reading; this act writes no row.\n\nCONTROLS. `pipeline/stage6_merge_gate.py` selftest 14 paired controls,\
+    \ all held: all five classes in both directions,\nWEAKENED asked before PROVENANCE_CHANGED, the witness visible ONLY where the write carries it (both directions: a full\nupsert sees the move, a scoped\
+    \ write does not), an action outside the declared vocabulary and a class with no declared\naction both fail closed, a row with no fb_id is refused rather than treated as new, the artifact check catches\
+    \ a\npre-repair record and passes the same record repaired, a row with no `isor` counts as NEITHER consistent nor a fault\n(D-2957), and two structural controls: every statement the module issues is\
+    \ a READ (its own AST), and after every class\nhas been decided the control store still holds the same single row byte for byte.\n`pipeline/stage6_commit.py --selftest` still runs the moved controls:\
+    \ 20/20, unchanged.\nNEGATIVE CONTROL: a mutant with `hold` added to the writing set fails control (4) immediately - a gate that accepts\neverything is caught by its own tests.\n\nSIMULATED THROUGH\
+    \ THE REAL GATE (imported, not re-implemented) over `rechunk-v4-20260929` (6,591 candidate rows,\n6,585 stored matches): insert 6, skip 6,045, write 535, hold 5, provenance_changed 0.\nThe 5 held rows,\
+    \ named with the tuple that decided them -\n  204cbc26520c  (label 2, rating 0, pass 1) -> (label 2, rating 1, pass 1)\n  358027c487b0  (label 1, rating 1, pass 0) -> (label 1, rating 2, pass 0)\n \
+    \ 5c8e444af2b3  (label 1, rating 1, pass 0) -> (label 1, rating 2, pass 0)\n  8ee34674bd6b  (label 1, rating 1, pass 0) -> (label 1, rating 2, pass 0)\n  7a69ab00c359  (label 1, rating 1, pass 0) ->\
+    \ (label 1, rating 2, pass 0)\n\nTHE PRE-FLIGHT ON THE SAME ARTIFACT: 5,298 inconsistent / 1,293 consistent / 0 with no isor -> REFUSE. So today's\nonly artifact cannot reach the writer at all, which\
+    \ is the correct outcome and the reason the 535 never land.\n\nTHE RAIL CAUGHT THE ROUTE MOVE. `scripts/check_commit_scope_guard.py` went RED the moment the dispatch line changed\n(\"the config is right\
+    \ and the route is gone\"): its marker asserted the old spelling. The marker was updated WITH the\ncode and its property is strictly stronger now - an existing row still never reaches `INSERT OR REPLACE`,\
+    \ and a row\nthe artifact knows less about is not written at all. Green again, selftest 9/9.\n"
+  verification: "Re-runnable, deterministic, $0 (the simulation opens the store `mode=ro`):\n  python3 pipeline/stage6_merge_gate.py                       # 14/14 controls\n  python3 pipeline/stage6_commit.py\
+    \ --selftest                # 20/20, the moved leaf-gate controls\n  python3 scripts/check_commit_scope_guard.py                 # green: the guarded route exists\n  python3 scripts/check_commit_scope_guard.py\
+    \ --selftest      # 9/9\n  python3 scripts/check_supersede_merge.py                    # 5 clauses; the migration still reads OWED\n  python3 -m pytest tests/ -q                                 # 763\
+    \ passed / 1 failed (BUG-1624) / 1 skipped\nThe gate's own control (13) reads its AST: every statement it issues begins SELECT or PRAGMA, so a bug in it can refuse\na write and can never perform one.\
+    \ Control (14) proves the same thing at runtime rather than by inspection.\n"
+  rationale: 'WHY THE ARTIFACT CHECK IS NOT A SIXTH CLASS. A sixth class would say "this row is untrustworthy", and the fault is not
+
+    per row: it is that the artifact''s own verdicts were produced by a retired derivation, on both axes at once. Modelling
+
+    a whole-artifact fault as a row class would also invite the wrong repair - hold the 5,298 rows and write the rest -
+
+    which is exactly how a stale artifact would still rewrite the store with a third of its verdicts.
+
+    WHY THE DIRECTION WAS ASKED BEFORE THE WITNESS, IN BOTH PLACES. At the row level, WEAKENED outranks
+
+    PROVENANCE_CHANGED so the forbidden direction cannot be reached through the allowed class (D-3604). At the artifact
+
+    level, the same shape: a record that cannot reproduce itself may not act, rather than being classified row by row.
+
+    WHY A RECEIPT AND NOT A COUNTER. The rows a hold protects are the ones NOT in the store, so no query over the store can
+
+    ever find them again; the only witness is the file written at the moment of the decision.
+
+    WHY THE MOVE WAS A SELF-TEST. The cap is a hard gate, not advice, and every other candidate for the bytes was live
+
+    writer code. Moving a test buys exactly the headroom needed at exactly zero regression surface - and the debt is named
+
+    (extract the Parquet snapshot next) instead of being absorbed into a smaller margin every time.
+
+    '

@@ -83,15 +83,27 @@ def strength(row: dict[str, Any], lab_cfg: dict[str, Any] | None = None) -> tupl
     return (label_rank(row.get("epistemic_status"), cfg), rating_rank(rating), 0 if _factual_passed(row) else 1)
 
 
-def provenance(row: dict[str, Any]) -> tuple[frozenset[str], frozenset[str], frozenset[str]]:
-    """The witness set as three SETS - order in a JSON list is not a fact about the evidence."""
-    return tuple(frozenset(_as_list(row.get(cell))) for cell in PROVENANCE_CELLS)  # type: ignore[return-value]
+def provenance(
+    row: dict[str, Any],
+    cells: tuple[str, ...] = PROVENANCE_CELLS,
+) -> tuple[frozenset[str], ...]:
+    """The witness set as one SET per cell - order in a JSON list is not a fact about the evidence.
+
+    `cells` exists because a witness can only be said to have MOVED in a write that carries the witness (D-3605).
+    MEASURED 2026-11-19 on the run that built the store: 1,235 rows differ in source_ids/source_books/domains while
+    the verification-scoped writer carries NONE of those columns, so a receipt saying "witness moved: source_ids"
+    would describe a write the writer never makes - the instrument claiming more than it can see (D-3273). The
+    caller therefore passes only the provenance cells inside its declared WRITE SET; an empty tuple makes the
+    question unanswerable, and `classify` then reports UNCHANGED rather than inventing a move.
+    """
+    return tuple(frozenset(_as_list(row.get(cell))) for cell in cells)
 
 
 def classify(
     incoming: dict[str, Any],
     stored: dict[str, Any] | None,
     lab_cfg: dict[str, Any] | None = None,
+    provenance_cells: tuple[str, ...] = PROVENANCE_CELLS,
 ) -> tuple[str, str]:
     """Classify ONE incoming claim against what the store already holds.
 
@@ -110,6 +122,10 @@ def classify(
         incoming: the candidate row (from an S5 checkpoint).
         stored: the row the store holds under the same fb_id, or None.
         lab_cfg: the declared label ontology (loaded once by the caller when classifying many rows).
+        provenance_cells: the provenance cells the CALLER'S WRITE SET actually carries (D-3605). Defaults to all
+            three, which is what a full upsert writes; a verification-scoped writer passes the intersection with its
+            own column list and may get an empty tuple, in which case a witness move is not observable and the row
+            is UNCHANGED rather than falsely reported as PROVENANCE_CHANGED.
 
     Returns:
         (class, detail) where detail names the axis that decided it, so a receipt can say WHY.
@@ -123,8 +139,9 @@ def classify(
                           f"(0 = strongest on each declared ladder)")
     if new_strength < old_strength:
         return STRENGTHENED, f"strength {_fmt(old_strength)} -> {_fmt(new_strength)}"
-    if provenance(incoming) != provenance(stored):
-        moved = [cell for cell, a, b in zip(PROVENANCE_CELLS, provenance(incoming), provenance(stored), strict=True) if a != b]
+    if provenance_cells and provenance(incoming, provenance_cells) != provenance(stored, provenance_cells):
+        moved = [cell for cell, a, b in zip(provenance_cells, provenance(incoming, provenance_cells),
+                                            provenance(stored, provenance_cells), strict=True) if a != b]
         return PROVENANCE_CHANGED, "witness moved: " + ", ".join(moved)
     return UNCHANGED, ""
 

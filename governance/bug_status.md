@@ -2,7 +2,7 @@
 
 Re-derive with `python3 scripts/bug_status.py` (source: `governance/buglog.md`).
 
-**368 open** / 1095 closed / 2 held of 1465 ids.
+**369 open** / 1095 closed / 2 held of 1466 ids.
 C15 append-to-handoffs required: **True** (threshold 5).
 Re-take gate (D-3600): **0 new / 355 legacy** open id(s) carry no runnable re-take command
 (boundary BUG-1620; the legacy ceiling is shrink-only, so this number may fall and may not rise).
@@ -381,6 +381,7 @@ closure that no header event records (BUG-481). They stay counted OPEN - the hea
 | BUG-1621 | (HIGH, OPEN 2026-11-19) — THE AUTHOR LIMB SCORES A SINGLE WORK AS MAXIMUM AUTHOR INDEPENDENCE: `n_authors / n_sources` IS 1.0 WHEN THERE IS | 3 | yes |
 | BUG-1622 | (HIGH, OPEN 2026-11-19) — A RE-RUN MERGES INTO THE EXISTING EDITION WHILE CLAIMING TO BE A NEW RUN: `fb_id` IS SHA-256(name|definition) AND | 2 | yes |
 | BUG-1623 | (HIGH, OPEN 2026-11-19) — SIX CLAIMS WERE VERIFIED AT S5, ARE PRESENT IN THE S6 CHECKPOINT, AND ARE ABSENT FROM THE STORE — FOUR OF THEM | 1 | yes |
+| BUG-1624 | (LOW, OPEN 2026-11-19) — TWO CONTROLS IN THE SUITE ARE RED AND NEITHER IS ABOUT THE CODE THEY TEST: THE RETRIEVAL-LEG INVENTORY OMITS TWO | 1 | yes |
 
 **HELD 2** id(s) the owner has DECIDED not to work now. They are
 not repaired and not hidden: they leave `open` so the burndown means what it says, and they

@@ -13,11 +13,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1700 decisions (census stamp b582faa8f72002bf, 2026-11-19) · 1465 bugs (368 open / 1095 closed / 2 held; highest OPEN = BUG-1623) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1701 decisions (census stamp 103042d1f44e41f4, 2026-11-19) · 1466 bugs (369 open / 1095 closed / 2 held; highest OPEN = BUG-1624) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1700 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 961 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1700, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1701 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 962 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1701, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 368 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 13 · 🟧 HIGH 108 · 🟨 MED 196 · 🟩 LOW 51 · UNLABELLED 0 (BUG-757) of 368 open.
+> Open BUGS by severity (population = the census's 369 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 13 · 🟧 HIGH 108 · 🟨 MED 196 · 🟩 LOW 52 · UNLABELLED 0 (BUG-757) of 369 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -70,7 +70,7 @@
 >
 > **Open bugs, most severe first:** 🟥 BUG-264 · 🟥 BUG-464 · 🟥 BUG-465 · 🟥 BUG-468 · 🟥 BUG-475 · 🟥 BUG-484 · 🟥 BUG-524 · 🟥 BUG-559 · 🟥 BUG-638 · 🟥 BUG-642 · 🟥 BUG-650 · 🟥 BUG-651.
 >
-> _the face is a VIEW: 12 of 368 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 369 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 <!-- GOV-INDEX:END -->
 
 <!-- GOV-HISTORY:START (D-2981/D-2986) - below this line a face makes NO LIVE CLAIM: the INDEX sections are declared HAND INDEXES (row-joined on every run of the rail, never the authority) and the rest is DATED HISTORY (append-only). The DERIVED block above is the ONE authority for the current state. -->
@@ -17896,3 +17896,129 @@ on any write path**. The enforcement act is what will test them on real rows, an
 what is unchanged, writes what it can prove stronger, and **holds** anything weaker for a person — while naming every
 witness that moved. That is what the five classes buy, and it is the only shape in which ingesting new knowledge can
 make the product **larger** without making it **quieter**.
+# D-3605 — the write path finally asks the question that matters, and refuses an artifact that cannot answer it
+
+## The one-sentence version
+
+The stage that writes the store asked **"does the row exist?"** and never **"is this artifact saying more than the row
+already says?"** — now it asks the second question, and a recording scored by a **retired derivation** is refused
+before the first write, because no per-row classification can repair a verdict that is stale on **both** axes.
+
+## The question nobody was asking
+
+`fb_id` is `sha256(name|definition)` and the primary key of `fbs` is **global**, so a re-run does not sit beside the
+first edition: every surviving claim lands on the **same row**. The old dispatch had two routes and both were about
+existence:
+
+| what the writer asked | what it did |
+|---|---|
+| the row exists? | write the S5-owned columns over it |
+| the row is absent? | `INSERT OR REPLACE` the whole row |
+
+Neither is the merge question. "The row exists" is not "the incoming record is stronger", so a re-run that knew **less**
+overwrote what the store said — verification record included — and left no receipt.
+
+Now every candidate row is classified **before** anything is written, and the five classes map to actions **declared in
+config**, not invented in code:
+
+| class | action | what it means in the store |
+|---|---|---|
+| new | insert | the only class that is growth |
+| unchanged | skip | nothing would move, so nothing is written |
+| strengthened | write | the direction rule permits it |
+| **weakened** | **hold** | **the store keeps the stronger record; a person decides** |
+| provenance_changed | write, naming the witness delta | same claim, moved witness |
+
+## Precondition one: a witness cannot move in a write that does not carry it
+
+The earlier census compared `source_ids`, `source_books` and `domains` and called **1,235 rows** *provenance changed*.
+Under `commit_scope: verification_scoped` the writer carries **none of those three columns** — so that receipt would
+have described a write that never happens. A verdict may not claim more than its instrument can see.
+
+The classifier now takes the caller's **declared write set**. Measured, same artifact, same store:
+
+| class | census (a full upsert) | the scoped writer |
+|---|---|---|
+| provenance_changed | 1,235 | **0** |
+| unchanged | 4,810 | **6,045** |
+
+The old number is not withdrawn; it is the answer of a **different instrument**, and it now says so.
+
+## Precondition two — the finding of this act
+
+A checkpoint carries a **precomputed** `isor`, and the strength comparison consumes it. So comparing an artifact with
+the store compares a value produced by **a retired derivation** with one produced by the **current** one: it measures
+the derivation history, not the claim.
+
+And it is worse than one bad cell, because **the label is derived from the rating**. A stale rating contaminates the
+artifact's verdict on **both** axes. So the fault is not *"this row weakened"* — it is *"this artifact cannot tell me
+which rows weakened"*, which no sixth class can express.
+
+**Measured on the only checkpoint on disk: 5,298 of 6,591 rows carry an `isor` that the one derivation does not
+reproduce from their own evidence** (1,293 consistent, 0 carrying none). The gate therefore **refuses the run** and
+names the remedy: re-run S5.
+
+Without that refusal, the wiring would have **written 535 rows** classified as *strengthened* only because the artifact
+predates two limb repairs — **raising** a rating that two repairs had just lowered, under a policy that permits
+strengthening. A policy that says "a re-run may act on knowing more" is only safe if the artifact's *more* is measured
+by the derivation actually in force.
+
+## What a hold is, and what it is not
+
+`held` and `unchanged` are their own commit statuses. **Neither is a failure** — the stage's `failed` counter drives a
+**rollback**, and a hold is a decision, never an error.
+
+`UNCHANGED` counts as *in the store* (the row is still there); `HELD` does not (nothing was written). And every refusal
+is **named in a receipt file**, because the rows a hold protects are invisible in the store **by construction** — a
+ledger that lives only in stdout dies with the terminal.
+
+## The rows this would protect, named
+
+Simulated through the **real** gate (imported, store opened read-only) over the run that built the store: **6 insert,
+6,045 skip, 535 write, 5 hold, 0 provenance**.
+
+| row | stored strength | the artifact would make it |
+|---|---|---|
+| `204cbc26520c` | label 2, rating 0, pass 1 | label 2, **rating 1**, pass 1 |
+| `358027c487b0` | label 1, rating 1, pass 0 | label 1, **rating 2**, pass 0 |
+| `5c8e444af2b3` | label 1, rating 1, pass 0 | label 1, **rating 2**, pass 0 |
+| `8ee34674bd6b` | label 1, rating 1, pass 0 | label 1, **rating 2**, pass 0 |
+| `7a69ab00c359` | label 1, rating 1, pass 0 | label 1, **rating 2**, pass 0 |
+
+## The tombstone question, answered by deduction rather than by building
+
+BUG-1623 asked for a **tombstone** before the *new* class may insert — because a claim absent from the store may have
+been removed on purpose. It already exists: retirement is a **state** (`served` / `superseded` / `stale_source`) whose
+columns the schema migration adds through the one DDL home, and the stamp reader **fails closed** when the store cannot
+answer the question at all. The writer already consults it before every write. A second table would be a second home
+for one question.
+
+The live store carries **none** of those columns today — the migration is declared-owed and printed on every run of its
+rail — which is exactly why absence still proves nothing, and why the six unexplained claims stay unexplained.
+
+## The rail that caught the route moving
+
+`check_commit_scope_guard.py` went **red** the moment the dispatch line changed: *"the config is right and the route is
+gone"*. It asserts a source shape, and the shape moved because the merge decision now runs **in front of** the scope
+test. The marker was updated **with** the code, and the property it asserts is strictly **stronger** now: an existing
+row still never reaches `INSERT OR REPLACE`, and a row the artifact knows less about is not written at all.
+
+## The cost of the room, named
+
+Wiring this needed bytes the writer did not have — 144 under the 100,000-byte cap. So the leaf-label gate's
+known-answer controls moved, **byte for byte**, into their own module. A self-test is the only extraction in that file
+that cannot change what the writer does. The file is now 99,137 bytes: **863 bytes of margin**, and the *next* act on it
+must extract the Parquet snapshot (~4 KB) rather than squeeze prose again. That is a named debt, not a plan.
+
+## Controls
+
+Fourteen paired controls, and a **negative control**: a mutant with `hold` added to the writing set fails immediately.
+Two of the fourteen are structural — every statement the module issues begins `SELECT` or `PRAGMA` (read from its own
+AST), and after every class has been decided the control store still holds the same single row, byte for byte. A bug in
+this module can **refuse** a write and can never **perform** one.
+
+## Still open, said plainly
+
+The wiring is proven by controls and by simulation, **not** by a real commit: the only artifact that exists is the
+stale one the pre-flight now refuses — correctly. The first real proof is the S6 run of the next fresh artifact. And
+nothing in this act weakens a served row: with the pre-flight in place, a stale artifact cannot reach the writer at all.

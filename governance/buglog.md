@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1700 decisions (census stamp b582faa8f72002bf, 2026-11-19) · 1465 bugs (368 open / 1095 closed / 2 held; highest OPEN = BUG-1623) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1701 decisions (census stamp 103042d1f44e41f4, 2026-11-19) · 1466 bugs (369 open / 1095 closed / 2 held; highest OPEN = BUG-1624) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1700 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 961 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1700, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1701 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 962 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1701, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 368 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 13 · 🟧 HIGH 108 · 🟨 MED 196 · 🟩 LOW 51 · UNLABELLED 0 (BUG-757) of 368 open.
+> Open BUGS by severity (population = the census's 369 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 13 · 🟧 HIGH 108 · 🟨 MED 196 · 🟩 LOW 52 · UNLABELLED 0 (BUG-757) of 369 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -65,7 +65,7 @@
 >
 > **Open bugs, most severe first:** 🟥 BUG-264 · 🟥 BUG-464 · 🟥 BUG-465 · 🟥 BUG-468 · 🟥 BUG-475 · 🟥 BUG-484 · 🟥 BUG-524 · 🟥 BUG-559 · 🟥 BUG-638 · 🟥 BUG-642 · 🟥 BUG-650 · 🟥 BUG-651.
 >
-> _the face is a VIEW: 12 of 368 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 369 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 <!-- GOV-INDEX:END -->
 
 <!-- GOV-HISTORY:START (D-2981/D-2986) - below this line a face makes NO LIVE CLAIM: the INDEX sections are declared HAND INDEXES (row-joined on every run of the rail, never the authority) and the rest is DATED HISTORY (append-only). The DERIVED block above is the ONE authority for the current state. -->
@@ -53638,6 +53638,52 @@ constructed example:
       python3 scripts/plan_merge.py --selftest        # 9/9 controls, including the direction-ordering pair
 
 
+ENFORCED 2026-11-19 (D-3605) — the merge is now CLASSIFIED before anything is written, and the write an artifact may
+not make is refused rather than reported. What landed:
+  * `pipeline/stage6_merge_gate.py` (new): one `decide(fb)` per candidate row. It maps the five classes to the actions
+    DECLARED in `config/serving_gate.yaml#edition_merge` (the map has ONE reader, `load_merge_policy`), records every
+    refusal BY NAME in a receipt beside the other S6 receipts, and holds no write statement of its own — control (13)
+    reads its own AST to prove that, control (14) proves at runtime that nothing it decided changed the store.
+  * `pipeline/stage6_commit.py`: the branch that used to ask "does the row exist?" now asks "what IS this merge?".
+    `hold` and `skip` never reach a writer; `write` reaches the S5-scoped UPDATE only when the artifact is stronger.
+    `HELD` and `UNCHANGED` are their own commit statuses — neither may be counted as `failed`, because `failed` drives
+    a ROLLBACK (a hold is a decision, not an error), and `UNCHANGED` is added to `committed_to_sqlite` because that
+    row IS still in the store.
+  * The leaf-label gate's known-answer controls moved to `pipeline/stage6_leaf_gate_selftest.py` (T-221/BUG-1492
+    method): `stage6_commit.py` was 144 bytes under the 100,000-byte cap, so the wiring needed room. A SELF-TEST is
+    the only extraction in that file that cannot change what the writer does. The file is now 99,137 bytes: the
+    margin is 863 bytes, and the NEXT act on it must extract the Parquet snapshot (`export_parquet` +
+    `_coerce_parquet_booleans`, ~4 KB) rather than squeeze prose again. That is a named structural debt, not a plan.
+
+SIMULATED THROUGH THE REAL GATE (not a re-implementation: `MergeGate` imported, store opened `mode=ro`), over the run
+that BUILT the store: 6 insert / 6,045 skip / 535 write / 5 hold / 0 provenance. The 5 held rows are named in the
+receipt with the strength tuple that decided them. The 535 `write` rows are the ones that would have re-raised a
+rating, and under the pre-flight below they can no longer happen.
+
+TWO PRECONDITIONS THE WIRING OWED, BOTH FOUND BY MEASURING BEFORE COMMITTING:
+
+ (1) THE WITNESS IS ONLY OBSERVABLE WHERE THE WRITE CARRIES IT. The D-3604 census compared `source_ids`,
+     `source_books` and `domains` and called 1,235 rows `provenance_changed`. Under `commit_scope:
+     verification_scoped` the writer carries NONE of those three columns, so that receipt would have described a
+     write that never happens (D-3273: a verdict may not claim more than its instrument). The classifier now takes
+     the caller's WRITE SET and reports an unobservable move as `unchanged`: MEASURED, the class distribution moves
+     from provenance_changed 1,235 / unchanged 4,810 to provenance_changed 0 / unchanged 6,045. The D-3604 census
+     reading stands as "what a FULL upsert would do" — it is a different instrument's answer, and now it says so.
+
+ (2) THE ARTIFACT MUST DERIVE ITS OWN RECORD BEFORE IT MAY ACT ON THE STORE. A checkpoint carries a PRECOMPUTED
+     `isor`, and the strength comparison consumes it — so a record scored by a RETIRED derivation is compared against
+     a record scored by the current one, which measures derivation history rather than the claim. Worse, the LABEL
+     is derived FROM the rating, so a stale rating contaminates the artifact's verdict on BOTH axes and no per-row
+     class can express that. MEASURED on the only checkpoint on disk: 5,298 of 6,591 rows carry an `isor` that
+     `isor_score` does not reproduce from their own evidence (1,293 consistent, 0 with no isor). The gate therefore
+     REFUSES THE RUN and names the remedy — re-run S5 — instead of classifying 535 rows as "strengthened" and
+     RAISING a rating that two repairs had just lowered. This is the trap D-3604 measured and could not enforce.
+
+STILL OPEN, NAMED: the wiring is proven by controls and by simulation, not by a real commit — the only artifact that
+exists is the stale one the pre-flight now refuses (correctly). The first real proof is the S6 run of the next fresh
+S5 artifact (T-398). Nothing in this act weakens a served row: with the pre-flight in place a stale artifact cannot
+reach the writer at all.
+
 ## BUG-1623 (HIGH, OPEN 2026-11-19) — SIX CLAIMS WERE VERIFIED AT S5, ARE PRESENT IN THE S6 CHECKPOINT, AND ARE ABSENT FROM THE STORE — FOUR OF THEM SERVED `PASS` ROWS — WITH NO RECEIPT SAYING WHY
 
 FOUND BY THE NEW MERGE CENSUS (D-3604) on its FIRST run, which is the argument for the instrument: `scripts/plan_merge.py`
@@ -53675,3 +53721,46 @@ as a requirement on BUG-1622's enforcement act rather than quietly assumed here.
 
 RE-TAKE (read-only, names both populations):
     python3 -c "import json,sqlite3;ck={json.loads(l)['fb_id'] for l in open('knowledge pipeline/stage6_commit/rechunk-v4-20260929/checkpoint.jsonl') if l.strip()};c=sqlite3.connect('file:knowledge pipeline/maxwell.db?mode=ro',uri=True);have={r[0] for r in c.execute('SELECT fb_id FROM fbs')};print('checkpoint',len(ck),'store',len(have),'absent',len(ck-have));print(sorted(ck-have))"
+
+TOMBSTONE REQUIREMENT — ANSWERED BY DEDUCTION, NOT BY BUILDING A SECOND MECHANISM (D-3605). This entry recorded that
+"the classifier's `new` class owes a tombstone check once a tombstone exists". It already exists:
+`config/supersede_merge.yaml#supersede.states` declares retirement as a STATE (`served` / `superseded` /
+`stale_source`) and `columns` names `supersede_state`, `superseded_by`, `superseded_at`, `provenance_anchor`,
+`generation`; `stage6_commit.init_db` migrates them through `_migrate_add_column` (ONE DDL home, C12); and
+`pipeline/stage6_supersede.prior_stamp` FAILS CLOSED when the store cannot answer the question at all, which
+`insert_fb` calls before every write. So a claim the store cannot find is checked against the same layer that owns
+"was this removed?" — building a `claim_tombstones` table beside it would be a second home for one question.
+
+MEASURED TODAY, and it is why this entry stays OPEN: the live store carries ZERO of the five columns —
+`scripts/check_supersede_merge.py` prints `OWED (pipeline/migrate_supersede_columns.py): 5 column(s) absent` — so
+until the next commit runs `init_db`, absence proves nothing in THIS database, exactly as written above. The six
+claims are still unexplained; the tombstone mechanism being deducible does not explain them, it only means a future
+deletion would leave a trace.
+
+WHY THE SIX CANNOT BE RE-CREATED BY THE GATE EITHER WAY: they classify as `new` (the store does not hold them), so a
+re-run that reproduces them would INSERT them — growth, four of them served. If they were removed deliberately, the
+supersede state on the (absent) row cannot say so, and the honest reading remains "absence is not evidence".
+
+## BUG-1624 (LOW, OPEN 2026-11-19) — TWO CONTROLS IN THE SUITE ARE RED AND NEITHER IS ABOUT THE CODE THEY TEST: THE RETRIEVAL-LEG INVENTORY OMITS TWO DIRECT CALLERS, AND THE CONFIG-DEFAULTS RECEIPT WAS STALE BY NINE MODULES
+
+MEASURED 2026-11-19 by running the whole suite (763 passed, 2 failed, 1 skipped):
+
+  1. `tests/test_retrieval_serving_spec.py::test_leg_caller_inventory_is_declared_both_directions` — two direct leg
+     callers are UNDECLARED: `pipeline/retrieve.py::_fts_fallback -> search_fts` and
+     `scripts/check_serving_gate.py::evaluate_retrieval_contract -> search_keyword`. Both may well be legitimate (a
+     fallback leg and a rail that must probe one leg on purpose), but the test's whole point is that "legitimate" has
+     to be DECLARED rather than assumed, and neither is.
+  2. `tests/test_config_defaults_census_spec.py::test_the_receipt_equals_the_measurement` — the recorded module count
+     was 824 against 833 measured BEFORE this act. REPAIRED IN-ACT with `scripts/check_config_defaults.py --record`
+     (824 -> 835; a measured field may be re-recorded by the tool, D-2642 — no ceiling moved). Left as the second half
+     of this entry only so the pair is not read as one fault.
+
+WHY LOW AND NOT ZERO: neither red control blocks ingestion, and the second is already green. The first is a
+DECLARATION gap in a rail, not a serving defect — but a suite that is red for reasons nobody records is how a real
+red stops being seen (BUG-739's lesson, one layer up).
+
+RE-TAKE (read-only, names both sides):
+    python3 -m pytest tests/test_retrieval_serving_spec.py -q
+    grep -n "search_fts\|search_keyword" pipeline/retrieve.py scripts/check_serving_gate.py
+FIX DIRECTION: declare the two callers where the inventory lives (with the reason each may bypass the dispatcher), or
+route them through it — the instrument chooses, not convenience.

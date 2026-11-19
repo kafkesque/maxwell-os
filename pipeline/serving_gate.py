@@ -150,6 +150,12 @@ def assert_invariant(
 
 _label_cache: dict[str, Any] | None = None
 _ladder_cache: dict[str, Any] | None = None
+_policy_cache: dict[str, str] | None = None
+
+#: The action vocabulary a merge class may carry (D-3604). Declared as a CLOSED set beside the loader that enforces
+#: it: `insert`/`write` reach the store, `skip`/`hold` leave it alone, and anything else is a declaration the writer
+#: cannot carry out - which fails closed at LOAD rather than being ignored at the call site.
+MERGE_ACTIONS: frozenset[str] = frozenset({"insert", "skip", "write", "hold"})
 
 
 def label_rank(label: object, lab_cfg: dict[str, Any]) -> int:
@@ -207,6 +213,35 @@ def rating_rank(rating: object, block: dict[str, Any] | None = None) -> int:
     """
     vocab = [str(v) for v in ((block or load_rating_ladder()).get("vocabulary") or [])]
     return vocab.index(str(rating)) if str(rating) in vocab else len(vocab)
+
+
+def load_merge_policy() -> dict[str, str]:
+    """Load (and cache) the `edition_merge` block - the DECLARED action for each merge class (D-3604/BUG-1622).
+
+    WHY THIS READER LIVES HERE. `pipeline/edition_merge.py` names the five CLASSES (it compares them in code) and
+    `config/serving_gate.yaml#edition_merge` names the ACTION for each. Two readers of one file must not disagree
+    about how to read it, so the file has ONE loader family and this is its third member (C21) - it reads the FILE,
+    not `load_config()`, for the reason `load_rating_ladder` records: the ontologies are declared at the top level.
+
+    Fail-closed in BOTH directions, because a policy that silently defaults is a policy no one can audit:
+      * a missing/empty block raises, and
+      * an ACTION outside the declared vocabulary raises. An action this module has never heard of would otherwise
+        reach the writer as a no-op `if`, which is how a merge policy becomes a comment.
+    """
+    global _policy_cache
+    if _policy_cache is None:
+        with CONFIG_PATH.open(encoding="utf-8") as f:
+            doc = yaml.safe_load(f) or {}
+        block = doc.get("edition_merge")
+        if not isinstance(block, dict) or not block:
+            raise ValueError("config/serving_gate.yaml has no 'edition_merge' block - a re-run would merge into the "
+                             "edition unclassified, which is the defect BUG-1622 names")
+        unknown = {cls: act for cls, act in block.items() if str(act) not in MERGE_ACTIONS}
+        if unknown:
+            raise ValueError(f"config/serving_gate.yaml#edition_merge declares action(s) {unknown} outside the "
+                             f"vocabulary {sorted(MERGE_ACTIONS)} - the writer can only carry out what it declares")
+        _policy_cache = {str(cls): str(act) for cls, act in block.items()}
+    return _policy_cache
 
 
 def load_label_config() -> dict[str, Any]:

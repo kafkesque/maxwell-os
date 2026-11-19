@@ -44,7 +44,15 @@ GUARDED_SCOPE = "verification_scoped"
 KNOWN_SCOPES = (GUARDED_SCOPE, "full_upsert")
 #: The two source facts that make the guarded scope real. A path shape is not proof; a branch that calls the
 #: S5-scoped writer, and a writer whose statement is an UPDATE, are.
-DISPATCH_MARK = 'if S6_COMMIT_SCOPE == "verification_scoped" and fbs_rowid('
+#:
+#: MOVED 2026-11-19 (D-3605/BUG-1622), and the move is the point. The dispatch used to read
+#: `if S6_COMMIT_SCOPE == "verification_scoped" and fbs_rowid(`. A merge decision now runs IN FRONT of that test, so
+#: an existing row reaches the S5-scoped UPDATE only when the artifact says something STRONGER - and a row the
+#: artifact knows LESS about is not written at all. The property this marker asserts is unchanged and strictly
+#: stronger: an existing row still never reaches `INSERT OR REPLACE`. The marker was updated WITH the code (the
+#: rail caught the stale spelling immediately, which is exactly what a source-reading rail is for) rather than the
+#: branch being reshaped to keep an old string alive.
+DISPATCH_MARK = 'if merge.action == "write" and merge.stored and S6_COMMIT_SCOPE == "verification_scoped":'
 WRITER_DEF = "def update_s5_provenance("
 WRITER_SQL = "UPDATE fbs SET"
 DESTROYER_MARK = "INSERT OR REPLACE INTO fbs"

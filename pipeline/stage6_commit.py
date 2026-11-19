@@ -36,13 +36,24 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
+from pipeline.content_types import (
+    leaf_label_fault,  # D-2965: the leaf-label ADMISSION rule (one home, C21)
+)
+from pipeline.dedup_gate import (  # D-2951: commit-time dedup gate (D-2949 prevention half)
+    CommitDedupGate,
+    duplicate_marker,
+    load_committed_index,
+)
+from pipeline.dedup_identity import concept_key  # D-3118 Phase A: generation-invariant match key
+from pipeline.discipline_macro import (
+    macro_for,  # D-2884(a): C21 single home for fine->macro collapse
+)
 from pipeline.io_guard import safe_write
 from pipeline.pipeline_paths import (
+    CANONICAL_RUN,  # D-2881: canonical pipeline_run_id (D-2884a backfill scoping)
     CHECKPOINT_DIR,
     DB_PATH,
-    CANONICAL_RUN,  # D-2881: canonical pipeline_run_id (D-2884a backfill scoping)
     PARQUET_DIR,
-    S15_EMBED_DIM,
     S4_DIR,  # D2590: S4 run dir — home of the non-principle sidecars S6 must ingest
     S4_GE_OUTPUT,
     S4_PI_OUTPUT,
@@ -50,24 +61,19 @@ from pipeline.pipeline_paths import (
     S4_QUARANTINE_OUTPUT,  # D2616: the HOLD shelf — never a commit source
     S4_TI_OUTPUT,
     S6_COMMIT_NON_FB,  # D2590: the flag that was DEAD config until this build
-    S6_MAX_FAILED_RATIO,  # D2338: fail-closed commit tolerance
     S6_COMMIT_SCOPE,  # D-2933 (rule V): verification-scoped commit
+    S6_DEDUP_GATE_ENABLED,  # D-2951 (D-2949 prevention half): commit-time dedup gate
+    S6_DEDUP_GATE_MODE,  # D-2951: report | enforce — validated fail-closed in run_stage6 (C16)
+    S6_MAX_FAILED_RATIO,  # D2338: fail-closed commit tolerance
     S6_S5_AXIS_COLUMNS,
     S6_S5_OWNED_COLUMNS,  # D-2933: the S5-owned provenance column set (C12)
     S6_TAXONOMY_DEPENDENT_COLUMNS,  # D-2934: column-scoped taxonomy-skew guard
     S6_VEC_REQUIRE,  # D-2717: fail-closed vec0 gate (C16)
-    S6_DEDUP_GATE_ENABLED,  # D-2951 (D-2949 prevention half): commit-time dedup gate
-    S6_DEDUP_GATE_MODE,  # D-2951: report | enforce — validated fail-closed in run_stage6 (C16)
-
+    S15_EMBED_DIM,
     STAGE5_CHECKPOINT,
     STAGE5_HUMAN_REVIEW,
     STAGE6_CHECKPOINT,
 )
-from pipeline.content_types import leaf_label_fault  # D-2965: the leaf-label ADMISSION rule (one home, C21)
-# T-420/T-221 method: the type_body pair moved to its own module so THIS file could return under the
-# 100,000-byte R5 cap (BUG-1492). Re-exported so every call site AND the test that imports `build_type_body`
-# from this module stay byte-for-byte unchanged (the extraction moved cohesion, not an act).
-from pipeline.stage6_type_body import _legacy_type_body_null, build_type_body  # noqa: F401
 from pipeline.schema_accessor import (
     fb_accessibility,
     fb_context,
@@ -84,31 +90,36 @@ from pipeline.schema_accessor import (
     fb_source_books,
     fb_source_ids,
 )
+from pipeline.schemas import (  # D2616 Phase 0: runtime ontology boundary
+    validate_discipline_domain,  # D2620/D2626: discipline<->domain non-contamination (fail-closed)
+    validate_fb_content_type,
+    validate_fb_depth,
+)
 from pipeline.serving_gate import (  # D274a/D274h: the pre-write half of the gate
     content_types_without_factual_claim,  # D-2942: the roles with no NLI factual claim (C12)
     derive_status,  # D-2942/D274h: the ONE status rule — S6 stamps its output, never a literal
     pre_write_verdict,
     validate_s5_axis_scope,  # D-2970/BUG-745: refuse a write scope that splits a declared axis
 )
-from pipeline.dedup_gate import (  # D-2951: commit-time dedup gate (D-2949 prevention half)
-    CommitDedupGate,
-    duplicate_marker,
-    load_committed_index,
+from pipeline.sqlite_vec_loader import (
+    load_sqlite_vec,  # D-2915: shared sqlite-vec loader (ctypes fallback)
 )
-from pipeline.dedup_identity import concept_key  # D-3118 Phase A: generation-invariant match key
-from pipeline.discipline_macro import macro_for  # D-2884(a): C21 single home for fine->macro collapse
+from pipeline.stage6_merge_gate import (  # D-3605/BUG-1622: classify the merge first
+    MergeGate,
+    artifact_faults,
+)
+from pipeline.stage6_supersede import prior_stamp as _supersede_prior
+from pipeline.stage6_supersede import stamp as _stamp_supersede
+
+# T-420/T-221 method: the type_body pair moved to its own module so THIS file could return under the
+# 100,000-byte R5 cap (BUG-1492). Re-exported so every call site AND the test that imports `build_type_body`
+# from this module stay byte-for-byte unchanged (the extraction moved cohesion, not an act).
+from pipeline.stage6_type_body import _legacy_type_body_null, build_type_body  # noqa: F401
 from pipeline.stamp import get_pipeline_commit, stamp_record, write_stage_code_fingerprint
+
 # T-392/D-3473: the supersede layer — columns from config, the stamp from its own module (BUG-1492 method: this
 # file's 100 KB cap is why the pair lives outside it; the rationale is stated there, not repeated here).
 from pipeline.supersede_merge import declared_columns as supersede_columns
-from pipeline.stage6_supersede import prior_stamp as _supersede_prior
-from pipeline.stage6_supersede import stamp as _stamp_supersede
-from pipeline.sqlite_vec_loader import load_sqlite_vec  # D-2915: shared sqlite-vec loader (ctypes fallback)
-from pipeline.schemas import (  # D2616 Phase 0: runtime ontology boundary
-    validate_fb_content_type,
-    validate_fb_depth,
-    validate_discipline_domain,  # D2620/D2626: discipline<->domain non-contamination (fail-closed)
-)
 
 # ── SQLite schema ──────────────────────────────────────────────────────────
 
@@ -1382,6 +1393,22 @@ def run_stage6(export_only: bool = False):
     # BUG-195/D2505: fail-loud duplicate guard (runs before any INSERT).
     _assert_fb_id_unique(fbs)
 
+    # ── D-3605 (BUG-1622): an artifact that cannot reproduce its own record may not act on the store (the reasoning
+    # is `pipeline/stage6_merge_gate.py`'s). MEASURED 2026-11-19: 5,303 of 6,591 rows. Remedy: re-run S5.
+    if not export_only:
+        faults, fault_tally = artifact_faults(fbs)
+        if fault_tally["inconsistent"]:
+            print(f"❌ Stage 6 REFUSED: the artifact does not derive its own record — {fault_tally['inconsistent']} of "
+                  f"{fault_tally['checked']} row(s) carry an `isor` that isor_score does not reproduce from their own "
+                  f"evidence (D-3605/BUG-1622).")
+            for _fault in faults:
+                print(f"   · {_fault}")
+            print(f"   FIX: re-run S5 ({fault_tally['consistent']} row(s) were consistent - not a per-row edge case).")
+            sys.exit(1)
+        print(f"🔎 artifact self-derivation: {fault_tally['consistent']} reproduce their own isor, "
+              f"{fault_tally['no_isor']} carry none (D-2957)")
+
+
     # D-2884(a): stamp the operative 3-way macro routing facet on every FB from the
     # C21 single home (pipeline.discipline_macro). Fine discipline stays ADVISORY;
     # routing gates on the macro + domains. Stamped BEFORE the export_only branch so
@@ -1422,6 +1449,11 @@ def run_stage6(export_only: bool = False):
     inserted = 0
     updated = 0  # D-2933 (rule V): rows written through the verification-scoped path
     failed = 0
+    #: D-3605 (BUG-1622): the two outcomes that are NOT failures and NOT writes. `held` is a row a re-run proved it
+    #: knows LESS about (owner word: "weakened: always hold"); `unchanged_rows` is a row the write would not move at
+    #: all. Neither may ever be counted as `failed` — a hold is a decision, and `failed/len(fbs)` drives a ROLLBACK.
+    held = 0
+    unchanged_rows = 0
     # BUG-708: a batch that breaches S6_MAX_FAILED_RATIO is ROLLED BACK, never committed.
     # Tracked here so the tail summary cannot claim a commit that was undone.
     rolled_back = False
@@ -1429,6 +1461,7 @@ def run_stage6(export_only: bool = False):
     # `committed_to_sqlite = not export_only` stamp that falsely recorded a failed
     # row as committed (C16 provenance truthfulness).
     commit_status: dict[str, str] = {}
+    merge_gate: MergeGate | None = None  # D-3605: bound inside the commit branch, read by the receipt below
 
     if not export_only:
         # D-2933 (rule V): never let a typo in config silently select the legacy
@@ -1452,6 +1485,15 @@ def run_stage6(export_only: bool = False):
             )
         print(f"  🔒 commit scope: {S6_COMMIT_SCOPE} "
               f"({len(S6_S5_OWNED_COLUMNS)} S5-owned column(s); S4-owned ontology is never rewritten)")
+        # ── D-3605: the gate reads the store and never writes it; its WRITE SET is what this scope actually writes,
+        # so a witness no write carries cannot be reported as moved (D-3273). None = a full upsert writes every column.
+        merge_gate = MergeGate(
+            conn,
+            S6_COMMIT_SCOPE,
+            None if S6_COMMIT_SCOPE == "full_upsert" else frozenset(S6_S5_OWNED_COLUMNS),
+        )
+        print("  ⚖️  merge policy: " + ", ".join(f"{c}->{a}" for c, a in sorted(merge_gate.policy.items()))
+              + f" (witness observable: {', '.join(merge_gate.provenance_cells) or 'none at this scope'})")
         TAXONOMY_SKEW_ADVISORY.clear()  # per-run advisory census (D-2934)
         if S6_COMMIT_SCOPE == "verification_scoped" and fbs:
             stale_rows, stale_tally = audit_stale_store_labels(conn, fbs[0].get("pipeline_run_id", ""))
@@ -1478,13 +1520,24 @@ def run_stage6(export_only: bool = False):
             if non_fb_receipt is not None and fb.get("fb_id") in non_fb_already_stored:
                 commit_status[fb["fb_id"]] = "ALREADY_STORED"
                 continue
+            # ── D-3605 (BUG-1622): classify the merge first. `fb_id` is content-addressed and the PK is global, so
+            # a re-run lands on the SAME row; the question is not "does it exist?" but "does it say MORE?".
+            merge = merge_gate.decide(fb)
+            if merge.action == "hold":
+                held += 1
+                commit_status[fb["fb_id"]] = "HELD"
+                continue
+            if merge.action == "skip":
+                unchanged_rows += 1
+                commit_status[fb["fb_id"]] = "UNCHANGED"
+                continue
             # D-2933 (rule V): VERIFICATION-SCOPED COMMIT. An fb_id that already exists in the
             # store receives ONLY the S5-owned provenance columns (update_s5_provenance); the
             # S4-owned ontology is never rewritten from a possibly-stale checkpoint (BUG-709).
             # A fb_id absent from the store still takes the full INSERT path below, because a
             # genuinely new row has no ratified ontology to protect. `full_upsert` (explicit
             # config) restores the legacy behaviour for a store known to be behind the artifact.
-            if S6_COMMIT_SCOPE == "verification_scoped" and fbs_rowid(conn, fb.get("fb_id")) is not None:
+            if merge.action == "write" and merge.stored and S6_COMMIT_SCOPE == "verification_scoped":
                 if update_s5_provenance(conn, fb):
                     updated += 1
                     commit_status[fb["fb_id"]] = "UPDATED"
@@ -1635,7 +1688,9 @@ def run_stage6(export_only: bool = False):
             "commit_status": per_fb_status,
             # D2590: ALREADY_STORED is still IN the store — the flag answers "is this row in the
             # DB", not "did this pass write it". Claiming otherwise would under-report the store.
-            "committed_to_sqlite": per_fb_status in ("INSERTED", "ALREADY_STORED"),
+            # D-3605: so is UNCHANGED — the write was SKIPPED because it could move nothing, which
+            # means the row the store already holds is the row the artifact describes.
+            "committed_to_sqlite": per_fb_status in ("INSERTED", "ALREADY_STORED", "UNCHANGED"),
             "parquet_snapshot": str(parquet_path) if parquet_path else None,
         }, gen_model="python")
         rec["pipeline_commit"] = pipeline_commit
@@ -1676,6 +1731,16 @@ def run_stage6(export_only: bool = False):
               f"{counts.get('insert', 0)} insert, {counts.get('link_duplicate', 0)} linked duplicate "
               f"— kinds {dedup_receipt['kinds']}")
 
+    # ── D-3605 receipt: the rows a hold protects are invisible in the store by construction (BUG-743).
+    if merge_gate is not None and not export_only:
+        try:
+            _rep = merge_gate.report()
+            print(f"⚖️  D-3605 merge gate receipt: {merge_gate.write_receipt(_run_id_for_commit())}")
+            _classes = ", ".join(f"{k}={v}" for k, v in sorted(_rep["classes"].items()))
+            print(f"   {_rep['rows']} row(s): {_classes} · held={_rep['held']} skipped={_rep['skipped']}")
+        except Exception as _exc:  # noqa: BLE001 — a receipt that cannot be written must be LOUD, never silent
+            print(f"  ⚠️  the merge gate receipt could not be written: {_exc} (the decisions above still hold)")
+
     # Summary
     print(f"\n{'='*60}")
     if export_only:
@@ -1687,6 +1752,13 @@ def run_stage6(export_only: bool = False):
             print(f"✅ Committed to SQLite: {inserted} FBs")
             print(f"   (scope={S6_COMMIT_SCOPE}: {inserted} inserted as NEW rows, "
                   f"{updated} existing row(s) updated with S5 provenance only)")
+            if unchanged_rows:
+                print(f"   ↪️  {unchanged_rows} row(s) UNCHANGED — nothing would move, so nothing was written (D-3605)")
+            if held:
+                print(f"❌ {held} row(s) HELD — the re-run knows LESS; the store keeps the stronger record and a person "
+                      f"decides (owner word, D-3605)")
+                for _h in merge_gate.held[:10]:
+                    print(f"   · {_h['fb_id'][:16]}  {_h['detail']}")
         if failed:
             print(f"❌ Failed to commit:    {failed} FBs (checkpoint commit_status=FAILED)")
     print(f"🗄️  Database:  {DB_PATH}")
@@ -1723,104 +1795,6 @@ def run_stage6(export_only: bool = False):
             sys.exit(2)  # non-zero → runner does NOT auto-advance / mark COMPLETE
 
 
-def selftest() -> int:
-    """Known-answer controls for the D-2965 leaf-label admission gate (BOTH directions).
-
-    A rail that accepts everything is not a rail (BUG-739's lesson), so these controls must SEE the
-    gate refuse every silent shape AND admit every declared role, must SEE the verdict follow the
-    DECLARATION rather than a constant, and must SEE a missing declaration fail closed at load.
-
-    Returns:
-        0 when every control held, 1 when any control failed (fail-closed, never an approval).
-    """
-    from pipeline import content_types as _ct
-
-    failures: list[str] = []
-    checks: list[tuple[str, object, object]] = []
-
-    # (1) DIRECTION A — the refusal shapes.
-    for _label, _value in (("blank string", ""), ("whitespace only", "   "), ("None", None)):
-        checks.append((f"REFUSED as absent: {_label}", leaf_label_fault(_value), "absent"))
-    for _disp in sorted(_ct.CONTENT_TYPE_DISPOSITIONS):
-        checks.append(
-            (f"REFUSED as disposition: {_disp}", leaf_label_fault(_disp), f"disposition:{_disp}")
-        )
-    checks.append(
-        ("REFUSED as undeclared: 'fact' (the cemetery, dropped_content_types)",
-         leaf_label_fault("fact"), "undeclared:fact")
-    )
-
-    # (2) DIRECTION B — every declared ROLE is admitted (the store's own 5 values).
-    for _role in sorted(_ct.CONTENT_TYPES):
-        checks.append((f"ADMITTED role: {_role}", leaf_label_fault(_role), None))
-
-    # (3) THE SCOPE SPLIT IS ASSERTED, not assumed: the S2/pre-classification validator keeps the
-    # FULL vocabulary by design, so the leaf gate is the ONLY narrowing — if someone narrows the
-    # shared validator instead, this control fires and the reasoning must be re-decided.
-    checks.append(("scope split: validate_fb_content_type('quarantine') stays ACCEPTED (S2 layer)",
-                   validate_fb_content_type("quarantine"), "quarantine"))
-    checks.append(("scope split: the leaf gate refuses the SAME value",
-                   leaf_label_fault("quarantine"), "disposition:quarantine"))
-
-    for _name, _got, _want in checks:
-        if _got != _want:
-            failures.append(f"{_name}: got {_got!r}, want {_want!r}")
-
-    # (4) THE CONTROL BINDS CODE TO THE DECLARATION (D-2953's lesson): flipping the declared flags
-    # must FLIP the verdict. A gate hardcoded to True would pass (1)-(2) and fail exactly here.
-    _saved = _ct.LEAF_ADMISSION
-    try:
-        _ct.LEAF_ADMISSION = {"require_role": False, "refuse_dispositions": False}
-        if leaf_label_fault("") is not None:
-            failures.append("declaration not bound: require_role:false still refused a blank")
-        if leaf_label_fault("quarantine") is not None:
-            failures.append("declaration not bound: refuse_dispositions:false still refused a disposition")
-        if leaf_label_fault("fact") != "undeclared:fact":
-            failures.append("an UNDECLARED value must stay refused at ANY declaration (not switchable)")
-    finally:
-        _ct.LEAF_ADMISSION = _saved
-
-    # (5) DIRECTION C — a MISSING declaration FAILS CLOSED AT LOAD (the "silently disabled control"
-    # direction: the dangerous one, because it looks green).
-    for _bad, _why in ((None, "missing block"), ({}, "empty block"),
-                       ({"require_role": True}, "missing refuse_dispositions"),
-                       ({"require_role": True, "refuse_dispositions": "yes"}, "non-bool")):
-        try:
-            _ct._validate_admission(_bad)
-        except SystemExit:
-            pass
-        else:
-            failures.append(f"a {_why!r} commit_gate must FAIL CLOSED at load, not default")
-
-    # (6) THE ENFORCEMENT POINT: assert the gate is the FIRST thing insert_fb does. conn=None is
-    # deliberately unusable — a refusal must return False WITHOUT touching the connection, so if the
-    # gate ever moves below the DB use these raise instead of returning False.
-    for _label, _fb in (("blank", {"fb_id": "selftest", "name": "selftest", "content_type": ""}),
-                        ("disposition", {"fb_id": "selftest", "name": "selftest", "content_type": "quarantine"}),
-                        ("undeclared", {"fb_id": "selftest", "name": "selftest", "content_type": "fact"})):
-        _before = len(_LEAF_LABEL_REFUSALS)
-        try:
-            _verdict = insert_fb(None, _fb)  # type: ignore[arg-type]
-        except Exception as exc:  # noqa: BLE001 — the point is that NOTHING may be touched
-            failures.append(f"insert_fb({_label}) reached the DB before refusing: {type(exc).__name__}")
-            continue
-        if _verdict is not False:
-            failures.append(f"insert_fb({_label}) returned {_verdict!r}, want False")
-        if len(_LEAF_LABEL_REFUSALS) != _before + 1:
-            failures.append(f"insert_fb({_label}) did not record a NAMED refusal")
-
-    total = len(checks) + 4 + 3
-    print(f"stage6 leaf-label gate (D-2965) selftest: {total} control(s)")
-    if failures:
-        for _f in failures:
-            print(f"   ❌ {_f}")
-        print(f"   {len(failures)} FAILED — the gate is NOT trustworthy (fail-closed)")
-        return 1
-    print("   ✅ all controls held — refusal shapes REFUSED, roles ADMITTED, verdict bound to the "
-          "DECLARATION, missing declaration FAIL-CLOSED, refusals recorded before any DB use")
-    return 0
-
-
 def main():
     parser = argparse.ArgumentParser(description="Stage 6: Commit FBs → SQLite + Parquet")
     parser.add_argument("--export-only", action="store_true",
@@ -1830,7 +1804,10 @@ def main():
     args = parser.parse_args()
 
     if args.selftest:
-        sys.exit(selftest())
+        #: T-221/BUG-1492 method: the controls moved to their own module so THIS file returns under the 100,000-byte
+        #: R5 cap. Imported here, not at module load, so the writer holds no import edge into its own test.
+        from pipeline.stage6_leaf_gate_selftest import selftest as _leaf_gate_selftest
+        sys.exit(_leaf_gate_selftest())
 
     run_stage6(export_only=args.export_only)
 

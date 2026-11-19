@@ -9,15 +9,26 @@ re-derives (`store_verdict`, D274a) — i.e. the writer half and the rail half o
 import sqlite3
 
 from pipeline.serving_gate import MATCH, derive_status, store_verdict
-from pipeline.stage6_commit import CREATE_FBS_TABLE, insert_fb
+from pipeline.stage6_commit import CREATE_FBS_TABLE, _migrate_add_column, insert_fb
+from pipeline.supersede_merge import declared_columns as supersede_columns
 
 CANON = "b" * 64
 ROLE_WITHOUT_FACTUAL_CLAIM = "tool_instruction"  # D-2942: no NLI claim, so no record is CORRECT
 
 
 def _conn() -> sqlite3.Connection:
+    """The REAL schema plus the migration `init_db` runs.
+
+    A row insert now reads the supersede stamp BEFORE the write (T-392/D-3473 layer 2) and FAILS CLOSED when the
+    store cannot answer - so a fixture that executed `CREATE_FBS_TABLE` alone exercised nothing: every insert raised
+    "the supersede columns are absent" and the three controls below were red from the day the supersede layer landed.
+    The columns are added through the SAME helper and the SAME declaration the writer uses (C21): a fixture with its
+    own ALTER would be a second spelling of the migration, and would stop testing the one that runs.
+    """
     conn = sqlite3.connect(":memory:")
     conn.execute(CREATE_FBS_TABLE)
+    for _col, _sql_type in supersede_columns().items():
+        _migrate_add_column(conn, "fbs", _col, _sql_type)
     return conn
 
 

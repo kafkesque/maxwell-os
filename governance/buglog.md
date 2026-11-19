@@ -53784,6 +53784,37 @@ exists is the stale one the pre-flight now refuses (correctly). The first real p
 S5 artifact (T-398). Nothing in this act weakens a served row: with the pre-flight in place a stale artifact cannot
 reach the writer at all.
 
+### BUG-1622 CENSUS AGAINST THE ACTUAL NEW GENERATION (2026-11-19, $0, read-only) — THE MERGE IS MOSTLY INGESTION, NOT A RE-CUT, AND IDENTITY CANNOT SEE A RESTATEMENT
+
+The D-3604/3605 simulation classified the OLD S5 checkpoint. The question the merge actually faces is the NEW run, so
+the two S1 checkpoints and the new run's partial S2 checkpoint were measured against the store.
+
+    BOOKS (distinct `source_path` over every S1 segment)
+      served  rechunk-v4-20260929 : 295,079 segments,   933 books
+      new gen corpus-pass-20261112: 442,840 segments, 1,519 books
+      in BOTH 933  |  ONLY in new 586 (38.6%)  |  ONLY in served 0
+    CLAIMS (the new run's S2 checkpoint, 2,064 written of 17,905 targets = 13.6%)
+      exact `fb_id` collisions with the edition :     9 of 2,059 (0.4%)
+      names already present in the edition      :   136 of 2,048 (6.6%)
+      distinct books already represented        : 1,262 of 2,064 claims
+    RESTATEMENTS (400 sampled new claims whose book IS already served; token-Jaccard of definition vs the nearest
+    served claim from the SAME book)
+      <0.20 83.2% | 0.20-0.35 12.0% | 0.35-0.50 2.2% | 0.50-0.70 1.8% | >=0.70 0.8% | median 0.119, p90 0.250, max 1.000
+
+READING, and it changes the plan: the new generation is NOT a re-cut of the served library — it adds 586 books (38.6%)
+the edition has never seen and keeps all 933 it had. Overlap at claim level is therefore LOW (0.4% exact), and 83.2% of
+the claims drawn from an already-served book are different CONCEPTS, not restatements. The merge is mostly ingestion.
+
+THE DEFECT THIS EXPOSES (open, needs an owner ruling because it changes the write policy, not a bug fix): `fb_id` is
+`sha256(name|definition)`, so an IDENTICAL definition under a DIFFERENT name is a DIFFERENT id and therefore `new` ->
+INSERT. Measured in the sample: one claim at Jaccard 1.000 (identical definition text, different name) and 0.8% >=0.70.
+D-3476 forbids similarity from merging, so the correct behaviour is to FLAG AND COUNT these, not to insert silently -
+but `edition_merge` has five classes and none of them means "new id, same concept". Adding a sixth class is a
+declaration (D-3509 clause 1), not an edit.
+
+RE-TAKE (read-only; the S2 population grows as the run resumes, so the numbers move):
+    python3 -c "import json,sqlite3;rows=[json.loads(l) for l in open('knowledge pipeline/stage2_extract/corpus-pass-20261112/checkpoint.jsonl') if l.strip()];c=sqlite3.connect('file:knowledge pipeline/maxwell.db?mode=ro',uri=True);s={r[0] for r in c.execute('SELECT fb_id FROM fbs')};ids={r['fb_id'] for r in rows};print(len(rows),len(ids),len(ids&s))"
+
 ## BUG-1623 (HIGH, OPEN 2026-11-19) — SIX CLAIMS WERE VERIFIED AT S5, ARE PRESENT IN THE S6 CHECKPOINT, AND ARE ABSENT FROM THE STORE — FOUR OF THEM SERVED `PASS` ROWS — WITH NO RECEIPT SAYING WHY
 
 FOUND BY THE NEW MERGE CENSUS (D-3604) on its FIRST run, which is the argument for the instrument: `scripts/plan_merge.py`

@@ -4225,12 +4225,13 @@
     {
       "id": "BUG-1622",
       "title": "(HIGH, OPEN 2026-11-19) \u2014 A RE-RUN MERGES INTO THE EXISTING EDITION WHILE CLAIMING TO BE A NEW RUN: `fb_id` IS SHA-256(name|definition) AND",
-      "events": 2,
+      "events": 3,
       "retake": true,
       "artifacts": [
         "config/anchor_family.yaml",
         "config/serving_gate.yaml",
         "pipeline/stage2_extract.py",
+        "pipeline/stage2_extract/corpus-pass-20261112/checkpoint.jsonl",
         "pipeline/stage2_singletons.py",
         "pipeline/stage5_verify/rechunk-v4-20260929/checkpoint.jsonl",
         "pipeline/stage6_commit.py",

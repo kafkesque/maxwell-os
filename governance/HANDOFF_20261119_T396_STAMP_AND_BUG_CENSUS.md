@@ -1,7 +1,7 @@
 # HANDOFF — 2026-11-19 · T-396 completed to the point its own gate allows, and the bug census verified twice
 
 > Pick-up doc. Read with `governance/CONTEXT_INDEX.md` and `governance/SEQUENCE_STATUS_20260917.md`.
-> HEAD at handoff: **143618f4**, worktree clean.
+> HEAD at handoff: **9b32d57a**, worktree clean.
 
 ## 1. What this session landed (5 commits)
 
@@ -63,9 +63,13 @@ half-blocked** — this is the one place where "just re-convert 24 books" looks 
 2. **`no_command_reason: instrument_missing` is now stale on T-396** (its named file exists). D-3547 makes that
    harmless by construction (the row expired out of the owed axis by itself, no register edit), and BUG-478 makes
    it unfixable by `--amend`. Do NOT "clean" it; a future reader who sees it must check the file, not the field.
-3. **The census can evaporate (BUG-1607).** An atomically-replaced artifact under the synced evidence tree
-   vanished after its own read-back passed. Readers fail closed (`on_missing_census: fail`), so it is loud — but
-   treat any census artifact as re-derivable, never as evidence of record, until the directory-fsync remedy lands.
+3. **An artifact can RESURRECT STALE (BUG-1607, narrowed by measurement).** `os.replace` was PROVEN correct on
+   this volume (two controlled probes), so the write path is not the defect: what re-materialised after the second
+   census run was a path `os.replace` had already consumed — the sync layer restoring an uploaded-then-deleted
+   file. A resurrected `.tmp` is noise. A resurrected **stale target** is not: it puts an old measurement back
+   under the name every reader trusts, and the readers fail closed on ABSENT, not on stale-present. Remedy
+   direction: the artifact must carry its own digest and the reader must check it. Do not "fix" this with a
+   directory fsync — durability was never the failure.
 4. **MUST-debt queue is 16 deep and every entry is a one-file instrument** — meaning the fastest way to make the
    number fall is volume, and the fastest way to make it fall dishonestly is to build instruments that measure
    nothing. Each must name a real subject with a population on the line, as this session's gate does.

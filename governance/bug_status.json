@@ -3,8 +3,8 @@
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
   "total_ids": 1473,
-  "open_n": 373,
-  "closed_n": 1098,
+  "open_n": 372,
+  "closed_n": 1099,
   "held_n": 2,
   "c15_threshold": 5,
   "c15_must_append_to_handoffs": true,
@@ -4307,15 +4307,6 @@
         "pipeline/metrics/nli_calibration.json",
         "pipeline/stage5_verify.py"
       ]
-    },
-    {
-      "id": "BUG-1631",
-      "title": "(MED, OPEN 2026-11-19) \u2014 THE S5 FINGERPRINT TREATS THE NLI *MODEL* AS SUBSTANTIVE BUT THE NLI *BAR* AS INFORMATIONAL, SO A CHECKPOINT CAN",
-      "events": 1,
-      "retake": true,
-      "artifacts": [
-        "pipeline/stage5_verify.py"
-      ]
     }
   ],
   "closed": [
@@ -5416,7 +5407,8 @@
     "BUG-1620",
     "BUG-1627",
     "BUG-1628",
-    "BUG-1629"
+    "BUG-1629",
+    "BUG-1631"
   ],
   "held": [
     {

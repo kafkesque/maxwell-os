@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1703 decisions (census stamp e81c79df0951b1e9, 2026-11-19) · 1473 bugs (373 open / 1098 closed / 2 held; highest OPEN = BUG-1631) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1703 decisions (census stamp e81c79df0951b1e9, 2026-11-19) · 1473 bugs (372 open / 1099 closed / 2 held; highest OPEN = BUG-1630) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1703 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 964 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1703, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 373 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 13 · 🟧 HIGH 108 · 🟨 MED 199 · 🟩 LOW 53 · UNLABELLED 0 (BUG-757) of 373 open.
+> Open BUGS by severity (population = the census's 372 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 13 · 🟧 HIGH 108 · 🟨 MED 198 · 🟩 LOW 53 · UNLABELLED 0 (BUG-757) of 372 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -65,7 +65,7 @@
 >
 > **Open bugs, most severe first:** 🟥 BUG-264 · 🟥 BUG-464 · 🟥 BUG-465 · 🟥 BUG-468 · 🟥 BUG-475 · 🟥 BUG-484 · 🟥 BUG-524 · 🟥 BUG-559 · 🟥 BUG-638 · 🟥 BUG-642 · 🟥 BUG-650 · 🟥 BUG-651.
 >
-> _the face is a VIEW: 12 of 373 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 372 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 <!-- GOV-INDEX:END -->
 
 <!-- GOV-HISTORY:START (D-2981/D-2986) - below this line a face makes NO LIVE CLAIM: the INDEX sections are declared HAND INDEXES (row-joined on every run of the rail, never the authority) and the rest is DATED HISTORY (append-only). The DERIVED block above is the ONE authority for the current state. -->
@@ -54422,3 +54422,32 @@ is not recorded, so two correct readings cannot be told apart after the fact.
 RE-TAKE (read-only, $0) — the headline is "is the decision bar part of the substantive input set", which must be True:
 
     python3 -c "import re; s=open('pipeline/stage5_verify.py').read(); m=re.search(r'substantive = \((.*?)\)', s, re.S).group(1); ks=[x.strip('\",\n ') for x in m.split(',') if x.strip()]; print('substantive:', ks); print('bar is substantive:', any(k in ks for k in ('nli_pass_threshold','s5_config_sha256')))"
+
+### BUG-1631 — FIXED 2026-11-19 (owner-approved T2, banded by inspection of every existing checkpoint)
+
+**Repair applied** (two limbs, both in `pipeline/stage5_verify.py`):
+`_s5_input_fingerprint()` now carries **`nli_pass_threshold`** and **`nli_aggregation`** as first-class keys, and
+`_adopt_fingerprint()`'s `substantive` set includes both. The comment left in the code states the test the set
+implies — *a change that can move a verdict is substantive* — so the next reader inherits the rule, not just the fix.
+
+**Mutant proof** (stored fingerprint carrying the 0.50 era):
+
+    🛑 REFUSING to adopt (D-330): substantive S5 inputs differ — this checkpoint is NOT about the same input
+         nli_pass_threshold: stored=0.5 current=0.55
+       → the checkpoint must re-verify (run without --adopt-fingerprint).
+    adopt rc = 1 (1 = REFUSED, which is the fix)
+
+**Blast radius = ZERO in-flight work, measured rather than assumed.** Every existing S5 checkpoint was enumerated
+before the change: `t11`, `idem_a`, `rechunk-v4-20260929` each carry a stored `checkpoint.jsonl.input_fingerprint.json`,
+and the NEW run's `stage5_verify/corpus-pass-20261112/` directory is **empty** — so nothing in flight loses an
+adoption. Consequence for the future, stated because it is a real and intended behaviour change: re-running S5 over
+`rechunk-v4` now **re-verifies** instead of adopting across a bar change, and the fingerprint's own doctrine
+(*"hard-discards any S5 checkpoint whose input fingerprint differs"*) means it would REPLACE the 6,581-row
+checkpoint in place. That is the correct fail-closed outcome and it is also the same evidence-destruction shape as
+**BUG-1630** — so the standing instruction that follows from this fix is: **archive an S5 checkpoint before any
+run that can discard it**, not "the rail protects it".
+
+**Ordering note (why this came before S2/S5 rather than after).** Until this landed, the next S5 run at 0.55 would
+have produced rows whose bar was recorded nowhere the data could see, merging into a store verified at 0.50. The
+cheap moment to fix provenance is **before** the data exists, not after — a lesson this sitting has now paid for
+twice (BUG-1630 made the same point by destroying the evidence that would have settled a claim).

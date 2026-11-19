@@ -935,8 +935,14 @@ def _adopt_fingerprint() -> int:
     if not stored:
         print("   nothing to adopt (no stored fingerprint beside this checkpoint)")
         return 0
+    # BUG-1631: the BAR and the RULE are substantive. Before this, swapping the NLI MODEL refused an
+    # adoption ("this checkpoint is NOT about the same input") while moving the bar from 0.50 to 0.55 —
+    # which moved 98 of 6,578 verdicts by measurement (D-3607) — was filed as informational. The test the
+    # set implies is "a change that can move a verdict is substantive"; nli_model passes it and so does
+    # the bar, so excluding the bar was an incomplete set, not a deliberate exemption.
     substantive = ("s4_checkpoint", "s4_checkpoint_sha256", "schema_version", "taxonomy_version",
-                   "gen_model", "classify_model", "nli_model")
+                   "gen_model", "classify_model", "nli_model",
+                   "nli_pass_threshold", "nli_aggregation")
     bad = {k: {"stored": stored.get(k), "current": cur.get(k)} for k in substantive
            if stored.get(k) != cur.get(k)}
     if bad:
@@ -977,6 +983,13 @@ def _s5_input_fingerprint() -> dict:
         "gen_model": GEN_MODEL,
         "classify_model": VERIFY_MODEL,
         "nli_model": S5_NLI_MODEL_LARGE,
+        # BUG-1631: the DECISION BAR and the AGGREGATION RULE are named explicitly, not left implicit
+        # inside s5_config_sha256. They are the two values that decide what "verified" means, so a row
+        # verified at 0.50/majority and a row verified at 0.55/or-entail must not share an identity.
+        # s5_config_sha256 is a hash: it answers "did anything change" and cannot answer "which bar",
+        # which is exactly the question D-3607 makes unavoidable.
+        "nli_pass_threshold": float(NLI_PASS_THRESHOLD),
+        "nli_aggregation": str(NLI_AGGREGATION),
     }
 
 

@@ -3,8 +3,8 @@
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
   "total_ids": 1451,
-  "open_n": 368,
-  "closed_n": 1081,
+  "open_n": 364,
+  "closed_n": 1085,
   "held_n": 2,
   "c15_threshold": 5,
   "c15_must_append_to_handoffs": true,
@@ -594,18 +594,6 @@
       "events": 1,
       "artifacts": [
         "governance/ABSTENTION_ROBUSTNESS_20260923.json"
-      ]
-    },
-    {
-      "id": "BUG-395",
-      "title": "(MED, OPEN) - a control artifact that no recipe runs, whose verdict is stale and whose premise no longer matches the configuration",
-      "events": 2,
-      "artifacts": [
-        "config/flag_consumer_registry.yaml",
-        "config/pipeline_config.yaml",
-        "governance/SEQUENCE_STATUS_20260917.md",
-        "pipeline/stamp.py",
-        "scripts/verify_boundary_injection.py"
       ]
     },
     {
@@ -1635,21 +1623,6 @@
       ]
     },
     {
-      "id": "BUG-821",
-      "title": "(MED - OPEN 2026-10-15) - the census could not count 16 records because the mint path was bypassed, so four faces quoted a stale total for",
-      "events": 1,
-      "artifacts": [
-        "DECISION-LOG.md",
-        "MASTER-TASK-REGISTER.md",
-        "agent/session_seed.yaml",
-        "buglog.md",
-        "config/decisions.yaml",
-        "config/decisions_summary.json",
-        "scripts/recompute_decision_summary.py",
-        "temp/mut_recompute.py"
-      ]
-    },
-    {
       "id": "BUG-832",
       "title": "(MED - OPEN 2026-10-15) \u2014 the session brain is the provider a CLOSED bug banned, and nothing in the repo can see it change",
       "events": 5,
@@ -2287,20 +2260,6 @@
       ]
     },
     {
-      "id": "BUG-1110",
-      "title": "(MED, OPEN 2026-10-29) \u2014 THE ENGINE LOG ROTATES AT MIDNIGHT AND THE MEASUREMENT CONSUMERS CALL `log_since` WITHOUT CATCHING ITS ROTATION",
-      "events": 1,
-      "artifacts": [
-        "dependent_chain_fixture.py",
-        "emission_gate.py",
-        "harmony_red_loop.py",
-        "measure_subagent_loop.py",
-        "scripts/dependent_chain_fixture.py",
-        "scripts/emission_gate.py",
-        "scripts/harmony_red_loop.py"
-      ]
-    },
-    {
       "id": "BUG-1113",
       "title": "(MED, OPEN 2026-10-30) \u2014 THE `toolcalling` CELL DECLARES `max_tokens=200` WHILE THE VERIFIER'S `thinking_budget` IS 256, SO A REASONING",
       "events": 2,
@@ -2550,18 +2509,6 @@
         "config/model_roles.yaml",
         "model_assignments.yaml",
         "scripts/lib/write_guard.py"
-      ]
-    },
-    {
-      "id": "BUG-1217",
-      "title": "(LOW, OPEN 2026-11-03) \u2014 F0_groq_free IS A DECLARED RUNG WITH A MEASURED QUOTA THAT NO CLIENT ENTRY CAN REACH",
-      "events": 2,
-      "artifacts": [
-        "config/agent_surface.yaml",
-        "config/escalation_policy.yaml",
-        "config/goose/config.yaml",
-        "scripts/check_free_tier_delegate.py",
-        "scripts/route_seat.py"
       ]
     },
     {
@@ -4058,6 +4005,7 @@
     "BUG-392",
     "BUG-393",
     "BUG-394",
+    "BUG-395",
     "BUG-396",
     "BUG-397",
     "BUG-399",
@@ -4374,6 +4322,7 @@
     "BUG-809",
     "BUG-814",
     "BUG-816",
+    "BUG-821",
     "BUG-822",
     "BUG-823",
     "BUG-824",
@@ -4599,6 +4548,7 @@
     "BUG-1105",
     "BUG-1108",
     "BUG-1109",
+    "BUG-1110",
     "BUG-1111",
     "BUG-1112",
     "BUG-1114",
@@ -4681,6 +4631,7 @@
     "BUG-1214",
     "BUG-1215",
     "BUG-1216",
+    "BUG-1217",
     "BUG-1218",
     "BUG-1219",
     "BUG-1220",

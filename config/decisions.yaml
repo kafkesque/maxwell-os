@@ -43522,3 +43522,56 @@ decisions:
     and a comment saying it cancels the generation; only a control pair - cancel versus abandon, with a cooperating stub as the reference - can show that the two paths are indistinguishable. That is BUG-1608''s
     class one layer up: a layer asserting a fact about its own effect. It also explains why the rail was right to be red: it refused to accept a declaration as a measurement, and the measurement was hiding
     a defect.'
+- id: D-3586
+  state: ACTIVE
+  date: '2026-11-19'
+  by: 'assistant (OWNER APPROVAL 2026-11-19: "if its still \"a classifier A/B needs a certified referee\" than I approve your previous recommendation")'
+  category: GOVERNANCE / ANCHOR-2 REFEREE (BUG-677, D-3578, D-3579, D-2820, D-2839, D-3476)
+  title: BUG-677 LIMB 4 IS PARKED WITH A NAMED TRIGGER, THE RECONCILED SHEET IS THE ONE REFEREE, AND THE ORIGINAL SHEET IS NEVER MERGED BY HAND NOR DELETED
+  bugs:
+  - BUG-677
+  does_not_supersede:
+  - D-3578
+  - D-3579
+  - D-3581
+  - D-2877
+  - D-3578
+  files:
+  - governance/ANCHOR2_BLIND_SHEET_V8_AUTHORITY_20261119.csv
+  - governance/evidence/BUG677_AUTHORITY_ALIGNMENT_20261119.md
+  decision: 'THE OWNER ASKED THE RIGHT QUESTION AND THE ANSWER IS NO. The question: "both keys contain agreed truth, we just need to brush them into one - can I do this manually, is it not faster, and can
+    we then use the 2026-10-07 sheet as the single ground truth and delete the other?" THE MERGE IS ALREADY DONE, it is not the blocker, and doing it by hand would be SLOWER, WRONG and DESTRUCTIVE. Three
+    separate findings, each measured.
+
+    (1) THE MERGE IS DONE AND IT IS BIGGER THAN A TIDY-UP. `governance/ANCHOR2_BLIND_SHEET_V8_AUTHORITY_20261119.csv` already carries the owner''s 2026-10-08 adjudication applied to all 60 rows, with a
+    per-row `authority_basis` (`ruler` 51 / `ruler_abstention` 3 / `noise_drop` 4 / `ruler_folded` 2) and 0 undeclared absences. MEASURED this session: **54 of the 60 rows have at least one HUMAN cell changed**
+    by that reconciliation (33 discipline, 47 domains). A hand copy is 54 rows x 2 axes of transcription against a machine-derived file that reproduces byte-identically (`derive_anchor2_authority_sheet.py
+    --check`). Manual is slower and adds a failure mode the instrument does not have.
+
+    (2) MAKING THE 2026-10-07 SHEET "THE" GROUND TRUTH IS THE ONE MOVE THAT DESTROYS THE EVIDENCE. That sheet is the INDEPENDENT-PASS record - the only artifact proving two human adjudications ever disagreed
+    on the same items, and therefore the only source of the annotation-reliability ceiling (33/60 discipline, 47/60 domains) that any future kappa has to be read against. Overwrite it and a later reader
+    cannot tell a measured ceiling from a quietly repaired one; every accuracy claim downstream inherits an unknown. Deleting the other artifacts is the same mistake in a different direction: the derived
+    sheet is derived FROM them, so `--check` would have nothing to reproduce from and the referee would become an unverifiable table.
+
+    (3) NEITHER ACT WOULD UNBLOCK ANYTHING, because the labels were never the wall. The two walls are (a) the ANCHOR carries no identity that joins the store - 202 rows, only **12** join by exact name today,
+    and `rederive_anchor_axes_v6.py --plan` still exits non-zero at row R001 - and (b) the key carries v8 menu pins against a v10 live menu, which is why `anchor2_kappa.py` fails closed at BUG-650. Merging
+    or deleting CSVs moves neither.
+
+    THE RULING. BUG-677 re-measured kappa is **PARKED with a named trigger**: it is re-opened by exactly one event, "a classifier A/B needs a certified referee" - i.e. the first time anyone wants to claim
+    that a change to S4/S5 (prompt, model, or menu) made the labels BETTER. Until that event, no owner time is owed and no re-stamp is permitted. When it fires, the ORDER is fixed: (i) give the anchor an
+    identity join keyed on `(source_book, excerpt_sha16)` - the gold frame''s own identity and what D-3476 says retirement should be keyed on - (ii) only then re-run the re-derivation harness, (iii) only
+    after THAT does an owner adjudication pass mean anything, because adjudicating rows the machine cannot locate is grading in the dark. Re-stamping the key''s menu pins to the live menu remains REFUSED:
+    it mints a number nobody can defend (D-2820/D-2839).
+
+    WHAT THE OWNER MAY DO MANUALLY, IF THEY STILL WANT TO SEE IT. Nothing needs copying. The comparison is already printable row by row from the alignment report; the sheet is authoritative as it stands.'
+  measured: 'MEASURED 2026-11-19, $0, no model call: (a) 54 of 60 rows differ between `ANCHOR2_BLIND_SHEET_V8_20261007.csv` and `ANCHOR2_BLIND_SHEET_V8_AUTHORITY_20261119.csv` on at least one human cell
+    (computed by name join over the two CSVs); (b) basis counts ruler 51 / ruler_abstention 3 / noise_drop 4 / ruler_folded 2, undeclared absence 0 of a ceiling of 0; (c) `rederive_anchor_axes_v6.py --plan`
+    -> "FAIL: anchor row R001 name not joinable to maxwell.db"; (d) anchor rows 202, distinct store names 7,646, joinable by exact name **12**; (e) `anchor2_kappa.py` -> BUG-650 fail-closed on menu stamps
+    `5bd9456802db9efe`/`8218d6db91add988` against the menu-v6 live pin.'
+  verification: 'Re-runnable in three commands, all read-only: `python3 scripts/derive_anchor2_authority_sheet.py --check` (artifacts reproduce byte-identically, 0 out-of-menu labels); `python3 scripts/anchor2_kappa.py`
+    (fails closed at BUG-650, and that refusal is the declared state, not a gap); `python3 scripts/rederive_anchor_axes_v6.py --plan` (proves the join is still the blocker). The 54-of-60 diff is one join
+    over the two CSVs.'
+  rationale: 'This decision exists because the same question will be asked again - "the two keys are both partly right, why not just merge them?" - and the answer has to be readable without re-deriving
+    six weeks of history. The instinct is good and the target is wrong: the merge happened, the barrier is an identity join plus a menu stamp, and the one artifact that looks most like clutter (the original
+    sheet) is the only evidence that a reliability ceiling exists at all. Parking with a NAMED TRIGGER rather than a date is what keeps it from becoming folklore in either direction: it cannot be silently
+    forgotten (the trigger is a concrete event) and it cannot be silently reopened as an owner chore (the first act is code, not adjudication).'

@@ -13,11 +13,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1681 decisions (census stamp d4d7f0e81307c4f8, 2026-11-19) · 1451 bugs (368 open / 1081 closed / 2 held; highest OPEN = BUG-1609) · 121 open tasks (MUST 37 / SHOULD 80 / WORTH 4; OWNER-moved 0, pipeline-moved 121; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1682 decisions (census stamp 40e5f84c479111d8, 2026-11-19) · 1451 bugs (364 open / 1085 closed / 2 held; highest OPEN = BUG-1609) · 121 open tasks (MUST 37 / SHOULD 80 / WORTH 4; OWNER-moved 0, pipeline-moved 121; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1681 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 942 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1681, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1682 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 943 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1682, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 368 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 14 · 🟧 HIGH 102 · 🟨 MED 200 · 🟩 LOW 52 · UNLABELLED 0 (BUG-757) of 368 open.
+> Open BUGS by severity (population = the census's 364 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 14 · 🟧 HIGH 102 · 🟨 MED 197 · 🟩 LOW 51 · UNLABELLED 0 (BUG-757) of 364 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -16962,3 +16962,30 @@ could defend.
 **What is not decided here.** The remedy — own the socket, via `http.client` or an adapter that records the
 connection it hands out — is a transport swap on the hottest path in the pipeline. It owes the R5 review, a live
 success-path round-trip, and exception translation. The wedge buys the diagnosis; it does not buy the swap.
+<!-- NARRATIVE FOR D-3586 — appended verbatim to DECISION-LOG.md by the mint's --narrative leg (R-29/D-3321). -->
+
+### D-3586 — the two keys are already merged; the wall is a join, not a spreadsheet (2026-11-19)
+
+The owner asked the sharp question: *both keys contain agreed truth, so can I just copy the agreed cells into one CSV,
+make the 2026-10-07 sheet the single ground truth, and delete the rest?* The instinct is right and the target is wrong,
+for three measured reasons.
+
+**The merge is already done — and it is not a tidy-up.** `ANCHOR2_BLIND_SHEET_V8_AUTHORITY_20261119.csv` carries the
+owner's 2026-10-08 adjudication on all 60 rows, with the authority for each cell named (ruler 51 / abstention 3 /
+noise-drop 4 / folded 2) and zero undeclared absences. Measured today: **54 of the 60 rows had at least one human cell
+changed**. A hand copy is 54 rows × two axes of transcription against a machine file that reproduces byte-identically.
+
+**The "clutter" is the evidence.** The original sheet is the independent-pass record — the only proof that two human
+adjudications ever disagreed on the same items, and therefore the only source of the annotation-reliability ceiling
+(33/60 discipline, 47/60 domains) that any future kappa is read against. Overwrite it and a later reader cannot tell a
+measured ceiling from a quietly repaired one.
+
+**Neither act moves the wall.** The labels were never the blocker. (a) The anchor carries no identity that joins the
+store — 202 rows, **12** join by exact name, and the re-derivation harness still dies at row R001. (b) The key is
+pinned to a v8 menu while the live menu is v10, so the kappa guard refuses. Editing CSVs touches neither.
+
+**So it is parked with a trigger, not a date:** re-open the moment *a classifier A/B needs a certified referee* — the
+first time anyone claims a change to S4/S5 made the labels *better*. When that fires, the order is fixed: give the
+anchor an identity keyed on `(source_book, excerpt_sha16)`, then re-run the harness, and only then does an owner
+adjudication pass mean anything. Re-stamping the pins to the live menu stays refused — it would mint a number nobody
+could defend.

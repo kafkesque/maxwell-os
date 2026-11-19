@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1681 decisions (census stamp d4d7f0e81307c4f8, 2026-11-19) · 1451 bugs (368 open / 1081 closed / 2 held; highest OPEN = BUG-1609) · 121 open tasks (MUST 37 / SHOULD 80 / WORTH 4; OWNER-moved 0, pipeline-moved 121; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1682 decisions (census stamp 40e5f84c479111d8, 2026-11-19) · 1451 bugs (364 open / 1085 closed / 2 held; highest OPEN = BUG-1609) · 121 open tasks (MUST 37 / SHOULD 80 / WORTH 4; OWNER-moved 0, pipeline-moved 121; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1681 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 942 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1681, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1682 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 943 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1682, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 368 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 14 · 🟧 HIGH 102 · 🟨 MED 200 · 🟩 LOW 52 · UNLABELLED 0 (BUG-757) of 368 open.
+> Open BUGS by severity (population = the census's 364 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 14 · 🟧 HIGH 102 · 🟨 MED 197 · 🟩 LOW 51 · UNLABELLED 0 (BUG-757) of 364 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -52020,3 +52020,45 @@ The dependents gate in `pipeline/safe_delete.py` refuses all three paths the ame
 
 **CLOSED.** Conductor's own rail run (D-3504 clause 4). The 803 MB of superseded `.pre_*` variants remains a SEPARATE
 act, named in the amendment, and is not smuggled into this closure.
+
+## BUG-821 (MED, CLOSED 2026-11-19) - "AFTER THE FIX: 1144 DECISIONS ... AND BOTH GATES PASS" - THE HEADER NEVER MOVED
+
+**WHY IT STAYED OPEN.** The entry's own text reports the after-state and the header still reads OPEN. Found by the
+header-versus-body audit of all 368 open rows, not by a failure.
+
+**RE-MEASURED, conductor's run.** `python3 scripts/recompute_decision_summary.py --check` ->
+"config/decisions.yaml is records-only (D-2655) - 1681 decisions, stamp d4d7f0e81307c4f8" and "decisions_summary.json
+describes those exact bytes (7 key(s), source_sha256 0465f2357aba6376)", rc 0. The gate the bug names is green.
+
+## BUG-1217 (LOW, CLOSED 2026-11-19) - "CLOSING AS A MISDIAGNOSIS" WAS WRITTEN IN THE BODY AND NEVER BECAME A STATE
+
+**WHY IT STAYED OPEN.** The last section is headed "RE-SCOPED -> NOT A WIRING FAULT, 2026-11-03" and ends "Closing as a
+misdiagnosis". The register derives state from status events, and a sentence in prose is not an event - so a row that
+says it is closing kept counting as open work.
+
+**RE-MEASURED.** `python3 scripts/route_seat.py --check` exits 0 and the rung is reachable through the environment key,
+which is the finding the entry records. The subject (a declared rung no client entrance can reach) is not true.
+
+## BUG-395 (MED, CLOSED 2026-11-19) - THE BOUNDARY CONTROL WAS MADE STATE-AWARE AND WIRED; THE HEADER KEPT ITS FIRST STATE
+
+**WHY IT STAYED OPEN.** The entry was re-done and re-receipted under an UPDATE heading that carries no state token, so
+`bug_status.py` kept reading the original `(MED, OPEN 2026-09-23)` heading. This is the same shape as BUG-1605/1606 and
+is the third instance found this week: the register's own newest words do not reach its state.
+
+**RE-MEASURED, conductor's run.** `python3 scripts/check_depth_load_bearing.py` -> "depth load-bearing: enabled=False
+decided=D-394 -- PROHIBITIVE (axis declared NOT load-bearing)", "ok depth-load-bearing: 3 trace probe(s) checked, none
+present", rc 0 - the assertion follows the configured state in the OFF branch, which is the fix the entry describes.
+Wiring confirmed in the same pass: `justfile:180` invokes the script, so it is not a control nobody runs (BUG-482's
+class).
+
+## BUG-1110 (MED, CLOSED 2026-11-19) - ALL THREE CONSUMERS ARE GUARDED; THE ENTRY SAID SO AND THE HEADER DID NOT
+
+**WHY IT STAYED OPEN.** The entry reports the fix "Landed for all three consumers 2026-10-29" under its original OPEN
+heading.
+
+**RE-MEASURED, conductor's read of the source.** The defect was three measurement consumers calling `log_since`
+uncaught, so a turn straddling the engine's midnight rotation lost its receipt to a traceback. All three now carry the
+guard: `scripts/emission_gate.py:250`, `scripts/harmony_red_loop.py:398`, `scripts/dependent_chain_fixture.py:250` -
+each `except RuntimeError as exc` reading the turn as UNMEASURED with the BUG-1110 comment and the reason the wall
+clock and reply stay real. A guard present in three of three is the closure condition the entry names; a grep for the
+type in each file returns 1 and it is the guard, not a mention.

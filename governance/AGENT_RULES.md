@@ -1001,3 +1001,27 @@ failure of this kind is therefore a NEW QUESTION AT THE CHOKEPOINT, not a new gu
   **BUG-1048** claimed review coverage depends on file length, from three invocations on one file — the journal's 243
   rows carry **54 approvals above 60 KB**. The check is one command per limb (`wc -c`, `grep -n`, or a tabulation over
   the artifact the bug cites); the cost of not running it is a HIGH row that outlives its own repair.
+
+- **THE GATE SCALES WITH BLAST RADIUS, NOT WITH HABIT** (owner question 2026-11-19: "do you still recommend R5 +
+  10 preflight rails + gov_sync + evidence packet + decision mint prior to ANY product code moves, or can it be
+  optimised without risking a hidden bug, drift, conflict or slop?"). THE RAILS STAY. THE CEREMONY SCALES. Measured
+  cost of a full pass is 10-20 tool calls, of which the rails are about two; the rest is prose about the act, and
+  prose about an act is not protection against slop — it is latency. Three tiers, and the tier is decided by what the
+  act can BREAK, never by who is watching:
+  **TIER 1 — ALWAYS, on every commit, no exceptions (~2 calls):** `scripts/preflight_commit.py` (its 10 declared
+  rails incl. repo integrity, R5 commit rail, registry receipt, gate oracle, registry style, register inflow,
+  review class) plus `gov_sync` for the faces. Cheap, deterministic, and they are the actual drift defence: a
+  re-derivation that fails is a real fault, not a ritual.
+  **TIER 2 — ONLY WHEN AN AUTHORITY CHANGES:** a decision mint + an evidence packet. "Authority" means a CONTRACT
+  cell, a DEFAULT, a GATE, a SCOPE, a CEILING, or a LANE — something a later session will read as instruction. A row
+  CLOSURE is not an authority change: it owes one buglog block plus the conductor's run of the rail the bug names,
+  and nothing else. MEASURED 2026-11-19: the two mints that session (an approval with revocation, a measured
+  refutation of a landed fix) were authority changes; the FOUR closures in the same session (BUG-821, 1217, 395,
+  1110) needed no mint and no packet and cost four calls total.
+  **TIER 3 — WHEN A DEEP-TIER FILE CHANGES:** the R5 deep review, diff scope first. Never skipped, never replaced by
+  a summary of the change. A file over the 100,000-char cap is a signal to SPLIT it (T-221), never a reason to
+  review less of it.
+  WHY THIS IS SAFER THAN UNIFORM CEREMONY, not just faster: uniform ceremony makes every act look equally
+  consequential, which is how a session spends its budget on mints for row closures and then has none left for the
+  transport bug that actually burns CPU (BUG-1609). A tier is a claim about blast radius, and a claim about blast
+  radius is checkable; "we always do everything" is not.

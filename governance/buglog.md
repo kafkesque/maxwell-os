@@ -8,7 +8,7 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1703 decisions (census stamp e81c79df0951b1e9, 2026-11-19) · 1477 bugs (374 open / 1101 closed / 2 held; highest OPEN = BUG-1635) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1703 decisions (census stamp e81c79df0951b1e9, 2026-11-19) · 1478 bugs (374 open / 1102 closed / 2 held; highest OPEN = BUG-1635) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1703 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 964 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1703, D-2987/BUG-765)
 >
@@ -54905,3 +54905,95 @@ claim it has been seen.**
 superseded, so it starts nothing — but it is exactly the artifact that made this bug invisible, and a future
 reader could mistake it for supervision. Removal is one command and is the owner's to make:
     rm ~/Library/LaunchAgents/com.maxwellos.watchdog.plist.DISABLED
+
+### 2026-11-19 — PAUSE/RESUME + CAFFEINATE VERIFIED, and the engine-residency question answered by measurement
+
+**1. S2 IS PAUSABLE AND RESUMES FROM THE CHECKPOINT — proved by doing it, arithmetic closing exactly.**
+
+```
+pause   -> claims 2152, processes 0, LANE_PAUSED written, caffeinate assertions 0 (released with the lane)
+agent   -> launchctl kickstart -k com.maxwellos.s2-lane
+           => "paused=True processes=0 verdict=PAUSED / an operator stopped this lane on purpose; starting nothing"
+           (WITHOUT the marker the same kickstart resumes the lane within 300 s — that is why the marker exists)
+resume  -> "Resuming: 2550 clusters processed -> 2152 FBs" / "Remaining after resume filter: 1987 clusters"
+           2550 + 1987 = 4537 = lane 1 exactly; 2152 FBs equals the checkpoint's own line count
+```
+
+The retention limb fired on a real restart too: `s2_supervisor.attempt01.20261119T210910Z__07ac4eda6d480983.log`
+(BUG-1459's truncation, answered by a CONTENT-keyed copy rather than a runbook step).
+
+**2. BUG-1636 (FIXED) — the first `--pause` was a SILENT NO-OP, and it reported failure only by accident.**
+`lane_processes()` asked `ps` for `args=` alone (no pid column), so `parse_pid()` returned None for every row,
+every signal was skipped by `continue`, and the loop ran to completion having stopped nothing. The 120 s grace
+was what caught it — the answer came from the *waiting*, not from the signalling. Repaired: `ps -Ao pid=,args=`,
+a loud warning per unparseable row, a refusal to report success when a supervisor row exists and no signal was
+sent, and two new controls — **(11)** `parse_pid` reads a pid from a real row, **(12)** the mutant where an
+args-only row yields None. Controls 10 -> 12; the fix is held by a control that fails on the old behaviour.
+
+**3. THE ENGINE-RESIDENCY QUESTION, ANSWERED WITH NUMBERS (owner ask: "lazy load gpt-oss to fast-track Qwen").**
+- `gpt-oss-20b-MXFP4-Q8` **is already resident**, 11.81 GB, idle; Qwen3-Coder 16.8 GB; Phi-4-mini 3.99 GB pinned.
+  `current_model_memory` 32.59 GB against a `final_ceiling` of 47.24 GB (69%).
+- **Residency costs the lane NOTHING.** Measured over 25.5 min with gpt-oss resident: 20 checkpoint beats,
+  **15.3 s/cluster, 3.92 clusters/min**, against a historical clean 16.2 s/cluster. Decode is bandwidth-bound and
+  an idle model consumes no bandwidth. **There is no throughput to reclaim by loading less.**
+- **The engine ALREADY does lazy loading, and it fired on this lane**: `20:39:05 TTL expired for model
+  'gpt-oss-20b-MXFP4-Q8' (idle 3605s > ttl 3600s) -> Unloading model (immediate abort) -> Scheduler shutdown
+  initiated/completed`. That is BUG-1181's class, on a live lane, 4 minutes after the resume.
+- **And it cost zero beats**: checkpoints advanced at 20:38:20, 20:40:20, 20:42:20 … straight through the shutdown
+  window. BUG-1181 measured 953.8 s lost for a delegate with no retry path; S2 has one, and the cost here was
+  under one 30 s poll.
+- **Conclusion, adopted as a NON-ACTION:** no lazy-load machinery, no TTL tuning. Raising `idle_timeout_seconds`
+  to dodge the unload is exactly the symptom fix BUG-1158 already tried and BUG-1181 records returning at the new
+  value. Lowering it would buy back memory that is measurably free. The engine's defaults are correct; the only
+  rule needed is the one already codified — do not call a second model family during a lane (S4 cannot run beside
+  S2, so Gate B waits for the boundary).
+
+**4. CAFFEINATE — was holding, and now holds on EVERY path.** Before: pid 79725 `caffeinate -is` asserting
+`PreventUserIdleSystemSleep` + `PreventSystemSleep` on behalf of the supervisor, up 29:30. The gap: a lane started
+by LAUNCHD (after a reboot) would not inherit it. `start()` now spawns THROUGH `caffeinate -is`, verified on the
+resume (`caffeinate=yes`, 4 assertion lines).
+
+**5. OBSERVATIONS WORTH ADOPTING, gathered from this sitting (each with its evidence).**
+
+| # | Observation | Evidence | Cost to adopt | Verdict |
+|---|---|---|---|---|
+| 1 | Pipeline supervision across reboot/logout | 119.6 h dead of 140.1 h | done | **ADOPTED (BUG-1633)** |
+| 2 | A pause the machine respects (marker outranks every timer) | agent resumed within 300 s without it | done | **ADOPTED** |
+| 3 | Caffeinate tied to lane lifetime, not to how it was typed | launchd path inherits nothing | done | **ADOPTED** |
+| 4 | Retain a run's provenance at FIRST write, not per process | 2 commits + 2 manifest hashes in ONE run | T2, writer change | PROPOSED (BUG-1635) |
+| 5 | Declare the re-take detector's scope | 355 vs 359 against a 357 ceiling | one config key | PROPOSED (BUG-1634) |
+| 6 | Governance-only commits may run during a lane; pipeline-code commits batch to the boundary | R5 seat needs a 2nd model family | process only | **CODIFIED** |
+| 7 | Boot step should assert LANE liveness, not just engine health | boot checked the engine and never the lane | ~30 min | PROPOSED |
+| 8 | Do NOT add lazy-load/TTL tuning for throughput | 15.3 vs 16.2 s/cluster with 32.59 GB resident | 0 | **ADOPTED as a non-action** |
+| 9 | Atomic is not retained (3rd instance) | BUG-1630, BUG-1459, the runbook's stdout redirect | done | **CODIFIED** |
+| 10 | A rail piped through `tail` cannot fail | gov_sync/BUG-945 refusal masked by `\| tail` | done | **CODIFIED** |
+| 11 | An instrument must be checked for the COLUMN it needs | `ps -Ao args=` has no pid | done | **CODIFIED (control 12)** |
+| 12 | Remove the dead-path watchdog plist | points at `…/maxwell os/…`, absent | 1 command, owner | PROPOSED |
+| 13 | One run id can span two code-provenance epochs | restart re-stamps | with #4 | PROPOSED |
+
+## BUG-1636 (MED, FIXED 2026-11-19) — `--pause` signalled NOTHING and ran to completion, because the process scan asked `ps` for the wrong columns
+
+**FOUND BY RUNNING IT, which is the only way this class is ever found.** The first `--pause` printed
+`wrote LANE_PAUSED` and then waited 120 s before reporting `a lane process is STILL alive after 120s`. The lane
+had never been stopped: `lane_processes()` ran `ps -Ao args=` (ARGS ONLY, no pid column), so
+`pid = int(argv.split()[0])` raised on every row, was swallowed into `pid = None`, and the loop `continue`d past
+every process. **No signal was sent, and nothing said so.** The claim count kept rising (2143 -> 2147) while the
+command was reporting on a pause it had not performed.
+
+**THE SHAPE (D-3273 / C16, and the third silent-no-op of the sitting).** A loop that iterates the right
+collection and skips every member looks identical, from the outside, to a loop that did its work — unless the
+count of ACTIONS is printed. The 120 s grace caught it only because it waits for an EFFECT the code never caused;
+without the wait, this would have shipped as a working pause.
+
+**FIXED, and held by two controls.** `ps -Ao pid=,args=` + a `parse_pid()` helper; a loud warning for any row
+whose pid cannot be read; a refusal to report success when a supervisor row exists and zero signals were sent; and
+controls **(11)** `parse_pid` reads a pid from a real row and **(12)** the mutant where an args-only row yields
+`None` — control 12 fails on the shipped-broken behaviour and passes only on the repair. Selftest 10 -> 12.
+
+**Declared cost of the bug:** ~4 clusters of extra work (2143 -> 2147) and one 120 s wait. Zero data loss —
+the second pause stopped all three processes cleanly and the resume closed the arithmetic exactly
+(`Resuming: 2550 clusters processed -> 2152 FBs` / `Remaining: 1987`; 2550 + 1987 = 4537).
+
+Re-take:
+    python3 pipeline/s2_lane_guard.py --selftest
+    Expected today: `12/12 controls passed`, including `(12) MUTANT: parse_pid returns None for an args-only row`.

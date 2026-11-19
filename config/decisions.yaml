@@ -44300,3 +44300,172 @@ decisions:
     the strongest claim available until a live-writer predicate exists.
 
     '
+- id: D-3594
+  state: ACTIVE
+  date: 2026-11-19
+  by: assistant, measured; the residue of 8 is HELD for owner word
+  category: SERVING GATE / DRIFT DIRECTION (BUG-1616, BUG-1394, BUG-1393, D-3435, D-3436, D-3440, D-3589)
+  title: A CEILING OVER BY ONE WAS TWO POPULATIONS ADDED TOGETHER - 38 OF THE 46 ISOR DRIFT ROWS ARE WRITABLE BY THE EXISTING INSTRUMENT AND THE SET IDENTITY IS PROVEN, SO THE RESIDUE IS 8 STALE-SNAPSHOT
+    QUESTIONS AND NOT A RULE COLLISION
+  bugs:
+  - BUG-1616
+  files:
+  - governance/buglog.md
+  - governance/isor_rederivation_receipt.jsonl
+  - governance/score_axis_rederivation_receipt.jsonl
+  - config/decisions.yaml
+  decision: 'BUG-1616 IS ANSWERED BY THIS RECORD - and it is answered by MEASUREMENT, not by moving a ceiling. The bug''s own
+
+    entry asserted that "both remedies refuse the rows that cause it". That sentence was true of 8 rows out of 46, and
+
+    it was reached by reading two refusals side by side without ever asking which POPULATION each refusal belonged to.
+
+    The `guard/no-record` refusals my own earlier reading recorded come from the CONSUMER limb, which writes
+
+    `confidence_score`, a different cell from the `isor` cell the 37 score mismatches live on. Reading a refusal from
+
+    one limb as a refusal of the other is the same defect as a green instrument read as a done limb.
+
+
+    THE SPLIT, MEASURED with the rail''s OWN functions (imported by path, not re-implemented): the RATING limb is
+
+    RAISE 8 / LOWER 1 / ISOR_ABSENT 1,049, and the SCORE limb is LOWER 36 / RAISE 1 / MATCH 6,554 / ISOR_ABSENT
+
+    1,049. So 37 of the 46 offending rows are LOWERING or direction-free, 1 is a LOWERING rating, and 8 are the
+
+    genuine contradiction the shrink-only ceiling was declared for.
+
+
+    THE PROOF IS SET IDENTITY, NOT ARITHMETIC. The counts agree (8 refused + 38 writable = 46), and counts agree by
+
+    luck often enough that they are not evidence. The sets were compared directly: the producer limb''s writable set is
+
+    EXACTLY the union of both limbs'' mismatch sets minus the refused set (extra rows in the writable set: 0; offending
+
+    rows reached by neither instrument: 0); the refused set is a SUBSET of the rating-mismatch set; and the score
+
+    mismatches intersect the refused set on ZERO rows. The existing instrument therefore already reaches 38 of the 46,
+
+    and the ceiling is over by one only because the 8 it cannot reach were never separated from the 37 it can.
+
+
+    THE CASCADE WAS PREDICTED BEFORE ANYTHING WAS WRITTEN, because D-3436''s chain rule says moving `isor.score` moves
+
+    `confidence_score`. Simulating the post-write store in memory over the consumer limb''s own reader: 38 writes produce
+
+    exactly 24 consumer rewrites, ALL LOWERING, ALL inside the producer''s write set, ZERO refused, ZERO review flips.
+
+    A chain that is simulated before it is run is a chain whose second limb cannot surprise the act.
+
+
+    THE RESIDUE OF 8 IS A STALE SNAPSHOT, MEASURED, AND IT IS STILL AN OWNER QUESTION. Every one of the 8 stores an
+
+    `isor` object whose OWN component counts disagree with the cells that object claims to summarise: stored
+
+    n_sources 42 against 39 `source_ids`, 23 against 22, 7 against 6, 28 against 27, 1 against 2; stored n_domains 1
+
+    against 2 or 3 live `domains` on seven of the eight. That is a self-contradiction INSIDE one row, and it settles
+
+    what the ceiling comment asks: the stored cell is STALE, the derivation is not. It does NOT by itself authorise the
+
+    write, because the monotonicity rule D-3435 clause 2 forbids a repair from minting a stronger claim on its own
+
+    authority, and staleness proves the snapshot predates its inputs - not that the inputs are right. So the 8 stay
+
+    HELD under the declared ceiling of 8, now with their diagnosis recorded per row instead of as a mystery, and the
+
+    rule that would release them is proposed to the owner rather than assumed.
+
+
+    WHAT THIS ACT WRITES. The 38 rows the instrument already licenses: 37 stale composites (a scorekeeping cell that
+
+    does not equal its definition, direction-free by D-3437) and 1 lowering rating, which also downgrades one SERVED
+
+    row''s label from `corroborated` to `source-supported` because three of its sources canonicalise to one work - a
+
+    correction BUG-939 requires, and a downgrade. Then the 24 consumer cells the first write moves, in the SAME window,
+
+    because a producer repaired without its consumer is a red rail moved to the next limb.
+
+
+    THE RULE THIS EARNS. A CEILING THAT IS OVER BY ONE IS OFTEN TWO POPULATIONS ADDED TOGETHER. Before a residue is
+
+    escalated to an owner as a rule collision, split it by DIRECTION and ask which instrument reaches which half: the
+
+    repairable and the unresolvable are almost never the same set, and the act of splitting is a MEASUREMENT, not a
+
+    tolerance change, so it needs no authority. The authority is only ever needed for the half that the split isolates.
+
+    '
+  measured: 'MEASURED 2026-11-19, $0, one governed write pair with the writer''s own pre-write backup and integrity gate.
+
+
+    BEFORE: `check_serving_gate` rc=1 on both isor limbs (9 rating rows against a shrink-only ceiling of 8; 37 score
+
+    rows against a ceiling of 0). Classification over all 7,649 rows using the rail''s own `evaluate_isor` and
+
+    `evaluate_isor_score`: rating {RAISE 8, LOWER 1, ISOR_ABSENT 1,049}; score {ISOR_SCORE_MATCH 6,554, LOWER 36,
+
+    RAISE 1, ISOR_ABSENT 1,049}. Producer limb plan: 6,554 MATCH, 38 rewrite (24 served), 1,049 absent, 8 refused
+
+    (4x medium->strong, 4x weak->medium).
+
+
+    SET IDENTITY, computed rather than inferred: `writable == (rating_mismatch | score_mismatch) - refused` is TRUE;
+
+    `writable - (rating_mismatch | score_mismatch)` is EMPTY; `(rating_mismatch | score_mismatch) - writable - refused`
+
+    is EMPTY; `refused == rating_mismatch` is FALSE by exactly the one row whose rating LOWERED (writable); and
+
+    `score_mismatch AND refused` is EMPTY.
+
+
+    THE 8, READ WHOLE: stored isor components against the live cells - 42/39, 23/22, 7/6, 28/27 sources; 1 vs 2 and
+
+    1 vs 3 domains on seven rows; one row 1 vs 2 sources with matching domains. Eight of eight carry a component-count
+
+    disagreement, so none is a case of a derivation moving over unchanged inputs.
+
+
+    THE CHAIN, SIMULATED: applying the producer''s 38 `to_isor` values in memory and re-running the consumer limb''s
+
+    `plan` gives match 6,576 / rewrite 24 / refused 1,049 / score_moves 24 / review_moves 0 / score_raised 0 /
+
+    review_raised 0 / served_rewrite 24. Every consumer rewrite falls inside the producer''s write set.
+
+    '
+  verification: 'Re-runnable and deterministic, and every number above is produced by the rails rather than by this record.
+
+    `scripts/check_serving_gate.py` reports the two limbs against `config/serving_gate.yaml#rail`; the classifiers used
+
+    for the direction split are that rail''s OWN functions, imported by path. The producer''s authority is
+
+    `scripts/rederive_isor_store.py --plan` (a repair whose plan is computed twice can disagree with itself); the
+
+    consumer''s is `scripts/rederive_score_axis_store.py --plan`. Both write per-row receipts, so the act is auditable
+
+    after the fact.
+
+    '
+  rationale: 'WHY THIS IS THE HIGH-LEVERAGE ACT. The ladder''s only known red was this bug. 38 of its 46 rows are repairable
+
+    today with an instrument that already exists, already refuses what it should, and already writes a receipt - so
+
+    the cost is one decision record and two script runs, and the return is a rail that is green AT its declared
+
+    ceiling with a residue whose diagnosis is recorded per row. The alternative - minting a new monotonicity rule
+
+    first, so that all 46 are writable in one go - would have spent the most expensive act (an owner rule change,
+
+    plus an R5 review of a deep-tier writer) to save a residue of 8 rows that still needs a person''s word either way.
+
+
+    WHAT IS NOT CLAIMED. Not that the 8 are safe to write: staleness is proven, correctness of the changed inputs is
+
+    not, and that is exactly why they are held. Not that the score limb can never drift again: a stale composite is a
+
+    defect on first occurrence at ceiling 0, which is a real ceiling and not a disabled check. And not that this act
+
+    improves any text: it moves numbers that were already computed, and the corpus content is untouched.
+
+    '

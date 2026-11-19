@@ -8,9 +8,9 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1689 decisions (census stamp 894cb93f1e927f78, 2026-11-19) · 1458 bugs (364 open / 1092 closed / 2 held; highest OPEN = BUG-1616) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1690 decisions (census stamp b4295b38d36787e1, 2026-11-19) · 1458 bugs (364 open / 1092 closed / 2 held; highest OPEN = BUG-1616) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1689 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 950 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1689, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1690 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 951 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1690, D-2987/BUG-765)
 >
 > Open BUGS by severity (population = the census's 364 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 13 · 🟧 HIGH 104 · 🟨 MED 196 · 🟩 LOW 51 · UNLABELLED 0 (BUG-757) of 364 open.
 >
@@ -52822,6 +52822,77 @@ WHAT IS STILL OWED. The FBs already extracted from these books carry the corrupt
 re-extract the AFFECTED clusters — TARGETED re-extraction, which D-3474 clause 3 permits in its own words. And the
 plan itself (BUG-1479's ranked list) must be re-cut by magnitude, not by count: the download list is 1 book with no
 source plus whatever the owner chooses to buy, not 19 re-conversions.
+
+### BUG-1616 SPLIT AND 38 OF 46 REPAIRED 2026-11-19 (D-3594) — THE CEILING WAS OVER BY ONE BECAUSE TWO POPULATIONS HAD NEVER BEEN SEPARATED; THE RESIDUE IS 8 STALE SNAPSHOTS AND IT IS STILL HELD
+
+THE BUG'S OWN SENTENCE WAS TOO BROAD, AND IT IS CORRECTED HERE FIRST. The entry above says "both remedies refuse the
+rows that cause it". That is true of **8 rows out of 46**, and it was reached by reading two refusals side by side
+without asking which POPULATION each belongs to. The `guard/no-record` refusals recorded in that entry come from the
+CONSUMER limb, which writes `confidence_score` - a different cell from the `isor` cell the 37 score mismatches live
+on. Reading one limb's refusal as the other limb's refusal is BUG-780's defect (a green instrument read as a done
+limb) with a different instrument in the slot.
+
+(1) THE DIRECTION SPLIT, OWED AND NOW MEASURED, using the rail's OWN `evaluate_isor` / `evaluate_isor_score` imported
+by path over all 7,649 rows: **RATING** RAISE 8 / LOWER 1 / ABSENT 1,049; **SCORE** MATCH 6,554 / LOWER 36 / RAISE 1 /
+ABSENT 1,049. So 37 of the 46 are lowering or direction-free, 1 is a lowering rating, and **8 are the genuine
+contradiction**.
+
+(2) THE PROOF IS SET IDENTITY, NOT ARITHMETIC (the counts also agree - 8 refused + 38 writable = 46 - and counts agree
+by luck often enough to be worthless as evidence). The producer limb's writable set is EXACTLY the union of both
+limbs' mismatch sets minus the refused set: extra rows in the writable set **0**; offending rows reached by neither
+instrument **0**; the refused set is a SUBSET of the rating-mismatch set (it differs by exactly the one row whose
+rating LOWERED, which is writable); `score mismatch AND refused` is **EMPTY**.
+
+(3) THE CHAIN WAS SIMULATED BEFORE IT WAS RUN (D-3436). Applying the producer's 38 `to_isor` values in memory and
+re-planning the consumer limb predicted 24 rewrites, all lowering, all inside the producer's write set, 0 refused,
+0 review flips. The executed act matched the prediction exactly: 6,576 MATCH / **24 rewrite** / 1,049 refused;
+`score 0 raised / 24 lowered; review 0 raised / 0 cleared`.
+
+(4) WHAT WAS WRITTEN, under D-3594: `rederive_isor_store.py --apply --because D-3594` rewrote **38** rows (37 stale
+composites + 1 rating DOWNGRADE strong->medium, which also moved one SERVED row's label `corroborated` ->
+`source-supported` because three of its sources canonicalise to ONE work - a correction BUG-939 requires), then
+`rederive_score_axis_store.py --apply --because D-3594` rewrote the **24** consumer cells the first write moved. Two
+backups, two receipts, one window.
+
+(5) INDEPENDENT RE-READ AGAINST THE PRE-WRITE BACKUP (not the writer's claim): same **7,649** id set; `isor` changed
+on **38**, `epistemic_status` on **1**, `confidence_score` on **24** (ALL lowered, 0 raised); `status`,
+`verification_results`, `source_ids`, `source_books`, `domains`, `definition`, `evidence_passages`, `content_type`,
+`duplicate_of`, `s5_reason` changed on **0 rows** each - so serving eligibility could not move, exactly as both
+writers' docstrings assert rather than promise.
+
+(6) THE RAIL AFTER THE ACT: **rc=0**. isor 6,592 MATCH / **8** mismatch (ceiling **8**) / 1,049 absent / 0
+unmeasurable; isor SCORE 6,592 MATCH / **0** mismatch (ceiling **0**); label 0 mismatch; status, reason, undecidable
+0. `check_s5_score_axis` rc=0 (6,600 MATCH, 0 score mismatch, 0 review mismatch). The ladder's only known red is
+green AT its declared ceiling.
+
+(7) THE RESIDUE OF 8 - DIAGNOSED, AND STILL HELD FOR A HUMAN, which is what the ceiling comment asks for ("is the
+stored cell stale, or did the re-derivation's inputs change underneath it?"). Read whole, **8 of 8** store an `isor`
+object whose OWN component counts disagree with the cells it claims to summarise: sources **42 vs 39**, 23 vs 22,
+7 vs 6, 28 vs 27, 1 vs 2; domains **1 vs 2-3** on seven of the eight. So the snapshot is PROVABLY STALE by its own
+arithmetic - the answer to the ceiling's question is "the stored cell is stale". That still does not authorise the
+write: staleness proves the snapshot PREDATES its inputs, not that the changed inputs are right, and D-3435 clause 2
+forbids a repair from minting a stronger claim on its own authority. **7 of the 8 are currently PASS (served)**, so a
+raising write would move a served epistemic claim - an owner act, not a bookkeeping one.
+
+(8) WHAT THE OWNER IS BEING ASKED, ONE QUESTION. Two routes, and only one of them is durable:
+  (a) HOLD as declared residue: the ceiling stays 8, these rows stay visible in every rail run, and the class recurs
+      at the next input re-derivation (the same event that shrank `source_ids` and grew `domains` on these rows is
+      what made them stale) - i.e. permanent debt plus a fresh crop.
+  (b) ADOPT `guard/strengthen-proven-stale`: a RAISE is written ONLY when the stored object's own component counts
+      disagree with the cells it summarises (the witness measured above, 8/8 today), refused otherwise. This does
+      not repeal the monotonicity principle - it separates "a repair may not mint a claim from UNCHANGED inputs"
+      (still forbidden) from "a snapshot may be brought forward when the inputs themselves moved" (bookkeeping).
+      Fail-closed: no witness, no write.
+  RECOMMENDATION: (b), because the ONE derivation is the declared authority (C12) and the asymmetry was always a
+  statement about SERVING HAZARD, not about which direction is true. Cost: ~30 lines + paired controls in
+  `scripts/rederive_isor_store.py`, which is deep-tier and takes an R5 review; the 8 rows then write in one act.
+  NOT IMPLEMENTED HERE: the rule change is not made on the assistant's authority, and no row was touched.
+
+(9) THE RULE THIS EARNS. **A CEILING THAT IS OVER BY ONE IS OFTEN TWO POPULATIONS ADDED TOGETHER.** Before a residue
+is escalated to an owner as a rule collision, split it by direction and ask which instrument reaches which half: the
+repairable and the unresolvable are almost never the same set, and the SPLIT is a measurement, so it needs no
+authority. Authority is only ever needed for the half the split isolates - which is why this act could repair 82% of
+the bug and still leave the owner with exactly one question instead of a rule to rewrite blind.
 
 ## RULE TRIAL 2026-11-19 (owner: "test fast-track rules first, enforce only if worthy") — ONE OF FOUR IS MECHANISABLE, AND IT IS ALREADY MECHANISED; THE OTHER THREE MUST STAY REVIEW DISCIPLINES
 

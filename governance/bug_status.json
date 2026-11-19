@@ -3824,8 +3824,10 @@
     {
       "id": "BUG-1616",
       "title": "(HIGH, OPEN 2026-11-19) \u2014 BOTH ISOR DRIFT LIMBS ARE OVER THEIR SHRINK-ONLY BASELINE, AND THE TWO EXISTING REMEDIES REFUSE THE ROWS THAT",
-      "events": 1,
+      "events": 2,
       "artifacts": [
+        "rederive_isor_store.py",
+        "rederive_score_axis_store.py",
         "scripts/check_serving_gate.py",
         "scripts/rederive_isor_store.py",
         "scripts/rederive_score_axis_store.py"

@@ -13,9 +13,9 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1689 decisions (census stamp 894cb93f1e927f78, 2026-11-19) · 1458 bugs (364 open / 1092 closed / 2 held; highest OPEN = BUG-1616) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1690 decisions (census stamp b4295b38d36787e1, 2026-11-19) · 1458 bugs (364 open / 1092 closed / 2 held; highest OPEN = BUG-1616) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1689 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 950 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1689, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1690 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 951 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1690, D-2987/BUG-765)
 >
 > Open BUGS by severity (population = the census's 364 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 13 · 🟧 HIGH 104 · 🟨 MED 196 · 🟩 LOW 51 · UNLABELLED 0 (BUG-757) of 364 open.
 >
@@ -17286,3 +17286,36 @@ strongest claim available without a live-writer check.
 12-page window (BUG-1615), a lane partition inherited as a fact (D-3590) — and now two controls that look unowned and
 are not. The test is unchanged: **ask what measurement would change the disposition**, and schedule the control only
 when that measurement exists.
+### D-3594 — A CEILING OVER BY ONE WAS TWO POPULATIONS ADDED TOGETHER
+
+**BUG-1616 was filed on a sentence that was true of 8 rows out of 46.** The entry said *"both remedies refuse the rows
+that cause it"*. The `guard/no-record` refusals I had recorded come from the **consumer** limb (`confidence_score`),
+not from the cell the 37 score mismatches live on (`isor`). Reading one limb's refusal as the other limb's refusal is
+the same defect as reading a green instrument as a done limb.
+
+**The split, measured with the rail's own functions:**
+
+| limb | RAISE | LOWER | ABSENT | MATCH |
+|---|---|---|---|---|
+| rating | 8 | 1 | 1,049 | — |
+| score | 1 | 36 | 1,049 | 6,554 |
+
+37 of 46 are lowering or direction-free; 1 is a lowering rating; **8 are the genuine contradiction**.
+
+**The proof is set identity, not arithmetic.** Counts agreeing (8 refused + 38 writable = 46) is not evidence. The
+sets were compared: `writable == (rating ∪ score mismatches) − refused` is **true**, with **zero** extra rows and
+**zero** offending rows reached by neither instrument; `score mismatch ∩ refused` is **empty**.
+
+**The chain was simulated before it was run** (D-3436's chain rule): applying the producer's 38 `to_isor` values in
+memory and re-planning the consumer gives **24 rewrites, all lowering, all inside the producer's set, 0 refused,
+0 review flips**.
+
+**The residue of 8 is a stale snapshot — measured, and still an owner question.** All eight store an `isor` object
+whose own component counts disagree with the cells they summarise: sources 42 vs 39, 23 vs 22, 7 vs 6, 28 vs 27,
+1 vs 2; domains 1 vs 2–3 on seven. That settles what the ceiling comment asked (*is the stored cell stale, or did
+the inputs change?*): **the cell is stale**. It does not authorise the write — staleness proves the snapshot
+predates its inputs, not that the inputs are right — so the 8 stay HELD, now with a per-row diagnosis.
+
+**Rule earned: a ceiling that is over by one is often two populations added together.** Before a residue is escalated
+to the owner as a rule collision, split it by direction and ask which instrument reaches which half. Splitting is a
+measurement, so it needs no authority; the authority is only ever needed for the half the split isolates.

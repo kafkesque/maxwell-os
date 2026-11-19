@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1682 decisions (census stamp 40e5f84c479111d8, 2026-11-19) · 1451 bugs (364 open / 1085 closed / 2 held; highest OPEN = BUG-1609) · 121 open tasks (MUST 37 / SHOULD 80 / WORTH 4; OWNER-moved 0, pipeline-moved 121; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1683 decisions (census stamp 5018199df985b785, 2026-11-19) · 1451 bugs (362 open / 1087 closed / 2 held; highest OPEN = BUG-1607) · 121 open tasks (MUST 37 / SHOULD 80 / WORTH 4; OWNER-moved 0, pipeline-moved 121; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1682 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 943 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1682, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1683 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 944 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1683, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 364 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 14 · 🟧 HIGH 102 · 🟨 MED 197 · 🟩 LOW 51 · UNLABELLED 0 (BUG-757) of 364 open.
+> Open BUGS by severity (population = the census's 362 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 13 · 🟧 HIGH 101 · 🟨 MED 197 · 🟩 LOW 51 · UNLABELLED 0 (BUG-757) of 362 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -63,7 +63,7 @@
 >
 > _the face is a VIEW: 12 of 82 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 >
-> **Open bugs, most severe first:** 🟥 BUG-1469 · 🟥 BUG-264 · 🟥 BUG-464 · 🟥 BUG-465 · 🟥 BUG-468 · 🟥 BUG-475 · 🟥 BUG-484 · 🟥 BUG-524 · 🟥 BUG-559 · 🟥 BUG-638 · 🟥 BUG-642 · 🟥 BUG-650.
+> **Open bugs, most severe first:** 🟥 BUG-264 · 🟥 BUG-464 · 🟥 BUG-465 · 🟥 BUG-468 · 🟥 BUG-475 · 🟥 BUG-484 · 🟥 BUG-524 · 🟥 BUG-559 · 🟥 BUG-638 · 🟥 BUG-642 · 🟥 BUG-650 · 🟥 BUG-651.
 <!-- GOV-INDEX:END -->
 
 <!-- GOV-HISTORY:START (D-2981/D-2986) - below this line a face makes NO LIVE CLAIM: the INDEX sections are declared HAND INDEXES (row-joined on every run of the rail, never the authority) and the rest is DATED HISTORY (append-only). The DERIVED block above is the ONE authority for the current state. -->
@@ -52062,3 +52062,59 @@ guard: `scripts/emission_gate.py:250`, `scripts/harmony_red_loop.py:398`, `scrip
 each `except RuntimeError as exc` reading the turn as UNMEASURED with the BUG-1110 comment and the reason the wall
 clock and reply stay real. A guard present in three of three is the closure condition the entry names; a grep for the
 type in each file returns 1 and it is the guard, not a mention.
+
+## BUG-1609 (HIGH, CLOSED 2026-11-19) - THE CLIENT CANCEL NOW OWNS THE SOCKET, AND THE SEPARATION FROM THE ABANDON PATH IS 12x INSTEAD OF NOTHING
+
+**WHAT WAS WRONG.** `requests.Session.close()` clears the adapter's POOL; a connection checked out for an in-flight
+request is not in the pool, so closing the session closed nothing and the engine kept decoding for a client that was
+gone. MEASURED before: 1,249 burn slices on the cancel path against 1,248 on the abandoned path - the control could not
+tell the fix from the defect.
+
+**THE FIX.** `_post_with_wall_clock` no longer borrows a pooled transport. The POST runs on a connection the module
+OWNS (`_post_once` over `http.client`, publishing `box["conn"]` before the handshake so a pre-connect wedge is still
+reachable), and expiry calls `_cancel`, which does `sock.shutdown(SHUT_RDWR)` then `conn.close()`. The peer sees EOF,
+which is what makes it stop. `_HTTPReply` carries the four things the one call site reads
+(`raise_for_status`/`json`/`status_code`/`text`), and transport errors are translated BACK into the `requests`
+exception vocabulary on purpose: `call_omlx` distinguishes a read stall (long wedge-recovery sleep) from a refused
+connection (short backoff) from a 4xx (no retry), so raising bare `socket.timeout` would have collapsed three policies
+into one generic `except`.
+
+**MEASURED AFTER, same harness, same controls.** Clause 2 PASS: **100 burn slices on the cancel path** (the legitimate
+burn between accept and the 2 s deadline), engine OBSERVED the close, 0 slices during the 2.5 s idle window, engine
+still alive at the end. The abandoned control still burns **1,247** and never sees a close. Cooperative control 0.
+Separation: 12x, and the direction is right.
+
+**AND THE PATH STILL WORKS.** A live call through the new transport: `call_omlx(..., VERIFY_MODEL, max_tokens=256)`
+-> `'OK'` in **1.08 s**; `call_omlx_json(...)` -> `{'ok': True}`. (Two earlier attempts failed with
+"content missing from message" at `max_tokens=16` and `finish_reason: length` - the model was still thinking, which is
+the documented D2359 cold-reload shape and NOT the transport: a raw probe returned 200, 629 bytes, message keys
+`['role', 'reasoning_content']`, parsed clean.)
+
+**RAIL.** `python3 scripts/check_call_deadline.py` now reports **clauses [1, 2, 3] recorded**, 10 code landmarks
+present; the only remaining clause is 4, which belongs to T-394 and is a scoping conflict with D-3474 clause 3.
+`config/call_deadline.yaml#code` moved its landmark from `session.close()` to `sock.shutdown(socket.SHUT_RDWR)` under
+D-3587 - a landmark naming a call that does nothing certifies the comment, not the fix.
+
+## BUG-1469 (CRITICAL, CLOSED 2026-11-19) - THE LANE CAN NO LONGER SIT DEAD: CONTROL RETURNS AT THE DEADLINE, THE STOP SIGNAL REACHES THE GROUP, AND THE ENGINE STOPS WHEN THE READER LEAVES
+
+**CLOSED ON ITS OWN GATE, WHICH IS THREE BEHAVIOURS, ALL NOW MEASURED.**
+`python3 scripts/wedge_call_deadline.py` (the runner for T-394's gate; no model, no corpus artifact, $0):
+
+  (1) CONTROL RETURNS AT THE DEADLINE - 2.001 s on a 2 s wall clock while the per-read timeout was deliberately 30 s,
+      so a pass cannot be the read timer under another name.
+  (2) ENGINE CPU RETURNS TO IDLE WITH THE CHILD ALIVE - 100 burn slices on the cancel path, 0 during the 2.5 s idle
+      window, engine still alive and reporting; and the ABANDON control still burns 1,247 with no close, so the
+      reading is a measurement and not a blind spot. This clause is what BUG-1609 repaired: before it the two paths
+      were 1,249 vs 1,248.
+  (3) THE STOP SIGNAL REACHES THE GROUP - `stop_child` ends a SIGTERM-IGNORING child in 1.00 s against a 1.0 s grace
+      (rc -9), and the control shows a bare SIGTERM alone does NOT kill it.
+
+**WHAT THIS DOES NOT CLAIM.** The rail's clause 4 ("a frozen 2,064-row fixture re-run") is NOT run: it belongs to
+T-394 and conflicts with D-3474 clause 3 (no corpus rerun, ~117 h). That is declared in the receipt as `not_run` with
+the reason, so the rail stays red on exactly one clause - an honest red, not an unknown one. The bug itself never
+asked for a corpus replay; its gate names the three behaviours above.
+
+**THE 18-MINUTE INCIDENT CANNOT RECUR IN ITS OLD SHAPE.** The two unbounded joins are gone (the pool exit, measured
+here, and the session-close placebo, BUG-1609), the supervisor's `stall_kill_seconds` is 1800 rather than 7200, and a
+child that ignores SIGTERM is escalated to SIGKILL. A hang now costs at most one deadline plus one stall window, with
+a named reason in the log.

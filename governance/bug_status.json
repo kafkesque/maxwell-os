@@ -3,8 +3,8 @@
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
   "total_ids": 1451,
-  "open_n": 364,
-  "closed_n": 1085,
+  "open_n": 362,
+  "closed_n": 1087,
   "held_n": 2,
   "c15_threshold": 5,
   "c15_must_append_to_handoffs": true,
@@ -3304,22 +3304,6 @@
       "artifacts": []
     },
     {
-      "id": "BUG-1469",
-      "title": "(CRITICAL, OPEN 2026-11-14) \u2014 THE MODEL-CALL WALL-CLOCK GUARD IS DEFEATED BY A NESTED THREAD JOIN, SO A LANE CAN SIT DEAD FOR HOURS WHILE",
-      "events": 3,
-      "artifacts": [
-        "config/call_deadline.yaml",
-        "config/pipeline_config.yaml",
-        "governance/evidence/call_deadline_wedge.jsonl",
-        "pipeline/omlx_call.py",
-        "pipeline/stage2_extract.py",
-        "s2_supervise.py",
-        "scripts/check_call_deadline.py",
-        "scripts/wedge_call_deadline.py",
-        "stage2_extract.py"
-      ]
-    },
-    {
       "id": "BUG-1472",
       "title": "(MED, OPEN 2026-11-14) \u2014 THE GOLD FILTER REGENERATES THE ANSWER SHEET FROM ITS OWN SOURCE AND WOULD SILENTLY DESTROY THE HUMAN COLUMNS",
       "events": 1,
@@ -3817,15 +3801,6 @@
         "governance/evidence/remediation_plan_v2.py",
         "pipeline/source_quality.py",
         "provenance_census.py"
-      ]
-    },
-    {
-      "id": "BUG-1609",
-      "title": "(HIGH, OPEN 2026-11-19) \u2014 THE CLIENT CANCEL IS A PLACEBO: `session.close()` CLOSES THE POOL, NOT THE CONNECTION THAT IS GENERATING",
-      "events": 1,
-      "artifacts": [
-        "governance/evidence/call_deadline_wedge.jsonl",
-        "scripts/wedge_call_deadline.py"
       ]
     }
   ],
@@ -4819,6 +4794,7 @@
     "BUG-1457",
     "BUG-1466",
     "BUG-1468",
+    "BUG-1469",
     "BUG-1470",
     "BUG-1471",
     "BUG-1483",
@@ -4914,7 +4890,8 @@
     "BUG-1598",
     "BUG-1605",
     "BUG-1606",
-    "BUG-1608"
+    "BUG-1608",
+    "BUG-1609"
   ],
   "held": [
     {

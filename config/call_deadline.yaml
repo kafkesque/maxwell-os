@@ -27,11 +27,20 @@ rail: scripts/check_call_deadline.py
 
 #: The four code remedies, each a file whose text must contain every listed landmark (read-only; the check never
 #: imports the pipeline, so it cannot trip on a missing dependency and cannot have a side effect).
+#:
+#: CHANGED 2026-11-19 (BUG-1609, D-3587) — THE CANCEL LANDMARK MOVED BECAUSE THE OLD ONE WAS MEASURED INERT. This
+#: cell used to require the literal `session.close()` in `_post_with_wall_clock`. The live wedge then measured that
+#: `requests.Session.close()` closes the adapter's POOL and NOT the connection checked out for an in-flight request:
+#: the engine burned 1,249 CPU slices on the cancel path against 1,248 on the abandoned path, i.e. the control could
+#: not tell the fix from the defect. The landmark is now the mechanism that makes the peer see EOF
+#: (`sock.shutdown(SHUT_RDWR)` in `_cancel`), and the same wedge re-run reads 100 slices on cancel against 1,247 on
+#: abandon. A landmark that names a call which does nothing is worse than no landmark: it certifies the comment.
 code:
   pipeline/omlx_call.py:
     - "def _post_with_wall_clock"
+    - "def _cancel"
     - "t.join(timeout=wall_clock_deadline)"
-    - "session.close()"
+    - "sock.shutdown(socket.SHUT_RDWR)"
     - '"max_tokens": max_tokens'
   pipeline/stage2_extract.py:
     - "def _thread_pool_nowait"

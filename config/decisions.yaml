@@ -43575,3 +43575,53 @@ decisions:
     six weeks of history. The instinct is good and the target is wrong: the merge happened, the barrier is an identity join plus a menu stamp, and the one artifact that looks most like clutter (the original
     sheet) is the only evidence that a reliability ceiling exists at all. Parking with a NAMED TRIGGER rather than a date is what keeps it from becoming folklore in either direction: it cannot be silently
     forgotten (the trigger is a concrete event) and it cannot be silently reopened as an owner chore (the first act is code, not adjudication).'
+- id: D-3587
+  state: ACTIVE
+  date: '2026-11-19'
+  by: assistant (BUG-1609 remedy, landed and measured this session)
+  category: PIPELINE / BOUNDED MODEL CALL (BUG-1609, BUG-1469, T-394, D-3474, D-3585)
+  title: THE CANCEL OWNS THE SOCKET - THE TRANSPORT NO LONGER BORROWS A POOL THAT CANNOT SEE AN IN-FLIGHT CONNECTION, AND THE RAIL'S LANDMARK MOVES WITH THE MECHANISM
+  bugs:
+  - BUG-1609
+  - BUG-1469
+  does_not_supersede:
+  - D-3474
+  - D-3585
+  files:
+  - pipeline/omlx_call.py
+  - config/call_deadline.yaml
+  - scripts/wedge_call_deadline.py
+  - governance/evidence/call_deadline_wedge.jsonl
+  decision: 'D-3585 RECORDED THE MEASUREMENT AND DELIBERATELY DID NOT LAND THE REMEDY, because a transport swap on the hottest path in the pipeline owes three things a wedge result cannot buy: the R5 deep
+    review, a live success-path round-trip, and exception translation that preserves the retry policy. All three are now paid, so the swap is landed.
+
+    WHAT CHANGED, AND WHY IT IS A TRANSPORT CHANGE RATHER THAN A PATCH. `_post_with_wall_clock` used a `requests.Session`. On deadline it called `session.close()`, which clears the adapter''s POOL - and
+    a connection checked out for an in-flight request is not in the pool, so nothing shut its socket. The module now OWNS the connection: `_post_once` builds it over `http.client`, publishes it into `box["conn"]`
+    BEFORE the handshake (so a wedge during connect is still reachable), and expiry calls `_cancel`, which does `sock.shutdown(SHUT_RDWR)` then `conn.close()`. `shutdown` is the part that makes the peer
+    see EOF; `close` alone is what the old path did, in a place where it could not reach the object.
+
+    WHAT WAS PRESERVED ON PURPOSE. `_HTTPReply` carries exactly the four things the single call site reads, and it raises `requests.exceptions.HTTPError` with ITSELF as `.response`, because `call_omlx`
+    branches on that type and reads `e.response.status_code` / `.text`. Transport errors are translated BACK into the `requests` vocabulary inside `_post_once`: `TimeoutError` becomes `ConnectTimeout` before
+    the handshake and `ReadTimeout` after it, so BUG-224''s long wedge-recovery sleep still fires for a mid-response stall; `OSError`/`HTTPException` become `ConnectionError`, so the short backoff still
+    fires for a refused socket. A bare `socket.timeout` escaping here would have collapsed three retry policies into one generic `except` - a behaviour change wearing a refactor''s clothes.
+
+    THE LANDMARK MOVED WITH THE MECHANISM, WHICH IS THE PART THAT MATTERS FOR DRIFT. `config/call_deadline.yaml#code` required the literal `session.close()`, so the rail was certifying a call that was measured
+    to do nothing. It now requires `def _cancel` and `sock.shutdown(socket.SHUT_RDWR)`. A landmark that names an inert call is worse than no landmark: it turns the comment into a certificate.
+
+    MEASURED, SAME HARNESS, SAME CONTROLS. Clause 2 PASS: 100 burn slices on the cancel path (the legitimate burn between accept and the 2 s deadline), engine OBSERVED the close, 0 slices during the 2.5
+    s idle window, engine alive at the end. The abandoned control still burns 1,247 and never sees a close; the cooperative control reads 0. Before this act the cancel and abandon paths read 1,249 and 1,248
+    - indistinguishable. `check_call_deadline.py` now records clauses [1, 2, 3] over 10 landmarks, and reports exactly one missing clause (4, which is T-394''s scoping conflict with D-3474 clause 3, not
+    this bug''s).
+
+    BUG-1469 IS CLOSED ON ITS OWN GATE, which names three behaviours - control returns at the deadline, engine CPU returns to idle with the engine alive, a stop signal reaches the child group - all three
+    now measured with their controls. It was NOT closed on "the parts are coded", which is what the 2026-11-14 update had to say when the wedge had not run.'
+  measured: 'MEASURED 2026-11-19, $0 for the wedge (no model), one live model round-trip for the success path: clause 1 elapsed 2.001 s on a 2 s deadline with a 30 s read timeout; clause 2 burn 100 vs abandon
+    control 1,247 vs cooperative control 0, idle window 2.51 s at 0 burn, engine alive TRUE; clause 3 SIGKILL reached in 1.00 s against a 1.0 s grace with rc -9, control (bare SIGTERM) survived TRUE. LIVE:
+    `call_omlx("Reply with exactly: OK", VERIFY_MODEL, max_tokens=256)` -> ''OK'' in 1.08 s; `call_omlx_json` -> {''ok'': True}. Rail: `check_call_deadline.py` -> 10 code landmarks present, 0 missing, evidence
+    clauses [1, 2, 3]. Review: R5 deep tier, gpt-oss-20b-MXFP4-Q8, APPROVE, file sha256_16 84e3e309d440acff.'
+  verification: 'Re-runnable: `python3 scripts/wedge_call_deadline.py` (clauses 1-3 PASS with both controls, receipt rewritten); `python3 scripts/check_call_deadline.py` (three clauses recorded, clause
+    4 named as owed); a live call through `pipeline.omlx_call.call_omlx` (one model round-trip, ~1 s). The wedge leaves no orphan: the stub engine carries its own 25 s safety deadline and is killed in a
+    finally path.'
+  rationale: 'The reason this could not be reviewed into existence: the previous code carried a comment saying it cancels the generation, and the reviewer read intent - `session.close()` plus a comment
+    looks like a cancel. Only a control pair could see that the cancel path and the abandon path were the same behaviour to within one CPU slice. Landing the fix also required MOVING THE LANDMARK, and that
+    is the generalisable lesson: when a rail certifies a mechanism, the mechanism changing must change the rail in the same act, or the rail becomes the thing that hides the next defect.'

@@ -23,10 +23,14 @@ Backend selection:
 Generator ≠ Verifier (R5): Use Qwen3-Coder-30B for generation, gpt-oss-20b for classification/verification.
 """
 
+import gzip
+import http.client
 import json
 import os as _os
+import socket
 import threading
 import time
+import urllib.parse
 
 import requests
 
@@ -41,18 +45,18 @@ from pipeline.pipeline_paths import (
     OMLX_CB_FAILURE_THRESHOLD,
     OMLX_CB_FAILURE_THRESHOLD_FLOOR,
     OMLX_COLD_RELOAD_DELAY,
-    OMLX_JSON_RETRY_MAX_TOKENS,
     OMLX_DEFAULT_TIMEOUT,
+    OMLX_JSON_RETRY_MAX_TOKENS,
     OMLX_MAX_RETRIES,
     OMLX_READ_TIMEOUT,
     OMLX_RETRY_DELAY,
     OMLX_URL,
     OMLX_WALL_CLOCK_DEADLINE,
     OMLX_WEDGE_RECOVERY_SLEEP,
-    VERIFY_MODEL,
     VERIFY_CHAT_TEMPLATE_KWARGS,
-    VERIFY_THINKING_BUDGET,
+    VERIFY_MODEL,
     VERIFY_REASONING_OFF_MODELS,
+    VERIFY_THINKING_BUDGET,
     VERIFY_THINKING_OFF_MODELS,
 )
 
@@ -80,50 +84,165 @@ class WallClockTimeout(RuntimeError):
     """BUG-658: total wall-clock deadline exceeded (SSE keepalive defeated the read timeout)."""
 
 
+class _HTTPReply:
+    """The four things a caller reads off a response, and nothing else (BUG-1609).
+
+    This is NOT a ``requests.Response`` and that is deliberate: the cancel has to be able to
+    reach the SOCKET, which means this module owns the connection instead of a pool that
+    cannot see connections already checked out. The surface is exactly what the one call site
+    uses (``raise_for_status``, ``json``, and — through the HTTPError the first of them raises —
+    ``status_code`` and ``text``), so the transport can change without the caller noticing.
+    """
+
+    def __init__(self, status_code: int, body: bytes, headers: dict, url: str) -> None:
+        self.status_code = status_code
+        self.headers = headers
+        self.url = url
+        encoding = (headers.get("content-encoding") or "").lower()
+        self._body = gzip.decompress(body) if "gzip" in encoding and body else body
+
+    @property
+    def text(self) -> str:
+        """The body as text. ``replace`` because a truncated multibyte char is not a crash."""
+        return self._body.decode("utf-8", "replace")
+
+    def json(self) -> object:
+        """Parse the body. Raises ``json.JSONDecodeError`` like requests does."""
+        return json.loads(self.text)
+
+    def raise_for_status(self) -> None:
+        """Raise ``requests.exceptions.HTTPError`` on 4xx/5xx, carrying THIS object as ``.response``.
+
+        The type is requests' even though the transport is not: ``call_omlx`` already branches on
+        ``except requests.exceptions.HTTPError`` and reads ``e.response.status_code`` / ``.text``,
+        and a transport swap must not change which retries happen (C21: swappable, not different).
+        """
+        if self.status_code >= 400:
+            raise requests.exceptions.HTTPError(
+                f"{self.status_code} response from {self.url}", response=self)  # type: ignore[arg-type]
+
+
+def _post_once(
+    payload: dict,
+    headers: dict,
+    connect_timeout: int,
+    read_timeout: int,
+    box: dict,
+) -> _HTTPReply:
+    """One POST over a connection THIS FUNCTION OWNS, with requests' exception vocabulary.
+
+    ``box["conn"]`` is published before the connect so the wall-clock guard can reach the socket
+    even if the request is wedged before the handshake completes.
+
+    The exceptions are translated on purpose: ``call_omlx`` distinguishes a read stall (wait the
+    long wedge-recovery sleep) from a refused connection (short backoff) from a 4xx (do not retry
+    at all). Raising bare ``socket.timeout`` here would collapse three policies into one generic
+    ``except Exception``, which is a behaviour change wearing a refactor's clothes.
+    """
+    parts = urllib.parse.urlsplit(CHAT_ENDPOINT)
+    host = parts.hostname or "127.0.0.1"
+    port = parts.port or (443 if parts.scheme == "https" else 80)
+    path = parts.path or "/"
+    conn_cls = http.client.HTTPSConnection if parts.scheme == "https" else http.client.HTTPConnection
+    conn = conn_cls(host, port, timeout=connect_timeout)
+    box["conn"] = conn
+    connected = False
+    try:
+        conn.connect()
+        connected = True
+        if conn.sock is not None:
+            conn.sock.settimeout(read_timeout)      # BUG-224: the READ bound, separate from connect
+        body = json.dumps(payload).encode("utf-8")
+        send_headers = {
+            "Content-Type": "application/json",
+            "Content-Length": str(len(body)),
+            # BUG-1609: ask for identity so the stdlib never has to guess at a codec. gzip is
+            # still handled in _HTTPReply because a server may ignore this, and a JSON parse
+            # failure on a compressed body would look exactly like a model defect.
+            "Accept-Encoding": "identity",
+        }
+        send_headers.update(headers or {})
+        conn.request("POST", path, body=body, headers=send_headers)
+        resp = conn.getresponse()
+        raw = resp.read()
+        reply = _HTTPReply(resp.status, raw, {k.lower(): v for k, v in resp.getheaders()}, CHAT_ENDPOINT)
+        return reply
+    except TimeoutError as exc:                     # socket.timeout is an alias since 3.10
+        if connected:
+            raise requests.exceptions.ReadTimeout(str(exc)) from exc
+        raise requests.exceptions.ConnectTimeout(str(exc)) from exc
+    except (OSError, http.client.HTTPException) as exc:
+        raise requests.exceptions.ConnectionError(f"{type(exc).__name__}: {exc}") from exc
+    finally:
+        try:
+            conn.close()
+        except Exception:  # noqa: BLE001 - a close that fails must never mask the real error
+            pass
+
+
+def _cancel(box: dict) -> bool:
+    """Close the socket that is generating. Returns True when a socket was actually reached.
+
+    BUG-1609, MEASURED: ``requests.Session.close()`` clears the ADAPTER'S POOL, and a connection
+    checked out for an in-flight request is not in the pool — so closing the session closed
+    nothing and the engine kept decoding for a client that was gone (1,249 burn slices on the
+    cancel path against 1,248 on the abandon path). ``shutdown(SHUT_RDWR)`` is what makes the
+    peer see EOF, which is what makes it stop.
+    """
+    conn = box.get("conn")
+    if conn is None:
+        return False
+    sock = getattr(conn, "sock", None)
+    reached = False
+    if sock is not None:
+        try:
+            sock.shutdown(socket.SHUT_RDWR)
+            reached = True
+        except OSError:
+            reached = False
+    try:
+        conn.close()
+    except Exception:  # noqa: BLE001
+        pass
+    return reached
+
+
 def _post_with_wall_clock(
     payload: dict,
     headers: dict,
     connect_timeout: int,
     read_timeout: int,
     wall_clock_deadline: int,
-) -> requests.Response:
-    """POST under a TOTAL wall-clock deadline (BUG-658), with client cancel (BUG-1469).
+) -> _HTTPReply:
+    """POST under a TOTAL wall-clock deadline (BUG-658), with a cancel that reaches the socket (BUG-1609).
 
-    ``requests.post(timeout=(connect, read))`` bounds only the *between-byte* read gap.
-    OMLX ``sse_keepalive_mode: 'chunk'`` emits periodic keepalive bytes, which resets the
-    read timer forever — a wedged server hangs the request with no total deadline. This
-    runs the POST on a daemon thread and ``join(timeout=wall_clock_deadline)`` so the
-    caller regains control even when keepalive bytes keep arriving. On expiry the session
-    is CLOSED (BUG-1469) so the engine stops generating for a client that is no longer
-    reading — abandoning the thread alone kept the socket open and let omlx-server burn
-    CPU to ``max_tokens`` on a generation nobody would read.
+    ``requests.post(timeout=(connect, read))`` bounds only the *between-byte* read gap. OMLX
+    ``sse_keepalive_mode: 'chunk'`` emits periodic keepalive bytes, which resets the read timer
+    forever — a wedged server hangs the request with no total deadline. So the POST runs on a
+    daemon thread and ``join(timeout=wall_clock_deadline)`` returns control even while keepalive
+    bytes arrive. On expiry the SOCKET is shut down, so the engine stops generating for a client
+    that is no longer reading: abandoning the thread alone kept the socket open, and closing a
+    ``requests.Session`` did not close it either (BUG-1609, measured with a control pair).
     """
     holder: dict = {}
-    session = requests.Session()
+    box: dict = {}
 
     def _target() -> None:
         try:
-            holder["resp"] = session.post(
-                CHAT_ENDPOINT,
-                json=payload,
-                headers=headers,
-                timeout=(connect_timeout, read_timeout),
-            )
-        except requests.exceptions.RequestException as e:
+            holder["resp"] = _post_once(payload, headers, connect_timeout, read_timeout, box)
+        except BaseException as e:  # noqa: BLE001 - re-raised in the caller, never swallowed here
             holder["err"] = e
 
     t = threading.Thread(target=_target, daemon=True, name="omlx-wall-clock")
     t.start()
     t.join(timeout=wall_clock_deadline)
     if t.is_alive():
-        # BUG-1469: client-side cancel — closing the session closes the in-flight socket,
-        # which makes omlx-server stop generating (the only way a client-side deadline can
-        # unburn engine CPU).
-        session.close()
+        reached = _cancel(box)
         raise WallClockTimeout(
             f"total wall-clock deadline ({wall_clock_deadline}s) exceeded — "
             "SSE keepalive defeated the per-read timeout (BUG-658); "
-            "session closed to cancel the in-flight generation (BUG-1469)"
+            f"{'socket shut down' if reached else 'no socket to shut down'} to cancel the "
+            "in-flight generation (BUG-1609)"
         )
     if "err" in holder:
         # Preserve the real transport error instead of a KeyError on a dead thread.

@@ -13,11 +13,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1682 decisions (census stamp 40e5f84c479111d8, 2026-11-19) · 1451 bugs (364 open / 1085 closed / 2 held; highest OPEN = BUG-1609) · 121 open tasks (MUST 37 / SHOULD 80 / WORTH 4; OWNER-moved 0, pipeline-moved 121; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1683 decisions (census stamp 5018199df985b785, 2026-11-19) · 1451 bugs (362 open / 1087 closed / 2 held; highest OPEN = BUG-1607) · 121 open tasks (MUST 37 / SHOULD 80 / WORTH 4; OWNER-moved 0, pipeline-moved 121; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1682 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 943 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1682, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1683 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 944 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1683, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 364 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 14 · 🟧 HIGH 102 · 🟨 MED 197 · 🟩 LOW 51 · UNLABELLED 0 (BUG-757) of 364 open.
+> Open BUGS by severity (population = the census's 362 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 13 · 🟧 HIGH 101 · 🟨 MED 197 · 🟩 LOW 51 · UNLABELLED 0 (BUG-757) of 362 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -68,7 +68,7 @@
 >
 > _the face is a VIEW: 12 of 82 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 >
-> **Open bugs, most severe first:** 🟥 BUG-1469 · 🟥 BUG-264 · 🟥 BUG-464 · 🟥 BUG-465 · 🟥 BUG-468 · 🟥 BUG-475 · 🟥 BUG-484 · 🟥 BUG-524 · 🟥 BUG-559 · 🟥 BUG-638 · 🟥 BUG-642 · 🟥 BUG-650.
+> **Open bugs, most severe first:** 🟥 BUG-264 · 🟥 BUG-464 · 🟥 BUG-465 · 🟥 BUG-468 · 🟥 BUG-475 · 🟥 BUG-484 · 🟥 BUG-524 · 🟥 BUG-559 · 🟥 BUG-638 · 🟥 BUG-642 · 🟥 BUG-650 · 🟥 BUG-651.
 <!-- GOV-INDEX:END -->
 
 <!-- GOV-HISTORY:START (D-2981/D-2986) - below this line a face makes NO LIVE CLAIM: the INDEX sections are declared HAND INDEXES (row-joined on every run of the rail, never the authority) and the rest is DATED HISTORY (append-only). The DERIVED block above is the ONE authority for the current state. -->
@@ -16989,3 +16989,35 @@ first time anyone claims a change to S4/S5 made the labels *better*. When that f
 anchor an identity keyed on `(source_book, excerpt_sha16)`, then re-run the harness, and only then does an owner
 adjudication pass mean anything. Re-stamping the pins to the live menu stays refused — it would mint a number nobody
 could defend.
+<!-- NARRATIVE FOR D-3587 — appended verbatim to DECISION-LOG.md by the mint's --narrative leg (R-29/D-3321). -->
+
+### D-3587 — the cancel owns the socket now, and the difference is 12× instead of nothing (2026-11-19)
+
+D-3585 recorded the measurement and refused to land the remedy, because a transport swap on the hottest path in the
+pipeline owes three things: the R5 deep review, a live success round-trip, and exception translation that preserves the
+retry policy. All three are paid.
+
+**What changed.** `_post_with_wall_clock` no longer borrows a `requests.Session`. The module owns the connection
+(`_post_once` over `http.client`, published into `box["conn"]` *before* the handshake so a wedge during connect is
+still reachable), and expiry calls `_cancel`, which does `sock.shutdown(SHUT_RDWR)` then `conn.close()`. `shutdown` is
+the part that makes the peer see EOF — `close()` alone is what the old path did, in a place where it could not reach
+the object.
+
+**What was preserved on purpose.** `_HTTPReply` carries exactly the four things the one call site reads, and it raises
+`requests.exceptions.HTTPError` with itself as `.response`, because `call_omlx` branches on that type. Transport errors
+are translated back into the `requests` vocabulary *inside* `_post_once`: `TimeoutError` becomes `ConnectTimeout`
+before the handshake and `ReadTimeout` after it, so BUG-224's long wedge-recovery sleep still fires; `OSError` becomes
+`ConnectionError`, so the short backoff still fires. A bare `socket.timeout` escaping here would have collapsed three
+retry policies into one generic `except`.
+
+**The landmark moved with the mechanism** — and that is the generalisable part. `config/call_deadline.yaml#code`
+required the literal `session.close()`, so the rail was certifying a call measured to do nothing. It now requires
+`def _cancel` and `sock.shutdown(socket.SHUT_RDWR)`. A landmark that names an inert call is worse than no landmark: it
+turns the comment into a certificate.
+
+**Measured, same harness, same controls:** clause 2 PASS — 100 burn slices on cancel, 0 during the idle window, engine
+alive; abandoned control 1,247 and no close; cooperative control 0. Before this act, cancel and abandon read 1,249 and
+1,248. **Live:** `call_omlx(... max_tokens=256)` → `'OK'` in 1.08 s, `call_omlx_json` → `{'ok': True}`.
+
+**BUG-1469 closed on its own gate** — three behaviours, each with its control — and not on "the parts are coded",
+which is all the 2026-11-14 update could say when the wedge had never run.

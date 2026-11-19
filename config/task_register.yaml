@@ -6447,13 +6447,17 @@ tasks:
     project is expressed in wall clock, so an unbounded sink does not just waste time, it invalidates the estimates.
   evidence: 'Measured 2026-11-14 20:38Z-20:56Z: heartbeat idle=1110s with ckpt byte size constant at 28,922,834; ps showed STAT=Ss and 0.0% CPU; sample 47498 showed the main thread parked in PyThreadHandleObject_join
     with a second Python thread also parked in a join; omlx-server at 81.0% CPU; after SIGKILL of the process group the engine dropped to 0.8%. kill -INT on the child was ignored; kill -TERM on the supervisor
-    was still heart-beating 20 s later. The checkpoint survived the SIGKILL with 2,064 of 2,064 lines parsing, so the write path is already correct and only the time bounds are missing.'
+    was still heart-beating 20 s later. The checkpoint survived the SIGKILL with 2,064 of 2,064 lines parsing, so the write path is already correct and only the time bounds are missing. MEASURED 2026-11-19
+    (D-3587): the runner the gate waited for exists - scripts/wedge_call_deadline.py - and it ran. Clause 1 PASS (control returns at 2.001 s on a 2 s deadline, read timeout 30 s). Clause 2 PASS after BUG-1609
+    was repaired (100 burn slices on cancel against 1,247 on the abandon control; before the repair the two paths read 1,249 and 1,248). Clause 3 PASS at the function level (stop_child kills a SIGTERM-ignoring
+    child group in 1.00 s with rc -9; a bare SIGTERM does not). Clause 4 is NOT run and is NOT a missing instrument: the gate asks for a frozen 2,064-row fixture re-run while D-3474 clause 3 forbids a corpus
+    rerun (~117 h) and freezes those rows as provenance - the two reconcile only if clause 4 means a replay that starts no extraction, and that reading needs a scoping word, not a command. The instrument_missing
+    debt was false from the day check_call_deadline.py existed.'
   gate: python3 scripts/check_call_deadline.py - (1) Wedge one request against a stub engine that accepts the socket and never streams, and show the cluster fails with a NAMED reason within three times
     the wall-clock deadline while the process itself stays healthy. (2) Show engine CPU returns to idle with the child still alive, because the request carried a server-side token cap and a cancel - a client-side
     deadline alone cannot unburn engine CPU. (3) kill -TERM the supervisor and show the child group is gone in under 30 s with the checkpoint still parsing line for line. (4) Re-run the frozen 2,064-row
     fixture and show row-for-row identical output except for ledger fields, so the bound costs nothing in quality.
   source: BUG-1469 / D-3474, 2026-11-14
-  no_command_reason: instrument_missing
   narrowed:
   - gate:
       before: (1) Wedge one request against a stub engine that accepts the socket and never streams, and show the cluster fails with a NAMED reason within three times the wall-clock deadline while the process
@@ -6473,6 +6477,7 @@ tasks:
       date: '2026-11-17'
       because: the 82-row triage verified this instrument name from the row's own words; D-3544 requires the declaration to NAME its instrument, and D-3547 makes the payment honest because the outstanding
         ceiling counts it
+  updated: '2026-11-19'
 - id: T-395
   priority: MUST
   state: done

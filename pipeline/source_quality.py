@@ -196,10 +196,25 @@ def _load_census_axis(cfg: dict[str, Any], fold: Callable[[str], str], axis: str
     reads. A single accessor that changed meaning would silently re-stratify a panel that has already
     been answered by a human — the BUG-1480 failure mode (a lookup that cannot fail is a lookup that
     lies).
+
+    T-396 adds a THIRD axis for the same reason: `text_layer` answers a question neither of the other
+    two can — WHOSE text this is (the author's, or a machine transcription). It does not gate on its
+    own; it is the provenance a reader needs to state a caveat it can be held to (BUG-1477).
     """
-    if axis not in ("class", "severity"):
+    if axis not in ("class", "severity", "text_layer"):
         raise SystemExit(f"FAIL: unknown census axis {axis!r}")
-    path = (_ROOT / cfg["report"]["path"]).resolve()
+    #: T-396: the provenance axis lives in the PROVENANCE census, not the source-quality one. They are different
+    #: artifacts because they answer different questions and are produced by different machines (the quality
+    #: census is deterministic text statistics; the provenance census opens the container). One column per file,
+    #: ONE classifier per column: a text_layer written by two probes would be two truths for one book (BUG-677).
+    if axis == "text_layer":
+        rel = cfg["gate"].get("provenance_census")
+        if not rel:
+            raise SystemExit("FAIL: config gate.provenance_census is not declared — the provenance axis has no "
+                             "source (C12: every axis names the artifact that carries it)")
+        path = (_ROOT / rel).resolve()
+    else:
+        path = (_ROOT / cfg["report"]["path"]).resolve()
     if not path.exists():
         if cfg["gate"]["on_missing_census"] == "fail":
             raise SystemExit(f"FAIL: source-quality census not found: {path}\n"
@@ -208,7 +223,14 @@ def _load_census_axis(cfg: dict[str, Any], fold: Callable[[str], str], axis: str
         return {}
     out: dict[str, str] = {}
     rank = cfg["gate"]["severity_rank"]
+    tl_rank = cfg["gate"].get("text_layer_rank") or {}
+    if axis == "text_layer" and not tl_rank:
+        raise SystemExit(
+            "FAIL: config gate.text_layer_rank is not declared — the provenance axis has no collision rule, "
+            "so two census rows folding to one book would resolve by FILE ORDER (C12 / BUG-1483 class)"
+        )
     unknown: set[str] = set()
+    unknown_tl: set[str] = set()
     for line in _census_text(path).splitlines():
         line = line.strip()
         if not line:
@@ -217,6 +239,17 @@ def _load_census_axis(cfg: dict[str, Any], fold: Callable[[str], str], axis: str
         key = fold(os.path.basename(rec["rel_path"]))
         if axis == "class":
             out[key] = rec["class"]
+            continue
+        if axis == "text_layer":
+            # T-396 / BUG-1477: PROVENANCE. `or "UNPROBED"` keeps a pre-stamp census readable WITHOUT
+            # pretending it measured the layer — absence of a probe is UNPROBED, never NATIVE (D-3487).
+            layer = rec.get("text_layer") or "UNPROBED"
+            if layer not in tl_rank:
+                unknown_tl.add(layer)
+                continue
+            prev = out.get(key)
+            if prev is None or tl_rank[layer] > tl_rank.get(prev, -1):
+                out[key] = layer
             continue
         # BUG-1483: severity is the axis that says HOW MUCH damage. `or rec["class"]` keeps
         # an older census (no severity column) readable AND still gating on its class, rather
@@ -232,6 +265,10 @@ def _load_census_axis(cfg: dict[str, Any], fold: Callable[[str], str], axis: str
         raise SystemExit(f"FAIL: census carries severity value(s) {sorted(unknown)} that "
                          f"gate.severity_rank does not declare — the collision rule would be "
                          f"arbitrary for them (C12: every vocabulary is declared)")
+    if unknown_tl:
+        raise SystemExit(f"FAIL: census carries text_layer value(s) {sorted(unknown_tl)} that "
+                         f"gate.text_layer_rank does not declare — the collision rule would be "
+                         f"arbitrary for them (C12: every vocabulary is declared)")
     return out
 
 
@@ -243,6 +280,18 @@ def load_census(cfg: dict[str, Any], fold: Callable[[str], str]) -> dict[str, st
 def load_census_severity(cfg: dict[str, Any], fold: Callable[[str], str]) -> dict[str, str]:
     """Load {folded_book_key: SEVERITY}. What the certification gate reads (T-397 / BUG-1483)."""
     return _load_census_axis(cfg, fold, "severity")
+
+
+def load_census_text_layer(cfg: dict[str, Any], fold: Callable[[str], str]) -> dict[str, str]:
+    """Load {folded_book_key: TEXT_LAYER}. PROVENANCE, not damage (T-396 / BUG-1477).
+
+    The value says whose characters these are: NATIVE (the author's text layer), OCR (a machine
+    transcription — readable, but every character is a guess), NO_TEXT_LAYER, or UNPROBED. It is NOT an
+    input to `classify()`: a book may be perfectly served and still be an OCR transcription, and the
+    caveat belongs beside the claim rather than inside the admit/exclude decision. A consumer that treats
+    UNPROBED as NATIVE has re-created BUG-1477 (D-3487: absence of evidence is not a native layer).
+    """
+    return _load_census_axis(cfg, fold, "text_layer")
 
 
 def classify(books: list[str], census: dict[str, str], fold: Callable[[str], str],

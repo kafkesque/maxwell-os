@@ -1,0 +1,77 @@
+# config/s0_provenance.yaml — T-396 / BUG-1476 / BUG-1477 / D-3487: the DECLARED SHAPE of the S0 provenance stamp.
+#
+# WHY THIS FILE EXISTS. The stamp landed at d0f97b89 (`pipeline/source_provenance.py` + the S0 write) and the
+# three readers were still missing, so for one commit the stamp was DECORATION: a fact written to a ledger that
+# nobody read. BUG-1476 is exactly the defect of a fact nobody reads — the .md recorded `source_path` for a year
+# and every downstream reader resolved "a sibling by filename stem" instead. This file declares what "the stamp
+# is READ" means, so `scripts/check_s0_provenance_stamp.py` can FALSIFY it on every run instead of it being
+# asserted in a commit message (D-3036: a recommendation without a falsifier is a hypothesis).
+#
+# THE FOUR CLAUSES T-396 OWNS, and how many of them a READ-ONLY rail can actually measure (D-3273: a verdict may
+# not claim more than its instrument measures):
+#   1. the four fields appear on every converted book, and the sha256 is the container's CONTENT identity
+#      -> MEASURED (presence + shape on the live checkpoint; `--verify-bytes` recomputes the digest)
+#   2. an .epub / .docx stamps UNPROBED, NEVER NATIVE (fail-closed: absence of a probe is not a native layer)
+#      -> MEASURED on every stamped row
+#   3. the readers CONSUME the stamp — the census records HOW it resolved (STAMPED/STEM_GUESS/NONE)
+#      -> MEASURED as landmarks (a reader that stops importing the single door is caught here)
+#   4. a re-convert of a CLEAN book reproduces its .md sha256 (D-3480, no behaviour change)
+#      -> NOT MEASURED HERE, and declared so. It requires CONVERTING a book, which a commit rail must never do;
+#         the act that runs it (T-398) owns the evidence. Claiming it green from a ledger read would be the
+#         fabricated-measure defect this repo has already logged twice (BUG-1591/BUG-1593).
+#
+# GREEN (exit 0) = every non-.md S0 row carries a well-formed, in-vocabulary stamp and the readers consume it.
+# FAULT (exit 1) = some row is stampless or mis-stamped, or a reader stopped reading. That is the honest
+#   CURRENT state: 0 of 592 container rows are stamped, because every one of them was converted BEFORE d0f97b89.
+#   The arrival of stamps is T-398's re-conversion — progress, not regression — and it may not arrive silently.
+# FATAL (exit 2) = the checkpoint or this file is unreadable (an unreadable ledger falsifies nothing).
+schema_version: '1'
+decided: D-3487
+bug: [BUG-1476, BUG-1477]
+rail: scripts/check_s0_provenance_stamp.py
+
+#: The S0 checkpoint, declared BY NAME and resolved through `pipeline.pipeline_paths`. The S0 directory is
+#: run-scoped, so a literal path here would silently measure a stale run (D-3034 / BUG-500 class).
+checkpoint_attr: STAGE0_CHECKPOINT
+
+#: A `.md` source row IS its own container: the packet deliberately did not spread the fields onto the
+#: passthrough branch, so these rows are OUT of the population rather than stampless FAULTS (592 measured
+#: container rows of 1,532 total, 2026-11-19).
+container_formats_excluded: [md]
+
+#: The fields every container row must carry, non-empty.
+required_fields:
+  - source_container_path
+  - source_container_sha256
+  - text_layer
+
+#: `text_layer` vocabulary. UNPROBED is a LEGAL value: it is the fail-closed answer for a container that cannot
+#: be probed, and it may never be silently rewritten to NATIVE (D-3487).
+text_layer_vocabulary: [NATIVE, OCR, NO_TEXT_LAYER, UNPROBED, PROBE_ERROR]
+
+#: The only suffix the probe can read. Any OTHER suffix stamped NATIVE or OCR is a FAULT by construction: the
+#: layer was not measured, so the label is an assumption wearing a measurement's clothes (a structured container
+#: — epub/docx — is UNPROBED, and an epub may be built FROM A SCAN).
+probe_suffixes: [".pdf"]
+measured_layers: [NATIVE, OCR, NO_TEXT_LAYER]
+
+#: Clause 3 as landmarks. Each file must contain every listed string, read from the source TEXT (the check never
+#: imports these modules, so it cannot trip on a missing dependency and cannot have a side effect).
+code:
+  scripts/source_quality_census.py:
+    - "from pipeline.source_provenance import"
+    - "resolve_container(md_path, stamp_index)"
+    - "sibling_resolution"
+  governance/evidence/provenance_census.py:
+    - "resolve_container(md, stamp_index())"
+    - '"source_container_sha256"'
+  pipeline/source_quality.py:
+    - "def load_census_text_layer"
+    - "text_layer_rank"
+
+#: Clause 1's content half. OFF by default: recomputing 592 digests means reading the whole source library
+#: (25 GB on a smart-sync volume), which a per-commit rail must not pay. The act that changes containers runs it.
+verify_bytes_default: false
+
+#: A FAULT population this large must state its own size without printing 592 lines.
+max_faults_printed: 12

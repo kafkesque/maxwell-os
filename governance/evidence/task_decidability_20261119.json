@@ -26,8 +26,8 @@
   "instrument_missing"
  ],
  "counts": {
-  "declared": 76,
-  "decidable": 46
+  "declared": 75,
+  "decidable": 47
  },
  "rows": [
   {
@@ -530,8 +530,8 @@
   },
   {
    "id": "T-396",
-   "category": "declared",
-   "code": "declared.instrument_missing",
+   "category": "decidable",
+   "code": "decidable.command",
    "priority": "MUST"
   },
   {

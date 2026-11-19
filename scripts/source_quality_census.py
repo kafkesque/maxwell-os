@@ -34,19 +34,37 @@ import os
 import re
 import sys
 import tempfile
+from collections.abc import Iterator
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Iterator
+from typing import Any
 
 import yaml
 
 _PROJECT_ROOT = Path(__file__).resolve().parent.parent
 _CONFIG_PATH = _PROJECT_ROOT / "config" / "source_quality_census.yaml"
 
+sys.path.insert(0, str(_PROJECT_ROOT))
+from pipeline import pipeline_paths  # noqa: E402 - after sys.path (T-396)
+from pipeline.source_provenance import (  # noqa: E402 - after sys.path (T-396)
+    load_stamp_index,
+    resolve_container,
+)
+
 CLASS_STUB = "STUB"
 CLASS_SCRAMBLED = "SCRAMBLED"
 CLASS_DIRTY = "DIRTY"
 CLASS_CLEAN = "CLEAN"
+
+#: HOW the source container behind a .md was FOUND (T-396 clause 3 / BUG-1476). The census resolved a sibling by
+#: filename stem for a year and recorded nothing, so a GUESS and a FACT were the same row. Every row now carries
+#: one of these three, so a reader can tell which rows are evidence and which are inference:
+#:   STAMPED     the S0 write named this container by PATH and SHA-256 — a fact
+#:   STEM_GUESS  no stamp; a sibling .epub/.pdf with the same filename stem was used — an inference, and named
+#:   NONE        no stamp and no sibling by stem — the row has no container at all
+RES_STAMPED = "STAMPED"
+RES_STEM_GUESS = "STEM_GUESS"
+RES_NONE = "NONE"
 
 
 @dataclass(frozen=True)
@@ -65,6 +83,8 @@ class Signals:
     markup_lines: int
     non_blank_lines: int
     fragment_lines: int
+    #: T-396: HOW `sibling_max_bytes` was obtained. The number alone cannot say whether it is a fact or a guess.
+    sibling_resolution: str = RES_NONE
 
     @property
     def fragment_share(self) -> float:
@@ -91,6 +111,7 @@ class Signals:
             "total_chars": self.total_chars,
             "encoding_error": self.encoding_error,
             "sibling_max_bytes": self.sibling_max_bytes,
+            "sibling_resolution": self.sibling_resolution,
             "soft_hyphen_count": self.soft_hyphen_count,
             "replacement_count": self.replacement_count,
             "join_count": self.join_count,
@@ -112,6 +133,25 @@ def load_config() -> dict[str, Any]:
     return yaml.safe_load(_CONFIG_PATH.read_text(encoding="utf-8"))
 
 
+def _stamp_index(cfg: dict[str, Any]) -> dict[str, dict[str, Any]]:
+    """Load the S0 provenance index ONCE per run (1,531 rows must not each reload the ledger).
+
+    The checkpoint is declared BY NAME and resolved through `pipeline.pipeline_paths`, never as a literal path:
+    the S0 directory is run-scoped, and a second home for it would go stale silently (D-3034 / BUG-500 class).
+    A declared name that the module does not define is FATAL: a checkpoint with no home cannot be falsified.
+    """
+    name = cfg["source_library"].get("stamp_checkpoint")
+    if not name:
+        return {}
+    path = getattr(pipeline_paths, str(name), None)
+    if path is None:
+        raise SystemExit(
+            f"FAIL: config source_library.stamp_checkpoint names {name!r}, which pipeline_paths does not "
+            "define — a declared checkpoint with no home is unfalsifiable (C12)"
+        )
+    return load_stamp_index(Path(path))
+
+
 def _read_strict(path: Path) -> tuple[str, bool]:
     """Read UTF-8 strictly; a decode failure is itself a signal (G), never silenced (C16)."""
     try:
@@ -120,20 +160,47 @@ def _read_strict(path: Path) -> tuple[str, bool]:
         return path.read_text(encoding="utf-8", errors="replace"), True
 
 
-def _sibling_max_bytes(md_path: Path, cfg: dict[str, Any]) -> int:
-    """Largest sibling .epub/.pdf beside this .md (0 if none). Confirms a stub has real source behind it."""
+def _resolve_sibling(
+    md_path: Path,
+    cfg: dict[str, Any],
+    stamp_index: dict[str, dict[str, Any]] | None = None,
+) -> tuple[int, str]:
+    """(largest source bytes, HOW they were found). The bytes stay the number the classifier already reads.
+
+    ORDER, and why it is this order (T-396 / BUG-1476):
+      1. the S0 STAMP — the container the .md was actually converted from, named by path and sha256;
+      2. a stem-sibling beside the .md — the pre-stamp rule, KEPT because removing it would turn every book
+         into a sibling-less STUB the moment the corpus copies were tidied (the trap recorded on BUG-1476);
+      3. nothing.
+    The stamped container and the stem sibling are the SAME work by construction, so the byte count is taken as
+    the MAX over both: stamping must never shrink a stub signal that already fired (no behaviour change today —
+    no live S0 row carries a stamp yet — and none when the stamps arrive either).
+    """
     best = 0
+    resolution = RES_NONE
+    stamped = resolve_container(md_path, stamp_index)
+    if stamped["container"] is not None:
+        best = max(best, stamped["container"].stat().st_size)
+        resolution = RES_STAMPED
     for ext in cfg["source_library"]["sibling_exts"]:
         sib = md_path.with_suffix(ext)
         if sib.exists():
             best = max(best, sib.stat().st_size)
-    return best
+            if resolution != RES_STAMPED:
+                resolution = RES_STEM_GUESS
+    return best, resolution
 
 
-def compute_signals(md_path: Path, rel_path: str, cfg: dict[str, Any]) -> Signals:
+def compute_signals(
+    md_path: Path,
+    rel_path: str,
+    cfg: dict[str, Any],
+    stamp_index: dict[str, dict[str, Any]] | None = None,
+) -> Signals:
     """Measure the deterministic signals for one .md (pure; no model, no write)."""
     text, encoding_error = _read_strict(md_path)
     size_bytes = md_path.stat().st_size
+    sibling_bytes, sibling_resolution = _resolve_sibling(md_path, cfg, stamp_index)
 
     soft_hyphen = text.count(cfg["soft_hyphen"]["codepoint"])
     # Count U+FFFD only when the strict read succeeded: a fallback read fabricates them (D-3273).
@@ -165,7 +232,8 @@ def compute_signals(md_path: Path, rel_path: str, cfg: dict[str, Any]) -> Signal
         size_bytes=size_bytes,
         total_chars=len(text),
         encoding_error=encoding_error,
-        sibling_max_bytes=_sibling_max_bytes(md_path, cfg),
+        sibling_max_bytes=sibling_bytes,
+        sibling_resolution=sibling_resolution,
         soft_hyphen_count=soft_hyphen,
         replacement_count=replacement,
         join_count=join_count,
@@ -334,13 +402,15 @@ def _write_report(rows: list[dict[str, Any]], path: Path) -> None:
         )
 
 
-def _digest(root: Path, ext: str, cfg: dict[str, Any]) -> int:
+def _digest(root: Path, ext: str, cfg: dict[str, Any], stamp_index: dict[str, dict[str, Any]]) -> int:
     counts = {CLASS_STUB: 0, CLASS_SCRAMBLED: 0, CLASS_DIRTY: 0, CLASS_CLEAN: 0}
     flags = {"soft_hyphen": 0, "replacement": 0, "join": 0, "page_glue": 0, "encoding_error": 0, "markup": 0}
+    resolutions = {RES_STAMPED: 0, RES_STEM_GUESS: 0, RES_NONE: 0}
     total = 0
     for md, rel in _iter_md(root, ext):
         total += 1
-        sig = compute_signals(md, rel, cfg)
+        sig = compute_signals(md, rel, cfg, stamp_index)
+        resolutions[sig.sibling_resolution] += 1
         counts[classify(sig, cfg)] += 1
         if sig.soft_hyphen_per_1000 >= float(cfg["soft_hyphen"]["per_1000_chars"]):
             flags["soft_hyphen"] += 1
@@ -360,11 +430,12 @@ def _digest(root: Path, ext: str, cfg: dict[str, Any]) -> int:
     print(f"  SCRAMBLED  {counts[CLASS_SCRAMBLED]}  (two-column SUSPECT)")
     print(f"  STUB       {counts[CLASS_STUB]}  (content loss)")
     print("flag books (>=1 occurrence):", flags)
+    print(f"source container resolution (T-396): {resolutions}")
     return 0
 
 
-def _sample(md_path: Path, rel: str, cfg: dict[str, Any]) -> int:
-    sig = compute_signals(md_path, rel, cfg)
+def _sample(md_path: Path, rel: str, cfg: dict[str, Any], stamp_index: dict[str, dict[str, Any]]) -> int:
+    sig = compute_signals(md_path, rel, cfg, stamp_index)
     print(json.dumps(sig.as_dict(), ensure_ascii=False, indent=2))
     print("class:", classify(sig, cfg))
     sev, hits, lossy = severity(sig, cfg)
@@ -383,6 +454,7 @@ def main(argv: list[str] | None = None) -> int:
         return _selftest()
 
     cfg = load_config()
+    stamp_index = _stamp_index(cfg)
     root = (_PROJECT_ROOT / cfg["source_library"]["root"]).resolve()
     if not root.is_dir():
         print(f"FATAL: source root not found: {root}", file=sys.stderr)
@@ -394,12 +466,12 @@ def main(argv: list[str] | None = None) -> int:
         if not p.is_file():
             print(f"FATAL: no such file: {p}", file=sys.stderr)
             return 1
-        return _sample(p, p.name, cfg)
+        return _sample(p, p.name, cfg, stamp_index)
 
     rows: list[dict[str, Any]] = []
     if args.write:
         for md, rel in _iter_md(root, ext):
-            sig = compute_signals(md, rel, cfg)
+            sig = compute_signals(md, rel, cfg, stamp_index)
             d = sig.as_dict()
             d["class"] = classify(sig, cfg)
             sev, hits, lossy = severity(sig, cfg)
@@ -411,7 +483,7 @@ def main(argv: list[str] | None = None) -> int:
         _write_report(rows, report)
         print(f"wrote {len(rows)} rows -> {report}")
 
-    return _digest(root, ext, cfg)
+    return _digest(root, ext, cfg, stamp_index)
 
 
 if __name__ == "__main__":

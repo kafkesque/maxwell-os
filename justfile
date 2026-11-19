@@ -1191,6 +1191,15 @@ call-deadline:
 call-deadline-selftest:
     @python3 scripts/check_call_deadline.py --selftest
 
+# T-396: the S0 provenance stamp is READ, not written and forgotten (BUG-1476/BUG-1477/D-3487).
+# Read-only: it reads the S0 checkpoint and three readers' source text — no model, no conversion. RED today by
+# design (0 of 592 container rows are stamped); the stamps arrive with T-398's re-conversion.
+s0-provenance:
+    @python3 scripts/check_s0_provenance_stamp.py
+
+s0-provenance-selftest:
+    @python3 scripts/check_s0_provenance_stamp.py --selftest
+
 # ── Progress (owner question, 2026-11-18): "how do I know we actually progress?"
 # A DASHBOARD, not a gate — so it needs no controls, but it must never print a plausible number it
 # could not read. Every figure below comes from an EXISTING reader; nothing here re-derives a metric

@@ -2,8 +2,8 @@
   "schema_version": "1.2",
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
-  "total_ids": 1448,
-  "open_n": 370,
+  "total_ids": 1449,
+  "open_n": 371,
   "closed_n": 1076,
   "held_n": 2,
   "c15_threshold": 5,
@@ -3421,17 +3421,22 @@
     {
       "id": "BUG-1476",
       "title": "(HIGH, OPEN 2026-11-15) \u2014 THE .md HAS NO RECORDED SOURCE-CONTAINER PROVENANCE, SO THE L1 LAYOUT AUDIT MEASURES THE WRONG FILE, AND THE L1",
-      "events": 1,
+      "events": 2,
       "artifacts": [
+        "config/s0_provenance.yaml",
         "governance/evidence/BUG1476_PROVENANCE_STAMP_20261115.md",
+        "governance/evidence/provenance_census.py",
         "pipeline/source_provenance.py",
+        "pipeline/source_quality.py",
+        "scripts/check_s0_provenance_stamp.py",
+        "scripts/source_quality_census.py",
         "stage0_convert.py"
       ]
     },
     {
       "id": "BUG-1477",
       "title": "(HIGH, OPEN 2026-11-15) \u2014 TEXT-LAYER PROVENANCE IS NEVER RECORDED, SO 19 BOOKS SERVED AS `CLEAN` / `CLEAN_MINOR` ARE UNVERIFIED OCR",
-      "events": 1,
+      "events": 2,
       "artifacts": [
         "governance/evidence/PROVENANCE_CENSUS_20261115.md",
         "governance/evidence/r1_textlayer_probe.py",
@@ -3897,6 +3902,19 @@
         "tests/test_config_defaults_census_spec.py",
         "tests/test_stage4_preflight_smoke_stress.py",
         "verify_handoffs.py"
+      ]
+    },
+    {
+      "id": "BUG-1607",
+      "title": "(HIGH, OPEN 2026-11-19) \u2014 AN ATOMICALLY-REPLACED ARTIFACT UNDER THE SYNCED EVIDENCE TREE DISAPPEARED AFTER ITS OWN READ-BACK PASSED,",
+      "events": 1,
+      "artifacts": [
+        "MUTATION_JOURNAL.jsonl",
+        "config/loss_origin.yaml",
+        "governance/evidence/provenance_census.jsonl",
+        "governance/evidence/provenance_census.py",
+        "governance/evidence/remediation_plan_v2.py",
+        "pipeline/source_quality.py"
       ]
     }
   ],

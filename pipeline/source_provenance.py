@@ -11,6 +11,7 @@ native layer (D-3487).
 from __future__ import annotations
 
 import hashlib
+import json
 from pathlib import Path
 from typing import Any
 
@@ -21,6 +22,13 @@ GLYPHLESS_FONT = "glyphlessfont"
 OCR_SPAN_SHARE = 0.5      # >= this share of invisible spans => the layer is a transcription
 PROBE_PAGES = 10
 BODY_LO, BODY_HI = 0.15, 0.85   # front matter of designed/scanned books carries no text layer at all
+
+#: The two answers `resolve_container` may give about the RECORD. STAMPED is a fact (the S0 write named the
+#: container by path AND content); UNSTAMPED is the absence of one. A caller that then falls back to a
+#: filename-stem sibling MUST label that fallback itself (STEM_GUESS / NONE) — a guess may never leave this
+#: module wearing the word STAMPED, because an indistinguishable guess is BUG-1476 itself (T-396 clause 3).
+RESOLUTION_STAMPED = "STAMPED"
+RESOLUTION_UNSTAMPED = "UNSTAMPED"
 
 
 def container_sha256(path: Path, chunk: int = 1 << 20) -> str:
@@ -96,3 +104,74 @@ def provenance_fields(container: Path) -> dict[str, Any]:
         "text_layer": probe["text_layer"],
         "text_layer_receipt": probe,
     }
+
+
+def load_stamp_index(checkpoint: Path) -> dict[str, dict[str, Any]]:
+    """Index the S0 checkpoint by the .md each stamped row PRODUCED: resolved output_path -> the row.
+
+    Only rows that CARRY a stamp are indexed. The checkpoint also holds rows written before the stamp existed,
+    and a later unstamped row for the same .md must never ERASE an earlier stamped one — an erase here would be
+    silent, which is the defect class this module exists to remove.
+
+    An absent or unreadable checkpoint is an EMPTY index, never an exception: "no stamp" is a real answer the
+    caller must be told, and a reader that cannot open a ledger has no business inventing a container (D-3487).
+    """
+    index: dict[str, dict[str, Any]] = {}
+    try:
+        with Path(checkpoint).open(encoding="utf-8") as fh:
+            for line in fh:
+                line = line.strip()
+                if not line:
+                    continue
+                try:
+                    rec = json.loads(line)
+                except json.JSONDecodeError:
+                    continue  # a malformed row cannot PROVE a stamp; it is not this reader's subject
+                if not isinstance(rec, dict) or not rec.get("source_container_path") or not rec.get("output_path"):
+                    continue
+                index.setdefault(str(Path(rec["output_path"]).resolve()), rec)
+    except OSError:
+        return {}
+    return index
+
+
+def resolve_container(
+    md_path: Path,
+    stamp_index: dict[str, dict[str, Any]] | None = None,
+) -> dict[str, Any]:
+    """The ONE door a reader asks "which container produced this .md?" through (T-396 clause 3).
+
+    Returns {"container", "resolution", "declared_path", "sha256", "text_layer", "container_missing"}.
+
+    `container` is a Path only when the stamped container is still ON DISK. A stamp whose container has since
+    moved is still STAMPED as a record but sets `container_missing`, because "the ledger names a file that is
+    gone" and "nobody ever named a file" are different findings and must not collapse into one emptiness.
+
+    This function NEVER guesses. Filename-stem resolution stays the caller's business so the caller can label it
+    (STEM_GUESS), and so the label survives in the artifact a human reads.
+    """
+    out: dict[str, Any] = {
+        "container": None,
+        "resolution": RESOLUTION_UNSTAMPED,
+        "declared_path": None,
+        "sha256": None,
+        "text_layer": None,
+        "container_missing": False,
+    }
+    rec = (stamp_index or {}).get(str(Path(md_path).resolve()))
+    if rec is None:
+        return out
+    out.update(
+        {
+            "resolution": RESOLUTION_STAMPED,
+            "declared_path": str(rec["source_container_path"]),
+            "sha256": rec.get("source_container_sha256"),
+            "text_layer": rec.get("text_layer"),
+        }
+    )
+    declared = Path(str(rec["source_container_path"]))
+    if declared.is_file():
+        out["container"] = declared
+    else:
+        out["container_missing"] = True
+    return out

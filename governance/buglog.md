@@ -51603,3 +51603,81 @@ that it will be.
 **WHAT THIS DOES NOT FIX.** The 803 MB of superseded `.pre_*` variants inside `stage2_extract/t11` are still the only
 genuinely reclaimable mass in t11, and the gate cannot see a file that is referenced only by another file's directory
 name. Reclaiming them is a separate act with its own evidence: name the specific variant files, not the directory.
+
+## BUG-1476 UPDATE 2026-11-19 (OPEN — the READERS landed, so the stamp is no longer decoration; 592 of 592 container rows are still unstamped)
+
+**WHAT LANDED (one act, because the packet's own rule is that a writer with no reader is decoration).** `d0f97b89`
+already put the stamp on the S0 write. This act makes it READ, and names the single door:
+
+- `pipeline/source_provenance.py` gains `load_stamp_index` (the S0 ledger indexed by the `.md` each STAMPED row
+  produced — an unstamped later row can never ERASE a stamped earlier one) and `resolve_container`, which is the
+  ONE function a reader asks "which container produced this .md?" through. It answers STAMPED or UNSTAMPED and
+  NEVER guesses: the filename-stem fallback stays the caller's act so the caller must LABEL it.
+- `scripts/source_quality_census.py` stamps `sibling_resolution ∈ {STAMPED, STEM_GUESS, NONE}` on every row and
+  prints the tally. The stem fallback is deliberately KEPT (the BUG-1476 trap: removing it would turn every book
+  into a sibling-less STUB the day the corpus copies were tidied); the stamp only ever raises the byte count.
+- `governance/evidence/provenance_census.py` emits `source_container_sha256` + `sibling_resolution`, prefers the
+  stamped container, and now writes CRASH-SAFE (C6: tempfile → fsync → os.replace + a row-count read-back — the
+  R5 reviewer REJECTED the plain `open("w")` and was right).
+- `pipeline/source_quality.py` gains `load_census_text_layer` as a THIRD axis (T-397's two were class and
+  severity). It reads the PROVENANCE census, not the source-quality one, because a column written by two probes
+  is two truths for one book — BUG-677's exact class. Collision rule = declared, conservative `text_layer_rank`.
+- `scripts/check_s0_provenance_stamp.py` + `config/s0_provenance.yaml` measure THREE of T-396's four clauses and
+  DECLARE the fourth out of scope (it needs a conversion, which a read-only rail must never run). 13 controls.
+
+**MEASURED 2026-11-19 (not assumed).** S0 checkpoint 1,532 rows, 940 `.md` passthrough excluded, **592 container
+rows, 0 stamped** — so the gate is RED with its own population on the line, which is the honest state and not a
+regression: every one of those rows was converted before the writer existed. The census was REGENERATED and
+reproduced the 2026-11-15 labels EXACTLY (NATIVE 662 / OCR 67 / NO_TEXT_LAYER 3 / NO_SOURCE_PDF 799 of 1,531) with
+the new labels on top (STEM_GUESS 732 / NONE 799, 0 rows carrying a sha256) — the no-behaviour-change property,
+measured rather than argued. Decidability paid: outstanding 64 → 63 and MUST 17 → 16 in the same act (T-396's own
+gate file became real, so the row left the owed axis with no register edit, D-3547).
+
+**WHY IT STAYS OPEN (D-3273).** Its own gate is RED. The remaining gap is not code: it is that no live row carries
+a stamp. T-398's re-conversion is what puts one there, and until it runs, `text_layer` on a served book is still
+an inference from a filename stem — now a LABELLED one, which is the whole difference this act bought.
+
+## BUG-1477 UPDATE 2026-11-19 (OPEN — the text layer is now a READABLE axis; see BUG-1476 UPDATE above for the measurement)
+
+**WHAT CHANGED FOR THIS BUG SPECIFICALLY.** "Nothing records whether a text layer was the author's or a machine
+transcription" is now false in the reading direction: `load_census_text_layer` returns the layer per book, and the
+67 OCR books are enumerated rather than remembered. What remains true is the writing direction — the S0 rows that
+would carry the label in-line are the 592 unstamped rows above.
+
+**THE FAIL-CLOSED RULE IS ENFORCED, NOT DOCUMENTED.** The new gate faults any row whose container cannot be probed
+(an `.epub`, a `.docx`) yet carries NATIVE or OCR: an unprobed container is UNPROBED, never NATIVE (D-3487). A
+control proves it in both directions.
+
+## BUG-1607 (HIGH, OPEN 2026-11-19) — AN ATOMICALLY-REPLACED ARTIFACT UNDER THE SYNCED EVIDENCE TREE DISAPPEARED AFTER ITS OWN READ-BACK PASSED, LEAVING ONLY THE 0600 TEMPFILE
+
+**WHAT HAPPENED, MEASURED.** `governance/evidence/provenance_census.py` was converted to a crash-safe write
+(tempfile → fsync → `os.replace`, then a row-count read-back, C6). The first run at 10:24Z reported
+`wrote … rows=1531`, and the read-back it performs BEFORE returning could only have passed on a readable file at
+the target path. At 10:25 the target `governance/evidence/provenance_census.jsonl` was GONE from the worktree
+(`git status` reported `D`), the evidence directory's mtime was 10:25, and the 709,624-byte tempfile
+(`tmp175238xx.tmp`, mode `0600`) was still there with all 1,531 rows intact. Nothing in `MUTATION_JOURNAL.jsonl`
+records a deletion — the census writes outside the journal, so the journal could not have.
+
+**WHAT IS PROVEN AND WHAT IS NOT.** PROVEN: the writer publishes correctly (the tmp content restored under the
+real name parses to 1,531 rows and the two subsequent runs published and persisted, byte-identical,
+sha256 `e2ac8d2f13c7e586…`); the loss happened AFTER the write completed and outside any code in this repo that
+touches the path (only readers reference it: `pipeline/source_quality.py`, `config/loss_origin.yaml`,
+`governance/evidence/remediation_plan_v2.py`). NOT PROVEN: the cause. The leading hypothesis is the
+CloudStorage/Dropbox layer handling an atomic replace on a smart-sync volume — `os.replace` preserving the
+`0600` mode from `mkstemp` is exactly the shape a syncer treats as a NEW file and may relocate — but that is a
+hypothesis and is recorded as one (D-3036).
+
+**WHY IT IS HIGH AND NOT MEDIUM.** The census is an INPUT to the S4 source-quality gate
+(`gate.on_missing_census: fail`), so a vanished census stops a pipeline run. Fail-closed is the right behaviour
+and it held — the loss was NOT silent to a reader — but the artifact that records 67 OCR books would have been
+recoverable only from a stray `.tmp` nobody looks at. A measurement that can evaporate between two commits is a
+measurement the next session re-derives from scratch.
+
+**REMEDY DIRECTION (not built, deliberately).** (1) `fsync` the DIRECTORY after `os.replace`, not just the file —
+without it the rename itself is not durable across a crash, which is the only defect this repo's C6 helper has
+never covered; (2) `chmod 0o644` the tempfile before the replace, so the published artifact does not carry
+`mkstemp`'s `0600` (the mode difference is the one concrete asymmetry between the vanished file and the two that
+survived); (3) a `--verify-published` flag that re-stats the target after N seconds is NOT the fix — a delayed
+external delete happens after any in-process check, and pretending otherwise would be the fabricated-measure
+defect this repo has already logged twice. Do (1) and (2) in ONE act with a control that proves the directory
+entry is durable; until then, treat a census artifact as re-derivable, never as evidence of record.

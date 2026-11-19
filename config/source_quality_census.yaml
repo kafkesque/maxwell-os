@@ -6,6 +6,10 @@ source_library:
   root: "knowledge pipeline/books"   # owner source library root (C12; D-3034: no mirrored paths)
   text_ext: [".md"]
   sibling_exts: [".epub", ".pdf"]    # used only to confirm a stub has real source behind it
+  #: T-396 / BUG-1476 — the S0 checkpoint whose provenance stamp names each .md's container by PATH and SHA-256.
+  #: Declared by NAME and resolved through pipeline.pipeline_paths, never as a literal path: the S0 directory is
+  #: run-scoped, and a second home for a run-scoped path goes stale silently (D-3034 / BUG-500 class).
+  stamp_checkpoint: STAGE0_CHECKPOINT
 
 stub:                                # layer N — conversion failure → near-empty .md
   max_text_bytes: 1000               # a .md at or below this is a stub (measured: 172-243 B stubs)
@@ -235,6 +239,23 @@ gate:
   #: file ORDER, which is an unreproducible measurement. Highest rank wins (conservative, deterministic).
   #: Rank order = least serviceable last: a STUB outranks a CLEAN copy of the same title.
   severity_rank: {CLEAN: 0, CLEAN_MINOR: 1, DIRTY: 2, DIRTY_LOSSY: 3, SCRAMBLED: 4, STUB: 5}
+  # ── axis: text_layer, the PROVENANCE axis (T-396 / BUG-1477) ─────────────────────────────────
+  # The third axis, and the only one that answers WHOSE text this is. It does NOT gate: a book may be
+  # served correctly and still be a machine transcription, and the caveat belongs in the claim, not in
+  # the admit/exclude decision. It exists so no consumer can say "19 served books are OCR" without a
+  # number behind it — measured 2026-11-15: NATIVE 662 / OCR 67 / NO_TEXT_LAYER 3 / NO_SOURCE_PDF 799
+  # over 1,531 rows, and DIRTY_LOSSY intersects OCR in 0 rows (a transcription is not a loss: different
+  # defect, different repair).
+  # Collision rule = highest rank wins, and the ranking is CONSERVATIVE: an UNMEASURED layer is never
+  # read as the author's text (D-3487 fail-closed), and a known-bad layer outranks an unknown one so a
+  # disagreeing duplicate can only make the caveat louder, never quieter. NO_SOURCE_PDF (799 of 1,531
+  # rows) outranks even OCR: nothing can be checked about a book whose container no longer exists.
+  text_layer_rank: {NATIVE: 0, UNPROBED: 1, PROBE_ERROR: 1, OCR: 2, NO_TEXT_LAYER: 3, NO_SOURCE_PDF: 3}
+  #: WHERE the provenance axis lives. The source-quality census carries class + severity (deterministic text
+  #: statistics); the PROVENANCE census carries text_layer + sibling_resolution (it opens the container). Two
+  #: artifacts, two machines, one owner per column — the reason load_census_text_layer does not read
+  #: report.path: a column written by two probes is two truths for one book (BUG-677's exact class).
+  provenance_census: "governance/evidence/provenance_census.jsonl"
   hold_output: "knowledge pipeline/stage4_merge/{run_id}/held_source_quality.jsonl"
   receipt: "governance/evidence/BUG1465_GATE_RECEIPT_{run_id}.json"
   receipt_digest_chars: 16

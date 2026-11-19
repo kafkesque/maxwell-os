@@ -13,9 +13,9 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1701 decisions (census stamp 103042d1f44e41f4, 2026-11-19) · 1467 bugs (370 open / 1095 closed / 2 held; highest OPEN = BUG-1625) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1702 decisions (census stamp 278b40e1f89a2981, 2026-11-19) · 1467 bugs (370 open / 1095 closed / 2 held; highest OPEN = BUG-1625) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1701 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 962 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1701, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1702 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 963 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1702, D-2987/BUG-765)
 >
 > Open BUGS by severity (population = the census's 370 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 13 · 🟧 HIGH 108 · 🟨 MED 197 · 🟩 LOW 52 · UNLABELLED 0 (BUG-757) of 370 open.
 >
@@ -18022,3 +18022,50 @@ this module can **refuse** a write and can never **perform** one.
 The wiring is proven by controls and by simulation, **not** by a real commit: the only artifact that exists is the
 stale one the pre-flight now refuses — correctly. The first real proof is the S6 run of the next fresh artifact. And
 nothing in this act weakens a served row: with the pre-flight in place, a stale artifact cannot reach the writer at all.
+## D-3606 — PROVISIONAL IS A MODE, NOT AN AGE: FOUR CHANGE CLASSES, THREE RATIFICATION MODES, AND AN ARM ONLY WHERE TWO ARMS EXIST
+
+### D-3606
+
+The owner asked whether every ratified change should pass through a permanent provisional stage, and whether the
+fast-track levers should stay provisional. The answer this record makes is structural: **provisional is not a period of
+time, it is a property of what the system can SEE about a change.** A change that can be shadowed — decided, receipted,
+applied to nothing, then compared against production — needs one run of evidence, not a waiting period. A change that
+cannot be shadowed is the only kind that needs rounds, and it must say so in numbers at birth.
+
+#### D-3606 — the four classes
+
+| class | what it is | rule | cost of being wrong |
+|---|---|---|---|
+| **T0 MEASURE** | read-only or refuse-only: a plan, census, linter, selftest, shadow decision | ship when re-runnable, $0, fail-closed | one wrong number |
+| **T1 REVERSIBLE** | a write with a tested rollback and idempotence | pre-flight, before/after reading, ratify straight | one restore |
+| **T2 POPULATION** | changes what a rail COUNTS or what the served population SEES | banded: exact expected values, N rounds, auto-ratify date, revert on breach | reversible, but visible to every user |
+| **T3 IRREVERSIBLE** | evidence deletion, canonical-truth choice, homonym declaration, identity pinning | owner word + impact + falsifier + stated reversal | evidence loss |
+
+#### D-3606 — the three modes that convert T2 into T1
+
+**Shadow** (decide and receipt, apply nothing), then **Canary** (a declared partition), then **Banded** (full population,
+numbers pre-registered, one breach reverts). Only the third needs rounds. This is also why the dry run outranks the
+vote: a shadow receipt is evidence about the real population, while an agreement among reviewers is evidence about the
+reviewers.
+
+#### D-3606 — the manual-decision rule
+
+A manual decision owes an **arm** only where two arms exist. Three shapes and three obligations:
+
+- **Arm-able** — the A/B is mandatory before the owner is asked.
+- **Measurable** — one alternative, but its effect is countable: an impact estimate on the live population is owed, and
+  it outranks any argument about it.
+- **Value** — no arm exists; an A/B would be theatre. The owner is owed the impact measured, the falsifier, and the
+  reversal (or the words "no reversal").
+
+A decision that can supply none of the three is **not yet ripe**, and saying so is the recommendation.
+
+#### D-3606 — applied to the levers already on the table
+
+The re-take gate is T1 and is ratified (0 new / 355 legacy against a ceiling of 357, and it caught the next bug). The
+pre-mint preview is T0 and is ratified (it refuses, writes nothing, and it refused two of tonight's mints). The two ISOR
+limbs are T2 and are ratified after round 3, where all five declared bands hold and reconcile with the acts' own write
+counts. The duplicate detector is T0 and is ratified to build. The sixth merge class is T2 and is banded for exactly one
+run: hold at most 2%, review at most 5%, zero cross-book holds, zero served rows touched, any breach reverting to
+review-only. The aggregation flip is T2 and was already banded by D-2858. `gov_close.py` is T2 and stays open until it
+publishes its first band — it has none yet, which is the whole reason it is not consolidated.

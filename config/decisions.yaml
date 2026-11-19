@@ -46068,3 +46068,107 @@ decisions:
     (extract the Parquet snapshot next) instead of being absorbed into a smaller margin every time.
 
     '
+- id: D-3606
+  state: ACTIVE
+  date: 2026-11-19
+  by: owner word ("Ok I approve your recommendations") after the round-3 provisional audit and the duplicate-policy A/B; the typology below is the answer to "should there be a permanent provisional stage,
+    or trust?"
+  category: GOVERNANCE / CHANGE CLASSES AND RATIFICATION (D-381, D-400, D-3598, D-3600, D-3601, D-3603, D-3273, C16, C21)
+  title: PROVISIONAL IS NOT AN AGE BUT A MODE - FOUR CHANGE CLASSES KEYED ON REVERSIBILITY AND OBSERVABILITY, THREE RATIFICATION MODES (SHADOW, CANARY, BANDED), AND AN ARM ONLY WHERE TWO ARMS EXIST
+  bugs:
+  - BUG-1619
+  - BUG-1621
+  does_not_supersede:
+  - D-3600
+  - D-3601
+  - D-3602
+  - D-3603
+  files:
+  - governance/buglog.md
+  decision: "A TIME-BOXED \"KEEP IT PROVISIONAL FOR A COUPLE MORE ROUNDS\" IS RETIRED. It has no falsifier, so it decays into\npermanence by default and its monitoring becomes ritual. What replaces it is\
+    \ a property of the CHANGE, not of its age.\n\n(1) FOUR CLASSES, keyed on the two questions that decide whether a wrong call is recoverable.\n\n    T0 MEASURE      read-only or refuse-only: a plan,\
+    \ a census, a linter, a selftest, a shadow decision.\n                    Rule: ship as soon as it is re-runnable, $0, and fails closed on a missing input. No ratification.\n                    Cost\
+    \ of being wrong: one wrong number, corrected by the next measurement.\n    T1 REVERSIBLE   a write with a tested rollback (C13 backup + a restore command named BEFORE the write), idempotent.\n    \
+    \                Rule: pre-flight, before/after reading, ratify straight. The rollback is the ratification.\n    T2 POPULATION   a write that changes what a rail COUNTS or what the served population\
+    \ SEES: a limb, a class, a\n                    threshold, a pointer flip, a register's read path.\n                    Rule: BANDED - pre-registered exact expected value per band, the re-runnable command,\
+    \ N consecutive\n                    rounds, an auto-ratify date, and a declared rollback on any single breach.\n    T3 IRREVERSIBLE evidence deletion, canonical-truth choice, homonym declaration, identity\
+    \ pinning, owner-gate forks.\n                    Rule: owner word, plus an impact measurement and a falsifier and a stated reversal (or \"none\").\n                    May be rolled out in stages;\
+    \ the RULE itself may not be auto-ratified.\n\n(2) THREE MODES CONVERT T2 INTO T1, in this order, and only the third needs rounds:\n    SHADOW   decide and write a receipt, apply nothing; then compare\
+    \ the receipt against production. One run is enough\n             evidence and it is strictly stronger than a vote (the dry run outranks the vote).\n    CANARY   a DECLARED partition of the population\
+    \ (a subset of rows, one run id, one book) with the same receipt.\n    BANDED   full population, numbers pre-registered, auto-ratify on N rounds in band; one breach reverts.\n    A change that cannot\
+    \ be shadowed is therefore the only kind that needs a provisional period - and it should say so\n    at birth, in numbers, not in weeks.\n\n(3) A MANUAL DECISION OWES AN ARM ONLY WHERE TWO ARMS EXIST\
+    \ (extends D-381). Three shapes, three obligations:\n    ARM-ABLE     two implementable alternatives with a measurable outcome on a population -> the A/B is mandatory\n                 before the owner\
+    \ is asked. (Thresholds, class rules, model seats, detector choices.)\n    MEASURABLE   one alternative, but its effect is countable -> an impact estimate on the live population is owed,\n         \
+    \        and it outranks any argument about it. (This is what the duplicate A/B was for.)\n    VALUE        no arm exists because the choice is normative or irreversible -> an A/B would be theatre.\
+    \ The owner is\n                 owed instead: (i) the impact measured, (ii) the falsifier that would prove the ruling wrong, (iii) the\n                 reversal or the explicit words \"no reversal\"\
+    .\n    A decision that can supply none of the three is NOT YET RIPE, and saying so is the recommendation.\n\n(4) APPLIED, WITH THE EVIDENCE THAT EXISTS TODAY (no lever is provisional \"because it is\
+    \ new\"):\n    re-take gate (D-3600)            T1 -> RATIFIED: 0 new / 355 legacy against a shrink-only ceiling of 357; it caught\n                                     the next bug (BUG-1625 carried\
+    \ a RE-TAKE, so \"new\" stayed 0).\n    pre-mint preview (D-3291/D3034)  T0 -> RATIFIED: it refuses, writes nothing, and it refused two of tonight's mints.\n    ISOR domains limb (D-3601, BUG-1619)\
+    \ and author limb (D-3603, BUG-1621)\n                                     T2 -> RATIFIED after round 3: all five declared bands for BUG-1619 and BUG-1621 hold and\n                                \
+    \     reconcile with the acts' own write counts (5,703 + 1 = 5,704; 3,931 served at 0.6332).\n    duplicate detector               T0 -> RATIFY AND BUILD: it writes nothing; its confusion matrix exists.\n\
+    \    sixth merge class (duplicate)    T2 -> BANDED, one run: hold <= 2%, review <= 5%, ZERO cross-book holds, ZERO served\n                                     rows touched; any breach reverts to review-only.\n\
+    \    aggregation flip                 T2 -> already banded by D-2858 (a re-minted calibration stamp is the band).\n    gov_close.py (T-465)             T2 -> BANDED, and it stays open until it publishes\
+    \ its first band; it has none yet.\n"
+  measured: 'MEASURED 2026-11-19, $0 marginal, local only.
+
+
+    THE AUDIT THAT JUSTIFIED CONSOLIDATING BUG-1619 AND BUG-1621 (round 3, read from the store, independently of the acts''
+
+    receipts): B1 single-work rows carrying an isor 5,704 (= declared); B2 author_score>0 on them 0; B3 domain_score>0 on
+
+    them 0; B4 composite values {0.083: 5704}; B5 PASS single-work confidence {0.6332: 3931} (= the 3,931 D-3603 lowered);
+
+    ratings [''weak'']; cross-check on isor.n_sources<2 also 0/0.
+
+
+    THE DEFECT IN MY OWN FIRST READ, recorded because it is the class this decision governs: the first query used
+
+    json_extract(isor,''$.author'') and ''$.composite'', keys that DO NOT EXIST (the schema is score/rating/n_sources/
+
+    n_authors/n_domains/author_score/domain_score/count_score/detail), so it returned 0 for every row and would have
+
+    "confirmed" the repair whether or not it held (D-3273). B1 likewise read 6,751 against a declared 5,704 because it
+
+    counted ALL single-work rows instead of those carrying an isor: the denominator, not the number, was wrong. A band
+
+    that cannot fail is not a band.
+
+
+    THE DUPLICATE-POLICY A/B (2,064 new claims, five candidate rules): held 0 / 9 / 37 / 122 / 37-with-85-queued. Book
+
+    provenance splits every band - A1 100% same-book, A2''s 28 extra 100% same-book, A3''s 85 extra 100% same-book, name
+
+    collisions 132/139 same-book and 7 cross-book. Every cosine >= 0.90 match is same-book, so the hold can be narrow and
+
+    the homonym population is 5%, not a hidden majority.
+
+    '
+  verification: "Re-runnable, deterministic, $0:\npython3 scripts/bug_status.py --retake-gate       # 0 new / 355 legacy, ceilings 0 / 357\npython3 temp/dedup_policy_ab.py                   # the five-arm\
+    \ table and the provenance split\npython3 -c \"import sqlite3,json;c=sqlite3.connect('file:knowledge pipeline/maxwell.db?mode=ro',uri=True);print(c.execute(\\\"SELECT COUNT(*) FROM fbs WHERE json_array_length(source_ids)=1\
+    \ AND isor IS NOT NULL\\\").fetchone()[0])\"\n  # must print 5,704 - the B1 denominator WITH the isor filter, which is the reading that can fail\npython3 scripts/check_serving_gate.py             #\
+    \ the ISOR limbs' own external check, 0 mismatch on the ceilings\n"
+  rationale: 'WHY NOT A PERMANENT PROVISIONAL STAGE. A stage in time cannot tell you whether a change is right; it only delays the
+
+    question. Every defect found in this session was found by LOOKING (a receipt, a plan, a band, a mutant), never by
+
+    waiting - and two of them (the stale S5 artifact, the calibrator pointed at a run with no S4) would have been caught a
+
+    session earlier had the receipt existed rather than the wait. What actually protects a change is SHADOWING it: a
+
+    receipt that can be compared against production, so one run is enough evidence and no week is.
+
+
+    WHY THE CLASS SPLIT AND NOT A SINGLE GATE. The costs are not comparable. A wrong detector costs a review row; a wrong
+
+    limb costs 3,931 served numbers; a wrong deletion costs evidence. One procedure applied to all three either
+
+    over-governs the first (and the governance becomes the bottleneck the owner keeps naming) or under-governs the third.
+
+
+    WHY THE ARM RULE. "A/B every manual decision" produces fake A/Bs on questions that have no second arm - there is no
+
+    alternative architecture to "is this collision a homonym" - and a fake experiment is worse than a stated judgement
+
+    because it launders an opinion as a measurement. The obligation is not an arm; it is measurability plus a falsifier.
+
+    '

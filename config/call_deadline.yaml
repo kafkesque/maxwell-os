@@ -1,0 +1,56 @@
+# config/call_deadline.yaml — T-394 / BUG-1469 / D-3474: the DECLARED CONTRACT of a bounded model call.
+#
+# BUG-1469 (MEASURED 2026-11-14 20:38Z-20:56Z). Lane 1 sat with a frozen checkpoint for 18 minutes at zero CPU
+# while omlx-server burned 81% of a core generating for a client that was no longer reading; engine CPU fell to
+# 0.8% within seconds of the client dying, which proves the CPU was spent on output nobody would ever receive.
+# The 180 s wall-clock guard in pipeline/omlx_call.py cannot fire because stage2_extract.py joins its worker pool
+# through ThreadPoolExecutor's context manager, whose shutdown(wait=True) is an UNTIMED join; the child and the
+# supervisor also ignored their stop signals. Every remaining lane estimate is expressed in wall clock, so an
+# unbounded sink invalidates the estimates, not just wastes the time.
+#
+# The remedy is FOUR parts, and THIS file declares the four facts a read-only rail can falsify:
+#   1. `code` — the four code fixes are PRESENT and WIRED (landmarks, read from the source text, never imported).
+#   2. `config_file`/`config_keys` — the deadlines the fixes depend on are DECLARED in config, not hardcoded (C12).
+#   3. `evidence_file`/`evidence_clauses` — the LIVE WEDGE ran and recorded clauses 1-4. Clauses 1-3 are live
+#      behaviours (a stub engine that never streams, engine CPU returning to idle, SIGTERM killing the child
+#      group) and clause 4 is a frozen 2,064-row fixture re-run; a read-only rail cannot run them, so it falsifies
+#      the RECORD of the run instead of the run itself (D-3273: a verdict may not claim more than its instrument
+#      measures).
+#
+# Green (exit 0) = every landmark present, every deadline declared, and all four clauses recorded PASS.
+# A FAULT (exit 1) = a fix is not landed, a deadline is not declared, or the wedge has not been run — the honest
+#   current state is RED-by-design, because the code is landed but the live proof is OWED (T-394 clause 1-4).
+schema_version: '1'
+decided: D-3474
+bug: BUG-1469
+rail: scripts/check_call_deadline.py
+
+#: The four code remedies, each a file whose text must contain every listed landmark (read-only; the check never
+#: imports the pipeline, so it cannot trip on a missing dependency and cannot have a side effect).
+code:
+  pipeline/omlx_call.py:
+    - "def _post_with_wall_clock"
+    - "t.join(timeout=wall_clock_deadline)"
+    - "session.close()"
+    - '"max_tokens": max_tokens'
+  pipeline/stage2_extract.py:
+    - "def _thread_pool_nowait"
+    - "executor.shutdown(wait=False, cancel_futures=True)"
+  scripts/s2_supervise.py:
+    - "def stop_child"
+    - "os.killpg(os.getpgid(proc.pid), signal.SIGTERM)"
+    - "os.killpg(os.getpgid(proc.pid), signal.SIGKILL)"
+
+#: The config file whose keys carry the deadlines the fixes depend on, and the keys that must be declared there
+#: with a positive integer value (a hardcoded deadline is a second place to be wrong about whether hours are
+#: being wasted).
+config_file: config/pipeline_config.yaml
+config_keys:
+  - wall_clock_deadline_sec
+  - stall_kill_seconds
+
+#: The LIVE-WEDGE receipt. Each JSONL row is {"clause": N, "result": "PASS", "note": "..."}. Absent is a FAULT
+#: (the wedge has not been run), not a FATAL: a coded fix with no proof is a hypothesis (D-3036), and this file is
+#: the only thing that turns the hypothesis into a measured fact.
+evidence_file: governance/evidence/call_deadline_wedge.jsonl
+evidence_clauses: [1, 2, 3, 4]

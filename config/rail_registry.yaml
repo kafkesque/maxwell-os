@@ -256,6 +256,9 @@ dormant:
   scripts/check_loss_origin.py:
     exercised_by: ['justfile']
     reason: 'the `loss-origin` recipe (justfile) is its only invoker; its subject is the TRACKED provenance census, but it measures T-398''s incompleteness (24 DIRTY_LOSSY rows lack loss_origin today) and will stay RED until the repair act (re-convert with backup_guardian.sh, drop the S0 checkpoint, regenerate the census) runs — it is a FALSIFIER for the declared completeness of the loss_origin census (T-398/BUG-1478/D-3488), not a boot-time gate, and promoting it to the ladder needs the repair act to run first'
+  scripts/check_call_deadline.py:
+    exercised_by: ['justfile']
+    reason: 'the `call-deadline` recipe (justfile) is its only invoker; its subject is TRACKED source text (the four BUG-1469 remedies plus the declared deadlines, all read-only), but it measures T-394''s UNPROVEN state (the live-wedge receipt does not exist) and will stay RED until the wedge runs and records clauses 1-4 — it is a FALSIFIER for the declared bound of the model call (T-394/BUG-1469/D-3474), not a boot-time gate, and promoting it to the ladder needs the wedge to run first'
 writers:
   scripts/delegate_journal.py:
     writes: ['governance/delegate_journal.jsonl (append-only; every row is a suffix proof under write_guard)']

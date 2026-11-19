@@ -1182,6 +1182,15 @@ loss-origin:
 loss-origin-selftest:
     @python3 scripts/check_loss_origin.py --selftest
 
+# T-394: the model call is bounded on the clock and the engine stops when the reader is gone (BUG-1469/D-3474).
+# Read-only falsifier of the four wired remedies + the live-wedge receipt; no model, so it is cheap — but it
+# measures an UNPROVEN state (the wedge has not run), so it is not a ladder line.
+call-deadline:
+    @python3 scripts/check_call_deadline.py
+
+call-deadline-selftest:
+    @python3 scripts/check_call_deadline.py --selftest
+
 # ── Progress (owner question, 2026-11-18): "how do I know we actually progress?"
 # A DASHBOARD, not a gate — so it needs no controls, but it must never print a plausible number it
 # could not read. Every figure below comes from an EXISTING reader; nothing here re-derives a metric

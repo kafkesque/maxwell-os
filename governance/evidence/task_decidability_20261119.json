@@ -1,0 +1,766 @@
+{
+ "schema_version": "1",
+ "authority": [
+  "T-359",
+  "D-3401",
+  "D-3410",
+  "D-3413",
+  "D-3523"
+ ],
+ "measured": "2026-11-19",
+ "population": {
+  "source": "config/task_register.yaml",
+  "live_rows": 122
+ },
+ "compliant": true,
+ "ceiling": {
+  "undecidable_max": 0,
+  "must_undecidable_max": 0,
+  "shrink_only": true,
+  "observed": 0,
+  "must_observed": 0
+ },
+ "reasons": [
+  "word_owed",
+  "third_party_owed",
+  "instrument_missing"
+ ],
+ "counts": {
+  "declared": 76,
+  "decidable": 46
+ },
+ "rows": [
+  {
+   "id": "T-1",
+   "category": "declared",
+   "code": "declared.instrument_missing",
+   "priority": "MUST"
+  },
+  {
+   "id": "T-2",
+   "category": "declared",
+   "code": "declared.instrument_missing",
+   "priority": "SHOULD"
+  },
+  {
+   "id": "T-3",
+   "category": "declared",
+   "code": "declared.instrument_missing",
+   "priority": "SHOULD"
+  },
+  {
+   "id": "T-4",
+   "category": "declared",
+   "code": "declared.instrument_missing",
+   "priority": "SHOULD"
+  },
+  {
+   "id": "T-5",
+   "category": "declared",
+   "code": "declared.instrument_missing",
+   "priority": "SHOULD"
+  },
+  {
+   "id": "T-105",
+   "category": "declared",
+   "code": "declared.third_party_owed",
+   "priority": "SHOULD"
+  },
+  {
+   "id": "T-106",
+   "category": "declared",
+   "code": "declared.word_owed",
+   "priority": "SHOULD"
+  },
+  {
+   "id": "T-108",
+   "category": "declared",
+   "code": "declared.instrument_missing",
+   "priority": "SHOULD"
+  },
+  {
+   "id": "T-112",
+   "category": "declared",
+   "code": "declared.instrument_missing",
+   "priority": "SHOULD"
+  },
+  {
+   "id": "T-113",
+   "category": "declared",
+   "code": "declared.instrument_missing",
+   "priority": "SHOULD"
+  },
+  {
+   "id": "T-114",
+   "category": "declared",
+   "code": "declared.instrument_missing",
+   "priority": "SHOULD"
+  },
+  {
+   "id": "T-116",
+   "category": "decidable",
+   "code": "decidable.command",
+   "priority": "SHOULD"
+  },
+  {
+   "id": "T-120",
+   "category": "declared",
+   "code": "declared.instrument_missing",
+   "priority": "MUST"
+  },
+  {
+   "id": "T-123",
+   "category": "decidable",
+   "code": "decidable.command",
+   "priority": "SHOULD"
+  },
+  {
+   "id": "T-125",
+   "category": "declared",
+   "code": "declared.instrument_missing",
+   "priority": "SHOULD"
+  },
+  {
+   "id": "T-126",
+   "category": "declared",
+   "code": "declared.instrument_missing",
+   "priority": "SHOULD"
+  },
+  {
+   "id": "T-128",
+   "category": "declared",
+   "code": "declared.instrument_missing",
+   "priority": "SHOULD"
+  },
+  {
+   "id": "T-131",
+   "category": "declared",
+   "code": "declared.word_owed",
+   "priority": "SHOULD"
+  },
+  {
+   "id": "T-132",
+   "category": "declared",
+   "code": "declared.word_owed",
+   "priority": "SHOULD"
+  },
+  {
+   "id": "T-133",
+   "category": "declared",
+   "code": "declared.instrument_missing",
+   "priority": "SHOULD"
+  },
+  {
+   "id": "T-134",
+   "category": "declared",
+   "code": "declared.instrument_missing",
+   "priority": "SHOULD"
+  },
+  {
+   "id": "T-135",
+   "category": "decidable",
+   "code": "decidable.command",
+   "priority": "SHOULD"
+  },
+  {
+   "id": "T-137",
+   "category": "declared",
+   "code": "declared.word_owed",
+   "priority": "SHOULD"
+  },
+  {
+   "id": "T-140",
+   "category": "declared",
+   "code": "declared.word_owed",
+   "priority": "SHOULD"
+  },
+  {
+   "id": "T-141",
+   "category": "declared",
+   "code": "declared.instrument_missing",
+   "priority": "MUST"
+  },
+  {
+   "id": "T-145",
+   "category": "declared",
+   "code": "declared.word_owed",
+   "priority": "SHOULD"
+  },
+  {
+   "id": "T-147",
+   "category": "declared",
+   "code": "declared.instrument_missing",
+   "priority": "MUST"
+  },
+  {
+   "id": "T-148",
+   "category": "declared",
+   "code": "declared.instrument_missing",
+   "priority": "SHOULD"
+  },
+  {
+   "id": "T-150",
+   "category": "declared",
+   "code": "declared.instrument_missing",
+   "priority": "MUST"
+  },
+  {
+   "id": "T-152",
+   "category": "declared",
+   "code": "declared.instrument_missing",
+   "priority": "SHOULD"
+  },
+  {
+   "id": "T-155",
+   "category": "declared",
+   "code": "declared.instrument_missing",
+   "priority": "SHOULD"
+  },
+  {
+   "id": "T-158",
+   "category": "declared",
+   "code": "declared.instrument_missing",
+   "priority": "SHOULD"
+  },
+  {
+   "id": "T-159",
+   "category": "declared",
+   "code": "declared.instrument_missing",
+   "priority": "WORTH"
+  },
+  {
+   "id": "T-165",
+   "category": "declared",
+   "code": "declared.instrument_missing",
+   "priority": "SHOULD"
+  },
+  {
+   "id": "T-170",
+   "category": "declared",
+   "code": "declared.instrument_missing",
+   "priority": "SHOULD"
+  },
+  {
+   "id": "T-171",
+   "category": "declared",
+   "code": "declared.instrument_missing",
+   "priority": "SHOULD"
+  },
+  {
+   "id": "T-172",
+   "category": "decidable",
+   "code": "decidable.command",
+   "priority": "SHOULD"
+  },
+  {
+   "id": "T-176",
+   "category": "declared",
+   "code": "declared.instrument_missing",
+   "priority": "SHOULD"
+  },
+  {
+   "id": "T-177",
+   "category": "declared",
+   "code": "declared.instrument_missing",
+   "priority": "SHOULD"
+  },
+  {
+   "id": "T-179",
+   "category": "declared",
+   "code": "declared.instrument_missing",
+   "priority": "SHOULD"
+  },
+  {
+   "id": "T-180",
+   "category": "declared",
+   "code": "declared.instrument_missing",
+   "priority": "SHOULD"
+  },
+  {
+   "id": "T-181",
+   "category": "decidable",
+   "code": "decidable.just_recipe",
+   "priority": "MUST"
+  },
+  {
+   "id": "T-182",
+   "category": "declared",
+   "code": "declared.instrument_missing",
+   "priority": "SHOULD"
+  },
+  {
+   "id": "T-185",
+   "category": "declared",
+   "code": "declared.instrument_missing",
+   "priority": "SHOULD"
+  },
+  {
+   "id": "T-188",
+   "category": "declared",
+   "code": "declared.instrument_missing",
+   "priority": "SHOULD"
+  },
+  {
+   "id": "T-189",
+   "category": "declared",
+   "code": "declared.word_owed",
+   "priority": "SHOULD"
+  },
+  {
+   "id": "T-190",
+   "category": "declared",
+   "code": "declared.instrument_missing",
+   "priority": "SHOULD"
+  },
+  {
+   "id": "T-193",
+   "category": "decidable",
+   "code": "decidable.command",
+   "priority": "SHOULD"
+  },
+  {
+   "id": "T-198",
+   "category": "decidable",
+   "code": "decidable.just_recipe",
+   "priority": "SHOULD"
+  },
+  {
+   "id": "T-201",
+   "category": "declared",
+   "code": "declared.third_party_owed",
+   "priority": "WORTH"
+  },
+  {
+   "id": "T-203",
+   "category": "declared",
+   "code": "declared.instrument_missing",
+   "priority": "SHOULD"
+  },
+  {
+   "id": "T-207",
+   "category": "decidable",
+   "code": "decidable.just_recipe",
+   "priority": "MUST"
+  },
+  {
+   "id": "T-210",
+   "category": "declared",
+   "code": "declared.instrument_missing",
+   "priority": "SHOULD"
+  },
+  {
+   "id": "T-211",
+   "category": "decidable",
+   "code": "decidable.command",
+   "priority": "SHOULD"
+  },
+  {
+   "id": "T-313",
+   "category": "declared",
+   "code": "declared.instrument_missing",
+   "priority": "MUST"
+  },
+  {
+   "id": "T-316",
+   "category": "declared",
+   "code": "declared.instrument_missing",
+   "priority": "SHOULD"
+  },
+  {
+   "id": "T-319",
+   "category": "decidable",
+   "code": "decidable.command",
+   "priority": "SHOULD"
+  },
+  {
+   "id": "T-325",
+   "category": "decidable",
+   "code": "decidable.command",
+   "priority": "MUST"
+  },
+  {
+   "id": "T-326",
+   "category": "decidable",
+   "code": "decidable.command",
+   "priority": "SHOULD"
+  },
+  {
+   "id": "T-336",
+   "category": "decidable",
+   "code": "decidable.just_recipe",
+   "priority": "SHOULD"
+  },
+  {
+   "id": "T-338",
+   "category": "declared",
+   "code": "declared.instrument_missing",
+   "priority": "SHOULD"
+  },
+  {
+   "id": "T-340",
+   "category": "declared",
+   "code": "declared.word_owed",
+   "priority": "SHOULD"
+  },
+  {
+   "id": "T-341",
+   "category": "declared",
+   "code": "declared.word_owed",
+   "priority": "SHOULD"
+  },
+  {
+   "id": "T-355",
+   "category": "declared",
+   "code": "declared.instrument_missing",
+   "priority": "SHOULD"
+  },
+  {
+   "id": "T-361",
+   "category": "decidable",
+   "code": "decidable.command",
+   "priority": "SHOULD"
+  },
+  {
+   "id": "T-365",
+   "category": "decidable",
+   "code": "decidable.command",
+   "priority": "WORTH"
+  },
+  {
+   "id": "T-375",
+   "category": "decidable",
+   "code": "decidable.command",
+   "priority": "MUST"
+  },
+  {
+   "id": "T-376",
+   "category": "decidable",
+   "code": "decidable.command",
+   "priority": "MUST"
+  },
+  {
+   "id": "T-379",
+   "category": "decidable",
+   "code": "decidable.command",
+   "priority": "SHOULD"
+  },
+  {
+   "id": "T-378",
+   "category": "declared",
+   "code": "declared.instrument_missing",
+   "priority": "SHOULD"
+  },
+  {
+   "id": "T-380",
+   "category": "decidable",
+   "code": "decidable.command",
+   "priority": "MUST"
+  },
+  {
+   "id": "T-381",
+   "category": "declared",
+   "code": "declared.instrument_missing",
+   "priority": "MUST"
+  },
+  {
+   "id": "T-383",
+   "category": "declared",
+   "code": "declared.word_owed",
+   "priority": "MUST"
+  },
+  {
+   "id": "T-384",
+   "category": "declared",
+   "code": "declared.instrument_missing",
+   "priority": "SHOULD"
+  },
+  {
+   "id": "T-385",
+   "category": "declared",
+   "code": "declared.instrument_missing",
+   "priority": "SHOULD"
+  },
+  {
+   "id": "T-386",
+   "category": "decidable",
+   "code": "decidable.command",
+   "priority": "SHOULD"
+  },
+  {
+   "id": "T-387",
+   "category": "declared",
+   "code": "declared.instrument_missing",
+   "priority": "SHOULD"
+  },
+  {
+   "id": "T-389",
+   "category": "declared",
+   "code": "declared.instrument_missing",
+   "priority": "SHOULD"
+  },
+  {
+   "id": "T-390",
+   "category": "decidable",
+   "code": "decidable.command",
+   "priority": "MUST"
+  },
+  {
+   "id": "T-391",
+   "category": "decidable",
+   "code": "decidable.command",
+   "priority": "MUST"
+  },
+  {
+   "id": "T-392",
+   "category": "declared",
+   "code": "declared.instrument_missing",
+   "priority": "MUST"
+  },
+  {
+   "id": "T-393",
+   "category": "declared",
+   "code": "declared.instrument_missing",
+   "priority": "MUST"
+  },
+  {
+   "id": "T-394",
+   "category": "decidable",
+   "code": "decidable.command",
+   "priority": "MUST"
+  },
+  {
+   "id": "T-396",
+   "category": "declared",
+   "code": "declared.instrument_missing",
+   "priority": "MUST"
+  },
+  {
+   "id": "T-398",
+   "category": "decidable",
+   "code": "decidable.command",
+   "priority": "MUST"
+  },
+  {
+   "id": "T-399",
+   "category": "declared",
+   "code": "declared.instrument_missing",
+   "priority": "SHOULD"
+  },
+  {
+   "id": "T-401",
+   "category": "declared",
+   "code": "declared.instrument_missing",
+   "priority": "MUST"
+  },
+  {
+   "id": "T-402",
+   "category": "declared",
+   "code": "declared.instrument_missing",
+   "priority": "SHOULD"
+  },
+  {
+   "id": "T-403",
+   "category": "declared",
+   "code": "declared.instrument_missing",
+   "priority": "MUST"
+  },
+  {
+   "id": "T-404",
+   "category": "declared",
+   "code": "declared.instrument_missing",
+   "priority": "SHOULD"
+  },
+  {
+   "id": "T-405",
+   "category": "declared",
+   "code": "declared.instrument_missing",
+   "priority": "WORTH"
+  },
+  {
+   "id": "T-406",
+   "category": "declared",
+   "code": "declared.instrument_missing",
+   "priority": "MUST"
+  },
+  {
+   "id": "T-407",
+   "category": "declared",
+   "code": "declared.instrument_missing",
+   "priority": "MUST"
+  },
+  {
+   "id": "T-410",
+   "category": "declared",
+   "code": "declared.instrument_missing",
+   "priority": "MUST"
+  },
+  {
+   "id": "T-411",
+   "category": "declared",
+   "code": "declared.instrument_missing",
+   "priority": "SHOULD"
+  },
+  {
+   "id": "T-412",
+   "category": "declared",
+   "code": "declared.instrument_missing",
+   "priority": "MUST"
+  },
+  {
+   "id": "T-413",
+   "category": "declared",
+   "code": "declared.instrument_missing",
+   "priority": "SHOULD"
+  },
+  {
+   "id": "T-416",
+   "category": "declared",
+   "code": "declared.instrument_missing",
+   "priority": "SHOULD"
+  },
+  {
+   "id": "T-417",
+   "category": "decidable",
+   "code": "decidable.command",
+   "priority": "MUST"
+  },
+  {
+   "id": "T-418",
+   "category": "decidable",
+   "code": "decidable.command",
+   "priority": "MUST"
+  },
+  {
+   "id": "T-419",
+   "category": "decidable",
+   "code": "decidable.command",
+   "priority": "MUST"
+  },
+  {
+   "id": "T-424",
+   "category": "decidable",
+   "code": "decidable.command",
+   "priority": "MUST"
+  },
+  {
+   "id": "T-426",
+   "category": "decidable",
+   "code": "decidable.command",
+   "priority": "SHOULD"
+  },
+  {
+   "id": "T-427",
+   "category": "decidable",
+   "code": "decidable.command",
+   "priority": "SHOULD"
+  },
+  {
+   "id": "T-429",
+   "category": "decidable",
+   "code": "decidable.command",
+   "priority": "SHOULD"
+  },
+  {
+   "id": "T-430",
+   "category": "decidable",
+   "code": "decidable.command",
+   "priority": "SHOULD"
+  },
+  {
+   "id": "T-432",
+   "category": "decidable",
+   "code": "decidable.just_recipe",
+   "priority": "SHOULD"
+  },
+  {
+   "id": "T-433",
+   "category": "declared",
+   "code": "declared.instrument_missing",
+   "priority": "SHOULD"
+  },
+  {
+   "id": "T-434",
+   "category": "decidable",
+   "code": "decidable.command",
+   "priority": "SHOULD"
+  },
+  {
+   "id": "T-435",
+   "category": "decidable",
+   "code": "decidable.command",
+   "priority": "MUST"
+  },
+  {
+   "id": "T-438",
+   "category": "declared",
+   "code": "declared.instrument_missing",
+   "priority": "MUST"
+  },
+  {
+   "id": "T-440",
+   "category": "decidable",
+   "code": "decidable.command",
+   "priority": "MUST"
+  },
+  {
+   "id": "T-442",
+   "category": "decidable",
+   "code": "decidable.command",
+   "priority": "SHOULD"
+  },
+  {
+   "id": "T-443",
+   "category": "decidable",
+   "code": "decidable.command",
+   "priority": "MUST"
+  },
+  {
+   "id": "T-444",
+   "category": "decidable",
+   "code": "decidable.command",
+   "priority": "SHOULD"
+  },
+  {
+   "id": "T-446",
+   "category": "decidable",
+   "code": "decidable.command",
+   "priority": "MUST"
+  },
+  {
+   "id": "T-448",
+   "category": "decidable",
+   "code": "decidable.command",
+   "priority": "MUST"
+  },
+  {
+   "id": "T-449",
+   "category": "decidable",
+   "code": "decidable.command",
+   "priority": "SHOULD"
+  },
+  {
+   "id": "T-452",
+   "category": "decidable",
+   "code": "decidable.command",
+   "priority": "SHOULD"
+  },
+  {
+   "id": "T-457",
+   "category": "decidable",
+   "code": "decidable.command",
+   "priority": "SHOULD"
+  },
+  {
+   "id": "T-466",
+   "category": "decidable",
+   "code": "decidable.command",
+   "priority": "SHOULD"
+  },
+  {
+   "id": "T-467",
+   "category": "decidable",
+   "code": "decidable.command",
+   "priority": "MUST"
+  }
+ ]
+}

@@ -9,54 +9,67 @@
   "c15_threshold": 5,
   "c15_must_append_to_handoffs": true,
   "divergent_n": 0,
+  "retake_n": {
+    "new_missing": 0,
+    "legacy_missing": 357
+  },
+  "retake_gate_after_id": "BUG-1620",
   "divergent": [],
   "open": [
     {
       "id": "BUG-099",
       "title": "(MED, OPEN, 2026-08-13) \u2014 Model registry (`config/engine.yaml`) drift: gpt-oss/Phi misnamed 'verifier' (rename deferred)",
       "events": 1,
+      "retake": false,
       "artifacts": []
     },
     {
       "id": "BUG-151",
       "title": "(MED, OPEN, 2026-08-20) \u2014 taxonomy structural overlap (education dual-listed + 267 raw aliases)",
       "events": 1,
+      "retake": false,
       "artifacts": []
     },
     {
       "id": "BUG-160",
       "title": "(MED, OPEN, 2026-08-21) \u2014 evidence-passage topical relevance not verified",
       "events": 1,
+      "retake": false,
       "artifacts": []
     },
     {
       "id": "BUG-169",
       "title": "(MED, OPEN, 2026-08-24) \u2014 TI parameters empty on 31/143 single-source + 100/307 singleton",
       "events": 1,
+      "retake": false,
       "artifacts": []
     },
     {
       "id": "BUG-224",
       "title": "(HIGH, OPEN, 2026-09-05) \u2014 OMLX server wedges under sustained load (MITIGATED D2581)",
       "events": 1,
+      "retake": false,
       "artifacts": []
     },
     {
       "id": "BUG-228",
       "title": "(LOW, OPEN, 2026-09-08) \u2014 Dead/aspirational schema fields \u2014 0 code references",
       "events": 1,
+      "retake": false,
       "artifacts": []
     },
     {
       "id": "BUG-237",
       "title": "(MED, OPEN, 2026-09-10) \u2014 production fbs.depth unverified silver (PARTIALLY ADDRESSED D2610/D2611)",
       "events": 1,
+      "retake": false,
       "artifacts": []
     },
     {
       "id": "BUG-238",
       "title": "(MED, OPEN, 2026-09-10) \u2014 content_type is a VACUOUS axis (99.6% principle unverified)",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "config/content_types.yaml",
         "fix_anchor2_content_type_v8.py"
@@ -66,18 +79,21 @@
       "id": "BUG-242",
       "title": "(MED, OPEN, 2026-09-11) \u2014 frontier69_v2 data-quality defects \u2014 override figures still to recompute",
       "events": 1,
+      "retake": false,
       "artifacts": []
     },
     {
       "id": "BUG-253",
       "title": "(MED) \u2014 reasoning models scored 0 under a small max_tokens budget (harness artifact, NOT model failure)",
       "events": 1,
+      "retake": false,
       "artifacts": []
     },
     {
       "id": "BUG-255",
       "title": "(MED) \u2014 `POST /admin/api/reload` swaps the single resident model and silently wedges an in-flight benchmark",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "scripts/omlx_reload.py"
       ]
@@ -86,6 +102,7 @@
       "id": "BUG-257",
       "title": "(MED) \u2014 the niah top tier exceeded oMLX's context window, making it unmeasurable",
       "events": 2,
+      "retake": false,
       "artifacts": [
         "governance/eval_models_longctx.txt",
         "omlx/settings.json",
@@ -96,6 +113,7 @@
       "id": "BUG-258",
       "title": "(HIGH) \u2014 model_eval_report.py counted transport errors as model failures (CORRUPTED THE DELIVERABLE TABLE)",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "tools/model_eval_report.py"
       ]
@@ -104,6 +122,7 @@
       "id": "BUG-259",
       "title": "(MED) \u2014 report tables quoted PRUNED models as if they were candidates",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "model_eval_suite.py",
         "run_final_chain.sh",
@@ -114,12 +133,14 @@
       "id": "BUG-260",
       "title": "(HIGH) \u2014 pipe_s4_classify_gold scored the RAW LLM label against CANONICAL gold (S4 swap gate [[G2]] was mis-measured)",
       "events": 1,
+      "retake": false,
       "artifacts": []
     },
     {
       "id": "BUG-264",
       "title": "(CRITICAL) \u2014 poisoned rows survive every re-run (found by drift_monitor, 2026-09-17)",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "config/bench_preflight.yaml",
         "governance/p0_p1_contract.md",
@@ -136,6 +157,7 @@
       "id": "BUG-265",
       "title": "(HIGH) \u2014 toolcalling scored the HARNESS, not the model: native tool_calls ignored",
       "events": 2,
+      "retake": false,
       "artifacts": [
         "backup/deletions/model_eval_checkpoint_pre_bug262_20260917_115539.jsonl",
         "scripts/omlx_raw_dump.py",
@@ -146,18 +168,21 @@
       "id": "BUG-266",
       "title": "(HIGH) \u2014 gpt-oss toolcalling is truncated, not incapable",
       "events": 1,
+      "retake": false,
       "artifacts": []
     },
     {
       "id": "BUG-267",
       "title": "(MED, OPEN, 2026-09-17) \u2014 min_human_share floor is a substring classifier (F-16)",
       "events": 1,
+      "retake": false,
       "artifacts": []
     },
     {
       "id": "BUG-270",
       "title": "(HIGH) \u2014 OPEN (2026-09-17) \u2014 the frontier69 audit artifact disagrees with the runtime KB on 10 of 69 objects, and two concepts exist in",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "governance/frontier_qwen38_69_objects.json"
       ]
@@ -166,6 +191,7 @@
       "id": "BUG-273",
       "title": "(MED) \u2014 the domains axis violates its own cardinality contract (2026-09-17)",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "canonical_labels_reference.md",
         "config/content_types.yaml",
@@ -176,6 +202,7 @@
       "id": "BUG-275",
       "title": "(MED) \u2014 LINK is unenforceable at retrieval, and both facets are unindexed (2026-09-17)",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "pipeline/retrieve.py",
         "pipeline/schemas.py",
@@ -188,6 +215,7 @@
       "id": "BUG-277",
       "title": "(LOW) \u2014 the content_type axis mixes two vocabularies, and the docs say \"7 values\" (2026-09-17)",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "AGENTS.md",
         "config/content_types.yaml",
@@ -199,6 +227,7 @@
       "id": "BUG-278",
       "title": "(HIGH) \u2014 stage 5 treats \"unverifiable\" as \"untrue\", and never persists which one it was (2026-09-19)",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "pipeline/retrieve.py",
         "pipeline/stage5_verify.py"
@@ -208,6 +237,7 @@
       "id": "BUG-279",
       "title": "(HIGH) \u2014 the production classifier is instructed to FREE-GENERATE labels, contradicting its own docstring and D316 (2026-09-19)",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "config/alias_map.yaml",
         "pipeline/stage4_merge.py"
@@ -217,18 +247,21 @@
       "id": "BUG-280",
       "title": "(HIGH) \u2014 `content_type` (ROLE) is functionally single-valued in production, and `depth` is undefined without it (2026-09-19)",
       "events": 1,
+      "retake": false,
       "artifacts": []
     },
     {
       "id": "BUG-281",
       "title": "(HIGH) \u2014 `noise_drop` fuses two different questions; there is no relevance axis (2026-09-19)",
       "events": 1,
+      "retake": false,
       "artifacts": []
     },
     {
       "id": "BUG-282",
       "title": "(HIGH) \u2014 the schema is 53% dead, and the dead columns are the instrumentation (2026-09-19)",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "eval_integrity.yaml",
         "t11/checkpoint.jsonl"
@@ -238,12 +271,14 @@
       "id": "BUG-287",
       "title": "(HIGH) \u2014 graph expansion re-admits the 3,250 quarantined rows it was meant to hide (2026-09-19)",
       "events": 1,
+      "retake": false,
       "artifacts": []
     },
     {
       "id": "BUG-288",
       "title": "(HIGH) \u2014 the retrieval corpus is 11.1% of the knowledge, and `source_text` is not source (2026-09-19)",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "book.md"
       ]
@@ -252,6 +287,7 @@
       "id": "BUG-289",
       "title": "(MED) \u2014 `source_diversity` counts FILENAMES, not works: 29.1% of \"convergence\" is duplicate ingestion (2026-09-19)",
       "events": 4,
+      "retake": false,
       "artifacts": [
         "_clean.md",
         "governance/evidence/BUG289_CONVERGENCE_BASIS_20261114.json",
@@ -265,12 +301,14 @@
       "id": "BUG-290",
       "title": "(MED) \u2014 two illegal values sit inside the retrieval facets (2026-09-19)",
       "events": 1,
+      "retake": false,
       "artifacts": []
     },
     {
       "id": "BUG-292",
       "title": "(LOW) \u2014 `fbs_fts` has an INSERT trigger only, and nothing checks the index (2026-09-19)",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "feedback.py",
         "reclassify_merged_axis.py",
@@ -281,18 +319,21 @@
       "id": "BUG-293",
       "title": "(LOW) \u2014 mega-merges up to 244 sources for a single FB (2026-09-19)",
       "events": 1,
+      "retake": false,
       "artifacts": []
     },
     {
       "id": "BUG-294",
       "title": "(MED) \u2014 the ruler's sampling frame is not crossed with `status`, so two estimands are conflated (2026-09-19)",
       "events": 1,
+      "retake": false,
       "artifacts": []
     },
     {
       "id": "BUG-295",
       "title": "The ruler compares stored-label ACCURACY to a human-provenance SHARE (HIGH, gemma advisory overrides MEDIUM)",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "config/eval_integrity.yaml",
         "scripts/score_ruler_labels.py",
@@ -303,18 +344,21 @@
       "id": "BUG-296",
       "title": "F-14 pocket retarget is statistically null; the claim is withdrawn (MED, my instrument)",
       "events": 1,
+      "retake": false,
       "artifacts": []
     },
     {
       "id": "BUG-298",
       "title": "No label carries human provenance; the floor gate is unsatisfiable (MED)",
       "events": 1,
+      "retake": false,
       "artifacts": []
     },
     {
       "id": "BUG-303",
       "title": "Stored extraction_type over-claims causal_mechanism; normative_heuristic 50% mislabeled (HIGH, 2026-09-19)",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "governance/ruler_form_inverted_20260919.md",
         "scripts/rescore_ruler_inverted.py"
@@ -324,6 +368,7 @@
       "id": "BUG-304",
       "title": "Stored content_type over-calls principle; stored discipline 47% wrong with 8 zero-agreement slots (HIGH, 2026-09-20)",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "scripts/rescore_ruler_inverted.py",
         "stage4_merge.py"
@@ -333,6 +378,7 @@
       "id": "BUG-312",
       "title": "NEW: three divergent label snapshots (HIGH, provenance drift, 2026-09-20)",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "definition_nli_verify.py",
         "governance/r2_definition_nli_20260920.json"
@@ -342,6 +388,7 @@
       "id": "BUG-314",
       "title": "Frozen ruler csv_sha256 provenance mismatch (MED, 2026-09-21)",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "governance/anchor1_frozen_20260920.json"
       ]
@@ -350,6 +397,7 @@
       "id": "BUG-315",
       "title": "Hardcoded oMLX API key fallback (LOW-MED, C12, 2026-09-21)",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "dspy_trainer.py",
         "pipeline/model_lazyload.py",
@@ -361,6 +409,7 @@
       "id": "BUG-316",
       "title": "goose main-loop model is the known-bad agentic model (MED, Phase 3 risk, 2026-09-21)",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "config/goose/config.yaml",
         "config/taxonomy_v5.yaml"
@@ -370,18 +419,21 @@
       "id": "BUG-317",
       "title": "Bake-off arm layer silently ran the NLI arm on CPU (MED, own wiring, 2026-09-21)",
       "events": 1,
+      "retake": true,
       "artifacts": []
     },
     {
       "id": "BUG-318",
       "title": "Bake-off: config JSON braces killed the LLM arm + non-atomic artifact (HIGH, own wiring, 2026-09-21)",
       "events": 1,
+      "retake": false,
       "artifacts": []
     },
     {
       "id": "BUG-326",
       "title": "(MED - BLOCKED 2026-09-21): the repair's TARGET NUMBERS do not reproduce on the live DB",
       "events": 2,
+      "retake": false,
       "artifacts": [
         "config/alias_map.yaml",
         "governance/BUG326_REPAIR_SCOPING_20260921.md",
@@ -392,6 +444,7 @@
       "id": "BUG-331",
       "title": "Serving-gate write to the production DB has no R5 review on record (MED, OPEN)",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "governance/serving_gate_20260919.md",
         "scripts/apply_serving_gate.py",
@@ -402,6 +455,7 @@
       "id": "BUG-333",
       "title": "(MED - OPEN 2026-09-21): the R5 verifier (gemma-4-E4B) can return a schema-shaped rubber stamp",
       "events": 2,
+      "retake": false,
       "artifacts": [
         "scripts/r5_review_r3_adapter.py"
       ]
@@ -410,18 +464,21 @@
       "id": "BUG-334",
       "title": "(MED - OPEN 2026-09-21): a pre-registered n is not automatically the measurable n",
       "events": 1,
+      "retake": false,
       "artifacts": []
     },
     {
       "id": "BUG-336",
       "title": "(MED - OPEN 2026-09-21, NEW STANDING RULE): an agent's measurement claim is not evidence",
       "events": 1,
+      "retake": false,
       "artifacts": []
     },
     {
       "id": "BUG-341",
       "title": "(HIGH \u2014 OPEN 2026-09-21, regression of BUG-311): the LIVE stage5 checkpoint is absent again",
       "events": 2,
+      "retake": false,
       "artifacts": [
         "ARTIFACT_AUTHORITY.json",
         "checkpoint.jsonl",
@@ -435,6 +492,7 @@
       "id": "BUG-343",
       "title": "(LOW-MED \u2014 OPEN 2026-09-21) \u2014 a smoke test asserts a checkpoint that its own fixture cannot produce",
       "events": 2,
+      "retake": false,
       "artifacts": [
         "checkpoint.jsonl",
         "expected_count.json",
@@ -448,6 +506,7 @@
       "id": "BUG-349",
       "title": "(LOW \u2014 OPEN 2026-09-21, found by the session-11 forensic audit F-A)",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "governance/bug_status.json"
       ]
@@ -456,6 +515,7 @@
       "id": "BUG-351",
       "title": "(LOW-MED \u2014 OPEN 2026-09-21, found by the session-11 audit F-C)",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "ANCHOR2_KEY_20260920.json",
         "config/eval_integrity.yaml",
@@ -466,6 +526,7 @@
       "id": "BUG-352",
       "title": "(MED \u2014 OPEN 2026-09-21, found by the session-11 audit F-D)",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "governance/ANCHOR1_KEY_20260920.json",
         "governance/ARTIFACT_REGISTRY.md",
@@ -476,12 +537,14 @@
       "id": "BUG-354",
       "title": "(MED \u2014 OPEN): the shared resolver rejects the catch-all on BOTH axes",
       "events": 1,
+      "retake": false,
       "artifacts": []
     },
     {
       "id": "BUG-355",
       "title": "(MED \u2014 OPEN): one surface string, two canonicals \u2014 and a dead entry in the domain block of normalization_map",
       "events": 2,
+      "retake": false,
       "artifacts": [
         "config/normalization_map.yaml",
         "governance/anchor2_kappa_20260921.json",
@@ -492,6 +555,7 @@
       "id": "BUG-356",
       "title": "(LOW \u2014 OPEN): the repair queue's own \"Next:\" line is stale and hides the real next action",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "config/normalization_map.yaml",
         "governance/BOUNDARY_DISCRIMINATORS_20260921.md",
@@ -505,6 +569,7 @@
       "id": "BUG-359",
       "title": "(LOW \u2014 process, LOGGED 2026-09-21): a carried \"pending fix\" note that was never re-verified",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "pipeline/config_audit.py",
         "scripts/config_audit.py"
@@ -514,6 +579,7 @@
       "id": "BUG-360",
       "title": "(LOW \u2014 process, LOGGED 2026-09-21): a second stale carried claim in one session",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "pipeline/stage5_verify.py"
       ]
@@ -522,6 +588,7 @@
       "id": "BUG-366",
       "title": "(LOW - process, OPEN): an LLM coder silently under-delivered (79 of 122 rows)",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "labels.md"
       ]
@@ -530,6 +597,7 @@
       "id": "BUG-367",
       "title": "(MED - OPEN, ruler data quality, found by the F-11 worksheet 2026-09-22): the human FORM column is mostly non-canonical spellings",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "config/f11_llm_coder.yaml"
       ]
@@ -538,6 +606,7 @@
       "id": "BUG-377",
       "title": "(LOW-MED \u2014 OPEN 2026-09-23, found by the session-18 audit): pidfiles that outlive their pid, one of them recycled",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "audit_e2e_cohesion.py"
       ]
@@ -546,6 +615,7 @@
       "id": "BUG-378",
       "title": "(LOW-MED \u2014 OPEN 2026-09-23, found by the session-20 audit): repository hygiene drift",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "ab_off.json",
         "ab_on.json",
@@ -560,6 +630,7 @@
       "id": "BUG-381",
       "title": "(HIGH)",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "pipeline/status.py"
       ]
@@ -568,6 +639,7 @@
       "id": "BUG-382",
       "title": "(MED)",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "scripts/audit_flag_consumers.py"
       ]
@@ -576,6 +648,7 @@
       "id": "BUG-389",
       "title": "MED - Two verdicts were derived from checks that could not resolve what they were checking (BUG-375 class), and both were WRONG: (a)",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "config/incumbent_ruler_score.yaml",
         "retrieve.py",
@@ -586,6 +659,7 @@
       "id": "BUG-391",
       "title": "(HIGH, OPEN) - the ratified abstention operating point is not reproducible on the ruler in force",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "governance/ABSTENTION_ROBUSTNESS_20260923.json"
       ]
@@ -594,6 +668,7 @@
       "id": "BUG-398",
       "title": "(MED, OPEN) - a receipt claimed a dated artifact that does not exist",
       "events": 2,
+      "retake": false,
       "artifacts": [
         "DECISION-LOG.md",
         "governance/R2_DEFINITION_NLI_20260923.json",
@@ -604,6 +679,7 @@
       "id": "BUG-400",
       "title": "(HIGH, OPEN) - the sovereign corpus and the served store live inside a Dropbox File Provider domain (C3/C22)",
       "events": 2,
+      "retake": false,
       "artifacts": [
         "CONSTITUTION.md",
         "backup_guardian.sh",
@@ -620,6 +696,7 @@
       "id": "BUG-401",
       "title": "(MED, OPEN) - the disk-chore instruction handed to the owner could not execute, and it aimed at 2 percent of the deficit",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "MASTER-TASK-REGISTER.md"
       ]
@@ -628,6 +705,7 @@
       "id": "BUG-406",
       "title": "(HIGH, MITIGATED 2026-09-23) - the temp auto-purge rule had no declared-input guard: a sweep moved 35 declared inputs out of temp/",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "config/archive_index.yaml",
         "governance/folder_protocol.md",
@@ -648,6 +726,7 @@
       "id": "BUG-411",
       "title": "(LOW, OPEN) - D2577 cites D2454 as the source of the gemma-depth refutation, and D2454 says something else",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "config/decisions.yaml",
         "config/golden/stage4_golden.yaml",
@@ -660,6 +739,7 @@
       "id": "BUG-412",
       "title": "(LOW, OPEN) - the archive index declares an absolute cloud path with no guard that it still resolves",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "config/archive_index.yaml"
       ]
@@ -668,6 +748,7 @@
       "id": "BUG-415",
       "title": "(MED, OPEN 2026-09-23) - depth is the only production axis with NO anchor row, while D2577 plans a fine-tuned depth model that D274f says",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "2026-09-10.md",
         "config/eval_integrity.yaml",
@@ -680,6 +761,7 @@
       "id": "BUG-416",
       "title": "(MED, OPEN 2026-09-23) - the depth axis is not a MENU: no config surface declares its 4 classes, so nothing can verify, route or pin them",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "config/content_types.yaml",
         "config/taxonomy_v5.yaml"
@@ -689,6 +771,7 @@
       "id": "BUG-417",
       "title": "(HIGH, OPEN 2026-09-23) - the A2 corrected list's headline candidate is NOT a duplicate: `blobs/` is the target store of 14 live symlinks,",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "governance/MODEL_STORE_RECLAIM_A2_CORRECTED_20260923.md"
       ]
@@ -697,6 +780,7 @@
       "id": "BUG-419",
       "title": "(LOW, OPEN 2026-09-23) - bug_status.json is schema-ASYMMETRIC: open is a list of objects, closed is a list of plain id strings",
       "events": 2,
+      "retake": false,
       "artifacts": [
         "governance/bug_status.json",
         "scripts/bug_status.py"
@@ -706,6 +790,7 @@
       "id": "BUG-420",
       "title": "(MED, OPEN 2026-09-24) - the anchor family has NO fb_id bridge: its item_id is a sheet-local row label (R001...), so existing human depth",
       "events": 2,
+      "retake": false,
       "artifacts": [
         "depth_vote_checkpoint.jsonl",
         "gold_4axis.jsonl",
@@ -716,6 +801,7 @@
       "id": "BUG-425",
       "title": "(MED, OPEN 2026-09-24) - the `domains` axis is owned by a DIFFERENT cohort (intersection 2/150) and the family registry never said so",
       "events": 2,
+      "retake": false,
       "artifacts": [
         "ANCHOR_FAMILY_CONSOLIDATION_PLAN_20260924.md",
         "ANCHOR_RULER_CONSOLIDATED_20260923.md",
@@ -731,6 +817,7 @@
       "id": "BUG-426",
       "title": "(HIGH, OPEN - UNRESOLVED) - twice asserted \"the 150's domain axis was never asked\" while the owner states it WAS done. My search was",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "discipline_domain_vote_checkpoint.jsonl",
         "ruler_sheet_key_20260917.json",
@@ -741,12 +828,14 @@
       "id": "BUG-427",
       "title": "(LOW, OPEN) - the F-11 human instrument carries 4 trailing blank-`item_id` padding rows, so `len(rows)` is 154 while the anchor is 150",
       "events": 1,
+      "retake": false,
       "artifacts": []
     },
     {
       "id": "BUG-431",
       "title": "ANCHOR-4 FORM column was refreshed from ruler_raw, so the sheet's declared 1-4 menu is not what it holds (2026-09-24, MED, OPEN)",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "consolidate_anchor4_context.py"
       ]
@@ -755,6 +844,7 @@
       "id": "BUG-432",
       "title": "(MED) - INSTANCE 2 (2026-09-24): the tracked sheet's whole CONTEXT block is also pre-consolidation, so the",
       "events": 4,
+      "retake": false,
       "artifacts": [
         "build_discipline_domain_vote.py",
         "config/human_instrument_locks.yaml",
@@ -767,6 +857,7 @@
       "id": "BUG-433",
       "title": "a committed artifact was clobbered by an out-of-band writer 3 hours later, silently (2026-09-24, HIGH, OPEN)",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "ANCHOR4_DEPTH_OWNER_PASS_EVALUATION_20260924.md",
         "check_human_instruments.py",
@@ -779,6 +870,7 @@
       "id": "BUG-448",
       "title": "(MED) - OPEN - the depth and domain axes had no consistency contract (existence gap, not a regression)",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "config/depth_domain_contract.yaml",
         "scripts/validate_depth_domain_contract.py",
@@ -789,6 +881,7 @@
       "id": "BUG-450",
       "title": "(HIGH) - OPEN - the FORM (extraction_type) axis carries 150 labels with VOID rater provenance",
       "events": 2,
+      "retake": false,
       "artifacts": [
         "audit_form_axis.py",
         "governance/R2_EXTRACTION_TYPE_RULER_20260923.json"
@@ -798,18 +891,21 @@
       "id": "BUG-451",
       "title": "(MED) - OPEN - MEASURED: FORM (1-4) has ZERO discriminative power for depth-class-1 admission",
       "events": 1,
+      "retake": false,
       "artifacts": []
     },
     {
       "id": "BUG-452",
       "title": "(LOW) - OPEN - the FORM panel is raw-agreement only, and it is 2 of 4 models",
       "events": 1,
+      "retake": false,
       "artifacts": []
     },
     {
       "id": "BUG-454",
       "title": "(LOW) - OPEN - the token `flags` names two different things; the flag-consumer rail cannot see the new consumer",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "audit_flag_consumers.py",
         "config/flag_consumer_registry.yaml",
@@ -820,6 +916,7 @@
       "id": "BUG-456",
       "title": "(MED) - OPEN - the S4 \"rolling\" backup held 6 byte-identical slots: one recovery point, six names",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "archive/session_20260923/scratch/backup/s4_rolling/checkpoint.slot1..6.jsonl",
         "checkpoint.jsonl"
@@ -829,12 +926,14 @@
       "id": "BUG-464",
       "title": "(CRITICAL) - OPEN - a bookkeeping column that reads as 192 open items when 4 cells are open",
       "events": 1,
+      "retake": false,
       "artifacts": []
     },
     {
       "id": "BUG-465",
       "title": "(CRITICAL) - OPEN - a blank cell carries four meanings and the contract can only see one",
       "events": 2,
+      "retake": false,
       "artifacts": [
         "scripts/apply_workbook_rulings.py"
       ]
@@ -843,6 +942,7 @@
       "id": "BUG-466",
       "title": "(HIGH) - OPEN - 148 adjudicated rows against a declared 150-row cohort, with no exclusion rule",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "governance/ANCHOR4_MANIFEST_20260924.json"
       ]
@@ -851,6 +951,7 @@
       "id": "BUG-468",
       "title": "(CRITICAL) - OPEN - a digest recorded in prose for a live file that has since been written",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "config/anchor_family.yaml"
       ]
@@ -859,6 +960,7 @@
       "id": "BUG-475",
       "title": "(CRITICAL) - OPEN (pipeline-side, needs owner ack) - a path constant bound at import cannot be isolated",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "pipeline/stage5_verify.py"
       ]
@@ -867,12 +969,14 @@
       "id": "BUG-477",
       "title": "(LOW) - OPEN - the FORM coder columns are `label (margin)` strings, and `owner_form` is declared but empty",
       "events": 1,
+      "retake": false,
       "artifacts": []
     },
     {
       "id": "BUG-478",
       "title": "OPEN (severity HIGH) - the only declared panel ingester REWRITES the ANCHOR-4 workbook and blanks the owner's adjudicated cells",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "config/agreement_floor.yaml",
         "parse_frontier_pack.py",
@@ -884,6 +988,7 @@
       "id": "BUG-480",
       "title": "OPEN (severity MED) - the CLAIM-SHAPE gate is a perfect screen and a weak classifier: 10/11, not shippable",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "score_claim_shape_gate.py"
       ]
@@ -892,6 +997,7 @@
       "id": "BUG-484",
       "title": "(CRITICAL) - OPEN",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "governance/p0_p1_criteria.yaml",
         "scripts/drift_monitor.py"
@@ -901,6 +1007,7 @@
       "id": "BUG-520",
       "title": "(MED, DETECTOR LANDED 2026-09-26) - a silent repair is not a protection from crashing; it is a protection from NOTICING",
       "events": 2,
+      "retake": false,
       "artifacts": [
         "config/silent_repair.yaml",
         "scripts/check_silent_repair.py"
@@ -910,6 +1017,7 @@
       "id": "BUG-524",
       "title": "(CRITICAL, OPEN 2026-09-26) - the STORES and COLUMNS axes had NO machine: two rails land, and their own controls found 3 defects in the",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "config/store_authority.yaml",
         "config/store_columns.yaml",
@@ -922,6 +1030,7 @@
       "id": "BUG-529",
       "title": "(HIGH, OPEN 2026-09-26) - .pre-commit-config.yaml declares a C11/C12 gate that NOTHING invokes, and the hook slot has exactly ONE occupant",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "check_repo_integrity.py",
         "check_session_plan.py",
@@ -936,6 +1045,7 @@
       "id": "BUG-532",
       "title": "(MED, OPEN 2026-09-26) - one lock, two homes: the session plan RESTATED the owner-instrument lock that a rail already checks",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "config/apple_fm.yaml",
         "config/artifact_ownership.yaml",
@@ -947,6 +1057,7 @@
       "id": "BUG-559",
       "title": "(CRITICAL, STRUCTURAL - D-2666, OPEN 2026-09-26): a receipt can be cut over bytes joined to NO revision, so `mutability: human_authored`",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "governance/ANCHOR_ADJUDICATION_NORMALIZATION_20260925.md",
         "scripts/verify_handoffs.py"
@@ -956,6 +1067,7 @@
       "id": "BUG-593",
       "title": "(OPEN, MED - the MUTATION GATE's fixture carries ONE commit, so a rule whose oracle joins GIT HISTORY cannot satisfy limb (iv) - FILED",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "governance/ANCHOR_ADJUDICATION_NORMALIZATION_20260925.md",
         "governance/HANDOFFS.jsonl",
@@ -971,18 +1083,21 @@
       "id": "BUG-594",
       "title": "(MED, OPEN, 2026-09-29, D-2706) \u2014 chunker structural heading-splitting is DEAD (clean_markdown strips `#` before split_on_headings)",
       "events": 1,
+      "retake": false,
       "artifacts": []
     },
     {
       "id": "BUG-595",
       "title": "(HIGH, OPEN, 2026-09-29, D-2706) \u2014 clean_markdown() never applies _CLEAN_SUBS (D2471); Pandoc/calibre residue in 41.4% of S1 bodies",
       "events": 1,
+      "retake": false,
       "artifacts": []
     },
     {
       "id": "BUG-604",
       "title": "(HIGH, OPEN, 2026-09-30) \u2014 stage0_5 metadata extractor mis-splits \"liber3.md\" filenames, leaking title words into the author field (split",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "liber3.md",
         "pipeline/book_metadata.py",
@@ -995,6 +1110,7 @@
       "id": "BUG-629",
       "title": "(HIGH, OPEN, 2026-10-04) \u2014 S4 discipline=emerging regression 26.9% on the v4 re-chunk corpus (above the 15% threshold); 1,253 DEMOTIONS",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "config/boundary_discriminators.yaml",
         "config/closed_menu_v5.json",
@@ -1005,6 +1121,7 @@
       "id": "BUG-630",
       "title": "(MED, OPEN, 2026-10-04) \u2014 the cross-axis guard is TOO BLUNT: a raw label that is canonical on the OPPOSITE axis is forced to 'emerging'",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "config/discipline_domain_map.yaml",
         "pipeline/schemas.py",
@@ -1015,6 +1132,7 @@
       "id": "BUG-635",
       "title": "(HIGH, OPEN, 2026-10-04) \u2014 merged-call sparse classification is quarantined under D2371 as \"empty application\", masking the true failure",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "stage4_merge.py"
       ]
@@ -1023,6 +1141,7 @@
       "id": "BUG-638",
       "title": "(CRITICAL, OPEN, 2026-10-05) \u2014 governance/METRICS.jsonl append-only journal truncated 817\u219270 lines (747 samples lost); root cause",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "METRICS.jsonl",
         "governance/METRICS.jsonl"
@@ -1032,18 +1151,21 @@
       "id": "BUG-640",
       "title": "(MED, IN PROGRESS, 2026-10-05) \u2014 D-2815 B&M discipline slot \"entrepreneurship\" string-collides with existing DOMAIN; owner ruling D-2829",
       "events": 1,
+      "retake": false,
       "artifacts": []
     },
     {
       "id": "BUG-642",
       "title": "(CRITICAL, OPEN, 2026-10-05) \u2014 alias_map.yaml retirement (D-2814) cascade: 14 consumers (pipeline/schemas.py + 13 scripts)",
       "events": 1,
+      "retake": false,
       "artifacts": []
     },
     {
       "id": "BUG-643",
       "title": "(MED, IN PROGRESS, 2026-10-05) \u2014 dual abstention token 'none' (_ABSTENTION_VALUE) vs 'emerging' (catch_all); owner ruling D-2830",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "closed_menu_v5.json",
         "emerging_disciplines.yaml",
@@ -1054,12 +1176,14 @@
       "id": "BUG-648",
       "title": "(MED, OPEN, 2026-10-05) \u2014 definition-anchored menu ~5k tokens/call bloat (prefix-cache amortization)",
       "events": 1,
+      "retake": false,
       "artifacts": []
     },
     {
       "id": "BUG-650",
       "title": "(CRITICAL, PARTIAL, 2026-10-05) \u2014 full-204 A/B (D-2767) has no fail-closed guard against a frozen-invalid anchor; a pre-D-2820 kappa is",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "anchor2_kappa.py",
         "benchmark_s4_ab.py",
@@ -1080,6 +1204,7 @@
       "id": "BUG-651",
       "title": "(CRITICAL, PARTIAL, 2026-10-05) \u2014 S5 majority NLI aggregation hides supported claims + passes contradictory claims (D-2822 Gate A(d))",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "nli_calibrate.py",
         "pipeline/stage5_verify.py",
@@ -1090,6 +1215,7 @@
       "id": "BUG-677",
       "title": "(CRITICAL, OPEN, 2026-10-08) \u2014 two owner-facing truths for the SAME 60 items (ANCHOR-2 sheet vs frozen ruler)",
       "events": 3,
+      "retake": false,
       "artifacts": [
         "KEY_V8_AUTHORITY_20261119.json",
         "config/closed_menu_v10.json",
@@ -1107,6 +1233,7 @@
       "id": "BUG-680",
       "title": "(MED, OPEN, 2026-10-08) \u2014 the upstream anchor faces still encode discipline abstention as the out-of-menu token 'emerging' (BUG-676",
       "events": 2,
+      "retake": false,
       "artifacts": [
         "ANCHOR_208_CONSOLIDATED_20261007.json",
         "discipline_anchor_rederived_v8_20261007.json",
@@ -1119,6 +1246,7 @@
       "id": "BUG-698",
       "title": "(HIGH, OPEN, 2026-10-10) \u2014 v8\u2192v9 discipline-anchor off-menu rows are 22 in THREE categories, not the \"7 delta rows\" assumed in GATE-2;",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "config/closed_menu_v9.json",
         "governance/discipline_anchor_rederived_v8_20261007.json",
@@ -1129,18 +1257,21 @@
       "id": "BUG-700",
       "title": "(HIGH - OPEN 2026-10-10): cross-generation entity identity gap (root cause of the dual-generation store)",
       "events": 1,
+      "retake": false,
       "artifacts": []
     },
     {
       "id": "BUG-701",
       "title": "(HIGH - OPEN 2026-10-10): the anchor-store bridge binds 193/208 rows to the NO-LONGER-SERVED generation",
       "events": 1,
+      "retake": false,
       "artifacts": []
     },
     {
       "id": "BUG-702",
       "title": "(MED - OPEN 2026-10-10): S5 `practicality` is STORED but was not a first-class retrieval facet",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "retrieve.py"
       ]
@@ -1149,6 +1280,7 @@
       "id": "BUG-703",
       "title": "(MED - OPEN 2026-10-10): 190/6,591 v9 rows have EMPTY `discipline_raw` while `discipline` is populated",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "retrieve.py"
       ]
@@ -1157,18 +1289,21 @@
       "id": "BUG-704",
       "title": "(MED - OPEN 2026-10-10): S4 taxonomy scatter \u2014 engineering/agentic principles misclassified into Human&Design / Method&Business / emerging",
       "events": 1,
+      "retake": false,
       "artifacts": []
     },
     {
       "id": "BUG-705",
       "title": "(HIGH - OPEN 2026-10-10): the S5 recall path is still-pending code \u2014 and 2,258 neutral rows are recoverable",
       "events": 1,
+      "retake": false,
       "artifacts": []
     },
     {
       "id": "BUG-706",
       "title": "(MED - OPEN 2026-10-10): the macro re-classify gate needs a v9-stamped referee",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "discipline_macro.py",
         "scripts/discipline_macro_classify.py"
@@ -1178,6 +1313,7 @@
       "id": "BUG-719",
       "title": "(MED - OPEN 2026-10-12): the non-principle sidecars are not content-type pure, and the \"81 tool_instruction remaining\" figure was an",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "FORENSIC_AUDIT_20261012.md",
         "SESSION-HANDOFF-20261012.md",
@@ -1192,6 +1328,7 @@
       "id": "BUG-720",
       "title": "(LOW - OPEN 2026-10-12): the S4 sidecar reconciliation tolerates a magic 7 instead of reconciling exactly",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "scripts/audit_sidecar_commit.py",
         "stage4_merge.py"
@@ -1201,6 +1338,7 @@
       "id": "BUG-721",
       "title": "(HIGH - OPEN 2026-10-12): a DELEGATE returned a FABRICATED code-review verdict without reading the code (false assurance)",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "audit_sidecar_commit.py",
         "check_serving_gate.py"
@@ -1210,6 +1348,7 @@
       "id": "BUG-723",
       "title": "(MED - OPEN 2026-10-12): t11-unique corpus coverage debt after the superseded-run purge",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "archive/superseded_runs/20261012T090055Z/superseded_rows.jsonl"
       ]
@@ -1218,6 +1357,7 @@
       "id": "BUG-728",
       "title": "(LOW - OPEN 2026-10-12) \u2014 `source_authors` (FILE layer) repeats one source: 31 rows literally, 90 by carrier key",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "DECISION-LOG.md",
         "Godin.md",
@@ -1232,6 +1372,7 @@
       "id": "BUG-731",
       "title": "(MED - OPEN 2026-10-12) \u2014 the undeclared-default census is 12 over its ceiling (PRE-EXISTING), and the rail's receiver list cannot see",
       "events": 2,
+      "retake": false,
       "artifacts": [
         "config/content_types.yaml",
         "config/derivations.yaml",
@@ -1250,6 +1391,7 @@
       "id": "BUG-736",
       "title": "(MED - OPEN 2026-10-12) \u2014 the verifier instruments, measured: the R5 reviewer is uninformative ~40-50% of the time and the S5 NLI's edge is",
       "events": 5,
+      "retake": false,
       "artifacts": [
         "config/eval_integrity.yaml",
         "config/model_assignments.yaml",
@@ -1263,6 +1405,7 @@
       "id": "BUG-737",
       "title": "(MED - OPEN 2026-10-12) \u2014 the store's ABSENT SHAPE is `''` on 20 of 78 columns while the code declares `None`",
       "events": 5,
+      "retake": false,
       "artifacts": [
         "maxwell_mcp_server.py",
         "pipeline/dedup_gate.py",
@@ -1287,6 +1430,7 @@
       "id": "BUG-738",
       "title": "(MED - OPEN 2026-10-12) - R5 code review had NO deterministic layer: 7 of 43 verdicts were not decisions, and the deep auditor was the",
       "events": 2,
+      "retake": false,
       "artifacts": [
         "config/r5_review_gate.yaml",
         "governance/r5_reviews.jsonl",
@@ -1300,6 +1444,7 @@
       "id": "BUG-743",
       "title": "(LOW - OPEN 2026-10-12) - a DELEGATED reviewer's verdict is not re-readable after the fact, so a receipt that cites it must CAPTURE THE",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "governance/r5_reviews.jsonl"
       ]
@@ -1308,6 +1453,7 @@
       "id": "BUG-748",
       "title": "(MED - OPEN 2026-10-13) - D-2928's definition re-scope left 177 canonical rows ON the moved boundary, and the audit D-2905's precedent",
       "events": 5,
+      "retake": false,
       "artifacts": [
         "scripts/audit_menu_rescope_cohort.py",
         "scripts/check_menu_reclass_gate.py"
@@ -1317,6 +1463,7 @@
       "id": "BUG-749",
       "title": "(HIGH - OPEN 2026-10-13) - 1,072 in-subject rows (16.3%) carry a discipline the live production mapper does NOT reproduce from their own",
       "events": 5,
+      "retake": false,
       "artifacts": [
         "alias_map.yaml",
         "build_relabel_review_packet.py",
@@ -1334,6 +1481,7 @@
       "id": "BUG-750",
       "title": "(LOW - OPEN 2026-10-13) - a GENERATED artifact can go stale behind its own generator and no rail sees it: the canonical-labels reference",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "config/taxonomy.yaml",
         "config/taxonomy_v5.yaml",
@@ -1346,6 +1494,7 @@
       "id": "BUG-757",
       "title": "(MED - OPEN, found 2026-10-13 while auditing the user-facing faces) - 125 open bugs carry NO severity token, so the open register cannot be",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "config/gov_sync.yaml",
         "governance/bug_status.json",
@@ -1356,6 +1505,7 @@
       "id": "BUG-771",
       "title": "(MED - OPEN 2026-10-13) - the review sheet compared every candidate against a golden state that no longer existed",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "config/golden/retrieval_queries.yaml",
         "scripts/reanchor_retrieval_goldens.py"
@@ -1365,6 +1515,7 @@
       "id": "BUG-772",
       "title": "(HIGH - OPEN 2026-10-13) - corroboration is frozen by ONE run's clustering, so a later independent source can never raise a row's tier",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "config/derivations.yaml",
         "pipeline/dedup_gate.py",
@@ -1376,6 +1527,7 @@
       "id": "BUG-773",
       "title": "(HIGH - OPEN 2026-10-13) - the declared rule \"a commit may never rewrite an existing row's body\" is contradicted by the live upsert",
       "events": 4,
+      "retake": false,
       "artifacts": [
         "config/dedup_identity.yaml",
         "config/pipeline_config.yaml",
@@ -1392,6 +1544,7 @@
       "id": "BUG-774",
       "title": "(MED - OPEN 2026-10-13, PREVENTIVE) - the planned non-book intake has no identity, and the branch it would fall to is the one a closed",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "config/eval_integrity.yaml",
         "config/references.yaml",
@@ -1404,6 +1557,7 @@
       "id": "BUG-780",
       "title": "(HIGH - OPEN 2026-10-14) - WORK IDENTITY COLLAPSE: 84 work-pairs are ONE TEXT under TWO NAMES, so 530 \"corroborated\" rows (369 of them",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "config/corroboration_collapse.yaml",
         "config/served_fields.yaml",
@@ -1416,6 +1570,7 @@
       "id": "BUG-781",
       "title": "(HIGH - OPEN 2026-10-14) - THE IDENTITY MACHINERY HAD NO ENFORCEMENT POINT: the owner ledger sat 59 pairs PENDING for a fortnight while the",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "config/ingest_identity_gate.yaml",
         "config/rail_registry.yaml",
@@ -1434,6 +1589,7 @@
       "id": "BUG-789",
       "title": "(MED \u2014 OPEN) \u2014 the local model server's app config carries a Hugging Face token in plaintext",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "Support/oMLX/config.json"
       ]
@@ -1442,6 +1598,7 @@
       "id": "BUG-790",
       "title": "(LOW \u2014 OPEN) \u2014 the ingest door's refusal names the WRONG TASK",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "scripts/check_ingest_identity_gate.py"
       ]
@@ -1450,6 +1607,7 @@
       "id": "BUG-793",
       "title": "(MED \u2014 OPEN 2026-10-14) \u2014 Qwen3.8-27B prefills at 39 tok/s, four times worse than its parameter ratio predicts",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "omlx/model_settings.json"
       ]
@@ -1458,12 +1616,14 @@
       "id": "BUG-795",
       "title": "(LOW \u2014 OPEN 2026-10-14) \u2014 one ledger row carries a NULL model and 156,098,139 input tokens",
       "events": 1,
+      "retake": false,
       "artifacts": []
     },
     {
       "id": "BUG-797",
       "title": "(MED \u2014 OPEN 2026-10-15) \u2014 the `llmfit` preflight cell is a control that CANNOT FAIL",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "governance/MARKET-RESEARCH-QWEN3.8-HARNESS-2026-08-14.md",
         "governance/NOT-YET-EVALUATED-RESEARCH.md"
@@ -1473,6 +1633,7 @@
       "id": "BUG-800",
       "title": "(LOW \u2014 OPEN 2026-10-15) \u2014 the approved corpus-name rename is a CASCADE until it rides a re-ingest",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "governance/normalise_corpus_names_plan_20261015.json"
       ]
@@ -1481,6 +1642,7 @@
       "id": "BUG-802",
       "title": "(MED \u2014 OPEN 2026-10-15) \u2014 the $0 local engine does not survive a reboot, and nothing starts it",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "omlx_watchdog.py"
       ]
@@ -1489,6 +1651,7 @@
       "id": "BUG-803",
       "title": "(MED \u2014 OPEN 2026-10-15) \u2014 a prefill reading without the POOL STATE it was taken at is not comparable either",
       "events": 2,
+      "retake": false,
       "artifacts": [
         "config/bench_preflight.yaml",
         "config/engine.yaml",
@@ -1499,6 +1662,7 @@
       "id": "BUG-805",
       "title": "(MED \u2014 OPEN 2026-10-15) \u2014 decode is a function of CONTEXT LENGTH: the decode axis was measured on tiny prompts",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "config/agent_context.yaml"
       ]
@@ -1507,6 +1671,7 @@
       "id": "BUG-806",
       "title": "(LOW - OPEN 2026-10-15) - my bench wrote its receipt only on the SUCCESS path, so the two REFUSALS were not persisted",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "temp/prefill_bench_20261015.json",
         "temp/prefill_bench_20261015.py"
@@ -1516,6 +1681,7 @@
       "id": "BUG-810",
       "title": "(MED - OPEN 2026-10-15) - a YAML insert that re-parents a mapping passes every parse check and is caught only by the consumer",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "config/agent_context.yaml",
         "pipeline/harness_contract.py",
@@ -1526,6 +1692,7 @@
       "id": "BUG-811",
       "title": "(HIGH - OPEN 2026-10-15) - a new instrument told three lies before its own selftest was written",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "pipeline/model_loadability_probe.py",
         "pipeline/research_run.py"
@@ -1535,6 +1702,7 @@
       "id": "BUG-812",
       "title": "(MED - OPEN 2026-10-15) - a comment inserted into a plist silently broke the XML, and launchd reported only \"Input/output error\"",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "pipeline/omlx_engine_guard.sh"
       ]
@@ -1543,6 +1711,7 @@
       "id": "BUG-813",
       "title": "(MED - OPEN 2026-10-15) - the cache was enabled before its baseline was taken",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "pipeline/omlx_cache_enable.sh"
       ]
@@ -1551,6 +1720,7 @@
       "id": "BUG-815",
       "title": "(HIGH - OPEN 2026-10-15) - `goose run` was not bound to the local engine, so a headless agent run went elsewhere",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "config/agent_context.yaml",
         "config/goose/config.yaml",
@@ -1562,6 +1732,7 @@
       "id": "BUG-817",
       "title": "(HIGH - OPEN 2026-10-15) - a failed edit was read as a success, so two declared config blocks never existed while three instruments",
       "events": 2,
+      "retake": false,
       "artifacts": [
         "config/decisions.yaml",
         "config/engine.yaml",
@@ -1574,6 +1745,7 @@
       "id": "BUG-818",
       "title": "(MED - OPEN 2026-10-15) - the retire tool's dry run promises a park and its code performs a delete; and safe_delete would copy model",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "pipeline/omlx_retire_model.sh",
         "pipeline/safe_delete.py"
@@ -1583,6 +1755,7 @@
       "id": "BUG-819",
       "title": "(MED - OPEN 2026-10-15) - a face that says \"generated from the live oMLX registry\" was hand-copied and had drifted",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "config/r5_review_gate.yaml",
         "governance/eval_models.txt"
@@ -1592,6 +1765,7 @@
       "id": "BUG-820",
       "title": "(MED - OPEN 2026-10-15) - a guard artifact rewritten by a generic YAML dumper loses the comments that ARE the guard",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "governance/session_plan_20260924.yaml",
         "scripts/check_session_plan.py"
@@ -1601,6 +1775,7 @@
       "id": "BUG-832",
       "title": "(MED - OPEN 2026-10-15) \u2014 the session brain is the provider a CLOSED bug banned, and nothing in the repo can see it change",
       "events": 5,
+      "retake": true,
       "artifacts": [
         "DECISION-LOG.md",
         "config/agent_context.yaml",
@@ -1619,6 +1794,7 @@
       "id": "BUG-834",
       "title": "(MED - OPEN 2026-10-15) \u2014 a delegate's handle did not resolve, so the deliverable of an in-process delegation was unretrievable in the same",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "config/delegation_economy.yaml",
         "delegation_economy.py",
@@ -1629,6 +1805,7 @@
       "id": "BUG-836",
       "title": "(MED - OPEN 2026-10-15) - the R5 cross-family review route produced NO usable review from either local verifier, and one of the two",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "config/engine.yaml",
         "config/rail_registry.yaml",
@@ -1647,6 +1824,7 @@
       "id": "BUG-846",
       "title": "(LOW - OPEN 2026-10-16) - governance/buglog.md is a REGISTER while the intake assessment is only a DOCUMENT: a rejected research finding",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "config/decisions.yaml",
         "config/task_register.yaml",
@@ -1657,6 +1835,7 @@
       "id": "BUG-862",
       "title": "(MED \u2014 OPEN 2026-10-16) \u2014 scripts/census_source_names.py now measures TWO MATERIALISATIONS of one work and config/ingest_identity_gate.yaml",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "scripts/census_source_names.py"
       ]
@@ -1665,6 +1844,7 @@
       "id": "BUG-869",
       "title": "(MED \u2014 OPEN 2026-10-16) \u2014 pipeline/subagent_fanout.py delivered an `async: true` delegate as a FOREGROUND run that BLOCKED its parent, and",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "config/agent_context.yaml",
         "governance/delegate_journal.jsonl",
@@ -1681,6 +1861,7 @@
       "id": "BUG-876",
       "title": "(MED, OPEN 2026-10-17) \u2014 THE ATTRIBUTION CONTROL CANNOT GO GREEN ON THE REGISTRY IT MEASURES",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "DECISION-LOG.md",
         "config/decisions.yaml",
@@ -1692,6 +1873,7 @@
       "id": "BUG-877",
       "title": "(MED, OPEN 2026-10-17) \u2014 A GOVERNED WRITE TO THE HARNESS HOME DOES NOT SURVIVE: scripts/check_harness_homes.py reads CONFLICT again, and no",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "apply_provider_flip.py",
         "check_harness_homes.py",
@@ -1705,6 +1887,7 @@
       "id": "BUG-879",
       "title": "(LOW, OPEN 2026-10-17) \u2014 THE BIRTH RECORD NAMES A STDIO MEMBER BY ITS COMMAND, SO `scripts/goose_profile.py --born` CANNOT DISTINGUISH TWO",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "config/extension_profiles.yaml",
         "scripts/goose_profile.py"
@@ -1714,12 +1897,14 @@
       "id": "BUG-889",
       "title": "(MED, OPEN 2026-10-17) \u2014 `scripts/normalise_corpus_names.py --census` CANNOT SEE THE 6 NFD NAMES IT EXISTS TO CURE: ITS DEFECT CLASSES ARE",
       "events": 1,
+      "retake": false,
       "artifacts": []
     },
     {
       "id": "BUG-890",
       "title": "(MED, ADDRESSED 2026-10-17) \u2014 `AGENTS.md#delegate_rules` STILL CARRIES DELEGATE-002's \"SINGLE-SHOT ONLY / 6.8\u21920.4 tok/s COLLAPSE\", A CLAIM",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "AGENTS.md",
         "config/agent_surface.yaml"
@@ -1729,6 +1914,7 @@
       "id": "BUG-891",
       "title": "(MED, OPEN 2026-10-17) \u2014 `config/agent_surface.yaml`'s SWAP CHECKLIST NAMES A RENDER SOURCE THAT DOES NOT EXIST, SO EVERY CORRECTION TO",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "AGENTS.md",
         "CONTRACT.md",
@@ -1740,6 +1926,7 @@
       "id": "BUG-899",
       "title": "(MED \u2014 OPEN 2026-10-17) \u2014 `pipeline/stage0_convert.py` \u2014 `--book` CAN SILENTLY SKIP A WORK WHOSE NAME IT HAS SEEN BEFORE",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "stage0_convert.py"
       ]
@@ -1748,6 +1935,7 @@
       "id": "BUG-900",
       "title": "(MED \u2014 OPEN 2026-10-17) \u2014 A BOOK CAN PASS EVERY CONTAINER PROBE IN `pipeline/container_integrity.py` AND STILL BE UNCONVERTIBLE, AND THIS",
       "events": 2,
+      "retake": false,
       "artifacts": [
         "ADMISSION_PLAN_20261018.json"
       ]
@@ -1756,6 +1944,7 @@
       "id": "BUG-901",
       "title": "(MED \u2014 OPEN 2026-10-17) \u2014 `pipeline/ingest_gate.py` \u2014 THE INGEST DOOR COUNTS A WORK'S OWN CONVERSION AS A DUPLICATE OF ITSELF",
       "events": 2,
+      "retake": false,
       "artifacts": [
         "config/ingest_identity_gate.yaml",
         "pipeline/stage0_convert.py"
@@ -1765,6 +1954,7 @@
       "id": "BUG-902",
       "title": "(MED \u2014 OPEN 2026-10-17) \u2014 THE ROUTE-GRAPH DEBT WAS OVER ITS SHRINK-ONLY CEILING IN `config/capability_registry.yaml` BEFORE TODAY'S FINDINGS",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "config/capability_registry.yaml",
         "resolve_route.py",
@@ -1775,6 +1965,7 @@
       "id": "BUG-905",
       "title": "(MED \u2014 OPEN 2026-10-17) \u2014 THE KINDLE ENGINE EXISTS AND STILL CANNOT BE USED: config/ingest_identity_gate.yaml DECLARES A KIND FOLDER THAT",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "config/ingest_identity_gate.yaml"
       ]
@@ -1783,6 +1974,7 @@
       "id": "BUG-906",
       "title": "(LOW \u2014 OPEN 2026-10-17) \u2014 A READ-ONLY DELEGATE RUN CANNOT BE CLOSED AS `done`: scripts/delegate_journal.py REFUSES `--artifact none`",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "delegate_journal.py"
       ]
@@ -1791,6 +1983,7 @@
       "id": "BUG-909",
       "title": "(HIGH \u2014 OPEN 2026-10-17) \u2014 THE ONLY SHADOW RUNG THAT WORKS IS A SINGLE POINT OF FAILURE: EVERY LibGen FRONT ANSWERS `500",
       "events": 2,
+      "retake": false,
       "artifacts": [
         "scripts/acquire.py"
       ]
@@ -1799,12 +1992,14 @@
       "id": "BUG-911",
       "title": "(MED \u2014 OPEN 2026-10-17) \u2014 THE ONLY ROUTE INTO ANNA'S ARCHIVE IS A HEADED BROWSER WINDOW",
       "events": 3,
+      "retake": false,
       "artifacts": []
     },
     {
       "id": "BUG-912",
       "title": "(LOW \u2014 OPEN 2026-10-17) \u2014 An `open_access` ROUTE CAN DELIVER AN HTML LANDING PAGE FOR A DOI",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "pipeline/acquisition/adapters.py",
         "pipeline/acquisition/browser.py",
@@ -1815,6 +2010,7 @@
       "id": "BUG-914",
       "title": "(MED \u2014 OPEN 2026-10-17) \u2014 THE LANE RECORDS DELIVERY AND NEVER CUSTODY, SO IT PAID THE SHADOW PRICE FOR A WORK THE CORPUS ALREADY HELD",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "governance/evidence/ACQ_LANDED_LEDGER.md",
         "index.jsonl",
@@ -1825,6 +2021,7 @@
       "id": "BUG-915",
       "title": "(MED \u2014 OPEN 2026-10-17) \u2014 THE DOCLING BUDGET'S DECLARED BASIS IS **BYTES**, AND BYTES DO NOT PREDICT CONVERSION COST (MEASURED r = \u22120.131)",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "governance/evidence/APPLIER_POPULATION_AUDIT_20261017.json",
         "pipeline/stage0_convert.py"
@@ -1834,12 +2031,14 @@
       "id": "BUG-919",
       "title": "(MED, OPEN 2026-10-18) \u2014 A SECOND ARTEFACT DEFECT: WHITESPACE PADDING, AND ARTEFACTS NO ENGINE PRODUCED",
       "events": 1,
+      "retake": true,
       "artifacts": []
     },
     {
       "id": "BUG-921",
       "title": "(MED, OPEN 2026-10-18) \u2014 19 DUPLICATE STEMS (38 FILES) IN THE CORPUS MD FROM FILENAME PUNCTUATION DRIFT; NO PER-WORK DEDUP KEY",
       "events": 3,
+      "retake": true,
       "artifacts": [
         "Book.md",
         "Rand.md",
@@ -1853,6 +2052,7 @@
       "id": "BUG-948",
       "title": "(MED, OPEN 2026-10-19) \u2014 owner_marks.rule_digest is a whole-file sha256; any append to the rule file stale-ifies the pair object",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "agent/adapters/goose/apply_provider_flip.py",
         "check_harness_homes.py",
@@ -1866,6 +2066,7 @@
       "id": "BUG-950",
       "title": "(HIGH, OPEN 2026-10-20) \u2014 THE HARNESS ABORTS A LOCAL-MODEL REQUEST AT ~120 s AND REPORTS IT AS \"Failed to read response body: error",
       "events": 2,
+      "retake": false,
       "artifacts": [
         "AGENTS.md",
         "config/goose/config.yaml",
@@ -1878,6 +2079,7 @@
       "id": "BUG-951",
       "title": "(HIGH, OPEN 2026-10-20) \u2014 gpt-oss-20b-MXFP4-Q8 (`GOOSE_PLANNER_MODEL`) EMITS A MALFORMED HARMONY HEADER, SO TOOL NAMES ARRIVE AS",
       "events": 6,
+      "retake": false,
       "artifacts": [
         "_clean_guard_IDENTICAL_RETRY.json",
         "_clean_guard_NUDGE.json",
@@ -1895,12 +2097,14 @@
       "id": "BUG-964",
       "title": "(LOW, OPEN 2026-10-22) \u2014 gpt-oss-20b same-row verdict flip: NONE(0.1) -> MATCH(0.85) on R111 (determinism unverified)",
       "events": 2,
+      "retake": false,
       "artifacts": []
     },
     {
       "id": "BUG-967",
       "title": "(LOW, OPEN 2026-10-23) \u2014 the Phase 0 receipt reports S0.5 as \"identical\" over two EMPTY sets",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "governance/PHASE0_IDEMPOTENCY_REPORT.md",
         "idem_b/checkpoint.jsonl",
@@ -1913,6 +2117,7 @@
       "id": "BUG-972",
       "title": "(LOW, OPEN 2026-10-23) \u2014 `r5_code_review.py --out <a path outside the repo>` writes the verdict, then DIES with a traceback",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "config/r5_review_gate.yaml",
         "governance/r5_reviews.jsonl",
@@ -1925,6 +2130,7 @@
       "id": "BUG-992",
       "title": "(HIGH \u2014 OPEN 2026-10-24) \u2014 the S4 writer derives classification_status from failure_mode LENGTH, not from status, so a long-fm row",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "pipeline/stage4_merge.py",
         "scripts/reinject_bug198_singletons.py",
@@ -1935,6 +2141,7 @@
       "id": "BUG-999",
       "title": "(MED \u2014 OPEN 2026-10-24) \u2014 the store mutated at 19:07:30 with NO MUTATION_JOURNAL entry: the single-concept write path bypasses the",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "governance/MUTATION_JOURNAL.jsonl",
         "pipeline/insert_single_concept.py",
@@ -1946,6 +2153,7 @@
       "id": "BUG-1001",
       "title": "(LOW, OPEN 2026-10-25) \u2014 `guard_stacks_single_source.py` went RED once on a transient engine blip, so a flaky live-dependency can write a",
       "events": 2,
+      "retake": false,
       "artifacts": [
         "config/gov_sync.yaml",
         "guard_stacks_single_source.py",
@@ -1959,6 +2167,7 @@
       "id": "BUG-1002",
       "title": "(LOW - OPEN 2026-10-25) - the delegate journal's END vocabulary cannot express a READ-ONLY run: `done` demands an artifact, and",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "config/agent_surface.yaml",
         "governance/evidence/R5_REVIEW_20261025_BUG481.md",
@@ -1969,6 +2178,7 @@
       "id": "BUG-1024",
       "title": "(MED - OPEN, OWNER-OWED 2026-10-26) - the oMLX Hugging Face token has NO Settings surface: two instructions named a door that does not",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "Support/oMLX/config.json",
         "config.json",
@@ -1979,6 +2189,7 @@
       "id": "BUG-1028",
       "title": "(LOW - OPEN 2026-10-26, RE-SCOPED out of BUG-1020 limb 2) - a delegate failure is reported as the word `Other`: the harness names no cause,",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "scripts/delegate_journal.py"
       ]
@@ -1987,6 +2198,7 @@
       "id": "BUG-1030",
       "title": "(MED, OPEN 2026-10-26) \u2014 the governance rail surface accreted five hidden couplings, so any consolidation is a non-atomic cascade (future",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "config/corroboration_collapse.yaml",
         "config/rail_mutations.yaml",
@@ -2001,6 +2213,7 @@
       "id": "BUG-1033",
       "title": "(MED, OPEN 2026-10-26) - market research had NO reference-class obligation, so a 2x throughput gap to a rival RUNTIME sat undetected across",
       "events": 2,
+      "retake": false,
       "artifacts": [
         "governance/RESEARCH_SWEEP_20261114_E_MEANS_AND_RAG_LANDSCAPE.md",
         "robots.txt"
@@ -2010,6 +2223,7 @@
       "id": "BUG-1034",
       "title": "(HIGH, OPEN 2026-10-26) - the execute_javascript bridge ran each tools.call TWICE, so one append landed TWO identical blocks in AGENTS.md",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "AGENTS.md"
       ]
@@ -2018,6 +2232,7 @@
       "id": "BUG-1035",
       "title": "(MED, OPEN 2026-10-26) - the decision register has NO governed append route, so every hand append leaves its bytes attributable to no",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "config/decisions.yaml",
         "governance/MUTATION_JOURNAL.jsonl",
@@ -2032,6 +2247,7 @@
       "id": "BUG-1036",
       "title": "(MED, OPEN 2026-10-26) - DECISION-LOG's tier tables lag the register by 22 records and NO rail can tell that from curation: the face",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "DECISION-LOG.md",
         "config/decisions.yaml",
@@ -2043,6 +2259,7 @@
       "id": "BUG-1041",
       "title": "(MED, OPEN) - a reviewer's stability cannot be re-measured: model_eval_suite has no re-run channel",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "tools/model_eval_suite.py"
       ]
@@ -2051,6 +2268,7 @@
       "id": "BUG-1049",
       "title": "(LOW, OPEN 2026-10-27) - the severity vocabulary is DECLARED as MED and WRITTEN as MEDIUM: 20 headings use the undeclared word, and a bug",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "config/gov_sync.yaml",
         "scripts/gov_sync.py"
@@ -2060,6 +2278,7 @@
       "id": "BUG-1050",
       "title": "(HIGH, OPEN 2026-10-27) - `hf cache prune` names the SERVED snapshot of a live model as \"detached\", and `du -shL` reports 48G for a 16G",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "added_tokens.json",
         "scripts/check_delete_target.py"
@@ -2069,6 +2288,7 @@
       "id": "BUG-1051",
       "title": "(HIGH, OPEN 2026-10-27) - oMLX 0.7.3rc1 makes the RATIFIED advisory best-arm UNLOADABLE (pplx-decider -> HTTP 409 on both endpoints), and",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "config/pipeline_config.yaml"
       ]
@@ -2077,6 +2297,7 @@
       "id": "BUG-1052",
       "title": "(MED, OPEN 2026-10-27) - rc1 ships `specprefill_enabled: true` on three models whose prompts never reach its 8192-token trigger: a",
       "events": 2,
+      "retake": false,
       "artifacts": [
         "omlx/model_settings.json",
         "omlx/model_settings.py",
@@ -2089,6 +2310,7 @@
       "id": "BUG-1053",
       "title": "(MED, OPEN 2026-10-27) - the documented \u00a77.1 re-baseline command cannot run on this host: bare `python3` is /usr/bin/python3, which has no",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "governance/CALIBRATION_ROLE_MARKET_20261027.md",
         "scripts/specdec_probe.py",
@@ -2099,12 +2321,14 @@
       "id": "BUG-1054",
       "title": "(MED, OPEN 2026-10-27) - the delete-safety test has TWO more holes: the served portfolio spans 3 roots, and the engine's pool (17 ids) is",
       "events": 1,
+      "retake": false,
       "artifacts": []
     },
     {
       "id": "BUG-1055",
       "title": "(MED, OPEN 2026-10-27) - `plan` and `analyze` are assigned on SPEED alone: a REAP-pruned 19B now holds both over a 27B, and nothing",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "config/hardware_profile.yaml",
         "governance/kv_working_set.jsonl",
@@ -2115,6 +2339,7 @@
       "id": "BUG-1056",
       "title": "(MED, OPEN 2026-10-27) - the handover was UNRUNNABLE AS WRITTEN: interactive zsh does not treat `#` as a comment, so the verification line",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "tmp/x.sh"
       ]
@@ -2123,6 +2348,7 @@
       "id": "BUG-1057",
       "title": "(MED, OPEN 2026-10-27) - after the bytes were deleted the engine still ADVERTISED the model and kept its full flag set: a declaration with",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "admin/routes.py",
         "model_discovery.py",
@@ -2135,12 +2361,14 @@
       "id": "BUG-1058",
       "title": "(MED, OPEN 2026-10-27) - `hf cache delete` reported \"freed 24.1G\" with no measured counterpart: the cache arithmetic accounts for the 14G",
       "events": 1,
+      "retake": false,
       "artifacts": []
     },
     {
       "id": "BUG-1059",
       "title": "(MED, OPEN 2026-10-27) - the inventory has a reference axis no check follows: one model's weight shards are symlinks INTO another model's",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "config/delete_safety.yaml",
         "governance/r5_reviews.jsonl",
@@ -2151,6 +2379,7 @@
       "id": "BUG-1064",
       "title": "(MED, OPEN 2026-10-27, root cause MEASURED and named) - a reasoning model cannot emit a verdict at the declared budget:",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "governance/model_eval_checkpoint.jsonl"
       ]
@@ -2159,6 +2388,7 @@
       "id": "BUG-1069",
       "title": "(MED, OPEN 2026-10-27) - the store census partitions the HUB, so a store the engine also writes is outside every class it can report - and",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "config/engine.yaml",
         "config/specdec_m1.yaml"
@@ -2168,6 +2398,7 @@
       "id": "BUG-1074",
       "title": "(LOW, OPEN 2026-10-27) - the delegate journal's `--model` is a CALLER'S DECLARATION and nothing compares it to the model that did the work,",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "config/r5_review_gate.yaml",
         "delegate_journal.py",
@@ -2179,6 +2410,7 @@
       "id": "BUG-1076",
       "title": "(MED, OPEN 2026-10-27) - \"unverifiable\" is ONE word for a harmless duplicate id and for a role model that cannot be reached, and nothing",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "config/pipeline_config.yaml",
         "scripts/agent_context_probe.py"
@@ -2188,6 +2420,7 @@
       "id": "BUG-1077",
       "title": "(MED, OPEN 2026-10-27) - THE RECEIPT LEDGER HAS NO WRITER: `governance/calibration_receipts.jsonl` is declared append-only, 36 rows rest on",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "config/hardware_profile.yaml",
         "config/model_roles.yaml",
@@ -2201,6 +2434,7 @@
       "id": "BUG-1103",
       "title": "(MED, OPEN 2026-10-28) \u2014 THE GOVERNED WRITER IS R5-UNREVIEWABLE: `scripts/recompute_decision_summary.py` is 119,095 chars and gpt-oss-20b",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "config/artifact_ownership.yaml",
         "config/decisions.yaml",
@@ -2216,6 +2450,7 @@
       "id": "BUG-1106",
       "title": "(MED, OPEN 2026-10-28) \u2014 THE PROMOTED gpt-oss DEEP REVIEWER IS DECLARED BUT NOT MECHANICALLY ENFORCED AT ANY LANDING BOUNDARY",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "config/engine.yaml",
         "config/r5_review_gate.yaml",
@@ -2230,6 +2465,7 @@
       "id": "BUG-1107",
       "title": "(MED, OPEN 2026-10-28) \u2014 harness_policy.yaml L4 STILL ROUTES interactive_edit_loop_short_context TO gemma, A native_two_step_fail MODEL \u2014 A",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "config/harness_policy.yaml"
       ]
@@ -2238,12 +2474,14 @@
       "id": "BUG-1113",
       "title": "(MED, OPEN 2026-10-30) \u2014 THE `toolcalling` CELL DECLARES `max_tokens=200` WHILE THE VERIFIER'S `thinking_budget` IS 256, SO A REASONING",
       "events": 2,
+      "retake": false,
       "artifacts": []
     },
     {
       "id": "BUG-1126",
       "title": "(MED, OPEN 2026-10-31) - the M1 environment gate REFUSES a run launched from a wrapper, because the wrapper's own command line carries the",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "temp/run_bug1125_remeasure.py",
         "tools/bench_preflight.py",
@@ -2254,6 +2492,7 @@
       "id": "BUG-1133",
       "title": "(MED, OPEN 2026-10-31) - `~/.omlx/drafts` holds real model bytes and is NOT in the delete-safety roots, so the four-axis gate answers \"not",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "check_delete_target.py",
         "config/delete_safety.yaml",
@@ -2265,6 +2504,7 @@
       "id": "BUG-1136",
       "title": "(MED, OPEN 2026-10-31) - a rail verdict may promote a PROXY measurement to a fact about the subject, and nothing in the working rules names",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "governance/buglog.md",
         "pipeline/model_lazyload.py",
@@ -2275,6 +2515,7 @@
       "id": "BUG-1141",
       "title": "(HIGH, OPEN 2026-10-31) \u2014 THE RESOLVER SEATS THREE ROLES FROM A GATE ROW IT CANNOT RE-DERIVE: the bench it reads carries no",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "config/hardware_profile.yaml",
         "governance/plan_quality_gate_bench.jsonl",
@@ -2286,6 +2527,7 @@
       "id": "BUG-1150",
       "title": "(MED, OPEN 2026-10-31) \u2014 THE REGISTER OF RECORD FOR TASKS HAS NO OWNERSHIP DECLARATION AT ALL",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "MASTER-TASK-REGISTER.md",
         "config/artifact_ownership.yaml",
@@ -2298,6 +2540,7 @@
       "id": "BUG-1152",
       "title": "(MED, OPEN 2026-10-31) \u2014 THE EMBEDDING FUNCTION HAS NO DECLARED IDENTITY, SO A BACKEND SWAP CHANGES SEMANTICS IN SILENCE",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "embeddings.py",
         "governance/embedding_identity_pooling_T320.json",
@@ -2309,6 +2552,7 @@
       "id": "BUG-1154",
       "title": "(MED, OPEN 2026-10-31) \u2014 THE ADVERTISED WINDOW IS A TOTAL WINDOW, AND NO ROUTE RECORDS THE PROMPT CEILING, SO A \"128K LOOP\" READS AS",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "config/agent_context.yaml",
         "scripts/agent_context_probe.py",
@@ -2319,6 +2563,7 @@
       "id": "BUG-1156",
       "title": "(MED, OPEN 2026-10-31) \u2014 A DELEGATE INHERITS NO PATH AND NO TURN BUDGET TO SPARE, SO A COMMAND THAT WORKS IN THE PARENT FAILS IN THE CHILD",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "config/agent_context.yaml"
       ]
@@ -2327,6 +2572,7 @@
       "id": "BUG-1159",
       "title": "(MED, OPEN 2026-11-01) - `write_document` REPORTS `mode=\"regenerate\"` FOR EVERY WHOLE-DOCUMENT WRITE, APPENDS INCLUDED, SO THE JOURNAL",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "config/decisions.yaml",
         "governance/MUTATION_JOURNAL.jsonl",
@@ -2341,6 +2587,7 @@
       "id": "BUG-1160",
       "title": "(HIGH, OPEN 2026-11-01) - THE BOOT SEQUENCE CHECKS THE ENGINE AND STARTS NOTHING, SO A SESSION OPENED ONTO A DEAD ENGINE FAILS EVERY LOCAL",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "AGENTS.md",
         "agent/session_seed.yaml",
@@ -2354,6 +2601,7 @@
       "id": "BUG-1162",
       "title": "(MED, OPEN 2026-11-01) - THE CLOUD PROVIDER ID RESOLVES BUT ITS DEFINITION HOME IS NOT LOCATABLE BY INSPECTION, SO AN EDIT TO THE CLOUD",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "config.yaml",
         "config/escalation_policy.yaml",
@@ -2365,6 +2613,7 @@
       "id": "BUG-1165",
       "title": "(MED, OPEN 2026-11-01) \u2014 thinking effort is a GLOBAL harness knob, so a cheap escalation cannot turn reasoning off",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "config/goose/config.yaml",
         "temp/cost_lever_probe_20261101.json"
@@ -2374,6 +2623,7 @@
       "id": "BUG-1166",
       "title": "(LOW, OPEN 2026-11-01) \u2014 the provider started billing for server-side Search & Fetch per request on 2026-10-31T16:00Z, and whether this",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "scripts/cloud_balance.py"
       ]
@@ -2382,6 +2632,7 @@
       "id": "BUG-1178",
       "title": "(HIGH, OPEN 2026-11-01) \u2014 AN AGENT'S MOST DANGEROUS WRITE IS OUTSIDE THE HORIZON OF EVERY RAIL",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "agents/skills/maxwell-os-rules/SKILL.md",
         "check_repo_integrity.py",
@@ -2392,6 +2643,7 @@
       "id": "BUG-1179",
       "title": "(HIGH, OPEN 2026-11-01) \u2014 THE CONTEXT WINDOW IS A TASK-SHAPING CONSTRAINT: a 125,592-byte input cost 19 compactions, half the brain's",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "AGENTS.md",
         "scripts/lib/constants.py",
@@ -2402,6 +2654,7 @@
       "id": "BUG-1181",
       "title": "(HIGH, OPEN 2026-11-01) \u2014 AN UNLOAD OF ANY RESIDENT MODEL STOPS THE SCHEDULER THAT EVERY OTHER RESIDENT MODEL IS USING, so the caller sees",
       "events": 3,
+      "retake": false,
       "artifacts": [
         "config/engine.yaml",
         "governance/S2_LANE23_PREFLIGHT_20261114.md",
@@ -2413,6 +2666,7 @@
       "id": "BUG-1190",
       "title": "(LOW, OPEN 2026-11-02) \u2014 THE FILE THAT DECIDES WHICH RAILS RUN CANNOT BE REVIEWED AT ALL: the justfile is 3,324 chars past the reviewer's",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "run_ladder.py",
         "scripts/recompute_decision_summary.py"
@@ -2422,6 +2676,7 @@
       "id": "BUG-1195",
       "title": "(MED, OPEN 2026-11-02) \u2014 THE INSTRUMENT DOES NOT REACH THE REGIME THAT FAILED: the reviewer's worst observed failure is a 62,743-character",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "scripts/lib/calib_reading.py",
         "scripts/recompute_decision_summary.py",
@@ -2432,6 +2687,7 @@
       "id": "BUG-1199",
       "title": "(MED, OPEN 2026-11-02) \u2014 ONE RUN IS ONE DRAW, AND THE OVER-BLOCK RATE HAS NO CEILING: the same fixture item was answered INSUFFICIENT on",
       "events": 2,
+      "retake": false,
       "artifacts": [
         "brief_derive.py",
         "governance/model_eval_checkpoint.jsonl",
@@ -2443,6 +2699,7 @@
       "id": "BUG-1202",
       "title": "(MED, OPEN 2026-11-02) \u2014 A TASK ROW'S `source:` IS FROZEN **AND** UNRAILED, SO A CITATION TO A DECISION THAT DOES NOT EXIST CAN NEITHER BE",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "pipeline/pipeline_paths.py",
         "pipeline/query.py",
@@ -2454,6 +2711,7 @@
       "id": "BUG-1204",
       "title": "(MED, OPEN 2026-11-02) \u2014 PROSE INSIDE AN append_only FILE CANNOT BE CORRECTED, SO A DATED MEASUREMENT'S UNDATED CONCLUSION OUTLIVES ITS",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "config/decisions.yaml",
         "config/decisions_policy.yaml",
@@ -2464,6 +2722,7 @@
       "id": "BUG-1206",
       "title": "(MED, OPEN 2026-11-03) \u2014 A REGISTER THAT CANNOT CORRECT ITS OWN PROSE: `config/task_register.yaml` refuses every cell but",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "config/model_assignments.yaml",
         "config/task_register.yaml",
@@ -2477,6 +2736,7 @@
       "id": "BUG-1207",
       "title": "(HIGH, OPEN 2026-11-03) \u2014 THE ROUTING HOME HAS NO OWNER: `config/model_assignments.yaml` is the file that actually carries a role and it is",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "artifact_ownership.yaml",
         "config/artifact_ownership.yaml",
@@ -2490,6 +2750,7 @@
       "id": "BUG-1232",
       "title": "(MED, OPEN 2026-11-03) \u2014 67 RECIPES END IN `|| [ $? -eq 2 ]`, SO 67 WAYS TO SAY \"CANNOT MEASURE\" EXIT 0",
       "events": 2,
+      "retake": false,
       "artifacts": [
         "config/capability_registry.yaml",
         "scripts/resolve_route.py"
@@ -2499,6 +2760,7 @@
       "id": "BUG-1238",
       "title": "(MED, OPEN 2026-11-04) \u2014 NINE LEDGERS ARE STILL APPENDED BY READ-MODIFY-REPLACE, WHILE THE GUARDED APPENDER THAT NOW HOLDS A LOCK EXISTS",
       "events": 2,
+      "retake": false,
       "artifacts": [
         "anchor4_domain_vote_checkpoint.jsonl",
         "apply_gold_reattach.py",
@@ -2533,6 +2795,7 @@
       "id": "BUG-1239",
       "title": "(HIGH, OPEN 2026-11-04) \u2014 `MAXWELL_RUN_ID` IS DERIVED FROM A SECOND-RESOLUTION STAMP, SO TWO PIPELINE RUNS STARTED IN ONE SECOND SHARE THE",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "pipeline/pipeline_paths.py",
         "pipeline/run_monitor.py",
@@ -2543,6 +2806,7 @@
       "id": "BUG-1246",
       "title": "(MED, OPEN 2026-11-04) \u2014 the free lane has no audit independent of its own door: the fan-out ledger's only reader is a selftest fixture, so",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "governance/free_delegate_fanout.jsonl",
         "scripts/free_tier_delegate_selftest.py",
@@ -2553,6 +2817,7 @@
       "id": "BUG-1254",
       "title": "(MED, OPEN 2026-11-04) \u2014 THE DECLARED REVIEW WIDTH CAN COST VERDICT QUALITY",
       "events": 2,
+      "retake": false,
       "artifacts": [
         "buglog.md",
         "check_buglog_coverage.py",
@@ -2579,6 +2844,7 @@
       "id": "BUG-1258",
       "title": "(MED, OPEN 2026-11-04) \u2014 A RAIL THAT EXISTS BECAUSE A MODEL COULD NOT DO SOMETHING HAS NO EXPIRY AND NO RE-TEST",
       "events": 2,
+      "retake": false,
       "artifacts": [
         "config/model_roles.yaml",
         "config/r5_review_gate.yaml",
@@ -2592,6 +2858,7 @@
       "id": "BUG-1261",
       "title": "(MED, OPEN 2026-11-05) \u2014 THE WHOLE-SET VERDICT DEPENDS ON WHICH `python3` THE CALLER EXPORTED: the same tree, the same head and the same",
       "events": 2,
+      "retake": false,
       "artifacts": [
         "config/pipeline_config.yaml",
         "pipeline/run_ladder.py",
@@ -2606,6 +2873,7 @@
       "id": "BUG-1264",
       "title": "(MED, OPEN 2026-11-05) \u2014 THE DEEP-TIER REVIEW JUDGES THE FILE, NOT THE DIFF, SO A ONE-LINE FIX INHERITS THE FILE'S STANDING VERDICT AND THE",
       "events": 2,
+      "retake": false,
       "artifacts": [
         "config/r5_review_gate.yaml",
         "governance/RESEARCH_SWEEP_20261114_E_MEANS_AND_RAG_LANDSCAPE.md",
@@ -2624,6 +2892,7 @@
       "id": "BUG-1280",
       "title": "(MED, OPEN 2026-11-05) - FOUR CLAIMS THIS SITTING PUBLISHED THAT ITS OWN MEASUREMENT DOES NOT SUPPORT, FOUND BY THE FORENSIC AUDIT IT",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "DECISION-LOG.md",
         "config/acquisition.yaml",
@@ -2634,6 +2903,7 @@
       "id": "BUG-1285",
       "title": "(MED, OPEN 2026-11-05) - THE DEEP REVIEWER RETURNED INSUFFICIENT AND THEN APPROVE ON THE SAME PRE-IMAGE, SO AN APPROVE OBTAINED BY",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "governance/r5_review_gate.jsonl",
         "route_mint.py",
@@ -2645,6 +2915,7 @@
       "id": "BUG-1299",
       "title": "(MED, OPEN 2026-11-06) \u2014 THE `claim_unsupported` CLASS READS A REPORT **NO STAGE WRITES**: `gaps.verify_report` names",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "config/acquisition.yaml",
         "pipeline/acquisition/gaps.py",
@@ -2657,6 +2928,7 @@
       "id": "BUG-1303",
       "title": "(MED, OPEN 2026-11-06) \u2014 `search_vector` CANNOT SAY WHICH MODE ANSWERED: the vector leg degrades to FTS, returns rows with NO `distance`,",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "pipeline/acquisition/primitive_readings.py",
         "pipeline/retrieve.py",
@@ -2667,6 +2939,7 @@
       "id": "BUG-1306",
       "title": "(LOW, OPEN 2026-11-06) \u2014 A REGISTER ROW'S TITLE RESTATED A MEASUREMENT, AND NOBODY RE-MEASURED IT: T-337 said 98,495 chars for a file that",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "config/task_register.yaml",
         "scripts/gov_sync.py",
@@ -2679,6 +2952,7 @@
       "id": "BUG-1320",
       "title": "(MED, OPEN 2026-11-06) \u2014 THE LADDER DECLARES WHAT EACH FREE RUNG IS FOR, AND NOTHING READS IT: a wave may put the 1M-token question on the",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "config/agent_context.yaml",
         "free_fanout_plan.py",
@@ -2690,6 +2964,7 @@
       "id": "BUG-1333",
       "title": "(HIGH, OPEN 2026-11-07) \u2014 THE GOLDEN SET WAS ANCHORED FROM THE LIST IT IS SCORED AGAINST, SO recall@10 = 1.000 IS AN ARITHMETIC IDENTITY,",
       "events": 2,
+      "retake": false,
       "artifacts": [
         "config/measurement_baselines.yaml",
         "config/pipeline_config.yaml",
@@ -2700,6 +2975,7 @@
       "id": "BUG-1337",
       "title": "(HIGH, OPEN 2026-11-07) \u2014 58 OF 69 DECLARED FEEDS DELIVER NOTHING, AND NOTHING IN THE TREE READS feed.opml AT ALL",
       "events": 2,
+      "retake": false,
       "artifacts": [
         "config/research_sources.yaml"
       ]
@@ -2708,6 +2984,7 @@
       "id": "BUG-1338",
       "title": "(MED, OPEN 2026-11-07) \u2014 THE BILL IS AN INPUT BILL, AND THE ONE POLICY THAT GOVERNS WHICH MODEL PAID FOR IT CANNOT BE CHECKED AFTER THE FACT",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "config/escalation_policy.yaml",
         "pipeline/delegation_economy.py"
@@ -2717,6 +2994,7 @@
       "id": "BUG-1340",
       "title": "(MED, OPEN 2026-11-07) \u2014 THE ATTENTION LANE HAS NO RSS DOOR, AND THE BLOCKED THING WAS NEVER THE CAPABILITY: THE OPEN WEB SERVES LISTINGS",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "config/research_sources.yaml",
         "scripts/lib/research_doors.py",
@@ -2728,6 +3006,7 @@
       "id": "BUG-1342",
       "title": "(MED, OPEN 2026-11-07) \u2014 ONE `safe_append` INVOCATION WROTE THE SAME 60-LINE BLOCK TWICE INTO THE CANONICAL BUG REGISTER, AND NOTHING",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "bug_status.json",
         "governance/buglog.md",
@@ -2739,6 +3018,7 @@
       "id": "BUG-1343",
       "title": "(HIGH, OPEN 2026-11-07) \u2014 AN OBEYED DIRECTIVE BECOMES A `route=NULL` THAT NOTHING DISTINGUISHES FROM A GENUINE FINDING",
       "events": 7,
+      "retake": false,
       "artifacts": [
         "bug1343_ask_shape_probe_20261109.py",
         "config/pipeline_config.yaml",
@@ -2763,6 +3043,7 @@
       "id": "BUG-1348",
       "title": "(HIGH, OPEN 2026-11-07) \u2014 THE DOOR CANNOT SAY \"THE CORPUS HAS NO ANSWER\": no score, no distance, no abstention, so an agent reads a lexical",
       "events": 2,
+      "retake": false,
       "artifacts": [
         "config/golden/retrieval_queries.yaml",
         "config/pipeline_config.yaml",
@@ -2776,6 +3057,7 @@
       "id": "BUG-1358",
       "title": "(LOW, OPEN 2026-11-09) \u2014 FOUR MODULES APPLY THE `reasoning_off_prefix` THE CONFIG DECLARES AND THE S2 EXTRACTION PATH APPLIES NONE OF IT",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "config/pipeline_config.yaml",
         "governance/EVIDENCE_20261114_S2_TIME_AND_FREE_TIER.md",
@@ -2786,6 +3068,7 @@
       "id": "BUG-1361",
       "title": "(MED, OPEN 2026-11-09) \u2014 THE OWNER LANE HAS READ ZERO SINCE IT WAS BUILT, BECAUSE AN OWNER ACT IS NEVER PARKED AS A ROW",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "config/gov_sync.yaml",
         "config/task_register.yaml",
@@ -2798,6 +3081,7 @@
       "id": "BUG-1362",
       "title": "(MED, OPEN 2026-11-09) \u2014 THE DB BACKUP WAS FIXED AND THE ROTATION IT WAS ORDERED WITH WAS NEVER BUILT, SO SEVEN WEEKS OF SNAPSHOTS",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "config/retention.yaml",
         "governance/evidence/reclaim_receipt_20261109.json",
@@ -2810,6 +3094,7 @@
       "id": "BUG-1363",
       "title": "(MED, OPEN 2026-11-09) \u2014 A GATE IS PROSE NO INSTRUMENT READS, SO ITS TWO CHECKABLE CLAIMS GO UNCHECKED: THE COMMANDS IT NAMES AND THE",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "governance/evidence/reclaim_audit_20261109.json",
         "scripts/bench_preflight.py",
@@ -2821,6 +3106,7 @@
       "id": "BUG-1366",
       "title": "(LOW, OPEN 2026-11-09) \u2014 A RESTART RE-DERIVES THE ENGINE'S `default_model`, WHILE TWO CONFIG FILES CARRY HAND-WRITTEN CLAIMS ABOUT WHICH",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "config/agent_context.yaml",
         "config/model_assignments.yaml",
@@ -2832,6 +3118,7 @@
       "id": "BUG-1367",
       "title": "(MED, OPEN 2026-11-09) \u2014 THE LANE CENSUS CLASSIFIES BY \"THE PATH EXISTS\", NOT \"THE INSTRUMENT CAN DECIDE\", AND DROPS DECLARATIONS FOUR MORE",
       "events": 8,
+      "retake": false,
       "artifacts": [
         "bug_lanes_20261109.json",
         "bug_lanes_20261110_104928_0674e18a.json",
@@ -2849,6 +3136,7 @@
       "id": "BUG-1373",
       "title": "(HIGH, PARTIALLY FIXED 2026-11-09) - AN ADMIN-API RESTART CAN LEAVE THE ENGINE DOWN WITH THE APP ALIVE, AND THE ENGINE GUARD COULD NOT HEAL",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "config/engine.yaml",
         "omlx/omlx_engine_guard.sh",
@@ -2860,6 +3148,7 @@
       "id": "BUG-1380",
       "title": "(HIGH, OPEN 2026-11-10) \u2014 THE REGISTER SAYS gpt-oss CAN TAKE 131,072 TOKENS AND THE ENGINE REFUSES 32,866: NOTHING CONTESTS A DECLARED",
       "events": 3,
+      "retake": true,
       "artifacts": [
         "agent_context.yaml",
         "check_seat_claim.py",
@@ -2879,6 +3168,7 @@
       "id": "BUG-1382",
       "title": "(HIGH, OPEN 2026-11-10) \u2014 A 135K-TOKEN PREFILL STARVES THE WHOLE ENGINE FOR QUARTER OF AN HOUR AND LOGS NOTHING WHILE IT DOES: the operator",
       "events": 2,
+      "retake": false,
       "artifacts": [
         "config/eval_integrity.yaml",
         "config/seat_receipts.yaml",
@@ -2890,6 +3180,7 @@
       "id": "BUG-1384",
       "title": "(MED, OPEN 2026-11-10) \u2014 A HANDOFF RESTATED A TASK STATE FROM MEMORY AND OFFERED A 14 GB RE-DOWNLOAD OF BYTES THE OWNER HAD ALREADY ORDERED",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "config/engine.yaml",
         "config/task_register.yaml",
@@ -2907,6 +3198,7 @@
       "id": "BUG-1392",
       "title": "(MED, OPEN 2026-11-11) \u2014 THE RESIDENCY PREDICATE IS A LOWER BOUND, SO A HOLDER CAN PASS IT AND STILL FORCE A PREFILL THROTTLE: the number",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "config/hardware_profile.yaml",
         "scripts/resolve_route.py",
@@ -2917,6 +3209,7 @@
       "id": "BUG-1395",
       "title": "(HIGH, OPEN 2026-11-11) - two records were minted with `write_guard.append_lines`, so the SEMANTIC mint gate never ran, and the registry",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "config/decisions.yaml",
         "scripts/check_supersession_graph.py",
@@ -2930,6 +3223,7 @@
       "id": "BUG-1400",
       "title": "(MED, OPEN 2026-11-11) - the buglog has no repair route for an entry whose BODY names an id that carries no heading, so the only exit is a",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "check_bug_status.py",
         "check_register_divergence.py",
@@ -2940,6 +3234,7 @@
       "id": "BUG-1406",
       "title": "(MED, OPEN 2026-11-11) \u2014 THE MISSION WORKLIST IS STATED IN TWO UNITS THAT DIFFER BY TEN, and the operative one is the DOOR's, not the byte",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "governance/ADMISSION_PLAN_20261111.json",
         "plan_admission.py",
@@ -2951,6 +3246,7 @@
       "id": "BUG-1407",
       "title": "(LOW, OPEN 2026-11-11) \u2014 FIVE KEEP/AGE PARAMETERS IN config/retention.yaml ARE READ BY NOTHING, so the regenerable proposal applies no age",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "apply_reclaim.py",
         "config/retention.yaml",
@@ -2963,6 +3259,7 @@
       "id": "BUG-1408",
       "title": "(MED, OPEN 2026-11-11) \u2014 160 OF THE DOOR'S 185 NAME-DEFECT ROWS CANNOT BE NAMED BY THE ONLY NAMING INSTRUMENT, AND THE 25 THAT CAN HAVE NO",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "SOURCE_RENAME_PLAN_20261016.json",
         "SOURCE_RENAME_PLAN_20261017.json",
@@ -2980,6 +3277,7 @@
       "id": "BUG-1410",
       "title": "(MED, OPEN 2026-11-12) \u2014 7.1 GiB SITS IN `knowledge pipeline/admission_quarantine`, WHICH NO DECLARED RETENTION HOME COVERS",
       "events": 2,
+      "retake": false,
       "artifacts": [
         "config/retention.yaml",
         "governance/evidence/QUARANTINE_CENSUS_20261112.json",
@@ -2993,6 +3291,7 @@
       "id": "BUG-1416",
       "title": "(MED, OPEN 2026-11-12) \u2014 THE R5 RAIL HAS GONE QUIET ON THE TREE'S MOST CONSEQUENTIAL WRITER: at 96,646 chars `scripts/apply_admission.py`",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "apply_admission.py",
         "scripts/lib/standing_acceptance.py"
@@ -3002,6 +3301,7 @@
       "id": "BUG-1419",
       "title": "(MED, OPEN 2026-11-12) \u2014 AN EPUB THAT OPENS AS A ZIP AND WHOSE MANIFEST PANDOC REFUSES: the declared probe proves the CONTAINER is whole",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "readmit_disposed.py"
       ]
@@ -3010,6 +3310,7 @@
       "id": "BUG-1430",
       "title": "(MED, OPEN 2026-11-12) \u2014 THE PEN LANE'S PROBE PROVES THE CONTAINER OPENS, NOT THAT THE CONTAINER CARRIES TEXT: 18 OF 27 PDFs IN ONE FOLDER",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "governance/evidence/PEN_EDUCATION_UNSORTED_FIGURE_GRAPHS_TEXT_DENSITY_20261112.json",
         "requirements.txt"
@@ -3019,6 +3320,7 @@
       "id": "BUG-1432",
       "title": "(HIGH, OPEN 2026-11-12) \u2014 CLUSTER IDENTITY IS AN ORDINAL, NOT A FUNCTION OF THE CLUSTER'S CONTENT: `cluster_id` names \"the 7th community",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "embeddings_cache/state.json",
         "governance/evidence/DELTA_PARTITION_CONTROLS.json",
@@ -3029,6 +3331,7 @@
       "id": "BUG-1433",
       "title": "(HIGH, OPEN 2026-11-12) \u2014 THE PARTITION IS NOT INSERTION-STABLE: adding 5% to the corpus re-cuts 98.9% of the cluster memberships, so no",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "governance/evidence/DELTA_PARTITION_OVERLAP.json",
         "governance/evidence/DELTA_PARTITION_REPRESENTATIVE.json",
@@ -3040,6 +3343,7 @@
       "id": "BUG-1435",
       "title": "(MED, OPEN 2026-11-13) \u2014 THE ACCUMULATOR GROWS THE EVIDENCE SET BUT NOT ITS PROJECTIONS: `source_ids` unions to N sources while",
       "events": 3,
+      "retake": false,
       "artifacts": [
         "book_metadata.jsonl",
         "config/derivations.yaml",
@@ -3054,6 +3358,7 @@
       "id": "BUG-1436",
       "title": "(HIGH, OPEN 2026-11-13) \u2014 A TORN CHECKPOINT LINE IS DATA LOSS NOTHING COUNTS: `stage2_extract/t11/checkpoint.jsonl` line 1 lost 8 field(s)",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "check_config_defaults.py",
         "check_tests.py",
@@ -3069,6 +3374,7 @@
       "id": "BUG-1437",
       "title": "(LOW, OPEN 2026-11-13) \u2014 THE TEST-ISOLATION GUARD ATTRIBUTES ANY FILESYSTEM CHANGE TO THE TEST SUITE, so while a real stage is running it",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "config/test_isolation.yaml",
         "state.json",
@@ -3079,6 +3385,7 @@
       "id": "BUG-1438",
       "title": "(HIGH, OPEN 2026-11-13) \u2014 continuous batching is NOT bitwise-deterministic on oMLX 0.8.0rc1: the D2492 byte-identity gate FAILS, and the",
       "events": 2,
+      "retake": false,
       "artifacts": [
         "config/engine.yaml",
         "config/pipeline_config.yaml",
@@ -3094,6 +3401,7 @@
       "id": "BUG-1439",
       "title": "(HIGH, OPEN 2026-11-13) \u2014 THE DEPTH CONFORMANCE FLOOR APPLIES A KRIPPENDORFF **ALPHA** CONVENTION AS A **COHEN'S KAPPA** GATE, AND THE",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "config/agreement_floor.yaml",
         "fit_eval_model_swap.py",
@@ -3108,6 +3416,7 @@
       "id": "BUG-1440",
       "title": "(HIGH, OPEN, 2026-11-13) \u2014 the depth enum has a SECOND home in an R5-UNCOMMITTABLE file, so the duplication can be seen and cannot be",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "config/r5_review_gate.yaml",
         "pipeline/stage4_merge.py",
@@ -3120,6 +3429,7 @@
       "id": "BUG-1445",
       "title": "(HIGH, OPEN 2026-11-13) \u2014 `run.default_id` NAMES THE SUPERSEDED CORPUS AND NOTHING IN THE REPOSITORY COMPARES IT TO THE CORPUS, SO EVERY",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "config/pipeline_config.yaml",
         "n2_watchdog.py",
@@ -3134,6 +3444,7 @@
       "id": "BUG-1446",
       "title": "(HIGH, OPEN 2026-11-13) \u2014 THE DEPTH CLASSIFIER IS A NEAR-CONSTANT \"domain\" PREDICTOR ON THE FROZEN ANCHOR (\u03ba=0.1864) AND DOES NOT REPRODUCE",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "config/agreement_floor.yaml",
         "depth_pass_agreement.py",
@@ -3148,6 +3459,7 @@
       "id": "BUG-1447",
       "title": "(MED, OPEN 2026-11-13) \u2014 THE POINTER FLIP HAS FOUR SITES, NOT ONE, AND TWO OF THEM ARE STALE HARDCODES: the serving-layer canonical run,",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "ROUNDTABLE_24FB_EVALUATION.md",
         "S15_DIR/latest/checkpoint.jsonl",
@@ -3169,12 +3481,14 @@
       "id": "BUG-1455",
       "title": "(MED, OPEN 2026-11-14) \u2014 S2's FAILED-CLUSTER GATE IS PER-ATTEMPT, SO A RESUME DILUTES IT",
       "events": 1,
+      "retake": false,
       "artifacts": []
     },
     {
       "id": "BUG-1458",
       "title": "(MED, OPEN 2026-11-14) \u2014 ONE FILE'S R5 HISTORY SHOWS THE INSTRUMENT ABSTAINING, THEN REJECTING, ON CLAIMS ITS OWN CLAUSE REFUSES",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "pipeline/io_guard.py",
         "pipeline/stage2_engine.py",
@@ -3185,6 +3499,7 @@
       "id": "BUG-1459",
       "title": "(MED, OPEN 2026-11-14) \u2014 THE SUPERVISOR'S PER-ATTEMPT LOG IS NAMED BY ATTEMPT NUMBER, SO A FRESH INVOCATION OVERWRITES THE KILLED RUN'S",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "scripts/s2_supervise.py"
       ]
@@ -3193,6 +3508,7 @@
       "id": "BUG-1460",
       "title": "(MED, OPEN 2026-11-14) \u2014 THE CODE FINGERPRINT IS WRITTEN ONLY AT THE END OF A RUN, SO IT CANNOT PROTECT THE CASE IT EXISTS FOR",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "checkpoint.jsonl",
         "pipeline/stage2_extract.py",
@@ -3203,6 +3519,7 @@
       "id": "BUG-1461",
       "title": "(MED, OPEN 2026-11-14) \u2014 NINE SUPERSEDED SCRIPTS CARRY A LIVE POST TO A PAID ENDPOINT, AND THE FOLLOW-ON THAT NAMED THEM WAS NEVER GIVEN A",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "build_depth_vote_set.py",
         "build_discipline_domain_vote.py",
@@ -3221,6 +3538,7 @@
       "id": "BUG-1462",
       "title": "(MED, OPEN 2026-11-14) \u2014 THE CORPUS'S PROVENANCE IS ASSEMBLED FROM THINGS THAT ARE NOT THE CODE THAT RAN: HEAD RE-STAMPS A DOCS-ONLY",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "config/agent_context.yaml",
         "config/pipeline_config.yaml",
@@ -3239,6 +3557,7 @@
       "id": "BUG-1463",
       "title": "(MED, OPEN 2026-11-14) \u2014 THE R14 STAMP NAMES THE ENGINE ARM AND NOT THE PIPELINE KNOBS, SO TWO ARMS TAKEN FROM ONE COMMIT CARRY ONE",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "config/engine.yaml",
         "config/pipeline_config.yaml",
@@ -3249,6 +3568,7 @@
       "id": "BUG-1464",
       "title": "(MED, OPEN 2026-11-14) \u2014 `max_cluster_size` IS A REQUEST, NOT A CONTROL: ALL 284 BREACHES ARE CONVERGENT AND THEY CARRY 51.1% OF THE",
       "events": 2,
+      "retake": false,
       "artifacts": [
         "pipeline/stage1_5_embed_cluster.py",
         "pipeline/stage1_5_embed_cluster/corpus-pass-20261112/checkpoint.jsonl",
@@ -3260,6 +3580,7 @@
       "id": "BUG-1465",
       "title": "(HIGH, OPEN 2026-11-14) \u2014 THE S5 EVIDENCE GATE IS BLIND TO TWO-COLUMN SCRAMBLED SOURCE: 100% OF SCRAMBLED-SOURCE FBs PASS IT UNTOUCHED, SO",
       "events": 3,
+      "retake": false,
       "artifacts": [
         "bass.md",
         "config/source_quality_census.yaml",
@@ -3277,12 +3598,14 @@
       "id": "BUG-1467",
       "title": "(HIGH, OPEN 2026-11-14) \u2014 `DIRTY` IS NOT A SAFE CLASS AND `fragment_share` IS NOT A CORRUPTION VERDICT: ON 7 HUMAN-JUDGED `DIRTY` BUNDLES",
       "events": 1,
+      "retake": false,
       "artifacts": []
     },
     {
       "id": "BUG-1472",
       "title": "(MED, OPEN 2026-11-14) \u2014 THE GOLD FILTER REGENERATES THE ANSWER SHEET FROM ITS OWN SOURCE AND WOULD SILENTLY DESTROY THE HUMAN COLUMNS",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "governance/evidence/filter_bundle_review.py"
       ]
@@ -3291,6 +3614,7 @@
       "id": "BUG-1473",
       "title": "(HIGH, OPEN 2026-11-15) \u2014 THE S4 SOURCE-QUALITY GATE IS SEVERITY-BLIND: DIRTY_LOSSY BOOKS (U+FFFD, REAL CHARACTER LOSS) ARE STAMPED",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "governance/evidence/BUG1473_SEVERITY_AWARE_HOLD_20261115.md",
         "pipeline/source_quality.py"
@@ -3300,6 +3624,7 @@
       "id": "BUG-1474",
       "title": "(MED, OPEN 2026-11-15) \u2014 DUPLICATE PASSAGES SURVIVE CONTENT DEDUP: T-391 BUNDLE b17 CARRIES THE SAME PASSAGE TWICE, BECAUSE THE BUILDER",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "governance/evidence/t391_blind/b17.txt",
         "scripts/build_t391_blind_sample.py"
@@ -3309,6 +3634,7 @@
       "id": "BUG-1475",
       "title": "(MED, OPEN 2026-11-15) \u2014 THE CORPUS DUPLICATES THE SOURCE LIBRARY: 610 OF 612 SOURCE CONTAINERS IN knowledge pipeline/books ARE",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "config/pipeline_config.yaml"
       ]
@@ -3317,6 +3643,7 @@
       "id": "BUG-1476",
       "title": "(HIGH, OPEN 2026-11-15) \u2014 THE .md HAS NO RECORDED SOURCE-CONTAINER PROVENANCE, SO THE L1 LAYOUT AUDIT MEASURES THE WRONG FILE, AND THE L1",
       "events": 2,
+      "retake": false,
       "artifacts": [
         "config/s0_provenance.yaml",
         "governance/evidence/BUG1476_PROVENANCE_STAMP_20261115.md",
@@ -3332,6 +3659,7 @@
       "id": "BUG-1477",
       "title": "(HIGH, OPEN 2026-11-15) \u2014 TEXT-LAYER PROVENANCE IS NEVER RECORDED, SO 19 BOOKS SERVED AS `CLEAN` / `CLEAN_MINOR` ARE UNVERIFIED OCR",
       "events": 2,
+      "retake": false,
       "artifacts": [
         "governance/evidence/PROVENANCE_CENSUS_20261115.md",
         "governance/evidence/r1_textlayer_probe.py",
@@ -3343,6 +3671,7 @@
       "id": "BUG-1478",
       "title": "(HIGH, OPEN 2026-11-15) \u2014 DIRTY_LOSSY WAS DIAGNOSED AS UNREPAIRABLE; MEASURED, 19 OF 24 ARE LOSSLESSLY RE-EXTRACTABLE BECAUSE THE CONVERTER",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "governance/evidence/PROVENANCE_CENSUS_20261115.md"
       ]
@@ -3351,6 +3680,7 @@
       "id": "BUG-1479",
       "title": "(MED, OPEN 2026-11-15) \u2014 THE REMEDIATION POPULATION WAS INFLATED AND THE DOWNLOAD LIST WAS UNVERIFIED: 312 DOWNLOADS WAS 5, 422 NEED ONLY A",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "KinTypo_22yrs_v5.md",
         "REMEDIATION_V2_20261115.md",
@@ -3366,6 +3696,7 @@
       "id": "BUG-1480",
       "title": "(HIGH, OPEN 2026-11-15) \u2014 A TRUNCATED COLUMN LOOKUP MADE A FULLY-ANSWERED OWNER SHEET READ AS EMPTY, AND THE EMPTINESS WAS WRITTEN INTO A",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "OWNER_VERDICT_SCORE_20261115.json",
         "PROVENANCE_CENSUS_20261115.md",
@@ -3376,6 +3707,7 @@
       "id": "BUG-1481",
       "title": "(HIGH, OPEN 2026-11-15) \u2014 THE CORPUS POINTS AT 57,709 FIGURES THAT DO NOT EXIST, AND S1 ERASES THE EVIDENCE THAT THEY WERE EVER THERE",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "figure_reference_audit.py",
         "governance/evidence/FIGURE_REFERENCE_AUDIT_20261115.json",
@@ -3387,6 +3719,7 @@
       "id": "BUG-1482",
       "title": "(MED, OPEN 2026-11-15) \u2014 A COUNT WITHOUT ITS DENOMINATOR MISREPORTED A COMPLETE HUMAN SHEET TWICE, AND THE SECOND TIME IT LOOKED LIKE THE",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "GOLDEN_PRINCIPLE_ANCHOR_DESIGN_20261115.md",
         "T391_RESULT_20261115.md",
@@ -3397,6 +3730,7 @@
       "id": "BUG-1485",
       "title": "(LOW, SELF-CAUGHT 2026-11-15) \u2014 T-406 FIRST DRAFT SCORED S2's content_type AGAINST AN S4 VOCABULARY",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "governance/evidence/t406_microrun_20261115.py",
         "pipeline/content_types.py",
@@ -3407,6 +3741,7 @@
       "id": "BUG-1486",
       "title": "(HIGH, DISCOVERED 2026-11-15) \u2014 THE KNOWN-GOOD STRATUM IS UNEXTRACTED: S4 AND SINGLE-SOURCE HAVE NOT RUN, AND T-391 IS CONFOUNDED",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "governance/evidence/T406_MICRORUN_20261115.json",
         "pipeline/stage4_merge/corpus-pass-20261112/checkpoint.jsonl",
@@ -3417,6 +3752,7 @@
       "id": "BUG-1487",
       "title": "(HIGH, DISCOVERED 2026-11-15) \u2014 THE SEVERITY AXIS IS UNDEFINED FOR SCRAMBLED, SO A BOOK WITH 19,090 DESTROYED CHARACTERS READS AS",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "governance/evidence/source_quality_census.jsonl",
         "pipeline/stage1_chunk/rechunk-v4-20260929/checkpoint.jsonl"
@@ -3426,12 +3762,14 @@
       "id": "BUG-1489",
       "title": "(HIGH \u2014 AUDIT INTEGRITY, DISCOVERED 2026-11-15) \u2014 A HAND-WRITTEN FIELD LIST REPORTED \"0 FBs CARRY U+FFFD\" WHEN THE TRUE NUMBER IS 5: THE",
       "events": 1,
+      "retake": false,
       "artifacts": []
     },
     {
       "id": "BUG-1491",
       "title": "(HIGH, DISCOVERED 2026-11-15) \u2014 THE COMPLETE BASELINE'S S4 CHECKPOINT COVERS 6,591 OF S2's 8,207 DISTINCT fb_ids, SO A SCOPED S4 WRITE IS",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "checkpoint.jsonl",
         "stage2_extract/rechunk-v4-20260929/checkpoint.jsonl",
@@ -3443,6 +3781,7 @@
       "id": "BUG-1492",
       "title": "(HIGH, DISCOVERED 2026-11-15) \u2014 THE WRITER CENSUS AND THE COMMIT RAIL MEASURE DIFFERENT POPULATIONS, SO `pipeline/stage6_commit.py` IS 687",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "check_r5_verdicts.py",
         "config/r5_review_gate.yaml",
@@ -3457,6 +3796,7 @@
       "id": "BUG-1493",
       "title": "(HIGH, DISCOVERED 2026-11-15) \u2014 10 S4 RECORDS SURVIVE THE S2 SOURCE THAT T-409 WITHDREW, ALL STAMPED `CLEAN`; AND THE ROUTE FIELD WAS NEVER",
       "events": 2,
+      "retake": false,
       "artifacts": [
         "checkpoint.jsonl",
         "checkpoint.repair_T409_20261115_150202.json",
@@ -3471,6 +3811,7 @@
       "id": "BUG-1495",
       "title": "(MED, DISCOVERED 2026-11-15) \u2014 C3 SOVEREIGNTY HAS NO CALL-TIME INSTRUMENT: NOTHING OBSERVES WHAT THE AGENT *DID*, ONLY WHAT IT COMMITTED",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "check_repo_integrity.py"
       ]
@@ -3479,6 +3820,7 @@
       "id": "BUG-1497",
       "title": "(MED, OPEN 2026-11-15) \u2014 THE PRE-S5 AUDIT DEMANDS A SINGLE `pipeline_commit` AND `manifest_hash`, WHICH NO RESUMED OR REPAIRED RUN CAN EVER",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "scripts/audit_s4_final.py"
       ]
@@ -3487,6 +3829,7 @@
       "id": "BUG-1498",
       "title": "(HIGH, DISCOVERED 2026-11-15) \u2014 SHRINKING A MODULE UNDER THE CAP DESTROYS THE ONLY ROUTE THAT CAN REVIEW IT: THE DIFF ROUTE IS GATED ON",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "config/r5_review_gate.yaml",
         "pipeline/stage4_merge.py",
@@ -3502,6 +3845,7 @@
       "id": "BUG-1499",
       "title": "(MED, DISCOVERED 2026-11-15) \u2014 `source_principle_ids` IS A ONE-ELEMENT SELF-REFERENCE ON 100% OF S4 ROWS, SO THE PRE-S5 PROVENANCE CHECK IS",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "scripts/audit_s4_final.py"
       ]
@@ -3510,6 +3854,7 @@
       "id": "BUG-1510",
       "title": "(HIGH, OPEN 2026-11-15) \u2014 THE DECLARED REMEDY FOR THE PREFIX WAS NEVER RUN: 1,298.6 s IS THE REASON, AND ITS FIRST USE FOUND 22 RED RAILS",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "check_boundary_rehearsal.py",
         "check_buglog_coverage.py",
@@ -3527,6 +3872,7 @@
       "id": "BUG-1516",
       "title": "(HIGH, OPEN 2026-11-15) \u2014 THE WHOLE-SET VERDICT COSTS 1,218.6 s AND ANY ONE JUSTFILE LINE INVALIDATES IT, SO THE CHEAPEST RELIABLE ACT IN",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "check_dependency_drift.py",
         "check_task_decidability.py",
@@ -3537,6 +3883,7 @@
       "id": "BUG-1524",
       "title": "(HIGH, OPEN 2026-11-16) \u2014 THE SEAT'S REMEDY CANNOT SAY \"THE GATE WAS MEASURED AND IT FAILED\", SO IT KEEPS PRESCRIBING THE ONE ACT THAT",
       "events": 2,
+      "retake": false,
       "artifacts": [
         "governance/r5_review_gate_bench.jsonl",
         "scripts/check_seat_claim.py",
@@ -3550,6 +3897,7 @@
       "id": "BUG-1527",
       "title": "(MED, OPEN 2026-11-16) \u2014 THE GATE THAT SPENDS THE MOST MODEL TIME HOLDS NO POWER ASSERTION, AND THE KEEP-AWAKE ROSTER IS STILL A LIST THREE",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "governance/AGENT_RULES.md",
         "scripts/hardware_calibrate.py",
@@ -3563,6 +3911,7 @@
       "id": "BUG-1528",
       "title": "(LOW, OPEN 2026-11-16) \u2014 TWO RAILS DISAGREE ABOUT WHETHER ONE GATE CELL IS LEGAL, AND NEITHER CAN BE ASKED TO RECONSIDER: the register's",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "scripts/hardware_calibrate.py",
         "scripts/r5_review_gate.py",
@@ -3573,6 +3922,7 @@
       "id": "BUG-1530",
       "title": "(LOW, OPEN 2026-11-16) \u2014 THE RULER'S IDENTITY IS A VERSION STRING, SO TWO DIFFERENT BUILDS OF \"0.8.0rc1\" ARE THE SAME INSTRUMENT TO EVERY",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "check_dependency_drift.py",
         "tools/model_eval_suite.py"
@@ -3582,6 +3932,7 @@
       "id": "BUG-1531",
       "title": "(MED, OPEN 2026-11-16) \u2014 THE REVIEWER WAS ASKED WHAT A CHANGE MEANT WITHOUT BEING TOLD WHAT THE FILE IS FOR, AND SAID SO IN THE ONLY WAY IT",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "governance/AGENT_RULES.md",
         "scripts/hardware_calibrate.py",
@@ -3592,6 +3943,7 @@
       "id": "BUG-1549",
       "title": "(MED, OPEN 2026-11-16) \u2014 68 TRACKED SCRIPTS CONNECT TO A HARDCODED DATABASE PATH AND NOT ONE OF THEM ASKS WHETHER IT EXISTS, SO AN ABSENT",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "backup_guardian.sh",
         "config/archive_index.yaml",
@@ -3606,18 +3958,21 @@
       "id": "BUG-1564",
       "title": "(MED, OPEN 2026-11-17) \u2014 THE LOCAL BASELINE IS A NON-DETERMINISTIC OPPONENT: TWO OF TWELVE ITEMS FLIP BETWEEN DAYS WITH AN IDENTICAL",
       "events": 1,
+      "retake": false,
       "artifacts": []
     },
     {
       "id": "BUG-1572",
       "title": "(MED, OPEN-RE-SCOPED 2026-11-17) \u2014 THE CAP IS ON THE SPAN AND NEVER ON THE RECORD: A REFUSAL THAT DID NOT NAME ITS REMEDY READ AS A DEAD",
       "events": 1,
+      "retake": false,
       "artifacts": []
     },
     {
       "id": "BUG-1574",
       "title": "(MED, OPEN 2026-11-17) \u2014 AN EMPTY DECLARED-RED SET CANNOT TELL A CLEAN SUITE FROM AN UNRUN ONE, SO `check_tests` HAD BEEN RED FOR DAYS AND",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "check_config_defaults.py",
         "check_tests.py",
@@ -3636,6 +3991,7 @@
       "id": "BUG-1587",
       "title": "(HIGH, OPEN 2026-11-17) \u2014 THE ROUTE GRAPH'S DEBT MORE THAN DOUBLED AGAINST A SHRINK-ONLY CEILING, AND THE POPULATION CONTAINS ROWS OLDER",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "config/capability_registry.yaml",
         "config/closed_menu_v5.json",
@@ -3680,6 +4036,7 @@
       "id": "BUG-1599",
       "title": "(HIGH, OPEN 2026-11-18) \u2014 A SCOPED PROMOTION OF REPAIRED FBs CANNOT WORK BY CONSTRUCTION: the seeded dedup set makes the repaired record a",
       "events": 2,
+      "retake": false,
       "artifacts": [
         "pipeline/stage4_merge.py",
         "stage4_merge.py"
@@ -3689,6 +4046,7 @@
       "id": "BUG-1600",
       "title": "(HIGH, OPEN 2026-11-18) \u2014 THE S2 DOOR HAS NO WORK-IDENTITY JOIN, SO IT RE-EXTRACTS WHAT THE SERVING KB ALREADY HOLDS AND MINTS PARAPHRASES",
       "events": 2,
+      "retake": false,
       "artifacts": [
         "config/corpus_landing.yaml",
         "illustrator_reference.md",
@@ -3702,6 +4060,7 @@
       "id": "BUG-1601",
       "title": "(MED, OPEN 2026-11-18) \u2014 `source_books` / `source_ids` / `source_segments` ARE WRITTEN AS PYTHON REPRS, SO EVERY GENERIC READER THAT",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "pipeline/stage2_extract/corpus-pass-20261112/checkpoint.jsonl"
       ]
@@ -3710,6 +4069,7 @@
       "id": "BUG-1602",
       "title": "(MED, OPEN 2026-11-18) \u2014 THE CROSS-BATCH PROMOTION LAYER IS DECLARED TESTED, HOMED AND CONFIGURED; IT IS NONE OF THE THREE, AND ITS",
       "events": 3,
+      "retake": false,
       "artifacts": [
         "check_corroboration_bit.py",
         "config/accumulate.yaml",
@@ -3729,6 +4089,7 @@
       "id": "BUG-1603",
       "title": "(MED, OPEN 2026-11-18) \u2014 `content_type` IS FROZEN AGAINST THE VERY FIELD THE TAXONOMY NAMES AS ITS DISCRIMINATOR, AND IT IS THE",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "apply_phase0_relabels.py",
         "apply_phase1_adjudication.py",
@@ -3747,6 +4108,7 @@
       "id": "BUG-1604",
       "title": "(MED, OPEN 2026-11-18) - THE DEFECT-CLASS CATALOGUE PROVED ITS CATCHERS EXIST AND NEVER ASKED WHETHER ANYTHING RUNS THEM",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "check_cross_batch_updates.py",
         "check_generation_identity.py",
@@ -3761,6 +4123,7 @@
       "id": "BUG-1607",
       "title": "(HIGH, OPEN 2026-11-19) \u2014 AN ATOMICALLY-REPLACED ARTIFACT UNDER THE SYNCED EVIDENCE TREE DISAPPEARED AFTER ITS OWN READ-BACK PASSED,",
       "events": 2,
+      "retake": false,
       "artifacts": [
         "MUTATION_JOURNAL.jsonl",
         "config/loss_origin.yaml",
@@ -3775,6 +4138,7 @@
       "id": "BUG-1610",
       "title": "(HIGH, OPEN 2026-11-19) \u2014 THE REGISTER HAS NO LAWFUL ROUTE TO CHANGE A GATE WHEN THE RULING CHANGES, SO A CLOSED ROW CAN CARRY A GATE THAT",
       "events": 3,
+      "retake": true,
       "artifacts": [
         "scripts/task_register.py",
         "task_register.py"
@@ -3784,12 +4148,14 @@
       "id": "BUG-1612",
       "title": "(HIGH, OPEN 2026-11-19) \u2014 THE DERIVED FACE ASSERTED THREE THINGS IT DID NOT DO: AN INVISIBLE CRITICAL, A \"NEWEST FIRST\" LIST FROZEN ON THE",
       "events": 1,
+      "retake": false,
       "artifacts": []
     },
     {
       "id": "BUG-1613",
       "title": "(HIGH, OPEN 2026-11-19) \u2014 THE RESUME MANIFEST IS WRITTEN ONLY ON EXIT 0, WHILE S4'S DESIGNED CONDITIONAL-SUCCESS EXIT IS 2, SO A RUN THAT",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "governance/METRICS.jsonl",
         "pipeline/io_guard.py",
@@ -3803,6 +4169,7 @@
       "id": "BUG-1614",
       "title": "(MED, OPEN 2026-11-19) \u2014 THE S0 STAMP GATE'S POPULATION IS ONE RUN, SO THE 592 LEGACY ROWS LEAVE ITS COUNT THE DAY THE NEXT PASS STARTS,",
       "events": 1,
+      "retake": false,
       "artifacts": [
         "checkpoint.jsonl",
         "config/pipeline_config.yaml",
@@ -3815,6 +4182,7 @@
       "id": "BUG-1615",
       "title": "(HIGH, OPEN 2026-11-19) \u2014 THE LOSS-ORIGIN VERDICT IS A 12-PAGE SAMPLE: THE DERIVED FILES CARRY 40,533 U+FFFD, 99.7% OF THEM IN PROSE, AND A",
       "events": 2,
+      "retake": false,
       "artifacts": [
         "Processing_Creative_Coding_and_Generative_Art_in_Processing.md",
         "governance/evidence/TEXT_LAYER_FIDELITY_20261111.json",
@@ -3825,18 +4193,22 @@
       "id": "BUG-1618",
       "title": "(HIGH, OPEN 2026-11-19) \u2014 NOTHING RE-DERIVES A BUG'S HEADLINE NUMBER, SO THE REGISTER'S NUMBERS DECAY FASTER THAN THEY ARE CONSUMED: SIX",
       "events": 1,
+      "retake": true,
       "artifacts": [
         "DECISION-LOG.md",
         "bug_status.md",
         "bug_status.py",
         "buglog.md",
-        "config/decisions.yaml"
+        "config/buglog_retake.yaml",
+        "config/decisions.yaml",
+        "scripts/bug_status.py"
       ]
     },
     {
       "id": "BUG-1619",
       "title": "(HIGH, OPEN 2026-11-19) \u2014 ISOR'S DOMAIN LIMB READS A CLAIM-LEVEL LABEL AS AN EVIDENCE-LEVEL PROPERTY: A CLAIM THAT TOUCHES THREE TOPICS IS",
       "events": 1,
+      "retake": true,
       "artifacts": []
     }
   ],

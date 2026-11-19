@@ -8,9 +8,9 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1695 decisions (census stamp 31e5c79726b0a7bf, 2026-11-19) · 1462 bugs (365 open / 1095 closed / 2 held; highest OPEN = BUG-1619) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1696 decisions (census stamp 91d5bb23597b679a, 2026-11-19) · 1462 bugs (365 open / 1095 closed / 2 held; highest OPEN = BUG-1619) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1695 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 956 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1695, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1696 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 957 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1696, D-2987/BUG-765)
 >
 > Open BUGS by severity (population = the census's 365 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 13 · 🟧 HIGH 105 · 🟨 MED 196 · 🟩 LOW 51 · UNLABELLED 0 (BUG-757) of 365 open.
 >
@@ -53081,6 +53081,14 @@ registry is family-closed (a new rail must join a declared family or it breaks c
 rail onto that closure at the end of a long act is precisely the move that produces the next stale number. The
 schedule and the spec are D-3597.
 
+RE-TAKE (this bug re-takes ITSELF, which is the only closure that cannot go stale):
+    python3 scripts/bug_status.py --retake-gate      # must print 0 new / 357 legacy, ceilings 0 / 357
+The gate landed 2026-11-19 (D-3600): `config/buglog_retake.yaml` declares the birth boundary, the command prefixes and
+a SHRINK-ONLY legacy ceiling seeded at the measured residue; `scripts/bug_status.py` gains `--retake-gate` plus a
+per-bug `retake` column on the READ path, and `just health` runs it. MEASURED at birth: 6 of 365 open bugs carried a
+runnable command in their own evidence; 359 did not. This entry is one of the 359 no longer.
+
+
 
 ## BUG-1619 (HIGH, OPEN 2026-11-19) — ISOR'S DOMAIN LIMB READS A CLAIM-LEVEL LABEL AS AN EVIDENCE-LEVEL PROPERTY: A CLAIM THAT TOUCHES THREE TOPICS IS SCORED AS IF IT RESTS ON THREE TRADITIONS, AND 86% OF THE CORPUS IS AFFECTED
 
@@ -53122,6 +53130,12 @@ AND IT DECIDES BUG-1616's RESIDUE. The 3 held rows (78f2b11049bc, ab0be39eb8c1, 
 on the axis this record shows to be unstable. **They are NOT written, and the residue is now a declared consequence of
 BUG-1619 rather than an open question**: writing them would entrench the defect one row at a time. The shrink-only ceiling
 stays at 3 for exactly as long as the ruling is open, and the reason is recorded here rather than in someone's memory.
+
+RE-TAKE (the defect is a COUNT, so the count is the instrument):
+    python3 -c "import sqlite3;c=sqlite3.connect('knowledge pipeline/maxwell.db');print(c.execute('SELECT count(*) FROM fbs WHERE json_array_length(domains)>=2 AND json_array_length(source_ids)<=2').fetchone()[0])"
+  Today: 4,184 rows claim >= 2 domains on <= 2 works. Whichever ontology the ruling picks, it must move this number or
+  name why it does not - a ruling that leaves it unchanged has not been applied.
+
 
 ## BUG-1620 (HIGH, CLOSED 2026-11-19) — THE QUARANTINE OPT-IN CANNOT REACH A SINGLE QUARANTINED ROW: A 2026-10-14 REPAIR TURNED A HARMLESS CLASSIFICATION FILTER INTO A MIRROR OF THE SERVING GATE, AND THE CONTRACT TEST THAT WOULD HAVE CAUGHT IT HAS BEEN DEAD ON A MISSING COLUMN
 
@@ -53230,4 +53244,19 @@ NOT WRITTEN, NOT NEEDED: a third status. The census that produced this bug was a
 break; the answer is that no reader breaks because nothing needed one - the population was unreachable for a different
 reason, and `status` stays two-valued. D-2942 is UPHOLDED in full: a role with no factual claim derives QUARANTINE +
 `s5_not_applicable` and never PASS.
+---
+
+RE-TAKE (this bug re-takes ITSELF, which is the only closure that cannot go stale):
+    python3 scripts/bug_status.py --retake-gate      # must print 0 new / 357 legacy, ceilings 0 / 357
+The gate landed 2026-11-19 (D-3600): `config/buglog_retake.yaml` declares the birth boundary, the command prefixes and
+a SHRINK-ONLY legacy ceiling seeded at the measured residue; `scripts/bug_status.py` gains `--retake-gate` plus a
+per-bug `retake` column on the READ path, and `just health` runs it. MEASURED at birth: 6 of 365 open bugs carried a
+runnable command in their own evidence; 359 did not. This entry's own heading is one of them no longer.
+---
+
+
+RE-TAKE (the defect is a COUNT, so the count is the instrument):
+    python3 -c "import sqlite3;c=sqlite3.connect('knowledge pipeline/maxwell.db');print(c.execute('SELECT count(*) FROM fbs WHERE json_array_length(domains)>=2 AND json_array_length(source_ids)<=2').fetchone()[0])"
+  Today: 4,184 rows claim >= 2 domains on <= 2 works. The ruling, whichever of the three ontologies it picks, must move
+  this number or name why it does not - a ruling that leaves it unchanged has not been applied.
 ---

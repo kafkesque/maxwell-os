@@ -45213,3 +45213,137 @@ decisions:
     a classification verdict belongs and is untouched by this act).
 
     '
+- id: D-3600
+  state: ACTIVE
+  date: 2026-11-19
+  by: owner word ("the ratio fix is the re-take gate - adopt it, not just note it"), landed as scheduled by D-3597
+  category: REGISTER READ PATH / RE-TAKE GATE (BUG-1618, D-3597, D-3518, D-3273)
+  title: THE RE-TAKE GATE LANDED - A NEW BUG MUST CARRY A RUNNABLE COMMAND, THE LEGACY RESIDUE IS A SHRINK-ONLY CEILING SEEDED AT THE MEASURED 357 OF 365, AND THE REGISTER'S READ PATH NOW ASKS THE QUESTION
+    ON EVERY ROW
+  bugs:
+  - BUG-1618
+  - BUG-1619
+  does_not_supersede:
+  - D-3597
+  - D-3598
+  files:
+  - scripts/bug_status.py
+  - config/buglog_retake.yaml
+  - justfile
+  - governance/buglog.md
+  decision: 'D-3597 SCOPED THIS AND DELIBERATELY DID NOT BOLT IT ON, because the rail registry is family-closed (146 subjects
+
+    against 145 declared members) and a new rail there would have been a taxonomy act smuggled into a repair. The two
+
+    cells it scheduled are now landed WITHOUT a new rail: `scripts/bug_status.py` already owns the register''s parse, so
+
+    the gate is a MODE on the owner of the data rather than a fifth reader of it (C12 - one home), reached by
+
+    `just health`.
+
+
+    THE MEASUREMENT AT BIRTH: of 365 open bugs, SIX carried a line in their own evidence that a reader could run, and
+
+    359 did not. That is the register''s dominant defect class stated as a number (BUG-1618: 5 of the last 10 closures
+
+    closed by refuting a stale number rather than by fixing code).
+
+
+    THE RULE, AND WHY IT IS A BIRTH GATE. A NEW entry - one whose numeric id is above `gate_after_id` in
+
+    `config/buglog_retake.yaml` - must carry a runnable command, and the ceiling is 0. Legacy ids are COUNTED and
+
+    PUBLISHED, never rewritten: charging entries for debt they did not create is how a rail teaches people to stop
+
+    touching the register (D-3518 clause 1). The legacy ceiling is SHRINK-ONLY and declares both `seeded` and current
+
+    values, so RAISING it to quiet the gate is a FAULT the gate itself refuses (T-359''s rule, applied to this register).
+
+
+    WHAT THE INSTRUMENT DETECTS, AND WHAT IT DOES NOT (D-3273). It detects: a line in the bug''s own evidence that
+
+    STARTS with a declared command prefix (`python3 `, `just `, `bash `, ... - declared in config, never in code).
+
+    It does NOT detect whether that command re-takes the headline number - a regex cannot read intent. That is named
+
+    as un-mechanised in the config file rather than implied by a green gate. The honest claim is "this bug carries
+
+    something a reader can RUN", which is the precondition of the thing we want, not the thing itself.
+
+
+    THE READ PATH GROWS THE QUESTION (D-3597 clause 2): `bug_status.json` carries a per-bug `retake` flag plus the two
+
+    populations (`new_missing`, `legacy_missing`) and the declared boundary; `bug_status.md` carries a `re-take` column
+
+    on every open row. A single count would let a shrinking legacy bucket hide a new entry that carries nothing, so both
+
+    populations are named, always.
+
+
+    BIRTH DEFECT FOUND WHILE LANDING IT, AND IT IS THE SAME CLASS ONE LAYER DOWN: appending a bug''s closure block at the
+
+    END of the file attributes it to the LAST heading, not to the bug it describes - the parser''s evidence span runs from
+
+    a heading to the NEXT heading. The closure blocks for BUG-1617/1620 and the first attempt at BUG-1618/1619''s re-take
+
+    commands were all appended at EOF and therefore landed inside BUG-1620''s evidence. They were RE-INSERTED under their
+
+    own headings. This is why the gate reads per-bug evidence rather than the whole file: a file-level count would have
+
+    been green while three bugs shared one command.
+
+    '
+  measured: 'MEASURED 2026-11-19, $0 marginal, local only.
+
+
+    AT BIRTH: 365 open / 1,095 closed / 2 held of 1,462 ids. Open bugs carrying a runnable command in their own evidence:
+
+    6. Without: 359. Newest twelve open ids sampled: only BUG-1610 carried one.
+
+
+    AFTER: `python3 scripts/bug_status.py --retake-gate` -> "0 new / 357 legacy open bug(s) carry no re-take command
+
+    (ceilings 0 / 357, legacy shrink-only) of 365 open", rc=0. The drop 359 -> 357 is BUG-1618 and BUG-1619 carrying
+
+    their own commands, both inserted under their own headings.
+
+
+    Selftest: 68 known-answer controls (62 before + 6 for this gate). The boundary control uses FOUR ids so the boundary
+
+    is tested in both directions - legacy-without, at-boundary-with, above-boundary-without (must FIRE), above-boundary-
+
+    with. Detector controls are paired: a command line is detected, prose mentioning a number is not, an EMPTY evidence
+
+    body is not.
+
+
+    `python3 scripts/check_bug_status.py` -> "register equals its re-derivation" (the derived faces still byte-match).
+
+    '
+  verification: "Re-runnable, deterministic, $0:\n  python3 scripts/bug_status.py --retake-gate         # 0 new / 357 legacy, ceilings 0 / 357, rc=0\n  python3 scripts/bug_status.py --selftest         \
+    \   # 68 known-answer controls, 6 of them this gate\n  python3 scripts/check_bug_status.py                 # the register still equals its re-derivation\n  just health                              \
+    \           # runs the gate\nThe gate is a MODE of the register's ONE parser, so it cannot disagree with the counts a reader sees (C21/C12). Its\npolicy - boundary, prefixes, ceilings - is declared\
+    \ in `config/buglog_retake.yaml` and read fail-closed; a missing\nkey is a refusal, not a default.\n"
+  rationale: 'WHY THIS IS THE FAST-TRACK LEVER AND NOT A TIDY-UP. The register''s cost is not its size, it is the ratio of acts that
+
+    REFUTE a number to acts that FIX a defect: every stale census buys one refutation before the real work can start.
+
+    The gate moves that ratio without touching history, without a new rail, and without asking anyone to re-read 53,000
+
+    lines - which is the only kind of change that can be made at this point in the session budget.
+
+
+    WHY LEGACY IS NOT REWRITTEN: 359 entries would be a month of work whose product is 359 commands nobody asked for,
+
+    and each edit to a closed entry costs a governance act to prove the edit was lawful. The ceiling makes the debt
+
+    VISIBLE and SHRINK-ONLY, which is the same instrument that worked for every other residue in this repo.
+
+
+    WHAT WOULD MAKE THIS WRONG: if a prefix match became a substitute for reading the command. It has not - the rail
+
+    asserts only that something runnable is present, and the config says in words that intent is not mechanised. A second
+
+    layer (an owner or reviewer reading the command) remains human, and is named.
+
+    '

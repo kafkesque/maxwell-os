@@ -28,10 +28,12 @@ import json
 import re
 import sys
 from pathlib import Path
+from typing import Any
 
 REPO = Path(__file__).resolve().parents[1]
 BUGLOG = REPO / "governance" / "buglog.md"
 OWNERSHIP = REPO / "config" / "artifact_ownership.yaml"
+RETAKE_CFG = REPO / "config" / "buglog_retake.yaml"
 #: This script's identity as a declared writer_of_record (config/artifact_ownership.yaml, D-401).
 WRITER = "scripts/bug_status.py"
 
@@ -591,7 +593,30 @@ def self_test() -> int:
     fence_scanned = scan(fence_fixture)
     if len(fence_scanned["BUG-900"]["events"]) != 1 or fence_scanned["BUG-900"]["status"] != "closed":
         raise SystemExit("FAIL-CLOSED (BUG-634): a fenced header quoted in a repro was parsed as a status event")
-    return len(cases) + len(SLOT_CASES) + len(DIVERGENCE_CASES) + len(NO_EVENT_CASES) + 3
+    #: D-3600 re-take PAIRED CONTROLS. The detector is the weakest link (a prefix match, not a reading of intent), so
+    #: both directions are pinned: a body with a runnable line must be YES, and the same body without one must be NO.
+    _p = ("python3 ", "just ")
+    if not carries_retake("blah\n    python3 scripts/x.py --check\nblah", _p):
+        raise SystemExit("FAIL-CLOSED (D-3600): a body whose line starts with a command was not detected")
+    if carries_retake("blah\n the number was 47 last week \nblah", _p):
+        raise SystemExit("FAIL-CLOSED (D-3600): prose mentioning a number was taken for a re-take command")
+    if carries_retake("", _p):
+        raise SystemExit("FAIL-CLOSED (D-3600): an EMPTY evidence body was taken for a re-take command")
+    #: FOUR ids, so the boundary is tested in BOTH directions and not merely in the quiet one: 1619 (legacy, no
+    #: command) must land in LEGACY, 1620 (exactly AT the boundary, with a command) must land nowhere, 1621 (NEW, no
+    #: command) must FIRE, and 1622 (NEW, with a command) must land nowhere.
+    _fx = {"BUG-1619": {"id": "BUG-1619", "status": "open", "evidence": "no command here"},
+           "BUG-1620": {"id": "BUG-1620", "status": "open", "evidence": "python3 scripts/x.py"},
+           "BUG-1621": {"id": "BUG-1621", "status": "open", "evidence": "no command here either"},
+           "BUG-1622": {"id": "BUG-1622", "status": "open", "evidence": "just health"}}
+    _nb, _nm, _lb, _lm = retake_gate(_fx, {"gate_after_id": "BUG-1620", "command_prefixes": list(_p),
+                                           "max_missing_new": 0, "max_missing_legacy": 9,
+                                           "seeded_max_missing_legacy": 9})
+    if (_nb, _nm, _lb, _lm) != (1, ["BUG-1621"], 1, ["BUG-1619"]):
+        raise SystemExit("FAIL-CLOSED (D-3600): the birth boundary is wrong - got new=" + repr(_nm)
+                         + " legacy=" + repr(_lm) + "; expected new=['BUG-1621'] (above the boundary, no command) "
+                         "and legacy=['BUG-1619'] (at or below it, no command)")
+    return len(cases) + len(SLOT_CASES) + len(DIVERGENCE_CASES) + len(NO_EVENT_CASES) + 6
 
 
 def scan(text_lines: list[str]) -> dict[str, dict]:
@@ -668,6 +693,62 @@ def scan(text_lines: list[str]) -> dict[str, dict]:
     return bugs
 
 
+def retake_config() -> dict[str, Any]:
+    """The re-take gate's declaration (C12), read fail-closed.
+
+    WHY A CONFIG AND NOT CONSTANTS: the command prefixes, the birth boundary and the ceilings are POLICY, and policy
+    that lives in code is a second home that goes stale while the rail that reads it stays green (C12/D-2646).
+    """
+    import yaml
+
+    if not RETAKE_CFG.exists():
+        raise SystemExit("FAIL-CLOSED (D-3600): " + str(RETAKE_CFG) + " is absent - the gate has no declaration, so it "
+                         "cannot tell a NEW entry from a legacy one and must not guess")
+    doc = yaml.safe_load(RETAKE_CFG.read_text(encoding="utf-8")) or {}
+    block = doc.get("retake") or {}
+    for key in ("gate_after_id", "command_prefixes", "max_missing_new", "max_missing_legacy",
+                "seeded_max_missing_legacy"):
+        if key not in block:
+            raise SystemExit("FAIL-CLOSED (D-3600): config/buglog_retake.yaml#retake declares no " + key)
+    return block
+
+
+def carries_retake(evidence: str, prefixes: tuple[str, ...]) -> bool:
+    """True when the bug's OWN evidence contains a line a reader can RUN (D-3273: this is what the instrument says).
+
+    It does NOT claim the command re-takes the headline number - a regex cannot read intent. That is the next layer,
+    and it is named as un-mechanised in the config rather than implied here.
+    """
+    for line in evidence.splitlines():
+        if line.strip().startswith(prefixes):
+            return True
+    return False
+
+
+def retake_gate(bugs: dict[str, dict], block: dict[str, Any]) -> tuple[int, list[str], int, list[str]]:
+    """Split OPEN ids into NEW (held to zero) and LEGACY (counted, never rewritten). D-3597/D-3600.
+
+    Returns (new_missing, new_ids, legacy_missing, legacy_ids). An id that is not `BUG-<digits>` is a fault, not a
+    default: a malformed id would silently join the legacy bucket, which is the one place a lazy parse could hide.
+    """
+    prefixes = tuple(str(x) for x in block["command_prefixes"])
+    boundary = int(str(block["gate_after_id"]).replace("BUG-", ""))
+    new_missing: list[str] = []
+    legacy_missing: list[str] = []
+    for rec in bugs.values():
+        if rec["status"] != "open":
+            continue
+        try:
+            num = int(str(rec["id"]).replace("BUG-", ""))
+        except ValueError as exc:
+            raise SystemExit("FAIL-CLOSED (D-3600): unparseable bug id " + repr(rec["id"]) + " - " + str(exc)) from exc
+        if carries_retake(rec.get("evidence", ""), prefixes):
+            continue
+        (new_missing if num > boundary else legacy_missing).append(rec["id"])
+    key = lambda i: int(str(i).replace("BUG-", ""))  # noqa: E731
+    return len(new_missing), sorted(new_missing, key=key), len(legacy_missing), sorted(legacy_missing, key=key)
+
+
 def declared_outputs() -> dict[str, str]:
     """
     This generator's outputs, read from the ONE ownership declaration (D-2646/C12) - never restated here.
@@ -716,6 +797,8 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--selftest", action="store_true",
                     help="the known-answer controls only: no log is read and no artifact is written")
+    ap.add_argument("--retake-gate", action="store_true",
+                    help="D-3597/D-3600: refuse when a NEW bug carries no re-take command, or when a legacy ceiling rose")
     ap.add_argument("--json-out")
     ap.add_argument("--md-out")
     args = ap.parse_args()
@@ -732,15 +815,50 @@ def main() -> int:
     # BUG-1283: a THIRD bucket, never folded into either of the other two. `open` + `closed` + `held` == total,
     # which is the arithmetic a reader can check in one line and the reason the account is auditable at all.
     held_ids = sorted((b for b in bugs.values() if b["status"] == "held"), key=lambda b: int(b["id"][4:]))
+    # D-3597 clause 2: the READ PATH carries the re-take question, so a reader sees it without a search over prose.
+    rblock = retake_config()
+    retake_prefixes = tuple(str(x) for x in rblock["command_prefixes"])
+    for _rec in bugs.values():
+        _rec["retake"] = carries_retake(_rec.get("evidence", ""), retake_prefixes)
+    new_missing_n, new_missing_ids, legacy_missing_n, legacy_ids = retake_gate(bugs, rblock)
+    if args.retake_gate:
+        faults = 0
+        if int(rblock["max_missing_legacy"]) > int(rblock["seeded_max_missing_legacy"]):
+            print("FAIL-CLOSED (D-3600): retake.max_missing_legacy " + str(rblock["max_missing_legacy"])
+                  + " is ABOVE its seeded value " + str(rblock["seeded_max_missing_legacy"])
+                  + " - a ceiling declared shrink-only may not be RAISED to make a gate quiet (T-359's rule, "
+                    "applied to this register)")
+            faults += 1
+        if new_missing_n > int(rblock["max_missing_new"]):
+            print("FAIL (D-3600): " + str(new_missing_n) + " NEW open bug(s) above " + str(rblock["gate_after_id"])
+                  + " carry no re-take command (ceiling " + str(rblock["max_missing_new"]) + "): "
+                  + ", ".join(new_missing_ids))
+            print("   a claim that carries no way to re-take it is not a finding, it is a memory (D-3597). Add the one")
+            print("   line that re-measures the headline number, or declare why it cannot be re-taken.")
+            faults += 1
+        if legacy_missing_n > int(rblock["max_missing_legacy"]):
+            print("FAIL (D-3600): legacy open bugs without a re-take command ROSE to " + str(legacy_missing_n)
+                  + " (ceiling " + str(rblock["max_missing_legacy"]) + ") - the legacy ceiling is shrink-only")
+            faults += 1
+        if faults:
+            return 1
+        print("ok retake gate: " + str(new_missing_n) + " new / " + str(legacy_missing_n) + " legacy open bug(s) carry no "
+              "re-take command (ceilings " + str(rblock["max_missing_new"]) + " / "
+              + str(rblock["max_missing_legacy"]) + ", legacy shrink-only) of " + str(len(open_ids)) + " open")
+        return 0
     divergent = [b for b in bugs.values() if b["status"] in ("open", "held") and b.get("divergent")]
     payload = {"schema_version": "1.2", "source": "governance/buglog.md",
                "parser": "scripts/bug_status.py", "total_ids": len(bugs), "open_n": len(open_ids),
                "closed_n": len(closed_ids), "held_n": len(held_ids), "c15_threshold": C15_THRESHOLD,
                "c15_must_append_to_handoffs": len(open_ids) >= C15_THRESHOLD,
                "divergent_n": len(divergent),
+               # D-3597 clause 2: the re-take question on the read path, with BOTH populations named - a single count
+               # would let a shrinking legacy bucket hide a new entry that carries no command.
+               "retake_n": {"new_missing": new_missing_n, "legacy_missing": legacy_missing_n},
+               "retake_gate_after_id": str(rblock["gate_after_id"]),
                "divergent": [{"id": b["id"], "line": b["divergent"]["line"],
                               "statement": b["divergent"]["statement"]} for b in divergent],
-               "open": [{"id": b["id"], "title": b["title"], "events": len(b["events"]),
+               "open": [{"id": b["id"], "title": b["title"], "events": len(b["events"]), "retake": b["retake"],
                          # D-3212: the artifacts this bug's OWN evidence names, so the route graph can ask the
                          # same question of a bug that it already asks of a task (whose six evidence fields it
                          # reads). Absent on purpose for CLOSED ids, which carry no route question.
@@ -748,8 +866,9 @@ def main() -> int:
                "closed": [b["id"] for b in closed_ids],
                "held": [{"id": b["id"], "title": b["last_title"], "first_title": b["title"]} for b in held_ids]}
     emit(REPO / json_out, json.dumps(payload, indent=2) + "\n")
-    rows = ["| id | title (last header) | events |", "|---|---|---|"]
-    rows += ["| " + b["id"] + " | " + str(b["title"]) + " | " + str(len(b["events"])) + " |" for b in open_ids]
+    rows = ["| id | title (last header) | events | re-take |", "|---|---|---|---|"]
+    rows += ["| " + b["id"] + " | " + str(b["title"]) + " | " + str(len(b["events"])) + " | "
+             + ("yes" if b["retake"] else "no") + " |" for b in open_ids]
     div_rows = ["", "**DIVERGENT " + str(payload["divergent_n"]) + "** open id(s) whose OWN last paragraph claims a",
                 "closure that no header event records (BUG-481). They stay counted OPEN - the header is the event",
                 "(D-2642) - so nothing is closed by a paragraph and nothing is hidden by one either.", ""]
@@ -768,7 +887,9 @@ def main() -> int:
             "Re-derive with `python3 scripts/bug_status.py` (source: `governance/buglog.md`).", "",
             "**" + str(payload["open_n"]) + " open** / " + str(payload["closed_n"]) + " closed / " + str(payload["held_n"])
             + " held of " + str(payload["total_ids"]) + " ids.",
-            "C15 append-to-handoffs required: **" + str(payload["c15_must_append_to_handoffs"]) + "** (threshold " + str(C15_THRESHOLD) + ")."]
+            "C15 append-to-handoffs required: **" + str(payload["c15_must_append_to_handoffs"]) + "** (threshold " + str(C15_THRESHOLD) + ").",
+            "Re-take gate (D-3600): **" + str(new_missing_n) + " new / " + str(legacy_missing_n) + " legacy** open id(s) carry no runnable re-take command",
+            "(boundary " + str(rblock["gate_after_id"]) + "; the legacy ceiling is shrink-only, so this number may fall and may not rise)."]
     emit(REPO / md_out, "\n".join(head + div_rows + rows + held_rows) + "\n")
     print("OPEN " + str(payload["open_n"]) + " / CLOSED " + str(payload["closed_n"]) + " / HELD "
           + str(payload["held_n"]) + " of " + str(payload["total_ids"])

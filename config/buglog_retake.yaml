@@ -1,0 +1,36 @@
+# Re-take gate — D-3597/D-3600: a claim that carries no way to re-take it is not a finding, it is a memory.
+#
+# WHY THIS IS A BIRTH GATE AND NOT A REWRITE: 359 of 365 open bugs carry no runnable command in their own evidence
+# (measured 2026-11-19). Charging legacy entries for debt they did not create is how a rail teaches people to stop
+# touching the register, so ids at or below `gate_after_id` are COUNTED and published (shrink-only), never rewritten.
+# Everything above it is held to `max_missing_new`, which is 0 and may not rise.
+#
+# THE MEASUREMENT THIS REPLACES A HABIT WITH: 5 of the last 10 bug closures closed by REFUTING a stale number an
+# earlier entry asserted rather than by fixing code, and six stale censuses are on the record (BUG-1618). The ratio
+# of refutation-acts to fix-acts is the single number that decides how fast this system can move.
+#
+# WHAT THE INSTRUMENT DETECTS (D-3273 - a verdict may not claim more than its instrument): a bug's own EVIDENCE body
+# contains a line that STARTS with one of `command_prefixes`. That is a weaker claim than "the command re-takes the
+# headline number" - a regex cannot read intent - and it is the strongest claim a parser can make. The next layer
+# (an owner or reviewer reading the command) is not mechanised and is not claimed here.
+schema_version: "1.0"
+decision: "D-3600"
+
+retake:
+  #: Ids numerically ABOVE this are held to max_missing_new. At or below: legacy, counted, never rewritten (D-3518 c1).
+  gate_after_id: "BUG-1620"
+  #: A line starting with any of these is a command a reader can RUN. Declared here, never in code (C12).
+  command_prefixes:
+    - "python3 "
+    - "python3 -c"
+    - "just "
+    - "bash "
+    - "sh scripts/"
+    - "sqlite3 "
+    - "git "
+  #: A new entry with no re-take command is a fault. This is the rule; it may not be raised.
+  max_missing_new: 0
+  #: The legacy residue, MEASURED 2026-11-19 over the live register. SHRINK-ONLY: a repair that adds commands lowers
+  #: the reading; a raised ceiling is a FAULT, not a policy, and the gate refuses it against `seeded_max_missing_legacy`.
+  max_missing_legacy: 357
+  seeded_max_missing_legacy: 357

@@ -13,9 +13,9 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1695 decisions (census stamp 31e5c79726b0a7bf, 2026-11-19) · 1462 bugs (365 open / 1095 closed / 2 held; highest OPEN = BUG-1619) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1696 decisions (census stamp 91d5bb23597b679a, 2026-11-19) · 1462 bugs (365 open / 1095 closed / 2 held; highest OPEN = BUG-1619) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1695 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 956 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1695, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1696 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 957 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1696, D-2987/BUG-765)
 >
 > Open BUGS by severity (population = the census's 365 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 13 · 🟧 HIGH 105 · 🟨 MED 196 · 🟩 LOW 51 · UNLABELLED 0 (BUG-757) of 365 open.
 >
@@ -17511,3 +17511,54 @@ differently.
 standing rules in `governance/AGENT_RULES.md` (owner word, 2026-11-19). The test to apply before trusting any filter:
 *if I re-derived this column from the axis it came from, would any decision change?* If not, the filter can only
 subtract.
+# D-3600 — the re-take gate landed
+
+## The number that made this urgent
+
+Of 365 open bugs, **six** carried a line in their own evidence that a reader could run. 359 did not. And 5 of the last
+10 closures closed by *refuting a stale number* an earlier entry asserted — before any code was touched.
+
+That ratio, not the file's 53,000 lines, is what makes this register expensive.
+
+## What landed (no new rail)
+
+`scripts/bug_status.py` already owns the register's parse, so the gate is a **mode** on the owner of the data rather
+than a fifth reader of it — which also keeps it clear of the family-closed rail registry (146 subjects / 145 members)
+that made D-3597 defer it.
+
+```
+python3 scripts/bug_status.py --retake-gate    # just health runs this
+```
+
+| piece | where | what it does |
+|---|---|---|
+| birth boundary, command prefixes, ceilings | `config/buglog_retake.yaml` | policy, read fail-closed — never in code (C12) |
+| the detector | `carries_retake()` | a line in the bug's OWN evidence starting with a declared prefix |
+| the gate | `retake_gate()` | NEW ids held to 0; legacy counted and published |
+| the read path | `bug_status.json` / `.md` | a per-bug `retake` flag and a `re-take` column on every open row |
+| the ratchet | `seeded_max_missing_legacy` | raising the ceiling is a *fault the gate refuses*, not a policy |
+
+## Measured
+
+| reading | at birth | after |
+|---|---|---|
+| open bugs with a runnable command | 6 of 365 | 8 of 365 |
+| legacy residue (shrink-only) | 359 | **357** |
+| selftest controls | 62 | **68** |
+| `check_bug_status.py` | green | green |
+
+## What the instrument claims — and does not
+
+It claims **"this bug carries something a reader can run"**. It does not claim the command re-takes the headline
+number: a regex cannot read intent. That limitation is stated in the config file, where the next reader will find it,
+rather than implied by a green rail (D-3273).
+
+## The defect found while landing it
+
+Appending a bug's closure block at the **end** of the file attributes it to the **last heading** — the parser's
+evidence span runs from a heading to the next heading. The closure blocks written for BUG-1617/1620, and the first
+attempt at BUG-1618/1619's commands, all landed inside BUG-1620's evidence. They were re-inserted under their own
+headings.
+
+This is precisely why the gate reads **per-bug** evidence and not the whole file: a file-level count would have read
+green while three bugs shared one command.

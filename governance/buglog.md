@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1690 decisions (census stamp b4295b38d36787e1, 2026-11-19) · 1458 bugs (364 open / 1092 closed / 2 held; highest OPEN = BUG-1616) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1691 decisions (census stamp 45350d8e7f3c2fcc, 2026-11-19) · 1459 bugs (365 open / 1092 closed / 2 held; highest OPEN = BUG-1617) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1690 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 951 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1690, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1691 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 952 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1691, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 364 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 13 · 🟧 HIGH 104 · 🟨 MED 196 · 🟩 LOW 51 · UNLABELLED 0 (BUG-757) of 364 open.
+> Open BUGS by severity (population = the census's 365 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 13 · 🟧 HIGH 104 · 🟨 MED 197 · 🟩 LOW 51 · UNLABELLED 0 (BUG-757) of 365 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -65,7 +65,7 @@
 >
 > **Open bugs, most severe first:** 🟥 BUG-264 · 🟥 BUG-464 · 🟥 BUG-465 · 🟥 BUG-468 · 🟥 BUG-475 · 🟥 BUG-484 · 🟥 BUG-524 · 🟥 BUG-559 · 🟥 BUG-638 · 🟥 BUG-642 · 🟥 BUG-650 · 🟥 BUG-651.
 >
-> _the face is a VIEW: 12 of 364 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 365 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 <!-- GOV-INDEX:END -->
 
 <!-- GOV-HISTORY:START (D-2981/D-2986) - below this line a face makes NO LIVE CLAIM: the INDEX sections are declared HAND INDEXES (row-joined on every run of the rail, never the authority) and the rest is DATED HISTORY (append-only). The DERIVED block above is the ONE authority for the current state. -->
@@ -52920,3 +52920,91 @@ CONSEQUENCE, RECORDED SO IT IS NOT RE-LITIGATED. Rule 1 is enforced; Rules 2, 3 
 in each act's narrative, and the reason each cannot be a control is written above. A future session that wants to
 enforce one of them must first produce a detector with a MEASURED precision over a closed population - the standard
 this trial applied and failed.
+
+## BUG-1617 (MED, OPEN 2026-11-19) — 47 STORED `isor` OBJECTS CONTRADICT THE CELLS THEY SUMMARISE, AND BOTH ISOR RAILS ARE GREEN OVER THEM BECAUSE THE WRITER'S EQUALITY TEST COMPARES ONLY THE COMPOSITE
+
+FOUND while diagnosing BUG-1616's residue, and it is the reason that residue looked like a rule collision rather
+than a measurement. `scripts/rederive_isor_store.py` decides "this cell already re-derives" with
+`_composite_agrees(stored, derived)`, which compares **`score` only** - and `check_serving_gate.py` compares the
+stored **`rating`** and the stored **`score`**. Neither compares the object's own component counts
+(`n_sources` / `n_authors` / `n_domains`) or its `detail` sentence against the cells they were computed from.
+
+MEASURED over the 6,600 rows that carry an `isor` (after the BUG-1616/D-3594 repair): **47 rows** store a component
+count that disagrees with the row's own inputs - 32 on `n_sources`, 19 on `n_domains` (overlapping) - and **13 of
+the 47 UNDERSTATE** (stored count below the live cell) while 34 overstate. Samples: `9e477bb5b751` stores
+`n_sources: 17` against 16 live ids; `9247d6690c9f` and `fe13de18e201` store `n_domains: 3` against 4 live;
+`78f2b11049bc` stores `n_sources: 42 / n_domains: 1` against 39 ids and 2 domains.
+
+WHY IT MATTERS EVEN THOUGH NOTHING SERVES THE COUNTS. No consumer reads the stored `n_sources` or `detail`
+(censused: they are written by `pipeline/schema_accessor.isor_score` and read nowhere), so this is not a
+served-confidence defect like BUG-1394. It is a **record that asserts something false about its own evidence**, which
+is the same shape as BUG-939 (a voice counted as a crowd) surviving inside the audit trail after the derivation
+stopped producing it. It also explains BUG-1616's 8: their disagreement was real, had no reader, and therefore had
+no way to be noticed except by a person reading counts by hand.
+
+NOT CAUSED BY TODAY'S TAXONOMY FOLD, MEASURED. Against `maxwell.db.bak_20261119_151831` (pre-fold): 6 of the 8
+rows from BUG-1616 have byte-identical `domains`; the 2 that moved (`social sciences` -> `research practice`) kept
+the same CARDINALITY (2 -> 2, 3 -> 3). So the fold could not have changed any `n_domains`, and the staleness
+predates the act.
+
+THE LIKELY MECHANISM, NAMED BUT NOT YET PROVEN PER ROW. `isor_score` reads `fb["domains"]` and, when the value is
+not a list, wraps it as ONE domain (`domains = [domains] if domains else []`), so a scalar or a joined string yields
+`n_domains = 1` while the live cell holds 2-3. The same coercion exists on the `source_ids` path. A cell stamped from
+a row whose fields were scalars would therefore understate by construction, and would never be corrected because the
+rating it produced is only ever the SAFE direction. Whether that is what happened on these 47 rows is a per-row
+question, so it is stated as a hypothesis and not as a cause (C16).
+
+WHAT IS OWED, in order. (1) Widen the writer's equality test so `n_sources`, `n_authors` and `n_domains` must also
+re-derive - a composite limb tolerance question, not a claims question, so no owner authority is needed and the
+monotonicity guard is untouched. (2) Re-run the producer, which then reaches the rows it currently calls "match" (the
+subset whose rating does not RAISE: measured 39 of 47). (3) Only then add a declared rail limb for the counts, seeded
+at the measured post-repair residue, because a limb is only worth declaring when its ceiling is the truth rather than
+a prediction. NOT done: no code was changed and no row was touched by this filing.
+
+
+## BUG-712 RE-TAKEN 2026-11-19 — THE CENSUS IS STALE AND THE CAUSE IS MISATTRIBUTED: THE CLASSIFIER IS NOT COLLAPSED (FIVE TYPES, 1,057 ROWS), AND THE ROLES ARE UNSERVABLE BECAUSE OF A **DECLARED DESIGN** (D-2942), NOT A ROUTING FAULT
+
+THE HEADLINE NUMBER NO LONGER DESCRIBES ANY STORE ON DISK. This bug was filed 2026-10-11 on a census "across ALL
+runs (14,574 FBs): principle 14,560 / tool_instruction 14 / process_template 0 / process_instance 0 / growth_edge 0".
+The live store carries **one** run (`rechunk-v4-20260929`, 7,649 rows) and its distribution is:
+**principle 6,592 / process_template 777 / process_instance 157 / tool_instruction 98 / growth_edge 25**. The
+population the census measured does not exist in this database, so the number cannot be reproduced - and on every one
+of the four types the live store CONTRADICTS it. A census written by hand and never re-taken is the same shape as the
+371-vs-363 bug count and the lane partition inherited as a fact: ASK WHAT MEASUREMENT WOULD CHANGE THE NUMBER.
+
+THE MISSION CONSEQUENCE IS HALF TRUE, AND THAT HALF IS THE REAL BUG. The classifier produces all five types, but
+**the roles do not serve**: PASS rows by type are principle 4,508 / tool_instruction 3 / process_template 3 /
+process_instance 0 / growth_edge 0 - i.e. **6 of the 1,057 non-principle rows**. The 1,049 that never serve are
+`status=QUARANTINE, s5_reason=s5_not_applicable` (process_template 774 / process_instance 157 / tool_instruction 93 /
+growth_edge 25) and they are the **SAME** 1,049 rows that carry no `isor` (ISOR_ABSENT) and the same 1,049 the S5
+score axis declares not-applicable. One population, three limb names.
+
+SO THE CAUSE IS NOT A ROUTING COLLAPSE, IT IS D-2942's OWN WORD "NEVER PASS". D-2942 rules that a role with no NLI
+factual claim derives QUARANTINE + `s5_not_applicable` and "NEVER PASS". That rule is correct about the EPISTEMIC
+question (a process template asserts no fact, so an entailment verdict on it would be a category error) and it is
+sound about the SCORE cells. But `status` is a two-valued gate (PASS | QUARANTINE) whose PASS is defined as a function
+of the verification record - so mapping "not a truth claim" onto the NEGATIVE of that gate makes the epistemic verdict
+and the serving verdict the same cell. The product consequence is exactly the one this bug reported, reached by a
+different road, and it cannot be fixed by a classifier.
+
+WHAT IS OWED IS AN OWNER DECISION, NOT A CODE CHANGE: does a non-claim knowledge role get a serving status of its
+own? The shape that does not compromise D274a is a THIRD status (e.g. `SERVABLE_BY_ROLE`) whose predicate is
+`s5_reason = 's5_not_applicable'` AND `content_type IN content_types_without_factual_claim` - never PASS, so the
+existing invariant "status=PASS ⟹ factual.passed" is untouched and the retrieval quarantine contract keeps its
+meaning - plus a declared retrieval contract for it (a process template is retrieved FOR PROCEDURE, not as
+corroborated truth, so it must not enter a factual-claim answer). Until that decision exists, the four-role product
+is 6 rows wide, and BUG-712 should be re-scoped: the CLASSIFIER collapse is refuted, the SERVING collapse is
+CONFIRMED and DECLARED-BY-DESIGN.
+
+THE PREMISE CORRECTION THIS FORCES ON D-3593 (minted the same day, owner-approved). D-3593 held the claim-shape gate
+on the ground that "BUG-712 leaves 14,560 of 14,574 FBs `principle`", i.e. that the gate's population is empty. The
+HOLD is still correct and its stated blocker is different and measurable: `scripts/score_claim_shape_gate.py` exits 3
+refusing to score because **11 anchor rows carry a blank `claim_shape_bit` and no named elicitor**
+(U001-U004, R033, R049, R062, R085, R087, R101, R139). That is owner DATA ENTRY in an anchor sheet, not a routing
+fault, and it is a fixed, finite list - 11 cells. The ruling stands; the reason it stands changes.
+
+NOT CLAIMED: that the 777 process templates are correctly classified (a calibration artifact exists, 14 moves,
+precision 0.5 on one class - BUG-1617 class of question, separate); that the 3 PT rows carrying `s5_reason=entail`
+are consistent with the other 774 (they were verified as claims, which is itself an open question); or that any row
+should move status before the owner rules.
+

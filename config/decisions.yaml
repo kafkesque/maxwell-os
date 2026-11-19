@@ -44469,3 +44469,172 @@ decisions:
     improves any text: it moves numbers that were already computed, and the corpus content is untouched.
 
     '
+- id: D-3595
+  state: ACTIVE
+  date: 2026-11-19
+  by: assistant, measured; the serving-status question is HELD for owner word
+  category: CONTENT ROUTING / SERVING MODEL (BUG-712, D-2942, D-2943..D-2968, D-274a, D-3593, BUG-719)
+  title: THE CRITICAL BUG'S CAUSE WAS THE WRONG ONE - THE CLASSIFIER IS NOT COLLAPSED (FIVE TYPES, 1,057 ROWS) AND THE FOUR KNOWLEDGE ROLES ARE UNSERVABLE BECAUSE "NOT A TRUTH CLAIM" WAS ADMINISTERED AS
+    THE NEGATIVE OF A TWO-VALUED SERVING GATE
+  bugs:
+  - BUG-712
+  does_not_supersede:
+  - D-2943
+  - D-2944
+  - D-2949
+  - D-2953
+  - D-2964
+  - D-2965
+  - D-2966
+  - D-2967
+  - D-2968
+  - D-3593
+  files:
+  - governance/buglog.md
+  - config/decisions.yaml
+  decision: 'BUG-712 IS RE-SCOPED, NOT CLOSED, and the re-scope is the whole act: its headline is no longer true of any store on
+
+    disk, its stated mechanism is refuted by measurement, and its mission consequence survives - reached by a different
+
+    road that no classifier change can reach.
+
+
+    THE CENSUS IS STALE. BUG-712 was filed 2026-10-11 on "14,574 FBs across ALL runs: principle 14,560 /
+
+    tool_instruction 14 / process_template 0 / process_instance 0 / growth_edge 0". The live store carries ONE run
+
+    (`rechunk-v4-20260929`, 7,649 rows) with principle 6,592 / process_template 777 / process_instance 157 /
+
+    tool_instruction 98 / growth_edge 25. The measured population does not exist in this database, so the number cannot
+
+    be reproduced; on each of the four types the live store contradicts it. A census written by hand and never re-taken
+
+    is the fifth instance this session of one shape, and the test is unchanged: ask what measurement would change the
+
+    number.
+
+
+    THE CONSEQUENCE IS HALF TRUE AND THAT HALF IS THE REAL BUG. The classifier produces all five types; the ROLES do not
+
+    serve. PASS rows by type: principle 4,508 / tool_instruction 3 / process_template 3 / process_instance 0 /
+
+    growth_edge 0 - six of 1,057. The 1,049 that never serve are `status=QUARANTINE, s5_reason=s5_not_applicable` and
+
+    they are the SAME 1,049 rows that carry no `isor` and that the S5 score axis declares not-applicable. One
+
+    population, three limb names.
+
+
+    SO THE CAUSE IS A DECLARED DESIGN, NOT A ROUTING FAULT. D-2942 rules that a role with no NLI factual claim derives
+
+    QUARANTINE + `s5_not_applicable` and "NEVER PASS". That is correct epistemically - a process template asserts no
+
+    fact, so an entailment verdict on it would be a category error - and correct about the score cells. But `status` is
+
+    a two-valued gate whose PASS is a function of the verification record, so mapping "not a truth claim" onto the
+
+    NEGATIVE of that gate fuses the epistemic verdict and the serving verdict into one cell. Fixing a classifier cannot
+
+    reach that, and a classifier rewrite attempted in response to this bug would have spent a re-extraction to change
+
+    nothing about serving.
+
+
+    WHAT IS OWED IS ONE OWNER RULING: does a non-claim knowledge role get a serving status of its own? The shape that
+
+    does not compromise D274a is a THIRD status (`SERVABLE_BY_ROLE`) whose predicate is `s5_reason=''s5_not_applicable''`
+
+    AND `content_type IN content_types_without_factual_claim`, never PASS - so the invariant `status=PASS ⟹
+
+    factual.passed` is untouched and the retrieval quarantine contract keeps its meaning - plus a declared retrieval
+
+    contract (a process template is retrieved FOR PROCEDURE, never as corroborated truth). Not implemented, not
+
+    presumed: the rule forbids a third status being minted on the assistant''s authority.
+
+
+    THE PREMISE CORRECTION THIS FORCES ON D-3593, MINTED THE SAME DAY. D-3593 held the claim-shape gate because
+
+    "BUG-712 leaves 14,560 of 14,574 FBs principle", i.e. an empty population. The HOLD is still correct; its stated
+
+    blocker is not. `scripts/score_claim_shape_gate.py` exits 3 because ELEVEN anchor rows carry a blank
+
+    `claim_shape_bit` and no named elicitor (U001-U004, R033, R049, R062, R085, R087, R101, R139) - owner data entry
+
+    in an anchor sheet, a finite 11-cell list. The ruling stands and the reason it stands is corrected here rather than
+
+    left to drift, because a decision carrying a false premise is a decision that will be re-litigated on the premise.
+
+
+    THE RULE THIS EARNS. NOT APPLICABLE IS NOT THE SAME AS NOT SERVABLE. When a system''s verdict cell has two values and
+
+    a new disposition means "this question does not apply", the disposition may not be administered as the negative
+
+    value: that silently converts a SCOPE statement into a DENIAL, and every downstream consumer reads it as a denial.
+
+    A disposition without a value of its own will always borrow the nearest one, and the borrow is invisible because
+
+    the cell looks legal.
+
+    '
+  measured: 'MEASURED 2026-11-19, $0, read-only. No row, no config cell and no script was changed by this record.
+
+
+    content_type over the live store (single run rechunk-v4-20260929, 7,649 rows): principle 6,592 / process_template
+
+    777 / process_instance 157 / tool_instruction 98 / growth_edge 25. status x content_type: PASS principle 4,508,
+
+    PASS tool_instruction 3, PASS process_template 3, QUARANTINE principle 2,084, QUARANTINE process_template 774,
+
+    QUARANTINE process_instance 157, QUARANTINE tool_instruction 95, QUARANTINE growth_edge 25. Non-principle rows
+
+    that serve: 6 of 1,057.
+
+
+    s5_reason x status x type for the unserved: `s5_not_applicable` 774 PT + 157 PI + 93 TI + 25 GE = 1,049, all
+
+    QUARANTINE. The same 1,049 is the ISOR_ABSENT population `check_serving_gate` reports and the population
+
+    `check_s5_score_axis` reports as declared not-applicable (D-2942/D-2957), so the three limb names resolve to one
+
+    row set.
+
+
+    The claim-shape gate, run today: exit 3, "REFUSING (instrument incomplete or contaminated): blank claim_shape_bit
+
+    [11 ids]; no named elicitor [same 11 ids]". The anchor sheet line it prints first: FORM 145/150 non-blank,
+
+    DEPTH 18/150.
+
+    '
+  verification: 'Re-runnable and deterministic, read-only. The distributions are one GROUP BY each over `fbs`; the gate is
+
+    `python3 scripts/score_claim_shape_gate.py` (exit 3 is its declared refusal, not a failure); and the 1,049-row
+
+    identity across three limbs is checkable by intersecting `s5_reason=''s5_not_applicable''` with the ISOR_ABSENT set
+
+    `check_serving_gate` prints. Nothing in this record depends on a number that the rails do not produce themselves.
+
+    '
+  rationale: 'WHY THIS OUTRANKED THE OTHER OPEN WORK. A CRITICAL bug carrying the wrong CAUSE is worse than an open bug with no
+
+    cause: it aims the next fix at the wrong component. This one pointed at the classifier, and the classifier is fine -
+
+    so the natural next act (re-classify / re-extract the corpus) would have cost a targeted re-extraction and changed
+
+    nothing about the six-served-rows outcome, while reading as progress. Correcting the cause converts an expensive
+
+    dead end into one owner question with a one-cell answer.
+
+
+    WHAT IS NOT CLAIMED. Not that the 777 process templates are correctly classified - a calibration artifact exists
+
+    with 14 moves and precision 0.5 on one class, which is a separate question. Not that the three PT rows carrying
+
+    `s5_reason=entail` are consistent with the other 774 (they were verified as claims, and that inconsistency is
+
+    named, not fixed). And not that any row should move status before the owner rules: this record measures, corrects a
+
+    cause, and stops at the gate.
+
+    '

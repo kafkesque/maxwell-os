@@ -13,11 +13,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1690 decisions (census stamp b4295b38d36787e1, 2026-11-19) · 1458 bugs (364 open / 1092 closed / 2 held; highest OPEN = BUG-1616) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1691 decisions (census stamp 45350d8e7f3c2fcc, 2026-11-19) · 1459 bugs (365 open / 1092 closed / 2 held; highest OPEN = BUG-1617) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1690 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 951 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1690, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1691 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 952 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1691, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 364 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 13 · 🟧 HIGH 104 · 🟨 MED 196 · 🟩 LOW 51 · UNLABELLED 0 (BUG-757) of 364 open.
+> Open BUGS by severity (population = the census's 365 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 13 · 🟧 HIGH 104 · 🟨 MED 197 · 🟩 LOW 51 · UNLABELLED 0 (BUG-757) of 365 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -70,7 +70,7 @@
 >
 > **Open bugs, most severe first:** 🟥 BUG-264 · 🟥 BUG-464 · 🟥 BUG-465 · 🟥 BUG-468 · 🟥 BUG-475 · 🟥 BUG-484 · 🟥 BUG-524 · 🟥 BUG-559 · 🟥 BUG-638 · 🟥 BUG-642 · 🟥 BUG-650 · 🟥 BUG-651.
 >
-> _the face is a VIEW: 12 of 364 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 365 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 <!-- GOV-INDEX:END -->
 
 <!-- GOV-HISTORY:START (D-2981/D-2986) - below this line a face makes NO LIVE CLAIM: the INDEX sections are declared HAND INDEXES (row-joined on every run of the rail, never the authority) and the rest is DATED HISTORY (append-only). The DERIVED block above is the ONE authority for the current state. -->
@@ -17319,3 +17319,33 @@ predates its inputs, not that the inputs are right — so the 8 stay HELD, now w
 **Rule earned: a ceiling that is over by one is often two populations added together.** Before a residue is escalated
 to the owner as a rule collision, split it by direction and ask which instrument reaches which half. Splitting is a
 measurement, so it needs no authority; the authority is only ever needed for the half the split isolates.
+### D-3595 — THE CRITICAL BUG'S CAUSE WAS THE WRONG ONE
+
+**BUG-712's headline is stale and its mechanism is refuted; its consequence survives by a different road.**
+
+| what the bug says | what the store says (live, one run `rechunk-v4-20260929`, 7,649 rows) |
+|---|---|
+| principle 14,560 / PT 0 / PI 0 / GE 0 (14,574 across *all* runs) | principle 6,592 / PT **777** / PI **157** / TI 98 / GE **25** |
+
+The classifier is **not** collapsed. But the roles don't **serve**: PASS rows are principle 4,508 / TI 3 / PT 3 /
+PI **0** / GE **0** — **six of 1,057**.
+
+**The cause is a declared design, not a routing fault.** All 1,049 unsold rows are
+`status=QUARANTINE, s5_reason=s5_not_applicable` — the same 1,049 that carry no `isor` and that the score axis
+declares not-applicable. **One population, three limb names.** D-2942 rules such a role derives QUARANTINE and
+*"NEVER PASS"* — correct epistemically (an entailment verdict on a process template is a category error), but
+`status` is a two-valued gate whose PASS *is* a function of the verification record, so "not a truth claim" was
+administered as the **negative** of that gate. A classifier rewrite cannot reach that; re-extraction would have cost
+money and changed nothing.
+
+**The owed ruling (owner):** a third status `SERVABLE_BY_ROLE`, predicated on `s5_reason='s5_not_applicable'` AND
+`content_type IN content_types_without_factual_claim`, never PASS — so `status=PASS ⟹ factual.passed` is untouched
+and quarantine keeps its meaning — plus a retrieval contract (a process template is retrieved *for procedure*, never
+as corroborated truth).
+
+**Premise correction on D-3593 (minted today).** Its hold on the claim-shape gate is still right; its stated reason
+isn't. The gate exits 3 on **11 blank `claim_shape_bit` cells** (U001–U004, R033, R049, R062, R085, R087, R101,
+R139) — owner data entry, a finite list — not on an empty population. Corrected here, not left to drift.
+
+**Rule earned: not applicable is not the same as not servable.** A disposition with no value of its own borrows the
+nearest legal value, and every downstream consumer reads the borrow as a denial.

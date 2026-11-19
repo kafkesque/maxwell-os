@@ -1199,3 +1199,21 @@ the 30B rather than a few seconds. MEASURED this sitting: 15 models registered, 
 PIPELINE-CODE commits BATCH TO THE LANE BOUNDARY.** The correct sequence for work done during a run is: write the
 code, leave it untracked, and commit it at the pause. An untracked file whose behaviour was proved by its own
 mutants is safe to RUN for a few hours; a committed file whose review stalled the corpus is not.
+
+## WORKING RULE (2026-11-19b) — A RAIL PIPED THROUGH `tail` CANNOT FAIL
+
+**`rail | tail -n && commit` RUNS THE COMMIT ON A REFUSED RAIL, BECAUSE THE EXIT STATUS IS `tail`'s.**
+
+Caught on myself this sitting, in the act: `gov_sync.py --apply 2>&1 | tail -3 && git add -A && ... && git commit`
+printed `FAIL gov-sync: register-freshness guard refused the sync (BUG-945)` and then committed anyway. The rail was
+right — `bug_status.py --retake-gate` does not rewrite the index, so the register was stale — and the pipe made that
+correct refusal invisible to the shell. The commit landed with stale census faces and had to be followed by a second
+commit re-cutting them.
+
+**The rule:** any command whose exit status is load-bearing must not be the left side of a pipe. Use `set -o pipefail`
+at the top of the block, or capture and test: `out=$(rail 2>&1); rc=$?; echo "$out" | tail -3; [ $rc -eq 0 ] || exit $rc`.
+This is the D-492 family at the shell level — a control whose failure cannot be observed is not a control, and `| tail`
+is the cheapest possible way to un-observe one while still printing its complaint for the log to ignore.
+
+**Where it bites hardest:** the commit boundary, exactly where several rails are chained behind one `&&`. Every rail in
+`preflight_commit.py` is safe because it runs INSIDE one process; the danger is the ad-hoc shell around it.

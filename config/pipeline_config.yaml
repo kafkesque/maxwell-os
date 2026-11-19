@@ -1197,7 +1197,7 @@ stage5:
   factscore_enabled: false
   nli_model: MoritzLaurer/DeBERTa-v3-large-mnli-fever-anli-ling-wanli
   nli_entailment_threshold: 0.05
-  nli_pass_threshold: 0.5
+  nli_pass_threshold: 0.55
   nli_marginal_threshold: 0.0
   nli_max_premise_chars: 1500
   nli_max_hypothesis_chars: 500
@@ -1215,13 +1215,16 @@ stage5:
   nli_aggregation: or_entail_and_no_contra
   # D-2858/D-2863: fail-closed calibration stamp. stage5_verify.py (D-2858 step 4 guard) refuses
   # or-entail mode unless aggregation matches, threshold == nli_pass_threshold, decision non-empty.
-  # Re-minted from the 2026-10-07 recalibration (best_precision_threshold 0.5, precision 0.852).
+  # Re-minted 2026-11-19 under D-3607 (supersedes D-2863 for the THRESHOLD VALUE ONLY; the
+  # aggregation flip is inherited, not revoked). The 0.50 bar measured 0.843 precision on the
+  # BUG-651-repaired instrument, i.e. BELOW the 0.85 floor; 0.55 measures 0.859 (recall 0.401) and
+  # is the LOWEST bar that clears it. Band: 98 of 6,578 FBs (1.49%) PASS -> QUARANTINE.
   nli_calibration:
     aggregation: or_entail_and_no_contra
-    threshold: 0.5
-    decision: D-2863
-    precision: 0.852
-    recall: 0.414
+    threshold: 0.55
+    decision: D-3607
+    precision: 0.859
+    recall: 0.401
   # D-3606/C12/C20: the PRECISION FLOOR the PASS-threshold selector must respect. The selector
   # picks the HIGHEST-RECALL candidate whose precision is >= this floor. If NO candidate reaches
   # it, the instrument must SAY SO and return the precision CEILING — never a median dressed up

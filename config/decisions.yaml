@@ -46172,3 +46172,94 @@ decisions:
     because it launders an opinion as a measurement. The obligation is not an arm; it is measurability plus a falsifier.
 
     '
+- id: D-3607
+  state: ACTIVE
+  date: 2026-11-19
+  by: owner word ("Ok I approve your senior recommendations") on the banded T2 proposal published in the same sitting
+  category: VERIFICATION / NLI (D-2858, D-353, D-3606 T2, C12, C16, D-3273)
+  title: re-mint the or-entail PASS threshold 0.50 -> 0.55 on the BUG-651-repaired instrument - the 0.50 bar measures 0.843 precision against a 0.85 floor, and 0.55 is the lowest bar that clears it
+  bugs:
+  - BUG-1629
+  supersedes:
+  - D-2863
+  files:
+  - config/pipeline_config.yaml
+  - governance/buglog.md
+  decision: 'THE READING. pipeline/nli_calibrate.py was re-run against the run that produced the store
+
+    (rechunk-v4-20260929) AFTER the BUG-651 repair and the BUG-1627 selector repair: 6,581 claims ->
+
+    15,989 positive + 15,989 negative = 31,978 pairs, DeBERTa-v3-large, MPS, 60 min. The population is
+
+    written into the artifact and shows the repair is LIVE IN THE POPULATION, not merely in the code:
+
+    1 same-claim draw refused, 0 claims with no foreign passage, same_fb=true on 15,989/15,989 positives
+
+    and 0 negatives; raw_scores now carry fb_id/evidence_fb_id, so scores are regroupable per claim.
+
+
+    WHAT REPRODUCED AND WHAT DID NOT. best_f1_threshold 0.05 (F1 0.614 vs 0.612) REPRODUCED. Precision at
+
+    the configured 0.50 did NOT: 0.843 tonight vs 0.852 recorded on 2026-10-07, i.e. BELOW the 0.85 floor
+
+    the bar is required to respect. Whether the difference is drift or run-to-run spread CANNOT be settled,
+
+    because the 2026-10-07 artifact was overwritten and the claim that its threshold grid stopped at 0.50 is
+
+    UNVERIFIED and retracted (see the CORRECTION note in governance/buglog.md; BUG-1630). The re-mint rests
+
+    on what is measurable tonight, not on a story about the old reading: at T=0.50 precision is 0.843 < 0.85;
+
+    at T=0.55 it is 0.859 >= 0.85 and recall is 0.401. Under the BUG-1627 rule (the LOWEST bar that clears
+
+    the floor, because precision is monotone in the threshold and argmax-precision silently trades recall
+
+    away), 0.55 is the unique defensible operating point on this population.
+
+
+    THE BAND (D-3606 class T2, pre-registered, measured from the artifact''s own joinable scores, never
+
+    estimated). Per claim, or-entail PASS = max(entailment over its own passages) >= T AND no contradiction
+
+    >= 0.5. FBs passing: 4,485 at T=0.45; 4,379 at T=0.50; 4,281 at T=0.55; 4,210 at T=0.60. The band
+
+    [0.50,0.55) holds 109 FBs, of which 98 carry no contradiction, so THE EXPECTED EFFECT IS 98 of 6,578 FBs
+
+    (1.49%) moving PASS -> QUARANTINE, with precision 0.843 -> 0.859.
+
+
+    REVERT TRIGGER (declared before the act, per T2). Revert to 0.50 on ANY of: (a) a re-run moving MORE than
+
+    2% of PASS rows; (b) any moved row with isor.n_sources < 2, i.e. any of the 3,931 single-work rows at
+
+    confidence 0.6332 - those are not NLI-driven and must not move under an NLI re-mint; (c) any claim moved
+
+    PASS -> QUARANTINE whose S5 evidence was already adjudicated by a human.
+
+
+    SCOPE, DECLARED HONESTLY (D-3273, D-3509 clause 1). This re-mint governs every FUTURE S5 run. It does NOT
+
+    retroactively re-verify the 4,514 rows already stored under 0.50: those rows carry a READING taken at the
+
+    old bar, and re-verifying them is a SEPARATE act with its own receipt, band and decision. The store
+
+    therefore holds two readings until that act runs, and this record says so rather than leaving the
+
+    difference unowned. Instrument boundary: the calibration draws each claim''s own evidence passages while S5
+
+    additionally applies garbage/citation filters, so the calibration''s PASS count (4,379) is NOT the store''s
+
+    (4,514); this instrument measured the SHIFT.
+
+
+    CARRIED FORWARD, NOT REVOKED. D-2863 also minted the aggregation flip majority -> or_entail_and_no_contra.
+
+    That flip STANDS and is inherited here: this record supersedes D-2863 for the THRESHOLD VALUE ONLY. The
+
+    aggregation remains or_entail_and_no_contra with the D-2858 step-4 fail-closed guard intact, now extended
+
+    by BUG-1629''s second limb: a stamp whose recorded precision is missing or below nli_precision_floor is
+
+    refused at import, so this bug cannot be re-introduced by editing YAML alone.
+
+    '

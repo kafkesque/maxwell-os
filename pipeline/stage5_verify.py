@@ -630,6 +630,24 @@ if NLI_AGGREGATION == "or_entail_and_no_contra":
             "Recalibrate (pipeline/nli_calibrate.py) and re-mint the threshold under a NEW decision id "
             "BEFORE flipping this flag."
         )
+    # BUG-1629 limb (2): the stamp must ALSO carry a precision that clears the declared floor. Without this
+    # limb a bar could sit below its own floor indefinitely (BUG-1629: 0.50 measured 0.843 against a 0.85
+    # floor and nothing compared the two). Refusing at import means the next session cannot re-introduce it
+    # by editing YAML alone — the bar and the evidence that justifies it must arrive together (C16, C12).
+    _cal_precision = _NLI_CAL.get("precision")
+    if _cal_precision is None:
+        raise ValueError(
+            "C16/BUG-1629: stage5.nli_calibration carries no `precision`, so the minted bar cannot be "
+            f"checked against stage5.nli_precision_floor ({NLI_PRECISION_FLOOR}). Re-mint with the measured "
+            "precision recorded, not just the threshold."
+        )
+    if float(_cal_precision) < float(NLI_PRECISION_FLOOR):
+        raise ValueError(
+            f"C16/BUG-1629: stage5.nli_calibration.precision={float(_cal_precision)} is BELOW the declared "
+            f"floor stage5.nli_precision_floor={NLI_PRECISION_FLOOR}. The PASS bar is not precise enough to "
+            "serve at this threshold — recalibrate and re-mint at the LOWEST bar that clears the floor "
+            "(D-3607), never at argmax precision."
+        )
 
 # ── D-B (BUG-705): paraphrase-aware grounding — RECALL path (fail-closed, inert by default) ──
 # A parallel SECOND signal that can ONLY flip a NEUTRAL to PASS (never downgrade a PASS).

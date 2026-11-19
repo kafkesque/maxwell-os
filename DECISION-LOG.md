@@ -13,11 +13,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1702 decisions (census stamp 278b40e1f89a2981, 2026-11-19) · 1470 bugs (371 open / 1097 closed / 2 held; highest OPEN = BUG-1626) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1703 decisions (census stamp e81c79df0951b1e9, 2026-11-19) · 1472 bugs (372 open / 1098 closed / 2 held; highest OPEN = BUG-1630) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1702 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 963 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1702, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1703 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 964 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1703, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 371 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 13 · 🟧 HIGH 108 · 🟨 MED 197 · 🟩 LOW 53 · UNLABELLED 0 (BUG-757) of 371 open.
+> Open BUGS by severity (population = the census's 372 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 13 · 🟧 HIGH 108 · 🟨 MED 198 · 🟩 LOW 53 · UNLABELLED 0 (BUG-757) of 372 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -70,7 +70,7 @@
 >
 > **Open bugs, most severe first:** 🟥 BUG-264 · 🟥 BUG-464 · 🟥 BUG-465 · 🟥 BUG-468 · 🟥 BUG-475 · 🟥 BUG-484 · 🟥 BUG-524 · 🟥 BUG-559 · 🟥 BUG-638 · 🟥 BUG-642 · 🟥 BUG-650 · 🟥 BUG-651.
 >
-> _the face is a VIEW: 12 of 371 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 372 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 <!-- GOV-INDEX:END -->
 
 <!-- GOV-HISTORY:START (D-2981/D-2986) - below this line a face makes NO LIVE CLAIM: the INDEX sections are declared HAND INDEXES (row-joined on every run of the rail, never the authority) and the rest is DATED HISTORY (append-only). The DERIVED block above is the ONE authority for the current state. -->
@@ -18069,3 +18069,40 @@ counts. The duplicate detector is T0 and is ratified to build. The sixth merge c
 run: hold at most 2%, review at most 5%, zero cross-book holds, zero served rows touched, any breach reverting to
 review-only. The aggregation flip is T2 and was already banded by D-2858. `gov_close.py` is T2 and stays open until it
 publishes its first band — it has none yet, which is the whole reason it is not consolidated.
+## D-3607 (2026-11-19) — THE PASS BAR MOVED BECAUSE IT WAS MEASURED UNDER ITS OWN FLOOR, AND THE MOVE IS BANDED, SCOPED AND REVERSIBLE
+
+**What was asked.** The owner approved the banded T2 proposal: re-mint the or-entail PASS threshold from 0.50 to
+0.55. This entry records the act, its band, its boundary, and the two things it explicitly does **not** do.
+
+**The reading that justified it.** The calibration was re-run against `rechunk-v4-20260929` — the run that produced
+the store — *after* the BUG-651 repair (negatives foreign by construction) and the BUG-1627 repair (the selector no
+longer falls back to a median while calling itself fail-closed). Population: 6,581 claims, 15,989 positive + 15,989
+negative pairs, 1 same-claim draw refused, 0 claims without a foreign passage, `same_fb=true` on every positive and
+on **no** negative. The F1 leg reproduced (0.05 / 0.614 vs 0.612). The precision leg did not: **0.843 at the
+configured 0.50, against a declared floor of 0.85.**
+
+**What this record refuses to claim.** That the difference from 2026-10-07 is drift. The artifact behind that
+reading was overwritten by tonight's run (BUG-1630), so the comparison rests on numbers quoted into D-2863's text,
+not on evidence still on disk. An earlier draft of this sitting also explained the old 0.50 as a "grid edge" — that
+explanation was **retracted the same hour** as unverified (the grid reaches 0.95). The re-mint therefore stands on
+one defensible statement and no more: *at 0.50 this instrument measures 0.843; at 0.55 it measures 0.859; the floor
+is 0.85.*
+
+**The rule that picked 0.55, stated so it can be argued with.** Take the **lowest** bar that clears the floor. Not
+argmax precision — precision is monotone in the threshold, so argmax always walks to the grid edge and converts a
+calibration into a silent recall sacrifice. Under that rule 0.55 is the unique operating point on this population.
+
+**The band, declared before the act.** 4,485 FBs pass at 0.45; 4,379 at 0.50; **4,281 at 0.55**; 4,210 at 0.60. The
+band [0.50, 0.55) holds 109 FBs, 98 of which carry no contradiction → **98 of 6,578 (1.49%) expected to move
+PASS → QUARANTINE**. Revert on any of: a move above 2%; a single moved row with `isor.n_sources < 2` (the 3,931
+single-work rows at confidence 0.6332 are not NLI-driven and must not move); or a moved row whose evidence a human
+already adjudicated.
+
+**What it does not do, said plainly.** It does **not** re-verify the 4,514 rows already stored under 0.50 — that is
+a separate act with its own receipt. The store will therefore hold two readings, and this record owns that
+difference instead of leaving it to be discovered. It also does **not** revoke D-2863's aggregation flip:
+`or_entail_and_no_contra` stands, and D-2863 is superseded **for the threshold value only**.
+
+**And the rail, because a re-mint is not a fix.** The D-2858 guard in `pipeline/stage5_verify.py` now refuses a
+calibration stamp whose recorded `precision` is missing or below `stage5.nli_precision_floor`. A sub-floor bar
+cannot be re-introduced by editing YAML: the value and the evidence that justifies it must arrive together.

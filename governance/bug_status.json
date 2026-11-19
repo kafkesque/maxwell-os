@@ -2,9 +2,9 @@
   "schema_version": "1.2",
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
-  "total_ids": 1470,
-  "open_n": 371,
-  "closed_n": 1097,
+  "total_ids": 1472,
+  "open_n": 372,
+  "closed_n": 1098,
   "held_n": 2,
   "c15_threshold": 5,
   "c15_must_append_to_handoffs": true,
@@ -4294,6 +4294,19 @@
         "scripts/check_decision_membership.py",
         "scripts/check_revoked_references.py"
       ]
+    },
+    {
+      "id": "BUG-1630",
+      "title": "(MED, OPEN 2026-11-19) \u2014 THE CALIBRATION ARTIFACT IS SINGLE-SLOT: EVERY RE-RUN DESTROYS THE READING IT REPLACES, SO A RE-MINT CAN NEVER BE",
+      "events": 1,
+      "retake": true,
+      "artifacts": [
+        "DECISION-LOG.md",
+        "nli_calibrate.py",
+        "nli_calibration.prev.json",
+        "pipeline/metrics/nli_calibration.json",
+        "pipeline/stage5_verify.py"
+      ]
     }
   ],
   "closed": [
@@ -5393,7 +5406,8 @@
     "BUG-1617",
     "BUG-1620",
     "BUG-1627",
-    "BUG-1628"
+    "BUG-1628",
+    "BUG-1629"
   ],
   "held": [
     {

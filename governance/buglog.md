@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1702 decisions (census stamp 278b40e1f89a2981, 2026-11-19) · 1470 bugs (371 open / 1097 closed / 2 held; highest OPEN = BUG-1626) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1703 decisions (census stamp e81c79df0951b1e9, 2026-11-19) · 1472 bugs (372 open / 1098 closed / 2 held; highest OPEN = BUG-1630) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1702 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 963 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1702, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1703 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 964 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1703, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 371 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 13 · 🟧 HIGH 108 · 🟨 MED 197 · 🟩 LOW 53 · UNLABELLED 0 (BUG-757) of 371 open.
+> Open BUGS by severity (population = the census's 372 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 13 · 🟧 HIGH 108 · 🟨 MED 198 · 🟩 LOW 53 · UNLABELLED 0 (BUG-757) of 372 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -65,7 +65,7 @@
 >
 > **Open bugs, most severe first:** 🟥 BUG-264 · 🟥 BUG-464 · 🟥 BUG-465 · 🟥 BUG-468 · 🟥 BUG-475 · 🟥 BUG-484 · 🟥 BUG-524 · 🟥 BUG-559 · 🟥 BUG-638 · 🟥 BUG-642 · 🟥 BUG-650 · 🟥 BUG-651.
 >
-> _the face is a VIEW: 12 of 371 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 372 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 <!-- GOV-INDEX:END -->
 
 <!-- GOV-HISTORY:START (D-2981/D-2986) - below this line a face makes NO LIVE CLAIM: the INDEX sections are declared HAND INDEXES (row-joined on every run of the rail, never the authority) and the rest is DATED HISTORY (append-only). The DERIVED block above is the ONE authority for the current state. -->
@@ -54281,3 +54281,101 @@ outside the paths this repair covers:
 
 Expected today: no hits on the lock, the fingerprint, or anything in the checkpoint write path (the remaining hits,
 if any, are on files this bug did not cover and must each be dispositioned rather than assumed safe).
+
+## CORRECTION 2026-11-19 (same sitting, self-caught) — THE "GRID STOPPED AT 0.50" EXPLANATION IN THE BUG-1627 BLOCK ABOVE IS UNVERIFIED AND PROBABLY FALSE; RETRACT IT AND KEEP THE MEASUREMENT
+
+The BUG-1627 block says *"the 2026-10-07 grid STOPPED at 0.50, so D-2863's best precision was the grid edge,
+not a choice."* **I never printed that grid.** I read `best_precision_threshold.threshold == 0.5` off the old
+artifact and inferred the reason. Two things falsify the inference:
+
+1. `pipeline/nli_calibrate.py:306` is `np.arange(0.05, 0.96, 0.05)` — **nineteen** candidates reaching 0.95. If
+   that line is older than tonight, the 2026-10-07 sweep also reached 0.95, and 0.50 was the **lowest** bar
+   clearing 0.85 (which is exactly what the selector does) — a correct pick, not an edge artifact.
+2. The old artifact is **gone** (see BUG-1630 below), so the question cannot now be settled either way.
+
+**What stands, verified:** on the current population and the repaired instrument, precision at the configured
+0.50 is **0.843**, below the 0.85 floor, and 0.55 is the lowest bar that clears it (0.859). **What is retracted:**
+the causal story about *why* 0.50 was chosen in 2026-10-07. The re-mint is justified by the current reading, not
+by a claim about the old one — and that is a weaker, but sufficient, argument.
+
+**Why this correction is being written at all.** It is the same defect I have spent the sitting finding in other
+people's code: a claim that ran ahead of its instrument (D-3273). The claim was true-sounding, it was in a commit
+message, and a future sitting would have quoted it. A retraction costs four lines; an inherited false cause costs a
+wrong decision months later.
+
+## BUG-1629 (MED, FIXED 2026-11-19) — THE CONFIGURED OR-ENTAIL PASS BAR SAT BELOW ITS OWN PRECISION FLOOR, AND NO RAIL COMPARED THE TWO
+
+**FOUND** by measuring the config against the artifact instead of trusting the stamp. `stage5.nli_pass_threshold`
+is 0.50 and the stamp records `precision: 0.852` — but on the current population and the repaired instrument the
+precision **at 0.50 is 0.843**, i.e. **below the 0.85 floor** declared in `stage5.nli_precision_floor`. The floor
+was written in prose inside D-2863 and existed nowhere as an enforceable comparison, which is why a bar could sit
+under it for six weeks unnoticed.
+
+**Why it is not a rounding argument.** The floor is the only thing that stops the PASS bar from being chosen for
+convenience; a bar below its floor means the store serves claims at a precision its own doctrine says is
+unacceptable. The gap is small (0.007) and the *direction* is what matters: nothing enforced it, so nothing would
+have caught a larger gap either.
+
+**REPAIR (two limbs).** (1) **Re-mint the bar to 0.55** — D-3607, banded, 98 of 6,578 FBs (1.49%) expected to move
+PASS -> QUARANTINE, with the revert trigger declared before the act. (2) **A rail, not a reminder**: the D-2858
+fail-closed guard in `pipeline/stage5_verify.py` now REFUSES a calibration stamp whose recorded `precision` is
+missing or below `nli_precision_floor` (C16). A stamp that advertises a sub-floor precision can no longer be loaded
+at all, so the next session cannot re-introduce this by editing YAML alone.
+
+RE-TAKE (read-only, $0) — re-measures the headline claim directly, config against artifact:
+
+    python3 -c "import yaml,json; d=yaml.safe_load(open('config/pipeline_config.yaml'))['stage5']; c=json.load(open('knowledge pipeline/metrics/nli_calibration.json')); T=d['nli_pass_threshold']; r=[x for x in c['threshold_candidates'] if abs(x['threshold']-T)<1e-9][0]; print('T',T,'P',r['precision'],'floor',d['nli_precision_floor'],'OK' if r['precision']>=d['nli_precision_floor'] else 'BREACH')"
+
+Expected today: `T 0.55 P 0.859 floor 0.85 OK`. A `BREACH` is the bug returning.
+
+## BUG-1630 (MED, OPEN 2026-11-19) — THE CALIBRATION ARTIFACT IS SINGLE-SLOT: EVERY RE-RUN DESTROYS THE READING IT REPLACES, SO A RE-MINT CAN NEVER BE COMPARED WITH THE READING IT SUPERSEDES
+
+**FOUND** while trying to settle the BUG-1627 question above and discovering the previous artifact **no longer
+exists anywhere**. `nli_calibrate.py:439` does `safe_write(out_path, ...)` on one fixed path,
+`knowledge pipeline/metrics/nli_calibration.json`. `safe_write` is atomic and crash-safe (C6) — but atomicity is
+not **retention**: the old 16.2 MB reading was replaced by tonight's 27.6 MB reading and the old one is
+unrecoverable (no `.bak`, not in git — `knowledge pipeline/metrics/` is not tracked).
+
+**Why this is a real defect and not housekeeping.** Every re-mint rests on a **comparison** ("0.852 -> 0.843",
+"0.612 -> 0.614"). Tonight that comparison was possible only because the *numbers* had been quoted into D-2863's
+text months earlier; the **evidence** behind them was already gone. So the chain works exactly once per quotation
+and then breaks: the moment a reading is superseded, the successor cannot be audited against it, and a claim about
+the old reading becomes unfalsifiable — which is precisely what happened to my own "grid stopped at 0.50" claim one
+section above. D-329/D-331 (an error floor is bounded by the reference's own reproducibility) cannot be applied
+when the reference is deleted on write.
+
+**REPAIR (one line of policy, not a migration).** Keep the previous reading: write the new artifact to the fixed
+path as today, and first move any existing file to `metrics/calibration_history/nli_calibration__<sha16>__<utc>.json`
+(or a single `nli_calibration.prev.json`), naming the sha16 and timestamp in the filename so a reader can tell
+which reading is which without opening it. C13's backup discipline applied to a derived artifact. No schema change,
+no consumer change, nothing to migrate — the fixed path keeps its exact meaning, so no second home is created (C21).
+
+**Boundary (D-3273).** This bug does not claim the calibration numbers are wrong. It claims they are
+**un-auditable after supersession**, which is a different and cheaper-to-fix failure.
+
+RE-TAKE (read-only, $0) — the headline number is "how many readings are retained", which must be >= 2 once the
+repair lands (today: exactly 1, which is the bug):
+
+    python3 -c "import glob; p=sorted(glob.glob('knowledge pipeline/metrics/nli_calibration*')); print('retained calibration readings:', len(p)); [print('  ', x) for x in p]"
+
+## D-3607 EXECUTED 2026-11-19 — PASS BAR 0.50 -> 0.55, BANDED, WITH THE RAIL THAT MAKES THE BUG UNREPEATABLE
+
+Applied the owner-approved T2 re-mint. Three faces moved together, which is the point: the record
+(`D-3607`, total 1703), the narrative (`DECISION-LOG.md` +37 lines, staged in the same transaction per
+R-29/D-3321), and the config value `stage5.nli_pass_threshold: 0.5 -> 0.55` with its stamp
+`{threshold: 0.55, decision: D-3607, precision: 0.859, recall: 0.401}`. D-2863 is superseded **for the
+threshold value only**; the `or_entail_and_no_contra` aggregation it minted is inherited, not revoked.
+
+**Rail (BUG-1629 limb 2), proved by mutant.** `pipeline/stage5_verify.py` now refuses at import a stamp whose
+`precision` is missing or below `stage5.nli_precision_floor`. Mutant (stamp precision edited to 0.800):
+
+    ValueError: C16/BUG-1629: stage5.nli_calibration.precision=0.8 is BELOW the declared floor
+    stage5.nli_precision_floor=0.85. The PASS bar is not precise enough to serve at this threshold —
+    recalibrate and re-mint at the LOWEST bar that clears the floor (D-3607), never at argmax precision.
+
+Restored immediately; import re-verified (`pass 0.55`). The re-take command from BUG-1629 now reads
+`T 0.55 P 0.859 floor 0.85 OK`. `ruff check` clean; R5 re-review **APPROVE** at `sha256_16=61c8210a6097dde7`.
+
+**Boundary of this act (D-3273, restated because it is easy to over-read).** This does NOT move any stored row.
+The 4,514 rows in the store were verified at 0.50 and keep that reading; the 98-row band lands when S5 next
+runs. Two readings will coexist until the separate re-verification act, and D-3607 owns that difference.

@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1703 decisions (census stamp e81c79df0951b1e9, 2026-11-19) · 1491 bugs (377 open / 1112 closed / 2 held; highest OPEN = BUG-1647) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1704 decisions (census stamp da9eddadd17b7763, 2026-11-19) · 1493 bugs (377 open / 1114 closed / 2 held; highest OPEN = BUG-1651) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1703 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 964 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1703, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1704 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 965 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1704, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 377 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 13 · 🟧 HIGH 109 · 🟨 MED 202 · 🟩 LOW 53 · UNLABELLED 0 (BUG-757) of 377 open.
+> Open BUGS by severity (population = the census's 377 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 13 · 🟧 HIGH 108 · 🟨 MED 203 · 🟩 LOW 53 · UNLABELLED 0 (BUG-757) of 377 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -56057,3 +56057,75 @@ without reddening a control. The conformance number itself belongs to the next p
 
 Re-take:
 python3 temp/test_writer_style_home.py
+
+### BUG-992 (HIGH, FIXED 2026-11-20) — S4 DERIVED THE TRUST VERDICT FROM `failure_mode` LENGTH, SO A LONG FIELD MADE AN UNJUDGED ROW "TRUSTED"
+
+**The defect.** `classification_status` is the D2184 monotonic-trust verdict, and every value it had was the
+projection of S5's `status`. S4 has no `status` — S5 is its sole author — yet S4 published `CLEAN` in three
+places, none of them a judgement: `"CLEAN" if fm_len >= S4_FAILURE_MODE_MIN_LENGTH else "FAILED"` in
+`scripts/reinject_bug198_singletons.py:260`, `class_data.get("classification_status", "CLEAN")` at the S4 assembly,
+and `_safe_str(fb.get("classification_status"), "CLEAN")` plus `TEXT NOT NULL DEFAULT 'CLEAN'` at S6. So a row
+whose 500-character `failure_mode` satisfied a length test was written TRUSTED by a stage that never asked whether
+the source supports the claim; when S5 quarantined it, the store held a row both trusted and quarantined. C16
+inverted: absence of a verdict read as the best verdict.
+
+**The fix (owner-approved).** `PENDING` joins the vocabulary in `config/pipeline_config.yaml#classification_status`
+(the ONE home); S4 writes it wherever it is not reporting a defect of its own work
+(`S4_CLASSIFICATION_STATUS`); S5 overwrites from `status` through
+`verify_record.classification_status_from_verdict()`, which is monotonic, fail-closed and idempotent, and is emitted
+on BOTH the checkpoint and store cell faces; `repair_classification_status.py --check` counts a served `PENDING` as
+DIRTY and names it. The store column and the migration default changed from `'CLEAN'` to `'PENDING'`. S4 keeps
+`FAILED`/`FALLBACK` for defects it can see — those are observations about its own work, not claims about S5's.
+
+**Measured, 24 controls, zero model calls (`temp/test_bug992.py`).** Includes the MUTANT that the old length proxy
+calls a 500-character failure_mode `CLEAN` (so the fix can be seen to move the value), the three verdict
+projections, monotonicity (a prior FAILED is never upgraded), fail-closedness (an unknown verdict is FAILED, never
+CLEAN), idempotence, both S5 cell faces, and the served-PENDING refusal. `repair_classification_status.py
+--selftest` 8/8. Pre-existing behaviour preserved: `pytest -k 'verify or classification or cardinals or serving or
+status or fail_closed'` = 77 passed, 1 failed (BUG-1651, unrelated and pre-existing).
+
+**What this does NOT claim.** Not that the 7,648 canonically-stamped rows are now correct — they still need
+`--apply` — and not that a `PENDING` row is a good row: it is an unjudged one.
+
+Re-take:
+python3 temp/test_bug992.py
+python3 scripts/repair_classification_status.py --selftest
+
+### BUG-1650 (MED, FIXED 2026-11-20) — THE D2402/D2405 FAIL-CLOSED CONTROL COULD NEVER PASS, SO A SAFETY TEST HAD BEEN DEAD SINCE `shrink_guard` WAS ADDED
+
+**The defect.** `tests/test_fail_closed_d2402_2405.py` monkeypatched `stage5_verify.safe_write` with
+`lambda path, content: None`. `_acquire_single_writer_lock` calls
+`safe_write(S5_LOCK_PATH, ..., shrink_guard=False)` — the kwarg is required by C6/BUG-1628 — so the lambda raised
+`TypeError: got an unexpected keyword argument 'shrink_guard'` on every run. The test failed for a reason unrelated
+to what it asserts, which means the FAILED→QUARANTINE monotonic-trust control it guards was **not running at all**.
+Found while attributing a test failure during BUG-992 (it is not a BUG-992 regression: the kwarg is at HEAD).
+
+**The fix.** `lambda path, content, **kw: None`. The control now runs and passes: 9/9 in that file.
+
+**Why this matters more than a test fix.** A safety control that cannot pass is indistinguishable from a safety
+control that passes, if nobody reads the failure — the same shape as BUG-1646 (a closure claim that nothing
+re-examines). The failure was already visible; what was missing was treating a red test in a *safety* file as a
+defect in the file rather than noise.
+
+Re-take:
+python3 -m pytest tests/test_fail_closed_d2402_2405.py -q
+
+### BUG-1651 (MED, OPEN 2026-11-20) — `test_leg_caller_inventory_is_declared_both_directions` FAILS ON TWO UNDECLARED DIRECT LEG CALLERS
+
+**The defect.** `pytest tests/test_retrieval_serving_spec.py` fails:
+`undeclared direct leg caller(s) - a silent bypass of the dispatcher:
+{'pipeline/retrieve.py::_fts_fallback': ['search_fts'],
+'scripts/check_serving_gate.py::evaluate_retrieval_contract': ['search_keyword']}`. Two call sites reach a
+retrieval leg directly instead of through the dispatcher, and neither is declared in the inventory the test reads.
+
+**Why it is OPEN and not fixed here.** It is unrelated to BUG-992 (found while attributing a test failure; no file
+in the BUG-992 diff is named in the failure) and it needs a JUDGEMENT, not a patch: either the two callers are
+legitimate and the inventory must declare them, or they are genuine bypasses and the call sites must be rerouted.
+Guessing would convert a visible defect into a hidden one. It is not a regression — the same failure is present
+without this session's changes.
+
+Re-take:
+python3 -m pytest tests/test_retrieval_serving_spec.py -q -k leg_caller_inventory
+
+### BUG-1651 (MED, OPEN 2026-11-20) — RE-TAKE COMMAND, ON ITS OWN LINE (D-3600)
+python3 -m pytest tests/test_retrieval_serving_spec.py -q -k leg_caller_inventory

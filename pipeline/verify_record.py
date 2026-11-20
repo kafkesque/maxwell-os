@@ -56,7 +56,11 @@ from typing import Any
 # first (a rail, a repair tool) without a partially-initialised `stage5_verify`.
 from pipeline import source_quality as _source_quality
 from pipeline import stage5_verify
-from pipeline.pipeline_paths import S5_NLI_MODEL_LARGE, S5_NLI_PASS_THRESHOLD
+from pipeline.pipeline_paths import (
+    CLASSIFICATION_FROM_VERDICT,
+    S5_NLI_MODEL_LARGE,
+    S5_NLI_PASS_THRESHOLD,
+)
 from pipeline.practicality import classify_practicality
 from pipeline.schema_accessor import isor_score
 from pipeline.serving_gate import derive_conf_and_review, derive_epistemic_status, derive_status
@@ -177,6 +181,20 @@ class VerificationOutcome:
     practicality: str
     verification_method: str
     verifier_model: str
+    #: BUG-992: what S4 wrote (normally PENDING, or FAILED when S4 saw a defect of its own work). It is kept
+    #: because D2184 trust is MONOTONIC — a row S4 already failed may not be upgraded by a later PASS.
+    classification_prior: str = ""
+
+    @property
+    def classification_status(self) -> str:
+        """The D2184 trust verdict this row now carries, derived from `status` (never stored twice).
+
+        Returns:
+            ``CLEAN`` | ``FALLBACK`` | ``FAILED`` — the projection of the verdict reached above, except that a
+            prior ``FAILED`` is never upgraded (monotonic trust) and an unrecognised verdict is ``FAILED``
+            rather than trusted (C16). It is a property, not a cell, so `status` and this value cannot drift.
+        """
+        return classification_status_from_verdict(self.status, prior=self.classification_prior)
 
     def store_cells(self) -> dict[str, Any]:
         """Return the row's cells in the shape the STORE holds them (JSON text, 0/1 flags).
@@ -196,6 +214,11 @@ class VerificationOutcome:
             "isor": json.dumps(self.isor),
             "practicality": self.practicality,
             "verifier_model": self.verifier_model,
+            # BUG-992: the trust verdict S5 OWNS, derived from the same `status` cell in the same dict — so a
+            # store insert cannot persist the verdict while dropping what it implies about trust.
+            "classification_status": classification_status_from_verdict(
+                self.status, prior=getattr(self, "classification_prior", "")
+            ),
         }
 
     def checkpoint_cells(self) -> dict[str, Any]:
@@ -216,7 +239,46 @@ class VerificationOutcome:
             "isor": self.isor,
             "practicality": self.practicality,
             "verifier_model": self.verifier_model,
+            # BUG-992: same derivation as `store_cells` — the checkpoint is the row S6 reads, so an overwrite
+            # that only reached the store face would be lost on the run that matters.
+            "classification_status": classification_status_from_verdict(
+                self.status, prior=getattr(self, "classification_prior", "")
+            ),
         }
+
+
+def classification_status_from_verdict(verdict: Any, prior: Any = "") -> str:
+    """Project an S5 verdict onto the D2184 monotonic-trust vocabulary (BUG-992).
+
+    This is the OVERWRITE half of BUG-992: S4 can only publish PENDING (not adjudicated) or FAILED (a defect
+    it could see), so the moment a verdict exists the trust column must be derived from it rather than left at
+    whatever the upstream stage guessed. The mapping itself lives in config
+    (``config/pipeline_config.yaml#classification_status.from_verdict``) and reaches this module through
+    ``pipeline_paths.CLASSIFICATION_FROM_VERDICT`` — the map is NOT restated here (C12/C21).
+
+    Three properties, each a deliberate failure mode:
+
+    * **Monotonic (D2184).** A row that already reads ``FAILED`` is never upgraded, whatever this verdict says.
+      Trust only ever ratchets down: the earlier stage saw something this one cannot.
+    * **Fail-closed (C16).** A verdict absent from the map — an empty string, ``None``, a new
+      ``CONDITIONAL`` — yields ``FAILED``, never ``CLEAN``. An unrecognised verdict is the one case where
+      trust is least knowable, so it is the last case that may be reported as trusted.
+    * **Idempotent.** Re-deriving from an already-derived value is a fixed point, so a resumed or
+      re-run stage cannot walk the column upward.
+
+    Args:
+        verdict: the S5 status (``PASS`` | ``FLAG`` | ``QUARANTINE``), any case.
+        prior: what the row already carried, if anything (normally S4's ``PENDING`` or ``FAILED``).
+
+    Returns:
+        ``CLEAN`` | ``FALLBACK`` | ``FAILED``.
+    """
+    target = CLASSIFICATION_FROM_VERDICT.get(str(verdict or "").strip().upper())
+    if target is None:
+        return "FAILED"
+    if str(prior or "").strip().upper() == "FAILED" and target != "FAILED":
+        return "FAILED"
+    return target
 
 
 def verify_one_record(
@@ -325,6 +387,7 @@ def verify_one_record(
     # 8-9. the label co-derived from the same record, and the advisory facet tier.
     epistemic_status = derive_epistemic_status(fact_passed, isor.get("rating"))
 
+    practical = classify_practicality(fb)
     return VerificationOutcome(
         verification_results=results,
         fact_passed=bool(fact_passed),
@@ -339,7 +402,14 @@ def verify_one_record(
         confidence_score=float(confidence_score),
         needs_human_review=bool(needs_human_review),
         epistemic_status=str(epistemic_status),
-        practicality=classify_practicality(fb),
+        practicality=practical,
         verification_method=method,
         verifier_model=VERIFIER_IDENTITY,
+        # BUG-992: S5 is the OVERWRITER. S4 could only publish PENDING or its own FAILED; the
+        # monotonic-trust projection of the verdict this stage just reached replaces it here, in the
+        # same object that carries every other verdict cell, so no caller can persist `status` without
+        # also persisting what that status means for trust.
+        # The RAW prior, not a derived copy: the property is the single derivation, so `status` and the
+        # trust verdict cannot disagree by being computed twice (BUG-992/C21).
+        classification_prior=str(fb.get("classification_status") or ""),
     )

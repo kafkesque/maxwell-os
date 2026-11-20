@@ -37,9 +37,12 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
+from pipeline.intimacy_lattice import derive_context, resolve_intimacy  # noqa: E402
+from pipeline.omlx_call import call_omlx  # noqa: E402
 from pipeline.pipeline_paths import (  # noqa: E402
     DB_PATH,
     GEN_MODEL,
+    S4_CLASSIFICATION_STATUS,  # BUG-992: the honest S4 default — trust is S5's verdict, not S4's
     S4_DEPTH_FOCUSED_CLASSIFICATION,
     S4_DEPTH_MAX_TOKENS,
     S4_FAILURE_MODE_MIN_LENGTH,  # D2488/T-122: C12 (was undeclared literal 10 — orphan_magic_threshold)
@@ -48,7 +51,6 @@ from pipeline.pipeline_paths import (  # noqa: E402
     VERIFY_REASONING_OFF_MODELS,
     VERIFY_REASONING_OFF_PREFIX,
 )
-from pipeline.omlx_call import call_omlx  # noqa: E402
 from pipeline.schemas import (  # noqa: E402
     CANONICAL_DISCIPLINES,
     CANONICAL_DOMAINS,
@@ -69,10 +71,9 @@ from pipeline.stage4_merged_call import (  # noqa: E402
     build_merged_prompt,
     classify_depth_focused,
 )
-from pipeline.intimacy_lattice import derive_context, resolve_intimacy  # noqa: E402
 from pipeline.stage5_verify import _load_dual_encoders  # noqa: E402
-from pipeline.stamp import stamp_record  # noqa: E402
 from pipeline.stage6_commit import insert_fb  # noqa: E402
+from pipeline.stamp import stamp_record  # noqa: E402
 
 RECOVERED = Path("knowledge pipeline/stage2_extract/t11/recovered_singletons.jsonl")
 RUN_ID = "bug198_reinject"
@@ -108,6 +109,33 @@ def _backup_db(db_path: Path) -> Path:
     backup = db_path.with_name(f"{db_path.name}.bak_{stamp}")
     shutil.copy2(db_path, backup)
     return backup
+
+
+def _s4_classification_status(fm_len: int) -> tuple[str, str | None]:
+    """S4's trust verdict for ONE record: its OWN defect (FAILED) or nothing yet (PENDING).
+
+    `classification_status` is the D2184 monotonic-trust verdict — may this row be TRUSTED.
+    Its other values (CLEAN/FALLBACK/FAILED) are the projections of S5's `status`
+    (PASS/FLAG/QUARANTINE), and S5 is the only stage that runs NLI. S4 therefore may not
+    publish CLEAN; it may publish FAILED when it can SEE a defect of its own work, because
+    that is an observation rather than a claim about someone else's verdict (BUG-992).
+
+    Pure and LLM-free ON PURPOSE: the defect this replaces was a length comparison, so the
+    control that closes it must be able to call the decision without an engine.
+
+    Args:
+        fm_len: length, in characters, of the stripped `failure_mode`.
+
+    Returns:
+        (status, error) where status is ``FAILED`` with a reason when the failure_mode is
+        shorter than the declared D2488 floor, otherwise (PENDING, None).
+    """
+    if fm_len < S4_FAILURE_MODE_MIN_LENGTH:
+        return (
+            "FAILED",
+            f"failure_mode too short ({fm_len} chars < {S4_FAILURE_MODE_MIN_LENGTH})",
+        )
+    return S4_CLASSIFICATION_STATUS, None
 
 
 def _classify_s4(fb_data: dict) -> dict:
@@ -256,13 +284,14 @@ def _classify_s4(fb_data: dict) -> dict:
     # D2488: failure_mode is REQUIRED for principles (min 10 chars). A short/empty
     # failure_mode → classification FAILED → S5 quarantines (skip NLI). Faithful to
     # the S4 gate (never silently flow a hollow principle into SQLite).
+    # BUG-992: the status is NO LONGER derived from the failure_mode's LENGTH. A 500-char
+    # failure_mode used to be written CLEAN by this very line — a stage that never runs NLI
+    # asserting that the row may be TRUSTED, so a row S5 later QUARANTINED was stored as
+    # trusted and quarantined at once. `classification_status` is the D2184 monotonic-trust
+    # verdict and S5, the sole author of `status`, is the only stage that can reach it. S4
+    # reports only what it can SEE: its own defect (FAILED), or nothing yet (PENDING).
     fm_len = len(failure_mode.strip())
-    classification_status = "CLEAN" if fm_len >= S4_FAILURE_MODE_MIN_LENGTH else "FAILED"
-    classification_error = (
-        None
-        if fm_len >= S4_FAILURE_MODE_MIN_LENGTH
-        else f"failure_mode too short ({fm_len} chars < {S4_FAILURE_MODE_MIN_LENGTH})"
-    )
+    classification_status, classification_error = _s4_classification_status(fm_len)
 
     return {
         "fb_id": fb_data.get("fb_id"),
@@ -414,10 +443,43 @@ def main() -> int:
     conn.commit()
 
     total = conn.execute("SELECT COUNT(*) FROM fbs").fetchone()[0]
+
+    # C16/BUG-992: a COUNT proves rows exist, NOT that they are the rows we intended. Read back the identity
+    # and the TRUST VERDICT of every row this batch claims to have written, cell by cell. This is the only
+    # instrument that can distinguish "insert_fb returned True" from "the store holds this record" — and for
+    # BUG-992 specifically it is what proves the PENDING written by S4 was replaced by the verdict-derived
+    # value on the way in, rather than surviving into the served store as a refused value.
+    intended = [v for v in verified if v.get("fb_id")]
+    mismatches: list[tuple] = []
+    if intended:
+        marks = ",".join("?" * len(intended))
+        rows = conn.execute(
+            f"SELECT fb_id, name, classification_status FROM fbs WHERE fb_id IN ({marks})",
+            [v["fb_id"] for v in intended],
+        ).fetchall()
+        got = {r["fb_id"]: (r["name"], r["classification_status"]) for r in rows}
+        for v in intended:
+            want = (v.get("name"), v.get("classification_status"))
+            if got.get(v["fb_id"]) != want:
+                mismatches.append((v["fb_id"][:16], want, got.get(v["fb_id"])))
     conn.close()
 
     print(f"\n✅ committed {committed}/{len(verified)} FB(s)")
-    print(f"   fbs count now: {total} (expected 7867 → 7873)")
+    if mismatches:
+        print(f"   ❌ ROW-LEVEL READ-BACK MISMATCH ({len(mismatches)} of {len(intended)}):")
+        for fid, want, have in mismatches[:5]:
+            print(f"      {fid}: intended {want!r} / store {have!r}")
+        print("   A row was written and not kept as intended (C16: silent divergence).")
+        return 1
+    if total != len(existing) + committed:
+        # The count is a second, weaker arm: it catches a row lost entirely (absent from the read-back too).
+        print(
+            f"   ❌ COUNT MISMATCH: store held {len(existing)} before, insert_fb claimed {committed}, "
+            f"store holds {total} — expected {len(existing) + committed} (C16: silent loss)."
+        )
+        return 1
+    print(f"   fbs count now: {total} (read-back MATCHES {len(existing)} + {committed})")
+    print(f"   row-level read-back: {len(intended)}/{len(intended)} record(s) match intended name + verdict")
     return 0
 
 

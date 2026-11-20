@@ -54,6 +54,7 @@ from pipeline.pipeline_paths import (
     CHECKPOINT_DIR,
     DB_PATH,
     PARQUET_DIR,
+    S4_CLASSIFICATION_STATUS,  # BUG-992: the honest INSERT fallback (PENDING) — never a fabricated CLEAN
     S4_DIR,  # D2590: S4 run dir — home of the non-principle sidecars S6 must ingest
     S4_GE_OUTPUT,
     S4_PI_OUTPUT,
@@ -190,7 +191,9 @@ CREATE TABLE IF NOT EXISTS fbs (
     evidence_passages TEXT,        -- JSON array of verbatim quotes (D2352/BUG-111)
     evidence_passages_shown TEXT,  -- JSON array (subset actually shown to the LLM)
     classification_errors TEXT,    -- JSON array or NULL
-    classification_status TEXT NOT NULL DEFAULT 'CLEAN',  -- D2184: CLEAN | FALLBACK | FAILED (monotonic trust)
+    classification_status TEXT NOT NULL DEFAULT 'PENDING',  -- D2184+BUG-992: PENDING | CLEAN | FALLBACK | FAILED
+    -- ^ the DEFAULT is PENDING on purpose: no verifier has spoken at INSERT time unless the writer says
+    --   otherwise, and 'CLEAN' as a default is C16 inverted (absence of a verdict read as the best verdict).
     classification_error TEXT,     -- D2351: failure reason when status != CLEAN
     -- Verification (from Stage 5)
     verification_results TEXT,     -- JSON array
@@ -354,7 +357,9 @@ def init_db(db_path: Path) -> sqlite3.Connection:
     # never got them, so S6 INSERT failed 278/278 ("no column named is_summary").
     # Auto-heal both columns now.
     _migrate_add_column(conn, "fbs", "is_summary", "INTEGER DEFAULT 0")
-    _migrate_add_column(conn, "fbs", "classification_status", "TEXT NOT NULL DEFAULT 'CLEAN'")
+    # BUG-992: PENDING, not CLEAN — a column added to an existing store marks those rows unadjudicated
+    # rather than asserting a trust verdict nobody reached.
+    _migrate_add_column(conn, "fbs", "classification_status", "TEXT NOT NULL DEFAULT 'PENDING'")
     # D2439: structural evidence tier (convergence axis) — auto-heal for pre-existing DBs
     _migrate_add_column(conn, "fbs", "is_convergent", "INTEGER DEFAULT 0")
     _migrate_add_column(conn, "fbs", "origin", "TEXT DEFAULT 'single_source'")
@@ -949,7 +954,9 @@ def insert_fb(conn: sqlite3.Connection, fb: dict) -> bool:
             _safe_json(fb.get("evidence_passages_shown", [])),
             # classification errors + fail-closed status (D2351)
             _safe_json(fb.get("classification_errors")),
-            _safe_str(fb.get("classification_status"), "CLEAN"),
+            # BUG-992: fall back to S4's declared default (PENDING), never CLEAN. A row that reaches the
+            # store without a trust verdict must be refused by the serving parity rail, not served as trusted.
+            _safe_str(fb.get("classification_status"), S4_CLASSIFICATION_STATUS),
             _safe_str(fb.get("classification_error")),
             # verification
             _safe_json(fb.get("verification_results", [])),

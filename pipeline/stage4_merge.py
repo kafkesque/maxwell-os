@@ -73,6 +73,7 @@ from pipeline.pipeline_paths import (
     S4_CHECKPOINT_INTERVAL,  # D2370: intra-stage incremental checkpoint cadence (clusters)
     S4_DEDUP_COSINE_THRESHOLD,  # D2231: C12 compliance
     S4_FAILURE_MODE_MIN_LENGTH,  # D2488/T-122: C12 (was hardcoded 10)
+    S4_CLASSIFICATION_STATUS,  # BUG-992: the honest S4 default (PENDING) — trust is S5's verdict, not S4's
     S4_DEPTH_FALLBACK_DEPTH,  # BUG-075: conservative default when depth call fails
     S4_DEPTH_BATCH_ENABLED,  # D2477: wire D2354 batch depth into stage4
     S4_DEPTH_BATCH_SIZE,  # D2477: batch depth chunk size
@@ -981,8 +982,10 @@ def _enforce_domain_cardinality(
     written unchanged (the measured 52 FBs, every one classification_status=CLEAN).
     Enforce the cap deterministically (keep the model's first ``max_domains``,
     preserve order) and record a receipt in ``class_data["classification_error"]``,
-    degrading CLEAN -> FALLBACK so a truncated row is never indistinguishable from a
-    compliant one (C16 — never a silent truncation).
+    degrading the status to FALLBACK so a truncated row is never indistinguishable from a
+    compliant one (C16 — never a silent truncation). BUG-992: the incoming value is normally
+    PENDING (S4's honest default); a FAILED row keeps FAILED, since a later defect cannot
+    un-fail an earlier one (D2184 monotonic trust).
     """
     if len(domains) <= max_domains:
         return domains
@@ -996,7 +999,7 @@ def _enforce_domain_cardinality(
     class_data["classification_error"] = (
         f"{existing}; {receipt}" if existing else receipt
     )
-    if class_data.get("classification_status", "CLEAN") == "CLEAN":
+    if class_data.get("classification_status", S4_CLASSIFICATION_STATUS) != "FAILED":
         class_data["classification_status"] = "FALLBACK"
     return truncated
 
@@ -2526,7 +2529,10 @@ def run_stage4(cluster_ids: list[int | str] | None = None, only_fb_ids: set[str]
             "feedback_count": 0,
             "fb_version": 1,
             # D2351: reflect depth/classification failure instead of always CLEAN
-            "classification_status": class_data.get("classification_status", "CLEAN"),
+            # BUG-992: S4's honest default is PENDING — `classification_status` is the D2184 TRUST verdict and
+            # S5, which owns `status`, has not spoken yet. Defaulting to CLEAN made a row whose classification
+            # never failed indistinguishable from one S5 PASSED (C16 inverted). FALLBACK/FAILED set above win.
+            "classification_status": class_data.get("classification_status", S4_CLASSIFICATION_STATUS),
             # D2351: preserve the failure reason when present (C16 observability)
             "classification_error": class_data.get("classification_error"),
             # D2337: surface taxonomy match method (D2310 diagnostic, was computed then discarded)

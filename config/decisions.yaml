@@ -46263,3 +46263,118 @@ decisions:
     refused at import, so this bug cannot be re-introduced by editing YAML alone.
 
     '
+- id: D-3608
+  state: ACTIVE
+  date: 2026-11-20
+  by: owner word ("I approve your BUG-992 recommendation") on the PENDING proposal, same sitting
+  category: VERIFICATION / MONOTONIC TRUST (D2184 amended, C12, C16, C21, D-3036)
+  title: S4 may not publish a trust verdict it cannot reach - classification_status gains PENDING, S4 writes it, S5 overwrites it from status, and the parity rail refuses a SERVED PENDING
+  bugs:
+  - BUG-992
+  supersedes: []
+  files:
+  - config/pipeline_config.yaml
+  - pipeline/pipeline_paths.py
+  - pipeline/stage4_merge.py
+  - pipeline/verify_record.py
+  - pipeline/stage6_commit.py
+  - scripts/reinject_bug198_singletons.py
+  - scripts/repair_classification_status.py
+  decision: 'THE DEFECT, STATED AS AN INVERSION (BUG-992). classification_status answers exactly one question - may this
+
+    row be TRUSTED - and all three of its values were projections of S5''s `status` (PASS->CLEAN, FLAG->FALLBACK,
+
+    QUARANTINE->FAILED). S5 is the only stage that runs NLI and therefore the only author of `status`; S4 runs
+
+    before it. S4 nevertheless published CLEAN, in three places, none of them a judgement: a failure_mode LENGTH
+
+    comparison in scripts/reinject_bug198_singletons.py ("CLEAN" if fm_len >= 10 else "FAILED"), a
+
+    .get("classification_status", "CLEAN") default at the S4 assembly, and _safe_str(..., "CLEAN") plus a
+
+    TEXT NOT NULL DEFAULT ''CLEAN'' column at S6. The effect is C16 inverted: the ABSENCE of a verdict was read as
+
+    the BEST verdict. A row whose 500-character failure_mode passed a length test was written trusted by a stage
+
+    that never asked whether the source supports the claim, and when S5 later quarantined it the store held a row
+
+    trusted and quarantined at once. An agent reading only this column saw 41% of the served corpus as clean.
+
+
+    WHY PENDING AND NOT A NEW WORD. The repository already spells "no verifier has spoken" this way: the S6 row
+
+    writer defaults the `status` column to PENDING. Adopting the same word for the same situation keeps one
+
+    vocabulary instead of inventing a second. And PENDING is a value that CANNOT BE SERVED, which is the point of
+
+    adding it: a missed overwrite stops being a quiet claim of trust and becomes a row the parity rail counts
+
+    DIRTY. A value that can only be corrected is worth more than a value that can be wrong.
+
+
+    WHAT S4 MAY STILL WRITE. S4 keeps FAILED and FALLBACK for defects it can SEE (empty application, short
+
+    failure_mode, sparse classification, a failed depth call, a hallucinated depth label, a truncated domain
+
+    list). Those are observations about S4''s own work. It may not publish a claim about S5''s work. The permitted
+
+    cases are listed in config/pipeline_config.yaml#classification_status.s4_own_defects so a later reader cannot
+
+    simplify them away as fabricated trust.
+
+
+    WHERE THE VOCABULARY LIVES. config/pipeline_config.yaml#classification_status is the ONE home (C12):
+
+    vocabulary, s4_default, from_verdict and served_refuses. pipeline/pipeline_paths.py reads it and raises at
+
+    import if s4_default is not in the vocabulary, so no writer can start with an undeclared default. The copy
+
+    that lived inside scripts/repair_classification_status.py is GONE - the rail now reads the same declaration
+
+    the writers do, so writer, overwriter and rail cannot drift into three maps (C21).
+
+
+    THE OVERWRITE. pipeline/verify_record.classification_status_from_verdict() is the single derivation, emitted
+
+    by BOTH store_cells() and checkpoint_cells() beside the `status` it derives from, so a caller that persists
+
+    the verdict cannot omit what the verdict implies about trust. It is MONOTONIC (a prior FAILED is never
+
+    upgraded, D2184), FAIL-CLOSED (an unrecognised verdict yields FAILED, never CLEAN) and IDEMPOTENT
+
+    (re-deriving from a derived value is a fixed point, so a resumed stage cannot walk a column upward). It is a
+
+    property, not a stored cell, so `status` and trust cannot disagree.
+
+
+    WHY D2184 IS AMENDED AND NOT SUPERSEDED. D2184''s register record is a stub ("No description extracted") and
+
+    its code references name two unrelated subjects (monotonic trust, and dynamic OMLX binary resolution), so a
+
+    whole-record supersession would retire the wrong half. What moves is the VOCABULARY only, and the monotonic
+
+    rule D2184 states is retained and strengthened rather than replaced.
+
+
+    WHAT THIS DOES NOT DO. It does not re-adjudicate the 7,648 canonical rows already stamped CLEAN - that is
+
+    scripts/repair_classification_status.py --apply, a separate act with its own receipt, which now has one more
+
+    class to catch. And it does not make an S4 row good: a PENDING row is an UNJUDGED row, worth less than a
+
+    correct verdict and more than a false one.
+
+
+    THE INSTRUMENT (D-3036 red loop first). 24 controls in temp/test_bug992.py, zero model calls: the vocabulary
+
+    is declared; the failure_mode-length proxy is gone AND the length-proxy MUTANT is shown to call the same
+
+    input CLEAN; an S4 defect S4 can see is still FAILED; all three verdict projections hold; monotonicity,
+
+    fail-closedness and idempotence hold; both S5 cell faces carry the overwrite; a served PENDING projects a
+
+    rewrite rather than a clean census. scripts/repair_classification_status.py --selftest is 8/8 with the
+
+    served-PENDING refusal among them.
+
+    '

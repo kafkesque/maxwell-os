@@ -117,7 +117,10 @@ def test_s5_failed_classification_quarantines(monkeypatch, tmp_path):
     monkeypatch.setattr(stage5_verify, "load_stage4_fbs", lambda: [failed_fb])
     monkeypatch.setattr(stage5_verify, "_load_dual_encoders", lambda: (None, None))
     monkeypatch.setattr(
-        stage5_verify, "safe_write", lambda path, content: None
+        # BUG-1650: `_acquire_single_writer_lock` calls safe_write(..., shrink_guard=False), so a
+        # two-argument lambda raised TypeError and this D2402/D2405 control could never pass — a
+        # safety test that has been dead since the kwarg was added. Accept **kw so the control runs.
+        stage5_verify, "safe_write", lambda path, content, **kw: None
     )
 
     # D2405: the FAILED gate must short-circuit before deberta_check() is invoked.

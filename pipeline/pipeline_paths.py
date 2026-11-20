@@ -339,6 +339,37 @@ S0_MAX_FAILED_RATIO=float(_CFG.get("stage0", {}).get("max_failed_ratio", 0.0))  
 # the emitter (stage 4) and the reader (the runner) cannot drift apart into two homes.
 PAUSED_EXIT_CODE = int(_CFG.get("run", {}).get("paused_exit_code", 130))
 
+# ── classification_status — the D2184 monotonic-trust vocabulary (BUG-992) ───────────────────────────────
+# `classification_status` answers ONE question: may this row be TRUSTED? All of its values are verdicts only
+# S5 can reach, because S5 is the sole author of `status`. S4 runs first and cannot answer it, so S4's honest
+# default is PENDING. Before this existed S4 defaulted to CLEAN — via a failure_mode-LENGTH proxy in the
+# singleton re-injector and via `.get(..., "CLEAN")` at two write sites — which is C16 inverted: no verdict
+# was read as the best verdict. The declared block (config/pipeline_config.yaml#classification_status) is the
+# ONE home (C12/C21); this module only reads it, so the writer (stage 4), the overwriter (S5 via
+# verify_record) and the rail (repair_classification_status --check) cannot drift into three copies.
+_CS_CFG: dict = _CFG.get("classification_status") or {}
+#: every value the column may hold.
+CLASSIFICATION_STATUS_VOCAB: tuple[str, ...] = tuple(_CS_CFG.get("vocabulary") or ())
+#: what S4 writes when it is not reporting a defect of its OWN work. Absent config is a HARD failure: a
+#: silent "" here would flow into the store as an invalid value, which is the defect being fixed (C16).
+S4_CLASSIFICATION_STATUS: str = str(_CS_CFG.get("s4_default") or "")
+#: the S5 overwrite rule: verdict -> classification_status.
+CLASSIFICATION_FROM_VERDICT: dict[str, str] = dict(_CS_CFG.get("from_verdict") or {})
+#: values that must never reach a served row (a served PENDING = the overwrite was skipped).
+SERVED_REFUSED_STATUSES: tuple[str, ...] = tuple(_CS_CFG.get("served_refuses") or ())
+
+if not S4_CLASSIFICATION_STATUS or S4_CLASSIFICATION_STATUS not in CLASSIFICATION_STATUS_VOCAB:
+    raise RuntimeError(
+        "FAIL-CLOSED (BUG-992/C16): config/pipeline_config.yaml#classification_status.s4_default is "
+        f"{S4_CLASSIFICATION_STATUS!r}, which is not one of the declared vocabulary "
+        f"{CLASSIFICATION_STATUS_VOCAB!r}. A writer with no declared default status must not run."
+    )
+if "CLEAN" in CLASSIFICATION_FROM_VERDICT.values() and "PASS" not in CLASSIFICATION_FROM_VERDICT:
+    raise RuntimeError(
+        "FAIL-CLOSED (BUG-992/C16): classification_status.from_verdict maps no PASS verdict, so a trusted "
+        "row could never be written CLEAN. Refusing to guess the D2184 mapping."
+    )
+
 
 def _s0_budget(key: str) -> int:
     """Read ONE declared Stage-0 conversion budget value (BUG-897/D-3076).

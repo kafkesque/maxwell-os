@@ -13,11 +13,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1703 decisions (census stamp e81c79df0951b1e9, 2026-11-19) · 1491 bugs (377 open / 1112 closed / 2 held; highest OPEN = BUG-1647) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1704 decisions (census stamp da9eddadd17b7763, 2026-11-19) · 1493 bugs (377 open / 1114 closed / 2 held; highest OPEN = BUG-1651) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1703 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 964 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1703, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1704 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 965 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1704, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 377 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 13 · 🟧 HIGH 109 · 🟨 MED 202 · 🟩 LOW 53 · UNLABELLED 0 (BUG-757) of 377 open.
+> Open BUGS by severity (population = the census's 377 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 13 · 🟧 HIGH 108 · 🟨 MED 203 · 🟩 LOW 53 · UNLABELLED 0 (BUG-757) of 377 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -18106,3 +18106,57 @@ difference instead of leaving it to be discovered. It also does **not** revoke D
 **And the rail, because a re-mint is not a fix.** The D-2858 guard in `pipeline/stage5_verify.py` now refuses a
 calibration stamp whose recorded `precision` is missing or below `stage5.nli_precision_floor`. A sub-floor bar
 cannot be re-introduced by editing YAML: the value and the evidence that justifies it must arrive together.
+## D-3608 (2026-11-20) — S4 MAY NOT PUBLISH A TRUST VERDICT IT CANNOT REACH (BUG-992)
+
+**What was asked.** The owner approved the BUG-992 recommendation: add `PENDING` to the D2184 vocabulary, let S4
+write it, let S5 overwrite it from `status`, and make the parity rail refuse a served PENDING. This entry records
+that act and, more importantly, the reasoning that makes `PENDING` a *correct* value rather than a convenient one.
+
+**The defect, stated as an inversion.** `classification_status` answers exactly one question: may this row be
+TRUSTED? Its three values were projections of S5's `status` — `PASS`→`CLEAN`, `FLAG`→`FALLBACK`,
+`QUARANTINE`→`FAILED` — and S5 is the only stage that runs NLI and therefore the only author of `status`. S4 runs
+before it. S4 nevertheless published `CLEAN`, in three places, none of them a judgement: a `failure_mode` LENGTH
+comparison in `scripts/reinject_bug198_singletons.py` (`"CLEAN" if fm_len >= 10 else "FAILED"`), a
+`.get("classification_status", "CLEAN")` default at the S4 assembly, and `_safe_str(..., "CLEAN")` plus a
+`TEXT NOT NULL DEFAULT 'CLEAN'` column at S6. The effect is C16 inverted: **the absence of a verdict was read as
+the best verdict.** A row whose 500-character `failure_mode` passed a length test was written trusted by a stage
+that never asked whether the source supports the claim — and when S5 later quarantined it, the store held a row
+that was trusted and quarantined at the same time. An agent reading only this column saw 41% of the served corpus
+as clean.
+
+**Why `PENDING` and not something new.** The repository already spells "no verifier has spoken" this way: the S6
+row writer defaults the `status` column to `PENDING`. Adopting the same word for the same situation keeps one
+vocabulary instead of inventing a second. And `PENDING` is a value that **cannot be served** — that is the whole
+point of adding it: a missed overwrite stops being a quiet claim of trust and becomes a row the parity rail
+counts DIRTY. A value that can only be corrected is worth more than a value that can be wrong.
+
+**The rule that decides what S4 may still write.** S4 keeps `FAILED` and `FALLBACK` for defects it can SEE
+(empty application, short failure_mode, sparse classification, a failed depth call, a hallucinated depth label, a
+truncated domain list). Those are observations about S4's own work. What it may not do is publish a claim about
+S5's work. The distinction is not stylistic: it is the difference between a stage reporting its own output and a
+stage vouching for a check it did not run. `config/pipeline_config.yaml#classification_status.s4_own_defects`
+lists the permitted cases so a later reader cannot "simplify" them away as fabricated trust.
+
+**Where the vocabulary lives now.** `config/pipeline_config.yaml#classification_status` is the ONE home (C12):
+vocabulary, `s4_default`, the `from_verdict` map and `served_refuses`. `pipeline/pipeline_paths.py` reads it and
+raises at import if `s4_default` is not in the vocabulary, so a writer cannot start with no declared default. The
+copy that used to live inside `scripts/repair_classification_status.py` is gone — the rail now reads the same
+declaration the writers do, so the writer, the overwriter and the rail cannot drift into three maps (C21).
+
+**The overwrite, and why it sits where it sits.** `pipeline/verify_record.classification_status_from_verdict()` is
+the single derivation, and both `store_cells()` and `checkpoint_cells()` emit its result beside the `status` they
+derive it from — so a caller that persists the verdict cannot omit what the verdict implies about trust. It is
+**monotonic** (a prior `FAILED` is never upgraded, D2184), **fail-closed** (an unrecognised verdict yields
+`FAILED`, never `CLEAN`) and **idempotent** (re-deriving from a derived value is a fixed point, so a resumed stage
+cannot walk a column upward). It is a property, not a stored cell, so `status` and trust cannot disagree.
+
+**What this does not do.** It does not re-adjudicate the 7,648 canonical rows already stamped `CLEAN`: that is
+`scripts/repair_classification_status.py --apply`, a separate act with its own receipt, and it now has one more
+class to catch. It does not make S4's classification better — a `PENDING` row is not a good row, it is an
+*unjudged* row, and the honest default is worth less than a correct verdict and more than a false one.
+
+**The instrument.** 24 controls (`temp/test_bug992.py`), zero model calls: the vocabulary is declared; the
+failure_mode-length proxy is gone and the length-proxy MUTANT is shown to call the same input `CLEAN`; an S4 defect
+S4 can see is still `FAILED`; all three verdict projections hold; monotonicity, fail-closedness and idempotence
+hold; both S5 cell faces carry the overwrite; and a served `PENDING` projects a rewrite rather than a clean census.
+`scripts/repair_classification_status.py --selftest` is 8/8 with the served-PENDING refusal among them.

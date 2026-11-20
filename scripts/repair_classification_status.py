@@ -54,7 +54,12 @@ from typing import Any
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from scripts.lib.write_guard import temp_beside
 
-from pipeline.pipeline_paths import CANONICAL_RUN, DB_PATH  # noqa: E402
+from pipeline.pipeline_paths import (  # noqa: E402
+    CANONICAL_RUN,
+    CLASSIFICATION_FROM_VERDICT,
+    DB_PATH,
+    SERVED_REFUSED_STATUSES,
+)
 
 REPO: Path = Path(__file__).resolve().parent.parent
 BACKUP_DIR: Path = REPO / "backups"
@@ -66,11 +71,15 @@ EXIT_DEFECT: int = 1
 
 # D2184 monotonic-trust mapping (PASS/FLAG/QUARANTINE -> CLEAN/FALLBACK/FAILED). The mapping is the
 # WHOLE rule; a status outside it is refused rather than guessed (C16).
-STATUS_TO_CLASSIFICATION: dict[str, str] = {
-    "PASS": "CLEAN",
-    "FLAG": "FALLBACK",
-    "QUARANTINE": "FAILED",
-}
+# BUG-992/C21: the map is NO LONGER restated here. It is declared once in
+# config/pipeline_config.yaml#classification_status.from_verdict and reaches this module through
+# pipeline_paths, so the writer (S4), the overwriter (S5) and this rail cannot drift apart.
+STATUS_TO_CLASSIFICATION: dict[str, str] = dict(CLASSIFICATION_FROM_VERDICT)
+
+#: BUG-992: values that must never reach a SERVED row (config#classification_status.served_refuses).
+#: A served PENDING means S5's overwrite was skipped, so the row's trust is unknowable — this rail treats
+#: it as DIRTY rather than as a benign label, which is the whole point of adding it to the vocabulary.
+SERVED_REFUSED: tuple[str, ...] = SERVED_REFUSED_STATUSES
 
 
 def _conn(db_path: Path) -> sqlite3.Connection:
@@ -132,6 +141,19 @@ def _report(scan: dict[str, Any]) -> tuple[int, list[str]]:
     counted here (D-2881). `unevaluable` is a status value outside the declared D2184 mapping.
     """
     to_write, unevaluable = _project(scan)
+    # BUG-992: a SERVED value from the refuse list (today: PENDING) is a row whose S5 overwrite never ran.
+    # It is called out by name because "PENDING" reads like a harmless pending state to an operator, while
+    # what it actually means is that nobody has asserted this row may be trusted — so it must be DIRTY.
+    served_refused = sum(
+        n
+        for cell, n in scan["cells"].items()
+        if "|" in cell and cell.split("|", 1)[1] in SERVED_REFUSED
+    )
+    if served_refused:
+        print(
+            f"  ❌ REFUSED-VALUE SERVED (BUG-992): {served_refused} row(s) carry "
+            f"{'/'.join(SERVED_REFUSED)} — the S5 overwrite was skipped, so trust is unknowable"
+        )
     print(f"{PREFIX}: canonical run = {CANONICAL_RUN}")
     print("  current (status|classification_status) counts:")
     for cell, n in sorted(scan["cells"].items(), key=lambda kv: -kv[1]):
@@ -171,7 +193,15 @@ def _selftest() -> int:
     to_write, unevaluable = _project(scan)
     assert to_write == {"PASS->CLEAN": 4513, "QUARANTINE->FAILED": 3136}, to_write
     assert unevaluable == [], unevaluable
-    print(f"{PREFIX}: selftest 5/5 ok (mapping, fail-closed, projection)")
+    # BUG-992: a SERVED PENDING is a KNOWN defect (the overwrite was skipped), not an unevaluable status —
+    # and it must project a rewrite, so the rail reports DIRTY instead of a clean census.
+    scan_pending = {"by_status": {"PASS": 2}, "cells": {"PASS|PENDING": 2}, "non_canonical": 0}
+    to_write_p, unevaluable_p = _project(scan_pending)
+    assert to_write_p == {"PASS->CLEAN": 2}, to_write_p
+    assert unevaluable_p == [], unevaluable_p
+    # And PENDING is a DECLARED refuse value, so _report names it rather than passing it through.
+    assert SERVED_REFUSED == ("PENDING",), SERVED_REFUSED
+    print(f"{PREFIX}: selftest 8/8 ok (mapping, fail-closed, projection, served-PENDING refusal)")
     return EXIT_OK
 
 

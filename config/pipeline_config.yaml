@@ -1,4 +1,40 @@
 pipeline_root: null
+# ── classification_status — the D2184 monotonic-trust vocabulary (BUG-992) ─────────────────────────────
+# `classification_status` answers ONE question: may this row be TRUSTED? Every one of its values is a
+# verdict only S5 can reach, because S5 is the sole author of `status` (NLI PASS/FLAG/QUARANTINE). S4 runs
+# BEFORE S5 and has no `status`, so the only honest trust verdict S4 can publish is "not adjudicated yet".
+# Until this block existed S4 published CLEAN instead — derived from failure_mode LENGTH in the singleton
+# re-injector, and by `.get(..., "CLEAN")` default at two write sites plus a `DEFAULT 'CLEAN'` column. That
+# is C16 inverted: the ABSENCE of a verdict was read as the BEST verdict, so a row S5 later QUARANTINED
+# was stored as trusted-and-quarantined at the same time, and an agent reading only this column saw 41% of
+# the served corpus as clean. PENDING closes it: it is a value that CANNOT be served, so a missed overwrite
+# fails loudly at the parity rail instead of quietly claiming trust.
+# This is the repository's existing idiom for "no verifier has spoken", not a new one — `status` itself
+# already defaults to PENDING at the S6 write (`_safe_str(fb.get("status"), "PENDING")`).
+# ONE HOME (C12/C21): `pipeline/pipeline_paths.py` exposes these and NOTHING else may restate them.
+classification_status:
+  #: every value the column may hold. PENDING is the ONLY one S4 may write by default.
+  vocabulary: [PENDING, CLEAN, FALLBACK, FAILED]
+  #: the value S4 writes when it is not reporting a defect of its OWN work (see s4_own_defects below).
+  s4_default: PENDING
+  #: the S5 overwrite. The whole rule; a status outside it is refused rather than guessed (C16).
+  from_verdict:
+    PASS: CLEAN
+    FLAG: FALLBACK
+    QUARANTINE: FAILED
+  #: values that must NEVER reach a served row. A served PENDING means the S5 overwrite was skipped, which
+  #: makes the row's trust unknowable — the parity rail (scripts/repair_classification_status.py --check)
+  #: counts it DIRTY and exits non-zero rather than reporting a clean census.
+  served_refuses: [PENDING]
+  #: S4 CAN see these and still reports them as FAILED/FALLBACK — they are observations about S4's own work,
+  #: not claims about S5's. Listed so the next reader cannot "simplify" them away as fabricated trust.
+  s4_own_defects:
+    - empty_application          # D2371 — quarantined before assembly
+    - short_failure_mode         # D2488 — quarantined before assembly
+    - sparse_classification      # SparseClassificationError -> FAILED
+    - depth_call_failed          # classify_depth_focused raised -> FAILED
+    - invalid_raw_depth          # hallucinated depth -> FALLBACK
+    - domain_cardinality_cap     # BUG-631 truncation -> FALLBACK
 run:
   # POINTER FLIP #2 (D-3464, owner word 2026-11-13 "flip approved"). was rechunk-v4-20260929 (295,079 segments,
   # 12,514 S1.5 clusters, S2 checkpoint last written 2026-10-02). The generation is corpus-pass-20261112:

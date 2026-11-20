@@ -3,15 +3,15 @@
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
   "total_ids": 1488,
-  "open_n": 377,
-  "closed_n": 1109,
+  "open_n": 376,
+  "closed_n": 1110,
   "held_n": 2,
   "c15_threshold": 5,
   "c15_must_append_to_handoffs": true,
   "divergent_n": 0,
   "retake_n": {
     "new_missing": 0,
-    "legacy_missing": 354
+    "legacy_missing": 353
   },
   "retake_gate_after_id": "BUG-1620",
   "divergent": [],
@@ -4058,15 +4058,6 @@
       ]
     },
     {
-      "id": "BUG-1601",
-      "title": "(MED, OPEN 2026-11-18) \u2014 `source_books` / `source_ids` / `source_segments` ARE WRITTEN AS PYTHON REPRS, SO EVERY GENERIC READER THAT",
-      "events": 1,
-      "retake": false,
-      "artifacts": [
-        "pipeline/stage2_extract/corpus-pass-20261112/checkpoint.jsonl"
-      ]
-    },
-    {
       "id": "BUG-1602",
       "title": "(MED, OPEN 2026-11-18) \u2014 THE CROSS-BATCH PROMOTION LAYER IS DECLARED TESTED, HOMED AND CONFIGURED; IT IS NONE OF THE THREE, AND ITS",
       "events": 3,
@@ -5464,6 +5455,7 @@
     "BUG-1596",
     "BUG-1597",
     "BUG-1598",
+    "BUG-1601",
     "BUG-1605",
     "BUG-1606",
     "BUG-1608",

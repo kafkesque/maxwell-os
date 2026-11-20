@@ -2,9 +2,9 @@
 
 Re-derive with `python3 scripts/bug_status.py` (source: `governance/buglog.md`).
 
-**377 open** / 1109 closed / 2 held of 1488 ids.
+**376 open** / 1110 closed / 2 held of 1488 ids.
 C15 append-to-handoffs required: **True** (threshold 5).
-Re-take gate (D-3600): **0 new / 354 legacy** open id(s) carry no runnable re-take command
+Re-take gate (D-3600): **0 new / 353 legacy** open id(s) carry no runnable re-take command
 (boundary BUG-1620; the legacy ceiling is shrink-only, so this number may fall and may not rise).
 
 **DIVERGENT 0** open id(s) whose OWN last paragraph claims a
@@ -366,7 +366,6 @@ closure that no header event records (BUG-481). They stay counted OPEN - the hea
 | BUG-1587 | (HIGH, OPEN 2026-11-17) — THE ROUTE GRAPH'S DEBT MORE THAN DOUBLED AGAINST A SHRINK-ONLY CEILING, AND THE POPULATION CONTAINS ROWS OLDER | 1 | no |
 | BUG-1599 | (HIGH, OPEN 2026-11-18) — A SCOPED PROMOTION OF REPAIRED FBs CANNOT WORK BY CONSTRUCTION: the seeded dedup set makes the repaired record a | 2 | no |
 | BUG-1600 | (HIGH, OPEN 2026-11-18) — THE S2 DOOR HAS NO WORK-IDENTITY JOIN, SO IT RE-EXTRACTS WHAT THE SERVING KB ALREADY HOLDS AND MINTS PARAPHRASES | 2 | no |
-| BUG-1601 | (MED, OPEN 2026-11-18) — `source_books` / `source_ids` / `source_segments` ARE WRITTEN AS PYTHON REPRS, SO EVERY GENERIC READER THAT | 1 | no |
 | BUG-1602 | (MED, OPEN 2026-11-18) — THE CROSS-BATCH PROMOTION LAYER IS DECLARED TESTED, HOMED AND CONFIGURED; IT IS NONE OF THE THREE, AND ITS | 3 | no |
 | BUG-1603 | (MED, OPEN 2026-11-18) — `content_type` IS FROZEN AGAINST THE VERY FIELD THE TAXONOMY NAMES AS ITS DISCRIMINATOR, AND IT IS THE | 1 | no |
 | BUG-1604 | (MED, OPEN 2026-11-18) - THE DEFECT-CLASS CATALOGUE PROVED ITS CATCHERS EXIST AND NEVER ASKED WHETHER ANYTHING RUNS THEM | 1 | no |

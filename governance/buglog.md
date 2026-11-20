@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1703 decisions (census stamp e81c79df0951b1e9, 2026-11-19) · 1488 bugs (377 open / 1109 closed / 2 held; highest OPEN = BUG-1646) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1703 decisions (census stamp e81c79df0951b1e9, 2026-11-19) · 1488 bugs (376 open / 1110 closed / 2 held; highest OPEN = BUG-1646) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1703 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 964 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1703, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 377 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 13 · 🟧 HIGH 108 · 🟨 MED 203 · 🟩 LOW 53 · UNLABELLED 0 (BUG-757) of 377 open.
+> Open BUGS by severity (population = the census's 376 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 13 · 🟧 HIGH 108 · 🟨 MED 202 · 🟩 LOW 53 · UNLABELLED 0 (BUG-757) of 376 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -65,7 +65,7 @@
 >
 > **Open bugs, most severe first:** 🟥 BUG-264 · 🟥 BUG-464 · 🟥 BUG-465 · 🟥 BUG-468 · 🟥 BUG-475 · 🟥 BUG-484 · 🟥 BUG-524 · 🟥 BUG-559 · 🟥 BUG-638 · 🟥 BUG-642 · 🟥 BUG-650 · 🟥 BUG-651.
 >
-> _the face is a VIEW: 12 of 377 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 376 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 <!-- GOV-INDEX:END -->
 
 <!-- GOV-HISTORY:START (D-2981/D-2986) - below this line a face makes NO LIVE CLAIM: the INDEX sections are declared HAND INDEXES (row-joined on every run of the rail, never the authority) and the rest is DATED HISTORY (append-only). The DERIVED block above is the ONE authority for the current state. -->
@@ -55921,3 +55921,29 @@ python3 -c "import yaml;print('batch_enabled =', yaml.safe_load(open('config/pip
 ### BUG-1646 (MED, OPEN 2026-11-20) — RE-TAKE COMMAND, ON ITS OWN LINE (D-3600)
 
 python3 scripts/bug_status.py
+
+### BUG-1601 (MED, FIXED 2026-11-20) — `source_books` / `source_ids` / `source_segments` ARE WRITTEN AS LISTS, MEASURED AT THE WRITER, AT THE INPUT, AND IN THE STORE
+
+Status: FIXED. Closed on a LINE OF CODE and two measurements, not on a header read — the rule BUG-636 cost six weeks
+of this register (a blocker claim must name a line of code, not a line of the register; the same rule closes a bug).
+
+**The claim was:** the S4 writer emits these three provenance fields as PYTHON REPRs (`"['a','b']"`), so a downstream
+reader gets a string and `json.loads` fails or silently yields characters. **Measured, three layers:**
+
+| layer | instrument | result |
+|---|---|---|
+| the WRITER | `pipeline/stage4_merge.py:2478` `"source_books": sorted(source_books)`, `:2484` `"source_ids": sorted(source_ids)`, `:2501` `"source_segments": list(fb_data.get("source_segments", []) or [])` | list constructors, never `str(...)` / `repr(...)` |
+| the INPUT it sorts | the live S2 checkpoint, 3,773 FBs | `source_books=list 3773/3773`, `source_ids=list 3773/3773`, `source_segments=list 3773/3773`, `evidence_passages=list 3773/3773` — **0 string-typed** |
+| the STORE it lands in | `knowledge pipeline/maxwell.db#fbs` | `source_books` begins `["1-Rosa-Menkman-A-Vernacular-of-File-Formats…` — JSON, not `['…` |
+
+A `sorted()` over a STRING would yield a list of CHARACTERS — that was the real hazard in the claim, and the input
+is not a string, so the hazard has no precondition left. The 133 stored rows that contain a single quote are JSON
+strings carrying apostrophes in book titles, not reprs (the query was `like '%''%'` AND `like '[%'`).
+
+**Why it is closed now rather than left to the S4 run:** it sits on the OUTPUT CONTRACT the S4 text run must prove
+(provenance is one of the two things the owner reads), and a bug that reads OPEN on a field the writer demonstrably
+writes correctly teaches the next reader to distrust a contract that is sound. Register triage, not code, was the
+defect — BUG-1646.
+
+Re-take: `python3 scripts/bug_status.py` (counts), and the three instruments above are re-runnable:
+`python3 -c "import json;print(type(json.loads(open('knowledge pipeline/stage2_extract/corpus-pass-20261112/checkpoint.jsonl').readline())['fb']['source_books']).__name__)"`

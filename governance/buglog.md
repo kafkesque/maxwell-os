@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1703 decisions (census stamp e81c79df0951b1e9, 2026-11-19) · 1479 bugs (375 open / 1102 closed / 2 held; highest OPEN = BUG-1637) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1703 decisions (census stamp e81c79df0951b1e9, 2026-11-19) · 1480 bugs (376 open / 1102 closed / 2 held; highest OPEN = BUG-1638) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1703 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 964 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1703, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 375 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 13 · 🟧 HIGH 109 · 🟨 MED 200 · 🟩 LOW 53 · UNLABELLED 0 (BUG-757) of 375 open.
+> Open BUGS by severity (population = the census's 376 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 13 · 🟧 HIGH 110 · 🟨 MED 200 · 🟩 LOW 53 · UNLABELLED 0 (BUG-757) of 376 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -65,7 +65,7 @@
 >
 > **Open bugs, most severe first:** 🟥 BUG-264 · 🟥 BUG-464 · 🟥 BUG-465 · 🟥 BUG-468 · 🟥 BUG-475 · 🟥 BUG-484 · 🟥 BUG-524 · 🟥 BUG-559 · 🟥 BUG-638 · 🟥 BUG-642 · 🟥 BUG-650 · 🟥 BUG-651.
 >
-> _the face is a VIEW: 12 of 375 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 376 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 <!-- GOV-INDEX:END -->
 
 <!-- GOV-HISTORY:START (D-2981/D-2986) - below this line a face makes NO LIVE CLAIM: the INDEX sections are declared HAND INDEXES (row-joined on every run of the rail, never the authority) and the rest is DATED HISTORY (append-only). The DERIVED block above is the ONE authority for the current state. -->
@@ -55133,3 +55133,75 @@ So lane 1 is not a multi-day job. It is a ~7-9 h compute job that has been sprea
 because of two human-dependent interruptions (119.6 h + 10.3 h). **The remaining work was never the problem;
 the duty cycle was.** Lane 2 (13,368 single-source clusters) is still UNMEASURED and must not be quoted as a
 duration until the `--limit 20 --only-single-source` probe returns a number (D-3273).
+
+## BUG-1638 (HIGH, OPEN, 2026-11-20) — the declared singleton lock is not in force on the S2 lane path
+
+**HEADLINE: `run.singleton_lock: true` is read by exactly ONE caller, and the documented lane command never
+reaches it.** `config/pipeline_config.yaml :: run.singleton_lock` claims `BUG-602: refuse a second runner on one
+run_id (duplicate-runner conflict)`, and `pipeline/runner.py:578` implements it (`_acquire_singleton_lock()`).
+The only call site is `pipeline/runner.py:670` — the fan-out orchestrator. The lane is started as
+
+    scripts/s2_supervise.py --run-id corpus-pass-20261112 -- --only-convergent
+
+which spawns `pipeline/stage2_extract.py` DIRECTLY. Measured today: `_acquire_singleton_lock(` appears 2x in
+`pipeline/runner.py` and **0x** in `pipeline/stage2_extract.py` and **0x** in `scripts/s2_supervise.py`. So on the
+path every documented resume uses, the declared lock is not a control that can fail — it is a comment.
+(D-492: a control that cannot be seen to fail is not a control. This is the same species as BUG-1637.)
+
+### Why it matters MORE this week than last
+
+Until 2026-11-19 a lane was started by a human typing one command, so the only way to double-start was to type
+it twice in a row. Since BUG-1633 a guard starts lanes UNATTENDED, and since BUG-1637 the guard is meant to run
+from a domain that is not the login session. The dedupe that exists is the guard's own process scan
+(`s2_lane_guard.py :: lane_processes()`) plus the heartbeat window — good, but it is a *heuristic over `ps`*, and
+it is the only thing between a second supervisor and a second append to one checkpoint. Two supervisors on one
+checkpoint = the same claims written twice = BUG-802's shape on a file. A file has no bind() to refuse it.
+
+The specific interleavings that are NOT covered by a process scan:
+
+1. **Human + guard inside one interval.** The guard reads `processes=0` at T, spends up to 120 s in `start()`
+   (interpreter boot, resume filter over 3,015 processed clusters), and a human types the resume command at T+5 s.
+   Both see no process, both spawn. The `LANE_PAUSED` marker does not help: it stops the guard, not the human.
+2. **Two attempts of the same supervisor.** `KeepAlive{SuccessfulExit:false}` + `max_restarts: 8` can overlap a
+   supervisor whose own child has not yet exited (a SIGTERM the child ignores while inside an OMLX call).
+3. **A lane started from a different working directory.** `lane_processes()` matches on `s2_supervise.py` in
+   `args`; a runner started as `python3 -m scripts.s2_supervise` (or via a wrapper) does not match, is invisible,
+   and is appended to by the next guard start.
+
+**Repair (declared, NOT applied — it is pipeline code and batches to the lane boundary):** acquire the lock in
+`pipeline/stage2_extract.py` at the point of the FIRST checkpoint append (not at import: a resume-filter dry run
+must stay possible), hold it with `fcntl.flock(LOCK_EX|LOCK_NB)`, and exit with a DISTINCT refusal code that
+`scripts/s2_supervise.py` treats as a refusal it must never retry (the supervisor already has that vocabulary for
+refusal codes). The lock path already exists in config (C12); nothing new is invented.
+
+Re-take (static, cannot accidentally start a lane):
+
+    python3 - <<'PY'
+    import pathlib, re
+    for f in ("pipeline/runner.py", "pipeline/stage2_extract.py", "scripts/s2_supervise.py"):
+        print(f, len(re.findall(r"_acquire_singleton_lock\(", pathlib.Path(f).read_text(encoding="utf-8"))))
+    PY
+    # measured today: pipeline/runner.py 2  |  pipeline/stage2_extract.py 0  |  scripts/s2_supervise.py 0
+    # after the fix:  pipeline/stage2_extract.py >= 1 AND s2_supervise.py >= 1 (it must map the refusal code)
+
+**Status: OPEN.** Not repaired now on purpose: it is `pipeline/` code, and the R5 rail needs an APPROVE from a
+second model family whose seat may displace the live lane model (BUG-1181). It batches to the lane boundary with
+`s2_lane_guard.py` and the two installers.
+
+---
+
+### ADDENDUM to BUG-1634 (2026-11-20) — `command_prefixes` cannot express a launchd finding
+
+BUG-1634 records that `config/buglog_retake.yaml` has no `scope:` key. A second, measured defect in the same file:
+its `command_prefixes` list is `python3 `/`python3 -c`/`just `/`bash `/`sh scripts/`/`sqlite3 `/`git `, and
+**`launchctl` and `log show` are absent**. So the first draft of BUG-1637 — whose entire re-take is
+`launchctl print system/<label>` and a `log show --predicate` query — was REFUSED by the D-3600 gate with
+"1 NEW open bug(s) above BUG-1620 carry no re-take command (ceiling 0): BUG-1637", even though it carried two
+runnable commands. The workaround was to wrap the same measurement in a `python3 - <<'PY'` heredoc, which is
+legitimate but is also the gate rewarding a *shape* over a *measurement*.
+
+That is worth naming because it will recur: this repo's runtime is launchd (engine, supervisor, lane guard) and its
+forensic instrument is `log show`. A gate that cannot accept the two verbs that describe that runtime will keep
+pushing findings toward `python3 -c "import subprocess; subprocess.run(['launchctl', ...])"` — the same command
+wearing a costume. Repair when BUG-1634 is repaired: add `launchctl ` and `log show ` to `command_prefixes`,
+declare `scope:`, and re-baseline the ceiling 357 -> 355 in one declared act.

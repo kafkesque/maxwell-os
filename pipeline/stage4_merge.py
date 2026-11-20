@@ -68,6 +68,7 @@ from pipeline.pipeline_paths import (
     CHECKPOINT_DIR,
     GEN_MODEL,
     MAX_DOMAINS_PER_FB,
+    PAUSED_EXIT_CODE,  # BUG-1644: ONE home for the deliberate-pause code (was three literals here, none in the runner)
     FB_NAME_MAX_WORDS,  # BUG-149: C12 — name word cap (was hardcoded 5)
     S4_CHECKPOINT_INTERVAL,  # D2370: intra-stage incremental checkpoint cadence (clusters)
     S4_DEDUP_COSINE_THRESHOLD,  # D2231: C12 compliance
@@ -1752,7 +1753,7 @@ def run_stage4(cluster_ids: list[int | str] | None = None, only_fb_ids: set[str]
                 if _INTERRUPT_REQUESTED:
                     print(f"\n   🛑 Interrupt during CRIBS pre-pass — {_batch_total}/{len(_pending)} classified; resume will continue from here")
                     _write_sidecar_json(_pre_classified, Path(_cribs_file))
-                    sys.exit(130)
+                    sys.exit(PAUSED_EXIT_CODE)  # BUG-1644: deliberate pause, not a failure
                 _batch = _pending[_batch_start:_batch_start + _BATCH_SIZE]
                 _batch_fbs = [fb for _, _, fb in _batch]
                 try:
@@ -1824,7 +1825,7 @@ def run_stage4(cluster_ids: list[int | str] | None = None, only_fb_ids: set[str]
                 if _INTERRUPT_REQUESTED:
                     print(f"\n   🛑 Interrupt during depth pre-pass — {_depth_ok}/{len(_depth_pending)} classified; resume will continue from here")
                     _write_depth_checkpoint(_pre_depth, Path(_depth_file))
-                    sys.exit(130)
+                    sys.exit(PAUSED_EXIT_CODE)  # BUG-1644: deliberate pause, not a failure
                 _chunk = _depth_pending[_ci:_ci + S4_DEPTH_BATCH_SIZE]
                 _chunk_fbs = [fb for _, fb in _chunk]
                 try:
@@ -1864,7 +1865,7 @@ def run_stage4(cluster_ids: list[int | str] | None = None, only_fb_ids: set[str]
             })
             _write_depth_checkpoint(_pre_depth, Path(_depth_file))
             print("   ✅ Checkpoint written — resume with the same command to continue.")
-            sys.exit(130)
+            sys.exit(PAUSED_EXIT_CODE)  # BUG-1644: deliberate pause, not a failure
         cluster_id = cluster["cluster_id"]
         principle_ids = cluster["principle_ids"]
         print(f"  [{i}/{len(clusters)}] Cluster {cluster_id} "

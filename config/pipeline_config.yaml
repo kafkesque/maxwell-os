@@ -11,6 +11,11 @@ run:
   default_id: corpus-pass-20261112
   singleton_lock: true                 # BUG-602: refuse a second runner on one run_id (duplicate-runner conflict)
   singleton_lock_path: ".pipeline_runner.lock"  # BUG-602: pid lock, relative to pipeline_root (C12)
+  #: BUG-1644 (D-3273): a stage that STOPS ON PURPOSE at a checkpoint boundary is not a stage that FAILED. The code
+  #: is DECLARED here because it is policy (C12), and `pipeline/pipeline_paths.PAUSED_EXIT_CODE` is its ONE home so
+  #: the emitter (stage 4's three pause points) and the reader (`pipeline/runner.py`) cannot drift into two homes.
+  #: 128+SIGINT is the POSIX spelling every shell, bash, git and CPython already agree on.
+  paused_exit_code: 130
   preflight_timeout_sec: 90            # BUG-606: must exceed watchdog restart cycle (kill 10s + sleep 3s + RESTART_WAIT 30s ≈ 43s)
   python_bin: /Users/barn/miniforge3/bin/python3  # BUG-607: canonical stage interpreter. Bare "python3" drifted between shells (login zsh→conda base, non-login→framework 3.12) so S2 lost datasketch. Pin the full-dep-chain env (C12).
   # BUG-1000 (2026-10-25): the modules a bare `python3` MUST be able to import before any NON-PYTHON surface

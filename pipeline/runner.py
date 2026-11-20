@@ -65,9 +65,12 @@ def _pre_parse_run_id(argv: list[str]) -> None:
 _pre_parse_run_id(sys.argv)
 
 
-from pipeline.atomic_io import write_text_atomic  # noqa: E402  (C6: one home for crash-safe text writes)
+from pipeline.atomic_io import (  # noqa: E402
+    write_text_atomic,  # C6: one home for crash-safe text writes
+)
 from pipeline.pipeline_paths import (  # noqa: E402
     CHECKPOINT_DIR,
+    PAUSED_EXIT_CODE,
     PIPELINE_COMMIT,
     S6_DIR,
     S13_DIR,
@@ -508,6 +511,26 @@ def run_stage(
             print(f"⚠️  {label} — CONDITIONAL SUCCESS (exit 2, tolerated failures) — {elapsed:.1f}s "
                   f"— checkpoint RECORDED, NOT advancing")
             _write_checkpoint_manifest(stage_id, outcome="CONDITIONAL_SUCCESS")
+            return False
+        elif result.returncode == PAUSED_EXIT_CODE:
+            # BUG-1644 (D-3273): the stage stopped ON PURPOSE — SIGINT/SIGTERM at a checkpoint boundary. Stage 4
+            # emits this code from three places (the CRIBS pre-pass, the depth pre-pass, and the main classify loop)
+            # after writing its sidecars, so "0 clusters lost" is what the run guarantees. Until this branch existed
+            # the runner printed "FAILED (exit code 130)" and recorded a CRASH, so a deliberate pause and a real
+            # failure were the same sentence — the 154 h wall / 5.3 h compute duty-cycle lesson one layer down,
+            # where the thing misread was the run's own verdict.
+            #
+            # WHY NO RESUME MANIFEST IS WRITTEN HERE, and it is the whole design decision: the D2329 manifest is a
+            # CLAIM that a stage FINISHED — `_checkpoint_is_valid` gates on `status == "COMPLETE"`, and a resume
+            # therefore SKIPS a stage carrying one. Writing it for a pause would make an unfinished 15.5 h stage
+            # read as done: BUG-636's 27 h hazard re-created by its own remedy, which is exactly the trap
+            # BUG-1613 avoided on the exit-2 path by keeping `status: COMPLETE` and adding an `outcome` instead.
+            # A pause has nothing to claim, so it claims nothing. The stage's OWN sidecars (.segids / .state.json /
+            # .depth.json / .cribs.json — preserved on every non-zero exit by BUG-636) ARE the pause record, and
+            # they are what the next run reads to continue where this one stopped.
+            print(f"⏸️  {label} — PAUSED (exit {PAUSED_EXIT_CODE}, interrupt at a checkpoint boundary) — {elapsed:.1f}s "
+                  f"— checkpoint + sidecars PRESERVED, NOT advancing")
+            print("   resume by re-running the same command: the sidecars skip every unit already classified")
             return False
         else:
             print(f"❌ {label} — FAILED (exit code {result.returncode}) — {elapsed:.1f}s")

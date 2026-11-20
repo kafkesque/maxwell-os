@@ -326,6 +326,19 @@ ENHANCE_MIN_HEADER_GAP_CHARS=int(_CFG.get("pipeline", {}).get("enhance_min_heade
 BORP_MIN_SOURCES=int(_env("borp_min_sources",_CFG["pipeline"]["borp_min_sources"])); SMOKE_BOOK_LIMIT=int(_CFG["pipeline"]["smoke_book_limit"])
 S0_MAX_FAILED_RATIO=float(_CFG.get("stage0", {}).get("max_failed_ratio", 0.0))  # D2326: fail-closed ingestion tolerance
 
+# ── Pause/resume vocabulary (BUG-1644, D-3273) ─────────────────────────────
+# A stage that STOPS ON PURPOSE at a checkpoint boundary (SIGINT/SIGTERM) must be distinguishable from a stage that
+# FAILED - by the runner that records the outcome, and by whoever reads the log at hour 12 of a long run. Until this
+# constant existed the code lived in THREE literals inside `stage4_merge.py` and in ZERO places inside `runner.py`,
+# so a deliberate pause was recorded as a crash: the same "a control that cannot be seen to fail" shape (D-492) one
+# layer up, where the run's OWN verdict was the thing misread.
+#
+# WHY 128+SIGNUM AND NOT A NEW NUMBER: it is the POSIX convention every shell, `bash`, `git` and CPython already
+# spell a SIGINT death with, so an operator's terminal, the log and the record agree without translation. The value
+# still lives in config (C12) because the moment it is a policy it may not be a literal; it is stamped ONCE here so
+# the emitter (stage 4) and the reader (the runner) cannot drift apart into two homes.
+PAUSED_EXIT_CODE = int(_CFG.get("run", {}).get("paused_exit_code", 130))
+
 
 def _s0_budget(key: str) -> int:
     """Read ONE declared Stage-0 conversion budget value (BUG-897/D-3076).

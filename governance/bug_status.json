@@ -2,9 +2,9 @@
   "schema_version": "1.2",
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
-  "total_ids": 1485,
-  "open_n": 375,
-  "closed_n": 1108,
+  "total_ids": 1488,
+  "open_n": 377,
+  "closed_n": 1109,
   "held_n": 2,
   "c15_threshold": 5,
   "c15_must_append_to_handoffs": true,
@@ -4352,6 +4352,28 @@
         "scripts/s2_guard_boot_probe.sh",
         "tmp/s2boot/pipeline/s2_lane_guard.py"
       ]
+    },
+    {
+      "id": "BUG-1645",
+      "title": "(MED, OPEN 2026-11-20) \u2014 THE D2265/D2481 CRIBS PRE-PASS IS DEAD CODE AT THE SHIPPED CONFIG, SO TWO OF THE FOUR CLAIMED RESUME SIDECARS HAVE",
+      "events": 2,
+      "retake": true,
+      "artifacts": [
+        "config/pipeline_config.yaml",
+        "cribs.json",
+        "pipeline/stage4_merge.py",
+        "scripts/s4_sidecar_census.sh",
+        "stage4_merge.py"
+      ]
+    },
+    {
+      "id": "BUG-1646",
+      "title": "(MED, OPEN 2026-11-20) \u2014 THE REGISTER'S SYNCHRONISATION IS SOUND AND ITS TRIAGE IS NOT: NOTHING RE-EXAMINES AN OPEN BUG AGAINST THE TREE,",
+      "events": 2,
+      "retake": true,
+      "artifacts": [
+        "scripts/bug_status.py"
+      ]
     }
   ],
   "closed": [
@@ -5462,7 +5484,8 @@
     "BUG-1639",
     "BUG-1640",
     "BUG-1641",
-    "BUG-1643"
+    "BUG-1643",
+    "BUG-1644"
   ],
   "held": [
     {

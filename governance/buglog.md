@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1703 decisions (census stamp e81c79df0951b1e9, 2026-11-19) · 1485 bugs (375 open / 1108 closed / 2 held; highest OPEN = BUG-1642) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1703 decisions (census stamp e81c79df0951b1e9, 2026-11-19) · 1488 bugs (377 open / 1109 closed / 2 held; highest OPEN = BUG-1646) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1703 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 964 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1703, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 375 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 13 · 🟧 HIGH 108 · 🟨 MED 201 · 🟩 LOW 53 · UNLABELLED 0 (BUG-757) of 375 open.
+> Open BUGS by severity (population = the census's 377 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 13 · 🟧 HIGH 108 · 🟨 MED 203 · 🟩 LOW 53 · UNLABELLED 0 (BUG-757) of 377 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -65,7 +65,7 @@
 >
 > **Open bugs, most severe first:** 🟥 BUG-264 · 🟥 BUG-464 · 🟥 BUG-465 · 🟥 BUG-468 · 🟥 BUG-475 · 🟥 BUG-484 · 🟥 BUG-524 · 🟥 BUG-559 · 🟥 BUG-638 · 🟥 BUG-642 · 🟥 BUG-650 · 🟥 BUG-651.
 >
-> _the face is a VIEW: 12 of 375 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 377 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 <!-- GOV-INDEX:END -->
 
 <!-- GOV-HISTORY:START (D-2981/D-2986) - below this line a face makes NO LIVE CLAIM: the INDEX sections are declared HAND INDEXES (row-joined on every run of the rail, never the authority) and the rest is DATED HISTORY (append-only). The DERIVED block above is the ONE authority for the current state. -->
@@ -55816,3 +55816,108 @@ re-run**; (7) **MUTANT: `status: CONDITIONAL` would make resume REJECT it**, whi
 rather than a style choice; (8) exactly one branch returns True.
 
 R5: `runner.py`, `s2_lane_guard.py`, `atomic_io.py` all APPROVE (syntax / lint / C11-C12 layers green).
+
+### BUG-1644 (HIGH, FIXED 2026-11-20) — A DELIBERATE PAUSE AND A CRASH WERE THE SAME SENTENCE: STAGE 4'S PAUSE CODE HAD THREE EMITTERS AND THE RUNNER KNEW NONE OF THEM
+
+Status: FIXED. ONE home for the pause code (`pipeline/pipeline_paths.PAUSED_EXIT_CODE`, declared in
+`config/pipeline_config.yaml#run.paused_exit_code`), stage 4's three pause points emit it, and `pipeline/runner.py`
+now has a branch that says PAUSED instead of FAILED.
+
+**The defect, stated as a measurement.** `stage4_merge.py` stopped on purpose (SIGINT/SIGTERM, after writing its
+sidecars, "0-cluster loss") by calling `sys.exit(130)` from THREE places — the CRIBS pre-pass, the depth pre-pass,
+and the main classify loop. `pipeline/runner.py` recognised exactly two outcomes: 0 (advance) and 2 (CONDITIONAL
+SUCCESS, recorded-not-advanced, BUG-1613). Everything else printed `❌ … FAILED (exit code 130)`. So a run that a
+human stopped ON PURPOSE at hour 12 of a 15.5 h stage was recorded as a failure — the 154 h wall / 5.3 h compute
+duty-cycle lesson (BUG-1639/1640/1643) one layer down, where the thing misread was the run's OWN verdict, and the
+one instrument that could have contradicted it (the exit code) was being read as an error.
+
+**The design decision, and it is the whole point.** The D2329 resume manifest is a CLAIM THAT A STAGE FINISHED:
+`_checkpoint_is_valid` gates on `status == "COMPLETE"`, and a resume therefore SKIPS a stage carrying one. Writing
+it for a pause would make an unfinished 15.5 h stage read as done — BUG-636's 27 h hazard re-created by its own
+remedy, which is precisely the trap BUG-1613 avoided on the exit-2 path by keeping `status: COMPLETE` and adding an
+`outcome`. **A pause has nothing to claim, so it claims nothing**: no manifest, no resume marker. The stage's OWN
+sidecars (`.segids`, `.state.json`, `.depth.json`, `.cribs.json`), which BUG-636 preserves on every non-zero exit,
+ARE the pause record and are what a re-run reads to continue.
+
+**Measured, 8/8 controls (`temp/test_bug1644.py`, zero model calls, every fs target monkeypatched into a temp dir).**
+(1) the constant is the declared 128+SIGINT value; (2) stage 4 carries ZERO bare `sys.exit(130)` literals (one home);
+(3) it emits the shared constant at exactly THREE points; (4) the PAUSED branch is reached BEFORE the generic FAILED
+else; (5) exit 130 does not advance the chain; (6) CRITICAL — exit 130 writes NO completion manifest; (7) the
+control's own positive arm: exit 0 DOES write one (so (6) is a measurement, not a dead branch); (8) MUTANT: exit 2
+still records CONDITIONAL_SUCCESS and does not advance (BUG-1613 intact).
+    temp/test_bug1644.py -> ✅ test_bug1644: 8/8 controls held
+
+Re-take: `python3 temp/test_bug1644.py`
+
+### BUG-1645 (MED, OPEN 2026-11-20) — THE D2265/D2481 CRIBS PRE-PASS IS DEAD CODE AT THE SHIPPED CONFIG, SO TWO OF THE FOUR CLAIMED RESUME SIDECARS HAVE NEVER EXISTED AND THE BATCHING SPEED LEVER HAS NEVER BEEN MEASURED
+
+**The measurement.** `pipeline/stage4_merge.py:1707` reads `stage4.batch_enabled`; `config/pipeline_config.yaml`
+ships it **false**. The entire D2265 batched-CRIBS block — its D2481 resume load, its incremental
+`<checkpoint>.cribs.json` write, and **its interrupt branch** (`:1752`, `🛑 Interrupt during CRIBS pre-pass`) — sits
+behind that flag. So at the shipped configuration: `.cribs.json` is never written, the CRIBS pause branch is
+unreachable, `_BATCH_SIZE` (4) is read and unused, and exactly one of the two "batched" levers is live (depth, D2497)
+while the other is a comment.
+
+**Why it matters before S4 rather than after.** (a) The pre-gate and the user-facing contract both advertise FOUR
+resume sidecars; at the shipped config there are **three**. (b) `batch_enabled` is the single largest speed lever S4
+has (one CRIBS call per FB → one per four), and it is OFF precisely because nobody has A/B'd whether batching
+preserves `application`/`failure_mode` substance. A lever nobody has measured is not a decision, it is a default.
+(c) A pause branch that no configuration can reach has never executed, so "paused at the CRIBS pre-pass" is a claim
+about an untested path.
+
+**CORRECTION OF MY OWN CLAIM, SAME ENTRY (D-3273).** I told the owner that a second S4 run "pays 100% again" because
+the four sidecars are unlinked on clean completion (`stage4_merge.py:~2819`), and proposed a versioned classifier
+cache on that basis. **The premise is false and I retract the proposal.** `:1580-1595` (D2424) reconstructs
+`processed_ids` from the checkpoint's own `source_clusters` when `.segids` is absent, so a re-run over a SUPERSET
+corpus skips every cluster already in the checkpoint and pays only for the new ones. The checkpoint IS the cache; a
+second cache would have been ~200 lines of state duplicating the thing it duplicated — exactly the over-engineering
+the owner's standing rule forbids, caught by the forensic audit before the edit instead of after.
+
+Re-take: `python3 -c "import yaml;print(yaml.safe_load(open('config/pipeline_config.yaml'))['stage4']['batch_enabled'])"`
+and `sh scripts/s4_sidecar_census.sh` (to be written with the S4 pre-gate batch).
+
+### BUG-1646 (MED, OPEN 2026-11-20) — THE REGISTER'S SYNCHRONISATION IS SOUND AND ITS TRIAGE IS NOT: NOTHING RE-EXAMINES AN OPEN BUG AGAINST THE TREE, AND THAT IS THE ONLY "FIXED BUT OPEN" CLASS THAT EXISTS
+
+**The question asked, and the instrument.** "Why are bugs still OPEN after they were fixed — is the synchronisation
+broken?" Measured with the register's OWN parser (`scripts/bug_status.py`: `scan()` + `status_slot()` + `classify()`),
+never with a second opinion (C12):
+
+| measurement | number |
+|---|---|
+| header events / distinct ids | 2,126 / 1,485 |
+| ids with more than one header row | 453 (30.5%) |
+| ids whose header events DISAGREE on status | 353 |
+| …of those, closed + a later open/reopened | 350 |
+| ids FINALLY open although some header closed them | **1** (BUG-1367 — genuinely reopened) |
+| `divergent` flags the register's own BUG-481 probe raises | **0** |
+
+**Conclusion: the fold is correct.** A later closure closes; a later reopen reopens; 1,108 ids are closed by the
+event. There is no lost-closure class at scale.
+
+**The strict claim census — a deciding header whose TITLE claims a repair while its status slot carries no status
+word** — is **2 ids**, and BOTH are correctly OPEN on their own evidence: BUG-651's Amendment 2 ends "(7) STILL OPEN
+… run the ONE $0 local calibration", and BUG-1476's header writes `(OPEN — the READERS landed …)`. A second bucket
+(19 ids with an explicitly authored OPEN slot plus a repair word in the title) is dominated by honest PARTIALS
+("the instrument half LANDED, the paydown half is not") which the slot's explicit OPEN binds correctly (BUG-633).
+**The three earlier numbers I published this session (36 / 94 / 41% and "2 of 3 sampled") were MY regex reading prose
+— quoted statuses, limb notes and other bugs' text. Retracted.**
+
+**The real class, and the one I hit three times today (BUG-636, BUG-632, and BUG-1613's siblings):** the closing
+condition was met IN THE TREE while an authored `OPEN` stood untouched. That is not a lost event — it is STALE
+TRIAGE. No register can detect it, because "the defect is gone" is a judgement about code, not a reading of a slot.
+What CAN be mechanised is a QUEUE: for each open bug, the artifact tokens its own evidence names (the parser already
+publishes them per open id, D-3212), cross-referenced against the last commit that touched each artifact. A bug whose
+cited artifacts ALL changed after its deciding header is a CANDIDATE for re-triage — never a closure.
+
+Re-take: `python3 scripts/bug_status.py | tail -2`
+
+### BUG-1645 (MED, OPEN 2026-11-20) — RE-TAKE COMMAND, ON ITS OWN LINE (D-3600)
+
+The entry above wrote its command inline after `Re-take:`, and the D-3600 gate reads a line that STARTS with a
+declared prefix - a command a reader can RUN, not merely recognise. Same finding, the line the instrument reads:
+
+python3 -c "import yaml;print('batch_enabled =', yaml.safe_load(open('config/pipeline_config.yaml'))['stage4']['batch_enabled'])"
+
+### BUG-1646 (MED, OPEN 2026-11-20) — RE-TAKE COMMAND, ON ITS OWN LINE (D-3600)
+
+python3 scripts/bug_status.py

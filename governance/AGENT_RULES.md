@@ -1335,3 +1335,35 @@ arrow, and an expected-result clause. It was typed verbatim and failed verbatim.
 **Why this is a rule and not politeness:** three of the last five failures in this sitting were instruction
 defects, not system defects (a `mapfile` on bash 3.2, a `$HOME` that sudo rewrites, and this). The system was
 telling the truth each time; the instruction was not.
+
+
+## WORKING RULE (2026-11-20e) — A JOB THAT MUST RUN BEFORE LOGIN CANNOT DEPEND ON A GUI-SESSION RESOURCE
+
+Measured on 2026-11-20, in the act of *planning* the next step rather than after it broke. The pending batch
+contained "promote `com.maxwell.omlx-engine` to the system domain (~2 min engine outage)"; reading the engine's own
+start route before executing it showed the promotion would have disabled the engine's recovery at boot (full
+evidence at `### RETRACTED PLAN — the engine must NOT be promoted to the system domain`).
+
+**For every launchd job, answer TWO questions, not one:**
+
+| question | instrument | what it decides |
+| - | - | - |
+| what must this job SURVIVE? | the domain table (2026-11-20) | `system` for anything that must outlive a logout |
+| what does this job NEED in order to START? | read its own start route, not its plist | a GUI session, a mounted volume, a network peer, a lock |
+
+**A job's durable domain is the INTERSECTION of the two answers.** Here they do not intersect, and the asymmetry is
+the whole lesson:
+
+- the lane guard starts by exec'ing a path under Dropbox and speaking TCP to `127.0.0.1` — a mounted volume and a
+  listening peer, both available with no login → `system` is correct;
+- the engine starts by `open "$GUI_APP"` on a menubar app (`BUG-941`, `BUG-1373`) — LaunchServices in barn's GUI
+  session, which does not exist before login and cannot be manufactured for a session that has not begun →
+  `gui/501` is correct, and promoting it would have been the bug.
+
+**A plist tells you the PROGRAM. Only the program tells you the PRE-CONDITIONS.** `ProgramArguments` said
+`omlx_engine_guard.sh`, which looks domain-neutral; the GUI dependency was three hops away, inside the script's
+`open`. Any migration must read one hop past the plist.
+
+**Corollary — state a durability guarantee as a BOUND, never as a verb.** "Survives reboot" is not a claim this
+system can make. The claim it can make is: *resumes at login + ≤ 300 s, unattended, and refuses rather than starts
+before that.* A guarantee stated as a bound is falsifiable; one stated as a verb is rhetoric (D-3273).

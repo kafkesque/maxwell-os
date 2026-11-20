@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1703 decisions (census stamp e81c79df0951b1e9, 2026-11-19) · 1483 bugs (376 open / 1105 closed / 2 held; highest OPEN = BUG-1638) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1703 decisions (census stamp e81c79df0951b1e9, 2026-11-19) · 1484 bugs (376 open / 1106 closed / 2 held; highest OPEN = BUG-1642) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1703 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 964 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1703, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 376 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 13 · 🟧 HIGH 110 · 🟨 MED 200 · 🟩 LOW 53 · UNLABELLED 0 (BUG-757) of 376 open.
+> Open BUGS by severity (population = the census's 376 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 13 · 🟧 HIGH 109 · 🟨 MED 201 · 🟩 LOW 53 · UNLABELLED 0 (BUG-757) of 376 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -54998,7 +54998,7 @@ Re-take:
     python3 pipeline/s2_lane_guard.py --selftest
     Expected today: `12/12 controls passed`, including `(12) MUTANT: parse_pid returns None for an args-only row`.
 
-## BUG-1637 (HIGH, OPEN, 2026-11-20) — the lane guard is installed in the domain a logout destroys
+## BUG-1637 (HIGH, FIXED) — the lane guard is installed in the domain a logout destroys
 
 **HEADLINE: the guard built to resurrect a dead lane died with it, because both live in `gui/501`.**
 `pipeline/s2_lane_guard.py` was installed on 2026-11-19 21:54 local as a LaunchAgent
@@ -55470,3 +55470,130 @@ Re-take (no privileges):
     /bin/bash pipeline/install_s2_lane_daemon.sh --dry-run; echo exit=$?
 
 The privileged install is still the owner's act; it was NOT run a second time by the agent.
+
+### RECEIPT 2026-11-20T10:20Z — the daemon is installed in the surviving domain and it RE-ARMS
+
+Measured on the running machine, in this order. This is the control, not a report of intent.
+
+| instrument | reading |
+| `launchctl print system/com.maxwellos.s2-lane` | `domain = system`, `type = LaunchDaemon`, `username = barn`, `runs = 2`, `last exit code = 0`, `spawn type = background (5)` |
+| the install stamp | `/Library/LaunchDaemons/com.maxwellos.s2-lane.plist`, 1478 B, root:wheel |
+| the SECOND run | `~/Library/Logs/maxwell/s2-lane.out.log` mtime 11:16 = install 11:11 + `StartInterval 300`; 23,054 B |
+| the old home is gone | `launchctl print gui/501/com.maxwellos.s2-lane` -> `Could not find service ... in domain for user gui: 501` |
+| the old plist is retired, not deleted | `~/Library/LaunchAgents/com.maxwellos.s2-lane.plist.retired-20261120T101107Z` |
+| stderr | `s2-lane.err.log`, 0 bytes |
+| what run 2 decided | `verdict=ALIVE ... session policy: auto-logout DISARMED AT SOURCE ... engine: 127.0.0.1:11435 reachable ... nothing started` |
+
+**MY WRONG READING, recorded as wrong.** At 11:14 I read `runs = 1` and reported "`StartInterval 300` is not
+producing a second run; root cause not established". There was no defect: the second run was due at 11:16. I
+measured a counter ninety seconds before its next increment and published a fault from it. The correction is
+mechanical and it generalises:
+
+> An interval job's `runs` counter is a count of COMPLETED runs; `state = not running` between ticks is the
+> designed state, not a fault. The only instrument for "will it re-arm" is `runs` sampled twice with MORE than one
+> interval between the samples. Sampling inside the interval proves nothing about the interval.
+
+**Second correction, same family, different subject.** The TCC question is now settled by MEASUREMENT rather than by
+probe: both live runs printed an `age=` read off the checkpoint inside `~/Library/CloudStorage/Dropbox/...`, and
+`processes=3` came from the process table. A system-domain job read the corpus tree, twice, and decided correctly.
+The installer's probe (`repo_listdir`, `ckpt_bytes`, `write_run_dir`) predicted this; the runs confirm it. Probe
+and subject now agree (D-3273: before this, the probe was the only instrument).
+
+**What the guard actually prevented.** Run 2 found the lane ALIVE and started NOTHING -- the BUG-802 shape refused
+by construction. So the daemon does not merely survive; it is inert when it should be. That is the property that
+makes a 300 s interval safe.
+
+### RETRACTED PLAN — the engine must NOT be promoted to the system domain
+
+The pending batch contained: "promote `com.maxwell.omlx-engine` to the system domain (~2 min engine outage)".
+**Retracted before execution, because reading the engine's own start route showed the promotion would convert a
+working engine into one that never starts after a boot.**
+
+Measured, not assumed:
+
+- `~/.omlx/omlx_engine_guard.sh` brings the engine up with `open "$GUI_APP"` — the BUG-941 route, chosen because
+  `open -a <name>` is flaky;
+- `config/engine.yaml#engine.bundle` resolves to `/Applications/oMLX.app/Contents`, a MENUBAR app whose server runs
+  INSIDE its own process (BUG-1373);
+- `open` resolves an application through LaunchServices **in a GUI session**. A `system`-domain job runs in the
+  system bootstrap namespace; at boot, before login, barn has no GUI session and no LaunchServices at all.
+
+So a system-domain engine job would exit 1 on `open`, `KeepAlive{SuccessfulExit:false}` would retry it forever, and
+the engine would never come up. **The engine's correct home is `gui/501` because its start route is GUI-bound.**
+That is a property of the engine, not an oversight in the migration.
+
+**The reboot guarantee, stated as a bound (D-3273).** "Survives reboot" would be a false claim. The true one:
+
+1. the lane guard survives reboot and logout — `/Library/LaunchDaemons`, `RunAtLoad`, `StartInterval 300`;
+2. the engine does not, and cannot, until `barn` logs in — it is a GUI-session resource;
+3. at login the engine job loads (`RunAtLoad`) and the guard's next tick (≤ 300 s) sees a reachable endpoint and
+   starts the lane;
+4. before login the guard correctly starts nothing, and `start_refusal()` refuses a lane into a dead engine.
+
+📐 **After a reboot the lane resumes at login + ≤ 5 minutes, unattended.** The 10 h 20 m of 2026-11-19 is not of
+this class: that was a session ending under a RUNNING lane, with the guard in the domain the logout destroyed. Both
+halves of that failure are now closed — auto-logout disarmed at source (BUG-1639, receipt at
+`### RECEIPT 2026-11-20T09:47Z`) and the guard moved to a domain the logout cannot reach (this entry).
+
+The residual is named rather than hidden: BUG-1642, below.
+
+
+## BUG-1642 (MED, OPEN, 2026-11-20) — at boot the guard tracebacks once per 60 s until the corpus tree is presented
+
+**Symptom.** At boot, before the Dropbox File Provider has presented `~/Library/CloudStorage/Dropbox/...`, the guard
+raises from `_cfg()` (an unguarded `Path.open()` on `config/pipeline_config.yaml`) and from `engine_endpoint()`
+(unguarded, called unguarded at the top of `start()`). launchd records a non-zero exit and
+`KeepAlive{SuccessfulExit:false}` re-runs it every `ThrottleInterval 60` — so the boot window accumulates one
+Python traceback per minute in `s2-lane.err.log` until login.
+
+**Severity MED, and the reason it is not HIGH.** It is **fail-closed**. With the config unreadable, `engine_endpoint()`
+cannot resolve either, so `start()` cannot reach a spawn: there is no path from this defect to a second supervisor on
+one checkpoint (the BUG-802 shape). The damage is log noise and an unreadable `last exit code` during the boot
+window — a control whose reading is polluted is a control you cannot cite (D-492).
+
+**Fix, declared and NOT applied mid-lane.** A precondition at the top of `main()`, before `_cfg()`:
+
+```python
+    if not (REPO / "config" / "pipeline_config.yaml").is_file():
+        print(f"BOOT: the corpus tree is not presented at {REPO} yet (File Provider). "
+              f"Nothing to decide; the next tick retries.")
+        return 5
+```
+
+plus two selftest controls (22-23): (22) a REPO with no config returns 5 and prints exactly one line with no
+traceback; (23) MUTANT — a REPO with a config returns anything but 5. Exit code 5 is distinct from the existing
+`3` (dry-run, lane DEAD), `4` (engine unreachable, start refused) and `0` (decided / started), so `last exit code`
+becomes a legible trace again.
+
+**Why not now.** `pipeline/s2_lane_guard.py` is one of the three deliberately-untracked files waiting for the
+lane-boundary batch (R5 rail, BUG-802 shape). Editing a file launchd execs every 300 s, during a lane that is
+writing, to remove log noise, is a bad trade: the defect is bounded, self-healing and fail-closed; the edit is not
+free. It rides the boundary batch with the singleton-lock repair (BUG-1638).
+
+**Re-take (read-only, no privileges).**
+
+```
+sh scripts/s2_guard_boot_probe.sh
+```
+
+RE-TAKE 2026-11-20T10:24Z — reproduced, not predicted. The boot condition was simulated by copying the guard into a
+tree that has no config (a File Provider that has not presented the volume is exactly this: the program exists, its
+config does not):
+
+```
+rm -rf /tmp/s2boot && mkdir -p /tmp/s2boot/pipeline && cp "pipeline/s2_lane_guard.py" /tmp/s2boot/pipeline/
+```
+
+```
+/Users/barn/miniforge3/bin/python3 /tmp/s2boot/pipeline/s2_lane_guard.py --dry-run; echo "exit=$?"
+```
+
+```
+FileNotFoundError: [Errno 2] No such file or directory: '/private/tmp/s2boot/config/pipeline_config.yaml'
+exit=1
+```
+
+So, measured: **exit 1, a Python traceback, and the same code launchd reports for a genuine crash.** The defect is
+real; its severity is bounded by the fact that `start()` is downstream of the raise, so no spawn is reachable. After
+the declared fix the same command must print one `BOOT:` line and `exit=5`.
+

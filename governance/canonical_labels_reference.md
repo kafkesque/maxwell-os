@@ -32,7 +32,7 @@ Source of truth: `config/taxonomy.yaml` (v9, classification v9) — loaded via `
 | `linguistics` | The scientific study of language structure, meaning, use, and its relationship to cognition. |
 | `neuroscience` | The scientific study of the nervous system, including the brain and neural circuits. |
 | `organizational theory` | The descriptive and explanatory study of how formal organizations are structured, how they coordinate, and how they change — treating the organization itself as the object of inquiry. Asks how organizations work, never how to steer one. |
-| `psychology` | The empirical study of mind and behavior in individuals and groups — emotion, personality, development, social behavior, and mental health — beyond the computational modelling of cognition. Broader and more behavioral than cognitive science, which models mental processes as computation. |
+| `psychology` | The han cognitive science, which models mental processes as computation. |
 
 ### Business & Management
 

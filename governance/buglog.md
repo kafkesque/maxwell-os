@@ -55663,3 +55663,108 @@ overwrite and for temp-file residue.
 **Blast radius, stated rather than hoped.** A write to the file while launchd is exec'ing it yields a SyntaxError,
 one nonzero exit, and a retry in `ThrottleInterval` 60 s. The window is roughly 1 ms in 300 s, and the failure is
 fail-closed: a guard that does not parse starts nothing.
+
+### RECEIPT 2026-11-20T15:47Z — LANE 1 COMPLETE (1,522/1,522, 0 failed) and the guard was stopped from resurrecting it
+
+The S2 corpus lane finished with the machine unattended, which is the first time that sentence has been true:
+
+| reading | value |
+| - | - |
+| progress | `[1522/1522]` |
+| failed clusters | `0/4537 (this run attempted 1522)` — the denominator is the whole corpus, the numerator this lane |
+| FBs written | **3,773**, all `route: FB` |
+| schema stamps | 7/7 core stamps at 100% (R14), `schema_version 3.0` |
+| body text | `definition` / `boundary` / `consequence` / `mechanism` / `elaboration` at **100%**, none empty |
+| `extraction_type` | normative_heuristic 1,139 / descriptive_model 1,118 / empirical_pattern 810 / causal_mechanism 696 — a real distribution |
+| `content_type` | `principle` × 3,773 — **BY DESIGN** (D2323: convergent emits the foundation block; the epistemic form rides `extraction_type`) |
+| guard | 66 runs, `last exit code = 0` throughout |
+
+`application`, `failure_mode`, `jargon`, `keywords` are **0% at S2 and that is correct** — they are S4's layer
+(documented at the S4 enrichment prompt: "Only asks for the fields stage2 doesn't produce"). Recording it here
+because this sitting produced three separate false "defect" readings of design decisions, and the next reader
+should not make a fourth.
+
+### THE CONFLICT THIS COMPLETION CREATED, CLOSED THE SAME MINUTE
+
+A finished lane looks EXACTLY like a stalled lane to the guard: `processes=0`, and a checkpoint whose mtime stops
+moving. The last checkpoint write was 16:45:43, so at 16:45:43 + `stall_kill_seconds 1800` = **17:15:43** the guard
+would have flipped to DEAD and started a supervisor for a run that was already complete. Two consequences, both
+silent:
+
+1. `retain_attempt_log` runs BEFORE the spawn, so each cycle would rotate `s2_supervisor.attempt01.log` — destroying
+   the only record of the run that had just succeeded (BUG-1459's truncation, pointed at a completed run);
+2. it would repeat every 30 minutes indefinitely, because a finished run's checkpoint never moves again.
+
+Closed with the door that exists for exactly this: `pipeline/s2_lane_guard.py --pause` wrote `LANE_PAUSED`
+(the first live exercise of the C6 atomic marker write — 95 bytes, read back) and the guard now answers
+`verdict=PAUSED`, `exit 0`. **Pausing is the correct terminal act of every lane, not a debugging step.**
+
+### DUPLICATE CENSUS (asked for, measured over 3,773 rows)
+
+| axis | groups | extra rows | reading |
+| - | - | - | - |
+| duplicate `fb_id` | 1 | 5 | one claim, 6 rows |
+| duplicate `definition` | 1 | 5 | the same six |
+| duplicate normalised `name` | 18 | 23 | distinct definitions — name collisions, not copies |
+| exact `name`+`definition` | 1 | 5 | the same six |
+| **duplicate `source_cluster`** | **0** | **0** | the resume never re-extracted a cluster |
+
+**Verdict: the checkpoint is clean.** 5 redundant rows out of 3,773 (0.13%), and they are one claim
+(`Value-First Demonstration`) found independently by six different clusters — genuine convergence, i.e. a MERGE-class
+question and not an extraction defect. The action it implies is at S6: the upsert must **UNION** evidence and
+sources across a shared `fb_id`, not keep the last row. A last-wins upsert silently discards five clusters' evidence.
+
+### S4 ETA — derived from a measured figure, not a guess
+
+BUG-636 records the shape of a full S4 re-run: **6,587 FBs in ~27 h** on `rechunk-v4-20260929`. That is
+**14.8 s/FB**. This corpus is **3,773 FBs** → **~15.5 h** serial, single-tenant (band 13-18 h, since the historical
+figure is itself quoted as "~27h").
+
+**That number is a DERIVATION and will be replaced by a measurement** before the full run: one bounded probe
+(~20 FBs) after the blockers land, because the S4 enrichment prompt differs from S2's (no evidence passages, so it
+should be FASTER per FB than 14.8 s) and a derivation from a different corpus is a placeholder, not a fact (D-3273).
+
+### S4 PRE-GATE — what must land BEFORE S4, in consequential order
+
+Three of these make the run unable to LEAVE S4; four decide whether what leaves it is knowledge or slop.
+
+**HARD BLOCKERS (the run is a dead end without them).**
+
+| id | what it does to a full S4 run | fix shape |
+| - | - | - |
+| **BUG-636** (CRITICAL, OPEN) | S4's exit-2 branch runs AFTER the D2370 sidecar-clear loop, so a run with >=1 failed cluster deletes its own resume sidecars. Following the runner's own advice (`--resume-from 4`) then re-runs the **whole stage** — ~15.5 h here. | move the clear loop after the exit-2 branch, AND add the missing `_saved_stage_fp and` None-guard to the BUG-614 check |
+| **BUG-632** (CRITICAL, OPEN) | the D2496 expected-FB-count gate cannot tell a DECLARED failure from a SILENT drop, so **S5 and S6 are unreachable** on any S4 run with >=1 failed cluster | the gate must reconcile written + declared-failed against expected |
+| **BUG-1613** (HIGH, OPEN) | the resume manifest is written only on exit 0 while S4's designed conditional success is exit **2**, so a tolerated-and-incomplete run can never be recorded as having reached S4 | write the manifest on the exit-2 path too |
+
+**ACCURACY BLOCKERS (the output is untrusted without them).**
+
+| id | what it does to the CORPUS | why before S4 |
+| - | - | - |
+| **BUG-992** (HIGH, OPEN) | the S4 writer derives `classification_status` from `failure_mode` **LENGTH**, not from status — a row quarantined by NLI is written CLEAN again | it corrupts **the exact field S4 is about to produce**, on every row |
+| **BUG-1473** (HIGH, OPEN) | the S4 source-quality gate is severity-blind: DIRTY_LOSSY books (real U+FFFD character loss) are stamped SERVABLE | 3,773 claims drawn from many books; this decides whether the corpus is trusted knowledge |
+| **BUG-629** (HIGH, OPEN) | `discipline=emerging` regression 26.9% against a 15% threshold, 1,253 demotions from valid raw labels | classification accuracy at corpus scale |
+| BUG-704 / BUG-631 (MED, OPEN) | taxonomy scatter (engineering/agentic landing in Human&Design/Method&Business) and `max_domains_per_fb: 5` unenforced (52 FBs carry 6-7) | quality debt that is cheap to size now and expensive to re-classify later |
+
+**Ordering rationale, and it is not negotiable:** BUG-636 FIRST. A 15.5 h run WILL be interrupted — the only
+question is whether the interruption costs a resume or the whole day. After it, BUG-632 (or the run cannot hand off
+to S5), then BUG-1613, then BUG-992 (the field-level corruption), then the source-quality and taxonomy items.
+
+### EDGE-CASE STRESS PLAN — the cases that must pass before any of it is committed
+
+Each blocker gets at least one MUTANT, per D-492 (a control that cannot be seen to fail is not a control). All are
+runnable with `MAXWELL_SKIP_LLM=1` and fabricated run directories, so the plan costs no model calls:
+
+1. **BUG-636a** exit 0 → sidecars CLEARED (the clean path must not regress).
+2. **BUG-636b** exit 2 with 1 declared failure → sidecars PRESENT after the run.
+3. **BUG-636c** resume with `.state.json` ABSENT → falls through to D2424 reconstruction, does **not** "start fresh"
+   (this is the limb that actually threw away 6,587 FBs; it needs the `_saved_stage_fp and` guard).
+4. **BUG-632a** expected=10, written=9, declared_failed=1 → gate PASSES.
+5. **BUG-632b** MUTANT expected=10, written=9, declared_failed=0 → gate FAILS (the silent-drop shape).
+6. **BUG-1613a** exit 2 → manifest file exists and records the run.
+7. **BUG-992a** long `failure_mode` + quarantined status → still quarantined after the write.
+8. **BUG-992b** MUTANT short `failure_mode` + clean status → still clean (no over-quarantine).
+9. **BUG-1473a** a book with U+FFFD → not stamped SERVABLE.
+10. **Resume idempotence**: run S4 twice on the same 20-FB probe → second run writes 0 new rows and reports the
+    count, rather than duplicating (the fs_id/fb_id identity check).
+
+Until 1-10 are green, a full S4 run is a 15.5 h bet on unverified resume and status logic.

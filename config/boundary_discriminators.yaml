@@ -20,6 +20,15 @@ source_doc_sha256: "40a3c642c2adc2da29660a4766799201a7b8053cdd996ad0bfd5f0fe20fa
 taxonomy_sha256: "994e056b5e04ef1f37d350c0faae87e344da5cf85da2e405a8825d1f8f840312"
 menu_hash: "73597ee2b1bb1eb92edb08e743ffa0654c1e5994edcd3535d814c7942a89df6f"
 slots_added: 0
+#: RETIRED 2026-11-20 (D-3610, owner-approved). This block is NOT a live prompt contract: D-327 rejected it on
+#: measurement, and its label space (10 group homes + 8 arrow targets) predates the current taxonomy, so
+#: injecting it would instruct the classifier to choose labels the menu cannot return (BUG-1660). It is kept,
+#: not deleted, because the 10 pairwise `boundary_tests` still resolve and are the evidence a future re-author
+#: would start from. `pipeline/stage4_merged_call._load_boundary_block()` refuses to inject a retired block, and
+#: `scripts/check_boundary_discriminators.py` reports this state. Re-enabling REQUIRES un-retiring + re-authoring.
+status: retired
+retired_by: D-3610
+retired_on: "2026-11-20"
 default_home:
   - group: "design & visual arts"
     sentence: >-

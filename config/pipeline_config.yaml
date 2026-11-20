@@ -1025,6 +1025,12 @@ stage4:
   # (~12 h), and a config-only contract change must not slip through (BUG-614's stage-code fingerprint does
   # not see config). A missing generation on a row is read as 0 and therefore STALE — fail-closed (C16).
   writer_contract_generation: 2
+  #: GATE 1b (owner-approved 2026-11-20, closing GATE 1's own future tax): the sha256 of the writer_style BLOCK
+  #: this generation describes (pipeline.content_types.writer_contract_digest()). The generation is a number a
+  #: human must remember to bump; this digest is computed from the bytes, and S4 REFUSES TO START when the block
+  #: has moved but the digest (and therefore the generation it describes) has not. A comment or a reformat does
+  #: not move it — canonical JSON — while a changed FORM does. Both must move together; a machine checks that.
+  writer_contract_digest: '941174e852c5fd3b485c41010b0b9e0db0d1ca5226155afa4f63b1d6d407a743'
   # BUG-614 (D-2806): config-owned S4 code-fingerprint source list (C12), mirroring
   # stage5.fingerprint_files (D-330). The S4 routing/classification modules + the
   # content-type axis config determine S4 output; ANY edit (committed or not)

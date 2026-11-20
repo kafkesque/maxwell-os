@@ -13,11 +13,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1705 decisions (census stamp 7f7fbbf08f05979a, 2026-11-19) · 1502 bugs (379 open / 1121 closed / 2 held; highest OPEN = BUG-1660) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1706 decisions (census stamp b073638c3318eea2, 2026-11-19) · 1502 bugs (378 open / 1122 closed / 2 held; highest OPEN = BUG-1659) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1705 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 966 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1705, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1706 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 967 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1706, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 379 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 13 · 🟧 HIGH 111 · 🟨 MED 202 · 🟩 LOW 53 · UNLABELLED 0 (BUG-757) of 379 open.
+> Open BUGS by severity (population = the census's 378 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 13 · 🟧 HIGH 110 · 🟨 MED 202 · 🟩 LOW 53 · UNLABELLED 0 (BUG-757) of 378 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -70,7 +70,7 @@
 >
 > **Open bugs, most severe first:** 🟥 BUG-264 · 🟥 BUG-464 · 🟥 BUG-465 · 🟥 BUG-468 · 🟥 BUG-475 · 🟥 BUG-484 · 🟥 BUG-524 · 🟥 BUG-559 · 🟥 BUG-638 · 🟥 BUG-642 · 🟥 BUG-650 · 🟥 BUG-651.
 >
-> _the face is a VIEW: 12 of 379 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 378 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 <!-- GOV-INDEX:END -->
 
 <!-- GOV-HISTORY:START (D-2981/D-2986) - below this line a face makes NO LIVE CLAIM: the INDEX sections are declared HAND INDEXES (row-joined on every run of the rail, never the authority) and the rest is DATED HISTORY (append-only). The DERIVED block above is the ONE authority for the current state. -->
@@ -18216,3 +18216,30 @@ cluster ids, because clusters already in `processed_ids` are skipped (BUG-1654) 
 both arms share one writer home. And it does not make the batch transport write a *good* sentence; it makes it
 incapable of writing a *differently-shaped* one. Those are different guarantees, and only the second one belongs to
 a prompt.
+## D-3610 (2026-11-20) — RETIREMENT IS THE FUTUREPROOF ANSWER FOR A PROMPT CONTRACT THAT NO LONGER SPEAKS THE LIVE TAXONOMY (BUG-1660)
+
+**The measurement that forced the question.** The ruled boundary block is injected into the S4 classifier prompt as
+BINDING content. Against the live menu, 10 of 10 `default_home` groups and 8 arrow targets name labels that do not
+exist, and both provenance pins describe files that no longer exist. But 10 of 10 `boundary_tests` pairs still
+resolve. The block is not worthless; it is **half-valid** — and the half that died is exactly the half that tells
+the model where a claim should land.
+
+**The three candidate repairs, and why the cheapest one is the right one.** Re-authoring the group homes against v9
+is an ontology act with a re-mint and a fresh A/B attached (changing the treatment invalidates D-327, the only
+measurement the block has). Leaving it merely switched off keeps a prompt contract in the tree that nothing reads —
+slop by definition, and the exact shape behind three findings this week: a third prompt home nobody counted
+(BUG-1655), a speed lever nobody flipped, and a file whose own `enabled: true` contradicted the pipeline's `false`.
+
+**Retirement is the choice.** The state is now a fact in the file (`status: retired`, `retired_by: D-3610`), the
+loader refuses injection **by name** rather than by listing faults, and the liveness checker reports RETIRED as the
+coherent state while remaining able to list all 20 faults if someone un-retires without re-authoring. Nothing is
+deleted: the ten measured-true pairwise rules are the evidence a future re-author starts from, which is the whole
+difference between retiring a contract and destroying one.
+
+**What it costs and what it buys.** Cost: zero model calls, zero corpus risk, one config edit, three small code
+paths, twelve controls. Buys: a dead contract off the live surface, a lever nobody should flip made impossible to
+flip by accident, and one fewer place where a future reader could mistake history for instruction. The remaining work
+— should the discrimination value ever be wanted — is now visible, budgetable and owner-gated instead of hidden.
+
+**The rule this adds to the standing set.** A declared contract that no live path reads is not a dormant asset; it is
+an undated liability. It must be RETIRED (named, refused, evidence kept) or RE-AUTHORED. "Off" is not a third state.

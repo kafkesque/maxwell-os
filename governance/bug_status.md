@@ -2,7 +2,7 @@
 
 Re-derive with `python3 scripts/bug_status.py` (source: `governance/buglog.md`).
 
-**379 open** / 1121 closed / 2 held of 1502 ids.
+**378 open** / 1122 closed / 2 held of 1502 ids.
 C15 append-to-handoffs required: **True** (threshold 5).
 Re-take gate (D-3600): **0 new / 352 legacy** open id(s) carry no runnable re-take command
 (boundary BUG-1620; the legacy ceiling is shrink-only, so this number may fall and may not rise).
@@ -391,7 +391,6 @@ closure that no header event records (BUG-481). They stay counted OPEN - the hea
 | BUG-1651 | (MED, OPEN 2026-11-20) — `test_leg_caller_inventory_is_declared_both_directions` FAILS ON TWO UNDECLARED DIRECT LEG CALLERS | 2 | yes |
 | BUG-1653 | (HIGH, OPEN 2026-11-20) — THREE CLASSIFICATION AXES HAVE COLLAPSED TO ONE VALUE EACH, AND ONE OF THEM IS SERVING "emerging" AS A LABEL | 2 | yes |
 | BUG-1659 | (HIGH, OPEN 2026-11-20) — ON THE ONE PATH THAT ACTUALLY DISCRIMINATES content_type, AN OMITTED LABEL SILENTLY BECOMES `principle` AND BOTH | 1 | yes |
-| BUG-1660 | (HIGH, OPEN 2026-11-20) — THE RULED BOUNDARY BLOCK NAMES A LABEL SPACE THAT NO LONGER EXISTS, AND THE ONLY LEVER THAT COULD INJECT IT IS | 1 | yes |
 
 **HELD 2** id(s) the owner has DECIDED not to work now. They are
 not repaired and not hidden: they leave `open` so the burndown means what it says, and they

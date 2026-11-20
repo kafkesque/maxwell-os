@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1705 decisions (census stamp 7f7fbbf08f05979a, 2026-11-19) · 1502 bugs (379 open / 1121 closed / 2 held; highest OPEN = BUG-1660) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1706 decisions (census stamp b073638c3318eea2, 2026-11-19) · 1502 bugs (378 open / 1122 closed / 2 held; highest OPEN = BUG-1659) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1705 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 966 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1705, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1706 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 967 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1706, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 379 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 13 · 🟧 HIGH 111 · 🟨 MED 202 · 🟩 LOW 53 · UNLABELLED 0 (BUG-757) of 379 open.
+> Open BUGS by severity (population = the census's 378 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 13 · 🟧 HIGH 110 · 🟨 MED 202 · 🟩 LOW 53 · UNLABELLED 0 (BUG-757) of 378 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -65,7 +65,7 @@
 >
 > **Open bugs, most severe first:** 🟥 BUG-264 · 🟥 BUG-464 · 🟥 BUG-465 · 🟥 BUG-468 · 🟥 BUG-475 · 🟥 BUG-484 · 🟥 BUG-524 · 🟥 BUG-559 · 🟥 BUG-638 · 🟥 BUG-642 · 🟥 BUG-650 · 🟥 BUG-651.
 >
-> _the face is a VIEW: 12 of 379 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 378 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 <!-- GOV-INDEX:END -->
 
 <!-- GOV-HISTORY:START (D-2981/D-2986) - below this line a face makes NO LIVE CLAIM: the INDEX sections are declared HAND INDEXES (row-joined on every run of the rail, never the authority) and the rest is DATED HISTORY (append-only). The DERIVED block above is the ONE authority for the current state. -->
@@ -56811,3 +56811,54 @@ duplicate on re-attempt, fallback identity, and duplicates inside one invocation
 
 Re-take:
 python3 -c "import sys;sys.path.insert(0,'.');from pipeline.source_quality import _merge_held,_held_key;print(_merge_held([{'cluster_id':'a'}],[{'cluster_id':'b'}]) == [{'cluster_id':'a'},{'cluster_id':'b'}])"
+
+### BUG-1660 (HIGH, RESOLVED 2026-11-20 — RETIRED BY D-3610) — THE RULED BOUNDARY BLOCK IS NO LONGER A LIVE PROMPT CONTRACT: THE STATE IS DECLARED, THE LOADER REFUSES IT BY NAME, AND THE STILL-VALID EVIDENCE IS KEPT
+
+**The decision.** Owner-approved retirement (D-3610), not re-authoring. Re-authoring the 10 group homes against the
+v9 label space is an ontology act (C8-G1) with a pin re-mint and a fresh A/B attached — changing the treatment
+invalidates D-327, the only measurement the block has. Retirement is futureproof at zero ontology risk and keeps the
+knowledge.
+
+**Why retirement is not deletion.** The block is HALF-valid, and that is the measurement the decision rests on: 10 of
+10 `boundary_tests` pairs still resolve against the live menu, while 10 of 10 `default_home` group homes and 8 arrow
+targets do not. A future re-author starts from ten measured-true discriminations instead of from nothing — which is
+the whole difference between retiring a contract and destroying one (R-D410's spirit).
+
+**The mechanism, so the retirement cannot rot.**
+1. `config/boundary_discriminators.yaml` now carries `status: retired`, `retired_by: D-3610`, `retired_on`. The state
+   is a fact in the file, not a comment about it.
+2. `_load_boundary_block()` raises a refusal that NAMES the decision — "RETIRED … Un-retire it AND re-author it
+   against the live menu" — so flipping `stage4.boundary_inject_enabled` cannot look like a config flip.
+3. `scripts/check_boundary_discriminators.py` reports the RETIRED state and exits 0 (the coherent state), while still
+   able to list all 20 faults if anyone un-retires without re-authoring.
+4. `system_prompt(True)` still raises when asked for a block that is not assembled, so the D-325 ruler can never
+   again compare two byte-identical arms and report "the block changes nothing".
+
+**Controls: 12/12 in `tests/test_boundary_rules.py`**, including "the block declares its own retirement", "the loader
+refuses a retired block by name", and "retirement does not require deleting the evidence" (the 10 retained pairs must
+keep resolving — if a future taxonomy edit kills one, that control reddens and the record is updated, not quietly
+weakened).
+
+Re-take:
+python3 scripts/check_boundary_discriminators.py
+
+### BUG-1654 AMENDMENT (GATE 1b, 2026-11-20) — THE GENERATION NOW DESCRIBES A CONTRACT WHOSE IDENTITY IS COMPUTED, NOT REMEMBERED
+
+**The future tax this closes.** GATE 1 trusts a row only when `writer_contract_generation` matches the live value.
+That number is one a human must REMEMBER to bump — and this repository has already been bitten by exactly that
+shape: BUG-1657 was five copies of one version literal, one of which had a maintenance script written to keep them in
+sync and they had still drifted. A gate whose correctness rests on memory is green until it is not.
+
+**The mechanism.** `pipeline.content_types.writer_contract_digest()` hashes the canonical JSON of
+`config/content_types.yaml#writer_style` (sorted keys, no whitespace: a comment or a reformat moves nothing, a changed
+FORM moves it). `config/pipeline_config.yaml#stage4.writer_contract_digest` declares the value, and
+`pipeline/stage4_merge` REFUSES TO IMPORT when the two disagree. Changing what S4 writes therefore requires moving the
+digest, and re-stamping the digest without bumping the generation is a visible reviewable act rather than an omission.
+
+**Measured.** 7/7 controls in `tests/test_writer_contract_digest.py`, including the mutant that a changed shape
+statement moves the digest, the control that a reformat does not (a gate that reddens on whitespace teaches people to
+re-stamp without looking), and a live mutation of the declared digest that was observed to stop the module with the
+GATE 1b message and then restored byte-identically.
+
+Re-take:
+python3 tests/test_writer_contract_digest.py

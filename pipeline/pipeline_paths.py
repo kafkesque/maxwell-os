@@ -826,6 +826,9 @@ S13_MIN_LEN=int(_CFG["stage1_3"]["min_len"]); S13_CITE_DENSITY=float(_CFG["stage
 S4_DEDUP_COSINE_THRESHOLD = float(_CFG.get("stage4", {}).get("dedup_cosine_threshold", 0.92))       # D2231: C12 (was hardcoded)
 S4_FAILURE_MODE_MIN_LENGTH = int(required(_CFG, "stage4", "failure_mode_min_length", where=_CFG_HOME))
 S4_WRITER_CONTRACT_GENERATION = int(required(_CFG, "stage4", "writer_contract_generation", where=_CFG_HOME))  # GATE 1/BUG-1654: rows from another generation are re-derived, not trusted
+# GATE 1b (2026-11-20): the DIGEST this generation describes. Read loudly here; stage4_merge compares it to the
+# live block at startup, so a contract edit that forgets to bump the generation cannot reach the corpus.
+S4_WRITER_CONTRACT_DIGEST = str(required(_CFG, "stage4", "writer_contract_digest", where=_CFG_HOME)).strip()
 S4_SEMANTIC_NEAR_THRESHOLD = float(_CFG.get("stage4", {}).get("semantic_near_threshold", 0.80))     # D2231: C12 (was hardcoded)
 S4_RELATED_FBS_MAX_NEIGHBORS = int(_CFG.get("stage4", {}).get("related_fbs_max_neighbors", 20))       # BUG-188: per-FB related_fbs neighbor cap (was unbounded O(n²) → 32M edges → 2GB truncation)
 S4_RELATED_FBS_EXCLUDE_DOMAINS = list(_CFG.get("stage4", {}).get("related_fbs_exclude_domains", ["emerging"]))  # BUG-188: fallback domains excluded from domain_overlap (shared fallback ≠ relationship)

@@ -65,6 +65,7 @@ from pipeline.content_types import (  # D2323: config-first enum source (C12)
     reroute_content_type,  # D-2747: deterministic non-principle reroute (BUG-611/BUG-170)
     writer_style_prompt_block,  # BUG-1649/BUG-1655: the ONE writer contract — this home renders it, never restates it
     compose_failure_mode,       # GATE 2/BUG-1652: failure_mode is COMPOSED from its three declared parts
+    writer_contract_digest,     # GATE 1b: the contract's IDENTITY, computed from its own bytes
 )
 from pipeline.intimacy_lattice import (  # W6/D369/D2375: v1 intimacy lattice + shared context derivation
     derive_context,
@@ -95,6 +96,7 @@ from pipeline.pipeline_paths import (
     S4_DIFFICULTY_MAP,  # D2410/C12: depth→difficulty mapping (config-first)
     S4_FAILURE_MODE_MIN_LENGTH,  # D2488/T-122: C12 (was hardcoded 10)
     S4_WRITER_CONTRACT_GENERATION,  # GATE 1/BUG-1654: provenance gate for resume
+    S4_WRITER_CONTRACT_DIGEST,  # GATE 1b: the identity that generation describes
     S4_GE_OUTPUT,
     S4_MAX_FAILED_RATIO,  # D2338: fail-closed merge tolerance
     S4_MAX_PRINCIPLES,
@@ -150,6 +152,21 @@ from pipeline.stamp import (
 
 # ── Constants ──────────────────────────────────────────────────────────────
 MAX_PRINCIPLES_PER_CLUSTER = S4_MAX_PRINCIPLES  # D2080: from config, was hardcoded 20
+
+# ── GATE 1b (2026-11-20): the contract's IDENTITY must match the generation that describes it ────────────
+# GATE 1 trusts a row only when `writer_contract_generation` matches the live value. That number is a thing a
+# human must REMEMBER to bump, and this week's lesson is that a rule depending on memory is not a rule. This
+# digest is computed from config/content_types.yaml#writer_style, so an edit that changes the contract's FORM
+# without bumping the generation STOPS THE RUN instead of silently trusting 3,448 rows written under the old
+# contract. Canonical JSON: a comment or a reformat moves nothing; a changed form moves it.
+_LIVE_WRITER_CONTRACT_DIGEST: str = writer_contract_digest()
+if _LIVE_WRITER_CONTRACT_DIGEST != S4_WRITER_CONTRACT_DIGEST:
+    raise RuntimeError(
+        "GATE 1b (BUG-1654): the writer contract has MOVED but its generation has not. "
+        f"config/pipeline_config.yaml#stage4.writer_contract_digest declares {S4_WRITER_CONTRACT_DIGEST[:16]}\u2026, "
+        f"config/content_types.yaml#writer_style hashes to {_LIVE_WRITER_CONTRACT_DIGEST[:16]}\u2026 "
+        f"(generation {S4_WRITER_CONTRACT_GENERATION}). Bump `writer_contract_generation` AND re-stamp the "
+        "digest together — otherwise rows written under the old contract are trusted as already processed (C16).")
 
 # BUG-1465: the gate config is loaded once at import so a malformed block fails loudly here rather
 # than halfway through a 1-2 h run (C16). `enabled: false` in config restores the previous behaviour

@@ -52,6 +52,15 @@ def main() -> int:
         live_taxonomy_sha256=taxonomy_sha256(tax_path),
     )
 
+    if str(block.get("status") or "").strip().lower() == "retired":
+        print(f"=== {S4_BOUNDARY_PATH} — RETIRED {block.get('retired_on')} by {block.get('retired_by')} ===")
+        print(f"injection lever (stage4.boundary_inject_enabled): {S4_BOUNDARY_INJECT_ENABLED}")
+        print("✅ this file is NOT a live prompt contract. Nothing is wrong that a repair would fix: the block was")
+        print("   rejected on measurement (D-327) and retired by D-3610. Its label space is historical, and the")
+        print(f"   loader refuses injection by name. The 10 pairwise boundary_tests still resolve ({counted['pair']}"
+              " names) and are")
+        print("   the evidence a future re-author would start from; un-retiring + re-authoring is an owner act.")
+        return 0
     print(f"=== {S4_BOUNDARY_PATH} vs the LIVE taxonomy ===")
     print(f"injection lever (stage4.boundary_inject_enabled): {S4_BOUNDARY_INJECT_ENABLED}")
     print(f"names the block relies on: {counted}")

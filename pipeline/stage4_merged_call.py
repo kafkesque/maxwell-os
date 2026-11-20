@@ -191,6 +191,15 @@ def _load_boundary_block() -> str:
     # BUG-1660: the file's OWN `enabled:` flag is gone. One lever, one home - `stage4.boundary_inject_enabled`
     # above. A second switch inside the file meant the file could read `enabled: true` while the pipeline had the
     # lever off, which is how a declared prompt contract sat un-injected and un-noticed.
+    # D-3610 (owner-approved 2026-11-20): the block is RETIRED, not merely off. Retirement is a fact in the file, so
+    # the refusal names the decision instead of listing 20 faults: re-enabling is not a config flip, it is an
+    # un-retire + re-author act that a reader can see they are making.
+    if str(cfg.get("status") or "").strip().lower() == "retired":
+        raise RuntimeError(
+            f"BUG-1660/D-{str(cfg.get('retired_by') or '').lstrip('D-')}: {S4_BOUNDARY_PATH} is RETIRED "
+            f"({cfg.get('retired_on')}). It is not a live prompt contract: D-327 rejected it on measurement and its "
+            "label space predates the current taxonomy, so injecting it would instruct the classifier to pick labels "
+            "the menu cannot return. Un-retire it AND re-author it against the live menu before enabling injection.")
     if not cfg.get("default_home") or not cfg.get("boundary_tests"):
         raise RuntimeError("D-325: boundary rules empty (default_home/boundary_tests) — fail-closed")
     # BUG-1660: a label the menu no longer offers is an INSTRUCTION TO PICK A NON-EXISTENT LABEL, not stale prose.

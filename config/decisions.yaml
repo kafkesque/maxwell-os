@@ -46470,3 +46470,35 @@ decisions:
     incapable of producing a DIFFERENTLY-SHAPED one.
 
     '
+- id: D-3610
+  state: ACTIVE
+  date: 2026-11-20
+  by: owner word ("what is your most futureproof and reliable verified recommendation for BUG-1660 I approve"), applied to BUG-1660
+  category: S4 PROMPT CONTRACT / RETIREMENT (C8-G1, C12, C16, C21; closes the debt D-327 left open)
+  title: The ruled boundary block is RETIRED as a prompt contract, not re-authored — retirement is declared in the file, refused by name at the loader, and its still-valid pairwise evidence is kept
+  bugs:
+  - BUG-1660
+  supersedes: []
+  files:
+  - config/boundary_discriminators.yaml
+  - pipeline/stage4_merged_call.py
+  - pipeline/boundary_rules.py
+  - scripts/check_boundary_discriminators.py
+  - tests/test_boundary_rules.py
+  decision: "THE CHOICE, AND WHY IT IS RETIREMENT. BUG-1660 measured the ruled boundary block against the LIVE taxonomy:\n10 of 10 `default_home` groups and 8 arrow targets name labels that exist nowhere\
+    \ (\"design & visual arts\",\n\"computing, ai & information\", \"systems & operations\", ...), and both provenance pins describe files that no\nlonger exist (menu_hash 73597ee2 vs live cc800a32; taxonomy_sha256\
+    \ 994e056b vs live e87f4677). Three candidate\nrepairs existed:\n\n  (a) RE-AUTHOR the 10 group homes against the v9 label space. Cost: an ontology act (C8-G1, owner + f11 coder),\n      a re-mint of\
+    \ both pins, and a fresh A/B before anyone could claim it helps — because changing the\n      treatment invalidates the only measurement the block has (D-327, which rejected it).\n  (b) LEAVE IT OFF\
+    \ and rely on the fail-closed guard. Cheapest, but leaves a prompt contract in the tree that\n      nothing reads: slop by definition, and the exact shape that cost this repository three separate findings\n\
+    \      (BUG-1655's third prompt home, the un-applied batch lever, the two-switch boundary file).\n  (c) RETIRE it: declare the state machine-readable, refuse injection BY NAME at the loader, keep the\
+    \ content as\n      pinned history, and keep the still-valid pairwise rules as the evidence a future re-author would start from.\n\n(c) is chosen. It is the only option that is futureproof at zero ontology\
+    \ risk: it removes a dead contract from\nthe live surface, removes a lever nobody should flip, and preserves the knowledge (R-D410's spirit — a retirement\nis not a delete). It also makes the remaining\
+    \ work VISIBLE and BUDGETABLE instead of hidden: re-enabling now\nrequires un-retiring the file AND re-authoring it AND re-minting both pins, each a reviewable act.\n\nWHAT WAS MEASURED BEFORE DECIDING.\
+    \ The 10 `boundary_tests` pairs ALL resolve against the live menu (cognitive\nscience vs neuroscience, artificial intelligence vs software engineering, ...). So the block is not worthless — it\nis HALF-valid:\
+    \ its pairwise discriminations survive, its group homes do not. That is why retirement beats deletion:\na future re-author starts from 10 measured-true rules rather than from nothing.\n\nTHE MECHANISM\
+    \ (so the retirement cannot rot). (1) `status: retired`, `retired_by: D-3610`, `retired_on` live in the\nfile itself, not in a comment. (2) `_load_boundary_block()` raises a refusal that NAMES the decision;\
+    \ a reader who\nflips `stage4.boundary_inject_enabled` learns immediately that this is not a config flip. (3) The liveness checker\n(`scripts/check_boundary_discriminators.py`) reports RETIRED and exits\
+    \ 0 — the coherent state — while still being\nable to list the 20 faults if anyone un-retires without re-authoring. (4) `system_prompt(True)` raises when it is\nasked for a block and none is assembled,\
+    \ so the D-325 ruler can never again compare two identical arms and report\n\"the block changes nothing\".\n\nWHAT THIS ENTRY DOES NOT CLAIM. It does not claim the block was harmful — it was inert,\
+    \ and inert is why it\nsurvived four taxonomy versions. It does not claim the classifier is now better. It claims only that a dead prompt\ncontract is no longer presented to future readers as a live\
+    \ one.\n"

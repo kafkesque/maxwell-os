@@ -62,6 +62,27 @@ PROCESS_TEMPLATE_MIN_STEPS: int = int(
 )
 
 
+def writer_contract_digest() -> str:
+    """sha256 of the writer_style BLOCK — the identity of the contract, not a copy of it (GATE 1b/BUG-1654).
+
+    WHY A DIGEST AND NOT THE GENERATION ALONE. `stage4.writer_contract_generation` is a number a human must
+    REMEMBER to bump, and a rule that depends on memory has already failed once this week (the literal-copy
+    problem behind BUG-1657). This digest is computed from the bytes that define the contract, so
+    `pipeline.stage4_merge` can refuse to run when the block has moved but the generation has not: the two must
+    move together, and a machine can check that. Canonical JSON (sorted keys, no whitespace) means a comment or
+    a reformat does not redden anything, while a changed FORM does.
+    """
+    import hashlib
+    import json
+
+    block = _CT.get("writer_style")
+    if not block:
+        raise RuntimeError("GATE 1b (BUG-1654): config/content_types.yaml#writer_style is absent — the writer "
+                           "contract has no home, so its identity cannot be computed (C16).")
+    canonical = json.dumps(block, sort_keys=True, ensure_ascii=False, separators=(",", ":"))
+    return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+
+
 def writer_style_prompt_block() -> str:
     """The AGREED CRIBS writer forms, rendered for a prompt (C12/C21: ONE home, never a second prose copy).
 

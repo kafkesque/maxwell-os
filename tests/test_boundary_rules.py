@@ -114,6 +114,30 @@ def test_the_loader_refuses_to_inject_a_dead_block():
     )
 
 
+def test_the_block_declares_its_own_retirement():
+    """D-3610: retirement is a FACT IN THE FILE, not a comment — so a reader (and the loader) can see it."""
+    block = yaml.safe_load((REPO / "config" / "boundary_discriminators.yaml").read_text(encoding="utf-8"))
+    assert str(block.get("status") or "").lower() == "retired"
+    assert block.get("retired_by") == "D-3610" and block.get("retired_on")
+
+
+def test_the_loader_refuses_a_retired_block_by_name():
+    """The refusal must name the DECISION, not list 20 faults — re-enabling has to look like a decision."""
+    src = (REPO / "pipeline" / "stage4_merged_call.py").read_text(encoding="utf-8")
+    assert '== "retired"' in src and "is RETIRED " in src
+    assert "Un-retire it AND re-author it against the live menu" in src
+
+
+def test_retirement_does_not_require_deleting_the_evidence():
+    """The 10 pairwise tests still resolve; keeping them is the difference between retiring and destroying."""
+    from pipeline.closed_menu import render_closed_menu
+    block = yaml.safe_load((REPO / "config" / "boundary_discriminators.yaml").read_text(encoding="utf-8"))
+    tax = yaml.safe_load((REPO / "config" / "taxonomy.yaml").read_text(encoding="utf-8"))
+    live = BR.live_names(render_closed_menu(), tax)
+    dead_pairs = [p for p in BR.named_labels(block)["pair"] if p.lower() not in live]
+    assert dead_pairs == [], f"the retained pairwise evidence no longer resolves: {dead_pairs}"
+
+
 def _main() -> int:
     tests = [(n, f) for n, f in sorted(globals().items()) if n.startswith("test_") and callable(f)]
     bad = 0

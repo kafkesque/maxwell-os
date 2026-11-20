@@ -350,6 +350,74 @@ principle_optional_body:
   - jargon            # D2123 — omit entirely if no specialized terms
 
 # ─────────────────────────────────────────────────────────────────────────────
+# WRITER STYLE — the AGREED SHAPES of the two S4-CRIBS fields the owner reads
+# (2026-11-20, owner word: "make sure that application and failure mode are
+# written in the agreed 4 writer style"). C12: the shapes live HERE, not in the
+# auditor, so a prompt change and an audit change cannot drift apart into two
+# homes — the prompt in `stage4_merge.CRIBS_ENRICHMENT_SYSTEM` is the SOURCE of
+# these four shapes and every one of them is quoted from it verbatim.
+#
+# WHY FOUR, AND WHY THEY ARE NOT A HARD GATE. The four shapes are what the
+# prompt ASKS for; an LLM will deviate at the edges, so the honest instrument is
+# a MEASUREMENT against a declared floor (`floor`), never a per-row refusal —
+# refusing a good row because its sentence was one clause long would trade a
+# precision defect for a recall defect and call it rigour. The floor is the
+# owner's number: it is read here, reported in the receipt, and NOT enforced
+# unless the caller passes --enforce-style.
+# ─────────────────────────────────────────────────────────────────────────────
+writer_style:
+  version: '1'
+  declared: '2026-11-20'
+  authority: 'owner word — the 4 writer shapes for the CRIBS fields'
+  #: The report this feed produces is the "sentinel" the owner's profile cites:
+  #:   python3 scripts/audit_s4_fields.py --in-dir "<S4 dir>" --style-receipt governance/evidence/S4_WRITER_STYLE.json
+  floor: 0.90
+  fields:
+    application:
+      provenance: 'S4 CRIBS (D2371, D2488)'
+      shapes:
+        - id: application_prescriptive
+          statement: 'When [concrete situation], [specific action] because [reason].'
+          requires:
+            prefix: {regex: '(?i)^\s*when\b', why: 'the frame IS the clause; a noun phrase is the documented anti-pattern'}
+            contains: [{token: ' because ', why: 'the REASON is the half that makes the application transferable'}]
+            min_chars: 40
+            ends_with_period: true
+        - id: application_descriptive
+          statement: 'When [observing this pattern], [adjust reasoning/behavior] because [reason].'
+          requires:
+            prefix: {regex: '(?i)^\s*when\b', why: 'same frame; only the ACTION differs for a descriptive principle'}
+            contains: [{token: ' because ', why: 'same reason as above'}]
+            min_chars: 40
+            ends_with_period: true
+      anti_patterns:
+        - id: badge_phrase
+          statement: 'a bare noun phrase ("Strategic decision making") is not an application'
+          test: 'starts with When AND carries " because " — otherwise it is a badge, not an application'
+    failure_mode:
+      provenance: 'S4 CRIBS (D2488)'
+      shapes:
+        - id: failure_mode_three_part
+          statement: 'The principle fails when [specific condition]. [Why it breaks]. [What happens instead].'
+          requires:
+            prefix: {regex: '(?i)^\s*the principle fails when\b', why: 'the three parts are the whole point; a bare condition names no consequence'}
+            min_sentences: 2
+            min_chars: 60
+      anti_patterns:
+        - id: circular
+          statement: '"when the principle doesn''t apply" explains nothing'
+          test: 'the condition must name a SITUATION, and the second sentence must name what happens instead'
+    elaboration:
+      provenance: 'S2 emits it; S4 CRIBS may rewrite it'
+      shapes:
+        - id: elaboration_3_to_5
+          statement: '3-5 substantive sentences: edge cases, non-obvious implications, second-order effects, counterarguments; never a restatement of the definition.'
+          requires:
+            min_sentences: 3
+            max_sentences: 5
+
+
+# ─────────────────────────────────────────────────────────────────────────────
 # SHARED CLASSIFICATION — emitted by S2/S4, all content types.
 # D2349: content_type (functional ROLE) + extraction_type (epistemic FORM) are
 # classification labels, NOT body content. is_summary is a gate flag, NOT body.

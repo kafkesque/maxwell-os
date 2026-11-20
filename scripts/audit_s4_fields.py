@@ -12,6 +12,7 @@ of truth), never re-declared here.
 from __future__ import annotations
 
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -48,6 +49,76 @@ def _nonempty(v) -> bool:
     if isinstance(v, (list, dict)):
         return len(v) > 0
     return v is not None
+
+
+# ── WRITER STYLE (2026-11-20) ────────────────────────────────────────────────
+# The four shapes are DECLARED in config/content_types.yaml#writer_style (C12) and are quoted there verbatim from
+# `stage4_merge.CRIBS_ENRICHMENT_SYSTEM`. This module MEASURES conformance to them; it never invents one. A row that
+# misses a shape is COUNTED, never refused — the floor is the owner's number and it is enforced only on request
+# (`--enforce-style`), because refusing a good row over a one-clause sentence trades a precision defect for a recall
+# defect and calls it rigour (D-3273: the receipt says what was measured, not more).
+
+def _sentences(text: str) -> int:
+    """Count sentence ends in ``text`` (a run of terminators counts once: ``...``/``?!`` are one sentence)."""
+    return len([m for m in re.finditer(r"[.!?]+(?=\s|$)", text.strip())])
+
+
+def _style_cfg(onto: dict) -> dict:
+    return (onto.get("writer_style") or {})
+
+
+def _shape_faults(value, req: dict) -> list[str]:
+    """Return the list of REQUIREMENTS a field value fails, each named (empty list = the shape holds)."""
+    text = "" if value is None else str(value).strip()
+    faults: list[str] = []
+    if not text:
+        return ["empty"]
+    prefix = req.get("prefix") or {}
+    if prefix.get("regex") and not re.search(prefix["regex"], text):
+        faults.append("prefix")
+    for tok in req.get("contains") or []:
+        if str(tok.get("token", "")) not in text:
+            faults.append(f"missing:{str(tok.get('token', '')).strip()}")
+    if req.get("min_chars") and len(text) < int(req["min_chars"]):
+        faults.append("too_short")
+    if req.get("ends_with_period") and not text.rstrip().endswith((".", "!", "?")):
+        faults.append("no_final_period")
+    n_sent = _sentences(text)
+    if req.get("min_sentences") and n_sent < int(req["min_sentences"]):
+        faults.append(f"sentences<{req['min_sentences']}")
+    if req.get("max_sentences") and n_sent > int(req["max_sentences"]):
+        faults.append(f"sentences>{req['max_sentences']}")
+    return faults
+
+
+def style_faults(rec: dict, style: dict, ct: str = "principle") -> dict[str, dict]:
+    """Per-field writer-style verdict for one record: {field: {"shapes": [...], "faults": [...]}}.
+
+    A field passes when it matches AT LEAST ONE declared shape (an application may be prescriptive OR descriptive).
+    Only fields that the content-type contract REQUIRES are judged: a `process_template` carries its own tailored
+    segments (content_types.yaml#s2_body_fields) and grading it against the CRIBS shapes would be a fault about the
+    wrong contract.
+    """
+    out: dict[str, dict] = {}
+    if ct != "principle":
+        return out
+    for field, spec in (style.get("fields") or {}).items():
+        value = rec.get(field)
+        if field == "elaboration" and not _nonempty(value):
+            out[field] = {"shapes": [], "faults": ["empty"]}
+            continue
+        per_shape = []
+        best: list[str] | None = None
+        for shape in (spec.get("shapes") or []):
+            f = _shape_faults(value, shape.get("requires") or {})
+            per_shape.append({"id": shape.get("id"), "faults": f})
+            if not f:
+                best = []
+                break
+            if best is None or len(f) < len(best):
+                best = f
+        out[field] = {"shapes": per_shape, "faults": best or []}
+    return out
 
 
 # D2323 ontology + D2475 + D2488: cardinality is read from content_types.yaml
@@ -92,7 +163,8 @@ def audit_dir(in_dir: Path) -> dict:
     results: dict[str, dict] = {}
 
     def _audit_rec(rec: dict, ct: str) -> None:
-        results.setdefault(ct, {"n": 0, "missing": {}, "empty": {}, "optional_empty": {}})
+        results.setdefault(ct, {"n": 0, "missing": {}, "empty": {}, "optional_empty": {},
+                                "style": {}, "style_bad": 0})
         r = results[ct]
         r["n"] += 1
         for f in _required_for(ct, s2_fields, card):
@@ -103,6 +175,20 @@ def audit_dir(in_dir: Path) -> dict:
         for f in _optional_for(ct, card):
             if f not in rec or not _nonempty(rec.get(f)):
                 r["optional_empty"][f] = r["optional_empty"].get(f, 0) + 1
+        verdict = style_faults(rec, _style_cfg(onto), ct)
+        if verdict:
+            bad_field = False
+            for field, v in verdict.items():
+                bucket = r["style"].setdefault(field, {"n": 0, "spot_on": 0, "faults": {}})
+                bucket["n"] += 1
+                if v["faults"]:
+                    bad_field = True
+                    for fault in v["faults"]:
+                        bucket["faults"][fault] = bucket["faults"].get(fault, 0) + 1
+                else:
+                    bucket["spot_on"] += 1
+            if bad_field:
+                r["style_bad"] += 1
 
     # Main checkpoint = principles only
     for rec in _load_jsonl(in_dir / "checkpoint.jsonl"):
@@ -122,11 +208,65 @@ def audit_dir(in_dir: Path) -> dict:
     return results
 
 
+def _selftest() -> int:
+    """Known-answer controls for the writer-style limb: 4 conformant shapes and 4 MUTANTS that must be refused.
+
+    Each control states what it MEASURES. The two positive application shapes exist because the prompt declares two
+    (prescriptive AND descriptive) - a control that only proved the prescriptive one would have left half the agreed
+    contract unmeasured, which is the D-3273 class in a control instead of a verdict.
+    """
+    onto = _load_ontology()
+    style = _style_cfg(onto)
+    good_app_pres = ("When launching a product in a crowded market, identify an underserved niche and dominate it "
+                     "before expanding, because concentrated resources create defensible momentum.")
+    good_app_desc = ("When observing a power-law distribution in adoption data, adjust the forecast to the tail "
+                     "rather than the mean, because the mean is set by the body and the outcome by the tail.")
+    good_fm = ("The principle fails when the niche is too small to sustain a business. The concentration of "
+               "resources creates overhead that cannot be recovered, and competitors ignore the market entirely.")
+    good_elab = ("The claim holds only while the niche is defensible at the chosen price. Edge cases appear when the "
+                 "cost of entry falls faster than the niche grows. Second-order effects include competitor "
+                 "flight toward the same niche once it is proven. A counterargument is that niches invite "
+                 "specialists who out-execute the first mover.")
+    controls = [
+        ("(1) prescriptive application shape passes",
+         style_faults({"application": good_app_pres}, style)["application"]["faults"], []),
+        ("(2) descriptive application shape passes (the SECOND declared shape)",
+         style_faults({"application": good_app_desc}, style)["application"]["faults"], []),
+        ("(3) failure_mode three-part shape passes", style_faults({"failure_mode": good_fm}, style)["failure_mode"]["faults"], []),
+        ("(4) elaboration with 4 sentences passes", style_faults({"elaboration": good_elab}, style)["elaboration"]["faults"], []),
+        ("(5) MUTANT: a bare noun phrase is NOT an application",
+         style_faults({"application": "Strategic decision making"}, style)["application"]["faults"] != [], True),
+        ("(6) MUTANT: an application with no REASON is refused",
+         style_faults({"application": "When entering a new market, pick a niche and dominate it."}, style)["application"]["faults"] != [], True),
+        ("(7) MUTANT: a one-sentence failure_mode is refused",
+         style_faults({"failure_mode": "The principle fails when the market is small."}, style)["failure_mode"]["faults"] != [], True),
+        ("(8) MUTANT: a non-principle record is NOT graded against the CRIBS shapes",
+         style_faults({"application": "bad"}, style, ct="process_template"), {}),
+    ]
+    bad = 0
+    for name, got, want in controls:
+        ok = got == want
+        print(("  ✅ " if ok else "  ❌ ") + name + ("" if ok else f"  (got {got!r}, want {want!r})"))
+        bad += 0 if ok else 1
+    print(f"\n{'✅' if not bad else '❌'} audit_s4_fields style selftest: {len(controls) - bad}/{len(controls)} controls held")
+    return 0 if not bad else 1
+
+
 def main() -> int:
     import argparse
-    ap = argparse.ArgumentParser(description="Audit S4 field completeness (D2440).")
-    ap.add_argument("--in-dir", required=True, type=Path)
+    ap = argparse.ArgumentParser(description="Audit S4 field completeness (D2440) and writer-style conformance.")
+    ap.add_argument("--in-dir", type=Path, help="an S4 output dir (checkpoint.jsonl + sidecars)")
+    ap.add_argument("--selftest", action="store_true", help="known-answer writer-style controls; no input read")
+    ap.add_argument("--style-receipt", type=Path,
+                    help="write the writer-style receipt (JSON) here - the artifact a profile cites")
+    ap.add_argument("--enforce-style", action="store_true",
+                    help="exit 1 when style conformance is BELOW config/content_types.yaml#writer_style.floor")
     args = ap.parse_args()
+
+    if args.selftest:
+        return _selftest()
+    if not args.in_dir:
+        ap.error("--in-dir is required (or pass --selftest)")
 
     results = audit_dir(args.in_dir)
 
@@ -152,7 +292,44 @@ def main() -> int:
             line += f"  [optional-empty: {opt}]"
         print(line)
 
+    # ── WRITER STYLE (the owner's 4 shapes) ────────────────────────────────
+    style = _style_cfg(_load_ontology())
+    floor = float(style.get("floor", 0.0) or 0.0)
+    style_payload: dict = {"schema_version": "1", "in_dir": str(args.in_dir),
+                           "declared": style.get("declared"), "floor": floor, "types": {}}
+    print("\n=== writer style (config/content_types.yaml#writer_style) ===\n")
+    below_floor = False
+    for ct in sorted(results):
+        r = results[ct]
+        if not r["style"]:
+            continue
+        n = r["n"]
+        conforming = n - r["style_bad"]
+        conf = (conforming / n) if n else 1.0
+        if conf < floor:
+            below_floor = True
+        print(f"{'✅' if conf >= floor else '⚠️'} {ct:18s} n={n:3d}  record-conformant {conforming}/{n} "
+              f"({conf:.1%}, floor {floor:.0%})")
+        fields = {}
+        for field, b in sorted(r["style"].items()):
+            field_conf = (b["spot_on"] / b["n"]) if b["n"] else 1.0
+            faults = ", ".join(f"{k}({v})" for k, v in sorted(b["faults"].items())) or "none"
+            print(f"     {field:15s} shape-held {b['spot_on']:3d}/{b['n']:<3d} ({field_conf:.1%})  faults: {faults}")
+            fields[field] = {"n": b["n"], "shape_held": b["spot_on"], "conformance": round(field_conf, 4),
+                             "faults": b["faults"]}
+        style_payload["types"][ct] = {"n": n, "record_conformant": conforming,
+                                      "conformance": round(conf, 4), "fields": fields}
+    if args.style_receipt:
+        args.style_receipt.parent.mkdir(parents=True, exist_ok=True)
+        args.style_receipt.write_text(json.dumps(style_payload, indent=2) + "\n", encoding="utf-8")
+        print(f"\n   receipt -> {args.style_receipt}")
+
     print(f"\n{'✅ ALL CONTENT TYPES HAVE INTACT REQUIRED FIELDS' if all_ok else '⚠️ REQUIRED-FIELD GAPS FOUND — see above'}")
+    if below_floor:
+        msg = f"⚠️ WRITER-STYLE CONFORMANCE IS BELOW THE DECLARED FLOOR {floor:.0%} — see the per-field line above"
+        print(msg)
+        if args.enforce_style:
+            return 1
     return 0 if all_ok else 1
 
 

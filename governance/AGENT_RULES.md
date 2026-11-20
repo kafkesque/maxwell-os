@@ -1474,3 +1474,43 @@ Read `loaded models` and every `🔥 LOADED` line. After a seat, this is the lin
 **Why this is a rule and not a preference:** the mechanism, the config keys, the authority surface and the read-back
 contract all already existed, and the pool still ended up holding 13.37 GB of a model nobody was using. The gap was
 never engineering. **It was that no rule said the reading had to be taken.**
+
+### MEASURED ADDENDUM to 2026-20f (2026-11-20T12:20Z) — the `without` arm was run, and it refutes the speed hypothesis
+
+Rule 6 says the lane-without-`gpt-oss` window does not exist and may not be asserted. It exists now — because
+keeping a 13.37 GB model resident purely to protect a hypothesis is the wrong trade, and because the residency was
+created by nine seats I spent, not by the pipeline.
+
+```
+"$(sh scripts/resolve_python.sh | tail -1)" pipeline/model_lazyload.py --unload gpt-oss-20b-MXFP4-Q8
+🔻 Unloaded (verified): gpt-oss-20b-MXFP4-Q8
+```
+
+| arm | pool | rate |
+| - | - | - |
+| WITH `gpt-oss` resident (two windows) | 32.59 GB, 3/15 loaded | 12.6 and 13.9 s/cluster (mean **13.25**) |
+| WITHOUT it (this window) | 20.78 GB, 2/15 loaded | **12.7** s/cluster (447 -> 466 in 241 s) |
+
+**Two readings, both of which matter.**
+
+1. **Freeing 11.81 GB bought NO measurable speed.** (Measured RSS delta 32.59 -> 20.78 GB. The `--status`
+   line for the evicted model read 13.37 GB `actual_size`, which is the ENGINE's per-model figure and not the
+   pool delta: the two differ by page-sharing and by what was not resident. Quote the DELTA, which is
+   measured, not the per-model estimate — same class as rule 8.) 12.7 against a mean of 13.25 is 4%, i.e. inside the 12.6-13.9
+   spread of the *with* arm itself. The hypothesis in rule 6 is **refuted**, not confirmed: on this host an idle
+   resident model does not tax lane throughput. **Free residency for headroom, never for speed** (D-3273 — the
+   verdict may not claim more than the instrument).
+2. **The unload did not visibly interrupt the lane.** BUG-1181 states that an unload of ANY resident model stops the
+   scheduler every resident shares. The lane advanced 447 -> 466 across the unload with no gap and no missed
+   cluster. Both can be true — a scheduler stop can be brief enough to vanish at cluster granularity — but the
+   practical consequence is now measured: **evicting an IDLE model while a different model is streaming cost this
+   lane nothing observable at 241 s of resolution.** n=1 window. It is an observation, not a licence, and it does
+   not soften rule 5 for the model being STREAMED FROM: that swap is the cold re-prefill.
+
+**The remaining half of the A/B:** reload at the lane boundary and re-measure, so both arms share session
+conditions. Until then this is one window, honestly labelled.
+
+**And one instrument gap this exposed:** the rate is measurable only by taking two live samples, because the
+supervisor's `[n/1522]` progress lines carry **no timestamp**. Every window I quoted today had to be measured
+prospectively. One extra field on that line would make every past window retroactively measurable — the same
+argument as the missing duty-cycle ledger, and cheaper to fix.

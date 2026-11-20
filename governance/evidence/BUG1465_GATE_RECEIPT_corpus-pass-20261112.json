@@ -4,19 +4,18 @@
   "census_rows": 1530,
   "certified": 0,
   "certifying_share": 0.0,
-  "digest": "7848de4fe42429a1",
+  "digest": "d358bf01be982548",
   "gate": "BUG-1465",
-  "held": 8,
+  "held": 3,
   "input_records": 20,
-  "kept": 12,
+  "kept": 17,
   "labelled_breakdown": {
-    "contaminated": 10,
-    "intact": 1
+    "contaminated": 7,
+    "intact": 10
   },
-  "served": 12,
+  "served": 17,
   "tally": {
-    "HELD_ALL_CORRUPT": 8,
-    "SERVABLE_LABELLED": 11,
-    "UNRESOLVED": 1
+    "HELD_ALL_CORRUPT": 3,
+    "SERVABLE_LABELLED": 17
   }
 }

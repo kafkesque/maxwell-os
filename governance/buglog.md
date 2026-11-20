@@ -56213,3 +56213,20 @@ reads like a judgement and carries none.
 
 Re-take:
 python3 -c "import json,collections,pathlib;p=pathlib.Path('knowledge pipeline/stage4_merge/corpus-pass-20261112/checkpoint.jsonl');r=[json.loads(l) for l in p.read_text().splitlines() if l.strip()];print(collections.Counter(x.get('depth') for x in r));print(collections.Counter(x.get('evidence') for x in r));print(collections.Counter(d for x in r for d in (x.get('domains') or [])))"
+
+#### BUG-1653 AMENDMENT 1 (2026-11-20, same sitting) — THE SAMPLING CONFOUND, MEASURED AND NOT ASSUMED
+
+The 29 rows were checked for the obvious objection before the finding was published, and the objection is REFUTED:
+they span **201 distinct books** (top weight 6), `source_diversity` ranges 2..64, and all 29 are convergent
+clusters. So the constant `depth` is not one book being read 29 times.
+
+What the measurement does NOT establish, and must not be read as claiming: that the depth classifier is blind. The
+corpus is thematically homogeneous — design, animation, visual communication, generative design, marketing — so
+"every principle here is domain-level" is a plausible TRUE answer. `{'domain': 29}` is therefore a statement about
+the POPULATION and only a statement about the CLASSIFIER once the population varies.
+
+The discriminating test is therefore a **stratified** sample (one drawn to span the depth bands the taxonomy
+declares) and not more rows of the same kind. Until that exists, the honest verdict is "the axis carries zero
+variance on this population", not "the axis is broken". The consequence for the full run is unchanged, because the
+full run IS this population: 3,773 rows classified with a constant depth would bake a constant into the store, and
+that is the cost whether the constant is right or wrong.

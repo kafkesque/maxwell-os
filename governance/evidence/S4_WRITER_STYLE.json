@@ -5,30 +5,30 @@
   "floor": 0.9,
   "types": {
     "principle": {
-      "n": 12,
-      "record_conformant": 0,
-      "conformance": 0.0,
+      "n": 29,
+      "record_conformant": 8,
+      "conformance": 0.2759,
       "fields": {
         "application": {
-          "n": 12,
-          "shape_held": 0,
-          "conformance": 0.0,
+          "n": 29,
+          "shape_held": 14,
+          "conformance": 0.4828,
           "faults": {
-            "missing:because": 12
+            "missing:because": 15
           }
         },
         "elaboration": {
-          "n": 12,
-          "shape_held": 12,
+          "n": 29,
+          "shape_held": 29,
           "conformance": 1.0,
           "faults": {}
         },
         "failure_mode": {
-          "n": 12,
-          "shape_held": 0,
-          "conformance": 0.0,
+          "n": 29,
+          "shape_held": 8,
+          "conformance": 0.2759,
           "faults": {
-            "sentences<2": 12
+            "sentences<2": 21
           }
         }
       }

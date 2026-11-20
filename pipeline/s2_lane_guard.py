@@ -360,35 +360,18 @@ def _tail_line(path: Path, limit: int = 160) -> str:
 
 
 def _atomic_write_text(path: Path, text: str) -> None:
-    """C6: tempfile in the same directory -> fsync -> os.replace, so no reader can see a half-written marker.
+    """C6 crash-safe write. ONE HOME: ``pipeline/atomic_io.write_text_atomic`` (C21).
 
-    ``scripts/lib/write_guard.write_document`` is deliberately NOT used here (R5 review 2026-11-20 flagged the
-    absence of an atomic helper and named it): write_guard governs REGISTERED ARTIFACTS and refuses a write without
-    an owned-keys declaration and an artifact spec, and it journals every call into ``governance/``. An operator
-    marker inside a run directory is none of those things, so routing it through write_guard would mean declaring a
-    registration for a two-line file and appending register noise every time a human pauses the lane. C6 names the
-    PATTERN, not a vehicle (C21 governs duplication of BEHAVIOUR; this is eight lines of mkstemp/os.replace).
+    The implementation used to live here privately; it moved on 2026-11-20 when ``pipeline/runner.py`` needed the
+    same pattern for the D2329 resume manifest (the artifact that STOPS a stage being re-run, which was being
+    written non-atomically). Two copies of the same eight lines is the C21 shape, so the guard now delegates.
     """
-    import tempfile
+    import sys as _sys
 
-    path.parent.mkdir(parents=True, exist_ok=True)
-    fd, tmp = tempfile.mkstemp(dir=str(path.parent), prefix="." + path.name + ".", suffix=".tmp")
-    try:
-        with os.fdopen(fd, "w", encoding="utf-8") as fh:
-            fh.write(text)
-            fh.flush()
-            os.fsync(fh.fileno())
-        os.replace(tmp, path)
-        # C6 is the PATTERN PLUS A READ-BACK: mkstemp+replace proves the rename was atomic, not that the bytes
-        # survived. Measured shape this catches: a filesystem or a sync provider that acknowledges the rename and
-        # serves a truncated file -- the marker would then exist with no resume instruction in it.
-        if path.read_text(encoding="utf-8") != text:
-            raise RuntimeError(f"C6 FAIL-CLOSED: post-write read-back mismatch for {path} (the bytes on disk "
-                               f"are not the bytes written)")
-    except BaseException:
-        if os.path.exists(tmp):
-            os.unlink(tmp)
-        raise
+    _sys.path.insert(0, str(REPO))
+    from pipeline.atomic_io import write_text_atomic
+
+    write_text_atomic(path, text)
 
 
 def pause(run_id: str, run_dir: Path) -> int:

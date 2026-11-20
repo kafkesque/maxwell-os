@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1703 decisions (census stamp e81c79df0951b1e9, 2026-11-19) · 1485 bugs (376 open / 1107 closed / 2 held; highest OPEN = BUG-1642) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1703 decisions (census stamp e81c79df0951b1e9, 2026-11-19) · 1485 bugs (375 open / 1108 closed / 2 held; highest OPEN = BUG-1642) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1703 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 964 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1703, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 376 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 13 · 🟧 HIGH 109 · 🟨 MED 201 · 🟩 LOW 53 · UNLABELLED 0 (BUG-757) of 376 open.
+> Open BUGS by severity (population = the census's 375 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 13 · 🟧 HIGH 108 · 🟨 MED 201 · 🟩 LOW 53 · UNLABELLED 0 (BUG-757) of 375 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -65,7 +65,7 @@
 >
 > **Open bugs, most severe first:** 🟥 BUG-264 · 🟥 BUG-464 · 🟥 BUG-465 · 🟥 BUG-468 · 🟥 BUG-475 · 🟥 BUG-484 · 🟥 BUG-524 · 🟥 BUG-559 · 🟥 BUG-638 · 🟥 BUG-642 · 🟥 BUG-650 · 🟥 BUG-651.
 >
-> _the face is a VIEW: 12 of 376 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 375 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 <!-- GOV-INDEX:END -->
 
 <!-- GOV-HISTORY:START (D-2981/D-2986) - below this line a face makes NO LIVE CLAIM: the INDEX sections are declared HAND INDEXES (row-joined on every run of the rail, never the authority) and the rest is DATED HISTORY (append-only). The DERIVED block above is the ONE authority for the current state. -->
@@ -8866,7 +8866,7 @@ A re-run cannot clear it: the 4 failures are deterministic (`GEN skipped (single
 **CANDIDATE REMEDIES (owner-gated, R5 review before apply).** (a) in `stage4_merge.py`, distinguish the exception type: on empty-domains `SparseClassificationError`, salvage `application` + CRIBS fields and set `domains=["emerging"]` instead of quarantining; quarantine only on genuinely short/absent application (D2371 stays fail-closed on the application field itself); (b) surface the real exception in the summary line (currently just `⚠️merged`), not only `enrichment_error`; (c) align with D-2814/BUG-630 so sparse domains fall through to a same-axis home rather than aborting the whole FB.
 
 
-## BUG-636 (CRITICAL, OPEN, 2026-10-04) — S4 exit-2 clears the resume sidecars before the failure check, so the documented "re-run to retry failed clusters" instead starts fresh and re-runs the whole 27h stage
+## BUG-636 (CRITICAL, CLOSED 2026-11-13) — S4 exit-2 clears the resume sidecars before the failure check, so the documented "re-run to retry failed clusters" instead starts fresh and re-runs the whole 27h stage
 
 **DISCOVERED** auditing `--resume-from 4` before retrying the four rechunk-v4-20260929 failures. `ls` showed `checkpoint.jsonl.state.json` and `.segids` ABSENT even though the run ended in exit code 2 (CONDITIONAL_SUCCESS, 4 failed).
 
@@ -52556,7 +52556,7 @@ value satisfies both?". This rail answered YES to both and nobody had asked. The
 each run with its own arguments) is the instrument that answers the question cheaply, and it is now the recommended
 first move whenever a ruling changes.
 
-## BUG-1613 (HIGH, OPEN 2026-11-19) — THE RESUME MANIFEST IS WRITTEN ONLY ON EXIT 0, WHILE S4'S DESIGNED CONDITIONAL-SUCCESS EXIT IS 2, SO A RUN THAT IS TOLERATED-AND-INCOMPLETE CAN NEVER BE RECORDED AS HAVING REACHED S4
+## BUG-1613 (HIGH, FIXED 2026-11-20) — THE RESUME MANIFEST IS WRITTEN ONLY ON EXIT 0, WHILE S4'S DESIGNED CONDITIONAL-SUCCESS EXIT IS 2, SO A RUN THAT IS TOLERATED-AND-INCOMPLETE CAN NEVER BE RECORDED AS HAVING REACHED S4
 
 FOUND BY THE CLASS HUNT THAT FOLLOWED BUG-1611 (D-3589), not by reading a backlog: the question asked of every
 persisted pre-image was "can the condition that advances this be PREVENTED by the rule it feeds?".
@@ -55768,3 +55768,51 @@ runnable with `MAXWELL_SKIP_LLM=1` and fabricated run directories, so the plan c
     count, rather than duplicating (the fs_id/fb_id identity check).
 
 Until 1-10 are green, a full S4 run is a 15.5 h bet on unverified resume and status logic.
+
+### RECEIPT 2026-11-20T16:25Z — BUG-1613 fixed, and BUG-636/632 were ALREADY fixed in the tree
+
+**THE CORRECTION FIRST, because it is the more valuable half.** The S4 PRE-GATE entry above lists BUG-636,
+BUG-632 and BUG-1613 as hard blockers. Measured against the TREE on 2026-11-20, **two of the three were already
+fixed and only their headers said otherwise**:
+
+| id | what the header said | what the tree says |
+| - | - | - |
+| BUG-636 | CRITICAL, OPEN | **fixed.** `stage4_merge.py:2682` "resume-sidecar clear MOVED to after the D2338 fail-closed gate (BUG-636)"; and the BUG-614 guard now carries `_saved_stage_fp is not None and` at line 1628 — the None-guard that stops a missing state file reading as "different stage, start fresh" |
+| BUG-632 | CRITICAL, OPEN | **fixed.** S4 writes `declared_failed_count` into `.expected_count.json` (line 2621) and S5 CONSUMES it (`stage5_verify.py:489-497` `_load_declared_failed_count`) — that reconciliation IS the declared-failure-vs-silent-drop distinction |
+| BUG-1613 | HIGH, OPEN | **REAL.** `runner.py:484` wrote the D2329 resume manifest only inside `if result.returncode == 0`, while S4's designed conditional success is exit **2** |
+
+**This is the FOURTH false "defect" reading of this sitting, and it is the register's own documented failure
+mode:** BUG-636's closure entry already says the register "kept it OPEN for six weeks by reading its own
+WORKAROUND paragraph instead of the tree". I then read the same stale header and repeated the mistake. The rule
+that follows is not new, it is now EARNED: **a blocker claim must name a line of code, not a line of the
+register.** Every row of the table above carries a line number; the three wrong readings before it carried only
+a heading.
+
+**BUG-1613 — the fix, and the trap it had to avoid.**
+
+The obvious repair — write `status: CONDITIONAL` in the exit-2 manifest — is WRONG and would have been worse than
+the bug: `_checkpoint_is_valid` gates resume on `status == "COMPLETE"`, so a conditional status would make a later
+resume treat a real S4 checkpoint as INVALID and re-run the whole stage. That is BUG-636's 27 h hazard re-created
+from the opposite side, by the fix for BUG-1613.
+
+So the manifest keeps `status: COMPLETE` — which is TRUE: the checkpoint IS the final artifact of that run — and
+records the run's OUTCOME separately:
+
+- `outcome: SUCCESS` for exit 0 (unchanged), `outcome: CONDITIONAL_SUCCESS` for exit 2;
+- the exit-2 branch **records and does not advance** (`return False`), so the runner never walks past an incomplete
+  stage into S5. **Recording and advancing are two different questions and exit 2 answers them differently.**
+
+**C6 APPLIED TO THE ARTIFACT THAT PREVENTS THE RE-RUN.** R5 rejected the first version of this fix for a reason
+worth keeping: the resume manifest and the resume marker were both written with a bare `Path.write_text()`. A
+truncated manifest parses as invalid, `_checkpoint_is_valid` answers False, and the next resume re-runs the whole
+stage — the anti-re-run artifact was the least crash-safe file in the pipeline. Both now go through a new single
+home, `pipeline/atomic_io.write_text_atomic` (tempfile -> flush -> fsync -> os.replace -> read-back), which
+`pipeline/s2_lane_guard.py` also now imports instead of keeping its own private copy (C21: it had exactly one).
+
+**STRESS TEST (8/8, zero model calls, temp dirs only).** `temp/test_bug1613.py`:
+(1) exit-0 manifest is COMPLETE/SUCCESS; (2) it is valid for resume; (3) it carries the record count;
+(4) exit-2 records CONDITIONAL_SUCCESS; (5) it still says COMPLETE; (6) **resume STILL accepts it — no whole-stage
+re-run**; (7) **MUTANT: `status: CONDITIONAL` would make resume REJECT it**, which is what makes (5) a decision
+rather than a style choice; (8) exactly one branch returns True.
+
+R5: `runner.py`, `s2_lane_guard.py`, `atomic_io.py` all APPROVE (syntax / lint / C11-C12 layers green).

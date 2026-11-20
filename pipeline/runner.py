@@ -65,6 +65,7 @@ def _pre_parse_run_id(argv: list[str]) -> None:
 _pre_parse_run_id(sys.argv)
 
 
+from pipeline.atomic_io import write_text_atomic  # noqa: E402  (C6: one home for crash-safe text writes)
 from pipeline.pipeline_paths import (  # noqa: E402
     CHECKPOINT_DIR,
     PIPELINE_COMMIT,
@@ -188,7 +189,7 @@ def _write_resume_marker(stage_id: str, *, paused: bool = False) -> None:
         "run_id": get_run_id(),
         "timestamp": time.time(),
     }
-    _RESUME_MARKER.write_text(_json.dumps(state), encoding='utf-8')
+    write_text_atomic(_RESUME_MARKER, _json.dumps(state))  # C6: a truncated marker is a lost resume point
 
 
 def _clear_resume_marker() -> None:
@@ -232,13 +233,22 @@ def _checkpoint_record_count(ckpt: Path) -> int:
     return count
 
 
-def _write_checkpoint_manifest(stage_id: str) -> None:
-    """Write a D2329 resume-validity manifest for a freshly completed stage.
+def _write_checkpoint_manifest(stage_id: str, *, outcome: str = "SUCCESS") -> None:
+    """Write a D2329 resume-validity manifest for a stage that has REACHED its end.
 
     Records the checkpoint content hash + record count + status=COMPLETE so a
     later resume can prove the checkpoint is the one this stage actually produced
     (existence alone is insufficient — a corrupt/pretty-printed file must not
     count as completed).
+
+    BUG-1613 — WHY ``status`` STAYS "COMPLETE" FOR AN EXIT-2 RUN, AND ``outcome`` EXISTS. Stage 4's DESIGNED
+    conditional success is exit **2** (D2338: some clusters failed, within ``max_failed_ratio``). Such a run
+    REACHED S4 and its checkpoint IS the final artifact of that run — so it must be RECORDED, which is what this
+    manifest is for. But it must not be recorded as an unqualified success, and it must not become
+    un-resumable: ``_checkpoint_is_valid`` gates on ``status == "COMPLETE"``, so writing anything else here would
+    make a later resume treat a real S4 checkpoint as invalid and re-run the whole stage — BUG-636's 27 h hazard,
+    re-created from the opposite side. Recording and ADVANCING are two different questions; this manifest answers
+    the first, ``_run_stage``'s return value answers the second, and exit 2 answers them differently.
     """
     ckpt = STAGES.get(stage_id, {}).get("checkpoint")
     manifest: dict[str, Any] = {
@@ -247,14 +257,16 @@ def _write_checkpoint_manifest(stage_id: str) -> None:
         "pipeline_commit": PIPELINE_COMMIT,
         "schema_version": SCHEMA_VERSION,
         "status": "COMPLETE",
+        "outcome": outcome,
         "checkpoint": str(ckpt) if ckpt is not None else None,
         "checkpoint_sha256": _checkpoint_sha256(ckpt) if ckpt is not None else "",
         "record_count": _checkpoint_record_count(ckpt) if ckpt is not None else 0,
         "timestamp": time.time(),
     }
-    mp = _manifest_path(stage_id)
-    mp.parent.mkdir(parents=True, exist_ok=True)
-    mp.write_text(json.dumps(manifest, indent=2), encoding='utf-8')
+    # C6: the manifest is what STOPS a stage being re-run, so it must be at least as crash-safe as the
+    # checkpoint it protects. A truncated manifest parses as invalid and costs the whole stage (BUG-636's
+    # hazard, reached through the manifest instead of the sidecars).
+    write_text_atomic(_manifest_path(stage_id), json.dumps(manifest, indent=2))
 
 
 def _checkpoint_is_valid(stage_id: str) -> bool:
@@ -488,6 +500,15 @@ def run_stage(
             # ── D2329: Write resume-validity manifest (hash + count + COMPLETE) ──
             _write_checkpoint_manifest(stage_id)
             return True
+        elif result.returncode == 2:
+            # BUG-1613: exit 2 is a DESIGNED outcome (D2338 tolerant-failure), and until this branch existed the
+            # manifest was written only for exit 0 — so a run that was tolerated-and-incomplete could never be
+            # RECORDED as having reached its stage. Record it, do not advance it: returning False keeps the runner
+            # from walking past an incomplete stage into S5, while the manifest proves what produced the checkpoint.
+            print(f"⚠️  {label} — CONDITIONAL SUCCESS (exit 2, tolerated failures) — {elapsed:.1f}s "
+                  f"— checkpoint RECORDED, NOT advancing")
+            _write_checkpoint_manifest(stage_id, outcome="CONDITIONAL_SUCCESS")
+            return False
         else:
             print(f"❌ {label} — FAILED (exit code {result.returncode}) — {elapsed:.1f}s")
             return False

@@ -50,8 +50,10 @@ import pipeline.stage4_merge as S4  # noqa: E402
 # Tokens the contract must carry. Declared here as the CONTROL's own assertion of coverage —
 # the prose itself lives only in config/content_types.yaml (C12: never a second copy).
 REQUIRED_TOKENS: tuple[str, ...] = (
-    " because ",              # the REASON clause (BUG-1652b: now a declared marker family)
-    "What happens instead",   # the third part of failure_mode
+    " because ",                 # the REASON clause (BUG-1652b: now a declared marker family)
+    "failure_mode_condition",     # GATE 2 (2026-11-20): failure_mode is THREE NAMED PARTS. These are pinned as
+    "failure_mode_why",           # ABSOLUTE literals, not derived from the config this file checks, so the control
+    "failure_mode_instead",       # cannot lose its expectation when the declaration it audits is edited.
     "3-5 substantive sentences",
 )
 
@@ -96,7 +98,7 @@ def test_fallback_prompt_states_the_same_requirements() -> None:
     """Parity of TOKENS, not of prose: the fallback may phrase it its own way but cannot omit it."""
     block = writer_style_prompt_block()
     missing = [
-        tok for tok in (" because ", "What happens instead")
+        tok for tok in (" because ", "failure_mode_condition", "failure_mode_instead")
         if tok not in S4.CRIBS_ENRICHMENT_SYSTEM and tok not in block
     ]
     assert not missing, f"fallback prompt lost token(s): {missing}"

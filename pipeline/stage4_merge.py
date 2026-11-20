@@ -64,6 +64,7 @@ from pipeline.content_types import (  # D2323: config-first enum source (C12)
     derive_applicability,  # D-2757: deterministic consumer/teleology axis (BUG-611 quarantine taxonomy)
     reroute_content_type,  # D-2747: deterministic non-principle reroute (BUG-611/BUG-170)
     writer_style_prompt_block,  # BUG-1649/BUG-1655: the ONE writer contract — this home renders it, never restates it
+    compose_failure_mode,       # GATE 2/BUG-1652: failure_mode is COMPOSED from its three declared parts
 )
 from pipeline.intimacy_lattice import (  # W6/D369/D2375: v1 intimacy lattice + shared context derivation
     derive_context,
@@ -93,6 +94,7 @@ from pipeline.pipeline_paths import (
     S4_DEPTH_MODEL,  # D2354: frugal depth model (Gemma)
     S4_DIFFICULTY_MAP,  # D2410/C12: depth→difficulty mapping (config-first)
     S4_FAILURE_MODE_MIN_LENGTH,  # D2488/T-122: C12 (was hardcoded 10)
+    S4_WRITER_CONTRACT_GENERATION,  # GATE 1/BUG-1654: provenance gate for resume
     S4_GE_OUTPUT,
     S4_MAX_FAILED_RATIO,  # D2338: fail-closed merge tolerance
     S4_MAX_PRINCIPLES,
@@ -1611,6 +1613,25 @@ def run_stage4(cluster_ids: list[int | str] | None = None, only_fb_ids: set[str]
             if os.path.exists(_state_file):
                 with open(_state_file, encoding='utf-8') as _stf:
                     _scalar_state = json.load(_stf)
+            # ── GATE 1 (owner-approved 2026-11-20, closing BUG-1654) ──────────────────────────────────
+            # "Already processed" was being read as "already correct". D2424 reconstructs processed_ids from the
+            # checkpoint's own provenance, which is right for a crash and WRONG when the ROWS themselves are
+            # defective: measured, the checkpoint held 12 pre-fix rows that a full run would skip and carry into
+            # S5/S6. A row is now trusted only if it was written under the LIVE writer-contract generation; an
+            # older (or unstamped → 0) generation is re-derived. Rows are NOT deleted (R-D410) — they are dropped
+            # from the SKIP SET and overwritten in place by the re-derivation, which is why this needs no allow-list.
+            _cur_gen = S4_WRITER_CONTRACT_GENERATION
+            _stale_rows = [_fb for _fb in fbs
+                           if int(_fb.get("writer_contract_generation") or 0) != _cur_gen]
+            if _stale_rows:
+                _stale_ids = {str(sc) for _fb in _stale_rows
+                              for sc in (_fb.get("source_clusters") or []) if sc}
+                _rederive = processed_ids & _stale_ids
+                if _rederive:
+                    print(f"   ♻️  GATE 1 provenance: {len(_stale_rows)} row(s) written under contract "
+                          f"generation < {_cur_gen} → RE-DERIVING {len(_rederive)} cluster(s) instead of "
+                          f"trusting them as already processed (BUG-1654; rows are overwritten, never deleted)")
+                    processed_ids -= _rederive
             # BUG-183: stale-resume guard — discard a checkpoint whose S2 input
             # fingerprint differs from the current S2 corpus (relabeled/regenerated
             # in place). This catches the case D2424's cluster-ID-overlap guard
@@ -2069,6 +2090,21 @@ def run_stage4(cluster_ids: list[int | str] | None = None, only_fb_ids: set[str]
         # min_length=10; CRIBS prompt "REQUIRED FORMAT"). D2371 enforced application but
         # failure_mode had no runtime gate — an empty/short failure_mode flowed silently
         # into S5/S6. Fail-closed parity with D2371: quarantine + retry on resume.
+        # GATE 2 (owner-approved 2026-11-20, closing BUG-1652): failure_mode is requested as THREE NAMED PARTS
+        # (condition / why_it_breaks / what_happens_instead) and COMPOSED here, so the sentence is guaranteed to
+        # carry all three or the row is refused. Measured motivation: condition 17/17, why 2/17, consequence 7/17,
+        # ALL THREE 0/17 — and the writer-style receipt could not see it, because "The principle fails when X, or
+        # when Y" passes any punctuation test (D-3273). The deterministic re-punctuator was built, measured and
+        # REFUSED for exactly that shape. Do NOT "simplify" this back into a single requested string.
+        _fm, _fm_complete = compose_failure_mode(fb_data.get("_merged_classification") or fb_data)
+        if _fm_complete:
+            fb_data["failure_mode"] = _fm
+            fb_data["failure_mode_shape"] = "parts"
+        elif str(fb_data.get("failure_mode") or "").strip():
+            # A legacy single-string writer (the non-merged fallback prompt) may still supply one. It is NOT
+            # upgraded into a fake three-part (compose_failure_mode refuses to) and it is NOT refused here —
+            # but it is LABELLED, so the population is countable instead of invisible.
+            fb_data.setdefault("failure_mode_shape", "legacy")
         _fm = str(fb_data.get("failure_mode") or "").strip()
         if len(_fm) < S4_FAILURE_MODE_MIN_LENGTH:
             print(f"→ ❌ Empty/short failure_mode ({len(_fm)} chars < {S4_FAILURE_MODE_MIN_LENGTH}) — FB QUARANTINED (D2488)")
@@ -2457,6 +2493,15 @@ def run_stage4(cluster_ids: list[int | str] | None = None, only_fb_ids: set[str]
             "extraction_type": (fb_data.get("extraction_type") or "").strip(),
             "application": fb_data.get("application", "").strip(),
             "failure_mode": fb_data.get("failure_mode", "").strip(),
+            # GATE 2: HOW the failure_mode was produced — "parts" (composed from the three declared parts) or
+            # "legacy" (a single string from the non-merged fallback prompt). Stamped on fb_data and, until this
+            # line existed, SILENTLY DROPPED at the record builder — measured `failure_mode_shape: None` on all 12
+            # probe rows: the D-2938 computed-then-discarded defect reproduced inside its own fix.
+            "failure_mode_shape": fb_data.get("failure_mode_shape", ""),
+            # GATE 1 (BUG-1654): the generation this row was WRITTEN under. A resume trusts a row only when
+            # this equals the live value, so a contract change re-derives what it invalidated instead of
+            # carrying a defective row forward as "already processed".
+            "writer_contract_generation": S4_WRITER_CONTRACT_GENERATION,
             "elaboration": fb_data.get("elaboration", "").strip(),
             "keywords": fb_data.get("keywords", "").strip(),
             "domains": class_data["domains"],

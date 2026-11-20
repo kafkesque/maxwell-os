@@ -380,8 +380,8 @@ writer_style:
     - '  Format: "When [concrete situation], [specific action] because [reason]."'
     - '  For descriptive/theoretical principles (causal mechanisms, empirical patterns) use "When [observing this pattern], [adjust reasoning/behavior] because [reason]."'
     - '  ❌ NOT an application: a bare noun phrase ("Strategic decision making"), a domain name, or a category.'
-    - '- failure_mode: REQUIRED FORMAT: "The principle fails when [specific condition]. [Why it breaks]. [What happens instead]."'
-    - '  ❌ NOT a failure_mode: a bare condition with no consequence, or "when the principle does not apply".'
+    - '- failure_mode: return it as THREE SEPARATE KEYS, never as one sentence — `failure_mode_condition` (the condition under which it fails), `failure_mode_why` (why it breaks when that condition holds), `failure_mode_instead` (what happens instead). S4 composes "The principle fails when <condition>. <why>. <instead>."'
+    - '  ❌ NOT a failure_mode: an absent part (S4 REFUSES the row — GATE 2), two alternative conditions with no why and no consequence, a bare condition, or "when the principle does not apply".'
     - '- elaboration: 3-5 substantive sentences — edge cases, non-obvious implications, second-order effects, counterarguments. Never restate the definition.'
   #: The report this feed produces is the "sentinel" the owner's profile cites:
   #:   python3 scripts/audit_s4_fields.py --in-dir "<S4 dir>" --style-receipt governance/evidence/S4_WRITER_STYLE.json
@@ -439,6 +439,22 @@ writer_style:
           test: 'starts with When AND carries " because " — otherwise it is a badge, not an application'
     failure_mode:
       provenance: 'S4 CRIBS (D2488)'
+      #: GATE 2 (owner-approved 2026-11-20, closing BUG-1652). The three parts are DECLARED here and nowhere
+      #: else (C12/C21): the prompt asks for the keys, S4 composes the sentence, and a missing part REFUSES the
+      #: row through the D2488 quarantine path. Measured motivation: condition 17/17, why 2/17, consequence 7/17,
+      #: ALL THREE 0/17 — and the writer-style receipt could not see it, because `sentences<2` passes on
+      #: "The principle fails when X, or when Y" (D-3273: a verdict may not outrun its instrument).
+      #: The deterministic re-punctuator was built, measured and REFUSED for exactly that shape.
+      parts:
+        order: [condition, why_it_breaks, what_happens_instead]
+        keys:
+          condition: failure_mode_condition
+          why_it_breaks: failure_mode_why
+          what_happens_instead: failure_mode_instead
+        opener: 'The principle fails when '
+        join: '. '
+        terminal: '.'
+        refuse_when_incomplete: true
       shapes:
         - id: failure_mode_three_part
           statement: 'The principle fails when [specific condition]. [Why it breaks]. [What happens instead].'

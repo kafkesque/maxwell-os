@@ -69,7 +69,9 @@ DO NOT over-assign "universal" — most principles are domain-bound.
 Return ONLY a JSON object:
 {
   "application": "string (REQUIRED)",
-  "failure_mode": "string",
+  "failure_mode_condition": "string (REQUIRED) — the condition under which the principle fails",
+  "failure_mode_why": "string (REQUIRED) — why it breaks when that condition holds",
+  "failure_mode_instead": "string (REQUIRED) — what happens instead",
   "elaboration": "string",
   "keywords": "comma, separated, terms",
   "jargon": {"term": "definition"} or omit entirely,
@@ -851,7 +853,9 @@ FOR EACH FB, return a SEPARATE JSON object with:
 {
   "fb_index": <number matching the input index>,
   "application": "string (REQUIRED)",
-  "failure_mode": "string",
+  "failure_mode_condition": "string (REQUIRED) — the condition under which the FB fails",
+  "failure_mode_why": "string (REQUIRED) — why it breaks when that condition holds",
+  "failure_mode_instead": "string (REQUIRED) — what happens instead",
   "elaboration": "string",
   "keywords": "comma, separated, terms",
   "jargon": {"term": "definition"} or {},

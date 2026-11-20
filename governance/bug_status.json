@@ -3,8 +3,8 @@
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
   "total_ids": 1501,
-  "open_n": 383,
-  "closed_n": 1116,
+  "open_n": 380,
+  "closed_n": 1119,
   "held_n": 2,
   "c15_threshold": 5,
   "c15_must_append_to_handoffs": true,
@@ -4364,16 +4364,6 @@
       ]
     },
     {
-      "id": "BUG-1652",
-      "title": "(HIGH, OPEN 2026-11-20) \u2014 THE WRITER-STYLE FLOOR IS MEASURING A PUNCTUATION FINGERPRINT, NOT THE FORM: SUBSTANCE IS ~90%, THE STRICT COUNT",
-      "events": 1,
-      "retake": true,
-      "artifacts": [
-        "governance/evidence/S4_WRITER_STYLE.json",
-        "scripts/audit_s4_fields.py"
-      ]
-    },
-    {
       "id": "BUG-1653",
       "title": "(HIGH, OPEN 2026-11-20) \u2014 THREE CLASSIFICATION AXES HAVE COLLAPSED TO ONE VALUE EACH, AND ONE OF THEM IS SERVING \"emerging\" AS A LABEL",
       "events": 2,
@@ -4384,16 +4374,6 @@
         "pipeline/stage4_merge/corpus-pass-20261112/checkpoint.jsonl",
         "stage4_merge.py",
         "stage4_merged_call.py"
-      ]
-    },
-    {
-      "id": "BUG-1654",
-      "title": "(HIGH, OPEN 2026-11-20) \u2014 THE RESUME LOGIC PRESERVES PRE-FIX ROWS, SO THE 12 DEFECTIVE FBs WILL FLOW INTO THE STORE UNLESS SOMETHING",
-      "events": 1,
-      "retake": true,
-      "artifacts": [
-        "pipeline/stage4_merge.py",
-        "pipeline/stage4_merge/corpus-pass-20261112/checkpoint.jsonl"
       ]
     },
     {
@@ -4417,16 +4397,6 @@
         "config/taxonomy.yaml",
         "stage4_merge.py",
         "taxonomy.yaml"
-      ]
-    },
-    {
-      "id": "BUG-1658",
-      "title": "(HIGH, OPEN 2026-11-20) \u2014 THE BATCH SPEED PATH DROPS THE jargon FIELD ENTIRELY (0/23 vs 24/25 on the merged path), SO THE LEVER TRADES A",
-      "events": 1,
-      "retake": true,
-      "artifacts": [
-        "pipeline/stage4_merge/corpus-pass-20261112/checkpoint.jsonl",
-        "stage4_merge.py"
       ]
     },
     {
@@ -5558,7 +5528,10 @@
     "BUG-1648",
     "BUG-1649",
     "BUG-1650",
-    "BUG-1655"
+    "BUG-1652",
+    "BUG-1654",
+    "BUG-1655",
+    "BUG-1658"
   ],
   "held": [
     {

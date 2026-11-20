@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1705 decisions (census stamp 7f7fbbf08f05979a, 2026-11-19) · 1501 bugs (383 open / 1116 closed / 2 held; highest OPEN = BUG-1659) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1705 decisions (census stamp 7f7fbbf08f05979a, 2026-11-19) · 1501 bugs (380 open / 1119 closed / 2 held; highest OPEN = BUG-1659) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1705 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 966 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1705, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 383 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 13 · 🟧 HIGH 114 · 🟨 MED 203 · 🟩 LOW 53 · UNLABELLED 0 (BUG-757) of 383 open.
+> Open BUGS by severity (population = the census's 380 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 13 · 🟧 HIGH 111 · 🟨 MED 203 · 🟩 LOW 53 · UNLABELLED 0 (BUG-757) of 380 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -65,7 +65,7 @@
 >
 > **Open bugs, most severe first:** 🟥 BUG-264 · 🟥 BUG-464 · 🟥 BUG-465 · 🟥 BUG-468 · 🟥 BUG-475 · 🟥 BUG-484 · 🟥 BUG-524 · 🟥 BUG-559 · 🟥 BUG-638 · 🟥 BUG-642 · 🟥 BUG-650 · 🟥 BUG-651.
 >
-> _the face is a VIEW: 12 of 383 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 380 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 <!-- GOV-INDEX:END -->
 
 <!-- GOV-HISTORY:START (D-2981/D-2986) - below this line a face makes NO LIVE CLAIM: the INDEX sections are declared HAND INDEXES (row-joined on every run of the rail, never the authority) and the rest is DATED HISTORY (append-only). The DERIVED block above is the ONE authority for the current state. -->
@@ -56598,3 +56598,97 @@ before it is adopted.
 
 Re-take:
 python3 -c "import re,pathlib;p=pathlib.Path('pipeline/stage2_singletons.py').read_text();print(('OVER-CLAIM PRESENT' if re.search(r'content_type:\s*str = result\.get\(.content_type., .principle.',p) else 'fixed'), '| D2376 still refuses over-claim:', bool(re.search(r'extraction_type: str = result\.get\(.extraction_type., ..\)',p)))"
+
+### BUG-1652 (HIGH, RESOLVED 2026-11-20) — failure_mode IS NOW THREE NAMED PARTS, COMPOSED AT ASSEMBLY, AND AN ABSENT PART REFUSES THE ROW (GATE 2, owner-approved)
+
+**What was approved.** Ask for `failure_mode_condition` / `failure_mode_why` / `failure_mode_instead` as three
+separate strings in the ONE writer home, compose the sentence at assembly, and let a missing part refuse the row
+through the existing D2488 quarantine path. The deterministic re-punctuator stayed refused, for the reason it was
+refused: the dominant failing shape is two alternative CONDITIONS, so splitting it yields two conditions and no
+consequence — a green gate over a text that still lacks the third part.
+
+**Where the contract lives.** `config/content_types.yaml#writer_style.fields.failure_mode.parts` declares the
+order, the three keys, the opener, the join and `refuse_when_incomplete`. `writer_style_prompt_block()` renders the
+requirement, so all three S4 prompt homes ask for it by construction (BUG-1655's census enforces that). The keys
+are also written into both live JSON templates — a block that asks for keys the schema does not list is a contract
+the model can satisfy only by ignoring the schema.
+
+**The composition, and why it is all-or-nothing.** `pipeline/content_types.compose_failure_mode()` returns
+`("", False)` if any part is missing or blank. It never emits a two-thirds sentence, and it never "upgrades" a
+legacy single-string `failure_mode` into a conformant-looking three-part — so a resumed stage cannot walk an old row
+into compliance without re-deriving it. A legacy string from the non-merged fallback prompt is accepted and
+LABELLED (`failure_mode_shape: legacy`) rather than refused, because refusing a good legacy sentence would be a
+worse error than measuring it.
+
+**Measured, end to end, on 16 fresh clusters (two probes).** Zero failed clusters; every new row
+`failure_mode_shape: parts`, `writer_contract_generation: 2`, exactly 3 sentences, 12/12 and 4/4 opening with
+"The principle fails when". Before: all three parts present on 0/17 rows.
+
+**Two defects inside the fix, found by reading its own output.** (1) The composed sentence read
+"fails when The system lacks…" — the model returns the condition as a standalone sentence, so the opener collided
+with a sentence-start capital; fixed by a DECLARED fold list (`the/a/an/when/if/this/that/…`) rather than a blanket
+`.lower()`, so a proper noun ("Apple's review process") survives. (2) `failure_mode_shape` was stamped on `fb_data`
+and then SILENTLY DROPPED at the record builder — measured `None` on all 12 first-probe rows: the D-2938
+computed-then-discarded defect reproduced inside its own fix, now pinned by a control.
+
+Re-take:
+python3 -c "import sys;sys.path.insert(0,'.');import json,collections;r=[json.loads(l) for l in open('knowledge pipeline/stage4_merge/corpus-pass-20261112/checkpoint.jsonl') if l.strip()];n=[x for x in r if x.get('writer_contract_generation')==2];print(len(n),'gen-2 rows; shapes',collections.Counter(x.get('failure_mode_shape') for x in n));print('all 3-sentence:',all(str(x.get('failure_mode','')).count('.')>=2 for x in n))"
+
+### BUG-1654 (HIGH, RESOLVED 2026-11-20) — A RESUMED S4 NOW RE-DERIVES ROWS WRITTEN UNDER AN OLDER WRITER CONTRACT (GATE 1, owner-approved: provenance-gated re-derivation)
+
+**What was approved.** Option 2: a row whose provenance predates the contract it was written under is RE-DERIVED at
+resume rather than trusted as "already processed". Implemented as a declared WRITER-CONTRACT GENERATION rather than
+raw commit equality, because two wrong answers were available:
+
+* trust rows whose `pipeline_commit` matches HEAD → a docstring commit invalidates all 3,448 rows (~12 h);
+* trust the checkpoint unless the stage-code fingerprint changes (BUG-614) → a CONFIG-ONLY contract change is
+  invisible, because the fingerprint sees code, not config. That is exactly the gap BUG-1654 named.
+
+**The mechanism.** `config/pipeline_config.yaml#stage4.writer_contract_generation` (live value 2; 1 = the
+single-string `failure_mode` era). Every S4 row is stamped with it. At resume, a row whose stamp differs from the
+live value — or is ABSENT, read as 0, fail-closed per C16 — is dropped from the skip set and re-derived. Nothing is
+deleted (R-D410): the row is overwritten in place by the re-derivation, so no allow-list and no bulk delete.
+
+**Measured live on the first probe.** `♻️ GATE 1 provenance: 79 row(s) written under contract generation < 2 →
+RE-DERIVING 79 cluster(s) instead of trusting them as already processed`. The 12 pre-fix rows that motivated this bug
+are inside that set, and the 79 old rows remain on disk unmodified until their clusters come up again.
+
+**The residual worth knowing.** BUG-614 (stage-code drift) still discards the WHOLE checkpoint when stage code
+changes, which is blunter than this gate; it did not fire on the probes because a `--cluster` run is exempt by
+design. On a full run both guards apply, and the generation gate is the precise one. 6 controls in
+`tests/test_provenance_rederive_gate1.py`, including "absence of provenance is never evidence of correctness" and
+"the gate is a set subtraction, never a deletion".
+
+Re-take:
+python3 -c "import yaml;print('generation',yaml.safe_load(open('config/pipeline_config.yaml'))['stage4']['writer_contract_generation'])"
+
+### BUG-1658 (HIGH, FIXED 2026-11-20) — THE BATCH PATH'S `jargon` OMIT-LICENCE IS REMOVED AND THE FIELD IS NOW MEASURED THREE WAYS, SO AN OMISSION CAN NO LONGER HIDE INSIDE "optional"
+
+**The repair, both halves.** (1) The licence is gone: the batched prompt now says "ALWAYS return the `jargon`
+object — `{}` when no term needs explaining", so an explicit none is written rather than skipped, and two controls
+in `tests/test_s4_prompt_homes.py` pin it (`test_batch_prompt_requires_the_jargon_key`,
+`test_batch_prompt_carries_no_blanket_jargon_omit_licence`). The merged prompt measured 24/25 and was deliberately
+left alone: the asymmetry is now DECLARED and pinned, not accidental. (2) The instrument the bug asked for exists:
+`scripts/audit_s4_fields.py` gained a YIELD limb (`field_yield()`, four declared buckets `stated / explicit_none /
+blank / unstated`) because the defect was never "jargon was empty" — it was **"empty had no taxonomy"**. An unstated
+blank and an honest none were the same number, which is how 0/23 passed every gate. The receipt now carries
+`types[<ct>].yield`.
+
+**Measured after the fix.** Batched arm, pre-fix: `jargon` on 0/23 rows. Post-fix, three-way, over the 95-row
+probe dir: `stated 56, explicit_none 0, blank 0, unstated 39`. On the 16 rows written under
+`writer_contract_generation: 2`: `stated 9, unstated 7, explicit_none 0`.
+
+**The residual this instruments, stated honestly.** `explicit_none` is 0/95: asked for `{}` when it has no term,
+the model omits the key instead. That is model behaviour, not the licence, and it is now VISIBLE rather than
+invisible. The pre-run acceptance check for the corpus run is therefore not "unstated == 0" (unachievable without
+fabricating a value, which the bug's own principle forbids) but "`stated` is not ~0 and `unstated` does not
+dominate" — the shape that made this a HIGH finding.
+
+**Why the instrument half mattered as much as the prompt half.** The first half alone left the field unmeasured:
+the field-completeness line reports "ALL CONTENT TYPES HAVE INTACT REQUIRED FIELDS" whether `jargon` is 24/25 or
+0/23, because `jargon` is `principle_optional_body` (D2123). A fix whose success cannot be re-measured on the next
+run is a fix that decays at the next prompt edit. `--selftest` is now 14/14, including "an absent optional field is
+`unstated`, never an honest none" and its mutant.
+
+Re-take:
+python3 scripts/audit_s4_fields.py --in-dir "knowledge pipeline/stage4_merge/corpus-pass-20261112" --style-receipt governance/evidence/S4_WRITER_STYLE_with_yield_20261120.json

@@ -58,6 +58,31 @@ def _nonempty(v) -> bool:
 # (`--enforce-style`), because refusing a good row over a one-clause sentence trades a precision defect for a recall
 # defect and calls it rigour (D-3273: the receipt says what was measured, not more).
 
+# ── OPTIONAL-FIELD YIELD (2026-11-20, BUG-1658) ──────────────────────────────
+# An optional field can be empty for FOUR different reasons, and collapsing them into one "empty" counter is what
+# let a batched prompt that omitted `jargon` on 23/23 rows report "ALL CONTENT TYPES HAVE INTACT REQUIRED FIELDS":
+# `jargon` is OPTIONAL in the cardinality contract (D2123), so an unstated blank was indistinguishable from an
+# honest "none". This limb measures the distinction. It never GATES on it, because a principle with no specialised
+# term is legitimately jargon-free and a floor on an optional field would manufacture a defect (D-3273).
+_YIELD_BUCKETS: tuple[str, ...] = ("stated", "explicit_none", "blank", "unstated")
+
+
+def field_yield(rec: dict, field: str) -> str:
+    """Classify one optional field's value into a bucket of `_YIELD_BUCKETS`.
+
+    `unstated` (key absent, or null) is the ONLY bucket that means "the writer did not answer". An explicit `{}`
+    is a written "none" and must never be summed with it — that sum is exactly the measurement BUG-1658 lost.
+    """
+    if field not in rec or rec.get(field) is None:
+        return "unstated"
+    v = rec.get(field)
+    if isinstance(v, str):
+        return "stated" if v.strip() else "blank"
+    if isinstance(v, (list, dict, tuple)):
+        return "stated" if len(v) else "explicit_none"
+    return "stated"
+
+
 def _sentences(text: str) -> int:
     """Count sentence ends in ``text`` (a run of terminators counts once: ``...``/``?!`` are one sentence)."""
     return len([m for m in re.finditer(r"[.!?]+(?=\s|$)", text.strip())])
@@ -182,7 +207,7 @@ def audit_dir(in_dir: Path) -> dict:
 
     def _audit_rec(rec: dict, ct: str) -> None:
         results.setdefault(ct, {"n": 0, "missing": {}, "empty": {}, "optional_empty": {},
-                                "style": {}, "style_bad": 0})
+                                "yield": {}, "style": {}, "style_bad": 0})
         r = results[ct]
         r["n"] += 1
         for f in _required_for(ct, s2_fields, card):
@@ -193,6 +218,9 @@ def audit_dir(in_dir: Path) -> dict:
         for f in _optional_for(ct, card):
             if f not in rec or not _nonempty(rec.get(f)):
                 r["optional_empty"][f] = r["optional_empty"].get(f, 0) + 1
+            bucket = field_yield(rec, f)
+            tally = r["yield"].setdefault(f, {b: 0 for b in _YIELD_BUCKETS})
+            tally[bucket] = tally.get(bucket, 0) + 1
         verdict = style_faults(rec, _style_cfg(onto), ct)
         if verdict:
             bad_field = False
@@ -272,6 +300,12 @@ def _selftest() -> int:
         # refuse a sentence with no reason at all, or "any marker" has become "any sentence".
         ("(10) MUTANT: an application whose only candidate marker is a bare 'to' is still refused",
          style_faults({"application": "When entering a new market, go to the niche and stay to the end."}, style)["application"]["faults"] != [], True),
+        # BUG-1658: the yield limb. These four controls exist because the defect was not "jargon was empty" but
+        # "empty had no taxonomy": a 0/23 omission read exactly like an honest none, so the loss had no instrument.
+        ("(11) an ABSENT optional field is `unstated`, never an honest none", field_yield({}, "jargon"), "unstated"),
+        ("(12) an explicit {} is `explicit_none` (the two must never be summed)", field_yield({"jargon": {}}, "jargon"), "explicit_none"),
+        ("(13) a populated jargon object is `stated`", field_yield({"jargon": {"dpi": "dots per inch"}}, "jargon"), "stated"),
+        ("(14) MUTANT: a null jargon is `unstated`, not `explicit_none`", field_yield({"jargon": None}, "jargon"), "unstated"),
     ]
     bad = 0
     for name, got, want in controls:
@@ -347,8 +381,14 @@ def main() -> int:
             print(f"     {field:15s} shape-held {b['spot_on']:3d}/{b['n']:<3d} ({field_conf:.1%})  faults: {faults}")
             fields[field] = {"n": b["n"], "shape_held": b["spot_on"], "conformance": round(field_conf, 4),
                              "faults": b["faults"]}
+        for field, tally in sorted((r.get("yield") or {}).items()):
+            tot = sum(tally.values()) or 1
+            parts = ", ".join(f"{b} {tally.get(b, 0)}" for b in _YIELD_BUCKETS)
+            print(f"     {field:15s} yield {parts}  (n={tot}; an `unstated` blank is the writer not answering — "
+                  f"never sum it with an explicit none, BUG-1658)")
         style_payload["types"][ct] = {"n": n, "record_conformant": conforming,
-                                      "conformance": round(conf, 4), "fields": fields}
+                                      "conformance": round(conf, 4), "fields": fields,
+                                      "yield": {f: t for f, t in sorted((r.get("yield") or {}).items())}}
     if args.style_receipt:
         args.style_receipt.parent.mkdir(parents=True, exist_ok=True)
         args.style_receipt.write_text(json.dumps(style_payload, indent=2) + "\n", encoding="utf-8")

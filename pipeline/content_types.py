@@ -94,6 +94,90 @@ def writer_style_prompt_block() -> str:
         )
     return "\n".join(lines)
 
+
+def failure_mode_parts_spec() -> dict:
+    """GATE 2: the three declared parts of `failure_mode` (config/content_types.yaml#writer_style.fields.failure_mode.parts).
+
+    FAIL-CLOSED (C16): an absent or incomplete `parts` block is a refusal at call time, never an empty spec —
+    an empty spec would make `compose_failure_mode` return "incomplete" for every row and turn a declared
+    contract into a silent mass-quarantine, or (worse, if the caller ignored the flag) an unconstrained write.
+    """
+    spec = ((_CT.get("writer_style") or {}).get("fields") or {}).get("failure_mode", {}).get("parts") or {}
+    order = [str(x) for x in (spec.get("order") or [])]
+    keys = dict(spec.get("keys") or {})
+    if not order or set(order) != set(keys):
+        raise RuntimeError(
+            "FAIL-CLOSED (GATE 2/BUG-1652): config/content_types.yaml#writer_style.fields.failure_mode.parts "
+            f"declares order={order!r} and keys={sorted(keys)!r}, which do not agree — the three parts have no "
+            "single declared home, so failure_mode cannot be composed or refused honestly"
+        )
+    return {
+        "order": order,
+        "keys": {k: str(v) for k, v in keys.items()},
+        "opener": str(spec.get("opener", "")),
+        "join": str(spec.get("join", ". ")),
+        "terminal": str(spec.get("terminal", ".")),
+        "refuse_when_incomplete": bool(spec.get("refuse_when_incomplete", True)),
+    }
+
+
+#: Words whose capital is a SENTENCE-START artefact, not a proper noun. Measured 2026-11-20 on the GATE 2 probe:
+#: the model returns the condition as a standalone sentence ("The system lacks independent verification", "When
+#: real-time monitoring is required"), and concatenating it after "The principle fails when " produced
+#: "fails when The system lacks" — mechanically three parts, unreadable as English. Lowercasing only THIS closed
+#: set keeps proper nouns intact ("Apple's review process fails" must not become "apple's"), which is why this is
+#: a declared list and not a blanket .lower() on the first character.
+_SENTENCE_START_WORDS: frozenset[str] = frozenset(
+    {"the", "a", "an", "when", "if", "this", "that", "these", "those", "its", "it", "there", "no", "not"}
+)
+
+
+def _normalise_condition(part: str, opener: str) -> str:
+    """Fold a condition part into the opener's grammar (strip an echoed opener, lower a sentence-start capital)."""
+    p = str(part or "").strip().rstrip(" .")
+    low = p.lower()
+    for echo in ("the principle fails when ", "the principle fails if ", "when "):
+        if low.startswith(echo):
+            p = p[len(echo):].strip()
+            break
+    if not p:
+        return p
+    head, _, tail = p.partition(" ")
+    if head[:1].isupper() and head.lower() in _SENTENCE_START_WORDS:
+        return head[0].lower() + head[1:] + (" " + tail if tail else "")
+    return p
+
+
+def compose_failure_mode(result: dict) -> tuple[str, bool]:
+    """Compose `failure_mode` from its three declared parts. Returns ``(text, complete)``.
+
+    ALL-OR-NOTHING ON PURPOSE. If any part is missing or blank this returns ``("", False)`` — it does not
+    compose a two-thirds sentence, because a failure mode that states the condition and skips the consequence
+    is precisely the shape the gate exists to refuse (measured: 0/17 rows carried all three parts). The caller
+    decides: the S4 assembly refuses the row through D2488; nothing here writes a partial.
+
+    IDEMPOTENT (D2184 spirit): composing from an already-composed string is not attempted — a legacy
+    single-string `failure_mode` with no parts is INCOMPLETE, never "upgraded" into a fake three-part, so a
+    resumed stage cannot walk a legacy row into a conformant-looking one.
+    """
+    spec = failure_mode_parts_spec()
+    parts: list[str] = []
+    for name in spec["order"]:
+        val = str((result or {}).get(spec["keys"][name]) or "").strip()
+        if not val:
+            return "", False
+        parts.append(val.rstrip(" ."))
+    opener = spec["opener"]
+    body = spec["join"].join(parts)
+    if not opener:
+        return body + spec["terminal"], True
+    # the opener only frames the FIRST part; the remaining two are standalone sentences
+    first, rest = _normalise_condition(parts[0], opener), parts[1:]
+    text = opener + first + spec["terminal"]
+    for p in rest:
+        text += " " + p + spec["terminal"]
+    return text, True
+
 # ── D2587 — full 7-value content_type axis (5 roles + 2 dispositions) ──────
 # The S4 router only COMMITS the 5 roles (content_types); noise_drop + quarantine
 # are DISPOSITIONS (drop / hold) that a classification pass may still emit. The

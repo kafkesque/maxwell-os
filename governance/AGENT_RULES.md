@@ -1514,3 +1514,32 @@ conditions. Until then this is one window, honestly labelled.
 supervisor's `[n/1522]` progress lines carry **no timestamp**. Every window I quoted today had to be measured
 prospectively. One extra field on that line would make every past window retroactively measurable — the same
 argument as the missing duty-cycle ledger, and cheaper to fix.
+
+## 2026-20g — A PAUSE IS NOT A FAILURE, AND A CLOSURE IS NOT A PARAGRAPH (2026-11-20, BUG-1644/1646)
+
+Two limbs, earned in the same hour from two directions.
+
+**Limb 1 — a stage that stops ON PURPOSE must emit a code its orchestrator can READ.** Stage 4 stopped correctly
+(SIGINT/SIGTERM at a checkpoint boundary, sidecars written, "0 clusters lost") by calling `sys.exit(130)` from three
+places, and `pipeline/runner.py` knew only 0 (advance) and 2 (conditional success), so every deliberate pause printed
+`❌ FAILED (exit code 130)`. The pause was right, the record was wrong, and the record is what a reader at hour 12
+uses. The code now lives ONCE (`pipeline_paths.PAUSED_EXIT_CODE`, declared in
+`config/pipeline_config.yaml#run.paused_exit_code`), emitted by the stage and read by the runner. **A pause must also
+claim NOTHING**: no completion manifest, because `_checkpoint_is_valid` gates on `status == "COMPLETE"` and a resume
+skips what carries one — writing it for a pause would make an unfinished 15.5 h stage read as done (BUG-636's 27 h
+hazard from the opposite side).
+
+**Limb 2 — a bug is CLOSED by a line of code plus an instrument, never by a header read.** The rule that stopped
+BUG-636 being read as OPEN for six weeks ("a blocker claim must name a line of code, not a line of the register") is
+SYMMETRIC, and I only ever applied one half of it. Measured consequence: BUG-1601 was closed today by naming
+`stage4_merge.py:2478/2484/2501`, by measuring the INPUT (3,773/3,773 rows carry lists, 0 string-typed) and the
+STORE (JSON, not reprs) — three layers, one verdict. The inverse also holds: **when the register's own text claims a
+repair, that is evidence of nothing.** My claim census (36 / 94 / "41%") was my regex reading prose — quoted statuses,
+limb notes, other bugs' titles — and it is retracted in BUG-1646. The honest residue was ONE id, correctly OPEN on
+its own evidence.
+
+**The corollary that names the real debt:** the register's SYNC is sound (1,108 ids closed by an event; exactly one
+id carries a closure and reads OPEN, and it was genuinely reopened) and its TRIAGE is the gap — nothing re-examines
+an open bug against the tree, because "the defect is gone" is a judgement about code, not a reading of a slot. That
+is BUG-1646, and the only lawful instrument is a QUEUE of candidates (cited artifacts that all changed after the
+deciding header), never a closure.

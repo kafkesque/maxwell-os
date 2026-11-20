@@ -1311,3 +1311,27 @@ has already been executed end to end. Test the sudo case explicitly, without sud
 `/usr/bin/python3` under sudo's PATH, which has no third-party packages, so `import yaml` fails at the first
 config read. Any script that resolves an interpreter must then prove it: `"$PY" -c 'import yaml' || die`, with a
 bounded search of the owner's real homes before giving up.
+
+## WORKING RULE (2026-11-20d) — A MANUAL INSTRUCTION IS A VERBATIM STRING, NOT A TEMPLATE
+
+**If a human has to type it, it must be typeable.** Measured failure, 2026-11-20: the owner pasted
+`launchctl list 'python3 <repo>/pipeline/s2_lane_guard.py --dry-run   →  rc in (0, 3)'` and got
+`Could not find service "python3 <repo>/…" in domain for port`. Nothing was wrong with the system — the string I
+printed as a command was *prose wearing a fence*: it carried a `<repo>` placeholder the shell cannot expand, an
+arrow, and an expected-result clause. It was typed verbatim and failed verbatim.
+
+**The rules, all four learned the expensive way:**
+
+1. **One command per fenced block. No placeholders, no arrows, no expected-output text inside the fence.** Angle
+   brackets (`<repo>`, `<stamp>`) are never typeable; spell the absolute path out, quoted if it contains spaces.
+2. **Spell the interpreter absolutely when the shell's `python3` may not be the right one.** This host has
+   `/usr/bin/python3` (no third-party packages) next to the repo's interpreter; `python3 <script>` in a plain
+   terminal can therefore fail for a reason unrelated to the task.
+3. **Run every non-privileged instruction yourself before printing it.** If it cannot be run by the agent (needs
+   the password), run its closest runnable form and say which part is unverified.
+4. **Print the state the instruction is supposed to change, read by the agent, immediately before and after.**
+   "Expected: state = running" is a claim; `launchctl print … | grep state` before and after is a measurement.
+
+**Why this is a rule and not politeness:** three of the last five failures in this sitting were instruction
+defects, not system defects (a `mapfile` on bash 3.2, a `$HOME` that sudo rewrites, and this). The system was
+telling the truth each time; the instruction was not.

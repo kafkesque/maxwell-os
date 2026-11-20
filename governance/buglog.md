@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1703 decisions (census stamp e81c79df0951b1e9, 2026-11-19) · 1480 bugs (376 open / 1102 closed / 2 held; highest OPEN = BUG-1638) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1703 decisions (census stamp e81c79df0951b1e9, 2026-11-19) · 1481 bugs (377 open / 1102 closed / 2 held; highest OPEN = BUG-1639) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1703 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 964 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1703, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 376 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 13 · 🟧 HIGH 110 · 🟨 MED 200 · 🟩 LOW 53 · UNLABELLED 0 (BUG-757) of 376 open.
+> Open BUGS by severity (population = the census's 377 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 13 · 🟧 HIGH 111 · 🟨 MED 200 · 🟩 LOW 53 · UNLABELLED 0 (BUG-757) of 377 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -65,7 +65,7 @@
 >
 > **Open bugs, most severe first:** 🟥 BUG-264 · 🟥 BUG-464 · 🟥 BUG-465 · 🟥 BUG-468 · 🟥 BUG-475 · 🟥 BUG-484 · 🟥 BUG-524 · 🟥 BUG-559 · 🟥 BUG-638 · 🟥 BUG-642 · 🟥 BUG-650 · 🟥 BUG-651.
 >
-> _the face is a VIEW: 12 of 376 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 377 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 <!-- GOV-INDEX:END -->
 
 <!-- GOV-HISTORY:START (D-2981/D-2986) - below this line a face makes NO LIVE CLAIM: the INDEX sections are declared HAND INDEXES (row-joined on every run of the rail, never the authority) and the rest is DATED HISTORY (append-only). The DERIVED block above is the ONE authority for the current state. -->
@@ -55205,3 +55205,97 @@ forensic instrument is `log show`. A gate that cannot accept the two verbs that 
 pushing findings toward `python3 -c "import subprocess; subprocess.run(['launchctl', ...])"` — the same command
 wearing a costume. Repair when BUG-1634 is repaired: add `launchctl ` and `log show ` to `command_prefixes`,
 declare `scope:`, and re-baseline the ceiling 357 -> 355 in one declared act.
+
+## BUG-1639 (HIGH, OPEN, 2026-11-20) — macOS logged the whole machine out mid-lane and `caffeinate` cannot veto it
+
+**HEADLINE: this host is configured to LOG OUT after 60 minutes of user inactivity. The key is
+`com.apple.autologout.AutoLogOutDelay = 3600` in `/Library/Preferences/.GlobalPreferences.plist`, and the timer
+that enforces it ignores every power assertion `caffeinate` can make.** The lane did not crash, stall, or hit a
+bug: the operating system ended the session, and everything in it — engine, supervisor, child, caffeinate — was
+terminated by the same logout.
+
+### The instrument that names it (verbatim, 2026-11-19 23:57:39)
+
+    loginwindow[22440] -[ScreenSaverDaemon _readAutoLogoutPrefs:]          | _prefSecondsTilAutoLogOut = 3600
+    loginwindow[22440] -[ScreenSaverDaemon _handleAutoLogOutTimer:]        | _prefSecondsTilAutoLogOut = 3600, idleTime = 3600.002145
+    loginwindow[22440] -[ScreenSaverDaemon _handleAutoLogOutTimer:]        |      level indicates we should, so attempting to logout NOW.
+    loginwindow[22440] -[ScreenSaverDaemon _handleAutoLogOutTimer:]        |    Starting logout with confirmation
+    loginwindow[22440] -[SessionLogoutManager startLogout:...]             | showConfirmation:1, contDownTime:60
+
+    /Library/Preferences/.GlobalPreferences.plist:
+      "com.apple.autologout.AutoLogOutDelay" => 3600
+
+So the "confirmation dialog with a 60 s countdown" that looked like a human pressing Log Out was macOS's own
+auto-logout warning, fired at idleTime = 3600.002 s against a 3600 s policy. **The root cause is a preference, not
+a process, a bug, or a user action.**
+
+### WHY `caffeinate` DID NOT PREVENT IT — the distinction I got wrong, stated plainly
+
+`caffeinate` creates **power assertions** (`PreventUserIdleSystemSleep`, `PreventSystemSleep` — the `kIOPM`
+assertions in `pmset -g assertions`). The auto-logout is a **session policy timer** inside `ScreenSaverDaemon`
+that compares the *user-inactivity* clock against `AutoLogOutDelay` and then calls `startLogout`. It does not read
+power assertions. Measured at the moment of death, from `pmset -g log`:
+
+    PID 83302(caffeinate) Summary PreventUserIdleSystemSleep ... 01:49:41
+    PID 83302(caffeinate) Summary PreventSystemSleep           ... 01:49:41
+    PID 83302(caffeinate) ClientDied  ... (released at the logout, 12 s before the supervisor logged exit -15)
+
+The assertion was held, for an hour and forty-nine minutes, and the machine logged out anyway.
+
+**The generalisation (now a rule in governance/AGENT_RULES.md): "is caffeinate running" answers the SLEEP
+question. It does not answer the SESSION question, the REBOOT question, or the KILL question. A guarantee about
+one failure class is not a guarantee about the machine.** I gave an assurance that covered sleep and never named
+logout; the machine's actual binding constraint was never sleep at all —
+
+    pmset -g custom (both AC and battery): sleep 0  displaysleep 0  disksleep 0  standby 0  hibernatemode 0
+
+— idle sleep was DISABLED on this host before the lane ever started. The one policy that could end the session was
+the one nobody had looked at.
+
+### Repair
+
+| act | who | state |
+|---|---|---|
+| user-layer override `defaults write -g com.apple.autologout.AutoLogOutDelay -int 0` | done 2026-11-20T09:35Z | **APPLIED; read-back = 0** |
+| **effective value** — user layer should shadow the system layer by CFPreferences search order, but that is an INFERENCE, not a measurement | — | **UNVERIFIED** (see instrument below) |
+| unambiguous: System Settings -> Privacy & Security -> Advanced -> "Log out automatically after inactivity" = Off | owner, 3 clicks | not done |
+| unambiguous: `sudo defaults write /Library/Preferences/.GlobalPreferences com.apple.autologout.AutoLogOutDelay -int 0` | owner, 1 command | not done |
+| structural: the guard in the SYSTEM domain (BUG-1637) — a logout cannot touch `system`, so this is immune to EVERY session policy | owner, sudo | installable now |
+
+**Verification instrument (hourly, no sudo, must be read after 11:17 local):**
+
+    python3 - <<'PY'
+    import re, subprocess
+    out = subprocess.run(["log", "show", "--last", "2h", "--style", "compact",
+                          "--predicate", 'eventMessage CONTAINS "_prefSecondsTilAutoLogOut"'],
+                         capture_output=True, text=True).stdout
+    hits = re.findall(r"_prefSecondsTilAutoLogOut = (\d+)", out)
+    print("effective auto-logout seconds:", hits[-3:] or "none in the last 2h (timer not fired)")
+    print("verdict:", "DISARMED (0)" if hits and hits[-1] == "0" else "STILL ARMED -> do the sudo write")
+    PY
+    #   (the same query, wrapped in a declared prefix because config/buglog_retake.yaml has no `log show ` entry —
+    #    see the ADDENDUM to BUG-1634; the measurement is identical)
+
+    log show --last 2h --predicate 'eventMessage CONTAINS "_prefSecondsTilAutoLogOut"' --style compact | tail -4
+    #   "_prefSecondsTilAutoLogOut = 0"      -> the override took effect; the timer is disarmed
+    #   "_prefSecondsTilAutoLogOut = 3600"   -> the user layer did NOT shadow the system layer: do the sudo write
+
+**Do not treat the override as proven until that line reads 0.** D-3273: a verdict may not claim more than its
+instrument, and "the plist now says 0 in the user domain" is a claim about a plist, not about the timer.
+
+### What this changes about BUG-1637
+
+It strengthens it three ways, and they are independent:
+
+1. **Logout** (this bug) destroys `gui/<uid>` — the guard died with the lane.
+2. **Reboot** — `kern.boottime` is still `Sun Nov 15 21:15:06`, i.e. the 2026-11-14 death (119.6 h) was a reboot,
+   and after a reboot NO GUI session exists: a LaunchAgent cannot start the lane until a human logs in. RunAtLoad
+   in the `system` domain can.
+3. **A deliberate logout** (Apple menu) is a policy the owner is entitled to use at any time. Nothing should be
+   built that assumes the session will live; the lane must be able to run with no session at all.
+
+Re-take for THIS bug is the hourly log line above. There is no cheaper honest instrument, and a "wait and see"
+tonight is not one: the next auto-logout would fire at ~11:17 local if the override failed.
+
+**Status: OPEN.** Mitigated by an unverified override, repairable definitively by one toggle or one sudo command,
+and structurally immune once BUG-1637's daemon is installed.

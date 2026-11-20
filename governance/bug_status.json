@@ -2,8 +2,8 @@
   "schema_version": "1.2",
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
-  "total_ids": 1480,
-  "open_n": 376,
+  "total_ids": 1481,
+  "open_n": 377,
   "closed_n": 1102,
   "held_n": 2,
   "c15_threshold": 5,
@@ -4364,6 +4364,16 @@
         "s2_lane_guard.py",
         "s2_supervise.py",
         "scripts/s2_supervise.py"
+      ]
+    },
+    {
+      "id": "BUG-1639",
+      "title": "(HIGH, OPEN, 2026-11-20) \u2014 macOS logged the whole machine out mid-lane and `caffeinate` cannot veto it",
+      "events": 1,
+      "retake": true,
+      "artifacts": [
+        "config/buglog_retake.yaml",
+        "governance/AGENT_RULES.md"
       ]
     }
   ],

@@ -1255,3 +1255,32 @@ different TCC subject than a GUI agent, so the BUG-940 measurement (import/listd
 `ls` of the repo root denied) does NOT transfer. The installer runs a throwaway probe daemon that imports a repo
 module, lists and writes the run directory, and reports `PROBE: PASS|FAIL`; on FAIL it changes nothing. D-3273: a
 verdict may not claim more than its instrument — and "it should work as root" is not an instrument.
+
+## WORKING RULE (2026-11-20b) — `caffeinate` ANSWERS THE SLEEP QUESTION, AND NOTHING ELSE
+
+**"Is caffeinate running?" is one answer about ONE failure class.** It creates POWER assertions
+(`PreventUserIdleSystemSleep`, `PreventSystemSleep`). It does not touch a SESSION policy, a REBOOT, or a `SIGKILL`.
+Measured on this host 2026-11-19/20: `caffeinate` held both assertions for 01 h 49 m 41 s, and the machine logged
+out anyway, because macOS enforces `com.apple.autologout.AutoLogOutDelay = 3600` (one hour of user inactivity)
+inside `ScreenSaverDaemon`, which compares its own idle clock and calls `startLogout` without ever reading a power
+assertion. The lane died at idleTime = 3600.002145 s. `pmset -g custom` had already shown `sleep 0`
+`displaysleep 0` `disksleep 0` `standby 0` on both AC and battery: idle sleep was disabled before the run started,
+so the sleep defence was never the binding constraint.
+
+**The rule: never answer a durability question with a mechanism. Answer it with a failure-class table, and put the
+measured value beside each row.**
+
+| failure class | what actually decides it | the mechanism that answers it | measured here |
+|---|---|---|---|
+| idle system sleep | `pmset` sleep timer | `caffeinate -i` | already disabled (`sleep 0`) |
+| display sleep | `pmset` displaysleep | `caffeinate -d` | already disabled |
+| **auto-logout after inactivity** | `com.apple.autologout.AutoLogOutDelay` (s, system layer) | **nothing in caffeinate** | **3600 -> fired** |
+| deliberate logout (Apple menu) | the human | nothing may veto it | allowed at any time |
+| reboot | power / `shutdown` | `RunAtLoad` in a domain that starts without a login | `kern.boottime` Nov 15 21:15 |
+| `SIGKILL` / crash | kernel | a supervisor (`s2_supervise.py`) | BUG-1633 |
+| engine down | the engine's own job | co-domain with the lane | BUG-1181 / BUG-1637 cor. 1 |
+
+**Corollary — the check must print the armed value, or it is not a check.** A guard that asks "is the lane alive"
+and not "is there a policy armed that will kill it in <X> minutes" is answering yesterday's question. The lane
+guard now prints the auto-logout policy in its dry-run line and refuses to describe a lane as safe while a
+session-ending timer is armed.

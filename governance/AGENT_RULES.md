@@ -1367,3 +1367,110 @@ the whole lesson:
 **Corollary — state a durability guarantee as a BOUND, never as a verb.** "Survives reboot" is not a claim this
 system can make. The claim it can make is: *resumes at login + ≤ 300 s, unattended, and refuses rather than starts
 before that.* A guarantee stated as a bound is falsifiable; one stated as a verb is rhetoric (D-3273).
+
+## WORKING RULE (2026-20f) — MODEL RESIDENCY IS MANAGED (D34-LAZY), AND A SEAT IS A LOAD
+
+**The question that produced this rule (owner, 2026-11-20): "why the fuck cant you lazyload unused llms if this in
+AGENT.md as rule????"**
+
+The honest answer, which is why this rule now exists: **it was a mechanism, not a rule.** `pipeline/model_lazyload.py`
+has existed since D34-LAZY and documents itself thoroughly, and NOTHING in the governance required anybody to run
+it. So nine R5 reviewer passes this morning left `gpt-oss-20b-MXFP4-Q8` **resident at 13.37 GB** with the pool at
+**32.59 GB**, and no rule was broken, because there was no rule. **A mechanism nobody is required to run is a
+mechanism that runs when someone remembers.** That is the whole failure, and it is the same class as BUG-1639:
+`caffeinate` existed too, and the machine still logged out.
+
+### 1. One home, and it already exists (C21)
+
+`pipeline/model_lazyload.py` is the ONLY model loader/unloader: `--load <id> --warm <s>`, `--unload <id>`,
+`--reset`, `--status`, `--daemon --idle-timeout <s>`. Model-role singletons live in
+`pipeline/providers/mlx_provider.py` (`get_mlx_provider(role=...)`, lazy by construction). **Do not write a second
+loader.** A second loader is a second truth about residency, and residency is exactly the thing that gets
+mis-reported (rule 8).
+
+### 2. `/admin/api/models` is the only authority on what is resident
+
+| surface | what it answers | use |
+| - | - | - |
+| `/admin/api/models` | per model: `loaded`, `actual_size`, `pinned`, `last_access` | **the answer** |
+| `/health` | `loaded_count` + `current_model_memory` | totals only, no names |
+| `/v1/models` | the registered **CATALOG** — no load state at all | never a residency claim |
+
+Reading the catalog as load state produced the **"41.2 GB loaded" over-report** of D2453 / BUG-1132 / D-3271
+(ground truth: RSS 20.4 GB, `loaded_count` 2). `--status` already resolves to the admin surface — use it instead of
+re-deriving, and put `--status` in the report rather than a remembered number.
+
+### 3. A 200 is a REQUEST, not an achieved state
+
+Every load and unload must be **read back** from `/admin/api/models` and reported VERIFIED / UNVERIFIED / FAILED.
+The settle pair is config, not a literal (C12): `services.omlx.lazyload.state_settle_timeout_s` (20.0 — 30x the
+measured settle so a busy pool is not read as a broken one) and `state_poll_interval_s` (0.2). Measured settle:
+0.641 / 0.645 s.
+
+### 4. Pins beat convenience
+
+The protected set is the **UNION** of the engine's own `pinned` flag and this file's `PINNED_MODELS` floor — the
+union is the safe direction, because a model the engine pins and the file does not must still never be unloaded by
+`--reset`. Today the floor is `Phi-4-mini-instruct-8bit`.
+
+### 5. An unload is not free — BUG-1181
+
+**An unload of ANY resident model stops the scheduler every resident shares**, and a swap costs a **cold
+re-prefill** of the 30B (measured cold load ~5.9 s, prefix cache lost). `config/engine.yaml` records
+`engine.idle_timeout_seconds: 3600` with the reason in the file itself: *"a human pause between turns must not
+destroy the prefix cache — 11.3 GB held idle on 64 GB"*.
+
+Therefore: **residency changes belong to STAGE BOUNDARIES — never to a clock, never to the middle of a request.**
+The engine's own 3600 s policy is the configured baseline; running `--daemon --idle-timeout` SHORTER than it is an
+explicit, declared deviation, not something to reach for because a model looks idle.
+
+### 6. What lazy-loading actually buys — and the measurement that is still MISSING
+
+Two windows today, **same 3-model pool** (Phi-4-mini pin 3.89 GB + Qwen3-Coder-30B 16.13 GB + idle gpt-oss-20b
+13.37 GB = 32.59 GB): **12.6 s/cluster** (272→291 in 240 s) and **13.9 s/cluster** (424→437 in 181 s). A 10%
+spread — run-to-run noise, **and not evidence of a residency tax**.
+
+What is NOT measured, and must not be asserted: the lane WITHOUT gpt-oss resident. No such window exists, because
+the unload is itself an interruption (rule 5). A clean A/B — `--unload gpt-oss-20b-MXFP4-Q8`, measure N clusters,
+`--load` it back, measure N clusters — is a **boundary-class experiment**. Until it runs, the claim "an idle
+resident model costs memory headroom, not throughput" is a HYPOTHESIS (D-3273). Freeing residency is justified by
+making room for the NEXT stage; it is not justified by an assumed speed-up of the current one.
+
+### 7. A seat is a load — the concrete instance, and the one that cost today
+
+Every R5 reviewer pass runs a **second model family** (R5). Nine passes today left `gpt-oss-20b` resident, which the
+engine will hold for **up to an hour** under its own idle policy. So:
+
+1. **before** spending a seat mid-lane, run `--status` and read whether the seat's model is already resident;
+2. if it is NOT, the seat also buys 13-20 GB of residency you did not want — count that in its cost;
+3. **after** spending seats, say what you loaded. A residency change that is not reported is indistinguishable from
+   a residency change that did not happen (the D-492 shape);
+4. the standing conclusion of the 2026-11-19 delegation rule is unchanged and this rule does not soften it — R5
+   seats and any model-bearing check **batch to the lane boundary** with the commits they unblock. See that rule
+   for the measured 3.5x contention table. This rule states the *residency half* of the same truth, not a second
+   copy of it (C12: one home).
+
+### 8. `MODEL_SIZES` is not evidence
+
+The table in `model_lazyload.py` is **FALLBACK ONLY**: every reported size comes from the engine's own
+`actual_size` (resident) or `estimated_size` (declared). It must never be the source of a residency claim —
+BUG-1124's shape, where a table named models the server does not register and mis-accounted residency.
+
+### 9. Owner carve-out, which BINDS (2026-11-20, owner word)
+
+**`gpt-oss` does not need lazy loading.** The R5 seat is a one-shot read-only review; do **not** build a
+load → warm → unload dance around it. This is an instruction against OVER-engineering the seat (the standing
+"don't over-engineer" rule), and it is NOT a licence for either half of what this rule forbids: it does not license
+loading the model mid-request (rule 5), and it does not license leaving it resident forever (rule 7).
+
+### Re-take (copy-paste from the repository root, no hardcoded path)
+
+```
+"$(sh scripts/resolve_python.sh | tail -1)" pipeline/model_lazyload.py --status
+```
+
+Read `loaded models` and every `🔥 LOADED` line. After a seat, this is the line that tells you what you changed.
+
+**Why this is a rule and not a preference:** the mechanism, the config keys, the authority surface and the read-back
+contract all already existed, and the pool still ended up holding 13.37 GB of a model nobody was using. The gap was
+never engineering. **It was that no rule said the reading had to be taken.**

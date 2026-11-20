@@ -8,7 +8,7 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1703 decisions (census stamp e81c79df0951b1e9, 2026-11-19) · 1484 bugs (376 open / 1106 closed / 2 held; highest OPEN = BUG-1642) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1703 decisions (census stamp e81c79df0951b1e9, 2026-11-19) · 1485 bugs (376 open / 1107 closed / 2 held; highest OPEN = BUG-1642) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1703 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 964 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1703, D-2987/BUG-765)
 >
@@ -55597,3 +55597,69 @@ So, measured: **exit 1, a Python traceback, and the same code launchd reports fo
 real; its severity is bounded by the fact that `start()` is downstream of the raise, so no spawn is reachable. After
 the declared fix the same command must print one `BOOT:` line and `exit=5`.
 
+## BUG-1643 (MED, FIXED 2026-11-20) — the resurrection path printed STARTED without reading the child's status, and the pause marker was written non-atomically
+
+Two defects, both found by the INDEPENDENT reviewer (R5, `gpt-oss-20b-MXFP4-Q8`) and **not by me**, while insuring
+three pipeline files that until today existed only on disk. Recorded because a defect found by a different model
+family is evidence (R5), and because one of them sat on the exact path this whole mechanism exists for.
+
+### Defect 1 — a claim with no instrument behind it (D-3273)
+
+`start()` spawned `caffeinate -is python3 scripts/s2_supervise.py` with `start_new_session=True`, printed
+`▶️  STARTED supervisor pid=...` and returned 0. `start_new_session=True` is precisely why launchd cannot report the
+child's death for us: the child leaves the job's session on purpose so it outlives the job. So a supervisor that
+died AT EXEC — a moved script, an interpreter without its dependencies, a lock refusal — was logged as STARTED, and
+because exit 0 suppresses `KeepAlive{SuccessfulExit:false}` the next attempt was a full interval away. Failure mode
+if it had happened: **300 s of a lane that was never running, with a log that says it was.**
+
+**Fix.** `config/pipeline_config.yaml#stage2_lane_guard.start_probe_seconds: 3` (C12 — no literal in the code), read
+by `_start_probe_seconds()`. After the spawn `start()` sleeps the grace, reads `proc.poll()`, and asks the PURE
+`spawn_verdict(rc)`; a dead child is reported with its exit code and the last line of its own output, and the guard
+returns **6** — a fourth distinct code beside 0 (decided / started), 3 (dry-run, lane DEAD) and 4 (engine
+unreachable, start refused). A live child is reported as having survived the probe. `last exit code` stays a
+legible trace: 0 started, 3 decided-not-started, 4 engine down, 6 spawn died.
+
+**Controls (D-492, each limb with its own mutant).** (22) `spawn_verdict(1)` names a failed start; (23) MUTANT —
+`spawn_verdict(None)` is None. No control spawns a process or speaks to the engine.
+
+### Defect 2 — C6 on an operator marker
+
+`pause()` wrote `LANE_PAUSED` with `Path.write_text()`: no tempfile, no fsync, no read-back. **Fix.**
+`_atomic_write_text()` — mkstemp in the same directory -> fsync -> os.replace -> **read the bytes back** and raise
+on mismatch. The read-back is the second half of C6, and the reviewer had to say so twice: a rename proves the
+replacement was atomic, not that the bytes survived.
+
+**Why not `scripts/lib/write_guard.write_document`, which the reviewer named first.** It governs REGISTERED
+ARTIFACTS: it refuses a write without an owned-keys declaration and an artifact spec, and journals every call into
+`governance/`. An operator marker inside a run directory is none of those things, so routing it through write_guard
+would mean registering a two-line file and appending register noise every time a human pauses the lane. C6 names a
+PATTERN, not a vehicle; C21 governs duplicated BEHAVIOUR, and this is eight lines of mkstemp/os.replace.
+
+Re-take (one line, no privileged access, no literal interpreter):
+
+```
+sh scripts/s2_guard_selftest.sh
+```
+
+### ADDENDUM to BUG-1642 — the guard WAS edited mid-lane, deliberately, and the register must say so
+
+BUG-1642 records "fix declared and NOT applied mid-lane ... a cosmetic hardening does not justify editing a file
+launchd execs every 300 s while a lane is writing". That reasoning was overtaken by a stronger one. **Stated here
+rather than left to quietly contradict itself.**
+
+What changed the calculus: the guard, its system-domain installer and the legacy agent installer existed ONLY on
+disk — the R5 commit rail batches pipeline files to the lane boundary. That is an UNINSURED LIFELINE: a Dropbox
+conflicted copy or a disk failure during the 4.3 h that remained would have destroyed the only copy of the
+mechanism holding the lane up. So the three files were submitted to R5 for insurance. R5 answered REJECT (two C6
+defects) and then INSUFFICIENT (the unverified spawn). Fixing a defective artefact before insuring it is cheaper
+than insuring the defect, and both fixes sit on paths the 300 s run never takes: `pause()` (only under `--pause`)
+and the FAILURE branch of `start()`.
+
+**Asserted, then checked.** 23/23 controls after every edit; `--dry-run` still reads `verdict=ALIVE` with a live
+`age=`; the daemon's own ticks at 11:16 / 11:21 / 11:26 / 11:31 each read `last exit code = 0`; `python -m
+py_compile` and `bash -n` (both bash 5 and `/bin/bash` 3.2) clean; the atomic helper exercised for content, for
+overwrite and for temp-file residue.
+
+**Blast radius, stated rather than hoped.** A write to the file while launchd is exec'ing it yields a SyntaxError,
+one nonzero exit, and a retry in `ThrottleInterval` 60 s. The window is roughly 1 ms in 300 s, and the failure is
+fail-closed: a guard that does not parse starts nothing.

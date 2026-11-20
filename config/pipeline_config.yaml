@@ -842,6 +842,13 @@ stage2_lane_guard:
   #: gui/<uid> survives neither logout nor reboot; user/<uid> survives logout only and cannot be bootstrapped
   #: without root (measured: "Bootstrap failed: 5: Input/output error"); the system domain survives both.
   domain: system          # accepted: system (LaunchDaemon, needs sudo once) | gui (LaunchAgent, legacy, lossy)
+  #: R5 review 2026-11-20 (INSUFFICIENT, and it was right): start() printed "STARTED" and returned 0 without
+  #: checking that the supervisor it spawned survived its own exec. On the resurrection path -- the ONE path this
+  #: whole mechanism exists for -- a supervisor that dies at exec (a moved script, a broken interpreter, a lock
+  #: refusal) would be logged as "STARTED" and then not retried for a full interval, because exit 0 suppresses
+  #: KeepAlive{SuccessfulExit:false}. This is the grace period before the guard reads the child's status. Kept
+  #: small: the guard is launched by launchd every interval and must not hold the machine for long.
+  start_probe_seconds: 3
 stage2_advisor:
   #: OWNER WORD 2026-11-14 (later turn, and it WINS): "I dont want to use paid api, if you use api use then free
   #: tier cloud api if its faster". So the seat is a FREE rung, and it is the one rung that has EVIDENCE:

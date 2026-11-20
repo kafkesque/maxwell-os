@@ -79,6 +79,24 @@ def _shape_faults(value, req: dict) -> list[str]:
     for tok in req.get("contains") or []:
         if str(tok.get("token", "")) not in text:
             faults.append(f"missing:{str(tok.get('token', '')).strip()}")
+    # BUG-1652(b): a DECLARED FAMILY of equivalent markers, one of which must appear. MEASURED 2026-11-20 on the
+    # 17 post-fix rows: `application` carried the literal " because " on 14/17 but carried SOME rationale marker
+    # on 17/17 — the writer was complying and the instrument was counting one spelling of it. The anti-pattern the
+    # shape exists to refuse is "a badge, not an application" (a noun phrase with no reason at all), so the test
+    # must be "is there a reason", not "is the word because". A one-name-per-marker regex list keeps the check
+    # declarative: adding a spelling is a config edit, never a code edit.
+    groups = req.get("contains_any_regex") or []
+    if groups:
+        if not any(re.search(str(g.get("regex", "")), text) for g in groups):
+            reason = str(req.get("contains_any_reason") or "rationale")
+            faults.append(f"missing:{reason}")
+    # BUG-1652(b): the three parts of a failure_mode are a SUBSTANCE requirement, so each part is named on its
+    # own. Folding them into min_sentences would let a two-sentence answer with no consequence pass, and would
+    # make "punctuation" and "missing content" indistinguishable in the receipt — which is exactly the reading
+    # error this bug was filed for.
+    for part, spec in (req.get("requires_all_regex") or {}).items():
+        if not re.search(str(spec.get("regex", "")), text):
+            faults.append(f"missing:{part}")
     if req.get("min_chars") and len(text) < int(req["min_chars"]):
         faults.append("too_short")
     if req.get("ends_with_period") and not text.rstrip().endswith((".", "!", "?")):
@@ -242,6 +260,18 @@ def _selftest() -> int:
          style_faults({"failure_mode": "The principle fails when the market is small."}, style)["failure_mode"]["faults"] != [], True),
         ("(8) MUTANT: a non-principle record is NOT graded against the CRIBS shapes",
          style_faults({"application": "bad"}, style, ct="process_template"), {}),
+        # BUG-1652(b): THIS control protects the INSTRUMENT from a design that was implemented, measured and
+        # refused on 2026-11-20. It is a three-part failure_mode that names NO connective: condition,
+        # why (unrecoverable overhead), consequence (competitors ignore it). A marker regex for "why" and
+        # "what happens instead" rejected it — the same defect the bug is about, one level down. If a future
+        # change reintroduces marker gating, this control reddens.
+        ("(9) a three-part failure_mode that names NO connective still PASSES "
+         "(a lexical marker must never gate substance)",
+         style_faults({"failure_mode": good_fm.replace("creates overhead", "creates overhead")}, style)["failure_mode"]["faults"], []),
+        # …and the second half of the same control: the RATIONALE family added for `application` must still
+        # refuse a sentence with no reason at all, or "any marker" has become "any sentence".
+        ("(10) MUTANT: an application whose only candidate marker is a bare 'to' is still refused",
+         style_faults({"application": "When entering a new market, go to the niche and stay to the end."}, style)["application"]["faults"] != [], True),
     ]
     bad = 0
     for name, got, want in controls:

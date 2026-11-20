@@ -4392,6 +4392,7 @@
       "events": 1,
       "retake": true,
       "artifacts": [
+        "config/content_types.yaml",
         "pipeline/stage4_merge/corpus-pass-20261112/checkpoint.jsonl"
       ]
     }

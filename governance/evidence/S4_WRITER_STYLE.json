@@ -11,10 +11,10 @@
       "fields": {
         "application": {
           "n": 29,
-          "shape_held": 14,
-          "conformance": 0.4828,
+          "shape_held": 24,
+          "conformance": 0.8276,
           "faults": {
-            "missing:because": 15
+            "missing:rationale": 5
           }
         },
         "elaboration": {

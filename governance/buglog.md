@@ -56230,3 +56230,38 @@ declares) and not more rows of the same kind. Until that exists, the honest verd
 variance on this population", not "the axis is broken". The consequence for the full run is unchanged, because the
 full run IS this population: 3,773 rows classified with a constant depth would bake a constant into the store, and
 that is the cost whether the constant is right or wrong.
+
+#### BUG-1652 AMENDMENT 2 (2026-11-20, owner approved option (c): instrument first, then writer)
+
+**(b) THE INSTRUMENT IS CORRECTED AND NO LONGER LIES.** `application` now requires a DECLARED FAMILY of rationale
+markers instead of the literal token ` because ` (config/content_types.yaml#writer_style). MEASURED effect on the
+live receipt: **shape-held 14/29 (48.3%) -> 24/29 (82.8%)**, and **all five remaining misses are pre-fix CLEAN
+rows** — so the 17 post-fix rows are **17/17 (100%)** on application. The writer was complying; the ruler was
+counting one spelling of "reason" out of nine the language actually uses ("thereby maintaining stability",
+"so that every touchpoint feels like…", "to reduce retrieval effort", "and therefore design design aids"). The
+badge anti-pattern is still refused: control (6) and the new control (10) prove a sentence with no reason at all
+still fails, and the `to` arm is a DECLARED VERB SET rather than "contains the word to".
+
+**(b) ALSO REFUSED, MEASURED AND RECORDED IN PLACE.** The obvious second half — a marker regex for `why_it_breaks`
+and `what_happens_instead` — was IMPLEMENTED, then MEASURED, then REVERTED in the same hour: it refused this gate's
+own known-good example ("…The concentration of resources creates overhead that cannot be recovered, and competitors
+ignore the market entirely."), which states all three parts and names none of them. A marker regex for substance is
+the SAME defect this bug is about, one level down. Control **(9)** now holds that line: a three-part failure_mode
+that names NO connective must PASS. The refusal and its counter-example are written into the config so the next
+reader does not "fix" it back.
+
+**(a) THE WRITER HALF IS RE-SCOPED BY MEASUREMENT, AND ONE APPROVED LIMB IS REFUSED.** The approved option (a)
+offered "grammar-constrained decoding, or a deterministic re-punctuator that may only move punctuation". The
+re-punctuator is now **REFUSED on evidence**: the dominant failing shape is `condition, or when <second condition>`
+with no third part at all, so splitting it at the comma yields `…condition. Or when <condition>.` — two conditions,
+not three parts, which would make the gate PASS while the text is still missing the consequence. That is precisely
+the D-3273 trap (a verdict claiming more than its instrument) committed in code instead of in a report, and it would
+raise the number without improving a single row. What remains of (a) is therefore the **structural** fix: request
+`failure_mode` as three NAMED parts in the merged call and COMPOSE the sentence at assembly, so the three-part form
+is guaranteed-or-refused rather than hoped-for — the existing D2488 gate already quarantines a short/empty
+failure_mode, so a missing part would refuse the row instead of publishing half of it.
+
+**AND A CORRECTION TO THIS BUG'S OWN FIRST REPORT.** Amendment 1 said the 9 failing failure_modes "deliver all
+three parts as one sentence joined by semicolons". That was generalised from ONE example and is **RETRACTED**: the
+common shape is condition-plus-alternative-condition with the why and the consequence absent. The sentence-count
+fault (`sentences<2`, 21/29) is real; the claim that substance was already there is not.

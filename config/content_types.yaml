@@ -394,14 +394,43 @@ writer_style:
           statement: 'When [concrete situation], [specific action] because [reason].'
           requires:
             prefix: {regex: '(?i)^\s*when\b', why: 'the frame IS the clause; a noun phrase is the documented anti-pattern'}
-            contains: [{token: ' because ', why: 'the REASON is the half that makes the application transferable'}]
+            #: BUG-1652(b): MEASURED 2026-11-20 on the 17 post-fix rows — the literal " because " appears on
+            #: 14/17, but a RATIONALE marker of some declared kind appears on 17/17. The rows that "failed" said
+            #: things like "...thereby maintaining stability", "...so that every touchpoint feels like ...",
+            #: "...to reduce retrieval effort", "...and therefore design decision aids ...". Those are reasons.
+            #: The anti-pattern this shape exists to refuse is the BADGE (a noun phrase with no reason at all),
+            #: so the requirement is "a reason", not one spelling of it. Every alternative is DECLARED here; a new
+            #: spelling is a config edit and never a code edit (C12).
+            contains_any_reason: rationale
+            contains_any_regex:
+              - {regex: '\bbecause\b'}
+              - {regex: '\bsince\b'}
+              - {regex: '\bso that\b'}
+              - {regex: '\bin order to\b'}
+              - {regex: '\bthereby\b'}
+              - {regex: '\bensuring\b'}
+              - {regex: '\band therefore\b'}
+              - {regex: '\bwhich (creates|reduces|ensures|allows|means|makes|prevents|preserves)\b'}
+              # a PURPOSE clause: "to <a verb that names the effect>". The verb set is explicit so this cannot
+              # degrade into "contains the word to", which any sentence satisfies.
+              - {regex: '\bto (ensure|reduce|create|avoid|prevent|increase|maintain|achieve|keep|make|allow|enable|balance|improve|support|preserve|minimi[sz]e|maximi[sz]e|signal|establish|reinforce)\b'}
             min_chars: 40
             ends_with_period: true
         - id: application_descriptive
           statement: 'When [observing this pattern], [adjust reasoning/behavior] because [reason].'
           requires:
             prefix: {regex: '(?i)^\s*when\b', why: 'same frame; only the ACTION differs for a descriptive principle'}
-            contains: [{token: ' because ', why: 'same reason as above'}]
+            contains_any_reason: rationale
+            contains_any_regex:
+              - {regex: '\bbecause\b'}
+              - {regex: '\bsince\b'}
+              - {regex: '\bso that\b'}
+              - {regex: '\bin order to\b'}
+              - {regex: '\bthereby\b'}
+              - {regex: '\bensuring\b'}
+              - {regex: '\band therefore\b'}
+              - {regex: '\bwhich (creates|reduces|ensures|allows|means|makes|prevents|preserves)\b'}
+              - {regex: '\bto (ensure|reduce|create|avoid|prevent|increase|maintain|achieve|keep|make|allow|enable|balance|improve|support|preserve|minimi[sz]e|maximi[sz]e|signal|establish|reinforce)\b'}
             min_chars: 40
             ends_with_period: true
       anti_patterns:
@@ -415,6 +444,17 @@ writer_style:
           statement: 'The principle fails when [specific condition]. [Why it breaks]. [What happens instead].'
           requires:
             prefix: {regex: '(?i)^\s*the principle fails when\b', why: 'the three parts are the whole point; a bare condition names no consequence'}
+            #: BUG-1652(b) — WHY THERE IS NO MARKER REGEX FOR THE THREE PARTS, WRITTEN DOWN SO IT IS NOT "FIXED"
+            #: AGAIN. The obvious repair is to require a why-word and a consequence-word. It was IMPLEMENTED and
+            #: MEASURED on 2026-11-20 and it REFUSED this gate's own known-good example:
+            #:   "The principle fails when the niche is too small to sustain a business. The concentration of
+            #:    resources creates overhead that cannot be recovered, and competitors ignore the market entirely."
+            #: That text states condition, why (unrecoverable overhead) and consequence (competitors ignore it) and
+            #: names NONE of them with a declared connective — so a marker regex would have been the SAME defect
+            #: this bug is about, one level down: measuring spelling where substance is meant. The marker census is
+            #: therefore recorded as an ADVISORY reading in the receipt and is NOT a gate. A gate on the three
+            #: PARTS requires a semantic instrument (a cross-family local judge), which is the open half of
+            #: BUG-1652 and must not be approximated by regex.
             min_sentences: 2
             min_chars: 60
       anti_patterns:

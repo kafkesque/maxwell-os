@@ -2,8 +2,8 @@
   "schema_version": "1.2",
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
-  "total_ids": 1493,
-  "open_n": 377,
+  "total_ids": 1495,
+  "open_n": 379,
   "closed_n": 1114,
   "held_n": 2,
   "c15_threshold": 5,
@@ -4374,6 +4374,25 @@
         "pipeline/retrieve.py",
         "scripts/check_serving_gate.py",
         "tests/test_retrieval_serving_spec.py"
+      ]
+    },
+    {
+      "id": "BUG-1652",
+      "title": "(HIGH, OPEN 2026-11-20) \u2014 THE WRITER-STYLE FLOOR IS MEASURING A PUNCTUATION FINGERPRINT, NOT THE FORM: SUBSTANCE IS ~90%, THE STRICT COUNT",
+      "events": 1,
+      "retake": true,
+      "artifacts": [
+        "governance/evidence/S4_WRITER_STYLE.json",
+        "scripts/audit_s4_fields.py"
+      ]
+    },
+    {
+      "id": "BUG-1653",
+      "title": "(HIGH, OPEN 2026-11-20) \u2014 THREE CLASSIFICATION AXES HAVE COLLAPSED TO ONE VALUE EACH, AND ONE OF THEM IS SERVING \"emerging\" AS A LABEL",
+      "events": 1,
+      "retake": true,
+      "artifacts": [
+        "pipeline/stage4_merge/corpus-pass-20261112/checkpoint.jsonl"
       ]
     }
   ],

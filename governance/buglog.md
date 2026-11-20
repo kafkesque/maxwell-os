@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1704 decisions (census stamp da9eddadd17b7763, 2026-11-19) · 1493 bugs (377 open / 1114 closed / 2 held; highest OPEN = BUG-1651) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1704 decisions (census stamp da9eddadd17b7763, 2026-11-19) · 1495 bugs (379 open / 1114 closed / 2 held; highest OPEN = BUG-1653) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1704 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 965 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1704, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 377 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 13 · 🟧 HIGH 108 · 🟨 MED 203 · 🟩 LOW 53 · UNLABELLED 0 (BUG-757) of 377 open.
+> Open BUGS by severity (population = the census's 379 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 13 · 🟧 HIGH 110 · 🟨 MED 203 · 🟩 LOW 53 · UNLABELLED 0 (BUG-757) of 379 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -65,7 +65,7 @@
 >
 > **Open bugs, most severe first:** 🟥 BUG-264 · 🟥 BUG-464 · 🟥 BUG-465 · 🟥 BUG-468 · 🟥 BUG-475 · 🟥 BUG-484 · 🟥 BUG-524 · 🟥 BUG-559 · 🟥 BUG-638 · 🟥 BUG-642 · 🟥 BUG-650 · 🟥 BUG-651.
 >
-> _the face is a VIEW: 12 of 377 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 379 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 <!-- GOV-INDEX:END -->
 
 <!-- GOV-HISTORY:START (D-2981/D-2986) - below this line a face makes NO LIVE CLAIM: the INDEX sections are declared HAND INDEXES (row-joined on every run of the rail, never the authority) and the rest is DATED HISTORY (append-only). The DERIVED block above is the ONE authority for the current state. -->
@@ -56129,3 +56129,87 @@ python3 -m pytest tests/test_retrieval_serving_spec.py -q -k leg_caller_inventor
 
 ### BUG-1651 (MED, OPEN 2026-11-20) — RE-TAKE COMMAND, ON ITS OWN LINE (D-3600)
 python3 -m pytest tests/test_retrieval_serving_spec.py -q -k leg_caller_inventory
+
+### BUG-1652 (HIGH, OPEN 2026-11-20) — THE WRITER-STYLE FLOOR IS MEASURING A PUNCTUATION FINGERPRINT, NOT THE FORM: SUBSTANCE IS ~90%, THE STRICT COUNT READS 27.6%
+
+**Measured on the 17 rows the post-BUG-1649 probe wrote** (`knowledge pipeline/stage4_merge/corpus-pass-20261112`,
+`governance/evidence/S4_WRITER_STYLE.json`). Strict conformance **8/29 record-conformant (27.6%)** against the
+declared floor 0.90 — but the two fields fail for FORMAL reasons, not substantive ones:
+
+    application    shape-held 14/29   fault: missing ' because ' (15)
+    failure_mode   shape-held  8/29   fault: sentences<2 (21)
+    elaboration    shape-held 29/29   clean
+
+Split the failure apart on the 17 NEW rows and the picture is different:
+
+    application starts 'When'                        17/17  (100%)
+    application contains the literal ' because '     14/17  ( 82%)
+    failure_mode starts 'The principle fails when'   17/17  (100%)
+    failure_mode >= 2 sentences                       8/17  ( 47%)
+    elaboration 3-5 sentences                        17/17  (100%)
+
+Reading the rows explains both gaps. The 3 applications that miss are SUBSTANTIVELY three-part and use a different
+causal connector ("...they insert a witty subversion of expectation **by** subverting..."). The 9 failure_modes that
+miss deliver all three parts — condition, why it breaks, what happens instead — as ONE sentence joined by
+semicolons and commas ("The principle fails when the verbal message is abstract or metaphorical, such as a slogan
+like 'think outside the box'; ..."). So the writer now complies with the AGREED FORM (BUG-1649 is fixed: 0/12 →
+these numbers) and fails a LITERAL FINGERPRINT of it: the token ` because ` and a full-stop count.
+
+**Why this is filed as a defect rather than fixed on the spot.** Loosening the check to make the number rise is
+exactly the trap D-3273 names — a verdict may not claim more than its instrument, and an instrument may not be
+bent to fit its subject. Two lawful repairs exist and they are not equivalent:
+
+  (a) **Tighten the writer** so the fingerprint is met: grammar-constrained decoding
+      (`stage4.grammar_decoding_enabled` is `false` at the shipped config) or a deterministic RE-PUNCTUATOR that
+      can only move punctuation at clause boundaries the model already wrote (it must never author content).
+  (b) **Correct the instrument**: accept a declared set of causal connectors (`because`, `since`, `as`,
+      `due to`, `so that`, `by <gerund>`) and count a semicolon as a clause boundary in the three-part
+      failure_mode, so the check measures the three parts instead of how they are punctuated.
+
+The owner decides. What must NOT happen is the floor being quietly lowered to whatever the writer currently scores.
+
+**One more trap recorded.** The strict count is over 29 records because the 12 pre-fix rows are still in the file;
+the pre-fix rows score 0/12 by construction, so the strict total mixes two regimes. Any future reading must separate
+them (the 12 CLEAN rows vs the 17 PENDING rows) or it is comparing a fixed stage with an unfixed one.
+
+Re-take:
+python3 scripts/audit_s4_fields.py --in-dir "knowledge pipeline/stage4_merge/corpus-pass-20261112" --style-receipt governance/evidence/S4_WRITER_STYLE.json
+
+### BUG-1653 (HIGH, OPEN 2026-11-20) — THREE CLASSIFICATION AXES HAVE COLLAPSED TO ONE VALUE EACH, AND ONE OF THEM IS SERVING "emerging" AS A LABEL
+
+**Measured on the 29 S4 rows** (`knowledge pipeline/stage4_merge/corpus-pass-20261112/checkpoint.jsonl`):
+
+    depth              {'domain': 29}                        <- 100% ONE value, 0 bits on the axis
+    difficulty_level   {'intermediate': 28, 'expert': 1}
+    evidence           {'axiomatic': 27, 'cited': 2}         <- 93% "axiomatic"
+    discipline         'emerging' on 2 rows                  <- a SIGNAL used as a LABEL
+    domains            'emerging' 8 of 85 (9%), the #2 label
+
+`depth` is one of the classifications every FB is supposed to carry (depth | canonical_domains |
+canonical_disciplines | content_type). At 100% `domain` across 29 rows it carries **zero** information: the axis
+cannot separate a universal principle from a niche applied one, which is the only thing it was added to do. Two
+independent paths agree — the D2477 batch depth pre-pass labelled 17/17 `domain`, and every merged call did too.
+That agreement is not evidence of a correct answer; it is two paths sharing one blind spot.
+
+`evidence: axiomatic` on 27/29 is the same shape and a worse consequence: the corpus is book-sourced, so a claim
+that 93% of these principles rest on no citation should be implausible on its face. `cited` vs `axiomatic` decides
+what the consumer is told about provenance.
+
+`discipline: emerging` on 2 rows is the D2485 failure the mapper was built to prevent: `emerging` is a
+taxonomy_match_method SIGNAL (a label missed the closed menu), and it is leaking into the label space where it
+displaces a real discipline. The same word is the #2 `domains` value (8 of 85).
+
+**Why OPEN and not fixed here.** Each axis needs its own instrument before any change, and the honest first step is
+a variance measurement, not an edit: a classifier that returns one value 100% of the time cannot be repaired by
+prompt wording, so the repair is either a contrastive prompt that must EARN variance back (measured) or a
+deterministic derivation from an axis that already varies. Note `stage4.depth_prompt_variant` is already
+`v3_contrastive` — the contrastive variant is IN FORCE and the axis is still constant, which rules out the cheap
+explanation.
+
+**Consequence for the full run, stated before the cost is paid.** 3,773 rows classified with a constant depth, a
+near-constant difficulty and a 93%-constant evidence value would bake three dead axes into the store, and every
+downstream consumer that filters by them would filter nothing. This is the same class as BUG-992: a value that
+reads like a judgement and carries none.
+
+Re-take:
+python3 -c "import json,collections,pathlib;p=pathlib.Path('knowledge pipeline/stage4_merge/corpus-pass-20261112/checkpoint.jsonl');r=[json.loads(l) for l in p.read_text().splitlines() if l.strip()];print(collections.Counter(x.get('depth') for x in r));print(collections.Counter(x.get('evidence') for x in r));print(collections.Counter(d for x in r for d in (x.get('domains') or [])))"

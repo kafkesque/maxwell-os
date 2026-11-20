@@ -2,9 +2,9 @@
 
 Re-derive with `python3 scripts/bug_status.py` (source: `governance/buglog.md`).
 
-**377 open** / 1112 closed / 2 held of 1491 ids.
+**379 open** / 1114 closed / 2 held of 1495 ids.
 C15 append-to-handoffs required: **True** (threshold 5).
-Re-take gate (D-3600): **0 new / 353 legacy** open id(s) carry no runnable re-take command
+Re-take gate (D-3600): **0 new / 352 legacy** open id(s) carry no runnable re-take command
 (boundary BUG-1620; the legacy ceiling is shrink-only, so this number may fall and may not rise).
 
 **DIVERGENT 0** open id(s) whose OWN last paragraph claims a
@@ -213,7 +213,6 @@ closure that no header event records (BUG-481). They stay counted OPEN - the hea
 | BUG-964 | (LOW, OPEN 2026-10-22) — gpt-oss-20b same-row verdict flip: NONE(0.1) -> MATCH(0.85) on R111 (determinism unverified) | 2 | no |
 | BUG-967 | (LOW, OPEN 2026-10-23) — the Phase 0 receipt reports S0.5 as "identical" over two EMPTY sets | 1 | no |
 | BUG-972 | (LOW, OPEN 2026-10-23) — `r5_code_review.py --out <a path outside the repo>` writes the verdict, then DIES with a traceback | 1 | no |
-| BUG-992 | (HIGH — OPEN 2026-10-24) — the S4 writer derives classification_status from failure_mode LENGTH, not from status, so a long-fm row | 1 | no |
 | BUG-999 | (MED — OPEN 2026-10-24) — the store mutated at 19:07:30 with NO MUTATION_JOURNAL entry: the single-concept write path bypasses the | 1 | no |
 | BUG-1001 | (LOW, OPEN 2026-10-25) — `guard_stacks_single_source.py` went RED once on a transient engine blip, so a flaky live-dependency can write a | 2 | no |
 | BUG-1002 | (LOW - OPEN 2026-10-25) - the delegate journal's END vocabulary cannot express a READ-ONLY run: `done` demands an artifact, and | 1 | no |
@@ -390,6 +389,9 @@ closure that no header event records (BUG-481). They stay counted OPEN - the hea
 | BUG-1645 | (MED, OPEN 2026-11-20) — THE D2265/D2481 CRIBS PRE-PASS IS DEAD CODE AT THE SHIPPED CONFIG, SO TWO OF THE FOUR CLAIMED RESUME SIDECARS HAVE | 2 | yes |
 | BUG-1646 | (MED, OPEN 2026-11-20) — THE REGISTER'S SYNCHRONISATION IS SOUND AND ITS TRIAGE IS NOT: NOTHING RE-EXAMINES AN OPEN BUG AGAINST THE TREE, | 2 | yes |
 | BUG-1647 | (HIGH, OPEN 2026-11-20) — AN EMPTY `--cluster` MEANS "NO FILTER" AND RAN THE WHOLE CORPUS, SO A ONE-CHARACTER FAILURE IN A SHELL VARIABLE | 2 | yes |
+| BUG-1651 | (MED, OPEN 2026-11-20) — `test_leg_caller_inventory_is_declared_both_directions` FAILS ON TWO UNDECLARED DIRECT LEG CALLERS | 2 | yes |
+| BUG-1652 | (HIGH, OPEN 2026-11-20) — THE WRITER-STYLE FLOOR IS MEASURING A PUNCTUATION FINGERPRINT, NOT THE FORM: SUBSTANCE IS ~90%, THE STRICT COUNT | 1 | yes |
+| BUG-1653 | (HIGH, OPEN 2026-11-20) — THREE CLASSIFICATION AXES HAVE COLLAPSED TO ONE VALUE EACH, AND ONE OF THEM IS SERVING "emerging" AS A LABEL | 1 | yes |
 
 **HELD 2** id(s) the owner has DECIDED not to work now. They are
 not repaired and not hidden: they leave `open` so the burndown means what it says, and they

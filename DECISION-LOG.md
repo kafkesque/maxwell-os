@@ -13,9 +13,9 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1706 decisions (census stamp b073638c3318eea2, 2026-11-19) · 1502 bugs (378 open / 1122 closed / 2 held; highest OPEN = BUG-1659) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1707 decisions (census stamp 6279ac76febaedd6, 2026-11-19) · 1504 bugs (378 open / 1124 closed / 2 held; highest OPEN = BUG-1659) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1706 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 967 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1706, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1707 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 968 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1707, D-2987/BUG-765)
 >
 > Open BUGS by severity (population = the census's 378 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 13 · 🟧 HIGH 110 · 🟨 MED 202 · 🟩 LOW 53 · UNLABELLED 0 (BUG-757) of 378 open.
 >
@@ -18243,3 +18243,38 @@ flip by accident, and one fewer place where a future reader could mistake histor
 
 **The rule this adds to the standing set.** A declared contract that no live path reads is not a dormant asset; it is
 an undated liability. It must be RETIRED (named, refused, evidence kept) or RE-AUTHORED. "Off" is not a third state.
+## D-3611 — the depth request stays in the merged S4 prompt (BUG-1661 rejected on measurement)
+
+**The lever.** The merged S4 call asked for `depth` and `is_specialized` on every FB. Neither answer can reach the
+record: depth comes from the D2477 pre-pass or from `classify_depth_focused()` (which overrides `raw_depth`), and
+`is_specialized` is derived from depth (BUG-186/D2485). Live config is `depth_focused_classification: true` +
+`merged_call_enabled: true`, so the merged depth answer is discarded in every configuration the corpus run uses.
+
+**What the measurement found.** The field has six homes, and only one is prose you would think to edit:
+
+| # | Home | What happened when it was left in |
+|---|------|-----------------------------------|
+| 1 | the user request line | dropped; model returned the fields anyway |
+| 2 | the framing sentence ("...discipline, domains, and ontological depth") | still asks |
+| 3 | the guidance block (physicist-chef-poet, 6 lines) | still asks |
+| 4 | the JSON schema the model must answer "ONLY" with | **the strictest contract in the prompt** |
+| 5 | every golden exemplar (they DEMONSTRATE the field) | teaches it by example |
+| 6 | `merged_cribs_classify()`'s VALIDATION + restated-enum retry (BUG-1439) | **a function, not prose** |
+
+Removing 2–5 worked: 25,782 → 22,832 chars (−11.4%), no mention survives, schema still valid. But arm B still
+returned both fields on 3/3 rows (larger responses, 2,298 vs 1,884 chars), and it was **2.5–4× slower** — 82.8 s /
+58.8 s / 50.3 s against 19.7 s / 21.6 s / 34.4 s — because a prompt that does not ask for depth reliably produces
+`"depth": null`, which trips home #6: a whole extra `classify_depth_focused()` call per row.
+
+**Verdict: rejected and reverted.** What survives is prefill only (~743 input tokens/FB) on a stage whose cost is
+output tokens — no output saving, no wall-clock saving, and a 3× latency regression as the price. That is the D-325
+ruler trap in a new costume: a lever that reads as a saving and is not one. `pipeline/stage4_merge.py`,
+`pipeline/stage4_merged_call.py` and `pipeline/s4_golden.py` are byte-identical to ce4e5b23 again.
+
+**Not built, recorded instead.** The coherent variant is cheap — keep ASKING for depth (the model stays
+in-distribution) and skip the validation+retry when the caller knows the answer is discarded. That saves an extra
+focused call *on a miss*, and a miss was 0/3 on the live arm: a rare-event saving, not a corpus-wide one. It is
+written down here so it can be weighed against this measurement rather than re-derived.
+
+**Evidence.** `governance/evidence/D2365_X10_depth_request_AB_20261120.json` — per-row records for both arms,
+request and response sizes, wall seconds, and the presence of every written field.

@@ -8,9 +8,9 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1706 decisions (census stamp b073638c3318eea2, 2026-11-19) · 1502 bugs (378 open / 1122 closed / 2 held; highest OPEN = BUG-1659) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1707 decisions (census stamp 6279ac76febaedd6, 2026-11-19) · 1504 bugs (378 open / 1124 closed / 2 held; highest OPEN = BUG-1659) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1706 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 967 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1706, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1707 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 968 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1707, D-2987/BUG-765)
 >
 > Open BUGS by severity (population = the census's 378 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 13 · 🟧 HIGH 110 · 🟨 MED 202 · 🟩 LOW 53 · UNLABELLED 0 (BUG-757) of 378 open.
 >
@@ -56862,3 +56862,83 @@ GATE 1b message and then restored byte-identically.
 
 Re-take:
 python3 tests/test_writer_contract_digest.py
+
+### BUG-1661 (HIGH, RESOLVED 2026-11-20 — LEVER MEASURED AND REJECTED, CODE REVERTED / D-3611) — THE DEPTH REQUEST CANNOT BE REMOVED FROM THE MERGED S4 PROMPT: THE FIELD HAS SIX HOMES, ONE OF THEM A VALIDATOR, AND ASKING LESS MADE THE STAGE 2.5-4x SLOWER
+
+**The finding.** D2365/X10 scheduled "stop asking the merged S4 call for a field nobody can write" as the next
+free lever: `depth` is overwritten at assembly by the D2477 pre-pass or by `classify_depth_focused()` (which
+overrides `raw_depth`), and `is_specialized` has been DERIVED from depth since BUG-186/D2485 and is never read from
+the model. Live config (`depth_focused_classification: true`, `merged_call_enabled: true`) discards the merged
+answer in every configuration the corpus run uses, so two JSON fields per FB on ~3,448 rows looked like pure waste
+in an output-token-bound stage. The premise was correct. The conclusion was not.
+
+**Measured (3 clusters x 2 arms, temp 0.0, gpt-oss-20b-MXFP4-Q8, nothing written but the receipt).**
+
+1. The request line is ONE of SIX homes. Dropping the fields there changed nothing — 13 keys returned, `depth` and
+   `is_specialized` included — because the system prompt declares them four more times: the framing sentence, the
+   physicist-chef-poet guidance block, **the JSON schema the model is told to answer "ONLY" with**, and the
+   "do not over-assign universal" caution. Every golden exemplar also DEMONSTRATES them. A prompt has as many
+   contracts as it has places that name a field, and the strictest one wins.
+2. Removing prose homes 2-5 worked to spec: system prompt 25,782 -> 22,832 chars (-2,950, -11.4%), zero remaining
+   mentions, schema valid. The strip is anchor-based (`_cut_between`) with a POSTCONDITION — the returned prompt
+   must not contain `depth` or `is_specialized` — so a future seventh home raises instead of shipping.
+3. The saving did not appear. Arm B returned BOTH fields on 3/3 rows (the model emits them from instruction bias
+   whether or not the prompt asks) and its responses were LARGER: 2,298 mean chars vs 1,884.
+4. The regression lives in the sixth home, which is not prose: `merged_cribs_classify()` VALIDATES `depth` against
+   `VALID_DEPTHS` and on any miss fires the D-3460a restated-enum retry, which is a whole extra
+   `classify_depth_focused()` call. A prompt that does not ask for depth reliably produces `"depth": null`, so the
+   retry fired on 3/3 arm-B rows: **82.8 s / 58.8 s / 50.3 s** against **19.7 s / 21.6 s / 34.4 s** for the arm that
+   asks.
+
+**The fix was to NOT ship it.** `pipeline/stage4_merge.py`, `pipeline/stage4_merged_call.py` and
+`pipeline/s4_golden.py` are byte-identical to ce4e5b23 again (`git checkout`); the new control file was deleted
+rather than left as orphaned machinery (C19). What survives is prefill only (~743 input tokens/FB) on a stage whose
+cost is output tokens — no output saving, no wall-clock saving, and a 3x latency regression as the price. Shipping
+that would have been the D-325 ruler trap in a new costume.
+
+**Recorded, not built.** The coherent variant: keep ASKING for depth (the model stays in-distribution) and skip the
+VALIDATION+RETRY when the caller knows the answer is discarded. It saves an extra focused call on a MISS — and a
+miss was 0/3 on the live arm. A rare-event saving, not a corpus-wide one; written into D-3611 so it can be weighed
+against this measurement instead of re-derived.
+
+**Measured.** `governance/evidence/D2365_X10_depth_request_AB_20261120.json` — both arms, per row: request chars,
+response chars, wall seconds, keys returned, and the presence of every field that IS written. Decision: D-3611.
+
+Re-take:
+python3 -c "import json;d=json.load(open('governance/evidence/D2365_X10_depth_request_AB_20261120.json'));print(d['mean_seconds'], d['arm_b_never_returned_discarded_fields'])"
+
+### BUG-1662 (HIGH, RESOLVED 2026-11-20) — A PROBE'S RECEIPT REPLACED THE CORPUS PASS'S EVIDENCE, SO A RECEIPT NOW REFUSES TO SHRINK
+
+**What happened, measured today.** A four-cluster probe was run without pinning `MAXWELL_RUN_ID`, so its receipt was
+written to `governance/evidence/BUG1465_GATE_RECEIPT_corpus-pass-20261112.json` — the tracked evidence of the corpus
+pass — and REPLACED it: `input_records` 24 -> 4, `served` 21 -> 3, `SERVABLE_CERTIFIED` 1 -> 0. The held LEDGER
+survived, because BUG-1656 made it cumulative; that is exactly what made the loss quiet. **The ledger grew while the
+receipt that describes it shrank.** The same defect as BUG-1656, one level up: a per-invocation artifact standing in
+for a cumulative one — and this time the artifact was the evidence of a run that had not even started.
+
+**The fix, and why it is a refusal.** `_refuse_to_shrink_a_receipt()` runs in `persist()` **BEFORE** the ledger
+write (ordering is the point: after the ledger write the ledger would describe a destroyed receipt), and raises when
+the existing receipt measures more `input_records` than the one in hand. Equal-size re-measurement and growth are
+allowed, so a legitimate full run replacing a probe is never blocked. An UNREADABLE prior receipt also refuses —
+overwriting evidence that cannot be read back is a silent loss, not a repair (C16). A receipt is a claim about ONE
+measurement; averaging or max()-ing two claims would invent a third that neither run made, which is why this refuses
+instead of merging.
+
+**The operator lesson (the guard is the backstop, not the rule).** Probe runs belong to
+`pipeline/probe_run.py`, which pins `MAXWELL_RUN_ID=probe` for exactly this reason (BUG-1442: "a child that does not
+pin MAXWELL_RUN_ID acts on run.default_id, which is the GENERATION"). This probe pinned nothing and landed on the
+generation's id.
+
+**Damage contained.** The tracked receipt was restored from git (`input_records` 24, `served` 21, certified 1). The
+probe's output — checkpoint, stale `.expected_count.json`, held ledger — was MOVED, never deleted (R-D410), to
+`knowledge pipeline/stage4_merge/corpus-pass-20261112.PROBE_SCRATCH_20261120T2246/`, so the corpus run starts from a
+coherent, empty S4 checkpoint instead of resuming 98 rows across 20 unrelated clusters whose `expected_count` (12)
+contradicted the file (98).
+
+**Measured.** 7/7 controls in `tests/test_receipt_shrink_guard.py`: a shrink is refused (and the message names the
+remedy), growth and equal re-measurement pass, a missing receipt is not a conflict, an unreadable receipt refuses,
+and the guard provably runs before the ledger write. `pipeline/source_quality.py --selftest` still PASS (the 5
+BUG-1656 merge controls are untouched).
+
+Re-take:
+python3 tests/test_receipt_shrink_guard.py && python3 pipeline/source_quality.py --selftest

@@ -515,6 +515,45 @@ def _write_text_crash_safe(text: str, path: Path) -> None:
             f"({len(back)} chars on disk vs {len(text)} intended) — refusing to report a receipt that is not there.")
 
 
+def _refuse_to_shrink_a_receipt(receipt_path: Path, receipt: dict[str, Any]) -> None:
+    """BUG-1662: a smaller measurement may not overwrite a larger one's evidence under the same run id.
+
+    Measured 2026-11-20: a four-cluster probe ran without pinning `MAXWELL_RUN_ID`, so its receipt was written
+    to `governance/evidence/BUG1465_GATE_RECEIPT_corpus-pass-20261112.json` — the tracked evidence of the corpus
+    pass — and replaced it (24 input records -> 4, served 21 -> 3, `SERVABLE_CERTIFIED` 1 -> 0). The held LEDGER
+    survived (BUG-1656's merge), which is exactly what made the loss quiet: the ledger grew while the receipt
+    that describes it shrank. This is BUG-1656 one level up — a per-invocation artifact standing in for a
+    cumulative one — so it gets the same answer: refuse, loudly, rather than merge two different measurements.
+
+    A refusal is the right outcome because a receipt is a claim about ONE measurement. Averaging or max()-ing two
+    claims would invent a third that neither run made. The operator's remedy is a distinct run id; the repository
+    already ships the instrument (`pipeline/probe_run.py` pins `MAXWELL_RUN_ID=probe`, BUG-1442).
+
+    Args:
+        receipt_path: where the receipt would be written (run-id scoped, from config).
+        receipt: the receipt about to be written.
+
+    Raises:
+        RuntimeError: if an existing receipt is unreadable, or measures more input records than this one.
+    """
+    if not receipt_path.exists():
+        return
+    try:
+        prior = json.loads(receipt_path.read_text(encoding="utf-8"))
+    except Exception as e:  # noqa: BLE001 - every failure here is a refusal, never a silent overwrite
+        raise RuntimeError(
+            f"BUG-1662: the existing receipt {receipt_path.name} is unreadable ({type(e).__name__}: {e}). "
+            f"Refusing to overwrite evidence that cannot be read back (C16).") from e
+    prior_in, new_in = prior.get("input_records"), receipt.get("input_records")
+    if isinstance(prior_in, int) and isinstance(new_in, int) and new_in < prior_in:
+        raise RuntimeError(
+            f"BUG-1662: refusing to replace {receipt_path.name} — it measures {prior_in} input records "
+            f"({prior.get('served')} served) but this run measures only {new_in}. A smaller run under the same "
+            f"run id destroys the larger run's evidence. Re-run under its OWN run id "
+            f"(`MAXWELL_RUN_ID=probe`, see pipeline/probe_run.py — BUG-1442), or delete the old receipt "
+            f"deliberately if it is really superseded.")
+
+
 def persist(held: list[dict], receipt: dict[str, Any], cfg: dict[str, Any], run_id: str) -> dict[str, str]:
     """Write the held sidecar and the receipt. Paths come from config templates (C12).
 
@@ -527,6 +566,9 @@ def persist(held: list[dict], receipt: dict[str, Any], cfg: dict[str, Any], run_
     g = cfg["gate"]
     held_path = (_ROOT / g["hold_output"].format(run_id=run_id)).resolve()
     receipt_path = (_ROOT / g["receipt"].format(run_id=run_id)).resolve()
+    # BUG-1662: BEFORE anything is written. The ledger merge is cumulative and would survive; the receipt would
+    # not, so checking after the ledger write would leave the ledger describing a measurement whose receipt is gone.
+    _refuse_to_shrink_a_receipt(receipt_path, receipt)
     merged = _merge_held(_read_jsonl(held_path), held)
     _write_jsonl_crash_safe(merged, held_path)
     chars = int(g["receipt_digest_chars"])

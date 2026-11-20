@@ -46502,3 +46502,43 @@ decisions:
     \ so the D-325 ruler can never again compare two identical arms and report\n\"the block changes nothing\".\n\nWHAT THIS ENTRY DOES NOT CLAIM. It does not claim the block was harmful — it was inert,\
     \ and inert is why it\nsurvived four taxonomy versions. It does not claim the classifier is now better. It claims only that a dead prompt\ncontract is no longer presented to future readers as a live\
     \ one.\n"
+- id: D-3611
+  state: ACTIVE
+  date: 2026-11-20
+  by: owner word ("continue with the next critical step starting with the highest leverage step"), applied to BUG-1661
+  category: S4 COST LEVER / REJECTED ON MEASUREMENT (C12, C16, R7; closes the D2365/X10 item the consequential order scheduled next)
+  title: The depth request stays in the merged S4 prompt — removing it saved no output, provoked a restated-enum retry, and made the stage 2.5-4x slower
+  bugs:
+  - BUG-1661
+  supersedes: []
+  files:
+  - governance/evidence/D2365_X10_depth_request_AB_20261120.json
+  decision: "THE LEVER AND WHY IT LOOKED FREE (BUG-1661). D2365/X10 observed that the merged S4 call asks for `depth` and\n`is_specialized` on every FB while neither answer can reach the record: at assembly\
+    \ \"Stage 3: USE\nLLM-CLASSIFIED DEPTH\" takes depth from the D2477 pre-pass when the pre-pass covered the cluster and otherwise\nfrom `classify_depth_focused()`, which OVERRIDES `raw_depth`; `is_specialized`\
+    \ has been DERIVED\n(`depth_val == \"specialized\"`) since BUG-186/D2485 and is never read from the model at all. Live config has\n`depth_focused_classification: true` and `merged_call_enabled: true`,\
+    \ so the merged depth answer is discarded in\nEVERY configuration the corpus run uses. On an output-token-bound stage, asking for two discarded JSON fields on\n~3,448 rows looks like pure waste.\n\n\
+    WHAT WAS MEASURED BEFORE DECIDING (3 clusters x 2 arms, temp 0.0, model gpt-oss-20b-MXFP4-Q8, nothing written):\n\n  (1) The prompt has SIX homes for the field, not one. Dropping the fields from the\
+    \ request line alone changed\n      nothing: the returned object still carried 13 keys including `depth` and `is_specialized`, because the\n      system prompt declares them FOUR more times — a framing\
+    \ sentence, a guidance block, the JSON schema the\n      model is told to answer \"ONLY\" with, and the \"do not over-assign universal\" caution — and every golden\n      exemplar DEMONSTRATES them.\
+    \ A prompt has as many contracts as it has places that name a field, and the\n      strictest one wins.\n  (2) Removing all five prose homes worked exactly as designed: system prompt 25,782 -> 22,832\
+    \ chars\n      (-2,950, -11.4%), zero remaining mentions, schema still valid. The strip is anchor-based with a\n      POSTCONDITION (no `depth`, no `is_specialized` in the output) so a new mention raises\
+    \ instead of shipping.\n  (3) The saving still did not appear. Arm B returned `depth` AND `is_specialized` on 3/3 rows — the model emits\n      them from instruction bias whether or not the prompt asks\
+    \ — and its responses were LARGER (2,298 vs 1,884\n      chars mean).\n  (4) The regression was in the SIXTH home, which is not prose: `merged_cribs_classify()` VALIDATES `depth`\n      against VALID_DEPTHS\
+    \ and, on any miss, fires the restated-enum retry (BUG-1439) — a whole extra\n      `classify_depth_focused()` call. A prompt that does not ask for depth reliably yields `\"depth\": null`, so\n    \
+    \  the retry fired on 3/3 arm-B rows: 82.8 s / 58.8 s / 50.3 s against 19.7 s / 21.6 s / 34.4 s for the arm\n      that asks.\n\nTHE CHOICE: REJECT AND REVERT. The residue that survives measurement\
+    \ is prefill only (~743 input tokens/FB),\non a stage whose cost is OUTPUT tokens; it buys no output and no wall-clock. Shipping a mechanism whose measured\neffect is a 3x latency regression, in exchange\
+    \ for a discount on the cheaper half of a local inference bill,\nis the D-325 ruler trap in a new costume: a lever that reads as a saving and is not one. The code was reverted\nto ce4e5b23's state.\n\
+    \nWHAT WAS DELIBERATELY NOT BUILT. The coherent version of the lever exists and is cheap: keep ASKING for depth\n(the model stays in-distribution, output unchanged) and skip the VALIDATION+RETRY when\
+    \ the caller already knows\nthe answer is discarded. That removes an extra focused call on a miss — but a miss was 0/3 on the live arm, so\nthe expected saving is a rare-event saving, not a corpus-wide\
+    \ one. Recorded here rather than built, so a future\nreader can weigh it against a real measurement instead of re-deriving this one.\n\nWHAT THIS ENTRY DOES NOT CLAIM. It does not claim the depth answer\
+    \ is valuable in the merged prompt — it is\ndiscarded, and that remains true. It claims that removing it does not save anything measurable, and that the\ncost of removing it sits in a validator nobody\
+    \ counted as a consumer of the field.\n"
+  verification: 'Measured, not asserted: governance/evidence/D2365_X10_depth_request_AB_20261120.json (raw per-row records, both
+
+    arms, request/response sizes, wall seconds, presence of every written field). The reverted tree is byte-identical
+
+    to ce4e5b23 for pipeline/stage4_merge.py, pipeline/stage4_merged_call.py and pipeline/s4_golden.py (git checkout),
+
+    so no unreviewed prompt change reaches the corpus run.
+
+    '

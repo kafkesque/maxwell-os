@@ -826,6 +826,22 @@ stage2_supervisor:
   max_restarts: 8            # bounded: a run that dies 8 times is a defect, not bad luck
   restart_delay_seconds: 60  # gap between an unexpected exit and the resume
   heartbeat_log: s2_supervisor.jsonl   # written beside the run's stage2 checkpoint directory
+stage2_lane_guard:
+  #: BUG-1633/BUG-1637 (2026-11-19/20): the supervisor guards a lane that is still RUNNING. Nothing guarded a
+  #: lane that had STOPPED — the engine has had a launchd job since BUG-802, the pipeline had a runbook step a
+  #: human must remember. MEASURED: 128.7 h of 140.1 h lost to two human-dependent events (a shutdown, a logout).
+  #: pipeline/s2_lane_guard.py answers ALIVE/DEAD/PAUSED and starts a lane only when it is DEAD and not PAUSED.
+  #: THIS KEY IS THE ONE HOME for how often that answer is re-taken; both installers read it (C12: a second
+  #: home is a second truth — the agent installer's hardcoded 300 is retired with the agent, see BUG-1637).
+  interval_seconds: 300   # mirrors the engine job's own self-healing interval (its BUG-802 LIMB B comment)
+  stall_window_home: stage2_supervisor.stall_kill_seconds  # the guard's heartbeat limb reuses the supervisor's
+                                                            # own kill bar rather than inventing a second threshold
+  #: DOMAIN, and why it is stated here rather than only in the plist: a guard that lives in gui/<uid> is
+  #: destroyed by the exact event it guards against. MEASURED 2026-11-19T23:57:39 logout -> 23:58:52 lane
+  #: SIGTERM (exit -15) -> the job was ABSENT (launchd "Could not find job with label") until login.
+  #: gui/<uid> survives neither logout nor reboot; user/<uid> survives logout only and cannot be bootstrapped
+  #: without root (measured: "Bootstrap failed: 5: Input/output error"); the system domain survives both.
+  domain: system          # accepted: system (LaunchDaemon, needs sudo once) | gui (LaunchAgent, legacy, lossy)
 stage2_advisor:
   #: OWNER WORD 2026-11-14 (later turn, and it WINS): "I dont want to use paid api, if you use api use then free
   #: tier cloud api if its faster". So the seat is a FREE rung, and it is the one rung that has EVIDENCE:

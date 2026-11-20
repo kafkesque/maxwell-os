@@ -2,8 +2,8 @@
   "schema_version": "1.2",
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
-  "total_ids": 1478,
-  "open_n": 374,
+  "total_ids": 1479,
+  "open_n": 375,
   "closed_n": 1102,
   "held_n": 2,
   "c15_threshold": 5,
@@ -4336,6 +4336,19 @@
         "pipeline/stamp.py",
         "run_provenance.json",
         "stage5_verify.py"
+      ]
+    },
+    {
+      "id": "BUG-1637",
+      "title": "(HIGH, OPEN, 2026-11-20) \u2014 the lane guard is installed in the domain a logout destroys",
+      "events": 1,
+      "retake": true,
+      "artifacts": [
+        "checkpoint.jsonl",
+        "config/pipeline_config.yaml",
+        "pipeline/install_s2_lane_daemon.sh",
+        "pipeline/s2_lane_guard.py",
+        "s2_supervisor.jsonl"
       ]
     }
   ],

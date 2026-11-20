@@ -1217,3 +1217,41 @@ is the cheapest possible way to un-observe one while still printing its complain
 
 **Where it bites hardest:** the commit boundary, exactly where several rails are chained behind one `&&`. Every rail in
 `preflight_commit.py` is safe because it runs INSIDE one process; the danger is the ad-hoc shell around it.
+
+## WORKING RULE (2026-11-20) — A GUARD MUST LIVE IN A DOMAIN THAT SURVIVES THE FAILURE IT GUARDS
+
+**A self-healing job whose home is destroyed by the failure it heals is not self-healing. It is a second copy of
+the failure.** BUG-1637, measured: the lane guard was built, installed, selftested 12/12 and did its job — and then
+the owner logged out at 23:57:39, `gui/501` was torn down, the lane got SIGTERM (`exit_code -15` at 22:59:12Z) and
+the GUARD was removed from the domain with it. `launchd` then said `Could not find job with label
+com.maxwellos.s2-lane` at 01:00:51, 03:57:48, 07:00:51 and 10:00:51 — four independent readings that it did not
+exist — and the lane was only resumed at 10:19:37, after login. 10 h 20 m lost, to a guard that was present and
+correct and unreachable.
+
+**The rule, in the order it must be applied:** before building any supervisor, watchdog or resume hook, name the
+FAILURE CLASSES it must survive (SIGKILL, logout, reboot, sleep, engine-down, network-down) and then name the
+DOMAIN whose lifetime is strictly longer than all of them. Measured on this host:
+
+| domain | survives SIGKILL | survives logout | survives reboot | cost to join |
+|---|---|---|---|---|
+| process tree launched from a shell | no | no | no | — |
+| `gui/<uid>` (LaunchAgent in `~/Library/LaunchAgents`) | yes (KeepAlive) | **NO** | no (reloaded at login) | none |
+| `user/<uid>` (`launchctl bootstrap user/<uid>`) | yes | yes | partial | **root** (measured: `Bootstrap failed: 5: Input/output error`) |
+| `system` (`/Library/LaunchDaemons`, `UserName=<user>`) | yes | **yes** | **yes** | **root, once** |
+
+**Corollary 1 — co-domain, or the guard feeds the failure.** A guard that resurrects a service into a domain where
+the service's DEPENDENCY is also dead is a loop generator. The engine is a `gui/501` agent; promoting only the lane
+guard would restart the lane into `Connection refused at http://localhost:11435` and burn the supervisor's
+`max_restarts: 8` before quitting. Guard, engine and lane must share a domain. **This is the same class as BUG-1181
+(unloading any resident model stops the shared scheduler): one component's lifetime silently setting another's.**
+
+**Corollary 2 — one home, and the old home must be RETIRED IN THE SAME TRANSACTION.** Two guards can both read
+`DEAD` inside one `StartInterval` and both start a supervisor, appending the same claims twice — BUG-802's shape,
+on a file instead of a port. The installer therefore `mv`s the agent plist to `*.retired-<stamp>` (never `rm`) and
+REFUSES to continue if the old job is still loaded. A migration that leaves both homes enabled is not a migration.
+
+**Corollary 3 — probe the NEW domain's permissions before adopting it, with the verb that matters.** A daemon has a
+different TCC subject than a GUI agent, so the BUG-940 measurement (import/listdir/write into the run dir succeed;
+`ls` of the repo root denied) does NOT transfer. The installer runs a throwaway probe daemon that imports a repo
+module, lists and writes the run directory, and reports `PROBE: PASS|FAIL`; on FAIL it changes nothing. D-3273: a
+verdict may not claim more than its instrument — and "it should work as root" is not an instrument.

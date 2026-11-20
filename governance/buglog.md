@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1703 decisions (census stamp e81c79df0951b1e9, 2026-11-19) · 1478 bugs (374 open / 1102 closed / 2 held; highest OPEN = BUG-1635) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1703 decisions (census stamp e81c79df0951b1e9, 2026-11-19) · 1479 bugs (375 open / 1102 closed / 2 held; highest OPEN = BUG-1637) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1703 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 964 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1703, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 374 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 13 · 🟧 HIGH 108 · 🟨 MED 200 · 🟩 LOW 53 · UNLABELLED 0 (BUG-757) of 374 open.
+> Open BUGS by severity (population = the census's 375 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 13 · 🟧 HIGH 109 · 🟨 MED 200 · 🟩 LOW 53 · UNLABELLED 0 (BUG-757) of 375 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -65,7 +65,7 @@
 >
 > **Open bugs, most severe first:** 🟥 BUG-264 · 🟥 BUG-464 · 🟥 BUG-465 · 🟥 BUG-468 · 🟥 BUG-475 · 🟥 BUG-484 · 🟥 BUG-524 · 🟥 BUG-559 · 🟥 BUG-638 · 🟥 BUG-642 · 🟥 BUG-650 · 🟥 BUG-651.
 >
-> _the face is a VIEW: 12 of 374 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 375 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 <!-- GOV-INDEX:END -->
 
 <!-- GOV-HISTORY:START (D-2981/D-2986) - below this line a face makes NO LIVE CLAIM: the INDEX sections are declared HAND INDEXES (row-joined on every run of the rail, never the authority) and the rest is DATED HISTORY (append-only). The DERIVED block above is the ONE authority for the current state. -->
@@ -54997,3 +54997,139 @@ the second pause stopped all three processes cleanly and the resume closed the a
 Re-take:
     python3 pipeline/s2_lane_guard.py --selftest
     Expected today: `12/12 controls passed`, including `(12) MUTANT: parse_pid returns None for an args-only row`.
+
+## BUG-1637 (HIGH, OPEN, 2026-11-20) — the lane guard is installed in the domain a logout destroys
+
+**HEADLINE: the guard built to resurrect a dead lane died with it, because both live in `gui/501`.**
+`pipeline/s2_lane_guard.py` was installed on 2026-11-19 21:54 local as a LaunchAgent
+(`~/Library/LaunchAgents/com.maxwellos.s2-lane.plist`, `RunAtLoad` + `StartInterval 300` +
+`KeepAlive{SuccessfulExit:false}`). A **logout** tears down the whole `gui/501` bootstrap namespace, so the
+guard was removed at the same instant as the lane it watches, and stayed absent for 10 h 20 m.
+
+### The measured chain (primary instruments, not inference)
+
+| local (+0100) | instrument | reading |
+|---|---|---|
+| 2026-11-19 23:57:39.776 | `log show` / `loginwindow` `SessionLogoutManager startLogout` | `logoutType:1 - Logout`, `showConfirmation:1, contDownTime:60` — a HUMAN logout, 60 s countdown |
+| 23:58:51.602 & 23:58:52.085 | `log show` / `launchd` | `[0] => gui/501/com.maxwellos.s2-lane` — the job is being torn out of the domain |
+| 23:58:52 | `pmset -g log` | `PID 83302(caffeinate) ClientDied PreventSystemSleep ... 01:49:41` — the lane's `caffeinate -is` wrapper released its assertions |
+| 23:58:52 | attempt stdout (retained) | last lines: `cluster_41514_s4: attempt 1/3 failed — Connection refused at localhost:11435`, then `attempt 2/3`, then nothing — the ENGINE (also a gui/501 agent) died first, then the lane |
+| 2026-11-19T22:59:12Z | `s2_supervisor.jsonl` | `"event": "exit", "exit_code": -15` — SIGTERM, session teardown |
+| 2026-11-20 01:00:51 / 03:57:48 / 07:00:51 / 10:00:51 | `log show` / `launchd` | `E [user/501:] Could not find job with label com.maxwellos.s2-lane` — FOUR independent readings that the guard did not exist |
+| 2026-11-20 10:17:05 | `log show` / `loginwindow` | `LoginTransition` — login; loginwindow pid 22440 -> 85835 (a NEW GUI session) |
+| 10:17:38 | engine log | `BatchedEngine loaded: Phi-4-mini-instruct-8bit` — the engine came back only because of login |
+| 10:19:37 | `~/Library/Logs/maxwell/s2-lane.out.log` | `age=37267s ... verdict=DEAD` -> `▶️  STARTED supervisor pid=87646 ... caffeinate=yes` |
+
+**Loss: 37,225 s = 10 h 20 m 25 s of wall clock, and it is the SECOND time a human-dependent event did this**
+(the first was the 2026-11-14 20:37Z death -> 2026-11-19 20:35Z resume, 119.6 h). Running total against
+152.9 h of elapsed lane life: ~12.8 h of compute = **8.4% duty cycle**.
+
+### Why this is a CLASS of defect, not an incident
+
+The repair for BUG-1633 asked "is there a guard?" and answered yes. It did not ask the prior question:
+**does the guard live in a domain that survives the failure it guards against?** It does not.
+`gui/<uid>` survives neither logout nor reboot. Measured alternatives:
+
+- `launchctl bootstrap user/501 <plist>` -> `Bootstrap failed: 5: Input/output error / Try re-running the
+  command as root`. The `user/501` domain DOES exist (`launchctl print user/501`: `type = user`,
+  `session = Background`, `creator = bluetoothd[429]`) and would survive a logout, but it cannot be joined
+  without root.
+- `/Library/LaunchDaemons` (the `system` domain) survives logout AND reboot. It needs sudo once.
+- **Therefore the durable fix is a human-gated sudo step, and there is no zero-sudo alternative.** Stated
+  plainly rather than dressed up: preventing this loss requires one password entry, once.
+
+**A second cascade, and it compounds:** promoting ONLY the guard produces a lane that restarts into a dead
+endpoint, because the ENGINE is a gui/501 agent too. The evidence is in the same log — the child's last
+actions were `Connection refused at http://localhost:11435`. Guard and engine must share a domain, or the
+guard burns the supervisor's 8 restarts against a socket nobody is listening on and quits.
+
+### The repair (WRITTEN, NOT INSTALLED — the install is a sudo gate)
+
+- `pipeline/install_s2_lane_daemon.sh` — probes TCC **inside** the system domain before adopting anything
+  (a daemon has a different TCC subject than a GUI agent, so the BUG-940 measurement does not transfer;
+  D-3273: a verdict may not claim more than its instrument). On `PROBE: FAIL` it changes NOTHING and the GUI
+  agent stays. On pass it retires the agent (`mv` to `*.retired-<stamp>`, never `rm`), because two homes are
+  two guards and two guards can both answer DEAD in the same second (BUG-802's shape on one checkpoint).
+- `config/pipeline_config.yaml :: stage2_lane_guard` — the ONE home for `interval_seconds` (300),
+  `stall_window_home` (the supervisor's own `stall_kill_seconds`, not a second threshold) and `domain`.
+  The agent installer's hardcoded `INTERVAL_SECONDS=300` was a C12 second-truth and is retired with it.
+
+**Re-take (the headline is the DOMAIN, not the presence): one command, no sudo, prints a verdict.**
+
+    python3 - <<'PY'
+    import subprocess as s, os
+    uid = os.getuid(); LABEL = "com.maxwellos.s2-lane"
+    def loaded(dom):
+        return s.run(["launchctl", "print", f"{dom}/{LABEL}"], capture_output=True).returncode == 0
+    sysd, guid = loaded("system"), loaded(f"gui/{uid}")
+    print(f"system={sysd}  gui/{uid}={guid}  ->", "ONE HOME, survives logout (FIXED)" if sysd and not guid
+          else "grep -rn 'Could not find job' via: log show --predicate 'eventMessage CONTAINS \\"s2-lane\\"'"
+          if (sysd and guid) else "ONE HOME, dies with a logout (BUG-1637 OPEN)" if guid else "NO HOME (lane unguarded)")
+    PY
+
+    # measured TODAY (before the sudo install):  system=False  gui/501=True  -> BUG-1637 OPEN
+    # after `sudo bash pipeline/install_s2_lane_daemon.sh`: system=True  gui/501=False  -> FIXED
+    # two True is ALSO a failure: two guards can both read DEAD in one interval and start twice (BUG-802 shape).
+
+The second reading, which shows the guard failing rather than merely absent:
+
+    log show --start "2026-11-19 23:55:00" --end "2026-11-20 10:30:00" \
+      --predicate 'eventMessage CONTAINS "Could not find job with label com.maxwellos.s2-lane"' --style compact
+    #   before the fix: four rows (01:00:51, 03:57:48, 07:00:51, 10:00:51) -- the guard did not exist
+    #   after the fix:  zero rows, because a system-domain job is not destroyed by a logout
+
+**Status: OPEN.** The defect is measured and the repair is written and syntax-checked; installing it needs
+sudo, so it is the owner's step. Until then every logout costs up to the length of the logout.
+
+---
+
+### FALSIFICATION RECEIPT 2026-11-20 — the DEAD→START branch is PROVEN, and two of my own readings were wrong
+
+BUG-1633 shipped with a caveat: the DEAD→START branch was **declared, not proven**. It is now proven on real
+data, verbatim from `~/Library/Logs/maxwell/s2-lane.out.log`:
+
+    s2_lane_guard: run=corpus-pass-20261112 checkpoint=checkpoint.jsonl age=37267s stall_window=1800s paused=False processes=0 verdict=DEAD
+    retained the previous attempt log -> s2_supervisor.attempt01.20261120T091937Z__d54c9e761db4c2a0.log
+    ▶️  STARTED supervisor pid=87646 run_id=corpus-pass-20261112 caffeinate=yes stdout=corpus-pass-20261112.supervisor.20261120T091937Z.out
+
+and the lane it started is alive and advancing (`system` processes 87646 supervisor / 87649 caffeinate /
+87685 child; checkpoint 37,315,736 B -> 37,378,649 B).
+
+**Two of my own readings in this session were wrong, and both are corrected here rather than quietly dropped:**
+
+1. **"the engine was down this morning, refusals at 09:19→10:17."** Wrong. The retained attempt log is the
+   *previous* attempt (the `retain_attempt_log` copy is taken BEFORE spawning, so the file's content is last
+   night's run and only its mtime is today's). Its header reads `Resuming: 2550 clusters processed -> 2152 FBs
+   / Remaining: 1987`, which is the 22:09 resume, and it ends at `[467/1987]` with the `Connection refused`
+   lines. So the refused calls belong to 23:58 — the engine was torn down by the logout 13 seconds before the
+   lane was, and the wrapper's SIGTERM beat the third retry. The engine was NOT down this morning.
+2. **"2017 clusters remain in lane 1."** Wrong. `4537 - 2017` came from treating the resume counter as the
+   checkpoint row count. The live attempt prints `[14/1522]`: the resume filter counts *processed clusters*
+   (including `NULL/skip` rows that never write a checkpoint row), so **remaining = 1,522** and processed =
+   3,015, while the checkpoint holds 2,522 rows. The three numbers are three different populations and only
+   the first one is a work queue (the same conflation as BUG-1632's `17,905`).
+
+Why the failure is worth recording at all: it is the same shape as the original BUG-1633 finding — a
+*verdict* ("the guard is installed") that was true and did not answer the question that mattered
+(*can the guard be reached when it is needed*). D-492: a control that cannot be seen to fail is not a
+control. Both the guard and its home are now measured by an instrument that shows them failing.
+
+---
+
+### LANE ARITHMETIC CORRECTED 2026-11-20 — lane 1 has 1,522 clusters left, not 1,987
+
+Read from the live attempt's own line `[14/1522]` at 2026-11-20T09:24Z:
+
+    lane 1 target            4,537 convergent clusters
+    processed                3,015   (resume filter's own count)
+    remaining                1,522
+    checkpoint rows          2,522   (NOT the queue: NULL/skip rows write nothing, D-2154 batches 5)
+    rate, live               14 clusters / ~5 min = ~21 s/cluster (heavier head of the queue; 15.3 s measured
+                             over 20 beats last night, 14.0 s measured over the 22:09->23:58 attempt)
+    expected lane-1 finish   1,522 x 15.3 s = 23,287 s = 6.5 h of COMPUTE
+                             (8.9 h at the current 21 s/cluster)
+
+So lane 1 is not a multi-day job. It is a ~7-9 h compute job that has been spread across 152.9 h of wall clock
+because of two human-dependent interruptions (119.6 h + 10.3 h). **The remaining work was never the problem;
+the duty cycle was.** Lane 2 (13,368 single-source clusters) is still UNMEASURED and must not be quoted as a
+duration until the `--limit 20 --only-single-source` probe returns a number (D-3273).

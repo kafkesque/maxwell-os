@@ -2,9 +2,9 @@
   "schema_version": "1.2",
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
-  "total_ids": 1496,
-  "open_n": 380,
-  "closed_n": 1114,
+  "total_ids": 1500,
+  "open_n": 382,
+  "closed_n": 1116,
   "held_n": 2,
   "c15_threshold": 5,
   "c15_must_append_to_handoffs": true,
@@ -4334,19 +4334,6 @@
       ]
     },
     {
-      "id": "BUG-1645",
-      "title": "(MED, OPEN 2026-11-20) \u2014 THE D2265/D2481 CRIBS PRE-PASS IS DEAD CODE AT THE SHIPPED CONFIG, SO TWO OF THE FOUR CLAIMED RESUME SIDECARS HAVE",
-      "events": 2,
-      "retake": true,
-      "artifacts": [
-        "config/pipeline_config.yaml",
-        "cribs.json",
-        "pipeline/stage4_merge.py",
-        "scripts/s4_sidecar_census.sh",
-        "stage4_merge.py"
-      ]
-    },
-    {
       "id": "BUG-1646",
       "title": "(MED, OPEN 2026-11-20) \u2014 THE REGISTER'S SYNCHRONISATION IS SOUND AND ITS TRIAGE IS NOT: NOTHING RE-EXAMINES AN OPEN BUG AGAINST THE TREE,",
       "events": 2,
@@ -4389,7 +4376,7 @@
     {
       "id": "BUG-1653",
       "title": "(HIGH, OPEN 2026-11-20) \u2014 THREE CLASSIFICATION AXES HAVE COLLAPSED TO ONE VALUE EACH, AND ONE OF THEM IS SERVING \"emerging\" AS A LABEL",
-      "events": 1,
+      "events": 2,
       "retake": true,
       "artifacts": [
         "config/content_types.yaml",
@@ -4407,6 +4394,39 @@
       "artifacts": [
         "pipeline/stage4_merge.py",
         "pipeline/stage4_merge/corpus-pass-20261112/checkpoint.jsonl"
+      ]
+    },
+    {
+      "id": "BUG-1656",
+      "title": "(HIGH, OPEN 2026-11-20) \u2014 THE SOURCE-QUALITY HELD SIDECAR IS OVERWRITTEN PER INVOCATION, SO A HELD CLUSTER HAS NO DURABLE RECEIPT AND A",
+      "events": 1,
+      "retake": true,
+      "artifacts": [
+        "held_source_quality.jsonl",
+        "pipeline/source_quality.py",
+        "pipeline/stage4_merge/corpus-pass-20261112/held_source_quality.jsonl"
+      ]
+    },
+    {
+      "id": "BUG-1657",
+      "title": "(MED, OPEN 2026-11-20) \u2014 TWO CONFIG FILES DECLARE TWO DIFFERENT CURRENT TAXONOMY VERSIONS, AND EVERY ROW IS STAMPED WITH WHICHEVER ONE ITS",
+      "events": 1,
+      "retake": true,
+      "artifacts": [
+        "config/pipeline_config.yaml",
+        "config/taxonomy.yaml",
+        "stage4_merge.py",
+        "taxonomy.yaml"
+      ]
+    },
+    {
+      "id": "BUG-1658",
+      "title": "(HIGH, OPEN 2026-11-20) \u2014 THE BATCH SPEED PATH DROPS THE jargon FIELD ENTIRELY (0/23 vs 24/25 on the merged path), SO THE LEVER TRADES A",
+      "events": 1,
+      "retake": true,
+      "artifacts": [
+        "pipeline/stage4_merge/corpus-pass-20261112/checkpoint.jsonl",
+        "stage4_merge.py"
       ]
     }
   ],
@@ -5522,9 +5542,11 @@
     "BUG-1641",
     "BUG-1643",
     "BUG-1644",
+    "BUG-1645",
     "BUG-1648",
     "BUG-1649",
-    "BUG-1650"
+    "BUG-1650",
+    "BUG-1655"
   ],
   "held": [
     {

@@ -2,20 +2,21 @@
   "action": "hold",
   "axis": "severity",
   "census_rows": 1530,
-  "certified": 0,
-  "certifying_share": 0.0,
-  "digest": "d358bf01be982548",
+  "certified": 1,
+  "certifying_share": 0.0417,
+  "digest": "033c5bc5083bb33c",
   "gate": "BUG-1465",
   "held": 3,
-  "input_records": 20,
-  "kept": 17,
+  "input_records": 24,
+  "kept": 21,
   "labelled_breakdown": {
-    "contaminated": 7,
-    "intact": 10
+    "contaminated": 9,
+    "intact": 11
   },
-  "served": 17,
+  "served": 21,
   "tally": {
     "HELD_ALL_CORRUPT": 3,
-    "SERVABLE_LABELLED": 17
+    "SERVABLE_CERTIFIED": 1,
+    "SERVABLE_LABELLED": 20
   }
 }

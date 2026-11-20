@@ -1,0 +1,37 @@
+{
+  "schema_version": "1",
+  "in_dir": "knowledge pipeline/stage4_merge/corpus-pass-20261112",
+  "declared": "2026-11-20",
+  "floor": 0.9,
+  "types": {
+    "principle": {
+      "n": 37,
+      "record_conformant": 11,
+      "conformance": 0.2973,
+      "fields": {
+        "application": {
+          "n": 37,
+          "shape_held": 32,
+          "conformance": 0.8649,
+          "faults": {
+            "missing:rationale": 5
+          }
+        },
+        "elaboration": {
+          "n": 37,
+          "shape_held": 37,
+          "conformance": 1.0,
+          "faults": {}
+        },
+        "failure_mode": {
+          "n": 37,
+          "shape_held": 11,
+          "conformance": 0.2973,
+          "faults": {
+            "sentences<2": 26
+          }
+        }
+      }
+    }
+  }
+}

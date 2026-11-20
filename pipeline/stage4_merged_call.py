@@ -842,8 +842,10 @@ transport may not write a different shape, and `_pre_classified` REPLACES the me
 this prompt is the ONLY writer for every pre-classified cluster):
 """ + writer_style_prompt_block() + """
 - keywords: 3-5 specific search terms, comma-separated. RETRIEVAL labels, not explanations.
-- jargon: OMIT this key entirely if no specialized terms exist. Only include when a non-expert
-  would not understand specific terms used in the FB. NEVER copy keywords into jargon.
+- jargon: ALWAYS return the `jargon` object — `{}` when no term needs explaining (BUG-1658: an
+  omitted key is an unmeasured blank, an empty object is an explicit "none", and the blanket
+  "OMIT this key" licence measured 0/23 jargon on the batched path against 24/25 merged).
+  Only include terms a non-expert would not understand. NEVER copy keywords into jargon.
 
 FOR EACH FB, return a SEPARATE JSON object with:
 {

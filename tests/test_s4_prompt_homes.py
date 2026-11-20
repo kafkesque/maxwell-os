@@ -150,6 +150,24 @@ def test_empty_config_refuses_instead_of_un_constraining() -> None:
     finally:
         CT._CT = saved
 
+# ── BUG-1658: the jargon key must be MANDATORY on the batched path ────────────
+# Measured 2026-11-20 on the same population in one sitting: the batched prompt
+# yielded `jargon` on 0/23 rows while the merged prompt yielded 24/25. Nothing in the
+# write path differs (stage4_merge.py:1954 copies jargon on both paths), so the cause
+# is the prompt's own blanket licence ("OMIT this key entirely if no specialized
+# terms exist"), which a 4-FB batch answers by taking the cheapest route and dropping
+# the key. The repair keeps the anti-fabrication intent and removes the licence: the
+# KEY is mandatory, the VALUE may be {}. These controls are BATCH-PATH ONLY and the
+# asymmetry with the merged prompt is deliberate and measured — the merged prompt is
+# left unchanged because it already yields 24/25 and changing a working path needs its
+# own measurement. The divergence is therefore DECLARED, not drift.
+def test_batch_prompt_requires_the_jargon_key() -> None:
+    assert "ALWAYS return the `jargon` object" in MC.BATCH_CRIBS_CLASSIFY_SYSTEM
+
+
+def test_batch_prompt_carries_no_blanket_jargon_omit_licence() -> None:
+    assert "OMIT this key entirely" not in MC.BATCH_CRIBS_CLASSIFY_SYSTEM
+
 
 def _main() -> int:
     """Standalone runner (same controls, no pytest dependency) for a pre-commit eyeball."""

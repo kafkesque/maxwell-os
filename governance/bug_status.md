@@ -2,7 +2,7 @@
 
 Re-derive with `python3 scripts/bug_status.py` (source: `governance/buglog.md`).
 
-**380 open** / 1114 closed / 2 held of 1496 ids.
+**382 open** / 1116 closed / 2 held of 1500 ids.
 C15 append-to-handoffs required: **True** (threshold 5).
 Re-take gate (D-3600): **0 new / 352 legacy** open id(s) carry no runnable re-take command
 (boundary BUG-1620; the legacy ceiling is shrink-only, so this number may fall and may not rise).
@@ -386,13 +386,15 @@ closure that no header event records (BUG-481). They stay counted OPEN - the hea
 | BUG-1635 | (MED, OPEN, 2026-11-19) — the corpus provenance stamp is per-ATTEMPT, not per-RUN: every resume re-stamps the run with a different commit, | 1 | yes |
 | BUG-1638 | (HIGH, OPEN, 2026-11-20) — the declared singleton lock is not in force on the S2 lane path | 1 | yes |
 | BUG-1642 | (MED, OPEN, 2026-11-20) — at boot the guard tracebacks once per 60 s until the corpus tree is presented | 1 | yes |
-| BUG-1645 | (MED, OPEN 2026-11-20) — THE D2265/D2481 CRIBS PRE-PASS IS DEAD CODE AT THE SHIPPED CONFIG, SO TWO OF THE FOUR CLAIMED RESUME SIDECARS HAVE | 2 | yes |
 | BUG-1646 | (MED, OPEN 2026-11-20) — THE REGISTER'S SYNCHRONISATION IS SOUND AND ITS TRIAGE IS NOT: NOTHING RE-EXAMINES AN OPEN BUG AGAINST THE TREE, | 2 | yes |
 | BUG-1647 | (HIGH, OPEN 2026-11-20) — AN EMPTY `--cluster` MEANS "NO FILTER" AND RAN THE WHOLE CORPUS, SO A ONE-CHARACTER FAILURE IN A SHELL VARIABLE | 2 | yes |
 | BUG-1651 | (MED, OPEN 2026-11-20) — `test_leg_caller_inventory_is_declared_both_directions` FAILS ON TWO UNDECLARED DIRECT LEG CALLERS | 2 | yes |
 | BUG-1652 | (HIGH, OPEN 2026-11-20) — THE WRITER-STYLE FLOOR IS MEASURING A PUNCTUATION FINGERPRINT, NOT THE FORM: SUBSTANCE IS ~90%, THE STRICT COUNT | 1 | yes |
-| BUG-1653 | (HIGH, OPEN 2026-11-20) — THREE CLASSIFICATION AXES HAVE COLLAPSED TO ONE VALUE EACH, AND ONE OF THEM IS SERVING "emerging" AS A LABEL | 1 | yes |
+| BUG-1653 | (HIGH, OPEN 2026-11-20) — THREE CLASSIFICATION AXES HAVE COLLAPSED TO ONE VALUE EACH, AND ONE OF THEM IS SERVING "emerging" AS A LABEL | 2 | yes |
 | BUG-1654 | (HIGH, OPEN 2026-11-20) — THE RESUME LOGIC PRESERVES PRE-FIX ROWS, SO THE 12 DEFECTIVE FBs WILL FLOW INTO THE STORE UNLESS SOMETHING | 1 | yes |
+| BUG-1656 | (HIGH, OPEN 2026-11-20) — THE SOURCE-QUALITY HELD SIDECAR IS OVERWRITTEN PER INVOCATION, SO A HELD CLUSTER HAS NO DURABLE RECEIPT AND A | 1 | yes |
+| BUG-1657 | (MED, OPEN 2026-11-20) — TWO CONFIG FILES DECLARE TWO DIFFERENT CURRENT TAXONOMY VERSIONS, AND EVERY ROW IS STAMPED WITH WHICHEVER ONE ITS | 1 | yes |
+| BUG-1658 | (HIGH, OPEN 2026-11-20) — THE BATCH SPEED PATH DROPS THE jargon FIELD ENTIRELY (0/23 vs 24/25 on the merged path), SO THE LEVER TRADES A | 1 | yes |
 
 **HELD 2** id(s) the owner has DECIDED not to work now. They are
 not repaired and not hidden: they leave `open` so the burndown means what it says, and they

@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1705 decisions (census stamp 7f7fbbf08f05979a, 2026-11-19) · 1497 bugs (380 open / 1115 closed / 2 held; highest OPEN = BUG-1654) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1705 decisions (census stamp 7f7fbbf08f05979a, 2026-11-19) · 1500 bugs (382 open / 1116 closed / 2 held; highest OPEN = BUG-1658) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1705 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 966 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1705, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 380 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 13 · 🟧 HIGH 111 · 🟨 MED 203 · 🟩 LOW 53 · UNLABELLED 0 (BUG-757) of 380 open.
+> Open BUGS by severity (population = the census's 382 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 13 · 🟧 HIGH 113 · 🟨 MED 203 · 🟩 LOW 53 · UNLABELLED 0 (BUG-757) of 382 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -65,7 +65,7 @@
 >
 > **Open bugs, most severe first:** 🟥 BUG-264 · 🟥 BUG-464 · 🟥 BUG-465 · 🟥 BUG-468 · 🟥 BUG-475 · 🟥 BUG-484 · 🟥 BUG-524 · 🟥 BUG-559 · 🟥 BUG-638 · 🟥 BUG-642 · 🟥 BUG-650 · 🟥 BUG-651.
 >
-> _the face is a VIEW: 12 of 380 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 382 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 <!-- GOV-INDEX:END -->
 
 <!-- GOV-HISTORY:START (D-2981/D-2986) - below this line a face makes NO LIVE CLAIM: the INDEX sections are declared HAND INDEXES (row-joined on every run of the rail, never the authority) and the rest is DATED HISTORY (append-only). The DERIVED block above is the ONE authority for the current state. -->
@@ -56386,3 +56386,159 @@ reuse clusters already in `processed_ids` (BUG-1654) — use FRESH cluster ids.
 
 Re-take:
 python3 -c "import sys;sys.path.insert(0,'.');import pipeline.stage4_merged_call as MC,pipeline.stage4_merge as S4;from pipeline.content_types import writer_style_prompt_block as B;h={'merged':MC.MERGED_CRIBS_CLASSIFY_SYSTEM,'fallback':S4.CRIBS_ENRICHMENT_SYSTEM,'batch':MC.BATCH_CRIBS_CLASSIFY_SYSTEM};print({k:(B() in v) for k,v in h.items()})"
+
+### BUG-1645 (HIGH, RESOLVED 2026-11-20) — THE CRIBS PRE-PASS IS LIVE, AND ITS SIDECAR LIFECYCLE IS NOW MEASURED RATHER THAN ASSUMED
+
+BUG-1645 said the D2265 batch pre-pass was DEAD CODE because `stage4.batch_enabled: false`, so `.cribs.json`
+was never written and the batching lever had never been exercised. That was correct at the shipped
+configuration and it is no longer the state of knowledge: the lever was flipped, run, and measured.
+
+Measured 2026-11-20 20:53–20:58 on 24 seeded-random fresh clusters under `stage4.batch_enabled: true`:
+`⚡ Batch classified: 23 FBs (D2265)`, every row logged `⚡batch (classify:merged)`, and the pre-pass completed
+in the same process as the depth pre-pass (`🧠 Depth pre-classified: 23 FBs`). The lever works and it is not
+dead code.
+
+The `.cribs.json` question is now answered by the CODE, not by inference: `_write_sidecar_json()` persists the
+CRIBS map after every 4-FB chunk (so a mid-pre-pass kill loses nothing), and `D2370`/BUG-636 then DELETES
+`.segids`, `.state.json`, `.depth.json` and `.cribs.json` on CLEAN COMPLETION (`stage4_merge.py:2843-2848`),
+because a completed run must not read as a partial resume. Its absence after a successful run is therefore the
+CORRECT state, and its presence means the run did not finish. The BUG-1645 claim ".cribs.json is never written"
+and the earlier note "three sidecars not four" are both retired: four sidecars exist, they are written during
+the run and cleared on success.
+
+The lever's honest price is BUG-1658's subject and is NOT the 3x that the code's own comment (~26 s/FB
+unbatched) suggested: measured end-to-end the batched arm ran 23 rows in 312 s (13.6 s/row) and the merged arm
+ran 8 rows in 159 s (19.9 s/row); startup-corrected that is ~11.8 vs ~14.9 s/row, i.e. roughly 1.25–1.5x.
+The workload is output-token-bound, so four enrichments in one call cost most of four calls' generation time.
+A batching lever that saves ~3 h on a ~14 h run is worth having and is not worth a 3x risk premium.
+
+Re-take:
+python3 -c "import json,pathlib;p=pathlib.Path('knowledge pipeline/stage4_merge/corpus-pass-20261112/checkpoint.jsonl');r=[json.loads(l) for l in p.read_text().splitlines() if l.strip()];print('rows',len(r));print('sidecars present',[q.name for q in p.parent.iterdir() if q.name.startswith('checkpoint.jsonl.')])"
+
+### BUG-1653 AMENDMENT 3 (HIGH, OPEN 2026-11-20) — THE AXIS COLLAPSE DOES NOT REPRODUCE ON A SEEDED RANDOM SAMPLE; THE FIRST TWO READINGS WERE A DOCUMENT SAMPLE WEARING A CLUSTER SAMPLE'S CLOTHES
+
+The claim under audit was: "three classification axes have collapsed to one value each". Amendment 1 refuted
+the sampling confound by showing 201 distinct books and source_diversity 2–64; amendment 2 withdrew the
+corroboration claim. Both were still measured on the SAME 29 rows. Amendment 3 measures a different sample and
+the headline does not survive.
+
+A seeded random sample (`random.seed(20261120)`) of 24 fresh clusters — 23 servable, one held by the BUG-1465
+source-quality gate — produced:
+
+| axis | 29-row reading (lexicographic sample) | 23-row seeded random sample |
+|---|---|---|
+| `depth` | `{'domain': 29}` — constant | `{'domain': 15, 'cross-domain': 8}` |
+| `evidence` | `{'axiomatic': 27, 'cited': 2}` | `{'cited': 23}` |
+| `difficulty_level` | `{'intermediate': 28, 'expert': 1}` | `{'intermediate': 23}` |
+| `is_specialized` | not measured | `{False: 23}` |
+
+So `depth` and `evidence` both VARY across the corpus; they were constant within a document. S4 cluster ids are
+contiguous per source document (`cluster_10142`, `cluster_10145`, … are one book), so a sample taken in id order
+IS a document sample. That is the whole of the original finding — and it is the FIFTH time this sitting that a
+non-random sample produced a generalisation that measurement reversed.
+
+WHAT STILL STANDS, and it is narrower and more interesting. `difficulty_level` is collapsed
+**derivationally**, not statistically: `_derive_difficulty_level(depth, n_domains)` maps
+`domain_single→expert`, `domain_multi→intermediate`, and every other depth to `intermediate`, and
+`is_specialized` is derived as `depth == "specialized"` (`stage4_merge.py:2473`). With no `specialized` depth in
+the sample, both derived axes are constants BY CONSTRUCTION. One genuinely rare depth value silently flattens
+two output fields everywhere it does not occur. That is a real design observation, not a measurement artefact,
+and it means `difficulty_level`/`is_specialized` carry no information beyond `depth × domain-count` — an agent
+reading them as independent signals is reading one signal three times.
+
+WHAT ALSO STILL STANDS: `emerging` is the **#1 domain label** (7 of 57 label occurrences, 12.3%) in the batch
+arm, and it appears on rows whose `taxonomy_match_method` is `exact` — i.e. it is in the closed menu, not only a
+match signal. That is the label-space leak, and it is unaffected by the sampling correction.
+
+WHAT THIS DOES NOT LICENSE: the stratified depth sample is still worth running (depth has had no instrument that
+could fail, and now we know the axis CAN vary, which makes a broken depth prompt detectable where before it was
+not). But it is no longer urgent in the sense of "prevent 3,744 rows inheriting a constant" — that framing is
+withdrawn.
+
+Re-take:
+python3 -c "import json,collections;rows=[json.loads(l) for l in open('knowledge pipeline/stage4_merge/corpus-pass-20261112/checkpoint.jsonl') if l.strip()];print(collections.Counter(r.get('depth') for r in rows),collections.Counter(r.get('evidence') for r in rows),collections.Counter(r.get('difficulty_level') for r in rows))"
+
+### BUG-1656 (HIGH, OPEN 2026-11-20) — THE SOURCE-QUALITY HELD SIDECAR IS OVERWRITTEN PER INVOCATION, SO A HELD CLUSTER HAS NO DURABLE RECEIPT AND A RESUMED RUN CANNOT RECONSTRUCT WHAT WAS EXCLUDED
+
+**The defect.** `pipeline/source_quality.py:431 persist()` writes the held sidecar with
+`_write_jsonl_crash_safe(held, held_path)` — a FULL REPLACE, keyed only by `run_id`
+(`held_source_quality.jsonl`), not by invocation. So every S4 invocation rewrites the file with only ITS OWN
+holds. Measured: the operator's run wrote 11 held records (file 6,681 bytes, 20:47), my run wrote 1 (551 bytes,
+20:53) and the 11 vanished.
+
+**Why it matters, and what it contradicts.** `pipeline/source_quality.py:9` states the held rows go to
+`held_source_quality.jsonl` "(BUG-1465; never a delete, D-2630)". The implementation deletes them, one run at a
+time. Three consequences:
+
+1. The final report "which clusters were excluded from the corpus, and on what basis" cannot be produced after
+   more than one invocation. Corpus-wide the gate excludes **246 of 3,773 (6.5%)**; on a resumed or
+   `--cluster`-driven run those exclusions leave no durable record.
+2. Held clusters are never marked processed (correct — they are not output), so they are re-attempted on every
+   invocation and each re-attempt destroys the previous receipt. The last writer wins, and the last writer may
+   have seen one cluster.
+3. A held cluster is absent from the checkpoint AND from the sidecar, so "missing because held" and "missing
+   because never requested" become indistinguishable — the C16 shape this repository keeps finding.
+
+**The repair (not taken here — it needs a schema decision).** Append with a per-invocation key
+(`{run_id, invocation_id}`), or write a cumulative ledger and a per-run receipt alongside it, so that re-running
+extends the exclusion record instead of replacing it. The receipt digest must cover the ledger, not the delta.
+
+Re-take:
+python3 -c "import pathlib;p=pathlib.Path('knowledge pipeline/stage4_merge/corpus-pass-20261112/held_source_quality.jsonl');print('held records on disk:',len([l for l in p.read_text().splitlines() if l.strip()]))"
+
+### BUG-1657 (MED, OPEN 2026-11-20) — TWO CONFIG FILES DECLARE TWO DIFFERENT CURRENT TAXONOMY VERSIONS, AND EVERY ROW IS STAMPED WITH WHICHEVER ONE ITS STAGE-2 ANCESTOR SAW
+
+**The defect, measured.** `config/pipeline_config.yaml#pipeline.taxonomy_version` = **v5.7**;
+`config/taxonomy.yaml#version` = **v9**. Two declared homes for one fact (C12), already divergent. And the ROW
+stamp is not computed at S4 at all: `stage4_merge.py` contains no `"taxonomy_version"` write, so the value is
+inherited from the S2 record. Observed: the new S4 rows carry **v5.7**, the store carries **v9** (6,600) and
+**v5.6** (1,049). Three versions, one menu.
+
+**Why it is not fatal, and why it is still a defect.** The identity that actually BINDS a label to its menu is
+`menu_hash` (D-279: a label is traceable only if `menu_hash` matches the menu it was classified against), and
+`menu_hash` IS stamped (measured `cc800a32…` on all 23 new rows). So nothing is currently mis-served. But
+`taxonomy_version` is a second, weaker provenance axis that now DISAGREES with the strong one, and any consumer
+that groups, filters or reports by `taxonomy_version` will conclude the fresh corpus predates the taxonomy it was
+actually classified against. Two identities for one fact, disagreeing, is the definition of drift waiting for a
+consumer.
+
+**The repair.** One home: `config/taxonomy.yaml#version` is the taxonomy's own version; `pipeline_config` should
+reference it rather than restate it, and S4 should stamp the version of the menu it actually used (derived
+beside `menu_hash`, never inherited from S2). A rail should refuse a run whose two declarations disagree.
+
+Re-take:
+python3 -c "import yaml;print('pipeline_config:',yaml.safe_load(open('config/pipeline_config.yaml'))['pipeline']['taxonomy_version'],'taxonomy.yaml:',yaml.safe_load(open('config/taxonomy.yaml'))['version'])"
+
+### BUG-1658 (HIGH, OPEN 2026-11-20) — THE BATCH SPEED PATH DROPS THE jargon FIELD ENTIRELY (0/23 vs 24/25 on the merged path), SO THE LEVER TRADES A REQUIRED BODY FIELD FOR SPEED
+
+**The defect, measured on the same population in the same sitting.**
+
+| cohort | n | `jargon` present |
+|---|---|---|
+| pre-fix CLEAN (merged) | 12 | 10 |
+| post-fix PENDING (merged) | 25 | **24** |
+| batched PENDING | 23 | **0** |
+
+`keywords` is present on 23/23, so the batch transport is not losing the whole enrichment block — it is
+selectively losing `jargon`. Nothing in the write path explains it: `stage4_merge.py:1954-1957` copies
+`("application", "failure_mode", "elaboration", "keywords", "jargon")` from the pre-classified result exactly as
+the merged path does. So the model, asked for four FBs at once, simply omits the key — and the prompt tells it it
+MAY omit it ("OMIT this key entirely if no specialized terms exist"), which is a licence that survives
+batching while the instruction to actually look for terms does not.
+
+**Why this is HIGH and why it sat exactly behind the speed lever.** `jargon` is one of the S4-authored body
+fields the owner requires. Flipping `stage4.batch_enabled` for the 3,527-row corpus run would have produced a
+corpus with **essentially no jargon at all** — a quarter of the enrichment lost — while every other instrument
+stayed green: the writer-style receipt does not score `jargon`, the field-completeness check reports "ALL CONTENT
+TYPES HAVE INTACT REQUIRED FIELDS" (jargon is optional there), and the row still parses. A quality loss with no
+instrument is the exact class of failure this repository legislates against, and it was one config flip away
+from being permanent.
+
+**The repair.** Make the KEY mandatory and the VALUE empty-able: "always return the `jargon` object; use `{}`
+only when no term needs explaining". That preserves the anti-fabrication intent (an empty object is an explicit
+"none", an omitted key is an unmeasured blank) while removing the licence to skip. Then add `jargon` yield to the
+writer-style receipt so the field can fail a gate, and re-measure the batch arm — 0/23 must move before the full
+run is allowed.
+
+Re-take:
+python3 -c "import json,collections;r=[json.loads(l) for l in open('knowledge pipeline/stage4_merge/corpus-pass-20261112/checkpoint.jsonl') if l.strip()];print(collections.Counter((x.get('classification_status'),bool(x.get('jargon'))) for x in r))"

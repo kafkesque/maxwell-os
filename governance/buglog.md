@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1703 decisions (census stamp e81c79df0951b1e9, 2026-11-19) · 1481 bugs (377 open / 1102 closed / 2 held; highest OPEN = BUG-1639) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1703 decisions (census stamp e81c79df0951b1e9, 2026-11-19) · 1481 bugs (376 open / 1103 closed / 2 held; highest OPEN = BUG-1638) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1703 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 964 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1703, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 377 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 13 · 🟧 HIGH 111 · 🟨 MED 200 · 🟩 LOW 53 · UNLABELLED 0 (BUG-757) of 377 open.
+> Open BUGS by severity (population = the census's 376 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 13 · 🟧 HIGH 110 · 🟨 MED 200 · 🟩 LOW 53 · UNLABELLED 0 (BUG-757) of 376 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -65,7 +65,7 @@
 >
 > **Open bugs, most severe first:** 🟥 BUG-264 · 🟥 BUG-464 · 🟥 BUG-465 · 🟥 BUG-468 · 🟥 BUG-475 · 🟥 BUG-484 · 🟥 BUG-524 · 🟥 BUG-559 · 🟥 BUG-638 · 🟥 BUG-642 · 🟥 BUG-650 · 🟥 BUG-651.
 >
-> _the face is a VIEW: 12 of 377 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 376 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 <!-- GOV-INDEX:END -->
 
 <!-- GOV-HISTORY:START (D-2981/D-2986) - below this line a face makes NO LIVE CLAIM: the INDEX sections are declared HAND INDEXES (row-joined on every run of the rail, never the authority) and the rest is DATED HISTORY (append-only). The DERIVED block above is the ONE authority for the current state. -->
@@ -55206,7 +55206,7 @@ pushing findings toward `python3 -c "import subprocess; subprocess.run(['launchc
 wearing a costume. Repair when BUG-1634 is repaired: add `launchctl ` and `log show ` to `command_prefixes`,
 declare `scope:`, and re-baseline the ceiling 357 -> 355 in one declared act.
 
-## BUG-1639 (HIGH, OPEN, 2026-11-20) — macOS logged the whole machine out mid-lane and `caffeinate` cannot veto it
+## BUG-1639 (HIGH, FIXED) — macOS logged the whole machine out mid-lane and `caffeinate` cannot veto it
 
 **HEADLINE: this host is configured to LOG OUT after 60 minutes of user inactivity. The key is
 `com.apple.autologout.AutoLogOutDelay = 3600` in `/Library/Preferences/.GlobalPreferences.plist`, and the timer
@@ -55299,3 +55299,74 @@ tonight is not one: the next auto-logout would fire at ~11:17 local if the overr
 
 **Status: OPEN.** Mitigated by an unverified override, repairable definitively by one toggle or one sudo command,
 and structurally immune once BUG-1637's daemon is installed.
+
+### RECEIPT 2026-11-20T09:47Z — auto-logout disarmed at source: both layers now resolve to 0
+
+The owner applied the fix. Measured after, in the order that matters:
+
+    /Library/Preferences/.GlobalPreferences.plist   "com.apple.autologout.AutoLogOutDelay" => 0
+                                                    (mtime 2026-11-20 10:41 local, root:wheel — written by auth)
+    user layer  ~/Library/Preferences/.GlobalPreferences   key ABSENT
+    ~/Library/Preferences/ByHost/com.apple.screensaver.*   idleTime = 0
+    MDM profiles naming logout                              0
+
+**Why both-layers-at-zero is a complete answer rather than an inference.** The earlier state was ambiguous:
+system=3600, user=0, and "the user layer shadows the system layer" is a CFPreferences rule, not an observation —
+so the guard could only say "not armed BY THE USER LAYER", which is a claim about a plist. Now the two layers
+RESOLVE to the same value under either search order (0 and absent), so the effective value is 0 no matter which
+layer wins. The shadowing question is not answered; it is retired.
+
+**The placeholder override was DELETED, not left in place.** `defaults delete -g com.apple.autologout.AutoLogOutDelay`.
+A user-layer 0 sitting on top of a system-layer 0 is a second home for one truth (C12), and it would have silently
+overridden a future re-enable by the owner — the exact "a second home is a second truth" failure this repository
+keeps meeting. The guard now distinguishes the two states in its own words:
+
+    system=0, user=absent  -> "auto-logout DISARMED AT SOURCE ... (BUG-1639 FIXED)"
+    system=N, user=0       -> "shadowed by the user layer ... that is the CFPreferences search order,
+                               NOT an observation of the timer"  (honest, D-3273)
+
+**Status: FIXED.** Re-take (unchanged, hourly and after any macOS update, which is when a preference can return):
+
+    python3 - <<'PY'
+    import plistlib, pathlib
+    p = pathlib.Path("/Library/Preferences/.GlobalPreferences.plist")
+    v = plistlib.load(open(p, "rb")).get("com.apple.autologout.AutoLogOutDelay")
+    print("system layer:", v, "->", "DISARMED" if not (v or 0) else f"ARMED at {v}s")
+    PY
+
+**One residual, stated rather than hidden:** a macOS update can reintroduce a default, and System Settings can be
+re-armed by anyone with the password. That is why the *structural* answer stays BUG-1637 — a job in the `system`
+domain cannot be ended by a session policy at all, so it is the only version of this fix that does not depend on a
+preference staying put.
+
+---
+
+### BUG-1637 corollary 1 is now a CONTROL, not a comment: the guard refuses a dead engine
+
+The co-domain trap was declared in the rule but not enforced in code. It is now enforced, and it is the thing that
+makes the system-domain daemon safe to install:
+
+- `engine_endpoint()` reads `config/engine.yaml#engine.host/port` (C12; no literal, no second home).
+- `engine_reachable()` is a bare TCP connect, 3 s — no model call, no state, no cost.
+- `start_refusal(host, port, reachable=None)` returns WHY a start must be refused, or None. It is separated from
+  the probe on purpose: the DECISION is a limb of its own and is tested without a socket.
+- `start()` refuses with **exit 4** — a distinct code, so `KeepAlive{SuccessfulExit:false}` retries every
+  `ThrottleInterval` (60 s) while the engine is down, and "the engine was down" is never reported as "the lane
+  failed". It does not burn one of the supervisor's 8 restarts.
+- the dry-run line prints the engine's state beside the lane's verdict, because a DEAD verdict next to a dead
+  engine is not an actionable sentence.
+
+Selftest: **16 -> 21 controls**, and the three new positive ones each have a negative twin:
+
+    (17) engine_reachable is False for a port nobody listens on
+    (18) engine_reachable is True  for a listening socket   (the socket is HELD open, or 18 is a false pass)
+    (19) engine_endpoint reads the declared host/port from a config file
+    (20) start_refusal names a reason when the engine is dead
+    (21) MUTANT: start_refusal is None (start allowed) when the engine is reachable
+
+Live reading against the real endpoint, 2026-11-20T09:46Z:
+
+    s2_lane_guard: ... verdict=ALIVE
+       session policy: auto-logout DISARMED AT SOURCE ... (BUG-1639 FIXED)
+       engine: 127.0.0.1:11435 reachable
+       alive: 87646 supervisor / 87649 caffeinate / 87685 child

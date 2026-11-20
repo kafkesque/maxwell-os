@@ -2,7 +2,7 @@
 
 Re-derive with `python3 scripts/bug_status.py` (source: `governance/buglog.md`).
 
-**377 open** / 1102 closed / 2 held of 1481 ids.
+**376 open** / 1103 closed / 2 held of 1481 ids.
 C15 append-to-handoffs required: **True** (threshold 5).
 Re-take gate (D-3600): **0 new / 355 legacy** open id(s) carry no runnable re-take command
 (boundary BUG-1620; the legacy ceiling is shrink-only, so this number may fall and may not rise).
@@ -387,9 +387,8 @@ closure that no header event records (BUG-481). They stay counted OPEN - the hea
 | BUG-1632 | (MED, OPEN 2026-11-19) — THE NEW CORPUS WAS CUT WITHOUT INTERSECTING THE STORE, SO HALF OF THE REMAINING S2 QUEUE RE-EXTRACTS BOOKS WE | 1 | yes |
 | BUG-1634 | (MED, OPEN, 2026-11-19) — the D-3600 re-take detector does not declare the SCOPE over which it looks for a command, and the same register | 1 | yes |
 | BUG-1635 | (MED, OPEN, 2026-11-19) — the corpus provenance stamp is per-ATTEMPT, not per-RUN: every resume re-stamps the run with a different commit, | 1 | yes |
-| BUG-1637 | (HIGH, OPEN, 2026-11-20) — the lane guard is installed in the domain a logout destroys | 1 | yes |
+| BUG-1637 | (HIGH, OPEN, 2026-11-20) — the lane guard is installed in the domain a logout destroys | 2 | yes |
 | BUG-1638 | (HIGH, OPEN, 2026-11-20) — the declared singleton lock is not in force on the S2 lane path | 1 | yes |
-| BUG-1639 | (HIGH, OPEN, 2026-11-20) — macOS logged the whole machine out mid-lane and `caffeinate` cannot veto it | 1 | yes |
 
 **HELD 2** id(s) the owner has DECIDED not to work now. They are
 not repaired and not hidden: they leave `open` so the burndown means what it says, and they

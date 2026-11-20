@@ -3,8 +3,8 @@
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
   "total_ids": 1481,
-  "open_n": 377,
-  "closed_n": 1102,
+  "open_n": 376,
+  "closed_n": 1103,
   "held_n": 2,
   "c15_threshold": 5,
   "c15_must_append_to_handoffs": true,
@@ -4341,10 +4341,11 @@
     {
       "id": "BUG-1637",
       "title": "(HIGH, OPEN, 2026-11-20) \u2014 the lane guard is installed in the domain a logout destroys",
-      "events": 1,
+      "events": 2,
       "retake": true,
       "artifacts": [
         "checkpoint.jsonl",
+        "config/engine.yaml",
         "config/pipeline_config.yaml",
         "pipeline/install_s2_lane_daemon.sh",
         "pipeline/s2_lane_guard.py",
@@ -4364,16 +4365,6 @@
         "s2_lane_guard.py",
         "s2_supervise.py",
         "scripts/s2_supervise.py"
-      ]
-    },
-    {
-      "id": "BUG-1639",
-      "title": "(HIGH, OPEN, 2026-11-20) \u2014 macOS logged the whole machine out mid-lane and `caffeinate` cannot veto it",
-      "events": 1,
-      "retake": true,
-      "artifacts": [
-        "config/buglog_retake.yaml",
-        "governance/AGENT_RULES.md"
       ]
     }
   ],
@@ -5479,7 +5470,8 @@
     "BUG-1630",
     "BUG-1631",
     "BUG-1633",
-    "BUG-1636"
+    "BUG-1636",
+    "BUG-1639"
   ],
   "held": [
     {

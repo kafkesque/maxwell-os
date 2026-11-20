@@ -369,6 +369,20 @@ writer_style:
   version: '1'
   declared: '2026-11-20'
   authority: 'owner word — the 4 writer shapes for the CRIBS fields'
+  #: BUG-1649: THE PROMPT PROSE HAS ONE HOME TOO. MEASURED 2026-11-20 on the first 12 live rows: `application`
+  #: carried `because` on 0/12, three rows used an arrow form the contract never asked for, and `failure_mode` was
+  #: one sentence on 12/12 — because the prompt that ACTUALLY RUNS (`stage4.merged_call_enabled: true` →
+  #: `stage4_merged_call.MERGED_CRIBS_CLASSIFY_SYSTEM`) declared a different shape from
+  #: `stage4_merge.CRIBS_ENRICHMENT_SYSTEM`. Two prompt homes for one contract, and they had diverged. Both prompts
+  #: now RENDER these lines; a control asserts the rendered requirements cannot diverge again.
+  prompt_lines:
+    - '- application: REQUIRED for EVERY principle — descriptive or prescriptive. NEVER null, never omit.'
+    - '  Format: "When [concrete situation], [specific action] because [reason]."'
+    - '  For descriptive/theoretical principles (causal mechanisms, empirical patterns) use "When [observing this pattern], [adjust reasoning/behavior] because [reason]."'
+    - '  ❌ NOT an application: a bare noun phrase ("Strategic decision making"), a domain name, or a category.'
+    - '- failure_mode: REQUIRED FORMAT: "The principle fails when [specific condition]. [Why it breaks]. [What happens instead]."'
+    - '  ❌ NOT a failure_mode: a bare condition with no consequence, or "when the principle does not apply".'
+    - '- elaboration: 3-5 substantive sentences — edge cases, non-obvious implications, second-order effects, counterarguments. Never restate the definition.'
   #: The report this feed produces is the "sentinel" the owner's profile cites:
   #:   python3 scripts/audit_s4_fields.py --in-dir "<S4 dir>" --style-receipt governance/evidence/S4_WRITER_STYLE.json
   floor: 0.90

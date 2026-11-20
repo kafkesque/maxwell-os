@@ -8,7 +8,7 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1703 decisions (census stamp e81c79df0951b1e9, 2026-11-19) · 1490 bugs (377 open / 1111 closed / 2 held; highest OPEN = BUG-1647) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1703 decisions (census stamp e81c79df0951b1e9, 2026-11-19) · 1491 bugs (377 open / 1112 closed / 2 held; highest OPEN = BUG-1647) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1703 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 964 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1703, D-2987/BUG-765)
 >
@@ -56017,3 +56017,43 @@ identity fault — a separate decision on the cap (or a clause-boundary cut) bel
 
 Re-take:
 python3 temp/test_bug1648.py
+
+### BUG-1649 (HIGH, FIXED 2026-11-20) — THE WRITER CONTRACT HAD TWO PROSE HOMES AND THEY HAD DIVERGED, SO THE PROMPT THAT ACTUALLY RUNS ASKED FOR A FORM NOBODY AGREED
+
+**The measurement that found it.** The first 12 live S4 rows (20-cluster probe) were audited against
+`config/content_types.yaml#writer_style`: **`application` carried ` because ` on 0/12**, three rows used an arrow
+form (`… visual flow → do adjust the alignment …`), and **`failure_mode` was one sentence on 12/12**. Field
+completeness was 12/12 and the prose was substantive, so this was not model disobedience — it was the PROMPT.
+
+**The cause, named at the line.** `stage4.merged_call_enabled: true`, so the writer that runs is
+`pipeline/stage4_merged_call.MERGED_CRIBS_CLASSIFY_SYSTEM`, and it declared:
+
+    - application: Format: "When [concrete situation] → do [specific action]."
+    - failure_mode: "The principle fails when [specific condition]." How it breaks — be specific.
+
+while `pipeline/stage4_merge.CRIBS_ENRICHMENT_SYSTEM` (the CRIBS prompt, which does NOT run on a merged call)
+declared the agreed forms:
+
+    - application: "When [concrete situation], [specific action] because [reason]."
+    - failure_mode: "The principle fails when [condition]. [Why it breaks]. [What happens instead]."
+
+Two prose homes for ONE contract (C12/C21) and the fallback was the good one. The audit was right and the writer
+was wrong: the old `→ do` form is exactly what the 3 arrow rows produced.
+
+**The fix.** `config/content_types.yaml#writer_style.prompt_lines` is the ONE home of the prompt prose;
+`pipeline/content_types.writer_style_prompt_block()` renders it FAIL-CLOSED (an absent/empty declaration refuses
+rather than un-constraining the prompt); `stage4_merged_call` now RENDERS the block instead of restating it.
+
+**Measured, 8/8 controls (`temp/test_writer_style_home.py`, zero model calls):** the block declares the reason
+clause, the three-part failure_mode, both documented anti-patterns and the elaboration band; the LIVE prompt contains
+the rendered block; the fallback prompt still states the same REQUIREMENTS (token parity, not prose parity — its
+richer examples are kept); the old arrow form is GONE from the live prompt; and the MUTANT that an emptied config
+REFUSES instead of silently rendering nothing.
+
+**What this does NOT claim.** It does not claim the next probe will be 12/12 conformant — a prompt is a request, not
+a guarantee. It claims the writer is now ASKED for the agreed forms and that the two homes cannot diverge again
+without reddening a control. The conformance number itself belongs to the next probe, measured by
+`scripts/audit_s4_fields.py --style-receipt`.
+
+Re-take:
+python3 temp/test_writer_style_home.py

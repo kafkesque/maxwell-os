@@ -61,6 +61,30 @@ PROCESS_TEMPLATE_MIN_STEPS: int = int(
     CONTENT_TYPE_RULES.get("process_template_min_steps", 2)
 )
 
+
+def writer_style_prompt_block() -> str:
+    """The AGREED CRIBS writer forms, rendered for a prompt (C12/C21: ONE home, never a second prose copy).
+
+    BUG-1649 — WHY THIS FUNCTION EXISTS AT ALL. The same contract used to be written out twice, in two prompt
+    literals, and MEASURED on the first 12 live rows the two had diverged: the prompt that actually runs
+    (`stage4.merged_call_enabled: true` -> `stage4_merged_call.MERGED_CRIBS_CLASSIFY_SYSTEM`) asked for
+    `"When [situation] -> do [action]."` while `stage4_merge.CRIBS_ENRICHMENT_SYSTEM` asked for
+    `"When [situation], [action] because [reason]."`. Result: `because` on 0/12 rows, an arrow form nobody
+    specified on 3/12, and a one-sentence `failure_mode` on 12/12. A contract with two prose homes is a contract
+    with none, so both prompts now render THIS, and `temp/test_writer_style_home.py` asserts they cannot diverge.
+
+    FAIL-CLOSED (C16): a missing or empty `writer_style.prompt_lines` is a refusal, not an empty block — an empty
+    block would silently restore the unconstrained behaviour this function exists to prevent.
+    """
+    block = ((_CT.get("writer_style") or {}).get("prompt_lines")) or []
+    lines = [str(x) for x in block if str(x).strip()]
+    if not lines:
+        raise RuntimeError(
+            "FAIL-CLOSED (BUG-1649): config/content_types.yaml#writer_style.prompt_lines is absent or empty — "
+            "the writer forms have no declared home, and rendering nothing would silently un-constrain the prompt"
+        )
+    return "\n".join(lines)
+
 # ── D2587 — full 7-value content_type axis (5 roles + 2 dispositions) ──────
 # The S4 router only COMMITS the 5 roles (content_types); noise_drop + quarantine
 # are DISPOSITIONS (drop / hold) that a classification pass may still emit. The

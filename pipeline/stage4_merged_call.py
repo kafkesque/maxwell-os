@@ -23,6 +23,7 @@ import re
 import time
 
 from pipeline.omlx_call import call_omlx_json
+from pipeline.content_types import writer_style_prompt_block  # BUG-1649: ONE home for the agreed writer forms
 import sys
 
 MERGED_CRIBS_CLASSIFY_SYSTEM = """You enrich and classify a Foundation Block in a single response. You receive an FB
@@ -30,12 +31,7 @@ with name, definition, mechanism, boundary, and consequence. Your job is to ADD 
 fields AND classify the FB's discipline, domains, and ontological depth.
 
 PART 1 — CRIBS ENRICHMENT:
-- application: REQUIRED for EVERY principle — descriptive or prescriptive. NEVER null, never omit.
-  Format: "When [concrete situation] → do [specific action]."
-  For descriptive/theoretical principles (causal mechanisms, empirical patterns),
-  frame it as "When [observing/encountering this pattern] → do [adjust reasoning/behavior accordingly]."
-- failure_mode: "The principle fails when [specific condition]." How it breaks — be specific.
-- elaboration: 3-5 sentences. Edge cases, non-obvious implications, second-order effects.
+""" + writer_style_prompt_block() + """
 - keywords: 3-5 search terms, comma-separated.
 - jargon: OMIT entirely if no specialized terms. Only include when a non-expert would not
   understand specific terms. NEVER copy keywords into jargon.

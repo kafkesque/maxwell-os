@@ -8,7 +8,7 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1703 decisions (census stamp e81c79df0951b1e9, 2026-11-19) · 1489 bugs (377 open / 1110 closed / 2 held; highest OPEN = BUG-1647) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1703 decisions (census stamp e81c79df0951b1e9, 2026-11-19) · 1490 bugs (377 open / 1111 closed / 2 held; highest OPEN = BUG-1647) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1703 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 964 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1703, D-2987/BUG-765)
 >
@@ -55985,3 +55985,35 @@ The entry above wrote its command inline after `Re-take:`, which the D-3600 gate
 that STARTS with a declared prefix - a command a reader can RUN, not merely recognise.
 
 python3 scripts/bug_status.py
+
+### BUG-1648 (MED, FIXED 2026-11-20) — S4'S NAME-UNIQUENESS SET HELD DISPLAY STRINGS, SO THREE SPELLINGS OF ONE CONCEPT WERE THREE "UNIQUE" NAMES
+
+**Measured, on the 3,773-name S2 corpus:** 18 folded concept keys carry more than one row (23 extra rows) —
+`iterative refinement through feedback loops` x2, `blue ocean strategy` x2, `jobs to be done framework` x2, `value
+first demonstration` x6, `systemic unintended consequences` x3, `iterative design process` x2.
+
+**The defect.** `check_name_unique` compared RAW display strings against a set built from raw `fb["name"]`, so
+`Blue Ocean Strategy` / `blue ocean strategy` / `Blue-Ocean Strategy` were three distinct names to this gate and ONE
+concept to every other instrument in the repository (`pipeline/dedup_identity.normalize_name` / `concept_key`, the
+ONE home of concept identity, C21). A cross-cluster duplicate could therefore pass S4's within-run gate and surface
+only at S6, where the remedy is a manual merge — the "identity is fixed at S2" claim (D2350/BUG-615) quietly
+weakened at the exactly the stage that renames records.
+
+**The fix.** The set holds `normalize_name(...)` keys and the comparison folds; the DISPLAY name is untouched (the
+fold is identity, not rendering). One home for the fold — the helper is imported from `pipeline.dedup_identity`,
+never re-spelled here.
+
+**Measured, 7/7 controls (`temp/test_bug1648.py`, zero model calls), including the MUTANT that makes the others a
+measurement: the OLD raw comparison accepts 3/3 variants of one name, so the fold is doing the work rather than the
+test being a tautology. Control (7) proves a truncation ellipsis (`…`, BUG-196/D2517) cannot split one concept into
+two keys.
+    temp/test_bug1648.py -> ✅ test_bug1648: 7/7 controls held
+
+**Not fixed here, recorded so it is not lost:** the display name is still truncated at
+`config/pipeline_config.yaml#stage4.fb_name_max_words` = 8, which produced
+`Weight Distribution and Center of Gravity in Character…` on the first live row set (1 of 12). Truncation is
+VISIBLE (the ellipsis is the sentinel) and it no longer affects identity, so it is a readability debt, not an
+identity fault — a separate decision on the cap (or a clause-boundary cut) belongs with the next naming change.
+
+Re-take:
+python3 temp/test_bug1648.py

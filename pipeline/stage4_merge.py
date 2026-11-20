@@ -1037,8 +1037,17 @@ def check_name_unique(name: str, existing_names: set[str]) -> bool:
 
     D2069: Prevents cross-cluster name collisions within a single pipeline run.
     Cross-run uniqueness is enforced at Stage 6 commit via DB unique constraint.
+
+    BUG-1648: the comparison is on the CONCEPT FOLD (`pipeline/dedup_identity.normalize_name`), not the raw
+    display string, and the caller therefore stores folded keys in ``existing_names``. MEASURED on the 3,773-name
+    S2 corpus: 18 folded keys carry more than one row (23 extra rows) — `Blue Ocean Strategy` / `blue ocean
+    strategy` / `Blue-Ocean Strategy` are ONE concept and were three "unique" names here, so a cross-cluster
+    duplicate could pass this gate and only collide at S6, where the remedy is a manual merge. The fold is the
+    ONE home for concept identity in this repository (C21: `normalize_name` / `concept_key`), never a second
+    opinion spelled here.
     """
-    return name not in existing_names
+    from pipeline.dedup_identity import normalize_name
+    return normalize_name(name) not in existing_names
 
 
 def _collect_source_text(principles: list[dict]) -> str | None:
@@ -1698,7 +1707,10 @@ def run_stage4(cluster_ids: list[int | str] | None = None, only_fb_ids: set[str]
     fb_id_dedup = 0  # BUG-615: cross-cluster duplicate fb_ids skipped (fail-closed)
     # D2069: rebuild the name-uniqueness set from the partial FBs (names already
     # normalized + disambiguated, so the set is exactly the taken names).
-    existing_names: set[str] = {fb.get("name", "") for fb in fbs}
+    # BUG-1648: the uniqueness set holds FOLDED concept keys (dedup_identity.normalize_name), never raw display
+    # names, so a case/punctuation/hyphen variant of a name already taken cannot pass as a new concept.
+    from pipeline.dedup_identity import normalize_name as _fold_name
+    existing_names: set[str] = {_fold_name(fb.get("name", "")) for fb in fbs}
     seen_fb_ids: set[str] = {fb.get("fb_id", "") for fb in fbs}  # BUG-615: identity is fixed at S2 (D2350)
     pipeline_commit = get_pipeline_commit()
     pipeline_run_id = get_pipeline_run_id()  # BUG-026 FIX: use singleton directly
@@ -2336,7 +2348,7 @@ def run_stage4(cluster_ids: list[int | str] | None = None, only_fb_ids: set[str]
                 suffix += 1
             name = f"{base} ({suffix})"
             print(f"      ⚠️  Name collision, disambiguated: '{name}'")
-        existing_names.add(name)
+        existing_names.add(_fold_name(name))  # BUG-1648: register the FOLDED key, not the display string
 
         # ── Auto-derive agentic metadata (D2130) ──────────────────────────
         n_domains = len(class_data.get("domains", []))

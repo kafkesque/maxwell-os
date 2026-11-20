@@ -2,8 +2,8 @@
   "schema_version": "1.2",
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
-  "total_ids": 1495,
-  "open_n": 379,
+  "total_ids": 1496,
+  "open_n": 380,
   "closed_n": 1114,
   "held_n": 2,
   "c15_threshold": 5,
@@ -4393,6 +4393,19 @@
       "retake": true,
       "artifacts": [
         "config/content_types.yaml",
+        "pipeline/stage4_merge.py",
+        "pipeline/stage4_merge/corpus-pass-20261112/checkpoint.jsonl",
+        "stage4_merge.py",
+        "stage4_merged_call.py"
+      ]
+    },
+    {
+      "id": "BUG-1654",
+      "title": "(HIGH, OPEN 2026-11-20) \u2014 THE RESUME LOGIC PRESERVES PRE-FIX ROWS, SO THE 12 DEFECTIVE FBs WILL FLOW INTO THE STORE UNLESS SOMETHING",
+      "events": 1,
+      "retake": true,
+      "artifacts": [
+        "pipeline/stage4_merge.py",
         "pipeline/stage4_merge/corpus-pass-20261112/checkpoint.jsonl"
       ]
     }

@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1704 decisions (census stamp da9eddadd17b7763, 2026-11-19) · 1495 bugs (379 open / 1114 closed / 2 held; highest OPEN = BUG-1653) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1704 decisions (census stamp da9eddadd17b7763, 2026-11-19) · 1496 bugs (380 open / 1114 closed / 2 held; highest OPEN = BUG-1654) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1704 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 965 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1704, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 379 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 13 · 🟧 HIGH 110 · 🟨 MED 203 · 🟩 LOW 53 · UNLABELLED 0 (BUG-757) of 379 open.
+> Open BUGS by severity (population = the census's 380 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 13 · 🟧 HIGH 111 · 🟨 MED 203 · 🟩 LOW 53 · UNLABELLED 0 (BUG-757) of 380 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -65,7 +65,7 @@
 >
 > **Open bugs, most severe first:** 🟥 BUG-264 · 🟥 BUG-464 · 🟥 BUG-465 · 🟥 BUG-468 · 🟥 BUG-475 · 🟥 BUG-484 · 🟥 BUG-524 · 🟥 BUG-559 · 🟥 BUG-638 · 🟥 BUG-642 · 🟥 BUG-650 · 🟥 BUG-651.
 >
-> _the face is a VIEW: 12 of 379 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 380 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 <!-- GOV-INDEX:END -->
 
 <!-- GOV-HISTORY:START (D-2981/D-2986) - below this line a face makes NO LIVE CLAIM: the INDEX sections are declared HAND INDEXES (row-joined on every run of the rail, never the authority) and the rest is DATED HISTORY (append-only). The DERIVED block above is the ONE authority for the current state. -->
@@ -56265,3 +56265,63 @@ failure_mode, so a missing part would refuse the row instead of publishing half 
 three parts as one sentence joined by semicolons". That was generalised from ONE example and is **RETRACTED**: the
 common shape is condition-plus-alternative-condition with the why and the consequence absent. The sentence-count
 fault (`sentences<2`, 21/29) is real; the claim that substance was already there is not.
+
+#### BUG-1653 AMENDMENT 2 (2026-11-20) — THE "TWO INDEPENDENT PATHS AGREE" CLAIM IS WITHDRAWN: THE PRE-PASS OVERRIDES THE MERGED CALL
+
+Amendment 1 said "two independent paths (the D2477 batch pre-pass and every merged call) agree on depth `domain` for
+all 29 — that is one shared blind spot, not corroboration." **The premise is false and the sentence is withdrawn.**
+
+Read the assembly order in `pipeline/stage4_merge.py`:
+
+    stage A  depth PRE-PASS, batched, BEFORE the per-FB loop (stage4_merge.py:1832) -> _pre_depth[cluster_id]
+    stage B  the per-FB merged call, which STILL requests `depth` (stage4_merged_call.py:51,78)
+    stage C  assembly:  if cluster_id in _pre_depth: depth_val = _pre_depth[cluster_id]   <- the pre-pass WINS
+
+So the merged call's depth is **computed and discarded** (the known D2365/X10 waste). There is exactly ONE persisted
+value, produced by ONE prompt family (the focused/contrastive depth prompt, batched). We never observed the second
+prompt's opinion, so there is no agreement and no disagreement to report.
+
+Two consequences, and the second is the important one:
+
+  (i)  The diagnosis is narrower than stated: one prompt, one value, 29/29. That is EASIER to repair than a
+       cross-family consensus — there is a single site to change and a single thing to measure.
+  (ii) Depth has NO instrument that could have disagreed with it. A gate that cannot fail is not a gate, so the
+       stratified sample in amendment 1 is not a refinement — it is the FIRST measurement this axis has ever had.
+
+This is the third measurement of the sitting to overturn a claim made earlier in it (BUG-1652's punctuation reading,
+BUG-1652's amendment-1 generalisation, and now this). The pattern is consistent: an assertion about how a value was
+produced, made without reading the site that produces it. The rule that would have prevented all three is already in
+AGENT_RULES 2026-20g limb 2 — a claim must name a line of code, not a line of prose — and it applies to findings
+about the PIPELINE, not only to findings about the register.
+
+### BUG-1654 (HIGH, OPEN 2026-11-20) — THE RESUME LOGIC PRESERVES PRE-FIX ROWS, SO THE 12 DEFECTIVE FBs WILL FLOW INTO THE STORE UNLESS SOMETHING RE-CLASSIFIES THEM
+
+**The defect.** `pipeline/stage4_merge.py:1610-1615` (D2424) reconstructs `processed_ids` from the checkpoint's own
+`source_clusters`, and the main loop skips every id in that set. That is correct for a crash and it is what makes a
+re-run cheap. It is WRONG when the ROWS themselves are defective, because "already processed" is read as "already
+correct".
+
+Measured, live: `knowledge pipeline/stage4_merge/corpus-pass-20261112/checkpoint.jsonl` holds **29 rows in two
+regimes**. The 12 older rows were written under the pre-BUG-1649 prompt (three of them still carry the
+`→ do <action>` arrow form the contract never asked for, and all 12 carry `classification_status: CLEAN`, a value
+the pre-BUG-992 writer fabricated from a `failure_mode` length test). The 17 newer rows are correct-form and
+`PENDING`. A full S4 run will therefore SKIP the 12 and carry them into S5 and S6, where they will be stored as
+trusted rows written by two contracts that have both since been fixed.
+
+**Why this is HIGH.** It is not a bug in the fix; it is a bug in the fix's REACH. Every repair this session lands in
+the CODE, and the code does not re-run what the resume set already claims. So the corpus will silently contain a
+sample of the defects the repairs were made to remove — and the count `29 rows, 8 record-conformant` proves the
+writer-style receipt already sees them and cannot act on them.
+
+**The lawful repairs, and what each costs.** (1) A declared `--reclassify-ids <file>` path on stage 4: an explicit,
+receipted "these ids are being re-derived deliberately", never a bulk delete (R-D410 forbids deleting pipeline
+output). (2) A provenance check at resume: a row whose `pipeline_commit` predates the contract's declaring commit is
+RE-DERIVED rather than trusted — the same idea BUG-614 applies to stale stage code, applied to stale ROWS. (3) In
+the immediate term, before the full run, treat the 12 as an operator act with a receipt.
+
+**Not fixed here on purpose.** Option (2) is the future-proof one and it is a resume-semantics change to the stage
+that will write 3,773 rows; it needs its own red loop and its own decision. Option (3) is a shell act that would
+bypass the receipt the repository requires for a corpus mutation.
+
+Re-take:
+python3 -c "import json,pathlib,collections;p=pathlib.Path('knowledge pipeline/stage4_merge/corpus-pass-20261112/checkpoint.jsonl');r=[json.loads(l) for l in p.read_text().splitlines() if l.strip()];print(collections.Counter((x.get('pipeline_commit'),x.get('classification_status')) for x in r));print('arrow-form applications:',sum('→' in (x.get('application') or '') for x in r))"

@@ -2,7 +2,7 @@
 
 Re-derive with `python3 scripts/bug_status.py` (source: `governance/buglog.md`).
 
-**379 open** / 1114 closed / 2 held of 1495 ids.
+**380 open** / 1114 closed / 2 held of 1496 ids.
 C15 append-to-handoffs required: **True** (threshold 5).
 Re-take gate (D-3600): **0 new / 352 legacy** open id(s) carry no runnable re-take command
 (boundary BUG-1620; the legacy ceiling is shrink-only, so this number may fall and may not rise).
@@ -392,6 +392,7 @@ closure that no header event records (BUG-481). They stay counted OPEN - the hea
 | BUG-1651 | (MED, OPEN 2026-11-20) — `test_leg_caller_inventory_is_declared_both_directions` FAILS ON TWO UNDECLARED DIRECT LEG CALLERS | 2 | yes |
 | BUG-1652 | (HIGH, OPEN 2026-11-20) — THE WRITER-STYLE FLOOR IS MEASURING A PUNCTUATION FINGERPRINT, NOT THE FORM: SUBSTANCE IS ~90%, THE STRICT COUNT | 1 | yes |
 | BUG-1653 | (HIGH, OPEN 2026-11-20) — THREE CLASSIFICATION AXES HAVE COLLAPSED TO ONE VALUE EACH, AND ONE OF THEM IS SERVING "emerging" AS A LABEL | 1 | yes |
+| BUG-1654 | (HIGH, OPEN 2026-11-20) — THE RESUME LOGIC PRESERVES PRE-FIX ROWS, SO THE 12 DEFECTIVE FBs WILL FLOW INTO THE STORE UNLESS SOMETHING | 1 | yes |
 
 **HELD 2** id(s) the owner has DECIDED not to work now. They are
 not repaired and not hidden: they leave `open` so the burndown means what it says, and they

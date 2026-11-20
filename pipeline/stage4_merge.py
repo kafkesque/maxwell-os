@@ -54,42 +54,53 @@ _CFG_PATH_S4 = Path(__file__).resolve().parent.parent / "config" / "pipeline_con
 with open(_CFG_PATH_S4, encoding='utf-8') as _f:
     _PIPELINE_CFG = _yaml.safe_load(_f)
 
-from pipeline.io_guard import load_jsonl, safe_write, safe_write_jsonl  # D2332 fail-closed + BUG-188 streaming/fail-loud writer
+import pipeline.source_quality as source_quality  # BUG-1465: source-quality stamp + hold gate (no model load)
+from pipeline.closed_menu import menu_hash as _closed_menu_hash  # R1/D-279: menu traceability stamp
 from pipeline.content_types import (  # D2323: config-first enum source (C12)
     DEFAULT_CONTENT_TYPE,
-    ROUTE_TO_CONTENT_TYPE,
-    QUARANTINE_CONTENT_TYPE,  # D2616 Phase 0: BUG-148 route-deprecation (missing content_type → hold)
     NOISE_DROP_CONTENT_TYPE,  # D2616 Phase 0: disposition (drop) — never routed to principle
-    reroute_content_type,     # D-2747: deterministic non-principle reroute (BUG-611/BUG-170)
-    derive_applicability,     # D-2757: deterministic consumer/teleology axis (BUG-611 quarantine taxonomy)
+    QUARANTINE_CONTENT_TYPE,  # D2616 Phase 0: BUG-148 route-deprecation (missing content_type → hold)
+    ROUTE_TO_CONTENT_TYPE,
+    derive_applicability,  # D-2757: deterministic consumer/teleology axis (BUG-611 quarantine taxonomy)
+    reroute_content_type,  # D-2747: deterministic non-principle reroute (BUG-611/BUG-170)
+    writer_style_prompt_block,  # BUG-1649/BUG-1655: the ONE writer contract — this home renders it, never restates it
+)
+from pipeline.intimacy_lattice import (  # W6/D369/D2375: v1 intimacy lattice + shared context derivation
+    derive_context,
+    resolve_intimacy,
+)
+from pipeline.io_guard import (  # D2332 fail-closed + BUG-188 streaming/fail-loud writer
+    load_jsonl,
+    safe_write,
+    safe_write_jsonl,
 )
 from pipeline.omlx_call import call_omlx_json, check_omlx_health
 from pipeline.pipeline_paths import (
     CHECKPOINT_DIR,
+    FB_NAME_MAX_WORDS,  # BUG-149: C12 — name word cap (was hardcoded 5)
     GEN_MODEL,
     MAX_DOMAINS_PER_FB,
     PAUSED_EXIT_CODE,  # BUG-1644: ONE home for the deliberate-pause code (was three literals here, none in the runner)
-    FB_NAME_MAX_WORDS,  # BUG-149: C12 — name word cap (was hardcoded 5)
     S4_CHECKPOINT_INTERVAL,  # D2370: intra-stage incremental checkpoint cadence (clusters)
-    S4_DEDUP_COSINE_THRESHOLD,  # D2231: C12 compliance
-    S4_FAILURE_MODE_MIN_LENGTH,  # D2488/T-122: C12 (was hardcoded 10)
     S4_CLASSIFICATION_STATUS,  # BUG-992: the honest S4 default (PENDING) — trust is S5's verdict, not S4's
-    S4_DEPTH_FALLBACK_DEPTH,  # BUG-075: conservative default when depth call fails
+    S4_DEDUP_COSINE_THRESHOLD,  # D2231: C12 compliance
     S4_DEPTH_BATCH_ENABLED,  # D2477: wire D2354 batch depth into stage4
     S4_DEPTH_BATCH_SIZE,  # D2477: batch depth chunk size
+    S4_DEPTH_FALLBACK_DEPTH,  # BUG-075: conservative default when depth call fails
     S4_DEPTH_FOCUSED_CLASSIFICATION,  # BUG-075: split depth into short prompt
     S4_DEPTH_FRUGAL_ENABLED,  # D2354: FrugalGPT cascade (cheap depth model)
     S4_DEPTH_MAX_TOKENS,  # BUG-075: depth-only call token budget
     S4_DEPTH_MODEL,  # D2354: frugal depth model (Gemma)
     S4_DIFFICULTY_MAP,  # D2410/C12: depth→difficulty mapping (config-first)
+    S4_FAILURE_MODE_MIN_LENGTH,  # D2488/T-122: C12 (was hardcoded 10)
     S4_GE_OUTPUT,
     S4_MAX_FAILED_RATIO,  # D2338: fail-closed merge tolerance
     S4_MAX_PRINCIPLES,
     S4_PI_OUTPUT,
     S4_PT_OUTPUT,
     S4_QUARANTINE_OUTPUT,  # D2616 Phase 0: BUG-148 missing-content_type → quarantine sidecar
-    S4_RELATED_FBS_EXCLUDE_DOMAINS,  # BUG-188: fallback domains excluded from domain_overlap
     S4_RELATED_FBS_EXCLUDE_DISCIPLINES,  # BUG-194: fallback discipline excluded from discipline_overlap
+    S4_RELATED_FBS_EXCLUDE_DOMAINS,  # BUG-188: fallback domains excluded from domain_overlap
     S4_RELATED_FBS_MAX_NEIGHBORS,  # BUG-188: per-FB related_fbs neighbor cap (bounds graph to O(n·k))
     S4_SEMANTIC_NEAR_THRESHOLD,  # D2231: C12 compliance
     S4_STUDENT_PRECLASSIFIER_CHECKPOINT,  # D2607 (C): hybrid student checkpoint
@@ -115,23 +126,25 @@ from pipeline.schemas import (
     split_compound,
     validate_discipline_domain,  # D2620/D2626: discipline<->domain non-contamination (fail-closed)
 )
-from pipeline.closed_menu import menu_hash as _closed_menu_hash  # R1/D-279: menu traceability stamp
 
 # D2226: Merged S4 CRIBS+Classification single-call (D2224)
 # D2265: Batch CRIBS+Classification — amortizes GPT-OSS reasoning cost
 # BUG-075: classify_depth_focused — split depth into SHORT prompt (D2247)
 from pipeline.stage4_merged_call import (
     BATCH_SIZE_DEFAULT,
-    SparseClassificationError,  # D2357: fail-closed semantic validation (all classification paths)
     VALID_DEPTHS,  # BUG-635: salvage discriminator (empty-domains fallback)
-    batch_depth_classify,  # D2477: batch the focused depth call (quality-neutral)
+    SparseClassificationError,  # D2357: fail-closed semantic validation (all classification paths)
     batch_cribs_classify,
+    batch_depth_classify,  # D2477: batch the focused depth call (quality-neutral)
     classify_depth_focused,
     merged_cribs_classify,
 )
-from pipeline.intimacy_lattice import derive_context, resolve_intimacy  # W6/D369/D2375: v1 intimacy lattice + shared context derivation
-from pipeline.stamp import get_pipeline_commit, get_pipeline_run_id, stage_code_fingerprint, stamp_record
-import pipeline.source_quality as source_quality  # BUG-1465: source-quality stamp + hold gate (no model load)
+from pipeline.stamp import (
+    get_pipeline_commit,
+    get_pipeline_run_id,
+    stage_code_fingerprint,
+    stamp_record,
+)
 
 # ── Constants ──────────────────────────────────────────────────────────────
 MAX_PRINCIPLES_PER_CLUSTER = S4_MAX_PRINCIPLES  # D2080: from config, was hardcoded 20
@@ -184,6 +197,7 @@ def _s2_input_fingerprint(run_id: str) -> str:
     drift is detected fail-closed.
     """
     import hashlib
+
     from pipeline.pipeline_paths import (
         SCHEMA_VERSION,
         STAGE2_SINGLETON_OUTPUT,
@@ -363,31 +377,13 @@ CRIBS_ENRICHMENT_SYSTEM = """You enrich Foundation Blocks with CRIBS-quality fie
 name + definition already written. Your job is to ADD the missing fields.
 
 CRITICAL RULES:
-- application: REQUIRED for EVERY principle — descriptive or prescriptive. NEVER null, never omit.
-  REQUIRED FORMAT: "When [concrete situation], [specific action] because [reason]."
-  For descriptive/theoretical principles (causal mechanisms, empirical patterns),
-  frame it as "When [observing this pattern], [adjust reasoning/behavior] because [reason]."
-  Example: "When launching a product in a crowded market, identify an underserved niche
+""" + writer_style_prompt_block() + """
+EXAMPLES (illustration only — the RULES above are the contract, these are not a second statement of it):
+  application: "When launching a product in a crowded market, identify an underserved niche
   and dominate it before expanding, because concentrated resources create defensible momentum."
-  ❌ ANTI-PATTERNS (DO NOT OUTPUT):
-    - Domain names: "Marketing and negotiation tactics" ❌
-    - Noun phrases: "Strategic decision making" ❌
-    - Vague categories: "time resource management" ❌
-    - Single-word: "Leadership" ❌
-
-- failure_mode: REQUIRED FORMAT: "The principle fails when [specific condition]. [Why it breaks].
-  [What happens instead]."
-  Example: "The principle fails when the niche is too small to sustain a business. The
+  failure_mode: "The principle fails when the niche is too small to sustain a business. The
   concentration of resources creates overhead that can't be recovered, and competitors
   ignore the market entirely because there's nothing worth competing for."
-  ❌ ANTI-PATTERNS:
-    - Noun phrases: "Confirmation bias" ❌
-    - Generic: "when conditions change" ❌
-    - Circular: "when the principle doesn't apply" ❌
-
-- elaboration: 3-5 substantive sentences. Include edge cases, non-obvious implications,
-  second-order effects, and counterarguments. DO NOT restate the definition.
-  ❌ ANTI-PATTERN: "This principle is important because it helps organizations..." ❌
 
 - keywords: 3-5 specific search terms, comma-separated. RETRIEVAL labels, not explanations.
 - jargon: OMIT this key entirely if no specialized terms exist. Only include when
@@ -538,7 +534,11 @@ Return ONLY a JSON object: {"discipline": "discipline_name", "domains": ["d1", "
 # Fail-closed (D2463 pattern): enabled + missing/malformed/empty → raise, so the
 # pipeline never silently degrades to zero-shot. Gate: `stage4.golden_inject_enabled`.
 try:
-    from pipeline.pipeline_paths import S4_GOLDEN_INJECT_ENABLED, S4_GOLDEN_MAX_EXAMPLES, S4_GOLDEN_PATH
+    from pipeline.pipeline_paths import (
+        S4_GOLDEN_INJECT_ENABLED,
+        S4_GOLDEN_MAX_EXAMPLES,
+        S4_GOLDEN_PATH,
+    )
     if S4_GOLDEN_INJECT_ENABLED:
         from pipeline.s4_golden import format_classify_golden, load_stage4_golden
         _s4_examples = load_stage4_golden(S4_GOLDEN_PATH)[:S4_GOLDEN_MAX_EXAMPLES]

@@ -46378,3 +46378,95 @@ decisions:
     served-PENDING refusal among them.
 
     '
+- id: D-3609
+  state: ACTIVE
+  date: 2026-11-20
+  by: owner standing rule ("codify what you improve; no second home for an agreed contract") applied to BUG-1655
+  category: WRITER CONTRACT / ONE HOME, ALL CONSUMERS (C12, C16, C21, D-3036; generalises BUG-1649)
+  title: Every S4 writer prompt must render the ONE writer contract, and the census that proves it must be a RULE in the repository - not a list of names in a gitignored directory
+  bugs:
+  - BUG-1655
+  supersedes: []
+  files:
+  - tests/test_s4_prompt_homes.py
+  - pipeline/stage4_merge.py
+  - pipeline/stage4_merged_call.py
+  - pipeline/content_types.py
+  decision: 'THE DEFECT (BUG-1655). BUG-1649 established that the agreed writer forms have ONE home
+
+    (config/content_types.yaml#writer_style.prompt_lines, rendered by
+
+    pipeline.content_types.writer_style_prompt_block()) and repaired the divergence it had measured. The repair
+
+    covered the two prompt homes its author remembered. S4 has THREE. The third,
+
+    stage4_merged_call.BATCH_CRIBS_CLASSIFY_SYSTEM, asked for application/failure_mode/elaboration with no form
+
+    constraint at all, and it is not an auxiliary path: `_pre_classified` REPLACES the merged call
+
+    (pipeline/stage4_merge.py:1950), so the batch prompt is the ONLY writer for every pre-classified cluster.
+
+
+    WHY THAT MADE THE SPEED LEVER A TRAP. `stage4.batch_enabled: false` is the last un-applied S4 speed
+
+    enhancement. Flipping it is one line of YAML, and it would have made an unstyled prompt the writer for the
+
+    whole corpus at roughly 3x speed - while the owner''s standing requirement is that application and failure_mode
+
+    be written in the agreed form. A performance flag that silently reverts a quality contract is worse than a slow
+
+    flag, because the regression arrives as a speed-up and no instrument reports it. The order of work follows:
+
+    prove the contract is on every path, THEN take the speed.
+
+
+    THE SECOND, MORE INSTRUCTIVE HALF: THE CONTROL WAS NOT IN THE REPOSITORY. BUG-1649''s control shipped at
+
+    temp/test_writer_style_home.py, and temp/ is gitignored, so `git add` refuses it. A control that cannot be
+
+    committed cannot run in preflight; the contract was guarded by a file the repository does not hold. This is the
+
+    general lesson and it is now a rule: A CONTROL THAT LIVES OUTSIDE THE TREE IS NOT A CONTROL.
+
+
+    THE RULE THIS ENTRY ESTABLISHES. (1) One home: the contract prose exists only in
+
+    config/content_types.yaml#writer_style.prompt_lines; every writer prompt RENDERS it and none restates it
+
+    (examples are permitted only when labelled as illustration, explicitly not a second statement of the contract).
+
+    (2) The census is a RULE, not a list: any module-level `*_SYSTEM` string in an S4 classify module that asks the
+
+    model for `application` is a writer home and MUST render the block - so a FOURTH home fails a control instead
+
+    of becoming a silent gap. (3) The census lives in tests/ (committed, pytest-collectable), never in a gitignored
+
+    directory. (4) A hand-written prose copy is not accepted as "parity": the fallback prompt''s own REQUIRED FORMAT
+
+    text was replaced by the rendered block, because a second copy is a second thing to drift even when it currently
+
+    agrees.
+
+
+    WHAT WAS MEASURED. RED first (D-3036): 3 of 9 controls failed, naming both offenders by fully-qualified prompt
+
+    name. After the fix: 9/9 in tests/test_s4_prompt_homes.py, the BUG-1649 temp control still 8/8, the
+
+    noqa-directive rail clean, and ruff on the touched pipeline files unchanged-or-better
+
+    (stage4_merge.py HEAD=19 -> 16, stage4_merged_call.py HEAD=10 -> 10). The batch prompt additionally gained the
+
+    two jargon rules the merged prompt carried twice (omit when no specialised terms; never copy keywords into
+
+    jargon), which is a real quality lift on the speed path rather than a cosmetic synchronisation.
+
+
+    WHAT THIS DOES NOT DO. It does not flip stage4.batch_enabled. The batch A/B still has to be run - on FRESH
+
+    cluster ids, because clusters already in processed_ids are skipped (BUG-1654) - and it is now a fair A/B, since
+
+    both arms share one writer home. It does not make the batch transport produce a good sentence; it makes it
+
+    incapable of producing a DIFFERENTLY-SHAPED one.
+
+    '

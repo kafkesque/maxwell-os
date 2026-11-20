@@ -8,9 +8,9 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1704 decisions (census stamp da9eddadd17b7763, 2026-11-19) · 1496 bugs (380 open / 1114 closed / 2 held; highest OPEN = BUG-1654) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1705 decisions (census stamp 7f7fbbf08f05979a, 2026-11-19) · 1497 bugs (380 open / 1115 closed / 2 held; highest OPEN = BUG-1654) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1704 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 965 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1704, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1705 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 966 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1705, D-2987/BUG-765)
 >
 > Open BUGS by severity (population = the census's 380 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 13 · 🟧 HIGH 111 · 🟨 MED 203 · 🟩 LOW 53 · UNLABELLED 0 (BUG-757) of 380 open.
 >
@@ -56325,3 +56325,64 @@ bypass the receipt the repository requires for a corpus mutation.
 
 Re-take:
 python3 -c "import json,pathlib,collections;p=pathlib.Path('knowledge pipeline/stage4_merge/corpus-pass-20261112/checkpoint.jsonl');r=[json.loads(l) for l in p.read_text().splitlines() if l.strip()];print(collections.Counter((x.get('pipeline_commit'),x.get('classification_status')) for x in r));print('arrow-form applications:',sum('→' in (x.get('application') or '') for x in r))"
+
+### BUG-1655 (HIGH, FIXED 2026-11-20) — THE WRITER CONTRACT WAS FIXED IN 2 OF 3 S4 PROMPT HOMES, AND THE CONTROL THAT WOULD HAVE CAUGHT THE THIRD WAS IN A GITIGNORED DIRECTORY
+
+**The defect, in one line of code.** S4 has THREE classify prompt homes, not two:
+
+| # | home | live? | rendered `writer_style_prompt_block()`? |
+|---|---|---|---|
+| 1 | `stage4_merged_call.MERGED_CRIBS_CLASSIFY_SYSTEM` | YES (`stage4.merged_call_enabled: true`) | YES |
+| 2 | `stage4_merge.CRIBS_ENRICHMENT_SYSTEM` | fallback (merged call off) | NO — its own hand-written prose |
+| 3 | `stage4_merged_call.BATCH_CRIBS_CLASSIFY_SYSTEM` | **dead** (`stage4.batch_enabled: false`) | **NO — no contract at all** |
+
+Measured at `pipeline/stage4_merged_call.py:836` before the fix: the batch prompt asked for
+`"application": "string (REQUIRED)"`, `"failure_mode": "string"`, `"elaboration": "string"` with **zero** form
+constraint — no ` because ` clause, no three-part `failure_mode`, no anti-patterns, no elaboration sentence band.
+Home 3 is the D2265 batched transport: `batch_cribs_classify()` sends 4 FBs per call and
+`stage4_merge.py:1950 elif cluster_id in _pre_classified:` uses that result **with no LLM call**. So home 3 does not
+supplement the merged call — it REPLACES it.
+
+**Why this was HIGH, and why it had to be fixed BEFORE the speed lever, not after.** `stage4.batch_enabled: false` is
+the last un-applied S4 speed enhancement (~26 s/FB unbatched vs batched transport). Flipping it is a one-line config
+change, and it would have made the unstyled prompt the writer for **every pre-classified cluster** — 3x faster and
+contract-free, at exactly the moment the owner asked for the writer style to be sentinel/perfectionist-proof. There
+is no second path to correct it: `_pre_classified` short-circuits the merged call. The speed lever was booby-trapped
+and nothing in the tree said so.
+
+**The second half of the defect is the more instructive one: the control did not exist in the repository.**
+BUG-1649's repair shipped `temp/test_writer_style_home.py` — and `temp/` is gitignored (`git add temp/...` is
+refused by `.gitignore`). A control that cannot be committed cannot run in preflight. The writer contract was
+therefore guarded by a file the repository does not hold, which is why the third home survived the BUG-1649 audit:
+the audit checked the two homes the author remembered, and the test that should have enumerated them was not in the
+tree.
+
+**The fix (two parts).** (i) Home 2 now renders `writer_style_prompt_block()` instead of restating the contract in
+its own words — its examples are kept and explicitly labelled *illustration only, not a second statement of the
+contract*, so it cannot drift again. Home 3 renders the same block, plus the two jargon rules it was missing
+(`OMIT` when no specialised terms; `NEVER copy keywords into jargon`) which the merged prompt had carried twice.
+(ii) The control is now **committed** at `tests/test_s4_prompt_homes.py` (9 controls, pytest-collectable) and its
+census is **rule-based, not name-based**:
+
+```python
+for mod in (stage4_merged_call, stage4_merge):
+    for name in dir(mod):
+        if name.endswith("_SYSTEM") and '"application"' in getattr(mod, name):
+            homes[...] = text            # every writer home must render the block
+```
+
+A FOURTH prompt home is now a control failure rather than a silent gap. This is the generalisation of BUG-1649: the
+contract is one home, the census is a rule, and the rule lives where git can see it.
+
+**Measured.** RED first (D-3036): `3/9 control(s) FAILED` — `test_batch_prompt_renders_the_block`,
+`test_batch_prompt_forbids_keyword_copying_into_jargon`, and `test_every_writer_home_renders_the_block` (which named
+both offenders by their fully-qualified prompt names). After the fix: `9/9 controls held`, the BUG-1649 temp control
+still `8/8`, `scripts/check_noqa_directives.py` clean, ruff on the touched pipeline files unchanged-or-better
+(`stage4_merge.py` HEAD=19 → now=16, `stage4_merged_call.py` HEAD=10 → now=10).
+
+**What this changes downstream.** The batch A/B is now SAFE to run, and it also becomes a real test of the contract
+rather than a comparison against an unstyled baseline: both arms now share one writer home. The A/B still must not
+reuse clusters already in `processed_ids` (BUG-1654) — use FRESH cluster ids.
+
+Re-take:
+python3 -c "import sys;sys.path.insert(0,'.');import pipeline.stage4_merged_call as MC,pipeline.stage4_merge as S4;from pipeline.content_types import writer_style_prompt_block as B;h={'merged':MC.MERGED_CRIBS_CLASSIFY_SYSTEM,'fallback':S4.CRIBS_ENRICHMENT_SYSTEM,'batch':MC.BATCH_CRIBS_CLASSIFY_SYSTEM};print({k:(B() in v) for k,v in h.items()})"

@@ -13,9 +13,9 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1704 decisions (census stamp da9eddadd17b7763, 2026-11-19) · 1496 bugs (380 open / 1114 closed / 2 held; highest OPEN = BUG-1654) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1705 decisions (census stamp 7f7fbbf08f05979a, 2026-11-19) · 1497 bugs (380 open / 1115 closed / 2 held; highest OPEN = BUG-1654) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1704 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 965 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1704, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1705 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 966 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1705, D-2987/BUG-765)
 >
 > Open BUGS by severity (population = the census's 380 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 13 · 🟧 HIGH 111 · 🟨 MED 203 · 🟩 LOW 53 · UNLABELLED 0 (BUG-757) of 380 open.
 >
@@ -18160,3 +18160,59 @@ failure_mode-length proxy is gone and the length-proxy MUTANT is shown to call t
 S4 can see is still `FAILED`; all three verdict projections hold; monotonicity, fail-closedness and idempotence
 hold; both S5 cell faces carry the overwrite; and a served `PENDING` projects a rewrite rather than a clean census.
 `scripts/repair_classification_status.py --selftest` is 8/8 with the served-PENDING refusal among them.
+## D-3609 (2026-11-20) — ONE CONTRACT, EVERY CONSUMER: THE WRITER STYLE MUST BE ON EVERY S4 PATH, AND THE CENSUS THAT PROVES IT MUST BE A RULE IN THE TREE (BUG-1655)
+
+**What was found.** BUG-1649 measured a real divergence and repaired it: the agreed writer forms were written out
+twice in two prompt literals, and the prompt that actually ran asked for an arrow form nobody had specified. The
+repair collapsed the prose into one home — `config/content_types.yaml#writer_style.prompt_lines`, rendered by
+`pipeline.content_types.writer_style_prompt_block()` — and added a control. It covered **two** prompt homes. S4 has
+**three**.
+
+The third is `stage4_merged_call.BATCH_CRIBS_CLASSIFY_SYSTEM`. Before this entry it asked for
+`"application": "string (REQUIRED)"`, `"failure_mode": "string"`, `"elaboration": "string"` and nothing else: no
+` because ` clause, no three-part `failure_mode`, no anti-patterns, no sentence band. And it is not an auxiliary
+path. `batch_cribs_classify()` sends four FBs per call, and `pipeline/stage4_merge.py:1950 elif cluster_id in
+_pre_classified:` consumes that result **with no LLM call** — the batch result *replaces* the merged call. For every
+pre-classified cluster the batch prompt is not an alternative writer, it is the **only** writer.
+
+**Why that mattered enough to stop the speed work.** `stage4.batch_enabled: false` is the last un-applied S4 speed
+enhancement, and the measured cost of leaving it false is the largest single number in the S4 lane (~26 s/FB of
+merged calls amortised to a batched transport). Flipping it is one line of YAML. It would have made an unstyled
+prompt the writer for the entire corpus, ~3x faster, at the moment the owner's standing requirement is that
+`application` and `failure_mode` be written in the agreed form so the output is readable for a sentinel/perfectionist
+profile. **A performance flag that silently reverts a quality contract is worse than a slow flag**, because the
+regression arrives wearing the costume of an improvement and no instrument reports it: the writer receipt would have
+gone on measuring the contract on one path while the corpus was written by another. The order of work follows from
+that: prove the contract is on every path, then take the speed.
+
+**The more instructive half: the control was not in the repository.** BUG-1649's control shipped at
+`temp/test_writer_style_home.py`. `temp/` is gitignored — `git add temp/...` is refused by `.gitignore`. A control
+that cannot be committed cannot run in preflight, so the writer contract was guarded by a file the repository does
+not hold. That is why the third home survived a repair whose entire subject was prompt-home divergence: the audit
+checked the homes the author could remember, and the instrument that should have enumerated them was outside the
+tree. The rule is now explicit: **a control that lives outside the tree is not a control.**
+
+**The rule this entry establishes.** (1) **One home** — the contract prose exists only in
+`config/content_types.yaml#writer_style.prompt_lines`; every writer prompt *renders* it and none restates it.
+Examples are permitted only when labelled as illustration, explicitly not a second statement of the contract.
+(2) **The census is a rule, not a list** — any module-level `*_SYSTEM` string in an S4 classify module that asks the
+model for `application` is a writer home and must render the block, so a fourth home fails a control instead of
+becoming a silent gap. (3) **The census lives in `tests/`** — committed and pytest-collectable, never in a
+gitignored directory. (4) **A hand-written copy is not "parity"** — the fallback prompt's own `REQUIRED FORMAT`
+prose was replaced by the rendered block, because a second copy is a second thing to drift even when it currently
+agrees.
+
+**What was measured.** RED first (D-3036), and it failed the way it should: `3/9 control(s) FAILED`, with
+`test_every_writer_home_renders_the_block` naming both offenders by fully-qualified prompt name
+(`pipeline.stage4_merge.CRIBS_ENRICHMENT_SYSTEM` and `pipeline.stage4_merged_call.BATCH_CRIBS_CLASSIFY_SYSTEM`).
+After the fix: **9/9** in `tests/test_s4_prompt_homes.py`, the BUG-1649 temp control still **8/8**,
+`scripts/check_noqa_directives.py` clean, and ruff on the touched pipeline files unchanged-or-better
+(`stage4_merge.py` HEAD=19 → 16, `stage4_merged_call.py` HEAD=10 → 10). The batch prompt also gained the two jargon
+rules the merged prompt had carried twice — omit when there are no specialised terms, and never copy keywords into
+jargon — which is a genuine quality lift on the speed path, not a cosmetic synchronisation.
+
+**What this does not do.** It does not flip `stage4.batch_enabled`. The batch A/B still has to be run — on **fresh**
+cluster ids, because clusters already in `processed_ids` are skipped (BUG-1654) — and it is now a *fair* A/B, since
+both arms share one writer home. And it does not make the batch transport write a *good* sentence; it makes it
+incapable of writing a *differently-shaped* one. Those are different guarantees, and only the second one belongs to
+a prompt.

@@ -71,7 +71,16 @@ def writer_style_prompt_block() -> str:
     `"When [situation] -> do [action]."` while `stage4_merge.CRIBS_ENRICHMENT_SYSTEM` asked for
     `"When [situation], [action] because [reason]."`. Result: `because` on 0/12 rows, an arrow form nobody
     specified on 3/12, and a one-sentence `failure_mode` on 12/12. A contract with two prose homes is a contract
-    with none, so both prompts now render THIS, and `temp/test_writer_style_home.py` asserts they cannot diverge.
+    with none, so both prompts now render THIS, and `tests/test_s4_prompt_homes.py` asserts they cannot diverge.
+
+    BUG-1655 — THE FIX ABOVE COVERED 2 OF 3 HOMES, AND ITS CONTROL WAS NOT IN THE REPO. S4 has a THIRD writer
+    prompt: `stage4_merged_call.BATCH_CRIBS_CLASSIFY_SYSTEM` (the D2265 batched path), which rendered no contract
+    at all. It is dead code only while `stage4.batch_enabled: false`, and `_pre_classified` REPLACES the merged
+    call (`stage4_merge.py:1950`) — so the one un-applied SPEED lever was booby-trapped: flipping it would have
+    written application/failure_mode/elaboration with no contract, at 3x speed, with no second path to correct
+    it. The original control lived in gitignored `temp/`, so nothing could have caught this. The census is now
+    RULE-based (`tests/test_s4_prompt_homes.py::_classify_prompt_homes`): any module-level `*_SYSTEM` prompt that
+    asks for `application` must render this block, so a FOURTH home is a control failure rather than a gap.
 
     FAIL-CLOSED (C16): a missing or empty `writer_style.prompt_lines` is a refusal, not an empty block — an empty
     block would silently restore the unconstrained behaviour this function exists to prevent.

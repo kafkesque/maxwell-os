@@ -837,6 +837,14 @@ BATCH_CRIBS_CLASSIFY_SYSTEM = """You enrich and classify MULTIPLE Foundation Blo
 For each FB, you receive name, definition, mechanism, boundary, and consequence.
 Your job is to ADD enrichment fields AND classify each FB's discipline, domains, and depth.
 
+CRIBS ENRICHMENT (BUG-1655: the SAME agreed writer contract as the single-FB path — a batched
+transport may not write a different shape, and `_pre_classified` REPLACES the merged call, so
+this prompt is the ONLY writer for every pre-classified cluster):
+""" + writer_style_prompt_block() + """
+- keywords: 3-5 specific search terms, comma-separated. RETRIEVAL labels, not explanations.
+- jargon: OMIT this key entirely if no specialized terms exist. Only include when a non-expert
+  would not understand specific terms used in the FB. NEVER copy keywords into jargon.
+
 FOR EACH FB, return a SEPARATE JSON object with:
 {
   "fb_index": <number matching the input index>,

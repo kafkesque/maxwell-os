@@ -46542,3 +46542,43 @@ decisions:
     so no unreviewed prompt change reaches the corpus run.
 
     '
+- id: D-3612
+  state: ACTIVE
+  date: 2026-11-20
+  by: owner word ("before we fully commit S4 make sure that there are no more hidden potential failure ... do stress test"), applied to BUG-1663
+  category: ENGINE DECODE POLICY / ONE GATE PER FACT (C12, C16, R7, R14; unblocks the S4 corpus run)
+  title: The corpus run uses the DECLARED decode arm (cache ON, mid-system cache OFF) and the thrash gate keeps only what is measured true — D-292's flag-level reading is superseded by measurement, with
+    its risk named
+  bugs:
+  - BUG-1663
+  supersedes: []
+  files:
+  - pipeline/omlx_call.py
+  - config/engine.yaml
+  - tests/test_cache_gate_policy.py
+  decision: "THE CONFLICT (BUG-1663). Two artifacts asserted the engine's cache configuration and disagreed. D2436/D2460 ->\nD2463 made `assert_omlx_no_cache()` refuse `cache.enabled=true` outright, and\
+    \ that gate is the first line of\n`just stage4`. D-3465 later MEASURED cache-ON + `preserve_mid_system_cache`-OFF as the only byte-identical arm\nand the fastest one (pass^k 1.0000 at 14.9 s/cluster;\
+    \ 29.7 s with cache off; 0.0526 with the mid-system cache\non) and declares `cache.enabled=false` to be NOT the remedy. D-292 keeps the refusal alive by reading the live\nflags. The consequence was\
+    \ not theoretical: the corpus run was refused on its first line, before reading a\nsingle cluster, on a live machine that already satisfied the declared policy.\n\nTHE MEASUREMENT THAT DECIDED IT. `store_cache_main_dispatch`\
+    \ 39.8 / 40.1 / 40.3 ms over three consecutive live\nbatches, ZERO `adaptive_prefill_throttle`, ZERO `Evicting idle model` in 4,000 log lines, 19.7-21.6 s per\nmerged call. The thrash D2460 exists to\
+    \ catch is 817 ms -> 3.08 s -> 9.8 s with decode collapsing to ~4-7 tok/s.\nThe flags are on; the condition is absent. A gate keyed on the flag therefore refuses a state the machine is\nnot in, and\
+    \ it refused the arm the declared policy requires.\n\nTHE CHOICE. One gate per fact, and the surviving gate is the measured one:\n\n  (a) `hot_cache_only=true` stays REFUSED — it thrashes independently\
+    \ (dispatch 1 ms -> 305 ms in 2.5 min as the\n      8 GB hot cache filled) and no other artifact covers it.\n  (b) The VALUE question moves to its declared home: the gate now CALLS\n      `pipeline.engine_policy.assert_decode_policy()`.\
+    \ A gate that copies a policy is a second home for it.\n  (c) The blanket `cache.enabled`/`gdn_ssd_split_enabled` refusal is REMOVED, because its premise is a measured\n      condition that is absent\
+    \ and because it blocked the declared arm.\n\nWHY NOT JUST SET `cache.enabled=false`. It would satisfy the stale gate, cost ~2x wall clock (3,773 clusters at\n~29.7 s/cluster is ~31 h versus ~16 h),\
+    \ contradict the declared policy, and change live engine behaviour that\nthe GUI is documented to revert on relaunch. That is buying compliance with a superseded requirement by paying\nfifteen hours\
+    \ for no measured gain — the opposite of the standing rule.\n\nTHE RESIDUAL RISK, NAMED WITH ITS INSTRUMENT. The 2026-08 event was a cache that GREW into paging over a long\nsession, and a 21-hour run\
+    \ is longer than anything measured. If `store_cache_main_dispatch` climbs or\n`adaptive_prefill_throttle` appears (both are declared, with their spellings, in\n`config/engine.yaml#engine.log_markers`),\
+    \ D2460 is back: stop the run, set `cache.enabled=false` and\n`gdn_ssd_split_enabled=false` in `~/.omlx/settings.json`, restart the engine, and resume — the S4 checkpoint\nmakes that free. This entry\
+    \ does not claim the thrash cannot return; it claims the FLAG is the wrong proxy for\nit and the log is the right one.\n\nWHAT THIS ENTRY DOES NOT CLAIM. It does not overturn D2460's measurement — that\
+    \ thrash was real. It does not\nclaim cache-on is always safe. It claims that on this engine, today, through the production call path, the\ncondition D2460 guards against is absent, and that a gate\
+    \ must not refuse a configuration a later measured\ndecision declares mandatory without measuring the condition it stands in for.\n"
+  verification: '6/6 controls in tests/test_cache_gate_policy.py, including a control that REDS if the blanket refusal returns and
+
+    one that asserts both gates agree on the live machine. `python3 pipeline/engine_policy.py --check` exits 0
+
+    (declared policy in force). The engine''s own log supplied the numbers: three `Cache phase timings` lines at
+
+    23:16, 23:21 and 23:45 today.
+
+    '

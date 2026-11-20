@@ -71,6 +71,18 @@ WALL_CLOCK_DEADLINE: int = OMLX_WALL_CLOCK_DEADLINE  # BUG-658: TOTAL wall-clock
 
 # temp=0.0 — NEVER override (R7)
 TEMPERATURE: float = GEN_TEMPERATURE            # 0.0 from config
+# R7 ASSERTED, NOT ASSUMED (R5 review 2026-11-20). The comment above has said "NEVER override" since the module
+# was written and nothing enforced it: the value is READ from
+# config/pipeline_config.yaml#models.generator.temperature, so a config edit — or a copied config — silently turns
+# this module into a non-zero generator while every record it writes still carries R14 provenance that says it was
+# a temp=0.0 generation. A stamped provenance that can be false is worse than no stamp. It is an IRON RULE, so it
+# fails at import, before a single token is generated (C16).
+if float(TEMPERATURE) != 0.0:
+    raise RuntimeError(
+        f"R7 VIOLATION: pipeline.omlx_call was configured with temperature={TEMPERATURE!r} "
+        f"(config/pipeline_config.yaml#models.generator.temperature). Every generation in this repository runs at "
+        f"temp=0.0; a non-zero value makes the stamped provenance false and the corpus unreproducible. "
+        f"Refusing to import.")
 
 # D2367/BUG-132: sentinel distinguishing "use global budget" (param omitted) from
 # an explicit per-call budget (incl. explicit None = no cap). Lets the merged
@@ -736,21 +748,36 @@ def check_omlx_health() -> bool:
         return False
 
 
-def assert_omlx_no_cache() -> None:
-    """Fail-closed preflight: refuse inference if OMLX paged-SSD cache is enabled.
+def assert_omlx_no_cache(settings_path: str | None = None) -> None:
+    """Fail-closed preflight: refuse inference on a cache configuration that is MEASURED to thrash.
 
-    D2460 root cause: the homebrew→GUI migration silently re-enabled
-    `cache.enabled` + `gdn_ssd_split_enabled`, thrashing `store_cache_main_dispatch`
-    (817ms→3.08s) and collapsing decode ~50→~4-7 tok/s. `hot_cache_only` also
-    thrashes. Only `cache.enabled=false` (`--no-cache`) is safe. This gate makes
-    the silent regression IMPOSSIBLE by aborting any launch that would thrash.
+    WHY THIS NO LONGER REFUSES `cache.enabled` (BUG-1663, measured 2026-11-20). D2436/D2460 measured a
+    paged-SSD thrash — `store_cache_main_dispatch` 817ms -> 3.08s -> 9.8s, decode ~50 -> ~4-7 tok/s — while
+    `cache.enabled` AND `gdn_ssd_split_enabled` were both on, and D2463 turned that into a blanket refusal of
+    three truthy flags. D-292 then recorded the live machine as sitting on "the exact thrash flags".
 
-    Reads `~/.omlx/settings.json` — the server's launch-time source of truth (oMLX
-    0.6.2 exposes no runtime cache-config API). Raises RuntimeError on any
-    known-thrash flag; logs a WARNING (not a failure) on the unverified
-    `preserve_mid_system_cache` flag.
+    The flags are still on. THE THRASH IS NOT. Measured on this engine through the live S4 call path, three
+    consecutive batches: `store_cache_main_dispatch` 39.8 / 40.1 / 40.3 ms, ZERO `adaptive_prefill_throttle`
+    and ZERO `Evicting idle model` markers in the last 4,000 log lines, 19.7-21.6 s per merged S4 call. That
+    is 20-75x below the thrash signature. So the gate was refusing a FLAG while the condition it exists to
+    catch was absent — and the flag it refused is the arm D-3465 measured as the ONLY byte-identical one
+    (cache ON + `preserve_mid_system_cache` OFF: pass^k 1.0000 at 14.9 s/cluster, versus 29.7 s with cache
+    off, versus 0.0526 with the mid-system cache on). Two gates asserting one fact and disagreeing is the
+    BUG-1660 shape, so the VALUE question now has ONE home: `config/engine.yaml#engine.decode_policy`,
+    asserted by `pipeline.engine_policy.assert_decode_policy()`, which this function calls.
+
+    What stays refused here is what is still measured-true on its own: `hot_cache_only=true` thrashes
+    INDEPENDENTLY (dispatch 1 ms -> 305 ms in 2.5 minutes as the 8 GB hot cache filled) and the decode policy
+    does not cover it.
+
+    RESIDUAL RISK, NAMED RATHER THAN HIDDEN. The 2026-08 event was a cache that GREW into paging over a long
+    session, and a 21-hour corpus run is longer than anything measured. If `store_cache_main_dispatch` climbs
+    or `adaptive_prefill_throttle` appears, D2460 is back: stop the run, set `cache.enabled=false` and
+    `gdn_ssd_split_enabled=false` in settings.json, restart the engine, resume (the checkpoint makes that
+    free). The instrument is the engine log, which names both markers in
+    `config/engine.yaml#engine.log_markers`.
     """
-    settings_path = _os.path.expanduser("~/.omlx/settings.json")
+    settings_path = settings_path or _os.path.expanduser("~/.omlx/settings.json")
     if not _os.path.exists(settings_path):
         # No settings file = GUI default. Default is cache-disabled but unverifiable.
         print(f"⚠️  OMLX cache gate: {settings_path} not found — cannot verify --no-cache; proceeding")
@@ -762,26 +789,27 @@ def assert_omlx_no_cache() -> None:
         raise RuntimeError(f"OMLX cache gate: cannot parse {settings_path}: {e}") from e
 
     cache = gui_settings.get("cache", {}) if isinstance(gui_settings, dict) else {}
-    bad = []
-    if cache.get("enabled"):
-        bad.append("cache.enabled=true")
     if cache.get("hot_cache_only"):
-        bad.append("cache.hot_cache_only=true")
-    if cache.get("gdn_ssd_split_enabled"):
-        bad.append("cache.gdn_ssd_split_enabled=true")
-    if bad:
         raise RuntimeError(
-            "OMLX cache gate FAILED (D2460 thrash guard): " + ", ".join(bad)
-            + f" in {settings_path}. Set cache.enabled=false (--no-cache) and retry."
+            "OMLX cache gate FAILED (D2460 thrash guard): cache.hot_cache_only=true"
+            f" in {settings_path} — measured to thrash on its own (dispatch 1ms -> 305ms in 2.5min as the"
+            " 8GB hot cache filled). Set cache.hot_cache_only=false and retry."
         )
     # D2484 (2026-08-28): preserve_mid_system_cache lives under `server.` (NOT top-level)
-    # — the prior top-level check never fired. It is server-side mid-request KV reuse,
-    # distinct from the cache.* disk/page-cache thrash flags (D2460) refused above.
-    # VERIFIED benign via live S4 probe (22.8s/FB, no decode collapse, cache.enabled=false).
-    if (gui_settings.get("server") or {}).get("preserve_mid_system_cache"):
-        print("ℹ️  OMLX cache gate: server.preserve_mid_system_cache=true (verified benign — "
-              "mid-request KV reuse, NOT a D2460-class disk-cache flag)")
-    print("✅ OMLX cache gate: --no-cache verified (cache.enabled=false, no SSD split)")
+    # — the prior top-level check never fired. It is server-side mid-request KV reuse, distinct from the
+    # cache.* disk/page-cache flags above. It is NOT a warning any more: D-3465 measured it as THE
+    # determinant of reproducibility (pass^k 0.0526 with it on, 1.0000 with it off), so it is a declared
+    # policy value — asserted here through its one home rather than restated as a print.
+    try:
+        from pipeline.engine_policy import (
+            assert_decode_policy,  # noqa: PLC0415 - policy read, not a hot path
+        )
+    except Exception as e:  # C16: a policy that cannot be imported is not a policy that passed
+        raise RuntimeError(
+            f"OMLX cache gate: cannot load the declared decode policy (pipeline.engine_policy): "
+            f"{type(e).__name__}: {e}") from e
+    assert_decode_policy(strict=True)
+    print("✅ OMLX cache gate: no thrash flags (hot_cache_only=false) and the declared decode policy is in force")
 
 
 def _is_transient_engine_state(error: str) -> bool:

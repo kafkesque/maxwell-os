@@ -8,9 +8,9 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1707 decisions (census stamp 6279ac76febaedd6, 2026-11-19) · 1504 bugs (378 open / 1124 closed / 2 held; highest OPEN = BUG-1659) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1708 decisions (census stamp fa5d1c9f361e09cf, 2026-11-19) · 1505 bugs (378 open / 1125 closed / 2 held; highest OPEN = BUG-1659) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1707 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 968 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1707, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1708 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 969 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1708, D-2987/BUG-765)
 >
 > Open BUGS by severity (population = the census's 378 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 13 · 🟧 HIGH 110 · 🟨 MED 202 · 🟩 LOW 53 · UNLABELLED 0 (BUG-757) of 378 open.
 >
@@ -56942,3 +56942,58 @@ BUG-1656 merge controls are untouched).
 
 Re-take:
 python3 tests/test_receipt_shrink_guard.py && python3 pipeline/source_quality.py --selftest
+
+### BUG-1663 (HIGH, RESOLVED 2026-11-20) — TWO GATES ASSERTED THE ENGINE'S CACHE AND DISAGREED, SO THE CORPUS RUN WAS REFUSED AT SECOND 0 BY A REQUIREMENT A LATER DECISION HAD ALREADY SUPERSEDED
+
+**Found where it hurts most: at the launch gate, one command before a 21-hour run.** Two governance artifacts
+assert the same fact and contradict each other:
+
+  - `pipeline/omlx_call.py::assert_omlx_no_cache()` (D2436/D2460 -> D2463, wired into `just stage4` on line 676)
+    refused `cache.enabled=true` outright.
+  - `config/engine.yaml#engine.decode_policy` (BUG-1448/D-3465, enforced by `pipeline.engine_policy`) MEASURED
+    cache-ON + `preserve_mid_system_cache`-OFF as the only byte-identical arm AND the fastest one
+    (pass^k 1.0000 at 14.9 s/cluster; 29.7 s with cache off; 0.0526 with the mid-system cache on), and says in
+    so many words that `cache.enabled=false` "is NOT the declared remedy".
+
+The live machine (`cache.enabled=true`, `gdn_ssd_split_enabled=true`, mid-system cache OFF) satisfies the POLICY
+and is refused by the GATE. `just stage4` therefore died on its first line, before one cluster was read:
+
+    RuntimeError: OMLX cache gate FAILED (D2460 thrash guard): cache.enabled=true,
+    cache.gdn_ssd_split_enabled=true in ~/.omlx/settings.json
+
+**D-292 (ACTIVE) is the artifact that kept the contradiction alive** — "live settings.json has cache.enabled=true
++ gdn_ssd_split_enabled=true — the exact thrash flags. Re-assert assert_omlx_no_cache." True when written; and the
+flags are STILL on. But the CONDITION the gate exists to catch is not: measured today on this engine, through the
+live S4 call path, three consecutive batches:
+
+    store_cache_main_dispatch   39.8 ms / 40.1 ms / 40.3 ms      (thrash signature: 817 ms -> 3.08 s -> 9.8 s)
+    adaptive_prefill_throttle   0 occurrences in 4,000 log lines
+    Evicting idle model         0 occurrences
+    merged S4 call              19.7-21.6 s
+
+20-75x below the thrash signature. So the gate was refusing a FLAG while the thing it stands for was absent — the
+BUG-1660 shape again: two switches for one fact, one of them stale, and the stale one wired to the run.
+
+**The fix keeps every measured safety property and deletes only the superseded requirement.**
+
+  (1) `hot_cache_only=true` is still refused, because it thrashes ON ITS OWN (dispatch 1 ms -> 305 ms in 2.5 min
+      as the 8 GB hot cache filled) and no other artifact covers it.
+  (2) The VALUE question has ONE home: the gate now CALLS `pipeline.engine_policy.assert_decode_policy()`, which
+      reads `config/engine.yaml#engine.decode_policy`. A gate that copies a policy is a second home for it.
+  (3) The gate takes an injectable `settings_path` so this behaviour is testable instead of only observable.
+  (4) The residual risk is named in the docstring rather than hidden: the 2026-08 event was a cache that GREW into
+      paging over a long session and a 21-hour run is longer than anything measured, so if
+      `store_cache_main_dispatch` climbs or `adaptive_prefill_throttle` appears, D2460 is back — stop, set
+      `cache.enabled=false` + `gdn_ssd_split_enabled=false`, restart, resume (the checkpoint makes that free).
+
+**What this buys, in numbers.** The run proceeds on the declared arm at ~14.9 s/cluster instead of ~29.7 s: on
+3,773 clusters, ~16 h instead of ~31 h, at the SAME measured reproducibility (pass^k 1.0000). Refusing the
+declared arm was costing ~15 hours for no measured gain.
+
+**Measured.** 6/6 controls in `tests/test_cache_gate_policy.py`: hot_cache_only still refuses; a healthy engine no
+longer refuses; the decode policy is DELEGATED not restated (and a control REDS if the blanket refusal returns);
+an unreadable settings file refuses; a missing one does not claim verification; and both gates agree on the live
+machine. Decision: D-3612.
+
+Re-take:
+python3 tests/test_cache_gate_policy.py && python3 pipeline/engine_policy.py --check

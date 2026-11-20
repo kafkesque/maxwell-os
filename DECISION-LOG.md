@@ -13,9 +13,9 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1707 decisions (census stamp 6279ac76febaedd6, 2026-11-19) · 1504 bugs (378 open / 1124 closed / 2 held; highest OPEN = BUG-1659) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1708 decisions (census stamp fa5d1c9f361e09cf, 2026-11-19) · 1505 bugs (378 open / 1125 closed / 2 held; highest OPEN = BUG-1659) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1707 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 968 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1707, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1708 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 969 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1708, D-2987/BUG-765)
 >
 > Open BUGS by severity (population = the census's 378 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 13 · 🟧 HIGH 110 · 🟨 MED 202 · 🟩 LOW 53 · UNLABELLED 0 (BUG-757) of 378 open.
 >
@@ -18278,3 +18278,45 @@ written down here so it can be weighed against this measurement rather than re-d
 
 **Evidence.** `governance/evidence/D2365_X10_depth_request_AB_20261120.json` — per-row records for both arms,
 request and response sizes, wall seconds, and the presence of every written field.
+## D-3612 — the corpus run uses the declared decode arm; the thrash gate keeps only what is measured true
+
+**The conflict (BUG-1663), found one command before a 21-hour run.** Two artifacts asserted the engine's cache
+and disagreed:
+
+| Artifact | Says |
+|---|---|
+| `assert_omlx_no_cache()` (D2460→D2463) — the **first line of `just stage4`** | refuses `cache.enabled=true` outright |
+| `engine.yaml#engine.decode_policy` (D-3465) — measured 2026-11-13 | cache ON + mid-cache OFF is the only byte-identical arm **and the fastest** (14.9 s/cluster); cache-off "is NOT the remedy" (29.7 s) |
+| **live machine** | `cache.enabled=true`, `gdn_ssd_split_enabled=true`, mid-cache **OFF** → satisfies the policy, refused by the gate |
+
+So `just stage4` died on its first line, before reading a single cluster. D-292 (ACTIVE) is what kept it alive:
+"the exact thrash flags — re-assert the gate". True when written. The flags are still on — **but the condition is
+not**:
+
+```
+store_cache_main_dispatch   39.8 / 40.1 / 40.3 ms      thrash signature: 817 ms → 3.08 s → 9.8 s
+adaptive_prefill_throttle   0 in 4,000 log lines
+Evicting idle model         0
+merged S4 call              19.7 – 21.6 s
+```
+
+**Resolution — one gate per fact, and the survivor is the measured one.**
+
+1. `hot_cache_only=true` stays refused: it thrashes on its own (dispatch 1 ms → 305 ms in 2.5 min as the 8 GB hot
+   cache filled) and nothing else covers it.
+2. The **value** question moves to its declared home — the gate now *calls* `engine_policy.assert_decode_policy()`.
+   A gate that copies a policy is a second home for it.
+3. The blanket `cache.enabled` / `gdn_ssd_split_enabled` refusal is removed: its premise is a measured condition
+   that is absent, and it blocked the arm the policy mandates.
+
+**Why not just set `cache.enabled=false`?** It would satisfy a superseded gate, cost ~2× wall clock (~31 h versus
+~16 h over 3,773 clusters), contradict the declared policy, and touch engine behaviour the GUI is documented to
+revert on relaunch. Fifteen hours bought for no measured gain.
+
+**Residual risk, named rather than hidden.** The 2026-08 thrash was a cache that *grew into paging* over a long
+session; a 21-hour run is longer than anything measured. If `store_cache_main_dispatch` climbs or
+`adaptive_prefill_throttle` appears — both spellings declared in `engine.yaml#engine.log_markers` — D2460 is back:
+stop, set `cache.enabled=false` + `gdn_ssd_split_enabled=false`, restart, resume (free: the checkpoint).
+
+**Proof.** 6/6 controls in `tests/test_cache_gate_policy.py`, including one that *reds if the blanket refusal
+returns* and one that asserts both gates agree on the live machine. `engine_policy.py --check` exits 0.

@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1708 decisions (census stamp fa5d1c9f361e09cf, 2026-11-19) · 1505 bugs (378 open / 1125 closed / 2 held; highest OPEN = BUG-1659) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1708 decisions (census stamp fa5d1c9f361e09cf, 2026-11-19) · 1506 bugs (379 open / 1125 closed / 2 held; highest OPEN = BUG-1664) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1708 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 969 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1708, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 378 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 13 · 🟧 HIGH 110 · 🟨 MED 202 · 🟩 LOW 53 · UNLABELLED 0 (BUG-757) of 378 open.
+> Open BUGS by severity (population = the census's 379 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 13 · 🟧 HIGH 110 · 🟨 MED 203 · 🟩 LOW 53 · UNLABELLED 0 (BUG-757) of 379 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -65,7 +65,7 @@
 >
 > **Open bugs, most severe first:** 🟥 BUG-264 · 🟥 BUG-464 · 🟥 BUG-465 · 🟥 BUG-468 · 🟥 BUG-475 · 🟥 BUG-484 · 🟥 BUG-524 · 🟥 BUG-559 · 🟥 BUG-638 · 🟥 BUG-642 · 🟥 BUG-650 · 🟥 BUG-651.
 >
-> _the face is a VIEW: 12 of 378 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 379 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 <!-- GOV-INDEX:END -->
 
 <!-- GOV-HISTORY:START (D-2981/D-2986) - below this line a face makes NO LIVE CLAIM: the INDEX sections are declared HAND INDEXES (row-joined on every run of the rail, never the authority) and the rest is DATED HISTORY (append-only). The DERIVED block above is the ONE authority for the current state. -->
@@ -56997,3 +56997,36 @@ machine. Decision: D-3612.
 
 Re-take:
 python3 tests/test_cache_gate_policy.py && python3 pipeline/engine_policy.py --check
+
+### BUG-1664 (MED, OPEN 2026-11-20) — `pipeline/probe_run.py`'s MODEL-UNLOAD HELPER IS DEAD AGAINST THE CURRENT ENGINE: IT POSTS TO A ROUTE THAT RETURNS 404, SO "LAZY-LOAD/UNLOAD UNUSED LLMS" IS A CAPABILITY THE CODE CLAIMS AND DOES NOT HAVE
+
+**Discovered while doing the pre-run stress test the owner asked for** ("make sure decaffinate is working and lzyload
+unused llms"). `caffeinate` verified: assertion held, `PreventUserIdleSystemSleep 1` for the run's own PID.
+
+**The lazy-load half does not check out at the API level.** `pipeline/probe_run.py::omlx_load_model` /
+`omlx_unload_model` POST to `{OMLX_URL}/v1/models/load` and `/v1/models/unload`. On the live engine (config/engine.yaml
+host/port, oMLX as installed today) BOTH routes return `{"detail":"Not Found"}`; `GET /v1/models` returns an empty
+list; the residency endpoint declared in `config/engine.yaml#engine.status_endpoint` (`/v1/models/status`) returns
+401 without auth. So the helper's unload path cannot work, and a probe that calls it would silently believe it had
+freed memory.
+
+**What IS true, measured.** The engine manages residency itself and exposes it in `/health`:
+`engine_pool: {model_count: 15, loaded_count: 2, final_ceiling: 56.3 GB, current_model_memory: 16.96 GB}`, with
+`idle_timeout.idle_timeout_seconds: 3600` in `~/.omlx/settings.json`. So an unused model is evicted after an hour of
+idleness and a used one stays hot — which is the behaviour S4 needs, but it is the ENGINE's, not the pipeline's, and
+nothing in the repository asserts it.
+
+**Why this is not noise.** It is the same shape as the findings that cost this repository real time: a capability
+declared in code, unreadable in practice, behind an instrument that reports success. The unload path is also the
+documented remedy if the D2460 cache thrash returns (see BUG-1663) — so the one moment a human reaches for it is the
+moment it would silently do nothing.
+
+**Open work (deliberately NOT done during the S4 corpus run).** Either (a) delete the dead helper and state in
+`probe_run.py` that residency is engine-managed with `idle_timeout_seconds` as its one home (C19: no dead code), or
+(b) point it at whatever route the current engine actually serves (it needs auth, so the key must come from config
+like every other call). Also worth asserting in the run's preflight that `loaded_count` and
+`current_model_memory` are within the declared ceiling, since that is the number that decides whether a 20-hour run
+will page.
+
+Re-take:
+curl -s -o /dev/null -w '%{http_code}\n' -X POST http://localhost:11435/v1/models/unload -H 'Content-Type: application/json' -d '{"model":"x"}'   # 404 today = still dead

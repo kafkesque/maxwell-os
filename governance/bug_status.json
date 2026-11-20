@@ -2,15 +2,15 @@
   "schema_version": "1.2",
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
-  "total_ids": 1505,
-  "open_n": 378,
+  "total_ids": 1506,
+  "open_n": 379,
   "closed_n": 1125,
   "held_n": 2,
   "c15_threshold": 5,
   "c15_must_append_to_handoffs": true,
   "divergent_n": 0,
   "retake_n": {
-    "new_missing": 0,
+    "new_missing": 1,
     "legacy_missing": 352
   },
   "retake_gate_after_id": "BUG-1620",
@@ -4386,6 +4386,18 @@
         "pipeline/stage2_singletons.py",
         "stage2_prompts.py",
         "stage2_singletons.py"
+      ]
+    },
+    {
+      "id": "BUG-1664",
+      "title": "(MED, OPEN 2026-11-20) \u2014 `pipeline/probe_run.py`'s MODEL-UNLOAD HELPER IS DEAD AGAINST THE CURRENT ENGINE: IT POSTS TO A ROUTE THAT RETURNS",
+      "events": 1,
+      "retake": false,
+      "artifacts": [
+        "config/engine.yaml",
+        "omlx/settings.json",
+        "pipeline/probe_run.py",
+        "probe_run.py"
       ]
     }
   ],

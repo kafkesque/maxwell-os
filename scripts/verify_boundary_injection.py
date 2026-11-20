@@ -39,7 +39,12 @@ def main() -> int:
     cfg = yaml.safe_load(rules_path.read_text(encoding="utf-8")) or {}
     from pipeline.stage4_merged_call import system_prompt
     enabled = S4_BOUNDARY_INJECT_ENABLED
-    treated, baseline = system_prompt(True), system_prompt(False)
+    # BUG-1660: `None` is "the ASSEMBLY AS CONFIGURED" — the production prompt, and the same string the rail
+    # byte-compares against the flat baseline when injection is off. `True` is an explicit REQUEST for the block,
+    # and a request that yields nothing is refused above. Keeping the two distinguishable is what lets
+    # scripts/verify_boundary_injection.py assert the OFF state (both arms identical) without being mistaken for a
+    # treatment arm sought by a measurement harness.
+    treated, baseline = system_prompt(None), system_prompt(False)
     all_rules: list[tuple[str, str]] = [
         (f"default_home:{d['group']}", str(d["sentence"]).strip()[:80])
         for d in (cfg.get("default_home") or [])

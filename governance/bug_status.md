@@ -2,7 +2,7 @@
 
 Re-derive with `python3 scripts/bug_status.py` (source: `governance/buglog.md`).
 
-**380 open** / 1119 closed / 2 held of 1501 ids.
+**379 open** / 1121 closed / 2 held of 1502 ids.
 C15 append-to-handoffs required: **True** (threshold 5).
 Re-take gate (D-3600): **0 new / 352 legacy** open id(s) carry no runnable re-take command
 (boundary BUG-1620; the legacy ceiling is shrink-only, so this number may fall and may not rise).
@@ -390,9 +390,8 @@ closure that no header event records (BUG-481). They stay counted OPEN - the hea
 | BUG-1647 | (HIGH, OPEN 2026-11-20) — AN EMPTY `--cluster` MEANS "NO FILTER" AND RAN THE WHOLE CORPUS, SO A ONE-CHARACTER FAILURE IN A SHELL VARIABLE | 2 | yes |
 | BUG-1651 | (MED, OPEN 2026-11-20) — `test_leg_caller_inventory_is_declared_both_directions` FAILS ON TWO UNDECLARED DIRECT LEG CALLERS | 2 | yes |
 | BUG-1653 | (HIGH, OPEN 2026-11-20) — THREE CLASSIFICATION AXES HAVE COLLAPSED TO ONE VALUE EACH, AND ONE OF THEM IS SERVING "emerging" AS A LABEL | 2 | yes |
-| BUG-1656 | (HIGH, OPEN 2026-11-20) — THE SOURCE-QUALITY HELD SIDECAR IS OVERWRITTEN PER INVOCATION, SO A HELD CLUSTER HAS NO DURABLE RECEIPT AND A | 1 | yes |
-| BUG-1657 | (MED, OPEN 2026-11-20) — TWO CONFIG FILES DECLARE TWO DIFFERENT CURRENT TAXONOMY VERSIONS, AND EVERY ROW IS STAMPED WITH WHICHEVER ONE ITS | 1 | yes |
 | BUG-1659 | (HIGH, OPEN 2026-11-20) — ON THE ONE PATH THAT ACTUALLY DISCRIMINATES content_type, AN OMITTED LABEL SILENTLY BECOMES `principle` AND BOTH | 1 | yes |
+| BUG-1660 | (HIGH, OPEN 2026-11-20) — THE RULED BOUNDARY BLOCK NAMES A LABEL SPACE THAT NO LONGER EXISTS, AND THE ONLY LEVER THAT COULD INJECT IT IS | 1 | yes |
 
 **HELD 2** id(s) the owner has DECIDED not to work now. They are
 not repaired and not hidden: they leave `open` so the burndown means what it says, and they

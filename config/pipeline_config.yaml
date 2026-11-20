@@ -183,7 +183,8 @@ serving:
   require_resolvable_goldens: true
 pipeline_manifest:
   schema_version: '3.0'
-  taxonomy_version: v5.7
+  #: BUG-1657: no taxonomy_version here. A manifest is a fingerprint of the CONFIG, not a second home for the
+  #: taxonomy's version; pipeline.stamp stamps the live value on every record from the one pointer.
   pipeline_commit: v3.0-D2485
   models:
     generator: Qwen3-Coder-30B-A3B-Instruct-MLX-4bit
@@ -469,7 +470,11 @@ label_vote:
 pipeline:
   schema_version: '3.0'
   commit: v3.0-D2485
-  taxonomy_version: v5.7
+  #: BUG-1657: the taxonomy's version has ONE home - its own file. This is a POINTER, never a copy: the second
+  #: literal that used to sit here (`v5.7`) was stamped on rows classified against the v9 menu, and nothing
+  #: noticed because the strong identity (`menu_hash`) travelled on a different axis. pipeline_paths resolves this
+  #: pointer at import and REFUSES a restated literal below it that disagrees (fail-closed, C16).
+  taxonomy_version_home: 'config/taxonomy.yaml#version'
   max_domains_per_fb: 7
   chunk_size_words: 300
   chunk_overlap_words: 50
@@ -1912,7 +1917,7 @@ test:
     output_subdir: full-run
     pipeline_commit: full-run-v3
     schema_version: '2.3'
-    taxonomy_version: v5.7
+    #: BUG-1657: the test fixture reads the live version (pipeline_paths.TAXONOMY_VERSION), never a copy.
     extract_model: Qwen3-Coder-30B-A3B-Instruct-MLX-4bit
     extract_max_tokens: 2048
     classify_max_tokens: 512

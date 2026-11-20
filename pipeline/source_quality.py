@@ -363,14 +363,23 @@ def stamp(record: dict, verdict: str, basis: str, cfg: dict[str, Any]) -> dict:
 
 
 def _write_jsonl_crash_safe(records: list[dict], path: Path) -> None:
-    """tempfile -> fsync -> os.replace. Never a partial file (C6)."""
+    """tempfile -> fsync -> os.replace -> READ BACK. Never a partial file (C6) and never a silent one (C16).
+
+    The read-back is 2026-11-20's R5 finding on this module: the crash-safe sequence proves the WRITE completed, not
+    that the bytes on disk are the ones intended, and `pipeline/io_guard.safe_write_jsonl` (the repo's other JSONL
+    writer) verifies both the byte count and the record count. Two writers, one contract. The mode-preserving step
+    is kept here because BUG-1540 fixed mkstemp's 0600 leaking onto the artifact.
+    """
     path.parent.mkdir(parents=True, exist_ok=True)
     fd, tmp = tempfile.mkstemp(dir=str(path.parent), prefix=path.name + ".", suffix=".tmp")
+    expected = 0
     try:
         _inherit_mode(tmp, path)      # BUG-1540: mkstemp's 0600 must not become the artifact's mode
         with os.fdopen(fd, "w", encoding="utf-8") as f:
             for rec in records:
-                f.write(json.dumps(rec, ensure_ascii=False) + "\n")
+                line = json.dumps(rec, ensure_ascii=False) + "\n"
+                f.write(line)
+                expected += len(line.encode())
             f.flush()
             os.fsync(f.fileno())
         os.replace(tmp, path)
@@ -378,6 +387,12 @@ def _write_jsonl_crash_safe(records: list[dict], path: Path) -> None:
         if os.path.exists(tmp):
             os.unlink(tmp)
         raise
+    on_disk = path.stat().st_size
+    written = sum(1 for ln in path.read_text(encoding="utf-8").splitlines() if ln.strip())
+    if on_disk != expected or written != len(records):
+        raise OSError(
+            f"BUG-1264 read-back: {path.name} holds {on_disk} bytes / {written} record(s), intended "
+            f"{expected} bytes / {len(records)} record(s) — the artifact does not match what was written.")
 
 
 def partition(records: list[dict], books_of: Callable[[dict], list[str]],
@@ -428,25 +443,101 @@ def partition(records: list[dict], books_of: Callable[[dict], list[str]],
     return kept, held, receipt
 
 
-def persist(held: list[dict], receipt: dict[str, Any], cfg: dict[str, Any], run_id: str) -> dict[str, str]:
-    """Write the held sidecar and the receipt. Paths come from config templates (C12)."""
-    g = cfg["gate"]
-    held_path = (_ROOT / g["hold_output"].format(run_id=run_id)).resolve()
-    receipt_path = (_ROOT / g["receipt"].format(run_id=run_id)).resolve()
-    _write_jsonl_crash_safe(held, held_path)
-    fd, tmp = tempfile.mkstemp(dir=str(receipt_path.parent), prefix=receipt_path.name + ".",
-                               suffix=".tmp")
+def _read_jsonl(path: Path) -> list[dict]:
+    """Read a JSONL ledger. A malformed line RAISES: crash-safe writes guarantee valid JSON, so a bad line is
+    real corruption and skipping it would be a silent delete (C16/BUG-1656)."""
+    rows: list[dict] = []
+    if not path.exists():
+        return rows
+    for i, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+        if not line.strip():
+            continue
+        try:
+            rows.append(json.loads(line))
+        except json.JSONDecodeError as e:
+            raise RuntimeError(
+                f"BUG-1656: {path.name} line {i} is not JSON ({e}) — refusing to merge a ledger I cannot read; "
+                "silently dropping it would delete an exclusion record.") from e
+    return rows
+
+
+def _held_key(rec: dict) -> str:
+    """The identity of a held row: the CLUSTER, never the invocation (BUG-1656).
+
+    A held cluster is never marked processed, so it is re-attempted on every invocation. Keying by invocation
+    would append one record per resume; keying by cluster lets a re-attempt UPDATE the verdict in place while an
+    older exclusion is never lost (D-2630: never a delete).
+    """
+    return str(rec.get("cluster_id") or rec.get("fb_id") or rec.get("id") or "")
+
+
+def _merge_held(existing: list[dict], new: list[dict]) -> list[dict]:
+    """Union two held ledgers by `_held_key`: the NEWEST verdict wins, the order of first appearance is kept.
+
+    A record with no identity is appended rather than merged — refusing to lose it is worth a duplicate.
+    """
+    merged: list[dict] = []
+    index: dict[str, int] = {}
+    for rec in list(existing) + list(new):
+        key = _held_key(rec)
+        if key and key in index:
+            merged[index[key]] = rec
+        else:
+            if key:
+                index[key] = len(merged)
+            merged.append(rec)
+    return merged
+
+
+def _write_text_crash_safe(text: str, path: Path) -> None:
+    """tempfile -> fsync -> os.replace -> READ BACK, for a single text artifact (the receipt).
+
+    R5, 2026-11-20: the receipt is external state too, and it was written by an inline copy of the crash-safe
+    sequence with no verification. One contract for every artifact this module produces.
+    """
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fd, tmp = tempfile.mkstemp(dir=str(path.parent), prefix=path.name + ".", suffix=".tmp")
     try:
-        _inherit_mode(tmp, receipt_path)   # BUG-1540: mkstemp's 0600 must not become the artifact's mode
+        _inherit_mode(tmp, path)   # BUG-1540: mkstemp's 0600 must not become the artifact's mode
         with os.fdopen(fd, "w", encoding="utf-8") as f:
-            json.dump(receipt, f, indent=2, sort_keys=True)
+            f.write(text)
             f.flush()
             os.fsync(f.fileno())
-        os.replace(tmp, receipt_path)
+        os.replace(tmp, path)
     except BaseException:
         if os.path.exists(tmp):
             os.unlink(tmp)
         raise
+    back = path.read_text(encoding="utf-8")
+    if back != text:
+        raise OSError(
+            f"BUG-1264 read-back: {path.name} does not match what was written "
+            f"({len(back)} chars on disk vs {len(text)} intended) — refusing to report a receipt that is not there.")
+
+
+def persist(held: list[dict], receipt: dict[str, Any], cfg: dict[str, Any], run_id: str) -> dict[str, str]:
+    """Write the held sidecar and the receipt. Paths come from config templates (C12).
+
+    BUG-1656: the sidecar is a CUMULATIVE LEDGER, not a per-invocation snapshot. It used to be replaced wholesale
+    (11 held records 6,681 bytes -> 1 record 551 bytes between two invocations), which contradicted this module's
+    own promise ("never a delete, D-2630") and made "excluded on what basis" unanswerable after one resume. The
+    receipt now names the LEDGER (`held_records_on_disk`, `held_ledger_sha256`) and its digest covers those fields,
+    so a receipt always describes the whole exclusion record rather than the delta that happened to be measured.
+    """
+    g = cfg["gate"]
+    held_path = (_ROOT / g["hold_output"].format(run_id=run_id)).resolve()
+    receipt_path = (_ROOT / g["receipt"].format(run_id=run_id)).resolve()
+    merged = _merge_held(_read_jsonl(held_path), held)
+    _write_jsonl_crash_safe(merged, held_path)
+    chars = int(g["receipt_digest_chars"])
+    ledger_sha = hashlib.sha256(
+        "\n".join(json.dumps(r, ensure_ascii=False, sort_keys=True) for r in merged).encode()).hexdigest()[:chars]
+    receipt["held_records_on_disk"] = len(merged)
+    receipt["held_ledger_sha256"] = ledger_sha
+    receipt["digest"] = hashlib.sha256(
+        json.dumps({k: v for k, v in receipt.items() if k != "digest"}, sort_keys=True).encode()
+    ).hexdigest()[:chars]
+    _write_text_crash_safe(json.dumps(receipt, indent=2, sort_keys=True) + "\n", receipt_path)
     return {"held": str(held_path), "receipt": str(receipt_path)}
 
 
@@ -526,6 +617,17 @@ def _selftest() -> None:
     # the two axes must not be interchangeable: a class census fed to the gate labels DIRTY_LOSSY
     # books as plain DIRTY (certifying), which is exactly BUG-1483's defect. Assert the accessors
     # are separate functions so this cannot be "fixed" by editing one call site.
+    # BUG-1656: the held sidecar is a CUMULATIVE LEDGER, not a per-invocation snapshot. These four controls pin the
+    # merge that makes a second invocation EXTEND the exclusion record instead of erasing the first.
+    first = [{"cluster_id": "c1", "source_quality": "HELD", "basis": "SCRAMBLED"}]
+    second = [{"cluster_id": "c2", "source_quality": "HELD", "basis": "STUB"}]
+    m = _merge_held(first, second)
+    assert [r["cluster_id"] for r in m] == ["c1", "c2"], m
+    m2 = _merge_held(m, [{"cluster_id": "c1", "source_quality": "HELD", "basis": "DIRTY"}])
+    assert len(m2) == 2, f"a re-attempted held cluster must UPDATE, not duplicate: {m2}"
+    assert m2[0]["basis"] == "DIRTY", "the newest verdict must win"
+    assert _held_key({"fb_id": "f9"}) == "f9" and _held_key({}) == "", "identity falls back to fb_id, then blank"
+    assert len(_merge_held([], first + [dict(first[0])])) == 1, "duplicates inside one invocation collapse too"
     assert load_census is not load_census_severity
     print("selftest PASS")
 

@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1705 decisions (census stamp 7f7fbbf08f05979a, 2026-11-19) · 1501 bugs (380 open / 1119 closed / 2 held; highest OPEN = BUG-1659) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1705 decisions (census stamp 7f7fbbf08f05979a, 2026-11-19) · 1502 bugs (379 open / 1121 closed / 2 held; highest OPEN = BUG-1660) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1705 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 966 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1705, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 380 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 13 · 🟧 HIGH 111 · 🟨 MED 203 · 🟩 LOW 53 · UNLABELLED 0 (BUG-757) of 380 open.
+> Open BUGS by severity (population = the census's 379 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 13 · 🟧 HIGH 111 · 🟨 MED 202 · 🟩 LOW 53 · UNLABELLED 0 (BUG-757) of 379 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -65,7 +65,7 @@
 >
 > **Open bugs, most severe first:** 🟥 BUG-264 · 🟥 BUG-464 · 🟥 BUG-465 · 🟥 BUG-468 · 🟥 BUG-475 · 🟥 BUG-484 · 🟥 BUG-524 · 🟥 BUG-559 · 🟥 BUG-638 · 🟥 BUG-642 · 🟥 BUG-650 · 🟥 BUG-651.
 >
-> _the face is a VIEW: 12 of 380 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 379 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 <!-- GOV-INDEX:END -->
 
 <!-- GOV-HISTORY:START (D-2981/D-2986) - below this line a face makes NO LIVE CLAIM: the INDEX sections are declared HAND INDEXES (row-joined on every run of the rail, never the authority) and the rest is DATED HISTORY (append-only). The DERIVED block above is the ONE authority for the current state. -->
@@ -56692,3 +56692,122 @@ run is a fix that decays at the next prompt edit. `--selftest` is now 14/14, inc
 
 Re-take:
 python3 scripts/audit_s4_fields.py --in-dir "knowledge pipeline/stage4_merge/corpus-pass-20261112" --style-receipt governance/evidence/S4_WRITER_STYLE_with_yield_20261120.json
+
+### BUG-1660 (HIGH, OPEN 2026-11-20) — THE RULED BOUNDARY BLOCK NAMES A LABEL SPACE THAT NO LONGER EXISTS, AND THE ONLY LEVER THAT COULD INJECT IT IS OFF — SO NOTHING EVER REDDENED
+
+**The defect, measured.** `config/boundary_discriminators.yaml` is injected into the S4 classifier prompt as BINDING
+content: its `default_home` sentences tell the model which label a claim should land on. Against the LIVE menu:
+
+* **10 of 10** `default_home` groups name labels that exist nowhere in the taxonomy ("design & visual arts",
+  "human & behavioral science", "computing, ai & information", "economics & business", "communication & media",
+  "systems & operations", "philosophy & law", "engineering, math & physics", "life & health science",
+  "interdisciplinary");
+* **8** arrow targets do too ("visual semiotics", and every `(-> group)` escape); the 10 individual `boundary_tests`
+  pairs all resolve, so the pairwise discriminations are still valid — it is the GROUP homes that died;
+* `menu_hash` is pinned `73597ee2…` while the live menu is `cc800a32…`; `taxonomy_sha256` is pinned `994e056b…`
+  while `config/taxonomy.yaml` is `e87f4677…`. Both pinned files no longer exist in any form.
+
+**Why this is HIGH and why no instrument ever caught it.** The block is a PROMPT CONTRACT, and a label the menu does
+not offer is not stale prose: it is an instruction to choose something the menu cannot return, which the model
+resolves by coercing onto a neighbour (BUG-630's class) or by abstaining to `emerging` — already the #1 domain label
+at 12.3% (BUG-1653). D-327 REJECTED the block on measurement, so `stage4.boundary_inject_enabled: false` and the
+block is inert. Inert is exactly why it survived four taxonomy versions unnoticed: the only thing that could fail
+was a rail that asserts the OFF state.
+
+**Two levers, one file, and a ruler that measures nothing.** The file carried its own `enabled: true` while the
+pipeline switch said false — two homes for one fact, so a reader of the YAML concluded the block was live.
+`scripts/s4_emission_ruler.py` builds its treatment arm with `boundary=True`; with the block empty (lever off)
+**treatment == baseline byte for byte** (`25782` vs `25782` chars, measured). Re-running the D-325 experiment today
+would report "the block changes nothing" — a rehearsal wearing a treatment label, the third instance of that
+failure mode this week.
+
+**The repair (mechanical parts only — re-authoring the rules is an ontology decision, not mine).**
+1. `pipeline/boundary_rules.py` — a LIVENESS validator: every name the block relies on is resolved against the live
+   menu (labels ∪ declared groups), and both pins are byte-compared. It reports, it never guesses; the three declared
+   arrow spellings (`a`, `a / b`, `a, remark`) are accepted so the checker cannot manufacture a fault, and a label
+   with a comma inside it ("computing, ai & information") is not split.
+2. `_load_boundary_block()` refuses to inject while any fault stands (fail-closed at the only injection site), so the
+   lever can never be flipped into a dead label space.
+3. `system_prompt(True)` now RAISES when it is asked for the block and no block is assembled: a requested treatment
+   arm is not allowed to equal the baseline. `system_prompt(None)` keeps meaning "as configured", which is how
+   `scripts/verify_boundary_injection.py` asserts the OFF state — the rail passes unchanged in meaning.
+4. The file's own `enabled:` flag is GONE: `stage4.boundary_inject_enabled` is the one lever.
+5. `scripts/check_boundary_discriminators.py` makes the gap measurable and budgetable: 20 faults, named one per line,
+   exit 1. Re-enabling therefore has a visible price instead of a hidden one.
+
+**What remains OPEN, and who owns it.** Re-authoring the 10 group homes and 8 arrow targets against the v9 label
+space is a taxonomy-authoring act (owner + the f11 coder, C8-G1 class) — the pins must then be re-minted. Until
+then the block stays off and its lever is safe, guarded, and visible.
+
+Re-take:
+python3 scripts/check_boundary_discriminators.py
+
+### BUG-1657 (MED, RESOLVED 2026-11-20) — THE TAXONOMY VERSION HAS ONE HOME, AND A STORED POINTER REPLACES THE FOUR LITERALS THAT DRIFTED APART
+
+**The defect, widened by the census.** The entry above named two homes; the census found FIVE, and the reason is in
+the repo: `scripts/demote_disciplines_to_domains.py:201` writes the same literal into three places by hand ("taxonomy_version
+in 3 places: pipeline_manifest, pipeline, test.full_run"). Measured before the fix: `pipeline.taxonomy_version` v5.7,
+`pipeline_manifest.taxonomy_version` v5.7, `test.full_run.taxonomy_version` v5.7, `config/version.yaml#taxonomy_version`
+v9, `config/taxonomy.yaml#version` v9, plus `schemas.StampedRecord` defaulting to `"v5.0"` and `stage6_commit` falling
+back to `"v5.0"`. Three different statements about one fact, and the strongest (`menu_hash` = cc800a32…) said v9.
+
+**The repair (structural, not policed).** `config/pipeline_config.yaml#pipeline.taxonomy_version_home` is a POINTER
+(`config/taxonomy.yaml#version`), resolved by `pipeline_paths._read_yaml_home()` / `_resolve_taxonomy_version()`, which
+also REFUSES a restated literal that disagrees. A pointer cannot drift from its target. `config/version.yaml` carries
+`taxonomy_version_home` instead of the literal (whose "single source of truth for version strings" is still true — it
+simply is not a second copy). The two `v5.0` fallbacks are now `""`: a row whose version was never stamped reads as a
+HOLE (C16), never as a confident claim about a menu it may never have been classified against. Every writer path
+already stamps the live value through `pipeline.stamp.stamp_record()`, so the fix reaches all 3,448 rows at once.
+
+**Measured after the fix.** `pipeline_paths.TAXONOMY_VERSION == v9` (the menu's own version, the same one the store's
+6,600 rows carry). `scripts/verify_boundary_injection.py` still passes; `manifest_hash` moved once (a manifest is a
+fingerprint of the config and no longer restates the version), which is a stamp change, never a resume trigger —
+`manifest_hash` is compared by nothing (`stage5_verify`'s D-2934 skew guard is the only reader and it compares ROW
+fields, not the manifest).
+
+**The census is a RULE, not a list.** `tests/test_taxonomy_version_home.py` walks every `config/*.yaml` and fails on
+ANY mapping key named `taxonomy_version` holding a version literal, except under a declared HISTORY vocabulary
+("the fingerprint moved because taxonomy_version was v5.5" is a record of the past, not a declaration of the present).
+8/8 controls, including the schema default and the commit-writer fallback.
+
+**The interaction worth knowing before the run.** The D-2934 comment in `stage6_commit.py` said "the checkpoint is
+permanently stamped v5.6 while the store is v9". From this commit a NEW checkpoint stamps v9, so that skew
+disappears for the fresh corpus by construction. The comment is updated, not deleted: the historical cohort keeps it.
+
+Re-take:
+python3 tests/test_taxonomy_version_home.py
+
+### BUG-1656 (HIGH, RESOLVED 2026-11-20) — THE HELD SIDECAR IS NOW A CUMULATIVE LEDGER AND ITS RECEIPT NAMES THE LEDGER, NOT THE DELTA
+
+**The defect.** `source_quality.persist()` wrote `held_source_quality.jsonl` with `_write_jsonl_crash_safe(held,
+held_path)` — a FULL REPLACE. Measured: 11 held records (6,681 bytes) became 1 (551 bytes) between two invocations,
+contradicting this module's own promise ("never a delete, D-2630").
+
+**The repair.** `_merge_held()` unions the ledger on disk with the records just held, keyed by the CLUSTER
+(`_held_key`: `cluster_id` → `fb_id` → `id`) and never by invocation: a held cluster is re-attempted on every run
+(it is never marked processed), so an invocation-keyed append would grow one row per resume while a cluster-keyed
+merge lets a re-attempt UPDATE the verdict without ever losing an older exclusion. A record with no identity is
+appended rather than merged — refusing to lose it is worth a duplicate. `_read_jsonl()` RAISES on a malformed line
+instead of skipping it (crash-safe writes guarantee valid JSON, so a bad line is real corruption, and skipping it
+would be the silent delete the bug is about).
+
+**The writers now verify their own output (R5, same sitting).** Reading this change, the deep reviewer asked a
+fairer question than the one I had asked myself: `_write_jsonl_crash_safe` proves the WRITE completed, not that the
+BYTES on disk are the intended ones, and the repo's other JSONL writer (`pipeline/io_guard.safe_write_jsonl`)
+verifies both the byte count and the record count. Both artifacts this module produces now do the same — the ledger
+(built by that helper) and the receipt (`_write_text_crash_safe`, which replaced an inline copy of the crash-safe
+sequence that had no verification at all). Two refusals followed, both real and both in `taxonomy_manager.py`:
+`applied += 1` counted INTENT rather than rows (a `WHERE` that matches nothing reported success), and the
+`--apply` path never read back the state it claimed to have written. `apply_replacements()` now requires EVERY
+statement to touch exactly one row (rolling back otherwise), commits, and READS THE STATE BACK from the DB before
+reporting. None of that was in the plan for this bug; all of it came from reading the reviewer's concern instead of
+dismissing a small model's verdict.
+
+**The receipt now covers the ledger.** `persist()` adds `held_records_on_disk` and `held_ledger_sha256` (a digest of
+the merged ledger) and RECOMPUTES `digest` over the receipt including those fields — so a receipt always describes
+the whole exclusion record rather than the delta that happened to be measured. The S4 run log prints the count.
+Five controls in `pipeline/source_quality.py --selftest` pin the merge: extend-not-replace, newest verdict wins, no
+duplicate on re-attempt, fallback identity, and duplicates inside one invocation collapsing.
+
+Re-take:
+python3 -c "import sys;sys.path.insert(0,'.');from pipeline.source_quality import _merge_held,_held_key;print(_merge_held([{'cluster_id':'a'}],[{'cluster_id':'b'}]) == [{'cluster_id':'a'},{'cluster_id':'b'}])"

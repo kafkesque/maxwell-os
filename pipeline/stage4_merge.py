@@ -1543,7 +1543,16 @@ def run_stage4(cluster_ids: list[int | str] | None = None, only_fb_ids: set[str]
         if _sq_held and _SQ_ACTION == "hold":
             _sq_paths = source_quality.persist(_sq_held, _sq_receipt, _SQ_CFG,
                                                get_pipeline_run_id())
-            print(f"   held sidecar -> {os.path.relpath(_sq_paths['held'], _ROOT_DIR)}")
+            # BUG-1656: the count is read through an explicit contract check, never a bare subscript and never a
+            # silent fallback to len(_sq_held) — that fallback would print the DELTA while claiming to describe the
+            # LEDGER, which is the defect this line exists to expose.
+            _sq_on_disk = _sq_receipt.get("held_records_on_disk")
+            if _sq_on_disk is None:
+                raise RuntimeError(
+                    "BUG-1656: source_quality.persist() returned a receipt without `held_records_on_disk` — the "
+                    "ledger/receipt binding is broken, so the exclusion record cannot be named (C16).")
+            print(f"   held sidecar -> {os.path.relpath(_sq_paths['held'], _ROOT_DIR)} "
+                  f"({_sq_on_disk} record(s) on disk — cumulative ledger, BUG-1656)")
             print(f"   receipt      -> {os.path.relpath(_sq_paths['receipt'], _ROOT_DIR)}")
 
     # D2120: Pre-merge lightweight dedup (replaces removed Stage 3 HDBSCAN)

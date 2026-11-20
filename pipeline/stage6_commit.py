@@ -717,12 +717,11 @@ def update_s5_provenance(conn: sqlite3.Connection, fb: dict) -> bool:
     payload["committed_at"] = datetime.now(UTC).isoformat()
     if not payload:
         raise RuntimeError("stage6: stage6.s5_owned_columns is empty — nothing would be written (C16)")
-    # D-2934: the taxonomy-skew guard is COLUMN-SCOPED. The checkpoint is permanently stamped
-    # v5.6 (its menu_hash proves it) while the store is v9 (D-2899), so a row-scoped guard would
-    # refuse every row forever — blocking on a stale stamp rather than on a real risk. The real
-    # risk is narrow: writing a MENU-DERIVED value from the v5.6 menu onto a v9 row. Every column
-    # in this payload is a function of (definition, evidence) or the write clock, and definition
-    # drift is 0/6591, so the skew cannot propagate. Fail-closed if that ever stops being true.
+    # D-2934: the skew guard is COLUMN-SCOPED. Checkpoints written before BUG-1657 are v5.6 (menu_hash proves it)
+    # while the store is v9 (D-2899), so a row-scoped guard would refuse every row forever — blocking on a stale
+    # stamp, not a real risk. The risk is narrow: writing a MENU-DERIVED value onto a row from another menu. Every
+    # column here is a function of (definition, evidence) or the clock, and definition drift is 0/6591. Fail-closed
+    # if that stops being true. Since BUG-1657 the writer stamps the LIVE version, so a NEW checkpoint agrees.
     checkpoint_taxonomy = _safe_str(fb.get("taxonomy_version"))
     if checkpoint_taxonomy and checkpoint_taxonomy != _safe_str(stored_taxonomy):
         dependent = sorted(c for c in payload if c in S6_TAXONOMY_DEPENDENT_COLUMNS)
@@ -983,7 +982,7 @@ def insert_fb(conn: sqlite3.Connection, fb: dict) -> bool:
             _safe_str(fb.get("schema_version"), _get_pipeline_version()),
             _safe_str(fb.get("gen_model")),
             _safe_str(fb.get("pipeline_commit"), "unknown"),
-            _safe_str(fb.get("taxonomy_version"), "v5.0"),
+            _safe_str(fb.get("taxonomy_version"), ""),  # BUG-1657: a missing version is a HOLE, not "v5.0"
             _safe_str(fb.get("pipeline_run_id")),
             _safe_str(fb.get("created_at"), ""),
             datetime.now(UTC).isoformat(),

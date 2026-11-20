@@ -71,7 +71,10 @@ class StampedRecord(BaseModel):
         default=None,
         description="UUID identifying a single pipeline run. All records from the same run share this ID."
     )
-    taxonomy_version: str = Field(default="v5.0")
+    # BUG-1657: an empty default, NOT "v5.0". A row whose version was never stamped must read as a HOLE (C16),
+    # never as a confident claim about a menu it may never have been classified against. Every writer path stamps
+    # the live value through pipeline.stamp.stamp_record().
+    taxonomy_version: str = Field(default="")
     manifest_hash: str | None = Field(
         default=None,
         description="Config+prompt manifest fingerprint (D2282), stamped by stamp_record().",

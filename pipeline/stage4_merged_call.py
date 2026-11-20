@@ -181,20 +181,39 @@ def _load_boundary_block() -> str:
     """
     import yaml
     from pipeline.pipeline_paths import (PROJECT_ROOT, S4_BOUNDARY_INJECT_ENABLED,
-                                         S4_BOUNDARY_PATH)
+                                         S4_BOUNDARY_PATH, TAXONOMY_VERSION)
     if not S4_BOUNDARY_INJECT_ENABLED:
         return ""
     path = PROJECT_ROOT / S4_BOUNDARY_PATH
     if not path.exists():
         raise RuntimeError(f"D-325: boundary_inject_enabled but {S4_BOUNDARY_PATH} is missing")
     cfg = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
-    if not cfg.get("enabled"):
-        return ""
+    # BUG-1660: the file's OWN `enabled:` flag is gone. One lever, one home - `stage4.boundary_inject_enabled`
+    # above. A second switch inside the file meant the file could read `enabled: true` while the pipeline had the
+    # lever off, which is how a declared prompt contract sat un-injected and un-noticed.
+    if not cfg.get("default_home") or not cfg.get("boundary_tests"):
+        raise RuntimeError("D-325: boundary rules empty (default_home/boundary_tests) — fail-closed")
+    # BUG-1660: a label the menu no longer offers is an INSTRUCTION TO PICK A NON-EXISTENT LABEL, not stale prose.
+    # Fail-closed at the only site that can inject, so this lever can never be turned on into a dead label space.
+    from pipeline.boundary_rules import live_names, taxonomy_sha256, validate  # noqa: PLC0415 - injection path only
+    from pipeline.closed_menu import menu_hash as _live_menu_hash  # noqa: PLC0415
+    from pipeline.closed_menu import render_closed_menu  # noqa: PLC0415
+    _tax_path = PROJECT_ROOT / "config" / "taxonomy.yaml"
+    _faults = validate(
+        cfg,
+        live=live_names(render_closed_menu(), yaml.safe_load(_tax_path.read_text(encoding="utf-8")) or {}),
+        live_menu_hash=_live_menu_hash(),
+        live_taxonomy_sha256=taxonomy_sha256(_tax_path),
+    )
+    if _faults:
+        raise RuntimeError(
+            f"BUG-1660: boundary_inject_enabled is true but {S4_BOUNDARY_PATH} names a label space that is not "
+            f"the live one — refusing to inject {len(_faults)} fault(s) as BINDING prompt content (C16). "
+            f"Re-author the block against the live menu, then re-run "
+            f"scripts/check_boundary_discriminators.py. First faults: " + "; ".join(_faults[:4]))
     defaults = cfg.get("default_home") or []
     tests = cfg.get("boundary_tests") or []
-    if not defaults or not tests:
-        raise RuntimeError("D-325: boundary rules empty (default_home/boundary_tests) — fail-closed")
-    out = [f"PART 3 — BOUNDARY DISCRIMINATORS (binding, taxonomy {cfg.get('taxonomy_version','')}).",
+    out = [f"PART 3 — BOUNDARY DISCRIMINATORS (binding, taxonomy {TAXONOMY_VERSION}).",
            "Two disciplines can both look like a home. Apply these BEFORE choosing, in this order:",
            "A) default_home — if the claim carries no evidence for any finer slot, use the group",
            "   default below, UNLESS the claim matches its stated escape clause:"]
@@ -342,7 +361,17 @@ def system_prompt(boundary: bool | None = None) -> str:
     Returns:
         The system prompt string sent to the S4 classifier.
     """
-    if boundary is None or boundary:
+    if boundary is None:
+        return MERGED_CRIBS_CLASSIFY_SYSTEM
+    if boundary:
+        # BUG-1660: an arm that REQUESTS the ruled block and silently receives none is not a treatment arm — it is
+        # a rehearsal wearing a treatment label, and it reads as "the block changes nothing" (D-3273). D-327 rejected
+        # the block on measurement, so the lever is off; that must not be able to turn the D-325 ruler into a no-op.
+        if not _BOUNDARY_BLOCK:
+            raise RuntimeError(
+                "BUG-1660: boundary=True was requested but no boundary block is assembled — "
+                "stage4.boundary_inject_enabled is false, or the block failed its live-menu validation. "
+                "Refusing to run a treatment arm that differs from the baseline by nothing.")
         return MERGED_CRIBS_CLASSIFY_SYSTEM
     base = MERGED_CRIBS_CLASSIFY_SYSTEM
     if _BOUNDARY_BLOCK and _BOUNDARY_BLOCK in base:

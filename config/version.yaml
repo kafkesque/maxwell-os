@@ -1,6 +1,8 @@
 constitution_version: '3.0'
 schema_version: '3.0'
-taxonomy_version: v9
+#: BUG-1657: NOT a second home. The taxonomy's version lives in its own file (the menu is rendered from it);
+#: this line is a POINTER, and pipeline_paths refuses a literal here that disagrees with the target.
+taxonomy_version_home: config/taxonomy.yaml#version
 # Single source of truth for the frozen closed-menu snapshot (BUG-694 future-tax fix).
 # Every menu consumer reads this ONE key instead of hardcoding closed_menu_v<N>.json.
 # The closed_menu REVISION advances when the COMPOSITE changes (definition edits, I2 mint),

@@ -32,6 +32,7 @@ with open(_CFG_PATH) as f:
     _CFG = yaml.safe_load(f)
 
 TEST_CFG = _CFG["test"]["full_run"]
+from pipeline.pipeline_paths import TAXONOMY_VERSION  # BUG-1657: the ONE taxonomy version (no fixture copy)
 DEFAULTS = TEST_CFG["defaults"]
 CONTEXT_SIGNALS = TEST_CFG["context_signals"]
 TEMPORAL_SIGNALS = TEST_CFG["temporal_signals"]
@@ -345,7 +346,7 @@ def process_book(path: Path, extract_model: str, extract_max_tokens: int,
             "related_fbs": [],
             "embodiment_tag": None,
             "schema_version": TEST_CFG["schema_version"],
-            "taxonomy_version": TEST_CFG["taxonomy_version"],
+            "taxonomy_version": TAXONOMY_VERSION,  # BUG-1657: the live version, never a fixture copy
             "gen_model": classify_model,
             "pipeline_commit": TEST_CFG["pipeline_commit"],
             "pipeline_run_id": run_id,

@@ -1,14 +1,22 @@
 schema_version: "1.0"
 decision: D-325
 created_at: "2026-09-21"
-taxonomy_version: v5.6
-enabled: true
+#: BUG-1660: the file's own `enabled:` switch is GONE — `stage4.boundary_inject_enabled` is the one lever. Two
+#: switches for one fact let this file read `enabled: true` while the pipeline had the lever off, so a declared
+#: prompt contract sat un-injected and unnoticed (and the D-325 A/B ruler compared two identical arms).
+#: `taxonomy_version` is also gone: the PART 3 header renders the LIVE version from the one home
+#: (config/pipeline_config.yaml#pipeline.taxonomy_version_home), never a copy of it (BUG-1657).
 role: >-
   S4 classifier boundary discriminators + default_home tie-breakers. D-324 ruled the
   default_home + named-escape form is the discriminator of record; per-pair NAME rules are
   demoted to the pairs where the object test converges (24p/26p, 19, 23).
 source_doc: governance/BOUNDARY_DISCRIMINATORS_20260921.md
 source_doc_sha256: "40a3c642c2adc2da29660a4766799201a7b8053cdd996ad0bfd5f0fe20fa0c94"
+#: PINNED HISTORY, not the live state (BUG-1660): the taxonomy these rules were AUTHORED against. Both pins
+#: disagree with the live files on 2026-11-20 (live menu_hash cc800a32…, live taxonomy e87f4677…), and 10 of the
+#: 10 `default_home` groups plus 8 arrow targets name labels the current menu does not offer. The pins are kept
+#: because rewriting them would falsify what was authored; the loader refuses to inject while they disagree.
+#: Re-take: python3 scripts/check_boundary_discriminators.py
 taxonomy_sha256: "994e056b5e04ef1f37d350c0faae87e344da5cf85da2e405a8825d1f8f840312"
 menu_hash: "73597ee2b1bb1eb92edb08e743ffa0654c1e5994edcd3535d814c7942a89df6f"
 slots_added: 0

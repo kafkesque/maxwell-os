@@ -2,9 +2,9 @@
   "schema_version": "1.2",
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
-  "total_ids": 1501,
-  "open_n": 380,
-  "closed_n": 1119,
+  "total_ids": 1502,
+  "open_n": 379,
+  "closed_n": 1121,
   "held_n": 2,
   "c15_threshold": 5,
   "c15_must_append_to_handoffs": true,
@@ -4377,29 +4377,6 @@
       ]
     },
     {
-      "id": "BUG-1656",
-      "title": "(HIGH, OPEN 2026-11-20) \u2014 THE SOURCE-QUALITY HELD SIDECAR IS OVERWRITTEN PER INVOCATION, SO A HELD CLUSTER HAS NO DURABLE RECEIPT AND A",
-      "events": 1,
-      "retake": true,
-      "artifacts": [
-        "held_source_quality.jsonl",
-        "pipeline/source_quality.py",
-        "pipeline/stage4_merge/corpus-pass-20261112/held_source_quality.jsonl"
-      ]
-    },
-    {
-      "id": "BUG-1657",
-      "title": "(MED, OPEN 2026-11-20) \u2014 TWO CONFIG FILES DECLARE TWO DIFFERENT CURRENT TAXONOMY VERSIONS, AND EVERY ROW IS STAMPED WITH WHICHEVER ONE ITS",
-      "events": 1,
-      "retake": true,
-      "artifacts": [
-        "config/pipeline_config.yaml",
-        "config/taxonomy.yaml",
-        "stage4_merge.py",
-        "taxonomy.yaml"
-      ]
-    },
-    {
       "id": "BUG-1659",
       "title": "(HIGH, OPEN 2026-11-20) \u2014 ON THE ONE PATH THAT ACTUALLY DISCRIMINATES content_type, AN OMITTED LABEL SILENTLY BECOMES `principle` AND BOTH",
       "events": 1,
@@ -4409,6 +4386,20 @@
         "pipeline/stage2_singletons.py",
         "stage2_prompts.py",
         "stage2_singletons.py"
+      ]
+    },
+    {
+      "id": "BUG-1660",
+      "title": "(HIGH, OPEN 2026-11-20) \u2014 THE RULED BOUNDARY BLOCK NAMES A LABEL SPACE THAT NO LONGER EXISTS, AND THE ONLY LEVER THAT COULD INJECT IT IS",
+      "events": 1,
+      "retake": true,
+      "artifacts": [
+        "config/boundary_discriminators.yaml",
+        "config/taxonomy.yaml",
+        "pipeline/boundary_rules.py",
+        "scripts/check_boundary_discriminators.py",
+        "scripts/s4_emission_ruler.py",
+        "scripts/verify_boundary_injection.py"
       ]
     }
   ],
@@ -5531,6 +5522,8 @@
     "BUG-1652",
     "BUG-1654",
     "BUG-1655",
+    "BUG-1656",
+    "BUG-1657",
     "BUG-1658"
   ],
   "held": [

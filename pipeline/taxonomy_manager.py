@@ -535,19 +535,42 @@ def apply_replacements(conn: sqlite3.Connection, approved: list[dict]) -> int:
     applied = 0
 
     for repl in approved:
-        conn.execute(
+        # C16 (measured 2026-11-20, R5 review of this file): `applied += 1` counted INTENT, not rows. When the
+        # WHERE did not match — a renamed label, a review file re-based on an older DB — the UPDATE was a no-op and
+        # the script still reported success, so "applied 3 replacement(s)" could describe a database that changed by
+        # nothing. Each statement must touch EXACTLY one row or the whole application is refused; `rollback()` makes
+        # the operation all-or-nothing instead of a half-applied taxonomy.
+        promoted = conn.execute(
             "UPDATE taxonomy_counts SET status = 'canonical', last_updated = ? "
             "WHERE label = ? AND label_type = ?",
             (now, repl["emerging_label"], repl["label_type"])
-        )
-        conn.execute(
+        ).rowcount
+        demoted = conn.execute(
             "UPDATE taxonomy_counts SET status = 'raw', last_updated = ? "
             "WHERE label = ? AND label_type = ?",
             (now, repl["displace_canonical"], repl["label_type"])
-        )
+        ).rowcount
+        if promoted != 1 or demoted != 1:
+            conn.rollback()
+            raise SystemExit(
+                f"REFUSED (C16): approved replacement {repl.get('emerging_label')!r} -> canonical and "
+                f"{repl.get('displace_canonical')!r} -> raw touched {promoted}/{demoted} row(s), expected 1/1. "
+                "The review file no longer describes this database — re-generate it, then re-apply.")
         applied += 1
 
     conn.commit()
+    # C16 read-back: a committed transaction is not evidence that the intended STATE now exists. This is the
+    # verification the R5 review asked for, and it is cheap because the set is the approved list, not the table.
+    for repl in approved:
+        got = dict(conn.execute(
+            "SELECT label, status FROM taxonomy_counts WHERE label IN (?, ?) AND label_type = ?",
+            (repl["emerging_label"], repl["displace_canonical"], repl["label_type"])).fetchall())
+        want = {repl["emerging_label"]: "canonical", repl["displace_canonical"]: "raw"}
+        if any(got.get(k) != v for k, v in want.items()):
+            raise SystemExit(
+                f"READ-BACK FAILED (C16): after commit the taxonomy does not carry the approved state — "
+                f"wanted {want}, found {got}. The DB, not the review file, is the record; investigate before "
+                "publishing this taxonomy.")
     return applied
 
 
@@ -729,8 +752,9 @@ def run_post_commit_taxonomy(conn: sqlite3.Connection, human_review_dir: Path) -
             "weakest canonical demoted to 'displaced'). Set 'approved': false to reject. "
             "After review, run:\n"
             "  python3 pipeline/taxonomy_manager.py --apply <this_file>\n\n"
-            "C8-G2: After applying, review the generated taxonomy_v<N+1>.yaml before "
-            "updating pipeline_config.yaml's taxonomy_version to point to it."
+            "C8-G2: After applying, review the generated taxonomy_v<N+1>.yaml before approving it. "
+            "BUG-1657: the version has ONE home (config/taxonomy.yaml#version) - pipeline_config holds only a "
+            "pointer, so there is nothing there to update."
         ),
     }
 
@@ -794,7 +818,8 @@ if __name__ == "__main__":
         elif args.command == "generate":
             path = generate_taxonomy_yaml(conn)
             print(f"✅ Generated: {path}")
-            print("   Review it (C8-G2), then update pipeline_config.yaml taxonomy_version if approved.")
+            print("   Review it (C8-G2), then approve it. BUG-1657: the version home is config/taxonomy.yaml#version; "
+                  "pipeline_config carries only a pointer, so there is nothing there to update.")
 
         elif args.command == "apply":
             with open(args.review_file, encoding='utf-8') as f:
@@ -810,8 +835,8 @@ if __name__ == "__main__":
             # Auto-generate updated taxonomy
             new_path = generate_taxonomy_yaml(conn)
             print(f"✅ Generated updated taxonomy: {new_path}")
-            print("   C8-G2: Review this file before updating pipeline_config.yaml.")
-            print(f"   Then update: taxonomy_version: '{TAXONOMY_VERSION}' → extracted from new file.")
+            print("   C8-G2: review this file before approving it (BUG-1657: the version home IS its own `version:` key).")
+            print("   Then re-run: python3 scripts/check_boundary_discriminators.py  (the pins must move with the menu)")
 
         else:
             parser.print_help()

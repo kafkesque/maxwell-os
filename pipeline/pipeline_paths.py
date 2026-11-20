@@ -66,6 +66,61 @@ def required(doc: Any, *path: str, where: str) -> Any:
     return node
 
 
+def _read_yaml_home(pointer: str, *, where: str) -> Any:
+    """Resolve a declared `path#key` POINTER into the value it names (C12: a pointer is config, a copy is drift).
+
+    BUG-1657: the taxonomy's version had two homes — `config/taxonomy.yaml#version` (the taxonomy's own) and a
+    literal in this file — and the literal was stamped on 3,448 rows classified against a different menu. A pointer
+    cannot disagree with its target, so the disagreement is removed structurally instead of policed.
+
+    Args:
+        pointer: a string of the form `config/<file>.yaml#a.b` declared in config, never in code.
+        where: the home of the declaration, for the error message.
+
+    Returns:
+        The value at the pointed-to key.
+
+    Raises:
+        MissingDeclaredKey: the pointer is malformed, the file is absent, or the key path does not resolve.
+    """
+    path_part, sep, key = str(pointer).partition("#")
+    if not sep or not path_part.strip() or not key.strip():
+        raise MissingDeclaredKey(
+            f"config-read: {where} carries {pointer!r}, which is not a 'path#key' pointer — a pointer that cannot "
+            "be resolved is a value with no home (C12/C16).")
+    p = Path(__file__).resolve().parent.parent / path_part.strip()
+    if not p.exists():
+        raise MissingDeclaredKey(f"config-read: {where} points at {path_part!r}, which does not exist.")
+    with open(p, encoding="utf-8") as fh:
+        doc: Any = yaml.safe_load(fh) or {}
+    cur = doc
+    for seg in [s for s in key.strip().split(".") if s]:
+        if not isinstance(cur, Mapping) or seg not in cur:
+            raise MissingDeclaredKey(
+                f"config-read: {where} points at {path_part}#{key}, which does not resolve ({seg!r} is absent).")
+        cur = cur[seg]
+    return cur
+
+
+def _resolve_taxonomy_version() -> str:
+    """The ONE taxonomy version: the pointer's target, with a restated literal refused if it disagrees (BUG-1657).
+
+    The refusal is not paranoia: the historical defect was exactly a literal in `pipeline.taxonomy_version` that
+    looked authoritative while the rows were classified against the menu in `config/taxonomy.yaml`.
+    """
+    pointer = required(_CFG, "pipeline", "taxonomy_version_home", where=_CFG_HOME)
+    version = str(_read_yaml_home(pointer, where=_CFG_HOME) or "").strip()
+    if not version:
+        raise MissingDeclaredKey(
+            f"config-read: {pointer} is blank — a blank taxonomy version is an untraceable label space (D-279/C16).")
+    restated = str((_CFG.get("pipeline") or {}).get("taxonomy_version") or "").strip()
+    if restated and restated != version:
+        raise MissingDeclaredKey(
+            f"config-read: {_CFG_HOME}#pipeline.taxonomy_version restates {restated!r} while {pointer} says "
+            f"{version!r} — two homes for one fact (BUG-1657/C12). Delete the restatement; a pointer is enough.")
+    return version
+
+
 def required_mapping(doc: Any, *path: str, where: str) -> dict[str, Any]:
     """`required`, asserting the value is a MAPPING - an absent block must never read as {} (C16)."""
     value = required(doc, *path, where=where)
@@ -317,7 +372,8 @@ RELABEL_REPORT_DIR=str(_CFG.get("stage2", {}).get("relabel_report_dir", "governa
 
 # ── Settings ───────────────────────────────────────────────────────────
 SCHEMA_VERSION=_CFG["pipeline"]["schema_version"]; PIPELINE_COMMIT=_CFG["pipeline"]["commit"]
-TAXONOMY_VERSION=_CFG["pipeline"]["taxonomy_version"]; MAX_DOMAINS_PER_FB=_CFG["pipeline"]["max_domains_per_fb"]
+TAXONOMY_VERSION=_resolve_taxonomy_version()  # BUG-1657: ONE home (config/taxonomy.yaml#version), never a copy
+MAX_DOMAINS_PER_FB=_CFG["pipeline"]["max_domains_per_fb"]
 CHUNK_SIZE_WORDS=_CFG["pipeline"]["chunk_size_words"]; CHUNK_OVERLAP_WORDS=_CFG["pipeline"]["chunk_overlap_words"]
 MIN_CHUNK_WORDS=int(_CFG.get("pipeline", {}).get("min_chunk_words", 10))              # T1.1: preserve short aphoristic principles
 ENHANCE_MIN_HEADER_GAP_CHARS=int(_CFG.get("pipeline", {}).get("enhance_min_header_gap_chars", 3000))  # T1.2: min chars between headers

@@ -2,8 +2,8 @@
   "schema_version": "1.2",
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
-  "total_ids": 1500,
-  "open_n": 382,
+  "total_ids": 1501,
+  "open_n": 383,
   "closed_n": 1116,
   "held_n": 2,
   "c15_threshold": 5,
@@ -4427,6 +4427,18 @@
       "artifacts": [
         "pipeline/stage4_merge/corpus-pass-20261112/checkpoint.jsonl",
         "stage4_merge.py"
+      ]
+    },
+    {
+      "id": "BUG-1659",
+      "title": "(HIGH, OPEN 2026-11-20) \u2014 ON THE ONE PATH THAT ACTUALLY DISCRIMINATES content_type, AN OMITTED LABEL SILENTLY BECOMES `principle` AND BOTH",
+      "events": 1,
+      "retake": true,
+      "artifacts": [
+        "pipeline/stage2_schema.py",
+        "pipeline/stage2_singletons.py",
+        "stage2_prompts.py",
+        "stage2_singletons.py"
       ]
     }
   ],

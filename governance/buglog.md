@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1705 decisions (census stamp 7f7fbbf08f05979a, 2026-11-19) · 1500 bugs (382 open / 1116 closed / 2 held; highest OPEN = BUG-1658) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1705 decisions (census stamp 7f7fbbf08f05979a, 2026-11-19) · 1501 bugs (383 open / 1116 closed / 2 held; highest OPEN = BUG-1659) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1705 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 966 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1705, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 382 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 13 · 🟧 HIGH 113 · 🟨 MED 203 · 🟩 LOW 53 · UNLABELLED 0 (BUG-757) of 382 open.
+> Open BUGS by severity (population = the census's 383 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 13 · 🟧 HIGH 114 · 🟨 MED 203 · 🟩 LOW 53 · UNLABELLED 0 (BUG-757) of 383 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -65,7 +65,7 @@
 >
 > **Open bugs, most severe first:** 🟥 BUG-264 · 🟥 BUG-464 · 🟥 BUG-465 · 🟥 BUG-468 · 🟥 BUG-475 · 🟥 BUG-484 · 🟥 BUG-524 · 🟥 BUG-559 · 🟥 BUG-638 · 🟥 BUG-642 · 🟥 BUG-650 · 🟥 BUG-651.
 >
-> _the face is a VIEW: 12 of 382 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 383 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 <!-- GOV-INDEX:END -->
 
 <!-- GOV-HISTORY:START (D-2981/D-2986) - below this line a face makes NO LIVE CLAIM: the INDEX sections are declared HAND INDEXES (row-joined on every run of the rail, never the authority) and the rest is DATED HISTORY (append-only). The DERIVED block above is the ONE authority for the current state. -->
@@ -56542,3 +56542,59 @@ run is allowed.
 
 Re-take:
 python3 -c "import json,collections;r=[json.loads(l) for l in open('knowledge pipeline/stage4_merge/corpus-pass-20261112/checkpoint.jsonl') if l.strip()];print(collections.Counter((x.get('classification_status'),bool(x.get('jargon'))) for x in r))"
+
+### BUG-1659 (HIGH, OPEN 2026-11-20) — ON THE ONE PATH THAT ACTUALLY DISCRIMINATES content_type, AN OMITTED LABEL SILENTLY BECOMES `principle` AND BOTH DETERMINISTIC RESCUES ARE BYPASSED
+
+**How this was found.** The owner asked whether content types are "correctly detected in S1". They are not detected there
+at all — S1.5 clusters carry no such field — and the convergent path PRESCRIBES `principle` (D2587 Q3, BUG-231), so
+3,773/3,773 on this corpus is correct, not a default. Chasing where the roles ARE decided led to the singleton path,
+and the default there is not so innocent.
+
+**The defect, stated as an asymmetry inside one record.** `pipeline/stage2_singletons.py:118`:
+
+```python
+extraction_type: str = result.get("extraction_type", "").strip()      # D2376: absent -> "" (no over-claim)
+content_type:    str = result.get("content_type", "principle").strip()  # absent -> a LABEL
+```
+
+Two fields on adjacent lines, classified by the same model in the same reply, with OPPOSITE policies about absence.
+D2376 was written because absence must not be read as a claim. That reasoning was applied to the epistemic axis and
+not to the ROLE axis — and the role axis is the one that decides what an object IS.
+
+**Two failure modes follow from the one default, and the second is worse than the first.**
+
+1. **A code or method passage whose label is omitted becomes `principle`.** The deterministic rescue cannot fire:
+   `pipeline/stage2_schema.py:484` opens with `if content_type != "process_template": return content_type, {}, False`,
+   so `_code_role_guard` — written for exactly the "R Data Import" signature — is unreachable once the default has
+   overwritten the absence with `principle`. A guard keyed on a value that the default has already replaced is not a
+   guard.
+2. **A passage the model flagged `is_summary: true` is GATED AND DROPPED.** `stage2_singletons.py:120` gates
+   `if is_summary and gate_enabled and content_type not in non_principle_roles`. A non-principle role is the documented
+   escape ("a method/tool/case IS an extractable object"), and an omitted label defaulting to `principle` closes that
+   escape — so a genuine case study the model described as a summary is discarded as a restatement. A wrong label is
+   recoverable; a dropped object is not.
+
+**Why it is HIGH and why it has not bitten yet.** The CONVERGENT path is immune because its prompt prescribes
+`principle` (`stage2_prompts.py:350`) and its schema examples show it, so the default agrees with the instruction and
+nothing is lost. The defect lives on the SINGLE-SOURCE / SINGLETON path — **13,368 non-convergent clusters**, 3.5x the
+convergent corpus and the very next phase after the convergent run. That phase is where content_type stops being a
+constant and starts carrying information; a silent default there would destroy the discrimination the axis exists for,
+and the instrument that would notice (a content_type distribution) would report a large `principle` bucket that looks
+exactly like a legitimate answer.
+
+**Why the fix is NOT a one-line default change.** Flipping `"principle"` to `""` on both paths would be WRONG on the
+convergent path, where the default is the declared design; the parameter must be path-aware. `""` is also not free:
+S4's D2616 routes a missing content_type to `quarantine` (HOLD, never principle) and S6's D-2965 admission gate refuses
+a blank role — so the change converts silent mislabelling into held rows, which is correct but needs to be measured
+before it is adopted.
+
+**Recommended repair, in two steps, instrument first.**
+(a) INSTRUMENT: record whether the label was ABSENT separately from what it was defaulted to (a `content_type_source`
+    value of `model` | `absent-default`), so the rate is measurable on the next singleton run instead of unknowable.
+    Nothing about a row changes; the fact becomes visible.
+(b) THEN DECIDE, on that measurement: either fail-closed (absent -> `""`, held at S4, rescued by the guards, refused by
+    D-2965) or path-declared defaults (convergent -> `principle` with the reason recorded, single-source -> `""`).
+    Fix (b) without (a) is a behaviour change chosen on a guess.
+
+Re-take:
+python3 -c "import re,pathlib;p=pathlib.Path('pipeline/stage2_singletons.py').read_text();print(('OVER-CLAIM PRESENT' if re.search(r'content_type:\s*str = result\.get\(.content_type., .principle.',p) else 'fixed'), '| D2376 still refuses over-claim:', bool(re.search(r'extraction_type: str = result\.get\(.extraction_type., ..\)',p)))"

@@ -2,7 +2,7 @@
 
 Re-derive with `python3 scripts/bug_status.py` (source: `governance/buglog.md`).
 
-**382 open** / 1116 closed / 2 held of 1500 ids.
+**383 open** / 1116 closed / 2 held of 1501 ids.
 C15 append-to-handoffs required: **True** (threshold 5).
 Re-take gate (D-3600): **0 new / 352 legacy** open id(s) carry no runnable re-take command
 (boundary BUG-1620; the legacy ceiling is shrink-only, so this number may fall and may not rise).
@@ -395,6 +395,7 @@ closure that no header event records (BUG-481). They stay counted OPEN - the hea
 | BUG-1656 | (HIGH, OPEN 2026-11-20) — THE SOURCE-QUALITY HELD SIDECAR IS OVERWRITTEN PER INVOCATION, SO A HELD CLUSTER HAS NO DURABLE RECEIPT AND A | 1 | yes |
 | BUG-1657 | (MED, OPEN 2026-11-20) — TWO CONFIG FILES DECLARE TWO DIFFERENT CURRENT TAXONOMY VERSIONS, AND EVERY ROW IS STAMPED WITH WHICHEVER ONE ITS | 1 | yes |
 | BUG-1658 | (HIGH, OPEN 2026-11-20) — THE BATCH SPEED PATH DROPS THE jargon FIELD ENTIRELY (0/23 vs 24/25 on the merged path), SO THE LEVER TRADES A | 1 | yes |
+| BUG-1659 | (HIGH, OPEN 2026-11-20) — ON THE ONE PATH THAT ACTUALLY DISCRIMINATES content_type, AN OMITTED LABEL SILENTLY BECOMES `principle` AND BOTH | 1 | yes |
 
 **HELD 2** id(s) the owner has DECIDED not to work now. They are
 not repaired and not hidden: they leave `open` so the burndown means what it says, and they

@@ -8,7 +8,7 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1703 decisions (census stamp e81c79df0951b1e9, 2026-11-19) · 1482 bugs (376 open / 1104 closed / 2 held; highest OPEN = BUG-1638) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1703 decisions (census stamp e81c79df0951b1e9, 2026-11-19) · 1483 bugs (376 open / 1105 closed / 2 held; highest OPEN = BUG-1638) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1703 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 964 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1703, D-2987/BUG-765)
 >
@@ -55431,3 +55431,42 @@ the agent (it needs the owner's password), so the daemon is still NOT installed;
 Two things are true of every macOS script in this repo and one of them is invisible until it bites:
 `/bin/bash` is **3.2** under `sudo`, and `$HOME` is **/var/root** under `sudo`. Neither is a style question; both
 produce a silent wrong answer rather than an error at the top of the file.
+
+## BUG-1641 (MED, FIXED) — the system-domain probe failed for the WRONG REASON (a missing sys.path entry)
+
+The first privileged run of `pipeline/install_s2_lane_daemon.sh` ended `PROBE: FAIL -> import_stamp` and refused to
+install, printing "The system domain cannot reach this tree as barn". **That sentence was false.** The probe JSON
+in the same breath proves the opposite:
+
+    repo_exists: true   repo_listdir: 64   run_listdir: 11   ckpt_bytes: 38826857
+    write_run_dir: 6    caffeinate: /usr/bin/caffeinate    import_stamp: ERR ModuleNotFoundError: No module
+                                                                                   named 'pipeline'
+
+The daemon could read, list and WRITE the tree — it could even list the repo ROOT, which the GUI agent could not
+(BUG-940's `ls: Operation not permitted`). The only failure was my payload: it loaded `pipeline/stamp.py` by file
+path with `importlib` WITHOUT putting the repo on `sys.path`, so the module's own `from pipeline.x import y`
+raised. One missing line, reported as a permissions verdict.
+
+**Why this is worth a bug rather than a shrug.** A probe that fails is not a verdict until its failure is READ. The
+installer behaved correctly (refuse, change nothing, print the JSON), which is what saved this from becoming
+"the daemon was installed and then answered DEAD forever". But the refusal text asserted a cause it had not
+measured — the same D-3273 defect it was written to avoid, one level up.
+
+**Repair, and a stronger probe.** (a) `sys.path.insert(0, str(repo))` before any import, with `sys_path_head`
+recorded so a future reader can see it took effect. (b) The probe now measures **the subject, not a proxy**: it
+runs the exact command the daemon will run —
+
+    subprocess.run([sys.executable, repo/"pipeline"/"s2_lane_guard.py", "--dry-run"], cwd=repo, timeout=120)
+
+and requires `rc in (0, 3)`. An import test proves a module loads; this proves the guard ANSWERS, which is the only
+property the daemon needs. Proven by running the extracted payload verbatim as the owner:
+
+    import_guard: true
+    guard_dryrun: {"rc": 0, "head": "s2_lane_guard: ... verdict=ALIVE"}
+    -> PROBE: PASS
+
+Re-take (no privileges):
+
+    /bin/bash pipeline/install_s2_lane_daemon.sh --dry-run; echo exit=$?
+
+The privileged install is still the owner's act; it was NOT run a second time by the agent.

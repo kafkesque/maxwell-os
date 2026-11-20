@@ -8,7 +8,7 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1703 decisions (census stamp e81c79df0951b1e9, 2026-11-19) · 1481 bugs (376 open / 1103 closed / 2 held; highest OPEN = BUG-1638) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1703 decisions (census stamp e81c79df0951b1e9, 2026-11-19) · 1482 bugs (376 open / 1104 closed / 2 held; highest OPEN = BUG-1638) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1703 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 964 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1703, D-2987/BUG-765)
 >
@@ -55370,3 +55370,64 @@ Live reading against the real endpoint, 2026-11-20T09:46Z:
        session policy: auto-logout DISARMED AT SOURCE ... (BUG-1639 FIXED)
        engine: 127.0.0.1:11435 reachable
        alive: 87646 supervisor / 87649 caffeinate / 87685 child
+
+## BUG-1640 (HIGH, FIXED) — the daemon installer used `mapfile` (bash 4) and `$HOME` (which sudo makes /var/root)
+
+**Two defects in `pipeline/install_s2_lane_daemon.sh`, both found the only way such defects CAN be found: the
+owner ran it and it failed.** Reported verbatim: `pipeline/install_s2_lane_daemon.sh: line 78: mapfile: command
+not found` -> `❌ could not read stage2_lane_guard.interval_seconds / run.default_id`.
+
+### Defect 1 - `mapfile` does not exist on this host
+
+macOS ships **`/bin/bash` 3.2.57**, and `sudo bash script` resolves to it (root's secure PATH does not contain
+`/opt/homebrew/bin`, so a Homebrew bash 5 on the owner's PATH is NOT what runs). `mapfile`/`readarray` are bash
+**4** builtins. Measured history: `mapfile: command not found` at line 78 of the first real run.
+
+Repair: the two config values are now read with a command substitution plus `sed -n '1p' / '2p'`, which is
+3.2-safe, and the integer is type-checked (`case ... *[!0-9]*`) before it reaches a plist.
+
+### Defect 2 - `$HOME` under `sudo` is `/var/root`, so the installer would have (a) logged into /var/root and
+(b) NEVER retired the real agent
+
+The header built `AGENT_PLIST="$HOME/Library/LaunchAgents/$LABEL.plist"` and
+`LOGDIR="$HOME/Library/Logs/maxwell"`. Under `sudo`, `HOME=/var/root`, so:
+
+- `mkdir -p /var/root/Library/Logs/maxwell` + `StandardOutPath` there -> launchd (job runs as `barn`) cannot
+  create/open the file, and `barn` cannot even traverse `/var/root`. A job whose stdout cannot be opened is a job
+  that may not spawn.
+- the RETIREMENT step would have looked for `/var/root/Library/LaunchAgents/com.maxwellos.s2-lane.plist`, not
+  found it, and silently left the GUI agent loaded -> **TWO GUARDS**, the exact double-start race the installer
+  exists to prevent (BUG-1637 cor. 2). The `if launchctl print gui/...` check after it would NOT have caught this,
+  because that check tests the loaded job, not the plist the login will reload from.
+
+Repair: `RUN_USER` is now resolved FIRST, then `RUN_HOME="$(eval echo "~$RUN_USER")"`, and every per-user path is
+built from `RUN_HOME`. Proven by running the installer under a simulated sudo environment:
+
+    env HOME=/var/root SUDO_USER=barn /bin/bash pipeline/install_s2_lane_daemon.sh --dry-run
+    -> would retire: /Users/barn/Library/LaunchAgents/com.maxwellos.s2-lane.plist   (NOT /var/root/...)
+
+### Defect 3 (contributing) - the script could not be tested without a password
+
+A privileged script whose failure surfaces only after typing a password has not been tested; it has been hoped
+for. `--dry-run` now runs the SAME code path (config read, interpreter resolution, the 21-control guard selftest)
+and stops immediately before the first privileged act, with no root. It was added AFTER the failure, which is
+the lesson, not the excuse.
+
+`as_user()` also replaced a bare `sudo -u "$RUN_USER"`: in a dry-run as the owner that call would have stopped at
+a password prompt for no reason.
+
+Re-take (no privileges, must pass before any sudo run):
+
+    /bin/bash pipeline/install_s2_lane_daemon.sh --dry-run; echo "exit=$?"
+    #  exit=0 and a "would write /Library/LaunchDaemons/..." block naming UserName=barn and StartInterval=300s
+    env HOME=/var/root SUDO_USER=barn /bin/bash pipeline/install_s2_lane_daemon.sh --dry-run | grep "would retire"
+    #  must name /Users/barn/... and never /var/root/...
+
+**Status: FIXED**, and the fix is verified by the two readings above. The privileged install itself was not run by
+the agent (it needs the owner's password), so the daemon is still NOT installed; that remains the open act.
+
+### Codified as a rule (governance/AGENT_RULES.md, 2026-11-20c)
+
+Two things are true of every macOS script in this repo and one of them is invisible until it bites:
+`/bin/bash` is **3.2** under `sudo`, and `$HOME` is **/var/root** under `sudo`. Neither is a style question; both
+produce a silent wrong answer rather than an error at the top of the file.

@@ -1284,3 +1284,30 @@ measured value beside each row.**
 and not "is there a policy armed that will kill it in <X> minutes" is answering yesterday's question. The lane
 guard now prints the auto-logout policy in its dry-run line and refuses to describe a lane as safe while a
 session-ending timer is armed.
+
+## WORKING RULE (2026-11-20c) — `sudo` CHANGES TWO THINGS SILENTLY: THE SHELL AND `$HOME`
+
+**Both are measurable, both produce a WRONG ANSWER rather than a loud error, and both bit the same script on the
+same day (BUG-1640).**
+
+1. **`sudo bash x.sh` runs `/bin/bash` 3.2.57 on this host.** Root's secure PATH does not contain
+   `/opt/homebrew/bin`, so a bash 5 on the owner's PATH is not what executes. Bash-4 builtins and expansions —
+   `mapfile`, `readarray`, `${var,,}`, `${var^^}`, `${!ref}`, `&>>` — **do not exist** and fail at the line that
+   uses them, often hours into a run. Verify the target with `/bin/bash --version | head -1`, and test the script
+   with `/bin/bash`, never with `bash`.
+2. **`$HOME` is `/var/root` under sudo.** So `"$HOME/Library/LaunchAgents/..."` names a different directory than
+   the one the owner's login reads, and `StandardOutPath` under `/var/root` is a log the job's own user cannot
+   open. Resolve the real home: `RUN_USER="${SUDO_USER:-$(id -un)}"; RUN_HOME="$(eval echo "~$RUN_USER")"`, then
+   build every per-user path from `RUN_HOME`.
+
+**Corollary — a privileged script that cannot be dry-run is a script whose failures are undiscoverable.** Every
+installer in this repo must take `--dry-run`, must traverse the same code path (config read, interpreter
+resolution, selftest) and must stop immediately before the first privileged act. The dry-run is the control: it
+proves the whole script **except** the two lines that need the password, so the password is spent on a script that
+has already been executed end to end. Test the sudo case explicitly, without sudo:
+`env HOME=/var/root SUDO_USER=<owner> /bin/bash <installer> --dry-run`.
+
+**And: resolve the interpreter by CAPABILITY, not by name.** `resolve_python.sh` can legitimately answer
+`/usr/bin/python3` under sudo's PATH, which has no third-party packages, so `import yaml` fails at the first
+config read. Any script that resolves an interpreter must then prove it: `"$PY" -c 'import yaml' || die`, with a
+bounded search of the owner's real homes before giving up.

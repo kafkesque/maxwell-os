@@ -1,15 +1,23 @@
 {
   "action": "hold",
+  "axis": "severity",
   "census_rows": 1530,
-  "digest": "6c5cd8f246fdf439",
+  "certified": 385,
+  "certifying_share": 0.102,
+  "digest": "d041d7d21ae3e5d2",
   "gate": "BUG-1465",
-  "held": 146,
-  "input_records": 2064,
-  "kept": 1918,
+  "held": 246,
+  "input_records": 3773,
+  "kept": 3527,
+  "labelled_breakdown": {
+    "contaminated": 1692,
+    "intact": 1435
+  },
+  "served": 3527,
   "tally": {
-    "HELD_ALL_CORRUPT": 146,
-    "MIXED_SOURCE": 910,
-    "SERVABLE": 993,
+    "HELD_ALL_CORRUPT": 246,
+    "SERVABLE_CERTIFIED": 385,
+    "SERVABLE_LABELLED": 3127,
     "UNRESOLVED": 15
   }
 }

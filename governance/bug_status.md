@@ -2,7 +2,7 @@
 
 Re-derive with `python3 scripts/bug_status.py` (source: `governance/buglog.md`).
 
-**376 open** / 1110 closed / 2 held of 1488 ids.
+**377 open** / 1110 closed / 2 held of 1489 ids.
 C15 append-to-handoffs required: **True** (threshold 5).
 Re-take gate (D-3600): **0 new / 353 legacy** open id(s) carry no runnable re-take command
 (boundary BUG-1620; the legacy ceiling is shrink-only, so this number may fall and may not rise).
@@ -389,6 +389,7 @@ closure that no header event records (BUG-481). They stay counted OPEN - the hea
 | BUG-1642 | (MED, OPEN, 2026-11-20) — at boot the guard tracebacks once per 60 s until the corpus tree is presented | 1 | yes |
 | BUG-1645 | (MED, OPEN 2026-11-20) — THE D2265/D2481 CRIBS PRE-PASS IS DEAD CODE AT THE SHIPPED CONFIG, SO TWO OF THE FOUR CLAIMED RESUME SIDECARS HAVE | 2 | yes |
 | BUG-1646 | (MED, OPEN 2026-11-20) — THE REGISTER'S SYNCHRONISATION IS SOUND AND ITS TRIAGE IS NOT: NOTHING RE-EXAMINES AN OPEN BUG AGAINST THE TREE, | 2 | yes |
+| BUG-1647 | (HIGH, OPEN 2026-11-20) — AN EMPTY `--cluster` MEANS "NO FILTER" AND RAN THE WHOLE CORPUS, SO A ONE-CHARACTER FAILURE IN A SHELL VARIABLE | 2 | yes |
 
 **HELD 2** id(s) the owner has DECIDED not to work now. They are
 not repaired and not hidden: they leave `open` so the burndown means what it says, and they

@@ -2,8 +2,8 @@
   "schema_version": "1.2",
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
-  "total_ids": 1488,
-  "open_n": 376,
+  "total_ids": 1489,
+  "open_n": 377,
   "closed_n": 1110,
   "held_n": 2,
   "c15_threshold": 5,
@@ -4363,6 +4363,16 @@
       "events": 2,
       "retake": true,
       "artifacts": [
+        "scripts/bug_status.py"
+      ]
+    },
+    {
+      "id": "BUG-1647",
+      "title": "(HIGH, OPEN 2026-11-20) \u2014 AN EMPTY `--cluster` MEANS \"NO FILTER\" AND RAN THE WHOLE CORPUS, SO A ONE-CHARACTER FAILURE IN A SHELL VARIABLE",
+      "events": 2,
+      "retake": true,
+      "artifacts": [
+        "pipeline/stage4_merge.py",
         "scripts/bug_status.py"
       ]
     }

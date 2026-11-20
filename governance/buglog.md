@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1703 decisions (census stamp e81c79df0951b1e9, 2026-11-19) · 1488 bugs (376 open / 1110 closed / 2 held; highest OPEN = BUG-1646) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1703 decisions (census stamp e81c79df0951b1e9, 2026-11-19) · 1489 bugs (377 open / 1110 closed / 2 held; highest OPEN = BUG-1647) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1703 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 964 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1703, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 376 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 13 · 🟧 HIGH 108 · 🟨 MED 202 · 🟩 LOW 53 · UNLABELLED 0 (BUG-757) of 376 open.
+> Open BUGS by severity (population = the census's 377 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 13 · 🟧 HIGH 109 · 🟨 MED 202 · 🟩 LOW 53 · UNLABELLED 0 (BUG-757) of 377 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -65,7 +65,7 @@
 >
 > **Open bugs, most severe first:** 🟥 BUG-264 · 🟥 BUG-464 · 🟥 BUG-465 · 🟥 BUG-468 · 🟥 BUG-475 · 🟥 BUG-484 · 🟥 BUG-524 · 🟥 BUG-559 · 🟥 BUG-638 · 🟥 BUG-642 · 🟥 BUG-650 · 🟥 BUG-651.
 >
-> _the face is a VIEW: 12 of 376 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 377 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 <!-- GOV-INDEX:END -->
 
 <!-- GOV-HISTORY:START (D-2981/D-2986) - below this line a face makes NO LIVE CLAIM: the INDEX sections are declared HAND INDEXES (row-joined on every run of the rail, never the authority) and the rest is DATED HISTORY (append-only). The DERIVED block above is the ONE authority for the current state. -->
@@ -55947,3 +55947,41 @@ defect — BUG-1646.
 
 Re-take: `python3 scripts/bug_status.py` (counts), and the three instruments above are re-runnable:
 `python3 -c "import json;print(type(json.loads(open('knowledge pipeline/stage2_extract/corpus-pass-20261112/checkpoint.jsonl').readline())['fb']['source_books']).__name__)"`
+
+### BUG-1647 (HIGH, OPEN 2026-11-20) — AN EMPTY `--cluster` MEANS "NO FILTER" AND RAN THE WHOLE CORPUS, SO A ONE-CHARACTER FAILURE IN A SHELL VARIABLE LAUNCHED A 15.5 h RUN NOBODY ASKED FOR
+
+**What happened, exactly.** The operator was handed
+`IDS=$(python3 -c "...json.loads(l)['fb']['source_cluster']…"); python3 pipeline/stage4_merge.py --cluster "$IDS"`.
+The one-liner raised `KeyError: 'fb'` (the S2 checkpoint rows are FLAT — `source_cluster` is a top-level key; 2,064
+rows have no `cluster_id` at all), so `IDS` was the EMPTY STRING, and `"$IDS"` passed `--cluster ""`. In
+`stage4_merge.main()` an empty string is FALSY, so `cluster_ids` stayed `None` — which is the SAME value as "no
+`--cluster` was given". S4 therefore started a FULL run: it passed the D-1465 source-quality gate (kept 3,527, held
+246) and got 52 clusters into the depth pre-pass before it was interrupted (SIGINT → the BUG-1644 path: sidecar
+written, `⏸️ PAUSED`, 52 depth labels preserved).
+
+**Why this is HIGH and not a typo report.** The failure is SILENT in the direction that costs most: the operator's
+intent was "20 clusters", the machine's reading was "everything", and the ONLY signal was 15.5 h of engine time and
+3,773 rows written under a contract that is not yet proven (BUG-992 is still open, and it corrupts a written field).
+A filter whose empty value means "no filter" is the same class as an empty status slot reading OPEN (BUG-633): the
+fail-safe points at the expensive side. **For a FILTER the fail-safe must point at REFUSING**, because "classify
+nothing" costs a re-run and "classify everything" costs a day.
+
+**The fix (owed, and it is small).** `--cluster` must REFUSE an empty/blank value with a distinct code and a message
+naming the filter, and `--cluster ""` must not be equivalent to `--cluster` absent (which is the lawful "full run"
+spelling and SHOULD stay). Two controls: (a) `--cluster ""` → refusal, exit ≠ 0, nothing written; (b) `--cluster`
+absent → full run, as today. The same audit applies to `--only-fb-ids` (an empty allow-list file is already
+fail-closed, `_load_fb_id_allowlist`), so the precedent for "refuse" is already in the file — `--cluster` is the one
+member of its family that answers "everything" instead.
+
+**Operator note (the lesson, not the fix).** A command that MUTATES the corpus must be assembled so that a failed
+substitution cannot degrade into the widest possible request: `set -e` before the substitution, and quote the
+variable only after proving it non-empty (`[ -n "$IDS" ] || exit 1`).
+
+Re-take: `python3 scripts/bug_status.py | head -1`
+
+### BUG-1647 (HIGH, OPEN 2026-11-20) — RE-TAKE COMMAND, ON ITS OWN LINE (D-3600)
+
+The entry above wrote its command inline after `Re-take:`, which the D-3600 gate does not read: it requires a line
+that STARTS with a declared prefix - a command a reader can RUN, not merely recognise.
+
+python3 scripts/bug_status.py

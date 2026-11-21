@@ -1,0 +1,846 @@
+{
+ "schema_version": "1.0",
+ "kind": "duplicate_keeper_election",
+ "bug": "BUG-1671",
+ "decisions": [
+  "D-2738",
+  "D-2506",
+  "D-2997"
+ ],
+ "measured_at": "2026-11-21T12:15:47+00:00",
+ "rule": "format rank (EPUB/AZW3 > TXT/MD > PDF > DJVU), then edition, then completeness (file size)",
+ "summary": {
+  "works": 34,
+  "excess_files": 39,
+  "decided_by_rule": 25,
+  "needs_owner_word": 9
+ },
+ "NOT_APPLIED": "nothing was moved, renamed or rewritten; this is a decision table only",
+ "conflicts_declared": [
+  "retiring a file rewrites provenance: 115 live rows name one of these files in source_books, so a move without a concurrent re-attribution leaves dangling citations (the 'citation is a claim about the tree' rule)",
+  "a size gap above 3x is evidence of a DIFFERENT publication (workbook/excerpt) - retiring the smaller copy would destroy unique text, so those are routed to the owner, never to the rule",
+  "the census resolves files by 30-char name prefix because S2 truncated names at 40 chars (BUG-1667); 8 works present in the metadata cache were not resolved on disk, so this table UNDER-reports and must be re-taken after BUG-1667 is fixed",
+  "a quarantine directory must live OUTSIDE knowledge pipeline/books, or the next S0 pass will re-ingest the retired copies"
+ ],
+ "owner_word_needed": [
+  {
+   "work": "Blair Enns — Pricing Creativity A Guide to Profit Beyond the Billable Hour",
+   "verdict": "OWNER",
+   "why": "same format, same edition, near-identical size",
+   "keeper": "Pricing Creativity A Guide to Profit Beyond the Billable Hour by Blair Enns.md",
+   "retire": [
+    "Pricing Creativity A Guide to Profit Beyond the Billable Hour (Blair Enns) (z-library.sk, 1lib.sk, z-lib.sk).md",
+    "Pricing Creativity A Guide to Profit Beyond the Billable Hour (Blair Enns) (Z-Library).md"
+   ],
+   "files": [
+    [
+     "Pricing Creativity A Guide to Profit Beyond the Billable Hour by Blair Enns.md",
+     ".md",
+     0.0,
+     391800
+    ],
+    [
+     "Pricing Creativity A Guide to Profit Beyond the Billable Hour (Blair Enns) (z-library.sk, 1lib.sk, z-lib.sk).md",
+     ".md",
+     0.0,
+     387019
+    ],
+    [
+     "Pricing Creativity A Guide to Profit Beyond the Billable Hour (Blair Enns) (Z-Library).md",
+     ".md",
+     0.0,
+     357479
+    ]
+   ]
+  },
+  {
+   "work": "Robert Bringhurst — The Elements of Typographic Style",
+   "verdict": "OWNER",
+   "why": "same format, same edition, near-identical size",
+   "keeper": "_Bringhurst, Robert - The Elements of Typographic Style.md",
+   "retire": [
+    "The Elements of Typographic Style_Robert Bringhurst_liber3.md",
+    "The Elements of Typographic Style v3.0 (Robert Bringhurst) (z-library.sk, 1lib.sk, z-lib.sk).md"
+   ],
+   "files": [
+    [
+     "_Bringhurst, Robert - The Elements of Typographic Style.md",
+     ".md",
+     0.0,
+     763649
+    ],
+    [
+     "The Elements of Typographic Style_Robert Bringhurst_liber3.md",
+     ".md",
+     0.0,
+     763134
+    ],
+    [
+     "The Elements of Typographic Style v3.0 (Robert Bringhurst) (z-library.sk, 1lib.sk, z-lib.sk).md",
+     ".md",
+     0.0,
+     8731
+    ]
+   ]
+  },
+  {
+   "work": "Margot van Mulken, Andreu van Hooft  — Finding the Tipping Point: Visual Metaphor and Conceptual Complexi",
+   "verdict": "OWNER",
+   "why": "same format, same edition, near-identical size",
+   "keeper": "00913367.2014.920283.md",
+   "retire": [
+    " Finding the Tipping Point- Visual Metaphor and Conceptual Complexity in Advertising.md"
+   ],
+   "files": [
+    [
+     "00913367.2014.920283.md",
+     ".md",
+     0.0,
+     59265
+    ],
+    [
+     " Finding the Tipping Point- Visual Metaphor and Conceptual Complexity in Advertising.md",
+     ".md",
+     0.0,
+     59142
+    ]
+   ]
+  },
+  {
+   "work": "John H. Miller, Scott E. Page — Complex Adaptive Systems: An Introduction to Computational Models ",
+   "verdict": "OWNER",
+   "why": "same format, same edition, near-identical size",
+   "keeper": "Complex Adaptive Systems An Introduction to Computational Models of Social Life (John H. Miller, Scott E. Page) (z-library.sk, 1lib.sk, z-lib.sk).md",
+   "retire": [
+    "Complex Adaptive Systems_ An Introduction to Computational -- Miller, John H__ Page, Scott E_ -- Princeton studies in complexity, Course Book, 2009 -- 9780691127026 -- 021dd4817ab9bc9630b737c64add4441 -- Anna’s Archive.md"
+   ],
+   "files": [
+    [
+     "Complex Adaptive Systems An Introduction to Computational Models of Social Life (John H. Miller, Scott E. Page) (z-library.sk, 1lib.sk, z-lib.sk).md",
+     ".md",
+     0.0,
+     640934
+    ],
+    [
+     "Complex Adaptive Systems_ An Introduction to Computational -- Miller, John H__ Page, Scott E_ -- Princeton studies in complexity, Course Book, 2009 -- 9780691127026 -- 021dd4817ab9bc9630b737c64add4441 -- Anna’s Archive.md",
+     ".md",
+     0.0,
+     637740
+    ]
+   ]
+  },
+  {
+   "work": "Val Head — Designing Interface Animation - Meaningful Motion for User Experie",
+   "verdict": "OWNER",
+   "why": "same format, same edition, near-identical size",
+   "keeper": "Designing Interface Animation - Meaningful Motion for User Experience by Val Head (z-lib.org).md",
+   "retire": [
+    "Designing Interface Animation_ Meaningful Motion for User -- Val Head -- Lightning Source Inc_ (Tier 1), Brooklyn, New York, 2016 -- Rosenfeld Media, -- 9781457190872 -- 1b56b52b896276051865a908c799f4ee -- Anna’s Archive.md"
+   ],
+   "files": [
+    [
+     "Designing Interface Animation - Meaningful Motion for User Experience by Val Head (z-lib.org).md",
+     ".md",
+     0.0,
+     319237
+    ],
+    [
+     "Designing Interface Animation_ Meaningful Motion for User -- Val Head -- Lightning Source Inc_ (Tier 1), Brooklyn, New York, 2016 -- Rosenfeld Media, -- 9781457190872 -- 1b56b52b896276051865a908c799f4ee -- Anna’s Archive.md",
+     ".md",
+     0.0,
+     318782
+    ]
+   ]
+  },
+  {
+   "work": "Nir Eyal, Ryan Hoover — Hooked How to Build Habit-Forming Products",
+   "verdict": "OWNER",
+   "why": "same identity but 3x size gap - possibly a different publication (workbook/excerpt)",
+   "keeper": "Hooked How to Build Habit-Forming Products Nir Eyal, Ryan Hoover liber3.md",
+   "retire": [
+    "Hooked How to Build Habit-Forming Products • Supplemental Workbook (Nir Eyal, Ryan Hoover) (z-library.sk, 1lib.sk, z-lib.sk).md"
+   ],
+   "files": [
+    [
+     "Hooked How to Build Habit-Forming Products Nir Eyal, Ryan Hoover liber3.md",
+     ".md",
+     0.0,
+     277451
+    ],
+    [
+     "Hooked How to Build Habit-Forming Products • Supplemental Workbook (Nir Eyal, Ryan Hoover) (z-library.sk, 1lib.sk, z-lib.sk).md",
+     ".md",
+     0.0,
+     15959
+    ]
+   ]
+  },
+  {
+   "work": "Paul Iusztin & Maxime Labonne & Alex — LLM Engineer's Handbook: Master the Art of Engineering Large",
+   "verdict": "OWNER",
+   "why": "same identity but 3x size gap - possibly a different publication (workbook/excerpt)",
+   "keeper": "LLM Engineer’s Handbook (Paul Iusztin ,Maxime Labonne) (z-library.sk, 1lib.sk, z-lib.sk).md",
+   "retire": [
+    "LLM Engineer_s Handbook_ Master the Art of Engineering Large -- Paul Iusztin & Maxime Labonne & Alex Vesa -- 2024 -- Packt Publishing -- 9781836200062 -- eec4e0451d5ed347034dee70af6044e8 -- Anna’s Archive.md"
+   ],
+   "files": [
+    [
+     "LLM Engineer’s Handbook (Paul Iusztin ,Maxime Labonne) (z-library.sk, 1lib.sk, z-lib.sk).md",
+     ".md",
+     0.0,
+     1113043
+    ],
+    [
+     "LLM Engineer_s Handbook_ Master the Art of Engineering Large -- Paul Iusztin & Maxime Labonne & Alex Vesa -- 2024 -- Packt Publishing -- 9781836200062 -- eec4e0451d5ed347034dee70af6044e8 -- Anna’s Archive.md",
+     ".md",
+     0.0,
+     224754
+    ]
+   ]
+  },
+  {
+   "work": "Jesse James Garrett — The Elements of User Experience: User-Centered Design for the Web ",
+   "verdict": "OWNER",
+   "why": "same format, same edition, near-identical size",
+   "keeper": "The Elements of User Experienc_Garrett_liber3.md",
+   "retire": [
+    "The elements of user experience  user-centered design for the Web and beyond (Garrett, Jesse James) (z-library.sk, 1lib.sk, z-lib.sk).md"
+   ],
+   "files": [
+    [
+     "The Elements of User Experienc_Garrett_liber3.md",
+     ".md",
+     0.0,
+     245669
+    ],
+    [
+     "The elements of user experience  user-centered design for the Web and beyond (Garrett, Jesse James) (z-library.sk, 1lib.sk, z-lib.sk).md",
+     ".md",
+     0.0,
+     245566
+    ]
+   ]
+  },
+  {
+   "work": "Addy Osmani — Web Performance Engineering in the Age of AI (for Raymond",
+   "verdict": "OWNER",
+   "why": "same identity but 3x size gap - possibly a different publication (workbook/excerpt)",
+   "keeper": "Web Performance Engineering in the Age of AI Mastering Speed and Quality for AI-Generated Applications (Addy Osmani) (z-library.sk, 1lib.sk, z-lib.sk).md",
+   "retire": [
+    "Web Performance Engineering in the Age of AI (for Raymond -- Addy Osmani -- 2025 -- O'Reilly Media, Inc_ -- 92dcaac13346f615d5328ef1137b8c8f -- Anna’s Archive.md"
+   ],
+   "files": [
+    [
+     "Web Performance Engineering in the Age of AI Mastering Speed and Quality for AI-Generated Applications (Addy Osmani) (z-library.sk, 1lib.sk, z-lib.sk).md",
+     ".md",
+     0.0,
+     827541
+    ],
+    [
+     "Web Performance Engineering in the Age of AI (for Raymond -- Addy Osmani -- 2025 -- O'Reilly Media, Inc_ -- 92dcaac13346f615d5328ef1137b8c8f -- Anna’s Archive.md",
+     ".md",
+     0.0,
+     113305
+    ]
+   ]
+  }
+ ],
+ "decided_by_rule": [
+  {
+   "work": "João Aranda Brandão — Motion Graphics Ergonomics: Animated Semantic System, for Typograp",
+   "verdict": "RULE",
+   "why": "larger file is more complete",
+   "keeper": "1-s2.0-S2351978915009658-main.md",
+   "retire": [
+    "1-s2 (1).0-S2351978915009658-main_clean.md",
+    "1-s2.0-S2351978915009658-main.pdf"
+   ],
+   "files": [
+    [
+     "1-s2.0-S2351978915009658-main.md",
+     ".md",
+     0.0,
+     13975
+    ],
+    [
+     "1-s2 (1).0-S2351978915009658-main_clean.md",
+     ".md",
+     0.0,
+     12452
+    ],
+    [
+     "1-s2.0-S2351978915009658-main.pdf",
+     ".pdf",
+     0.0,
+     98981
+    ]
+   ]
+  },
+  {
+   "work": "Yufei He and Theo van Leeuwen — Animation and the remediation of school physics – a social semioti",
+   "verdict": "RULE",
+   "why": "larger file is more complete",
+   "keeper": "10.1080@10350330.2019.1568957.md",
+   "retire": [
+    "10.1080@10350330.2019.1568957 (1)_clean.md",
+    "10.1080@10350330.2019.1568957.pdf"
+   ],
+   "files": [
+    [
+     "10.1080@10350330.2019.1568957.md",
+     ".md",
+     0.0,
+     54670
+    ],
+    [
+     "10.1080@10350330.2019.1568957 (1)_clean.md",
+     ".md",
+     0.0,
+     47439
+    ],
+    [
+     "10.1080@10350330.2019.1568957.pdf",
+     ".pdf",
+     0.0,
+     3004543
+    ]
+   ]
+  },
+  {
+   "work": "John Berryman and Albert Ziegler — Prompt Engineering for LLMs",
+   "verdict": "RULE",
+   "why": "larger file is more complete",
+   "keeper": "Prompt Engineering for LLMs (John Berryman , Albert Ziegler) (z-library.sk, 1lib.sk, z-lib.sk).md",
+   "retire": [
+    "Prompt Engineering for LLMs_ The Art and Science of Building -- John Berryman & Albert Ziegler -- 2024 -- O_Reilly Media, Incorporated -- 9781098156152 -- 5f2cb8d5f26e202cdd7b308091def046 -- Anna’s Archive.md",
+    "Prompt Engineering for LLMs The Art and Science of Building Large Language Model-Based Applications (John Berryman, Albert Ziegler) (z-library.sk, 1lib.sk, z-lib.sk).md"
+   ],
+   "files": [
+    [
+     "Prompt Engineering for LLMs (John Berryman , Albert Ziegler) (z-library.sk, 1lib.sk, z-lib.sk).md",
+     ".md",
+     0.0,
+     938657
+    ],
+    [
+     "Prompt Engineering for LLMs_ The Art and Science of Building -- John Berryman & Albert Ziegler -- 2024 -- O_Reilly Media, Incorporated -- 9781098156152 -- 5f2cb8d5f26e202cdd7b308091def046 -- Anna’s Archive.md",
+     ".md",
+     0.0,
+     887923
+    ],
+    [
+     "Prompt Engineering for LLMs The Art and Science of Building Large Language Model-Based Applications (John Berryman, Albert Ziegler) (z-library.sk, 1lib.sk, z-lib.sk).md",
+     ".md",
+     0.0,
+     194968
+    ]
+   ]
+  },
+  {
+   "work": "Alan Cooper, Robert Reimann, David C — About Face: The Essentials of Interaction Design",
+   "verdict": "RULE",
+   "why": "format rank / edition decides",
+   "keeper": "About Face The Essentials of Interaction Design 4th Edition (Alan Cooper, Robert Reimann, David Cronin etc.) (z-library.sk, 1lib.sk, z-lib.sk).md",
+   "retire": [
+    "About Face. The Essentials of Interaction Design Alan Cooper,Robert Reimann,David Cronin, et al.John Wiley & Sons, Inc. Wiley Adult NonfictionComputer TechnologyLanguage(s) 13.08.2014 liber3.md"
+   ],
+   "files": [
+    [
+     "About Face The Essentials of Interaction Design 4th Edition (Alan Cooper, Robert Reimann, David Cronin etc.) (z-library.sk, 1lib.sk, z-lib.sk).md",
+     ".md",
+     4,
+     1545059
+    ],
+    [
+     "About Face. The Essentials of Interaction Design Alan Cooper,Robert Reimann,David Cronin, et al.John Wiley & Sons, Inc. Wiley Adult NonfictionComputer TechnologyLanguage(s) 13.08.2014 liber3.md",
+     ".md",
+     0.0,
+     1510975
+    ]
+   ]
+  },
+  {
+   "work": "Brad Frost — Atomic Design",
+   "verdict": "RULE",
+   "why": "larger file is more complete",
+   "keeper": "Atomic Design by Brad Frost.md",
+   "retire": [
+    "Atomic Design (Brad Frost) (z-library.sk, 1lib.sk, z-lib.sk).md"
+   ],
+   "files": [
+    [
+     "Atomic Design by Brad Frost.md",
+     ".md",
+     0.0,
+     287502
+    ],
+    [
+     "Atomic Design (Brad Frost) (z-library.sk, 1lib.sk, z-lib.sk).md",
+     ".md",
+     0.0,
+     256093
+    ]
+   ]
+  },
+  {
+   "work": "Austin Shaw — Design for Motion - Motion Design Techniques and Fundamentals 2015",
+   "verdict": "RULE",
+   "why": "larger file is more complete",
+   "keeper": "Design for Motion Motion Design Techniques and Fundamentals.md",
+   "retire": [
+    "Austin_Shaw_-_Design_for_Motion_-_Motion_Design_Techniques_and_Fundamentals_2015.md"
+   ],
+   "files": [
+    [
+     "Design for Motion Motion Design Techniques and Fundamentals.md",
+     ".md",
+     0.0,
+     1121119
+    ],
+    [
+     "Austin_Shaw_-_Design_for_Motion_-_Motion_Design_Techniques_and_Fundamentals_2015.md",
+     ".md",
+     0.0,
+     544438
+    ]
+   ]
+  },
+  {
+   "work": "Ben Jones — Avoiding Data Pitfalls: How to Steer Clear of Common Blunders When",
+   "verdict": "RULE",
+   "why": "larger file is more complete",
+   "keeper": "Avoiding data pitfalls how to steer clear of common.md",
+   "retire": [
+    "Avoiding Data Pitfalls_ How to Steer Clear of Common Blunders When Working with Data and Presenting Analysis and Visualizations_Ben Jones_liber3.md"
+   ],
+   "files": [
+    [
+     "Avoiding data pitfalls how to steer clear of common.md",
+     ".md",
+     0.0,
+     450704
+    ],
+    [
+     "Avoiding Data Pitfalls_ How to Steer Clear of Common Blunders When Working with Data and Presenting Analysis and Visualizations_Ben Jones_liber3.md",
+     ".md",
+     0.0,
+     378729
+    ]
+   ]
+  },
+  {
+   "work": "Ben O'Mahony and Fabian Nonnenmacher — Building AI Agent Platforms",
+   "verdict": "RULE",
+   "why": "larger file is more complete",
+   "keeper": "Building AI Agent Platforms (for Isabel Garcia) -- Ben O'Mahony and Fabian Nonnenmacher -- 2026 -- O'Reilly Media, Inc_ -- 0cd870ebd42c3c37eb0a817985df2e9e -- Anna’s Archive.md",
+   "retire": [
+    "Building AI Agent Platforms (for Isabel Garcia) (Ben OMahony and Fabian Nonnenmacher) (z-library.sk, 1lib.sk, z-lib.sk).md"
+   ],
+   "files": [
+    [
+     "Building AI Agent Platforms (for Isabel Garcia) -- Ben O'Mahony and Fabian Nonnenmacher -- 2026 -- O'Reilly Media, Inc_ -- 0cd870ebd42c3c37eb0a817985df2e9e -- Anna’s Archive.md",
+     ".md",
+     0.0,
+     152213
+    ],
+    [
+     "Building AI Agent Platforms (for Isabel Garcia) (Ben OMahony and Fabian Nonnenmacher) (z-library.sk, 1lib.sk, z-lib.sk).md",
+     ".md",
+     0.0,
+     149140
+    ]
+   ]
+  },
+  {
+   "work": "Teresa Torres — Continuous Discovery Habits: Discover Products That Create Custome",
+   "verdict": "RULE",
+   "why": "larger file is more complete",
+   "keeper": "Teresa Torres - Continuous Discovery Habits_ Discover Products that Create Customer Value and Business Value (2021, Product Talk LLC) - libgen.li.md",
+   "retire": [
+    "Continuous_Discovery_Habits_Discover_Products_that_Create_Teresa.md"
+   ],
+   "files": [
+    [
+     "Teresa Torres - Continuous Discovery Habits_ Discover Products that Create Customer Value and Business Value (2021, Product Talk LLC) - libgen.li.md",
+     ".md",
+     0.0,
+     385590
+    ],
+    [
+     "Continuous_Discovery_Habits_Discover_Products_that_Create_Teresa.md",
+     ".md",
+     0.0,
+     377622
+    ]
+   ]
+  },
+  {
+   "work": "Ed Catmull — Creativity, Inc. Overcoming the Unseen Forces That Stand in the Wa",
+   "verdict": "RULE",
+   "why": "larger file is more complete",
+   "keeper": "Creativity, Inc. Overcoming the Unseen Forces That Stand in the Way of True Inspiration by Ed Catmull, Amy Wallace_clean.md",
+   "retire": [
+    "Creativity, Inc. Overcoming the Unseen Forces That Stand in the Way of True Inspiration by Ed Catmull, Amy Wallace.md"
+   ],
+   "files": [
+    [
+     "Creativity, Inc. Overcoming the Unseen Forces That Stand in the Way of True Inspiration by Ed Catmull, Amy Wallace_clean.md",
+     ".md",
+     0.0,
+     686585
+    ],
+    [
+     "Creativity, Inc. Overcoming the Unseen Forces That Stand in the Way of True Inspiration by Ed Catmull, Amy Wallace.md",
+     ".md",
+     0.0,
+     625356
+    ]
+   ]
+  },
+  {
+   "work": "Alla Kholmatova — Design Systems",
+   "verdict": "RULE",
+   "why": "larger file is more complete",
+   "keeper": "Design Systems (Smashing eBooks) Alla Kholmatova, Smashing Magazine (editor) liber3.md",
+   "retire": [
+    "Design Systems - A practical guide to creating design languages for digital products Alla Kholmatova liber3.md"
+   ],
+   "files": [
+    [
+     "Design Systems (Smashing eBooks) Alla Kholmatova, Smashing Magazine (editor) liber3.md",
+     ".md",
+     0.0,
+     357980
+    ],
+    [
+     "Design Systems - A practical guide to creating design languages for digital products Alla Kholmatova liber3.md",
+     ".md",
+     0.0,
+     319700
+    ]
+   ]
+  },
+  {
+   "work": "Ashneer Grover — Doglapan: The Hard Truth about Life and Start-Ups",
+   "verdict": "RULE",
+   "why": "larger file is more complete",
+   "keeper": "Doglapan The Hard Truth about Life and Start-Ups.md",
+   "retire": [
+    "Doglapan By Ashneer Grover English Edition @magcourse.md"
+   ],
+   "files": [
+    [
+     "Doglapan The Hard Truth about Life and Start-Ups.md",
+     ".md",
+     0.0,
+     358289
+    ],
+    [
+     "Doglapan By Ashneer Grover English Edition @magcourse.md",
+     ".md",
+     0.0,
+     339716
+    ]
+   ]
+  },
+  {
+   "work": "Wyner — Fluent Forever - How to Learn Any Language Fast and Never Forget I",
+   "verdict": "RULE",
+   "why": "larger file is more complete",
+   "keeper": "Fluent Forever How to Learn Any Language Fast and Never.md",
+   "retire": [
+    "Fluent Forever - How to Learn Any Language Fast and Never Forget It.md"
+   ],
+   "files": [
+    [
+     "Fluent Forever How to Learn Any Language Fast and Never.md",
+     ".md",
+     0.0,
+     566093
+    ],
+    [
+     "Fluent Forever - How to Learn Any Language Fast and Never Forget It.md",
+     ".md",
+     0.0,
+     518729
+    ]
+   ]
+  },
+  {
+   "work": "Omar Sanseviero, Pedro Cuenca, Apoli — Hands-On Generative AI with Transformers and Diffusion",
+   "verdict": "RULE",
+   "why": "larger file is more complete",
+   "keeper": "Hands-On Generative AI with Transformers and Diffusion Models (Omar Sanseviero, Pedro Cuenca etc.) (z-library.sk, 1lib.sk, z-lib.sk).md",
+   "retire": [
+    "Hands-On Generative AI with Transformers and Diffusion -- Pedro Cuenca, Apolinário Passos, Omar Sanseviero & Jonathan -- 6, 2024 -- O'Reilly Media, -- 4a3dd41c0fe610c053b13d3817350636 -- Anna’s Archive.md"
+   ],
+   "files": [
+    [
+     "Hands-On Generative AI with Transformers and Diffusion Models (Omar Sanseviero, Pedro Cuenca etc.) (z-library.sk, 1lib.sk, z-lib.sk).md",
+     ".md",
+     0.0,
+     1143237
+    ],
+    [
+     "Hands-On Generative AI with Transformers and Diffusion -- Pedro Cuenca, Apolinário Passos, Omar Sanseviero & Jonathan -- 6, 2024 -- O'Reilly Media, -- 4a3dd41c0fe610c053b13d3817350636 -- Anna’s Archive.md",
+     ".md",
+     0.0,
+     920467
+    ]
+   ]
+  },
+  {
+   "work": "Adrian Shaughnessy — How to Be a Graphic Designer Without Losing Your Soul",
+   "verdict": "RULE",
+   "why": "format rank / edition decides",
+   "keeper": "How to Be a Graphic Designer Without Losing Your Soul (New Expanded Edition) (Adrian Shaughnessy) @.md",
+   "retire": [
+    "How to Be a Graphic Designer without Losing Your Soul (New -- Adrian Shaughnessy; -- Lightning Source Inc_ (Tier 1), New York, 2010 -- Lightning -- 9781568989839 -- 7148a33670f572cac55f19e1e7c71e2d -- Anna’s Archive.md"
+   ],
+   "files": [
+    [
+     "How to Be a Graphic Designer Without Losing Your Soul (New Expanded Edition) (Adrian Shaughnessy) @.md",
+     ".md",
+     1.2,
+     468076
+    ],
+    [
+     "How to Be a Graphic Designer without Losing Your Soul (New -- Adrian Shaughnessy; -- Lightning Source Inc_ (Tier 1), New York, 2010 -- Lightning -- 9781568989839 -- 7148a33670f572cac55f19e1e7c71e2d -- Anna’s Archive.md",
+     ".md",
+     0.0,
+     511133
+    ]
+   ]
+  },
+  {
+   "work": "Pieter Levels — Make Bootstrappers Handbook: Learn to build profitable startups th",
+   "verdict": "RULE",
+   "why": "larger file is more complete",
+   "keeper": "MAKE Bootstrappers Handbook. Learn to build profitable startups the indie way (Pieter Levels) @.md",
+   "retire": [
+    "Make_Bootstrappers_Handbook_-_Pieter_Levels.md"
+   ],
+   "files": [
+    [
+     "MAKE Bootstrappers Handbook. Learn to build profitable startups the indie way (Pieter Levels) @.md",
+     ".md",
+     0.0,
+     317772
+    ],
+    [
+     "Make_Bootstrappers_Handbook_-_Pieter_Levels.md",
+     ".md",
+     0.0,
+     271462
+    ]
+   ]
+  },
+  {
+   "work": "April Dunford — Obviously Awesome",
+   "verdict": "RULE",
+   "why": "larger file is more complete",
+   "keeper": "Obviously Awesome (April Dunford) (z-library.sk, 1lib.sk, z-lib.sk).md",
+   "retire": [
+    "Obviously Awesome How to Nail Product Positioning so Customers Get It, Buy It, Love It (Dunford, April) (z-library.sk, 1lib.sk, z-lib.sk).md"
+   ],
+   "files": [
+    [
+     "Obviously Awesome (April Dunford) (z-library.sk, 1lib.sk, z-lib.sk).md",
+     ".md",
+     0.0,
+     386589
+    ],
+    [
+     "Obviously Awesome How to Nail Product Positioning so Customers Get It, Buy It, Love It (Dunford, April) (z-library.sk, 1lib.sk, z-lib.sk).md",
+     ".md",
+     0.0,
+     214636
+    ]
+   ]
+  },
+  {
+   "work": "James Phoenix, Mike Taylor — Prompt Engineering for Generative AI",
+   "verdict": "RULE",
+   "why": "larger file is more complete",
+   "keeper": "Prompt Engineering for Generative AI Future-Proof Inputs for Reliable AI Outputs (James Phoenix, Mike Taylor) (z-library.sk, 1lib.sk, z-lib.sk).md",
+   "retire": [
+    "Prompt Engineering for Generative AI_ Future-Proof Inputs -- James Phoenix and Michael Taylor -- O_Reilly Media, [S_l_], 2024 -- O_Reilly Media, -- 9781098153403 -- 566d1a173782a422ad1df1b1241919e3 -- Anna’s Archive.md"
+   ],
+   "files": [
+    [
+     "Prompt Engineering for Generative AI Future-Proof Inputs for Reliable AI Outputs (James Phoenix, Mike Taylor) (z-library.sk, 1lib.sk, z-lib.sk).md",
+     ".md",
+     0.0,
+     1011744
+    ],
+    [
+     "Prompt Engineering for Generative AI_ Future-Proof Inputs -- James Phoenix and Michael Taylor -- O_Reilly Media, [S_l_], 2024 -- O_Reilly Media, -- 9781098153403 -- 566d1a173782a422ad1df1b1241919e3 -- Anna’s Archive.md",
+     ".md",
+     0.0,
+     893591
+    ]
+   ]
+  },
+  {
+   "work": "Gunther Kress — Reading Images",
+   "verdict": "RULE",
+   "why": "larger file is more complete",
+   "keeper": "Reading Images The Grammar of Visual Design Gunther Kress, Theo van Leeuwen liber3.md",
+   "retire": [
+    "[Gunther_Kress]_Reading_Images__The_Grammar_of_Vis(z-lib.org).md"
+   ],
+   "files": [
+    [
+     "Reading Images The Grammar of Visual Design Gunther Kress, Theo van Leeuwen liber3.md",
+     ".md",
+     0.0,
+     781853
+    ],
+    [
+     "[Gunther_Kress]_Reading_Images__The_Grammar_of_Vis(z-lib.org).md",
+     ".md",
+     0.0,
+     728975
+    ]
+   ]
+  },
+  {
+   "work": "Anthony Dunne — Speculative Everything Design, Fiction, and Social Dreaming",
+   "verdict": "RULE",
+   "why": "larger file is more complete",
+   "keeper": "Speculative Everything Design, Fiction, and Social Dreaming (Anthony Dunne) (z-library.sk, 1lib.sk, z-lib.sk).md",
+   "retire": [
+    "Speculative Everything Design, Fiction, and Social Dreaming Anthony Dunne, Fiona Raby liber3.md"
+   ],
+   "files": [
+    [
+     "Speculative Everything Design, Fiction, and Social Dreaming (Anthony Dunne) (z-library.sk, 1lib.sk, z-lib.sk).md",
+     ".md",
+     0.0,
+     316724
+    ],
+    [
+     "Speculative Everything Design, Fiction, and Social Dreaming Anthony Dunne, Fiona Raby liber3.md",
+     ".md",
+     0.0,
+     303522
+    ]
+   ]
+  },
+  {
+   "work": "Nassim Nicholas Taleb — The Black Swan",
+   "verdict": "RULE",
+   "why": "larger file is more complete",
+   "keeper": "The Black Swan (Nassim Nicholas Taleb) (z-library.sk, 1lib.sk, z-lib.sk).md",
+   "retire": [
+    "The Black SwanThe Impact of the Highly Improbable (Nassim Nicholas Taleb) (z-library.sk, 1lib.sk, z-lib.sk).md"
+   ],
+   "files": [
+    [
+     "The Black Swan (Nassim Nicholas Taleb) (z-library.sk, 1lib.sk, z-lib.sk).md",
+     ".md",
+     0.0,
+     1159871
+    ],
+    [
+     "The Black SwanThe Impact of the Highly Improbable (Nassim Nicholas Taleb) (z-library.sk, 1lib.sk, z-lib.sk).md",
+     ".md",
+     0.0,
+     931794
+    ]
+   ]
+  },
+  {
+   "work": "Darren Hardy — The Compound Effect",
+   "verdict": "RULE",
+   "why": "larger file is more complete",
+   "keeper": "The Compound Effect by Darren Hardy.md",
+   "retire": [
+    "The Compound Effect (Darren Hardy) (z-library.sk, 1lib.sk, z-lib.sk).md"
+   ],
+   "files": [
+    [
+     "The Compound Effect by Darren Hardy.md",
+     ".md",
+     0.0,
+     310972
+    ],
+    [
+     "The Compound Effect (Darren Hardy) (z-library.sk, 1lib.sk, z-lib.sk).md",
+     ".md",
+     0.0,
+     270471
+    ]
+   ]
+  },
+  {
+   "work": "Leah Buley — The User Experience Team of One",
+   "verdict": "RULE",
+   "why": "larger file is more complete",
+   "keeper": "The User Experience Team of One (Leah Buley) (z-library.sk, 1lib.sk, z-lib.sk).md",
+   "retire": [
+    "The User Experience Team of One by Leah Buley.md"
+   ],
+   "files": [
+    [
+     "The User Experience Team of One (Leah Buley) (z-library.sk, 1lib.sk, z-lib.sk).md",
+     ".md",
+     0.0,
+     601372
+    ],
+    [
+     "The User Experience Team of One by Leah Buley.md",
+     ".md",
+     0.0,
+     408322
+    ]
+   ]
+  },
+  {
+   "work": "Ellen Lupton — Thinking with Type: A Critical Guide for Designers, Writers, Edito",
+   "verdict": "RULE",
+   "why": "format rank / edition decides",
+   "keeper": "Thinking with Type A Critical Guide for Designers, Writers, Editors, and Students (Third Revised and Expanded Edition) (Ellen Lupton) (z-library.sk, 1lib.sk, z-lib.sk).md",
+   "retire": [
+    "Thinking with Type A Critical Guide for Designers, Writers, Editors, Students (Second and Revised Edition) (Ellen Lupton) (z-library.sk, 1lib.sk, z-lib.sk).md"
+   ],
+   "files": [
+    [
+     "Thinking with Type A Critical Guide for Designers, Writers, Editors, and Students (Third Revised and Expanded Edition) (Ellen Lupton) (z-library.sk, 1lib.sk, z-lib.sk).md",
+     ".md",
+     1.2,
+     423003
+    ],
+    [
+     "Thinking with Type A Critical Guide for Designers, Writers, Editors, Students (Second and Revised Edition) (Ellen Lupton) (z-library.sk, 1lib.sk, z-lib.sk).md",
+     ".md",
+     1.1,
+     383309
+    ]
+   ]
+  },
+  {
+   "work": "Alexander Osterwalder, Yves Pigneur, — Value Proposition Design: How to Create Products and Services Cust",
+   "verdict": "RULE",
+   "why": "larger file is more complete",
+   "keeper": "Value Proposition Design How to Create Products and Services Customers Want Alexander Osterwalder, Yves Pigneur, Gregory Bernarda, Alan Smith, Trish Papadakos@.md",
+   "retire": [
+    "Value proposition design how to create products and.md"
+   ],
+   "files": [
+    [
+     "Value Proposition Design How to Create Products and Services Customers Want Alexander Osterwalder, Yves Pigneur, Gregory Bernarda, Alan Smith, Trish Papadakos@.md",
+     ".md",
+     0.0,
+     491070
+    ],
+    [
+     "Value proposition design how to create products and.md",
+     ".md",
+     0.0,
+     337874
+    ]
+   ]
+  }
+ ]
+}

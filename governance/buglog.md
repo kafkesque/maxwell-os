@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1708 decisions (census stamp fa5d1c9f361e09cf, 2026-11-19) · 1510 bugs (383 open / 1125 closed / 2 held; highest OPEN = BUG-1668) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1708 decisions (census stamp fa5d1c9f361e09cf, 2026-11-19) · 1514 bugs (387 open / 1125 closed / 2 held; highest OPEN = BUG-1672) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1708 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 969 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1708, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 383 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 13 · 🟧 HIGH 112 · 🟨 MED 205 · 🟩 LOW 53 · UNLABELLED 0 (BUG-757) of 383 open.
+> Open BUGS by severity (population = the census's 387 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 14 · 🟧 HIGH 114 · 🟨 MED 206 · 🟩 LOW 53 · UNLABELLED 0 (BUG-757) of 387 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -63,9 +63,9 @@
 >
 > _the face is a VIEW: 12 of 82 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 >
-> **Open bugs, most severe first:** 🟥 BUG-264 · 🟥 BUG-464 · 🟥 BUG-465 · 🟥 BUG-468 · 🟥 BUG-475 · 🟥 BUG-484 · 🟥 BUG-524 · 🟥 BUG-559 · 🟥 BUG-638 · 🟥 BUG-642 · 🟥 BUG-650 · 🟥 BUG-651.
+> **Open bugs, most severe first:** 🟥 BUG-1669 · 🟥 BUG-264 · 🟥 BUG-464 · 🟥 BUG-465 · 🟥 BUG-468 · 🟥 BUG-475 · 🟥 BUG-484 · 🟥 BUG-524 · 🟥 BUG-559 · 🟥 BUG-638 · 🟥 BUG-642 · 🟥 BUG-650.
 >
-> _the face is a VIEW: 12 of 383 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 387 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 <!-- GOV-INDEX:END -->
 
 <!-- GOV-HISTORY:START (D-2981/D-2986) - below this line a face makes NO LIVE CLAIM: the INDEX sections are declared HAND INDEXES (row-joined on every run of the rail, never the authority) and the rest is DATED HISTORY (append-only). The DERIVED block above is the ONE authority for the current state. -->
@@ -57125,3 +57125,87 @@ bump with BUG-1666.
 
 Re-take:
 python3 -c "import json;rows=[json.loads(l) for l in open('knowledge pipeline/stage4_merge/corpus-pass-20261112/checkpoint.jsonl') if l.strip()];print(sum(1 for r in rows if (r.get('failure_mode') or '').count('The principle fails')>1),'of',len(rows))"
+
+### BUG-1669 (CRITICAL, OPEN 2026-11-21) — THE STRONG IDENTITY SCREEN IS DECLARED AT A CALL POINT NOBODY CALLS, SO THE INGEST DOOR CAN ONLY COMPARE FILE STEMS — 45 EXCESS COPIES OF 42 WORKS GOT IN
+
+**The agreement being violated.** `config/ingest_identity_gate.yaml#door.points` declares TWO screening points:
+`[pre_s0, pre_s1_5]`, with the stated reason "the identity screen is stronger after S0.5 (author|title exists)".
+There is exactly ONE call site in the tree (`pipeline/stage0_convert.py:635`, inside `apply_ingest_door`, i.e.
+`pre_s0`) and **no `pre_s1_5` call site exists in any file**. The stronger screen has never run.
+
+**Why that makes the door stem-only, structurally.** `decide_candidate()` asks `honest_identity(record)` for the
+CANDIDATE's own author|title. A genuinely new file has no metadata record yet (S0.5 writes it, and S0.5 runs AFTER
+the door), so `resolve()` returns none, `sid` is empty, `identity_is_evidence` is `False`, and the identity-twin
+check — the first and strongest of the three deferral states — is skipped **for every new file by construction**.
+What remains is `same_sanitized_stem` (two names that collapse to one stem) and `byte_identical` (impossible across
+format conversions). Two names for one work — `Obviously Awesome (z-library.sk).md` and
+`Obviously Awesome{April Dunford}(2019, Page two){113073104} libgen.li.md` — share neither stem nor bytes.
+
+**MEASURED (2026-11-21).** The 2026-11-12 door receipt (`temp/ingest_deferrals/rechunk-v4-20260929.json`) records
+1,194 candidates, 1,163 deferrals, and `identity_is_evidence: false` on **every single row** — proof the identity
+check never fired once. The deferral reasons in that receipt are 1,163/1,163 `same_sanitized_stem`. Against the
+970-record metadata cache, grouping by the canonical `compute_source_id(author, title)` (D2176/D2308 — a name is
+evidence, never identity) yields **42 works held in 87 files, 45 excess copies, 9.0 % of the cache**, including
+`Obviously Awesome` ×3, `Pricing Creativity` ×3, `Prompt Engineering for LLMs` ×3, `The Black Swan` ×2,
+`Thinking with Type` ×2 (2nd and 3rd editions — the exact case the owner's rule covers).
+
+**The blast radius is CONTAINED, and that is measured too.** Of 1,105 two-book rows in the live S4 checkpoint,
+**0** have both files resolving to the same work identity, and 0 convergence claims rest on one work. Stage-1
+SHA-256 segment dedup absorbs the byte-identical text of a second copy, so the duplication does not fabricate
+convergence. It costs ingest, conversion, embedding and duplicate FB lineages instead.
+
+**FIX (not yet performed):** add the declared `pre_s1_5` call site (post-S0.5, when the cache carries author|title)
+and make an identity-twin deferral at that point a NAMED non-admission; then the door's own declared order works as
+written. Re-take:
+python3 -c "import json;d=json.load(open('temp/ingest_deferrals/rechunk-v4-20260929.json'));print('identity_is_evidence true:',sum(1 for r in d['deferrals'] if r.get('identity_is_evidence')),'of',len(d['deferrals']))"
+
+### BUG-1670 (HIGH, OPEN 2026-11-21) — THE "ONLY THE BEST FORMAT" AGREEMENT IS A SPEC CLAUSE WITH NO CODE BEHIND IT
+
+`governance/ACQUISITION_PIPELINE_SPEC_20261017.md` §2.3 states the rule the owner is asking about:
+"**Format preference, enforced before download:** `EPUB/AZW3 > TXT/MD > PDF(born-digital) > PDF(scanned) > DJVU`.
+If the manifest says an EPUB exists and the adapter can only give a PDF, that candidate is *retried*, not accepted."
+
+MEASURED: `pipeline/acquisition/` exists (adapters, downloader, resolvers, sources) and **no format ranking,
+preference or retry-on-worse-format logic exists in it** (`grep -i "preference|format_rank|EPUB.*PDF"` over the
+package returns only `MIRROR_EXTENSIONS`, an unordered tuple, and prose in docstrings). The rule is therefore a
+declaration that nothing reads — the same shape as BUG-1663 (a config fact no gate measured) and D-3610 (a
+retired file still on disk). Works acquired outside the acquirer (and every work acquired before 2026-10-17) were
+never subject to it, which is why the corpus holds `.epub` and `.md` copies of one work side by side.
+
+**FIX (not yet performed):** one declared ordering table in config + one filter in the adapter ladder with a
+receipt naming the refused format and the retry. Silent downgrade must be impossible (C16).
+
+### BUG-1671 (HIGH, OPEN 2026-11-21) — THE KEEPER LEDGER HAS NEVER BEEN READ, NEVER BEEN RULED, AND UNDER-COUNTS THE CORPUS
+
+`governance/duplicate_adjudication.json` is the declared ONE owner ledger for "which copy of a work survives"
+(D-2738, `config/ingest_identity_gate.yaml#ledger`). MEASURED today: 59 pairs, `adjudicated: null` on **59 of 59**,
+`generated_at` 2026-09-30, `adjudicated_at` unset. Every pair already carries a detector `verdict: MERGE` and a
+`hint` — the receipts have already answered the question — and no gate, no writer and no pipeline stage consumes
+the ruling, so even if it were adjudicated it would change nothing at ingest.
+
+The count is also wrong in the direction that matters: the ledger holds **59** pairs while the canonical identity
+census finds **42 works / 45 excess files** in the cache alone, with detector coverage of the live corpus never
+re-run after 2026-09-30. A ledger that under-counts and is never read is not a control.
+
+**FIX (OWNER WORD NEEDED — a keeper ruling is an owner word, D-2898):** re-run the detector against the current
+corpus, pre-fill `verdict` from the detector, and put the ruling in front of the owner as a prepared table (not 59
+blank rows). The pipeline must then READ the ruling (one query into the ingest census) before the format rule of
+BUG-1670 decides anything.
+
+### BUG-1672 (MED, OPEN 2026-11-21) — 46 LIVE ROWS CITE THE SAME PASSAGE TWICE INSIDE ONE RECORD, AND NO GATE CHECKS FOR IT
+
+MEASURED on the live S4 checkpoint (1,570 rows): **36 rows** carry an exactly identical `evidence_passages` entry
+twice, **46 rows** after unicode/whitespace normalisation (2.9 %). Example ("Narrative Interpretation Variability"):
+the same 1,853-char passage appears twice, once prefixed with a page marker. The cross-row shape is CLEAN — 0
+passages shared between different rows (exact or normalised), 0 cross-cluster bleed — so this is the within-record
+form only.
+
+`golden_validate.py` checks verbatim-ness and shown-vs-stored, but nothing checks that a record's own evidence list
+is a SET. A duplicated citation does not fabricate convergence (it is one row) but it inflates apparent evidential
+weight and writes the passage twice into the S6 store.
+
+**FIX (next generation bump, with BUG-1666/1668):** dedupe `evidence_passages` on write (normalised key) and add a
+control that a stored list has no repeated member.
+
+Re-take:
+python3 -c "import json,re,unicodedata;f=lambda t:re.sub(r'\s+',' ',re.sub(r'[^a-z0-9 ]+',' ',unicodedata.normalize('NFKC',t).lower())).strip();rows=[json.loads(l) for l in open('knowledge pipeline/stage4_merge/corpus-pass-20261112/checkpoint.jsonl') if l.strip()];print('within-row dup rows:',sum(1 for r in rows if len([f(p) for p in r.get('evidence_passages') or [] if isinstance(p,str)])!=len(set(f(p) for p in r.get('evidence_passages') or [] if isinstance(p,str)))))"

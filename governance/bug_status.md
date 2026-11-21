@@ -2,9 +2,9 @@
 
 Re-derive with `python3 scripts/bug_status.py` (source: `governance/buglog.md`).
 
-**383 open** / 1125 closed / 2 held of 1510 ids.
+**387 open** / 1125 closed / 2 held of 1514 ids.
 C15 append-to-handoffs required: **True** (threshold 5).
-Re-take gate (D-3600): **1 new / 352 legacy** open id(s) carry no runnable re-take command
+Re-take gate (D-3600): **3 new / 352 legacy** open id(s) carry no runnable re-take command
 (boundary BUG-1620; the legacy ceiling is shrink-only, so this number may fall and may not rise).
 
 **DIVERGENT 0** open id(s) whose OWN last paragraph claims a
@@ -396,6 +396,10 @@ closure that no header event records (BUG-481). They stay counted OPEN - the hea
 | BUG-1666 | (HIGH, OPEN 2026-11-21) — THE PROMPT ASKS FOR `jargon` AS AN OBJECT, THE STORE DECLARES IT AS A STRING, AND 1,365 LIVE ROWS CONTAIN NOT ONE | 1 | yes |
 | BUG-1667 | (MED, OPEN 2026-11-21) — S2 TRUNCATES FOUNDATION-BLOCK NAMES AT 40 CHARACTERS, MID-WORD, AND S4 THEN DISAMBIGUATES THE COLLISIONS IT CREATES | 1 | yes |
 | BUG-1668 | (MED, OPEN 2026-11-21) — 118 LIVE ROWS RESTATE THE FAILURE_MODE OPENER INSIDE ITS OWN "WHY" PART, SO THE COMPOSED SENTENCE SAYS "THE | 1 | yes |
+| BUG-1669 | (CRITICAL, OPEN 2026-11-21) — THE STRONG IDENTITY SCREEN IS DECLARED AT A CALL POINT NOBODY CALLS, SO THE INGEST DOOR CAN ONLY COMPARE FILE | 1 | yes |
+| BUG-1670 | (HIGH, OPEN 2026-11-21) — THE "ONLY THE BEST FORMAT" AGREEMENT IS A SPEC CLAUSE WITH NO CODE BEHIND IT | 1 | no |
+| BUG-1671 | (HIGH, OPEN 2026-11-21) — THE KEEPER LEDGER HAS NEVER BEEN READ, NEVER BEEN RULED, AND UNDER-COUNTS THE CORPUS | 1 | no |
+| BUG-1672 | (MED, OPEN 2026-11-21) — 46 LIVE ROWS CITE THE SAME PASSAGE TWICE INSIDE ONE RECORD, AND NO GATE CHECKS FOR IT | 1 | yes |
 
 **HELD 2** id(s) the owner has DECIDED not to work now. They are
 not repaired and not hidden: they leave `open` so the burndown means what it says, and they

@@ -2,15 +2,15 @@
   "schema_version": "1.2",
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
-  "total_ids": 1510,
-  "open_n": 383,
+  "total_ids": 1514,
+  "open_n": 387,
   "closed_n": 1125,
   "held_n": 2,
   "c15_threshold": 5,
   "c15_must_append_to_handoffs": true,
   "divergent_n": 0,
   "retake_n": {
-    "new_missing": 1,
+    "new_missing": 3,
     "legacy_missing": 352
   },
   "retake_gate_after_id": "BUG-1620",
@@ -4441,6 +4441,47 @@
       "retake": true,
       "artifacts": [
         "config/content_types.yaml",
+        "pipeline/stage4_merge/corpus-pass-20261112/checkpoint.jsonl"
+      ]
+    },
+    {
+      "id": "BUG-1669",
+      "title": "(CRITICAL, OPEN 2026-11-21) \u2014 THE STRONG IDENTITY SCREEN IS DECLARED AT A CALL POINT NOBODY CALLS, SO THE INGEST DOOR CAN ONLY COMPARE FILE",
+      "events": 1,
+      "retake": true,
+      "artifacts": [
+        "config/ingest_identity_gate.yaml",
+        "libgen.li.md",
+        "pipeline/stage0_convert.py",
+        "temp/ingest_deferrals/rechunk-v4-20260929.json"
+      ]
+    },
+    {
+      "id": "BUG-1670",
+      "title": "(HIGH, OPEN 2026-11-21) \u2014 THE \"ONLY THE BEST FORMAT\" AGREEMENT IS A SPEC CLAUSE WITH NO CODE BEHIND IT",
+      "events": 1,
+      "retake": false,
+      "artifacts": [
+        "governance/ACQUISITION_PIPELINE_SPEC_20261017.md"
+      ]
+    },
+    {
+      "id": "BUG-1671",
+      "title": "(HIGH, OPEN 2026-11-21) \u2014 THE KEEPER LEDGER HAS NEVER BEEN READ, NEVER BEEN RULED, AND UNDER-COUNTS THE CORPUS",
+      "events": 1,
+      "retake": false,
+      "artifacts": [
+        "config/ingest_identity_gate.yaml",
+        "governance/duplicate_adjudication.json"
+      ]
+    },
+    {
+      "id": "BUG-1672",
+      "title": "(MED, OPEN 2026-11-21) \u2014 46 LIVE ROWS CITE THE SAME PASSAGE TWICE INSIDE ONE RECORD, AND NO GATE CHECKS FOR IT",
+      "events": 1,
+      "retake": true,
+      "artifacts": [
+        "golden_validate.py",
         "pipeline/stage4_merge/corpus-pass-20261112/checkpoint.jsonl"
       ]
     }

@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1708 decisions (census stamp fa5d1c9f361e09cf, 2026-11-19) · 1515 bugs (388 open / 1125 closed / 2 held; highest OPEN = BUG-1673) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1708 decisions (census stamp fa5d1c9f361e09cf, 2026-11-19) · 1517 bugs (390 open / 1125 closed / 2 held; highest OPEN = BUG-1675) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1708 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 969 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1708, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 388 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 114 · 🟨 MED 206 · 🟩 LOW 53 · UNLABELLED 0 (BUG-757) of 388 open.
+> Open BUGS by severity (population = the census's 390 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 16 · 🟧 HIGH 115 · 🟨 MED 206 · 🟩 LOW 53 · UNLABELLED 0 (BUG-757) of 390 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -63,9 +63,9 @@
 >
 > _the face is a VIEW: 12 of 82 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 >
-> **Open bugs, most severe first:** 🟥 BUG-1669 · 🟥 BUG-1673 · 🟥 BUG-264 · 🟥 BUG-464 · 🟥 BUG-465 · 🟥 BUG-468 · 🟥 BUG-475 · 🟥 BUG-484 · 🟥 BUG-524 · 🟥 BUG-559 · 🟥 BUG-638 · 🟥 BUG-642.
+> **Open bugs, most severe first:** 🟥 BUG-1669 · 🟥 BUG-1673 · 🟥 BUG-1675 · 🟥 BUG-264 · 🟥 BUG-464 · 🟥 BUG-465 · 🟥 BUG-468 · 🟥 BUG-475 · 🟥 BUG-484 · 🟥 BUG-524 · 🟥 BUG-559 · 🟥 BUG-638.
 >
-> _the face is a VIEW: 12 of 388 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 390 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 <!-- GOV-INDEX:END -->
 
 <!-- GOV-HISTORY:START (D-2981/D-2986) - below this line a face makes NO LIVE CLAIM: the INDEX sections are declared HAND INDEXES (row-joined on every run of the rail, never the authority) and the rest is DATED HISTORY (append-only). The DERIVED block above is the ONE authority for the current state. -->
@@ -57246,3 +57246,48 @@ holds BY CONSTRUCTION even when every id is a filename hash — it re-derives th
 
 Re-take:
 python3 temp/emit_identity_coverage_receipt.py
+
+### BUG-1674 (HIGH, OPEN 2026-11-21) — THE C12 CEILING IS DECLARED 0 AND 9 VALUES BREACH IT, BUT THE RAIL SITS ON A LADDER THE COMMIT BOUNDARY DOES NOT INCLUDE, SO PREFLIGHT STAYS 10/10 GREEN
+
+MEASURED today: `python3 pipeline/config_audit.py --check-unchecked --strict` is **RED** —
+"UNCHECKED — 9 hardcoded value(s) not in the registry | unchecked 9 EXCEEDS ceiling 0 by 9" — over 146 scanned
+pipeline modules: `migrate_supersede_columns.py:53 INITIAL_GENERATION`, `nli_calibrate.py:63 HEAD_CHARS`,
+`nli_calibrate.py:64 DIGEST_HEX_CHARS`, `s2_lane_guard.py:72 DIGEST_HEX_CHARS`, `s2_lane_guard.py:74
+PAUSE_GRACE_SECONDS`, `source_provenance.py:20 INVISIBLE_RENDER_MODE`, `source_provenance.py:22 OCR_SPAN_SHARE`,
+`source_provenance.py:23 PROBE_PAGES`, `stage6_merge_gate.py:63 PRINTED_SAMPLE`.
+
+Its own message says the remedy is a NAMED DECISION (T-206/D-2644), never a ceiling edit. The rail IS invoked — five
+times in `justfile` (lines 303/304, 486/487, 740) — but **`scripts/preflight_commit.py` executes 10 rails and
+config drift is not one of them**, so every commit this session reported "10/10 green" while C12 was breached nine
+times. A ceiling of 0 that a green boundary never reads is a bound nothing enforces.
+
+**FIX:** either register the nine values in config (the honest reading of C12c) or mint the named decision that
+lowers/raises the ceiling per D-2644; and add the audit to the commit-boundary ladder so the boundary and the
+ladder agree. Not done during the S4 run: it touches pipeline modules the run has already imported.
+
+Re-take:
+python3 pipeline/config_audit.py --check-unchecked --strict
+
+### BUG-1675 (CRITICAL, OPEN 2026-11-21) — NOTHING JOINS A DECLARED CALL POINT TO A CALLER; THAT IS THE CLASS THAT LET BUG-1669 THROUGH
+
+The tree already has a consumer join for DECLARATIONS (`scripts/check_declaration_consumers.py`, D-2669) and for
+DERIVATIONS (`scripts/check_derivation_homes.py`, D-2646/D-2661). It has **none for a declared INGESTION POINT**.
+`config/ingest_identity_gate.yaml#door.points` says `[pre_s0, pre_s1_5]`; only `pre_s0` has a call site
+(`stage0_convert.py:635`), and nothing in the tree noticed.
+
+VERIFIED CLEAN in the same census, so this is a gap and not a plague: 0 orphan scripts (every `scripts/*.py` is
+referenced), every registered derivation resolves to its declared home once the legitimate case is checked
+(`borp_score`/D-2994 and `feedback_score`/D-3555 are `home: null` ON PURPOSE, asserted by
+`scripts/check_retired_names.py` in both directions). The missing join is specifically **declaration -> caller**.
+
+**THE RULE THIS TASK SHOULD COME FROM (to be minted as a decision once its rail exists — a decision that cites a
+rail must be able to cite one):** *every declared hook, point, call site or stage must have a caller in the tree,
+and a declaration naming one without a caller is a FAULT, not a document.*
+
+**FIX (ordered):** (1) write `scripts/check_declared_call_points.py` — parse every `points:`/`hooks:`-shaped
+declaration in `config/*.yaml`, require each named point to appear as an invoked symbol, carry a declared exemption
+list with a reason per entry (the same shape as the ceiling pattern), and ship `--selftest` known-answer controls;
+(2) add it to `preflight_commit.py`'s ladder; (3) THEN mint the decision, so it cites a real rail.
+
+Re-take (the measurement that proves the gap):
+python3 -c "import pathlib;t=''.join(p.read_text(errors='ignore') for p in pathlib.Path('.').rglob('*.py'));print('pre_s1_5 call sites:',t.count('pre_s1_5'))"

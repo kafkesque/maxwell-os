@@ -2,7 +2,7 @@
 
 Re-derive with `python3 scripts/bug_status.py` (source: `governance/buglog.md`).
 
-**387 open** / 1125 closed / 2 held of 1514 ids.
+**388 open** / 1125 closed / 2 held of 1515 ids.
 C15 append-to-handoffs required: **True** (threshold 5).
 Re-take gate (D-3600): **3 new / 352 legacy** open id(s) carry no runnable re-take command
 (boundary BUG-1620; the legacy ceiling is shrink-only, so this number may fall and may not rise).
@@ -400,6 +400,7 @@ closure that no header event records (BUG-481). They stay counted OPEN - the hea
 | BUG-1670 | (HIGH, OPEN 2026-11-21) — THE "ONLY THE BEST FORMAT" AGREEMENT IS A SPEC CLAUSE WITH NO CODE BEHIND IT | 1 | no |
 | BUG-1671 | (HIGH, OPEN 2026-11-21) — THE KEEPER LEDGER HAS NEVER BEEN READ, NEVER BEEN RULED, AND UNDER-COUNTS THE CORPUS | 1 | no |
 | BUG-1672 | (MED, OPEN 2026-11-21) — 46 LIVE ROWS CITE THE SAME PASSAGE TWICE INSIDE ONE RECORD, AND NO GATE CHECKS FOR IT | 1 | yes |
+| BUG-1673 | (CRITICAL, OPEN 2026-11-21) — THE METADATA CACHE COVERS 360 OF 1,225 BOOKS, SO `is_convergent` IS A FILENAME COUNT ON 70% OF THE CORPUS AND | 1 | yes |
 
 **HELD 2** id(s) the owner has DECIDED not to work now. They are
 not repaired and not hidden: they leave `open` so the burndown means what it says, and they

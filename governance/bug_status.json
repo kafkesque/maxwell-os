@@ -2,8 +2,8 @@
   "schema_version": "1.2",
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
-  "total_ids": 1514,
-  "open_n": 387,
+  "total_ids": 1515,
+  "open_n": 388,
   "closed_n": 1125,
   "held_n": 2,
   "c15_threshold": 5,
@@ -4483,6 +4483,19 @@
       "artifacts": [
         "golden_validate.py",
         "pipeline/stage4_merge/corpus-pass-20261112/checkpoint.jsonl"
+      ]
+    },
+    {
+      "id": "BUG-1673",
+      "title": "(CRITICAL, OPEN 2026-11-21) \u2014 THE METADATA CACHE COVERS 360 OF 1,225 BOOKS, SO `is_convergent` IS A FILENAME COUNT ON 70% OF THE CORPUS AND",
+      "events": 1,
+      "retake": true,
+      "artifacts": [
+        "Smarter.md",
+        "governance/evidence/BUG1669_IDENTITY_COVERAGE_20261121.json",
+        "pipeline/book_metadata.py",
+        "scripts/check_corroboration_bit.py",
+        "temp/emit_identity_coverage_receipt.py"
       ]
     }
   ],

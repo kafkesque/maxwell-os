@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1708 decisions (census stamp fa5d1c9f361e09cf, 2026-11-19) · 1514 bugs (387 open / 1125 closed / 2 held; highest OPEN = BUG-1672) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1708 decisions (census stamp fa5d1c9f361e09cf, 2026-11-19) · 1515 bugs (388 open / 1125 closed / 2 held; highest OPEN = BUG-1673) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1708 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 969 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1708, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 387 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 14 · 🟧 HIGH 114 · 🟨 MED 206 · 🟩 LOW 53 · UNLABELLED 0 (BUG-757) of 387 open.
+> Open BUGS by severity (population = the census's 388 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 114 · 🟨 MED 206 · 🟩 LOW 53 · UNLABELLED 0 (BUG-757) of 388 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -63,9 +63,9 @@
 >
 > _the face is a VIEW: 12 of 82 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 >
-> **Open bugs, most severe first:** 🟥 BUG-1669 · 🟥 BUG-264 · 🟥 BUG-464 · 🟥 BUG-465 · 🟥 BUG-468 · 🟥 BUG-475 · 🟥 BUG-484 · 🟥 BUG-524 · 🟥 BUG-559 · 🟥 BUG-638 · 🟥 BUG-642 · 🟥 BUG-650.
+> **Open bugs, most severe first:** 🟥 BUG-1669 · 🟥 BUG-1673 · 🟥 BUG-264 · 🟥 BUG-464 · 🟥 BUG-465 · 🟥 BUG-468 · 🟥 BUG-475 · 🟥 BUG-484 · 🟥 BUG-524 · 🟥 BUG-559 · 🟥 BUG-638 · 🟥 BUG-642.
 >
-> _the face is a VIEW: 12 of 387 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 388 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 <!-- GOV-INDEX:END -->
 
 <!-- GOV-HISTORY:START (D-2981/D-2986) - below this line a face makes NO LIVE CLAIM: the INDEX sections are declared HAND INDEXES (row-joined on every run of the rail, never the authority) and the rest is DATED HISTORY (append-only). The DERIVED block above is the ONE authority for the current state. -->
@@ -57209,3 +57209,40 @@ control that a stored list has no repeated member.
 
 Re-take:
 python3 -c "import json,re,unicodedata;f=lambda t:re.sub(r'\s+',' ',re.sub(r'[^a-z0-9 ]+',' ',unicodedata.normalize('NFKC',t).lower())).strip();rows=[json.loads(l) for l in open('knowledge pipeline/stage4_merge/corpus-pass-20261112/checkpoint.jsonl') if l.strip()];print('within-row dup rows:',sum(1 for r in rows if len([f(p) for p in r.get('evidence_passages') or [] if isinstance(p,str)])!=len(set(f(p) for p in r.get('evidence_passages') or [] if isinstance(p,str)))))"
+
+### BUG-1673 (CRITICAL, OPEN 2026-11-21) — THE METADATA CACHE COVERS 360 OF 1,225 BOOKS, SO `is_convergent` IS A FILENAME COUNT ON 70% OF THE CORPUS AND 154 ROWS CLAIM CONVERGENCE ON ONE WORK
+
+**One cause, three declared contracts.** `source_ids -> source_diversity -> is_convergent` (D2176/D2309),
+`isor_score`'s author-independence limb (D2284/D2309 via `schema_accessor._author_identity`), and the ingest door's
+identity twin (D-2997/BUG-1669) all resolve identity through `pipeline/book_metadata.py::resolve_book_metadata`.
+A book with no `author|title` in the cache is identified by `compute_source_id("", "", fallback_key=sanitize(name))`
+— **a hash of its filename** (D2507 stripped site noise from that key but never declared it).
+
+**MEASURED on the live run (receipt `governance/evidence/BUG1669_IDENTITY_COVERAGE_20261121.json`).**
+1,645 rows / 1,225 distinct source books: **360 carry author|title (29.4%), 865 are cache-miss (70.6%)**.
+Of 1,111 two-book convergent rows, **415 have BOTH sources cache-miss** — their convergence is a filename
+comparison. Content-verified by 7-word shingle overlap on the first 150,000 chars:
+
+  * **10 pairs / 154 rows (9.4 % of the corpus) are ONE WORK under two names** — e.g.
+    `Hustle Harder, Hustle Smarter (Curtis 50 Cent Jackson).md` vs `Hustle Harder, Hustle Smarter.md` (52 rows),
+    `How to speak machine ... Maeda, John` vs `John Maeda - How to Speak Machine - 2019.epub` (42 rows),
+    `AI Value Creators (Rob Thomas...)` vs `AI Value Creators Beyond the Generative AI User Mindset` (30 rows).
+  * 13 pairs / 179 rows share 15-45 % of their text: one work in two conversions, or heavy author self-reuse —
+    not independent voices either way.
+  * 65 pairs / 73 rows are genuinely different works (the filename similarity lied).
+
+**THE PARITY RAIL CANNOT SEE THIS.** `source_diversity == |source_ids|` (scripts/check_corroboration_bit.py)
+holds BY CONSTRUCTION even when every id is a filename hash — it re-derives the same wrong quantity. D-2309 says
+"canonical WORKS, never filenames"; the fallback silently violates it for 70 % of books while every rail stays green.
+
+**FIX (ordered; each is an applier, never a second rule):**
+1. Run S0.5 metadata extraction over the 865 cache-miss books (after S4 exits — S0.5 is LLM work and the engine is
+   saturated). This is the root repair and it moves `is_convergent`, `source_diversity` and `isor` together.
+2. Re-derive the two columns with ONE applier that calls `resolve_source_ids` (the rule's declared home) and writes
+   both together (the parity rail); dry-run diff first, receipt with before/after and the tier impact.
+3. Then make the fallback DECLARE itself (`identity_basis: filename`) so a filename-based convergence claim can
+   never again be published as if it were a work count. `tier_policy` (D-2989) already says a row publishes the
+   tier it MEASURED — an unmeasured identity is not a measurement.
+
+Re-take:
+python3 temp/emit_identity_coverage_receipt.py

@@ -159,6 +159,48 @@ def graph_faults(records: list, graph: dict) -> tuple[list[str], dict]:
                 faults.append(f"R5 {rid} is {state_word} and names NO successor and NO declared unknown - name the "
                               f"record that replaced it, or set {NOTE_FIELD} saying none is recorded, or pin it as "
                               f"declared debt (config/decisions_policy.yaml#graph.pinned_supersession_ids)")
+    # R9: A SCOPED EDGE (D-3613 clause 3). `supersedes:` cannot say WHICH field moved, so an edge onto a record
+    # that is still IN FORCE used to be an owner question on every sync (MEASURED 2026-11-21: 3 such edges; the
+    # one with no declaration, D-3607 -> D-2863, printed every run). The successor now declares the scope, and the
+    # rule is decidable in BOTH directions: an unscoped edge onto an in-force target, and an orphan scope entry.
+    scope_field = str(graph.get("scope_field") or "supersedes_scope").strip()
+    in_force = {str(s).strip().upper() for s in (graph.get("in_force_states") or [])}
+    if in_force:
+        for record in records:
+            if not isinstance(record, dict):
+                continue
+            rid = str(record.get("id") or "")
+            scopes = record.get(scope_field) or {}
+            if scopes and not isinstance(scopes, dict):
+                faults.append(f"R9 {rid} carries `{scope_field}:` as {type(scopes).__name__} - the field is a "
+                              f"MAPPING of target id -> scope list, or a machine cannot join it to the edge it scopes")
+                scopes = {}
+            named = {t for t in targets(record, "supersedes") if t in index}
+            for target in sorted(named):
+                target_state = str(index[target].get("state") or "").strip().upper()
+                if target_state not in in_force:
+                    continue
+                tokens = scopes.get(target) or scopes.get(str(index[target].get("id")))
+                tokens = tokens if isinstance(tokens, list) else ([tokens] if tokens else [])
+                if not [t for t in tokens if str(t).strip()]:
+                    faults.append(
+                        f"R9 {rid} names {target} in `supersedes:` while {target} is still {target_state} - that is a "
+                        f"PARTIAL supersession, so it must declare WHICH fields it moves in `{scope_field}: "
+                        f"{{{target}: [field, ...]}}` (D-3613). Retiring the whole record to make the graph quiet "
+                        f"would delete a live rule, and saying nothing asks the owner the same question every run"
+                    )
+            for target in sorted(scopes or {}):
+                token = normalized_id({"id": str(target)})
+                if token not in named:
+                    faults.append(
+                        f"R9 {rid} declares a scope for {target} but does not name it in `supersedes:` - an orphan "
+                        f"scope describes an edge that does not exist (D-3034: a citation whose subject is absent "
+                        f"is an assertion)"
+                    )
+        census["scoped_edges"] = sum(
+            len([t for t in (r.get(scope_field) or {}) if isinstance(r.get(scope_field), dict)])
+            for r in records if isinstance(r, dict) and isinstance(r.get(scope_field), dict)
+        )
     # R8: THE GRAPH ANSWERS ONE HOP AWAY (D-3300/BUG-1189). R5 lets a retired record discharge itself by DECLARING
     # that no successor is recorded - an escape, and every escape is a place where a claim replaces a fact. MEASURED
     # 2026-11-02: TWO of the nine notes written under D-3289 declared "successor not recorded anywhere in this
@@ -279,6 +321,9 @@ def check() -> int:
 def fixtures() -> list[tuple[str, bool]]:
     """Known-answer controls, in BOTH directions: each defective shape must fire and its honest twin must not."""
     graph = {"supersession_state": "SUPERSEDED", "pinned_supersession_ids": [], "note_min_chars": 20}
+    #: R9's fixture (D-3613): the SAME graph plus the declared in-force vocabulary, because "still in force" has one
+    #: home (config/decisions_policy.yaml#graph.in_force_states) and R9 is inert without it by design.
+    scoped_graph = {**graph, "in_force_states": ["ACTIVE", "RATIFIED", "RESOLVED"], "scope_field": "supersedes_scope"}
     note = "none recorded - the burial predates the field"
     ok = [{"id": "D-1", "state": "SUPERSEDED", "superseded_by": "D-2"}, {"id": "D-2", "state": "ACTIVE"}]
     cleared = [{"id": "D-1", "state": "SUPERSEDED", "superseded_by_note": note}, {"id": "D-2", "state": "ACTIVE"}]
@@ -304,6 +349,30 @@ def fixtures() -> list[tuple[str, bool]]:
          graph_faults([{"id": "D-1", "state": "ACTIVE", "supersedes": "D-99"}], graph)[0])),
         ("R3 fires on a SELF-edge", any("R3 D-1" in f for f in graph_faults(
             [{"id": "D-1", "state": "ACTIVE", "supersedes": "D-1"}], graph)[0])),
+        # R9 (D-3613 clause 3): the SCOPED EDGE, three controls in both directions. The graph fixture carries
+        # `in_force_states` because that is the ONE home of "still in force" (C12) and R9 is inert without it — the
+        # other controls above deliberately use the graph WITHOUT it, so each control answers one question.
+        ("R9 fires on an edge onto an IN-FORCE record that declares no scope (the D-3607/D-2863 shape)",
+         any("R9 D-1" in f for f in graph_faults(
+             [{"id": "D-1", "state": "ACTIVE", "supersedes": "D-2"}, {"id": "D-2", "state": "ACTIVE"}],
+             scoped_graph)[0])),
+        ("R9 is QUIET on the same edge once the successor declares WHICH field it moves",
+         graph_faults(
+             [{"id": "D-1", "state": "ACTIVE", "supersedes": "D-2",
+               "supersedes_scope": {"D-2": ["stage5.threshold"]}}, {"id": "D-2", "state": "ACTIVE"}],
+             scoped_graph)[0] == []),
+        ("R9 fires on an ORPHAN scope entry (a scope for an edge that does not exist)",
+         any("orphan" in f for f in graph_faults(
+             [{"id": "D-1", "state": "ACTIVE", "supersedes_scope": {"D-2": ["x"]}}, {"id": "D-2", "state": "ACTIVE"}],
+             scoped_graph)[0])),
+        ("R9 is QUIET on an edge onto a RETIRED record with no scope (a whole-record retirement needs none)",
+         graph_faults(
+             [{"id": "D-1", "state": "ACTIVE", "supersedes": "D-2"}, {"id": "D-2", "state": "SUPERSEDED",
+               "superseded_by": "D-1"}], scoped_graph)[0] == []),
+        ("R9 refuses an EMPTY token list, which would be a scope cell that scopes nothing",
+         any("R9 D-1" in f for f in graph_faults(
+             [{"id": "D-1", "state": "ACTIVE", "supersedes": "D-2", "supersedes_scope": {"D-2": ["  "]}},
+              {"id": "D-2", "state": "ACTIVE"}], scoped_graph)[0])),
         ("R4 fires on a CYCLE built out of two different keys (the shape a one-direction reader cannot see)",
          any("R4" in f for f in graph_faults(
              [{"id": "D-1", "state": "SUPERSEDED", "superseded_by": "D-2"},

@@ -144,6 +144,11 @@ def main() -> int:
 
     if S6_COMMIT_NON_FB:
         try:
+            from pipeline.non_fb_tier_declaration import (
+                NON_FB_TIER_DECLARATION_FILE,
+                load_non_fb_tier_declaration,
+                verify_non_fb_tier_declaration,
+            )
             from pipeline.pipeline_paths import DB_PATH
             from pipeline.stage6_commit import (
                 _run_id_for_commit,
@@ -172,10 +177,33 @@ def main() -> int:
                     "disposition is the rule's output and nothing else may write it (D274h)"
                 )
             if not non_fb:
-                problems.append(
-                    f"stage6.commit_non_fb_types=true but the {run_id} sidecars yielded 0 tier rows — "
-                    "a stale sidecar or a broken loader, never a no-op"
-                )
+                # BUG-1681: a zero that the RUN DECLARES is a reading; a zero nobody explains is a
+                # broken loader. The declaration is admitted only through the same verifier S6 reads
+                # (one home), and only when every claim in it still holds against the sidecars.
+                decl = load_non_fb_tier_declaration(run_id)
+                if decl is None:
+                    problems.append(
+                        f"stage6.commit_non_fb_types=true but the {run_id} sidecars yielded 0 tier rows — "
+                        "a stale sidecar or a broken loader, never a no-op, and the run declares no "
+                        f"{NON_FB_TIER_DECLARATION_FILE} to explain it"
+                    )
+                else:
+                    decl_problems = verify_non_fb_tier_declaration(decl, receipt)
+                    problems.extend(decl_problems)
+                    if not decl_problems:
+                        named = decl.get("excluded_records") or []
+                        print(f"⚠️  non-principle tier ({run_id}): 0 row(s) committed — DECLARED EMPTY with "
+                              f"{len(named)} named exclusion(s) ({decl.get('declaration')}), owner word: "
+                              f"{decl.get('owner_word')!r}")
+                        for rec in named:
+                            print(f"   NOT COMMITTED: {rec.get('name')} [{rec.get('stamped_content_type')}] "
+                                  f"fb_id={str(rec.get('fb_id'))[:16]}… preserved_at {rec.get('preserved_at')}")
+                        print(f"   every exclusion is verified against the sidecar it came from "
+                              f"({decl.get('__path')}); nothing here is silent")
+            else:
+                decl = load_non_fb_tier_declaration(run_id)
+                if decl is not None:
+                    problems.extend(verify_non_fb_tier_declaration(decl, receipt))
             if not problems:
                 print(f"✅ non-principle tier ({run_id}): {receipt['tier_rows']} row(s) "
                       f"{receipt['by_role']} — {receipt['new_rows']} new, "

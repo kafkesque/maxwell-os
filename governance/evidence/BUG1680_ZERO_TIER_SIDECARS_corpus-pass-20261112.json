@@ -1,0 +1,21 @@
+{
+ "schema_version": "1.0",
+ "receipt": "D2590 zero-tier sidecars materialised for corpus-pass-20261112 (BUG-1680)",
+ "generated": "2026-11-21",
+ "why": "S4 writes a non-principle sidecar ONLY when its list is non-empty (`if process_instances:`), while the D2590 commit gate is fail-closed on the sidecar's EXISTENCE. A run with a genuine zero count is therefore unrepresentable: zero and missing are indistinguishable, and such a run can never commit without re-running S4 or disabling the tier.",
+ "evidence_source": "S4 completion block, /tmp/s4_corpus_20261120T2354.log",
+ "declared_counts": {
+  "process_templates": 0,
+  "process_instances": 0,
+  "tool_instructions": 0,
+  "growth_edges": 4
+ },
+ "log_lines": [
+  "Process templates:        0 (\u2192 process_templates.jsonl)",
+  "Process instances:        0 (\u2192 process_instances.jsonl)",
+  "Tool instructions:        0 (\u2192 tool_instructions.jsonl)"
+ ],
+ "synthesised_records": 0,
+ "note": "The files are EMPTY. No record was invented: the declared count is zero, and an empty file is exactly what a fixed producer would write.",
+ "fix_owed": "BUG-1680: stage4_merge must write every declared sidecar unconditionally (empty when zero) so existence proves the tier ran."
+}

@@ -1,0 +1,81 @@
+# config/instruments.yaml — THE INSTRUMENT CLASS, DECLARED (D-3613 clause 1; owner word 2026-11-21)
+#
+# WHY THIS FILE EXISTS. This session lost THREE instruments to the same mistake: each was validated on the
+# EASIEST negative its author thought of, and each failed the HARD one.
+#   · 7-word shingle over a 150k prefix: a TRUE duplicate scored 0.557 (base64 `kotobee=` blobs diluted it).
+#   · vocabulary Jaccard: the same-work FLOOR measured 0.249 while the different-work CEILING measured 0.375 —
+#     the bands overlap by 0.127, so no threshold could work, and it looked validated because its negative was
+#     a different DOMAIN.
+#   · sentence containment: a same-edition pair scored 0.011 (positional-HTML markdown defeats ordering).
+# A rule that says "validate your instrument" is unfalsifiable, so it was never enforced. The rule declared here
+# is checkable: an instrument may be CITED in a decision only if it ships a `--selftest` that prints a
+# KNOWN-POSITIVE from the real corpus AND the HARDEST REALISTIC NEGATIVE (a different work, same domain, same
+# format), and if `scripts/check_instrument_selftests.py` can SEE both labels on a passing run.
+#
+# HOW THE RAIL READS THIS FILE. Each entry names the command to run, the label that must appear for the
+# known-positive, and the label that must appear for the hard negative. The labels are SUBSTRINGS of the
+# instrument's own printed control summary — the rail never re-implements a control, it only witnesses that the
+# instrument printed its own verdict for the shape that would actually fool it. A non-zero exit, a missing
+# label, or a command that no longer exists is a FAILURE, so an instrument that drifts out of its controls
+# cannot keep being cited.
+#
+# THE `known_limits` FIELD IS NOT DECORATION. An instrument is admitted with the shape it CANNOT judge written
+# down beside it, so a later reader cannot mistake "selftest green" for "covers everything". MEASURED 2026-11-21
+# for the declared-facts layer: of 1,532 book files, 695 declare an ISBN under the label `ISBN` and 313 declare
+# MORE THAN ONE (a print/ebook pair is one work with two ISBNs). The harvest takes the FIRST, so two copies of
+# one book that list different FORMAT ISBNs may fail to join on the ISBN atom — an UNDER-merge, which
+# under-claims convergence and never manufactures a false one (the safe direction, BUG-1682).
+schema_version: '1.0'
+decision: D-3613
+rule: >-
+  Every instrument cited in a decision ships `--selftest` with a known-positive and the hardest realistic
+  negative, and the rail runs it. Not a vow: a joint.
+instruments:
+  - id: detect_same_work_content
+    command: [python3, scripts/detect_same_work_content.py, --selftest]
+    used_in:
+      - BUG-1671 duplicate census (and the three similarity instruments it REJECTED)
+      - BUG-1679 declared-facts layer (front_matter_facts: year, edition, ISBN, copyright_by)
+    known_positive_label: same-work-diff-title
+    hard_negative_label: companion
+    hard_negative_note: >-
+      A COMPANION VOLUME — same domain, same publisher furniture, shared preface and shared worked example,
+      two different products (the owner-ruled Hooked vs its Supplemental Workbook). MEASURED at admission:
+      est=0.352, i.e. inside the candidate band (recall 0.30) and below the report bar (0.50) — a companion is
+      surfaced for adjudication and never merged automatically. Control 2 (roman history vs systems theory)
+      remains as the easy negative, kept because a control that fires on nothing and a control that fires on
+      everything are both worthless.
+    known_limits: >-
+      The ISBN harvest takes the FIRST `ISBN`-labelled number in the front-matter window, so a book that lists
+      print and ebook ISBNs is joined under one of them (313 of 695 ISBN-declaring files are in that shape) —
+      an under-merge, never a false merge (BUG-1682). The detector compares prose only: PDF→MD rips whose
+      text layer is positional HTML defeat both shingling and containment (measured 0.011 on a same-edition
+      pair), which is why declared facts, not similarity, decided the duplicate census.
+  - id: apply_identity_repair
+    command: [python3, scripts/apply_identity_repair.py, --selftest]
+    used_in:
+      - BUG-289 / BUG-1679 identity closure over corpus-pass-20261112 (583 rows demoted, 2,856 convergent)
+    known_positive_label: copies merge on declared ISBN
+    hard_negative_label: distinct works separate
+    hard_negative_note: >-
+      Two different works whose author|title atoms and ISBN atoms are BOTH distinct must stay separate — the
+      control that fails if the closure ever unions everything that touches a shared atom.
+    known_limits: >-
+      The closure is TRANSITIVE and it declares that: if copy A cites a book whose front matter quotes book B's
+      ISBN, A and B merge. MEASURED 2026-11-21: 0 of the 695 harvested ISBNs came from a front matter whose
+      ISBN label sits under no other ISBN-labelled number in a bibliography shape — the observed multi-ISBN
+      cases are FORMAT PAIRS of one work (measured examples: 9780262048903 / 9780262378123 for The AI
+      Playbook), so the known false-merge surface is a quoted ISBN, not a format pair (BUG-1682).
+  - id: stage6_run_declaration
+    command: [python3, pipeline/stage6_commit.py, --selftest-declaration]
+    used_in:
+      - BUG-1681 admission of corpus-pass-20261112's declared-empty non-principle tier
+    known_positive_label: known positive
+    hard_negative_label: hard negative 3
+    hard_negative_note: >-
+      hard negative 3 is the FALSE PRESERVATION claim — `preserved_at` points at a file that EXISTS but does
+      not contain the row (the natural mistake: an EMPTY sidecar materialised by the BUG-1680 workaround).
+      Chosen because it is the one negative that would let a real loss pass as a receipt.
+    known_limits: >-
+      It verifies that an exclusion is DECLARED and PRESERVED; it cannot verify that committing without the
+      rows is the right call for the corpus. That is the owner's word, which is why the file requires one.

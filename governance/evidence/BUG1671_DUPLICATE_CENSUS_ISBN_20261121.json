@@ -1,0 +1,3041 @@
+{
+ "schema_version": "1.0",
+ "receipt": "BUG-1671 duplicate census by DECLARED ISBN — the election under-count, measured",
+ "generated": "2026-11-21",
+ "method": {
+  "instrument": "scripts/detect_same_work_content.py::front_matter_facts (selftest 5/5)",
+  "key": "ISBN declared on the copyright page (a DECLARATION, not an inference)",
+  "window_chars": 14000,
+  "coverage": "695/1532 files declare an ISBN",
+  "why": "three text-similarity instruments were tested and REJECTED this session (bug-shape, vocabulary overlap, trigram): no separation between same-work and same-domain-different-work"
+ },
+ "instrument_rejected": {
+  "shingle_prefix": "true duplicate scored jac=0.38 (base64 blobs)",
+  "vocabulary_jaccard": "same-work floor 0.249 vs different-work ceiling 0.375 — bands overlap",
+  "sentence_containment": "breaks on positional-HTML markdown (Design for Motion: 0.011 for the SAME edition)"
+ },
+ "summary": {
+  "files": 1532,
+  "declared_isbn": 695,
+  "declared_year": 873,
+  "no_declared_facts": 609,
+  "works_with_multiple_copies": 77,
+  "excess_copies": 93,
+  "election_found_excess": 39,
+  "undercount_factor": 2.38
+ },
+ "NOT_APPLIED": [
+  "nothing moved, renamed, rewritten or deleted",
+  "C4 corpus files stay in place while a resume is owed (BUG-183)",
+  "C11 quarantine must live OUTSIDE knowledge pipeline/books",
+  "keeper choice is PROVISIONAL where decision_basis=size_provisional — the applier must rank by PROSE WORDS after strip_nonprose(), never bytes (BUG-1678)",
+  "a work whose copies carry DIFFERENT ISBNs is a different product (edition/binding): not merged here"
+ ],
+ "groups": [
+  {
+   "isbn": "0881792055",
+   "n": 4,
+   "excess": 3,
+   "declared_years": [
+    1992
+   ],
+   "declared_editions": [
+    3
+   ],
+   "decision_basis": "size_provisional",
+   "keeper": "Robert Bringhurst - The Elements of Typographic Style v3.0 - 2013.md",
+   "retire": [
+    "_Bringhurst, Robert - The Elements of Typographic Style.md",
+    "**Bringhurst, Robert - The Elements of Typographic Style.md",
+    "The Elements of Typographic Style_Robert Bringhurst_liber3.md"
+   ],
+   "files": [
+    {
+     "name": "Robert Bringhurst - The Elements of Typographic Style v3.0 - 2013.md",
+     "path": "books/DOMAIN 2 Design/visual+fundamentals/Robert Bringhurst - The Elements of Typographic Style v3.0 - 2013.md",
+     "bytes": 803887,
+     "year": 1992,
+     "edition": "Third Edition",
+     "edition_ordinal": 3,
+     "copyright_by": null,
+     "isbn": "0881792055"
+    },
+    {
+     "name": "_Bringhurst, Robert - The Elements of Typographic Style.md",
+     "path": "books/DOMAIN 2 Design/visual+fundamentals/_Bringhurst, Robert - The Elements of Typographic Style.md",
+     "bytes": 763649,
+     "year": 1992,
+     "edition": "Third Edition",
+     "edition_ordinal": 3,
+     "copyright_by": null,
+     "isbn": "0881792055"
+    },
+    {
+     "name": "**Bringhurst, Robert - The Elements of Typographic Style.md",
+     "path": "books/DOMAIN 2 Design/visual+fundamentals/**Bringhurst, Robert - The Elements of Typographic Style.md",
+     "bytes": 803887,
+     "year": 1992,
+     "edition": "Third Edition",
+     "edition_ordinal": 3,
+     "copyright_by": null,
+     "isbn": "0881792055"
+    },
+    {
+     "name": "The Elements of Typographic Style_Robert Bringhurst_liber3.md",
+     "path": "books/DOMAIN 2 Design/visual+fundamentals/The Elements of Typographic Style_Robert Bringhurst_liber3.md",
+     "bytes": 763134,
+     "year": 1992,
+     "edition": "Third Edition",
+     "edition_ordinal": 3,
+     "copyright_by": null,
+     "isbn": "0881792055"
+    }
+   ]
+  },
+  {
+   "isbn": "9781098156152",
+   "n": 4,
+   "excess": 3,
+   "declared_years": [
+    2025
+   ],
+   "declared_editions": [
+    1
+   ],
+   "decision_basis": "size_provisional",
+   "keeper": "John Berryman and Albert Ziegler - Prompt Engineering for LLMs (for ​ ​) - 2023.md",
+   "retire": [
+    "Prompt Engineering for LLMs The Art and Science of Building Large Language Model-Based Applications (John Berryman, Albert Ziegler) (z-library.sk, 1lib.sk, z-lib.sk).md",
+    "Prompt Engineering for LLMs_ The Art and Science of Building -- John Berryman & Albert Ziegler -- 2024 -- O_Reilly Media, Incorporated -- 9781098156152 -- 5f2cb8d5f26e202cdd7b308091def046 -- Anna’s Archive.md",
+    "Prompt Engineering for LLMs (John Berryman , Albert Ziegler) (z-library.sk, 1lib.sk, z-lib.sk).md"
+   ],
+   "files": [
+    {
+     "name": "Prompt Engineering for LLMs The Art and Science of Building Large Language Model-Based Applications (John Berryman, Albert Ziegler) (z-library.sk, 1lib.sk, z-lib.sk).md",
+     "path": "books/DOMAIN 6 AI + Computing/ai+engineering+agents/Prompt Engineering for LLMs The Art and Science of Building Large Language Model-Based Applications (John Berryman, Albert Ziegler) (z-library.sk, 1lib.sk, z-lib.sk).md",
+     "bytes": 194968,
+     "year": 2025,
+     "edition": "First Edition",
+     "edition_ordinal": 1,
+     "copyright_by": null,
+     "isbn": "9781098156152"
+    },
+    {
+     "name": "Prompt Engineering for LLMs_ The Art and Science of Building -- John Berryman & Albert Ziegler -- 2024 -- O_Reilly Media, Incorporated -- 9781098156152 -- 5f2cb8d5f26e202cdd7b308091def046 -- Anna’s Archive.md",
+     "path": "books/DOMAIN 6 AI + Computing/programming/Prompt Engineering for LLMs_ The Art and Science of Building -- John Berryman & Albert Ziegler -- 2024 -- O_Reilly Media, Incorporated -- 9781098156152 -- 5f2cb8d5f26e202cdd7b308091def046 -- Anna’s Archive.md",
+     "bytes": 887923,
+     "year": 2025,
+     "edition": "First Edition",
+     "edition_ordinal": 1,
+     "copyright_by": null,
+     "isbn": "9781098156152"
+    },
+    {
+     "name": "John Berryman and Albert Ziegler - Prompt Engineering for LLMs (for ​ ​) - 2023.md",
+     "path": "books/DOMAIN 6 AI + Computing/programming/John Berryman and Albert Ziegler - Prompt Engineering for LLMs (for ​ ​) - 2023.md",
+     "bytes": 1116421,
+     "year": 2025,
+     "edition": "First Edition",
+     "edition_ordinal": 1,
+     "copyright_by": null,
+     "isbn": "9781098156152"
+    },
+    {
+     "name": "Prompt Engineering for LLMs (John Berryman , Albert Ziegler) (z-library.sk, 1lib.sk, z-lib.sk).md",
+     "path": "books/DOMAIN 0 Systems + Decision/mental+models+epistemology/Prompt Engineering for LLMs (John Berryman , Albert Ziegler) (z-library.sk, 1lib.sk, z-lib.sk).md",
+     "bytes": 938657,
+     "year": 2025,
+     "edition": "First Edition",
+     "edition_ordinal": 1,
+     "copyright_by": null,
+     "isbn": "9781098156152"
+    }
+   ]
+  },
+  {
+   "isbn": "9781118454053",
+   "n": 4,
+   "excess": 3,
+   "declared_years": [
+    2014
+   ],
+   "declared_editions": [
+    4
+   ],
+   "decision_basis": "size_provisional",
+   "keeper": "Type Rules The Designer 's Guide to Professional Typography, 4th Edition Strizver, Ilene liber3.md",
+   "retire": [
+    "[Ilene_Strizver]_Type_Rules__The_Designer_s_Guide_(z-lib.org).md",
+    "Ilene Strizver - Type Rules - 2015.md",
+    "Type Rules The Designer _s Guide to Professional Typography, 4th Edition Strizver, Ilene liber3.md"
+   ],
+   "files": [
+    {
+     "name": "[Ilene_Strizver]_Type_Rules__The_Designer_s_Guide_(z-lib.org).md",
+     "path": "books/DOMAIN 2 Design/visual+fundamentals/[Ilene_Strizver]_Type_Rules__The_Designer_s_Guide_(z-lib.org).md",
+     "bytes": 509573,
+     "year": 2014,
+     "edition": "FOURTH EDITION",
+     "edition_ordinal": 4,
+     "copyright_by": "Ilene Strizver. All rights reserved. Published by John Wiley",
+     "isbn": "9781118454053"
+    },
+    {
+     "name": "Ilene Strizver - Type Rules - 2015.md",
+     "path": "books/DOMAIN 2 Design/visual+fundamentals/Ilene Strizver - Type Rules - 2015.md",
+     "bytes": 498198,
+     "year": 2014,
+     "edition": "FOURTH EDITION",
+     "edition_ordinal": 4,
+     "copyright_by": "Ilene Strizver. All rights reserved.",
+     "isbn": "9781118454053"
+    },
+    {
+     "name": "Type Rules The Designer _s Guide to Professional Typography, 4th Edition Strizver, Ilene liber3.md",
+     "path": "books/DOMAIN 2 Design/visual+fundamentals/Type Rules The Designer _s Guide to Professional Typography, 4th Edition Strizver, Ilene liber3.md",
+     "bytes": 473425,
+     "year": 2014,
+     "edition": "4th Edition",
+     "edition_ordinal": 4,
+     "copyright_by": "Ilene Strizver. All rights reserved.",
+     "isbn": "9781118454053"
+    },
+    {
+     "name": "Type Rules The Designer 's Guide to Professional Typography, 4th Edition Strizver, Ilene liber3.md",
+     "path": "books/DOMAIN 2 Design/visual+fundamentals/Type Rules The Designer 's Guide to Professional Typography, 4th Edition Strizver, Ilene liber3.md",
+     "bytes": 526719,
+     "year": 2014,
+     "edition": "Fourth edition",
+     "edition_ordinal": 4,
+     "copyright_by": "Ilene Strizver. All rights reserved.",
+     "isbn": "9781118454053"
+    }
+   ]
+  },
+  {
+   "isbn": "9780231527965",
+   "n": 3,
+   "excess": 2,
+   "declared_years": [
+    2011
+   ],
+   "declared_editions": [],
+   "decision_basis": "size_provisional",
+   "keeper": "Designing for growth a Design Thinking Toolkit for Managers Ogilvie, Tim;Liedtka, Jeanne liber3.md",
+   "retire": [
+    "Designing for Growth A Design Thinking Toolkit for Managers (Columbia Business School Publishing) (Jeanne Liedtka, Tim Ogilvie) (z-library.sk, 1lib.sk, z-lib.sk).md",
+    "Designing for growth a Design Thinking Toolkit for Managers Ogilvie, Tim_Liedtka, Jeanne liber3.md"
+   ],
+   "files": [
+    {
+     "name": "Designing for Growth A Design Thinking Toolkit for Managers (Columbia Business School Publishing) (Jeanne Liedtka, Tim Ogilvie) (z-library.sk, 1lib.sk, z-lib.sk).md",
+     "path": "books/DOMAIN 4 Business/strategy+brand/Designing for Growth A Design Thinking Toolkit for Managers (Columbia Business School Publishing) (Jeanne Liedtka, Tim Ogilvie) (z-library.sk, 1lib.sk, z-lib.sk).md",
+     "bytes": 430060,
+     "year": 2011,
+     "edition": null,
+     "edition_ordinal": null,
+     "copyright_by": null,
+     "isbn": "9780231527965"
+    },
+    {
+     "name": "Designing for growth a Design Thinking Toolkit for Managers Ogilvie, Tim_Liedtka, Jeanne liber3.md",
+     "path": "books/DOMAIN 2 Design/practice+process/Designing for growth a Design Thinking Toolkit for Managers Ogilvie, Tim_Liedtka, Jeanne liber3.md",
+     "bytes": 391003,
+     "year": 2011,
+     "edition": null,
+     "edition_ordinal": null,
+     "copyright_by": null,
+     "isbn": "9780231527965"
+    },
+    {
+     "name": "Designing for growth a Design Thinking Toolkit for Managers Ogilvie, Tim;Liedtka, Jeanne liber3.md",
+     "path": "books/DOMAIN 2 Design/practice+process/Designing for growth a Design Thinking Toolkit for Managers Ogilvie, Tim;Liedtka, Jeanne liber3.md",
+     "bytes": 487172,
+     "year": 2011,
+     "edition": null,
+     "edition_ordinal": null,
+     "copyright_by": null,
+     "isbn": "9780231527965"
+    }
+   ]
+  },
+  {
+   "isbn": "9780262542043",
+   "n": 3,
+   "excess": 2,
+   "declared_years": [
+    2021
+   ],
+   "declared_editions": [],
+   "decision_basis": "size_provisional",
+   "keeper": "Code as Creative Medium A Handbook for Computational Art and Design Golan Levin; Tega Brain liber3.md",
+   "retire": [
+    "Code as Creative Medium A Handbook for Computational Art and Design Golan Levin_ Tega Brain liber3.md",
+    "Golan Levin; Tega Brain - Code As Creative Medium - 2020.md"
+   ],
+   "files": [
+    {
+     "name": "Code as Creative Medium A Handbook for Computational Art and Design Golan Levin; Tega Brain liber3.md",
+     "path": "books/DOMAIN 3 Art + Computational Media/generative+art+creative+coding/Code as Creative Medium A Handbook for Computational Art and Design Golan Levin; Tega Brain liber3.md",
+     "bytes": 744395,
+     "year": 2021,
+     "edition": null,
+     "edition_ordinal": null,
+     "copyright_by": null,
+     "isbn": "9780262542043"
+    },
+    {
+     "name": "Code as Creative Medium A Handbook for Computational Art and Design Golan Levin_ Tega Brain liber3.md",
+     "path": "books/DOMAIN 3 Art + Computational Media/generative+art+creative+coding/Code as Creative Medium A Handbook for Computational Art and Design Golan Levin_ Tega Brain liber3.md",
+     "bytes": 551787,
+     "year": 2021,
+     "edition": null,
+     "edition_ordinal": null,
+     "copyright_by": null,
+     "isbn": "9780262542043"
+    },
+    {
+     "name": "Golan Levin; Tega Brain - Code As Creative Medium - 2020.md",
+     "path": "books/DOMAIN 3 Art + Computational Media/generative+art+creative+coding/Golan Levin; Tega Brain - Code As Creative Medium - 2020.md",
+     "bytes": 582515,
+     "year": 2021,
+     "edition": null,
+     "edition_ordinal": null,
+     "copyright_by": null,
+     "isbn": "9780262542043"
+    }
+   ]
+  },
+  {
+   "isbn": "9780525540847",
+   "n": 3,
+   "excess": 2,
+   "declared_years": [
+    2018
+   ],
+   "declared_editions": [],
+   "decision_basis": "size_provisional",
+   "keeper": "This Is Marketing You Can't Be Seen Until You Learn to See.md",
+   "retire": [
+    "This Is Marketing You Can_t Be Seen Until You Learn to See.md",
+    "This Is Marketing You Cant Be Seen Until You Learn to See by Seth Godin (z-lib.org).md"
+   ],
+   "files": [
+    {
+     "name": "This Is Marketing You Can_t Be Seen Until You Learn to See.md",
+     "path": "books/DOMAIN 4 Business/marketing+growth/This Is Marketing You Can_t Be Seen Until You Learn to See.md",
+     "bytes": 334233,
+     "year": 2018,
+     "edition": null,
+     "edition_ordinal": null,
+     "copyright_by": "Seth Godin",
+     "isbn": "9780525540847"
+    },
+    {
+     "name": "This Is Marketing You Can't Be Seen Until You Learn to See.md",
+     "path": "books/DOMAIN 4 Business/marketing+growth/This Is Marketing You Can't Be Seen Until You Learn to See.md",
+     "bytes": 395581,
+     "year": 2018,
+     "edition": null,
+     "edition_ordinal": null,
+     "copyright_by": "Seth Godin",
+     "isbn": "9780525540847"
+    },
+    {
+     "name": "This Is Marketing You Cant Be Seen Until You Learn to See by Seth Godin (z-lib.org).md",
+     "path": "books/DOMAIN 4 Business/marketing+growth/This Is Marketing You Cant Be Seen Until You Learn to See by Seth Godin (z-lib.org).md",
+     "bytes": 331209,
+     "year": 2018,
+     "edition": null,
+     "edition_ordinal": null,
+     "copyright_by": "Seth Godin Penguin supports copyright. Copyright fuels creati",
+     "isbn": "9780525540847"
+    }
+   ]
+  },
+  {
+   "isbn": "9780811875448",
+   "n": 3,
+   "excess": 2,
+   "declared_years": [
+    2014
+   ],
+   "declared_editions": [
+    3
+   ],
+   "decision_basis": "size_provisional",
+   "keeper": "Thoughts on Design - Paul Rand.md",
+   "retire": [
+    "Bierut, Michael_ Rand, Paul Thoughts on design.md",
+    "Bierut, Michael; Rand, Paul Thoughts on design.md"
+   ],
+   "files": [
+    {
+     "name": "Bierut, Michael_ Rand, Paul Thoughts on design.md",
+     "path": "books/DOMAIN 2 Design/practice+process/Bierut, Michael_ Rand, Paul Thoughts on design.md",
+     "bytes": 39822,
+     "year": 2014,
+     "edition": "Third edition",
+     "edition_ordinal": 3,
+     "copyright_by": "Paul Rand.",
+     "isbn": "9780811875448"
+    },
+    {
+     "name": "Thoughts on Design - Paul Rand.md",
+     "path": "books/DOMAIN 2 Design/practice+process/Thoughts on Design - Paul Rand.md",
+     "bytes": 51188,
+     "year": 2014,
+     "edition": "Third edition",
+     "edition_ordinal": 3,
+     "copyright_by": "Paul Rand. Foreword to the New Edition copyright",
+     "isbn": "9780811875448"
+    },
+    {
+     "name": "Bierut, Michael; Rand, Paul Thoughts on design.md",
+     "path": "books/DOMAIN 2 Design/visual+fundamentals/Bierut, Michael; Rand, Paul Thoughts on design.md",
+     "bytes": 48902,
+     "year": 2014,
+     "edition": "Third edition",
+     "edition_ordinal": 3,
+     "copyright_by": "Paul Rand.",
+     "isbn": "9780811875448"
+    }
+   ]
+  },
+  {
+   "isbn": "9781098146962",
+   "n": 3,
+   "excess": 2,
+   "declared_years": [
+    2024
+   ],
+   "declared_editions": [
+    2
+   ],
+   "decision_basis": "size_provisional",
+   "keeper": "Jon Yablonski - Laws of UX - 2024.md",
+   "retire": [
+    "Laws of UX Using Psychology to Design Better Products & Services Jon Yablonski liber3.md",
+    "Laws of UX Using Psychology to Design Better Products  Services (Jon Yablonski) (z-library.sk, 1lib.sk, z-lib.sk).md"
+   ],
+   "files": [
+    {
+     "name": "Laws of UX Using Psychology to Design Better Products & Services Jon Yablonski liber3.md",
+     "path": "books/DOMAIN 2 Design/communication+design/Laws of UX Using Psychology to Design Better Products & Services Jon Yablonski liber3.md",
+     "bytes": 72707,
+     "year": 2024,
+     "edition": "Second Edition",
+     "edition_ordinal": 2,
+     "copyright_by": null,
+     "isbn": "9781098146962"
+    },
+    {
+     "name": "Jon Yablonski - Laws of UX - 2024.md",
+     "path": "books/DOMAIN 2 Design/communication+design/Jon Yablonski - Laws of UX - 2024.md",
+     "bytes": 404891,
+     "year": 2024,
+     "edition": "Second Edition",
+     "edition_ordinal": 2,
+     "copyright_by": null,
+     "isbn": "9781098146962"
+    },
+    {
+     "name": "Laws of UX Using Psychology to Design Better Products  Services (Jon Yablonski) (z-library.sk, 1lib.sk, z-lib.sk).md",
+     "path": "books/DOMAIN 2 Design/interaction+digital/Laws of UX Using Psychology to Design Better Products  Services (Jon Yablonski) (z-library.sk, 1lib.sk, z-lib.sk).md",
+     "bytes": 260000,
+     "year": 2024,
+     "edition": "SECOND EDITION",
+     "edition_ordinal": 2,
+     "copyright_by": null,
+     "isbn": "9781098146962"
+    }
+   ]
+  },
+  {
+   "isbn": "9781098153434",
+   "n": 3,
+   "excess": 2,
+   "declared_years": [
+    2024
+   ],
+   "declared_editions": [
+    1
+   ],
+   "decision_basis": "size_provisional",
+   "keeper": "James Phoenix and Michael Taylor - Prompt Engineering for Generative AI (for True Epub) - 2024.md",
+   "retire": [
+    "Prompt Engineering for Generative AI Future-Proof Inputs for Reliable AI Outputs (James Phoenix, Mike Taylor) (z-library.sk, 1lib.sk, z-lib.sk).md",
+    "Prompt Engineering for Generative AI_ Future-Proof Inputs -- James Phoenix and Michael Taylor -- O_Reilly Media, [S_l_], 2024 -- O_Reilly Media, -- 9781098153403 -- 566d1a173782a422ad1df1b1241919e3 -- Anna’s Archive.md"
+   ],
+   "files": [
+    {
+     "name": "Prompt Engineering for Generative AI Future-Proof Inputs for Reliable AI Outputs (James Phoenix, Mike Taylor) (z-library.sk, 1lib.sk, z-lib.sk).md",
+     "path": "books/DOMAIN 6 AI + Computing/ai+engineering+agents/Prompt Engineering for Generative AI Future-Proof Inputs for Reliable AI Outputs (James Phoenix, Mike Taylor) (z-library.sk, 1lib.sk, z-lib.sk).md",
+     "bytes": 1011744,
+     "year": 2024,
+     "edition": "First Edition",
+     "edition_ordinal": 1,
+     "copyright_by": null,
+     "isbn": "9781098153434"
+    },
+    {
+     "name": "James Phoenix and Michael Taylor - Prompt Engineering for Generative AI (for True Epub) - 2024.md",
+     "path": "books/DOMAIN 6 AI + Computing/programming/James Phoenix and Michael Taylor - Prompt Engineering for Generative AI (for True Epub) - 2024.md",
+     "bytes": 1020005,
+     "year": 2024,
+     "edition": "First Edition",
+     "edition_ordinal": 1,
+     "copyright_by": null,
+     "isbn": "9781098153434"
+    },
+    {
+     "name": "Prompt Engineering for Generative AI_ Future-Proof Inputs -- James Phoenix and Michael Taylor -- O_Reilly Media, [S_l_], 2024 -- O_Reilly Media, -- 9781098153403 -- 566d1a173782a422ad1df1b1241919e3 -- Anna’s Archive.md",
+     "path": "books/DOMAIN 6 AI + Computing/programming/Prompt Engineering for Generative AI_ Future-Proof Inputs -- James Phoenix and Michael Taylor -- O_Reilly Media, [S_l_], 2024 -- O_Reilly Media, -- 9781098153403 -- 566d1a173782a422ad1df1b1241919e3 -- Anna’s Archive.md",
+     "bytes": 893591,
+     "year": 2024,
+     "edition": "First Edition",
+     "edition_ordinal": 1,
+     "copyright_by": null,
+     "isbn": "9781098153434"
+    }
+   ]
+  },
+  {
+   "isbn": "9781616893255",
+   "n": 3,
+   "excess": 2,
+   "declared_years": [
+    2008
+   ],
+   "declared_editions": [
+    2
+   ],
+   "decision_basis": "size_provisional",
+   "keeper": "[Ellen_Lupton,_Jennifer_Cole_Phillips]_Graphic_Des(z-lib.org).md",
+   "retire": [
+    "Graphic design the new basics Lupton, Ellen;Phillips, Jennifer Cole liber3-1.md",
+    "Graphic design the new basics Lupton, Ellen_Phillips, Jennifer Cole liber3-1.md"
+   ],
+   "files": [
+    {
+     "name": "[Ellen_Lupton,_Jennifer_Cole_Phillips]_Graphic_Des(z-lib.org).md",
+     "path": "books/DOMAIN 2 Design/communication+design/[Ellen_Lupton,_Jennifer_Cole_Phillips]_Graphic_Des(z-lib.org).md",
+     "bytes": 365667,
+     "year": 2008,
+     "edition": "SECOND EDITION",
+     "edition_ordinal": 2,
+     "copyright_by": null,
+     "isbn": "9781616893255"
+    },
+    {
+     "name": "Graphic design the new basics Lupton, Ellen;Phillips, Jennifer Cole liber3-1.md",
+     "path": "books/DOMAIN 2 Design/communication+design/Graphic design the new basics Lupton, Ellen;Phillips, Jennifer Cole liber3-1.md",
+     "bytes": 323426,
+     "year": 2008,
+     "edition": "Second Edition",
+     "edition_ordinal": 2,
+     "copyright_by": null,
+     "isbn": "9781616893255"
+    },
+    {
+     "name": "Graphic design the new basics Lupton, Ellen_Phillips, Jennifer Cole liber3-1.md",
+     "path": "books/DOMAIN 2 Design/practice+process/Graphic design the new basics Lupton, Ellen_Phillips, Jennifer Cole liber3-1.md",
+     "bytes": 228461,
+     "year": 2008,
+     "edition": "Second Edition",
+     "edition_ordinal": 2,
+     "copyright_by": null,
+     "isbn": "9781616893255"
+    }
+   ]
+  },
+  {
+   "isbn": "9781645021728",
+   "n": 3,
+   "excess": 2,
+   "declared_years": [
+    2022
+   ],
+   "declared_editions": [],
+   "decision_basis": "size_provisional",
+   "keeper": "_OceanofPDF.com_The_Psychology_of_Totalitarianism_-_Mattias_Desmet.md",
+   "retire": [
+    "The Psychology of Totalitarianism Mattias Desmet liber3.md",
+    "The_Psychology_of_Totalitarianism_-_Mattias_Desmet.md"
+   ],
+   "files": [
+    {
+     "name": "_OceanofPDF.com_The_Psychology_of_Totalitarianism_-_Mattias_Desmet.md",
+     "path": "books/DOMAIN 1 Substrate — Mind, Math, Meaning/cognition+perception/_OceanofPDF.com_The_Psychology_of_Totalitarianism_-_Mattias_Desmet.md",
+     "bytes": 465291,
+     "year": 2022,
+     "edition": null,
+     "edition_ordinal": null,
+     "copyright_by": "Mattias Desmet and Pelckmans Uitgevers nv. Originally  publis",
+     "isbn": "9781645021728"
+    },
+    {
+     "name": "The Psychology of Totalitarianism Mattias Desmet liber3.md",
+     "path": "books/DOMAIN 7 Influence + Power/social+engineering+profiling/The Psychology of Totalitarianism Mattias Desmet liber3.md",
+     "bytes": 417047,
+     "year": 2022,
+     "edition": null,
+     "edition_ordinal": null,
+     "copyright_by": "Chelsea Green Publishing.",
+     "isbn": "9781645021728"
+    },
+    {
+     "name": "The_Psychology_of_Totalitarianism_-_Mattias_Desmet.md",
+     "path": "books/DOMAIN 7 Influence + Power/social+engineering+profiling/The_Psychology_of_Totalitarianism_-_Mattias_Desmet.md",
+     "bytes": 441433,
+     "year": 2022,
+     "edition": null,
+     "edition_ordinal": null,
+     "copyright_by": "Mattias Desmet and Pelckmans Uitgevers nv. Originally publish",
+     "isbn": "9781645021728"
+    }
+   ]
+  },
+  {
+   "isbn": "9781736633304",
+   "n": 3,
+   "excess": 2,
+   "declared_years": [
+    2021
+   ],
+   "declared_editions": [],
+   "decision_basis": "size_provisional",
+   "keeper": "Continuous Discovery Habits Discover Products that Create Customer Value and Business Value (Teresa Torres) (z-library.sk, 1lib.sk, z-lib.sk).md",
+   "retire": [
+    "Teresa Torres - Continuous Discovery Habits_ Discover Products that Create Customer Value and Business Value (2021, Product Talk LLC) - libgen.li.md",
+    "Continuous_Discovery_Habits_Discover_Products_that_Create_Teresa.md"
+   ],
+   "files": [
+    {
+     "name": "Continuous Discovery Habits Discover Products that Create Customer Value and Business Value (Teresa Torres) (z-library.sk, 1lib.sk, z-lib.sk).md",
+     "path": "books/DOMAIN 4 Business/organizations+leadership/Continuous Discovery Habits Discover Products that Create Customer Value and Business Value (Teresa Torres) (z-library.sk, 1lib.sk, z-lib.sk).md",
+     "bytes": 393525,
+     "year": 2021,
+     "edition": null,
+     "edition_ordinal": null,
+     "copyright_by": "Teresa Torres. All Rights Reserved.",
+     "isbn": "9781736633304"
+    },
+    {
+     "name": "Teresa Torres - Continuous Discovery Habits_ Discover Products that Create Customer Value and Business Value (2021, Product Talk LLC) - libgen.li.md",
+     "path": "books/DOMAIN 4 Business/practice+economics/Teresa Torres - Continuous Discovery Habits_ Discover Products that Create Customer Value and Business Value (2021, Product Talk LLC) - libgen.li.md",
+     "bytes": 385590,
+     "year": 2021,
+     "edition": null,
+     "edition_ordinal": null,
+     "copyright_by": "Teresa Torres. All Rights Reserved.",
+     "isbn": "9781736633304"
+    },
+    {
+     "name": "Continuous_Discovery_Habits_Discover_Products_that_Create_Teresa.md",
+     "path": "books/DOMAIN 2 Design/practice+process/Continuous_Discovery_Habits_Discover_Products_that_Create_Teresa.md",
+     "bytes": 377622,
+     "year": 2021,
+     "edition": null,
+     "edition_ordinal": null,
+     "copyright_by": "Teresa Torres. All Rights Reserved.",
+     "isbn": "9781736633304"
+    }
+   ]
+  },
+  {
+   "isbn": "9781937557379",
+   "n": 3,
+   "excess": 2,
+   "declared_years": [
+    2016
+   ],
+   "declared_editions": [],
+   "decision_basis": "size_provisional",
+   "keeper": "Pricing Design (Dan Mall) (Z-Library).md",
+   "retire": [
+    "Pricing Design_Dan Mall_liber3.md",
+    "Pricing Design by Mall Dan (z-lib.org).md"
+   ],
+   "files": [
+    {
+     "name": "Pricing Design (Dan Mall) (Z-Library).md",
+     "path": "books/DOMAIN 4 Business/practice+economics/Pricing Design (Dan Mall) (Z-Library).md",
+     "bytes": 95127,
+     "year": 2016,
+     "edition": null,
+     "edition_ordinal": null,
+     "copyright_by": null,
+     "isbn": "9781937557379"
+    },
+    {
+     "name": "Pricing Design_Dan Mall_liber3.md",
+     "path": "books/DOMAIN 4 Business/practice+economics/Pricing Design_Dan Mall_liber3.md",
+     "bytes": 94272,
+     "year": 2016,
+     "edition": null,
+     "edition_ordinal": null,
+     "copyright_by": null,
+     "isbn": "9781937557379"
+    },
+    {
+     "name": "Pricing Design by Mall Dan (z-lib.org).md",
+     "path": "books/DOMAIN 4 Business/practice+economics/Pricing Design by Mall Dan (z-lib.org).md",
+     "bytes": 81870,
+     "year": 2016,
+     "edition": null,
+     "edition_ordinal": null,
+     "copyright_by": null,
+     "isbn": "9781937557379"
+    }
+   ]
+  },
+  {
+   "isbn": "0203874153",
+   "n": 2,
+   "excess": 1,
+   "declared_years": [
+    2010
+   ],
+   "declared_editions": [
+    2
+   ],
+   "decision_basis": "size_provisional",
+   "keeper": "Semiotics The Basics Daniel Chandler liber3.md",
+   "retire": [
+    "[Paul_Cobley]_The_Routledge_companion_to_semiotics(z-lib.org).md"
+   ],
+   "files": [
+    {
+     "name": "[Paul_Cobley]_The_Routledge_companion_to_semiotics(z-lib.org).md",
+     "path": "books/DOMAIN 1 Substrate — Mind, Math, Meaning/semiotics+meaning/[Paul_Cobley]_The_Routledge_companion_to_semiotics(z-lib.org).md",
+     "bytes": 1225067,
+     "year": 2010,
+     "edition": "Second Edition",
+     "edition_ordinal": 2,
+     "copyright_by": null,
+     "isbn": "0203874153"
+    },
+    {
+     "name": "Semiotics The Basics Daniel Chandler liber3.md",
+     "path": "books/DOMAIN 1 Substrate — Mind, Math, Meaning/semiotics+meaning/Semiotics The Basics Daniel Chandler liber3.md",
+     "bytes": 1338737,
+     "year": 2010,
+     "edition": "Second Edition",
+     "edition_ordinal": 2,
+     "copyright_by": null,
+     "isbn": "0203874153"
+    }
+   ]
+  },
+  {
+   "isbn": "0321348109",
+   "n": 2,
+   "excess": 1,
+   "declared_years": [
+    2006
+   ],
+   "declared_editions": [],
+   "decision_basis": "size_provisional",
+   "keeper": "The Brand Gap - How to Bridge the Distance Between Business Strategy and Design (Marty Neumeier) @.md",
+   "retire": [
+    "The Brand Gap, Revised Edition -- Marty Neumeier -- 2005 -- Pearson Education (US) -- 80264045cb7a79faa7ea63e629cacc3c -- Anna’s Archive.md"
+   ],
+   "files": [
+    {
+     "name": "The Brand Gap - How to Bridge the Distance Between Business Strategy and Design (Marty Neumeier) @.md",
+     "path": "books/DOMAIN 4 Business/strategy+brand/The Brand Gap - How to Bridge the Distance Between Business Strategy and Design (Marty Neumeier) @.md",
+     "bytes": 153769,
+     "year": 2006,
+     "edition": null,
+     "edition_ordinal": null,
+     "copyright_by": "MARTY NEUMEIER",
+     "isbn": "0321348109"
+    },
+    {
+     "name": "The Brand Gap, Revised Edition -- Marty Neumeier -- 2005 -- Pearson Education (US) -- 80264045cb7a79faa7ea63e629cacc3c -- Anna’s Archive.md",
+     "path": "books/DOMAIN 4 Business/marketing+growth/The Brand Gap, Revised Edition -- Marty Neumeier -- 2005 -- Pearson Education (US) -- 80264045cb7a79faa7ea63e629cacc3c -- Anna’s Archive.md",
+     "bytes": 143726,
+     "year": 2006,
+     "edition": null,
+     "edition_ordinal": null,
+     "copyright_by": "MARTY NEUMEIER",
+     "isbn": "0321348109"
+    }
+   ]
+  },
+  {
+   "isbn": "0714838128",
+   "n": 2,
+   "excess": 1,
+   "declared_years": [
+    1996
+   ],
+   "declared_editions": [],
+   "decision_basis": "size_provisional",
+   "keeper": "McAlhone, Beryl - A smile in the mind witty thinking in graphic design - 2022.md",
+   "retire": [
+    "A smile in the mind _ witty thinking in graphic design -- Beryl McAlhone & David Stuart_ [Forew_ by Edward de Bono_ --visual metaphor).md"
+   ],
+   "files": [
+    {
+     "name": "McAlhone, Beryl - A smile in the mind witty thinking in graphic design - 2022.md",
+     "path": "books/DOMAIN 2 Design/communication+design/McAlhone, Beryl - A smile in the mind witty thinking in graphic design - 2022.md",
+     "bytes": 444109,
+     "year": 1996,
+     "edition": null,
+     "edition_ordinal": null,
+     "copyright_by": null,
+     "isbn": "0714838128"
+    },
+    {
+     "name": "A smile in the mind _ witty thinking in graphic design -- Beryl McAlhone & David Stuart_ [Forew_ by Edward de Bono_ --visual metaphor).md",
+     "path": "books/DOMAIN 2 Design/practice+process/A smile in the mind _ witty thinking in graphic design -- Beryl McAlhone & David Stuart_ [Forew_ by Edward de Bono_ --visual metaphor).md",
+     "bytes": 423120,
+     "year": 1996,
+     "edition": null,
+     "edition_ordinal": null,
+     "copyright_by": null,
+     "isbn": "0714838128"
+    }
+   ]
+  },
+  {
+   "isbn": "0961825170",
+   "n": 2,
+   "excess": 1,
+   "declared_years": [
+    2002
+   ],
+   "declared_editions": [
+    3
+   ],
+   "decision_basis": "size_provisional",
+   "keeper": "The Systems Bible_ The Beginner__s Guide to Systems Large and Small_John Gall_liber3.md",
+   "retire": [
+    "SYSTEMANTICS. THE SYSTEMS BIBLE_John Gall [Gall, John]_liber3.md"
+   ],
+   "files": [
+    {
+     "name": "The Systems Bible_ The Beginner__s Guide to Systems Large and Small_John Gall_liber3.md",
+     "path": "books/DOMAIN 0 Systems + Decision/systems+complexity/The Systems Bible_ The Beginner__s Guide to Systems Large and Small_John Gall_liber3.md",
+     "bytes": 456697,
+     "year": 2002,
+     "edition": "THIRD[a]EDITION",
+     "edition_ordinal": 3,
+     "copyright_by": "John Gall",
+     "isbn": "0961825170"
+    },
+    {
+     "name": "SYSTEMANTICS. THE SYSTEMS BIBLE_John Gall [Gall, John]_liber3.md",
+     "path": "books/DOMAIN 0 Systems + Decision/systems+complexity/SYSTEMANTICS. THE SYSTEMS BIBLE_John Gall [Gall, John]_liber3.md",
+     "bytes": 455764,
+     "year": 2002,
+     "edition": "THIRD[a]EDITION",
+     "edition_ordinal": 3,
+     "copyright_by": "John Gall",
+     "isbn": "0961825170"
+    }
+   ]
+  },
+  {
+   "isbn": "139780321660763",
+   "n": 2,
+   "excess": 1,
+   "declared_years": [
+    2010
+   ],
+   "declared_editions": [],
+   "decision_basis": "size_provisional",
+   "keeper": "Logo Design Love A Guide to Creating Iconic Brand.md",
+   "retire": [
+    "Logo design love a guide to creating iconic brand identities by Airey, David (z-lib.org).md"
+   ],
+   "files": [
+    {
+     "name": "Logo design love a guide to creating iconic brand identities by Airey, David (z-lib.org).md",
+     "path": "books/DOMAIN 2 Design/communication+design/Logo design love a guide to creating iconic brand identities by Airey, David (z-lib.org).md",
+     "bytes": 205965,
+     "year": 2010,
+     "edition": null,
+     "edition_ordinal": null,
+     "copyright_by": "David Airey",
+     "isbn": "139780321660763"
+    },
+    {
+     "name": "Logo Design Love A Guide to Creating Iconic Brand.md",
+     "path": "books/DOMAIN 2 Design/communication+design/Logo Design Love A Guide to Creating Iconic Brand.md",
+     "bytes": 260695,
+     "year": 2010,
+     "edition": null,
+     "edition_ordinal": null,
+     "copyright_by": "David Airey",
+     "isbn": "139780321660763"
+    }
+   ]
+  },
+  {
+   "isbn": "1578644283",
+   "n": 2,
+   "excess": 1,
+   "declared_years": [
+    2003
+   ],
+   "declared_editions": [
+    3
+   ],
+   "decision_basis": "size_provisional",
+   "keeper": "Peter Bevelin - Seeking Wisdom - 2007.md",
+   "retire": [
+    "Seeking Wisdom_ From Darwin to Munger, 3rd Edition -- Bevelin, Peter -- Third edition, 2018_2007 -- PCA Publications L_L_C__ PCA Publications -- 9781578644285 -- fc29e83e825ec3045c15f31e225e2324 -- Anna’s Archive.md"
+   ],
+   "files": [
+    {
+     "name": "Peter Bevelin - Seeking Wisdom - 2007.md",
+     "path": "books/DOMAIN 0 Systems + Decision/decision+strategy/Peter Bevelin - Seeking Wisdom - 2007.md",
+     "bytes": 968336,
+     "year": 2003,
+     "edition": "Third Edition",
+     "edition_ordinal": 3,
+     "copyright_by": "Across the Board. Reprinted by permission of The Conference B",
+     "isbn": "1578644283"
+    },
+    {
+     "name": "Seeking Wisdom_ From Darwin to Munger, 3rd Edition -- Bevelin, Peter -- Third edition, 2018_2007 -- PCA Publications L_L_C__ PCA Publications -- 9781578644285 -- fc29e83e825ec3045c15f31e225e2324 -- Anna’s Archive.md",
+     "path": "books/DOMAIN 0 Systems + Decision/mental+models+epistemology/Seeking Wisdom_ From Darwin to Munger, 3rd Edition -- Bevelin, Peter -- Third edition, 2018_2007 -- PCA Publications L_L_C__ PCA Publications -- 9781578644285 -- fc29e83e825ec3045c15f31e225e2324 -- Anna’s Archive.md",
+     "bytes": 844168,
+     "year": 2003,
+     "edition": "3rd Edition",
+     "edition_ordinal": 3,
+     "copyright_by": "Across the Board. Reprinted by permission of The Conference B",
+     "isbn": "1578644283"
+    }
+   ]
+  },
+  {
+   "isbn": "1933820322",
+   "n": 2,
+   "excess": 1,
+   "declared_years": [
+    2016
+   ],
+   "declared_editions": [],
+   "decision_basis": "size_provisional",
+   "keeper": "Designing Interface Animation - Meaningful Motion for User Experience by Val Head (z-lib.org).md",
+   "retire": [
+    "Designing Interface Animation_ Meaningful Motion for User -- Val Head -- Lightning Source Inc_ (Tier 1), Brooklyn, New York, 2016 -- Rosenfeld Media, -- 9781457190872 -- 1b56b52b896276051865a908c799f4ee -- Anna’s Archive.md"
+   ],
+   "files": [
+    {
+     "name": "Designing Interface Animation - Meaningful Motion for User Experience by Val Head (z-lib.org).md",
+     "path": "books/DOMAIN 2 Design/interaction+digital/Designing Interface Animation - Meaningful Motion for User Experience by Val Head (z-lib.org).md",
+     "bytes": 319237,
+     "year": 2016,
+     "edition": null,
+     "edition_ordinal": null,
+     "copyright_by": null,
+     "isbn": "1933820322"
+    },
+    {
+     "name": "Designing Interface Animation_ Meaningful Motion for User -- Val Head -- Lightning Source Inc_ (Tier 1), Brooklyn, New York, 2016 -- Rosenfeld Media, -- 9781457190872 -- 1b56b52b896276051865a908c799f4ee -- Anna’s Archive.md",
+     "path": "books/DOMAIN 2 Design/interaction+digital/Designing Interface Animation_ Meaningful Motion for User -- Val Head -- Lightning Source Inc_ (Tier 1), Brooklyn, New York, 2016 -- Rosenfeld Media, -- 9781457190872 -- 1b56b52b896276051865a908c799f4ee -- Anna’s Archive.md",
+     "bytes": 318782,
+     "year": 2016,
+     "edition": null,
+     "edition_ordinal": null,
+     "copyright_by": null,
+     "isbn": "1933820322"
+    }
+   ]
+  },
+  {
+   "isbn": "3721204956",
+   "n": 2,
+   "excess": 1,
+   "declared_years": [],
+   "declared_editions": [],
+   "decision_basis": "size_provisional",
+   "keeper": "desi.2006.22.1.89 (1)_clean.md",
+   "retire": [
+    "desi.2006.22.1.89.md"
+   ],
+   "files": [
+    {
+     "name": "desi.2006.22.1.89.md",
+     "path": "books/DOMAIN 2 Design/Typography/desi.2006.22.1.89.md",
+     "bytes": 6303,
+     "year": null,
+     "edition": null,
+     "edition_ordinal": null,
+     "copyright_by": null,
+     "isbn": "3721204956"
+    },
+    {
+     "name": "desi.2006.22.1.89 (1)_clean.md",
+     "path": "books/DOMAIN 2 Design/visual+fundamentals/desi.2006.22.1.89 (1)_clean.md",
+     "bytes": 7631,
+     "year": null,
+     "edition": null,
+     "edition_ordinal": null,
+     "copyright_by": null,
+     "isbn": "3721204956"
+    }
+   ]
+  },
+  {
+   "isbn": "9780123852410",
+   "n": 2,
+   "excess": 1,
+   "declared_years": [
+    2012
+   ],
+   "declared_editions": [],
+   "decision_basis": "declared_year",
+   "keeper": "The UX book process and guidelines for ensuring a quality user experience Hartson, Rex_Pyla, Pardha S liber3.md",
+   "retire": [
+    "Rex Hartson & Pardha S. Pyla - The UX Book Process and Guidelines for Ensuring a Quality User Experience - 2011.md"
+   ],
+   "files": [
+    {
+     "name": "Rex Hartson & Pardha S. Pyla - The UX Book Process and Guidelines for Ensuring a Quality User Experience - 2011.md",
+     "path": "books/DOMAIN 2 Design/communication+design/Rex Hartson & Pardha S. Pyla - The UX Book Process and Guidelines for Ensuring a Quality User Experience - 2011.md",
+     "bytes": 2253543,
+     "year": null,
+     "edition": null,
+     "edition_ordinal": null,
+     "copyright_by": null,
+     "isbn": "9780123852410"
+    },
+    {
+     "name": "The UX book process and guidelines for ensuring a quality user experience Hartson, Rex_Pyla, Pardha S liber3.md",
+     "path": "books/DOMAIN 2 Design/interaction+digital/The UX book process and guidelines for ensuring a quality user experience Hartson, Rex_Pyla, Pardha S liber3.md",
+     "bytes": 2130557,
+     "year": 2012,
+     "edition": null,
+     "edition_ordinal": null,
+     "copyright_by": null,
+     "isbn": "9780123852410"
+    }
+   ]
+  },
+  {
+   "isbn": "9780128235676",
+   "n": 2,
+   "excess": 1,
+   "declared_years": [
+    2022
+   ],
+   "declared_editions": [
+    2
+   ],
+   "decision_basis": "size_provisional",
+   "keeper": "Visual Thinking for Information Design_Colin Ware_liber3.md",
+   "retire": [
+    "Colin Ware - Front-matter - 2021.md"
+   ],
+   "files": [
+    {
+     "name": "Visual Thinking for Information Design_Colin Ware_liber3.md",
+     "path": "books/DOMAIN 2 Design/communication+design/Visual Thinking for Information Design_Colin Ware_liber3.md",
+     "bytes": 576229,
+     "year": 2022,
+     "edition": "Second Edition",
+     "edition_ordinal": 2,
+     "copyright_by": null,
+     "isbn": "9780128235676"
+    },
+    {
+     "name": "Colin Ware - Front-matter - 2021.md",
+     "path": "books/DOMAIN 2 Design/communication+design/Colin Ware - Front-matter - 2021.md",
+     "bytes": 487966,
+     "year": 2022,
+     "edition": "2nd Edition",
+     "edition_ordinal": 2,
+     "copyright_by": null,
+     "isbn": "9780128235676"
+    }
+   ]
+  },
+  {
+   "isbn": "9780262046183",
+   "n": 2,
+   "excess": 1,
+   "declared_years": [
+    2021
+   ],
+   "declared_editions": [],
+   "decision_basis": "size_provisional",
+   "keeper": "Art in the Age of Machine Learning (Leonardo) -- Audry, Sofian_ Bengio, Yoshua -- MIT Press, Cambridge, Massachusetts, 2021 -- The MIT Press -- 9780262046183 -- 721846964ef38a20958f0dbcc1f20290 -- Anna’s Archive.md",
+   "retire": [
+    "Sofian Audry - Art in the Age of Machine Learning.md"
+   ],
+   "files": [
+    {
+     "name": "Art in the Age of Machine Learning (Leonardo) -- Audry, Sofian_ Bengio, Yoshua -- MIT Press, Cambridge, Massachusetts, 2021 -- The MIT Press -- 9780262046183 -- 721846964ef38a20958f0dbcc1f20290 -- Anna’s Archive.md",
+     "path": "books/DOMAIN 6 AI + Computing/ai+engineering+agents/Art in the Age of Machine Learning (Leonardo) -- Audry, Sofian_ Bengio, Yoshua -- MIT Press, Cambridge, Massachusetts, 2021 -- The MIT Press -- 9780262046183 -- 721846964ef38a20958f0dbcc1f20290 -- Anna’s Archive.md",
+     "bytes": 676753,
+     "year": 2021,
+     "edition": null,
+     "edition_ordinal": null,
+     "copyright_by": null,
+     "isbn": "9780262046183"
+    },
+    {
+     "name": "Sofian Audry - Art in the Age of Machine Learning.md",
+     "path": "books/DOMAIN 6 AI + Computing/programming/Sofian Audry - Art in the Age of Machine Learning.md",
+     "bytes": 631719,
+     "year": 2021,
+     "edition": null,
+     "edition_ordinal": null,
+     "copyright_by": null,
+     "isbn": "9780262046183"
+    }
+   ]
+  },
+  {
+   "isbn": "9780262048903",
+   "n": 2,
+   "excess": 1,
+   "declared_years": [
+    2024
+   ],
+   "declared_editions": [],
+   "decision_basis": "declared_year",
+   "keeper": "Eric Siegel - The AI Playbook - 2023.md",
+   "retire": [
+    "The AI Playbook Mastering the Rare Art of Machine Learning Deployment (Eric Siegel) (z-library.sk, 1lib.sk, z-lib.sk).md"
+   ],
+   "files": [
+    {
+     "name": "Eric Siegel - The AI Playbook - 2023.md",
+     "path": "books/Eric Siegel - The AI Playbook - 2023.md",
+     "bytes": 472061,
+     "year": 2024,
+     "edition": null,
+     "edition_ordinal": null,
+     "copyright_by": null,
+     "isbn": "9780262048903"
+    },
+    {
+     "name": "The AI Playbook Mastering the Rare Art of Machine Learning Deployment (Eric Siegel) (z-library.sk, 1lib.sk, z-lib.sk).md",
+     "path": "books/DOMAIN 6 AI + Computing/programming/The AI Playbook Mastering the Rare Art of Machine Learning Deployment (Eric Siegel) (z-library.sk, 1lib.sk, z-lib.sk).md",
+     "bytes": 493625,
+     "year": null,
+     "edition": null,
+     "edition_ordinal": null,
+     "copyright_by": null,
+     "isbn": "9780262048903"
+    }
+   ]
+  },
+  {
+   "isbn": "9780262542999",
+   "n": 2,
+   "excess": 1,
+   "declared_years": [
+    2021
+   ],
+   "declared_editions": [],
+   "decision_basis": "declared_year",
+   "keeper": "Things We Could Design For More Than Human-Centered Worlds_clean.md",
+   "retire": [
+    "Things We Could Design For More Than Human-Centered Worlds.md"
+   ],
+   "files": [
+    {
+     "name": "Things We Could Design For More Than Human-Centered Worlds.md",
+     "path": "books/DOMAIN 2 Design/visual+fundamentals/Things We Could Design For More Than Human-Centered Worlds.md",
+     "bytes": 747707,
+     "year": null,
+     "edition": null,
+     "edition_ordinal": null,
+     "copyright_by": null,
+     "isbn": "9780262542999"
+    },
+    {
+     "name": "Things We Could Design For More Than Human-Centered Worlds_clean.md",
+     "path": "books/DOMAIN 2 Design/interaction+digital/Things We Could Design For More Than Human-Centered Worlds_clean.md",
+     "bytes": 801126,
+     "year": 2021,
+     "edition": null,
+     "edition_ordinal": null,
+     "copyright_by": null,
+     "isbn": "9780262542999"
+    }
+   ]
+  },
+  {
+   "isbn": "9780385348119",
+   "n": 2,
+   "excess": 1,
+   "declared_years": [
+    2014
+   ],
+   "declared_editions": [],
+   "decision_basis": "size_provisional",
+   "keeper": "Fluent Forever How to Learn Any Language Fast and Never.md",
+   "retire": [
+    "Fluent Forever - How to Learn Any Language Fast and Never Forget It.md"
+   ],
+   "files": [
+    {
+     "name": "Fluent Forever How to Learn Any Language Fast and Never.md",
+     "path": "books/DOMAIN 5 Personal Practice/productivity+execution/Fluent Forever How to Learn Any Language Fast and Never.md",
+     "bytes": 566093,
+     "year": 2014,
+     "edition": null,
+     "edition_ordinal": null,
+     "copyright_by": "Gabriel Wyner",
+     "isbn": "9780385348119"
+    },
+    {
+     "name": "Fluent Forever - How to Learn Any Language Fast and Never Forget It.md",
+     "path": "books/DOMAIN 5 Personal Practice/habits+behavior+change/Fluent Forever - How to Learn Any Language Fast and Never Forget It.md",
+     "bytes": 518729,
+     "year": 2014,
+     "edition": null,
+     "edition_ordinal": null,
+     "copyright_by": "Gabriel Wyner",
+     "isbn": "9780385348119"
+    }
+   ]
+  },
+  {
+   "isbn": "9780399564420",
+   "n": 2,
+   "excess": 1,
+   "declared_years": [
+    2019
+   ],
+   "declared_editions": [],
+   "decision_basis": "size_provisional",
+   "keeper": "John Maeda - How to Speak Machine - 2019.md",
+   "retire": [
+    "How to speak machine _ computational thinking for the rest -- Maeda, John -- Illustrated, 2021 -- Penguin Publishing Group_Portfolio_Penguin -- 9780241422144 -- ded07b41e64d28bc7a3c04e7faf6a2ae -- Anna’s Archive.md"
+   ],
+   "files": [
+    {
+     "name": "John Maeda - How to Speak Machine - 2019.md",
+     "path": "books/DOMAIN 6 AI + Computing/John Maeda - How to Speak Machine - 2019.md",
+     "bytes": 468927,
+     "year": 2019,
+     "edition": null,
+     "edition_ordinal": null,
+     "copyright_by": "John Maeda",
+     "isbn": "9780399564420"
+    },
+    {
+     "name": "How to speak machine _ computational thinking for the rest -- Maeda, John -- Illustrated, 2021 -- Penguin Publishing Group_Portfolio_Penguin -- 9780241422144 -- ded07b41e64d28bc7a3c04e7faf6a2ae -- Anna’s Archive.md",
+     "path": "books/DOMAIN 6 AI + Computing/programming/How to speak machine _ computational thinking for the rest -- Maeda, John -- Illustrated, 2021 -- Penguin Publishing Group_Portfolio_Penguin -- 9780241422144 -- ded07b41e64d28bc7a3c04e7faf6a2ae -- Anna’s Archive.md",
+     "bytes": 375455,
+     "year": 2019,
+     "edition": null,
+     "edition_ordinal": null,
+     "copyright_by": "John Maeda",
+     "isbn": "9780399564420"
+    }
+   ]
+  },
+  {
+   "isbn": "9780470876411",
+   "n": 2,
+   "excess": 1,
+   "declared_years": [
+    2010
+   ],
+   "declared_editions": [],
+   "decision_basis": "size_provisional",
+   "keeper": "[Alexander_Osterwalder,_Yves_Pigneur]_Business_mod(z-lib.org).md",
+   "retire": [
+    "Business Model Generation A Handbook for Visionaries, Game.md"
+   ],
+   "files": [
+    {
+     "name": "[Alexander_Osterwalder,_Yves_Pigneur]_Business_mod(z-lib.org).md",
+     "path": "books/DOMAIN 4 Business/strategy+brand/[Alexander_Osterwalder,_Yves_Pigneur]_Business_mod(z-lib.org).md",
+     "bytes": 401160,
+     "year": 2010,
+     "edition": null,
+     "edition_ordinal": null,
+     "copyright_by": "Alexander Osterwalder. All rights reserved.",
+     "isbn": "9780470876411"
+    },
+    {
+     "name": "Business Model Generation A Handbook for Visionaries, Game.md",
+     "path": "books/DOMAIN 4 Business/strategy+brand/Business Model Generation A Handbook for Visionaries, Game.md",
+     "bytes": 377633,
+     "year": 2010,
+     "edition": null,
+     "edition_ordinal": null,
+     "copyright_by": "Alexander Osterwalder and Yves Pigneur. All rights reserved.",
+     "isbn": "9780470876411"
+    }
+   ]
+  },
+  {
+   "isbn": "9780500518267",
+   "n": 2,
+   "excess": 1,
+   "declared_years": [
+    2015
+   ],
+   "declared_editions": [],
+   "decision_basis": "size_provisional",
+   "keeper": "How to use graphic design to sell things, explain things, make things look better, make people laugh, make people cry, and (every once in a while) change the world by Michael Bierut.md",
+   "retire": [
+    "How to Use Graphic Design to Sell Things, Explain Things, Make Things Look Better, Make People Laugh, Make People Cry, and… (Michael Bierut).md"
+   ],
+   "files": [
+    {
+     "name": "How to use graphic design to sell things, explain things, make things look better, make people laugh, make people cry, and (every once in a while) change the world by Michael Bierut.md",
+     "path": "books/DOMAIN 2 Design/communication+design/How to use graphic design to sell things, explain things, make things look better, make people laugh, make people cry, and (every once in a while) change the world by Michael Bierut.md",
+     "bytes": 204249,
+     "year": 2015,
+     "edition": null,
+     "edition_ordinal": null,
+     "copyright_by": null,
+     "isbn": "9780500518267"
+    },
+    {
+     "name": "How to Use Graphic Design to Sell Things, Explain Things, Make Things Look Better, Make People Laugh, Make People Cry, and… (Michael Bierut).md",
+     "path": "books/DOMAIN 2 Design/practice+process/How to Use Graphic Design to Sell Things, Explain Things, Make Things Look Better, Make People Laugh, Make People Cry, and… (Michael Bierut).md",
+     "bytes": 196400,
+     "year": 2015,
+     "edition": null,
+     "edition_ordinal": null,
+     "copyright_by": null,
+     "isbn": "9780500518267"
+    }
+   ]
+  },
+  {
+   "isbn": "9780525521259",
+   "n": 2,
+   "excess": 1,
+   "declared_years": [
+    2019
+   ],
+   "declared_editions": [],
+   "decision_basis": "size_provisional",
+   "keeper": "Rob Walker - The Art of Noticing - 2019.md",
+   "retire": [
+    "The Art of Noticing_ 131 Ways to Spark Creativity, Find -- Rob Walker_ -- 2019 -- Penguin Random House LLC -- aa2993ad8e7fa4c33dd997ef9636175a -- Anna’s Archive.md"
+   ],
+   "files": [
+    {
+     "name": "Rob Walker - The Art of Noticing - 2019.md",
+     "path": "books/DOMAIN 3 Art + Computational Media/live+visuals+vjing/Rob Walker - The Art of Noticing - 2019.md",
+     "bytes": 354932,
+     "year": 2019,
+     "edition": null,
+     "edition_ordinal": null,
+     "copyright_by": null,
+     "isbn": "9780525521259"
+    },
+    {
+     "name": "The Art of Noticing_ 131 Ways to Spark Creativity, Find -- Rob Walker_ -- 2019 -- Penguin Random House LLC -- aa2993ad8e7fa4c33dd997ef9636175a -- Anna’s Archive.md",
+     "path": "books/DOMAIN 3 Art + Computational Media/live+visuals+vjing/The Art of Noticing_ 131 Ways to Spark Creativity, Find -- Rob Walker_ -- 2019 -- Penguin Random House LLC -- aa2993ad8e7fa4c33dd997ef9636175a -- Anna’s Archive.md",
+     "bytes": 249518,
+     "year": 2019,
+     "edition": null,
+     "edition_ordinal": null,
+     "copyright_by": "Rob Walker",
+     "isbn": "9780525521259"
+    }
+   ]
+  },
+  {
+   "isbn": "9780593652886",
+   "n": 2,
+   "excess": 1,
+   "declared_years": [
+    2023
+   ],
+   "declared_editions": [],
+   "decision_basis": "size_provisional",
+   "keeper": "Rick Rubin - The Creative Act A Way of Being (2023, Penguin Publishing Group) - libgen.li.md",
+   "retire": [
+    "The_Creative_Act_A_Way_of_Being_Rick_Rubin_2023_Penguin_Publishing.md"
+   ],
+   "files": [
+    {
+     "name": "Rick Rubin - The Creative Act A Way of Being (2023, Penguin Publishing Group) - libgen.li.md",
+     "path": "books/DOMAIN 2 Design/communication+design/Rick Rubin - The Creative Act A Way of Being (2023, Penguin Publishing Group) - libgen.li.md",
+     "bytes": 307426,
+     "year": 2023,
+     "edition": null,
+     "edition_ordinal": null,
+     "copyright_by": "Rick Rubin",
+     "isbn": "9780593652886"
+    },
+    {
+     "name": "The_Creative_Act_A_Way_of_Being_Rick_Rubin_2023_Penguin_Publishing.md",
+     "path": "books/DOMAIN 2 Design/practice+process/The_Creative_Act_A_Way_of_Being_Rick_Rubin_2023_Penguin_Publishing.md",
+     "bytes": 284334,
+     "year": 2023,
+     "edition": null,
+     "edition_ordinal": null,
+     "copyright_by": "Rick Rubin",
+     "isbn": "9780593652886"
+    }
+   ]
+  },
+  {
+   "isbn": "9780718086282",
+   "n": 2,
+   "excess": 1,
+   "declared_years": [
+    2017
+   ],
+   "declared_editions": [],
+   "decision_basis": "size_provisional",
+   "keeper": "Real Artists Don't Starve Timeless Strategies for Thriving.md",
+   "retire": [
+    "Real Artists Don_t Starve Timeless Strategies for Thriving.md"
+   ],
+   "files": [
+    {
+     "name": "Real Artists Don_t Starve Timeless Strategies for Thriving.md",
+     "path": "books/DOMAIN 4 Business/practice+economics/Real Artists Don_t Starve Timeless Strategies for Thriving.md",
+     "bytes": 370364,
+     "year": 2017,
+     "edition": null,
+     "edition_ordinal": null,
+     "copyright_by": null,
+     "isbn": "9780718086282"
+    },
+    {
+     "name": "Real Artists Don't Starve Timeless Strategies for Thriving.md",
+     "path": "books/DOMAIN 4 Business/practice+economics/Real Artists Don't Starve Timeless Strategies for Thriving.md",
+     "bytes": 406337,
+     "year": 2017,
+     "edition": null,
+     "edition_ordinal": null,
+     "copyright_by": null,
+     "isbn": "9780718086282"
+    }
+   ]
+  },
+  {
+   "isbn": "9780735211308",
+   "n": 2,
+   "excess": 1,
+   "declared_years": [
+    2018
+   ],
+   "declared_editions": [],
+   "decision_basis": "size_provisional",
+   "keeper": "Atomic Habits Tiny Changes, Remarkable Results An Easy &.md",
+   "retire": [
+    "Atomic_Habits_Tiny_Changes,_Remarkable_Results_James_Clear_PDF.md"
+   ],
+   "files": [
+    {
+     "name": "Atomic_Habits_Tiny_Changes,_Remarkable_Results_James_Clear_PDF.md",
+     "path": "books/DOMAIN 5 Personal Practice/productivity+execution/Atomic_Habits_Tiny_Changes,_Remarkable_Results_James_Clear_PDF.md",
+     "bytes": 471195,
+     "year": 2018,
+     "edition": null,
+     "edition_ordinal": null,
+     "copyright_by": "James Clear Penguin supports copyright. Copyright fuels creat",
+     "isbn": "9780735211308"
+    },
+    {
+     "name": "Atomic Habits Tiny Changes, Remarkable Results An Easy &.md",
+     "path": "books/DOMAIN 5 Personal Practice/habits+behavior+change/Atomic Habits Tiny Changes, Remarkable Results An Easy &.md",
+     "bytes": 514362,
+     "year": 2018,
+     "edition": null,
+     "edition_ordinal": null,
+     "copyright_by": "James Clear",
+     "isbn": "9780735211308"
+    }
+   ]
+  },
+  {
+   "isbn": "9780749481797",
+   "n": 2,
+   "excess": 1,
+   "declared_years": [],
+   "declared_editions": [],
+   "decision_basis": "size_provisional",
+   "keeper": "[Colin Barrow; Paul Barrow; Robert Brown] The Busi.md",
+   "retire": [
+    "[Colin Barrow_ Paul Barrow_ Robert Brown] The Busi.md"
+   ],
+   "files": [
+    {
+     "name": "[Colin Barrow; Paul Barrow; Robert Brown] The Busi.md",
+     "path": "books/DOMAIN 4 Business/practice+economics/[Colin Barrow; Paul Barrow; Robert Brown] The Busi.md",
+     "bytes": 875542,
+     "year": null,
+     "edition": null,
+     "edition_ordinal": null,
+     "copyright_by": null,
+     "isbn": "9780749481797"
+    },
+    {
+     "name": "[Colin Barrow_ Paul Barrow_ Robert Brown] The Busi.md",
+     "path": "books/DOMAIN 4 Business/strategy+brand/[Colin Barrow_ Paul Barrow_ Robert Brown] The Busi.md",
+     "bytes": 704786,
+     "year": null,
+     "edition": null,
+     "edition_ordinal": null,
+     "copyright_by": null,
+     "isbn": "9780749481797"
+    }
+   ]
+  },
+  {
+   "isbn": "9780812993011",
+   "n": 2,
+   "excess": 1,
+   "declared_years": [
+    2014
+   ],
+   "declared_editions": [],
+   "decision_basis": "size_provisional",
+   "keeper": "Creativity, Inc. Overcoming the Unseen Forces That Stand in the Way of True Inspiration by Ed Catmull, Amy Wallace_clean.md",
+   "retire": [
+    "Creativity, Inc. Overcoming the Unseen Forces That Stand in the Way of True Inspiration by Ed Catmull, Amy Wallace.md"
+   ],
+   "files": [
+    {
+     "name": "Creativity, Inc. Overcoming the Unseen Forces That Stand in the Way of True Inspiration by Ed Catmull, Amy Wallace.md",
+     "path": "books/DOMAIN 4 Business/practice+economics/Creativity, Inc. Overcoming the Unseen Forces That Stand in the Way of True Inspiration by Ed Catmull, Amy Wallace.md",
+     "bytes": 625356,
+     "year": 2014,
+     "edition": null,
+     "edition_ordinal": null,
+     "copyright_by": "Edwin Catmull",
+     "isbn": "9780812993011"
+    },
+    {
+     "name": "Creativity, Inc. Overcoming the Unseen Forces That Stand in the Way of True Inspiration by Ed Catmull, Amy Wallace_clean.md",
+     "path": "books/DOMAIN 2 Design/interaction+digital/Creativity, Inc. Overcoming the Unseen Forces That Stand in the Way of True Inspiration by Ed Catmull, Amy Wallace_clean.md",
+     "bytes": 686585,
+     "year": 2014,
+     "edition": null,
+     "edition_ordinal": null,
+     "copyright_by": "Edwin Catmull",
+     "isbn": "9780812993011"
+    }
+   ]
+  },
+  {
+   "isbn": "9780815395768",
+   "n": 2,
+   "excess": 1,
+   "declared_years": [
+    2019
+   ],
+   "declared_editions": [],
+   "decision_basis": "size_provisional",
+   "keeper": "[Ruth E Page; Beatrix Busse; Nina N rgaard; Micha.md",
+   "retire": [
+    "[Ruth E Page_ Beatrix Busse_ Nina N rgaard_ Micha.md"
+   ],
+   "files": [
+    {
+     "name": "[Ruth E Page_ Beatrix Busse_ Nina N rgaard_ Micha.md",
+     "path": "books/DOMAIN 1 Substrate — Mind, Math, Meaning/semiotics+meaning/[Ruth E Page_ Beatrix Busse_ Nina N rgaard_ Micha.md",
+     "bytes": 852291,
+     "year": 2019,
+     "edition": null,
+     "edition_ordinal": null,
+     "copyright_by": null,
+     "isbn": "9780815395768"
+    },
+    {
+     "name": "[Ruth E Page; Beatrix Busse; Nina N rgaard; Micha.md",
+     "path": "books/DOMAIN 2 Design/communication+design/[Ruth E Page; Beatrix Busse; Nina N rgaard; Micha.md",
+     "bytes": 1006754,
+     "year": 2019,
+     "edition": null,
+     "edition_ordinal": null,
+     "copyright_by": null,
+     "isbn": "9780815395768"
+    }
+   ]
+  },
+  {
+   "isbn": "9780986139291",
+   "n": 2,
+   "excess": 1,
+   "declared_years": [
+    2018
+   ],
+   "declared_editions": [],
+   "decision_basis": "size_provisional",
+   "keeper": "the-growth-handbook.md",
+   "retire": [
+    "the-growth-handbook(1).md"
+   ],
+   "files": [
+    {
+     "name": "the-growth-handbook.md",
+     "path": "books/DOMAIN 4 Business/marketing+growth/the-growth-handbook.md",
+     "bytes": 102342,
+     "year": 2018,
+     "edition": null,
+     "edition_ordinal": null,
+     "copyright_by": null,
+     "isbn": "9780986139291"
+    },
+    {
+     "name": "the-growth-handbook(1).md",
+     "path": "books/DOMAIN 4 Business/business-notes/pdf/the-growth-handbook(1).md",
+     "bytes": 101713,
+     "year": 2018,
+     "edition": null,
+     "edition_ordinal": null,
+     "copyright_by": null,
+     "isbn": "9780986139291"
+    }
+   ]
+  },
+  {
+   "isbn": "9781098149246",
+   "n": 2,
+   "excess": 1,
+   "declared_years": [
+    2025
+   ],
+   "declared_editions": [
+    1
+   ],
+   "decision_basis": "size_provisional",
+   "keeper": "Hands-On Generative AI with Transformers and Diffusion Models (Omar Sanseviero, Pedro Cuenca etc.) (z-library.sk, 1lib.sk, z-lib.sk).md",
+   "retire": [
+    "Hands-On Generative AI with Transformers and Diffusion -- Pedro Cuenca, Apolinário Passos, Omar Sanseviero & Jonathan -- 6, 2024 -- O'Reilly Media, -- 4a3dd41c0fe610c053b13d3817350636 -- Anna’s Archive.md"
+   ],
+   "files": [
+    {
+     "name": "Hands-On Generative AI with Transformers and Diffusion Models (Omar Sanseviero, Pedro Cuenca etc.) (z-library.sk, 1lib.sk, z-lib.sk).md",
+     "path": "books/DOMAIN 6 AI + Computing/ai+engineering+agents/Hands-On Generative AI with Transformers and Diffusion Models (Omar Sanseviero, Pedro Cuenca etc.) (z-library.sk, 1lib.sk, z-lib.sk).md",
+     "bytes": 1143237,
+     "year": 2025,
+     "edition": "First Edition",
+     "edition_ordinal": 1,
+     "copyright_by": null,
+     "isbn": "9781098149246"
+    },
+    {
+     "name": "Hands-On Generative AI with Transformers and Diffusion -- Pedro Cuenca, Apolinário Passos, Omar Sanseviero & Jonathan -- 6, 2024 -- O'Reilly Media, -- 4a3dd41c0fe610c053b13d3817350636 -- Anna’s Archive.md",
+     "path": "books/DOMAIN 6 AI + Computing/generative+ai/Hands-On Generative AI with Transformers and Diffusion -- Pedro Cuenca, Apolinário Passos, Omar Sanseviero & Jonathan -- 6, 2024 -- O'Reilly Media, -- 4a3dd41c0fe610c053b13d3817350636 -- Anna’s Archive.md",
+     "bytes": 920467,
+     "year": 2025,
+     "edition": "First Edition",
+     "edition_ordinal": 1,
+     "copyright_by": null,
+     "isbn": "9781098149246"
+    }
+   ]
+  },
+  {
+   "isbn": "9781098160302",
+   "n": 2,
+   "excess": 1,
+   "declared_years": [
+    2025
+   ],
+   "declared_editions": [
+    1
+   ],
+   "decision_basis": "size_provisional",
+   "keeper": "Building Generative AI Services with FastAPI_ A Practical -- Alireza Parandeh -- 2025 -- O'Reilly Media, Incorporated -- isbn13 9781098160302 -- 9413c4d01c18f4676013692a1e941015 -- Anna’s Archive.md",
+   "retire": [
+    "Building Generative AI Services with FastAPI A Practical Approach to Developing Context-Rich Generative AI Applications (Alireza Parandeh) (z-library.sk, 1lib.sk, z-lib.sk).md"
+   ],
+   "files": [
+    {
+     "name": "Building Generative AI Services with FastAPI A Practical Approach to Developing Context-Rich Generative AI Applications (Alireza Parandeh) (z-library.sk, 1lib.sk, z-lib.sk).md",
+     "path": "books/DOMAIN 6 AI + Computing/ai+engineering+agents/Building Generative AI Services with FastAPI A Practical Approach to Developing Context-Rich Generative AI Applications (Alireza Parandeh) (z-library.sk, 1lib.sk, z-lib.sk).md",
+     "bytes": 1240500,
+     "year": 2025,
+     "edition": "First Edition",
+     "edition_ordinal": 1,
+     "copyright_by": null,
+     "isbn": "9781098160302"
+    },
+    {
+     "name": "Building Generative AI Services with FastAPI_ A Practical -- Alireza Parandeh -- 2025 -- O'Reilly Media, Incorporated -- isbn13 9781098160302 -- 9413c4d01c18f4676013692a1e941015 -- Anna’s Archive.md",
+     "path": "books/DOMAIN 6 AI + Computing/llm+applications/Building Generative AI Services with FastAPI_ A Practical -- Alireza Parandeh -- 2025 -- O'Reilly Media, Incorporated -- isbn13 9781098160302 -- 9413c4d01c18f4676013692a1e941015 -- Anna’s Archive.md",
+     "bytes": 1449790,
+     "year": 2025,
+     "edition": "First Edition",
+     "edition_ordinal": 1,
+     "copyright_by": null,
+     "isbn": "9781098160302"
+    }
+   ]
+  },
+  {
+   "isbn": "9781098167288",
+   "n": 2,
+   "excess": 1,
+   "declared_years": [
+    2025
+   ],
+   "declared_editions": [
+    1
+   ],
+   "decision_basis": "size_provisional",
+   "keeper": "Learning LangChain Building AI and LLM Applications with LangChain and LangGraph (Mayo Oshin, Nuno Campos) (z-library.sk, 1lib.sk, z-lib.sk).md",
+   "retire": [
+    "Mayo Oshin & Nuno Campos - Learning LangChain (for True Epub) - 2025.md"
+   ],
+   "files": [
+    {
+     "name": "Learning LangChain Building AI and LLM Applications with LangChain and LangGraph (Mayo Oshin, Nuno Campos) (z-library.sk, 1lib.sk, z-lib.sk).md",
+     "path": "books/DOMAIN 6 AI + Computing/ai+engineering+agents/Learning LangChain Building AI and LLM Applications with LangChain and LangGraph (Mayo Oshin, Nuno Campos) (z-library.sk, 1lib.sk, z-lib.sk).md",
+     "bytes": 710648,
+     "year": 2025,
+     "edition": "First Edition",
+     "edition_ordinal": 1,
+     "copyright_by": null,
+     "isbn": "9781098167288"
+    },
+    {
+     "name": "Mayo Oshin & Nuno Campos - Learning LangChain (for True Epub) - 2025.md",
+     "path": "books/DOMAIN 1 Substrate — Mind, Math, Meaning/cognition+perception/Mayo Oshin & Nuno Campos - Learning LangChain (for True Epub) - 2025.md",
+     "bytes": 435447,
+     "year": 2025,
+     "edition": "First Edition",
+     "edition_ordinal": 1,
+     "copyright_by": null,
+     "isbn": "9781098167288"
+    }
+   ]
+  },
+  {
+   "isbn": "9781098176501",
+   "n": 2,
+   "excess": 1,
+   "declared_years": [
+    2025,
+    2026
+   ],
+   "declared_editions": [
+    1
+   ],
+   "decision_basis": "declared_year",
+   "keeper": "Building Applications with AI Agents (Fifth Early Release) (Michael Albada) (z-library.sk, 1lib.sk, z-lib.sk).md",
+   "retire": [
+    "Building Applications with AI Agents_ Designing and Implementing Multiagent Systems{Albada, Michael}(2025 October 21, O&_039_Reilly Media){111959655} libgen.li.md"
+   ],
+   "files": [
+    {
+     "name": "Building Applications with AI Agents_ Designing and Implementing Multiagent Systems{Albada, Michael}(2025 October 21, O&_039_Reilly Media){111959655} libgen.li.md",
+     "path": "books/DOMAIN 6 AI + Computing/ai+agents/Building Applications with AI Agents_ Designing and Implementing Multiagent Systems{Albada, Michael}(2025 October 21, O&_039_Reilly Media){111959655} libgen.li.md",
+     "bytes": 1170229,
+     "year": 2025,
+     "edition": "First Edition",
+     "edition_ordinal": 1,
+     "copyright_by": null,
+     "isbn": "9781098176501"
+    },
+    {
+     "name": "Building Applications with AI Agents (Fifth Early Release) (Michael Albada) (z-library.sk, 1lib.sk, z-lib.sk).md",
+     "path": "books/DOMAIN 6 AI + Computing/ai+engineering+agents/Building Applications with AI Agents (Fifth Early Release) (Michael Albada) (z-library.sk, 1lib.sk, z-lib.sk).md",
+     "bytes": 339653,
+     "year": 2026,
+     "edition": "First Edition",
+     "edition_ordinal": 1,
+     "copyright_by": null,
+     "isbn": "9781098176501"
+    }
+   ]
+  },
+  {
+   "isbn": "9781107043237",
+   "n": 2,
+   "excess": 1,
+   "declared_years": [
+    2015
+   ],
+   "declared_editions": [],
+   "decision_basis": "size_provisional",
+   "keeper": "Handbook of Color Psychology Andrew J. Elliot; Mark D. Fairchild; Anna Franklin liber3.md",
+   "retire": [
+    "Handbook of Color Psychology Andrew J. Elliot_ Mark D. Fairchild_ Anna Franklin liber3.md"
+   ],
+   "files": [
+    {
+     "name": "Handbook of Color Psychology Andrew J. Elliot; Mark D. Fairchild; Anna Franklin liber3.md",
+     "path": "books/DOMAIN 2 Design/visual+fundamentals/Handbook of Color Psychology Andrew J. Elliot; Mark D. Fairchild; Anna Franklin liber3.md",
+     "bytes": 5278812,
+     "year": 2015,
+     "edition": null,
+     "edition_ordinal": null,
+     "copyright_by": null,
+     "isbn": "9781107043237"
+    },
+    {
+     "name": "Handbook of Color Psychology Andrew J. Elliot_ Mark D. Fairchild_ Anna Franklin liber3.md",
+     "path": "books/DOMAIN 2 Design/visual+fundamentals/Handbook of Color Psychology Andrew J. Elliot_ Mark D. Fairchild_ Anna Franklin liber3.md",
+     "bytes": 2520726,
+     "year": 2015,
+     "edition": null,
+     "edition_ordinal": null,
+     "copyright_by": null,
+     "isbn": "9781107043237"
+    }
+   ]
+  },
+  {
+   "isbn": "9781118715765",
+   "n": 2,
+   "excess": 1,
+   "declared_years": [
+    2015
+   ],
+   "declared_editions": [
+    6
+   ],
+   "decision_basis": "size_provisional",
+   "keeper": "_[Rob_Carter,_Philip_B._Meggs,_Ben_Day,_Sandra_Maxa(z-lib.org).md",
+   "retire": [
+    "Rob Carter, Philip B. Meggs, Ben Day, Sandra Maxa and Mark Sanders - typographic design FORM AND COMMUNICATION - 2014.md"
+   ],
+   "files": [
+    {
+     "name": "_[Rob_Carter,_Philip_B._Meggs,_Ben_Day,_Sandra_Maxa(z-lib.org).md",
+     "path": "books/DOMAIN 2 Design/visual+fundamentals/_[Rob_Carter,_Philip_B._Meggs,_Ben_Day,_Sandra_Maxa(z-lib.org).md",
+     "bytes": 596043,
+     "year": 2015,
+     "edition": "Sixth edition",
+     "edition_ordinal": 6,
+     "copyright_by": "John Wiley",
+     "isbn": "9781118715765"
+    },
+    {
+     "name": "Rob Carter, Philip B. Meggs, Ben Day, Sandra Maxa and Mark Sanders - typographic design FORM AND COMMUNICATION - 2014.md",
+     "path": "books/DOMAIN 2 Design/visual+fundamentals/Rob Carter, Philip B. Meggs, Ben Day, Sandra Maxa and Mark Sanders - typographic design FORM AND COMMUNICATION - 2014.md",
+     "bytes": 542744,
+     "year": 2015,
+     "edition": "Sixth edition",
+     "edition_ordinal": 6,
+     "copyright_by": "John Wiley",
+     "isbn": "9781118715765"
+    }
+   ]
+  },
+  {
+   "isbn": "9781118772058",
+   "n": 2,
+   "excess": 1,
+   "declared_years": [
+    2016
+   ],
+   "declared_editions": [
+    1
+   ],
+   "decision_basis": "size_provisional",
+   "keeper": "Philip B. Meggs & Alston W. Purvis - Meggs' History of Graphic Design - 2018.md",
+   "retire": [
+    "[Philip_B._Meggs__Alston_W._Purvis]_Meggs__History(z-lib.org).md"
+   ],
+   "files": [
+    {
+     "name": "Philip B. Meggs & Alston W. Purvis - Meggs' History of Graphic Design - 2018.md",
+     "path": "books/DOMAIN 2 Design/communication+design/Philip B. Meggs & Alston W. Purvis - Meggs' History of Graphic Design - 2018.md",
+     "bytes": 2033919,
+     "year": 2016,
+     "edition": "First Edition",
+     "edition_ordinal": 1,
+     "copyright_by": "John Wiley",
+     "isbn": "9781118772058"
+    },
+    {
+     "name": "[Philip_B._Meggs__Alston_W._Purvis]_Meggs__History(z-lib.org).md",
+     "path": "books/DOMAIN 2 Design/visual+fundamentals/[Philip_B._Meggs__Alston_W._Purvis]_Meggs__History(z-lib.org).md",
+     "bytes": 2003512,
+     "year": 2016,
+     "edition": "First Edition",
+     "edition_ordinal": 1,
+     "copyright_by": "John Wiley",
+     "isbn": "9781118772058"
+    }
+   ]
+  },
+  {
+   "isbn": "9781118968055",
+   "n": 2,
+   "excess": 1,
+   "declared_years": [
+    2014
+   ],
+   "declared_editions": [],
+   "decision_basis": "size_provisional",
+   "keeper": "Value proposition design how to create products and.md",
+   "retire": [
+    "Smith, Alan, Osterwalder, Alexander, Pigneur, Yves, Bernarda, Gregory, Papadakos, Trish - Value Proposition Design - 2015.md"
+   ],
+   "files": [
+    {
+     "name": "Smith, Alan, Osterwalder, Alexander, Pigneur, Yves, Bernarda, Gregory, Papadakos, Trish - Value Proposition Design - 2015.md",
+     "path": "books/DOMAIN 4 Business/strategy+brand/Smith, Alan, Osterwalder, Alexander, Pigneur, Yves, Bernarda, Gregory, Papadakos, Trish - Value Proposition Design - 2015.md",
+     "bytes": 255642,
+     "year": 2014,
+     "edition": null,
+     "edition_ordinal": null,
+     "copyright_by": "Alexander Osterwalder, Yves Pigneur, Alan Smith, Greg Bernarda, and Patricia Papadakos. All rights reserved. Published b",
+     "isbn": "9781118968055"
+    },
+    {
+     "name": "Value proposition design how to create products and.md",
+     "path": "books/DOMAIN 4 Business/strategy+brand/Value proposition design how to create products and.md",
+     "bytes": 337874,
+     "year": 2014,
+     "edition": null,
+     "edition_ordinal": null,
+     "copyright_by": "Alexander Osterwalder, Yves Pigneur, Alan Smith, Greg Bernarda, and Patricia Papadakos. All rights reserved.",
+     "isbn": "9781118968055"
+    }
+   ]
+  },
+  {
+   "isbn": "9781119002253",
+   "n": 2,
+   "excess": 1,
+   "declared_years": [
+    2015
+   ],
+   "declared_editions": [],
+   "decision_basis": "size_provisional",
+   "keeper": "Storytelling with data a data visualization guide for business professionals_Knaflic, Cole Nussbaumer_liber3.md",
+   "retire": [
+    "Cole Nussbaumer Knaflic - Storytelling with Data - 2015.md"
+   ],
+   "files": [
+    {
+     "name": "Cole Nussbaumer Knaflic - Storytelling with Data - 2015.md",
+     "path": "books/DOMAIN 2 Design/communication+design/Cole Nussbaumer Knaflic - Storytelling with Data - 2015.md",
+     "bytes": 360056,
+     "year": 2015,
+     "edition": null,
+     "edition_ordinal": null,
+     "copyright_by": "Cole Nussbaumer Knaflic. All rights reserved.",
+     "isbn": "9781119002253"
+    },
+    {
+     "name": "Storytelling with data a data visualization guide for business professionals_Knaflic, Cole Nussbaumer_liber3.md",
+     "path": "books/DOMAIN 2 Design/data+information+design/Storytelling with data a data visualization guide for business professionals_Knaflic, Cole Nussbaumer_liber3.md",
+     "bytes": 370876,
+     "year": 2015,
+     "edition": null,
+     "edition_ordinal": null,
+     "copyright_by": "Cole Nussbaumer Knaflic. All rights reserved.",
+     "isbn": "9781119002253"
+    }
+   ]
+  },
+  {
+   "isbn": "9781119551447",
+   "n": 2,
+   "excess": 1,
+   "declared_years": [
+    2020
+   ],
+   "declared_editions": [],
+   "decision_basis": "size_provisional",
+   "keeper": "Testing Business Ideas _ A Field Guide for Rapid -- Bland, David J_ -- 1st, 2019 -- John Wiley & Sons, Incorporated -- 9781119551416 -- 368984e7cf99edc19558e55f02ccfe1e -- Anna’s Archive.md",
+   "retire": [
+    "Testing Business Ideas A Field Guide for Rapid Experimentation (Alex Osterwalder  David J. Bland) (z-library.sk, 1lib.sk, z-lib.sk).md"
+   ],
+   "files": [
+    {
+     "name": "Testing Business Ideas A Field Guide for Rapid Experimentation (Alex Osterwalder  David J. Bland) (z-library.sk, 1lib.sk, z-lib.sk).md",
+     "path": "books/DOMAIN 4 Business/practice+economics/Testing Business Ideas A Field Guide for Rapid Experimentation (Alex Osterwalder  David J. Bland) (z-library.sk, 1lib.sk, z-lib.sk).md",
+     "bytes": 372734,
+     "year": 2020,
+     "edition": null,
+     "edition_ordinal": null,
+     "copyright_by": "David Bland and Alex Osterwalder. All rights reserved.",
+     "isbn": "9781119551447"
+    },
+    {
+     "name": "Testing Business Ideas _ A Field Guide for Rapid -- Bland, David J_ -- 1st, 2019 -- John Wiley & Sons, Incorporated -- 9781119551416 -- 368984e7cf99edc19558e55f02ccfe1e -- Anna’s Archive.md",
+     "path": "books/DOMAIN 4 Business/strategy+brand/Testing Business Ideas _ A Field Guide for Rapid -- Bland, David J_ -- 1st, 2019 -- John Wiley & Sons, Incorporated -- 9781119551416 -- 368984e7cf99edc19558e55f02ccfe1e -- Anna’s Archive.md",
+     "bytes": 372791,
+     "year": 2020,
+     "edition": null,
+     "edition_ordinal": null,
+     "copyright_by": "David Bland and Alex Osterwalder. All rights reserved.",
+     "isbn": "9781119551447"
+    }
+   ]
+  },
+  {
+   "isbn": "9781138052109",
+   "n": 2,
+   "excess": 1,
+   "declared_years": [
+    2020
+   ],
+   "declared_editions": [],
+   "decision_basis": "size_provisional",
+   "keeper": "The Data Storytelling Workbook Anna Feigenbaum, Aria Alamalhodaei liber3.md",
+   "retire": [
+    "The Data Storytelling Workbook by Anna Feigenbaum Aria Alamalhodaei (z-lib.org).md"
+   ],
+   "files": [
+    {
+     "name": "The Data Storytelling Workbook Anna Feigenbaum, Aria Alamalhodaei liber3.md",
+     "path": "books/DOMAIN 2 Design/communication+design/The Data Storytelling Workbook Anna Feigenbaum, Aria Alamalhodaei liber3.md",
+     "bytes": 908200,
+     "year": 2020,
+     "edition": null,
+     "edition_ordinal": null,
+     "copyright_by": null,
+     "isbn": "9781138052109"
+    },
+    {
+     "name": "The Data Storytelling Workbook by Anna Feigenbaum Aria Alamalhodaei (z-lib.org).md",
+     "path": "books/DOMAIN 2 Design/data+information+design/The Data Storytelling Workbook by Anna Feigenbaum Aria Alamalhodaei (z-lib.org).md",
+     "bytes": 528270,
+     "year": 2020,
+     "edition": null,
+     "edition_ordinal": null,
+     "copyright_by": null,
+     "isbn": "9781138052109"
+    }
+   ]
+  },
+  {
+   "isbn": "9781138679726",
+   "n": 2,
+   "excess": 1,
+   "declared_years": [
+    2018
+   ],
+   "declared_editions": [],
+   "decision_basis": "size_provisional",
+   "keeper": "MosbÃ¦k Johannessen, Christian; van Leeuwen, Theo - The Materiality of Writing - 2017.md",
+   "retire": [
+    "[Christian_Mosbaek_Johannessen__Theo_van_Leeuwen]_(z-lib.org).md"
+   ],
+   "files": [
+    {
+     "name": "MosbÃ¦k Johannessen, Christian; van Leeuwen, Theo - The Materiality of Writing - 2017.md",
+     "path": "books/DOMAIN 1 Substrate — Mind, Math, Meaning/semiotics+meaning/MosbÃ¦k Johannessen, Christian; van Leeuwen, Theo - The Materiality of Writing - 2017.md",
+     "bytes": 730871,
+     "year": 2018,
+     "edition": null,
+     "edition_ordinal": null,
+     "copyright_by": null,
+     "isbn": "9781138679726"
+    },
+    {
+     "name": "[Christian_Mosbaek_Johannessen__Theo_van_Leeuwen]_(z-lib.org).md",
+     "path": "books/DOMAIN 2 Design/visual+fundamentals/[Christian_Mosbaek_Johannessen__Theo_van_Leeuwen]_(z-lib.org).md",
+     "bytes": 721967,
+     "year": 2018,
+     "edition": null,
+     "edition_ordinal": null,
+     "copyright_by": null,
+     "isbn": "9781138679726"
+    }
+   ]
+  },
+  {
+   "isbn": "9781138812093",
+   "n": 2,
+   "excess": 1,
+   "declared_years": [
+    2016
+   ],
+   "declared_editions": [],
+   "decision_basis": "size_provisional",
+   "keeper": "Design for Motion Motion Design Techniques and Fundamentals.md",
+   "retire": [
+    "Austin_Shaw_-_Design_for_Motion_-_Motion_Design_Techniques_and_Fundamentals_2015.md"
+   ],
+   "files": [
+    {
+     "name": "Austin_Shaw_-_Design_for_Motion_-_Motion_Design_Techniques_and_Fundamentals_2015.md",
+     "path": "books/DOMAIN 2 Design/interaction+digital/Austin_Shaw_-_Design_for_Motion_-_Motion_Design_Techniques_and_Fundamentals_2015.md",
+     "bytes": 544438,
+     "year": 2016,
+     "edition": null,
+     "edition_ordinal": null,
+     "copyright_by": null,
+     "isbn": "9781138812093"
+    },
+    {
+     "name": "Design for Motion Motion Design Techniques and Fundamentals.md",
+     "path": "books/DOMAIN 2 Design/interaction+digital/Design for Motion Motion Design Techniques and Fundamentals.md",
+     "bytes": 1121119,
+     "year": 2016,
+     "edition": null,
+     "edition_ordinal": null,
+     "copyright_by": null,
+     "isbn": "9781138812093"
+    }
+   ]
+  },
+  {
+   "isbn": "9781419723919",
+   "n": 2,
+   "excess": 1,
+   "declared_years": [
+    2017
+   ],
+   "declared_editions": [],
+   "decision_basis": "size_provisional",
+   "keeper": "The Designer's Dictionary of Color.md",
+   "retire": [
+    "The Designer_s Dictionary of Color.md"
+   ],
+   "files": [
+    {
+     "name": "The Designer_s Dictionary of Color.md",
+     "path": "books/DOMAIN 2 Design/visual+fundamentals/The Designer_s Dictionary of Color.md",
+     "bytes": 119505,
+     "year": 2017,
+     "edition": null,
+     "edition_ordinal": null,
+     "copyright_by": null,
+     "isbn": "9781419723919"
+    },
+    {
+     "name": "The Designer's Dictionary of Color.md",
+     "path": "books/DOMAIN 2 Design/visual+fundamentals/The Designer's Dictionary of Color.md",
+     "bytes": 750543,
+     "year": 2017,
+     "edition": null,
+     "edition_ordinal": null,
+     "copyright_by": null,
+     "isbn": "9781419723919"
+    }
+   ]
+  },
+  {
+   "isbn": "9781473952072",
+   "n": 2,
+   "excess": 1,
+   "declared_years": [
+    2017
+   ],
+   "declared_editions": [
+    3
+   ],
+   "decision_basis": "size_provisional",
+   "keeper": "The Essential Guide to Doing Your Research Project Zina O’Leary liber3.md",
+   "retire": [
+    "[O_Leary]-The-Essential-Guide-to-Doing-Your-Resear(z-lib.org).md"
+   ],
+   "files": [
+    {
+     "name": "[O_Leary]-The-Essential-Guide-to-Doing-Your-Resear(z-lib.org).md",
+     "path": "books/DOMAIN 2 Design/practice+process/[O_Leary]-The-Essential-Guide-to-Doing-Your-Resear(z-lib.org).md",
+     "bytes": 965251,
+     "year": 2017,
+     "edition": "3RD Edition",
+     "edition_ordinal": 3,
+     "copyright_by": null,
+     "isbn": "9781473952072"
+    },
+    {
+     "name": "The Essential Guide to Doing Your Research Project Zina O’Leary liber3.md",
+     "path": "books/DOMAIN 2 Design/practice+process/The Essential Guide to Doing Your Research Project Zina O’Leary liber3.md",
+     "bytes": 1217209,
+     "year": 2017,
+     "edition": "3RD Edition",
+     "edition_ordinal": 3,
+     "copyright_by": null,
+     "isbn": "9781473952072"
+    }
+   ]
+  },
+  {
+   "isbn": "9781491911686",
+   "n": 2,
+   "excess": 1,
+   "declared_years": [
+    2015
+   ],
+   "declared_editions": [
+    1,
+    4
+   ],
+   "decision_basis": "declared_edition",
+   "keeper": "Information Architecture For the Web and Beyond Louis Rosenfeld, Peter Morville, Jorge Arango liber3.md",
+   "retire": [
+    "Information Architecture For the Web and Beyond (Louis Rosenfeld, Peter Morville etc.) (z-library.sk, 1lib.sk, z-lib.sk).md"
+   ],
+   "files": [
+    {
+     "name": "Information Architecture For the Web and Beyond (Louis Rosenfeld, Peter Morville etc.) (z-library.sk, 1lib.sk, z-lib.sk).md",
+     "path": "books/DOMAIN 2 Design/interaction+digital/Information Architecture For the Web and Beyond (Louis Rosenfeld, Peter Morville etc.) (z-library.sk, 1lib.sk, z-lib.sk).md",
+     "bytes": 1063975,
+     "year": 2015,
+     "edition": "first edition",
+     "edition_ordinal": 1,
+     "copyright_by": null,
+     "isbn": "9781491911686"
+    },
+    {
+     "name": "Information Architecture For the Web and Beyond Louis Rosenfeld, Peter Morville, Jorge Arango liber3.md",
+     "path": "books/DOMAIN 2 Design/interaction+digital/Information Architecture For the Web and Beyond Louis Rosenfeld, Peter Morville, Jorge Arango liber3.md",
+     "bytes": 992202,
+     "year": 2015,
+     "edition": "Fourth Edition",
+     "edition_ordinal": 4,
+     "copyright_by": null,
+     "isbn": "9781491911686"
+    }
+   ]
+  },
+  {
+   "isbn": "9781568989372",
+   "n": 2,
+   "excess": 1,
+   "declared_years": [
+    2010
+   ],
+   "declared_editions": [
+    1
+   ],
+   "decision_basis": "size_provisional",
+   "keeper": "Form and code in design, art, and architecture -- Casey Reas_ Chandler McWilliams_ Jeroen Barendse_ Princeton -- Repr_, 2013 -- Princeton -- 9781568989372 -- 7ade4d6489b1b38200c36e5ab8258faa -- Anna’s Archive.md",
+   "retire": [
+    "Reas, Casey; McWilliams, Chandler; Barendse, Jeroen - Form+Code in Design, Art, and Architecture - 2011.md"
+   ],
+   "files": [
+    {
+     "name": "Reas, Casey; McWilliams, Chandler; Barendse, Jeroen - Form+Code in Design, Art, and Architecture - 2011.md",
+     "path": "books/DOMAIN 3 Art + Computational Media/generative+art+creative+coding/Reas, Casey; McWilliams, Chandler; Barendse, Jeroen - Form+Code in Design, Art, and Architecture - 2011.md",
+     "bytes": 226370,
+     "year": 2010,
+     "edition": "First edition",
+     "edition_ordinal": 1,
+     "copyright_by": null,
+     "isbn": "9781568989372"
+    },
+    {
+     "name": "Form and code in design, art, and architecture -- Casey Reas_ Chandler McWilliams_ Jeroen Barendse_ Princeton -- Repr_, 2013 -- Princeton -- 9781568989372 -- 7ade4d6489b1b38200c36e5ab8258faa -- Anna’s Archive.md",
+     "path": "books/DOMAIN 3 Art + Computational Media/generative+art+creative+coding/Form and code in design, art, and architecture -- Casey Reas_ Chandler McWilliams_ Jeroen Barendse_ Princeton -- Repr_, 2013 -- Princeton -- 9781568989372 -- 7ade4d6489b1b38200c36e5ab8258faa -- Anna’s Archive.md",
+     "bytes": 240609,
+     "year": 2010,
+     "edition": "First edition",
+     "edition_ordinal": 1,
+     "copyright_by": null,
+     "isbn": "9781568989372"
+    }
+   ]
+  },
+  {
+   "isbn": "9781568989693",
+   "n": 2,
+   "excess": 1,
+   "declared_years": [
+    2004
+   ],
+   "declared_editions": [
+    1
+   ],
+   "decision_basis": "size_provisional",
+   "keeper": "Thinking with Type A Critical Guide for Designers, Writers, Editors, Students (Second and Revised Edition) (Ellen Lupton) (z-library.sk, 1lib.sk, z-lib.sk).md",
+   "retire": [
+    "[Ellen_Lupton]_Thinking_with_Type__A_Critical_Guid(z-lib.org).md"
+   ],
+   "files": [
+    {
+     "name": "[Ellen_Lupton]_Thinking_with_Type__A_Critical_Guid(z-lib.org).md",
+     "path": "books/DOMAIN 2 Design/visual+fundamentals/[Ellen_Lupton]_Thinking_with_Type__A_Critical_Guid(z-lib.org).md",
+     "bytes": 124154,
+     "year": 2004,
+     "edition": "First edition",
+     "edition_ordinal": 1,
+     "copyright_by": null,
+     "isbn": "9781568989693"
+    },
+    {
+     "name": "Thinking with Type A Critical Guide for Designers, Writers, Editors, Students (Second and Revised Edition) (Ellen Lupton) (z-library.sk, 1lib.sk, z-lib.sk).md",
+     "path": "books/DOMAIN 2 Design/visual+fundamentals/Thinking with Type A Critical Guide for Designers, Writers, Editors, Students (Second and Revised Edition) (Ellen Lupton) (z-library.sk, 1lib.sk, z-lib.sk).md",
+     "bytes": 383309,
+     "year": 2004,
+     "edition": "First edition",
+     "edition_ordinal": 1,
+     "copyright_by": null,
+     "isbn": "9781568989693"
+    }
+   ]
+  },
+  {
+   "isbn": "9781568989839",
+   "n": 2,
+   "excess": 1,
+   "declared_years": [
+    2010
+   ],
+   "declared_editions": [
+    2
+   ],
+   "decision_basis": "size_provisional",
+   "keeper": "How to Be a Graphic Designer without Losing Your Soul (New -- Adrian Shaughnessy; -- Lightning Source Inc_ (Tier 1), New York, 2010 -- Lightning -- 9781568989839 -- 7148a33670f572cac55f19e1e7c71e2d -- Anna’s Archive.md",
+   "retire": [
+    "How to Be a Graphic Designer Without Losing Your Soul (New Expanded Edition) (Adrian Shaughnessy) @.md"
+   ],
+   "files": [
+    {
+     "name": "How to Be a Graphic Designer without Losing Your Soul (New -- Adrian Shaughnessy; -- Lightning Source Inc_ (Tier 1), New York, 2010 -- Lightning -- 9781568989839 -- 7148a33670f572cac55f19e1e7c71e2d -- Anna’s Archive.md",
+     "path": "books/DOMAIN 4 Business/practice+economics/How to Be a Graphic Designer without Losing Your Soul (New -- Adrian Shaughnessy; -- Lightning Source Inc_ (Tier 1), New York, 2010 -- Lightning -- 9781568989839 -- 7148a33670f572cac55f19e1e7c71e2d -- Anna’s Archive.md",
+     "bytes": 511133,
+     "year": 2010,
+     "edition": "Second edition",
+     "edition_ordinal": 2,
+     "copyright_by": null,
+     "isbn": "9781568989839"
+    },
+    {
+     "name": "How to Be a Graphic Designer Without Losing Your Soul (New Expanded Edition) (Adrian Shaughnessy) @.md",
+     "path": "books/DOMAIN 4 Business/practice+economics/How to Be a Graphic Designer Without Losing Your Soul (New Expanded Edition) (Adrian Shaughnessy) @.md",
+     "bytes": 468076,
+     "year": 2010,
+     "edition": "Second edition",
+     "edition_ordinal": 2,
+     "copyright_by": null,
+     "isbn": "9781568989839"
+    }
+   ]
+  },
+  {
+   "isbn": "9781592537372",
+   "n": 2,
+   "excess": 1,
+   "declared_years": [
+    2011
+   ],
+   "declared_editions": [],
+   "decision_basis": "size_provisional",
+   "keeper": "365 habits of successful graphic designers  insider secrets from top designers on working smart and staying creative (Laurel Saville) (z-library.sk, 1lib.sk, z-lib.sk).md",
+   "retire": [
+    "[Laurel_Saville,_Joshua_Berger,_Steve_Gordon_Jr.,_(z-lib.org).md"
+   ],
+   "files": [
+    {
+     "name": "365 habits of successful graphic designers  insider secrets from top designers on working smart and staying creative (Laurel Saville) (z-library.sk, 1lib.sk, z-lib.sk).md",
+     "path": "books/DOMAIN 4 Business/practice+economics/365 habits of successful graphic designers  insider secrets from top designers on working smart and staying creative (Laurel Saville) (z-library.sk, 1lib.sk, z-lib.sk).md",
+     "bytes": 755325,
+     "year": 2011,
+     "edition": null,
+     "edition_ordinal": null,
+     "copyright_by": null,
+     "isbn": "9781592537372"
+    },
+    {
+     "name": "[Laurel_Saville,_Joshua_Berger,_Steve_Gordon_Jr.,_(z-lib.org).md",
+     "path": "books/DOMAIN 4 Business/practice+economics/[Laurel_Saville,_Joshua_Berger,_Steve_Gordon_Jr.,_(z-lib.org).md",
+     "bytes": 665994,
+     "year": 2011,
+     "edition": null,
+     "edition_ordinal": null,
+     "copyright_by": null,
+     "isbn": "9781592537372"
+    }
+   ]
+  },
+  {
+   "isbn": "9781621535355",
+   "n": 2,
+   "excess": 1,
+   "declared_years": [
+    2016
+   ],
+   "declared_editions": [
+    2
+   ],
+   "decision_basis": "size_provisional",
+   "keeper": "*Alex W. White Listening to Type Making Language.md",
+   "retire": [
+    "_Alex W. White Listening to Type Making Language.md"
+   ],
+   "files": [
+    {
+     "name": "_Alex W. White Listening to Type Making Language.md",
+     "path": "books/DOMAIN 2 Design/visual+fundamentals/_Alex W. White Listening to Type Making Language.md",
+     "bytes": 613553,
+     "year": 2016,
+     "edition": "2nd Edition",
+     "edition_ordinal": 2,
+     "copyright_by": null,
+     "isbn": "9781621535355"
+    },
+    {
+     "name": "*Alex W. White Listening to Type Making Language.md",
+     "path": "books/DOMAIN 2 Design/visual+fundamentals/*Alex W. White Listening to Type Making Language.md",
+     "bytes": 628496,
+     "year": 2016,
+     "edition": "2nd Edition",
+     "edition_ordinal": 2,
+     "copyright_by": null,
+     "isbn": "9781621535355"
+    }
+   ]
+  },
+  {
+   "isbn": "9781621538110",
+   "n": 2,
+   "excess": 1,
+   "declared_years": [
+    2022
+   ],
+   "declared_editions": [
+    6
+   ],
+   "decision_basis": "size_provisional",
+   "keeper": "Legal Guide for the Visual Artist Tad Crawford; M. J. Bogatin liber3.md",
+   "retire": [
+    "Legal Guide for the Visual Artist Tad Crawford_ M. J. Bogatin liber3.md"
+   ],
+   "files": [
+    {
+     "name": "Legal Guide for the Visual Artist Tad Crawford; M. J. Bogatin liber3.md",
+     "path": "books/DOMAIN 4 Business/practice+economics/Legal Guide for the Visual Artist Tad Crawford; M. J. Bogatin liber3.md",
+     "bytes": 1422977,
+     "year": 2022,
+     "edition": "sixth edition",
+     "edition_ordinal": 6,
+     "copyright_by": "Tad Crawford",
+     "isbn": "9781621538110"
+    },
+    {
+     "name": "Legal Guide for the Visual Artist Tad Crawford_ M. J. Bogatin liber3.md",
+     "path": "books/DOMAIN 4 Business/practice+economics/Legal Guide for the Visual Artist Tad Crawford_ M. J. Bogatin liber3.md",
+     "bytes": 1234619,
+     "year": 2022,
+     "edition": "sixth edition",
+     "edition_ordinal": 6,
+     "copyright_by": "Tad Crawford",
+     "isbn": "9781621538110"
+    }
+   ]
+  },
+  {
+   "isbn": "9781633693685",
+   "n": 2,
+   "excess": 1,
+   "declared_years": [
+    2018
+   ],
+   "declared_editions": [],
+   "decision_basis": "declared_year",
+   "keeper": "The Harvard Business Review Entrepreneur_s Handbook.md",
+   "retire": [
+    "The Harvard Business Review Entrepreneur's Handbook.md"
+   ],
+   "files": [
+    {
+     "name": "The Harvard Business Review Entrepreneur's Handbook.md",
+     "path": "books/DOMAIN 4 Business/practice+economics/The Harvard Business Review Entrepreneur's Handbook.md",
+     "bytes": 540622,
+     "year": null,
+     "edition": null,
+     "edition_ordinal": null,
+     "copyright_by": null,
+     "isbn": "9781633693685"
+    },
+    {
+     "name": "The Harvard Business Review Entrepreneur_s Handbook.md",
+     "path": "books/DOMAIN 4 Business/practice+economics/The Harvard Business Review Entrepreneur_s Handbook.md",
+     "bytes": 470127,
+     "year": 2018,
+     "edition": null,
+     "edition_ordinal": null,
+     "copyright_by": null,
+     "isbn": "9781633693685"
+    }
+   ]
+  },
+  {
+   "isbn": "9781647826765",
+   "n": 2,
+   "excess": 1,
+   "declared_years": [
+    1997
+   ],
+   "declared_editions": [],
+   "decision_basis": "size_provisional",
+   "keeper": "Clayton M. Christensen - The Innovator’s Dilemma When New Technologies Cause Great Firms to Fail (for dasgfsdg dgafdasg) - 2024.md",
+   "retire": [
+    "The Innovator_s Dilemma, with a New Foreword_ When New -- Clayton M_ Christensen, Marc Benioff -- Boston, Massachusetts, 2024 -- Harvard Business -- 9781647826765 -- a59e96922fa14713e58cd764a3e4195c -- Anna’s Archive.md"
+   ],
+   "files": [
+    {
+     "name": "The Innovator_s Dilemma, with a New Foreword_ When New -- Clayton M_ Christensen, Marc Benioff -- Boston, Massachusetts, 2024 -- Harvard Business -- 9781647826765 -- a59e96922fa14713e58cd764a3e4195c -- Anna’s Archive.md",
+     "path": "books/DOMAIN 4 Business/strategy+brand/The Innovator_s Dilemma, with a New Foreword_ When New -- Clayton M_ Christensen, Marc Benioff -- Boston, Massachusetts, 2024 -- Harvard Business -- 9781647826765 -- a59e96922fa14713e58cd764a3e4195c -- Anna’s Archive.md",
+     "bytes": 581132,
+     "year": 1997,
+     "edition": null,
+     "edition_ordinal": null,
+     "copyright_by": null,
+     "isbn": "9781647826765"
+    },
+    {
+     "name": "Clayton M. Christensen - The Innovator’s Dilemma When New Technologies Cause Great Firms to Fail (for dasgfsdg dgafdasg) - 2024.md",
+     "path": "books/DOMAIN 0 Systems + Decision/decision+strategy/Clayton M. Christensen - The Innovator’s Dilemma When New Technologies Cause Great Firms to Fail (for dasgfsdg dgafdasg) - 2024.md",
+     "bytes": 709010,
+     "year": 1997,
+     "edition": null,
+     "edition_ordinal": null,
+     "copyright_by": null,
+     "isbn": "9781647826765"
+    }
+   ]
+  },
+  {
+   "isbn": "9781737475705",
+   "n": 2,
+   "excess": 1,
+   "declared_years": [
+    2021
+   ],
+   "declared_editions": [],
+   "decision_basis": "size_provisional",
+   "keeper": "$100M Offers How To Make Offers So Good People Feel Stupid.md",
+   "retire": [
+    "100M Offers How To Make Offers So Good People Feel Stupid Saying No (Alex Hormozi) (Z-Library).md"
+   ],
+   "files": [
+    {
+     "name": "100M Offers How To Make Offers So Good People Feel Stupid Saying No (Alex Hormozi) (Z-Library).md",
+     "path": "books/DOMAIN 4 Business/organizations+leadership/100M Offers How To Make Offers So Good People Feel Stupid Saying No (Alex Hormozi) (Z-Library).md",
+     "bytes": 269067,
+     "year": 2021,
+     "edition": null,
+     "edition_ordinal": null,
+     "copyright_by": "Alex Hormozi",
+     "isbn": "9781737475705"
+    },
+    {
+     "name": "$100M Offers How To Make Offers So Good People Feel Stupid.md",
+     "path": "books/DOMAIN 4 Business/marketing+growth/$100M Offers How To Make Offers So Good People Feel Stupid.md",
+     "bytes": 294153,
+     "year": 2021,
+     "edition": null,
+     "edition_ordinal": null,
+     "copyright_by": "Alex Hormozi",
+     "isbn": "9781737475705"
+    }
+   ]
+  },
+  {
+   "isbn": "9781781171387",
+   "n": 2,
+   "excess": 1,
+   "declared_years": [],
+   "declared_editions": [],
+   "decision_basis": "size_provisional",
+   "keeper": "Don't Get a Job, Build a Business.md",
+   "retire": [
+    "Don_t Get a Job, Build a Business.md"
+   ],
+   "files": [
+    {
+     "name": "Don't Get a Job, Build a Business.md",
+     "path": "books/DOMAIN 4 Business/practice+economics/Don't Get a Job, Build a Business.md",
+     "bytes": 314257,
+     "year": null,
+     "edition": null,
+     "edition_ordinal": null,
+     "copyright_by": null,
+     "isbn": "9781781171387"
+    },
+    {
+     "name": "Don_t Get a Job, Build a Business.md",
+     "path": "books/DOMAIN 4 Business/practice+economics/Don_t Get a Job, Build a Business.md",
+     "bytes": 277041,
+     "year": null,
+     "edition": null,
+     "edition_ordinal": null,
+     "copyright_by": null,
+     "isbn": "9781781171387"
+    }
+   ]
+  },
+  {
+   "isbn": "9781806029570",
+   "n": 2,
+   "excess": 1,
+   "declared_years": [
+    2026
+   ],
+   "declared_editions": [],
+   "decision_basis": "size_provisional",
+   "keeper": "Agentic Architectural Patterns for Building Multi-Agent -- Ali Arsanjani, Juan Pablo Bustos -- 2026 -- Packt Publishing -- isbn13 9781806029570 -- 142146213e058c41e51d851292512a58 -- Anna’s Archive.md",
+   "retire": [
+    "Agentic Architectural Patterns for Building Multi-Agent Systems.md"
+   ],
+   "files": [
+    {
+     "name": "Agentic Architectural Patterns for Building Multi-Agent Systems.md",
+     "path": "books/DOMAIN 6 AI + Computing/ai+engineering+agents/Agentic Architectural Patterns for Building Multi-Agent Systems.md",
+     "bytes": 1126126,
+     "year": 2026,
+     "edition": null,
+     "edition_ordinal": null,
+     "copyright_by": null,
+     "isbn": "9781806029570"
+    },
+    {
+     "name": "Agentic Architectural Patterns for Building Multi-Agent -- Ali Arsanjani, Juan Pablo Bustos -- 2026 -- Packt Publishing -- isbn13 9781806029570 -- 142146213e058c41e51d851292512a58 -- Anna’s Archive.md",
+     "path": "books/DOMAIN 6 AI + Computing/ai+engineering+agents/Agentic Architectural Patterns for Building Multi-Agent -- Ali Arsanjani, Juan Pablo Bustos -- 2026 -- Packt Publishing -- isbn13 9781806029570 -- 142146213e058c41e51d851292512a58 -- Anna’s Archive.md",
+     "bytes": 3618618,
+     "year": 2026,
+     "edition": null,
+     "edition_ordinal": null,
+     "copyright_by": null,
+     "isbn": "9781806029570"
+    }
+   ]
+  },
+  {
+   "isbn": "9781847889515",
+   "n": 2,
+   "excess": 1,
+   "declared_years": [
+    2012
+   ],
+   "declared_editions": [],
+   "decision_basis": "size_provisional",
+   "keeper": "Color and design.md",
+   "retire": [
+    "Martinson, Barbara, DeLong, Marilyn - Color and Design - 2012.md"
+   ],
+   "files": [
+    {
+     "name": "Martinson, Barbara, DeLong, Marilyn - Color and Design - 2012.md",
+     "path": "books/DOMAIN 2 Design/visual+fundamentals/Martinson, Barbara, DeLong, Marilyn - Color and Design - 2012.md",
+     "bytes": 665331,
+     "year": 2012,
+     "edition": null,
+     "edition_ordinal": null,
+     "copyright_by": null,
+     "isbn": "9781847889515"
+    },
+    {
+     "name": "Color and design.md",
+     "path": "books/DOMAIN 2 Design/visual+fundamentals/Color and design.md",
+     "bytes": 696988,
+     "year": 2012,
+     "edition": null,
+     "edition_ordinal": null,
+     "copyright_by": null,
+     "isbn": "9781847889515"
+    }
+   ]
+  },
+  {
+   "isbn": "9781856698788",
+   "n": 2,
+   "excess": 1,
+   "declared_years": [
+    2005
+   ],
+   "declared_editions": [
+    2
+   ],
+   "decision_basis": "size_provisional",
+   "keeper": "David Hornung - Color 2nd Edition - 2013.md",
+   "retire": [
+    "Color A Workshop for Artists and Designers David Hornung liber3.md"
+   ],
+   "files": [
+    {
+     "name": "Color A Workshop for Artists and Designers David Hornung liber3.md",
+     "path": "books/DOMAIN 2 Design/visual+fundamentals/Color A Workshop for Artists and Designers David Hornung liber3.md",
+     "bytes": 279182,
+     "year": 2005,
+     "edition": "Second Edition",
+     "edition_ordinal": 2,
+     "copyright_by": null,
+     "isbn": "9781856698788"
+    },
+    {
+     "name": "David Hornung - Color 2nd Edition - 2013.md",
+     "path": "books/DOMAIN 2 Design/visual+fundamentals/David Hornung - Color 2nd Edition - 2013.md",
+     "bytes": 286300,
+     "year": 2005,
+     "edition": "Second Edition",
+     "edition_ordinal": 2,
+     "copyright_by": null,
+     "isbn": "9781856698788"
+    }
+   ]
+  },
+  {
+   "isbn": "9781935182627",
+   "n": 2,
+   "excess": 1,
+   "declared_years": [
+    2011
+   ],
+   "declared_editions": [],
+   "decision_basis": "size_provisional",
+   "keeper": "Generative Art _ A Practical Guide Using Processing -- Matt  Pearson -- Pap_Psc, 2011 -- Manning Publications Co_ LLC -- 9781638352433 -- 6feaa18e048c4a229030d32609e63f3f -- Anna’s Archive.md",
+   "retire": [
+    "[Matt_Pearson]_Generative_Art(BookFi.org).md"
+   ],
+   "files": [
+    {
+     "name": "[Matt_Pearson]_Generative_Art(BookFi.org).md",
+     "path": "books/DOMAIN 6 AI + Computing/programming/[Matt_Pearson]_Generative_Art(BookFi.org).md",
+     "bytes": 309831,
+     "year": 2011,
+     "edition": null,
+     "edition_ordinal": null,
+     "copyright_by": null,
+     "isbn": "9781935182627"
+    },
+    {
+     "name": "Generative Art _ A Practical Guide Using Processing -- Matt  Pearson -- Pap_Psc, 2011 -- Manning Publications Co_ LLC -- 9781638352433 -- 6feaa18e048c4a229030d32609e63f3f -- Anna’s Archive.md",
+     "path": "books/DOMAIN 3 Art + Computational Media/generative+art+creative+coding/Generative Art _ A Practical Guide Using Processing -- Matt  Pearson -- Pap_Psc, 2011 -- Manning Publications Co_ LLC -- 9781638352433 -- 6feaa18e048c4a229030d32609e63f3f -- Anna’s Archive.md",
+     "bytes": 317262,
+     "year": 2011,
+     "edition": null,
+     "edition_ordinal": null,
+     "copyright_by": null,
+     "isbn": "9781935182627"
+    }
+   ]
+  },
+  {
+   "isbn": "9781937557072",
+   "n": 2,
+   "excess": 1,
+   "declared_years": [
+    2014
+   ],
+   "declared_editions": [],
+   "decision_basis": "size_provisional",
+   "keeper": "On Web Typography Jason Santa Maria liber3.md",
+   "retire": [
+    "Jason-Santa-Maria_On-Web-Typography.md"
+   ],
+   "files": [
+    {
+     "name": "On Web Typography Jason Santa Maria liber3.md",
+     "path": "books/DOMAIN 2 Design/visual+fundamentals/On Web Typography Jason Santa Maria liber3.md",
+     "bytes": 224232,
+     "year": 2014,
+     "edition": null,
+     "edition_ordinal": null,
+     "copyright_by": null,
+     "isbn": "9781937557072"
+    },
+    {
+     "name": "Jason-Santa-Maria_On-Web-Typography.md",
+     "path": "books/DOMAIN 2 Design/visual+fundamentals/Jason-Santa-Maria_On-Web-Typography.md",
+     "bytes": 209134,
+     "year": 2014,
+     "edition": null,
+     "edition_ordinal": null,
+     "copyright_by": null,
+     "isbn": "9781937557072"
+    }
+   ]
+  },
+  {
+   "isbn": "9781937557157",
+   "n": 2,
+   "excess": 1,
+   "declared_years": [
+    2014
+   ],
+   "declared_editions": [],
+   "decision_basis": "size_provisional",
+   "keeper": "Youre My Favorite Client by Mike Monteiro.md",
+   "retire": [
+    "You ́re My Favorite Client_Mike Monteiro_liber3.md"
+   ],
+   "files": [
+    {
+     "name": "Youre My Favorite Client by Mike Monteiro.md",
+     "path": "books/DOMAIN 4 Business/practice+economics/Youre My Favorite Client by Mike Monteiro.md",
+     "bytes": 240936,
+     "year": 2014,
+     "edition": null,
+     "edition_ordinal": null,
+     "copyright_by": null,
+     "isbn": "9781937557157"
+    },
+    {
+     "name": "You ́re My Favorite Client_Mike Monteiro_liber3.md",
+     "path": "books/DOMAIN 4 Business/practice+economics/You ́re My Favorite Client_Mike Monteiro_liber3.md",
+     "bytes": 239638,
+     "year": 2014,
+     "edition": null,
+     "edition_ordinal": null,
+     "copyright_by": null,
+     "isbn": "9781937557157"
+    }
+   ]
+  },
+  {
+   "isbn": "9781959029885",
+   "n": 2,
+   "excess": 1,
+   "declared_years": [
+    2023
+   ],
+   "declared_editions": [],
+   "decision_basis": "size_provisional",
+   "keeper": "Closing the Loop Systems Thinking for Designers.md",
+   "retire": [
+    "Closing the Loop Systems Thinking for Designers (Sheryl Cababa) (Z-Library).md"
+   ],
+   "files": [
+    {
+     "name": "Closing the Loop Systems Thinking for Designers (Sheryl Cababa) (Z-Library).md",
+     "path": "books/DOMAIN 2 Design/communication+design/Closing the Loop Systems Thinking for Designers (Sheryl Cababa) (Z-Library).md",
+     "bytes": 474390,
+     "year": 2023,
+     "edition": null,
+     "edition_ordinal": null,
+     "copyright_by": null,
+     "isbn": "9781959029885"
+    },
+    {
+     "name": "Closing the Loop Systems Thinking for Designers.md",
+     "path": "books/DOMAIN 2 Design/practice+process/Closing the Loop Systems Thinking for Designers.md",
+     "bytes": 587235,
+     "year": 2023,
+     "edition": null,
+     "edition_ordinal": null,
+     "copyright_by": null,
+     "isbn": "9781959029885"
+    }
+   ]
+  },
+  {
+   "isbn": "9783110205152",
+   "n": 2,
+   "excess": 1,
+   "declared_years": [
+    2009
+   ],
+   "declared_editions": [
+    2
+   ],
+   "decision_basis": "size_provisional",
+   "keeper": "Multimodal Metaphor ( etc.) (z-library.sk, 1lib.sk, z-lib.sk).md",
+   "retire": [
+    "[Charles-J.-Forceville,-Eduardo-Urios-Aparisi,-Cha(z-lib.org).md"
+   ],
+   "files": [
+    {
+     "name": "[Charles-J.-Forceville,-Eduardo-Urios-Aparisi,-Cha(z-lib.org).md",
+     "path": "books/DOMAIN 2 Design/communication+design/[Charles-J.-Forceville,-Eduardo-Urios-Aparisi,-Cha(z-lib.org).md",
+     "bytes": 1044448,
+     "year": 2009,
+     "edition": "second life in a revised and expanded edition",
+     "edition_ordinal": 2,
+     "copyright_by": "Walter de Gruyter GmbH",
+     "isbn": "9783110205152"
+    },
+    {
+     "name": "Multimodal Metaphor ( etc.) (z-library.sk, 1lib.sk, z-lib.sk).md",
+     "path": "books/DOMAIN 2 Design/communication+design/Multimodal Metaphor ( etc.) (z-library.sk, 1lib.sk, z-lib.sk).md",
+     "bytes": 1044450,
+     "year": 2009,
+     "edition": "second life in a revised and expanded edition",
+     "edition_ordinal": 2,
+     "copyright_by": "Walter de Gruyter GmbH",
+     "isbn": "9783110205152"
+    }
+   ]
+  },
+  {
+   "isbn": "9789063693152",
+   "n": 2,
+   "excess": 1,
+   "declared_years": [
+    2013
+   ],
+   "declared_editions": [],
+   "decision_basis": "size_provisional",
+   "keeper": "Salenbacher, Jürgen, 1970- author - Creative personal branding create opportunities, grow personally, differentiate yourself the strategy to answer what's n - 2022.md",
+   "retire": [
+    "Creative personal branding _ create opportunities, grow -- Salenbacher, Jürgen, 1970- author -- Lightning Source Inc_ (Tier 2), Amsterdam, 2013 -- 9789063693152 -- cbc4888ec8f31ce2eff693721a233e72 -- Anna’s Archive.md"
+   ],
+   "files": [
+    {
+     "name": "Salenbacher, Jürgen, 1970- author - Creative personal branding create opportunities, grow personally, differentiate yourself the strategy to answer what's n - 2022.md",
+     "path": "books/DOMAIN 4 Business/practice+economics/Salenbacher, Jürgen, 1970- author - Creative personal branding create opportunities, grow personally, differentiate yourself the strategy to answer what's n - 2022.md",
+     "bytes": 256778,
+     "year": 2013,
+     "edition": null,
+     "edition_ordinal": null,
+     "copyright_by": null,
+     "isbn": "9789063693152"
+    },
+    {
+     "name": "Creative personal branding _ create opportunities, grow -- Salenbacher, Jürgen, 1970- author -- Lightning Source Inc_ (Tier 2), Amsterdam, 2013 -- 9789063693152 -- cbc4888ec8f31ce2eff693721a233e72 -- Anna’s Archive.md",
+     "path": "books/DOMAIN 4 Business/marketing+growth/Creative personal branding _ create opportunities, grow -- Salenbacher, Jürgen, 1970- author -- Lightning Source Inc_ (Tier 2), Amsterdam, 2013 -- 9789063693152 -- cbc4888ec8f31ce2eff693721a233e72 -- Anna’s Archive.md",
+     "bytes": 230591,
+     "year": 2013,
+     "edition": null,
+     "edition_ordinal": null,
+     "copyright_by": null,
+     "isbn": "9789063693152"
+    }
+   ]
+  },
+  {
+   "isbn": "9798341621718",
+   "n": 2,
+   "excess": 1,
+   "declared_years": [
+    2025,
+    2026
+   ],
+   "declared_editions": [
+    1
+   ],
+   "decision_basis": "declared_year",
+   "keeper": "Hands-On RAG for Production Design, Develop, and Deploy Production-Ready RAG Applications (Ofer Mendelevitch, Forrest Bao) (z-library.sk, 1lib.sk, z-lib.sk).md",
+   "retire": [
+    "Hands-On RAG for Production (for Raymond Rhine) (First Early Release) (Ofer Mendelevitch, Forrest Bao) (z-library.sk, 1lib.sk, z-lib.sk).md"
+   ],
+   "files": [
+    {
+     "name": "Hands-On RAG for Production (for Raymond Rhine) (First Early Release) (Ofer Mendelevitch, Forrest Bao) (z-library.sk, 1lib.sk, z-lib.sk).md",
+     "path": "books/DOMAIN 6 AI + Computing/ai+engineering+agents/Hands-On RAG for Production (for Raymond Rhine) (First Early Release) (Ofer Mendelevitch, Forrest Bao) (z-library.sk, 1lib.sk, z-lib.sk).md",
+     "bytes": 90699,
+     "year": 2025,
+     "edition": "First Edition",
+     "edition_ordinal": 1,
+     "copyright_by": null,
+     "isbn": "9798341621718"
+    },
+    {
+     "name": "Hands-On RAG for Production Design, Develop, and Deploy Production-Ready RAG Applications (Ofer Mendelevitch, Forrest Bao) (z-library.sk, 1lib.sk, z-lib.sk).md",
+     "path": "books/DOMAIN 6 AI + Computing/llm+applications/Hands-On RAG for Production Design, Develop, and Deploy Production-Ready RAG Applications (Ofer Mendelevitch, Forrest Bao) (z-library.sk, 1lib.sk, z-lib.sk).md",
+     "bytes": 1099649,
+     "year": 2026,
+     "edition": "First Edition",
+     "edition_ordinal": 1,
+     "copyright_by": null,
+     "isbn": "9798341621718"
+    }
+   ]
+  },
+  {
+   "isbn": "9798341634756",
+   "n": 2,
+   "excess": 1,
+   "declared_years": [
+    2025
+   ],
+   "declared_editions": [
+    1
+   ],
+   "decision_basis": "size_provisional",
+   "keeper": "Beyond Vibe Coding_ From Coder to AI-Era Developer -- Addy Osmani -- ISBN_ 979-8-341-63475-6_, 2025 -- O'Reilly Media, Inc_ -- f0473318f8e70e15c253b9c07075d409 -- Anna’s Archive.md",
+   "retire": [
+    "Beyond Vibe Coding (for True Epub) (Addy Osmani) (z-library.sk, 1lib.sk, z-lib.sk).md"
+   ],
+   "files": [
+    {
+     "name": "Beyond Vibe Coding (for True Epub) (Addy Osmani) (z-library.sk, 1lib.sk, z-lib.sk).md",
+     "path": "books/DOMAIN 6 AI + Computing/programming/Beyond Vibe Coding (for True Epub) (Addy Osmani) (z-library.sk, 1lib.sk, z-lib.sk).md",
+     "bytes": 591307,
+     "year": 2025,
+     "edition": "First Edition",
+     "edition_ordinal": 1,
+     "copyright_by": null,
+     "isbn": "9798341634756"
+    },
+    {
+     "name": "Beyond Vibe Coding_ From Coder to AI-Era Developer -- Addy Osmani -- ISBN_ 979-8-341-63475-6_, 2025 -- O'Reilly Media, Inc_ -- f0473318f8e70e15c253b9c07075d409 -- Anna’s Archive.md",
+     "path": "books/DOMAIN 6 AI + Computing/ai-augmented+work/Beyond Vibe Coding_ From Coder to AI-Era Developer -- Addy Osmani -- ISBN_ 979-8-341-63475-6_, 2025 -- O'Reilly Media, Inc_ -- f0473318f8e70e15c253b9c07075d409 -- Anna’s Archive.md",
+     "bytes": 876348,
+     "year": 2025,
+     "edition": "First Edition",
+     "edition_ordinal": 1,
+     "copyright_by": null,
+     "isbn": "9798341634756"
+    }
+   ]
+  },
+  {
+   "isbn": "9798341660199",
+   "n": 2,
+   "excess": 1,
+   "declared_years": [
+    2026
+   ],
+   "declared_editions": [
+    1
+   ],
+   "decision_basis": "size_provisional",
+   "keeper": "Web Performance Engineering in the Age of AI Mastering Speed and Quality for AI-Generated Applications (Addy Osmani) (z-library.sk, 1lib.sk, z-lib.sk).md",
+   "retire": [
+    "Web Performance Engineering in the Age of AI (for Raymond -- Addy Osmani -- 2025 -- O'Reilly Media, Inc_ -- 92dcaac13346f615d5328ef1137b8c8f -- Anna’s Archive.md"
+   ],
+   "files": [
+    {
+     "name": "Web Performance Engineering in the Age of AI Mastering Speed and Quality for AI-Generated Applications (Addy Osmani) (z-library.sk, 1lib.sk, z-lib.sk).md",
+     "path": "books/DOMAIN 6 AI + Computing/ai+engineering+agents/Web Performance Engineering in the Age of AI Mastering Speed and Quality for AI-Generated Applications (Addy Osmani) (z-library.sk, 1lib.sk, z-lib.sk).md",
+     "bytes": 827541,
+     "year": 2026,
+     "edition": "First Edition",
+     "edition_ordinal": 1,
+     "copyright_by": null,
+     "isbn": "9798341660199"
+    },
+    {
+     "name": "Web Performance Engineering in the Age of AI (for Raymond -- Addy Osmani -- 2025 -- O'Reilly Media, Inc_ -- 92dcaac13346f615d5328ef1137b8c8f -- Anna’s Archive.md",
+     "path": "books/DOMAIN 6 AI + Computing/programming/Web Performance Engineering in the Age of AI (for Raymond -- Addy Osmani -- 2025 -- O'Reilly Media, Inc_ -- 92dcaac13346f615d5328ef1137b8c8f -- Anna’s Archive.md",
+     "bytes": 113305,
+     "year": 2026,
+     "edition": "First Edition",
+     "edition_ordinal": 1,
+     "copyright_by": null,
+     "isbn": "9798341660199"
+    }
+   ]
+  },
+  {
+   "isbn": "9798341666382",
+   "n": 2,
+   "excess": 1,
+   "declared_years": [
+    2027
+   ],
+   "declared_editions": [
+    1
+   ],
+   "decision_basis": "size_provisional",
+   "keeper": "Building AI Agent Platforms (for Isabel Garcia) -- Ben O'Mahony and Fabian Nonnenmacher -- 2026 -- O'Reilly Media, Inc_ -- 0cd870ebd42c3c37eb0a817985df2e9e -- Anna’s Archive.md",
+   "retire": [
+    "Building AI Agent Platforms (for Isabel Garcia) (Ben OMahony and Fabian Nonnenmacher) (z-library.sk, 1lib.sk, z-lib.sk).md"
+   ],
+   "files": [
+    {
+     "name": "Building AI Agent Platforms (for Isabel Garcia) -- Ben O'Mahony and Fabian Nonnenmacher -- 2026 -- O'Reilly Media, Inc_ -- 0cd870ebd42c3c37eb0a817985df2e9e -- Anna’s Archive.md",
+     "path": "books/DOMAIN 6 AI + Computing/ai+agents/Building AI Agent Platforms (for Isabel Garcia) -- Ben O'Mahony and Fabian Nonnenmacher -- 2026 -- O'Reilly Media, Inc_ -- 0cd870ebd42c3c37eb0a817985df2e9e -- Anna’s Archive.md",
+     "bytes": 152213,
+     "year": 2027,
+     "edition": "First Edition",
+     "edition_ordinal": 1,
+     "copyright_by": null,
+     "isbn": "9798341666382"
+    },
+    {
+     "name": "Building AI Agent Platforms (for Isabel Garcia) (Ben OMahony and Fabian Nonnenmacher) (z-library.sk, 1lib.sk, z-lib.sk).md",
+     "path": "books/DOMAIN 6 AI + Computing/ai+engineering+agents/Building AI Agent Platforms (for Isabel Garcia) (Ben OMahony and Fabian Nonnenmacher) (z-library.sk, 1lib.sk, z-lib.sk).md",
+     "bytes": 149140,
+     "year": 2027,
+     "edition": "First Edition",
+     "edition_ordinal": 1,
+     "copyright_by": null,
+     "isbn": "9798341666382"
+    }
+   ]
+  }
+ ]
+}

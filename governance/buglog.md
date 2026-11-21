@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1708 decisions (census stamp fa5d1c9f361e09cf, 2026-11-19) · 1517 bugs (390 open / 1125 closed / 2 held; highest OPEN = BUG-1675) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1709 decisions (census stamp 6d5867f176d120af, 2026-11-19) · 1524 bugs (395 open / 1127 closed / 2 held; highest OPEN = BUG-1682) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1708 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 969 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1708, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1709 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 970 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1709, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 390 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 16 · 🟧 HIGH 115 · 🟨 MED 206 · 🟩 LOW 53 · UNLABELLED 0 (BUG-757) of 390 open.
+> Open BUGS by severity (population = the census's 395 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 18 · 🟧 HIGH 117 · 🟨 MED 207 · 🟩 LOW 53 · UNLABELLED 0 (BUG-757) of 395 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -63,9 +63,9 @@
 >
 > _the face is a VIEW: 12 of 82 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 >
-> **Open bugs, most severe first:** 🟥 BUG-1669 · 🟥 BUG-1673 · 🟥 BUG-1675 · 🟥 BUG-264 · 🟥 BUG-464 · 🟥 BUG-465 · 🟥 BUG-468 · 🟥 BUG-475 · 🟥 BUG-484 · 🟥 BUG-524 · 🟥 BUG-559 · 🟥 BUG-638.
+> **Open bugs, most severe first:** 🟥 BUG-1669 · 🟥 BUG-1675 · 🟥 BUG-1677 · 🟥 BUG-1679 · 🟥 BUG-1681 · 🟥 BUG-264 · 🟥 BUG-464 · 🟥 BUG-465 · 🟥 BUG-468 · 🟥 BUG-475 · 🟥 BUG-484 · 🟥 BUG-524.
 >
-> _the face is a VIEW: 12 of 390 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 395 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 <!-- GOV-INDEX:END -->
 
 <!-- GOV-HISTORY:START (D-2981/D-2986) - below this line a face makes NO LIVE CLAIM: the INDEX sections are declared HAND INDEXES (row-joined on every run of the rail, never the authority) and the rest is DATED HISTORY (append-only). The DERIVED block above is the ONE authority for the current state. -->
@@ -57291,3 +57291,385 @@ list with a reason per entry (the same shape as the ceiling pattern), and ship `
 
 Re-take (the measurement that proves the gap):
 python3 -c "import pathlib;t=''.join(p.read_text(errors='ignore') for p in pathlib.Path('.').rglob('*.py'));print('pre_s1_5 call sites:',t.count('pre_s1_5'))"
+
+## BUG-1669 UPDATE (2026-11-21) — THE FIRST ENTRY UNDERSTATED IT: **ZERO** DECLARED POINTS ARE WIRED, NOT ONE
+
+The entry above says "only `pre_s0` has a call site". That is WRONG, and it was wrong in the direction that flatters
+the tree: `grep -rn "pre_s0\|pre_s1_5" --include="*.py"` finds the two names in exactly ONE file — as prose inside
+`pipeline/ingest_gate.py`'s module docstring — and in scratch scripts under `temp/`. There is **no call site for
+either point**. `apply_ingest_door()` is invoked once from `stage0_convert.py:635` and carries **no point label**, so
+the config describes two doors, the code has one unlabelled door, and nothing could tell which point was running.
+
+WHY THE ERROR MATTERED. A claim of "one of two wired" reads as a partial gap. The measured fact — "zero of two
+wired, and the single invocation cannot say which point it is" — is a different defect with a different remedy: the
+door must CARRY its point, not merely be called.
+
+THE INSTRUMENT NOW EXISTS AND IT FIRES. `scripts/check_declared_call_points.py` (selftest 6/6) parses every
+top-level `config/*.yaml` for `points`/`hooks`/`call_sites`, and requires each declared name to appear in a `.py`
+file as a SYMBOL — an identifier or a NON-DOCSTRING string constant. A docstring mention cannot satisfy it, which is
+the exact shape of this defect. On this tree it reports:
+
+  FAIL declared-point join: 2 fault(s) across 2 declared point(s)
+    - ingest_identity_gate.yaml: 'pre_s0' is declared but NO .py file references it as a symbol
+    - ingest_identity_gate.yaml: 'pre_s1_5' is declared but NO .py file references it as a symbol
+
+ITS OWN FIRST VERSION PASSED THIS TREE, and the reason is the defect it hunts: the rail's selftest fixtures contain
+`"pre_s0"` as a string constant, so the instrument counted ITS OWN TEST DATA as a call site. It now excludes exactly
+one file — itself — and the exclusion is declared in code with that measurement as its reason. An instrument that
+certifies itself is not an instrument.
+
+STATUS: rail BUILT and RED (correctly). NOT yet in `scripts/preflight_commit.py` — it joins the commit boundary
+only after its selftest is green in the ladder, per BUG-1675's ordered fix. Wiring the two points (or deleting them
+from the declaration and recording that the door is single-point) remains BUG-1669's open work.
+
+Re-take:
+python3 scripts/check_declared_call_points.py ; echo "rc=$?"
+
+## BUG-1671 UPDATE (2026-11-21) — OWNER APPROVED ALL NINE RULINGS; RETIREMENT CHANGES **4** CONVERGENT ROWS, AND THE ELECTION IS BLIND TO THE WORSE HALF
+
+**OWNER WORD (2026-11-21): approved as recommended** — retire the loser in rulings 1-5 and 7-9, KEEP BOTH copies of
+`Hooked` (the 15,959-byte file is the *Supplemental Workbook*, a different publication whose identity was collapsed
+wrongly), and keep the larger copy everywhere the rule decided (25 works).
+
+**WHAT RETIREMENT DOES TO CONVERGENCE — MEASURED, and it corrects an earlier claim of mine.** Resolved with the
+DECLARED resolver (`book_metadata.resolve_source_id`, sanitised lookup + declared fallback), not a raw dict lookup:
+of 39 retire/keeper pairs, **36 share ONE canonical id** — for those, retirement changes `source_ids`,
+`source_diversity` and `is_convergent` for **nothing**, because the identity already collapsed them. **3 pairs share
+DIFFERENT ids** (`The Elements of Typographic Style v3.0` fragment, and the two PDF/MD article pairs), and retiring
+those corrects a **false** convergence: exactly **4 rows drop from 2 identities to 1** and become honest
+single-source rows —
+
+  Tightly Coupled Discovery-delivery Feedback Loop   (Continuous Discovery Habits, two .md copies, 2 ids -> 1)
+  Balanced Discovery Approach                        (idem)
+  Digital Typefoundry Evolution                      (Bringhurst fragment vs full text, 2 ids -> 1)
+  Type Design Evolution and Revision                 (idem)
+
+**NEITHER A RERUN NOR A RE-DERIVATION OF THE BODIES IS OWED.** The four rows need the same derived-field applier as
+BUG-1673 (one write of `source_diversity` + `is_convergent`), zero model calls. No FB body changes, so no generation
+is repeated.
+
+**23 ROWS CITE ONLY THE RETIRED FILE.** Their citation would name a file that no longer exists — a claim about the
+tree that the tree contradicts. Retirement therefore lands WITH a re-attribution of `source_books` to the keeper in
+the same receipt (C1/C6), never before it.
+
+**THE ELECTION IS BLIND TO THE WORSE HALF, and this reorders the work.** A keeper election groups by canonical
+identity, so it can only see works that HAVE one. It sees 34 works / 39 copies among the **360 identified** books and
+is structurally blind to the ~96 filename pairs / 415 rows among the **865 cache-miss** books — including the TEN
+content-verified one-work-two-names pairs (Hustle Harder x52, How to Speak Machine x42, AI Value Creators x30 ...)
+that fabricate convergence outright. Those become visible only after S0.5 gives them identity.
+
+**CORRECTED ORDER (supersedes the order stated in the entry above):**
+1. S0.5 metadata extraction over the 865 cache-miss books — creates the grouping key;
+2. RE-RUN this election: it will then see the previously invisible works (expect roughly +10 to +23);
+3. apply the keeper moves + the single derived-field applier (covers these 4 rows AND the 154/179 identity rows);
+4. then the 46-row evidence dedupe, S5, `just pre-s6`, S6.
+
+Applying the nine rulings NOW would be piecemeal: a second, larger election is owed the moment identity exists, and
+the corpus would be repaired twice. The approval stands; the APPLICATION is batched after identity completion.
+
+Re-take:
+python3 -c "import json,sys;sys.path.insert(0,'.');from pipeline.book_metadata import resolve_source_id as R;rows=json.load(open('temp/keeper_election.json'));print(sum(1 for r in rows for n in r['retire'] if R(n)==R(r['keeper'])),'pairs share one id of',sum(len(r['retire']) for r in rows))"
+
+## BUG-1673 (CRITICAL - CLOSED 2026-11-21) - DUPLICATE of BUG-289 (2026-09-19); its evidence moves there
+
+**WHY THIS CLOSURE EXISTS, and it is the register's own rule applied to me.** BUG-289 measured this exact defect
+eight weeks earlier: "`source_diversity` counts FILENAMES, not works: 29.1% of convergence is duplicate ingestion",
+with 757 of 2,597 diversity≥2 rows collapsing once filenames are normalised. I filed BUG-1673 without searching the
+register first — the BUG-1009 defect (two ids for one fact split the evidence and double the apparent debt).
+
+**WHAT BUG-1673 ADDS, kept here because BUG-289 does not have it.** The MECHANISM behind the failure, measured on the
+live run: the metadata cache covers **360 of 1,225 distinct source books (29.4%)**; the other 865 resolve identity
+through `compute_source_id("", "", fallback_key=sanitize(name))`, a hash of the FILENAME (D2507 stripped site noise
+from that key but never declared the fallback). Consequences measured today:
+  * 415 two-book convergent rows have BOTH sources cache-miss, i.e. their convergence is a filename comparison;
+  * content-verified with 7-word shingles: **10 pairs / 154 rows (9.4%) are ONE WORK under two names** —
+    Hustle Harder x52, How to Speak Machine x42, AI Value Creators x30; 13 pairs / 179 rows share 15-45% of their
+    text; 65 pairs / 73 rows are genuinely different works;
+  * `isor`'s author limb is blind on the same books (`_author_identity` returns "" on a cache miss), so it rates
+    them WEAK for absence rather than for measurement.
+Receipt: `governance/evidence/BUG1669_IDENTITY_COVERAGE_20261121.json` (regenerated, never trusted:
+`python3 temp/emit_identity_coverage_receipt.py`).
+
+**THE PARITY RAIL CANNOT SEE ANY OF IT.** `source_diversity == |source_ids|` re-derives the same quantity from the
+same wrong identities, so it holds BY CONSTRUCTION. BUG-289 is therefore the live bug and this is its evidence.
+
+**FIX ORDER (belongs to BUG-289):** S0.5 over the 865 cache-miss books -> one applier re-deriving
+`source_diversity` + `is_convergent` together through `resolve_source_ids` -> declare `identity_basis: filename` so a
+filename count can never publish as a work count.
+
+### BUG-1672 (MED - CLOSED 2026-11-21) - DUPLICATE of BUG-1474 (2026-11-15); the corpus-wide measurement moves there
+
+BUG-1474 already names the mechanism: "DUPLICATE PASSAGES SURVIVE CONTENT DEDUP ... the builder dedups by
+segment_id, NOT BY CONTENT". What it does not carry, and what this entry measured on 1,645 live rows, is the SCALE of
+the within-record form:
+
+  * **36 rows** carry an exactly identical `evidence_passages` entry twice; **46 rows** after unicode/whitespace
+    normalisation (2.8%) — e.g. "Narrative Interpretation Variability", the same 1,853-char passage twice;
+  * the CROSS-ROW shape is clean: **0** passages shared between different rows (exact or normalised), **0**
+    cross-cluster bleed — so this is not a convergence defect, it is duplicated evidential weight inside one record;
+  * the fix belongs with the writer-contract generation bump (dedupe on write by normalised key + a control that a
+    stored list is a set), not to a repair pass on its own.
+
+Re-take:
+python3 -c "import json,re,unicodedata;f=lambda t:re.sub(r'\s+',' ',re.sub(r'[^a-z0-9 ]+',' ',unicodedata.normalize('NFKC',t).lower())).strip();rows=[json.loads(l) for l in open('knowledge pipeline/stage4_merge/corpus-pass-20261112/checkpoint.jsonl') if l.strip()];print('within-row dup rows:',sum(1 for r in rows if len([f(p) for p in (r.get('evidence_passages') or []) if isinstance(p,str)])!=len(set(f(p) for p in (r.get('evidence_passages') or []) if isinstance(p,str)))))"
+
+### BUG-1676 (MED, OPEN 2026-11-21) — THE WRITER CONTRACT HAS NO EPISTEMIC-STANCE REGISTER: HEDGES ON 1,120 ROWS AND SECOND PERSON ON 20, NEITHER COUNTED BY ANY GATE
+
+**Why this one is genuinely unregistered.** Searched the whole register by TITLE and by BODY: `hedg` matches ZERO
+entries, and no entry owns second-person prose. (The other two I was about to file were already covered — `axiomatic`
+and the collapsed axes are BUG-1653, which measures `evidence: 93% axiomatic` on its own row set; the evidence-vs-
+definition relevance question is BUG-160. Logging those again would have been the duplicate defect I had just closed.)
+
+**MEASURED on 1,365 live rows of `corpus-pass-20261112`.** The body reads as instruction but its MODALITY is
+uncontrolled: `may ` on **1,120** rows, `can be ` on **457**, `often` on **320**, `typically`/`generally`/`various`/
+`etc` on the remainder; second person ("you") on **20 rows (1.5%)** against a third-person contract. A principle that
+says "this may often be true" is not falsifiable and cannot be verified by S5's NLI pass — the hedge is exactly where
+a claim escapes the verifier.
+
+**FIX (writer-contract generation bump, with BUG-1666/1668/1672's family):** declare a stance rule per field (no
+second person; a hedge only where the SOURCE hedges, and then attributed), and add a countable control. Do NOT
+bulk-rewrite live rows: the hedge may be faithful to the source, and a mechanical strip would fabricate certainty —
+the opposite defect.
+
+Re-take:
+python3 -c "import json;rows=[json.loads(l) for l in open('knowledge pipeline/stage4_merge/corpus-pass-20261112/checkpoint.jsonl') if l.strip()];t=lambda r:' '.join(str(r.get(k) or '') for k in ('definition','mechanism','boundary','consequence','application','elaboration','failure_mode')).lower();print('may',sum('may ' in t(r) for r in rows),'can be',sum('can be ' in t(r) for r in rows),'often',sum('often' in t(r) for r in rows),'you',sum(' you ' in t(r) for r in rows))"
+
+## BUG-1677 (CRITICAL) — the content-identity instrument was never validated, and it under-detects duplicates everywhere it ran (2026-11-21)
+
+**Severity:** CRITICAL (a measurement instrument that silently MISSES the thing it measures).
+**Status:** OPEN (detector fixed + selftest 4/4; every downstream receipt it produced is now suspect and must be regenerated).
+
+**Class:** the same family as BUG-262..266 / BUG-282 / the `ANCHOR-1` collision — *the instrument was produced, never
+validated against the worst realistic input*. The worst realistic input here is a markdown rip that carries an embedded
+base64 blob.
+
+**What was found.** While content-verifying the 39 keeper/retire pairs, one pair that is provably ONE book —
+`Pricing Creativity … by Blair Enns.md` (391,800 B) vs `Pricing Creativity … (z-library.sk, 1lib.sk, z-lib.sk).md`
+(387,019 B) — scored **containment 0.557 / Jaccard 0.381**, i.e. BELOW the 0.45 SAME_WORK gate. A true duplicate
+scoring "not the same work" is a self-refuting result, so the instrument was tested instead of trusted.
+
+**Root cause.** These rips embed `kotobee="<base64>"` cover payloads and data-URI images. Base64 differs between rips of
+the SAME book, so every payload character becomes a unique junk shingle: it inflates the union and DEFLATES Jaccard. With
+`strip_nonprose()` (comments, pandoc markers, images, link targets, base64 runs >= `blob_min_chars`) the same pair scores
+**Jaccard 0.985 / containment 0.995**. The blob was the whole signal.
+
+**Three copies of the instrument, all affected.**
+1. `scripts/detect_same_work_content.py` (declared home, D-2737) — diluted, milder (full-text + 100k shingle cap), now FIXED.
+2. The three throwaway shinglers in `temp/` written this session — dominated by the prefix, now discarded.
+3. `temp/emit_identity_coverage_receipt.py` -> `governance/evidence/BUG1669_IDENTITY_COVERAGE_20261121.json`
+   (COMMITTED, 9ab4a222) — used a 150,000-char PREFIX, where the cover blob dominates the prefix entirely.
+
+**Blast radius — the committed receipt's content buckets are NOT trustworthy.**
+- `same_work_content_verified {pairs 10, rows 154}` is an **UNDERCOUNT**: the gate at 0.45 could not see a same book.
+- `genuinely_different_works {pairs 65, rows 73}` is **CONTAMINATED**: pairs were judged "different" by an instrument
+  that fails on true duplicates, so some are one work under two names. It must not be cited as settled.
+- `not_independent_partial_overlap {pairs 13, rows 179}` is likewise unverified.
+The *count* faces (415 two-book convergent rows, 96 filename pairs, 70.6% cache miss) stand — they are identity joins,
+not content judgements.
+
+**FIX APPLIED (this session, uncommitted, R5 owed).** `strip_nonprose()` in the declared home + `blob_min_chars: 120`
+(config-first, C12) + a FOURTH known-answer control that was missing: *same prose + DIFFERENT blobs must still be
+flagged*. Selftest now 4/4 (same-work-diff-title 1.000, distinct 0.000, identical 1.000, **blob-immune 0.999**).
+Validation controls for the ordering-insensitive secondary instrument: two true duplicate pairs 0.995 / 0.994, a true
+different-work pair 0.115.
+
+**Why this is the highest-consequence bug of the session.** Every ruling that says "these two files are the same work"
+rests on this number, and 415 rows are slated for re-derivation on the strength of it.
+
+Re-take (selftest must be 4/4 before any content claim):
+python3 scripts/detect_same_work_content.py --selftest
+
+**Next.** Regenerate `governance/evidence/BUG1669_IDENTITY_COVERAGE_20261121.json` with the fixed detector and mark the
+committed file superseded; do it in the same batch as the S0.5 identity pass so the corpus is measured once.
+
+## BUG-1678 (HIGH) — keeper election ranks completeness by BYTE SIZE and has no edition comparison in code (2026-11-21)
+
+**Severity:** HIGH (wrong keeper survives; two audits disagree with the artifacts).
+**Status:** OPEN (election corrected by content verification this session; the CODE that produced it is unchanged).
+
+**Defect 1 — completeness proxy is the wrong quantity.** The election breaks ties on `st_size`. Bytes are not prose: a
+rip carrying a 100 KB base64 cover has more bytes and less text. Measured inversion: *Complex Adaptive Systems* — the
+elected keeper (640,934 B) is a strict **SUBSET** of the file it wanted to retire (637,740 B, Anna's Archive):
+containment 1.000, Jaccard 0.995. The retire candidate holds 100% of the keeper's prose plus more. Action taken:
+`SWAP_KEEPER_THEN_RETIRE`. Fix: rank completeness by **prose word count after `strip_nonprose()`**, never by bytes.
+
+**Defect 2 — editions are treated as duplicates.** `config/acquisition.yaml` / ACQUISITION_PIPELINE_SPEC §2.3 rank
+editions (newest wins) but no code compares editions. Different editions are DIFFERENT TEXT: *Thinking with Type*
+2nd vs 3rd scored sentence containment **0.006**; *Reading Images* 0.186; *The UX Team of One* 0.302; *Value
+Proposition Design* 0.103. Retiring an older edition is still correct under §2.3 — but it must be recorded as
+EDITION_SUPERSEDED, not DUPLICATE_COPY, because the FBs extracted from it came from text the keeper does not contain.
+Consequence: those rows stay valid, carry `source_edition_superseded`, and their source is NOT independent
+corroboration of the keeper (same author, same work).
+
+**Ruling table produced:** `governance/evidence/BUG1671_KEEPER_RULINGS_APPLIED_20261121.json` — 34 works / 39 retire
+files -> 34 would move to quarantine (never deleted), 1 KEEP_BOTH (Hooked vs its Supplemental Workbook, owner word,
+sentence containment 0.115), 3 HELD pending owner (see BUG-1671), 1 keeper swap. Nothing was moved by this receipt.
+
+## BUG-1679 (CRITICAL) — identity and edition were INFERRED everywhere; the corpus DECLARES them on the copyright page (2026-11-21)
+
+**Severity:** CRITICAL (the root of the duplicate-work class: nothing ever read what the artifact states).
+**Status:** PARTIAL — the declared-fact layer is BUILT and tested; nothing re-derived from it yet.
+
+**The finding.** Every file opened while auditing the keeper election stated its own edition facts in
+plain text: `© 2016`, `First published 2016 by Focal Press`, `Copyright © 2014 by Alexander Osterwalder,
+Yves Pigneur…`, `Second Edition`, `Third edition © 2021`, `ISBN 978-1-118-96805-5`. None of it was ever
+read. Identity came from the FILENAME (`compute_source_id` fallback) or from a 30-character prefix
+(BUG-1667), and edition came from nothing at all (BUG-1678).
+
+**Three similarity instruments tested and REJECTED this session** (all measured, none trusted):
+
+| instrument | control result | verdict |
+|---|---|---|
+| 7-word shingle over a 150k prefix | a TRUE duplicate scored containment 0.557 / Jaccard 0.381 — below its own 0.45 gate (base64 cover blobs `kotobee="…"` dominate the prefix) | REJECTED (BUG-1677) |
+| vocabulary Jaccard (content words, count>=3) | same-work floor **0.249**, same-domain-different-work ceiling **0.375** — the bands OVERLAP | REJECTED |
+| sentence containment | breaks on positional-HTML markdown: `Design for Motion` SAME edition scored 0.011 | REJECTED as a primary key |
+
+The lesson is the same one as BUG-1677: each instrument was first validated on the EASIEST negative
+(a companion workbook, a different-domain book) and looked perfect. Validate against the HARDEST
+realistic negative (a different book in the same domain, same format) or the instrument is unproven.
+
+**What replaced them: declared facts.** `front_matter_facts()` in `scripts/detect_same_work_content.py`
+(declared home, D-2737), selftest **5/5**, including two controls that were missing: a CITED year must
+never become the book's own year, and an undeclared page must return `None` for every field
+(ABSENCE IS NULL, D-2957). The bare-year fallback was REMOVED on principle — a year found anywhere is
+an inference; Black Swan's front matter carries "1987" from a cited title.
+
+**Measured yield over the whole corpus (1,532 md/txt):** declared ISBN **695 (45%)**, declared year
+**873 (57%)**, no declared facts at all **609 (40%)**.
+
+**The under-count, now quantified.** Grouping by declared ISBN: **77 works hold more than one copy,
+93 excess copies.** The keeper election found **39** excess files across 34 works. Undercount factor
+**2.38x**. Examples the election never saw: `9781098156152` Prompt Engineering for LLMs has **4** files
+(election knew 2); `0881792055` Bringhurst has **4**; `9781118454053` Type Rules has **4**.
+
+**And the election was partly wrong, not just incomplete.** Re-deriving the 34 works from declared
+facts flips **10 of 34 keepers** — e.g. Reading Images 1996 (1st) vs 2021 (3rd), Thinking with Type
+2004 vs 2023, The User Experience Team of One 2013 vs 2024. Byte size had elected the wrong copy.
+
+**Why this matters beyond bookkeeping (and why it is CRITICAL).**
+1. `is_convergent` rests on `source_diversity` = distinct `source_id`s. Two copies of one work inflate it.
+   That is BUG-289's measured 757-of-2,597 (29.1%) collapse, still live.
+2. A declared ISBN decides "same work or not" with **zero model calls** — so the ingest door can refuse a
+   duplicate BEFORE S0.5, which is exactly what `config/ingest_identity_gate.yaml` promised and never had (BUG-1669).
+3. It gives the edition ranking §2.3 requires and no code implemented (BUG-1670/1678).
+4. It does NOT supply author/title names, so S0.5 is still needed for naming — but only ONCE per work
+   (the keeper), not once per copy.
+
+**Receipt:** `governance/evidence/BUG1671_DUPLICATE_CENSUS_ISBN_20261121.json` (77 groups / 93 excess).
+Every keeper there is stamped with its `decision_basis`: `declared_year` (6 groups), `declared_edition`
+(1), `size_provisional` (70 — same ISBN means same product, so the only open question is completeness,
+which must be ranked by PROSE WORDS, never bytes).
+
+Re-take:
+python3 scripts/detect_same_work_content.py --selftest
+
+## BUG-1680 (HIGH) — a genuine ZERO is unrepresentable: S4 writes a sidecar only when non-empty, the commit gate is fail-closed on the sidecar's EXISTENCE (2026-11-21)
+
+**Severity:** HIGH (a run whose non-principle tier is legitimately empty can never commit).
+**Status:** OPEN (worked around for this run with an evidenced receipt; producer not yet fixed).
+
+**Evidence.** `pipeline/stage4_merge.py` writes each non-principle sidecar under `if process_templates:` /
+`if process_instances:` / `if tool_instructions:` — so a count of ZERO produces NO FILE. `pre_s6_gate.py`
+is fail-closed on the sidecar's EXISTENCE (D2590/C16), so "zero" and "missing" are indistinguishable.
+`corpus-pass-20261112` declares `Process templates: 0`, `Process instances: 0`, `Tool instructions: 0` in
+its own completion block and produced none of the three files, so S6 refused with
+*"run has no process_instance sidecar. Refusing to commit a partial non-principle tier (C16)"*.
+
+**Worked around, not guessed.** The three sidecars were materialised as EMPTY files with
+`governance/evidence/BUG1680_ZERO_TIER_SIDECARS_corpus-pass-20261112.json`, which quotes the S4 log lines
+and records `synthesised_records: 0`. An empty file is exactly what a fixed producer would write.
+
+**FIX OWED (producer, one shape).** Write every declared sidecar unconditionally — empty when zero —
+so existence proves the tier RAN and the count proves what it found. The general rule this violates is
+D-2957 read backwards: absence must never be ambiguous with a measured zero.
+
+## BUG-1681 (CRITICAL) — 4 extracted records sit in a sidecar stamped `content_type: principle`; the D2590 tier drops them and they are in NO checkpoint, so a clean-looking commit would LOSE them (2026-11-21)
+
+**Severity:** CRITICAL (silent record loss behind a green exclusion counter).
+**Status:** OPEN — S6 is HELD on this.
+
+**Measured.** `knowledge pipeline/stage4_merge/corpus-pass-20261112/growth_edges.jsonl` holds **4** rows.
+All four carry `content_type: "principle"` and `classification_status: null`, and none of their `fb_id`s
+appears in the S5 checkpoint. `stage6_commit.load_non_fb_sidecars()` therefore returns:
+
+    tier_rows: 0
+    excluded: {"not_a_commit_role": 4, "not_a_commit_role_by_content_type": {"principle": 4}}
+
+so `pre_s6_gate.py` refuses: *"sidecars yielded 0 tier rows — a stale sidecar or a broken loader, never a
+no-op"*. The gate is RIGHT and is doing exactly its job: the file exists, holds rows, and the rows are not
+a commit role.
+
+**The four (names, `fb_id` in the file):** AI Intellectual Property Indemnity Ambiguity · Value-First
+Demonstration · Judicial Decision-Making Through Evidence Evaluation · Value-First Sales Copy.
+
+**Why this is worse than a 0.12% loss.** The records are in a sidecar, not the checkpoint, and the sidecar
+row is filtered out, so nothing else carries them. Without a decision they vanish at commit time and the
+receipt records a tidy `not_a_commit_role: 4`.
+
+**The producer defect.** S4 routes a record INTO `growth_edges.jsonl` while leaving its `content_type` as
+`principle`. The file is the role declaration; the row contradicts it. The loader's cross-check caught a
+real divergence and must NOT be weakened to trust the file blindly.
+
+**DO NOT fix this by stamping `content_type: growth_edge`.** These read as principles, not growth edges;
+relabelling them to satisfy a gate is exactly the ontological drift the mission forbids.
+
+**Options (owner decision):**
+  (a) per-run declaration `non_fb_tier: declared_empty_with_named_exclusions` — the gate accepts an empty
+      tier ONLY when the operator names what was excluded and where it is preserved; nothing is silent,
+      and this corpus commits its 3,439 verified rows tonight. RECOMMENDED.
+  (b) re-route the 4 into the principle stream — requires S5 verification for them; correct long-term.
+  (c) disable `stage6.commit_non_fb_types` — rejected: global config flip silently disables the tier for
+      the NEXT corpus (future tax) and the 4 would vanish without a name.
+
+**FIX OWED (producer).** S4 must stamp the role on a sidecar row when it writes it, and a control must
+assert `content_type` matches the sidecar it lands in for every non-principle record.
+
+Re-take:
+python3 -c "import json;rows=[json.loads(l) for l in open('knowledge pipeline/stage4_merge/corpus-pass-20261112/growth_edges.jsonl') if l.strip()];print(len(rows),[r.get('content_type') for r in rows])"
+
+## BUG-1682 (MED) —  the declared-ISBN harvest takes the FIRST `ISBN`-labelled number in the front matter, and 313 of 695 books label MORE THAN ONE (2026-11-21)
+
+**FOUND BY.** The instrument class rule (D-3613 clause 1) was applied to the instrument the identity repair
+already rests on (BUG-1679's `front_matter_facts`), and the honest question was "what is the shape this instrument
+cannot judge, and is it in the live corpus?" — not "does it pass the control its author thought of".
+
+**MEASURED (2026-11-21, 1,532 `.md`/`.txt` under `knowledge pipeline/books`).**
+- 695 files carry an `ISBN`-labelled number in the 14,000-char front-matter window (the label IS required by
+  `_FM_ISBN`, so a bare collection of digits is never harvested — that half of the design is sound).
+- **313 of those 695 carry MORE THAN ONE distinct `ISBN`-labelled number**, typically the print/ebook pair of one
+  work (measured examples: `9780262048903` / `9780262378123` for *The AI Playbook*; `9780399564420` /
+  `9780399564437` / `9780593086322` for *How to Speak Machine*).
+- `front_matter_facts` returns the FIRST match, so which of a book's several ISBNs it reports depends on the
+  ORDER the rip happened to lay them out.
+
+**WHY THIS IS THE SAFE DIRECTION, MEASURED RATHER THAN ARGUED.** Two copies of one book that list different FORMAT
+ISBNs may fail to join on the `i:` atom — an UNDER-merge, which under-claims convergence and never manufactures a
+false one. The identity repair's own direction of error is therefore conservative, which is why the applied receipt
+(`BUG289_IDENTITY_REPAIR_receipt.json`) stands and nothing is re-run tonight. Two things are NOT safe by the same
+argument and are named here rather than left implicit:
+1. **A TRUNCATED CAPTURE.** The measured example `978100353301` is 12 digits where an ISBN-13 is 13, so the capture
+   can clip a digit. Deterministic (both copies clip the same way) but wrong as an identity string — two different
+   works can share a clipped value in principle, which would be a FALSE merge, the dangerous direction.
+2. **A QUOTED ISBN.** A front matter that lists ANOTHER book's ISBN under the label (an "also published" page, a
+   bibliography in the front matter) would attach that book's identity to this one and merge the two works. The
+   measured corpus shows no such case among the sampled multi-ISBN files, but "not observed" is not "not possible",
+   and the guard does not exist: unlike the YEAR (which the session had to repair with control 6 — a cited year
+   must never become the book's own), the ISBN has no cited-value control.
+
+**FIX OWED (three parts, none of them tonight).**
+(a) The capture must reject a clip: an ISBN-13 is 13 digits carrying a `978`/`979` prefix and a valid check digit,
+    an ISBN-10 is 10 with a valid check digit — validate, never truncate, and return `None` when the labelled value
+    does not validate (absence is null, D-2957).
+(b) A book with MORE THAN ONE labelled ISBN must declare the ambiguity instead of taking the first: the honest
+    reading is a `isbn_ambiguous: true` fact plus a `declared_isbn_all: [..]` list, so a consumer can join on ANY of
+    the work's formats rather than on whichever one the rip put first. That is the fix that turns an under-merge
+    into an exact match.
+(c) A cited-ISBN control, twin to control 6: a front-matter window containing `ISBN 978-...` inside a bibliography
+    entry that names another title must NOT yield that ISBN as the book's own. The control is the point: adding the
+    guard without a control is how BUG-1677 happened three times in one session.
+
+**DO NOT "fix" this by widening the window or by taking the LAST match** — both move the error, neither removes it,
+and the second one silently prefers the ebook ISBN of every print book in the corpus.
+
+**DECLARED WHERE THE INSTRUMENT IS ADMITTED.** `config/instruments.yaml#known_limits` carries this limit beside the
+instrument that has it, so a green selftest can never be read as "covers everything" (D-3613 clause 1).

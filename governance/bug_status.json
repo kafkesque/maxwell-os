@@ -2,15 +2,21 @@
   "schema_version": "1.2",
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
-  "total_ids": 1517,
-  "open_n": 390,
-  "closed_n": 1125,
+  "total_ids": 1524,
+  "open_n": 395,
+  "closed_n": 1127,
   "held_n": 2,
   "c15_threshold": 5,
   "c15_must_append_to_handoffs": true,
   "divergent_n": 0,
+  "must_fix_n": 395,
+  "waived_n": 0,
+  "waived": [],
+  "waiver_expired": [],
+  "waiver_faults": [],
+  "waiver_decision": "D-3613",
   "retake_n": {
-    "new_missing": 3,
+    "new_missing": 5,
     "legacy_missing": 352
   },
   "retake_gate_after_id": "BUG-1620",
@@ -4447,12 +4453,17 @@
     {
       "id": "BUG-1669",
       "title": "(CRITICAL, OPEN 2026-11-21) \u2014 THE STRONG IDENTITY SCREEN IS DECLARED AT A CALL POINT NOBODY CALLS, SO THE INGEST DOOR CAN ONLY COMPARE FILE",
-      "events": 1,
+      "events": 2,
       "retake": true,
       "artifacts": [
         "config/ingest_identity_gate.yaml",
+        "ingest_identity_gate.yaml",
         "libgen.li.md",
+        "pipeline/ingest_gate.py",
         "pipeline/stage0_convert.py",
+        "scripts/check_declared_call_points.py",
+        "scripts/preflight_commit.py",
+        "stage0_convert.py",
         "temp/ingest_deferrals/rechunk-v4-20260929.json"
       ]
     },
@@ -4468,34 +4479,12 @@
     {
       "id": "BUG-1671",
       "title": "(HIGH, OPEN 2026-11-21) \u2014 THE KEEPER LEDGER HAS NEVER BEEN READ, NEVER BEEN RULED, AND UNDER-COUNTS THE CORPUS",
-      "events": 1,
-      "retake": false,
+      "events": 2,
+      "retake": true,
       "artifacts": [
         "config/ingest_identity_gate.yaml",
-        "governance/duplicate_adjudication.json"
-      ]
-    },
-    {
-      "id": "BUG-1672",
-      "title": "(MED, OPEN 2026-11-21) \u2014 46 LIVE ROWS CITE THE SAME PASSAGE TWICE INSIDE ONE RECORD, AND NO GATE CHECKS FOR IT",
-      "events": 1,
-      "retake": true,
-      "artifacts": [
-        "golden_validate.py",
-        "pipeline/stage4_merge/corpus-pass-20261112/checkpoint.jsonl"
-      ]
-    },
-    {
-      "id": "BUG-1673",
-      "title": "(CRITICAL, OPEN 2026-11-21) \u2014 THE METADATA CACHE COVERS 360 OF 1,225 BOOKS, SO `is_convergent` IS A FILENAME COUNT ON 70% OF THE CORPUS AND",
-      "events": 1,
-      "retake": true,
-      "artifacts": [
-        "Smarter.md",
-        "governance/evidence/BUG1669_IDENTITY_COVERAGE_20261121.json",
-        "pipeline/book_metadata.py",
-        "scripts/check_corroboration_bit.py",
-        "temp/emit_identity_coverage_receipt.py"
+        "governance/duplicate_adjudication.json",
+        "temp/keeper_election.json"
       ]
     },
     {
@@ -4526,6 +4515,80 @@
         "scripts/check_derivation_homes.py",
         "scripts/check_retired_names.py",
         "stage0_convert.py"
+      ]
+    },
+    {
+      "id": "BUG-1676",
+      "title": "(MED, OPEN 2026-11-21) \u2014 THE WRITER CONTRACT HAS NO EPISTEMIC-STANCE REGISTER: HEDGES ON 1,120 ROWS AND SECOND PERSON ON 20, NEITHER",
+      "events": 1,
+      "retake": true,
+      "artifacts": [
+        "pipeline/stage4_merge/corpus-pass-20261112/checkpoint.jsonl"
+      ]
+    },
+    {
+      "id": "BUG-1677",
+      "title": "(CRITICAL) \u2014 the content-identity instrument was never validated, and it under-detects duplicates everywhere it ran (2026-11-21)",
+      "events": 1,
+      "retake": true,
+      "artifacts": [
+        "Enns.md",
+        "governance/evidence/BUG1669_IDENTITY_COVERAGE_20261121.json",
+        "scripts/detect_same_work_content.py",
+        "temp/emit_identity_coverage_receipt.py"
+      ]
+    },
+    {
+      "id": "BUG-1678",
+      "title": "(HIGH) \u2014 keeper election ranks completeness by BYTE SIZE and has no edition comparison in code (2026-11-21)",
+      "events": 1,
+      "retake": false,
+      "artifacts": [
+        "config/acquisition.yaml",
+        "governance/evidence/BUG1671_KEEPER_RULINGS_APPLIED_20261121.json"
+      ]
+    },
+    {
+      "id": "BUG-1679",
+      "title": "(CRITICAL) \u2014 identity and edition were INFERRED everywhere; the corpus DECLARES them on the copyright page (2026-11-21)",
+      "events": 1,
+      "retake": true,
+      "artifacts": [
+        "config/ingest_identity_gate.yaml",
+        "governance/evidence/BUG1671_DUPLICATE_CENSUS_ISBN_20261121.json",
+        "scripts/detect_same_work_content.py"
+      ]
+    },
+    {
+      "id": "BUG-1680",
+      "title": "(HIGH) \u2014 a genuine ZERO is unrepresentable: S4 writes a sidecar only when non-empty, the commit gate is fail-closed on the sidecar's",
+      "events": 1,
+      "retake": false,
+      "artifacts": [
+        "governance/evidence/BUG1680_ZERO_TIER_SIDECARS_corpus-pass-20261112.json",
+        "pipeline/stage4_merge.py",
+        "pre_s6_gate.py"
+      ]
+    },
+    {
+      "id": "BUG-1681",
+      "title": "(CRITICAL) \u2014 4 extracted records sit in a sidecar stamped `content_type: principle`; the D2590 tier drops them and they are in NO",
+      "events": 1,
+      "retake": true,
+      "artifacts": [
+        "growth_edges.jsonl",
+        "pipeline/stage4_merge/corpus-pass-20261112/growth_edges.jsonl",
+        "pre_s6_gate.py"
+      ]
+    },
+    {
+      "id": "BUG-1682",
+      "title": "(MED) \u2014  the declared-ISBN harvest takes the FIRST `ISBN`-labelled number in the front matter, and 313 of 695 books label MORE THAN ONE",
+      "events": 1,
+      "retake": false,
+      "artifacts": [
+        "BUG289_IDENTITY_REPAIR_receipt.json",
+        "config/instruments.yaml"
       ]
     }
   ],
@@ -5654,7 +5717,9 @@
     "BUG-1660",
     "BUG-1661",
     "BUG-1662",
-    "BUG-1663"
+    "BUG-1663",
+    "BUG-1672",
+    "BUG-1673"
   ],
   "held": [
     {

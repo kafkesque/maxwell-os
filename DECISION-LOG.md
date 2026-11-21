@@ -13,11 +13,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1708 decisions (census stamp fa5d1c9f361e09cf, 2026-11-19) · 1517 bugs (390 open / 1125 closed / 2 held; highest OPEN = BUG-1675) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1709 decisions (census stamp 6d5867f176d120af, 2026-11-19) · 1524 bugs (395 open / 1127 closed / 2 held; highest OPEN = BUG-1682) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1708 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 969 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1708, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1709 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 970 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1709, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 390 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 16 · 🟧 HIGH 115 · 🟨 MED 206 · 🟩 LOW 53 · UNLABELLED 0 (BUG-757) of 390 open.
+> Open BUGS by severity (population = the census's 395 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 18 · 🟧 HIGH 117 · 🟨 MED 207 · 🟩 LOW 53 · UNLABELLED 0 (BUG-757) of 395 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -68,9 +68,9 @@
 >
 > _the face is a VIEW: 12 of 82 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 >
-> **Open bugs, most severe first:** 🟥 BUG-1669 · 🟥 BUG-1673 · 🟥 BUG-1675 · 🟥 BUG-264 · 🟥 BUG-464 · 🟥 BUG-465 · 🟥 BUG-468 · 🟥 BUG-475 · 🟥 BUG-484 · 🟥 BUG-524 · 🟥 BUG-559 · 🟥 BUG-638.
+> **Open bugs, most severe first:** 🟥 BUG-1669 · 🟥 BUG-1675 · 🟥 BUG-1677 · 🟥 BUG-1679 · 🟥 BUG-1681 · 🟥 BUG-264 · 🟥 BUG-464 · 🟥 BUG-465 · 🟥 BUG-468 · 🟥 BUG-475 · 🟥 BUG-484 · 🟥 BUG-524.
 >
-> _the face is a VIEW: 12 of 390 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 395 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 <!-- GOV-INDEX:END -->
 
 <!-- GOV-HISTORY:START (D-2981/D-2986) - below this line a face makes NO LIVE CLAIM: the INDEX sections are declared HAND INDEXES (row-joined on every run of the rail, never the authority) and the rest is DATED HISTORY (append-only). The DERIVED block above is the ONE authority for the current state. -->
@@ -18320,3 +18320,14 @@ stop, set `cache.enabled=false` + `gdn_ssd_split_enabled=false`, restart, resume
 
 **Proof.** 6/6 controls in `tests/test_cache_gate_policy.py`, including one that *reds if the blanket refusal
 returns* and one that asserts both gates agree on the live machine. `engine_policy.py --check` exits 0.
+## D-3613 (2026-11-21) — THREE RULES THAT WERE VOWS BECOME JOINTS: the instrument class, the waiver, and the scoped edge
+
+**THE ONE SENTENCE.** Each of these three rules already existed as a SENTENCE somebody was trusted to remember, and each was MEASURED failing in the same session — so each now has a rail that can go red, a config home that can be read, and a population a reader can count. Nothing is retired, no threshold moves, and no bug is waived by this record: only the ENFORCEMENT changes.
+
+**(1) THE INSTRUMENT CLASS — mechanical, not a vow** (BUG-1677, BUG-1679). Three similarity instruments were each validated on the EASIEST negative its author could think of, and each failed the HARD one: a 7-word shingle scored a TRUE duplicate 0.557 because base64 `kotobee=` blobs diluted it; vocabulary Jaccard put the same-work FLOOR at 0.249 and the different-work CEILING at 0.375 — bands overlapping by 0.127, so no threshold could ever work; sentence containment scored a same-edition pair 0.011 because positional-HTML markdown defeats ordering. All three looked validated. The rule is therefore not "validate your instrument" (unfalsifiable) but: an instrument may be CITED only if it ships `--selftest` printing a known-positive from the real corpus AND the hardest realistic negative — a different work, same domain, same format. The population is `config/instruments.yaml`, the rail is `scripts/check_instrument_selftests.py` (two faces on the health ladder), and it RUNS each selftest rather than re-implementing it. MEASURED at admission: the detector's new COMPANION control (the owner-ruled Hooked vs its Supplemental Workbook, sharing preface and worked example) scores 0.352 — inside the candidate band, below the report bar, so a companion is surfaced for adjudication and never merged. The rail's own first live run failed all three instruments on a bare `python3` resolved by PATH order (BUG-1000's class), which is exactly what a mechanical rule is for: the failure was the ENVIRONMENT, and a green verdict would have been a lie.
+
+**(2) FIX | WAIVED — the mechanism, not the schema.** The register's defect is not that bugs are unfixed; it is that there is no lawful word for "decided not to fix". MEASURED: 1,356 dated filings against 857 dated closures (net +499), filings 157–241/week against closures 96–163/week, and the HELD valve used on 2 of 1,521 entries — so every deliberate non-fix stays OPEN and inflates the list the owner reads to judge progress, which is why the count rises while the work does not stop. `governance/buglog.md` (5.5 MB, append-only, D824) is NOT touched: a waiver lives in `config/repair_waivers.yaml` as {bug_id, scope, reason, owner_word, expires} and `scripts/bug_status.py` JOINS it to the register, printing MUST_FIX and WAIVED as two named populations. It is bounded four ways and every bound has a control (7/7): the id must resolve, the scope must be named (a surface, never an existence), the owner word must be quoted, and the EXPIRY must be a date — an expired waiver stops waiving and the bug reports MUST_FIX again with no other act.
+
+**(3) THE SCOPED EDGE — D-3607 does not retire D-2863.** D-3607 moved the PASS bar 0.50 → 0.55; D-2863 had also flipped the aggregation to `or_entail_and_no_contra`, and that flip is still the live rule. `supersedes:` is a WHOLE-RECORD edge and cannot say "I replaced your threshold and nothing else", so gov_sync printed the same owner question on every run about a question already answered. The successor now declares `supersedes_scope: {target: [field, ...]}` (declared in `#graph.scope_field`), the target stays IN FORCE, and R9 in `scripts/check_supersession_graph.py` makes it decidable in BOTH directions: an unscoped edge onto an in-force record FAILS, and an orphan scope FAILS. Running the rule over the live register found FOUR such edges, not one — D-3607 → D-2863 (the threshold), D-3087 → D-3048 (one clause: the mirror), D-3319 → D-3311 (one clause: `concurrency.reviewers_in_flight` 2 → 1), and D-3075 → D-3074, whose own note says it REFINES that record and replaces NOTHING — a FALSE edge, corrected to an empty `supersedes:` rather than given a scope it cannot honestly fill.
+
+**WHAT THIS DOES NOT DO.** No bug is waived here (the file starts empty and is filled by owner word, per bug). No bar, aggregation or weight moves. No record is retired to make a rail quiet — the temptation D-3613 clause 3 exists to refuse: deleting D-2863 would have deleted a live rule D-3607 never re-derived. The instrument roster is not closed: adding one is a config edit the rail then holds to the same standard. The rail's commit-boundary wiring is OWED, not claimed: the boundary's population is rendered into the git hook and adding a line there is a separate, larger act.

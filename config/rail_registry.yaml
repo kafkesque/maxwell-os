@@ -789,6 +789,12 @@ families:
   F3:
     - scripts/check_bug_recall.py
     - scripts/check_bug_status.py
+    #: D-3600 put `bug_status.py --retake-gate` on the ladder and no family was declared beside it, so the rail read
+    #: "(i) scripts/bug_status.py is a ladder rail with NO family" — the exact fault BUG-1548 recorded one rail
+    #: earlier. It belongs to F3 because it is the SAME subject as check_bug_status.py (the register's index, one
+    #: rail per half: this one RE-DERIVES it, that one CHECKs it), and D-3613 clause 2 gave it a second invariant
+    #: (the FIX|WAIVED join) that also lives in this family's sentence — the register's faces equal their sources.
+    - scripts/bug_status.py
     - scripts/check_buglog_coverage.py
     - scripts/check_decision_membership.py
     - scripts/check_governance_faces.py
@@ -1037,6 +1043,12 @@ families:
     #: ("the rail SUITE: the ladder's shape"). It is not F1: it says nothing about a commit.
     - scripts/check_rail_currency.py
     - scripts/check_rail_families.py
+    #: D-3613 clause 1: the INSTRUMENT-CLASS rail belongs to F13 because its subject is the EVIDENCE STANDARD OF
+    #: THE LADDER ITSELF — which instruments are allowed to be cited, and whether each one still prints the hard
+    #: negative its admission rests on. That is F13's sentence (the rail SUITE: the ladder's shape) one level up
+    #: from check_rail_families: that rail asks whether every subject has an owner, this one whether every
+    #: instrument has a control.
+    - scripts/check_instrument_selftests.py
     - scripts/check_tests.py
     - scripts/lib/fixture.py
     - scripts/lib/write_guard.py

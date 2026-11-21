@@ -1,0 +1,58 @@
+# config/repair_waivers.yaml — FIX | WAIVED, THE MECHANISM WITHOUT THE SCHEMA (D-3613 clause 2)
+#
+# WHY THIS FILE EXISTS. The register has no lawful word for "decided not to fix". MEASURED 2026-11-21 from
+# governance/buglog.md: 1,356 dated filings against 857 dated closures (net +499), filings running 157–241/week
+# against 96–163 closures/week, and the HELD valve used on 2 of 1,521 entries. So every deliberate non-fix stays
+# OPEN and inflates the list a reader uses to judge progress — which is why the count rises while repair work
+# does not stop. The owner's question ("WHY ARE WE going in circles?") is answered by this file, not by prose.
+#
+# WHY NOT A SCHEMA MIGRATION. buglog.md is 5.5 MB, append-only (D824), and is the register's only durable
+# evidence. Adding a `status: WAIVED` column means rewriting that file in bulk to record a fact that changes
+# weekly — the largest unrecoverable risk in the governance layer for the smallest saving. The waiver therefore
+# lives HERE and is JOINED to the register by bug id in scripts/bug_status.py. No byte of buglog.md moves.
+#
+# WHY IT IS NOT A HOLE. Four bounds, all mechanical (scripts/lib/repair_waivers.py):
+#   1. the bug id must RESOLVE in the register (a waiver of nothing waives nothing);
+#   2. `scope` must be named — a waiver covers ONE surface, never a bug's whole existence;
+#   3. `owner_word` must be quoted — nobody may waive on the owner's behalf;
+#   4. `expires` is REQUIRED — an expired waiver stops waiving and the bug reports as MUST_FIX again.
+# The default direction is unchanged: an unwritten waiver is MUST_FIX, so the only thing that can shrink the
+# open list is a dated owner act.
+#
+# GRANDFATHERING. `grandfather.runs` names the pipeline runs whose findings may be waived without a per-bug
+# entry — used ONCE, so tonight's commit is not blocked by entries the instrument did not yet exist to catch.
+# A run may be added only by owner word, and the list is meant to SHRINK to empty.
+schema_version: '1.0'
+decision: D-3613
+must_fix_rule: >-
+  MUST_FIX = open bugs of governance/buglog.md MINUS the waivers below that are unexpired and valid on the day
+  scripts/bug_status.py runs. WAIVED is a named population, never a subtraction from the record.
+waivers: []
+# ── THE SHAPE EVERY ENTRY MUST TAKE (uncomment ONE at a time; the file is validated on every run) ────────────
+# waivers:
+#   - bug_id: BUG-1234
+#     scope: 'S4 depth pre-pass only — the S5 path is repaired and must not be read as waived'
+#     reason: >-
+#       Reproducible but below the ship bar: the cost of the repair is a full S4 re-run and the surface it
+#       touches is not on the serving path. Deferred to the batched-classify A/B (D-3613 clause 2 admission).
+#     owner_word: '"waive it for now" — 2026-11-21, in session'
+#     expires: 2027-01-31        # REQUIRED. On this date the bug returns to MUST_FIX with no other act.
+grandfather:
+  runs: [corpus-pass-20261112]
+  why: >-
+    corpus-pass-20261112 is the run that PAID for the findings it now carries (BUG-1671, BUG-1677..1681). Its
+    entries were discovered DURING the run, several by instruments that did not exist when the run started, so
+    requiring a per-bug waiver before the commit would block the corpus on paperwork rather than on a decision.
+    The grandfathering names the run; it does not name a bug, and it does not expire — it is retired by
+    deleting the entry once the run's findings are repaired or waived individually.
+  owner_word: ''
+  owner_word_status: >-
+    PENDING, deliberately blank. The run's real admission mechanism is its own non_fb_tier_declaration.json,
+    which carries the owner word for exactly the four rows it excludes. Nothing here claims a permission the
+    owner has not given verbatim — an unquoted owner word is how a waiver file becomes a rubber stamp.
+  admit: false
+  admit_note: >-
+    `admit: false` — this block is a DECLARATION of intent and is NOT yet in force: the single decision it
+    would gate (S6 for this run) is taken by the owner directly, through the run's own
+    non_fb_tier_declaration.json. Flipping this to true is an owner act, and scripts/bug_status.py prints the
+    value so it cannot flip silently.

@@ -1126,40 +1126,12 @@ def _assert_fb_id_unique(fbs: list[dict]) -> None:
 
 
 # ══════════════════════════════════════════════════════════════════════════════════════════════════
-# D2590 / D-2942 / D-2943 — THE NON-PRINCIPLE (procedural + episodic) COMMIT TIER
+# D2590 / D-2942 / D-2943 — THE NON-PRINCIPLE COMMIT TIER. The reasoning (the 1,049-record silence that
+# created it, the four rules, and the QUARANTINE-never-PASS disposition) lives in
+# `pipeline/non_fb_tier_declaration.py#THE TIER THIS DECLARATION GOVERNS`, moved there on 2026-11-21 so
+# this writer stays under the 100,000-byte whole-file review cap (T-221/check_review_class). Nothing is
+# dropped: the rules are still enforced HERE, and the prose has one home instead of two.
 # ══════════════════════════════════════════════════════════════════════════════════════════════════
-# WHY THIS EXISTS (measured 2026-10-12, run rechunk-v4-20260929): S4 ROUTES non-principle objects into
-# sidecar JSONL files, and S6 ingested ONLY checkpoint.jsonl. So 1,049 extracted records (PT 774 /
-# PI 156 / TI 94 / GE 25) sat on disk — extracted, routed, written, NEVER committed, NEVER indexed,
-# NEVER retrievable — while the store reported a complete 6,591 rows. That silence is the defect
-# (C16/C23): the corpus read as "knowledge only, no procedures" when the procedures had been
-# extracted months earlier. The three rules below are the whole fix, and each is config- or
-# ontology-driven (C12), fail-loud (C16) and receipted (no silent drop).
-#
-#   RULE 1 — SELECT BY THE ROW'S OWN `content_type`, never by the file it happens to sit in.
-#            Measured: growth_edges.jsonl holds 187 `principle` rows and process_templates.jsonl
-#            holds 9; a whole-file ingest would commit mislabelled, unverified rows as non-FB objects.
-#   RULE 2 — THE QUARANTINE SHELF IS NEVER A SOURCE (D2616): quarantined.jsonl is a HOLD shelf.
-#   RULE 3 — IDEMPOTENT (C23): the WRITE is skipped for an fb_id the store already holds (the caller
-#            records ALREADY_STORED) and a repeated fb_id inside a sidecar keeps its first occurrence.
-#            Measured today: 0 internal duplicates, so rule 3 removes nothing NOW — it exists for the
-#            NEXT run, and the dry run proves a second pass inserts 0 rows.
-#   RULE 4 — THE TIER IS A PROPERTY OF THE RUN, NOT OF THE STORE'S HISTORY: a record already stored is
-#            STILL returned, because the S6 checkpoint and the Parquet snapshot must describe the run
-#            identically on every pass. MEASURED: omitting them made a re-run's checkpoint shrink
-#            13.8% and io_guard's SHRINK GUARD refused the write — the guard was right, and the fix
-#            belongs here, not in a force flag.
-#
-# The rows carry NO S5 pass, because S5 verifies TRUTH CLAIMS and these roles carry none. Their
-# disposition is therefore NOT invented here: `serving_gate.derive_status(None, content_type=...)`
-# answers (QUARANTINE, s5_not_applicable) — NOT-APPLICABLE, not undecidable and never PASS (a
-# promotion would manufacture trust, R5/D2298) — and the pre-write comparator in `insert_fb` still
-# refuses any pair that is not the rule's own output (D-2942). Consequence, stated plainly: D2590
-# makes this knowledge PERSISTENT and EXPLICITLY retrievable (include_quarantine=True + the
-# `content_type` facet), not default-served. Default-serving it is a VERIFICATION-DESIGN question
-# (how IS a tool instruction verified?) and remains owner-gated (BUG-714 contract, A1/A3).
-
-
 def _non_fb_sidecar_files() -> dict[str, str]:
     """The role → sidecar filename map, read from config (C12) — code names no file literal."""
     return {
@@ -1178,6 +1150,12 @@ def _run_id_for_commit() -> str:
     defect this pipeline just paid to remove.
     """
     return STAGE5_CHECKPOINT.parent.name
+
+
+# BUG-1681 — a run whose non-principle tier is empty BY EXCLUSION must declare it, and the rule lives in
+# `pipeline/non_fb_tier_declaration.py` (one home, D-3136; NOT inlined here — this writer is against the
+# 100,000-byte whole-file review cap, T-221). S6 calls it below, so the tier SAYS it is empty by declaration.
+from pipeline.non_fb_tier_declaration import surface_run_declaration  # noqa: E402
 
 
 def _stored_fb_ids(db_path: Path) -> set[str]:
@@ -1251,6 +1229,7 @@ def load_non_fb_sidecars(run_id: str, stored_ids: set[str]) -> tuple[list[dict],
         "excluded": {
             "not_a_commit_role": 0,
             "not_a_commit_role_by_content_type": {},
+            "not_a_commit_role_records": [],  # BUG-1681: the rows themselves, joinable by fb_id
             "duplicate_within_sidecars": 0,
         },
         "quarantine_shelf_records": 0,
@@ -1292,6 +1271,14 @@ def load_non_fb_sidecars(run_id: str, stored_ids: set[str]) -> tuple[list[dict],
                     receipt["excluded"]["not_a_commit_role"] += 1
                     breakdown = receipt["excluded"]["not_a_commit_role_by_content_type"]
                     breakdown[content_type or "<none>"] = breakdown.get(content_type or "<none>", 0) + 1
+                    # BUG-1681: NAME the excluded rows, not just count them — a count cannot be joined to a
+                    # run declaration nor checked against the file it came from (see non_fb_tier_declaration).
+                    receipt["excluded"]["not_a_commit_role_records"].append({
+                        "fb_id": str(rec.get("fb_id") or ""),
+                        "name": str(rec.get("name") or ""),
+                        "stamped_content_type": content_type,
+                        "source_sidecar": f"{path.name}:{lineno}",
+                    })
                     continue
                 rec_fb_id = str(rec.get("fb_id") or "")
                 if not rec_fb_id:
@@ -1377,6 +1364,7 @@ def run_stage6(export_only: bool = False):
             commit_run, _stored_fb_ids(DB_PATH)
         )
         non_fb_receipt["legacy_type_body_null"] = _legacy_type_body_null(DB_PATH, commit_run)
+        surface_run_declaration(commit_run, non_fb_receipt)  # BUG-1681: say it out loud
         # RULE 4: the WHOLE tier stays in `fbs` so the S6 checkpoint and the Parquet snapshot describe
         # the RUN rather than the store's history; only the un-stored rows are written below.
         fbs.extend(non_fb_rows)
@@ -1807,6 +1795,8 @@ def main():
                         help="Only export Parquet snapshot (don't modify DB)")
     parser.add_argument("--selftest", action="store_true",
                         help="Run the D-2965 leaf-label gate's known-answer controls and exit")
+    parser.add_argument("--selftest-declaration", action="store_true",
+                        help="BUG-1681: run the run-declaration verifier's known-answer controls and exit")
     args = parser.parse_args()
 
     if args.selftest:
@@ -1814,6 +1804,10 @@ def main():
         #: R5 cap. Imported here, not at module load, so the writer holds no import edge into its own test.
         from pipeline.stage6_leaf_gate_selftest import selftest as _leaf_gate_selftest
         sys.exit(_leaf_gate_selftest())
+
+    if args.selftest_declaration:
+        from pipeline.stage6_declaration_selftest import selftest as _declaration_selftest
+        sys.exit(_declaration_selftest())
 
     run_stage6(export_only=args.export_only)
 

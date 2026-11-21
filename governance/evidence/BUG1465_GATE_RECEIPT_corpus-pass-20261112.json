@@ -2,21 +2,24 @@
   "action": "hold",
   "axis": "severity",
   "census_rows": 1530,
-  "certified": 1,
-  "certifying_share": 0.0417,
-  "digest": "033c5bc5083bb33c",
+  "certified": 385,
+  "certifying_share": 0.102,
+  "digest": "d1a1afd290b1af95",
   "gate": "BUG-1465",
-  "held": 3,
-  "input_records": 24,
-  "kept": 21,
+  "held": 246,
+  "held_ledger_sha256": "e150c84939d76dbb",
+  "held_records_on_disk": 246,
+  "input_records": 3773,
+  "kept": 3527,
   "labelled_breakdown": {
-    "contaminated": 9,
-    "intact": 11
+    "contaminated": 1692,
+    "intact": 1435
   },
-  "served": 21,
+  "served": 3527,
   "tally": {
-    "HELD_ALL_CORRUPT": 3,
-    "SERVABLE_CERTIFIED": 1,
-    "SERVABLE_LABELLED": 20
+    "HELD_ALL_CORRUPT": 246,
+    "SERVABLE_CERTIFIED": 385,
+    "SERVABLE_LABELLED": 3127,
+    "UNRESOLVED": 15
   }
 }

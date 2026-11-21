@@ -41,7 +41,10 @@ WRITER = "scripts/bug_status.py"
 # generator are routed through it. The path insert is needed because this script runs as a direct invocation AND
 # as a subprocess of scripts/check_bug_status.py, whose cwd and sys.path are its own.
 sys.path.insert(0, str(REPO / "scripts"))
-from lib import write_guard  # noqa: E402
+# D-3613 clause 2 (owner word 2026-11-21): FIX | WAIVED. The waiver file is JOINED here rather than written into
+# buglog.md, so the register keeps one shape (5.5 MB, append-only, D824) and a decided-not-to-fix bug stops
+# inflating the list a reader uses to judge progress. Absent file = no waivers; a MALFORMED file is a fault.
+from lib import repair_waivers, write_guard  # noqa: E402
 
 # D-3212: ONE definition of an artifact token, D-2642.
 from lib.artifact_tokens import tokens  # noqa: E402
@@ -847,11 +850,28 @@ def main() -> int:
               + str(rblock["max_missing_legacy"]) + ", legacy shrink-only) of " + str(len(open_ids)) + " open")
         return 0
     divergent = [b for b in bugs.values() if b["status"] in ("open", "held") and b.get("divergent")]
+    # D-3613 clause 2: the FIX | WAIVED split. MUST_FIX is the register's open population MINUS the waivers that
+    # are valid today; WAIVED is a NAMED population with its scope and its expiry, never a silent subtraction.
+    try:
+        waiver_doc = repair_waivers.load()
+        waived_rows, waiver_faults, waiver_expired = repair_waivers.join(bugs, waiver_doc)
+    except Exception as exc:  # a malformed waiver file is a FAULT, never read as "no waivers" (C16)
+        waiver_doc, waived_rows, waiver_expired = {}, [], []
+        waiver_faults = [f"config/repair_waivers.yaml could not be read: {exc}"]
+    must_fix_ids, waived_ids = repair_waivers.split_populations([b["id"] for b in open_ids], waived_rows)
     payload = {"schema_version": "1.2", "source": "governance/buglog.md",
                "parser": "scripts/bug_status.py", "total_ids": len(bugs), "open_n": len(open_ids),
                "closed_n": len(closed_ids), "held_n": len(held_ids), "c15_threshold": C15_THRESHOLD,
                "c15_must_append_to_handoffs": len(open_ids) >= C15_THRESHOLD,
                "divergent_n": len(divergent),
+               # D-3613 clause 2: the disposition split, with expired and INVALID declarations named so a waiver
+               # can never be a rubber stamp and a broken one can never pass as "no waivers".
+               "must_fix_n": len(must_fix_ids),
+               "waived_n": len(waived_ids),
+               "waived": waived_rows,
+               "waiver_expired": waiver_expired,
+               "waiver_faults": waiver_faults,
+               "waiver_decision": str(waiver_doc.get("decision") or ""),
                # D-3597 clause 2: the re-take question on the read path, with BOTH populations named - a single count
                # would let a shrinking legacy bucket hide a new entry that carries no command.
                "retake_n": {"new_missing": new_missing_n, "legacy_missing": legacy_missing_n},
@@ -883,17 +903,41 @@ def main() -> int:
                      "are listed here so a park is a decision on the record rather than a silence (BUG-1283).", "",
                      "| id | title (LAST header - the condition it is parked on) |", "|---|---|"]
         held_rows += ["| " + b["id"] + " | " + str(b["last_title"]) + " |" for b in held_ids]
+    # D-3613 clause 2: the WAIVED population gets its own block for the same reason HELD does — a decision on the
+    # record, in the place a reader looks, with the scope and the expiry visible so a waiver cannot become folklore.
+    waived_md: list[str] = []
+    if waived_rows or waiver_expired or waiver_faults:
+        waived_md = ["", "**WAIVED " + str(len(waived_rows)) + "** open id(s) the owner has DECIDED not to repair before "
+                     "the date shown. They stay OPEN in the register (the header is the event, D-2642) and leave",
+                     "MUST_FIX only while their waiver is valid.", "",
+                     "| id | scope | expires | owner word |", "|---|---|---|---|"]
+        waived_md += ["| " + w["bug_id"] + " | " + str(w["scope"]).replace("|", "\\|") + " | " + w["expires"]
+                      + " | " + str(w["owner_word"]).replace("|", "\\|") + " |" for w in waived_rows]
+        waived_md += [""] + ["**EXPIRED** " + e["bug_id"] + " (" + e["expires"] + ") — back in MUST_FIX with no other "
+                              "act; re-declare it or repair it." for e in waiver_expired]
+        waived_md += [""] + ["**WAIVER FAULT** " + str(f).replace("|", "\\|") for f in waiver_faults]
     head = ["# Bug status index (mechanical, re-derived)", "",
             "Re-derive with `python3 scripts/bug_status.py` (source: `governance/buglog.md`).", "",
             "**" + str(payload["open_n"]) + " open** / " + str(payload["closed_n"]) + " closed / " + str(payload["held_n"])
             + " held of " + str(payload["total_ids"]) + " ids.",
+            "**MUST_FIX " + str(payload["must_fix_n"]) + " / WAIVED " + str(payload["waived_n"]) + "** (D-3613: a decided "
+            + "not-to-fix bug leaves MUST_FIX by a scoped, dated, owner-signed waiver in `config/repair_waivers.yaml`; "
+            + "it stays OPEN in the register, because the register records what happened, not what was decided about it).",
             "C15 append-to-handoffs required: **" + str(payload["c15_must_append_to_handoffs"]) + "** (threshold " + str(C15_THRESHOLD) + ").",
             "Re-take gate (D-3600): **" + str(new_missing_n) + " new / " + str(legacy_missing_n) + " legacy** open id(s) carry no runnable re-take command",
             "(boundary " + str(rblock["gate_after_id"]) + "; the legacy ceiling is shrink-only, so this number may fall and may not rise)."]
-    emit(REPO / md_out, "\n".join(head + div_rows + rows + held_rows) + "\n")
+    emit(REPO / md_out, "\n".join(head + div_rows + rows + held_rows + waived_md) + "\n")
     print("OPEN " + str(payload["open_n"]) + " / CLOSED " + str(payload["closed_n"]) + " / HELD "
           + str(payload["held_n"]) + " of " + str(payload["total_ids"])
           + " | DIVERGENT " + str(payload["divergent_n"]))
+    # D-3613 clause 2: the disposition split, and an EXPIRED or invalid waiver named in the same breath as the
+    # count it changes — a waiver that stops waiving must be as loud as one that starts.
+    print("MUST_FIX " + str(payload["must_fix_n"]) + " / WAIVED " + str(payload["waived_n"])
+          + " (of the " + str(payload["open_n"]) + " open; waivers in " + str(repair_waivers.WAIVERS_PATH.relative_to(REPO)) + ")")
+    for e in waiver_expired:
+        print("EXPIRED waiver " + e["bug_id"] + " (" + e["expires"] + ") — MUST_FIX again: " + e["title"][:70])
+    for f in waiver_faults:
+        print("WAIVER FAULT " + f)
     print("open ids: " + ", ".join(b["id"] for b in open_ids))
     return 0
 

@@ -2,7 +2,7 @@
 
 Re-derive with `python3 scripts/bug_status.py` (source: `governance/buglog.md`).
 
-**379 open** / 1125 closed / 2 held of 1506 ids.
+**383 open** / 1125 closed / 2 held of 1510 ids.
 C15 append-to-handoffs required: **True** (threshold 5).
 Re-take gate (D-3600): **1 new / 352 legacy** open id(s) carry no runnable re-take command
 (boundary BUG-1620; the legacy ceiling is shrink-only, so this number may fall and may not rise).
@@ -392,6 +392,10 @@ closure that no header event records (BUG-481). They stay counted OPEN - the hea
 | BUG-1653 | (HIGH, OPEN 2026-11-20) — THREE CLASSIFICATION AXES HAVE COLLAPSED TO ONE VALUE EACH, AND ONE OF THEM IS SERVING "emerging" AS A LABEL | 2 | yes |
 | BUG-1659 | (HIGH, OPEN 2026-11-20) — ON THE ONE PATH THAT ACTUALLY DISCRIMINATES content_type, AN OMITTED LABEL SILENTLY BECOMES `principle` AND BOTH | 1 | yes |
 | BUG-1664 | (MED, OPEN 2026-11-20) — `pipeline/probe_run.py`'s MODEL-UNLOAD HELPER IS DEAD AGAINST THE CURRENT ENGINE: IT POSTS TO A ROUTE THAT RETURNS | 1 | no |
+| BUG-1665 | (HIGH, OPEN 2026-11-21) — THE PROMPT FORBIDS "emerging" AS A DISCIPLINE AND THE LIVE CORPUS STILL CARRIES IT ON 40 ROWS, BECAUSE NOTHING | 1 | yes |
+| BUG-1666 | (HIGH, OPEN 2026-11-21) — THE PROMPT ASKS FOR `jargon` AS AN OBJECT, THE STORE DECLARES IT AS A STRING, AND 1,365 LIVE ROWS CONTAIN NOT ONE | 1 | yes |
+| BUG-1667 | (MED, OPEN 2026-11-21) — S2 TRUNCATES FOUNDATION-BLOCK NAMES AT 40 CHARACTERS, MID-WORD, AND S4 THEN DISAMBIGUATES THE COLLISIONS IT CREATES | 1 | yes |
+| BUG-1668 | (MED, OPEN 2026-11-21) — 118 LIVE ROWS RESTATE THE FAILURE_MODE OPENER INSIDE ITS OWN "WHY" PART, SO THE COMPOSED SENTENCE SAYS "THE | 1 | yes |
 
 **HELD 2** id(s) the owner has DECIDED not to work now. They are
 not repaired and not hidden: they leave `open` so the burndown means what it says, and they

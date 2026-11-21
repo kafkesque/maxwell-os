@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1708 decisions (census stamp fa5d1c9f361e09cf, 2026-11-19) · 1506 bugs (379 open / 1125 closed / 2 held; highest OPEN = BUG-1664) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1708 decisions (census stamp fa5d1c9f361e09cf, 2026-11-19) · 1510 bugs (383 open / 1125 closed / 2 held; highest OPEN = BUG-1668) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1708 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 969 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1708, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 379 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 13 · 🟧 HIGH 110 · 🟨 MED 203 · 🟩 LOW 53 · UNLABELLED 0 (BUG-757) of 379 open.
+> Open BUGS by severity (population = the census's 383 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 13 · 🟧 HIGH 112 · 🟨 MED 205 · 🟩 LOW 53 · UNLABELLED 0 (BUG-757) of 383 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -65,7 +65,7 @@
 >
 > **Open bugs, most severe first:** 🟥 BUG-264 · 🟥 BUG-464 · 🟥 BUG-465 · 🟥 BUG-468 · 🟥 BUG-475 · 🟥 BUG-484 · 🟥 BUG-524 · 🟥 BUG-559 · 🟥 BUG-638 · 🟥 BUG-642 · 🟥 BUG-650 · 🟥 BUG-651.
 >
-> _the face is a VIEW: 12 of 379 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 383 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 <!-- GOV-INDEX:END -->
 
 <!-- GOV-HISTORY:START (D-2981/D-2986) - below this line a face makes NO LIVE CLAIM: the INDEX sections are declared HAND INDEXES (row-joined on every run of the rail, never the authority) and the rest is DATED HISTORY (append-only). The DERIVED block above is the ONE authority for the current state. -->
@@ -57030,3 +57030,98 @@ will page.
 
 Re-take:
 curl -s -o /dev/null -w '%{http_code}\n' -X POST http://localhost:11435/v1/models/unload -H 'Content-Type: application/json' -d '{"model":"x"}'   # 404 today = still dead
+
+### BUG-1665 (HIGH, OPEN 2026-11-21) — THE PROMPT FORBIDS "emerging" AS A DISCIPLINE AND THE LIVE CORPUS STILL CARRIES IT ON 40 ROWS, BECAUSE NOTHING MEASURES THE LABEL SPACE
+
+**Measured on the live S4 corpus (corpus-pass-20261112, 1,365 rows at the 11:15 audit).** `merged_cribs_classify`'s
+system prompt says, in capitals: `DO NOT use "emerging" as a discipline — use the most specific real discipline name.`
+And yet: `discipline == "emerging"` on **40 rows (2.9 %)**, and `domains` contains `"emerging"` on **353 rows
+(25.9 %)** — making it the single most-used domain slot in the corpus, ahead of `digital product` (313) and
+`organizational behavior` (264). `taxonomy_match_method` is `emerging_real` on exactly those 40 rows, so the label is
+LEGAL in the v9 menu; the defect is not a hallucination, it is a catch-all absorbing a quarter of the label space
+while the instruction not to use it as a discipline is unenforced on 2.9 % of rows.
+
+**Why nothing redded.** `scripts/gate_emerging_rate.py` gates the RATE of emerging and BUG-1653's residual is the
+**label-space** ceiling: a rate gate cannot see that the same placeholder is the top label. The prompt is the only
+enforcement, and a prompt is not a gate.
+
+**Not fixed during the run, deliberately.** The prohibition lives in the system prompt, whose bytes are hashed by
+GATE 1b (`writer_contract_digest`) and stamped per row by GATE 1 (`writer_contract_generation`). Changing it now
+would split the corpus into two populations and force a re-derivation of 1,370+ finished rows.
+
+**Open work.** Add the label-space ceiling BUG-1653 already owes (a declared max share for `emerging` as discipline
+AND as a domain slot, checked by `gate_emerging_rate.py`), then decide with a sample whether 25.9 % is genuine
+(a design/marketing-heavy corpus) or placeholder inflation. If inflated, the cause is menu pressure, not the model.
+
+Re-take:
+python3 -c "import json,collections;rows=[json.loads(l) for l in open('knowledge pipeline/stage4_merge/corpus-pass-20261112/checkpoint.jsonl') if l.strip()];print('emerging as discipline',sum(1 for r in rows if r.get('discipline')=='emerging'),'| in domains',sum(1 for r in rows if 'emerging' in (r.get('domains') or [])),'of',len(rows))"
+
+### BUG-1666 (HIGH, OPEN 2026-11-21) — THE PROMPT ASKS FOR `jargon` AS AN OBJECT, THE STORE DECLARES IT AS A STRING, AND 1,365 LIVE ROWS CONTAIN NOT ONE OBJECT
+
+**Two artifacts declare `jargon` and disagree.** `pipeline/stage4_merged_call.py` (the JSON schema inside
+`MERGED_CRIBS_CLASSIFY_SYSTEM`) tells the model to return `"jargon": {"term": "definition"} or omit entirely`.
+`pipeline/schemas.py:221` declares `jargon: str | None` — "Specialized terminology explanation. None if no jargon."
+`config/content_types.yaml` renders it as a body field after elaboration and says nothing about the shape.
+
+**Measured: the model resolves the conflict by ignoring the prompt.** Of 1,365 rows: `jargon` is `None`/absent on
+**729** (the omit-licence, legitimate) and a **plain string** on **636** (e.g. `"happi-stick: a proprietary ...;
+pharmacist network: a distributed system ..."`) — and a dict on **0**. So the store's column gets a string, which is
+what `schemas.py` wants, while the prompt's own example is a shape no row has ever produced.
+
+**Why this is a bleed risk rather than a cosmetic one.** The agreement is LUCK, not contract: nothing validates the
+type at write time (`_log_cribs_warnings` does not check it), so the day a model obeys the prompt the row carries a
+dict into a `str` column or into S6's SQLite/Parquet writer. And the prompt's example is the artifact a future
+reader would "fix" the wrong way, because the store's type is the one that has to hold.
+
+**Not fixed during the run.** The prompt bytes ARE the writer contract (GATE 1b digest, GATE 1 generation). The fix
+is a contract change and belongs to the next generation bump, together with the validation that would have caught it.
+
+**Open work.** Decide the ONE declared type (the store's `str` is the cheaper migration), change the prompt's example
+to match, add a type assertion in `_log_cribs_warnings` so a dict can never pass silently, and bump
+`writer_contract_generation` + `writer_contract_digest` in the same commit.
+
+Re-take:
+python3 -c "import json,collections;rows=[json.loads(l) for l in open('knowledge pipeline/stage4_merge/corpus-pass-20261112/checkpoint.jsonl') if l.strip()];print(collections.Counter(type(r.get('jargon')).__name__ for r in rows))"
+
+### BUG-1667 (MED, OPEN 2026-11-21) — S2 TRUNCATES FOUNDATION-BLOCK NAMES AT 40 CHARACTERS, MID-WORD, AND S4 THEN DISAMBIGUATES THE COLLISIONS IT CREATES
+
+**Measured at the S2 checkpoint (the input of the live run).** Of 3,773 rows, **1418 names are >= 40 characters and
+160 are EXACTLY 40** — a hard cap, cutting mid-word: `Metaphorically Selling How to Use the Ma` (a real pair of S2
+rows, two different `fb_id`s, both cut at "Ma..."), `Policy-Driven Information Access Control`, `Affinity Mapping
+for Pattern Recognition`. The longest surviving name is 73 chars, so the cap is not a display limit.
+
+**The downstream cost is visible in the live S4 corpus.** Because the two truncated names are byte-identical, S4's
+collision guard did what it is for and produced `Metaphorically Selling How to Use the Ma (2)` — a *correct*
+disambiguation of an *incorrect* input. 6 such `(N)` names exist in 1,370 rows. A name is the retrieval key a human
+reads first; "…How to Use the Ma" is not a name.
+
+**Open work.** Find the S2-side truncation (`stage2_extract` name handling, not the `[:40]` at
+`stage4_merge.py:1349`, which is only the log label), raise the cap or wrap it, and add a control that a truncated
+name is never emitted. Re-derive is NOT required: names can be repaired in place from the source text if the
+untouched form is recoverable, otherwise the affected 160 rows carry the truncation as a declared defect.
+
+Re-take:
+python3 -c "import json;n=[len(json.loads(l).get('name') or '') for l in open('knowledge pipeline/stage2_extract/corpus-pass-20261112/checkpoint.jsonl') if l.strip()];print('exactly 40:',sum(1 for x in n if x==40),'of',len(n))"
+
+### BUG-1668 (MED, OPEN 2026-11-21) — 118 LIVE ROWS RESTATE THE FAILURE_MODE OPENER INSIDE ITS OWN "WHY" PART, SO THE COMPOSED SENTENCE SAYS "THE PRINCIPLE FAILS" TWICE
+
+**The declared shape** (`config/content_types.yaml#writer_style.fields.failure_mode`): "The principle fails when
+[specific condition]. [Why it breaks]. [What happens instead]." The composer joins with `'. '` and
+`refuse_when_incomplete: true`, so all three parts are guaranteed present — GATE 2 holds.
+
+**What GATE 2 cannot see is redundancy INSIDE a part.** Measured on 1,365 rows: `failure_mode` contains
+`The principle fails` more than once on **118 rows (8.6 %)**, and the phrase `fails because` on **141** — the writer
+opens the WHY part with the opener instead of explaining the cause. Live example:
+
+  "The principle fails when digital interactions are isolated ... **The principle fails because** there is no
+   automated data aggregation linking the interaction to sensitive data. The interaction remains private ..."
+
+Structurally compliant, stylistically a stutter: the second sentence spends its first four words re-announcing the
+sentence already written.
+
+**Not fixed during the run** — the instruction lives in the writer contract (digest + generation), and the fix is a
+phrasing rule ("the why part must open with the cause, never with the opener"). It belongs to the next generation
+bump with BUG-1666.
+
+Re-take:
+python3 -c "import json;rows=[json.loads(l) for l in open('knowledge pipeline/stage4_merge/corpus-pass-20261112/checkpoint.jsonl') if l.strip()];print(sum(1 for r in rows if (r.get('failure_mode') or '').count('The principle fails')>1),'of',len(rows))"

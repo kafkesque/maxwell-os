@@ -2,8 +2,8 @@
   "schema_version": "1.2",
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
-  "total_ids": 1506,
-  "open_n": 379,
+  "total_ids": 1510,
+  "open_n": 383,
   "closed_n": 1125,
   "held_n": 2,
   "c15_threshold": 5,
@@ -4398,6 +4398,50 @@
         "omlx/settings.json",
         "pipeline/probe_run.py",
         "probe_run.py"
+      ]
+    },
+    {
+      "id": "BUG-1665",
+      "title": "(HIGH, OPEN 2026-11-21) \u2014 THE PROMPT FORBIDS \"emerging\" AS A DISCIPLINE AND THE LIVE CORPUS STILL CARRIES IT ON 40 ROWS, BECAUSE NOTHING",
+      "events": 1,
+      "retake": true,
+      "artifacts": [
+        "gate_emerging_rate.py",
+        "pipeline/stage4_merge/corpus-pass-20261112/checkpoint.jsonl",
+        "scripts/gate_emerging_rate.py"
+      ]
+    },
+    {
+      "id": "BUG-1666",
+      "title": "(HIGH, OPEN 2026-11-21) \u2014 THE PROMPT ASKS FOR `jargon` AS AN OBJECT, THE STORE DECLARES IT AS A STRING, AND 1,365 LIVE ROWS CONTAIN NOT ONE",
+      "events": 1,
+      "retake": true,
+      "artifacts": [
+        "config/content_types.yaml",
+        "pipeline/schemas.py",
+        "pipeline/stage4_merge/corpus-pass-20261112/checkpoint.jsonl",
+        "pipeline/stage4_merged_call.py",
+        "schemas.py"
+      ]
+    },
+    {
+      "id": "BUG-1667",
+      "title": "(MED, OPEN 2026-11-21) \u2014 S2 TRUNCATES FOUNDATION-BLOCK NAMES AT 40 CHARACTERS, MID-WORD, AND S4 THEN DISAMBIGUATES THE COLLISIONS IT CREATES",
+      "events": 1,
+      "retake": true,
+      "artifacts": [
+        "pipeline/stage2_extract/corpus-pass-20261112/checkpoint.jsonl",
+        "stage4_merge.py"
+      ]
+    },
+    {
+      "id": "BUG-1668",
+      "title": "(MED, OPEN 2026-11-21) \u2014 118 LIVE ROWS RESTATE THE FAILURE_MODE OPENER INSIDE ITS OWN \"WHY\" PART, SO THE COMPOSED SENTENCE SAYS \"THE",
+      "events": 1,
+      "retake": true,
+      "artifacts": [
+        "config/content_types.yaml",
+        "pipeline/stage4_merge/corpus-pass-20261112/checkpoint.jsonl"
       ]
     }
   ],

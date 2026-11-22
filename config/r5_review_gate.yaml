@@ -838,13 +838,17 @@ diff_scope:
   #: from a REFUSAL at the commit boundary instead of from a decision - the shape BUG-1390 names one level over.
   whole_file_infeasible:
     - path: pipeline/stage6_commit.py
-      cause: draw_measured
+      cause: cap
       why: >-
-        BUG-1498, measured 2026-11-15: a whole-file draw on this 97.6 KB orchestrator returned INSUFFICIENT 3/3 at ONE
-        digest (finish=stop, two different concerns, none a REJECT), while its 2026-10-12 draws approved three
-        DIFFERENT digests of the same module - so the verdict is a property of the DRAW, not of the change. Its
-        assurance lives in post-write assertions (assert_vector_integrity proves both fbs<->vec_fbs join directions;
-        SELECT COUNT is re-read after the commit loop), which no whole-file reading can weigh reliably.
+        CAUSE CHANGED draw_measured -> cap 2026-11-22, when D-3118 Phase B (the concept-key reader) grew the module
+        past the whole-file ceiling: 103,788 bytes > 100,000. The gate now REFUSES TO SEND IT whole (BUG-746), so
+        the review class is diff by the declared ceiling and is REPAIRABLE by a split under the cap (T-221) — unlike
+        the prior draw_measured cause, which was unsound in principle at any size. The draw_measured finding it
+        supersedes is preserved for the record: BUG-1498, 2026-11-15, a whole-file draw on this 97.6 KB orchestrator
+        returned INSUFFICIENT 3/3 at ONE digest (finish=stop, two different concerns, none a REJECT), while its
+        2026-10-12 draws approved three DIFFERENT digests of the same module — a property of the DRAW, not of the
+        change. Its assurance lives in post-write assertions (assert_vector_integrity proves both fbs<->vec_fbs join
+        directions; SELECT COUNT is re-read after the commit loop), which no whole-file reading can weigh reliably.
     #: RETIRED 2026-11-16 by T-462, WHICH IS THIS DECLARATION'S OWN REMEDY. The entry (kept verbatim below so a
     #: reader can check the retirement) read: "path: scripts/lib/write_guard.py / cause: cap / T-461, MEASURED
     #: 2026-11-16 at ce1e68fa: BUG-1540 added 106 lines and took this file from 96,644 to 104,112 bytes, past the
@@ -1049,6 +1053,24 @@ draw_policy:
         BUG-1531's measured class (a verdict narrower than the input it was given), filed the same day, and the
         remedy is T-453 (the gate attaches the reviewed file's declared intent and the contracts it depends on)
         rather than a sixth draw.
+
+    - file: pipeline/edition_merge.py
+      sha256_16: 5eaec4a68e1a4fde
+      by: assistant
+      date: '2026-11-22'
+      reason: >-
+        ONE REJECT IS A FALSE REJECT BY THE DECLARED RULE, AND THE RULE IS CHECKABLE IN THE FILE ITSELF. The draw
+        (2026-11-22T15:47:14, REJECT) rests on ONE claim: that `classify` "inverts" its strength comparison, so a
+        stronger record is classified WEAKENED and vice-versa. That premise is FALSE: `strength()` states its own
+        contract as "all three, LOWEST is strongest" (a passed factual check is rank 0, a failed one is 1; label and
+        rating ranks run weak->strong low->high), so a HIGHER tuple IS a weaker record. `classify` therefore reads
+        `if new_strength > old_strength: return WEAKENED` and `if new_strength < old_strength: return STRENGTHENED`
+        exactly as its docstring promises - the incoming rank higher means weaker, lower means stronger. The
+        reviewer's own sentence concedes the correct behaviour while calling it wrong ("a new record that is
+        *stronger* ... will ... be classified as STRENGTHENED only when new_strength < old_strength" - which is
+        precisely the declared semantics, not an inversion). Three APPROVE draws on the IDENTICAL digest
+        (15:36, 15:41, 15:58) apply the declared rule; the single REJECT contradicts the file's own docstring.
+        Acknowledged on the EVIDENCE of the file's docstring and the tuple ordering, NOT on the count of draws.
   #: RETIRED 2026-11-14 — AN ACKNOWLEDGEMENT FOR BYTES THAT NO LONGER EXIST, i.e. a claim that could never fire.
   #: A second entry lived here from 2026-11-13 for pipeline/stage2_extract.py @9234c174a6919822 (one REJECT + one
   #: APPROVE on identical bytes, the reject answered by the tree: io_guard.safe_write_jsonl verifies byte AND record

@@ -586,6 +586,7 @@ may_touch:
 - governance/BUG288_EVIDENCE_SURFACE_AUDIT_20261122.md   # 2026-11-22: BUG-288 - the evidence-surface audit and its four additive, independently reversible steps
 - governance/FREE_TIER_CORPUS_EXPORT_FINDING_20261122.md   # 2026-11-22: D-3620/BUG-1687 - the finding that eight corpus-derived labelling exports left the machine under NO declared brief kind and NO receipt
 - governance/RERUN_REPRODUCIBILITY_AUDIT_20261122.md   # 2026-11-22: D-3621/BUG-1689 - the rerun audit: S0-S1.5 jaccard 1.0000, S2 0.0010, 41.5% of an identical-input rerun re-inserts as new rows
+- governance/phase_b_calibration_20261122.json   # 2026-11-22: D-3622 - the D-3118 Phase B cosine calibration receipt over idem_a/idem_b (AUC, separation, threshold)
 will_not_touch:
 - governance/F11_*
 - governance/ANCHOR_RULER_CONSOLIDATED_*.csv
@@ -3192,3 +3193,8 @@ widening_log:
   actor: assistant
   owner_ack: "same sitting, same instruction ('check if it worked'); the owner's follow-up question - why a rerun of the same books yields 'new' principles - is answered by an audit artifact that must be COMMITTED or the measurement cannot be re-read."
   addendum: "FORM widening, ONE named path: governance/RERUN_REPRODUCIBILITY_AUDIT_20261122.md. It is a read-only measurement drawn from artifacts already in the tree (the idem_a/idem_b S5 checkpoints and the declared harness scripts/phase0_idempotency.py --diff); nothing new becomes writable and no config, pipeline module or register is granted. Logged rather than assumed because a widening that appears in may_touch with no sentence beside it is the BUG-548 shape."
+
+- date: '2026-11-22'
+  actor: assistant
+  owner_ack: "same sitting, same instruction ('check if it worked'). FORM widening, ONE named path: the D-3118 Phase B cosine-calibration receipt that D-3622 cites, so the threshold's provenance is re-readable rather than a number quoted from memory."
+  addendum: "FORM widening, ONE named path: governance/phase_b_calibration_20261122.json. It is the receipt written by scripts/calibrate_phase_b_identity.py (already granted via scripts/*.py) recording the AUC/separation/threshold of the name/definition/name+definition cosine signals over the idem_a/idem_b S5 checkpoints. It is named explicitly because governance/*.json is NOT a glob in this plan (unlike config/*.json). No config, pipeline module or register is newly granted - the code this act also touches (pipeline/stage6_concept_gate.py via pipeline/**, pipeline/edition_merge.py, pipeline/stage6_commit.py, pipeline/pipeline_paths.py, config/pipeline_config.yaml via config/*.yaml) is already inside may_touch."

@@ -43,6 +43,51 @@ CLASSES: tuple[str, ...] = (NEW, UNCHANGED, STRENGTHENED, WEAKENED, PROVENANCE_C
 #: claim, which is why it is its own class and not a form of "strengthened".
 PROVENANCE_CELLS: tuple[str, ...] = ("source_ids", "source_books", "domains")
 
+# ── D-3118 Phase B (deterministic half) — dispositions for a REWORDED body ──────────────────────
+# A reworded body is the SAME concept under a DIFFERENT fb_id (fb_id is definition-sensitive,
+# D-2949/D-3106). The five classes above are keyed on `fb_id`, so a reworded body falls through
+# `classify` as `new`. These three dispositions are what a reworded body becomes INSTEAD of `new`,
+# and NONE of them inserts a row (D-3621 #4: the reworded body must route to unchanged/provenance,
+# never fall through to new; D-2933 rule V: a commit never rewrites an existing row's body).
+CONCEPT_SKIP = "concept_skip"
+CONCEPT_HOLD = "concept_hold"
+CONCEPT_SUPERSEDE_REVIEW = "concept_supersede_review"
+
+REWORDED_DISPOSITIONS: tuple[str, ...] = (CONCEPT_SKIP, CONCEPT_HOLD, CONCEPT_SUPERSEDE_REVIEW)
+
+
+def classify_reworded(
+    incoming: dict[str, Any],
+    incumbent: dict[str, Any],
+    lab_cfg: dict[str, Any] | None = None,
+    provenance_cells: tuple[str, ...] = PROVENANCE_CELLS,
+) -> tuple[str, str]:
+    """Classify a REWORDED body (same concept_key, different fb_id) against its stored incumbent.
+
+    This is the deterministic half of D-3118 Phase B: no embeddings, no threshold, no LLM. The
+    five-class `classify` still decides WHAT the reworded body is relative to the incumbent, but the
+    ACTION differs because the write is keyed on fb_id and a reworded body has a NEW fb_id — writing
+    it would INSERT a second row for a concept the store already holds (BUG-1689). The mapping:
+
+        weakened            -> CONCEPT_HOLD            (owner word: "weakened: always hold")
+        unchanged           -> CONCEPT_SKIP            (decode noise; the incumbent already says this)
+        strengthened        -> CONCEPT_SUPERSEDE_REVIEW (the rerun knows MORE: a supersession, which a
+                              commit may not act on — D-2933 rule V — so it is an owner call)
+        provenance_changed  -> CONCEPT_SUPERSEDE_REVIEW (the witness moved on a reworded body: same
+                              owner-call class, because provenance cannot be rewritten at commit)
+
+    `new` is unreachable here (an incumbent is supplied). Returns (disposition, detail) where detail
+    names the axis that decided it, so a receipt can say WHY (C16).
+    """
+    cls, detail = classify(incoming, incumbent, lab_cfg, provenance_cells)
+    if cls == WEAKENED:
+        return CONCEPT_HOLD, detail
+    if cls == UNCHANGED:
+        return CONCEPT_SKIP, detail
+    # strengthened or provenance_changed: both are "the same concept, but the rerun says MORE or
+    # DIFFERENTLY" — a supersession the commit may not carry out on its own (D-2933 rule V).
+    return CONCEPT_SUPERSEDE_REVIEW, detail
+
 
 def _as_list(value: object) -> list[str]:
     """A stored JSON list cell as a list of strings; anything unreadable is EMPTY, never guessed."""

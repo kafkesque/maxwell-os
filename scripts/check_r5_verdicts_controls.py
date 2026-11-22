@@ -425,17 +425,21 @@ def selftest(rail_module: object | None = None) -> int:
         {k: policy[k] for k in ("terminal", "abstention", "budget_field")},
     )
     check(
-        "every declared acknowledgement names a file, a digest and a REASON, and the LIVE set is exactly these two "
+        "every declared acknowledgement names a file, a digest and a REASON, and the LIVE set is exactly these three "
         "declared entries - never a set that grew quietly (D-3273/D-3352)",
-        #: PINNED AS AN EXACT SET, and the pin was WIDENED once, deliberately, 2026-11-16. The pin exists so an
-        #: acknowledgement cannot accumulate unnoticed - an ack is a bypass of the contested rule and a bypass that
-        #: arrives without an argument is a mute. Entry 2 (scripts/hardware_calibrate.py @64457037bb6087ad) arrived
-        #: exactly the way entry 1 did: one REJECT whose single premise is answered BY THE CALLEE'S OWN CODE (the
-        #: write helper reads the result back and raises), and the SAME reviewer returned APPROVE on the SAME digest
-        #: once that contract was attached to the prompt (BUG-1531's measured class, not a dispute about taste).
+        #: PINNED AS AN EXACT SET, and the pin was WIDENED twice, deliberately (2026-11-16, 2026-11-22). The pin
+        #: exists so an acknowledgement cannot accumulate unnoticed - an ack is a bypass of the contested rule and a
+        #: bypass that arrives without an argument is a mute. Entry 2 (scripts/hardware_calibrate.py @64457037bb6087ad)
+        #: arrived exactly the way entry 1 did: one REJECT whose single premise is answered BY THE CALLEE'S OWN CODE
+        #: (the write helper reads the result back and raises), and the SAME reviewer returned APPROVE on the SAME
+        #: digest once that contract was attached to the prompt (BUG-1531's measured class, not a dispute about taste).
+        #: Entry 3 (pipeline/edition_merge.py @5eaec4a68e1a4fde) is the same shape, one step simpler: one REJECT
+        #: that contradicts the file's OWN docstring (`strength()` declares "LOWEST is strongest", so `new > old` IS
+        #: weaker), against three APPROVE draws on identical bytes.
         #: Adding an entry therefore means editing THIS line, under review - which is the whole point of a pin.
         rail.ack_keys(policy) == {("scripts/dependent_chain_fixture.py", "4183a7d487ec9cdc"),
-                             ("scripts/hardware_calibrate.py", "64457037bb6087ad")},
+                             ("scripts/hardware_calibrate.py", "64457037bb6087ad"),
+                             ("pipeline/edition_merge.py", "5eaec4a68e1a4fde")},
         sorted(rail.ack_keys(policy)),
     )
     check(

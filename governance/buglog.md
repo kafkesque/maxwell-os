@@ -8,9 +8,9 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1717 decisions (census stamp 88ac3177fcf27fe1, 2026-11-19) · 1531 bugs (400 open / 1129 closed / 2 held; highest OPEN = BUG-1689) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1718 decisions (census stamp c1db7de423813d0a, 2026-11-19) · 1532 bugs (400 open / 1130 closed / 2 held; highest OPEN = BUG-1689) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1717 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 973 · ⚖ ratified 164 | closed: ✅ resolved 449 · ⚪ superseded 27 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1717, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1718 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 973 · ⚖ ratified 165 | closed: ✅ resolved 449 · ⚪ superseded 27 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1718, D-2987/BUG-765)
 >
 > Open BUGS by severity (population = the census's 400 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 18 · 🟧 HIGH 122 · 🟨 MED 207 · 🟩 LOW 53 · UNLABELLED 0 (BUG-757) of 400 open.
 >
@@ -113,7 +113,6 @@
 |---|---|---|
 | BUG-795 | 2026-10-14 | **ONE LEDGER ROW CARRIES A NULL MODEL AND 156,098,139 INPUT TOKENS.** MEASURED 2026-10-14: `usage_ledger` id 33 (session `20260826_1`) holds `model = NULL`, input 156,098,139, cache_read 141,896,704, `is_compaction = 0` - the single largest row in the table, belonging to no model, and 5.5% of the ledger's 2.86 B input tokens. Any census that groups by model drops or mis-attributes it, and D-2957's rule forbids folding an unattributed row of that size into someone else's denominator. The probe prints it as `inconclusive`, never as a zero - which is how it was found. FIX: report the unattributed residue wherever a total is published, and attribute the row if a session id can name its model. |
 | BUG-790 | 2026-10-14 | **THE INGEST DOOR'S REFUSAL NAMES THE WRONG TASK.** `scripts/check_ingest_identity_gate.py:123` prints `evidence contradicts (task T-129/T-131)` while the door's task is T-130 and T-131 is THE MODEL-SWAP BENCH — so a reader who follows the pointer lands on a task about re-pointing model slots, not on the door. MEASURED 2026-10-14 (`--gate` rc 2 on this machine). A hardcoded task pointer is the C12 defect class inside a refusal message: it is the one thing a REFUSAL must get right, because it is the instruction the reader acts on. FIX: name the task from a declared home (the register), or correct it to T-130. |
-| BUG-223 | 2026-09-05 | `'[]'` literal-array hygiene: 54 `emerging` FBs store `discipline_raw = '[]'` (JSON-empty-array string) instead of `''`/NULL. Queries testing `discipline_raw != ''` will wrongly count these as "has raw". Correct empty-test = `(discipline_raw IS NULL OR TRIM(discipline_raw)='' OR discipline_raw='[]')`. Minor (all 54 are legitimately `emerging`); normalize `'[]'`→`''` or add a shared empty-check helper in `pipeline/schemas.py`. D2569. |
 | BUG-169 | 2026-08-24 | TI `parameters` empty on 31/143 single-source + 100/307 singleton TI — ontology nuance (technique-type vs API TI); verify at rerun |
 | BUG-099 | 2026-08-13 | Model registry drift: gpt-oss/Phi misnamed "verifier" (rename deferred) |
 | BUG-238 | 2026-09-10 | **`fbs.content_type` is a VACUOUS axis — "99.6% principle" is unverified and materially wrong.** All 7,995 rows carry `gen_model = Qwen3-Coder-30B-A3B-Instruct-MLX-4bit` (the model that matches the reliable-pair depth consensus only 44.7%), commits bae6662/24d2690, taxonomy v5.5 — and the field was NEVER human-verified. Two independent measurements put the true non-principle rate far above the stored 29/7,995 (0.4%): (1) the D2587/D2596 ledger `governance/content_type_human_decisions.jsonl` = 35/114 = **30.7%** non-principle; (2) a random 23-row read of `principle`-labelled rows (2026-09-10) found ~8-9 noise_drop / tool_instruction / methodology rows (~35%). `governance/content_type_verification_backlog.json` shows 217/1,027 UNLABELED + 341 medium + 332 high (all model-proposed). CONSEQUENCE: depth (D2610/D2611) is DOWNSTREAM of content_type — a depth label on a noise_drop history-summary is meaningless — so the 7,995-row depth rerun is BLOCKED until content_type is verified. FIX: verify content_type on the 1,027 golden backlog (rank unlabeled → low → medium → reswept → high), extrapolate a CI-tight non-principle rate from a >=150 random sample, then relabel depth only on the confirmed-principle subset. **REFINED 2026-09-10 (150-row audit, `governance/content_type_sample_audit_2026-09-10.json`): 19/150 clear non-principle (12.7%, 95% CI 7.3-18.0%) + 25 borderline = 29.3% (95% CI 22.0-36.6%) — uniform across extraction_type. So the corpus is ~13-29% non-principle, not 0.4%. **217 UNLABELED SLICE ADJUDICATED 2026-09-11 (D2612):** human + DeepSeek-v4-pro second-opinion → 201/217 = 92.6% agreement; frozen non-principle 15.7-16.6% (confirmed-principle 178/217 = 82.0%); 16 contested → `governance/content_type_contested_16_form.md`. REMAINING bands: model_low 13 + model_medium 341 + model_high 332. |
@@ -57996,3 +57995,31 @@ sampler cannot be, and reproducibility belongs in the identity layer.
 
 Re-take (re-measures the headline — 41.5% re-insert, 1/521 body reproduction, exit code 0):
 python3 scripts/phase0_idempotency.py --diff
+
+**Progress 2026-11-22 — fix item (2) LANDED (D-3622); item (1) still owed.** The reworded-**body** re-insertion
+(the 84.4% whose name survives) is now blocked at the S6 writer by the deterministic `concept_key` reader
+(`pipeline/stage6_concept_gate.py` + `edition_merge.classify_reworded`), ON by default, LLM-free, with a 10-control
+selftest; the Phase B cosine threshold is calibrated (D-3622: namedef AUC 1.0 / separation 0.439 on the
+name-stable set; full-matrix at 0.85 = 0.02% FPR / 2.08% FNR) and the embedding-recall tier stays **OFF** because
+the related-concept tail (different concepts reach cosine 0.9927) proves no single threshold can auto-merge. **Still
+OPEN**: (a) the 15.6% reworded-**name** gap (a paraphrased name changes `concept_key`, so the deterministic reader
+cannot see it) needs the gated embedding tier; (b) fix item (1) — the `phase0_idempotency.py` verdict and ladder
+line — is not yet landed, so the harness still exits 0 on a total body-survival loss.
+
+## BUG-1690 (MED, FIXED 2026-11-22) — check_governance_faces.py read an indented `#` shell comment as an INDEX heading via the case-insensitive MUST token
+
+`scripts/check_governance_faces.py` (D-2986 heading check) reported `buglog.md:55424 is an INDEX heading naming a
+current state inside the region this face declares makes no live claim` — but line 55424 is **not a heading**: it is
+the indented `#` shell comment `    #  must name /Users/barn/... and never /var/root/...` inside BUG-1640's Re-take
+verification block. The heading regex `^\s*#{1,6}\s*[\s\W]*(?:MUST|…)\b` (case-insensitive) matched it because
+`\s*` swallowed the four-space code indent, `#{1,6}` matched the `#`, and the modal verb **must** matched the `MUST`
+severity token at the `\b` boundary. A code comment inside an indented code block is not a markdown index heading,
+and a lower-case modal verb is not a severity token — the rail was producing a false red on a correct file.
+
+**Fix.** A markdown heading is flush-left and 2+ hashes; a single `#` is the document title or an (indented) code
+comment, neither of which is an index heading. The regex became `^#{2,6}\s*[\s\W]*(?:…)\b` (dropped the leading
+`\s*`, raised the floor to two hashes). This preserves every legitimate `## ` index heading (the D-2986 selftest
+cases are all `## ` / `### `) while excluding the code-comment class. **Verified**: `--selftest` 52/52 controls fire,
+and the full face check reads green (0 face contradictions, previously 2). Discovered and fixed in the same
+2026-11-22 governance-sync act as D-3622.
+

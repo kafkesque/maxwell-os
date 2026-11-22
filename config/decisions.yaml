@@ -47308,3 +47308,132 @@ decisions:
     rate. (d) Do not spend a sitting trying to make the generator reproducible.
 
     '
+- id: D-3622
+  state: RATIFIED
+  category: IDENTITY / CALIBRATION / RERUN INVARIANT (C6, C12, R7, D-2949, D-3118, D-3604, D-3621, BUG-1689)
+  title: D-3118 PHASE B'S THRESHOLD IS NOW CALIBRATED AND THE DETERMINISTIC HALF IS LANDED - name+definition cosine separates a reworded body from a different concept at AUC 1.0 on the name-stable set,
+    the full-matrix tail (different concepts reach cosine 0.9927) proves a single threshold can never auto-merge, so the embedding tier stays OFF and routes to owner review, while the LLM-free concept_key
+    reader now blocks the reworded-body re-insertion (84.4% of the rerun) at the S6 writer
+  bugs:
+  - BUG-1689
+  does_not_supersede:
+  - D-3621
+  files:
+  - governance/phase_b_calibration_20261122.json
+  - scripts/calibrate_phase_b_identity.py
+  - pipeline/stage6_concept_gate.py
+  - pipeline/edition_merge.py
+  - pipeline/stage6_commit.py
+  - pipeline/pipeline_paths.py
+  - config/pipeline_config.yaml
+  decision: 'THE ONE SENTENCE. The number four weeks of governance waited for (D-3621 #8b) is now measured: on the
+
+    idem_a/idem_b identical-input rerun, name+definition cosine separates a reworded body of the SAME concept from
+
+    a DIFFERENT concept at AUC 1.0 (separation 0.439), AND the full-matrix tail proves the same primitive can
+
+    NEVER auto-merge (different concepts reach cosine 0.9927, above the reworded body''s minimum 0.7852) - so the
+
+    embedding tier stays default OFF and routes to owner review, while the deterministic half - the LLM-free
+
+    concept_key reader - is landed at the S6 writer and blocks the reworded-body re-insertion that BUG-1689
+
+    measured at 41.5%.
+
+
+    1. THE CALIBRATION, ON THE TREE''S OWN HARNESS. `scripts/calibrate_phase_b_identity.py` over idem_a (463 rows)
+
+    / idem_b (466 rows): 192 POSITIVE pairs (same concept_key, different fb_id - a reworded body of the same
+
+    concept) against 463 sampled NEGATIVE pairs (different concept_key). Three signals, one task: name AUC 1.0
+
+    (separation 0.506), definition AUC 0.9999 (separation 0.401), name+definition AUC 1.0 (separation 0.439).
+
+    The namedef separation clears the declared floor (0.10), so the verdict is SEPARATED and the primitive has
+
+    signal - it is NOT the non-discrimination result D-2932 warned of.
+
+
+    2. THE FULL MATRIX, AND WHY IT IS THE NUMBER THAT DECIDES. The balanced sample answers "does it separate?",
+
+    which is the wrong question for a gate that would run against the whole pair space (215,367 different-concept
+
+    pairs against 192 reworded-body pairs - a 1,122:1 imbalance). The full-matrix sweep on the SAME namedef cosine
+
+    reads: at threshold 0.75, 152 false positives (0.07% FPR) and 0 false negatives; at 0.85, 50 false positives
+
+    (0.02% FPR) and 4 false negatives (2.08% FNR). The positive minimum is 0.7852 and the negative MAXIMUM is
+
+    0.9927 - the distributions OVERLAP in the tail, so there is NO threshold that cleanly separates them. bge-m3
+
+    cosine measures semantic RELATEDNESS, not paraphrase (D-3621 #6, `pipeline_config.yaml` already warned of this),
+
+    and a related-but-different concept legitimately reads as near-identical to a reworded same concept.
+
+
+    3. THEREFORE THE EMBEDDING TIER IS A REVIEW QUEUE, NEVER A GATE, AND IT STAYS OFF. The threshold recorded in
+
+    config is 0.85, precision-first (0.02% FPR / 2.08% FNR): when the tier is enabled it names at most ~50
+
+    candidates per rerun for OWNER REVIEW rather than auto-linking, because auto-linking at any threshold would
+
+    either swallow 152 related-but-different concepts (at 0.75) or still risk 50 (at 0.85). `embedding_recall`
+
+    remains `enabled: false` per D-3118, and no code in this act auto-links through it - the tier, when it ships,
+
+    routes candidates to review, never to `insert`.
+
+
+    4. WHAT IS LANDED NOW IS THE DETERMINISTIC HALF, WHICH NEEDS NO THRESHOLD AND NO EMBEDDER. The concept_key
+
+    reader (`pipeline/stage6_concept_gate.py`, `edition_merge.classify_reworded`) is wired into the S6 writer and
+
+    ON by default (`stage6.concept_key_gate.enabled: true`). For an incoming candidate it looks the store up by
+
+    concept_key (the generation-invariant name key, D-3118 Phase A) rather than fb_id; when the concept already
+
+    exists under a different fb_id, the reworded body NEVER inserts: unchanged -> `concept_skip`, weakened ->
+
+    `concept_hold` (owner word "weakened: always hold"), strengthened/provenance_changed -> `concept_supersede_review`
+
+    (D-2933 rule V: a commit may not carry out a supersession on its own). All three are NON-WRITES; the dispositions
+
+    are named in a `concept_gate_receipt.json` beside the merge-gate receipt, not only counted (BUG-743). The reader
+
+    is LLM-free (D-343) and carries a 10-control selftest, including an AST proof that it issues only SELECT and a
+
+    runtime proof that deciding never mutates the control store.
+
+
+    5. THE TWO HALVES ARE COMPLEMENTARY, AND THE GAP IS NAMED. The deterministic reader blocks the 84.4% of a rerun
+
+    whose NAME survives (concept_key recall 0.8445); the embedding tier would recall the remaining 15.6% whose NAME
+
+    is paraphrased (changing concept_key). The two are DIFFERENT questions - the calibration in #2 is measured on
+
+    the NAME-STABLE population (same concept_key), so its AUC 1.0 says the deterministic reader''s population is
+
+    cleanly separable, while the full-matrix tail is the evidence that the name-UNSTABLE population (the tier''s
+
+    actual target) is NOT safely separable by any single threshold. BUG-1689 is therefore PARTIALLY addressed: the
+
+    reworded-BODY re-insertion is blocked, the reworded-NAME re-insertion is not yet (it needs the gated tier), and
+
+    D-3621 #8a - the phase0_idempotency.py verdict and ladder line - is still owed, so BUG-1689 stays OPEN.
+
+
+    6. WHAT IS NOT CLAIMED. Not claimed: that BUG-1689 is closed - the 15.6% name-paraphrase gap and the missing
+
+    harness verdict both remain. Not claimed: that the embedding tier is safe to enable - it is calibrated, and
+
+    the calibration is precisely what shows it cannot auto-merge. Not claimed: that the deterministic reader
+
+    re-derives concept_key from config - concept_key is `sha256` of the name''s stopword-filtered content tokens,
+
+    a pure function, and the reader re-computes it at commit from the candidate''s own name (never a passed-in
+
+    value, D-3118). Not claimed: that any existing store row was rewritten - this act adds a reader and a config
+
+    block; it touches no row, and the first effect lands on the NEXT S6 run.
+
+    '

@@ -266,7 +266,10 @@ def heading_faults(path: Path, lines: list[str], cfg_d: dict) -> list[str]:
     # BUG-1005: the same nested counted repeat BUG-1005 removed from LIVE_LABEL_RE stood here too - the
     # decoration between the heading marker and the token is one class, so a run of '=' or '|' cannot be
     # partitioned 1/2/3 characters at a time. `#{1,6}` stays: it is the heading marker, not decoration.
-    head = re.compile(r"^\s*#{1,6}\s*[\s\W]*"
+    # BUG-1690: `#{1,6}` with a leading `\s*` matched an INDENTED `#` shell comment (`#  must name ...`) as an
+    # INDEX heading via the case-insensitive MUST token. A markdown heading is flush-left and 2+ hashes; a
+    # single `#` is the document title or an indented code-block comment, neither of which is an index heading.
+    head = re.compile(r"^#{2,6}\s*[\s\W]*"
                       r"(?:" + "|".join(re.escape(t) for t in tokens) + r")\b", re.IGNORECASE)
     problems: list[str] = []
     for i in range(start, len(lines)):

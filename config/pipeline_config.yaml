@@ -1468,6 +1468,26 @@ stage6:
   dedup_gate:
     enabled: true
     mode: report
+  # D-3118 Phase B (deterministic half) — the concept_key commit-time reader (BUG-1689 fix, D-3621 #4).
+  # `concept_key` (Phase A) was computed at write and read by exactly ONE consumer (evidence_accumulator);
+  # no reader asked "does this concept already exist?" before INSERT, so an identical-input rerun
+  # RE-INSERTS 41.5% of its own principles under a new fb_id (the reworded body falls through
+  # edition_merge as `new`). This gate is that reader: when incoming.concept_key matches a stored row
+  # under a DIFFERENT fb_id, the reworded body NEVER inserts — it is skip / hold / supersede_review
+  # (pipeline/edition_merge.classify_reworded), all non-writes. Deterministic, LLM-free (D-343).
+  concept_key_gate:
+    enabled: true
+    # D-3118 Phase B.2 — the gated NAME-PARAPHRASE embedding-recall tier. A reworded NAME changes
+    # concept_key (measured 15.6% of a rerun), so the deterministic reader above cannot see it. This
+    # tier would recall it by name+definition cosine. Default OFF per D-3118, and the primitive is
+    # HAZARDOUS: bge-m3 cosine measures semantic RELATEDNESS, not paraphrase — measured 2026-11-22
+    # (D-3622) on idem_a/idem_b that the namedef cosine SEPARATES same-concept rewording from a
+    # different concept at AUC 1.0 on the name-stable set, but with a related-concept tail (different
+    # concepts reach cosine 0.99). A single threshold therefore cannot safely AUTO-merge; when this
+    # tier is enabled it must route candidates to owner review, never auto-link.
+    embedding_recall:
+      enabled: false
+      cosine_threshold: 0.85  # D-3622 (2026-11-22): precision-first; FNR 2.1% at this cut
   commit_non_fb_types: true
   okf_export_enabled: true
   max_failed_ratio: 0.0
@@ -1482,6 +1502,8 @@ stage6:
     # module that changes the OUTPUT, not only the ones that existed when it was written.
     - pipeline/dedup_gate.py
     - pipeline/dedup_identity.py
+    - pipeline/edition_merge.py
+    - pipeline/stage6_concept_gate.py
 stage4_5:
   enabled: false
   model: gpt-oss-20b-MXFP4-Q8

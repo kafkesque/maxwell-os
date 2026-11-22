@@ -1,0 +1,227 @@
+#!/usr/bin/env python3
+"""pipeline/stage6_concept_gate.py — the D-3118 Phase B deterministic identity READER at commit.
+
+WHY THIS MODULE EXISTS (BUG-1689, D-3621). `concept_key` (D-3118 Phase A) is the generation-invariant
+identity key, computed at write (stage6_commit.py:871) and read by EXACTLY ONE consumer
+(pipeline/evidence_accumulator.py). No reader ever asked "does this concept already exist?" before
+INSERT, so an identical-input rerun RE-INSERTS 41.5% of its own principles under a NEW fb_id: the
+reworded body falls through `edition_merge.classify` (which is keyed on fb_id) as `new`, and
+`INSERT OR REPLACE` turns a different fb_id into a second row, not a replace. This module is the
+missing reader.
+
+WHAT IT DOES, IN ONE SENTENCE. For an incoming candidate it looks the store up by `concept_key`
+(NOT fb_id); when the concept already exists under a different fb_id it returns a DISPOSITION that
+never inserts a row — `concept_skip` (decode noise), `concept_hold` (weakened), or
+`concept_supersede_review` (stronger / provenance-moved: an owner call under D-2933 rule V).
+
+WHAT IT IS NOT. It never writes (holds no INSERT/UPDATE/DELETE — a control enforces this by reading
+this file). It never embeds: the name-paraphrase tier (a reworded NAME that changes concept_key) is a
+SEPARATE, gated embedding-recall path (D-3118 Phase B.2, default OFF), because its primitive — bge-m3
+cosine — measures semantic RELATEDNESS and has a measured related-concept tail (D-3622). It never
+restates a ladder or a class: the five classes and the strength order come from `pipeline.edition_merge`
+and `pipeline.serving_gate` (C21); every threshold/config loads from `pipeline_config.yaml` (C12).
+
+WHY CONCEPT_KEY AND NOT normalize_name. The D-2951 dedup gate already groups by normalize_name + source
+and merges on LEXICAL body divergence (token Jaccard + SequenceMatcher). A reworded body is a PARAPHRASE:
+low lexical overlap, so the D-2951 gate reads it as `divergent` → keep-both → still re-inserted. The name
+is what survives a rerun (concept_key recall 84.4% vs body 0%), so the identity reader keys on the name's
+concept_key — the generation-invariant signal — and lets `edition_merge` decide strength, not word overlap.
+"""
+from __future__ import annotations
+
+import ast
+import json
+import sqlite3
+from typing import Any
+
+from pipeline import edition_merge as em
+
+#: The three dispositions this gate can emit. All are NON-WRITES by construction; the caller maps them
+#: to a receipt status and never to `insert_fb`. Declared here (not re-derived from config) because the
+#: caller branches on them — the same reason `stage6_merge_gate` declares its action vocabulary.
+DISPOSITIONS: tuple[str, ...] = em.REWORDED_DISPOSITIONS
+
+
+def concept_incumbent(
+    conn: sqlite3.Connection,
+    key: str,
+    exclude_fb_id: str,
+) -> dict[str, Any] | None:
+    """The stored fbs row already holding `key` (concept_key) under a DIFFERENT fb_id, or None.
+
+    The store's `concept_key` column is the D-3118 Phase A identity field; this is the reader it was
+    built for and never got (D-3621 #4). Read-only by contract — the caller holds the connection and
+    its row_factory. Absent concept_key (a pre-Phase-A row, or a NULL) simply means "no match" (D-2957:
+    absent is not zero — never guessed).
+    """
+    if not key:
+        return None
+    cur = conn.execute(
+        "SELECT * FROM fbs WHERE concept_key = ? AND fb_id != ? ORDER BY rowid LIMIT 1",
+        (key, exclude_fb_id),
+    )
+    row = cur.fetchone()
+    if row is None:
+        return None
+    cols = [d[0] for d in cur.description]
+    return {str(c): v for c, v in zip(cols, row, strict=True)}
+
+
+def decide(
+    conn: sqlite3.Connection,
+    fb: dict[str, Any],
+    lab_cfg: dict[str, Any] | None = None,
+    provenance_cells: tuple[str, ...] = em.PROVENANCE_CELLS,
+) -> tuple[str | None, str, dict[str, Any] | None]:
+    """Decide what a reworded body of an ALREADY-STORED concept must do — never insert.
+
+    Args:
+        conn: the open connection (read-only by this module's contract).
+        fb: the candidate row (an S5 checkpoint record), carrying a `concept_key` value.
+        lab_cfg: the declared label ontology (loaded once by the caller when deciding many rows).
+        provenance_cells: the provenance cells the caller's WRITE SET actually carries (D-3605).
+
+    Returns:
+        (disposition, detail, incumbent) where disposition is one of `DISPOSITIONS` when the concept
+        already exists under a different fb_id, or (None, "", None) when it does not (so the caller
+        falls through to its ordinary merge/insert path).
+    """
+    key = str(fb.get("concept_key") or "")
+    incumbent = concept_incumbent(conn, key, str(fb.get("fb_id") or ""))
+    if incumbent is None:
+        return None, "", None
+    disposition, detail = em.classify_reworded(fb, incumbent, lab_cfg, provenance_cells)
+    return disposition, detail, incumbent
+
+
+def _row(**over: Any) -> dict[str, Any]:
+    """A minimal S5-shaped record for the controls, with every axis `classify` reads.
+
+    The evidence cells are LISTS (the shape a checkpoint record carries after `json.loads`), not JSON
+    text — the same reason `stage6_merge_gate._row` keeps them lists, so a stringified id list cannot
+    silently collapse the derived composite.
+    """
+    base: dict[str, Any] = {
+        "fb_id": "incoming-1",
+        "concept_key": "KEY1",
+        "name": "control claim",
+        "epistemic_status": "source-supported",
+        "isor": {"rating": "weak", "score": 0.083, "author_score": 0.0, "domain_score": 0.0,
+                 "count_score": 0.333, "n_sources": 1, "n_authors": 1, "n_domains": 1},
+        "verification_results": [{"check_name": "factual", "passed": True, "score": 0.9}],
+        "source_ids": ["a"],
+        "source_books": ["Book A (Author One) (source).md"],
+        "domains": ["systems"],
+    }
+    base.update(over)
+    return base
+
+
+def selftest() -> int:
+    """Known-answer controls for the concept_key identity reader (D-3118 Phase B deterministic half).
+
+    Each control is the case that must produce the disposition AND its pair that must differ: the same
+    concept under a DIFFERENT fb_id is skip / hold / supersede_review (never an insert), an absent
+    concept is None (so the fb_id-keyed merge gate owns it), and the module is proven to never write.
+
+    Returns:
+        0 when every control held, 1 when any failed (fail-closed, never an approval).
+    """
+    failures: list[str] = []
+
+    def check(label: str, got: object, want: object) -> None:
+        if got != want:
+            failures.append(f"{label}: got {got!r}, want {want!r}")
+
+    conn = sqlite3.connect(":memory:")
+    conn.execute("CREATE TABLE fbs (fb_id TEXT PRIMARY KEY, concept_key TEXT, name TEXT, "
+                 "epistemic_status TEXT, isor TEXT, verification_results TEXT, source_ids TEXT, "
+                 "source_books TEXT, domains TEXT)")
+
+    def _db_row(rec: dict[str, Any]) -> tuple[Any, ...]:
+        return (rec["fb_id"], rec["concept_key"], rec["name"], rec["epistemic_status"],
+                json.dumps(rec["isor"]), json.dumps(rec["verification_results"]),
+                json.dumps(rec["source_ids"]), json.dumps(rec["source_books"]), json.dumps(rec["domains"]))
+
+    # The store already holds KEY1 under fb_id "stored-1" — the incumbent the incoming rows reword.
+    incumbent = _row(fb_id="stored-1", concept_key="KEY1")
+    conn.execute("INSERT INTO fbs VALUES (?,?,?,?,?,?,?,?,?)", _db_row(incumbent))
+
+    # (1) ABSENT concept — no stored row under this key: the reader returns None and the fb_id-keyed
+    #     merge gate owns the decision (the reader must never invent a match).
+    d = decide(conn, _row(concept_key="KEY-ABSENT"), None, em.PROVENANCE_CELLS)
+    check("(1) an absent concept is None (merge gate owns it)", d, (None, "", None))
+
+    # (2) SAME fb_id is not a reword — the reader must not double-decide what the fb_id-keyed merge
+    #     gate already owns. concept_key matches, but fb_id == exclude, so no incumbent is returned.
+    d = decide(conn, _row(fb_id="stored-1", concept_key="KEY1"), None, em.PROVENANCE_CELLS)
+    check("(2) the SAME fb_id is not a reword (fb_id-keyed merge owns it)", d, (None, "", None))
+
+    # (3) UNCHANGED reworded body -> concept_skip (decode noise; the incumbent already says this).
+    d = decide(conn, _row(concept_key="KEY1"), None, em.PROVENANCE_CELLS)
+    check("(3) an unchanged reworded body is SKIPPED", (d[0], d[2]["fb_id"]), ("concept_skip", "stored-1"))
+
+    # (4) WEAKENED reworded body -> concept_hold (a weaker label must never replace the incumbent).
+    d = decide(conn, _row(concept_key="KEY1", epistemic_status="speculative"), None, em.PROVENANCE_CELLS)
+    check("(4) a weakened reworded body is HELD", (d[0], d[2]["fb_id"]), ("concept_hold", "stored-1"))
+
+    # (5) STRENGTHENED reworded body -> concept_supersede_review (the rerun knows MORE: an owner call).
+    d = decide(conn, _row(concept_key="KEY1", epistemic_status="corroborated"), None, em.PROVENANCE_CELLS)
+    check("(5) a strengthened reworded body is SUPERSEDE_REVIEW", (d[0], d[2]["fb_id"]),
+          ("concept_supersede_review", "stored-1"))
+
+    # (6) PROVENANCE_CHANGED reworded body -> concept_supersede_review (a witness move on a reword is an
+    #     owner call, because provenance cannot be rewritten at commit).
+    d = decide(conn, _row(concept_key="KEY1", source_ids=["x", "y"]), None, em.PROVENANCE_CELLS)
+    check("(6) a re-witnessed reworded body is SUPERSEDE_REVIEW", (d[0], d[2]["fb_id"]),
+          ("concept_supersede_review", "stored-1"))
+
+    # (7) WEAKENED outranks PROVENANCE_CHANGED — a reword that is both weaker and re-witnessed is HELD.
+    d = decide(conn, _row(concept_key="KEY1", epistemic_status="speculative", source_ids=["x", "y"]),
+               None, em.PROVENANCE_CELLS)
+    check("(7) a weaker AND re-witnessed reword is HELD (weakness asked first)", (d[0], d[2]["fb_id"]),
+          ("concept_hold", "stored-1"))
+
+    # (8) AN EMPTY concept_key means "no match" — absent is not zero (D-2957), never guessed.
+    d = decide(conn, _row(concept_key=""), None, em.PROVENANCE_CELLS)
+    check("(8) an empty concept_key is no match", d, (None, "", None))
+
+    # (9) THIS MODULE CANNOT WRITE, asserted structurally (AST) and then PROVEN at runtime. Every literal
+    #     handed to `.execute*` outside the control block must START with SELECT (the same control the
+    #     merge gate enforces on itself).
+    statements: list[str] = []
+    module_tree = ast.parse(open(__file__, encoding="utf-8").read())
+    for node in module_tree.body:
+        if isinstance(node, ast.FunctionDef) and node.name == "selftest":
+            continue  # the fixture writes to a store IT created; the gate is what is under test
+        for call in ast.walk(node):
+            if isinstance(call, ast.Call) and isinstance(call.func, ast.Attribute) \
+                    and call.func.attr in ("execute", "executemany", "executescript"):
+                for arg in call.args[:1]:
+                    if isinstance(arg, ast.Constant) and isinstance(arg.value, str) and arg.value.strip():
+                        head = arg.value.strip().split()[0].upper()
+                        if head not in ("SELECT", "PRAGMA"):
+                            statements.append(arg.value.strip()[:40])
+    check("(9) every statement the reader issues is a READ", statements, [])
+
+    # (10) RUNTIME proof: after every disposition was decided, the incumbent row is byte-for-byte the row
+    #      that was inserted. A structural control can be satisfied by a function that never runs; this
+    #      one cannot.
+    after = conn.execute("SELECT * FROM fbs").fetchall()
+    check("(10) nothing the reader decided changed the control store", (len(after), after[0]),
+          (1, _db_row(incumbent)))
+
+    checks = 10
+    print(f"stage6 concept gate (D-3118 Phase B deterministic / BUG-1689) selftest: {checks} control pair(s)")
+    if failures:
+        for f in failures:
+            print(f"   ❌ {f}")
+        print(f"   {len(failures)} FAILED - the reader is NOT trustworthy (fail-closed)")
+        return 1
+    print("   ✅ all controls held - absent/same-fb_id are None, unchanged->skip, weakened->hold, "
+          "strengthened/provenance->supersede_review, weakness outranks provenance, and the reader never writes")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(selftest())

@@ -63,6 +63,7 @@ from pipeline.pipeline_paths import (
     S4_TI_OUTPUT,
     S6_COMMIT_NON_FB,  # D2590: the flag that was DEAD config until this build
     S6_COMMIT_SCOPE,  # D-2933 (rule V): verification-scoped commit
+    S6_CONCEPT_KEY_GATE_ENABLED,  # D-3118 Phase B (deterministic): concept_key commit reader (BUG-1689)
     S6_DEDUP_GATE_ENABLED,  # D-2951 (D-2949 prevention half): commit-time dedup gate
     S6_DEDUP_GATE_MODE,  # D-2951: report | enforce — validated fail-closed in run_stage6 (C16)
     S6_MAX_FAILED_RATIO,  # D2338: fail-closed commit tolerance
@@ -104,6 +105,9 @@ from pipeline.serving_gate import (  # D274a/D274h: the pre-write half of the ga
 )
 from pipeline.sqlite_vec_loader import (
     load_sqlite_vec,  # D-2915: shared sqlite-vec loader (ctypes fallback)
+)
+from pipeline.stage6_concept_gate import (
+    decide as concept_gate_decide,  # D-3118 Phase B: concept_key reader (BUG-1689)
 )
 from pipeline.stage6_merge_gate import (  # D-3605/BUG-1622: classify the merge first
     MergeGate,
@@ -1448,6 +1452,17 @@ def run_stage6(export_only: bool = False):
     #: all. Neither may ever be counted as `failed` — a hold is a decision, and `failed/len(fbs)` drives a ROLLBACK.
     held = 0
     unchanged_rows = 0
+    # D-3118 Phase B (deterministic): the concept_key reader dispositions. All are NON-WRITES (a
+    # reworded body of an already-stored concept must never INSERT a second row — BUG-1689). They
+    # are counted apart from `held`/`unchanged_rows` so the receipt can name the identity reader's
+    # contribution without conflating it with the fb_id-keyed merge gate (two different questions).
+    concept_skipped = 0
+    concept_held = 0
+    concept_review = 0
+    # D-3118 Phase B: every non-write is named in the receipt (fb_id + name + disposition + why),
+    # not only counted — a hold/skip that is invisible by construction (BUG-743) must still be
+    # auditable by name, and a count alone cannot tell a person which concepts were re-routed.
+    concept_gate_rows: list[dict[str, str]] = []
     # BUG-708: a batch that breaches S6_MAX_FAILED_RATIO is ROLLED BACK, never committed.
     # Tracked here so the tail summary cannot claim a commit that was undone.
     rolled_back = False
@@ -1514,6 +1529,34 @@ def run_stage6(export_only: bool = False):
             if non_fb_receipt is not None and fb.get("fb_id") in non_fb_already_stored:
                 commit_status[fb["fb_id"]] = "ALREADY_STORED"
                 continue
+            # ── D-3118 Phase B (deterministic): the concept_key reader (BUG-1689 fix, D-3621 #4).
+            # `fb_id` is definition-sensitive, so a rerun's reworded body carries a NEW fb_id and the
+            # fb_id-keyed merge gate below reads it as `new`. The identity reader looks up the store by
+            # concept_key (the generation-invariant name key) instead: when the concept already exists
+            # under a different fb_id, the reworded body NEVER inserts — it is skip / hold /
+            # supersede_review, all non-writes. Deterministic and LLM-free (D-343).
+            if S6_CONCEPT_KEY_GATE_ENABLED:
+                fb["concept_key"] = concept_key(fb_name(fb))
+                disposition, ck_detail, _incumbent = concept_gate_decide(
+                    conn, fb, None, merge_gate.provenance_cells
+                )
+                if disposition is not None:
+                    if disposition == "concept_skip":
+                        concept_skipped += 1
+                        commit_status[fb["fb_id"]] = "CONCEPT_SKIPPED"
+                    elif disposition == "concept_hold":
+                        concept_held += 1
+                        commit_status[fb["fb_id"]] = "CONCEPT_HELD"
+                    else:  # concept_supersede_review
+                        concept_review += 1
+                        commit_status[fb["fb_id"]] = "CONCEPT_SUPERSEDE_REVIEW"
+                    concept_gate_rows.append({
+                        "fb_id": fb["fb_id"],
+                        "name": name,
+                        "disposition": disposition,
+                        "detail": ck_detail,
+                    })
+                    continue
             # ── D-3605 (BUG-1622): classify the merge first. `fb_id` is content-addressed and the PK is global, so
             # a re-run lands on the SAME row; the question is not "does it exist?" but "does it say MORE?".
             merge = merge_gate.decide(fb)
@@ -1735,6 +1778,31 @@ def run_stage6(export_only: bool = False):
         except Exception as _exc:  # noqa: BLE001 — a receipt that cannot be written must be LOUD, never silent
             print(f"  ⚠️  the merge gate receipt could not be written: {_exc} (the decisions above still hold)")
 
+    # ── D-3118 Phase B receipt: the identity reader's non-writes are named (BUG-1689 / BUG-743). A
+    # reworded body of an already-stored concept NEVER inserts a second row; each disposition is listed
+    # by name so a person can see WHICH concepts were re-routed, not only how many. Written only when the
+    # reader actually ran (the commit branch, gate enabled).
+    if S6_CONCEPT_KEY_GATE_ENABLED and not export_only:
+        concept_receipt = {
+            "gate": "concept_key_gate",
+            "enabled": True,
+            "rolled_back": rolled_back,
+            "invoked_with": "commit",
+            "counts": {
+                "concept_skip": concept_skipped,
+                "concept_hold": concept_held,
+                "concept_supersede_review": concept_review,
+            },
+            "rows": concept_gate_rows,
+        }
+        concept_rec = stamp_record(concept_receipt, gen_model="python")
+        concept_rec["pipeline_commit"] = pipeline_commit
+        concept_path = CHECKPOINT_DIR / "concept_gate_receipt.json"
+        safe_write(concept_path, json.dumps(concept_rec, indent=2, ensure_ascii=False, sort_keys=True) + "\n")
+        print(f"🔐 D-3118 concept gate receipt: {concept_path}")
+        print(f"   skip={concept_skipped} hold={concept_held} supersede_review={concept_review} "
+              f"— reworded bodies never re-inserted (BUG-1689)")
+
     # Summary
     print(f"\n{'='*60}")
     if export_only:
@@ -1753,6 +1821,12 @@ def run_stage6(export_only: bool = False):
                       f"decides (owner word, D-3605)")
                 for _h in merge_gate.held[:10]:
                     print(f"   · {_h['fb_id'][:16]}  {_h['detail']}")
+            if S6_CONCEPT_KEY_GATE_ENABLED and (concept_skipped or concept_held or concept_review):
+                print(f"🔐 D-3118 concept gate: {concept_skipped} skip, {concept_held} hold, "
+                      f"{concept_review} supersede_review — reworded bodies of already-stored concepts "
+                      f"were NOT re-inserted (BUG-1689)")
+                for _r in concept_gate_rows[:10]:
+                    print(f"   · {_r['fb_id'][:16]}  [{_r['disposition']}]  {_r['name'][:48]}  {_r['detail']}")
         if failed:
             print(f"❌ Failed to commit:    {failed} FBs (checkpoint commit_status=FAILED)")
     print(f"🗄️  Database:  {DB_PATH}")

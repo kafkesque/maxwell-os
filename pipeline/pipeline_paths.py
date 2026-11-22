@@ -938,6 +938,18 @@ _S6_DEDUP_GATE=required_mapping(_CFG, "stage6", "dedup_gate", where=_CFG_HOME)
 S6_DEDUP_GATE_ENABLED=bool(required(_S6_DEDUP_GATE, "enabled", where=_CFG_HOME))
 S6_DEDUP_GATE_MODE=str(required(_S6_DEDUP_GATE, "mode", where=_CFG_HOME))
 
+# D-3118 Phase B (deterministic half) — the concept_key commit-time reader (BUG-1689 fix, D-3621 #4).
+# C12: enabled + the gated embedding-recall tier live in config/pipeline_config.yaml:stage6.concept_key_gate.
+# An absent block FAILS CLOSED (required_mapping), never silently disables the identity reader.
+_S6_CONCEPT_GATE=required_mapping(_CFG, "stage6", "concept_key_gate", where=_CFG_HOME)
+S6_CONCEPT_KEY_GATE_ENABLED=bool(required(_S6_CONCEPT_GATE, "enabled", where=_CFG_HOME))
+# D-3118 Phase B.2 — the gated name-paraphrase embedding-recall tier. Default OFF per D-3118; its
+# threshold is the calibrated cosine (D-3622, 2026-11-22). Read here so the (future) tier never
+# hardcodes the number (C12).
+_S6_EMBED_RECALL=required_mapping(_S6_CONCEPT_GATE, "embedding_recall", where=_CFG_HOME)
+S6_EMBEDDING_RECALL_ENABLED=bool(required(_S6_EMBED_RECALL, "enabled", where=_CFG_HOME))
+S6_EMBEDDING_RECALL_THRESHOLD=float(required(_S6_EMBED_RECALL, "cosine_threshold", where=_CFG_HOME))
+
 # ── Stage 5 settings (D2083: Type-aware BORP) ──────────────────────────
 S5_BORP_BYPASS_TYPES=list(_CFG["stage5"]["borp_bypass_types"])
 S5_FACTSCORE_ENABLED=bool(_CFG["stage5"]["factscore_enabled"])

@@ -10,6 +10,7 @@ next_state:
 - the anchor's MISSING domain axis produced as machine evidence by the reliable pair (DeepSeek + Qwen3.8) on the blind row text, silver consensus + needs_review, owner adjudicates; no domains_final is ever
   written by a script
 may_touch:
+- governance/S5_NEUTRAL_DIAGNOSIS_20261122.md
 - governance/DISPOSAL_20261114_BLOAT.md
 - governance/EVIDENCE_20261114_S2_TIME_AND_FREE_TIER.md
 - governance/RESEARCH_SWEEP_20261114_E_MEANS_AND_RAG_LANDSCAPE.md

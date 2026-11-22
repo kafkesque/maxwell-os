@@ -57768,3 +57768,83 @@ sibling). Until then any writer that rewrites a checkpoint must reconcile the pa
 
 Re-take:
 python3 -c "import json,pathlib;p=pathlib.Path('knowledge pipeline/stage4_merge/corpus-pass-20261112');s=json.loads((p/'checkpoint.jsonl.state.json').read_text());n=sum(1 for l in (p/'checkpoint.jsonl').open() if l.strip());print('state',s['record_count'],'| bytes',n,'| AGREE' if s['record_count']==n else '| MISMATCH')"
+
+## STATUS 2026-11-22 (BUG-705 re-measured on the current run: the `neutral` bucket is a RELATION defect, not a recall gap)
+
+BUG-705 has carried the framing "the S5 recall path is still-pending code and 2,258 neutral rows are recoverable"
+since 2026-10-10, and its own note said the number was majority-mode and must be re-measured before quoting. It has
+now been re-measured on the CURRENT corpus, and the framing is falsified in both of the shapes it could have taken.
+
+EVIDENCE: `governance/S5_NEUTRAL_DIAGNOSIS_20261122.md` (measurement artifact; no model re-run, ~40 s re-take).
+
+MEASURED, `stage5_verify/corpus-pass-20261112` (3,411 rows): quarantined 1,190 = `neutral` 1,048 (88.1%) + `contra`
+124 (10.4%) + `no_evidence` 11 + `mech_fail` 7. So the loss is NOT contradiction; it is "no single passage entails".
+
+(1) THE THRESHOLD IS NOT THE LOSS MECHANISM. Entailment max is bimodal: PASS median 0.950 (p10 0.650); `neutral`
+median 0.410, p90 0.510, max 0.550, with only 164 rows (15.7%) inside 0.05 of D-3607's 0.55 bar. Dropping the bar to
+0.50 — the value D-3607 already rejected at 0.843 precision against the 0.85 floor — recovers at most 164 rows. The
+gap the bar sits in is EMPTY, so this is a structural gap, not a calibration miss.
+
+(2) THE PRODUCER IS NOT THE LOSS MECHANISM EITHER. Name content-token coverage in the row's OWN `source_text`
+(the `pipeline/dedup_identity.content_tokens` space, one home, C21): `neutral` median 0.75 / mean 0.71 versus PASS
+0.67 / 0.65. Rows under 25% source coverage: 32 of 1,048 neutrals (3.1%) versus 82 of 2,221 PASSes (3.7%). Evidence
+passages carry the name better for neutrals (0.50) than for PASSes (0.43). The quarantined population is the MORE
+grounded one — so "the extractor named a concept the source never states" describes ~3% of the bucket, not 88%.
+
+(3) WHAT IS ACTUALLY HAPPENING. Passage entailment answers a question about QUOTABILITY. A PASS row is a rule the
+book STATES (median entailment 0.95); a `neutral` row is a rule the book EXHIBITS — an example, a case, a worked
+sequence — and a universal claim is not entailed by an instance of itself. DeBERTa is answering correctly; the
+permitted answers (entailed / neutral / contradicts) have no cell for "supported but not stated". The D-2932
+retirement of the STS paraphrase path already removed the naive repair; this measurement removes the framing that
+survived it.
+
+(4) CONSEQUENCE FOR SERVING, stated as a KIND difference and not a quality claim. The PASS population is biased
+toward principles extracted closest to the source's own wording. That is not evidence the neutrals are wrong, and
+this measurement does NOT show neutrals are better (no novelty/utility measure was run — see the artifact's
+`does_not_measure`).
+
+WHAT IS OWED (owner gate, not a patch). The meaning of "verified" for a principle is an owner act (the D-2967
+class). The artifact proposes THREE separately-reportable limbs — GROUNDED (deterministic, already measured),
+CAUSAL MECHANISM (`mech_fail` already holds 7), GENERALITY LICENSED (source normatively states it, OR ≥2 independent
+works exhibit it, OR a declared single-source license) — with passage entailment kept as the highest-confidence
+limb rather than the only door. It also states the PRECONDITION that matters for sequencing: a single-source
+principle has no second work to exhibit its mechanism, so limb 3b cannot apply to the 13,368-cluster single-source
+lane BY CONSTRUCTION. That lane's verification relation is a separate, unratified question — which is why running
+it before this ruling repeats the same 31% at 3.5x the volume.
+
+Re-take: see the artifact's §Re-take (prints PASS 0.67 vs neutral 0.75 — the rank order IS the finding).
+
+## BUG-1686 (MED — FIXED 2026-11-22) — `just health` was RED at HEAD on four buglog headings, and had been for two days: the coverage guard's vocabulary was one word and one depth short (THIRD recurrence of BUG-724's class)
+
+**How it was found.** Not by the ladder. While appending BUG-705's 2026-11-22 STATUS event, `check_buglog_coverage.py` was
+run and refused **four headings that had nothing to do with the append**. Re-running the SAME rail against
+`git show HEAD:governance/buglog.md` reproduced the identical four, so the failure is pre-existing and committed.
+
+| heading (at HEAD) | why the guard refused it |
+|---|---|
+| `#### BUG-1653 AMENDMENT 1 (2026-11-20 …)` | depth 4; the annotation vocabulary is checked at the START of the heading, and the word here is `AMENDMENT` — absent from the class |
+| `#### BUG-1652 AMENDMENT 2 (2026-11-20 …)` | same |
+| `#### BUG-1653 AMENDMENT 2 (2026-11-20 …)` | same |
+| `### What this changes about BUG-1637` | depth 3, bug id NOT leading; no annotation word — a SECTION TITLE inside a block |
+
+**Why it matters more than the four lines.** `justfile:128` runs this rail with no arguments and no waiver, so the boot
+ladder has been RED since 2026-11-20 while the session's own health claims described the repository as green. That is
+BUG-492's class exactly — a permanent red is indistinguishable from a green that nobody ran — and it is the concrete
+answer to "are we going blindfolded": for two days, one of the boot questions was answered by nothing.
+
+**The fix is positional, not another word.** A word list extended every time an author invents a label is a queue, not a
+rule. The guard exists for ONE failure — a status block no parser can see (BUG-428) — and that failure is possible at
+exactly one place: the register's BLOCK LEVEL. So: a depth-2 heading naming a bug must be a status event or carry an
+annotation word (BUG-428 stands, unchanged); at depth ≥3 the heading is either already readable by `bug_status.HEADER_RE`
+(depth 2-3, id leading) or it is a section title, and a depth-4 heading can never be a status event because HEADER_RE's
+depth is 2-3 BY DECLARED DESIGN — the same one-directional argument that justifies the existing fence mask. The
+annotation vocabulary stays and is now POSITION-INSENSITIVE (`BUG-1653 AMENDMENT 1` labels its block as plainly as
+`ADDENDUM … BUG-1653`).
+
+**Proved in both directions, on the real shapes.** Selftest 11/11 → **14/14**: the depth-4 AMENDMENT heading is NOT a
+fault; the depth-3 mid-heading reference is NOT a fault; and `## something about BUG-9001` at the block level IS STILL
+a fault (the exemption cannot disarm the guard). Live run: `ok buglog coverage: every heading naming a bug id is parsed`
+(2,255 blocks). `ruff` clean. R5 gate APPROVE (`sha256_16=b4a5208fc0d3a7e2`).
+
+Re-take:
+python3 scripts/check_buglog_coverage.py --selftest && python3 scripts/check_buglog_coverage.py && git show HEAD~1:governance/buglog.md > /tmp/b.md && python3 scripts/check_buglog_coverage.py /tmp/b.md 2>&1 | tail -2

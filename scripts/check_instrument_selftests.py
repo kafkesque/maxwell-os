@@ -18,6 +18,9 @@ WHAT FAILS:
   · the hard-negative label is absent from the output                      (only the easy negative was tested)
   · the two labels are the SAME string                                     (one control posing as two)
   · an entry carries no `known_limits`                                     (an instrument with no stated blind spot)
+  · an entry carries no `measures:` / `does_not_measure:`                  (D-3614 clause 5: an instrument that never
+                                                                           says which question it leaves UNASKED)
+  · `measures:` and `does_not_measure:` are the same string                (the ceremony the field exists to prevent)
   · `config/instruments.yaml` is missing or unparsable                      (C12: the population has one home)
 
 Exit 0 = every declared instrument proved itself on both controls; non-zero = a citation is unsupported.
@@ -127,6 +130,17 @@ def instrument_faults(doc: dict, runner=_run) -> tuple[list[str], list[str]]:
             faults.append(f"{ident}: the known-positive and hard-negative labels are the same string ({pos!r}) — one control posing as two")
         if not str(entry.get("known_limits") or "").strip():
             faults.append(f"{ident}: no `known_limits` — an instrument admitted without its blind spot written down will be read as covering everything")
+        # D-3614 clause 5 (owner's "test it, then codify"): MEASURED 2026-11-22, two false greens in one night and
+        # BOTH from an instrument answering a question adjacent to the one that mattered (run_pointer counted rows;
+        # preflight counted records while 28 sat in the wrong population). So the joint is a DECLARATION pair.
+        measures = str(entry.get("measures") or "").strip()
+        not_measures = str(entry.get("does_not_measure") or "").strip()
+        if not measures:
+            faults.append(f"{ident}: no `measures:` — an instrument that never states WHICH quantity it reduces cannot be cited for one")
+        if not not_measures:
+            faults.append(f"{ident}: no `does_not_measure:` — a green tick from an instrument whose UNASKED question is unstated is the 2026-11-22 false green (D-3614 clause 5)")
+        if measures and measures == not_measures:
+            faults.append(f"{ident}: `measures:` and `does_not_measure:` are the same string — a declaration that answers its own negation is ceremony, not a joint")
         cmd = entry.get("command")
         if isinstance(cmd, str):
             cmd = shlex.split(cmd)
@@ -179,6 +193,8 @@ def selftest() -> int:
                 "known_positive_label": "same-work",
                 "hard_negative_label": "companion",
                 "known_limits": "stated",
+                "measures": "whether two files are one work",
+                "does_not_measure": "which copy is the better keeper",
             }
         ]
     }
@@ -204,6 +220,23 @@ def selftest() -> int:
     same = {"instruments": [{**good["instruments"][0], "hard_negative_label": "same-work"}]}
     faults, _ = instrument_faults(same, runner=_fake("same-work"))
     controls.append(("one label posing as two controls is refused", any("same string" in f for f in faults), str(faults)))
+
+    # ── D-3614 clause 5: the measures/does_not_measure joint (codified from the 2026-11-22 false greens) ──────
+    blind = {"instruments": [{k: v for k, v in good["instruments"][0].items() if k != "does_not_measure"}]}
+    faults, _ = instrument_faults(blind, runner=_fake("same-work companion"))
+    controls.append((
+        "D-3614 clause 5: a green run whose instrument never states its UNASKED question is refused",
+        any("does_not_measure" in f for f in faults),
+        str(faults),
+    ))
+
+    ceremony = {"instruments": [{**good["instruments"][0], "does_not_measure": "whether two files are one work"}]}
+    faults, _ = instrument_faults(ceremony, runner=_fake("same-work companion"))
+    controls.append((
+        "D-3614 clause 5: `measures:` restating `does_not_measure:` is refused (a declaration that answers its own negation)",
+        any("same string" in f for f in faults),
+        str(faults),
+    ))
 
     empty = {"instruments": []}
     faults, _ = instrument_faults(empty, runner=_fake(""))

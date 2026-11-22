@@ -33,7 +33,26 @@ HEADING_RE = re.compile(r"^#{1,6}\s+.*?BUG-\d+")
 # `just health` line 91 with "FAIL buglog coverage: 2 heading(s) name a bug but are not parsed" AFTER a commit
 # that had been declared green by running only the three rails that happen to read the buglog - the lesson is
 # that the vocabulary was one word short, and that a green claim from a partial rail set is not a green claim.
-ANNOTATION_RE = re.compile(r"^#{1,6}\s+(CORRECTION|RECEIPT|REFINEMENT|VERIFICATION|NOTE|APPENDIX|ERRATUM|ADDENDUM|STATUS)\b")
+# AMENDMENT (2026-11-22) BELONGS TO THE SAME CLASS AND IS THE THIRD RECURRENCE OF ONE DEFECT — a vocabulary that is
+# one word short. MEASURED at HEAD: `just health` was RED on FOUR headings, two days after they landed, because
+# nothing in the ladder had been run past this rail (`#### BUG-1653 AMENDMENT 1 ...` x2, `#### BUG-1652 AMENDMENT 2`,
+# `### What this changes about BUG-1637`). A word list that must be extended every time an author invents a label is
+# not a rule, it is a queue — so the class is now defined by WHERE a heading sits, not by a word it happens to use:
+#
+#   A STATUS EVENT is what `bug_status.HEADER_RE` can read: depth 2-3 with the bug id LEADING the heading.
+#   The guard exists for one failure only — a status block no parser can see (BUG-428) — and that failure is
+#   possible at exactly one place: the register's BLOCK LEVEL (depth 2), where an unannotated `## something about
+#   BUG-N` is a status block in everything but its label. So:
+#     · depth 2 naming a bug  -> FAULT unless it is a status event or carries an annotation word   (BUG-428 stands)
+#     · depth 3+              -> APPARATUS: either HEADER_RE already reads it as a status event, or it is a
+#                                section title INSIDE a block (a depth-4 heading is not a status event by
+#                                HEADER_RE's declared depth, so it cannot be one here either — the same
+#                                one-directional logic as the fence mask, and it cannot hide a real fault)
+#   The annotation vocabulary stays and is now POSITION-INSENSITIVE (an author who writes `BUG-1653 AMENDMENT 1`
+#   has labelled the block as plainly as one who writes `ADDENDUM ... BUG-1653`).
+ANNOTATION_WORD_RE = re.compile(r"\b(CORRECTION|RECEIPT|REFINEMENT|VERIFICATION|NOTE|APPENDIX|ERRATUM|ADDENDUM|STATUS|AMENDMENT)\b")
+ANNOTATION_RE = re.compile(r"^#{1,6}\s+(CORRECTION|RECEIPT|REFINEMENT|VERIFICATION|NOTE|APPENDIX|ERRATUM|ADDENDUM|STATUS|AMENDMENT)\b")
+DEPTH_RE = re.compile(r"^(#{1,6})\s")
 
 
 BLOCK_START_RE = re.compile(r"^(?:#{2,3}\s.*?BUG-\d+|\*\*BUG-\d+)")
@@ -107,8 +126,14 @@ def unparsed_heading_problems(lines: list[str]) -> list[tuple[int, str]]:
     for n, line in enumerate(lines, start=1):
         if n in fenced:
             continue
-        if HEADING_RE.match(line) and not HEADER_RE.match(line) and not ANNOTATION_RE.match(line):
-            unparsed.append((n, line.strip()[:110]))
+        if not (HEADING_RE.match(line) and not HEADER_RE.match(line)):
+            continue
+        depth = len(DEPTH_RE.match(line).group(1))
+        if ANNOTATION_WORD_RE.search(line):
+            continue
+        if depth >= 3:
+            continue  # a section title or a sub-heading: no parser could read it as a status event anyway
+        unparsed.append((n, line.strip()[:110]))
     return unparsed
 
 
@@ -174,6 +199,14 @@ def selftest() -> int:
          not unparsed_heading_problems(["### ADDENDUM (2026-10-25) to BUG-811 \u2014 lie 6 was PUBLISHED as a measured cell\n"])),
         ("but an ADDENDUM that names NO bug is not even seen by the guard - it can never be mistaken for a status event",
          not unparsed_heading_problems(["### ADDENDUM (2026-10-25) \u2014 no id at all\n"])),
+        # AMENDMENT controls (MEASURED 2026-11-22: `just health` RED at HEAD on four headings, none of them a lost
+        # status block). The class is positional now, so both directions are pinned on the REAL shapes.
+        ("a depth-4 '#### BUG-N AMENDMENT k' sub-heading is NOT a fault (it cannot be a status event: HEADER_RE is depth 2-3)",
+         not unparsed_heading_problems(["#### BUG-1653 AMENDMENT 1 (2026-11-20, same sitting) \u2014 the confound\n"])),
+        ("a depth-3 section title naming ANOTHER bug mid-heading is NOT a fault (it sits INSIDE a block)",
+         not unparsed_heading_problems(["### What this changes about BUG-1637\n"])),
+        ("a depth-2 heading naming a bug with no annotation word is STILL a fault \u2014 the block level is where a lost status event lives",
+         bool(unparsed_heading_problems(["## something about BUG-9001\n"]))),
         # Backward: the DETECTION class must still fire, or the exemption would have swallowed it.
         ("a heading that names a bug with NO annotation word is STILL a fault (the guard is not disarmed)",
          bool(unparsed_heading_problems(["## Weekly notes about BUG-9001 and its children\n"]))),

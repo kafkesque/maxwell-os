@@ -189,6 +189,13 @@ store_bridge:
   # e.g. a pre-rechunk t11 row and a rechunk-v4-20260929 row) is NOT a concept collision (D-2658): the
   # canonical run resolves it. Never a positional pick.
   canonical_run: rechunk-v4-20260929
+  #: D-3615 (owner word 2026-11-22): option (c) - the serving door keeps serving rechunk-v4-20260929 under a
+  #: DATED lag instead of flipping to the newest populated run. check_run_pointer reads this block and re-reds
+  #: automatically once `until` passes (serving_faults V2). The `until` date is the owner's standing input;
+  #: the value below is the default proposed in D-3615 and may be changed by editing this one line.
+  serving_lag:
+    until: '2026-12-31'
+    owner_word: 'Owner (2026-11-22, D-3615): keep serving rechunk-v4-20260929 under a dated lag; do NOT flip the door and do NOT union-commit the two runs.'
   declared_unresolved: []
 
   #: THE ANCHOR-BRIDGE AMBIGUITY RULING (T-124, D-2999, owner-approved 2026-10-14). A NAME resolving to N rows is

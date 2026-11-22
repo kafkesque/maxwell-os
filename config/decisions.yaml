@@ -46727,3 +46727,91 @@ decisions:
     WHAT IS OWED AND NOT CLAIMED. (a) The S4 RESUME path still trusts a restored row''s `content_type`; `stage4_merge.py` is 165,837 bytes, i.e. over the 100,000-byte whole-file review cap (T-221), so the
     producer-side self-heal is a diff-scoped review act - until it lands the check lives at the commit boundary, where it blocks the harm. (b) The 27 held rows need a ROLE adjudication; D-2967''s owner-adjudicated
     map is the designed exit from HOLD and names none of them. (c) BUG-1684''s merge-by-fb_id fix lives at the same call site and is owed with (a).'
+- id: D-3615
+  state: ACTIVE
+  date: 2026-11-22
+  by: Owner word (option c on D-3464's serving flip); the act records the owner-approved serving-door settlement and the one held input (the `until` date)
+  category: SERVING DOOR / OWNER-WORD SETTLEMENT (C12, C21, D-3464)
+  title: The serving door is settled by owner word - a dated lag over the old corpus, the flip is REFUSED, and the multi-run scope contract is commissioned
+  bugs:
+  - BUG-1447
+  does_not_supersede:
+  - D-3464
+  files:
+  - scripts/check_run_pointer.py
+  - config/anchor_family.yaml
+  decision: 'Settles D-3464''s serving flip by owner word: option (c) is chosen - the advisory door keeps serving rechunk-v4-20260929 under a DATED store_bridge.serving_lag {until, owner_word}, the multi-run
+    serving scope contract is commissioned, and the flip is REFUSED (no union-commit). BUG-1447''s pointer-flip sites are thereby split by authority: the STAGE pointer flip D-3464 already executed stays,
+    while the SERVING-layer canonical run does NOT move and is instead declared lagged rather than silently half-flipped.
+
+    WHAT WAS MEASURED (2026-11-22, content-level, not name-level). The two runs are near-disjoint in both name and body: 7,646 vs 3,401 distinct normalised names with 131 exact-name overlaps; of 342 fuzzy
+    name near-matches (name Jaccard >= 0.55), ZERO are body-duplicates (content-token Jaccard >= 0.5); exact-name pairs have body Jaccard 0.16-0.45 (median 0.31). Flipping the door would darken ~7,500 distinct
+    principles plus all 1,057 non-principle objects (rechunk-v4 is the only run holding process_template / process_instance / tool_instruction / growth_edge). Union-commit would rewrite pipeline_run_id
+    provenance and break run reproducibility.
+
+    WHAT SHIPS NOW. Option (c) needs one owner word and no code: the rewire already honours store_bridge.serving_lag {until, owner_word} and re-reds automatically when the date passes. The `until` date
+    is the owner''s one remaining input (proposed default 2026-12-31); until it is dated, scripts/check_run_pointer.py stays correctly DIVERGENT. No run is deleted, merged or re-pointed.'
+- id: D-3616
+  state: ACTIVE
+  date: 2026-11-22
+  by: Owner-mandated (duplicates must be checked by BODY, not name); the act records four methodological adoptions, each grounded in a measurement or an adopted literature convention
+  category: METHODOLOGY / FOUR ADOPTIONS (C12, C21, R5, D-3613)
+  title: Duplicates are answered by BODY, singletons are pre-filtered then sampled, non-foundation content takes a procedural verifier, and dedup uses dense embeddings
+  bugs:
+  - BUG-1677
+  - BUG-1638
+  - BUG-705
+  - BUG-1474
+  does_not_supersede:
+  - D-3613
+  - D-2925
+  files:
+  - config/filtering.yaml
+  - config/pipeline_config.yaml
+  - pipeline/stage1_3_prefilter.py
+  decision: 'Four methodological adoptions, each grounded in a measurement or an adopted literature convention. (1) DUPLICATES = BODIES, NOT NAMES: a duplicate answer reports name overlap only as an upper
+    bound and the verdict comes from body comparison (definition + mechanism + boundary + consequence + elaboration + application + failure_mode), never normalised names alone; BUG-1677''s content-identity
+    instrument under-detects duplicates everywhere it ran, and this session measured 131 exact-name overlaps with ZERO body-duplicates among the fuzzy name near-matches. (2) SINGLETONS = PRE-FILTER THEN
+    STRATIFIED-SAMPLE: singletons are the HDBSCAN/DBSCAN noise residue; run a deterministic prose/noise classifier BEFORE S2 (extend stage1_3_prefilter), then a stratified sample (~2,000) to measure marginal
+    yield before deciding whether to extract the full 41,889; BUG-1638''s singleton lock must be in force on the S2 lane path. (3) NON-FOUNDATION CONTENT = PROCEDURAL VERIFIER: process_template / process_instance
+    / tool_instruction / growth_edge are how-to and case objects, not universal claims, so the NLI generality-licensing question is the wrong one for them; BUG-705''s S5 neutral rows are the exhibited-instance
+    population, and the Discourse Commitment framework (ACL W07-1428) is adopted as the basis for a procedural verifier. (4) DEDUP = DENSE EMBEDDINGS: cross-run near-duplicate detection queries the store''s
+    vec_fbs index, not a token-Jaccard proxy (BUG-1474 duplicate passages survive content dedup).
+
+    WHAT THIS DOES NOT DO. No threshold, gate or ontology value moves. No lane runs. The singleton and single-source lanes stay gated on the verification relation and the stage4 producer fixes. This record
+    changes ENFORCEMENT ONLY.'
+- id: D-3617
+  state: RATIFIED
+  date: 2026-11-22
+  by: 'Owner-delegated (owner: "if gate 2 improves reliability and accuracy and efficiency and futureproofness, do it"); the owner word that decides the meaning of "verified" is delegated ON CONDITION that
+    the chosen relation improves those four, which the three-limb relation is measured to do'
+  category: S5 VERIFICATION RELATION / THREE-LIMB ONTOLOGY (C12, C21, R5, D2323, D-3607, D-2863, D-3616)
+  title: The verification relation for a principle is THREE separately-reportable limbs - GROUNDED + CAUSAL MECHANISM + GENERALITY LICENSED - and passage entailment becomes the highest-confidence limb rather
+    than the only door
+  bugs:
+  - BUG-705
+  does_not_supersede:
+  - D-2925
+  - D-3616
+  files:
+  - governance/S5_NEUTRAL_DIAGNOSIS_20261122.md
+  - pipeline/stage5_verify.py
+  - config/eval_integrity.yaml
+  decision: 'Adopts the three-limb verification relation for a PRINCIPLE, replacing the single NLI door as the sole meaning of "verified". The measured basis (governance/S5_NEUTRAL_DIAGNOSIS_20261122.md):
+    PASS median entailment 0.950 vs neutral 0.410, yet the neutral rows are MORE grounded in their own source than PASS rows (name-coverage 0.75 vs 0.67). The threshold and the producer were both excluded
+    as the loss mechanism, so the defect is in the RELATION, not in a number - and it is the defect BUG-705 names.
+
+    THE THREE LIMBS, each separately reportable. (1) GROUNDED - every content token of the principle''s name and mechanism occurs in the source it cites, and at least one passage from EACH contributing
+    work carries the mechanism; deterministic, no model, seconds (already measured at zero cost). (2) CAUSAL MECHANISM - the mechanism is not a tautology (mech_fail already catches the 7 that are). (3)
+    GENERALITY LICENSED - the source states the claim normatively (entailment >= D-3607''s bar, the current PASS path), OR >=2 independent WORKS exhibit the same mechanism (the convergence the cluster already
+    proves), OR the row is declared single-source and carries its own license. Limb 3 is deliberately the ONLY one that needs a model, and it needs a gold-calibrated one.
+
+    WHAT CHANGES AND WHAT DOES NOT. Passage entailment does NOT disappear: it becomes the HIGHEST-confidence limb (3a), not the only door. D-2863''s or_entail_and_no_contra aggregation and D-3607''s PASS
+    bar are PRESERVED as limb 3a. A row that fails 3a but passes 1+2+3b is a DIFFERENT KIND of record, not a wrong one - the distinction the status axis (D2330/D-274a) already exists to carry, which is
+    why quarantine must not be silently conflated with "wrong". LIMBS 1+2 are deterministic and computable NOW (re-verifying the 1,048 neutrals is seconds); limb 3 may NOT gate anything until a gold sample
+    (N>=100, stratified by discipline_macro) calibrates it (R5: generator != verifier).
+
+    WHAT THIS DOES NOT DO. No threshold, bar or ontology value moves. The commit gate is UNCHANGED until limb 3 is gold-calibrated; this record DECLARES the relation and its reporting, it does not lower
+    the door. The single-source and singleton lanes are NOT decided here - a single-source principle has no second work to exhibit limb 3b, so that lane''s verification relation is a SEPARATE, unratified
+    question (the precondition of running it). Non-foundation content takes the procedural verifier of D-3616 clause 3, not this relation. D-2925''s paraphrase-recall threshold fix is untouched: this record
+    addresses the same bug (BUG-705) as a different mechanism, and does not replace it.'

@@ -1499,9 +1499,12 @@ stage6:
       # (n_pos=192 reworded-name pairs, n_neg=463 sampled different-concept negatives): AUC 0.999921,
       # optimal threshold 0.70 with precision=recall=0.9948 (separation 0.4009; mean_pos 0.9347 vs
       # mean_neg 0.5338). 0.85 is deliberately STRICTER than that optimum — precision-first, the safe
-      # direction for a review-only / never-auto-merge tier. The 2.08% FNR / 0.0232% FPR figures are
-      # NAME+DEFINITION (`full_matrix`, n_neg=215,367) and do NOT transfer to this definition-only gate;
-      # the definition-only full-matrix error rate at 0.85 is NOT yet measured (D-3624 issue (b)).
+      # direction for a review-only / never-auto-merge tier. MEASURED (D-3624 issue (b), 2026-11-22):
+      # the definition-only full_matrix at 0.85 is FNR 10.42% (20/192) / FPR 0.0186% (40/215,367).
+      # NAME+DEFINITION (`full_matrix.namedef`) is 2.08% FNR / 0.0232% FPR — so the def-only gate is
+      # ~5x more likely to MISS a reworded pair (pos_min_cosine 0.654 vs namedef 0.785), recovering
+      # ~89.6% of reworded-name pairs, not ~97.9%. Safe ONLY because this tier never auto-merges: a
+      # miss falls through to the deterministic concept_key path; a wrong hit costs one review, not a link.
       cosine_threshold: 0.85
   commit_non_fb_types: true
   okf_export_enabled: true

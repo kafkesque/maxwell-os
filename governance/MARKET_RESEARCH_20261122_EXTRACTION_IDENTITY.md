@@ -49,8 +49,9 @@ decoding in production); `temperature=0` + `do_sample=False` "determinism" is wi
 2. **The identity layer is where every cited technique converges.** Self-consistency (N samples → merge),
    SemDeDup (embedding dedup), and CRAG (value-gate a passage) are all *downstream* of generation. Maxwell
    has already built the deterministic half (concept_key reader, `stage6_concept_gate.py`) and has
-   **already calibrated the embedding tier** (`phase_b_calibration_20261122.json`: threshold 0.85 → FNR
-   2.1%, name-cosine AUC 1.0 on the name-stable set). The unbuilt item is the *wiring*, not the science.
+   **already calibrated the embedding tier** (`phase_b_calibration_20261122.json`: threshold 0.85 →
+   definition-cosine FNR 10.4% / FPR 0.019% on the full pair matrix; name-cosine AUC 1.0 on the
+   name-stable set). The unbuilt item is the *wiring*, not the science.
 3. **The owner's future-batch requirement is CRAG in miniature** — a passage-level "does this add
    information value to the principle's definition/boundary/consequence/mechanism/elaboration" gate,
    falling back to duplicate-suppression when it does not. No new science is needed; the pattern is

@@ -127,6 +127,39 @@ def _sweep(pos: np.ndarray, neg: np.ndarray) -> dict:
     return best
 
 
+def _full_matrix_sweep(cos_matrix: np.ndarray, pos_idx: list[tuple[int, int]],
+                       neg_pairs: list[tuple[int, int]],
+                       thresholds: tuple[float, ...]) -> dict[str, dict]:
+    """FPR/FNR across the WHOLE pair space for one signal's cosine matrix (D-3624 issue (b)).
+
+    `pos_idx` are same-concept_key/diff-fb_id pairs (a reworded body of the SAME concept); `neg_pairs`
+    are ALL different-concept_key pairs (a different concept). The balanced sample answers "does the
+    signal separate?"; this sweep answers "what does a SINGLE threshold BUY across the full 463x466
+    space?" — the precision-first question. The hazard D-3621 names is exactly the tail the balanced
+    sample under-represents: different concepts whose cosine reaches near 1.0 (the related-concept tail).
+    """
+    pos = np.array([cos_matrix[i, j] for i, j in pos_idx], dtype=np.float64)
+    neg = np.array([cos_matrix[i, j] for i, j in neg_pairs], dtype=np.float64)
+    sweep: dict[str, dict] = {}
+    for t in thresholds:
+        tp = float((pos >= t).sum())
+        fp = float((neg >= t).sum())
+        fn = float((pos < t).sum())
+        tn = float((neg < t).sum())
+        sweep[str(t)] = {
+            "threshold": t,
+            "n_pos": int(pos.size),
+            "n_neg": int(neg.size),
+            "false_positives": int(fp),
+            "false_negatives": int(fn),
+            "fpr": round(fp / (fp + tn), 6) if (fp + tn) else None,
+            "fnr": round(fn / (tp + fn), 6) if (tp + fn) else None,
+            "pos_min_cosine": round(float(pos.min()), 6),
+            "neg_max_cosine": round(float(neg.max()), 6),
+        }
+    return sweep
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description="D-3118 Phase B cosine-threshold calibration.")
     ap.add_argument("--arm-a", type=Path,
@@ -210,36 +243,24 @@ def main() -> int:
     # ── full-matrix sweep: ALL-PAIRS FPR/FNR, not the balanced sample ─────────────────
     # The balanced sample answers "does the signal separate?" (AUC/separation). The full matrix
     # answers "what does a SINGLE threshold BUY across the whole 463x466 pair space?" — the
-    # precision-first question. Computed on the SAME namedef cosine matrix (no re-embedding),
-    # because the hazard D-3621 names is exactly the tail the balanced sample under-represents:
-    # different concepts whose namedef cosine reaches near 1.0 (the related-concept tail).
-    namedef_cos = _cosine(emb_a["namedef"], emb_b["namedef"])
-    full_pos = np.array([namedef_cos[i, j] for i, j in pos_idx], dtype=np.float64)
-    full_neg_rows: list[float] = []
+    # precision-first question. The hazard D-3621 names is exactly the tail the balanced sample
+    # under-represents: different concepts whose cosine reaches near 1.0 (the related-concept tail).
+    # D-3624 issue (b): the embedding_recall gate indexes the DEFINITION vector ALONE, so the
+    # definition-only full-matrix error rate must be measured alongside `namedef` — the namedef
+    # figure does not transfer to the definition-only gate. Both reuse the already-embedded
+    # matrices from `_embed` (no re-embedding). The different-concept_key pair index is
+    # signal-invariant, so build it once.
+    neg_pairs: list[tuple[int, int]] = []
     for i, ra in enumerate(a):
         ck_i = ck_a[ra.get("fb_id")]
         for j, rb in enumerate(b):
             if ck_b[rb.get("fb_id")] != ck_i:
-                full_neg_rows.append(float(namedef_cos[i, j]))
-    full_neg = np.array(full_neg_rows, dtype=np.float64)
-    full_sweep: dict[str, dict] = {}
-    for t in (0.75, 0.85):
-        tp = float((full_pos >= t).sum())
-        fp = float((full_neg >= t).sum())
-        fn = float((full_pos < t).sum())
-        tn = float((full_neg < t).sum())
-        full_sweep[str(t)] = {
-            "threshold": t,
-            "n_pos": int(full_pos.size),
-            "n_neg": int(full_neg.size),
-            "false_positives": int(fp),
-            "false_negatives": int(fn),
-            "fpr": round(fp / (fp + tn), 6) if (fp + tn) else None,
-            "fnr": round(fn / (tp + fn), 6) if (tp + fn) else None,
-            "pos_min_cosine": round(float(full_pos.min()), 6),
-            "neg_max_cosine": round(float(full_neg.max()), 6),
-        }
-    report["full_matrix"] = full_sweep
+                neg_pairs.append((i, j))
+    full_matrix: dict[str, dict] = {}
+    for signal in ("namedef", "def"):
+        cos_matrix = _cosine(emb_a[signal], emb_b[signal])
+        full_matrix[signal] = _full_matrix_sweep(cos_matrix, pos_idx, neg_pairs, (0.75, 0.85))
+    report["full_matrix"] = full_matrix
 
     report["separation_floor"] = MIN_SEPARATION_FOR_THRESHOLD
     report["verdict"] = "SEPARATED" if separated else "NOT_SEPARATED"

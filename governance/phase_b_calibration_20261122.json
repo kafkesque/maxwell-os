@@ -1,26 +1,52 @@
 {
   "full_matrix": {
-    "0.75": {
-      "false_negatives": 0,
-      "false_positives": 152,
-      "fnr": 0.0,
-      "fpr": 0.000706,
-      "n_neg": 215367,
-      "n_pos": 192,
-      "neg_max_cosine": 0.992669,
-      "pos_min_cosine": 0.785215,
-      "threshold": 0.75
+    "def": {
+      "0.75": {
+        "false_negatives": 3,
+        "false_positives": 325,
+        "fnr": 0.015625,
+        "fpr": 0.001509,
+        "n_neg": 215367,
+        "n_pos": 192,
+        "neg_max_cosine": 0.991127,
+        "pos_min_cosine": 0.653711,
+        "threshold": 0.75
+      },
+      "0.85": {
+        "false_negatives": 20,
+        "false_positives": 40,
+        "fnr": 0.104167,
+        "fpr": 0.000186,
+        "n_neg": 215367,
+        "n_pos": 192,
+        "neg_max_cosine": 0.991127,
+        "pos_min_cosine": 0.653711,
+        "threshold": 0.85
+      }
     },
-    "0.85": {
-      "false_negatives": 4,
-      "false_positives": 50,
-      "fnr": 0.020833,
-      "fpr": 0.000232,
-      "n_neg": 215367,
-      "n_pos": 192,
-      "neg_max_cosine": 0.992669,
-      "pos_min_cosine": 0.785215,
-      "threshold": 0.85
+    "namedef": {
+      "0.75": {
+        "false_negatives": 0,
+        "false_positives": 152,
+        "fnr": 0.0,
+        "fpr": 0.000706,
+        "n_neg": 215367,
+        "n_pos": 192,
+        "neg_max_cosine": 0.992669,
+        "pos_min_cosine": 0.785215,
+        "threshold": 0.75
+      },
+      "0.85": {
+        "false_negatives": 4,
+        "false_positives": 50,
+        "fnr": 0.020833,
+        "fpr": 0.000232,
+        "n_neg": 215367,
+        "n_pos": 192,
+        "neg_max_cosine": 0.992669,
+        "pos_min_cosine": 0.785215,
+        "threshold": 0.85
+      }
     }
   },
   "identity_stats": {

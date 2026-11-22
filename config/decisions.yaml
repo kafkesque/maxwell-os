@@ -47419,12 +47419,10 @@ decisions:
 
     reworded-BODY re-insertion is blocked, the reworded-NAME re-insertion is not yet (it needs the gated tier), and
 
-    D-3621 #8a - the phase0_idempotency.py verdict and ladder line - is still owed, so BUG-1689 stays OPEN.
+    D-3621 #8a - the phase0_idempotency.py verdict and ladder line - is now landed by D-3623, so BUG-1689 stays OPEN only for the reworded-name gap.
 
 
-    6. WHAT IS NOT CLAIMED. Not claimed: that BUG-1689 is closed - the 15.6% name-paraphrase gap and the missing
-
-    harness verdict both remain. Not claimed: that the embedding tier is safe to enable - it is calibrated, and
+    6. WHAT IS NOT CLAIMED. Not claimed: that BUG-1689 is closed - the 15.6% name-paraphrase gap remains. Not claimed: that the embedding tier is safe to enable - it is calibrated, and
 
     the calibration is precisely what shows it cannot auto-merge. Not claimed: that the deterministic reader
 

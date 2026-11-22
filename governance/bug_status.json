@@ -16,7 +16,7 @@
   "waiver_faults": [],
   "waiver_decision": "D-3613",
   "retake_n": {
-    "new_missing": 5,
+    "new_missing": 0,
     "legacy_missing": 352
   },
   "retake_gate_after_id": "BUG-1620",
@@ -4398,7 +4398,7 @@
       "id": "BUG-1664",
       "title": "(MED, OPEN 2026-11-20) \u2014 `pipeline/probe_run.py`'s MODEL-UNLOAD HELPER IS DEAD AGAINST THE CURRENT ENGINE: IT POSTS TO A ROUTE THAT RETURNS",
       "events": 1,
-      "retake": false,
+      "retake": true,
       "artifacts": [
         "config/engine.yaml",
         "omlx/settings.json",
@@ -4471,7 +4471,7 @@
       "id": "BUG-1670",
       "title": "(HIGH, OPEN 2026-11-21) \u2014 THE \"ONLY THE BEST FORMAT\" AGREEMENT IS A SPEC CLAUSE WITH NO CODE BEHIND IT",
       "events": 1,
-      "retake": false,
+      "retake": true,
       "artifacts": [
         "governance/ACQUISITION_PIPELINE_SPEC_20261017.md"
       ]
@@ -4542,9 +4542,10 @@
       "id": "BUG-1678",
       "title": "(HIGH) \u2014 keeper election ranks completeness by BYTE SIZE and has no edition comparison in code (2026-11-21)",
       "events": 1,
-      "retake": false,
+      "retake": true,
       "artifacts": [
         "config/acquisition.yaml",
+        "governance/evidence/BUG1671_KEEPER_ELECTION_20261121.json",
         "governance/evidence/BUG1671_KEEPER_RULINGS_APPLIED_20261121.json"
       ]
     },
@@ -4563,7 +4564,7 @@
       "id": "BUG-1680",
       "title": "(HIGH) \u2014 a genuine ZERO is unrepresentable: S4 writes a sidecar only when non-empty, the commit gate is fail-closed on the sidecar's",
       "events": 1,
-      "retake": false,
+      "retake": true,
       "artifacts": [
         "governance/evidence/BUG1680_ZERO_TIER_SIDECARS_corpus-pass-20261112.json",
         "pipeline/stage4_merge.py",
@@ -4585,7 +4586,7 @@
       "id": "BUG-1682",
       "title": "(MED) \u2014  the declared-ISBN harvest takes the FIRST `ISBN`-labelled number in the front matter, and 313 of 695 books label MORE THAN ONE",
       "events": 1,
-      "retake": false,
+      "retake": true,
       "artifacts": [
         "BUG289_IDENTITY_REPAIR_receipt.json",
         "config/instruments.yaml"

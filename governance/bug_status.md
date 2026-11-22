@@ -5,7 +5,7 @@ Re-derive with `python3 scripts/bug_status.py` (source: `governance/buglog.md`).
 **400 open** / 1131 closed / 2 held of 1533 ids.
 **MUST_FIX 400 / WAIVED 0** (D-3613: a decided not-to-fix bug leaves MUST_FIX by a scoped, dated, owner-signed waiver in `config/repair_waivers.yaml`; it stays OPEN in the register, because the register records what happened, not what was decided about it).
 C15 append-to-handoffs required: **True** (threshold 5).
-Re-take gate (D-3600): **5 new / 352 legacy** open id(s) carry no runnable re-take command
+Re-take gate (D-3600): **0 new / 352 legacy** open id(s) carry no runnable re-take command
 (boundary BUG-1620; the legacy ceiling is shrink-only, so this number may fall and may not rise).
 
 **DIVERGENT 0** open id(s) whose OWN last paragraph claims a
@@ -392,23 +392,23 @@ closure that no header event records (BUG-481). They stay counted OPEN - the hea
 | BUG-1651 | (MED, OPEN 2026-11-20) — `test_leg_caller_inventory_is_declared_both_directions` FAILS ON TWO UNDECLARED DIRECT LEG CALLERS | 2 | yes |
 | BUG-1653 | (HIGH, OPEN 2026-11-20) — THREE CLASSIFICATION AXES HAVE COLLAPSED TO ONE VALUE EACH, AND ONE OF THEM IS SERVING "emerging" AS A LABEL | 2 | yes |
 | BUG-1659 | (HIGH, OPEN 2026-11-20) — ON THE ONE PATH THAT ACTUALLY DISCRIMINATES content_type, AN OMITTED LABEL SILENTLY BECOMES `principle` AND BOTH | 1 | yes |
-| BUG-1664 | (MED, OPEN 2026-11-20) — `pipeline/probe_run.py`'s MODEL-UNLOAD HELPER IS DEAD AGAINST THE CURRENT ENGINE: IT POSTS TO A ROUTE THAT RETURNS | 1 | no |
+| BUG-1664 | (MED, OPEN 2026-11-20) — `pipeline/probe_run.py`'s MODEL-UNLOAD HELPER IS DEAD AGAINST THE CURRENT ENGINE: IT POSTS TO A ROUTE THAT RETURNS | 1 | yes |
 | BUG-1665 | (HIGH, OPEN 2026-11-21) — THE PROMPT FORBIDS "emerging" AS A DISCIPLINE AND THE LIVE CORPUS STILL CARRIES IT ON 40 ROWS, BECAUSE NOTHING | 1 | yes |
 | BUG-1666 | (HIGH, OPEN 2026-11-21) — THE PROMPT ASKS FOR `jargon` AS AN OBJECT, THE STORE DECLARES IT AS A STRING, AND 1,365 LIVE ROWS CONTAIN NOT ONE | 1 | yes |
 | BUG-1667 | (MED, OPEN 2026-11-21) — S2 TRUNCATES FOUNDATION-BLOCK NAMES AT 40 CHARACTERS, MID-WORD, AND S4 THEN DISAMBIGUATES THE COLLISIONS IT CREATES | 1 | yes |
 | BUG-1668 | (MED, OPEN 2026-11-21) — 118 LIVE ROWS RESTATE THE FAILURE_MODE OPENER INSIDE ITS OWN "WHY" PART, SO THE COMPOSED SENTENCE SAYS "THE | 1 | yes |
 | BUG-1669 | (CRITICAL, OPEN 2026-11-21) — THE STRONG IDENTITY SCREEN IS DECLARED AT A CALL POINT NOBODY CALLS, SO THE INGEST DOOR CAN ONLY COMPARE FILE | 2 | yes |
-| BUG-1670 | (HIGH, OPEN 2026-11-21) — THE "ONLY THE BEST FORMAT" AGREEMENT IS A SPEC CLAUSE WITH NO CODE BEHIND IT | 1 | no |
+| BUG-1670 | (HIGH, OPEN 2026-11-21) — THE "ONLY THE BEST FORMAT" AGREEMENT IS A SPEC CLAUSE WITH NO CODE BEHIND IT | 1 | yes |
 | BUG-1671 | (HIGH, OPEN 2026-11-21) — THE KEEPER LEDGER HAS NEVER BEEN READ, NEVER BEEN RULED, AND UNDER-COUNTS THE CORPUS | 2 | yes |
 | BUG-1674 | (HIGH, OPEN 2026-11-21) — THE C12 CEILING IS DECLARED 0 AND 9 VALUES BREACH IT, BUT THE RAIL SITS ON A LADDER THE COMMIT BOUNDARY DOES NOT | 1 | yes |
 | BUG-1675 | (CRITICAL, OPEN 2026-11-21) — NOTHING JOINS A DECLARED CALL POINT TO A CALLER; THAT IS THE CLASS THAT LET BUG-1669 THROUGH | 1 | yes |
 | BUG-1676 | (MED, OPEN 2026-11-21) — THE WRITER CONTRACT HAS NO EPISTEMIC-STANCE REGISTER: HEDGES ON 1,120 ROWS AND SECOND PERSON ON 20, NEITHER | 1 | yes |
 | BUG-1677 | (CRITICAL) — the content-identity instrument was never validated, and it under-detects duplicates everywhere it ran (2026-11-21) | 1 | yes |
-| BUG-1678 | (HIGH) — keeper election ranks completeness by BYTE SIZE and has no edition comparison in code (2026-11-21) | 1 | no |
+| BUG-1678 | (HIGH) — keeper election ranks completeness by BYTE SIZE and has no edition comparison in code (2026-11-21) | 1 | yes |
 | BUG-1679 | (CRITICAL) — identity and edition were INFERRED everywhere; the corpus DECLARES them on the copyright page (2026-11-21) | 1 | yes |
-| BUG-1680 | (HIGH) — a genuine ZERO is unrepresentable: S4 writes a sidecar only when non-empty, the commit gate is fail-closed on the sidecar's | 1 | no |
+| BUG-1680 | (HIGH) — a genuine ZERO is unrepresentable: S4 writes a sidecar only when non-empty, the commit gate is fail-closed on the sidecar's | 1 | yes |
 | BUG-1681 | (CRITICAL) — 4 extracted records sit in a sidecar stamped `content_type: principle`; the D2590 tier drops them and they are in NO | 1 | yes |
-| BUG-1682 | (MED) —  the declared-ISBN harvest takes the FIRST `ISBN`-labelled number in the front matter, and 313 of 695 books label MORE THAN ONE | 1 | no |
+| BUG-1682 | (MED) —  the declared-ISBN harvest takes the FIRST `ISBN`-labelled number in the front matter, and 313 of 695 books label MORE THAN ONE | 1 | yes |
 | BUG-1683 | (HIGH) — the S4 artifacts were never a PARTITION BY ROLE: 27 rows whose router verdict was `quarantine` and 1 stamped `growth_edge` sat in | 1 | yes |
 | BUG-1684 | (HIGH) — the S4 HOLD shelf is written as a per-run SNAPSHOT: a resume that quarantines anything rewrites `quarantined.jsonl` from only the | 1 | yes |
 | BUG-1685 | (HIGH) — the record-count resume guard compares the checkpoint to a scalar written at the last PERIODIC write, so a run that finishes | 1 | yes |

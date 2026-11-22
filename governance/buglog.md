@@ -57028,7 +57028,7 @@ like every other call). Also worth asserting in the run's preflight that `loaded
 will page.
 
 Re-take:
-curl -s -o /dev/null -w '%{http_code}\n' -X POST http://localhost:11435/v1/models/unload -H 'Content-Type: application/json' -d '{"model":"x"}'   # 404 today = still dead
+python3 -c "import requests; print(requests.post('http://127.0.0.1:11435/v1/models/unload', json={'model':'x'}, timeout=10).status_code)"   # 404 today = still dead
 
 ### BUG-1665 (HIGH, OPEN 2026-11-21) — THE PROMPT FORBIDS "emerging" AS A DISCIPLINE AND THE LIVE CORPUS STILL CARRIES IT ON 40 ROWS, BECAUSE NOTHING MEASURES THE LABEL SPACE
 
@@ -57173,6 +57173,9 @@ never subject to it, which is why the corpus holds `.epub` and `.md` copies of o
 
 **FIX (not yet performed):** one declared ordering table in config + one filter in the adapter ladder with a
 receipt naming the refused format and the retry. Silent downgrade must be impossible (C16).
+
+Re-take:
+python3 -c "import pathlib,re; p=pathlib.Path('pipeline/acquisition'); pat=re.compile(r'preference|format_rank|EPUB.*PDF', re.I); [print(f'{f.name}:{i}: {l.strip()[:90]}') for f in sorted(p.rglob('*.py')) for i,l in enumerate(f.read_text(errors='ignore').splitlines(),1) if pat.search(l)]"
 
 ### BUG-1671 (HIGH, OPEN 2026-11-21) — THE KEEPER LEDGER HAS NEVER BEEN READ, NEVER BEEN RULED, AND UNDER-COUNTS THE CORPUS
 
@@ -57504,6 +57507,9 @@ corroboration of the keeper (same author, same work).
 files -> 34 would move to quarantine (never deleted), 1 KEEP_BOTH (Hooked vs its Supplemental Workbook, owner word,
 sentence containment 0.115), 3 HELD pending owner (see BUG-1671), 1 keeper swap. Nothing was moved by this receipt.
 
+Re-take:
+python3 -c "import json; d=json.load(open('governance/evidence/BUG1671_KEEPER_ELECTION_20261121.json')); print(d['rule']); print('decided_by_rule', len(d['decided_by_rule']), 'owner_word', len(d['owner_word_needed']))"
+
 ## BUG-1679 (CRITICAL) — identity and edition were INFERRED everywhere; the corpus DECLARES them on the copyright page (2026-11-21)
 
 **Severity:** CRITICAL (the root of the duplicate-work class: nothing ever read what the artifact states).
@@ -57581,6 +57587,9 @@ and records `synthesised_records: 0`. An empty file is exactly what a fixed prod
 **FIX OWED (producer, one shape).** Write every declared sidecar unconditionally — empty when zero —
 so existence proves the tier RAN and the count proves what it found. The general rule this violates is
 D-2957 read backwards: absence must never be ambiguous with a measured zero.
+
+Re-take:
+python3 -c "import re; t=open('pipeline/stage4_merge.py').read(); [print(k, len(re.findall(r'if '+k+r'\b', t))) for k in ['process_templates','process_instances','tool_instructions']]"
 
 ## BUG-1681 (CRITICAL) — 4 extracted records sit in a sidecar stamped `content_type: principle`; the D2590 tier drops them and they are in NO checkpoint, so a clean-looking commit would LOSE them (2026-11-21)
 
@@ -57672,6 +57681,13 @@ and the second one silently prefers the ebook ISBN of every print book in the co
 
 **DECLARED WHERE THE INSTRUMENT IS ADMITTED.** `config/instruments.yaml#known_limits` carries this limit beside the
 instrument that has it, so a green selftest can never be read as "covers everything" (D-3613 clause 1).
+
+Re-take:
+python3 -c "import re,pathlib
+pat=re.compile(r'ISBN(?:[^0-9]{0,12})((?:97[89][- ]?)?[0-9][0-9\- ]{8,20}[0-9Xx])', re.I)
+rows=[set(m.group(1).replace(' ','').replace('-','') for m in pat.finditer(f.read_text(errors='ignore')[:14000])) for f in pathlib.Path('knowledge pipeline/books').rglob('*') if f.suffix in ('.md','.txt')]
+has=sum(1 for s in rows if s); multi=sum(1 for s in rows if len(s)>1)
+print('with_ISBN', has, 'multi_ISBN', multi)"
 
 ## BUG-1683 (HIGH) — the S4 artifacts were never a PARTITION BY ROLE: 27 rows whose router verdict was `quarantine` and 1 stamped `growth_edge` sat in the principle checkpoint, and nothing owned that invariant until it ROLLED BACK a 3,439-row commit (2026-11-22)
 

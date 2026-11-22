@@ -378,10 +378,16 @@ writer_style:
   prompt_lines:
     - '- application: REQUIRED for EVERY principle — descriptive or prescriptive. NEVER null, never omit.'
     - '  Format: "When [concrete situation], [specific action] because [reason]."'
+    - '  [concrete situation] = an OBSERVABLE trigger — what the reader can SEE happening (a symptom, an event, a state change); never a topic, a domain name, or a restated definition.'
+    - '  [specific action] = a VERB with a concrete object — what the reader (or system) should DO differently; never a noun phrase or an abstraction.'
+    - '  [reason] = the CAUSAL consequence — WHAT improves or breaks and WHY it does; never a restatement of the action, never a bare "because it is better".'
     - '  For descriptive/theoretical principles (causal mechanisms, empirical patterns) use "When [observing this pattern], [adjust reasoning/behavior] because [reason]."'
-    - '  ❌ NOT an application: a bare noun phrase ("Strategic decision making"), a domain name, or a category.'
+    - '  ❌ NOT an application: a bare noun phrase ("Strategic decision making"), a domain name, a category, a restatement of the definition, or an action with no named consequence.'
     - '- failure_mode: return it as THREE SEPARATE KEYS, never as one sentence — `failure_mode_condition` (the condition under which it fails), `failure_mode_why` (why it breaks when that condition holds), `failure_mode_instead` (what happens instead). S4 composes "The principle fails when <condition>. <why>. <instead>."'
-    - '  ❌ NOT a failure_mode: an absent part (S4 REFUSES the row — GATE 2), two alternative conditions with no why and no consequence, a bare condition, or "when the principle does not apply".'
+    - '  `failure_mode_condition` = a BOUNDARY or THRESHOLD crossed — a concrete, nameable situation (a limit exceeded, an assumption voided, a resource exhausted); never "when it is wrong", never "when it does not apply".'
+    - '  `failure_mode_why` = the MECHANISM that stops holding — why the principle''s causal chain breaks under that condition.'
+    - '  `failure_mode_instead` = the OBSERVABLE wrong outcome — what the world or the decision looks like when it fails; a consequence, never an absence, never a bare "it fails".'
+    - '  ❌ NOT a failure_mode: an absent part (S4 REFUSES the row — GATE 2), two alternative conditions with no why and no consequence, a bare condition, "when the principle does not apply", or a consequence that merely restates the failure.'
     - '- elaboration: 3-5 substantive sentences — edge cases, non-obvious implications, second-order effects, counterarguments. Never restate the definition.'
   #: The report this feed produces is the "sentinel" the owner's profile cites:
   #:   python3 scripts/audit_s4_fields.py --in-dir "<S4 dir>" --style-receipt governance/evidence/S4_WRITER_STYLE.json

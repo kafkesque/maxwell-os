@@ -1507,7 +1507,12 @@ stage6:
     # concepts reach cosine 0.99). A single threshold therefore cannot safely AUTO-merge; when this
     # tier is enabled it must route candidates to owner review, never auto-link.
     embedding_recall:
-      enabled: false
+      # OWNER-ENABLED 2026-11-22: D-3624 (a)-(d) are all RESOLVED + MEASURED, so the gate is turned ON.
+      # Review-only, never auto-merge: a recall hit routes to concept_supersede_review (an owner call,
+      # D-2933 rule V), and every miss falls through to the deterministic concept_key path. The measured
+      # def-only full_matrix at 0.85 is FNR 10.42% / FPR 0.0186% — precision-first, safe only because this
+      # tier never writes a link.
+      enabled: true
       # D-3622 (2026-11-22): DEFINITION-only signal (matches the vec_fbs definition_embedding index).
       # The gate compares the definition vector ALONE, so its calibration population is `signals.def`
       # (n_pos=192 reworded-name pairs, n_neg=463 sampled different-concept negatives): AUC 0.999921,

@@ -3,13 +3,13 @@
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
   "total_ids": 1534,
-  "open_n": 399,
-  "closed_n": 1133,
+  "open_n": 398,
+  "closed_n": 1134,
   "held_n": 2,
   "c15_threshold": 5,
   "c15_must_append_to_handoffs": true,
   "divergent_n": 0,
-  "must_fix_n": 399,
+  "must_fix_n": 398,
   "waived_n": 0,
   "waived": [],
   "waiver_expired": [],
@@ -4486,21 +4486,6 @@
       ]
     },
     {
-      "id": "BUG-1675",
-      "title": "(CRITICAL, OPEN 2026-11-21) \u2014 NOTHING JOINS A DECLARED CALL POINT TO A CALLER; THAT IS THE CLASS THAT LET BUG-1669 THROUGH",
-      "events": 1,
-      "retake": true,
-      "artifacts": [
-        "config/ingest_identity_gate.yaml",
-        "preflight_commit.py",
-        "scripts/check_declaration_consumers.py",
-        "scripts/check_declared_call_points.py",
-        "scripts/check_derivation_homes.py",
-        "scripts/check_retired_names.py",
-        "stage0_convert.py"
-      ]
-    },
-    {
       "id": "BUG-1676",
       "title": "(MED, OPEN 2026-11-21) \u2014 THE WRITER CONTRACT HAS NO EPISTEMIC-STANCE REGISTER: HEDGES ON 1,120 ROWS AND SECOND PERSON ON 20, NEITHER",
       "events": 1,
@@ -5779,6 +5764,7 @@
     "BUG-1669",
     "BUG-1672",
     "BUG-1673",
+    "BUG-1675",
     "BUG-1686",
     "BUG-1688",
     "BUG-1690",

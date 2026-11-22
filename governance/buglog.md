@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1721 decisions (census stamp d11589d24132d568, 2026-11-19) · 1534 bugs (399 open / 1133 closed / 2 held; highest OPEN = BUG-1689) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1721 decisions (census stamp d11589d24132d568, 2026-11-19) · 1534 bugs (398 open / 1134 closed / 2 held; highest OPEN = BUG-1689) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1721 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 973 · ⚖ ratified 168 | closed: ✅ resolved 449 · ⚪ superseded 27 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1721, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 399 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 17 · 🟧 HIGH 122 · 🟨 MED 207 · 🟩 LOW 53 · UNLABELLED 0 (BUG-757) of 399 open.
+> Open BUGS by severity (population = the census's 398 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 16 · 🟧 HIGH 122 · 🟨 MED 207 · 🟩 LOW 53 · UNLABELLED 0 (BUG-757) of 398 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -63,9 +63,9 @@
 >
 > _the face is a VIEW: 12 of 82 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 >
-> **Open bugs, most severe first:** 🟥 BUG-1675 · 🟥 BUG-1677 · 🟥 BUG-1679 · 🟥 BUG-1681 · 🟥 BUG-264 · 🟥 BUG-464 · 🟥 BUG-465 · 🟥 BUG-468 · 🟥 BUG-475 · 🟥 BUG-484 · 🟥 BUG-524 · 🟥 BUG-559.
+> **Open bugs, most severe first:** 🟥 BUG-1677 · 🟥 BUG-1679 · 🟥 BUG-1681 · 🟥 BUG-264 · 🟥 BUG-464 · 🟥 BUG-465 · 🟥 BUG-468 · 🟥 BUG-475 · 🟥 BUG-484 · 🟥 BUG-524 · 🟥 BUG-559 · 🟥 BUG-638.
 >
-> _the face is a VIEW: 12 of 399 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 398 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 <!-- GOV-INDEX:END -->
 
 <!-- GOV-HISTORY:START (D-2981/D-2986) - below this line a face makes NO LIVE CLAIM: the INDEX sections are declared HAND INDEXES (row-joined on every run of the rail, never the authority) and the rest is DATED HISTORY (append-only). The DERIVED block above is the ONE authority for the current state. -->
@@ -58246,3 +58246,40 @@ HEAD on `stage0_convert.py` (9 pre-existing findings — E402/I001/UP017 — non
 
 Re-take:
 python3 scripts/check_declared_call_points.py ; python3 scripts/check_ingest_identity_gate.py --selftest | tail -1
+
+## BUG-1675 (CRITICAL, FIXED 2026-11-22) — the declared-point join now gates every commit (RAIL 12, commit f26f2139)
+
+**FIXED 2026-11-22 (commit f26f2139).** The ordered fix is complete across its FOUR synchronized owners — no one of
+them alone makes the join real, and the gate now proves each is present:
+
+- **`config/rail_registry.yaml#commit_boundary.must_contain`** — RAIL 12 (`python3 scripts/check_declared_call_points.py`)
+  joins the commit boundary. It reads the WORKTREE (a whole-tree invariant, like `check_repo_integrity`), not the
+  staged index, because the declared-point population is a property of the tree, not of one commit's delta.
+- **`justfile` (ladder)** — a `--selftest` line and a live line, so the join is SEEN to fire (BUG-492: a control
+  nothing runs is a comment) and becomes a property rather than an act.
+- **`scripts/install_git_hooks.sh`** — the rendered pre-commit hook carries RAIL 12 immediately before the RAIL 4
+  `exec`, so a commit that DECLARES a door point/hook/call_site whose caller-by-symbol does not exist is refused at
+  the door. The installed hook byte-equals its re-derivation (`--check` ok).
+- **`config/rail_mutations.yaml`** — `coverage.required_subjects` gains the new rail (D-2676/D-2679: a commit-boundary
+  rail must be the subject of a mutation, and the coverage list must never be a second home), plus the mutation
+  `a_declared_point_with_no_symbol_reference_is_never_a_fault` (deletes the fault so the "a docstring-only point
+  fails" control reds), plus `fixture.include_files` gains `pipeline/edition_merge.py`.
+
+ONE HIDDEN CONFLICT WAS FOUND AND RESOLVED RATHER THAN PAPERED OVER. Adding the subject to coverage surfaced that
+the mutation FIXTURE could not run `scripts/check_r5_verdicts.py --selftest` (rc=1, controls 87/88): the
+`stale_acks` control reads live `config/r5_review_gate.yaml#draw_policy.acknowledgements` and verifies each named
+file still hashes to its ack digest, and `pipeline/edition_merge.py` (ack'd 2026-11-22, digest `5eaec4a68e1a4fde`)
+was missing from the fixture's `include_files`, so it read ABSENT and failed the control. The fixture input was the
+defect, not the control — appending the file to `include_files` made the fixture's own selftest 23/23.
+
+MEASURED GREEN: `preflight_commit.py` is 11/11 over 11 executed (the 11th is RAIL 12); `check_rail_mutations.py`
+is fully green — 108 declared rules SEEN to red, 1 negative control stayed green, 55/20 declared subjects covered
+(11 derived from the commit boundary); `scripts/check_declared_call_points.py` reports `ok declared-point join:
+2 declared point(s), every one referenced by a symbol` (live) and selftest 6/6; R5 deep-tier APPROVE on
+`scripts/install_git_hooks.sh` (gpt-oss-20b-MXFP4-Q8); and the commit hook itself ran RAIL 12 green at the very
+commit that landed it. The one remaining rail-registry fault is PRE-EXISTING and unrelated to this fix:
+`scripts/check_boundary_discriminators.py` is invoked by no declared ladder recipe and declared dormant nowhere
+(a rail NOTHING RUNS, BUG-492) — triaged next, not a BUG-1675 defect.
+
+Re-take:
+python3 scripts/check_declared_call_points.py ; python3 scripts/check_rail_mutations.py | tail -1 ; python3 scripts/preflight_commit.py | tail -1

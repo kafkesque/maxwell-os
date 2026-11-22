@@ -1114,6 +1114,17 @@ commit_boundary:
   #: and debt that shrank is a NOTE. So this line refuses a SILENT class change, never a DECLARED one - the
   #: declaration route stays open, which is the whole of what T-461 permits.
   - 'python3 scripts/check_review_class.py'
+  #: RAIL 12 (BUG-1669/BUG-1675) — THE DECLARED-POINT JOIN AT THE COMMIT BOUNDARY. MEASURED 2026-11-21: the ingest
+  #: door DECLARED two screening points (config/ingest_identity_gate.yaml#door.points = [pre_s0, pre_s1_5]) and
+  #: ZERO of them were wired to a caller by symbol — the strong post-S0.5 identity screen had never run, and no
+  #: instrument in the tree noticed. This line is the join BUG-1675 ordered: every declared point/hook/call_site in
+  #: config/*.yaml must appear in a .py file as an invoked SYMBOL (identifier or non-docstring string constant), so
+  #: a declaration naming a caller that does not exist is a FAULT at the door, not a document. The rail excludes
+  #: exactly one file — itself — because its selftest fixtures contain the point names; the exclusion is declared in
+  #: code with that measurement as its reason (an instrument that certifies itself is not an instrument). It reads
+  #: the WORKTREE (the declared-point population is a whole-tree invariant, like check_repo_integrity), not the
+  #: staged index.
+  - 'python3 scripts/check_declared_call_points.py'
   #: BUG-1000/BUG-1260 - THE HOOK'S PATH IS A DECLARED CLOSURE, and this is the section that says so. The hook
   #: prepends the PINNED interpreter's directory (scripts/resolve_python.sh, whose value is
   #: config/pipeline_config.yaml#run.python_bin) and inherits the rest. The prelude used to be the ONE part of the

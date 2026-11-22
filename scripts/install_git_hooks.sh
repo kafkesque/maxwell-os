@@ -88,6 +88,12 @@ python3 scripts/check_task_decidability.py --staged || exit 1
 # config/r5_review_gate.yaml (C12), and it writes nothing: a declared `cause: cap` is rc 0 and prints its why, so
 # this refuses a SILENT class change and never a DECLARED one.
 python3 scripts/check_review_class.py || exit 1
+# RAIL 12 - refuse a commit that DECLARES a door point/hook/call_site in config/*.yaml whose caller by SYMBOL does
+# not exist in any .py file (BUG-1669/BUG-1675). The ingest door declared two screening points and ZERO were wired,
+# so the strong post-S0.5 identity screen never ran and no instrument noticed. This line is the JOIN BUG-1675
+# ordered: a declaration naming a caller that does not exist is a FAULT at the door, not a document. It reads the
+# WORKTREE (a whole-tree invariant, like check_repo_integrity), not the staged index.
+python3 scripts/check_declared_call_points.py || exit 1
 # RAIL 4 - refuse a commit whose staged paths are outside the session plan. Never bypass with --no-verify.
 exec python3 scripts/check_session_plan.py --staged
 HOOK

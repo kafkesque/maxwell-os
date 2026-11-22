@@ -49,7 +49,7 @@ fixture:
   #: drifted declarations plus one red-for-an-undeclared-reason, none of which was the cause. The
   #: previous two instances are recorded below (BUG-589, BUG-1367) and each was fixed the same
   #: hand-maintained way: this list is a SECOND HOME of the runner's import graph and it drifts.
-  include_files: [scripts/ingest_relabel_rulings.py, scripts/reanchor_retrieval_goldens.py, justfile, governance/bug_status.json, pipeline/feedback.py, pipeline/pipeline_paths.py, scripts/reanchor_retrieval_goldens.py, config/pipeline_config.yaml, maxwell_mcp_server.py, pipeline/corroboration.py, pipeline/stage6_okf_export.py, pipeline/stage6b_anytype_push.py, pipeline/ingest_gate.py, pipeline/book_metadata.py, pipeline/io_guard.py, pipeline/stamp.py, scripts/agent_context_probe.py, knowledge pipeline/checkpoints/book_metadata.jsonl, governance/duplicate_adjudication.json, governance/MUTATION_JOURNAL.jsonl, governance/ladder_scan_journal.jsonl, tools/model_eval_suite.py, tools/model_eval_suite_controls.py, tools/eval_grading.py, tools/eval_suites.py, tools/eval_seat_fixtures.py, tools/model_output_contract.py, tools/eval_bench_gate.py, tools/r5_reviewer_fixture.py, tools/plan_quality_fixture.py, governance/METRICS.jsonl, pipeline/retrieval_benchmark.py]
+  include_files: [scripts/ingest_relabel_rulings.py, scripts/reanchor_retrieval_goldens.py, justfile, governance/bug_status.json, pipeline/feedback.py, pipeline/pipeline_paths.py, scripts/reanchor_retrieval_goldens.py, config/pipeline_config.yaml, maxwell_mcp_server.py, pipeline/corroboration.py, pipeline/stage6_okf_export.py, pipeline/stage6b_anytype_push.py, pipeline/ingest_gate.py, pipeline/book_metadata.py, pipeline/io_guard.py, pipeline/stamp.py, scripts/agent_context_probe.py, knowledge pipeline/checkpoints/book_metadata.jsonl, governance/duplicate_adjudication.json, governance/MUTATION_JOURNAL.jsonl, governance/ladder_scan_journal.jsonl, tools/model_eval_suite.py, tools/model_eval_suite_controls.py, tools/eval_grading.py, tools/eval_suites.py, tools/eval_seat_fixtures.py, tools/model_output_contract.py, tools/eval_bench_gate.py, tools/r5_reviewer_fixture.py, tools/plan_quality_fixture.py, governance/METRICS.jsonl, pipeline/retrieval_benchmark.py, pipeline/edition_merge.py]
   # ^ MEASURED 2026-11-06 (D-3353, `over_block_ceiling_is_load_bearing`): the bench ceilings' runner is
   #   tools/model_eval_suite.py and its import chain is FLAT SIBLINGS (eval_grading, eval_suites) plus the two
   #   fixture modules eval_suites imports at the bottom of its own file - `include_dirs` carries only scripts and
@@ -178,6 +178,12 @@ coverage:
     # a mutation is a commit-boundary rail whose rule has never been SEEN to fail, and the join is what makes that
     # impossible to introduce quietly.
     - scripts/check_review_class.py
+    # D-2679/BUG-1675, MEASURED 2026-11-22 by running the gate: the commit boundary now names
+    # `python3 scripts/check_declared_call_points.py` (RAIL 12) and this list did not, so the gate refused its own
+    # coverage with the BUG-1370 limb (c) shape, one rail over - a member of must_contain that is not the subject of
+    # a mutation is a commit-boundary rail whose rule has never been SEEN to fail. APPENDED (never re-sorted) for the
+    # same reason as every row above: the boundary grows, and a re-sort would hide which row arrived when.
+    - scripts/check_declared_call_points.py
 budget:
   max_seconds_per_runner: 120 # a slower runner has an UNCONTROLLED INPUT (class iii of D-2665) -> OWNER-OWED, loud
 mutations:
@@ -2393,3 +2399,24 @@ mutations:
       and it is named in undeclared" goes RED. Its five siblings stay green - the DECLARED case, the debt-only case,
       the stale-cap NOTE, the stale-debt NOTE and the empty population - so exactly ONE rule is being seen, and the
       repair direction (a declaration, or a file that came back under the cap) remains lawful and quiet.
+
+  - id: a_declared_point_with_no_symbol_reference_is_never_a_fault
+    subject: scripts/check_declared_call_points.py
+    op: replace
+    find: '        faults.append(f"{cfg_name}: ''{point}'' is declared but NO .py file references it as a symbol")'
+    replace: '        pass  # MUTATION (D-2679): a declared point with no symbol reference is never a fault'
+    runner: scripts/check_declared_call_points.py
+    runner_args: [--selftest]
+    expect: red
+    mutated_rc: 1
+    marker: 'FAIL a docstring-only point fails'
+    why: >-
+      D-2679/BUG-1675. This rail became RAIL 12 of the commit boundary, so the standing rule (D-2676/D-2679) asks
+      for the one thing that makes a boundary line more than decoration: a mutation that reds the rule the boundary
+      now refuses on. The rule is narrow on purpose - a declared door point with NO symbol reference in any .py file
+      is the exact BUG-1669 shape (the strong post-S0.5 identity screen never ran because no caller named it), so a
+      docstring-only mention must be a fault, not a call site. The mutation deletes the fault itself, so the control
+      "a docstring-only point fails" goes RED. Its siblings that exercise a DIFFERENT rule stay green - the wired
+      point, the un-reasoned-exemption fault (its own branch, untouched), the reasoned exemption, and the unreadable
+      module - so exactly ONE rule is being seen, and the repair direction (wire the point, or exempt it WITH a
+      reason) remains lawful and quiet.

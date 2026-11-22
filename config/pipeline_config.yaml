@@ -849,9 +849,13 @@ stage2:
   #: BUG-1453/BUG-614 (2026-11-13): this list named the DRIVER and the IO primitive but not the modules that
   #: actually WRITE the checkpoint, so editing the writer or the schema did not block a resume — a fingerprint
   #: that excludes the writer fingerprints the wrong thing. The singleton leg had no block at all (added below).
+  #: BUG-614 GAP (2026-11-22): stage2_prompts.py — where SYSTEM_PROMPT / SINGLE_SOURCE_SYSTEM / SINGLETON_SYSTEM
+  #: and the field-grounding text ACTUALLY LIVE — was still absent, so an edit to the prompt prose itself was
+  #: invisible to resume. Added here and in stage2_singletons below.
   fingerprint_files:
     - pipeline/stage2_extract.py
     - pipeline/stage2_engine.py
+    - pipeline/stage2_prompts.py
     - pipeline/stage2_resume.py
     - pipeline/stage2_schema.py
     - pipeline/io_guard.py
@@ -953,6 +957,7 @@ stage2_singletons:
   #: builder was invisible to resume while the convergent leg refused on exactly that change. Same mechanism,
   #: second home, declared here because `stage_code_fingerprint` refuses to fingerprint nothing (C16/C12).
   fingerprint_files:
+    - pipeline/stage2_prompts.py
     - pipeline/stage2_singletons.py
     - pipeline/stage2_schema.py
     - pipeline/io_guard.py

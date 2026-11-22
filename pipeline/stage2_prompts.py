@@ -37,7 +37,9 @@ from pipeline.stage2_schema import (
     MAX_CLUSTER_SAMPLES,
     _code_hint,
 )
-from scripts.lib import research_envelope as _envelope  # BUG-159: D-3342's sanitiser — ONE home for the stripping
+from scripts.lib import (
+    research_envelope as _envelope,  # BUG-159: D-3342's sanitiser — ONE home for the stripping
+)
 
 # ── THE PASSAGE PREPARATION LEDGER (BUG-159 / D-3342) ──────────────────────
 # BUG-159 is the measured instance: a passage from a prompt-engineering book carried literal instructions and the
@@ -80,7 +82,7 @@ class MeasuredPrompt(str):
 
     facts: dict[str, Any]
 
-    def __new__(cls, text: str, facts: dict[str, Any]) -> "MeasuredPrompt":
+    def __new__(cls, text: str, facts: dict[str, Any]) -> MeasuredPrompt:
         inst = super().__new__(cls, text)
         inst.facts = facts
         return inst
@@ -297,6 +299,10 @@ PRINCIPLE STRUCTURE (required for every extraction):
    ❌ Do NOT describe WHEN it applies/fails (that's boundary).
    ❌ Do NOT state WHAT happens as a result (that's consequence).
    ✅ Just name the phenomenon, pattern, or insight — crisp and scannable.
+   ⚠️ GROUNDING: use the source's own terms for the core claim. Add clarity and
+   specificity, but do NOT reword the claim away from the passages — S5 verifies
+   entailment against the verbatim evidence_passages, and a definition that drifts
+   from the source will fail that check (fail-closed).
 3. mechanism: HOW the principle works — written in the SAME epistemic register as
    extraction_type (field 8). The two MUST agree:
    - causal_mechanism    → "X causes Y because Z" (a demonstrated cause→effect chain)
@@ -307,8 +313,19 @@ PRINCIPLE STRUCTURE (required for every extraction):
    non-causal claim. A mechanism that says "X causes Y" forces extraction_type to be
    causal_mechanism — if the passages do not demonstrate a cause→effect chain, write the
    mechanism in the weaker register and label it honestly.
+   ⚠️ GROUNDING (causal register only): where extraction_type is causal_mechanism, use
+   the source's own causal verb ("causes", "leads to", "reduces") rather than rephrasing
+   the claim. Never invent a cause→effect link the passages do not show; association stays
+   association.
 4. boundary: "The principle applies when [condition]. It fails when [counter-condition]."
+   Name the condition and counter-condition the SOURCE actually gives. If the source
+   gives none explicitly, DERIVE them conservatively from the mechanism (what the
+   principle implies about where it stops) and state them honestly — never invent a
+   specific false limit the passages do not support.
 5. consequence: "Because of this principle, [what follows]."
+   State the effect the SOURCE attributes to the mechanism. If the source states no
+   effect, DERIVE the consequence honestly from the mechanism (what follows from it)
+   and do NOT invent a specific false outcome the passages do not support.
 6. elaboration: 3-5 sentences of deeper nuance — edge cases, exceptions,
    and how the mechanism behaves under different conditions. ALWAYS provide
    elaboration (never empty). If the passages add no explicit nuance, DERIVE
@@ -974,7 +991,7 @@ def format_golden_fewshot(pos_examples: list[dict], neg_examples: list[dict] | N
     if neg_examples:
         parts.append("## REJECTION EXAMPLES")
         parts.append("These clusters should produce route=NULL:\n")
-        for i, ex in enumerate(neg_examples[:2], 1):
+        for _i, ex in enumerate(neg_examples[:2], 1):
             source_books = ex.get("source_books", [])
             rationale = ex.get("rationale", "")
             first_sentence = rationale.strip().split(".")[0] + "." if rationale else "No principle found."

@@ -269,7 +269,7 @@ def _normalize_role_fields(result: dict) -> dict:
 
     return result
 
-def _warn_extraction_type_dominance(dist: "Counter[str]", *, total: int, where: str) -> None:
+def _warn_extraction_type_dominance(dist: Counter[str], *, total: int, where: str) -> None:
     """D2376: over-claim canary — flag a lopsided extraction_type distribution.
 
     `causal_mechanism` is the STRONGEST epistemic claim (verified X→Y because Z).
@@ -310,6 +310,24 @@ def _build_body_schema_text() -> str:
         fields = S2_BODY_FIELDS.get(role, [])
         if fields:
             lines.append(f"- {role}: {', '.join(fields)}")
+    lines.append(
+        "PRINCIPLE FIELD GROUNDING (definition / mechanism / boundary / consequence):\n"
+        "- definition = WHAT the principle IS (2-3 sentences, specific not generic) — use the "
+        "source's own terms; do NOT reword the claim away from the passages (S5 verifies "
+        "entailment against verbatim evidence). Do not explain HOW (mechanism), WHEN (boundary), "
+        "or WHAT follows (consequence) here.\n"
+        '- mechanism = HOW it works, in the SAME register as extraction_type (causal_mechanism → '
+        '"X causes Y because Z"; empirical_pattern → observed co-occurrence; normative_heuristic → '
+        '"doing X tends to produce Y"; descriptive_model → how categories relate). In the causal '
+        "register, use the source's own causal verb; never invent a cause→effect link the passages "
+        "do not show.\n"
+        '- boundary = WHERE it applies and where it fails: "applies when [condition]; fails when '
+        '[counter-condition]". Name the conditions the SOURCE gives; if none explicitly, DERIVE them '
+        "honestly from the mechanism — never invent a specific false limit.\n"
+        '- consequence = WHAT follows: "because of this principle, [effect]". State the effect the '
+        "SOURCE attributes; if none, DERIVE it honestly from the mechanism — never invent a specific "
+        "false outcome."
+    )
     lines.append(
         "  (steps/actors/parameters are JSON arrays; every other field is a string. "
         "For process_template / process_instance / growth_edge / tool_instruction, "

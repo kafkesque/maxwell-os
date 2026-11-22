@@ -47517,3 +47517,97 @@ decisions:
     layer is.
 
     '
+- id: D-3624
+  state: RATIFIED
+  category: IDENTITY / CALIBRATION / RERUN INVARIANT (C6, C12, R7, D-3118, D-3621, D-3622, D-3623, BUG-1689)
+  title: PHASE B.2 IS LANDED — the gated definition-cosine embedding-recall tier ships default OFF, review-only, never auto-link, so BUG-1689's remaining 15.6% reworded-name gap now has its reader landed
+    (not yet enabled)
+  bugs:
+  - BUG-1689
+  does_not_supersede:
+  - D-3621
+  - D-3622
+  - D-3623
+  files:
+  - pipeline/stage6_concept_gate.py
+  - pipeline/stage6_commit.py
+  - config/pipeline_config.yaml
+  decision: 'THE ONE SENTENCE. D-3622 clause 3 held the gated embedding tier for "when it ships, routes candidates to
+
+    review, never to insert" — Phase B.2 is that tier, now LANDED: pipeline/stage6_concept_gate.py gains
+
+    decide_embedding_recall(), wired inside the deterministic concept_key gate so a candidate whose NAME was
+
+    paraphrased (the 15.6% BUG-1689 limb the deterministic reader cannot see) is recalled by definition cosine
+
+    and routed to concept_supersede_review — a review queue, never an auto-link.
+
+
+    1. WHAT LANDED. The tier adds _cosine_from_vec0_distance, _vec0_nearest, _fbs_row_by_rowid and
+
+    decide_embedding_recall to stage6_concept_gate.py; stage6_commit.py calls it only when the deterministic
+
+    reader returns None (no concept_key hit) AND S6_EMBEDDING_RECALL_ENABLED is true. Default is enabled: false
+
+    in config/pipeline_config.yaml#stage6.concept_key_gate.embedding_recall. Cosine is recovered from the vec0 L2
+
+    distance by cos = 1 - d*d/2 (verified exact on the production build: sqlite-vec''s default metric returns
+
+    actual L2, and both the query and the stored vectors are L2-normalized 512d).
+
+
+    2. FAIL-CLOSED ON EVERY AXIS. Empty definition, embed fault, zero-norm, pack fault, vec0-down, no-nearest,
+
+    below-threshold and same-fb_id all return (None, '''', None); the only non-None disposition is
+
+    concept_supersede_review, which is a NON-WRITE. The selftest grew 10 -> 16 controls, including an AST proof
+
+    that every execute outside the selftest is a SELECT and a runtime proof that deciding never mutates the store.
+
+
+    3. WHY 0.85 AND WHY STILL OFF. D-3622 measured the definition-only signal''s optimal threshold at 0.70
+
+    (AUC 0.9999, precision 0.9948) and the name+definition full-matrix tail proving no single threshold can
+
+    auto-merge (different concepts reach cosine 0.9927). The shipped 0.85 is deliberately STRICTER than the
+
+    definition-optimal 0.70 — fewer recalls, fewer false positives, the safe direction for a review-only tier.
+
+    The config comment now names the definition-only signal (the earlier 2.1% FNR figure was name+definition
+
+    calibrated, and the implementation embeds definition only).
+
+
+    4. NON-BLOCKING ISSUES TO RESOLVE BEFORE enabled: true (independent R5 forensic review, subagent
+
+    20261122_1): (a) _vec0_nearest runs a raw k=1 KNN with no status/quarantine/pipeline_run_id/content_type
+
+    filter, so it can name a quarantined or non-canonical row; (b) the calibration is definition-only while
+
+    D-3622''s headline number was name+definition — reconciled in the config comment, but the tier''s population
+
+    must be re-stated when it is enabled; (c) enabling it doubles the embed cost (recall embed + insert
+
+    re-embed, no cache); (d) vec0-down degrades silently with no "recall degraded" flag in the receipt.
+
+
+    5. BUG-1689 STATUS. All three fix items are now LANDED: (1) the harness verdict (D-3623), (2) the
+
+    deterministic concept_key reader (D-3622), and now the gated embedding-recall reader (this record). The
+
+    reworded-BODY re-insertion (84.4%) is blocked; the reworded-NAME gap (15.6%) now has its reader landed but
+
+    NOT enabled, because enabling routes to owner review (never auto-link) and needs (a)/(b) resolved first.
+
+    BUG-1689 stays OPEN only for that enable step.
+
+
+    6. WHAT IS NOT CLAIMED. Not claimed: that the tier is enabled (it is enabled: false); that it auto-merges
+
+    (it never does — review-only by construction); that the 15.6% is blocked (it is RECALLED for review once
+
+    enabled, not auto-blocked); that any store row was rewritten (this adds a reader, a call site and a config
+
+    block, touching no row).
+
+    '

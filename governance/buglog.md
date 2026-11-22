@@ -8,9 +8,9 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1719 decisions (census stamp 07bf874750152e08, 2026-11-19) · 1533 bugs (400 open / 1131 closed / 2 held; highest OPEN = BUG-1689) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1720 decisions (census stamp ccda031180517dad, 2026-11-19) · 1533 bugs (400 open / 1131 closed / 2 held; highest OPEN = BUG-1689) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1719 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 973 · ⚖ ratified 166 | closed: ✅ resolved 449 · ⚪ superseded 27 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1719, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1720 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 973 · ⚖ ratified 167 | closed: ✅ resolved 449 · ⚪ superseded 27 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1720, D-2987/BUG-765)
 >
 > Open BUGS by severity (population = the census's 400 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 18 · 🟧 HIGH 122 · 🟨 MED 207 · 🟩 LOW 53 · UNLABELLED 0 (BUG-757) of 400 open.
 >
@@ -57954,7 +57954,7 @@ answerable, "how many A are there?" is not, and `28/150` is a flag count rather 
 No free-tier artifact may carry a rate; it may carry a ranking.
 
 
-## BUG-1689 (HIGH) — A RERUN RE-INSERTS ITS OWN PRINCIPLES AS NEW ROWS (S0→S1.5 reproduce to the byte, S2 reproduces 1 OF 521 bodies): the `concept_key` gate now blocks the reworded-body re-insertion (41.5%) and the harness now exits 5 on the total body-survival loss, leaving the 15.6% reworded-name gap (2026-11-22)
+## BUG-1689 (HIGH) — A RERUN RE-INSERTS ITS OWN PRINCIPLES AS NEW ROWS (S0→S1.5 reproduce to the byte, S2 reproduces 1 OF 521 bodies): the `concept_key` gate now blocks the reworded-body re-insertion (41.5%) and the harness now exits 5 on the total body-survival loss, and the gated embedding-recall reader for the 15.6% reworded-name gap is landed default OFF (D-3624) (2026-11-22)
 
 **The measurement, on the tree's own idempotence harness.** `scripts/phase0_idempotency.py --diff` over
 `idem_a`/`idem_b` (same 16-book corpus, same chunker, same models, same `s5_code_sha256`, same taxonomy — the
@@ -58021,9 +58021,22 @@ tier stays **OFF** because the related-concept tail (different concepts reach co
 threshold can auto-merge. Fix item (1) — D-3621 #8a — is now landed: `scripts/phase0_idempotency.py --diff` carries
 a two-rung verdict (`identity recall ≥ declared floor`, floor 0.72; `body survival` reported, never averaged —
 D-3361) and a `LADDER:` line, and it **exits 5** on a total body-survival loss instead of 0 (identity recall 0.8445
-PASS against floor 0.72; body survival 0.0 FAIL). **Still OPEN**: (a) the 15.6% reworded-**name** gap (a paraphrased
-name changes `concept_key`, so the deterministic reader cannot see it) needs the gated embedding-recall tier routed
-to owner review, never auto-link.
+PASS against floor 0.72; body survival 0.0 FAIL). **Progress 2026-11-22 (Phase B.2 landed, D-3624) — the 15.6% reworded-name gap now HAS its reader, but it is not
+enabled.** `pipeline/stage6_concept_gate.py` gains `decide_embedding_recall()` (definition-cosine recall over
+`vec_fbs`, cosine recovered from the vec0 L2 distance by `cos = 1 - d*d/2`, verified exact on the production
+build), wired inside the deterministic `concept_key` gate so a candidate whose NAME was paraphrased is recalled
+by definition cosine and routed to `concept_supersede_review` — a review queue, never an auto-link. Default is
+`enabled: false` (`config/pipeline_config.yaml#stage6.concept_key_gate.embedding_recall`), threshold 0.85
+(deliberately STRICTER than the definition-only optimal 0.70). Fail-closed on every axis (empty def / embed
+fault / zero-norm / pack fault / vec0-down / below-threshold / same-`fb_id` all return no-op); selftest 10 → 16
+controls. R5 deep-tier APPROVE on both touched files.
+
+**Still OPEN**: the 15.6% reworded-**name** gap (a paraphrased name changes `concept_key`, so the deterministic
+reader cannot see it) now has its reader landed but **not enabled** — enabling routes candidates to owner review
+(never auto-link) and needs two non-blocking issues resolved first (independent R5 forensic review, subagent
+20261122_1): (a) `_vec0_nearest` runs a raw k=1 KNN with no status/quarantine/`pipeline_run_id`/`content_type`
+filter, so it can name a quarantined or non-canonical row; (b) the tier's definition-only calibration must be
+re-stated for its own population (D-3622's headline number was name+definition calibrated).
 
 ## BUG-1690 (MED, FIXED 2026-11-22) — check_governance_faces.py read an indented `#` shell comment as an INDEX heading via the case-insensitive MUST token
 

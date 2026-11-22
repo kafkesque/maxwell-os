@@ -58038,6 +58038,20 @@ reader cannot see it) now has its reader landed but **not enabled** — enabling
 filter, so it can name a quarantined or non-canonical row; (b) the tier's definition-only calibration must be
 re-stated for its own population (D-3622's headline number was name+definition calibrated).
 
+**Progress 2026-11-22 — the two non-blocking issues (and the D-3624 (c)/(d) pair) are RESOLVED; only the owner's
+enable decision remains.** (a) landed 4aa3ce46: `_vec0_nearest` now runs a `rowid IN (SELECT rowid FROM fbs WHERE
+pipeline_run_id=? AND status=? AND duplicate_of IS NULL AND (?='' OR content_type=?))` PRE-filter before the k=1
+KNN, so it can name only canonical PASS non-duplicate rows of the incoming content_type; (d) landed same commit —
+vec0-down / degraded recall surfaces in `concept_gate_receipt` (a `_RECALL_DEGRADATIONS` census, not a warn-once
+print). (c) landed 34884bdd — the packed-vector stash reuses the exact ranked vector, so a candidate that reaches
+recall embeds ONCE, not twice. (b) is now MEASURED (9bb53386): the `scripts/calibrate_phase_b_identity.py`
+full-matrix sweep was extended to the `def` signal, and the definition-only full_matrix at 0.85 is
+**FNR 10.42% (20/192) / FPR 0.0186% (40/215,367)**, pos_min_cosine 0.654 vs namedef 0.785 — the def-only gate is
+~5x more likely to MISS a reworded pair than the name+definition figure (2.08% FNR) implied, so at 0.85 it recovers
+~89.6% of reworded-name pairs, not ~97.9%. That is precision-first as intended, and it is SAFE only because the
+tier never auto-merges: a miss falls through to the deterministic `concept_key` path, a wrong hit costs one review.
+The gate remains `enabled: false` until the owner says go.
+
 ## BUG-1690 (MED, FIXED 2026-11-22) — check_governance_faces.py read an indented `#` shell comment as an INDEX heading via the case-insensitive MUST token
 
 `scripts/check_governance_faces.py` (D-2986 heading check) reported `buglog.md:55424 is an INDEX heading naming a

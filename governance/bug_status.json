@@ -4660,6 +4660,7 @@
         "pipeline/evidence_accumulator.py",
         "pipeline/omlx_call.py",
         "pipeline/stage6_concept_gate.py",
+        "scripts/calibrate_phase_b_identity.py",
         "scripts/phase0_idempotency.py",
         "stage2_engine.py",
         "stage6_commit.py"

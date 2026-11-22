@@ -2,8 +2,8 @@
 
 Re-derive with `python3 scripts/bug_status.py` (source: `governance/buglog.md`).
 
-**400 open** / 1132 closed / 2 held of 1534 ids.
-**MUST_FIX 400 / WAIVED 0** (D-3613: a decided not-to-fix bug leaves MUST_FIX by a scoped, dated, owner-signed waiver in `config/repair_waivers.yaml`; it stays OPEN in the register, because the register records what happened, not what was decided about it).
+**399 open** / 1133 closed / 2 held of 1534 ids.
+**MUST_FIX 399 / WAIVED 0** (D-3613: a decided not-to-fix bug leaves MUST_FIX by a scoped, dated, owner-signed waiver in `config/repair_waivers.yaml`; it stays OPEN in the register, because the register records what happened, not what was decided about it).
 C15 append-to-handoffs required: **True** (threshold 5).
 Re-take gate (D-3600): **0 new / 352 legacy** open id(s) carry no runnable re-take command
 (boundary BUG-1620; the legacy ceiling is shrink-only, so this number may fall and may not rise).
@@ -397,7 +397,6 @@ closure that no header event records (BUG-481). They stay counted OPEN - the hea
 | BUG-1666 | (HIGH, OPEN 2026-11-21) — THE PROMPT ASKS FOR `jargon` AS AN OBJECT, THE STORE DECLARES IT AS A STRING, AND 1,365 LIVE ROWS CONTAIN NOT ONE | 1 | yes |
 | BUG-1667 | (MED, OPEN 2026-11-21) — S2 TRUNCATES FOUNDATION-BLOCK NAMES AT 40 CHARACTERS, MID-WORD, AND S4 THEN DISAMBIGUATES THE COLLISIONS IT CREATES | 1 | yes |
 | BUG-1668 | (MED, OPEN 2026-11-21) — 118 LIVE ROWS RESTATE THE FAILURE_MODE OPENER INSIDE ITS OWN "WHY" PART, SO THE COMPOSED SENTENCE SAYS "THE | 1 | yes |
-| BUG-1669 | (CRITICAL, OPEN 2026-11-21) — THE STRONG IDENTITY SCREEN IS DECLARED AT A CALL POINT NOBODY CALLS, SO THE INGEST DOOR CAN ONLY COMPARE FILE | 2 | yes |
 | BUG-1670 | (HIGH, OPEN 2026-11-21) — THE "ONLY THE BEST FORMAT" AGREEMENT IS A SPEC CLAUSE WITH NO CODE BEHIND IT | 1 | yes |
 | BUG-1671 | (HIGH, OPEN 2026-11-21) — THE KEEPER LEDGER HAS NEVER BEEN READ, NEVER BEEN RULED, AND UNDER-COUNTS THE CORPUS | 2 | yes |
 | BUG-1674 | (HIGH, OPEN 2026-11-21) — THE C12 CEILING IS DECLARED 0 AND 9 VALUES BREACH IT, BUT THE RAIL SITS ON A LADDER THE COMMIT BOUNDARY DOES NOT | 1 | yes |

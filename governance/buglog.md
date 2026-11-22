@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1721 decisions (census stamp d11589d24132d568, 2026-11-19) · 1534 bugs (400 open / 1132 closed / 2 held; highest OPEN = BUG-1689) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1721 decisions (census stamp d11589d24132d568, 2026-11-19) · 1534 bugs (399 open / 1133 closed / 2 held; highest OPEN = BUG-1689) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1721 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 973 · ⚖ ratified 168 | closed: ✅ resolved 449 · ⚪ superseded 27 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1721, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 400 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 18 · 🟧 HIGH 122 · 🟨 MED 207 · 🟩 LOW 53 · UNLABELLED 0 (BUG-757) of 400 open.
+> Open BUGS by severity (population = the census's 399 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 17 · 🟧 HIGH 122 · 🟨 MED 207 · 🟩 LOW 53 · UNLABELLED 0 (BUG-757) of 399 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -63,9 +63,9 @@
 >
 > _the face is a VIEW: 12 of 82 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 >
-> **Open bugs, most severe first:** 🟥 BUG-1669 · 🟥 BUG-1675 · 🟥 BUG-1677 · 🟥 BUG-1679 · 🟥 BUG-1681 · 🟥 BUG-264 · 🟥 BUG-464 · 🟥 BUG-465 · 🟥 BUG-468 · 🟥 BUG-475 · 🟥 BUG-484 · 🟥 BUG-524.
+> **Open bugs, most severe first:** 🟥 BUG-1675 · 🟥 BUG-1677 · 🟥 BUG-1679 · 🟥 BUG-1681 · 🟥 BUG-264 · 🟥 BUG-464 · 🟥 BUG-465 · 🟥 BUG-468 · 🟥 BUG-475 · 🟥 BUG-484 · 🟥 BUG-524 · 🟥 BUG-559.
 >
-> _the face is a VIEW: 12 of 400 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 399 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 <!-- GOV-INDEX:END -->
 
 <!-- GOV-HISTORY:START (D-2981/D-2986) - below this line a face makes NO LIVE CLAIM: the INDEX sections are declared HAND INDEXES (row-joined on every run of the rail, never the authority) and the rest is DATED HISTORY (append-only). The DERIVED block above is the ONE authority for the current state. -->
@@ -58211,3 +58211,38 @@ cfg = pathlib.Path("config/pipeline_config.yaml").read_text()
 print("in_stage2_fingerprint_files:", "stage2_relabel_extraction_type.py" in cfg,
       "| calls_stage_code_fingerprint:", "stage_code_fingerprint" in relabel)
 PY
+
+## BUG-1669 (CRITICAL, FIXED 2026-11-22) — both declared door points now wired and joined (commit 4270cad2)
+
+**FIXED 2026-11-22 (commit 4270cad2).** The defect was not "one of two points wired" but "ZERO wired, and the
+single invocation could not say which point it was". The door now CARRIES its point at both declared call sites:
+
+- `pipeline/stage0_convert.py::apply_ingest_door` labels its call `point=ingest_gate.POINT_PRE_S0` — the declared
+  `pre_s0` screening point.
+- `scripts/check_ingest_identity_gate.py --gate` labels its delta screen `point=gate.POINT_PRE_S1_5` — the declared
+  `pre_s1_5` (post-S0.5, when the cache carries author|title) screening point.
+
+The two point names are declared once in `config/ingest_identity_gate.yaml#door.points` and referenced BY NAME in
+code (C12: the config is the one home, never restated). `preflight(point=...)` REFUSES a non-empty point the config
+does not declare (`GateInputError`), so a door cannot run as "some point"; the empty point is the internal/selftest
+reading and stays legal. The receipt payload and the returned record both carry `point`, so a runtime deferral
+receipt names which declared point fired.
+
+Two hidden conflicts were resolved rather than papered over:
+
+- **Unverified world-mutating write** — the first R5 deep-tier draw REJECTED `ingest_gate.py` for writing the
+  deferral receipt with a bare `receipt_path.write_text(...)` that neither survives a crash nor proves it landed
+  whole. Fixed by routing the receipt through `io_guard.safe_write` (C6: tempfile → fsync → os.replace, with
+  byte-count verification). R5 re-draw APPROVE.
+- **The rail certifying itself** — `scripts/check_declared_call_points.py` originally counted its OWN selftest
+  fixtures (which contain `"pre_s0"`) as call sites; it now excludes exactly one file — itself — with that
+  measurement as the declared reason.
+
+MEASURED GREEN: `scripts/check_declared_call_points.py` reports `ok declared-point join: 2 declared point(s), every
+one referenced by a symbol`; `scripts/check_ingest_identity_gate.py --selftest` is 22/22 (the new C22 control proves
+an undeclared point is refused while a declared point is accepted); `preflight_commit.py` is 10/10 over 10 executed;
+R5 deep-tier APPROVE on `ingest_gate.py`, `stage0_convert.py` and `check_ingest_identity_gate.py`. ruff parity with
+HEAD on `stage0_convert.py` (9 pre-existing findings — E402/I001/UP017 — none introduced by this change).
+
+Re-take:
+python3 scripts/check_declared_call_points.py ; python3 scripts/check_ingest_identity_gate.py --selftest | tail -1

@@ -64,7 +64,10 @@ from pipeline.book_metadata import (  # D2176/D2308/D2449 — identity + noise h
     compute_source_id,
     sanitize_source_book,
 )
-from pipeline.io_guard import load_jsonl  # D2332: the declared JSONL reader (never a second reader)
+from pipeline.io_guard import (  # D2332 reader + C6 crash-safe writer (temp→fsync→replace)
+    load_jsonl,
+    safe_write,
+)
 from pipeline.pipeline_paths import BOOKS_DIR, CHECKPOINT_DIR, PROJECT_ROOT, S0_SUPPORTED_EXTENSIONS
 from pipeline.stamp import get_pipeline_commit
 
@@ -84,6 +87,14 @@ RECORD_SCHEMA_VERSION = "1.0"
 HASH_CHUNK = 1 << 20
 
 RC_CLEAN, RC_FATAL, RC_OWNER_OWED = 0, 1, 2
+
+#: BUG-1669 — the two DECLARED door points (config/ingest_identity_gate.yaml#door.points). The door must CARRY
+#: the point it runs at, not merely be called: an unlabelled call is a door that cannot say which of the declared
+#: points is firing, so no rail can tell whether the declared population is wired. These names are the CONFIG's
+#: vocabulary; the code references them BY NAME so the join (scripts/check_declared_call_points.py) can see them,
+#: and `preflight` REJECTS a point the config does not declare (C12: the config is the one home, never restated).
+POINT_PRE_S0 = "pre_s0"
+POINT_PRE_S1_5 = "pre_s1_5"
 
 
 class GateInputError(RuntimeError):
@@ -444,7 +455,7 @@ def decide_candidate(path: Path, census: dict[str, Any]) -> dict[str, Any]:
 
 def preflight(books_dir: str | Path | None = None, cache_path: str | Path | None = None,
               run_id: str = "", policy: dict[str, Any] | None = None, write_receipt: bool = True,
-              allow_missing_cache: bool = False) -> dict[str, Any]:
+              allow_missing_cache: bool = False, point: str = "") -> dict[str, Any]:
     """P1/P1.5 — may each CANDIDATE be ingested? Returns the decision record and writes the deferral receipt.
 
     Args:
@@ -455,12 +466,19 @@ def preflight(books_dir: str | Path | None = None, cache_path: str | Path | None
         write_receipt: False keeps the gate pure (selftest).
         allow_missing_cache: True ONLY at the pre-S0 point, where the cache legitimately does not exist yet
             (S0.5 writes it) and no claim is minted. The degradation is RECEIPTED, never silent (C16).
+        point: The DECLARED door point this invocation IS (BUG-1669). One of ``POINT_PRE_S0``/``POINT_PRE_S1_5``;
+            empty for an internal/selftest reading (write_receipt=False). A non-empty point the config does not
+            declare is FATAL — the door may only carry a point its own declaration names (C12).
 
     Returns:
         {run_id, books_dir, candidates, deferrals, admitted, action, receipt, override, identity_available,
-         rc_owner_owed}.
+         point, rc_owner_owed}.
     """
     pol = policy or load_policy()
+    declared_points = [str(p) for p in pol["door"].get("points", [])]
+    if point and point not in declared_points:
+        raise GateInputError(
+            f"undeclared door point {point!r}: {CONFIG_REL}#door.points declares {declared_points}")
     corpus = corpus_files(books_dir)
     identity_available = True
     try:
@@ -481,16 +499,19 @@ def preflight(books_dir: str | Path | None = None, cache_path: str | Path | None
                    "run_id": run, "created_at": datetime.now(UTC).isoformat(),
                    "pipeline_commit": get_pipeline_commit(), "books_dir": str(Path(books_dir) if books_dir else BOOKS_DIR),
                    "candidate_count": len(delta), "deferred_count": len(deferrals),
-                   "identity_available": identity_available,
+                   "identity_available": identity_available, "point": point,
                    "action": str(pol["door"]["action"]), "override": _override(pol), "deferrals": deferrals}
         receipt_path.parent.mkdir(parents=True, exist_ok=True)
-        receipt_path.write_text(json.dumps(payload, indent=2, ensure_ascii=False), encoding="utf-8")
+        # C6 + R5-REJECT (2026-11-22): a receipt is world-mutating; write it the declared crash-safe way
+        # (tempfile → fsync → os.replace, with byte-count verification) rather than a bare write_text that
+        # neither survives a crash nor proves it landed whole.
+        safe_write(receipt_path, json.dumps(payload, indent=2, ensure_ascii=False))
         receipt = str(receipt_path)
     return {"run_id": run, "books_dir": str(Path(books_dir) if books_dir else BOOKS_DIR),
             "candidates": len(delta), "decisions": decisions, "deferrals": deferrals,
             "admitted": len(decisions) - len(deferrals), "action": str(pol["door"]["action"]),
             "receipt": receipt, "override": _override(pol), "identity_available": identity_available,
-            "rc_owner_owed": RC_OWNER_OWED if deferrals else RC_CLEAN}
+            "point": point, "rc_owner_owed": RC_OWNER_OWED if deferrals else RC_CLEAN}
 
 
 def _override(policy: dict[str, Any]) -> str:

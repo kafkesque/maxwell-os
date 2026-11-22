@@ -62,6 +62,7 @@ CONTROL_LABELS = (
     "an_accepted_debt_declaration_for_a_class_that_is_not_accepted_is_a_fault",
     "every_citation_an_acceptance_makes_resolves",
     "a_stale_content_screen_is_owed_in_the_reading_and_fatal_at_the_door",
+    "a_preflight_point_the_config_does_not_declare_is_refused_not_defaulted",
 )
 
 
@@ -206,7 +207,9 @@ def _run_gate(as_json: bool) -> int:
         return gate.RC_FATAL
     try:
         rep = gate.standing(mode="door")  # D-3085/BUG-916: the door DECLARES which caller it is
-        delta = gate.preflight(write_receipt=False)
+        # BUG-1669: `--gate` IS the declared `pre_s1_5` point (the door's standing reading, pre-S1.5). The delta
+        # screen carries the point so the declared-point join can see both declared points are wired.
+        delta = gate.preflight(write_receipt=False, point=gate.POINT_PRE_S1_5)
     except gate.GateInputError as exc:
         print(f"FATAL: {exc}", file=sys.stderr)
         return gate.RC_FATAL
@@ -519,6 +522,31 @@ def _selftest() -> int:
         try:
             gate.standing(policy=undeclared, books_dir=stale_books, mode="reading")
             mark(CONTROL_LABELS[20], "the RETIRED scalar disposition was accepted instead of refused")
+        except gate.GateInputError:
+            pass
+
+    # C22 — BUG-1669: A POINT THE CONFIG DOES NOT DECLARE IS REFUSED, NEVER DEFAULTED. The door must carry WHICH
+    # declared point it is; a point outside the declared vocabulary is a door that cannot be joined to its
+    # declaration, and it fails loudly (C16) rather than running as "some point". The declared set is read from
+    # config (C12) — never restated here, so this control fails the moment the config's points move out from under
+    # the door.
+    with tempfile.TemporaryDirectory(prefix="point_") as point_tmp:
+        point_root = Path(point_tmp)
+        point_books = point_root / "books"
+        point_books.mkdir()
+        point_cache = point_root / "book_metadata.jsonl"
+        point_cache.write_text("", encoding="utf-8")
+        point_policy = deepcopy(gate.load_policy())
+        point_policy["door"]["deferral_dir"] = str(point_root / "deferrals")
+        try:
+            gate.preflight(books_dir=point_books, cache_path=point_cache, policy=point_policy,
+                           write_receipt=False, point="pre_s0")
+        except gate.GateInputError as exc:
+            mark(CONTROL_LABELS[21], f"a DECLARED point was refused: {exc}")
+        try:
+            gate.preflight(books_dir=point_books, cache_path=point_cache, policy=point_policy,
+                           write_receipt=False, point="pre_s99")
+            mark(CONTROL_LABELS[21], "an UNDECLARED point was accepted instead of refused")
         except gate.GateInputError:
             pass
 

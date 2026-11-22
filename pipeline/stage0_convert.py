@@ -632,8 +632,10 @@ def apply_ingest_door(books: list[Path], books_dir: Path) -> list[Path]:
     policy = ingest_gate.load_policy()
     degrade = str(policy["door"].get("on_missing_cache", "abort")) == "degrade_loud"
     try:
+        # BUG-1669: this call site IS the declared `pre_s0` point — the door carries WHICH point it is, so the
+        # declared-point join (scripts/check_declared_call_points.py) can see the declared population is wired.
         report = ingest_gate.preflight(books_dir=books_dir, run_id=get_pipeline_run_id() or "",
-                                       allow_missing_cache=degrade)
+                                       allow_missing_cache=degrade, point=ingest_gate.POINT_PRE_S0)
     except ingest_gate.GateInputError as exc:
         print(f"❌ INGEST DOOR: {exc}")
         print("   refusing to convert: an identity decision taken BLIND is the defect this door exists for (C16)")

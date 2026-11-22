@@ -66,6 +66,8 @@ from pipeline.pipeline_paths import (
     S6_CONCEPT_KEY_GATE_ENABLED,  # D-3118 Phase B (deterministic): concept_key commit reader (BUG-1689)
     S6_DEDUP_GATE_ENABLED,  # D-2951 (D-2949 prevention half): commit-time dedup gate
     S6_DEDUP_GATE_MODE,  # D-2951: report | enforce — validated fail-closed in run_stage6 (C16)
+    S6_EMBEDDING_RECALL_ENABLED,  # D-3118 Phase B.2 (gated): definition-cosine name-paraphrase recall (default OFF)
+    S6_EMBEDDING_RECALL_THRESHOLD,  # D-3118 Phase B.2: calibrated cosine cut (D-3622)
     S6_MAX_FAILED_RATIO,  # D2338: fail-closed commit tolerance
     S6_S5_AXIS_COLUMNS,
     S6_S5_OWNED_COLUMNS,  # D-2933: the S5-owned provenance column set (C12)
@@ -108,6 +110,9 @@ from pipeline.sqlite_vec_loader import (
 )
 from pipeline.stage6_concept_gate import (
     decide as concept_gate_decide,  # D-3118 Phase B: concept_key reader (BUG-1689)
+)
+from pipeline.stage6_concept_gate import (
+    decide_embedding_recall as concept_gate_embedding_recall,  # D-3118 Phase B.2: gated name-paraphrase recall (default OFF)
 )
 from pipeline.stage6_merge_gate import (  # D-3605/BUG-1622: classify the merge first
     MergeGate,
@@ -1540,6 +1545,14 @@ def run_stage6(export_only: bool = False):
                 disposition, ck_detail, _incumbent = concept_gate_decide(
                     conn, fb, None, merge_gate.provenance_cells
                 )
+                # ── D-3118 Phase B.2 (gated, default OFF): when the deterministic reader found NO
+                # concept_key incumbent, the name may have been reworded (concept_key changes with the
+                # name). Recall it by DEFINITION cosine over vec_fbs; a hit routes to owner review
+                # (concept_supersede_review), never a merge — the tier is read-only and fail-closed.
+                if disposition is None and S6_EMBEDDING_RECALL_ENABLED:
+                    disposition, ck_detail, _incumbent = concept_gate_embedding_recall(
+                        conn, fb, S6_EMBEDDING_RECALL_THRESHOLD
+                    )
                 if disposition is not None:
                     if disposition == "concept_skip":
                         concept_skipped += 1

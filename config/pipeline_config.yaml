@@ -1487,7 +1487,12 @@ stage6:
     # tier is enabled it must route candidates to owner review, never auto-link.
     embedding_recall:
       enabled: false
-      cosine_threshold: 0.85  # D-3622 (2026-11-22): precision-first; FNR 2.1% at this cut
+      # D-3622 (2026-11-22): DEFINITION-only signal (matches the vec_fbs definition_embedding index).
+      # 0.85 is a precision-first cut. The 2.1% FNR figure was name+definition calibrated; the
+      # definition-only signal's optimal threshold is 0.70 (AUC 0.9999, precision 0.9948), so 0.85 is
+      # deliberately STRICTER than optimal — fewer recalls, fewer false positives, the safe direction
+      # for a review-only / never-auto-merge tier.
+      cosine_threshold: 0.85
   commit_non_fb_types: true
   okf_export_enabled: true
   max_failed_ratio: 0.0

@@ -15,9 +15,11 @@ never inserts a row — `concept_skip` (decode noise), `concept_hold` (weakened)
 `concept_supersede_review` (stronger / provenance-moved: an owner call under D-2933 rule V).
 
 WHAT IT IS NOT. It never writes (holds no INSERT/UPDATE/DELETE — a control enforces this by reading
-this file). It never embeds: the name-paraphrase tier (a reworded NAME that changes concept_key) is a
-SEPARATE, gated embedding-recall path (D-3118 Phase B.2, default OFF), because its primitive — bge-m3
-cosine — measures semantic RELATEDNESS and has a measured related-concept tail (D-3622). It never
+this file). The deterministic path never embeds; the name-paraphrase tier (a reworded NAME that
+changes concept_key) is the SEPARATE, gated embedding-recall path `decide_embedding_recall`
+(D-3118 Phase B.2, default OFF) — also read-only, and because its primitive (bge-m3 cosine) measures
+semantic RELATEDNESS with a measured related-concept tail (D-3622), a recall hit routes to
+`concept_supersede_review` (owner review), NEVER to a merge. It never
 restates a ladder or a class: the five classes and the strength order come from `pipeline.edition_merge`
 and `pipeline.serving_gate` (C21); every threshold/config loads from `pipeline_config.yaml` (C12).
 
@@ -32,7 +34,10 @@ from __future__ import annotations
 import ast
 import json
 import sqlite3
+import struct
 from typing import Any
+
+import numpy as np
 
 from pipeline import edition_merge as em
 
@@ -92,6 +97,127 @@ def decide(
         return None, "", None
     disposition, detail = em.classify_reworded(fb, incumbent, lab_cfg, provenance_cells)
     return disposition, detail, incumbent
+
+
+# ── D-3118 Phase B.2 — the gated embedding-recall tier ─────────────────────────────────────────
+# A reworded NAME changes concept_key (measured 15.6% of a rerun), so the deterministic reader above
+# cannot see it. This tier recalls it by DEFINITION cosine (the vec_fbs definition_embedding already
+# stores the bge-m3 definition vector at commit). It is default OFF (config) and HAZARDOUS by design:
+# bge-m3 cosine measures semantic RELATEDNESS, not paraphrase, with a measured related-concept tail
+# (D-3622). A recall hit therefore routes to `concept_supersede_review` — an owner call — NEVER to a
+# merge, and the whole tier is read-only like the rest of the module.
+
+#: Reasons this tier has already degraded by, for the once-per-run warning (C28: no log bloat).
+_RECALL_WARNED: set[str] = set()
+
+
+def _warn_once(reason: str) -> None:
+    """Print a recall-tier degradation warning at most once per reason (C16, C28)."""
+    if reason not in _RECALL_WARNED:
+        _RECALL_WARNED.add(reason)
+        print(f"  ⚠️  embedding_recall degraded: {reason} (recall tier returns no match — fail-closed)")
+
+
+def _cosine_from_vec0_distance(distance: float) -> float:
+    """Convert a vec0 `distance` (Euclidean L2) over unit-normalised vectors to cosine: 1 − d²/2.
+
+    The identity holds exactly because `insert_embedding` stores L2-normalised 512d vectors and vec0's
+    default metric is L2. Verified 2026-11-22 against the live store: a numpy pairwise cosine equals
+    1 − L2²/2 to float precision. Read-only: no store access, pure arithmetic.
+    """
+    return 1.0 - (distance * distance) / 2.0
+
+
+def _vec0_nearest(conn: sqlite3.Connection, query_blob: bytes) -> tuple[int | None, float | None]:
+    """The rowid and vec0 distance of the single nearest definition vector, or (None, None)."""
+    row = conn.execute(
+        "SELECT rowid, distance FROM vec_fbs WHERE definition_embedding MATCH ? AND k = 1",
+        (query_blob,),
+    ).fetchone()
+    if row is None:
+        return None, None
+    return int(row[0]), float(row[1])
+
+
+def _fbs_row_by_rowid(conn: sqlite3.Connection, rowid: int) -> dict[str, Any] | None:
+    """The stored fbs row at `rowid` as a dict, or None (read-only)."""
+    cur = conn.execute("SELECT * FROM fbs WHERE rowid = ?", (int(rowid),))
+    row = cur.fetchone()
+    if row is None:
+        return None
+    cols = [d[0] for d in cur.description]
+    return {str(c): v for c, v in zip(cols, row, strict=True)}
+
+
+def decide_embedding_recall(
+    conn: sqlite3.Connection,
+    fb: dict[str, Any],
+    threshold: float,
+    *,
+    embed_fn: Any = None,
+    nearest_fn: Any = None,
+) -> tuple[str | None, str, dict[str, Any] | None]:
+    """D-3118 Phase B.2: recall a reworded NAME by DEFINITION cosine, review-only, never merge.
+
+    Runs only when the deterministic `decide` returned (None, "", None) — i.e. no concept_key
+    incumbent — and the tier is enabled. Embeds the incoming definition, asks vec_fbs for the single
+    nearest stored definition vector, and when the cosine reaches `threshold` returns
+    `concept_supersede_review` with the incumbent named for the receipt. NEVER a write, NEVER a merge.
+
+    Args:
+        conn: open connection (read-only by contract).
+        fb: the candidate row, carrying a `definition`.
+        threshold: the calibrated cosine cut (config S6_EMBEDDING_RECALL_THRESHOLD, D-3622).
+        embed_fn: injectable embedder for tests; defaults to pipeline.embeddings.embed_texts_bge_m3.
+        nearest_fn: injectable vec0 KNN for tests; defaults to `_vec0_nearest`.
+
+    Returns:
+        (concept_supersede_review, detail, incumbent) on a recall hit, else (None, "", None) —
+        fail-closed: an embedding or vec0 fault recalls nothing rather than risking a false merge.
+    """
+    definition = str(fb.get("definition") or "").strip()
+    if not definition:
+        return None, "", None
+    if embed_fn is None:
+        from pipeline.embeddings import embed_texts_bge_m3
+        embed_fn = embed_texts_bge_m3
+    try:
+        vec = embed_fn([definition])
+        q = np.asarray(vec[0], dtype=np.float32)
+    except Exception as exc:
+        _warn_once(f"embed failed: {exc}")
+        return None, "", None
+    norm = float(np.linalg.norm(q))
+    if norm == 0.0:
+        _warn_once("zero-norm embedding")
+        return None, "", None
+    q = q / norm
+    try:
+        query_blob = struct.pack(f"{q.size}f", *q)
+    except Exception as exc:
+        _warn_once(f"pack failed: {exc}")
+        return None, "", None
+    if nearest_fn is None:
+        nearest_fn = _vec0_nearest
+    try:
+        rowid, distance = nearest_fn(conn, query_blob)
+    except Exception as exc:
+        _warn_once(f"vec0 KNN failed: {exc}")
+        return None, "", None
+    if rowid is None or distance is None:
+        return None, "", None
+    cosine = _cosine_from_vec0_distance(float(distance))
+    if cosine < threshold:
+        return None, "", None
+    incumbent = _fbs_row_by_rowid(conn, rowid)
+    if incumbent is None:
+        return None, "", None
+    # The SAME fb_id is not a reword: an identical-input rerun lands on the row the fb_id-keyed
+    # merge gate already owns, so the recall tier must not double-decide it (D-3621 #4's guard).
+    if str(incumbent.get("fb_id") or "") == str(fb.get("fb_id") or ""):
+        return None, "", None
+    detail = f"embedding_recall definition cosine {cosine:.4f} >= {threshold} (rowid {rowid})"
+    return em.CONCEPT_SUPERSEDE_REVIEW, detail, incumbent
 
 
 def _row(**over: Any) -> dict[str, Any]:
@@ -211,15 +337,67 @@ def selftest() -> int:
     check("(10) nothing the reader decided changed the control store", (len(after), after[0]),
           (1, _db_row(incumbent)))
 
-    checks = 10
-    print(f"stage6 concept gate (D-3118 Phase B deterministic / BUG-1689) selftest: {checks} control pair(s)")
+    # ── D-3118 Phase B.2 — the gated embedding-recall tier (read-only, review-only, fail-closed) ──
+    def _fake_embed_unit(texts: list[str]) -> np.ndarray:
+        """A 512d unit vector; its value is irrelevant because nearest_fn is faked in these controls."""
+        v = np.zeros(512, dtype=np.float32)
+        v[0] = 1.0
+        return np.stack([v] * len(texts))
+
+    def _fake_embed_raise(texts: list[str]) -> np.ndarray:
+        raise RuntimeError("embed endpoint down")
+
+    def _nearest_hit(conn: sqlite3.Connection, query_blob: bytes) -> tuple[int, float]:
+        return 1, 0.1  # cos = 1 - 0.01/2 = 0.995 >= threshold
+
+    def _nearest_miss(conn: sqlite3.Connection, query_blob: bytes) -> tuple[int, float]:
+        return 1, 1.0  # cos = 0.5 < threshold
+
+    # (11) the vec0 distance→cosine identity is exact for unit-normalised vectors.
+    check("(11) vec0 distance→cosine (unit-norm identity)",
+          (round(_cosine_from_vec0_distance(0.0), 6),
+           round(_cosine_from_vec0_distance(1.0), 6),
+           round(_cosine_from_vec0_distance(2.0 ** 0.5), 6)),
+          (1.0, 0.5, 0.0))
+
+    # (12) an EMPTY definition recalls nothing — the tier never embeds an empty string.
+    d = decide_embedding_recall(conn, _row(definition=""), 0.85)
+    check("(12) an empty definition is no embedding-recall match", d, (None, "", None))
+
+    # (13) an embedding FAULT is fail-closed — no recall, never a false merge.
+    d = decide_embedding_recall(conn, _row(definition="some definition"), 0.85,
+                                embed_fn=_fake_embed_raise)
+    check("(13) an embedding fault recalls nothing (fail-closed)", d, (None, "", None))
+
+    # (14) a below-threshold neighbour is NOT the same concept — the tier stays silent.
+    d = decide_embedding_recall(conn, _row(definition="some definition"), 0.85,
+                                embed_fn=_fake_embed_unit, nearest_fn=_nearest_miss)
+    check("(14) a below-threshold neighbour recalls nothing", d, (None, "", None))
+
+    # (15) an at/above-threshold neighbour is a NAME-PARAPHRASE reword — route to owner review
+    #      (concept_supersede_review), NEVER a merge; the incumbent is named for the receipt.
+    d = decide_embedding_recall(conn, _row(definition="some definition"), 0.85,
+                                embed_fn=_fake_embed_unit, nearest_fn=_nearest_hit)
+    check("(15) an above-threshold neighbour routes to SUPERSEDE_REVIEW (never a merge)",
+          (d[0], d[2]["fb_id"], d[1].startswith("embedding_recall")),
+          (em.CONCEPT_SUPERSEDE_REVIEW, "stored-1", True))
+
+    # (16) a recall hit on the SAME fb_id is not a reword — the fb_id-keyed merge gate owns it.
+    d = decide_embedding_recall(conn, _row(fb_id="stored-1", definition="some definition"), 0.85,
+                                embed_fn=_fake_embed_unit, nearest_fn=_nearest_hit)
+    check("(16) a same-fb_id recall hit is owned by the merge gate (not double-decided)",
+          d, (None, "", None))
+
+    checks = 16
+    print(f"stage6 concept gate (D-3118 Phase B deterministic + B.2 embedding recall / BUG-1689) selftest: {checks} controls")
     if failures:
         for f in failures:
             print(f"   ❌ {f}")
         print(f"   {len(failures)} FAILED - the reader is NOT trustworthy (fail-closed)")
         return 1
     print("   ✅ all controls held - absent/same-fb_id are None, unchanged->skip, weakened->hold, "
-          "strengthened/provenance->supersede_review, weakness outranks provenance, and the reader never writes")
+          "strengthened/provenance->supersede_review, weakness outranks provenance, the reader never "
+          "writes, and the gated recall tier recalls only at/above threshold as owner review (never merge)")
     return 0
 
 

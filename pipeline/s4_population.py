@@ -55,7 +55,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from pipeline.content_types import CONTENT_TYPES  # noqa: E402  (one home for the role axis)
-from pipeline.io_guard import safe_write_jsonl  # noqa: E402  (C6 crash-safe writer)
+from pipeline.io_guard import safe_write, safe_write_jsonl  # noqa: E402  (C6 crash-safe writers)
 from pipeline.pipeline_paths import (  # noqa: E402  (one home for artifact names)
     S4_GE_OUTPUT,
     S4_PI_OUTPUT,
@@ -347,8 +347,44 @@ def apply_repair(run_dir: Path, plan: dict) -> dict:
         ) + " — every removed row is NAMED below and was written to its destination first (R-D410)",
         "moves": merged_moves,
     }
+    receipt["state_record_count"] = sync_state_scalar(run_dir)
     safe_write_jsonl(run_dir / RECEIPT_NAME, [receipt], force_shrink=True)
     return receipt
+
+
+def sync_state_scalar(run_dir: Path) -> dict:
+    """Keep the checkpoint's OWN resume guard describing the bytes this module just wrote.
+
+    MEASURED 2026-11-22, before this function existed: `.state.json` carried `record_count: 3435` while the
+    checkpoint held 3,439 rows — the scalar is written at the last PERIODIC checkpoint write, so a run that
+    finished between two writes leaves the pair disagreeing. `stage4_merge` asserts the two on resume and
+    DISCARDS the whole checkpoint when they differ ("Starting fresh — prior S4 progress discarded"), so a
+    resume would have thrown away 3,411 FBs (14 h of producer work) on a disagreement that was no defect at
+    all. A repair that rewrites the checkpoint OWNS the scalar that describes it: leaving the pair inconsistent
+    would make this module's own output un-resumable — the BUG-1685 landmine, and the second-order version of
+    the same mistake BUG-1684 records about the HOLD shelf.
+
+    Returns:
+        {"before": int, "after": int} — empty when the run carries no state sidecar (a legacy run).
+    """
+    state_path = Path(str(run_dir / STAGE4_CHECKPOINT.name) + ".state.json")
+    if not state_path.exists():
+        return {}
+    try:
+        state = json.loads(state_path.read_text(encoding="utf-8"))
+    except Exception as exc:  # noqa: BLE001 — C16: loud, never a silent skip
+        raise RuntimeError(f"{state_path.name} is unreadable ({exc}) — cannot keep the resume guard honest") from exc
+    if not isinstance(state, dict):
+        return {}
+    on_disk = sum(1 for _ in (run_dir / STAGE4_CHECKPOINT.name).open(encoding="utf-8") if _.strip())
+    before = int(state.get("record_count") or -1)
+    if before == on_disk:
+        return {"before": before, "after": on_disk}
+    state["record_count"] = on_disk
+    state["record_count_reconciled_at"] = datetime.now(UTC).isoformat()
+    state["record_count_reconciled_by"] = "pipeline/s4_population.py (D-3614/BUG-1685)"
+    safe_write(state_path, json.dumps(state, ensure_ascii=False) + "\n", force_shrink=True)
+    return {"before": before, "after": on_disk}
 
 
 def _selftest() -> int:
@@ -406,6 +442,20 @@ def _selftest() -> int:
     empty = {**base, ck: []}
     checks.append(("an EMPTY principle population is refused, not silently passed",
                    any("EMPTY" in x for x in faults(empty)), True))
+    # BUG-1685: a repair that rewrites the checkpoint OWNS the resume guard's scalar. Two controls on a real
+    # temp dir, because the defect is a FILE PAIR and no in-memory fixture can show it.
+    import tempfile
+    with tempfile.TemporaryDirectory() as td:
+        tdp = Path(td)
+        safe_write_jsonl(tdp / ck, base[ck])
+        (tdp / (ck + ".state.json")).write_text(json.dumps({"record_count": 3435}), encoding="utf-8")
+        got = sync_state_scalar(tdp)
+        checks.append(("BUG-1685 POSITIVE: a state scalar that disagrees with the bytes is reconciled",
+                       got == {"before": 3435, "after": 1}, True))
+        before_bytes = (tdp / (ck + ".state.json")).read_bytes()
+        got2 = sync_state_scalar(tdp)
+        checks.append(("BUG-1685 HARD NEGATIVE: a scalar that already AGREES is not rewritten (no gratuitous write)",
+                       got2 == {"before": 1, "after": 1} and (tdp / (ck + ".state.json")).read_bytes() == before_bytes, True))
     for label, got, want in checks:
         print(("  ✅ " if got == want else "  ❌ ") + label)
     bad = [c for c in checks if c[1] != c[2]]

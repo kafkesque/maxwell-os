@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1710 decisions (census stamp ccd6c45899aa92fd, 2026-11-19) · 1526 bugs (397 open / 1127 closed / 2 held; highest OPEN = BUG-1684) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1710 decisions (census stamp ccd6c45899aa92fd, 2026-11-19) · 1527 bugs (398 open / 1127 closed / 2 held; highest OPEN = BUG-1685) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1710 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 971 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1710, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 397 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 18 · 🟧 HIGH 119 · 🟨 MED 207 · 🟩 LOW 53 · UNLABELLED 0 (BUG-757) of 397 open.
+> Open BUGS by severity (population = the census's 398 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 18 · 🟧 HIGH 120 · 🟨 MED 207 · 🟩 LOW 53 · UNLABELLED 0 (BUG-757) of 398 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -65,7 +65,7 @@
 >
 > **Open bugs, most severe first:** 🟥 BUG-1669 · 🟥 BUG-1675 · 🟥 BUG-1677 · 🟥 BUG-1679 · 🟥 BUG-1681 · 🟥 BUG-264 · 🟥 BUG-464 · 🟥 BUG-465 · 🟥 BUG-468 · 🟥 BUG-475 · 🟥 BUG-484 · 🟥 BUG-524.
 >
-> _the face is a VIEW: 12 of 397 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 398 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 <!-- GOV-INDEX:END -->
 
 <!-- GOV-HISTORY:START (D-2981/D-2986) - below this line a face makes NO LIVE CLAIM: the INDEX sections are declared HAND INDEXES (row-joined on every run of the rail, never the authority) and the rest is DATED HISTORY (append-only). The DERIVED block above is the ONE authority for the current state. -->
@@ -57742,3 +57742,29 @@ is not `stage4_merge.py`.
 
 Re-take:
 python3 -c "import re,pathlib;p=pathlib.Path('pipeline/stage4_merge.py').read_text();print('SNAPSHOT (defect) ' if 'safe_write_jsonl(qu_path, deduped_qu)' in p else 'merged', '| shelf rows:', sum(1 for l in open('knowledge pipeline/stage4_merge/corpus-pass-20261112/quarantined.jsonl') if l.strip()))"
+
+## BUG-1685 (HIGH) — the record-count resume guard compares the checkpoint to a scalar written at the last PERIODIC write, so a run that finishes between two writes leaves the pair disagreeing and the NEXT resume DISCARDS the whole checkpoint (2026-11-22)
+
+**Measured, before any change.** `checkpoint.jsonl.state.json` carried `record_count: 3435` while `checkpoint.jsonl` held
+**3,439** rows. `pipeline/stage4_merge.py:1699` asserts exactly this pair on resume and, on mismatch, prints
+`⚠️ S4 resume record-count mismatch ... Starting fresh — prior S4 progress discarded` and sets `fbs = []`. The scalar is
+written inside `_write_s4_checkpoint`, so the last 4 rows of a run that finished between two periodic writes are never
+reflected in it.
+
+**Why it is HIGH and why it had not fired.** A resume would have thrown away 3,411 FBs — roughly 14 h of S4 producer work
+(2.43 h batched depth pre-pass + 11.5 h of classify) — on a disagreement that is not a defect at all. It had not fired
+because nothing had resumed since the run finished; the guard is a landmine that only arms itself after a clean finish.
+
+**What the D-3614 repair changed.** The population repair rewrote the checkpoint (3,439 → 3,411), so the pair now differs
+by 24 instead of 4 and the discard was CERTAIN on the next resume. The repair therefore OWNS the scalar that describes the
+bytes it wrote: `pipeline/s4_population.py::sync_state_scalar()` reconciles it on every apply, records
+`record_count_reconciled_by/at` in the state file, and reports `{before, after}` in the repair receipt. Two selftest
+controls pin it — a disagreeing scalar is reconciled, and a scalar that ALREADY agrees is not rewritten (no gratuitous
+write). MEASURED: `{'before': 3435, 'after': 3411}`.
+
+**Producer fix (owed, same call site and same cap as BUG-1683(a)/BUG-1684).** The final write of a run must persist the
+scalar AND the checkpoint in one act (or the guard must read the count off the bytes it just loaded rather than off a
+sibling). Until then any writer that rewrites a checkpoint must reconcile the pair, which is what this module does.
+
+Re-take:
+python3 -c "import json,pathlib;p=pathlib.Path('knowledge pipeline/stage4_merge/corpus-pass-20261112');s=json.loads((p/'checkpoint.jsonl.state.json').read_text());n=sum(1 for l in (p/'checkpoint.jsonl').open() if l.strip());print('state',s['record_count'],'| bytes',n,'| AGREE' if s['record_count']==n else '| MISMATCH')"

@@ -2,14 +2,14 @@
   "schema_version": "1.2",
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
-  "total_ids": 1526,
-  "open_n": 397,
+  "total_ids": 1527,
+  "open_n": 398,
   "closed_n": 1127,
   "held_n": 2,
   "c15_threshold": 5,
   "c15_must_append_to_handoffs": true,
   "divergent_n": 0,
-  "must_fix_n": 397,
+  "must_fix_n": 398,
   "waived_n": 0,
   "waived": [],
   "waiver_expired": [],
@@ -4618,6 +4618,18 @@
         "pipeline/stage4_merge.py",
         "pipeline/stage4_merge/corpus-pass-20261112/quarantined.jsonl",
         "stage4_merge.py"
+      ]
+    },
+    {
+      "id": "BUG-1685",
+      "title": "(HIGH) \u2014 the record-count resume guard compares the checkpoint to a scalar written at the last PERIODIC write, so a run that finishes",
+      "events": 1,
+      "retake": true,
+      "artifacts": [
+        "checkpoint.jsonl",
+        "checkpoint.jsonl.state.json",
+        "pipeline/s4_population.py",
+        "pipeline/stage4_merge.py"
       ]
     }
   ],

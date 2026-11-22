@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1721 decisions (census stamp d11589d24132d568, 2026-11-19) · 1533 bugs (400 open / 1131 closed / 2 held; highest OPEN = BUG-1689) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1721 decisions (census stamp d11589d24132d568, 2026-11-19) · 1534 bugs (401 open / 1131 closed / 2 held; highest OPEN = BUG-1692) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1721 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 973 · ⚖ ratified 168 | closed: ✅ resolved 449 · ⚪ superseded 27 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1721, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 400 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 18 · 🟧 HIGH 122 · 🟨 MED 207 · 🟩 LOW 53 · UNLABELLED 0 (BUG-757) of 400 open.
+> Open BUGS by severity (population = the census's 401 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 18 · 🟧 HIGH 123 · 🟨 MED 207 · 🟩 LOW 53 · UNLABELLED 0 (BUG-757) of 401 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -65,7 +65,7 @@
 >
 > **Open bugs, most severe first:** 🟥 BUG-1669 · 🟥 BUG-1675 · 🟥 BUG-1677 · 🟥 BUG-1679 · 🟥 BUG-1681 · 🟥 BUG-264 · 🟥 BUG-464 · 🟥 BUG-465 · 🟥 BUG-468 · 🟥 BUG-475 · 🟥 BUG-484 · 🟥 BUG-524.
 >
-> _the face is a VIEW: 12 of 400 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 401 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 <!-- GOV-INDEX:END -->
 
 <!-- GOV-HISTORY:START (D-2981/D-2986) - below this line a face makes NO LIVE CLAIM: the INDEX sections are declared HAND INDEXES (row-joined on every run of the rail, never the authority) and the rest is DATED HISTORY (append-only). The DERIVED block above is the ONE authority for the current state. -->
@@ -58104,3 +58104,49 @@ when `window / measured_cold_prefill_tps > request_timeout_seconds` — is still
 
 Re-take:
 python3 scripts/check_harness_homes.py
+
+## BUG-1692 (HIGH, latent) — `stage2_relabel_extraction_type.py` is a stage-2 prompt module OUTSIDE every code-fingerprint list, and its resumable relabel writes the S2 checkpoint under no code fingerprint (2026-11-22)
+
+Discovered by subagent `20261122_2` (the D-3625 forensic audit) as an adjacent blindspot to the BUG-614 gap the
+same act closed for `stage2_prompts.py` / `stage2_schema.py`.
+
+**WHAT IS OUTSIDE THE FINGERPRINT.** `pipeline/stage2_relabel_extraction_type.py` is a post-hoc LLM pass that
+re-labels the epistemic FORM axis (`extraction_type`) on the S2 checkpoint using its OWN prompt prose —
+`SYSTEM_PROMPT` (line 71), `_DECISION_ORDER` (line 73), and `_build_prompt` (line 91). It is in **no**
+`fingerprint_files` list (`stage2.fingerprint_files` at pipeline_config.yaml ~856 names extract/engine/prompts/
+resume/schema/io_guard; `stage2_singletons.fingerprint_files` names prompts/singletons/schema/io_guard), and its
+`relabel()` (line 253) calls neither `check_stage_code_fingerprint` nor `write_stage_code_fingerprint` — confirmed:
+`grep -n 'stage_code_fingerprint' pipeline/stage2_relabel_extraction_type.py` returns nothing, and the module is
+absent from `grep -rln 'stage_code_fingerprint' pipeline/`.
+
+**WHY IT MATTERS (the same class as BUG-614).** `relabel()` is explicitly idempotent + crash-safe + resumable
+(`--resume`, `--checkpoint-every N`) and it RE-WRITES `STAGE2_CHECKPOINT` (the same checkpoint `stage2_extract`
+writes). A prompt edit here changes the label produced for a record, yet is invisible to resume: a resumed relabel
+would silently mix rows judged under the OLD prompt (already checkpointed) with rows judged under the NEW prompt —
+exactly the drift-blind resume BUG-614 was built to refuse. `extraction_type` is a correctness-relevant field (it
+drives the FORM axis and downstream classification, D-2427/D-2417), so the hidden drift is not cosmetic.
+
+**PROPOSED FIX (option b — fold into the shared `stage2` fingerprint, do NOT add a second sidecar).**
+1. Add `pipeline/stage2_relabel_extraction_type.py` to `stage2.fingerprint_files` (the same list `stage2_extract`
+   already fingerprints). Because extract AND relabel both write `STAGE2_CHECKPOINT`, the checkpoint's producing
+   code is "extract OR relabel" and ONE combined fingerprint is the correct invariant.
+2. In `relabel()`: import `check_stage_code_fingerprint` / `write_stage_code_fingerprint` from `pipeline.stamp`,
+   call `check_stage_code_fingerprint(checkpoint_path, "stage2")` before loading on `--resume`, and
+   `write_stage_code_fingerprint(checkpoint_path, "stage2")` after the final `safe_write`.
+   **⚠️ Do NOT use a new stage key `stage2_relabel`:** `stage_code_fingerprint_path` maps a checkpoint to the
+   single sidecar `checkpoint_path + ".code_fingerprint"`, so a second key on the SAME checkpoint would CLOBBER
+   `stage2_extract`'s fingerprint (a hidden-conflict future tax). Same key + same list ⇒ same value ⇒ no clobber.
+3. CONSEQUENCE TO FLAG: existing `STAGE2_CHECKPOINT` sidecars were written under the OLD list (without relabel),
+   so the FIRST resume after this lands will read a MISMATCH and refuse (correct fail-closed — the producing code
+   did change). Re-run or `--force` once; no silent stale resume.
+
+**STATUS.** Logged only; the fix (config + 2 calls in `relabel()`) is small and clean but has not been applied.
+
+Re-take (re-measures the two booleans that constitute the gap; both must be `True` after the fix):
+python3 - <<'PY'
+import pathlib
+relabel = pathlib.Path("pipeline/stage2_relabel_extraction_type.py").read_text()
+cfg = pathlib.Path("config/pipeline_config.yaml").read_text()
+print("in_stage2_fingerprint_files:", "stage2_relabel_extraction_type.py" in cfg,
+      "| calls_stage_code_fingerprint:", "stage_code_fingerprint" in relabel)
+PY

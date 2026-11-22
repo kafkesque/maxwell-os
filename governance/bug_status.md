@@ -413,7 +413,7 @@ closure that no header event records (BUG-481). They stay counted OPEN - the hea
 | BUG-1684 | (HIGH) — the S4 HOLD shelf is written as a per-run SNAPSHOT: a resume that quarantines anything rewrites `quarantined.jsonl` from only the | 1 | yes |
 | BUG-1685 | (HIGH) — the record-count resume guard compares the checkpoint to a scalar written at the last PERIODIC write, so a run that finishes | 1 | yes |
 | BUG-1687 | (HIGH) — EIGHT CORPUS-DERIVED LABELLING EXPORTS LEFT THE MACHINE UNDER NO DECLARED BRIEF KIND AND NO RECEIPT, and no rail could have seen | 1 | yes |
-| BUG-1689 | (HIGH) — A RERUN RE-INSERTS 41.5% OF ITS OWN PRINCIPLES AS NEW ROWS, AND THE HARNESS THAT MEASURES IT EXITS CLEAN: S0→S1.5 reproduce to the | 1 | yes |
+| BUG-1689 | (HIGH) — A RERUN RE-INSERTS ITS OWN PRINCIPLES AS NEW ROWS (S0→S1.5 reproduce to the byte, S2 reproduces 1 OF 521 bodies): the | 1 | yes |
 
 **HELD 2** id(s) the owner has DECIDED not to work now. They are
 not repaired and not hidden: they leave `open` so the burndown means what it says, and they

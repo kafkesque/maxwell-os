@@ -4650,7 +4650,7 @@
     },
     {
       "id": "BUG-1689",
-      "title": "(HIGH) \u2014 A RERUN RE-INSERTS 41.5% OF ITS OWN PRINCIPLES AS NEW ROWS, AND THE HARNESS THAT MEASURES IT EXITS CLEAN: S0\u2192S1.5 reproduce to the",
+      "title": "(HIGH) \u2014 A RERUN RE-INSERTS ITS OWN PRINCIPLES AS NEW ROWS (S0\u2192S1.5 reproduce to the byte, S2 reproduces 1 OF 521 bodies): the",
       "events": 1,
       "retake": true,
       "artifacts": [

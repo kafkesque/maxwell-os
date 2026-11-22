@@ -57938,7 +57938,7 @@ answerable, "how many A are there?" is not, and `28/150` is a flag count rather 
 No free-tier artifact may carry a rate; it may carry a ranking.
 
 
-## BUG-1689 (HIGH) — A RERUN RE-INSERTS 41.5% OF ITS OWN PRINCIPLES AS NEW ROWS, AND THE HARNESS THAT MEASURES IT EXITS CLEAN: S0→S1.5 reproduce to the byte, S2 reproduces 1 OF 521 bodies, and `concept_key` gates nothing (2026-11-22)
+## BUG-1689 (HIGH) — A RERUN RE-INSERTS ITS OWN PRINCIPLES AS NEW ROWS (S0→S1.5 reproduce to the byte, S2 reproduces 1 OF 521 bodies): the `concept_key` gate now blocks the reworded-body re-insertion (41.5%) and the harness now exits 5 on the total body-survival loss, leaving the 15.6% reworded-name gap (2026-11-22)
 
 **The measurement, on the tree's own idempotence harness.** `scripts/phase0_idempotency.py --diff` over
 `idem_a`/`idem_b` (same 16-book corpus, same chunker, same models, same `s5_code_sha256`, same taxonomy — the

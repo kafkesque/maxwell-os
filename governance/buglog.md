@@ -8,9 +8,9 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1718 decisions (census stamp c1db7de423813d0a, 2026-11-19) · 1532 bugs (400 open / 1130 closed / 2 held; highest OPEN = BUG-1689) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1719 decisions (census stamp fad1565ce409d8c8, 2026-11-19) · 1532 bugs (400 open / 1130 closed / 2 held; highest OPEN = BUG-1689) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1718 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 973 · ⚖ ratified 165 | closed: ✅ resolved 449 · ⚪ superseded 27 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1718, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1719 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 973 · ⚖ ratified 166 | closed: ✅ resolved 449 · ⚪ superseded 27 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1719, D-2987/BUG-765)
 >
 > Open BUGS by severity (population = the census's 400 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 18 · 🟧 HIGH 122 · 🟨 MED 207 · 🟩 LOW 53 · UNLABELLED 0 (BUG-757) of 400 open.
 >
@@ -57993,18 +57993,21 @@ the S6 writer where D-3604's `edition_merge.py` already owns the five-class voca
 to `unchanged`/`provenance_changed`, never fall through to `new`. (3) Do NOT try to make S2 deterministic: the
 sampler cannot be, and reproducibility belongs in the identity layer.
 
-Re-take (re-measures the headline — 41.5% re-insert, 1/521 body reproduction, exit code 0):
+Re-take (re-measures the headline — 41.5% re-insert, 1/521 body reproduction; now exits 5 on the total body-survival loss, not 0):
 python3 scripts/phase0_idempotency.py --diff
 
-**Progress 2026-11-22 — fix item (2) LANDED (D-3622); item (1) still owed.** The reworded-**body** re-insertion
-(the 84.4% whose name survives) is now blocked at the S6 writer by the deterministic `concept_key` reader
-(`pipeline/stage6_concept_gate.py` + `edition_merge.classify_reworded`), ON by default, LLM-free, with a 10-control
-selftest; the Phase B cosine threshold is calibrated (D-3622: namedef AUC 1.0 / separation 0.439 on the
-name-stable set; full-matrix at 0.85 = 0.02% FPR / 2.08% FNR) and the embedding-recall tier stays **OFF** because
-the related-concept tail (different concepts reach cosine 0.9927) proves no single threshold can auto-merge. **Still
-OPEN**: (a) the 15.6% reworded-**name** gap (a paraphrased name changes `concept_key`, so the deterministic reader
-cannot see it) needs the gated embedding tier; (b) fix item (1) — the `phase0_idempotency.py` verdict and ladder
-line — is not yet landed, so the harness still exits 0 on a total body-survival loss.
+**Progress 2026-11-22 — fix items (1) and (2) LANDED (D-3622 + the D-3621 #8a harness verdict); the 15.6% name gap
+remains.** The reworded-**body** re-insertion (the 84.4% whose name survives) is now blocked at the S6 writer by the
+deterministic `concept_key` reader (`pipeline/stage6_concept_gate.py` + `edition_merge.classify_reworded`), ON by
+default, LLM-free, with a 10-control selftest; the Phase B cosine threshold is calibrated (D-3622: namedef AUC 1.0
+/ separation 0.439 on the name-stable set; full-matrix at 0.85 = 0.02% FPR / 2.08% FNR) and the embedding-recall
+tier stays **OFF** because the related-concept tail (different concepts reach cosine 0.9927) proves no single
+threshold can auto-merge. Fix item (1) — D-3621 #8a — is now landed: `scripts/phase0_idempotency.py --diff` carries
+a two-rung verdict (`identity recall ≥ declared floor`, floor 0.72; `body survival` reported, never averaged —
+D-3361) and a `LADDER:` line, and it **exits 5** on a total body-survival loss instead of 0 (identity recall 0.8445
+PASS against floor 0.72; body survival 0.0 FAIL). **Still OPEN**: (a) the 15.6% reworded-**name** gap (a paraphrased
+name changes `concept_key`, so the deterministic reader cannot see it) needs the gated embedding-recall tier routed
+to owner review, never auto-link.
 
 ## BUG-1690 (MED, FIXED 2026-11-22) — check_governance_faces.py read an indented `#` shell comment as an INDEX heading via the case-insensitive MUST token
 

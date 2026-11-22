@@ -47437,3 +47437,85 @@ decisions:
     block; it touches no row, and the first effect lands on the NEXT S6 run.
 
     '
+- id: D-3623
+  state: RATIFIED
+  category: REPRODUCIBILITY / IDENTITY / RERUN INVARIANT (C6, C12, R7, D-3621, D-3622, BUG-1689)
+  title: 'D-3621 #8a IS LANDED - scripts/phase0_idempotency.py now carries a verdict and a ladder line, so a total reproducibility loss exits 5 (body survival 0.0) or 4 (identity recall below the 0.72 floor)
+    instead of 0'
+  bugs:
+  - BUG-1689
+  does_not_supersede:
+  - D-3621
+  - D-3622
+  files:
+  - scripts/phase0_idempotency.py
+  - config/phase0_idempotency.yaml
+  - governance/PHASE0_IDEMPOTENCY_REPORT.md
+  - governance/buglog.md
+  decision: 'THE ONE SENTENCE. D-3621 #8a is landed: the instrument that measures rerun reproducibility loss
+
+    (scripts/phase0_idempotency.py) now carries a VERDICT and a LADDER LINE, so the measured total body-survival
+
+    loss (identity recall 0.8445, body survival 0.0000) exits 5 instead of 0, and a reproducibility loss can no
+
+    longer read clean.
+
+
+    1. THE RULE DISCHARGED. D-3621 clause 5 stated the rule that this record now discharges: an instrument that
+
+    computes a reproducibility loss is not an instrument until it has an exit code and a ladder line. The harness
+
+    reported body_hash_8field intersection ZERO and exited 0 - the measurement existed, the verdict existed, and
+
+    the verdict had no door (D-3411 section 2''s class in its purest form). That door now exists.
+
+
+    2. TWO QUANTITIES ON TWO SCALES, NEVER AVERAGED (D-3361). The verdict splits what the harness measures into
+
+    two numbers that are reported separately and never averaged: identity recall = concept_key recall, floored at
+
+    0.72 (the D-3118 Phase 0 receipt name floor a6323a7); body survival = 8-field body-hash survival, floored at
+
+    0.0 with a STRICT-greater comparison so an exact 0.0 is a total loss, not a pass.
+
+
+    3. THE EXIT CODES AND THE LADDER. EXIT_CLEAN 0, EXIT_STAGE_FAIL 1, EXIT_CONFOUND 2, EXIT_CONFIG 3,
+
+    EXIT_IDENTITY_FAIL 4 (identity recall below the declared floor), EXIT_BODY_LOSS 5 (total body-survival loss).
+
+    The ladder line names both readings and their floors: ''LADDER: identity recall 0.8445 (floor 0.72) -> PASS;
+
+    body survival 0.0000 (floor 0.0, strictly >) -> FAIL (total loss)''.
+
+
+    4. WHAT THIS RUN MEASURED. The identical-input rerun (idem_a/idem_b, manifest_hash bda30643ffde96ee,
+
+    corpus_confound false) reads concept_key intersection 391/463 (84.4%) and body_hash_8field intersection 0
+
+    (0.0%). The verdict is FAIL with failing_rung body, and the harness exits 5 - which is the point: BUG-1689''s
+
+    41.5% re-insertion is now a loud red, never again a silent 0.
+
+
+    5. BUG-1689 STATUS. Fix items (1) and (2) are both landed: D-3622 landed the deterministic concept_key reader
+
+    (item 2), and this record lands the harness verdict (item 1). The remaining open limb is the 15.6%
+
+    reworded-name gap, which needs the gated embedding tier routed to owner review (D-3622 clause 3) - that tier
+
+    is calibrated and default OFF because no single threshold can auto-merge (D-3622 clause 2). BUG-1689 therefore
+
+    stays OPEN, but only for that one limb; its two harness-measured limbs are now both closed.
+
+
+    6. WHAT IS NOT CLAIMED. Not claimed: that BUG-1689 is closed - the 15.6% reworded-name gap remains. Not
+
+    claimed: that the embedding tier is safe to enable - D-3622''s full-matrix tail (different concepts reach
+
+    cosine 0.9927) is precisely why it routes to review, never to auto-link. Not claimed: that S2 became
+
+    reproducible - D-3621 clause 3 forbids any such fix; the sampler is still not the guarantee, the identity
+
+    layer is.
+
+    '

@@ -20,7 +20,8 @@ Modes:
   --all        --run then --diff.
 
 Exit codes: 0 clean, 1 stage failure, 2 confound (corpus not identical between arms),
-            3 configuration error.
+            3 configuration error, 4 identity (concept_key) recall below the declared floor,
+            5 total body-survival loss (D-3621 #8a: a reproducibility loss cannot exit clean).
 """
 
 from __future__ import annotations
@@ -37,6 +38,9 @@ from typing import Any
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(PROJECT_ROOT))
 
+from pipeline.dedup_identity import concept_key  # noqa: E402
+from pipeline.io_guard import safe_write  # noqa: E402
+
 CONFIG_PATH = PROJECT_ROOT / "config" / "phase0_idempotency.yaml"
 PIPELINE_CONFIG_PATH = PROJECT_ROOT / "config" / "pipeline_config.yaml"
 
@@ -44,6 +48,8 @@ EXIT_CLEAN = 0
 EXIT_STAGE_FAIL = 1
 EXIT_CONFOUND = 2
 EXIT_CONFIG = 3
+EXIT_IDENTITY_FAIL = 4  # D-3621 #8a: identity (concept_key) recall below the declared floor
+EXIT_BODY_LOSS = 5      # D-3621 #8a: total body-survival loss — the reproducibility loss itself
 
 
 def _load_yaml(path: Path) -> dict[str, Any]:
@@ -219,6 +225,48 @@ def _set_stats(a: set[str], b: set[str]) -> dict[str, Any]:
     }
 
 
+def _verdict(metrics: dict[str, Any], verdict_cfg: dict[str, Any]) -> dict[str, Any]:
+    """D-3621 #8a: the ladder verdict that turns the harness from a receipt into a rail.
+
+    Two quantities on their OWN scales, never averaged (D-3361): identity recall (concept_key,
+    floored) and body survival (reported; a TOTAL LOSS is the reproducibility failure the
+    instrument exists to flag and must not exit clean). A metric that could not be computed
+    (None) fails closed (C16) rather than passing.
+    """
+    id_floor = float(verdict_cfg["identity_recall_floor"])
+    body_floor = float(verdict_cfg["body_survival_floor"])
+    identity_recall = metrics.get("identity_recall")
+    body_survival = metrics.get("body_survival")
+    identity_ok = identity_recall is not None and identity_recall >= id_floor
+    # strictly greater: survival of exactly 0.0 is a TOTAL LOSS, not a pass
+    body_ok = body_survival is not None and body_survival > body_floor
+    failing: list[str] = []
+    if not identity_ok:
+        failing.append("identity")
+    if not body_ok:
+        failing.append("body")
+    return {
+        "identity_recall": identity_recall,
+        "identity_floor": id_floor,
+        "identity_ok": identity_ok,
+        "body_survival": body_survival,
+        "body_floor": body_floor,
+        "body_ok": body_ok,
+        "verdict": "PASS" if (identity_ok and body_ok) else "FAIL",
+        "failing_rungs": failing,
+    }
+
+
+def ladder_line(v: dict[str, Any]) -> str:
+    """D-3621 #8a: the single verdict line — both quantities on their own ladders."""
+    ir = f"{v['identity_recall']:.4f}" if v["identity_recall"] is not None else "n/a"
+    bs = f"{v['body_survival']:.4f}" if v["body_survival"] is not None else "n/a"
+    id_mark = "PASS" if v["identity_ok"] else "FAIL"
+    body_mark = "PASS" if v["body_ok"] else "FAIL (total loss)"
+    return (f"LADDER: identity recall {ir} (floor {v['identity_floor']}) -> {id_mark}; "
+            f"body survival {bs} (floor {v['body_floor']}, strictly >) -> {body_mark}")
+
+
 def diff(block: dict[str, Any]) -> dict[str, Any]:
     """Diff the two arms' per-stage fingerprints + S5 overlap metrics."""
     pipeline_cfg = _pipeline_cfg()
@@ -262,6 +310,11 @@ def diff(block: dict[str, Any]) -> dict[str, Any]:
         names_b = {r.get("name") for r in rows_b if r.get("name")}
         body_a = {body_hash(r, fields) for r in rows_a}
         body_b = {body_hash(r, fields) for r in rows_b}
+        # D-3621 #8a: identity recall is the concept_key (generation-invariant) recall, NOT the
+        # raw-name intersection and NOT the body hash. concept_key folds paraphrase-identical
+        # names to one key, so it is the honest "does the identity layer hold?" number.
+        ck_a = {concept_key(str(r.get("name") or "")) for r in rows_a if r.get("name")}
+        ck_b = {concept_key(str(r.get("name") or "")) for r in rows_b if r.get("name")}
         defn_by_name_a = {r["name"]: r.get("definition") for r in rows_a if r.get("name")}
         defn_by_name_b = {r["name"]: r.get("definition") for r in rows_b if r.get("name")}
         shared_names = names_a & names_b
@@ -273,7 +326,10 @@ def diff(block: dict[str, Any]) -> dict[str, Any]:
         s5["metrics"] = {
             "fb_id": _set_stats(ids_a, ids_b),
             "name": _set_stats(names_a, names_b),
+            "concept_key": _set_stats(ck_a, ck_b),
             "body_hash_8field": _set_stats(body_a, body_b),
+            "identity_recall": round(len(ck_a & ck_b) / len(ck_a), 4) if ck_a else None,
+            "body_survival": round(len(body_a & body_b) / len(body_a), 4) if body_a else None,
             "shared_name_identical_definition": shared_same_defn,
             "shared_name_different_definition": len(shared_names) - shared_same_defn,
         }
@@ -305,7 +361,23 @@ def selftest() -> int:
     # fb_id is definition-sensitive: same name + different definition => different fb_id
     import pipeline.stamp as stamp
     assert stamp.make_hash_id("A", "d1") != stamp.make_hash_id("A", "d1-DIFFERENT")
-    print("✅ selftest passed: body_hash, set stats, fb_id definition-sensitivity")
+    # D-3621 #8a: the ladder verdict — identity >= floor passes; a total body-survival loss fails
+    v = _verdict({"identity_recall": 0.8445, "body_survival": 0.0},
+                 {"identity_recall_floor": 0.72, "body_survival_floor": 0.0})
+    assert v["identity_ok"] is True and v["body_ok"] is False and v["verdict"] == "FAIL"
+    assert v["failing_rungs"] == ["body"]
+    v2 = _verdict({"identity_recall": 0.50, "body_survival": 0.001},
+                  {"identity_recall_floor": 0.72, "body_survival_floor": 0.0})
+    assert v2["identity_ok"] is False and v2["body_ok"] is True and v2["verdict"] == "FAIL"
+    assert v2["failing_rungs"] == ["identity"]
+    v3 = _verdict({"identity_recall": 0.90, "body_survival": 0.001},
+                  {"identity_recall_floor": 0.72, "body_survival_floor": 0.0})
+    assert v3["verdict"] == "PASS" and v3["failing_rungs"] == []
+    # a metric that could not be computed fails closed (C16)
+    v4 = _verdict({"identity_recall": None, "body_survival": None},
+                  {"identity_recall_floor": 0.72, "body_survival_floor": 0.0})
+    assert v4["verdict"] == "FAIL" and v4["failing_rungs"] == ["identity", "body"]
+    print("✅ selftest passed: body_hash, set stats, fb_id definition-sensitivity, D-3621 verdict")
     return EXIT_CLEAN
 
 
@@ -335,13 +407,40 @@ def main() -> int:
 
     if args.diff or args.all:
         result = diff(block)
+        # D-3621 #8a: the verdict turns the harness into a RAIL. Fail closed on a missing or
+        # malformed `verdict` block (C16) — an instrument that computes a reproducibility loss
+        # without a declared floor must not read as clean.
+        verdict_cfg = block.get("verdict")
+        if not isinstance(verdict_cfg, dict):
+            raise RuntimeError(
+                f"{CONFIG_PATH}: missing 'phase0_idempotency.verdict' block (D-3621 #8a, C16)"
+            )
+        v = _verdict(result["s5"]["metrics"], verdict_cfg)
+        result["verdict"] = v
         report_path = PROJECT_ROOT / block["diff"]["report_path"]
         report_path.parent.mkdir(parents=True, exist_ok=True)
-        report_path.write_text(json.dumps(result, indent=2, ensure_ascii=False) + "\n", encoding='utf-8')
+        safe_write(report_path, json.dumps(result, indent=2, ensure_ascii=False) + "\n", shrink_guard=False)
         print(json.dumps(result, indent=2, ensure_ascii=False))
+        print("\n" + ladder_line(v))
+        print("VERDICT: " + v["verdict"])
         if result["corpus_confound"] and block["diff"].get("assert_corpus_identical"):
             print("❌ CONFOUND: the two arms converted different source docs — test invalid")
             return EXIT_CONFOUND
+        if not v["identity_ok"]:
+            print(
+                f"phase0_idempotency: identity (concept_key) recall {v['identity_recall']} is below the "
+                f"declared floor {v['identity_floor']} (exit {EXIT_IDENTITY_FAIL}, D-3621 #8a)",
+                file=sys.stderr,
+            )
+            return EXIT_IDENTITY_FAIL
+        if not v["body_ok"]:
+            print(
+                f"phase0_idempotency: total body-survival loss ({v['body_survival']}) — the "
+                f"reproducibility loss the instrument exists to flag cannot exit clean "
+                f"(exit {EXIT_BODY_LOSS}, D-3621 #8a)",
+                file=sys.stderr,
+            )
+            return EXIT_BODY_LOSS
     return EXIT_CLEAN
 
 

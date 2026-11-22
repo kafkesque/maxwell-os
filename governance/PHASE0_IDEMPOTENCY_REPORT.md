@@ -134,6 +134,14 @@
         "b_only": 77,
         "jaccard": 0.7204
       },
+      "concept_key": {
+        "a": 463,
+        "b": 466,
+        "intersection": 391,
+        "a_only": 72,
+        "b_only": 75,
+        "jaccard": 0.7268
+      },
       "body_hash_8field": {
         "a": 463,
         "b": 466,
@@ -142,9 +150,23 @@
         "b_only": 466,
         "jaccard": 0.0
       },
+      "identity_recall": 0.8445,
+      "body_survival": 0.0,
       "shared_name_identical_definition": 199,
       "shared_name_different_definition": 190
     },
     "present": true
+  },
+  "verdict": {
+    "identity_recall": 0.8445,
+    "identity_floor": 0.72,
+    "identity_ok": true,
+    "body_survival": 0.0,
+    "body_floor": 0.0,
+    "body_ok": false,
+    "verdict": "FAIL",
+    "failing_rungs": [
+      "body"
+    ]
   }
 }

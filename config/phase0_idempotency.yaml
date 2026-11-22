@@ -55,3 +55,13 @@ phase0_idempotency:
     # A run whose per-stage row digest sets differ here is reported NON-IDENTICAL.
     # No pass/fail threshold on FB overlap is asserted — the report is the receipt.
     assert_corpus_identical: true
+  # D-3621 #8a: the harness becomes a RAIL (exit code + ladder line), not a receipt. Two
+  # quantities on their OWN scales, never averaged (D-3361): identity recall (concept_key,
+  # the generation-invariant identity, floored) and body survival (reported; a TOTAL LOSS is
+  # the reproducibility failure the instrument exists to flag and must NOT exit clean).
+  verdict:
+    # Recorded name/concept floor from the D-3118 Phase 0 receipt a6323a7 (72%); today's
+    # identical-input rerun measures 84.4% concept_key recall against it.
+    identity_recall_floor: 0.72
+    # Strictly-greater: a body survival of exactly 0.0 is a TOTAL LOSS -> red (exit 5), not clean.
+    body_survival_floor: 0.0

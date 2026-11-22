@@ -13,9 +13,9 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1718 decisions (census stamp c1db7de423813d0a, 2026-11-19) · 1532 bugs (400 open / 1130 closed / 2 held; highest OPEN = BUG-1689) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1719 decisions (census stamp fad1565ce409d8c8, 2026-11-19) · 1532 bugs (400 open / 1130 closed / 2 held; highest OPEN = BUG-1689) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1718 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 973 · ⚖ ratified 165 | closed: ✅ resolved 449 · ⚪ superseded 27 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1718, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1719 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 973 · ⚖ ratified 166 | closed: ✅ resolved 449 · ⚪ superseded 27 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1719, D-2987/BUG-765)
 >
 > Open BUGS by severity (population = the census's 400 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 18 · 🟧 HIGH 122 · 🟨 MED 207 · 🟩 LOW 53 · UNLABELLED 0 (BUG-757) of 400 open.
 >
@@ -18460,3 +18460,18 @@ returns* and one that asserts both gates agree on the live machine. `engine_poli
 **TWO COMPLEMENTARY HALVES, AND THE GAP IS NAMED.** The deterministic reader blocks the **84.4%** of a rerun whose name survives (`concept_key` recall 0.8445); the embedding tier would recall the remaining **15.6%** whose name is paraphrased. The calibration is measured on the **name-stable** population, so its AUC 1.0 says that population is cleanly separable, while the full-matrix tail is the evidence the **name-unstable** population (the tier's actual target) is not safely separable by any threshold. BUG-1689 is therefore **partially addressed**: the reworded-body re-insertion is blocked, the reworded-name re-insertion is not yet (needs the gated tier), and D-3621 #8a (the `phase0_idempotency.py` verdict and ladder line) is still owed — so BUG-1689 stays OPEN.
 
 **WHAT IS NOT CLAIMED.** Not that BUG-1689 is closed (the 15.6% name-paraphrase gap and the missing harness verdict remain). Not that the embedding tier is safe to enable (it is calibrated, and the calibration is precisely what shows it cannot auto-merge). Not that any store row was rewritten — this adds a reader and a config block; the first effect lands on the next S6 run.
+## D-3623 (2026-11-22) — D-3621 #8a IS LANDED: phase0_idempotency.py now carries a verdict and a ladder line, so a total reproducibility loss exits 5 (body survival 0.0) or 4 (identity recall below 0.72) instead of 0
+
+**THE ONE SENTENCE.** D-3621 #8a is landed. The instrument that measures rerun reproducibility loss (`scripts/phase0_idempotency.py`) now carries a **verdict** and a **ladder line**, so the measured total body-survival loss (identity recall **0.8445**, body survival **0.0000**) exits **5** instead of 0 — a reproducibility loss can no longer read clean.
+
+**THE RULE DISCHARGED.** D-3621 clause 5 stated the rule this record now discharges: *an instrument that computes a reproducibility loss is not an instrument until it has an exit code and a ladder line*. The harness reported body intersection **ZERO** and exited **0** — the measurement existed, the verdict existed, and the verdict had no door (D-3411 §2's class in its purest form). That door now exists.
+
+**TWO QUANTITIES, NEVER AVERAGED.** Identity recall = `concept_key` recall, floored at **0.72** (the D-3118 Phase 0 receipt name floor `a6323a7`); body survival = 8-field body-hash survival, floored at **0.0** with a **strict-greater** comparison so an exact 0.0 is a total loss, not a pass (D-3361: two quantities on different scales averaged describe neither).
+
+**THE EXIT CODES AND THE LADDER.** `EXIT_CLEAN` 0, `EXIT_STAGE_FAIL` 1, `EXIT_CONFOUND` 2, `EXIT_CONFIG` 3, `EXIT_IDENTITY_FAIL` 4 (identity recall below floor), `EXIT_BODY_LOSS` 5 (total body-survival loss). The ladder line names both readings and their floors: `LADDER: identity recall 0.8445 (floor 0.72) -> PASS; body survival 0.0000 (floor 0.0, strictly >) -> FAIL (total loss)`.
+
+**WHAT THIS RUN MEASURED.** The identical-input rerun (`idem_a`/`idem_b`, `manifest_hash bda30643ffde96ee`, `corpus_confound false`) reads `concept_key` intersection **391/463 (84.4%)** and `body_hash_8field` intersection **0 (0.0%)**. The verdict is **FAIL** with failing rung `body`, and the harness exits **5** — BUG-1689's 41.5% re-insertion is now a loud red, never again a silent 0.
+
+**BUG-1689 STATUS.** Fix items (1) and (2) are both landed: D-3622 landed the deterministic `concept_key` reader (item 2), and this record lands the harness verdict (item 1). The remaining open limb is the **15.6% reworded-name gap**, which needs the gated embedding tier routed to owner review (D-3622 clause 3) — calibrated and default OFF, because no single threshold can auto-merge (D-3622 clause 2). BUG-1689 stays OPEN only for that one limb.
+
+**WHAT IS NOT CLAIMED.** Not that BUG-1689 is closed (the 15.6% reworded-name gap remains). Not that the embedding tier is safe to enable (D-3622's full-matrix tail — different concepts reach cosine 0.9927 — is precisely why it routes to review, never to auto-link). Not that S2 became reproducible (D-3621 clause 3 forbids any such fix; the sampler is still not the guarantee, the identity layer is).

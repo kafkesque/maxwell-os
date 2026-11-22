@@ -4656,7 +4656,6 @@
       "artifacts": [
         "config/pipeline_config.yaml",
         "edition_merge.py",
-        "phase0_idempotency.py",
         "pipeline/evidence_accumulator.py",
         "pipeline/omlx_call.py",
         "pipeline/stage6_concept_gate.py",

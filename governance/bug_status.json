@@ -4672,6 +4672,7 @@
       "retake": true,
       "artifacts": [
         "config/pipeline_config.yaml",
+        "pipeline/io_guard.py",
         "pipeline/stage2_relabel_extraction_type.py",
         "pipeline_config.yaml",
         "stage2_prompts.py",

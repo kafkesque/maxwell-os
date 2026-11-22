@@ -58126,19 +58126,22 @@ would silently mix rows judged under the OLD prompt (already checkpointed) with 
 exactly the drift-blind resume BUG-614 was built to refuse. `extraction_type` is a correctness-relevant field (it
 drives the FORM axis and downstream classification, D-2427/D-2417), so the hidden drift is not cosmetic.
 
-**PROPOSED FIX (option b — fold into the shared `stage2` fingerprint, do NOT add a second sidecar).**
-1. Add `pipeline/stage2_relabel_extraction_type.py` to `stage2.fingerprint_files` (the same list `stage2_extract`
-   already fingerprints). Because extract AND relabel both write `STAGE2_CHECKPOINT`, the checkpoint's producing
-   code is "extract OR relabel" and ONE combined fingerprint is the correct invariant.
+**PROPOSED FIX (relabel-specific fingerprint — NOT the shared `stage2` key; that over-refuses).**
+1. Add a `stage2_relabel.fingerprint_files` config block listing `pipeline/stage2_relabel_extraction_type.py`
+   + `pipeline/io_guard.py` (the relabel prompt/decision-order + its writer primitive).
 2. In `relabel()`: import `check_stage_code_fingerprint` / `write_stage_code_fingerprint` from `pipeline.stamp`,
-   call `check_stage_code_fingerprint(checkpoint_path, "stage2")` before loading on `--resume`, and
-   `write_stage_code_fingerprint(checkpoint_path, "stage2")` after the final `safe_write`.
-   **⚠️ Do NOT use a new stage key `stage2_relabel`:** `stage_code_fingerprint_path` maps a checkpoint to the
-   single sidecar `checkpoint_path + ".code_fingerprint"`, so a second key on the SAME checkpoint would CLOBBER
-   `stage2_extract`'s fingerprint (a hidden-conflict future tax). Same key + same list ⇒ same value ⇒ no clobber.
-3. CONSEQUENCE TO FLAG: existing `STAGE2_CHECKPOINT` sidecars were written under the OLD list (without relabel),
-   so the FIRST resume after this lands will read a MISMATCH and refuse (correct fail-closed — the producing code
-   did change). Re-run or `--force` once; no silent stale resume.
+   call `check_stage_code_fingerprint(checkpoint_path, "stage2_relabel")` on `--resume`, and
+   `write_stage_code_fingerprint(checkpoint_path, "stage2_relabel")` after the final `safe_write`.
+3. **⚠️ TWO hidden conflicts to resolve FIRST, neither is a one-liner:**
+   - **Sidecar clobber.** `stage_code_fingerprint_path` maps a checkpoint to the SINGLE sidecar
+     `checkpoint_path + ".code_fingerprint"`; a second stage key on the SAME checkpoint would overwrite
+     `stage2_extract`'s fingerprint. The relabel needs a DISTINCT sidecar (e.g. a stage-key-aware path), so the
+     two writers stop sharing one file.
+   - **Over-refusal.** Folding relabel into the SHARED `stage2` key (the tempting one-liner) makes relabel's resume
+     refuse when EXTRACT code changed — semantically wrong, because relabel re-judges ALREADY-extracted fields and
+     does not depend on extract code. Its drift guard must be keyed to relabel code only.
+4. CONSEQUENCE TO FLAG (either fix): the FIRST resume after landing refuses on a mismatch (correct fail-closed),
+   because the producing code changed. Re-run or `--force` once; no silent stale resume.
 
 **STATUS.** Logged only; the fix (config + 2 calls in `relabel()`) is small and clean but has not been applied.
 

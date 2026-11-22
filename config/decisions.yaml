@@ -46781,7 +46781,8 @@ decisions:
     WHAT THIS DOES NOT DO. No threshold, gate or ontology value moves. No lane runs. The singleton and single-source lanes stay gated on the verification relation and the stage4 producer fixes. This record
     changes ENFORCEMENT ONLY.'
 - id: D-3617
-  state: RATIFIED
+  state: SUPERSEDED
+  superseded_by: D-3618
   date: 2026-11-22
   by: 'Owner-delegated (owner: "if gate 2 improves reliability and accuracy and efficiency and futureproofness, do it"); the owner word that decides the meaning of "verified" is delegated ON CONDITION that
     the chosen relation improves those four, which the three-limb relation is measured to do'
@@ -46815,3 +46816,337 @@ decisions:
     the door. The single-source and singleton lanes are NOT decided here - a single-source principle has no second work to exhibit limb 3b, so that lane''s verification relation is a SEPARATE, unratified
     question (the precondition of running it). Non-foundation content takes the procedural verifier of D-3616 clause 3, not this relation. D-2925''s paraphrase-recall threshold fix is untouched: this record
     addresses the same bug (BUG-705) as a different mechanism, and does not replace it.'
+- id: D-3618
+  state: RATIFIED
+  category: S5 VERIFICATION RELATION / FALSIFIED LIMB (C12, C16, R5, D-3617, D-3607, BUG-288)
+  title: The GROUNDED limb was measured against the principle's own definition, so it is withdrawn and replaced by evidence-attribution plus entailment - limb 3b is BLOCKED for want of a per-work evidence
+    surface, and no gate moves
+  bugs:
+  - BUG-705
+  - BUG-288
+  supersedes:
+  - D-3617
+  does_not_supersede:
+  - D-2925
+  - D-3616
+  - D-1374
+  files:
+  - pipeline/stage4_merge.py
+  - pipeline/stage5_verify.py
+  - governance/S5_NEUTRAL_DIAGNOSIS_20261122.md
+  decision: 'THE ONE SENTENCE. D-3617 limb 1 ("every content token of the name and mechanism occurs in the source it cites")
+
+    has no source to be measured against - `source_text` is `"[book] " + definition`, built by
+
+    `pipeline/stage4_merge.py::_collect_source_text`, so the limb compares a principle with itself - and the limb is
+
+    therefore WITHDRAWN and replaced by two honest sub-limbs: (1a) EVIDENCE ATTRIBUTABLE (a verbatim passage exists
+
+    and is attributable to a named work) and (1b) EVIDENCE ENTAILS THE CLAIM (NLI of the passages against
+
+    definition+mechanism at D-3607''s bar, which is limb 3a''s instrument applied to evidence instead of to synthesis).
+
+
+    WHY, MEASURED (2026-11-22, corpus-pass-20261112/checkpoint.jsonl, 3,411 rows, read-only). source_text body is
+
+    EXACTLY the definition on 3,096 rows (90.8%), within Jaccard 0.9 on a further 179 (5.2%), genuinely different
+
+    text on 136 (4.0%) - 96.0% self. Re-measured against the only verbatim surface that exists (`evidence_passages`,
+
+    11,910 distinct quotes): median name coverage 0.333 on PASS (n=2,221) and 0.333 on neutral (n=1,048); median
+
+    mechanism coverage 0.148 vs 0.132; rows with mechanism coverage >= 0.8: ZERO. There is no separation, so
+
+    D-3617''s premise that neutrals are MORE grounded than PASS rows (0.75 vs 0.67) is a self-similarity artifact and
+
+    is WITHDRAWN, not reinterpreted.
+
+
+    STRUCTURALLY UNCOMPUTABLE. `source_books` names 2-5 works on 100% of PASS rows (1,653 with 2, 227 with 3, 29 with
+
+    4, 306 with 5) while `source_text` carries ONE bracketed segment on 1,996 of 2,215 and two on 219 - so "a passage
+
+    from EACH contributing work" has no data at S5. `source_diversity` is >= 2 on 100% of PASS rows, so the
+
+    work-count form of limb 3b licenses every row and discriminates nothing. Limb 3b is BLOCKED on the per-work
+
+    evidence surface BUG-288 names; it is not merely uncalibrated.
+
+
+    THE RELATION IS NOW TWO DETERMINISTIC-REPORTABLE LIMBS + ONE JUDGEMENT LIMB, NOT THREE TOKEN LIMBS. 1a and 1b
+
+    are deterministic; 3a and 1b are the SAME question asked twice, so they collapse into one entailment limb; limb 2
+
+    (mechanism is not a tautology, `mech_fail`) is untouched; the generality judgement limb stays a judgement.
+
+
+    LIMB-3 CALIBRATION AMENDMENT (protocol). The first gold run returned 129/150 rows with 2/2 agreement and 21
+
+    disputes that are ALL one-directional (Gemini B/C vs ChatGPT A); of the 129 settled rows 122 are A, 6 B, 1 C.
+
+    A 94.6%-A sample with 7 B/C rows CANNOT fit a three-way discriminator, and with no negative controls it cannot
+
+    estimate a false-positive rate either - so P(A) here is a property of the sample design, not of the store. Every
+
+    future limb-3 calibration set MUST carry a NEGATIVE-CONTROL arm (mech_fail, no_evidence, a contra sample,
+
+    singleton-noise rows) drawn from rows a labeller SHOULD reject.
+
+
+    OUTSOURCING, RECORDED AS MEASURED. temp/gemini002.md and temp/claude002.md are BYTE-IDENTICAL (sha256 c130aed1),
+
+    so three submissions are TWO independent labellers, not three votes; a duplicate-submission guard is required
+
+    before any five-model merge. One further DISTINCT free-tier labeller resolves the 21 disputes mechanically
+
+    (2-of-3). Labelling is no longer the bottleneck; the missing evidence surface is.
+
+
+    BODY-LEVEL DUPLICATE VERDICT (corpus-pass vs rechunk). 380 pairs share >= 2 distinctive 20-token source spans;
+
+    they involve 292 of 2,215 corpus-pass rows (13.2%), and 81.6% of those pairs carry a DIFFERENT principle name.
+
+    Only 21 pairs (5.5%) reach claim Jaccard >= 0.6 on mechanism/definition. The two runs are near-disjoint SAMPLES
+
+    of the same claim space, not a second draft of one inventory - which is why neither name nor body is a valid
+
+    duplicate key and source span is.
+
+
+    WHAT DOES NOT MOVE. No threshold, bar or ontology value moves. D-2863, D-3607, D2321, D2093 and D2507 are
+
+    preserved untouched. The commit gate is UNCHANGED and the 1,048 neutrals stay UNCOMMITTED: nothing about them is
+
+    now known to be grounded. D-3617''s structure (separately-reportable limbs) survives; only its limb 1 definition
+
+    and its limb 3 readiness claim are replaced. D-3616 and D-2925 are acknowledged, not replaced.
+
+    '
+- id: D-3619
+  state: RATIFIED
+  category: CROSS-RUN DUPLICATES / CERTIFIED MEASUREMENT (C12, C16, D-3615, D-3616, BUG-1677)
+  title: Cross-run duplication is 112 concept twins (3.3%) and ZERO intra-run twins, measured on the dense index - the token-Jaccard verdict is withdrawn because it used the proxy D-3616 forbids
+  bugs:
+  - BUG-1677
+  supersedes:
+  - D-3615
+  supersedes_scope:
+    D-3615:
+    - clause:cross-run-duplicate-verdict
+  supersedes_note: 'BOUNDED: replaces ONE clause of D-3615 - the cross-run duplicate verdict. D-3615 stays in force for the serving door: the dated serving_lag over rechunk-v4-20260929, the refusal to flip,
+    and the refusal to union-commit are inherited, not revoked. The flip is still refused, now on serving semantics rather than on a duplication claim that no longer holds.'
+  does_not_supersede:
+  - D-3616
+  - D-3613
+  files:
+  - governance/CROSS_RUN_DUPLICATE_VERDICT_20261122.md
+  - governance/DUPLICATE_CANDIDATES_COSINE090_20261122.csv
+  - pipeline/sqlite_vec_loader.py
+  decision: 'THE ONE SENTENCE. Cross-run duplication between corpus-pass-20261112 and rechunk-v4-20260929 is a NARROW, REAL
+
+    band of 112 concept twins at cosine >= 0.90 (3.3% of 3,401 rows, 32 of them at >= 0.95) with ZERO intra-run twins
+
+    at >= 0.95 in either run - and D-3615''s contrary verdict ("ZERO body-duplicates") is WITHDRAWN because it was
+
+    produced with a content-token Jaccard proxy, which is the instrument D-3616 clause 4 explicitly forbids.
+
+
+    MEASURED, not inferred (2026-11-22). `vec_fbs` opened through `pipeline/sqlite_vec_loader.py` (vec0 extension
+
+    loaded; 11,050 float[512] definition embeddings = 3,401 + 7,649). Cosine over L2-normalised vectors.
+
+    INTRA-RUN: 0 directed pairs at >= 0.95 in corpus-pass (3,401 rows) and 0 in rechunk (7,649 rows) - the cluster
+
+    dedup holds, so neither run carries internal redundancy. CROSS-RUN, best match per corpus-pass row: >=0.99 8
+
+    rows, >=0.95 32, >=0.90 112 (3.3%), >=0.85 259 (7.6%), >=0.80 668 (19.6%), >=0.70 2,853 (83.9%), median 0.749.
+
+    The 0.70-0.85 mass is same-DOMAIN, not duplicate; the duplicate band is >= 0.90 and its sheet is
+
+    `governance/DUPLICATE_CANDIDATES_COSINE090_20261122.csv` (112 rows, 69 same name, 43 different name).
+
+
+    WHY THE CONCEPT MATCHES WHILE THE BODY DOES NOT. A source-span test (>= 2 distinctive 20-token spans shared
+
+    verbatim) finds 380 cross-run pairs involving 292 of 2,215 corpus-pass rows (13.2%), and 81.6% of those pairs
+
+    carry a DIFFERENT name. The mechanism is CONVERGENT RE-EXTRACTION, not paraphrase: each run writes its body from
+
+    different sentences of the same books and names the idea independently. Therefore D-3616 clause 1 ("duplicates
+
+    are BODIES, not names") holds only when the body comparison is SEMANTIC - a lexical body comparison reports zero
+
+    duplicates on a corpus that contains 112 of them. Clause 4 already says dense; clause 1 is read through it.
+
+
+    CONSEQUENCES THAT ARE NOW DECIDED. (a) Union-commit is NOT a pollution event: it would add ~3.3% redundancy, not
+
+    a second corpus of restatements - D-3615''s refusal of the flip stands on serving semantics, not on duplication,
+
+    and is inherited. (b) Name is a key in NEITHER direction: 131 exact-name overlaps contain only 69 of the 112
+
+    twins, and a shared name is mostly a different principle - joining or de-duplicating on names is wrong both ways.
+
+    (c) The multi-run serving scope contract needs ONE rule and it is a table, not a threshold: the 112 adjudicated
+
+    cross-run twins, so no query-time fuzzy cut can silently merge or serve both.
+
+
+    WHAT DOES NOT MOVE. No threshold, bar or ontology value moves. This record supplies the FIRST certified answer to
+
+    BUG-1677 (content identity: what "the same principle twice" means numerically) without replacing its two in-force
+
+    owners, D-3613 (the instrument-registration contract) and D-3616 (the four adoptions). D-3616''s four adoptions
+
+    stand - this record EXECUTES clause 4 and REFINES clause 1''s reading, replacing nothing in it. D-1374''s BUG-288
+
+    finding stands untouched. The commit gate is untouched, and no extraction, serving or verification behaviour
+
+    changes here - this record is a verdict plus an obligation to ship the twin table with D-3615''s scope contract.
+
+    '
+- id: D-3620
+  state: RATIFIED
+  category: CALIBRATION + SOVEREIGNTY / THE FREE-TIER LABELLING RUN (C3, C12, C16, D-3350, D-3396, D-3411, D-3312, D-3403, D-3618, BUG-1687, BUG-1688)
+  title: THE FREE-TIER LABELLING RUN WAS BOTH INADMISSIBLE AND VOID - a majority vote across three labellers separates a corpus set from a pipeline-REJECTED set by 5.3pp (95.3% vs 90.0% A), and the union
+    of doubt separates the same two sets by 41.3pp; and eight corpus-derived exports left the machine under NO declared brief kind and NO receipt
+  bugs:
+  - BUG-1687
+  - BUG-1688
+  files:
+  - governance/GOLD_SAMPLE_CALIBRATION_VERDICT_20261122.md
+  - governance/FREE_TIER_CORPUS_EXPORT_FINDING_20261122.md
+  - governance/GOLD_SAMPLE_NEGATIVE_CONTROL_20261122.csv
+  - governance/GOLD_SAMPLE_LABELS_MERGED_20261122.csv
+  - config/escalation_policy.yaml
+  decision: 'THE ONE SENTENCE. The owner''s Q2 ("isn''t running the human gate with free-tier API LLMs enough?") is answered NO
+
+    by measurement and the run that answered it also crossed a boundary: THREE OF FOUR LABELLERS CANNOT SEPARATE A
+
+    PIPELINE-REJECTED ROW FROM A CORPUS ROW (BUG-1688), and EIGHT CORPUS-DERIVED EXPORTS LEFT THE MACHINE UNDER NO
+
+    DECLARED BRIEF KIND AND NO RECEIPT (BUG-1687). This record rules on both limbs of one act, because the act is one
+
+    act: a gold sample was sent to four free tiers to buy a verdict, the verdict it bought is noise, and the dispatch
+
+    was inadmissible.
+
+
+    1. THE INSTRUMENT IS FALSIFIED, AND THE FALSIFICATION IS ARITHMETIC RATHER THAN ADVERSE. Measured on the same
+
+    three labellers over both sets: the majority rule returns A on 143/150 corpus rows (95.3%) and A on 54/60 rows the
+
+    pipeline had already refused to license (90.0%) - a 5.3pp separation, which is noise. A majority is decided by the
+
+    majority of votes; three-quarters of these votes are non-discriminative, so averaging CANCELS the one signal
+
+    present. Inverted, the same labellers work: at least ONE labeller saying B/C detects 36/60 rejected rows (60%)
+
+    against 28/150 corpus rows (19%) - 41.3pp. So for this task DISAGREEMENT IS THE SIGNAL AND AGREEMENT IS THE NOISE,
+
+    and the merge rule is ASYMMETRIC BY CONSTRUCTION: doubt propagates, assent does not.
+
+
+    2. ADMISSION IS BY MEASURED GAP, NEVER BY REPUTATION. A labeller runs the negative arm before its vote counts.
+
+    P(A|corpus) minus P(A|rejected) under 25pp makes it a FLAGGING labeller - its B/C calls count and its A calls are
+
+    discarded. Over 25pp it may RANK. NOTHING CERTIFIES. Measured 2026-11-22: chatgpt +48.7pp (the only discriminator,
+
+    and even it says A on 14 of the 42 evidence-rejected rows, so its A-rate over-counts by at least a third); kimi
+
+    +11.7pp and blind to mechanism (7/7 mech_fail rows labelled A); gemini -10.3pp, INVERTED (96% of contradicted
+
+    claims labelled A); claude uncalibratable because its corpus submission was a byte-identical copy of gemini''s.
+
+    A duplicate-submission hash guard (shasum -a 256 on every submitted file; an identical pair counts as ONE) is a
+
+    precondition of any vote, not hygiene - two of the four reported labellers were, at one point, one labeller.
+
+
+    3. WHAT A FREE-TIER ARTIFACT MAY AND MAY NOT CARRY. It MAY carry a RANKING (a prioritised review queue). It MAY
+
+    NOT carry a RATE: the 28 flagged corpus rows are a flag count, not a B/C prevalence, and reading them as "18.7%
+
+    of the store is not a principle" is the overclaim D-3273 forbids. The store''s B/C rate remains UNMEASURED until a
+
+    human labels a sample the pipeline has not pre-filtered - which is a human gate and not a model purchase.
+
+
+    4. THE NEGATIVE ARM IS THE PRIMARY ARM. D-3618 required it; this record states why the requirement is not
+
+    bookkeeping. "Does this labeller separate?" is ANSWERABLE against a rejected set. "How many A are there?" is NOT
+
+    answerable against anything we hold. So the arm that looks like a control is the only arm that yields a number,
+
+    and a gold set shipped without it is a set that cannot be calibrated at all.
+
+
+    5. THE SOVEREIGNTY LIMB, AND WHY NO RAIL COULD SEE IT. Eight exports (four labellers x a 150-row corpus sheet,
+
+    plus a 60-row negative arm), zero receipts, and `free_delegate_gate.brief.kinds` enumerates FIVE kinds - none of
+
+    which admits a corpus labelling sheet - so the fault is not a wrong declaration but an enumeration with NO KIND
+
+    FOR THE CLASS. D-3396 section 2 names the excluded list verbatim ("every repo-derived artefact, including the
+
+    re-anchor goldens"), and a gold sheet IS a re-anchor golden; D-3411 section 5 names "the registers, the
+
+    judgements, the corpus" as the costliest class. The reason no script caught it is structural and must be stated
+
+    plainly: `check_free_tier_delegate.py` decides per ROUTE on a context canary for a child the harness SPAWNS, and a
+
+    human pasting into a vendor''s web UI is not a route, is not a child, appears in no fanout ledger, and returns as
+
+    a file in temp/ where every legitimate local artifact also lives. THE BOUNDARY IS ENFORCED ONLY ON THE AUTOMATED
+
+    PATH, AND THE MANUAL PATH IS NOT WEAKER - IT IS UNMONITORED. This is D-3411 section 2''s class one level up: a rule
+
+    that exists somewhere nothing reads it. No script reads a browser tab, so the remedy cannot be a better rail.
+
+
+    6. THE FORWARD RULE. (a) The enumeration gains exactly ONE kind, `corpus_derived_labelling`, ASSERTION-ONLY and
+
+    OWNER-GATED, stamped assertion=true on every receipt so a reader can count how much of the channel rests on a
+
+    warrant rather than a source; adding it is a config/escalation_policy.yaml change with its own R5 review and this
+
+    record does not perform it. (b) ANY artifact handed to a third-party model BY ANY ROUTE - UI, API, CLI, notebook -
+
+    is declared in the same ledger with its sha256, or it is not used; the pass criterion is a ROW IN THE LEDGER, not
+
+    a promise in a paragraph. (c) A warrant for derived names and definitions does NOT cover verbatim evidence
+
+    passages, which are a separate and higher class. (d) The default stays LOCAL, because the free tier''s measured
+
+    yield here was one usable discriminator out of four - the weakest possible argument for moving corpus text off the
+
+    machine.
+
+
+    7. WHAT IS NOT CLAIMED AND WHAT IS NOT REVERSED. Not claimed: that the eight exports cost anything material. No
+
+    register, decision, bug record, source file, key or .env left; the material derives from PUBLISHED books and never
+
+    names the project; and D-3350 sections 2(b)/(c) held throughout, since no cloud generator authored a governance
+
+    write and every artifact was authored locally with the cloud output an INPUT rather than a record. Not reversed:
+
+    D-3350, D-3396, D-3411, D-3312 and D-3403 all remain in force and are NOT superseded or narrowed - this record
+
+    fills the one case they did not cover, which is a HUMAN PASTING INTO A WEB UI, and it therefore acknowledges them
+
+    rather than replacing them. BUG-1688 is FIXED by rule (admission by measured gap; union-of-doubt merge; the
+
+    negative-control sheet''s `expected_reject_class` column repaired 60/60 from the S5 `s5_reason`, having shipped
+
+    "QUARANTINE" on every row - the BUG-288 class, a column named for a surface it does not hold).
+
+
+    8. WHAT ONLY THE OWNER CAN DECIDE. Whether `corpus_derived_labelling` is admitted RETROACTIVELY for the eight
+
+    exports already made, or REFUSED PROSPECTIVELY with no further corpus row leaving by any route. Both are coherent.
+
+    Continuing without the word is not, because then the ninth export happens the way the first eight did.
+
+    '

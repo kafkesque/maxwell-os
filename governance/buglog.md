@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1710 decisions (census stamp ccd6c45899aa92fd, 2026-11-19) · 1528 bugs (398 open / 1128 closed / 2 held; highest OPEN = BUG-1685) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1716 decisions (census stamp 95b78a3e2deb2e49, 2026-11-19) · 1530 bugs (399 open / 1129 closed / 2 held; highest OPEN = BUG-1687) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1710 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 971 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1710, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1716 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 973 · ⚖ ratified 163 | closed: ✅ resolved 449 · ⚪ superseded 27 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1716, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 398 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 18 · 🟧 HIGH 120 · 🟨 MED 207 · 🟩 LOW 53 · UNLABELLED 0 (BUG-757) of 398 open.
+> Open BUGS by severity (population = the census's 399 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 18 · 🟧 HIGH 121 · 🟨 MED 207 · 🟩 LOW 53 · UNLABELLED 0 (BUG-757) of 399 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -65,7 +65,7 @@
 >
 > **Open bugs, most severe first:** 🟥 BUG-1669 · 🟥 BUG-1675 · 🟥 BUG-1677 · 🟥 BUG-1679 · 🟥 BUG-1681 · 🟥 BUG-264 · 🟥 BUG-464 · 🟥 BUG-465 · 🟥 BUG-468 · 🟥 BUG-475 · 🟥 BUG-484 · 🟥 BUG-524.
 >
-> _the face is a VIEW: 12 of 398 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 399 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 <!-- GOV-INDEX:END -->
 
 <!-- GOV-HISTORY:START (D-2981/D-2986) - below this line a face makes NO LIVE CLAIM: the INDEX sections are declared HAND INDEXES (row-joined on every run of the rail, never the authority) and the rest is DATED HISTORY (append-only). The DERIVED block above is the ONE authority for the current state. -->
@@ -57848,3 +57848,92 @@ a fault (the exemption cannot disarm the guard). Live run: `ok buglog coverage: 
 
 Re-take:
 python3 scripts/check_buglog_coverage.py --selftest && python3 scripts/check_buglog_coverage.py && git show HEAD~1:governance/buglog.md > /tmp/b.md && python3 scripts/check_buglog_coverage.py /tmp/b.md 2>&1 | tail -2
+
+## BUG-1687 (HIGH) — EIGHT CORPUS-DERIVED LABELLING EXPORTS LEFT THE MACHINE UNDER NO DECLARED BRIEF KIND AND NO RECEIPT, and no rail could have seen them (2026-11-22)
+
+**The measurement.** This sitting's gold-sample work sent a 150-row principle-classification sheet and a 60-row
+negative-control sheet to four free-tier providers — Gemini, Claude, ChatGPT, Kimi — **eight distinct exports**
+(two Gemini main-set runs, the rest one each). `governance/free_delegate_brief.jsonl` and
+`governance/free_delegate_fanout.jsonl` carry **no row for any of them**. No receipt names the bytes that left.
+
+**Every rule that reads this case lands the same way, which is why it is filed rather than argued.**
+`free_cloud_ladder.sovereignty_rule` allows a free tier to carry **only non-proprietary material** and forbids
+repo content outright; the names, definitions and mechanisms in that sheet are derivative works composed by this
+pipeline, and the negative arm additionally carried **verbatim `evidence_snippet` corpus text**. The
+`free_delegate_gate.brief.kinds` enumeration is **five** — `public_documentation`, `market_research`,
+`technique_comparison`, `generic_second_opinion`, `hand_authored` — and **a corpus labelling sheet is none of
+them**, so the fault is not "the wrong kind was declared" but "**the enumeration contains no kind for this class
+and the class was run anyway**". `require_receipt: true` states the reason plainly: without a receipt nobody can
+say afterwards which bytes left. D-3396 §2 names the excluded list verbatim as *"every repo-derived artefact,
+**including the re-anchor goldens**"* — and a gold sheet is a re-anchor golden. D-3411 §5 names *"the registers,
+the judgements, **the corpus**"* as the class whose disclosure costs most.
+
+**Why no rail caught it, which is the actual defect.** `scripts/check_free_tier_delegate.py` decides ALLOW/REFUSE
+**per route**, on a context canary, for a child the harness spawns. A human pasting into a vendor's web UI is not
+a route, is not a child (so no scrubbed `HOME`, no request tap), appears in no fanout ledger, and returns as a
+file in `temp/`, where every legitimate local artifact also lives. **The sovereignty boundary is enforced only on
+the automated path, and the manual path is not weaker — it is unmonitored.** This is D-3411 §2's class one level
+up: a rule that exists somewhere nothing reads it. No script reads a browser tab, so the remedy cannot be a
+better rail; it must be a **declaration that names the class plus an owner warrant that admits or refuses it**.
+
+**What was NOT lost, stated so the severity is not inflated.** No register, decision, bug record, source file,
+key or `.env`. The material derives from **published books** — the least sensitive class in the corpus — and the
+sheet never names the project, so no architectural fact about Maxwell OS left. D-3350 §2(b)/(c) held throughout:
+no cloud generator authored a governance write and no cloud-authored diff was admitted; every artifact was
+authored locally and the cloud output was an input, not a record.
+
+**What WAS lost.** Control, and the record of it. Eight disclosures cannot be un-made and no receipt says which
+bytes went — and a rule whose violations leave no trace is indistinguishable from a rule nobody follows.
+
+**Forward rule (minted as D-3620).** The enumeration gains exactly one kind, `corpus_derived_labelling`,
+assertion-only and owner-gated, stamped `assertion=true` on every receipt so a reader can count how much of the
+channel rests on a warrant rather than a source; any artifact handed to a third-party model **by any route** is
+declared in the same ledger with its sha256 or is not used; a warrant for derived names and definitions does not
+cover verbatim evidence passages; and the default stays LOCAL, because the free tier's measured value here was
+one usable discriminator out of four.
+
+**What only the owner can decide.** Whether `corpus_derived_labelling` is admitted **retroactively** for the
+eight exports already made, or **refused prospectively** with no further corpus row leaving by any route. Both
+are coherent. Continuing without the word is not, because then the ninth export happens the way the first eight
+did.
+
+Re-take (re-measures the headline: EIGHT exports, ZERO ledger rows naming any of them):
+python3 -c "import hashlib,glob,os;fs=sorted(glob.glob('temp/gemini002.md')+glob.glob('temp/claude002.md')+glob.glob('temp/chatgpt002.md')+glob.glob('temp/kimi002.md')+glob.glob('temp/neg_*.md'));print(len(fs),'exports');[print(hashlib.sha256(open(f,'rb').read()).hexdigest()[:16],f) for f in fs];L=['governance/free_delegate_brief.jsonl','governance/free_delegate_fanout.jsonl'];print('ledger rows naming a sheet:',sum(1 for q in L if os.path.exists(q) for ln in open(q) if 'GOLD_SAMPLE' in ln))"
+
+## BUG-1688 (MED, FIXED 2026-11-22) — THREE OF FOUR FREE-TIER LABELLERS CANNOT TELL A PIPELINE-REJECTED ROW FROM A CORPUS ROW, AND THE MAJORITY VOTE SEPARATES THE TWO SETS BY 5.3pp
+
+**The measurement.** Four labellers were run on both the 150-row corpus sheet and the 60-row negative arm
+(`governance/GOLD_SAMPLE_CALIBRATION_VERDICT_20261122.md`). `P(A | corpus)` against `P(A | rejected)`:
+**chatgpt 0.953 / 0.467 (+48.7pp)** — the only discriminator; **kimi 0.967 / 0.850 (+11.7pp)** — weak and blind
+to mechanism, marking **7 of 7** `mech_fail` rows universal principles; **gemini 0.813 / 0.917 (−10.3pp)** —
+*inverted*, calling **96% of contradicted claims** universal principles, i.e. saying "A" more readily about
+material the pipeline threw out than about material it kept. Claude returned negatives only (70% A) because its
+main-set submission was a byte-identical copy of Gemini's, so it has no independent corpus run.
+
+**The finding that makes it a bug and not a curiosity.** Same three labellers, majority rule, both sets:
+**A on 143/150 of the corpus set (95.3%) and A on 54/60 of the rejected set (90.0%) — separation 5.3pp.** The
+majority rule answers "universal principle" about material already proved unlicensable at a rate within noise of
+its answer about the corpus. A majority is decided by the majority of votes, and three-quarters of these votes
+are noise, so **averaging cancels the one signal present**. Inverted, the same labellers work: **≥1 labeller
+saying B/C detects 36/60 rejected (60%) against 28/150 corpus (19%) — separation 41.3pp.** For this task
+disagreement is the signal and agreement is the noise; doubt propagates and assent does not.
+
+**The artifact defect inside the same act.** `GOLD_SAMPLE_NEGATIVE_CONTROL_20261122.csv` shipped its
+`expected_reject_class` column carrying `QUARANTINE` on **60 of 60 rows** — the S5 *status*, not the reject
+*class*. A column repeating one value carries no information, and a calibration stratified against it would have
+collapsed to a single bucket while looking rigorous. Repaired 60/60 by re-deriving each class from its row's
+`s5_reason` (24 contra / 7 mech_fail / 11 no_evidence / 18 neutral_lowcov). Same class as BUG-288: **a column
+named for a surface it does not hold**, caught by reading the values rather than the name.
+
+**The identity event, twice, in one artifact.** The first sitting found `temp/gemini002.md` and
+`temp/claude002.md` **byte-identical** (`sha256 c130aed1…`) — one labeller counted twice. The second sitting
+found `gemini002.md` **overwritten** with a different, far more lenient response (`aca0eaac…`, A=144/B=6/C=0)
+while `claude002.md` still held the original bytes (A=122/B=18/C=10). The labels of record were recovered from
+the surviving copy of the duplicate. **A duplicate-submission hash guard is the difference between one opinion
+and two**, and without it the merged sheet would have double-weighted one model while reporting four.
+
+**FIXED by rule, not by re-run.** A labeller is admitted with a **measured** gap: under 25pp it may flag only
+(its B/C calls count, its A calls do not); over 25pp it may rank; nothing certifies. Merge by **union of doubt,
+never majority**. The negative arm is the **primary** arm — the question "does this labeller separate?" is
+answerable, "how many A are there?" is not, and `28/150` is a flag count rather than a prevalence (D-3273).
+No free-tier artifact may carry a rate; it may carry a ranking.

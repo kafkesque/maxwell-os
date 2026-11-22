@@ -2,14 +2,14 @@
   "schema_version": "1.2",
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
-  "total_ids": 1528,
-  "open_n": 398,
-  "closed_n": 1128,
+  "total_ids": 1530,
+  "open_n": 399,
+  "closed_n": 1129,
   "held_n": 2,
   "c15_threshold": 5,
   "c15_must_append_to_handoffs": true,
   "divergent_n": 0,
-  "must_fix_n": 398,
+  "must_fix_n": 399,
   "waived_n": 0,
   "waived": [],
   "waiver_expired": [],
@@ -4632,6 +4632,21 @@
         "pipeline/s4_population.py",
         "pipeline/stage4_merge.py"
       ]
+    },
+    {
+      "id": "BUG-1687",
+      "title": "(HIGH) \u2014 EIGHT CORPUS-DERIVED LABELLING EXPORTS LEFT THE MACHINE UNDER NO DECLARED BRIEF KIND AND NO RECEIPT, and no rail could have seen",
+      "events": 1,
+      "retake": true,
+      "artifacts": [
+        "governance/free_delegate_brief.jsonl",
+        "governance/free_delegate_fanout.jsonl",
+        "scripts/check_free_tier_delegate.py",
+        "temp/chatgpt002.md",
+        "temp/claude002.md",
+        "temp/gemini002.md",
+        "temp/kimi002.md"
+      ]
     }
   ],
   "closed": [
@@ -5762,7 +5777,8 @@
     "BUG-1663",
     "BUG-1672",
     "BUG-1673",
-    "BUG-1686"
+    "BUG-1686",
+    "BUG-1688"
   ],
   "held": [
     {

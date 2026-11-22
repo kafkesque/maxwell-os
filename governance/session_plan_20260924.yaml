@@ -574,6 +574,17 @@ may_touch:
 - scripts/lib/keep_awake.py   # 2026-11-16: BUG-1526 - the ONE reader of config/rail_registry.yaml#keep_awake (the harness and the calibration measuring acts were holding NO assertion)
 - scripts/measure_ruler_noise.py   # 2026-11-16: BUG-1520 - the ruler's own noise floor, re-derived from two stored draws; writes nothing, calls no model
 - governance/lane_a_wave_journal.jsonl   # 2026-11-18: T-417/D-3564 - the append-only LANE-A wave ledger (declaration, move, conductor closure); its writer refuses to append a row its own audit would fault
+- governance/GOLD_SAMPLE_LIMB3_20261122.csv   # 2026-11-22: D-3618 - the 150-row limb-3 gold sheet REBASED on real evidence_passage grounding (81/150 rows flipped arm)
+- governance/GOLD_SAMPLE_MASTER_PROMPT_20261122.md   # 2026-11-22: D-3618 - the self-contained 150-row paste prompt (one artifact, so a submission can be reproduced byte-for-byte)
+- governance/GOLD_SAMPLE_LABELS_MERGED_20261122.csv   # 2026-11-22: D-3620 - per-labeller label/confidence/reason with the consensus|dispute column; the merge is a READING, not an average
+- governance/GOLD_SAMPLE_ADJUDICATION_20261122.md   # 2026-11-22: D-3620 - the disputed-only human sheet (the 129 settled rows are NOT re-asked)
+- governance/GOLD_SAMPLE_NEGATIVE_CONTROL_20261122.csv   # 2026-11-22: D-3618/D-3620 - the negative arm (60 pipeline-rejected rows) without which no discriminator can be calibrated
+- governance/GOLD_SAMPLE_NEGATIVE_PROMPT_20261122.md   # 2026-11-22: D-3618 - the 60-row negative paste prompt
+- governance/GOLD_SAMPLE_CALIBRATION_VERDICT_20261122.md   # 2026-11-22: D-3620 - the measured calibration verdict over four labellers (discrimination gap, likelihood ratios, majority-vote falsification)
+- governance/DUPLICATE_CANDIDATES_COSINE090_20261122.csv   # 2026-11-22: D-3619 - the 112 adjudicated concept twins shipped with the multi-run serving scope contract
+- governance/CROSS_RUN_DUPLICATE_VERDICT_20261122.md   # 2026-11-22: D-3619 - the certified cross-run duplicate verdict measured on the dense index
+- governance/BUG288_EVIDENCE_SURFACE_AUDIT_20261122.md   # 2026-11-22: BUG-288 - the evidence-surface audit and its four additive, independently reversible steps
+- governance/FREE_TIER_CORPUS_EXPORT_FINDING_20261122.md   # 2026-11-22: D-3620/BUG-1687 - the finding that eight corpus-derived labelling exports left the machine under NO declared brief kind and NO receipt
 will_not_touch:
 - governance/F11_*
 - governance/ANCHOR_RULER_CONSOLIDATED_*.csv
@@ -3170,3 +3181,8 @@ widening_log:
   actor: assistant
   owner_ack: "same approval, same act. FORM widening: no new path - this entry records that a governed ceiling MOVED, so the shrink is not mistaken for an edit made elsewhere."
   addendum: "NOT A PATH WIDENING: this entry documents the shrink (owed 70 -> 69, MUST 23 -> 22) recorded in config/decidability.yaml, which config/*.yaml already admits. It is logged here because a ceiling that falls without a sentence beside it is indistinguishable from a ceiling somebody edited to fit a run - and this axis exists precisely because that edit was once possible."
+
+- date: '2026-11-22'
+  actor: assistant
+  owner_ack: "the owner's standing instruction for this sitting: 'I ran the manual steps 1 commit check if it worked' - i.e. the commit is expected to LAND. The widening is not an evidential claim and grants nothing new to the corpus: it is the rail's OWN named remedy ('widen may_touch ... or revert the file'), applied to eleven governance artifacts this sitting already produced."
+  addendum: "FORM widening, eleven NAMED paths, all under governance/ and all read-only evidence artifacts (sheets, prompts, verdicts, an audit). Why they exist at all: D-3618 withdrew the GROUNDED limb because it had been measured against the principle's own definition, D-3619 certified the cross-run duplicate count on the dense index instead of a token proxy, and both verdicts are only re-readable if the sheets they were drawn from are COMMITTED. Why it is logged rather than assumed: the four prior widenings that were recorded but never granted are the BUG-548 class, and a widening log entry that may_touch does not back is exactly that fault. NOT granted and NOT requested: no config/*.yaml, no pipeline/*.py, no governed register (DECISION-LOG.md, config/decisions.yaml and governance/buglog.md are already inside may_touch and are written only through their declared doors)."

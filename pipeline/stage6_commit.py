@@ -114,6 +114,9 @@ from pipeline.stage6_concept_gate import (
 from pipeline.stage6_concept_gate import (
     decide_embedding_recall as concept_gate_embedding_recall,  # D-3118 Phase B.2: gated name-paraphrase recall (default OFF)
 )
+from pipeline.stage6_concept_gate import (
+    recall_degradations,  # D-3624 (d): surface vec0-down/embed-fault degradations in the receipt, never only a print
+)
 from pipeline.stage6_merge_gate import (  # D-3605/BUG-1622: classify the merge first
     MergeGate,
     artifact_faults,
@@ -1806,6 +1809,14 @@ def run_stage6(export_only: bool = False):
                 "concept_hold": concept_held,
                 "concept_supersede_review": concept_review,
             },
+            # D-3624 (d): the recall tier's config and per-reason degradation census, so a vec0-down
+            # or embed-fault run is VISIBLE in the checkpoint artifact — not only in a once-per-run
+            # stderr line a quiet batch swallows. Empty {} = the tier was clean or never invoked.
+            "embedding_recall": {
+                "enabled": S6_EMBEDDING_RECALL_ENABLED,
+                "cosine_threshold": S6_EMBEDDING_RECALL_THRESHOLD,
+                "degradations": recall_degradations(),
+            },
             "rows": concept_gate_rows,
         }
         concept_rec = stamp_record(concept_receipt, gen_model="python")
@@ -1815,6 +1826,10 @@ def run_stage6(export_only: bool = False):
         print(f"🔐 D-3118 concept gate receipt: {concept_path}")
         print(f"   skip={concept_skipped} hold={concept_held} supersede_review={concept_review} "
               f"— reworded bodies never re-inserted (BUG-1689)")
+        _recall_degradations = recall_degradations()
+        if _recall_degradations:
+            print("  ⚠️  embedding_recall degraded (censused in receipt, D-3624 (d)): "
+                  + "; ".join(f"{k} x{v}" for k, v in sorted(_recall_degradations.items())))
 
     # Summary
     print(f"\n{'='*60}")

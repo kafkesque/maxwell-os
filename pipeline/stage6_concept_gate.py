@@ -35,11 +35,24 @@ import ast
 import json
 import sqlite3
 import struct
+from collections.abc import Callable
 from typing import Any
 
 import numpy as np
 
 from pipeline import edition_merge as em
+from pipeline.pipeline_paths import CANONICAL_RUN
+from pipeline.serving_gate import load_config as _sg_load_config
+
+#: The recall incumbent must be a SERVED row — the serving gate's declared PASS status (config, C12),
+#: never a literal re-declared here. A non-PASS (QUARANTINE) row, a duplicate tombstone, a non-canonical
+#: run's row, or a different content_type must never be named as "the same concept".
+_RECALL_SG_CONFIG: dict[str, Any] = _sg_load_config()
+_RECALL_PASS_STATUS: str = str(_RECALL_SG_CONFIG["pass_status"])
+#: The QUARANTINE status (config) — the status the vec0 selftest plants to PROVE the filter rejects a
+#: non-PASS row even when it is the global nearest neighbour. The gate's read path itself only ever
+#: compares against PASS; this is the value the fixture must NOT equal PASS by construction.
+_RECALL_QUARANTINE_STATUS: str = str(_RECALL_SG_CONFIG["quarantine_status"])
 
 #: The three dispositions this gate can emit. All are NON-WRITES by construction; the caller maps them
 #: to a receipt status and never to `insert_fb`. Declared here (not re-derived from config) because the
@@ -110,12 +123,37 @@ def decide(
 #: Reasons this tier has already degraded by, for the once-per-run warning (C28: no log bloat).
 _RECALL_WARNED: set[str] = set()
 
+#: D-3624 (d): per-reason degradation census for the run, surfaced in `concept_gate_receipt.json` by
+#: `recall_degradations()`. A key present means the tier degraded for that reason at least once this run —
+#: i.e. it returned no match where a live embed+vec0 path would have ranked. NOT the same as a legit miss
+#: (below threshold / no incumbent / same fb_id), which is correct behaviour and never counted here.
+_RECALL_DEGRADATIONS: dict[str, int] = {}
+
 
 def _warn_once(reason: str) -> None:
     """Print a recall-tier degradation warning at most once per reason (C16, C28)."""
     if reason not in _RECALL_WARNED:
         _RECALL_WARNED.add(reason)
         print(f"  ⚠️  embedding_recall degraded: {reason} (recall tier returns no match — fail-closed)")
+
+
+def _note_degradation(reason: str) -> None:
+    """Count one recall-tier degradation for the receipt AND warn once on stdout (C16, C28).
+
+    The once-per-run print alone is invisible to a quiet batch that only reads the checkpoint receipt;
+    the census is what makes a vec0-down or embed-fault run auditable from the artifact (D-3624 (d)).
+    """
+    _RECALL_DEGRADATIONS[reason] = _RECALL_DEGRADATIONS.get(reason, 0) + 1
+    _warn_once(reason)
+
+
+def recall_degradations() -> dict[str, int]:
+    """D-3624 (d): the recall tier's per-reason degradation census for this run (read-only copy).
+
+    Exposed so the stage6 commit receipt can write it verbatim; the tier keeps its own state private
+    and never mutates it outside `_note_degradation`.
+    """
+    return dict(_RECALL_DEGRADATIONS)
 
 
 def _cosine_from_vec0_distance(distance: float) -> float:
@@ -128,11 +166,30 @@ def _cosine_from_vec0_distance(distance: float) -> float:
     return 1.0 - (distance * distance) / 2.0
 
 
-def _vec0_nearest(conn: sqlite3.Connection, query_blob: bytes) -> tuple[int | None, float | None]:
-    """The rowid and vec0 distance of the single nearest definition vector, or (None, None)."""
+def _vec0_nearest(
+    conn: sqlite3.Connection,
+    query_blob: bytes,
+    *,
+    content_type: str = "",
+    canonical_run: str = CANONICAL_RUN,
+    pass_status: str = _RECALL_PASS_STATUS,
+) -> tuple[int | None, float | None]:
+    """The rowid and vec0 distance of the nearest DEFINITION vector that is a legitimate recall
+    incumbent, or (None, None).
+
+    D-3624 (a): the raw ``k = 1`` KNN names the single nearest vector regardless of whether its row is
+    quarantined, a duplicate tombstone, a non-canonical run's row, or a different content_type. The
+    ``rowid IN (…)`` restriction is the pre-filter that keeps this tier from ever naming such a row:
+    sqlite-vec 0.1.9 applies the rowid restriction BEFORE ranking (proved in the selftest against a
+    live vec0 table), so ``k = 1`` returns the nearest VALID row, not the nearest row then filtered.
+    When no valid row exists the query returns no row — ``(None, None)``, a fail-closed miss.
+    """
     row = conn.execute(
-        "SELECT rowid, distance FROM vec_fbs WHERE definition_embedding MATCH ? AND k = 1",
-        (query_blob,),
+        "SELECT rowid, distance FROM vec_fbs "
+        "WHERE definition_embedding MATCH ? AND k = 1 "
+        "AND rowid IN (SELECT rowid FROM fbs WHERE pipeline_run_id = ? AND status = ? "
+        "AND duplicate_of IS NULL AND (? = '' OR content_type = ?))",
+        (query_blob, canonical_run, pass_status, content_type, content_type),
     ).fetchone()
     if row is None:
         return None, None
@@ -169,7 +226,9 @@ def decide_embedding_recall(
         fb: the candidate row, carrying a `definition`.
         threshold: the calibrated cosine cut (config S6_EMBEDDING_RECALL_THRESHOLD, D-3622).
         embed_fn: injectable embedder for tests; defaults to pipeline.embeddings.embed_texts_bge_m3.
-        nearest_fn: injectable vec0 KNN for tests; defaults to `_vec0_nearest`.
+        nearest_fn: injectable vec0 KNN for tests; defaults to `_vec0_nearest`. Its contract is
+            `_vec0_nearest`'s signature — it must accept the keyword-only `content_type` (the incoming
+            row's own content_type) so the recall is scoped to same-type matches (D-3624 (a)).
 
     Returns:
         (concept_supersede_review, detail, incumbent) on a recall hit, else (None, "", None) —
@@ -178,6 +237,11 @@ def decide_embedding_recall(
     definition = str(fb.get("definition") or "").strip()
     if not definition:
         return None, "", None
+    # D-3624 (a): the recall is scoped to the incoming row's OWN content_type, so a reworded
+    # principle only ever recalls a stored principle (never a process_template that happens to share
+    # definition wording). An absent content_type passes '' — `_vec0_nearest` reads that as "any
+    # type", the same no-scoping the deterministic reader applies (concept_key is name-only).
+    content_type = str(fb.get("content_type") or "")
     if embed_fn is None:
         from pipeline.embeddings import embed_texts_bge_m3
         embed_fn = embed_texts_bge_m3
@@ -185,24 +249,24 @@ def decide_embedding_recall(
         vec = embed_fn([definition])
         q = np.asarray(vec[0], dtype=np.float32)
     except Exception as exc:
-        _warn_once(f"embed failed: {exc}")
+        _note_degradation(f"embed failed: {exc}")
         return None, "", None
     norm = float(np.linalg.norm(q))
     if norm == 0.0:
-        _warn_once("zero-norm embedding")
+        _note_degradation("zero-norm embedding")
         return None, "", None
     q = q / norm
     try:
         query_blob = struct.pack(f"{q.size}f", *q)
     except Exception as exc:
-        _warn_once(f"pack failed: {exc}")
+        _note_degradation(f"pack failed: {exc}")
         return None, "", None
     if nearest_fn is None:
         nearest_fn = _vec0_nearest
     try:
-        rowid, distance = nearest_fn(conn, query_blob)
+        rowid, distance = nearest_fn(conn, query_blob, content_type=content_type)
     except Exception as exc:
-        _warn_once(f"vec0 KNN failed: {exc}")
+        _note_degradation(f"vec0 KNN failed: {exc}")
         return None, "", None
     if rowid is None or distance is None:
         return None, "", None
@@ -241,6 +305,147 @@ def _row(**over: Any) -> dict[str, Any]:
     }
     base.update(over)
     return base
+
+
+def _vec0_selftest(check: Callable[[str, object, object], None]) -> int:
+    """D-3624 (a): live-vec0 controls — the rowid-IN pre-filter is PROVEN against a real vec0 table.
+
+    These are the only controls that need the sqlite-vec extension, so they run on their OWN in-memory
+    connection and are SKIPPED (never failed) when the extension cannot load (C23: degrade, not a false
+    fail). Each control plants a row that is the GLOBAL nearest neighbour but is NOT a legitimate recall
+    incumbent (quarantined / non-canonical run / duplicate tombstone / wrong content_type), plus a second
+    row that IS, then proves `_vec0_nearest` returns the legitimate row — while the unfiltered ``k = 1``
+    returns the illegitimate one (the exact hazard D-3624 (a) closes).
+
+    `check` is the selftest's ``check(label, got, want)`` closure. Returns the number of controls run
+    (0 when the extension is unavailable and the controls were skipped).
+    """
+    from pipeline.pipeline_paths import S15_EMBED_DIM
+    from pipeline.sqlite_vec_loader import load_sqlite_vec
+
+    dim = int(S15_EMBED_DIM)
+
+    probe = sqlite3.connect(":memory:")
+    vload = load_sqlite_vec(probe)
+    probe.close()
+    if not vload.loaded:
+        print(f"     (skipping live-vec0 controls: {vload.error})")
+        return 0
+
+    def _new_conn() -> sqlite3.Connection:
+        c = sqlite3.connect(":memory:")
+        load_sqlite_vec(c)
+        c.execute(f"CREATE VIRTUAL TABLE vec_fbs USING vec0(definition_embedding float[{dim}])")
+        c.execute(
+            "CREATE TABLE fbs (fb_id TEXT PRIMARY KEY, status TEXT, content_type TEXT, "
+            "pipeline_run_id TEXT, duplicate_of TEXT)"
+        )
+        return c
+
+    def _uv(theta: float) -> np.ndarray:
+        """A unit vector at angle `theta` in the (e0, e1) plane — distance from e0 ~ theta."""
+        v = np.zeros(dim, dtype=np.float32)
+        v[0] = np.float32(np.cos(theta))
+        v[1] = np.float32(np.sin(theta))
+        return v
+
+    def _pack(v: np.ndarray) -> bytes:
+        return struct.pack(f"{v.size}f", *v)
+
+    def _plant(
+        conn: sqlite3.Connection, rows: list[tuple[str, str, str, str, str | None, float]]
+    ) -> dict[str, int]:
+        """Insert fbs rows then their vec_fbs vectors (rowid-aligned, as stage6_commit does).
+
+        Returns {fb_id: rowid}. rowid order = insert order, so the FIRST row is rowid 1.
+        """
+        ids: dict[str, int] = {}
+        for fb_id, status, ctype, run, dup, theta in rows:
+            cur = conn.execute(
+                "INSERT INTO fbs (fb_id, status, content_type, pipeline_run_id, duplicate_of) "
+                "VALUES (?,?,?,?,?)",
+                (fb_id, status, ctype, run, dup),
+            )
+            rid = int(cur.lastrowid)
+            conn.execute(
+                "INSERT INTO vec_fbs (rowid, definition_embedding) VALUES (?, ?)",
+                (rid, _pack(_uv(theta))),
+            )
+            ids[fb_id] = rid
+        return ids
+
+    q = _pack(_uv(0.0))
+    ran = 0
+
+    def chk(label: str, got: object, want: object) -> None:
+        nonlocal ran
+        check(label, got, want)
+        ran += 1
+
+    # (V1) THE HAZARD, proven live: the unfiltered k=1 names the GLOBAL nearest — here the
+    #      QUARANTINED row planted closer to the query than the valid row.
+    conn = _new_conn()
+    ids = _plant(conn, [
+        ("quarantined", _RECALL_QUARANTINE_STATUS, "principle", CANONICAL_RUN, None, 0.05),
+        ("valid", _RECALL_PASS_STATUS, "principle", CANONICAL_RUN, None, 0.10),
+    ])
+    raw = conn.execute(
+        "SELECT rowid, distance FROM vec_fbs WHERE definition_embedding MATCH ? AND k = 1", (q,)
+    ).fetchone()
+    chk("vec0: raw k=1 names the global-nearest (the hazard D-3624(a) closes)",
+        int(raw[0]), ids["quarantined"])
+
+    # (V2) filtered k=1 returns the nearest VALID row, skipping the nearer quarantined row.
+    rowid, _dist = _vec0_nearest(conn, q, content_type="principle")
+    chk("vec0: a QUARANTINED global-nearest is rejected — nearest VALID row wins",
+        rowid, ids["valid"])
+
+    # (V3) a NON-CANONICAL run's row, however near, is never named.
+    conn = _new_conn()
+    ids = _plant(conn, [
+        ("noncanonical", _RECALL_PASS_STATUS, "principle", "other-run", None, 0.05),
+        ("valid", _RECALL_PASS_STATUS, "principle", CANONICAL_RUN, None, 0.10),
+    ])
+    rowid, _dist = _vec0_nearest(conn, q, content_type="principle")
+    chk("vec0: a NON-CANONICAL run's nearest row is rejected", rowid, ids["valid"])
+
+    # (V4) a DUPLICATE tombstone, however near, is never named.
+    conn = _new_conn()
+    ids = _plant(conn, [
+        ("duplicate", _RECALL_PASS_STATUS, "principle", CANONICAL_RUN, "canonical-fb", 0.05),
+        ("valid", _RECALL_PASS_STATUS, "principle", CANONICAL_RUN, None, 0.10),
+    ])
+    rowid, _dist = _vec0_nearest(conn, q, content_type="principle")
+    chk("vec0: a DUPLICATE-tombstone nearest row is rejected", rowid, ids["valid"])
+
+    # (V5) a WRONG content_type row, however near, is never named (the content_type filter).
+    conn = _new_conn()
+    ids = _plant(conn, [
+        ("wrong-ct", _RECALL_PASS_STATUS, "process_template", CANONICAL_RUN, None, 0.05),
+        ("valid", _RECALL_PASS_STATUS, "principle", CANONICAL_RUN, None, 0.10),
+    ])
+    rowid, _dist = _vec0_nearest(conn, q, content_type="principle")
+    chk("vec0: a WRONG content_type nearest row is rejected", rowid, ids["valid"])
+
+    # (V6) content_type='' is the wildcard the deterministic reader's no-scoping mirrors: ANY served
+    #      type may be named, so the NEAREST valid row wins regardless of its content_type.
+    conn = _new_conn()
+    ids = _plant(conn, [
+        ("template", _RECALL_PASS_STATUS, "process_template", CANONICAL_RUN, None, 0.05),
+        ("principle", _RECALL_PASS_STATUS, "principle", CANONICAL_RUN, None, 0.10),
+    ])
+    rowid, _dist = _vec0_nearest(conn, q, content_type="")
+    chk("vec0: content_type='' names the nearest valid row of ANY type", rowid, ids["template"])
+
+    # (V7) no valid row at all → (None, None), a fail-closed miss (never an invented incumbent).
+    conn = _new_conn()
+    _plant(conn, [
+        ("quarantined", _RECALL_QUARANTINE_STATUS, "principle", CANONICAL_RUN, None, 0.05),
+    ])
+    got = _vec0_nearest(conn, q, content_type="principle")
+    chk("vec0: no valid row → (None, None) fail-closed", got, (None, None))
+
+    return ran
 
 
 def selftest() -> int:
@@ -318,8 +523,8 @@ def selftest() -> int:
     statements: list[str] = []
     module_tree = ast.parse(open(__file__, encoding="utf-8").read())
     for node in module_tree.body:
-        if isinstance(node, ast.FunctionDef) and node.name == "selftest":
-            continue  # the fixture writes to a store IT created; the gate is what is under test
+        if isinstance(node, ast.FunctionDef) and node.name in ("selftest", "_vec0_selftest"):
+            continue  # each fixture writes to a store IT created; the gate is what is under test
         for call in ast.walk(node):
             if isinstance(call, ast.Call) and isinstance(call.func, ast.Attribute) \
                     and call.func.attr in ("execute", "executemany", "executescript"):
@@ -347,10 +552,10 @@ def selftest() -> int:
     def _fake_embed_raise(texts: list[str]) -> np.ndarray:
         raise RuntimeError("embed endpoint down")
 
-    def _nearest_hit(conn: sqlite3.Connection, query_blob: bytes) -> tuple[int, float]:
+    def _nearest_hit(conn: sqlite3.Connection, query_blob: bytes, **kwargs: Any) -> tuple[int, float]:
         return 1, 0.1  # cos = 1 - 0.01/2 = 0.995 >= threshold
 
-    def _nearest_miss(conn: sqlite3.Connection, query_blob: bytes) -> tuple[int, float]:
+    def _nearest_miss(conn: sqlite3.Connection, query_blob: bytes, **kwargs: Any) -> tuple[int, float]:
         return 1, 1.0  # cos = 0.5 < threshold
 
     # (11) the vec0 distance→cosine identity is exact for unit-normalised vectors.
@@ -388,7 +593,29 @@ def selftest() -> int:
     check("(16) a same-fb_id recall hit is owned by the merge gate (not double-decided)",
           d, (None, "", None))
 
-    checks = 16
+    # (17) a degradation is CENSUSED for the receipt, not only printed once (D-3624 (d)): the embed
+    #      fault in (13) must appear in `recall_degradations()` with a count >= 1.
+    degradations = recall_degradations()
+    check("(17) a recall degradation is censused for the receipt (D-3624 (d))",
+          degradations.get("embed failed: embed endpoint down", 0) >= 1, True)
+
+    # (18) the incoming row's content_type is FORWARDED to the nearest_fn (D-3624 (a) scoping): a
+    #      principle candidate must query for 'principle', never '' or a hardcoded literal.
+    forwarded: dict[str, str] = {}
+
+    def _nearest_capture(conn: sqlite3.Connection, query_blob: bytes, **kwargs: Any) -> tuple[int, float]:
+        forwarded["content_type"] = str(kwargs.get("content_type", "<missing>"))
+        return 1, 0.1
+
+    decide_embedding_recall(conn, _row(definition="some definition", content_type="principle"), 0.85,
+                            embed_fn=_fake_embed_unit, nearest_fn=_nearest_capture)
+    check("(18) content_type is forwarded to nearest_fn (D-3624 (a) scoping)",
+          forwarded.get("content_type"), "principle")
+
+    # ── D-3624 (a) live-vec0 controls (skipped, never failed, when sqlite-vec is unavailable) ──
+    vec0_checks = _vec0_selftest(check)
+
+    checks = 18 + vec0_checks
     print(f"stage6 concept gate (D-3118 Phase B deterministic + B.2 embedding recall / BUG-1689) selftest: {checks} controls")
     if failures:
         for f in failures:
@@ -397,7 +624,9 @@ def selftest() -> int:
         return 1
     print("   ✅ all controls held - absent/same-fb_id are None, unchanged->skip, weakened->hold, "
           "strengthened/provenance->supersede_review, weakness outranks provenance, the reader never "
-          "writes, and the gated recall tier recalls only at/above threshold as owner review (never merge)")
+          "writes, the gated recall tier recalls only at/above threshold as owner review (never merge), "
+          "degradations are censused for the receipt, and the vec0 rowid-IN pre-filter names only a "
+          "legitimate served incumbent")
     return 0
 
 

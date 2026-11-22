@@ -8,7 +8,7 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1719 decisions (census stamp fad1565ce409d8c8, 2026-11-19) · 1532 bugs (400 open / 1130 closed / 2 held; highest OPEN = BUG-1689) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1719 decisions (census stamp fad1565ce409d8c8, 2026-11-19) · 1533 bugs (400 open / 1131 closed / 2 held; highest OPEN = BUG-1689) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1719 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 973 · ⚖ ratified 166 | closed: ✅ resolved 449 · ⚪ superseded 27 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1719, D-2987/BUG-765)
 >
@@ -58026,3 +58026,52 @@ cases are all `## ` / `### `) while excluding the code-comment class. **Verified
 and the full face check reads green (0 face contradictions, previously 2). Discovered and fixed in the same
 2026-11-22 governance-sync act as D-3622.
 
+## BUG-1691 (HIGH, FIXED 2026-11-22) — THE 900 s TRANSPORT WALL WAS REVERTED TO 180 s AND RE-CREATED "network error :Stream decode error.." UNDER PARALLEL R5-REVIEW CONTENTION
+
+**WHAT THE OWNER SAW.** "network error :Stream decode error.." — goose's full spelling is
+`LLM provider error: Network error: Stream decode error: error decoding response body`, and it is the client's
+reqwest reporting that the response body was cut off mid-read. It is the SAME error class BUG-1177 closed on
+2026-11-01, back because the fix was undone.
+
+**THE REGRESSION, MEASURED IN THE CONFIG BACKUPS.** BUG-1177 measured one ordinary turn at 266.2 s and the longest
+at 607.69 s, and set `~/.config/goose/custom_providers/maxwell_omlx.json#timeout_seconds: 180 -> 900`. The backup
+`maxwell_omlx.json.bak-20261103-205623-bug1158` (Nov 1 17:52) still carries **900**; the backup
+`maxwell_omlx.json.bak-20261107` (Nov 3 20:56) carries **180** again. So between Nov 1 17:52 and Nov 3 20:56 the
+wall was put back to 180 — the BUG-1158 "top of the 90..180 s band" value — while
+`config/agent_surface.yaml#request_timeout_seconds` still declared 180. Matching the live home to the declaration
+made `check_harness_homes.py` read BOUND again, but it was the DECLARATION that was wrong: 180 s is an UNCONTENDED
+cold-prefill floor (32,768 tok / 227.4 tok/s = 144.1 s), not a ceiling for a contended turn.
+
+**THE FAILURE, MEASURED 2026-11-22 IN THE ENGINE LOG.** Three R5-review prompts (~27.5K tokens each) were cancelled
+mid-prefill, the client gone before the first token:
+
+    15:37:03  Request 8c72d050... cancelled, aborting  ->  Prefill interrupted at  9728/27518 tokens
+    15:43:09  Request 1062e8c0... cancelled, aborting  ->  Prefill interrupted at 20480/27520 tokens
+    15:49:07  Request c4c7c2ec... cancelled, aborting  ->  Prefill interrupted at 23552/27522 tokens
+
+`supports_streaming: false` means goose waits for the WHOLE body (prefill + generation) under one wall; the
+parallel reviewer draw divides throughput (BUG-1177 measured 14.1 -> 0.1 tok/s under contention), so a 27.5K cold
+prefill that is 121 s alone exceeds 180 s the moment a second request shares the engine. The client cancels, the
+socket closes mid-body, and reqwest reports "error decoding response body" — surfaced by goose as "Stream decode error".
+
+**THE FIX.** Both homes moved together, so the declaration and the live value stay BOUND (C12 — one home, and the
+declaration must carry the MEASURED ceiling, not the floor):
+  * `config/agent_surface.yaml#adapter.provider_bindings.goose.request_timeout_seconds: 180 -> 900` (comment
+    rewritten: BUG-1158's 180 s was a floor, BUG-1177's 900 s is the ceiling).
+  * `~/.config/goose/custom_providers/maxwell_omlx.json#timeout_seconds: 180 -> 900`, backed up first as
+    `maxwell_omlx.json.bak-20261122-171924-bug1689-streamdecode`.
+`check_harness_homes.py` reads **14 BOUND / 0 conflicting / rc 0** after the change.
+
+**THE OWNER STEP, NOT A CODE PATH.** A provider definition is re-read by the `goose serve` process at ITS start
+(BUG-1177 RECEIPT CLOSED), so the running desktop session keeps 180 s until the Goose app is relaunched. Quit and
+reopen Goose (or restart `goose serve`) — the next COLD, CONTENDED turn that used to die mid-prefill then becomes
+the end-to-end receipt this entry does not yet claim (D-3273).
+
+**THE CLASS (D-3273/D-3034).** A declaration (180) was treated as ground truth when a measurement (BUG-1177: 900)
+contradicted it; the remedy applied was to move the live home BACK to the declaration instead of moving the
+declaration to the measurement. `check_harness_homes.py`'s BOUND reading is only a consistency receipt — it cannot
+tell a consistently-wrong pair from a consistently-right one. The rail BUG-1158 already earned — refuse the pair
+when `window / measured_cold_prefill_tps > request_timeout_seconds` — is still owed and would have caught this.
+
+Re-take:
+python3 scripts/check_harness_homes.py

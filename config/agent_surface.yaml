@@ -49,14 +49,15 @@ adapter:
       client_bin:
         command: goose
         fallback: /Applications/Goose.app/Contents/Resources/bin/goose
-      # THE TRANSPORT WALL (BUG-1158, measured 2026-10-31). config/agent_context.yaml#turn_budget.transport_wall
-      # already declares call_timeout_s() = per_turn_budget_s + transport_slack_s with 0 < transport_slack_s <
-      # per_turn_budget_s, i.e. a LEGAL wall between 90 s and 180 s at per_turn_budget_s: 90. This provider was
-      # declared at 120 s, and that 24 s deficit is what turned a cold prefill into an error: MEASURED 23:39:25 on
-      # a 45,969-token prompt (37,265 uncached), the engine was still prefilling at 26,112 tokens when the client
-      # cancelled at 114 s. A cold prefill of the ratified 32,768-token window costs 32,768 / 227.4 tok/s = 144.1 s,
-      # so 180 s is the top of the declared legal band and the smallest value that clears the cliff.
-      request_timeout_seconds: 180
+      # THE TRANSPORT WALL (BUG-1158 measured 2026-10-31, CORRECTED by BUG-1177 measured 2026-11-01, RE-AFFIRMED
+      # 2026-11-22). 180 s was the top of the declared 90..180 s band AND an UNCONTENDED cold-prefill floor
+      # (32,768 tok / 227.4 tok/s = 144.1 s) - but a floor is not a ceiling. BUG-1177 measured one ordinary turn
+      # at 266.2 s and the longest at 607.69 s, so the wall is 900 s (3.4x the ordinary worst, ~1.5x the absolute
+      # worst). MEASURED 2026-11-22: three parallel R5-review prompts (~27.5K tok each) were cancelled mid-prefill
+      # at 9,728 / 20,480 / 23,552 tokens and surfaced as goose "Network error: Stream decode error: error decoding
+      # response body" - the 180 s wall had been RE-APPLIED over BUG-1177's 900 s fix. The wall is the TOTAL request
+      # budget (prefill + generation), so it must cover a COLD, CONTENDED turn, not a warm one.
+      request_timeout_seconds: 900
       # The LIVE value the harness reads, declared here as its home (C12); a reader must never restate the number.
       request_timeout_home: '~/.config/goose/custom_providers/maxwell_omlx.json#timeout_seconds'
       # THE CLIENT'S OWN REGISTRY - the ONE declared home for a path a rail must read (2026-11-01, D-3283/BUG-1180).

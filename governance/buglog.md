@@ -58052,6 +58052,18 @@ full-matrix sweep was extended to the `def` signal, and the definition-only full
 tier never auto-merges: a miss falls through to the deterministic `concept_key` path, a wrong hit costs one review.
 The gate remains `enabled: false` until the owner says go.
 
+**Progress 2026-11-22 — OWNER-ENABLED (commit 57d84b41).** With D-3624 (a)–(d) RESOLVED + MEASURED, the owner
+approved the enable. `config/pipeline_config.yaml#stage6.concept_key_gate.embedding_recall.enabled` is now `true`,
+threshold held at **0.85** (deliberately stricter than the def-only optimal 0.70). Semantics are UNCHANGED and
+review-only: a definition-cosine recall routes the candidate to `concept_supersede_review` (owner review queue),
+**never** an auto-link; a miss falls through to the deterministic `concept_key` path; a wrong hit costs one review,
+not a link. The measured def-only full-matrix at 0.85 (FNR **10.42%** 20/192 / FPR **0.0186%** 40/215,367, recovers
+~89.6% of reworded-name pairs) is therefore SAFE to run: it is precision-first by design and the residual 10.4%
+miss is the deterministic gate's responsibility, not this tier's. Enable verified: stage6 concept-gate selftest
+**25/25 controls green** (16 deterministic/recall + 2 degradation/content_type forwarding + 7 live-vec0), the
+stage6/dedup/provenance test battery **48/48 green**, preflight commit rail **10/10 green**. This is the REVIEW-ONLY
+tier, never auto-merge (D-3624).
+
 ## BUG-1690 (MED, FIXED 2026-11-22) — check_governance_faces.py read an indented `#` shell comment as an INDEX heading via the case-insensitive MUST token
 
 `scripts/check_governance_faces.py` (D-2986 heading check) reported `buglog.md:55424 is an INDEX heading naming a

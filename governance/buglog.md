@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1716 decisions (census stamp 95b78a3e2deb2e49, 2026-11-19) · 1530 bugs (399 open / 1129 closed / 2 held; highest OPEN = BUG-1687) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1717 decisions (census stamp 88ac3177fcf27fe1, 2026-11-19) · 1531 bugs (400 open / 1129 closed / 2 held; highest OPEN = BUG-1689) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1716 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 973 · ⚖ ratified 163 | closed: ✅ resolved 449 · ⚪ superseded 27 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1716, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1717 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 973 · ⚖ ratified 164 | closed: ✅ resolved 449 · ⚪ superseded 27 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1717, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 399 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 18 · 🟧 HIGH 121 · 🟨 MED 207 · 🟩 LOW 53 · UNLABELLED 0 (BUG-757) of 399 open.
+> Open BUGS by severity (population = the census's 400 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 18 · 🟧 HIGH 122 · 🟨 MED 207 · 🟩 LOW 53 · UNLABELLED 0 (BUG-757) of 400 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -65,7 +65,7 @@
 >
 > **Open bugs, most severe first:** 🟥 BUG-1669 · 🟥 BUG-1675 · 🟥 BUG-1677 · 🟥 BUG-1679 · 🟥 BUG-1681 · 🟥 BUG-264 · 🟥 BUG-464 · 🟥 BUG-465 · 🟥 BUG-468 · 🟥 BUG-475 · 🟥 BUG-484 · 🟥 BUG-524.
 >
-> _the face is a VIEW: 12 of 399 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 400 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 <!-- GOV-INDEX:END -->
 
 <!-- GOV-HISTORY:START (D-2981/D-2986) - below this line a face makes NO LIVE CLAIM: the INDEX sections are declared HAND INDEXES (row-joined on every run of the rail, never the authority) and the rest is DATED HISTORY (append-only). The DERIVED block above is the ONE authority for the current state. -->
@@ -57937,3 +57937,62 @@ and two**, and without it the merged sheet would have double-weighted one model 
 never majority**. The negative arm is the **primary** arm — the question "does this labeller separate?" is
 answerable, "how many A are there?" is not, and `28/150` is a flag count rather than a prevalence (D-3273).
 No free-tier artifact may carry a rate; it may carry a ranking.
+
+
+## BUG-1689 (HIGH) — A RERUN RE-INSERTS 41.5% OF ITS OWN PRINCIPLES AS NEW ROWS, AND THE HARNESS THAT MEASURES IT EXITS CLEAN: S0→S1.5 reproduce to the byte, S2 reproduces 1 OF 521 bodies, and `concept_key` gates nothing (2026-11-22)
+
+**The measurement, on the tree's own idempotence harness.** `scripts/phase0_idempotency.py --diff` over
+`idem_a`/`idem_b` (same 16-book corpus, same chunker, same models, same `s5_code_sha256`, same taxonomy — the
+S5 fingerprints carry the identical `manifest_hash bda30643ffde96ee`, and the harness itself reports
+`corpus_confound: false`):
+
+| stage | rows A | rows B | identical | jaccard |
+|---|---:|---:|---:|---:|
+| stage0_convert / stage1_chunk / stage1_3_prefilter / stage1_5_embed_cluster | 16 / 6,746 / 1 / 699 | identical | identical | **1.0000** |
+| **stage2_extract** | 521 | 521 | **1** | **0.0010** |
+| stage4_merge / stage5_verify | 463 | 466 | 0 | 0.0000 |
+
+S5 metrics: `fb_id` intersection **199/463 (43.0%)**, `name` intersection 389 (84.4%), `body_hash_8field`
+intersection **0**, `shared_name_identical_definition` 199, `shared_name_different_definition` **190**.
+
+**The damage arithmetic.** 463 rows were produced; 391 of their concepts already existed in the other arm
+(`concept_key` recall **84.4%**), and 199 kept their `fb_id`. So **192 rows — 41.5% of the run — are a principle
+the store already holds, arriving under a new `fb_id`.** Because `fb_id` is the primary key and the S6 write is
+`INSERT OR REPLACE`, a different `fb_id` is not a replace: **it is an insert.** A rerun does not converge on a
+corpus, it accumulates beside it. This is the mechanism behind the duplicate-detection and singleton workstreams,
+and it is generation-independent (the same 16 books, twice).
+
+**Where it enters, and why the obvious suspect is innocent.** Chunking, prefill, embedding and clustering are
+**reproducible to the byte (jaccard 1.0000)** — so the D-2703 chunker hypothesis the harness was built to test is
+FALSIFIED, and the taxonomy/embedder/clusterer are cleared. The divergence is entirely S2. And it is not a
+declaration failure: `pipeline/omlx_call.py` sets `temperature` from
+`config/pipeline_config.yaml#models.generator.temperature` and **fails closed on any value other than 0.0**
+("R7 VIOLATION"); `stage2_engine.py` passes no seed, `top_p` or `top_k`. **Greedy decoding at temperature 0.0 is
+still not bit-reproducible on a continuously-batching server** — the batch composition differs between runs,
+which changes the floating-point reduction order — and S2 fans out concurrently, so the schedule necessarily
+differs. R7 is enforced and is still insufficient.
+
+**WHY IT SURVIVED: the instrument returns CLEAN on a total loss.** The harness reports
+`body_hash_8field.intersection = 0` and **exits 0**. Nothing downstream can go red on it, no rail reads
+`idem_a`/`idem_b`, and no script in this tree compares them. This is D-3411 §2's class — **a rule that exists
+somewhere nothing reads it** — in its purest form: the measurement exists, the verdict exists, and the verdict
+was never given a door.
+
+**The half-built fix, already ratified.** D-3118 (owner 2026-10-21) split the two identities precisely for this:
+`fb_id` = immutable storage key, `concept_key` = generation-invariant match key. **Phase A shipped** —
+`concept_key` is computed at write (`stage6_commit.py:871`) and **read by exactly one consumer**,
+`pipeline/evidence_accumulator.py`, for accumulation grouping. **It is not a commit-time dedup gate; no reader
+asks "does this concept already exist?" before inserting.** **Phase B (name+definition cosine recall) never
+shipped** — `default OFF`, its threshold still uncalibrated four weeks after D-3118 declared it
+"MEASURED-NECESSARY". Phase 0 receipt `a6323a7` recorded name floor 72%, body survival 0%, 28% paraphrase gap;
+today's 84.4% name recall is the same quantity, improved.
+
+**Fix, in order.** (1) Give the harness a verdict and a ladder line: *rerun identity recall ≥ declared floor*, with
+body survival REPORTED and never averaged into it. (2) Calibrate D-3118 Phase B's cosine threshold on the
+`idem_a`/`idem_b` same-`concept_key` positives against different-`concept_key` negatives, then land the gate at
+the S6 writer where D-3604's `edition_merge.py` already owns the five-class vocabulary — a reworded body must route
+to `unchanged`/`provenance_changed`, never fall through to `new`. (3) Do NOT try to make S2 deterministic: the
+sampler cannot be, and reproducibility belongs in the identity layer.
+
+Re-take (re-measures the headline — 41.5% re-insert, 1/521 body reproduction, exit code 0):
+python3 scripts/phase0_idempotency.py --diff

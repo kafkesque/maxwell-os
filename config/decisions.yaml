@@ -47150,3 +47150,161 @@ decisions:
     Continuing without the word is not, because then the ninth export happens the way the first eight did.
 
     '
+- id: D-3621
+  state: RATIFIED
+  category: REPRODUCIBILITY / IDENTITY / RERUN INVARIANT (C6, C12, R7, R9, D-2949, D-3107, D-3118, D-3604, D-3619, BUG-1689)
+  title: REPRODUCIBILITY CANNOT BE ASKED OF THE SAMPLER AND MUST BE CARRIED BY THE IDENTITY LAYER - S0 to S1.5 reproduce to the byte (jaccard 1.0000) while S2 reproduces 1 of 521 bodies, so an identical-input
+    rerun RE-INSERTS 41.5% of its own principles as new rows; D-3619's 3.3% is reclassified as a PROXIMITY count between two different runs, not a rerun-duplication rate
+  bugs:
+  - BUG-1689
+  supersedes:
+  - D-3619
+  supersedes_scope:
+    D-3619:
+    - clause:redundancy-interpretation
+  supersedes_note: 'BOUNDED: replaces ONE clause of D-3619 - the reading of its 112/3.3% figure as the cross-run duplication burden, and the union-commit redundancy estimate drawn from it. D-3619 stays
+    in force for its MEASUREMENT (112 concept twins at cosine >= 0.90 between corpus-pass-20261112 and rechunk-v4-20260929, 32 at >= 0.95, zero intra-run) and for every consequence it inherited from D-3615
+    (the serving door, the dated lag, no flip, no union-commit).'
+  files:
+  - governance/RERUN_REPRODUCIBILITY_AUDIT_20261122.md
+  - scripts/phase0_idempotency.py
+  - pipeline/dedup_identity.py
+  - pipeline/edition_merge.py
+  - pipeline/stage6_commit.py
+  decision: 'THE ONE SENTENCE. An identical-input rerun of s0-s5 RE-INSERTS 41.5% OF ITS OWN PRINCIPLES AS NEW ROWS
+
+    (BUG-1689): identity survives 84.4%, the body survives 0%, and the reason is that reproducibility was placed in
+
+    the wrong layer - S0 through S1.5 reproduce to the byte while S2 reproduces 1 of 521 bodies, so THE SAMPLER CANNOT
+
+    BE THE GUARANTEE and the identity layer must be.
+
+
+    1. THE MEASUREMENT, ON THE TREE''S OWN HARNESS, AND IT CLEARS FOUR SUSPECTS. `scripts/phase0_idempotency.py --diff`
+
+    over idem_a/idem_b - same 16-book corpus, same chunker, same models, same s5_code_sha256, same taxonomy, identical
+
+    `manifest_hash bda30643ffde96ee`, and the harness itself reports `corpus_confound: false` - reads: stage0_convert
+
+    1.0000, stage1_chunk 1.0000 (16 books, 6,746 chunks), stage1_3_prefilter 1.0000, stage1_5_embed_cluster 1.0000
+
+    (699 clusters), then **stage2_extract 0.0010 (521 rows in both arms, ONE identical)** and stage4_merge /
+
+    stage5_verify 0.0000. S5 metrics: fb_id intersection 199/463 (43.0%), name intersection 389 (84.4%),
+
+    body_hash_8field intersection ZERO, shared_name_identical_definition 199, shared_name_different_definition 190.
+
+    THE CHUNKER HYPOTHESIS THAT MOTIVATED THE HARNESS IS FALSIFIED, and the embedder, clusterer and taxonomy are
+
+    cleared with it. The drift is one stage.
+
+
+    2. THE DAMAGE ARITHMETIC, WHICH IS THE NUMBER TO REMEMBER. 463 rows were produced; 391 of their concepts already
+
+    existed in the other arm (concept_key recall 84.4%); 199 kept their fb_id. So 192 rows - 41.5% of the run - are a
+
+    principle the store already holds under a NEW fb_id. `fb_id` is the primary key and the S6 write is INSERT OR
+
+    REPLACE, so a different fb_id is NOT a replace: it is an INSERT. A rerun does not converge on a corpus, it
+
+    ACCUMULATES BESIDE IT. This is the generation-independent mechanism behind the duplicate and singleton
+
+    workstreams, and it is why "rerun the corpus to clean it up" cannot clean anything up.
+
+
+    3. R7 IS ENFORCED AND IS STILL INSUFFICIENT - so this is NOT a rule-violation story. `pipeline/omlx_call.py` sets
+
+    temperature from `config/pipeline_config.yaml#models.generator.temperature` and FAILS CLOSED on any value other
+
+    than 0.0 ("R7 VIOLATION"); `stage2_engine.py` passes no seed, top_p or top_k. Greedy decoding at temperature 0.0
+
+    is still not bit-reproducible on a continuously-batching server, because the batch composition differs between
+
+    runs and changes the floating-point reduction order, and S2 fans out concurrently so the schedule necessarily
+
+    differs. NO FIX IS OWED TO THE SAMPLER AND NO FIX MAY BE ATTEMPTED THERE: asking a generator to say the same
+
+    thing twice is not a property this stack can deliver, and a pipeline whose only defence against re-generating a
+
+    claim is the model''s own verbosity has no defence.
+
+
+    4. THE INVARIANT MOVES DOWNSTREAM, AND THE DOOR IS ALREADY BUILT. D-3118 (owner 2026-10-21) split the two
+
+    identities for exactly this: fb_id = immutable storage key, concept_key = generation-invariant match key. Phase A
+
+    shipped - `concept_key` is computed at write (stage6_commit.py:871) - and is READ BY EXACTLY ONE CONSUMER
+
+    (pipeline/evidence_accumulator.py, for accumulation grouping). IT IS NOT A COMMIT-TIME DEDUP GATE: no reader asks
+
+    "does this concept already exist?" before inserting. Phase B (name+definition cosine recall) never shipped, is
+
+    default OFF, and its threshold is still uncalibrated four weeks after D-3118 called it MEASURED-NECESSARY. The
+
+    enforcement point already exists beside it: pipeline/edition_merge.py (D-3604, BUG-1622) owns the five-class
+
+    merge vocabulary, and a reworded body must route to `unchanged` or `provenance_changed` rather than falling
+
+    through to `new`.
+
+
+    5. WHY IT SURVIVED, AND THE RULE THIS RECORD ADDS. The harness reports body_hash_8field intersection ZERO AND
+
+    EXITS 0, and no script in this tree reads idem_a/idem_b. The measurement exists, the verdict exists, and the
+
+    verdict was never given a door - D-3411 section 2''s class in its purest form. THE RULE: AN INSTRUMENT THAT
+
+    COMPUTES A REPRODUCIBILITY LOSS IS NOT AN INSTRUMENT UNTIL IT HAS AN EXIT CODE AND A LADDER LINE. The idempotence
+
+    harness therefore gains a VERDICT - rerun identity recall at or above a declared floor - with body survival
+
+    REPORTED and never averaged into the identity number, because two quantities on different scales averaged are a
+
+    reading that describes neither (D-3361).
+
+
+    6. D-3619''s 3.3% IS RECLASSIFIED, NOT DISPUTED, AND THIS IS THE HONEST CORRECTION OF THE SITTING. D-3619 measured
+
+    112 concept twins at cosine >= 0.90 between corpus-pass-20261112 (3,401 rows) and rechunk-v4-20260929 (7,649
+
+    rows). That measurement stands. What does NOT stand is reading it as the cross-run duplication burden or as the
+
+    redundancy a union-commit would add - because those two runs are NOT a rerun (six declared inputs differ:
+
+    manifest_hash f92cf2dbfa71d053 vs f87744c4b31160bc, taxonomy v9 vs v5.7, nli_aggregation and
+
+    nli_pass_threshold present in one and absent in the other, pipeline_commit 5b43f65c vs 421bd35, different
+
+    s4_checkpoint_sha256), and because the duplicate question is an IDENTITY question, which `concept_key` answers
+
+    and cosine does not - `pipeline_config.yaml:1325` already warns that bge-m3 STS measures semantic relatedness,
+
+    NOT paraphrase. A proximity count and a duplication rate are two different quantities, and treating 3.3% as the
+
+    second understates a rerun''s effect by an order of magnitude.
+
+
+    7. WHAT IS NOT CLAIMED. Not claimed: that S2 drifts SEMANTICALLY - every changed body inspected is
+
+    paraphrase-identical; this is decode-level, not meaning-level. Not claimed: that corpus-pass is 96.7% new
+
+    material - that number compared two different instruments and is withdrawn as a drift measure. Not claimed: that
+
+    41.5% generalises to corpus-pass vs rechunk-v4 - it is measured on a 16-book, 463-row, identical-input rerun and
+
+    establishes the MECHANISM and its ORDER OF MAGNITUDE. Not claimed: that anything must be re-extracted; the
+
+    existing corpus is not in question, only what the NEXT rerun is allowed to add.
+
+
+    8. THE ORDER OF WORK THIS IMPOSES. (a) Give phase0_idempotency.py a verdict and a ladder line. (b) Calibrate
+
+    D-3118 Phase B''s threshold on the idem_a/idem_b SAME-concept_key positives against DIFFERENT-concept_key
+
+    negatives - the one number four weeks of governance have been waiting for - then land the gate at the S6 writer
+
+    through edition_merge.py''s declared five classes. (c) Never again quote a cosine proximity count as a duplication
+
+    rate. (d) Do not spend a sitting trying to make the generator reproducible.
+
+    '

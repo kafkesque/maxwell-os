@@ -585,6 +585,7 @@ may_touch:
 - governance/CROSS_RUN_DUPLICATE_VERDICT_20261122.md   # 2026-11-22: D-3619 - the certified cross-run duplicate verdict measured on the dense index
 - governance/BUG288_EVIDENCE_SURFACE_AUDIT_20261122.md   # 2026-11-22: BUG-288 - the evidence-surface audit and its four additive, independently reversible steps
 - governance/FREE_TIER_CORPUS_EXPORT_FINDING_20261122.md   # 2026-11-22: D-3620/BUG-1687 - the finding that eight corpus-derived labelling exports left the machine under NO declared brief kind and NO receipt
+- governance/RERUN_REPRODUCIBILITY_AUDIT_20261122.md   # 2026-11-22: D-3621/BUG-1689 - the rerun audit: S0-S1.5 jaccard 1.0000, S2 0.0010, 41.5% of an identical-input rerun re-inserts as new rows
 will_not_touch:
 - governance/F11_*
 - governance/ANCHOR_RULER_CONSOLIDATED_*.csv
@@ -3186,3 +3187,8 @@ widening_log:
   actor: assistant
   owner_ack: "the owner's standing instruction for this sitting: 'I ran the manual steps 1 commit check if it worked' - i.e. the commit is expected to LAND. The widening is not an evidential claim and grants nothing new to the corpus: it is the rail's OWN named remedy ('widen may_touch ... or revert the file'), applied to eleven governance artifacts this sitting already produced."
   addendum: "FORM widening, eleven NAMED paths, all under governance/ and all read-only evidence artifacts (sheets, prompts, verdicts, an audit). Why they exist at all: D-3618 withdrew the GROUNDED limb because it had been measured against the principle's own definition, D-3619 certified the cross-run duplicate count on the dense index instead of a token proxy, and both verdicts are only re-readable if the sheets they were drawn from are COMMITTED. Why it is logged rather than assumed: the four prior widenings that were recorded but never granted are the BUG-548 class, and a widening log entry that may_touch does not back is exactly that fault. NOT granted and NOT requested: no config/*.yaml, no pipeline/*.py, no governed register (DECISION-LOG.md, config/decisions.yaml and governance/buglog.md are already inside may_touch and are written only through their declared doors)."
+
+- date: '2026-11-22'
+  actor: assistant
+  owner_ack: "same sitting, same instruction ('check if it worked'); the owner's follow-up question - why a rerun of the same books yields 'new' principles - is answered by an audit artifact that must be COMMITTED or the measurement cannot be re-read."
+  addendum: "FORM widening, ONE named path: governance/RERUN_REPRODUCIBILITY_AUDIT_20261122.md. It is a read-only measurement drawn from artifacts already in the tree (the idem_a/idem_b S5 checkpoints and the declared harness scripts/phase0_idempotency.py --diff); nothing new becomes writable and no config, pipeline module or register is granted. Logged rather than assumed because a widening that appears in may_touch with no sentence beside it is the BUG-548 shape."

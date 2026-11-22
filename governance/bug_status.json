@@ -2,14 +2,14 @@
   "schema_version": "1.2",
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
-  "total_ids": 1530,
-  "open_n": 399,
+  "total_ids": 1531,
+  "open_n": 400,
   "closed_n": 1129,
   "held_n": 2,
   "c15_threshold": 5,
   "c15_must_append_to_handoffs": true,
   "divergent_n": 0,
-  "must_fix_n": 399,
+  "must_fix_n": 400,
   "waived_n": 0,
   "waived": [],
   "waiver_expired": [],
@@ -4646,6 +4646,21 @@
         "temp/claude002.md",
         "temp/gemini002.md",
         "temp/kimi002.md"
+      ]
+    },
+    {
+      "id": "BUG-1689",
+      "title": "(HIGH) \u2014 A RERUN RE-INSERTS 41.5% OF ITS OWN PRINCIPLES AS NEW ROWS, AND THE HARNESS THAT MEASURES IT EXITS CLEAN: S0\u2192S1.5 reproduce to the",
+      "events": 1,
+      "retake": true,
+      "artifacts": [
+        "config/pipeline_config.yaml",
+        "edition_merge.py",
+        "pipeline/evidence_accumulator.py",
+        "pipeline/omlx_call.py",
+        "scripts/phase0_idempotency.py",
+        "stage2_engine.py",
+        "stage6_commit.py"
       ]
     }
   ],

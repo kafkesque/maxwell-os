@@ -261,6 +261,12 @@ def decide_embedding_recall(
     except Exception as exc:
         _note_degradation(f"pack failed: {exc}")
         return None, "", None
+    # D-3624 (c): the packed vector IS the definition_embedding the commit writer will store for this
+    # row, so stash it on the candidate to avoid a second embed at `insert_embedding` (double-embed
+    # cost). The stash is a private key — `insert_fb` reads explicit columns only, never `**fb`, so it
+    # can neither leak into the fbs row nor collide with a real column. Reusing the EXACT vector the
+    # recall compared against also guarantees the stored vector is the one that was ranked (consistency).
+    fb["_definition_embedding_blob"] = query_blob
     if nearest_fn is None:
         nearest_fn = _vec0_nearest
     try:

@@ -540,11 +540,18 @@ def assert_vector_integrity(conn: sqlite3.Connection) -> tuple[bool, str]:
     return True, f"  ✅ Vector: READY {n_vec}/{n_fbs} (rowid-verified)"
 
 
-def insert_embedding(conn: sqlite3.Connection, rowid: int, definition: str) -> bool:
+def insert_embedding(conn: sqlite3.Connection, rowid: int, definition: str,
+                     *, blob: bytes | None = None) -> bool:
     """BUG-004 FIX: Pre-compute and store embedding for vector search.
 
     Embeds the definition once at commit time and stores in vec_fbs.
     Eliminates O(n) re-embedding on every search_vector() query.
+
+    D-3624 (c): ``blob`` is the already-packed float32 vector the concept gate's
+    embedding-recall tier computed for this same row (a private ``_definition_embedding_blob``
+    stash). When present it is inserted AS-IS, so a candidate that reached the recall tier is
+    embedded ONCE, not twice. Absent (recall off, recall not reached, or embed failed there) →
+    embed here as before.
 
     D2509 (M1 fix): route through pipeline.embeddings.embed_texts_bge_m3
     (Matryoshka 512d + L2-normalized) instead of ollama_embed.batch_embed
@@ -553,6 +560,13 @@ def insert_embedding(conn: sqlite3.Connection, rowid: int, definition: str) -> b
     misranked or errored even after sqlite-vec loaded.
     """
     try:
+        if blob:
+            conn.execute(
+                "INSERT INTO vec_fbs(rowid, definition_embedding) VALUES (?, ?)",
+                (rowid, blob),
+            )
+            return True
+
         import struct
 
         from pipeline.embeddings import embed_texts_bge_m3
@@ -1643,7 +1657,7 @@ def run_stage6(export_only: bool = False):
                                 f"stage6: could not retire stale vector rowid={stale_rowid} "
                                 f"for {fb.get('fb_id')!r} (BUG-387/D-359)"
                             )
-                    insert_embedding(conn, rowid, definition)
+                    insert_embedding(conn, rowid, definition, blob=fb.get("_definition_embedding_blob"))
             else:
                 failed += 1
                 commit_status[fb["fb_id"]] = "FAILED"

@@ -291,12 +291,18 @@ def stage_code_fingerprint(stage_key: str) -> str:
     return h.hexdigest()[:16]
 
 
-def stage_code_fingerprint_path(checkpoint_path) -> Path:
-    """The sidecar path that stores a checkpoint's producing-code fingerprint."""
-    return Path(str(checkpoint_path) + ".code_fingerprint")
+def stage_code_fingerprint_path(checkpoint_path, *, suffix: str = ".code_fingerprint") -> Path:
+    """The sidecar path that stores a checkpoint's producing-code fingerprint.
+
+    ``suffix`` lets a SECOND producer on the SAME checkpoint keep a distinct sidecar
+    (BUG-1692): stage2_extract owns ``.code_fingerprint``; stage2_relabel, which rewrites the
+    SAME checkpoint's ``extraction_type`` field, owns ``.relabel_code_fingerprint`` — so its
+    write can never clobber extract's, and its resume check can never read extract's.
+    """
+    return Path(str(checkpoint_path) + suffix)
 
 
-def write_stage_code_fingerprint(checkpoint_path, stage_key: str) -> str:
+def write_stage_code_fingerprint(checkpoint_path, stage_key: str, *, suffix: str = ".code_fingerprint") -> str:
     """Persist the current code fingerprint beside ``checkpoint_path`` (crash-safe, C6).
 
     Returns the persisted fingerprint id, or ``""`` when the write could not be VERIFIED.
@@ -317,7 +323,7 @@ def write_stage_code_fingerprint(checkpoint_path, stage_key: str) -> str:
     would convert a bad sidecar into a dead 19-hour run.
     """
     fp = stage_code_fingerprint(stage_key)
-    sidecar = stage_code_fingerprint_path(checkpoint_path)
+    sidecar = stage_code_fingerprint_path(checkpoint_path, suffix=suffix)
     sidecar.parent.mkdir(parents=True, exist_ok=True)
     payload = json.dumps({"fingerprint_id": fp, "stage_key": stage_key}, sort_keys=True)
 
@@ -359,9 +365,9 @@ def write_stage_code_fingerprint(checkpoint_path, stage_key: str) -> str:
     return fp
 
 
-def read_stage_code_fingerprint(checkpoint_path) -> str | None:
+def read_stage_code_fingerprint(checkpoint_path, *, suffix: str = ".code_fingerprint") -> str | None:
     """Return the stored code fingerprint id, or None when absent/unreadable."""
-    sidecar = stage_code_fingerprint_path(checkpoint_path)
+    sidecar = stage_code_fingerprint_path(checkpoint_path, suffix=suffix)
     if not sidecar.exists():
         return None
     try:
@@ -370,7 +376,7 @@ def read_stage_code_fingerprint(checkpoint_path) -> str | None:
         return None
 
 
-def check_stage_code_fingerprint(checkpoint_path, stage_key: str) -> None:
+def check_stage_code_fingerprint(checkpoint_path, stage_key: str, *, suffix: str = ".code_fingerprint") -> None:
     """BUG-614: refuse to resume a checkpoint whose producing code has drifted.
 
     Fail-closed ONLY on a mismatch — a stored fingerprint that no longer equals the
@@ -378,7 +384,7 @@ def check_stage_code_fingerprint(checkpoint_path, stage_key: str) -> None:
     resume unchanged: the mechanism is introduced incrementally without forcing a
     re-run of every legacy checkpoint.
     """
-    stored = read_stage_code_fingerprint(checkpoint_path)
+    stored = read_stage_code_fingerprint(checkpoint_path, suffix=suffix)
     if stored is None:
         return
     current = stage_code_fingerprint(stage_key)

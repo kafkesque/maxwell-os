@@ -859,6 +859,20 @@ stage2:
     - pipeline/stage2_resume.py
     - pipeline/stage2_schema.py
     - pipeline/io_guard.py
+stage2_relabel:
+  #: BUG-1692 (2026-11-22): stage2_relabel_extraction_type.py re-judges `extraction_type` on the SAME
+  #: STAGE2_CHECKPOINT stage2_extract wrote, so it needs its OWN code-fingerprint key (a distinct file
+  #: list) and its OWN sidecar suffix (`.relabel_code_fingerprint`, not extract's `.code_fingerprint`).
+  #: Folding it into the shared stage2 key would over-refuse: relabel re-judges ALREADY-EXTRACTED fields,
+  #: so an extract-code drift must NOT block a relabel resume, and a relabel-prompt drift must NOT be
+  #: invisible (BUG-614 class). The list below is the modules that decide the relabel OUTPUT: the driver
+  #: (SYSTEM_PROMPT + _DECISION_ORDER + _build_prompt + _extract_label live here), the label vocabulary
+  #: (EXTRACTION_TYPES), and the writer primitive (io_guard). Same shape as stage2's list, minus the
+  #: extract-specific engine/resume/schema.
+  fingerprint_files:
+    - pipeline/stage2_relabel_extraction_type.py
+    - pipeline/content_types.py
+    - pipeline/io_guard.py
 stage2_supervisor:
   #: BUG-1434 (2026-11-14): a 19-93 hour run has NO heartbeat — the only sign of life is the checkpoint's
   #: mtime stepping every 5 clusters (~75 s at 14.9 s/cluster), so a silent death at hour 12 looks exactly like

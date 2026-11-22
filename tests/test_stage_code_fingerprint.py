@@ -124,3 +124,58 @@ def test_sidecar_write_failure_is_loud_and_leaves_nothing(tmp_path, monkeypatch,
     assert stamp.write_stage_code_fingerprint(ckpt, "stage0") == ""
     assert not stamp.stage_code_fingerprint_path(ckpt).exists()
     assert "NO code fingerprint" in capsys.readouterr().err
+
+
+def test_suffix_sidecars_are_distinct_and_do_not_clobber(tmp_path):
+    """BUG-1692: two producers on ONE checkpoint keep DISTINCT sidecars.
+
+    stage2_extract owns `.code_fingerprint`; stage2_relabel owns `.relabel_code_fingerprint`.
+    Writing one must not clobber the other, and a read/check keyed on one suffix must never see
+    the other's sidecar.
+    """
+    ckpt = tmp_path / "checkpoint.jsonl"
+    fp_extract = stamp.write_stage_code_fingerprint(ckpt, "stage2", suffix=".code_fingerprint")
+    fp_relabel = stamp.write_stage_code_fingerprint(
+        ckpt, "stage2_relabel", suffix=".relabel_code_fingerprint"
+    )
+    extract_sidecar = stamp.stage_code_fingerprint_path(ckpt, suffix=".code_fingerprint")
+    relabel_sidecar = stamp.stage_code_fingerprint_path(ckpt, suffix=".relabel_code_fingerprint")
+    assert extract_sidecar.exists() and relabel_sidecar.exists()
+    # Both sidecars survive independently: relabel's write did not clobber extract's.
+    assert json.loads(extract_sidecar.read_text(encoding="utf-8"))["fingerprint_id"] == fp_extract
+    assert json.loads(relabel_sidecar.read_text(encoding="utf-8"))["fingerprint_id"] == fp_relabel
+    # Each read/check is keyed on ITS OWN suffix.
+    assert stamp.read_stage_code_fingerprint(ckpt, suffix=".code_fingerprint") == fp_extract
+    assert stamp.read_stage_code_fingerprint(ckpt, suffix=".relabel_code_fingerprint") == fp_relabel
+    stamp.check_stage_code_fingerprint(ckpt, "stage2", suffix=".code_fingerprint")  # no raise
+    stamp.check_stage_code_fingerprint(ckpt, "stage2_relabel", suffix=".relabel_code_fingerprint")  # no raise
+
+
+def test_relabel_check_never_reads_extract_sidecar(tmp_path):
+    """BUG-1692 over-refusal guard: a relabel resume check must NOT refuse on extract-code drift.
+
+    Extract's `.code_fingerprint` is deliberately STALE while relabel's own sidecar holds the
+    current code; a relabel check keyed on `.relabel_code_fingerprint` must pass (it re-judges
+    already-extracted fields, so extract drift is not its concern).
+    """
+    ckpt = tmp_path / "checkpoint.jsonl"
+    stamp.write_stage_code_fingerprint(ckpt, "stage2_relabel", suffix=".relabel_code_fingerprint")
+    extract_sidecar = stamp.stage_code_fingerprint_path(ckpt, suffix=".code_fingerprint")
+    extract_sidecar.write_text(
+        json.dumps({"fingerprint_id": "deadbeefdeadbeef", "stage_key": "stage2"}) + "\n",
+        encoding="utf-8",
+    )
+    stamp.check_stage_code_fingerprint(ckpt, "stage2_relabel", suffix=".relabel_code_fingerprint")  # no raise
+
+
+def test_relabel_check_refuses_on_own_drift(tmp_path):
+    """BUG-1692 under-refusal guard: relabel's OWN sidecar mismatch MUST refuse (BUG-614 class)."""
+    ckpt = tmp_path / "checkpoint.jsonl"
+    stamp.write_stage_code_fingerprint(ckpt, "stage2_relabel", suffix=".relabel_code_fingerprint")
+    relabel_sidecar = stamp.stage_code_fingerprint_path(ckpt, suffix=".relabel_code_fingerprint")
+    relabel_sidecar.write_text(
+        json.dumps({"fingerprint_id": "deadbeefdeadbeef", "stage_key": "stage2_relabel"}) + "\n",
+        encoding="utf-8",
+    )
+    with pytest.raises(RuntimeError, match="code fingerprint mismatch"):
+        stamp.check_stage_code_fingerprint(ckpt, "stage2_relabel", suffix=".relabel_code_fingerprint")

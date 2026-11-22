@@ -66,6 +66,14 @@ from pipeline.pipeline_paths import (
     VERIFY_REASONING_OFF_MODELS,
     VERIFY_REASONING_OFF_PREFIX,
 )
+from pipeline.stamp import check_stage_code_fingerprint, write_stage_code_fingerprint
+
+# BUG-1692: this script rewrites the SAME STAGE2_CHECKPOINT stage2_extract produces, so its code
+# fingerprint MUST NOT share extract's `.code_fingerprint` sidecar. It owns a distinct
+# `.relabel_code_fingerprint` (a suffix-aware stage_code_fingerprint_path) — so its write can never
+# clobber extract's, and its resume check can never read extract's. The producing-code file list is
+# `stage2_relabel.fingerprint_files` in config/pipeline_config.yaml.
+RELABEL_FINGERPRINT_SUFFIX: str = ".relabel_code_fingerprint"
 
 
 SYSTEM_PROMPT: str = "You are a precise JSON generator. Return ONLY valid JSON. No markdown."
@@ -257,6 +265,10 @@ def relabel(checkpoint_path: str, *, dry_run: bool, limit: int | None,
             model: str = GEN_MODEL,
             cross_family_model: str = RELABEL_CROSS_FAMILY_MODEL) -> dict:
     checkpoint_path = str(Path(checkpoint_path))
+    if resume:
+        # BUG-1692 (BUG-614 class): refuse to resume a relabel whose producing code drifted. Keyed on
+        # the RELABEL sidecar (suffix-aware) so it can never read extract's `.code_fingerprint`.
+        check_stage_code_fingerprint(checkpoint_path, "stage2_relabel", suffix=RELABEL_FINGERPRINT_SUFFIX)
     lock_path = _acquire_lock(checkpoint_path)
     records = load_jsonl(checkpoint_path, context="relabel checkpoint")
 
@@ -412,6 +424,9 @@ def relabel(checkpoint_path: str, *, dry_run: bool, limit: int | None,
         load_jsonl(checkpoint_path, context="relabel self-check")
         if progress_path.exists():
             progress_path.unlink()
+        # BUG-1692: bind the relabel'd checkpoint to THIS script's producing code, in its OWN sidecar
+        # (`.relabel_code_fingerprint`) so the write never clobbers stage2_extract's `.code_fingerprint`.
+        write_stage_code_fingerprint(checkpoint_path, "stage2_relabel", suffix=RELABEL_FINGERPRINT_SUFFIX)
 
     after = _dist(records)
     print(f"   after : {dict(after)}")

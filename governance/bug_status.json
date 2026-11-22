@@ -2,14 +2,14 @@
   "schema_version": "1.2",
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
-  "total_ids": 1524,
-  "open_n": 395,
+  "total_ids": 1526,
+  "open_n": 397,
   "closed_n": 1127,
   "held_n": 2,
   "c15_threshold": 5,
   "c15_must_append_to_handoffs": true,
   "divergent_n": 0,
-  "must_fix_n": 395,
+  "must_fix_n": 397,
   "waived_n": 0,
   "waived": [],
   "waiver_expired": [],
@@ -4589,6 +4589,35 @@
       "artifacts": [
         "BUG289_IDENTITY_REPAIR_receipt.json",
         "config/instruments.yaml"
+      ]
+    },
+    {
+      "id": "BUG-1683",
+      "title": "(HIGH) \u2014 the S4 artifacts were never a PARTITION BY ROLE: 27 rows whose router verdict was `quarantine` and 1 stamped `growth_edge` sat in",
+      "events": 1,
+      "retake": true,
+      "artifacts": [
+        "checkpoint.jsonl",
+        "config/instruments.yaml",
+        "corpus-pass-20261112/population_repair.json",
+        "growth_edges.jsonl",
+        "pipeline/s4_population.py",
+        "pipeline/stage4_merge.py",
+        "preflight_checkpoint_check.py",
+        "quarantined.jsonl",
+        "scripts/check_instrument_selftests.py",
+        "scripts/pre_s6_gate.py"
+      ]
+    },
+    {
+      "id": "BUG-1684",
+      "title": "(HIGH) \u2014 the S4 HOLD shelf is written as a per-run SNAPSHOT: a resume that quarantines anything rewrites `quarantined.jsonl` from only the",
+      "events": 1,
+      "retake": true,
+      "artifacts": [
+        "pipeline/stage4_merge.py",
+        "pipeline/stage4_merge/corpus-pass-20261112/quarantined.jsonl",
+        "stage4_merge.py"
       ]
     }
   ],

@@ -29,6 +29,11 @@ from pipeline.pipeline_paths import (  # noqa: E402
     STAGE4_CHECKPOINT,
     STAGE5_CHECKPOINT,
 )
+from pipeline.s4_population import (  # noqa: E402  — D-3614: the artifact population contract
+    declared_allowances,
+    populations,
+)
+from pipeline.s4_population import faults as population_faults  # noqa: E402
 
 
 def _load_jsonl(path: Path) -> list[dict]:
@@ -75,6 +80,22 @@ def _declared_failed() -> int:
     return 0
 
 
+def _declared_routed() -> int:
+    """D-3614: records a RECEIPTED population repair moved out of the S4 checkpoint.
+
+    Read from the repair receipt's own `moves` list, never typed: the authoritative S2-derived total
+    must not move, so a legitimate routing says what it routed instead of the guard being relaxed.
+    """
+    receipt = STAGE4_CHECKPOINT.parent / "population_repair.json"
+    if not receipt.exists():
+        return 0
+    try:
+        return int(json.loads(receipt.read_text(encoding="utf-8").strip().splitlines()[0]).get("checkpoint_rows_removed") or 0)
+    except Exception as exc:  # noqa: BLE001 — C16: loud, and the count check fails closed without it
+        print(f"⚠️  population_repair.json unreadable: {exc} (C16)")
+        return 0
+
+
 def _severe_evidence_ids(fbs: list[dict]) -> set[str]:
     """Reuse the S5 evidence-cleanliness gate (BUG-181#1/BUG-202 fail-closed)."""
     from pipeline.stage5_verify import _evidence_cleanliness_gate
@@ -93,12 +114,13 @@ def main() -> int:
     # 1. record count
     expected = _expected_count()
     declared = _declared_failed()
+    routed = _declared_routed()
     if expected is None:
         print("⚠️  no .expected_count.json sidecar — cannot verify count (proceeding, WARN)")
-    elif n + declared != expected:
-        problems.append(f"record count {n} + declared-failed {declared} != expected {expected}")
+    elif n + declared + routed != expected:
+        problems.append(f"record count {n} + declared-failed {declared} + declared-routed {routed} != expected {expected}")
     else:
-        print(f"✅ record count {n} + declared-failed {declared} == expected {expected}")
+        print(f"✅ record count {n} + declared-failed {declared} + declared-routed {routed} == expected {expected}")
 
     # 2. boundary — _load_jsonl() above already raises on any non-standalone-JSON
     # line (BUG-188 partial-tail class); whole-record truncation is caught by the
@@ -221,6 +243,36 @@ def main() -> int:
                           "calibration gold set is still owner-owed, and nothing is rewritten here")
         except Exception as e:
             problems.append(f"non-principle ingest set could not be validated (D2590 fail-closed): {e}")
+
+    # ── D-3614: the S4 ARTIFACT POPULATION CONTRACT ─────────────────────────────
+    # The commit population is the S5 checkpoint, and it is a PRINCIPLE population: a row whose role
+    # is anything else commits a non-principle object into the fbs table under a role no gate reads.
+    # This is the gate that would have caught the 28 rows (27 `quarantine` + 1 `growth_edge`) BEFORE
+    # S6 rolled back a 3,439-row transaction, and it costs one pass over rows already in memory.
+    off_role = [r for r in fbs if str(r.get("content_type") or "").strip() != "principle"]
+    if off_role:
+        for r in off_role[:40]:
+            problems.append(
+                f"S5 commit population holds a NON-PRINCIPLE row: fb_id {str(r.get('fb_id') or '')[:12]} "
+                f"({str(r.get('name') or '?')[:48]!r}) stamped {str(r.get('content_type') or 'ABSENT')!r} — "
+                "re-run S5 after `python3 pipeline/s4_population.py --apply` (D-3614)"
+            )
+        if len(off_role) > 40:
+            problems.append(f"... and {len(off_role) - 40} more off-role row(s) in the S5 commit population")
+    else:
+        print(f"✅ D-3614 commit population: all {n} rows declare role 'principle'")
+    try:
+        s4_dir = STAGE4_CHECKPOINT.parent
+        pops = populations(s4_dir)
+        allow = declared_allowances(s4_dir)
+        pop_faults = population_faults(pops, allowed=allow)
+        problems.extend(f"D-3614 S4 artifact population: {f}" for f in pop_faults)
+        if not pop_faults:
+            print("✅ D-3614 S4 artifact population: "
+                  + ", ".join(f"{len(v)} {k}" for k, v in pops.items())
+                  + f"; {sum(len(v) for v in allow.values())} row(s) declared as named exclusions")
+    except Exception as e:
+        problems.append(f"S4 artifact population could not be validated (D-3614 fail-closed): {e}")
 
     if problems:
         print("\n❌ PRE-S6 GATE FAILED — HOLD S6:")

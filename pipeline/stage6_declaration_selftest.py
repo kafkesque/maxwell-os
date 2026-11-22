@@ -161,6 +161,32 @@ def selftest() -> int:
             str(p),
         ))
 
+        # 8 D-3614 NAMED EXCLUSIONS — the kind whose claim is about NAMED RECORDS, so a NON-EMPTY tier
+        # does not falsify it. The positive half: the same four exclusions now sit beside ONE committed
+        # tier row (the growth_edge record the population repair restored to its own sidecar).
+        p = verify_non_fb_tier_declaration(
+            _declaration(list(good_rows), declaration="named_exclusions"),
+            _receipt(("aaa1", "principle"), ("bbb2", "principle"), tier_rows=1),
+        )
+        controls.append((
+            "D-3614 positive: `named_exclusions` survives a NON-EMPTY tier (the claim is the records, not the count)",
+            not p,
+            str(p),
+        ))
+
+        # 9 D-3614 HARD NEGATIVE — the new kind must NOT buy amnesty: an UNDECLARED drop beside a
+        # committed tier row is still refused. This is the control that stops the kind from becoming a
+        # licence, and it is the one a reader would skip.
+        p = verify_non_fb_tier_declaration(
+            _declaration([good_rows[0]], declaration="named_exclusions"),
+            _receipt(("aaa1", "principle"), ("bbb2", "principle"), tier_rows=1),
+        )
+        controls.append((
+            "D-3614 hard negative: `named_exclusions` cannot hide an UNDECLARED drop",
+            any("not declared" in s or "bbb2" in s for s in p),
+            str(p),
+        ))
+
     ok = 0
     for label, passed, detail in controls:
         print(f"{'PASS' if passed else 'FAIL'}  {label}")

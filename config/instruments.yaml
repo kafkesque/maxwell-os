@@ -66,6 +66,24 @@ instruments:
       ISBN label sits under no other ISBN-labelled number in a bibliography shape — the observed multi-ISBN
       cases are FORMAT PAIRS of one work (measured examples: 9780262048903 / 9780262378123 for The AI
       Playbook), so the known false-merge surface is a quoted ISBN, not a format pair (BUG-1682).
+  - id: s4_population
+    command: [python3, pipeline/s4_population.py, --selftest]
+    used_in:
+      - D-3614 S4 artifact population contract (and BUG-1683, BUG-1681's mirror image)
+    known_positive_label: HARD POSITIVE
+    hard_negative_label: HARD NEGATIVE
+    hard_negative_note: >-
+      TWO hard negatives, because the cheap one is worthless here: (a) a LEGITIMATE principle row in the
+      principle checkpoint must not be flagged (a verifier that fires on the population it is keeping is an
+      outage), and (b) a sidecar row sitting in its OWN home must not be MOVED (the over-reach that would
+      empty every sidecar the first time the repair ran). Control 5 is the mirror fault — a `principle`-stamped
+      row inside growth_edges.jsonl, i.e. BUG-1681 itself — so the check is proved in BOTH directions.
+    known_limits: >-
+      It judges PLACEMENT, not correctness of the role: it cannot tell whether `quarantine` is the right
+      verdict for the 27 rows it moved, only that a `quarantine` row does not belong in the principle
+      checkpoint. It also repairs only the checkpoint — a role sidecar's mis-stamped row is left in place and
+      must be DECLARED (BUG-1681's declaration is the receipt for the 4 such rows in growth_edges.jsonl),
+      because silently moving rows between sidecars is how a corpus loses records without a receipt.
   - id: stage6_run_declaration
     command: [python3, pipeline/stage6_commit.py, --selftest-declaration]
     used_in:

@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1709 decisions (census stamp 6d5867f176d120af, 2026-11-19) · 1524 bugs (395 open / 1127 closed / 2 held; highest OPEN = BUG-1682) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1710 decisions (census stamp ccd6c45899aa92fd, 2026-11-19) · 1526 bugs (397 open / 1127 closed / 2 held; highest OPEN = BUG-1684) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1709 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 970 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1709, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1710 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 971 · ⚖ ratified 160 | closed: ✅ resolved 449 · ⚪ superseded 26 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1710, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 395 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 18 · 🟧 HIGH 117 · 🟨 MED 207 · 🟩 LOW 53 · UNLABELLED 0 (BUG-757) of 395 open.
+> Open BUGS by severity (population = the census's 397 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 18 · 🟧 HIGH 119 · 🟨 MED 207 · 🟩 LOW 53 · UNLABELLED 0 (BUG-757) of 397 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -65,7 +65,7 @@
 >
 > **Open bugs, most severe first:** 🟥 BUG-1669 · 🟥 BUG-1675 · 🟥 BUG-1677 · 🟥 BUG-1679 · 🟥 BUG-1681 · 🟥 BUG-264 · 🟥 BUG-464 · 🟥 BUG-465 · 🟥 BUG-468 · 🟥 BUG-475 · 🟥 BUG-484 · 🟥 BUG-524.
 >
-> _the face is a VIEW: 12 of 395 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 397 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 <!-- GOV-INDEX:END -->
 
 <!-- GOV-HISTORY:START (D-2981/D-2986) - below this line a face makes NO LIVE CLAIM: the INDEX sections are declared HAND INDEXES (row-joined on every run of the rail, never the authority) and the rest is DATED HISTORY (append-only). The DERIVED block above is the ONE authority for the current state. -->
@@ -57673,3 +57673,72 @@ and the second one silently prefers the ebook ISBN of every print book in the co
 
 **DECLARED WHERE THE INSTRUMENT IS ADMITTED.** `config/instruments.yaml#known_limits` carries this limit beside the
 instrument that has it, so a green selftest can never be read as "covers everything" (D-3613 clause 1).
+
+## BUG-1683 (HIGH) — the S4 artifacts were never a PARTITION BY ROLE: 27 rows whose router verdict was `quarantine` and 1 stamped `growth_edge` sat in the principle checkpoint, and nothing owned that invariant until it ROLLED BACK a 3,439-row commit (2026-11-22)
+
+**Observed.** `just pre-s6` passed; `just stage6` refused twice and rolled back:
+`❌ Stage 6 leaf-label gate (D-2965): 27 row(s) REFUSED` then
+`❌ Stage 6 FAILED: 27/3439 FBs failed commit (0.8% > max_failed_ratio=0.0) ... ⛔ The SQLite transaction was ROLLED BACK`.
+
+**Measured, before any change.** `checkpoint.jsonl` = 3,439 rows: 3,411 `principle`, **27 `quarantine`**, **1 `growth_edge`**.
+The 27 carry `content_type_source: deterministic` and S5 had already verified them (19 PASS/entail). The live router was run over
+the whole checkpoint: it returns `quarantine` for all 27 **even when the label is restored to `principle`** — i.e. the D-2748/D-2749
+definitional guard identified them correctly; they were correctly identified and wrongly PLACED. And it agreed with all 3,411
+principle rows, so this is not a router/label disagreement: it is a POPULATION defect.
+
+**Why nothing caught it earlier.** Three gates each answered their own question and none answered "is the record in the artifact its
+own role names?": D-2965 refuses a disposition at the WRITE (too late — after 3,439 rows were built); `max_failed_ratio: 0.0` turns
+that refusal into a HALT (correct, and it is what made this visible); and `preflight_checkpoint_check.py` counts RECORDS (3,439 was
+right). The invariant had no owner, so it could only surface where it hurt most.
+
+**Root cause class — one defect, two directions.** BUG-1681 is the SAME defect: 4 records in `growth_edges.jsonl` stamped
+`principle` (the mirror image). So S4's artifacts were neither a partition by role nor checked in either direction.
+
+**The joint (D-3614), built and run.** `pipeline/s4_population.py` declares the contract in one sentence — *every artifact declares
+the population it holds; a record appears in exactly one artifact; an artifact holds only rows whose role it declares; the HOLD shelf
+declares NO role and is never a commit source; a violation is refused unless the run's own declaration NAMES the row and gives a
+`preserved_at`* — and ships `--selftest` (9/9: hard positive = a `quarantine` row in the principle checkpoint; hard negatives = a
+legitimate principle row is not moved, a sidecar row in its own home is not moved; plus the MIRROR fault, a two-population record, a
+declared exemption, and an empty population). Declared in `config/instruments.yaml`; run by `scripts/check_instrument_selftests.py`.
+`--apply` moved the 28 rows: 27 → `quarantined.jsonl` (the HOLD shelf, which already holds 75 rows meaning exactly "role
+undetermined"), 1 → `growth_edges.jsonl`. Receipt: `corpus-pass-20261112/population_repair.json` (every fb_id named, checkpoint
+3,439 → 3,411, `shrink_justified` states the arithmetic; nothing deleted, R-D410). Artifacts backed up as `*.pre_population_repair`.
+
+**Why the 27 were NOT relabelled and NOT quarantined at the commit boundary.** `quarantine` in an S4 artifact means "no determinable
+ROLE — HOLD" (D-2591); `QUARANTINE` in the store's `status` column means "role KNOWN, EVIDENCE insufficient" (D2330) — the two
+orthogonal axes of D2323. Writing a role-undetermined row into the evidence-quarantine shelf would be the axis conflation this
+ontology exists to prevent, and stamping `principle` would assert a role the extractor never decided. The router's verdict is kept;
+the row moves to the population that verdict names.
+
+**The count stays honest.** `expected_fb_count` (S2-derived, 3,440) did NOT move: `preflight_checkpoint_check.py --declared-routed`
+reads the repair receipt's own move count, so the guard that catches a silent S4-side DROP is not weakened to let a legitimate
+routing through. 3,411 + 1 declared-failed + 28 receipted-routed = 3,440. `scripts/pre_s6_gate.py` now also refuses an S5 commit
+population holding any non-principle row, naming each — the gate that would have caught this BEFORE the rollback.
+
+**OWED (declared, not silently skipped).** (a) S4's RESUME path still trusts a restored row's `content_type` — `pipeline/stage4_merge.py`
+is 165,837 bytes, i.e. over the 100,000-byte whole-file review cap (T-221), so the self-heal is a diff-scoped review act, not a
+late-night edit; until it lands the check lives at the commit boundary. (b) The 27 rows need a ROLE adjudication (D-2967's
+owner-adjudicated map is the designed exit from HOLD; it holds 171 entries and none names these 27). (c) BUG-1684.
+
+Re-take:
+python3 pipeline/s4_population.py | head -8
+
+## BUG-1684 (HIGH) — the S4 HOLD shelf is written as a per-run SNAPSHOT: a resume that quarantines anything rewrites `quarantined.jsonl` from only the current run's list, so previously-held records are dropped from the shelf (2026-11-22)
+
+**Observed while repairing BUG-1683.** `pipeline/stage4_merge.py:2841` writes the shelf with
+`if quarantined: safe_write_jsonl(qu_path, deduped_qu)` — the file is REPLACED by the current process's in-memory list, not merged.
+
+**Why it has not bitten yet, and why it can now.** Quarantined clusters are never added to `processed_ids`, so a full resume
+re-collects all of them and the snapshot happens to be complete; and `io_guard`'s shrink guard refuses a smaller write, which covers
+the common shape by accident. The hole is a resume that quarantines MORE clusters than the previous total: the write is larger, the
+guard is satisfied, and every previously-held row absent from the new list is silently gone. MEASURED: 0 occurrences to date.
+
+**Why it is HIGH now.** The BUG-1683/D-3614 repair placed 27 rows on that shelf (102 total). Those clusters are already in
+`processed_ids`, so they will never re-enter a future run's `quarantined` list — the snapshot shape can no longer rebuild them.
+
+**Fix (owed, same cap as BUG-1683(a)).** Merge-by-fb_id into the existing shelf before writing (append + dedupe), which is also the
+R-D410-correct shape: a sidecar is a LEDGER, never a snapshot. Until then the shelf is treated as append-only by every writer that
+is not `stage4_merge.py`.
+
+Re-take:
+python3 -c "import re,pathlib;p=pathlib.Path('pipeline/stage4_merge.py').read_text();print('SNAPSHOT (defect) ' if 'safe_write_jsonl(qu_path, deduped_qu)' in p else 'merged', '| shelf rows:', sum(1 for l in open('knowledge pipeline/stage4_merge/corpus-pass-20261112/quarantined.jsonl') if l.strip()))"

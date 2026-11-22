@@ -25,7 +25,8 @@ commit it happens to describe:
     memory);
   · each `preserved_at` EXISTS and CONTAINS the row (a preservation claim that does not hold is the silent loss
     wearing a receipt — the natural mistake being an EMPTY sidecar materialised by BUG-1680's workaround);
-  · no declaration sits beside COMMITTED rows (a stale declaration is a false statement).
+  · no declaration of the DECLARED-EMPTY kind sits beside COMMITTED rows (a stale zero is a false statement;
+    a `named_exclusions` declaration is a claim about NAMED RECORDS, so it survives a non-empty tier — D-3614).
 
 WHY THIS IS A MODULE AND NOT A FUNCTION IN THE WRITER (T-221 / check_review_class): `pipeline/stage6_commit.py`
 was already within 300 bytes of the 100,000-byte whole-file review cap, so the rule moves to its own home rather
@@ -79,7 +80,20 @@ from pipeline.pipeline_paths import S4_DIR
 
 ROOT = Path(__file__).resolve().parent.parent  # `preserved_at` is repo-relative (C12: no absolute paths in data)
 NON_FB_TIER_DECLARATION_FILE = "non_fb_tier_declaration.json"
-NON_FB_DECLARATION_KINDS = ("declared_empty_with_named_exclusions",)
+NON_FB_DECLARATION_KINDS = (
+    # The tier commits ZERO rows, and these N records are why. The claim is "the tier is EMPTY",
+    # so a committed tier row falsifies it outright (the stale check below).
+    "declared_empty_with_named_exclusions",
+    # The tier commits rows AND these N records are still excluded, each with its preserved_at.
+    # D-3614 (2026-11-22): the exclusion is a claim about NAMED RECORDS, not about the tier's size —
+    # so it survives a tier that is non-empty. Added because the blanket stale check read a
+    # `named_exclusions` declaration as a lie the moment the D-3614 population repair put ONE
+    # growth_edge-stamped record back into growth_edges.jsonl; the claim had not changed, only the
+    # population the claim was written against. Re-cut the declaration, never relax the exclusion.
+    "named_exclusions",
+)
+# The kinds whose ENTIRE claim is "the tier is empty" — only these are falsified by a committed row.
+EMPTY_TIER_KINDS = ("declared_empty_with_named_exclusions",)
 
 
 def load_non_fb_tier_declaration(run_id: str) -> dict | None:
@@ -117,10 +131,11 @@ def verify_non_fb_tier_declaration(declaration: dict, receipt: dict) -> list[str
     if not str(declaration.get("owner_word") or "").strip():
         problems.append(f"{where}: no `owner_word` — an exclusion nobody admitted is not a declaration")
 
-    if int(receipt.get("tier_rows") or 0) > 0:
+    if kind in EMPTY_TIER_KINDS and int(receipt.get("tier_rows") or 0) > 0:
         problems.append(
-            f"{where}: declares an excluded tier while the loader committed {receipt.get('tier_rows')} row(s) — a "
-            "stale declaration is a false statement (remove or re-cut it, never leave it standing)"
+            f"{where}: declares an EMPTY tier while the loader committed {receipt.get('tier_rows')} row(s) — a "
+            "stale declaration is a false statement (remove or re-cut it, never leave it standing); a declaration "
+            "that NAMES records rather than counting the tier must use the `named_exclusions` kind (D-3614)"
         )
 
     declared = declaration.get("excluded_records")

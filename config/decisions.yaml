@@ -46668,3 +46668,62 @@ decisions:
     `python3 pipeline/stage6_declaration_selftest.py` 8/8 including the negatives the live corpus can actually produce (an undeclared drop, a preservation claim against an EMPTY sidecar, a stale declaration
     beside committed rows); `scripts/bug_status.py` prints the two populations with an empty waiver file and with an expired entry (MUST_FIX again). The rail is DECLARED ON THE HEALTH LADDER as its two
     faces (`--selftest` then the check), because the commit boundary''s population is rendered into the git hook and adding a line there is a separate, larger act: that wiring is recorded as OWED, not claimed.'
+- id: D-3614
+  state: ACTIVE
+  date: 2026-11-22
+  by: 'Owner''s standing instruction to proceed by consequential order from the highest-leverage step, with a forensic audit before serious implementation and no ad-hoc patching; the act itself is a REPAIR
+    of a halt the owner''s agent caused nothing of: S6 refused twice and rolled back a 3,439-row commit on 28 mispopulated rows.'
+  category: PIPELINE POPULATION INVARIANT / THE SPEC THAT WAS MISSING AT THE S4 BOUNDARY (C12, C16, C21, C22, D2323, D-2591, D-2965, D-2590, D-3613)
+  title: S4's artifacts are a PARTITION BY ROLE, declared and checkable - a record belongs to the artifact its own role names, the HOLD shelf declares no role and is never a commit source, and a legitimate
+    routing is a RECEIPTED subtraction from the authoritative count rather than a weakened guard
+  bugs:
+  - BUG-1683
+  - BUG-1684
+  - BUG-1681
+  does_not_supersede:
+  - D-3613
+  files:
+  - pipeline/s4_population.py
+  - config/instruments.yaml
+  - scripts/pre_s6_gate.py
+  - scripts/preflight_checkpoint_check.py
+  - pipeline/stage5_verify.py
+  - pipeline/non_fb_tier_declaration.py
+  - pipeline/stage6_declaration_selftest.py
+  - knowledge pipeline/stage4_merge/corpus-pass-20261112/population_repair.json
+  - knowledge pipeline/stage4_merge/corpus-pass-20261112/non_fb_tier_declaration.json
+  decision: 'WHAT THIS FIXES, named first because a decision must say what it repairs: BUG-1683 (the S4 artifact set was not a partition by ROLE - 27 rows whose live router verdict was `quarantine` and
+    1 row stamped `growth_edge` sat inside the principle checkpoint, and their presence ROLLED BACK a 3,439-row commit), BUG-1684 (the HOLD shelf is written as a per-run SNAPSHOT, so a resume that quarantines
+    anything can drop previously-held records) and the MIRROR half of BUG-1681 (4 rows stamped `principle` sitting in `growth_edges.jsonl`). It does NOT replace D-3613, D-2965 or D-2590 - D-2965''s leaf-label
+    gate, D-2590''s tier and D-3613''s waiver file are untouched and keep their authority.
+
+    THE SPEC THAT WAS MISSING, IN ONE SENTENCE. Every artifact S4 writes DECLARES the population it holds; a record appears in exactly one artifact; an artifact holds ONLY rows whose role the artifact declares;
+    the HOLD shelf declares NO role and is never a commit source; a violation is REFUSED at the boundary that would commit it, unless the run''s own declaration NAMES the row and gives a `preserved_at`.
+    Before this record that sentence existed nowhere, which is why the invariant had no owner and could only be discovered where it did the most damage: as a rolled-back transaction.
+
+    WHY A RELABEL AND A COMMIT-TIME QUARANTINE WERE BOTH REFUSED. MEASURED on the live checkpoint: running the live router over all 3,439 rows returns `quarantine` for the 27 EVEN WHEN THEIR LABEL IS RESTORED
+    TO `principle` - the D-2748/D-2749 definitional guard identified them correctly, so this was never a labelling disagreement; they were correctly identified and wrongly PLACED. Stamping `principle` on
+    them would assert a role the extractor never decided, and moving them to the store''s QUARANTINE status would conflate D-2591''s "no determinable ROLE" with D2330''s "role KNOWN, EVIDENCE insufficient"
+    - the two ORTHOGONAL axes of D2323 that this ontology exists to keep apart. The verdict is kept and the row moves to the population that verdict names.
+
+    THE JOINT, AND ITS HARD NEGATIVES. `pipeline/s4_population.py` implements the contract with `--selftest` (9/9): the hard positive is a `quarantine` row inside the principle checkpoint; the hard negatives
+    are (a) a legitimate principle row that must NOT be flagged (a verifier that fires on the population it is keeping is an outage) and (b) a sidecar row sitting in its OWN home that must NOT be moved
+    (the over-reach that would empty every sidecar on the first run). The MIRROR fault - a `principle`-stamped row in `growth_edges.jsonl`, i.e. BUG-1681 itself - proves the check in both directions. It
+    is declared in `config/instruments.yaml` and the instrument rail RUNS it, per D-3613 clause 1; it is also called by `scripts/pre_s6_gate.py`, which now refuses an S5 commit population holding any non-principle
+    row and names each.
+
+    THE REPAIR, MEASURED AND RECEIPTED. `--apply` moved 28 rows: 27 to the HOLD shelf (`quarantined.jsonl`, which already held 75 rows meaning exactly "role undetermined"), 1 to `growth_edges.jsonl`. Checkpoint
+    3,439 -> 3,411; artifacts total 3,411 + 5 + 102 + 0 + 0 = 3,518 records, 0 faults after. Every moved row is named in `corpus-pass-20261112/population_repair.json` with its verdict, destination and `preserved_at`;
+    the pre-repair files are kept as `*.pre_population_repair`. Nothing was deleted (R-D410) and nothing was relabelled.
+
+    THE AUTHORITATIVE COUNT DID NOT MOVE. `expected_fb_count` is S2-derived (3,440) precisely so a silent S4-side DROP fails closed, so a legitimate routing must DECLARE its subtraction instead of the guard
+    being relaxed: `preflight_checkpoint_check.py --declared-routed` reads the repair receipt''s own move count (never a typed number) and reconciles 3,411 + 1 declared-failed + 28 receipted-routed = 3,440.
+    An undeclared shortfall still fails.
+
+    THE DECLARATION KIND WAS SPLIT, NOT RELAXED. BUG-1681''s declaration claimed "the tier is EMPTY"; restoring one `growth_edge` record to its own sidecar made the tier commit 1 row, so the claim was re-cut
+    to the new measurement as `named_exclusions` - a claim about NAMED RECORDS, which a non-empty tier cannot falsify. The new kind buys NO amnesty: a control proves an UNDECLARED drop is still refused
+    under it (10/10). The owner word and the four exclusions are unchanged.
+
+    WHAT IS OWED AND NOT CLAIMED. (a) The S4 RESUME path still trusts a restored row''s `content_type`; `stage4_merge.py` is 165,837 bytes, i.e. over the 100,000-byte whole-file review cap (T-221), so the
+    producer-side self-heal is a diff-scoped review act - until it lands the check lives at the commit boundary, where it blocks the harm. (b) The 27 held rows need a ROLE adjudication; D-2967''s owner-adjudicated
+    map is the designed exit from HOLD and names none of them. (c) BUG-1684''s merge-by-fb_id fix lives at the same call site and is owed with (a).'

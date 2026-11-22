@@ -106,8 +106,17 @@ def write_manifest(path: Path) -> int:
     return 0
 
 
-def check(path: Path, expect_count: int | None, declared_failed: int = 0, failed_cluster_ids: list | None = None) -> int:
-    """Verify boundary, then sha256 + record count against manifest / --expect-count."""
+def check(path: Path, expect_count: int | None, declared_failed: int = 0, failed_cluster_ids: list | None = None,
+          declared_routed: int = 0) -> int:
+    """Verify boundary, then sha256 + record count against manifest / --expect-count.
+
+    `declared_routed` (D-3614) is the count of records a RECEIPTED population repair moved OUT of this
+    checkpoint into the artifact their own role names. It is a declared SUBTRACTION exactly like
+    `declared_failed`: the authoritative total is S2-derived and must not move, so a routing that
+    legitimately lowers the on-disk count has to say so, or the guard that catches a silent drop
+    would have to be weakened to let it through. The caller never types this number — it is read
+    from the repair receipt's own move count (pipeline/s4_population.py writes it).
+    """
     if not path.exists():
         print(f"❌ Checkpoint not found: {path}")
         return 1
@@ -164,14 +173,19 @@ def check(path: Path, expect_count: int | None, declared_failed: int = 0, failed
             return 1
         print(f"✅ Disjointness OK: {len(failed_ids)} failed clusters absent from {len(seen)} checkpoint source_clusters")
     if expect_count is not None:
-        effective = count + declared_failed
+        effective = count + declared_failed + declared_routed
         if effective != expect_count:
             print(f"❌ AUTHORITATIVE COUNT MISMATCH: on-disk {count} + declared-failed {declared_failed} "
-                  f"= {effective} vs --expect-count {expect_count}")
+                  f"+ declared-routed {declared_routed} = {effective} vs --expect-count {expect_count}")
             return 1
+        terms = []
         if declared_failed:
-            print(f"✅ Authoritative count matches with declared failures: on-disk {count} + "
-                  f"{declared_failed} = {expect_count}")
+            terms.append(f"{declared_failed} declared failed cluster(s)")
+        if declared_routed:
+            terms.append(f"{declared_routed} RECEIPTED population repair move(s)")
+        if terms:
+            print(f"✅ Authoritative count matches with declared terms: on-disk {count} + "
+                  f"{' + '.join(terms)} = {expect_count}")
         else:
             print(f"✅ Authoritative record count matches --expect-count: {count}")
     return 0
@@ -186,6 +200,9 @@ def main() -> int:
     parser.add_argument("--expect-count", type=int, default=None, help="Expected record count (no manifest fallback)")
     parser.add_argument("--declared-failed", type=int, default=0,
                         help="Declared failed/quarantined cluster count (D-2817): on_disk + declared == expected")
+    parser.add_argument("--declared-routed", type=int, default=0,
+                        help="D-3614: records a RECEIPTED population repair moved out of this checkpoint "
+                             "(read from the repair receipt's move count, never typed by hand)")
     parser.add_argument("--failed-cluster-ids", type=str, default=None,
                         help="JSON list of {cluster_id, reason} receipts (D-2817 Gate B(c)); disjointness-checked against checkpoint source_clusters")
     args = parser.parse_args()
@@ -194,7 +211,7 @@ def main() -> int:
     if args.write_manifest:
         return write_manifest(path)
     _fcids = json.loads(args.failed_cluster_ids) if args.failed_cluster_ids else None
-    return check(path, args.expect_count, args.declared_failed, _fcids)
+    return check(path, args.expect_count, args.declared_failed, _fcids, args.declared_routed)
 
 
 if __name__ == "__main__":

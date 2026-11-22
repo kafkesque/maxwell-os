@@ -500,6 +500,27 @@ def _load_declared_failed_count(source: Path) -> int:
     return 0
 
 
+def _load_declared_routed_count(source: Path) -> int:
+    """D-3614: read the RECEIPTED population-repair move count that left this checkpoint.
+
+    Never a hand-typed number and never a silent subtraction: the count is the length of the repair
+    receipt's own `moves` list, so the authoritative S2-derived total still reconciles without the
+    guard that catches a silent S4-side DROP having to be weakened. Absent receipt -> 0, which is the
+    correct answer for every checkpoint no repair has touched.
+    """
+    receipt = source.parent / "population_repair.json"
+    if not receipt.exists():
+        return 0
+    try:
+        doc = json.loads(receipt.read_text(encoding="utf-8").strip().splitlines()[0])
+        # D-3614: only rows that left THIS checkpoint are a subtraction from ITS count — a
+        # move between two sidecars lowers no checkpoint count and must not be netted here.
+        return int(doc.get("checkpoint_rows_removed") or 0)
+    except Exception as e:  # noqa: BLE001 — C16: log, and let the count check fail closed
+        print(f"   ⚠️  population_repair.json unreadable beside {source.name}: {e} (C16)", file=sys.stderr)
+        return 0
+
+
 def _preflight_gate(source: Path) -> None:
     """D2490: BUG-188 checkpoint boundary + sha256 gate before S5 consumes S4.
 
@@ -518,6 +539,9 @@ def _preflight_gate(source: Path) -> None:
     declared_failed: int = _load_declared_failed_count(source)
     if declared_failed:
         cmd += ["--declared-failed", str(declared_failed)]
+    declared_routed: int = _load_declared_routed_count(source)
+    if declared_routed:
+        cmd += ["--declared-routed", str(declared_routed)]
     failed_cluster_ids: list[dict] = _load_failed_cluster_ids(source)
     if failed_cluster_ids:
         cmd += ["--failed-cluster-ids", json.dumps(failed_cluster_ids)]

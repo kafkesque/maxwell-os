@@ -47611,3 +47611,52 @@ decisions:
     block, touching no row).
 
     '
+- id: D-3625
+  state: RATIFIED
+  category: S2/S4 BODY-TEXT GROUNDING / ANTI-PARAPHRASE / ANTI-HALLUCINATION (C16, R5, R7, D-3609, D-3624, BUG-1655, BUG-614)
+  title: 'SENTINEL-PERFECTIONIST BODY-TEXT PROOF: the writer contract re-phrases application and failure_mode (generation 3), and S2 body fields definition/mechanism/boundary/consequence are grounded in
+    source terms so over-paraphrase cannot depress S5 entailment and no false limit or outcome can be invented'
+  bugs:
+  - BUG-1655
+  - BUG-614
+  does_not_supersede:
+  - D-3609
+  - D-2751
+  - D-2752
+  - D-2753
+  - D-2804
+  - D-2806
+  files:
+  - config/content_types.yaml
+  - config/pipeline_config.yaml
+  - pipeline/stage2_prompts.py
+  - pipeline/stage2_schema.py
+  decision: 'THE ONE SENTENCE. The owner''s ''sentinel-perfectionist proof'' directive is applied to the WHOLE principle body, not only the S4 application/failure_mode pair: writer_contract_generation 3
+    re-phrases application/failure_mode as named observable slots, and stage2_prompts.py + stage2_schema.py ground definition/mechanism/boundary/consequence in the source''s own terms so S5 NLI entailment
+    is protected and no false limit or outcome is invented.
+
+
+    1. WHAT LANDED, IN TWO HALVES. (a) config/content_types.yaml#writer_style.prompt_lines is re-phrased (generation 2 -> 3, GATE 1b digest re-stamped): application = [concrete situation]=observable trigger
+    + [specific action]=verb+concrete object + [reason]=causal consequence; failure_mode = condition=boundary/threshold crossed + why=mechanism that stops holding + instead=observable wrong outcome. The
+    regex MEASUREMENT shapes are unchanged (BUG-1652: measure spelling where substance is meant). (b) pipeline/stage2_prompts.py (convergent PRINCIPLE STRUCTURE) and pipeline/stage2_schema.py (_S2_BODY_SCHEMA,
+    rendered into the single-source/singleton paths that previously got bare field names) add GROUNDING: definition uses the source''s own terms (never reword the claim away from the verbatim evidence_passages
+    S5 tests entailment against); mechanism stays in the causal register (use the source''s own causal verb only where extraction_type IS causal_mechanism, never invent a cause->effect link); boundary/consequence
+    state what the SOURCE gives, else DERIVE conservatively from the mechanism, never invent a specific false limit or outcome.
+
+
+    2. WHY ANTI-PARAPHRASE MATTERS (the S5 limb). stage5_verify runs DeBERTa-v3-large NLI fail-closed, and it is known (BUG-699 area, measured) that DeBERTa scores a FAITHFUL PARAPHRASE toward neutral;
+    a definition that drifts from the source depresses entailment and quarantines an otherwise-true principle. Grounding the definition in the source''s terms RAISES lexical overlap -> HIGHER entailment.
+    This is the OPPOSITE of the failure the owner named: it protects S5, it does not threaten it.
+
+
+    3. WHY ANTI-HALLUCINATION MATTERS (the body-fields limb). boundary and consequence are REQUIRED non-empty (config/content_types.yaml#principle_only_body), so the only honest way to fill them when the
+    source is silent is to DERIVE them from the mechanism and say so - the text never says ''omit'', it forbids inventing a specific false limit/outcome the passages do not support.
+
+
+    4. BUG-614 FINGERPRINT GAP CLOSED. stage2_prompts.py - the single home of every stage-2 prompt string - was absent from BOTH stage2.fingerprint_files and stage2_singletons.fingerprint_files, so an edit
+    to the prompt prose itself was invisible to resume (the exact BUG-614 class). It is now in both lists.
+
+
+    5. WHAT IS NOT CLAIMED. Not claimed: that S5 entailment is re-measured (the grounding is prompt guidance, its effect on the entailment floor is to be re-measured when the next S2 run lands); that no
+    S2 body field can still hallucinate (the guidance raises the bar, the verifier still gates); that BUG-1655 or BUG-614 is closed (this extends both, replacing neither - D-3609''s census and D-2804/D-2806''s
+    drift guard stay in force).'

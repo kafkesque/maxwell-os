@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1721 decisions (census stamp d11589d24132d568, 2026-11-19) · 1534 bugs (401 open / 1131 closed / 2 held; highest OPEN = BUG-1692) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1721 decisions (census stamp d11589d24132d568, 2026-11-19) · 1534 bugs (400 open / 1132 closed / 2 held; highest OPEN = BUG-1689) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1721 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 973 · ⚖ ratified 168 | closed: ✅ resolved 449 · ⚪ superseded 27 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1721, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 401 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 18 · 🟧 HIGH 123 · 🟨 MED 207 · 🟩 LOW 53 · UNLABELLED 0 (BUG-757) of 401 open.
+> Open BUGS by severity (population = the census's 400 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 18 · 🟧 HIGH 122 · 🟨 MED 207 · 🟩 LOW 53 · UNLABELLED 0 (BUG-757) of 400 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -65,7 +65,7 @@
 >
 > **Open bugs, most severe first:** 🟥 BUG-1669 · 🟥 BUG-1675 · 🟥 BUG-1677 · 🟥 BUG-1679 · 🟥 BUG-1681 · 🟥 BUG-264 · 🟥 BUG-464 · 🟥 BUG-465 · 🟥 BUG-468 · 🟥 BUG-475 · 🟥 BUG-484 · 🟥 BUG-524.
 >
-> _the face is a VIEW: 12 of 401 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 400 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 <!-- GOV-INDEX:END -->
 
 <!-- GOV-HISTORY:START (D-2981/D-2986) - below this line a face makes NO LIVE CLAIM: the INDEX sections are declared HAND INDEXES (row-joined on every run of the rail, never the authority) and the rest is DATED HISTORY (append-only). The DERIVED block above is the ONE authority for the current state. -->
@@ -58160,6 +58160,38 @@ drives the FORM axis and downstream classification, D-2427/D-2417), so the hidde
 **STATUS.** Logged only; the fix (config + 2 calls in `relabel()`) is small and clean but has not been applied.
 
 Re-take (re-measures the two booleans that constitute the gap; both must be `True` after the fix):
+python3 - <<'PY'
+import pathlib
+relabel = pathlib.Path("pipeline/stage2_relabel_extraction_type.py").read_text()
+cfg = pathlib.Path("config/pipeline_config.yaml").read_text()
+print("in_stage2_fingerprint_files:", "stage2_relabel_extraction_type.py" in cfg,
+      "| calls_stage_code_fingerprint:", "stage_code_fingerprint" in relabel)
+PY
+
+## BUG-1692 (HIGH, FIXED 2026-11-22) — relabel-specific code-fingerprint sidecar landed (commit de8c9777)
+
+**FIXED 2026-11-22 (commit de8c9777).** Both booleans that constituted the gap are now `True`:
+
+- `stage2_relabel.fingerprint_files` now lists `pipeline/stage2_relabel_extraction_type.py` +
+  `pipeline/content_types.py` (the `EXTRACTION_TYPES` vocabulary) + `pipeline/io_guard.py` — so the relabel
+  prompt/decision-order, its label vocabulary and its writer are inside a code-fingerprint key for the first time.
+- `relabel()` now imports and calls `check_stage_code_fingerprint` (on `--resume`) and
+  `write_stage_code_fingerprint` (after the final `safe_write`; `--dry-run` writes nothing) — no longer drift-blind.
+
+Both hidden conflicts were resolved as planned, neither as the tempting one-liner:
+
+- **Sidecar clobber** — `stage_code_fingerprint_path` (and `read`/`check`/`write`) now take an optional `suffix`;
+  `stage2_extract` owns `.code_fingerprint`, `stage2_relabel` owns `.relabel_code_fingerprint`, so the two writers
+  on the ONE `STAGE2_CHECKPOINT` never share a sidecar.
+- **Over-refusal** — the relabel check is keyed to its OWN `stage2_relabel` fingerprint (distinct file list +
+  distinct suffix), so a relabel resume refuses ONLY on relabel-code drift, never on extract-code drift.
+
+Three new tests in `tests/test_stage_code_fingerprint.py` pin: the two sidecars are distinct and never clobber; a
+relabel check never reads extract's stale sidecar; relabel's OWN drift still refuses fail-closed. ruff parity with
+HEAD (3 pre-existing findings, none added); R5 deep-tier APPROVE on `pipeline/stamp.py` and
+`pipeline/stage2_relabel_extraction_type.py`.
+
+Re-take:
 python3 - <<'PY'
 import pathlib
 relabel = pathlib.Path("pipeline/stage2_relabel_extraction_type.py").read_text()

@@ -3,13 +3,13 @@
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
   "total_ids": 1534,
-  "open_n": 401,
-  "closed_n": 1131,
+  "open_n": 400,
+  "closed_n": 1132,
   "held_n": 2,
   "c15_threshold": 5,
   "c15_must_append_to_handoffs": true,
   "divergent_n": 0,
-  "must_fix_n": 401,
+  "must_fix_n": 400,
   "waived_n": 0,
   "waived": [],
   "waiver_expired": [],
@@ -4665,21 +4665,6 @@
         "stage2_engine.py",
         "stage6_commit.py"
       ]
-    },
-    {
-      "id": "BUG-1692",
-      "title": "(HIGH, latent) \u2014 `stage2_relabel_extraction_type.py` is a stage-2 prompt module OUTSIDE every code-fingerprint list, and its resumable",
-      "events": 1,
-      "retake": true,
-      "artifacts": [
-        "config/pipeline_config.yaml",
-        "pipeline/io_guard.py",
-        "pipeline/stage2_relabel_extraction_type.py",
-        "pipeline_config.yaml",
-        "stage2_prompts.py",
-        "stage2_relabel_extraction_type.py",
-        "stage2_schema.py"
-      ]
     }
   ],
   "closed": [
@@ -5813,7 +5798,8 @@
     "BUG-1686",
     "BUG-1688",
     "BUG-1690",
-    "BUG-1691"
+    "BUG-1691",
+    "BUG-1692"
   ],
   "held": [
     {

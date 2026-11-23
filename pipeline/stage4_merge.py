@@ -1499,6 +1499,60 @@ def _stamp_sidecar(rec: dict, pipeline_run_id: str, pipeline_commit: str) -> dic
     return rec
 
 
+def _stamp_role_sidecar(rec: dict, role: str, pipeline_run_id: str, pipeline_commit: str) -> dict:
+    """BUG-1681 (D-2938 mirror): stamp the ROUTED role on a non-principle sidecar row.
+
+    S4 ROUTES a non-principle record into a sidecar on `_resolve_content_type` (the D-2747
+    deterministic router), but `_stamp_sidecar` left the row's `content_type` as the RAW S2
+    label — so a row the router moved from `principle` to `growth_edge` landed in
+    growth_edges.jsonl still stamped `principle`. The D2590 tier (stage6_commit) then filtered
+    that row out by its OWN content_type, silently losing it behind a green exclusion counter
+    (the exact D-2938/BUG-712 defect shape, reproduced in the sidecar path). This stamps the
+    role the record was ROUTED FOR — gated by the SAME `persist_resolved_content_type` flag as
+    the FB builder (D-2938) so the legacy raw-label rollback stays reachable — and the
+    closed-vocabulary AUTHORSHIP of that label (deterministic when the router replaced the S2
+    label, llm_extracted_from_source when it survived). `_stamp_sidecar` still supplies the
+    run-traceability stamps on top.
+    """
+    raw_ct: str = str(rec.get("content_type") or "").strip()
+    rec["content_type"] = role if _PERSIST_RESOLVED_CONTENT_TYPE else raw_ct
+    rec["content_type_source"] = content_type_source(role, raw_ct, _PERSIST_RESOLVED_CONTENT_TYPE)
+    return _stamp_sidecar(rec, pipeline_run_id, pipeline_commit)
+
+
+def _assert_sidecar_role_coherence() -> None:
+    """BUG-1681 CONTROL (D-3613 clause 1): a fix without a control is how BUG-1677
+    happened three times. Re-reads each ROUTED role sidecar from DISK and asserts every
+    row's `content_type` equals the sidecar's role — the exact invariant the D2590 tier
+    (stage6_commit.load_non_fb_sidecars) depends on. It fires only when the resolved role
+    is what S4 persisted (`persist_resolved_content_type`), because legacy mode
+    intentionally persists the raw S2 label and the D2590 tier is fail-closed on that
+    divergence. Raises (C16: no silent error) so a regressed stamp cannot hand a divergent
+    sidecar to S6.
+    """
+    if not _PERSIST_RESOLVED_CONTENT_TYPE:
+        return
+    for path, role in (
+        (STAGE4_CHECKPOINT.parent / S4_PT_OUTPUT, _ROLE_PROCESS_TEMPLATE),
+        (STAGE4_CHECKPOINT.parent / S4_PI_OUTPUT, _ROLE_PROCESS_INSTANCE),
+        (STAGE4_CHECKPOINT.parent / S4_GE_OUTPUT, _ROLE_GROWTH_EDGE),
+        (STAGE4_CHECKPOINT.parent / S4_TI_OUTPUT, _ROLE_TOOL_INSTRUCTION),
+    ):
+        if not path.exists():
+            continue  # BUG-1680 makes the write unconditional, so a missing file is an external deletion
+        for line in path.read_text(encoding="utf-8").splitlines():
+            if not line.strip():
+                continue
+            rec = json.loads(line)
+            ct = str(rec.get("content_type") or "").strip()
+            if ct != role:
+                raise RuntimeError(
+                    f"BUG-1681 control: {path.name} holds a row stamped {ct!r} "
+                    f"(fb_id={rec.get('fb_id')!r}) but the sidecar role is {role!r}. "
+                    f"The routed-role stamp regressed; refusing to hand a divergent sidecar to S6."
+                )
+
+
 def run_stage4(cluster_ids: list[int | str] | None = None, only_fb_ids: set[str] | None = None,
                depth_only: bool = False):
     """Run Stage 4: Merge clusters into Foundation Blocks.
@@ -2776,63 +2830,64 @@ def run_stage4(cluster_ids: list[int | str] | None = None, only_fb_ids: set[str]
     # subsequent resume "started fresh" (BUG-614 None-guard), re-running the whole stage.
 
     # ── D2073: Save growth edges separately ───────────────────────────
+    # BUG-1680 (D-2957): write the sidecar UNCONDITIONALLY — empty when zero — so
+    # existence proves the tier RAN and the count proves what it found; zero and
+    # missing must never be ambiguous. `force_shrink` is passed ONLY for the
+    # empty-over-nonempty case (a measured zero legitimately replaces prior rows);
+    # a genuine non-empty shrink still trips the shrink guard for review.
     ge_path = STAGE4_CHECKPOINT.parent / S4_GE_OUTPUT
-    if growth_edges:
-        # BUG-227 (D2589): semantic near-dup dedup (was exact fb_id only — two
-        # edges describing the same open tension from different books both shipped).
-        growth_edges = dedup_fbs_by_cosine(growth_edges)
-        seen_ge: set[str] = set()
-        deduped_ge = []
-        for ge in growth_edges:
-            _k = ge.get("fb_id") or ge.get("principle_id", "")  # D2320: v3.0 fb_id / v2.x principle_id
-            if _k and _k not in seen_ge:
-                seen_ge.add(_k)
-                deduped_ge.append(_stamp_sidecar(ge, pipeline_run_id, pipeline_commit))
-        safe_write_jsonl(ge_path, deduped_ge)  # D2487: stream, no single-join string
+    # BUG-227 (D2589): semantic near-dup dedup (was exact fb_id only — two
+    # edges describing the same open tension from different books both shipped).
+    growth_edges = dedup_fbs_by_cosine(growth_edges)
+    seen_ge: set[str] = set()
+    deduped_ge = []
+    for ge in growth_edges:
+        _k = ge.get("fb_id") or ge.get("principle_id", "")  # D2320: v3.0 fb_id / v2.x principle_id
+        if _k and _k not in seen_ge:
+            seen_ge.add(_k)
+            deduped_ge.append(_stamp_role_sidecar(ge, _ROLE_GROWTH_EDGE, pipeline_run_id, pipeline_commit))
+    safe_write_jsonl(ge_path, deduped_ge, force_shrink=(len(deduped_ge) == 0))  # D2487: stream, no single-join string
 
     # ── D2072: Save process templates separately ──────────────────────
     pt_path = STAGE4_CHECKPOINT.parent / S4_PT_OUTPUT
-    if process_templates:
-        # BUG-227 (D2589): semantic near-dup dedup (was exact fb_id only — two
-        # templates describing the same method from different books both shipped).
-        process_templates = dedup_fbs_by_cosine(process_templates)
-        seen_pt: set[str] = set()
-        deduped_pt = []
-        for pt in process_templates:
-            _k = pt.get("fb_id") or pt.get("principle_id", "")  # D2320: v3.0 fb_id / v2.x principle_id
-            if _k and _k not in seen_pt:
-                seen_pt.add(_k)
-                deduped_pt.append(_stamp_sidecar(pt, pipeline_run_id, pipeline_commit))
-        safe_write_jsonl(pt_path, deduped_pt)  # D2487: stream, no single-join string
+    # BUG-227 (D2589): semantic near-dup dedup (was exact fb_id only — two
+    # templates describing the same method from different books both shipped).
+    process_templates = dedup_fbs_by_cosine(process_templates)
+    seen_pt: set[str] = set()
+    deduped_pt = []
+    for pt in process_templates:
+        _k = pt.get("fb_id") or pt.get("principle_id", "")  # D2320: v3.0 fb_id / v2.x principle_id
+        if _k and _k not in seen_pt:
+            seen_pt.add(_k)
+            deduped_pt.append(_stamp_role_sidecar(pt, _ROLE_PROCESS_TEMPLATE, pipeline_run_id, pipeline_commit))
+    safe_write_jsonl(pt_path, deduped_pt, force_shrink=(len(deduped_pt) == 0))  # D2487: stream, no single-join string
 
     # ── D2072: Save process instances separately ──────────────────────
     pi_path = STAGE4_CHECKPOINT.parent / S4_PI_OUTPUT
-    if process_instances:
-        # BUG-227 (D2589): semantic near-dup dedup (was exact fb_id only).
-        process_instances = dedup_fbs_by_cosine(process_instances)
-        seen_pi: set[str] = set()
-        deduped_pi = []
-        for pi in process_instances:
-            _k = pi.get("fb_id") or pi.get("principle_id", "")  # D2320: v3.0 fb_id / v2.x principle_id
-            if _k and _k not in seen_pi:
-                seen_pi.add(_k)
-                deduped_pi.append(_stamp_sidecar(pi, pipeline_run_id, pipeline_commit))
-        safe_write_jsonl(pi_path, deduped_pi)  # D2487: stream, no single-join string
+    # BUG-227 (D2589): semantic near-dup dedup (was exact fb_id only).
+    process_instances = dedup_fbs_by_cosine(process_instances)
+    seen_pi: set[str] = set()
+    deduped_pi = []
+    for pi in process_instances:
+        _k = pi.get("fb_id") or pi.get("principle_id", "")  # D2320: v3.0 fb_id / v2.x principle_id
+        if _k and _k not in seen_pi:
+            seen_pi.add(_k)
+            deduped_pi.append(_stamp_role_sidecar(pi, _ROLE_PROCESS_INSTANCE, pipeline_run_id, pipeline_commit))
+    safe_write_jsonl(pi_path, deduped_pi, force_shrink=(len(deduped_pi) == 0))  # D2487: stream, no single-join string
 
     # ── D2072: Save tool instructions separately ──────────────────────
     ti_path = STAGE4_CHECKPOINT.parent / S4_TI_OUTPUT
-    if tool_instructions:
-        # BUG-227 (D2589): semantic near-dup dedup (was exact fb_id only — two
-        # tool instructions for the same command/API from different books both shipped).
-        tool_instructions = dedup_fbs_by_cosine(tool_instructions)
-        seen_ti: set[str] = set()
-        deduped_ti = []
-        for ti in tool_instructions:
-            _k = ti.get("fb_id") or ti.get("principle_id", "")  # D2320: v3.0 fb_id / v2.x principle_id
-            if _k and _k not in seen_ti:
-                seen_ti.add(_k)
-                deduped_ti.append(_stamp_sidecar(ti, pipeline_run_id, pipeline_commit))
-        safe_write_jsonl(ti_path, deduped_ti)  # D2487: stream, no single-join string
+    # BUG-227 (D2589): semantic near-dup dedup (was exact fb_id only — two
+    # tool instructions for the same command/API from different books both shipped).
+    tool_instructions = dedup_fbs_by_cosine(tool_instructions)
+    seen_ti: set[str] = set()
+    deduped_ti = []
+    for ti in tool_instructions:
+        _k = ti.get("fb_id") or ti.get("principle_id", "")  # D2320: v3.0 fb_id / v2.x principle_id
+        if _k and _k not in seen_ti:
+            seen_ti.add(_k)
+            deduped_ti.append(_stamp_role_sidecar(ti, _ROLE_TOOL_INSTRUCTION, pipeline_run_id, pipeline_commit))
+    safe_write_jsonl(ti_path, deduped_ti, force_shrink=(len(deduped_ti) == 0))  # D2487: stream, no single-join string
 
     # ── D2616 Phase 0 (BUG-148): Save quarantined records separately ────
     # A record with a missing content_type is HOLD (never forced to principle).
@@ -2847,6 +2902,11 @@ def run_stage4(cluster_ids: list[int | str] | None = None, only_fb_ids: set[str]
                 seen_qu.add(_k)
                 deduped_qu.append(_stamp_sidecar(qu, pipeline_run_id, pipeline_commit))
         safe_write_jsonl(qu_path, deduped_qu)  # D2487: stream, no single-join string
+
+    # BUG-1681 CONTROL: prove on the PERSISTED sidecars (not just in memory) that every
+    # routed row's content_type matches the sidecar it landed in. Fires before the summary
+    # so a regressed stamp fails the run instead of handing a divergent sidecar to S6.
+    _assert_sidecar_role_coherence()
 
     # Summary
     print(f"\n{'='*60}")

@@ -4496,8 +4496,10 @@
       "events": 1,
       "retake": true,
       "artifacts": [
+        "apply_identity_repair.py",
         "config/ingest_identity_gate.yaml",
         "governance/evidence/BUG1671_DUPLICATE_CENSUS_ISBN_20261121.json",
+        "governance/evidence/BUG289_IDENTITY_REPAIR_receipt.json",
         "scripts/detect_same_work_content.py"
       ]
     },

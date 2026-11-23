@@ -85,6 +85,71 @@ def _pool(cfg: dict[str, Any]) -> dict[str, Any]:
         return json.loads(response.read().decode())
 
 
+def unload_url(engine: dict[str, Any], model_id: str) -> str:
+    """The DECLARED unload address for one model (BUG-1703 limb b). C12: the path is declared, never spelled here.
+
+    RAISES when the declaration is absent rather than guessing a default: a harness that cannot say where a model is
+    shed cannot honestly claim a clean pool, and a hardcoded fallback would make the claim look satisfied on a host
+    whose engine never supported it.
+    """
+    template = str(engine.get("unload_endpoint") or "")
+    if not template:
+        raise RuntimeError(
+            "calib_reading: config/engine.yaml#engine.unload_endpoint is not declared, so no model can be unloaded "
+            "and a clean pool cannot be claimed (BUG-1703 limb b). Declare the endpoint, do not guess it."
+        )
+    return (
+        f"http://{engine['host']}:{engine['port']}" + template.replace("{id}", model_id)
+    )
+
+
+def unload_all(cfg: dict[str, Any]) -> dict[str, Any]:
+    """Shed every resident model so a measurement GROUP starts from a VERIFIED empty pool (BUG-1703 limb b).
+
+    WHY THIS IS A FUNCTION AND NOT A FLAG. MEASURED 2026-11-23: a default `--record A B C D` sweep left four models
+    resident (47.0 GB of a 55.3 GB ceiling - the admission soft target exactly, eviction disabled by declaration,
+    BUG-803), so reading 1 was taken with 0-1 residents and reading 3 with 2-3, and residency ALONE moved prefill
+    3.4% and decode 1.5%. A row that declares its residency (limb a) makes that visible; only shedding it makes the
+    reading comparable.
+
+    The result is a REPORT, never a bare boolean: what was asked, what failed and what is resident AFTER, because
+    "unloaded" is a claim about the pool and the pool is the only thing that can confirm it. A failure is returned,
+    not raised - one model refusing to unload must not abort a measurement group, but it must be visible on the
+    caller's stderr and in the returned `errors`.
+    """
+    import yaml  # noqa: PLC0415
+
+    engine = yaml.safe_load((ROOT / str(cfg["detect"]["engine"])).read_text(encoding="utf-8"))["engine"]
+    from pipeline.pipeline_paths import OMLX_API_KEY  # noqa: PLC0415
+
+    before = _pool(cfg)
+    requested = sorted(
+        str(m.get("id")) for m in (before.get("models") or []) if isinstance(m, dict) and m.get("loaded")
+    )
+    errors: list[str] = []
+    for model_id in requested:
+        request = urllib.request.Request(
+            unload_url(engine, model_id),
+            method="POST",
+            headers={"Authorization": "Bearer " + str(OMLX_API_KEY)},
+        )
+        try:
+            with urllib.request.urlopen(request, timeout=30) as response:  # noqa: S310 - the declared home
+                response.read()
+        except Exception as exc:  # noqa: BLE001 - reported, per C16
+            errors.append(f"{model_id}: {type(exc).__name__}: {exc}")
+    after = _pool(cfg)
+    return {
+        "requested": requested,
+        "errors": errors,
+        "loaded_count_after": after.get("loaded_count"),
+        "loaded_ids_after": sorted(
+            str(m.get("id")) for m in (after.get("models") or []) if isinstance(m, dict) and m.get("loaded")
+        ),
+        "read_at": _now(),
+    }
+
+
 def _append_jsonl(path: Path, rows: list[dict[str, Any]]) -> None:
     """Append receipt rows through the ONE sanctioned JSONL writer (C6, BUG-188, R5 D-2962).
 

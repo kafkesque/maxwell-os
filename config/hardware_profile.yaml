@@ -597,10 +597,16 @@ record:
   # ceiling, i.e. the admission soft target exactly) because eviction is disabled here by declaration (BUG-803).
   # Nothing unloads them, so reading 1 was taken with 0-1 residents and reading 3 with 2-3, and the LAST model of
   # every batch was read with three others resident. Same build, same cell, same session: prefill moved 3.4% and
-  # decode 1.5% on residency ALONE. Every row therefore stamps the residency it was taken under, and this value
-  # declares whether the harness CONTROLS it. `as_is` is the current, honest value: the harness measures whatever
-  # is resident and says so. It may never read `clean_pool` until the harness itself unloads between groups.
-  residency_policy: as_is
+  # decode 1.5% on residency ALONE.
+  # TWO POLICIES, and the default is now the CONTROLLED one:
+  #   clean_pool — before each model's group the harness unloads every resident model through the DECLARED
+  #                engine.unload_endpoint and READS THE POOL BACK; a group whose pool could not be emptied is
+  #                reported as NOT VERIFIED on stderr and its rows carry the state they were taken under. Cost:
+  #                one reload per model group (measured ~20-30 s at 16 GiB).
+  #   as_is      — measure whatever happens to be resident and say so on the row. Kept because a host whose
+  #                engine refuses unloads must still be able to measure; it is no longer the default because a
+  #                mixed population is the defect, not the baseline.
+  residency_policy: clean_pool
   # ── THE FIXTURE A DECODE SAMPLE IS TAKEN UNDER (T-315 / BUG-1144 limb a) ───────────────────────────────
   # MEASURED 2026-10-31 (engine log 16:40:33 / 16:40:39): Qwen3.6-35B-A3B-6bit answered the filler-only prompt
   # with 4 and 10 tokens (finish_reason=stop) for max_tokens 64 and 320, so a 128-token request banked a

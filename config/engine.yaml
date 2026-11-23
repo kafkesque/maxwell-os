@@ -150,6 +150,10 @@ engine:
     completion: 'Chat completion: model='                         # per-turn completion line (model attribution)
   install: app                              # gui app with auto_start_on_launch true (measured)
   status_endpoint: /v1/models/status        # residency, pinned flag, engine_type, config_model_type
+  #: BUG-1703 limb (b): the DECLARED address a measurement group sheds a resident model through, so a clean pool
+  #: is a VERIFIED state rather than a hope. `{id}` is the engine's own model id, substituted by the reading layer;
+  #: the path is declared here for the same reason status_endpoint is - a literal in code is a second home (C12).
+  unload_endpoint: /v1/models/{id}/unload
   observed:
     measured_at: "2026-10-15"
     served: 8

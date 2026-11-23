@@ -58941,6 +58941,49 @@ APPROVE (sha256_16 ff9c425a9f02ddc7) with the lint layer PASS — the file's PRE
 because the import block that carried it was rewritten. D-3629 clause 5 becomes mechanically checkable from here: a
 reading whose residency is not on the row may no longer decide an adoption.
 
+## BUG-1703 (HIGH, PARTIAL 2026-11-23c) — limb (b) LANDED: the harness now SHEDS the pool and READS IT BACK, and `clean_pool` is the declared default; one residual remains, and it is a POLICY question rather than a defect
+
+**What changed.** `record()` now honours `config/hardware_profile.yaml#record.residency_policy`, and the harness has
+the mechanism to make the controlled value true: `calib_reading.unload_all(cfg)` sheds every resident model through
+`config/engine.yaml#engine.unload_endpoint` (a DECLARED address, `{id}` substituted — no literal in code), then
+re-reads the pool and returns what was asked, what failed, and what is resident AFTER. Before each model's group the
+harness calls it and prints the verified state.
+
+**Live proof, not inspection:**
+
+    clean pool before MiniCPM5-2B-MLX: unloaded 2 model(s) -> loaded_count 0
+    RECORDED MiniCPM5-2B-MLX: prefill 542.78 t/s decode 80.3 t/s
+    row: residency_policy = clean_pool | residency.loaded_count = 1 (the model itself, after its own load)
+
+**The default flipped, and the cost is stated.** `residency_policy: clean_pool` is now the declared value, because
+`as_is` was the value that produced every mixed population in this ledger (four residents, 47.0 GB of a 55.3 GB
+ceiling, prefill 3.4% and decode 1.5% attributable to residency alone). The price is one reload per model group
+(measured ~20-30 s at 16 GiB). `as_is` remains available — a host whose engine refuses unloads must still be able to
+measure — but it is no longer the baseline for a comparable reading.
+
+**Fail-closed twice.** An unknown policy string RAISES instead of falling back to `as_is`: "the harness did not
+control the pool" and "the harness controlled it and could not say so" must never write the same row. An absent
+`unload_endpoint` RAISES instead of guessing a path: a defaulted URL is exactly how a literal would re-enter this tree
+unnoticed. A group whose pool could not be emptied is printed as NOT VERIFIED and its rows carry the state they were
+taken under, rather than being silently accepted as clean.
+
+**Controls (29/29, up from 27).** `unload_url` builds from the declaration AND raises when it is absent (both
+directions); the declared `residency_policy` must be a value the harness can honour. R5: `scripts/lib/calib_reading.py`
+APPROVE (sha256_16 b52d57a533bdddc8), `scripts/hardware_calibrate.py` APPROVE (sha256_16 ac4d4da0b6ad75e1),
+`scripts/hardware_calibrate_controls.py` APPROVE (sha256_16 459eca53463301f7); all three lint PASS.
+
+**THE RESIDUAL, named so it is not mistaken for a closure.** The receipt can now STATE residency and the harness can
+now CONTROLS it, but the resolver can still POOL a clean row with a contaminated one: `receipts()` filters on chip,
+engine version, fixture and prompt size — not on residency. Dropping contaminated rows would empty every seat built on
+the pre-limb-(a) population (**196 of 197 rows carry no residency at all**), and keeping them without a flag lets a
+mixed median stand. That trade is a POLICY call with a measured cost on both sides, not a small edit, so it is left
+open with its numbers rather than decided inside a bug fix (the working rule: a fix that needs a new rail or a
+population decision is a decision).
+
+**Also recorded.** `scripts/hardware_calibrate.py` is now 89,144 bytes against the 100,000-char deep-review cap. T-451
+(shrink under the cap) moves from housekeeping to a precondition: three of today's four acts on that file were possible
+only because the whole-file tier still fit.
+
 ## BUG-1704 (HIGH) — the seat report asserts "the engine evicts between roles" on a box where eviction is DISABLED, and the assigned portfolio's weights now exceed the admission target (2026-11-23)
 
 **Severity:** HIGH. It is a false statement about engine behaviour printed by the tool that decides which models this

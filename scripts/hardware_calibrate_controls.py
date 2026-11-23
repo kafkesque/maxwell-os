@@ -37,6 +37,7 @@ if _HERE not in sys.path:
 
 from hardware_calibrate import (  # noqa: E402  (the harness owns the rules these controls falsify)
     OK,
+    RESIDENCY_POLICIES,
     ROOT,
     _cfg,
     admission_thresholds,
@@ -511,8 +512,27 @@ def _selftest() -> int:
         assert stamped, "no row carries the new shape, so this control has never seen one"
         missing = [row.get("model") for row in stamped if not isinstance(row.get("residency"), dict)]
         assert not missing, f"a row claiming the new shape without its residency: {missing}"
+    #: CONTROL (BUG-1703 limb b): the unload ADDRESS comes from the declaration, and an ABSENT declaration RAISES
+    #: rather than guessing. Both directions, because a defaulted path is exactly how a literal '/v1/models/{id}/
+    #: unload' would re-enter this tree unnoticed - and a harness that cannot say where it sheds a model cannot
+    #: honestly claim a clean pool.
+    eng = {"host": "127.0.0.1", "port": 1, "unload_endpoint": "/v1/models/{id}/unload"}
+    assert calib_reading.unload_url(eng, "m") == "http://127.0.0.1:1/v1/models/m/unload"
+    try:
+        calib_reading.unload_url({"host": "h", "port": 1}, "m")
+    except RuntimeError as exc:
+        assert "unload_endpoint" in str(exc), exc
+    else:
+        raise AssertionError("an absent unload_endpoint must RAISE; a fallback makes the claim unfalsifiable")
+    #: CONTROL (BUG-1703 limb b / D-3629 clause 5): the policy the harness MEASURES under is one it can HONOUR.
+    #: `clean_pool` is only honest now that the harness unloads and reads the pool back; before limb (b) it would
+    #: have been a value claiming a control the code did not perform, which is the defect class of this whole bug.
+    declared_policy = str((cfg.get("record") or {}).get("residency_policy") or "")
+    assert declared_policy in RESIDENCY_POLICIES, (
+        f"record.residency_policy = {declared_policy!r} is not one of {RESIDENCY_POLICIES}"
+    )
     print(
-        "ok hardware-calibrate --selftest: 27/27 controls green (roofline arithmetic, efficiency applied, "
+        "ok hardware-calibrate --selftest: 29/29 controls green (roofline arithmetic, efficiency applied, "
         "no receipt => no assignment, bare-null gate is a fault, a declared acceptance clears it, a gate "
         "row never resolves another gate, a legacy row resolves its DECLARED default, a prediction never "
         "confers eligibility, a moving ceiling prints its clock and range, a stable one is not dressed in a "
@@ -527,7 +547,10 @@ def _selftest() -> int:
         "remedy names the command and the count that clears it, while "
         "honouring one below it, and a Qwen candidate that passes r5_review is BARRED from the review seat "
         "while a cross-lineage one is not, and a contaminated ceiling sample (a measuring act, a load, a moving pool or a duplicated instant) can never lower the planning budget while a quiet window still plans on its LOW end, "
-        "and the reading layer NAMES what it discards BY ENGINE VERSION so an upgrade reads as invalidation, not absence)"
+        "and the reading layer NAMES what it discards BY ENGINE VERSION so an upgrade reads as invalidation, not absence, "
+        "and the settings digest is canonicalised while a moved threshold still moves it, every new-shape row carries "
+        "its residency, the unload ADDRESS comes from the declaration and RAISES when it is absent, and the declared "
+        "residency policy is one the harness can actually honour)"
     )
     return OK
 

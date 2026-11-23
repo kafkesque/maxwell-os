@@ -91,12 +91,18 @@ from lib.calib_reading import (  # noqa: E402
     row_at_class,
     seat_status,
     turn_seconds,
+    unload_all,
     unmeasured_remedy,
     window_refusal,
 )
 
 CFG_PATH = ROOT / "config" / "hardware_profile.yaml"
 OK, UNCALIBRATED, FATAL = 0, 2, 1
+#: BUG-1703 limb (b) / D-3629 clause 5: the VOCABULARY a residency policy may use. The VALUE lives in
+#: config/hardware_profile.yaml#record.residency_policy; this tuple is only the permitted spellings, and an
+#: unknown one FAILS rather than falling back to `as_is` - a typo must never quietly mean "do not control the pool".
+RESIDENCY_POLICIES = ("as_is", "clean_pool")
+CLEAN_POOL = "clean_pool"
 
 
 def _cfg() -> dict[str, Any]:
@@ -1051,7 +1057,35 @@ def record(
     out_path = ROOT / str(cfg["receipts"])
     written: list[dict[str, Any]] = []
     models_root = Path(os.path.expanduser(str(cfg["detect"]["paths"]["models_root"])))
+    #: BUG-1703 limb (b) / D-3629 clause 5. An unknown policy FAILS: a typo must never quietly mean `as_is`, because
+    #: "the harness did not control the pool" and "the harness controlled it and could not say so" would then write
+    #: the SAME row - the defect class this bug is about.
+    policy = str(bench.get("residency_policy") or "")
+    if policy not in RESIDENCY_POLICIES:
+        raise SystemExit(
+            f"FAIL-CLOSED (hardware_calibrate): record.residency_policy = {policy!r} is not one of "
+            f"{RESIDENCY_POLICIES}. Declare it at config/hardware_profile.yaml#record; do not fall back, because a "
+            f"policy this harness cannot read must not silently become the one that controls nothing (BUG-1703)."
+        )
     for name in models:
+        if policy == CLEAN_POOL:
+            #: THE GROUP BOUNDARY IS THE MODEL, not the batch: one model's three readings must share ONE pool state,
+            #: and the state is READ BACK rather than assumed. MEASURED 2026-11-23: residency alone moved prefill
+            #: 3.4% and decode 1.5%, so an unverified "clean" pool is a reading of another thing.
+            shed = unload_all(cfg)
+            print(
+                f"  clean pool before {name}: unloaded {len(shed['requested'])} model(s) "
+                f"-> loaded_count {shed['loaded_count_after']}",
+                file=sys.stderr,
+            )
+            if shed["errors"]:
+                print(f"  clean pool ERRORS: {'; '.join(shed['errors'])}", file=sys.stderr)
+            if shed["loaded_count_after"] != 0:
+                print(
+                    f"  clean pool NOT VERIFIED for {name}: {shed['loaded_ids_after']} still resident after the "
+                    f"unload - the readings below are taken under that state and their rows say so",
+                    file=sys.stderr,
+                )
         cmd = [
             sys.executable,
             str(ROOT / "scripts" / "measure_prefill.py"),

@@ -153,3 +153,55 @@ receipt — not by rewriting the register."* MOVE 1 needs no word and is the evi
     print("A",A,"B",Bk,"C",C)
     PY
     grep -n "state_tokens" config/gov_sync.yaml                        # the declared vocabulary (no ARCHIVED-MEMORY)
+
+---
+
+## 8. AMENDMENT (same day, 2026-11-23 late) — MOVE 1 LANDED, and two readings taken while the S0 pass ran
+
+### 8.1 MOVE 1 is now an instrument, not a proposal — commit `011d87ad`
+
+    python3 scripts/bug_status.py --retake-buckets
+    re-take buckets over 352 legacy open id(s) with no runnable re-take command (boundary BUG-1620):
+      artifact present   296  the surface the entry reports on EXISTS in the tree today - real work, not memory
+      artifact absent      8  EVERY artifact the entry names is GONE: the population expired by itself (D-3547)
+      no artifact named   48  prose only, of which 8 carry an EMPTY body: a re-take needs a subject first
+      candidates for a TOMBSTONED event (verify each before writing): BUG-288, BUG-316, BUG-366, BUG-456,
+      BUG-789, BUG-793, BUG-1024, BUG-1056
+
+It is **PRINT-ONLY** and that is a design decision, not an omission: a committed derived face that read the
+tree would go red the moment any file moved, which is precisely the cascade this act must not create. The
+artifact roots are **discovered** at call time (repo root + its top-level directories), never declared — a
+declared root list would be a second home for the layout (D-2642) that nothing re-takes. 4 paired controls,
+72 in the census total. R5 `gpt-oss-20b-MXFP4-Q8` APPROVE @`3423656fcb32e925`.
+
+### 8.2 A re-take of BUG-899 (latent, keyed-by-basename resume), and it is still clear — the append is OWED
+
+`pipeline/stage0_convert.py#load_existing_checkpoint` builds the resume set **keyed by `source_file`** (a bare
+basename), so a book whose NAME was converted elsewhere is skipped without its own artefact being asked. Re-taken
+against tonight's adopted checkpoint and the live tree:
+
+| reading | value | how |
+|---|---|---|
+| checkpoint rows / distinct `source_file` keys / duplicate keys | 1,532 / 1,532 / **0** | `python3 -c` over `checkpoint.jsonl` |
+| files on disk in `books/` / distinct names / names shared by ≥2 files | 2,048 / 2,048 / **0** | `pathlib.rglob` over the books tree |
+| names that collide with a checkpoint key | **0** | the join |
+
+BUG-899's own 2026-10-17 reading was *"0 of the 439 live rows collide with the 130 basenames"* — the same
+direction, a **3.5× larger** population, still clear. It stays OPEN as a latent defect for the reason its own
+block gives (the failure would be silent and misattributed, and the obvious fix — dropping `existing` — would
+wipe the checkpoint). **Owed:** append this as the re-take line on BUG-899, which also shrinks the legacy
+residue 352 → 351 by the only legal direction.
+
+### 8.3 The S0 pass runs, and the ingest door reads bigger than the work it defers
+
+`MAXWELL_RUN_ID=corpus-pass-20261124 python3 pipeline/stage0_convert.py` (no `--run-id` flag exists; the run id
+is the process global) found **1,557 books**, of which **612 were candidates** and **586 were DEFERRED** by the
+ingest door (`pipeline/ingest_gate.py`, receipt `temp/ingest_deferrals/corpus-pass-20261124.json`,
+`point: pre_s0`, `action: defer_new`, every reason `same_sanitized_stem`). The deferral receipt is TRUE and its
+**reading is misleading**: all **586 of 586** deferred sources are already rows of the adopted checkpoint, and all
+586 matched `.md` files are that checkpoint's own artefacts — measured, 0 exceptions. So the door held back
+nothing that was not already converted.
+
+The one-line improvement (not a defect, not minted): the receipt should carry `already_converted: 586` beside
+`deferred_count: 586`, because a reader cannot otherwise tell a deferral that costs work from one that costs
+nothing — the same "a number without its meaning" tax D-3597 names.

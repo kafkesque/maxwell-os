@@ -13,11 +13,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1724 decisions (census stamp 9033c5f670899611, 2026-11-19) · 1549 bugs (404 open / 1143 closed / 2 held; highest OPEN = BUG-1707) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1725 decisions (census stamp ada25f6cd9ed251f, 2026-11-19) · 1550 bugs (405 open / 1143 closed / 2 held; highest OPEN = BUG-1708) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1724 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 973 · ⚖ ratified 168 | closed: ✅ resolved 452 · ⚪ superseded 27 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1724, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1725 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 973 · ⚖ ratified 168 | closed: ✅ resolved 453 · ⚪ superseded 27 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1725, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 404 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 14 · 🟧 HIGH 124 · 🟨 MED 213 · 🟩 LOW 53 · UNLABELLED 0 (BUG-757) of 404 open.
+> Open BUGS by severity (population = the census's 405 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 14 · 🟧 HIGH 125 · 🟨 MED 213 · 🟩 LOW 53 · UNLABELLED 0 (BUG-757) of 405 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -70,7 +70,7 @@
 >
 > **Open bugs, most severe first:** 🟥 BUG-1679 · 🟥 BUG-264 · 🟥 BUG-464 · 🟥 BUG-465 · 🟥 BUG-468 · 🟥 BUG-475 · 🟥 BUG-484 · 🟥 BUG-524 · 🟥 BUG-559 · 🟥 BUG-638 · 🟥 BUG-642 · 🟥 BUG-650.
 >
-> _the face is a VIEW: 12 of 404 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 405 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 <!-- GOV-INDEX:END -->
 
 <!-- GOV-HISTORY:START (D-2981/D-2986) - below this line a face makes NO LIVE CLAIM: the INDEX sections are declared HAND INDEXES (row-joined on every run of the rail, never the authority) and the rest is DATED HISTORY (append-only). The DERIVED block above is the ONE authority for the current state. -->
@@ -18530,3 +18530,27 @@ The owner asked for two things in one breath: make the principle phrasing "senti
 **WHY THIS SAVES FUTURE TAX.** Each of the four bugs above was fixed at the level where it surfaced, so the same class returned one level over. With the levels named, an owner word lands **once, on an expression**, and every future manifestation of that expression inherits it — the ruling becomes reusable instead of being re-asked per file pair. That is the actual currency of this decision, and it is why the corpus census the owner is asked to rule on must be re-taken under this vocabulary instead of patched.
 
 **WHAT IS NOT CLAIMED.** Not that the corpus is grouped correctly — it is not grouped at all; `pipeline/build_works.py` is the next act and must emit, per group, the evidence that made it one. Not that declared facts become trustworthy once captured. Not that any existing keeper table is valid (the 2026-11-21 table was taken on the loose key, BUG-1699). Not that the calibrated floor is known — 40+ labelled pairs split by domain are owed before a floor is trusted in a destructive path.
+## D-3629 (2026-11-23) — AN ENGINE IS ADOPTED BY A RULE, NOT BY BEING INSTALLED: newest ELIGIBLE build inside the declared resolution band, decided only on readings whose residency and configuration are declared — and adopting the MEASUREMENT is not adopting the QUALIFICATION pin
+
+**THE ONE SENTENCE.** We had a rule for *who may qualify a seat* (D-3526: the adopted ruler, by owner act) and no rule for *which build to run*, which is why one day produced four installs, four argument-shaped conversations and one real answer.
+
+**WHAT THE DAY ACTUALLY COST.** 0.8.3 at ~12:40 (19 unconditional Metal patches, decode −11.3% on the code cell and −37.0% at 26k, no opt-out anywhere in the package). 0.8.2 at ~13:00 (recovers most of it). 0.8.1 at ~14:32 (a wash against 0.8.2). And 0.8.0rc1's silent crash at 8k, which was the *fastest* build of the four: `12:39:27 Reserved prefill capacity for 8241 tokens across 48 caches`, then nothing — no error, no OOM, no eviction line, no traceback, next line a brand-new process. Every boot dropped the receipt population (41 rows at 0.8.3, 21 at 0.8.2, 15 at 0.8.1) and unbound six seats at once. **The churn was not caused by the engine. It was caused by the absence of a stopping rule.**
+
+**THE SIX CONJUNCTS** (values at `config/engine.yaml#adoption`, which is where a future arguer must look):
+
+1. **ELIGIBILITY first, before any number is read.** A build that failed to answer, died mid-measurement without logging it, or cannot state its own version and build is **ineligible at any speed**. 0.8.0rc1 is the measured case.
+2. **THE BAR.** Median decode on the declared cell (pointer `ab.model`, size pointer `record.prompt_tokens`) within **3.0%** of the best *eligible* build on that cell.
+3. **NO-REGRESSION.** No seat-critical cell more than **5.0%** below the adopted build's median on it. A build that wins the code cell while costing 8% at 26k is not an adoption.
+4. **RESOLUTION.** A difference under **3.0%** is *not a difference*: it may break a tie toward the **newest** build and may never *prefer* an older one. **This is the clause that ends a bisect.**
+5. **CONDITION.** A reading may *decide* an adoption only if it was taken under a **declared residency** and a recorded **settings digest** — because residency alone moved prefill **3.4%** and decode **1.5%** on the same build, same cell, same session (measured: 47.0 GB of a 55.3 GB ceiling resident during a default sweep, which is the admission soft target exactly, with eviction disabled).
+6. **RETENTION.** If nothing clears the band, the installed build is retained. A rollback is a **cost**, never a tie-break.
+
+**WHY THOSE NUMBERS AND NOT OTHERS.** At n=3, measured within-cell spreads ran **0.8% to 8.2%**. A 3% band is the widest claim the instrument supports: tighter yields a *build decision every time and an answer never*; wider lets a genuine regression through. The numbers are declared in config, so they can be moved by an owner act when a re-measurement shows a different spread — never quietly in code.
+
+**APPLIED TODAY.** 0.8.1 is adopted: code decode **45.79** (n=3, clean pool) against 0.8.2's 46.19 (−0.9%) and an ineligible 46.94 (−2.5%), no cell down more than 1.2%. 0.8.3 is refused on clause 1 and clause 3 both.
+
+**WHAT THIS DECISION IS NOT — and this is the load-bearing distinction.** Adopting the **measurement** (which build runs) and adopting the **qualification ruler** (`qualification.adopted`, whose verdicts may confer a seat) are two acts. The second remains an **owner** act per D-3526, and it is not folded in here because it is not free: the tree still declares **0.8.0rc1/3731** while the box runs **0.8.1/3845**, so moving the pin would drop `review`, `plan` and `analyze` to PROVISIONAL until their gates are re-recorded on the adopted ruler. That gap is **BUG-1708**, filed in the same act, with the measured blast radius (one authoritative file, not a sweep) and the exact remedy.
+
+**WHY THIS SAVES FUTURE TAX.** Three separate mechanisms were producing the same class of failure — a claim that cannot name the instrument that produced it: receipts that could not state their residency (BUG-1703), a qualification pin that names a build the box no longer runs (BUG-1708), and a decision surface with no stopping rule (this). With the rule declared, an engine change becomes **one act with one answer**, and a future "is X faster?" question is settled by quoting a cell and a band instead of re-litigating a mood.
+
+**NOT CLAIMED.** That 0.8.1 is faster than 0.8.0rc1 — it is not (−2.5% decode, −4.9% at 26k). That an engine change is now cheap — it still invalidates the receipt population and unbinds six seats. That the rule resolves differences below 3% — by clause 4 it refuses to.

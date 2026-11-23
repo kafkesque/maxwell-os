@@ -2,21 +2,21 @@
   "schema_version": "1.2",
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
-  "total_ids": 1549,
-  "open_n": 404,
+  "total_ids": 1550,
+  "open_n": 405,
   "closed_n": 1143,
   "held_n": 2,
   "c15_threshold": 5,
   "c15_must_append_to_handoffs": true,
   "divergent_n": 0,
-  "must_fix_n": 404,
+  "must_fix_n": 405,
   "waived_n": 0,
   "waived": [],
   "waiver_expired": [],
   "waiver_faults": [],
   "waiver_decision": "D-3613",
   "retake_n": {
-    "new_missing": 5,
+    "new_missing": 6,
     "legacy_missing": 352
   },
   "retake_gate_after_id": "BUG-1620",
@@ -4702,6 +4702,24 @@
       "artifacts": [
         "governance/same_work_content_candidates.json",
         "scripts/detect_same_work_content.py"
+      ]
+    },
+    {
+      "id": "BUG-1708",
+      "title": "(HIGH) \u2014 the harness's declared INSTRUMENT is a build it no longer runs: `qualification.adopted` says 0.8.0rc1/3731 while the box is on",
+      "events": 1,
+      "retake": false,
+      "artifacts": [
+        "config/dependencies.yaml",
+        "config/hardware_profile.yaml",
+        "decisions.yaml",
+        "hardware_calibrate.py",
+        "pipeline_config.yaml",
+        "r5_review_gate.yaml",
+        "rail_registry.yaml",
+        "scripts/hardware_calibrate.py",
+        "task_register.yaml",
+        "tools/model_eval_suite.py"
       ]
     }
   ],

@@ -739,3 +739,35 @@ ab:
   #: a cold 16 GB load plus Metal warmup on this box; a shorter deadline reports a healthy arm as UNMEASURED
   launch_timeout_s: 420
   single_flight: required
+
+adoption:
+  #: ── D-3629: HOW A BUILD BECOMES THIS HARNESS'S INSTRUMENT ────────────────────────────────────────────────
+  #: THE RULE LIVES HERE AS VALUES, and in DECISION-LOG as the rule. D-3526 already answered WHO may qualify a
+  #: seat (the ADOPTED ruler, by owner act); it never answered WHICH build to run, so four installs in one day
+  #: (0.8.3 -> 0.8.2 -> 0.8.1, plus 0.8.0rc1's crash) each produced an argument instead of an answer. These are
+  #: the declared numbers that decide it, so a future arguer quotes a cell instead of a mood.
+  cell:
+    #: the artifact the bar is measured on: the claim class R-30 prices, and already declared once (ab.model).
+    #: A POINTER, never a restatement - a fact in two places is a fact in neither (D-3034).
+    model_pointer: config/engine.yaml#ab.model
+    #: the prompt size the code seat is actually ranked at (hardware_profile.record.prompt_tokens). The 8k/26k
+    #: labels in ab are a DIFFERENT quantity and are not the admission cell (BUG-1123: pooling mixes populations).
+    prompt_tokens_pointer: config/hardware_profile.yaml#record.prompt_tokens
+  #: (2) THE BAR. A candidate's median decode on the cell must be within this distance of the best ELIGIBLE build
+  #: measured on the same cell. 3.0 is not caution: MEASURED 2026-11-23, n=3 per cell, within-cell spreads ran
+  #: 0.8% (35B@26k prefill, clean pool) to 8.2% (Coder decode across two runs), so a smaller band is a preference.
+  band_pct: 3.0
+  #: (3) NO-REGRESSION. No seat-critical cell may fall more than this below the ADOPTED build's median on that
+  #: cell, whatever the bar says. A build that wins the code cell while costing 8% at 26k is not an adoption.
+  regression_pct: 5.0
+  #: (4) THE RESOLUTION FLOOR. A difference smaller than this is NOT a difference: it may break a tie in favour of
+  #: the NEWEST build and may never PREFER an older one. This is the clause that ends a bisect.
+  resolution_pct: 3.0
+  #: (5) A reading may DECIDE an adoption only if it was taken under a DECLARED residency and a recorded settings
+  #: digest. Until BUG-1703 lands, that condition is met by the clean-pool protocol applied by hand (unload all ->
+  #: verify loaded_count 0 -> one model at a time); MEASURED 2026-11-23, residency alone moved prefill 3.4%.
+  min_readings: 3
+  condition_required: [residency_declared, settings_digest]
+  #: (6) WHEN NOTHING CLEARS THE BAND the installed build is RETAINED. A rollback is a cost, never a tie-break.
+  tie_break: newest
+  on_eligibility_failure: ineligible

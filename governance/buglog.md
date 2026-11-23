@@ -12,11 +12,11 @@ measurement so the next act can be a single, attributable one.
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1724 decisions (census stamp 9033c5f670899611, 2026-11-19) · 1549 bugs (404 open / 1143 closed / 2 held; highest OPEN = BUG-1707) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1725 decisions (census stamp ada25f6cd9ed251f, 2026-11-19) · 1550 bugs (405 open / 1143 closed / 2 held; highest OPEN = BUG-1708) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1724 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 973 · ⚖ ratified 168 | closed: ✅ resolved 452 · ⚪ superseded 27 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1724, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1725 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 973 · ⚖ ratified 168 | closed: ✅ resolved 453 · ⚪ superseded 27 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1725, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 404 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 14 · 🟧 HIGH 124 · 🟨 MED 213 · 🟩 LOW 53 · UNLABELLED 0 (BUG-757) of 404 open.
+> Open BUGS by severity (population = the census's 405 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 14 · 🟧 HIGH 125 · 🟨 MED 213 · 🟩 LOW 53 · UNLABELLED 0 (BUG-757) of 405 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -69,7 +69,7 @@ measurement so the next act can be a single, attributable one.
 >
 > **Open bugs, most severe first:** 🟥 BUG-1679 · 🟥 BUG-264 · 🟥 BUG-464 · 🟥 BUG-465 · 🟥 BUG-468 · 🟥 BUG-475 · 🟥 BUG-484 · 🟥 BUG-524 · 🟥 BUG-559 · 🟥 BUG-638 · 🟥 BUG-642 · 🟥 BUG-650.
 >
-> _the face is a VIEW: 12 of 404 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 405 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 <!-- GOV-INDEX:END -->
 
 <!-- GOV-HISTORY:START (D-2981/D-2986) - below this line a face makes NO LIVE CLAIM: the INDEX sections are declared HAND INDEXES (row-joined on every run of the rail, never the authority) and the rest is DATED HISTORY (append-only). The DERIVED block above is the ONE authority for the current state. -->
@@ -59156,3 +59156,55 @@ known-answer controls.
 and `governance/same_work_content_candidates.json`; making malformed values `None` can only remove a declared
 difference, never add one, so every affected group can move toward DUPLICATE and none toward EXPRESSION. That is the
 direction that needs the owner gate, which is why this is filed rather than folded into BUG-1706.
+
+## BUG-1708 (HIGH) — the harness's declared INSTRUMENT is a build it no longer runs: `qualification.adopted` says 0.8.0rc1/3731 while the box is on 0.8.1/3845, and the one conjunct that would notice is deferred (2026-11-23)
+
+**Measured 2026-11-23 14:57.** `config/hardware_profile.yaml#qualification.adopted` declares `{version: 0.8.0rc1, build: '3731'}`.
+`/Applications/oMLX.app` declares CFBundleShortVersionString **0.8.1** / CFBundleVersion **3845**. Three installs have
+happened since that pin was written (0.8.3/3879, 0.8.2/3849, 0.8.1/3845), so the tree is currently claiming that its
+adopted instrument is a build it has not run all day.
+
+**Why nothing complained — by design, and that is the bug's shape.** D-3526 made qualification TWO conjuncts: (a)
+LEGITIMACY, the verdict's ruler is the ADOPTED ruler — enforced; (b) CURRENCY, the verdict's ruler is the LIVE ruler —
+**deliberately not enforced**, recorded as the named residual T-452 because applying it needs the live engine at a call
+site inside `scripts/hardware_calibrate.py`, a file above the deep-review cap whose only reviewable scope is a diff
+(measured: four diff-reviewer attempts, two INSUFFICIENT and two REJECT, each naming the same cross-file blind spot).
+So the tree's own doctrine says "evidence from a ruler we no longer run should not confer a seat", and its only live
+mechanism cannot see that the ruler moved. **A conjunct that is declared and not enforced is a claim; today it is a
+claim that is false.**
+
+**What it currently produces, measured with `hardware_calibrate.py --json`:** `review`, `plan` and `analyze` read
+QUALIFIED with `gate_ruler: ''` — the empty cell means `qualifies()` PASSED, i.e. their gate rows were measured under
+0.8.0rc1, the adopted pin. They are therefore labelled QUALIFIED on an instrument that is not the instrument running
+them. Under a literal reading of conjunct (b) all three should read PROVISIONAL with the remedy named. This is the
+BUG-1515 false pretence in its purest form — a current speed cell welded to an accuracy cell from another build — and
+it is the same class as BUG-1703: **a claim that cannot state the instrument that produced it.**
+
+**Blast radius, measured before the fix.** Only ONE file is authoritative:
+`config/hardware_profile.yaml#qualification.adopted` (the declared ONE home). The other `0.8.0rc1` occurrences in
+`config/` are HISTORY, not pins — `pipeline_config.yaml` (a measured batching note), `rail_registry.yaml` (a rail that
+exists to catch the ruler moving), `r5_review_gate.yaml` (the D-3525 supersession record), `task_register.yaml` (two
+historical findings), `decisions.yaml` (the superseded rules that named it). `config/dependencies.yaml` reads the LIVE
+plist (`kind: plist`) and by design never restates a version, so it needs no edit. **So the fix is ONE edit, not a
+sweep.**
+
+**Cost of the honest fix, stated before anyone pays it.** Moving the pin to 0.8.1/3845 makes every gate row measured
+under 0.8.0rc1 fail conjunct (a), so `review`, `plan` and `analyze` drop QUALIFIED -> PROVISIONAL with the remedy
+named, and their seats STAY FILLED (D-3526's explicit design). Restoring them is a re-recorded gate on the adopted
+ruler (`tools/model_eval_suite.py --suites plan_quality` and the reviewing suite), which is instrument time, not a
+config edit. That cost is why this is filed as its own act rather than folded into the adoption rule (D-3629), and why
+the pin move remains an OWNER act (D-3526: "an instrument becomes this harness's by an owner act recorded in config,
+never by being installed").
+
+**Fix, in order.** (1) Land T-451/T-452's precondition — shrink the calibrator under the deep-review cap — so conjunct
+(b) CURRENCY can be enforced at the one call site that has the live engine, and the residual stops being a residual;
+(2) on the owner's word, move `qualification.adopted` to `{version: 0.8.1, build: '3845'}` in the SAME commit as the
+re-gated verdicts, so no window exists where the running instrument and the declared instrument differ; (3) add a rail
+assertion that `qualification.adopted.version + build` equals the LIVE plist, which is the check the rail_registry
+entry already describes but no reader performs.
+
+**Not claimed.** That the three seats' ACCURACY changed — nothing here measures accuracy, only the provenance of the
+verdict, and the verdict never moved. That 0.8.1 is the instrument to adopt — D-3629 decides that by rule, and 0.8.1
+is the build the rule currently lands on. That the deferral of (b) was wrong when it was taken — it was the only
+honest option inside a review cap, and it is recorded here as debt with a named remedy rather than as a defect of
+judgement.

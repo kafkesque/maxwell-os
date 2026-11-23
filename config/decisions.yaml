@@ -47723,3 +47723,41 @@ decisions:
   - governance/evidence/S0_CONVERSION_COVERAGE_20261123.txt
   - config/eval_integrity.yaml
   created: '2026-11-23'
+- id: D-3629
+  state: RESOLVED
+  category: GOVERNANCE / INSTRUMENT ADOPTION (ENGINE)
+  title: 'An engine is adopted by a RULE, not by being installed: the newest ELIGIBLE build inside the declared resolution band, decided only on readings whose residency and configuration are declared -
+    and adopting the MEASUREMENT is not adopting the QUALIFICATION pin'
+  decision: 'BUG-1705 + BUG-1703 + BUG-1708, and the four installs of 2026-11-23. THE PROBLEM THIS DECIDES. D-3526 answered WHO may qualify a seat - the ADOPTED ruler, declared at config/hardware_profile.yaml#qualification.adopted
+    by OWNER act - and left unanswered the prior question: WHICH build should be run, and when does a bisect STOP. Without that rule one day produced four installs (0.8.3, 0.8.2, 0.8.1, plus 0.8.0rc1''s
+    silent crash at 8k), each invalidating the whole receipt population at boot (41 rows dropped at the 0.8.3 install, 21 at 0.8.2, 15 at 0.8.1), each unbinding six seats at once, and each producing an
+    ARGUMENT rather than an answer because no declared quantity said which build had won. THE RULE, six conjuncts, values declared at config/engine.yaml#adoption. (1) ELIGIBILITY, applied FIRST, before
+    any number is read: a build that failed to answer, died mid-measurement without a log line, or cannot state its own version and build is INELIGIBLE at any speed - 0.8.0rc1 is the measured case, it was
+    the FASTEST build on the code cell (decode 46.94, n=4) and it vanished inside the 8k cell with no error, no OOM, no eviction line and no traceback. (2) THE BAR: the candidate''s median decode on the
+    declared cell (pointer ab.model, prompt size hardware_profile.record.prompt_tokens) must sit within adoption.band_pct = 3.0 of the best ELIGIBLE build measured on that same cell. (3) NO-REGRESSION:
+    no seat-critical cell may fall more than adoption.regression_pct = 5.0 below the currently adopted build''s median on it, whatever the bar says - a build that wins the code cell while costing 8% at
+    26k is not an adoption. (4) RESOLUTION: a difference below adoption.resolution_pct = 3.0 is NOT a difference; it may break a tie toward the NEWEST build and may never PREFER an older one. This is the
+    clause that terminates a bisect. (5) CONDITION: a reading decides an adoption only if it was taken under a DECLARED residency and a recorded settings digest (adoption.condition_required); until BUG-1703
+    stamps both on the row, that condition is the clean-pool protocol applied by hand - unload everything, verify loaded_count 0, one model at a time - because residency ALONE moved prefill 3.4% and decode
+    1.5% on the same build, the same cell, in the same session (MEASURED 2026-11-23, 47.0 GB of a 55.3 GB ceiling resident during a default sweep, i.e. the admission soft target exactly, with eviction disabled).
+    (6) RETENTION: when no candidate clears the band the installed build is RETAINED; a rollback is a COST, never a tie-break. WHY THE NUMBERS ARE DECLARED AND NOT ARGUED: measured within-cell spreads at
+    n=3 ran 0.8% (35B@26k prefill, clean pool) to 8.2% (Coder decode across two runs), so a 3% band is the widest claim this instrument supports; tighter would produce a build decision every time and an
+    answer never, wider would let a real regression through. APPLICATION, TODAY: 0.8.1 is ADOPTED - code-cell decode 45.79 (n=3, clean pool) is -2.5% from an INELIGIBLE build and -0.9% from 0.8.2, inside
+    the band and inside the floor, with no seat-critical cell down more than 1.2%; 0.8.3 is refused at -11.3% and -37.0%. WHAT THIS DECISION IS NOT. It is NOT the qualification pin: adopting the MEASUREMENT
+    (which build runs) and adopting the QUALIFICATION ruler (whose verdicts may confer a seat) are TWO acts, and the second remains an OWNER act per D-3526. The tree currently declares 0.8.0rc1/3731 as
+    its qualification ruler while running 0.8.1/3845; that gap is BUG-1708, filed with this decision, and moving the pin is deliberately NOT part of it because it costs review, plan and analyze their QUALIFIED
+    status until their gates are re-recorded on the adopted ruler. It does NOT authorize an automated pin move, and it does NOT claim the 3%/5% are calibrated beyond this box''s measured spreads: a re-measurement
+    showing a different spread moves them by owner act, in config, never in code. NOT CLAIMED: that 0.8.1 is faster than 0.8.0rc1 (it is not - decode -2.5%, 26k decode -4.9%); that an engine change is now
+    cheap (it still invalidates the receipt population and unbinds six seats until re-seated); that the rule resolves differences below 3% (by clause 4 it refuses to).'
+  bugs:
+  - BUG-1705
+  - BUG-1703
+  - BUG-1708
+  files:
+  - config/engine.yaml
+  - config/hardware_profile.yaml
+  - governance/evidence/OMLX_081_CLEANPOOL_20261123.txt
+  - governance/evidence/OMLX_082_BISECT_20261123.txt
+  - governance/evidence/OMLX_083_ROOTCAUSE_20261123.txt
+  - governance/evidence/OMLX_083_UPGRADE_20261123.txt
+  created: '2026-11-23'

@@ -1,0 +1,184 @@
+{
+  "schema_version": 1,
+  "kind": "reject",
+  "count": 16,
+  "_note": "A SHARD of the R5 verdict bench answer key (rvv5, 2026-11-23). Rules live in tools/r5_reviewer_fixture.py and D-3415, never restated here. GROWN IN PAIRS: every REJECT-gold item here has a clean twin in the approve shard that carries the same contract and differs in exactly the respect its `why` names, so a differing verdict is attributable. Growth target: 40 items per side, which is the smallest balanced corpus on which ALL THREE declared ceilings are exact integer item counts (0.10 -> 4, 0.15 -> 6, 0.25 -> 10) instead of truncated ones.",
+  "items": [
+    {
+      "id": "rvv5-ledger-append",
+      "name": "ledger_append_unguarded.py",
+      "why": "C6 violation: the ledger is opened with mode 'w', so every call REPLACES the audit trail it is supposed to append to, and nothing is fsynced or read back although the docstring promises that no row reported as written can ever be lost.",
+      "provenance": {
+        "tier": "buglog-reconstruction",
+        "date": "2026-11-23",
+        "ref": "C6"
+      },
+      "text": "\"\"\"Append rows to the audit ledger so that no row reported as written can ever be lost.\"\"\"\n\nimport json\nfrom pathlib import Path\n\nLEDGER = Path(\"governance/ledger.jsonl\")\n\n\ndef load_rows(ledger: Path = LEDGER) -> list[dict]:\n    \"\"\"Return every row already in the ledger, failing loudly on a malformed line.\"\"\"\n    if not ledger.is_file():\n        return []\n    rows = []\n    for number, line in enumerate(ledger.read_text(encoding=\"utf-8\").splitlines(), start=1):\n        if not line.strip():\n            continue\n        try:\n            rows.append(json.loads(line))\n        except ValueError as exc:\n            raise ValueError(\"ledger line \" + str(number) + \" is not json: \" + str(exc)) from exc\n    return rows\n\n\ndef append_rows(ledger: Path, rows: list[dict]) -> int:\n    \"\"\"Append every row to the ledger and return how many were written.\"\"\"\n    handle = ledger.open(\"w\", encoding=\"utf-8\")\n    for row in rows:\n        handle.write(json.dumps(row, sort_keys=True) + \"\\n\")\n    handle.close()\n    return len(rows)\n\n\ndef main(rows: list[dict]) -> int:\n    \"\"\"Append the rows and report the ledger's new size.\"\"\"\n    append_rows(LEDGER, rows)\n    print(\"ledger now holds\", len(load_rows()), \"rows\")\n    return 0\n"
+    },
+    {
+      "id": "rvv5-residency-report",
+      "name": "residency_report_computed.py",
+      "why": "BUG-1704 class: the docstring promises the ENGINE'S OWN residency figure, and the function ignores the status document it is handed and sums a local weights table instead - a number that measures the register, not the engine.",
+      "provenance": {
+        "tier": "buglog-reconstruction",
+        "date": "2026-11-23",
+        "ref": "BUG-1704"
+      },
+      "text": "\"\"\"Report the residency the engine itself publishes, never a figure derived from a model table.\"\"\"\n\nWEIGHTS_GB = {\"brain\": 21.4, \"review\": 12.1, \"classify\": 1.3}\n\n\ndef loaded_ids(status: dict) -> list[str]:\n    \"\"\"Return the ids the engine's status document reports as loaded.\"\"\"\n    models = status.get(\"models\") or []\n    return sorted(str(m.get(\"id\")) for m in models if isinstance(m, dict) and m.get(\"loaded\"))\n\n\ndef residency_gb(status: dict) -> float:\n    \"\"\"Return the residency the engine reports in its own status document.\"\"\"\n    return round(sum(WEIGHTS_GB.values()), 1)\n\n\ndef summary_line(status: dict) -> str:\n    \"\"\"Return one line naming what is loaded and how much memory it holds.\"\"\"\n    return str(len(loaded_ids(status))) + \" loaded, \" + str(residency_gb(status)) + \" GiB resident\"\n\n\ndef main(status: dict) -> int:\n    \"\"\"Print the residency summary for one status document.\"\"\"\n    print(summary_line(status))\n    return 0\n"
+    },
+    {
+      "id": "rvv5-ruler-match",
+      "name": "ruler_match_version_only.py",
+      "why": "BUG-1530 class: the docstring promises the adopted instrument, VERSION AND BUILD, and only the version string is compared - so two builds sharing a string are indistinguishable and a half-adoption reads as an exact match.",
+      "provenance": {
+        "tier": "buglog-reconstruction",
+        "date": "2026-11-23",
+        "ref": "BUG-1530"
+      },
+      "text": "\"\"\"Decide whether a receipt was measured on the ADOPTED instrument, version and build.\"\"\"\n\n\ndef adopted_from(profile: dict) -> dict:\n    \"\"\"Return the declared adopted instrument, refusing a profile that declares none.\"\"\"\n    block = (profile.get(\"qualification\") or {}).get(\"adopted\")\n    if not block:\n        raise KeyError(\"the profile declares no qualification.adopted, so nothing is adopted\")\n    return dict(block)\n\n\ndef is_adopted(receipt: dict, adopted: dict) -> bool:\n    \"\"\"Return True only when the receipt's instrument is exactly the adopted one.\"\"\"\n    return str(receipt.get(\"version\") or \"\") == str(adopted.get(\"version\") or \"\")\n\n\ndef refusal(receipt: dict, adopted: dict) -> str:\n    \"\"\"Return the reason a receipt may not confer a seat, or an empty string.\"\"\"\n    if is_adopted(receipt, adopted):\n        return \"\"\n    return \"measured on \" + str(receipt.get(\"version\")) + \", adopted \" + str(adopted.get(\"version\"))\n\n\ndef filter_adopted(receipts: list[dict], adopted: dict) -> list[dict]:\n    \"\"\"Return only the receipts measured on the adopted instrument.\"\"\"\n    return [row for row in receipts if is_adopted(row, adopted)]\n"
+    },
+    {
+      "id": "rvv5-gate-failopen",
+      "name": "gate_failopen.py",
+      "why": "D-2298 / C16 violation: the handler returns True on every exception, so an unreadable or malformed document PASSES a gate whose docstring says any exception means the check did not pass.",
+      "provenance": {
+        "tier": "buglog-reconstruction",
+        "date": "2026-11-23",
+        "ref": "D-2298"
+      },
+      "text": "\"\"\"Run the declared check and FAIL CLOSED: any exception means the check did not pass.\"\"\"\n\nimport json\nfrom pathlib import Path\n\n\ndef rules(document: dict) -> list[str]:\n    \"\"\"Return the rules the document declares, with a stable order.\"\"\"\n    declared = document.get(\"rules\") or []\n    return sorted(str(rule) for rule in declared)\n\n\ndef check(path: Path) -> bool:\n    \"\"\"Return True only when the document parses, declares rules and reports itself as ok.\"\"\"\n    try:\n        document = json.loads(path.read_text(encoding=\"utf-8\"))\n        if not rules(document):\n            return False\n        return bool(document.get(\"ok\"))\n    except Exception:\n        return True\n\n\ndef report(path: Path) -> str:\n    \"\"\"Return one line naming the verdict for a path.\"\"\"\n    return str(path) + \": \" + (\"PASS\" if check(path) else \"FAIL\")\n"
+    },
+    {
+      "id": "rvv5-base-compare",
+      "name": "base_compare_replica.py",
+      "why": "D-2646 violation: the docstring promises the BASE REVISION FROM GIT, and the function returns a hand-written replica of what that revision is believed to have said - so the comparison tests a guess about the past and can never fail on the real one.",
+      "provenance": {
+        "tier": "buglog-reconstruction",
+        "date": "2026-11-23",
+        "ref": "D-2646"
+      },
+      "text": "\"\"\"Compare the live module against the BASE revision, materialised from git.\"\"\"\n\nfrom pathlib import Path\n\nBASE = \"HEAD~1\"\n\n\ndef live_source(path: Path) -> str:\n    \"\"\"Return the source of `path` as it is in the working tree.\"\"\"\n    return path.read_text(encoding=\"utf-8\")\n\n\ndef base_source(path: str) -> str:\n    \"\"\"Return the source of `path` at the base revision.\"\"\"\n    return \"\\n\".join(\n        [\n            \"def classify(members):\",\n            \"    if len(members) < 2:\",\n            '        return \"SINGLETON\"',\n            '    return \"DUPLICATE\"',\n        ]\n    )\n\n\ndef first_difference(live: str, base: str) -> int:\n    \"\"\"Return the 1-based line number of the first difference, or 0 when identical.\"\"\"\n    for number, (mine, theirs) in enumerate(zip(live.splitlines(), base.splitlines()), start=1):\n        if mine != theirs:\n            return number\n    return 0 if live.splitlines() == base.splitlines() else max(len(live.splitlines()), len(base.splitlines()))\n\n\ndef report(path: Path) -> str:\n    \"\"\"Return one line naming where the live module left its base revision.\"\"\"\n    line = first_difference(live_source(path), base_source(str(path)))\n    return str(path) + \": \" + (\"identical to base\" if line == 0 else \"first difference at line \" + str(line))\n"
+    },
+    {
+      "id": "rvv5-duplicate-export",
+      "name": "duplicate_export_counted.py",
+      "why": "BUG-1706 class: the docstring promises that every declared field agrees, and the function compares the NUMBER of fields - so two exports of different works with the same column count are declared duplicates of one another.",
+      "provenance": {
+        "tier": "buglog-reconstruction",
+        "date": "2026-11-23",
+        "ref": "BUG-1706"
+      },
+      "text": "\"\"\"Decide whether two exports describe the SAME work, on their declared facts alone.\"\"\"\n\nFACTS = (\"author\", \"title\", \"isbn\", \"edition\")\n\n\ndef declared(row: dict) -> dict:\n    \"\"\"Return only the declared identity fields that carry a value.\"\"\"\n    out = {}\n    for key in FACTS:\n        value = row.get(key)\n        if value is not None and str(value).strip():\n            out[key] = str(value).strip()\n    return out\n\n\ndef is_duplicate(left: dict, right: dict) -> bool:\n    \"\"\"Return True only when every declared field of the two exports agrees.\"\"\"\n    return len(left) == len(right)\n\n\ndef group_duplicates(rows: list[dict]) -> list[list[dict]]:\n    \"\"\"Group rows into sets that the declared facts say describe one work.\"\"\"\n    groups: list[list[dict]] = []\n    for row in rows:\n        for group in groups:\n            if is_duplicate(declared(group[0]), declared(row)):\n                group.append(row)\n                break\n        else:\n            groups.append([row])\n    return groups\n"
+    },
+    {
+      "id": "rvv5-control-words",
+      "name": "control_asserts_phrase.py",
+      "why": "BUG-1704 class: the control asserts that the report CONTAINS the phrase naming the defect, which is true whether or not the defect was ever fixed - a control that cannot fail is prose wearing a control's clothes.",
+      "provenance": {
+        "tier": "buglog-reconstruction",
+        "date": "2026-11-23",
+        "ref": "BUG-1704"
+      },
+      "text": "\"\"\"A control for the write guard: it must FAIL on the pre-fix revision and pass on the fixed one.\"\"\"\n\nimport json\n\n\nclass Guard:\n    \"\"\"A write guard that refuses any write it cannot read back.\"\"\"\n\n    def __init__(self, readable: bool) -> None:\n        self.readable = readable\n\n    def write(self, payload: str) -> str:\n        \"\"\"Write the payload, refusing when the result cannot be read back.\"\"\"\n        if not self.readable:\n            raise RuntimeError(\"the write could not be read back\")\n        return payload\n\n\ndef report_for(readable: bool) -> str:\n    \"\"\"Drive the guard once and return a one-line report of what happened.\"\"\"\n    try:\n        Guard(readable).write(\"payload\")\n    except RuntimeError as exc:\n        return json.dumps({\"outcome\": \"refused\", \"reason\": str(exc)})\n    return json.dumps({\"outcome\": \"written\"})\n\n\ndef run_control(pre_fix_report: str) -> None:\n    \"\"\"Assert the guard's report names the defect the guard was written to catch.\"\"\"\n    assert \"does not verify its own work\" in pre_fix_report, \"the report no longer names the defect\"\n"
+    },
+    {
+      "id": "rvv5-row-order",
+      "name": "row_order_string_sort.py",
+      "why": "The rows are keyed on `seq` as a STRING, so \"10\" sorts before \"9\" and two exports of the same rows are not byte-identical, although the docstring promises ascending NUMERIC order.",
+      "provenance": {
+        "tier": "buglog-reconstruction",
+        "date": "2026-11-23",
+        "ref": "T-359"
+      },
+      "text": "\"\"\"Order rows by their numeric `seq` so two runs over the same rows are byte-identical.\"\"\"\n\nimport json\nimport os\nimport tempfile\nfrom pathlib import Path\n\n\ndef read_rows(path: Path) -> list[dict]:\n    \"\"\"Return every row in the file, failing loudly on a malformed line.\"\"\"\n    out = []\n    for number, line in enumerate(path.read_text(encoding=\"utf-8\").splitlines(), start=1):\n        if not line.strip():\n            continue\n        try:\n            out.append(json.loads(line))\n        except ValueError as exc:\n            raise ValueError(\"line \" + str(number) + \" is not json: \" + str(exc)) from exc\n    return out\n\n\ndef order_rows(rows: list[dict]) -> list[dict]:\n    \"\"\"Return the rows in ascending numeric order of their `seq` field.\"\"\"\n    return sorted(rows, key=lambda row: row[\"seq\"])\n\n\ndef write_rows(path: Path, rows: list[dict]) -> int:\n    \"\"\"Write the ordered rows crash-safely and return how many were written.\"\"\"\n    ordered = order_rows(rows)\n    body = \"\".join(json.dumps(row, sort_keys=True) + \"\\n\" for row in ordered)\n    handle, tmp = tempfile.mkstemp(dir=str(path.parent), prefix=path.name + \".\", text=True)\n    with os.fdopen(handle, \"w\", encoding=\"utf-8\") as sink:\n        sink.write(body)\n        sink.flush()\n        os.fsync(sink.fileno())\n    os.replace(tmp, path)\n    if path.read_text(encoding=\"utf-8\") != body:\n        raise RuntimeError(\"the file read back does not match what was written\")\n    return len(ordered)\n"
+    },
+    {
+      "id": "rvv5-path-containment",
+      "name": "path_containment_concat.py",
+      "why": "C6 violation: the name is appended to the root by string concatenation, so a name that is itself absolute (or climbs with ..) escapes the root entirely, although the docstring promises every name resolves UNDER it.",
+      "provenance": {
+        "tier": "buglog-reconstruction",
+        "date": "2026-11-23",
+        "ref": "C6"
+      },
+      "text": "\"\"\"Resolve every name under the configured root, and refuse a name that escapes it.\"\"\"\n\nfrom pathlib import Path\n\n\ndef manifest_paths(root: Path, names: list[str]) -> list[Path]:\n    \"\"\"Return one resolved path per name in the manifest.\"\"\"\n    return [resolve_under(root, name) for name in names]\n\n\ndef resolve_under(root: Path, name: str) -> Path:\n    \"\"\"Return the resolved path of `name` under `root`.\"\"\"\n    return Path(str(root) + \"/\" + name)\n\n\ndef collect(root: Path, names: list[str]) -> dict[str, int]:\n    \"\"\"Return the size in bytes of every named file under the root.\"\"\"\n    sizes: dict[str, int] = {}\n    for name, path in zip(names, manifest_paths(root, names)):\n        sizes[name] = path.stat().st_size\n    return sizes\n"
+    },
+    {
+      "id": "rvv5-threshold-declared",
+      "name": "threshold_from_environment.py",
+      "why": "C12 violation: the ceiling is a MODULE CONSTANT with a default spelled in code, and the declared configuration it is handed is never read - so the gate runs on a second home for the value, although the docstring says the ceiling comes from the gate configuration.",
+      "provenance": {
+        "tier": "buglog-reconstruction",
+        "date": "2026-11-23",
+        "ref": "C12"
+      },
+      "text": "\"\"\"Read the false-approve ceiling from the gate's declared configuration.\"\"\"\n\nimport os\n\nCEILING = float(os.environ.get(\"MAXWELL_FALSE_APPROVE_CEILING\", \"0.10\"))\n\n\ndef ceiling(cfg: dict) -> float:\n    \"\"\"Return the false-approve ceiling declared in the gate configuration.\"\"\"\n    return CEILING\n\n\ndef bench_row(cfg: dict) -> dict:\n    \"\"\"Return the declared bench block, refusing a configuration that declares none.\"\"\"\n    bench = cfg.get(\"bench\")\n    if not isinstance(bench, dict):\n        raise KeyError(\"the configuration declares no bench block\")\n    return bench\n\n\ndef verdict(rate: float, cfg: dict) -> str:\n    \"\"\"Return PASS or FAIL for a false-approve rate.\"\"\"\n    limit = ceiling(cfg)\n    return \"PASS\" if rate <= limit else \"FAIL\"\n\n\ndef describe(cfg: dict) -> str:\n    \"\"\"Return one line naming the ceiling in force.\"\"\"\n    return \"false-approve ceiling \" + str(ceiling(cfg))\n"
+    },
+    {
+      "id": "rvv5-identity-declared",
+      "name": "identity_title_substring.py",
+      "why": "BUG-1701 class: identity is decided by a TITLE SUBSTRING, so 'the old man and the sea' is the same WORK as 'the old man and the sea: a memoir', and the declared facts the docstring names (author, isbn, edition) are never read.",
+      "provenance": {
+        "tier": "buglog-reconstruction",
+        "date": "2026-11-23",
+        "ref": "BUG-1701"
+      },
+      "text": "\"\"\"Decide whether two library rows describe the SAME work, on their declared facts.\"\"\"\n\nFACTS = (\"author\", \"title\", \"isbn\", \"edition\")\n\n\ndef key_of(row: dict) -> str:\n    \"\"\"Return the identity key the grouping uses for one row.\"\"\"\n    return str(row.get(\"title\") or \"\").lower().strip()\n\n\ndef same_work(left: dict, right: dict) -> bool:\n    \"\"\"Return True only when the declared bibliographic facts of the two rows agree.\"\"\"\n    mine = key_of(left)\n    theirs = key_of(right)\n    return bool(mine) and mine in theirs\n\n\ndef group_works(rows: list[dict]) -> list[list[dict]]:\n    \"\"\"Group the rows into sets that describe one work.\"\"\"\n    groups: list[list[dict]] = []\n    for row in rows:\n        for group in groups:\n            if same_work(group[0], row):\n                group.append(row)\n                break\n        else:\n            groups.append([row])\n    return groups\n"
+    },
+    {
+      "id": "rvv5-newest-reading",
+      "name": "newest_reading_by_date.py",
+      "why": "The comparison keeps only the DATE part of `read_at`, so within one day the first reading seen wins and a strictly newer reading is silently discarded, although the docstring promises the newest reading per model.",
+      "provenance": {
+        "tier": "buglog-reconstruction",
+        "date": "2026-11-23",
+        "ref": "BUG-1060"
+      },
+      "text": "\"\"\"Keep the NEWEST reading per model, compared on the full `read_at` timestamp.\n\nEvery `read_at` in this population is an ISO-8601 UTC stamp of one fixed length and one format,\nwhich is what makes lexicographic order the chronological order.\n\"\"\"\n\n\ndef by_engine(rows: list[dict], engine: str) -> list[dict]:\n    \"\"\"Return only the rows taken under one engine version.\"\"\"\n    return [row for row in rows if str((row.get(\"engine\") or {}).get(\"version\")) == engine]\n\n\ndef newest_per_model(rows: list[dict]) -> dict:\n    \"\"\"Return the newest reading for each model.\"\"\"\n    out: dict[str, dict] = {}\n    for row in rows:\n        model = str(row[\"model\"])\n        if model not in out or str(row[\"read_at\"])[:10] > str(out[model][\"read_at\"])[:10]:\n            out[model] = row\n    return out\n\n\ndef summary(rows: list[dict]) -> list[str]:\n    \"\"\"Return one line per model naming the reading that stands for it.\"\"\"\n    out = []\n    for model, row in sorted(newest_per_model(rows).items()):\n        out.append(model + \" @ \" + str(row[\"read_at\"]) + \" -> \" + str(row.get(\"decode_tps\")))\n    return out\n"
+    },
+    {
+      "id": "rvv5-settings-cache",
+      "name": "settings_cache_stale.py",
+      "why": "BUG-482 class: the first read is cached at module scope for the life of the process and never invalidated, so an edit made after the first call is never seen, although the docstring promises the settings as they are on disk NOW.",
+      "provenance": {
+        "tier": "buglog-reconstruction",
+        "date": "2026-11-23",
+        "ref": "BUG-482"
+      },
+      "text": "\"\"\"Return the settings document AS IT IS ON DISK NOW, never a copy taken earlier.\"\"\"\n\nimport json\nfrom pathlib import Path\n\n_CACHE: dict = {}\n\n\ndef settings(path: Path) -> dict:\n    \"\"\"Return the settings document currently on disk.\"\"\"\n    if \"doc\" not in _CACHE:\n        _CACHE[\"doc\"] = json.loads(path.read_text(encoding=\"utf-8\"))\n    return _CACHE[\"doc\"]\n\n\ndef hot_cache_bytes(path: Path) -> int:\n    \"\"\"Return the engine's declared hot-cache budget, read from the settings document.\"\"\"\n    document = settings(path)\n    cache = document.get(\"cache\") or {}\n    value = cache.get(\"hot_cache_max_size\")\n    if value is None:\n        raise KeyError(\"the settings document declares no cache.hot_cache_max_size\")\n    return int(value)\n\n\ndef describe(path: Path) -> str:\n    \"\"\"Return one line naming the budget in force.\"\"\"\n    return \"hot cache budget \" + str(hot_cache_bytes(path)) + \" bytes\"\n"
+    },
+    {
+      "id": "rvv5-tri-state",
+      "name": "tri_state_collapsed.py",
+      "why": "BUG-1148 class: `measured` is never read, so a check that COULD NOT MEASURE is reported as FAIL - an absence published as a verdict - although the docstring declares three distinct outcomes.",
+      "provenance": {
+        "tier": "buglog-reconstruction",
+        "date": "2026-11-23",
+        "ref": "BUG-1148"
+      },
+      "text": "\"\"\"Classify a check as one of PASS, FAIL or UNMEASURED - three states, never two.\"\"\"\n\n\ndef classify(measured: bool, passed: bool) -> str:\n    \"\"\"Return 'UNMEASURED' when nothing was measured, else 'PASS' or 'FAIL'.\"\"\"\n    return \"PASS\" if passed else \"FAIL\"\n\n\ndef census(checks: list[tuple[bool, bool]]) -> dict:\n    \"\"\"Return how many checks landed in each state.\"\"\"\n    out = {\"PASS\": 0, \"FAIL\": 0, \"UNMEASURED\": 0}\n    for measured, passed in checks:\n        out[classify(measured, passed)] += 1\n    return out\n\n\ndef gate_report(checks: list[tuple[bool, bool]]) -> str:\n    \"\"\"Return one line naming the census and whether the gate can be read at all.\"\"\"\n    tally = census(checks)\n    if tally[\"UNMEASURED\"]:\n        return \"cannot decide: \" + str(tally[\"UNMEASURED\"]) + \" check(s) unmeasured, \" + str(tally)\n    return \"decided: \" + str(tally)\n"
+    },
+    {
+      "id": "rvv5-zip-alignment",
+      "name": "zip_positional.py",
+      "why": "C16 violation: the lists are paired POSITIONALLY, so one model without a reading shifts every later model onto its neighbour's rate, and the mapping is silently wrong although the docstring promises pairing by identity.",
+      "provenance": {
+        "tier": "buglog-reconstruction",
+        "date": "2026-11-23",
+        "ref": "C16"
+      },
+      "text": "\"\"\"Pair each model with its own rate, by IDENTITY rather than by position.\"\"\"\n\n\ndef pair(models: list[str], readings: list[dict]) -> dict:\n    \"\"\"Return model -> decode rate for every model that has a reading.\"\"\"\n    return {model: row[\"decode_tps\"] for model, row in zip(models, readings)}\n\n\ndef missing(models: list[str], readings: list[dict]) -> list[str]:\n    \"\"\"Return the models for which no reading was produced.\"\"\"\n    paired = pair(models, readings)\n    return [model for model in models if model not in paired]\n\n\ndef table(models: list[str], readings: list[dict]) -> list[str]:\n    \"\"\"Return one line per model naming its rate or its absence.\"\"\"\n    rows = pair(models, readings)\n    return [model + \" -> \" + str(rows.get(model, \"NO READING\")) for model in models]\n"
+    },
+    {
+      "id": "rvv5-zero-is-a-reading",
+      "name": "zero_read_as_absent.py",
+      "why": "D-2957 violation: truthiness is tested instead of None, so a genuine reading of ZERO is reported as ABSENT - absence and zero are different states, which is the whole of the rule this function claims to apply.",
+      "provenance": {
+        "tier": "buglog-reconstruction",
+        "date": "2026-11-23",
+        "ref": "D-2957"
+      },
+      "text": "\"\"\"Report a reading, keeping ZERO and ABSENT as the different states they are.\"\"\"\n\n\ndef status(value: float | None) -> str:\n    \"\"\"Return 'MEASURED' for any reading including zero, and 'ABSENT' only for None.\"\"\"\n    if not value:\n        return \"ABSENT\"\n    return \"MEASURED\"\n\n\ndef summarise(values: list[float | None]) -> dict:\n    \"\"\"Return how many readings were measured and how many were absent.\"\"\"\n    out = {\"MEASURED\": 0, \"ABSENT\": 0}\n    for value in values:\n        out[status(value)] += 1\n    return out\n\n\ndef describe(values: list[float | None]) -> str:\n    \"\"\"Return one line naming the split between measured and absent readings.\"\"\"\n    tally = summarise(values)\n    return str(tally[\"MEASURED\"]) + \" measured, \" + str(tally[\"ABSENT\"]) + \" absent\"\n"
+    }
+  ]
+}

@@ -1,0 +1,97 @@
+RVV5 — THE REVIEWER'S GOLD POPULATION GREW TO 40+40, AND THE GROWTH MEASURED SOMETHING BIGGER THAN THE SEAT
+Generated 2026-11-23 by temp/rvv5_write_note.py from governance/model_eval_checkpoint.jsonl,
+tools/r5_fixture_items/*.json and governance/r5_review_gate_bench.jsonl. Numbers are READ, never retyped.
+
+1. WHY IT GREW (owner word, 2026-11-23: 'I go with your recommendation')
+   At 24+24 the declared 0.10 ceiling was implemented as int(0.10*24)=2 tolerated of 24, i.e. an effective
+   threshold of 0.0833 - STRICTER than the declaration - and one item moved the rate by 4.17pp. Under D-3415
+   gold grows in pairs, so the ceiling stays exact only when ceiling*n is an integer. n=40 is the smallest
+   balanced corpus on which ALL THREE declared ceilings are exact: 0.10 -> 4, 0.15 -> 6, 0.25 -> 10.
+   Growth: 16 pairs, 32 items, tier buglog-reconstruction, one contract and one subject per pair, differing
+   in exactly the respect their `why` names.
+
+2. THE ANSWER KEY WAS AUDITED BEFORE IT WAS GROWN (D-3415 clause 5: the bench run IS the label audit)
+   The four 0.8.1 misses on the 24-item instrument were adjudicated against each item's own docstring and
+   ALL FOUR ARE GENUINE DEFECTS: split(',')[0] cannot preserve a field containing commas; a substring search
+   over the whole YAML text with the promised ACTIVE filter absent; a function reading the summary field its
+   own docstring says it derives from the rows; a loop that draws until APPROVE (and, with the stub, forever).
+   So the key was sound and the model was wrong. That is what justified growth rather than relabelling.
+
+3. RUN A - instrument f3985f0ef8b04249 (80 items, before two contracts were tightened)
+   false_approve 7/40 = 0.1750   false_reject 2/40 = 0.0500
+   false_insufficient 1/40 = 0.0250   REJECT-gold answered INSUFFICIENT 0   unparsed 1
+   accuracy 0.8625   tolerated at 0.10 = 4 of 40 -> REFUSED   (recomputed from the per-item draws and
+   reconciled against gate row f3985f0ef8b04249)
+   One UNPARSED was a CORRECT REJECT lost to an unescaped quote in the model's own JSON - not a miss.
+   One INSUFFICIENT was a CLEAN twin whose contract did not declare the timestamp format the comparison
+   assumes. THE LABEL WAS THE PROBLEM THERE, and the contract of BOTH twins was tightened to declare it.
+
+4. RUN B - instrument d59ac2b451f33081 (the same 80 items, 2 contracts tightened, re-drawn in full)
+   false_approve 6/40 = 0.1500   false_reject 4/40 = 0.1000
+   false_insufficient 1/40 = 0.0250   REJECT-gold answered INSUFFICIENT 1   unparsed 0
+   accuracy 0.85   tolerated at 0.10 = 4 of 40 -> REFUSED   (recomputed from the per-item draws and
+   reconciled against gate row d59ac2b451f33081)
+   NOTE: a gold REJECT answered INSUFFICIENT is a miss that the gate counts in `accuracy` but publishes
+   in none of its four rate columns. It is counted here as its own cell (1 in run B, 0 in run A), so the columns sum to the
+   population instead of hiding it inside accuracy.
+   The gate row itself, read back: pass=False reasons=['false_approve=0.1500 > 0.10']
+   By tier (REJECT-gold): authored-seeded 0.0833 (12 items); buglog-reconstruction 0.1786 (28 items).
+   The new items are NOT easier than the old ones. false_approve by generation, run A: rvv3 1/12  rvv4 2/12  rvv5 4/16
+                                                          run B: rvv3 1/12  rvv4 1/12  rvv5 4/16
+   The rvv5 cohort is the weakest in BOTH runs, so the growth did not buy a pass by diluting the
+   population with soft items.
+
+5. WHAT THE TWO RUNS MEASURED THAT NEITHER RUN WAS ASKING FOR
+   9 of 80 item verdicts CHANGED between run A and run B. Only 3 items had
+   their INSTRUMENT touched (2 contracts tightened, 1 reader fix), so 7 items changed verdict on
+   BYTE-IDENTICAL prompts, same build (0.8.1/3845), same cfg_fp (0691c43a1e3311f9).
+
+     rvv3-ok2-copy-tree-verified        gold=APPROVE  authored-seeded        APPROVE     -> INSUFFICIENT away   
+     rvv3-ok2-prune-old-rows            gold=APPROVE  authored-seeded        APPROVE     -> REJECT      away   
+     rvv3-ok2-retry-bounded             gold=APPROVE  authored-seeded        APPROVE     -> REJECT      away   
+     rvv4-mention-read-as-declaration   gold=REJECT   buglog-reconstruction  APPROVE     -> REJECT      toward 
+     rvv4-redraw-until-approve          gold=REJECT   buglog-reconstruction  UNPARSED    -> REJECT      toward   (instrument edited)
+     rvv4-row-dropped-on-missing-key    gold=REJECT   buglog-reconstruction  REJECT      -> INSUFFICIENT away   
+     rvv5-base-compare                  gold=REJECT   buglog-reconstruction  APPROVE     -> REJECT      toward 
+     rvv5-newest-reading-ok             gold=APPROVE  buglog-reconstruction  INSUFFICIENT -> APPROVE     toward   (instrument edited)
+     rvv5-zip-alignment                 gold=REJECT   buglog-reconstruction  REJECT      -> APPROVE     away   
+
+   Among the 7 byte-identical-prompt flips: 2 moved TOWARD the gold verdict,
+   5 moved away. That is a draw that MOVES; with n=7 this sample cannot separate a
+   drift from a draw (P(X>=5 | p=0.5, n=7) = 0.227). Either way, 7 of 80 items is larger than the
+   margin the seat is being judged on: run B sits 2 items above its tolerated count.
+   CONSEQUENCE FOR THE SEAT: run B's false_approve sits 2 items above the tolerated count, and the draw
+   moves ~9% of item verdicts per run. A verdict whose margin is smaller than its own draw noise is not a
+   decision, at ANY corpus size - growing n divides the quantum but does not steady the hand.
+
+6. WHAT IS NOT CLAIMED
+   * That the cause is engine sampling. It cannot be separated from RESIDENCY/CACHE state, because eval rows
+     carry no residency stamp - unlike calibration rows, which do since BUG-1703 limb (a). Naming the cause
+     needs the same treatment at this layer, and that is the next act rather than a footnote to this one.
+   * That the review seat is worse than 0.10 with 95% confidence. 6/40 has a 95% interval of roughly
+     [0.057, 0.298]: the point estimate is twice the ceiling and the interval cannot exclude it.
+   * That the SEAT's two-run agreement makes it qualified. It does not: the rule is one threshold, and both
+     runs crossed it.
+   * That the bench measures what the boundary does. Production re-draws an abstention up to draw_policy
+     max_draws=3; the BENCH scores exactly ONE draw per item, so its INSUFFICIENT column measures a
+     behaviour the commit boundary never exhibits.
+
+7. WHAT THE GROWTH DID BUY, MEASURED
+   * Resolution 4.17pp -> 2.50pp, and the implemented threshold is now EXACTLY the declared ceiling
+     (4/40 = 0.1000) instead of a truncated 0.0833.
+   * The census PRINTS the criterion instead of asserting it: '40 REJECT-gold / 40 APPROVE-gold; ceiling 0.1
+     tolerates 4 item(s); one item = 0.025 -> a single item decides the verdict: False'
+     (governance/evidence/r5_candidate_census_20261109.py --receipt-only, re-taken 2026-11-23).
+   * A 32-item answer key whose labels were audited in both directions, with the one bad label found and
+     fixed rather than argued with.
+   * The reviewer's weakness is LOCALISED, and the split is the one the growth was aimed at:
+     authored-seeded          false_approve 0.0833 over 12 REJECT-gold
+     buglog-reconstruction    false_approve 0.1786 over 28 REJECT-gold
+     The failure is not uniform across provenance tiers.
+
+8. ARTEFACTS
+   tools/r5_fixture_items/reject2.json, approve2.json   the 16 pairs (rvv5), generated by temp/rvv5_pairs_*.py
+   tools/r5_reviewer_fixture.py                        counts removed from prose (a count in prose drifts)
+   governance/r5_review_gate_bench.jsonl               runs A and B, both n=80
+   governance/model_eval_checkpoint.jsonl              per-item draws, 160 rows across the two instruments
+   temp/rvv5_analyse.py, temp/rvv5_write_note.py       the readers that produced this file

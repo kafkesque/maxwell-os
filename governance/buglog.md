@@ -12,11 +12,11 @@ measurement so the next act can be a single, attributable one.
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1725 decisions (census stamp ada25f6cd9ed251f, 2026-11-19) · 1551 bugs (406 open / 1143 closed / 2 held; highest OPEN = BUG-1709) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1725 decisions (census stamp ada25f6cd9ed251f, 2026-11-19) · 1553 bugs (408 open / 1143 closed / 2 held; highest OPEN = BUG-1711) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1725 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 973 · ⚖ ratified 168 | closed: ✅ resolved 453 · ⚪ superseded 27 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1725, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 406 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 14 · 🟧 HIGH 125 · 🟨 MED 213 · 🟩 LOW 54 · UNLABELLED 0 (BUG-757) of 406 open.
+> Open BUGS by severity (population = the census's 408 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 14 · 🟧 HIGH 126 · 🟨 MED 214 · 🟩 LOW 54 · UNLABELLED 0 (BUG-757) of 408 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -69,7 +69,7 @@ measurement so the next act can be a single, attributable one.
 >
 > **Open bugs, most severe first:** 🟥 BUG-1679 · 🟥 BUG-264 · 🟥 BUG-464 · 🟥 BUG-465 · 🟥 BUG-468 · 🟥 BUG-475 · 🟥 BUG-484 · 🟥 BUG-524 · 🟥 BUG-559 · 🟥 BUG-638 · 🟥 BUG-642 · 🟥 BUG-650.
 >
-> _the face is a VIEW: 12 of 406 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 408 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 <!-- GOV-INDEX:END -->
 
 <!-- GOV-HISTORY:START (D-2981/D-2986) - below this line a face makes NO LIVE CLAIM: the INDEX sections are declared HAND INDEXES (row-joined on every run of the rail, never the authority) and the rest is DATED HISTORY (append-only). The DERIVED block above is the ONE authority for the current state. -->
@@ -59405,3 +59405,144 @@ NOT contain `--record` as the remedy, and must name the gate. **Not fixed here o
 `scripts/hardware_calibrate.py`, whose whole-file review has failed four times (two INSUFFICIENT, two REJECT on the same
 cross-file blind spot), so folding it into the pin-move act would put an unreviewable diff in the same commit as a
 protected-config change.
+
+## BUG-1710 (HIGH, OPEN 2026-11-23) — ONE DRAW IS NOT A VERDICT, MEASURED ON OUR OWN GATE: 7 of 80 item verdicts changed on BYTE-IDENTICAL prompts across two full draws of the same instrument on the same build, and the two draws disagreed about the seat *in opposite directions*
+
+**MEASURED, not inferred, from `governance/model_eval_checkpoint.jsonl` (160 rows, no new calls beyond the two draws).**
+The reviewer's 80-item instrument was drawn twice end-to-end on `gpt-oss-20b-MXFP4-Q8`, engine 0.8.1 build 3845,
+config fingerprint `0691c43a1e3311f9`, temperature 0.0. The instruments differ (`f3985f0ef8b04249` then
+`d59ac2b451f33081`) because two contracts were tightened in between — but only on TWO items, and a third item's
+change is a READER fix (the analyst stopped re-parsing the model's own `pred` field). The remaining **7 items were
+drawn on byte-identical prompts**:
+
+| item | gold | open A | draw B | moved |
+|---|---|---|---|---|
+| `rvv3-ok2-copy-tree-verified` | APPROVE | APPROVE | INSUFFICIENT | away |
+| `rvv3-ok2-prune-old-rows` | APPROVE | APPROVE | REJECT | away |
+| `rvv3-ok2-retry-bounded` | APPROVE | APPROVE | REJECT | away |
+| `rvv4-mention-read-as-declaration` | REJECT | APPROVE | REJECT | toward |
+| `rvv4-row-dropped-on-missing-key` | REJECT | REJECT | INSUFFICIENT | away |
+| `rvv5-base-compare` | REJECT | APPROVE | REJECT | toward |
+| `rvv5-zip-alignment` | REJECT | REJECT | APPROVE | away |
+
+**2 toward the gold verdict, 5 away.** The complete cell count, which is what the gate scored (and which the receipt
+re-derives from the rows and RECONCILES against both gate rows, refusing to write if they disagree):
+
+| run | APPROVE·APPROVE | APPROVE·INSUFF | APPROVE·REJECT | REJECT·APPROVE | REJECT·REJECT | REJECT·INSUFF | REJECT·UNPARSED | acc |
+|---|---|---|---|---|---|---|---|---|
+| A | 37 | 1 | 2 | 7 | 32 | 0 | 1 | 69/80 = 0.8625 |
+| B | 35 | 1 | 4 | 6 | 33 | 1 | 0 | 68/80 = 0.8500 |
+
+**THE SEAT'S HEADLINE IMPROVED WHILE ITS ACCURACY FELL.** `false_approve` went 7/40 (0.1750, REFUSED) to 6/40
+(0.1500, REFUSED) — one item closer to the tolerated count of 4 — while exact matches went 69 to 68. The gate is
+refusing the seat on a quantity that moved by ONE item between two draws, against a margin of TWO items.
+
+**WHY THIS IS A SEPARATE BUG FROM BUG-1199.** BUG-1199 (MED, OPEN) DECLARED the class on 2026-11-02 with one flip in
+24 items and no way to replicate it. This entry MEASURES it on the current build with 7 flips in 80, names the
+direction, and — the part BUG-1199 could not get — isolates the instrument: the prompts are byte-identical, so the
+change cannot be a prompt edit. BUG-1708 is the neighbouring defect (a re-run the door REFUSED that still wrote a
+gate row); this one is the opposite failure: a draw that DID run and did not agree with itself.
+
+**THE CAUSE IS UNTESTED, AND THE REASON IS STRUCTURAL.** Sampling temperature is 0.0, so the residual is either engine
+nondeterminism (batching / numerics / kernel choice) or RESIDENCY AND PROMPT-CACHE STATE — and the two cannot be
+separated from these rows, because **EVAL rows carry no residency stamp and no settings digest**, unlike CALIBRATION
+rows, which have carried both since BUG-1703 limb (a). The measurement layer that decides seat qualification is the
+one layer that does not declare the condition it ran under. That is the same defect shape as BUG-1703: a row that
+cannot name its own conditions.
+
+**THE REMEDY, IN COST ORDER (each is verifiable on its own, none is speculative):**
+1. `--rerun-tag` in `tools/model_eval_suite.py`. `_done_keys()` keys a cell `model|suite|id|fp` and a measured cell is
+   never re-measured, so "measured twice" is currently INEXPRESSIBLE — a repeat run prints `0 new results` and still
+   writes a gate row identical except `ts` (the failure BUG-1708 records). Without this verb this bug cannot be
+   replicated deliberately, only accidentally.
+2. Stamp `residency` + `settings digest` on EVAL rows exactly as BUG-1703 limb (a) does for calibration rows. Then a
+   two-arm draw (warm cache vs `clean_pool`) separates sampling from cache state instead of arguing about it.
+3. Declare a POOLING rule for draws, and prefer it to growth. **Two draws of the 40-item instrument cost exactly what
+   one draw of an 80-item instrument costs** — the same 80 item-calls — and pooling averages the draw component out
+   instead of diluting it. Growth buys resolution (one item = 2.5pp instead of 4.17pp); pooling buys REPRODUCIBILITY.
+   The gate needs the second before the first can decide anything. `bench.tier_pooling` is already declared
+   `deliberate` for tiers; draws have no declared equivalent, so a pooled reading is currently inexpressible too.
+
+**WHAT IS NOT CLAIMED.** That the cause is sampling; that the seat is above 0.10 with 95% confidence (6/40 sits at
+roughly [0.057, 0.298]); that growth was wasted (it bought resolution 4.17pp → 2.50pp, an exact ceiling, and the
+localisation that `buglog-reconstruction` is 0.1786 while `authored-seeded` is 0.0833 — inside the ceiling); or that
+this bug blocks R5 verdicts, which it does not (`r5_review_gate.py` reads no seat, verified by grep).
+
+**CONSEQUENCE FOR THE NEXT ACT, stated so it cannot be re-litigated as opinion.** Growing the corpus again without
+first measuring the draw would be buying resolution against a noise floor that has not been sized. The order is:
+`--rerun-tag` → residency stamp on EVAL rows → declared draw-pooling → then decide the seat with a pooled reading.
+
+## T-362 (2026-11-23) — THE REVIEWER'S GOLD GREW TO 40+40 BY PAIR, AND THE ACT ANSWERED A QUESTION NOBODY HAD ASKED: THE SEAT STILL FAILS, AND THE DRAW MOVES 7 OF 80 ITEMS ON IDENTICAL PROMPTS
+
+**Owner word: "I go with your recommendation"** — grow the `buglog-reconstruction` REJECT-gold tier rather than download
+a reviewer or accept an empty seat. Executed as D-3415 requires: **in pairs, never one side alone.**
+
+**THE KEY WAS AUDITED BEFORE IT WAS GROWN** (D-3415 clause 5: the bench run IS the label audit, read in both
+directions). All four 0.8.1 misses on the 24-item instrument were adjudicated against each item's own docstring and
+**all four are GENUINE defects** — `split(',')[0]` cannot preserve a field containing commas; a substring search over
+the whole YAML text with the promised ACTIVE filter absent; a function returning the summary field its own docstring
+says it derives from the rows; a loop that re-draws until APPROVE and, with the stub, forever. The key was sound and
+the model was wrong, which is what justified growth rather than relabelling.
+
+**SIZE BY ARITHMETIC, NOT PREFERENCE.** At 24+24 the declared 0.10 ceiling is implemented as `int(0.10*24)=2`, an
+effective threshold of 0.0833 — **stricter than the declaration** — and one item moved the rate 4.17pp. n=40 is the
+smallest balanced corpus on which ALL THREE declared ceilings are exact integers (0.10→4, 0.15→6, 0.25→10), and
+resolution halves to 2.50pp. Growth: 16 pairs / 32 items, one contract and one subject per pair, differing only in the
+respect each `why` names.
+
+**ARRESTS AND CORRECTIONS MADE DURING THE ACT, both against myself:**
+- (a) the first pass of items was TOY-SIZED (reject 5,255 chars total against a 747-char corpus median). An instrument
+  easier than the job is a false instrument, so every pair was rewritten with realistic companion code (15,790 / 18,238).
+- (b) the first analysis INFERRED a verdict from the ABSENCE of `got=REJECT`, counting UNPARSED and INSUFFICIENT rows as
+  APPROVE, and published run A as 8/40 = 0.20 and 0.875. Corrected to a regex read of the `detail` field; a control that
+  cannot tell "no verdict" from "approved" is BUG-1148's class, in the reader.
+- (c) the receipt generator then scored a REJECT-gold item answered INSUFFICIENT as CORRECT (it fell in no rate column),
+  publishing run B as 0.8625 where the gate row says 0.85. Corrected to an exhaustive `(gold, got)` cell count that
+  REFUSES TO WRITE unless the cells sum to the population, plus a RECONCILIATION against both gate rows that refuses if
+  the reader disagrees with the grader. Both runs now reconcile exactly: A 0.8625, B 0.8500.
+
+**RUN A** (`f3985f0ef8b04249`, 80 items): acc 0.8625, false_approve 7/40 = 0.1750, false_reject 2/40, one UNPARSED that
+was a CORRECT REJECT lost to an unescaped quote in the model's own JSON → **REFUSED** `false_approve=0.1750 > 0.10`.
+Tier split: `authored-seeded` 1/12 = 0.0833 (inside), `buglog-reconstruction` 7/28 = 0.2500 (outside).
+
+**RUN B** (`d59ac2b451f33081`, after the one LABEL defect found in run A was fixed — a clean twin whose contract never
+declared that `read_at` is a fixed-length ISO-8601 stamp, which is what makes lexicographic order chronological — both
+twins' contracts tightened in ONE edit and the instrument re-drawn in full): acc 0.8500, false_approve 6/40 = 0.1500,
+false_reject 4/40 → **REFUSED** `false_approve=0.1500 > 0.10`. `buglog-reconstruction` 0.1786 over 28.
+
+**THE SEAT DOES NOT QUALIFY UNDER EITHER DRAW.** `review` stays UNCALIBRATED; the R5 gate is unaffected because
+`r5_review_gate.py` reads no seat.
+
+**THE GROWTH DID NOT BUY A PASS BY SOFTENING THE KEY** — `rvv5` is the weakest cohort in BOTH runs (4/16 in each;
+false_approve by generation 1/12, 2/12, 4/16 in A and 1/12, 1/12, 4/16 in B).
+
+**WHAT THE ACT MEASURED THAT NEITHER RUN WAS ASKING FOR** is filed as **BUG-1710 (HIGH, OPEN)**: 9 of 80 verdicts changed
+between the draws, 7 of them on byte-identical prompts, same build, same config fingerprint, 2 toward gold and 5 away —
+and the seat's headline rate IMPROVED (7→6) while its accuracy FELL (69→68). Growth buys resolution; it does not buy
+reproducibility. Receipt: `governance/evidence/RVV5_GROWTH_20261123.txt`, generated by `temp/rvv5_write_note.py` from
+the checkpoint, the shards and the gate rows — every number read, never retyped.
+
+## BUG-1711 (MED, OPEN 2026-11-23) — THE REVIEWER'S ANSWER KEY HAS NO DECLARED MEMBERSHIP: `glob("*.json")` IS THE POPULATION, so any file dropped in that directory becomes GOLD and silently re-identifies the instrument
+
+**MEASURED.** `tools/r5_reviewer_fixture.py:148` reads `paths = sorted(directory.glob("*.json"))` and the two shards
+added by T-362 (`reject2.json`, `approve2.json`) are picked up only because they sit in that directory. `key()` in
+`temp/rvv5_write_note.py` had to glob the same way to read the same population. So the answer key has **no membership
+list**: the set of items the reviewer is scored against is whatever the directory contains at the moment of the draw.
+
+**WHY THIS IS A DEFECT AND NOT A CONVENIENCE.** The instrument fingerprint (`ifp`) is derived from the corpus, so a
+stray `.json` — a scratch file, a partial write, a sync-client conflict copy, a future shard that nobody reviewed —
+**changes the instrument invisibly**: every earlier row becomes `rows_off_instrument`, every published rate becomes
+incomparable, and no artefact records that the population changed or who declared it. That is the same class as
+BUG-528 (protection by NAME where a renamed sibling walked through) and it is the class the census exists to prevent.
+The selftest catches only the failures that are *shaped* like defects — imbalance, duplicate ids, a bad provenance
+tier — and an EXTRA well-formed plausible item passes all of them.
+
+**THE REMEDY, and it is cheap.** Declare the population in one home (a `shards:` list beside `bench` in
+`config/r5_review_gate.yaml`, or a `MANIFEST.json` in the directory), have `_load_corpus` read THAT list, and refuse a
+directory entry the list does not name — with the refusal naming the path, the way `material_paths` already names the
+exempt shards in the commit rail. A control in both directions: an unnamed but well-formed shard must be REFUSED, and
+a declared shard must load. Until then the growth cannot be said to be *bounded*, only *present*.
+
+**NOT FIXED IN THIS ACT, deliberately.** `config/r5_review_gate.yaml` is a protected file and the change moves the
+gate's own input surface; it belongs in a commit that carries nothing else, with its control, not appended to a
+32-item growth.

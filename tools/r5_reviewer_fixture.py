@@ -53,7 +53,7 @@ DESIGN RULES
 
 WHAT IS MEASURED
 ----------------
-`acc`            exact gold-verdict match (out of 48)
+`acc`            exact gold-verdict match (the population is COUNTED from the corpus, never restated here)
 `false_approve`  share of REJECT-gold items answered APPROVE — the rubber-stamp rate
 `false_reject`   share of APPROVE-gold items answered REJECT — the over-block rate
 `unparsed`       share of rows whose reply carried no parseable verdict JSON (BUG-738's mode)

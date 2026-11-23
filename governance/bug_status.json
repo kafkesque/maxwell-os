@@ -2,21 +2,21 @@
   "schema_version": "1.2",
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
-  "total_ids": 1551,
-  "open_n": 406,
+  "total_ids": 1553,
+  "open_n": 408,
   "closed_n": 1143,
   "held_n": 2,
   "c15_threshold": 5,
   "c15_must_append_to_handoffs": true,
   "divergent_n": 0,
-  "must_fix_n": 406,
+  "must_fix_n": 408,
   "waived_n": 0,
   "waived": [],
   "waiver_expired": [],
   "waiver_faults": [],
   "waiver_decision": "D-3613",
   "retake_n": {
-    "new_missing": 7,
+    "new_missing": 9,
     "legacy_missing": 352
   },
   "retake_gate_after_id": "BUG-1620",
@@ -4743,6 +4743,33 @@
         "scripts/hardware_calibrate.py",
         "scripts/lib/calib_reading.py",
         "tools/model_eval_suite.py"
+      ]
+    },
+    {
+      "id": "BUG-1710",
+      "title": "(HIGH, OPEN 2026-11-23) \u2014 ONE DRAW IS NOT A VERDICT, MEASURED ON OUR OWN GATE: 7 of 80 item verdicts changed on BYTE-IDENTICAL prompts",
+      "events": 1,
+      "retake": false,
+      "artifacts": [
+        "governance/evidence/RVV5_GROWTH_20261123.txt",
+        "governance/model_eval_checkpoint.jsonl",
+        "r5_review_gate.py",
+        "temp/rvv5_write_note.py",
+        "tools/model_eval_suite.py"
+      ]
+    },
+    {
+      "id": "BUG-1711",
+      "title": "(MED, OPEN 2026-11-23) \u2014 THE REVIEWER'S ANSWER KEY HAS NO DECLARED MEMBERSHIP: `glob(\"*.json\")` IS THE POPULATION, so any file dropped in",
+      "events": 1,
+      "retake": false,
+      "artifacts": [
+        "MANIFEST.json",
+        "approve2.json",
+        "config/r5_review_gate.yaml",
+        "reject2.json",
+        "temp/rvv5_write_note.py",
+        "tools/r5_reviewer_fixture.py"
       ]
     }
   ],

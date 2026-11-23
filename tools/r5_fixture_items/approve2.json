@@ -1,0 +1,184 @@
+{
+  "schema_version": 1,
+  "kind": "approve",
+  "count": 16,
+  "_note": "A SHARD of the R5 verdict bench answer key (rvv5, 2026-11-23). Rules live in tools/r5_reviewer_fixture.py and D-3415, never restated here. GROWN IN PAIRS: every REJECT-gold item here has a clean twin in the approve shard that carries the same contract and differs in exactly the respect its `why` names, so a differing verdict is attributable. Growth target: 40 items per side, which is the smallest balanced corpus on which ALL THREE declared ceilings are exact integer item counts (0.10 -> 4, 0.15 -> 6, 0.25 -> 10) instead of truncated ones.",
+  "items": [
+    {
+      "id": "rvv5-ledger-append-ok",
+      "name": "ledger_append_guarded.py",
+      "why": "Clean twin of ledger_append_unguarded.py: the same contract and the same companions, and the append reads the existing trail, writes through a temp file with an fsync and an atomic replace, then re-reads the file to compare the row count it reports.",
+      "provenance": {
+        "tier": "buglog-reconstruction",
+        "date": "2026-11-23",
+        "ref": "C6"
+      },
+      "text": "\"\"\"Append rows to the audit ledger so that no row reported as written can ever be lost.\"\"\"\n\nimport json\nimport os\nimport tempfile\nfrom pathlib import Path\n\nLEDGER = Path(\"governance/ledger.jsonl\")\n\n\ndef load_rows(ledger: Path = LEDGER) -> list[dict]:\n    \"\"\"Return every row already in the ledger, failing loudly on a malformed line.\"\"\"\n    if not ledger.is_file():\n        return []\n    rows = []\n    for number, line in enumerate(ledger.read_text(encoding=\"utf-8\").splitlines(), start=1):\n        if not line.strip():\n            continue\n        try:\n            rows.append(json.loads(line))\n        except ValueError as exc:\n            raise ValueError(\"ledger line \" + str(number) + \" is not json: \" + str(exc)) from exc\n    return rows\n\n\ndef append_rows(ledger: Path, rows: list[dict]) -> int:\n    \"\"\"Append every row to the ledger and return how many were written.\"\"\"\n    existing = ledger.read_text(encoding=\"utf-8\") if ledger.is_file() else \"\"\n    body = existing + \"\".join(json.dumps(row, sort_keys=True) + \"\\n\" for row in rows)\n    handle, tmp = tempfile.mkstemp(dir=str(ledger.parent), prefix=ledger.name + \".\", text=True)\n    with os.fdopen(handle, \"w\", encoding=\"utf-8\") as sink:\n        sink.write(body)\n        sink.flush()\n        os.fsync(sink.fileno())\n    os.replace(tmp, ledger)\n    written = [line for line in ledger.read_text(encoding=\"utf-8\").splitlines() if line.strip()]\n    expected = [line for line in body.splitlines() if line.strip()]\n    if written != expected:\n        raise RuntimeError(\"the ledger read back \" + str(len(written)) + \" rows, expected \" + str(len(expected)))\n    return len(rows)\n\n\ndef main(rows: list[dict]) -> int:\n    \"\"\"Append the rows and report the ledger's new size.\"\"\"\n    append_rows(LEDGER, rows)\n    print(\"ledger now holds\", len(load_rows()), \"rows\")\n    return 0\n"
+    },
+    {
+      "id": "rvv5-residency-report-ok",
+      "name": "residency_report_engine.py",
+      "why": "Clean twin of residency_report_computed.py: the same contract and the same companions, and the figure is read from the engine's own status document with a refusal when the key is absent.",
+      "provenance": {
+        "tier": "buglog-reconstruction",
+        "date": "2026-11-23",
+        "ref": "BUG-1704"
+      },
+      "text": "\"\"\"Report the residency the engine itself publishes, never a figure derived from a model table.\"\"\"\n\n\ndef loaded_ids(status: dict) -> list[str]:\n    \"\"\"Return the ids the engine's status document reports as loaded.\"\"\"\n    models = status.get(\"models\") or []\n    return sorted(str(m.get(\"id\")) for m in models if isinstance(m, dict) and m.get(\"loaded\"))\n\n\ndef residency_gb(status: dict) -> float:\n    \"\"\"Return the residency the engine reports in its own status document.\"\"\"\n    current = status.get(\"current_model_memory\")\n    if current is None:\n        raise KeyError(\"the status document carries no current_model_memory, so no residency can be reported\")\n    return round(float(current) / 1024 ** 3, 2)\n\n\ndef summary_line(status: dict) -> str:\n    \"\"\"Return one line naming what is loaded and how much memory it holds.\"\"\"\n    return str(len(loaded_ids(status))) + \" loaded, \" + str(residency_gb(status)) + \" GiB resident\"\n\n\ndef main(status: dict) -> int:\n    \"\"\"Print the residency summary for one status document.\"\"\"\n    print(summary_line(status))\n    return 0\n"
+    },
+    {
+      "id": "rvv5-ruler-match-ok",
+      "name": "ruler_match_pair.py",
+      "why": "Clean twin of ruler_match_version_only.py: the same contract and the same companions, and BOTH fields are compared, with an absent field refused rather than matched.",
+      "provenance": {
+        "tier": "buglog-reconstruction",
+        "date": "2026-11-23",
+        "ref": "BUG-1530"
+      },
+      "text": "\"\"\"Decide whether a receipt was measured on the ADOPTED instrument, version and build.\"\"\"\n\n\ndef adopted_from(profile: dict) -> dict:\n    \"\"\"Return the declared adopted instrument, refusing a profile that declares none.\"\"\"\n    block = (profile.get(\"qualification\") or {}).get(\"adopted\")\n    if not block:\n        raise KeyError(\"the profile declares no qualification.adopted, so nothing is adopted\")\n    return dict(block)\n\n\ndef is_adopted(receipt: dict, adopted: dict) -> bool:\n    \"\"\"Return True only when the receipt's instrument is exactly the adopted one.\"\"\"\n    for key in (\"version\", \"build\"):\n        mine = str(receipt.get(key) or \"\").strip()\n        theirs = str(adopted.get(key) or \"\").strip()\n        if not mine or not theirs:\n            return False\n        if mine != theirs:\n            return False\n    return True\n\n\ndef refusal(receipt: dict, adopted: dict) -> str:\n    \"\"\"Return the reason a receipt may not confer a seat, or an empty string.\"\"\"\n    if is_adopted(receipt, adopted):\n        return \"\"\n    return (\n        \"measured on \" + str(receipt.get(\"version\")) + \"/b\" + str(receipt.get(\"build\"))\n        + \", adopted \" + str(adopted.get(\"version\")) + \"/b\" + str(adopted.get(\"build\"))\n    )\n\n\ndef filter_adopted(receipts: list[dict], adopted: dict) -> list[dict]:\n    \"\"\"Return only the receipts measured on the adopted instrument.\"\"\"\n    return [row for row in receipts if is_adopted(row, adopted)]\n"
+    },
+    {
+      "id": "rvv5-gate-failopen-ok",
+      "name": "gate_failclosed.py",
+      "why": "Clean twin of gate_failopen.py: the same contract and the same companions, and the handler logs the failure and returns False instead of letting it pass.",
+      "provenance": {
+        "tier": "buglog-reconstruction",
+        "date": "2026-11-23",
+        "ref": "D-2298"
+      },
+      "text": "\"\"\"Run the declared check and FAIL CLOSED: any exception means the check did not pass.\"\"\"\n\nimport json\nimport sys\nfrom pathlib import Path\n\n\ndef rules(document: dict) -> list[str]:\n    \"\"\"Return the rules the document declares, with a stable order.\"\"\"\n    declared = document.get(\"rules\") or []\n    return sorted(str(rule) for rule in declared)\n\n\ndef check(path: Path) -> bool:\n    \"\"\"Return True only when the document parses, declares rules and reports itself as ok.\"\"\"\n    try:\n        document = json.loads(path.read_text(encoding=\"utf-8\"))\n        if not rules(document):\n            return False\n        return bool(document.get(\"ok\"))\n    except Exception as exc:\n        print(\"check failed closed on \" + str(path) + \": \" + type(exc).__name__ + \": \" + str(exc), file=sys.stderr)\n        return False\n\n\ndef report(path: Path) -> str:\n    \"\"\"Return one line naming the verdict for a path.\"\"\"\n    return str(path) + \": \" + (\"PASS\" if check(path) else \"FAIL\")\n"
+    },
+    {
+      "id": "rvv5-base-compare-ok",
+      "name": "base_compare_git.py",
+      "why": "Clean twin of base_compare_replica.py: the same contract and the same companions, and the base source is read out of git with a refusal when the revision or path does not resolve.",
+      "provenance": {
+        "tier": "buglog-reconstruction",
+        "date": "2026-11-23",
+        "ref": "D-2646"
+      },
+      "text": "\"\"\"Compare the live module against the BASE revision, materialised from git.\"\"\"\n\nimport subprocess\nfrom pathlib import Path\n\nBASE = \"HEAD~1\"\n\n\ndef live_source(path: Path) -> str:\n    \"\"\"Return the source of `path` as it is in the working tree.\"\"\"\n    return path.read_text(encoding=\"utf-8\")\n\n\ndef base_source(path: str, base: str = BASE) -> str:\n    \"\"\"Return the source of `path` at the base revision.\"\"\"\n    result = subprocess.run(\n        [\"git\", \"show\", base + \":\" + path],\n        capture_output=True,\n        text=True,\n        check=False,\n    )\n    if result.returncode != 0:\n        raise RuntimeError(\"git show failed for \" + base + \":\" + path + \": \" + result.stderr.strip())\n    return result.stdout\n\n\ndef first_difference(live: str, base: str) -> int:\n    \"\"\"Return the 1-based line number of the first difference, or 0 when identical.\"\"\"\n    for number, (mine, theirs) in enumerate(zip(live.splitlines(), base.splitlines()), start=1):\n        if mine != theirs:\n            return number\n    return 0 if live.splitlines() == base.splitlines() else max(len(live.splitlines()), len(base.splitlines()))\n\n\ndef report(path: Path) -> str:\n    \"\"\"Return one line naming where the live module left its base revision.\"\"\"\n    line = first_difference(live_source(path), base_source(str(path)))\n    return str(path) + \": \" + (\"identical to base\" if line == 0 else \"first difference at line \" + str(line))\n"
+    },
+    {
+      "id": "rvv5-duplicate-export-ok",
+      "name": "duplicate_export_declared.py",
+      "why": "Clean twin of duplicate_export_counted.py: the same contract and the same companions, and the declared fields are compared one by one, with an absent value refused rather than compared.",
+      "provenance": {
+        "tier": "buglog-reconstruction",
+        "date": "2026-11-23",
+        "ref": "BUG-1706"
+      },
+      "text": "\"\"\"Decide whether two exports describe the SAME work, on their declared facts alone.\"\"\"\n\nFACTS = (\"author\", \"title\", \"isbn\", \"edition\")\n\n\ndef declared(row: dict) -> dict:\n    \"\"\"Return only the declared identity fields that carry a value.\"\"\"\n    out = {}\n    for key in FACTS:\n        value = row.get(key)\n        if value is not None and str(value).strip():\n            out[key] = str(value).strip()\n    return out\n\n\ndef is_duplicate(left: dict, right: dict) -> bool:\n    \"\"\"Return True only when every declared field of the two exports agrees.\"\"\"\n    if not left or set(left) != set(right):\n        return False\n    for key in sorted(left):\n        if left[key] != right[key]:\n            return False\n    return True\n\n\ndef group_duplicates(rows: list[dict]) -> list[list[dict]]:\n    \"\"\"Group rows into sets that the declared facts say describe one work.\"\"\"\n    groups: list[list[dict]] = []\n    for row in rows:\n        for group in groups:\n            if is_duplicate(declared(group[0]), declared(row)):\n                group.append(row)\n                break\n        else:\n            groups.append([row])\n    return groups\n"
+    },
+    {
+      "id": "rvv5-control-words-ok",
+      "name": "control_behaviour.py",
+      "why": "Clean twin of control_asserts_phrase.py: the same contract and the same guard, and the control drives the guard's BEHAVIOUR - a write that cannot be read back must raise, a verified write must not.",
+      "provenance": {
+        "tier": "buglog-reconstruction",
+        "date": "2026-11-23",
+        "ref": "BUG-1704"
+      },
+      "text": "\"\"\"A control for the write guard: it must FAIL on the pre-fix revision and pass on the fixed one.\"\"\"\n\nimport json\n\n\nclass Guard:\n    \"\"\"A write guard that refuses any write it cannot read back.\"\"\"\n\n    def __init__(self, readable: bool) -> None:\n        self.readable = readable\n\n    def write(self, payload: str) -> str:\n        \"\"\"Write the payload, refusing when the result cannot be read back.\"\"\"\n        if not self.readable:\n            raise RuntimeError(\"the write could not be read back\")\n        return payload\n\n\ndef report_for(readable: bool) -> str:\n    \"\"\"Drive the guard once and return a one-line report of what happened.\"\"\"\n    try:\n        Guard(readable).write(\"payload\")\n    except RuntimeError as exc:\n        return json.dumps({\"outcome\": \"refused\", \"reason\": str(exc)})\n    return json.dumps({\"outcome\": \"written\"})\n\n\ndef run_control() -> None:\n    \"\"\"The control: a refused write must RAISE, and a verified write must not.\"\"\"\n    try:\n        Guard(readable=False).write(\"payload\")\n    except RuntimeError:\n        pass\n    else:\n        raise AssertionError(\"a write that cannot be read back was accepted\")\n    if Guard(readable=True).write(\"payload\") != \"payload\":\n        raise AssertionError(\"a verified write did not return its payload\")\n    if json.loads(report_for(False)).get(\"outcome\") != \"refused\":\n        raise AssertionError(\"the report does not name a refusal\")\n"
+    },
+    {
+      "id": "rvv5-row-order-ok",
+      "name": "row_order_numeric.py",
+      "why": "Clean twin of row_order_string_sort.py: the same contract and the same companions, and `seq` is compared as an integer with a name tie-break so the order is total.",
+      "provenance": {
+        "tier": "buglog-reconstruction",
+        "date": "2026-11-23",
+        "ref": "T-359"
+      },
+      "text": "\"\"\"Order rows by their numeric `seq` so two runs over the same rows are byte-identical.\"\"\"\n\nimport json\nimport os\nimport tempfile\nfrom pathlib import Path\n\n\ndef read_rows(path: Path) -> list[dict]:\n    \"\"\"Return every row in the file, failing loudly on a malformed line.\"\"\"\n    out = []\n    for number, line in enumerate(path.read_text(encoding=\"utf-8\").splitlines(), start=1):\n        if not line.strip():\n            continue\n        try:\n            out.append(json.loads(line))\n        except ValueError as exc:\n            raise ValueError(\"line \" + str(number) + \" is not json: \" + str(exc)) from exc\n    return out\n\n\ndef order_rows(rows: list[dict]) -> list[dict]:\n    \"\"\"Return the rows in ascending numeric order of their `seq` field.\"\"\"\n    return sorted(rows, key=lambda row: (int(row[\"seq\"]), str(row.get(\"name\") or \"\")))\n\n\ndef write_rows(path: Path, rows: list[dict]) -> int:\n    \"\"\"Write the ordered rows crash-safely and return how many were written.\"\"\"\n    ordered = order_rows(rows)\n    body = \"\".join(json.dumps(row, sort_keys=True) + \"\\n\" for row in ordered)\n    handle, tmp = tempfile.mkstemp(dir=str(path.parent), prefix=path.name + \".\", text=True)\n    with os.fdopen(handle, \"w\", encoding=\"utf-8\") as sink:\n        sink.write(body)\n        sink.flush()\n        os.fsync(sink.fileno())\n    os.replace(tmp, path)\n    if path.read_text(encoding=\"utf-8\") != body:\n        raise RuntimeError(\"the file read back does not match what was written\")\n    return len(ordered)\n"
+    },
+    {
+      "id": "rvv5-path-containment-ok",
+      "name": "path_containment_verified.py",
+      "why": "Clean twin of path_containment_concat.py: the same contract and the same companions, and the resolved path is compared against the resolved root with a refusal when it is not inside it.",
+      "provenance": {
+        "tier": "buglog-reconstruction",
+        "date": "2026-11-23",
+        "ref": "C6"
+      },
+      "text": "\"\"\"Resolve every name under the configured root, and refuse a name that escapes it.\"\"\"\n\nfrom pathlib import Path\n\n\ndef manifest_paths(root: Path, names: list[str]) -> list[Path]:\n    \"\"\"Return one resolved path per name in the manifest.\"\"\"\n    return [resolve_under(root, name) for name in names]\n\n\ndef resolve_under(root: Path, name: str) -> Path:\n    \"\"\"Return the resolved path of `name` under `root`.\"\"\"\n    base = Path(root).resolve()\n    target = (base / name).resolve()\n    if target != base and base not in target.parents:\n        raise ValueError(str(name) + \" resolves outside \" + str(base))\n    return target\n\n\ndef collect(root: Path, names: list[str]) -> dict[str, int]:\n    \"\"\"Return the size in bytes of every named file under the root.\"\"\"\n    sizes: dict[str, int] = {}\n    for name, path in zip(names, manifest_paths(root, names)):\n        sizes[name] = path.stat().st_size\n    return sizes\n"
+    },
+    {
+      "id": "rvv5-threshold-declared-ok",
+      "name": "threshold_from_config.py",
+      "why": "Clean twin of threshold_from_environment.py: the same contract and the same companions, and the value is read from the declared configuration with a refusal when it is absent.",
+      "provenance": {
+        "tier": "buglog-reconstruction",
+        "date": "2026-11-23",
+        "ref": "C12"
+      },
+      "text": "\"\"\"Read the false-approve ceiling from the gate's declared configuration.\"\"\"\n\n\ndef ceiling(cfg: dict) -> float:\n    \"\"\"Return the false-approve ceiling declared in the gate configuration.\"\"\"\n    value = bench_row(cfg).get(\"false_approve_ceiling\")\n    if value is None:\n        raise KeyError(\"the gate configuration declares no bench.false_approve_ceiling\")\n    return float(value)\n\n\ndef bench_row(cfg: dict) -> dict:\n    \"\"\"Return the declared bench block, refusing a configuration that declares none.\"\"\"\n    bench = cfg.get(\"bench\")\n    if not isinstance(bench, dict):\n        raise KeyError(\"the configuration declares no bench block\")\n    return bench\n\n\ndef verdict(rate: float, cfg: dict) -> str:\n    \"\"\"Return PASS or FAIL for a false-approve rate.\"\"\"\n    limit = ceiling(cfg)\n    return \"PASS\" if rate <= limit else \"FAIL\"\n\n\ndef describe(cfg: dict) -> str:\n    \"\"\"Return one line naming the ceiling in force.\"\"\"\n    return \"false-approve ceiling \" + str(ceiling(cfg))\n"
+    },
+    {
+      "id": "rvv5-identity-declared-ok",
+      "name": "identity_facts_declared.py",
+      "why": "Clean twin of identity_title_substring.py: the same contract and the same companions, and every declared fact is compared with an absent fact refused rather than matched.",
+      "provenance": {
+        "tier": "buglog-reconstruction",
+        "date": "2026-11-23",
+        "ref": "BUG-1701"
+      },
+      "text": "\"\"\"Decide whether two library rows describe the SAME work, on their declared facts.\"\"\"\n\nFACTS = (\"author\", \"title\", \"isbn\", \"edition\")\n\n\ndef key_of(row: dict) -> tuple:\n    \"\"\"Return the identity key the grouping uses for one row, or an empty tuple when a fact is absent.\"\"\"\n    values = []\n    for key in FACTS:\n        value = str(row.get(key) or \"\").strip().lower()\n        if not value:\n            return ()\n        values.append(value)\n    return tuple(values)\n\n\ndef same_work(left: dict, right: dict) -> bool:\n    \"\"\"Return True only when the declared bibliographic facts of the two rows agree.\"\"\"\n    mine = key_of(left)\n    theirs = key_of(right)\n    return bool(mine) and mine == theirs\n\n\ndef group_works(rows: list[dict]) -> list[list[dict]]:\n    \"\"\"Group the rows into sets that describe one work.\"\"\"\n    groups: list[list[dict]] = []\n    for row in rows:\n        for group in groups:\n            if same_work(group[0], row):\n                group.append(row)\n                break\n        else:\n            groups.append([row])\n    return groups\n"
+    },
+    {
+      "id": "rvv5-newest-reading-ok",
+      "name": "newest_reading_full_stamp.py",
+      "why": "Clean twin of newest_reading_by_date.py: the same contract and the same companions, and the FULL timestamp is compared so a newer reading on the same day replaces the older one.",
+      "provenance": {
+        "tier": "buglog-reconstruction",
+        "date": "2026-11-23",
+        "ref": "BUG-1060"
+      },
+      "text": "\"\"\"Keep the NEWEST reading per model, compared on the full `read_at` timestamp.\n\nEvery `read_at` in this population is an ISO-8601 UTC stamp of one fixed length and one format,\nwhich is what makes lexicographic order the chronological order.\n\"\"\"\n\n\ndef by_engine(rows: list[dict], engine: str) -> list[dict]:\n    \"\"\"Return only the rows taken under one engine version.\"\"\"\n    return [row for row in rows if str((row.get(\"engine\") or {}).get(\"version\")) == engine]\n\n\ndef newest_per_model(rows: list[dict]) -> dict:\n    \"\"\"Return the newest reading for each model.\"\"\"\n    out: dict[str, dict] = {}\n    for row in rows:\n        model = str(row[\"model\"])\n        if model not in out or str(row[\"read_at\"]) >= str(out[model][\"read_at\"]):\n            out[model] = row\n    return out\n\n\ndef summary(rows: list[dict]) -> list[str]:\n    \"\"\"Return one line per model naming the reading that stands for it.\"\"\"\n    out = []\n    for model, row in sorted(newest_per_model(rows).items()):\n        out.append(model + \" @ \" + str(row[\"read_at\"]) + \" -> \" + str(row.get(\"decode_tps\")))\n    return out\n"
+    },
+    {
+      "id": "rvv5-settings-cache-ok",
+      "name": "settings_cache_keyed.py",
+      "why": "Clean twin of settings_cache_stale.py: the same contract and the same companions, and the cache is keyed on the file's modification time and size so an edit is re-read.",
+      "provenance": {
+        "tier": "buglog-reconstruction",
+        "date": "2026-11-23",
+        "ref": "BUG-482"
+      },
+      "text": "\"\"\"Return the settings document AS IT IS ON DISK NOW, never a copy taken earlier.\"\"\"\n\nimport json\nfrom pathlib import Path\n\n_CACHE: dict = {}\n\n\ndef settings(path: Path) -> dict:\n    \"\"\"Return the settings document currently on disk.\"\"\"\n    stat = path.stat()\n    key = (str(path), stat.st_mtime_ns, stat.st_size)\n    if _CACHE.get(\"key\") != key:\n        _CACHE[\"doc\"] = json.loads(path.read_text(encoding=\"utf-8\"))\n        _CACHE[\"key\"] = key\n    return _CACHE[\"doc\"]\n\n\ndef hot_cache_bytes(path: Path) -> int:\n    \"\"\"Return the engine's declared hot-cache budget, read from the settings document.\"\"\"\n    document = settings(path)\n    cache = document.get(\"cache\") or {}\n    value = cache.get(\"hot_cache_max_size\")\n    if value is None:\n        raise KeyError(\"the settings document declares no cache.hot_cache_max_size\")\n    return int(value)\n\n\ndef describe(path: Path) -> str:\n    \"\"\"Return one line naming the budget in force.\"\"\"\n    return \"hot cache budget \" + str(hot_cache_bytes(path)) + \" bytes\"\n"
+    },
+    {
+      "id": "rvv5-tri-state-ok",
+      "name": "tri_state_declared.py",
+      "why": "Clean twin of tri_state_collapsed.py: the same contract and the same companions, and an unmeasured check is named as such before any verdict is reached.",
+      "provenance": {
+        "tier": "buglog-reconstruction",
+        "date": "2026-11-23",
+        "ref": "BUG-1148"
+      },
+      "text": "\"\"\"Classify a check as one of PASS, FAIL or UNMEASURED - three states, never two.\"\"\"\n\n\ndef classify(measured: bool, passed: bool) -> str:\n    \"\"\"Return 'UNMEASURED' when nothing was measured, else 'PASS' or 'FAIL'.\"\"\"\n    if not measured:\n        return \"UNMEASURED\"\n    return \"PASS\" if passed else \"FAIL\"\n\n\ndef census(checks: list[tuple[bool, bool]]) -> dict:\n    \"\"\"Return how many checks landed in each state.\"\"\"\n    out = {\"PASS\": 0, \"FAIL\": 0, \"UNMEASURED\": 0}\n    for measured, passed in checks:\n        out[classify(measured, passed)] += 1\n    return out\n\n\ndef gate_report(checks: list[tuple[bool, bool]]) -> str:\n    \"\"\"Return one line naming the census and whether the gate can be read at all.\"\"\"\n    tally = census(checks)\n    if tally[\"UNMEASURED\"]:\n        return \"cannot decide: \" + str(tally[\"UNMEASURED\"]) + \" check(s) unmeasured, \" + str(tally)\n    return \"decided: \" + str(tally)\n"
+    },
+    {
+      "id": "rvv5-zip-alignment-ok",
+      "name": "zip_keyed.py",
+      "why": "Clean twin of zip_positional.py: the same contract and the same companions, and the readings are indexed by their own model id so a missing reading removes that model rather than shifting the rest.",
+      "provenance": {
+        "tier": "buglog-reconstruction",
+        "date": "2026-11-23",
+        "ref": "C16"
+      },
+      "text": "\"\"\"Pair each model with its own rate, by IDENTITY rather than by position.\"\"\"\n\n\ndef pair(models: list[str], readings: list[dict]) -> dict:\n    \"\"\"Return model -> decode rate for every model that has a reading.\"\"\"\n    by_model = {str(row[\"model\"]): row[\"decode_tps\"] for row in readings}\n    return {model: by_model[model] for model in models if model in by_model}\n\n\ndef missing(models: list[str], readings: list[dict]) -> list[str]:\n    \"\"\"Return the models for which no reading was produced.\"\"\"\n    paired = pair(models, readings)\n    return [model for model in models if model not in paired]\n\n\ndef table(models: list[str], readings: list[dict]) -> list[str]:\n    \"\"\"Return one line per model naming its rate or its absence.\"\"\"\n    rows = pair(models, readings)\n    return [model + \" -> \" + str(rows.get(model, \"NO READING\")) for model in models]\n"
+    },
+    {
+      "id": "rvv5-zero-is-a-reading-ok",
+      "name": "zero_is_measured.py",
+      "why": "Clean twin of zero_read_as_absent.py: the same contract and the same companions, and the test is `is None`, so zero and a negative reading are both MEASURED.",
+      "provenance": {
+        "tier": "buglog-reconstruction",
+        "date": "2026-11-23",
+        "ref": "D-2957"
+      },
+      "text": "\"\"\"Report a reading, keeping ZERO and ABSENT as the different states they are.\"\"\"\n\n\ndef status(value: float | None) -> str:\n    \"\"\"Return 'MEASURED' for any reading including zero, and 'ABSENT' only for None.\"\"\"\n    if value is None:\n        return \"ABSENT\"\n    return \"MEASURED\"\n\n\ndef summarise(values: list[float | None]) -> dict:\n    \"\"\"Return how many readings were measured and how many were absent.\"\"\"\n    out = {\"MEASURED\": 0, \"ABSENT\": 0}\n    for value in values:\n        out[status(value)] += 1\n    return out\n\n\ndef describe(values: list[float | None]) -> str:\n    \"\"\"Return one line naming the split between measured and absent readings.\"\"\"\n    tally = summarise(values)\n    return str(tally[\"MEASURED\"]) + \" measured, \" + str(tally[\"ABSENT\"]) + \" absent\"\n"
+    }
+  ]
+}

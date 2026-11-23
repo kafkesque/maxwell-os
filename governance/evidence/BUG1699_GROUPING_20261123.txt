@@ -1,0 +1,172 @@
+BUG-1699 grouping measurement 2026-11-23 (read-only; no election applied)
+live rows 1531 | live .md 1531 | cache 1553
+loose (normalize_title, subtitle-split) multi-copy works: 114 files 249
+strict (full title)                      multi-copy works: 84 files 184
+groups that exist ONLY because the subtitle was stripped: 50
+
+manufactured-group audit (loose key):
+  2x loose-title='a vernacular of file formats' author='rosa menkman'
+        1-Rosa-Menkman-A-Vernacular-of-File-Formats_compressed.md
+        lofi_Rosa_Menkman_-_A_Vernacular_of_File_Formats.md
+  2x loose-title='advanced typography' author='richard hunt'
+        Advanced Typography - From Knowledge to Mastery (Richard Hunt) (z-library.sk, 1lib.sk, z-lib.sk).md
+        Richard Hunt - Advanced Typography - 2020.md
+  2x loose-title='the 22 immutable laws of branding' author='al ries'
+        Al Ries & Laura Ries - The 22 Immutable Laws of Branding - 2022.md
+        The 22 Immutable Laws of Branding How to Build a Product.md
+  2x loose-title='build a mathematical mind' author='albert rutherford'
+        Albert Rutherford - Build a Mathematical Mind - Even If You Think You Can't Have One - 2025.md
+        Build a Mathematical Mind - Even If You Think You Can_t Have -- Albert Rutherford -- 2023 -- Albert Rutherford -- b435ff30445d7a332b11dfec591da533 -- Anna’s Archive.md
+  2x loose-title='the functional art' author='alberto cairo'
+        Alberto Cairo - The Functional Art - An Introduction to Information Graphics and Visualization - 2015.md
+        The Functional Art_ An introduction to information graphics and visualization_Alberto Cairo_liber3.md
+  2x loose-title='atomic habits' author='james clear'
+        Atomic Habits Tiny Changes, Remarkable Results An Easy &.md
+        Atomic_Habits_Tiny_Changes,_Remarkable_Results_James_Clear_PDF.md
+  2x loose-title='design for motion' author='austin shaw'
+        Austin_Shaw_-_Design_for_Motion_-_Motion_Design_Techniques_and_Fundamentals_2015.md
+        Design for Motion Motion Design Techniques and Fundamentals.md
+  2x loose-title='the art of strategy' author='avinash k dixit barry j nalebuff'
+        Avinash K. Dixit - The Art of Strategy - 2008.md
+        The Art of Strategy_ A Game Theorist__s Guide to Success in Business and Life_Dixit, Avinash K._Nalebuff Barry J_liber3.md
+  2x loose-title='avoiding data pitfalls' author='ben jones'
+        Avoiding Data Pitfalls_ How to Steer Clear of Common Blunders When Working with Data and Presenting Analysis and Visualizations_Ben Jones_liber3.md
+        Avoiding data pitfalls how to steer clear of common.md
+  3x loose-title='data sketches' author='nadieh bremer'
+        Bremer, Nadieh; Wu, Shirley - Data Sketches - 2021.md
+        Data Sketches_ A journey of imagination, exploration, and -- Nadieh Bremer, Shirley Wu -- AK Peters visualization series, First edition, Boca Raton _ -- 9780367000080 -- 578d82c9c04b8a3a2afe8183f2ec39d8 -- Anna’s Archive.md
+        Nadieh Bremer; Shirley Wu - Data Sketches - 2020.md
+  3x loose-title='capabilities overview' author='anonymous'
+        CAPABILITIES-LOGODESIGN-JANDA-V1 1.md
+        CAPABILITIES-PRINT-JANDA-V1 1.md
+        CAPABILITIES-WEBSITE-JANDA-V1 1.md
+  2x loose-title='case study' author='anonymous'
+        CASESTUDY-GENERIC-JANDA-V1 1.md
+        CASESTUDY-TROPOLIS-JANDA-V1 1.md
+  2x loose-title='competing against luck' author='clayton m christensen'
+        Clayton M. Christensen - Competing Against Luck - 2016.md
+        Competing Against Luck _ The Story of Innovation and -- Recorded Books, Inc__ Christensen, Clayton M__ Dillon, -- HarperCollins, [Place of publication -- 9780062435613 -- cdfd7a64ae12968e6a9dcdb8997d050d -- Anna’s Archive.md
+  2x loose-title='storytelling with data' author='cole nussbaumer knaflic'
+        Cole Nussbaumer Knaflic - Storytelling with Data - 2015.md
+        Storytelling with data a data visualization guide for business professionals_Knaflic, Cole Nussbaumer_liber3.md
+  2x loose-title='color a workshop for artists and designers' author='david hornung'
+        Color A Workshop for Artists and Designers David Hornung liber3.md
+        David Hornung - Color 2nd Edition - 2013.md
+  3x loose-title='complex adaptive systems' author='john h miller'
+        Complex Adaptive Systems An Introduction to Computational Models of Social Life (John H. Miller, Scott E. Page) (z-library.sk, 1lib.sk, z-lib.sk).md
+        Complex Adaptive Systems_ An Introduction to Computational -- Miller, John H__ Page, Scott E_ -- Princeton studies in complexity, Course Book, 2009 -- 9780691127026 -- 021dd4817ab9bc9630b737c64add4441 -- Anna’s Archive.md
+        John H. Miller - Complex Adaptive Systems An Introduction to Computational Models of Social Life.md
+  2x loose-title='continuous discovery habits' author='teresa torres'
+        Continuous_Discovery_Habits_Discover_Products_that_Create_Teresa.md
+        Teresa Torres - Continuous Discovery Habits_ Discover Products that Create Customer Value and Business Value (2021, Product Talk LLC) - libgen.li.md
+  2x loose-title='culture jam' author='kalle lasn'
+        Culture jam (Kalle Lasn) (subversion).md
+        Kalle Lasn - Culture jam - 2017.md
+  2x loose-title='design systems' author='alla kholmatova'
+        Design Systems (Smashing eBooks) Alla Kholmatova, Smashing Magazine (editor) liber3.md
+        Design Systems - A practical guide to creating design languages for digital products Alla Kholmatova liber3.md
+  2x loose-title='designing for growth' author='jeanne liedtka'
+        Designing for growth a Design Thinking Toolkit for Managers Ogilvie, Tim;Liedtka, Jeanne liber3.md
+        Designing for growth a Design Thinking Toolkit for Managers Ogilvie, Tim_Liedtka, Jeanne liber3.md
+  2x loose-title='fluent forever' author='wyner'
+        Fluent Forever - How to Learn Any Language Fast and Never Forget It.md
+        Fluent Forever How to Learn Any Language Fast and Never.md
+  2x loose-title='an essay on typography' author='eric gill'
+        Gill_Eric_An_Essay_on_Typography.md
+        Gill_Eric_An_Essay_on_Typography_clean.md
+  3x loose-title='graphic design' author='ellen lupton'
+        Graphic design the new basics Lupton, Ellen;Phillips, Jennifer Cole liber3-1.md
+        Graphic design the new basics Lupton, Ellen_Phillips, Jennifer Cole liber3-1.md
+        [Ellen_Lupton,_Jennifer_Cole_Phillips]_Graphic_Des(z-lib.org).md
+  2x loose-title='hands' author='omar sanseviero'
+        Hands-On Generative AI with Transformers and Diffusion -- Pedro Cuenca, Apolinário Passos, Omar Sanseviero & Jonathan -- 6, 2024 -- O'Reilly Media, -- 4a3dd41c0fe610c053b13d3817350636 -- Anna’s Archive.md
+        Hands-On Generative AI with Transformers and Diffusion Models (Omar Sanseviero, Pedro Cuenca etc.) (z-library.sk, 1lib.sk, z-lib.sk).md
+  2x loose-title='how to be a graphic designer without losing your soul' author='adrian shaughnessy'
+        How to Be a Graphic Designer Without Losing Your Soul (New Expanded Edition) (Adrian Shaughnessy) @.md
+        How to Be a Graphic Designer without Losing Your Soul (New -- Adrian Shaughnessy; -- Lightning Source Inc_ (Tier 1), New York, 2010 -- Lightning -- 9781568989839 -- 7148a33670f572cac55f19e1e7c71e2d -- Anna’s Archive.md
+  2x loose-title='type rules' author='ilene strizver'
+        Ilene Strizver - Type Rules - 2015.md
+        [Ilene_Strizver]_Type_Rules__The_Designer_s_Guide_(z-lib.org).md
+  2x loose-title='ironic expressions and moving words' author='oliviero stock'
+        Ironic_Expressions_and_Moving_Words.md
+        Ironic_Expressions_and_Moving_Words_clean.md
+  3x loose-title='prompt engineering for generative ai' author='james phoenix'
+        James Phoenix and Michael Taylor - Prompt Engineering for Generative AI (for True Epub) - 2024.md
+        Prompt Engineering for Generative AI Future-Proof Inputs for Reliable AI Outputs (James Phoenix, Mike Taylor) (z-library.sk, 1lib.sk, z-lib.sk).md
+        Prompt Engineering for Generative AI_ Future-Proof Inputs -- James Phoenix and Michael Taylor -- O_Reilly Media, [S_l_], 2024 -- O_Reilly Media, -- 9781098153403 -- 566d1a173782a422ad1df1b1241919e3 -- Anna’s Archive.md
+  2x loose-title='how to' author='jeremy downes'
+        Jeremy+Downes+Dissertation (1)_clean.md
+        Jeremy+Downes+Dissertation.md
+  4x loose-title='prompt engineering for llms' author='john berryman'
+        John Berryman and Albert Ziegler - Prompt Engineering for LLMs (for ​ ​) - 2023.md
+        Prompt Engineering for LLMs (John Berryman , Albert Ziegler) (z-library.sk, 1lib.sk, z-lib.sk).md
+        Prompt Engineering for LLMs The Art and Science of Building Large Language Model-Based Applications (John Berryman, Albert Ziegler) (z-library.sk, 1lib.sk, z-lib.sk).md
+        Prompt Engineering for LLMs_ The Art and Science of Building -- John Berryman & Albert Ziegler -- 2024 -- O_Reilly Media, Incorporated -- 9781098156152 -- 5f2cb8d5f26e202cdd7b308091def046 -- Anna’s Archive.md
+  2x loose-title='llm engineer s handbook' author='paul iusztin'
+        LLM Engineer_s Handbook_ Master the Art of Engineering Large -- Paul Iusztin & Maxime Labonne & Alex Vesa -- 2024 -- Packt Publishing -- 9781836200062 -- eec4e0451d5ed347034dee70af6044e8 -- Anna’s Archive.md
+        LLM Engineer’s Handbook (Paul Iusztin ,Maxime Labonne) (z-library.sk, 1lib.sk, z-lib.sk).md
+  4x loose-title='discovery meeting' author='unknown'
+        M04L05-Discovery Meeting-Unkown Project.md
+        M04L06-Discovery Meeting-Identity Design.md
+        M04L07-Discovery Meeting-Print Design.md
+        M04L08-Discovery Meeting-Website Design.md
+  2x loose-title='make bootstrappers handbook' author='pieter levels'
+        MAKE Bootstrappers Handbook. Learn to build profitable startups the indie way (Pieter Levels) @.md
+        Make_Bootstrappers_Handbook_-_Pieter_Levels.md
+  2x loose-title='make your mark' author='jocelyn k glei'
+        Make Your Mark The Creative's - Jocelyn K. Glei 99u.md
+        Make Your Mark The Creative_s - Jocelyn K. Glei 99u.md
+  2x loose-title='market research' author='anonymous'
+        Market research.md
+        market research2.md
+  2x loose-title='the coming wave' author='mustafa suleyman'
+        Mustafa Suleyman; Michael Bhaskar; Michael Bhaskar - The Coming Wave - 2023.md
+        Mustafa Suleyman_Michael Bhaskar__ Michael Bhaskar - The Coming Wave _ Technology, Power, and the Twenty-first Century_s Greatest Dilemma (2023, Penguin Random House LLC) - libgen.li.md
+  2x loose-title='obviously awesome' author='april dunford'
+        Obviously Awesome (April Dunford) (z-library.sk, 1lib.sk, z-lib.sk).md
+        Obviously Awesome How to Nail Product Positioning so Customers Get It, Buy It, Love It (Dunford, April) (z-library.sk, 1lib.sk, z-lib.sk).md
+  3x loose-title='project organization' author='anonymous'
+        PROJ-M02L02-Project Organization Idenity Project.md
+        PROJ-M02L03-Project Organization Print Project.md
+        PROJ-M02L04-Project Organization Website Project.md
+  2x loose-title='seeking wisdom' author='peter bevelin'
+        Peter Bevelin - Seeking Wisdom - 2007.md
+        Seeking Wisdom_ From Darwin to Munger, 3rd Edition -- Bevelin, Peter -- Third edition, 2018_2007 -- PCA Publications L_L_C__ PCA Publications -- 9781578644285 -- fc29e83e825ec3045c15f31e225e2324 -- Anna’s Archive.md
+  2x loose-title='reading images' author='gunther kress'
+        Reading Images The Grammar of Visual Design Gunther Kress, Theo van Leeuwen liber3.md
+        [Gunther_Kress]_Reading_Images__The_Grammar_of_Vis(z-lib.org).md
+  2x loose-title='the creative act' author='rick rubin'
+        Rick Rubin - The Creative Act A Way of Being (2023, Penguin Publishing Group) - libgen.li.md
+        The_Creative_Act_A_Way_of_Being_Rick_Rubin_2023_Penguin_Publishing.md
+  3x loose-title='semiotics' author='daniel chandler'
+        Semiotics The Basics (Daniel Chandler) (z-library.sk, 1lib.sk, z-lib.sk).md
+        Semiotics The Basics Daniel Chandler liber3.md
+        Semiotics-the-Basics.md
+  3x loose-title='value proposition design' author='alexander osterwalder'
+        Smith, Alan, Osterwalder, Alexander, Pigneur, Yves, Bernarda, Gregory, Papadakos, Trish - Value Proposition Design - 2015.md
+        Value Proposition Design How to Create Products and Services Customers Want Alexander Osterwalder, Yves Pigneur, Gregory Bernarda, Alan Smith, Trish Papadakos@.md
+        Value proposition design how to create products and.md
+  2x loose-title='the black swan' author='nassim nicholas taleb'
+        The Black Swan (Nassim Nicholas Taleb) (z-library.sk, 1lib.sk, z-lib.sk).md
+        The Black SwanThe Impact of the Highly Improbable (Nassim Nicholas Taleb) (z-library.sk, 1lib.sk, z-lib.sk).md
+  2x loose-title='the design of everyday things' author='don norman'
+        The Design of Everyday Things Revised and Expanded Edition.md
+        The-Design-of-Everyday-Things-Revised-and-Expanded-Edition.md
+  2x loose-title='the elements of user experience' author='jesse james garrett'
+        The Elements of User Experienc_Garrett_liber3.md
+        The elements of user experience  user-centered design for the Web and beyond (Garrett, Jesse James) (z-library.sk, 1lib.sk, z-lib.sk).md
+  2x loose-title='the ux book' author='rex hartson'
+        The UX book process and guidelines for ensuring a quality user experience Hartson, Rex;Pyla, Pardha S liber3.md
+        The UX book process and guidelines for ensuring a quality user experience Hartson, Rex_Pyla, Pardha S liber3.md
+  2x loose-title='the visual representation of metaphor' author='dezheng feng'
+        The visual representation of metaphor A social semiotic approach.md
+        rcl.11.2.07fen.md
+  2x loose-title='thinking with type' author='ellen lupton'
+        Thinking with Type A Critical Guide for Designers, Writers, Editors, Students (Second and Revised Edition) (Ellen Lupton) (z-library.sk, 1lib.sk, z-lib.sk).md
+        Thinking with Type A Critical Guide for Designers, Writers, Editors, and Students (Third Revised and Expanded Edition) (Ellen Lupton) (z-library.sk, 1lib.sk, z-lib.sk).md
+  2x loose-title='web performance engineering in' author='addy osmani'
+        Web Performance Engineering in the Age of AI (for Raymond -- Addy Osmani -- 2025 -- O'Reilly Media, Inc_ -- 92dcaac13346f615d5328ef1137b8c8f -- Anna’s Archive.md
+        Web Performance Engineering in the Age of AI Mastering Speed and Quality for AI-Generated Applications (Addy Osmani) (z-library.sk, 1lib.sk, z-lib.sk).md
+known-answer control: 71/73 files of the 2026-11-21 table resolve under the strict identity key (the 2 misses are .pdf names, now .md)
+files landing in a MULTI-copy strict group: 35/73 (= 38 files are SINGLETONS under the strict key)
+old works still ONE multi-copy strict group: 12/34  <- 22 of 34 depended on the subtitle merge

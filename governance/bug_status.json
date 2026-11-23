@@ -2,14 +2,14 @@
   "schema_version": "1.2",
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
-  "total_ids": 1540,
-  "open_n": 398,
+  "total_ids": 1541,
+  "open_n": 399,
   "closed_n": 1140,
   "held_n": 2,
   "c15_threshold": 5,
   "c15_must_append_to_handoffs": true,
   "divergent_n": 0,
-  "must_fix_n": 398,
+  "must_fix_n": 399,
   "waived_n": 0,
   "waived": [],
   "waiver_expired": [],
@@ -4629,6 +4629,19 @@
         "pipeline/checkpoints/book_metadata.jsonl",
         "scripts/detect_title_renames.py",
         "scripts/plan_source_rename.py"
+      ]
+    },
+    {
+      "id": "BUG-1699",
+      "title": "(HIGH) \u2014 the keeper election's grouping key is `normalize_title`, whose subtitle split MANUFACTURES a work from two different documents",
+      "events": 1,
+      "retake": true,
+      "artifacts": [
+        "Design.md",
+        "Inhouse_Skills_Matrix.md",
+        "duplicate_adjudication.json",
+        "scripts/detect_same_work_content.py",
+        "temp/measure_works.py"
       ]
     }
   ],

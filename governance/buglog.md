@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1723 decisions (census stamp c69cfb46b0b37a31, 2026-11-19) · 1540 bugs (398 open / 1140 closed / 2 held; highest OPEN = BUG-1698) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1723 decisions (census stamp c69cfb46b0b37a31, 2026-11-19) · 1541 bugs (399 open / 1140 closed / 2 held; highest OPEN = BUG-1699) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1723 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 973 · ⚖ ratified 168 | closed: ✅ resolved 451 · ⚪ superseded 27 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1723, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 398 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 14 · 🟧 HIGH 120 · 🟨 MED 211 · 🟩 LOW 53 · UNLABELLED 0 (BUG-757) of 398 open.
+> Open BUGS by severity (population = the census's 399 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 14 · 🟧 HIGH 121 · 🟨 MED 211 · 🟩 LOW 53 · UNLABELLED 0 (BUG-757) of 399 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -65,7 +65,7 @@
 >
 > **Open bugs, most severe first:** 🟥 BUG-1679 · 🟥 BUG-264 · 🟥 BUG-464 · 🟥 BUG-465 · 🟥 BUG-468 · 🟥 BUG-475 · 🟥 BUG-484 · 🟥 BUG-524 · 🟥 BUG-559 · 🟥 BUG-638 · 🟥 BUG-642 · 🟥 BUG-650.
 >
-> _the face is a VIEW: 12 of 398 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 399 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 <!-- GOV-INDEX:END -->
 
 <!-- GOV-HISTORY:START (D-2981/D-2986) - below this line a face makes NO LIVE CLAIM: the INDEX sections are declared HAND INDEXES (row-joined on every run of the rail, never the authority) and the rest is DATED HISTORY (append-only). The DERIVED block above is the ONE authority for the current state. -->
@@ -58640,3 +58640,57 @@ rename that produced it. Deletion alone would discard the only correct identity 
 
 Re-take:
 python3 -c "import json;from pathlib import Path;from pipeline.pipeline_paths import BOOKS_DIR;live={p.name for p in BOOKS_DIR.rglob('*.md')};rows=[json.loads(l) for l in Path('knowledge pipeline/checkpoints/book_metadata.jsonl').read_text().splitlines() if l.strip()];o=[r['source_book'] for r in rows if r['source_book'] not in live];print(len(o),o[:5])"
+
+## BUG-1699 (HIGH) — the keeper election's grouping key is `normalize_title`, whose subtitle split MANUFACTURES a work from two different documents (2026-11-23)
+
+**Severity:** HIGH (grouping is the gate in front of a DESTRUCTIVE act: a false group elects a keeper and retires
+the other file. The measured example below would have retired course lessons against a 135-word skills matrix).
+**Status:** OPEN. Blocks the BUG-1671 re-election.
+
+**Found** by measuring the grouping BEFORE writing the election input — the re-election was the next step, and the
+grouping it would have used was never measured (the 2026-11-21 table was produced by a throwaway script).
+
+**Measurement** (`temp/measure_works.py`, over 1531 live rows, 22 orphan rows dropped):
+
+| grouping key | multi-copy works | files inside them |
+|---|---|---|
+| `normalize_title` (splits on `:` `—` `-`, D2308) | **114** | 249 |
+| strict full title (folded, punctuation collapsed) | **84** | 184 |
+
+50 of the 114 groups exist ONLY because the subtitle was stripped. Most of those are REAL same-work pairs
+(`Data Sketches` vs `Data Sketches: A journey of imagination…`; `Atomic Habits …` vs `Atomic_Habits_Tiny_Changes…`;
+`The Functional Art` vs `The Functional Art: An introduction…`) — but at least two are FALSE, and a false group is
+destructive:
+- `Discovery meeting` **4x** — `M04L02 New Project Interview`, `M04L03 New Project Analysis`, `M04L08 Discovery
+  Meeting-Website Design`, `M04L05 …`: FOUR DIFFERENT lessons, grouped because the dash-split keeps only
+  `Discovery Meeting`. Elected keeper: `M04L08-Discovery Meeting-Website Design.md` — retiring the other three.
+- `Succeeding as an` **4x**, decided by "prose word count (135)", keeper `Inhouse_Skills_Matrix.md` — four unrelated
+  documents whose first segment is `Succeeding as an …`, and the winner is a 135-word matrix.
+
+**The strict key is not the answer either.** Re-taking the 2026-11-21 table under it: **71/73** files resolve
+(the 2 misses are `.pdf` names whose live copies are now `.md`), but only **35 of those 73 files land in a
+multi-copy strict group** and only **12 of the 34 old works are still one group** — i.e. **22 of the 34 were
+themselves subtitle-merged**. A strict-only key would therefore leave real duplicates unretired (harmless debt, but
+it also means the corpus census the owner is about to rule on is not the census a strict key produces).
+
+**Root cause.** `normalize_title`'s split is CORRECT for its own purpose (D2308: prevent false convergence when two
+different works share a first segment). The defect is USING it as a grouping key: a grouping key must never be a
+lossy projection of the field that distinguishes the grouped things.
+
+**Fix (identity proposes, CONTENT verifies — the generator != verifier rule applied to grouping).**
+1. Group by STRICT identity: `(normalize_author, full normalized title)`. High precision, no manufactured works.
+2. For the surviving subtitle-only near-misses, ask `scripts/detect_same_work_content.py` (already A/B-proven:
+   same-work-diff-title est 1.000, distinct 0.000, blob-immune) whether the two are the same work. Merge ONLY on
+   the verifier's positive, and record the similarity in the decision table.
+3. Only then run `keeper_election.elect_keeper` (format rank -> edition -> prose words), with `prose_words` measured
+   from EXTRACTED text only (BUG-1695) and distinct declared editions routed to the owner (BUG-1678 defect 2).
+4. The decision table must carry, per group, the EVIDENCE that made it a group — a title-only merge is unappealable.
+
+Re-take:
+python3 temp/measure_works.py   # prints both keys and the manufactured groups
+
+**Cascade note.** This is the third identity mechanism to disagree with the other two (compute_source_id,
+duplicate_adjudication.json, keeper election). The BUG-1671 rulings of 2026-11-21 were taken on a table built with
+the LOOSE key, so applying them now would retire files under a grouping this measurement no longer supports.
+Re-take the table first, then re-apply the rulings to it — the owner word stands, the table it lands on must be the
+measured one.

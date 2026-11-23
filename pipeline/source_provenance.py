@@ -15,12 +15,15 @@ import json
 from pathlib import Path
 from typing import Any
 
+from pipeline.pipeline_paths import (  # BUG-1674: the provenance probe's knobs now have one home (config#stage0.text_layer.ocr_*)
+    S0_OCR_PROBE_PAGES as PROBE_PAGES,
+    S0_OCR_SPAN_SHARE as OCR_SPAN_SHARE,
+)
+
 #: PDF text rendering mode 3 = neither fill nor stroke: text placed for extraction only. An OCR layer
 #: is invisible by construction; real typeset text is not.
 INVISIBLE_RENDER_MODE = 3
 GLYPHLESS_FONT = "glyphlessfont"
-OCR_SPAN_SHARE = 0.5      # >= this share of invisible spans => the layer is a transcription
-PROBE_PAGES = 10
 BODY_LO, BODY_HI = 0.15, 0.85   # front matter of designed/scanned books carries no text layer at all
 
 #: The two answers `resolve_container` may give about the RECORD. STAMPED is a fact (the S0 write named the

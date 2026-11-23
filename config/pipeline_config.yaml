@@ -546,6 +546,13 @@ stage0:
                           # cannot. Spent ONLY on the ambiguous class, so a born-digital book still costs one read.
     min_chars: 100        # stripped selectable chars at/above this => born-digital TEXT; below => SCAN/image-heavy
     scan_policy: skip     # skip | ocr  (skip: image-heavy is a declared skip; ocr: opt-in for a rare valuable scan)
+    #: BUG-1674 (2026-11-22): the PROVENANCE probe (pipeline/source_provenance.py::classify_text_layer) reads a
+    #: DIFFERENT window than the routing probe above — it classifies OCR vs NATIVE over the BODY pages of the
+    #: resolved container, and its two knobs were hardcoded (OCR_SPAN_SHARE=0.5, PROBE_PAGES=10). Their honest home
+    #: is here (C12c). Deliberately NOT the `probe_pages` key above: that is the ROUTING window (2), this is the
+    #: PROVENANCE window (10), and reusing one key for two probes is the two-homes defect the audit exists to catch.
+    ocr_probe_pages: 10   # body pages the provenance probe reads to classify OCR vs NATIVE (source_provenance.py)
+    ocr_span_share: 0.5   # >= this share of invisible spans => the layer is a transcription (OCR), else NATIVE
     #: BUG-896/D-3038 REGISTERED the pandoc-for-pdf fallback as an accepted negative (pandoc has NO pdf reader, so it
     #: was a guaranteed second failure). pdftotext IS a reader, so THIS is a real fallback and not that failure:
     #: a born-digital PDF that Docling under-produces (< 100-byte floor) is re-read from its text layer, not lost.
@@ -913,6 +920,10 @@ stage2_lane_guard:
   #: KeepAlive{SuccessfulExit:false}. This is the grace period before the guard reads the child's status. Kept
   #: small: the guard is launched by launchd every interval and must not hold the machine for long.
   start_probe_seconds: 3
+  #: BUG-1674 (2026-11-22): seconds to wait for a paused supervisor to flush its last checkpoint batch before the
+  #: guard gives up on it. Was a hardcoded literal (PAUSE_GRACE_SECONDS=120) in s2_lane_guard.py — a second home
+  #: for a timeout that is a policy value, so its honest home is here (C12c).
+  pause_grace_seconds: 120
 stage2_advisor:
   #: OWNER WORD 2026-11-14 (later turn, and it WINS): "I dont want to use paid api, if you use api use then free
   #: tier cloud api if its faster". So the seat is a FREE rung, and it is the one rung that has EVIDENCE:
@@ -1336,6 +1347,10 @@ stage5:
     aggregation_decision: D-2863
     precision: 0.859
     recall: 0.401
+    #: BUG-1674 (2026-11-22): how much of a calibration passage is kept as a human-readable HEAD in the sweep's
+    #: record. Was a hardcoded literal (HEAD_CHARS=100) in nli_calibrate.py — a measurement/display window, so its
+    #: honest home is here (C12c).
+    head_chars: 100
   # D-3606/C12/C20: the PRECISION FLOOR the PASS-threshold selector must respect. The selector
   # picks the HIGHEST-RECALL candidate whose precision is >= this floor. If NO candidate reaches
   # it, the instrument must SAY SO and return the precision CEILING — never a median dressed up

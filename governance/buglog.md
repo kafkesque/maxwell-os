@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1721 decisions (census stamp d11589d24132d568, 2026-11-19) · 1534 bugs (395 open / 1137 closed / 2 held; highest OPEN = BUG-1689) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1721 decisions (census stamp d11589d24132d568, 2026-11-19) · 1534 bugs (394 open / 1138 closed / 2 held; highest OPEN = BUG-1689) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1721 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 973 · ⚖ ratified 168 | closed: ✅ resolved 449 · ⚪ superseded 27 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1721, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 395 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 14 · 🟧 HIGH 121 · 🟨 MED 207 · 🟩 LOW 53 · UNLABELLED 0 (BUG-757) of 395 open.
+> Open BUGS by severity (population = the census's 394 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 14 · 🟧 HIGH 120 · 🟨 MED 207 · 🟩 LOW 53 · UNLABELLED 0 (BUG-757) of 394 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -65,7 +65,7 @@
 >
 > **Open bugs, most severe first:** 🟥 BUG-1679 · 🟥 BUG-264 · 🟥 BUG-464 · 🟥 BUG-465 · 🟥 BUG-468 · 🟥 BUG-475 · 🟥 BUG-484 · 🟥 BUG-524 · 🟥 BUG-559 · 🟥 BUG-638 · 🟥 BUG-642 · 🟥 BUG-650.
 >
-> _the face is a VIEW: 12 of 395 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 394 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 <!-- GOV-INDEX:END -->
 
 <!-- GOV-HISTORY:START (D-2981/D-2986) - below this line a face makes NO LIVE CLAIM: the INDEX sections are declared HAND INDEXES (row-joined on every run of the rail, never the authority) and the rest is DATED HISTORY (append-only). The DERIVED block above is the ONE authority for the current state. -->
@@ -57249,7 +57249,39 @@ holds BY CONSTRUCTION even when every id is a filename hash — it re-derives th
 Re-take:
 python3 temp/emit_identity_coverage_receipt.py
 
-### BUG-1674 (HIGH, OPEN 2026-11-21) — THE C12 CEILING IS DECLARED 0 AND 9 VALUES BREACH IT, BUT THE RAIL SITS ON A LADDER THE COMMIT BOUNDARY DOES NOT INCLUDE, SO PREFLIGHT STAYS 10/10 GREEN
+### BUG-1674 (HIGH, FIXED 2026-11-22) — THE C12 CEILING IS DECLARED 0 AND 9 VALUES BREACH IT, BUT THE RAIL SITS ON A LADDER THE COMMIT BOUNDARY DOES NOT INCLUDE, SO PREFLIGHT STAYS 10/10 GREEN
+
+**Status: FIXED (2026-11-22).** The nine values were classified into three truthful buckets and the audit was moved
+onto the commit boundary, so the 0-ceiling is now read by the only gate that can refuse a commit. No ceiling was
+raised (that would be D-2644, which was not needed); the ceiling stayed 0 and the values found their real homes.
+
+**The nine, classified — not lumped.** (1) FOUR policy knobs moved to YAML and re-exported from
+`pipeline/pipeline_paths.py`: `HEAD_CHARS=100` → `config#stage5.nli_calibration.head_chars`;
+`PAUSE_GRACE_SECONDS=120` → `config#stage2_lane_guard.pause_grace_seconds` (and `s2_lane_guard.pause()` now takes
+the grace period as a parameter; `main()` computes it from config and refuses to invent one if it is absent);
+`OCR_SPAN_SHARE=0.5` → `config#stage0.text_layer.ocr_span_share`; `PROBE_PAGES=10` →
+`config#stage0.text_layer.ocr_probe_pages` — a NEW key, deliberately not reusing `stage0.text_layer.probe_pages`
+because that is the routing window (2) while provenance uses a different window (10); reusing one key for two probes
+would recreate the two-homes defect. (2) THREE format/schema facts declared in `FORMAT_SPEC_HARDCODED` (they are
+identity/format, not policy knobs — moving them to YAML would be the two-homes defect): `DIGEST_HEX_CHARS=16`
+(covers BOTH the `nli_calibrate` and `s2_lane_guard` findings — the sha256_16 identity digest pinned by
+`pipeline/book_metadata.py::compute_source_id`), `INVISIBLE_RENDER_MODE=3` (PDF text rendering mode 3 = invisible),
+`INITIAL_GENERATION=1` (supersede numbering seeds at 1). (3) ONE dead constant deleted: `PRINTED_SAMPLE=10` in
+`stage6_merge_gate.py` had zero references anywhere in pipeline/ or scripts/.
+
+**The rail now sits on the commit boundary (RAIL 13).** `config/rail_registry.yaml#commit_boundary.must_contain`
+gains `python3 scripts/check_config_audit.py`. The wrapper is thin by necessity: `rail_mutations.yaml#coverage.
+boundary_join` requires committed boundary lines to name `scripts/*.py`, so the pipeline instrument cannot join
+directly. The wrapper forwards `pipeline/config_audit.py --check-unchecked --strict` and propagates the instrument's
+exit code unchanged (its `--selftest` is hermetic — it never imports the instrument, because rail_mutations fixtures
+carry only scripts/, config/ and tools/). The rendered hook in `scripts/install_git_hooks.sh` carries the same line
+byte-identical, the ladder's `--selftest` arm runs the wrapper's controls, and `rail_mutations.yaml` gained
+`a_nonzero_instrument_exit_must_propagate` so the forward rule is SEEN to red per D-2676.
+
+**Measured after the fix.** `pipeline/config_audit.py --check-unchecked --strict` → 0 unchecked / 0 drift over 150
+modules; `scripts/check_config_audit.py --selftest` → 3/3 controls fire; `scripts/preflight_commit.py` → 12/12
+rails green over 12 executed; `scripts/check_rail_mutations.py` → 109 rules SEEN to red incl. the new mutation;
+`install_git_hooks.sh --check` → installed hook byte-equals its re-derivation.
 
 MEASURED today: `python3 pipeline/config_audit.py --check-unchecked --strict` is **RED** —
 "UNCHECKED — 9 hardcoded value(s) not in the registry | unchecked 9 EXCEEDS ceiling 0 by 9" — over 146 scanned

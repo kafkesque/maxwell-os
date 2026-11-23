@@ -184,6 +184,12 @@ coverage:
     # a mutation is a commit-boundary rail whose rule has never been SEEN to fail. APPENDED (never re-sorted) for the
     # same reason as every row above: the boundary grows, and a re-sort would hide which row arrived when.
     - scripts/check_declared_call_points.py
+    # BUG-1674, MEASURED 2026-11-22 by running the gate: the commit boundary now names
+    # `python3 scripts/check_config_audit.py` (RAIL 13) and this list did not, so the gate refused its own
+    # coverage with the BUG-1370 limb (c) shape, one rail over - a member of must_contain that is not the subject
+    # of a mutation is a commit-boundary rail whose rule has never been SEEN to fail. APPENDED (never re-sorted)
+    # for the same reason as every row above: the boundary grows, and a re-sort would hide which row arrived when.
+    - scripts/check_config_audit.py
 budget:
   max_seconds_per_runner: 120 # a slower runner has an UNCONTROLLED INPUT (class iii of D-2665) -> OWNER-OWED, loud
 mutations:
@@ -2420,3 +2426,24 @@ mutations:
       point, the un-reasoned-exemption fault (its own branch, untouched), the reasoned exemption, and the unreadable
       module - so exactly ONE rule is being seen, and the repair direction (wire the point, or exempt it WITH a
       reason) remains lawful and quiet.
+
+  - id: a_nonzero_instrument_exit_must_propagate
+    subject: scripts/check_config_audit.py
+    op: replace
+    find: '    return 0 if instrument_rc == 0 else instrument_rc'
+    replace: '    return 0  # MUTATION (BUG-1674): the wrapper swallows every instrument exit'
+    runner: scripts/check_config_audit.py
+    runner_args: [--selftest]
+    expect: red
+    mutated_rc: 1
+    marker: 'FAIL a non-zero instrument exit must propagate'
+    why: >-
+      BUG-1674. This wrapper became RAIL 13 of the commit boundary, so the standing rule (D-2676/D-2679) asks for
+      the one thing that makes a boundary line more than decoration: a mutation that reds the rule the boundary now
+      refuses on. The rule is the FORWARD itself - a non-zero instrument exit must be a non-zero wrapper exit,
+      because the exact BUG-1674 shape is an instrument that was RED (9 hardcoded values breaching ceiling 0) while
+      the commit boundary stayed green, so the RED was never refused. The mutation turns the forward into "always
+      return 0", so the control "a non-zero instrument exit must propagate" goes RED. Its siblings that exercise a
+      DIFFERENT direction stay green - the clean-exit direction (a green instrument must not be refused) and the
+      --strict presence (the flag that makes a breach a refusal rather than a report) - so exactly ONE rule is being
+      seen, and the repair direction (restore the forward) remains lawful and quiet.

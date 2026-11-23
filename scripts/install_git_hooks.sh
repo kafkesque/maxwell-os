@@ -94,6 +94,11 @@ python3 scripts/check_review_class.py || exit 1
 # ordered: a declaration naming a caller that does not exist is a FAULT at the door, not a document. It reads the
 # WORKTREE (a whole-tree invariant, like check_repo_integrity), not the staged index.
 python3 scripts/check_declared_call_points.py || exit 1
+# RAIL 13 - refuse a commit that breaches the C12 shrink-only ceiling (config/pipeline_config.yaml
+# #config_audit.unchecked_hardcoded: ceiling 0) — the instrument (pipeline/config_audit.py --check-unchecked
+# --strict) ran on the LADDER but not at the door, so a new hardcoded value landed green (BUG-1674). The wrapper
+# forwards the strict check and propagates a non-zero instrument exit: a RED instrument is a RED boundary.
+python3 scripts/check_config_audit.py || exit 1
 # RAIL 4 - refuse a commit whose staged paths are outside the session plan. Never bypass with --no-verify.
 exec python3 scripts/check_session_plan.py --staged
 HOOK

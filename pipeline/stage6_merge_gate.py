@@ -58,10 +58,6 @@ from pipeline.serving_gate import load_label_config, load_merge_policy
 #: is config's, and an action outside MERGE_ACTIONS never reaches this module (the loader refuses it at import time).
 WRITING: frozenset[str] = frozenset({"insert", "write"})
 
-#: How many refused/skipped rows the PRINTED summary names. The receipt carries every one - a cap here would be the
-#: silent absorption this repo treats as the defect (BUG-743: evidence not captured at the moment of the act is lost).
-PRINTED_SAMPLE = 10
-
 
 class MergeGateError(RuntimeError):
     """The gate was asked to carry out something it cannot honestly carry out (fail closed, C16)."""

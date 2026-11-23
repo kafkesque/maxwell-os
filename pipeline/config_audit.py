@@ -138,6 +138,13 @@ CONFIG_TO_CODE: dict[str, tuple[str, str, str]] = {
     "smoke.plumbing.skip_llm":          ("pipeline.pipeline_paths", "SMOKE_PLUMBING_SKIP_LLM", "bool"),
     "smoke.fast.skip_gemma_deep_check": ("pipeline.pipeline_paths", "SMOKE_FAST_SKIP_GEMMA", "bool"),
     "smoke.fast.max_books":             ("pipeline.pipeline_paths", "SMOKE_MAX_BOOKS", "int"),
+    # ── BUG-1674 (2026-11-22): the C12 unchecked-hardcode ceiling (0) was breached by 9 values; four of them are
+    # POLICY KNOBS whose honest home is YAML (C12c). Each re-export below reads ONE declared config key, so a config
+    # edit and its reader can never drift apart (the exact drift this audit exists to catch). ──
+    "stage5.nli_calibration.head_chars":       ("pipeline.pipeline_paths", "S5_NLI_CALIB_HEAD_CHARS", "int"),
+    "stage2_lane_guard.pause_grace_seconds":   ("pipeline.pipeline_paths", "S2_LANE_PAUSE_GRACE_SECONDS", "int"),
+    "stage0.text_layer.ocr_span_share":        ("pipeline.pipeline_paths", "S0_OCR_SPAN_SHARE", "float"),
+    "stage0.text_layer.ocr_probe_pages":       ("pipeline.pipeline_paths", "S0_OCR_PROBE_PAGES", "int"),
 }
 
 # ── Acknowledged hardcoded values (resilient fallbacks in except blocks) ──
@@ -197,6 +204,23 @@ FORMAT_SPEC_HARDCODED: dict[str, str] = {
     "BOX_LABEL_WIDTH": "the distance box's label column; a wrapped row indents past it rather than being cut",
     "BOX_GUTTER": "one interior column of gutter, so no word ends hard against the border - a reading that touches "
                   "its frame looks cut even when it is not",
+    #: BUG-1674 (2026-11-22): the repo's canonical IDENTITY DIGEST. sha256_16 — the first 16 hex chars of a sha256
+    #: — is the store-wide identity format (pipeline/book_metadata.py::compute_source_id truncates to [:16], and the
+    #: receipts carry sha256_16 stamps). nli_calibrate and s2_lane_guard both truncate their passage/process digests
+    #: to it. A digest LENGTH is not a policy knob: a config edit here would silently change what "the same passage"
+    #: or "the same process" MEANS, which is the opposite of C12 (one declared home, not every number made editable).
+    "DIGEST_HEX_CHARS": "the canonical identity digest is the first 16 hex chars of sha256 (sha256_16), the "
+                        "store-wide identity format pinned by pipeline/book_metadata.py::compute_source_id",
+    #: BUG-1674 (2026-11-22): a PDF spec fact, not a policy value. Text rendering mode 3 = neither fill nor stroke
+    #: (PDF Reference, text state parameter Tr), which is how an OCR layer is INVISIBLE by construction while real
+    #: typeset text is not. Tunable here would let a config edit silently reclassify what "OCR layer" means.
+    "INVISIBLE_RENDER_MODE": "PDF text rendering mode 3 = invisible (neither fill nor stroke, PDF spec Tr=3); "
+                             "an OCR layer is invisible by construction",
+    #: BUG-1674 (2026-11-22): a SCHEMA SEED, not a policy value. The supersede generation numbering seeds at 1
+    #: (generation 1 is the FIRST generation of a migrated column). It is a fact about the data model, the same
+    #: shape as ISOR_SCORE_DECIMALS (the precision fact) one entry above it.
+    "INITIAL_GENERATION": "the supersede generation numbering seeds at 1 (generation 1 is the first generation "
+                          "of a migrated column) — a schema seed, not a policy knob",
 }
 
 

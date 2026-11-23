@@ -43,6 +43,7 @@ from pipeline.pipeline_paths import (
     DATA_DIR,
     S4_DIR,
     S5_NLI_ENTAILMENT_THRESHOLD,
+    S5_NLI_CALIB_HEAD_CHARS as HEAD_CHARS,
     S5_NLI_MARGINAL_THRESHOLD,
     S5_NLI_MODEL,
     S5_NLI_PASS_THRESHOLD,
@@ -59,8 +60,8 @@ _CALIBRATION_HISTORY_DIR = "calibration_history"  # BUG-1630: where a superseded
 #: not a probability: an uncapped redraw on a corpus with one FB would loop for ever, and a cap that silently emitted
 #: a SAME-FB pair would relabel the defect as a measurement.
 _NEG_DRAW_ATTEMPTS = 20
-#: How much of a passage is kept as a human-readable HEAD, and how much of its digest is kept as IDENTITY (BUG-651).
-HEAD_CHARS = 100
+#: How much of a passage is kept as a human-readable HEAD (config#stage5.nli_calibration.head_chars, BUG-1674),
+#: and how much of its digest is kept as IDENTITY (BUG-651; sha256_16 is the declared FORMAT_SPEC).
 DIGEST_HEX_CHARS = 16
 
 

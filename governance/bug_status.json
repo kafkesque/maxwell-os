@@ -3,13 +3,13 @@
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
   "total_ids": 1534,
-  "open_n": 395,
-  "closed_n": 1137,
+  "open_n": 394,
+  "closed_n": 1138,
   "held_n": 2,
   "c15_threshold": 5,
   "c15_must_append_to_handoffs": true,
   "divergent_n": 0,
-  "must_fix_n": 395,
+  "must_fix_n": 394,
   "waived_n": 0,
   "waived": [],
   "waiver_expired": [],
@@ -4471,21 +4471,6 @@
       ]
     },
     {
-      "id": "BUG-1674",
-      "title": "(HIGH, OPEN 2026-11-21) \u2014 THE C12 CEILING IS DECLARED 0 AND 9 VALUES BREACH IT, BUT THE RAIL SITS ON A LADDER THE COMMIT BOUNDARY DOES NOT",
-      "events": 1,
-      "retake": true,
-      "artifacts": [
-        "migrate_supersede_columns.py",
-        "nli_calibrate.py",
-        "pipeline/config_audit.py",
-        "s2_lane_guard.py",
-        "scripts/preflight_commit.py",
-        "source_provenance.py",
-        "stage6_merge_gate.py"
-      ]
-    },
-    {
       "id": "BUG-1676",
       "title": "(MED, OPEN 2026-11-21) \u2014 THE WRITER CONTRACT HAS NO EPISTEMIC-STANCE REGISTER: HEDGES ON 1,120 ROWS AND SECOND PERSON ON 20, NEITHER",
       "events": 1,
@@ -5730,6 +5715,7 @@
     "BUG-1669",
     "BUG-1672",
     "BUG-1673",
+    "BUG-1674",
     "BUG-1675",
     "BUG-1677",
     "BUG-1680",

@@ -70,8 +70,6 @@ ATTEMPT_LOG = "s2_supervisor.attempt01.log"
 #: Operator marker. Its PRESENCE means "a human stopped this on purpose" — read before anything else.
 PAUSE_MARKER = "LANE_PAUSED"
 DIGEST_HEX_CHARS = 16
-#: Seconds to wait for a paused supervisor to flush its last checkpoint batch before giving up on it.
-PAUSE_GRACE_SECONDS = 120
 
 
 #: BUG-1639: the macOS session policy that ends the session (and everything in it) after N seconds of user
@@ -182,6 +180,17 @@ def _start_probe_seconds(cfg: dict) -> float:
     val = (cfg.get("stage2_lane_guard") or {}).get("start_probe_seconds")
     if val is None:
         raise SystemExit("C16: stage2_lane_guard.start_probe_seconds is absent — refusing to invent a grace period")
+    return float(val)
+
+
+def _pause_grace_seconds(cfg: dict) -> float:
+    """Seconds to wait for a paused supervisor to flush its last checkpoint batch before giving up (BUG-1674).
+
+    Was a hardcoded literal (PAUSE_GRACE_SECONDS=120); its one home is config#stage2_lane_guard.pause_grace_seconds.
+    """
+    val = (cfg.get("stage2_lane_guard") or {}).get("pause_grace_seconds")
+    if val is None:
+        raise SystemExit("C16: stage2_lane_guard.pause_grace_seconds is absent — refusing to invent a grace period")
     return float(val)
 
 
@@ -338,6 +347,12 @@ def start(run_id: str, run_dir: Path, probe_s: float) -> int:
 def spawn_verdict(rc: int | None, out_name: str = "") -> str | None:
     """Why a spawned supervisor must be reported as a FAILED start, or None when it is still running.
 
+    ``rc`` is the value ``subprocess.Popen.poll()`` returns, NOT ``subprocess.run().returncode``: it is ``None``
+    while the child is ALIVE and the exit code only once it has EXITED. So ``None`` here IS the liveness check —
+    it means the supervisor survived the probe — and ANY non-None ``rc``, including a clean ``0``, means the child
+    already exited inside the probe window, which is a FAILED start (a live lane supervisor must still be running
+    after only ``probe_s`` seconds; a clean exit is not a success, it is "already gone").
+
     Pure, so the decision is testable without spawning anything (D-492: a control that cannot be seen to fail is
     not a control — the probe and the refusal are separate limbs and each gets its own mutant).
     """
@@ -374,7 +389,7 @@ def _atomic_write_text(path: Path, text: str) -> None:
     write_text_atomic(path, text)
 
 
-def pause(run_id: str, run_dir: Path) -> int:
+def pause(run_id: str, run_dir: Path, grace_s: float) -> int:
     """Mark the lane paused, then stop its supervisor so the agent cannot restart it within the interval."""
     procs = lane_processes()
     if not procs:
@@ -409,13 +424,13 @@ def pause(run_id: str, run_dir: Path) -> int:
         print("   ❌ a supervisor row was found but NO signal was sent — the pause would be a silent no-op "
               "(the defect that shipped in this file's first version); refusing to report success")
         return 1
-    deadline = time.time() + PAUSE_GRACE_SECONDS
+    deadline = time.time() + grace_s
     while time.time() < deadline:
         if not lane_processes():
             print("   ✅ no lane process remains — the checkpoint holds everything up to its last beat (D-3466)")
             return 0
         time.sleep(2)
-    print(f"   ❌ a lane process is STILL alive after {PAUSE_GRACE_SECONDS}s — the pause is not clean")
+    print(f"   ❌ a lane process is STILL alive after {grace_s:.0f}s — the pause is not clean")
     return 1
 
 
@@ -546,12 +561,13 @@ def main() -> int:
     run_id = _run_id(cfg)
     stall_s = _stall_seconds(cfg)
     probe_s = _start_probe_seconds(cfg)
+    grace_s = _pause_grace_seconds(cfg)
     ckpt = checkpoint_path(run_id)
     run_dir = ckpt.parent
     paused = is_paused(run_dir)
 
     if args.pause:
-        return pause(run_id, run_dir)
+        return pause(run_id, run_dir, grace_s)
     if args.resume:
         return resume(run_id, run_dir, probe_s)
 

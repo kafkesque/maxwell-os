@@ -513,6 +513,10 @@ S0_TEXT_PROBE_WINDOW_PAGES=int(S0_TEXT_LAYER.get("probe_window_pages", S0_TEXT_P
 S0_TEXT_MIN_CHARS=int(S0_TEXT_LAYER.get("min_chars", 100))
 S0_TEXT_SCAN_POLICY=str(S0_TEXT_LAYER.get("scan_policy", "skip"))
 S0_PDF_TEXT_FALLBACK=str(S0_TEXT_LAYER.get("pdf_text_fallback", "false")).strip().lower() in ("1", "true", "yes", "on")
+# BUG-1674 (2026-11-22): the PROVENANCE probe's knobs (source_provenance.classify_text_layer) — a DIFFERENT window
+# from the routing probe above, now with one declared home (config#stage0.text_layer.ocr_*). Was hardcoded in code.
+S0_OCR_PROBE_PAGES=int(S0_TEXT_LAYER.get("ocr_probe_pages", 10))
+S0_OCR_SPAN_SHARE=float(S0_TEXT_LAYER.get("ocr_span_share", 0.5))
 
 
 def text_probe_identity() -> dict[str, int]:
@@ -964,8 +968,10 @@ S5_NLI_MODEL_LARGE=_CFG["models"]["nli_large"]  # D2298: DeBERTa-v3-large (435M)
 S5_NLI_ENTAILMENT_THRESHOLD=float(_CFG.get("stage5", {}).get("nli_entailment_threshold", 0.5))  # D2231: fallback matches config
 S5_NLI_PASS_THRESHOLD=float(_CFG.get("stage5", {}).get("nli_pass_threshold", 0.1))  # D2231/D2556: fallback aligned to config (was stale 0.6 — D2322 recalibrated to 0.1)
 S5_NLI_MARGINAL_THRESHOLD=float(_CFG.get("stage5", {}).get("nli_marginal_threshold", 0.1))  # D2231/D2556: fallback aligned to config (was stale 0.3)
+S5_NLI_CALIB_HEAD_CHARS=int(_CFG.get("stage5", {}).get("nli_calibration", {}).get("head_chars", 100))  # BUG-1674: passage HEAD kept in the calibration sweep's record (was hardcoded 100)
 S5_NLI_MAX_PREMISE_CHARS=int(_CFG.get("stage5", {}).get("nli_max_premise_chars", 256))  # D2321: premise(evidence) truncation for NLI pairing
 S5_NLI_MAX_HYPOTHESIS_CHARS=int(_CFG.get("stage5", {}).get("nli_max_hypothesis_chars", 256))  # D2321: hypothesis(definition) truncation
+S2_LANE_PAUSE_GRACE_SECONDS=int(_CFG.get("stage2_lane_guard", {}).get("pause_grace_seconds", 120))  # BUG-1674: paused-supervisor flush grace (was hardcoded 120)
 S5_EVIDENCE_CONTAMINATION_RATIO=float(_CFG.get("stage5", {}).get("evidence_contamination_ratio", 0.15))  # D2545: D2496/BUG-181#1 severe evidence-contamination threshold (was hardcoded 0.15)
 # D2310: Confidence weights — NLI is a binary gate, not a score component (C12 config-driven).
 def _s5_conf(key: str) -> object:

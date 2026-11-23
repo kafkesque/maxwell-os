@@ -4481,13 +4481,15 @@
     },
     {
       "id": "BUG-1678",
-      "title": "(HIGH) \u2014 keeper election ranks completeness by BYTE SIZE and has no edition comparison in code (2026-11-21)",
+      "title": "(HIGH, PARTIAL 2026-11-23) \u2014 keeper election ranks completeness by BYTE SIZE and has no edition comparison in code (2026-11-21)",
       "events": 1,
       "retake": true,
       "artifacts": [
         "config/acquisition.yaml",
         "governance/evidence/BUG1671_KEEPER_ELECTION_20261121.json",
-        "governance/evidence/BUG1671_KEEPER_RULINGS_APPLIED_20261121.json"
+        "governance/evidence/BUG1671_KEEPER_RULINGS_APPLIED_20261121.json",
+        "pipeline/keeper_election.py",
+        "scripts/lib/text_surface.py"
       ]
     },
     {

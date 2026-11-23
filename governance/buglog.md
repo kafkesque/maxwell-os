@@ -57516,16 +57516,23 @@ python3 scripts/detect_same_work_content.py --selftest
 **Next.** Regenerate `governance/evidence/BUG1669_IDENTITY_COVERAGE_20261121.json` with the fixed detector and mark the
 committed file superseded; do it in the same batch as the S0.5 identity pass so the corpus is measured once.
 
-## BUG-1678 (HIGH) — keeper election ranks completeness by BYTE SIZE and has no edition comparison in code (2026-11-21)
+## BUG-1678 (HIGH, PARTIAL 2026-11-23) — keeper election ranks completeness by BYTE SIZE and has no edition comparison in code (2026-11-21)
 
 **Severity:** HIGH (wrong keeper survives; two audits disagree with the artifacts).
-**Status:** OPEN (election corrected by content verification this session; the CODE that produced it is unchanged).
+**Status:** PARTIAL — defect 1 (byte-size completeness proxy) FIXED 2026-11-23; defect 2 (edition comparison) owner-gated.
 
 **Defect 1 — completeness proxy is the wrong quantity.** The election breaks ties on `st_size`. Bytes are not prose: a
 rip carrying a 100 KB base64 cover has more bytes and less text. Measured inversion: *Complex Adaptive Systems* — the
 elected keeper (640,934 B) is a strict **SUBSET** of the file it wanted to retire (637,740 B, Anna's Archive):
 containment 1.000, Jaccard 0.995. The retire candidate holds 100% of the keeper's prose plus more. Action taken:
 `SWAP_KEEPER_THEN_RETIRE`. Fix: rank completeness by **prose word count after `strip_nonprose()`**, never by bytes.
+
+**DEFECT 1 FIXED 2026-11-23.** The election now has a committed, deterministic home — `pipeline/keeper_election.py`
+(format rank → edition → prose word count, never `st_size`) — with `prose_word_count` and `strip_nonprose` in ONE
+shared home (`scripts/lib/text_surface.py`, D-2646; the detector imports it, it no longer defines it). Known-answer
+controls 4/4 prove a byte blob can never win completeness (blob-cannot-win, superset-wins, format-dominates,
+edition-owner-gated). R5 deep-tier APPROVE on all three touched files. The re-ELECTION over the full corpus is still
+owed AFTER S0.5 gives the 865 cache-miss books identity (BUG-1671 UPDATE order), so no keeper has been re-run yet.
 
 **Defect 2 — editions are treated as duplicates.** `config/acquisition.yaml` / ACQUISITION_PIPELINE_SPEC §2.3 rank
 editions (newest wins) but no code compares editions. Different editions are DIFFERENT TEXT: *Thinking with Type*

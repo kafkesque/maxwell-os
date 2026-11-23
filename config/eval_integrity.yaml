@@ -78,6 +78,27 @@ same_work_content:
   seed: 20260930
   report_file: "governance/same_work_content_candidates.json"
 
+# Keeper election (pipeline/keeper_election.py, BUG-1678/BUG-1671). ONE committed home for
+# the format-rank → edition → completeness tiebreak that the 2026-11-21 throwaway election
+# computed with st_size. Completeness is PROSE WORD COUNT after strip_nonprose, never bytes
+# (BUG-1678 defect 1: a base64 cover blob adds bytes, not text).
+keeper_election:
+  # Format preference (ACQUISITION_PIPELINE_SPEC §2.3: EPUB/AZW3 > TXT/MD > PDF > DJVU).
+  # Higher wins. An extension not named here ranks BELOW every declared format.
+  format_rank:
+    epub: 5
+    azw3: 5
+    mobi: 5
+    md: 4
+    txt: 4
+    pdf: 3
+    djvu: 2
+  unknown_format_rank: 1
+  # Distinct declared editions among format-tied copies are EDITION_SUPERSEDED vs DUPLICATE_COPY,
+  # an owner ontology word (BUG-1678 defect 2). The election routes them to the owner, never
+  # auto-retires on edition alone.
+  edition_tiebreak: owner_gated
+
 # OWNER-GATE ledger (scripts/gate_duplicate_candidates.py + verify_duplicate_gate.py, D-2738).
 # Merges the two detector outputs into one owner-adjudication ledger. NEVER auto-merges:
 # every pair is PENDING until the owner sets MERGE (alias the duplicate) or KEEP_SEPARATE

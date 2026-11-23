@@ -400,7 +400,7 @@ closure that no header event records (BUG-481). They stay counted OPEN - the hea
 | BUG-1670 | (HIGH, OPEN 2026-11-21) — THE "ONLY THE BEST FORMAT" AGREEMENT IS A SPEC CLAUSE WITH NO CODE BEHIND IT | 1 | yes |
 | BUG-1671 | (HIGH, OPEN 2026-11-21) — THE KEEPER LEDGER HAS NEVER BEEN READ, NEVER BEEN RULED, AND UNDER-COUNTS THE CORPUS | 2 | yes |
 | BUG-1676 | (MED, OPEN 2026-11-21) — THE WRITER CONTRACT HAS NO EPISTEMIC-STANCE REGISTER: HEDGES ON 1,120 ROWS AND SECOND PERSON ON 20, NEITHER | 1 | yes |
-| BUG-1678 | (HIGH) — keeper election ranks completeness by BYTE SIZE and has no edition comparison in code (2026-11-21) | 1 | yes |
+| BUG-1678 | (HIGH, PARTIAL 2026-11-23) — keeper election ranks completeness by BYTE SIZE and has no edition comparison in code (2026-11-21) | 1 | yes |
 | BUG-1679 | (CRITICAL) — identity and edition were INFERRED everywhere; the corpus DECLARES them on the copyright page (2026-11-21) | 1 | yes |
 | BUG-1682 | (MED) —  the declared-ISBN harvest takes the FIRST `ISBN`-labelled number in the front matter, and 313 of 695 books label MORE THAN ONE | 1 | yes |
 | BUG-1683 | (HIGH) — the S4 artifacts were never a PARTITION BY ROLE: 27 rows whose router verdict was `quarantine` and 1 stamped `growth_edge` sat in | 1 | yes |

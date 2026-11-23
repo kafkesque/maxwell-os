@@ -37,6 +37,7 @@ import numpy as np  # noqa: E402
 import yaml  # noqa: E402
 
 from pipeline.book_metadata import compute_source_id  # noqa: E402
+from scripts.lib.text_surface import strip_nonprose  # noqa: E402  (one home, D-2646: text surface)
 
 CONFIG_REL = "config/eval_integrity.yaml"
 _DEFAULTS: dict[str, Any] = {
@@ -123,39 +124,9 @@ def front_matter_facts(text: str, window: int | None = None, blob_min_chars: int
 # Non-prose spans are REMOVED before shingling (BUG-1677). A markdown rip carries embedded
 # base64 cover/render blobs (`kotobee="…"`, data URIs, image payloads). Those blobs differ
 # between rips of the SAME book, so every blob character becomes a unique junk shingle that
-# inflates the union and DEFLATES Jaccard: a true duplicate scored jac=0.38 (cont=0.56) before
-# this strip and jac=0.96 after. Left unhandled the detector systematically MISSES duplicates.
-_BLOB_PATTERNS: tuple[re.Pattern[str], ...] = (
-    re.compile(r"<!--.*?-->", re.S),  # html/xml comments
-    re.compile(r"\{=[a-z]+\}"),  # pandoc attribute markers
-    re.compile(r"!\[[^\]]*\]\([^)]*\)"),  # images
-    re.compile(r"\]\([^)]*\)"),  # link targets
-)
-
-
-def strip_nonprose(text: str, blob_min_chars: int | None = None) -> str:
-    """Remove embedded non-prose blobs so shingles measure PROSE, not rip-specific payloads.
-
-    Args:
-        text: raw markdown/txt content of one ingested copy.
-        blob_min_chars: minimum run length of base64-alphabet characters treated as a blob.
-            Defaults to ``blob_min_chars`` from the config block (config-first, C12).
-
-    Returns:
-        The same text with comments, pandoc markers, images, link targets and any run of
-        base64-alphabet characters at/above ``blob_min_chars`` replaced by a single space.
-        Prose word order is preserved, therefore word k-grams remain comparable across rips.
-    """
-    if blob_min_chars is None:
-        blob_min_chars = int(_DEFAULTS["blob_min_chars"])
-    patterns = (
-        *_BLOB_PATTERNS,
-        re.compile(r"[A-Za-z0-9+/=%]{" + str(int(blob_min_chars)) + ",}"),
-    )
-    out = text
-    for pat in patterns:
-        out = pat.sub(" ", out)
-    return out
+# NOTE: ``strip_nonprose`` (and its blob patterns) now live in ``scripts/lib/text_surface.py``
+# (one home, D-2646) — imported at the top of this module. The detector keeps only the
+# shingling math and the front-matter-fact extraction that are specific to it.
 
 
 def _load_config() -> dict[str, Any]:

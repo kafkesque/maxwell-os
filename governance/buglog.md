@@ -12,11 +12,11 @@ measurement so the next act can be a single, attributable one.
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1724 decisions (census stamp 9033c5f670899611, 2026-11-19) · 1546 bugs (402 open / 1142 closed / 2 held; highest OPEN = BUG-1704) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1724 decisions (census stamp 9033c5f670899611, 2026-11-19) · 1547 bugs (403 open / 1142 closed / 2 held; highest OPEN = BUG-1705) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1724 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 973 · ⚖ ratified 168 | closed: ✅ resolved 452 · ⚪ superseded 27 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1724, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 402 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 14 · 🟧 HIGH 123 · 🟨 MED 212 · 🟩 LOW 53 · UNLABELLED 0 (BUG-757) of 402 open.
+> Open BUGS by severity (population = the census's 403 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 14 · 🟧 HIGH 124 · 🟨 MED 212 · 🟩 LOW 53 · UNLABELLED 0 (BUG-757) of 403 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -69,7 +69,7 @@ measurement so the next act can be a single, attributable one.
 >
 > **Open bugs, most severe first:** 🟥 BUG-1679 · 🟥 BUG-264 · 🟥 BUG-464 · 🟥 BUG-465 · 🟥 BUG-468 · 🟥 BUG-475 · 🟥 BUG-484 · 🟥 BUG-524 · 🟥 BUG-559 · 🟥 BUG-638 · 🟥 BUG-642 · 🟥 BUG-650.
 >
-> _the face is a VIEW: 12 of 402 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 403 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 <!-- GOV-INDEX:END -->
 
 <!-- GOV-HISTORY:START (D-2981/D-2986) - below this line a face makes NO LIVE CLAIM: the INDEX sections are declared HAND INDEXES (row-joined on every run of the rail, never the authority) and the rest is DATED HISTORY (append-only). The DERIVED block above is the ONE authority for the current state. -->
@@ -58944,3 +58944,43 @@ on the already-resident `Qwen3.6-35B-A3B-oQ4e-mtp` would make the portfolio 33.1
 the measured price of 41.66 vs 53.29 decode_tps — a trade that needs a coding-quality receipt (the code seat is
 UNGATED today, so no quality evidence stands behind either choice) and the owner's word. The report now refuses to
 explain the excess away, which is the part that could be fixed without deciding.
+
+## BUG-1705 (HIGH) — the 0.8.3 Metal patch layer has NO opt-out and measures 6-13% SLOWER than the build it replaced, on the exact chip its own comment says it was tuned on (2026-11-23)
+
+**Severity:** HIGH. It removes 6-13% of the throughput of every seat on this box with no configuration escape, and the
+vendor's own comment claims the opposite sign, so no amount of tuning by the operator can recover it.
+
+**Measured** 2026-11-23, `governance/evidence/OMLX_083_ROOTCAUSE_20261123.txt` (nine sections, every elimination with
+its own control): prefill -5.6%..-13.1%, decode -6.4%..-37.0% from 0.8.0rc1 to 0.8.3 across four models; Coder-30B
+decode 46.94 (n=4, 46.33..49.13) -> 41.66 (n=6, 41.11..42.72) with NON-OVERLAPPING ranges.
+
+**Eliminated, not assumed.** Residency (0-resident control: 41.68/41.68/41.64, identical); mid-system cache
+(`engine_policy --check` in force); GPU keep-warm (code: `_gpu_keep_warm_needed()` is False whenever a request is
+active); `burst_decode_mode` (aggressive measured 44.02/41.55/41.37 vs 41.66 — no change, then restored).
+
+**What is left.** 0.8.3 logs nineteen `omlx.patches.*` modules that 0.8.0rc1 never logged, and their thresholds sit
+ON this fixture: `qwen35_q4_mlp` activates at `min_tokens=2048` while the seat readings are at ~2096 tokens;
+`qwen35_fa256_attention` at `min_kv_len=2048`. That same module computes
+`_M1_WORK_SCALE = min(4.0, max(0.1, dispatch_budget/_M1_REF_BUDGET))` = **0.83** on this box (dispatch_budget
+42,087,002 / reference 51,000,000), i.e. the kernel is deliberately asked for 17% less work per dispatch.
+
+**The vendor contradiction, quotable.** `qwen35_fa256_attention.py` lines 91-93 claim "The first prefill chunk
+(keys == queries == 2048) is 10-19% faster on the steel kernel; from 3072 keys the chunked route wins by 6-32% (M1
+Max ...)". Measured here on an M1 Max: prefill is 5.6-13.1% SLOWER at 2096 tokens and 13.1% slower at 26k. Claim and
+reading disagree in sign, on the hardware the comment names. LIMITATION recorded: an absent log line may mean absent
+logging rather than absent patches, so "0.8.0rc1 had no patch layer" is NOT claimed.
+
+**No opt-out exists.** grep across `omlx/patches/*` for `os.environ|getenv|OMLX_*`: none. grep across the package for
+`disable_patch|no_patch|skip_patch|patches_enabled|OMLX_PATCH`: none. No settings key, CLI flag or environment
+variable disables any patch. This bug therefore cannot be fixed in-tree; it can only be escaped by version choice.
+
+**Limb (b), a separate residue of the same upgrade.** The cache-signature numerics tag changed (`mlx-lm-0d4d3d04` ->
+`None`), so on boot: "SSD cache scan complete: scanned=1568, indexed=0, ... skipped_incompatible=1568 blocks
+(40.00 GB)". Forty gigabytes of KV cache sit on disk, 100% unusable, and nothing reclaims them. Not a cause of the
+regression, but dead weight the upgrade created.
+
+**Fix / decision path.** A version bisect, which needs no new code because every reading is already keyed by engine
+version in `governance/calibration_receipts.jsonl`: install a candidate build, run
+`python3 scripts/hardware_calibrate.py --record <model> <model> <model>`, and take the NEWEST build whose Coder-30B
+decode holds >= 46.33 t/s. 0.8.2 first, 0.8.1 if 0.8.2 fails. Owner-gated because installing a build is an owner act;
+the measurement after each install is one command.

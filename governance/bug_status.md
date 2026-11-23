@@ -2,10 +2,10 @@
 
 Re-derive with `python3 scripts/bug_status.py` (source: `governance/buglog.md`).
 
-**402 open** / 1142 closed / 2 held of 1546 ids.
-**MUST_FIX 402 / WAIVED 0** (D-3613: a decided not-to-fix bug leaves MUST_FIX by a scoped, dated, owner-signed waiver in `config/repair_waivers.yaml`; it stays OPEN in the register, because the register records what happened, not what was decided about it).
+**403 open** / 1142 closed / 2 held of 1547 ids.
+**MUST_FIX 403 / WAIVED 0** (D-3613: a decided not-to-fix bug leaves MUST_FIX by a scoped, dated, owner-signed waiver in `config/repair_waivers.yaml`; it stays OPEN in the register, because the register records what happened, not what was decided about it).
 C15 append-to-handoffs required: **True** (threshold 5).
-Re-take gate (D-3600): **3 new / 352 legacy** open id(s) carry no runnable re-take command
+Re-take gate (D-3600): **4 new / 352 legacy** open id(s) carry no runnable re-take command
 (boundary BUG-1620; the legacy ceiling is shrink-only, so this number may fall and may not rise).
 
 **DIVERGENT 0** open id(s) whose OWN last paragraph claims a
@@ -416,6 +416,7 @@ closure that no header event records (BUG-481). They stay counted OPEN - the hea
 | BUG-1701 | (HIGH) — the WORK boundary cannot be verified by content OR by title: measured class overlap makes every merge unfounded (2026-11-23) | 1 | yes |
 | BUG-1703 | (MED) — the measurement receipts declare exclusive EXECUTION but not exclusive RESIDENCY, and residency is the axis on which an 8k prefill | 1 | no |
 | BUG-1704 | (HIGH) — the seat report asserts "the engine evicts between roles" on a box where eviction is DISABLED, and the assigned portfolio's | 2 | no |
+| BUG-1705 | (HIGH) — the 0.8.3 Metal patch layer has NO opt-out and measures 6-13% SLOWER than the build it replaced, on the exact chip its own comment | 1 | no |
 
 **HELD 2** id(s) the owner has DECIDED not to work now. They are
 not repaired and not hidden: they leave `open` so the burndown means what it says, and they

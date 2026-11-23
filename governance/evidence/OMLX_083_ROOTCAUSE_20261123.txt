@@ -1,0 +1,116 @@
+OMLX 0.8.3 SLOWNESS — ROOT-CAUSE RECEIPT
+==============================================================================
+Question: every LLM got slower on prefill and decode. Why, and is it fixable?
+MACHINE   Apple M1 Max / 64 GiB / macOS 27.0.1     measured 2026-11-23 13:20
+==============================================================================
+
+1. THE MEASUREMENT IS SOUND (recap, full table in OMLX_083_UPGRADE_20261123.txt)
+------------------------------------------------------------------------------
+  0.8.0rc1 -> 0.8.3, same artifact/fixture/prompt-size/conditions, clean pool:
+    prefill  -5.6% .. -13.1%        decode  -6.4% .. -37.0%
+  Coder-30B decode: 46.94 (n=4, range 46.33..49.13) -> 41.66 (n=6, range 41.11..42.72)
+  The two ranges do not overlap. This is not noise.
+
+2. WHAT WAS ELIMINATED, each by its own control — not by reasoning
+------------------------------------------------------------------------------
+  RESIDENCY            Coder re-recorded from a 0-resident pool (0 models, 0.0 GB
+                       resident): 41.68 / 41.68 / 41.64 — identical to the 2-resident
+                       run. Pool pressure is NOT the cause.
+  mid-system cache     `python3 -m pipeline.engine_policy --check` ->
+                       "decode policy in force: {'preserve_mid_system_cache': False}".
+                       The D-3465 rule survived the settings migration (v1 -> v3).
+  GPU keep-warm        engine_pool.py `_gpu_keep_warm_needed()` returns False whenever
+                       any entry has active requests ("Generation steps already keep
+                       the GPU busy"). A keep-warm tick CANNOT run during generation.
+                       `gpu_keep_warm_interval=0.5` is therefore exonerated by code.
+  burst_decode_mode    Set to "aggressive" (0.2 s coalescing instead of 0.1), engine
+                       restarted, Coder re-recorded: 44.02 / 41.55 / 41.37 — median
+                       41.55 vs 41.66 for the six "balanced" rows. NO material change.
+                       The setting was then restored to "balanced" and the engine
+                       restarted so the file and the runtime agree.
+                       CAVEAT, recorded rather than hidden: the engine logs nothing
+                       about the applied burst value, so this elimination rests on the
+                       MEASUREMENT, not on an instrumented confirmation. That gap is
+                       itself BUG-1703's shape (a condition the receipt cannot state).
+
+3. WHAT IS LEFT — the 0.8.3 Metal patch layer
+------------------------------------------------------------------------------
+  0.8.0rc1's boot (10:10, 12:38) logged ZERO `omlx.patches.*` lines. 0.8.3's boot
+  (12:40, 12:44) logged NINETEEN, including:
+    qwen35_q4_mlp          "Qwen quantized MLP prefill patch applied (variant=8,
+                            min_tokens=2048, q8_min_tokens=16384)"
+    qwen35_fa256_attention "M1 chunked SDPA work scale 0.83"
+                           "FA-256 steel attention patch applied (min_kv_len=2048,
+                            q_block=32, k_block=16, dispatch_budget=42087002)"
+    qwen35_moe_weighted_sum, qwen35_moe_router, qwen35_moe_gate_up (41 layers),
+    qwen35_moe_routed_decode
+    qwen35_ragged_decode   "qwen3_5 ragged decode threadgroup fallback patch applied"
+    qwen35_deferred_realign "qwen3_5 deferred ragged-rollback realignment patch applied"
+    qwen35_padded_row_attention, qwen35_verify_qmm, sdpa256_attention, ...
+  LIMITATION, stated not hidden: an absent log line can mean an absent patch OR absent
+  logging. So "0.8.0rc1 had no patch layer" is NOT claimed. What IS claimed: 0.8.3
+  logs a patch layer, and that layer's thresholds sit exactly on this fixture —
+  q4_mlp activates at min_tokens=2048 and our readings are at ~2096 tokens; fa256
+  activates at min_kv_len=2048. Every cell in the table is inside the patched region.
+
+4. THE PATCH IS DETERMINISTICALLY THROTTLED ON THIS EXACT CHIP
+------------------------------------------------------------------------------
+  qwen35_fa256_attention.py:
+      _M1_REF_BUDGET = 51_000_000
+      _M1_WORK_SCALE = min(4.0, max(0.1, dispatch_budget / _M1_REF_BUDGET))
+  Measured dispatch_budget on this box = 42_087_002 -> work scale 0.83, i.e. the
+  kernel is asked to do 17% LESS work per dispatch than its own reference.
+
+5. THE VENDOR'S OWN COMMENT CLAIMS THE OPPOSITE
+------------------------------------------------------------------------------
+  Same file, lines 91-93: "The first prefill chunk (keys == queries == 2048) is 10-19%
+  faster on the steel kernel; from 3072 keys the chunked route wins by 6-32% (M1 Max,
+  16/8, 24/4 and 16/2 layouts)."
+  Measured here, on an M1 Max: prefill -5.6% to -13.1% at 2096 tokens and -13.1% at
+  26k. The claim and the reading disagree in SIGN. That is a vendor-reportable
+  contradiction, on the hardware the comment names.
+
+6. IS IT FIXABLE IN 0.8.3?  NO — measured, not assumed
+------------------------------------------------------------------------------
+  grep over /Applications/oMLX.app/Contents/Resources/omlx/patches for any env gate
+  (`OMLX_*`, `os.environ`, `getenv`): NONE. grep for `disable_patch|no_patch|
+  skip_patch|patches_enabled|OMLX_PATCH` across the package: NONE. There is no
+  settings key, no CLI flag and no environment variable that disables any patch.
+  `burst_decode_mode` is not the culprit (§2). Therefore no configuration change
+  inside 0.8.3 recovers the loss.
+
+7. SO THE CHOICE IS A VERSION CHOICE — and it is decidable in one command per build
+------------------------------------------------------------------------------
+  Target to beat: Coder-30B decode >= 46.33 t/s (the 0.8.0rc1 range floor).
+  The instrument already exists and needs no new code: every reading is appended to
+  governance/calibration_receipts.jsonl keyed by engine version, so a bisect IS a
+  table:
+      python3 scripts/hardware_calibrate.py --record <model> <model> <model>
+  Run it once per candidate build (0.8.2, then 0.8.1 if needed). The newest build
+  that holds >=46.33 wins. This is also the reason the seats were re-recorded rather
+  than patched: the version is IN the key.
+
+8. THE RESTART PROCEDURE I GAVE EARLIER DID NOT WORK — here is the verified one
+------------------------------------------------------------------------------
+  WHAT FAILED: `osascript -e 'quit app "oMLX"'` returns
+      "execution error: oMLX got an error: User cancelled. (-128)"
+  The app REFUSES a scripted quit. A `pkill` on a wrong pattern then matches nothing
+  and prints no error — which reads exactly like success. That is why the steps looked
+  like they ran and nothing changed.
+  WHAT WORKS (all three verified in this session):
+      pgrep -fl '/Applications/oMLX.app/Contents/MacOS/oMLX'      # the exact binary
+      pkill -TERM -f '/Applications/oMLX.app/Contents/MacOS/oMLX' # exits within ~8 s
+      open -a oMLX                                                # relaunches
+      curl -s http://127.0.0.1:11435/health                       # proves it is back
+  `/admin/api/reload` is NOT a restart: it answers HTTP 200 with "Re-discovered 15
+  models from 2 directories" and leaves the running engine untouched.
+
+9. A SEPARATE, UNRELATED WASTE THE UPGRADE LEFT BEHIND
+------------------------------------------------------------------------------
+  The layer-cache signature carries a numerics tag, and it changed across the upgrade:
+  0.8.0rc1 wrote `numerics=mlx-lm-0d4d3d04`; 0.8.3 reads it back and reports
+  `numerics=None`. Consequence in the boot log: "SSD cache scan complete: scanned=1568,
+  indexed=0, ... skipped_incompatible=1568 blocks (40.00 GB)". Forty gigabytes of KV
+  cache is resident on disk and 100% unusable. Every first prefill is cold until it is
+  regenerated. Not a speed cause of the regression, but it is dead weight the upgrade
+  created and nobody reclaimed.

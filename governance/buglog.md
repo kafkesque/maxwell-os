@@ -59989,7 +59989,7 @@ Re-take:
 python3 scripts/restamp_content_type_adjudications.py --check; echo "rc=$?"
 
 
-## RECURRENCE OF BUG-1240 (2026-11-23, CLOSED IN THE SAME ACT) — TWO SITES REGREW THE CONSTANT-TEMP SHAPE AFTER THE RAIL EXISTED, AND THE LADDER WAS RED ABOUT IT
+## AMENDMENT — RECURRENCE OF BUG-1240 (2026-11-23, CLOSED IN THE SAME ACT) — TWO SITES REGREW THE CONSTANT-TEMP SHAPE AFTER THE RAIL EXISTED, AND THE LADDER WAS RED ABOUT IT
 
 **Measured 2026-11-23 21:06** (`python3 scripts/lib/write_guard.py --check-temp-names`, rc 1):
 `scripts/wedge_call_deadline.py:374` and `scripts/check_deadline_margin.py:213` each derived a temp name from their

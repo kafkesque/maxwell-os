@@ -1,0 +1,1897 @@
+{
+ "schema_version": "1.0",
+ "kind": "works_decision_table",
+ "decision": "D-3628",
+ "bug": [
+  "BUG-1699",
+  "BUG-1700",
+  "BUG-1701"
+ ],
+ "measured_at": "2026-11-23T11:26:04+00:00",
+ "NOT_APPLIED": "proposal only — nothing was moved, renamed, retired or deleted; an owner word or a calibrated floor (D-3628) is required before any destructive step",
+ "config": {
+  "duplicate_floor": 0.8,
+  "fragment_containment_floor": 0.95,
+  "expression_floor": 0.3,
+  "min_prose_words": 500,
+  "title_key_separators": [
+   ":",
+   "—"
+  ]
+ },
+ "summary": {
+  "cache_rows": 1553,
+  "live_files": 1531,
+  "usable_rows": 1531,
+  "orphan_rows": 22,
+  "stubs_excluded": 97,
+  "books": 1434,
+  "works": 1322,
+  "by_class": {
+   "DUPLICATE": 31,
+   "FRAGMENT": 0,
+   "EXPRESSION_CANDIDATE": 55,
+   "DISTINCT_COLLAPSED_KEY": 11,
+   "SINGLETON": 1225
+  },
+  "owner_cases": 66,
+  "elections_with_a_retirement": 30,
+  "files_that_would_be_retired": 34
+ },
+ "stubs": [
+  {
+   "source_book": "15 (1).md",
+   "prose_words": 145,
+   "chars": 1116
+  },
+  {
+   "source_book": "1st Clients.md",
+   "prose_words": 420,
+   "chars": 2557
+  },
+  {
+   "source_book": "BMC Template - powerpoint 1.md",
+   "prose_words": 39,
+   "chars": 1693
+  },
+  {
+   "source_book": "BUS-M04L02-Employment Offer Letter.md",
+   "prose_words": 268,
+   "chars": 1994
+  },
+  {
+   "source_book": "BUS-M04L05-Employment Termination Letter.md",
+   "prose_words": 282,
+   "chars": 2282
+  },
+  {
+   "source_book": "BUS-M04L06-Employment Layoff Letter.md",
+   "prose_words": 257,
+   "chars": 1729
+  },
+  {
+   "source_book": "Basics Design Design Thinking for Visual Communication (Gavin Ambrose, Paul Harris) (z-library.sk, 1lib.sk, z-lib.sk).md",
+   "prose_words": 127,
+   "chars": 1149
+  },
+  {
+   "source_book": "Best Nike Refund Method 2023.md",
+   "prose_words": 169,
+   "chars": 917
+  },
+  {
+   "source_book": "Billing.md",
+   "prose_words": 132,
+   "chars": 838
+  },
+  {
+   "source_book": "Blockchain Branding.md",
+   "prose_words": 284,
+   "chars": 1808
+  },
+  {
+   "source_book": "Brand Identity design Process.md",
+   "prose_words": 461,
+   "chars": 3230
+  },
+  {
+   "source_book": "Brand visual design strategy.md",
+   "prose_words": 47,
+   "chars": 345
+  },
+  {
+   "source_book": "Business Plan Marking Sheet and Structure.md",
+   "prose_words": 397,
+   "chars": 12573
+  },
+  {
+   "source_book": "CASESTUDY-GENERIC-JANDA-V1 1.md",
+   "prose_words": 450,
+   "chars": 3433
+  },
+  {
+   "source_book": "Conducting-an-Interview-with-Empathy.md",
+   "prose_words": 398,
+   "chars": 2392
+  },
+  {
+   "source_book": "Content Marketing ideas.md",
+   "prose_words": 18,
+   "chars": 136
+  },
+  {
+   "source_book": "Creative Brief.md",
+   "prose_words": 164,
+   "chars": 1102
+  },
+  {
+   "source_book": "Creative_Needs_Rationale.md",
+   "prose_words": 117,
+   "chars": 1741
+  },
+  {
+   "source_book": "Customer goals.md",
+   "prose_words": 188,
+   "chars": 1492
+  },
+  {
+   "source_book": "DELIVERY-IDENTITY-JANDA-V1 1.md",
+   "prose_words": 468,
+   "chars": 3311
+  },
+  {
+   "source_book": "DELIVERY-PRINT-JANDA-V1 1.md",
+   "prose_words": 358,
+   "chars": 2610
+  },
+  {
+   "source_book": "DELIVERY-WEBSITE-JANDA-V1 1.md",
+   "prose_words": 485,
+   "chars": 3399
+  },
+  {
+   "source_book": "Data Sketches_ A journey of imagination, exploration, and -- Nadieh Bremer, Shirley Wu -- AK Peters visualization series, First edition, Boca Raton _ -- 9780367000080 -- 578d82c9c04b8a3a2afe8183f2ec39d8 -- Anna’s Archive.md",
+   "prose_words": 449,
+   "chars": 3619
+  },
+  {
+   "source_book": "Design Proposal.md",
+   "prose_words": 340,
+   "chars": 2083
+  },
+  {
+   "source_book": "Design Value Proposition Resources.md",
+   "prose_words": 218,
+   "chars": 2220
+  },
+  {
+   "source_book": "Developing guidelines.md",
+   "prose_words": 230,
+   "chars": 1363
+  },
+  {
+   "source_book": "Elements.md",
+   "prose_words": 186,
+   "chars": 1507
+  },
+  {
+   "source_book": "FAB_Features_Advantages_Benefits.md",
+   "prose_words": 80,
+   "chars": 962
+  },
+  {
+   "source_book": "FIGMA short cuts.md",
+   "prose_words": 104,
+   "chars": 590
+  },
+  {
+   "source_book": "FIRST MEETING.md",
+   "prose_words": 417,
+   "chars": 2462
+  },
+  {
+   "source_book": "Figma Instructions.md",
+   "prose_words": 177,
+   "chars": 959
+  },
+  {
+   "source_book": "Figma tipps.md",
+   "prose_words": 227,
+   "chars": 1445
+  },
+  {
+   "source_book": "Freelance traits.md",
+   "prose_words": 282,
+   "chars": 1982
+  },
+  {
+   "source_book": "GOALS.md",
+   "prose_words": 129,
+   "chars": 790
+  },
+  {
+   "source_book": "Generic_Workflow_Chart.md",
+   "prose_words": 11,
+   "chars": 125
+  },
+  {
+   "source_book": "Grids.md",
+   "prose_words": 95,
+   "chars": 691
+  },
+  {
+   "source_book": "Hierarchy & Structure.md",
+   "prose_words": 103,
+   "chars": 676
+  },
+  {
+   "source_book": "How to become more valuable.md",
+   "prose_words": 278,
+   "chars": 1977
+  },
+  {
+   "source_book": "IC-Startup-Business-Plan-Template-9026_WORD.md",
+   "prose_words": 389,
+   "chars": 17061
+  },
+  {
+   "source_book": "Ideation tipps.md",
+   "prose_words": 108,
+   "chars": 692
+  },
+  {
+   "source_book": "Inhouse_Skills_Matrix.md",
+   "prose_words": 135,
+   "chars": 1191
+  },
+  {
+   "source_book": "Invoice.md",
+   "prose_words": 377,
+   "chars": 2305
+  },
+  {
+   "source_book": "Jia Huang - Designing AI Agents.md",
+   "prose_words": 21,
+   "chars": 172
+  },
+  {
+   "source_book": "KinTypo_22yrs_v5.md",
+   "prose_words": 250,
+   "chars": 2205
+  },
+  {
+   "source_book": "M01L09-Pricing Spectrum.md",
+   "prose_words": 162,
+   "chars": 1769
+  },
+  {
+   "source_book": "M01L10-Creating an Elevator Pitch Worksheet.md",
+   "prose_words": 102,
+   "chars": 2743
+  },
+  {
+   "source_book": "M04L02-New Project Interview.md",
+   "prose_words": 377,
+   "chars": 7168
+  },
+  {
+   "source_book": "M04L03-New Project Analysis.md",
+   "prose_words": 408,
+   "chars": 3308
+  },
+  {
+   "source_book": "M04L05-Discovery Meeting-Unkown Project.md",
+   "prose_words": 199,
+   "chars": 6014
+  },
+  {
+   "source_book": "M04L06-Discovery Meeting-Identity Design.md",
+   "prose_words": 316,
+   "chars": 6812
+  },
+  {
+   "source_book": "M04L07-Discovery Meeting-Print Design.md",
+   "prose_words": 254,
+   "chars": 6430
+  },
+  {
+   "source_book": "M04L08-Discovery Meeting-Website Design.md",
+   "prose_words": 332,
+   "chars": 7061
+  },
+  {
+   "source_book": "MAKING and breaking the grid.md",
+   "prose_words": 300,
+   "chars": 2093
+  },
+  {
+   "source_book": "MIDJOURNEY STYLE REFERENCE CODES (Rory Flynn) (z-library.sk, 1lib.sk, z-lib.sk).md",
+   "prose_words": 158,
+   "chars": 1247
+  },
+  {
+   "source_book": "Market research.md",
+   "prose_words": 43,
+   "chars": 409
+  },
+  {
+   "source_book": "Meaningful member expereience business modell.md",
+   "prose_words": 463,
+   "chars": 2852
+  },
+  {
+   "source_book": "Mission_Vision_Statements.md",
+   "prose_words": 181,
+   "chars": 1224
+  },
+  {
+   "source_book": "Moodboard structure.md",
+   "prose_words": 188,
+   "chars": 1219
+  },
+  {
+   "source_book": "Onboarding.md",
+   "prose_words": 441,
+   "chars": 2761
+  },
+  {
+   "source_book": "One Careful Owner.md",
+   "prose_words": 246,
+   "chars": 1695
+  },
+  {
+   "source_book": "PROJ-M02L05-Project Organization Worksheet.md",
+   "prose_words": 144,
+   "chars": 31350
+  },
+  {
+   "source_book": "PROJ-M03L01-Project Kickoff Meeting.md",
+   "prose_words": 346,
+   "chars": 6989
+  },
+  {
+   "source_book": "PROJ-M03L05-Critique Checklist.md",
+   "prose_words": 357,
+   "chars": 7000
+  },
+  {
+   "source_book": "PROJ-M06L01-Post Mortem.md",
+   "prose_words": 57,
+   "chars": 8401
+  },
+  {
+   "source_book": "Photoshop.md",
+   "prose_words": 23,
+   "chars": 130
+  },
+  {
+   "source_book": "Processing- A Programming Handbook for Visual Designers and Artists, 2 edition.md",
+   "prose_words": 6,
+   "chars": 12499
+  },
+  {
+   "source_book": "Project specific price factoring.md",
+   "prose_words": 342,
+   "chars": 2357
+  },
+  {
+   "source_book": "Q&A client.md",
+   "prose_words": 383,
+   "chars": 2389
+  },
+  {
+   "source_book": "RISK management.md",
+   "prose_words": 234,
+   "chars": 1423
+  },
+  {
+   "source_book": "Read Me - Business Folder.md",
+   "prose_words": 69,
+   "chars": 373
+  },
+  {
+   "source_book": "Sample Lean Business Plan - Wooden Grain Toy Company(1).md",
+   "prose_words": 259,
+   "chars": 1712
+  },
+  {
+   "source_book": "Scoping:estimating framework.md",
+   "prose_words": 415,
+   "chars": 2885
+  },
+  {
+   "source_book": "Stockx Method 2022.md",
+   "prose_words": 281,
+   "chars": 1516
+  },
+  {
+   "source_book": "Styleboard.md",
+   "prose_words": 56,
+   "chars": 373
+  },
+  {
+   "source_book": "Tackle design challenges.md",
+   "prose_words": 288,
+   "chars": 1933
+  },
+  {
+   "source_book": "Term Contract tipps.md",
+   "prose_words": 330,
+   "chars": 1967
+  },
+  {
+   "source_book": "The Logo Smith Transfer of Copyright.md",
+   "prose_words": 347,
+   "chars": 2296
+  },
+  {
+   "source_book": "The Midjourney v6 sref codes blending 2 (ciguleva) (z-library.sk, 1lib.sk, z-lib.sk).md",
+   "prose_words": 417,
+   "chars": 2385
+  },
+  {
+   "source_book": "Types of kinetic actions in terms of figure of speech.md",
+   "prose_words": 73,
+   "chars": 566
+  },
+  {
+   "source_book": "UI design workflow.md",
+   "prose_words": 317,
+   "chars": 2752
+  },
+  {
+   "source_book": "Using typography and iconography to express emotion (or meaning) in motion graphics.md",
+   "prose_words": 206,
+   "chars": 3142
+  },
+  {
+   "source_book": "VISUAL COMPLEXITY MAPPING PATTERNS OF INFORMATION (MANUEL LIMA, Lima, Manuel, Manuel Lima) (z-library.sk, 1lib.sk, z-lib.sk).md",
+   "prose_words": 120,
+   "chars": 1018
+  },
+  {
+   "source_book": "Val Andrei Fajardo - Build a Multi-Agent System (from Scratch).md",
+   "prose_words": 27,
+   "chars": 215
+  },
+  {
+   "source_book": "Value Proposition.md",
+   "prose_words": 38,
+   "chars": 287
+  },
+  {
+   "source_book": "Visual design tips.md",
+   "prose_words": 133,
+   "chars": 999
+  },
+  {
+   "source_book": "Why Fonts Matter.md",
+   "prose_words": 116,
+   "chars": 1864
+  },
+  {
+   "source_book": "Workflow tips for typography.md",
+   "prose_words": 400,
+   "chars": 2686
+  },
+  {
+   "source_book": "Your_ROI_Matrix.md",
+   "prose_words": 140,
+   "chars": 2017
+  },
+  {
+   "source_book": "av99.md",
+   "prose_words": 88,
+   "chars": 400000
+  },
+  {
+   "source_book": "composition of outdoor painting.md",
+   "prose_words": 205,
+   "chars": 1370
+  },
+  {
+   "source_book": "copyright-2020-manning-publications.html - Graph Neural Networks in Action MEAP V05.md",
+   "prose_words": 29,
+   "chars": 243
+  },
+  {
+   "source_book": "dribbble-global-design-survey-2019.md",
+   "prose_words": 0,
+   "chars": 1102
+  },
+  {
+   "source_book": "infographic-cmo-spend-survey-2021.md",
+   "prose_words": 286,
+   "chars": 2046
+  },
+  {
+   "source_book": "logo-file-formats.md",
+   "prose_words": 206,
+   "chars": 2123
+  },
+  {
+   "source_book": "market research2.md",
+   "prose_words": 327,
+   "chars": 2394
+  },
+  {
+   "source_book": "welcome.html - Domain-Specific Small Language Models.md",
+   "prose_words": 51,
+   "chars": 390
+  },
+  {
+   "source_book": "welcome.html - Prompt Engineering for AI Systems.md",
+   "prose_words": 30,
+   "chars": 238
+  }
+ ],
+ "owner_cases": [
+  {
+   "work_id": "054ea726b3a7c82b",
+   "label": "Rex Hartson, Pardha S Pyla — The UX Book: Process and Guidelines for Ensuring a Quality User Experience",
+   "class": "EXPRESSION_CANDIDATE",
+   "why": "content cannot separate these; the key is lossy for this group",
+   "members": [
+    "The UX book process and guidelines for ensuring a quality user experience Hartson, Rex;Pyla, Pardha S liber3.md",
+    "The UX book process and guidelines for ensuring a quality user experience Hartson, Rex_Pyla, Pardha S liber3.md"
+   ]
+  },
+  {
+   "work_id": "0d77a4724ca31785",
+   "label": "Lampros Gkiouzepas & Margaret K. Hogg — Articulating a New Framework for Visual Metaphors in Advertising",
+   "class": "EXPRESSION_CANDIDATE",
+   "why": "content cannot separate these; the key is lossy for this group",
+   "members": [
+    "1bd7dd6c-8e4e-47a2-88b2-5063b82cf13b.md",
+    "Articulating a New Framework for Visual Metaphors in Advertising.md"
+   ]
+  },
+  {
+   "work_id": "1004b34b2dc5a776",
+   "label": "Darren Hardy — The Compound Effect",
+   "class": "EXPRESSION_CANDIDATE",
+   "why": "content cannot separate these; the key is lossy for this group",
+   "members": [
+    "The Compound Effect (Darren Hardy) (z-library.sk, 1lib.sk, z-lib.sk).md",
+    "The Compound Effect by Darren Hardy.md"
+   ]
+  },
+  {
+   "work_id": "1210b2f2c3052015",
+   "label": "Eric Gill — An Essay on Typography",
+   "class": "EXPRESSION_CANDIDATE",
+   "why": "distinct declared editions — EDITION_SUPERSEDED vs DUPLICATE_COPY",
+   "members": [
+    "Gill_Eric_An_Essay_on_Typography.md",
+    "Gill_Eric_An_Essay_on_Typography_clean.md"
+   ]
+  },
+  {
+   "work_id": "136dce82d05f0717",
+   "label": "Anonymous — Capabilities Overview: Brand Identity Process",
+   "class": "DISTINCT_COLLAPSED_KEY",
+   "why": "content cannot separate these; the key is lossy for this group",
+   "members": [
+    "CAPABILITIES-LOGODESIGN-JANDA-V1 1.md",
+    "CAPABILITIES-PRINT-JANDA-V1 1.md",
+    "CAPABILITIES-WEBSITE-JANDA-V1 1.md"
+   ]
+  },
+  {
+   "work_id": "29fb928b30d1e0e3",
+   "label": "Don Norman — The Design of Everyday Things",
+   "class": "EXPRESSION_CANDIDATE",
+   "why": "distinct declared editions — EDITION_SUPERSEDED vs DUPLICATE_COPY",
+   "members": [
+    "The Design of Everyday Things Revised and Expanded Edition.md",
+    "The-Design-of-Everyday-Things-Revised-and-Expanded-Edition.md"
+   ]
+  },
+  {
+   "work_id": "2ab854854fba0b7f",
+   "label": "Margot van Mulken, Andreu van Hooft & Ulrike Nederstigt — Finding the Tipping Point: Visual Metaphor and Conceptual Complexity in Advertising",
+   "class": "EXPRESSION_CANDIDATE",
+   "why": "content cannot separate these; the key is lossy for this group",
+   "members": [
+    " Finding the Tipping Point- Visual Metaphor and Conceptual Complexity in Advertising.md",
+    "00913367.2014.920283.md"
+   ]
+  },
+  {
+   "work_id": "2b5968d5052becea",
+   "label": "Alberto Cairo — The Functional Art: An Introduction to Information Graphics and Visualization",
+   "class": "DISTINCT_COLLAPSED_KEY",
+   "why": "content cannot separate these; the key is lossy for this group",
+   "members": [
+    "Alberto Cairo - The Functional Art - An Introduction to Information Graphics and Visualization - 2015.md",
+    "The Functional Art_ An introduction to information graphics and visualization_Alberto Cairo_liber3.md"
+   ]
+  },
+  {
+   "work_id": "3278f291ec3be962",
+   "label": "Mayo Oshin — Learning LangChain",
+   "class": "EXPRESSION_CANDIDATE",
+   "why": "content cannot separate these; the key is lossy for this group",
+   "members": [
+    "Learning LangChain Building AI and LLM Applications with LangChain and LangGraph (Mayo Oshin, Nuno Campos) (z-library.sk, 1lib.sk, z-lib.sk).md",
+    "Mayo Oshin & Nuno Campos - Learning LangChain (for True Epub) - 2025.md"
+   ]
+  },
+  {
+   "work_id": "37ec6a646cc97fce",
+   "label": "OLIVIERO STOCK — IRONIC EXPRESSIONS AND MOVING WORDS",
+   "class": "EXPRESSION_CANDIDATE",
+   "why": "content cannot separate these; the key is lossy for this group",
+   "members": [
+    "Ironic_Expressions_and_Moving_Words.md",
+    "Ironic_Expressions_and_Moving_Words_clean.md"
+   ]
+  },
+  {
+   "work_id": "39a277587e6d91f7",
+   "label": "Robot Display — Robotype Studies of Kinetic Typography",
+   "class": "EXPRESSION_CANDIDATE",
+   "why": "content cannot separate these; the key is lossy for this group",
+   "members": [
+    "Robotype Studies of Kinetic Typography by Robot Display (1)_clean.md",
+    "Robotype Studies of Kinetic Typography by Robot Display.md"
+   ]
+  },
+  {
+   "work_id": "3e72300d29df573f",
+   "label": "Robin Williams — The Non-Designer's Design Book",
+   "class": "EXPRESSION_CANDIDATE",
+   "why": "content cannot separate these; the key is lossy for this group",
+   "members": [
+    "[Robin Williams] The Non-Designer's Design Book.md",
+    "[Robin Williams] The Non-Designer_s Design Book.md"
+   ]
+  },
+  {
+   "work_id": "4c3477a20a654a95",
+   "label": "Ben Jones — Avoiding Data Pitfalls: How to Steer Clear of Common Blunders When Working with Data and Presenting Analysis and Visualizations",
+   "class": "EXPRESSION_CANDIDATE",
+   "why": "content cannot separate these; the key is lossy for this group",
+   "members": [
+    "Avoiding Data Pitfalls_ How to Steer Clear of Common Blunders When Working with Data and Presenting Analysis and Visualizations_Ben Jones_liber3.md",
+    "Avoiding data pitfalls how to steer clear of common.md"
+   ]
+  },
+  {
+   "work_id": "4c4529eff221aa6c",
+   "label": "Rosa Menkman — A Vernacular of File Formats",
+   "class": "EXPRESSION_CANDIDATE",
+   "why": "content cannot separate these; the key is lossy for this group",
+   "members": [
+    "1-Rosa-Menkman-A-Vernacular-of-File-Formats_compressed.md",
+    "lofi_Rosa_Menkman_-_A_Vernacular_of_File_Formats.md"
+   ]
+  },
+  {
+   "work_id": "4e5a34c216cc1402",
+   "label": "April Dunford — Obviously Awesome",
+   "class": "EXPRESSION_CANDIDATE",
+   "why": "content cannot separate these; the key is lossy for this group",
+   "members": [
+    "Obviously Awesome (April Dunford) (z-library.sk, 1lib.sk, z-lib.sk).md",
+    "Obviously Awesome How to Nail Product Positioning so Customers Get It, Buy It, Love It (Dunford, April) (z-library.sk, 1lib.sk, z-lib.sk).md"
+   ]
+  },
+  {
+   "work_id": "4fd72e5c3484f53a",
+   "label": "Scott Murray — Interactive Data Visualization for the Web",
+   "class": "EXPRESSION_CANDIDATE",
+   "why": "distinct declared editions — EDITION_SUPERSEDED vs DUPLICATE_COPY",
+   "members": [
+    "Interactive Data Visualization for the Web_Murray, Scott_liber3.md",
+    "Scott Murray - Interactive Data Visualization for the Web - 2013.md"
+   ]
+  },
+  {
+   "work_id": "50693480c0d943c4",
+   "label": "Jeremy Downes — How & to what Extent is Kinetic Typography used by Designers Today?",
+   "class": "DISTINCT_COLLAPSED_KEY",
+   "why": "content cannot separate these; the key is lossy for this group",
+   "members": [
+    "Jeremy+Downes+Dissertation (1)_clean.md",
+    "Jeremy+Downes+Dissertation.md"
+   ]
+  },
+  {
+   "work_id": "508acab3c32d2f69",
+   "label": "Theo van Leeuwen — Towards a semiotics of typography",
+   "class": "EXPRESSION_CANDIDATE",
+   "why": "content cannot separate these; the key is lossy for this group",
+   "members": [
+    "Towards a semiotics of typography.md",
+    "Towards a semiotics of typography_clean.md"
+   ]
+  },
+  {
+   "work_id": "5af9b7fd7958e9df",
+   "label": "Beryl McAlhone & David Stuart — A Smile in the Mind: Witty Thinking in Graphic Design",
+   "class": "EXPRESSION_CANDIDATE",
+   "why": "content cannot separate these; the key is lossy for this group",
+   "members": [
+    "A smile in the mind _ witty thinking in graphic design -- Beryl McAlhone & David Stuart_ [Forew_ by Edward de Bono_ --visual metaphor).md",
+    "McAlhone, Beryl - A smile in the mind witty thinking in graphic design - 2022.md"
+   ]
+  },
+  {
+   "work_id": "5c75bec514f3ed5b",
+   "label": "Willi Kunz — Typography: Formation and Transformation",
+   "class": "EXPRESSION_CANDIDATE",
+   "why": "content cannot separate these; the key is lossy for this group",
+   "members": [
+    "desi.2006.22.1.89 (1)_clean.md",
+    "desi.2006.22.1.89.md"
+   ]
+  },
+  {
+   "work_id": "5f318f5cf83c39d7",
+   "label": "Yufei He and Theo van Leeuwen — Animation and the remediation of school physics – a social semiotic approach",
+   "class": "EXPRESSION_CANDIDATE",
+   "why": "content cannot separate these; the key is lossy for this group",
+   "members": [
+    "10.1080@10350330.2019.1568957 (1)_clean.md",
+    "10.1080@10350330.2019.1568957.md"
+   ]
+  },
+  {
+   "work_id": "6303fc6deee17947",
+   "label": "Paul Iusztin & Maxime Labonne & Alex Vesa — LLM Engineer's Handbook: Master the Art of Engineering Large",
+   "class": "DISTINCT_COLLAPSED_KEY",
+   "why": "content cannot separate these; the key is lossy for this group",
+   "members": [
+    "LLM Engineer_s Handbook_ Master the Art of Engineering Large -- Paul Iusztin & Maxime Labonne & Alex Vesa -- 2024 -- Packt Publishing -- 9781836200062 -- eec4e0451d5ed347034dee70af6044e8 -- Anna’s Archive.md",
+    "LLM Engineer’s Handbook (Paul Iusztin ,Maxime Labonne) (z-library.sk, 1lib.sk, z-lib.sk).md"
+   ]
+  },
+  {
+   "work_id": "653414db9c6a3478",
+   "label": "Nir Eyal — Hooked: How to Build Habit-Forming Products",
+   "class": "DISTINCT_COLLAPSED_KEY",
+   "why": "content cannot separate these; the key is lossy for this group",
+   "members": [
+    "Hooked How to Build Habit-Forming Products Nir Eyal, Ryan Hoover liber3.md",
+    "Hooked How to Build Habit-Forming Products • Supplemental Workbook (Nir Eyal, Ryan Hoover) (z-library.sk, 1lib.sk, z-lib.sk).md"
+   ]
+  },
+  {
+   "work_id": "6cf01b4a3ac6fe8a",
+   "label": "Soo C. Hostetler — Integrating Typography and Motion in Visual Communication",
+   "class": "EXPRESSION_CANDIDATE",
+   "why": "content cannot separate these; the key is lossy for this group",
+   "members": [
+    "Integrating Typography and Motion in Visual Communication (1)_clean.md",
+    "Integrating Typography and Motion in Visual Communication.md"
+   ]
+  },
+  {
+   "work_id": "6e76c5fe4ab43c9d",
+   "label": "Peter Bevelin — Seeking Wisdom: From Darwin to Munger",
+   "class": "EXPRESSION_CANDIDATE",
+   "why": "distinct declared editions — EDITION_SUPERSEDED vs DUPLICATE_COPY",
+   "members": [
+    "Peter Bevelin - Seeking Wisdom - 2007.md",
+    "Seeking Wisdom_ From Darwin to Munger, 3rd Edition -- Bevelin, Peter -- Third edition, 2018_2007 -- PCA Publications L_L_C__ PCA Publications -- 9781578644285 -- fc29e83e825ec3045c15f31e225e2324 -- Anna’s Archive.md"
+   ]
+  },
+  {
+   "work_id": "6efa1cbeecb92568",
+   "label": "Andrew J. Elliot — Handbook of Color Psychology",
+   "class": "EXPRESSION_CANDIDATE",
+   "why": "content cannot separate these; the key is lossy for this group",
+   "members": [
+    "Handbook of Color Psychology Andrew J. Elliot; Mark D. Fairchild; Anna Franklin liber3.md",
+    "Handbook of Color Psychology Andrew J. Elliot_ Mark D. Fairchild_ Anna Franklin liber3.md"
+   ]
+  },
+  {
+   "work_id": "7351e569ec392734",
+   "label": "James Clear — Atomic Habits",
+   "class": "EXPRESSION_CANDIDATE",
+   "why": "content cannot separate these; the key is lossy for this group",
+   "members": [
+    "Atomic Habits Tiny Changes, Remarkable Results An Easy &.md",
+    "Atomic_Habits_Tiny_Changes,_Remarkable_Results_James_Clear_PDF.md"
+   ]
+  },
+  {
+   "work_id": "748d5573eb364bd7",
+   "label": "Erving Goffman — The Presentation of Self in Everyday Life",
+   "class": "DISTINCT_COLLAPSED_KEY",
+   "why": "content cannot separate these; the key is lossy for this group",
+   "members": [
+    "Goffman_Erving_The_Presentation_of_Self_in_Everyday_Life.md",
+    "The presentation of self in everyday life Erving Goffman liber3.md"
+   ]
+  },
+  {
+   "work_id": "7c35b2bfd3b9aa6e",
+   "label": "Mattias Desmet — The Psychology of Totalitarianism",
+   "class": "EXPRESSION_CANDIDATE",
+   "why": "content cannot separate these; the key is lossy for this group",
+   "members": [
+    "The Psychology of Totalitarianism Mattias Desmet liber3.md",
+    "The_Psychology_of_Totalitarianism_-_Mattias_Desmet.md"
+   ]
+  },
+  {
+   "work_id": "80a4d59858b255bd",
+   "label": "Marcel Danesi — On the Metaphorical Connectivity of Cultural Sign Systems",
+   "class": "EXPRESSION_CANDIDATE",
+   "why": "content cannot separate these; the key is lossy for this group",
+   "members": [
+    "Marcel Danesi.md",
+    "Marcel Danesi_clean.md"
+   ]
+  },
+  {
+   "work_id": "820daef962225d79",
+   "label": "Alberto Cairo — How Charts Lie: Getting Smarter About Visual Information",
+   "class": "EXPRESSION_CANDIDATE",
+   "why": "content cannot separate these; the key is lossy for this group",
+   "members": [
+    "Cairo, Alberto, 1974- author - How charts lie getting smarter about visual information - 2022.md",
+    "How charts lie getting smarter about visual information (Cairo, Alberto) (z-library.sk, 1lib.sk, z-lib.sk).md"
+   ]
+  },
+  {
+   "work_id": "86c4abde6712af50",
+   "label": "James Martin — Made by James: The Honest Guide to Creativity and Logo Design",
+   "class": "EXPRESSION_CANDIDATE",
+   "why": "content cannot separate these; the key is lossy for this group",
+   "members": [
+    "Made by James (James Martin  Made by James) (Z-Library).md",
+    "Made by James (James Martin, Made by James) (@.md"
+   ]
+  },
+  {
+   "work_id": "8a71b5faffc56ac1",
+   "label": "Andrew Couldwell — Laying the Foundations",
+   "class": "DISTINCT_COLLAPSED_KEY",
+   "why": "content cannot separate these; the key is lossy for this group",
+   "members": [
+    "Andrew Couldwell - Laying the Foundations - 2019.md",
+    "Laying the Foundations by Andrew Couldwell.md"
+   ]
+  },
+  {
+   "work_id": "8f84fd4e6d48defc",
+   "label": "Anonymous — Design Thinking for Visual Design workflow",
+   "class": "EXPRESSION_CANDIDATE",
+   "why": "content cannot separate these; the key is lossy for this group",
+   "members": [
+    "01. Design Thinking for Visual Design workflow.md",
+    "Design Thinking for Visual Design workflow.md"
+   ]
+  },
+  {
+   "work_id": "913628b159d59ee3",
+   "label": "Chamath Palihapitiya — The Growth Handbook",
+   "class": "EXPRESSION_CANDIDATE",
+   "why": "content cannot separate these; the key is lossy for this group",
+   "members": [
+    "the-growth-handbook(1).md",
+    "the-growth-handbook.md"
+   ]
+  },
+  {
+   "work_id": "96681d141fbe1349",
+   "label": "G. Mauricio Mejía &amp; Sauman Chu — A Model for Visual Communication Design: Connecting Theories of Rhetoric, Literacy and Design",
+   "class": "EXPRESSION_CANDIDATE",
+   "why": "content cannot separate these; the key is lossy for this group",
+   "members": [
+    "175630614X13787503069918.md",
+    "A Model for Visual Communication Design- Connecting Theories of Rhetoric, Literacy and Design.md"
+   ]
+  },
+  {
+   "work_id": "9a5b825832946cb8",
+   "label": "Zina O'Leary — The Essential Guide to Doing Your Research Project",
+   "class": "EXPRESSION_CANDIDATE",
+   "why": "content cannot separate these; the key is lossy for this group",
+   "members": [
+    "The Essential Guide to Doing Your Research Project Zina O’Leary liber3.md",
+    "[O_Leary]-The-Essential-Guide-to-Doing-Your-Resear(z-lib.org).md"
+   ]
+  },
+  {
+   "work_id": "9dff7362a78f4441",
+   "label": "Nadieh Bremer, Shirley Wu — Data Sketches",
+   "class": "DISTINCT_COLLAPSED_KEY",
+   "why": "content cannot separate these; the key is lossy for this group",
+   "members": [
+    "Bremer, Nadieh; Wu, Shirley - Data Sketches - 2021.md",
+    "Nadieh Bremer; Shirley Wu - Data Sketches - 2020.md"
+   ]
+  },
+  {
+   "work_id": "a128c5aa678dcba7",
+   "label": "Alexander Osterwalder, Yves Pigneur, Alan Smith, Greg Bernarda, Patricia Papadakos — Value Proposition Design",
+   "class": "EXPRESSION_CANDIDATE",
+   "why": "distinct declared editions — EDITION_SUPERSEDED vs DUPLICATE_COPY",
+   "members": [
+    "Smith, Alan, Osterwalder, Alexander, Pigneur, Yves, Bernarda, Gregory, Papadakos, Trish - Value Proposition Design - 2015.md",
+    "Value Proposition Design How to Create Products and Services Customers Want Alexander Osterwalder, Yves Pigneur, Gregory Bernarda, Alan Smith, Trish Papadakos@.md",
+    "Value proposition design how to create products and.md"
+   ]
+  },
+  {
+   "work_id": "a7ada15b85c64478",
+   "label": "Chris Do — Pocket Full of Do",
+   "class": "DISTINCT_COLLAPSED_KEY",
+   "why": "content cannot separate these; the key is lossy for this group",
+   "members": [
+    "Pocket Full of Do (Chris Do) (z-library.sk, 1lib.sk, z-lib.sk).md",
+    "Pocket Full of Do (Chris Do)@.md"
+   ]
+  },
+  {
+   "work_id": "a910126bfb63c29a",
+   "label": "Jeanne Liedtka and Tim Ogilvie — Designing for Growth: a design thinking tool kit for managers",
+   "class": "EXPRESSION_CANDIDATE",
+   "why": "content cannot separate these; the key is lossy for this group",
+   "members": [
+    "Designing for growth a Design Thinking Toolkit for Managers Ogilvie, Tim;Liedtka, Jeanne liber3.md",
+    "Designing for growth a Design Thinking Toolkit for Managers Ogilvie, Tim_Liedtka, Jeanne liber3.md"
+   ]
+  },
+  {
+   "work_id": "a972fd5516f2fbc1",
+   "label": "Anonymous — Project Organization: Identity Project",
+   "class": "DISTINCT_COLLAPSED_KEY",
+   "why": "content cannot separate these; the key is lossy for this group",
+   "members": [
+    "PROJ-M02L02-Project Organization Idenity Project.md",
+    "PROJ-M02L03-Project Organization Print Project.md",
+    "PROJ-M02L04-Project Organization Website Project.md"
+   ]
+  },
+  {
+   "work_id": "a97702cfea95f3b5",
+   "label": "Alan Cooper, Robert Reimann, David Cronin, Christopher Noessel, Jason Csizmadi, Doug LeMoine — About Face: The Essentials of Interaction Design",
+   "class": "EXPRESSION_CANDIDATE",
+   "why": "content cannot separate these; the key is lossy for this group",
+   "members": [
+    "About Face The Essentials of Interaction Design 4th Edition (Alan Cooper, Robert Reimann, David Cronin etc.) (z-library.sk, 1lib.sk, z-lib.sk).md",
+    "About Face. The Essentials of Interaction Design Alan Cooper,Robert Reimann,David Cronin, et al.John Wiley & Sons, Inc. Wiley Adult NonfictionComputer TechnologyLanguage(s) 13.08.2014 liber3.md"
+   ]
+  },
+  {
+   "work_id": "aa81a4e244b4ba87",
+   "label": "Daniel Chandler — Semiotics: The Basics",
+   "class": "EXPRESSION_CANDIDATE",
+   "why": "distinct declared editions — EDITION_SUPERSEDED vs DUPLICATE_COPY",
+   "members": [
+    "Semiotics The Basics Daniel Chandler liber3.md",
+    "Semiotics-the-Basics.md"
+   ]
+  },
+  {
+   "work_id": "ab173e9797e22290",
+   "label": "Golan Levin and Tega Brain — Code as Creative Medium: A Handbook for Computational Art and Design",
+   "class": "EXPRESSION_CANDIDATE",
+   "why": "content cannot separate these; the key is lossy for this group",
+   "members": [
+    "Code as Creative Medium A Handbook for Computational Art and Design Golan Levin; Tega Brain liber3.md",
+    "Code as Creative Medium A Handbook for Computational Art and Design Golan Levin_ Tega Brain liber3.md",
+    "Golan Levin; Tega Brain - Code As Creative Medium - 2020.md"
+   ]
+  },
+  {
+   "work_id": "acec493e8726377b",
+   "label": "Chantel Botha — Customer Journey Mapping",
+   "class": "EXPRESSION_CANDIDATE",
+   "why": "content cannot separate these; the key is lossy for this group",
+   "members": [
+    "Customer Journey Mapping_Botha, Chantel; Botha, Chantel_liber3.md",
+    "Customer Journey Mapping_Botha, Chantel_ Botha, Chantel_liber3.md"
+   ]
+  },
+  {
+   "work_id": "b4e702607c14fec4",
+   "label": "Adrian Shaughnessy — How to Be a Graphic Designer Without Losing Your Soul",
+   "class": "EXPRESSION_CANDIDATE",
+   "why": "content cannot separate these; the key is lossy for this group",
+   "members": [
+    "How to Be a Graphic Designer Without Losing Your Soul (New Expanded Edition) (Adrian Shaughnessy) @.md",
+    "How to Be a Graphic Designer without Losing Your Soul (New -- Adrian Shaughnessy; -- Lightning Source Inc_ (Tier 1), New York, 2010 -- Lightning -- 9781568989839 -- 7148a33670f572cac55f19e1e7c71e2d -- Anna’s Archive.md"
+   ]
+  },
+  {
+   "work_id": "b65a8e00d6b24c57",
+   "label": "Jon Yablonski — Laws of UX",
+   "class": "EXPRESSION_CANDIDATE",
+   "why": "distinct declared editions — EDITION_SUPERSEDED vs DUPLICATE_COPY",
+   "members": [
+    "Jon Yablonski - Laws of UX - 2020.md",
+    "Jon Yablonski - Laws of UX - 2024.md",
+    "Laws of UX Using Psychology to Design Better Products & Services Jon Yablonski liber3.md"
+   ]
+  },
+  {
+   "work_id": "b73510ed035932b6",
+   "label": "Robert Bringhurst — The Elements of Typographic Style",
+   "class": "EXPRESSION_CANDIDATE",
+   "why": "content cannot separate these; the key is lossy for this group",
+   "members": [
+    "**Bringhurst, Robert - The Elements of Typographic Style.md",
+    "Robert Bringhurst - The Elements of Typographic Style v3.0 - 2013.md",
+    "The Elements of Typographic Style_Robert Bringhurst_liber3.md",
+    "_Bringhurst, Robert - The Elements of Typographic Style.md"
+   ]
+  },
+  {
+   "work_id": "bb4bfabbe0b397b6",
+   "label": "Louis Rosenfeld, Peter Morville, etc. — Information Architecture For the Web and Beyond",
+   "class": "EXPRESSION_CANDIDATE",
+   "why": "distinct declared editions — EDITION_SUPERSEDED vs DUPLICATE_COPY",
+   "members": [
+    "Information Architecture For the Web and Beyond (Louis Rosenfeld, Peter Morville etc.) (z-library.sk, 1lib.sk, z-lib.sk).md",
+    "Information Architecture For the Web and Beyond Louis Rosenfeld, Peter Morville, Jorge Arango liber3.md"
+   ]
+  },
+  {
+   "work_id": "bc31fd7c7f6f920d",
+   "label": "Ellen Lupton, Jennifer Cole Phillips — Graphic Design: The New Basics",
+   "class": "EXPRESSION_CANDIDATE",
+   "why": "distinct declared editions — EDITION_SUPERSEDED vs DUPLICATE_COPY",
+   "members": [
+    "Graphic design the new basics Lupton, Ellen;Phillips, Jennifer Cole liber3-1.md",
+    "Graphic design the new basics Lupton, Ellen_Phillips, Jennifer Cole liber3-1.md",
+    "[Ellen_Lupton,_Jennifer_Cole_Phillips]_Graphic_Des(z-lib.org).md"
+   ]
+  },
+  {
+   "work_id": "bfa29dd54dfcf36c",
+   "label": "David Hornung — Color A Workshop for Artists and Designers",
+   "class": "EXPRESSION_CANDIDATE",
+   "why": "content cannot separate these; the key is lossy for this group",
+   "members": [
+    "Color A Workshop for Artists and Designers David Hornung liber3.md",
+    "David Hornung - Color 2nd Edition - 2013.md"
+   ]
+  },
+  {
+   "work_id": "c2a742fc6061fab8",
+   "label": "James Phoenix and Michael Taylor — Prompt Engineering for Generative AI",
+   "class": "EXPRESSION_CANDIDATE",
+   "why": "content cannot separate these; the key is lossy for this group",
+   "members": [
+    "James Phoenix and Michael Taylor - Prompt Engineering for Generative AI (for True Epub) - 2024.md",
+    "Prompt Engineering for Generative AI Future-Proof Inputs for Reliable AI Outputs (James Phoenix, Mike Taylor) (z-library.sk, 1lib.sk, z-lib.sk).md",
+    "Prompt Engineering for Generative AI_ Future-Proof Inputs -- James Phoenix and Michael Taylor -- O_Reilly Media, [S_l_], 2024 -- O_Reilly Media, -- 9781098153403 -- 566d1a173782a422ad1df1b1241919e3 -- Anna’s Archive.md"
+   ]
+  },
+  {
+   "work_id": "c507e27e61c9564f",
+   "label": "Jesse James Garrett — The Elements of User Experience: User-Centered Design for the Web and Beyond, Second Edition",
+   "class": "EXPRESSION_CANDIDATE",
+   "why": "distinct declared editions — EDITION_SUPERSEDED vs DUPLICATE_COPY",
+   "members": [
+    "The Elements of User Experienc_Garrett_liber3.md",
+    "The elements of user experience  user-centered design for the Web and beyond (Garrett, Jesse James) (z-library.sk, 1lib.sk, z-lib.sk).md"
+   ]
+  },
+  {
+   "work_id": "c7c8ac54d033a233",
+   "label": "Ellen Lupton — Thinking with Type: A Critical Guide for Designers, Writers, Editors, Students (Second and Revised Edition)",
+   "class": "EXPRESSION_CANDIDATE",
+   "why": "distinct declared editions — EDITION_SUPERSEDED vs DUPLICATE_COPY",
+   "members": [
+    "Thinking with Type A Critical Guide for Designers, Writers, Editors, Students (Second and Revised Edition) (Ellen Lupton) (z-library.sk, 1lib.sk, z-lib.sk).md",
+    "Thinking with Type A Critical Guide for Designers, Writers, Editors, and Students (Third Revised and Expanded Edition) (Ellen Lupton) (z-library.sk, 1lib.sk, z-lib.sk).md"
+   ]
+  },
+  {
+   "work_id": "ca7c108b5a2c61fc",
+   "label": "Cole Nussbaumer Knaflic — Storytelling with Data",
+   "class": "EXPRESSION_CANDIDATE",
+   "why": "content cannot separate these; the key is lossy for this group",
+   "members": [
+    "Cole Nussbaumer Knaflic - Storytelling with Data - 2015.md",
+    "Storytelling with data a data visualization guide for business professionals_Knaflic, Cole Nussbaumer_liber3.md"
+   ]
+  },
+  {
+   "work_id": "cc6280f2cd05b823",
+   "label": "Theo van Leeuwen and Emilia Djonov — Notes towards a semiotics of kinetic typography",
+   "class": "EXPRESSION_CANDIDATE",
+   "why": "content cannot separate these; the key is lossy for this group",
+   "members": [
+    "Notes towards a semiotics of kinetic typography2015 (1)_clean.md",
+    "Notes towards a semiotics of kinetic typography2015.md"
+   ]
+  },
+  {
+   "work_id": "d421b26a6f067bf3",
+   "label": "Jason Santa Maria — On Web Typography",
+   "class": "EXPRESSION_CANDIDATE",
+   "why": "content cannot separate these; the key is lossy for this group",
+   "members": [
+    "Jason-Santa-Maria_On-Web-Typography.md",
+    "On Web Typography Jason Santa Maria liber3.md"
+   ]
+  },
+  {
+   "work_id": "d7629f386db86154",
+   "label": "Mustafa Suleyman — The Coming Wave",
+   "class": "EXPRESSION_CANDIDATE",
+   "why": "content cannot separate these; the key is lossy for this group",
+   "members": [
+    "Mustafa Suleyman; Michael Bhaskar; Michael Bhaskar - The Coming Wave - 2023.md",
+    "Mustafa Suleyman_Michael Bhaskar__ Michael Bhaskar - The Coming Wave _ Technology, Power, and the Twenty-first Century_s Greatest Dilemma (2023, Penguin Random House LLC) - libgen.li.md"
+   ]
+  },
+  {
+   "work_id": "ddaf8b3fbc8b6e00",
+   "label": "Julie Rodriguez and Piotr Kaczmarek — Visualizing Financial Data",
+   "class": "EXPRESSION_CANDIDATE",
+   "why": "content cannot separate these; the key is lossy for this group",
+   "members": [
+    "Visualizing Financial Data_Julie Rodriguez, Piotr Kaczmarek_liber3.md",
+    "Visualizing Financial Data_Rodriguez, Julie; Kaczmarek, Piotr;; Piotr Kaczmarek_liber3.md"
+   ]
+  },
+  {
+   "work_id": "e9af290e75a4594a",
+   "label": "Matthew O. Peterson — Aspects of visual metaphor: an operational typology of visual rhetoric for research in advertising",
+   "class": "EXPRESSION_CANDIDATE",
+   "why": "content cannot separate these; the key is lossy for this group",
+   "members": [
+    "Aspects of visual metaphor- an operational typology of visual rhetoric for research in advertising.md",
+    "peterson2018.md"
+   ]
+  },
+  {
+   "work_id": "f69844dc599c45be",
+   "label": "John Berryman and Albert Ziegler — Prompt Engineering for LLMs",
+   "class": "EXPRESSION_CANDIDATE",
+   "why": "content cannot separate these; the key is lossy for this group",
+   "members": [
+    "John Berryman and Albert Ziegler - Prompt Engineering for LLMs (for ​ ​) - 2023.md",
+    "Prompt Engineering for LLMs (John Berryman , Albert Ziegler) (z-library.sk, 1lib.sk, z-lib.sk).md",
+    "Prompt Engineering for LLMs The Art and Science of Building Large Language Model-Based Applications (John Berryman, Albert Ziegler) (z-library.sk, 1lib.sk, z-lib.sk).md",
+    "Prompt Engineering for LLMs_ The Art and Science of Building -- John Berryman & Albert Ziegler -- 2024 -- O_Reilly Media, Incorporated -- 9781098156152 -- 5f2cb8d5f26e202cdd7b308091def046 -- Anna’s Archive.md"
+   ]
+  },
+  {
+   "work_id": "f7ad7e41c5e4ffa2",
+   "label": "Carlo Strapparava and Alessandro Valitutti — Bringing the Text to Life Automatically",
+   "class": "EXPRESSION_CANDIDATE",
+   "why": "content cannot separate these; the key is lossy for this group",
+   "members": [
+    "Bringing_the_Text_to_Life_Automatically.md",
+    "Bringing_the_Text_to_Life_Automatically_clean.md"
+   ]
+  },
+  {
+   "work_id": "fc245af2949ff908",
+   "label": "Leah Buley — The User Experience Team of One",
+   "class": "EXPRESSION_CANDIDATE",
+   "why": "distinct declared editions — EDITION_SUPERSEDED vs DUPLICATE_COPY",
+   "members": [
+    "The User Experience Team of One (Leah Buley) (z-library.sk, 1lib.sk, z-lib.sk).md",
+    "The User Experience Team of One by Leah Buley.md"
+   ]
+  },
+  {
+   "work_id": "fc9cb21c0c4779fc",
+   "label": "Sean Adams — The Designer's Dictionary of Color",
+   "class": "DISTINCT_COLLAPSED_KEY",
+   "why": "content cannot separate these; the key is lossy for this group",
+   "members": [
+    "The Designer's Dictionary of Color.md",
+    "The Designer_s Dictionary of Color.md"
+   ]
+  },
+  {
+   "work_id": "fcec76408d697a6f",
+   "label": "Strizver, Ilene — Type Rules: The Designer's Guide to Professional Typography",
+   "class": "EXPRESSION_CANDIDATE",
+   "why": "content cannot separate these; the key is lossy for this group",
+   "members": [
+    "Type Rules The Designer 's Guide to Professional Typography, 4th Edition Strizver, Ilene liber3.md",
+    "Type Rules The Designer _s Guide to Professional Typography, 4th Edition Strizver, Ilene liber3.md"
+   ]
+  }
+ ],
+ "duplicate_elections": [
+  {
+   "label": "Clayton M. Christensen — Competing Against Luck",
+   "members": [
+    "Clayton M. Christensen - Competing Against Luck - 2016.md",
+    "Competing Against Luck _ The Story of Innovation and -- Recorded Books, Inc__ Christensen, Clayton M__ Dillon, -- HarperCollins, [Place of publication -- 9780062435613 -- cdfd7a64ae12968e6a9dcdb8997d050d -- Anna’s Archive.md"
+   ],
+   "keeper": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 4 Business/strategy+brand/Competing Against Luck _ The Story of Innovation and -- Recorded Books, Inc__ Christensen, Clayton M__ Dillon, -- HarperCollins, [Place of publication -- 9780062435613 -- cdfd7a64ae12968e6a9dcdb8997d050d -- Anna’s Archive.md",
+   "retire": [
+    "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 0 Systems + Decision/decision+strategy/Clayton M. Christensen - Competing Against Luck - 2016.md"
+   ],
+   "prose_words": [
+    67255,
+    68778
+   ],
+   "jaccard": [
+    0.8991813995793303
+   ]
+  },
+  {
+   "label": "Julie Smith — RAG Generative AI A Practical Guide to Building Custom Retrieval-Augmented Pipelines and Enhancing AI Systems.",
+   "members": [
+    "RAG Generative AI A Practical Guide to Building Custom Retrieval-Augmented Pipelines and Enhancing AI Systems. (Julie Smith) (z-library.sk, 1lib.sk, z-lib.sk).md",
+    "Smith, Julie - RAG Generative AI A Practical Guide to Building Custom Retrieval-Augmented Pipelines and Enhancing AI Systems - 2024.md"
+   ],
+   "keeper": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 6 AI + Computing/llm+applications/RAG Generative AI A Practical Guide to Building Custom Retrieval-Augmented Pipelines and Enhancing AI Systems. (Julie Smith) (z-library.sk, 1lib.sk, z-lib.sk).md",
+   "retire": [
+    "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/Smith, Julie - RAG Generative AI A Practical Guide to Building Custom Retrieval-Augmented Pipelines and Enhancing AI Systems - 2024.md"
+   ],
+   "prose_words": [
+    22125,
+    22125
+   ],
+   "jaccard": [
+    1.0
+   ]
+  },
+  {
+   "label": "Ed Catmull — Creativity, Inc. Overcoming the Unseen Forces That Stand in the Way of True Inspiration",
+   "members": [
+    "Creativity, Inc. Overcoming the Unseen Forces That Stand in the Way of True Inspiration by Ed Catmull, Amy Wallace.md",
+    "Creativity, Inc. Overcoming the Unseen Forces That Stand in the Way of True Inspiration by Ed Catmull, Amy Wallace_clean.md"
+   ],
+   "keeper": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 4 Business/practice+economics/Creativity, Inc. Overcoming the Unseen Forces That Stand in the Way of True Inspiration by Ed Catmull, Amy Wallace.md",
+   "retire": [
+    "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 2 Design/interaction+digital/Creativity, Inc. Overcoming the Unseen Forces That Stand in the Way of True Inspiration by Ed Catmull, Amy Wallace_clean.md"
+   ],
+   "prose_words": [
+    70757,
+    69168
+   ],
+   "jaccard": [
+    0.8555857580910807
+   ]
+  },
+  {
+   "label": "Pieter Levels — Make Bootstrappers Handbook: Learn to build profitable startups the indie way",
+   "members": [
+    "MAKE Bootstrappers Handbook. Learn to build profitable startups the indie way (Pieter Levels) @.md",
+    "Make_Bootstrappers_Handbook_-_Pieter_Levels.md"
+   ],
+   "keeper": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 4 Business/practice+economics/MAKE Bootstrappers Handbook. Learn to build profitable startups the indie way (Pieter Levels) @.md",
+   "retire": [
+    "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 4 Business/practice+economics/Make_Bootstrappers_Handbook_-_Pieter_Levels.md"
+   ],
+   "prose_words": [
+    53811,
+    50116
+   ],
+   "jaccard": [
+    0.8637395912187736
+   ]
+  },
+  {
+   "label": "Blair Enns — Pricing Creativity A Guide to Profit Beyond the Billable Hour",
+   "members": [
+    "Pricing Creativity A Guide to Profit Beyond the Billable Hour (Blair Enns) (Z-Library).md",
+    "Pricing Creativity A Guide to Profit Beyond the Billable Hour (Blair Enns) (z-library.sk, 1lib.sk, z-lib.sk).md",
+    "Pricing Creativity A Guide to Profit Beyond the Billable Hour by Blair Enns.md"
+   ],
+   "keeper": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 4 Business/practice+economics/Pricing Creativity A Guide to Profit Beyond the Billable Hour by Blair Enns.md",
+   "retire": [
+    "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 4 Business/practice+economics/Pricing Creativity A Guide to Profit Beyond the Billable Hour (Blair Enns) (Z-Library).md",
+    "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 4 Business/practice+economics/Pricing Creativity A Guide to Profit Beyond the Billable Hour (Blair Enns) (z-library.sk, 1lib.sk, z-lib.sk).md"
+   ],
+   "prose_words": [
+    61630,
+    62336,
+    62493
+   ],
+   "jaccard": [
+    0.9727940700459636,
+    0.9653486052572311,
+    0.984861268862567
+   ]
+  },
+  {
+   "label": "Barbara Brownie — Fluid Typography: Construction, Metamorphosis and Revelation",
+   "members": [
+    "Fluid Typography -Construction, Metamorphosis and Revelation Barbara Brownie.md",
+    "writingdesign (1)_clean.md",
+    "writingdesign.md"
+   ],
+   "keeper": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 2 Design/Typography/kinetic typography/writingdesign.md",
+   "retire": [
+    "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 2 Design/Typography/kinetic typography/Fluid Typography -Construction, Metamorphosis and Revelation Barbara Brownie.md",
+    "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 2 Design/visual+fundamentals/writingdesign (1)_clean.md"
+   ],
+   "prose_words": [
+    5435,
+    4528,
+    5436
+   ],
+   "jaccard": [
+    0.8156290411971181,
+    0.9938306225462703,
+    0.8211969612747823
+   ]
+  },
+  {
+   "label": "Norman Matloff — The Art of Machine Learning",
+   "members": [
+    "Norman Matloff - The Art of Machine Learning - 2023.md",
+    "The Art of Machine Learning -- Norman Matloff_ -- 2023 -- Penguin Random House LLC (Publisher Services) -- f95a4e86d884a576caafb183d3d6257e -- Anna’s Archive.md"
+   ],
+   "keeper": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 6 AI + Computing/programming/Norman Matloff - The Art of Machine Learning - 2023.md",
+   "retire": [
+    "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 6 AI + Computing/programming/The Art of Machine Learning -- Norman Matloff_ -- 2023 -- Penguin Random House LLC (Publisher Services) -- f95a4e86d884a576caafb183d3d6257e -- Anna’s Archive.md"
+   ],
+   "prose_words": [
+    63899,
+    60850
+   ],
+   "jaccard": [
+    0.8874529742322403
+   ]
+  },
+  {
+   "label": "Al Ries, Laura Ries — The 22 Immutable Laws of Branding",
+   "members": [
+    "Al Ries & Laura Ries - The 22 Immutable Laws of Branding - 2022.md",
+    "The 22 Immutable Laws of Branding How to Build a Product.md"
+   ],
+   "keeper": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 4 Business/strategy+brand/Al Ries & Laura Ries - The 22 Immutable Laws of Branding - 2022.md",
+   "retire": [
+    "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 4 Business/marketing+growth/The 22 Immutable Laws of Branding How to Build a Product.md"
+   ],
+   "prose_words": [
+    65195,
+    63057
+   ],
+   "jaccard": [
+    0.8878507480622484
+   ]
+  },
+  {
+   "label": "Tad Crawford — Legal Guide for the Visual Artist",
+   "members": [
+    "Legal Guide for the Visual Artist Tad Crawford; M. J. Bogatin liber3.md",
+    "Legal Guide for the Visual Artist Tad Crawford_ M. J. Bogatin liber3.md"
+   ],
+   "keeper": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 4 Business/practice+economics/Legal Guide for the Visual Artist Tad Crawford_ M. J. Bogatin liber3.md",
+   "retire": [
+    "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 4 Business/practice+economics/Legal Guide for the Visual Artist Tad Crawford; M. J. Bogatin liber3.md"
+   ],
+   "prose_words": [
+    64214,
+    65602
+   ],
+   "jaccard": [
+    0.8663146437606637
+   ]
+  },
+  {
+   "label": "John Maeda — How to Speak Machine: Computational Thinking for the Rest of Us",
+   "members": [
+    "How to speak machine _ computational thinking for the rest -- Maeda, John -- Illustrated, 2021 -- Penguin Publishing Group_Portfolio_Penguin -- 9780241422144 -- ded07b41e64d28bc7a3c04e7faf6a2ae -- Anna’s Archive.md",
+    "John Maeda - How to Speak Machine - 2019.md"
+   ],
+   "keeper": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 6 AI + Computing/John Maeda - How to Speak Machine - 2019.md",
+   "retire": [
+    "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 6 AI + Computing/programming/How to speak machine _ computational thinking for the rest -- Maeda, John -- Illustrated, 2021 -- Penguin Publishing Group_Portfolio_Penguin -- 9780241422144 -- ded07b41e64d28bc7a3c04e7faf6a2ae -- Anna’s Archive.md"
+   ],
+   "prose_words": [
+    64306,
+    65180
+   ],
+   "jaccard": [
+    0.8370028938810824
+   ]
+  },
+  {
+   "label": "Mike Monteiro — Design Is a Job",
+   "members": [
+    "Design Is a Job by Mike Monteiro (2012-05-04).md",
+    "Mike Monteiro - Design Is a Job - 2012.md"
+   ],
+   "keeper": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 4 Business/practice+economics/Design Is a Job by Mike Monteiro (2012-05-04).md",
+   "retire": [
+    "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 4 Business/practice+economics/Mike Monteiro - Design Is a Job - 2012.md"
+   ],
+   "prose_words": [
+    46672,
+    46237
+   ],
+   "jaccard": [
+    0.935126050420168
+   ]
+  },
+  {
+   "label": "Dan Mall — Pricing Design",
+   "members": [
+    "Pricing Design (Dan Mall) (Z-Library).md",
+    "Pricing Design_Dan Mall_liber3.md"
+   ],
+   "keeper": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 4 Business/practice+economics/Pricing Design (Dan Mall) (Z-Library).md",
+   "retire": [
+    "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 4 Business/practice+economics/Pricing Design_Dan Mall_liber3.md"
+   ],
+   "prose_words": [
+    15787,
+    15302
+   ],
+   "jaccard": [
+    0.91651865008881
+   ]
+  },
+  {
+   "label": "João Aranda Brandão — Motion Graphics Ergonomics: Animated Semantic System, for Typographical Communication Efficiency",
+   "members": [
+    "1-s2 (1).0-S2351978915009658-main_clean.md",
+    "1-s2.0-S2351978915009658-main.md"
+   ],
+   "keeper": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 2 Design/Typography/kinetic typography/1-s2.0-S2351978915009658-main.md",
+   "retire": [
+    "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 2 Design/communication+design/1-s2 (1).0-S2351978915009658-main_clean.md"
+   ],
+   "prose_words": [
+    1915,
+    2073
+   ],
+   "jaccard": [
+    0.8377997179125529
+   ]
+  },
+  {
+   "label": "Ben O'Mahony and Fabian Nonnenmacher — Building AI Agent Platforms",
+   "members": [
+    "Building AI Agent Platforms (for Isabel Garcia) (Ben OMahony and Fabian Nonnenmacher) (z-library.sk, 1lib.sk, z-lib.sk).md",
+    "Building AI Agent Platforms (for Isabel Garcia) -- Ben O'Mahony and Fabian Nonnenmacher -- 2026 -- O'Reilly Media, Inc_ -- 0cd870ebd42c3c37eb0a817985df2e9e -- Anna’s Archive.md"
+   ],
+   "keeper": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 6 AI + Computing/ai+agents/Building AI Agent Platforms (for Isabel Garcia) -- Ben O'Mahony and Fabian Nonnenmacher -- 2026 -- O'Reilly Media, Inc_ -- 0cd870ebd42c3c37eb0a817985df2e9e -- Anna’s Archive.md",
+   "retire": [
+    "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 6 AI + Computing/ai+engineering+agents/Building AI Agent Platforms (for Isabel Garcia) (Ben OMahony and Fabian Nonnenmacher) (z-library.sk, 1lib.sk, z-lib.sk).md"
+   ],
+   "prose_words": [
+    21744,
+    22109
+   ],
+   "jaccard": [
+    0.9534979801689313
+   ]
+  },
+  {
+   "label": "Margot van Mulken, Rob le Pair, Charles Forceville — The impact of perceived complexity, deviation and comprehension on the appreciation of visual metaphor in advertising across three European countries",
+   "members": [
+    "The impact of perceived complexity, deviation and comprehension on the appreciation of visual metaphor in advertising .md",
+    "vanmulken2010.md"
+   ],
+   "keeper": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 2 Design/communication+design/The impact of perceived complexity, deviation and comprehension on the appreciation of visual metaphor in advertising .md",
+   "retire": [
+    "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 2 Design/communication+design/vanmulken2010.md"
+   ],
+   "prose_words": [
+    10622,
+    10405
+   ],
+   "jaccard": [
+    0.9219830899308225
+   ]
+  },
+  {
+   "label": "Seth Godin — This Is Marketing",
+   "members": [
+    "This Is Marketing You Can't Be Seen Until You Learn to See.md",
+    "This Is Marketing You Can_t Be Seen Until You Learn to See.md"
+   ],
+   "keeper": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 4 Business/marketing+growth/This Is Marketing You Can't Be Seen Until You Learn to See.md",
+   "retire": [
+    "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 4 Business/marketing+growth/This Is Marketing You Can_t Be Seen Until You Learn to See.md"
+   ],
+   "prose_words": [
+    66055,
+    59468
+   ],
+   "jaccard": [
+    0.8526024664490388
+   ]
+  },
+  {
+   "label": "Anonymous — Introduction to Small Business Funding",
+   "members": [
+    "Introduction-to-Small-Business-Funding-3.md",
+    "UK-Small-Business-Funding-Course.md"
+   ],
+   "keeper": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 4 Business/business-notes/pdf/fund/Introduction-to-Small-Business-Funding-3.md",
+   "retire": [
+    "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 4 Business/business-notes/pdf/fund/UK-Small-Business-Funding-Course.md"
+   ],
+   "prose_words": [
+    7397,
+    7397
+   ],
+   "jaccard": [
+    1.0
+   ]
+  },
+  {
+   "label": "Simon Squibb — What's Your Dream: Find Your Passion, Love Your Work and Build a Richer Life",
+   "members": [
+    "What's_Your_Dream_Find_Your_Passion,_Love_Your_Work_and_Build_a.md",
+    "What_s_Your_Dream_Find_Your_Passion,_Love_Your_Work_and_Build_a.md"
+   ],
+   "keeper": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 5 Personal Practice/habits+behavior+change/What_s_Your_Dream_Find_Your_Passion,_Love_Your_Work_and_Build_a.md",
+   "retire": [
+    "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 5 Personal Practice/productivity+execution/What's_Your_Dream_Find_Your_Passion,_Love_Your_Work_and_Build_a.md"
+   ],
+   "prose_words": [
+    75195,
+    75360
+   ],
+   "jaccard": [
+    0.9011603469577512
+   ]
+  },
+  {
+   "label": "Dezheng Feng and Kay L. O’Halloran — The visual representation of metaphor: A social semiotic approach",
+   "members": [
+    "The visual representation of metaphor A social semiotic approach.md",
+    "rcl.11.2.07fen.md"
+   ],
+   "keeper": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 2 Design/communication+design/The visual representation of metaphor A social semiotic approach.md",
+   "retire": [
+    "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 2 Design/communication+design/rcl.11.2.07fen.md"
+   ],
+   "prose_words": [
+    6270,
+    5996
+   ],
+   "jaccard": [
+    0.8368098159509203
+   ]
+  },
+  {
+   "label": "Brad Frost — Atomic Design",
+   "members": [
+    "Atomic Design (Brad Frost) (z-library.sk, 1lib.sk, z-lib.sk).md",
+    "Atomic Design by Brad Frost.md"
+   ],
+   "keeper": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 2 Design/design+systems/Atomic Design (Brad Frost) (z-library.sk, 1lib.sk, z-lib.sk).md",
+   "retire": [
+    "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 2 Design/design+systems/Atomic Design by Brad Frost.md"
+   ],
+   "prose_words": [
+    41670,
+    41644
+   ],
+   "jaccard": [
+    0.8605504169134733
+   ]
+  },
+  {
+   "label": "Danesi, Marcel — Abstract concept-formation as metaphorical layering",
+   "members": [
+    "Abstract concept-formation as metaphorical layering.md",
+    "sco-003_2002_2__442_d.md"
+   ],
+   "keeper": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 2 Design/communication+design/Abstract concept-formation as metaphorical layering.md",
+   "retire": [
+    "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 2 Design/communication+design/sco-003_2002_2__442_d.md"
+   ],
+   "prose_words": [
+    8052,
+    7905
+   ],
+   "jaccard": [
+    0.9247377409124177
+   ]
+  },
+  {
+   "label": "Ashneer Grover — Doglapan: The Hard Truth about Life and Start-Ups",
+   "members": [
+    "Doglapan By Ashneer Grover English Edition @magcourse.md",
+    "Doglapan The Hard Truth about Life and Start-Ups.md"
+   ],
+   "keeper": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 4 Business/practice+economics/Doglapan The Hard Truth about Life and Start-Ups.md",
+   "retire": [
+    "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 4 Business/practice+economics/Doglapan By Ashneer Grover English Edition @magcourse.md"
+   ],
+   "prose_words": [
+    62081,
+    64448
+   ],
+   "jaccard": [
+    0.8460746839164951
+   ]
+  },
+  {
+   "label": "Avinash K. Dixit Barry J. Nalebuff — The Art of Strategy: A Game Theorist's Guide to Success in Business & Life",
+   "members": [
+    "Avinash K. Dixit - The Art of Strategy - 2008.md",
+    "The Art of Strategy_ A Game Theorist__s Guide to Success in Business and Life_Dixit, Avinash K._Nalebuff Barry J_liber3.md"
+   ],
+   "keeper": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 0 Systems + Decision/decision+strategy/The Art of Strategy_ A Game Theorist__s Guide to Success in Business and Life_Dixit, Avinash K._Nalebuff Barry J_liber3.md",
+   "retire": [
+    "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 0 Systems + Decision/execution+operations/Avinash K. Dixit - The Art of Strategy - 2008.md"
+   ],
+   "prose_words": [
+    68144,
+    70597
+   ],
+   "jaccard": [
+    0.8684911303207833
+   ]
+  },
+  {
+   "label": "Andrew Robertson, Jane Robertson, Bill Williams, Houlin Lee, Mickey Soukarin — Wooden Grain Toy Company Business Plan",
+   "members": [
+    "Microsoft Word - Sample Business Plan - Wooden Grain Toy Company.doc.md",
+    "Sample Business Plan - Wooden Grain Toy Company(1).md"
+   ],
+   "keeper": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 4 Business/business-notes/docs/busines plan case studies/Sample Business Plan - Wooden Grain Toy Company(1).md",
+   "retire": [
+    "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 4 Business/business-notes/pdf/business plan/Microsoft Word - Sample Business Plan - Wooden Grain Toy Company.doc.md"
+   ],
+   "prose_words": [
+    1003,
+    1007
+   ],
+   "jaccard": [
+    0.968
+   ]
+  },
+  {
+   "label": "Kalle Lasn — Culture jam",
+   "members": [
+    "Culture jam (Kalle Lasn) (subversion).md",
+    "Kalle Lasn - Culture jam - 2017.md"
+   ],
+   "keeper": null,
+   "retire": [],
+   "prose_words": [
+    67674,
+    67348
+   ],
+   "jaccard": [
+    0.8113140384983982
+   ]
+  },
+  {
+   "label": "John H. Miller, Scott E. Page — Complex Adaptive Systems: An Introduction to Computational Models of Social Life",
+   "members": [
+    "Complex Adaptive Systems An Introduction to Computational Models of Social Life (John H. Miller, Scott E. Page) (z-library.sk, 1lib.sk, z-lib.sk).md",
+    "Complex Adaptive Systems_ An Introduction to Computational -- Miller, John H__ Page, Scott E_ -- Princeton studies in complexity, Course Book, 2009 -- 9780691127026 -- 021dd4817ab9bc9630b737c64add4441 -- Anna’s Archive.md",
+    "John H. Miller - Complex Adaptive Systems An Introduction to Computational Models of Social Life.md"
+   ],
+   "keeper": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 0 Systems + Decision/systems+complexity/Complex Adaptive Systems An Introduction to Computational Models of Social Life (John H. Miller, Scott E. Page) (z-library.sk, 1lib.sk, z-lib.sk).md",
+   "retire": [
+    "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 0 Systems + Decision/systems+complexity/Complex Adaptive Systems_ An Introduction to Computational -- Miller, John H__ Page, Scott E_ -- Princeton studies in complexity, Course Book, 2009 -- 9780691127026 -- 021dd4817ab9bc9630b737c64add4441 -- Anna’s Archive.md",
+    "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 0 Systems + Decision/systems+complexity/John H. Miller - Complex Adaptive Systems An Introduction to Computational Models of Social Life.md"
+   ],
+   "prose_words": [
+    66993,
+    66983,
+    63524
+   ],
+   "jaccard": [
+    0.9846907532149418,
+    0.9029704451926674,
+    0.9025652531598235
+   ]
+  },
+  {
+   "label": "Barbara J. Phillips and Edward F. McQuarrie — Beyond Visual Metaphor: A New Typology of Visual Rhetoric in Advertising",
+   "members": [
+    "Beyond Visual Metaphor,A New Typology of Visual Rhetoric in Advertising Barbara J Phillips and Edward F McQuarrie.md",
+    "Beyond_Visual_Metaphor_A_New_Typology_of_Visual_Rh.md",
+    "phillips2004.md"
+   ],
+   "keeper": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 2 Design/communication+design/Beyond Visual Metaphor,A New Typology of Visual Rhetoric in Advertising Barbara J Phillips and Edward F McQuarrie.md",
+   "retire": [
+    "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 2 Design/communication+design/Beyond_Visual_Metaphor_A_New_Typology_of_Visual_Rh.md",
+    "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 2 Design/communication+design/phillips2004.md"
+   ],
+   "prose_words": [
+    9895,
+    8981,
+    8910
+   ],
+   "jaccard": [
+    0.8470600392683683,
+    0.846664591762631,
+    0.9655016910935739
+   ]
+  },
+  {
+   "label": "Huttenlocher, Daniel; Schmidt, Eric; Kissinger, Henry A — The Age of AI And Our Human Future",
+   "members": [
+    "Huttenlocher, Daniel; Schmidt, Eric; Kissinger, Henry A - The Age of AI And Our Human Future - 2021.md",
+    "The Age of AI - And Our Human Future -- Huttenlocher, Daniel_ Schmidt, Eric_ Kissinger, Henry A -- 1, 2021 -- John Murray Press -- isbn13 9781529376005 -- 022735950a476e44c718f6746eeef0c7 -- Anna’s Archive.md"
+   ],
+   "keeper": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 6 AI + Computing/ai+society+business/Huttenlocher, Daniel; Schmidt, Eric; Kissinger, Henry A - The Age of AI And Our Human Future - 2021.md",
+   "retire": [
+    "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 6 AI + Computing/ai+society+business/The Age of AI - And Our Human Future -- Huttenlocher, Daniel_ Schmidt, Eric_ Kissinger, Henry A -- 1, 2021 -- John Murray Press -- isbn13 9781529376005 -- 022735950a476e44c718f6746eeef0c7 -- Anna’s Archive.md"
+   ],
+   "prose_words": [
+    55574,
+    52429
+   ],
+   "jaccard": [
+    0.8320301187373299
+   ]
+  },
+  {
+   "label": "Teresa Torres — Continuous Discovery Habits: Discover Products That Create Customer Value and Business Value",
+   "members": [
+    "Continuous_Discovery_Habits_Discover_Products_that_Create_Teresa.md",
+    "Teresa Torres - Continuous Discovery Habits_ Discover Products that Create Customer Value and Business Value (2021, Product Talk LLC) - libgen.li.md"
+   ],
+   "keeper": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 4 Business/practice+economics/Teresa Torres - Continuous Discovery Habits_ Discover Products that Create Customer Value and Business Value (2021, Product Talk LLC) - libgen.li.md",
+   "retire": [
+    "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 2 Design/practice+process/Continuous_Discovery_Habits_Discover_Products_that_Create_Teresa.md"
+   ],
+   "prose_words": [
+    63919,
+    64549
+   ],
+   "jaccard": [
+    0.9569858761933128
+   ]
+  },
+  {
+   "label": "Jeff Goins — Real Artists Don't Starve",
+   "members": [
+    "Real Artists Don't Starve Timeless Strategies for Thriving.md",
+    "Real Artists Don_t Starve Timeless Strategies for Thriving.md"
+   ],
+   "keeper": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 4 Business/practice+economics/Real Artists Don't Starve Timeless Strategies for Thriving.md",
+   "retire": [
+    "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 4 Business/practice+economics/Real Artists Don_t Starve Timeless Strategies for Thriving.md"
+   ],
+   "prose_words": [
+    67075,
+    64137
+   ],
+   "jaccard": [
+    0.8526218659438574
+   ]
+  },
+  {
+   "label": "Rick Rubin — The Creative Act: A Way of Being",
+   "members": [
+    "Rick Rubin - The Creative Act A Way of Being (2023, Penguin Publishing Group) - libgen.li.md",
+    "The_Creative_Act_A_Way_of_Being_Rick_Rubin_2023_Penguin_Publishing.md"
+   ],
+   "keeper": "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 2 Design/communication+design/Rick Rubin - The Creative Act A Way of Being (2023, Penguin Publishing Group) - libgen.li.md",
+   "retire": [
+    "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0/knowledge pipeline/books/DOMAIN 2 Design/practice+process/The_Creative_Act_A_Way_of_Being_Rick_Rubin_2023_Penguin_Publishing.md"
+   ],
+   "prose_words": [
+    51327,
+    48407
+   ],
+   "jaccard": [
+    0.8005894628931278
+   ]
+  }
+ ],
+ "lossy_key_groups": [
+  {
+   "label": "Anonymous — Capabilities Overview: Brand Identity Process",
+   "members": [
+    "CAPABILITIES-LOGODESIGN-JANDA-V1 1.md",
+    "CAPABILITIES-PRINT-JANDA-V1 1.md",
+    "CAPABILITIES-WEBSITE-JANDA-V1 1.md"
+   ],
+   "jaccard": [
+    0.2044153720359771,
+    0.13200934579439252,
+    0.23478883321403007
+   ]
+  },
+  {
+   "label": "Alberto Cairo — The Functional Art: An Introduction to Information Graphics and Visualization",
+   "members": [
+    "Alberto Cairo - The Functional Art - An Introduction to Information Graphics and Visualization - 2015.md",
+    "The Functional Art_ An introduction to information graphics and visualization_Alberto Cairo_liber3.md"
+   ],
+   "jaccard": [
+    0.19608120785174435
+   ]
+  },
+  {
+   "label": "Jeremy Downes — How & to what Extent is Kinetic Typography used by Designers Today?",
+   "members": [
+    "Jeremy+Downes+Dissertation (1)_clean.md",
+    "Jeremy+Downes+Dissertation.md"
+   ],
+   "jaccard": [
+    0.1940129906805987
+   ]
+  },
+  {
+   "label": "Paul Iusztin & Maxime Labonne & Alex Vesa — LLM Engineer's Handbook: Master the Art of Engineering Large",
+   "members": [
+    "LLM Engineer_s Handbook_ Master the Art of Engineering Large -- Paul Iusztin & Maxime Labonne & Alex Vesa -- 2024 -- Packt Publishing -- 9781836200062 -- eec4e0451d5ed347034dee70af6044e8 -- Anna’s Archive.md",
+    "LLM Engineer’s Handbook (Paul Iusztin ,Maxime Labonne) (z-library.sk, 1lib.sk, z-lib.sk).md"
+   ],
+   "jaccard": [
+    0.2733193460966868
+   ]
+  },
+  {
+   "label": "Nir Eyal — Hooked: How to Build Habit-Forming Products",
+   "members": [
+    "Hooked How to Build Habit-Forming Products Nir Eyal, Ryan Hoover liber3.md",
+    "Hooked How to Build Habit-Forming Products • Supplemental Workbook (Nir Eyal, Ryan Hoover) (z-library.sk, 1lib.sk, z-lib.sk).md"
+   ],
+   "jaccard": [
+    0.01283899450400937
+   ]
+  },
+  {
+   "label": "Erving Goffman — The Presentation of Self in Everyday Life",
+   "members": [
+    "Goffman_Erving_The_Presentation_of_Self_in_Everyday_Life.md",
+    "The presentation of self in everyday life Erving Goffman liber3.md"
+   ],
+   "jaccard": [
+    0.27784687608128456
+   ]
+  },
+  {
+   "label": "Andrew Couldwell — Laying the Foundations",
+   "members": [
+    "Andrew Couldwell - Laying the Foundations - 2019.md",
+    "Laying the Foundations by Andrew Couldwell.md"
+   ],
+   "jaccard": [
+    0.0
+   ]
+  },
+  {
+   "label": "Nadieh Bremer, Shirley Wu — Data Sketches",
+   "members": [
+    "Bremer, Nadieh; Wu, Shirley - Data Sketches - 2021.md",
+    "Nadieh Bremer; Shirley Wu - Data Sketches - 2020.md"
+   ],
+   "jaccard": [
+    0.0
+   ]
+  },
+  {
+   "label": "Chris Do — Pocket Full of Do",
+   "members": [
+    "Pocket Full of Do (Chris Do) (z-library.sk, 1lib.sk, z-lib.sk).md",
+    "Pocket Full of Do (Chris Do)@.md"
+   ],
+   "jaccard": [
+    1.9575600970949808e-05
+   ]
+  },
+  {
+   "label": "Anonymous — Project Organization: Identity Project",
+   "members": [
+    "PROJ-M02L02-Project Organization Idenity Project.md",
+    "PROJ-M02L03-Project Organization Print Project.md",
+    "PROJ-M02L04-Project Organization Website Project.md"
+   ],
+   "jaccard": [
+    0.1615837346174425,
+    0.09495234733498059,
+    0.11576065701994524
+   ]
+  },
+  {
+   "label": "Sean Adams — The Designer's Dictionary of Color",
+   "members": [
+    "The Designer's Dictionary of Color.md",
+    "The Designer_s Dictionary of Color.md"
+   ],
+   "jaccard": [
+    0.0639710429626396
+   ]
+  }
+ ]
+}

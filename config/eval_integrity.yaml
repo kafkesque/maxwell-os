@@ -99,6 +99,45 @@ keeper_election:
   # auto-retires on edition alone.
   edition_tiebreak: owner_gated
 
+# ── WORKS: the FRBR/LRM levels over this corpus (D-3628) ─────────────────────────────────────
+# D-3628 forbids a WORK-level merge that rests on a title or on content similarity, and the
+# provisional stage MEASURED why: on labelled pairs SAME-EXPRESSION jaccard ranges 0.000-0.862 and
+# DIFFERENT ranges 0.032-0.775 (total overlap), a declared EDITION pair scores 0.021, and stripping
+# front matter made two different course lessons score WORSE (0.370 -> 0.775). So:
+#   * a WORK is proposed by declared identity (author + title printed in the book) and by the
+#     duplicate detector's own positive, never by a similarity threshold alone;
+#   * CONTENT is used for exactly one verdict - DUPLICATE (same expression) - and only above the
+#     floor below, and only after the stub exclusion (BUG-1700);
+#   * anything in between is an OWNER case, never a mechanical merge.
+works:
+  # Subtitle separators that may be stripped from a TITLE when forming a work key. A HYPHEN IS
+  # DELIBERATELY ABSENT: BUG-1699's false groups ('Discovery Meeting-Website' vs '-Print',
+  # 'CASESTUDY-GENERIC' vs '-TROPOLIS') split at the HYPHEN, while real subtitle differences
+  # ('Data Sketches: A journey of ...') split at the colon or the em dash.
+  title_key_separators: [":", "\u2014"]
+  # A conversion below this many prose words is a STUB, not a book (BUG-1700). MEASURED 2026-11-23 over
+  # 1531 files: floor 200 -> 46 excluded (3.0%), 500 -> 97 (6.3%), 1000 -> 181 (11.8%), 2000 -> 226 (14.8%).
+  # 500 is chosen by a MEASURED case, not by taste: the title-page stub that motivated the bug holds 449
+  # prose words, so a 200 floor lets the very defect that opened the bug walk through the gate.
+  # NOTE the two floors answer DIFFERENT questions and are deliberately not equal:
+  #   same_work_content.min_words (200) = "too short to SHINGLE" (the detector's own question);
+  #   works.min_prose_words  (500)      = "too short to be a BOOK" (the gate's question).
+  # Excluding a short document here only removes it from GROUPING/ELECTION - it is never deleted, and a
+  # short document that is genuinely a standalone work simply stays a singleton.
+  min_prose_words: 500
+  # Characters of text read when counting prose words (a 400 KB read ranks the corpus correctly).
+  prose_window_chars: 400000
+  # Same-expression floor. MEASURED real duplicate pairs: 0.788, 0.861, 0.862 -> floor at 0.80.
+  # NOT YET CALIBRATED FOR A DESTRUCTIVE PATH: 3 labelled pairs are a lower bound, not a population
+  # (D-3628 owes 40+ labelled pairs split by domain before a retirement may cite this floor).
+  duplicate_floor: 0.80
+  # Containment at or above this marks one manifestation as a FRAGMENT of the other (BUG-1678's
+  # Complex Adaptive Systems case: a 640,934 B keeper that was a strict superset of its 637,740 B
+  # retire candidate). The superset keeps; the fragment retires with no unique text lost.
+  fragment_containment_floor: 0.95
+  # The band that is neither duplicate nor distinct: an expression candidate, OWNER-GATED.
+  expression_floor: 0.30
+
 # OWNER-GATE ledger (scripts/gate_duplicate_candidates.py + verify_duplicate_gate.py, D-2738).
 # Merges the two detector outputs into one owner-adjudication ledger. NEVER auto-merges:
 # every pair is PENDING until the owner sets MERGE (alias the duplicate) or KEEP_SEPARATE

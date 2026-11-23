@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1724 decisions (census stamp 9033c5f670899611, 2026-11-19) · 1543 bugs (401 open / 1140 closed / 2 held; highest OPEN = BUG-1701) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1724 decisions (census stamp 9033c5f670899611, 2026-11-19) · 1544 bugs (400 open / 1142 closed / 2 held; highest OPEN = BUG-1701) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1724 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 973 · ⚖ ratified 168 | closed: ✅ resolved 452 · ⚪ superseded 27 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1724, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 401 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 14 · 🟧 HIGH 123 · 🟨 MED 211 · 🟩 LOW 53 · UNLABELLED 0 (BUG-757) of 401 open.
+> Open BUGS by severity (population = the census's 400 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 14 · 🟧 HIGH 122 · 🟨 MED 211 · 🟩 LOW 53 · UNLABELLED 0 (BUG-757) of 400 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -65,7 +65,7 @@
 >
 > **Open bugs, most severe first:** 🟥 BUG-1679 · 🟥 BUG-264 · 🟥 BUG-464 · 🟥 BUG-465 · 🟥 BUG-468 · 🟥 BUG-475 · 🟥 BUG-484 · 🟥 BUG-524 · 🟥 BUG-559 · 🟥 BUG-638 · 🟥 BUG-642 · 🟥 BUG-650.
 >
-> _the face is a VIEW: 12 of 401 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 400 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 <!-- GOV-INDEX:END -->
 
 <!-- GOV-HISTORY:START (D-2981/D-2986) - below this line a face makes NO LIVE CLAIM: the INDEX sections are declared HAND INDEXES (row-joined on every run of the rail, never the authority) and the rest is DATED HISTORY (append-only). The DERIVED block above is the ONE authority for the current state. -->
@@ -58641,11 +58641,15 @@ rename that produced it. Deletion alone would discard the only correct identity 
 Re-take:
 python3 -c "import json;from pathlib import Path;from pipeline.pipeline_paths import BOOKS_DIR;live={p.name for p in BOOKS_DIR.rglob('*.md')};rows=[json.loads(l) for l in Path('knowledge pipeline/checkpoints/book_metadata.jsonl').read_text().splitlines() if l.strip()];o=[r['source_book'] for r in rows if r['source_book'] not in live];print(len(o),o[:5])"
 
-## BUG-1699 (HIGH) — the keeper election's grouping key is `normalize_title`, whose subtitle split MANUFACTURES a work from two different documents (2026-11-23)
+## BUG-1699 (HIGH, FIXED 2026-11-23) — the keeper election's grouping key was `normalize_title`, whose subtitle split MANUFACTURED a work from two different documents (2026-11-23)
 
 **Severity:** HIGH (grouping is the gate in front of a DESTRUCTIVE act: a false group elects a keeper and retires
 the other file. The measured example below would have retired course lessons against a 135-word skills matrix).
-**Status:** OPEN. Blocks the BUG-1671 re-election.
+**Status:** FIXED — `pipeline/build_works.py` groups on a work key that CUTS ONLY AT A COLON OR EM DASH and routes
+every unverified class to the owner. Measured after the rebuild: the four 'Discovery meeting' lessons are STUBS
+(199-332 prose words, BUG-1700) so they never enter a group, `Succeeding as an` does not exist as a group, and
+the 11 groups whose key is still lossy are named `DISTINCT_COLLAPSED_KEY` and sent to the owner instead of
+being merged. The APPLIER (moving files) is deliberately still unbuilt — that is the owner-gated step.
 
 **Found** by measuring the grouping BEFORE writing the election input — the re-election was the next step, and the
 grouping it would have used was never measured (the 2026-11-21 table was produced by a throwaway script).
@@ -58699,7 +58703,11 @@ measured one.
 
 **Severity:** HIGH (a stub passes every downstream gate — it is a valid `.md` — so it enters identity, grouping,
 chunking, S2 extraction, S6 commit and citations as if it were a book, and it can be CITED).
-**Status:** OPEN.
+**Status:** PARTIAL — the measurement and the gate exist (`pipeline/conversion_coverage.py`, one home, 4 controls;
+consumed by `pipeline/build_works.py`, which excludes stubs from every group and from every election). Measured
+after wiring at the declared floor of 500: 97 files excluded, including the 449-word title page that motivated
+this bug and all four template lessons. STILL OWED: the read-side stamp inside `stage0_5` (`conversion_coverage`
+on the cache row) and the re-conversion queue that would consume it.
 
 **Measured** (`governance/evidence/S0_CONVERSION_COVERAGE_20261123.txt`, prose words per converted file, 1531 files):
 **46 files under 200 prose words · 13 under 50 · 1 with ZERO** (`dribbble-global-design-survey-2019.md`: 1,102 chars,
@@ -58766,3 +58774,48 @@ domain before the floor is trusted in a destructive path.
 
 Re-take:
 python3 temp/calibrate_work_boundary.py
+
+### BUG-1699 FIX (2026-11-23) — the rebuilt grouping, and the known-answer controls it passes
+
+`pipeline/build_works.py` (D-3628) emits a PROPOSAL table with per-group evidence and moves nothing
+(`NOT_APPLIED` is a required field of its output). Receipt: `governance/evidence/WORKS_TABLE_20261123.json`.
+
+| class | count | what it means |
+|---|---|---|
+| DUPLICATE | 31 | every pair at or above the declared 0.80 floor — the only class besides FRAGMENT an election may act on |
+| FRAGMENT | 0 | containment >= 0.95 (a subset keeps no unique text); none present in an identity group today |
+| EXPRESSION_CANDIDATE | 55 | content overlap in the middle band OR a declared edition/year difference -> **OWNER** |
+| DISTINCT_COLLAPSED_KEY | 11 | the KEY still merges documents content says are different -> **OWNER**, named rather than merged |
+| SINGLETON | 1225 | one manifestation of one work |
+
+**Known-answer controls that fired.** Atomic Design resolves to ONE duplicate pair with 41,670 prose words for the
+keeper — the exact figure the BUG-1678 A/B measured independently, from a different code path. The title-page stub
+is a STUB at the 500 floor. The 4 lessons and `Succeeding as an` are gone from every group.
+
+**The 11 lossy-key groups are the honest residue**, and they are worth reading: they are real works whose copies
+genuinely differ in text (`Data Sketches` 10,831 w vs 69,696 w at jaccard **0.000**; `Hooked` 0.01; `Laying the
+Foundations` 0.00). A zero between two copies of one declared work means one of them is not what its title says —
+BUG-1700's class again, at a size the floor cannot catch — so it is an owner case, never a merge.
+
+## BUG-1702 (HIGH) — the CANONICAL identity function gives two different documents the same `source_id`, so the collapse BUG-1699 fixed in the election is still live in every other consumer (2026-11-23)
+
+**Severity:** HIGH (it is the identity every projection, ingest gate, detector and citation reads — one id for two
+documents is the definition of false convergence).
+**Status:** OPEN. Not touched here on purpose: `source_id` is PERSISTED, so changing it moves stored ids.
+
+**Measured** 2026-11-23, two lines, no ambiguity:
+`normalize_title("Discovery Meeting-Website Design") == normalize_title("Discovery Meeting-Print Design") ==
+"discovery meeting"`, and therefore
+`compute_source_id("Anonymous", "Discovery Meeting-Website Design") == compute_source_id("Anonymous",
+"Discovery Meeting-Print Design") == 292ee22110b78d45`. Same for `CASESTUDY-TROPOLIS-JANDA-V1` vs
+`CASESTUDY-GENERIC-JANDA-V1`, which both normalise to `casestudy`.
+
+**Root cause.** `pipeline/book_metadata.py#_SUBTITLE_SPLIT = re.compile(r"[:—–-]")` — the same hyphen defect BUG-1699
+found in the election key. `pipeline/build_works.py` deliberately does NOT use `compute_source_id` for this reason
+(it cuts only at a colon or em dash, per `config/eval_integrity.yaml#works.title_key_separators`); the rest of the
+repository still does.
+
+**Fix.** Drop `-` (and only `-`) from `_SUBTITLE_SPLIT`, then re-derive every persisted `source_id` — which is a
+migration, not an edit: `scripts/plan_source_rename.py` / `scripts/apply_identity_collapse.py` exist for exactly this
+shape, and `scripts/verify_source_identity.py` can measure the before/after population. This must be ONE act with its
+receipt, or the store ends up with two id generations interleaved.

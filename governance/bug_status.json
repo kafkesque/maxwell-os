@@ -4670,12 +4670,13 @@
     {
       "id": "BUG-1704",
       "title": "(HIGH) \u2014 the seat report asserts \"the engine evicts between roles\" on a box where eviction is DISABLED, and the assigned portfolio's",
-      "events": 1,
+      "events": 2,
       "retake": false,
       "artifacts": [
         "config/engine.yaml",
         "governance/evidence/OMLX_083_UPGRADE_20261123.txt",
-        "scripts/hardware_calibrate.py"
+        "scripts/hardware_calibrate.py",
+        "scripts/hardware_calibrate_controls.py"
       ]
     }
   ],

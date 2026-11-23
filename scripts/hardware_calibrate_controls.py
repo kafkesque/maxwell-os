@@ -315,8 +315,9 @@ def _selftest() -> int:
     )
     # BUG-1118 / D-3273: the eviction sentence is emitted ONLY against the ADMISSION SOFT TARGET, never against
     # the PREFILL-SAFE budget and never against the ceiling. A portfolio that fits under the admission target but
-    # exceeds the prefill-safe budget is a HEADROOM statement, not an eviction; only a sum over the admission
-    # target may say "the engine evicts".
+    # exceeds the prefill-safe budget is a HEADROOM statement, not an eviction. BUG-1704: the over-target case no
+    # longer says "the engine evicts" either - it says what the target does NOT bound and points at the engine's
+    # declared setting, because eviction is not something this report measures.
     over = residency(
         {"brain": {"model": "m"}},
         [{"model": "m", "gb": 50.0}],
@@ -327,9 +328,16 @@ def _selftest() -> int:
         admission_gb=46.0,
     )
     assert over["co_resident"] is False and over["prefill_safe"] is False, over
-    assert "evicts between roles" in over["note"] and "ADMISSION SOFT TARGET" in over["note"], over[
-        "note"
-    ]
+    #: BUG-1704: an over-target sum may NOT claim eviction. This control used to ASSERT the phrase
+    #: ("evicts between roles" in over["note"]), which is how a false statement about the engine became a LOCKED
+    #: expectation - a control that asserts the bug (the inverse of BUG-492). What this instrument owns is the
+    #: arithmetic and the consequence of the target not bounding residency; the eviction behaviour is the engine's
+    #: declared setting, so the note must POINT AT it (D-3273 clause 2) rather than assert it.
+    assert "evicts between roles" not in over["note"], over["note"]
+    assert "ADMISSION SOFT TARGET" in over["note"] and "ADDS a resident model" in over["note"], over["note"]
+    assert "config/engine.yaml" in over["note"], (
+        "an unmeasured engine behaviour must be POINTED AT, never asserted (D-3273)"
+    )
     headroom = residency(
         {"brain": {"model": "m"}},
         [{"model": "m", "gb": 40.0}],
@@ -470,8 +478,9 @@ def _selftest() -> int:
         "token parses while `auto` never becomes 0.0, a KV pointer resolves its DERIVED value or falls back "
         "NAMING the segment that failed, an admission soft target is read as a fraction that sits BELOW the "
         "hard guard and falls back NAMING the key, a config with neither pointer nor basis still says NOT "
-        "MODELLED, an eviction sentence is emitted only against the admission soft target while a prefill-over "
-        "is a HEADROOM statement, the effective residency cap is DECLARED and clamps a reading above it while "
+        "MODELLED, an over-target sum names what the admission soft target does NOT bound and POINTS AT the "
+        "engine's declared setting instead of asserting eviction (BUG-1704), while a prefill-over is a HEADROOM "
+        "statement, the effective residency cap is DECLARED and clamps a reading above it while "
         "the population selector keeps ONE fixture and ONE prompt size and NAMES what it dropped while a "
         "remedy names the command and the count that clears it, while "
         "honouring one below it, and a Qwen candidate that passes r5_review is BARRED from the review seat "

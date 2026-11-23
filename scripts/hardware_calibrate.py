@@ -733,7 +733,8 @@ def admission_thresholds(cfg: dict[str, Any], ceiling_gb: float) -> dict[str, An
     """The engine's ADMISSION SOFT TARGET and HARD guard, derived from the ceiling reading and the engine's own
     threshold settings (BUG-1118 UPDATE 2026-10-30 22:36).
 
-    The engine evicts to fit an ADMISSION SOFT TARGET (= ceiling x soft_threshold), NOT the ceiling, and its hard
+    The engine's ADMISSION SOFT TARGET (= ceiling x soft_threshold) is the threshold a plan fits to, NOT the
+    ceiling (whether it EVICTS to reach it is engine.settings memory.*, BUG-1704), and its hard
     guard is ceiling x hard_threshold. The eviction sentence in the residency report is emitted against the soft
     target; the ceiling is never named as the eviction trigger (D-3273). Both fractions travel with their raw
     engine token so a reader sees the declared value, not only this file's arithmetic.
@@ -874,17 +875,29 @@ def residency(
     needed = sorted({pick["model"] for pick in roles.values() if pick.get("model")})
     total = round(sum(sizes.get(name, 0.0) for name in needed), 1)
     # BUG-1118 / D-3273: TWO thresholds, TWO questions. `usable_gb` is a PREFILL-SAFE planning budget
-    # (budget x max_resident_fraction - KV reserve), NOT the engine's eviction trigger. The engine evicts to fit
-    # an ADMISSION SOFT TARGET (ceiling x soft_threshold), which is what the caller hands in as `admission_gb`.
+    # (budget x max_resident_fraction - KV reserve), NOT the engine's eviction trigger. The ADMISSION SOFT TARGET
+    # (ceiling x soft_threshold) is what the caller hands in as `admission_gb`, and since BUG-1704 this file no
+    # longer claims the engine evicts to reach it: that is engine.settings memory.*, not a reading taken here.
     # Asserting eviction from the planning budget — or from the ceiling — is a verdict that claims more than its
-    # instrument measures. The eviction sentence is emitted ONLY against `admission_gb`; prefill-safety is a
-    # separate, differently-named claim. `admission_gb` falls back to `usable_gb` only when the caller has no
+    # instrument measures. The OVER-TARGET sentence is emitted ONLY against `admission_gb`, and since BUG-1704 it
+    # states what the target does NOT bound instead of asserting that the engine evicts (which is false on this
+    # host: eviction is disabled there); prefill-safety is a separate, differently-named claim. `admission_gb` falls back to `usable_gb` only when the caller has no
     # ceiling reading to hand (a selftest path); the report never runs that way.
     admission = usable_gb if admission_gb is None else float(admission_gb)
     if total > admission:
+        #: BUG-1704 / D-3273. This sentence used to read "the engine evicts between roles, so a call that crosses
+        #: roles pays a cold load" - a claim about ENGINE behaviour that this instrument never measures, and one
+        #: that was FALSE on the host it printed on (MEASURED 2026-11-23: `eviction disabled` in four
+        #: MemoryMonitor lines across both builds, `Evicting idle model` 0 times in the log). The arithmetic is
+        #: the instrument's own; the eviction behaviour belongs to the ENGINE's declared settings. So the note now
+        #: states the arithmetic and what follows from the target NOT bounding residency, and POINTS AT where the
+        #: behaviour is declared instead of asserting it - the same clause D-3273 clause 2 asks of every reader
+        #: that would otherwise infer.
         note = (
             f"the assigned WEIGHTS ({total} GiB) exceed the ADMISSION SOFT TARGET ({round(admission, 1)} GiB): "
-            f"the engine evicts between roles, so a call that crosses roles pays a cold load"
+            f"the target does not bound RESIDENCY, so a call that crosses roles ADDS a resident model instead of "
+            f"replacing one - whether the engine then sheds the previous one is ITS declared behaviour "
+            f"(engine.settings memory.*, config/engine.yaml), not a quantity this report measures"
         )
     elif total > usable_gb:
         note = (
@@ -1144,7 +1157,9 @@ def render(
             lines.append(
                 f"  admission        soft target {admission['soft_gb']} GiB (ceiling x {admission['soft']}); "
                 f"hard guard {admission['hard_gb']} GiB (ceiling x {admission['hard']}) — "
-                f"the engine evicts to fit the soft target, not the ceiling ({admission['soft_src']})"
+                f"the soft target is the admission THRESHOLD this plan fits to, and it sits BELOW the hard "
+                f"guard; whether the engine evicts to reach it is engine.settings memory.* (BUG-1704), not a "
+                f"quantity this report measures ({admission['soft_src']})"
             )
         if ceiling.get("planning") is not None:
             lines.append(f"  planning on      {planning_text(ceiling['planning'])}")

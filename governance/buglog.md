@@ -1,3 +1,7 @@
+**Not fixed here on purpose.** (a)-(c) are a code edit in the reporter plus a possible SEAT change, and a seat change
+on the same day as an engine change would put two moving variables in one receipt. This bug is filed with its
+measurement so the next act can be a single, attributable one.
+
 # Maxwell OS v3.0 — BUG LOG (tiered)
 
 > **Updated:** 2026-10-11 | **Archive (full history):** `archive/governance_pre_tiered_2026-09-03/buglog.md`
@@ -58897,6 +58901,46 @@ measuring, not assuming: seating `code` on the already-resident `Qwen3.6-35B-A3B
 33.1 GiB and inside the target, at the cost of the Coder's measured 41.66 vs 53.29 decode_tps — a trade an owner
 should price, with a coding-quality receipt, not a convenience decision.
 
-**Not fixed here on purpose.** (a)-(c) are a code edit in the reporter plus a possible SEAT change, and a seat change
-on the same day as an engine change would put two moving variables in one receipt. This bug is filed with its
-measurement so the next act can be a single, attributable one.
+**FIXED 2026-11-23 (limbs a and b, in one act).** Both false clauses are gone from the two places the report printed
+them, and the control that had LOCKED the false claim in was itself the defect - `assert "evicts between roles" in
+over["note"]` was a control asserting the bug (the inverse of BUG-492). It now asserts the opposite: the over-target
+note may NOT claim eviction, must name what the target does not bound, and must POINT AT the engine's declared setting
+(D-3273 clause 2). Live proof, `python3 scripts/hardware_calibrate.py`:
+`RESIDENCY 49.1 GiB of 43.5 GiB admission soft target — ... the target does not bound RESIDENCY, so a call that
+crosses roles ADDS a resident model instead of replacing one — whether the engine then sheds the previous one is ITS
+declared behaviour (engine.settings memory.*, config/engine.yaml), not a quantity this report measures`.
+25/25 controls green, 53/53 in the reading layer.
+
+**REMAINING (limb c — owner-gated).** The arithmetic is still over target (49.1 vs 43.5 GiB). Seating `code` on the
+already-resident `Qwen3.6-35B-A3B-oQ4e-mtp` would make the portfolio 33.1 GiB, inside the target, at the measured cost
+of 41.66 vs 53.29 decode_tps - a trade that needs a coding-quality receipt and an owner word, not a convenience.
+
+## BUG-1704 (HIGH, PARTIAL 2026-11-23) — limbs (a) and (b) fixed: the report states what the target does not bound and POINTS AT the setting; limb (c) is owner-gated
+
+**Status event, not a body edit** (BUG-572: the status slot is a position at a header boundary, never prose).
+
+**What was fixed, in one act.** Both false clauses are gone from the two places the report printed them: the
+RESIDENCY note and the `admission` line. Neither asserts eviction any more; each states the arithmetic and what
+follows from the admission target NOT bounding residency, and points at `engine.settings memory.*`
+(`config/engine.yaml`) for the behaviour itself — D-3273 clause 2, which this file's own docstring had already
+demanded while the code violated it.
+
+**The control had asserted the bug.** `scripts/hardware_calibrate_controls.py` contained
+`assert "evicts between roles" in over["note"]`, so the suite LOCKED the false claim in and any honest fix would
+have failed it. That is the inverse of BUG-492: not a control nothing runs, but a control that runs and enforces
+the defect. It is now inverted — the over-target note may not claim eviction, must name what the target does not
+bound, and must point at the declaration.
+
+**Verified.** 25/25 controls green (53/53 reading layer); ruff syntax+lint pass (the single I001 finding is
+pre-existing on HEAD, verified against HEAD's own copy); R5 whole-file reviewer gpt-oss-20b-MXFP4-Q8 APPROVE on both
+files. Live line, `python3 scripts/hardware_calibrate.py`:
+`RESIDENCY 49.1 GiB of 43.5 GiB admission soft target — ... the target does not bound RESIDENCY, so a call that
+crosses roles ADDS a resident model instead of replacing one — whether the engine then sheds the previous one is ITS
+declared behaviour (engine.settings memory.*, config/engine.yaml), not a quantity this report measures`.
+
+**Still open — limb (c), and it is an owner word.** The arithmetic remains over target: 49.1 GiB of assigned weights
+against a 43.5 GiB admission soft target, with eviction disabled, so those four artifacts accumulate. Seating `code`
+on the already-resident `Qwen3.6-35B-A3B-oQ4e-mtp` would make the portfolio 33.1 GiB and hence inside the target, at
+the measured price of 41.66 vs 53.29 decode_tps — a trade that needs a coding-quality receipt (the code seat is
+UNGATED today, so no quality evidence stands behind either choice) and the owner's word. The report now refuses to
+explain the excess away, which is the part that could be fixed without deciding.

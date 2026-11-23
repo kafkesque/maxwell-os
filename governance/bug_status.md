@@ -415,7 +415,7 @@ closure that no header event records (BUG-481). They stay counted OPEN - the hea
 | BUG-1700 | (HIGH) — S0 never asks whether a conversion PRODUCED A BOOK: 46 files carry under 200 prose words and one carries ZERO, yet every later | 1 | yes |
 | BUG-1701 | (HIGH) — the WORK boundary cannot be verified by content OR by title: measured class overlap makes every merge unfounded (2026-11-23) | 1 | yes |
 | BUG-1703 | (MED) — the measurement receipts declare exclusive EXECUTION but not exclusive RESIDENCY, and residency is the axis on which an 8k prefill | 1 | no |
-| BUG-1704 | (HIGH) — the seat report asserts "the engine evicts between roles" on a box where eviction is DISABLED, and the assigned portfolio's | 1 | no |
+| BUG-1704 | (HIGH) — the seat report asserts "the engine evicts between roles" on a box where eviction is DISABLED, and the assigned portfolio's | 2 | no |
 
 **HELD 2** id(s) the owner has DECIDED not to work now. They are
 not repaired and not hidden: they leave `open` so the burndown means what it says, and they

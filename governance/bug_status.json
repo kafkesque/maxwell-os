@@ -2,21 +2,21 @@
   "schema_version": "1.2",
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
-  "total_ids": 1547,
-  "open_n": 403,
-  "closed_n": 1142,
+  "total_ids": 1549,
+  "open_n": 404,
+  "closed_n": 1143,
   "held_n": 2,
   "c15_threshold": 5,
   "c15_must_append_to_handoffs": true,
   "divergent_n": 0,
-  "must_fix_n": 403,
+  "must_fix_n": 404,
   "waived_n": 0,
   "waived": [],
   "waiver_expired": [],
   "waiver_faults": [],
   "waiver_decision": "D-3613",
   "retake_n": {
-    "new_missing": 4,
+    "new_missing": 5,
     "legacy_missing": 352
   },
   "retake_gate_after_id": "BUG-1620",
@@ -4690,6 +4690,16 @@
         "qwen35_fa256_attention.py",
         "scripts/hardware_calibrate.py"
       ]
+    },
+    {
+      "id": "BUG-1707",
+      "title": "(MED) \u2014 the ISBN extractor emits malformed values (14, 11 and 17 digits), and a malformed \"fact\" manufactures a declared difference that",
+      "events": 1,
+      "retake": false,
+      "artifacts": [
+        "governance/same_work_content_candidates.json",
+        "scripts/detect_same_work_content.py"
+      ]
     }
   ],
   "closed": [
@@ -5834,7 +5844,8 @@
     "BUG-1693",
     "BUG-1696",
     "BUG-1699",
-    "BUG-1702"
+    "BUG-1702",
+    "BUG-1706"
   ],
   "held": [
     {

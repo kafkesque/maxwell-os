@@ -12,11 +12,11 @@ measurement so the next act can be a single, attributable one.
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1724 decisions (census stamp 9033c5f670899611, 2026-11-19) · 1547 bugs (403 open / 1142 closed / 2 held; highest OPEN = BUG-1705) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1724 decisions (census stamp 9033c5f670899611, 2026-11-19) · 1549 bugs (404 open / 1143 closed / 2 held; highest OPEN = BUG-1707) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1724 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 973 · ⚖ ratified 168 | closed: ✅ resolved 452 · ⚪ superseded 27 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1724, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 403 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 14 · 🟧 HIGH 124 · 🟨 MED 212 · 🟩 LOW 53 · UNLABELLED 0 (BUG-757) of 403 open.
+> Open BUGS by severity (population = the census's 404 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 14 · 🟧 HIGH 124 · 🟨 MED 213 · 🟩 LOW 53 · UNLABELLED 0 (BUG-757) of 404 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -69,7 +69,7 @@ measurement so the next act can be a single, attributable one.
 >
 > **Open bugs, most severe first:** 🟥 BUG-1679 · 🟥 BUG-264 · 🟥 BUG-464 · 🟥 BUG-465 · 🟥 BUG-468 · 🟥 BUG-475 · 🟥 BUG-484 · 🟥 BUG-524 · 🟥 BUG-559 · 🟥 BUG-638 · 🟥 BUG-642 · 🟥 BUG-650.
 >
-> _the face is a VIEW: 12 of 403 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 404 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 <!-- GOV-INDEX:END -->
 
 <!-- GOV-HISTORY:START (D-2981/D-2986) - below this line a face makes NO LIVE CLAIM: the INDEX sections are declared HAND INDEXES (row-joined on every run of the rail, never the authority) and the rest is DATED HISTORY (append-only). The DERIVED block above is the ONE authority for the current state. -->
@@ -58984,3 +58984,66 @@ version in `governance/calibration_receipts.jsonl`: install a candidate build, r
 `python3 scripts/hardware_calibrate.py --record <model> <model> <model>`, and take the NEWEST build whose Coder-30B
 decode holds >= 46.33 t/s. 0.8.2 first, 0.8.1 if 0.8.2 fails. Owner-gated because installing a build is an owner act;
 the measurement after each install is one command.
+
+## BUG-1706 (HIGH, FIXED 2026-11-23) — `classify()` returned DUPLICATE before it ever looked at the declared facts, so five works would have been retired as "copies" of a DIFFERENT expression (2026-11-23)
+
+**Severity:** HIGH. It is silent deletion of intellectual content, and it is the exact loss D-3628 was written to
+forbid: "WORK identity ONLY from declared bibliographic facts ... CONTENT admissible ONLY at the DUPLICATE boundary".
+
+**Measured** 2026-11-23 on `knowledge pipeline/checkpoints/works_table.json` (floor 500): the table reported 31
+DUPLICATE groups, and **FIVE of them contained members declaring CONFLICTING bibliographic facts** — 66 files, 35
+marked retirable, **1,464,094 prose words (~1.98 M tokens)**:
+
+    Mike Monteiro — Design Is a Job        isbn 9781937557041 != 9781937557058
+    Brad Frost — Atomic Design             isbn 9780998296609 != 9780998296616
+    Kalle Lasn — Culture jam               edition "First Edition" != "First Quill edition"
+    Avinash K. Dixit / Barry J. Nalebuff   isbn 9780393069952 != 97803930699521   (malformed, BUG-1707)
+    Kissinger / Schmidt / Huttenlocher     isbn 13978152937600502 != 9781529376005 (malformed, BUG-1707)
+
+**Root cause, one line of ordering.** `classify()` tested
+`if all(e["jaccard"] >= dup_floor ...): return "DUPLICATE"` **before** the rule
+`if any(e["declared_difference"] ...): return "EXPRESSION_CANDIDATE"`. Identical text therefore won every time, and a
+declared ISBN or edition statement could only speak when content had ALREADY failed to decide. The facts were
+computed, stored, and then ignored in the one case where they mattered.
+
+**Why the controls missed it.** `test_a_declared_year_difference_makes_it_an_expression` passes two texts built from
+DIFFERENT words ("alpa…" vs "beta…"), so it only ever proved that a fact speaks when content says nothing. It never
+built the dangerous case — identical text plus a conflicting fact — so the suite was green while the machine
+misfiled the content. (Same family as BUG-1704's control that asserted the bug: a control can encode the defect.)
+
+**Fix.** The declared-difference rule now runs FIRST, and content is left where D-3628 puts it — able to CONFIRM a
+duplicate, never to manufacture one past a fact that says otherwise. Two controls added, and PROVEN to discriminate
+against the pre-fix revision materialised from git (`git show HEAD:pipeline/build_works.py`), not against a replica
+(D-2646): conflicting-ISBN + identical text reads `DUPLICATE` on HEAD and `EXPRESSION_CANDIDATE` on the fix, while
+identical-text + agreeing-ISBN stays `DUPLICATE`. 12/12 controls green.
+
+**Effect, re-measured with the same floor.** DUPLICATE **31 -> 26**; EXPRESSION_CANDIDATE **55 -> 60**; retirements
+**34 -> 30 files**. Invariant now asserted over the table: zero DUPLICATE groups carry conflicting declared facts. The
+promotion also surfaced REAL edition pairs that were being called copies — The Design of Everyday Things
+(9780465050659 / 9780465072996), Laws of UX (9781098146962 / 9781492055310) — which is what the owner gate is for.
+
+## BUG-1707 (MED) — the ISBN extractor emits malformed values (14, 11 and 17 digits), and a malformed "fact" manufactures a declared difference that the classifier now honours (2026-11-23)
+
+**Severity:** MED. It does not corrupt anything by itself, but after BUG-1706 a malformed ISBN is now *load-bearing*:
+it routes a genuine duplicate to an owner case, and it would equally have masked a real edition conflict.
+
+**Measured** 2026-11-23, validating every ISBN in the works table against the ISBN-13 mod-10 and ISBN-10 mod-11
+checksums: three of the ten groups carrying ISBN conflicts hold at least one value that is not an ISBN at all —
+`97803930699521` (14 digits, The Art of Strategy), `06881565681` (11 digits, Culture Jam), `13978152937600502`
+(17 digits, The Age of AI). One of them is visibly a 13-digit ISBN with a stray leading `1` and a lost digit: the
+signature of a scrape, not of a book.
+
+**Why it matters.** D-2957 says ABSENCE is not a difference; a malformed value is absence wearing a value's clothes.
+Both consumers that read it — the duplicate detector's `front_matter_facts` and `build_works` — test `if a and b and
+a != b`, which cannot tell "two editions" from "one real number and one OCR accident".
+
+**Fix (its own act, at the fact boundary).** Validate at the point the fact is EXTRACTED, not at each consumer: a
+value that fails its checksum becomes `None` (absent, per D-2957) and is counted, so the extraction defect is visible
+as a metric instead of silently steering identity. Put it in one home beside `front_matter_facts`
+(`scripts/detect_same_work_content.py`) so both consumers inherit it, and add the three measured strings above as
+known-answer controls.
+
+**Blast radius, stated before the edit.** `front_matter_facts` feeds the duplicate detector's declared-fact columns
+and `governance/same_work_content_candidates.json`; making malformed values `None` can only remove a declared
+difference, never add one, so every affected group can move toward DUPLICATE and none toward EXPRESSION. That is the
+direction that needs the owner gate, which is why this is filed rather than folded into BUG-1706.

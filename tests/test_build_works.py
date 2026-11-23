@@ -93,6 +93,33 @@ def test_a_declared_year_difference_makes_it_an_expression(tmp_path: Path) -> No
     assert "year" in ev[0]["declared_difference"]
 
 
+def test_a_declared_isbn_conflict_beats_identical_text(tmp_path: Path) -> None:
+    """BUG-1706 — content may not overrule a DECLARED fact, even at jaccard 1.0.
+
+    The old order returned DUPLICATE before any declared check ran, and MEASURED 2026-11-23 the real corpus held
+    FIVE such groups (66 files, 35 marked retirable) whose copies declare DIFFERENT ISBNs: Design Is a Job
+    (9781937557041 vs 9781937557058), Atomic Design (9780998296609 vs 9780998296616), The Art of Strategy,
+    Culture Jam (two edition statements), The Age of AI. Retiring those loses a different EXPRESSION.
+    This control uses IDENTICAL text on purpose: on the old ordering it returns DUPLICATE and FAILS here.
+    """
+    a = " ".join(f"alpha{i}" for i in range(400))
+    members = _members(tmp_path, [a, a])  # jaccard 1.0 — the duplicate floor is satisfied
+    members[0]["facts"]["isbn"] = "9781937557041"
+    members[1]["facts"]["isbn"] = "9781937557058"
+    klass, ev = classify(members)
+    assert klass == "EXPRESSION_CANDIDATE", (klass, ev)
+    assert "isbn" in ev[0]["declared_difference"], ev[0]
+
+
+def test_identical_text_and_agreeing_facts_is_still_a_duplicate(tmp_path: Path) -> None:
+    """The ordering fix must not destroy the legitimate case: same text AND same declared fact is a copy."""
+    a = " ".join(f"alpha{i}" for i in range(400))
+    members = _members(tmp_path, [a, a])
+    members[0]["facts"]["isbn"] = "9781937557041"
+    members[1]["facts"]["isbn"] = "9781937557041"
+    klass, _ = classify(members)
+    assert klass == "DUPLICATE", klass
+
 def test_absence_is_not_a_declared_difference(tmp_path: Path) -> None:
     """D-2957: one side declaring 2011 and the other declaring NOTHING is not a disagreement."""
     a = " ".join(f"alpa{i}" for i in range(400))

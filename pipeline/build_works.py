@@ -39,6 +39,7 @@ sys.path.insert(0, str(_PROJECT_ROOT))  # D-2646: `scripts/lib` is importable on
 
 from pipeline.book_metadata import _unicode_fold, normalize_author  # noqa: E402
 from pipeline.conversion_coverage import measure, works_config  # noqa: E402
+from pipeline.io_guard import safe_write  # noqa: E402
 from pipeline.keeper_election import elect_keeper, format_rank  # noqa: E402
 from pipeline.pipeline_paths import BOOKS_DIR, CHECKPOINT_DIR  # noqa: E402
 from scripts.detect_same_work_content import _load_config as _detector_config  # noqa: E402
@@ -134,12 +135,20 @@ def classify(members: list[dict[str, Any]]) -> tuple[str, list[dict[str, Any]]]:
 
     if len(members) < 2:
         return "SINGLETON", evidence
+    #: D-3628 / BUG-1706: a DECLARED bibliographic difference is checked FIRST, because content may not overrule it.
+    #: This used to sit three rules down, so `all(jaccard >= dup_floor)` returned DUPLICATE *before* anyone looked
+    #: at the facts — and MEASURED 2026-11-23 the real corpus had FIVE such groups: 66 files, 35 of them marked
+    #: retirable, on copies that declare DIFFERENT ISBNs (Design Is a Job 9781937557041 vs 9781937557058; Atomic
+    #: Design 9780998296609 vs 9780998296616). Retiring those is not deduplication, it is silent deletion of a
+    #: different EXPRESSION — the exact loss BUG-1699 already cost once. Work identity comes from DECLARED facts;
+    #: content is admissible only at the DUPLICATE boundary, which means it may CONFIRM a duplicate and never
+    #: manufacture one past a fact that says otherwise.
+    if any(e["declared_difference"] for e in evidence):
+        return "EXPRESSION_CANDIDATE", evidence
     if all(e["jaccard"] >= dup_floor and e["measurable"] for e in evidence):
         return "DUPLICATE", evidence
     if any(e["containment"] >= frag_floor and e["jaccard"] < dup_floor for e in evidence):
         return "FRAGMENT", evidence
-    if any(e["declared_difference"] for e in evidence):
-        return "EXPRESSION_CANDIDATE", evidence
     if any(e["jaccard"] >= expr_floor for e in evidence):
         return "EXPRESSION_CANDIDATE", evidence
     return "DISTINCT_COLLAPSED_KEY", evidence
@@ -302,7 +311,13 @@ def main(argv: list[str]) -> int:
         if out is None:
             raise SystemExit("--write needs a path")
         out.parent.mkdir(parents=True, exist_ok=True)
-        out.write_text(json.dumps(table, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+        #: C6: a world-mutating write goes through the verified atomic path (tempfile -> write -> fsync ->
+        #: os.replace -> read-back byte check), never `Path.write_text`. R5 REJECT 2026-11-23 and the reviewer was
+        #: right: this file had shipped the unverified write since it was written. `force_shrink=True` is DECLARED
+        #: because this is a FULL regeneration of a proposal table, not an append - a corpus that legitimately loses
+        #: a duplicate group must be able to write the smaller, truthful table - and the byte-count read-back inside
+        #: safe_write still refuses a truncated one (C16).
+        safe_write(out, json.dumps(table, indent=1, ensure_ascii=False) + "\n", force_shrink=True)
         print(f"wrote {out}")
     s = table["summary"]
     print(f"works: {s['works']} | books {s['books']} | stubs excluded {s['stubs_excluded']} | orphans {s['orphan_rows']}")

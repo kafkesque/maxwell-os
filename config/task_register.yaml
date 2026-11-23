@@ -6923,7 +6923,6 @@ tasks:
   gate: python3 scripts/check_stage_lineage.py - (1) The 2026-11-13 delta is identified field by field and receipted; an unexplained delta blocks the S6 upsert in T-409. (2) S5 and S6 are proven supersets
     of S4 on the DISTINCT id set, and the 1,050 S6-only rows are named by class. (3) No new code joins on fb_id without de-duplicating first; the rail refuses the pattern.
   source: BUG-1490, 2026-11-15
-  no_command_reason: instrument_missing
   narrowed:
   - gate:
       before: (1) The 2026-11-13 delta is identified field by field and receipted; an unexplained delta blocks the S6 upsert in T-409. (2) S5 and S6 are proven supersets of S4 on the DISTINCT id set, and
@@ -6939,6 +6938,13 @@ tasks:
       date: '2026-11-17'
       because: the 82-row triage verified this instrument name from the row's own words; D-3544 requires the declaration to NAME its instrument, and D-3547 makes the payment honest because the outstanding
         ceiling counts it
+  - no_command_reason:
+      before: instrument_missing
+      after: null
+      date: '2026-11-23'
+      because: 'THE INSTRUMENT WAS BUILT (2026-11-23): scripts/check_stage_lineage.py exists, so D-3547''s population expired by itself and the row is decidable - the reason is PAID, not waived. The rail
+        agreed in the same act: outstanding 63 -> 62 and MUST 15 -> 14, both ceilings shrunk in config/decidability.yaml. The task stays OPEN because an instrument makes the gate RUNNABLE, never PASSED
+        - clause (2)''s 1,050 S6-only rows named by class is still owed. Reading: governance/evidence/STAGE_LINEAGE_20261123.md'
 - id: T-411
   priority: SHOULD
   state: open

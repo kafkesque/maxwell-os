@@ -135,7 +135,10 @@ ceiling:
   #: the S0 provenance stamp is READ rather than decoration (BUG-1476/BUG-1477/D-3487), and it is CURRENTLY RED by
   #: design — 0 of 592 container rows carry the stamp, because every one was converted before the writer landed at
   #: d0f97b89 — because its subject is the incomplete state, not a boot-time gate.
-  outstanding_max: 63
+  #: SHRUNK 63 -> 62 (2026-11-23, T-410): `scripts/check_stage_lineage.py` was BUILT in that act, so the row that
+  #: named it stopped being owed the moment the file existed (D-3547's population expires by itself) and the reader
+  #: measured 62 over the live rows. A ceiling is a RECORD of the last measurement, so it falls with the debt.
+  outstanding_max: 62
   #: THE SAME SUM ON THE LOAD-BEARING SUBSET: 22 undecidable + 1 owed = 23. It needs its own because the pair above
   #: would still permit a MUST declaration to pay the load-bearing axis to zero: declaring all 22 MUST rows leaves the
   #: TOTAL outstanding at 70, but takes `must_undecidable_max` 22 -> 0. Two axes, two sums, and neither can be moved by
@@ -165,7 +168,9 @@ ceiling:
   #: SHRUNK 16 -> 15 (2026-11-19): the rail MEASURED 15 load-bearing owed rows, and a decidability ceiling is a
   #: RECORD of the last measurement, not a limit above it - the rail's own sentence - so the record is cut to what
   #: was measured in the same act. The gap 16 was the room a later edit could have used to let debt grow unnoticed.
-  must_outstanding_max: 15
+  #: SHRUNK 15 -> 14 (2026-11-23, T-410): the same act. T-410 is a MUST row and it left the owed axis when its
+  #: instrument landed; the MUST reading is 14 and this declaration may never sit above it.
+  must_outstanding_max: 14
 
 #: THE LICENCE MAP (T-445, BUG-1582, 2026-11-18). EMPTY IS THE CORRECT STATE AND AN EMPTY MAP DENIES EVERY RAISE.
 #: A raise costs a DECISION, and the decision must be minted in the SAME COMMIT that raises the ceiling: the rail

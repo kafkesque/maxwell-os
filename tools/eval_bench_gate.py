@@ -272,6 +272,33 @@ SET_ASIDE_KEYS = ("transport_error", "older_fixture_id", "other_generation_confi
                   "truncated_at_every_budget", "older_instrument", "other_engine", "other_draw")
 
 
+def residency_census(rows: list[dict[str, Any]]) -> dict[str, Any]:
+    """How many models were RESIDENT when each pooled row was taken - REPORTED, never filtered (BUG-1710 limb 2).
+
+    WHY IT REPORTS AND DOES NOT DECIDE. Residency is the condition BUG-1703 measured moving prefill 3.4% and decode
+    1.5% on its own, and it is the axis BUG-1710 cannot yet separate from sampling. Filtering on it would be a
+    POOLING POLICY nobody has declared (D-3631 clause 2, still owed an owner word), so this function only counts -
+    and a row that declares nothing is counted as `unrecorded` rather than assumed clean (D-2957: absent is not
+    zero, and not permissive). A stamp with no reader is the BUG-1541 shape; a reader that silently filters would be
+    worse, because a verdict nobody can attribute is not repaired by dropping the rows that would explain it.
+    """
+    residents: dict[str, int] = {}
+    unrecorded = 0
+    for row in rows:
+        residency = row.get("residency")
+        if not isinstance(residency, dict):
+            unrecorded += 1
+            continue
+        key = str(residency.get("loaded_count")) if residency.get("loaded_count") is not None else "unreadable"
+        residents[key] = residents.get(key, 0) + 1
+    return {
+        "residents_when_read": dict(sorted(residents.items())),
+        "unrecorded": unrecorded,
+        "why": ("a CENSUS of the condition each pooled row declares, not a filter: a residency filter would be a "
+                "pooling policy nobody has declared"),
+    }
+
+
 def newest_draw_tag(records: list[dict[str, Any]], model: str, suite: str) -> str:
     """Return the DRAW LABEL of the most recently appended row for this cell (BUG-1710).
 
@@ -545,6 +572,12 @@ def _bench_gate(model: str, *, gate_id: str, suite: str, config_path: Path, rece
             if "got=" + word in detail:
                 return word if "gold=" + word not in detail else "MATCH"
         return None
+
+    #: BUG-1710 limb 2: THE CONDITIONS THE POOLED ROWS DECLARE, counted and never filtered. A stamp with no reader
+    #: is the BUG-1541 shape ("provenance.tier" carried into a dict nobody looked at), and a FILTER would be a
+    #: policy nobody declared - so this REPORTS what the population ran under and decides nothing. Historical rows
+    #: carry no stamp and are counted as `unrecorded`, which is a reading (D-2957: absent is not zero).
+    conditions_census = residency_census(rows)
 
     n = len(rows)
     ok = 0
@@ -827,6 +860,8 @@ def _bench_gate(model: str, *, gate_id: str, suite: str, config_path: Path, rece
         # cannot name its draw is a verdict about "a run", and there is no such object.
         "draw": draw,
         "rows_other_draw": set_aside.get("other_draw", 0),
+        # BUG-1710 limb 2: the consumer of the residency stamp - a census of the condition, not a filter.
+        "conditions": conditions_census,
         "reasons": reasons,
     }
 

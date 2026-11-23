@@ -794,9 +794,15 @@ def gate_one(rel: str, cfg: dict, tier_name: str, no_llm: bool, context: list, m
     #: had never been shown, and changed its verdict when shown the callee's own source - so this is not an
     #: improvement to the prompt, it is the missing half of the QUESTION.
     derived, derived_census = derived_inputs(rel, cfg, region=diff_path)
+    #: BUG-1713: the derived input is AUTHORED BY THIS DOOR (a docstring and the contracts of the names the subject
+    #: calls), not by the author of the change - it travels on its own list so the verdict row can say so. MEASURED on
+    #: the fix's first attempt: it was routed with the author's inputs and would have made EVERY draw read `steered`,
+    #: because a derived contract is never the staged diff. The origin of an input is a fact about who wrote it, and
+    #: this door wrote this one.
+    gate_authored: list = []
     if derived is not None:
-        context = list(context) + [derived]
-        context_rows, context_faults = context_census(context)
+        gate_authored = [derived]
+        context_rows, context_faults = context_census(list(context) + gate_authored)
         if context_faults:
             raise SystemExit("FAIL-CLOSED (" + "scripts/r5_review_gate.py" + "): a DERIVED input could not be"
                              " accounted for: " + "; ".join(map(str, context_faults)))
@@ -821,10 +827,15 @@ def gate_one(rel: str, cfg: dict, tier_name: str, no_llm: bool, context: list, m
         "--task", str(cfg["task"]).strip(),
         "--max-tokens", str(max_tokens),
         "--out", str(cfg["verdict_journal"]),
-        "--context-file", str(evidence),
+        "--gate-context-file", str(evidence),
     ]
+    #: BUG-1713: the author's inputs and this door's own are the SAME text to the reviewer and different EVIDENCE to
+    #: a reader - so they travel on separate flags and land on the row with different `origin`. The evidence file
+    #: above is authored here; these are the ones the caller passed.
     for extra in context:
         reviewer_argv += ["--context-file", str(extra)]
+    for extra in gate_authored:
+        reviewer_argv += ["--gate-context-file", str(extra)]
     if diff_path is not None:
         #: D-3512: the SOURCE becomes the change and the file rides along as CONTEXT. BUG-1536: that sentence used to
         #: say the truncation "is declared on the receipt" while the receipt recorded only the FULL byte count - a
@@ -841,7 +852,7 @@ def gate_one(rel: str, cfg: dict, tier_name: str, no_llm: bool, context: list, m
                 " reviewer would be asked the WHOLE-FILE question about a DIFF - an abstention by construction, which"
                 " would then be recorded as if the change had been judged (D-3514)",
             )
-        reviewer_argv += ["--source-file", str(diff_path), "--scope", str(scope), "--context-file", rel,
+        reviewer_argv += ["--source-file", str(diff_path), "--scope", str(scope), "--gate-context-file", rel,
                           "--task", diff_task]
     _emit("  reviewer " + str(cfg["tiers"][tier_name]["reviewer"]) + "  budget " + str(max_tokens) + " tokens")
     proc = subprocess.run(reviewer_argv, cwd=str(REPO), capture_output=True, text=True, timeout=1800)

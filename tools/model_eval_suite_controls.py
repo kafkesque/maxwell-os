@@ -45,8 +45,10 @@ from model_eval_suite import (  # noqa: E402  (the harness owns the rules these 
     _instrument_fp,
     _row_key,
     ceiling_reasons,
+    conditions,
     newest_draw_tag,
     pool_decision,
+    residency_census,
     population_reconciliation,
     tier_gate_reasons,
 )
@@ -299,6 +301,36 @@ def _selftest() -> int:
 
     print(("ok " if failures == before else "FAILED ") + "draw-identity controls: "
           + str(n_draw - (failures - before)) + "/" + str(n_draw), flush=True)
+
+    # ── THE CONDITIONS OF A READING (BUG-1710 limb 2) ────────────────────────────────────────────────────────────
+    # A stamp nobody reads is the BUG-1541 shape, so the census is a control too - and the census must REPORT what a
+    # row declares rather than filter on it, because a residency filter would be a pooling policy nobody declared.
+    before = failures
+    n_cond = 0
+
+    def _n(label: str, got: Any, want: Any) -> None:
+        """Count this block's controls, for the same reason `_c` does."""
+        nonlocal n_cond
+        n_cond += 1
+        check(label, got, want)
+
+    live = conditions()
+    _n("the row's conditions always carry BOTH residency and settings, even when the pool cannot be read",
+       sorted(live.keys()), ["residency", "settings"])
+    _n("a condition that cannot be read is REPORTED on the row, never omitted (C16)",
+       isinstance(live.get("residency"), dict), True)
+    _n("the residency census counts a row that declares nothing as UNRECORDED, not as clean (D-2957)",
+       residency_census([{"id": "a"}, {"id": "b", "residency": None}])["unrecorded"], 2)
+    _n("the census groups the pooled rows by how many models were resident when each was read",
+       residency_census([{"residency": {"loaded_count": 0}}, {"residency": {"loaded_count": 1}},
+                         {"residency": {"loaded_count": 1}}])["residents_when_read"], {"0": 1, "1": 2})
+    _n("a residency dict with no count reads UNREADABLE rather than being counted as zero residents",
+       residency_census([{"residency": {"error": "boom"}}])["residents_when_read"], {"unreadable": 1})
+    _n("the census declares itself a REPORT and not a filter - a filter would be an undeclared pooling policy",
+       "not a filter" in str(residency_census([])["why"]), True)
+
+    print(("ok " if failures == before else "FAILED ") + "conditions controls: "
+          + str(n_cond - (failures - before)) + "/" + str(n_cond), flush=True)
 
     # ── THE POPULATION RECONCILIATION (BUG-1369) ──────────────────────────────────────────────────────────────
     # A cell may only publish a rate over a population that reconciles with its INSTRUMENT. Every control below

@@ -47822,3 +47822,45 @@ decisions:
   - D-3355
   - D-3414
   - D-3629
+- id: D-3632
+  date: '2026-11-23'
+  state: RESOLVED
+  category: INSTRUMENT INTEGRITY / REVIEW PROVENANCE (D-3630, D-3631, D-3352, D-3318, BUG-1713, BUG-1712)
+  bugs:
+  - BUG-1713
+  - BUG-1712
+  - BUG-1710
+  files:
+  - scripts/r5_code_review.py
+  - scripts/r5_review_gate.py
+  - scripts/check_r5_verdicts.py
+  - scripts/check_r5_verdicts_controls.py
+  title: 'A RECEIPT NAMES WHO SUPPLIED EACH INPUT - the harness''s own context is never an argument, an UNDECLARED origin is read as the author''s, and "cannot tell" is a REFUSAL CLASS of its own rather
+    than a quiet `cold`: D-3630''s rule was INERT on its first live use because the rail read a key the journal never writes and the journal recorded no digest'
+  decision: '(1) D-3630 REMAINS IN FORCE AND IS NOT SUPERSEDED; what is repaired is the WIRE it was written against. MEASURED 2026-11-23 on the rule''s first live use: `scripts/check_r5_verdicts.py#context_reading`
+    read `draw.get("context_files")` - the name the GATE''s receipt uses - while the VERDICT journal is written by `scripts/r5_code_review.py`, which records `context_inputs`. Over 1,554 journal rows, 0
+    carried `context_files` and 390 carried `context_inputs`, so every draw classified `cold`: the refusal direction could not fire, the admissibility direction could not be distinguished, and three approvals
+    taken with their staged diff in front of the model were admitted as cold ones. The eight controls that certified the rule all passed, because they synthesised the key the READER expected instead of
+    the key the WRITER emits. (2) EVERY CONTEXT INPUT A DRAW IS GIVEN CARRIES ITS DIGEST AND ITS ORIGIN ON THE VERDICT ROW ITSELF. A digest is what makes "is what was supplied the staged change itself?"
+    decidable at all (a path can be edited into agreement with a later claim; a digest cannot), and a row that requires a JOIN to a sibling artifact to know what it means is not a receipt. The join was
+    considered and refused: the two journals carry no shared draw id, and re-drawing one digest is now NORMAL (BUG-1710/D-3631), so the join would degrade into a fingerprint guess within a week - a guess
+    generator, which is the opposite of provenance. (3) THE ORIGIN VOCABULARY IS `operator` | `gate`. A reviewer is handed BOTH the author''s inputs and the HARNESS''s own (the rendered evidence, the contracts
+    derived from the subject''s own declarations, and the whole file riding along at diff scope), and the harness''s inputs are never arguments. A reader that counted them would read every draw in the repository
+    as steered and refuse everything; the gate now declares them on their own flag (`--gate-context-file`), never by path-sniffing, because a receipt that INFERS who wrote an input from where the file lives
+    is a receipt that can be argued with. (4) AN INPUT THAT DECLARES NO ORIGIN IS READ AS THE AUTHOR''S. The reverse default would restore the inert rule at a stroke: a harness input misread costs a re-draw,
+    an argument misread costs the guarantee. (5) `unprovenanced` IS A FOURTH READING AND A REFUSAL. Context carrying no digest is the state in which the rail CANNOT TELL, and "cannot tell" is not an admissibility.
+    It is deliberately NOT folded into `steered`, which asserts that the reviewer was argued at - a conclusion the evidence for such a row does not support, and a wrong remedy (change the context) instead
+    of the right one (draw again from a writer that records one). (6) ADMISSIBILITY IS DECLARED, NOT SPELLED: `ADMISSIBLE_CONTEXTS = ("cold", "diff")` sits beside the closed vocabulary, so a refusal class
+    added later cannot be read as an admissibility by an equality test against one word. (7) A CONTROL OF A JUNCTION MUST TEST THE WIRE. One new control reads the WRITER''s source AST and asserts every
+    key the rail depends on (`path`, `sha256_16`, `origin`) is a key `load_context` actually emits; a second asserts the rail reads `context_inputs` and never `context_files`. Static on purpose: importing
+    the door under test would build a second module object (the BUG-492 lesson), while the defect being guarded is a NAME - and a name is in the source exactly.'
+  reason: 'The owner''s standing instruction is that no act may leave a claim in the register that its own instrument cannot keep. D-3630 had been minted two hours earlier with 8 controls green and both
+    entry points at 96/96; the first three approvals taken under it exposed the rule as inert, in the PERMISSIVE direction, and the only reason it was caught is that the rail''s green line was supposed
+    to print a context tally that it did not print. The general shape is the session''s most expensive one and this is its third instance in one sitting (a `fatal` health control red for hours across commits
+    reported green; a `/7` denominator over ten checks; a control asserting the reader''s belief about a writer''s output): AN ALARM NOBODY CONSUMES IS INDISTINGUISHABLE FROM A PASS. The repair is deliberately
+    three small edits and no new mechanism - a digest and an origin on the row, one flag to declare the harness''s own inputs, one declared admissibility set, one refusal class - because the alternative
+    (a cross-journal join, or a path heuristic) buys a cheaper patch in exchange for a weaker claim. The cost was paid honestly and is disclosed on the bug: the three approvals were re-drawn, and the earlier
+    rows cannot be reclassified because the journal is append-only and their digests were never recorded.'
+  does_not_supersede:
+  - D-3630
+  - D-3631

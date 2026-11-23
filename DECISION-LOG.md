@@ -13,9 +13,9 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1727 decisions (census stamp 9e37432296afbe85, 2026-11-19) · 1554 bugs (409 open / 1143 closed / 2 held; highest OPEN = BUG-1712) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1728 decisions (census stamp a31b33a80abf167a, 2026-11-19) · 1555 bugs (409 open / 1144 closed / 2 held; highest OPEN = BUG-1712) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1727 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 973 · ⚖ ratified 168 | closed: ✅ resolved 455 · ⚪ superseded 27 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1727, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1728 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 973 · ⚖ ratified 168 | closed: ✅ resolved 456 · ⚪ superseded 27 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1728, D-2987/BUG-765)
 >
 > Open BUGS by severity (population = the census's 409 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 14 · 🟧 HIGH 127 · 🟨 MED 214 · 🟩 LOW 54 · UNLABELLED 0 (BUG-757) of 409 open.
 >
@@ -18581,3 +18581,36 @@ The owner asked for two things in one breath: make the principle phrasing "senti
 **WHAT COMES FIRST.** Stamp **residency and the settings digest on EVAL rows** as BUG-1703 limb (a) did for calibration rows — until then sampling cannot be separated from cache state and 7-of-80 is a disagreement with no attribution. Then **one paired draw** (warm versus `clean_pool`, `--rerun-tag`). Then **declare the pooling rule** in `bench` and decide the seat on a pooled reading. Rolling the engine back is refused (D-3629 clause 6).
 
 **NOT CLAIMED.** That the reviewer is worse than 0.10 with 95% confidence (6/40 sits at roughly [0.057, 0.298]). That two-run agreement qualifies the seat (both runs crossed). That the bench measures what the commit boundary does (production re-draws an abstention up to `max_draws` 3; the bench scores exactly one draw).
+## D-3632 (2026-11-23) — A RECEIPT NAMES WHO SUPPLIED EACH INPUT, and "cannot tell" is a refusal class rather than a quiet `cold`
+
+**What D-3630 was written against, and what it actually hit.** D-3630 says a review context may POINT at the change and
+may never ARGUE for it, and it was minted with eight controls green and 96/96 on both entry points. Twenty minutes
+later the first three approvals taken under it — each supplied with its own staged diff, the lawful `diff` context —
+were classified `cold` by the rail. The one thing that caught it was a green line that failed to print a tally it was
+supposed to print.
+
+**The defect was a name and a missing field, not a decision.** The rail read `draw.get("context_files")`, the name the
+**gate's** receipt uses. The **verdict journal** is written by `scripts/r5_code_review.py`, which records
+`context_inputs`. Over 1,554 rows: zero carried `context_files`, 390 carried `context_inputs`. So the rail's only
+input was always empty, every draw was `cold`, and the refusal direction could not fire. Under the right name the
+question was still undecidable, because the journal recorded `{path, chars_supplied, chars_used, truncated,
+max_chars}` and **no digest** — the digest existed only on the sibling artifact.
+
+**Why the controls certified it.** They synthesised `context_files=[{"sha256_16": ...}]`: the shape the *reader*
+expected. A control that asserts a reader's belief about a writer is a control of the belief, not of the wire.
+
+**What changed, and what deliberately did not.** A digest and an `origin` per input on the verdict row; a
+`--gate-context-file` flag so the harness declares its own inputs instead of having them inferred from a path; a
+declared `ADMISSIBLE_CONTEXTS`; and a fourth reading, `unprovenanced`, for the state in which the rail cannot tell.
+Three small edits, no new mechanism. A cross-journal join was considered and refused: the journals share no draw id,
+and re-drawing one digest is now normal (BUG-1710/D-3631), so the join would become a fingerprint guess — a guess
+generator inside the one rail whose job is to refuse guesses.
+
+**Paid, not waived.** The three approvals were re-drawn through the fixed gate and all three read `diff=3` on the green
+line — the rule working end to end for the first time. The earlier rows cannot be reclassified: the journal is
+append-only and their digests were never recorded. That is the cost of having recorded a claim instead of a reading.
+
+**The shape, named once more for the register.** This is the third instance in one sitting of the same failure — a
+`fatal` health control red for hours across commits reported "6/6 green, 12/12 rails"; a `/7` denominator over ten
+checks; a control asserting the reader's belief about the writer. **An alarm nobody consumes is indistinguishable from
+a pass**, and the fix is never a louder alarm; it is a consumer.

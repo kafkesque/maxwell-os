@@ -505,6 +505,14 @@ def selftest() -> int:
               and r_over[0]["chars_supplied"] == 400 and len(c_over[0][1]) == 40, r_over[0])
         check("a MISSING context input is REFUSED by this door too, never silently dropped (BUG-1536 limb b)",
               raises(lambda: load_context(["nope.md"], 40, Path(td))), "refused")
+        #: BUG-1713: the two fields a commit rail needs in order to ask "was this approval shown a POINTER at the
+        #: change or an ARGUMENT for it?". Both directions, because the failure was a field that was silently absent
+        #: and a rail that silently read its absence as the permissive answer.
+        g_at, g_rows = load_context(["small.md"], 40, Path(td), origin="gate")
+        check("every context row carries the DIGEST of the bytes supplied, so the input's identity survives the file",
+              r_at[0]["sha256_16"] == hashlib.sha256(("x" * 40).encode("utf-8")).hexdigest()[:16], r_at[0]["sha256_16"])
+        check("a context row DECLARES its origin, and the two origins are not interchangeable (BUG-1713)",
+              r_at[0]["origin"] == "operator" and g_rows[0]["origin"] == "gate", (r_at[0]["origin"], g_rows[0]["origin"]))
 
     _z, zw_facts = fence_object("SCRIPT x.py", "value = 1\u200b" + chr(10))
     check("invisible characters are STRIPPED AND COUNTED, so the row can say the judged bytes differ from the digest's",
@@ -545,7 +553,7 @@ def selftest() -> int:
     return 0 if all(results) else 1
 
 
-def load_context(rels: list, cap: int, root: Path) -> tuple[list, list]:
+def load_context(rels: list, cap: int, root: Path, origin: str = "operator") -> tuple[list, list]:
     """Read every declared context input, CUT each at `cap`, and CENSUS the cut. REFUSES a missing input.
 
     PURE apart from reading, and separated from `main` ON PURPOSE (BUG-492): the silent `[:6000]` and the silent
@@ -557,8 +565,19 @@ def load_context(rels: list, cap: int, root: Path) -> tuple[list, list]:
     and a caller that cannot supply it must refuse (see main). Truncating on a fallback number is how the literal
     survived this long.
 
+    WHAT WAS SHOWN, AND BY WHOM (BUG-1713, measured 2026-11-23). D-3630 made a commit rail refuse an approval whose
+    context ARGUES for the change rather than pointing at it, and it could not: this row carried a path and two char
+    counts and NO DIGEST, so the rail's "is every supplied input the staged change itself?" was undecidable and it
+    fell back to `cold` on every draw - permissive, and silent. The digest is what makes the question decidable
+    (a path can be edited later; a digest cannot be edited into agreement), and `origin` is what makes it answerable
+    at all: this door supplies BOTH the author's inputs and the harness's own (the rendered evidence, the derived
+    contracts, the whole file riding along at diff scope), and only the AUTHOR's can be an argument. An input that
+    does not declare its origin is read as the author's - the fail-closed direction, because a harness input
+    misread as an argument costs a re-draw while an argument misread as harness noise costs the guarantee.
+
     Returns:
-        ([(rel, body)] for the prompt, [{path, chars_supplied, chars_used, truncated, max_chars}] for the receipt).
+        ([(rel, body)] for the prompt, [{path, sha256_16, chars_supplied, chars_used, truncated, max_chars,
+        origin}] for the receipt).
     """
     context: list = []
     rows: list = []
@@ -572,8 +591,10 @@ def load_context(rels: list, cap: int, root: Path) -> tuple[list, list]:
         supplied: str = candidate.read_text(encoding="utf-8")
         used: str = supplied[:cap]
         context.append((str(rel), used))
-        rows.append({"path": str(rel), "chars_supplied": len(supplied), "chars_used": len(used),
-                     "truncated": len(used) < len(supplied), "max_chars": cap})
+        rows.append({"path": str(rel),
+                     "sha256_16": hashlib.sha256(supplied.encode("utf-8")).hexdigest()[:16],
+                     "chars_supplied": len(supplied), "chars_used": len(used),
+                     "truncated": len(used) < len(supplied), "max_chars": cap, "origin": origin})
     return context, rows
 
 
@@ -596,6 +617,10 @@ def main() -> int:
     ap.add_argument("--context-file", action="append", default=[],
                     help="file the reviewer needs to judge this script (repeatable); a config-driven "
                          "script cannot be judged from its source alone and the reviewer will say INSUFFICIENT")
+    ap.add_argument("--gate-context-file", action="append", default=[],
+                    help="a context input THIS DOOR authored, not the author (the rendered evidence, the derived "
+                         "contracts, the whole file riding along at diff scope); recorded with origin=gate so a "
+                         "commit rail can tell a pointer at the change from an argument for it (BUG-1713)")
     ap.add_argument("--max-tokens", type=int, default=1400,
                     help="reviewer output budget; too small truncates the verdict JSON (UNPARSED)")
     ap.add_argument("--tier", default=None,
@@ -627,7 +652,15 @@ def main() -> int:
             "FAIL-CLOSED (C12/C16): config/r5_review_gate.yaml#context_inputs.max_chars is not declared, so this door"
             " cannot say how much of a context input the reviewer would actually read - and an undeclared slice is"
             " exactly the silent truncation BUG-1536 records.")
-    context, ctx_rows = load_context(args.context_file, ctx_cap, REPO)
+    #: BUG-1713: the harness's OWN inputs (the rendered evidence, the derived contracts, and the whole file riding
+    #: along at diff scope) are loaded FIRST and tagged `gate`, so the prompt stays ordered evidence-then-author
+    #: while the receipt keeps the two populations separable. TWO FLAGS, NOT A PATH PREFIX: a receipt that INFERS
+    #: who wrote an input from where it lives is a receipt that can be argued with, and the whole reason this field
+    #: exists is that the answer must be readable years later by someone who was not here.
+    gate_context, gate_rows = load_context(args.gate_context_file, ctx_cap, REPO, origin="gate")
+    context, ctx_rows = load_context(args.context_file, ctx_cap, REPO, origin="operator")
+    context = gate_context + context
+    ctx_rows = gate_rows + ctx_rows
     for row in ctx_rows:
         if row["truncated"]:
             print("  context    " + str(row["path"]) + "  CUT to " + str(row["chars_used"]) + " of "

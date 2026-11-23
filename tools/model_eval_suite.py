@@ -220,6 +220,38 @@ def engine_version() -> str | None:
         return None
 
 
+def conditions() -> dict:
+    """THE CONDITIONS OF THE READING: the engine's RESIDENCY and the SETTINGS digest, on every eval row.
+
+    WHY THIS LIMB EXISTS (BUG-1710 limb 2, D-3631). MEASURED 2026-11-23: two full draws of the same 80-item
+    instrument, same build 0.8.1/3845, same generation config, same instrument fingerprint, two hours apart,
+    disagreed on 12 verdicts (5 toward the gold verdict, 7 away). Temperature is 0.0, so the residual is either
+    engine nondeterminism or RESIDENCY / PROMPT-CACHE state - and the two could not be separated, because the
+    measurement layer that decides seat qualification was the ONE layer whose rows did not declare the condition
+    they ran under. Calibration rows have carried both since BUG-1703 limb (a); eval rows carried neither.
+
+    READ THROUGH THE ONE HOME (D-3034), exactly as `engine_version` does: `scripts.hardware_calibrate.py` owns the
+    snapshot shapes and this file must not grow a second definition of them. BYTES, NOT GIB, for the same reason
+    it gives (a divisor is a literal this tree may not carry, C12).
+
+    A pool that cannot be read is REPORTED ON THE ROW and never omitted (C16) - `pool_snapshot` already returns
+    `{"error": ...}` rather than raising, and this wrapper adds the same convention for a failed import, so a row
+    whose residency is unknown says so instead of looking clean.
+    """
+    try:
+        from scripts.hardware_calibrate import (  # noqa: PLC0415 - deferred: keeps tools/ importable alone
+            _cfg,
+            pool_snapshot,
+            settings_digest,
+        )
+
+        cfg = _cfg()
+        return {"residency": pool_snapshot(cfg), "settings": settings_digest(cfg)}
+    except (ImportError, OSError, AttributeError, KeyError, SystemExit, ValueError) as exc:
+        failed = {"error": type(exc).__name__ + ": " + str(exc)[:120]}
+        return {"residency": dict(failed), "settings": dict(failed)}
+
+
 def _verify_config() -> tuple:
     """The generation levers this harness applies per model, resolved ONCE from config.
 
@@ -740,6 +772,7 @@ _BENCH_GATE_SURFACE = (
     "POOL", "SET_ASIDE_KEYS", "RATE_UNIT", "CEILING_KEYS", "TIER_FIELD", "TIER_UNDECLARED",
     "NA_POPULATION_INCOMPLETE", "_GATE_CONFIG", "_GATE_RECEIPT", "_PLAN_GATE_CONFIG",
     "tier_gate_reasons", "ceiling_reasons", "population_reconciliation", "pool_decision", "newest_draw_tag",
+    "residency_census",
     "_bench_gate", "reviewing_verdict_gate", "plan_quality_gate",
     "_report_gate", "_report_reviewer_gate", "_report_plan_quality_gate",
 )
@@ -992,7 +1025,11 @@ def main() -> int:
                        #: BUG-1710: the DRAW LABEL on the evidence row itself, for the same reason the engine is
                        #: there (BUG-1515): a row that cannot name its own draw cannot be pooled honestly or
                        #: excluded honestly, and the gate would have to guess which repeat it is reading.
-                       "tag": rerun_tag}
+                       "tag": rerun_tag,
+                       #: BUG-1710 limb 2: the RESIDENCY and the SETTINGS the reading was taken under, PER ITEM -
+                       #: per item because BUG-1703 measured residency accumulating INSIDE one run, so an
+                       #: end-of-run stamp would describe a condition most of the items never saw.
+                       **conditions()}
                 if reading.get("finish_reason") == "length":
                     # An exhausted truncation is a FAILURE — it was given retries up to the ceiling — and
                     # the flag keeps the reason visible on the record. It is excluded from n ONLY when

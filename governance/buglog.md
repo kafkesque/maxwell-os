@@ -12,9 +12,9 @@ measurement so the next act can be a single, attributable one.
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1727 decisions (census stamp 9e37432296afbe85, 2026-11-19) · 1554 bugs (409 open / 1143 closed / 2 held; highest OPEN = BUG-1712) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1728 decisions (census stamp a31b33a80abf167a, 2026-11-19) · 1555 bugs (409 open / 1144 closed / 2 held; highest OPEN = BUG-1712) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1727 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 973 · ⚖ ratified 168 | closed: ✅ resolved 455 · ⚪ superseded 27 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1727, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1728 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 973 · ⚖ ratified 168 | closed: ✅ resolved 456 · ⚪ superseded 27 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1728, D-2987/BUG-765)
 >
 > Open BUGS by severity (population = the census's 409 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 14 · 🟧 HIGH 127 · 🟨 MED 214 · 🟩 LOW 54 · UNLABELLED 0 (BUG-757) of 409 open.
 >
@@ -59684,3 +59684,108 @@ config and NOT applied to the control that pins it. That control is declared `fa
 and is run by `just health`, so **the health ladder has been red since deafc0e1 and nothing noticed.** The pin now
 names the live two-entry set, and the finding is recorded on the control itself: an act that changes a control's
 subject must edit the control, or the pin becomes a claim about a file nobody can stage.
+
+## BUG-1713 (HIGH, FIXED 2026-11-23c) — THE CONTEXT RULE WAS INERT ON ITS FIRST LIVE USE: the commit rail read a key the VERDICT JOURNAL never writes, and the journal recorded no digest, so three approvals taken with their staged diff in front of the model all read `cold`
+
+**WHAT WAS CLAIMED.** D-3630 landed this sitting: "a review context may POINT at the change and may never ARGUE for it",
+enforced at the commit boundary by `scripts/check_r5_verdicts.py#context_reading`, with 8 controls green and 96/96 on
+both entry points. The refusal direction was published and the admissibility direction was published.
+
+**WHAT WAS MEASURED, twenty minutes later, on its FIRST live use.** Three tool files were reviewed with their own
+staged diff supplied as `--context-file` — a lawful `diff` context under the very rule being landed. All three
+APPROVED. The rail then printed its green line and **did not print the context tally it was supposed to print**, which
+is the only reason this was caught: the tally had been written to print only when a non-`cold` mode appeared.
+
+**ROOT CAUSE, TWO DEFECTS IN ONE FIELD.**
+
+1. **THE WRONG KEY.** `context_reading` read `draw.get("context_files")`. That is the name the **gate's own receipt**
+   uses (`governance/r5_review_gate.jsonl`). The **verdict journal** (`governance/r5_reviews.jsonl`) is written by
+   `scripts/r5_code_review.py`, which records **`context_inputs`**. MEASURED over the whole journal: 1,554 rows, **0**
+   carrying `context_files`, 390 carrying `context_inputs`. So `files` was always empty, every draw classified `cold`,
+   and the rail could never return `diff` and could never refuse `steered`. **The rule was inert and the failure
+   direction was the permissive one.**
+2. **NO DIGEST.** Even under the right key, the row carried `{path, chars_supplied, chars_used, truncated, max_chars}`
+   and **no digest at all**, so the rule's one question — "is every supplied context the staged diff itself?" — was
+   undecidable. The digest existed only on the *other* artifact, the gate receipt.
+
+**WHY EIGHT CONTROLS PASSED.** They synthesised draws with `context_files=[{"sha256_16": ...}]` — the shape the
+*reader* expected. The *writer* emits `context_inputs` with no digest. Every control asserted the reader's belief
+about the wire instead of the wire. This is the session's own recurring defect class, one level up: a control that
+tests a function is not a control of the junction it depends on.
+
+**THE FIX (three files, one field each, no new mechanism).**
+
+- `scripts/r5_code_review.py#load_context` now records, per input, `sha256_16` of the bytes supplied **and** `origin`.
+  A second flag `--gate-context-file` carries the inputs THIS DOOR authored (the rendered evidence, the derived
+  contracts, and the whole file riding along at diff scope); `--context-file` stays the AUTHOR's. Two flags rather than
+  a path prefix, because a receipt that INFERS who wrote an input from where it lives is a receipt that can be
+  argued with.
+- `scripts/r5_review_gate.py` routes its own inputs to the new flag. No behaviour change: same text, same order-independent
+  content, one extra word on the row.
+- `scripts/check_r5_verdicts.py#context_reading` reads `context_inputs`, takes the AUTHOR's inputs only, and gains a
+  fourth reading, **`unprovenanced`** — context with no digest, which is neither admissible nor refusable on the
+  evidence and is therefore REFUSED. It is deliberately NOT folded into `steered`: `steered` asserts the reviewer was
+  argued at, and the evidence for an unprovenanced row does not support that claim. `ADMISSIBLE_CONTEXTS = ("cold",
+  "diff")` is now a declared constant, so a future refusal cannot be read as an admissibility by an `== "steered"`
+  test.
+
+**FAIL-CLOSED DEFAULT, stated because it is a choice.** An input that does not declare its origin is read as the
+AUTHOR's. The reverse default would restore the inert rule instantly. A harness input misread as an argument costs a
+re-draw; an argument misread as harness noise costs the guarantee.
+
+**THE CONTROLS NOW TEST THE WIRE.** 102/102 on both entry points, including two new junction controls: one reads the
+WRITER's source AST and asserts every key the rail depends on (`path`, `sha256_16`, `origin`) is a key
+`load_context` actually emits — static on purpose, because importing the door under test would build a second module
+object (the `_rail()` BUG-492 lesson) while the defect being guarded is a NAME; the other asserts the rail reads
+`context_inputs` and never `context_files`. Plus: the harness's own input alone reads `cold` (or every draw would
+refuse), and the harness's input BESIDE the author's diff still reads `diff` (noise does not spoil a pointer).
+
+**COST, PAID HONESTLY.** The three approvals were re-drawn through the fixed gate (~3 min each, no benchmark rerun);
+the earlier rows cannot be reclassified because the journal is append-only and their digests were never recorded —
+which is exactly why the field had to be added rather than joined for. All three re-draws read `diff=3` on the green
+line, which is the rule working end to end for the first time.
+
+**WHAT THIS DOES NOT CLAIM.** The rule still decides *admissibility of the context*, not the quality of the draw.
+BUG-1710 stands: one draw is not a verdict, and a `diff` approval taken once is one draw.
+
+
+## BUG-1710 (HIGH, PARTIAL 2026-11-23c) — limb (2) LANDED: the three-arm PAIRED DRAW refutes the residency hypothesis, and the seat is REFUSED three times by three independent draws
+
+**THE EXPERIMENT.** Three full 80-item draws of the SAME instrument (`d59ac2b451f33081`), engine 0.8.1/3845,
+cfg_fp `0691c43a1e3311f9`, temperature 0.0, differing in exactly one declared condition at a time:
+
+| arm | condition | false_approve | accuracy | verdict |
+|---|---|---|---|---|
+| run B (unlabelled) | pool warm, gpt-oss resident (12.68 GB of a 50.4 GB ceiling) | 6/40 = 0.1500 | 0.850 | REFUSED |
+| `warm` | same pool two hours later, residency verified (loaded_count 1) | 5/40 = 0.1250 | 0.825 | REFUSED |
+| `cleanpool` | pool SHED via the declared endpoint and READ BACK (loaded_count 0) | 5/40 = 0.1250 | 0.875 | REFUSED |
+
+**THE PAIR TEST, which is the part that decides.** Byte-identical prompts, same instrument:
+
+- unlabelled vs `warm`: **68/80 agree (85.0%)**, 12 flips (5 toward gold, 7 away)
+- unlabelled vs `cleanpool`: **68/80 agree (85.0%)**, 12 flips (7 toward, 5 away)
+- `warm` vs `cleanpool`: **67/80 agree (83.8%)**, 13 flips (8 toward, 4 away)
+
+**No pair is more alike than any other** — and the ONLY declared difference between the last pair is the residency
+condition, which moved MORE verdicts than the two hours of accumulated engine state between the first pair. A shared
+condition predicts that the pair differing in it agree LESS; it does not. **Residency is therefore REFUTED as the
+dominant cause of the flips: the noise is independent per draw, which is BUG-1710's own claim, now measured on the
+axis that was proposed to explain it away.**
+
+**WHAT THE THREE ARMS DO BUY.** The DECISION is stable while the item verdicts are not: 6/40, 5/40, 5/40 against a
+ceiling of 0.10 that tolerates 4 of 40. Every draw refuses the seat. That closes the question the T-362 corpus growth
+was meant to answer, and it is the first QUANTIFIED justification for D-3631's pooling rule: 5 and 6 both straddle a
+tolerated 4, so a candidate reviewer one item better than the incumbent could be seated or refused by the draw alone.
+
+**WHAT REMAINS UNEXPLAINED, and is now the honest next probe.** 12–13 flips per pair on byte-identical prompts at
+temperature 0.0. Every harness condition that can be declared is declared and equal; what is left is the ENGINE's own
+determinism (batching, kernel choice, numerics). That is a probe of the engine, not of this harness.
+
+**DISCLOSURE, because a row that omits its condition is a row that lies by silence.** The `warm` and `cleanpool` rows
+carry NO `residency` stamp: limb (2)'s `conditions()` landed AFTER arm 2 was launched. The residency claim above rests
+on the pool being read back BEFORE and AFTER the run at the harness level, not on the rows. Limb (2) makes every FUTURE
+row carry `residency` + `settings` per item, and `residency_census()` publishes the distribution on the gate verdict —
+as a CENSUS, never a filter, because a residency filter would be a pooling policy nobody has declared.
+
+**LIMB (2) CONTROLS.** pool_decision 13/13 (self-counting; the hardcoded `/7` denominator while ten checks ran is
+itself the BUG-757 shape and was removed), draw-identity 6/6, conditions 6/6.

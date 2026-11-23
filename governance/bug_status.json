@@ -2,9 +2,9 @@
   "schema_version": "1.2",
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
-  "total_ids": 1554,
+  "total_ids": 1555,
   "open_n": 409,
-  "closed_n": 1143,
+  "closed_n": 1144,
   "held_n": 2,
   "c15_threshold": 5,
   "c15_must_append_to_handoffs": true,
@@ -4748,7 +4748,7 @@
     {
       "id": "BUG-1710",
       "title": "(HIGH, OPEN 2026-11-23) \u2014 ONE DRAW IS NOT A VERDICT, MEASURED ON OUR OWN GATE: 7 of 80 item verdicts changed on BYTE-IDENTICAL prompts",
-      "events": 2,
+      "events": 3,
       "retake": false,
       "artifacts": [
         "governance/evidence/RVV5_GROWTH_20261123.txt",
@@ -5935,7 +5935,8 @@
     "BUG-1696",
     "BUG-1699",
     "BUG-1702",
-    "BUG-1706"
+    "BUG-1706",
+    "BUG-1713"
   ],
   "held": [
     {

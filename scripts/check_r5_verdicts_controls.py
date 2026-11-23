@@ -27,6 +27,7 @@ held.
 
 from __future__ import annotations
 
+import ast
 import hashlib
 import json
 import sys
@@ -845,13 +846,23 @@ def selftest(rail_module: object | None = None) -> int:
         undeclared,
     )
 
-    # ── THE REVIEW CONTEXT (BUG-1712 limb (b)) ───────────────────────────────────────────────────────────────
+    # ── THE REVIEW CONTEXT (BUG-1712 limb (b); the WIRE repaired by BUG-1713) ────────────────────────────────
     # An APPROVE is evidence about the ARTEFACT only if the reviewer was judging the artefact. A context may POINT at
-    # the change and may never ARGUE for it, and the difference is decided by ONE question: is every supplied context
-    # digest the staged diff of this file? No threshold, no fitted cut-off, no model call.
+    # the change and may never ARGUE for it, and the difference is decided by ONE question: is every AUTHOR-supplied
+    # context digest the staged diff of this file? No threshold, no fitted cut-off, no model call.
+    #
+    # THESE CONTROLS ALL PASSED WHILE THE RULE WAS INERT, and that is the lesson they now carry. They synthesised
+    # `context_files` - the name the GATE's receipt uses - because that is the name the reader asked for. But the
+    # VERDICT JOURNAL is written by scripts/r5_code_review.py, which records `context_inputs`, and no row in 1,554
+    # ever carried the key under test. On the rule's FIRST live use, three approvals taken with their staged diff in
+    # front of the model all read `cold`. A control that tests the function and not the WIRE is a control of nothing,
+    # so the junction is now controlled directly (CONTEXT/WIRE below) against the writer's own source, and every
+    # control here uses the journal's real key and the real origin vocabulary.
     diff_d = "abc1234567890abc"
     def draw(**kw: object) -> dict:
         return {"file": "x.py", "sha256_16": "d" * 16, "verdict": "APPROVE", **kw}
+    def ctx(digest: str, origin: str = "operator") -> dict:
+        return {"path": "ctx.patch", "sha256_16": digest, "origin": origin}
     check(
         "CONTEXT: nothing supplied is COLD, the strongest mode",
         rail.context_reading([draw()], {diff_d}) == ("cold", []),
@@ -859,10 +870,10 @@ def selftest(rail_module: object | None = None) -> int:
     )
     check(
         "CONTEXT: a context that IS the staged diff is a diff-POINTER and is admitted",
-        rail.context_reading([draw(context_files=[{"sha256_16": diff_d}])], {diff_d}) == ("diff", []),
-        rail.context_reading([draw(context_files=[{"sha256_16": diff_d}])], {diff_d})[0],
+        rail.context_reading([draw(context_inputs=[ctx(diff_d)])], {diff_d}) == ("diff", []),
+        rail.context_reading([draw(context_inputs=[ctx(diff_d)])], {diff_d})[0],
     )
-    steered, faults = rail.context_reading([draw(context_files=[{"sha256_16": "0" * 16}])], {diff_d})
+    steered, faults = rail.context_reading([draw(context_inputs=[ctx("0" * 16)])], {diff_d})
     check(
         "CONTEXT: a context that is ANYTHING ELSE is STEERED and names the digest",
         steered == "steered" and len(faults) == 1 and "0" * 16 in faults[0],
@@ -870,12 +881,10 @@ def selftest(rail_module: object | None = None) -> int:
     )
     check(
         "CONTEXT: a COLD approval beside a steered one still carries the file (one clean instrument is enough)",
-        rail.context_reading(
-            [draw(), draw(context_files=[{"sha256_16": "0" * 16}])], {diff_d}) == ("cold", []),
-        rail.context_reading([draw(), draw(context_files=[{"sha256_16": "0" * 16}])], {diff_d})[0],
+        rail.context_reading([draw(), draw(context_inputs=[ctx("0" * 16)])], {diff_d}) == ("cold", []),
+        rail.context_reading([draw(), draw(context_inputs=[ctx("0" * 16)])], {diff_d})[0],
     )
-    mixed = rail.context_reading(
-        [draw(verdict="REJECT"), draw(context_files=[{"sha256_16": "0" * 16}])], {diff_d})
+    mixed = rail.context_reading([draw(verdict="REJECT"), draw(context_inputs=[ctx("0" * 16)])], {diff_d})
     check(
         "CONTEXT: STEERED is returned only when EVERY approval was steered (a REJECT in the mix changes nothing)",
         mixed[0] == "steered" and len(mixed[1]) == 1,
@@ -883,20 +892,77 @@ def selftest(rail_module: object | None = None) -> int:
     )
     check(
         "CONTEXT: no approval at all is certify()'s finding, never this function's",
-        rail.context_reading([draw(verdict="INSUFFICIENT", context_files=[{"sha256_16": "0" * 16}])],
-                             {diff_d}) == ("cold", []),
-        rail.context_reading([draw(verdict="INSUFFICIENT", context_files=[{"sha256_16": "0" * 16}])],
-                             {diff_d})[0],
+        rail.context_reading([draw(verdict="INSUFFICIENT", context_inputs=[ctx("0" * 16)])], {diff_d})
+        == ("cold", []),
+        rail.context_reading([draw(verdict="INSUFFICIENT", context_inputs=[ctx("0" * 16)])], {diff_d})[0],
     )
     check(
         "CONTEXT: a malformed context entry is IGNORED, not crashed on",
-        rail.context_reading([draw(context_files=["not-a-dict"])], {diff_d}) == ("cold", []),
-        rail.context_reading([draw(context_files=["not-a-dict"])], {diff_d})[0],
+        rail.context_reading([draw(context_inputs=["not-a-dict"])], {diff_d}) == ("cold", []),
+        rail.context_reading([draw(context_inputs=["not-a-dict"])], {diff_d})[0],
+    )
+    #: THE HARNESS'S OWN INPUTS ARE NOT ARGUMENTS. The evidence file, the derived contracts and the ride-along file are
+    #: supplied to EVERY draw, so a reader that counted them would read every draw as steered and refuse the repo.
+    check(
+        "CONTEXT: a draw whose only inputs are the HARNESS's own reads COLD, not steered (or every draw would refuse)",
+        rail.context_reading([draw(context_inputs=[ctx("0" * 16, "gate")])], {diff_d}) == ("cold", []),
+        rail.context_reading([draw(context_inputs=[ctx("0" * 16, "gate")])], {diff_d})[0],
     )
     check(
-        "CONTEXT: the mode vocabulary is CLOSED and its order is the preference order",
-        rail.CONTEXT_MODES == ("cold", "diff", "steered"),
-        rail.CONTEXT_MODES,
+        "CONTEXT: the harness's own input beside the author's diff is still a diff-POINTER (noise does not spoil it)",
+        rail.context_reading([draw(context_inputs=[ctx("0" * 16, "gate"), ctx(diff_d)])], {diff_d})
+        == ("diff", []),
+        rail.context_reading([draw(context_inputs=[ctx("0" * 16, "gate"), ctx(diff_d)])], {diff_d})[0],
+    )
+    #: AN ABSENT ORIGIN IS THE AUTHOR'S. The reverse default would make the whole rule inert again - a harness input
+    #: misread as an argument costs a re-draw, an argument misread as harness noise costs the guarantee.
+    check(
+        "CONTEXT: an input that declares NO origin is read as the AUTHOR's (the fail-closed direction)",
+        rail.context_reading([draw(context_inputs=[{"path": "u.md", "sha256_16": "0" * 16}])], {diff_d})[0]
+        == "steered",
+        rail.context_reading([draw(context_inputs=[{"path": "u.md", "sha256_16": "0" * 16}])], {diff_d})[0],
+    )
+    #: BUG-1713: the state in which the rail CANNOT TELL is not a kind of steering. Naming it `steered` would publish a
+    #: conclusion about the author's intent that the evidence does not support, and would send the reader to the wrong
+    #: remedy - change the context, rather than draw again from a writer that records one.
+    unprov, unprov_faults = rail.context_reading([draw(context_inputs=[{"path": "old.patch"}])], {diff_d})
+    check(
+        "CONTEXT: context with NO digest is UNPROVENANCED and refuses - never silently read as cold (BUG-1713)",
+        unprov == "unprovenanced" and len(unprov_faults) == 1 and "cannot be checked" in unprov_faults[0],
+        unprov,
+    )
+    check(
+        "CONTEXT: the vocabulary is CLOSED, its order is the preference order, and ADMISSIBLE is its first two",
+        rail.CONTEXT_MODES == ("cold", "diff", "steered", "unprovenanced")
+        and rail.ADMISSIBLE_CONTEXTS == ("cold", "diff"),
+        (rail.CONTEXT_MODES, rail.ADMISSIBLE_CONTEXTS),
+    )
+    #: CONTEXT/WIRE - the control the nine above needed and did not have. It reads the JOURNAL WRITER's own source and
+    #: asserts that every key this reader depends on is a key that writer EMITS. Static on purpose: importing
+    #: r5_code_review would execute a second module object of the door under test (the `_rail()` BUG-492 lesson, one
+    #: level over), while the defect being guarded is a NAME, and a name is in the source exactly.
+    def writer_keys() -> set:
+        source = (Path(__file__).resolve().parent / "r5_code_review.py").read_text(encoding="utf-8")
+        for node in ast.walk(ast.parse(source)):
+            if isinstance(node, ast.FunctionDef) and node.name == "load_context":
+                for sub in ast.walk(node):
+                    if isinstance(sub, ast.Dict) and sub.keys and all(isinstance(k, ast.Constant) for k in sub.keys):
+                        keys = {str(k.value) for k in sub.keys}
+                        if "path" in keys:
+                            return keys
+        return set()
+    required = {"path", "sha256_16", "origin"}
+    check(
+        "CONTEXT/WIRE: every key this rail reads is a key r5_code_review.load_context EMITS (BUG-1713)",
+        required <= writer_keys(),
+        sorted(required - writer_keys()),
+    )
+    rail_source = Path(__file__).with_name("check_r5_verdicts.py").read_text(encoding="utf-8")
+    check(
+        "CONTEXT/WIRE: the rail reads `context_inputs` and NEVER the gate receipt's `context_files` (the name "
+        "mismatch that made this rule inert on its first live use)",
+        'draw.get("context_inputs")' in rail_source and 'draw.get("context_files")' not in rail_source,
+        "context_inputs",
     )
 
     print("  controls " + str(sum(results)) + "/" + str(len(results)) + " held")

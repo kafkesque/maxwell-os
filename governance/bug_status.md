@@ -2,7 +2,7 @@
 
 Re-derive with `python3 scripts/bug_status.py` (source: `governance/buglog.md`).
 
-**409 open** / 1143 closed / 2 held of 1554 ids.
+**409 open** / 1144 closed / 2 held of 1555 ids.
 **MUST_FIX 409 / WAIVED 0** (D-3613: a decided not-to-fix bug leaves MUST_FIX by a scoped, dated, owner-signed waiver in `config/repair_waivers.yaml`; it stays OPEN in the register, because the register records what happened, not what was decided about it).
 C15 append-to-handoffs required: **True** (threshold 5).
 Re-take gate (D-3600): **10 new / 352 legacy** open id(s) carry no runnable re-take command
@@ -420,7 +420,7 @@ closure that no header event records (BUG-481). They stay counted OPEN - the hea
 | BUG-1707 | (MED) — the ISBN extractor emits malformed values (14, 11 and 17 digits), and a malformed "fact" manufactures a declared difference that | 1 | no |
 | BUG-1708 | (HIGH) — the harness's declared INSTRUMENT is a build it no longer runs: `qualification.adopted` says 0.8.0rc1/3731 while the box is on | 2 | no |
 | BUG-1709 | (LOW) — the seat face's REMEDY names an act that cannot fix the named cause: an UNCALIBRATED seat that is empty because its GATE FAILED | 1 | no |
-| BUG-1710 | (HIGH, OPEN 2026-11-23) — ONE DRAW IS NOT A VERDICT, MEASURED ON OUR OWN GATE: 7 of 80 item verdicts changed on BYTE-IDENTICAL prompts | 2 | no |
+| BUG-1710 | (HIGH, OPEN 2026-11-23) — ONE DRAW IS NOT A VERDICT, MEASURED ON OUR OWN GATE: 7 of 80 item verdicts changed on BYTE-IDENTICAL prompts | 3 | no |
 | BUG-1711 | (MED, OPEN 2026-11-23) — THE REVIEWER'S ANSWER KEY HAS NO DECLARED MEMBERSHIP: `glob("*.json")` IS THE POPULATION, so any file dropped in | 1 | no |
 | BUG-1712 | (HIGH, OPEN 2026-11-23) — THE DEEP REVIEWER ABSTAINS ON LARGE FILES BECAUSE THE QUESTION WAS UNDER-SPECIFIED, NOT BECAUSE THE FILE WAS TOO | 2 | no |
 

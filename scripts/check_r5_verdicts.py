@@ -293,8 +293,13 @@ def certify(
 
 
 #: WHAT THE REVIEWER HAD IN FRONT OF IT WHEN IT DECIDED (BUG-1712 limb b). A closed vocabulary, because a mode that
-#: is not one of these three is a mode nobody can discount.
-CONTEXT_MODES = ("cold", "diff", "steered")
+#: is not one of these four is a mode nobody can discount. The first TWO are ADMISSIBLE and the last two are REFUSED,
+#: and the separation is declared here rather than implied by a comparison against the word "steered" (BUG-1713: a
+#: refusal added later would otherwise have been read as an admissibility by every `== "steered"` test in the file).
+#: `unprovenanced` is not a kind of steering - it is the state in which the rail CANNOT TELL, which is why it is
+#: named after the missing evidence rather than after a conclusion about the author's intent.
+CONTEXT_MODES = ("cold", "diff", "steered", "unprovenanced")
+ADMISSIBLE_CONTEXTS = ("cold", "diff")
 
 
 def context_reading(draws: list[dict], diff_digests: set[str]) -> tuple[str, list[str]]:
@@ -319,6 +324,20 @@ def context_reading(draws: list[dict], diff_digests: set[str]) -> tuple[str, lis
     handful of draws available today, which is a ceiling chosen to fit a measurement - the thing D-3295 refuses one
     field over. Whether a context ARGUES is a property of the text, not of the file, and it is decidable exactly.
 
+    THE KEY IT READS IS THE KEY THE JOURNAL WRITES (BUG-1713, measured on the first live use of this rule). The first
+    version of this function read `context_files` - the name the GATE's own receipt uses - while the VERDICT JOURNAL
+    is written by scripts/r5_code_review.py, which records `context_inputs`. No row in 1,554 carried the key this
+    function asked for, so every draw, including three taken WITH a diff in front of the model, read `cold`: the rule
+    was INERT and silent, and its eight controls passed because they synthesised the key the reader expected rather
+    than the key the writer emits. A control that tests the function and not the WIRE is a control of nothing. The
+    same row also carried no digest, so even the right name was undecidable; both are recorded now.
+
+    ORIGIN, and its fail-closed default. A draw carries the harness's OWN inputs too (the rendered evidence, the
+    derived contracts, and the whole file riding along at diff scope), and those are never arguments - if they were
+    counted, every draw would read `steered` and the rule would refuse everything. So the reader takes the AUTHOR's
+    inputs only, and reads an input that does not declare its origin as the AUTHOR's: a harness input misread costs a
+    re-draw, while an argument misread as harness noise costs the guarantee.
+
     Args:
         draws: the journal rows for this file+digest, in draw order.
         diff_digests: the digest(s) of this file's STAGED DIFF, in the spellings a context file can legitimately
@@ -335,12 +354,22 @@ def context_reading(draws: list[dict], diff_digests: set[str]) -> tuple[str, lis
         return "cold", faults  # no approval at all is `certify`'s finding, never this function's
     seen: list[str] = []
     for draw in approvals:
-        files = [c for c in (draw.get("context_files") or []) if isinstance(c, dict)]
+        supplied = [c for c in (draw.get("context_inputs") or []) if isinstance(c, dict)]
+        files = [c for c in supplied if str(c.get("origin") or "") != "gate"]
         if not files:
             seen.append("cold")
             continue
         digests = {str(c.get("sha256_16") or "") for c in files}
-        if digests and digests <= diff_digests:
+        if "" in digests:  # a row written before the digest was recorded FOR THIS FIELD cannot be classified
+            seen.append("unprovenanced")
+            faults.append(
+                str(draw.get("file") or "?") + "@" + str(draw.get("sha256_16") or "?") + ": the reviewer was given "
+                + str(len(files)) + " context input(s) and the row records no digest for "
+                + str(sum(1 for d in digests if not d)) + " of them (" + ", ".join(sorted(d for d in digests if d))
+                + ") - what it was shown cannot be checked, so this approval cannot carry a commit"
+            )
+            continue
+        if digests <= diff_digests:
             seen.append("diff")
             continue
         seen.append("steered")
@@ -351,7 +380,7 @@ def context_reading(draws: list[dict], diff_digests: set[str]) -> tuple[str, lis
         )
     for mode in CONTEXT_MODES:  # the declared order is the preference order, so it cannot drift from the vocabulary
         if mode in seen:
-            return mode, (faults if mode == "steered" else [])
+            return mode, ([] if mode in ADMISSIBLE_CONTEXTS else faults)
     return "steered", faults
 
 
@@ -1159,20 +1188,26 @@ def check_staged() -> int:
                                scope=scope_obj)
         draws_total += len(mine) + len(diff_draws)
         counted: list[dict] = mine + diff_draws
-        #: BUG-1712 limb (b): the receipt ALREADY records what the reviewer was shown (`context_supplied`,
-        #: `context_files`) and this rail read none of it, so a verdict reached with the author's own specification in
-        #: front of the model counted exactly like a cold one. A steering field nobody consumes is a discount nobody
-        #: can take. The question is asked only of an APPROVED file, because that is the only case where the context
-        #: could have bought the verdict; and the git call is made only when a draw actually carries a context, so a
-        #: cold commit pays nothing for the rule.
+        #: BUG-1712 limb (b): the receipt ALREADY records what the reviewer was shown and this rail read none of it, so
+        #: a verdict reached with the author's own specification in front of the model counted exactly like a cold one.
+        #: A steering field nobody consumes is a discount nobody can take.
+        #: BUG-1713 (measured on the rule's FIRST live use): it read the key `context_files`, which is the GATE
+        #: receipt's name; the verdict journal writes `context_inputs`. Every draw therefore read `cold` - the rule was
+        #: inert - so the read now uses the journal's own key, takes only the AUTHOR's inputs (`origin`), and refuses
+        #: an approval whose context carries no digest rather than treating "cannot tell" as "nothing was supplied".
+        #: The question is asked only of an APPROVED file, because that is the only case where the context could have
+        #: bought the verdict; and the git call is made only when a draw actually carries a context, so a cold commit
+        #: pays nothing for the rule.
         if verdict == "ok":
             has_context: bool = any(
-                c for d in counted for c in (d.get("context_files") or []) if isinstance(c, dict)
+                c for d in counted for c in (d.get("context_inputs") or [])
+                if isinstance(c, dict) and str(c.get("origin") or "") != "gate"
             )
             mode, ctx_faults = context_reading(counted, staged_diff_digests(rel) if has_context else set())
             context_tally[mode] += 1
-            if mode == "steered":
-                problems.append((rel, digest, "steered_context", len(counted), " | ".join(ctx_faults)))
+            if mode not in ADMISSIBLE_CONTEXTS:
+                problems.append((rel, digest, mode + "_context" if mode == "steered" else "context_unprovenanced",
+                                 len(counted), " | ".join(ctx_faults)))
                 continue
         unbudgeted += sum(1 for d in counted if d.get(field) is None)
         abstentions += sum(
@@ -1242,6 +1277,18 @@ def check_staged() -> int:
                     " itself as the only context: `git diff --cached -- " + rel + " > /tmp/ctx.patch` then add"
                     " `--context-file /tmp/ctx.patch`. A rationale, a spec or a design note cannot certify a commit."
                 )
+            elif verdict == "context_unprovenanced":
+                print(
+                    "  - " + rel + "  CONTEXT UNPROVENANCED @sha256_16=" + digest + ": the approving draw records"
+                    " context input(s) and NO digest for at least one of them, so what the reviewer was shown cannot"
+                    " be checked against the staged change (BUG-1713). Neither admissible nor refusable on the"
+                    " evidence - so it is refused."
+                )
+                print(
+                    "    -> re-take the review: python3 scripts/r5_review_gate.py --file " + rel + " --context-file"
+                    " <the staged diff>. Rows written before 2026-11-23 cannot say what was in front of the model;"
+                    " that is a reason to draw again, never to read silence as a clean instrument."
+                )
             elif verdict == "contested":
                 print(
                     "  - "
@@ -1300,7 +1347,7 @@ def check_staged() -> int:
         + " [shrink-only debt]"
         + (
             ""
-            if context_tally["diff"] == 0 and context_tally["steered"] == 0
+            if context_tally["cold"] == checked
             else (
                 "; review context: "
                 + ", ".join(mode + "=" + str(context_tally[mode]) for mode in CONTEXT_MODES if context_tally[mode])

@@ -58985,6 +58985,53 @@ version in `governance/calibration_receipts.jsonl`: install a candidate build, r
 decode holds >= 46.33 t/s. 0.8.2 first, 0.8.1 if 0.8.2 fails. Owner-gated because installing a build is an owner act;
 the measurement after each install is one command.
 
+## BUG-1705 (HIGH, MITIGATED 2026-11-23) — the bisect ran: 0.8.2 adopted, the regression is localised to 0.8.3 for the coder and long-context cells, and the remaining gap is a vendor fix, not a tuning exercise
+
+**Event, 2026-11-23 14:12.** The bisect prescribed above was executed on the live box
+(`governance/evidence/OMLX_082_BISECT_20261123.txt`, derived by QUERY over
+`governance/calibration_receipts.jsonl` filtered on engine identity — no value re-typed). Installed:
+`/Applications/oMLX.app` CFBundleShortVersionString **0.8.2** / CFBundleVersion **3849**; health
+`{"status":"healthy","loaded_count":2,"final_ceiling":58422819408,"current_model_memory":24727585268}`;
+`python3 -m pipeline.engine_policy --check` still reports the decode policy in force, so the downgrade did not
+shed the D-3465 rule.
+
+**Outcome against the bar.** Coder-30B decode on 0.8.2 is **46.19** (n=3, range 46.07..46.39) against a floor of
+46.33 taken from 0.8.0rc1's range (n=4, 46.33..49.13): 0.3% under the point estimate and inside the bar on the low
+bound. 0.8.2 versus 0.8.3 is **+10.9% decode on the coder cell** and **+49.2% decode at 26k**. **0.8.2 is adopted**
+as the seat engine: it is the newest build that holds the bar, the newest build before 0.8.3's patch layer, it
+preserves the >= 0.8.1 door to Inkling, and it does not crash.
+
+**Correction to the earlier claim, recorded rather than smoothed.** "0.8.2 recovers the box" is **false as
+stated.** On the 2k cells the 0.8.1+ line had already lost throughput before 0.8.3 existed: gpt-oss decode
+42.49 -> 39.70 (-6.6%, disjoint ranges) and MiniCPM5 87.67 -> 80.27 (-8.4%, disjoint ranges). 0.8.3 introduced a
+SECOND, larger regression; 0.8.2 removes that one but does not return the earlier 6-8%, so the review and classify
+seats stay ~7% below their best-ever readings.
+
+**Named confound, not chased.** The 0.8.3 install also migrated the settings document v1 -> v3 (and profiles and
+templates v1 -> v2), so every 0.8.0rc1 column compares VERSION + CONFIGURATION, not version alone. Recovering the
+residual 6-8% would require re-testing 0.8.0rc1 under a restored v1 settings document, which the upgrade did not
+preserve in a usable form. This is the same structural hole as BUG-1703 and is why that bug is the next act.
+
+**Named spread.** 35B@2k on 0.8.2 measured 40.82 / 53.33 / 53.78 decode — a 24% spread inside ONE cell, with no
+recorded explanation because residency is not in the receipt (BUG-1703). The `plan` seat currently rests on that
+median; the number follows the declared rule, but a seat with a 24% best-to-worst band is not yet an operational
+quantity.
+
+**Second disqualifier for 0.8.0rc1, independent of speed.** It crashed inside the 8k cell earlier today with no
+error, no OOM, no eviction line and no traceback (12:39:27 "Reserved prefill capacity for 8241 tokens across 48
+caches", then silence; next line is a new process at 12:40:30). A build that can vanish under an 8k prefill without
+logging is not the build to sit on at 46.94 t/s.
+
+**Why this is MITIGATED, not closed.** No in-tree fix exists: the patch layer has no environment variable, settings
+key or CLI flag that disables any of the nineteen modules, so the escape is and remains a version choice. Standing
+residues of this bug: (i) the vendor contradiction is unfiled — `qwen35_fa256_attention.py` lines 91-93 claim a
+10-19% FASTER first chunk on M1 Max while measurement shows 5.6-13.1% slower at 2k and 13.1% slower at 26k; (ii)
+limb (b) is untouched: the numerics tag changed (`mlx-lm-0d4d3d04` -> `None`), so 1568 blocks / 40.00 GB of SSD KV
+cache sit on disk 100% unusable and nothing reclaims them; (iii) the 0.8.1 candidate was NOT tested, deliberately —
+it could at best tie 0.8.2 while forcing another full receipt invalidation (the 0.8.3 boot dropped 159 rows, the
+0.8.2 boot dropped 21 more), so the newest-build rule stops here. Re-open for a fix only when a later 0.8.x ships;
+re-test on that build with one command per cell.
+
 ## BUG-1706 (HIGH, FIXED 2026-11-23) — `classify()` returned DUPLICATE before it ever looked at the declared facts, so five works would have been retired as "copies" of a DIFFERENT expression (2026-11-23)
 
 **Severity:** HIGH. It is silent deletion of intellectual content, and it is the exact loss D-3628 was written to

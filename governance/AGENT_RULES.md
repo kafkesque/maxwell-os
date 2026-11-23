@@ -1543,3 +1543,35 @@ id carries a closure and reads OPEN, and it was genuinely reopened) and its TRIA
 an open bug against the tree, because "the defect is gone" is a judgement about code, not a reading of a slot. That
 is BUG-1646, and the only lawful instrument is a QUEUE of candidates (cited artifacts that all changed after the
 deciding header), never a closure.
+
+## WORKING RULE (owner word, 2026-11-23) — A BUG FIX IS THE SMALLEST EDIT THAT MAKES THE CLAIM TRUE; A CONVOLUTED FIX IS A NEW BUG WEARING THE OLD ONE'S NAME
+
+Owner instruction, verbatim: *"whenever you fix bugs avoid convoluted fix (codify it)"*.
+
+**Why this is a rule and not a preference.** Three fixes from one sitting, measured:
+* **BUG-1704** — fixed by DELETING one false clause and INVERTING one assertion. Two files, ~20 lines. A "residency
+  control subsystem" would have been larger than the defect it addressed.
+* **BUG-1706** — fixed by MOVING ONE RULE three lines up. The convolution available there (a second classifier, a
+  policy block, a new config key) would have preserved the ordering defect under more code.
+* **The counter-example cost a whole act.** Completing the 0.8.2 install became `ditto` + `mv` + rename + restore,
+  and briefly left a MIXED bundle (0.8.2 binary, no `Info.plist`, engine reporting a version it did not have). The
+  simple correct route was Finder, which holds the permission the shell does not (`Operation not permitted` under
+  App Management, macOS 27). The lesson is not "try harder in the shell"; it is "use the actor that owns the domain"
+  — the same shape as WORKING RULE 2026-11-20, which says a guard must live in a domain that survives the failure
+  it guards.
+
+**The test, applied BEFORE the fix is written:**
+1. **NAME THE FALSE STATEMENT OR THE WRONG ORDER.** If you cannot point at one line, you do not yet have a
+   diagnosis — you have a symptom, and code written against a symptom is convolution by construction.
+2. **COUNT THE FILES.** More than two without a measured reason is a design change, not a fix. Say so, split it out.
+3. **PREFER, in order: delete > reorder > invert > add.** An added abstraction is justified only by a SECOND caller
+   that exists TODAY — never by one that might exist later.
+4. **THE NEW CONTROL MUST FAIL ON THE PRE-FIX REVISION**, materialised from git (`git show <rev>:<path>`, D-2646).
+   A control that passes on both revisions is a comment (BUG-492).
+5. **IF THE FIX NEEDS A NEW CONFIG KEY, MODULE OR RAIL, STOP.** That is a decision. Decisions are minted with their
+   own evidence; they are not smuggled in under a bug id.
+
+**Corollary, measured twice in the same sitting:** a CONTROL can encode the very defect it was written to catch.
+BUG-1704's control asserted `"evicts between roles" in over["note"]` — the false claim, locked in. BUG-1706's year
+control built its two texts from different words, so it only ever proved that a fact speaks when content is silent.
+Both suites were GREEN. **A green suite is evidence about the tests, not about the code.**

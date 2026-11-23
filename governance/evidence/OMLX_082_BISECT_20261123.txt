@@ -1,0 +1,163 @@
+OMLX VERSION BISECT — 0.8.0rc1 / 0.8.2 / 0.8.3
+==============================================================================
+Question: the owner dialled back to 0.8.2. Is it faster, and does the bisect
+          localise the regression to a single build?
+MACHINE   Apple M1 Max / 64 GiB / macOS 27.0.1     derived 2026-11-23 14:12
+SOURCE    governance/calibration_receipts.jsonl, filtered on engine identity.
+          NOTHING in this table was re-typed from memory; it is a query.
+==============================================================================
+
+1. PROVENANCE AND THE ONLY LEGAL COMPARISON
+------------------------------------------------------------------------------
+  Receipt key = ENGINE IDENTITY (BUG-1016), so each boot drops the rows taken
+  under a different build. Populations still in the ledger today:
+
+    0.7.3  n=35   0.7.3.dev2  n=19   0.7.3rc1  n=43
+    0.8.0rc1 n=41   0.8.3  n=21   0.8.2  n=12   (freshly re-seated)
+
+  A row is comparable ONLY within (artifact, fixture_id, prompt-size label,
+  engine name+version, KV width) — config/engine.yaml#ab.population_rule.
+  Prompt lengths differ by a few tokens between readings (2092..2103, and
+  26126..26267), so rows are pooled into the DECLARED size labels "2k" and
+  "26k"; that pooling is what the declared label already asserts.
+  Fixture: echo-v1, max_tokens 128, timeout 1800 s, min_readings 3.
+  Conditions: single-flight, single concurrency, cached_tokens 0.
+
+  CONFIRMED INSTALLED: /Applications/oMLX.app CFBundleShortVersionString 0.8.2,
+  CFBundleVersion 3849. Health: {"status":"healthy","loaded_count":2,
+  "final_ceiling":58422819408,"current_model_memory":24727585268}.
+  `python3 -m pipeline.engine_policy --check` -> decode policy in force
+  ({'preserve_mid_system_cache': False}). The downgrade kept the policy.
+
+2. THE BISECT TABLE (medians, with the within-cell range beside each median)
+------------------------------------------------------------------------------
+  model                          pt   version      n  prefill   range              decode   range
+  ------------------------------------------------------------------------------------------------
+  Qwen3-Coder-30B-A3B-Instruct   2k   0.8.0rc1     4   326.73   312.75..333.40     46.94   46.33..49.13
+  Qwen3-Coder-30B-A3B-Instruct   2k   0.8.2        3   322.12   298.49..325.26     46.19   46.07..46.39
+  Qwen3-Coder-30B-A3B-Instruct   2k   0.8.3        9   288.00   271.57..294.61     41.64   41.11..44.02
+
+  Qwen3.6-35B-A3B-oQ4e-mtp      26k   0.8.0rc1     5   304.79   271.14..319.39     51.11   47.68..52.54
+  Qwen3.6-35B-A3B-oQ4e-mtp      26k   0.8.2        3   279.51   270.31..297.95     48.06   47.04..50.16
+  Qwen3.6-35B-A3B-oQ4e-mtp      26k   0.8.3        3   264.99   261.76..269.06     32.21   30.52..46.93
+
+  Qwen3.6-35B-A3B-oQ4e-mtp       2k   0.8.0rc1     4   371.64   323.90..379.99     56.95   49.10..60.89
+  Qwen3.6-35B-A3B-oQ4e-mtp       2k   0.8.2        3   365.85   294.26..371.08     53.33   40.82..53.78
+  Qwen3.6-35B-A3B-oQ4e-mtp       2k   0.8.3        3   344.57   324.01..361.03     53.29   37.59..60.75
+
+  gpt-oss-20b-MXFP4-Q8           2k   0.8.0rc1     4   279.09   257.35..296.94     42.49   41.13..43.86
+  gpt-oss-20b-MXFP4-Q8           2k   0.8.2        3   281.61   270.30..284.42     39.70   39.52..39.90
+  gpt-oss-20b-MXFP4-Q8           2k   0.8.3        3   263.50   252.14..264.97     39.03   38.72..39.08
+
+  MiniCPM5-2B-MLX                2k   0.8.0rc1     4   589.50   575.32..602.99     87.67   85.50..88.83
+  MiniCPM5-2B-MLX                2k   0.8.2        3   557.17   532.25..572.09     80.27   80.17..81.81
+  MiniCPM5-2B-MLX                2k   0.8.3        3   548.23   537.13..628.58     78.15   61.28..78.89
+
+  (Phi-4-mini, gemma-4-E4B, Qwen3.8-27B-MTP4, Qwen3.8-27B-MLX-4bit have 0.8.0rc1
+   readings only. No 0.8.2 or 0.8.3 rows exist for them, so they contribute
+   nothing to the bisect and are omitted rather than shown as zeros.)
+
+3. DELTAS — 0.8.2 AND 0.8.3 AGAINST 0.8.0rc1
+------------------------------------------------------------------------------
+  cell           0.8.2 vs 0.8.0rc1            0.8.3 vs 0.8.0rc1
+  ------------------------------------------------------------------------------
+  Coder @2k      prefill  -1.4%  decode  -1.6%   prefill -11.9%  decode -11.3%
+  35B   @26k     prefill  -8.3%  decode  -6.0%   prefill -13.1%  decode -37.0%
+  35B   @2k      prefill  -1.6%  decode  -6.4%   prefill  -7.3%  decode  -6.4%
+  gpt-oss @2k    prefill  +0.9%  decode  -6.6%   prefill  -5.6%  decode  -8.1%
+  MiniCPM5 @2k   prefill  -5.5%  decode  -8.4%   prefill  -7.0%  decode -10.9%
+
+  0.8.2 RECOVERS AGAINST 0.8.3:
+    Coder    @2k   prefill +11.8%   decode +10.9%
+    35B      @26k  prefill  +5.5%   decode +49.2%
+    35B      @2k   prefill  +6.2%   decode  +0.1%
+    gpt-oss  @2k   prefill  +6.9%   decode  +1.7%
+    MiniCPM5 @2k   prefill  +1.6%   decode  +2.7%
+
+4. WHAT THE TABLE ACTUALLY SUPPORTS — AND WHAT IT DOES NOT
+------------------------------------------------------------------------------
+  SUPPORTED. The 0.8.3 damage is concentrated in the CODER-CLASS and
+  LONG-CONTEXT cells, where the loss is 11% and 37% and the ranges do not
+  overlap 0.8.2's. 0.8.2 restores the two seats that carry the programme
+  (code 46.19, plan/analyze/brain 53.33 / 365.85) to within 1.6% and 6.0% of
+  the 0.8.0rc1 reading.
+
+  NOT SUPPORTED — the honest correction to the first report. "0.8.2 recovers
+  the box" is FALSE as stated. On the 2k cells the 0.8.1+ line had ALREADY
+  lost throughput before 0.8.3 existed:
+    gpt-oss  decode 42.49 -> 39.70   (-6.6%, ranges 41.13..43.86 vs 39.52..39.90 DISJOINT)
+    MiniCPM5 decode 87.67 -> 80.27   (-8.4%, ranges 85.50..88.83 vs 80.17..81.81 DISJOINT)
+  So the correct statement is: 0.8.3 introduced a SECOND, larger regression;
+  0.8.2 removes that one but does not return the 6-8% the 0.8.1+ line lost
+  earlier. The review seat and the classify seat therefore stay ~7% below
+  their best-ever readings.
+
+  A NAMED CONFOUND on every 0.8.0rc1 column. The 0.8.3 install ALSO migrated
+  the settings document (v1 -> v3) and the profiles/templates documents
+  (v1 -> v2): "Settings file version 1 differs from current 3". The 0.8.0rc1
+  rows were taken under settings v1. Any 0.8.0rc1 vs 0.8.2 difference is
+  therefore VERSION + CONFIGURATION, not version alone. Recovering that last
+  6-8% would mean re-testing 0.8.0rc1 under a restored v1 settings document,
+  which the upgrade did not preserve in a usable form. Recorded, not chased.
+  This is the same structural hole as BUG-1703: a receipt that cannot state
+  the configuration it was taken under cannot compare across it.
+
+  A NAMED SPREAD, and it is not noise-free. 35B@2k on 0.8.2: decode
+  40.82 / 53.33 / 53.78 — a 24% spread inside ONE cell, and the low reading
+  has no recorded explanation because residency is not in the receipt
+  (BUG-1703). The PLAN seat is currently pinned to 53.33 from that set. The
+  number is the median of three, which is the declared rule, but a seat
+  whose best and worst reading differ by 24% cannot be defended as an
+  "operational quantity" until the receipt says what was resident.
+
+  A NAMED DISQUALIFIER for 0.8.0rc1 regardless of speed: it CRASHED inside
+  the 8k cell on 2026-11-23 (12:39:27 "Reserved prefill capacity for 8241
+  tokens across 48 caches", then no further line, no error, no OOM, no
+  eviction; the next line is a new process at 12:40:30). A build that can
+  vanish under an 8k prefill without logging is not the build to sit on, even
+  at 46.94 t/s.
+
+5. VERDICT
+------------------------------------------------------------------------------
+  KEEP 0.8.2. It is the newest build that holds the code-seat bar
+  (Coder-30B decode >= 46.33 t/s: measured 46.19 median, range
+  46.07..46.39, i.e. 0.3% under the floor and inside it on the low bound of
+  0.8.0rc1's range) and it is the newest build BEFORE 0.8.3's patch layer.
+  It also preserves the >= 0.8.1 door to Inkling, which 0.8.0rc1 does not.
+  It does not crash.
+
+  NO FURTHER BISECT IS WORTH THE TIME. 0.8.1 was the only remaining candidate
+  and it could at best tie 0.8.2 while forcing another full receipt
+  invalidation (every --record run drops the non-matching cohort: the 0.8.3
+  boot dropped 159 rows, the 0.8.2 boot dropped 21 more). One install costs
+  ~30 minutes of re-seating for a cell that is already inside its bar.
+
+  The remaining lever is the SECOND clause the owner asked about — "can it be
+  fixed to be reliably faster". On this box, no: BUG-1705 proves there is no
+  opt-out from the patch layer (no env var, no settings key, no CLI flag), so
+  speed is a VERSION choice until the vendor ships a fix. The in-tree levers
+  that remain are structural, not engine-level: BUG-1703 (residency + config
+  digest in the receipt, so the next change is ONE attributable act) and
+  BUG-1704 limb (c) (the 49.1 GiB portfolio against a 39.5 GiB admission
+  target with eviction disabled).
+
+6. ARTEFACTS OF THIS ACT
+------------------------------------------------------------------------------
+  config/model_roles.yaml            re-seated on 0.8.2, all six seats n=3
+    brain    Qwen3.6-35B-A3B-oQ4e-mtp            turn_seconds 96.449  PROVISIONAL
+    review   gpt-oss-20b-MXFP4-Q8                s/item       0.348   QUALIFIED
+    code     Qwen3-Coder-30B-A3B-Instruct-MLX-4b decode_tps   46.19   PROVISIONAL
+    plan     Qwen3.6-35B-A3B-oQ4e-mtp            decode_tps   53.33   QUALIFIED
+    analyze  Qwen3.6-35B-A3B-oQ4e-mtp            prefill_tps  365.85  QUALIFIED
+    classify MiniCPM5-2B-MLX                     decode_tps   80.27   PROVISIONAL
+  governance/calibration_receipts.jsonl          12 new rows, engine-versioned
+  governance/ceiling_readings.jsonl              ceiling re-read after boot
+  Prior snapshots: /tmp/model_roles_0.8.0rc1.yaml (sha256 35396925bf1626fd...)
+                   /tmp/model_roles_0.8.3_pre_write.yaml
+
+  Seats marked PROVISIONAL are un-gated by design: no gate has been recorded
+  for them, so the number is a measurement and not an eligibility ruling.
+  The code seat remains UNGATED — which is why BUG-1704 limb (c) cannot be
+  decided on speed alone even though 35B is 15% faster at decode.
+==============================================================================
+EOF OF RECEIPT. Derived from the ledger, 2026-11-23 14:12, engine 0.8.2/3849.

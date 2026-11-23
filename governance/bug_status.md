@@ -416,7 +416,7 @@ closure that no header event records (BUG-481). They stay counted OPEN - the hea
 | BUG-1701 | (HIGH) — the WORK boundary cannot be verified by content OR by title: measured class overlap makes every merge unfounded (2026-11-23) | 1 | yes |
 | BUG-1703 | (MED) — the measurement receipts declare exclusive EXECUTION but not exclusive RESIDENCY, and residency is the axis on which an 8k prefill | 1 | no |
 | BUG-1704 | (HIGH) — the seat report asserts "the engine evicts between roles" on a box where eviction is DISABLED, and the assigned portfolio's | 2 | no |
-| BUG-1705 | (HIGH) — the 0.8.3 Metal patch layer has NO opt-out and measures 6-13% SLOWER than the build it replaced, on the exact chip its own comment | 1 | no |
+| BUG-1705 | (HIGH) — the 0.8.3 Metal patch layer has NO opt-out and measures 6-13% SLOWER than the build it replaced, on the exact chip its own comment | 2 | no |
 | BUG-1707 | (MED) — the ISBN extractor emits malformed values (14, 11 and 17 digits), and a malformed "fact" manufactures a declared difference that | 1 | no |
 
 **HELD 2** id(s) the owner has DECIDED not to work now. They are

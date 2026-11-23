@@ -4682,10 +4682,11 @@
     {
       "id": "BUG-1705",
       "title": "(HIGH) \u2014 the 0.8.3 Metal patch layer has NO opt-out and measures 6-13% SLOWER than the build it replaced, on the exact chip its own comment",
-      "events": 1,
+      "events": 2,
       "retake": false,
       "artifacts": [
         "governance/calibration_receipts.jsonl",
+        "governance/evidence/OMLX_082_BISECT_20261123.txt",
         "governance/evidence/OMLX_083_ROOTCAUSE_20261123.txt",
         "qwen35_fa256_attention.py",
         "scripts/hardware_calibrate.py"

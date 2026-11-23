@@ -12,9 +12,9 @@ measurement so the next act can be a single, attributable one.
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1725 decisions (census stamp ada25f6cd9ed251f, 2026-11-19) · 1554 bugs (409 open / 1143 closed / 2 held; highest OPEN = BUG-1712) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1727 decisions (census stamp 9e37432296afbe85, 2026-11-19) · 1554 bugs (409 open / 1143 closed / 2 held; highest OPEN = BUG-1712) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1725 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 973 · ⚖ ratified 168 | closed: ✅ resolved 453 · ⚪ superseded 27 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1725, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1727 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 973 · ⚖ ratified 168 | closed: ✅ resolved 455 · ⚪ superseded 27 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1727, D-2987/BUG-765)
 >
 > Open BUGS by severity (population = the census's 409 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 14 · 🟧 HIGH 127 · 🟨 MED 214 · 🟩 LOW 54 · UNLABELLED 0 (BUG-757) of 409 open.
 >
@@ -59630,3 +59630,57 @@ badly-posed question (reviewing 1,035 lines with no statement of the subject), n
 **CONTROL TO ADD (limb b):** a verdict row carrying `context_supplied: true` must be readable as context-supplied by
 whoever counts it, and a control must fail if the rail counts it as cold — the same shape as the `draw` field
 BUG-1710 just added to the gate verdict.
+
+## BUG-1712 (HIGH, PARTIAL 2026-11-23b) — limb (b) LANDED: the rail now consumes `context_supplied` — and the CAUSE CLAIM in the base entry is CORRECTED by a draw taken an hour later
+
+**WHAT LANDED.** `scripts/check_r5_verdicts.py` now classifies the REVIEW CONTEXT of every approving draw against a
+closed vocabulary — `cold` (nothing supplied), `diff` (every supplied context digest IS this file's staged diff, so
+the text POINTS at the change and adds no proposition the reviewer could not check against the bytes), `steered`
+(anything else: a rationale, a spec, a design note, a diff of another path, or a diff taken before the bytes moved).
+The mode is counted, printed on the green line, and `steered` REFUSES the commit with the remedy named. Eight controls
+hold it (96/96 on both entry points), including the direction that matters: one cold approval beside a steered one
+still carries the file, so the rule cannot punish an artefact that also has a clean draw.
+
+**WHY A THRESHOLD WAS REFUSED.** "Cold required below N bytes" can only be derived from the handful of draws
+available, which is a ceiling chosen to fit a measurement (D-3295, one field over). Whether a context ARGUES is a
+property of the TEXT, and it is decidable exactly: does its digest equal the staged diff?
+
+**THE CORRECTION, and it is against my own base entry taken two hours earlier.** That entry said the abstention was
+"a property of the question, not the file", and implied a large file cannot be reviewed cold. MEASURED an hour later,
+same reviewer, same tier, same budget, all COLD:
+
+| file | bytes | prompt tokens | cold verdict |
+|---|---|---|---|
+| `tools/r5_reviewer_fixture.py` | 17,936 | 8,742 | APPROVE |
+| `tools/model_eval_suite_controls.py` | 33,870 | 12,656 | APPROVE |
+| `scripts/check_r5_verdicts_controls.py` | 49,266 | 16,739 | APPROVE |
+| `tools/eval_bench_gate.py` | 62,352 | 19,645 | **INSUFFICIENT** |
+| `tools/model_eval_suite.py` | 63,503 | 19,995 | **UNPARSED** |
+| `scripts/check_r5_verdicts.py` | 74,465 | 22,374 | **APPROVE** |
+
+**74,465 bytes approved cold while 62,352 abstained.** So the base entry's implied size story is FALSE: there is no
+size band above which cold review fails, and the six points above (three approves ABOVE the two abstentions) cannot be
+ordered by size at all.
+
+**WHAT ACTUALLY SURVIVES THE CORRECTION.** One controlled pair: the SAME two digests abstained cold and approved when
+handed their staged diff. That is evidence that stating the change CAN turn an abstention into a decision. It is NOT
+evidence that the question was the CAUSE, because abstention is one more draw-level event and BUG-1710 measured the
+same reviewer moving 7 of 80 verdicts on byte-identical prompts. **The two explanations are UNSEPARATED by the evidence
+in hand**, and the base entry's "refuted" is withdrawn here rather than left standing.
+
+**THE DISCRIMINATOR, named so it is a measurement and not another argument.** Abstention is DECLARED re-drawable
+(`draw_policy.abstention`, `max_draws: 3`). Take three COLD draws at ONE digest and read the repeat rate: 3/3 abstain
+means subject-dependent (the question or the artefact), a flip means draw-dependent (BUG-1710's class). Cost: three
+draws, ~2 minutes each, NO new subject — and it is the cheapest experiment in this whole area.
+
+**THE RULE DOES NOT DEPEND ON WHICH EXPLANATION WINS**, and that is why it lands now: "a context can only make an
+APPROVE easier" is a fact about the instrument, not a hypothesis about the abstention. Whatever the cause of an
+abstention, an approval reached with an argument in front of the model is an approval of the argument.
+
+**SEPARATELY FIXED, and it was RED before this act.** The acknowledgement PIN in
+`scripts/check_r5_verdicts_controls.py` still named `scripts/hardware_calibrate.py @64457037bb6087ad`, which
+`deafc0e1` (BUG-1704) deleted because the file's bytes had moved — the rail's own remedy, correctly applied to the
+config and NOT applied to the control that pins it. That control is declared `fatal` in `config/rail_registry.yaml`
+and is run by `just health`, so **the health ladder has been red since deafc0e1 and nothing noticed.** The pin now
+names the live two-entry set, and the finding is recorded on the control itself: an act that changes a control's
+subject must edit the control, or the pin becomes a claim about a file nobody can stage.

@@ -425,8 +425,8 @@ def selftest(rail_module: object | None = None) -> int:
         {k: policy[k] for k in ("terminal", "abstention", "budget_field")},
     )
     check(
-        "every declared acknowledgement names a file, a digest and a REASON, and the LIVE set is exactly these three "
-        "declared entries - never a set that grew quietly (D-3273/D-3352)",
+        "every declared acknowledgement names a file, a digest and a REASON, and the LIVE set is exactly the declared "
+        "entries (two as of 2026-11-23) - never a set that grew or shrank quietly (D-3273/D-3352)",
         #: PINNED AS AN EXACT SET, and the pin was WIDENED twice, deliberately (2026-11-16, 2026-11-22). The pin
         #: exists so an acknowledgement cannot accumulate unnoticed - an ack is a bypass of the contested rule and a
         #: bypass that arrives without an argument is a mute. Entry 2 (scripts/hardware_calibrate.py @64457037bb6087ad)
@@ -437,8 +437,13 @@ def selftest(rail_module: object | None = None) -> int:
         #: that contradicts the file's OWN docstring (`strength()` declares "LOWEST is strongest", so `new > old` IS
         #: weaker), against three APPROVE draws on identical bytes.
         #: Adding an entry therefore means editing THIS line, under review - which is the whole point of a pin.
+        #: ENTRY 2 RETIRED 2026-11-23 (deafc0e1, BUG-1704): `scripts/hardware_calibrate.py` was edited, so the digest
+        #: it was acknowledged at ceased to exist - and a stale acknowledgement REFUSES (D-405), which is exactly what
+        #: that commit's own rail told the operator to do. The pin was NOT updated when the entry was deleted, so this
+        #: control - declared `fatal` in config/rail_registry.yaml and run by `just health` - has been RED ever since,
+        #: and nothing noticed. THAT is the finding this edit records: a control whose subject another act changes must
+        #: be edited BY that act, or the pin becomes a claim about a file nobody can stage. The live set is now two.
         rail.ack_keys(policy) == {("scripts/dependent_chain_fixture.py", "4183a7d487ec9cdc"),
-                             ("scripts/hardware_calibrate.py", "64457037bb6087ad"),
                              ("pipeline/edition_merge.py", "5eaec4a68e1a4fde")},
         sorted(rail.ack_keys(policy)),
     )
@@ -838,6 +843,60 @@ def selftest(rail_module: object | None = None) -> int:
         "SAMPLING: an UNDECLARED sampling contract is FAIL-CLOSED, never defaulted to 0.0",
         undeclared == "refused",
         undeclared,
+    )
+
+    # ── THE REVIEW CONTEXT (BUG-1712 limb (b)) ───────────────────────────────────────────────────────────────
+    # An APPROVE is evidence about the ARTEFACT only if the reviewer was judging the artefact. A context may POINT at
+    # the change and may never ARGUE for it, and the difference is decided by ONE question: is every supplied context
+    # digest the staged diff of this file? No threshold, no fitted cut-off, no model call.
+    diff_d = "abc1234567890abc"
+    def draw(**kw: object) -> dict:
+        return {"file": "x.py", "sha256_16": "d" * 16, "verdict": "APPROVE", **kw}
+    check(
+        "CONTEXT: nothing supplied is COLD, the strongest mode",
+        rail.context_reading([draw()], {diff_d}) == ("cold", []),
+        rail.context_reading([draw()], {diff_d})[0],
+    )
+    check(
+        "CONTEXT: a context that IS the staged diff is a diff-POINTER and is admitted",
+        rail.context_reading([draw(context_files=[{"sha256_16": diff_d}])], {diff_d}) == ("diff", []),
+        rail.context_reading([draw(context_files=[{"sha256_16": diff_d}])], {diff_d})[0],
+    )
+    steered, faults = rail.context_reading([draw(context_files=[{"sha256_16": "0" * 16}])], {diff_d})
+    check(
+        "CONTEXT: a context that is ANYTHING ELSE is STEERED and names the digest",
+        steered == "steered" and len(faults) == 1 and "0" * 16 in faults[0],
+        steered,
+    )
+    check(
+        "CONTEXT: a COLD approval beside a steered one still carries the file (one clean instrument is enough)",
+        rail.context_reading(
+            [draw(), draw(context_files=[{"sha256_16": "0" * 16}])], {diff_d}) == ("cold", []),
+        rail.context_reading([draw(), draw(context_files=[{"sha256_16": "0" * 16}])], {diff_d})[0],
+    )
+    mixed = rail.context_reading(
+        [draw(verdict="REJECT"), draw(context_files=[{"sha256_16": "0" * 16}])], {diff_d})
+    check(
+        "CONTEXT: STEERED is returned only when EVERY approval was steered (a REJECT in the mix changes nothing)",
+        mixed[0] == "steered" and len(mixed[1]) == 1,
+        mixed[0],
+    )
+    check(
+        "CONTEXT: no approval at all is certify()'s finding, never this function's",
+        rail.context_reading([draw(verdict="INSUFFICIENT", context_files=[{"sha256_16": "0" * 16}])],
+                             {diff_d}) == ("cold", []),
+        rail.context_reading([draw(verdict="INSUFFICIENT", context_files=[{"sha256_16": "0" * 16}])],
+                             {diff_d})[0],
+    )
+    check(
+        "CONTEXT: a malformed context entry is IGNORED, not crashed on",
+        rail.context_reading([draw(context_files=["not-a-dict"])], {diff_d}) == ("cold", []),
+        rail.context_reading([draw(context_files=["not-a-dict"])], {diff_d})[0],
+    )
+    check(
+        "CONTEXT: the mode vocabulary is CLOSED and its order is the preference order",
+        rail.CONTEXT_MODES == ("cold", "diff", "steered"),
+        rail.CONTEXT_MODES,
     )
 
     print("  controls " + str(sum(results)) + "/" + str(len(results)) + " held")

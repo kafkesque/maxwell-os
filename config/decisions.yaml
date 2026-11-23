@@ -47761,3 +47761,64 @@ decisions:
   - governance/evidence/OMLX_083_ROOTCAUSE_20261123.txt
   - governance/evidence/OMLX_083_UPGRADE_20261123.txt
   created: '2026-11-23'
+- id: D-3630
+  state: RESOLVED
+  category: GOVERNANCE / REVIEW INSTRUMENT (CONTEXT)
+  title: 'A review context may POINT at the change and may never ARGUE for it: the commit rail classifies every approving draw as cold, diff-pointer or steered, and only a text whose digest IS the staged
+    diff may certify a commit'
+  decision: 'BUG-1712 and BUG-1710, measured 2026-11-23 on the deep reviewer. THE PROBLEM THIS DECIDES. `--context-file` puts text in front of the reviewer and the review gate''s own note says an unrecorded
+    context ''can only make a verdict EASIER to reach'', so the receipt records `context_supplied` and `context_files` - and the COMMIT RAIL read NONE of it. A verdict reached with the author''s own specification
+    in front of the model counted exactly like a cold one: a steering field nobody consumes is a discount nobody can take. THE RULE, three values and one test. (1) COLD - nothing supplied; the strongest
+    instrument, needing no clause. (2) DIFF - every supplied context digest equals this file''s STAGED DIFF, in either spelling a shell redirection can produce; the text points at the change and adds no
+    proposition the reviewer could check only by trusting the author. (3) STEERED - anything else, refused: an APPROVE reached with an argument in front of the model is an APPROVE of the argument. The mode
+    is the BEST context among the APPROVING draws, because one cold approval carries a file on its own; it is counted, printed on the green line, and `steered` refuses the commit with the remedy named.
+    WHY NOT A SIZE THRESHOLD: ''cold required below N bytes'' can only be derived from the draws available, which is a ceiling chosen to fit a measurement (D-3295, one field over); whether a context ARGUES
+    is a property of the text and is decidable exactly. THE BASE ENTRY''S CAUSE CLAIM IS CORRECTED IN THE REGISTER, not quietly dropped: measured one hour later, a 74,465-byte file approved COLD while a
+    62,352-byte file abstained cold, so there is no size band above which cold review fails; what survives is one controlled pair (same digests, abstention cold, APPROVE with the diff stated) and the two
+    explanations - badly-posed question versus draw instability (BUG-1710) - remain UNSEPARATED. The discriminating experiment is three cold draws at ONE digest, since abstention is declared re-drawable:
+    3/3 means subject-dependent, a flip means draw-dependent.'
+  bugs:
+  - BUG-1712
+  - BUG-1710
+  files:
+  - scripts/check_r5_verdicts.py
+  - scripts/check_r5_verdicts_controls.py
+  - config/r5_review_gate.yaml
+  - governance/buglog.md
+  created: '2026-11-23'
+- id: D-3631
+  state: RESOLVED
+  category: GOVERNANCE / MEASUREMENT (DRAW STABILITY)
+  title: 'A reviewer seat is decided on POOLED DRAWS, not on a bigger corpus: growth buys resolution, pooling buys reproducibility, and two draws of 40 cost exactly what one draw of 80 costs'
+  decision: 'BUG-1710, BUG-1199 and T-362, owner word 2026-11-23 (''I approve your recommendation''). THE MEASUREMENT THIS DECIDES ON. Growing the reviewer''s gold from 24+24 to 40+40 (16 pairs, D-3415)
+    halved the quantum (4.17pp to 2.50pp) and made all three declared ceilings exact integers - and the seat STILL failed on both draws (false approve 7/40 = 0.1750 then 6/40 = 0.1500 against a 0.10 ceiling,
+    tolerated 4). In the same act the draw itself was measured: 9 of 80 verdicts changed between the two draws, 7 of them on BYTE-IDENTICAL prompts with the same build and the same generation config, 2
+    toward the gold verdict and 5 away - and the seat''s headline rate IMPROVED while its accuracy FELL. A verdict whose margin (2 items) is smaller than its own draw noise (7 items moving per run) is not
+    a decision at any corpus size. THE RULE, three conjuncts. (1) NO FURTHER CORPUS GROWTH until the draw is sized: growing n divides the quantum and does NOT steady the hand, so a further growth campaign
+    would be buying resolution against an unmeasured noise floor. (2) POOLING PREFERRED TO GROWTH at equal cost: two draws of the 40-item instrument are the same 80 item-calls as one draw of 80, and pooling
+    averages the draw component out instead of diluting it - so the cheap next experiment is a POOLED reading, not a larger key. (3) THE SEAT''S VERDICT MUST NAME ITS DRAW: the gate now records `draw` and
+    `rows_other_draw` (BUG-1710 limb 1), and a verdict that cannot name the draw it read is a verdict about ''a run'', which is not an object. WHAT COMES FIRST, in order: stamp residency and the settings
+    digest on EVAL rows as BUG-1703 limb (a) did for calibration rows (until then sampling cannot be separated from cache state, so 7-of-80 is a disagreement with no attribution); then ONE paired draw (warm
+    versus clean_pool, `--rerun-tag`); then declare the pooling rule at `bench` and decide the seat on a pooled reading. NOT CLAIMED: that the reviewer is worse than 0.10 with 95% confidence (6/40 sits
+    at roughly [0.057, 0.298]); that two-run agreement qualifies the seat (both runs crossed the threshold); that the bench measures what the commit boundary does (production re-draws an abstention up to
+    max_draws 3, the bench scores exactly one draw).'
+  bugs:
+  - BUG-1710
+  - BUG-1199
+  - BUG-1703
+  files:
+  - tools/model_eval_suite.py
+  - tools/eval_bench_gate.py
+  - tools/r5_fixture_items/reject2.json
+  - tools/r5_fixture_items/approve2.json
+  - governance/evidence/RVV5_GROWTH_20261123.txt
+  created: '2026-11-23'
+  does_not_supersede:
+  - D-3630
+  - D-3318
+  - D-3319
+  - D-3352
+  - D-3353
+  - D-3355
+  - D-3414
+  - D-3629

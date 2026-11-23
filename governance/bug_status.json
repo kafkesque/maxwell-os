@@ -4776,11 +4776,15 @@
     {
       "id": "BUG-1712",
       "title": "(HIGH, OPEN 2026-11-23) \u2014 THE DEEP REVIEWER ABSTAINS ON LARGE FILES BECAUSE THE QUESTION WAS UNDER-SPECIFIED, NOT BECAUSE THE FILE WAS TOO",
-      "events": 1,
+      "events": 2,
       "retake": false,
       "artifacts": [
         "check_r5_verdicts.py",
+        "config/rail_registry.yaml",
         "pipeline/stage6_commit.py",
+        "scripts/check_r5_verdicts.py",
+        "scripts/check_r5_verdicts_controls.py",
+        "scripts/hardware_calibrate.py",
         "tools/eval_bench_gate.py",
         "tools/model_eval_suite.py",
         "tools/model_eval_suite_controls.py",

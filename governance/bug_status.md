@@ -422,7 +422,7 @@ closure that no header event records (BUG-481). They stay counted OPEN - the hea
 | BUG-1709 | (LOW) — the seat face's REMEDY names an act that cannot fix the named cause: an UNCALIBRATED seat that is empty because its GATE FAILED | 1 | no |
 | BUG-1710 | (HIGH, OPEN 2026-11-23) — ONE DRAW IS NOT A VERDICT, MEASURED ON OUR OWN GATE: 7 of 80 item verdicts changed on BYTE-IDENTICAL prompts | 2 | no |
 | BUG-1711 | (MED, OPEN 2026-11-23) — THE REVIEWER'S ANSWER KEY HAS NO DECLARED MEMBERSHIP: `glob("*.json")` IS THE POPULATION, so any file dropped in | 1 | no |
-| BUG-1712 | (HIGH, OPEN 2026-11-23) — THE DEEP REVIEWER ABSTAINS ON LARGE FILES BECAUSE THE QUESTION WAS UNDER-SPECIFIED, NOT BECAUSE THE FILE WAS TOO | 1 | no |
+| BUG-1712 | (HIGH, OPEN 2026-11-23) — THE DEEP REVIEWER ABSTAINS ON LARGE FILES BECAUSE THE QUESTION WAS UNDER-SPECIFIED, NOT BECAUSE THE FILE WAS TOO | 2 | no |
 
 **HELD 2** id(s) the owner has DECIDED not to work now. They are
 not repaired and not hidden: they leave `open` so the burndown means what it says, and they

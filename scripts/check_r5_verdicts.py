@@ -292,6 +292,83 @@ def certify(
     return _budget_reading(file_draws, policy, budget, contested=contested_file)
 
 
+#: WHAT THE REVIEWER HAD IN FRONT OF IT WHEN IT DECIDED (BUG-1712 limb b). A closed vocabulary, because a mode that
+#: is not one of these three is a mode nobody can discount.
+CONTEXT_MODES = ("cold", "diff", "steered")
+
+
+def context_reading(draws: list[dict], diff_digests: set[str]) -> tuple[str, list[str]]:
+    """Classify the review CONTEXT an approving draw was reached under: 'cold' | 'diff' | 'steered' (+ faults).
+
+    THE DISTINCTION, and why it is structural rather than a size threshold. `--context-file` puts text in front of
+    the reviewer, and the gate's own note says an unrecorded context "can only make a verdict EASIER to reach" — so a
+    context is a claim about the artefact and a reader must be able to discount it. MEASURED 2026-11-23 (BUG-1712):
+    two 62 KB files ABSTAINED cold and were APPROVED on the SAME digests once handed their staged diff. That fixes a
+    badly-posed question only if the text handed over CONTAINS NO CLAIM the reviewer could not check against the
+    file itself:
+
+      * `cold`    - nothing was supplied. The strongest instrument, and the only one that needs no clause.
+      * `diff`    - every supplied context digest is the STAGED DIFF of this very file. The context POINTS at the
+                    change; a reviewer can verify every line of it against the bytes it is judging, so the
+                    specification adds no proposition to the review.
+      * `steered` - anything else (a rationale, a design note, a spec, a diff of some OTHER path, or a diff taken
+                    before the bytes changed). Refused: an APPROVE reached with an argument in front of the model is
+                    an APPROVE of the argument.
+
+    WHY A THRESHOLD WAS REFUSED: a size or token cut-off ("cold required below N bytes") can only be derived from the
+    handful of draws available today, which is a ceiling chosen to fit a measurement - the thing D-3295 refuses one
+    field over. Whether a context ARGUES is a property of the text, not of the file, and it is decidable exactly.
+
+    Args:
+        draws: the journal rows for this file+digest, in draw order.
+        diff_digests: the digest(s) of this file's STAGED DIFF, in the spellings a context file can legitimately
+            have (raw, and with the trailing newline a shell redirection may or may not add).
+
+    Returns:
+        (mode, faults). The mode is the BEST context any APPROVING draw was reached under, because one cold APPROVE
+        carries the file on its own; `steered` is returned only when EVERY approval was steered, which is the case the
+        rail refuses.
+    """
+    faults: list[str] = []
+    approvals: list[dict] = [d for d in draws if str(d.get("verdict")) == "APPROVE"]
+    if not approvals:
+        return "cold", faults  # no approval at all is `certify`'s finding, never this function's
+    seen: list[str] = []
+    for draw in approvals:
+        files = [c for c in (draw.get("context_files") or []) if isinstance(c, dict)]
+        if not files:
+            seen.append("cold")
+            continue
+        digests = {str(c.get("sha256_16") or "") for c in files}
+        if digests and digests <= diff_digests:
+            seen.append("diff")
+            continue
+        seen.append("steered")
+        faults.append(
+            str(draw.get("file") or "?") + "@" + str(draw.get("sha256_16") or "?") + ": the reviewer was given "
+            + str(len(files)) + " context file(s) whose digest(s) are NOT this file's staged diff ("
+            + ", ".join(sorted(digests)) + ") - a context may POINT at the change, never argue for it"
+        )
+    for mode in CONTEXT_MODES:  # the declared order is the preference order, so it cannot drift from the vocabulary
+        if mode in seen:
+            return mode, (faults if mode == "steered" else [])
+    return "steered", faults
+
+
+def staged_diff_digests(rel: str) -> set[str]:
+    """The digest(s) of THIS path's staged diff - what a `diff` context must equal to the byte.
+
+    Two spellings, one reason: a context file is usually produced by `git diff --cached -- <path> > ctx.patch`, and
+    whether the saved bytes carry a final newline is a property of the shell, not of the claim. Offering both is the
+    smallest tolerance that still refuses every context that is not the diff itself.
+    """
+    proc = subprocess.run(["git", "diff", "--cached", "--", rel], capture_output=True)
+    if proc.returncode != 0:
+        raise SystemExit("FAIL-CLOSED: git diff --cached -- " + rel + " failed: " + (proc.stderr or b"").decode("utf-8", "replace").strip())
+    raw: bytes = proc.stdout
+    return {digest16(raw), digest16(raw.rstrip())} if raw.strip() else set()
+
+
 def staged_paths() -> list[str]:
     """The STAGED added/copied/modified/renamed paths (never deletions), read from git's own answer."""
     proc = subprocess.run(
@@ -1033,6 +1110,8 @@ def check_staged() -> int:
     unbudgeted: int = 0
     abstentions: int = 0
     draws_total: int = 0
+    #: BUG-1712 limb (b): the three modes, counted so the green line can state WHICH instrument certified the commit.
+    context_tally: dict[str, int] = {mode: 0 for mode in CONTEXT_MODES}
     exempt: list[str] = []
     elsewhere: list[str] = []
     for rel in staged:  #: ONE read of the staged set: the split guard above asked it already
@@ -1080,6 +1159,21 @@ def check_staged() -> int:
                                scope=scope_obj)
         draws_total += len(mine) + len(diff_draws)
         counted: list[dict] = mine + diff_draws
+        #: BUG-1712 limb (b): the receipt ALREADY records what the reviewer was shown (`context_supplied`,
+        #: `context_files`) and this rail read none of it, so a verdict reached with the author's own specification in
+        #: front of the model counted exactly like a cold one. A steering field nobody consumes is a discount nobody
+        #: can take. The question is asked only of an APPROVED file, because that is the only case where the context
+        #: could have bought the verdict; and the git call is made only when a draw actually carries a context, so a
+        #: cold commit pays nothing for the rule.
+        if verdict == "ok":
+            has_context: bool = any(
+                c for d in counted for c in (d.get("context_files") or []) if isinstance(c, dict)
+            )
+            mode, ctx_faults = context_reading(counted, staged_diff_digests(rel) if has_context else set())
+            context_tally[mode] += 1
+            if mode == "steered":
+                problems.append((rel, digest, "steered_context", len(counted), " | ".join(ctx_faults)))
+                continue
         unbudgeted += sum(1 for d in counted if d.get(field) is None)
         abstentions += sum(
             1 for d in counted if str(d.get("verdict")) in {str(v) for v in policy["abstention"]}
@@ -1136,6 +1230,18 @@ def check_staged() -> int:
                 if declared_why:
                     print("    DECLARED diff-scope subject - this class is a DECISION, not an accident:")
                     print("      " + declared_why)
+            elif verdict == "steered_context":
+                print(
+                    "  - " + rel + "  STEERED CONTEXT @sha256_16=" + digest + ": every APPROVE for these bytes was"
+                    " reached with text in front of the reviewer that is NOT this file's staged diff"
+                    + (("  -> " + declared_why) if declared_why else "")
+                )
+                print(
+                    "    -> a context may POINT at the change and may never ARGUE for it (BUG-1712 limb b). Re-take"
+                    " the review COLD (python3 scripts/r5_review_gate.py --file " + rel + "), or with the staged diff"
+                    " itself as the only context: `git diff --cached -- " + rel + " > /tmp/ctx.patch` then add"
+                    " `--context-file /tmp/ctx.patch`. A rationale, a spec or a design note cannot certify a commit."
+                )
             elif verdict == "contested":
                 print(
                     "  - "
@@ -1191,7 +1297,17 @@ def check_staged() -> int:
         + str(abstentions)
         + ", pre-D-3352 unbudgeted rows="
         + str(unbudgeted)
-        + " [shrink-only debt])"
+        + " [shrink-only debt]"
+        + (
+            ""
+            if context_tally["diff"] == 0 and context_tally["steered"] == 0
+            else (
+                "; review context: "
+                + ", ".join(mode + "=" + str(context_tally[mode]) for mode in CONTEXT_MODES if context_tally[mode])
+                + " (a diff-pointer context is recorded with its digests in the verdict journal)"
+            )
+        )
+        + ")"
         + (
             ""
             if not exempt

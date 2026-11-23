@@ -1,0 +1,18 @@
+FAST-TRACK A/B — can oMLX serve stage0_5 extractions CONCURRENTLY, and is the temp=0 answer identical?
+temp/ab_concurrency_fasttrack.py, 12 fixed files, 3 arms, read-only, 2026-11-23.
+
+TWO RUNS, because the SERIAL arm is not stable: the first pass paid the engine's cold start. Both runs agree
+about the CONCURRENT figure (0.89-0.93 s/item at 8 workers) and about the answer (identical in 24/24 comparisons).
+
+RUN 1 (cold engine):
+  serial      31.0s  2.58 s/item
+  workers=4   14.0s  1.17 s/item  x2.21  output differs 0/12
+  workers=8   11.2s  0.93 s/item  x2.77  output differs 0/12
+
+RUN 2 (warm engine) — raw output below:
+samples: 12 | model Phi-4-mini-instruct-8bit | temperature is the engine's temp=0 default
+serial        16.1s  1.35 s/item
+workers=4    12.9s  1.08 s/item  speedup x1.25  output differs on 0/12
+workers=8    10.7s  0.89 s/item  speedup x1.50  output differs on 0/12
+
+projection for a 1531-file pass: 34 min serial -> 23 min at x1.50

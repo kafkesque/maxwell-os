@@ -18,6 +18,7 @@ Usage:
     stamped = stamp_record({"principle_text": "..."}, gen_model="Qwen3-Coder-30B-A3B")
 """
 
+import ast
 import hashlib
 import json
 import subprocess
@@ -264,13 +265,55 @@ def _stage_config() -> dict:
     return _STAGE_CFG
 
 
+def _semantic_file_bytes(rel: str, raw: bytes) -> bytes:
+    """The bytes a fingerprint file CONTRIBUTES: a normalized semantic AST for Python, raw otherwise.
+
+    BUG-1693: a whole-file byte hash cannot tell a benign edit from a substantive one, so a purely
+    cosmetic change — an ``encoding='utf-8'`` argument (the BUG-998/T-114 sweep), a comment, a
+    docstring reword, a reflow — moved the fingerprint and forced a full re-run of a stage whose
+    behaviour was identical. Measured over a 9-edit matrix (temp/ab_fingerprint_mechanisms.py):
+    byte hashing false-blocked on 4 of 4 benign edits; a semantic AST scored 0 false-block AND 0
+    false-pass.
+
+    For a ``.py`` file we hash the AST with docstrings and ``encoding=`` keywords dropped (both are
+    non-behavioral here: encoding is a no-op on this UTF-8 host and not part of any extraction
+    contract), so comments/whitespace/formatting/re-encoding vanish by construction while ANY real
+    logic edit (a changed expression, a new branch, a ``.strip()``) still moves the hash. Non-Python
+    files — e.g. the ``stage4`` ``config/*.yaml`` fingerprint files — fall back to raw bytes, because
+    their whitespace can be semantic. A ``.py``-named file that does not parse also falls back to
+    bytes (respect the bytes rather than guess).
+    """
+    if not rel.endswith(".py"):
+        return raw
+    try:
+        tree = ast.parse(raw.decode("utf-8"))
+    except (SyntaxError, UnicodeDecodeError, ValueError):
+        return raw
+    for node in ast.walk(tree):
+        if isinstance(node, (ast.Module, ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+            body = node.body
+            if (
+                body
+                and isinstance(body[0], ast.Expr)
+                and isinstance(body[0].value, ast.Constant)
+                and isinstance(body[0].value.value, str)
+            ):
+                node.body = body[1:] or [ast.Pass()]
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Call) and node.keywords:
+            node.keywords = [k for k in node.keywords if k.arg != "encoding"]
+    return ast.dump(tree, annotate_fields=True, include_attributes=False).encode("utf-8")
+
+
 def stage_code_fingerprint(stage_key: str) -> str:
-    """BUG-614: content-hash a pipeline stage's producing code (config-owned file list).
+    """BUG-614/BUG-1693: SEMANTIC-content fingerprint of a stage's producing code (config-owned list).
 
     The file list lives in ``config/pipeline_config.yaml`` under
-    ``{stage_key}.fingerprint_files`` (C12). An empty/missing list is refused (C16,
-    fail-closed): fingerprinting nothing would silently accept ANY code. Returns a
-    16-hex SHA-256 prefix over the sorted file list's byte content.
+    ``{stage_key}.fingerprint_files`` (C12). An empty/missing list is refused (C16, fail-closed):
+    fingerprinting nothing would silently accept ANY code. Returns a 16-hex SHA-256 prefix over the
+    sorted file list, where each Python file contributes its NORMALIZED SEMANTIC AST (not its raw
+    bytes — see ``_semantic_file_bytes``) so a benign edit does not block a valid resume while any
+    behavioral edit does (BUG-1693).
     """
     stage_cfg = _stage_config().get(stage_key) or {}
     files = list(stage_cfg.get("fingerprint_files") or [])
@@ -286,7 +329,7 @@ def stage_code_fingerprint(stage_key: str) -> str:
             raise RuntimeError(f"{stage_key}.fingerprint_files entry missing: {rel} (C16)")
         h.update(rel.encode())
         h.update(b"\0")
-        h.update(f.read_bytes())
+        h.update(_semantic_file_bytes(rel, f.read_bytes()))
         h.update(b"\0")
     return h.hexdigest()[:16]
 

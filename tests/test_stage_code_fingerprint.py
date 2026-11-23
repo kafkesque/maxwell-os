@@ -8,7 +8,8 @@ wired into stage0/0_5/1/1_3/1_5/2/4/5/6 with zero tests. These tests pin:
   1. determinism + 16-hex shape (SHA-256 prefix),
   2. C16 fail-closed on an empty/missing file list,
   3. C16 fail-closed on a missing declared file,
-  4. byte-content sensitivity (an edit MUST move the fingerprint),
+  4. SEMANTIC sensitivity (BUG-1693): a behavioral edit MUST move the fingerprint, but a
+     cosmetic edit — a comment, a docstring reword, an `encoding=` argument, whitespace — MUST NOT,
   5. crash-safe write/read round-trip (C6),
   6. legacy no-sidecar checkpoint is allowed to resume (incremental adoption),
   7. a stored-vs-current mismatch is refused fail-closed.
@@ -48,14 +49,30 @@ def test_refuses_missing_declared_file(monkeypatch):
         stamp.stage_code_fingerprint("stage_x")
 
 
-def test_fingerprint_changes_with_byte_content(tmp_path, monkeypatch):
+def test_fingerprint_is_semantic_not_byte(tmp_path, monkeypatch):
+    """BUG-1693: a behavioral edit moves the fingerprint; a cosmetic one does NOT.
+
+    Byte hashing false-blocked on every benign edit (the 145-file encoding sweep alone drifted all
+    26 sidecars). The fingerprint now tracks the normalized AST: rename a symbol -> moves; add an
+    `encoding=` argument, a comment, or a docstring -> does not move.
+    """
     mod = tmp_path / "mod.py"
-    mod.write_text("A", encoding="utf-8")
     monkeypatch.setattr(stamp, "_STAGE_CFG", {"stage_y": {"fingerprint_files": [str(mod)]}})
-    fp_a = stamp.stage_code_fingerprint("stage_y")
-    mod.write_text("B", encoding="utf-8")
-    fp_b = stamp.stage_code_fingerprint("stage_y")
-    assert fp_a != fp_b
+
+    mod.write_text("x = open(p)\n", encoding="utf-8")
+    fp_base = stamp.stage_code_fingerprint("stage_y")
+
+    # cosmetic: an encoding= argument is a no-op on this host and not behavior -> MUST NOT move
+    mod.write_text("x = open(p, encoding='utf-8')\n", encoding="utf-8")
+    assert stamp.stage_code_fingerprint("stage_y") == fp_base
+
+    # cosmetic: a comment / whitespace / docstring -> MUST NOT move
+    mod.write_text('"""reworded"""\nx = open(p, encoding="utf-8")  # note\n', encoding="utf-8")
+    assert stamp.stage_code_fingerprint("stage_y") == fp_base
+
+    # behavioral: a changed expression -> MUST move
+    mod.write_text("x = open(p, encoding='utf-8').read()\n", encoding="utf-8")
+    assert stamp.stage_code_fingerprint("stage_y") != fp_base
 
 
 def test_write_read_roundtrip(tmp_path):

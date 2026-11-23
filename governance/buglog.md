@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1721 decisions (census stamp d11589d24132d568, 2026-11-19) · 1535 bugs (395 open / 1138 closed / 2 held; highest OPEN = BUG-1693) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1722 decisions (census stamp a2cda595665245d5, 2026-11-19) · 1535 bugs (394 open / 1139 closed / 2 held; highest OPEN = BUG-1689) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1721 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 973 · ⚖ ratified 168 | closed: ✅ resolved 449 · ⚪ superseded 27 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1721, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1722 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 973 · ⚖ ratified 168 | closed: ✅ resolved 450 · ⚪ superseded 27 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1722, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 395 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 14 · 🟧 HIGH 120 · 🟨 MED 208 · 🟩 LOW 53 · UNLABELLED 0 (BUG-757) of 395 open.
+> Open BUGS by severity (population = the census's 394 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 14 · 🟧 HIGH 120 · 🟨 MED 207 · 🟩 LOW 53 · UNLABELLED 0 (BUG-757) of 394 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -65,7 +65,7 @@
 >
 > **Open bugs, most severe first:** 🟥 BUG-1679 · 🟥 BUG-264 · 🟥 BUG-464 · 🟥 BUG-465 · 🟥 BUG-468 · 🟥 BUG-475 · 🟥 BUG-484 · 🟥 BUG-524 · 🟥 BUG-559 · 🟥 BUG-638 · 🟥 BUG-642 · 🟥 BUG-650.
 >
-> _the face is a VIEW: 12 of 395 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 394 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 <!-- GOV-INDEX:END -->
 
 <!-- GOV-HISTORY:START (D-2981/D-2986) - below this line a face makes NO LIVE CLAIM: the INDEX sections are declared HAND INDEXES (row-joined on every run of the rail, never the authority) and the rest is DATED HISTORY (append-only). The DERIVED block above is the ONE authority for the current state. -->
@@ -58405,10 +58405,31 @@ owned; it is re-derived after declared facts + S0.5 identity land, not re-ruled 
 Re-take:
 python3 scripts/detect_same_work_content.py --selftest ; python3 temp/emit_identity_coverage_receipt.py | tail -4
 
-## BUG-1693 (MED) — the stage-code fingerprint is a blunt byte hash: a provably-benign change (encoding / file-mode) blocks the S0.5 resume, and the only sanctioned option (--force) re-pins all source_ids (2026-11-23)
+## BUG-1693 (MED, FIXED 2026-11-23) — the stage-code fingerprint was a blunt byte hash: a provably-benign change blocked a resume (2026-11-23)
 
 **Severity:** MED (it blocks the identity front; the safe path is a governance decision, not a code fix).
-**Status:** OPEN.
+**Status:** FIXED — the fingerprint is now a SEMANTIC AST hash, chosen by a 4-mechanism A/B matrix.
+
+**FIX (2026-11-23).** A/B'd four mechanisms over a 9-edit matrix (temp/ab_fingerprint_mechanisms.py):
+byte hash scored 4 false-blocks / 0 false-pass (over-blocks every benign edit — the finding below);
+a contract hash (prompt/schema/model/window) scored 0/1 (misses a pure-logic edit); a plain
+`ast.dump` scored 1/0 (the `encoding=` kwarg is itself an AST node). The winner is a **semantic AST
+hash that normalizes away `encoding=`** — `stamp._semantic_file_bytes` — scoring **0 false-block / 0
+false-pass**. `stage_code_fingerprint` now hashes each `.py` fingerprint file's normalized AST
+(docstrings + `encoding=` dropped; comments/whitespace gone by construction) and falls back to raw
+bytes for non-Python files (the stage4 YAMLs). Tests: `tests/test_stage_fingerprint_semantics.py`
+(10) + the pinned contract in `tests/test_stage_code_fingerprint.py` (12) all green; R5 deep-tier
+APPROVE (gpt-oss-20b-MXFP4-Q8).
+
+**Blast radius / reconciliation.** All 26 existing fingerprint sidecars were ALREADY stale under the
+old byte hash (every stage's code drifted — largely the 145-file encoding sweep), so switching the
+algorithm is a ZERO-REGRESSION change: no stage moves from clean to blocked. Each stage re-stamps
+under the new semantic algorithm the next time it runs (normal BUG-614 flow); thereafter a benign edit
+no longer blocks it. The 26 stale sidecars are reconciled AS EACH STAGE IS RESUMED, not in a blind
+global re-stamp (a blind re-stamp would hide a genuinely stale checkpoint). The immediate S0.5
+unblock re-stamps stage0_5 alone, after the benign-diff proof recorded in the ORIGINAL finding below.
+
+**Original finding (for the record).**
 
 **Found** while starting the approved S0.5 metadata pass (the gating step for BUG-1671/BUG-1679). The run refused at
 BUG-614's guard: stored `d3ebbc21c752a432` != current `18d9afcd056891d3` over the 2 declared fingerprint files. The

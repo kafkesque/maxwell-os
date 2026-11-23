@@ -47660,3 +47660,19 @@ decisions:
     5. WHAT IS NOT CLAIMED. Not claimed: that S5 entailment is re-measured (the grounding is prompt guidance, its effect on the entailment floor is to be re-measured when the next S2 run lands); that no
     S2 body field can still hallucinate (the guidance raises the bar, the verifier still gates); that BUG-1655 or BUG-614 is closed (this extends both, replacing neither - D-3609''s census and D-2804/D-2806''s
     drift guard stay in force).'
+- id: D-3626
+  state: RESOLVED
+  category: GOVERNANCE / RESUME INTEGRITY
+  title: Stage-code fingerprint is a SEMANTIC AST hash, not a byte hash (a benign edit no longer blocks a resume)
+  decision: 'BUG-1693. The BUG-614 stage-code fingerprint hashed raw file BYTES, so a benign edit (an encoding=utf-8 argument, a comment, a docstring, a reflow) drifted every checkpoint and forced a re-run.
+    A 9-edit A/B matrix over four mechanisms (byte, contract, ast.dump, semantic-AST-with-encoding-normalized) chose semantic AST: byte scored 4 false-block / 0 false-pass, contract 0/1, ast.dump 1/0, semantic
+    AST 0/0. stamp._semantic_file_bytes now hashes a .py file''s normalized AST (docstrings and encoding= keywords dropped; comments and whitespace gone by construction) and falls back to raw bytes for
+    non-Python files (the stage4 YAMLs). Tests: tests/test_stage_fingerprint_semantics.py (10) plus tests/test_stage_code_fingerprint.py (12). Zero regression: all 26 existing sidecars were ALREADY stale
+    under the byte hash, so no stage moves from clean to blocked; each re-stamps under the semantic algorithm when next resumed.'
+  bugs:
+  - BUG-1693
+  files:
+  - pipeline/stamp.py
+  - tests/test_stage_fingerprint_semantics.py
+  - tests/test_stage_code_fingerprint.py
+  created: '2026-11-23'

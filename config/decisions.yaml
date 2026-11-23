@@ -47922,3 +47922,45 @@ decisions:
     The counterfactual is the proof that this is the highest-leverage act available: with the declaration, the production pair reads rc 0 and nothing else changes; without it, every downstream claim inherits
     an undefined hop.'
   does_not_supersede: []
+- id: D-3634
+  date: '2026-11-24'
+  state: ACTIVE
+  category: REGISTER / RE-TAKE POLICY (D-3597, D-3600, D-3547, D-3613, D-824; BUG-1724, BUG-899, BUG-1283)
+  bugs:
+  - BUG-1724
+  - BUG-899
+  - BUG-1283
+  does_not_supersede:
+  - D-3076
+  - D-3335
+  files:
+  - scripts/bug_status.py
+  - governance/evidence/FT2_RETAKE_POPULATION_20261123.md
+  - config/buglog_retake.yaml
+  title: THE 352 NO-RE-TAKE BUGS MAY NOT BE ARCHIVED AS ONE ACT - the population is 296 live-surface, 3 absent, 7 outside-the-tree and 46 prose, so a mass archive would declare live defects history; the
+    replacement is a reader before any retire and a re-take BY CLASS with a freshness budget (owner word 2026-11-24)
+  decision: '(1) THE MASS ARCHIVE IS REFUSED ON MEASUREMENT, NOT ON TASTE (owner word 2026-11-24, FT-2). Proposal: one act converting the 352 open bugs that carry no runnable re-take command into ARCHIVED-MEMORY.
+    MEASURED 2026-11-23/24 over the live register (scripts/bug_status.py --retake-gate = 0 new / 352 legacy of 411 open): 296 name an artifact that EXISTS in the tree today, 3 name only artifacts that are
+    gone, 7 name a path this tree cannot see, 46 name no artifact at all (8 of those with an EMPTY body). Severity inside the 352: 12 CRITICAL, 99 HIGH, 190 MED, 51 LOW. A bulk archive would therefore close
+    296 defects against existing files, including a plaintext token leak and an OWNER-OWED row, in the act that closes BUG-288. Four already-decided grounds are each sufficient: (a) D-3613 clause 2 records
+    the owner''s instruction to ADOPT THE MECHANISM AND REJECT THE SCHEMA - the joinable waiver file exists so that a decision-not-to-fix never requires rewriting the 5.5 MB append-only register (D824);
+    (b) D-3547 - `open` is a ceiling axis (routing debt reads 85 against a shrink-only 57), so 411 -> 59 by relabel is the mute that record exists to make impossible; (c) 12 CRITICAL ids would become indistinguishable
+    from history; (d) ARCHIVED-MEMORY is not in config/gov_sync.yaml#state_tokens [OPEN, CLOSED, FIXED, RESOLVED, SUPERSEDED, FILED, HELD] and would have no reader - BUG-1283 is the worked example of a
+    declared token that decided nothing across 1,124 ids. (2) A RE-TAKE COMMAND IS A PROPERTY OF THE ENTRY; WHETHER ITS SUBJECT STILL EXISTS IS A PROPERTY OF THE TREE - and conflating them is what made
+    one policy act look possible. New print-only route `scripts/bug_status.py --retake-buckets` (commit 011d87ad) splits the population by resolution of the entry''s own artifact tokens. PRINT-ONLY is a
+    decision: a committed derived face that read the tree would red the moment a file moved, which is the cascade this act must not create; and the artifact roots are DISCOVERED (repo root + its top-level
+    directories), never declared, so no second home for the layout can go stale (D-2642). (3) THE INSTRUMENT''S OWN FIRST READING WAS WRONG AND A READER CAUGHT IT (commit 3ad9ba2c). The first cut called
+    8 ids ABSENT and printed them as ''''candidates for a TOMBSTONED event''''; five of the eight name `~/.../oMLX/config.json` (BUG-789, a plaintext token), `/Applications/...` (BUG-1024, OWNER-OWED),
+    `~/.omlx/model_settings.json`, `~/`, `/tmp/x.sh` - real paths in the operator''s HOME that the tree cannot read. ''''I cannot see it'''' is not ''''it expired''''. The bucket is now four-way (PRESENT
+    / ABSENT / OUTSIDE / NO_ARTIFACT) with two paired controls, and the print calls ABSENT a REVIEW list. CONSEQUENCE: THE RETIRE POPULATION IS ZERO TODAY - the 3 remaining ABSENT ids name only generic
+    tokens (`book.md`, `labels.md`, `checkpoint.jsonl`) whose entries are about a store column, a delivery process and backup slots, none of which has expired. Nothing is retired by this record, and the
+    lesson is codified: an absence proves a retire only when the entry''s subject is ITSELF an artifact. (4) WHAT REPLACES THE ARCHIVE - three moves, ordered by (cost, time, accuracy), each reversible and
+    none requiring a register write before a measurement makes it decidable: MOVE 1 LANDED (the bucket reader, print-only). MOVE 2 (retire by absence) has NO population today and stays available through
+    the register''s own TOMBSTONED word (already in CLOSE_WORDS, BUG-1031) with `retake.max_missing_legacy` shrinking 357 -> 349 only when a retire actually happens. MOVE 3, NOT YET BUILT: RE-TAKE BY CLASS
+    WITH A RECEIPT. 296 bugs are not 296 questions but dozens of CLASSES keyed by the artifact they name, and one command re-takes a class. The class->command mapping is DECLARED beside the register (the
+    repair_waivers shape, never inside it); a class reads `re-take: yes` ONLY while a receipt for that class exists and is younger than its declared freshness age, and older reads RED - never ''''yes''''.
+    The freshness budget is the borrowed idea (an SLO whose target is a MAXIMUM AGE OF MEASUREMENT, not a value) and it is the only control that stops the register accumulating memory. (5) THE RATE THIS
+    EXISTS TO CHANGE (D-3597''s axis, measured): the legacy residue moved 357 -> 352 in four days (about 1.25/day) while `open` GREW 365 -> 411, so the residue clears in roughly 282 days at the current
+    rate and the birth gate cannot help it - every new bug since 2026-11-19 carries a re-take (0 new missing). MOVE 3 is the only lever that changes the ratio instead of the effort. (6) WHAT THIS RECORD
+    DOES NOT CLAIM: not that the 296 still reproduce (''''names an existing artifact'''' is not ''''the defect is present''''), not that a token test reads a subject named in prose, and not that the re-take
+    gate reads intent - it detects a command LINE (declared at D-3273), which is why every retire stays a reader''s act and every class receipt stays a dated measurement.'

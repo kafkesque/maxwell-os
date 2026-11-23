@@ -205,3 +205,62 @@ nothing that was not already converted.
 The one-line improvement (not a defect, not minted): the receipt should carry `already_converted: 586` beside
 `deferred_count: 586`, because a reader cannot otherwise tell a deferral that costs work from one that costs
 nothing — the same "a number without its meaning" tax D-3597 names.
+
+---
+
+## 9. AMENDMENT 2 (2026-11-24) — OWNER WORD: FT-2 IS POLICY (D-3634), the retire population is **0**, and the door's 614 deferrals are 600 + 14 of its own artefacts
+
+**The owner approved FT-2 on 2026-11-24.** It is minted as `D-3634` (ACTIVE) — the durable home, because an evidence
+file is not where a decision lives (D-3321). §8.1's printed reading is SUPERSEDED by the corrected one below.
+
+### 9.1 The first bucket reading was wrong at 5 of 8, and a reader caught it before anything was written
+
+    python3 scripts/bug_status.py --retake-buckets
+      artifact present          296   the surface the entry reports on EXISTS in the tree today
+      artifact absent             3   every named artifact is gone AND no out-of-tree path is named — a REVIEW list
+      named outside the tree      7   ~/, /Applications/, /tmp/: real paths this tree CANNOT read
+      no artifact named          46   prose only, 8 with an EMPTY body
+
+The first cut (commit `011d87ad`) called 8 ids ABSENT and printed them as *"candidates for a TOMBSTONED event"*.
+Five name out-of-tree subjects — `~/.../oMLX/config.json` (**BUG-789**, a plaintext Hugging Face token),
+`/Applications/...` (**BUG-1024**, OWNER-OWED), `~/.omlx/model_settings.json` (BUG-793), `~/` (BUG-316),
+`/tmp/x.sh` (BUG-1056). **"I cannot see it" is not "it expired."** Fixed in `3ad9ba2c` (four-way bucket, two paired
+controls, the print now says REVIEW list).
+
+**Retire population: ZERO.** The 3 remaining ABSENT ids name only generic tokens (`book.md`, `labels.md`,
+`checkpoint.jsonl`) whose entries are about a store column, a delivery process and backup slots — none has expired.
+**Codified rule:** an absence proves a retire only when the entry's *subject* is itself an artifact.
+
+### 9.2 The door's 614 deferrals: 600 are already-converted rows, 14 are the run's OWN artefacts re-offered
+
+    python3 - <<'PY'   # join the deferral receipt to the checkpoint
+    ...                # (the join used: path in {source_path} OR matched .md in {output_path})
+    PY
+    candidates 626 | deferred 614 | explained by a checkpoint row 600 | NOT explained 14
+
+The 14 are `.md` artefacts the S0 pass itself wrote, offered back as candidate books and deferred because a `.pdf`
+with the same sanitized stem exists (`Awakening to divine wisdom….md` ↔ its `.pdf`, and 13 more). Nothing is
+blocked; the `.md` exists and its `.pdf` is a checkpoint row. **The receipt improvement is now measurable, not
+speculative:** `ingest_deferrals` should carry `already_converted` and `is_own_artefact` beside `deferred_count`,
+because a reader cannot tell a deferral that costs work from one that costs nothing — and this population grows by
+one per converted PDF on every run.
+
+### 9.3 What the pass actually produced (run id `corpus-pass-20261124`)
+
+| reading | value |
+|---|---|
+| S0 checkpoint | **1,532 → 2,138 rows** (2,136 `.md` present on disk; 2 are rows whose SOURCE was deleted) |
+| run 1 | Converted 605 · Skipped 951 · Deferred 586 · Failed 1 |
+| run 2 (after BUG-1724) | Converted 0 · Skipped 1,542 · **Deferred 614 on its own line** · Failed 1 |
+| the one real failure | `MIT Encyclopedia…pdf`, 11.5 MiB, killed by the declared flat `docling_fast_ceiling_s: 300` |
+
+### 9.4 FT-1 sized, and why it should NOT be the next act
+
+S1 would read **875.0 MB of markdown (≈219 M tokens) over 2,138 works**; the last full pass measured **22.5 h**
+embedding (S1.5) and **4,432 clusters at 18.4 s/record ≈ 22.6 h** (S2). **FT-1 ≈ 45–55 h of engine wall clock**, and
+BUG-1181 forbids any second model while it runs. It buys fresher corpus + a first-ever S6 input declaration; it does
+**not** change what is served (D-3615 canonical_run stays `rechunk-v4-20260929` under its dated lag). Running it
+before the S0/S1 identity and cluster defects land (**BUG-1700** conversions with no prose, **BUG-1701** the WORK
+boundary unfounded, **BUG-1464** `max_cluster_size` unenforced over 284 breaches carrying 51.1 % of convergent
+segments) would spend the 45–55 h producing chunks and clusters that must then be discarded. **Fix the identity and
+cluster layer first; run FT-1 once.**

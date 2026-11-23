@@ -18680,3 +18680,57 @@ attribution, never a face count). No bug was minted: a false bug entry is a fals
 already 86% memory by its own D-3597 definition. The standing risk is a **mask**, not corruption — a 16th
 unprovenanced row would hide inside 15 known ones, and store↔face parity is measured by nothing — which is named for
 the owner rather than patched by guessing.
+## D-3634 (2026-11-24) — THE 352 MAY NOT BE ARCHIVED IN ONE ACT: THE POPULATION IS FOUR POPULATIONS, AND THE ONE THAT COULD BE RETIRED IS EMPTY
+
+**Owner word 2026-11-24** ("I approve your FT-2 recommendation") turned a proposal into policy. The proposal was
+to convert the 352 open bugs that carry no runnable re-take command into `ARCHIVED-MEMORY` in one act — "86 % of
+the register from open work into declared history".
+
+**It is refused, and the refusal is a measurement.** Of the 352 (`python3 scripts/bug_status.py --retake-gate` =
+`0 new / 352 legacy of 411 open`):
+
+| bucket | n | what it is |
+|---|---|---|
+| artifact **present** | **296** | the file the entry reports on exists **today** — live work |
+| artifact **absent** | 3 | every named artifact is gone **and** no out-of-tree path is named |
+| **named outside the tree** | 7 | `~/…/oMLX/config.json`, `/Applications/…`, `/tmp/x.sh` — real paths this tree cannot read |
+| **no artifact named** | 46 | prose only; 8 of them carry an **empty body** |
+
+Severity inside the 352: **12 CRITICAL · 99 HIGH · 190 MED · 51 LOW**.
+
+Four grounds, each already decided, any one sufficient: **D-3613 clause 2** records the owner's own instruction to
+*adopt the mechanism and reject the schema* (a joinable waiver file, never a 5.5 MB register rewrite); **D-3547**
+makes `open` a shrink-only ceiling axis, so 411 → 59 by relabel is the mute that record exists to stop; **12
+CRITICAL ids** would become indistinguishable from history; and `ARCHIVED-MEMORY` is not in
+`config/gov_sync.yaml#state_tokens` — a declared token with no reader, which is **BUG-1283** repeated.
+
+**A re-take command is a property of the ENTRY. Whether its subject still exists is a property of the TREE.** That
+conflation is what made one policy act look possible, so the first act is a reader, not a writer:
+`python3 scripts/bug_status.py --retake-buckets` (commit `011d87ad`). It is **print-only** deliberately — a
+committed derived face that read the tree would red the moment a file moved — and its artifact roots are
+**discovered**, never declared (D-2642).
+
+**Then the reader caught its own instrument (commit `3ad9ba2c`).** The first cut called 8 ids `ABSENT` and printed
+them as *"candidates for a TOMBSTONED event"*. Five of the eight name `~/.../oMLX/config.json` (**BUG-789**, a
+plaintext Hugging Face token), `/Applications/...` (**BUG-1024**, OWNER-OWED), `~/.omlx/model_settings.json`
+(BUG-793), `~/` (BUG-316) and `/tmp/x.sh` (BUG-1056). *I cannot see it* is not *it expired*. The bucket is now
+four-way with two paired controls, and **the retire population is ZERO today**: the 3 remaining `ABSENT` ids name
+generic tokens (`book.md`, `labels.md`, `checkpoint.jsonl`) whose entries are about a store column, a delivery
+process and backup slots — none expired. **The lesson is the decision:** an absence proves a retire only when the
+entry's *subject* is itself an artifact.
+
+**What replaces the archive**, ordered by cost then accuracy: **MOVE 1** landed (the reader). **MOVE 2** — retire by
+absence — has no population today and stays available through the register's own `TOMBSTONED` word (already in
+`CLOSE_WORDS`, BUG-1031) with `retake.max_missing_legacy` shrinking only when a retire actually happens. **MOVE 3,
+not yet built** — **re-take by class with a receipt**: the 296 are dozens of *classes* keyed by the artifact they
+name, one command re-takes a class, the mapping is declared *beside* the register, and a class reads `re-take: yes`
+**only** while a receipt exists and is younger than its declared freshness age — older reads RED. The freshness
+budget is the borrowed idea: an SLO whose target is a **maximum age of measurement**, not a value.
+
+**The rate this exists to change.** The legacy residue moved **357 → 352 in four days** (≈1.25/day) while `open`
+**grew 365 → 411**; at that rate the residue clears in ≈**282 days**, and the birth gate cannot help — **0** new bugs
+since 2026-11-19 lack a re-take. Only a class-level re-take changes the ratio instead of the effort.
+
+**Not claimed:** that the 296 still reproduce ("names an existing artifact" is not "the defect is present"); that a
+token test reads a subject named only in prose; that the gate reads intent — it detects a command *line* (D-3273),
+which is why every retire stays a reader's act and every class receipt stays a dated measurement.

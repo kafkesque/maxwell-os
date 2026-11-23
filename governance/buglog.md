@@ -12,11 +12,11 @@ measurement so the next act can be a single, attributable one.
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1725 decisions (census stamp ada25f6cd9ed251f, 2026-11-19) · 1553 bugs (408 open / 1143 closed / 2 held; highest OPEN = BUG-1711) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1725 decisions (census stamp ada25f6cd9ed251f, 2026-11-19) · 1554 bugs (409 open / 1143 closed / 2 held; highest OPEN = BUG-1712) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1725 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 973 · ⚖ ratified 168 | closed: ✅ resolved 453 · ⚪ superseded 27 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1725, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 408 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 14 · 🟧 HIGH 126 · 🟨 MED 214 · 🟩 LOW 54 · UNLABELLED 0 (BUG-757) of 408 open.
+> Open BUGS by severity (population = the census's 409 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 14 · 🟧 HIGH 127 · 🟨 MED 214 · 🟩 LOW 54 · UNLABELLED 0 (BUG-757) of 409 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -69,7 +69,7 @@ measurement so the next act can be a single, attributable one.
 >
 > **Open bugs, most severe first:** 🟥 BUG-1679 · 🟥 BUG-264 · 🟥 BUG-464 · 🟥 BUG-465 · 🟥 BUG-468 · 🟥 BUG-475 · 🟥 BUG-484 · 🟥 BUG-524 · 🟥 BUG-559 · 🟥 BUG-638 · 🟥 BUG-642 · 🟥 BUG-650.
 >
-> _the face is a VIEW: 12 of 408 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 409 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 <!-- GOV-INDEX:END -->
 
 <!-- GOV-HISTORY:START (D-2981/D-2986) - below this line a face makes NO LIVE CLAIM: the INDEX sections are declared HAND INDEXES (row-joined on every run of the rail, never the authority) and the rest is DATED HISTORY (append-only). The DERIVED block above is the ONE authority for the current state. -->
@@ -59546,3 +59546,87 @@ a declared shard must load. Until then the growth cannot be said to be *bounded*
 **NOT FIXED IN THIS ACT, deliberately.** `config/r5_review_gate.yaml` is a protected file and the change moves the
 gate's own input surface; it belongs in a commit that carries nothing else, with its control, not appended to a
 32-item growth.
+
+## BUG-1710 (HIGH, PARTIAL 2026-11-23b) — limb (1) LANDED: the harness has the verb that makes "measured twice" expressible, and the gate has the axis that lets it read ONE named draw instead of breaking
+
+**WHAT LANDED, and why it is ONE commit rather than two.** `--rerun-tag` alone would have been a REGRESSION, not a
+feature: `_done_keys` keys a cell `model|suite|id|fp|ifp|engine`, and `pool_decision` had NO dedup on `id`, so a
+deliberate second draw would have appended 80 rows that POOLED ON TOP of the first 80 — `n=160` for an 80-item
+instrument, `unreached = -80`, and `POPULATION_INCOMPLETE` on every gate run thereafter. A gate that breaks when it is
+asked to repeat cannot measure a draw's stability, which is the whole of this bug. So the verb and the axis land
+together.
+
+**1. THE VERB (`tools/model_eval_suite.py`).** `--rerun-tag LABEL` labels a draw; the label is the SIXTH component of
+a row's identity and is written ON the row (`"tag": ...`), for the same reason the engine is (BUG-1515): a row that
+cannot name its own draw cannot be pooled honestly or excluded honestly. **The backward-compatibility direction is a
+CONTROL, not a claim** — an untagged row keys exactly as it did before the component existed (`_row_key(...) ==
+_row_key(..., "")`), so a resume does not silently re-buy 160 calls. Measured, not assumed: today's live checkpoint
+under the new key still pools exactly 80 rows with `draw=''`.
+
+**2. THE AXIS (`tools/eval_bench_gate.py`).** `SET_ASIDE_KEYS` gains `other_draw` (APPENDED LAST, so all five
+historical counters keep the meaning their receipts published); `pool_decision` gains `want_tag` (default `""`, so
+every existing caller and every historical row reads as THE FIRST DRAW, never as "unknown"); `newest_draw_tag()`
+answers "which draw does this verdict read" from the FILE'S OWN ORDER — the checkpoint is append-only and a draw is
+appended as one block, so the last row for the cell IS the newest draw and no clock is consulted. The verdict now
+carries `draw` and `rows_other_draw`.
+
+**MEASURED IN BOTH DIRECTIONS, on the live checkpoint, no model calls:** present state → `pool=80, draw=''` (no
+regression; today's verdict is unchanged); the same checkpoint with a labelled second draw appended → `pool=80,
+other_draw=80`. The old draw is COUNTED, never deleted: a repeat is evidence about the instrument, and evidence is not
+discarded for being inconvenient.
+
+**3. A CONTROL THAT WAS NOT COUNTING.** The `pool_decision` control block printed `str(7 - (failures - before)) +
+"/7"` while it ran TEN checks — a hardcoded denominator that cannot go stale loudly, only quietly, which is the same
+class this whole bug is about. The block now counts its own checks (13/13) and the three new draw controls are
+6/6. A control whose printed denominator is a literal is a control that reports success for work it did not do.
+
+**WHAT REMAINS, in the order this bug's own consequence paragraph fixed:** limb (2) stamp `residency` and the
+settings digest on EVAL rows as BUG-1703 limb (a) does for calibration rows — until then sampling cannot be separated
+from cache state, and 7-of-80 is a measurement of the disagreement with no attribution; limb (3) declare a POOLING
+rule for draws (two draws of 40 cost what one draw of 80 costs but average the draw component out instead of diluting
+it — `bench.tier_pooling` is declared `deliberate` for tiers and draws have no declared equivalent).
+
+## BUG-1712 (HIGH, OPEN 2026-11-23) — THE DEEP REVIEWER ABSTAINS ON LARGE FILES BECAUSE THE QUESTION WAS UNDER-SPECIFIED, NOT BECAUSE THE FILE WAS TOO BIG: the SAME digest went INSUFFICIENT/UNPARSED cold and APPROVE when the change was stated, and the rail counts both the same
+
+**MEASURED, four files, one sitting, no code changed between the cold and stated draws.** The deep reviewer
+(`gpt-oss-20b-MXFP4-Q8`, tier deep, budget 4000) was asked to judge whole files. The only variable is whether the
+review received `--context-file <the staged diff>`:
+
+| file | bytes | prompt tokens | COLD | WITH THE CHANGE STATED | digest |
+|---|---|---|---|---|---|
+| `tools/r5_reviewer_fixture.py` | 17,936 | 8,742 | APPROVE | not tried | `d7810025660257fb` |
+| `tools/model_eval_suite_controls.py` | 33,870 | 12,656 | APPROVE | not tried | `349524446ce1a345` |
+| `tools/eval_bench_gate.py` | 62,352 | 19,645 | **INSUFFICIENT** (449 tok) | **APPROVE** (279 tok) | `46d26a5462176076` |
+| `tools/model_eval_suite.py` | 63,503 | 19,995 | **UNPARSED** (560 tok) | **APPROVE** (279 tok) | `9db59f5876e20b16` |
+
+**The file did not change. The digest did not change. The reviewer did not change. The DRAW did not change in any way
+the harness can name — what changed is that the question said what it was asking about.** Both abstentions generated
+FEWER tokens than the approvals that replaced them (449 / 560 against 279), so neither was an output truncation: the
+model STOPPED because it judged 1,035 lines cold and declined. Told what changed, it decided in 279 tokens.
+
+**WHY THIS MATTERS MORE THAN A VERDICT.** The standing explanation for a large-file abstention is BUG-1498's
+`draw_measured` — "a property of the DRAW, not of the change" — which this config already judged unsound in principle
+and demoted when it retired `pipeline/stage6_commit.py` from that cause. This measurement REFUTES it with a controlled
+pair: the draw was not varied, the question was. The consequence is that the two files carrying the measurement
+harness (`tools/model_eval_suite.py`, `tools/eval_bench_gate.py`) were UNCHANGEABLE — a commit touching either was
+refused for want of a whole-file APPROVE that neither could obtain, and the declared remedy (split the file under a
+size that reviews, T-221/T-451) was itself blocked, because splitting a file requires changing it. A deadlock whose
+only escape was an owner-level waiver of the review instrument.
+
+**THE REMEDY IS ONE FLAG AT THE BOUNDARY, and it is already supported.** `--context-file` is declared, its inputs are
+digested and recorded (`context_census`, BUG-1186), and the receipt carries `context_supplied` and
+`context_files`. What is missing is that nothing USES it at the commit boundary: `check_r5_verdicts.py` reads no
+context field at all, so a verdict reached with the author's specification in front of the model is counted exactly
+like a cold one. That is limb (b): **the receipt discloses the steering and the rail does not consume the
+disclosure.** Either the rail must refuse a context-supplied verdict for a file it could have reviewed cold, or it
+must say which it read — silence is the one option the config's own note forbids ("the field a later reader would
+need in order to DISCOUNT the verdict, and the one field they cannot see").
+
+**THE ASYMMETRY, STATED RATHER THAN GLOSSED.** Supplying the author's diff can only make an APPROVE easier, so it is
+admissible ONLY because it is recorded and discountable, and it must never become the only mode: where a cold draw
+decides, the cold draw is the stronger instrument and stays the default. Stating the change is a fix to a
+badly-posed question (reviewing 1,035 lines with no statement of the subject), not a substitute for review.
+
+**CONTROL TO ADD (limb b):** a verdict row carrying `context_supplied: true` must be readable as context-supplied by
+whoever counts it, and a control must fail if the rail counts it as cold — the same shape as the `draw` field
+BUG-1710 just added to the gate verdict.

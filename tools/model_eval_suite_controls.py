@@ -43,7 +43,9 @@ from model_eval_suite import (  # noqa: E402  (the harness owns the rules these 
     IdentityTrap,
     _grader_identity,
     _instrument_fp,
+    _row_key,
     ceiling_reasons,
+    newest_draw_tag,
     pool_decision,
     population_reconciliation,
     tier_gate_reasons,
@@ -190,26 +192,33 @@ def _selftest() -> int:
     ifp = "cur"
     eng = "0.0-engine"
     good = {"id": "a", "cfg_fp": cfg, "ifp": ifp, "engine": eng}
+    n_poold = 0
+
+    def _c(label: str, got: Any, want: Any) -> None:
+        """Count the block's controls, so the printed denominator cannot drift from the number of checks."""
+        nonlocal n_poold
+        n_poold += 1
+        check(label, got, want)
 
     # A row that satisfies every axis is the ONLY kind a rate may be computed from.
-    check("a row on the CURRENT instrument is pooled",
+    _c("a row on the CURRENT instrument is pooled",
           pool_decision(dict(good), current_ids=ids, want_cfg=cfg, want_ifp=ifp, want_engine=eng), POOL)
     # THE DEFECT ITSELF. This row's item is in the fixture and its levers match, so it survives every filter that
     # existed before BUG-1316 - and it was GRADED BY ANOTHER INSTRUMENT. Hand answer: set aside, by name.
-    check("a row graded by ANOTHER instrument is SET ASIDE, not pooled",
+    _c("a row graded by ANOTHER instrument is SET ASIDE, not pooled",
           pool_decision(dict(good, ifp="old"), current_ids=ids, want_cfg=cfg, want_ifp=ifp, want_engine=eng), "older_instrument")
     # ORDER IS DECLARED, so the counts on historical receipts keep their meaning: a row failing two axes is named
     # by the first. Hand answer: an out-of-fixture row is `older_fixture_id` even though its ifp is old too.
-    check("a row that fails TWO axes is named by the FIRST one",
+    _c("a row that fails TWO axes is named by the FIRST one",
           pool_decision({"id": "gone", "cfg_fp": "old", "ifp": "old", "engine": "old"}, current_ids=ids,
                         want_cfg=cfg, want_ifp=ifp, want_engine=eng), "older_fixture_id")
-    check("a TRANSPORT error is set aside before any instrument question is asked",
+    _c("a TRANSPORT error is set aside before any instrument question is asked",
           pool_decision(dict(good, err="timeout"), current_ids=ids, want_cfg=cfg, want_ifp=ifp, want_engine=eng),
           "transport_error")
-    check("a row measured under OTHER generation levers is set aside (BUG-1112)",
+    _c("a row measured under OTHER generation levers is set aside (BUG-1112)",
           pool_decision(dict(good, cfg_fp="other"), current_ids=ids, want_cfg=cfg, want_ifp=ifp, want_engine=eng),
           "other_generation_config")
-    check("a row TRUNCATED at every budget is set aside (BUG-1114)",
+    _c("a row TRUNCATED at every budget is set aside (BUG-1114)",
           pool_decision(dict(good, na=True), current_ids=ids, want_cfg=cfg, want_ifp=ifp, want_engine=eng),
           "truncated_at_every_budget")
     #: BUG-1515: THE FIFTH IDENTITY AXIS. A gate verdict is a JUDGEMENT about a model, and the engine that served
@@ -217,19 +226,31 @@ def _selftest() -> int:
     #: receipts (97 dropped BY NAME on the 0.7.3 -> 0.8.0rc1 upgrade) and never asked the question of ACCURACY.
     #: Both directions are proved here: the wrong ruler is set aside, the right one pools, and a row that never
     #: recorded a ruler at all is NOT evidence under this one.
-    check("a row measured under ANOTHER ENGINE is set aside (BUG-1515)",
+    _c("a row measured under ANOTHER ENGINE is set aside (BUG-1515)",
           pool_decision(dict(good, engine="0.8.0rc1"), current_ids=ids, want_cfg=cfg, want_ifp=ifp,
                         want_engine=eng), "other_engine")
-    check("a row that recorded NO engine is not evidence under this one (the absence is not a match)",
+    _c("a row that recorded NO engine is not evidence under this one (the absence is not a match)",
           pool_decision({"id": "a", "cfg_fp": cfg, "ifp": ifp}, current_ids=ids, want_cfg=cfg, want_ifp=ifp,
                         want_engine=eng), "other_engine")
-    check("a live engine that cannot be resolved pools NOTHING (fail closed, C16)",
+    _c("a live engine that cannot be resolved pools NOTHING (fail closed, C16)",
           pool_decision(dict(good), current_ids=ids, want_cfg=cfg, want_ifp=ifp, want_engine=None),
           "other_engine")
+    #: BUG-1710: THE SIXTH AXIS, and the ONLY one that is about WHICH REPEAT rather than WHICH INSTRUMENT. Once a
+    #: re-draw is expressible the same cell can hold two rows per item; without this axis the gate pools 160 rows
+    #: for an 80-item instrument, finds `unreached = -80` and refuses every time somebody measures twice - a gate
+    #: that breaks when asked to repeat cannot measure a draw's stability, which is the whole of BUG-1710.
+    _c("a row of ANOTHER DRAW is set aside, not pooled on top of this one (BUG-1710)",
+          pool_decision(dict(good, tag="b"), current_ids=ids, want_cfg=cfg, want_ifp=ifp, want_engine=eng,
+                        want_tag="a"), "other_draw")
+    _c("a row of THE draw being read is pooled",
+          pool_decision(dict(good, tag="a"), current_ids=ids, want_cfg=cfg, want_ifp=ifp, want_engine=eng,
+                        want_tag="a"), POOL)
+    _c("an UNLABELLED row IS the first draw, not an unknown one",
+          pool_decision(dict(good), current_ids=ids, want_cfg=cfg, want_ifp=ifp, want_engine=eng, want_tag=""), POOL)
     # THE VOCABULARY IS CLOSED (the partition discipline of BUG-1194). A name the rule could return but the receipt
     # does not declare would make `set_aside[key] += 1` a KeyError at run time - a gate that cannot report what it
     # threw away, which is strictly worse than one that pools it.
-    check("every set-aside name the rule returns is DECLARED in SET_ASIDE_KEYS",
+    _c("every set-aside name the rule returns is DECLARED in SET_ASIDE_KEYS",
           sorted({pool_decision({"id": "a", "cfg_fp": "x", "ifp": "x", "err": "e", "engine": "x"},
                                 current_ids=ids, want_cfg=cfg, want_ifp=ifp, want_engine=eng),
                   pool_decision({"id": "gone"}, current_ids=ids, want_cfg=cfg, want_ifp=ifp, want_engine=eng),
@@ -239,11 +260,45 @@ def _selftest() -> int:
                   pool_decision(dict(good, ifp="x"), current_ids=ids, want_cfg=cfg, want_ifp=ifp,
                                 want_engine=eng),
                   pool_decision(dict(good, engine="x"), current_ids=ids, want_cfg=cfg, want_ifp=ifp,
-                                want_engine=eng)}),
+                                want_engine=eng),
+                  pool_decision(dict(good, tag="x"), current_ids=ids, want_cfg=cfg, want_ifp=ifp, want_engine=eng,
+                                want_tag="y")}),
           sorted(SET_ASIDE_KEYS))
 
     print(("ok " if failures == before else "FAILED ") + "pool_decision controls: "
-          + str(7 - (failures - before)) + "/7", flush=True)
+          + str(n_poold - (failures - before)) + "/" + str(n_poold), flush=True)
+
+    # ── THE DRAW COMPONENT OF A ROW'S IDENTITY (BUG-1710) ─────────────────────────────────────────────────────
+    # The sixth component has ONE dangerous direction: if it changed the key of a row that carries NO tag, every
+    # historical row would look unmeasured and the next resume would silently re-buy 160 calls. So backward
+    # compatibility is a CONTROL, not a claim.
+    before = failures
+    n_draw = 0
+
+    def _d(label: str, got: Any, want: Any) -> None:
+        """Count this block's controls, for the same reason `_c` does."""
+        nonlocal n_draw
+        n_draw += 1
+        check(label, got, want)
+
+    _d("an UNTAGGED row keys exactly as it did before the sixth component existed (no mass re-measure)",
+       _row_key("m", "s", "i", "c", "f", "e"), _row_key("m", "s", "i", "c", "f", "e", ""))
+    _d("a TAGGED row keys differently, so the same cell is measured again rather than skipped",
+       _row_key("m", "s", "i", "c", "f", "e", "b") == _row_key("m", "s", "i", "c", "f", "e", ""), False)
+    _d("two DIFFERENT tags are two different keys",
+       _row_key("m", "s", "i", "c", "f", "e", "a") == _row_key("m", "s", "i", "c", "f", "e", "b"), False)
+    #: The gate must read ONE draw, and the checkpoint is append-only, so "newest" is a question about ORDER in the
+    #: file - never about a clock a machine wrote. Both answers are hand-computed below.
+    rows = [{"model": "m", "suite": "s", "id": "i", "tag": "a"},
+            {"model": "m", "suite": "s", "id": "j", "tag": "b"},
+            {"model": "other", "suite": "s", "id": "i", "tag": "c"}]
+    _d("the NEWEST draw for this cell is the tag on the last row for it (a trailing row of another model is ignored)",
+       newest_draw_tag(rows, "m", "s"), "b")
+    _d("a cell with no tag anywhere reads the UNLABELLED draw", newest_draw_tag([{"model": "m", "suite": "s"}], "m", "s"), "")
+    _d("a cell that was never measured reads the unlabelled draw rather than raising", newest_draw_tag([], "m", "s"), "")
+
+    print(("ok " if failures == before else "FAILED ") + "draw-identity controls: "
+          + str(n_draw - (failures - before)) + "/" + str(n_draw), flush=True)
 
     # ── THE POPULATION RECONCILIATION (BUG-1369) ──────────────────────────────────────────────────────────────
     # A cell may only publish a rate over a population that reconciles with its INSTRUMENT. Every control below

@@ -1618,3 +1618,25 @@ difference between a session that closes four bugs and a session that closes one
 **Cost of ignoring it, measured today:** four installs, four receipt-population invalidations, four ~30-minute
 re-seats, and one 40-minute crash whose cause the receipt could not state. All of it was the price of claims that
 could not name what produced them.
+
+## WORKING RULE (2026-11-23, BUG-1712) — AN ABSTENTION AT SIZE IS FIRST A BADLY-POSED QUESTION, AND ONLY THEN AN INSTRUMENT LIMIT
+
+**MEASURED, one sitting, no code changed between the pair.** The deep reviewer abstained on two files cold
+(`eval_bench_gate.py` INSUFFICIENT, `model_eval_suite.py` UNPARSED, 449 and 560 tokens) and APPROVED the SAME two
+digests in 279 tokens each when handed the staged diff as declared context. Same reviewer, same build, same budget,
+same file bytes, same draw. The variable was the question. BUG-1498's standing explanation for large-file abstention
+(`draw_measured`) is therefore refuted by a controlled pair, and its consequence — two harness files that could not
+be changed at all, because the rail demands an APPROVE they could not obtain and the fix (split the file) required
+changing them — was a deadlock of the question's making.
+
+**The rule, in one line:** before concluding "the instrument cannot review this", check whether the reviewer was told
+what it was reviewing. A reviewer of a CHANGE must be shown the change; a reviewer of an ARTEFACT from cold is a
+different, stronger instrument, and it stays the default wherever it decides.
+
+**Why this is not licence to steer.** Supplying the author's own diff can only make an APPROVE easier, so it is
+admissible ONLY because `--context-file` inputs are digested and recorded on the receipt (`context_supplied`,
+`context_files`) and a later reader can DISCOUNT the verdict. The rail currently reads none of that (BUG-1712 limb b),
+which is the defect this rule exists beside: a steering field that nobody consumes is a discount nobody can take.
+
+**Applies to any reviewer, not only this one** — a code review, a corpus label audit, a decision re-derivation. When a
+judgement abstains, the first question is what it was asked, and the answer must be a noun the abstention names.

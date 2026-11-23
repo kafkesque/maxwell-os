@@ -269,11 +269,33 @@ POOL = "pool"
 #: axes is named by the FIRST one, so the counts on historical receipts keep their meaning (`older_fixture_id` was
 #: 24 on the 2026-11-06 receipt, and it still reads 24).
 SET_ASIDE_KEYS = ("transport_error", "older_fixture_id", "other_generation_config",
-                  "truncated_at_every_budget", "older_instrument", "other_engine")
+                  "truncated_at_every_budget", "older_instrument", "other_engine", "other_draw")
+
+
+def newest_draw_tag(records: list[dict[str, Any]], model: str, suite: str) -> str:
+    """Return the DRAW LABEL of the most recently appended row for this cell (BUG-1710).
+
+    The checkpoint is APPEND-ONLY and a draw is appended as one contiguous block, so the last row for the cell
+    IS the newest draw - no timestamp parse, no ordering assumption about a field that a clock wrote.
+
+    Args:
+        records: every parsed checkpoint row, in file order.
+        model: the model id this gate is judging.
+        suite: the harness suite whose rows are this gate's evidence.
+
+    Returns:
+        The newest draw's tag, or the empty string when the cell has only unlabelled rows (which is every
+        historical row: they are the FIRST draw, not an unknown one).
+    """
+    tag = ""
+    for record in records:
+        if record.get("model") == model and record.get("suite") == suite:
+            tag = str(record.get("tag") or "")
+    return tag
 
 
 def pool_decision(record: dict[str, Any], *, current_ids: set[str], want_cfg: Any, want_ifp: str,
-                  want_engine: str | None) -> str:
+                  want_engine: str | None, want_tag: str = "") -> str:
     """Which population a stored row belongs to: `POOL`, or the name of the reason it is set aside.
 
     ONE HOME, ONE ORDER (D-3353's discipline applied to identity instead of thresholds). Four identity axes decide
@@ -328,6 +350,17 @@ def pool_decision(record: dict[str, Any], *, current_ids: set[str], want_cfg: An
     #: - if the live engine cannot be resolved, NOTHING pools, and `n=0` names this axis (C16, fail closed).
     if want_engine is None or record.get("engine") != want_engine:
         return "other_engine"
+    #: BUG-1710 (2026-11-23): THE SIXTH AXIS, AND THE ONLY ONE THAT IS NOT ABOUT IDENTITY BUT ABOUT WHICH REPEAT
+    #: THIS IS. Once `--rerun-tag` makes a deliberate second draw expressible, the same (model, suite, item, cfg,
+    #: instrument, engine) can have TWO rows - and this function had no dedup, so the gate would have pooled 160
+    #: rows for an 80-item instrument, found `unreached = -80`, and refused with POPULATION_INCOMPLETE every time
+    #: somebody measured twice. A gate that breaks when it is asked to repeat cannot measure a draw's stability,
+    #: which is the whole of BUG-1710. So the gate reads ONE draw - the newest, named on the receipt - and rows of
+    #: any other draw are SET ASIDE and COUNTED, never dropped: a repeat is evidence about the instrument, and
+    #: evidence is not deleted for being inconvenient. Appended LAST, so all five historical counters keep the
+    #: meaning their receipts published (the same rule `other_engine` states above).
+    if str(record.get("tag") or "") != want_tag:
+        return "other_draw"
     return POOL
 
 
@@ -470,26 +503,34 @@ def _bench_gate(model: str, *, gate_id: str, suite: str, config_path: Path, rece
     # has lost its meaning in the opposite direction from BUG-1130's blindness. Its reader (scripts/drift_gate.py)
     # prints it as "off-instrument rows=N" and is unaffected by which population the number came from.
     off_instrument_total = 0
+    #: BUG-1710: the rows are PARSED FIRST, because the draw to read is a question about the file's order (which
+    #: draw is newest) and the pool loop is a question about each row's identity. Two passes over one read; the
+    #: single-read discipline of `_checkpoint_lines` is unchanged.
+    parsed: list[dict[str, Any]] = []
     if CKPT.exists():
         for line in _checkpoint_lines():
             if not line.strip():
                 continue
             try:
-                record = json.loads(line)
+                parsed.append(json.loads(line))
             except json.JSONDecodeError:
                 continue
-            if record.get("model") != model or record.get("suite") != suite:
-                continue
-            if record.get("ifp") != instrument_digest:
-                off_instrument_total += 1
-            decision = pool_decision(record, current_ids=current_ids, want_cfg=expected_fp,
-                                     want_ifp=instrument_digest, want_engine=live_engine)
-            if decision == POOL:
-                rows.append(record)
-            else:
-                set_aside[decision] += 1
-                if decision == "truncated_at_every_budget":
-                    truncated_rows += 1
+    #: BUG-1710: the ONE draw this verdict is computed over. Named on the receipt so a verdict can never be
+    #: attributed to "a run" when what produced it was one draw of several.
+    draw = newest_draw_tag(parsed, model, suite)
+    for record in parsed:
+        if record.get("model") != model or record.get("suite") != suite:
+            continue
+        if record.get("ifp") != instrument_digest:
+            off_instrument_total += 1
+        decision = pool_decision(record, current_ids=current_ids, want_cfg=expected_fp,
+                                 want_ifp=instrument_digest, want_engine=live_engine, want_tag=draw)
+        if decision == POOL:
+            rows.append(record)
+        else:
+            set_aside[decision] += 1
+            if decision == "truncated_at_every_budget":
+                truncated_rows += 1
 
     # THE PARTITION OF OUTCOMES, AND IT MUST BE COMPLETE (BUG-1194). Before this, a row that was neither ok nor
     # one of the two named error classes was counted NOWHERE - and that is exactly where every
@@ -782,6 +823,10 @@ def _bench_gate(model: str, *, gate_id: str, suite: str, config_path: Path, rece
         "population": population,
         "na": not population["complete"],
         "na_reason": None if population["complete"] else NA_POPULATION_INCOMPLETE,
+        # BUG-1710: WHICH DRAW THIS VERDICT READ, and how many rows belonged to some other draw. A verdict that
+        # cannot name its draw is a verdict about "a run", and there is no such object.
+        "draw": draw,
+        "rows_other_draw": set_aside.get("other_draw", 0),
         "reasons": reasons,
     }
 

@@ -476,7 +476,7 @@ def _instrument_fp(suite: str) -> str | None:
 
 
 def _row_key(model: str, suite: str, item_id: Any, cfg_fp: str, ifp: str | None,
-             engine: str | None = None) -> str:
+             engine: str | None = None, tag: str | None = None) -> str:
     """The ONE definition of a checkpoint row's identity: generation config (BUG-1112) + instrument (BUG-1123).
 
     `_done_keys`, the resume skip and the gate filter all key through this shape, so identity cannot mean one
@@ -498,9 +498,19 @@ def _row_key(model: str, suite: str, item_id: Any, cfg_fp: str, ifp: str | None,
     provenance). A row recorded before this field existed carries ``unrecorded`` and therefore re-measures ONCE,
     exactly like the ``unidentified`` instrument above. The default None keeps a caller that does not pass the
     engine honest: it is compared against a run that also does not, so it re-measures rather than matches.
+
+    BUG-1710 (2026-11-23): THE DRAW IS THE SIXTH COMPONENT, and it is the one axis that exists to make a
+    DELIBERATE repeat expressible. MEASURED: two full draws of the same 80-item instrument on the same build,
+    same generation config, same instrument fingerprint disagreed on 7 items whose prompts were BYTE-IDENTICAL.
+    Until this component existed, `_done_keys` refused every repeat (a measured cell is never re-measured), so
+    "measured twice" could only be attempted by editing the fixture - i.e. by destroying the instrument in order
+    to repeat it - and the door's own re-run wrote a gate row identical to the first except `ts` (BUG-1708).
+    ABSENT MEANS THE UNLABELLED DRAW (the empty string), which is what every historical row is: they are not
+    "unknown", they are the first draw, so a constant suffix on both sides leaves every historical key matching
+    itself and re-measures nothing (control in model_eval_suite_controls.py).
     """
     return "|".join([str(model), str(suite), str(item_id), str(cfg_fp), str(ifp or "unidentified"),
-                     str(engine or "unrecorded")])
+                     str(engine or "unrecorded"), str(tag or "")])
 
 
 def call_ex(model: str, system: str, user: str, max_tokens: int = 512,
@@ -648,7 +658,7 @@ def _done_keys() -> set[str]:
         # a superseded instrument is NOT done — otherwise that instrument's verdict is permanent (BUG-1041).
         fp = str(d.get("cfg_fp") or "legacy")
         keys.add(_row_key(str(d.get("model")), str(d.get("suite")), d.get("id"), fp, d.get("ifp"),
-                        d.get("engine")))
+                        d.get("engine"), d.get("tag")))
     return keys
 
 
@@ -729,7 +739,7 @@ def _cell_status(model: str, suite: str, items: list[dict]) -> str:
 _BENCH_GATE_SURFACE = (
     "POOL", "SET_ASIDE_KEYS", "RATE_UNIT", "CEILING_KEYS", "TIER_FIELD", "TIER_UNDECLARED",
     "NA_POPULATION_INCOMPLETE", "_GATE_CONFIG", "_GATE_RECEIPT", "_PLAN_GATE_CONFIG",
-    "tier_gate_reasons", "ceiling_reasons", "population_reconciliation", "pool_decision",
+    "tier_gate_reasons", "ceiling_reasons", "population_reconciliation", "pool_decision", "newest_draw_tag",
     "_bench_gate", "reviewing_verdict_gate", "plan_quality_gate",
     "_report_gate", "_report_reviewer_gate", "_report_plan_quality_gate",
 )
@@ -769,7 +779,15 @@ def main() -> int:
     # it is the ONE way to ask "are the benches' bounds real" without spending an inference (D-2676 (iv)).
     ap.add_argument("--selftest", action="store_true",
                     help="drive the bench-ceiling rule with known answers and exit; makes no model calls")
+    #: BUG-1710: THE VERB THAT MAKES "MEASURED TWICE" EXPRESSIBLE. A measured cell is never re-measured, so a
+    #: repeat used to be possible only by changing the fixture - which re-identifies the instrument and destroys
+    #: the very comparability the repeat was for. A tag is a DRAW LABEL: same instrument, same build, same config,
+    #: a second set of rows. The gate then reads ONE named draw (see `newest_draw_tag` in eval_bench_gate.py)
+    #: and reports how many rows belong to other draws, so a repeat cannot silently double a denominator.
+    ap.add_argument("--rerun-tag", default=None,
+                    help="LABEL this draw so a measured cell is measured AGAIN (default: the unlabelled draw)")
     args = ap.parse_args()
+    rerun_tag = str(args.rerun_tag or "")
 
     if args.selftest:
         # DEFERRED IMPORT, ON PURPOSE (T-111/T-221): the controls import THIS module at module scope (they
@@ -932,7 +950,7 @@ def main() -> int:
             #: resuming over rows the previous engine produced.
             run_engine = engine_version()
             for it in items:
-                key = _row_key(model, suite, it["id"], expected_fp, expected_ifp, run_engine)
+                key = _row_key(model, suite, it["id"], expected_fp, expected_ifp, run_engine, rerun_tag)
                 if key in done:
                     skips += 1
                     continue
@@ -970,7 +988,11 @@ def main() -> int:
                        #: every cell) because this writer did not carry the engine the reader demanded. `None` is a
                        #: RECORDED absence (`engine_version()` could not read the bundle), never an omitted key (C16).
                        "engine": run_engine,
-                       "ifp": expected_ifp}
+                       "ifp": expected_ifp,
+                       #: BUG-1710: the DRAW LABEL on the evidence row itself, for the same reason the engine is
+                       #: there (BUG-1515): a row that cannot name its own draw cannot be pooled honestly or
+                       #: excluded honestly, and the gate would have to guess which repeat it is reading.
+                       "tag": rerun_tag}
                 if reading.get("finish_reason") == "length":
                     # An exhausted truncation is a FAILURE — it was given retries up to the ceiling — and
                     # the flag keeps the reason visible on the record. It is excluded from n ONLY when

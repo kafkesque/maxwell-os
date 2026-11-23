@@ -2,21 +2,21 @@
   "schema_version": "1.2",
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
-  "total_ids": 1544,
-  "open_n": 400,
+  "total_ids": 1546,
+  "open_n": 402,
   "closed_n": 1142,
   "held_n": 2,
   "c15_threshold": 5,
   "c15_must_append_to_handoffs": true,
   "divergent_n": 0,
-  "must_fix_n": 400,
+  "must_fix_n": 402,
   "waived_n": 0,
   "waived": [],
   "waiver_expired": [],
   "waiver_faults": [],
   "waiver_decision": "D-3613",
   "retake_n": {
-    "new_missing": 1,
+    "new_missing": 3,
     "legacy_missing": 352
   },
   "retake_gate_after_id": "BUG-1620",
@@ -4653,6 +4653,29 @@
       "artifacts": [
         "governance/evidence/WORK_BOUNDARY_CALIBRATION_20261123.txt",
         "temp/calibrate_work_boundary.py"
+      ]
+    },
+    {
+      "id": "BUG-1703",
+      "title": "(MED) \u2014 the measurement receipts declare exclusive EXECUTION but not exclusive RESIDENCY, and residency is the axis on which an 8k prefill",
+      "events": 1,
+      "retake": false,
+      "artifacts": [
+        "config/engine.yaml",
+        "governance/engine_ab_receipts.jsonl",
+        "governance/evidence/OMLX_083_UPGRADE_20261123.txt",
+        "omlx/settings.json"
+      ]
+    },
+    {
+      "id": "BUG-1704",
+      "title": "(HIGH) \u2014 the seat report asserts \"the engine evicts between roles\" on a box where eviction is DISABLED, and the assigned portfolio's",
+      "events": 1,
+      "retake": false,
+      "artifacts": [
+        "config/engine.yaml",
+        "governance/evidence/OMLX_083_UPGRADE_20261123.txt",
+        "scripts/hardware_calibrate.py"
       ]
     }
   ],

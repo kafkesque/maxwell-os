@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1724 decisions (census stamp 9033c5f670899611, 2026-11-19) · 1544 bugs (400 open / 1142 closed / 2 held; highest OPEN = BUG-1701) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1724 decisions (census stamp 9033c5f670899611, 2026-11-19) · 1546 bugs (402 open / 1142 closed / 2 held; highest OPEN = BUG-1704) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1724 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 973 · ⚖ ratified 168 | closed: ✅ resolved 452 · ⚪ superseded 27 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1724, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 400 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 14 · 🟧 HIGH 122 · 🟨 MED 211 · 🟩 LOW 53 · UNLABELLED 0 (BUG-757) of 400 open.
+> Open BUGS by severity (population = the census's 402 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 14 · 🟧 HIGH 123 · 🟨 MED 212 · 🟩 LOW 53 · UNLABELLED 0 (BUG-757) of 402 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -65,7 +65,7 @@
 >
 > **Open bugs, most severe first:** 🟥 BUG-1679 · 🟥 BUG-264 · 🟥 BUG-464 · 🟥 BUG-465 · 🟥 BUG-468 · 🟥 BUG-475 · 🟥 BUG-484 · 🟥 BUG-524 · 🟥 BUG-559 · 🟥 BUG-638 · 🟥 BUG-642 · 🟥 BUG-650.
 >
-> _the face is a VIEW: 12 of 400 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 402 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 <!-- GOV-INDEX:END -->
 
 <!-- GOV-HISTORY:START (D-2981/D-2986) - below this line a face makes NO LIVE CLAIM: the INDEX sections are declared HAND INDEXES (row-joined on every run of the rail, never the authority) and the rest is DATED HISTORY (append-only). The DERIVED block above is the ONE authority for the current state. -->
@@ -58819,3 +58819,84 @@ repository still does.
 migration, not an edit: `scripts/plan_source_rename.py` / `scripts/apply_identity_collapse.py` exist for exactly this
 shape, and `scripts/verify_source_identity.py` can measure the before/after population. This must be ONE act with its
 receipt, or the store ends up with two id generations interleaved.
+
+## BUG-1703 (MED) — the measurement receipts declare exclusive EXECUTION but not exclusive RESIDENCY, and residency is the axis on which an 8k prefill killed the engine outright (2026-11-23)
+
+**Severity:** MED. No stored reading is wrong; the defect is that a reading cannot be *qualified*. It becomes HIGH the
+moment an engine upgrade is judged on rows whose memory regime differs, because the confound is invisible in the
+artifact that is supposed to make regimes comparable.
+
+**Measured** 2026-11-23, two facts, both quoted in `governance/evidence/OMLX_083_UPGRADE_20261123.txt`:
+1. `governance/engine_ab_receipts.jsonl` — every row's `conditions` block reads exactly
+   `{"single_flight": "acquired", "concurrency": "single", "cached_tokens": 0}`. There is no field for how many
+   models were resident, or how much memory the pool held, when the reading was taken.
+2. The first 8k attempt of the day ran with 2 models resident (16.96 GB) and loaded the 19.16 GB A/B artifact
+   (engine's own line: `total: 32.59GB`). At `12:39:27` the log says
+   `Reserved prefill capacity for 8241 tokens across 48 caches (+0.59GB)` and then **the process produced no
+   further line at all** — no error, no traceback, no OOM, no eviction. The next line at `12:40:30` is a new
+   process. The port refused from then on.
+
+**Mechanism, measured on BOTH builds.** `MemoryMonitor initialized (estimator-only, eviction disabled)` appears at
+`10:10:22`, `12:38:50` (0.8.0rc1) and `12:40:37`, `12:40:42` (0.8.3); `Evicting idle model` appears **0 times** in the
+log. `~/.omlx/settings.json` has `memory.prefill_memory_guard=true` and `memory_guard_tier="aggressive"` (soft 0.85,
+hard 0.95) — and the death happened anyway. Eviction OFF is deliberate (`config/engine.yaml` records that adaptive
+eviction is what failed the agent_loop budget, BUG-803), so an over-committed pool cannot shed a resident: it dies.
+The upgrade did not change this.
+
+**Why this is an instrument bug and not an engine bug.** The engine publishes the control the harness needs and
+nothing calls it: `POST /v1/models/{model_id}/unload` answered `200` on both resident models this session. So a
+bounded-residency measurement was always available; the harness simply never bounds or records it.
+
+**What held.** The rail that matters held: the instrument reported `UNMEASURED: instrument exit 1` for the dead cell —
+never a zero, never a silent row (`UNMEASURED is never zero`). This bug is about attribution, not about a fabricated
+number.
+
+**Fix (one act, with its receipt).**
+(a) `conditions` gains `residency`: `{loaded_ids, current_model_memory_gb, final_ceiling_gb}` read from
+`/v1/models/status` at the moment of the reading — a FACT, appended to the row, no existing row rewritten;
+(b) the harness unloads between measurement groups via the declared endpoint so a sweep cannot accumulate to death;
+(c) `config/engine.yaml#ab` gains an explicit `residency_policy` so the behaviour is declared rather than assumed (C12).
+A row taken under 3 residents and a row taken under 1 must never be poolable by accident again.
+
+**Not done here on purpose.** Wiring (a)-(c) changes the receipt's row shape, which moves `INSTRUMENT_VERSION`; that
+edit must not ride along inside an engine upgrade whose whole point is to produce comparable rows. It is its own act.
+
+## BUG-1704 (HIGH) — the seat report asserts "the engine evicts between roles" on a box where eviction is DISABLED, and the assigned portfolio's weights now exceed the admission target (2026-11-23)
+
+**Severity:** HIGH. It is a false statement about engine behaviour printed by the tool that decides which models this
+OS may run at once, and the arithmetic underneath it has just crossed a threshold that makes the false statement
+load-bearing.
+
+**Measured** 2026-11-23, `python3 scripts/hardware_calibrate.py --write` (engine 0.8.3):
+```
+RESIDENCY  49.1 GiB of 43.2 GiB admission soft target — the assigned WEIGHTS (49.1 GiB) exceed the ADMISSION SOFT
+           TARGET (43.2 GiB): the engine evicts between roles, so a call that crosses roles pays a cold load
+```
+The clause after the colon is the defect. Eviction is OFF on this box, in both builds:
+`MemoryMonitor initialized (estimator-only, eviction disabled)` at `10:10:22`, `12:38:50` (0.8.0rc1) and
+`12:40:37`, `12:40:42` (0.8.3), and `Evicting idle model` appears **0 times** in `~/.omlx/logs/server.log`. The
+engine therefore does NOT evict between roles: a call that crosses roles pays a cold load AND keeps the previous
+model resident. `config/engine.yaml` records that eviction being off is deliberate (adaptive eviction is what failed
+the agent_loop budget, BUG-803), so the sentence is not merely stale — it describes a configuration this OS removed
+on purpose.
+
+**Why the arithmetic makes it urgent.** The six seats resolve to four distinct artifacts:
+`Qwen3.6-35B-A3B-oQ4e-mtp` 20.6 + `gpt-oss-20b-MXFP4-Q8` 11.2 + `Qwen3-Coder-30B-A3B-Instruct-MLX-4bit` 16.0 +
+`MiniCPM5-2B-MLX` 1.3 = **49.1 GiB of weights against a 43.2 GiB admission soft target** (the ceiling is a DYNAMIC
+reading; BUG-1060). With eviction disabled those four are not shed, they accumulate. A single session that runs the
+agent loop (brain), then the R5 gate (review), then a coding task (code), then a classifier (classify) therefore ends
+holding 49.1 GiB of weights — and the observed death mode under pool pressure is silent: an 8k prefill killed the
+engine at `12:39:27` with no error, no OOM and no eviction line (`governance/evidence/OMLX_083_UPGRADE_20261123.txt`
+§2). MEASURED at 13:00:21: 38.4 GiB already resident with only 2 of the 4 assigned models loaded.
+
+**Fix, in the order that costs least.** (a) Delete the eviction clause and state the measured behaviour: with eviction
+disabled, residency is CUMULATIVE and a cross-role call keeps both models resident (D-3273: never assert a behaviour
+the instrument did not observe). (b) Make the over-target case REFUSE or WARN rather than justify itself — the report
+currently uses the false clause to explain the excess away. (c) The arithmetic has an obvious candidate remedy worth
+measuring, not assuming: seating `code` on the already-resident `Qwen3.6-35B-A3B-oQ4e-mtp` would make the portfolio
+33.1 GiB and inside the target, at the cost of the Coder's measured 41.66 vs 53.29 decode_tps — a trade an owner
+should price, with a coding-quality receipt, not a convenience decision.
+
+**Not fixed here on purpose.** (a)-(c) are a code edit in the reporter plus a possible SEAT change, and a seat change
+on the same day as an engine change would put two moving variables in one receipt. This bug is filed with its
+measurement so the next act can be a single, attributable one.

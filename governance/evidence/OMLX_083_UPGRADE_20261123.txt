@@ -1,0 +1,193 @@
+OMLX ENGINE UPGRADE — 0.8.0rc1 -> 0.8.3   (receipt)
+==============================================================================
+MACHINE   Apple M1 Max / 64.0 GiB / macOS 27.0.1          measured 2026-11-23
+ARTIFACT  Qwen3-Coder-30B-A3B-Instruct-MLX-4bit (config/engine.yaml#ab.model)
+FIXTURE   the declared A/B fixture, 8192-token cell, 3 readings
+==============================================================================
+
+1. WHAT CHANGED (identity, read from the bundle — never from a version string
+   somebody typed)
+------------------------------------------------------------------------------
+  before  CFBundleShortVersionString 0.8.0rc1   CFBundleVersion 3731
+  after   CFBundleShortVersionString 0.8.3     CFBundleVersion 3879
+  /Applications/oMLX.app/Contents/Info.plist, plutil -p, both readings taken
+  this session.
+
+2. THE 0.8.0rc1 ATTEMPT DID NOT COMPLETE — THE PROCESS DIED
+------------------------------------------------------------------------------
+  Server log ~/.omlx/logs/server.log, in time order:
+
+    12:38:38  engine_pool  Loading model: Qwen3-Coder-30B-A3B-Instruct-MLX-4bit
+    12:38:57  engine_pool  Loaded model: ... (actual: 19.16GB, total: 32.59GB)
+    12:39:21  server       Chat completion: 8 tokens in 23.67s (the warmup call)
+    12:39:27  scheduler    Reserved prefill capacity for 8241 tokens across 48
+                           caches (+0.59GB)
+    <no further line from that process; the port refused from then on>
+    12:40:30  scheduler    ChunkedKVCache patch: ...        <- a NEW process
+
+  There is NO error, NO traceback, NO OOM notice and NO eviction line. The
+  process disappeared between the prefill reservation and the first token.
+  The instrument reported it honestly as UNMEASURED (never as zero):
+    "UNMEASURED: instrument exit 1 for omlx at 8192 tokens"
+
+  Residency at the moment of death: 2 models already resident (16.96 GB) plus
+  the 19.16 GB A/B artifact = the engine's own pool line says total 32.59 GB,
+  against a final ceiling of 60.42 GB.
+
+3. THE 0.8.3 ATTEMPT COMPLETED 3/3
+------------------------------------------------------------------------------
+  Pool at start: 1 resident, 4.28 GB (the app had just relaunched).
+  warmup: 512 prompt tokens in 6.6 s
+  reading 1  prefill 264.58  decode 33.29  TTFT 31.14   echo partial 579/719
+  reading 2  prefill 262.25  decode 33.04  TTFT 31.41   echo partial 579/719
+  reading 3  prefill 262.69  decode 31.98  TTFT 31.36   echo partial 579/719
+  (fields quoted from governance/engine_ab_receipts.jsonl, the 3 appended rows)
+  Identical echo on all three readings = temp=0 determinism preserved.
+
+4. THE ONLY DEFENSIBLE COMPARISON, AND IT IS NOT AN A/B
+------------------------------------------------------------------------------
+  Rows are comparable only within (artifact, fixture, size, engine name+version,
+  KV width) - config/engine.yaml#ab.population_rule. 0.8.0rc1 has NO 8k cell
+  (it died). The last version of this artifact that HAS one is 0.7.3rc1:
+
+                        n   prefill t/s   decode t/s   TTFT s
+    0.7.3rc1 @ 8k       4     243.90       33.18      33.82     (medians)
+    0.8.3    @ 8k       3     262.69       33.04      31.36     (medians)
+    ---------------------------------------------------------------
+    delta                     +7.7%        -0.4%      -7.3%
+
+  BOTH speed deltas are inside the +/-10% adoption bar. On this cell the
+  upgrade buys no measurable throughput.
+
+5. WHAT IS NOT ATTRIBUTABLE — the confound, named
+------------------------------------------------------------------------------
+  The crash and the success differ in TWO variables at once: engine version
+  (0.8.0rc1 -> 0.8.3) AND resident-pool size (3 models -> 1 model). One
+  observation cannot separate them. A claim that "0.8.3 fixed the crash" would
+  be a claim the evidence does not support. What the evidence DOES support:
+    - an 8k prefill killed the engine outright once, under a 3-resident pool;
+    - the same cell completed 3/3 from a 1-resident pool on the new build.
+
+6. THE MECHANISM IS UNCHANGED BY THE UPGRADE — measured, not inferred
+------------------------------------------------------------------------------
+  ~/.omlx/logs/server.log, "MemoryMonitor initialized":
+    10:10:22  (0.8.0rc1 process)
+    12:38:50  (0.8.0rc1 process)
+    12:40:37  (0.8.3 process)
+    12:40:42  (0.8.3 process)
+  ... all four read "(estimator-only, eviction disabled)".
+  "Evicting idle model" appears 0 times in the log.
+  ~/.omlx/settings.json: memory.prefill_memory_guard=true,
+  memory.memory_guard_tier="aggressive", soft_threshold 0.85, hard_threshold 0.95.
+  So a pool that over-commits cannot shed a resident; it dies. The "aggressive"
+  prefill guard did not prevent the 12:39:27 death. Eviction being OFF is a
+  deliberate remedy, not an accident: config/engine.yaml records that adaptive
+  eviction is what failed the agent_loop budget (BUG-803).
+
+7. THE INSTRUMENT GAP THIS EXPOSED (BUG-1703)
+------------------------------------------------------------------------------
+  A receipt's `conditions` block reads, on every row:
+     {"single_flight": "acquired", "concurrency": "single", "cached_tokens": 0}
+  It records exclusive EXECUTION but says nothing about exclusive RESIDENCY -
+  and residency is the axis on which the pre-upgrade arm died. So a reader
+  cannot tell a reading taken from a clean pool from one taken under 3-model
+  pressure; both stamp identically. The engine exposes the control it needs and
+  the harness never calls it: POST /v1/models/{model_id}/unload (verified 200
+  on both models this session).
+
+8. CONSEQUENCE FOR THE SEATS (expected, BUG-1016, not a surprise)
+------------------------------------------------------------------------------
+  Receipts are keyed on engine identity, so changing the build INVALIDATED the
+  whole population at once:
+    python3 scripts/hardware_calibrate.py --check
+      -> 41 receipt(s) taken under 0.8.0rc1 dropped; 6 seats UNCALIBRATED
+         (analyze, brain, classify, code, plan, review); planning stable=True
+  config/model_roles.yaml still names engine_version 0.8.0rc1 at the time of
+  this receipt. It is a STALE claim about a build that is no longer installed.
+
+9. NEXT ACTS (in order)
+------------------------------------------------------------------------------
+  1. re-record the 4 distinct models that hold the 6 seats, at the cell each
+     seat was ranked at (35B at 26k; the rest at 2048), one model group at a
+     time so residency is bounded; then --write.
+  2. mint the 0.8.3 adopt/reject decision with THIS receipt as the evidence,
+     stating plainly that no speed gain is claimed and that the crash is
+     confounded by pool size.
+  3. close BUG-1703 by recording residency in the receipt conditions and
+     unloading between measurement groups (the engine's declared endpoint).
+
+==============================================================================
+10. THE FULLY-SAMPLED COMPARISON  (added 13:0x, after the seat re-record)
+==============================================================================
+Same artifact, same fixture (echo-v1), same prompt size, same `conditions`,
+clean pool, `preserve_mid_system_cache=False` verified in force by
+`python3 -m pipeline.engine_policy --check`. Medians.
+
+  model                     cell  prefill 0.8.0rc1 -> 0.8.3    decode 0.8.0rc1 -> 0.8.3
+  Qwen3.6-35B-A3B-oQ4e-mtp   2k    371.6 (n=4) -> 344.6 (n=3)  -7.3%  |
+                                   56.95 (n=4) -> 53.29 (n=3)  -6.4%
+  Qwen3.6-35B-A3B-oQ4e-mtp  26k    304.8 (n=5) -> 265.0 (n=3) -13.1%  |
+                                   51.11 (n=5) -> 32.21 (n=3) -37.0%
+  gpt-oss-20b-MXFP4-Q8        2k    279.1 (n=4) -> 263.5 (n=3)  -5.6%  |
+                                   42.49 (n=4) -> 39.03 (n=3)  -8.1%
+  Qwen3-Coder-30B-...-4bit    2k    326.7 (n=4) -> 294.1 (n=6) -10.0%  |
+                                   46.94 (n=4) -> 41.66 (n=6) -11.2%
+  MiniCPM5-2B-MLX             2k    589.5 (n=4) -> 548.2 (n=3)  -7.0%  |
+                                   87.67 (n=4) -> 78.15 (n=3) -10.9%
+
+11. IS THAT REGRESSION REAL, OR NOISE?  (the ranges decide, not the medians)
+------------------------------------------------------------------------------
+  decode ranges:
+    gpt-oss-20b   0.8.0rc1 41.13..43.86   0.8.3  38.72..39.08   <- NO OVERLAP
+    Coder-30B     0.8.0rc1 46.33..49.13   0.8.3  41.11..42.72   <- NO OVERLAP
+    MiniCPM5      0.8.0rc1 85.50..88.83   0.8.3  61.28..78.89   <- medians disjoint
+    Qwen3.6 26k   0.8.0rc1 47.68..52.54   0.8.3  30.52..46.93   <- wide, one reading near old level
+    Qwen3.6  2k   0.8.0rc1 49.10..60.89   0.8.3  37.59..60.75   <- OVERLAPPING, not separable
+  So: on the two models whose distributions are tight, the loss is 8-11% with ZERO
+  overlap between versions - a real regression, not noise. On the 35B the variance
+  is large in BOTH versions, so the 26k figure (-37% median) is a slower MEDIAN with
+  one reading at 46.9 that reaches the old level; it is not a clean point estimate and
+  must not be quoted as "-37% per item".
+  Pool occupancy was ruled out as the cause by direct control: Coder re-recorded from
+  a CLEAN pool (0 resident, 0.0 GB) gave 41.68 / 41.68 / 41.64 - identical to the
+  2-resident readings (41.11..42.72). Residency is NOT the explanation.
+
+12. WHAT THE UPGRADE BUYS AND WHAT IT COSTS  (the owner's gate)
+------------------------------------------------------------------------------
+  BUYS   (a) a build that completed 3/3 readings of the cell 0.8.0rc1 died in;
+         (b) access to the 0.8.1+ line, which is the ONLY door to Inkling 2 Mini
+             (support arrived in 0.8.1, so 0.8.0rc1 cannot load it at all);
+         (c) the KV-memory work (vendor: 18 GB -> 3 GB at 98K) - NOT measured here,
+             because this OS holds no 98K cell in the calibration population.
+  COSTS  (a) 8-11% decode on two seats, with no overlap in the ranges;
+         (b) prefill -5.6..-13.1% everywhere: the vendor's "+20% prefill" did not
+             arrive on this fixture;
+         (c) the 26k seat (brain/plan/analyze) shows a slower median with high variance.
+  VERDICT against the adopted bar ("adopt only if decode AND prefill both move >=10%,
+  with no gate regression"): the bar is NOT met - the sign is negative on both axes.
+  A uniform, cross-model ~10% decode loss is the shape of a GLOBAL policy default, not
+  of model numerics, so the two declared-but-unmeasured candidates are named in §13
+  rather than guessed at. No setting was changed: ~/.omlx/settings.json is the app's
+  document and editing it is an owner act.
+
+13. CANDIDATES FOR THE ~10%, named (NOT tested, deliberately)
+------------------------------------------------------------------------------
+  ~/.omlx/settings.json now carries: server.burst_decode_mode="balanced",
+  server.gpu_keep_warm_interval=0.5, server.gpu_keep_warm_idle_window=300.0,
+  memory.memory_guard_tier="aggressive", cache.hot_cache_only=false,
+  cache.gdn_ssd_split_enabled=true. The upgrade also MIGRATED this document
+  (log: "Settings file version 1 differs from current 3", "Profiles file version 1
+  differs from current 2"), so the engine is not only a new binary but a new
+  configuration - a second variable inside the same change, recorded here rather
+  than discovered later. Each knob is testable in one cell (Coder x3) before any
+  verdict is minted.
+
+14. THE PORTFOLIO ARITHMETIC THE RE-RECORD EXPOSED (BUG-1704)
+------------------------------------------------------------------------------
+  hardware_calibrate --write printed: "RESIDENCY 49.1 GiB of 43.2 GiB admission soft
+  target - the assigned WEIGHTS (49.1 GiB) exceed the ADMISSION SOFT TARGET ...the
+  engine evicts between roles". The clause after the colon is FALSE on this box
+  (0 evictions, eviction disabled in both builds), and the arithmetic is now over
+  target: 20.6 + 11.2 + 16.0 + 1.3 = 49.1 GiB against 43.2 GiB. With eviction off
+  those weights accumulate, and the observed death mode under pool pressure is
+  silent. MEASURED at 13:00:21: 38.4 GiB resident with 2 of 4 assigned models loaded.

@@ -20,6 +20,8 @@ events (it destroys the legal trailing slot) and a paren-only slot flips 3 (it i
 
 Usage:  python3 scripts/bug_status.py            (re-derive the register)
         python3 scripts/bug_status.py --selftest (the known-answer controls, touching nothing else)
+        python3 scripts/bug_status.py --retake-gate    (D-3600: the birth gate and the shrink-only legacy ceiling)
+        python3 scripts/bug_status.py --retake-buckets (FT-2 move 1: WHICH population the no-re-take ids are in)
 """
 from __future__ import annotations
 
@@ -619,7 +621,7 @@ def self_test() -> int:
         raise SystemExit("FAIL-CLOSED (D-3600): the birth boundary is wrong - got new=" + repr(_nm)
                          + " legacy=" + repr(_lm) + "; expected new=['BUG-1621'] (above the boundary, no command) "
                          "and legacy=['BUG-1619'] (at or below it, no command)")
-    return len(cases) + len(SLOT_CASES) + len(DIVERGENCE_CASES) + len(NO_EVENT_CASES) + 6
+    return len(cases) + len(SLOT_CASES) + len(DIVERGENCE_CASES) + len(NO_EVENT_CASES) + 6 + bucket_controls()
 
 
 def scan(text_lines: list[str]) -> dict[str, dict]:
@@ -728,6 +730,74 @@ def carries_retake(evidence: str, prefixes: tuple[str, ...]) -> bool:
     return False
 
 
+#: FT-2 MOVE 1 (2026-11-23): the THREE populations a no-re-take id can be in. A re-take command is a property of
+#: the ENTRY; whether the surface that entry reports on still EXISTS is a property of the TREE. Conflating the two
+#: is what turned "352 memory" into a policy question, and the measurement splits it: over the live register, 296 of
+#: the 352 name an artifact that is in the tree today, 8 name only artifacts that are gone, and 48 name none at all.
+#: So one act that archives the 352 would declare 296 live defects to be history - D-3547's mute, at register scale.
+BUCKET_PRESENT = "artifact present"
+BUCKET_ABSENT = "artifact absent"
+BUCKET_NO_ARTIFACT = "no artifact named"
+BUCKET_ORDER = (BUCKET_PRESENT, BUCKET_ABSENT, BUCKET_NO_ARTIFACT)
+_artifact_roots: list[Path] | None = None
+
+
+def artifact_roots() -> list[Path]:
+    """The repo root and every TOP-LEVEL directory under it, DISCOVERED - no declared root list to go stale (C12).
+
+    Memoized per process. A declared list of search roots would be a second home for the repo's layout (D-2642)
+    that nothing re-takes when the layout moves; discovery cannot disagree with the tree it is asking about.
+    """
+    global _artifact_roots
+    if _artifact_roots is None:
+        _artifact_roots = [REPO] + sorted(p for p in REPO.iterdir() if p.is_dir() and not p.name.startswith("."))
+    return _artifact_roots
+
+
+def artifact_exists(token: str, roots: list[Path] | None = None) -> bool:
+    """Does the artifact this token NAMES exist where the tree keeps it?
+
+    Evidence prose cites a bare basename as often as a repo-relative path (`lib/artifact_tokens.py` says so in the
+    pattern's own comment), so both shapes are asked rather than the stricter one only.
+    """
+    return any((r / token).exists() for r in (roots if roots is not None else artifact_roots()))
+
+
+def retake_bucket(title: str, evidence: str, exists=artifact_exists) -> str:
+    """Which population a no-re-take id belongs to (FT-2 move 1): PRESENT | ABSENT | NO_ARTIFACT.
+
+    It is a READING, never a verdict. ABSENT says every artifact-shaped token in the entry's OWN text is gone from
+    the tree - not that the defect was imaginary, because a bug may name its surface in prose the tokenizer cannot
+    see. That is why a retire drawn from this bucket is still confirmed by a reader before it is written.
+    """
+    toks = tokens(" ".join([str(title or ""), str(evidence or "")]))
+    if not toks:
+        return BUCKET_NO_ARTIFACT
+    return BUCKET_PRESENT if any(exists(t) for t in toks) else BUCKET_ABSENT
+
+
+def bucket_controls() -> int:
+    """FT-2 move 1 PAIRED controls: every bucket reachable, and PRESENT/NOTHING never swappable.
+
+    Each case is pinned in both directions the detector could fail: an artifact that exists must read PRESENT, the
+    SAME token made absent must read ABSENT, prose with no artifact must read NO_ARTIFACT, and an EMPTY body must
+    not be silently treated as "a subject was named" (the 8 empty-body ids in the live register are real).
+    """
+    on = {"scripts/bug_status.py": True}
+    exists = lambda t: bool(on.get(t))  # noqa: E731 - a one-line injection, not a second implementation
+    cases = (
+        ("see scripts/bug_status.py", BUCKET_PRESENT, "an artifact that exists was not read as PRESENT"),
+        ("see scripts/no_such_artifact.py", BUCKET_ABSENT, "an artifact that is gone was not read as ABSENT"),
+        ("no path at all, only prose", BUCKET_NO_ARTIFACT, "prose naming no artifact was not read as NO_ARTIFACT"),
+        ("", BUCKET_NO_ARTIFACT, "an EMPTY body was taken for a named subject"),
+    )
+    for body, want, why in cases:
+        got = retake_bucket("a title", body, exists)
+        if got != want:
+            raise SystemExit("FAIL-CLOSED (FT-2 move 1): " + why + " - got " + repr(got) + ", expected " + repr(want))
+    return len(cases)
+
+
 def retake_gate(bugs: dict[str, dict], block: dict[str, Any]) -> tuple[int, list[str], int, list[str]]:
     """Split OPEN ids into NEW (held to zero) and LEGACY (counted, never rewritten). D-3597/D-3600.
 
@@ -793,6 +863,12 @@ def emit(target: Path, text: str) -> None:
     resolved = str(Path(target).resolve())
     write_guard.write_document(Path(target), text, writer=WRITER, owned_keys={write_guard.OWNED_ANY},
                                backup=False, journal=resolved in governed)
+    #: R5 2026-11-23 (the reviewer's one concern, answered by making the claim THIS writer's own): the callee already
+    #: reads its write back and refuses on a mismatch (scripts/lib/write_guard.py#write_document, C6), so this second
+    #: read is deliberately REDUNDANT - one line, one read of at most the artifact's own size. It is here because the
+    #: census is the face other rails compare against, and "the helper promised" is not a receipt of THIS write.
+    if Path(target).read_text(encoding="utf-8") != text:
+        raise SystemExit("FAIL-CLOSED (C6): " + str(target) + " does not hold the bytes this census just wrote")
 
 
 def main() -> int:
@@ -802,6 +878,10 @@ def main() -> int:
                     help="the known-answer controls only: no log is read and no artifact is written")
     ap.add_argument("--retake-gate", action="store_true",
                     help="D-3597/D-3600: refuse when a NEW bug carries no re-take command, or when a legacy ceiling rose")
+    ap.add_argument("--retake-buckets", action="store_true",
+                    help="FT-2 move 1: split the no-re-take ids by whether the artifact they NAME still exists "
+                         "(PRESENT | ABSENT | NO_ARTIFACT). PRINT-ONLY on purpose: a derived face that read the tree "
+                         "would go stale the moment a file moved, so this reading is asked for, never committed")
     ap.add_argument("--json-out")
     ap.add_argument("--md-out")
     args = ap.parse_args()
@@ -848,6 +928,31 @@ def main() -> int:
         print("ok retake gate: " + str(new_missing_n) + " new / " + str(legacy_missing_n) + " legacy open bug(s) carry no "
               "re-take command (ceilings " + str(rblock["max_missing_new"]) + " / "
               + str(rblock["max_missing_legacy"]) + ", legacy shrink-only) of " + str(len(open_ids)) + " open")
+        return 0
+    if args.retake_buckets:
+        # FT-2 move 1: a PRINTED reading, never a written face - a committed derived file that reads the tree would
+        # go stale the moment a file moved, which is the cascade this deliberately does not create.
+        buckets: dict[str, list[str]] = {b: [] for b in BUCKET_ORDER}
+        empty_by_bucket: dict[str, int] = {b: 0 for b in BUCKET_ORDER}
+        for tid in legacy_ids:
+            rec = bugs[tid]
+            body = str(rec.get("evidence") or "")
+            bucket = retake_bucket(rec.get("title", ""), body)
+            buckets[bucket].append(tid)
+            if not body.strip():
+                empty_by_bucket[bucket] += 1
+        print("re-take buckets over " + str(legacy_missing_n) + " legacy open id(s) with no runnable re-take command "
+              "(boundary " + str(rblock["gate_after_id"]) + "):")
+        print("  " + BUCKET_PRESENT.ljust(18) + str(len(buckets[BUCKET_PRESENT])).rjust(4)
+              + "  the surface the entry reports on EXISTS in the tree today - real work, not memory")
+        print("  " + BUCKET_ABSENT.ljust(18) + str(len(buckets[BUCKET_ABSENT])).rjust(4)
+              + "  EVERY artifact the entry names is GONE: the population expired by itself (D-3547) - each still"
+              + " confirmed by a reader before a retire is written")
+        print("  " + BUCKET_NO_ARTIFACT.ljust(18) + str(len(buckets[BUCKET_NO_ARTIFACT])).rjust(4)
+              + "  prose only, of which " + str(empty_by_bucket[BUCKET_NO_ARTIFACT])
+              + " carry an EMPTY body: a re-take needs a subject first")
+        if buckets[BUCKET_ABSENT]:
+            print("  candidates for a TOMBSTONED event (verify each before writing): " + ", ".join(buckets[BUCKET_ABSENT]))
         return 0
     divergent = [b for b in bugs.values() if b["status"] in ("open", "held") and b.get("divergent")]
     # D-3613 clause 2: the FIX | WAIVED split. MUST_FIX is the register's open population MINUS the waivers that

@@ -28,7 +28,8 @@ from __future__ import annotations
 import sys
 import types
 from pathlib import Path
-from typing import Any, Callable
+from collections.abc import Callable
+from typing import Any
 
 _HERE = str(Path(__file__).resolve().parent)
 if _HERE not in sys.path:
@@ -452,6 +453,42 @@ def _selftest() -> int:
           output_contract_admission("prefix-cand", controls=_prefix_only)["admissible"], False)
     check("output contract: a thinking_off model with NO chat_template_kwargs is REFUSED",
           output_contract_admission("qwen-cand", controls=_empty_lever)["admissible"], False)
+    #: BUG-1714: the FOURTH declared shape - a PER-SUBJECT template contract, for a template that takes its OWN
+    #: thinking bound and is unmoved by the global `enable_thinking: false`. Both directions, because this gate's
+    #: characteristic failure is a lever that reaches nothing while the receipt says "controlled" (the 2026-11-09
+    #: Seed row: a stop-reason of 'stop' and ZERO verdict objects).
+    check("output contract: a declared PER-SUBJECT contract is ADMISSIBLE and reads 'bounded'",
+          output_contract_admission("seed-cand", controls=_gpt, model_kwargs={"thinking_budget": 128}),
+          {"admissible": True, "thinking": "bounded", "subject": "seed-cand", "reason": None,
+           "lever": "chat_template_kwargs_models"})
+    check("output contract: a PER-SUBJECT contract carrying NO budget reads 'off', never 'bounded' (no false field)",
+          output_contract_admission("seed-cand", controls=_gpt,
+                                    model_kwargs={"enable_thinking": False})["thinking"], "off")
+    check("output contract: an ABSENT per-subject contract preserves every existing answer",
+          output_contract_admission("seed-cand", controls=_gpt, model_kwargs=None)["admissible"], False)
+    #: THE CONTRACT IS PART OF THE PAYLOAD, SO IT MUST BE PART OF THE IDENTITY (BUG-1112's class): a row drawn WITH a
+    #: per-subject lever and one drawn without are different instruments and must never pool.
+    #: THE HARNESS MODULE OBJECT IS REACHED THROUGH `sys.modules`, NEVER A SECOND IMPORT. This file was split out of
+    #: the harness (2026-11-10) and its `from model_eval_suite import ...` binds NAMES, not the module — so the
+    #: `model_eval_suite.` spelling below was a NameError waiting for its first run (caught 2026-11-23 by this very
+    #: selftest, in a control that had never executed since it was written). `sys.modules` also GUARANTEES identity:
+    #: a second module object is the fault `harness_identity_faults` exists to report.
+    _suite = sys.modules["model_eval_suite"]
+    _saved_kwargs_models = _suite._VERIFY_KWARGS_MODELS
+    try:
+        _bare = _suite._gen_cfg_fp("seed-cand")
+        _suite._VERIFY_KWARGS_MODELS = {"seed-cand": {"thinking_budget": 128}}
+        _after = _suite._gen_cfg_fp("seed-cand")
+        check("output contract: a PER-SUBJECT contract CHANGES cfg_fp, so the two draws cannot pool",
+              _bare != _after, True)
+        check("output contract: the contracted subject resolves to EXACTLY the declared kwargs",
+              _suite._subject_chat_kwargs("seed-cand"), {"thinking_budget": 128})
+        check("output contract: a subject the contract does not name gets NO kwargs (the map is per-id)",
+              _suite._subject_chat_kwargs("gpt-cand"), None)
+    finally:
+        _suite._VERIFY_KWARGS_MODELS = _saved_kwargs_models
+    check("output contract: the per-subject cache is RESTORED after the identity control",
+          _suite._VERIFY_KWARGS_MODELS is _saved_kwargs_models, True)
     # A control declared for ANOTHER model is not a control for this one: the lists are per-id, never global.
     check("output contract: a control declared for a DIFFERENT model is REFUSED",
           output_contract_admission("seed-cand", controls=_gpt)["admissible"], False)

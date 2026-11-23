@@ -138,7 +138,8 @@ def _output_contract_policy() -> dict[str, Any]:
 
 
 def output_contract_admission(model: str, *, controls: tuple,
-                              aliases: dict[str, str] | None = None) -> dict[str, Any]:
+                              aliases: dict[str, str] | None = None,
+                              model_kwargs: dict | None = None) -> dict[str, Any]:
     """Decide, from the payload `call_ex` will ACTUALLY send, whether `model` may be drawn at all (D-3421).
 
     PURE on purpose: no model is loaded, no request is made, and the levers are passed IN, so the rule can be driven
@@ -162,12 +163,34 @@ def output_contract_admission(model: str, *, controls: tuple,
         aliases: the SERVED id -> SUBJECT map; defaults to the declared home. An alias is resolved BEFORE any
             control is looked up, so one weight-set cannot be admissible under one spelling and refused under
             another (T-374, D-3209).
+        model_kwargs: a PER-SUBJECT template contract, when the declared home carries one for this subject
+            (pipeline#VERIFY_CHAT_TEMPLATE_KWARGS_MODELS, BUG-1714). OPTIONAL AND ADDITIVE: absent means "this
+            subject is judged by the five-element tuple alone", so every existing caller and control keeps its
+            answer. A payload that sends it is CONTROLLED by definition - the argument that matters is not which
+            lever, but whether a lever reaches the template at all.
 
     Returns:
         {"admissible": bool, "thinking": "off" | "bounded" | "UNCONTROLLED", "subject": str, "reason": str | None}.
     """
+    #: C16/D-3421: the five-element contract is DECLARED in the docstring and ENFORCED here. A bare unpack of a
+    #: wrong-length tuple raises `ValueError: not enough values to unpack` from inside a pure rule — an error that
+    #: names neither the contract nor the producer. R5 review 2026-11-23 (gpt-oss-20b, digest 5f1ab67a5a30be56)
+    #: REJECTED the file for exactly this shape, so the refusal is made explicit rather than left to the interpreter.
+    if not isinstance(controls, (tuple, list)) or len(controls) != 5:
+        raise ValueError(
+            "output_contract_admission: `controls` must be the FIVE-element tuple (reasoning_off, reasoning_prefix, "
+            "chat_kwargs, thinking_budget, thinking_off) that the verifier's `_verify_config()` returns; got "
+            f"{type(controls).__name__} of length {len(controls) if hasattr(controls, '__len__') else 'n/a'}"
+        )
     reasoning_off, _reasoning_prefix, chat_kwargs, thinking_budget, thinking_off = controls
     subject = control_subject(model, aliases)
+    #: BUG-1714: a declared PER-SUBJECT contract reaches this subject's template, so the draw is controlled. The
+    #: STATE is read from the keys, not assumed: a contract that carries a budget is `bounded`, anything else is `off`.
+    #: Naming it `off` universally would be the false field this whole gate exists to prevent.
+    if model_kwargs:
+        return {"admissible": True,
+                "thinking": "bounded" if "thinking_budget" in model_kwargs else "off",
+                "subject": subject, "reason": None, "lever": "chat_template_kwargs_models"}
     sends_kwargs = bool(chat_kwargs) and (subject in reasoning_off or subject in thinking_off)
     sends_budget = thinking_budget is not None and subject in reasoning_off
     if sends_kwargs or sends_budget:

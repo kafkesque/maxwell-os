@@ -45,6 +45,8 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "scripts"))
+sys.path.insert(0, str(REPO))
+from scripts.lib.write_guard import temp_beside  # noqa: E402 - BUG-1240: the ONE temp-name home (C6)
 
 import yaml  # noqa: E402
 
@@ -210,7 +212,7 @@ def record(evidence_file: Path, clause: int, result: str, measured: dict, note: 
         existing = [p for p in evidence_file.read_text(encoding="utf-8").splitlines() if p.strip()]
     body = "\n".join([*existing, line]) + "\n"
     evidence_file.parent.mkdir(parents=True, exist_ok=True)
-    tmp = evidence_file.with_suffix(evidence_file.suffix + ".tmp")
+    tmp = temp_beside(evidence_file)
     with open(tmp, "w", encoding="utf-8") as fh:
         fh.write(body)
         fh.flush()

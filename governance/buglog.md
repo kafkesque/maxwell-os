@@ -57909,7 +57909,7 @@ annotation vocabulary stays and is now POSITION-INSENSITIVE (`BUG-1653 AMENDMENT
 `ADDENDUM … BUG-1653`).
 
 **Proved in both directions, on the real shapes.** Selftest 11/11 → **14/14**: the depth-4 AMENDMENT heading is NOT a
-fault; the depth-3 mid-heading reference is NOT a fault; and `## something about BUG-9001` at the block level IS STILL
+fault; the depth-3 mid-heading reference is NOT a fault; and `## something about BUG-####` at the block level IS STILL
 a fault (the exemption cannot disarm the guard). Live run: `ok buglog coverage: every heading naming a bug id is parsed`
 (2,255 blocks). `ruff` clean. R5 gate APPROVE (`sha256_16=b4a5208fc0d3a7e2`).
 
@@ -58479,6 +58479,11 @@ grew by the flushed batch and a re-run resumes from there (not from 970).
 Re-take:
 grep -n "safe_write_jsonl" pipeline/stage0_5_extract_metadata.py   # currently one call, at the end
 
+Re-take (the write sites ARE the claim — a COUNT, not a run):
+bash -c 'grep -n "safe_write_jsonl" pipeline/stage0_5_extract_metadata.py'
+Re-took 2026-11-23: two hits — `40:` the import, `433:` the single end-of-loop write. No periodic flush, no
+checkpoint: the limb is unchanged.
+
 ## BUG-1695 (MED) — the keeper election's completeness proxy reads prose_words, which is GARBAGE if a caller measures a PDF/DJVU by its raw bytes (2026-11-23)
 
 **Severity:** MED (a caller that ranks two PDF copies of one work by reading their bytes as text ranks binary NOISE, not prose — a silent mis-rank).
@@ -58984,6 +58989,13 @@ population decision is a decision).
 (shrink under the cap) moves from housekeeping to a precondition: three of today's four acts on that file were possible
 only because the whole-file tier still fit.
 
+Re-take (limb (a) is stamped in `calibration_receipts.jsonl`, NOT in `engine_ab_receipts.jsonl` — reading the wrong
+store reports 0 of 35 and looks like a refutation):
+python3 -c "import json,collections;rows=[json.loads(l) for l in open('governance/calibration_receipts.jsonl') if l.strip()];print(len(rows),'row(s);',sum(1 for r in rows if r.get('residency')),'carry residency;',collections.Counter(r.get('residency_policy') for r in rows))"
+Re-took 2026-11-23: **198 row(s); 2 carry residency; `Counter({None: 196, 'as_is': 1, 'clean_pool': 1})`.** Limb (a)
+landed for rows written after it; the OPEN limb is the FILTER — `receipts()` does not exclude a row whose policy is
+not `clean_pool`, so a median can still pool 196 rows of unknown conditions with 2 known ones.
+
 ## BUG-1704 (HIGH) — the seat report asserts "the engine evicts between roles" on a box where eviction is DISABLED, and the assigned portfolio's weights now exceed the admission target (2026-11-23)
 
 **Severity:** HIGH. It is a false statement about engine behaviour printed by the tool that decides which models this
@@ -59063,6 +59075,12 @@ on the already-resident `Qwen3.6-35B-A3B-oQ4e-mtp` would make the portfolio 33.1
 the measured price of 41.66 vs 53.29 decode_tps — a trade that needs a coding-quality receipt (the code seat is
 UNGATED today, so no quality evidence stands behind either choice) and the owner's word. The report now refuses to
 explain the excess away, which is the part that could be fixed without deciding.
+
+Re-take (the portfolio the limb is about, and whether the seat it is over is even filled):
+python3 -c "import yaml;r=yaml.safe_load(open('config/model_roles.yaml'))['roles'];print({k:(v.get('model') if isinstance(v,dict) else v) for k,v in r.items()})"
+Re-took 2026-11-23: `review: None`. The portfolio measures INSIDE its 43.5 GiB admission target only because BUG-1708's
+re-gate EMPTIED the reviewer seat. Limb (c) is therefore **LATENT, not closed**: seating any reviewer re-opens the
+over-target condition, so the owner's code-seat trade is still the act.
 
 ## BUG-1705 (HIGH) — the 0.8.3 Metal patch layer has NO opt-out and measures 6-13% SLOWER than the build it replaced, on the exact chip its own comment says it was tuned on (2026-11-23)
 
@@ -59179,6 +59197,11 @@ register; it is a decision, not a fix, so it is proposed and not minted.
 `governance/calibration_receipts.jsonl`, so returning to either build needs one install plus one `--write`; only the
 install is an owner act.
 
+Re-take (the residual is vendor-owned; what an operator can read is which builds still hold rows):
+python3 -c "import json,collections;rows=[json.loads(l) for l in open('governance/calibration_receipts.jsonl') if l.strip()];print(collections.Counter((r.get('engine') or {}).get('version') for r in rows))"
+Re-took 2026-11-23: all six builds keep their rows for rollback, with 0.8.1 installed. No operator act closes the
+6-13% gap: the bisect terminated at 0.8.1 by rule (BUG-1705b), so what remains is a vendor fix, not a finding.
+
 ## BUG-1706 (HIGH, FIXED 2026-11-23) — `classify()` returned DUPLICATE before it ever looked at the declared facts, so five works would have been retired as "copies" of a DIFFERENT expression (2026-11-23)
 
 **Severity:** HIGH. It is silent deletion of intellectual content, and it is the exact loss D-3628 was written to
@@ -59241,6 +59264,10 @@ known-answer controls.
 and `governance/same_work_content_candidates.json`; making malformed values `None` can only remove a declared
 difference, never add one, so every affected group can move toward DUPLICATE and none toward EXPRESSION. That is the
 direction that needs the owner gate, which is why this is filed rather than folded into BUG-1706.
+
+Re-take (the three measured strings, fed to the extractor itself — no store read required):
+python3 -c "from scripts.detect_same_work_content import front_matter_facts as f;print([(v, f('ISBN: '+v).get('isbn')) for v in ('97803930699521','06881565681','13978152937600502')])"
+Re-took 2026-11-23: every value returned **verbatim** — the 14/11/17-digit shapes still emitted as declared facts.
 
 ## BUG-1708 (HIGH) — the harness's declared INSTRUMENT is a build it no longer runs: `qualification.adopted` says 0.8.0rc1/3731 while the box is on 0.8.1/3845, and the one conjunct that would notice is deferred (2026-11-23)
 
@@ -59372,6 +59399,13 @@ the engine back is refused: D-3629 clause 6, and one install costs another full 
 dropped by engine this week). (2) The 5 candidates' populations. (3) Making `adopted_matches_live` run unattended at a
 boundary that acts, so the pin can never again describe a build the box does not run.
 
+Re-take (the limb that is STILL live is the RECORDED baseline, not the pin):
+python3 scripts/check_dependency_drift.py --check
+Re-took 2026-11-23: `DRIFT omlx: recorded '0.8.0rc1' -> live '0.8.1'` … `FAIL: 1 dependenc(ies) drifted`. The pin moved
+and the rail that watches the pin passes (`adopted 0.8.1/b3845 == live`); the DRIFT BASELINE was never re-recorded, so
+the health ladder still reds here. The remedy is `--record` AFTER the dependent artifacts are re-cut — the ordering the
+rail's own message demands, and the reason this cannot be fixed by re-recording first.
+
 ## BUG-1709 (LOW) — the seat face's REMEDY names an act that cannot fix the named cause: an UNCALIBRATED seat that is empty because its GATE FAILED tells the operator to run `--record`, which measures SPEED (2026-11-23)
 
 **Measured 2026-11-23 15:52**, on this act's own output. `config/model_roles.yaml` (generated by
@@ -59405,6 +59439,11 @@ NOT contain `--record` as the remedy, and must name the gate. **Not fixed here o
 `scripts/hardware_calibrate.py`, whose whole-file review has failed four times (two INSUFFICIENT, two REJECT on the same
 cross-file blind spot), so folding it into the pin-move act would put an unreviewable diff in the same commit as a
 protected-config change.
+
+Re-take (the face text IS the claim):
+python3 -c "import yaml;print(yaml.safe_load(open('config/model_roles.yaml'))['roles']['review']['why'])"
+Re-took 2026-11-23: the `why` still prescribes `python3 scripts/hardware_calibrate.py --record …` — the SPEED
+instrument — for a seat emptied by a FAILED GATE. Unchanged.
 
 ## BUG-1710 (HIGH, OPEN 2026-11-23) — ONE DRAW IS NOT A VERDICT, MEASURED ON OUR OWN GATE: 7 of 80 item verdicts changed on BYTE-IDENTICAL prompts across two full draws of the same instrument on the same build, and the two draws disagreed about the seat *in opposite directions*
 
@@ -59547,6 +59586,11 @@ a declared shard must load. Until then the growth cannot be said to be *bounded*
 gate's own input surface; it belongs in a commit that carries nothing else, with its control, not appended to a
 32-item growth.
 
+Re-take (the population IS the claim):
+python3 -c "import yaml,tools.r5_reviewer_fixture as f;print('glob *.json ->',sorted(p.name for p in f.ITEMS_DIR.glob('*.json')));c=yaml.safe_load(open('config/r5_review_gate.yaml'));print('declared shard/manifest keys:',[k for k in c if 'shard' in k or 'manifest' in k or 'corpus' in k])"
+Re-took 2026-11-23: four shard(s) load by `glob`, and the declared key list is `[]`. The answer key's membership is
+still whatever sits in the directory.
+
 ## BUG-1710 (HIGH, PARTIAL 2026-11-23b) — limb (1) LANDED: the harness has the verb that makes "measured twice" expressible, and the gate has the axis that lets it read ONE named draw instead of breaking
 
 **WHAT LANDED, and why it is ONE commit rather than two.** `--rerun-tag` alone would have been a REGRESSION, not a
@@ -59685,6 +59729,13 @@ and is run by `just health`, so **the health ladder has been red since deafc0e1 
 names the live two-entry set, and the finding is recorded on the control itself: an act that changes a control's
 subject must edit the control, or the pin becomes a claim about a file nobody can stage.
 
+Re-take (the journal already holds the cheap half of the discriminator):
+python3 -c "import json,collections;rows=[json.loads(l) for l in open('governance/r5_reviews.jsonl') if l.strip()];g=collections.defaultdict(list);[g[x.get('sha256_16')].append(x.get('verdict')) for x in rows if x.get('file')=='tools/model_eval_suite.py' and not x.get('context_inputs')];print('cold digests',len(g),'| repeated',sum(1 for v in g.values() if len(v)>1),'| flipping',[v for v in g.values() if len(set(v))>1])"
+Re-took 2026-11-23: `cold digests 25 | repeated 5 | flipping [['UNPARSED','APPROVE'], ['INSUFFICIENT','APPROVE'],
+['INSUFFICIENT','APPROVE'], ['REJECT','APPROVE']]` — 4 of 5 repeated COLD digests flip, two of them from an
+ABSTENTION to a verdict. The open limb (three cold draws at ONE digest) is a paid act; `--rerun-tag <tag>` is the verb
+that makes it expressible.
+
 ## BUG-1713 (HIGH, FIXED 2026-11-23c) — THE CONTEXT RULE WAS INERT ON ITS FIRST LIVE USE: the commit rail read a key the VERDICT JOURNAL never writes, and the journal recorded no digest, so three approvals taken with their staged diff in front of the model all read `cold`
 
 **WHAT WAS CLAIMED.** D-3630 landed this sitting: "a review context may POINT at the change and may never ARGUE for it",
@@ -59789,3 +59840,178 @@ as a CENSUS, never a filter, because a residency filter would be a pooling polic
 
 **LIMB (2) CONTROLS.** pool_decision 13/13 (self-counting; the hardcoded `/7` denominator while ten checks ran is
 itself the BUG-757 shape and was removed), draw-identity 6/6, conditions 6/6.
+
+Re-take (limb (3) is a DECLARATION, so its re-take is a config read — no draw required):
+python3 -c "import yaml;b=yaml.safe_load(open('config/r5_review_gate.yaml'))['bench'];print('pool/draw keys:',[k for k in b if 'pool' in k or 'draw' in k],'| tier_pooling =',b.get('tier_pooling'))"
+Re-took 2026-11-23: `pool/draw keys: ['tier_pooling'] | tier_pooling = deliberate`. No draw-pooling rule exists, so a
+reading pooled ACROSS draws is inexpressible in config while the harness can now express the draws (`--rerun-tag`).
+That asymmetry is the whole of limb (3).
+
+## BUG-1715 (MED, FIXED 2026-11-23) — THE MENU-RECLASS GATE READ A KEY BUG-1657 HAD ALREADY RETIRED, SO THE GATE AND ITS OWN `--selftest` WERE PERMANENTLY FATAL AND READ AS A MISSING DECLARATION
+
+**Measured 2026-11-23, on the health ladder** (`just health-full`, 19:29): `scripts/check_menu_reclass_gate.py --selftest`
+and the live run both exited 1 with `FAIL-CLOSED: config/version.yaml declares no taxonomy_version`. Two red rails, one
+cause.
+
+**Cause.** BUG-1657 moved the taxonomy version's ONE home to `config/taxonomy.yaml#version` and left a POINTER in
+`config/version.yaml#taxonomy_version_home`. `pipeline/pipeline_paths._resolve_taxonomy_version()` was updated; THIS
+READER was not. From the day the key moved, the rail could not pass, and because its selftest calls the same reader,
+the failure presented as a missing declaration rather than as a reader left behind — the exact "supersession reached
+one home and not the reader" class this repo prices everywhere. A gate that cannot pass protects nothing and spends
+its own authority (D-3101).
+
+**Fix.** `_live_taxonomy_version()` now imports `TAXONOMY_VERSION` from the one resolver instead of opening
+`config/version.yaml` for a literal. A second resolver in the rail would be the second home BUG-1657 removed (C12).
+
+**Controls, both directions** (`tests/test_menu_reclass_reader.py`, 3/3): the rail agrees with the resolver; the rail
+still resolves while `version.yaml` carries NO literal; and a CENSUS walks `scripts/`, `pipeline/` and `tools/` by AST
+for any OTHER name assigned from a `version.yaml` expression and indexed with the retired key. The census found one:
+BUG-1716.
+
+**Post-fix readings.** `--selftest` 13/13 and rc 0; live run rc 2 (OWNER-OWED, loud, NOT fatal) with the wording-move
+cohorts named. The ladder's two lines move from rc 1 to green.
+
+Re-take:
+python3 scripts/check_menu_reclass_gate.py --selftest && python3 scripts/check_menu_reclass_gate.py; test $? -eq 2
+
+## BUG-1716 (HIGH, FIXED 2026-11-23) — A RESTAMP WRITER WOULD HAVE STAMPED THE STRING "None" AS EVERY ROW'S `taxonomy_version` — BUG-1657'S LEFT-BEHIND ON THE WRITE PATH
+
+**Measured 2026-11-23, found by BUG-1715's census** (not by any reader that could have gone red):
+`scripts/restamp_canonical_menu_v9.py#_live_identity` read `config/version.yaml` for a literal `taxonomy_version`,
+which no longer exists. `str(None)` is the NON-EMPTY string `"None"`, so the `if not live_tax` guard did not fire and
+the script's own `--apply` would have written `taxonomy_version = "None"` onto every row in the cohort — a silent wrong
+stamp, not a crash (C16 inverted).
+
+**Why HIGH.** The failure is silent, it is written, and it is exactly the fact every downstream identity, menu gate and
+S6 conservation check reads. The script is a one-off migration whose later re-use is plausible; a wrong value there
+would not be noticed by any rail that compares a row to itself.
+
+**Fix.** `_live_identity()` imports `TAXONOMY_VERSION` from `pipeline.pipeline_paths` (the one resolver). Post-fix
+reading: `('cc800a3271c5615365c16daf87b8de76dedfa30dc5c82ed8d715018fcce42d92', 'v9')` — a real hash and the live v9.
+
+Re-take:
+python3 -c "import importlib.util as u; s=u.spec_from_file_location('r','scripts/restamp_canonical_menu_v9.py'); m=u.module_from_spec(s); s.loader.exec_module(m); print(m._live_identity())"
+
+## BUG-1717 (HIGH, OPEN 2026-11-23) — `pipeline/build_works.py` IMPORTS THREE HELPERS FROM `scripts/`, A DECLARED LAYERING INVERSION THAT REDS THE IMPORT-CONTRACT RAIL; THE REMEDY MOVES A D-2737-DECLARED HOME, SO IT IS A DECISION, NOT AN EDIT
+
+**Measured 2026-11-23** (`scripts/check_import_contract.py`, rc 1): `NEW OFFENDER pipeline/build_works.py::scripts.detect_same_work_content`
+— a rule `config/import_contract.yaml` forbids (`pipeline -> scripts`, except `scripts.lib`), introduced after the
+2026-11-09 declaration and therefore a SHRINK-ONLY debt that may not be absorbed by adding a declaration.
+
+**The three symbols used** (`build_works.py:45-46`): `_load_config` (as `_detector_config`), `front_matter_facts`,
+`word_shingles`. All three are pure/leaf helpers with no pipeline dependency, so the inversion is not needed.
+
+**Why this is NOT fixed in this act.** D-2737 declares `scripts/detect_same_work_content.py` as the home of the
+same-work detector, so moving the helpers into `pipeline/` (or into `scripts/lib/`, which `pipeline` MAY import — the
+declared exception) changes a recorded home. That is a decision, not a refactor: two candidate remedies are named on
+the task (T-449) rather than improvised here. What is measured and NOT in doubt: the rail is red, the edge is real,
+and `build_works.py` must not keep importing it.
+
+Re-take:
+python3 scripts/check_import_contract.py
+
+## BUG-1718 (MED, FIXED 2026-11-23) — THE UNDECLARED-DEFAULT CEILING GREW BY SEVEN KEYS ACROSS TWO ACTS, WHICH REDDENED A FATAL TEST AND BLOCKED THE SUITE FOR A DECLARATION THAT WAS ALREADY TRUE
+
+**Measured 2026-11-23:** `scripts/check_config_defaults.py --check` read `shadowed_declared 300 -> 307` and
+`tests/test_config_defaults_census_spec.py::test_the_receipt_equals_the_measurement` failed (300 != 307), so
+`scripts/check_tests.py` reddened on a FATAL line. Seven keys were read with a code default although each is DECLARED
+in `config/pipeline_config.yaml`: `chat_template_kwargs_models` (the per-subject thinking-contract act, D-3421), `head_chars`, `nli_calibration`,
+`pause_grace_seconds`, `stage2_lane_guard` (BUG-1674's act), `paused_exit_code`, `run`, `nli_precision_floor`.
+
+**Why it blocks.** A shrink-only ceiling may only be LOWERED (D-2644), so "re-record 307" is not available as an
+edit; and the receipt-equals-measurement control is a FATAL test. The only honest repair is to remove the defaults.
+
+**Fix.** All seven now read fail-closed through `pipeline_paths.required()` / `required_mapping()` (the helper D-2982
+wrote for exactly this), each naming its config home; the keys are declared, so no behaviour moved. Measured after:
+574 sites / 299 distinct keys (down from 307), receipt re-recorded with the sanctioned `--record` (shrink-only
+direction), `test_config_defaults_census_spec.py` 10/10, rail rc 0.
+
+**Constructive note, codified here rather than as a new rail:** the cheap rule is that a NEW config key gets a
+`required()` read at the same moment it is declared. `.get(key, literal)` on a declared key is what turns one act's
+convenience into the next act's red FATAL line.
+
+Re-take:
+python3 scripts/check_config_defaults.py --check && python3 -m pytest -q tests/test_config_defaults_census_spec.py
+
+## BUG-1719 (MED, FIXED 2026-11-23) — THE SERVING-LEG INVENTORY WAS WRONG IN BOTH DIRECTIONS AT ONCE: TWO LIVE DIRECT CALLERS UNDECLARED AND ONE DECLARATION THAT OUTLIVED ITS SUBJECT
+
+**Measured 2026-11-23** (`tests/test_retrieval_serving_spec.py::test_leg_caller_inventory_is_declared_both_directions`,
+red in the FATAL suite): `pipeline/retrieve.py::_fts_fallback -> search_fts` and
+`scripts/check_serving_gate.py::evaluate_retrieval_contract -> search_keyword` were live and UNDECLARED, while the
+declaration `pipeline/retrieve.py::search_vector -> search_fts` no longer matched any call — the FTS fallback had been
+factored into the nested `_fts_fallback` (BUG-1677's act) and the inventory kept the old scope. A stale declaration is
+not harmless: it is the entry a reader trusts when asking "is this bypass declared".
+
+**Fix.** Both live callers are declared in `config/serving_call_sites.yaml#leg_callers` WITH their reasons (a C24
+degradation fallback reached from inside the module the dispatcher already refused; and a serving-gate MEASUREMENT that
+serves nothing), and the outlived `search_vector` entry is removed with its history recorded on the replacement entry.
+15/15 in that spec file.
+
+Re-take:
+python3 -m pytest -q tests/test_retrieval_serving_spec.py
+
+
+## BUG-1720 (LOW, FIXED 2026-11-23) — THE REGISTER-DIVERGENCE TOKEN SCAN COULD NOT TELL AN EXAMPLE FROM AN EVENT, SO THE RAIL WAS HELD RED BY ITS OWN DOCUMENTATION
+
+**Measured 2026-11-23** (`scripts/check_register_divergence.py`, rc 1): `UNDECLARED uncarried id (1): BUG-#### @line
+57912` — and line 57912 is a PARAGRAPH DESCRIBING this rail's own selftest ("`## something about BUG-####` at the
+block level IS STILL a fault"). The scan counted a quoted example as a named-and-uncarried bug, so the rail was red on
+its own documentation and the register could never read green.
+
+**Fix, in both directions.** `carried_ids()` and `uncarried_ids()` now read through `_unfenced(lines)`: a fenced
+region is an EXAMPLE, never an event, so a fenced `## BUG-n` neither makes an id look CARRIED (the dangerous direction
+— it would mask a real gap) nor UNCARRIED. The example text itself was de-numeralised (`BUG-####`) because it is
+inline code, not a fence, and a quoted identifier in prose is exactly what the token scan is FOR (its docstring
+defends reading prose; this entry does not weaken that). Selftest 18/18, live rc 0, 1560 ids carried.
+
+Re-take:
+python3 scripts/check_register_divergence.py
+
+## BUG-1721 (MED, OPEN 2026-11-23) — A RAIL PRINTS "store census CLEAN" AND EXITS 1: THE VERDICT AND THE EXIT CODE ARE COMPUTED FROM TWO DIFFERENT BUCKETS
+
+**Measured 2026-11-23** (`scripts/restamp_content_type_adjudications.py --check`, rc 1): the run prints
+`verdict: store census CLEAN: every stored content_type is a declared ROLE` and `the write set is 0 row(s)`, then exits
+**1** — the code that means "ruling OWED" to every operator reading the ladder. The exit code is decided from
+`refused = sum(len(buckets[k]) for k in ("stale", "disposition_served", "unknown"))` while the printed verdict comes
+from the census rule; on this store the two disagree, and nothing in the output names which bucket holds the rows.
+
+**Why it is not cosmetic.** This is the "printed verdict that disagrees with its exit code" class the rail registry was
+built to forbid (D-2665 class (ii)), and it costs the same thing every time: a reader who trusts the sentence stops
+looking, and a reader who trusts the code pays an investigation on every health scan. It is also a SHRINK-ONLY-looking
+red that nobody can action because the reason is not printed.
+
+**Remedy named, not improvised.** Print the refusal buckets with their row counts (the same shape `check_store_columns`
+uses), or make the verdict and the exit code read ONE derivation — the same repair BUG-1709 asks for on the seat face
+(carry the CAUSE, never a remedy that cannot fire). Not fixed here: the file is not on this act's path and inventing a
+second verdict rule would be the defect.
+
+Re-take:
+python3 scripts/restamp_content_type_adjudications.py --check; echo "rc=$?"
+
+
+## RECURRENCE OF BUG-1240 (2026-11-23, CLOSED IN THE SAME ACT) — TWO SITES REGREW THE CONSTANT-TEMP SHAPE AFTER THE RAIL EXISTED, AND THE LADDER WAS RED ABOUT IT
+
+**Measured 2026-11-23 21:06** (`python3 scripts/lib/write_guard.py --check-temp-names`, rc 1):
+`scripts/wedge_call_deadline.py:374` and `scripts/check_deadline_margin.py:213` each derived a temp name from their
+destination with `x.with_suffix(x.suffix + ".tmp")`. Both are whole-file receipt writers, so both are exactly the
+shape BUG-1240 was closed against — 8 writers, 1 temp path, measured 2026-11-04.
+
+**Why the class is not cosmetic here.** The `os.replace` is atomic and the WINDOW is not. Two concurrent runs share one
+temp path; the loser's read-back then reads the winner's bytes, and because both bodies are JSONL receipts a
+last-line check can pass on a file that no longer holds the row it meant to append. That is a silent loss with a green
+read-back — the C6 shape, not a performance nit.
+
+**Not a new id, on purpose.** The class home is BUG-1240 and its site register is the rail itself; minting an id for a
+recurrence would add an open bug against a shrink-only routing ceiling to say what the rail already says. Logged here
+because the iron rule is "log the discovery", not "mint an id".
+
+**Fix.** Both sites now call `temp_beside(destination)` from `scripts/lib/write_guard.py` (the ONE name home), imported
+behind `sys.path` root insertion + `# noqa: E402 - BUG-1240`. Two lines per file; no behaviour change beyond the name.
+
+**Verified, not asserted.** Rail: 854 modules scanned, **0 sites**, 1 declared control (the selftest's own bad shapes),
+rc 0. `check_deadline_margin.py --selftest`: 11/11, which exercises the receipt write and its read-back. Direct harness
+on `wedge_call_deadline.write_receipt`: one row written, parses, **no leftover temp file in the destination directory**,
+and a second call on the same destination does not collide.
+
+Re-take:
+python3 scripts/lib/write_guard.py --check-temp-names; echo "rc=$?"; python3 scripts/check_deadline_margin.py --selftest

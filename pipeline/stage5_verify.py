@@ -52,6 +52,7 @@ from pipeline.pipeline_paths import (
     CHECKPOINT_DIR,
     GEN_MODEL,  # D2485: S5 input fingerprint (generator identity)
     PROJECT_ROOT,  # D-330: repo root for the path-scoped S5 fingerprint
+    required,  # D-2644: a DECLARED key is read fail-closed, never through a code default
     S5_CHECKPOINT_INTERVAL,  # D2409: intra-stage incremental checkpoint cadence (FBs)
     S5_EVIDENCE_CONTAMINATION_RATIO,  # D2545: D2496/BUG-181#1 severe evidence-contamination threshold (C12 config-first)
     S5_NLI_MAX_HYPOTHESIS_CHARS,  # D2321: hypothesis(definition) truncation for NLI pairing
@@ -587,7 +588,7 @@ _cfg5 = _CFG.get("stage5", {})
 # ONE home (config), not a literal inside the instrument. It is defined HERE because `_cfg5` is
 # the single derivation of the stage5 block, and a constant that re-reads `_CFG` would be a
 # second derivation of the same lookup (C12: a second home is a second truth).
-NLI_PRECISION_FLOOR: float = float(_cfg5.get("nli_precision_floor", 0.85))
+NLI_PRECISION_FLOOR: float = float(required(_cfg5, "nli_precision_floor", where="config/pipeline_config.yaml#stage5"))  # BUG-1627/D-2644: declared, read fail-closed
 MECHANISM_MIN_LENGTH: int = int(_cfg5.get("mechanism_min_length", 150))
 CITATION_ECHO_SOURCE_THRESHOLD: int = int(_cfg5.get("citation_echo_source_threshold", 20))
 BANNED_MECHANISM_PREFIXES: tuple[str, ...] = tuple(_cfg5.get("banned_mechanism_prefixes", [

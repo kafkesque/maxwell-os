@@ -2,10 +2,10 @@
 
 Re-derive with `python3 scripts/bug_status.py` (source: `governance/buglog.md`).
 
-**409 open** / 1144 closed / 2 held of 1555 ids.
-**MUST_FIX 409 / WAIVED 0** (D-3613: a decided not-to-fix bug leaves MUST_FIX by a scoped, dated, owner-signed waiver in `config/repair_waivers.yaml`; it stays OPEN in the register, because the register records what happened, not what was decided about it).
+**411 open** / 1149 closed / 2 held of 1562 ids.
+**MUST_FIX 411 / WAIVED 0** (D-3613: a decided not-to-fix bug leaves MUST_FIX by a scoped, dated, owner-signed waiver in `config/repair_waivers.yaml`; it stays OPEN in the register, because the register records what happened, not what was decided about it).
 C15 append-to-handoffs required: **True** (threshold 5).
-Re-take gate (D-3600): **10 new / 352 legacy** open id(s) carry no runnable re-take command
+Re-take gate (D-3600): **0 new / 352 legacy** open id(s) carry no runnable re-take command
 (boundary BUG-1620; the legacy ceiling is shrink-only, so this number may fall and may not rise).
 
 **DIVERGENT 0** open id(s) whose OWN last paragraph claims a
@@ -408,21 +408,23 @@ closure that no header event records (BUG-481). They stay counted OPEN - the hea
 | BUG-1685 | (HIGH) — the record-count resume guard compares the checkpoint to a scalar written at the last PERIODIC write, so a run that finishes | 1 | yes |
 | BUG-1687 | (HIGH) — EIGHT CORPUS-DERIVED LABELLING EXPORTS LEFT THE MACHINE UNDER NO DECLARED BRIEF KIND AND NO RECEIPT, and no rail could have seen | 1 | yes |
 | BUG-1689 | (HIGH) — A RERUN RE-INSERTS ITS OWN PRINCIPLES AS NEW ROWS (S0→S1.5 reproduce to the byte, S2 reproduces 1 OF 521 bodies): the | 1 | yes |
-| BUG-1694 | (MED) — S0.5 buffers every extraction in memory and writes the metadata cache ONCE at the end, so a crash loses the whole run's partial | 1 | no |
+| BUG-1694 | (MED) — S0.5 buffers every extraction in memory and writes the metadata cache ONCE at the end, so a crash loses the whole run's partial | 1 | yes |
 | BUG-1695 | (MED) — the keeper election's completeness proxy reads prose_words, which is GARBAGE if a caller measures a PDF/DJVU by its raw bytes | 1 | yes |
 | BUG-1697 | (MED) — the D2459 sentinel gate guards the AUTHOR channel only, so a placeholder can arrive as the TITLE (2026-11-23) | 1 | yes |
 | BUG-1698 | (MED) — 22 identity-cache rows describe filenames that no longer exist, and one of them carries the identity its LIVE file lost (2026-11-23) | 1 | yes |
 | BUG-1700 | (HIGH) — S0 never asks whether a conversion PRODUCED A BOOK: 46 files carry under 200 prose words and one carries ZERO, yet every later | 1 | yes |
 | BUG-1701 | (HIGH) — the WORK boundary cannot be verified by content OR by title: measured class overlap makes every merge unfounded (2026-11-23) | 1 | yes |
-| BUG-1703 | (MED) — the measurement receipts declare exclusive EXECUTION but not exclusive RESIDENCY, and residency is the axis on which an 8k prefill | 4 | no |
-| BUG-1704 | (HIGH) — the seat report asserts "the engine evicts between roles" on a box where eviction is DISABLED, and the assigned portfolio's | 2 | no |
-| BUG-1705 | (HIGH) — the 0.8.3 Metal patch layer has NO opt-out and measures 6-13% SLOWER than the build it replaced, on the exact chip its own comment | 3 | no |
-| BUG-1707 | (MED) — the ISBN extractor emits malformed values (14, 11 and 17 digits), and a malformed "fact" manufactures a declared difference that | 1 | no |
-| BUG-1708 | (HIGH) — the harness's declared INSTRUMENT is a build it no longer runs: `qualification.adopted` says 0.8.0rc1/3731 while the box is on | 2 | no |
-| BUG-1709 | (LOW) — the seat face's REMEDY names an act that cannot fix the named cause: an UNCALIBRATED seat that is empty because its GATE FAILED | 1 | no |
-| BUG-1710 | (HIGH, OPEN 2026-11-23) — ONE DRAW IS NOT A VERDICT, MEASURED ON OUR OWN GATE: 7 of 80 item verdicts changed on BYTE-IDENTICAL prompts | 3 | no |
-| BUG-1711 | (MED, OPEN 2026-11-23) — THE REVIEWER'S ANSWER KEY HAS NO DECLARED MEMBERSHIP: `glob("*.json")` IS THE POPULATION, so any file dropped in | 1 | no |
-| BUG-1712 | (HIGH, OPEN 2026-11-23) — THE DEEP REVIEWER ABSTAINS ON LARGE FILES BECAUSE THE QUESTION WAS UNDER-SPECIFIED, NOT BECAUSE THE FILE WAS TOO | 2 | no |
+| BUG-1703 | (MED) — the measurement receipts declare exclusive EXECUTION but not exclusive RESIDENCY, and residency is the axis on which an 8k prefill | 4 | yes |
+| BUG-1704 | (HIGH) — the seat report asserts "the engine evicts between roles" on a box where eviction is DISABLED, and the assigned portfolio's | 2 | yes |
+| BUG-1705 | (HIGH) — the 0.8.3 Metal patch layer has NO opt-out and measures 6-13% SLOWER than the build it replaced, on the exact chip its own comment | 3 | yes |
+| BUG-1707 | (MED) — the ISBN extractor emits malformed values (14, 11 and 17 digits), and a malformed "fact" manufactures a declared difference that | 1 | yes |
+| BUG-1708 | (HIGH) — the harness's declared INSTRUMENT is a build it no longer runs: `qualification.adopted` says 0.8.0rc1/3731 while the box is on | 2 | yes |
+| BUG-1709 | (LOW) — the seat face's REMEDY names an act that cannot fix the named cause: an UNCALIBRATED seat that is empty because its GATE FAILED | 1 | yes |
+| BUG-1710 | (HIGH, OPEN 2026-11-23) — ONE DRAW IS NOT A VERDICT, MEASURED ON OUR OWN GATE: 7 of 80 item verdicts changed on BYTE-IDENTICAL prompts | 3 | yes |
+| BUG-1711 | (MED, OPEN 2026-11-23) — THE REVIEWER'S ANSWER KEY HAS NO DECLARED MEMBERSHIP: `glob("*.json")` IS THE POPULATION, so any file dropped in | 1 | yes |
+| BUG-1712 | (HIGH, OPEN 2026-11-23) — THE DEEP REVIEWER ABSTAINS ON LARGE FILES BECAUSE THE QUESTION WAS UNDER-SPECIFIED, NOT BECAUSE THE FILE WAS TOO | 2 | yes |
+| BUG-1717 | (HIGH, OPEN 2026-11-23) — `pipeline/build_works.py` IMPORTS THREE HELPERS FROM `scripts/`, A DECLARED LAYERING INVERSION THAT REDS THE | 1 | yes |
+| BUG-1721 | (MED, OPEN 2026-11-23) — A RAIL PRINTS "store census CLEAN" AND EXITS 1: THE VERDICT AND THE EXIT CODE ARE COMPUTED FROM TWO DIFFERENT | 1 | yes |
 
 **HELD 2** id(s) the owner has DECIDED not to work now. They are
 not repaired and not hidden: they leave `open` so the burndown means what it says, and they

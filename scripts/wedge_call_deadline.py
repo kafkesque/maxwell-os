@@ -60,6 +60,7 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO))
+from scripts.lib.write_guard import temp_beside  # noqa: E402 - BUG-1240: the ONE temp-name home (C6)
 
 DEFAULT_OUT = "governance/evidence/call_deadline_wedge.jsonl"
 
@@ -371,7 +372,7 @@ def clause_3_and_control_2(tmp: Path) -> dict:
 def write_receipt(out: Path, rows: list[dict]) -> None:
     """Crash-safe replace (C6): one run, one receipt. A half-written receipt is a claim with no bytes behind it."""
     body = "".join(json.dumps(r, sort_keys=True) + "\n" for r in rows)
-    tmp = out.with_suffix(out.suffix + ".tmp")
+    tmp = temp_beside(out)
     with open(tmp, "w", encoding="utf-8") as fh:
         fh.write(body)
         fh.flush()

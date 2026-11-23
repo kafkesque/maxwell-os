@@ -353,6 +353,12 @@ VERIFY_THINKING_OFF_MODELS=set(required(_CFG, "models", "verifier", "thinking_of
 # D2359: oMLX silently drops top-level reasoning_effort/enable_thinking (pydantic extra='ignore').
 # Correct levers are chat_template_kwargs (dict) + thinking_budget (int), both oMLX-native.
 VERIFY_CHAT_TEMPLATE_KWARGS=_CFG["models"]["verifier"].get("chat_template_kwargs", None) or {}
+#: D-3421/BUG-1714: a PER-SUBJECT template contract. Some templates take their OWN thinking bound (Seed-OSS:
+#: `thinking_budget`) and are unmoved by the global `enable_thinking: false`; giving them the global dict would be a
+#: declaration that lies, and admitting them to `reasoning_off_models` would ALSO inject the Harmony prefix, which
+#: cfg_fp does not carry - a lever the reading depends on and the identity omits. So the third declared shape is per
+#: subject, and it REPLACES the global dict for that subject rather than merging with it (two levers under one name).
+VERIFY_CHAT_TEMPLATE_KWARGS_MODELS=dict(required_mapping(_CFG["models"]["verifier"], "chat_template_kwargs_models", where=_CFG_HOME + "#models.verifier"))  # D-2644: declared, so a miss is an ERROR, not {} (the rail measured this as debt when it carried `or {}`)
 VERIFY_THINKING_BUDGET=_CFG["models"]["verifier"].get("thinking_budget", None)  # merged CRIBS call (D2359/X8 candidate)
 VERIFY_DEPTH_THINKING_BUDGET=_CFG["models"]["verifier"].get("depth_thinking_budget", None)  # focused depth call (D2367/BUG-132)
 VERIFY_MAX_TOKENS=int(_CFG["models"]["verifier"].get("max_tokens", 1024))
@@ -393,7 +399,7 @@ S0_MAX_FAILED_RATIO=float(_CFG.get("stage0", {}).get("max_failed_ratio", 0.0))  
 # spell a SIGINT death with, so an operator's terminal, the log and the record agree without translation. The value
 # still lives in config (C12) because the moment it is a policy it may not be a literal; it is stamped ONCE here so
 # the emitter (stage 4) and the reader (the runner) cannot drift apart into two homes.
-PAUSED_EXIT_CODE = int(_CFG.get("run", {}).get("paused_exit_code", 130))
+PAUSED_EXIT_CODE = int(required(_CFG, "run", "paused_exit_code", where=_CFG_HOME))  # D-2644: the value has ONE home (config), so no code default
 
 # ── classification_status — the D2184 monotonic-trust vocabulary (BUG-992) ───────────────────────────────
 # `classification_status` answers ONE question: may this row be TRUSTED? All of its values are verdicts only
@@ -968,10 +974,10 @@ S5_NLI_MODEL_LARGE=_CFG["models"]["nli_large"]  # D2298: DeBERTa-v3-large (435M)
 S5_NLI_ENTAILMENT_THRESHOLD=float(_CFG.get("stage5", {}).get("nli_entailment_threshold", 0.5))  # D2231: fallback matches config
 S5_NLI_PASS_THRESHOLD=float(_CFG.get("stage5", {}).get("nli_pass_threshold", 0.1))  # D2231/D2556: fallback aligned to config (was stale 0.6 — D2322 recalibrated to 0.1)
 S5_NLI_MARGINAL_THRESHOLD=float(_CFG.get("stage5", {}).get("nli_marginal_threshold", 0.1))  # D2231/D2556: fallback aligned to config (was stale 0.3)
-S5_NLI_CALIB_HEAD_CHARS=int(_CFG.get("stage5", {}).get("nli_calibration", {}).get("head_chars", 100))  # BUG-1674: passage HEAD kept in the calibration sweep's record (was hardcoded 100)
+S5_NLI_CALIB_HEAD_CHARS=int(required(_CFG, "stage5", "nli_calibration", "head_chars", where=_CFG_HOME))  # BUG-1674/D-2644: declared, read fail-closed
 S5_NLI_MAX_PREMISE_CHARS=int(_CFG.get("stage5", {}).get("nli_max_premise_chars", 256))  # D2321: premise(evidence) truncation for NLI pairing
 S5_NLI_MAX_HYPOTHESIS_CHARS=int(_CFG.get("stage5", {}).get("nli_max_hypothesis_chars", 256))  # D2321: hypothesis(definition) truncation
-S2_LANE_PAUSE_GRACE_SECONDS=int(_CFG.get("stage2_lane_guard", {}).get("pause_grace_seconds", 120))  # BUG-1674: paused-supervisor flush grace (was hardcoded 120)
+S2_LANE_PAUSE_GRACE_SECONDS=int(required(_CFG, "stage2_lane_guard", "pause_grace_seconds", where=_CFG_HOME))  # BUG-1674/D-2644: declared, read fail-closed
 S5_EVIDENCE_CONTAMINATION_RATIO=float(_CFG.get("stage5", {}).get("evidence_contamination_ratio", 0.15))  # D2545: D2496/BUG-181#1 severe evidence-contamination threshold (was hardcoded 0.15)
 # D2310: Confidence weights — NLI is a binary gate, not a score component (C12 config-driven).
 def _s5_conf(key: str) -> object:

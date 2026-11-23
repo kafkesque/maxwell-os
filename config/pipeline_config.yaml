@@ -412,6 +412,19 @@ models:
     max_tokens: 1024
     chat_template_kwargs:
       enable_thinking: false
+    #: D-3421/BUG-1714: a PER-SUBJECT template contract, for a model whose template takes its OWN thinking bound.
+    #: Read by pipeline_paths#VERIFY_CHAT_TEMPLATE_KWARGS_MODELS and applied ONLY to the subject it names; it REPLACES
+    #: the global dict for that subject (a merged payload would carry two levers while the receipt named one).
+    #: NOT in reasoning_off_models on purpose: that list ALSO injects reasoning_off_prefix, and a prompt change that
+    #: cfg_fp does not carry is a lever the reading depends on and the identity omits.
+    #: MEASURED 2026-11-23, three identical probes on Seed-OSS-36B-Instruct-4bit, max_tokens 700, temperature 0.0:
+    #:   uncontrolled                          -> 700 tokens, finish_reason 'length', 0 verdict objects
+    #:   chat_template_kwargs.thinking_budget 128 -> 212-261 tokens, finish_reason 'stop', parseable verdict
+    #:   (the global `enable_thinking: false` does not move that template at all, which is why this shape exists)
+    #: 128 is DECLARED here because it is the bound that was measured, never restated in code (C12).
+    chat_template_kwargs_models:
+      Seed-OSS-36B-Instruct-4bit:
+        thinking_budget: 128
     thinking_budget: 256
     depth_thinking_budget: 128
   verifier_v2:

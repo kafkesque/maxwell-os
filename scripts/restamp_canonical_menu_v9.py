@@ -52,12 +52,18 @@ _PRE_V9_LEFTOVERS = ("computational theory", "information retrieval", "visual se
 
 
 def _live_identity() -> tuple[str, str]:
-    """Return (live_menu_hash, live_taxonomy_version) from the declared config homes (C12)."""
-    import yaml
+    """Return (live_menu_hash, live_taxonomy_version) - both through their ONE declared home (C12/D-3034).
+
+    CORRECTED 2026-11-23 (BUG-1657 left-behind, found by the INV-5-style census in tests/test_menu_reclass_reader.py):
+    this read `config/version.yaml` for a literal `taxonomy_version`, which BUG-1657 replaced with a POINTER
+    (`taxonomy_version_home` -> `config/taxonomy.yaml#version`). The old read did not crash - `str(None)` is the
+    truthy string "None" - so this writer would have stamped "None" as every row's taxonomy version. The version is
+    now IMPORTED from the one resolver, never re-derived here.
+    """
+    from pipeline.pipeline_paths import TAXONOMY_VERSION  # noqa: PLC0415 - deferred: keeps the script importable alone
 
     live_hash = menu_hash()
-    ver_doc = yaml.safe_load((_ROOT / "config" / "version.yaml").read_text(encoding="utf-8")) or {}
-    live_tax = str(ver_doc.get("taxonomy_version"))
+    live_tax = str(TAXONOMY_VERSION or "").strip()
     if not live_hash or not live_tax:
         raise SystemExit("FAIL-CLOSED: could not derive live menu identity (menu_hash/taxonomy_version)")
     return live_hash, live_tax

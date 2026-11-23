@@ -86,12 +86,23 @@ def _canonical_run_id() -> str:
 
 
 def _live_taxonomy_version() -> str:
-    """The live taxonomy version, from config/version.yaml (the same home apply_taxonomy_v8.py promotes)."""
-    doc = yaml.safe_load(_VERSION.read_text(encoding="utf-8")) or {}
-    ver = doc.get("taxonomy_version")
+    """The live taxonomy version, resolved through its ONE home (BUG-1657) - never re-derived here.
+
+    CORRECTED 2026-11-23 (this rail was PERMANENTLY FAIL-CLOSED). BUG-1657 moved the taxonomy version's single home
+    to `config/taxonomy.yaml#version` and left a POINTER in `config/version.yaml#taxonomy_version_home`.
+    `pipeline.pipeline_paths#_resolve_taxonomy_version` was updated; THIS reader was not, so the gate raised
+    "declares no taxonomy_version" on every run from the day the key moved - a rail that cannot pass spends its own
+    authority (D-3101), and its `--selftest` failed for the same reason, so the failure was invisible as a *reader*
+    defect and looked like a missing declaration. A second resolver in this file would be the second home BUG-1657
+    removed, so the version is IMPORTED from the one resolver rather than re-derived (C12/D-3034).
+    """
+    from pipeline.pipeline_paths import TAXONOMY_VERSION  # noqa: PLC0415 - deferred: keeps this rail importable alone
+
+    ver = str(TAXONOMY_VERSION or "").strip()
     if not ver:
-        raise SystemExit(f"FAIL-CLOSED: {_VERSION.relative_to(ROOT)} declares no taxonomy_version (C16)")
-    return str(ver)
+        raise SystemExit("FAIL-CLOSED: pipeline.pipeline_paths#TAXONOMY_VERSION resolved EMPTY - the pointer in "
+                         + str(_VERSION.relative_to(ROOT)) + "#taxonomy_version_home does not resolve (C16)")
+    return ver
 
 
 def _run_identity() -> list[dict]:

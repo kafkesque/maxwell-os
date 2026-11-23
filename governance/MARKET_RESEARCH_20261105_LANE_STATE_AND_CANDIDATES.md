@@ -181,3 +181,76 @@ in a decision.
 5. **An extract envelope** — fetched text is untrusted input; an `extract.txt` pasted into a decision is a
    prompt-injection surface and should be written inside an explicit DATA envelope.
 6. **BUG-1264** — the diff-scoped review decision (the R5 gate hashes the FILE, not the diff).
+
+---
+
+## 8. AMENDMENT 2026-11-23 — THE `last30days-skill` QUESTION, ANSWERED FROM THE STANDING VERDICT (NOT RE-LITIGATED)
+
+**The ask.** Owner: "can we utilize, reference, or adopt this in market research for general, business-idea viability,
+trends and Maxwell OS improvements — https://github.com/mvanhorn/last30days-skill".
+
+**The answer is §3a's, and §3a is not re-decided.** `last30days-skill` was adjudicated 2026-11-05: *adapt the
+recency-window + engagement-weighted + momentum-labelled shape; refuse the paid-source dependency by name.* D-3038
+exists so the next session reads the verdict instead of re-running the negotiation. What this section adds is only
+what measurement today changed, and where each of the owner's three use cases actually lands.
+
+### 8a. Re-read today (`api.github.com` + `raw.githubusercontent` + `CHANGELOG`, 2026-11-23 21:05)
+
+MIT, Python, **73,336★** (66.7k on 2026-11-05), pushed same day, v4.6.0, 57.6 MB. `SKILL.md` declares
+`optionalEnv: SCRAPECREATORS_API_KEY, OPENAI_API_KEY, XAI_API_KEY, X_BEARER_TOKEN, OPENROUTER_API_KEY,
+PERPLEXITY_API_KEY, PARALLEL_API_KEY, BRAVE_API_KEY, APIFY_API_TOKEN, AUTH_TOKEN, CT0, BSKY_*, TRUTHSOCIAL_TOKEN,
+XIAOHONGSHU_API_BASE` and `bins: node, python3`. The CHANGELOG now declares a leg that was not in the 11-05 reading and
+that matters more than the social ones: **`--corpus` "register local directories as a private, offline, deterministic
+source; matching notes rank alongside social evidence under a LOCAL ONLY badge and are excluded from hosted publishing
+and agent JSON by default"** (PR #808), plus a `library.db` with O(1) incremental indexing, content-hash dedup,
+owner-only permissions, brief-first precedence and `## From your files` redaction.
+
+### 8b. The three verbs, each with its reason
+
+| verb | verdict | reason |
+|---|---|---|
+| **UTILIZE** (run it as the research tool) | **NO** | Paid lanes are C1 (ScrapeCreators / Bright Data / Apify / X bearer are metered); the query and the read corpus leave for a dozen third parties (C3); its synthesis is an **agent judge with no verifier** — a second epistemology beside stage5's fail-closed NLI and R5 (C16/R5). |
+| **REFERENCE** (read the shape, never the code) | **YES — already standing** | The window + recency weight is *already home*: `config/acquisition.yaml#score.recency_weight: 0.35`. The engagement-score *shape* is already home as the three-component evidence score (`semantic 0.45 / lexical 0.30 / engine_consensus 0.25`, `junk_stances`, `uncitable_stances`) — §7.3 landed it. Read it for two things only: the **`--corpus` LOCAL-ONLY badge** (external and private evidence ranked in one table, provenance kept separable) and **`library.db`** (finished briefs as first-class objects with content-hash dedup and an incremental index). |
+| **ADOPT** (depend on it) | **NO** | 159 KB `CONFIGURATION.md` is a second config home (C12); `uv`/`node` deps and an agent-skill host Maxwell OS does not run (C25 says MCP); C28 bloat for a surface that is already declared. |
+
+### 8c. Where each of the owner's use cases lands
+
+- **General research** — the **keyless subset only** (Reddit JSON, HN, Polymarket, GitHub, arXiv, Techmeme) is $0 and
+  needs no account, so it is the one unit that could be adopted natively behind the acquisition lane: fetch →
+  candidates with all fields populated and the **verdict column left EMPTY** → pen. Never the store, never a brief.
+- **Business-idea viability** — it is a **signal source, not an instrument**. Viability needs (i) complaint volume over
+  time, (ii) who already sells into it, (iii) willingness to pay. It answers (i) partly and (ii) barely; (iii) has no
+  leg at all (Polymarket prices *events*, not businesses). T-438 stays the binding rule: **the research window is not a
+  population**, and popularity is not demand.
+- **Trends** — the one place the shape earns its place, and only inside a lane **declared untrusted by construction**.
+  Engagement velocity imported into the principle store would be popularity-as-corroboration, a category error against
+  fail-closed verification.
+- **Maxwell OS improvements** — two are worth taking and both are cheap: (1) the **LOCAL-ONLY badge**, i.e. every row
+  records whether its evidence may leave the machine; (2) **`observed_at` as a mandatory field on any stored count**,
+  because a brief that carries live upvotes without a timestamp is unfalsifiable (the C-31 class).
+
+### 8d. Hidden conflicts this re-opens (named, so the next session pays once)
+
+| id | conflict | standing |
+|---|---|---|
+| **C-37** | **Ambient dependency widening.** Its sources "auto-enable when `*-pp-cli` is on PATH": installing a CLI the config never named silently widens the network surface. That is the inverse of C22 (explicit opt-in). | NAMED. Rule: a source is enabled by a *declaration*, and a PATH probe may only ever *refuse*, never *enable*. |
+| **C-38** | 159 KB `CONFIGURATION.md` is a second config home (C12) if imported. | REFUSED by §8b. |
+| **C-39** | Its "agent judge synthesises" is a synthesis with no verification leg; importing it puts a second epistemology beside stage5. | REFUSED by §8b. |
+| **C-40** | The 30-day window is a default in a prompt, not a declared value. Adopting the shape without moving the window into config reproduces "declared, not wired". | NAMED. The window is a config key or the shape is not adopted. |
+| **C-41** | Live counts decay: a stored brief is unfalsifiable without `observed_at` (same class as C-31). | NAMED; see §8c(4). |
+
+### 8e. One addition proposed, and REFUSED until the owner says the word
+
+The skill's **"Secret Signals"** heuristic is the only *ontological* idea here that Maxwell OS has no home for: a single
+observation becomes evidence only when it is **out of character** (a patent filing for something unshipped; a job req
+for an unannounced product). Maxwell's admissibility rule is *convergence* (n≥2 independent, NLI-verified), so a
+one-source anomaly is currently inadmissible at any confidence. The candidate type is a **LEAD**: `n=1`, admissible as
+a lead, carrying `observed_at` and `why_out_of_character`, **never citable by stage5**, never a row in the principle
+store. It is proposed and **not built**, because widening the admissibility vocabulary is a decision and every widening
+is a decision (shrink-only discipline).
+
+### 8f. Consequence for §7
+
+§7.1 (**THE JOIN**) is still the highest-leverage market-research step and is still **unbuilt**; nothing in this
+amendment moves it. Everything above is reading, and reading without the join is how this lane accumulated 25
+market-research documents and one verb's worth of machinery.

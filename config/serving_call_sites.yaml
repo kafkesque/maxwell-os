@@ -132,12 +132,7 @@ leg_callers:
   function: search_hybrid
   legs: [search_fts, search_keyword, search_vector]
   why: 'the RRF implementation calls its own three legs (the keyword leg only when a facet is present)'
-- file: pipeline/retrieve.py
-  function: search_vector
-  legs: [search_fts]
-  why: >-
-    declared FALLBACK: C24 graceful degradation when vec_fbs/embeddings are unavailable. The
-    leg is the LAST resort here, never the default - and it is named so it cannot hide.
+
 - file: pipeline/retrieve.py
   function: main
   legs: [search_keyword, search_fts, search_vector, search_hybrid]
@@ -168,3 +163,20 @@ leg_callers:
   function: verify
   legs: [search_hybrid]
   why: 'post-purge leak smoke (rerank=False) - a measurement, not a serving surface'
+- file: pipeline/retrieve.py
+  function: _fts_fallback
+  legs: [search_fts]
+  why: >-
+    declared INTERNAL FALLBACK (C24 graceful degradation): the FTS leg is the last resort when the vector leg cannot
+    run, and it is reached from INSIDE this module because the dispatcher is what already refused - it cannot be
+    routed through itself. MEASURED 2026-11-23 (INV-5 census): this caller was live and undeclared, so the inventory
+    could not tell a declared fallback from a silent bypass. It REPLACES the `search_vector` entry, which outlived
+    its subject when the fallback was factored out of that function into this nested one (BUG-1677's act) - the
+    census caught both directions on the same day.
+- file: scripts/check_serving_gate.py
+  function: evaluate_retrieval_contract
+  legs: [search_keyword]
+  why: >-
+    MEASUREMENT, not a serving surface: the serving gate asks the keyword leg DIRECTLY to prove the leg answers at
+    all (D-3273 - an instrument, not an opinion), and serves nothing itself. Same class as the benchmark's A/B arms
+    above. MEASURED 2026-11-23 (INV-5 census): the caller was live and undeclared.

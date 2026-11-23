@@ -4,9 +4,11 @@
   "census_rows": 1530,
   "certified": 9,
   "certifying_share": 0.1385,
-  "digest": "3f0aff428625533f",
+  "digest": "8df43da44b5b3f06",
   "gate": "BUG-1465",
   "held": 15,
+  "held_ledger_sha256": "245f0596e6548556",
+  "held_records_on_disk": 15,
   "input_records": 65,
   "kept": 50,
   "labelled_breakdown": {

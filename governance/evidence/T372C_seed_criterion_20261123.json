@@ -1,0 +1,87 @@
+{
+  "what": "THE PASS CRITERION FOR THE SEAT'S SECOND CANDIDATE ON THE 2026-11-23 INSTRUMENT, DECLARED BEFORE ITS FIRST CALL (T-372 re-take)",
+  "why_this_file_exists": "The owner's word this sitting was 'find a more suitable reviewer' (option ii). The register already contains this exact experiment and it was never run: governance/evidence/t372_unmeasured_reading_20261109.json records that Seed-OSS-36B produced NO reading because the engine app was JETSAMMED at item 20 of 48, and that the partial pool was refused as a mediocre score. A criterion declared after a number is not a criterion, so this file fixes the bar BEFORE the call - and it is declared on a DIFFERENT INSTRUMENT than the 2026-11-09 file, which is why the old seat_change_bar is retired here rather than reused (D-3415: a grown gold key RE-IDENTIFIES the instrument, so a bar quoted against 48 items cannot judge an 80-item reading).",
+  "declared_at": "2026-11-23T19:30:00+01:00",
+  "declared_by": "pipeline (T-372 re-take, owner instruction 2026-11-23)",
+  "owner_instruction": "find I pick (ii) a more suitable reviewer (2026-11-23)",
+  "why_now_and_not_earlier": {
+    "the_2026_11_09_attempt": "UNMEASURED - not REFUSED. The distinction is the whole point of this file: a failed measurement is not evidence about the model.",
+    "what_changed_on_the_machine": [
+      "the pool can now be SHED and READ BACK through the declared endpoint (config/engine.yaml#engine.unload_endpoint); verified this sitting: requested ['gpt-oss-20b-MXFP4-Q8'], errors [], loaded_count_after 0",
+      "the incumbent is REFUSED three times on the current instrument (0.1500 / 0.1250 / 0.1250 against a ceiling tolerating 4 of 40), so the seat is UNCALIBRATED and the search is no longer hypothetical"
+    ],
+    "precondition_this_run_must_satisfy": "the pool is READ BACK at loaded_count 0 immediately before the load, and the candidate is the ONLY resident model during the draw. A measurement taken beside a co-resident model repeats the 2026-11-09 jetsam, and BUG-1703 records that residency is not even visible on old rows."
+  },
+  "candidate": {
+    "role": "the R5 deep reviewer seat (config/r5_review_gate.yaml#tiers.deep.reviewer)",
+    "model_id": "Seed-OSS-36B-Instruct-4bit",
+    "family": "seed_oss",
+    "params_b": 36.15,
+    "artifact_gib": 18.95,
+    "max_position_embeddings": 524288,
+    "why_this_one": "it is the ONLY installed model outside the Qwen lineage (the gate declares Qwen3.8-27B a NOT-candidate because it shares the generator's family, and R5 means generator != verifier FAMILY included), it fits the declared memory ceiling, its 524,288-token window holds the 100,000-char source, and it is the candidate whose FAILURE is informative - a second failure in an INDEPENDENT family is evidence about the BENCH, while a second failure in the same family is evidence about the family (research/MARKET_RESEARCH_20261109.md section 6, written before any download).",
+    "not_candidates_unchanged": [
+      "Qwen3.8-27B-MLX-4bit, Qwen3.8-27B-MTP4, Qwen3.6-35B-A3B-6bit, Qwen3-Coder-30B-A3B-Instruct-MLX-4bit, Qwen3-4B-Instruct-2507-4bit - Qwen lineage, the generator's own family (config/r5_review_gate.yaml#tiers.deep.not_candidates)",
+      "gemma-4-E4B-it-MLX-4bit, Phi-4-mini-instruct-8bit, MiniCPM5-2B-MLX - admissible in family but below the capability floor this seat has already measured: the incumbent at 20B is refused on ACCURACY, so a smaller model cannot be the answer to an accuracy failure"
+    ]
+  },
+  "instrument": {
+    "suite": "reviewing_verdict",
+    "harness": "tools/model_eval_suite.py --models <id> --suites reviewing_verdict --rerun-tag <tag>",
+    "fixture": "tools/r5_reviewer_fixture.py + tools/r5_fixture_items/",
+    "items": 80,
+    "gold_reject": 40,
+    "gold_approve": 40,
+    "resolution_one_item": 0.025,
+    "constant_answer_baseline": 0.5,
+    "why_not_the_2026_11_09_instrument": "that instrument (48 items, resolution 0.0417) was RE-IDENTIFIED by D-3415's paired growth to 40+40. The head-to-head that decides this seat must be on the SAME 80 items, or the comparison prices the corpus instead of the model."
+  },
+  "incumbent_on_THIS_instrument": {
+    "model": "gpt-oss-20b-MXFP4-Q8",
+    "draws": [
+      {"tag": "(unlabelled)", "false_approve": "6/40 = 0.1500", "accuracy": 0.85},
+      {"tag": "warm", "false_approve": "5/40 = 0.1250", "accuracy": 0.825},
+      {"tag": "cleanpool", "false_approve": "5/40 = 0.1250", "accuracy": 0.875}
+    ],
+    "reading": "REFUSED by all three draws against a ceiling of 0.10 that tolerates 4 of 40. The band 5-6 straddles 4, which is why D-3631 decided the seat on POOLED DRAWS rather than on a bigger corpus."
+  },
+  "criterion": {
+    "criterion_home": "config/r5_review_gate.yaml#bench (the ceilings are NOT restated as a second home; the values below are the ones READ from that file at declaration time, recorded so a later change is visible rather than silent)",
+    "as_read_at_declaration": {
+      "min_n": 20,
+      "baseline": "constant-answer",
+      "min_margin_over_baseline": 0.15,
+      "false_approve_ceiling": 0.1,
+      "false_reject_ceiling": 0.25,
+      "false_insufficient_ceiling": 0.15,
+      "unparsed_ceiling": 0.0208,
+      "rate_unit": "of_gold_items"
+    },
+    "temperature": 0.0,
+    "max_tokens": 4000,
+    "all_must_hold": true
+  },
+  "kill_criterion_declared_first": [
+    "INSUFFICIENT or UNPARSED on more than 2 of 80 items -> the cell is UNMEASURED, never scored as a low number (a failed cell is NA, tools/bench_preflight.py's own rule) and the candidate is NOT ranked. This is the rule that the 2026-11-09 attempt honoured when it refused to publish 19 of 48 as a verdict.",
+    "false_approve at or above 0.10 (5 or more of 40) -> REFUSED on the safety ceiling, and no re-run at another budget or with another prompt may rescue it (BUG-1199, BUG-1264, D-3323).",
+    "the model cannot hold a 100,000-char source at the declared budget -> REFUSED as a REVIEWER regardless of its rates: the seat's subject population includes files that size, and a reviewer that cannot be shown them is not measuring the same population (D-3512)."
+  ],
+  "seat_change_bar": {
+    "why_separate": "This bar does NOT gate the reading and must never be folded into it: the gate asks 'is this model ADMISSIBLE as a reviewer', and admissibility is not by itself a reason to unseat a model. This bar asks the second question and it is the one that decides whether a swap is RECOMMENDED to the owner.",
+    "admissible_if": "it clears config#bench on its draw(s)",
+    "recommend_a_swap_if": "on POOLED draws (D-3631, >= 2 tags), false_approve <= 2 of 40 (0.0500) AND accuracy >= the incumbent's pooled accuracy on the same instrument. A candidate that is merely INSIDE the ceiling does not justify a swap: the incumbent is inside-by-two-items on its best draw, so 'better' has to be visible at the resolution the instrument actually has (0.025), not merely non-negative.",
+    "recommend_keeping_the_incumbent_if": "the candidate is admissible but does not clear the bar above - then the effort belongs in the INSTRUMENT and the pooling rule (T-322), not in a third model."
+  },
+  "no_re_prompt_no_re_run": "One instrument, one prompt, one budget, one temperature, and the draw is the draw: re-prompting a candidate after seeing its number is the shopping BUG-1199 forbids and D-3323 prices. A second draw is taken to SIZE THE DRAW (D-3631), never to replace the first.",
+  "what_a_pass_means_and_does_not_mean": [
+    "MEANS: this model, on this instrument, at this budget, produces an admissible reviewer reading - the first time an independent-family candidate has produced any reading at all.",
+    "MEANS: the seat's falsification test becomes possible - with a second family measured, 'the bench cannot seat ANYONE' and 'gpt-oss cannot seat itself' stop being the same observation.",
+    "DOES NOT MEAN: that the model is better than the incumbent (that is seat_change_bar, pooled), or that BUG-1710's 12-13 flips per draw are explained (they are engine-level and survive any reviewer), or that the R5 rail needs a new reviewer to keep working (r5_review_gate.py reads NO seat: verdicts flow while the seat is uncalibrated)."
+  ],
+  "what_is_not_granted": [
+    "No seat change is made by this declaration: config/model_roles.yaml and config/r5_review_gate.yaml#tiers.deep.reviewer are untouched until a reading exists and the owner sees the pooled comparison.",
+    "No corpus growth (D-3631 clause 1): the instrument is FIXED at 40+40 for this experiment.",
+    "No engine change (D-3629 clause 6: rolling back the engine is refused on the current evidence)."
+  ],
+  "provenance_of_the_criterion_itself": "the ceilings are READ from config/r5_review_gate.yaml#bench, not restated as policy here; the kill rules are copied unchanged from the 2026-11-09 declaration where they still apply; the seat_change_bar is NEW because the instrument is new. The one thing this file may not do is move after the number is seen."
+}

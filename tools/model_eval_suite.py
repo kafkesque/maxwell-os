@@ -180,6 +180,9 @@ def _harness_budget() -> dict[str, Any]:
 _BUDGET_POLICY: dict[str, Any] | None = None
 
 _VERIFY_CFG: tuple | None = None
+#: BUG-1714: the PER-SUBJECT template contracts, cached BESIDE the five-element tuple (not inside it - see
+#: _subject_chat_kwargs for why adding a sixth element would break a pure function's every caller).
+_VERIFY_KWARGS_MODELS: dict = {}
 # BUG-1128: WHY the generation config could not be resolved, or None when it was. Carried into every gate
 # verdict so an unknown IDENTITY is never read as a model verdict (D-3034 / C16).
 _VERIFY_CFG_FAULT: str | None = None
@@ -262,7 +265,7 @@ def _verify_config() -> tuple:
     config is absent, in which case every lever is empty and cfg_fp is the bare-config fingerprint (the same
     value every bare-config call shares, so those rows still pool with each other).
     """
-    global _VERIFY_CFG, _VERIFY_CFG_FAULT
+    global _VERIFY_CFG, _VERIFY_CFG_FAULT, _VERIFY_KWARGS_MODELS
     if _VERIFY_CFG is not None:
         return _VERIFY_CFG
     # LAUNCH-SHAPE INDEPENDENCE (BUG-1128): `pipeline` lives at ROOT. A launcher under temp/ - or any run whose
@@ -280,6 +283,7 @@ def _verify_config() -> tuple:
         import pipeline as _pipeline_pkg  # noqa: PLC0415 — deliberately the same lazy boundary
         from pipeline.pipeline_paths import (  # config-driven, never hardcoded
             VERIFY_CHAT_TEMPLATE_KWARGS,
+            VERIFY_CHAT_TEMPLATE_KWARGS_MODELS,
             VERIFY_REASONING_OFF_MODELS,
             VERIFY_REASONING_OFF_PREFIX,
             VERIFY_THINKING_BUDGET,
@@ -300,9 +304,29 @@ def _verify_config() -> tuple:
         VERIFY_CHAT_TEMPLATE_KWARGS = None
         VERIFY_THINKING_BUDGET = None
         VERIFY_THINKING_OFF_MODELS = set()
+        VERIFY_CHAT_TEMPLATE_KWARGS_MODELS = {}
     _VERIFY_CFG = (VERIFY_REASONING_OFF_MODELS, VERIFY_REASONING_OFF_PREFIX,
                    VERIFY_CHAT_TEMPLATE_KWARGS, VERIFY_THINKING_BUDGET, VERIFY_THINKING_OFF_MODELS)
+    _VERIFY_KWARGS_MODELS = dict(VERIFY_CHAT_TEMPLATE_KWARGS_MODELS or {})
     return _VERIFY_CFG
+
+
+def _subject_chat_kwargs(subject: str) -> dict | None:
+    """The PER-SUBJECT template contract declared for this subject, or None (D-3421/BUG-1714).
+
+    WHY A SEPARATE LOOKUP AND NOT A SIXTH TUPLE ELEMENT: `_verify_config()`'s five-element tuple is unpacked by
+    `tools/model_output_contract.py#output_contract_admission` and driven by hand-built tuples in the controls, so a
+    sixth element would break a PURE function's every caller to carry a field only one of them needs. The declaration
+    still has ONE home (pipeline_paths, beside its five siblings) - this is the read, not a second home.
+
+    MEASURED 2026-11-23 with three identical probes on Seed-OSS-36B: uncontrolled the reply spent all 700 tokens on
+    `<seed:think>` and carried 0 verdict objects (`finish_reason: length`); with `chat_template_kwargs:
+    {thinking_budget: 128}` it stopped at 212-261 tokens and carried a parseable verdict. The global dict
+    (`enable_thinking: false`) does not move that template at all, which is why the per-subject shape exists.
+    """
+    _verify_config()          # resolve (and report) the levers first, so a degraded config is never masked here
+    entry = (_VERIFY_KWARGS_MODELS or {}).get(subject)
+    return dict(entry) if isinstance(entry, dict) and entry else None
 
 
 def _gen_cfg_fp(model: str) -> str:
@@ -325,6 +349,11 @@ def _gen_cfg_fp(model: str) -> str:
         cfg["thinking_budget"] = thinking_budget
     if subject in thinking_off and chat_kwargs:
         cfg["chat_template_kwargs"] = chat_kwargs
+    #: BUG-1714: a per-subject contract REPLACES the global dict, so it must also replace it in the FINGERPRINT -
+    #: otherwise two draws that send different levers would share an identity and pool (the BUG-1112 class exactly).
+    override = _subject_chat_kwargs(subject)
+    if override:
+        cfg["chat_template_kwargs"] = override
     return hashlib.sha256(json.dumps(cfg, sort_keys=True, default=str).encode("utf-8")).hexdigest()[:16]
 
 
@@ -386,7 +415,7 @@ def _grader_identity(grader: Callable[[str], tuple[bool, str]]) -> dict[str, Any
     freevars = getattr(getattr(grader, "__code__", None), "co_freevars", ()) or ()
     cells = getattr(grader, "__closure__", None) or ()
     captured: dict[str, Any] = {}
-    for name, cell in zip(freevars, cells):
+    for name, cell in zip(freevars, cells, strict=True):
         try:
             captured[str(name)] = cell.cell_contents
         except ValueError:  # an empty cell is a real state; record it rather than skip it (C16)
@@ -591,6 +620,11 @@ def call_ex(model: str, system: str, user: str, max_tokens: int = 512,
     # toolcalling NO_JSON rows were produced — a measurement fault, not a model verdict.
     if subject in thinking_off and chat_kwargs:
         payload.setdefault("chat_template_kwargs", chat_kwargs)
+    #: BUG-1714: the per-subject contract is the ONE this model obeys; it REPLACES the global dict rather than
+    #: merging with it, because a merged payload would carry two levers while the receipt named one.
+    _subject_override = _subject_chat_kwargs(subject)
+    if _subject_override:
+        payload["chat_template_kwargs"] = _subject_override
     r = requests.post(
         URL,
         headers={"Authorization": "Bearer " + KEY, "Content-Type": "application/json"},
@@ -892,7 +926,9 @@ def main() -> int:
     _contract_refusals: list[str] = []
     _controls = _verify_config()
     for _model in models:
-        _admission = output_contract_admission(_model, controls=_controls)
+        _admission = output_contract_admission(
+            _model, controls=_controls,
+            model_kwargs=_subject_chat_kwargs(control_subject(_model)))
         if not _admission["admissible"]:
             _contract_refusals.append(_model)
             print("OUTPUT CONTRACT REFUSED " + _model + ": " + str(_admission["reason"]), flush=True)

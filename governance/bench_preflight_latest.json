@@ -2,6 +2,7 @@
   "budgets": {
     "abstain": 300,
     "delegation": 600,
+    "evidence_decision": 512,
     "gsm8k": 1200,
     "hardcode": 900,
     "hotpot_qa": 200,
@@ -18,7 +19,9 @@
     "reviewing": 200,
     "reviewing_verdict": 4000,
     "stability": 30,
+    "substep_plan": 512,
     "summ_extractive": 80,
+    "summarisation_fidelity": 512,
     "toolcalling": 200,
     "voting": 512
   },
@@ -47,7 +50,7 @@
     },
     {
       "check": "disk_free_gb",
-      "detail": "187.0 GiB (floor 15.0)",
+      "detail": "155.8 GiB (floor 15.0)",
       "ok": true
     },
     {
@@ -56,8 +59,8 @@
       "ok": true
     }
   ],
-  "fingerprint": "93254934857f42ec",
-  "generated": "2026-11-10T19:36:29",
+  "fingerprint": "acd1637d9927bb87",
+  "generated": "2026-11-23T19:51:29",
   "invalid_cells": [],
   "models": [
     "MiniCPM5-2B-MLX",
@@ -73,6 +76,7 @@
   "suites": [
     "abstain",
     "delegation",
+    "evidence_decision",
     "gsm8k",
     "hardcode",
     "hotpot_qa",
@@ -89,7 +93,9 @@
     "reviewing",
     "reviewing_verdict",
     "stability",
+    "substep_plan",
     "summ_extractive",
+    "summarisation_fidelity",
     "toolcalling",
     "voting"
   ]

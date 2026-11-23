@@ -79,8 +79,28 @@ def divergent_ids(lines: list[str]) -> dict[str, str]:
 
 
 def carried_ids(lines: list[str]) -> set[str]:
-    """The ids the REGISTER carries - its own projection of the log: one HEADER event per id (BUG-428)."""
-    return {m.group(1) for m in (HEADER_RE.match(l) for l in lines) if m}
+    """The ids the REGISTER carries - its own projection of the log: one HEADER event per id (BUG-428).
+
+    FENCED BLOCKS ARE EXAMPLES, NOT EVENTS (MEASURED 2026-11-23): this log documents the guard with a fenced line
+    reading `## something about BUG-9001`, and the token scan below then reported BUG-9001 as an UNCARRIED id for
+    weeks - a rail reddened by its own example, which is the same class as a census that reads a docstring as code.
+    A header inside ``` is not a record, so both readers ignore fenced regions (in BOTH directions: a fenced header
+    must not make an id look carried either).
+    """
+    return {m.group(1) for _, l in _unfenced(lines) if (m := HEADER_RE.match(l))}
+
+
+def _unfenced(lines: list[str]) -> list[tuple[int, str]]:
+    """The (0-based index, line) pairs OUTSIDE markdown code fences. A fence marker carries no id."""
+    out: list[tuple[int, str]] = []
+    fenced = False
+    for i, line in enumerate(lines):
+        if line.lstrip().startswith("```"):
+            fenced = not fenced
+            continue
+        if not fenced:
+            out.append((i, line))
+    return out
 
 
 def uncarried_ids(lines: list[str], carried: set[str]) -> dict[str, int]:
@@ -99,10 +119,10 @@ def uncarried_ids(lines: list[str], carried: set[str]) -> dict[str, int]:
     invent debt, it can only ADD TO A LIST A HUMAN MUST EDIT.
     """
     out: dict[str, int] = {}
-    for i, line in enumerate(lines, start=1):
+    for i, line in _unfenced(lines):
         for tok in TOKEN_RE.findall(line):
             if tok not in carried:
-                out.setdefault(tok, i)
+                out.setdefault(tok, i + 1)
     return out
 
 
@@ -249,6 +269,12 @@ def selftest() -> int:
           "an id the log names and no header carries must be reported with its first line")
     check("carried_id_is_silent", uncarried_ids(log, {"BUG-001", "BUG-002", "BUG-999"}), {},
           "the negative control: nothing named is uncarried -> nothing is reported")
+    fenced = ["# Bug log", "```", "## BUG-9001 an example heading", "see BUG-9002 too", "```",
+              "## BUG-001 (LOW): a real bug"]
+    check("a_fenced_header_is_not_a_record", carried_ids(fenced), {"BUG-001"},
+          "an example inside a fence must not make an id look CARRIED (the dangerous direction)")
+    check("a_fenced_id_is_not_uncarried_debt", uncarried_ids(fenced, carried_ids(fenced)), {},
+          "and the same fence must not make it look UNCARRIED (the direction that reddened this rail)")
     check("a_fault_is_not_the_first_only", len(uncarried_ids(log, {"BUG-001"})), 2,
           "an id is not a prefix of another id's report")
     one = faults({}, set(), 0, {"BUG-999": 4}, set(), 0)

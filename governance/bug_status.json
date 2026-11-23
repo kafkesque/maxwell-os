@@ -2,21 +2,21 @@
   "schema_version": "1.2",
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
-  "total_ids": 1555,
-  "open_n": 409,
-  "closed_n": 1144,
+  "total_ids": 1562,
+  "open_n": 411,
+  "closed_n": 1149,
   "held_n": 2,
   "c15_threshold": 5,
   "c15_must_append_to_handoffs": true,
   "divergent_n": 0,
-  "must_fix_n": 409,
+  "must_fix_n": 411,
   "waived_n": 0,
   "waived": [],
   "waiver_expired": [],
   "waiver_faults": [],
   "waiver_decision": "D-3613",
   "retake_n": {
-    "new_missing": 10,
+    "new_missing": 0,
     "legacy_missing": 352
   },
   "retake_gate_after_id": "BUG-1620",
@@ -4593,7 +4593,7 @@
       "id": "BUG-1694",
       "title": "(MED) \u2014 S0.5 buffers every extraction in memory and writes the metadata cache ONCE at the end, so a crash loses the whole run's partial",
       "events": 1,
-      "retake": false,
+      "retake": true,
       "artifacts": [
         "pipeline/stage0_5_extract_metadata.py"
       ]
@@ -4659,12 +4659,14 @@
       "id": "BUG-1703",
       "title": "(MED) \u2014 the measurement receipts declare exclusive EXECUTION but not exclusive RESIDENCY, and residency is the axis on which an 8k prefill",
       "events": 4,
-      "retake": false,
+      "retake": true,
       "artifacts": [
         "Users/barn/.omlx/settings.json",
+        "calibration_receipts.jsonl",
         "config/engine.yaml",
         "config/hardware_profile.yaml",
         "config/model_roles.yaml",
+        "engine_ab_receipts.jsonl",
         "governance/calibration_receipts.jsonl",
         "governance/engine_ab_receipts.jsonl",
         "governance/evidence/OMLX_081_CLEANPOOL_20261123.txt",
@@ -4679,9 +4681,10 @@
       "id": "BUG-1704",
       "title": "(HIGH) \u2014 the seat report asserts \"the engine evicts between roles\" on a box where eviction is DISABLED, and the assigned portfolio's",
       "events": 2,
-      "retake": false,
+      "retake": true,
       "artifacts": [
         "config/engine.yaml",
+        "config/model_roles.yaml",
         "governance/evidence/OMLX_083_UPGRADE_20261123.txt",
         "scripts/hardware_calibrate.py",
         "scripts/hardware_calibrate_controls.py"
@@ -4691,7 +4694,7 @@
       "id": "BUG-1705",
       "title": "(HIGH) \u2014 the 0.8.3 Metal patch layer has NO opt-out and measures 6-13% SLOWER than the build it replaced, on the exact chip its own comment",
       "events": 3,
-      "retake": false,
+      "retake": true,
       "artifacts": [
         "governance/calibration_receipts.jsonl",
         "governance/evidence/OMLX_082_BISECT_20261123.txt",
@@ -4704,7 +4707,7 @@
       "id": "BUG-1707",
       "title": "(MED) \u2014 the ISBN extractor emits malformed values (14, 11 and 17 digits), and a malformed \"fact\" manufactures a declared difference that",
       "events": 1,
-      "retake": false,
+      "retake": true,
       "artifacts": [
         "governance/same_work_content_candidates.json",
         "scripts/detect_same_work_content.py"
@@ -4714,7 +4717,7 @@
       "id": "BUG-1708",
       "title": "(HIGH) \u2014 the harness's declared INSTRUMENT is a build it no longer runs: `qualification.adopted` says 0.8.0rc1/3731 while the box is on",
       "events": 2,
-      "retake": false,
+      "retake": true,
       "artifacts": [
         "check_seat_claim.py",
         "config/dependencies.yaml",
@@ -4736,7 +4739,7 @@
       "id": "BUG-1709",
       "title": "(LOW) \u2014 the seat face's REMEDY names an act that cannot fix the named cause: an UNCALIBRATED seat that is empty because its GATE FAILED",
       "events": 1,
-      "retake": false,
+      "retake": true,
       "artifacts": [
         "config/model_roles.yaml",
         "hardware_calibrate.py",
@@ -4749,8 +4752,9 @@
       "id": "BUG-1710",
       "title": "(HIGH, OPEN 2026-11-23) \u2014 ONE DRAW IS NOT A VERDICT, MEASURED ON OUR OWN GATE: 7 of 80 item verdicts changed on BYTE-IDENTICAL prompts",
       "events": 3,
-      "retake": false,
+      "retake": true,
       "artifacts": [
+        "config/r5_review_gate.yaml",
         "governance/evidence/RVV5_GROWTH_20261123.txt",
         "governance/model_eval_checkpoint.jsonl",
         "r5_review_gate.py",
@@ -4763,7 +4767,7 @@
       "id": "BUG-1711",
       "title": "(MED, OPEN 2026-11-23) \u2014 THE REVIEWER'S ANSWER KEY HAS NO DECLARED MEMBERSHIP: `glob(\"*.json\")` IS THE POPULATION, so any file dropped in",
       "events": 1,
-      "retake": false,
+      "retake": true,
       "artifacts": [
         "MANIFEST.json",
         "approve2.json",
@@ -4777,10 +4781,11 @@
       "id": "BUG-1712",
       "title": "(HIGH, OPEN 2026-11-23) \u2014 THE DEEP REVIEWER ABSTAINS ON LARGE FILES BECAUSE THE QUESTION WAS UNDER-SPECIFIED, NOT BECAUSE THE FILE WAS TOO",
       "events": 2,
-      "retake": false,
+      "retake": true,
       "artifacts": [
         "check_r5_verdicts.py",
         "config/rail_registry.yaml",
+        "governance/r5_reviews.jsonl",
         "pipeline/stage6_commit.py",
         "scripts/check_r5_verdicts.py",
         "scripts/check_r5_verdicts_controls.py",
@@ -4789,6 +4794,32 @@
         "tools/model_eval_suite.py",
         "tools/model_eval_suite_controls.py",
         "tools/r5_reviewer_fixture.py"
+      ]
+    },
+    {
+      "id": "BUG-1717",
+      "title": "(HIGH, OPEN 2026-11-23) \u2014 `pipeline/build_works.py` IMPORTS THREE HELPERS FROM `scripts/`, A DECLARED LAYERING INVERSION THAT REDS THE",
+      "events": 1,
+      "retake": true,
+      "artifacts": [
+        "build_works.py",
+        "config/import_contract.yaml",
+        "pipeline/build_works.py",
+        "scripts/check_import_contract.py",
+        "scripts/detect_same_work_content.py"
+      ]
+    },
+    {
+      "id": "BUG-1721",
+      "title": "(MED, OPEN 2026-11-23) \u2014 A RAIL PRINTS \"store census CLEAN\" AND EXITS 1: THE VERDICT AND THE EXIT CODE ARE COMPUTED FROM TWO DIFFERENT",
+      "events": 1,
+      "retake": true,
+      "artifacts": [
+        "check_deadline_margin.py",
+        "scripts/check_deadline_margin.py",
+        "scripts/lib/write_guard.py",
+        "scripts/restamp_content_type_adjudications.py",
+        "scripts/wedge_call_deadline.py"
       ]
     }
   ],
@@ -5936,7 +5967,12 @@
     "BUG-1699",
     "BUG-1702",
     "BUG-1706",
-    "BUG-1713"
+    "BUG-1713",
+    "BUG-1715",
+    "BUG-1716",
+    "BUG-1718",
+    "BUG-1719",
+    "BUG-1720"
   ],
   "held": [
     {

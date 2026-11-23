@@ -262,9 +262,19 @@ def test_normalize_fb_name_truncation() -> None:
 
 
 def test_check_name_unique_and_disambiguation() -> None:
-    existing = {"The Law of Attraction"}
+    #: BUG-1648 (CORRECTED 2026-11-23): the comparison is on the CONCEPT FOLD, and the CALLER therefore holds
+    #: folded keys (stage4_merge seeds and updates `existing_names` with `_fold_name(...)` at :1817/:2470). This
+    #: test was still handing the gate RAW display strings, so it asserted the pre-BUG-1648 contract and read as a
+    #: regression the day the fold landed. The declared unit is now spelled here, and the cross-variant case is
+    #: the one the fold exists for - a duplicate that differs only in case/punctuation/spacing.
+    from pipeline.dedup_identity import normalize_name
+
+    existing = {normalize_name("The Law of Attraction")}
     assert check_name_unique("New Name", existing) is True
     assert check_name_unique("The Law of Attraction", existing) is False
+    #: the fold, not the spelling, decides: these are ONE concept and must collide with one another
+    assert check_name_unique("the law of attraction", existing) is False
+    assert check_name_unique("The Law-of Attraction", existing) is False
 
 
 # ═══════════════════════════════════════════════════════════════════════════

@@ -8,66 +8,103 @@
   "D2309",
   "D-2997"
  ],
- "measured_at": "2026-11-21T11:45:57+00:00",
+ "instrument": "detect_same_work_content.strip_nonprose (BUG-1677 FIXED: blob-immune shingling)",
+ "supersedes": "9ab4a222 (committed 2026-11-21, produced with the un-stripped 150k-prefix shingler that the base64 cover blobs defeated)",
+ "measured_at": "2026-11-23T00:45:12+00:00",
  "checkpoint": "knowledge pipeline/stage4_merge/corpus-pass-20261112/checkpoint.jsonl",
  "metadata_cache": "knowledge pipeline/checkpoints/book_metadata.jsonl",
  "why": "source_ids/source_diversity/is_convergent (D2176/D2309), isor author-independence (D2284) and the ingest door's identity twin (D-2997) all read the metadata cache. A book with no author|title is identified by a hash of its FILENAME, so two names for one work cannot collapse.",
  "coverage": {
-  "rows": 1645,
-  "distinct_source_books": 1225,
-  "books_with_author_and_title": 360,
-  "books_cache_miss": 865,
-  "pct_cache_miss": 70.6
+  "rows": 3411,
+  "distinct_source_books": 1423,
+  "books_with_author_and_title": 392,
+  "books_cache_miss": 1031,
+  "pct_cache_miss": 72.5
  },
  "false_convergence": {
-  "two_book_convergent_rows_both_cache_miss": 415,
-  "distinct_filename_pairs": 96,
+  "two_book_convergent_rows_both_cache_miss": 1133,
+  "distinct_filename_pairs": 190,
   "same_work_content_verified": {
-   "pairs": 10,
-   "rows": 154,
-   "pct_of_rows": 9.4
+   "pairs": 12,
+   "rows": 261,
+   "pct_of_rows": 7.7
   },
   "not_independent_partial_overlap": {
-   "pairs": 13,
-   "rows": 179,
+   "pairs": 23,
+   "rows": 659,
    "note": "15-45% shared text: one work in two conversions, or heavy author self-reuse - either way the two files are not independent voices for one principle"
   },
   "genuinely_different_works": {
-   "pairs": 65,
-   "rows": 73
+   "pairs": 140,
+   "rows": 175
   },
   "unverifiable_not_text": {
-   "pairs": 8,
-   "rows": 9
+   "pairs": 15,
+   "rows": 38
   }
  },
  "same_work_pairs": [
   {
-   "a": "Hustle Harder, Hustle Smarter (Curtis 50 Cent Jackson).md",
-   "b": "Hustle Harder, Hustle Smarter.md",
-   "rows": 52,
-   "overlap": 0.482,
+   "a": "How to speak machine _ computational thinking for the rest -- Maeda, John -- Illustrated, 2021 -- Penguin Publishing Group_Portfolio_Penguin -- 9780241422144",
+   "b": "John Maeda - How to Speak Machine - 2019.epub",
+   "rows": 59,
+   "overlap": 0.541,
    "method": "content_shingles"
   },
   {
-   "a": "How to speak machine _ computational thinking for the rest -- Maeda, John -- Illustrated, 2021 -- Penguin Publishing Group_Portfolio_Penguin -- 9780241422144",
-   "b": "John Maeda - How to Speak Machine - 2019.epub",
-   "rows": 42,
-   "overlap": 0.482,
+   "a": "Philip B. Meggs & Alston W. Purvis - Meggs' History of Graphic Design - 2018.pdf",
+   "b": "[Philip_B._Meggs__Alston_W._Purvis]_Meggs__History.md",
+   "rows": 59,
+   "overlap": 0.498,
    "method": "content_shingles"
   },
   {
    "a": "Metaphorically Selling How to Use the Magic of Metaphors to Sell, Persuade, Explain Anything to Anyone (Anne Miller).md",
    "b": "The Tall Lady With the Iceberg The Power of Metaphor to Sell, Persuade Explain Anything to Anyone (Anne Miller).md",
-   "rows": 20,
+   "rows": 42,
    "overlap": 0.548,
+   "method": "content_shingles"
+  },
+  {
+   "a": "MosbÃ¦k Johannessen, Christian; van Leeuwen, Theo - The Materiality of Writing - 2017.pdf",
+   "b": "[Christian_Mosbaek_Johannessen__Theo_van_Leeuwen]_.md",
+   "rows": 18,
+   "overlap": 0.532,
+   "method": "content_shingles"
+  },
+  {
+   "a": "Marketing opportunity analysis_ text and cases -- Robert E_ Stevens ___ [et al_] -- 1, PT, 2006 -- Best Business Books_ Routledge_ Brand_ Routledge -- isbn13 9780203823491",
+   "b": "Stevens, Robert E - Market Opportunity Analysis Text and Cases - 2018.pdf",
+   "rows": 15,
+   "overlap": 0.466,
+   "method": "content_shingles"
+  },
+  {
+   "a": "Huttenlocher, Daniel; Schmidt, Eric; Kissinger, Henry A - The Age of AI And Our Human Future - 2021.epub",
+   "b": "The Age of AI - And Our Human Future -- Huttenlocher, Daniel_ Schmidt, Eric_ Kissinger, Henry A -- 1, 2021 -- John Murray Press -- isbn13 9781529376005",
+   "rows": 14,
+   "overlap": 0.502,
    "method": "content_shingles"
   },
   {
    "a": "Norman Matloff - The Art of Machine Learning - 2023.epub",
    "b": "The Art of Machine Learning -- Norman Matloff_ -- 2023 -- Penguin Random House LLC (Publisher Services",
-   "rows": 9,
-   "overlap": 0.511,
+   "rows": 14,
+   "overlap": 0.493,
+   "method": "content_shingles"
+  },
+  {
+   "a": "365 habits of successful graphic designers insider secrets from top designers on working smart and staying creative (Laurel Saville).md",
+   "b": "[Laurel_Saville,_Joshua_Berger,_Steve_Gordon_Jr.,_.md",
+   "rows": 13,
+   "overlap": 0.464,
+   "method": "content_shingles"
+  },
+  {
+   "a": "Art in the Age of Machine Learning (Leonardo) -- Audry, Sofian_ Bengio, Yoshua -- MIT Press, Cambridge, Massachusetts, 2021 -- The MIT Press -- 9780262046183",
+   "b": "Sofian Audry - Art in the Age of Machine Learning.epub",
+   "rows": 13,
+   "overlap": 0.504,
    "method": "content_shingles"
   },
   {
@@ -78,131 +115,180 @@
    "method": "content_shingles"
   },
   {
-   "a": "Huttenlocher, Daniel; Schmidt, Eric; Kissinger, Henry A - The Age of AI And Our Human Future - 2021.epub",
-   "b": "The Age of AI - And Our Human Future -- Huttenlocher, Daniel_ Schmidt, Eric_ Kissinger, Henry A -- 1, 2021 -- John Murray Press -- isbn13 9781529376005",
-   "rows": 7,
-   "overlap": 0.611,
-   "method": "content_shingles"
-  },
-  {
-   "a": "365 habits of successful graphic designers insider secrets from top designers on working smart and staying creative (Laurel Saville).md",
-   "b": "[Laurel_Saville,_Joshua_Berger,_Steve_Gordon_Jr.,_.md",
-   "rows": 6,
-   "overlap": 0.464,
-   "method": "content_shingles"
-  },
-  {
-   "a": "Art in the Age of Machine Learning (Leonardo) -- Audry, Sofian_ Bengio, Yoshua -- MIT Press, Cambridge, Massachusetts, 2021 -- The MIT Press -- 9780262046183",
-   "b": "Sofian Audry - Art in the Age of Machine Learning.epub",
-   "rows": 6,
-   "overlap": 0.512,
+   "a": "Robert Anton Wilson - Cosmic Trigger II Down to Earth - 2019.epub",
+   "b": "Robert Anton Wilson - Cosmic Trigger III My Life After Death - 2019.epub",
+   "rows": 4,
+   "overlap": 1.0,
    "method": "content_shingles"
   },
   {
    "a": "Albert Rutherford - Build a Mathematical Mind - Even If You Think You Can't Have One - 2025.pdf",
    "b": "Build a Mathematical Mind - Even If You Think You Can_t Have -- Albert Rutherford -- 2023 -- Albert Rutherford",
    "rows": 2,
-   "overlap": 0.497,
-   "method": "content_shingles"
-  },
-  {
-   "a": "Complex Adaptive Systems An Introduction to Computational Models of Social Life (John H. Miller, Scott E. Page).md",
-   "b": "John H. Miller - Complex Adaptive Systems An Introduction to Computational Models of Social Life.pdf",
-   "rows": 2,
-   "overlap": 0.51,
+   "overlap": 0.688,
    "method": "content_shingles"
   }
  ],
  "partial_pairs": [
   {
-   "a": "AI Value Creators (Rob Thomas, Paul Zikopoulos, Kate Soule).md",
-   "b": "AI Value Creators Beyond the Generative AI User Mindset (Rob Thomas, Paul Zikopoulos, Kate Soule).md",
-   "rows": 30,
-   "overlap": 0.404,
+   "a": "Cosmic Trigger The Final Secret of the Illuminati (Robert Anton Wilson).pdf",
+   "b": "Wilson, Robert Anton - Cosmic Trigger I - 2020.epub",
+   "rows": 145,
+   "overlap": 0.299,
    "method": "content_shingles"
   },
   {
-   "a": "Rob Walker - The Art of Noticing - 2019.epub",
-   "b": "The Art of Noticing_ 131 Ways to Spark Creativity, Find -- Rob Walker_ -- 2019 -- Penguin Random House LLC",
-   "rows": 27,
-   "overlap": 0.337,
+   "a": "Millman, Debbie, interviewer - Why design matters conversations with the world's most creative people - 2024.pdf",
+   "b": "Why design matters _ conversations with the world_s most -- Debbie Millman_ Roxane Gay_ Timothy Ferriss -- New York, NY _, 2021 -- Harper Design, An -- 9780062872968",
+   "rows": 144,
+   "overlap": 0.19,
    "method": "content_shingles"
   },
   {
    "a": "Decisive How to Make Better Choices in Life and Work (Chip Heath).md",
    "b": "Heath, Chip, author - Decisive how to make better choices in life and work - 2022.pdf",
-   "rows": 25,
-   "overlap": 0.415,
+   "rows": 54,
+   "overlap": 0.383,
+   "method": "content_shingles"
+  },
+  {
+   "a": "Hustle Harder, Hustle Smarter (Curtis 50 Cent Jackson).md",
+   "b": "Hustle Harder, Hustle Smarter.md",
+   "rows": 52,
+   "overlap": 0.441,
+   "method": "content_shingles"
+  },
+  {
+   "a": "Rob Walker - The Art of Noticing - 2019.epub",
+   "b": "The Art of Noticing_ 131 Ways to Spark Creativity, Find -- Rob Walker_ -- 2019 -- Penguin Random House LLC",
+   "rows": 51,
+   "overlap": 0.416,
    "method": "content_shingles"
   },
   {
    "a": "Andreas Engelen; Clara von Gagern; Monika Engelen - Opportunity Recognition.epub",
    "b": "Opportunity Recognition _ 15 Approaches for More Business -- Andreas Engelen_ Clara von Gagern_ Monika Engelen -- Springer Nature, Wiesbaden, 2023 -- isbn13 9783658398101",
-   "rows": 19,
-   "overlap": 0.25,
+   "rows": 38,
+   "overlap": 0.225,
    "method": "content_shingles"
   },
   {
    "a": "Clayton M. Christensen - Competing Against Luck - 2016.epub",
    "b": "Competing Against Luck _ The Story of Innovation and -- Recorded Books, Inc__ Christensen, Clayton M__ Dillon, -- HarperCollins, [Place of publication -- 9780062435613",
-   "rows": 18,
-   "overlap": 0.39,
+   "rows": 37,
+   "overlap": 0.33,
+   "method": "content_shingles"
+  },
+  {
+   "a": "AI Value Creators (Rob Thomas, Paul Zikopoulos, Kate Soule).md",
+   "b": "AI Value Creators Beyond the Generative AI User Mindset (Rob Thomas, Paul Zikopoulos, Kate Soule).md",
+   "rows": 29,
+   "overlap": 0.354,
    "method": "content_shingles"
   },
   {
    "a": "Making Ideas Happen Overcoming the Obstacles Between Vision and Reality (Scott Belsky).md",
    "b": "Scott Belsky - Making Ideas Happen Overcoming the Obstacles Between Vision and Reality.pdf",
+   "rows": 21,
+   "overlap": 0.27,
+   "method": "content_shingles"
+  },
+  {
+   "a": "AI Prompt Engineering Absolute Beginner_s Guide -- Michael Miller -- 1, 2025 -- Addison Wesley Professional -- 9780135570463",
+   "b": "Michael Miller - AI Prompt Engineering Absolute Beginner’s Guide - 2026.epub",
+   "rows": 15,
+   "overlap": 0.424,
+   "method": "content_shingles"
+  },
+  {
+   "a": "Clayton M. Christensen - The Innovator’s Dilemma When New Technologies Cause Great Firms to Fail (for dasgfsdg dgafdasg) - 2024.epub",
+   "b": "The Innovator_s Dilemma, with a New Foreword_ When New -- Clayton M_ Christensen, Marc Benioff -- Boston, Massachusetts, 2024 -- Harvard Business -- 9781647826765",
+   "rows": 13,
+   "overlap": 0.424,
+   "method": "content_shingles"
+  },
+  {
+   "a": "Lindsey Marshall,Lester Meachem - How to Use Type - 2012.pdf",
+   "b": "[Marshall,_Lindsey__Meachem,_Lester]_How_to_use_ty.md",
+   "rows": 12,
+   "overlap": 0.31,
+   "method": "content_shingles"
+  },
+  {
+   "a": "Eric Siegel - The AI Playbook - 2023.pdf",
+   "b": "The AI Playbook Mastering the Rare Art of Machine Learning Deployment (Eric Siegel).md",
    "rows": 11,
-   "overlap": 0.293,
+   "overlap": 0.433,
    "method": "content_shingles"
   },
   {
    "a": "Blue Ocean Strategy and Beyond Disruption Collection (2 -- Kim, W_ Chan, Mauborgne, Renée A_ -- 2024_2023 -- Harvard Business Review Press -- isbn13 9781647829674",
    "b": "Blue Ocean Strategy, Expanded Edition_ How to Create -- W_ Chan Kim & Renée A_ Mauborgne -- 2014 -- Harvard Business Review Press",
    "rows": 10,
-   "overlap": 0.341,
-   "method": "content_shingles"
-  },
-  {
-   "a": "Clayton M. Christensen - The Innovator’s Dilemma When New Technologies Cause Great Firms to Fail (for dasgfsdg dgafdasg) - 2024.epub",
-   "b": "The Innovator_s Dilemma, with a New Foreword_ When New -- Clayton M_ Christensen, Marc Benioff -- Boston, Massachusetts, 2024 -- Harvard Business -- 9781647826765",
-   "rows": 10,
-   "overlap": 0.359,
-   "method": "content_shingles"
-  },
-  {
-   "a": "Marketing opportunity analysis_ text and cases -- Robert E_ Stevens ___ [et al_] -- 1, PT, 2006 -- Best Business Books_ Routledge_ Brand_ Routledge -- isbn13 9780203823491",
-   "b": "Stevens, Robert E - Market Opportunity Analysis Text and Cases - 2018.pdf",
-   "rows": 9,
-   "overlap": 0.363,
+   "overlap": 0.349,
    "method": "content_shingles"
   },
   {
    "a": "Data Points Visualization That Means Something by Nathan Yau.md",
    "b": "Data points _ visualization that means something -- Nathan Yau -- Informatica (E-libro), Indianapolis, IN, 2013 -- Wiley Publishing, Inc_ -- 9781118462225",
    "rows": 8,
-   "overlap": 0.358,
+   "overlap": 0.388,
    "method": "content_shingles"
   },
   {
-   "a": "AI Prompt Engineering Absolute Beginner_s Guide -- Michael Miller -- 1, 2025 -- Addison Wesley Professional -- 9780135570463",
-   "b": "Michael Miller - AI Prompt Engineering Absolute Beginner’s Guide - 2026.epub",
-   "rows": 6,
-   "overlap": 0.413,
+   "a": "Roland Barthes - Mythologies - 2013.pdf",
+   "b": "[Roland_Barthes___Annette_Lavers_(sel._and_transl..md",
+   "rows": 7,
+   "overlap": 0.289,
    "method": "content_shingles"
   },
   {
-   "a": "Eric Siegel - The AI Playbook - 2023.pdf",
-   "b": "The AI Playbook Mastering the Rare Art of Machine Learning Deployment (Eric Siegel).md",
-   "rows": 5,
-   "overlap": 0.431,
+   "a": "Scott E. Page - Understanding Complexity - 2012.pdf",
+   "b": "Understanding Complexity - The Great Courses - Lecture -- Scott E Page_ Teaching Company -- Great courses (DVD), Chantilly, Va, ©2009 -- The Teaching -- 9781598035605",
+   "rows": 3,
+   "overlap": 0.427,
+   "method": "content_shingles"
+  },
+  {
+   "a": "Complex Adaptive Systems An Introduction to Computational Models of Social Life (John H. Miller, Scott E. Page).md",
+   "b": "John H. Miller - Complex Adaptive Systems An Introduction to Computational Models of Social Life.pdf",
+   "rows": 2,
+   "overlap": 0.434,
+   "method": "content_shingles"
+  },
+  {
+   "a": "Layout for Graphic Designers An Introduction (Gavin Ambrose Paul Harris).md",
+   "b": "[Paul-Harris,-Gavin-Ambrose]-Basics-Design_-Layout.md",
+   "rows": 2,
+   "overlap": 0.202,
+   "method": "content_shingles"
+  },
+  {
+   "a": "Peter Bevelin - Seeking Wisdom - 2007.epub",
+   "b": "Seeking Wisdom_ From Darwin to Munger, 3rd Edition -- Bevelin, Peter -- Third edition, 2018_2007 -- PCA Publications L_L_C__ PCA Publications -- 9781578644285",
+   "rows": 2,
+   "overlap": 0.435,
    "method": "content_shingles"
   },
   {
    "a": "Principles of Logo Design (George Bokhua).md",
    "b": "Principles of Logo Design A Practical Guide to Creating.md",
    "rows": 1,
-   "overlap": 0.35,
+   "overlap": 0.395,
+   "method": "content_shingles"
+  },
+  {
+   "a": "Rex Hartson & Pardha S. Pyla - The UX Book Process and Guidelines for Ensuring a Quality User Experience - 2011.pdf",
+   "b": "The UX book process and guidelines for ensuring a quality user experience Hartson, Rex;Pyla, Pardha S liber3.epub",
+   "rows": 1,
+   "overlap": 0.421,
+   "method": "content_shingles"
+  },
+  {
+   "a": "Albers, Josef - Interaction of color text of the original edition with selected plates - 2010.pdf",
+   "b": "Interaction of Color 50th Anniversary Edition (Josef Albers).md",
+   "rows": 1,
+   "overlap": 0.327,
    "method": "content_shingles"
   }
  ],
@@ -215,10 +301,59 @@
    "method": "content_shingles"
   },
   {
+   "a": "Mckenna, Terence - Invisible Landscape.pdf",
+   "b": "[Terence_McKenna]_True_Hallucinations(BookFi.org).pdf",
+   "rows": 5,
+   "overlap": 0.002,
+   "method": "content_shingles"
+  },
+  {
+   "a": "[Marcel_Danesi_(auth.)]_Of_Cigarettes,_High_Heels,.md",
+   "b": "[Marcel_Danesi_Ph._D.]_Messages,_Signs,_and_Meanin.md",
+   "rows": 4,
+   "overlap": 0.013,
+   "method": "content_shingles"
+  },
+  {
+   "a": "[Robert_,_E._Innis]_Semiotics__An_Introductory_Ant.md",
+   "b": "[Umberto_Eco]_Role_of_the_Reader__Explorations_in_.md",
+   "rows": 4,
+   "overlap": 0.0,
+   "method": "content_shingles"
+  },
+  {
+   "a": "Digital Art, Third edition (World of Art).azw3",
+   "b": "High, Kathy(Editor) - Emergence of Video Processing Tools, Volumes 1 and 2 - 2014.pdf",
+   "rows": 4,
+   "overlap": 0.0,
+   "method": "content_shingles"
+  },
+  {
+   "a": "Advanced Typography - From Knowledge to Mastery (Richard Hunt).md",
+   "b": "Richard Hunt - Advanced Typography - 2020.epub",
+   "rows": 3,
+   "overlap": 0.137,
+   "method": "content_shingles"
+  },
+  {
    "a": "Antifragile (Nassim Nicholas Taleb).md",
    "b": "The Black Swan (Nassim Nicholas Taleb).md",
    "rows": 3,
    "overlap": 0.0,
+   "method": "content_shingles"
+  },
+  {
+   "a": "Visual and Multimodal Communication Applying the Relevance Principle (Charles Forceville).md",
+   "b": "[David_Machin]_Visual_Communication.md",
+   "rows": 3,
+   "overlap": 0.0,
+   "method": "content_shingles"
+  },
+  {
+   "a": "Fadiman Ph.D., James - The Psychedelic Explorer's Guide Safe, Therapeutic, and Sacred Journeys - 2011.epub",
+   "b": "Michael Pollan - How to Change Your Mind - 2018.pdf",
+   "rows": 3,
+   "overlap": 0.001,
    "method": "content_shingles"
   },
   {
@@ -233,6 +368,62 @@
    "b": "Information architects (Bradford, Peter, 1936- Wurman, Richard Saul etc.) (1).md",
    "rows": 2,
    "overlap": 0.008,
+   "method": "content_shingles"
+  },
+  {
+   "a": "The Psychology Behind Design A Marketing Perspective (Jeongmin Lee, Wujin Chu, Chris Baumann).md",
+   "b": "Universal Principles of Design, Revised and Updated 125 Ways to Enhance Usability, Influence Perception, Increase Appeal, Make… (Lidwell, William Holden, Kritina Butler etc.).md",
+   "rows": 2,
+   "overlap": 0.001,
+   "method": "content_shingles"
+  },
+  {
+   "a": "Range (David Epstein [Epstein, David]).md",
+   "b": "Think Again The Power of Knowing What You Dont Know (Adam Grant).md",
+   "rows": 2,
+   "overlap": 0.003,
+   "method": "content_shingles"
+  },
+  {
+   "a": "[Gavin_Ambrose,_Paul_Harris]_The_fundamentals_of_t.md",
+   "b": "[Matthias_Hilner]_Basics_Typography__Virtual_Typog.md",
+   "rows": 2,
+   "overlap": 0.003,
+   "method": "content_shingles"
+  },
+  {
+   "a": "[Marcel_Danesi]_The_Semiotics_of_Emoji__The_Rise_o.md",
+   "b": "[Marcel_Danesi_(auth.)]_Of_Cigarettes,_High_Heels,.md",
+   "rows": 2,
+   "overlap": 0.0,
+   "method": "content_shingles"
+  },
+  {
+   "a": "[Umberto_Eco]_Role_of_the_Reader__Explorations_in_.md",
+   "b": "[Umberto_Eco]_Semiotics_and_the_Philosophy_of_Lang.md",
+   "rows": 2,
+   "overlap": 0.0,
+   "method": "content_shingles"
+  },
+  {
+   "a": "The Arcane Schools - John Yarker.pdf",
+   "b": "The Builders A Story and Study of Masonary - J Newton.pdf",
+   "rows": 2,
+   "overlap": 0.0,
+   "method": "content_shingles"
+  },
+  {
+   "a": "Manly P. Hall - The Secret Teachings of All Ages - 2006.epub",
+   "b": "The Arcane Schools - John Yarker.pdf",
+   "rows": 2,
+   "overlap": 0.0,
+   "method": "content_shingles"
+  },
+  {
+   "a": "Market-Report-Advertising-and-Marketing-August-2021.pdf",
+   "b": "Market-Report-Record-label-and-Recording-Studio-January-2021.pdf",
+   "rows": 2,
+   "overlap": 0.129,
    "method": "content_shingles"
   },
   {
@@ -271,113 +462,8 @@
    "method": "content_shingles"
   },
   {
-   "a": "Advanced Typography - From Knowledge to Mastery (Richard Hunt).md",
-   "b": "Richard Hunt - Advanced Typography - 2020.epub",
-   "rows": 1,
-   "overlap": 0.143,
-   "method": "content_shingles"
-  },
-  {
    "a": "Agentic AI Theories and Practices (Ken Huang).md",
    "b": "I Am Not a Robot My Year Using AI to Do (Almost) Everything (Joanna Stern).md",
-   "rows": 1,
-   "overlap": 0.0,
-   "method": "content_shingles"
-  },
-  {
-   "a": "Analysis of the Cognitive Interview in Questionnaire Design by Gordon B. Willis.md",
-   "b": "Wheelan, Charles - Naked Statistics Stripping the Dread from the Data - 2013.epub",
-   "rows": 1,
-   "overlap": 0.0,
-   "method": "content_shingles"
-  },
-  {
-   "a": "Architecting Generative AI Applications Build, deploy, and scale production-ready GenAI systems with LLMOps best practices (Leonid Kuligin).md",
-   "b": "Building Complex Multi-Agent Systems Using Pattern Prompting A guide to building robust and secure GenAI applications using… (Tim OBrien).md",
-   "rows": 1,
-   "overlap": 0.021,
-   "method": "content_shingles"
-  },
-  {
-   "a": "Basics Graphic Design 03 Idea Generation (Neil Leonard, Gavin Ambrose).md",
-   "b": "The Psychology Behind Design A Marketing Perspective (Jeongmin Lee, Wujin Chu, Chris Baumann).md",
-   "rows": 1,
-   "overlap": 0.0,
-   "method": "content_shingles"
-  },
-  {
-   "a": "Building Strong Brands -- David A_ Aaker -- 1, 1, 1996 -- The Free Press",
-   "b": "Marketing Management 16th Edition Paperback -- Kotler,philip & keller lane, kevin & N_ seth, Jagdish & -- 16th, 2022 -- Pearson India Education -- isbn13 9789356062665",
-   "rows": 1,
-   "overlap": 0.0,
-   "method": "content_shingles"
-  },
-  {
-   "a": "Business Model Innovation Game Changers and Contemporary Issues (Annabeth Aagaard).md",
-   "b": "Design The Key Concepts (D. J. Huppatz).md",
-   "rows": 1,
-   "overlap": 0.0,
-   "method": "content_shingles"
-  },
-  {
-   "a": "Data Storytelling with Generative AI (MEAP) using Python and Altair (Angelica Lo Duca).md",
-   "b": "Peter Thiel & Blake Masters - Zero to One Notes on Startups, or How to Build the Future - 2014.pdf",
-   "rows": 1,
-   "overlap": 0.0,
-   "method": "content_shingles"
-  },
-  {
-   "a": "Design is storytelling (Lupton, Ellen, author).md",
-   "b": "Thinking with Type A Critical Guide for Designers, Writers, Editors, and Students (Third Revised and Expanded Edition) (Ellen Lupton).md",
-   "rows": 1,
-   "overlap": 0.0,
-   "method": "content_shingles"
-  },
-  {
-   "a": "Designing Machine Learning Systems An Iterative Process for Production-Ready Applications (Chip Huyen).md",
-   "b": "Semantic AI in Knowledge Graphs -- Tiwari, Sanju & Ortíz-Rodriguez, Fernando & Abbés, Sarra Ben -- 2023 -- CRC Press",
-   "rows": 1,
-   "overlap": 0.0,
-   "method": "content_shingles"
-  },
-  {
-   "a": "Company of One Why Staying Small is the Next Big Thing for Business (Paul Jarvis).md",
-   "b": "Die Empty Unleash Your Best Work Every Day (Todd Henry).md",
-   "rows": 1,
-   "overlap": 0.0,
-   "method": "content_shingles"
-  },
-  {
-   "a": "Digital Minimalism Choosing a Focused Life in a Noisy World (Cal Newport) (1).md",
-   "b": "The Puppet Masters Bible (Tom Walker).md",
-   "rows": 1,
-   "overlap": 0.0,
-   "method": "content_shingles"
-  },
-  {
-   "a": "A Story is a Deal_ How to Use the Science of Storytelling to -- Will Storr -- 2025 -- Hachette UK -- 9780349437224",
-   "b": "Fusion _ How Integrating Brand and Culture Powers the -- Denise Lee Yohn -- Hachette Book Group, Boston, MA, 2018 -- Nicholas Brealey_ Nicholas -- 9781473676985",
-   "rows": 1,
-   "overlap": 0.001,
-   "method": "content_shingles"
-  },
-  {
-   "a": "Godel, Escher, Bach-An Eternal Golden Braid (Douglas R. Hofstadter).md",
-   "b": "[Thomas_Albert_Sebeok,_Marcel_Danesi]_The_Forms_of.md",
-   "rows": 1,
-   "overlap": 0.0,
-   "method": "content_shingles"
-  },
-  {
-   "a": "Godel, Escher, Bach-An Eternal Golden Braid (Douglas R. Hofstadter).md",
-   "b": "H. J. Eysenck - Genius The Natural History of Creativity - 2011.pdf",
-   "rows": 1,
-   "overlap": 0.0,
-   "method": "content_shingles"
-  },
-  {
-   "a": "Company of One Why Staying Small is the Next Big Thing for Business (Paul Jarvis).md",
-   "b": "Good StrategyBad Strategy (Rumelt, Richard).md",
    "rows": 1,
    "overlap": 0.0,
    "method": "content_shingles"
@@ -385,7 +471,7 @@
  ],
  "re_take": "python3 temp/emit_identity_coverage_receipt.py --verify",
  "limits": [
-  "Overlap is measured on the first 150,000 characters of each .md/.txt file; a .epub/.pdf pair cannot be sampled as text and is reported unverifiable rather than guessed.",
+  "Overlap is measured on the first 150,000 characters of each .md/.txt file, AFTER strip_nonprose (BUG-1677) removes base64 blobs, comments, images and link targets; a .epub/.pdf pair cannot be sampled as text and is reported unverifiable rather than guessed.",
   "0-45% overlap does not PROVE distinct works for a pair whose other copy is a PDF; it proves the filename similarity is not evidence.",
   "This receipt measures attribution, not writing quality: it does not re-derive any FB body field."
  ]

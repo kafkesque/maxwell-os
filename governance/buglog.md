@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1721 decisions (census stamp d11589d24132d568, 2026-11-19) · 1534 bugs (396 open / 1136 closed / 2 held; highest OPEN = BUG-1689) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1721 decisions (census stamp d11589d24132d568, 2026-11-19) · 1534 bugs (395 open / 1137 closed / 2 held; highest OPEN = BUG-1689) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1721 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 973 · ⚖ ratified 168 | closed: ✅ resolved 449 · ⚪ superseded 27 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1721, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 396 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 121 · 🟨 MED 207 · 🟩 LOW 53 · UNLABELLED 0 (BUG-757) of 396 open.
+> Open BUGS by severity (population = the census's 395 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 14 · 🟧 HIGH 121 · 🟨 MED 207 · 🟩 LOW 53 · UNLABELLED 0 (BUG-757) of 395 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -63,9 +63,9 @@
 >
 > _the face is a VIEW: 12 of 82 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 >
-> **Open bugs, most severe first:** 🟥 BUG-1677 · 🟥 BUG-1679 · 🟥 BUG-264 · 🟥 BUG-464 · 🟥 BUG-465 · 🟥 BUG-468 · 🟥 BUG-475 · 🟥 BUG-484 · 🟥 BUG-524 · 🟥 BUG-559 · 🟥 BUG-638 · 🟥 BUG-642.
+> **Open bugs, most severe first:** 🟥 BUG-1679 · 🟥 BUG-264 · 🟥 BUG-464 · 🟥 BUG-465 · 🟥 BUG-468 · 🟥 BUG-475 · 🟥 BUG-484 · 🟥 BUG-524 · 🟥 BUG-559 · 🟥 BUG-638 · 🟥 BUG-642 · 🟥 BUG-650.
 >
-> _the face is a VIEW: 12 of 396 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 395 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 <!-- GOV-INDEX:END -->
 
 <!-- GOV-HISTORY:START (D-2981/D-2986) - below this line a face makes NO LIVE CLAIM: the INDEX sections are declared HAND INDEXES (row-joined on every run of the rail, never the authority) and the rest is DATED HISTORY (append-only). The DERIVED block above is the ONE authority for the current state. -->
@@ -58322,3 +58322,37 @@ MEASURED GREEN: `tests/test_sidecar_role_stamp.py` 5/5 (routed-role stamp → `d
 
 Re-take:
 python3 -m pytest tests/test_sidecar_role_stamp.py tests/test_content_type_authorship.py -q ; python3 scripts/preflight_commit.py | tail -1
+
+## BUG-1677 (CRITICAL, FIXED 2026-11-23) — content-identity instrument validated; stale receipt regenerated blob-immune and superseded (commit 9ab4a222 superseded)
+
+**The instrument fix landed earlier** (commit `57c4441c`, D-3613 clause 1): `strip_nonprose()` strips base64
+cover blobs / data URIs / comments / images / link targets before shingling, `blob_min_chars: 120` is
+config-first (C12), and Control 7 (the COMPANION volume: shared preface, two products) was added so a
+companion is surfaced and never merged. Selftest is now **6/6** (`python3 scripts/detect_same_work_content.py
+--selftest`), including the control that was missing: *same prose + DIFFERENT blobs must still be flagged*.
+
+**This closure regenerates the receipt the broken instrument produced.** The committed receipt
+`governance/evidence/BUG1669_IDENTITY_COVERAGE_20261121.json` (commit `9ab4a222`) was produced with a
+150,000-char PREFIX shingler that the cover blobs defeated (BUG-1677's root cause). It is now regenerated
+IN PLACE with `strip_nonprose` applied before shingling, and the receipt carries
+`instrument: detect_same_work_content.strip_nonprose` plus a `supersedes: 9ab4a222` field (scoped, in place,
+never deleted — D824).
+
+**The re-measurement also found the corpus moved under the receipt.** The original receipt measured
+**1,645 rows / 1,225 books / 865 cache-miss (70.6%)**. The live `corpus-pass-20261112` checkpoint now holds
+**3,411 rows / 1,423 books / 1,031 cache-miss (72.5%)** — the extraction has continued, so the duplicate-work
+landscape is LARGER than every buglog number quoted before this block. Blob-immune content buckets over the
+current 190 filename pairs: **same-work 12 pairs / 261 rows**, partial-overlap **23 / 659**, genuinely-different
+**140 / 175**, unverifiable-not-text 15. The earlier "10 / 13 / 65" figures are superseded by this measurement,
+NOT because the instrument was wrong, but because the corpus grew.
+
+**Open observation for the next pass (not a defect of this closure):** two pairs score overlap **1.0** while
+being DISTINCT series volumes — *Cosmic Trigger II* vs *Cosmic Trigger III*, and *Silent Weapons* (a genuine
+same-book). Series-volume distinction is the edition/volume question BUG-1678 owns, not the blob defect BUG-1677
+owned; it is re-derived after declared facts + S0.5 identity land, not re-ruled here.
+
+**MEASURED GREEN:** `detect_same_work_content.py --selftest` 6/6; receipt regenerated with `strip_nonprose`;
+`instrument` + `supersedes` fields present; `check_bug_status.py` clean.
+
+Re-take:
+python3 scripts/detect_same_work_content.py --selftest ; python3 temp/emit_identity_coverage_receipt.py | tail -4

@@ -3,13 +3,13 @@
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
   "total_ids": 1534,
-  "open_n": 396,
-  "closed_n": 1136,
+  "open_n": 395,
+  "closed_n": 1137,
   "held_n": 2,
   "c15_threshold": 5,
   "c15_must_append_to_handoffs": true,
   "divergent_n": 0,
-  "must_fix_n": 396,
+  "must_fix_n": 395,
   "waived_n": 0,
   "waived": [],
   "waiver_expired": [],
@@ -4495,18 +4495,6 @@
       ]
     },
     {
-      "id": "BUG-1677",
-      "title": "(CRITICAL) \u2014 the content-identity instrument was never validated, and it under-detects duplicates everywhere it ran (2026-11-21)",
-      "events": 1,
-      "retake": true,
-      "artifacts": [
-        "Enns.md",
-        "governance/evidence/BUG1669_IDENTITY_COVERAGE_20261121.json",
-        "scripts/detect_same_work_content.py",
-        "temp/emit_identity_coverage_receipt.py"
-      ]
-    },
-    {
       "id": "BUG-1678",
       "title": "(HIGH) \u2014 keeper election ranks completeness by BYTE SIZE and has no edition comparison in code (2026-11-21)",
       "events": 1,
@@ -5743,6 +5731,7 @@
     "BUG-1672",
     "BUG-1673",
     "BUG-1675",
+    "BUG-1677",
     "BUG-1680",
     "BUG-1681",
     "BUG-1686",

@@ -3,13 +3,13 @@
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
   "total_ids": 1534,
-  "open_n": 398,
-  "closed_n": 1134,
+  "open_n": 396,
+  "closed_n": 1136,
   "held_n": 2,
   "c15_threshold": 5,
   "c15_must_append_to_handoffs": true,
   "divergent_n": 0,
-  "must_fix_n": 398,
+  "must_fix_n": 396,
   "waived_n": 0,
   "waived": [],
   "waiver_expired": [],
@@ -4529,28 +4529,6 @@
       ]
     },
     {
-      "id": "BUG-1680",
-      "title": "(HIGH) \u2014 a genuine ZERO is unrepresentable: S4 writes a sidecar only when non-empty, the commit gate is fail-closed on the sidecar's",
-      "events": 1,
-      "retake": true,
-      "artifacts": [
-        "governance/evidence/BUG1680_ZERO_TIER_SIDECARS_corpus-pass-20261112.json",
-        "pipeline/stage4_merge.py",
-        "pre_s6_gate.py"
-      ]
-    },
-    {
-      "id": "BUG-1681",
-      "title": "(CRITICAL) \u2014 4 extracted records sit in a sidecar stamped `content_type: principle`; the D2590 tier drops them and they are in NO",
-      "events": 1,
-      "retake": true,
-      "artifacts": [
-        "growth_edges.jsonl",
-        "pipeline/stage4_merge/corpus-pass-20261112/growth_edges.jsonl",
-        "pre_s6_gate.py"
-      ]
-    },
-    {
       "id": "BUG-1682",
       "title": "(MED) \u2014  the declared-ISBN harvest takes the FIRST `ISBN`-labelled number in the front matter, and 313 of 695 books label MORE THAN ONE",
       "events": 1,
@@ -5765,6 +5743,8 @@
     "BUG-1672",
     "BUG-1673",
     "BUG-1675",
+    "BUG-1680",
+    "BUG-1681",
     "BUG-1686",
     "BUG-1688",
     "BUG-1690",

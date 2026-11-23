@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1721 decisions (census stamp d11589d24132d568, 2026-11-19) · 1534 bugs (398 open / 1134 closed / 2 held; highest OPEN = BUG-1689) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1721 decisions (census stamp d11589d24132d568, 2026-11-19) · 1534 bugs (396 open / 1136 closed / 2 held; highest OPEN = BUG-1689) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1721 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 973 · ⚖ ratified 168 | closed: ✅ resolved 449 · ⚪ superseded 27 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1721, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 398 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 16 · 🟧 HIGH 122 · 🟨 MED 207 · 🟩 LOW 53 · UNLABELLED 0 (BUG-757) of 398 open.
+> Open BUGS by severity (population = the census's 396 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 121 · 🟨 MED 207 · 🟩 LOW 53 · UNLABELLED 0 (BUG-757) of 396 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -63,9 +63,9 @@
 >
 > _the face is a VIEW: 12 of 82 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 >
-> **Open bugs, most severe first:** 🟥 BUG-1677 · 🟥 BUG-1679 · 🟥 BUG-1681 · 🟥 BUG-264 · 🟥 BUG-464 · 🟥 BUG-465 · 🟥 BUG-468 · 🟥 BUG-475 · 🟥 BUG-484 · 🟥 BUG-524 · 🟥 BUG-559 · 🟥 BUG-638.
+> **Open bugs, most severe first:** 🟥 BUG-1677 · 🟥 BUG-1679 · 🟥 BUG-264 · 🟥 BUG-464 · 🟥 BUG-465 · 🟥 BUG-468 · 🟥 BUG-475 · 🟥 BUG-484 · 🟥 BUG-524 · 🟥 BUG-559 · 🟥 BUG-638 · 🟥 BUG-642.
 >
-> _the face is a VIEW: 12 of 398 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 396 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 <!-- GOV-INDEX:END -->
 
 <!-- GOV-HISTORY:START (D-2981/D-2986) - below this line a face makes NO LIVE CLAIM: the INDEX sections are declared HAND INDEXES (row-joined on every run of the rail, never the authority) and the rest is DATED HISTORY (append-only). The DERIVED block above is the ONE authority for the current state. -->
@@ -58283,3 +58283,42 @@ commit that landed it. The one remaining rail-registry fault is PRE-EXISTING and
 
 Re-take:
 python3 scripts/check_declared_call_points.py ; python3 scripts/check_rail_mutations.py | tail -1 ; python3 scripts/preflight_commit.py | tail -1
+
+## BUG-1680 (HIGH, FIXED 2026-11-23) — unconditional empty-when-zero sidecar writes (commit d10a5580)
+
+**FIXED 2026-11-23 (commit d10a5580).** The producer defect is repaired at its single write site: the four
+non-principle sidecar writes (GE/PT/PI/TI) in `pipeline/stage4_merge.py#run_stage4` are now UNCONDITIONAL —
+`safe_write_jsonl(..., force_shrink=(len(deduped) == 0))` — so a count of ZERO produces an EMPTY FILE, not no
+file. Existence now proves the tier RAN and the count proves what it found (D-2957 read backwards: absence is
+never ambiguous with a measured zero). `force_shrink` is passed ONLY for the empty-over-nonempty case, so a
+genuine non-empty shrink still trips the shrink guard for review rather than silently passing.
+
+MEASURED GREEN: `tests/test_sidecar_role_stamp.py` 5/5; `python3 -m py_compile pipeline/stage4_merge.py`; R5
+deep-tier APPROVE (gpt-oss-20b-MXFP4-Q8, diff scope — the module is over the whole-file cap, T-221);
+`preflight_commit.py` 11/11.
+
+Re-take:
+python3 -m pytest tests/test_sidecar_role_stamp.py -q ; python3 scripts/preflight_commit.py | tail -1
+
+## BUG-1681 (CRITICAL, FIXED 2026-11-23) — routed-role stamp + coherence control on non-principle sidecars (commit d10a5580)
+
+**FIXED 2026-11-23 (commit d10a5580).** The producer defect is repaired. `_stamp_role_sidecar` stamps the role a
+row was ROUTED for (not a manual relabel) onto each non-principle sidecar row, gated by the SAME
+`persist_resolved_content_type` flag as the FB builder, with closed-vocabulary authorship (`deterministic` when
+the router replaced the S2 label, `llm_extracted_from_source` when it survived). The D-3613 clause-1 control
+`_assert_sidecar_role_coherence` re-reads the PERSISTED sidecars from disk and raises if any row's `content_type`
+contradicts its sidecar role — a regressed stamp can no longer hand a divergent sidecar to S6 (C16: no silent
+error). This is the routed-role stamp, DISTINCT from the rejected relabel: the row lands in the sidecar the
+deterministic router already chose for it, and the stamp records that decision instead of contradicting it.
+
+The four `corpus-pass-20261112` records remain PRESERVED byte-identical in `growth_edges.jsonl` as owner-declared
+named exclusions (declaration `non_fb_tier_declaration.json`, option (a)); they will be carried correctly by the
+NEXT S4 run under the fixed producer. Nothing was relabelled to satisfy the gate and nothing was deleted.
+
+MEASURED GREEN: `tests/test_sidecar_role_stamp.py` 5/5 (routed-role stamp → `deterministic`; surviving S2 label →
+`llm_extracted_from_source`; legacy `persist=False` → raw label; coherence control refuses a divergent row with
+"BUG-1681 control"); `tests/test_content_type_authorship.py` 5/5; R5 deep-tier APPROVE (diff scope);
+`preflight_commit.py` 11/11.
+
+Re-take:
+python3 -m pytest tests/test_sidecar_role_stamp.py tests/test_content_type_authorship.py -q ; python3 scripts/preflight_commit.py | tail -1

@@ -2,8 +2,8 @@
 
 Re-derive with `python3 scripts/bug_status.py` (source: `governance/buglog.md`).
 
-**398 open** / 1134 closed / 2 held of 1534 ids.
-**MUST_FIX 398 / WAIVED 0** (D-3613: a decided not-to-fix bug leaves MUST_FIX by a scoped, dated, owner-signed waiver in `config/repair_waivers.yaml`; it stays OPEN in the register, because the register records what happened, not what was decided about it).
+**396 open** / 1136 closed / 2 held of 1534 ids.
+**MUST_FIX 396 / WAIVED 0** (D-3613: a decided not-to-fix bug leaves MUST_FIX by a scoped, dated, owner-signed waiver in `config/repair_waivers.yaml`; it stays OPEN in the register, because the register records what happened, not what was decided about it).
 C15 append-to-handoffs required: **True** (threshold 5).
 Re-take gate (D-3600): **0 new / 352 legacy** open id(s) carry no runnable re-take command
 (boundary BUG-1620; the legacy ceiling is shrink-only, so this number may fall and may not rise).
@@ -404,8 +404,6 @@ closure that no header event records (BUG-481). They stay counted OPEN - the hea
 | BUG-1677 | (CRITICAL) — the content-identity instrument was never validated, and it under-detects duplicates everywhere it ran (2026-11-21) | 1 | yes |
 | BUG-1678 | (HIGH) — keeper election ranks completeness by BYTE SIZE and has no edition comparison in code (2026-11-21) | 1 | yes |
 | BUG-1679 | (CRITICAL) — identity and edition were INFERRED everywhere; the corpus DECLARES them on the copyright page (2026-11-21) | 1 | yes |
-| BUG-1680 | (HIGH) — a genuine ZERO is unrepresentable: S4 writes a sidecar only when non-empty, the commit gate is fail-closed on the sidecar's | 1 | yes |
-| BUG-1681 | (CRITICAL) — 4 extracted records sit in a sidecar stamped `content_type: principle`; the D2590 tier drops them and they are in NO | 1 | yes |
 | BUG-1682 | (MED) —  the declared-ISBN harvest takes the FIRST `ISBN`-labelled number in the front matter, and 313 of 695 books label MORE THAN ONE | 1 | yes |
 | BUG-1683 | (HIGH) — the S4 artifacts were never a PARTITION BY ROLE: 27 rows whose router verdict was `quarantine` and 1 stamped `growth_edge` sat in | 1 | yes |
 | BUG-1684 | (HIGH) — the S4 HOLD shelf is written as a per-run SNAPSHOT: a resume that quarantines anything rewrites `quarantined.jsonl` from only the | 1 | yes |

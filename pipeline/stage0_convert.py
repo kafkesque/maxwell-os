@@ -176,6 +176,12 @@ def convert_pdf_text_layer(pdf_path: Path, output_path: Path) -> dict[str, Any]:
     failure wearing the first's name. `pdftotext` IS a reader, so this fallback can only fire on a PDF the probe
     already read — and it is gated by `stage0.text_layer.pdf_text_fallback` (C12) and by the born-digital test the
     probe already ran, so a scan is never silently flattened to a text layer it does not have (C16).
+
+    WHERE THESE BYTES GO (R5 2026-11-23, answering a concern that read this write as unverified): `output_path` is the
+    CALLER's SCRATCH file — `run_stage0`'s `staged` under `s0_artifact_*` — never the corpus. The caller then runs
+    `verify_artifact(staged)` on exactly this path and only a VERIFIED artefact is written into place (BUG-918/D-3086).
+    So this writer does not bypass the shape contract: it is the first half of the same contract the docling path
+    uses, and the verification is one call away rather than absent.
     """
     pdftotext = shutil.which("pdftotext")
     if pdftotext is None:
@@ -803,7 +809,16 @@ def run_stage0(
             check_stage_code_fingerprint(STAGE0_CHECKPOINT, "stage0")
         existing = load_existing_checkpoint() if not force else {}
     converted = []
-    failed = list(deferred_named)  # the door's refusals are failures with a declared class
+    #: BUG-1724 (2026-11-23): A DEFERRAL IS NOT A FAILURE, and it may not be counted as one. `failed` began life as
+    #: `list(deferred_named)` so that each non-admission reached the BUG-898 ledger carrying a declared class - but
+    #: the same two numbers are ALSO the D2326 tolerance numerator, so a pass with 586 deliberate deferrals and ONE
+    #: real timeout reported "587/1192 book(s) failed conversion (49.2% > max_failed_ratio=0.0)" and exited 1.
+    #: MEASURED 2026-11-23 on corpus-pass-20261124, where every one of the 586 defers was already converted and the
+    #: only true failure was one docling budget_expired. No work was lost (the checkpoint is written before the
+    #: tolerance gate returns), but the receipt overstated the failures by 586x and named the wrong population.
+    #: The two lists are separate from here on: only a CONVERSION failure reaches the gate, a deferral is REPORTED.
+    deferred = list(deferred_named)  # the door's refusals: NAMED non-admissions with a declared class (BUG-898)
+    failed: list[dict[str, Any]] = []  # a conversion that was ATTEMPTED and produced no book
     skipped = 0
 
     pipeline_commit = get_pipeline_commit()
@@ -967,12 +982,15 @@ def run_stage0(
         "\n".join(json.dumps(r, ensure_ascii=False) for r in all_records) + "\n",
     )
     write_stage_code_fingerprint(STAGE0_CHECKPOINT, "stage0")  # BUG-614: bind checkpoint to producing code
-    record_failures(failed, pipeline_commit)  # BUG-898: the DIAGNOSIS and the full tail, beside the receipt
+    record_failures(deferred + failed, pipeline_commit)  # BUG-898: EVERY non-conversion carries its class and its
+    # full tail - the deferrals keep their declared class in the ledger even though they are no longer counted as
+    # failures by the D2326 gate (BUG-1724). Nothing is dropped; the two populations are only counted separately.
 
     # Summary
     print(f"\n{'=' * 60}")
     print(f"✅ Converted: {len(converted)}")
     print(f"⏭️  Skipped:   {skipped}")
+    print(f"⏸️  Deferred:  {len(deferred)}   (the ingest door's NAMED non-admissions - not failures, BUG-1724)")
     print(f"❌ Failed:    {len(failed)}")
     if failed:
         #: BUG-898: this line is ONE of the three the applier carries into its receipt (`tail[-3:]`), so the CLASS

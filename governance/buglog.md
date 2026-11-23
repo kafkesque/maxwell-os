@@ -60079,3 +60079,54 @@ say 14" disagreement was this stale population all along.
 
 Re-take:
 python3 scripts/task_register.py --check; echo "rc=$?"; python3 scripts/check_task_decidability.py | tail -3; echo "rc=$?"
+## BUG-1724 (HIGH, FIXED 2026-11-23) — A DEFERRAL WAS COUNTED AS A CONVERSION FAILURE, SO A PASS THAT CONVERTED 605 BOOKS AND LOST NOTHING REPORTED "587/1192 FAILED" AND EXITED 1
+
+**Files:** `pipeline/stage0_convert.py:806` (`failed = list(deferred_named)`), `:970` (the BUG-898 ledger call),
+`:987` (`return len(failed), ...`), `:1107` (the D2326 tolerance ratio).
+
+**MEASURED 2026-11-23**, run id `corpus-pass-20261124`, books tree = 2,048 files:
+
+    ✅ Converted: 605 | ⏭️  Skipped: 951 | ❌ Failed: 587
+    ❌ Stage 0 FAILED: 587/1192 book(s) failed conversion (49.2% > max_failed_ratio=0.0)
+
+Decomposed against the door's own receipt (`temp/ingest_deferrals/corpus-pass-20261124.json`, `point: pre_s0`,
+`action: defer_new`): **586 of the 587 were `defer_reason: same_sanitized_stem` deferrals**, and all **586 of 586**
+were ALREADY converted — every deferred `path` is a row of the adopted checkpoint and every matched `.md` is that
+checkpoint's own artefact, 0 exceptions. The single real failure was one docling `budget_expired`
+(`Robert Anton Wilson - MIT Encyclopedia of the Cognitive Scie.pdf`, 11.5 MiB, a born-digital work on the declared
+`docling_fast_ceiling_s: 300` path). Nothing was lost: the checkpoint is written (safe_write, 1,532 -> 2,137 rows)
+**before** the tolerance gate returns, so the receipt was wrong about the population and wrong by 586x.
+
+**Root cause — two acts, one number.** BUG-898 (2026-10-17, commit 1ba32243) made the ingest door's refusals carry a
+declared class by seeding `failed` with them, so each non-admission reached the failure ledger. The D2326 tolerance
+then divided the SAME list by `failed + converted`. At 4-37 deferrals per tranche the ratio stayed under the declared
+tolerance, so nothing ever reddened; the day the door met the corpus at scale (586 of 612 candidates) the same
+arithmetic reported **49.2%**, and from that day the stage could not pass again — a **self-renewing RED** whose
+message named the wrong population and whose count overstated the damage 586x. This is the D-3547 shape one layer
+down: two different populations sharing one number, so fixing one moved the other.
+
+**Fix.** `deferred` and `failed` are separate from here on: only an ATTEMPTED conversion that produced no book
+reaches the D2326 gate; a deferral is REPORTED as its own summary line and still reaches the BUG-898 ledger with its
+declared class (`record_failures(deferred + failed, ...)`). Nothing is dropped; the two populations are only counted
+separately. Post-fix the same run reads `Deferred: 586 | Failed: 1` and the ratio is 1/606 (0.17%), which still
+exceeds the declared 0.0 tolerance — TRUTHFULLY, and with the remedy the message already names on the failure line.
+
+**Re-take (one command; RED while a deferral is counted as a failure):**
+
+    python3 - <<'PY'
+    src = open('pipeline/stage0_convert.py', encoding='utf-8').read()
+    assert 'failed = list(deferred_named)' not in src, "the door's deferrals are failures again (BUG-1724)"
+    assert 'record_failures(deferred + failed' in src, "the ledger stopped carrying the deferrals' declared class"
+    assert 'Deferred:' in src, "the summary stopped reporting the deferral population separately"
+    print("ok: deferrals are counted separately and still reach the BUG-898 ledger")
+    PY
+
+**Bound of that instrument (D-3273).** It asserts the CODE SHAPE, not a live reading. The live reading is the
+summary line above, which is only obtainable by running S0 — so this re-take catches a silent revert, never a
+numerical drift in the deferral population itself.
+
+**Not a defect, and deliberately not changed:** `docling_fast_ceiling_s: 300` is DECLARED per work
+(`config/pipeline_config.yaml#stage0.conversion_budget`, measured 2026-10-18), so the one remaining failure is a
+budget outcome the owner may price rather than a fault. The failure message prints the floor, the per-MiB rate and
+the OCR ceiling but NOT the fast-path ceiling that actually binds a born-digital work — a reader computing
+`300 + 40 x 11.5 = 760 s` cannot reconcile the 300 s it was given; that wording is owed.

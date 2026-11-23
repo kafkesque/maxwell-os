@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1721 decisions (census stamp d11589d24132d568, 2026-11-19) · 1534 bugs (394 open / 1138 closed / 2 held; highest OPEN = BUG-1689) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1721 decisions (census stamp d11589d24132d568, 2026-11-19) · 1535 bugs (395 open / 1138 closed / 2 held; highest OPEN = BUG-1693) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1721 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 973 · ⚖ ratified 168 | closed: ✅ resolved 449 · ⚪ superseded 27 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1721, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 394 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 14 · 🟧 HIGH 120 · 🟨 MED 207 · 🟩 LOW 53 · UNLABELLED 0 (BUG-757) of 394 open.
+> Open BUGS by severity (population = the census's 395 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 14 · 🟧 HIGH 120 · 🟨 MED 208 · 🟩 LOW 53 · UNLABELLED 0 (BUG-757) of 395 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -65,7 +65,7 @@
 >
 > **Open bugs, most severe first:** 🟥 BUG-1679 · 🟥 BUG-264 · 🟥 BUG-464 · 🟥 BUG-465 · 🟥 BUG-468 · 🟥 BUG-475 · 🟥 BUG-484 · 🟥 BUG-524 · 🟥 BUG-559 · 🟥 BUG-638 · 🟥 BUG-642 · 🟥 BUG-650.
 >
-> _the face is a VIEW: 12 of 394 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 395 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 <!-- GOV-INDEX:END -->
 
 <!-- GOV-HISTORY:START (D-2981/D-2986) - below this line a face makes NO LIVE CLAIM: the INDEX sections are declared HAND INDEXES (row-joined on every run of the rail, never the authority) and the rest is DATED HISTORY (append-only). The DERIVED block above is the ONE authority for the current state. -->
@@ -58404,3 +58404,32 @@ owned; it is re-derived after declared facts + S0.5 identity land, not re-ruled 
 
 Re-take:
 python3 scripts/detect_same_work_content.py --selftest ; python3 temp/emit_identity_coverage_receipt.py | tail -4
+
+## BUG-1693 (MED) — the stage-code fingerprint is a blunt byte hash: a provably-benign change (encoding / file-mode) blocks the S0.5 resume, and the only sanctioned option (--force) re-pins all source_ids (2026-11-23)
+
+**Severity:** MED (it blocks the identity front; the safe path is a governance decision, not a code fix).
+**Status:** OPEN.
+
+**Found** while starting the approved S0.5 metadata pass (the gating step for BUG-1671/BUG-1679). The run refused at
+BUG-614's guard: stored `d3ebbc21c752a432` != current `18d9afcd056891d3` over the 2 declared fingerprint files. The
+diffs: `pipeline/stage0_5_extract_metadata.py` gained 2 `encoding='utf-8'` args (commit e0fbf9fe); `pipeline/io_guard.py`
+gained encoding declarations + a file-mode restore (eb84e1f9). NONE of the three touches EXTRACTION — the cache's
+970 entries are behaviorally reproducible by the current code.
+
+**The gap.** The fingerprint (`config#stage0_5.fingerprint_files`, BUG-614) is a whole-file byte hash; it cannot tell a
+cosmetic edit from a substantive one. A benign edit therefore forces a bad choice: `--force` re-extracts all 1531 `.md`
+— which can re-pin `source_id` for the 970 ALREADY-identified books (large cascade) — or a manual re-stamp of the
+guard's verdict (a C16 fail-safe bypass). Neither is a clean, unattended step.
+
+**Measured blast radius.** 1531 `.md` on disk, 970 cached, **583 cache-miss**. Appending the 583 changes ONLY their
+`source_id`s (filename-hash -> author|title-hash); `--force` could change ALL 1531.
+
+**Recommended resolution (needs owner word).** Re-stamp the fingerprint for this ONE benign diff — documented in a
+receipt proving the 3 commits are encoding + file-mode only — then resume and append the 583 (smallest blast radius).
+The alternative (`--force`) is correct-by-construction but re-pins the whole corpus. A durable fix (a benign-change
+class the fingerprint tolerates, or a diff-scope fingerprint) is a separate decision. Until reconciled, S0.5 cannot
+run, so the re-election / re-derivation chain (BUG-1671/1679) stays blocked behind it.
+
+Re-take:
+python3 -c "import sys;sys.path.insert(0,'.');from pipeline.stamp import stage_code_fingerprint as f;print('current',f('stage0_5'))"
+python3 pipeline/stage0_5_extract_metadata.py   # refuses at the fingerprint guard until reconciled

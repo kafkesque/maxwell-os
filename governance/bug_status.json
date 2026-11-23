@@ -2,14 +2,14 @@
   "schema_version": "1.2",
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
-  "total_ids": 1534,
-  "open_n": 394,
+  "total_ids": 1535,
+  "open_n": 395,
   "closed_n": 1138,
   "held_n": 2,
   "c15_threshold": 5,
   "c15_must_append_to_handoffs": true,
   "divergent_n": 0,
-  "must_fix_n": 394,
+  "must_fix_n": 395,
   "waived_n": 0,
   "waived": [],
   "waiver_expired": [],
@@ -4587,6 +4587,16 @@
         "scripts/phase0_idempotency.py",
         "stage2_engine.py",
         "stage6_commit.py"
+      ]
+    },
+    {
+      "id": "BUG-1693",
+      "title": "(MED) \u2014 the stage-code fingerprint is a blunt byte hash: a provably-benign change (encoding / file-mode) blocks the S0.5 resume, and the",
+      "events": 1,
+      "retake": true,
+      "artifacts": [
+        "pipeline/io_guard.py",
+        "pipeline/stage0_5_extract_metadata.py"
       ]
     }
   ],

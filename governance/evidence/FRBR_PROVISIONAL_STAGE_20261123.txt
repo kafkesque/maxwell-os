@@ -1,0 +1,45 @@
+FRBR PROVISIONAL STAGE | live rows 1531 | shingle k=5 | boundaries same-expr>=0.85 subset>=0.95 same-work>=0.3
+
+-- pair classification over the 114 subtitle-merged groups --
+    71  SAME WORK, different expression
+    28  content CANNOT decide -> owner/defer
+    21  SUBSET (fragment)
+    21  SAME WORK, different expression (declared)
+    19  SAME EXPRESSION (duplicate manifestation)
+
+-- the two known catastrophes --
+  4x 'discovery meeting':
+      M04L05-Discovery Meeting-Unkown Project.md
+      M04L06-Discovery Meeting-Identity Design.md
+      M04L07-Discovery Meeting-Print Design.md
+      M04L08-Discovery Meeting-Website Design.md
+        0.158  DIFFERENT WORK M04L05-Discovery Meeting-Unkown Pr vs M04L06-Discovery Meeting-Identity 
+        0.177  DIFFERENT WORK M04L05-Discovery Meeting-Unkown Pr vs M04L07-Discovery Meeting-Print Des
+        0.148  DIFFERENT WORK M04L05-Discovery Meeting-Unkown Pr vs M04L08-Discovery Meeting-Website D
+        0.417  different expr M04L06-Discovery Meeting-Identity  vs M04L07-Discovery Meeting-Print Des
+        0.347  different expr M04L06-Discovery Meeting-Identity  vs M04L08-Discovery Meeting-Website D
+        0.370  different expr M04L07-Discovery Meeting-Print Des vs M04L08-Discovery Meeting-Website D
+
+-- owner words needed ONCE at the expression level: 28 --
+  0.026  15 (1).md                                vs 15.md                                     (no declared year/edition on either side)
+  0.277  Advanced Typography - From Knowledge to  vs Richard Hunt - Advanced Typography - 202  (no declared year/edition on either side)
+  0.211  Alberto Cairo - The Functional Art - An  vs The Functional Art_ An introduction to i  (no declared year/edition on either side)
+  0.000  Andrew Couldwell - Laying the Foundation vs Laying the Foundations by Andrew Couldwe  (no declared year/edition on either side)
+  0.259  Austin_Shaw_-_Design_for_Motion_-_Motion vs Design for Motion Motion Design Techniqu  (no declared year/edition on either side)
+  0.204  CAPABILITIES-LOGODESIGN-JANDA-V1 1.md    vs CAPABILITIES-PRINT-JANDA-V1 1.md          (no declared year/edition on either side)
+  0.132  CAPABILITIES-LOGODESIGN-JANDA-V1 1.md    vs CAPABILITIES-WEBSITE-JANDA-V1 1.md        (no declared year/edition on either side)
+  0.235  CAPABILITIES-PRINT-JANDA-V1 1.md         vs CAPABILITIES-WEBSITE-JANDA-V1 1.md        (no declared year/edition on either side)
+  0.032  CASESTUDY-GENERIC-JANDA-V1 1.md          vs CASESTUDY-TROPOLIS-JANDA-V1 1.md          (no declared year/edition on either side)
+  0.027  Creative_Needs_Rationale.md              vs FAB_Features_Advantages_Benefits.md       (no declared year/edition on either side)
+
+-- fragments (subset) 21 | duplicates 19 | editions 92 --
+  cont 0.955  1-s2 (1).0-S2351978915009658-main_clea ~ 1-s2.0-S2351978915009658-main.md
+  cont 0.969  Abstract concept-formation as metaphor ~ sco-003_2002_2__442_d.md
+  cont 0.957  Al Ries & Laura Ries - The 22 Immutabl ~ The 22 Immutable Laws of Branding How 
+  cont 0.960  Avinash K. Dixit - The Art of Strategy ~ The Art of Strategy_ A Game Theorist__
+  cont 0.980  Clayton M. Christensen - Competing Aga ~ Competing Against Luck _ The Story of 
+  cont 0.951  Complex Adaptive Systems An Introducti ~ John H. Miller - Complex Adaptive Syst
+
+works under the loose key: 1396 | split candidates (content cannot see them as one): 43
+The FRBR claim under test: the leader of a WORK is not a better RANKING (BUG-1678) but a REUSABLE decision —
+one owner word at the EXPRESSION level serves every future manifestation of that expression.

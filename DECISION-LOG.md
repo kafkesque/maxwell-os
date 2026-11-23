@@ -13,11 +13,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1723 decisions (census stamp c69cfb46b0b37a31, 2026-11-19) · 1541 bugs (399 open / 1140 closed / 2 held; highest OPEN = BUG-1699) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1724 decisions (census stamp 9033c5f670899611, 2026-11-19) · 1543 bugs (401 open / 1140 closed / 2 held; highest OPEN = BUG-1701) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1723 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 973 · ⚖ ratified 168 | closed: ✅ resolved 451 · ⚪ superseded 27 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1723, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1724 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 973 · ⚖ ratified 168 | closed: ✅ resolved 452 · ⚪ superseded 27 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1724, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 399 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 14 · 🟧 HIGH 121 · 🟨 MED 211 · 🟩 LOW 53 · UNLABELLED 0 (BUG-757) of 399 open.
+> Open BUGS by severity (population = the census's 401 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 14 · 🟧 HIGH 123 · 🟨 MED 211 · 🟩 LOW 53 · UNLABELLED 0 (BUG-757) of 401 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -70,7 +70,7 @@
 >
 > **Open bugs, most severe first:** 🟥 BUG-1679 · 🟥 BUG-264 · 🟥 BUG-464 · 🟥 BUG-465 · 🟥 BUG-468 · 🟥 BUG-475 · 🟥 BUG-484 · 🟥 BUG-524 · 🟥 BUG-559 · 🟥 BUG-638 · 🟥 BUG-642 · 🟥 BUG-650.
 >
-> _the face is a VIEW: 12 of 399 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 401 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 <!-- GOV-INDEX:END -->
 
 <!-- GOV-HISTORY:START (D-2981/D-2986) - below this line a face makes NO LIVE CLAIM: the INDEX sections are declared HAND INDEXES (row-joined on every run of the rail, never the authority) and the rest is DATED HISTORY (append-only). The DERIVED block above is the ONE authority for the current state. -->
@@ -18512,3 +18512,21 @@ The owner asked for two things in one breath: make the principle phrasing "senti
 **HOW IT IS HELD.** `tests/test_filename_heuristic_bug1696.py` — 21 controls: the 16 measured mis-parses must now defer, 3 unambiguous shapes must still parse, residue must be stripped, and a CORPUS-WIDE invariant asserts that no accepted title may be a lesson or asset code (a control that ran once would let this class return silently).
 
 **WHAT IS NOT CLAIMED.** Not that the LLM is right about every deferred filename — it answers from the book and is itself unscreened on the title channel (BUG-1697: the D2459 sentinel gate guards `author` only, so `string` arrived as a *title*). Not that the 412 surviving heuristic rows are verified — they are the shapes whose parse is UNAMBIGUOUS, which is a weaker and honest claim. Not that the cache is clean: 22 cached rows describe filenames that no longer exist, one of them carrying the correct identity its renamed successor lost (BUG-1698). Not that the election can run yet — `pipeline/keeper_election.py` still needs its grouping input built from identity that is now, for the first time, worth grouping.
+## D-3628 (2026-11-23) — IDENTITY IS FOUR LEVELS: FRBR/LRM adopted as the vocabulary, and a WORK-level merge may rest only on DECLARED facts — a provisional stage falsified both mechanical shortcuts before adoption
+
+**THE ONE SENTENCE.** We have been resolving a four-level identity problem with a two-level vocabulary, which is why the same defect kept returning in new clothes; work / expression / manifestation / item is now the ONE vocabulary (D-3628), and it authorizes **no** merge and **no** retirement.
+
+**THE FOUR TIMES IT RETURNED.** BUG-1678 defect 2 — a different **edition** retired as a `DUPLICATE_COPY`. BUG-1699 — two different **documents** merged as one work because the subtitle was stripped. BUG-1700 — a **title page** treated as a copy of a book. BUG-1679 — no declared edition facts recorded anywhere. Four bug reports, one missing axis.
+
+**THE PROVISIONAL STAGE, AND WHAT IT FALSIFIED.** The owner asked that the observation be validated by a stage before adoption, and the stage did not simply confirm it — it **removed both shortcuts**:
+
+- On labelled pairs, **SAME-EXPRESSION jaccard ranges 0.000 – 0.862** and **DIFFERENT jaccard ranges 0.032 – 0.775**: the classes overlap completely, so *no threshold on content similarity separates "same work" from "different document"*.
+- A **declared edition pair** (Thinking with Type, 2nd vs 3rd) scores **0.021** — two editions of one book are, to this metric, as unrelated as two random files. **Editions can never be content-verified.**
+- Stripping the front matter, the obvious fix, made two different course lessons score **worse** (0.370 → 0.775): they are variants of one **template**, so boilerplate dominates the signal.
+- One labelled SAME pair scored **0.000**, and the reason was not the metric: one side was a **3,619-character title page** (BUG-1700). A zero between two declared copies means *one of them is not a book*.
+
+**WHAT THE RECORD BINDS.** WORK identity may be asserted **only** from declared bibliographic facts — ISBN, edition statement, year, publisher — and BUG-1679 is therefore not a nicety but the missing leg. EXPRESSION identity only from a declared edition fact. MANIFESTATION identity from format plus path. CONTENT is admissible **only** at the DUPLICATE boundary, only above a calibrated floor, and only **after** the stub exclusion BUG-1700 requires. Every future rule must now name the level it decides, which is the whole point: a rule that cannot say its level is a rule that is about to be wrong at another level.
+
+**WHY THIS SAVES FUTURE TAX.** Each of the four bugs above was fixed at the level where it surfaced, so the same class returned one level over. With the levels named, an owner word lands **once, on an expression**, and every future manifestation of that expression inherits it — the ruling becomes reusable instead of being re-asked per file pair. That is the actual currency of this decision, and it is why the corpus census the owner is asked to rule on must be re-taken under this vocabulary instead of patched.
+
+**WHAT IS NOT CLAIMED.** Not that the corpus is grouped correctly — it is not grouped at all; `pipeline/build_works.py` is the next act and must emit, per group, the evidence that made it one. Not that declared facts become trustworthy once captured. Not that any existing keeper table is valid (the 2026-11-21 table was taken on the loose key, BUG-1699). Not that the calibrated floor is known — 40+ labelled pairs split by domain are owed before a floor is trusted in a destructive path.

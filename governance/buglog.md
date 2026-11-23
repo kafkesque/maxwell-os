@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1723 decisions (census stamp c69cfb46b0b37a31, 2026-11-19) · 1541 bugs (399 open / 1140 closed / 2 held; highest OPEN = BUG-1699) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1724 decisions (census stamp 9033c5f670899611, 2026-11-19) · 1543 bugs (401 open / 1140 closed / 2 held; highest OPEN = BUG-1701) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1723 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 973 · ⚖ ratified 168 | closed: ✅ resolved 451 · ⚪ superseded 27 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1723, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1724 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 973 · ⚖ ratified 168 | closed: ✅ resolved 452 · ⚪ superseded 27 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1724, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 399 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 14 · 🟧 HIGH 121 · 🟨 MED 211 · 🟩 LOW 53 · UNLABELLED 0 (BUG-757) of 399 open.
+> Open BUGS by severity (population = the census's 401 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 14 · 🟧 HIGH 123 · 🟨 MED 211 · 🟩 LOW 53 · UNLABELLED 0 (BUG-757) of 401 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -65,7 +65,7 @@
 >
 > **Open bugs, most severe first:** 🟥 BUG-1679 · 🟥 BUG-264 · 🟥 BUG-464 · 🟥 BUG-465 · 🟥 BUG-468 · 🟥 BUG-475 · 🟥 BUG-484 · 🟥 BUG-524 · 🟥 BUG-559 · 🟥 BUG-638 · 🟥 BUG-642 · 🟥 BUG-650.
 >
-> _the face is a VIEW: 12 of 399 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 401 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 <!-- GOV-INDEX:END -->
 
 <!-- GOV-HISTORY:START (D-2981/D-2986) - below this line a face makes NO LIVE CLAIM: the INDEX sections are declared HAND INDEXES (row-joined on every run of the rail, never the authority) and the rest is DATED HISTORY (append-only). The DERIVED block above is the ONE authority for the current state. -->
@@ -58694,3 +58694,75 @@ duplicate_adjudication.json, keeper election). The BUG-1671 rulings of 2026-11-2
 the LOOSE key, so applying them now would retire files under a grouping this measurement no longer supports.
 Re-take the table first, then re-apply the rulings to it — the owner word stands, the table it lands on must be the
 measured one.
+
+## BUG-1700 (HIGH) — S0 never asks whether a conversion PRODUCED A BOOK: 46 files carry under 200 prose words and one carries ZERO, yet every later stage treats them as books (2026-11-23)
+
+**Severity:** HIGH (a stub passes every downstream gate — it is a valid `.md` — so it enters identity, grouping,
+chunking, S2 extraction, S6 commit and citations as if it were a book, and it can be CITED).
+**Status:** OPEN.
+
+**Measured** (`governance/evidence/S0_CONVERSION_COVERAGE_20261123.txt`, prose words per converted file, 1531 files):
+**46 files under 200 prose words · 13 under 50 · 1 with ZERO** (`dribbble-global-design-survey-2019.md`: 1,102 chars,
+no prose). The worked case is decisive and it was found by accident, in the FRBR stage:
+`Data Sketches_ A journey of imagination … (Anna's Archive).md` holds **3,619 chars / 456 words** while the same
+declared work exists as `Nadieh Bremer; Shirley Wu - Data Sketches - 2020.md` at **484,158 chars / 83,996 words** —
+i.e. the first file is a TITLE PAGE, and it has been sitting in the corpus as a "copy" of that book. Second shape:
+`Processing- A Programming Handbook for Visual Designers…` holds 12,499 chars and **6 prose words** — an image-only
+scan that Pandoc turned into a shell. A third: the `CAPABILITIES-*`/`CASESTUDY-*`/`M0xL0y` lesson templates are
+design artefacts, not books, and they are 73 of the 135 `Anonymous` rows.
+
+**Root cause.** Stage 0 measures whether a FILE was produced, never whether TEXT was produced. There is no coverage
+floor anywhere between `stage0_convert` and `stage1_chunk`, so "converted" and "converted into a book" are the same
+state to every consumer.
+
+**Fix.** A declared floor (`config/pipeline_config.yaml#stage0_5.min_prose_words`, C12 — no magic number) applied at
+the S0.5 boundary where `prose_word_count` already exists (D-2646): below the floor a row is stamped
+`conversion_coverage: stub` with its measured word count, EXCLUDED from work grouping and from the election, and
+routed to a re-conversion queue. The queue is also where a VISION model earns its place: an image-only scan is
+exactly the case Pandoc cannot see and a multimodal model can (see the Inkling 2 Mini note in BUG-1701's sibling
+records — this is a capability door, not a benchmark question).
+
+Re-take:
+python3 -c "import sys;sys.path.insert(0,'.');from pathlib import Path;from pipeline.pipeline_paths import BOOKS_DIR;from scripts.lib.text_surface import prose_word_count;rows=[(prose_word_count(p.read_text(encoding='utf-8',errors='ignore')[:400000]),p.name) for p in BOOKS_DIR.rglob('*.md')];print(sorted(rows)[:15])"
+
+## BUG-1701 (HIGH) — the WORK boundary cannot be verified by content OR by title: measured class overlap makes every merge unfounded (2026-11-23)
+
+**Severity:** HIGH (it is the last unclosed door in front of a destructive act; BUG-1699 fixed the title side, this
+is the content side, and the measurement says NEITHER can decide).
+**Status:** OPEN. Blocks any work-level merge; does NOT block duplicate detection.
+
+**Measured** on labelled pairs whose label is not in doubt (`governance/evidence/WORK_BOUNDARY_CALIBRATION_20261123.txt`,
+shingle k=5, `strip_nonprose`, three surfaces):
+
+| label | jaccard (head-stripped surface) |
+|---|---|
+| SAME-EXPR (two downloads of one document) | 0.000 – 0.862 |
+| EDITION (Thinking with Type 2nd vs 3rd, declared) | **0.021** |
+| DIFFERENT (two documents sharing a loose title prefix) | 0.032 – **0.775** |
+
+SAME-EXPR's minimum is 0.000 and DIFFERENT's maximum is 0.775, so **no threshold on this metric separates the
+classes** — the calibration's own verdict line reads `separable without an owner word? NO`. Two independent causes,
+both measured:
+1. **Boilerplate dominates.** `M04L07-Discovery Meeting-Print` vs `M04L08-…-Website` are two DIFFERENT lessons that
+   score **0.775** (containment 1.000) on mid-text: they are variants of one template. Stripping the head made the
+   score WORSE (0.370 -> 0.775), which falsifies the obvious "strip the front matter" fix.
+2. **Editions share almost nothing.** Thinking with Type 2nd vs 3rd scores **0.021** — consistent with the earlier
+   0.006. Two editions of one book are, for this metric, as unrelated as two random files. So a WORK-level merge of
+   editions can never be content-verified, and (BUG-1699) it can never be title-verified either.
+
+**Therefore the WORK level has exactly one honest source: DECLARED BIBLIOGRAPHIC FACTS** (ISBN, edition statement,
+year, publisher) — which the identity layer does not yet capture in structured fields. That is BUG-1679, and this bug
+is the evidence that BUG-1679 is not a nicety but the missing leg.
+
+**What content CAN still decide, and the precondition that must be measured first:** the DUPLICATE boundary
+(same expression) sits at 0.79-0.86 for real duplicate pairs, but one labelled SAME pair measured **0.000** — because
+one side was a stub (BUG-1700). So duplicate detection needs the stub exclusion as a PRECONDITION, not as a
+post-filter: a 0.000 between two declared copies means "one of these is not a book", never "retire one".
+
+**Fix.** (a) adopt the FRBR/LRM levels as the vocabulary (D-3628) so each decision names the axis it belongs to;
+(b) gate every merge on declared facts at WORK level; (c) keep content for the DUPLICATE level only, above a
+calibrated floor and AFTER the stub exclusion; (d) re-calibrate on a labelled set of at least 40 pairs split by
+domain before the floor is trusted in a destructive path.
+
+Re-take:
+python3 temp/calibrate_work_boundary.py

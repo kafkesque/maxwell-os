@@ -47698,3 +47698,28 @@ decisions:
   - pipeline/stage0_5_extract_metadata.py
   - tests/test_filename_heuristic_bug1696.py
   created: '2026-11-23'
+- id: D-3628
+  state: RESOLVED
+  category: GOVERNANCE / IDENTITY ONTOLOGY
+  title: Identity is FOUR levels (work / expression / manifestation / item), and a work-level merge may rest only on DECLARED bibliographic facts - never on a title, never on content similarity
+  decision: 'BUG-1701 + BUG-1699. The identity layer was resolving a four-level problem with a two-level vocabulary, which is why the same defect kept returning in new clothes: BUG-1678 defect 2 (a different
+    EDITION retired as a DUPLICATE_COPY), BUG-1699 (two different DOCUMENTS merged as one work because a subtitle was stripped), BUG-1700 (a title-page STUB treated as a copy of a book), BUG-1679 (no declared
+    edition facts anywhere). The FRBR/LRM levels are adopted as the ONE vocabulary so every future rule names the axis it decides: WORK (the intellectual creation) / EXPRESSION (an edition, translation
+    or revision) / MANIFESTATION (a file: format + download source) / ITEM (a copy). WHAT THIS ADOPTS: the vocabulary, the axis, and the prohibition. WHAT IT DOES NOT DO: it authorizes no merge and no retirement.
+    A PROVISIONAL STAGE was run before adoption and it FALSIFIED both mechanical shortcuts - on labelled pairs, SAME-EXPRESSION jaccard ranges 0.000-0.862 while DIFFERENT jaccard ranges 0.032-0.775 (total
+    overlap, so no threshold separates them), a declared EDITION pair scores 0.021, and stripping front matter makes two different course lessons score WORSE (0.370 -> 0.775) because they are template variants.
+    Hence: WORK identity may be asserted ONLY from declared bibliographic facts (ISBN, edition statement, year, publisher - BUG-1679 is its missing leg), EXPRESSION identity only from a declared edition
+    fact, MANIFESTATION identity from format plus path, and CONTENT is admissible ONLY at the DUPLICATE boundary (same expression) and only after the stub exclusion BUG-1700 requires - measured evidence
+    that a 0.000 between two declared copies means one of them is not a book. Evidence: governance/evidence/FRBR_PROVISIONAL_STAGE_20261123.txt, governance/evidence/WORK_BOUNDARY_CALIBRATION_20261123.txt,
+    governance/evidence/S0_CONVERSION_COVERAGE_20261123.txt. NOT claimed: that the corpus is now grouped correctly (it is not grouped at all - pipeline/build_works.py is the next act and must emit the evidence
+    that made each group); that declared facts are trustworthy once captured (they still need the owner word on EDITION_SUPERSEDED vs DUPLICATE_COPY); that any existing keeper table is valid (the 2026-11-21
+    table was taken on the loose key, BUG-1699).'
+  bugs:
+  - BUG-1701
+  - BUG-1699
+  files:
+  - governance/evidence/FRBR_PROVISIONAL_STAGE_20261123.txt
+  - governance/evidence/WORK_BOUNDARY_CALIBRATION_20261123.txt
+  - governance/evidence/S0_CONVERSION_COVERAGE_20261123.txt
+  - config/eval_integrity.yaml
+  created: '2026-11-23'

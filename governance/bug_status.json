@@ -2,14 +2,14 @@
   "schema_version": "1.2",
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
-  "total_ids": 1541,
-  "open_n": 399,
+  "total_ids": 1543,
+  "open_n": 401,
   "closed_n": 1140,
   "held_n": 2,
   "c15_threshold": 5,
   "c15_must_append_to_handoffs": true,
   "divergent_n": 0,
-  "must_fix_n": 399,
+  "must_fix_n": 401,
   "waived_n": 0,
   "waived": [],
   "waiver_expired": [],
@@ -4642,6 +4642,28 @@
         "duplicate_adjudication.json",
         "scripts/detect_same_work_content.py",
         "temp/measure_works.py"
+      ]
+    },
+    {
+      "id": "BUG-1700",
+      "title": "(HIGH) \u2014 S0 never asks whether a conversion PRODUCED A BOOK: 46 files carry under 200 prose words and one carries ZERO, yet every later",
+      "events": 1,
+      "retake": true,
+      "artifacts": [
+        "2020.md",
+        "config/pipeline_config.yaml",
+        "dribbble-global-design-survey-2019.md",
+        "governance/evidence/S0_CONVERSION_COVERAGE_20261123.txt"
+      ]
+    },
+    {
+      "id": "BUG-1701",
+      "title": "(HIGH) \u2014 the WORK boundary cannot be verified by content OR by title: measured class overlap makes every merge unfounded (2026-11-23)",
+      "events": 1,
+      "retake": true,
+      "artifacts": [
+        "governance/evidence/WORK_BOUNDARY_CALIBRATION_20261123.txt",
+        "temp/calibrate_work_boundary.py"
       ]
     }
   ],

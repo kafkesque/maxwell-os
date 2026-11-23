@@ -1,0 +1,44 @@
+WORK-boundary calibration: 8 labelled pairs, shingle k=5
+
+label      surface             jaccard  contain  pair
+-----------------------------------------------------
+SAME-EXPR  full                  0.788    0.889  Atomic_Habits_Tiny_Changes | Atomic Habits Tiny Changes
+SAME-EXPR  head-stripped         0.789    0.890  Atomic_Habits_Tiny_Changes | Atomic Habits Tiny Changes
+SAME-EXPR  front-matter-only     0.308    0.485  Atomic_Habits_Tiny_Changes | Atomic Habits Tiny Changes
+
+SAME-EXPR  full                  0.861    0.925  Atomic Design (Brad Frost) | Atomic Design by Brad Fros
+SAME-EXPR  head-stripped         0.862    0.929  Atomic Design (Brad Frost) | Atomic Design by Brad Fros
+SAME-EXPR  front-matter-only     0.741    0.857  Atomic Design (Brad Frost) | Atomic Design by Brad Fros
+
+SAME-EXPR  full                  0.000    0.000  Data Sketches_ A journey o | Nadieh Bremer; Shirley Wu 
+SAME-EXPR  head-stripped         0.000    0.000  Data Sketches_ A journey o | Nadieh Bremer; Shirley Wu 
+SAME-EXPR  front-matter-only     0.000    0.000  Data Sketches_ A journey o | Nadieh Bremer; Shirley Wu 
+
+EDITION    full                  0.021    0.044  Thinking with Type A Criti | Thinking with Type A Criti
+EDITION    head-stripped         0.021    0.044  Thinking with Type A Criti | Thinking with Type A Criti
+EDITION    front-matter-only     0.015    0.031  Thinking with Type A Criti | Thinking with Type A Criti
+
+DIFFERENT  full                  0.032    0.164  CASESTUDY-TROPOLIS-JANDA-V | CASESTUDY-GENERIC-JANDA-V1
+DIFFERENT  head-stripped         0.032    0.164  CASESTUDY-TROPOLIS-JANDA-V | CASESTUDY-GENERIC-JANDA-V1
+DIFFERENT  front-matter-only     0.035    0.165  CASESTUDY-TROPOLIS-JANDA-V | CASESTUDY-GENERIC-JANDA-V1
+
+DIFFERENT  full                  0.235    0.521  CAPABILITIES-PRINT-JANDA-V | CAPABILITIES-WEBSITE-JANDA
+DIFFERENT  head-stripped         0.235    0.521  CAPABILITIES-PRINT-JANDA-V | CAPABILITIES-WEBSITE-JANDA
+DIFFERENT  front-matter-only     0.109    0.237  CAPABILITIES-PRINT-JANDA-V | CAPABILITIES-WEBSITE-JANDA
+
+DIFFERENT  full                  0.370    0.620  M04L07-Discovery Meeting-P | M04L08-Discovery Meeting-W
+DIFFERENT  head-stripped         0.775    1.000  M04L07-Discovery Meeting-P | M04L08-Discovery Meeting-W
+DIFFERENT  front-matter-only     0.657    0.847  M04L07-Discovery Meeting-P | M04L08-Discovery Meeting-W
+
+CONTROL    full                  0.861    0.925  Atomic Design (Brad Frost) | Atomic Design by Brad Fros
+CONTROL    head-stripped         0.862    0.929  Atomic Design (Brad Frost) | Atomic Design by Brad Fros
+CONTROL    front-matter-only     0.741    0.857  Atomic Design (Brad Frost) | Atomic Design by Brad Fros
+
+-- separation on the head-stripped surface --
+  SAME-EXPR  jaccard min 0.000 max 0.862
+  EDITION    jaccard min 0.021 max 0.021
+  DIFFERENT  jaccard min 0.032 max 0.775
+  CONTROL    jaccard min 0.862 max 0.862
+
+  SAME min 0.000 | DIFFERENT max 0.775 | EDITION [0.020530567318993338]
+  separable without an owner word? NO — overlaps, an owner word is needed

@@ -1,0 +1,29 @@
+S0 CONVERSION COVERAGE (prose words per converted .md), measured 2026-11-23
+corpus: 1531 .md files
+  prose words <    50:   13 files
+  prose words <   200:   46 files
+  prose words <   500:   97 files
+  prose words <  1000:  181 files
+  prose words <  2000:  226 files
+
+thinnest 20 (a file here is a CONVERSION, not a book):
+       0 words     1,102 chars  DOMAIN 4 Business/reports/dribbble-global-design-survey-2019.md
+       6 words    12,499 chars  DOMAIN 6 AI + Computing/programming/Processing- A Programming Handbook for Visual Design
+      11 words       125 chars  DOMAIN 4 Business/business-pdf/Succeeding_In_House_Creative/Exercise Files/Generic_Workf
+      18 words       136 chars  DOMAIN 4 Business/business-notes/docs/Marketing/Content Marketing ideas.md
+      21 words       172 chars  Jia Huang - Designing AI Agents.md
+      23 words       130 chars  DOMAIN 2 Design/design-notes/docs/ui:ux/Techniques paper/Photoshop.md
+      27 words       215 chars  Val Andrei Fajardo - Build a Multi-Agent System (from Scratch).md
+      29 words       243 chars  copyright-2020-manning-publications.html - Graph Neural Networks in Action MEAP V05.md
+      30 words       238 chars  welcome.html - Prompt Engineering for AI Systems.md
+      38 words       287 chars  DOMAIN 4 Business/business-notes/docs/Value Proposition.md
+      39 words     1,693 chars  DOMAIN 4 Business/business-notes/ppt/Starting a new business/BMC Template - powerpoint 1
+      43 words       409 chars  DOMAIN 4 Business/business-notes/docs/Market research.md
+      47 words       345 chars  DOMAIN 2 Design/branding/Brand visual design strategy.md
+      51 words       390 chars  welcome.html - Domain-Specific Small Language Models.md
+      56 words       373 chars  DOMAIN 2 Design/design-notes/docs/ui:ux/Styleboard.md
+      57 words     8,401 chars  DOMAIN 4 Business/business-notes/Educational Material/[Michael Janda] The Ultimate Freel
+      69 words       373 chars  DOMAIN 2 Design/design-notes/Folder structure/[My Business] Folder/Read Me - Business Fo
+      73 words       566 chars  DOMAIN 2 Design/design-notes/docs/Types of kinetic actions in terms of figure of speech.
+      80 words       962 chars  DOMAIN 4 Business/business-notes/pdf/Succeeding_In_House_Creative/Exercise Files/FAB_Fea
+      88 words 19,537,424 chars  DOMAIN 1 Substrate — Mind, Math, Meaning/av99.md

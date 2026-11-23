@@ -1,0 +1,155 @@
+# FT-2 — THE RE-TAKE POPULATION, MEASURED — and why the proposed mass archive is REFUSED
+
+> **Written:** 2026-11-23 23:5x | **Commit at measurement:** `53ecb6bb` | **Register:** `governance/buglog.md`
+> **Re-take every number here with one command** — §7 names them all. A number in this file that cannot be
+> re-taken is the defect this file exists to talk about.
+
+The proposal on the table ("FT-2: archive the 352 no-re-take bugs as ARCHIVED-MEMORY, converting 86 % of the
+register from open work into declared history in one policy act") is **REFUSED on measurement**, not on taste.
+The alternative is §5. Every claim below names the instrument that produced it.
+
+---
+
+## 1. The population, as it stands tonight (not as it was described)
+
+    python3 scripts/bug_status.py --retake-gate
+    ok retake gate: 0 new / 352 legacy open bug(s) carry no re-take command (ceilings 0 / 357, legacy shrink-only) of 411 open
+
+So the *count* in the proposal is right: **352 of 411 open bugs** carry no runnable command in their own body.
+What the count does **not** say — and what decides the policy — is *what those 352 are about*.
+
+## 2. The three buckets (the measurement the proposal never took)
+
+For each of the 352, the census's own `evidence` body was read (median body 1,901 chars; the census is
+`scripts/bug_status.py#scan`, the ONE parser of that file, D-3212), and every artifact-shaped token in it
+(`scripts/lib/artifact_tokens.tokens`) was tested for existence in the tree.
+
+| bucket | rule | n | what it means |
+|---|---|---|---|
+| **A — the population expired by itself** | names ≥1 repo artifact and **none of them exist** | **8** | the surface the bug reports is gone from the tree; a retire is provable, not a judgement |
+| **B — the surface is still live** | names ≥1 repo artifact and at least one **exists** | **296** | these are **real defects against real files**, today |
+| **C — prose, no artifact named** | names no artifact-shaped token at all | **48** | of which **8 have an EMPTY body** (a heading with no paragraph) and 40 are prose only |
+| | | **352** | |
+
+Severity inside the 352: **12 CRITICAL · 99 HIGH · 190 MED · 51 LOW.**
+
+The bucket-A ids are `BUG-288, 316, 366, 456, 789, 793, 1024, 1056`. The bucket-C empty-body ids are
+`BUG-151, 160, 169, 224, 228, 237, 242, 267`. **Both lists are candidates, not verdicts**: existence of a token
+is a parser-level fact, and a bug may name its surface in prose the tokenizer cannot see. That is why §5's first
+move is a reader, not a writer.
+
+**One near-miss control was run and came back clean**: 0 of the 352 carry an *indented* command line, so the
+gate's "a line starts with a declared prefix" rule is not missing commands through indentation. The 352 is a
+property of the register, not an artefact of the detector.
+
+## 3. The rate — the arithmetic behind "why is this so slow"
+
+| reading | value | source |
+|---|---|---|
+| legacy residue at seeding | 357 | `config/buglog_retake.yaml#retake.seeded_max_missing_legacy` (measured 2026-11-19) |
+| legacy residue tonight | 352 | the re-take gate line in §1 |
+| open population then → now | 365 → 411 | the same config note; the same gate line |
+| **net** | residue **−5**, open **+46**, over 4 days | |
+
+**≈1.25 residues paid per day. 352 ÷ 1.25 ≈ 282 days** to clear at the current rate — while the open list grew
+by 46 in the same window. The birth gate is working (0 new bugs missing a re-take); the *legacy* debt is being
+paid one act at a time, and every act costs a full session. D-3597 measured the same ratio from the other side:
+5 of the last 10 closures closed by **refuting a stale number**, not by fixing code.
+
+## 4. Why the mass archive is refused — four conflicts, each already decided
+
+1. **It is the schema the owner explicitly rejected.** `D-3613` clause 2 (owner word 2026-11-21) records it
+   verbatim: *"adopt the MECHANISM, reject the SCHEMA"*. The mechanism built for exactly this need is the
+   `config/repair_waivers.yaml` **join** (`scripts/lib/repair_waivers.py`): a dated, scoped, owner-signed
+   permission that never rewrites the register, because `governance/buglog.md` is 5.5 MB, append-only under D824,
+   and bulk-rewriting it is *"the largest unrecoverable risk in the governance layer"*.
+2. **It is the mute D-3547 closed, at register scale.** `open_n` is a ceiling axis (routing debt reads 85 open
+   bugs against a shrink-only 57). An archive would take `open` 411 → 59 in one act **without fixing one defect**,
+   and 296 of the 352 name a file that exists today. That is a declaration moving a row between addends — the
+   precise move `outstanding = undecidable + owed` exists to make impossible.
+3. **It would hide 12 CRITICAL defects.** Eleven of them are genuinely critical (`BUG-264, 465, 468, 475, 484,
+   524, 559, 638, 642, 650, 677` — e.g. poisoned rows surviving every re-run; a truncated append-only
+   `METRICS.jsonl`; 14 consumers of a retired alias map). A mass archive declares them "memory" on the same day
+   it declares `BUG-288` memory, and no reader could tell the two apart afterwards.
+4. **The token has no reader.** `config/gov_sync.yaml#state_tokens` = `[OPEN, CLOSED, FIXED, RESOLVED,
+   SUPERSEDED, FILED, HELD]`; `bug_status.py`'s close/reopen/partial word sets contain no `ARCHIVED-MEMORY`, and
+   nothing would consume it. `HELD` is the worked example of a token that existed and decided nothing across
+   1,124 ids until BUG-1283 gave it a fold (and a rail that reads it). Inventing a second one is not a policy,
+   it is a comment.
+
+**The cost of NOT archiving** is stated honestly: the open list stays at 411 and a reader must be told that
+352 of them cannot be re-taken. That is a reading, and §5 move 1 publishes it in the derived face rather than
+hiding it behind a status word.
+
+## 5. FT-2′ — the recommendation, in consequential order
+
+Ordered by (cost, time, accuracy): each move is cheaper and more reversible than the one after it, and **no move
+requires a register write until a measurement has made it decidable.**
+
+### MOVE 1 — DECLARE THE THREE BUCKETS IN THE DERIVED FACE (no owner word; ~1 hour; no register write)
+The census already computes `retake: yes|no` per open id and publishes it in `governance/bug_status.md`. Extend
+that row with the bucket the bug's own body yields — `retake: no (artifact absent | artifact present | no
+artifact named)` — using `lib/artifact_tokens` (already imported by this census, D-3212) and an existence test
+injected exactly as `scripts/lib/decidability.absent_targets` does for tasks. Zero risk: it writes only the
+derived file, which is regenerated. **Effect:** the 352 stops being one number and becomes three populations a
+reader can act on, and the owner's next word becomes answerable ("retire the 8" is a decidable question;
+"archive the 352" is not).
+
+### MOVE 2 — RETIRE THE PROVABLY-EXPIRED, AS A STATUS EVENT, NOT A STATUS WORD (needs 1 owner word; ~1 act)
+For bucket A (8 ids, after MOVE 1's reading confirms them) append **one status event each** —
+`## BUG-<id> (<sev>, TOMBSTONED 2026-11-2x) — …` — carrying the one line that proves the absence
+(`ls`/`test -e` of the artifacts the entry names). `TOMBSTONED` is already in `CLOSE_WORDS` (BUG-1031), so the
+fold reads it with **no new token and no new reader**. Then drop `retake.max_missing_legacy` **357 → 349** — a
+shrink, which is the only legal direction. `open` 411 → 403.
+
+### MOVE 3 — RE-TAKE BY CLASS, WITH A RECEIPT — the only move that changes the ratio (needs 1 owner word + 1 instrument)
+296 bugs name a surface that exists. Paying them one act each is the 282-day path of §3. The lever is that they
+are **not 296 independent questions**: they are ~dozens of *classes* keyed by the artifact they name, and one
+command re-takes a class (the store/lineage rows share `scripts/check_stage_lineage.py`; the drift rows share
+`scripts/check_dependency_drift.py`). Declare a joinable mapping `artifact → command` **beside** the register (the
+same shape as `repair_waivers`, never inside it), and let the census print
+`retake: yes (class, receipt <date>)` **only when a receipt for that class exists and is younger than a declared
+age** — older than the age reads RED, never "yes". The freshness budget is the borrowed market idea (an SLO
+whose target is a *maximum age of measurement*, not a value): it converts the register from a document that
+accumulates memory into one that decays unless re-measured, and it is the one control that stops §3's
+`open +46 / residue −5` from recurring.
+
+### MOVE 4 — REFUSED
+Mass `ARCHIVED-MEMORY` archive of the 352 (§4).
+
+### What the owner is being asked for, minimally
+One word covers MOVE 2 and MOVE 3: *"retire what the tree proves absent, and re-take the rest by class with a
+receipt — not by rewriting the register."* MOVE 1 needs no word and is the evidence for both.
+
+## 6. What this file does NOT establish
+
+- Not that bucket A is exactly 8: the token test is parser-level (a bug can name its surface in prose the
+  tokenizer cannot see), which is why MOVE 2 comes **after** MOVE 1's reading.
+- Not that bucket B's 296 all still reproduce: "names an existing artifact" is not "the defect is present".
+  It says only that the surface the bug reports on **has not gone away**, which is enough to refuse an archive.
+- Not that the re-take gate is a good gate: it detects a **command line**, never the command's **meaning**
+  (declared at D-3273 and in `config/buglog_retake.yaml`); MOVE 3 adds receipts, and even then the claim is
+  "a command ran on this class at this date", not "this bug is still true".
+- Not a claim about the 59 open bugs that DO carry a re-take: they are outside this population by construction.
+
+## 7. Re-take lines (every number above, one command each)
+
+    python3 scripts/bug_status.py --retake-gate                       # 0 new / 352 legacy of 411 open
+    python3 scripts/bug_status.py --selftest                          # the known-answer controls for the fold
+    grep -n "max_missing_legacy" config/buglog_retake.yaml             # 357 seeded, shrink-only
+    python3 - <<'PY'                                                   # the 8 / 296 / 48 split
+    import sys; sys.path.insert(0,'scripts')
+    import bug_status as B, pathlib
+    from lib.artifact_tokens import tokens
+    bugs=B.scan(B.BUGLOG.read_text(encoding='utf-8').splitlines()); cfg=B.retake_config()
+    _,_,_,leg=B.retake_gate(bugs,cfg); R=pathlib.Path('.').resolve()
+    def ok(t): return (R/t).exists() or any((R/b/t).exists() for b in ('scripts','pipeline','config','governance'))
+    A=Bk=C=0
+    for i in leg:
+        tk=tokens(" ".join(str(bugs[i].get(k,'')) for k in ('title','evidence')))
+        if not tk: C+=1
+        elif any(ok(t) for t in tk): Bk+=1
+        else: A+=1
+    print("A",A,"B",Bk,"C",C)
+    PY
+    grep -n "state_tokens" config/gov_sync.yaml                        # the declared vocabulary (no ARCHIVED-MEMORY)

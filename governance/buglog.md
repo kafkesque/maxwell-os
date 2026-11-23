@@ -58865,6 +58865,40 @@ A row taken under 3 residents and a row taken under 1 must never be poolable by 
 **Not done here on purpose.** Wiring (a)-(c) changes the receipt's row shape, which moves `INSTRUMENT_VERSION`; that
 edit must not ride along inside an engine upgrade whose whole point is to produce comparable rows. It is its own act.
 
+## BUG-1703 (HIGH, ELEVATED 2026-11-23) — MEASURED: residency accumulates *inside* a single measurement run, and the 0.8.1 sweep charged 3.4% of prefill to it
+
+**Severity raised MED -> HIGH, on measurement rather than argument** (`governance/evidence/OMLX_081_CLEANPOOL_20261123.txt`
+section 3). While a `--record A A A` batch was running, `config/engine.yaml#engine.status_endpoint` read:
+
+    loaded_count 4   current_model_memory 47,040,917,644 B   final_ceiling 55,346,329,100 B
+
+Four models resident, 47.0 GB of a 55.3 GB ceiling = **85.0%, i.e. exactly the admission soft target** — and nothing
+releases them, because eviction is disabled here by declaration (BUG-803). So the default sequence reads reading 1 with
+0-1 models resident, reading 2 with 1-2, reading 3 with 2-3, and the LAST model in a batch is always read with three
+others resident. The condition is not merely unrecorded: it **changes between the readings it is supposed to hold fixed.**
+
+**Same build, same cell, same session, only the residency differs (0.8.1, Coder-30B @2k):**
+
+    prefill  315.18 (accumulated, n=3)  ->  326.02 (clean pool, n=3)   = +3.4%
+    decode    45.10 (accumulated, n=3)  ->   45.79 (clean pool, n=3)   = +1.5%
+
+**What this already did to the seat table.** Every n on `config/model_roles.yaml` is a MIXED population: 0.8.1 Coder
+decode spans 42.73..46.56 across six readings of one build on one day (8.2% band); 35B@2k on 0.8.2 spans
+40.82..53.78 (24% band) and that median pins the `plan` seat; MiniCPM5, measured last in every batch, carries the
+61.28 reading against 78.15/78.89. In the act that produced this event, `brain` re-derived to turn_seconds 91.962 at
+n=4 — one contaminated 26k row averaged with three clean ones, and the instrument cannot tell them apart.
+
+**Resolution consequence, stated so no one re-litigates it.** With n=3 and observed spreads of 0.8-8.2%, a difference
+under ~3% is not an answer. That is why 0.8.1 vs 0.8.2 was declared a wash (<=1.2% on every seat-critical cell) while
+0.8.3's damage was never in doubt (11-37%). Any comparison that ignores this will produce a build decision every time
+and an answer never.
+
+**The fix stands as written below, and it is now the NEXT ACT rather than a queued nicety:** (a) stamp `residency`
+(`loaded_ids`, `current_model_memory_gb`, `final_ceiling_gb`) and a `settings_digest` on every row, (b) unload between
+measurement groups through the declared endpoint so a sweep cannot accumulate, (c) declare `residency_policy` in
+`config/engine.yaml#ab` so the behaviour is DECLARED and a row taken under 3 residents can never be pooled with one
+taken under 1 by accident. (a)-(c) move `INSTRUMENT_VERSION`, which is exactly why they belong in their own act.
+
 ## BUG-1704 (HIGH) — the seat report asserts "the engine evicts between roles" on a box where eviction is DISABLED, and the assigned portfolio's weights now exceed the admission target (2026-11-23)
 
 **Severity:** HIGH. It is a false statement about engine behaviour printed by the tool that decides which models this
@@ -59031,6 +59065,34 @@ cache sit on disk 100% unusable and nothing reclaims them; (iii) the 0.8.1 candi
 it could at best tie 0.8.2 while forcing another full receipt invalidation (the 0.8.3 boot dropped 159 rows, the
 0.8.2 boot dropped 21 more), so the newest-build rule stops here. Re-open for a fix only when a later 0.8.x ships;
 re-test on that build with one command per cell.
+
+## BUG-1705 (HIGH, MITIGATED 2026-11-23b) — 0.8.1 was tested and RETAINED: it is NOT faster than 0.8.0rc1, it is indistinguishable from 0.8.2, and the bisect TERMINATES here
+
+**Answer to the owner's question, first.** 0.8.1 is **not** better than 0.8.0rc1: under a clean pool it is -2.5% on
+the code seat's decode (45.79 vs 46.94) and -4.9% at 26k decode (48.60 vs 51.11), and level on prefill (-0.2%, -3.5%).
+0.8.0rc1 is nevertheless INELIGIBLE at any speed: it crashed inside the 8k cell with no log line, no error and no
+traceback. Against 0.8.2, 0.8.1 is a WASH — within 1.2% on every seat-critical cell, which is BELOW this instrument's
+resolution. **0.8.1 is RETAINED as the newest eligible build; no further install today.**
+
+**Measured, clean pool (unload all -> verify loaded_count 0 -> three readings, one model at a time):**
+
+    Coder-30B @2k   prefill 326.02 [309.82 327.22 326.02]   decode 45.79 [46.11 45.79 45.18]
+    35B-oQ4e  @26k  prefill 294.09 [294.09 295.12 292.79]   decode 48.60 [48.60 47.31 51.01]
+
+**Six builds are now measured on one protocol lineage and the picture is closed:** code-seat decode 0.8.0rc1 46.94
+(ineligible) > 0.8.2 46.19 > 0.8.1 45.79 > 0.8.3 41.64; 26k decode 51.11 > 48.60 > 48.06 > 32.21. The 0.8.3 damage is
+the only difference that exceeds the instrument's resolution, and it was root-caused in 0e4115c2.
+
+**Why the bisect stops.** (i) The remaining candidate pair differs by less than the noise floor; settling it would cost
+another install, another full receipt invalidation and another re-seat to answer a question the instrument cannot ask.
+(ii) The condition that would make the question answerable does not exist yet — see BUG-1703's ELEVATED event: residency
+drifts *within* a single run and is not on the row. (iii) A proposed adoption rule (newest build within 3% of the best
+ELIGIBLE build, no cell down >5%, every reading under a DECLARED residency) is recorded in the receipt for the owner's
+register; it is a decision, not a fix, so it is proposed and not minted.
+
+**Rollback cost, verified rather than assumed.** The 0.8.2 rows (15) and 0.8.0rc1 rows (41) are STILL in
+`governance/calibration_receipts.jsonl`, so returning to either build needs one install plus one `--write`; only the
+install is an owner act.
 
 ## BUG-1706 (HIGH, FIXED 2026-11-23) — `classify()` returned DUPLICATE before it ever looked at the declared facts, so five works would have been retired as "copies" of a DIFFERENT expression (2026-11-23)
 

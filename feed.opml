@@ -41,9 +41,24 @@
       <outline type="rss" text="Cost Optimization (ranked, 3,016 repos — SAMPLE ONLY)"
                xmlUrl="https://api.github.com/search/repositories?q=topic:cost-optimization&amp;sort=stars&amp;order=desc&amp;per_page=30"
                description="Measured 2026-11-08: total_count 3,016. A DIFFERENT population from Cost Reduction (116, above), not a superset — 26x larger and mostly non-LLM, so the two are not interchangeable"/>
-      <outline type="rss" text="Agentic Coding (ranked, 2,832 repos — SAMPLE ONLY)"
+      <!-- 2026-11-23 (owner's request: topics/agentic-engineering + topics/agentic-coding). `agentic-coding` was
+           ALREADY declared on 2026-11-08; it is RE-MEASURED here rather than re-added, because its size moved
+           2,832 -> 3,137 (+10.8%) in fifteen days and a title carrying a stale size is a mis-sized feed
+           (BUG-1501). `agentic-engineering` is NEW and SIZED BEFORE ADDED, measured the same minute via
+           `api.github.com/search/repositories?q=topic:<t>&sort=stars&per_page=1`:
+             agentic-coding      = 3,137 repos   top: rtk-ai/rtk 87,560 · shanraisshan/claude-code-best-practice 69,343
+             agentic-engineering =   669 repos   top: shanraisshan/claude-code-best-practice 69,343 ·
+                                                       openchamber/openchamber 13,196 · maxritter/qualitylayer 2,160
+           THE TWO ARE NOT NESTED. engineering is 4.7x SMALLER and names the DISCIPLINE (plan / verify / evals /
+           governance / review), while coding names the HARNESS and the prompt libraries. Read engineering for the
+           QUESTIONS a loop must answer; read coding for the loop itself. Both are ranked queries, never the bare
+           topic page, because a page is 20 rows out of 669 and 3,137 (D-3161). -->
+      <outline type="rss" text="Agentic Coding (ranked, 3,137 repos — SAMPLE ONLY)"
                xmlUrl="https://api.github.com/search/repositories?q=topic:agentic-coding&amp;sort=stars&amp;order=desc&amp;per_page=30"
-               description="Measured 2026-11-08: total_count 2,832. Feeds the HARNESS/ORCHESTRATION axis. Overlaps Orchestration and Copilot above without duplicating them"/>
+               description="Re-measured 2026-11-23: total_count 3,137 (was 2,832 on 2026-11-08, +10.8% in 15 days — a size is a READING, never a ceiling). Feeds the HARNESS/ORCHESTRATION axis. Overlaps Orchestration and Copilot above without duplicating them"/>
+      <outline type="rss" text="Agentic Engineering (ranked, 669 repos — SAMPLE ONLY)"
+               xmlUrl="https://api.github.com/search/repositories?q=topic:agentic-engineering&amp;sort=stars&amp;order=desc&amp;per_page=30"
+               description="Requested as https://github.com/topics/agentic-engineering. Measured 2026-11-23: total_count 669. Read for ONE question only — does the row make an agent claim FALSIFIABLE (a plan artefact, a verify step, a benchmark, a receipt), or does it only add another prompt library? First screen 2026-11-23, kept as the reference class: qualitylayer 2,160 (plan/implement/verify), nvx 863 (micro-VM sandbox), pr-af 668 (Code-Review-Bench leader), sdl-mcp 503 (symbol-delta context budget), turbo-flow 184 (fail-closed cross-model review), cartograph 111 (repo dependency map)"/>
       <outline type="rss" text="AI Coding (ranked, 8,694 repos — SAMPLE ONLY)"
                xmlUrl="https://api.github.com/search/repositories?q=topic:ai-coding&amp;sort=stars&amp;order=desc&amp;per_page=30"
                description="Measured 2026-11-08: total_count 8,694. The broadest coding-agent population; most of it has no relation to this pipeline's axes, so expect a low yield per row and read the top 30 only"/>

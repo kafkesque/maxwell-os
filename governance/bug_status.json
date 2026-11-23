@@ -4658,11 +4658,13 @@
     {
       "id": "BUG-1703",
       "title": "(MED) \u2014 the measurement receipts declare exclusive EXECUTION but not exclusive RESIDENCY, and residency is the axis on which an 8k prefill",
-      "events": 1,
+      "events": 2,
       "retake": false,
       "artifacts": [
         "config/engine.yaml",
+        "config/model_roles.yaml",
         "governance/engine_ab_receipts.jsonl",
+        "governance/evidence/OMLX_081_CLEANPOOL_20261123.txt",
         "governance/evidence/OMLX_083_UPGRADE_20261123.txt",
         "omlx/settings.json"
       ]
@@ -4682,7 +4684,7 @@
     {
       "id": "BUG-1705",
       "title": "(HIGH) \u2014 the 0.8.3 Metal patch layer has NO opt-out and measures 6-13% SLOWER than the build it replaced, on the exact chip its own comment",
-      "events": 2,
+      "events": 3,
       "retake": false,
       "artifacts": [
         "governance/calibration_receipts.jsonl",

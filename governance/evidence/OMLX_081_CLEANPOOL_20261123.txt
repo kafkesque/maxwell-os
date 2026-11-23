@@ -1,0 +1,134 @@
+OMLX 0.8.1 — MEASURED, AND THE MEASUREMENT ITSELF WAS THE FINDING
+==============================================================================
+Question: the owner dialled back again, to 0.8.1. Is it better than 0.8.0?
+MACHINE   Apple M1 Max / 64 GiB / macOS 27.0.1     measured 2026-11-23 14:32-15:20
+ENGINE    0.8.1 / CFBundleVersion 3845, /health healthy, decode policy in force
+==============================================================================
+
+1. THE ANSWER, FIRST
+------------------------------------------------------------------------------
+  NO — 0.8.1 is NOT better than 0.8.0rc1. Under a CLEAN pool it is 2.5% slower on
+  the code seat's decode and 4.9% slower at 26k decode, and level on prefill.
+
+  AND IT DOES NOT NEED TO BE. 0.8.0rc1 is INELIGIBLE whatever its number: it
+  crashed inside the 8k cell with no log line, no error and no traceback
+  (12:39:27 "Reserved prefill capacity for 8241 tokens across 48 caches", then
+  silence; next line is a new process at 12:40:30). A build that can vanish under
+  an 8k prefill is not a candidate at any speed.
+
+  0.8.1 versus 0.8.2 is a WASH — every seat-critical cell lands within 1.2%, which
+  is BELOW this instrument's resolution (section 4). So the newest eligible build
+  wins on the declared rule and the churn stops here.
+
+  RETAIN 0.8.1. Do not install again today.
+
+2. THE CLEAN-POOL READINGS (the pair that matters)
+------------------------------------------------------------------------------
+  Protocol: unload EVERY loaded model, verify loaded_count 0, then take the three
+  readings for ONE model; repeat. This is not decoration — section 3 shows what
+  the default sequence was doing instead.
+
+    35B-oQ4e @26k   prefill 294.09  [294.09 295.12 292.79]   decode 48.60  [48.60 47.31 51.01]
+    Coder-30B @2k   prefill 326.02  [309.82 327.22 326.02]   decode 45.79  [46.11 45.79 45.18]
+
+  Against the other builds, on the SAME cells:
+
+    cell            build      prefill   decode
+    ------------------------------------------------------------------
+    Coder @2k       0.8.0rc1    326.73    46.94     INELIGIBLE (crash)
+    Coder @2k       0.8.1       326.02    45.79     clean pool      <- THIS ONE
+    Coder @2k       0.8.2       322.12    46.19     accumulated
+    Coder @2k       0.8.3       288.00    41.64     accumulated
+
+    35B @26k        0.8.0rc1    304.79    51.11     INELIGIBLE (crash)
+    35B @26k        0.8.1       294.09    48.60     clean pool      <- THIS ONE
+    35B @26k        0.8.2       279.51    48.06     accumulated
+    35B @26k        0.8.3       264.99    32.21     accumulated
+
+  Deltas. 0.8.1 clean vs 0.8.0rc1: Coder prefill -0.2%, decode -2.5%; 35B@26k
+  prefill -3.5%, decode -4.9%. 0.8.1 clean vs 0.8.2: Coder prefill +1.2%, decode
+  -0.9%; 35B@26k prefill +5.2%, decode +1.1%.
+
+3. THE FINDING — THE MEASUREMENT WAS CONTAMINATING ITSELF
+------------------------------------------------------------------------------
+  While the second batch was running, `/v1/models/status` read:
+
+    loaded_count 4   current_model_memory 47,040,917,644   final_ceiling 55,346,329,100
+
+  i.e. FOUR models resident, 47.0 GB of a 55.3 GB ceiling = 85.0%, which is the
+  ADMISSION SOFT TARGET exactly. Nothing unloads them: eviction is disabled on
+  this box by declaration (BUG-803), so every model the calibrator touches STAYS.
+  The default `--record A A A` sequence therefore takes:
+    reading 1 with 0-1 models resident,
+    reading 2 with 1-2,
+    reading 3 with 2-3,
+  and the last model measured in a batch is read with three others resident.
+
+  MEASURED COST of that contamination, same build, same cell, same session:
+    Coder @2k prefill  315.18 (accumulated) -> 326.02 (clean)   = +3.4%
+    Coder @2k decode    45.10 (accumulated) -> 45.79 (clean)    = +1.5%
+
+  WHY THIS IS THE REAL ANSWER TO "WHY IS EVERYTHING SLOW". It is not only the
+  engine. Every seat number this programme has recorded was taken under a
+  condition the receipt cannot state, and the condition DRIFTS WITHIN A SINGLE
+  RUN. Measured consequences already visible in the ledger:
+    * 0.8.1 Coder decode across six readings spanned 42.73..46.56 (8.2% band) —
+      the same build, the same day, the same cell;
+    * 35B@2k on 0.8.2 spanned 40.82..53.78 (24% band) — the reading that pins the
+      `plan` seat;
+    * 0.8.3 MiniCPM5 61.28 against 78.15/78.89 — MiniCPM5 is LAST in the batch, so
+      it is the reading most often taken with the box fullest.
+  A median over rows taken at different residencies is an average of DIFFERENT
+  EXPERIMENTS. That is BUG-1703, now measured rather than argued — and it is why
+  BUG-1703 is the next act and not a nicety.
+
+  A second-order effect, recorded because it bit the seat table in this very act:
+  `brain` re-derived to turn_seconds 91.962 at n=4 — a population that MIXES one
+  contaminated 26k reading with three clean ones, and the instrument cannot tell
+  them apart because residency is not on the row.
+
+4. WHAT THIS INSTRUMENT CAN AND CANNOT RESOLVE
+------------------------------------------------------------------------------
+  At n=3 per cell, observed within-cell spreads run 0.8% (35B@26k prefill, clean)
+  to 8.2% (Coder decode, across runs). A difference smaller than the spread is not
+  an answer, it is a preference. So:
+    RESOLVABLE    0.8.3 vs anything (decode -11.3% code, -37.0% at 26k)
+    AT THE EDGE   0.8.0rc1 vs 0.8.1 decode (-2.5%)
+    NOT RESOLVABLE 0.8.1 vs 0.8.2 (<=1.2% on every seat-critical cell)
+  Any further bisect between 0.8.1 and 0.8.2 would cost a full receipt
+  invalidation and a re-seat to answer a question this instrument cannot ask.
+
+5. DECLARED ADOPTION RULE (proposed — this is the anti-churn artefact)
+------------------------------------------------------------------------------
+  A build is ADOPTED if it is the NEWEST build meeting all three:
+    (a) its median on the code-seat cell is within 3% of the best ELIGIBLE build
+        measured, where ELIGIBLE excludes any build that crashed or failed to
+        answer during measurement;
+    (b) no seat-critical cell falls more than 5% below the currently adopted
+        build's median on that cell;
+    (c) every reading is taken under a DECLARED residency (clean pool from a
+        verified loaded_count 0, or the residency stamped on the row).
+  Under this rule 0.8.1 is adopted: (a) -0.9% against 0.8.2 and -2.5% against an
+  ineligible build; (b) no cell down more than 1.2%; (c) satisfied for the two
+  cells in section 2, NOT yet satisfiable in general because the receipt does not
+  stamp residency — which is exactly the gap BUG-1703 closes.
+  The rule is proposed for the owner's register, not minted: it changes how every
+  future engine decision is decided, so it is a decision and not a fix.
+
+6. ARTEFACTS OF THIS ACT
+------------------------------------------------------------------------------
+  config/model_roles.yaml re-seated on 0.8.1 (generated by --write, never edited):
+    brain    Qwen3.6-35B-A3B-oQ4e-mtp          turn_seconds  91.962  PROVISIONAL n=4
+    review   gpt-oss-20b-MXFP4-Q8              s/item         0.352  QUALIFIED   n=3
+    code     Qwen3-Coder-30B-A3B-Instruct-MLX  decode_tps    45.63  PROVISIONAL n=9
+    plan     Qwen3.6-35B-A3B-oQ4e-mtp          decode_tps    53.56  QUALIFIED   n=3
+    analyze  Qwen3.6-35B-A3B-oQ4e-mtp          prefill_tps  362.02  QUALIFIED   n=3
+    classify MiniCPM5-2B-MLX                   decode_tps    83.92  PROVISIONAL n=3
+  Every one of those n counts is a MIXED population (section 3). They are the best
+  available numbers, not clean numbers, and the difference is not yet measurable.
+
+  ROLLBACK IS CHEAP AND VERIFIED: the 0.8.2 rows are still in the ledger (15 rows)
+  and the 0.8.0rc1 rows are still there (41), so returning to either build needs
+  one install and one `--write`; only the install is an owner act.
+==============================================================================
+EOF OF RECEIPT. 2026-11-23, engine 0.8.1/3845.

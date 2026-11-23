@@ -4658,15 +4658,20 @@
     {
       "id": "BUG-1703",
       "title": "(MED) \u2014 the measurement receipts declare exclusive EXECUTION but not exclusive RESIDENCY, and residency is the axis on which an 8k prefill",
-      "events": 2,
+      "events": 3,
       "retake": false,
       "artifacts": [
+        "Users/barn/.omlx/settings.json",
         "config/engine.yaml",
+        "config/hardware_profile.yaml",
         "config/model_roles.yaml",
+        "governance/calibration_receipts.jsonl",
         "governance/engine_ab_receipts.jsonl",
         "governance/evidence/OMLX_081_CLEANPOOL_20261123.txt",
         "governance/evidence/OMLX_083_UPGRADE_20261123.txt",
-        "omlx/settings.json"
+        "omlx/settings.json",
+        "scripts/hardware_calibrate.py",
+        "scripts/hardware_calibrate_controls.py"
       ]
     },
     {

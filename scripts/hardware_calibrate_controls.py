@@ -36,16 +36,34 @@ if _HERE not in sys.path:
     sys.path.insert(0, _HERE)
 
 from hardware_calibrate import (  # noqa: E402  (the harness owns the rules these controls falsify)
-    OK, _cfg, admission_thresholds, ceiling_text, effective_budget, gates,
-    kv_reserve, kv_text, measured_text, parse_size_gb, population, predict_decode, receipts,
-    residency, resolve, ungated_faults, unmeasured_remedy,
+    OK,
+    ROOT,
+    _cfg,
+    admission_thresholds,
+    ceiling_text,
+    digest_of,
+    effective_budget,
+    gates,
+    kv_reserve,
+    kv_text,
+    measured_text,
+    parse_size_gb,
+    population,
+    predict_decode,
+    receipts,
+    residency,
+    resolve,
+    ungated_faults,
+    unmeasured_remedy,
 )
+
 #: THREE OF THE DRIVEN RULES LIVE ONE LAYER BELOW THE HARNESS, so they are imported from their OWN home rather
 #: than borrowed through it: the harness is the RESOLVER and does not use them itself, and a re-export kept alive
 #: only for a dev path is the kind of forwarder that makes the next reader look in the wrong file (C21). Same
 #: module objects either way - `lib` is on sys.path here exactly as it is there.
-from lib import calib_reading  # noqa: E402  (the reading layer's controls run there and are called from here)
+from lib import calib_reading  # noqa: E402
 from lib.calib_reading import _planning_basis, _planning_stats, qualifies  # noqa: E402
+
 
 def _selftest() -> int:
     """Offline known-answer controls: the roofline arithmetic and the fail-closed rule."""
@@ -469,8 +487,32 @@ def _selftest() -> int:
     #: T-314: the class-context reading path is owned by the reading layer, so its controls run THERE and this
     #: file only requires that they pass - one home for the controls, and no growth on a file 4.5 KB from the cap.
     assert calib_reading.selftest() == OK, "the reading layer's class-context controls must pass (T-314)"
+    #: CONTROL (BUG-1703 / D-3629 clause 5): THE SETTINGS DIGEST IS CONTENT-BEARING AND CANONICALISED. Both
+    #: directions, because a digest that cannot be shown to CHANGE is a constant wearing a hash (BUG-492), and one
+    #: that changed on key ORDER would report the app's re-indent as a configuration change and make rows
+    #: incomparable for a reason no reader could see.
+    doc_a = {"memory": {"soft_threshold": 0.85, "hard_threshold": 0.95}, "server": {"port": 11435}}
+    doc_b = {"server": {"port": 11435}, "memory": {"hard_threshold": 0.95, "soft_threshold": 0.85}}
+    doc_c = {"memory": {"soft_threshold": 0.80, "hard_threshold": 0.95}, "server": {"port": 11435}}
+    assert digest_of(doc_a) == digest_of(doc_b), "a re-ordered document is NOT a configuration change"
+    assert digest_of(doc_a) != digest_of(doc_c), (
+        "a moved threshold MUST move the digest, or the column is a constant wearing a hash (BUG-492)"
+    )
+    assert len(digest_of(doc_a)) == 16, "the digest is sha256[:16], the width every other identity here uses"
+    #: CONTROL (BUG-1703): EVERY ROW THE NEW INSTRUMENT WROTE CARRIES ITS RESIDENCY. Rows written before the shape
+    #: moved keep schema_version 1 and are exempt BY DECLARATION rather than by omission - the point is that a
+    #: reader can tell which population a row belongs to without consulting a changelog.
+    ledger = ROOT / str(cfg["receipts"])
+    if ledger.is_file():
+        rows = [
+            json.loads(line) for line in ledger.read_text(encoding="utf-8").splitlines() if line.strip()
+        ]
+        stamped = [row for row in rows if row.get("schema_version") == 2]
+        assert stamped, "no row carries the new shape, so this control has never seen one"
+        missing = [row.get("model") for row in stamped if not isinstance(row.get("residency"), dict)]
+        assert not missing, f"a row claiming the new shape without its residency: {missing}"
     print(
-        "ok hardware-calibrate --selftest: 25/25 controls green (roofline arithmetic, efficiency applied, "
+        "ok hardware-calibrate --selftest: 27/27 controls green (roofline arithmetic, efficiency applied, "
         "no receipt => no assignment, bare-null gate is a fault, a declared acceptance clears it, a gate "
         "row never resolves another gate, a legacy row resolves its DECLARED default, a prediction never "
         "confers eligibility, a moving ceiling prints its clock and range, a stable one is not dressed in a "

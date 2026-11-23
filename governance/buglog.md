@@ -58899,6 +58899,48 @@ measurement groups through the declared endpoint so a sweep cannot accumulate, (
 `config/engine.yaml#ab` so the behaviour is DECLARED and a row taken under 3 residents can never be pooled with one
 taken under 1 by accident. (a)-(c) move `INSTRUMENT_VERSION`, which is exactly why they belong in their own act.
 
+## BUG-1703 (HIGH, PARTIAL 2026-11-23) — limb (a) LANDED: every row now stamps its residency, its settings digest and the DECLARED policy; the unload automation is not claimed, and `as_is` says so on the row
+
+**What changed, measured on a live row.** `hardware_calibrate.record()` now writes, beside the existing `conditions`,
+a `residency` block read from the engine's own pool document at the instant of the reading, a `settings` digest, and
+the DECLARED `residency_policy`. Verified by a real reading, not by inspection:
+
+    schema_version = 2
+    residency = {"loaded_count": 1, "loaded_ids": ["MiniCPM5-2B-MLX"],
+                 "current_model_memory_bytes": 1486836976, "final_ceiling_bytes": 53046380788,
+                 "read_at": "2026-11-23T15:03:22"}
+    residency_policy = "as_is"
+    settings = {"digest": "5a46198fe9828f0e", "source": "/Users/barn/.omlx/settings.json"}
+
+The shape moved, so the row's identity moved with it: `schema_version: 2`. Rows already in the ledger keep `1`, which
+means a reader can tell which population a row belongs to without consulting a changelog (D-3273 clause 2).
+
+**BYTES, NOT GIB, on purpose.** The engine publishes byte counts; a converted figure needs a divisor, and a divisor is
+a literal this file must not carry (C12). A reader that wants GiB divides by a named constant at the point of use.
+
+**The policy is DECLARED, and it is honest.** `config/hardware_profile.yaml#record.residency_policy: as_is` means "the
+harness measures whatever is resident and says so". It may never read `clean_pool` until the harness itself unloads
+between groups — so the value cannot claim a control the code does not perform. Limb (b), the unload automation, is
+therefore OPEN and named rather than implied.
+
+**What the digest is and is not.** It is canonical-JSON sha256[:16] of the engine's settings document, so a re-indent by
+the app is not a configuration change while a moved threshold is. It is NOT a claim that every key matters, and it is
+not a substitute for re-reading the document: it answers "was this row taken under the same configuration as that one",
+which is the question the 0.8.3 install made unanswerable (settings v1 -> v3 arrived WITH the new binary).
+
+**Controls, and the proof they can fail.** Two known-answer controls added (27/27 green, up from 25): the digest must
+ignores key ORDER and must MOVE when one threshold moves (both directions, because a digest that cannot be shown to
+change is a constant wearing a hash — the BUG-492 class), and every row claiming `schema_version: 2` must carry a
+`residency` dict. **D-2646 proof against the pre-fix revision:** `git show HEAD:scripts/hardware_calibrate.py` contains
+0 occurrences of the helpers and 0 of the row-shape markers, and `git show HEAD:governance/calibration_receipts.jsonl`
+contains **0 rows with `schema_version: 2`** — so `assert stamped` fails on the pre-fix population rather than passing
+vacuously over it.
+
+**R5.** `scripts/hardware_calibrate.py` APPROVE (sha256_16 9aff4c9d9c0475a5); `scripts/hardware_calibrate_controls.py`
+APPROVE (sha256_16 ff9c425a9f02ddc7) with the lint layer PASS — the file's PRE-EXISTING I001 finding is also gone,
+because the import block that carried it was rewritten. D-3629 clause 5 becomes mechanically checkable from here: a
+reading whose residency is not on the row may no longer decide an adoption.
+
 ## BUG-1704 (HIGH) — the seat report asserts "the engine evicts between roles" on a box where eviction is DISABLED, and the assigned portfolio's weights now exceed the admission target (2026-11-23)
 
 **Severity:** HIGH. It is a false statement about engine behaviour printed by the tool that decides which models this

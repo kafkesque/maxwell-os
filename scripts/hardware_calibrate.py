@@ -42,6 +42,7 @@ its instrument measures - including about itself).
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 import platform
@@ -583,6 +584,65 @@ def _engine_doc(cfg: dict[str, Any]) -> tuple[dict[str, Any] | None, str]:
         return None, f"{path} is not readable JSON ({exc})"
 
 
+def settings_digest(cfg: dict[str, Any]) -> dict[str, Any]:
+    """The CONFIGURATION a reading was taken under, as a digest plus the document it came from (BUG-1703).
+
+    A row that cannot state its configuration is not comparable with a row taken under another one: the 0.8.3
+    install ALSO migrated this document (measured: "Settings file version 1 differs from current 3"), so every
+    0.8.0rc1 column in the 2026-11-23 bisect compares VERSION + CONFIGURATION and nothing on the row said so.
+
+    The digest is over CANONICAL JSON (`sort_keys`, no whitespace) rather than raw bytes, so a re-indent by the
+    app is not a configuration change while a moved threshold is. It is not a claim about WHICH keys matter:
+    the document's own values are the only thing a future reader can diff.
+    """
+    doc, where = _engine_doc(cfg)
+    if doc is None:
+        return {"digest": None, "source": where}
+    return {"digest": digest_of(doc), "source": where}
+
+
+def digest_of(doc: dict[str, Any]) -> str:
+    """The digest of a settings DOCUMENT, as a PURE function so a control can falsify it (BUG-1703).
+
+    `settings_digest` locates the document through the declaration; this only turns one into a short identity.
+    Split so the claim "the digest is CONTENT-BEARING and CANONICALISED" can be driven with known answers and no
+    engine, no file and no config: the same content in another key order must digest the same, and one moved
+    threshold must digest differently. A digest that cannot be shown to change is a constant wearing a hash.
+    """
+    canonical = json.dumps(doc, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    return hashlib.sha256(canonical).hexdigest()[:16]
+
+
+def pool_snapshot(cfg: dict[str, Any]) -> dict[str, Any]:
+    """The engine's RESIDENCY at the instant of a reading, from its own pool document (BUG-1703).
+
+    WHY THIS EXISTS. `conditions` has declared exclusive EXECUTION since BUG-1143 (single-flight, single
+    concurrency) and said nothing about RESIDENCY — the axis on which an 8k prefill killed the engine outright
+    and on which, measured 2026-11-23, the same build on the same cell lost 3.4% of prefill and 1.5% of decode
+    simply because earlier models in the same batch were still resident (eviction is disabled here, BUG-803).
+
+    BYTES, NOT GIB. The engine publishes byte counts; a figure converted here would need a divisor, and a
+    divisor is a literal this file must not carry (C12). A reader that wants GiB divides by a named constant.
+
+    A pool this function cannot read is REPORTED on the row (`error`), never omitted and never fatal: a reading
+    whose residency is unknown is still a reading, but it may not decide an adoption (D-3629 clause 5).
+    """
+    try:
+        doc = _pool(cfg)
+    except Exception as exc:  # noqa: BLE001 - the cause is written onto the row, per C16
+        return {"error": f"{type(exc).__name__}: {exc}"}
+    models = doc.get("models") or []
+    return {
+        "loaded_count": doc.get("loaded_count"),
+        "loaded_ids": sorted(
+            str(m.get("id")) for m in models if isinstance(m, dict) and m.get("loaded")
+        ),
+        "current_model_memory_bytes": doc.get("current_model_memory"),
+        "final_ceiling_bytes": doc.get("final_ceiling"),
+        "read_at": time.strftime("%Y-%m-%dT%H:%M:%S"),
+    }
+
+
 def kv_reserve(cfg: dict[str, Any]) -> dict[str, Any]:
     """The KV reserve, DERIVED from a declared pointer, or the declared FALLBACK with the reason it was used.
 
@@ -1049,7 +1109,10 @@ def record(
                   f"that answered", file=sys.stderr)
             continue
         row = {
-            "schema_version": 1,
+            #: BUG-1703 moved the ROW SHAPE (residency + settings + the declared policy), so the version moves with
+            #: it: a row from this instrument and a row from the pre-BUG-1703 instrument must be distinguishable by
+            #: a reader that never saw either change (D-3273 clause 2). Rows already in the ledger keep their 1.
+            "schema_version": 2,
             "measured_at": time.strftime("%Y-%m-%dT%H:%M:%S"),
             "instrument": "scripts/measure_prefill.py",
             "hardware": {
@@ -1079,6 +1142,18 @@ def record(
                 "prompt_tokens": measured.get("prompt_tokens"),
                 "cached_tokens": measured.get("cached_tokens"),
             },
+            #: BUG-1703 / D-3629 clause 5: THE RESIDENCY IS THE THIRD CONDITION, and until this row it was the one
+            #: nobody could state. `conditions` above has declared exclusive EXECUTION since BUG-1143; this declares
+            #: the POOL it was executed in. A row taken with three models resident is not a slower reading of the
+            #: same thing as one taken from a clean pool - it is a reading of another thing (measured 2026-11-23:
+            #: prefill 315.18 -> 326.02 and decode 45.10 -> 45.79 on residency alone).
+            "residency": pool_snapshot(cfg),
+            #: DECLARED, not inferred (C12): `as_is` means this harness measures whatever is resident and says so;
+            #: `clean_pool` may never appear until the harness itself unloads between groups. config/hardware_profile.yaml#record
+            "residency_policy": str(bench.get("residency_policy") or ""),
+            #: BUG-1703: the CONFIGURATION as well as the version, because the 0.8.3 install also migrated the
+            #: settings document (v1 -> v3), so a version difference and a configuration difference arrived together.
+            "settings": settings_digest(cfg),
             "cached_tokens": measured.get("cached_tokens"),
             #: T-317: the SAME two rates computed the SAME way on EVERY engine, so two arms are compared on one
             #: definition rather than on each engine's own meter (measure_prefill.common_rates).

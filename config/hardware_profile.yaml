@@ -592,6 +592,15 @@ record:
   prompt_tokens: 2048      # >= the engine's fixed prefill shape; small enough to be cheap per candidate
   max_tokens: 128          # a real decode sample, never a 1-token artifact (D-3102)
   timeout_s: 1800
+  # ── THE CONDITION A READING IS TAKEN UNDER (BUG-1703 / D-3629 clause 5) ────────────────────────────────
+  # MEASURED 2026-11-23: a default `--record A B C D` sweep left FOUR models resident (47.0 GB of a 55.3 GB
+  # ceiling, i.e. the admission soft target exactly) because eviction is disabled here by declaration (BUG-803).
+  # Nothing unloads them, so reading 1 was taken with 0-1 residents and reading 3 with 2-3, and the LAST model of
+  # every batch was read with three others resident. Same build, same cell, same session: prefill moved 3.4% and
+  # decode 1.5% on residency ALONE. Every row therefore stamps the residency it was taken under, and this value
+  # declares whether the harness CONTROLS it. `as_is` is the current, honest value: the harness measures whatever
+  # is resident and says so. It may never read `clean_pool` until the harness itself unloads between groups.
+  residency_policy: as_is
   # ── THE FIXTURE A DECODE SAMPLE IS TAKEN UNDER (T-315 / BUG-1144 limb a) ───────────────────────────────
   # MEASURED 2026-10-31 (engine log 16:40:33 / 16:40:39): Qwen3.6-35B-A3B-6bit answered the filler-only prompt
   # with 4 and 10 tokens (finish_reason=stop) for max_tokens 64 and 320, so a 128-token request banked a

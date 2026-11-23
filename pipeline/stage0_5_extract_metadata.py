@@ -174,6 +174,28 @@ def _looks_like_person(name: str) -> bool:
     return True
 
 
+# BUG-1696: a lesson/asset CODE (M01L09, L6140, BUS-M04L02) is never a title. Requires at least one digit,
+# is not a bare number (a real title may be "1984"), and carries no lowercase (a real title almost always does).
+_CODE_LIKE = re.compile(r"^(?=.*\d)(?!\d+$)[A-Z0-9][A-Z0-9_-]{1,11}$")
+# A fragment of a FILENAME ("welcome.html") is a download artifact, not a title.
+_FILE_ARTIFACT = re.compile(r"\.(html?|pdf|md|txt|epub|djvu|rtf|docx?)$", re.IGNORECASE)
+# Download-source residue a bracket title picks up: "(z-lib.org)", "(1lib.sk)", "(pdfdrive)".
+_SOURCE_RESIDUE = re.compile(
+    r"\(\s*(?:z-lib(?:rary)?(?:\.\w+)?|1lib(?:\.\w+)?|libgen|pdfdrive|anna'?s[- ]archive)[^)]*\)\s*$",
+    re.IGNORECASE,
+)
+
+
+def _looks_like_code(token: str) -> bool:
+    """True when a token is a lesson/asset identifier rather than a title (BUG-1696)."""
+    return bool(_CODE_LIKE.match(token.strip()))
+
+
+def _looks_like_filename_fragment(token: str) -> bool:
+    """True when a token ends in a document extension — a download artifact, not a title (BUG-1696)."""
+    return bool(_FILE_ARTIFACT.search(token.strip()))
+
+
 def parse_filename_heuristic(filename: str) -> dict:
     """Regex-based fallback for well-formed filenames.
 
@@ -188,15 +210,26 @@ def parse_filename_heuristic(filename: str) -> dict:
       5. Author_Last_First_-_Title  (underscore separator)
       6. Title_-_Author             (underscore-dash-underscore)
       7. Title - Author Name         (dash separator, author must look like person)
-      8. Title AuthorName liberN     (title then author before 'liber'/'pdfdrive')
+
+    DELIBERATELY ABSENT (BUG-1696): the old pattern 8 ("Title AuthorName liberN") is GONE. Deciding which
+    tokens of `Title AuthorName liberN` are the author's name is a SEMANTIC fact, and every regex that
+    guessed it truncated the title to fit an author window ('Ways of Seeing John Berger liber3' ->
+    'Seeing John Berger' / 'Ways of'). An unambiguous-shape parser may be a fast path; it may NOT be the
+    final authority on identity — the LLM reads the book and answers. Measured: 16/16 known mis-parses
+    fixed by deferral, 73 corpus filenames deferred (~146 s of LLM), 0 no-regression controls broken.
     """
     name: str = Path(filename).stem
 
     # ── 1. [Author]_Title (Z-Library bracket) ──────────────────────────
     m: re.Match[str] | None = re.match(r"^\[([^\]]+)\]_?(.+)$", name)
     if m:
-        author_candidate: str = m.group(1).replace("_", " ")
-        title_candidate: str = re.sub(r"\([^)]*$", "", m.group(2)).strip()
+        author_candidate = m.group(1).replace("_", " ")
+        title_candidate = m.group(2)
+        # BUG-1696: strip download-source residue ('(z-lib.org)', '(1lib.sk)') — but ONLY that, so a
+        # meaningful parenthetical ('(2nd Edition)') survives: edition is identity (BUG-1678 defect 2).
+        for _ in range(2):
+            title_candidate = _SOURCE_RESIDUE.sub("", title_candidate)
+        title_candidate = re.sub(r"\([^)]*$", "", title_candidate).strip()
         title_candidate = title_candidate.replace("_", " ")
         if _looks_like_person(author_candidate) and len(title_candidate) > 3:
             return {"author": author_candidate, "title": title_candidate, "year": None}
@@ -249,26 +282,22 @@ def parse_filename_heuristic(filename: str) -> dict:
     if m:
         title_candidate = m.group(1).strip()
         author_candidate = m.group(2).strip()
-        # MUST look like a person, and title must NOT be empty/short
-        if _looks_like_person(author_candidate) and len(title_candidate) > 5:
-            # Extra guard: title shouldn't look like a person name
-            if not _looks_like_person(title_candidate):
-                return {"author": author_candidate, "title": title_candidate, "year": None}
+        # MUST look like a person, and title must NOT be empty/short. BUG-1696: a code-like or
+        # filename-fragment LEFT side means this dash is not the author separator
+        # ('M01L09-Pricing Spectrum', 'welcome.html - Domain-Specific ...') -> defer to the LLM.
+        if (
+            _looks_like_person(author_candidate)
+            and len(title_candidate) > 5
+            and not _looks_like_person(title_candidate)
+            and not _looks_like_code(title_candidate)
+            and not _looks_like_filename_fragment(title_candidate)
+        ):
+            return {"author": author_candidate, "title": title_candidate, "year": None}
 
-    # ── 8. Title AuthorName liberN / pdfdrive / z-lib ──────────────────
-    # Strategy: find the suffix, then work backwards to find the last 2-3
-    # capitalized words before it that look like a person name.
-    m = re.match(r"^(.+)\s+(liber\d*|pdfdrive|z-lib|ebook\d*)", name, re.IGNORECASE)
-    if m:
-        before_suffix = m.group(1).strip()
-        words = before_suffix.split()
-        # Try last 2 words, then last 3, then last 4 as author candidate
-        for n in (4, 3, 2):
-            if len(words) >= n + 2:  # Need at least 2 words for title
-                author_candidate = " ".join(words[-n:])
-                title_candidate = " ".join(words[:-n])
-                if _looks_like_person(author_candidate) and len(title_candidate) > 3:
-                    return {"author": author_candidate, "title": title_candidate, "year": None}
+    # ── pattern 8 (Title AuthorName liberN) REMOVED — BUG-1696 ───────────
+    # It guessed which tokens were the author's name and truncated the title to fit. 'Ways of Seeing
+    # John Berger liber3' -> 'Seeing John Berger' / 'Ways of'; 12 measured mis-parses of this shape.
+    # These filenames now return empty and fall through to the LLM, which reads the book.
 
     return {"author": "", "title": "", "year": None}
 

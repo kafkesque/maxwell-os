@@ -47676,3 +47676,25 @@ decisions:
   - tests/test_stage_fingerprint_semantics.py
   - tests/test_stage_code_fingerprint.py
   created: '2026-11-23'
+- id: D-3627
+  state: RESOLVED
+  category: GOVERNANCE / IDENTITY
+  title: A filename heuristic may be a fast path, never the final authority on identity - where it would GUESS it must DEFER to the generator
+  decision: 'BUG-1696. stage0_5 decides author|title for 1531 files, and 44.6 percent of the resulting identity cache was decided by a filename regex that then short-circuited the LLM (extraction_method:
+    heuristic, gen_model: regex) - so neither a generator nor a verifier ever saw those identities, and R5 could not apply because there was no second step at all. Two patterns in that regex produced confidently
+    wrong rows: pattern 8 (Title AuthorName liberN) anchored the author greedily on the last tokens and truncated the title to fit the window (Ways of Seeing John Berger liber3 -> Seeing John Berger / Ways
+    of; 12 measured cases), and pattern 7 (a lazy dash split) took a lesson CODE as the title (M01L09-Pricing Spectrum -> author Pricing Spectrum / title M01L09; 25 rows in one live pass). Which tokens
+    of a filename are a person name is a SEMANTIC fact, so a parser that cannot know it must not guess. The guessing shapes now DEFER to the LLM: pattern 8 is removed, pattern 7 refuses a code-like or filename-fragment
+    left side, and pattern 1 strips download-source residue ONLY, so a meaningful parenthetical such as an edition marker survives (edition is identity, BUG-1678 defect 2). Evidence: temp/ab_heuristic_base_vs_live.py
+    --base 000f10f4, receipt governance/evidence/BUG1696_HEURISTIC_AB_20261123.txt - 480 -> 406 heuristic hits, 17/17 known mis-parses resolved by deferral, 3/3 no-regression controls kept, 0 newly heuristic,
+    and 0 cached heuristic rows contradicted by the live code. Currency: the 106 affected rows were pruned and re-decided in 3.7 min instead of a 1553-row forced re-extraction (about 60 min), and the prune
+    PROVES the invariance under which the fingerprint re-stamp is a measured re-record and not a quiet one (D-2642). Corollary for any evidence harness: pin the base revision FROM GIT and compare it against
+    the LIVE module - a hand-written replica of the logic drifts from the code it claims to measure and printed a fixed-vs-fixed false A/B before it was deleted. Tests: tests/test_filename_heuristic_bug1696.py
+    (21), including a corpus-wide invariant that no accepted title may be a lesson or asset code. NOT claimed: that the LLM is right about every deferred filename (it answers from the book and is itself
+    screened by BUG-1697), nor that the 412 surviving heuristic rows are verified - they are the shapes whose parse is UNAMBIGUOUS, which is a weaker and honest claim.'
+  bugs:
+  - BUG-1696
+  files:
+  - pipeline/stage0_5_extract_metadata.py
+  - tests/test_filename_heuristic_bug1696.py
+  created: '2026-11-23'

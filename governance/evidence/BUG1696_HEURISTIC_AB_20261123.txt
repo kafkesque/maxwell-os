@@ -1,0 +1,33 @@
+BUG-1696 heuristic A/B: base 000f10f4 vs LIVE | corpus 1531 .md files
+heuristic hits: base 480 -> live 406 (-74)
+deferred to the LLM: 74 (~2.6 min at 2.1 s/item)
+titles cleaned: 32 | newly heuristic (must be 0): 0
+
+-- KNOWN-WRONG (base mis-parses) --
+  FIXED       Everything Is Figureoutable Marie Forleo liber3.md         [title truncated to 'Everything Is'] base='Figureoutable Marie Fo'/'Everything Is' live=''/''
+  FIXED       Ways of Seeing John Berger liber3.md                       [title truncated to 'Ways of'] base='Seeing John Berger'/'Ways of' live=''/''
+  FIXED       The Psychology of Totalitarianism Mattias Desmet liber3.md [title 'The Psychology of'] base='Totalitarianism Mattia'/'The Psychology of' live=''/''
+  FIXED       Semiotics The Basics Daniel Chandler liber3.md             [title 'Semiotics The'] base='Basics Daniel Chandler'/'Semiotics The' live=''/''
+  FIXED       Six-Minute X-Ray Rapid Behavior Profiling Chase Hughes lib [title truncated] base='Behavior Profiling Cha'/'Six-Minute X-Ray Rapid' live=''/''
+  FIXED       Inclusive Design Patterns Pickering, Heydon liber3.md      [punctuation inside author window] base='Patterns Pickering, He'/'Inclusive Design' live=''/''
+  FIXED       Linkography Unfolding the Design Process Gabriela Goldschm [title truncated] base='Design Process Gabriel'/'Linkography Unfolding ' live=''/''
+  FIXED       On Web Typography Jason Santa Maria liber3.md              [title 'On Web'] base='Typography Jason Santa'/'On Web' live=''/''
+  FIXED       The E-Myth Revisited Michael E. Gerber liber3.md           [title 'The E-Myth'] base='Revisited Michael E. G'/'The E-Myth' live=''/''
+  FIXED       HBR Guide to Critical Thinking Harvard Business Review lib [author window ate 'Thinking'] base='Thinking Harvard Busin'/'HBR Guide to Critical' live=''/''
+  FIXED       HBR Guide to Remote Work Harvard Business Review liber3.md [author window ate 'Work'] base='Work Harvard Business '/'HBR Guide to Remote' live=''/''
+  FIXED       HBR Guide to Unlocking Creativity Harvard Business Review  [author window ate 'Creativity'] base='Creativity Harvard Bus'/'HBR Guide to Unlocking' live=''/''
+  FIXED       M01L09-Pricing Spectrum.md                                 [CODE-Title inverted] base='Pricing Spectrum'/'M01L09' live=''/''
+  FIXED       M04L05-Discovery Meeting-Unkown Project.md                 [CODE-Title inverted] base='Discovery Meeting-Unko'/'M04L05' live=''/''
+  FIXED       M04L07-Discovery Meeting-Print Design.md                   [CODE-Title inverted] base='Discovery Meeting-Prin'/'M04L07' live=''/''
+  FIXED       M04L08-Discovery Meeting-Website Design.md                 [CODE-Title inverted] base='Discovery Meeting-Webs'/'M04L08' live=''/''
+  FIXED       welcome.html - Domain-Specific Small Language Models.md    [filename fragment taken as title] base='Domain-Specific Small '/'welcome.html' live=''/''
+  resolved 17/17
+
+-- NO-REGRESSION --
+  ok   Antifragile (Nassim Nicholas Taleb) (z-library.sk, 1lib. live=('Nassim Nicholas Taleb', 'Antifragile')
+  ok   How to Read a Person Like a Book - Gerard I. Nierenberg. live=('Gerard I. Nierenberg', 'How to Read a Person Like a Book')
+  ok   Color by Betty Edwards A Course in Mastering the Art of  live=('Betty Edwards', 'Color')
+
+cache rows 1553 | heuristic rows 412 | heuristic rows the LIVE code still contradicts: 0
+
+VERDICT: SAFE

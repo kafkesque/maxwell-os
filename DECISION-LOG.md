@@ -13,11 +13,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1722 decisions (census stamp a2cda595665245d5, 2026-11-19) · 1535 bugs (394 open / 1139 closed / 2 held; highest OPEN = BUG-1689) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1723 decisions (census stamp c69cfb46b0b37a31, 2026-11-19) · 1540 bugs (398 open / 1140 closed / 2 held; highest OPEN = BUG-1698) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1722 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 973 · ⚖ ratified 168 | closed: ✅ resolved 450 · ⚪ superseded 27 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1722, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1723 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 973 · ⚖ ratified 168 | closed: ✅ resolved 451 · ⚪ superseded 27 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1723, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 394 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 14 · 🟧 HIGH 120 · 🟨 MED 207 · 🟩 LOW 53 · UNLABELLED 0 (BUG-757) of 394 open.
+> Open BUGS by severity (population = the census's 398 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 14 · 🟧 HIGH 120 · 🟨 MED 211 · 🟩 LOW 53 · UNLABELLED 0 (BUG-757) of 398 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -70,7 +70,7 @@
 >
 > **Open bugs, most severe first:** 🟥 BUG-1679 · 🟥 BUG-264 · 🟥 BUG-464 · 🟥 BUG-465 · 🟥 BUG-468 · 🟥 BUG-475 · 🟥 BUG-484 · 🟥 BUG-524 · 🟥 BUG-559 · 🟥 BUG-638 · 🟥 BUG-642 · 🟥 BUG-650.
 >
-> _the face is a VIEW: 12 of 394 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 398 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 <!-- GOV-INDEX:END -->
 
 <!-- GOV-HISTORY:START (D-2981/D-2986) - below this line a face makes NO LIVE CLAIM: the INDEX sections are declared HAND INDEXES (row-joined on every run of the rail, never the authority) and the rest is DATED HISTORY (append-only). The DERIVED block above is the ONE authority for the current state. -->
@@ -18499,3 +18499,16 @@ The owner asked for two things in one breath: make the principle phrasing "senti
 **The fingerprint gap (BUG-614 class).** `stage2_prompts.py` — the single home of every stage-2 prompt string — was absent from both `stage2.fingerprint_files` and `stage2_singletons.fingerprint_files`, so an edit to the prompt prose itself did not block resume. It is now in both lists, so this change set (and any future prompt-prose edit) fails resume until the fingerprint is refreshed.
 
 **Boundary.** Not claimed: that S5 entailment was re-measured after this change (the grounding is prompt guidance; its effect on the entailment floor is owed a re-measure on the next S2 run); that S2 can no longer hallucinate (the bar is raised, the verifier still gates); that BUG-1655 or BUG-614 is closed (both stay in force — D-3609's census and D-2804/D-2806's drift guard are extended, not replaced).
+## D-3627 (2026-11-23) — IDENTITY IS NOT A REGEX DECISION: the stage0_5 filename heuristic now DEFERS to the generator wherever it would guess, and the guessing patterns are gone
+
+**THE ONE SENTENCE.** A filename parser may be a fast path; it may not be the final authority on identity — so where `parse_filename_heuristic` would have to GUESS (which tokens of `Title AuthorName liberN` are a person's name, whether the left side of a dash is a title or a lesson code), it now returns empty and the LLM reads the book (D-3627, BUG-1696).
+
+**WHY THIS IS A GOVERNANCE DECISION AND NOT A BUG FIX.** S0.5's entire output IS identity. MEASURED before the fix: of the 970-row identity cache, **433 rows (44.6%)** were `extraction_method: heuristic, gen_model: regex` — decided by a regex that then `continue`d past the LLM, so neither a generator nor a verifier ever saw them, and R5 could not apply because there was no second step at all. Two of its eight patterns were producing confidently wrong rows: pattern 8 truncated the title to fit an author window (`Ways of Seeing John Berger liber3` → `Seeing John Berger` / `Ways of`; 12 measured cases of this shape) and pattern 7 took a lesson code as the title (`M01L09-Pricing Spectrum` → author `Pricing Spectrum` / title `M01L09`; 25 rows in one live pass). Because those rows are cached against a `content_hash`, a wrong identity there is only ever corrected by an explicit `--force` — it is a decision, not a transient.
+
+**THE MEASUREMENT THAT CHOSE THE SHAPE.** `temp/ab_heuristic_base_vs_live.py --base 000f10f4`, receipt `governance/evidence/BUG1696_HEURISTIC_AB_20261123.txt`, over all 1531 corpus filenames: heuristic hits **480 → 406**, known mis-parses resolved **17/17**, no-regression controls kept **3/3**, newly heuristic **0**, cached heuristic rows the live code still contradicts **0**. The base revision is materialised FROM GIT and the new side is the LIVE module — the harness holds no copy of the logic, because the first version of it was a hand-written replica that, once the fix landed, printed a fixed-vs-fixed "A/B": a false record, deleted rather than cited. Round 1's attempt to TUNE pattern 8 (require a non-capitalised token before the author window) scored only 14/16 — a lowercase connector (`of`) precedes the swallowed window in `Ways of Seeing John Berger liber3` — which is the evidence that this shape cannot be tuned, only deferred. Pattern 1 now strips download-source residue ONLY (`(z-lib.org)`), never a meaningful parenthetical, because an edition marker in parentheses is identity (BUG-1678 defect 2).
+
+**THE CURRENCY, MEASURED BEFORE THE WRITE.** A `--force` would have re-extracted 1553 rows (~60 min) to fix 106. The prune instead deleted exactly the rows the new code decides differently — 74 that now defer + 32 whose title carried residue — and PROVED the invariance that makes the later fingerprint re-stamp honest: **0 surviving heuristic rows change under the new code**, printed before `--apply`. Re-extraction: **106 rows in 3.7 min, 15x cheaper** — and the re-stamp is therefore a measured re-record, not the quiet one D-2642 forbids. Live confirmation in the re-run: `Change by Design … Transforms Organizations` → **Tim Brown** (was `Inspires Innovation `), `Code as Creative Medium …` → **Golan Levin and Tega Brain** (was `Golan Levin; Tega`).
+
+**HOW IT IS HELD.** `tests/test_filename_heuristic_bug1696.py` — 21 controls: the 16 measured mis-parses must now defer, 3 unambiguous shapes must still parse, residue must be stripped, and a CORPUS-WIDE invariant asserts that no accepted title may be a lesson or asset code (a control that ran once would let this class return silently).
+
+**WHAT IS NOT CLAIMED.** Not that the LLM is right about every deferred filename — it answers from the book and is itself unscreened on the title channel (BUG-1697: the D2459 sentinel gate guards `author` only, so `string` arrived as a *title*). Not that the 412 surviving heuristic rows are verified — they are the shapes whose parse is UNAMBIGUOUS, which is a weaker and honest claim. Not that the cache is clean: 22 cached rows describe filenames that no longer exist, one of them carrying the correct identity its renamed successor lost (BUG-1698). Not that the election can run yet — `pipeline/keeper_election.py` still needs its grouping input built from identity that is now, for the first time, worth grouping.

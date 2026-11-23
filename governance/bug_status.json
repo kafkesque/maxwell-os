@@ -2,21 +2,21 @@
   "schema_version": "1.2",
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
-  "total_ids": 1535,
-  "open_n": 394,
-  "closed_n": 1139,
+  "total_ids": 1540,
+  "open_n": 398,
+  "closed_n": 1140,
   "held_n": 2,
   "c15_threshold": 5,
   "c15_must_append_to_handoffs": true,
   "divergent_n": 0,
-  "must_fix_n": 394,
+  "must_fix_n": 398,
   "waived_n": 0,
   "waived": [],
   "waiver_expired": [],
   "waiver_faults": [],
   "waiver_decision": "D-3613",
   "retake_n": {
-    "new_missing": 0,
+    "new_missing": 1,
     "legacy_missing": 352
   },
   "retake_gate_after_id": "BUG-1620",
@@ -4588,6 +4588,48 @@
         "stage2_engine.py",
         "stage6_commit.py"
       ]
+    },
+    {
+      "id": "BUG-1694",
+      "title": "(MED) \u2014 S0.5 buffers every extraction in memory and writes the metadata cache ONCE at the end, so a crash loses the whole run's partial",
+      "events": 1,
+      "retake": false,
+      "artifacts": [
+        "pipeline/stage0_5_extract_metadata.py"
+      ]
+    },
+    {
+      "id": "BUG-1695",
+      "title": "(MED) \u2014 the keeper election's completeness proxy reads prose_words, which is GARBAGE if a caller measures a PDF/DJVU by its raw bytes",
+      "events": 1,
+      "retake": true,
+      "artifacts": [
+        "pipeline/keeper_election.py"
+      ]
+    },
+    {
+      "id": "BUG-1697",
+      "title": "(MED) \u2014 the D2459 sentinel gate guards the AUTHOR channel only, so a placeholder can arrive as the TITLE (2026-11-23)",
+      "events": 1,
+      "retake": true,
+      "artifacts": [
+        "av99.md",
+        "pipeline/book_metadata.py",
+        "pipeline/checkpoints/book_metadata.jsonl",
+        "wtwr.md"
+      ]
+    },
+    {
+      "id": "BUG-1698",
+      "title": "(MED) \u2014 22 identity-cache rows describe filenames that no longer exist, and one of them carries the identity its LIVE file lost (2026-11-23)",
+      "events": 1,
+      "retake": true,
+      "artifacts": [
+        "Models.md",
+        "pipeline/checkpoints/book_metadata.jsonl",
+        "scripts/detect_title_renames.py",
+        "scripts/plan_source_rename.py"
+      ]
     }
   ],
   "closed": [
@@ -5729,7 +5771,8 @@
     "BUG-1690",
     "BUG-1691",
     "BUG-1692",
-    "BUG-1693"
+    "BUG-1693",
+    "BUG-1696"
   ],
   "held": [
     {

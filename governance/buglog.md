@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1722 decisions (census stamp a2cda595665245d5, 2026-11-19) · 1535 bugs (394 open / 1139 closed / 2 held; highest OPEN = BUG-1689) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1723 decisions (census stamp c69cfb46b0b37a31, 2026-11-19) · 1540 bugs (398 open / 1140 closed / 2 held; highest OPEN = BUG-1698) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1722 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 973 · ⚖ ratified 168 | closed: ✅ resolved 450 · ⚪ superseded 27 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1722, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1723 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 973 · ⚖ ratified 168 | closed: ✅ resolved 451 · ⚪ superseded 27 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1723, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 394 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 14 · 🟧 HIGH 120 · 🟨 MED 207 · 🟩 LOW 53 · UNLABELLED 0 (BUG-757) of 394 open.
+> Open BUGS by severity (population = the census's 398 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 14 · 🟧 HIGH 120 · 🟨 MED 211 · 🟩 LOW 53 · UNLABELLED 0 (BUG-757) of 398 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -65,7 +65,7 @@
 >
 > **Open bugs, most severe first:** 🟥 BUG-1679 · 🟥 BUG-264 · 🟥 BUG-464 · 🟥 BUG-465 · 🟥 BUG-468 · 🟥 BUG-475 · 🟥 BUG-484 · 🟥 BUG-524 · 🟥 BUG-559 · 🟥 BUG-638 · 🟥 BUG-642 · 🟥 BUG-650.
 >
-> _the face is a VIEW: 12 of 394 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 398 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 <!-- GOV-INDEX:END -->
 
 <!-- GOV-HISTORY:START (D-2981/D-2986) - below this line a face makes NO LIVE CLAIM: the INDEX sections are declared HAND INDEXES (row-joined on every run of the rail, never the authority) and the rest is DATED HISTORY (append-only). The DERIVED block above is the ONE authority for the current state. -->
@@ -58454,3 +58454,189 @@ run, so the re-election / re-derivation chain (BUG-1671/1679) stays blocked behi
 Re-take:
 python3 -c "import sys;sys.path.insert(0,'.');from pipeline.stamp import stage_code_fingerprint as f;print('current',f('stage0_5'))"
 python3 pipeline/stage0_5_extract_metadata.py   # refuses at the fingerprint guard until reconciled
+
+## BUG-1694 (MED) — S0.5 buffers every extraction in memory and writes the metadata cache ONCE at the end, so a crash loses the whole run's partial progress (2026-11-23)
+
+**Severity:** MED (C23 resilient-by-design gap: a ~20-minute generative run loses all partial work on any interruption).
+**Status:** OPEN.
+
+**Found** while running S0.5 for BUG-1693/BUG-1679. `pipeline/stage0_5_extract_metadata.py#run_stage0_5` accumulates
+every extraction in the in-memory `cache` dict (`cache[filename] = record` per file) and calls
+`safe_write_jsonl(cache_path, records, force_shrink=True)` exactly ONCE, after the loop over all 1531 `.md` files
+(line 404 — the ONLY write call in the module). There is no periodic flush and no checkpoint. So an interruption
+(engine wedge BUG-224, OOM, SIGINT, host sleep) at minute 19 of a ~20-minute run discards every extraction of that
+run; the next run re-extracts from the 970-entry cache it started from. D2184's per-entry content_hash already makes
+the cache a resumable structure — the run simply never persists intermediate state into it.
+
+**Fix.** Flush every N records (N in config, e.g. 25) and on SIGINT/SIGTERM, through the same atomic
+`safe_write_jsonl`. The final write becomes the last periodic flush. Selftest: interrupt mid-run, assert the cache
+grew by the flushed batch and a re-run resumes from there (not from 970).
+
+Re-take:
+grep -n "safe_write_jsonl" pipeline/stage0_5_extract_metadata.py   # currently one call, at the end
+
+## BUG-1695 (MED) — the keeper election's completeness proxy reads prose_words, which is GARBAGE if a caller measures a PDF/DJVU by its raw bytes (2026-11-23)
+
+**Severity:** MED (a caller that ranks two PDF copies of one work by reading their bytes as text ranks binary NOISE, not prose — a silent mis-rank).
+**Status:** OPEN.
+
+**Found** during the BUG-1678 defect-1 A/B. `pipeline/keeper_election.py#elect_keeper` takes `prose_words` as a
+CALLER-SUPPLIED fact (correct — it is a ranking, not a reader). But `scripts/lib/text_surface.prose_word_count`
+run over a `.pdf`/`.djvu` read as UTF-8 text returns the count of alnum runs in BINARY — measured in the A/B, a
+3 MB PDF "scored" 349,563 "prose words" of noise. A naive caller that computes prose_words =
+prose_word_count(file.read_text()) for a PDF would mis-rank a PDF-vs-PDF election.
+
+**Fix.** `elect_keeper` should refuse, or fall back to format/edition only, when a copy's `ext` is a non-text format
+and its `prose_words` was not produced from EXTRACTED text — e.g. require a `prose_words_source: "extracted"|"raw"`
+marker and treat `"raw"` on pdf/djvu as unmeasured. Docstring must state the contract. For THIS corpus the PDFs are
+pre-conversion sources (the MD carries the text), so practical impact is low, but the contract must be explicit so a
+future caller cannot rank noise.
+
+Re-take:
+python3 -c "from scripts.lib.text_surface import prose_word_count; print(prose_word_count(open('SOME.pdf','rb').read().decode('utf-8','ignore')))"
+
+## BUG-1696 (HIGH, FIXED 2026-11-23) — the stage0_5 filename heuristic was a SILENT identity authority: 44.6% of the identity cache was regex-decided and no generator or verifier ever saw it (2026-11-23)
+
+**Severity:** HIGH (S0.5's entire output IS identity; a wrong row here silently propagates into keeper election,
+same-work dedupe, citations and R5 provenance — and it is cached with a `content_hash`, so it is only ever corrected
+by an explicit `--force`).
+**Status:** FIXED — the heuristic now DEFERS wherever it would guess; 106 rows re-decided by the LLM for 3.7 min
+instead of 1531 rows for ~60 min.
+
+**Found** while reading S0.5's live output during the BUG-1693 resume. Two independent mechanisms:
+
+1. **The regex short-circuits the LLM entirely.** `pipeline/stage0_5_extract_metadata.py#run_stage0_5` tries
+   `parse_filename_heuristic()` first and `continue`s on a hit — the row is stamped `extraction_method: heuristic`,
+   `gen_model: regex`, and **no LLM and no verifier ever looks at that filename again**. Measured composition of the
+   970-row cache: `llm:Phi-4-mini-instruct-8bit` 537 / `heuristic` **433 (44.6%)** / `fallback` 0. R5 (generator !=
+   verifier) cannot apply to a regex generator because there is no second step at all.
+
+2. **Two patterns produce confidently wrong identities** (17 suspicious of 433 flagged by an inversion scan; 12 of
+   them are the same defect):
+   - **pattern 8 (`Title Author liberN`)** anchors the author greedily on the LAST n tokens, largest plausible n
+     first. For `Everything Is Figureoutable Marie Forleo liber3.md` it emits
+     author `Figureoutable Marie Forleo` / title `Everything Is` — the title is truncated to fit a 3-token author
+     window. Same shape: `Ways of Seeing John Berger liber3.md` → `Seeing John Berger` / `Ways of`; `The Psychology
+     of Totalitarianism Mattias Desmet liber3` → `Totalitarianism Mattias Desmet` / `The Psychology of`;
+     `Semiotics The Basics Daniel Chandler liber3` → `Basics Daniel Chandler` / `Semiotics The` (8 more).
+   - **pattern 7 (dash split)** is a lazy `^(.+?)\s*[-–—]\s*(.+)$`, so on a `CODE-Title` filename it takes the
+     SHORTEST prefix as the title: `M01L09-Pricing Spectrum.md` → author `Pricing Spectrum` / title `M01L09`.
+     Measured live: **25 of the 290 rows** printed by the running S0.5 pass are this inversion (the M01Lxx/M04Lxx
+     course-lesson set). Both fields are wrong: `M01L09` is a lesson code, `Pricing Spectrum` is the title.
+   - Minor: pattern 1 leaves the source residue in the title — `[Marshall,_Lindsey__Meachem,_Lester]_How_to_use_ty(z-lib.org)`
+     → title `How to use ty(z-lib.org)` (its cleanup only strips an UNTERMINATED parenthesis).
+
+**Root cause.** `parse_filename_heuristic`'s own docstring promises "Conservative: only matches clear patterns ...
+Returns empty dict on ambiguity". Patterns 7 and 8 violate that contract: on ambiguity they GUESS rather than defer.
+A regex is allowed to be a fast path; it is not allowed to be the final authority on identity at the one stage whose
+whole purpose is identity — especially when the LLM that would decide it correctly costs 2.0 s and is already loaded.
+
+**Fix (tightening, not new machinery).** Make the heuristic defer wherever it currently guesses:
+(a) pattern 8 — accept only when the token immediately before the accepted author window is NOT capitalised (so a
+title-cased title cannot be swallowed); otherwise return empty and let the LLM decide;
+(b) pattern 7 — refuse when the left side is code-like (`^[A-Z]{0,3}\d{1,4}`) so `CODE-Title` falls through to the LLM;
+(c) pattern 1 — strip any trailing parenthetical group, not only an unterminated one.
+Then delete ONLY the `extraction_method: heuristic` rows whose filename the new heuristic no longer matches and
+re-run S0.5, so ~40 rows are re-decided by the LLM instead of all 1531. Selftest with the 17 measured cases as
+known answers (FIXED-expected) plus 8 currently-correct rows as no-regression controls.
+
+Re-take:
+python3 -c "import json;from pathlib import Path;rows=[json.loads(l) for l in Path('knowledge pipeline/checkpoints/book_metadata.jsonl').read_text().splitlines() if l.strip()];import collections;print(collections.Counter(r['extraction_method'] for r in rows))"
+
+**Sequencing.** Fix BEFORE the BUG-1671 re-election: an election run on polluted identity would re-derive keeper
+moves from wrong works and force a second re-derivation (exactly the future tax this turn is meant to prevent).
+
+### BUG-1696 FIX (2026-11-23) — evidence, not intuition
+
+**A/B (deterministic, `temp/ab_heuristic_base_vs_live.py --base 000f10f4`, over all 1531 corpus filenames;
+receipt `governance/evidence/BUG1696_HEURISTIC_AB_20261123.txt`).** The base revision is materialised FROM GIT and
+imported, and the new side is the LIVE module — the harness holds no copy of the logic, because a hand-written
+replica drifts from the code it claims to measure (the first version of this harness did exactly that and printed a
+fixed-vs-fixed "A/B" once the fix landed: a false record, deleted rather than cited).
+
+| | base `000f10f4` | live (fixed) |
+|---|---|---|
+| heuristic hits (of 1531 filenames) | 480 | 406 (−74) |
+| known mis-parses resolved | 0/17 | **17/17** |
+| no-regression controls kept | 3/3 | **3/3** |
+| newly heuristic (must be 0) | — | **0** |
+| titles cleaned of source residue | — | 32 |
+| cached heuristic rows the LIVE code contradicts | — | **0** |
+
+How the shape was chosen: round 1 kept pattern 8 and added a "non-capitalised token before the window" guard —
+**14/16**, because a lowercase connector (`of`) precedes the swallowed window in `Ways of Seeing John Berger liber3`.
+Round 2 removed pattern 8 outright — **16/16**. The live code adds a filename-fragment guard found AFTER the run
+(`welcome.html - Domain-Specific Small Language Models.md`, whose left side is a download artifact) — **17/17**.
+The A/B also caught **two of its own controls being wrong** (`_(Annotat(z-lib.org)` is not `_(Annotated)`;
+`Color by Betty Edwards: A Course in...` correctly parses to title `Color`, the rest being a subtitle)before they could be "fixed" into a regression.
+
+**The fix (tightening, no new machinery):** pattern 8 deleted; pattern 7 refuses a code-like or filename-fragment
+LEFT side (`M01L09-Pricing Spectrum`, `welcome.html - Domain-Specific ...`); pattern 1 strips download-source
+residue (`(z-lib.org)`) but NOT a meaningful parenthetical, because edition is identity (BUG-1678 defect 2).
+Two helpers, `_looks_like_code` / `_looks_like_filename_fragment`, so the predicates have ONE home (D-2646).
+
+**Blast radius measured before the write.** A `--force` would re-extract 1553 rows (~60 min) to fix 106. The prune
+instead deletes exactly the rows the new code would decide differently — 74 that now defer + 32 whose title carries
+residue = **106 rows, re-decided in 3.7 min (15x cheaper)** — and PROVES the invariance that makes the later
+fingerprint re-stamp honest: **0 surviving heuristic rows change under the new code**
+(`temp/prune_heuristic_rows.py`, printed before `--apply`; after the re-run the live code contradicts 0 of the 412
+cached heuristic rows). A re-stamp after that is a measured re-record, not a quiet one (D-2642).
+
+**Live confirmation in the re-run** (rows that v1 had stamped confidently, now answered from the book):
+`Change by Design ... Transforms Organizations` → **Tim Brown** (was `Inspires Innovation `), `Code as Creative
+Medium ...` → **Golan Levin and Tega Brain** (was `Golan Levin; Tega`).
+
+**Locked in:** `tests/test_filename_heuristic_bug1696.py` — 21 controls: the 16 measured mis-parses (plus the fragment class) must now defer,
+3 unambiguous shapes must keep parsing, residue must be stripped, and a CORPUS-WIDE invariant asserts that no
+accepted title is a lesson/asset code (a control that only ran once would let this class return silently).
+
+**Harness fact discovered (worth keeping).** `run_stage0_5` calls `write_stage_code_fingerprint` at line 405, which
+reads the CURRENT disk code. Editing the module while the stage is alive would therefore stamp the NEW fingerprint
+onto the OLD code's output — a silent false re-record. Any mid-run edit to a fingerprint-listed file must wait for
+the stage to exit, or the sidecar is a lie.
+
+## BUG-1697 (MED) — the D2459 sentinel gate guards the AUTHOR channel only, so a placeholder can arrive as the TITLE (2026-11-23)
+
+**Severity:** MED (a placeholder reaches the same consumers — citations, work grouping, election — through the
+channel nobody screens; measured 1 row today, but the class is unmeasured, not absent).
+**Status:** OPEN.
+
+**Found** in the post-S0.5 quality read of the 1553-row identity cache.
+`pipeline/book_metadata.py#_AUTHOR_SENTINELS` already lists `string`, `title`, `unknown`, `n/a`, the JSON type
+names — and line 172 applies it to **`author` only**. `av99.md` therefore holds
+`author: ""` (blanked, good) with **`title: "string"`** (passed, bad). The lexical guard exists; the second channel
+is simply not wired to it.
+
+Two further validation gaps in the same read: `wtwr.md` → title
+`map out all the numerous times that Adolf Hitler made unconditional of` — a PASTED PREAMBLE SENTENCE, because
+`run_stage0_5` accepts any result where `result["author"] or result["title"]` is truthy and nothing else; and 8 rows
+carry a lowercase-initial title, some legitimate (`openFrameworks Essentials`), some not (`the-growth-handbook`).
+
+**Fix.** (a) `is_sentinel_title()` beside `is_sentinel_author()`, applied at the same read boundary, falling back
+to the sanitized filename stem (the stage's own `fallback` shape) so no row is left title-less; (b) a write-side
+plausibility bound that must be A/B tested against the corpus before it lands — a sentence-title rule is NOT
+obvious (90 rows exceed 90 characters and most are legitimate academic titles), so the bound needs known-answer
+controls, not a guess.
+
+Re-take:
+python3 -c "import json;from pathlib import Path;rows=[json.loads(l) for l in Path('knowledge pipeline/checkpoints/book_metadata.jsonl').read_text().splitlines() if l.strip()];print([r['title'] for r in rows if r['title'].strip().lower() in ('string','title','unknown','n/a')])"
+
+## BUG-1698 (MED) — 22 identity-cache rows describe filenames that no longer exist, and one of them carries the identity its LIVE file lost (2026-11-23)
+
+**Severity:** MED (any consumer that iterates the cache rather than the corpus counts GHOST works; the ghost can
+hold the correct identity while the live file holds a garbage one — so the work looks both present and absent).
+**Status:** OPEN.
+
+**Measured** after S0.5 completed: cache 1553 rows vs 1531 live `.md` → **22 orphans** (`source_book` has no live
+file). Worked example, and it is the same file: the orphan
+`Domain-Specific Small Language Models (MEAP) (Guglielmo Iozzia...` carries `author: Guglielmo Iozzia` (correct),
+while its live successor `welcome.html - Domain-Specific Small Language Models.md` — produced by the INVERTED
+heuristic path (BUG-1696, now fixed) — carried `title: "welcome.html"`. The rename left the truth on the dead key.
+
+**Fix.** Reconcile against `scripts/detect_title_renames.py` / `scripts/plan_source_rename.py` before pruning (a
+rename is identity MOVING, not a delete + a create — D-2642's principle applied to the cache), then add the rail
+this cache has never had: cache keys MUST be the live corpus filename set, or the orphan must be DECLARED with the
+rename that produced it. Deletion alone would discard the only correct identity for that work.
+
+Re-take:
+python3 -c "import json;from pathlib import Path;from pipeline.pipeline_paths import BOOKS_DIR;live={p.name for p in BOOKS_DIR.rglob('*.md')};rows=[json.loads(l) for l in Path('knowledge pipeline/checkpoints/book_metadata.jsonl').read_text().splitlines() if l.strip()];o=[r['source_book'] for r in rows if r['source_book'] not in live];print(len(o),o[:5])"

@@ -550,6 +550,9 @@ may_touch:
 - governance/evidence/bug1343_askshape_summary_20261109.json
 - tools/r5_fixture_items/reject.json
 - tools/r5_fixture_items/approve.json
+- tools/r5_fixture_items/reject2.json
+- tools/r5_fixture_items/approve2.json
+- governance/evidence/RVV5_GROWTH_20261123.txt
 - governance/evidence/t371_devstral_criterion_20261109.json
 - governance/evidence/t371_devstral_reading_20261109.json
 - governance/evidence/t371_record_reading_20261109.py
@@ -3198,3 +3201,8 @@ widening_log:
   actor: assistant
   owner_ack: "same sitting, same instruction ('check if it worked'). FORM widening, ONE named path: the D-3118 Phase B cosine-calibration receipt that D-3622 cites, so the threshold's provenance is re-readable rather than a number quoted from memory."
   addendum: "FORM widening, ONE named path: governance/phase_b_calibration_20261122.json. It is the receipt written by scripts/calibrate_phase_b_identity.py (already granted via scripts/*.py) recording the AUC/separation/threshold of the name/definition/name+definition cosine signals over the idem_a/idem_b S5 checkpoints. It is named explicitly because governance/*.json is NOT a glob in this plan (unlike config/*.json). No config, pipeline module or register is newly granted - the code this act also touches (pipeline/stage6_concept_gate.py via pipeline/**, pipeline/edition_merge.py, pipeline/stage6_commit.py, pipeline/pipeline_paths.py, config/pipeline_config.yaml via config/*.yaml) is already inside may_touch."
+
+- date: '2026-11-23'
+  actor: assistant
+  owner_ack: "the owner's word this sitting: 'I go with your recommendation' - grow the buglog-reconstruction REJECT-gold tier rather than download a reviewer or accept an empty seat."
+  addendum: "FORM widening, THREE named paths and no glob: tools/r5_fixture_items/reject2.json, tools/r5_fixture_items/approve2.json (the 16 paired items of D-3415 - gold grows in PAIRS, never one side alone, so the constant-answer baseline stays at 0.50 and every rate keeps its denominator) and governance/evidence/RVV5_GROWTH_20261123.txt (the receipt, GENERATED from the checkpoint, the shards and the gate rows, every number read and reconciled against both gate rows before it writes). They are named rather than globbed on purpose: `tools/r5_fixture_items/*.json` would grant every future shard without a review, which is exactly BUG-1711's finding - the answer key's membership is currently `glob('*.json')` and should be a declared list. tools/r5_reviewer_fixture.py, governance/r5_review_gate_bench.jsonl, governance/model_eval_checkpoint.jsonl and governance/buglog.md are ALREADY inside may_touch. No config/*.yaml, no pipeline module, no register is newly granted."

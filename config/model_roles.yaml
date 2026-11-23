@@ -8,7 +8,7 @@
     "bf16_native": false,
     "os": "macOS-27.0.1-arm64-arm-64bit-Mach-O",
     "engine_version": "0.8.1",
-    "disk_free_gb": 121.5
+    "disk_free_gb": 122.7
   },
   "roles": {
     "brain": {
@@ -24,16 +24,9 @@
       "evidence": "governance/calibration_receipts.jsonl"
     },
     "review": {
-      "model": "gpt-oss-20b-MXFP4-Q8",
-      "objective": "seconds_per_item",
-      "value": 0.352,
-      "source": "MEASURED",
-      "n_readings": 3,
-      "gate": true,
-      "gate_ruler": "",
-      "served_ctx": 32768,
-      "status": "QUALIFIED",
-      "evidence": "governance/calibration_receipts.jsonl"
+      "model": null,
+      "source": "UNCALIBRATED",
+      "why": "no MEASURED receipt on this hardware+engine clears this role's gate: run `python3 scripts/hardware_calibrate.py --record gpt-oss-20b-MXFP4-Q8 gpt-oss-20b-MXFP4-Q8 gpt-oss-20b-MXFP4-Q8` \u2014 3 reading(s) under echo-v1 is what this seat requires"
     },
     "code": {
       "model": "Qwen3-Coder-30B-A3B-Instruct-MLX-4bit",
@@ -85,7 +78,7 @@
       "objective": "decode_tps",
       "value": 83.92,
       "source": "MEASURED",
-      "n_readings": 3,
+      "n_readings": 5,
       "gate": null,
       "served_ctx": 131072,
       "status": "PROVISIONAL",

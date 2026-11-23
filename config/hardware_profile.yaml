@@ -78,18 +78,40 @@ qualification:
   # ONE HOME. The adopted version is declared HERE and nowhere else. config/dependencies.yaml POINTS at this block
   # for the engine's identity rather than restating a version (D-3034: a fact in two places is a fact in neither).
   adopted:
-    version: 0.8.0rc1
+    version: 0.8.1
     #: The BUNDLE BUILD, recorded as adoption PROVENANCE. The gate rows key on the version STRING alone, so two
     #: builds sharing a string are indistinguishable to every reader in this tree - the build number is what makes
     #: the adoption a pinned object rather than a name (residual named as BUG-1530).
-    build: '3731'
-    adopted_on: '2026-11-16'
+    build: '3845'
+    adopted_on: '2026-11-23'
     why: >-
-      The owner directed the 0.7.3 -> 0.8.0rc1 upgrade deliberately and every dependency was moved with it; the
-      instrument has since been measured to reproduce itself exactly across two independent registrations; and it
-      is the ONLY engine installed. An RC that is the deliberately-adopted, measured-stable, currently-installed
-      engine is this harness's ruler. Its semver suffix is recorded below as an ANNOTATION a reader can weigh - it
-      is not a disqualifier, because a label is not a measurement.
+      MOVED BY OWNER WORD on 2026-11-23 ("move the pin ... so do it yourself"), and moved in the SAME commit as the
+      re-gated verdicts so no window exists where the declared instrument and the running one differ (D-3629
+      clause 6). WHAT CHANGED UNDER IT: four installs in one day (0.8.3, 0.8.2, 0.8.1, plus 0.8.0rc1's silent crash
+      inside the 8k cell, which made 0.8.0rc1 ineligible at any speed), and this pin was still naming the build the
+      box had not run since 12:40 - the gap named as BUG-1708, where the currency conjunct that would have caught it
+      is the deferred residual T-452. WHY 0.8.1 AND NOT 0.8.2: D-3629 applied - code-cell decode 45.79 (n=3, clean
+      pool) is -0.9% from 0.8.2 and -2.5% from the ineligible 0.8.0rc1, inside both the 3.0% band and the 3.0%
+      resolution floor, with no seat-critical cell down more than 1.2%, and it is the newest build meeting all of
+      that. WHAT THIS ADOPTION COSTS AND DOES NOT CLAIM: every verdict measured under 0.8.0rc1 stops conferring a
+      seat until it is re-recorded on this ruler - so the plan_quality and reviewing_verdict readings were re-taken
+      under 0.8.1 in this same act, and a seat whose gate did NOT reproduce reads PROVISIONAL with the gate's own
+      reason, NEVER with a withheld face. It does not claim 0.8.1 is faster than 0.8.0rc1 (it is not) and it does
+      not claim the old verdicts were wrong - only that they were produced by an instrument this harness no longer
+      declares.
+      THE RE-GATE RAN, AND ITS RESULT IS PART OF THE ADOPTION RATHER THAN A FOOTNOTE TO IT (2026-11-23, engine
+      0.8.1/b3845): plan_quality PASSED on Qwen3.6-35B-A3B-oQ4e-mtp (acc 0.875, n=24, false_approve 0.0) so `plan`
+      and `analyze` re-derive QUALIFIED; reviewing_verdict FAILED on gpt-oss-20b-MXFP4-Q8 (false_approve 0.1667 =
+      4/24 against a 0.10 ceiling, having read 2/24 twice under 0.8.0rc1 on the SAME instrument digest
+      de1cd9a9e74d2dd8) so `review` is UNCALIBRATED - no row under this ruler passes its gate, and NONE of the other
+      declared reviewers does either (gemma-4-E4B FAILs, Qwen3.6-35B-6bit is lineage-barred by D-3176, Ornith and
+      Phi-4 have no verdict history at this instrument). The seat is EMPTY of a model, not HIDDEN: the face names the
+      gate's own numbers. This adoption therefore costs the reviewer seat until a candidate passes under 0.8.1 - a
+      choose-a-reviewer decision (T-362/T-363/T-371), NOT a reason to roll the engine back (D-3629 clause 6) and not
+      something the 2-item difference can be argued away by: at temperature 0.0 on the suite path the draw is
+      deterministic (a 3-replicate experiment measured 30/30 rows byte-identical; the 0.8.0rc1 pair reproduced twice),
+      so the drop is a property of the (model x build) pair. The live R5 gate is unaffected - scripts/r5_review_gate.py
+      reads no seat, so verdicts keep flowing; what is missing is the STATEMENT that the reviewer is qualified.
   # HOW A VERSION STRING IS CLASSIFIED, declared rather than parsed by a rule hidden in code (C12). The version is
   # split at the first character that is not a digit or '.', and the TAIL is matched against these marks, in this
   # order, case-insensitively and by PREFIX (so 'rc1' and 'rc.1' both read as rc). No tail at all = final.

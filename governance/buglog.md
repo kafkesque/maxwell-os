@@ -12,11 +12,11 @@ measurement so the next act can be a single, attributable one.
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1725 decisions (census stamp ada25f6cd9ed251f, 2026-11-19) · 1550 bugs (405 open / 1143 closed / 2 held; highest OPEN = BUG-1708) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1725 decisions (census stamp ada25f6cd9ed251f, 2026-11-19) · 1551 bugs (406 open / 1143 closed / 2 held; highest OPEN = BUG-1709) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1725 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 973 · ⚖ ratified 168 | closed: ✅ resolved 453 · ⚪ superseded 27 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1725, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 405 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 14 · 🟧 HIGH 125 · 🟨 MED 213 · 🟩 LOW 53 · UNLABELLED 0 (BUG-757) of 405 open.
+> Open BUGS by severity (population = the census's 406 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 14 · 🟧 HIGH 125 · 🟨 MED 213 · 🟩 LOW 54 · UNLABELLED 0 (BUG-757) of 406 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -69,7 +69,7 @@ measurement so the next act can be a single, attributable one.
 >
 > **Open bugs, most severe first:** 🟥 BUG-1679 · 🟥 BUG-264 · 🟥 BUG-464 · 🟥 BUG-465 · 🟥 BUG-468 · 🟥 BUG-475 · 🟥 BUG-484 · 🟥 BUG-524 · 🟥 BUG-559 · 🟥 BUG-638 · 🟥 BUG-642 · 🟥 BUG-650.
 >
-> _the face is a VIEW: 12 of 405 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 406 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 <!-- GOV-INDEX:END -->
 
 <!-- GOV-HISTORY:START (D-2981/D-2986) - below this line a face makes NO LIVE CLAIM: the INDEX sections are declared HAND INDEXES (row-joined on every run of the rail, never the authority) and the rest is DATED HISTORY (append-only). The DERIVED block above is the ONE authority for the current state. -->
@@ -59293,3 +59293,115 @@ verdict, and the verdict never moved. That 0.8.1 is the instrument to adopt — 
 is the build the rule currently lands on. That the deferral of (b) was wrong when it was taken — it was the only
 honest option inside a review cap, and it is recorded here as debt with a named remedy rather than as a defect of
 judgement.
+
+## BUG-1708 (HIGH, PARTIAL 2026-11-23b) — THE PIN MOVED AND THE RAIL THAT WATCHES IT NOW PASSES: `adopted 0.8.1/b3845 == live`, the re-gate restored `plan`+`analyze`, and it EMPTIED the reviewer seat — a real, reproducible cost the pin is not allowed to hide
+
+**Act performed on the owner's word** ("move the pin ... so do it yourself"): `qualification.adopted` is now
+`{version: 0.8.1, build: '3845', adopted_on: '2026-11-23'}`, landed in the SAME commit as the re-gated verdicts so no
+window exists where the declared instrument and the running one differ (D-3629 clause 6). It was ONE edit — exactly
+the blast radius the base entry measured before anyone paid for it.
+
+**THE RAIL THE BASE ENTRY ASKED FOR ALREADY EXISTED, AND NOBODY RAN IT.** `scripts/check_dependency_drift.py`'s
+`adopted_matches_live` check ("DONE iff the adopted version AND build both equal the LIVE pair") is fix item 3, and it
+was written and reading TODO. That is what a declared-but-unwatched conjunct looks like: the reader existed, the
+boundary that acts on it did not. Proven in both directions (D-2646): before the edit —
+`adopted 0.8.0rc1/b3731 != live 0.8.1/b3845`, rc=1 DRIFT; after it —
+`adopted 0.8.1/b3845 == live 0.8.1/b3845` (live pair from ONE plist read, T-454), and `--plan --dependency omlx`
+prints `DONE adopt`. The residue is not the check, it is that no unattended boundary runs it; that is the next step,
+recorded rather than described as done.
+
+**THE RE-GATE, both suites, engine 0.8.1, one draw each (nothing here is inferred):**
+  * `plan_quality` / Qwen3.6-35B-A3B-oQ4e-mtp — **PASS** acc=0.875 n=24 margin=+0.375 false_approve=0.0 unparsed=0,
+    125 s → `plan` and `analyze` re-derive **QUALIFIED** under the adopted ruler.
+  * `reviewing_verdict` / gpt-oss-20b-MXFP4-Q8 — **FAIL** acc=0.8542 n=48 false_approve=0.1667 (4/24)
+    false_reject=0.0833 false_insufficient=0.0417 unparsed=0, 585 s, reasons `false_approve=0.1667 > 0.10`
+    → `review` is **UNCALIBRATED**.
+
+**THE BASE ENTRY WAS PART-WRONG, IN BOTH DIRECTIONS, AND BOTH ARE RECORDED.** It predicted all three gated seats drop
+to PROVISIONAL. `plan` and `analyze` instead came back QUALIFIED because their ruler was re-drawn in the same act.
+`review` went LOWER than predicted — UNCALIBRATED, not PROVISIONAL — because `roles.review.require_gate: r5_review`
+holds and the gate filter drops a model whose **latest** verdict is not True. Seats stay FILLED otherwise: `brain`,
+`code`, `classify` are ungated by declaration (D-3189 limb c) and read PROVISIONAL as they always did.
+
+**IT ALSO FALSIFIED THE BASE ENTRY'S OWN "NOT CLAIMED" PARAGRAPH, WHICH SAID THE VERDICT NEVER MOVED.** It moved:
+same instrument digest `de1cd9a9e74d2dd8`, same model, same n=48, temperature 0.0 — 0.8.0rc1 read false_approve
+0.0833 (2/24) TWICE, two hours apart, to the last digit; 0.8.1 reads 0.1667 (4/24). The accuracy that entry said
+nothing measured is now measured, and it fell 0.8958 → 0.8542.
+
+**ATTRIBUTION: the build, not the draw — with the falsifier named.** Two independent supports that the greedy suite
+path is deterministic: that 0.8.0rc1 double-run, and the recorded 3-replicate experiment (30/30 rows byte-identical
+across three models at 0.0). What is NOT claimed is a direct replicate on 0.8.1 — one was attempted and the door
+REFUSED it (`done in 39s, 0 new results`), because `_done_keys()` keys a cell `model|suite|id|fp` and a measured cell
+is never re-measured. `--rerun-tag` is the recorded remedy for that (BUG-1041 lineage) and it does not exist; until it
+does, "reproducible" rests on the two supports above, NOT on a 0.8.1 replicate. Stated, because the whole point of
+this bug is that a claim must name the instrument and the condition that produced it.
+
+**AND THE REFUSAL IS SILENT IN THE WORST WAY — this act caught it, so it is recorded rather than tidied.** The refused
+run still WROTE a gate row (ts 15:47:20) whose every field is byte-identical to the first (15:42:11) EXCEPT `ts`; the
+two rows differ in nothing else, at all. A later reader counting rows would conclude the 0.8.1 FAIL was REPLICATED
+TWICE. It was not: the second row re-POOLS the same 48 item draws in 39 s with zero model calls, so the ledger now
+carries a face that LOOKS like repetition and is in fact one draw stamped twice — BUG-492's class inverted (a
+confirmation that confirms only the ledger). This is why BUG-1199 is not housekeeping: until `--rerun-tag` exists,
+`r5_review_gate_bench.jsonl` row count is not evidence of repetition, and any future claim of the form "measured twice"
+must name distinct `ts` AND distinct item draws, which this suite cannot currently produce.
+
+**CONSEQUENCE, plainly: under the adopted ruler this host has NO eligible reviewer.** The latest `r5_review` verdict
+per declared reviewer (read from `calib_reading.gates`, no re-derivation): gpt-oss-20b FAIL under 0.8.1; gemma-4-E4B
+FAIL under 0.8.0rc1; Qwen3.6-35B-6bit **PASS but under 0.8.0rc1 AND lineage-barred by D-3176** (the generator is
+Qwen3-Coder); Phi-4-mini, Devstral, Seed-OSS, Ornith FAIL with **no engine field at all** (under NO ruler, BUG-1520).
+**The R5 GATE IS NOT DOWN.** `scripts/r5_review_gate.py` reads no seat and no qualification row (verified by grep for
+`model_roles|seat|qualif|PROVISIONAL` — two hits, both prose), so verdicts keep flowing to the same reviewer they
+always used. What is absent is the STATEMENT that the reviewer is qualified. That distinction is the whole reason this
+is a HIGH governance defect and not an outage.
+
+**WHY THE DOCTRINE IS VINDICATED RATHER THAN BLAMED.** Keying quality evidence to the build looked over-strict: the
+object being measured is the MODEL. The measurement says otherwise — the same model on the same instrument reads 2/24
+and 4/24 depending on the build. A harness that ignored the engine would be SEATING a reviewer at 0.0833 while it
+actually reads 0.1667, which is BUG-1515's false pretence with a friendlier number. The cost of the doctrine is that
+every install re-opens every gated seat; that cost is a decision, not a reason to unlearn the finding.
+
+**Cost paid, measured.** `--plan --dependency omlx` now reads **2 DONE / 3 TODO**: `adopt` DONE, `face` DONE
+(`face 0.8.1 == adopted 0.8.1`); `readings` TODO with five candidates at **0/3 receipts under 0.8.1** (Qwen3.8-27B-MTP4,
+Qwen3.8-27B-MLX-4bit, Qwen3.6-35B-A3B-6bit, gemma-4-E4B, Phi-4-mini — each marked UNDERIVED rather than given an
+invented prompt size, D-3273); `gates` TODO with `r5_review 0 PASS under 0.8.1, 1 row carries that ruler and NONE
+passed`; `claim` TODO (`check_seat_claim.py --check` rc 1).
+
+**Open, and NOT this bug's to fix.** (1) Who reviews under 0.8.1 — a choose-a-candidate decision on the declared
+second-verifier lane (T-362 grow the REJECT-gold population, T-363/T-371 the owner's word on a new download). Rolling
+the engine back is refused: D-3629 clause 6, and one install costs another full invalidation (41/21/15 rows already
+dropped by engine this week). (2) The 5 candidates' populations. (3) Making `adopted_matches_live` run unattended at a
+boundary that acts, so the pin can never again describe a build the box does not run.
+
+## BUG-1709 (LOW) — the seat face's REMEDY names an act that cannot fix the named cause: an UNCALIBRATED seat that is empty because its GATE FAILED tells the operator to run `--record`, which measures SPEED (2026-11-23)
+
+**Measured 2026-11-23 15:52**, on this act's own output. `config/model_roles.yaml` (generated by
+`hardware_calibrate.py --write`, never hand-edited) says of the review seat:
+
+    "source": "UNCALIBRATED",
+    "why": "no MEASURED receipt on this hardware+engine clears this role's gate: run
+            `python3 scripts/hardware_calibrate.py --record gpt-oss-20b-MXFP4-Q8 ×3` — 3 reading(s) under echo-v1 is
+            what this seat requires"
+
+**Every clause of that is false as a diagnosis.** gpt-oss HAS three MEASURED readings under 0.8.1 (pt 2144-2149, inside
+the 15% size tolerance); what it lacks is a gate verdict that is True — `reviewing_verdict` FAILED at false_approve
+0.1667. The prescribed act buys SPEED readings and would leave the seat exactly as empty. The CONSOLE gets this right
+and the FACE does not: `hardware_calibrate.py`'s role block prints a second line naming the real remedy
+(`tools/model_eval_suite.py --suites reviewing_verdict --models ...`), but the `why` written to the face is built at
+line 395 from `unmeasured_remedy(cfg, name)` alone, and that helper (scripts/lib/calib_reading.py:634) knows only how
+to ask for readings.
+
+**The reason string cannot distinguish the two causes it collapses**: no receipts (a `--record` fixes it) versus
+receipts present and the latest gate verdict False (a `--record` cannot). The mechanism that makes this common is
+`calib_reading.gates()`: it takes the LATEST verdict per (gate, model) with **no engine filter**, so a FAIL taken under
+an older ruler silently excludes a model and the cause never reaches the face. The asymmetry is benign in the other
+direction — a stale PASS is caught downstream by `seat_status()`'s LEGITIMACY conjunct — which is why this is a naming
+defect, not a verdict defect: no seat is wrongly filled by it.
+
+**Fix sketch (one act, both files, controls in both directions).** (i) carry the CAUSE on the face: when the pool was
+dropped by the gate rather than by absent receipts, say so and name the verdict, its engine and its ts; (ii) append the
+gate-evidence command the console already composes at line ~563 to the `why` written at line 395; (iii) a control that
+fails on the pre-fix revision — a fabricated candidate with 3 readings and a False gate must produce a `why` that does
+NOT contain `--record` as the remedy, and must name the gate. **Not fixed here on purpose**: the change is inside
+`scripts/hardware_calibrate.py`, whose whole-file review has failed four times (two INSUFFICIENT, two REJECT on the same
+cross-file blind spot), so folding it into the pin-move act would put an unreviewable diff in the same commit as a
+protected-config change.

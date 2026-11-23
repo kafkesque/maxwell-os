@@ -1575,3 +1575,46 @@ Owner instruction, verbatim: *"whenever you fix bugs avoid convoluted fix (codif
 BUG-1704's control asserted `"evicts between roles" in over["note"]` — the false claim, locked in. BUG-1706's year
 control built its two texts from different words, so it only ever proved that a fact speaks when content is silent.
 Both suites were GREEN. **A green suite is evidence about the tests, not about the code.**
+
+
+---
+
+## WORKING RULE (owner word, 2026-11-23) — EVERY EXPENSIVE FAILURE IS ONE DEFECT: A CLAIM THAT CANNOT NAME THE INSTRUMENT, THE CONDITION OR THE LEVEL THAT PRODUCED IT
+
+**Accepted by the owner the same day it was observed**, after a sitting in which four separate bugs turned out to be
+the same shape:
+
+* **BUG-1703** — a rate receipt declared exclusive EXECUTION and said nothing about RESIDENCY, so a reading taken with
+  four models resident was poolable with one taken from a clean pool. Measured cost of the missing condition on the
+  same build, same cell, same session: prefill 3.4%, decode 1.5%.
+* **BUG-1708** — `qualification.adopted` named 0.8.0rc1/3731 while the box ran 0.8.1/3845, and the ONE conjunct that
+  would notice (CURRENCY) was the deferred residual T-452. Three seats read QUALIFIED on an instrument that was not
+  running them.
+* **BUG-1706** — `classify()` decided on CONTENT before reading DECLARED facts: an identity claim that could not name
+  its LEVEL (work vs expression), so five works would have been retired as copies of a different expression.
+* **BUG-1704** — a report asserted "the engine evicts between roles": a claim about ENGINE behaviour that its
+  instrument never measured, and that was false on the host it printed on.
+
+**The remedy that worked every time is two things, not more checks: ONE DECLARED HOME, and ONE CONTROL THAT CAN FAIL.**
+
+**The test, applied BEFORE a claim is written or believed:**
+1. **WHAT INSTRUMENT?** Name the engine version AND build that produced it. "The engine" is not an instrument; a
+   version string without a build is a name, not a pinned object (BUG-1530).
+2. **WHAT CONDITION?** Residency, configuration digest, fixture, prompt size, concurrency. A figure whose condition is
+   unstated is a reading of an unknown experiment (BUG-1703). The condition must also be one the harness can CONTROL
+   or honestly declare it cannot — `as_is` is allowed; a silent default is not.
+3. **WHAT LEVEL?** For identity: work / expression / manifestation / item (D-3628). For measurement: execution /
+   residency / memory. A rule that cannot say its level is a rule about to be wrong at another one.
+4. **WHERE IS ITS ONE HOME?** The value lives in exactly one declared place; every other reference POINTS at it. A
+   restated fact is a fact in neither place (D-3034), and two homes is how a pin rots unnoticed.
+5. **WHAT CONTROL FAILS WITHOUT THE FIX?** It must fail on the pre-fix revision materialised from git (D-2646), and it
+   must assert the OPPOSITE of the bug — never the bug's own words (BUG-1704's control asserted the false phrase).
+   **If you cannot write a control that fails, the claim is not yet a claim: it is prose.**
+
+**Corollary — the same defect wearing four different names is a signal, not a coincidence.** When two or three
+"unrelated" bugs in one sitting share this shape, stop fixing instances and fix the missing declaration. That is the
+difference between a session that closes four bugs and a session that closes one class.
+
+**Cost of ignoring it, measured today:** four installs, four receipt-population invalidations, four ~30-minute
+re-seats, and one 40-minute crash whose cause the receipt could not state. All of it was the price of claims that
+could not name what produced them.

@@ -2,21 +2,21 @@
   "schema_version": "1.2",
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
-  "total_ids": 1550,
-  "open_n": 405,
+  "total_ids": 1551,
+  "open_n": 406,
   "closed_n": 1143,
   "held_n": 2,
   "c15_threshold": 5,
   "c15_must_append_to_handoffs": true,
   "divergent_n": 0,
-  "must_fix_n": 405,
+  "must_fix_n": 406,
   "waived_n": 0,
   "waived": [],
   "waiver_expired": [],
   "waiver_faults": [],
   "waiver_decision": "D-3613",
   "retake_n": {
-    "new_missing": 6,
+    "new_missing": 7,
     "legacy_missing": 352
   },
   "retake_gate_after_id": "BUG-1620",
@@ -4713,18 +4713,35 @@
     {
       "id": "BUG-1708",
       "title": "(HIGH) \u2014 the harness's declared INSTRUMENT is a build it no longer runs: `qualification.adopted` says 0.8.0rc1/3731 while the box is on",
-      "events": 1,
+      "events": 2,
       "retake": false,
       "artifacts": [
+        "check_seat_claim.py",
         "config/dependencies.yaml",
         "config/hardware_profile.yaml",
         "decisions.yaml",
         "hardware_calibrate.py",
         "pipeline_config.yaml",
         "r5_review_gate.yaml",
+        "r5_review_gate_bench.jsonl",
         "rail_registry.yaml",
+        "scripts/check_dependency_drift.py",
         "scripts/hardware_calibrate.py",
+        "scripts/r5_review_gate.py",
         "task_register.yaml",
+        "tools/model_eval_suite.py"
+      ]
+    },
+    {
+      "id": "BUG-1709",
+      "title": "(LOW) \u2014 the seat face's REMEDY names an act that cannot fix the named cause: an UNCALIBRATED seat that is empty because its GATE FAILED",
+      "events": 1,
+      "retake": false,
+      "artifacts": [
+        "config/model_roles.yaml",
+        "hardware_calibrate.py",
+        "scripts/hardware_calibrate.py",
+        "scripts/lib/calib_reading.py",
         "tools/model_eval_suite.py"
       ]
     }

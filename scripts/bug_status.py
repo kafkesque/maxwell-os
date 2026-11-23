@@ -737,8 +737,14 @@ def carries_retake(evidence: str, prefixes: tuple[str, ...]) -> bool:
 #: So one act that archives the 352 would declare 296 live defects to be history - D-3547's mute, at register scale.
 BUCKET_PRESENT = "artifact present"
 BUCKET_ABSENT = "artifact absent"
+BUCKET_OUTSIDE = "named outside the tree"
 BUCKET_NO_ARTIFACT = "no artifact named"
-BUCKET_ORDER = (BUCKET_PRESENT, BUCKET_ABSENT, BUCKET_NO_ARTIFACT)
+BUCKET_ORDER = (BUCKET_PRESENT, BUCKET_ABSENT, BUCKET_OUTSIDE, BUCKET_NO_ARTIFACT)
+#: A path this repository cannot see. MEASURED 2026-11-24, the correction that stopped a wrong retire: of the 8 ids
+#: the first cut called ABSENT, FIVE name `~/.../oMLX/config.json`, `/Applications/...` or `/tmp/x.sh` - real paths
+#: in the operator's HOME, which the tree cannot read. "I cannot see it" is not "it expired", and the first cut's
+#: print called that population "candidates for a TOMBSTONED event": a phrasing that invited exactly the wrong act.
+OUTSIDE_PATH_RE = re.compile(r"(?<![\w.])/(?:Users|Volumes|Applications|private|tmp|opt|usr|etc|var)/|(?<![\w.])~/")
 _artifact_roots: list[Path] | None = None
 
 
@@ -764,16 +770,22 @@ def artifact_exists(token: str, roots: list[Path] | None = None) -> bool:
 
 
 def retake_bucket(title: str, evidence: str, exists=artifact_exists) -> str:
-    """Which population a no-re-take id belongs to (FT-2 move 1): PRESENT | ABSENT | NO_ARTIFACT.
+    """Which population a no-re-take id belongs to (FT-2 move 1): PRESENT | ABSENT | OUTSIDE | NO_ARTIFACT.
 
     It is a READING, never a verdict. ABSENT says every artifact-shaped token in the entry's OWN text is gone from
-    the tree - not that the defect was imaginary, because a bug may name its surface in prose the tokenizer cannot
-    see. That is why a retire drawn from this bucket is still confirmed by a reader before it is written.
+    the tree AND the entry names no path outside it - not that the defect was imaginary, because a bug may name its
+    surface in prose the tokenizer cannot see. OUTSIDE is the bucket that keeps ABSENT honest: a home-directory or
+    /Applications path is a real subject this tree cannot read, so it can neither confirm nor retire it. That is why
+    a retire drawn from ABSENT is still confirmed by a reader before it is written - and why the first cut of this
+    instrument (8 "candidates", 5 of them naming `~/.../oMLX/config.json`) retired nothing.
     """
-    toks = tokens(" ".join([str(title or ""), str(evidence or "")]))
-    if not toks:
-        return BUCKET_NO_ARTIFACT
-    return BUCKET_PRESENT if any(exists(t) for t in toks) else BUCKET_ABSENT
+    text = " ".join([str(title or ""), str(evidence or "")])
+    toks = tokens(text)
+    if toks and any(exists(t) for t in toks):
+        return BUCKET_PRESENT
+    if OUTSIDE_PATH_RE.search(text):
+        return BUCKET_OUTSIDE
+    return BUCKET_ABSENT if toks else BUCKET_NO_ARTIFACT
 
 
 def bucket_controls() -> int:
@@ -790,6 +802,12 @@ def bucket_controls() -> int:
         ("see scripts/no_such_artifact.py", BUCKET_ABSENT, "an artifact that is gone was not read as ABSENT"),
         ("no path at all, only prose", BUCKET_NO_ARTIFACT, "prose naming no artifact was not read as NO_ARTIFACT"),
         ("", BUCKET_NO_ARTIFACT, "an EMPTY body was taken for a named subject"),
+        #: the correction of 2026-11-24: a HOME path is unreadable here, never "expired" - and a token that DOES
+        #: resolve still wins, so the bucket cannot hide a live subject behind an unrelated out-of-tree path.
+        ("see scripts/no_such_artifact.py and ~/.omlx/config.json", BUCKET_OUTSIDE,
+         "an out-of-tree subject was read as ABSENT (the retire that measurement refused)"),
+        ("see scripts/bug_status.py and ~/.omlx/config.json", BUCKET_PRESENT,
+         "a resolving artifact was overridden by an unrelated out-of-tree path"),
     )
     for body, want, why in cases:
         got = retake_bucket("a title", body, exists)
@@ -946,13 +964,15 @@ def main() -> int:
         print("  " + BUCKET_PRESENT.ljust(18) + str(len(buckets[BUCKET_PRESENT])).rjust(4)
               + "  the surface the entry reports on EXISTS in the tree today - real work, not memory")
         print("  " + BUCKET_ABSENT.ljust(18) + str(len(buckets[BUCKET_ABSENT])).rjust(4)
-              + "  EVERY artifact the entry names is GONE: the population expired by itself (D-3547) - each still"
-              + " confirmed by a reader before a retire is written")
+              + "  EVERY named artifact is gone from the tree AND no path outside it is named: the population expired"
+              + " by itself (D-3547). A REVIEW list, never a retire list - a reader confirms each first")
+        print("  " + BUCKET_OUTSIDE.ljust(18) + str(len(buckets[BUCKET_OUTSIDE])).rjust(4)
+              + "  names a path this tree CANNOT see (~/, /Applications/, /tmp/): neither confirmed nor retirable here")
         print("  " + BUCKET_NO_ARTIFACT.ljust(18) + str(len(buckets[BUCKET_NO_ARTIFACT])).rjust(4)
               + "  prose only, of which " + str(empty_by_bucket[BUCKET_NO_ARTIFACT])
               + " carry an EMPTY body: a re-take needs a subject first")
         if buckets[BUCKET_ABSENT]:
-            print("  candidates for a TOMBSTONED event (verify each before writing): " + ", ".join(buckets[BUCKET_ABSENT]))
+            print("  REVIEW list for the ABSENT set (confirm each before any retire): " + ", ".join(buckets[BUCKET_ABSENT]))
         return 0
     divergent = [b for b in bugs.values() if b["status"] in ("open", "held") and b.get("divergent")]
     # D-3613 clause 2: the FIX | WAIVED split. MUST_FIX is the register's open population MINUS the waivers that

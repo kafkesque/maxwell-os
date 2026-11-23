@@ -86,3 +86,20 @@ open`, rc 0. Divergence rail rc 0, register 1,562 ids / 411 open / 1,149 closed 
 
 The 1712 reading is the one to carry forward: the draw-noise class (BUG-1710) reaches **abstentions**, not just
 verdicts, on 30 cold draws already in `governance/r5_reviews.jsonl` — no new call required.
+
+### A number this doc got wrong for one hour, and the number that replaces it
+
+The gate prints `ceilings 0 / 357`, and 357 is the **declared ceiling** for legacy ids — it was read here as a
+*measurement* and reported as "357 → 352, the shrink-only direction". There was no 357-to-352 movement: the legacy
+READING is **352**, and it was never 357 at any point today. The real finding is bigger and worse than the one that
+was mis-stated: **352 of the 411 open bugs carry no way to re-take them.** By the register's own words (D-3597) that
+makes 86% of the open register *memory rather than findings*, which is the most honest single explanation of the pace
+available anywhere in this tree. It is a policy question (close them as archived memory, or declare them out of scope),
+not a rail question, and it is not decided here.
+
+Attribution was also checked rather than assumed, because a re-take line that satisfies the WRONG bug would be a
+silent false green: `scan()` was driven over the register directly and the ten blocks are held by exactly the ten
+intended ids, `unexpected: []`, `targets missing: []`. The gate also already implements "the last header wins" for
+status, so **F5 as originally framed is not needed** — the mechanism is correct. What misleads is the RESPONSE TEXT
+("add the one line that re-measures the headline number"), which is unsafe advice for the six PARTIAL ids. The repair
+is a string, not a rule.

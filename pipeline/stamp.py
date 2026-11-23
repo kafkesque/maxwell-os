@@ -16,6 +16,23 @@ Usage:
 
     # Manual stamp:
     stamped = stamp_record({"principle_text": "..."}, gen_model="Qwen3-Coder-30B-A3B")
+
+    # Stage SIDECARS (BUG-614/D2485/T-410) — three families, one home, all crash-safe and read-back verified:
+    from pipeline.stamp import (stage_code_fingerprint, write_stage_code_fingerprint,
+                                write_stage_input_fingerprint)
+    write_stage_code_fingerprint(checkpoint, "stage6")            # which CODE wrote this checkpoint
+    write_stage_input_fingerprint(checkpoint, "stage6",           # which INPUT FACE it read
+                                  {"s5_checkpoint": str(s5), "s5_checkpoint_sha256": digest})
+
+WHERE EACH FAMILY IS READ, so a writer cannot be changed without its reader in view:
+    * `<ckpt>.code_fingerprint`          -> check_stage_code_fingerprint / read_stage_code_fingerprint (resume gates)
+    * `<ckpt>.input_fingerprint.json`    -> scripts/verify_declared_inputs.py (C-3 hash claim) AND
+                                            scripts/check_stage_lineage.py (the S4 -> S5 -> S6 join)
+The input declaration's SUFFIX is not spelled here: it is read from
+`config/verify_declared_inputs.yaml#fingerprint_suffix`, the config the verifier already scans, so the writer and the
+reader cannot drift apart (C12). Every writer in this module goes through `pipeline.io_guard.safe_write` (C6) and then
+PARSES ITS OWN BYTES BACK, removing the sidecar when it cannot vouch for it — the honest state is a verified
+declaration or none.
 """
 
 import ast
@@ -417,6 +434,131 @@ def read_stage_code_fingerprint(checkpoint_path, *, suffix: str = ".code_fingerp
         return (json.loads(sidecar.read_text(encoding="utf-8")) or {}).get("fingerprint_id")
     except Exception:
         return None
+
+
+# ── D2485 / D-2938 / T-410: a stage DECLARES the INPUT FACE it read ────────
+# S5 has declared its S4 input since D2485 (BUG-362), and that declaration is what makes the S4 -> S5
+# edge VERIFIABLE rather than assumed. S6 declared nothing: its `.code_fingerprint` carries only
+# {fingerprint_id, stage_key} BY DESIGN (it answers "which code wrote this", never "which face"), so the
+# S6 -> S5 edge was UNDECLARED. MEASURED 2026-11-23 (scripts/check_stage_lineage.py): 1,049 S6 rows could
+# not be attributed for six weeks because nothing recorded which S5 bytes S6 read.
+#
+# THE CONVENTION IS NOT THIS FILE'S TO INVENT (C12). `scripts/verify_declared_inputs.py` already scans every
+# `<x>.input_fingerprint.json` under `knowledge pipeline` and verifies that a key naming a path pairs with
+# `<key>_sha256`. So the payload below obeys THAT reader, and the SUFFIX is read from THAT reader's config
+# (`config/verify_declared_inputs.yaml#fingerprint_suffix`) instead of becoming a third literal in the tree.
+
+_INPUT_CFG: dict | None = None
+
+
+def _input_fingerprint_config() -> dict:
+    """Load config/verify_declared_inputs.yaml once per process (memoized) - the verifier's OWN config."""
+    global _INPUT_CFG
+    if _INPUT_CFG is None:
+        import yaml as _yaml
+        cfg_path = Path(__file__).resolve().parent.parent / "config" / "verify_declared_inputs.yaml"
+        with open(cfg_path, encoding="utf-8") as fh:
+            _INPUT_CFG = _yaml.safe_load(fh) or {}
+    return _INPUT_CFG
+
+
+def input_fingerprint_suffix() -> str:
+    """The sidecar suffix, taken from the config the VERIFIER reads, so writer and reader cannot drift (C12).
+
+    An empty/missing key is refused (C16): a writer that invents its own sidecar name would land a file
+    the verifier never scans, which is the "declared, not wired" class this module exists to remove.
+    """
+    suffix = str(_input_fingerprint_config().get("fingerprint_suffix") or "").strip()
+    if not suffix:
+        raise RuntimeError(
+            "verify_declared_inputs.yaml#fingerprint_suffix is empty - refusing to invent a sidecar name (C16)"
+        )
+    return suffix
+
+
+def stage_input_fingerprint_path(checkpoint_path) -> Path:
+    """Where a stage declares the INPUT FACE it read: beside its checkpoint, under the verifier's suffix."""
+    return Path(str(checkpoint_path) + input_fingerprint_suffix())
+
+
+def write_stage_input_fingerprint(
+    checkpoint_path,
+    stage_key: str,
+    inputs: dict,
+    *,
+    informational: dict | None = None,
+) -> str:
+    """Declare the input face a checkpoint was computed against. Returns the fingerprint id, or ``""``.
+
+    ``inputs`` must obey the verifier's convention: a key naming a path pairs with ``<key>_sha256``. The
+    digest is expected to have been taken over the EXACT bytes the stage parsed (see
+    ``stage6_commit.load_stage5_fbs_with_digest``), because a digest taken in a second read cannot vouch
+    for the rows that were actually used.
+
+    Crash-safe through ``io_guard.safe_write`` (C6, BUG-1240: one temp-name home) and VERIFIED by parsing
+    the file back, because a byte count proves the length and not the content. An unverifiable write REMOVES
+    the sidecar rather than leaving a file nobody can vouch for (the same reasoning as
+    ``write_stage_code_fingerprint``): the honest state is either a verified declaration or none.
+    """
+    canonical = json.dumps(inputs, sort_keys=True, default=str)
+    fp = hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+    sidecar = stage_input_fingerprint_path(checkpoint_path)
+    sidecar.parent.mkdir(parents=True, exist_ok=True)
+    payload = {
+        "schema_version": "1",
+        "fingerprint_id": fp,
+        "stage_key": stage_key,
+        "input": inputs,
+        "informational": dict(informational or {}),
+    }
+
+    from pipeline.io_guard import (  # noqa: PLC0415 - import at use, keeps stamp importable alone
+        safe_write,
+    )
+
+    try:
+        # shrink_guard=False: one small record, replaced wholesale by design (a fingerprint legitimately
+        # SHRINKS when an upstream face does), so the partial-STATE guard does not apply to it.
+        safe_write(sidecar, json.dumps(payload, sort_keys=True, default=str) + "\n", shrink_guard=False)
+    except (OSError, ValueError) as exc:
+        print(
+            f"   ⚠️  {sidecar.name} write failed: {type(exc).__name__}: {exc} - NO input declaration "
+            f"persisted, so the {stage_key} -> upstream edge cannot be verified (C16: loud, not fatal)",
+            file=sys.stderr,
+            flush=True,
+        )
+        return ""
+
+    try:
+        read_back = json.loads(sidecar.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        read_back = {"_unreadable": f"{type(exc).__name__}: {exc}"}
+    if read_back.get("fingerprint_id") != fp or read_back.get("stage_key") != stage_key:
+        print(
+            f"   ⚠️  {sidecar.name} read-back MISMATCH (wrote {fp[:16]}/{stage_key}, read "
+            f"{str(read_back.get('fingerprint_id'))[:16]}/{read_back.get('stage_key')}) - removing the "
+            "unverifiable declaration so no false state survives (C16)",
+            file=sys.stderr,
+            flush=True,
+        )
+        try:
+            sidecar.unlink()
+        except OSError:
+            pass
+        return ""
+    return fp
+
+
+def read_stage_input_fingerprint(checkpoint_path) -> dict | None:
+    """Return a stage's declared input fingerprint document, or None when absent/unreadable."""
+    sidecar = stage_input_fingerprint_path(checkpoint_path)
+    if not sidecar.exists():
+        return None
+    try:
+        doc = json.loads(sidecar.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    return doc if isinstance(doc, dict) else None
 
 
 def check_stage_code_fingerprint(checkpoint_path, stage_key: str, *, suffix: str = ".code_fingerprint") -> None:

@@ -545,6 +545,78 @@ def declared_hygiene() -> dict:
     return cfg()
 
 
+def expire_declaration(
+    doc: dict,
+    tid: str,
+    because: str,
+    date: str,
+    *,
+    exists: Callable[[str], bool] | None = None,
+) -> tuple[dict, list[str]]:
+    """RETIRE a declaration whose instrument was BUILT - the one move `amend_row` can never make (D-3547 gap).
+
+    THE GAP THIS CLOSES, MEASURED 2026-11-23. A row declared `instrument_missing` and named the script it waits for.
+    The day that script lands, the RAIL stops reading the row as owed and reads it as `decidable.command` - D-3547's
+    population "expires by itself, with no edit". The LABEL does not expire with it: the row still says an instrument
+    is missing, which is now FALSE, and `amend_row` refuses to touch it for the right reason on the wrong row - a
+    cell with no fault code is "a rewrite, not a repair". MEASURED: 5 such rows (T-376, T-390, T-396, T-398, T-418),
+    every one naming a script the tree holds, and no sanctioned route could clear any of them. The class GROWS by one
+    with every instrument built for a declared row, so the register accumulates statements that are the opposite of
+    the truth while every count stays correct.
+
+    THE PREDICATE IS THE GUARD, and it is deliberately NOT "the row is decidable". It is: the row declares this
+    reason, AND it names a command, AND every command it names EXISTS. If any named target is absent the declaration
+    is TRUE and retiring it would be laundering - it would move the row from `declared.instrument_missing` to
+    `undecidable.instrument_absent`, which the ceilings CANNOT see because the outstanding SUM is unchanged (that is
+    the mute door `outstanding_counts` exists to close, walked backwards). So absence is refused here, by name.
+    """
+    from lib.decidability import (  # noqa: PLC0415 - one home for the vocabulary and the target reader
+        NEEDS_SUBJECT,
+        absent_targets,
+        names_command,
+    )
+
+    if exists is None:
+        return doc, [tid + ": retiring a declaration needs a TREE to ask (exists is None) - refusing to guess"]
+    targets = [r for r in rows(doc) if str(r.get(ID_KEY)) == tid]
+    if len(targets) != 1:
+        return doc, [tid + ": " + str(len(targets)) + " row(s) carry this id; an act names exactly one"]
+    pre = dict(targets[0])
+    reason = str(pre.get("no_command_reason") or "")
+    if reason not in NEEDS_SUBJECT:
+        return doc, [
+            tid + ": carries no '" + "/".join(NEEDS_SUBJECT) + "' declaration to retire (found "
+            + repr(reason) + ") - the other two reasons name a person and a third party and never expire"
+        ]
+    if not names_command(pre.get("gate")):
+        return doc, [tid + ": the gate names NO command, so nothing could have been built for it"]
+    absent = absent_targets(pre.get("gate"), exists)
+    if absent:
+        return doc, [
+            tid + ": the instrument it names is NOT in the tree (" + ", ".join(absent) + ") - the declaration is "
+            "TRUE and retiring it would turn a counted debt into an uncounted `undecidable.instrument_absent`, "
+            "which the outstanding SUM cannot see (D-3547's mute door, walked backwards)"
+        ]
+    post = dict(pre)
+    post["no_command_reason"] = None
+    journal = list(pre.get(NARROW_KEY) or [])
+    journal.append(
+        {
+            "no_command_reason": {
+                "before": reason,
+                "after": None,
+                "date": date,
+                "because": because,
+            }
+        }
+    )
+    post[NARROW_KEY] = journal
+    new_doc = dict(doc)
+    new_doc[ROWS_KEY] = [post if str(r.get(ID_KEY)) == tid else r for r in doc[ROWS_KEY]]
+    new_doc[UPDATED_KEY] = date
+    return new_doc, []
+
+
 def hygiene_faults(record: dict, declared: dict) -> list[str]:
     """The MINT-HYGIENE oracle, asked at BIRTH. `gov_sync.task_faults` is the ONE home (C21/T-353).
 
@@ -1124,6 +1196,32 @@ def selftest() -> int:
         ],
         UPDATED_KEY: "2026-01-01",
     }
+    #: D-3547's gap fixture: T-1 declares an instrument it NAMES (a script the injected tree HOLDS), T-2 declares a
+    #: reason that names no instrument at all (the exempt arm). Both are the real shapes, not invented ones.
+    expire_base = {
+        ROWS_KEY: [
+            {
+                "id": "T-1",
+                "state": "open",
+                "priority": "MUST",
+                "mover": "pipeline",
+                "title": "g",
+                "source": ["D-1"],
+                "gate": "python3 scripts/check_exists.py - run it",
+                "no_command_reason": "instrument_missing",
+            },
+            {
+                "id": "T-2",
+                "state": "open",
+                "priority": "MUST",
+                "mover": "pipeline",
+                "title": "g",
+                "source": ["D-1"],
+                "gate": "python3 scripts/check_exists.py - run it",
+            },
+        ],
+        UPDATED_KEY: "2026-01-01",
+    }
     #: The shape that must stay REFUSED: repairing a hygiene cell while laundering the gate into prose. Atomicity is a
     #: licence to move two cells at once, never a licence to introduce a fault while removing a different one.
     amend_mixed_base = {
@@ -1347,6 +1445,42 @@ def selftest() -> int:
         (
             "reclass on an absent id changes nothing",
             reclass_row(base, "T-404", "mover", "owner", "w", "2026-03-03")[1] != [],
+            True,
+        ),
+        # ── THE DECLARATION THAT OUTLIVED ITS INSTRUMENT (D-3547 gap, measured 2026-11-23) ────
+        (
+            "EXPIRE: a declaration whose named instrument EXISTS is retired, with its pre-image journalled",
+            expire_declaration(
+                expire_base,
+                "T-1",
+                "the instrument was built",
+                "2026-11-23",
+                exists=lambda p: p == "scripts/check_exists.py",
+            )[1],
+            [],
+        ),
+        (
+            "EXPIRE: the journalled entry records before=instrument_missing and after=None",
+            [e.get("no_command_reason") for e in expire_declaration(
+                expire_base, "T-1", "why", "2026-11-23",
+                exists=lambda p: p == "scripts/check_exists.py")[0][ROWS_KEY][0][NARROW_KEY]][-1],
+            {"before": "instrument_missing", "after": None, "date": "2026-11-23", "because": "why"},
+        ),
+        (
+            "EXPIRE refuses when the named instrument is ABSENT (retiring would launder debt into undecidable)",
+            bool(expire_declaration(
+                expire_base, "T-1", "why", "2026-11-23", exists=lambda p: False)[1]),
+            True,
+        ),
+        (
+            "EXPIRE refuses a row that declares NO instrument_missing",
+            bool(expire_declaration(
+                expire_base, "T-2", "why", "2026-11-23", exists=lambda p: True)[1]),
+            True,
+        ),
+        (
+            "EXPIRE refuses with no tree to ask (exists=None) rather than guessing",
+            bool(expire_declaration(expire_base, "T-1", "why", "2026-11-23")[1]),
             True,
         ),
         # ── THE CELL-MUTABILITY ACT (T-353): the ONE route a frozen-or-unclassified cell may move ────
@@ -1768,6 +1902,11 @@ def main(argv: list[str]) -> int:
     ap.add_argument("--validate", metavar="RECORD.yaml")
     ap.add_argument("--reclass", metavar="T-id")
     ap.add_argument("--amend", metavar="T-id")
+    ap.add_argument(
+        "--expire",
+        metavar="T-id",
+        help="retire an instrument_missing declaration whose named instrument the tree now HOLDS (D-3547 gap)",
+    )
     ap.add_argument("--set", metavar="CELL=VALUE", action="append")
     ap.add_argument("--because")
     ap.add_argument("--evidence")
@@ -1779,7 +1918,7 @@ def main(argv: list[str]) -> int:
         return selftest()
     if args.validate:
         return validate_row(args.validate)
-    if args.check or not (args.close or args.add or args.reclass or args.amend):
+    if args.check or not (args.close or args.add or args.reclass or args.amend or args.expire):
         return check()
     date = args.date or today()
     #: T-428: the PRE-IMAGE is read once, before any route runs, and its BYTES are kept. The plan is described
@@ -1827,6 +1966,14 @@ def main(argv: list[str]) -> int:
             declared_hygiene(),
             exists=tree_exists(),
         )
+    elif args.expire:
+        if not args.because:
+            print(
+                "FAIL-CLOSED (C16): --expire requires --because - a retired declaration with no reason is a"
+                " statement deleted, not a statement corrected"
+            )
+            return 1
+        doc, bad = expire_declaration(pre_doc, args.expire, args.because, date, exists=tree_exists())
     elif args.close:
         if not args.evidence:
             print(

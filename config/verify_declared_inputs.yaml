@@ -18,9 +18,15 @@ acknowledged_moves:
   - fingerprint: "knowledge pipeline/stage5_verify/rechunk-v4-20260929/checkpoint.jsonl.input_fingerprint.json"
     declared_input_sha256: "ef77e346c812ccf707b2457675a82d94cfdeaadb4ac8dc4b88df2018c8a2cb9f"
     reason: >-
-      C-3 (2026-10-24): the stage4_merge rechunk-v4 checkpoint was EXTENDED (not destructively rewritten)
-      after the 2026-10-11 S5 run — single-concept records (D-3130, e.g. 'Planck's Constant Derivation'
-      fb_id c0d5b9b8..., PASS/entail) were appended and committed to the store, so the store is CURRENT
-      and the fingerprint's declared hash is stale only because the checkpoint grew. Not a data defect;
-      owner gate = re-cite the fingerprint against the grown checkpoint or keep this declared exception.
+      AMENDED 2026-11-23 (T-410), because the earlier text stated the WRONG DIRECTION: the last move on this
+      face was a SHRINK, not a growth. `scripts/purge_s4_orphans.py` under T-409 / BUG-1493 withdrew 10 rows
+      whose S2 source was spliced/corrupt (receipt `checkpoint.withdraw_20261115_161800.json`: s4_distinct
+      6591 -> 6581, `sha256_before` ef77e346... = the digest S5 declared, `sha256_after` 1112272d... = the
+      face on disk today). MEASURED 2026-11-23: the live face is 6,581 rows, every one of the 6,581
+      byte-identical field-for-field to its pre-withdrawal image, row order preserved, and the 10 absent ids
+      are exactly the 10 the receipt routes. HISTORY (2026-10-24): the checkpoint had earlier been EXTENDED
+      (not destructively rewritten) after the 2026-10-11 S5 run — single-concept records (D-3130, e.g.
+      'Planck's Constant Derivation' fb_id c0d5b9b8..., PASS/entail) were appended and committed to the
+      store. Both moves are receipted; the acknowledgement stands, its stated cause is now the withdrawal.
+      Reading: governance/evidence/STAGE_LINEAGE_20261123.md.
     ref: C-3

@@ -47864,3 +47864,61 @@ decisions:
   does_not_supersede:
   - D-3630
   - D-3631
+- id: D-3633
+  date: '2026-11-23'
+  state: RESOLVED
+  category: LINEAGE / STAGE PROVENANCE (T-410, D-2485, D-2938, D-2590, D-3547; BUG-614, BUG-1493, BUG-977, BUG-994)
+  bugs:
+  - BUG-1722
+  - BUG-1723
+  files:
+  - pipeline/stamp.py
+  - pipeline/stage6_commit.py
+  - scripts/check_stage_lineage.py
+  - scripts/task_register.py
+  - config/verify_declared_inputs.yaml
+  - config/task_register.yaml
+  title: A STAGE MUST DECLARE THE INPUT FACE IT READ, AND A DECLARATION THAT OUTLIVED ITS INSTRUMENT MUST BE RETIRABLE - S6 now declares its S5 face from the bytes it parsed, the 1,049 S6-only rows were
+    the declared non-principle tier all along, and five labels that said the opposite of the truth are retirable by a route whose predicate is EXISTENCE
+  decision: '(1) S6 DECLARES ITS INPUT FACE, FROM THE BYTES IT PARSED. It declared nothing: `write_stage_code_fingerprint` carries {fingerprint_id, stage_key} BY DESIGN (which code wrote this, never which
+    face it read), and the first version of `scripts/check_stage_lineage.py` looked for an input declaration INSIDE that sidecar - a wrong-store read that could never succeed whatever S6 wrote, the same
+    class of error as reading a residency stamp out of the wrong receipt. S6 now writes `checkpoint.jsonl.input_fingerprint.json` with `{s5_checkpoint, s5_checkpoint_sha256}` through `pipeline/stamp.py#write_stage_input_fingerprint`,
+    whose SUFFIX is read from `config/verify_declared_inputs.yaml#fingerprint_suffix` - the config the VERIFIER already scans - so one new declaration lights up two readers and no second convention is created
+    (C12). The digest is taken from the SAME read that parses the face (`load_stage5_fbs_with_digest`, streamed per C24), because S5 releases its single-writer lock on exit and an S6 run may overlap a re-verify:
+    a digest from a second read would vouch for bytes nobody parsed. MEASURED counterfactual on the production pair (corpus-pass-20261112): with the declaration the instrument reads rc 0 with S4 26728dcd
+    MATCH and S5 0ff7d9b2 MATCH; without it, rc 1. The LEGACY faces stay rc 1 until the next production run writes one - the population expires by itself (D-3547) - and NO BACKFILL is permitted, because
+    a declaration computed today cannot state what a 2026-10-12 run read. That is the same refusal as D-3632''s: record the reading, never a claim about it. (2) T-410 CLAUSE (2) IS ANSWERED AND ITS STATED
+    NUMBER WAS WRONG. The ''1,050 S6-only rows'' are 1,049, and they are the D2590 non-principle tier appended at `stage6_commit.py`''s `fbs.extend(non_fb_rows)`: by role 774 process_template + 157 process_instance
+    + 93 tool_instruction + 25 growth_edge. MEASURED: 1,049/1,049 contained in the run''s four DECLARED S4 sidecars, 0 unattributed, every store row carrying `s5_reason=''s5_not_applicable''` and status
+    QUARANTINE. The tier is S6-only BY CONSTRUCTION, so the first version of the instrument scored a DECLARED population as a fault - and a gate that reports a declared population as a defect is a gate
+    that trains its readers to ignore it. The join now attributes the tier BY ID against the sidecar ids and refuses only what no sidecar explains (control: an S6-only row in no sidecar is refused by id,
+    never by count). (3) T-410 CLAUSE (1) IS ANSWERED: THE DELTA IS TEN DELETIONS AND NOTHING ELSE. MEASURED against `checkpoint.jsonl.pre_withdraw_20261115_161800`: 6,591 -> 6,581 rows, 10 removed, 0 added,
+    ZERO fields changed across the 6,581 survivors, row order preserved; receipt sha256_before ef77e346 = the digest S5 declared and sha256_after 1112272d = the face on disk, authority checkpoint.repair_T409_20261115_150202.json,
+    invariant_faults []. The register dated this delta 2026-11-13; the receipt says 2026-11-15, and the receipt is the authority. (4) THE JOIN NOW REPORTS THE DEDUPLICATION IT PERFORMS. `fb_id` is NOT unique
+    upstream (S2: 8,217 rows / 8,212 distinct), so a set join silently absorbs repeats - the same ''same counts, different ids'' defect one level down, and precisely the hazard T-410 clause (3) names. Every
+    face is read as (distinct, lines, repeats) and a face that repeats an id is a fault; measured 0 on all six live faces, so the new control costs nothing today and closes the hole permanently. (5) THE
+    DECLARATION THAT OUTLIVED ITS INSTRUMENT (D-3547''s gap, measured). When the instrument a row named lands, the rail expires the row by itself and reads it `decidable.command` - D-3547''s promise - but
+    the LABEL does not expire with it, and `amend_row` refuses to clear it for the right reason on the wrong row (''a cell with no fault is a rewrite, not a repair''). MEASURED: 5 live rows (T-376, T-390,
+    T-396, T-398, T-418), every one MUST, every one naming a script the tree HOLDS, and none clearable by any sanctioned route - a class that grows by one with every instrument built for a declared row.
+    New route `scripts/task_register.py --expire`, whose predicate is deliberately NOT ''the row is decidable'' but ''every command the gate names EXISTS'': retiring a declaration whose instrument is ABSENT
+    would move the row from `declared.instrument_missing` to `undecidable.instrument_absent`, and the outstanding SUM cannot see that move - D-3547''s mute door, walked backwards. Five controls (retire,
+    journal shape, absence refused, wrong reason refused, no tree refused); 70/70 register controls. All five retired; the decidability reading is UNCHANGED at 62 owed / 14 MUST / outstanding 62 because
+    those rows were already decidable, and the register''s own declaration count now equals the rail''s owed count exactly for the first time. (6) A STALE REASON IS THE SAME DEFECT AS A STALE LABEL. `config/verify_declared_inputs.yaml`''s
+    rechunk-v4 acknowledgement said the face was ''EXTENDED ... the checkpoint grew'' while the last move SHRANK it by 10; the text now leads with the receipted withdrawal. The declared digest is untouched,
+    so the exception is not re-litigated - only its stated cause is corrected, because a reader who is told the checkpoint grew will look for the wrong thing. (7) WHAT DELIBERATELY DID NOT HAPPEN. Three
+    store-versus-face discrepancies looked like corruption and are NOT defects: 15 store rows with no checkpoint anywhere (written by `pipeline/insert_single_concept.py`, authority the 15 MATCH rulings
+    in governance/EXTRACTION_RECALL_TIER_B_RULINGS_20261023.jsonl and BUG-994), 6 checkpoint rows the store no longer holds (BUG-741b/BUG-977 curation withdrawal, archive archive/curation_withdrawals/20261023T164040Z/),
+    and 10 rows stamped with the older run id (one store row per fb_id, so `pipeline_run_id` is a FIRST-WRITER attribution and never a face count). No bug was minted: a false bug entry is a false measurement,
+    and the register is already 86% memory by its own D-3597 definition. The standing risk is a MASK, not corruption - a 16th unprovenanced row would hide inside 15 known ones, and the parity between store
+    and face is measured by nothing - which is named in the evidence doc for the owner rather than patched by guessing. (8) THIS ACT OWNS TWO BUGS, BOTH FIXED HERE. BUG-1722 is the undeclared S6 -> S5 edge
+    (with the wrong-store read that made it look unfixable); BUG-1723 is the declaration that outlived its instrument, five MUST rows saying a script is missing when it is present and no sanctioned route
+    able to clear them. Neither is a recurrence and neither is a restatement: each names a mechanism that could not be repaired before this act.'
+  reason: 'The citation chain is the product: a served row that cannot name the S5 face it came from cannot name the S4 cluster, cannot name the S2 segment, and cannot name the page - so ''verified'' would
+    be a word about a row, not a claim about a source. MEASURED, that chain was broken at its last hop: S6 declared nothing, and because it declared nothing, 1,049 committed rows could not be attributed
+    to any reading of S5 for six weeks - the investigation that produced this decision had to reconstruct a 2026-10-12 run from sidecars, a parquet snapshot and a withdrawal receipt, and it could NOT have
+    answered the question at all if the sidecars had been rewritten since. One declaration converts that reconstruction into a one-command reading for every run from now on. The other half is the same disease
+    in the register rather than the pipeline: a declaration is a claim, and a claim whose subject now EXISTS is false, so leaving it is not neutral bookkeeping - it tells every future reader that an instrument
+    is missing when it is present, and the ONLY route that could clear it was closed by a rule written to stop rewrites. The fix is a narrow route with an existence predicate, not a relaxation of the rule.
+    The counterfactual is the proof that this is the highest-leverage act available: with the declaration, the production pair reads rc 0 and nothing else changes; without it, every downstream claim inherits
+    an undefined hop.'
+  does_not_supersede: []

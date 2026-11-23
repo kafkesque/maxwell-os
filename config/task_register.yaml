@@ -1,6 +1,6 @@
 schema_version: '1'
 authority: D-2981
-updated: '2026-11-19'
+updated: '2026-11-23'
 tasks:
 - id: T-1
   priority: MUST
@@ -5768,7 +5768,15 @@ tasks:
     CALLED rather than restated, D-3445). (3) Prove it in both directions with controls: a governed write over a CLEAN tracked file makes NO pre-image, and a governed write over a DIRTY or untracked file
     STILL makes one - a control that only forbids would also pass if the writer stopped copying altogether, which is the crash-safety regression this act must not cause. (4) Re-run `python3 scripts/reclaim_audit.py`
     after a sitting of normal writes and confirm the git_duplex class does not grow; that reading, not the code, is what closes this row.'
-  no_command_reason: instrument_missing
+  no_command_reason: null
+  narrowed:
+  - no_command_reason:
+      before: instrument_missing
+      after: null
+      date: '2026-11-23'
+      because: 'D-3547''s population expired by itself: `scripts/reclaim_audit.py` - the instrument this row NAMED - is in the tree (verified 2026-11-23), so the rail has read this row as decidable.command
+        since the file landed and `instrument_missing` is now FALSE. Retired by the --expire route (D-3547 gap), which refuses unless every named target EXISTS. The row STAYS OPEN: an instrument makes the
+        gate RUNNABLE, never PASSED.'
 - id: T-379
   priority: SHOULD
   state: open
@@ -6292,7 +6300,7 @@ tasks:
     one HELD_ALL_CORRUPT row and show both columns survive to the database and stay distinct. The pass condition is NOT that fewer rows commit - it is that a held row cannot reach the served corpus by ANY
     route, and that no code path derives source quality from the FB text (which is clean by construction and therefore proves nothing). Do not merge the two columns to simplify a query.'
   source: D-3469 / BUG-1465 UPDATE 2026-11-14, remedy 1+2 shipped, consumer limbs open
-  no_command_reason: instrument_missing
+  no_command_reason: null
   narrowed:
   - gate:
       before: 'S5 and S6 both READ the field, and the reading is proven by a control rather than by inspection: take one held row from the sidecar, feed it to S5, and show it quarantines on the STAMP with
@@ -6312,6 +6320,13 @@ tasks:
       date: '2026-11-17'
       because: the 82-row triage verified this instrument name from the row's own words; D-3544 requires the declaration to NAME its instrument, and D-3547 makes the payment honest because the outstanding
         ceiling counts it
+  - no_command_reason:
+      before: instrument_missing
+      after: null
+      date: '2026-11-23'
+      because: 'D-3547''s population expired by itself: `scripts/check_source_quality_consumption.py` - the instrument this row NAMED - is in the tree (verified 2026-11-23), so the rail has read this row
+        as decidable.command since the file landed and `instrument_missing` is now FALSE. Retired by the --expire route (D-3547 gap), which refuses unless every named target EXISTS. The row STAYS OPEN:
+        an instrument makes the gate RUNNABLE, never PASSED.'
 - id: T-391
   priority: MUST
   state: open
@@ -6522,7 +6537,7 @@ tasks:
     text_layer=UNPROBED, never NATIVE. (3) source_quality_census stamps sibling_resolution=STAMPED/STEM_GUESS/NONE and the S4 gate + L1 read the stamped container. (4) No behaviour change to the written
     bytes: a re-convert of a CLEAN book reproduces its sha256 (D-3480).'
   source: D-3487 / BUG-1476 / BUG-1477, 2026-11-15
-  no_command_reason: instrument_missing
+  no_command_reason: null
   narrowed:
   - gate:
       before: '(1) The four fields appear on a newly converted book and source_container_sha256 is identical across two runs of the same book. (2) An .epub stamps text_layer=UNPROBED, never NATIVE. (3)
@@ -6540,6 +6555,13 @@ tasks:
       date: '2026-11-17'
       because: the 82-row triage verified this instrument name from the row's own words; D-3544 requires the declaration to NAME its instrument, and D-3547 makes the payment honest because the outstanding
         ceiling counts it
+  - no_command_reason:
+      before: instrument_missing
+      after: null
+      date: '2026-11-23'
+      because: 'D-3547''s population expired by itself: `scripts/check_s0_provenance_stamp.py` - the instrument this row NAMED - is in the tree (verified 2026-11-23), so the rail has read this row as decidable.command
+        since the file landed and `instrument_missing` is now FALSE. Retired by the --expire route (D-3547 gap), which refuses unless every named target EXISTS. The row STAYS OPEN: an instrument makes the
+        gate RUNNABLE, never PASSED.'
 - id: T-397
   priority: MUST
   state: done
@@ -6572,7 +6594,7 @@ tasks:
   gate: python3 scripts/check_loss_origin.py - (1) Each of the 24 rows carries loss_origin=CONVERTER|SOURCE|UNKNOWN. (2) A re-extracted book is admitted only on Multiset(out) == Multiset(source text layer).
     (3) Books are re-converted with backup_guardian.sh first, the S0 checkpoint row dropped (else a resume SKIPS them), and the census regenerated. (4) No book is deleted (R-D410/D-2630).
   source: D-3488 / BUG-1478, 2026-11-15
-  no_command_reason: instrument_missing
+  no_command_reason: null
   narrowed:
   - gate:
       before: (1) Each of the 24 rows carries loss_origin=CONVERTER|SOURCE|UNKNOWN. (2) A re-extracted book is admitted only on Multiset(out) == Multiset(source text layer). (3) Books are re-converted with
@@ -6588,6 +6610,13 @@ tasks:
       date: '2026-11-17'
       because: the 82-row triage verified this instrument name from the row's own words; D-3544 requires the declaration to NAME its instrument, and D-3547 makes the payment honest because the outstanding
         ceiling counts it
+  - no_command_reason:
+      before: instrument_missing
+      after: null
+      date: '2026-11-23'
+      because: 'D-3547''s population expired by itself: `scripts/check_loss_origin.py` - the instrument this row NAMED - is in the tree (verified 2026-11-23), so the rail has read this row as decidable.command
+        since the file landed and `instrument_missing` is now FALSE. Retired by the --expire route (D-3547 gap), which refuses unless every named target EXISTS. The row STAYS OPEN: an instrument makes the
+        gate RUNNABLE, never PASSED.'
 - id: T-399
   priority: SHOULD
   state: open
@@ -7156,7 +7185,7 @@ tasks:
     on a shrinking write. (4) The 5 repaired FBs are proved present at S4, S5 and S6 with a non-null s5 verdict. (5) A rail refuses a future S4 checkpoint whose distinct id set is smaller than S2s without
     a counted route per absent id. (6) The S4 manifest and hash are re-minted after every write and the pre-write file is preserved (R-D410).'
   source: BUG-1491 / D-3508 / T-409, 2026-11-15
-  no_command_reason: instrument_missing
+  no_command_reason: null
   narrowed:
   - gate:
       before: '(1) Every absent id gets a ROUTE, written not inferred: duplicate_of-X, gated:<reason>, or never-attempted. The counts must sum to the S2 distinct total. (2) The routing is derived from the
@@ -7176,6 +7205,13 @@ tasks:
       date: '2026-11-17'
       because: the 82-row triage verified this instrument name from the row's own words; D-3544 requires the declaration to NAME its instrument, and D-3547 makes the payment honest because the outstanding
         ceiling counts it
+  - no_command_reason:
+      before: instrument_missing
+      after: null
+      date: '2026-11-23'
+      because: 'D-3547''s population expired by itself: `scripts/check_absent_id_routes.py` - the instrument this row NAMED - is in the tree (verified 2026-11-23), so the rail has read this row as decidable.command
+        since the file landed and `instrument_missing` is now FALSE. Retired by the --expire route (D-3547 gap), which refuses unless every named target EXISTS. The row STAYS OPEN: an instrument makes the
+        gate RUNNABLE, never PASSED.'
 - id: T-419
   priority: MUST
   state: open

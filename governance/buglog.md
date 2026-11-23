@@ -60015,3 +60015,67 @@ and a second call on the same destination does not collide.
 
 Re-take:
 python3 scripts/lib/write_guard.py --check-temp-names; echo "rc=$?"; python3 scripts/check_deadline_margin.py --selftest
+## BUG-1722 (HIGH, FIXED 2026-11-23) — A STAGE THAT WRITES THE STORE DECLARED NO INPUT FACE, SO ITS ROWS COULD NOT BE ATTRIBUTED TO ANY READING OF UPSTREAM
+
+**Measured 2026-11-23** (`scripts/check_stage_lineage.py --s5 "knowledge pipeline/stage5_verify/rechunk-v4-20260929"
+--s6 "knowledge pipeline/stage6_commit/rechunk-v4-20260929"`): S6 declares its input face **False**
+(`keys: ['fingerprint_id', 'stage_key']`). `write_stage_code_fingerprint` answers *which code wrote this* — by design —
+and nothing anywhere recorded *which S5 face was read*, so the S6 -> S5 edge was **undeclared rather than verified**.
+
+**Why it is HIGH and not cosmetic.** The citation chain is the product: a served row that cannot name the S5 face it
+came from cannot name the S4 cluster, cannot name the S2 segment, and cannot name the page. MEASURED consequence:
+**1,049** committed rows could not be attributed to any reading of upstream for six weeks, and answering the question
+at all required reconstructing a 2026-10-12 run from sidecars, a parquet snapshot and a withdrawal receipt. It could
+not have been answered at all if those sidecars had been rewritten since.
+
+**One wrong-store read made it look unfixable.** The first version of the instrument looked for an input declaration
+inside `checkpoint.jsonl.code_fingerprint` — a sidecar that carries no input by construction — so no declaration could
+ever have been found there, whatever S6 wrote. The right store existed: `scripts/verify_declared_inputs.py` already
+scans every `*.input_fingerprint.json`, and `config/verify_declared_inputs.yaml#fingerprint_suffix` is that suffix's
+one declared home.
+
+**Fix.** `pipeline/stamp.py#write_stage_input_fingerprint` (+ `read_`, `path`, `suffix` readers) writes
+`checkpoint.jsonl.input_fingerprint.json` with `{s5_checkpoint, s5_checkpoint_sha256}`, the suffix taken from the
+verifier's own config (C12). `pipeline/stage6_commit.py#load_stage5_fbs_with_digest` returns the digest of the bytes
+it **actually parsed** — one streamed read, because S5 releases its single-writer lock on exit and an S6 run may
+overlap a re-verify, so a second read would vouch for bytes nobody parsed. `run_stage6` declares it beside the
+checkpoint. `scripts/check_stage_lineage.py` reads the declaration from the right store and re-verifies the digest.
+
+**Verified, not asserted.** Counterfactual on a copy of the REAL production face with only the sidecar added:
+`rc 0`, S4 `26728dcd` MATCH, S5 `0ff7d9b2` MATCH, 3,411/3,411/3,411 joining. Without it: `rc 1`. Loader: 3,411 rows
+parsed for 3,411 lines, digest equal to `sha256(file)`. Verifier's own reader on the emitted sidecar: `MATCH`.
+Instrument controls: **10/10**.
+
+**Residual, declared.** The legacy faces stay rc 1 until the next production run writes a declaration, because a
+declaration computed today cannot state what a 2026-10-12 run read and a backfill would be an invented claim (C16).
+
+Re-take:
+python3 scripts/check_stage_lineage.py --selftest && python3 scripts/check_stage_lineage.py --s5 "knowledge pipeline/stage5_verify/corpus-pass-20261112" --s6 "knowledge pipeline/stage6_commit/corpus-pass-20261112"
+## BUG-1723 (MED, FIXED 2026-11-23) — A DECLARATION THAT OUTLIVED ITS INSTRUMENT COULD NOT BE RETIRED: FIVE MUST ROWS SAID "INSTRUMENT MISSING" ABOUT SCRIPTS THAT EXIST, AND NO SANCTIONED ROUTE COULD CLEAR THEM
+
+**Measured 2026-11-23** (`config/task_register.yaml` + `scripts/check_task_decidability.py`): five live MUST rows —
+T-376, T-390, T-396, T-398, T-418 — declare `no_command_reason: instrument_missing` while every command they name is
+in the tree (`scripts/reclaim_audit.py`, `check_source_quality_consumption.py`, `check_s0_provenance_stamp.py`,
+`check_loss_origin.py`, `check_absent_id_routes.py`). D-3547 makes the population expire **by itself** — the rail has
+read all five as `decidable.command` since each file landed — but the **LABEL** does not expire with it, so the
+register told every reader the opposite of the truth while every count stayed correct.
+
+**Why no route could repair it.** `task_register.amend_row` refuses a cell that carries no fault code — correctly, as
+its own docstring says, because "an amendment of a clean cell is a rewrite, not a repair". These rows have no fault to
+narrow *because the fault was paid by building the instrument*. The class grows by one every time an instrument is
+built for a declared row, so the register accumulates false statements at the same rate as it honestly pays debt.
+
+**Fix.** `scripts/task_register.py --expire <id> --because <why>`, whose predicate is deliberately **not** "the row is
+decidable" but **"every command the gate names EXISTS"**: retiring a declaration whose instrument is ABSENT would move
+the row from `declared.instrument_missing` to `undecidable.instrument_absent`, and the outstanding **sum** cannot see
+that move — D-3547's mute door, walked backwards. The pre-image is journalled under `narrowed` (before/after/date/
+because), never deleted.
+
+**Verified.** Five controls (retire; journal shape `before=instrument_missing, after=None`; absence refused; wrong
+reason refused; no tree refused); `task_register.py --selftest` **70/70**; `--check` green. All five rows retired;
+the decidability reading is **unchanged** at 62 owed / 14 MUST / outstanding 62 (they were already decidable), and the
+register's own declaration count now equals the rail's owed count exactly — the long-standing "rail says 15 MUST, rows
+say 14" disagreement was this stale population all along.
+
+Re-take:
+python3 scripts/task_register.py --check; echo "rc=$?"; python3 scripts/check_task_decidability.py | tail -3; echo "rc=$?"

@@ -26,6 +26,7 @@ Usage:
 """
 
 import argparse
+import hashlib
 import json
 import os
 import sqlite3
@@ -128,7 +129,12 @@ from pipeline.stage6_supersede import stamp as _stamp_supersede
 # 100,000-byte R5 cap (BUG-1492). Re-exported so every call site AND the test that imports `build_type_body`
 # from this module stay byte-for-byte unchanged (the extraction moved cohesion, not an act).
 from pipeline.stage6_type_body import _legacy_type_body_null, build_type_body  # noqa: F401
-from pipeline.stamp import get_pipeline_commit, stamp_record, write_stage_code_fingerprint
+from pipeline.stamp import (
+    get_pipeline_commit,
+    stamp_record,
+    write_stage_code_fingerprint,
+    write_stage_input_fingerprint,
+)
 
 # T-392/D-3473: the supersede layer — columns from config, the stamp from its own module (BUG-1492 method: this
 # file's 100 KB cap is why the pair lives outside it; the rationale is stated there, not repeated here).
@@ -1120,17 +1126,39 @@ def export_parquet(fbs: list[dict], parquet_dir: Path) -> Path:
 
 def load_stage5_fbs() -> list[dict]:
     """Load verified FBs from Stage 5 checkpoint."""
+    return load_stage5_fbs_with_digest()[0]
+
+
+def load_stage5_fbs_with_digest() -> tuple[list[dict], str]:
+    """Load S5's verified FBs AND the sha256 of the exact bytes parsed (T-410 / D-2938).
+
+    WHY THE DIGEST IS RETURNED FROM THE SAME READ. S6 is the stage that writes the store, so "which S5 face
+    did this run commit" is the question a citation chain dies without. S5 holds its single-writer lock only
+    while S5 runs and releases it on exit, so an S6 run CAN overlap an S5 re-verify; a digest taken in a
+    second read would vouch for bytes nobody parsed. One read, streamed (C24: an 82 MB face never enters
+    memory whole), hashes and parses the same chunk sequence - so the declaration cannot describe a
+    different face than the rows it ships with.
+
+    MEASURED 2026-11-23 (`scripts/check_stage_lineage.py`): because S6 declared nothing, 1,049 committed rows
+    could not be attributed to any reading of S5 for six weeks.
+    """
     if not STAGE5_CHECKPOINT.exists():
         print("❌ Stage 5 checkpoint not found. Run stage5_verify.py first.")
         sys.exit(1)
 
-    fbs = []
-    with open(STAGE5_CHECKPOINT, encoding='utf-8') as f:
-        for line in f:
-            line = line.strip()
-            if line:
-                fbs.append(json.loads(line))
-    return fbs
+    digest = hashlib.sha256()
+    fbs: list[dict] = []
+    tail = b""
+    with open(STAGE5_CHECKPOINT, "rb") as fh:
+        for chunk in iter(lambda: fh.read(1 << 20), b""):
+            digest.update(chunk)
+            *lines, tail = (tail + chunk).split(b"\n")
+            for line in lines:
+                if line.strip():
+                    fbs.append(json.loads(line.decode("utf-8")))
+    if tail.strip():
+        fbs.append(json.loads(tail.decode("utf-8")))
+    return fbs, digest.hexdigest()
 
 
 def _assert_fb_id_unique(fbs: list[dict]) -> None:
@@ -1377,7 +1405,7 @@ def run_stage6(export_only: bool = False):
     """Run Stage 6: Commit FBs to SQLite + Parquet."""
     CHECKPOINT_DIR.mkdir(parents=True, exist_ok=True)
 
-    fbs = load_stage5_fbs()
+    fbs, s5_input_sha256 = load_stage5_fbs_with_digest()  # T-410: the digest of the EXACT bytes parsed
 
     # ── D2590: the non-principle commit tier (flag-gated — S6_COMMIT_NON_FB was DEAD config) ──
     # Loaded BEFORE the uniqueness assert so a collision between the checkpoint and a sidecar is
@@ -1768,6 +1796,34 @@ def run_stage6(export_only: bool = False):
         "\n".join(json.dumps(r, ensure_ascii=False) for r in commit_recs) + "\n",
     )
     write_stage_code_fingerprint(STAGE6_CHECKPOINT, "stage6")  # BUG-614: bind checkpoint to producing code
+    # T-410 / D-2938: DECLARE the S5 face this run committed, so the S6 -> S5 edge is verified rather than
+    # assumed. The digest describes the bytes PARSED above, never a second read of a face that may have moved.
+    declared_input = write_stage_input_fingerprint(
+        STAGE6_CHECKPOINT,
+        "stage6",
+        {
+            "s5_checkpoint": str(STAGE5_CHECKPOINT),
+            "s5_checkpoint_sha256": s5_input_sha256,
+        },
+        informational={
+            "pipeline_commit": pipeline_commit,
+            "run_id": _run_id_for_commit(),
+            "rows_committed": len(commit_recs),
+            "written_at": datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%S"),
+        },
+    )
+    # R5 (2026-11-23): the writer reports "" when it could NOT verify its own bytes. The writer's failure is
+    # already loud, but a caller that ignores the return leaves the operator to discover it six weeks later -
+    # which IS BUG-1722. So the consequence is named HERE, in the same run, and it is not silent: this face's rows
+    # are now UNDECLARED and `check_stage_lineage.py` will read rc 1 against it. Not fatal, for D2383's reason: the
+    # store writes above already landed, and killing the process cannot undeclare what is already written.
+    if not declared_input:
+        print(
+            "   ⚠️  S6 DECLARED NO INPUT FACE: this run's rows cannot be attributed to the S5 bytes they came "
+            "from (BUG-1722), and check_stage_lineage.py will refuse this face. Re-run S6 to declare it.",
+            file=sys.stderr,
+            flush=True,
+        )
 
     # ── D2590 receipt: the non-principle tier's audit trail (C16 — no silent drop, remembered).
     # Written even when the commit ROLLED BACK, so a rolled-back ingest is as auditable as a landed one.

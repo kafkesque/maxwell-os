@@ -80,9 +80,14 @@ sequence:
     verifier: run id present + the two stage invocations recorded
     owner_word: true
     status: blocked-on-owner   # gated on order 8 AND orders 2-7. 2026-11-24: NO CODE BLOCKER REMAINS on FT-1's last step -- BUG-604 alias map DONE (578ddedf), BUG-1735 item 3 DONE (the act refuses a scalar pointer), BUG-1732 FIXED (de11f1c9: plan_merge declares run_kind, a delta must name its target set, skipped is its own bucket, rail clause 7 + a selftest control that makes it speak). What remains is the OWNER WORD (FT-1 GO) and the BUG-1735 MEASUREMENT that sizes the receipt.
+    handoff: 'THE RETIREMENT CALL CONTRACT AT ORDER 9 (created by BUG-1735 item 3, deb9fcf5): retire_rows.retire() now REFUSES a superseded row that arrives without successor_sets + overlap + evidence_source, so the FT-1 retirement must be fed by pipeline/retire_successors.py, whose per-row {fb_id, superseded_by, successor_set, overlaps} is already the kwarg shape. Calling retire() directly from plan_merge output would be refused 226/226 (identity_key is not a row pointer, 5ffd6484) -- loud, not silent, which is the point.'
 
 deferred_not_on_ft1_path:
+  - DOOR WIRING of the F2 audits (measured 2026-11-24, BUG-1736): the naive fix creates a cascading inconvenience -- check_config_defaults exits EXIT_OWED (2) the moment a module lands, so a full-run line in must_contain would block every module-adding commit. The right shape is a --staged mode judging ONLY staged files' keys (the RAIL 10 pattern); cost is now affordable at 5.2 s full / target <1 s staged after the 20x YAML speedup. audit_flag_consumers (1.3 s) cannot be wired at all until it has --selftest AND an entry in config/rail_mutations.yaml#coverage.boundary_join.
+  - BUG-1735 measurement (sizes the receipt, does not gate): the decisive-on-evidence vs genuinely-distributed count over the 226. Its inputs exist (/tmp/recluster_20261124.jsonl, 569 parts) but /tmp/evidence_part_join.json is {} -- the segment->part map was never joined.
+  - BUG-1732's remaining limb: no stage module applies a plan (grep plan_merge pipeline/stage*.py = no call), so the S6 wiring is the declared T-392 act -- now SAFE (it must pass run_kind + the delta's target set) but not written.
+  - governance/title_rename_candidates.json is stale (45 pairs from Sep 30; the detector now reproduces 80, and the 77 ratified pairs live in config/source_alias_map.yaml).
   - E0 smoke for a new reviewer candidate (owner word; seat stays gpt-oss-20b @0.8.1 meanwhile)
   - BUG-1731 correction: the declared cache_row_withdrawal route must exist before any cache row moves
   - stale-file archive audit: scripts/plan_admission.py + apply_admission.py READ ADMISSION_PLAN_*/SOURCE_RENAME_PLAN_*, so those ~60 plan files cannot be archived blind
-  - earlier-session pending: metadata disposal, D-3637 clause 3, stale_source vocabulary (BUG-1732), BUG-1464 limbs 1-2, BUG-1728, the 7 open reds, the standing rail sweep
+  - earlier-session pending: metadata disposal, D-3637 clause 3, BUG-1464 limbs 1-2, BUG-1728, the 7 open reds, the standing rail sweep

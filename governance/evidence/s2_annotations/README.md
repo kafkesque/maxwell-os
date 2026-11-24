@@ -66,6 +66,19 @@ key (0 fabricated), and the human confirms Claude's principles; the noisier seat
 to look, never as truth. Agreement remains 12–65% and is NOT a usable bar (per the C3 decision) — quote verification
 + human confirmation are the surviving signals.
 
+## JOIN TRAP (MEASURED 2026-11-24) — two bundle ids carry a `_sNN` SUFFIX, so an exact-match join silently drops 2 of 40
+
+`bundle_08_cluster_25732_s20.txt` and `bundle_15_cluster_34012_s32.txt` are emitted with a suffix that the other
+thirty-eight do not have, and BOTH annotators (Claude line 8/19, ChatGPT object 8/14) faithfully echoed the suffixed
+id: `"cluster_id": "cluster_25732_s20"` / `"cluster_34012_s32"`. A join written against the store's spelling — or a
+count written with the pattern `cluster_(\d+)$` — therefore reports **38/40** and looks like two bundles nobody
+annotated. Re-measured with a tolerant pattern (`cluster_(\d+)(?:_s\d+)?`): **Claude 40/40, ChatGPT 40/40, Gemini
+18/40, Kimi 17/40, all 40 bundles with >= 2 independent annotators.** The numbers above stand; this note exists so the
+next instrument does not rediscover the 38.
+
+Rule for the recall measurement: normalise the id (`cluster_\1`) on BOTH sides before comparing, and assert the join
+returns 40 of 40 before any recall number is computed — a silent 2/40 drop inflates recall by construction.
+
 ## C3 note
 
 These are hosted outputs, so corpus text left the box again (the per-use exception expired 2026-11-21). The outputs are

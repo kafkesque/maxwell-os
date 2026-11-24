@@ -61,8 +61,6 @@ from collections.abc import Mapping, Sequence
 from pathlib import Path
 from typing import Any
 
-import yaml
-
 ROOT = Path(__file__).resolve().parent.parent
 PREFIX = "check-config-defaults"
 REGISTRY = ROOT / "config" / "derivations.yaml"
@@ -83,6 +81,7 @@ CONTROLS_KEYS = {"alpha", "beta"}
 
 sys.path.insert(0, str(ROOT / "scripts"))
 from lib import (  # noqa: E402 - D-2648: the ONE home for "verify the bytes before writing"
+    yaml_fast,
     yaml_guard,
 )
 from lib.write_guard import (  # noqa: E402 - D-401/I1 (C6: crash-safe write)
@@ -93,7 +92,7 @@ from lib.write_guard import (  # noqa: E402 - D-401/I1 (C6: crash-safe write)
 
 def load_yaml(path: Path) -> dict:
     """Parse a YAML document, or fail loudly - a registry nobody can parse decides nothing."""
-    return yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+    return yaml_fast.load(path) or {}
 
 
 def declared(doc: dict, key: str, where: str) -> Any:
@@ -314,7 +313,7 @@ def declared_keys(config_glob: str) -> set[str]:
         # D-2982 (C16): STRICT decode. `errors="replace"` here would silently launder an undecodable byte of
         # the DECLARED SURFACE and then measure a config that is not on disk - the census would report on text
         # nobody wrote (BUG-521 class). A file this rail cannot decode is a finding, not a repaired read.
-        stack: list[Any] = [yaml.safe_load(path.read_text(encoding="utf-8"))]
+        stack: list[Any] = [yaml_fast.load(path)]
         while stack:
             node = stack.pop()
             if isinstance(node, dict):

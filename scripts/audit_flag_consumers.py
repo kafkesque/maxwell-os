@@ -28,17 +28,18 @@ REGISTRY_PATH = PROJECT_ROOT / "config" / "flag_consumer_registry.yaml"
 CONFIG_GLOB = "config/*.yaml"
 
 sys.path.insert(0, str(PROJECT_ROOT / "scripts"))
-from lib import artifact_encoding  # noqa: E402 - D-2646: the decode rule has ONE home
+from lib import (  # noqa: E402 - D-2646: the decode rule has ONE home; yaml_fast: the ONE YAML entry point
+    artifact_encoding,
+    yaml_fast,
+)
 
 
 def load_yaml(path: Path) -> Any:
     """Load a YAML document, exiting loudly if it cannot be parsed (C16)."""
-    import yaml
-
     try:
-        return yaml.safe_load(path.read_text(encoding="utf-8"))
+        return yaml_fast.load(path)
     except Exception as exc:  # noqa: BLE001 - re-raised with the path for a readable failure
-        raise SystemExit(f"{path}: YAML parse failure: {exc}")
+        raise SystemExit(f"{path}: YAML parse failure: {exc}") from None
 
 
 def get_path(doc: Any, dotted: str) -> tuple[bool, Any]:

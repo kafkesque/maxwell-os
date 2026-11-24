@@ -12,7 +12,7 @@ measurement so the next act can be a single, attributable one.
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1736 decisions (census stamp d930300656ef473d, 2026-11-23) · 1576 bugs (416 open / 1158 closed / 2 held; highest OPEN = BUG-1735) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1736 decisions (census stamp d930300656ef473d, 2026-11-23) · 1577 bugs (416 open / 1159 closed / 2 held; highest OPEN = BUG-1735) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1736 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 980 · ⚖ ratified 168 | closed: ✅ resolved 457 · ⚪ superseded 27 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1736, D-2987/BUG-765)
 >
@@ -61345,3 +61345,42 @@ reader, not merged by a score. 77 rows, one mark each, no engine, no cost.
 **STATE.** OPEN. What changed is the ORDER, not only the evidence: the sweep put this first for a reason, and the
 reason is now a number on FT-1's path (51 FBs). Nothing else in this lane's pre-FT-1 list has a measured footprint
 that large per hour of work.
+
+### BUG-1736 FIXED 2026-11-24 — an F2 rail had been sitting RED, and the reason it was never wired to the door was its own cost
+
+**WHAT WAS FOUND (MEASURED this turn, not remembered).** `python3 scripts/check_config_defaults.py --quiet` exited
+**2** (`EXIT_OWED`): the receipt recorded `counts.modules: 854` while the rail measured **866** modules under
+`pipeline/`, `scripts/`, `tools/`. Eleven modules had landed since the last re-record and the measured field was
+never refreshed. A rail that exits non-zero for weeks trains everyone to read it as background noise — and this is
+one of the two rails whose dormancy let TWO real regressions land earlier in this session (the flag-consumer
+registry entry pointing at a path retired by D-3610, and the shadowed-declared census crossing its ceiling).
+
+**WHY IT COULD NOT HAVE BEEN WIRED TO THE COMMIT DOOR, WHICH IS THE INTERESTING PART.** cProfile over the rail:
+**16.4 s of 26.4 s profiled runtime was pure-Python YAML parsing** — 166 registry documents through
+`yaml.safe_load` at ~0.098 s each, plus an AST pass over 866 modules, for a measured **10.6 s wall**. A 10.6 s rail
+at every commit is the reason the F2 family stayed on the periodic sweep while the door kept only `staged` rails.
+The cost was not a policy; it was a parser.
+
+**THE FIX (and why it is safe).** New `scripts/lib/yaml_fast.py` — ONE YAML entry point that uses PyYAML's
+`CSafeLoader` when libyaml is present and falls back to `SafeLoader` when it is not (C23/C24/C26: a host without
+the accelerator runs slower, never differently). MEASURED on the four largest registries in one process:
+`safe_load` 4.14 s vs `CSafeLoader` 0.21 s — **20x**, same `SafeConstructor`, so the object graph, merge keys and
+duplicate-key behaviour are identical. MEASURED effect on the rails: `check_config_defaults` **10.6 s -> 5.2 s**,
+`audit_flag_consumers` **10.6 s -> 1.3 s**. The receipt was then re-recorded through the declared act
+(`--record`, never a hand edit, D-2642/D-2989): `counts.modules 854 -> 866`, ceilings unchanged at
+`{shadowed_declared: 299, undeclared: 3}`. The rail now exits **0** with a reading; its 15/15 known-answer controls
+still fire, including the module-count mutation.
+
+**THE HIDDEN CONFLICT THIS SURFACED (recorded so the next attempt does not walk into it).** Wiring
+`check_config_defaults.py` into `commit_boundary.must_contain` AS IT STANDS would block every commit that adds a
+module, because the rail exits `EXIT_OWED` (2) the moment the module count moves — i.e. the obvious fix creates a
+cascading inconvenience worse than the gap. The correct door shape is a `--staged` mode (the RAIL 10 pattern:
+`check_task_decidability.py --staged`) that judges ONLY the staged files' keys against the declarations and leaves
+the census and its receipt to the sweep. `audit_flag_consumers.py` cannot be wired at all yet: it has no
+`--selftest` and no entry in `config/rail_mutations.yaml#coverage.boundary_join`, so a `must_contain` line naming it
+would fail the mutation join. Both are the next autonomous item, with their budgets now measured rather than guessed.
+
+**EVIDENCE.** 5 equivalence controls (`tests/test_yaml_fast.py`, including every real `config/*.yaml` parsed by both
+loaders and compared), ruff clean, R5 deep APPROVE on all four files (`scripts/lib/yaml_fast.py`
+f28cc6025fe112c4, `scripts/check_config_defaults.py` 82f16a49ec16e036, `scripts/audit_flag_consumers.py`
+0259408c8ecbdde1, `tests/test_yaml_fast.py` 71aca01d8acedbc2).

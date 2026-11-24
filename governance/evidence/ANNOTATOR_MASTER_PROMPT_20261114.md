@@ -8,6 +8,12 @@ bundle is one self-contained file per bundle:
 governance/evidence/annotator_bundles_txt/bundle_01_cluster_12164.txt   ...   bundle_40_cluster_9650.txt
 ```
 
+**MOST RELIABLE ROUTE (2026-11-24): three balanced packages.** If you want to avoid 40 pastes AND avoid the 72k-token
+one-shot degradation, use the character-balanced 3-pack split in
+`governance/evidence/annotator_bundles_txt/packages/` (PACK_1 = bundles 1–11, PACK_2 = 12–23, PACK_3 = 24–40; each
+~23–26k tokens, each self-contained, one JSON object per bundle per line). See that folder's `README.md` for the exact
+steps and the verify command. The single-bundle `.txt` files above remain valid for one-at-a-time runs.
+
 Each `.txt` bundle ALREADY merges the full instructions (TASK + SIX RULES + output format + calibration examples) with
 its passages, so the bundle IS the prompt. Open one, copy its ENTIRE content, paste into the model. That is the whole
 instruction — do NOT paste this master-prompt file, and no separate prompt is needed.

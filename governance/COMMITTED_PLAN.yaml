@@ -37,7 +37,7 @@ sequence:
     action: measure the 2.6% silent loss (232 produced -> 226 committed = 6 FBs produced and never committed) BEFORE FT-1
     verifier: 'governance/evidence/FT1_GATE_AND_MEASUREMENTS_20261124.md §5.1 (counted receipt: 232 produced, 226 committed, 6 never committed)'
     owner_word: false
-    status: done          # measured in FT1_GATE_AND_MEASUREMENTS §5.1; corrected "~34 implied losses" -> 6 (232-226), the count was memory-derived and wrong
+    status: done          # measured in FT1_GATE_AND_MEASUREMENTS §5.1; corrected "~34 implied losses" -> 6 (232-226), the count was memory-derived and wrong. BUG-604 alias map (the other pre-FT-1 half) BUILT 578ddedf -- 62 same-work edges (77 ratified minus 13 cross-work bridges) wired ONLY into resolve_works for stage1_5 diversity; 51 false-convergence FBs prevented; identity/dedup/merge untouched (D-3473).
 
   - order: 4
     ref: FT1-guard
@@ -79,7 +79,7 @@ sequence:
     action: FT-1 GO — export MAXWELL_RUN_ID=corpus-pass-20261124 -> stage1_5_embed_cluster -> stage2_extract --only-convergent --delta-from corpus-pass-20261112 (1,316 targets)
     verifier: run id present + the two stage invocations recorded
     owner_word: true
-    status: blocked-on-owner   # gated on order 8 AND orders 2-7
+    status: blocked-on-owner   # gated on order 8 AND orders 2-7. 2026-11-24: BUG-604 pre-FT-1 alias map DONE (578ddedf); STILL OWED before FT-1's last step -- BUG-1735 item 3 (retire_rows full-set receipt + zero-overlap refusal) and BUG-1732 (plan_merge re_attempted set).
 
 deferred_not_on_ft1_path:
   - E0 smoke for a new reviewer candidate (owner word; seat stays gpt-oss-20b @0.8.1 meanwhile)

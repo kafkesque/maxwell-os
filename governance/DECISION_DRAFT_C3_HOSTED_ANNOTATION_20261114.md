@@ -218,3 +218,42 @@ with its own D-number, not an amendment.
 OPTIONAL insurance against single-annotator blind spots; the local non-Qwen ensemble (gpt-oss-20b / Seed-OSS-36B /
 Phi-4-mini, $0, zero-egress) is the preferred second lineage once lane 1 stops (BUG-1181), because free-tier hosted
 APIs frequently train on submitted data and are therefore a WORSE C3 exposure than a paid opt-out seat.
+
+---
+
+## AMENDMENT 5 (2026-11-24, owner word) — a SECOND fresh per-use act: the three free-tier API seats, fanned out
+
+**Owner word, verbatim:** *"WE HAVE 3 free tier api!!!! ... WHAT I ASKING TO USE THOSE to adrss this additionally to
+claude and chatgpt — fan them out for this task — do it here use the free tier api most capable llms."*
+
+Recorded as its own per-use act (Amendment-3 shape). It does not extend, revive or generalise Amendment 3/4: the
+2026-11-21 bound stays revoked, and the NEXT hosted call still needs its own word.
+
+| Field | Value |
+|---|---|
+| **Material** | the 40 T-383 bundles ONLY (same 163 passages / 62 books / 259,088 chars), delivered as the existing three self-contained packs |
+| **Seats** | the three declared free-tier rungs in `config/escalation_policy.yaml#free_cloud_ladder`: F0 Groq (`openai/gpt-oss-120b`), F1 NVIDIA NIM (`nvidia/nemotron-3-ultra-550b-a55b`), F2 Z.AI (`glm-4.7-flash`, falling back to `glm-4.5-flash`) |
+| **Purpose** | an independent SECOND opinion on all 40 bundles, to be used as a screen (never as truth) alongside the Claude answer key |
+| **Credential path** | goose's one secret store (`security find-generic-password -s goose -a secrets`), never a plaintext file (BUG-1229); key fingerprints NVIDIA cbdc6a50 / Z.AI 38d0be89 / Groq 51dca2eb |
+| **Generation settings** | `temperature: 0.0` (R7), one request per pack per seat, raw reply stored before any parsing |
+| **Verification** | every `quote` checked character-for-character against the local corpus (`governance/evidence/verify_annotator_output_20261114.py`); a seat's fabrication rate is reported, never corrected silently |
+
+**Why this does not weaken C3.** The material is the same public-principle excerpt set already sent in the 2026-11-24
+pass; no FB, no store row, and no pipeline output leaves the machine, and no hosted text becomes pipeline truth. The
+exposure that remains is the one the decision already names: free-tier routes may train on submitted data, which is why
+these seats are a SCREEN and the local non-Qwen ensemble stays the preferred second lineage for anything that will be
+stored (BUG-1181).
+
+### AMENDMENT 5 — RESULT (measured, same sitting)
+
+| Seat | Model | Bundles | Fabricated quotes |
+|---|---|---|---|
+| NVIDIA NIM (F1) | `nvidia/nemotron-3-ultra-550b-a55b` | 40/40 | 10.0 % |
+| Groq (F0) | `openai/gpt-oss-120b` | 35/40 | 13.3 % (daily token cap) |
+| Z.AI (F2) | `glm-4.5-flash` | 2/40 | 0.0 % (n=2; route abandoned under `429`) |
+
+Every one of the 40 bundles now carries **at least three** independent annotators. No FB, no row and no pipeline
+output left the machine; the material was the same bundled excerpt set as Amendment 3, and every hosted quote was
+checked against the local corpus before any number above was written. The two seats that were REJECTED
+(`nemotron-3.5-lightning-30b` echoed placeholder ids; `mistral-large-4-1t` dropped every connection) are recorded in
+`governance/evidence/s2_annotations/README.md` rather than quietly retried.

@@ -3234,3 +3234,11 @@ widening_log:
   actor: assistant
   owner_ack: "the owner's word this sitting: 'I go with your recommendation' - grow the buglog-reconstruction REJECT-gold tier rather than download a reviewer or accept an empty seat."
   addendum: "FORM widening, THREE named paths and no glob: tools/r5_fixture_items/reject2.json, tools/r5_fixture_items/approve2.json (the 16 paired items of D-3415 - gold grows in PAIRS, never one side alone, so the constant-answer baseline stays at 0.50 and every rate keeps its denominator) and governance/evidence/RVV5_GROWTH_20261123.txt (the receipt, GENERATED from the checkpoint, the shards and the gate rows, every number read and reconciled against both gate rows before it writes). They are named rather than globbed on purpose: `tools/r5_fixture_items/*.json` would grant every future shard without a review, which is exactly BUG-1711's finding - the answer key's membership is currently `glob('*.json')` and should be a declared list. tools/r5_reviewer_fixture.py, governance/r5_review_gate_bench.jsonl, governance/model_eval_checkpoint.jsonl and governance/buglog.md are ALREADY inside may_touch. No config/*.yaml, no pipeline module, no register is newly granted."
+- date: '2026-11-24'
+  actor: assistant
+  owner_ack: 'the owner''s word this turn: "WE HAVE 3 free tier api!!!! ... WHAT I ASKING TO USE THOSE to adrss this additionally to claude and chatgpt - fan them out for this task - do it here use the free tier api most capable llms". FORM widening: ONE instrument path + its controls, so the fan-out that the owner ordered can be RUN and REPRODUCED instead of hand-typed into a shell; plus this sitting''s C3 AMENDMENT 5 evidence files.'
+  addendum: 'FREE-TIER FAN-OUT LANDED. scripts/annotate_fanout.py (one bundle per request, one file per model, resumable, temperature 0.0, credential from goose''s one secret store) + tests/test_annotate_fanout.py (7 controls over the truncated-object and _sNN-key traps). Measured: NVIDIA nemotron-3-ultra-550b 40/40 (10.0% fabricated), Groq gpt-oss-120b 35/40 (13.3%, daily cap), Z.AI glm-4.5-flash 2/40 (429 contention, abandoned); every one of the 40 bundles now carries >=3 independent annotators.'
+  additions:
+  - pattern: scripts/annotate_fanout.py
+  - pattern: tests/test_annotate_fanout.py
+  - pattern: governance/evidence/s2_annotations/*

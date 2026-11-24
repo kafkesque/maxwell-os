@@ -66,6 +66,37 @@ key (0 fabricated), and the human confirms Claude's principles; the noisier seat
 to look, never as truth. Agreement remains 12–65% and is NOT a usable bar (per the C3 decision) — quote verification
 + human confirmation are the surviving signals.
 
+## FREE-TIER FAN-OUT (2026-11-24, C3 AMENDMENT 5) — all 40 bundles now carry >= 3 independent annotators
+
+Owner word: *"we have 3 free tier api ... fan them out for this task ... do it here use the free tier api most capable
+llms."* The instrument is `scripts/annotate_fanout.py` (ONE bundle per request, ONE file per model, resumable,
+`temperature 0.0`, credential from goose's one secret store). MEASURED against the live accounts, in this order:
+
+| seat | model | route | bundles | principles | fabricated | why it stopped there |
+|---|---|---|---|---|---|---|
+| `nvidia_ultra550b_005` | `nvidia/nemotron-3-ultra-550b-a55b` | F1 NVIDIA NIM | **40/40** | 110 | **10.0 %** | complete (3 pack calls at 72/127/122 s, then one per-bundle repair) |
+| `groq_gptoss120b_005` | `openai/gpt-oss-120b` | F0 Groq | **35/40** | 120 | **13.3 %** | daily token cap hit (`429`, 8k TPM / pack `413`) |
+| `zai_glm45_005` | `glm-4.5-flash` | F2 Z.AI | 2/40 | 21 | 0.0 % (n=2) | 90–100 s per bundle plus constant `429 code 1305`; abandoned mid-run, not failed |
+
+**Combined coverage, MEASURED this turn:** 40/40 bundles covered; annotators per bundle = 4 (x21), 3 (x1), 5 (x5),
+6 (x11), 7 (x2). **No bundle has fewer than three.**
+
+### Seats that were REJECTED, with the reason (a rejected seat is evidence, not a loss)
+
+| candidate | measured behaviour | verdict |
+|---|---|---|
+| `nvidia/nemotron-3.5-lightning-30b-a3b` | echoed the instruction's PLACEHOLDER as the id: `"cluster_id":"<the id printed above the bundle>"`, `...`, `<id>` — 40 objects, 35 principles, most bundles empty | **REJECTED** (template-following failure; file moved out of the evidence set) |
+| `mistralai/mistral-large-4-1t-a52b` | `RemoteDisconnected` on every per-bundle request (and on the pack at 340 s) | **REJECTED** (transport, not capability) |
+| `glm-4.7-flash` (Z.AI's stronger id) | `429` on every attempt including a 16-token probe | not used; the declared fallback `glm-4.5-flash` answered |
+
+### What the new seats are, and are not
+
+They are a **SCREEN**: 10.0 % (NVIDIA) and 13.3 % (Groq) of their quotes do not appear character-for-character in the
+source, so their value is *coverage and disagreement*, never truth. Claude remains the only 0.0 %-fabrication seat and
+remains the answer key; the human confirms Claude's principles. Agreement between seats stays 7–50 % and is NOT a
+quality bar (per the C3 decision): two models can disagree and both be right, and a fabricated quote can agree with
+another fabricated quote.
+
 ## JOIN TRAP (MEASURED 2026-11-24) — two bundle ids carry a `_sNN` SUFFIX, so an exact-match join silently drops 2 of 40
 
 `bundle_08_cluster_25732_s20.txt` and `bundle_15_cluster_34012_s32.txt` are emitted with a suffix that the other

@@ -65,7 +65,7 @@ sequence:
     action: run the ACTUAL S2-shaped §8.3 control at the lane-1 boundary (width 1 twice + width 2 twice, relative divergence rate)
     verifier: tools/engine_batch_invariance.py --width 2, judge_arms admits iff treatment drift <= baseline drift
     owner_word: false
-    status: open
+    status: open          # evidence recorded this turn (governance/evidence/BATCH_INVARIANCE_20261124.md): the ENGINE-shape run is NOT ADMISSIBLE (baseline drift 0.400, treatment drift 0.700 -> width 2 IS worse than serial). Operational constraint "do not batch S2" is ALREADY enforced by the max_workers=1 pin (check_engine_batching.py, BUG-1734/D-3640). The FORMAL S2-shaped control remains owed; its boundary exists only after order 9's S1.5 re-run produces corpus-pass-20261124 clusters.
 
   - order: 8
     ref: OWNER-A

@@ -97,6 +97,26 @@ remains the answer key; the human confirms Claude's principles. Agreement betwee
 quality bar (per the C3 decision): two models can disagree and both be right, and a fabricated quote can agree with
 another fabricated quote.
 
+## WHAT THE NEW SEATS CHANGED ABOUT THE MEASUREMENT DESIGN (measured 2026-11-24)
+
+Two readings, both computed from the seat files above (never from memory):
+
+| question | answer |
+|---|---|
+| bundles where **Claude found nothing** and ≥ 2 other seats found principles | **0** — no bundle-level Claude blind spot |
+| bundles where **another seat found ≥ 3 MORE principles than Claude** | **13** (e.g. `12164` Claude 6 vs Kimi 10 / Z.AI 12; `19705` Claude 2 vs Z.AI 9; `30179` Claude 1 vs Kimi 4) |
+
+So Claude is not missing bundles; it is **precise but not exhaustive** — 0.0 % fabricated quotes and 84 principles,
+against seats that return 100–120 principles at 10–13 % fabrication. Consequence for the answer key: a recall number
+measured against **Claude alone** would score the pipeline against a *floor*, not a ceiling, and would read as a defect
+in S2 rather than a limit of the key. The recall measurement must therefore be run against the **union** of seat
+principles with the human ruling each candidate in or out on the human-confirmed subset — which is exactly the owner
+gate already standing in `COMMITTED_PLAN.yaml` order 6, now with its input widened by evidence rather than by taste.
+
+Second consequence, worth stating because it is the opposite of what a majority vote would do: **agreement is not the
+bar.** The seats where most principles appear disagree most (7–50 % pairwise), and the seat with the fewest principles
+has the best quote fidelity. Counting votes would select for length, not for truth.
+
 ## JOIN TRAP (MEASURED 2026-11-24) — two bundle ids carry a `_sNN` SUFFIX, so an exact-match join silently drops 2 of 40
 
 `bundle_08_cluster_25732_s20.txt` and `bundle_15_cluster_34012_s32.txt` are emitted with a suffix that the other

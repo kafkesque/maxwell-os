@@ -1,0 +1,51 @@
+# S2 gold-set annotation pass — evidence + coverage receipt (2026-11-24)
+
+Four hosted annotation replies were submitted. All quotes were verified mechanically against local source text
+(`verify_annotator_output_20261114.py`; full output in `VERIFIER_OUTPUT.txt`). Numbers below are from that run.
+
+## Coverage & quote fidelity
+
+| File | Bundles | Principles | Quotes OK | Fabricated | Fabrication rate | `none` |
+|---|---|---|---|---|---|---|
+| `claude_003.jsonl` | **40 / 40** | 84 | 84 | 0 | **0.0%** | 11 |
+| `gemini_003.jsonl` | 18 / 40 | 38 | 36 | 2 | 5.3% | 1 |
+| `kimi_003.jsonl` | 17 / 40 | 99 | 98 | 1 | 1.0% | 1 |
+| `kimi_003_DUPLICATE_subset.jsonl` | 6 / 40 | 40 | 40 | 0 | 0.0% | 0 |
+
+## Two facts that decide the "19 vs 40" question
+
+1. **Claude already covers all 40 bundles with 0 fabricated quotes.** The complete answer key exists — there is no
+   coverage gap to fill. The 4 non-JSON lines in Claude's reply are its own running commentary ("I'm reading…"), not
+   truncation.
+2. **`kimi_003_DUPLICATE_subset.jsonl` is a byte-identical subset of `kimi_003.jsonl`** (6 bundles, 100% agreement) —
+   it is NOT a 4th independent annotator. This is the exact trap `DECISION_DRAFT_C3_HOSTED_ANNOTATION_20261114.md`
+   AMENDMENT 1 warned about: *count seats by digest, not by file name.* Effective independent seats = **Claude, Gemini,
+   Kimi (3)**.
+
+## Independent-annotator coverage
+
+- **18 bundles** have ≥2 independent annotators (the "first ~19").
+- **22 bundles** have **only Claude**: `30226 38585 38898 39196 39264 42040 46405 48365 4963 51600 51958 53189 56353
+  56857 58743 7659 7781 801 8677 8892 928 9650`. These are packaged for a single second pass in
+  `../annotator_bundles_txt/packages/PACK_GAP_22_second_annotator.txt`.
+
+## Cross-annotator agreement (context, NOT a quality bar)
+
+claude↔gemini 22%, claude↔kimi 65%, gemini↔kimi 29%. Per the C3 decision, **no thresholded lexical agreement rate may
+judge the pipeline** — the models disagree with themselves too often to be evidence. What survives is (a) quote
+verification (arithmetic; Claude maxes it at 0 fabricated) and (b) human confirmation.
+
+## Recommendation
+
+- **Keep all 40** — do not shrink to 19; Claude's verified 40/40 is complete and higher-value than a 19-bundle subset.
+- **Optional, free, and worth it:** one second independent pass on the 22 gap bundles (`PACK_GAP_22_second_annotator.txt`)
+  via a free-tier cloud → then all 40 have ≥2 independent annotators, closing the only real gap (single-lineage blind
+  spots). If skipped, Claude's 40/40 + human confirmation is still a valid gold set.
+- **The decisive next step is HUMAN confirmation** of Claude's 84 principles — order 6 measures recall *only* on the
+  human-confirmed subset.
+
+## C3 note
+
+These are hosted outputs, so corpus text left the box again (the per-use exception expired 2026-11-21). The outputs are
+stored locally; every quote was checked against the local corpus. If this pass is to stand, record it as a fresh
+per-use act (material = the 40 bundles; seats = Claude, Gemini, Kimi; purpose = answer key).

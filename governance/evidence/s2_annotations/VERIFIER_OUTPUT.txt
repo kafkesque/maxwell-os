@@ -1,0 +1,22 @@
+                       model  bundles  princ  quotes ok  fabricated   none
+                   claude003       40     84         84           0   0.0%     11
+                   gemini003       18     38         36           2   5.3%      1
+                     kimi003       17     99         98           1   1.0%      1
+                kimi003 copy        6     40         40           0   0.0%      0
+
+PAIRWISE AGREEMENT (bundles where the two annotators' principle tokens largely coincide):
+   claude003 vs gemini003: 4/18 bundles agree (22%)
+   claude003 vs kimi003: 11/17 bundles agree (65%)
+   claude003 vs kimi003 copy: 6/6 bundles agree (100%)
+   gemini003 vs kimi003: 5/17 bundles agree (29%)
+   gemini003 vs kimi003 copy: 3/6 bundles agree (50%)
+   kimi003 vs kimi003 copy: 6/6 bundles agree (100%)
+
+AGAINST THE PIPELINE (not truth - agreement only):
+   claude003 vs Qwen3-Coder: 1/6 bundles agree (17%)
+   gemini003 vs Qwen3-Coder: 0/5 bundles agree (0%)
+   kimi003 vs Qwen3-Coder: 1/5 bundles agree (20%)
+   kimi003 copy vs Qwen3-Coder: 1/1 bundles agree (100%)
+
+LIMITS: fabricated != wrong (a misquoted true principle still counts as fabricated, and a
+faithful quote of a non-principle counts as grounded); agreement != truth (D-3273).

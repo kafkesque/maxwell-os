@@ -269,6 +269,12 @@ dormant:
   scripts/check_delete_target.py:
     exercised_by: ['justfile']
     reason: 'the `delete-check *PATHS` recipe in justfile (justfile:328) is its only invoker; needs caller-supplied paths, so it cannot be a ladder line (measured 2026-10-28)'
+  scripts/check_boundary_discriminators.py:
+    exercised_by: ['config/boundary_discriminators.yaml']
+    reason: 'the BUG-1660 re-take command, named by config/boundary_discriminators.yaml ("Re-take: python3 scripts/check_boundary_discriminators.py") and by the BUG-1660 RESOLVED block; its subject is the RETIRED boundary block (D-3610), so it reports the retired state on demand rather than gates a boot, and a ladder line would assert a live prompt contract that is declared retired'
+  scripts/check_stage_lineage.py:
+    exercised_by: ['config/task_register.yaml']
+    reason: 'the T-410 gate command, named by config/task_register.yaml#T-410.gate ("python3 scripts/check_stage_lineage.py"); it needs caller-supplied --s5/--s6 face paths, so it cannot be a ladder line (the same measured reason as check_delete_target.py, 2026-10-28), and T-410 stays OPEN because an instrument makes the gate RUNNABLE, never PASSED'
 #: Rails that WRITE or REGENERATE an artifact. Each must be run with --selftest BY THE LADDER, because such a
 #: rail's remedy is a claim about bytes it replaces, and an unproven remedy is where BUG-537/BUG-556 came from.
   scripts/check_cross_batch_updates.py:

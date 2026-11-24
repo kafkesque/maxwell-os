@@ -62,18 +62,25 @@ def enforce_gate(extractions: list[dict], strict: bool = True) -> tuple[list[dic
     return cleaned, violations
 
 def load_clusters() -> list[dict]:
-    """Load clusters from Stage 1.5 checkpoint."""
+    """Load clusters from Stage 1.5 checkpoint, REFUSING an artifact that does not satisfy the seam contract.
+
+    WHY THE CHECK IS HERE AND NOT IN THE STAGE (D-3640 clause 7, BUG-1733). MEASURED 2026-11-24: a measurement
+    instrument emitted a file shaped like an S1.5 checkpoint with 6 of the stage's 17 keys and an INT `cluster_id`.
+    Every consumer that parsed it would have stamped empty provenance and disabled two lanes while reporting success,
+    and no check INSIDE the consumer could see it — the fact had already been dropped by the producer. The seam is the
+    only place the question "does this artifact carry what I am about to read?" can be asked.
+    """
     if not STAGE1_5_CHECKPOINT.exists():
         # Fallback: try old Stage 3 clusters
         old_path = CHECKPOINT_DIR / "stage3_cluster.jsonl"
         if old_path.exists():
-            print("   ⚠️  Stage 1.5 not found, falling back to Stage 3 clusters")
-            checkpoint = old_path
-        else:
-            print("❌ No clusters found. Run stage1_5_embed_cluster.py first.")
-            sys.exit(1)
-    else:
-        checkpoint = STAGE1_5_CHECKPOINT
+            raise SystemExit(
+                f"❌ Stage 1.5 checkpoint is absent and only the LEGACY Stage 3 file exists ({old_path}). Stage 3 was "
+                f"removed (D2120/D2198) and its records do not carry the seam contract (source_ids, cohesion, "
+                f"schema_version, ...), so extracting from them would stamp empty provenance on every record. "
+                f"Re-run stage1_5_embed_cluster.py instead.")
+        raise SystemExit("❌ No clusters found. Run stage1_5_embed_cluster.py first.")
+    checkpoint = STAGE1_5_CHECKPOINT
 
     clusters: list[dict] = []
     with open(checkpoint, encoding='utf-8') as f:
@@ -81,6 +88,14 @@ def load_clusters() -> list[dict]:
             line = line.strip()
             if line:
                 clusters.append(json.loads(line))
+    from pipeline.stage_input_contract import (  # noqa: PLC0415 - lazy: avoids a cycle
+        ContractRefused,
+        check_records,
+    )
+    try:
+        check_records(clusters, "stage1_5_to_stage2")
+    except ContractRefused as exc:
+        raise SystemExit(f"❌ {checkpoint}\n{exc}") from exc
     return clusters
 
 def load_segments() -> dict[str, dict]:

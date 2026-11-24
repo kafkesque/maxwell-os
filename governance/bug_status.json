@@ -2,21 +2,21 @@
   "schema_version": "1.2",
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
-  "total_ids": 1574,
-  "open_n": 415,
+  "total_ids": 1576,
+  "open_n": 417,
   "closed_n": 1157,
   "held_n": 2,
   "c15_threshold": 5,
   "c15_must_append_to_handoffs": true,
   "divergent_n": 0,
-  "must_fix_n": 415,
+  "must_fix_n": 417,
   "waived_n": 0,
   "waived": [],
   "waiver_expired": [],
   "waiver_faults": [],
   "waiver_decision": "D-3613",
   "retake_n": {
-    "new_missing": 0,
+    "new_missing": 2,
     "legacy_missing": 352
   },
   "retake_gate_after_id": "BUG-1620",
@@ -4883,6 +4883,33 @@
         "stage2_extract.py",
         "tmp/recluster_20261124.jsonl",
         "tools/measure_s15_recluster_cost.py"
+      ]
+    },
+    {
+      "id": "BUG-1734",
+      "title": "OPEN (LOW) 2026-11-24 \u2014 the width-raise condition names \"a passing determinism control\", and until today nothing in the tree could RUN one;",
+      "events": 1,
+      "retake": false,
+      "artifacts": [
+        "PHASE0_IDEMPOTENCY_REPORT.md",
+        "config/engine.yaml",
+        "config/pipeline_config.yaml",
+        "governance/RESEARCH_SWEEP_20261114_E_MEANS_AND_RAG_LANDSCAPE.md",
+        "scripts/check_engine_batching.py",
+        "tools/engine_batch_invariance.py"
+      ]
+    },
+    {
+      "id": "BUG-1735",
+      "title": "OPEN (HIGH) 2026-11-24 \u2014 the approved retirement's successor pointer is 1:1, and the re-cut is 1:2 or 1:3 for EVERY one of the 284",
+      "events": 1,
+      "retake": false,
+      "artifacts": [
+        "config/supersede_merge.yaml",
+        "pipeline/retire_rows.py",
+        "retire_rows.py",
+        "stage1_5_embed_cluster/corpus-pass-20261112/checkpoint.jsonl",
+        "tmp/recluster_20261124.jsonl"
       ]
     }
   ],

@@ -61098,3 +61098,110 @@ tail), a different store with a different schema, and `retire_rows` cannot reach
 it does exactly; what it does for the 33 is nothing, and the `cache_row_withdrawal` route those rows need (row hash +
 reason + who + stamp) remains OWED. Stating it as done would have been the same defect this bug is about — a
 declaration that describes an act nothing performs.
+
+### BUG-1734 OPEN (LOW) 2026-11-24 — the width-raise condition names "a passing determinism control", and until today nothing in the tree could RUN one; the bar it named had already been withdrawn
+
+**WHAT IS DECLARED.** `config/pipeline_config.yaml#stage2.max_workers: 1` carries the instruction *"Raise ONLY against a
+passing S2 determinism control"*, and `config/engine.yaml#engine.batching.stage_concurrency.basis: determinism` states
+the same condition beside the value. `scripts/check_engine_batching.py#stage_concurrency_faults` is the reader that
+makes the declaration more than a comment (BUG-492) — and what it does is PIN THE VALUE: it faults if
+`stage2.max_workers` is anything but 1.
+
+**WHY A VALUE PIN IS NOT THE CONDITION (measured, not argued).** A pin can be satisfied by editing two files into
+agreement. It reads "the declaration and the value agree", which is a statement about the CONFIG, never about
+determinism. So the only declared act that may raise this value was unperformable: `grep -rn "batch_invariance"` over
+`scripts/ config/ pipeline/` returned nothing, and `governance/RESEARCH_SWEEP_20261114_E_MEANS_AND_RAG_LANDSCAPE.md`
+§8.3 declares the procedure without naming anything that executes it. This is BUG-1731's shape one remove out: not a
+state with no writer, but a RAISE CONDITION with no instrument — the condition can be neither met nor refused, so the
+correct value and a merely-frozen value are indistinguishable from the outside.
+
+**AND THE BAR IT WOULD HAVE NAMED WAS ALREADY WITHDRAWN (the instructive part).** §8.3 carries the correction:
+*"byte-identical was the wrong bar and this file withdraws it"* — `PHASE0_IDEMPOTENCY_REPORT.md` measured two
+**width-1** runs of the same 521 clusters disagreeing at **jaccard 0.001**. S2 is the one non-deterministic stage; S0,
+S1, S1.3, S1.5 are all 1.0. A byte-identity bar therefore refuses a wider wave for a property the serial run does not
+have — a correct ruling (D-3459: raise only on a passing control) joined to a test that could never pass, which is how
+a right decision becomes a permanent freeze.
+
+**MY OWN DRIFT, RECORDED BECAUSE IT IS THE POINT.** The instrument was built and run BEFORE this correction was read:
+8 distinct real passages, width 1 vs width 8 → **1/8 byte-identical**, then width 1 vs width 1 → **4/4 identical**,
+from which I concluded "the divergence is BATCHING, very likely LIVE on FT-1, because S2 uses `S2_MAX_WORKERS`
+concurrency". Two of the three steps in that sentence were wrong and one was right for the wrong reason:
+  - S2 does NOT batch. `config/pipeline_config.yaml#stage2.max_workers: 1`, ruled by D-3459/BUG-1438 and RE-MEASURED
+    on S2 itself by BUG-1448/D-3465 (three workers: 807 s and 793 s for work one worker does in 358/337 s, i.e. width 3
+    is ~13% SLOWER and returns pass_k_text 0.05 against 1.00). CONCURRENCY DOES NOT EXIST ON FT-1'S S2 PATH. The
+    `S2_MAX_WORKERS` symbol exists and is passed to a pool of width 1; a symbol is not a width.
+  - The 4/4 width-1 result CONTRADICTS the recorded jaccard-0.001 measurement — and both are true: determinism is a
+    property of the CALL SHAPE. My prompt was short ("list the principles"), S2's is 2,017-char bodies to ~463-token
+    ontology-bearing JSON. A verdict at my shape is a verdict about my shape (D-3273 again — a claim wider than its
+    instrument, this time mine).
+  - §8.3 also declares the TIMING: "at the lane-1 boundary, on a scratch run id". Running it now was outside the
+    declared window, so the run is evidence, not the control.
+
+**REMEDY (BUILT THIS ACT).** (1) `tools/engine_batch_invariance.py` now implements the DECLARED bar as two arms and a
+relative judgement: arm A is width 1 twice (BASELINE, a precondition, not a pass), arm B is width 1 vs width W
+(TREATMENT), and `judge_arms` admits iff treatment drift ≤ baseline drift — with a zero margin, because a tolerance
+would be a number nobody measured. `--width` runs §8.3's declared width 2. `--selftest` 8/8, including the control the
+withdrawn standard could not pass ("equal drift at both widths is NOT blamed on batching"). (2) The condition now names
+its instrument where the condition lives: `config/engine.yaml#stage_concurrency.determinism_control` (script + bar +
+scope + because), and `stage_concurrency_faults` REDS if that block is absent, if the named script does not exist, or
+if it names no bar — proven in both directions in `--selftest`, which still PASSES on the live config. (3) The live
+value stays 1: this bug grants no raise. It makes a raise POSSIBLE TO EARN and IMPOSSIBLE TO FAKE.
+
+**WHAT THIS DOES NOT DO.** It does not close D-3459's queued control. That control is scoped to S2's own call shape at
+the lane-1 boundary; the instrument is now capable of it and the run is owed. Nothing here is on FT-1's path: FT-1
+extracts at width 1 either way.
+
+### BUG-1735 OPEN (HIGH) 2026-11-24 — the approved retirement's successor pointer is 1:1, and the re-cut is 1:2 or 1:3 for EVERY one of the 284 clusters; `superseded_by` is a single TEXT column
+
+**THE APPROVED PLAN.** Owner-approved (2026-11-24): retire the 226 served FBs **by supersession, in the same pass that
+commits the replacement**, never as a pre-pass deletion. `pipeline/retire_rows.py` (D-3640) is the act. It refuses a
+`superseded` row with no pointer and a dangling/retired pointer, because the pointer IS the provenance claim (D-3640
+clause 3).
+
+**THE MEASUREMENT THAT BREAKS THE POINTER.** MEASURED 2026-11-24, read-only, no engine, from
+`stage1_5_embed_cluster/corpus-pass-20261112/checkpoint.jsonl` (the 284 clusters whose `size > 500`) against the
+re-cluster emission `/tmp/recluster_20261124.jsonl` (569 parts), joining on segment membership:
+
+| parts a single over-cap cluster dissolves into | clusters |
+|---|---|
+| exactly 1 part (a true 1:1 successor exists) | **0** |
+| 2 parts | **283** |
+| 3 parts | **1** |
+| total | **284** |
+
+So `superseded_by = identity_key(name, source_ids)` of ONE successor — the shape `plan_merge` produces and the shape
+`retire_rows` requires — is a **false provenance claim for 284 of 284 rows**. Not "imprecise": the row's concept is
+carried by two or three successor records and a single pointer asserts that it is carried by one, and silently drops
+the others. This is D-3640 clause 3 failing in the direction nobody checked: the pointer agrees with the STATE
+(`superseded`) and still misdescribes the world.
+
+**WHY IT WAS INVISIBLE UNTIL NOW.** Every prior instrument asked a SET-shaped question and answered it correctly: "does
+a convergent replacement exist" (284/284 yes), "does THIS FB's evidence sit inside SOME convergent part" (225 SUPERSEDED
+/ 1 PARTIAL / 0 ORPHANED), "is the replacement already extracted" (all 232 are DELTA_TARGET). A set-shaped question
+cannot discover a CARDINALITY defect — and the retirement act, which needs exactly one, had never been run against real
+data. The instrument that measured the 568 parts even PRINTED the number that implies it: 568 parts for 284 clusters is
+2.0 parts per cluster, sitting in the same report as the claim that each has "a replacement".
+
+**FUTURE TAX IF LEFT.** It lands on FT-1's LAST step, after a 6.73 h pass: the retirement would either be (a) performed
+with an arbitrary single pointer — provenance lie on 226 rows, and the receipt would certify it, or (b) refused by
+`retire_rows` mid-run and hand-fixed under time pressure, or (c) quietly skipped, leaving 226 rows `served` beside their
+own replacements, which is the duplicate population the whole retirement exists to prevent. Every one of those is a
+decision made at the worst moment for a decision.
+
+**REMEDY (DECLARED, NOT YET BUILT — and NOT over-built).** Keep the scalar column and stop asking it to carry a set:
+  1. `config/supersede_merge.yaml#supersede` DECLARES the cardinality: `superseded_by` is the **DECISIVE** successor,
+     defined as the successor whose evidence overlap with the retired row's own `evidence_passages` is greatest, with a
+     deterministic tie-break by `identity_key`; the **FULL** successor set is recorded in the retirement RECEIPT
+     (`retire_rows.py` already supports `receipt_path`, written through `safe_write` with a read-back), with per-
+     successor overlap. The row keeps a true pointer; the receipt keeps the truth about the others; no column is
+     repurposed and no schema changes mid-run.
+  2. The join INSTRUMENT must be built before FT-1 launches, because it is pure computation (standard library + SQLite:
+     no engine, no cost) and because building it at hour seven of a run is how defects enter. It maps a retired row's
+     `evidence_passages` → segment ids → successor parts → successor FBs, and it must REFUSE — never default — when the
+     evidence matches no successor, which is the one case that would mean the concept did not survive after all.
+  3. `retire_rows.py` extends its preflight: `superseded` requires the pointer AND a receipt naming the full set; a
+     `superseded_by` that names a successor with ZERO evidence overlap is refused as a dangling pointer of a subtler
+     kind (it points at a row, but not at the concept).
+  OPEN QUESTION inside this bug, stated precisely: how many of the 226 are decisive-on-evidence (evidence lands wholly
+  inside ONE successor part) versus genuinely distributed. That is a measurement for the instrument above, on the
+  same data, and its answer sizes the receipt — it does not change the defect, which is cluster-level and measured 284/284.

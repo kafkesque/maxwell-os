@@ -1,0 +1,60 @@
+# stage_contracts.yaml — D-3640 clause 7: an artifact is validated against the CONSUMER's contract, at the seam.
+#
+# WHY THIS FILE EXISTS (C12: no hardcoded schema). BUG-1733, MEASURED 2026-11-24: an instrument emitted a file shaped
+# like an S1.5 checkpoint carrying 6 of the stage's 17 keys, an INT `cluster_id` where the stage writes 'cluster_1',
+# and an `is_convergent` computed from raw book names instead of `resolve_source_ids` (5,377 against the stage's
+# 4,823). Pointed at that file, S2 would have stamped `source_books: []`, `source_ids: []` and `source_diversity: 0`
+# on every record, silently disabled its split probe (cohesion defaulting to 1.0), and raised TypeError on
+# `cluster_id[:30]`. Nothing inside the consumer could see it, because the producer had already discarded the facts.
+#
+# THE RULE THIS FILE MAKES EXECUTABLE, not merely written: a consumer validates what it is about to parse, against a
+# DECLARED key set and type set, and REFUSES rather than degrading. A missing key is not a default — a default is a
+# silent substitution of a value the producer never asserted (C16).
+#
+# WHY THE TYPES ARE HERE AND NOT IN THE MODULE: the same seam is consumed by stage2_extract, pipeline/probe_run and
+# pipeline/golden_sampler; one home for the contract is what stops the three of them drifting (C21).
+schema_version: 1
+decision: D-3640
+bug: [BUG-1733]
+module: pipeline/stage_input_contract.py
+
+#: HOW MUCH OF A REFUSAL A READER GETS (C12/C20). The module carried this as a literal `5` while its own docstring
+#: claimed "no magic numbers"; `scripts/check_config_audit.py` caught the literal inside the same commit that wrote the
+#: claim. A refusal that prints every offender is a refusal nobody reads, and the FIRST offender is the informative one
+#: because it names which language the producer spoke. Declared here so the number has a home, and REFUSED rather than
+#: defaulted by the reader: a reporting limit that falls back to a literal is the same defect one layer out.
+report:
+  max_offenders: 5
+
+contracts:
+  stage1_5_to_stage2:
+    #: The file this contract describes, relative to the run's stage directory.
+    artifact: checkpoint.jsonl
+    producer: pipeline/stage1_5_embed_cluster.py
+    consumer: pipeline/stage2_extract.py
+    #: Every key the consumer READS. A record missing any of these is refused by name.
+    #: `number` accepts int or float; `bool` is checked BEFORE `int` because bool is a subclass of int in Python,
+    #: so an `is_convergent` of 1 would otherwise pass as an int and silently mean something else downstream.
+    required:
+      cluster_id: str
+      segment_ids: list
+      size: int
+      is_convergent: bool
+      is_noise: bool
+      cohesion: number
+      source_ids: list
+      source_books: list
+      source_diversity: int
+      schema_version: str
+      gen_model: str
+      pipeline_commit: str
+      pipeline_run_id: str
+      manifest_hash: str
+      created_at: str
+      taxonomy_version: str
+    #: `size` must agree with the member list it describes. MEASURED context: s2_delta refuses a baseline cluster
+    #: that disagrees with its own size, because a size that lies makes coverage arithmetic meaningless.
+    size_must_match_segments: true
+    #: How many records to inspect before the contract is declared satisfied. 0 = every record (the default: a
+    #: sample cannot prove a population, and this check costs ~1 s on 18k records).
+    scan_limit: 0

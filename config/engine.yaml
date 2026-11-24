@@ -110,6 +110,17 @@ engine:
         costs only 21%") was a price; the measured reason is that there is nothing to buy: concurrency costs
         wall time and reproducibility together. cache.enabled must stay ON for this row to be the cheapest arm
         - see decode_policy above.
+      determinism_control:            # BUG-1734: the raise condition above had no instrument until 2026-11-24
+        script: tools/engine_batch_invariance.py
+        bar: relative_divergence_rate  # admit iff the treatment's drift <= the fixed-width baseline's drift
+        scope: S2's own prompt shape, at the lane-1 boundary, on a scratch run id (RESEARCH_SWEEP §8.3)
+        because: >-
+          `because` above names "a passing S2 determinism control" as the ONLY thing that may raise this value, and
+          nothing in the tree could produce one: `stage_concurrency_faults` pins the VALUE, and a value pin raised by
+          editing both the declaration and the config proves nothing about determinism. The bar is RELATIVE because
+          byte-identity was WITHDRAWN (two width-1 runs of the same 521 clusters already disagree at jaccard 0.001,
+          PHASE0_IDEMPOTENCY_REPORT): a byte-identity bar refuses a wider wave for a property the serial run does not
+          have, which is how a correct ruling gets used to justify a wrong test.
     control:                      # scripts/check_engine_batching.py - the ONE thing that can move the cap
       script: scripts/check_engine_batching.py
       model: Qwen3-4B-Instruct-2507-4bit   # small, fast, resident: a decode-throughput fixture, not a capability claim

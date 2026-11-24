@@ -144,6 +144,30 @@ def stage_concurrency_faults(doc: dict[str, Any], pcfg: dict[str, Any] | None = 
     if node != want:
         return [f"{WRITER}: STAGE CONCURRENCY DRIFTED - {home} is {node}, the declaration says {want} "
                 f"(basis {decl['basis']!r}). {str(decl['because']).splitlines()[0][:220]}"]
+    return _determinism_control_faults(decl)
+
+
+def _determinism_control_faults(decl: dict[str, Any]) -> list[str]:
+    """The raise condition must name a RUNNABLE instrument, not only a sentence (BUG-1734).
+
+    WHY (MEASURED 2026-11-24). `stage_concurrency.basis` says the value may rise only against "a passing S2
+    determinism control". This function pinned the VALUE and nothing else, so the condition could be met by editing
+    two config lines in agreement - a value pin is not evidence about determinism, and the pin that only ever reads
+    "agrees" cannot tell a met condition from a deleted one. That is the BUG-1731 shape one remove out: a declared
+    condition with no act. The bar is deliberately not restated here - it lives beside the value, so a future change
+    to the bar is one edit and this reader cannot drift from it.
+    """
+    ctl = decl.get("determinism_control")
+    if not isinstance(ctl, dict) or not str(ctl.get("script") or "").strip():
+        return [f"{WRITER}: stage_concurrency declares basis {decl.get('basis')!r} but names no "
+                f"determinism_control.script - the raise condition has no instrument, so it can be neither met nor "
+                f"refused (BUG-1734)"]
+    if not (ROOT / str(ctl["script"])).exists():
+        return [f"{WRITER}: the declared determinism control {str(ctl['script'])!r} does not exist - a raise "
+                f"condition pointing at an absent script is a sentence, not a control (BUG-1734)"]
+    if not str(ctl.get("bar") or "").strip():
+        return [f"{WRITER}: the declared determinism control has no `bar` - a control with no criterion can be run "
+                f"forever and report nothing (C12)"]
     return []
 
 
@@ -487,6 +511,19 @@ def selftest() -> int:
     check("stage concurrency pin FIRES on an absent declaration",
           len(stage_concurrency_faults({"engine": {"batching": {}}})), 1,
           "the block itself must exist; deleting it is the quiet way to un-pin a value")
+    #: BUG-1734, both directions: the raise condition must name a runnable instrument, and the pin must notice when
+    #: it stops doing so. A control that can only ever read "the script is there" is a check nobody has seen fire.
+    import copy as _copy
+    _no_ctl = _copy.deepcopy(doc)
+    _no_ctl["engine"]["batching"]["stage_concurrency"].pop("determinism_control", None)
+    check("stage concurrency pin FIRES when the raise condition names no instrument",
+          len(stage_concurrency_faults(_no_ctl)), 1,
+          "basis 'determinism' with no determinism_control.script is a condition nobody can meet or refuse")
+    _bad_ctl = _copy.deepcopy(doc)
+    _bad_ctl["engine"]["batching"]["stage_concurrency"]["determinism_control"]["script"] = "tools/absent_control.py"
+    check("stage concurrency pin FIRES when the named control does not exist",
+          len(stage_concurrency_faults(_bad_ctl)), 1,
+          "a raise condition pointing at an absent script is a sentence, not a control")
     print("selftest: " + ("PASS" if not faults else f"{faults} FAULT(S)"))
     return 0 if not faults else 1
 

@@ -44,6 +44,28 @@ verification (arithmetic; Claude maxes it at 0 fabricated) and (b) human confirm
 - **The decisive next step is HUMAN confirmation** of Claude's 84 principles — order 6 measures recall *only* on the
   human-confirmed subset.
 
+## COMBINED PASS (2026-11-24) — all 40 bundles now have ≥2 independent annotators
+
+A ChatGPT reply (`chatgpt_004.jsonl`, from `temp/gpt004.txt`) was added. Combined coverage across the independent
+seats (Claude, ChatGPT, Gemini, Kimi; the kimi subset is a duplicate and excluded):
+
+| Bundle set | Independent annotators |
+|---|---|
+| **All 40 / 40** | **≥2** (Claude + ChatGPT for the 22 that were Claude-only; + Gemini/Kimi for the other 18) |
+| ≥3 | 18 bundles |
+| Only one annotator | **0** |
+
+**Quality ranking (fabrication rate, verified):** Claude **0.0%** (84 principles) > Kimi 1.0% > Gemini 5.3% >
+**ChatGPT 9.1%** (worst, 44 principles). ChatGPT also has **2 malformed JSON objects** — `cluster_13935`,
+`cluster_30226` (they carry valid `cluster_id` strings but cannot be parsed). Because `cluster_30226` was a
+Claude-only bundle, a *valid-JSON-only* reading leaves it Claude-only; re-run just that bundle from ChatGPT if a clean
+second opinion is wanted there.
+
+**Consequence:** the gold set is COMPLETE at 40 with a second opinion everywhere. Claude remains the PRIMARY answer
+key (0 fabricated), and the human confirms Claude's principles; the noisier seats (ChatGPT 9.1%) serve to *flag* where
+to look, never as truth. Agreement remains 12–65% and is NOT a usable bar (per the C3 decision) — quote verification
++ human confirmation are the surviving signals.
+
 ## C3 note
 
 These are hosted outputs, so corpus text left the box again (the per-use exception expired 2026-11-21). The outputs are

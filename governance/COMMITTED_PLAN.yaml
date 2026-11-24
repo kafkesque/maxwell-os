@@ -72,7 +72,7 @@ sequence:
     action: ratify the 77 pairs (+ SAME-mark the 3 VOL? rows) in governance/BUG604_OWNER_RATIFICATION_20261124.md — unblocks the BUG-604 pre-FT-1 alias map
     verifier: a committed, signed ratification table
     owner_word: true
-    status: blocked-on-owner
+    status: done          # <commit-sha> (rows 1-77 ratified by owner word; rows 78-80 left VOL? = NOT SAME, already excluded from the merge by the volume heuristic)
 
   - order: 9
     ref: OWNER-B

@@ -1102,9 +1102,10 @@
     {
       "id": "BUG-604",
       "title": "(HIGH, OPEN, 2026-09-30) \u2014 stage0_5 metadata extractor mis-splits \"liber3.md\" filenames, leaking title words into the author field (split",
-      "events": 1,
+      "events": 2,
       "retake": false,
       "artifacts": [
+        "governance/BUG604_OWNER_RATIFICATION_20261124.md",
         "liber3.md",
         "pipeline/book_metadata.py",
         "pipeline/checkpoints/book_metadata.jsonl",

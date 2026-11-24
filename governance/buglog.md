@@ -61205,3 +61205,50 @@ decision made at the worst moment for a decision.
   OPEN QUESTION inside this bug, stated precisely: how many of the 226 are decisive-on-evidence (evidence lands wholly
   inside ONE successor part) versus genuinely distributed. That is a measurement for the instrument above, on the
   same data, and its answer sizes the receipt — it does not change the defect, which is cluster-level and measured 284/284.
+
+### BUG-604 ADDENDUM 2026-11-24 (MEASURED, PRE-FT-1) — the mis-split identity is not a tidy-up: it puts 51 FALSE-CONVERGENCE FBs into FT-1's 1,316-target delta, and the repair is $0 with no re-run
+
+**WHY THIS ADENDUM EXISTS.** The bug's own fix note says "POST RATIFY-2, because changing source_ids mid-run would
+change the live embedding fingerprint b9e924d5", and the research sweep ranks it #1 in §8.1 ("a pure function, needs
+no engine, improves the CURRENT corpus, and repairs the field the convergence test is computed through"). Between those
+two statements the item reads as a POST-RUN tidy-up. It is not. It is an INPUT-QUALITY defect on FT-1's own path, and
+the size was never measured. It is now.
+
+**THE MEASUREMENT** (read-only, no engine, no writes; 2026-11-24; instrument: the repo's own
+`scripts/detect_title_renames.py` `_load_config`/`_representatives`/`find_candidates`, union-find over its pairs, and
+`pipeline.book_metadata.resolve_source_ids` + `pipeline.s2_delta.ordered_key` for the delta membership test):
+
+| quantity | value |
+|---|---|
+| candidate near-duplicate pairs the detector surfaces | **80** (139 distinct source_ids) |
+| pairs my volume heuristic flags as possible series volumes (must NOT merge) | 3 |
+| clusters the delta emission would mark CONVERGENT | **5,377** |
+| of those, still >= 2 works after merging the pairs | 5,200 |
+| of those, collapse to exactly ONE work (**FALSE convergence**) | **177 (3.29%)** |
+| of those 177, NOT already in the store — i.e. **FT-1 DELTA TARGETS** | **51** |
+
+51 of 1,316 targets is **3.9% of the run's output**, and the false claim is not a cosmetic one: `is_convergent` and
+`source_diversity >= 2` are the corpus's core epistemic assertion — that a principle is carried by more than one
+independent work. These FBs would assert it while citing ONE work twice. That is the exact failure mode Maxwell OS
+exists to refuse: a provenance claim wider than its evidence.
+
+**THE CASCADE THAT MAKES THE OBVIOUS FIX WRONG, AND THE ONE THAT IS RIGHT.** `source_ids` is an IDENTITY COMPONENT of
+`identity_key(name, source_ids)` — so aliasing it globally would change every affected row's identity key and break
+supersession matching against the 11,050 rows already in the store (D-3473 layer 1: identity is content-addressed so
+that an unchanged book is idempotent; re-keying it mid-store is a silent fork of provenance). The repair therefore has
+TWO parts and only ONE of them is pre-FT-1:
+  1. **PRE-FT-1 (the convergence reading).** An owner-ratified canonical alias map consulted ONLY where "how many
+     distinct WORKS" is asked — `resolve_source_ids`, which is what `stage1_5` computes `source_diversity` through. This
+     changes no identity key, re-embeds nothing, touches no stored row, and reclassifies the 51 as single-source. The
+     table for ratification is `governance/BUG604_OWNER_RATIFICATION_20261124.md` (77 proposed, 3 flagged `VOL?`).
+  2. **POST-RUN (identity).** Re-resolving `source_ids` for real, collapsing the duplicate identities in the store and
+     in the metadata cache. That IS a fingerprint move and it stays post-run, as the bug already says.
+
+**WHY IT IS A HUMAN GATE AND NOT AN AUTO-MERGE.** The sweep records that auto-merge is provably unsafe here: its own
+candidate set contains genuine series volumes ("The Great Mental Models" Vol 1-4) where merging corrupts the corpus.
+My volume heuristic catches 3 of them and cannot be trusted to catch the rest — so the pairs must be RATIFIED by a
+reader, not merged by a score. 77 rows, one mark each, no engine, no cost.
+
+**STATE.** OPEN. What changed is the ORDER, not only the evidence: the sweep put this first for a reason, and the
+reason is now a number on FT-1's path (51 FBs). Nothing else in this lane's pre-FT-1 list has a measured footprint
+that large per hour of work.

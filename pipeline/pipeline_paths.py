@@ -674,6 +674,7 @@ S2_GEN_MAX_TOKENS=int(_CFG.get("stage2", {}).get("gen_max_tokens", 3072))  # D23
 S2_GEN_MAX_TOKENS_RETRY=int(_CFG.get("stage2", {}).get("gen_max_tokens_retry", 4096))  # D2381: JSON-failure fallback budget
 S2_BATCH_POSITION_MONITOR=bool(_CFG["stage2"]["batch_position_monitor"])
 S2_MAX_CLUSTER_SAMPLES=int(_CFG.get("stage2", {}).get("max_cluster_samples", 15))       # T0.1
+S2_DELTA_MAX_SKIP_FRACTION=float(_CFG.get("stage2", {}).get("delta_max_skip_fraction", 0.95))  # BUG-1730: the ceiling on a delta skip set
 S2_MAX_PROBE_SAMPLES=int(_CFG.get("stage2", {}).get("max_probe_samples", 15))           # T0.1
 S2_MAX_PROBE_PER_BOOK=int(_CFG.get("stage2", {}).get("max_probe_per_book", 2))          # D2357 (was literal MAX_PER_BOOK=2)
 S2_MAX_WORKERS=int(_CFG.get("stage2", {}).get("max_workers", 3))                     # T0.2 (C12)

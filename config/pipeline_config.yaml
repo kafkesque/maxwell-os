@@ -746,6 +746,10 @@ stage2:
   med_cohesion_threshold: 0.75
   source_book_match: exact
   max_cluster_samples: 5
+  #: BUG-1730: the largest fraction of S2's declared target set that a `--delta-from` skip may remove. Above it the
+  #: key is judged over-broad and the run REFUSES rather than extracting almost nothing. 0.95 leaves room for a
+  #: genuinely repetitive corpus while making "the filter emptied the run" impossible to reach silently.
+  delta_max_skip_fraction: 0.95
   max_probe_samples: 8
   max_probe_per_book: 2
   #: THE PER-PASSAGE CHARACTER BUDGET, one cell per prompt family (BUG-159 / D-3342). These were the literals

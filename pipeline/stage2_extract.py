@@ -69,8 +69,11 @@ from pipeline.stage2_resume import (  # BUG-1451: the resume ledger — records 
 )
 from pipeline.pipeline_paths import (
     CHECKPOINT_DIR,
+    S15_DIR,  # BUG-1730
     GEN_MODEL,
     S2_ACCEPT_CONDITIONAL,  # BUG-609: allow S4 advance when failures are within tolerance
+    S2_DELTA_MAX_SKIP_FRACTION,  # BUG-1730
+    S2_DIR,  # BUG-1730
     S2_EXTRACTION_TYPE_DOMINANCE_WARN_RATIO,  # D2376: extraction_type over-claim canary
     S2_EVIDENCE_MIN_ELIGIBLE_PASSAGES,  # BUG-1471: floor — fewer => RE-QUEUE, never extract on furniture (the
     #   other five S2_EVIDENCE_* names were imported here for BUG-1471 and are read by NOBODY in this module: the
@@ -479,6 +482,7 @@ from pipeline.stage2_evidence_eligibility import (
 def run_stage2(
     provider: str = "omlx",
     only_convergent: bool = False,
+    delta_from: str | None = None,  # BUG-1730
     only_single_source: bool = False,
     reset_single_source: bool = False,
     gate_enabled: bool = S2_GATE_ENABLED,
@@ -540,6 +544,16 @@ def run_stage2(
     else:
         target_clusters = convergent + single_source
 
+    if delta_from:
+        from pipeline.s2_delta import DeltaRefused, apply_delta
+
+        try:
+            target_clusters, _delta = apply_delta(
+                target_clusters, delta_from, Path(S15_DIR) / delta_from / "checkpoint.jsonl",
+                Path(S2_DIR) / delta_from / "checkpoint.jsonl", S2_DELTA_MAX_SKIP_FRACTION)
+        except DeltaRefused as exc:
+            raise SystemExit(f"❌ Stage 2: --delta-from {delta_from!r}: {exc} (run without it to extract all)") from exc
+        print(f"   🎯 DELTA vs {delta_from!r}: {_delta['targets_skipped']} done, {len(target_clusters)} to extract")
     # Load segments
     segments: dict[str, dict] = load_segments()
 
@@ -1535,6 +1549,7 @@ def main() -> None:
                         help="Disable gate enforcement (debug only)")
     parser.add_argument("--hybrid", action="store_true",
                         help="D2276: Enable DSPy-inspired hybrid gate — pre-filter clusters before extraction")
+    parser.add_argument("--delta-from", default=None, metavar="RUN_ID", help="BUG-1730: skip what RUN_ID already did")
     parser.add_argument("--limit", type=int, default=None,
                         help="probe slice (D-3461 pass^k) — extract only the first N target clusters into an "
                              "EMPTY checkpoint (requires a probe MAXWELL_RUN_ID; refused otherwise)")
@@ -1557,6 +1572,7 @@ def main() -> None:
     run_stage2(
         provider=args.provider,
         only_convergent=args.only_convergent,
+        delta_from=args.delta_from,
         only_single_source=args.only_single_source,
         reset_single_source=args.reset_single_source,
         gate_enabled=not args.no_gate,

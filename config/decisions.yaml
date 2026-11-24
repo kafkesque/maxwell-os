@@ -48004,3 +48004,25 @@ decisions:
     Not that the gate can manufacture a passer: the reviewer seat is empty under 0.8.1 and only T-362 (a candidate that passes reviewing_verdict) or an owner act fills it, so `--record` is RED today and
     that red is a true reading. Not that `--attest` retires a debt - it DATES one, and the NOTE follows the row until a proven baseline replaces it. And not that the bug count moving 411 -> 410 is evidence
     of anything beyond BUG-1708 leaving: the fix removed the mechanism that could have mended a number, which is the opposite of a mended number.'
+- schema_version: 1
+  id: D-3636
+  title: D-3636 a rate is not a verdict (BUG-1727)
+  decision: BUG-1727 a rate is not a verdict — a bench draw certifies only what its confidence interval excludes, and INSUFFICIENT routes to a human
+  state: ACTIVE
+  category: HARNESS / EVALUATION INTEGRITY
+  date: '2026-11-24'
+  bugs:
+  - BUG-1727
+  clauses:
+  - 'BUG-1727: a rate computed over a gold population is a POINT estimate and may not be cited as a verdict. Every gate reading is (errors, gold) and is reported with exact one-sided Clopper-Pearson bounds
+    at the declared confidence.'
+  - 'Three states, and no fourth: CERTIFIED_PASS (upper bound <= ceiling), CERTIFIED_FAIL (lower bound > ceiling), INSUFFICIENT (the interval straddles the ceiling).'
+  - 'INSUFFICIENT routes to a HUMAN. It does not authorise another draw of the same cell: a re-draw changes the sample, not the instrument.'
+  - A draw whose interval straddles the ceiling may not be cited as evidence of model failure, and a pass whose interval straddles may not be cited as evidence of competence.
+  - A population requirement is COMPUTED per row (the gold items at which a given true rate becomes certifiably failing at the declared power) and never stored as a constant.
+  - 'This decision changes no verdict on its own: the bench store''s `pass` is untouched, and the disposition that follows from INSUFFICIENT is the owner''s (BUG-1727 item 2). It states what a draw can
+    support.'
+  files:
+  - scripts/reviewer_seat_resolution.py
+  - tests/test_reviewer_seat_resolution_d3636.py
+  - config/r5_review_gate.yaml

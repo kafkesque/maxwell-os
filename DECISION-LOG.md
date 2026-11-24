@@ -18787,3 +18787,19 @@ OF MEASUREMENT rather than on a value. When MOVE 3 is built for the bug register
 inventing a second.
 
 Files: `scripts/check_dependency_drift.py`, `config/dependencies.yaml`, `governance/dependency_versions.jsonl`.
+## D-3636 — A rate is not a verdict
+
+BUG-1727 found that the reviewer seat's pass/fail cell reports THE DRAW rather than the reviewer: at 40 REJECT-gold
+items a reviewer whose true false-approve rate is exactly the 0.10 ceiling fails the cell 37% of the time, and the
+incumbent alone produced four passes and four failures in eight same-day draws under one engine. This decision replaces
+the point-estimate comparison with a confidence-bounded one and names the third state the instrument was missing.
+
+The measurement that made it non-negotiable: applied to the existing store, the six "failing" draws under the operative
+ruler are each INSUFFICIENT on their own, and only POOLED — 31 errors in 208 gold items, [0.110, 0.196] — do they
+become CERTIFIED_FAIL. Two of the three models the ledger called "settled" (Devstral 3/24, Seed-OSS 2/19) are likewise
+INSUFFICIENT rather than certified failures: the burden is on passing, so the decision not to seat them stands, but the
+record must not claim a measurement it never made.
+
+This entry also corrects its own parent: BUG-1727 asserted that `false_reject` was "gated by nothing". It is declared at
+0.25 and enforced by `tools/eval_bench_gate.py`; the real gap was resolution, which this decision addresses. The rule
+taken from that error: a claim that a control is ABSENT must cite the search that established the absence.

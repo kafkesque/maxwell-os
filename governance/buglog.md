@@ -60495,3 +60495,43 @@ one that matters here — a table whose only candidates carry a FAILING gate mus
 **What this does NOT claim.** The review seat is not blocked by a missing rail: it is correctly UNCALIBRATED, and this
 bug makes the rail's SENTENCE true rather than the seat green. Nothing about BUG-1727's disposition changes, and no new
 measurement of the reviewer's accuracy is implied. The four receipts are a real gain on the SPEED axis and are committed.
+### BUG-1727 EVENT 2026-11-24 (D-3636) — A RATE IS NOT A VERDICT: the resolution instrument landed, the six red draws are ONE certified failure rather than six, and THIS ENTRY'S OWN CLAIM ABOUT `false_reject` WAS FALSE
+
+**1. THE INSTRUMENT.** `scripts/reviewer_seat_resolution.py` turns `(errors, gold)` into a three-valued statement with
+exact one-sided Clopper-Pearson bounds: CERTIFIED_PASS (upper bound <= ceiling), CERTIFIED_FAIL (lower bound > ceiling),
+INSUFFICIENT (straddles - routes to a HUMAN, never to another draw). Bounds are recovered by bisection from the equations
+that define them and the controls verify the EQUATIONS, so no quoted table is load-bearing. 9 controls, 1.7 s.
+
+**2. WHAT IT SAYS ABOUT THE SIX RED DRAWS - and this changes the story.** Every single draw is INSUFFICIENT: at 40 gold
+items, 4/40 reads [0.035, 0.214], 5/40 [0.048, 0.242], 7/40 [0.085, 0.304], all straddling 0.10. POOLED, the six draws
+become one population - 31 errors in 208 gold items, rate 0.1490, **[0.110, 0.196]** - and THAT is **CERTIFIED_FAIL**:
+the first certified statement this bench has ever produced about the incumbent. So the seat is empty WITH EVIDENCE, and
+no seventh draw is owed (D-3635's freshness clause, now with arithmetic behind it). The 0.8.0rc1 record pools to 21/216
+= 0.0972, [0.066, 0.137] - **INSUFFICIENT**, so the engine-change hypothesis is not supported either (see item 4).
+**Nobody was doing this arithmetic before today: `BENCH` compared a point estimate.**
+
+**3. THIS ENTRY'S OWN FALSE CLAIM, CORRECTED.** BUG-1727 said `false_reject` "is measured today and gated by NOTHING".
+FALSE, and the declaration was in the very block that was read to write it: `config/r5_review_gate.yaml#bench` declares
+`false_reject_ceiling: 0.25`, `false_insufficient_ceiling: 0.15` and `unparsed_ceiling: 0.0208`, and
+`tools/eval_bench_gate.py` ENFORCES all three (D-3353 made every ceiling required with no literal default) - a
+2026-11-16 row fails with "false_reject=0.2917 > 0.25". So the asymmetry BUG-1727 named does not exist; what exists is
+RESOLUTION, which is what item 1 fixes. The claim is left in place above and corrected here, dated, because a bug entry
+that quietly rewrites itself cannot be audited. RULE TAKEN: a claim that a control is ABSENT must cite the search that
+established the absence - the same failure as BUG-1726, committed by the entry that was fixing BUG-1726's class.
+
+**4. THE ENGINE QUESTION, ANSWERED WITH THE SAME TOOL.** Pooled by ruler: 0.8.0rc1 21/216 = 0.0972 [0.066, 0.137] vs
+0.8.1 31/208 = 0.1490 [0.110, 0.196] - intervals OVERLAP, so the difference is not established; the same engine and day
+produced 4 passes and 4 failures. And the speed receipts run the other way: 0.8.1 prefill median 288.5 t/s is the
+highest of every build measured (0.8.0rc1 279.1, 0.8.2 281.6, 0.8.3 263.5) with decode 41.7 against 0.8.0rc1's 42.49 -
+a 1.9% decode difference inside the 3.0% band. **A downgrade would buy noise, cost a full re-gate (D-3635), and is
+refused as a remedy (D-3629 clause 6).**
+
+**5. WHAT THE POOL ACTUALLY CERTIFIES, and what it never did.** Phi-4-mini (6/14, [0.206,0.675]) and gemma-4-E4B
+(10/24, [0.246,0.603]) are CERTIFIED_FAIL - genuinely hopeless. **Devstral (3/24, [0.035,0.292]), Seed-OSS (2/19,
+[0.019,0.296]) and Qwen3.6-35B-A3B-6bit (2/24, [0.015,0.240]) are INSUFFICIENT, not certified failures**: they were
+"settled" on point estimates. The practical conclusion does not move (the burden is on PASSING and none passes), but the
+record must not claim a measurement it does not have.
+
+**6. POPULATION THE GATE WOULD NEED** (computed per row, not quoted): certifying the incumbent's rate as failing at 80%
+power needs 336 REJECT-gold items (it reaches it by pooling); separating 0.10 from 0.125 needs 1,031. Purchasing fixture
+growth to reach EITHER is not a lane worth its cost, which is why D-3636 rules that INSUFFICIENT routes to a human.

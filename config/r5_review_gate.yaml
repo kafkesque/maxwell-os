@@ -206,6 +206,10 @@ tiers:
       BUG-1727), not a model purchase: for a commit gate the reviewer does not have to APPROVE, it has to never
       falsely approve - so the target is false_approve with INSUFFICIENT routed to a human and false_reject budgeted
       explicitly (it is measured today and gated by nothing).
+      ⚠️ CORRECTED 2026-11-24 (BUG-1727 event / D-3636): the clause in brackets is FALSE and was false when
+      written - `bench` declares false_reject_ceiling 0.25, false_insufficient_ceiling 0.15 and unparsed_ceiling
+      0.0208, and `tools/eval_bench_gate.py` ENFORCES all three (a 2026-11-16 row fails at 0.2917 > 0.25). The real
+      gap is RESOLUTION, not the absence of an over-block bound: see #bench.verdict_policy.
   deep:
     reviewer: gpt-oss-20b-MXFP4-Q8
     # BUG-1355 (2026-11-08): 2600 -> 4000. THE NUMBER IS THE SMALLEST MEASURED SUFFICIENT BUDGET, NOT A FIT.
@@ -675,6 +679,23 @@ bench:
   # owner-level act this number informs), and it does NOT gate an individual commit: one file's verdict is n=1, and
   # a rate over one draw is not a rate (D-3273).
   false_reject_ceiling: 0.25
+  #: D-3636 (BUG-1727): A RATE IS NOT A VERDICT. The cells above are compared as `errors/gold <= ceiling`, which is a
+  #: POINT estimate over ~40 gold items, so two draws of one model can straddle the ceiling while saying nothing about
+  #: its true rate (MEASURED 2026-11-16: gpt-oss-20b, one engine, one day, 4 passes and 4 failures). The verdict policy
+  #: below is what the resolution reader (`scripts/reviewer_seat_resolution.py`) uses to turn (errors, gold) into a
+  #: three-valued statement instead of a coin flip: CERTIFIED_PASS when the upper one-sided bound clears the ceiling,
+  #: CERTIFIED_FAIL when the lower bound exceeds it, INSUFFICIENT otherwise - and INSUFFICIENT routes to a HUMAN, never
+  #: to another draw of the same cell. `power` is the probability with which a model at its observed rate must be
+  #: certifiably failing before a fixture is considered big enough; it is a DECLARED target, and the gold population
+  #: that meets it is COMPUTED by that reader rather than stored here (a computed number in config is a second home).
+  verdict_policy:
+    status: DECLARED
+    confidence: 0.95        # one-sided; alpha = 1 - confidence, used for each bound separately
+    power: 0.8              # target probability of certifying a true failure at the computed population
+    applier: scripts/reviewer_seat_resolution.py
+    changes_no_verdict: >-
+      additive: `pass` in the bench store is untouched by this policy. It states what a draw can and cannot support; the
+      disposition that follows from INSUFFICIENT is a HUMAN decision (D-3636), not a silent code flip.
   why: >-
     measured 2026-10-27 on fixture v3 at whole-script granularity with the SCOPED reviewer clause (D-3168,
     receipt governance/r5_review_gate_bench.jsonl): gpt-oss acc 0.9167 / margin +0.4167 / false_approve 0.0000 /

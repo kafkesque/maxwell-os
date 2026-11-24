@@ -60452,3 +60452,46 @@ never catches anything, and today it earned its cost. Both statements are true a
 
 **Boundary, re-checked after the change:** still no pipeline process (`ps` empty), `corpus-pass-20261124` still an empty
 directory. Nothing has been run on the corpus, so the 284 -> 0 prediction still awaits FT-1's own S1.5.
+## BUG-1728 (MED, OPEN 2026-11-24) — THE REVIEW SEAT'S REMEDY PRESCRIBES READINGS WHILE THE BLOCKER IS A FAILING GATE: FOUR CLEAN READINGS LATER IT STILL SAYS "3 reading(s) is what this seat requires"
+
+**MEASURED 2026-11-24, by running the printed remedy rather than reasoning about it.** The review seat's block read
+`no MEASURED receipt on this hardware+engine clears this role's gate: run 'hardware_calibrate.py --record
+gpt-oss-20b-MXFP4-Q8' x3 — 3 reading(s) under echo-v1 is what this seat requires`, so the remedy was taken four times:
+
+    RECORDED gpt-oss-20b-MXFP4-Q8: prefill 288.48 t/s decode 42.78 t/s   (and 285.84/42.78, 292.64/42.98, 288.50/41.70)
+    receipts: engine.version 0.8.1, fixture_id echo-v1, residency_policy clean_pool, single_flight acquired,
+              cached_tokens 0, prompt_tokens 2145, generation 128, finish_reason length
+
+The report then read `gpt-oss-20b-MXFP4-Q8 ... MEASURED (n=7)` — seven clean receipts under the operative ruler, more
+than twice the declared `min_readings_per_candidate: 3` — and the seat still read **UNCALIBRATED with the same
+sentence**. The remedy cannot work, and the block cannot say so.
+
+**THE MECHANISM, read from the code and not inferred.** In `scripts/hardware_calibrate.py` the candidate pool is emptied
+by a chain of `continue`s, one of which is
+`if need_gate and (row["gates"].get(str(need_gate)) is not True): continue`. When the pool ends empty, the block is
+rendered from `unmeasured_remedy(cfg, pick, size)` ALONE — it never asks which predicate fired. So for the review seat,
+whose gate cell is `r5_review = FAIL`, the printed cause ("no MEASURED receipt ... 3 reading(s)") is FALSE about its own
+state: readings are present and readings are not the blocker. THE REAL BLOCKER IS BUG-1727: under the operative ruler
+no candidate holds a passing `r5_review` draw (six draws, zero passes), and the only measured passer is barred on
+generator lineage.
+
+**WHY THIS IS WORTH A BUG OF ITS OWN, at 22 s a reading.** The cost is not the engine time, it is the MISDIRECTION: this
+is the only item in the reviewer lane that LOOKS payable without owner word, so it gets chosen first — it was chosen by
+the previous session's task list AND again by this one. An operator with a limited budget who follows the printed remedy
+spends it on the one axis that is already satisfied and learns nothing. This is the THIRD instance in three days of the
+same class: BUG-1726 printed a `re_derive` command argparse refuses and named a rail that never opens the artifact it
+certifies; BUG-1727's cell reports the draw rather than the reviewer; here a refusal names a blocker it did not measure.
+The unifying rule, and the reason this is a class rather than three accidents: **A REFUSAL MUST NAME THE BLOCKER IT
+MEASURED, AND ITS REMEDY MUST ADDRESS THAT BLOCKER** (D-3273 clause 3, which this same function already honours for the
+SIZE of a reading and violates for the REASON of a refusal).
+
+**FIX SHAPE, named and not built** (the file is over the 100,000-char deep-review cap and its own header prescribes a
+SMALLER file, never a raised one): move the eligibility chain into a PURE helper in `scripts/lib/calib_reading.py` (which
+already owns `seat_status`), returning `(admitted, reason)` — `gate_fail` / `gate_barred` / `too_few_readings` /
+`window` / `does_not_fit` / `not_measured` / `role_not_declared`. Then the empty-pool branch prints the reason PER
+CANDIDATE and `unmeasured_remedy` is used only when the reason is `too_few_readings`. Controls: one per reason, plus the
+one that matters here — a table whose only candidates carry a FAILING gate must NOT print a readings remedy.
+
+**What this does NOT claim.** The review seat is not blocked by a missing rail: it is correctly UNCALIBRATED, and this
+bug makes the rail's SENTENCE true rather than the seat green. Nothing about BUG-1727's disposition changes, and no new
+measurement of the reviewer's accuracy is implied. The four receipts are a real gain on the SPEED axis and are committed.

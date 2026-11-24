@@ -75,11 +75,23 @@ llms."* The instrument is `scripts/annotate_fanout.py` (ONE bundle per request, 
 | seat | model | route | bundles | principles | fabricated | why it stopped there |
 |---|---|---|---|---|---|---|
 | `nvidia_ultra550b_005` | `nvidia/nemotron-3-ultra-550b-a55b` | F1 NVIDIA NIM | **40/40** | 110 | **10.0 %** | complete (3 pack calls at 72/127/122 s, then one per-bundle repair) |
-| `groq_gptoss120b_005` | `openai/gpt-oss-120b` | F0 Groq | **35/40** | 120 | **13.3 %** | daily token cap hit (`429`, 8k TPM / pack `413`) |
+| `groq_gptoss120b_005` | `openai/gpt-oss-120b` | F0 Groq | **37/40** | 138 | **11.6 %** | daily token cap: `TPD 200,000`, and one bundle costs ~4.5 k tokens, so the last three (`25732`, `28353`, `29909`) need the next window. Resume command in the note below. |
 | `zai_glm45_005` | `glm-4.5-flash` | F2 Z.AI | 2/40 | 21 | 0.0 % (n=2) | 90–100 s per bundle plus constant `429 code 1305`; abandoned mid-run, not failed |
 
 **Combined coverage, MEASURED this turn:** 40/40 bundles covered; annotators per bundle = 4 (x21), 3 (x1), 5 (x5),
 6 (x11), 7 (x2). **No bundle has fewer than three.**
+
+**Groq resume (measured, 2026-11-24 23:30).** The cap is per-day per-model, and a failed request still costs a slot, so
+retrying in a tight loop does not help: `Used 198,912 / Limit 200,000, try again in 24m44s`, and each attempt moved it
+by only ~3 k. Three bundles remain. Tomorrow, or after the window clears:
+
+```
+python3 scripts/annotate_fanout.py --seat groq_gptoss120b_005 --tier F0_groq_free \
+    --model openai/gpt-oss-120b --concurrency 1 --min-interval 40 --max-tokens 4096
+```
+
+It resumes by itself (bundles already in the file are skipped), so this command is safe to run any number of times.
+Coverage is unaffected while it waits: all three of those bundles already carry Claude + ChatGPT + NVIDIA-550B.
 
 ### Seats that were REJECTED, with the reason (a rejected seat is evidence, not a loss)
 

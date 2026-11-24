@@ -593,6 +593,11 @@ may_touch:
 - governance/FREE_TIER_CORPUS_EXPORT_FINDING_20261122.md   # 2026-11-22: D-3620/BUG-1687 - the finding that eight corpus-derived labelling exports left the machine under NO declared brief kind and NO receipt
 - governance/RERUN_REPRODUCIBILITY_AUDIT_20261122.md   # 2026-11-22: D-3621/BUG-1689 - the rerun audit: S0-S1.5 jaccard 1.0000, S2 0.0010, 41.5% of an identical-input rerun re-inserts as new rows
 - governance/phase_b_calibration_20261122.json   # 2026-11-22: D-3622 - the D-3118 Phase B cosine calibration receipt over idem_a/idem_b (AUC, separation, threshold)
+- governance/GOLD_SET_REVIEW_KEY_20261124.csv   # 2026-11-24: the owner asked for a tick-box ratification sheet; the standing-route decision their answer created; the debugging-video assessment
+- governance/GOLD_SET_REVIEW_EXTRA_20261124.csv   # 2026-11-24: the owner asked for a tick-box ratification sheet; the standing-route decision their answer created; the debugging-video assessment
+- governance/GOLD_SET_REVIEW_INSTRUCTIONS_20261124.md   # 2026-11-24: the owner asked for a tick-box ratification sheet; the standing-route decision their answer created; the debugging-video assessment
+- governance/DECISION_DRAFT_C3_FREE_TIER_STANDING_ROUTE_20261124.md   # 2026-11-24: the owner asked for a tick-box ratification sheet; the standing-route decision their answer created; the debugging-video assessment
+- governance/DEBUGGING_SPEC_DRIVEN_ASSESSMENT_20261124.md   # 2026-11-24: the owner asked for a tick-box ratification sheet; the standing-route decision their answer created; the debugging-video assessment
 will_not_touch:
 - governance/F11_*
 - governance/ANCHOR_RULER_CONSOLIDATED_*.csv
@@ -3242,3 +3247,13 @@ widening_log:
   - pattern: scripts/annotate_fanout.py
   - pattern: tests/test_annotate_fanout.py
   - pattern: governance/evidence/s2_annotations/*
+- date: '2026-11-24'
+  actor: assistant
+  owner_ack: 'the owner''s word this turn: "how can I ratify the asnwer key where can I find and what exactly do I have to step by step instruction (noobproo) gave a csv file I need to review" + "if its about use free tier api llms for future similar usecase I approve". FORM widening: the ratification SHEET the owner asked for, its instructions, the standing-route decision draft the owner''s answer created, and the assessment of the debugging video the owner put to us.'
+  addendum: 'RATIFICATION IS NOW A TICK-BOX JOB: governance/GOLD_SET_REVIEW_KEY_20261124.csv (89 rows, all 84 Claude quotes FOUND_EXACT) + governance/GOLD_SET_REVIEW_EXTRA_20261124.csv (126 union-only principles) + noob-proof instructions. C3: the owner''s answer is a STANDING ROUTE, which the C3 file forbids recording as a 6th amendment, so it is a new decision draft needing its own D-number. Debugging video assessed: one MUST (check_bug_repro.py, deferred with design), one rule to codify, three DON''Ts.'
+  additions:
+  - pattern: governance/GOLD_SET_REVIEW_KEY_20261124.csv
+  - pattern: governance/GOLD_SET_REVIEW_EXTRA_20261124.csv
+  - pattern: governance/GOLD_SET_REVIEW_INSTRUCTIONS_20261124.md
+  - pattern: governance/DECISION_DRAFT_C3_FREE_TIER_STANDING_ROUTE_20261124.md
+  - pattern: governance/DEBUGGING_SPEC_DRIVEN_ASSESSMENT_20261124.md

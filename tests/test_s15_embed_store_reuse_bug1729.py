@@ -14,6 +14,7 @@ segments, so it is not a unit test). These controls prove the WIRING; that one p
 from __future__ import annotations
 
 import importlib
+import json
 import sys
 from pathlib import Path
 
@@ -322,3 +323,29 @@ def test_with_the_store_branch_off_the_engine_is_paid_for_everything(monkeypatch
     assert len(calls) == 1 and len(calls[0]) == 5, (
         "with reuse off the engine must be asked for ALL five segments - that is the cost the store removes")
     assert store.puts == [], "reuse off means the result is not persisted either: nothing was learned"
+
+
+# ── 12. the store-first path must not touch a run-scoped cache that belongs to other code ─────────────
+def test_the_miss_path_leaves_the_run_scoped_cache_alone(monkeypatch, _isolate, tmp_path):
+    """Two live persistence mechanisms on one path is a decision nobody can audit — and the run-scoped
+    fingerprint belongs to DIFFERENT CODE the moment the stage changes, so on a re-run it raises BUG-614's
+    'producing code changed' for a subset the store is already the authority on. MEASURED 2026-11-24: an
+    all-miss call on an old run id failed exactly that way before this was scoped.
+    """
+    s15 = _isolate
+    cache_dir = tmp_path / "embeddings_cache"
+    monkeypatch.setattr(s15, "S15_EMBED_CHECKPOINT_ENABLED", True)   # the cache is AVAILABLE ...
+    monkeypatch.setattr(s15, "_embed_cache_dir", lambda: cache_dir)
+    monkeypatch.setattr(s15, "S15_EMBED_NATIVE_MRL", False)
+    # ... and carries a fingerprint from other code: reading it must NOT be attempted on the miss path
+    cache_dir.mkdir(parents=True, exist_ok=True)
+    (cache_dir / "state.json").write_text(json.dumps(
+        {"fingerprint": "written-by-a-different-build", "total": 3, "dim": DIM, "done_batches": [0]}), "utf-8")
+
+    segments = [_seg(i) for i in range(3)]
+    _install_store(monkeypatch, FakeStore())
+    _install_engine(monkeypatch, s15, [])
+
+    kept, emb = embed_segments(segments)          # must NOT raise BUG-614
+    assert emb.shape == (3, DIM)
+    assert not any(cache_dir.glob("batch_*.npy")), "the store-first path must not write the run-scoped cache"

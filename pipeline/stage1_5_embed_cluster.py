@@ -320,6 +320,7 @@ def _embed_segments_store_first(
             reuse=False,
             normalize=False,  # the store holds RAW model output; _assemble_embeddings normalises once
             drop_rate_denominator=drop_rate_denominator,
+            use_run_cache=False,  # ONE persistence mechanism on this path: the store (see the arg's docstring)
         )
         # Persist BEFORE returning: a vector the engine was paid for is an asset from the instant it exists, which
         # is why a crashed run now resumes on the store instead of on a run-scoped fingerprint.
@@ -341,6 +342,7 @@ def embed_segments(
     reuse: bool = True,
     normalize: bool = True,
     drop_rate_denominator: int | None = None,
+    use_run_cache: bool = True,
 ) -> tuple[list[dict], np.ndarray]:
     """Embed segment text via configured backend (MPS sentence-transformers, Ollama fallback).
 
@@ -364,6 +366,13 @@ def embed_segments(
         drop_rate_denominator: Population the D2275 drop-rate gate divides by. None means this call's own
             segment count; the store-first caller passes the FULL corpus so a small miss set is judged at the
             same severity as the corpus it belongs to.
+        use_run_cache: Write/read the RUN-SCOPED `.npy` cache (D2409). The store-first caller turns it off: two
+            live persistence mechanisms on one path is a decision nobody can audit, and the run-scoped
+            fingerprint BELONGS TO DIFFERENT CODE the moment the stage changes — so on a re-run it raises
+            BUG-614's "producing code changed" for a subset that the store is already the authority on.
+            MEASURED 2026-11-24: an all-miss call on an old run id failed exactly that way before this was
+            scoped. With it off, crash safety for the miss set comes from the store write, which happens
+            before the call returns.
 
     Returns:
         Tuple of (segments, embeddings): `segments` is the list of segment dicts
@@ -502,7 +511,7 @@ def embed_segments(
     # Previously a mid-embedding crash discarded every embedding and re-embedded
     # from scratch. Now completed batches are persisted per-batch + a manifest
     # so a resume skips already-embedded batches instead of re-doing hours.
-    if S15_EMBED_CHECKPOINT_ENABLED:
+    if S15_EMBED_CHECKPOINT_ENABLED and use_run_cache:
         cache_dir = _embed_cache_dir()
         state_path = _embed_state_path()
         fp = _segments_fingerprint(segments)
@@ -540,7 +549,7 @@ def embed_segments(
                 done_batches = set()
                 results = {}
 
-    if S15_EMBED_CHECKPOINT_ENABLED:
+    if S15_EMBED_CHECKPOINT_ENABLED and use_run_cache:
         cache_dir.mkdir(parents=True, exist_ok=True)
 
     pending = {idx: batch_texts for idx, batch_texts in batches.items() if idx not in done_batches}
@@ -558,7 +567,7 @@ def embed_segments(
             try:
                 raw = future.result()
                 results[idx] = raw
-                if S15_EMBED_CHECKPOINT_ENABLED and raw:
+                if S15_EMBED_CHECKPOINT_ENABLED and use_run_cache and raw:
                     # D2409: persist completed batch BEFORE advancing the counter
                     # (write order guarantees a "done" batch is always fully on disk).
                     _batch_arr = np.asarray(raw, dtype=np.float32)

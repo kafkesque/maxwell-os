@@ -60845,3 +60845,37 @@ against the corpus and write no production artifact.
 then S4/S5/S6 over those FBs plus the **226-orphan retirement**. The 24.65 h / 45-55 h figures may no longer be
 quoted anywhere.
 
+### BUG-1730 DELTA MODE LANDED 2026-11-24 — S2's target set is now DECLARED, and a skip must be proven by content
+
+**THE MECHANISM.** `pipeline/s2_delta.py#apply_delta`, wired as `stage2_extract --delta-from RUN`. A cluster is
+skipped ONLY when its member list **IN ORDER** hashes to one that already produced an FBs record under the declared
+baseline. The key is order-sensitive on purpose: S2 samples by stratified round-robin over the member list, so a
+reordered cluster can feed different passages and is a different extraction. MEASURED: 4,210 of 4,210 matched
+clusters happened to keep their order — which is why reuse is exact THIS time — but the key must not assume it,
+because order-sensitivity can only cause extra work, never a wrong skip.
+
+**LIVE AGAINST THE REAL ARTIFACTS, not a fixture:** 4,823 targets in -> **3,507 skipped (72.71%)** -> **1,316 to
+extract = 6.73 h** (ceiling `config#stage2.delta_max_skip_fraction: 0.95`).
+
+**THE FIVE REFUSALS**, each a way a skip set could silently hollow out a generation: a baseline run id that names no
+record in the baseline checkpoint; an empty baseline (which would make everything look done); a skip fraction above
+the declared ceiling; a baseline cluster that disagrees with its own size; and a delta that leaves 0 targets — a
+finished corpus and an over-broad key are indistinguishable from here, and both need a human, not a model.
+
+**AN ACT OF DISCIPLINE WORTH RECORDING, because I got it wrong first.** The block was written inline in
+`stage2_extract.py`, which pushed that file from under the whole-file review cap to 101,515 bytes and SILENTLY
+downgraded its review class to diff-only. `check_review_class.py` refused the commit. The policy moved into
+`s2_delta.py` (reviewed whole, 153 lines) and the stage kept a 12-line call site at 99,919 bytes. **A fix that
+quietly weakens its own review class is not a fix** — and the rail that caught it is a rail worth keeping.
+
+**GATE CORRECTION ISSUED WITH THIS ACT.** `governance/evidence/FT1_GATE_AND_MEASUREMENTS_20261124.md` §2 item 3
+claimed BUG-1701 blocks FT-1. MEASURED: no stage module references `build_works` / `work_id` / `work_identity`, so
+**FT-1 performs no work-level merge**. The door guarded an act the pass does not perform; §4 of that file now says
+so, dated, with the §1 cost cells replaced by measurements.
+
+**RE-TAKE:**
+```
+python3 -m pytest tests/test_s2_delta_bug1730.py -q          # 11 controls, incl. the set-based RED
+python3 -c "from pipeline.s2_delta import build_delta; print('ok')"
+```
+

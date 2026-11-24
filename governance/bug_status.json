@@ -4845,13 +4845,19 @@
     {
       "id": "BUG-1730",
       "title": "(HIGH, OPEN 2026-11-24) \u2014 S2'S 22.6 h LINE IS THE SAME DISEASE AS BUG-1729'S 22.5 h ONE, AND THE DELTA WAS NEVER MEASURED: THE POPULATION",
-      "events": 2,
+      "events": 3,
       "retake": true,
       "artifacts": [
+        "check_review_class.py",
         "checkpoint.jsonl",
+        "governance/evidence/FT1_GATE_AND_MEASUREMENTS_20261124.md",
+        "pipeline/s2_delta.py",
         "pipeline/segment_embedding_store.py",
         "pipeline/stage2_prompts.py",
+        "s2_delta.py",
+        "stage2_extract.py",
         "temp/measure_s2_redelta.py",
+        "tests/test_s2_delta_bug1730.py",
         "tmp/recluster.jsonl",
         "tools/measure_s15_recluster_cost.py",
         "tools/measure_s2_targets.py"

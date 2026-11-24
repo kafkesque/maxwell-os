@@ -127,3 +127,38 @@ and that red is a true reading rather than a deferred one.
 
 Δ on this file's own §2 gate, unchanged in ORDER: BUG-1464 limb 1 -> BUG-1700 -> BUG-1701. Nothing in D-3635 moves
 FT-1; it only stops the drift rail from claiming that an unmeasured ruler was measured.
+
+## 4. CORRECTION 2026-11-24 — two of this file's cells are superseded, and §2 item 3 does not block FT-1
+
+**WHY THIS SECTION EXISTS.** The sections above are history and stay as written. Two of their cells have since been
+superseded by measurement, and one of them was a GATE DOOR THAT GUARDS AN ACT THIS PASS DOES NOT PERFORM. Leaving
+either standing is how a 22.5 h line survived for days.
+
+**(a) §2 item 3 (BUG-1701) does not block FT-1 — VERIFIED, not argued.** BUG-1701's own remedy is a WORK-level merge
+rule ("gate every merge on declared facts at WORK level"). MEASURED 2026-11-24:
+`grep -rln "build_works|work_id|work_identity" pipeline/stage4*.py pipeline/stage5*.py pipeline/stage6*.py` returns
+**no file**. Work identity is produced by `pipeline/build_works.py`, a standalone PROPOSAL table whose output carries
+`NOT_APPLIED` as a required field; no pipeline stage reads it, so **FT-1 performs no work-level merge** and inherits
+nothing from that boundary. BUG-1701 remains OPEN and remains the gate for the merge ACT itself (which is still
+owner-gated and still needs the ≥40 labelled pairs its remedy (d) demands, a set that does not exist yet). The gate
+is therefore **BUG-1464 limb 1 -> BUG-1700**, two doors, both closed.
+
+**(b) §1's cost cells are superseded by measurement.** Nothing in §1 was ever measured; it was read from
+`CONTEXT_INDEX.md`. Re-measured 2026-11-24 with instruments (`tools/measure_s15_recluster_cost.py`,
+`tools/measure_s2_targets.py`, `pipeline/s2_delta.py`):
+
+| cell | §1 said | MEASURED 2026-11-24 |
+|---|---|---|
+| S1.5 embedding | 22.5 h | **5.2 s** — 442,839/442,839 from the content-addressed store, 0 engine calls (D-3638) |
+| S1.5 clustering | not stated | **3.96 min** — 18,190 clusters + 41,889 singletons, widest 500/500 |
+| convergent population | 4,432 | **4,823** in the BUG-1464-conformant output (4,537 before it) |
+| S2 extraction | 22.6 h | **6.73 h** — 1,316 targets after a content-proven delta against 3,507 already done |
+| **FT-1 total** | **45-55 h** | **≈7-8 h of engine wall clock** |
+
+**THE 45-55 h FIGURE MAY NO LONGER BE QUOTED.** Nor may the 4,432.
+
+**(c) One thing this correction does NOT claim.** FT-1 still merges its delta into a corpus that already serves
+**226 FBs extracted from the 284 over-cap clusters** — FBs read at 0.45-1.0% coverage, whose clusters the BUG-1464
+re-cut dissolves. Merging without retiring them adds 226 near-duplicates of their own replacements (BUG-1730 §4).
+That retirement is part of FT-1's delta and routes through the declared withdrawal path.
+

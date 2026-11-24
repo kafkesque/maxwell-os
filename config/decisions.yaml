@@ -48097,3 +48097,47 @@ decisions:
     python3 tools/measure_s15_embed_reuse.py                 # the cost measurement (engine booby-trapped)
 
     '
+- schema_version: 1
+  id: D-3639
+  date: '2026-11-24'
+  state: ACTIVE
+  category: PIPELINE / COMPUTE ECONOMY
+  bugs:
+  - BUG-1730
+  files:
+  - pipeline/s2_delta.py
+  - pipeline/stage2_extract.py
+  - config/pipeline_config.yaml
+  - tests/test_s2_delta_bug1730.py
+  - governance/evidence/FT1_GATE_AND_MEASUREMENTS_20261124.md
+  - tools/measure_s15_recluster_cost.py
+  - tools/measure_s2_targets.py
+  title: D-3639 a stage's target set is DECLARED, and a skip must be proven by content
+  decision: BUG-1730 — S2 is told which clusters it owes by content identity, never by a run id or a cluster id, and every refusal to skip extracts MORE work rather than less
+  clauses:
+  - 'BUG-1730''s headline, MEASURED 2026-11-24 against the live artifacts: of 4,823 convergent clusters in the BUG-1464-conformant output, 3,507 have a member list identical to one that already produced
+    FBs (17.92 h of already-paid work), 703 match a cluster that never produced a record, and 613 are new. The pass OWES 1,316 extractions (6.73 h), not 4,823 (24.65 h).'
+  - 'THE KEY IS THE MEMBER LIST IN ORDER — sha256 of the ids NUL-joined — and not the membership set. S2 samples by stratified round-robin over the cluster''s own member order, so a reordered cluster can
+    feed different passages and is a DIFFERENT extraction; a set-based key would skip it and serve a sample it never made. MEASURED: 4,210 of 4,210 matched clusters kept their order this time, which is
+    why reuse is exact here; the key must not ASSUME it, because order-sensitivity can only cost work and can never cause a wrong skip.'
+  - THE BASELINE IS NAMED AND CHECKED, never inferred. A skip requires a baseline run id, a baseline S2 checkpoint that NAMES that run, and a baseline S1.5 checkpoint whose cluster sizes agree with their
+    own member lists. An empty baseline checkpoint is a refusal, because it would make the whole generation look already done.
+  - 'THE SKIP IS CEILINGED. Above config#stage2.delta_max_skip_fraction (0.95) the key is judged over-broad and the run REFUSES: a filter that can empty a generation is a filter nobody audits. Measured
+    against that ceiling, the real delta skips 72.71%.'
+  - A DELTA THAT LEAVES ZERO TARGETS IS A HUMAN DECISION. A finished corpus and an over-broad key are indistinguishable from inside the stage, so neither is resolved by relaunching; the stage exits and
+    says which two things it cannot tell apart.
+  - A GATE DOOR MUST NAME THE CODE PATH IT GUARDS. FT-1's gate listed BUG-1701 because 'every merge in S4 inherits' the unfounded WORK boundary; MEASURED 2026-11-24, no stage module references build_works
+    / work_id / work_identity, so FT-1 performs no work-level merge and inherits nothing from it. The door guarded an act the pass never performs. A gate item without a named code path is a delay with a
+    plausible name, and this one would have held a ~7 h pass behind a measurement set (40 labelled pairs) that does not yet exist.
+  - A FIX MAY NOT SILENTLY DOWNGRADE ITS OWN REVIEW CLASS. The first version of this wiring was written inline in pipeline/stage2_extract.py, pushing it from under the 100,000-byte whole-file cap to 101,515
+    and turning its review class from whole-file to diff-only; check_review_class.py refused the commit. The policy moved into pipeline/s2_delta.py (reviewed whole, 153 lines) and the stage kept a 12-line
+    call site at 99,919 bytes. Growing a file past a declared cap to save a module is a quality trade made by accident.
+  verification: 'python3 -m pytest tests/test_s2_delta_bug1730.py -q                 # 11 controls, incl. the set-based RED
+
+    python3 tools/measure_s15_recluster_cost.py --emit /tmp/recluster.jsonl   # 3.96 min, 0 engine calls
+
+    python3 tools/measure_s2_targets.py                                 # the exact target population
+
+    MAXWELL_RUN_ID=<run> python3 pipeline/stage2_extract.py --only-convergent --delta-from corpus-pass-20261112
+
+    '

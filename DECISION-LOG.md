@@ -18849,3 +18849,35 @@ have cost a tested mechanism; two mechanisms with distinct, named jobs are cheap
 **Cost, restated.** S1.5 fell from ~22.5 h to ~5 s for an unchanged corpus, and adding a book now costs the
 book. FT-1's remaining long pole is S2 extraction (~22.6 h at the measured 18.4 s per record), and that number
 is now the only one on the board that has not been re-derived.
+# D-3639 — a stage's target set is declared
+
+**The waste was never the model's speed.** S2 resumed from a ledger scoped to one run id and keyed by
+`cluster_id` — a locator, not an identity (D-3473). So a new generation began with an empty ledger and re-read
+clusters whose input was byte-identical to work already paid for.
+
+**What made it decidable was measuring the population, not estimating it.** Two instruments, both run against the
+live corpus, replaced a `ceil(n/500)` guess: the re-cluster costs **3.96 minutes** and produces **18,190 clusters +
+41,889 singletons covering 442,839 segments exactly once**; of its 4,823 convergent clusters, **3,507** match an
+already-extracted cluster, **703** match a cluster that never produced a record, and **613** are new. The delta is
+**1,316 extractions, 6.73 hours**, against 24.65 for the whole population.
+
+**The one design decision that could have made reuse wrong.** Sampling walks the member list in order. A key over
+the member SET would therefore have called a reordered cluster "already done" and handed it a sample it never made.
+Order goes into the key, which is the conservative direction: it can cost work, never correctness. That all 4,210
+matched clusters happened to keep their order is luck of a deterministic pipeline, not a property to rely on.
+
+**What the refusals encode.** Every one of them makes the stage extract *more*: no named baseline, an empty
+baseline, a baseline that names a different run, a cluster that disagrees with its own size, a skip fraction above
+the declared ceiling, and a delta that leaves nothing. The last is the interesting one — a finished corpus and an
+over-broad key look identical from inside the stage, and neither is resolved by relaunching.
+
+**Two governance lessons, both paid for in this act.** FT-1's gate carried BUG-1701 as a door because "every merge
+in S4 inherits" the unfounded WORK boundary — and no stage module references work identity at all. The door guarded
+an act the pass does not perform, and it would have held a ~7 hour pass behind 40 labelled pairs that do not exist.
+The lesson is a rule: **a gate item must name the code path it guards.** And the first draft of this wiring pushed
+`stage2_extract.py` past its whole-file review cap, quietly turning its review class into diff-only; the rail
+refused it. A fix may not weaken the review of the file it fixes.
+
+**What remains, honestly.** The corpus already serves 226 FBs extracted from the clusters the BUG-1464 re-cut
+dissolves — read at 0.45–1.0% coverage. FT-1's delta must retire them, or it adds 226 near-duplicates of their own
+replacements. That retirement is part of the delta, not a later cleanup.

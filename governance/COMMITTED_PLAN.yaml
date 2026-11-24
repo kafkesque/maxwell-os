@@ -1,0 +1,88 @@
+schema_version: '1'
+authority: owner 2026-11-24 — "fix it [the sloppy sequential ordering] this is the priority" + "I approve all your recommendations"
+updated: '2026-11-24'
+
+# ── WHAT THIS FILE IS (and is NOT) ─────────────────────────────────────────────
+# IS  — the ONE home of "what is the next action, in consequential order". This is the
+#       field config/task_register.yaml deliberately does NOT store: the register orders by
+#       priority (MUST/SHOULD/WORTH) then id, which is NOT the same as execution order
+#       (which depends on dependencies, owner-gates, and current measurements).
+# NOT — a second register. Every row POINTS to its source (bug/task/decision); it never
+#       restates a count or a description. The register owns WHAT/WHY; this file owns ORDER.
+# RULE — a row's `status` may only change on evidence READ THIS TURN (a git/register/buglog
+#        read), never from memory. A `done` that names no verifier is refused at preflight.
+#        Re-ranking from memory is the exact drift this file exists to retire (BUG next-step-re-derivation).
+
+source_register: config/task_register.yaml     # authoritative WHAT/WHY (119 open tasks)
+source_bugs: governance/buglog.md              # authoritative bug state (409 open)
+human_gates: governance/CONTEXT_INDEX.md       # HUMAN GATE REGISTER (owner-word items)
+
+sequence:
+  - order: 1
+    ref: COORDINATION
+    action: land this file as the single execution-order home (widen session_plan may_touch, commit)
+    verifier: scripts/preflight_commit.py green + this file present on disk
+    owner_word: false
+    status: doing-this-turn
+
+  - order: 2
+    ref: BUG-1735
+    action: build pipeline/retire_successors.py (successor-join: evidence_passages -> segment ids -> successor parts -> successor FBs) and declare cardinality in config/supersede_merge.yaml#supersede in the SAME act
+    verifier: tests/test_retire_successors.py (refuse-zero-overlap control) + R5 deep-tier APPROVE @4000
+    owner_word: false
+    status: open
+
+  - order: 3
+    ref: BUG-604-pre
+    action: measure the 2.6% silent loss (232 produced -> 226 committed ~= 34 implied losses) BEFORE FT-1
+    verifier: a counted receipt under governance/evidence/
+    owner_word: false
+    status: open
+
+  - order: 4
+    ref: FT1-guard
+    action: budget guard for pipeline/stage2_extract.py (99,919 / 100,000 = 81 bytes headroom) so no FT-1 fix silently downgrades S2's whole-file review class
+    verifier: a guard or a split, declared BEFORE the run
+    owner_word: false
+    status: open
+
+  - order: 5
+    ref: r5-stale-pointer
+    action: fix config/r5_review_gate.yaml naming CLOSED task T-221 as the live stage4_merge.py remedy
+    verifier: grep confirms no stale closed-task pointer remains
+    owner_word: false
+    status: open
+
+  - order: 6
+    ref: S2-goldset
+    action: 10-cluster PILOT (frontier model PROPOSES labels, owner RATIFIES) then the 40-cluster gold set at the lane boundary
+    verifier: recall bar measured ONLY on the human-confirmed subset
+    owner_word: true    # C22 opt-in (corpus text leaves the machine) + label ratification
+    status: open
+
+  - order: 7
+    ref: S2-batch-control
+    action: run the ACTUAL S2-shaped §8.3 control at the lane-1 boundary (width 1 twice + width 2 twice, relative divergence rate)
+    verifier: tools/engine_batch_invariance.py --width 2, judge_arms admits iff treatment drift <= baseline drift
+    owner_word: false
+    status: open
+
+  - order: 8
+    ref: OWNER-A
+    action: ratify the 77 pairs (+ SAME-mark the 3 VOL? rows) in governance/BUG604_OWNER_RATIFICATION_20261124.md — unblocks the BUG-604 pre-FT-1 alias map
+    verifier: a committed, signed ratification table
+    owner_word: true
+    status: blocked-on-owner
+
+  - order: 9
+    ref: OWNER-B
+    action: FT-1 GO — export MAXWELL_RUN_ID=corpus-pass-20261125 -> stage1_5_embed_cluster -> stage2_extract --only-convergent --delta-from corpus-pass-20261112 (1,316 targets)
+    verifier: run id present + the two stage invocations recorded
+    owner_word: true
+    status: blocked-on-owner   # gated on order 8 AND orders 2-7
+
+deferred_not_on_ft1_path:
+  - E0 smoke for a new reviewer candidate (owner word; seat stays gpt-oss-20b @0.8.1 meanwhile)
+  - BUG-1731 correction: the declared cache_row_withdrawal route must exist before any cache row moves
+  - stale-file archive audit: scripts/plan_admission.py + apply_admission.py READ ADMISSION_PLAN_*/SOURCE_RENAME_PLAN_*, so those ~60 plan files cannot be archived blind
+  - earlier-session pending: metadata disposal, D-3637 clause 3, stale_source vocabulary (BUG-1732), BUG-1464 limbs 1-2, BUG-1728, the 7 open reds, the standing rail sweep

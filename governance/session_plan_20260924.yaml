@@ -10,6 +10,7 @@ next_state:
 - the anchor's MISSING domain axis produced as machine evidence by the reliable pair (DeepSeek + Qwen3.8) on the blind row text, silver consensus + needs_review, owner adjudicates; no domains_final is ever
   written by a script
 may_touch:
+- governance/COMMITTED_PLAN.yaml
 - governance/S5_NEUTRAL_DIAGNOSIS_20261122.md
 - governance/DISPOSAL_20261114_BLOAT.md
 - governance/EVIDENCE_20261114_S2_TIME_AND_FREE_TIER.md
@@ -595,6 +596,14 @@ will_not_touch:
 - governance/ANCHOR_RULER_CONSOLIDATED_*.csv
 - governance/ANCHOR4_DEPTH_BLIND_SHEET_*.csv
 widening_log:
+- date: '2026-11-24'
+  actor: assistant
+  owner_ack: 'the owner''s word this turn: "please fix it [the sloppy sequential ordering] this is the priority" and "I approve all your recommendations". FORM widening: ONE new path — the single execution-order home that retires the next-step re-derivation drift; nothing else becomes committable.'
+  addendum: 'COORDINATION FIX (the finding IS the fix). The register config/task_register.yaml owns WHAT/WHY and orders by priority->id; execution order has NO stored home, so "next critical step" was re-derived from memory each turn and drifted (measured this turn: pipeline/retire_successors.py was declared the next step last turn and was NEVER built). governance/COMMITTED_PLAN.yaml is the execution-order overlay: every row POINTS to its source (bug/task/decision), never restates a count, and a row''s status changes only on evidence read THIS turn. This retires the re-ranking drift without adding a second register.'
+  additions:
+  - pattern: governance/COMMITTED_PLAN.yaml
+    why: the ONE stored home of consequential execution order — the field the task register deliberately does not hold; a plan that changes only via logged mutation, so "next step" stops being prose re-derived from memory.
+  may_touch_untouched: false
 - date: '2026-11-15'
   actor: assistant
   owner_ack: 'the owner''s word on the two reds of this run: "I approve the 4739 row" and "I approve to rasie the ceiling". FORM widening: the three paths are the artifacts of the approved projection repair (BUG-1517) and of the re-recorded spend ceiling (BUG-1518); nothing else becomes committable.'

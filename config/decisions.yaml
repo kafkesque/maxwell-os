@@ -48026,3 +48026,28 @@ decisions:
   - scripts/reviewer_seat_resolution.py
   - tests/test_reviewer_seat_resolution_d3636.py
   - config/r5_review_gate.yaml
+- schema_version: 1
+  id: D-3637
+  date: '2026-11-24'
+  state: ACTIVE
+  category: PIPELINE / CORPUS PROVENANCE
+  bugs:
+  - BUG-1700
+  files:
+  - pipeline/conversion_coverage.py
+  - pipeline/stage0_5_extract_metadata.py
+  title: D-3637 disposition of a conversion stub is decided by (work identity x source availability), never by the file state
+  decision: BUG-1700 — a stub row is never "re-converted" as such; it is RETIRED, REBOUND, RE-CONVERTED or RE-ACQUIRED by a declared rule, and re-acquisition may never mint a new work identity
+  clauses:
+  - 'BUG-1700 gives FOUR dispositions, and every stub row takes exactly one, named: RETIRE (not a work), REBIND (the converted file exists under another name), RE-CONVERT (the source exists and the defect
+    is the conversion), RE-ACQUIRE (the source is gone and the work is relied upon).'
+  - 'RETIRE covers a design artefact, a template, commercial collateral, or a duplicate of a work already held in full. MEASURED 2026-11-24 over the 97 stubs on the live cache: 18 design artefacts/templates
+    and 2 reports/brochures are RETIRE, and they are the bulk of the 135 Anonymous rows BUG-1700 recorded.'
+  - 'REBIND is decided by CONTENT HASH, never by filename: MEASURED 2026-11-24, 13 of the 23 unreadable rows name a file that exists under another name (name normalisation moved it), and a name-based probe
+    also produced false matches, which is BUG-289''s lesson repeated at the cache boundary. A rebind that cannot be proven by content is not a rebind.'
+  - RE-ACQUIRE is the LAST resort and is never a batch. It requires the work to be RELIED UPON (declared or cited) AND the defect to be acquisitional rather than conversion (a missing text layer is not
+    solved by a better scan of nothing).
+  - A RE-ACQUIRE must record a REPLACEMENT link to the same work identity. A new file is a new source_id, so an unlinked re-download MANUFACTURES a duplicate work - the destructive act BUG-1701 exists to
+    make unfounded, reached from the other direction.
+  - 'No stub is deleted: RETIRE routes through the declared withdrawal path, so a retired artefact is still auditable, and no pipeline output is destroyed.'
+  - 'Order of work is by cost: REBIND and RETIRE (0 GB, 0 engine), then RE-CONVERT of rows whose source is present (0 GB), then RE-ACQUIRE of the residue - and only after the FT-1 gate, never before it.'

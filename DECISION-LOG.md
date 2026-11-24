@@ -18803,3 +18803,21 @@ record must not claim a measurement it never made.
 This entry also corrects its own parent: BUG-1727 asserted that `false_reject` was "gated by nothing". It is declared at
 0.25 and enforced by `tools/eval_bench_gate.py`; the real gap was resolution, which this decision addresses. The rule
 taken from that error: a claim that a control is ABSENT must cite the search that established the absence.
+## D-3637 — a stub's disposition is a question about the WORK, not about the file
+
+BUG-1700's read side now stamps every cache row with whether its conversion produced a book. The next question is what
+to do with the rows that did not, and the measurement says the answer is not one action.
+
+MEASURED 2026-11-24 on the live cache (1,553 rows, floor 500): 97 stubs, of which 18 are design artefacts/templates and
+2 are reports or brochures — no source text exists to recover, so no conversion can ever make them books — and 77 are
+book-derived with a word distribution running 0, 6, 11, 18, … to 485. Separately, 23 rows were stamped `unreadable`,
+and on inspection 13 of them name a converted file that EXISTS under another name: filename normalisation moved the
+artefact and the cache kept the dead path. That is a stale binding, not a lost book, and it costs nothing to repair.
+
+The two errors this decision forecloses are symmetric. Re-converting everything burns engine time on design artefacts
+that are not works. Re-acquiring everything buys the same 1.1% twice, and — because a new file is a new `source_id` —
+silently manufactures the duplicate work identities that BUG-1701 is trying to make decidable. Both are batch reflexes
+applied to a per-work question.
+
+The rule is therefore four dispositions chosen by work identity and source availability, cheap ones first, with
+re-acquisition last and always linked to the identity it replaces.

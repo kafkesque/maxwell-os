@@ -60565,3 +60565,32 @@ command and needs no new declaration -
 `python3 -c "import json,sys;sys.path.insert(0,'.');from pathlib import Path;import importlib;m=importlib.import_module('pipeline.stage0_5_extract_metadata');p=Path(m.CHECKPOINT_DIR)/m.METADATA_CACHE;[print(r['conversion_coverage'],r['prose_words'],r['source_book']) for r in map(json.loads,p.read_text().splitlines()) if r.get('conversion_coverage')!='book']"`
 - but a queue is an ACT with a policy (which stubs are worth a vision model, which are design artefacts and belong in
 retirement rather than re-conversion), and that policy is not mine to invent.
+### BUG-1700 DISPOSITION MEASURED 2026-11-24 (D-3637) — the 23 "unreadable" rows are mostly STALE BINDINGS, and the 97 stubs are 18 artefacts plus 77 books: no batch re-conversion, no batch re-download
+
+**What was measured before deciding** (live cache, 1,553 rows, floor 500), because a disposition chosen from the word
+"unreadable" would have been wrong in both directions:
+- **The 23 unreadable rows: 13 name a file that EXISTS under another name** (name normalisation moved the artefact, the
+  cache kept the dead path - `1470357218764436 (1)_clean.md` -> `1470357218764436 (1).md`, and eleven more of the same
+  shape), and 10 point at a path with nothing at it. A name-based probe ALSO produced false matches (one "hit" was a file
+  literally named `  .md`), which is why D-3637 clause 3 requires a CONTENT-HASH rebind rather than a rename: BUG-289
+  settled that filenames cannot resolve identity, and this is the same lesson at the cache boundary.
+- **The 97 stubs: 18 design artefacts/templates, 2 reports/brochures, 77 book-derived.** Prose words run 0, 6, 11, 18,
+  21, 23, ... 485. The 18 are not works and no conversion can make them books; they are also the bulk of the 135
+  `Anonymous` rows this bug recorded, so retiring them cleans two problems at once.
+
+**A control failed first, again, and this is the third time that pattern has paid.** `measure()` reads a MISSING file as
+zero prose words, so those rows would have been stamped `stub` - fail-safe but false, and a re-conversion queue keyed on
+`stub` would have tried to convert files that are not there. Existence is now checked before measuring and the state is
+`unreadable`, counted separately. Without that check the 13 stale bindings would have been invisible as what they are.
+
+**Disposition (D-3637):** RETIRE the 20 artefacts/collateral; REBIND the stale bindings by content hash; RE-CONVERT only
+rows whose source is present and whose defect is the conversion (`..._no_OCR.md` says so in its own filename; the
+`Processing-` shell is an image-only scan, i.e. the vision-model door BUG-1700 already named); RE-ACQUIRE only the
+residue, only for works that are RELIED UPON, and only with a REPLACEMENT link to the same work identity - because a new
+file is a new `source_id` and an unlinked re-download manufactures the duplicate work that BUG-1701 exists to make
+undecidable. **NO batch re-download: 13 of the 23 need no download at all, and the corpus is 2,136 works, so the whole
+question is 1.1% of it.**
+
+**Order of work, cheapest first:** RETIRE + REBIND (0 GB, 0 engine) -> RE-CONVERT of present sources (0 GB) -> the
+RE-ACQUIRE residue, and only AFTER the FT-1 gate. Nothing is deleted: RETIRE routes through the declared withdrawal path
+so a retired artefact stays auditable (R-D410).

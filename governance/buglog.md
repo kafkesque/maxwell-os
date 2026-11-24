@@ -60594,3 +60594,33 @@ question is 1.1% of it.**
 **Order of work, cheapest first:** RETIRE + REBIND (0 GB, 0 engine) -> RE-CONVERT of present sources (0 GB) -> the
 RE-ACQUIRE residue, and only AFTER the FT-1 gate. Nothing is deleted: RETIRE routes through the declared withdrawal path
 so a retired artefact stays auditable (R-D410).
+## BUG-1729 (HIGH, OPEN 2026-11-24) — THE EMBEDDING CACHE IS KEYED BY A WHOLE-CORPUS FINGERPRINT, SO ADDING ONE BOOK RE-EMBEDS 219 M TOKENS: FT-1'S 22.5 h S1.5 BUDGET IS A CACHE-POLICY COST, NOT A COMPUTE COST
+
+**MEASURED 2026-11-24.** `stage1_5_embed_cluster` caches embeddings incrementally, keyed by
+`_segments_fingerprint(segments)` — a hash of the segment SET (count + every `segment_id` + every text length). The
+corpus-pass-20261112 cache is **still on disk: 892 MB, 6,924 batch `.npy` files, `state.json.total = 442,839`**. So a
+re-CLUSTER of the same segment set is free (minutes of CPU: Louvain + k-means over 442k vectors), and that is why
+BUG-1464's fix does not by itself cost an embedding pass.
+
+**THE TRAP.** The same fingerprint is what INVALIDATES the cache: add the ~24 new works FT-1 is meant to bring in, the
+segment set changes, the fingerprint changes, and the cache is discarded — so **one new book re-embeds the whole 219 M
+tokens ≈ 22.5 h**. FT-1 is sized at 45-55 h, and **22.5 h of that is this policy**, not the work. The vector for a
+segment that has not changed is identical whether or not another segment exists.
+
+**WHY THIS IS THE HIGHEST-VALUE REPAIR AVAILABLE, and it is not a micro-optimisation.** Every future corpus growth,
+every re-cluster, every floor change (BUG-1464, BUG-1700, a new embed model's A/B) pays the same 22.5 h. The cache is
+currently a PER-RUN cache wearing an incremental cache's clothes: it survives a crash and nothing else.
+
+**FIX SHAPE, named and not built.** Key the cache by the segment's OWN content hash (`sha256(text)`), not by the set:
+`{content_hash: vector}` in a sharded store, with the fingerprint kept only as a provenance stamp. Then a corpus that
+grows by 24 works embeds 24 works' segments and nothing else, and FT-1's S1.5 falls from ~22.5 h to the cost of the new
+segments (single-digit minutes) — MEASURED upper bound: the new works are 24 of 2,136 books ≈ 1.1% of the corpus.
+Migration is a ONE-OFF: the existing batches are in `segments` order, so they can be re-keyed by content hash in one
+pass without re-embedding (0 engine calls). Cost: the same ~1 GB already spent.
+
+**BOUNDARY.** A cache change is NOT a target change: it produces byte-identical vectors for identical text, so it does
+not move a clustering result and does not need a run-id boundary (D-3463) — but it must be proven so, with a control
+that re-embeds 10 segments and asserts the vectors match the cache to float tolerance BEFORE any run relies on it.
+
+**WHAT IT DOES NOT FIX.** S2's ~22.6 h is real extraction work, and only its RESUME LEDGER (`pipeline/stage2_resume`,
+BUG-1451: "records are the truth") plus targeted re-extraction of the clusters BUG-1464 re-cut can reduce it.

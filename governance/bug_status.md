@@ -2,8 +2,8 @@
 
 Re-derive with `python3 scripts/bug_status.py` (source: `governance/buglog.md`).
 
-**416 open** / 1156 closed / 2 held of 1574 ids.
-**MUST_FIX 416 / WAIVED 0** (D-3613: a decided not-to-fix bug leaves MUST_FIX by a scoped, dated, owner-signed waiver in `config/repair_waivers.yaml`; it stays OPEN in the register, because the register records what happened, not what was decided about it).
+**415 open** / 1157 closed / 2 held of 1574 ids.
+**MUST_FIX 415 / WAIVED 0** (D-3613: a decided not-to-fix bug leaves MUST_FIX by a scoped, dated, owner-signed waiver in `config/repair_waivers.yaml`; it stays OPEN in the register, because the register records what happened, not what was decided about it).
 C15 append-to-handoffs required: **True** (threshold 5).
 Re-take gate (D-3600): **0 new / 352 legacy** open id(s) carry no runnable re-take command
 (boundary BUG-1620; the legacy ceiling is shrink-only, so this number may fall and may not rise).
@@ -427,7 +427,6 @@ closure that no header event records (BUG-481). They stay counted OPEN - the hea
 | BUG-1727 | (HIGH, OPEN 2026-11-24) — THE REVIEWER SEAT'S PASS/FAIL CELL CANNOT CERTIFY A COMPLIANT REVIEWER: at 40 REJECT-gold items a true-0.10 | 3 | yes |
 | BUG-1728 | (MED, OPEN 2026-11-24) — THE REVIEW SEAT'S REMEDY PRESCRIBES READINGS WHILE THE BLOCKER IS A FAILING GATE: FOUR CLEAN READINGS LATER IT | 2 | yes |
 | BUG-1730 | (HIGH, OPEN 2026-11-24) — S2'S 22.6 h LINE IS THE SAME DISEASE AS BUG-1729'S 22.5 h ONE, AND THE DELTA WAS NEVER MEASURED: THE POPULATION | 3 | yes |
-| BUG-1731 | OPEN 2026-11-24 — retirement is a declared STATE with no ACT: the vocabulary that must retire the 226 served FBs has no writer in the tree | 1 | yes |
 | BUG-1732 | OPEN 2026-11-24 — a DELTA run and the declared book-anchor retirement are mutually destructive: wiring `plan_merge` into S6 would retire | 1 | yes |
 | BUG-1733 | OPEN (LOW) 2026-11-24 — a measuring instrument emits a file shaped like an S1.5 checkpoint with a subset schema and a different | 1 | yes |
 

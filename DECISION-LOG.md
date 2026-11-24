@@ -18881,3 +18881,62 @@ refused it. A fix may not weaken the review of the file it fixes.
 **What remains, honestly.** The corpus already serves 226 FBs extracted from the clusters the BUG-1464 re-cut
 dissolves — read at 0.45–1.0% coverage. FT-1's delta must retire them, or it adds 226 near-duplicates of their own
 replacements. That retirement is part of the delta, not a later cleanup.
+# D-3640 — three declarations that described acts nothing performed
+
+This record exists because three defects found in one afternoon had the same shape, and the shape is the one that
+keeps costing this project time: **a declaration that describes an act, with no executable path to it.**
+
+## What happened, in the order it was found
+
+The task was to dispose of 226 FBs that had been extracted from 284 over-cap clusters. The disposition was approved.
+The question "through which route" turned out to have no answer:
+
+* `config/supersede_merge.yaml` declared `superseded` and `stale_source`.
+* The columns existed on all 11,050 rows of `maxwell.db`.
+* `scripts/check_supersede_merge.py` was GREEN and printed "every declaration wired".
+* `stage6_commit.py:833` refused to re-write a retired row.
+
+And **nothing could retire a row.** `grep -rn "STATE_SUPERSEDED\|STATE_STALE_SOURCE"` returned the two definitions in
+`supersede_merge.py` and no use anywhere. `plan_merge`'s only caller was `scripts/plan_merge.py`, which is documented
+READ-ONLY. The refusal guarded a state nothing could enter, and the rail's summary line claimed more than the rail
+measured — it proved the *plan* computed a `superseded` bucket, never that a *row* could reach it (D-3273).
+
+Then the second one. Wiring `plan_merge` into S6 is the declared T-392 intent, and doing that on top of a DELTA run
+would have been catastrophic: `plan_merge` classes a row `stale_source` when its BOOK is in scope and its identity is
+absent from `incoming`, and a delta's `incoming` deliberately omits the 3,507 clusters it skipped. The store serves
+3,401 rows; the delta produces 1,316 records; so **at least 2,085 (61.3%)** would have been retired by a run that never
+re-read them. `conservation()` would have passed: `served_before + new - superseded - stale_source == served_after` is
+satisfied exactly by a mass wrongful retirement. **Conservation proves no row vanished unaccounted; it cannot prove no
+row vanished wrongly.** That is the single most dangerous sentence in this record.
+
+Then the third, found by actually running the delta against the file an instrument had emitted instead of against a
+stage output: 6 keys where the stage writes 17, an `int cluster_id` where the stage writes `'cluster_1'`, and an
+`is_convergent` computed from raw book names instead of `resolve_source_ids` — **5,377 against 4,823**, which makes the
+delta quote **1,836 targets where the stage produces 1,316**. Nothing inside `build_delta` could see it: an internally
+consistent wrong input passes every internal check. The number 1,836 looked *more* trustworthy than 1,316.
+
+## What was built
+
+`pipeline/retire_rows.py` — the act. It derives its vocabulary from `declared_states()` so it cannot drift from the
+config, writes through a declared column tuple, refuses an empty list, a non-retiring state, a row that is not
+`served`, a successor that does not exist or is itself retired, a `superseded` without a successor, and a
+`stale_source` with one. It is all-or-nothing through a SAVEPOINT (not a transaction boundary, for the measured reason
+in clause 5), and it re-reads every row it claims before it returns. 19 controls, most of them about refusal.
+
+`scripts/check_supersede_merge.py` clause 6 — the rail now asserts statically that a writer exists, that it derives
+its states, that it writes through a declared tuple, and that it holds a real `UPDATE`. Its selftest proves the clause
+fires against a hollow module, and the summary line was narrowed in the same act.
+
+## The rule this leaves behind
+
+**An improvement is proven on the artifact the next stage actually reads.** Not a fixture, not an instrument's emission,
+not a plan's summary — the bytes the consumer parses, validated against the consumer's own record contract. This is the
+third time in two days that asking "does a mechanism in the tree already make this cost zero?" or "is this artifact the
+one the stage reads?" collapsed a quoted cost: 22.5 h of re-embedding (BUG-1729), 17.92 h of already-paid extraction
+(BUG-1730), and now ~2.7 h of over-quoted delta.
+
+## What this record does NOT decide
+
+It does not dispose of the 226. Their examination (FT-1 gate doc §5) verified the premise and inverted the order:
+the replacements are all delta targets, so the retirement happens in the same pass that commits them. That act is now
+possible; it is not yet taken.

@@ -48141,3 +48141,59 @@ decisions:
     MAXWELL_RUN_ID=<run> python3 pipeline/stage2_extract.py --only-convergent --delta-from corpus-pass-20261112
 
     '
+- schema_version: 1
+  id: D-3640
+  date: '2026-11-24'
+  state: ACTIVE
+  category: PIPELINE / GOVERNANCE
+  bugs:
+  - BUG-1731
+  - BUG-1732
+  - BUG-1733
+  files:
+  - pipeline/retire_rows.py
+  - tests/test_retire_rows_bug1731.py
+  - scripts/check_supersede_merge.py
+  - governance/buglog.md
+  - governance/evidence/FT1_GATE_AND_MEASUREMENTS_20261124.md
+  title: D-3640 a state change is an ACT, a retirement is scoped by what was re-attempted, and an improvement is proven on the artifact the next stage reads
+  decision: BUG-1731/BUG-1732/BUG-1733 — three defects of the same shape (a declaration that describes an act nothing performs, a scope that describes a run the caller did not make, an artifact that describes
+    a stage it is not) are closed by making each of them EXECUTABLE and by naming what a green check may not claim
+  clauses:
+  - 'A RETIRING STATE NEEDS A WRITER, and the check is a clause, not a reading. MEASURED 2026-11-24: `superseded` and `stale_source` were declared in config/supersede_merge.yaml, carried on columns of all
+    11,050 rows, ruled on by scripts/check_supersede_merge.py, and refused by stage6_commit.py:833 — and reachable by NOTHING in the tree (`grep -rn STATE_SUPERSEDED|STATE_STALE_SOURCE` returned the two
+    definitions and no use; plan_merge''s only caller was a READ-ONLY script). The refusal guarded a state nothing could enter. pipeline/retire_rows.py is the writer, and check_supersede_merge.py clause
+    6 now asserts statically that the writer exists, derives its states from `declared_states()`, writes through a declared column tuple, and holds a real `UPDATE fbs SET`. The rail''s summary line was
+    narrowed in the same act: ''every declaration wired'' was a claim wider than the instrument (D-3273), because a plan that COMPUTES a bucket is not a row that REACHES it.'
+  - THE RETIRING SET IS DERIVED, NEVER RESTATED. `retiring_states()` is `declared_states() - {STATE_SERVED}`, so adding a state to the config puts it in the writer's vocabulary in the same commit and a
+    second spelling of the vocabulary cannot drift (C21). `served` is excluded by construction rather than by a literal, because the initial state is the one state that is not a retirement.
+  - 'THE POINTER MUST MATCH THE STATE, because the pointer IS the provenance claim. `superseded` means a later generation CARRIES the concept, so every target needs a successor that exists and is itself
+    served; a pointer to a retired row is a DEAD pointer. `stale_source` means nothing replaced the row, so a successor there is a contradiction. The module never guesses a successor: WHICH row supersedes
+    which is measured by the caller, because a guessed pointer is a false provenance claim with a receipt attached.'
+  - 'A RETIREMENT IS NOT IDEMPOTENT, ON PURPOSE. A row that is already retired — or absent — is REFUSED rather than re-stamped, because a second run of the same list is a caller bug, and a silent success
+    would hide it while moving `superseded_at` on rows that were already closed. A retirement is also ONE-WAY: stage6_commit refuses to re-write a retired row, so an un-retire must be a separate, owner-worded
+    act.'
+  - 'ATOMICITY IS A SAVEPOINT, NOT A TRANSACTION BOUNDARY. MEASURED 2026-11-24 while writing the act: `insert_fb` leaves an implicit transaction open, so a bare `BEGIN IMMEDIATE` raises ''cannot start a
+    transaction within a transaction''; the obvious repair — `conn.rollback()` — is WORSE, because it also discards statements the CALLER had not committed. The act therefore opens a SAVEPOINT, undoes only
+    its own statements, and commits only when it opened the transaction.'
+  - 'A GENERATION''S RETIREMENT SCOPE IS ITS TARGET SET, NOT A BOOK ANCHOR. plan_merge marks a previous row `stale_source` when its BOOK is in scope and its identity is absent from `incoming` — right for
+    a book that was re-extracted, WRONG for a delta, whose `incoming` deliberately omits every cluster it skipped. MEASURED: the store serves 3,401 rows and the delta produces 1,316 records, so AT LEAST
+    2,085 (61.3%) are absent from `incoming` under any scope. Wiring plan_merge into S6 without a re-attempted set would retire the majority of the served corpus. THE COROLLARY IS A SAFETY RULE: CONSERVATION
+    IS NOT A SAFETY PROPERTY — `served_before + new - superseded - stale_source == served_after` holds perfectly through a mass wrongful retirement, because those rows leave through a declared state. Conservation
+    proves no row vanished UNACCOUNTED; it cannot prove no row vanished WRONGLY.'
+  - 'AN IMPROVEMENT IS PROVEN ON THE ARTIFACT THE NEXT STAGE ACTUALLY READS. MEASURED 2026-11-24: tools/measure_s15_recluster_cost.py --emit writes 6 keys where the stage writes 17, an int `cluster_id`
+    where the stage writes ''cluster_1'' (so stage2 line 721''s slice would raise), and an `is_convergent` computed from RAW book names instead of the pipeline''s resolve_source_ids — 5,377 against the
+    stage''s 4,823, which makes a delta over that file quote 1,836 targets where the stage produces 1,316 (+39.5%, ~2.7 h). None of it was detectable from inside build_delta, because an internally consistent
+    wrong input passes every internal check. So the stress test that must precede a commit after any improvement is not a ritual: it is (1) run the path the change touched against the artifact the next
+    stage consumes, (2) validate that artifact against the CONSUMER''s own record contract, and (3) an instrument imports the door''s definition (D3045) or it is not allowed to emit a stage-shaped file.
+    This is the same rule that caught BUG-1729 (22.5 h of re-embedding that a store already made free) and BUG-1730 (17.92 h of already-paid extraction) — quoted cost was never asked whether a mechanism
+    in the tree made it zero.'
+  verification: 'python3 -m pytest tests/test_retire_rows_bug1731.py -q      # 19 controls: the act, every refusal, atomicity, the receipt, the RED
+
+    python3 scripts/check_supersede_merge.py                    # 6 clauses; clause 6 = a retiring state has a WRITER
+
+    python3 scripts/check_supersede_merge.py --selftest         # 5/5 controls fire, incl. clause 6 on a hollow module
+
+    python3 -m pytest tests/test_s2_delta_bug1730.py tests/test_s15_embed_store_reuse_bug1729.py -q   # 24 passed
+
+    '

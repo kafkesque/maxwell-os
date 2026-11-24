@@ -61045,3 +61045,47 @@ grep -n "resolve_source_ids" pipeline/stage1_5_embed_cluster.py  # expect: the s
 `cohesion`, `source_ids` and the R14 stamps are the stage's, not a private dict). Until then the `--emit` flag must
 refuse to run, or its help text must say the file is NOT an S1.5 checkpoint AND its `is_convergent` is not the
 pipeline's. Do not regenerate the artifact and re-quote a target count from it; the 1,316 is the canonical figure.
+
+### BUG-1731 FIXED 2026-11-24 by D-3640 — the retire direction has a WRITER, and the rail now asserts it instead of summarising it
+
+**THE ACT.** `pipeline/retire_rows.py` — one function, `retire(conn, targets, *, state, reason, at, receipt_path)`,
+which moves rows to a retiring state, re-reads every row it claims, and returns a receipt. Plus clause 6 in
+`scripts/check_supersede_merge.py`, which asserts STATICALLY that the writer exists, that it derives its states from
+`declared_states()`, that it writes through a declared column tuple, and that it holds a real `UPDATE fbs SET`.
+
+**FIVE DESIGN CHOICES, EACH MADE BY MEASUREMENT, NOT PREFERENCE.**
+
+1. **The retiring set is DERIVED.** `retiring_states() == declared_states() - {STATE_SERVED}`. Adding a state to
+   `config/supersede_merge.yaml` puts it in the writer's vocabulary in the same commit; `served` is excluded as the
+   initial state, not as a literal (C21).
+2. **The pointer must match the state.** `superseded` requires a successor that EXISTS and is ITSELF SERVED (a pointer
+   to a retired row is a DEAD pointer); `stale_source` forbids one. The module never guesses a successor, because WHICH
+   row supersedes which is a measurement the caller owes — a guessed pointer is a false provenance claim with a
+   receipt attached.
+3. **NOT idempotent, on purpose.** A row that is already retired, or absent, is REFUSED. A second run of the same list
+   is a caller bug, and a silent success would hide it while moving `superseded_at` on already-closed rows.
+4. **ATOMICITY IS A SAVEPOINT.** MEASURED while writing it: `insert_fb` leaves an implicit transaction open, so
+   `BEGIN IMMEDIATE` raised "cannot start a transaction within a transaction" (16 of 19 controls red). The obvious
+   repair — `conn.rollback()` — would also discard statements the CALLER had not committed. The act opens a savepoint,
+   undoes only its own statements, and commits only when it opened the transaction.
+5. **The receipt is an artifact.** `at` is supplied by the caller (never invented here), and the receipt is written
+   through `safe_write` and read back, because an audit reads it later and a timestamp this module invented would differ
+   between a dry run and the real one.
+
+**THE RAIL'S OWN DEFECT, FIXED IN THE SAME ACT.** Clause 6 exists because clauses 1-5 were green while the state was
+unwritable, and the summary line said "every declaration wired" — a claim WIDER THAN THE INSTRUMENT (D-3273): it proved
+the PLAN computed a `superseded` bucket, never that a ROW could reach it. The line now reads "...every declaration
+wired, and every RETIRING state has a WRITER", and `--selftest` feeds a hollow module (import only, no UPDATE) and
+asserts the clause fires.
+
+**WHAT THIS UNBLOCKS.** Both owner-approved dispositions now have their route: the 33 misleading cache rows and the 226
+served FBs. The 226 still wait for their replacements to exist (FT-1 gate doc §5): all 568 replacement parts are delta
+targets, so the retirement is the LAST step of the pass that commits them, never a pre-pass deletion.
+
+**RE-TAKE (all run before this line was written):**
+```
+python3 -m pytest tests/test_retire_rows_bug1731.py -q      # 19 passed
+python3 scripts/check_supersede_merge.py                    # exit 0, 6 clause(s), clause 6 named in the summary
+python3 scripts/check_supersede_merge.py --selftest         # 5/5 controls fire, incl. "clause 6 fires when a retiring state has no writer"
+grep -c "UPDATE fbs SET" pipeline/retire_rows.py            # >= 1: the writer holds a real statement
+```

@@ -32,6 +32,7 @@ from __future__ import annotations
 
 import argparse
 import ast
+import pathlib
 import re
 import subprocess
 import sys
@@ -184,6 +185,41 @@ def check_wiring(bugs: list[str]) -> str:
                     "can never carry the columns without a hand ALTER (C27)")
 
 
+def check_writer(bugs: list[str], path: Path | None = None) -> None:
+    """Clause 6: every RETIRING state has a WRITER, not merely a declaration (BUG-1731).
+
+    WHY THIS CLAUSE EXISTS, MEASURED 2026-11-24. Clauses 1-5 were all green while `superseded` and `stale_source`
+    were unwritable by anything in the tree: the vocabulary was declared, the columns existed on all 11,050 rows, the
+    rail ruled on plans, and `stage6_commit` refused to re-write a retired row — a refusal guarding a state nothing
+    could enter. MEASURED: `grep -rn "STATE_SUPERSEDED\\|STATE_STALE_SOURCE" --include=*.py .` returned the two
+    DEFINITIONS and no use, and `plan_merge`'s only caller was a READ-ONLY script. The summary line said "every
+    declaration wired", which was a claim WIDER THAN THE INSTRUMENT: the rail proves the plan computes the buckets,
+    never that a row can reach them (D-3273).
+
+    The three facts below are the ones that were false, so each is asserted directly (and statically — this rail
+    must not execute the pipeline it audits):
+      1. the state set comes from ONE home (`declared_states()`), so the writer covers the vocabulary by construction;
+      2. the column set comes from ONE home (`WRITE_COLUMNS`), so a new declared column cannot be half-wired;
+      3. an `UPDATE fbs SET` exists, because a module that only validates is not an act.
+    """
+    target = path or (ROOT / "pipeline" / "retire_rows.py")
+    if not target.exists():
+        bugs.append("clause 6: pipeline/retire_rows.py is absent — the retiring states are declared, carried on live "
+                    "columns and ruled on by this rail, and NO module can write them (BUG-1731: a state machine "
+                    "whose retire direction has no act)")
+        return
+    src = target.read_text(encoding="utf-8")
+    if "declared_states" not in src or "STATE_SERVED" not in src:
+        bugs.append("clause 6: the writer does not DERIVE its retiring set from supersede_merge.declared_states() — "
+                    "a second spelling of the vocabulary drifts one commit at a time (C21)")
+    if "WRITE_COLUMNS" not in src:
+        bugs.append("clause 6: the writer does not write through a declared column tuple — the column set must come "
+                    "from ONE home (C12/C21)")
+    if not re.search(r"UPDATE\s+fbs\s+SET", src):
+        bugs.append("clause 6: the writer holds no `UPDATE fbs SET` statement — a module that only validates is not "
+                    "an act, and a retirement that cannot be performed is the BUG-1731 defect one layer in")
+
+
 def owed_reading() -> str:
     """Return the live store's supersede-column state as a PRINTED OWED reading (never a green).
 
@@ -221,6 +257,13 @@ def main(argv: list[str]) -> int:
         plan = sm.plan_merge(prev, fixture_incoming_repaired(), ["BookA"])
         check_conservation(plan, served_before=3, surviving=99, bugs=broken)
         controls.append(("clause 3 fires on an unexplained delta", bool(broken)))
+        broken = []
+        import tempfile
+        with tempfile.TemporaryDirectory() as _td:
+            hollow = pathlib.Path(_td) / "no_writer.py"
+            hollow.write_text("from pipeline.supersede_merge import declared_states\n", encoding="utf-8")
+            check_writer(broken, path=hollow)
+        controls.append(("clause 6 fires when a retiring state has no writer", bool(broken)))
         bad = [name for name, ok in controls if not ok]
         for name, ok in controls:
             print(("  ok  " if ok else "  !!  ") + name)
@@ -239,6 +282,7 @@ def main(argv: list[str]) -> int:
         check_wiring(bugs)
     except SystemExit as exc:  # a module that will not import is a fault, not a crash
         bugs.append(str(exc))
+    check_writer(bugs)
     #: The surviving set is computed from the PLAN, not asserted: previous - retired + new.
     surviving = len(prev) - len(plan.superseded) - len(plan.stale_source) + len(plan.new)
     check_conservation(plan, served_before=len(prev), surviving=surviving, bugs=bugs)
@@ -250,9 +294,9 @@ def main(argv: list[str]) -> int:
             print("  FAULT " + b)
         print(f"FAIL ({WRITER}): {len(bugs)} fault(s) — the merge layer does not yet satisfy T-392")
         return 1
-    print(f"ok ({WRITER}): 5 clause(s) hold — idempotent on an unchanged book, anchor-retirement scoped to the "
-          f"repaired book, closed arithmetic, similarity flags without merging, and every declaration wired "
-          f"(plan {plan.summary()})")
+    print(f"ok ({WRITER}): 6 clause(s) hold — idempotent on an unchanged book, anchor-retirement scoped to the "
+          f"repaired book, closed arithmetic, similarity flags without merging, every declaration wired, and every "
+          f"RETIRING state has a WRITER (plan {plan.summary()})")
     return 0
 
 

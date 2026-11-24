@@ -174,7 +174,14 @@ def contract(path: Path, name: str, per_chars: int) -> tuple[str, str]:
     if src and (per_chars <= 0 or len(src) <= per_chars):
         return src, ""
     head = ast.unparse(node).splitlines()[0] if hasattr(ast, "unparse") else ""
-    doc = ast.get_docstring(node) or ""
+    #: MEASURED 2026-11-24 (BUG-1731's fix could not be reviewed): `_find_def` also resolves an imported CONSTANT,
+    #: and `ast.get_docstring` raises TypeError on an `Assign` ("'Assign' can't have docstrings"), which crashed the
+    #: whole context build for any subject that imports a module-level constant (e.g. CREATE_FBS_TABLE). A constant
+    #: has no docstring by definition, so the guard is a type test, never a try/except - a blanket except here would
+    #: have swallowed the same failure for a function whose docstring genuinely could not be read.
+    doc = ""
+    if isinstance(node, (ast.Module, ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)):
+        doc = ast.get_docstring(node) or ""
     body = (head + ("\n" + doc.splitlines()[0] if doc else "")).strip()
     if not body:
         return "", f"`{name}` in {path.name} has no signature that can be read"

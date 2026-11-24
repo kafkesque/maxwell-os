@@ -1181,6 +1181,8 @@ S15_EMBED_CHUNK_SIZE = int(_CFG.get("stage1_5", {}).get("embed_chunk_size", 2000
 S15_EMBED_BATCH_SIZE = int(_CFG.get("stage1_5", {}).get("embed_batch_size", 64))  # D2190: MPS forward batch
 S15_MAX_EMBED_DROP_RATE = float(_CFG.get("stage1_5", {}).get("max_embed_drop_rate", 0.005))  # D2275: embed quality gate
 S15_EMBED_CHECKPOINT_ENABLED = bool(_CFG.get("stage1_5", {}).get("embed_checkpoint_enabled", True))  # D2409: crash-safe incremental embedding cache
+S15_EMBED_STORE_ENABLED = bool(_CFG.get("stage1_5", {}).get("embed_store_enabled", True))  # BUG-1729/D-3456: content-addressed reuse
+S15_EMBED_TEXT_TRUNCATION = int(_CFG.get("stage1_5", {}).get("embed_text_truncation", 1500))  # BUG-1729: part of the vector's identity
 
 # ── Stage 6 settings (D2084) ────────────────────────────────────────────
 S6_COMMIT_NON_FB=bool(_CFG["stage6"]["commit_non_fb_types"])

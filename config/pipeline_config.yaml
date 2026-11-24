@@ -522,6 +522,14 @@ stage1_5:
   embed_batch_size: 64
   max_embed_drop_rate: 0.005
   embed_checkpoint_enabled: true
+  #: BUG-1729: consult the content-addressed store (pipeline/segment_embedding_store.py, D-3456) BEFORE the
+  #: engine. An embedding is a pure function of the text, so a vector already paid for is never paid twice.
+  #: The per-run `.npy` cache stays, with a narrower job: the crash-safe WAL for THIS run's misses.
+  embed_store_enabled: true
+  #: characters of segment text sent to the embedder (was a literal 1500 in the module - C12, BUG-1729 act).
+  #: This value is PART OF THE VECTOR'S IDENTITY and the store's key does not carry it, so
+  #: tests/test_s15_embed_store_reuse_bug1729.py pins it against config/embedding_store.yaml#embedding.
+  embed_text_truncation: 1500
   fingerprint_files:
     - pipeline/stage1_5_embed_cluster.py
     - pipeline/io_guard.py

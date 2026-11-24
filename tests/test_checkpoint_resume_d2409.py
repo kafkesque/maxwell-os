@@ -88,6 +88,10 @@ def test_s15_embedding_resume_reebeds_missing_cache_file(monkeypatch, tmp_path):
     monkeypatch.setattr(s15, "S15_EMBED_CHECKPOINT_ENABLED", True)
     monkeypatch.setattr(s15, "S15_EMBED_DIM", 8)
     monkeypatch.setattr(s15, "BATCH_SIZE", 2)
+    #: BUG-1729: these controls are about the RUN-SCOPED `.npy` cache; the content-addressed store would
+    #: answer first and make this path unreachable, so reuse is scoped off here and proved in
+    #: tests/test_s15_embed_store_reuse_bug1729.py (the store-side control must never be able to hide here).
+    monkeypatch.setattr(s15, "S15_EMBED_STORE_ENABLED", False)
 
     segments = [{"segment_id": f"s{i}", "text": f"segment text {i}"} for i in range(4)]
 
@@ -126,6 +130,10 @@ def test_s15_embedding_resume_skips_cached_batches(monkeypatch, tmp_path):
     monkeypatch.setattr(s15, "S15_EMBED_CHECKPOINT_ENABLED", True)
     monkeypatch.setattr(s15, "S15_EMBED_DIM", 8)
     monkeypatch.setattr(s15, "BATCH_SIZE", 2)
+    #: BUG-1729: these controls are about the RUN-SCOPED `.npy` cache; the content-addressed store would
+    #: answer first and make this path unreachable, so reuse is scoped off here and proved in
+    #: tests/test_s15_embed_store_reuse_bug1729.py (the store-side control must never be able to hide here).
+    monkeypatch.setattr(s15, "S15_EMBED_STORE_ENABLED", False)
 
     segments = [{"segment_id": f"s{i}", "text": f"segment text {i}"} for i in range(6)]
 

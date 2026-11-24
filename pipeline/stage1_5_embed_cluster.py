@@ -60,6 +60,9 @@ from pipeline.pipeline_paths import (
     S15_EMBED_DIM,
     S15_EMBED_MODEL,
     S15_EMBED_MODEL_HF,
+    S15_EMBED_NATIVE_MRL,  # BUG-1729: part of the vector's identity, so it is part of the STORE KEY
+    S15_EMBED_STORE_ENABLED,  # BUG-1729/D-3456: consult the content-addressed store before the engine
+    S15_EMBED_TEXT_TRUNCATION,  # BUG-1729: the truncation that is part of a vector's identity
     S15_FAISS_THRESHOLD,
     S15_MAX_CLUSTER_SIZE,
     S15_MAX_EMBED_DROP_RATE,  # D2275: embedding quality gate threshold
@@ -211,7 +214,134 @@ def load_segments(books: list[str] | None = None) -> list[dict]:
     return segments
 
 
-def embed_segments(segments: list[dict], model: str = S15_EMBED_MODEL) -> tuple[list[dict], np.ndarray]:
+def _assemble_embeddings(
+    segments: list[dict],
+    ids: list[str],
+    stored: dict[str, np.ndarray],
+    fresh: dict[str, np.ndarray],
+) -> tuple[list[dict], np.ndarray]:
+    """Join reused and freshly-embedded vectors back into the caller's ORIGINAL segment order.
+
+    BUG-1729. The two sources are a dict keyed by `segment_id` (the content identity), so the join cannot be
+    positional and cannot drift: a segment keeps its own vector whichever side answered it. A segment that
+    neither side can answer was DROPPED by the embedder, and it leaves here in lockstep with its vector
+    (D2172) — a vectors-without-segments (or the reverse) list is what turns cluster membership into noise.
+
+    The result is L2-normalised exactly once, at the boundary: the store deliberately holds the model's RAW
+    vectors (norms ~0.73 on bge-m3/512d, MEASURED), because normalisation is this stage's transformation and
+    not a fact about the model. Normalising on write would put two different kinds of row in one store.
+
+    Args:
+        segments: The segment dicts, in the caller's order.
+        ids: The `segment_id` of each segment, positionally aligned with `segments`.
+        stored: Vectors the content-addressed store answered, keyed by segment id.
+        fresh: Vectors this run paid the engine for, keyed by segment id.
+
+    Returns:
+        `(kept_segments, embeddings)` aligned 1:1, normalised (unit rows, zero rows left as zero).
+    """
+    kept: list[dict] = []
+    rows: list[np.ndarray] = []
+    for seg, sid in zip(segments, ids, strict=True):
+        vec = stored.get(sid)
+        if vec is None:
+            vec = fresh.get(sid)
+        if vec is None:
+            continue  # dropped by the embedder: D2172 lockstep filter, never a silent zero row
+        kept.append(seg)
+        rows.append(np.asarray(vec, dtype=np.float32))
+    if not rows:
+        return kept, np.zeros((0, S15_EMBED_DIM), dtype=np.float32)
+    embeddings = np.array(rows, dtype=np.float32)
+    norms: np.ndarray = np.linalg.norm(embeddings, axis=1, keepdims=True)
+    norms[norms == 0] = 1.0
+    return kept, embeddings / norms
+
+
+def _embed_segments_store_first(
+    segments: list[dict],
+    texts: list[str],
+    model: str,
+    drop_rate_denominator: int | None,
+) -> tuple[list[dict], np.ndarray]:
+    """Answer from the content-addressed store, and pay the engine ONLY for the ids it cannot answer.
+
+    BUG-1729, the whole point. `embed_segments` used to persist nothing durable: its `.npy` cache is scoped to
+    ONE run id and keyed by a fingerprint of the WHOLE segment set, so a new run — or one new book — discarded
+    442,839 vectors (908 MB, ~219 M tokens, ~22.5 h). But an embedding is a PURE FUNCTION of the text
+    (`segment_id = sha256(text)`, pipeline/stamp.py), so the durable asset is a content-addressed store keyed by
+    `(model, dim, segment_id)`. MEASURED 2026-11-24: the store answers 442,839/442,839 segments of
+    corpus-pass-20261112, and a 10-segment re-embed control proves each vector is the vector its text produces
+    (`max|a-b| = 0.0`). FT-1's S1.5 line therefore falls from ~22.5 h to the price of the NEW works only.
+
+    WHAT IS *NOT* REUSED. A vector is reused only for the same (model, dim); a model swap or dimension change
+    is a MISS by construction, because both are in the key. The text truncation is part of the vector's identity
+    too and is NOT in the key, so it is pinned to the store's declared value by a control (C12 is also served:
+    it was a literal 1500 in this module).
+
+    Args:
+        segments: Segment dicts (each carrying `segment_id` and `text`).
+        texts: The text actually sent to the embedder, positionally aligned with `segments`.
+        model: Embedder model id, as it appears in the store key.
+        drop_rate_denominator: Population the D2275 drop-rate gate divides by (the FULL corpus, so a small
+            miss set cannot borrow a big denominator's leniency — and cannot suffer a small denominator's
+            severity either).
+
+    Returns:
+        `(segments, embeddings)` aligned 1:1 and normalised.
+    """
+    from pipeline.segment_embedding_store import (
+        EmbeddingStore,  # local: S1.5 must import without sqlite work
+    )
+
+    #: THE KEY MUST CARRY EVERY FACT THAT CHANGES THE VECTOR. `(model, dim)` does not: D2551's native-MRL head
+    #: (ollama `dimensions=512`) returns a DIFFERENT vector for the same text under the same (model, dim), so
+    #: serving a manual-truncation row to a native-MRL run would be silent corruption that no count would catch.
+    #: The suffix makes a native-MRL swap a MISS by construction instead of a decision someone has to remember.
+    key_model: str = f"{model}#mrl" if S15_EMBED_NATIVE_MRL else model
+
+    ids: list[str] = [str(seg.get("segment_id") or "") for seg in segments]
+    if any(not sid for sid in ids):
+        raise SystemExit(
+            "❌ Stage 1.5: a segment carries no segment_id, so the content-addressed store cannot key it — "
+            "refusing rather than silently re-embedding the whole corpus (C16)")
+    with EmbeddingStore() as store:
+        stored: dict[str, np.ndarray] = store.get_many(ids, model=key_model)
+        missing_idx: list[int] = [i for i, sid in enumerate(ids) if sid not in stored]
+        reused = len(ids) - len(missing_idx)
+        print(f"   ♻️  embedding store: {reused}/{len(ids)} segment(s) already known "
+              f"({100.0 * reused / max(len(ids), 1):.1f}%) — {len(missing_idx)} to embed")
+        if not missing_idx:
+            return _assemble_embeddings(segments, ids, stored, {})
+
+        sub_segments, sub_embeddings = embed_segments(
+            [segments[i] for i in missing_idx],
+            model,
+            reuse=False,
+            normalize=False,  # the store holds RAW model output; _assemble_embeddings normalises once
+            drop_rate_denominator=drop_rate_denominator,
+        )
+        # Persist BEFORE returning: a vector the engine was paid for is an asset from the instant it exists, which
+        # is why a crashed run now resumes on the store instead of on a run-scoped fingerprint.
+        written: int = 0
+        if np.asarray(sub_embeddings).size:
+            written = store.put_many(
+                [str(seg.get("segment_id") or "") for seg in sub_segments], sub_embeddings, model=key_model)
+        print(f"      💾 store: {written} new vector(s) persisted for the next generation")
+        fresh: dict[str, np.ndarray] = {
+            str(seg.get("segment_id") or ""): sub_embeddings[j] for j, seg in enumerate(sub_segments)
+        }
+    return _assemble_embeddings(segments, ids, stored, fresh)
+
+
+def embed_segments(
+    segments: list[dict],
+    model: str = S15_EMBED_MODEL,
+    *,
+    reuse: bool = True,
+    normalize: bool = True,
+    drop_rate_denominator: int | None = None,
+) -> tuple[list[dict], np.ndarray]:
     """Embed segment text via configured backend (MPS sentence-transformers, Ollama fallback).
 
     D2181: Unified to bge-m3 (T1.2 Option A) — same model as S4 relationship edges.
@@ -227,6 +357,13 @@ def embed_segments(segments: list[dict], model: str = S15_EMBED_MODEL) -> tuple[
     Args:
         segments: List of segment dicts with 'text' field.
         model: Ollama embedding model name (ignored when backend=mps).
+        reuse: Consult the content-addressed store first (BUG-1729). False only by the one internal caller
+            that embeds the miss set — never from a normal run, or the corpus is paid for twice.
+        normalize: L2-normalise the returned rows. False only for the internal miss-set call, whose vectors are
+            written to the store as the model's RAW output.
+        drop_rate_denominator: Population the D2275 drop-rate gate divides by. None means this call's own
+            segment count; the store-first caller passes the FULL corpus so a small miss set is judged at the
+            same severity as the corpus it belongs to.
 
     Returns:
         Tuple of (segments, embeddings): `segments` is the list of segment dicts
@@ -234,8 +371,15 @@ def embed_segments(segments: list[dict], model: str = S15_EMBED_MODEL) -> tuple[
         D2346). `embeddings` is a float32 array of shape (n_segments, S15_EMBED_DIM),
         normalized to unit vectors.
     """
-    texts: list[str] = [seg["text"][:1500] for seg in segments]
+    texts: list[str] = [seg["text"][:S15_EMBED_TEXT_TRUNCATION] for seg in segments]
     total: int = len(texts)
+
+    # ── BUG-1729 / D-3456: CONTENT-ADDRESSED REUSE, before any backend is chosen ──
+    # An embedding is a pure function of the text, so a vector already paid for is served, never recomputed.
+    # This is backend-agnostic on purpose: the store is keyed by (model, dim, segment_id), so whichever backend
+    # produced a row, the row is that model's answer for that exact text.
+    if reuse and S15_EMBED_STORE_ENABLED:
+        return _embed_segments_store_first(segments, texts, model, drop_rate_denominator)
 
     # ── D2127r5/D2189: MPS chunked processing ───────────────────────────
     if S15_EMBED_BACKEND == "mps":
@@ -463,7 +607,7 @@ def embed_segments(segments: list[dict], model: str = S15_EMBED_MODEL) -> tuple[
     # D2275: Embedding drop-rate quality gate — fail if >0.5% of segments dropped.
     # Dropped embeddings cause silent epistemic gaps (convergences involving those
     # segments are never discovered). Config-driven threshold (C12).
-    _drop_rate = n_dropped / max(len(segments), 1)
+    _drop_rate = n_dropped / max((drop_rate_denominator or len(segments)), 1)
     _max_drop_rate = S15_MAX_EMBED_DROP_RATE  # D2275: from config (C12), default 0.005
     if _drop_rate > _max_drop_rate:
         raise RuntimeError(
@@ -479,9 +623,10 @@ def embed_segments(segments: list[dict], model: str = S15_EMBED_MODEL) -> tuple[
         segments = [segments[i] for i in successful_indices]
 
     embeddings = np.array(all_embeddings, dtype=np.float32)
-    norms: np.ndarray = np.linalg.norm(embeddings, axis=1, keepdims=True)
-    norms[norms == 0] = 1.0
-    embeddings = embeddings / norms
+    if normalize:
+        norms: np.ndarray = np.linalg.norm(embeddings, axis=1, keepdims=True)
+        norms[norms == 0] = 1.0
+        embeddings = embeddings / norms
 
     # D2346: return the (possibly filtered) segments alongside embeddings so the
     # caller can assert 1:1 alignment before FAISS clustering. `segments` here is

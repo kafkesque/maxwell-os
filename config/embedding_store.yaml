@@ -16,13 +16,14 @@
 # governed config while a long act reads it). A new file is read by nothing else, so declaring it
 # here cannot move a fingerprint. It is also the natural home for the store's own declared facts.
 #
-# WIRING IS NOT DONE YET, and that is a decision, not an omission: pipeline/stage1_5_embed_cluster.py
-# is EXECUTING under pid 64773, and its resume contract is bound to `code_fingerprint` in
-# `embeddings_cache/state.json`. Editing that module mid-run risks refusing its own resume and
-# re-embedding the corpus. The store is therefore built and tested STANDALONE; the act that wires it
-# in runs after S1.5's receipt exists, and the first real ingest is the BACKFILL of tonight's
-# per-batch `.npy` cache, which makes the store useful from its first day rather than only from its
-# second generation.
+# WIRING LANDED 2026-11-24 (BUG-1729, D-3639) — this paragraph replaces a stale claim, it does not erase history:
+# it read "WIRING IS NOT DONE YET", which was TRUE when written (S1.5 was executing under pid 64773 and a mid-run
+# edit risked refusing its own resume). S1.5 now CONSULTS this store before the engine, and the backfill of
+# corpus-pass-20261112's per-batch `.npy` cache completed the same day: MEASURED 442,839/442,839 rows, and the
+# same 442,839 segments now embed through the store in 5.2 s with ZERO engine calls (was 22.5 h).
+#
+# A stale "not done yet" is not a harmless leftover: it is the sentence a future reader trusts instead of
+# measuring, and it would have justified building a SECOND caching mechanism next to this one.
 
 schema_version: '1.0'
 authority: 'D-3454 (held arrivals) posture applied to compute: a pure function of the text is never paid twice'
@@ -50,6 +51,11 @@ embedding:
   #: the two facts that are part of every key. Read from here, never spelled in the module (C12).
   model: bge-m3
   dim: 512
+  #: BUG-1729: characters of segment text sent to the embedder. The key carries (model, dim, segment_id) and NOT
+  #: this, so it must equal config/pipeline_config.yaml#stage1_5.embed_text_truncation - a control pins the two
+  #: (tests/test_s15_embed_store_reuse_bug1729.py). Changing one alone would serve a vector made from a DIFFERENT
+  #: prefix of the same text under the same key, silently.
+  text_truncation: 1500
   #: refused at write time: a vector with a NaN/inf component poisons every cosine it touches, and a
   #: silently mis-dimensioned batch is a shape error that must be loud, not broadcast (C16).
   require_finite: true

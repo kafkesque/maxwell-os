@@ -1,0 +1,10 @@
+{
+  "batches_available": 6920,
+  "coverage_pct": 100.0,
+  "ingested_rows": 442839,
+  "mode": "apply",
+  "run_id": "corpus-pass-20261112",
+  "segments_total": 442839,
+  "store_rows": 442839,
+  "vectors_verified_by_readback": 20
+}

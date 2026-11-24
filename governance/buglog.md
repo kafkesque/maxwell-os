@@ -60776,3 +60776,72 @@ Exit 0 and a `review UNCALIBRATED` line IS the reproduction. (Run `--json` for t
 (that is D-3636's CERTIFIED_FAIL doing its job). What a fix must show is the seat line naming the predicate that
 emptied the pool (`gate_fail`) instead of prescribing readings that cannot fill it.
 
+### BUG-1730 MEASURED 2026-11-24 — the estimate is now an EXACT population: 1,316 targets / 6.73 h, 3,507 clusters (17.92 h) proven reusable, and 226 SERVED FBs turn out to be orphans of clusters the re-cut dissolves
+
+**THE ESTIMATE WAS CLOSE AND IS NOW RETIRED.** The block above estimated 1,281 targets / 6.55 h from `ceil(n/500)`
+arithmetic. Both instruments were then written and RUN on the real corpus
+(`tools/measure_s15_recluster_cost.py --emit`, `tools/measure_s2_targets.py`), so nothing below is arithmetic.
+
+**1. THE RE-CLUSTER IS 3.96 MINUTES, AND THE BUG-1464 FIX HOLDS ON THE REAL CORPUS.**
+
+| reading | value |
+|---|---|
+| segments | 442,839, served from the store (0 engine calls) |
+| cluster time | **237.7 s = 3.96 min** (Louvain 77.4 s of it) |
+| clusters + singletons | 18,190 + 41,889 = 442,839, **covered exactly once** |
+| widest emitted cluster | **500 / declared 500** (the pre-fix artifact reached **1,111**) |
+| clusters over the declared cap | **0** (the pre-fix artifact had **284**) |
+| net new emission units | **+285** over the old 17,905 |
+
+This is the first time BUG-1464 limb 1 has been demonstrated on the full population rather than in a 52-vector
+control: 284 over-cap clusters are re-cut, and the population still sums exactly.
+
+**2. THE REUSE IS EXACT, BECAUSE THE CLUSTERING IS BIT-STABLE.** 4,210 of the new convergent clusters have a
+membership identical to an old one — and **4,210 of 4,210 carry the same MEMBER ORDER**. That matters more than it
+looks: sampling is stratified round-robin over the cluster's own member order, so identical order means the same
+passages were fed, which means the stored FBs are the same work. Identical membership alone would NOT have been
+enough (a reordered cluster can feed different passages), and that was the reading that decided whether an
+extraction store is worth building at all.
+
+**3. THE TARGET POPULATION, EXACT.**
+
+| population | clusters |
+|---|---|
+| new convergent (BUG-1464-conformant output) | 4,823 |
+| ... matching an old cluster, ALREADY EXTRACTED | **3,507** (17.92 h of already-paid work) |
+| ... matching an old cluster that never produced an FBs record | 703 |
+| ... brand new (from the re-cut) | 613 |
+| **must be extracted** | **1,316 → 6.73 h** |
+| if all 4,823 were re-extracted | 24.65 h |
+
+Of the 3,773 records the old pass produced, **3,401 are COMMITTED and served** in
+`knowledge pipeline/maxwell.db` (the rest were merged or deduped downstream). So the reusable population is not just
+re-extractable — for most of it the knowledge **already exists in the serving store**.
+
+**4. A HIDDEN CONFLICT FOUND WHILE CHECKING, AND IT IS THE EXPENSIVE KIND.** **232** FBs were extracted from the 284
+over-cap clusters, and **226 of those are committed and served today**. Those clusters were read at a coverage of
+5 passages out of up to 1,111 — between 0.45% and 1.0% — and the re-cut dissolves them into 706 better-covered
+sub-clusters that will be extracted in FT-1's delta. If the delta is merged and nothing is retired, the corpus
+holds **the thin FB AND its replacement**: 226 near-duplicates of exactly the class BUG-1701 exists to police, added
+by the very act that fixes the coverage. **Retiring them is part of FT-1's delta, not a later cleanup**, and it
+routes through the declared withdrawal path (R-D410) with a replacement link — never a silent delete.
+
+**5. A DEFINITION TRAP, RECORDED BECAUSE IT ALMOST PASSED.** The first version of the target analysis computed
+`source_diversity` from a `source_id` field on the segment dict — which does not exist; the canonical id is
+`resolve_source_ids(books)` (D2176). It returned **0 convergent of 18,190**. The zero was absurd and therefore
+loud, but a subtler divergence (say 3,000 instead of 4,537) would have passed unnoticed and silently changed the
+plan. RULE TAKEN: a measurement that needs the pipeline's definition IMPORTS the pipeline's own resolver
+(D3045's "import the door's key"); never re-implement it in the instrument.
+
+**RE-TAKE:**
+```
+python3 tools/measure_s15_recluster_cost.py --emit /tmp/recluster.jsonl   # 3.96 min, 0 engine calls
+python3 tools/measure_s2_targets.py                                       # the exact target population
+```
+`tools/measure_s2_targets.py` reads `/tmp/recluster.jsonl`, so the emit above must run first. Both are read-only
+against the corpus and write no production artifact.
+
+**WHAT FT-1 IS NOW.** Not a 45-55 h pass. It is: S1.5 **in ~4 minutes** (0 engine), S2 on **1,316 targets ≈ 6.73 h**,
+then S4/S5/S6 over those FBs plus the **226-orphan retirement**. The 24.65 h / 45-55 h figures may no longer be
+quoted anywhere.
+

@@ -47964,3 +47964,43 @@ decisions:
     rate and the birth gate cannot help it - every new bug since 2026-11-19 carries a re-take (0 new missing). MOVE 3 is the only lever that changes the ratio instead of the effort. (6) WHAT THIS RECORD
     DOES NOT CLAIM: not that the 296 still reproduce (''''names an existing artifact'''' is not ''''the defect is present''''), not that a token test reads a subject named in prose, and not that the re-take
     gate reads intent - it detects a command LINE (declared at D-3273), which is why every retire stays a reader''s act and every class receipt stays a dated measurement.'
+- id: D-3635
+  date: '2026-11-24'
+  state: ACTIVE
+  category: HARNESS / DEPENDENCY DRIFT (D-3526, D-3547, D-3629, T-452; BUG-1708, BUG-1726)
+  bugs:
+  - BUG-1708
+  - BUG-1726
+  does_not_supersede:
+  - D-3629
+  files:
+  - scripts/check_dependency_drift.py
+  - config/dependencies.yaml
+  - governance/dependency_versions.jsonl
+  title: A RULER MOVE AND A BASELINE MOVE ARE TWO VERBS - `--adopt` CREATES the drift debt and `--record` PAYS it, and the payment is refused until every declared consumer's probe exits 0 (owner word 2026-11-24,
+    BUG-1708 Option C)
+  decision: '(1) THE TWO ACTS ARE SPLIT BECAUSE MERGING THEM IS ONE MUTE AND MERGING THEM THE OTHER WAY IS ONE DEADLOCK. `scripts/check_dependency_drift.py --adopt` used to end with `record()` under the
+    reasoning ''one act: the baseline moves WITH the adoption''. MEASURED 2026-11-23/24: the ruler was re-pinned to oMLX 0.8.1/b3845 while no reviewer passed under it, so that act would have turned the
+    drift rail green at the instant the ruler moved - an audit nobody performed, which no later reader can distinguish from a performed one (D-3547: `open` is a shrink-only ceiling axis). Requiring fresh
+    dependents BEFORE the ruler may move is the opposite failure: adopt is the runbook''s FIRST step, so no upgrade could ever begin. Therefore: adopting CREATES the debt, `--record` PAYS it, and the measured
+    consequence is that the rail stays RED after an adoption until the dependents are re-derived. A red that is true is the point. (2) THE PAYMENT IS GATED, PER DEPENDENCY, ON A LIVE PROBE. Each consumer
+    in config/dependencies.yaml declares `verify.argv` - the command whose exit 0 proves THAT ARTIFACT is consistent with the LIVE instrument - or `verify.unprovable` naming why no command in this tree
+    can prove it. `--record` runs every probe and refuses (rc 2) that dependency''s baseline move unless all exit 0; a refused omlx must not stop goose paying a provable debt, because a gate that blocks
+    unrelated work is a gate operators route around. The probe is taken AT THE MOMENT OF THE CLAIM and not compared against a stored timestamp: a receipt dated yesterday proves yesterday, `--record` asserts
+    now, and taking it live needs no second store (D-2642). Three states and no fourth - PROVEN (rc 0), UNPROVEN (rc != 0, and rc 2 ''cannot measure'' is NOT a pass, BUG-457), UNGATED (no command declared,
+    or declared unprovable). UNGATED blocks exactly like UNPROVEN: a consumer this reader cannot prove is never PROVEN by default. (3) ONE DECLARED EXCEPTION, AND WHY IT IS NOT A MUTE IN ITSELF. `--record
+    --attest "<why>"` records anyway, stamping `attested: {by, why, unproven: [{artifact, state, rc}]}` into the receipt row; `--check` prints it as a NOTE for as long as that row is the baseline, so an
+    attested baseline can never read as a proven one. It is bounded four ways: an empty WHY is refused, `--attest` on an already-green gate stamps nothing, the exception names WHICH reading it overrode
+    (a name alone cannot distinguish an attested rc-2 measurement from an attested unprovable declaration, and those are different debts), and the row is append-only so the count of attested baselines is
+    a number anyone can query. A mute is a claim that leaves no trace; this one leaves a dated trace by construction. (4) THE DECLARATION MUST BE EXECUTABLE, BECAUSE A `re_derive:` CELL IS PROSE THAT ROTS.
+    BUG-1726: this manifest told two consumers to run `check_agent_surface.py --check`, which argparse REFUSES (rc 1), and named that same rail for config/agent_context.yaml when the rail reads config/agent_surface.yaml
+    and never opens it - one unrunnable cell and one rubber stamp, in the file whose own header records BUG-1532 for the identical class one paragraph higher up. `verify:` is that command EXECUTED, so the
+    class cannot recur silently; `unprovable:` is a hole with a name instead of a hole with a comment; and `_manifest` refuses a versioned dependency with NO consumers, because one typo (`consumer:` for
+    `consumers:`) would otherwise switch its gate off. (5) THE SAME SENTENCE APPLIES TO EVERY DECLARED CONJUNCT, SO `known_good_max` IS NOW ENFORCED. `pi` carries `known_good_max: 0.79.9` with a comment
+    calling 1.5.2 a breaking bump, and NO reader in this tree ever read the cell: `--record` would have baselined a version its own manifest forbids. Above the ceiling is now a refusal in `--record` and
+    a FAIL (rc 1) in `--check`, PEP 440 when both sides parse and a stated refusal to compare when they do not (D-3273). (6) THIS IS FT-2 MOVE 3''s MECHANISM, ONE LAYER APART (D-3634 clause 4): a freshness
+    budget whose target is a MAXIMUM AGE OF MEASUREMENT rather than a value. One idea, two homes, and when MOVE 3 is built for the bug register it should read this shape rather than invent a second. (7)
+    WHAT THIS RECORD DOES NOT CLAIM. Not that a green probe proves the artifact correct - it proves it is consistent with the live instrument NOW, which is the only thing `--record` is entitled to assert.
+    Not that the gate can manufacture a passer: the reviewer seat is empty under 0.8.1 and only T-362 (a candidate that passes reviewing_verdict) or an owner act fills it, so `--record` is RED today and
+    that red is a true reading. Not that `--attest` retires a debt - it DATES one, and the NOTE follows the row until a proven baseline replaces it. And not that the bug count moving 411 -> 410 is evidence
+    of anything beyond BUG-1708 leaving: the fix removed the mechanism that could have mended a number, which is the opposite of a mended number.'

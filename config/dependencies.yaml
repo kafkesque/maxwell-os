@@ -20,7 +20,29 @@
 # pipeline MODEL set is already covered by check_seat_claim.py + calibration receipts (keyed to engine
 # version), and Python library deps by check_declaration_consumers.py (C11 import⊂requirements). Adding a
 # fact twice is the second-home defect (D-3034), so this file declares only what those rails do not.
+#
+# THE FRESHNESS GATE (BUG-1708 Option C; owner word 2026-11-24). Each consumer now carries `verify:` — the
+# command whose exit 0 proves THAT ARTIFACT is consistent with the LIVE instrument — or `unprovable:` naming
+# why no command in this tree can prove it. `check_dependency_drift.py --record` runs every probe and REFUSES
+# to move a dependency's baseline unless all of them exit 0, because moving the baseline is the act that says
+# "the dependents this change owes have been re-derived". MEASURED 2026-11-24, before the gate existed: the
+# ruler had been re-pinned to 0.8.1 while no reviewer passed under it, and a `--record` would have turned the
+# drift rail green on an audit nobody performed (BUG-1708: a declared-but-unenforced conjunct is a claim, and
+# the claim was false). The gate sits on the DEBT-PAYMENT act only: `--adopt` moves the pin and deliberately
+# leaves the debt standing, or an upgrade could never begin. The one exception is `--record --attest "<why>"`,
+# which is dated, carried in the receipt row, and printed by `--check` for as long as that row is the baseline.
+#
+# TWO CELLS IN THIS FILE WERE FALSE UNTIL 2026-11-24 (BUG-1726), both `re_derive:` prose that nothing executed:
+# `check_agent_surface.py --check` (argparse: unknown argument, rc 1) and config/agent_context.yaml naming that
+# rail at all (it reads config/agent_surface.yaml and never opens agent_context). `verify:` is the same command
+# EXECUTED, so the class cannot recur silently — an unrunnable declaration now fails at record time, loudly.
 schema_version: '1'
+
+#: HOW LONG ONE `verify:` PROBE MAY TAKE BEFORE THE GATE CALLS IT UNGATED (audit 2026-11-24): a gate with NO timeout
+#: can hang, and a rail that can hang stops being run — the only genuinely non-terminating state this reader could
+#: enter. Sized above the slowest declared probe: agent_context_probe.py measures the live server, and
+#: check_seat_claim.py replays a receipt population.
+probe_timeout_s: 900
 
 dependencies:
   - id: omlx
@@ -50,9 +72,36 @@ dependencies:
           then python3 scripts/hardware_calibrate.py --write, then python3 scripts/check_seat_claim.py --check.
           An engine change invalidates BOTH populations, so no seat can read QUALIFIED until both are re-derived
           (D-3179 receipts, D-3526 adoption). NOT YET AUTOMATED as one command - see T-454.
+        #: THE FRESHNESS PROBE (BUG-1708 Option C). `--record` refuses to move omlx's baseline unless this exits 0,
+        #: because the seat claim is the one artifact that can be GREEN UNDER A RULER NOBODY MEASURED WITH: it is the
+        #: rail that says the face agrees with its receipts, so it is the rail that must be asked before the ruler's
+        #: baseline is re-pinned. MEASURED 2026-11-24 (engine 0.8.1/b3845): rc 2 -- "the seat is UNCALIBRATED in both
+        #: answers", because the reviewer seat is empty under this ruler (no candidate passes reviewing_verdict;
+        #: BUG-1708, T-362). So `--record` is RED today and that red is TRUE: it clears when a reviewer passes under
+        #: 0.8.1 and hardware_calibrate.py --write re-cuts the face.
+        verify:
+          argv: ['{python}', scripts/check_seat_claim.py, '--check']
+          proves: >-
+            rc 0 == the published face agrees with the receipts it derives from AND speaks under the LIVE ruler.
+            rc 2 (cannot measure) is NOT a pass (BUG-457): an uncalibrated seat cannot certify its own artifact.
       - artifact: config/agent_context.yaml
-        rail: scripts/check_agent_surface.py
-        re_derive: 'python3 scripts/check_agent_surface.py --check'
+        #: BUG-1726 (2026-11-24): this cell named `scripts/check_agent_surface.py`, and that rail reads ONE home --
+        #: config/agent_surface.yaml -- and never opens config/agent_context.yaml. A consumer naming a rail that does
+        #: not read it is a rubber stamp, not a re-derivation. The real reader is scripts/agent_context_probe.py: it
+        #: takes its thresholds from config/agent_context.yaml and measures the LIVE server against them, which is
+        #: exactly what an engine change invalidates (served windows and prefill throughput are properties of the
+        #: running build). MEASURED 2026-11-24: rc 2, "Seed-OSS-36B-Instruct-4bit: unverifiable".
+        rail: scripts/agent_context_probe.py
+        re_derive: 'python3 scripts/agent_context_probe.py'
+        #: THE FRESHNESS PROBE (BUG-1708 Option C, owner word 2026-11-24). `--record` runs this and refuses the
+        #: baseline move unless it exits 0. Taken AT THE MOMENT OF THE CLAIM rather than read from a stored receipt:
+        #: a receipt dated yesterday proves what was true yesterday, and `--record` asserts "this baseline is honest
+        #: now". Running it also makes the declaration EXECUTABLE (BUG-1726's lesson: an unrun command cell rots).
+        verify:
+          argv: ['{python}', scripts/agent_context_probe.py]
+          proves: >-
+            rc 0 == every declared model's window and prefill bill is re-measured against the LIVE server, so the
+            numbers config/agent_context.yaml publishes are properties of the build that is running.
 
     #: ── T-454: THE RUNBOOK, IN DECLARED ORDER — `check_dependency_drift.py --plan` prints it, `--apply` runs
     #:    its TODOs and SKIPS the DONE ones. This is what turns "an engine upgrade" from a prose checklist a human
@@ -131,7 +180,25 @@ dependencies:
     consumers:
       - artifact: config/agent_surface.yaml
         rail: scripts/check_agent_surface.py
-        re_derive: 'python3 scripts/check_agent_surface.py --check'
+        #: BUG-1726 (2026-11-24): this cell said `--check`, and scripts/check_agent_surface.py reads one declared home
+        #: and names NO option -- argparse answers `FATAL: unknown argument(s) ['--check']` and exits 1. So the one
+        #: command the checklist told a human to run was unrunnable, in the file whose own header records BUG-1532 for
+        #: exactly this defect class one paragraph higher up. Nothing caught it because a `re_derive:` cell is prose
+        #: that no parser runs; `verify:` below is the same command EXECUTED, so it cannot rot the same way.
+        re_derive: 'python3 scripts/check_agent_surface.py'
+        verify:
+          argv: ['{python}', scripts/check_agent_surface.py]
+          proves: >-
+            rc 0 == every declared root resolves, no portable artifact names a client home, and no code binds a client
+            outside the adapter surface. This is a STRUCTURAL property of the tree and not of the build, which is why
+            it reads 0 under either ruler -- the probe still runs, because a green rail that is never asked is a
+            comment, and a structural rail CAN go red on a config edit.
+          #: WHAT THIS PROBE CANNOT SEE, NAMED RATHER THAN LEFT TO BE DISCOVERED (audit 2026-11-24): it scans the TREE
+          #: and never invokes the `goose` binary, so it is INSENSITIVE to a harness bump — a 1.60 on PATH with an
+          #: unchanged surface reads exactly like 1.59. That is why goose is the one dependency whose probe can be
+          #: green before and after a change: the probe verifies the artifact, not the build. Closing it needs an argv
+          #: that also asserts version parity (the BUG-1513 shape: Goose.app 1.59.0 beside a 1.57.0 PATH binary), which
+          #: needs a declared expected-harness-version cell FIRST — `config/agent_surface.yaml` declares none today.
 
   - id: pi
     kind: harness
@@ -149,3 +216,15 @@ dependencies:
       - artifact: config/engine.yaml#harnesses.jobs.agent_loop
         rail: scripts/check_agent_surface.py
         re_derive: 're-run the agent_loop smoke after a pi bump (harness behaviour + tool loop)'
+        #: UNGATED BY NAME, not by omission (BUG-1708 Option C, measured 2026-11-24). This consumer's re-derivation is
+        #: a SENTENCE -- "re-run the agent_loop smoke" -- and no command in this tree implements that smoke: the
+        #: `smoke-*` recipes are pipeline-stage smokes (stage0 -> stage1 -> stage1_5), and grep over scripts/, tools/
+        #: and pipeline/ finds no agent_loop harness smoke. So `--record` for pi REFUSES rather than passing on a cell
+        #: no command backs. That is deliberately fail-closed and cheap to clear: pi is pinned at 0.79.9
+        #: (known_good_max, BUG-1514), so a pi baseline can only be wanted after a deliberate bump, and the act that
+        #: clears this is a real smoke script + this cell becoming `verify: {argv: [...]}`. Until then an operator who
+        #: HAS run the loop by hand records one dated exception with `--attest`, which the receipt carries.
+        verify:
+          unprovable: >-
+            no command in this tree re-derives the agent_loop behaviour under a pi bump (measured 2026-11-24: the
+            smoke-* recipes cover pipeline stages 0/1/1.5, and no agent_loop smoke script exists).

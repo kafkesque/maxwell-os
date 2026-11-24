@@ -2,14 +2,14 @@
   "schema_version": "1.2",
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
-  "total_ids": 1566,
-  "open_n": 411,
-  "closed_n": 1153,
+  "total_ids": 1567,
+  "open_n": 410,
+  "closed_n": 1155,
   "held_n": 2,
   "c15_threshold": 5,
   "c15_must_append_to_handoffs": true,
   "divergent_n": 0,
-  "must_fix_n": 411,
+  "must_fix_n": 410,
   "waived_n": 0,
   "waived": [],
   "waiver_expired": [],
@@ -4714,28 +4714,6 @@
       ]
     },
     {
-      "id": "BUG-1708",
-      "title": "(HIGH) \u2014 the harness's declared INSTRUMENT is a build it no longer runs: `qualification.adopted` says 0.8.0rc1/3731 while the box is on",
-      "events": 2,
-      "retake": true,
-      "artifacts": [
-        "check_seat_claim.py",
-        "config/dependencies.yaml",
-        "config/hardware_profile.yaml",
-        "decisions.yaml",
-        "hardware_calibrate.py",
-        "pipeline_config.yaml",
-        "r5_review_gate.yaml",
-        "r5_review_gate_bench.jsonl",
-        "rail_registry.yaml",
-        "scripts/check_dependency_drift.py",
-        "scripts/hardware_calibrate.py",
-        "scripts/r5_review_gate.py",
-        "task_register.yaml",
-        "tools/model_eval_suite.py"
-      ]
-    },
-    {
       "id": "BUG-1709",
       "title": "(LOW) \u2014 the seat face's REMEDY names an act that cannot fix the named cause: an UNCALIBRATED seat that is empty because its GATE FAILED",
       "events": 1,
@@ -5967,6 +5945,7 @@
     "BUG-1699",
     "BUG-1702",
     "BUG-1706",
+    "BUG-1708",
     "BUG-1713",
     "BUG-1715",
     "BUG-1716",
@@ -5976,7 +5955,8 @@
     "BUG-1722",
     "BUG-1723",
     "BUG-1724",
-    "BUG-1725"
+    "BUG-1725",
+    "BUG-1726"
   ],
   "held": [
     {

@@ -100,7 +100,10 @@ bound). Measured detail for that choice: gpt-oss is **2 false-approvals away** f
 ## 6. Re-take lines
 
     python3 scripts/check_dependency_drift.py --check                    # DRIFT omlx 0.8.0rc1 -> 0.8.1
-    python3 scripts/hardware_calibrate.py --plan --dependency omlx       # 2 DONE / 3 TODO under 0.8.1
+    python3 scripts/check_dependency_drift.py --plan --dependency omlx   # 2 DONE / 3 TODO under 0.8.1
+    # ^ CORRECTED 2026-11-24 (D-3635): this line said `hardware_calibrate.py --plan --dependency omlx`, and argparse
+    #   refuses both flags on that script (measured: "unrecognized arguments: --plan --dependency omlx"). The plan verb
+    #   lives in the drift reader, which is where the runbook is declared — BUG-1726's class, in an evidence file.
     python3 - <<'PY'                                                     # BUG-1464 limbs, re-measured 2026-11-24
     import json; p='knowledge pipeline/stage1_5_embed_cluster/corpus-pass-20261112/checkpoint.jsonl'
     r=[json.loads(l) for l in open(p) if l.strip()]
@@ -108,3 +111,19 @@ bound). Measured detail for that choice: gpt-oss is **2 false-approvals away** f
     PY
     cat "knowledge pipeline/stage1_5_embed_cluster/corpus-pass-20261112/singletons.jsonl" | wc -l   # 41,889
     MAXWELL_RUN_ID=corpus-pass-20261124 python3 pipeline/stage0_convert.py   # green: Failed: 0
+
+## 7. §5's recommendation is now LANDED (2026-11-24) — Option C, as D-3635
+
+This file's §5 recommended C and refused A. The owner approved C ("ok Approve 1708 recommendation") and it is built;
+the full reasoning, the measured state and the five audit findings that were fixed before commit live in **D-3635**,
+**BUG-1708's FIXED event** and **BUG-1726** — not repeated here.
+
+What changed in one paragraph, so this file stays readable on its own: `--record` now runs one declared `verify:`
+probe per consumer artifact and REFUSES (rc 2) that dependency's baseline move unless all exit 0; `--attest "<why>"`
+is the one dated, row-carried, `--check`-reported exception; and `--adopt` deliberately no longer calls `record()`,
+because adopting the ruler CREATES the drift debt and paying it is a separate act. MEASURED: `--record` is RED today
+(omlx: `check_seat_claim.py --check` rc 2 and `agent_context_probe.py` rc 2; pi UNGATED, no agent_loop smoke exists),
+and that red is a true reading rather than a deferred one.
+
+Δ on this file's own §2 gate, unchanged in ORDER: BUG-1464 limb 1 -> BUG-1700 -> BUG-1701. Nothing in D-3635 moves
+FT-1; it only stops the drift rail from claiming that an unmeasured ruler was measured.

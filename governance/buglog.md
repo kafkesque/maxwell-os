@@ -60178,3 +60178,99 @@ run id, with no failure to explain away.
 
 **Bound of that instrument (D-3273).** It asserts the CODE SHAPE and the config surface, not the runtime: a
 green reading says the formula is in force, never that any particular work converts inside it.
+## BUG-1726 (HIGH, FIXED 2026-11-24) — TWO `re_derive:` CELLS TOLD A HUMAN TO RUN A COMMAND ARGPARSE REFUSES, AND ONE NAMED A RAIL THAT NEVER OPENS THE ARTIFACT IT CERTIFIES
+
+**Measured 2026-11-24.** `config/dependencies.yaml` declared, for TWO consumers, the remedy
+`python3 scripts/check_agent_surface.py --check`. Run it: `FATAL: unknown argument(s) ['--check'] - this rail reads one
+declared home and names no option`, rc 1. Run it with no argument: rc 0, "agent-surface: ok - every declared root
+resolves". The consumer `config/agent_context.yaml` ALSO named that rail, and `scripts/check_agent_surface.py` reads
+exactly one home — `SURFACE = "config/agent_surface.yaml"` — and never opens `agent_context.yaml` (measured by reading
+every load in the file). So one cell was UNRUNNABLE and one cell was a RUBBER STAMP: a rail that cannot see the
+artifact it certifies. Both are cells a human is told to obey in the moment drift is discovered.
+
+**Why nothing caught it.** A `re_derive:` cell is PROSE. No parser executes it and no rail reads it, and the checklist
+it feeds is printed at exactly the moment the reader is already in a hurry. This is BUG-1532's defect class recurring
+one paragraph below BUG-1532's own fix: that bug corrected a COMMENT naming a module that never existed, and left the
+executable-LOOKING cells unverified. Same file, same class, months apart — which is the argument for making the
+declaration runnable rather than for correcting the text again.
+
+**What the real reader says.** `config/agent_context.yaml` is read by `scripts/agent_context_probe.py`, which takes its
+thresholds from that file and measures the LIVE server against them — precisely what an engine change invalidates,
+because served windows and prefill throughput are properties of the running build. MEASURED 2026-11-24: rc 2, "OWED
+agent-context: 1 declared fault(s) — Seed-OSS-36B-Instruct-4bit: unverifiable". The declaration had been pointing at
+the wrong instrument for as long as it existed, and that artifact's true state was invisible behind it.
+
+**Fix, and why the class now cannot recur silently.** Every consumer carries `verify:` — the same command, EXECUTED by
+`check_dependency_drift.py --record` as its freshness gate (BUG-1708 Option C). An unrunnable or misdirected cell now
+fails at record time with the command's own words, instead of waiting inside a comment-shaped cell for a human to
+discover it. `pi` is declared `verify: {unprovable: "..."}` because NO command in this tree re-derives the agent_loop
+behaviour (measured: the `smoke-*` recipes cover pipeline stages 0/1/1.5; grep over scripts/, tools/ and pipeline/
+finds no agent_loop smoke script), so a pi baseline now needs a dated attestation rather than passing on prose.
+
+**Still owed, disclosed rather than implied.** goose's probe scans the TREE and never invokes the binary, so it is
+insensitive to a harness bump — a 1.60 on PATH with an unchanged surface reads exactly like 1.59. Closing that needs a
+declared expected-harness-version cell, which `config/agent_surface.yaml` does not carry today. The limitation is
+written into the config beside the probe rather than left for the next reader to rediscover.
+
+**Controls.** 29 offline known-answer controls in `--selftest`, including: an unprovable consumer carries its DECLARED
+reason verbatim; an empty `verify.argv` is UNGATED rather than an empty command that passes; a failing probe reports the
+command's own last line instead of the `proves:` promise; and a live probe really executes and reads its rc.
+## BUG-1708 (HIGH, FIXED 2026-11-24) — OPTION C LANDED: THE DRIFT BASELINE CAN NO LONGER MOVE ON AN AUDIT NOBODY PERFORMED, AND ADOPTING THE RULER NO LONGER SILENCES THE DEBT
+
+**Decided by owner word 2026-11-24 ("ok Approve 1708 recommendation").** Option A (`--record 0.8.1 3845`) was REFUSED:
+it asserts that the dependents were re-cut after the engine moved, and no reviewer holds a PASS under 0.8.1
+(gpt-oss-20b-MXFP4-Q8 false_approve 0.1667 = 4/24 against a 0.10 ceiling; Qwen3.6-35B-6bit lineage-barred by D-3176;
+gemma-4-E4B FAIL; Phi-4-mini / Ornith / Seed-OSS carry NO engine field, BUG-1520) — that is D-3547's mute one layer
+down, and a mended number is indistinguishable from a measured one. Option B (hold the red) is correct and remains in
+force. Option C — make the gate itself refuse — is now implemented.
+
+**THE GATE.** `--record` runs one declared `verify:` probe per consumer artifact and refuses (rc 2) that
+DEPENDENCY's baseline move unless every probe exits 0. Per-dependency on purpose: a refused omlx must not stop goose
+paying a debt it can prove, because a gate that blocks unrelated work is a gate operators route around. The probe is
+taken AT THE MOMENT OF THE CLAIM rather than compared against a stored timestamp — a receipt dated yesterday proves
+yesterday, and `--record` asserts now — which also makes the declaration EXECUTABLE (BUG-1726). `--attest "<why>"` is
+the ONE exception: dated, carried in the receipt row as `attested: {by, why, unproven: [{artifact, state, rc}]}`, and
+printed by `--check` as a NOTE for as long as that row is the baseline, so an attested baseline can never read as a
+proven one. An empty WHY is refused, and `--attest` on an already-green gate stamps nothing.
+
+**THE SECOND HALF, WHICH IS THE ONE THAT MATTERED.** `--adopt` used to end with `record()` under the reasoning "one
+act: the baseline moves WITH the adoption". That IS the mute: adopting is the act that CREATES the debt, so moving the
+baseline in the same act makes the rail green at the instant the ruler moves. Requiring fresh dependents BEFORE the
+ruler may move would instead deadlock every upgrade, because adopt is the runbook's first step. So the two acts are
+now TWO VERBS with two jobs — adopt creates, `--record` pays — and the measured consequence is that the rail stays RED
+after an adoption, which is TRUE, until the dependents are re-derived. The same freshness idea, one layer apart, is
+FT-2 MOVE 3's budget (D-3634 clause 4): one mechanism, two homes.
+
+**MEASURED STATE 2026-11-24 (engine 0.8.1/b3845).** `--record` rc 2: omlx REFUSED on BOTH consumers —
+`config/model_roles.yaml` via `check_seat_claim.py --check` rc 2 ("the seat is UNCALIBRATED in both answers"), and
+`config/agent_context.yaml` via `agent_context_probe.py` rc 2 ("Seed-OSS-36B-Instruct-4bit: unverifiable"); goose
+PROVEN rc 0 and recorded; pi REFUSED as UNGATED (no agent_loop smoke exists — BUG-1726). `--plan --dependency omlx`
+now reads the whole debt in one command: adopt DONE, readings TODO (5 candidates at 0/3), gates TODO ("r5_review 0 PASS
+under 0.8.1: 1 row carries that ruler and NONE passed"), face DONE, claim TODO rc 2.
+
+**FOUND BEFORE COMMIT BY AN ADVERSARIAL AUDIT, AND FIXED HERE.** Each of these would have shipped a gate that lies:
+(1) `load_baseline` and the new `last_rows` selected DIFFERENT rows of one append-only store, so a later version-less
+row HID an attested baseline and `--check` printed "ok" — reproduced, then unified to one filter; (2) `--record` wrote
+`version: null` rows and returned 0 ("baseline written") over nothing, which also manufactured the row that fed (1);
+(3) the remedy `--adopt` printed was REJECTED by argparse (`--dependency qualifies --plan | --apply | --adopt only`) —
+BUG-1726's defect class, in the message announcing a successful adoption; (4) the runbook's `readings` step was
+UNBUILDABLE exactly when needed, because receipts are engine-keyed (D-3179) and after an engine change none survives,
+so `{tokens}` had no value — it now falls back to the candidate's declared `rank_at`, else
+`config/hardware_profile.yaml#record.prompt_tokens` (2048, already declared, and never read until now), and the control
+that had CERTIFIED the defect was replaced by two controls pinning both directions. Also fixed: probes and steps ran in
+the CALLER's cwd although every declared command is repo-relative (measured: a healthy consumer answered rc 2 from
+/tmp); a failing probe printed the `proves:` sentence — a statement of what rc 0 would have MEANT — as its diagnosis;
+a dependency with no `consumers:` switched its own gate off (one typo); a torn receipt line made the writer raise and
+exit 1, which reads as DRIFT; `--apply` mapped a step's exit 1 to DRIFT; and a probe had no timeout, the one genuinely
+non-terminating state. `known_good_max` (declared on `pi`, read by NOTHING) is now enforced in both faces — the same
+"declared and not enforced is a claim" defect this bug is about.
+
+**STILL OWED, NAMED RATHER THAN IMPLIED.** The gate can only go green through declared acts: (a) a reviewer that
+passes `reviewing_verdict` under 0.8.1 (T-362 — gpt-oss-20b is two false-approvals from the 0.10 bar); (b) the
+agent-context fault resolved (Seed-OSS declared verifiable, or dropped from the candidate set); (c) five calibration
+receipts re-taken (now buildable: `--tokens 2048`); (d) a real agent_loop smoke script if pi is ever to be re-baselined
+without an attestation; (e) an expected-harness-version cell if goose's probe is to become build-sensitive. Until then
+`--record` is RED, and that red is a true reading rather than a deferred one.
+
+Decision: D-3635 (a ruler move and a baseline move are two verbs). Fix commit: 85eda5f3 was the ceiling; this act is
+the gate.

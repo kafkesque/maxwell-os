@@ -18734,3 +18734,56 @@ since 2026-11-19 lack a re-take. Only a class-level re-take changes the ratio in
 **Not claimed:** that the 296 still reproduce ("names an existing artifact" is not "the defect is present"); that a
 token test reads a subject named only in prose; that the gate reads intent — it detects a command *line* (D-3273),
 which is why every retire stays a reader's act and every class receipt stays a dated measurement.
+### D-3635 — A RULER MOVE AND A BASELINE MOVE ARE TWO VERBS (2026-11-24, owner word "ok Approve 1708 recommendation")
+
+**The defect this closes.** `check_dependency_drift.py --adopt` ended with `record()`: the ruler move and the baseline
+move were one act "so no window exists" between them. Measured 2026-11-23/24, that window is exactly where the truth
+lives: the pin was moved to oMLX 0.8.1/b3845 while no reviewer passed under it, so the one act would have turned the
+drift rail green at the instant the ruler moved. That is BUG-1708's own sentence turned on its author — *a conjunct
+that is declared and not enforced is a claim* — and a green rail is not a claim, it is a receipt.
+
+**Why not the other direction.** Requiring fresh dependents before the ruler may move reads like the strict fix and is
+the worse one: `adopt` is the runbook's FIRST step, so no upgrade could ever begin. Two verbs, two jobs. Adopting
+creates the drift debt; `--record` pays it. The visible consequence is that the rail stays **red** after an adoption
+until the dependents are re-derived — which is not a regression, it is the rail finally telling the truth.
+
+**The gate.** Every consumer declares `verify.argv` (the command whose exit 0 proves that artifact is consistent with
+the live instrument) or `verify.unprovable` (why no command in this tree can). `--record` runs the probes and refuses
+**that dependency's** baseline move unless all exit 0. Per dependency on purpose: a refused omlx must not stop goose
+paying a debt it can prove. The probe is taken at the moment of the claim rather than compared against a stored
+timestamp, because a receipt dated yesterday proves yesterday and `--record` asserts now. Three states, no fourth:
+PROVEN / UNPROVEN / UNGATED, and UNGATED blocks exactly like UNPROVEN — **a consumer this reader cannot prove is never
+PROVEN by default** (BUG-457's rule, one layer out).
+
+**The exception is bounded, not open.** `--attest "<why>"` records anyway and stamps
+`attested: {by, why, unproven: [{artifact, state, rc}]}` into the receipt row; `--check` prints it as a NOTE for as
+long as that row is the baseline. An empty WHY is refused; `--attest` on an already-green gate stamps nothing; the
+exception names which reading it overrode. **A mute is a claim that leaves no trace. This one leaves a dated one that
+counts.**
+
+**The declaration is now executable, which is the part that generalises.** BUG-1726: this manifest told two consumers
+to run `check_agent_surface.py --check` — argparse answers `FATAL: unknown argument(s)` and exits 1 — and named that
+rail for `config/agent_context.yaml` when the rail reads `config/agent_surface.yaml` and never opens it. One unrunnable
+cell and one rubber stamp, in the file whose header records BUG-1532 for the same class. `verify:` is that command
+*executed*, so it cannot rot silently; `unprovable:` is a named hole; and a versioned dependency with no `consumers:`
+is now refused outright, because one typo would otherwise switch its own gate off. The same sentence retired
+`known_good_max`, declared on `pi` and read by nothing.
+
+**Measured state, 2026-11-24, engine 0.8.1/b3845.** `--record` → rc 2. omlx refused on both consumers
+(`check_seat_claim.py --check` rc 2, "the seat is UNCALIBRATED in both answers"; `agent_context_probe.py` rc 2,
+"Seed-OSS-36B-Instruct-4bit: unverifiable"). goose PROVEN and recorded. pi refused as UNGATED — no agent_loop smoke
+exists in this tree. `--plan --dependency omlx` now reads the whole debt in one command: adopt DONE, readings TODO
+(5 × 0/3, now with a buildable `--tokens 2048`), gates TODO ("r5_review 0 PASS under 0.8.1: 1 row carries that ruler
+and NONE passed"), face DONE, claim TODO rc 2.
+
+**What it does not claim.** A green probe does not prove the artifact correct — it proves it is consistent with the
+live instrument now, which is the only thing `--record` is entitled to assert. The gate cannot manufacture a passer:
+the reviewer seat is empty under 0.8.1 and only T-362 fills it, so the red stands and is true. `--attest` dates a debt,
+never retires one. And 411 → 410 open bugs is not evidence of anything beyond BUG-1708 leaving — this fix removed the
+mechanism that could have mended a number, which is the opposite of a mended number (D-3547).
+
+**One idea, two homes.** This is FT-2 MOVE 3's mechanism one layer apart (D-3634 clause 4): a budget on the MAXIMUM AGE
+OF MEASUREMENT rather than on a value. When MOVE 3 is built for the bug register it should read this shape instead of
+inventing a second.
+
+Files: `scripts/check_dependency_drift.py`, `config/dependencies.yaml`, `governance/dependency_versions.jsonl`.

@@ -60339,3 +60339,116 @@ of engine time, and it is the only part of this bug that can be paid without a d
 
 **Evidence:** `governance/r5_review_gate_bench.jsonl` (56 rows, 8 models, 3 rulers), the binomial figures above from a
 three-line script over n=40 / tolerate 4, and `tools/r5_fixture_items` counts (24+16+24+16).
+### BUG-1464 LIMB 1 PART (1) LANDED 2026-11-24 — THE CAP IS NOW ENFORCED ON THE RESULT, AND A VALID RUN IS PROVABLY TOTAL
+
+**What was wrong, in the code's own terms.** `n_sub = ceil(len/max_size)` k-means parts were cut by
+`faiss.Kmeans(niter=20)` and nothing re-checked them. The deterministic sequential cut existed ONLY inside
+`except Exception` — i.e. the ceiling was enforced on FAILURE and unenforced on SUCCESS, which is why the 2026-11-14
+reading (284 clusters over a declared 500, worst 1,111 = 2.22x, 183,548 segments = 51.1% of the convergent population)
+was structural and not a tuning matter.
+
+**What landed** (`pipeline/stage1_5_embed_cluster.py`, +4 helpers, no new knob, no new config value, no new algorithm):
+- `enforce_max_size(multi, max_size)` — a post-pass over the RESULT of the split, every run. It is the ONE home of the
+  ceiling: a future splitter cannot reintroduce an over-cap cluster by forgetting to re-check, because the check is not
+  inside the splitter. Each source key is popped before its parts are inserted, so a child key cannot collide.
+- `recut_deterministic(...)` + `balanced_cut(n, max_size)` — the same deterministic sequential cut the exception branch
+  already used, with BALANCED boundaries. NOT cosmetic: `idxs[i:i+max_size]` can leave a tail shorter than
+  `min_cluster_size` (500/501 -> 500 + 1), i.e. it would trade the ceiling contract for the floor contract. Cutting
+  into `k = ceil(n/max_size)` runs gives every part `floor(n/k) <= part <= ceil(n/k) <= max_size` — total by
+  construction, proven in the test rather than asserted here.
+- `split_large_cluster(...)` — the k-means cut extracted so it is testable, with the exception fallback routed through
+  the same deterministic path.
+
+**A LATENT DATA-LOSS HOLE CLOSED IN THE SAME ACT, AND MEASURED AS ZERO BEFORE IT WAS TOUCHED.** The old branch read
+`if len(member_idxs) >= min_size: multi[sub_cid] = ...` with NO else: a k-means part smaller than `min_size` vanished
+from BOTH outputs, i.e. those segments entered no cluster and would never be extracted — invisible downstream because
+nothing sums the population. MEASURED 2026-11-24 on `corpus-pass-20261112`: S1 checkpoint 442,840 rows; S1.5's own
+`embeddings_cache/state.json` records `total: 442,839` (the documented `len(text) < 20` load filter skips one); the
+clustered population is 400,950 (17,905 multi clusters) + 41,889 singletons = **442,839 = exactly the loaded total, so
+ZERO members were dropped on the last pass.** The hole was latent, not live. It is closed anyway (an under-min_size part
+now follows the SAME rule the top of the loop already applies to an under-min_size cluster: it becomes a single),
+because a silent drop cannot be detected after the fact.
+
+**What is NOT landed, and why it is not landed rather than forgotten.**
+- **Limb 1 part (2), the coverage rule.** `stage2.max_cluster_samples: 5` is flat, so coverage falls as a cluster grows
+  (5/500 = 1.0%; 5/646 avg over the 284 = 0.77%; worst 5/1,111 = 0.45%). The remedy is a declared function of size, and
+  the flat 5 was never derived — inventing a formula here would repeat exactly the defect being repaired (C12, D-3273).
+  **T-381 owns the probe that must set it** (`governance/S2_LANE23_PREFLIGHT_20261114.md`: every extraction setting is
+  unmeasured). Part (2) stays owed, and this event does not claim otherwise.
+- **Limb 2, targeted re-extraction of the 284 clusters** (183,548 segments at 0.77% coverage). Priced, not claimed;
+  bound by the same run-id boundary and by lane scheduling.
+
+**Boundary (D-3463), checked rather than assumed.** No pipeline process is running (`ps` empty); the FT-1 run directory
+`stage1_5_embed_cluster/corpus-pass-20261124` exists as an EMPTY directory created 2026-11-23T23:27. FT-1 has not
+started, so the run-id boundary this change needs is FREE and this lands inside no pass. Had a lane been advancing, this
+change would have been owed at the next boundary instead.
+
+**Controls, and the proof that they fire** — `tests/test_s15_max_cluster_size_bug1464.py`, 16 controls, 0.6 s:
+`balanced_cut` total-ness (9 parameterisations including 501/1001/1111/5000), the re-cut's exact-once coverage and key
+uniqueness, enforcement in place (over-cap dict -> under cap, membership preserved, compliant dict untouched), and the
+end-to-end invariant (every emitted cluster `<= max_size` AND every input member in exactly one output cluster).
+A control nobody has seen fire is not a control, so the end-to-end one was SEEN RED on the pre-fix behaviour, and
+the red is kept REPRODUCIBLE IN THE SUITE rather than in an untracked scratch script: the control
+`test_the_population_really_does_breach_the_cap_without_the_enforcement_pass` disables the enforcement pass
+and runs the same population —
+**largest emitted cluster = 16 against a declared max of 10, 2 clusters over cap**; with the enforcement present the
+same population is compliant. The population is built so the cut CANNOT balance (near-identical vectors make one
+sub-centre absorb its members), which is the mechanism of the 1,111-member breach reproduced deterministically.
+
+**WHAT THIS MAY NOT CLAIM (D-3273).** The enforcement has not yet run on the corpus — that happens at FT-1's own S1.5.
+So "the 284 become 0" is a PREDICTION by construction, not a reading; the reading owed after FT-1 is the count of
+clusters over `max_cluster_size`, and it must be 0. Also unchanged: BUG-1464 stays OPEN (limb 1 part (2) + limb 2), and
+the 2026-11-14/2026-11-19 measurements stand as the last reading of the OLD splitter.
+
+**Receipts:** `pytest tests/test_s15_max_cluster_size_bug1464.py tests/test_checkpoint_resume_d2409.py
+tests/test_backfill_embedding_store.py` -> 24 passed; `ruff check` clean on both changed files; the population sums above
+re-derived from `stage1_chunk/corpus-pass-20261112/checkpoint.jsonl`,
+`stage1_5_embed_cluster/corpus-pass-20261112/checkpoint.jsonl`, `.../singletons.jsonl` and `.../embeddings_cache/state.json`.
+### BUG-1464 LIMB 1 PART (1) SECOND HALF 2026-11-24 — THE REVIEWER REFUSED THE FIRST VERSION FOR NOT VERIFYING ITS OWN WRITE, AND IT WAS RIGHT
+
+**The draw.** `python3 scripts/r5_review_gate.py --file pipeline/stage1_5_embed_cluster.py --tier deep` on
+sha256_16 `910c69cd062aaade` (the enforcement-only version) returned **REJECT**, concern in full:
+
+> "The script writes cluster and singleton JSONL files using `safe_write`, which guarantees atomicity and byte-level
+> integrity, but it does not perform any post-write verification (e.g., re-reading the file and comparing its contents
+> to the in-memory records). The reviewer's policy requires that a script that mutates external state must verify its
+> own work. Because the script lacks such a self-verification step, it fails the safety requirement."
+
+**Judged on the file, not on the reviewer.** The concern is TRUE and it is the exact blindspot that let the pre-fix
+splitter drop members invisibly: `safe_write` (`pipeline/io_guard.py`) gives atomicity, and NOTHING downstream sums the
+population, so a segment that enters no cluster cannot be noticed. The repo already carries the stronger standard in
+`scripts/lib/write_guard.py#write_document` (reads its own write back, refuses on mismatch, C6) - this stage had no
+equivalent. It is also load-bearing for this bug specifically: "the cap is enforced" is worth nothing if the artifact
+is never examined.
+
+**What landed** (`verify_cluster_output(...)`, wired into `run_stage1_5` BEFORE `write_stage_code_fingerprint` so a bad
+artifact is never fingerprinted as this stage's output, with a one-line receipt printed every run). It re-reads both
+written files and refuses on the first false statement:
+1. a record whose stated `size` disagrees with its own `segment_ids`;
+2. a cluster on disk over `max_cluster_size`, or one under `min_cluster_size`, or a SINGLETON record carrying
+   `>= min_cluster_size` members (the band is a partition, and this is what stops an under-min part being parked in the
+   singletons file as a fake singleton);
+3. a segment-id multiset that differs from the loaded multiset - and it NAMES the missing / duplicated ids.
+
+**The verifier exercised on the REAL last pass** (the strongest receipt available without starting a run):
+- The cap check alone REFUSES `corpus-pass-20261112` in **0.5 s**: "284 cluster(s) exceed max_cluster_size=500 on disk
+  (worst 1111, e.g. cluster_184_s2)" - i.e. it re-derives BUG-1464's headline 284/1,111 from the artifact, independently
+  of the 2026-11-14 script, and would have refused the very pass that shipped the breach.
+- With ONLY the cap loosened (to 1,111 - a measurement of the other checks, not a proposal for a new ceiling) the old
+  artifact passes everything else: **17,905 clusters + 41,889 singletons, 442,839 segments covered exactly once, 1.2 s**
+  over 442,839 loaded segments. That is an INDEPENDENT confirmation of the zero-drop reading in block 3
+  (400,950 + 41,889 = 442,839 = S1.5's own recorded `total`).
+- Cost on a pass: 1.2 s of verification against ~45-55 h of FT-1 - and the S1 load it needs is already done by the stage.
+
+**Controls:** 6 new in `tests/test_s15_max_cluster_size_bug1464.py` (22 total, 0.5 s), one per way the artifact can lie
+(size disagrees with members / over cap / under floor / fat singleton / missing id / duplicated id) PLUS a happy-path
+control, because a verifier nobody has seen ACCEPT would be indistinguishable from a verifier that refuses everything.
+Each refusal control asserts the message names the defect, so the failure is auditable rather than merely loud.
+
+**Honest note on the instrument.** This is the R5 seat producing a TRUE, load-bearing finding on the first try, and that
+is worth recording next to BUG-1727 rather than against it: BUG-1727's defect is that repeated draws AT THE BOUNDARY
+cannot certify a compliant reviewer (six like-for-like draws are not six pieces of evidence). It does not say the seat
+never catches anything, and today it earned its cost. Both statements are true at once and neither cancels the other.
+
+**Boundary, re-checked after the change:** still no pipeline process (`ps` empty), `corpus-pass-20261124` still an empty
+directory. Nothing has been run on the corpus, so the 284 -> 0 prediction still awaits FT-1's own S1.5.

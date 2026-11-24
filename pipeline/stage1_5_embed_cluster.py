@@ -39,7 +39,7 @@ import os
 import sys
 import tempfile
 import time
-from collections import defaultdict
+from collections import Counter, defaultdict
 from pathlib import Path
 
 import faiss
@@ -489,6 +489,118 @@ def embed_segments(segments: list[dict], model: str = S15_EMBED_MODEL) -> tuple[
     return segments, embeddings
 
 
+def balanced_cut(n: int, max_size: int) -> list[int]:
+    """Return the run lengths that cut ``n`` members into `ceil(n/max_size)` nearly equal runs.
+
+    BUG-1464 limb 1. The declared ceiling `stage1_5.max_cluster_size` is a CONTROL, so the re-cut that enforces it
+    must be *provably* total rather than merely applied. The historical walk (`idxs[i:i+max_size]`) satisfies the
+    ceiling but can leave a TAIL shorter than `min_cluster_size`, which trades one declared contract for another;
+    cutting into `k = ceil(n/max_size)` balanced runs satisfies both ends, because every run is between
+    `floor(n/k)` and `ceil(n/k)` and `ceil(n/k) <= max_size` by definition of `k`.
+
+    Args:
+        n: Number of members to cut (must be positive).
+        max_size: The declared per-cluster ceiling (must be positive).
+
+    Returns:
+        One length per run; the lengths sum to `n` and each is `<= max_size`.
+    """
+    if max_size < 1:
+        raise ValueError(f"max_size must be positive, got {max_size}")
+    if n < 1:
+        raise ValueError(f"n must be positive, got {n}")
+    k: int = max(1, -(-n // max_size))  # ceil(n / max_size) without float rounding
+    base, extra = divmod(n, k)
+    return [base + (1 if i < extra else 0) for i in range(k)]
+
+
+def recut_deterministic(cid: str, idxs: list[int], max_size: int, *, tag: str = "rc") -> list[tuple[str, list[int]]]:
+    """Cut one over-cap cluster into deterministic sequential runs, each at or under ``max_size``.
+
+    This is the path BUG-1464 names as the remedy: no new algorithm, no new knob. The k-means cut above preserves
+    semantic boundaries but does not balance, so a dense sub-centre can absorb most members of an already-over-cap
+    cluster (measured 2026-11-14: max 1,111 against a declared 500). Every part returned here carries a distinct
+    key, so the caller may insert them into the same dict the source key was popped from without collision.
+
+    Args:
+        cid: The source cluster key, used to derive the child keys.
+        idxs: Members of the source cluster, in their existing order (order is what makes the cut deterministic).
+        max_size: The declared ceiling each part must respect.
+        tag: Suffix namespace for child keys; `split` is the historical exception-path label.
+
+    Returns:
+        ``(child_key, members)`` pairs, in order, covering `idxs` exactly once.
+    """
+    parts: list[tuple[str, list[int]]] = []
+    start: int = 0
+    for i, length in enumerate(balanced_cut(len(idxs), max_size)):
+        parts.append((f"{cid}_{tag}{i}", idxs[start : start + length]))
+        start += length
+    return parts
+
+
+def split_large_cluster(
+    cid: str,
+    idxs: list[int],
+    embeddings: np.ndarray,
+    dim: int,
+    min_size: int,
+    max_size: int,
+) -> list[tuple[str, list[int]]]:
+    """Cut one over-cap cluster into semantically-cut (k-means) parts; deterministic re-cut on failure.
+
+    Args:
+        cid: The source cluster key.
+        idxs: Members of the source cluster.
+        embeddings: Normalized float32 array (n, dim) covering the whole corpus.
+        dim: Embedding dimension.
+        min_size: Minimum members per cluster (parts under this go to singles, never dropped).
+        max_size: Maximum members per cluster.
+
+    Returns:
+        ``(child_key, members)`` pairs covering `idxs` exactly once.
+    """
+    try:
+        n_sub: int = max(2, -(-len(idxs) // max_size))
+        sub_emb: np.ndarray = embeddings[idxs]
+        kmeans = faiss.Kmeans(d=dim, k=n_sub, niter=20, seed=FAISS_SEED)
+        kmeans.train(sub_emb)
+        _, labels = kmeans.index.search(sub_emb, 1)
+        labels = labels.flatten()
+        parts: list[tuple[str, list[int]]] = []
+        for sub_idx in range(n_sub):
+            member_mask: np.ndarray = labels == sub_idx
+            member_idxs: list[int] = [idxs[i] for i in range(len(idxs)) if member_mask[i]]
+            if member_idxs:  # empty buckets carry nobody; a NON-empty part is NEVER dropped (BUG-1464 limb 1)
+                parts.append((f"{cid}_s{sub_idx}", member_idxs))
+        return parts
+    except Exception as e:
+        print(f"   ⚠️  K-means split failed for cluster {cid}: {e}")
+        return recut_deterministic(cid, idxs, max_size, tag="split")
+
+
+def enforce_max_size(multi: dict[str, list[int]], max_size: int) -> int:
+    """Re-cut every cluster still over ``max_size`` in place; return how many were re-cut.
+
+    BUG-1464 limb 1, and the ONE home of the ceiling: it runs after the semantic cut, so a future splitter cannot
+    silently reintroduce an over-cap cluster by forgetting to re-check. Each source key is popped before its parts
+    are inserted, so no child key can collide with a live sibling.
+
+    Args:
+        multi: Multi-member clusters, keyed by cluster id (mutated in place).
+        max_size: The declared ceiling every entry must respect.
+
+    Returns:
+        Number of clusters that had to be re-cut (0 == the semantic cut already respected the ceiling).
+    """
+    over_cap: list[str] = [cid for cid, members in multi.items() if len(members) > max_size]
+    for cid in over_cap:
+        members: list[int] = multi.pop(cid)
+        for child_cid, chunk in recut_deterministic(cid, members, max_size):
+            multi[child_cid] = chunk
+    return len(over_cap)
+
+
 def faiss_cluster(
     embeddings: np.ndarray,
     threshold: float,
@@ -614,29 +726,26 @@ def faiss_cluster(
         elif len(idxs) <= max_size:
             multi[str(cid)] = idxs
         else:
-            # Split large cluster via faiss.Kmeans (preserves semantic boundaries)
-            try:
-                n_sub: int = max(2, (len(idxs) + max_size - 1) // max_size)
-                sub_emb: np.ndarray = embeddings[idxs]
-                kmeans = faiss.Kmeans(d=dim, k=n_sub, niter=20, seed=FAISS_SEED)
-                kmeans.train(sub_emb)
-                _, labels = kmeans.index.search(sub_emb, 1)
-                labels = labels.flatten()
-                for sub_idx in range(n_sub):
-                    member_mask: np.ndarray = labels == sub_idx
-                    member_idxs: list[int] = [idxs[i] for i in range(len(idxs)) if member_mask[i]]
-                    if len(member_idxs) >= min_size:
-                        sub_cid: str = f"{cid}_s{sub_idx}"
-                        multi[sub_cid] = member_idxs
-                        large_split_count += 1
-            except Exception as e:
-                # Fallback: sequential split
-                print(f"   ⚠️  K-means split failed for cluster {cid}: {e}")
-                for chunk_i in range(0, len(idxs), max_size):
-                    chunk: list[int] = idxs[chunk_i : chunk_i + max_size]
-                    sub_cid = f"{cid}_split_{chunk_i // max_size}"
-                    multi[sub_cid] = chunk
-                    large_split_count += 1
+            # Semantic cut first (k-means preserves boundaries), then the ceiling is ENFORCED below.
+            for sub_cid, members in split_large_cluster(cid, idxs, embeddings, dim, min_size, max_size):
+                if len(members) >= min_size:
+                    multi[sub_cid] = members
+                else:
+                    # BUG-1464 limb 1: an under-min_size part follows the SAME rule the top of this loop already
+                    # applies to an under-min_size cluster (it becomes a single), rather than vanishing from both
+                    # outputs as it did before. Measured 2026-11-24 on corpus-pass-20261112: 0 members dropped by
+                    # this branch (442,839 loaded == 400,950 clustered + 41,889 singletons), so the hole was
+                    # latent, not live - it is closed here because a silent drop cannot be detected downstream.
+                    single[sub_cid] = members
+                large_split_count += 1
+
+    # BUG-1464 limb 1: `max_cluster_size` is a CONTROL, not a request. k-means does not balance, so a part of a
+    # split cluster can still exceed the declared ceiling (measured 2026-11-14: 284 of 17,905 clusters over cap,
+    # worst 1,111 = 2.22x). The deterministic re-cut runs on the RESULT, every time - not only on an exception.
+    recut_count: int = enforce_max_size(multi, max_size)
+    if recut_count:
+        print(f"   📏 max_cluster_size enforced: {recut_count} split part(s) were still over {max_size} "
+              f"→ re-cut deterministically (BUG-1464)")
 
     # Compute cohesion per cluster
     cohesion: dict[str, float] = {}
@@ -743,6 +852,88 @@ def build_clusters(
     return cluster_records, singleton_records
 
 
+def verify_cluster_output(
+    cluster_path: Path,
+    singleton_path: Path | None,
+    segments: list[dict],
+    min_size: int,
+    max_size: int,
+) -> dict:
+    """Re-read the WRITTEN cluster artifacts and refuse if they do not cover the input exactly once.
+
+    BUG-1464 limb 1. `safe_write` guarantees atomicity, not COMPLETENESS: nothing downstream sums the population, so a
+    segment that enters no cluster is invisible until someone notices a missing idea months later (the pre-fix splitter
+    could do exactly that). This reads the artifact back and states three facts about the bytes on disk, refusing on the
+    first that is false:
+
+      1. every record's stated `size` equals the number of `segment_ids` it actually carries;
+      2. every cluster record sits inside `[min_size, max_size]` and every singleton record strictly below `min_size`;
+      3. the multiset of written segment ids equals the multiset of loaded ids - nothing lost, duplicated or invented.
+
+    Args:
+        cluster_path: The checkpoint just written.
+        singleton_path: The singletons file just written, or None when this run wrote none.
+        segments: The segments that were loaded and clustered.
+        min_size: The declared floor (`stage1_5.min_cluster_size`).
+        max_size: The declared ceiling (`stage1_5.max_cluster_size`).
+
+    Returns:
+        A receipt dict for the run log: record counts, the widest cluster, and the covered-segment total.
+
+    Raises:
+        SystemExit: on any of the four facts being false (C16 - loud, never a pass).
+    """
+    written: list[dict] = []
+    for path in (cluster_path, singleton_path):
+        if path is None or not Path(path).exists():
+            continue
+        with open(path, encoding="utf-8") as handle:
+            written.extend(json.loads(line) for line in handle if line.strip())
+
+    for rec in written:
+        ids = rec.get("segment_ids") or []
+        if int(rec.get("size", -1)) != len(ids):
+            raise SystemExit(
+                f"❌ Stage 1.5 output REFUSED: {rec.get('cluster_id')} claims size {rec.get('size')} but carries "
+                f"{len(ids)} segment id(s) - the artifact disagrees with itself")
+
+    clusters = [r for r in written if not r.get("is_singleton")]
+    singletons = [r for r in written if r.get("is_singleton")]
+    over = [r for r in clusters if int(r["size"]) > max_size]
+    under = [r for r in clusters if int(r["size"]) < min_size]
+    if over:
+        raise SystemExit(
+            f"❌ Stage 1.5 output REFUSED: {len(over)} cluster(s) exceed max_cluster_size={max_size} on disk "
+            f"(worst {max(int(r['size']) for r in over)}, e.g. {over[0]['cluster_id']}) - BUG-1464")
+    if under:
+        raise SystemExit(
+            f"❌ Stage 1.5 output REFUSED: {len(under)} cluster(s) fall below min_cluster_size={min_size} on disk "
+            f"(e.g. {under[0]['cluster_id']}) - they belong in the singletons file")
+    fat_singletons = [r for r in singletons if int(r["size"]) >= min_size]
+    if fat_singletons:
+        raise SystemExit(
+            f"❌ Stage 1.5 output REFUSED: {len(fat_singletons)} singleton record(s) carry >= min_cluster_size="
+            f"{min_size} segments (e.g. {fat_singletons[0]['cluster_id']}) - a cluster was mislabelled as a singleton")
+
+    expected: Counter = Counter(str(seg.get("segment_id", f"seg_{i}")) for i, seg in enumerate(segments))
+    got: Counter = Counter(str(sid) for rec in written for sid in (rec.get("segment_ids") or []))
+    if got != expected:
+        missing = list((expected - got).elements())[:5]
+        extra = list((got - expected).elements())[:5]
+        raise SystemExit(
+            f"❌ Stage 1.5 output REFUSED: the written clusters do not cover the loaded segments exactly once - "
+            f"{sum((expected - got).values())} segment(s) MISSING (e.g. {missing}), "
+            f"{sum((got - expected).values())} unexpected/duplicated (e.g. {extra})")
+
+    return {
+        "clusters": len(clusters),
+        "singletons": len(singletons),
+        "segments_covered": sum(got.values()),
+        "max_cluster_size": max((int(r["size"]) for r in clusters), default=0),
+        "declared_max_cluster_size": max_size,
+    }
+
+
 def run_stage1_5(
     threshold: float = S15_FAISS_THRESHOLD,
     min_diversity: int = S15_MIN_SOURCE_DIVERSITY,
@@ -826,6 +1017,15 @@ def run_stage1_5(
             STAGE1_5_SINGLETONS,
             "\n".join(json.dumps(s, ensure_ascii=False) for s in singleton_records) + "\n",
         )
+    # BUG-1464 limb 1: verify the BYTES, not the in-memory records - before the fingerprint binds them to this code,
+    # so a bad artifact is never fingerprinted as this stage's output.
+    receipt: dict = verify_cluster_output(
+        STAGE1_5_CHECKPOINT, STAGE1_5_SINGLETONS, segments, S15_MIN_CLUSTER_SIZE, S15_MAX_CLUSTER_SIZE
+    )
+    print(f"   ✅ output verified on disk: {receipt['clusters']} cluster(s), {receipt['singletons']} singleton(s), "
+          f"{receipt['segments_covered']} segment(s) covered exactly once, widest cluster "
+          f"{receipt['max_cluster_size']}/{receipt['declared_max_cluster_size']}")
+
     write_stage_code_fingerprint(STAGE1_5_CHECKPOINT, "stage1_5")  # BUG-614: bind checkpoint to producing code
 
     # D2409: the embedding cache is a regenerable intermediate — drop it once the

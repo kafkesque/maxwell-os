@@ -162,3 +162,68 @@ is therefore **BUG-1464 limb 1 -> BUG-1700**, two doors, both closed.
 re-cut dissolves. Merging without retiring them adds 226 near-duplicates of their own replacements (BUG-1730 §4).
 That retirement is part of FT-1's delta and routes through the declared withdrawal path.
 
+## §5 THE 226, EXAMINED — the premise is VERIFIED, and the disposition is supersession AFTER the delta, not retirement BEFORE it
+
+Dated 2026-11-24, added after §4(c). §4(c) said the retirement "is part of FT-1's delta". It is — but the ORDER in
+that sentence was not earned, so this section measures it. Read-only instruments; no engine, no writes.
+
+### 5.1 The premise the retirement rested on, now measured rather than assumed
+
+The prior recommendation assumed every dissolved over-cap cluster leaves at least one **CONVERGENT** part behind. If
+that were false anywhere, the FB of that cluster would be the only record of the cross-book agreement it certifies,
+and retiring it would destroy knowledge while recording the act as hygiene.
+
+| question | MEASURED |
+|---|---|
+| over-cap convergent clusters | **284** |
+| clusters that dissolved into parts | **284** |
+| clusters with at least one CONVERGENT part | **284** |
+| clusters with NO convergent part | **0** |
+| segments in those 284 clusters | **183,548** |
+| of those, in a convergent part | **183,288** (99.86%) |
+| of those, in ANY emitted part | **183,548** (100% — none fell to the singleton floor) |
+| convergent replacement parts produced | **568**, widest 476, **0 over the 500 cap** |
+| FBs produced from those clusters | 232 |
+| FBs COMMITTED AND SERVED | **226** (6 were produced and never committed) |
+| served FBs with a CONVERGENT replacement | **226** |
+| served FBs with NO replacement | **0** |
+
+**The premise holds for all 226.** §4(c)'s retirement is therefore not destructive.
+
+### 5.2 Three facts that change the ORDER, each measured
+
+1. **NO replacement exists today.** All 568 replacement parts are **DELTA_TARGETS**: not one is reusable, because none
+   matches an already-extracted cluster (they are 568 of the delta's 613 brand-new convergent clusters — 93% of that
+   bucket exists solely to replace the over-cap ones). Retiring before FT-1's S2 commits therefore opens a window in
+   which 226 knowledge records are gone and **nothing replaces them** — 7-8 h at best, permanently if the pass stalls.
+2. **The replacement is not deeper evidence.** Parts are 250-476 wide and sampling is flat at 5, so the replacement is
+   read at **5/317 = 1.58%** against the old **5/630 = 0.79%**. A factor of two is not the "better-covered sub-cluster"
+   §4(c) implies. **The cap was fixed; the coverage was not** — that remains BUG-1464 limb 1 part (2) / T-381.
+   Any justification for the retirement must be the pipeline's own unit of extraction, NOT an evidence gain.
+3. **`source_segments` is the WHOLE member list, not the sample.** Measured median 630 (min 501) against a
+   `cluster_size` median of 630 — identical. So an FB's actual evidence is its 3-5 `evidence_passages_shown`. A
+   membership-coverage check therefore CANNOT establish that a specific claim survives the re-cut; only re-extraction
+   can. This is why 5.1 verifies the premise at cluster level and 5.2 keeps the decision out of the pre-pass.
+
+### 5.3 The disposition, and the act it needs (BUG-1731)
+
+**RETIRE — by SUPERSESSION, in the same pass that commits the replacement, never as a pre-pass deletion.**
+`config/supersede_merge.yaml#supersede` already declares the states; `superseded` ("a later generation of the SAME book
+carries this concept") is the right one when the replacement reproduces it, and `stale_source` the right one when it
+does not. Both are a STATE, never a deletion, and `stage6_commit.py:833` already refuses to re-write a row out of a
+retired state — so the retirement is STICKY once made.
+
+**The blocker is measured, not assumed:** nothing in the tree writes either state (BUG-1731). The vocabulary, the
+config home, the live columns, the rail and the refusal all exist; the ACT does not. So the 226 disposition is one
+small applier away, and it must be built BEFORE the pass that needs it — not during it.
+
+**Also recorded:** the merge that follows FT-1 must be **delta-scoped, not book-anchored** (BUG-1732), or a run that
+skips 3,507 clusters on purpose will report the 2,085+ rows it never re-read as `stale_source` and `conservation()`
+will call that arithmetic.
+
+### 5.4 What may NOT be said any more
+
+* "Retire the 226 first, then run FT-1." The order is inverted: the replacement does not exist until FT-1's S2 commits.
+* "The re-cut gives the 226 better-covered replacements." It gives 2× the reading rate, still ~1.6%.
+* "The 226 have no route, so they must be left alone." There IS a declared route (state, not deletion); it has no
+  writer yet (BUG-1731). Those are different statements with different remedies.

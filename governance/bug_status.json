@@ -2,14 +2,14 @@
   "schema_version": "1.2",
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
-  "total_ids": 1571,
-  "open_n": 413,
+  "total_ids": 1574,
+  "open_n": 416,
   "closed_n": 1156,
   "held_n": 2,
   "c15_threshold": 5,
   "c15_must_append_to_handoffs": true,
   "divergent_n": 0,
-  "must_fix_n": 413,
+  "must_fix_n": 416,
   "waived_n": 0,
   "waived": [],
   "waiver_expired": [],
@@ -4861,6 +4861,42 @@
         "tmp/recluster.jsonl",
         "tools/measure_s15_recluster_cost.py",
         "tools/measure_s2_targets.py"
+      ]
+    },
+    {
+      "id": "BUG-1731",
+      "title": "OPEN 2026-11-24 \u2014 retirement is a declared STATE with no ACT: the vocabulary that must retire the 226 served FBs has no writer in the tree",
+      "events": 1,
+      "retake": true,
+      "artifacts": [
+        "check_supersede_merge.py",
+        "config/supersede_merge.yaml",
+        "pipeline/supersede_merge.py",
+        "scripts/check_supersede_merge.py",
+        "scripts/plan_merge.py",
+        "stage6_commit.py"
+      ]
+    },
+    {
+      "id": "BUG-1732",
+      "title": "OPEN 2026-11-24 \u2014 a DELTA run and the declared book-anchor retirement are mutually destructive: wiring `plan_merge` into S6 would retire",
+      "events": 1,
+      "retake": true,
+      "artifacts": [
+        "pipeline/s2_delta.py"
+      ]
+    },
+    {
+      "id": "BUG-1733",
+      "title": "OPEN (LOW) 2026-11-24 \u2014 a measuring instrument emits a file shaped like an S1.5 checkpoint with a subset schema and a different",
+      "events": 1,
+      "retake": true,
+      "artifacts": [
+        "pipeline/stage1_5_embed_cluster.py",
+        "pipeline/stage1_5_embed_cluster/corpus-pass-20261112/checkpoint.jsonl",
+        "stage2_extract.py",
+        "tmp/recluster_20261124.jsonl",
+        "tools/measure_s15_recluster_cost.py"
       ]
     }
   ],

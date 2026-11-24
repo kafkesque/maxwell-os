@@ -60879,3 +60879,169 @@ python3 -m pytest tests/test_s2_delta_bug1730.py -q          # 11 controls, incl
 python3 -c "from pipeline.s2_delta import build_delta; print('ok')"
 ```
 
+### BUG-1731 OPEN 2026-11-24 — retirement is a declared STATE with no ACT: the vocabulary that must retire the 226 served FBs has no writer in the tree
+
+**FOUND WHILE** deciding the disposal of the 226 served FBs that came from the 284 over-cap clusters (BUG-1730/BUG-1464).
+The prior recommendation was to retire them; the question "through which route" turned out to have no answer.
+
+**WHAT EXISTS (MEASURED, not assumed).** `config/supersede_merge.yaml#supersede` declares a CLOSED vocabulary of three
+states — `served`, `superseded`, `stale_source` — and `pipeline/supersede_merge.py` defines `STATE_SUPERSEDED` and
+`STATE_STALE_SOURCE`. The columns exist in the live store (`supersede_state`, `superseded_by`, `superseded_at`,
+`generation`, `provenance_anchor`), populated on all 11,050 rows (`served` 3,401 / NULL-legacy 7,649). A rail,
+`scripts/check_supersede_merge.py`, is GREEN and prints "every declaration wired".
+
+**WHAT DOES NOT EXIST.** Nothing in the tree ever writes `superseded` or `stale_source`:
+
+```
+grep -rn "STATE_SUPERSEDED\|STATE_STALE_SOURCE" --include=*.py .   # returns the two DEFINITIONS and no use
+grep -rn "plan_merge" --include=*.py .                             # returns pipeline/supersede_merge.py and
+                                                                   # scripts/plan_merge.py, which is READ-ONLY
+```
+
+`pipeline/stage6_supersede.stamp` writes back whatever the prior row already carried; it cannot create a retirement.
+So the retire direction has a vocabulary, a config home, live columns, a rail and a refusal
+(`stage6_commit.py:833` legitimately refuses to re-write a non-`served` row) — and **no act**.
+
+**WHY THAT IS WORSE THAN MISSING.** The refusal at `stage6_commit.py:833` protects a state nothing can enter, so its
+control proves a property over an empty set. And the rail's summary line — "every declaration wired" — is a claim
+WIDER THAN ITS INSTRUMENT (D-3273): it proves that `plan_merge` COMPUTES a `superseded` bucket on fixtures, which it
+does, and says nothing about whether a row can reach the store in that state, which it cannot.
+
+**BLAST RADIUS.** The 226-orphan retirement (and the `stale_source` limb of any future book repair) is blocked on this.
+The two dispositions already approved by the owner — the 33 misleading cache rows and the 226 served FBs — both need
+exactly this act.
+
+**RE-TAKE (both commands run before being written):**
+```
+grep -rn "STATE_SUPERSEDED\|STATE_STALE_SOURCE" --include=*.py .   # expect: definitions only, no writer
+python3 scripts/check_supersede_merge.py                          # expect: exit 0 and the over-wide summary line
+```
+**FIX WHEN CHOSEN:** one applier that takes an EXPLICIT `fb_id` list plus `state`, `superseded_by`, `reason` and
+`stamp`, writes through the declared column list, re-reads every row it claims, and refuses an empty list or a state
+outside `declared_states() | {flag_state}`. Its re-take must show a row moving `served -> superseded` and back under a
+fixture, and `check_supersede_merge.py`'s summary line must stop claiming more than the rail measures.
+
+---
+
+### BUG-1732 OPEN 2026-11-24 — a DELTA run and the declared book-anchor retirement are mutually destructive: wiring `plan_merge` into S6 would retire ~61% of the served corpus and `conservation()` would call it arithmetic
+
+**THE TWO MECHANISMS, EACH RIGHT ALONE.**
+1. `pipeline/supersede_merge.plan_merge(previous, incoming, books)` retires a previous row as `stale_source` when its
+   BOOK is in `books` and its identity key is absent from `incoming`. That is correct for what it was written for
+   (T-392/D-3473): a book was RE-EXTRACTED, so a concept of that book that did not come back did not survive.
+2. `pipeline/s2_delta.py` (BUG-1730/D-3639) declares S2's target set so a later generation does NOT re-extract what
+   is already done. MEASURED: 4,823 convergent clusters -> 3,507 skipped -> **1,316 extracted**.
+
+**THE INTERACTION.** Under a delta run, `incoming` is the 1,316 records — it omits every one of the 3,507 clusters the
+delta skipped on purpose. Put those two together and "absent from `incoming`" no longer means "did not survive"; it
+means "was not attempted". `plan_merge` cannot tell the difference, so it would classify the skipped population as
+`stale_source` — i.e. retire rows that were never re-read.
+
+**MEASURED BLAST RADIUS (a lower bound that needs no key computation, so it holds under any scope).** The store serves
+3,401 rows, the delta produces 1,316 records; even if EVERY delta record were identity-identical to a served row, at
+least **3,401 - 1,316 = 2,085 rows (61.3%)** are absent from `incoming`. The store spans 1,426 distinct books, so a
+`books` scope drawn from the delta's targets covers effectively the whole corpus.
+
+**WHY NO RAIL WOULD CATCH IT.** `MergePlan.conservation` asserts `served_before + new - superseded - stale_source ==
+served_after`. A mass wrongful retirement SATISFIES that identity exactly: the rows leave through a declared state, so
+nothing is "unexplained". **Conservation proves no row vanished UNACCOUNTED; it cannot prove no row vanished WRONGLY.**
+A green conservation check is therefore not evidence here, and citing it as though it were would be the D-3273 shape
+one layer up.
+
+**STATE TODAY: LATENT, NOT LIVE — VERIFIED.** No stage module applies the plan (`grep -rn "plan_merge" pipeline/stage*.py`
+returns no call), so FT-1's S6 is additive-only and the 226 have no exposure. The hazard is real the moment the declared
+T-392 intent is wired, which is why it is recorded BEFORE that act rather than after it.
+
+**THE RULE THIS NEEDS (declared now, so the wiring cannot pick the wrong one by accident): THE RETIREMENT SCOPE OF A
+GENERATION IS ITS TARGET SET, NOT A BOOK ANCHOR.** A row may be retired only if the extraction unit that produced it
+was IN the target set — i.e. it was actually re-attempted. A row whose unit was skipped by a delta is `untouched` BY
+CONSTRUCTION, because the run has nothing to say about it. The exact key already exists: each row carries
+`source_clusters`, and the delta knows its target and skip sets by cluster.
+
+**RE-TAKE (run before being written):**
+```
+grep -rn "plan_merge" --include=*.py pipeline/stage*.py     # expect: no call (latent)
+python3 - <<'PY'
+import sqlite3; c=sqlite3.connect("knowledge pipeline/maxwell.db")
+s=c.execute("SELECT COUNT(*) FROM fbs WHERE supersede_state='served'").fetchone()[0]
+print(f"served={s} incoming=1316 at_risk_lower_bound={s-1316} share={(s-1316)/s:.1%}")
+PY
+```
+**FIX WHEN CHOSEN:** `plan_merge` gains a `re_attempted` set (cluster ids or ordered keys) and a previous row outside
+it is `untouched` regardless of its book; plus a control that runs `plan_merge` over a DELTA-shaped incoming list and
+asserts the skipped population is NOT in `stale_source`. That control is the guard, and without it the wiring is unsafe.
+
+---
+
+### BUG-1733 OPEN (LOW) 2026-11-24 — a measuring instrument emits a file shaped like an S1.5 checkpoint with a subset schema and a different `cluster_id` TYPE; reusing it "to save 4 minutes" would corrupt provenance on every record
+
+**WHAT THE INSTRUMENT EMITS.** `tools/measure_s15_recluster_cost.py --emit` writes one JSON record per re-cut cluster.
+MEASURED key set: `{book_of, cluster_id, is_convergent, segment_ids, size, source_diversity}`.
+The STAGE's record carries 17 keys: `{cluster_id, cohesion, created_at, gen_model, is_convergent, is_noise,
+manifest_hash, pipeline_commit, pipeline_run_id, schema_version, segment_ids, size, source_books, source_diversity,
+source_ids, taxonomy_version}` (+ `book_of` absent).
+
+**THE TYPE DIFFERS TOO, AND THAT IS A HARD BREAK.** Stage: `cluster_id = 'cluster_1'` (str). Instrument: `1` (int).
+`stage2_extract.py:721` does `_c.get('cluster_id','?')[:30]` — a slice — so an int id raises `TypeError` in the
+split-probe lane.
+
+**WHY IT MATTERS EVEN THOUGH THAT LANE MAY NOT FIRE.** Pointed at the instrument's file, S2 would:
+* stamp `source_books: []`, `source_ids: []`, `source_diversity: 0` on EVERY record (stage2 lines 1220-1226) — records
+  that claim to be convergent while carrying zero provenance, the exact class R14 exists to prevent;
+* read `cluster_cohesion: 0.0` (line 1223) and `cohesion` absent, so line 688's `c.get("cohesion", 1.0) < threshold`
+  defaults to 1.0 and the split probe is SILENTLY DISABLED;
+* lose `schema_version`, `gen_model`, `pipeline_commit`, `pipeline_run_id`, `manifest_hash` — five R14 stamps.
+
+**NOT URGENT, BECAUSE THE HONEST ROUTE IS CHEAPER.** FT-1's step 1 is an S1.5 RE-RUN THROUGH THE STAGE: MEASURED 5.2 s
+of store reads + 237.7 s of clustering ≈ 4 min with ZERO engine calls. The temptation to reuse the instrument's file
+exists only because someone might not know that. Now it is written down.
+
+**RE-TAKE (run before being written):**
+```
+python3 - <<'PY'
+import json
+a=set(json.loads(open("/tmp/recluster_20261124.jsonl").readline()))
+b=set(json.loads(open("knowledge pipeline/stage1_5_embed_cluster/corpus-pass-20261112/checkpoint.jsonl").readline()))
+print("instrument-only:", sorted(a-b)); print("stage-only:", sorted(b-a))
+PY
+```
+**FIX WHEN CHOSEN:** either the emit writes the stage's full record (calling the stage's own record builder rather than
+a private dict), or the `--emit` flag refuses a path that a stage would read and says in its help text that the file is
+NOT an S1.5 checkpoint. The first is preferred — D3045's rule that an instrument imports the door's definition.
+
+**MEASURED ADDENDUM 2026-11-24 — the instrument does not only carry a subset schema, it carries a WRONG CONVERGENCE
+FLAG, and the error is the same re-implementation D3045 forbids.** Found by running the real `build_delta` over the
+instrument's own file instead of over a stage output.
+
+The emitter decides convergence with `len(books) >= S15_MIN_SOURCE_DIVERSITY`, where `books` are RAW `source_book`
+strings (`tools/measure_s15_recluster_cost.py:106`). The stage decides it with `resolve_source_ids(books_list)` and
+then `len(source_ids) >= min_diversity` (`pipeline/stage1_5_embed_cluster.py:952-966`, D2176). Raw names over-count,
+because `resolve_source_ids` collapses aliases and editions of one work.
+
+| quantity | instrument | STAGE (canonical) | error |
+|---|---|---|---|
+| convergent clusters in the re-cut | **5,377** | **4,823** | **+554 (+11.5%)** |
+| `build_delta` targets against `corpus-pass-20261112` | **1,836** | **1,316** | **+520 (+39.5%)** |
+| implied S2 engine time at 18.4 s/target | ~9.4 h | **6.73 h** | **+~2.7 h over-quote** |
+
+The `build_delta` figure is not an inference: it was produced by calling the landed `pipeline/s2_delta.build_delta`
+with the instrument's convergent records as `clusters` and the LIVE baseline paths, and it printed
+`targets_in 5377 / targets_skipped 3541 / targets_remaining 1836 / skip_fraction 0.6585`.
+
+**WHY THIS IS THE MOST INSTRUCTIVE PART OF THE BUG.** The number 1,836 looks *more* trustworthy than 1,316 — it comes
+from the landed code, over a real artifact, with a refusal-checked baseline, and it is WRONG because its INPUT was
+minted by an instrument that re-implemented a pipeline definition. Nothing in `build_delta` could detect it: the input
+was internally consistent, order-keyed, and 65.85% skippable, all of which are true of a wrong input. This is the
+D3045 rule ("a measurement that needs the pipeline's definition IMPORTS the pipeline's resolver") demonstrated a
+second time in one session, in the OPPOSITE direction: the analyser was fixed to import the resolver and the EMITTER
+was not, so the defect moved one layer upstream and started looking like a finding.
+
+**RE-TAKE (both commands run before being written):**
+```
+grep -n "is_convergent" tools/measure_s15_recluster_cost.py    # expect: len(books) >= ... (raw names)
+grep -n "resolve_source_ids" pipeline/stage1_5_embed_cluster.py  # expect: the stage imports the door's key
+```
+**FIX, AMENDED BY THIS MEASUREMENT:** the emit must build each record with the STAGE's own builder (so `is_convergent`,
+`cohesion`, `source_ids` and the R14 stamps are the stage's, not a private dict). Until then the `--emit` flag must
+refuse to run, or its help text must say the file is NOT an S1.5 checkpoint AND its `is_convergent` is not the
+pipeline's. Do not regenerate the artifact and re-quote a target count from it; the 1,316 is the canonical figure.

@@ -2,10 +2,10 @@
 
 Re-derive with `python3 scripts/bug_status.py` (source: `governance/buglog.md`).
 
-**411 open** / 1155 closed / 2 held of 1568 ids.
-**MUST_FIX 411 / WAIVED 0** (D-3613: a decided not-to-fix bug leaves MUST_FIX by a scoped, dated, owner-signed waiver in `config/repair_waivers.yaml`; it stays OPEN in the register, because the register records what happened, not what was decided about it).
+**416 open** / 1156 closed / 2 held of 1574 ids.
+**MUST_FIX 416 / WAIVED 0** (D-3613: a decided not-to-fix bug leaves MUST_FIX by a scoped, dated, owner-signed waiver in `config/repair_waivers.yaml`; it stays OPEN in the register, because the register records what happened, not what was decided about it).
 C15 append-to-handoffs required: **True** (threshold 5).
-Re-take gate (D-3600): **1 new / 352 legacy** open id(s) carry no runnable re-take command
+Re-take gate (D-3600): **0 new / 352 legacy** open id(s) carry no runnable re-take command
 (boundary BUG-1620; the legacy ceiling is shrink-only, so this number may fall and may not rise).
 
 **DIVERGENT 0** open id(s) whose OWN last paragraph claims a
@@ -327,7 +327,7 @@ closure that no header event records (BUG-481). They stay counted OPEN - the hea
 | BUG-1461 | (MED, OPEN 2026-11-14) — NINE SUPERSEDED SCRIPTS CARRY A LIVE POST TO A PAID ENDPOINT, AND THE FOLLOW-ON THAT NAMED THEM WAS NEVER GIVEN A | 1 | no |
 | BUG-1462 | (MED, OPEN 2026-11-14) — THE CORPUS'S PROVENANCE IS ASSEMBLED FROM THINGS THAT ARE NOT THE CODE THAT RAN: HEAD RE-STAMPS A DOCS-ONLY | 1 | no |
 | BUG-1463 | (MED, OPEN 2026-11-14) — THE R14 STAMP NAMES THE ENGINE ARM AND NOT THE PIPELINE KNOBS, SO TWO ARMS TAKEN FROM ONE COMMIT CARRY ONE | 1 | no |
-| BUG-1464 | (MED, OPEN 2026-11-14) — `max_cluster_size` IS A REQUEST, NOT A CONTROL: ALL 284 BREACHES ARE CONVERGENT AND THEY CARRY 51.1% OF THE | 2 | no |
+| BUG-1464 | (MED, OPEN 2026-11-14) — `max_cluster_size` IS A REQUEST, NOT A CONTROL: ALL 284 BREACHES ARE CONVERGENT AND THEY CARRY 51.1% OF THE | 4 | no |
 | BUG-1465 | (HIGH, OPEN 2026-11-14) — THE S5 EVIDENCE GATE IS BLIND TO TWO-COLUMN SCRAMBLED SOURCE: 100% OF SCRAMBLED-SOURCE FBs PASS IT UNTOUCHED, SO | 3 | no |
 | BUG-1467 | (HIGH, OPEN 2026-11-14) — `DIRTY` IS NOT A SAFE CLASS AND `fragment_share` IS NOT A CORRUPTION VERDICT: ON 7 HUMAN-JUDGED `DIRTY` BUNDLES | 1 | no |
 | BUG-1472 | (MED, OPEN 2026-11-14) — THE GOLD FILTER REGENERATES THE ANSWER SHEET FROM ITS OWN SOURCE AND WOULD SILENTLY DESTROY THE HUMAN COLUMNS | 1 | no |
@@ -412,7 +412,7 @@ closure that no header event records (BUG-481). They stay counted OPEN - the hea
 | BUG-1695 | (MED) — the keeper election's completeness proxy reads prose_words, which is GARBAGE if a caller measures a PDF/DJVU by its raw bytes | 1 | yes |
 | BUG-1697 | (MED) — the D2459 sentinel gate guards the AUTHOR channel only, so a placeholder can arrive as the TITLE (2026-11-23) | 1 | yes |
 | BUG-1698 | (MED) — 22 identity-cache rows describe filenames that no longer exist, and one of them carries the identity its LIVE file lost (2026-11-23) | 1 | yes |
-| BUG-1700 | (HIGH) — S0 never asks whether a conversion PRODUCED A BOOK: 46 files carry under 200 prose words and one carries ZERO, yet every later | 1 | yes |
+| BUG-1700 | (HIGH) — S0 never asks whether a conversion PRODUCED A BOOK: 46 files carry under 200 prose words and one carries ZERO, yet every later | 3 | yes |
 | BUG-1701 | (HIGH) — the WORK boundary cannot be verified by content OR by title: measured class overlap makes every merge unfounded (2026-11-23) | 1 | yes |
 | BUG-1703 | (MED) — the measurement receipts declare exclusive EXECUTION but not exclusive RESIDENCY, and residency is the axis on which an 8k prefill | 4 | yes |
 | BUG-1704 | (HIGH) — the seat report asserts "the engine evicts between roles" on a box where eviction is DISABLED, and the assigned portfolio's | 2 | yes |
@@ -424,7 +424,12 @@ closure that no header event records (BUG-481). They stay counted OPEN - the hea
 | BUG-1712 | (HIGH, OPEN 2026-11-23) — THE DEEP REVIEWER ABSTAINS ON LARGE FILES BECAUSE THE QUESTION WAS UNDER-SPECIFIED, NOT BECAUSE THE FILE WAS TOO | 2 | yes |
 | BUG-1717 | (HIGH, OPEN 2026-11-23) — `pipeline/build_works.py` IMPORTS THREE HELPERS FROM `scripts/`, A DECLARED LAYERING INVERSION THAT REDS THE | 1 | yes |
 | BUG-1721 | (MED, OPEN 2026-11-23) — A RAIL PRINTS "store census CLEAN" AND EXITS 1: THE VERDICT AND THE EXIT CODE ARE COMPUTED FROM TWO DIFFERENT | 1 | yes |
-| BUG-1727 | (HIGH, OPEN 2026-11-24) — THE REVIEWER SEAT'S PASS/FAIL CELL CANNOT CERTIFY A COMPLIANT REVIEWER: at 40 REJECT-gold items a true-0.10 | 1 | no |
+| BUG-1727 | (HIGH, OPEN 2026-11-24) — THE REVIEWER SEAT'S PASS/FAIL CELL CANNOT CERTIFY A COMPLIANT REVIEWER: at 40 REJECT-gold items a true-0.10 | 3 | yes |
+| BUG-1728 | (MED, OPEN 2026-11-24) — THE REVIEW SEAT'S REMEDY PRESCRIBES READINGS WHILE THE BLOCKER IS A FAILING GATE: FOUR CLEAN READINGS LATER IT | 2 | yes |
+| BUG-1730 | (HIGH, OPEN 2026-11-24) — S2'S 22.6 h LINE IS THE SAME DISEASE AS BUG-1729'S 22.5 h ONE, AND THE DELTA WAS NEVER MEASURED: THE POPULATION | 3 | yes |
+| BUG-1731 | OPEN 2026-11-24 — retirement is a declared STATE with no ACT: the vocabulary that must retire the 226 served FBs has no writer in the tree | 1 | yes |
+| BUG-1732 | OPEN 2026-11-24 — a DELTA run and the declared book-anchor retirement are mutually destructive: wiring `plan_merge` into S6 would retire | 1 | yes |
+| BUG-1733 | OPEN (LOW) 2026-11-24 — a measuring instrument emits a file shaped like an S1.5 checkpoint with a subset schema and a different | 1 | yes |
 
 **HELD 2** id(s) the owner has DECIDED not to work now. They are
 not repaired and not hidden: they leave `open` so the burndown means what it says, and they

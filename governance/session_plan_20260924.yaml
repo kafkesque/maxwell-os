@@ -10,6 +10,7 @@ next_state:
 - the anchor's MISSING domain axis produced as machine evidence by the reliable pair (DeepSeek + Qwen3.8) on the blind row text, silver consensus + needs_review, owner adjudicates; no domains_final is ever
   written by a script
 may_touch:
+- governance/AGENT_RULES.md
 - governance/COMMITTED_PLAN.yaml
 - governance/S5_NEUTRAL_DIAGNOSIS_20261122.md
 - governance/DISPOSAL_20261114_BLOAT.md
@@ -596,6 +597,14 @@ will_not_touch:
 - governance/ANCHOR_RULER_CONSOLIDATED_*.csv
 - governance/ANCHOR4_DEPTH_BLIND_SHEET_*.csv
 widening_log:
+- date: '2026-11-24'
+  actor: assistant
+  owner_ack: 'the owner''s word this turn: "from now on please dont do claim from memory, verify them (codify it)". FORM widening: ONE protected path — the standing-rule home, so the verify-before-claim rule becomes binding; nothing else becomes committable.'
+  addendum: 'VERIFY-BEFORE-CLAIM codified. Added STANDING RULE (owner word, 2026-11-24) to governance/AGENT_RULES.md: four claim classes must be READ this turn (repo state -> git/test -e; a count -> the register; the next step -> COMMITTED_PLAN.yaml; a literature number -> the source); a number NOT read this turn is labelled "from memory, unverified"; "done" names a verifier (D-3273). Cross-examined against CoVe (2309.11495), RAG (2005.11401), Self-Refine (2303.17651), verified by web search this turn. The rule records the measured instance that made it bind: the "no single register exists" claim was false.'
+  additions:
+  - pattern: governance/AGENT_RULES.md
+    why: the standing-rule home; the verify-before-claim rule must live where the working rules live, and it is append-only (a rule is added, never rewritten).
+  may_touch_untouched: false
 - date: '2026-11-24'
   actor: assistant
   owner_ack: 'the owner''s word this turn: "please fix it [the sloppy sequential ordering] this is the priority" and "I approve all your recommendations". FORM widening: ONE new path — the single execution-order home that retires the next-step re-derivation drift; nothing else becomes committable.'

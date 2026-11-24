@@ -1640,3 +1640,11 @@ which is the defect this rule exists beside: a steering field that nobody consum
 
 **Applies to any reviewer, not only this one** — a code review, a corpus label audit, a decision re-derivation. When a
 judgement abstains, the first question is what it was asked, and the answer must be a noun the abstention names.
+
+## STANDING RULE (owner word, 2026-11-24) — A FACT ASSERTED FROM MEMORY IS A CLAIM; VERIFY-BEFORE-CLAIM
+
+Four claim classes MUST be read THIS turn, never recalled: (1) repo STATE ("X is built/done", a path exists) -> `git status`/`test -e`; (2) a COUNT (open bugs, bytes, targets) -> `config/task_register.yaml` / `governance/bug_status.json`; (3) the NEXT STEP -> `governance/COMMITTED_PLAN.yaml`; (4) a LITERATURE number -> re-open the source. Everything else (reasoning, recommendation, plan prose) may come from context, but any NUMBER not read this turn is LABELLED "from memory, unverified". A "done" that names no verifier is not done (D-3273): "done" is a claim, `rc=0` + the reading is a fact.
+
+Cross-examined 2026-11-24 against the verification literature: Chain-of-Verification (Dhuliawala et al., 2023 — generate, then verify, then answer), retrieval-augmented generation (Lewis et al., 2020 — attribute every fact to retrieved evidence, not to parameters), and Self-Refine (Madaan et al., 2023 — iterate before emitting). This rule is chain-of-verification applied to REPO FACTS, not a new register, and it is the layer the existing "claim vs fact" rules (D-3273; "a claim that carries no way to re-take it is a memory") were always pointing at.
+
+Measured this sitting, which is why it binds: the claim "no single plan/register exists, only ~70 competing files" was FALSE — `config/task_register.yaml` and its derived face `MASTER-TASK-REGISTER.md` existed the whole time, and only a `git show`/`sed` read caught it. The claim was fluent, confident, and wrong; the read was one command.

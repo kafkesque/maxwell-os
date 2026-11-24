@@ -23,14 +23,14 @@ sequence:
     action: land this file as the single execution-order home (widen session_plan may_touch, commit)
     verifier: scripts/preflight_commit.py green + this file present on disk
     owner_word: false
-    status: doing-this-turn
+    status: done          # ebb5a612 (file landed, preflight 12/12 green)
 
   - order: 2
     ref: BUG-1735
-    action: build pipeline/retire_successors.py (successor-join: evidence_passages -> segment ids -> successor parts -> successor FBs) and declare cardinality in config/supersede_merge.yaml#supersede in the SAME act
+    action: 'build pipeline/retire_successors.py (successor-join: evidence_passages -> segment ids -> successor parts -> successor FBs) and declare cardinality in config/supersede_merge.yaml#supersede in the SAME act'
     verifier: tests/test_retire_successors.py (refuse-zero-overlap control) + R5 deep-tier APPROVE @4000
     owner_word: false
-    status: open
+    status: done          # afdc5498 (8/8 tests, R5 deep-tier APPROVE, preflight 12/12)
 
   - order: 3
     ref: BUG-604-pre

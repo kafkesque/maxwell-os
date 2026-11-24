@@ -60624,3 +60624,62 @@ that re-embeds 10 segments and asserts the vectors match the cache to float tole
 
 **WHAT IT DOES NOT FIX.** S2's ~22.6 h is real extraction work, and only its RESUME LEDGER (`pipeline/stage2_resume`,
 BUG-1451: "records are the truth") plus targeted re-extraction of the clusters BUG-1464 re-cut can reduce it.
+
+### BUG-1729 FIXED 2026-11-24 by D-3638 — S1.5 now serves the vector it already paid for: 442,839 segments in 5.2 s, zero engine calls, instead of 22.5 h of re-embedding
+
+**THE FIX IS A WIRING, NOT A BUILD.** `pipeline/segment_embedding_store.py` (D-3456) already declared a
+content-addressed store keyed by `(model, dim, segment_id)` — and `segment_id` is `sha256(text)`, so an embedding
+is a pure function of the text and the key is exactly the identity that makes reuse sound. It had 13 controls. It
+had never been consulted by the stage that pays for the embeddings. D-3456's own config file even said
+"WIRING IS NOT DONE YET" and that sentence had stopped being true without anyone noticing; it is corrected in
+place now, dated, with the original preserved.
+
+**MEASURED 2026-11-24, in this order (control → code → run):**
+
+| step | reading |
+|---|---|
+| `.npy` cache on disk | 6,920 batch files, **all present**, 908 MB, `state.total = 442,839` — the cache was NOT lost, it was unreadable by a new run |
+| store before | 162,240 rows (a partial backfill, 36.64% of the corpus) |
+| backfill (`--apply`) | **442,839/442,839 rows in 77 s**, 0 engine calls |
+| identity control | 10 segments spread across the corpus re-embedded and compared BY ID to the store: **10/10 `max|a-b| = 0.0`, cosine 1.0** |
+| the same 442,839 through `embed_segments` | **5.2 s**, engine booby-trapped, 0 calls, matrix (442839, 512), 0 drops, unit rows |
+
+**WHY THE IDENTITY CONTROL WAS THE LOAD-BEARING ONE.** The backfill joins `.npy` offsets to segment ids
+positionally. A join shifted by one keeps every row count, every dimension and every checksum right — it would
+have served each segment another segment's vector forever, and no downstream stage has a check that could see it.
+Re-embedding ten texts and asking the store for them BY ID is the only reading that can. It returned exact
+equality, which is also the strongest possible statement about bge-m3 + ollama determinism on this box.
+
+**WHAT THE FIX IS.** `embed_segments` consults the store before any backend, embeds only the MISSES, persists
+them BEFORE returning, and joins back by `segment_id` (never positionally) then normalises once. The store holds
+the model's RAW rows (norms ~0.73); normalisation stays the stage's own transform, so one store never holds two
+kinds of row. The run-scoped `.npy` cache is KEPT with a narrower job — the crash-safe WAL for one run's misses —
+because D2409's resume mechanism is tested and a second mechanism with a named job is cheaper than deleting one.
+
+**TWO IDENTITY HAZARDS CLOSED, NOT DOCUMENTED.** (a) The text truncation was a literal `1500` in the module: it
+is part of what a vector means and is NOT in the store key, so it is now config in both homes and PINNED by a
+control — a divergence would serve a vector made from a different prefix of the same text under the same key. It
+was also a C12 violation. (b) D2551's native-MRL head returns a DIFFERENT vector under the same `(model, dim)`;
+the key now carries an `#mrl` suffix, so that swap is a miss by construction rather than a silent stale serve.
+
+**THE DROP-RATE GATE DID NOT MOVE.** The miss set is embedded through the existing path, whose D2275 gate divides
+by a denominator the store-first caller passes explicitly (the FULL corpus). A small miss set can therefore
+neither borrow a large corpus's leniency nor suffer a small denominator's severity; a control asserts both sides.
+
+**RE-TAKE (D-3597/D-3600 shape):**
+```
+python3 -m pytest tests/test_s15_embed_store_reuse_bug1729.py -q      # 11 controls, incl. the reproducible RED
+python3 pipeline/segment_embedding_store.py --stats                   # rows by (model, dim) + file size
+python3 tools/prove_embed_store_identity.py                           # the independent identity proof (engine)
+python3 tools/measure_s15_embed_reuse.py                              # the cost measurement (engine booby-trapped)
+```
+
+**WHAT THIS DOES NOT FIX.** FT-1's remaining long pole is now S2 extraction (~22.6 h at the measured 18.4 s per
+record over 4,432 convergent clusters). That number has not yet been re-derived from the store-era artifacts, and
+it is the next estimate on this board that deserves to become a measurement.
+
+**A PROCESS NOTE, because this is the fifth instance of one class.** The 22.5 h line sat in FT-1's gate document
+for days while the 892 MB that would delete it lay on disk, unexamined — and it took the OWNER's question ("why
+re-embed at all?") to surface it. The instruments that exist here report; none of them asks what a recurring cost
+WOULD be if a mechanism already in the tree were used. That is a gap in the rail set, not in this fix.
+

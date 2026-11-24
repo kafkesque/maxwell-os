@@ -2,21 +2,21 @@
   "schema_version": "1.2",
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
-  "total_ids": 1568,
-  "open_n": 411,
-  "closed_n": 1155,
+  "total_ids": 1570,
+  "open_n": 412,
+  "closed_n": 1156,
   "held_n": 2,
   "c15_threshold": 5,
   "c15_must_append_to_handoffs": true,
   "divergent_n": 0,
-  "must_fix_n": 411,
+  "must_fix_n": 412,
   "waived_n": 0,
   "waived": [],
   "waiver_expired": [],
   "waiver_faults": [],
   "waiver_decision": "D-3613",
   "retake_n": {
-    "new_missing": 1,
+    "new_missing": 2,
     "legacy_missing": 352
   },
   "retake_gate_after_id": "BUG-1620",
@@ -3563,13 +3563,23 @@
     {
       "id": "BUG-1464",
       "title": "(MED, OPEN 2026-11-14) \u2014 `max_cluster_size` IS A REQUEST, NOT A CONTROL: ALL 284 BREACHES ARE CONVERGENT AND THEY CARRY 51.1% OF THE",
-      "events": 2,
+      "events": 4,
       "retake": false,
       "artifacts": [
+        "embeddings_cache/state.json",
+        "governance/S2_LANE23_PREFLIGHT_20261114.md",
+        "pipeline/io_guard.py",
         "pipeline/stage1_5_embed_cluster.py",
         "pipeline/stage1_5_embed_cluster/corpus-pass-20261112/checkpoint.jsonl",
         "pipeline/stage2_schema.py",
-        "stage1_5_embed_cluster/corpus-pass-20261112/checkpoint.jsonl"
+        "scripts/lib/write_guard.py",
+        "scripts/r5_review_gate.py",
+        "singletons.jsonl",
+        "stage1_5_embed_cluster/corpus-pass-20261112/checkpoint.jsonl",
+        "stage1_chunk/corpus-pass-20261112/checkpoint.jsonl",
+        "tests/test_backfill_embedding_store.py",
+        "tests/test_checkpoint_resume_d2409.py",
+        "tests/test_s15_max_cluster_size_bug1464.py"
       ]
     },
     {
@@ -4634,15 +4644,21 @@
     {
       "id": "BUG-1700",
       "title": "(HIGH) \u2014 S0 never asks whether a conversion PRODUCED A BOOK: 46 files carry under 200 prose words and one carries ZERO, yet every later",
-      "events": 1,
+      "events": 3,
       "retake": true,
       "artifacts": [
+        "1.md",
         "2020.md",
+        "Clients.md",
+        "_clean.md",
+        "_no_OCR.md",
+        "config/eval_integrity.yaml",
         "config/pipeline_config.yaml",
         "dribbble-global-design-survey-2019.md",
         "governance/evidence/S0_CONVERSION_COVERAGE_20261123.txt",
         "pipeline/build_works.py",
-        "pipeline/conversion_coverage.py"
+        "pipeline/conversion_coverage.py",
+        "tests/test_s05_conversion_coverage_stamp_bug1700.py"
       ]
     },
     {
@@ -4803,14 +4819,27 @@
     {
       "id": "BUG-1727",
       "title": "(HIGH, OPEN 2026-11-24) \u2014 THE REVIEWER SEAT'S PASS/FAIL CELL CANNOT CERTIFY A COMPLIANT REVIEWER: at 40 REJECT-gold items a true-0.10",
-      "events": 1,
+      "events": 2,
       "retake": false,
       "artifacts": [
         "config/model_assignments.yaml",
         "config/model_roles.yaml",
         "config/r5_review_gate.yaml",
         "governance/r5_review_gate_bench.jsonl",
-        "hardware_calibrate.py"
+        "hardware_calibrate.py",
+        "scripts/reviewer_seat_resolution.py",
+        "tools/eval_bench_gate.py"
+      ]
+    },
+    {
+      "id": "BUG-1728",
+      "title": "(MED, OPEN 2026-11-24) \u2014 THE REVIEW SEAT'S REMEDY PRESCRIBES READINGS WHILE THE BLOCKER IS A FAILING GATE: FOUR CLEAN READINGS LATER IT",
+      "events": 1,
+      "retake": false,
+      "artifacts": [
+        "hardware_calibrate.py",
+        "scripts/hardware_calibrate.py",
+        "scripts/lib/calib_reading.py"
       ]
     }
   ],
@@ -5969,7 +5998,8 @@
     "BUG-1723",
     "BUG-1724",
     "BUG-1725",
-    "BUG-1726"
+    "BUG-1726",
+    "BUG-1729"
   ],
   "held": [
     {

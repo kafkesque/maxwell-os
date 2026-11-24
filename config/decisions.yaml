@@ -48051,3 +48051,49 @@ decisions:
     make unfounded, reached from the other direction.
   - 'No stub is deleted: RETIRE routes through the declared withdrawal path, so a retired artefact is still auditable, and no pipeline output is destroyed.'
   - 'Order of work is by cost: REBIND and RETIRE (0 GB, 0 engine), then RE-CONVERT of rows whose source is present (0 GB), then RE-ACQUIRE of the residue - and only after the FT-1 gate, never before it.'
+- schema_version: 1
+  id: D-3638
+  date: '2026-11-24'
+  state: ACTIVE
+  category: PIPELINE / COMPUTE ECONOMY
+  bugs:
+  - BUG-1729
+  files:
+  - pipeline/stage1_5_embed_cluster.py
+  - pipeline/segment_embedding_store.py
+  - config/embedding_store.yaml
+  - config/pipeline_config.yaml
+  - tests/test_s15_embed_store_reuse_bug1729.py
+  - tools/prove_embed_store_identity.py
+  - tools/measure_s15_embed_reuse.py
+  title: D-3638 a vector already paid for is served, and the store key carries every fact that changes it
+  decision: BUG-1729 — an embedding is a pure function of the text, so S1.5 consults the content-addressed store before any backend, pays the engine only for a MISS, and persists what it paid for BEFORE
+    it returns
+  clauses:
+  - 'REUSE IS BY CONTENT, NEVER BY RUN. S1.5 used to persist nothing durable: its cache was scoped to one run id and keyed by a fingerprint of the WHOLE segment set, so a second generation — or one new
+    book — discarded 442,839 vectors (908 MB, ~219 M tokens). MEASURED 2026-11-24: the same 442,839 segments now answer from the store in 5.2 s with ZERO engine calls, and the .npy backfill that produced
+    those rows took 77 s (no engine).'
+  - 'A POSITIONAL JOIN IS AN ASSUMPTION AND MUST BE FALSIFIED INDEPENDENTLY. The backfill joins .npy rows to segment ids by offset. The control therefore RE-EMBEDS ten segments spread across the corpus
+    and compares them to the store by id: 10/10 max|a-b| = 0.0, cosine 1.0 (tools/prove_embed_store_identity.py). A shifted join keeps every row count right and would have shown here and nowhere else.'
+  - THE KEY MUST CARRY EVERY FACT THAT CHANGES THE VECTOR. `sha256(model NUL dim NUL segment_id)` covers model and dim; D2551's native-MRL head returns a DIFFERENT vector for the same text under the same
+    (model, dim), so a `#mrl` contract suffix is appended when that arm is declared — a swap is then a MISS by construction, not a stale serve nobody notices.
+  - TEXT TRUNCATION IS PART OF THE VECTOR'S IDENTITY AND IS NOT IN THE KEY, so it is declared in BOTH homes (config/pipeline_config.yaml#stage1_5.embed_text_truncation and config/embedding_store.yaml#embedding.text_truncation)
+    and PINNED by a control. Divergence would serve a vector made from a different prefix of the same text under the same key, which no row count can detect. The literal 1500 this replaced was also a C12
+    violation.
+  - THE STORE HOLDS THE MODEL'S WORD; THE STAGE OWNS THE TRANSFORM. Rows are the RAW model output (norms ~0.73 on bge-m3/512d, MEASURED) and L2 normalisation happens once at the boundary. Normalising on
+    write would put two kinds of row in one store and make the norm meaningless as evidence.
+  - 'A VECTOR THE ENGINE WAS PAID FOR IS PERSISTED BEFORE THE CALL RETURNS. Recovery is therefore the store, not a run-scoped fingerprint: a crashed run resumes on what it already bought, and an unchanged
+    corpus resumes on everything.'
+  - 'WHAT IS NOT REUSED: a different (model, dim, MRL) is a MISS; a failed batch is quarantined whole (D2196, no zero-vector fallback); and the D2275 drop-rate gate divides by the FULL corpus population,
+    passed explicitly, so a small miss set can neither borrow a large corpus''s leniency nor suffer a small denominator''s severity.'
+  - A STALE 'NOT WIRED YET' IS A FUTURE-TAX ARTEFACT. config/embedding_store.yaml carried 'WIRING IS NOT DONE YET' from 2026-11-12; left standing it would justify building a SECOND caching mechanism beside
+    this one. The paragraph is corrected in place, dated, with the original claim preserved — never deleted.
+  verification: 'python3 -m pytest tests/test_s15_embed_store_reuse_bug1729.py -q        # 11 controls, the RED among them
+
+    python3 pipeline/segment_embedding_store.py --stats                     # the store''s own receipt
+
+    python3 tools/prove_embed_store_identity.py                        # the independent identity proof (needs engine)
+
+    python3 tools/measure_s15_embed_reuse.py                 # the cost measurement (engine booby-trapped)
+
+    '

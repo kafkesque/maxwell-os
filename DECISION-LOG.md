@@ -18821,3 +18821,31 @@ applied to a per-work question.
 
 The rule is therefore four dispositions chosen by work identity and source availability, cheap ones first, with
 re-acquisition last and always linked to the identity it replaces.
+# D-3638 — a vector already paid for is served
+
+**The line item was never compute.** FT-1's gate document quoted 22.5 h of embedding for 442,839 segments and
+had quoted it for days. It was not the model's speed: it was a cache that could not survive a change, because it
+was keyed by a fingerprint of the whole segment set and scoped to one run id.
+
+**What made the fix cheap was noticing the capability already existed.** D-3456 declared a content-addressed
+store in `pipeline/segment_embedding_store.py` — keyed by `(model, dim, segment_id)`, with segment_id itself
+being `sha256(text)`. It had 13 controls. It had never been wired. The act was therefore: backfill it from the
+`.npy` cache that was already on disk (77 s, zero engine calls), prove the join independently, then consult it
+before the engine.
+
+**The proof that mattered was not the row count.** A positional join between `.npy` offsets and segment ids keeps
+every count right even when it is shifted by one. Re-embedding ten segments spread across the corpus and asking
+the store for them by id is the only check that can see that: 10/10 matched to `max|a-b| = 0.0`.
+
+**Two identity hazards were closed rather than documented.** The text truncation (a literal 1500 in the module)
+is part of what a vector means but is not in the key — it is now declared in both config homes and pinned by a
+control. And the native-MRL arm of D2551 returns a different vector under the same `(model, dim)`, so the key
+carries an `#mrl` suffix; that swap is a miss now, not a silent stale serve.
+
+**The honest residue.** The run-scoped `.npy` cache was not deleted. It keeps a narrower job — the crash-safe
+WAL for one run's misses — and D2409 still prunes it at the end. Deleting it would have been tidier and would
+have cost a tested mechanism; two mechanisms with distinct, named jobs are cheaper than one clever one.
+
+**Cost, restated.** S1.5 fell from ~22.5 h to ~5 s for an unchanged corpus, and adding a book now costs the
+book. FT-1's remaining long pole is S2 extraction (~22.6 h at the measured 18.4 s per record), and that number
+is now the only one on the board that has not been re-derived.

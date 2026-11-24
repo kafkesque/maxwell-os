@@ -60274,3 +60274,68 @@ without an attestation; (e) an expected-harness-version cell if goose's probe is
 
 Decision: D-3635 (a ruler move and a baseline move are two verbs). Fix commit: 85eda5f3 was the ceiling; this act is
 the gate.
+## BUG-1727 (HIGH, OPEN 2026-11-24) — THE REVIEWER SEAT'S PASS/FAIL CELL CANNOT CERTIFY A COMPLIANT REVIEWER: at 40 REJECT-gold items a true-0.10 reviewer fails it 37% of the time, so six failing draws are not evidence and a seventh would not be either
+
+**Measured 2026-11-24, from the bench store and nothing else.** `governance/r5_review_gate_bench.jsonl` holds
+gpt-oss-20b-MXFP4-Q8's whole history. Under 0.8.0rc1 (2026-11-16) it drew ELEVEN times: SIX passed (false_approve
+0.0417-0.0833) and FIVE failed (0.125-0.1667) — same model, same engine, same day. Under 0.8.1 (2026-11-23, the
+operative ruler) it drew SIX times at n=48-80 and passed NONE: 0.125, 0.125, 0.150, 0.1667, 0.1667, 0.175.
+
+**The arithmetic, computed here rather than quoted.** The declared unit is
+`config/r5_review_gate.yaml#bench.rate_unit: of_gold_items`; the fixture is
+`tools/r5_fixture_items/{reject,reject2,approve,approve2}.json` = 24+16+24+16 = 80 items, 40 REJECT-gold, so one item
+is 0.025 and the 0.10 ceiling tolerates 4. With X ~ Bin(40, c) and a pass iff X <= 4:
+
+    true false_approve 0.0500 -> passes 95.2%      0.0833 -> 76.2%      0.1000 (THE CEILING) -> 62.9%
+    true false_approve 0.1250 -> passes 42.9%      0.1500 -> 26.3%      0.1750 -> 14.7%
+
+So the cell FAILS a reviewer that is exactly compliant more than a third of the time, and separates 0.10 from 0.125 by
+twenty points of probability. Separating them one-sided at 95% needs **429 REJECT-gold items**; the fixture has 40. The
+historical 24-gold ruler was worse (a true-0.10 reviewer passed 56.4%), which is also why the 2026-11-16 record reads
+4 pass / 4 fail.
+
+**Why this is the same defect as BUG-1725, fixed the day before.** There a flat 300 s docling ceiling sat INSIDE THE
+NOISE BAND of an 11.5 MiB conversion (measured 318 s) and refused work the pipeline's own size term allowed 760 s for.
+Here a 0.10 ceiling sits inside the noise band of a 40-item draw and refuses models whose true rate is at or near the
+ceiling. In both cases the gate reports THE DRAW, not the thing it claims to measure. BUG-1725's own lesson applies
+unchanged: a raised flat number is the same defect with a friendlier value — and so is a LOWERED one. At tolerate 2 of
+40 a true-0.0833 reviewer would pass only ~24%, so tightening the ceiling makes the instrument worse, not safer.
+
+**Consequence, stated plainly.** No seat decision taken at this resolution is a measurement of capability. And the repo
+has been re-drawing to get a green: six draws in one evening under 0.8.1, all failing, with the pool unchanged between
+them. That is the door BUG-1199/BUG-1264 closed for speed receipts, standing open for gate receipts.
+
+**Devstral and Seed-OSS DO NOT NEED RE-MEASURING, and the record says so.** Devstral-Small-2-24B-Instruct-2512-4bit:
+n=48, false_approve 0.125 -> FAIL, a valid full draw. Seed-OSS-36B-Instruct-4bit: n=19, false_approve 0.1053 -> FAIL
+AND an invalid draw (below `min_n: 20`), with lineage UNSTATED. So the only zero-download experiment left in this pool
+is finishing Seed's draw to n=20 (~20 min), and that is a MEASUREMENT REPAIR, not a re-draw for green — its 2-of-19 is
+already at the boundary and its lineage has to be stated before any pass would be admissible.
+
+**Two declarations asserted the opposite and are corrected in this commit** — both preserved with a dated
+⚠️ CORRECTED block rather than rewritten: `config/r5_review_gate.yaml#tiers.fast.why` ("the only measured gate passer
+... on the CURRENT instrument, 2026-11-02") and `config/model_assignments.yaml#harness_roles.VERIFIER_CROSS_FAMILY.basis`
+("the sole measured gate passer"). Both described 0.8.0rc1, and both were a BEST DRAW rather than a property.
+
+**What is NOT a fix: buying a bigger reviewer.** The pool's best cross-family numbers (Devstral 0.125 at n=48, Seed
+0.1053 at n=19) differ from gpt-oss by ONE OR TWO ITEMS of 40, and the only model with a clean pass under 0.8.1 is
+Qwen3.6-35B-A3B-6bit at 0.0833 — which the same rule BARS on lineage (generator lineage qwen,
+`config/model_assignments.yaml#harness_roles.VERIFIER_CROSS_FAMILY`). A new model would be judged by the same coin.
+
+**Fix, in order. (2) NEEDS OWNER WORD.**
+(1) DONE in this commit: both cells corrected, so the measured state is readable at the point of use.
+(2) OWNER DECISION on disposition. For a COMMIT GATE the reviewer does not need to APPROVE — it needs to NEVER FALSELY
+APPROVE. Options: (a) gate on false_approve and route INSUFFICIENT to a human, declaring a false_reject budget (e.g.
+<= 0.35) — today false_reject is measured and gated by NOTHING, which is the asymmetry backwards for a safety metric;
+(b) grow the fixture to ~430 REJECT-gold items, making the ceiling a real discriminator at instrument cost;
+(c) keep the ceiling and accept that the seat may sit empty indefinitely (status quo — it has been empty since
+2026-11-23); (d) record a dated exception per D-3635's `--attest`.
+(3) A DRAW BUDGET — D-3635's freshness mechanism applied to the bench: a model whose last 3 draws under the live ruler
+fail the same cell reads RED and is NOT re-drawn until the instrument or the model changes. Without it, the seventh
+draw costs exactly what the first did and answers nothing.
+(4) The seat's OTHER, cheaper debt: `config/model_roles.yaml#roles.review` reads "no MEASURED receipt on this
+hardware+engine clears this role's gate" and prints the remedy — three `hardware_calibrate.py --record` runs under
+echo-v1. That is SPEED, not accuracy; finishing it moves the seat from CANNOT MEASURE to a real verdict for ~15-20 min
+of engine time, and it is the only part of this bug that can be paid without a decision.
+
+**Evidence:** `governance/r5_review_gate_bench.jsonl` (56 rows, 8 models, 3 rulers), the binomial figures above from a
+three-line script over n=40 / tolerate 4, and `tools/r5_fixture_items` counts (24+16+24+16).

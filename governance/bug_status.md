@@ -2,10 +2,10 @@
 
 Re-derive with `python3 scripts/bug_status.py` (source: `governance/buglog.md`).
 
-**410 open** / 1155 closed / 2 held of 1567 ids.
-**MUST_FIX 410 / WAIVED 0** (D-3613: a decided not-to-fix bug leaves MUST_FIX by a scoped, dated, owner-signed waiver in `config/repair_waivers.yaml`; it stays OPEN in the register, because the register records what happened, not what was decided about it).
+**411 open** / 1155 closed / 2 held of 1568 ids.
+**MUST_FIX 411 / WAIVED 0** (D-3613: a decided not-to-fix bug leaves MUST_FIX by a scoped, dated, owner-signed waiver in `config/repair_waivers.yaml`; it stays OPEN in the register, because the register records what happened, not what was decided about it).
 C15 append-to-handoffs required: **True** (threshold 5).
-Re-take gate (D-3600): **0 new / 352 legacy** open id(s) carry no runnable re-take command
+Re-take gate (D-3600): **1 new / 352 legacy** open id(s) carry no runnable re-take command
 (boundary BUG-1620; the legacy ceiling is shrink-only, so this number may fall and may not rise).
 
 **DIVERGENT 0** open id(s) whose OWN last paragraph claims a
@@ -424,6 +424,7 @@ closure that no header event records (BUG-481). They stay counted OPEN - the hea
 | BUG-1712 | (HIGH, OPEN 2026-11-23) — THE DEEP REVIEWER ABSTAINS ON LARGE FILES BECAUSE THE QUESTION WAS UNDER-SPECIFIED, NOT BECAUSE THE FILE WAS TOO | 2 | yes |
 | BUG-1717 | (HIGH, OPEN 2026-11-23) — `pipeline/build_works.py` IMPORTS THREE HELPERS FROM `scripts/`, A DECLARED LAYERING INVERSION THAT REDS THE | 1 | yes |
 | BUG-1721 | (MED, OPEN 2026-11-23) — A RAIL PRINTS "store census CLEAN" AND EXITS 1: THE VERDICT AND THE EXIT CODE ARE COMPUTED FROM TWO DIFFERENT | 1 | yes |
+| BUG-1727 | (HIGH, OPEN 2026-11-24) — THE REVIEWER SEAT'S PASS/FAIL CELL CANNOT CERTIFY A COMPLIANT REVIEWER: at 40 REJECT-gold items a true-0.10 | 1 | no |
 
 **HELD 2** id(s) the owner has DECIDED not to work now. They are
 not repaired and not hidden: they leave `open` so the burndown means what it says, and they

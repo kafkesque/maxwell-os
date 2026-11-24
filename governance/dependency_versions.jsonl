@@ -18,3 +18,4 @@
 {"id": "goose", "version": "1.59.0", "at": "2026-11-24T08:31:54+00:00", "by": "scripts/check_dependency_drift.py"}
 {"id": "goose", "version": "1.59.0", "at": "2026-11-24T08:32:08+00:00", "by": "scripts/check_dependency_drift.py"}
 {"id": "goose", "version": "1.59.0", "at": "2026-11-24T08:32:30+00:00", "by": "scripts/check_dependency_drift.py"}
+{"id": "goose", "version": "1.60.2", "at": "2026-11-24T09:08:30+00:00", "by": "scripts/check_dependency_drift.py"}

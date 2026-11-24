@@ -195,6 +195,17 @@ tiers:
       unit, BUG-1198 - > 0.10). The fast tier reuses the deep-tier reviewer because there is no
       second cross-family passer yet; only the output budget stays lighter (2000, against the deep cell's own
       number - this sentence used to RESTATE that number as 2600 and would now be a second home for 4000, C12).
+      ⚠️ CORRECTED 2026-11-24 (BUG-1727), dated because the sentence above was TRUE WHEN WRITTEN and is now FALSE:
+      "the only measured gate passer" described 0.8.0rc1 and even there was the BEST DRAW rather than a property
+      (six pass, five fail - same model, same engine, one day). Under the operative ruler (0.8.1, adopted 2026-11-23)
+      gpt-oss-20b has SIX draws and ZERO passes: false_approve 0.125 / 0.125 / 0.150 / 0.1667 / 0.1667 / 0.175 at
+      n=48-80. THIS SEAT HAS NO PASSER. And a passer could not be certified here anyway: at 40 REJECT-gold items a
+      reviewer whose TRUE false_approve is exactly the 0.10 ceiling FAILS the cell 37% of the time (0.125 -> 42.9%
+      pass), so a pass is about a coin flip and a fail is not a measurement of capability - separating 0.10 from
+      0.125 needs ~429 gold items against the 40 in the fixture. The fix is a DISPOSITION decision (OWNER WORD,
+      BUG-1727), not a model purchase: for a commit gate the reviewer does not have to APPROVE, it has to never
+      falsely approve - so the target is false_approve with INSUFFICIENT routed to a human and false_reject budgeted
+      explicitly (it is measured today and gated by nothing).
   deep:
     reviewer: gpt-oss-20b-MXFP4-Q8
     # BUG-1355 (2026-11-08): 2600 -> 4000. THE NUMBER IS THE SMALLEST MEASURED SUFFICIENT BUDGET, NOT A FIT.

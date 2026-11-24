@@ -2,21 +2,21 @@
   "schema_version": "1.2",
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
-  "total_ids": 1570,
-  "open_n": 412,
+  "total_ids": 1571,
+  "open_n": 413,
   "closed_n": 1156,
   "held_n": 2,
   "c15_threshold": 5,
   "c15_must_append_to_handoffs": true,
   "divergent_n": 0,
-  "must_fix_n": 412,
+  "must_fix_n": 413,
   "waived_n": 0,
   "waived": [],
   "waiver_expired": [],
   "waiver_faults": [],
   "waiver_decision": "D-3613",
   "retake_n": {
-    "new_missing": 2,
+    "new_missing": 0,
     "legacy_missing": 352
   },
   "retake_gate_after_id": "BUG-1620",
@@ -4819,8 +4819,8 @@
     {
       "id": "BUG-1727",
       "title": "(HIGH, OPEN 2026-11-24) \u2014 THE REVIEWER SEAT'S PASS/FAIL CELL CANNOT CERTIFY A COMPLIANT REVIEWER: at 40 REJECT-gold items a true-0.10",
-      "events": 2,
-      "retake": false,
+      "events": 3,
+      "retake": true,
       "artifacts": [
         "config/model_assignments.yaml",
         "config/model_roles.yaml",
@@ -4834,12 +4834,24 @@
     {
       "id": "BUG-1728",
       "title": "(MED, OPEN 2026-11-24) \u2014 THE REVIEW SEAT'S REMEDY PRESCRIBES READINGS WHILE THE BLOCKER IS A FAILING GATE: FOUR CLEAN READINGS LATER IT",
-      "events": 1,
-      "retake": false,
+      "events": 2,
+      "retake": true,
       "artifacts": [
         "hardware_calibrate.py",
         "scripts/hardware_calibrate.py",
         "scripts/lib/calib_reading.py"
+      ]
+    },
+    {
+      "id": "BUG-1730",
+      "title": "(HIGH, OPEN 2026-11-24) \u2014 S2'S 22.6 h LINE IS THE SAME DISEASE AS BUG-1729'S 22.5 h ONE, AND THE DELTA WAS NEVER MEASURED: THE POPULATION",
+      "events": 1,
+      "retake": true,
+      "artifacts": [
+        "checkpoint.jsonl",
+        "pipeline/segment_embedding_store.py",
+        "pipeline/stage2_prompts.py",
+        "temp/measure_s2_redelta.py"
       ]
     }
   ],

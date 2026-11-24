@@ -60683,3 +60683,96 @@ for days while the 892 MB that would delete it lay on disk, unexamined — and i
 re-embed at all?") to surface it. The instruments that exist here report; none of them asks what a recurring cost
 WOULD be if a mechanism already in the tree were used. That is a gap in the rail set, not in this fix.
 
+## BUG-1730 (HIGH, OPEN 2026-11-24) — S2'S 22.6 h LINE IS THE SAME DISEASE AS BUG-1729'S 22.5 h ONE, AND THE DELTA WAS NEVER MEASURED: THE POPULATION ALREADY EXTRACTED IS 3,541 CLUSTERS (18.1 h), AND THE GENUINELY NEW TARGETS ARE 1,281 (6.55 h)
+
+**FOUND BY ASKING BUG-1729'S QUESTION ONE STAGE LATER.** D-3638 removed 22.5 h from FT-1 by asking whether a cost
+was COMPUTE or POLICY. The remaining FT-1 line was S2 extraction at 18.4 s/record over ~4,432 clusters ≈ 22.6 h,
+and it had never been asked the same question. MEASURED 2026-11-24 over the live artifacts
+(`temp/measure_s2_redelta.py`, read-only, no engine):
+
+| reading | value |
+|---|---|
+| clusters in `corpus-pass-20261112` S1.5 | 17,905 |
+| convergent (S2's declared population) | **4,537** |
+| S2 records actually produced | 3,773 (3,773 distinct clusters — no cluster produced two) |
+| convergent clusters that produced FBs and need no re-cut | **3,541** (18.1 h of already-paid work) |
+| convergent clusters that NEVER produced an FBs record | **712** |
+| over-cap convergent clusters (BUG-1464 limb 2) | 284, carrying 183,548 segments |
+| extraction TARGETS once the 284 are re-cut | **569** (a split cluster is a DIFFERENT input: its member set changed) |
+| genuinely NEW targets for a re-run | **1,281** |
+| **FT-1 S2 if the whole population is re-extracted** | **23.19 h** |
+| **FT-1 S2 if only the new targets run** | **6.55 h** |
+
+**THREE THINGS THIS EXPOSES, IN ORDER OF CONSEQUENCE.**
+
+1. **THE PRIOR S2 LANE NEVER FINISHED.** 712 convergent clusters produced no record. The directory holds a
+   `LANE_PAUSED` marker. So the population FT-1 is meant to complete is 4,537 and 3,773 were done — the missing 712
+   are not a cache problem, they are owed work, and they are 3.64 h of the 6.55 h above.
+
+2. **16.6 h OF FT-1'S S2 IS REUSABLE-BUT-UNREACHABLE.** S2 resumes from `checkpoint.jsonl` scoped to ONE run id and
+   keyed by `cluster_id`, a LOCATOR (D-3473). A new generation therefore starts with an empty ledger and re-extracts
+   clusters whose INPUT has not changed by a single byte. This is BUG-1729's shape at a stage with a 20x price tag.
+
+3. **THE 4,432 FIGURE IN THE FT-1 GATE DOCUMENT IS NOT THE ARTIFACT'S NUMBER.** The checkpoint carries 4,537
+   convergent. A 105-cluster gap between a document and the store it describes is exactly the class this repo keeps
+   paying for, and it is recorded here rather than silently preferring one of the two readings.
+
+**WHY THE FIX IS NOT "RESUME THE OLD CHECKPOINT".** DECISION-LOG line 2186 already declares that resuming an S2
+checkpoint across generations reuses FBs extracted from OLD chunks — because `cluster_id` is a locator, not an
+identity. That ruling is right and it is precisely why the remedy must be keyed on CONTENT: the extraction INPUT is
+deterministic (stratified first-passage sampling by book, `n_samples` from cohesion, `MAX_CLUSTER_SAMPLES` from
+config, all read in `pipeline/stage2_prompts.py`), so a key over the SAMPLED segment ids in order + cohesion +
+the prompt/code fingerprint is an identity, not a guess. Two clusters with the same key were given the same bytes
+with the same instructions at temp 0.0 — the extraction is the same work and paying twice buys nothing.
+
+**REMEDY SHAPE (not built; the control comes first, as with BUG-1729).**
+A content-addressed EXTRACTION store beside `pipeline/segment_embedding_store.py`, keyed by
+`sha256(model NUL prompt_fingerprint NUL sample_key)` where `sample_key = sha256(ordered sampled segment ids)`.
+Wiring is a lookup before the model call and a write after it. The load-bearing control is NOT a row count: it
+re-extracts two clusters through the store and asserts the stored FBs are byte-identical to a fresh extraction,
+and it asserts a cluster one segment shorter MISSES.
+
+**RE-TAKE (D-3597/D-3600 shape):**
+```
+python3 temp/measure_s2_redelta.py
+```
+
+**NOT OWED YET.** FT-1's gate (BUG-1464 limb 1 → BUG-1700 → BUG-1701) does not include this, and the store is an
+OPTIMISATION of a stage that has not run since it was proven. What IS owed is the number: FT-1 is 6.55 h of S2 plus
+the already-free S1.5, not 45-55 h, and the 45-55 h figure may no longer be quoted.
+
+### BUG-1727 RE-TAKE DECLARED 2026-11-24 — the headline is a POOLED interval, and one command re-derives it
+
+**THE HEADLINE.** `gpt-oss-20b` under engine 0.8.1 pools to **31/208 = 0.1490, one-sided 95% [0.110, 0.196]**, which
+EXCLUDES the 0.10 ceiling — CERTIFIED_FAIL — and the population at which that rate would certify at 80% power is
+**336** REJECT-gold items. No single draw says this; every individual draw straddles the ceiling (D-3636).
+
+**RE-TAKE:**
+```
+python3 scripts/reviewer_seat_resolution.py            # pooled bounds + CERTIFIED_* + gold_to_fail, per (model, ruler)
+```
+It reads `governance/r5_review_gate_bench.jsonl` and changes no verdict (`pass` in the store is untouched). Exit 0 on
+a readable store whether the state is PASS, FAIL or INSUFFICIENT — the STATE is the finding, not the exit code.
+
+**WHY THE RATE ALONE IS NOT THE READING.** An earlier version of this bug's headline was the bare 0.1490. It is
+re-taken here as the interval because the interval is the load-bearing part: 0.1490 from fewer items would have been
+INSUFFICIENT, and calling it a failure then would have been the same error in the other direction.
+
+
+### BUG-1728 RE-TAKE DECLARED 2026-11-24 — the headline is the seat's own WORD, and one command re-derives it
+
+**THE HEADLINE.** Re-derived 2026-11-24 after four clean `--record` runs under engine 0.8.1: the seat table still
+prints **`review  UNCALIBRATED`** while the receipt population reads `MEASURED (n=7)` against a declared minimum of 3
+— and the seat's remedy still says "3 reading(s) is what this seat requires". The blocker is the GATE
+(`r5_review is not True`), not a shortage of readings, so the remedy names the wrong axis.
+
+**RE-TAKE:**
+```
+python3 scripts/hardware_calibrate.py --check          # read-only: re-derives every seat from EXISTING receipts
+```
+Exit 0 and a `review UNCALIBRATED` line IS the reproduction. (Run `--json` for the machine-readable face.)
+
+**WHAT A FIX MUST SHOW.** Not a different verdict — the review seat SHOULD stay UNCALIBRATED while its gate fails
+(that is D-3636's CERTIFIED_FAIL doing its job). What a fix must show is the seat line naming the predicate that
+emptied the pool (`gate_fail`) instead of prescribing readings that cannot fill it.
+

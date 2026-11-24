@@ -543,7 +543,11 @@ stage0:
     docling_per_mb_s: 40    # pdf: allowance per MiB of source (a scanned page is bytes; a text page is few)
     docling_ceiling_s: 1500 # pdf: the largest allowance any single work may claim
     stage_timeout_s: 1800   # the applier's per-book subprocess ceiling; MUST exceed docling_ceiling_s (checked at import)
-    docling_fast_ceiling_s: 300  # born-digital pdf (text-layer probe passes): no OCR/tables — measured 2026-10-18 a 1.3MB book still exceeded 60s, so align to the floor; still 5x under the 1500s OCR ceiling
+    #: BUG-1725 (2026-11-24): `docling_fast_ceiling_s: 300` RETIRED. It was a flat ceiling derived from ONE
+    #: 1.3 MB book; MEASURED on the work it then refused (`MIT Encyclopedia`, 11.5 MiB born-digital): docling
+    #: rc=0 in 318 s, 6.8 MB of markdown - 6% over the flat 300 s, while THIS file's own floor+per_mb term
+    #: allowed 760 s. The born-digital path now keeps the size term; removing OCR is a constant-factor saving,
+    #: not a size-independent one (the same argument this block was written for, one level down).
   #: English-only / convert-text-only (owner 2026-10-18) — THE PDF READER ROUTES BY TEXT LAYER, NOT SUFFIX.
   #: MEASURED 2026-10-18 on the live tranche: docling's default runs --ocr + --tables on EVERY pdf, so a
   #: born-digital book (Goffman, 3.4 MB, 142 selectable chars on page 1) burned its full 436s allowance and failed

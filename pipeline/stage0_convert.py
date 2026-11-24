@@ -50,7 +50,6 @@ from pipeline.pipeline_paths import (
     S0_BUDGET_BASIS,
     S0_CONTAINERS,
     S0_DOCLING_CEILING_S,
-    S0_DOCLING_FAST_CEILING_S,
     S0_DOCLING_FLOOR_S,
     S0_DOCLING_PER_MB_S,
     S0_TEXT_MIN_CHARS,
@@ -452,8 +451,14 @@ def convert_pdf(pdf_path: Path, output_path: Path) -> dict[str, Any]:
     ]
     if chars is not None:
         # born-digital: no OCR, no table structure, no formula enrichment — seconds, not minutes.
+        #: BUG-1725 (2026-11-24): THE FAST PATH KEEPS THE SIZE TERM. It used to be `min(budget, fast_ceiling)` with
+        #: `fast_ceiling = 300 s`, a flat value derived 2026-10-18 from ONE 1.3 MB book ("align to the floor"). MEASURED
+        #: 2026-11-24 by running docling on the exact work that failed: `MIT Encyclopedia of the Cognitive Scie.pdf`,
+        #: 11.5 MiB born-digital, rc=0 in **318 s**, 6.8 MB of markdown. It missed the flat 300 s by 18 s (6%) - and the
+        #: config's OWN size term would have allowed 300 + 40x11.5 = 760 s, 2.4x the measured need. A flat ceiling
+        #: discriminates against long works FIRST, which is the same defect `docling_budget_s` was written to remove one
+        #: level up (BUG-897): removing OCR is a CONSTANT-factor saving, not a size-independent one.
         argv += ["--no-ocr", "--no-tables", "--no-enrich-formula"]
-        budget = min(budget, S0_DOCLING_FAST_CEILING_S)
     try:
         result = subprocess.run(
             argv,

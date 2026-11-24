@@ -12,7 +12,7 @@ measurement so the next act can be a single, attributable one.
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1736 decisions (census stamp d930300656ef473d, 2026-11-23) · 1578 bugs (416 open / 1160 closed / 2 held; highest OPEN = BUG-1735) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1736 decisions (census stamp d930300656ef473d, 2026-11-23) · 1579 bugs (416 open / 1161 closed / 2 held; highest OPEN = BUG-1735) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1736 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 980 · ⚖ ratified 168 | closed: ✅ resolved 457 · ⚪ superseded 27 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1736, D-2987/BUG-765)
 >
@@ -61410,3 +61410,44 @@ of another (checked by `(cluster_id, name)` set containment this turn).
 that cleared the earlier rounds — `verify_annotator_output_20261114.py ONE MODEL ONLY` — reads a path you hand it, so it
 was structurally blind to a file nobody hands it; a directory-shaped hazard needs a directory-shaped check, which the
 tree still does not have (`check_bug_repro.py` is the deferred home for it).
+
+### BUG-1738 FIXED 2026-11-25 — the review sheet's `also_seats` column was empty on all 84 key rows: a column that names a computation nobody ran
+
+**What.** `governance/GOLD_SET_REVIEW_KEY_20261124.csv` shipped with the column `also_seats` — the column whose entire
+purpose is "which other seats found this too" — and **0 of the 84 principle rows carried a value** (MEASURED:
+`Counter({0: 89})` on the split count; the 5 absence rows have nothing to corroborate by construction). The EXTRA
+sheet had it filled; the KEY sheet, the one that becomes the answer key, did not. The owner caught it by reading the
+artefact, not by reading my report.
+
+**Why it is a defect and not an omission of polish.** The sheet is the *instrument* by which the answer key is
+ratified, and a column on it is a claim that the cross-examination happened. A reviewer who sees `also_seats` and an
+empty cell reasonably concludes "no other seat found this", which is the strongest possible claim of uniqueness —
+printed for every row, computed for none. That is BUG-1731's shape (a sentence config asserted and no writer
+enforced) transported into a CSV.
+
+**Fix.** `scripts/build_gold_set_review.py` (new, `--dry-run`/`--json`, crash-safe write, 9 controls): matches each
+row's quote and claim against every other seat's principles of the same bundle (token containment; measured bimodal —
+same sentence scores 0.93-1.00, different sentence 0.10-0.45, so the 0.80 bar sits in an empty gap and was not tuned
+to an answer), fills `also_seats` / `corroborated_n` / `quote_group`, and proposes a verdict under a declared ladder.
+A rebuild preserves a filled `verdict`/`note` (the human's word outranks the machine's) and never drops or renumbers a
+row.
+
+**MEASURED RESULT on the real sheets.** KEY 89 rows: **72 of 84 principles are corroborated by at least one
+independent seat** (row 1, "Design over decision", by all five), the 5 absence rows are vouched by 3-5 seats each, and
+only **12** rows are single-seat. EXTRA 126 rows: 68 corroborated-and-verbatim, 48 single-voice-or-unevidenced, 10
+fabricated. Owner review therefore falls from **215 rows to 60**.
+
+**A SECOND DEFECT FOUND BY THE SAME INSTRUMENT (and this one is about the DENOMINATOR).** 215 rows rest on **187
+distinct sentences**; 18 of the 126 EXTRA rows are sentences Claude already has under a different name. So "126
+principles Claude missed" overstates the recall gap, and a row-based denominator would credit a pipeline **twice** for
+reproducing one sentence once. Fixed by writing `quote_group` on every row: the answer key can now be scored per
+principle OR per distinct sentence (187 + 5 absence), and the converter must declare which one the bar uses.
+
+**THE ONE-SENTENCE ROOT CAUSE (the WORTH rule, applied again).** The instrument that cleared the earlier sheets —
+`verify_annotator_output_20261114.py` — verifies QUOTES against the corpus; it answers "is this text real", and the
+column asked "is this text corroborated", a different question with no reader, so nothing ever noticed the silence.
+
+**verifier:** `python3 -m pytest tests/test_build_gold_set_review.py -q` → 9 passed, including
+`test_a_seat_never_corroborates_itself` (the trap this build actually hit: the sheet says `claude`, the file is
+`claude_003`, so a spelling comparison made Claude corroborate its own 84 rows at score 1.000 — caught on the first
+dry run, before any sheet was written) and `test_a_rebuild_preserves_the_humans_word_and_every_row`.

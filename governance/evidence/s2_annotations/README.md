@@ -148,8 +148,10 @@ present in the main file). `annotate_fanout.py`'s own rule is *the seat is the m
 future script that globs `*.jsonl` in this directory would count Kimi **twice** and inflate cross-seat agreement by
 construction — the same defect class as the JOIN TRAP above, and equally silent. It is now
 `kimi_003_DUPLICATE_subset.jsonl.disabled`, which keeps the evidence on disk while removing it from any `*.jsonl`
-sweep. Nothing reads that file by name; the ACTIVE annotator index in this directory is 6 files — claude 40/40, chatgpt
-40/40, nvidia-550b 40/40, groq-120b 39/40, gemini 18/40, kimi 17/40.
+sweep. Nothing reads that file by name; the ACTIVE annotator index in this directory is **7** files — claude 40/40,
+chatgpt 40/40, nvidia-550b 40/40, groq-120b 39/40, gemini 18/40, kimi 17/40, zai-glm45 2/40. (An earlier revision of
+this note said "6" and silently dropped the Z.AI seat; corrected here, because a seat count that loses a seat is the
+same class of defect as the duplicate that started this section.)
 
 Rule for the recall measurement: normalise the id (`cluster_\1`) on BOTH sides before comparing, and assert the join
 returns 40 of 40 before any recall number is computed — a silent 2/40 drop inflates recall by construction.

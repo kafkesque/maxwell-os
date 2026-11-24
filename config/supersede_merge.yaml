@@ -70,7 +70,7 @@ supersede:
   successor:
     decisive_criterion: max_evidence_overlap
     overlap_unit: normalised_evidence_passage
-    tie_break: ascending_identity_key
+    tie_break: ascending_fb_id
     full_set_recorded_in: receipt
     refuse_zero_overlap: true
     instrument: pipeline/retire_successors.py

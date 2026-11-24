@@ -245,6 +245,12 @@ def plan_merge(previous: list[dict], incoming: list[dict], books: list[str]) -> 
         normalised name from the same book, otherwise stale_source (the concept did not come back).
 
     Stable input order is preserved so two runs over the same data produce byte-identical plans.
+
+    POINTER SEMANTIC (BUG-1735, 2026-11-24). `superseded_by` on the plan rows below is an `identity_key` — a
+    CONCEPT pointer into `incoming` — because the successor is an UNCOMMITTED record that has no `fb_id` yet. It is
+    NOT the row-pointer `pipeline/retire_rows` requires (`WHERE fb_id = ?`): the wiring that applies this plan must
+    resolve `identity_key -> fb_id` against the committed new generation BEFORE calling `retire_rows`. Feeding these
+    `superseded_by` values straight into `retire_rows` would refuse every one (a pointer to no committed row).
     """
     scope = {b.strip() for b in books if str(b).strip()}
     incoming_keys = {identity_key(r.get("name", ""), r.get("source_ids")) for r in incoming}

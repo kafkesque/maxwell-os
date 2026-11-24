@@ -45,8 +45,8 @@ def test_decisive_picked_by_max_overlap():
     assert plan["overlaps"][plan["superseded_by"]] == 3
 
 
-def test_tie_break_by_identity_key_is_deterministic():
-    """Equal overlap is broken by ascending identity_key, so the same input is byte-identical every run."""
+def test_tie_break_by_fb_id_is_deterministic():
+    """Equal overlap is broken by ascending fb_id, so the same input is byte-identical every run."""
     retired = [_row("r1", "Old Principle", ["Evidence A"])]
     successors = [
         _fb("s1", "Tie B", ["Evidence A"]),
@@ -56,7 +56,7 @@ def test_tie_break_by_identity_key_is_deterministic():
     second = retire_successors(retired, successors)
     assert first == second
     keys = list(first[0]["overlaps"])
-    # the decisive key must be the SMALLEST identity_key among the tied successors
+    # the decisive key must be the SMALLEST fb_id among the tied successors
     assert first[0]["superseded_by"] == min(keys)
 
 

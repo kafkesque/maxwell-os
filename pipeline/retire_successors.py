@@ -2,12 +2,12 @@
 """pipeline/retire_successors.py — BUG-1735: the successor-join instrument.
 
 WHY THIS MODULE EXISTS (the defect it closes, MEASURED 2026-11-24). The approved retirement (D-3640,
-`pipeline/retire_rows.py`) writes `superseded_by` as ONE identity_key, but the re-cluster dissolves an
+`pipeline/retire_rows.py`) writes `superseded_by` as ONE scalar pointer, but the re-cluster dissolves an
 over-cap cluster into 2 or 3 successor parts for EVERY one of the 284 measured clusters (0 of 284 has a
 true 1:1 successor). A single pointer is therefore a false provenance claim on every retired row: it
 asserts the concept is carried by ONE successor when it is carried by two or three, and silently drops
 the rest. This module computes, for each retired row, the DECISIVE successor (greatest evidence overlap,
-deterministic tie-break by `identity_key`) AND the FULL successor set, so the scalar `superseded_by`
+deterministic tie-break by `fb_id`) AND the FULL successor set, so the scalar `superseded_by`
 column stops being asked to carry a set: the row keeps a true pointer, the receipt keeps the truth about
 the others (see config/supersede_merge.yaml#supersede.successor).
 
@@ -18,15 +18,13 @@ WHAT THIS IS, AND IS NOT.
   * It REFUSES, never defaults. The one case that means the concept did NOT survive the re-cut is "the
     retired row's evidence matches NO successor"; that must raise, not quietly pick an arbitrary row.
   * It never merges and never re-keys. Successor identity is taken from the rows the caller passes
-    (`identity_key`), never re-derived from the retired row, because a guessed successor is a false claim
+    (`fb_id`), never re-derived from the retired row, because a guessed successor is a false claim
     of provenance with a receipt attached (D-3640 clause 3).
 """
 from __future__ import annotations
 
 import re
 from typing import Any
-
-from pipeline.supersede_merge import identity_key
 
 
 class SuccessorRefused(RuntimeError):
@@ -58,8 +56,19 @@ def evidence_overlap(a: dict[str, Any], b: dict[str, Any]) -> int:
 
 
 def _successor_key(record: dict[str, Any]) -> str:
-    """The identity_key of a successor, the SAME derivation `retire_rows` writes into `superseded_by`."""
-    return identity_key(record.get("name", ""), record.get("source_ids"))
+    """The successor's fb_id — the value `retire_rows` validates (`WHERE fb_id = ?`) and writes into `superseded_by`.
+
+    BUG-1735 addendum (2026-11-24): this used to return `identity_key(name, source_ids)` — a CONCEPT key, not a row
+    pointer — on the false premise that `retire_rows` "requires" identity_key. `retire_rows` refuses any successor it
+    cannot resolve as fb_id, so an identity_key here would make the handoff refuse all 226 rows. `superseded_by` is a
+    provenance pointer to a COMMITTED ROW, so it holds the fb_id; the full successor set lives in the receipt.
+    """
+    fb_id = record.get("fb_id")
+    if not str(fb_id or "").strip():
+        raise SuccessorRefused(
+            "retire_successors: a successor record carries no fb_id — `superseded_by` is a row pointer, not a "
+            "concept key, and cannot be minted from name+source_ids alone (BUG-1735)")
+    return str(fb_id)
 
 
 def retire_successors(
@@ -70,13 +79,13 @@ def retire_successors(
 
     For each retired row the successor set is every successor FB whose evidence_passages share at least
     one normalised passage with the retired row; the DECISIVE successor is the one with the GREATEST
-    overlap, ties broken deterministically by ascending identity_key. A retired row whose evidence
+    overlap, ties broken deterministically by ascending fb_id. A retired row whose evidence
     matches NO successor raises `SuccessorRefused` — the one case that means the concept did not survive.
 
     Returns, in stable input order, one plan row per retired row:
       {fb_id, superseded_by, successor_set, overlaps}
-    where `superseded_by` is the decisive successor's identity_key, `successor_set` is the sorted list of
-    every successor's identity_key (overlap > 0), and `overlaps` maps each successor identity_key to its
+    where `superseded_by` is the decisive successor's fb_id, `successor_set` is the sorted list of
+    every successor's fb_id (overlap > 0), and `overlaps` maps each successor fb_id to its
     overlap count. Pure: no I/O, no clock, byte-identical on identical input.
     """
     if not retired_rows:
@@ -102,7 +111,7 @@ def retire_successors(
                 f"successor — the concept did not survive the re-cut; refusing rather than minting a false pointer"
             )
 
-        # Decisive = greatest overlap; tie broken by ascending identity_key (deterministic, stable).
+        # Decisive = greatest overlap; tie broken by ascending fb_id (deterministic, stable).
         decisive = min(overlaps, key=lambda k: (-overlaps[k], k))
         plan.append({
             "fb_id": row_id,

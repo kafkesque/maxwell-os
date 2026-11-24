@@ -62,6 +62,18 @@ supersede:
     superseded_by: TEXT
     superseded_at: TEXT
     provenance_anchor: TEXT
+  #: BUG-1735 (measured 2026-11-24, 284/284): an over-cap cluster re-cuts into 2-3 successor parts, so
+  #: `superseded_by` — a SINGLE TEXT column — cannot carry the truth that a concept is carried by two or
+  #: three successors. The column keeps the DECISIVE successor; the FULL set lives in the retirement
+  #: RECEIPT. A `superseded_by` that names a successor with ZERO evidence overlap is a dangling pointer of
+  #: a subtler kind (it points at a row, but not at the concept) and is refused by the writer (D-3640 cl. 3).
+  successor:
+    decisive_criterion: max_evidence_overlap
+    overlap_unit: normalised_evidence_passage
+    tie_break: ascending_identity_key
+    full_set_recorded_in: receipt
+    refuse_zero_overlap: true
+    instrument: pipeline/retire_successors.py
 
 near_duplicate:
   #: WHY THIS IS A FLAG AND NOT A MERGE. D-3476 withdrew "a reworded principle resolves to the same identity": a

@@ -12,11 +12,11 @@ measurement so the next act can be a single, attributable one.
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1728 decisions (census stamp a31b33a80abf167a, 2026-11-19) · 1555 bugs (409 open / 1144 closed / 2 held; highest OPEN = BUG-1712) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1736 decisions (census stamp d930300656ef473d, 2026-11-23) · 1576 bugs (417 open / 1157 closed / 2 held; highest OPEN = BUG-1735) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1728 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 973 · ⚖ ratified 168 | closed: ✅ resolved 456 · ⚪ superseded 27 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1728, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1736 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 980 · ⚖ ratified 168 | closed: ✅ resolved 457 · ⚪ superseded 27 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1736, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 409 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 14 · 🟧 HIGH 127 · 🟨 MED 214 · 🟩 LOW 54 · UNLABELLED 0 (BUG-757) of 409 open.
+> Open BUGS by severity (population = the census's 417 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 14 · 🟧 HIGH 131 · 🟨 MED 216 · 🟩 LOW 56 · UNLABELLED 0 (BUG-757) of 417 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -69,7 +69,7 @@ measurement so the next act can be a single, attributable one.
 >
 > **Open bugs, most severe first:** 🟥 BUG-1679 · 🟥 BUG-264 · 🟥 BUG-464 · 🟥 BUG-465 · 🟥 BUG-468 · 🟥 BUG-475 · 🟥 BUG-484 · 🟥 BUG-524 · 🟥 BUG-559 · 🟥 BUG-638 · 🟥 BUG-642 · 🟥 BUG-650.
 >
-> _the face is a VIEW: 12 of 409 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 417 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 <!-- GOV-INDEX:END -->
 
 <!-- GOV-HISTORY:START (D-2981/D-2986) - below this line a face makes NO LIVE CLAIM: the INDEX sections are declared HAND INDEXES (row-joined on every run of the rail, never the authority) and the rest is DATED HISTORY (append-only). The DERIVED block above is the ONE authority for the current state. -->
@@ -60923,7 +60923,7 @@ fixture, and `check_supersede_merge.py`'s summary line must stop claiming more t
 
 ---
 
-### BUG-1732 OPEN 2026-11-24 — a DELTA run and the declared book-anchor retirement are mutually destructive: wiring `plan_merge` into S6 would retire ~61% of the served corpus and `conservation()` would call it arithmetic
+### BUG-1732 OPEN (HIGH) 2026-11-24 — a DELTA run and the declared book-anchor retirement are mutually destructive: wiring `plan_merge` into S6 would retire ~61% of the served corpus and `conservation()` would call it arithmetic
 
 **THE TWO MECHANISMS, EACH RIGHT ALONE.**
 1. `pipeline/supersede_merge.plan_merge(previous, incoming, books)` retires a previous row as `stale_source` when its

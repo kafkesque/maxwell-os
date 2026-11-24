@@ -4866,7 +4866,7 @@
     },
     {
       "id": "BUG-1732",
-      "title": "OPEN 2026-11-24 \u2014 a DELTA run and the declared book-anchor retirement are mutually destructive: wiring `plan_merge` into S6 would retire",
+      "title": "OPEN (HIGH) 2026-11-24 \u2014 a DELTA run and the declared book-anchor retirement are mutually destructive: wiring `plan_merge` into S6 would",
       "events": 1,
       "retake": true,
       "artifacts": [

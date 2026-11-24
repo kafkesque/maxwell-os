@@ -427,7 +427,7 @@ closure that no header event records (BUG-481). They stay counted OPEN - the hea
 | BUG-1727 | (HIGH, OPEN 2026-11-24) — THE REVIEWER SEAT'S PASS/FAIL CELL CANNOT CERTIFY A COMPLIANT REVIEWER: at 40 REJECT-gold items a true-0.10 | 3 | yes |
 | BUG-1728 | (MED, OPEN 2026-11-24) — THE REVIEW SEAT'S REMEDY PRESCRIBES READINGS WHILE THE BLOCKER IS A FAILING GATE: FOUR CLEAN READINGS LATER IT | 2 | yes |
 | BUG-1730 | (HIGH, OPEN 2026-11-24) — S2'S 22.6 h LINE IS THE SAME DISEASE AS BUG-1729'S 22.5 h ONE, AND THE DELTA WAS NEVER MEASURED: THE POPULATION | 3 | yes |
-| BUG-1732 | OPEN 2026-11-24 — a DELTA run and the declared book-anchor retirement are mutually destructive: wiring `plan_merge` into S6 would retire | 1 | yes |
+| BUG-1732 | OPEN (HIGH) 2026-11-24 — a DELTA run and the declared book-anchor retirement are mutually destructive: wiring `plan_merge` into S6 would | 1 | yes |
 | BUG-1733 | OPEN (LOW) 2026-11-24 — a measuring instrument emits a file shaped like an S1.5 checkpoint with a subset schema and a different | 1 | yes |
 | BUG-1734 | OPEN (LOW) 2026-11-24 — the width-raise condition names "a passing determinism control", and until today nothing in the tree could RUN one; | 1 | no |
 | BUG-1735 | OPEN (HIGH) 2026-11-24 — the approved retirement's successor pointer is 1:1, and the re-cut is 1:2 or 1:3 for EVERY one of the 284 | 1 | no |

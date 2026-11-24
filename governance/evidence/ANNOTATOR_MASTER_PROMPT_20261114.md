@@ -5,12 +5,16 @@ receives it correctly replies that there is nothing to annotate (that happened).
 bundle is one self-contained file per bundle:
 
 ```
-governance/evidence/annotator_bundles/row_01_cluster_12164.md   ...   row_40_cluster_9650.md
+governance/evidence/annotator_bundles_txt/bundle_01_cluster_12164.txt   ...   bundle_40_cluster_9650.txt
 ```
 
-Open one, copy everything BELOW its header line, paste. That is the whole instruction.
+Each `.txt` bundle ALREADY merges the full instructions (TASK + SIX RULES + output format + calibration examples) with
+its passages, so the bundle IS the prompt. Open one, copy its ENTIRE content, paste into the model. That is the whole
+instruction — do NOT paste this master-prompt file, and no separate prompt is needed.
+(CORRECTED 2026-11-24: the path was previously written as `annotator_bundles/row_XX_cluster_XXX.md`, which never
+existed — the directory is `annotator_bundles_txt/`, files are `.txt`, named `bundle_XX_cluster_XXX.txt`.)
 
-Status: **ready to run (via annotator_bundles/, not via this file).** Designed 2026-11-14 in response to the owner's question *"can the annotation be delegated
+Status: **ready to run (via annotator_bundles_txt/, not via this file).** Designed 2026-11-14 in response to the owner's question *"can the annotation be delegated
 to other LLMs?"* The answer that survived scrutiny is **yes as a SCREENING instrument, no as a gold standard**, and
 this file is the instrument.
 

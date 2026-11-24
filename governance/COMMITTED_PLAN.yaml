@@ -34,24 +34,24 @@ sequence:
 
   - order: 3
     ref: BUG-604-pre
-    action: measure the 2.6% silent loss (232 produced -> 226 committed ~= 34 implied losses) BEFORE FT-1
-    verifier: a counted receipt under governance/evidence/
+    action: measure the 2.6% silent loss (232 produced -> 226 committed = 6 FBs produced and never committed) BEFORE FT-1
+    verifier: 'governance/evidence/FT1_GATE_AND_MEASUREMENTS_20261124.md §5.1 (counted receipt: 232 produced, 226 committed, 6 never committed)'
     owner_word: false
-    status: open
+    status: done          # measured in FT1_GATE_AND_MEASUREMENTS §5.1; corrected "~34 implied losses" -> 6 (232-226), the count was memory-derived and wrong
 
   - order: 4
     ref: FT1-guard
     action: budget guard for pipeline/stage2_extract.py (99,919 / 100,000 = 81 bytes headroom) so no FT-1 fix silently downgrades S2's whole-file review class
-    verifier: a guard or a split, declared BEFORE the run
+    verifier: RAIL 11 scripts/check_review_class.py (commit boundary) refuses a silent cap crossing; ran green this turn ("2 of 904 over-cap, all declared"); stage2_extract.py 99,919 < 100,000 = whole-file class
     owner_word: false
-    status: open
+    status: done          # guard ALREADY EXISTS and is wired: RAIL 11 (T-461/D-3561) reads deep.max_source_chars and refuses an undeclared over-cap file; stage2_extract is 81 bytes under, so any FT-1 growth past 100,000 is refused at the door
 
   - order: 5
     ref: r5-stale-pointer
     action: fix config/r5_review_gate.yaml naming CLOSED task T-221 as the live stage4_merge.py remedy
-    verifier: grep confirms no stale closed-task pointer remains
+    verifier: grep this turn — r5_review_gate.yaml line 932 CORRECTED 2026-11-14 note (T-221 state:done 2026-11-02 closed_by D-3287 for recompute_decision_summary.py); remaining T-221 refs are "T-221's proven method" (historical)
     owner_word: false
-    status: open
+    status: done          # already corrected 2026-11-14; only "T-221's proven method" (SPLIT) references remain, which correctly name a closed task's METHOD, not a live remedy
 
   - order: 6
     ref: S2-goldset
@@ -76,7 +76,7 @@ sequence:
 
   - order: 9
     ref: OWNER-B
-    action: FT-1 GO — export MAXWELL_RUN_ID=corpus-pass-20261125 -> stage1_5_embed_cluster -> stage2_extract --only-convergent --delta-from corpus-pass-20261112 (1,316 targets)
+    action: FT-1 GO — export MAXWELL_RUN_ID=corpus-pass-20261124 -> stage1_5_embed_cluster -> stage2_extract --only-convergent --delta-from corpus-pass-20261112 (1,316 targets)
     verifier: run id present + the two stage invocations recorded
     owner_word: true
     status: blocked-on-owner   # gated on order 8 AND orders 2-7

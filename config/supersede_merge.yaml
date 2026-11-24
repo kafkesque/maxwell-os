@@ -17,7 +17,7 @@
 schema_version: '1.0'
 decision: D-3473
 amended_by: D-3476
-bug: [BUG-700, BUG-1468, BUG-1432]
+bug: [BUG-700, BUG-1468, BUG-1432, BUG-1732, BUG-1735]
 task: T-392
 module: pipeline/supersede_merge.py
 rail: scripts/check_supersede_merge.py
@@ -74,6 +74,28 @@ supersede:
     full_set_recorded_in: receipt
     refuse_zero_overlap: true
     instrument: pipeline/retire_successors.py
+
+  merge_scope:
+    #: BUG-1732 (MEASURED 2026-11-24): the RETIREMENT SCOPE of a generation is its TARGET SET, not a book anchor.
+    #: `plan_merge` retires a row as `stale_source` when its book is in scope and its identity did not come back —
+    #: which is correct ONLY when every row of that book was actually re-read. Under a DELTA run `incoming` omits
+    #: every cluster the delta skipped ON PURPOSE, so "absent from incoming" stops meaning "did not survive" and
+    #: starts meaning "was not attempted": at least 3,401 - 1,316 = 2,085 rows (61.3%) would be retired by a run that
+    #: never re-read them, and `conservation()` satisfies its identity exactly while they leave. A row may therefore
+    #: be retired only if the extraction unit that produced it was IN the target set.
+    #:
+    #: THE TWO KINDS ARE DECLARED, NEVER INFERRED, because the difference is not visible in the data: a delta's
+    #: `incoming` is a perfectly well-formed full re-extraction of the 1,316 clusters it targeted.
+    kinds: [full, delta]
+    #: A delta plan MUST name the set of extraction units it re-attempted; a full plan must NOT (the contradiction is
+    #: refused in both directions, so neither kind can silently borrow the other's rule).
+    delta_needs: re_attempted
+    #: The field on a stored row that names the extraction unit(s) that produced it. The exact key already exists —
+    #: no new column, no migration, no re-key.
+    row_unit_field: source_clusters
+    #: What a row outside the target set becomes. NOT `untouched` (that means "its book was not in scope"); a skipped
+    #: row is one the run has nothing to say about, which is a different fact and gets its own bucket.
+    skipped_bucket: skipped
 
 near_duplicate:
   #: WHY THIS IS A FLAG AND NOT A MERGE. D-3476 withdrew "a reworded principle resolves to the same identity": a

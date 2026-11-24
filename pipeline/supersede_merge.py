@@ -31,6 +31,7 @@ from __future__ import annotations
 import hashlib
 import json
 import re
+from collections.abc import Collection
 from dataclasses import dataclass, field
 from functools import lru_cache
 from pathlib import Path
@@ -49,6 +50,15 @@ CONFIG_PATH = ROOT / "config" / "supersede_merge.yaml"
 STATE_SERVED = "served"
 STATE_SUPERSEDED = "superseded"
 STATE_STALE_SOURCE = "stale_source"
+
+
+class MergePlanRefused(RuntimeError):
+    """A plan was refused before it was computed, and the message names the declaration that is missing.
+
+    BUG-1732: `plan_merge`'s retirement rule is destructive, so a run that cannot say WHAT it re-attempted must not
+    be planned at all. Refusing here is the only place the difference is still visible — once a plan exists, its
+    `stale_source` bucket is indistinguishable from an honest one (conservation satisfies its identity either way).
+    """
 
 
 @lru_cache(maxsize=1)
@@ -89,6 +99,22 @@ def successor_contract() -> dict:
         raise ValueError(
             "supersede_merge: config carries no `supersede.successor` block — the retirement act derives its "
             "cardinality refusals from it (BUG-1735), so an absent block is a hard fault (C12/C16)")
+    return dict(block)
+
+
+@lru_cache(maxsize=1)
+def merge_scope_contract() -> dict:
+    """Return the DECLARED retirement-scope contract (config/supersede_merge.yaml#supersede.merge_scope).
+
+    BUG-1732: the merging ACT and the delta's SKIP SET are mutually destructive when neither is declared, so the
+    kind of run is a declaration the caller states and this accessor supplies the vocabulary — never a default and
+    never an inference, because a delta's `incoming` is indistinguishable from a full re-extraction of its targets.
+    """
+    block = _config()["supersede"].get("merge_scope")
+    if not isinstance(block, dict) or not block:
+        raise ValueError(
+            "supersede_merge: config carries no `supersede.merge_scope` block — `plan_merge` derives its retirement "
+            "scope from it (BUG-1732), so an absent block is a hard fault (C12/C16)")
     return dict(block)
 
 
@@ -230,18 +256,28 @@ class MergePlan:
     untouched: list[dict] = field(default_factory=list)
     near_duplicates: list[dict] = field(default_factory=list)
     books: list[str] = field(default_factory=list)
+    #: BUG-1732: rows the run has NOTHING TO SAY ABOUT — their extraction unit was skipped by the delta. A separate
+    #: bucket from `untouched` on purpose: "its book was out of scope" and "the delta skipped its cluster" are
+    #: different facts, and folding them together is how a skipped population gets read as an unchanged one.
+    skipped: list[dict] = field(default_factory=list)
+    #: The declared kind of run this plan was computed for (config/supersede_merge.yaml#supersede.merge_scope).
+    run_kind: str = ""
+    #: The extraction units the caller declared re-attempted (delta only; empty for a full run).
+    re_attempted: int = 0
 
     def summary(self) -> dict:
         """Return the counts a receipt carries (no derived arithmetic is hidden in prose)."""
         return {"new": len(self.new), "identical": len(self.identical), "superseded": len(self.superseded),
                 "stale_source": len(self.stale_source), "untouched": len(self.untouched),
-                "near_duplicates": len(self.near_duplicates), "books": self.books}
+                "skipped": len(self.skipped), "near_duplicates": len(self.near_duplicates),
+                "books": self.books, "run_kind": self.run_kind, "re_attempted": self.re_attempted}
 
     def conservation(self, served_before: int) -> dict:
         """Return the arithmetic T-392 clause 3 asserts: served_before + new - superseded == served_after.
 
         `stale_source` rows LEAVE the served population too (nothing replaced them), so the identity that must hold
-        is served_before + new - superseded - stale_source == served_after. The figure is returned as VALUES plus
+        is served_before + new - superseded - stale_source == served_after. `skipped` (BUG-1732) does NOT appear in
+        the identity because a skipped row was never re-read: it stays `served`, so it is on both sides unchanged. The figure is returned as VALUES plus
         `explained_delta`, so a rail can compare two independently computed sides rather than trusting this one.
         """
         retired = len(self.superseded) + len(self.stale_source)
@@ -251,14 +287,30 @@ class MergePlan:
                 "unexplained_delta": 0}
 
 
-def plan_merge(previous: list[dict], incoming: list[dict], books: list[str]) -> MergePlan:
-    """Return the supersede plan for re-extracting `books` over the rows already `previous` (pure, no I/O).
+def plan_merge(
+    previous: list[dict],
+    incoming: list[dict],
+    books: list[str],
+    *,
+    run_kind: str | None = None,
+    re_attempted: Collection[str] | None = None,
+) -> MergePlan:
+    """Return the supersede plan for a run over the rows already `previous` (pure, no I/O).
 
-    THE THREE OUTCOMES FOR A PREVIOUS ROW, and nothing else (T-392 clauses 1-2):
+    THE OUTCOMES FOR A PREVIOUS ROW, and nothing else (T-392 clauses 1-2, BUG-1732):
+      * its identity key appears among `incoming`          -> identical / superseded (it WAS re-read: the incoming
+        record is the proof, so a wrongly declared target set can never retire or skip a row that visibly returned);
+      * a DELTA run whose extraction unit it belongs to was SKIPPED -> skipped (the run has nothing to say about it);
       * its book was NOT re-extracted                      -> untouched;
-      * its identity key appears among `incoming`          -> identical (an unchanged book produces zero new rows);
       * its book WAS re-extracted                          -> superseded when an incoming row carries the same
         normalised name from the same book, otherwise stale_source (the concept did not come back).
+
+    THE RUN KIND IS DECLARED, NEVER INFERRED (BUG-1732, MEASURED 2026-11-24). `run_kind` must name one of the
+    declared kinds (`config/supersede_merge.yaml#supersede.merge_scope.kinds`). A `delta` plan MUST name the set of
+    extraction units it re-attempted and a `full` plan MUST NOT name one — refused in BOTH directions, because the
+    two rules are not interchangeable: under a delta, "absent from incoming" means "was not attempted", and reading
+    it as "did not survive" would retire at least 2,085 of 3,401 served rows (61.3%) while `conservation()` reported
+    a clean identity. There is no default: a plan that cannot say what it re-read is not planned at all.
 
     Stable input order is preserved so two runs over the same data produce byte-identical plans.
 
@@ -268,6 +320,31 @@ def plan_merge(previous: list[dict], incoming: list[dict], books: list[str]) -> 
     resolve `identity_key -> fb_id` against the committed new generation BEFORE calling `retire_rows`. Feeding these
     `superseded_by` values straight into `retire_rows` would refuse every one (a pointer to no committed row).
     """
+    contract = merge_scope_contract()
+    kinds = [str(k) for k in (contract.get("kinds") or [])]
+    if str(run_kind or "") not in kinds:
+        raise MergePlanRefused(
+            f"plan_merge: run_kind {run_kind!r} is not one of the DECLARED kinds {kinds} — a destructive retirement "
+            f"rule cannot be chosen by default (BUG-1732); the caller states whether this run re-read EVERYTHING or "
+            f"only a target set")
+    unit_field = str(contract.get("row_unit_field") or "source_clusters")
+    units: frozenset[str] | None = None
+    if run_kind == "delta":
+        if re_attempted is None:
+            raise MergePlanRefused(
+                "plan_merge: a `delta` plan MUST name the extraction units it re-attempted — without that set every "
+                "row the delta skipped looks like a concept that did not survive, and ~61% of the served corpus "
+                "would be retired by a run that never re-read it (BUG-1732)")
+        units = frozenset(str(u).strip() for u in re_attempted if str(u).strip())
+        if not units:
+            raise MergePlanRefused(
+                "plan_merge: the declared re-attempted set is EMPTY — a delta that re-read nothing retires nothing, "
+                "and a plan computed over it looks exactly like a successful one (BUG-1732)")
+    elif re_attempted is not None:
+        raise MergePlanRefused(
+            "plan_merge: `re_attempted` was given for a `full` run — the two rules contradict: a full run re-read "
+            "every book in scope, so every row of a scoped book was re-attempted by definition (BUG-1732)")
+
     scope = {b.strip() for b in books if str(b).strip()}
     incoming_keys = {identity_key(r.get("name", ""), r.get("source_ids")) for r in incoming}
     incoming_digests = {identity_key(r.get("name", ""), r.get("source_ids")): content_digest(r) for r in incoming}
@@ -275,7 +352,7 @@ def plan_merge(previous: list[dict], incoming: list[dict], books: list[str]) -> 
     for rec in incoming:
         incoming_names.setdefault(normalize_name(rec.get("name", "")), []).append(rec)
 
-    plan = MergePlan(books=sorted(scope))
+    plan = MergePlan(books=sorted(scope), run_kind=str(run_kind), re_attempted=len(units or ()))
     for rec in previous:
         row_books = {b.strip() for b in _as_list(rec.get("source_books")) + _as_list(rec.get("primary_source"))}
         key = identity_key(rec.get("name", ""), rec.get("source_ids"))
@@ -286,6 +363,12 @@ def plan_merge(previous: list[dict], incoming: list[dict], books: list[str]) -> 
             # Same concept, same sources, DIFFERENT body: a new generation of one row (SCD Type 2), not a new
             # concept. It is retired here and re-written by the caller under the same identity.
             plan.superseded.append({**rec, "superseded_by": key, "reason": "body_changed"})
+            continue
+        if units is not None and not (set(_as_list(rec.get(unit_field))) & units):
+            #: BUG-1732: the delta SKIPPED this row's extraction unit, so this run has nothing to say about it.
+            #: Checked AFTER the identity tests above: a row that came back in `incoming` is proof it was re-read,
+            #: so a wrongly declared target set can never retire or skip a row that visibly returned.
+            plan.skipped.append(rec)
             continue
         if not (row_books & scope):
             plan.untouched.append(rec)

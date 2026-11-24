@@ -3,13 +3,13 @@
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
   "total_ids": 1576,
-  "open_n": 417,
-  "closed_n": 1157,
+  "open_n": 416,
+  "closed_n": 1158,
   "held_n": 2,
   "c15_threshold": 5,
   "c15_must_append_to_handoffs": true,
   "divergent_n": 0,
-  "must_fix_n": 417,
+  "must_fix_n": 416,
   "waived_n": 0,
   "waived": [],
   "waiver_expired": [],
@@ -4865,15 +4865,6 @@
       ]
     },
     {
-      "id": "BUG-1732",
-      "title": "OPEN (HIGH) 2026-11-24 \u2014 a DELTA run and the declared book-anchor retirement are mutually destructive: wiring `plan_merge` into S6 would",
-      "events": 1,
-      "retake": true,
-      "artifacts": [
-        "pipeline/s2_delta.py"
-      ]
-    },
-    {
       "id": "BUG-1733",
       "title": "OPEN (LOW) 2026-11-24 \u2014 a measuring instrument emits a file shaped like an S1.5 checkpoint with a subset schema and a different",
       "events": 1,
@@ -6077,7 +6068,8 @@
     "BUG-1725",
     "BUG-1726",
     "BUG-1729",
-    "BUG-1731"
+    "BUG-1731",
+    "BUG-1732"
   ],
   "held": [
     {

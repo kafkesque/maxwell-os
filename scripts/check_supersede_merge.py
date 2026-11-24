@@ -75,7 +75,7 @@ def fixture_incoming_repaired() -> list[dict]:
 
 def check_idempotent(previous: list[dict], incoming: list[dict], bugs: list[str]) -> None:
     """Clause 1: an unchanged book produces zero new rows and zero retirement."""
-    plan = sm.plan_merge(previous, incoming, ["BookA"])
+    plan = sm.plan_merge(previous, incoming, ["BookA"], run_kind="full")
     if plan.new:
         bugs.append(f"clause 1: an UNCHANGED book produced {len(plan.new)} new row(s) — re-extraction is not "
                     f"idempotent, so every repair multiplies the corpus")
@@ -85,7 +85,7 @@ def check_idempotent(previous: list[dict], incoming: list[dict], bugs: list[str]
 
 def check_repaired(previous: list[dict], incoming: list[dict], bugs: list[str]) -> None:
     """Clause 2: every earlier row naming the repaired book is retired, and nothing else moves."""
-    plan = sm.plan_merge(previous, incoming, ["BookA"])
+    plan = sm.plan_merge(previous, incoming, ["BookA"], run_kind="full")
     book_a = {r["fb_id"] for r in previous if r["source_books"] == ["BookA"]}
     retired = {r["fb_id"] for r in plan.superseded + plan.stale_source}
     if not book_a <= retired:
@@ -122,7 +122,7 @@ def check_near_duplicate(previous: list[dict], bugs: list[str]) -> None:
     reworded = [{"name": "Framing Influence on Choice", "source_ids": ["s9"], "source_books": ["BookD"],
                  "definition": "Choices shift when the same option is presented as a gain or as a loss.",
                  "evidence_passages": ["Frame the option as a gain and the choice changes."]}]
-    plan = sm.plan_merge(previous, reworded, ["BookD"])
+    plan = sm.plan_merge(previous, reworded, ["BookD"], run_kind="full")
     if not plan.near_duplicates:
         bugs.append("clause 4: a REWORDED principle produced no near-duplicate flag — it would be served twice in "
                     "silence, which is the twin this clause exists to catch")
@@ -133,7 +133,7 @@ def check_near_duplicate(previous: list[dict], bugs: list[str]) -> None:
                     f"the decision belongs to the verifier (D-3476)")
     unrelated = [{"name": "Parkinson's Law", "source_ids": ["s8"], "source_books": ["BookD"],
                   "definition": "Work expands to fill the time available for its completion."}]
-    quiet = sm.plan_merge(previous, unrelated, ["BookD"])
+    quiet = sm.plan_merge(previous, unrelated, ["BookD"], run_kind="full")
     if quiet.near_duplicates:
         bugs.append(f"clause 4 CONTROL: an UNRELATED principle was flagged as a near-duplicate "
                     f"({quiet.near_duplicates}) — a flag that fires on everything records nothing")
@@ -232,6 +232,66 @@ def owed_reading() -> str:
     return tail[-1] if tail else f"OWED (migrate --check rc={proc.returncode}): no reading printed"
 
 
+def check_delta_scope(bugs: list[str]) -> None:
+    """Clause 7: a DELTA run cannot retire a population it never re-read (BUG-1732).
+
+    WHY THIS CLAUSE EXISTS, MEASURED 2026-11-24. Clauses 1-6 were green while the merge rule and the delta's skip set
+    were mutually destructive: `plan_merge` retires a row as `stale_source` when its book is in scope and its
+    identity is absent from `incoming`, and a DELTA's `incoming` deliberately omits every cluster it skipped. The
+    store serves 3,401 rows; the delta produces 1,316 records; so at least 2,085 (61.3%) would be retired by a run
+    that never re-read them — and `conservation()` satisfies its identity exactly while they leave, because the rows
+    depart through a DECLARED state. **Conservation proves no row vanished unaccounted; it cannot prove no row
+    vanished wrongly.** Nothing in clauses 1-6 asks what `incoming` was a re-extraction OF, so this clause does.
+
+    THE THREE FACTS, each asserted against the real function (the fixture is 4 rows, 2 of them outside the target
+    set, one of those sharing the scoped book — the shape that made the book anchor dangerous):
+    """
+    def _row(fb_id: str, book: str, cluster: str) -> dict:
+        return {"fb_id": fb_id, "name": f"Concept {fb_id}", "definition": f"Concept {fb_id} definition.",
+                "source_ids": [f"sid-{fb_id}"], "source_books": [book], "source_clusters": [cluster],
+                "evidence_passages": [f"Concept {fb_id} evidence."]}
+
+    previous = [_row("f1", "BookA", "cluster_1"), _row("f2", "BookA", "cluster_1"),
+                _row("f3", "BookA", "cluster_9"), _row("f4", "BookB", "cluster_2")]
+    incoming = [{"name": "Concept f1", "definition": "Concept f1 REVISED.", "source_ids": ["sid-f1"],
+                 "source_books": ["BookA"], "source_clusters": ["cluster_1"],
+                 "evidence_passages": ["Concept f1 evidence."]}]
+
+    #: (a) the declaration is mandatory: a delta that cannot name its target set is never planned.
+    try:
+        sm.plan_merge(previous, incoming, ["BookA"], run_kind="delta")
+    except sm.MergePlanRefused:
+        pass
+    else:
+        bugs.append("clause 7: a `delta` plan with NO re_attempted set was PLANNED — this is the exact act that "
+                    "retires ~61% of the served corpus without re-reading it (BUG-1732)")
+
+    #: (b) the skipped population is never retired, and it is not folded into `untouched` either.
+    plan = sm.plan_merge(previous, incoming, ["BookA"], run_kind="delta", re_attempted={"cluster_1"})
+    retired = {r["fb_id"] for r in plan.superseded + plan.stale_source}
+    if retired & {"f3", "f4"}:
+        bugs.append(f"clause 7: rows whose extraction unit the delta SKIPPED were retired ({sorted(retired)} — a "
+                    f"row the run never re-read cannot be declared stale_source (BUG-1732)")
+    if {r["fb_id"] for r in plan.skipped} != {"f3", "f4"}:
+        bugs.append(f"clause 7: the skipped bucket is {sorted(r['fb_id'] for r in plan.skipped)}, expected "
+                    f"['f3', 'f4'] — under a delta the TARGET SET decides scope, not the book anchor")
+    if plan.untouched:
+        bugs.append(f"clause 7: a delta plan fell back to the BOOK ANCHOR and left {len(plan.untouched)} row(s) "
+                    f"untouched — two rules are in play where the declaration allows one")
+    if {r["fb_id"] for r in plan.stale_source} != {"f2"}:
+        bugs.append(f"clause 7: the honest retirement changed — a re-attempted concept that did not come back must "
+                    f"still be stale_source, got {sorted(r['fb_id'] for r in plan.stale_source)}")
+
+    #: (c) the contradiction is refused in the other direction too, so neither kind can borrow the other's rule.
+    try:
+        sm.plan_merge(previous, incoming, ["BookA"], run_kind="full", re_attempted={"cluster_1"})
+    except sm.MergePlanRefused:
+        pass
+    else:
+        bugs.append("clause 7: a `full` plan was accepted WITH a re_attempted set — the two rules contradict and "
+                    "whichever one won would be unstated (BUG-1732)")
+
+
 def main(argv: list[str]) -> int:
     """Run the gate, or its known-answer controls; exit 1 on any fault."""
     ap = argparse.ArgumentParser(description=__doc__)
@@ -254,7 +314,7 @@ def main(argv: list[str]) -> int:
         check_near_duplicate([], broken)
         controls.append(("clause 4 fires when nothing is flagged", bool(broken)))
         broken = []
-        plan = sm.plan_merge(prev, fixture_incoming_repaired(), ["BookA"])
+        plan = sm.plan_merge(prev, fixture_incoming_repaired(), ["BookA"], run_kind="full")
         check_conservation(plan, served_before=3, surviving=99, bugs=broken)
         controls.append(("clause 3 fires on an unexplained delta", bool(broken)))
         broken = []
@@ -264,6 +324,18 @@ def main(argv: list[str]) -> int:
             hollow.write_text("from pipeline.supersede_merge import declared_states\n", encoding="utf-8")
             check_writer(broken, path=hollow)
         controls.append(("clause 6 fires when a retiring state has no writer", bool(broken)))
+        broken = []
+        #: The mutation: hand clause 7 a plan whose skip set is EMPTY, i.e. the pre-fix behaviour where every scoped
+        #: row was judged against the book anchor regardless of whether it was re-read.
+        sm._config.cache_clear()
+        try:
+            _orig = sm.merge_scope_contract
+            sm.merge_scope_contract = lambda: {**_orig(), "row_unit_field": "no_such_field"}
+            check_delta_scope(broken)
+        finally:
+            sm.merge_scope_contract = _orig
+            sm._config.cache_clear()
+        controls.append(("clause 7 fires when a delta plan ignores its target set", bool(broken)))
         bad = [name for name, ok in controls if not ok]
         for name, ok in controls:
             print(("  ok  " if ok else "  !!  ") + name)
@@ -275,7 +347,7 @@ def main(argv: list[str]) -> int:
 
     bugs: list[str] = []
     prev = fixture_previous()
-    plan = sm.plan_merge(prev, fixture_incoming_repaired(), ["BookA"])
+    plan = sm.plan_merge(prev, fixture_incoming_repaired(), ["BookA"], run_kind="full")
     check_idempotent(prev, fixture_incoming_unchanged(), bugs)
     check_repaired(prev, fixture_incoming_repaired(), bugs)
     try:
@@ -287,6 +359,7 @@ def main(argv: list[str]) -> int:
     surviving = len(prev) - len(plan.superseded) - len(plan.stale_source) + len(plan.new)
     check_conservation(plan, served_before=len(prev), surviving=surviving, bugs=bugs)
     check_near_duplicate(prev, bugs)
+    check_delta_scope(bugs)
 
     print(owed_reading())
     if bugs:
@@ -294,9 +367,10 @@ def main(argv: list[str]) -> int:
             print("  FAULT " + b)
         print(f"FAIL ({WRITER}): {len(bugs)} fault(s) — the merge layer does not yet satisfy T-392")
         return 1
-    print(f"ok ({WRITER}): 6 clause(s) hold — idempotent on an unchanged book, anchor-retirement scoped to the "
-          f"repaired book, closed arithmetic, similarity flags without merging, every declaration wired, and every "
-          f"RETIRING state has a WRITER (plan {plan.summary()})")
+    print(f"ok ({WRITER}): 7 clause(s) hold — idempotent on an unchanged book, anchor-retirement scoped to the "
+          f"repaired book, closed arithmetic, similarity flags without merging, every declaration wired, every "
+          f"RETIRING state has a WRITER, and a DELTA run cannot retire a population it never re-read "
+          f"(plan {plan.summary()})")
     return 0
 
 

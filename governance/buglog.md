@@ -12,11 +12,11 @@ measurement so the next act can be a single, attributable one.
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1736 decisions (census stamp d930300656ef473d, 2026-11-23) · 1576 bugs (417 open / 1157 closed / 2 held; highest OPEN = BUG-1735) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1736 decisions (census stamp d930300656ef473d, 2026-11-23) · 1576 bugs (416 open / 1158 closed / 2 held; highest OPEN = BUG-1735) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1736 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 980 · ⚖ ratified 168 | closed: ✅ resolved 457 · ⚪ superseded 27 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1736, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 417 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 14 · 🟧 HIGH 131 · 🟨 MED 216 · 🟩 LOW 56 · UNLABELLED 0 (BUG-757) of 417 open.
+> Open BUGS by severity (population = the census's 416 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 14 · 🟧 HIGH 130 · 🟨 MED 216 · 🟩 LOW 56 · UNLABELLED 0 (BUG-757) of 416 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -69,7 +69,7 @@ measurement so the next act can be a single, attributable one.
 >
 > **Open bugs, most severe first:** 🟥 BUG-1679 · 🟥 BUG-264 · 🟥 BUG-464 · 🟥 BUG-465 · 🟥 BUG-468 · 🟥 BUG-475 · 🟥 BUG-484 · 🟥 BUG-524 · 🟥 BUG-559 · 🟥 BUG-638 · 🟥 BUG-642 · 🟥 BUG-650.
 >
-> _the face is a VIEW: 12 of 417 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 416 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 <!-- GOV-INDEX:END -->
 
 <!-- GOV-HISTORY:START (D-2981/D-2986) - below this line a face makes NO LIVE CLAIM: the INDEX sections are declared HAND INDEXES (row-joined on every run of the rail, never the authority) and the rest is DATED HISTORY (append-only). The DERIVED block above is the ONE authority for the current state. -->
@@ -60972,6 +60972,45 @@ it is `untouched` regardless of its book; plus a control that runs `plan_merge` 
 asserts the skipped population is NOT in `stale_source`. That control is the guard, and without it the wiring is unsafe.
 
 ---
+
+### BUG-1732 FIXED 2026-11-24 — the merge rule and the delta's skip set can no longer destroy each other
+
+**WHAT WAS BUILT.** `pipeline.supersede_merge.plan_merge()` now takes a DECLARED `run_kind` and, for `delta`, the
+`re_attempted` target set:
+  * `run_kind` must name one of `config/supersede_merge.yaml#supersede.merge_scope.kinds`; there is NO default, so a
+    plan that cannot say what it re-read is not planned at all (`MergePlanRefused`);
+  * a `delta` plan REQUIRES a non-empty `re_attempted`; a `full` plan REFUSES one — both directions are refused, so
+    neither kind can silently borrow the other's rule;
+  * a previous row whose extraction unit (`source_clusters`, read from the declared `row_unit_field`) is outside the
+    target set lands in a NEW bucket, `skipped` — deliberately NOT `untouched`, because "the delta never re-read its
+    cluster" and "its book was out of scope" are different facts and folding them together is how a skipped
+    population gets read as an unchanged one;
+  * the identity tests run BEFORE the unit test, so a row that visibly came back in `incoming` can never be skipped
+    or retired by a mis-declared target set;
+  * `MergePlan.summary()` now carries `run_kind`, `re_attempted` and `skipped`, so a receipt cannot be read out of
+    context.
+
+**THE GUARD IS IN THE RAIL, NOT ONLY IN A TEST.** `scripts/check_supersede_merge.py` gained **clause 7**
+(`check_delta_scope`): it asserts the refusal, asserts that a 4-row delta fixture retires nothing outside its target
+set, asserts the skipped bucket exactly, asserts the honest retirement still happens, and asserts the contradiction is
+refused in the other direction. Its `--selftest` gained a 6th control that MUTATES the declaration
+(`row_unit_field` -> a name no row carries) and requires clause 7 to FIRE — a clause nothing can make speak is a
+comment (BUG-492). Gate 7/7 clauses, selftest 6/6 controls.
+
+**WHY CONSERVATION COULD NOT HAVE CAUGHT IT, STATED WHERE THE RAIL CAN READ IT.** `conservation()` asserts
+`served_before + new - superseded - stale_source == served_after`. A mass wrongful retirement satisfies that
+identity EXACTLY — the rows leave through a declared state — so a green conservation check is not evidence about
+this defect. The rule now lives in the clause that asks the question conservation cannot: what was `incoming` a
+re-extraction OF. `skipped` rows stay `served`, so they are on both sides of the identity unchanged.
+
+**EVIDENCE.** 10 controls green (`tests/test_plan_merge_delta_scope.py`), 75 passed in the supersede/merge/delta slice;
+R5 deep APPROVE `pipeline/supersede_merge.py` sha256_16=c520fa144188a3cc, `scripts/check_supersede_merge.py`
+f105e8a6d4d20098, `tests/test_plan_merge_delta_scope.py` aa9e67039bec0431. The declaration's own provenance header
+now carries `bug: [... BUG-1732, BUG-1735]`.
+
+**WHAT THIS DOES *NOT* CLAIM.** No stage module applies a plan (`grep -rn "plan_merge" pipeline/stage*.py` = no
+call), so the S6 wiring remains the declared T-392 act. That act is now SAFE to write — it must pass `run_kind` and,
+for a delta, the target set the delta already computes — but it is not done here.
 
 ### BUG-1733 OPEN (LOW) 2026-11-24 — a measuring instrument emits a file shaped like an S1.5 checkpoint with a subset schema and a different `cluster_id` TYPE; reusing it "to save 4 minutes" would corrupt provenance on every record
 

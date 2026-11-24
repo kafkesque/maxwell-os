@@ -61206,6 +61206,31 @@ decision made at the worst moment for a decision.
   inside ONE successor part) versus genuinely distributed. That is a measurement for the instrument above, on the
   same data, and its answer sizes the receipt — it does not change the defect, which is cluster-level and measured 284/284.
 
+### BUG-1735 PROGRESS 2026-11-24 — remedy items 1+2 BUILT, and the remedy's own tie-break was the same confusion it describes (CORRECTION)
+
+**BUILT (commit 5ffd6484).** `pipeline/retire_successors.py` is the join instrument (remedy item 2), and
+`config/supersede_merge.yaml#supersede.successor` now declares the cardinality (remedy item 1): decisive successor =
+greatest `normalised_evidence_passage` overlap, full set recorded in the receipt, `refuse_zero_overlap: true`. The
+instrument REFUSES (never defaults) when a retired row's evidence matches no successor, and returns
+`{fb_id, superseded_by, successor_set, overlaps}` per row. 8 controls green (`tests/test_retire_successors.py`).
+
+**CORRECTION TO THIS BUG'S OWN REMEDY TEXT.** Remedy item 1 said "deterministic tie-break by `identity_key`", and the
+body said "the shape `retire_rows` requires" is `identity_key(name, source_ids)`. BOTH were the same identity_key-vs-
+fb_id confusion this bug exists to close. MEASURED against `pipeline/retire_rows.py` (D-3640): the act resolves the
+successor with `WHERE fb_id = ?` and refuses a successor that is not a committed row — so the pointer written into
+`superseded_by` MUST be the successor's `fb_id`, and `identity_key` (a CONCEPT key = name + source_ids) is NOT a row
+pointer. An identity_key pointer would have made `retire_rows` refuse all 226 rows ("names successor ..., which is not
+in the store"). The instrument therefore returns `record['fb_id']` as the pointer AND uses it as the deterministic
+tie-break key (`ascending_fb_id`), and refuses a successor record that carries no fb_id. `plan_merge`'s
+`superseded_by = identity_key` is LEFT AS IS — it is a PLAN-TIME concept pointer into uncommitted `incoming` (no fb_id
+exists yet) and its only consumers are read-only; its docstring now states that the wiring must resolve
+identity_key -> fb_id against the committed new generation before calling `retire_rows`.
+
+**STILL OWED (remedy item 3 + the open question).** (a) `retire_rows` preflight extension: a `superseded` retirement
+must carry a receipt naming the FULL successor set, and a `superseded_by` with ZERO evidence overlap must be refused
+as a dangling pointer of the subtler kind; (b) the decisive-on-evidence vs genuinely-distributed count over the 226.
+Both are owed BEFORE FT-1's last step, and neither blocks the instrument's current correctness.
+
 ### BUG-604 ADDENDUM 2026-11-24 (MEASURED, PRE-FT-1) — the mis-split identity is not a tidy-up: it puts 51 FALSE-CONVERGENCE FBs into FT-1's 1,316-target delta, and the repair is $0 with no re-run
 
 **WHY THIS ADENDUM EXISTS.** The bug's own fix note says "POST RATIFY-2, because changing source_ids mid-run would

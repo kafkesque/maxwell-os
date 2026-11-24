@@ -30,7 +30,7 @@ sequence:
     action: 'build pipeline/retire_successors.py (successor-join: evidence_passages -> segment ids -> successor parts -> successor FBs) and declare cardinality in config/supersede_merge.yaml#supersede in the SAME act'
     verifier: tests/test_retire_successors.py (refuse-zero-overlap control) + R5 deep-tier APPROVE @4000
     owner_word: false
-    status: done          # afdc5498 (8/8 tests, R5 deep-tier APPROVE, preflight 12/12)
+    status: done          # afdc5498 built it; 5ffd6484 CORRECTED the pointer — _successor_key must return fb_id (retire_rows resolves WHERE fb_id=?), not identity_key (a concept key). 27 tests green; tie_break -> ascending_fb_id. Remaining BUG-1735 owed: retire_rows receipt full-set + zero-overlap refusal (buglog PROGRESS block).
 
   - order: 3
     ref: BUG-604-pre

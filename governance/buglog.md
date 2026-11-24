@@ -60130,3 +60130,51 @@ numerical drift in the deferral population itself.
 budget outcome the owner may price rather than a fault. The failure message prints the floor, the per-MiB rate and
 the OCR ceiling but NOT the fast-path ceiling that actually binds a born-digital work — a reader computing
 `300 + 40 x 11.5 = 760 s` cannot reconcile the 300 s it was given; that wording is owed.
+## BUG-1725 (HIGH, FIXED 2026-11-24) — THE BORN-DIGITAL DOCLING CEILING SAT INSIDE THE NOISE BAND OF THE WORK IT REFUSED: THE SAME BOOK SUCCEEDED IN ONE RUN AND TIMED OUT IN TWO
+
+**Files:** `pipeline/stage0_convert.py:456` (`budget = min(budget, S0_DOCLING_FAST_CEILING_S)`),
+`config/pipeline_config.yaml#stage0.conversion_budget.docling_fast_ceiling_s: 300`, `pipeline/pipeline_paths.py:470`.
+
+**MEASURED 2026-11-24, three readings of ONE work**, `Robert Anton Wilson - MIT Encyclopedia of the Cognitive Scie.pdf`
+(11.5 MiB, born-digital, text-layer probe passes):
+  * `corpus-pass-20261124` run 1 (23:34 local) — `budget_expired`, the stage's ONE real failure;
+  * run 2 (00:16 local) — `budget_expired` again, `Failed: 1`;
+  * an independent probe with the identical docling flags — **rc=0 in 318 s**, 6.8 MB of markdown;
+  * and the operator's own run in the same window **converted it successfully** (checkpoint row
+    `created_at 2026-11-23T23:21:39Z`, `quality_status: passed`) — so the same work under the same declared
+    allowance both passed and failed.
+
+**WHY THAT IS WORSE THAN A CEILING THAT IS SIMPLY TOO SMALL.** 318 s against a 300 s wall is 6% - inside the band
+that machine load, a Dropbox sync or a parallel docling child moves. A red that flips run to run cannot be
+diagnosed, cannot be trusted, and trains its reader to re-run until it passes. The stage reported
+`55/1192 failed (4.6%)` or `1/1 (100%)` depending on nothing but timing.
+
+**ROOT CAUSE — a flat ceiling derived from ONE small book.** `docling_fast_ceiling_s: 300` was set 2026-10-18 from
+a single 1.3 MB work ("align to the floor"), then applied as `min(budget, 300)` to EVERY born-digital PDF whatever
+its size. `docling_budget_s` exists precisely to stop that: BUG-897 wrote it because "a flat 180 s refused Wim
+Wenders — a whole 119-page photo-heavy volume that converts rc=0 in 287.28 s", and it derives
+`floor 300 + 40 s/MiB` capped at 1500. **This work's allowance under that formula is 300 + 40x11.5 = 760 s — 2.4x
+the measured need** — and the fast path threw it away.
+
+**FIX.** The born-digital path no longer collapses to a flat number: it keeps the size term (`--no-ocr
+--no-tables --no-enrich-formula` remain, because removing OCR is a CONSTANT-factor saving, not a size-independent
+one). The knob was RETIRED, not raised - config key, constant and reader removed together, because a raised flat
+number is the same defect with a friendlier value (C12/C19: no declaration without a referent). Landed with the
+measurement in the code, commit `85eda5f3`.
+
+**PROOF AFTER THE FIX.** `MAXWELL_RUN_ID=corpus-pass-20261124 python3 pipeline/stage0_convert.py`:
+`✅ Converted: 0 | ⏭️ Skipped: 1542 | ⏸️ Deferred: 616 | ❌ Failed: 0` — the stage's FIRST green pass under a new
+run id, with no failure to explain away.
+
+**Re-take (one command; RED while a born-digital work is capped at a flat allowance):**
+
+    python3 - <<'PY'
+    src = open('pipeline/stage0_convert.py', encoding='utf-8').read()
+    assert 'S0_DOCLING_FAST_CEILING_S' not in src, "a flat born-digital ceiling is back (BUG-1725)"
+    cfg = open('config/pipeline_config.yaml', encoding='utf-8').read()
+    assert 'docling_fast_ceiling_s:' not in cfg, "the retired config key is back"
+    print("ok: the born-digital path keeps the size-derived allowance")
+    PY
+
+**Bound of that instrument (D-3273).** It asserts the CODE SHAPE and the config surface, not the runtime: a
+green reading says the formula is in force, never that any particular work converts inside it.

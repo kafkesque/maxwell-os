@@ -60535,3 +60535,33 @@ record must not claim a measurement it does not have.
 **6. POPULATION THE GATE WOULD NEED** (computed per row, not quoted): certifying the incumbent's rate as failing at 80%
 power needs 336 REJECT-gold items (it reaches it by pooling); separating 0.10 from 0.125 needs 1,031. Purchasing fixture
 growth to reach EITHER is not a lane worth its cost, which is why D-3636 rules that INSUFFICIENT routes to a human.
+### BUG-1700 READ SIDE LANDED 2026-11-24 — the cache row now SAYS whether its conversion produced a book, and the 23 rows whose file is GONE are named for the first time
+
+**What was owed and why it mattered.** The exclusion existed (`pipeline/conversion_coverage`, one home; consumed by
+`pipeline/build_works`) but the verdict never reached the ROW a consumer reads, so every reader between S0.5 and S1 had
+to re-ask the filesystem - and did not. `stamp_conversion_coverage()` now stamps `conversion_coverage`,
+`prose_words` and `coverage_chars` onto every cache row, in ONE place, after the loop: it therefore covers the heuristic,
+LLM and fallback branches AND the rows SKIPPED from cache, so raising the floor later heals the existing cache instead of
+only new rows. It adds no second definition of "stub" (C12/D-2646 - the floor stays in
+`config/eval_integrity.yaml#works.min_prose_words`).
+
+**Measured on the LIVE cache (1,553 rows, floor 500): 1,433 book, 97 stub, 23 unreadable.** The 97 reproduces the number
+this bug was opened on, which is the check that the stamp measures the same thing the exclusion does. Stubs seen:
+`15 (1).md` 145 words, `BMC Template - powerpoint 1.md` 39 words, `1st Clients.md` 420.
+
+**NEW FINDING, from a control that failed first: 23 rows name a source file that IS NOT THERE.** `measure()` reads a
+missing file as zero prose words, so those rows would have been stamped `stub` - fail-safe, but wrong about what
+happened, and a re-conversion queue keyed on `stub` would queue a file that cannot be converted. Existence is now checked
+BEFORE measuring and the state is `unreadable`, counted separately. These 23 are the SAME shape as the 2 orphan S0 rows
+already recorded as owed (source and output both absent, so `--audit-checkpoint` advice to re-convert is impossible):
+the population is 23, not 2.
+
+**Controls:** 4 in `tests/test_s05_conversion_coverage_stamp_bug1700.py` (book vs stub apart; unreadable is never
+silently a book; a row with no `source_path` is unreadable; stamping is idempotent so a re-run cannot drift a verdict).
+The second one was RED before the existence check and is why the 23 are visible at all.
+
+**STILL OWED on this bug (unchanged):** the re-conversion queue that CONSUMES the stamp. It is now derivable in one
+command and needs no new declaration -
+`python3 -c "import json,sys;sys.path.insert(0,'.');from pathlib import Path;import importlib;m=importlib.import_module('pipeline.stage0_5_extract_metadata');p=Path(m.CHECKPOINT_DIR)/m.METADATA_CACHE;[print(r['conversion_coverage'],r['prose_words'],r['source_book']) for r in map(json.loads,p.read_text().splitlines()) if r.get('conversion_coverage')!='book']"`
+- but a queue is an ACT with a policy (which stubs are worth a vision model, which are design artefacts and belong in
+retirement rather than re-conversion), and that policy is not mine to invent.

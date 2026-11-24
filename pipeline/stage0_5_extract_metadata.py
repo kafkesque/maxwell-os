@@ -40,6 +40,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from pipeline.io_guard import safe_write_jsonl  # D2487: atomic JSONL writes
 
 from pipeline.omlx_call import call_omlx_json
+from pipeline.conversion_coverage import measure as measure_coverage, min_prose_words  # BUG-1700: ONE home
 from pipeline.pipeline_paths import BOOKS_DIR, CHECKPOINT_DIR
 from pipeline.stamp import check_stage_code_fingerprint, get_pipeline_commit, stamp_record, write_stage_code_fingerprint
 
@@ -302,6 +303,49 @@ def parse_filename_heuristic(filename: str) -> dict:
     return {"author": "", "title": "", "year": None}
 
 
+def stamp_conversion_coverage(records: list[dict]) -> dict[str, int]:
+    """Stamp every cache row with whether its conversion produced a BOOK (BUG-1700's read side).
+
+    S0 asks whether a FILE was produced; nothing asks whether TEXT came out, so a title page or an image-only scan is a
+    valid `.md` that enters identity, grouping, chunking, extraction and CITATION as if it were a book (MEASURED
+    2026-11-23: 46 of 1,531 files under 200 prose words, one with ZERO). `pipeline/conversion_coverage` owns the
+    measurement and the declared floor, so this function adds no second definition of a stub - it only carries the
+    verdict onto the row a consumer reads.
+
+    It runs over the WHOLE record set, not just the rows re-extracted in this run: a skipped (cached) row is stamped too,
+    so a floor raised later heals the existing cache instead of only the new rows. An unreadable or missing source is
+    stamped `unreadable` and counted separately - never silently `book` (C16).
+
+    Args:
+        records: cache rows, each carrying `source_path` (mutated in place).
+
+    Returns:
+        Counts by coverage state, so the caller can print a receipt and a rail can reconcile them.
+    """
+    counts: dict[str, int] = {"book": 0, "stub": 0, "unreadable": 0}
+    for record in records:
+        source = record.get("source_path")
+        state: str = "unreadable"
+        words: int | None = None
+        chars: int | None = None
+        #: Existence is checked FIRST: `measure()` reads a missing file as zero prose words, which would be stamped
+        #: `stub` - fail-safe but wrong about what happened, and a re-conversion queue keyed on `stub` would try to
+        #: convert a file that is not there (measured: this control failed before the check was added).
+        if source and Path(str(source)).is_file():
+            try:
+                measured: dict = measure_coverage(source)
+                state = str(measured["coverage"])
+                words = int(measured["prose_words"])
+                chars = int(measured["chars"])
+            except (OSError, KeyError, ValueError) as exc:
+                print(f"   ⚠️  coverage unreadable for {record.get('source_book')}: {type(exc).__name__}: {exc}")
+        record["conversion_coverage"] = state
+        record["prose_words"] = words
+        record["coverage_chars"] = chars
+        counts[state] = counts.get(state, 0) + 1
+    return counts
+
+
 def run_stage0_5(model: str = DEFAULT_MODEL, force: bool = False, book_limit: int | None = None) -> None:
     """Main extraction loop.
 
@@ -429,6 +473,12 @@ def run_stage0_5(model: str = DEFAULT_MODEL, force: bool = False, book_limit: in
     cache_path.parent.mkdir(parents=True, exist_ok=True)
     records: list[dict] = list(cache.values())
     records.sort(key=lambda r: r["source_book"])
+
+    # BUG-1700 read side: carry the coverage verdict onto every row, so no consumer has to ask the filesystem again.
+    coverage: dict[str, int] = stamp_conversion_coverage(records)
+    print(f"   📖 conversion coverage at the declared floor of {min_prose_words()} prose word(s): "
+          f"{coverage['book']} book(s), {coverage['stub']} stub(s)"
+          + (f", {coverage['unreadable']} unreadable" if coverage.get("unreadable") else ""))
 
     safe_write_jsonl(cache_path, records, force_shrink=True)  # D2487: atomic + fail-loud
     write_stage_code_fingerprint(cache_path, "stage0_5")  # BUG-614: bind cache to producing code

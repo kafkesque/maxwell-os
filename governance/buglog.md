@@ -61089,3 +61089,12 @@ python3 scripts/check_supersede_merge.py                    # exit 0, 6 clause(s
 python3 scripts/check_supersede_merge.py --selftest         # 5/5 controls fire, incl. "clause 6 fires when a retiring state has no writer"
 grep -c "UPDATE fbs SET" pipeline/retire_rows.py            # >= 1: the writer holds a real statement
 ```
+
+**CORRECTION 2026-11-24 (same act) — this block claimed ONE thing too many, and the correction is cheaper than the
+doubt.** It said "Both owner-approved dispositions now have their route: the 33 misleading cache rows and the 226
+served FBs." Only the FIRST half is true. `pipeline/retire_rows.py` writes the `fbs` table of `maxwell.db`; the 33
+rows are CONVERSION-CACHE rows (`stamp_conversion_coverage` on a 1,553-row cache: 23 unreadable + the stub/duplicate
+tail), a different store with a different schema, and `retire_rows` cannot reach them. What this fix does for the 226
+it does exactly; what it does for the 33 is nothing, and the `cache_row_withdrawal` route those rows need (row hash +
+reason + who + stamp) remains OWED. Stating it as done would have been the same defect this bug is about — a
+declaration that describes an act nothing performs.

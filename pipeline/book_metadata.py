@@ -352,6 +352,49 @@ def resolve_source_ids(source_books: list[str]) -> set[str]:
     return {resolve_source_id(b) for b in (source_books or []) if b}
 
 
+# ── BUG-604: distinct-WORK resolution (owner-ratified alias map) ────────────
+# Consumed ONLY by callers asking "how many distinct WORKS" (source_diversity / is_convergent). It does
+# NOT change resolve_source_id / resolve_source_ids / identity_key: identity is content-addressed and must
+# not move mid-store (D-3473). This is the PRE-FT-1 convergence reading, not a re-key.
+_SOURCE_ALIAS_CACHE: dict[str, str] | None = None
+
+
+def _source_alias_map() -> dict[str, str]:
+    """Lazy-load config/source_alias_map.yaml's `alias` block (sid -> canonical sid). Identity if absent."""
+    global _SOURCE_ALIAS_CACHE
+    if _SOURCE_ALIAS_CACHE is not None:
+        return _SOURCE_ALIAS_CACHE
+    cfg_path = Path(__file__).resolve().parent.parent / "config" / "source_alias_map.yaml"
+    alias: dict[str, str] = {}
+    try:
+        import yaml as _yaml  # lazily: keep module import surface unchanged (C11)
+        data = _yaml.safe_load(cfg_path.read_text(encoding="utf-8")) or {}
+        alias = {str(k): str(v) for k, v in (data.get("alias") or {}).items()}
+    except FileNotFoundError:
+        alias = {}
+    _SOURCE_ALIAS_CACHE = alias
+    return alias
+
+
+def resolve_works(source_books: list[str]) -> set[str]:
+    """Resolve source_book filenames -> set of distinct WORKS (alias-collapsed source_ids), BUG-604.
+
+    Applies the owner-ratified canonical alias map (config/source_alias_map.yaml) so two source_ids that
+    are the SAME WORK (a near-duplicate title/author the canonical id did not collapse) count as ONE work.
+    Use this ONLY where "how many distinct WORKS" is asked (source_diversity / is_convergent).
+    resolve_source_ids stays the TRUE identity set (an identity_key component); aliasing that would re-key
+    stored rows mid-store (D-3473).
+
+    Args:
+        source_books: List of source_book filename strings.
+
+    Returns:
+        Set of distinct-work keys (a canonical representative source_id per work).
+    """
+    alias = _source_alias_map()
+    return {alias.get(sid, sid) for sid in resolve_source_ids(source_books)}
+
+
 # ── Filename heuristic fallback (robust, handles leading parens) ────────────
 _AUTHOR_JUNK = re.compile(
     r"^(z-library|libgen|anna|isbn|http|www\.|etc\.?|unknown|\d{4}|"

@@ -175,3 +175,46 @@ is quoted. (3) Outputs are stored locally and deleted after the quote check. (4)
 
 **This file's remaining function.** It is the precedent record for the one event that already happened and the
 template for every future per-use act. The default on silence remains DENY, now and for every future call.
+
+---
+
+## AMENDMENT 4 — 2026-11-24, the owner REVOKED the expired duration (did not extend it)
+
+**The ruling.** Owner word, 2026-11-24: *"I approve revoke the old deadline."* The `until 2026-11-21` duration
+bound is **REVOKED as a closed precedent** — it is NOT extended. Extending an expired bound is the "standing grant
+by omission" AMENDMENT 3 forbids; revoking it keeps the audit trail honest. Every future hosted annotation remains
+a **fresh per-use act**: name the material, name the vendor seats, state the purpose, carry one owner word. The
+default on silence stays DENY.
+
+**What this does NOT do.** It authorises no hosted call by itself. It only closes the expired one-shot so it cannot
+be cited later as if it were still live. The 2026-11-24 pass (Claude 40/40 with 0 fabricated quotes; Gemini 18;
+Kimi 17; plus a byte-identical kimi subset that is NOT a 4th seat) is recorded as a fresh per-use act in
+`governance/evidence/s2_annotations/README.md`, with every quote verified against the local corpus.
+
+---
+
+## AMENDMENT 4 — 2026-11-24, the owner REVOKED the expired deadline and recorded one fresh per-use act
+
+**The owner's word.** "I approve revoke the old deadline." The 2026-11-21 duration bound set in AMENDMENT 3 is
+therefore **REVOKED AS EXPIRED and CLOSED** — it is not extended, and it is not reopened. It stands in this file only
+as the record of a bound that lapsed.
+
+**The pass that occurred on 2026-11-24 is recorded as a FRESH per-use act** (the Amendment-3 shape), not as a use under
+the old bound:
+
+| Field | Value |
+|---|---|
+| **Material** | the 40 T-383 bundles ONLY — 163 passages, 62 books, 259,088 chars (the `annotator_bundles_txt/` set) |
+| **Seats** | Claude, Gemini, Kimi — counted BY DIGEST, not file name (`kimi003 copy` was a byte-identical subset of `kimi003`, NOT a 4th seat; see `governance/evidence/s2_annotations/README.md`) |
+| **Purpose** | an independent answer key for measurement — NOT pipeline output |
+| **Result** | Claude 40/40 (0 fabricated), Gemini 18/40, Kimi 17/40; every quote verified locally before any number is quoted |
+
+**What is unchanged.** C1/C3/R14 stand: no FB is produced off-box, all generation stays local, and every hosted quote
+was checked against the local corpus. **Default on silence remains DENY** — every FUTURE hosted call still needs its own
+fresh owner word (this pass authorises itself only). A recurring cadence still requires a NEW standing-route decision
+with its own D-number, not an amendment.
+
+**Consequence for the gold set.** The complete answer key exists (Claude 40/40). A second independent lineage is
+OPTIONAL insurance against single-annotator blind spots; the local non-Qwen ensemble (gpt-oss-20b / Seed-OSS-36B /
+Phi-4-mini, $0, zero-egress) is the preferred second lineage once lane 1 stops (BUG-1181), because free-tier hosted
+APIs frequently train on submitted data and are therefore a WORSE C3 exposure than a paid opt-out seat.

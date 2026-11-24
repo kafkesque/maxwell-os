@@ -949,19 +949,21 @@ def build_clusters(
     # different edition/filename would inflate diversity → false convergence.
     # NEW: source_ids = set of canonical SHA-256(author|title) hashes.
     # source_diversity = len(source_ids). source_books preserved for provenance.
-    from pipeline.book_metadata import resolve_source_ids
+    from pipeline.book_metadata import resolve_source_ids, resolve_works  # BUG-604: resolve_works = distinct WORKS
 
     for cid, idxs in multi.items():
         seg_ids: list[str] = [segments[i].get("segment_id", f"seg_{i}") for i in idxs]
         books_list: list[str] = sorted({segments[i].get("source_book", "unknown") for i in idxs})
-        source_ids: set[str] = resolve_source_ids(books_list)
-        sid_count: int = len(source_ids)
+        source_ids: set[str] = resolve_source_ids(books_list)   # TRUE identity (provenance; unchanged, D-3473)
+        work_ids: set[str] = resolve_works(books_list)           # distinct WORKS (BUG-604 alias-collapsed)
+        sid_count: int = len(work_ids)                           # diversity counts WORKS, not raw ids
 
         cluster: dict = {
             "cluster_id": f"cluster_{cid}",
             "segment_ids": seg_ids,
             "source_books": books_list,
             "source_ids": sorted(source_ids),
+            "distinct_works": len(work_ids),
             "source_diversity": sid_count,
             "is_convergent": sid_count >= min_diversity,
             "is_noise": False,

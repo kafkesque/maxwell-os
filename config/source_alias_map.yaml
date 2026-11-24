@@ -1,0 +1,109 @@
+schema_version: '1'
+decision: BUG-604
+created_at: '2026-11-24'
+
+# ── WHAT THIS IS ─────────────────────────────────────────────────────────────
+# The owner-ratified canonical alias map: source_ids that are the SAME WORK but that the canonical
+# source_id normalization (D2176) did NOT collapse (a typo/subtitle/author-order variant minted a
+# second id). Source: the 77 owner-ratified pairs in governance/BUG604_OWNER_RATIFICATION_20261124.md,
+# MINUS 13 cross-work bridges the 2026-11-24 forensic audit caught (union-find over the raw 77 would
+# collapse a trilogy and two distinct books). Union-find over the remaining 64 pairs -> 62 alias edges.
+#
+# CONSUMED ONLY by book_metadata.resolve_works() for 'how many distinct WORKS' (source_diversity /
+# is_convergent). NEVER by resolve_source_id / identity_key: identity is content-addressed and must
+# not move mid-store (D-3473). This is the PRE-FT-1 convergence reading, not a re-key.
+
+# Cross-work bridges EXCLUDED from the merge (each is a real pair the detector surfaced but that is
+# NOT the same work - merging them would be the volume-collapse error the volume heuristic exists to
+# prevent). Rows 78-80 (The Great Mental Models Vol 1-4) are likewise VOL? and excluded.
+excluded_cross_work:
+  - row: 7
+    why: "Cosmic Trigger III vs I = different volumes"
+  - row: 10
+    why: "Final Secret(=I) vs Cosmic Trigger III = different volumes"
+  - row: 18
+    why: "Anonymous: Week 5 BMC vs Week 8 Business Plans = different course weeks"
+  - row: 37
+    why: "Cosmic Trigger II vs III = different volumes"
+  - row: 38
+    why: "The Brand Flip vs The Brand Gap = different books"
+  - row: 39
+    why: "Anonymous: G2A Method vs God-Man = different works"
+  - row: 40
+    why: "Cosmic Trigger II vs I = different volumes"
+  - row: 47
+    why: "Final Secret(=I) vs Cosmic Trigger II = different volumes"
+  - row: 68
+    why: "Anonymous: One-Page Reinvent vs RFP-RFQ = different works"
+  - row: 70
+    why: "Anonymous: Score(Deluxe Startup) vs Scoping(Estimating) = different works"
+  - row: 72
+    why: "Anonymous: G2A Method vs Grids = different works"
+  - row: 75
+    why: "Anonymous: Email Marketing vs Marketing = different works"
+  - row: 77
+    why: "Anonymous: Start-Up Finance Workbook vs Style = different works"
+
+alias:
+  '2c6b27274224cb2f': '265a59860aab522d'
+  '2d757b44c89e7a29': '126ee012fe163938'
+  '396295ca7e029a37': '13cb1167aa5030ac'
+  '45090cadc255f013': '0f4ebf6c2f9ca322'
+  '4ead9ed46c8c4620': '33634f59d7ac4c8b'
+  '55a01a633ab04de5': '09a825fd5e0076f0'
+  '5f50fc481e0aaadb': '5a928a9cd4cac955'
+  '65349eb7a2874b3e': '33fcb21d5b85c8bc'
+  '6da912d32c709c4a': '43f54e3a444e23b8'
+  '73722ae863c435fb': '5479170ae8acddba'
+  '752ca7c654003f32': '26d9bd396aa6df4a'
+  '7de683723726097c': '1be687da99082068'
+  '85e5f7261d361da1': '06278c8851862405'
+  '8a6f826c6481cc72': '17ac019eeffeb320'
+  '8c779e40a844d9ed': '6ec1d7b227afc802'
+  '8e0a6ee7e4597cdc': '8a8e0cb5400fc738'
+  '8fbfcb06f27bf76a': '3a0c20ab274efcd5'
+  '90ca5a74b674a9c0': '767c0001e6462818'
+  '967ea5d45a4e451e': '40e7444d3873bcc8'
+  '987bdd0e7bcb67d9': '089ae477486ca75b'
+  '99cdd43c88dfc326': '1a79aa3ec141dcf2'
+  '9ee672ac0b4e71b7': '0e1cc7822eed2b41'
+  '9f0dfc50f7667f7c': '2715f0b59a2a59f9'
+  'a690232baa303dc2': '49f059e0cc2e23a9'
+  'a7850ea27149dae5': '4f61388416c1cfbd'
+  'ac839d447627ab79': '9dc931989b6dd344'
+  'adbfa0ad879f1034': '15da781a87b25405'
+  'b73510ed035932b6': '77b05e5db2b15e28'
+  'ba9be0182bffe019': '44c02e4ada70d693'
+  'bc31fd7c7f6f920d': '5482d1921cd4b03a'
+  'c4cc4d56ece464b5': '1637f7764dd9f19a'
+  'c561c491e2833ca6': '6937af84f4a79006'
+  'c7c8ac54d033a233': '9dc931989b6dd344'
+  'cc6280f2cd05b823': '508acab3c32d2f69'
+  'd17be236beda3451': 'cbd1b1cf5ce18def'
+  'd517f49b3278aa67': '5616e5a77b28d51a'
+  'd5420f74ed10edb7': '76d394958ca6636d'
+  'd70e4eae1a85b8b6': '7d0844d99d909419'
+  'd71f011dcc6faf1b': 'c340a6e26a7b40a3'
+  'd73821bf7a38fde9': '71611635480f8595'
+  'd7acaa5ac0b13cb0': '6ec1d7b227afc802'
+  'd901dbc7ea701603': '3f9db214c55f5f1d'
+  'd9210fb0c96dee48': 'd8c7512ac030d38b'
+  'dd0b4ab4338a47af': '96091b4b9f8d1614'
+  'ddaf8b3fbc8b6e00': '6a26ab086c6ca70f'
+  'de36cb24e0de61f3': '9a38d549c2cbca8b'
+  'e2fb68d85b924e77': '2c302a5f13afdca8'
+  'e38e14fd1487a10d': '09ec3009985929d3'
+  'e3d2820af5b5c52a': '71d8900ca2d5227a'
+  'ec3a3dc1ce55b4a6': 'b75d8f2ca67dca1f'
+  'ec757000bb6be330': '7bd263ed8759f8f5'
+  'ecea1fb98dfab05b': '7e4526284c78770e'
+  'ed3cdd48b4489894': '8f84fd4e6d48defc'
+  'ef628f7b76a549e4': '9e45918e65402c6a'
+  'f1c9502036714bae': 'bc3df1c395735588'
+  'f635f1ed996b05fa': '284df202e9ff296e'
+  'f9908bef74b37af6': '087143200bd80d14'
+  'fc9cb21c0c4779fc': 'd5dc6c40e181151a'
+  'fcec76408d697a6f': 'cd38c25324bdb230'
+  'fd49e3c6776d9f09': 'd44f6665d4d8435d'
+  'fdf4225d8524c73e': '90b73ad1b52e8cc3'
+  'fe45048f38027a23': '03a6f6b05045cfdc'

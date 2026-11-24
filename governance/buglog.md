@@ -12,7 +12,7 @@ measurement so the next act can be a single, attributable one.
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1736 decisions (census stamp d930300656ef473d, 2026-11-23) · 1577 bugs (416 open / 1159 closed / 2 held; highest OPEN = BUG-1735) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1736 decisions (census stamp d930300656ef473d, 2026-11-23) · 1578 bugs (416 open / 1160 closed / 2 held; highest OPEN = BUG-1735) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1736 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 980 · ⚖ ratified 168 | closed: ✅ resolved 457 · ⚪ superseded 27 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1736, D-2987/BUG-765)
 >
@@ -61384,3 +61384,29 @@ would fail the mutation join. Both are the next autonomous item, with their budg
 loaders and compared), ruff clean, R5 deep APPROVE on all four files (`scripts/lib/yaml_fast.py`
 f28cc6025fe112c4, `scripts/check_config_defaults.py` 82f16a49ec16e036, `scripts/audit_flag_consumers.py`
 0259408c8ecbdde1, `tests/test_yaml_fast.py` 71aca01d8acedbc2).
+
+### BUG-1737 FIXED 2026-11-25 — a DUPLICATE file was sitting in the annotator directory, and the repo's own rule says a FILE is one annotator
+
+**What.** `governance/evidence/s2_annotations/kimi_003_DUPLICATE_subset.jsonl` held **6 objects that are a strict
+subset of `kimi_003.jsonl`** (MEASURED: 6/6 `(cluster_id, name)` pairs present in the main file, 0 unique). It was
+created for transparency during the first paste-based round and then left in place.
+
+**Why it is a bug and not clutter.** `scripts/annotate_fanout.py` states the rule the verifier depends on: *the seat is
+the model, the FILE is one annotator* — the whole reason three pack files of one model would compute meaningless
+agreement. A file that is a subset of another seat's file breaks that rule from the other direction: any future
+instrument that globs `*.jsonl` in this directory counts **Kimi twice**, and because the duplicate is a subset it can
+only ever ADD agreement, never subtract it. That is a measured-direction bias, silent by construction — the same defect
+class as the `_sNN` JOIN TRAP (which understated coverage) except this one OVERSTATES consensus.
+
+**Fix.** `git mv` to `kimi_003_DUPLICATE_subset.jsonl.disabled`: the evidence stays on disk, the glob no longer sees it.
+Nothing in the tree reads that file by name (MEASURED: `grep -rn s2_annotations` finds only `annotate_fanout.py`'s
+SEATS constant and the session-plan grant).
+
+**verifier:** `ls governance/evidence/s2_annotations/*.jsonl | wc -l` → **6** (was 7), and the six are the six seats:
+claude 40/40, chatgpt 40/40, nvidia-550b 40/40, groq-120b 39/40, gemini 18/40, kimi 17/40. No file is a strict subset
+of another (checked by `(cluster_id, name)` set containment this turn).
+
+**THE ONE-SENTENCE ROOT CAUSE (the WORTH rule from the debugging assessment, applied immediately).** The instrument
+that cleared the earlier rounds — `verify_annotator_output_20261114.py ONE MODEL ONLY` — reads a path you hand it, so it
+was structurally blind to a file nobody hands it; a directory-shaped hazard needs a directory-shaped check, which the
+tree still does not have (`check_bug_repro.py` is the deferred home for it).

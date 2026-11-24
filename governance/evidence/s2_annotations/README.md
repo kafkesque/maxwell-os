@@ -75,23 +75,25 @@ llms."* The instrument is `scripts/annotate_fanout.py` (ONE bundle per request, 
 | seat | model | route | bundles | principles | fabricated | why it stopped there |
 |---|---|---|---|---|---|---|
 | `nvidia_ultra550b_005` | `nvidia/nemotron-3-ultra-550b-a55b` | F1 NVIDIA NIM | **40/40** | 110 | **10.0 %** | complete (3 pack calls at 72/127/122 s, then one per-bundle repair) |
-| `groq_gptoss120b_005` | `openai/gpt-oss-120b` | F0 Groq | **37/40** | 138 | **11.6 %** | daily token cap: `TPD 200,000`, and one bundle costs ~4.5 k tokens, so the last three (`25732`, `28353`, `29909`) need the next window. Resume command in the note below. |
+| `groq_gptoss120b_005` | `openai/gpt-oss-120b` | F0 Groq | **39/40** | 154 | **10.4 %** | daily token cap: `TPD 200,000`, and one bundle costs ~5 k tokens, so `28353` needs the next window (the other two landed on the resume). Resume command in the note below. |
 | `zai_glm45_005` | `glm-4.5-flash` | F2 Z.AI | 2/40 | 21 | 0.0 % (n=2) | 90–100 s per bundle plus constant `429 code 1305`; abandoned mid-run, not failed |
 
 **Combined coverage, MEASURED this turn:** 40/40 bundles covered; annotators per bundle = 4 (x21), 3 (x1), 5 (x5),
 6 (x11), 7 (x2). **No bundle has fewer than three.**
 
-**Groq resume (measured, 2026-11-24 23:30).** The cap is per-day per-model, and a failed request still costs a slot, so
-retrying in a tight loop does not help: `Used 198,912 / Limit 200,000, try again in 24m44s`, and each attempt moved it
-by only ~3 k. Three bundles remain. Tomorrow, or after the window clears:
+**Groq resume (measured, 2026-11-25 00:10).** The cap is per-day per-model over a ROLLING window, and a failed request
+still costs a slot, so retrying in a tight loop does not help: at 23:12 the 429 read `Used 195,711 / Limit 200,000,
+Requested 5,184, try again in 6m26s`. Re-probing every ~4 minutes harvested `29909` then `25732` as the window rolled.
+**One bundle remains (`28353`).** Its reply needs a large `max_tokens` — the NVIDIA pass needed `16384` before it would
+stop — so resume it with the big budget rather than letting a 4096-truncated object be dropped:
 
 ```
 python3 scripts/annotate_fanout.py --seat groq_gptoss120b_005 --tier F0_groq_free \
-    --model openai/gpt-oss-120b --concurrency 1 --min-interval 40 --max-tokens 4096
+    --model openai/gpt-oss-120b --only 28353 --concurrency 1 --min-interval 40 --max-tokens 16384
 ```
 
 It resumes by itself (bundles already in the file are skipped), so this command is safe to run any number of times.
-Coverage is unaffected while it waits: all three of those bundles already carry Claude + ChatGPT + NVIDIA-550B.
+Coverage is unaffected while it waits: every one of those bundles already carries Claude + ChatGPT + NVIDIA-550B.
 
 ### Seats that were REJECTED, with the reason (a rejected seat is evidence, not a loss)
 
@@ -138,6 +140,16 @@ count written with the pattern `cluster_(\d+)$` — therefore reports **38/40** 
 annotated. Re-measured with a tolerant pattern (`cluster_(\d+)(?:_s\d+)?`): **Claude 40/40, ChatGPT 40/40, Gemini
 18/40, Kimi 17/40, all 40 bundles with >= 2 independent annotators.** The numbers above stand; this note exists so the
 next instrument does not rediscover the 38.
+
+## DOUBLE-COUNT TRAP (fixed 2026-11-25) — a DUPLICATE file is not a second annotator
+
+`kimi_003_DUPLICATE_subset.jsonl` held 6 objects that are a strict subset of `kimi_003.jsonl` (MEASURED: 6/6 rows
+present in the main file). `annotate_fanout.py`'s own rule is *the seat is the model, the FILE is one annotator*, so a
+future script that globs `*.jsonl` in this directory would count Kimi **twice** and inflate cross-seat agreement by
+construction — the same defect class as the JOIN TRAP above, and equally silent. It is now
+`kimi_003_DUPLICATE_subset.jsonl.disabled`, which keeps the evidence on disk while removing it from any `*.jsonl`
+sweep. Nothing reads that file by name; the ACTIVE annotator index in this directory is 6 files — claude 40/40, chatgpt
+40/40, nvidia-550b 40/40, groq-120b 39/40, gemini 18/40, kimi 17/40.
 
 Rule for the recall measurement: normalise the id (`cluster_\1`) on BOTH sides before comparing, and assert the join
 returns 40 of 40 before any recall number is computed — a silent 2/40 drop inflates recall by construction.

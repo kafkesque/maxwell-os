@@ -249,8 +249,14 @@ stored (BUG-1181).
 | Seat | Model | Bundles | Fabricated quotes |
 |---|---|---|---|
 | NVIDIA NIM (F1) | `nvidia/nemotron-3-ultra-550b-a55b` | 40/40 | 10.0 % |
-| Groq (F0) | `openai/gpt-oss-120b` | 35/40 | 13.3 % (daily token cap) |
+| Groq (F0) | `openai/gpt-oss-120b` | 39/40 | 10.4 % (daily token cap; see REFRESH) |
 | Z.AI (F2) | `glm-4.5-flash` | 2/40 | 0.0 % (n=2; route abandoned under `429`) |
+
+**REFRESH 2026-11-25 (same Amendment 5 act, resumed — no new permission was sought or given).** The Groq row read
+`35/40 · 13.3 %` at the first sitting; the resume harvested `29909` and `25732` on the rolling daily window and moved
+the seat to **39/40 · 154 principles · 138 quotes FOUND · 16 fabricated · 10.4 %** (`verify_annotator_output_20261114.py`).
+`28353` alone remains, TPD-gated. The refresh is recorded rather than silently overwritten so that the table stays a
+measurement with a date, not a number that changes when someone reruns it.
 
 Every one of the 40 bundles now carries **at least three** independent annotators. No FB, no row and no pipeline
 output left the machine; the material was the same bundled excerpt set as Amendment 3, and every hosted quote was

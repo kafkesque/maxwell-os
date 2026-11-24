@@ -32,6 +32,17 @@ THE FOUR REFUSALS THAT CARRY THE WEIGHT (each makes the act SMALLER, never large
   4. THE POINTER MUST MATCH THE STATE. `superseded` means a later generation CARRIES the concept, so it requires a
      successor that exists and is itself served (a pointer to a retired row is a dead pointer). `stale_source` means
      nothing replaced it, so a successor is a contradiction.
+  5. A SET IS NOT A SCALAR (BUG-1735, MEASURED 284/284). An over-cap cluster re-cuts into 2-3 successor parts, so
+     `superseded_by` holds the DECISIVE successor and the FULL set must be named by the caller and recorded in the
+     receipt. A receipt that carries only the decisive pointer certifies a truth the row does not have. Refused when
+     the target names no set, when the decisive pointer is not a member of it, or when a member is not a served
+     committed row (a dead pointer inside the set is still dead).
+  6. A POINTER MUST POINT AT THE CONCEPT, NOT MERELY AT A ROW (BUG-1735). The decisive successor must carry a
+     POSITIVE evidence overlap with the retired row, as measured by the declared instrument
+     (`config/supersede_merge.yaml#supersede.successor.instrument`). A zero-overlap pointer is a dangling pointer of
+     the subtler kind that a referential-integrity check cannot see. The requirement itself is DERIVED from the
+     declaration (`refuse_zero_overlap` / `full_set_recorded_in`), never restated here — and the receipt records
+     which instrument produced the numbers, so a hand-typed set is not indistinguishable from a measured one.
 """
 from __future__ import annotations
 
@@ -42,7 +53,14 @@ from pathlib import Path
 from typing import Any
 
 from pipeline.io_guard import safe_write
-from pipeline.supersede_merge import STATE_SERVED, declared_states
+from pipeline.supersede_merge import (
+    STATE_SERVED,
+    STATE_SUPERSEDED,
+    declared_states,
+    successor_contract,
+)
+
+ROOT = Path(__file__).resolve().parent.parent
 
 #: The columns this act writes, taken from the ONE declaration (config/supersede_merge.yaml#supersede.columns).
 WRITE_COLUMNS: tuple[str, ...] = ("supersede_state", "superseded_by", "superseded_at")
@@ -117,6 +135,9 @@ def retire(
     reason: str,
     at: str,
     receipt_path: Path | str | None = None,
+    successor_sets: Mapping[str, Sequence[str]] | None = None,
+    overlap: Mapping[str, Mapping[str, float]] | None = None,
+    evidence_source: str | None = None,
 ) -> dict[str, Any]:
     """Move every target row to `state`, then prove by READ-BACK that each row carries what was written.
 
@@ -126,6 +147,11 @@ def retire(
 
     `at` is REQUIRED and supplied by the caller, not read from the clock here — a receipt whose timestamp this module
     invented would differ between a dry run and the real one, and the receipt is the artifact a later audit reads.
+
+    `successor_sets` / `overlap` / `evidence_source` carry the BUG-1735 cardinality: the row keeps ONE decisive
+    pointer, the receipt keeps the FULL set with per-successor overlap, and `evidence_source` names the instrument
+    that measured those numbers. All three are read from the declaration in `config/supersede_merge.yaml#supersede
+    .successor`, so the refusals below cannot drift from the contract that defines them (C21).
     """
     if state not in retiring_states():
         raise RetireRefused(
@@ -182,6 +208,76 @@ def retire(
                 f"retire_rows: state {state!r} means nothing replaced the row, so a successor is a contradiction; "
                 f"{len(pointed)} row(s) carry one: {pointed[:5]} — use 'superseded' when a replacement exists")
 
+    #: ── BUG-1735: a SET is not a SCALAR — the decisive pointer AND the full set AND a measured overlap ────────
+    contract = successor_contract()
+    carry_full_set = str(contract.get("full_set_recorded_in") or "") == "receipt"
+    refuse_zero = bool(contract.get("refuse_zero_overlap"))
+    instrument = str(contract.get("instrument") or "")
+    sets: dict[str, list[str]] = {str(k): [str(m) for m in (v or [])] for k, v in (successor_sets or {}).items()}
+    overlaps: dict[str, dict[str, float]] = {
+        str(k): {str(s): float(o) for s, o in (v or {}).items()} for k, v in (overlap or {}).items()}
+
+    if state == STATE_SUPERSEDED and carry_full_set:
+        no_set = sorted(k for k in wanted if not sets.get(k))
+        if no_set:
+            raise RetireRefused(
+                f"retire_rows: {len(no_set)} row(s) name no FULL successor set: {no_set[:5]} — an over-cap cluster "
+                f"re-cuts into 2-3 parts (MEASURED 284/284, BUG-1735), so a decisive pointer alone certifies a truth "
+                f"the row does not have; pass successor_sets from {instrument or 'the declared instrument'}")
+        off = sorted(k for k, v in wanted.items() if v is not None and v not in sets[k])
+        if off:
+            raise RetireRefused(
+                f"retire_rows: the decisive successor is not a MEMBER of the set it is supposed to be decisive "
+                f"within: {[(k, wanted[k]) for k in off[:5]]} — a pointer outside its own successor set is a claim "
+                f"about a set that does not exist")
+        for fb_id_value in sorted(sets):
+            if fb_id_value not in wanted:
+                raise RetireRefused(
+                    f"retire_rows: successor_sets names {fb_id_value!r}, which is not a target of this retirement — "
+                    f"a set with no row to certify is a set nothing can audit")
+            for member in sets[fb_id_value]:
+                member_row = _read(conn, member)
+                if member_row is None:
+                    raise RetireRefused(
+                        f"retire_rows: fb_id {fb_id_value!r} names successor-set member {member!r}, which is not in "
+                        f"the store — a set member that no row answers to is a provenance claim with no referent")
+                if str(member_row["supersede_state"] or STATE_SERVED) != STATE_SERVED:
+                    raise RetireRefused(
+                        f"retire_rows: fb_id {fb_id_value!r} names successor-set member {member!r}, which is itself "
+                        f"{member_row['supersede_state']!r} — a dead pointer is dead inside a set too")
+
+    if state == STATE_SUPERSEDED and refuse_zero:
+        unnamed = sorted(k for k in wanted if not overlaps.get(k))
+        if unnamed:
+            raise RetireRefused(
+                f"retire_rows: {len(unnamed)} row(s) carry no evidence overlap: {unnamed[:5]} — `superseded` with an "
+                f"unmeasured overlap is a pointer that points at a row, not at the concept (D-3640 cl.3, BUG-1735); "
+                f"measure it with {instrument or 'the declared instrument'}")
+        zero = sorted(k for k, pointer in wanted.items()
+                      if pointer is not None and float(overlaps[k].get(str(pointer), 0.0)) <= 0.0)
+        if zero:
+            raise RetireRefused(
+                f"retire_rows: the DECISIVE successor shares ZERO evidence with the retired row for {len(zero)} "
+                f"row(s): {zero[:5]} — the concept did not survive in that successor, so the pointer is dangling in "
+                f"the only way a foreign key cannot detect (BUG-1735)")
+        stray = sorted(f"{k}->{s}" for k, per in overlaps.items() for s in per if k in sets and s not in sets[k])
+        if stray:
+            raise RetireRefused(
+                f"retire_rows: an overlap names a row OUTSIDE the successor set it belongs to: {stray[:5]} — the "
+                f"receipt would describe an overlap the set does not contain")
+
+    if state == STATE_SUPERSEDED and instrument:
+        source = str(evidence_source or "").strip()
+        if not source:
+            raise RetireRefused(
+                f"retire_rows: `evidence_source` is required for a `superseded` retirement — the receipt must name "
+                f"the instrument that measured the overlap ({instrument}), otherwise a hand-typed set and a measured "
+                f"one are indistinguishable to the audit that reads the receipt")
+        if not (ROOT / source).exists():
+            raise RetireRefused(
+                f"retire_rows: evidence_source {source!r} is not a file in this repository — the declared instrument "
+                f"is {instrument!r}, and a receipt that names a producer nothing can run is a receipt with no author")
+
     #: ── THE WRITE: one SAVEPOINT, then a read-back of every row ────────────────────────────────────────────
     #: WHY A SAVEPOINT AND NOT `BEGIN` (MEASURED 2026-11-24 on the real writer). `insert_fb` leaves an implicit
     #: transaction open under Python's default isolation, so a bare `BEGIN IMMEDIATE` raises "cannot start a
@@ -190,8 +286,11 @@ def retire(
     #: OWNERSHIP: this act commits only when it opened the transaction; a caller inside its own transaction keeps
     #: the boundary, because committing someone else's pending work is not a favour.
     receipt: dict[str, Any] = {"state": state, "reason": reason, "at": at, "retired": len(wanted),
+                               "evidence_source": evidence_source,
                                "rows": [{"fb_id": k, "superseded_by": v,
-                                         "was": rows[k]["supersede_state"] or STATE_SERVED}
+                                         "was": rows[k]["supersede_state"] or STATE_SERVED,
+                                         "successor_set": sets.get(k, []),
+                                         "overlap": overlaps.get(k, {})}
                                         for k, v in wanted.items()]}
     own_transaction = not conn.in_transaction
     conn.execute("SAVEPOINT retire_rows")

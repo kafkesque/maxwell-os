@@ -430,7 +430,7 @@ closure that no header event records (BUG-481). They stay counted OPEN - the hea
 | BUG-1732 | OPEN (HIGH) 2026-11-24 — a DELTA run and the declared book-anchor retirement are mutually destructive: wiring `plan_merge` into S6 would | 1 | yes |
 | BUG-1733 | OPEN (LOW) 2026-11-24 — a measuring instrument emits a file shaped like an S1.5 checkpoint with a subset schema and a different | 1 | yes |
 | BUG-1734 | OPEN (LOW) 2026-11-24 — the width-raise condition names "a passing determinism control", and until today nothing in the tree could RUN one; | 1 | no |
-| BUG-1735 | OPEN (HIGH) 2026-11-24 — the approved retirement's successor pointer is 1:1, and the re-cut is 1:2 or 1:3 for EVERY one of the 284 | 2 | no |
+| BUG-1735 | OPEN (HIGH) 2026-11-24 — the approved retirement's successor pointer is 1:1, and the re-cut is 1:2 or 1:3 for EVERY one of the 284 | 3 | no |
 
 **HELD 2** id(s) the owner has DECIDED not to work now. They are
 not repaired and not hidden: they leave `open` so the burndown means what it says, and they

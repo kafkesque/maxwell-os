@@ -76,6 +76,22 @@ def declared_states() -> frozenset[str]:
     return frozenset(str(k) for k in (_config()["supersede"]["states"] or {}))
 
 
+@lru_cache(maxsize=1)
+def successor_contract() -> dict:
+    """Return the DECLARED successor-cardinality contract (config/supersede_merge.yaml#supersede.successor).
+
+    ONE home (C21). `pipeline/retire_rows.py` reads its refusals from here rather than restating "a superseded row
+    needs the full set and a positive overlap" as a literal — a second spelling of the contract is the defect this
+    accessor exists to prevent. Fails closed if the block is absent (C16).
+    """
+    block = _config()["supersede"].get("successor")
+    if not isinstance(block, dict) or not block:
+        raise ValueError(
+            "supersede_merge: config carries no `supersede.successor` block — the retirement act derives its "
+            "cardinality refusals from it (BUG-1735), so an absent block is a hard fault (C12/C16)")
+    return dict(block)
+
+
 def _as_list(value: object) -> list[str]:
     """Return a list from the shapes this pipeline actually stores (list, JSON text, or a single string)."""
     if value is None:

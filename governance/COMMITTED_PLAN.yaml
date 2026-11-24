@@ -30,7 +30,7 @@ sequence:
     action: 'build pipeline/retire_successors.py (successor-join: evidence_passages -> segment ids -> successor parts -> successor FBs) and declare cardinality in config/supersede_merge.yaml#supersede in the SAME act'
     verifier: tests/test_retire_successors.py (refuse-zero-overlap control) + R5 deep-tier APPROVE @4000
     owner_word: false
-    status: done          # afdc5498 built it; 5ffd6484 CORRECTED the pointer — _successor_key must return fb_id (retire_rows resolves WHERE fb_id=?), not identity_key (a concept key). 27 tests green; tie_break -> ascending_fb_id. Remaining BUG-1735 owed: retire_rows receipt full-set + zero-overlap refusal (buglog PROGRESS block).
+    status: done          # afdc5498 built it; 5ffd6484 CORRECTED the pointer — _successor_key must return fb_id (retire_rows resolves WHERE fb_id=?), not identity_key (a concept key). 27 tests green; tie_break -> ascending_fb_id. Remaining BUG-1735 owed: remedy item 3 DONE 2026-11-24 (see order 9) — the act refuses a scalar pointer (full set + measured overlap + named instrument); only the decisive-vs-distributed MEASUREMENT is owed.
 
   - order: 3
     ref: BUG-604-pre
@@ -79,7 +79,7 @@ sequence:
     action: FT-1 GO — export MAXWELL_RUN_ID=corpus-pass-20261124 -> stage1_5_embed_cluster -> stage2_extract --only-convergent --delta-from corpus-pass-20261112 (1,316 targets)
     verifier: run id present + the two stage invocations recorded
     owner_word: true
-    status: blocked-on-owner   # gated on order 8 AND orders 2-7. 2026-11-24: BUG-604 pre-FT-1 alias map DONE (578ddedf); STILL OWED before FT-1's last step -- BUG-1735 item 3 (retire_rows full-set receipt + zero-overlap refusal) and BUG-1732 (plan_merge re_attempted set).
+    status: blocked-on-owner   # gated on order 8 AND orders 2-7. 2026-11-24: BUG-604 pre-FT-1 alias map DONE (578ddedf); BUG-1735 remedy item 3 DONE (retire_rows now refuses a scalar pointer: full-set + measured-overlap + named instrument, 26 controls green) -- so ONE code blocker remains before FT-1's last step, BUG-1732 (plan_merge re_attempted set). BUG-1735's open question (decisive-on-evidence vs distributed count over the 226) is a MEASUREMENT that sizes the receipt, not a gate.
 
 deferred_not_on_ft1_path:
   - E0 smoke for a new reviewer candidate (owner word; seat stays gpt-oss-20b @0.8.1 meanwhile)

@@ -61226,10 +61226,39 @@ tie-break key (`ascending_fb_id`), and refuses a successor record that carries n
 exists yet) and its only consumers are read-only; its docstring now states that the wiring must resolve
 identity_key -> fb_id against the committed new generation before calling `retire_rows`.
 
-**STILL OWED (remedy item 3 + the open question).** (a) `retire_rows` preflight extension: a `superseded` retirement
-must carry a receipt naming the FULL successor set, and a `superseded_by` with ZERO evidence overlap must be refused
-as a dangling pointer of the subtler kind; (b) the decisive-on-evidence vs genuinely-distributed count over the 226.
-Both are owed BEFORE FT-1's last step, and neither blocks the instrument's current correctness.
+**REMEDY ITEM 3 BUILT 2026-11-24** — see the PROGRESS block below. **STILL OWED: (b) the decisive-on-evidence vs
+genuinely-distributed count over the 226 only.** Its inputs exist (`/tmp/recluster_20261124.jsonl`, 96.7 MB, 569 parts)
+but `/tmp/evidence_part_join.json` is `{}` — the segment->part map was never joined, so the count is a MEASUREMENT
+still to run, not a code defect. It sizes the receipt; it does not gate FT-1's correctness.
+
+### BUG-1735 PROGRESS 2026-11-24 (2) — remedy item 3 BUILT: the act itself now refuses the scalar-pointer shape
+
+**WHAT WAS BUILT.** `pipeline/retire_rows.retire()` gained three keyword arguments — `successor_sets`, `overlap`,
+`evidence_source` — and two new refusal classes, both DERIVED from `config/supersede_merge.yaml#supersede.successor`
+through a new accessor `pipeline.supersede_merge.successor_contract()` (so the act cannot drift from the contract by
+restating it, C21):
+
+  5. **A SET IS NOT A SCALAR.** For `superseded`, `full_set_recorded_in: receipt` makes a non-empty `successor_sets`
+     entry MANDATORY per row; the decisive pointer must be a MEMBER of its own set; every set member must be a
+     committed, still-`served` row (a dead pointer is dead inside a set too); and the receipt now carries
+     `successor_set` + per-successor `overlap` per row.
+  6. **A POINTER MUST POINT AT THE CONCEPT, NOT MERELY AT A ROW.** `refuse_zero_overlap: true` makes a measured
+     overlap mandatory, refuses a decisive successor whose overlap is `<= 0`, refuses an overlap naming a row outside
+     its own set, and requires `evidence_source` to name a file that EXISTS — so a hand-typed set is distinguishable
+     from a measured one in the artifact the later audit reads.
+
+The receipt is the artifact this bug said must carry the full set; it now cannot be produced without one. 26 controls
+green (`tests/test_retire_rows_bug1731.py`, 7 of them new), 8 green in `tests/test_retire_successors.py`.
+
+**WHY THIS WAS LOAD-BEARING RATHER THAN TIDY-UP.** `config/supersede_merge.yaml` already ASSERTED "A `superseded_by`
+that names a successor with ZERO evidence overlap ... is refused by the writer (D-3640 cl. 3)". Until this commit that
+sentence was a declaration wider than its instrument (D-3273) — the writer refused a dangling FK and nothing more.
+The declaration was made true rather than reworded: the refusal now exists where the config said it did.
+
+**R5 + RAILS.** deep-tier reviewer APPROVE on `pipeline/retire_rows.py` (sha256_16=fc75d399b8989934),
+`pipeline/supersede_merge.py` (a4df5721f8e9d137) and the test file (ff636cbf239aec96); `check_supersede_merge.py`
+6/6 clauses hold, including "every RETIRING state has a WRITER"; review class unchanged (3 small files, no cap
+crossing).
 
 ### BUG-604 ADDENDUM 2026-11-24 (MEASURED, PRE-FT-1) — the mis-split identity is not a tidy-up: it puts 51 FALSE-CONVERGENCE FBs into FT-1's 1,316-target delta, and the repair is $0 with no re-run
 

@@ -1,0 +1,1612 @@
+{
+  "schema_version": "1.0",
+  "gen_model": "owner-ratified: claude_003 (key) + chatgpt_004, nvidia_ultra550b_005, groq_gptoss120b_005, gemini_003, kimi_003, zai_glm45_005 (cross-examination)",
+  "pipeline_commit": "feae789b+dirty",
+  "generated_at": "2026-11-25T11:32:37Z",
+  "generated_by": "scripts/build_answer_key.py",
+  "source_sheet": "governance/GOLD_SET_REVIEW_KEY_20261124.csv",
+  "source_sha256": "cbf70d32039ee4c904c0c6adb8e84707f22de4afe3adb26d21e2c4a9d57517b9",
+  "ratified_by": "owner",
+  "ratified_sheet": "governance/evidence/s2_annotations/GOLD_SET_REVIEW_KEY_20261124.owner_returned_20261125.csv",
+  "class_definitions": {
+    "FIRST_CLASS": "owner KEEP with no qualifier: a general, transferable, non-obvious principle",
+    "SECOND_CLASS": "owner KEEP, explicitly ranked second class: true, but derivative or not directly applicable to design, business, ai or systems",
+    "GROWTH_EDGE": "owner: relevant but forward-looking, not an established principle",
+    "GENERIC": "owner: true but too generic to discriminate extraction quality",
+    "INACCESSIBLE": "owner: not clear from the sheet; owes a passage pull before it can be scored",
+    "DROPPED_FRAMING": "owner DROP on FRAMING rather than truth: the owner called the claim true and declined to privilege it, in their own words preserved beside every row",
+    "DROPPED_GROWTH_EDGE": "owner DROP: a growth edge rather than a principle",
+    "ABSENCE_UNCONFIRMED": "the owner has not yet confirmed that the bundle teaches nothing"
+  },
+  "denominators": {
+    "per_row": {
+      "ABSENCE_UNCONFIRMED": 5,
+      "DROPPED_FRAMING": 1,
+      "DROPPED_GROWTH_EDGE": 2,
+      "FIRST_CLASS": 31,
+      "GENERIC": 8,
+      "GROWTH_EDGE": 23,
+      "INACCESSIBLE": 3,
+      "SECOND_CLASS": 16
+    },
+    "per_distinct_quote": {
+      "DROPPED_FRAMING": 1,
+      "DROPPED_GROWTH_EDGE": 2,
+      "FIRST_CLASS": 31,
+      "GENERIC": 8,
+      "GROWTH_EDGE": 23,
+      "INACCESSIBLE": 3,
+      "SECOND_CLASS": 16
+    },
+    "total_rows": 89,
+    "total_distinct_quotes": 84,
+    "recommended_bar": "FIRST_CLASS",
+    "why": "recall scored over an undifferentiated set pays the same for generic wisdom as for a first-class principle, so the bar is FIRST_CLASS; the other bands are reported, not scored."
+  },
+  "principles": [
+    {
+      "row_id": "1",
+      "bundle": "12164",
+      "name": "Design over decision",
+      "claim": "Effective strategies are often constructed as novel responses to a challenge rather than chosen from a given list of alternatives.",
+      "quote": "Today, as then, many effective strategies are more designs than decisions---are more constructed than chosen.",
+      "passage": "2",
+      "quote_status": "FOUND_EXACT",
+      "quote_group": "4538b7eb",
+      "owner_verdict": "UNCERTAIN",
+      "owner_note": "maybe its growth edge",
+      "class": "GROWTH_EDGE",
+      "corroborated_by": [
+        "gemini",
+        "groq_gptoss120b",
+        "kimi",
+        "nvidia_ultra550b",
+        "zai_glm45"
+      ],
+      "corroborated_n": 5
+    },
+    {
+      "row_id": "2",
+      "bundle": "12164",
+      "name": "Strategy requires prior guidance",
+      "claim": "Strategy always involves some premeditated guidance, even where improvisation is debated; improvising with no plan is not strategy.",
+      "quote": "but there is always some form of prior guidance. By definition, winging it is not a strategy.",
+      "passage": "3",
+      "quote_status": "FOUND_EXACT",
+      "quote_group": "1d697f5d",
+      "owner_verdict": "UNCERTAIN",
+      "owner_note": "maybe its growth edge",
+      "class": "GROWTH_EDGE",
+      "corroborated_by": [
+        "zai_glm45"
+      ],
+      "corroborated_n": 1
+    },
+    {
+      "row_id": "3",
+      "bundle": "12164",
+      "name": "Anticipate others' behavior",
+      "claim": "A strategy depends on a judgment about how other parties will think and behave.",
+      "quote": "A fundamental ingredient in a strategy is a judgment or anticipation concerning the thoughts and/or behavior of others.",
+      "passage": "3",
+      "quote_status": "FOUND_EXACT",
+      "quote_group": "e34eb0cc",
+      "owner_verdict": "KEEP",
+      "owner_note": "",
+      "class": "FIRST_CLASS",
+      "corroborated_by": [
+        "gemini",
+        "groq_gptoss120b",
+        "kimi",
+        "nvidia_ultra550b",
+        "zai_glm45"
+      ],
+      "corroborated_n": 5
+    },
+    {
+      "row_id": "4",
+      "bundle": "12164",
+      "name": "Turn opponent's strengths against them",
+      "claim": "A strategy can entice an opponent into a trap so that its own strengths and initiative work against it.",
+      "quote": "the legions were enticed into becoming enveloped, enticed into a trap, their own mobility, courage, and even initiative turned against them.",
+      "passage": "3",
+      "quote_status": "FOUND_EXACT",
+      "quote_group": "18f55801",
+      "owner_verdict": "UNCERTAIN",
+      "owner_note": "maybe its growth edge",
+      "class": "GROWTH_EDGE",
+      "corroborated_by": [
+        "kimi"
+      ],
+      "corroborated_n": 1
+    },
+    {
+      "row_id": "5",
+      "bundle": "12164",
+      "name": "Model opponent as organization",
+      "claim": "Rather than assuming an equally rational opponent, a strategist can model the opponent as an organization with a history, doctrine and leaders with biases.",
+      "quote": "he saw the Roman army as an organization with a history, traditions, doctrine, and standardized training.",
+      "passage": "8",
+      "quote_status": "FOUND_EXACT",
+      "quote_group": "39f3a8ed",
+      "owner_verdict": "KEEP",
+      "owner_note": "",
+      "class": "FIRST_CLASS",
+      "corroborated_by": [
+        "gemini",
+        "groq_gptoss120b",
+        "kimi",
+        "zai_glm45"
+      ],
+      "corroborated_n": 4
+    },
+    {
+      "row_id": "6",
+      "bundle": "12164",
+      "name": "Coordination magnifies effect",
+      "claim": "Organizing and coordinating the actions of many actors multiplies their effect compared with uncoordinated individual action.",
+      "quote": "they also found that organizing and coordinating the actions of fighters greatly magnified their effect.",
+      "passage": "5",
+      "quote_status": "FOUND_EXACT",
+      "quote_group": "a55a2491",
+      "owner_verdict": "KEEP",
+      "owner_note": "",
+      "class": "FIRST_CLASS",
+      "corroborated_by": [
+        "groq_gptoss120b",
+        "kimi",
+        "zai_glm45"
+      ],
+      "corroborated_n": 3
+    },
+    {
+      "row_id": "11",
+      "bundle": "13935",
+      "name": "Method over prior knowledge",
+      "claim": "Reasoning from what you know to estimate what you do not is a way of thinking that matters more than detailed prior knowledge.",
+      "quote": "The ultimate lesson of the question was that detailed prior knowledge was less important than a way of thinking.",
+      "passage": "1",
+      "quote_status": "FOUND_EXACT",
+      "quote_group": "1c20d97b",
+      "owner_verdict": "UNCERTAIN",
+      "owner_note": "its true, but its more like a growth edge not a principle in terms of its relevancy",
+      "class": "GROWTH_EDGE",
+      "corroborated_by": [
+        "gemini",
+        "groq_gptoss120b",
+        "kimi",
+        "nvidia_ultra550b"
+      ],
+      "corroborated_n": 4
+    },
+    {
+      "row_id": "12",
+      "bundle": "13935",
+      "name": "Estimate errors are tolerable",
+      "claim": "When an estimate is decomposed into parts, the individual part estimates need not be accurate for the overall answer to be reasonable.",
+      "quote": "None of the individual estimates has to be particularly accurate in order to get a reasonable overall answer.",
+      "passage": "3",
+      "quote_status": "FOUND_EXACT",
+      "quote_group": "074c08ea",
+      "owner_verdict": "KEEP",
+      "owner_note": "",
+      "class": "FIRST_CLASS",
+      "corroborated_by": [
+        "gemini",
+        "groq_gptoss120b",
+        "kimi",
+        "nvidia_ultra550b"
+      ],
+      "corroborated_n": 4
+    },
+    {
+      "row_id": "13",
+      "bundle": "13935",
+      "name": "Decompose with sub-questions",
+      "claim": "A hard estimation question is best handled by breaking it into more answerable sub-questions rather than producing an unexplained number.",
+      "quote": "Fermi knew people could do much better and the key was to break down the question with more questions like",
+      "passage": "4",
+      "quote_status": "FOUND_EXACT",
+      "quote_group": "41814ca2",
+      "owner_verdict": "KEEP",
+      "owner_note": "",
+      "class": "FIRST_CLASS",
+      "corroborated_by": [
+        "kimi"
+      ],
+      "corroborated_n": 1
+    },
+    {
+      "row_id": "18",
+      "bundle": "17081",
+      "name": "Primary beneficiary test",
+      "claim": "Whether an intern is an employee is decided by the economic reality of the relationship, namely which party is the primary beneficiary.",
+      "quote": "this test allows courts to examine the economic reality of the intern-employer relationship to determine which party is the primary beneficiary of the relationship.",
+      "passage": "1",
+      "quote_status": "FOUND_EXACT",
+      "quote_group": "c9ee4403",
+      "owner_verdict": "UNCERTAIN",
+      "owner_note": "maybe its growth edge",
+      "class": "GROWTH_EDGE",
+      "corroborated_by": [
+        "kimi"
+      ],
+      "corroborated_n": 1
+    },
+    {
+      "row_id": "19",
+      "bundle": "17081",
+      "name": "Failing criteria means employee",
+      "claim": "An internship that does not meet the test criteria makes the intern an employee subject to minimum wage and withholding obligations.",
+      "quote": "If the internship does not meet these criteria, then the intern is an employee and subject to minimum wage laws and payroll withholding requirements.",
+      "passage": "1",
+      "quote_status": "FOUND_EXACT",
+      "quote_group": "a1874357",
+      "owner_verdict": "UNCERTAIN",
+      "owner_note": "maybe its growth edge",
+      "class": "GROWTH_EDGE",
+      "corroborated_by": [
+        "gemini",
+        "groq_gptoss120b",
+        "kimi"
+      ],
+      "corroborated_n": 3
+    },
+    {
+      "row_id": "24",
+      "bundle": "18503",
+      "name": "Great product underpins brand",
+      "claim": "A strong brand earns intense customer loyalty and rests on a great product or service.",
+      "quote": "A strong brand commands intense consumer loyalty---and at its heart is a great product or service.",
+      "passage": "1",
+      "quote_status": "FOUND_EXACT",
+      "quote_group": "55a5a0d4",
+      "owner_verdict": "UNCERTAIN",
+      "owner_note": "its true, but its really general, generic fact",
+      "class": "GENERIC",
+      "corroborated_by": [
+        "gemini",
+        "kimi"
+      ],
+      "corroborated_n": 2
+    },
+    {
+      "row_id": "25",
+      "bundle": "18503",
+      "name": "Brand building is long-term",
+      "claim": "Building a strong brand requires careful planning, long-term commitment and creative marketing.",
+      "quote": "It requires careful planning, a deep long-term commitment, and creatively designed and executed marketing.",
+      "passage": "1",
+      "quote_status": "FOUND_EXACT",
+      "quote_group": "aa4dfe74",
+      "owner_verdict": "UNCERTAIN",
+      "owner_note": "its true, but its really general, generic fact",
+      "class": "GENERIC",
+      "corroborated_by": [
+        "groq_gptoss120b",
+        "kimi"
+      ],
+      "corroborated_n": 2
+    },
+    {
+      "row_id": "30",
+      "bundle": "19705",
+      "name": "Tone defines metamodern humor",
+      "claim": "The metamodern comic sensibility is defined by the tone of the humor rather than by a distinct style.",
+      "quote": "the metamodern comic sensibility is not so much a question of a distinct style, but is rather defined by the tone of the humour",
+      "passage": "8",
+      "quote_status": "FOUND_EXACT",
+      "quote_group": "ab6efb4d",
+      "owner_verdict": "UNCERTAIN",
+      "owner_note": "its true, but its more like a growth edge not a principle in terms of its relevancy",
+      "class": "GROWTH_EDGE",
+      "corroborated_by": [
+        "gemini",
+        "kimi",
+        "zai_glm45"
+      ],
+      "corroborated_n": 3
+    },
+    {
+      "row_id": "31",
+      "bundle": "19705",
+      "name": "Cold to warm performance",
+      "claim": "In the sitcoms analyzed, a shift from cold to warm performance style signals a shift from postmodern to metamodern tone.",
+      "quote": "The transition from cold to warm performance style, we argue, signifies a shift from a postmodern to a metamodern tone and sensibility.",
+      "passage": "3",
+      "quote_status": "FOUND_EXACT",
+      "quote_group": "2958f0ce",
+      "owner_verdict": "UNCERTAIN",
+      "owner_note": "its true, but its more like a growth edge not a principle in terms of its relevancy",
+      "class": "GROWTH_EDGE",
+      "corroborated_by": [
+        "groq_gptoss120b",
+        "kimi"
+      ],
+      "corroborated_n": 2
+    },
+    {
+      "row_id": "36",
+      "bundle": "20457",
+      "name": "Emancipation history as moments",
+      "claim": "The history of communism as emancipation is chiefly a history of moments in which state and party institutions recede.",
+      "quote": "the history of communism, as a history of emancipation, is primarily a history of communist moments, generally ones in which state institutions disappear and the influence of party institutions weakens.",
+      "passage": "3",
+      "quote_status": "FOUND_EXACT",
+      "quote_group": "3f11dca8",
+      "owner_verdict": "UNCERTAIN",
+      "owner_note": "its true, but its more like a growth edge not a principle in terms of its relevancy",
+      "class": "GROWTH_EDGE",
+      "corroborated_by": [],
+      "corroborated_n": 0
+    },
+    {
+      "row_id": "37",
+      "bundle": "20457",
+      "name": "Party history's limits",
+      "claim": "The history of communist parties and states teaches how to seize and hold state power but says little about communism as the power of anyone.",
+      "quote": "can teach us how to build organizations strong enough to take and to hold state power. It is far less equipped to tell us what communism as the power of anyone might look like.",
+      "passage": "3",
+      "quote_status": "FOUND_EXACT",
+      "quote_group": "86f4130b",
+      "owner_verdict": "UNCERTAIN",
+      "owner_note": "its true, but its more like a growth edge not a principle in terms of its relevancy",
+      "class": "GROWTH_EDGE",
+      "corroborated_by": [
+        "kimi"
+      ],
+      "corroborated_n": 1
+    },
+    {
+      "row_id": "42",
+      "bundle": "23987",
+      "name": "Transform to algebra",
+      "claim": "The Fourier transform turns analytical operations on a function into algebraic operations on its transform, reducing linear analytical equations to algebraic ones.",
+      "quote": "Thus the Fourier transform mapping reduces the solution of linear analytical equations to that of ordinary algebraic equations.",
+      "passage": "2",
+      "quote_status": "FOUND_EXACT",
+      "quote_group": "0fae812b",
+      "owner_verdict": "UNCERTAIN",
+      "owner_note": "its not clear, or not acesible to understand, but might be principle",
+      "class": "INACCESSIBLE",
+      "corroborated_by": [
+        "gemini",
+        "groq_gptoss120b",
+        "kimi"
+      ],
+      "corroborated_n": 3
+    },
+    {
+      "row_id": "43",
+      "bundle": "23987",
+      "name": "Generalize preserving useful operations",
+      "claim": "Applied mathematics generalizes the notion of a function in a way that keeps the useful analytical operations valid.",
+      "quote": "In applied mathematics, the notion of a function was generalized in a very different way, so that the useful analytical operations that we perform on functions remain valid.",
+      "passage": "1",
+      "quote_status": "FOUND_EXACT",
+      "quote_group": "2b5da01c",
+      "owner_verdict": "UNCERTAIN",
+      "owner_note": "its not clear, or not acesible to understand, but might be principle",
+      "class": "INACCESSIBLE",
+      "corroborated_by": [
+        "groq_gptoss120b",
+        "kimi"
+      ],
+      "corroborated_n": 2
+    },
+    {
+      "row_id": "48",
+      "bundle": "25732",
+      "name": "Connotation needs a reader",
+      "claim": "Connotation is a feature of the sign but only takes place through the activity of a reader.",
+      "quote": "Connotation, although it is a feature of the sign, requires the activity of a reader in order to take place.",
+      "passage": "1",
+      "quote_status": "FOUND_EXACT",
+      "quote_group": "205517f0",
+      "owner_verdict": "KEEP",
+      "owner_note": "",
+      "class": "FIRST_CLASS",
+      "corroborated_by": [
+        "gemini",
+        "groq_gptoss120b",
+        "kimi",
+        "nvidia_ultra550b"
+      ],
+      "corroborated_n": 4
+    },
+    {
+      "row_id": "49",
+      "bundle": "25732",
+      "name": "Resemblance is insufficient",
+      "claim": "Visual resemblance alone does not suffice to explain pictorial representation.",
+      "quote": "resemblance is not as distinctive of pictorial representation as is often assumed; it is not a sufficient condition as in traditional resemblance theories.",
+      "passage": "4",
+      "quote_status": "FOUND_EXACT",
+      "quote_group": "37f45e25",
+      "owner_verdict": "KEEP",
+      "owner_note": "",
+      "class": "FIRST_CLASS",
+      "corroborated_by": [
+        "gemini",
+        "groq_gptoss120b",
+        "kimi",
+        "nvidia_ultra550b"
+      ],
+      "corroborated_n": 4
+    },
+    {
+      "row_id": "50",
+      "bundle": "25732",
+      "name": "Realism is culturally relative",
+      "claim": "What counts as realistic depends on the representational system standard for a given culture or person at a given time.",
+      "quote": "realism is relative, determined by the system of representation standard for a given culture or person at a given time",
+      "passage": "10",
+      "quote_status": "FOUND_EXACT",
+      "quote_group": "a7cb54bf",
+      "owner_verdict": "KEEP",
+      "owner_note": "",
+      "class": "FIRST_CLASS",
+      "corroborated_by": [
+        "kimi",
+        "nvidia_ultra550b"
+      ],
+      "corroborated_n": 2
+    },
+    {
+      "row_id": "51",
+      "bundle": "25732",
+      "name": "Images gain meaning from other images",
+      "claim": "Because images derive meaning partly from other images, you must decide which relations to other images matter most for your case.",
+      "quote": "If images gain meanings not only from their own signs then, but also from their relation with the signs of other images, it is necessary to consider what sort of relation to other images is most important",
+      "passage": "8",
+      "quote_status": "FOUND_EXACT",
+      "quote_group": "3c3cfb17",
+      "owner_verdict": "KEEP",
+      "owner_note": "",
+      "class": "FIRST_CLASS",
+      "corroborated_by": [
+        "gemini",
+        "kimi"
+      ],
+      "corroborated_n": 2
+    },
+    {
+      "row_id": "52",
+      "bundle": "25732",
+      "name": "Photograph versus drawing",
+      "claim": "The literal photograph is a message without a code, unlike the drawing, which is coded even when denoted.",
+      "quote": "The photograph, message without a code, must thus be opposed to the drawing which, even when denoted, is a coded message.",
+      "passage": "6",
+      "quote_status": "FOUND_EXACT",
+      "quote_group": "7730a88a",
+      "owner_verdict": "KEEP",
+      "owner_note": "",
+      "class": "FIRST_CLASS",
+      "corroborated_by": [],
+      "corroborated_n": 0
+    },
+    {
+      "row_id": "53",
+      "bundle": "25732",
+      "name": "Institutions make photos credible",
+      "claim": "The belief that photographs are truthful pictures stems from their institutional uses rather than from photographic technique itself.",
+      "quote": "Thus the institutional uses of photography make us think photographs are truthful pictures, not photographic techniques themselves.",
+      "passage": "11",
+      "quote_status": "FOUND_EXACT",
+      "quote_group": "8778907f",
+      "owner_verdict": "KEEP",
+      "owner_note": "",
+      "class": "FIRST_CLASS",
+      "corroborated_by": [
+        "groq_gptoss120b"
+      ],
+      "corroborated_n": 1
+    },
+    {
+      "row_id": "58",
+      "bundle": "25776",
+      "name": "Race not required for language",
+      "claim": "Racial unity is not necessary for linguistic community.",
+      "quote": "Racial unity alone, a secondary force, is in no way necessary for linguistic community.",
+      "passage": "2",
+      "quote_status": "FOUND_EXACT",
+      "quote_group": "32a92849",
+      "owner_verdict": "DROP",
+      "owner_note": "its true, but its woke",
+      "class": "DROPPED_FRAMING",
+      "corroborated_by": [
+        "kimi"
+      ],
+      "corroborated_n": 1
+    },
+    {
+      "row_id": "59",
+      "bundle": "25776",
+      "name": "Social bond shapes language",
+      "claim": "The social bond tends to create linguistic community and impose traits on the common idiom.",
+      "quote": "The social bond tends to create linguistic community and probably imposes certain traits on the common idiom",
+      "passage": "2",
+      "quote_status": "FOUND_EXACT",
+      "quote_group": "54067666",
+      "owner_verdict": "KEEP",
+      "owner_note": "",
+      "class": "FIRST_CLASS",
+      "corroborated_by": [
+        "gemini",
+        "kimi"
+      ],
+      "corroborated_n": 2
+    },
+    {
+      "row_id": "60",
+      "bundle": "25776",
+      "name": "Consult language for ethnic unity",
+      "claim": "On questions of ethnic unity, linguistic evidence should be consulted first and takes precedence.",
+      "quote": "Reciprocally, on the question of ethnic unity, we must first consult language. The information that it provides takes precedence over everything else.",
+      "passage": "2",
+      "quote_status": "FOUND_EXACT",
+      "quote_group": "1d4900a2",
+      "owner_verdict": "UNCERTAIN",
+      "owner_note": "its not clear, or not acesible to understand, but might be principle",
+      "class": "INACCESSIBLE",
+      "corroborated_by": [
+        "kimi",
+        "nvidia_ultra550b"
+      ],
+      "corroborated_n": 2
+    },
+    {
+      "row_id": "61",
+      "bundle": "25776",
+      "name": "Evidence types stay separate",
+      "claim": "When anthropological and linguistic evidence disagree, neither needs to be chosen over the other, since each keeps its own value.",
+      "quote": "in the numerous instances where anthropological and linguistic evidence do not agree, it is not necessary to set the two types of evidence in opposition or to choose between them",
+      "passage": "1",
+      "quote_status": "FOUND_EXACT",
+      "quote_group": "5b217063",
+      "owner_verdict": "DROP",
+      "owner_note": "its true, but its more like a growth edge not a principle in terms of its relevancy",
+      "class": "DROPPED_GROWTH_EDGE",
+      "corroborated_by": [
+        "gemini",
+        "kimi"
+      ],
+      "corroborated_n": 2
+    },
+    {
+      "row_id": "67",
+      "bundle": "28353",
+      "name": "Theses about history are political",
+      "claim": "A thesis about history takes a political stand.",
+      "quote": "Because like every thesis about history, and it is a thesis about history, it takes a political stand.",
+      "passage": "8",
+      "quote_status": "FOUND_EXACT",
+      "quote_group": "2352caac",
+      "owner_verdict": "KEEP",
+      "owner_note": "true its common general wisdom, but still second class principle",
+      "class": "SECOND_CLASS",
+      "corroborated_by": [
+        "gemini",
+        "kimi",
+        "nvidia_ultra550b"
+      ],
+      "corroborated_n": 3
+    },
+    {
+      "row_id": "68",
+      "bundle": "28353",
+      "name": "Identification involves imitation",
+      "claim": "Problems of identification are problems of imitation.",
+      "quote": "Which, like all problems of identification, is a problem of imitation",
+      "passage": "8",
+      "quote_status": "FOUND_EXACT",
+      "quote_group": "3869a438",
+      "owner_verdict": "KEEP",
+      "owner_note": "true but its a secondclass principle theoratical, not directly applicable (design,business,ai,systems)",
+      "class": "SECOND_CLASS",
+      "corroborated_by": [
+        "kimi",
+        "nvidia_ultra550b"
+      ],
+      "corroborated_n": 2
+    },
+    {
+      "row_id": "73",
+      "bundle": "29909",
+      "name": "Begin without expertise",
+      "claim": "It is acceptable to start a mapping or data-storytelling project without knowing what you are doing, since early experiments are expected to fail and improve.",
+      "quote": "As we have suggested throughout this workbook, it is completely OK to not know what you are doing when you begin.",
+      "passage": "6",
+      "quote_status": "FOUND_EXACT",
+      "quote_group": "af20f7a6",
+      "owner_verdict": "UNCERTAIN",
+      "owner_note": "its true,but more like growth edge",
+      "class": "GROWTH_EDGE",
+      "corroborated_by": [
+        "groq_gptoss120b",
+        "kimi"
+      ],
+      "corroborated_n": 2
+    },
+    {
+      "row_id": "74",
+      "bundle": "29909",
+      "name": "Work from a spreadsheet",
+      "claim": "Building maps from a basic spreadsheet or database, rather than placing pins by hand, gives more control over the data and supports better data stories.",
+      "quote": "working from a basic spreadsheet (or database) ultimately gave us much more control over the data and allowed us to tell better data stories.",
+      "passage": "7",
+      "quote_status": "FOUND_EXACT",
+      "quote_group": "8aa774b9",
+      "owner_verdict": "KEEP",
+      "owner_note": "",
+      "class": "FIRST_CLASS",
+      "corroborated_by": [
+        "gemini",
+        "groq_gptoss120b",
+        "kimi",
+        "nvidia_ultra550b"
+      ],
+      "corroborated_n": 4
+    },
+    {
+      "row_id": "75",
+      "bundle": "29909",
+      "name": "Code place data further",
+      "claim": "Adding coded categories to place-based data lets you tell more stories than location alone.",
+      "quote": "By adding this extra step of coding to the spatial or place-based data we were able to tell more data stories",
+      "passage": "6",
+      "quote_status": "FOUND_EXACT",
+      "quote_group": "7597080e",
+      "owner_verdict": "KEEP",
+      "owner_note": "",
+      "class": "FIRST_CLASS",
+      "corroborated_by": [
+        "groq_gptoss120b",
+        "kimi",
+        "nvidia_ultra550b"
+      ],
+      "corroborated_n": 3
+    },
+    {
+      "row_id": "76",
+      "bundle": "29909",
+      "name": "Visuals beyond linear prose",
+      "claim": "A visualisation can convey a story and reach audiences that linear prose cannot, even when its method is flawed.",
+      "quote": "this map told a different story about my research and the world we live in, one that I could never capture in linear prose.",
+      "passage": "2",
+      "quote_status": "FOUND_EXACT",
+      "quote_group": "6ec2c6a4",
+      "owner_verdict": "KEEP",
+      "owner_note": "",
+      "class": "FIRST_CLASS",
+      "corroborated_by": [
+        "kimi",
+        "nvidia_ultra550b"
+      ],
+      "corroborated_n": 2
+    },
+    {
+      "row_id": "81",
+      "bundle": "30179",
+      "name": "Integrated business system",
+      "claim": "When done correctly, the visual elements of a business should fit together as one integrated, designed system.",
+      "quote": "In fact, when it's all done correctly, the entire business should look like one fully integrated, beautifully designed system.",
+      "passage": "1",
+      "quote_status": "FOUND_EXACT",
+      "quote_group": "d2b053de",
+      "owner_verdict": "UNCERTAIN",
+      "owner_note": "its true, but its really general, generic fact",
+      "class": "GENERIC",
+      "corroborated_by": [
+        "gemini",
+        "groq_gptoss120b",
+        "kimi",
+        "nvidia_ultra550b"
+      ],
+      "corroborated_n": 4
+    },
+    {
+      "row_id": "86",
+      "bundle": "30226",
+      "name": "Projects prepare for the unknown",
+      "claim": "A teaching project should be a vehicle for specific ideas while also preparing students for problems they have not yet met.",
+      "quote": "While the individual project or problem is a vehicle for a specific set of ideas or issues, in a larger sense it should prepare the student for all those problems they haven't encountered yet.",
+      "passage": "1",
+      "quote_status": "FOUND_EXACT",
+      "quote_group": "ec1ee628",
+      "owner_verdict": "KEEP",
+      "owner_note": "true but its a secondclass principle theoratical, not directly applicable (design,business,ai,systems)",
+      "class": "SECOND_CLASS",
+      "corroborated_by": [
+        "nvidia_ultra550b"
+      ],
+      "corroborated_n": 1
+    },
+    {
+      "row_id": "87",
+      "bundle": "30226",
+      "name": "Teachers transmit values too",
+      "claim": "Students learn from teachers not only lessons but also values, attitudes, the logic of criticism and ways of communicating.",
+      "quote": "But students learn more than lessons from a teacher. For better or worse, they also learn values and attitudes, the logic of criticism and methods of communicating with people.",
+      "passage": "1",
+      "quote_status": "FOUND_EXACT",
+      "quote_group": "f635a46c",
+      "owner_verdict": "KEEP",
+      "owner_note": "true but its a secondclass principle theoratical, not directly applicable (design,business,ai,systems)",
+      "class": "SECOND_CLASS",
+      "corroborated_by": [
+        "groq_gptoss120b",
+        "nvidia_ultra550b"
+      ],
+      "corroborated_n": 2
+    },
+    {
+      "row_id": "88",
+      "bundle": "30226",
+      "name": "Teaching as talent pipeline",
+      "claim": "Teaching keeps a practitioner in contact with emerging talent and gives a first chance to recruit it.",
+      "quote": "One great advantage of teaching is that it keeps you in touch with the best and the brightest who are entering the profession, and frankly, gives you a first shot at enticing them into your own studio.",
+      "passage": "2",
+      "quote_status": "FOUND_EXACT",
+      "quote_group": "2b18610b",
+      "owner_verdict": "KEEP",
+      "owner_note": "",
+      "class": "FIRST_CLASS",
+      "corroborated_by": [
+        "groq_gptoss120b",
+        "nvidia_ultra550b"
+      ],
+      "corroborated_n": 2
+    },
+    {
+      "row_id": "89",
+      "bundle": "30226",
+      "name": "Speak the same language",
+      "claim": "Educators must do more than stay current; they need to share a common language and cultural references with students.",
+      "quote": "The challenge today is not simply to remain current, but to speak the same language.",
+      "passage": "3",
+      "quote_status": "FOUND_EXACT",
+      "quote_group": "01a2686f",
+      "owner_verdict": "KEEP",
+      "owner_note": "true but its a secondclass principle theoratical, not directly applicable (design,business,ai,systems)",
+      "class": "SECOND_CLASS",
+      "corroborated_by": [
+        "groq_gptoss120b"
+      ],
+      "corroborated_n": 1
+    },
+    {
+      "row_id": "90",
+      "bundle": "30226",
+      "name": "Three teaching commandments",
+      "claim": "Respect the elders, embrace the new, and encourage the impractical and improbable without bias.",
+      "quote": "There are three essential commandments: Respect the elders Embrace the new Encourage the impractical and the improbable without bias",
+      "passage": "3",
+      "quote_status": "FOUND_EXACT",
+      "quote_group": "4183c580",
+      "owner_verdict": "KEEP",
+      "owner_note": "true its common general wisdom, but still second class principle",
+      "class": "SECOND_CLASS",
+      "corroborated_by": [
+        "groq_gptoss120b",
+        "nvidia_ultra550b"
+      ],
+      "corroborated_n": 2
+    },
+    {
+      "row_id": "92",
+      "bundle": "34012",
+      "name": "Control your appraisal",
+      "claim": "We often cannot control the environment, but we can control how we appraise an event and the internal conversation we have about it.",
+      "quote": "The lever we do have control over is our appraisal or perception of the event and the internal conversation we have about it.",
+      "passage": "1",
+      "quote_status": "FOUND_EXACT",
+      "quote_group": "4e692c40",
+      "owner_verdict": "KEEP",
+      "owner_note": "true its common general wisdom, but still second class principle",
+      "class": "SECOND_CLASS",
+      "corroborated_by": [
+        "gemini",
+        "groq_gptoss120b",
+        "kimi",
+        "nvidia_ultra550b"
+      ],
+      "corroborated_n": 4
+    },
+    {
+      "row_id": "93",
+      "bundle": "34012",
+      "name": "Anger stems from entitlement",
+      "claim": "Anger requires first interpreting a situation as one in which you are entitled to what you want, so the interpretation, not the loss, produces anger.",
+      "quote": "Before you can feel anger, you must necessarily make the interpretation you are entitled to get what you want in this situation.",
+      "passage": "3",
+      "quote_status": "FOUND_EXACT",
+      "quote_group": "e2740aa3",
+      "owner_verdict": "KEEP",
+      "owner_note": "true its common general wisdom, but still second class principle",
+      "class": "SECOND_CLASS",
+      "corroborated_by": [
+        "kimi",
+        "nvidia_ultra550b"
+      ],
+      "corroborated_n": 2
+    },
+    {
+      "row_id": "94",
+      "bundle": "34012",
+      "name": "Demanding perfection backfires",
+      "claim": "Insisting that others be perfect makes you miserable and immobilized.",
+      "quote": "When you insist on perfection from others, you will simply make yourself miserable and become immobilized.",
+      "passage": "3",
+      "quote_status": "FOUND_EXACT",
+      "quote_group": "847d2693",
+      "owner_verdict": "KEEP",
+      "owner_note": "true its common general wisdom, but still second class principle",
+      "class": "SECOND_CLASS",
+      "corroborated_by": [
+        "gemini",
+        "kimi"
+      ],
+      "corroborated_n": 2
+    },
+    {
+      "row_id": "95",
+      "bundle": "34012",
+      "name": "Handle not knowing",
+      "claim": "Deal with uncertainty either by gathering information until you can be confident or by removing your exposure to the risks of not knowing.",
+      "quote": "I dealt with my not knowing by either continuing to gather information until I reached the point that I could be confident or by eliminating my exposure to the risks of not knowing.",
+      "passage": "4",
+      "quote_status": "FOUND_EXACT",
+      "quote_group": "908c3861",
+      "owner_verdict": "KEEP",
+      "owner_note": "",
+      "class": "FIRST_CLASS",
+      "corroborated_by": [
+        "gemini",
+        "groq_gptoss120b",
+        "kimi"
+      ],
+      "corroborated_n": 3
+    },
+    {
+      "row_id": "96",
+      "bundle": "34012",
+      "name": "Self-compassion fuels improvement",
+      "claim": "Being compassionate with yourself after a failure gives you the energy to seek ways to improve.",
+      "quote": "Because being compassionate with yourself helps you to feel good, you have the energy to think about who could help you improve your presentation skills.",
+      "passage": "5",
+      "quote_status": "FOUND_EXACT",
+      "quote_group": "48149c2f",
+      "owner_verdict": "KEEP",
+      "owner_note": "true but its a secondclass principle theoratical, not directly applicable (design,business,ai,systems)",
+      "class": "SECOND_CLASS",
+      "corroborated_by": [
+        "gemini",
+        "groq_gptoss120b"
+      ],
+      "corroborated_n": 2
+    },
+    {
+      "row_id": "97",
+      "bundle": "34012",
+      "name": "Name and discuss shame",
+      "claim": "Honest conversation about shame can change how people live and relate.",
+      "quote": "Honest conversations about shame can change the way we live, love, parent, work, and build relationships.",
+      "passage": "6",
+      "quote_status": "FOUND_EXACT",
+      "quote_group": "7e229ed6",
+      "owner_verdict": "KEEP",
+      "owner_note": "true its common general wisdom, but still second class principle",
+      "class": "SECOND_CLASS",
+      "corroborated_by": [
+        "gemini",
+        "groq_gptoss120b",
+        "kimi",
+        "nvidia_ultra550b"
+      ],
+      "corroborated_n": 4
+    },
+    {
+      "row_id": "98",
+      "bundle": "34012",
+      "name": "Blame to reduce dissonance",
+      "claim": "In a breakup, people tend to resolve the dissonance between a good self-image and being left by blaming the partner rather than doubting themselves.",
+      "quote": "few of us choose to reduce dissonance by plunging darts into our self-esteem.",
+      "passage": "7",
+      "quote_status": "FOUND_EXACT",
+      "quote_group": "7ce1c28d",
+      "owner_verdict": "KEEP",
+      "owner_note": "true its common general wisdom, but still second class principle",
+      "class": "SECOND_CLASS",
+      "corroborated_by": [],
+      "corroborated_n": 0
+    },
+    {
+      "row_id": "99",
+      "bundle": "34012",
+      "name": "Growth mindset learns from hurt",
+      "claim": "People with a growth mindset respond to a painful relationship ending by trying to learn something useful for the future.",
+      "quote": "Because of it, they tried to learn something useful about themselves and relationships, something they could use toward having a better experience in the future.",
+      "passage": "8",
+      "quote_status": "FOUND_EXACT",
+      "quote_group": "390f99f1",
+      "owner_verdict": "KEEP",
+      "owner_note": "true its common general wisdom, but still second class principle",
+      "class": "SECOND_CLASS",
+      "corroborated_by": [
+        "kimi"
+      ],
+      "corroborated_n": 1
+    },
+    {
+      "row_id": "100",
+      "bundle": "34012",
+      "name": "Adaptability counters ego",
+      "claim": "Ego is best balanced by adaptability: bending confidently to your environment while keeping a strong sense of self and purpose.",
+      "quote": "The key counterpoint to ego is adaptability. This means cultivating the willingness to confidently bend to your environment while still maintaining a strong sense of self and purpose.",
+      "passage": "11",
+      "quote_status": "FOUND_EXACT",
+      "quote_group": "abf993ea",
+      "owner_verdict": "KEEP",
+      "owner_note": "true its common general wisdom, but still second class principle",
+      "class": "SECOND_CLASS",
+      "corroborated_by": [
+        "groq_gptoss120b",
+        "nvidia_ultra550b"
+      ],
+      "corroborated_n": 2
+    },
+    {
+      "row_id": "105",
+      "bundle": "34385",
+      "name": "Know what you seek",
+      "claim": "Searching for data is easier when you already know something about what you are looking for.",
+      "quote": "the search for data is easier if you know something about what you are looking for.",
+      "passage": "1",
+      "quote_status": "FOUND_EXACT",
+      "quote_group": "29dc299f",
+      "owner_verdict": "DROP",
+      "owner_note": "its true,but more like growth edge",
+      "class": "DROPPED_GROWTH_EDGE",
+      "corroborated_by": [
+        "groq_gptoss120b",
+        "kimi"
+      ],
+      "corroborated_n": 2
+    },
+    {
+      "row_id": "106",
+      "bundle": "34385",
+      "name": "Understand business context",
+      "claim": "To inform design and represent users, a usability engineer must understand business requirements and processes as well as user requirements.",
+      "quote": "In order to inform the design and represent the user, the usability engineer needs to understand not only the user requirements, but also the business requirements and process.",
+      "passage": "1",
+      "quote_status": "FOUND_EXACT",
+      "quote_group": "9ef3592e",
+      "owner_verdict": "UNCERTAIN",
+      "owner_note": "its true, but its really general, generic fact",
+      "class": "GENERIC",
+      "corroborated_by": [
+        "gemini",
+        "groq_gptoss120b",
+        "kimi",
+        "nvidia_ultra550b"
+      ],
+      "corroborated_n": 4
+    },
+    {
+      "row_id": "110",
+      "bundle": "37465",
+      "name": "Sentences are schemas",
+      "claim": "The decoded linguistic form of an utterance is a template for many possible propositions, not one proposition, so it needs inference to complete.",
+      "quote": "It is a kind of template or schema for a range of possible propositions, rather than itself being a particular proposition.",
+      "passage": "1",
+      "quote_status": "FOUND_EXACT",
+      "quote_group": "15bff85c",
+      "owner_verdict": "KEEP",
+      "owner_note": "maybe its growth edge",
+      "class": "GROWTH_EDGE",
+      "corroborated_by": [
+        "kimi"
+      ],
+      "corroborated_n": 1
+    },
+    {
+      "row_id": "115",
+      "bundle": "37589",
+      "name": "Materials shape behavior",
+      "claim": "The material an object is made from can change how people treat it, even when the force needed to damage it is equivalent.",
+      "quote": "needed to break the plywood was equivalent to that of the glass, the shattering stopped.",
+      "passage": "2",
+      "quote_status": "FOUND_EXACT",
+      "quote_group": "6724a138",
+      "owner_verdict": "UNCERTAIN",
+      "owner_note": "maybe its growth edge",
+      "class": "GROWTH_EDGE",
+      "corroborated_by": [],
+      "corroborated_n": 0
+    },
+    {
+      "row_id": "120",
+      "bundle": "37890",
+      "name": "Change requires public demand",
+      "claim": "Corporations and politicians change only when consumers and citizens demand it.",
+      "quote": "and politicians don’t make changes unless we— as consumers and citizens— demand them.",
+      "passage": "2",
+      "quote_status": "FOUND_EXACT",
+      "quote_group": "43ef94f7",
+      "owner_verdict": "KEEP",
+      "owner_note": "maybe its growth edge",
+      "class": "GROWTH_EDGE",
+      "corroborated_by": [
+        "gemini",
+        "groq_gptoss120b"
+      ],
+      "corroborated_n": 2
+    },
+    {
+      "row_id": "122",
+      "bundle": "38585",
+      "name": "Know where you are going",
+      "claim": "Have an initial idea of your destination even though it will change later, because it is needed to have any chance of reaching it.",
+      "quote": "you need to have some idea at the outset of where you are going if you are to have any chance at all of getting there.",
+      "passage": "2",
+      "quote_status": "FOUND_EXACT",
+      "quote_group": "3b856192",
+      "owner_verdict": "KEEP",
+      "owner_note": "true its common general wisdom, but still second class principle",
+      "class": "SECOND_CLASS",
+      "corroborated_by": [],
+      "corroborated_n": 0
+    },
+    {
+      "row_id": "123",
+      "bundle": "38585",
+      "name": "Spot latent demand",
+      "claim": "A classic way to find a business idea is to see something people would buy if only they knew about it.",
+      "quote": "The classic way to identify an idea for a business is to see something that people would buy if only they knew about it.",
+      "passage": "7",
+      "quote_status": "FOUND_EXACT",
+      "quote_group": "abb42000",
+      "owner_verdict": "KEEP",
+      "owner_note": "",
+      "class": "FIRST_CLASS",
+      "corroborated_by": [
+        "groq_gptoss120b",
+        "nvidia_ultra550b"
+      ],
+      "corroborated_n": 2
+    },
+    {
+      "row_id": "124",
+      "bundle": "38585",
+      "name": "Branded product markets itself",
+      "claim": "When each product visibly carries the company's brand, every sale helps attract further customers.",
+      "quote": "As every product was unique and was branded with the Moonpig.com domain name, the more it sold the more customers it attracted.",
+      "passage": "8",
+      "quote_status": "FOUND_EXACT",
+      "quote_group": "9c50ad3c",
+      "owner_verdict": "UNCERTAIN",
+      "owner_note": "its true, but its really general, generic fact",
+      "class": "GENERIC",
+      "corroborated_by": [
+        "groq_gptoss120b",
+        "nvidia_ultra550b"
+      ],
+      "corroborated_n": 2
+    },
+    {
+      "row_id": "125",
+      "bundle": "38585",
+      "name": "Investors exit via later investors",
+      "claim": "Equity investors expect to realize their return from later investors buying them out, not from repayment by the founder.",
+      "quote": "They expect to realize this value from other investors who want to take their place for the next stage in the firm's growth cycle, rather than from any repayment by the founder.",
+      "passage": "6",
+      "quote_status": "FOUND_EXACT",
+      "quote_group": "639959e0",
+      "owner_verdict": "KEEP",
+      "owner_note": "",
+      "class": "FIRST_CLASS",
+      "corroborated_by": [],
+      "corroborated_n": 0
+    },
+    {
+      "row_id": "138",
+      "bundle": "42040",
+      "name": "Vague non-verbal signals",
+      "claim": "Non-verbal communication signals have an essentially vague informative status and cannot all be treated as coded.",
+      "quote": "a theoretical predicament which illustrates the essentially vague informative status of NVC legisigns and the difficulty of treating all non-verbal communication signals as coded",
+      "passage": "1",
+      "quote_status": "FOUND_EXACT",
+      "quote_group": "bd059e5d",
+      "owner_verdict": "UNCERTAIN",
+      "owner_note": "maybe its growth edge",
+      "class": "GROWTH_EDGE",
+      "corroborated_by": [
+        "nvidia_ultra550b"
+      ],
+      "corroborated_n": 1
+    },
+    {
+      "row_id": "139",
+      "bundle": "42040",
+      "name": "Reading uncaptioned photographs",
+      "claim": "Viewers can obtain information from and interpret a photograph without a caption, drawing on their experience of non-verbal communication signals.",
+      "quote": "even without a text or caption to guide them, they are nevertheless able to obtain information and interpret the content of these photographs thanks to their experience of the sort of non-verbal communication signals mentioned above",
+      "passage": "2",
+      "quote_status": "FOUND_EXACT",
+      "quote_group": "999c1f6a",
+      "owner_verdict": "UNCERTAIN",
+      "owner_note": "maybe its growth edge",
+      "class": "GROWTH_EDGE",
+      "corroborated_by": [
+        "groq_gptoss120b",
+        "nvidia_ultra550b"
+      ],
+      "corroborated_n": 2
+    },
+    {
+      "row_id": "149",
+      "bundle": "4963",
+      "name": "Dream as unconscious answer",
+      "claim": "A dream can express, in symbolic form, an answer from the unconscious to the thoughts the dreamer had the evening before.",
+      "quote": "This dream expressed in a symbolic way an answer Irom the unconscious to the thoughts that the dreamer had had the evening before.",
+      "passage": "1",
+      "quote_status": "FOUND_EXACT",
+      "quote_group": "2a4a6839",
+      "owner_verdict": "UNCERTAIN",
+      "owner_note": "maybe its growth edge",
+      "class": "GROWTH_EDGE",
+      "corroborated_by": [
+        "nvidia_ultra550b"
+      ],
+      "corroborated_n": 1
+    },
+    {
+      "row_id": "160",
+      "bundle": "56353",
+      "name": "Experience over study",
+      "claim": "Mystics hold that God cannot be found by reading or being taught about God, only by direct experience.",
+      "quote": "the mystics have never found God by reading about God. There is no class, no lecture, no homily that will ever bring you closer to God.",
+      "passage": "1",
+      "quote_status": "FOUND_EXACT",
+      "quote_group": "462b44cf",
+      "owner_verdict": "UNCERTAIN",
+      "owner_note": "maybe its growth edge",
+      "class": "GROWTH_EDGE",
+      "corroborated_by": [],
+      "corroborated_n": 0
+    },
+    {
+      "row_id": "161",
+      "bundle": "56353",
+      "name": "Die to be reborn",
+      "claim": "In the mystical traditions quoted, dying to the self is a precondition for transformation and rebirth.",
+      "quote": "Now this kind of death is not an end but only the beginning of a transformation that will generate a rebirth. You cannot be reborn until you are willing to die.",
+      "passage": "2",
+      "quote_status": "FOUND_EXACT",
+      "quote_group": "8a54c5c0",
+      "owner_verdict": "UNCERTAIN",
+      "owner_note": "maybe its growth edge",
+      "class": "GROWTH_EDGE",
+      "corroborated_by": [
+        "groq_gptoss120b",
+        "nvidia_ultra550b"
+      ],
+      "corroborated_n": 2
+    },
+    {
+      "row_id": "167",
+      "bundle": "58743",
+      "name": "Short-term stock incentives",
+      "claim": "Stock awarded for short-term performance can push executives to cut costs rather than invest in long-term value for shareholders.",
+      "quote": "If that stock comes as a reward for short-term performance, he will find it more lucrative and much easier to cut costs instead of investing in a plan that might create more value",
+      "passage": "1",
+      "quote_status": "FOUND_EXACT",
+      "quote_group": "b0fd17bc",
+      "owner_verdict": "KEEP",
+      "owner_note": "",
+      "class": "FIRST_CLASS",
+      "corroborated_by": [],
+      "corroborated_n": 0
+    },
+    {
+      "row_id": "168",
+      "bundle": "58743",
+      "name": "Structure keeps alignment",
+      "claim": "Good people who get along are not enough; a company also needs a structure that keeps everyone aligned over the long term.",
+      "quote": "You need good people who get along, but you also need a structure to help keep everyone aligned for the long term.",
+      "passage": "2",
+      "quote_status": "FOUND_EXACT",
+      "quote_group": "7c9235ad",
+      "owner_verdict": "KEEP",
+      "owner_note": "true its common general wisdom, but still second class principle",
+      "class": "SECOND_CLASS",
+      "corroborated_by": [],
+      "corroborated_n": 0
+    },
+    {
+      "row_id": "169",
+      "bundle": "58743",
+      "name": "Division multiplies misalignment",
+      "claim": "Distributing ownership, possession and control among different people is sensible but creates more opportunities for misalignment.",
+      "quote": "In practice, distributing these functions among different people makes sense, but it also multiplies opportunities for misalignment.",
+      "passage": "2",
+      "quote_status": "FOUND_EXACT",
+      "quote_group": "213fcbc6",
+      "owner_verdict": "KEEP",
+      "owner_note": "",
+      "class": "FIRST_CLASS",
+      "corroborated_by": [
+        "groq_gptoss120b"
+      ],
+      "corroborated_n": 1
+    },
+    {
+      "row_id": "174",
+      "bundle": "7659",
+      "name": "Inbox shapes your outlook",
+      "claim": "Constantly attending to shallow concerns like an inbox leads the mind to build a picture of working life dominated by stress and triviality.",
+      "quote": "as it ensures that your mind will construct an understanding of your working life that's dominated by stress, irritation, frustration, and triviality.",
+      "passage": "1",
+      "quote_status": "FOUND_EXACT",
+      "quote_group": "113812fe",
+      "owner_verdict": "UNCERTAIN",
+      "owner_note": "its true, but its really general, generic fact",
+      "class": "GENERIC",
+      "corroborated_by": [
+        "groq_gptoss120b",
+        "nvidia_ultra550b"
+      ],
+      "corroborated_n": 2
+    },
+    {
+      "row_id": "175",
+      "bundle": "7659",
+      "name": "Unfocused mind turns negative",
+      "claim": "When you lose focus, the mind tends to dwell on what is wrong with your life rather than what is right.",
+      "quote": "when you lose focus, your mind tends to fix on what could be wrong with your life instead of what's right.",
+      "passage": "2",
+      "quote_status": "FOUND_EXACT",
+      "quote_group": "09ee790f",
+      "owner_verdict": "UNCERTAIN",
+      "owner_note": "its true, but its really general, generic fact",
+      "class": "GENERIC",
+      "corroborated_by": [
+        "nvidia_ultra550b"
+      ],
+      "corroborated_n": 1
+    },
+    {
+      "row_id": "176",
+      "bundle": "7659",
+      "name": "Depth raises satisfaction",
+      "claim": "In knowledge work, spending more time in a state of depth uses the brain in ways that increase meaning and satisfaction in working life.",
+      "quote": "to increase the time you spend in a state of depth is to leverage the complex machinery of the human brain in a way that for several different neurological reasons maximizes the meaning and satisfaction",
+      "passage": "2",
+      "quote_status": "FOUND_EXACT",
+      "quote_group": "cc71738e",
+      "owner_verdict": "KEEP",
+      "owner_note": "",
+      "class": "FIRST_CLASS",
+      "corroborated_by": [
+        "groq_gptoss120b",
+        "nvidia_ultra550b"
+      ],
+      "corroborated_n": 2
+    },
+    {
+      "row_id": "179",
+      "bundle": "7781",
+      "name": "Particulars evoke universals",
+      "claim": "Iconic images are often reused in new contexts, where they recall past moments and suggest future ones, so specific images evoke universal values.",
+      "quote": "It is not unusual for iconic images to be appropriated to new contexts, creating analogies that recall past moments and suggest future possibilities. In this sense, visual images express particulars to evoke the universal.",
+      "passage": "1",
+      "quote_status": "FOUND_EXACT",
+      "quote_group": "b8150ad8",
+      "owner_verdict": "KEEP",
+      "owner_note": "",
+      "class": "FIRST_CLASS",
+      "corroborated_by": [
+        "groq_gptoss120b",
+        "nvidia_ultra550b"
+      ],
+      "corroborated_n": 2
+    },
+    {
+      "row_id": "180",
+      "bundle": "7781",
+      "name": "Why images resonate",
+      "claim": "Specific news and documentary photographs resonate publicly because of their subject matter, unique composition, or resemblance to other remembered images.",
+      "quote": "Very specific images such as news and documentary photographs echo in the public consciousness due to their subject matter, their unique composition, or their resemblance to other remembered images.",
+      "passage": "1",
+      "quote_status": "FOUND_EXACT",
+      "quote_group": "38b59534",
+      "owner_verdict": "UNCERTAIN",
+      "owner_note": "maybe its growth edge",
+      "class": "GROWTH_EDGE",
+      "corroborated_by": [],
+      "corroborated_n": 0
+    },
+    {
+      "row_id": "181",
+      "bundle": "7781",
+      "name": "Altered icons stay recognizable",
+      "claim": "An iconic image can have elements altered and still be recognized when its composition is both unique and familiar.",
+      "quote": "The alteration of elements in the cartoon does not alter the obvious reference of Rosenthal’s Iwo Jima photograph because the compositional elements are both unique and familiar.",
+      "passage": "2",
+      "quote_status": "FOUND_EXACT",
+      "quote_group": "390f0dab",
+      "owner_verdict": "KEEP",
+      "owner_note": "",
+      "class": "FIRST_CLASS",
+      "corroborated_by": [
+        "groq_gptoss120b"
+      ],
+      "corroborated_n": 1
+    },
+    {
+      "row_id": "186",
+      "bundle": "801",
+      "name": "Double-loop learning",
+      "claim": "On Dewey's view, learning is a repeating cycle of testing and correction in which the underlying goal itself is also altered, not just errors corrected.",
+      "quote": "He believed learning to be a reiterating process of testing, learning, correction, and then re-testing, after modification of the underlying goal, which can be, and generally is, altered, thus seeing it as two loops of correction.",
+      "passage": "1",
+      "quote_status": "FOUND_EXACT",
+      "quote_group": "ba2607cf",
+      "owner_verdict": "UNCERTAIN",
+      "owner_note": "maybe its growth edge",
+      "class": "GROWTH_EDGE",
+      "corroborated_by": [
+        "groq_gptoss120b"
+      ],
+      "corroborated_n": 1
+    },
+    {
+      "row_id": "187",
+      "bundle": "801",
+      "name": "Understanding through circles",
+      "claim": "On Gadamer's view, understanding deepens through repeated cycles of testing preconceptions and revising judgment.",
+      "quote": "understanding is accomplished by coming to a situation with preconceptions, testing these and then necessarily altering one's judgment, resulting in ever-repeating circles through which one then deepens the comprehension of any whole",
+      "passage": "1",
+      "quote_status": "FOUND_EXACT",
+      "quote_group": "555a6aa8",
+      "owner_verdict": "UNCERTAIN",
+      "owner_note": "its true, but its really general, generic fact",
+      "class": "GENERIC",
+      "corroborated_by": [
+        "groq_gptoss120b"
+      ],
+      "corroborated_n": 1
+    },
+    {
+      "row_id": "188",
+      "bundle": "801",
+      "name": "Playful subversion in art",
+      "claim": "Art can undermine dominant conventions through jesting and unruliness while remaining deadly serious.",
+      "quote": "Art can, in such applications, undermine the dominant conventions and rules through jesting and unruliness, yet be deadly serious as well.",
+      "passage": "2",
+      "quote_status": "FOUND_EXACT",
+      "quote_group": "dabbffef",
+      "owner_verdict": "KEEP",
+      "owner_note": "",
+      "class": "FIRST_CLASS",
+      "corroborated_by": [
+        "groq_gptoss120b",
+        "nvidia_ultra550b"
+      ],
+      "corroborated_n": 2
+    },
+    {
+      "row_id": "193",
+      "bundle": "8677",
+      "name": "Anonymization is insufficient",
+      "claim": "Anonymizing data does not by itself guarantee against misuse of data or erosion of privacy expectations.",
+      "quote": "However, anonymization may not be a sufficient guarantee for preventing data misuse and erosion of privacy expectations.",
+      "passage": "1",
+      "quote_status": "FOUND_EXACT",
+      "quote_group": "229b7e1a",
+      "owner_verdict": "KEEP",
+      "owner_note": "",
+      "class": "FIRST_CLASS",
+      "corroborated_by": [
+        "groq_gptoss120b",
+        "nvidia_ultra550b"
+      ],
+      "corroborated_n": 2
+    },
+    {
+      "row_id": "194",
+      "bundle": "8677",
+      "name": "Educate users on settings",
+      "claim": "Users need to be educated about a product's privacy settings, especially when those settings are unclear or hard to find.",
+      "quote": "This shows the importance of educating users about your privacy settings.",
+      "passage": "2",
+      "quote_status": "FOUND_EXACT",
+      "quote_group": "da17ceca",
+      "owner_verdict": "KEEP",
+      "owner_note": "",
+      "class": "FIRST_CLASS",
+      "corroborated_by": [],
+      "corroborated_n": 0
+    },
+    {
+      "row_id": "195",
+      "bundle": "8677",
+      "name": "Default to opt-in",
+      "claim": "Data collection should be opt-in by default rather than opt-out.",
+      "quote": "Better, data opt-in (data collecting isn't by default), not opt-out, should be the default.",
+      "passage": "2",
+      "quote_status": "FOUND_EXACT",
+      "quote_group": "85764fc7",
+      "owner_verdict": "KEEP",
+      "owner_note": "",
+      "class": "FIRST_CLASS",
+      "corroborated_by": [
+        "groq_gptoss120b",
+        "nvidia_ultra550b"
+      ],
+      "corroborated_n": 2
+    },
+    {
+      "row_id": "196",
+      "bundle": "8677",
+      "name": "Settings treat surface only",
+      "claim": "User privacy settings and choices address the problem only superficially; the deeper problem is that devices constantly collect and report data.",
+      "quote": "However, privacy settings and users' choices only address the problem at a surface level. The underlying problem is that the devices we use today are constantly collecting and reporting data on us.",
+      "passage": "2",
+      "quote_status": "FOUND_EXACT",
+      "quote_group": "435f46bb",
+      "owner_verdict": "KEEP",
+      "owner_note": "",
+      "class": "FIRST_CLASS",
+      "corroborated_by": [
+        "groq_gptoss120b",
+        "nvidia_ultra550b"
+      ],
+      "corroborated_n": 2
+    },
+    {
+      "row_id": "204",
+      "bundle": "928",
+      "name": "Connection is not enough",
+      "claim": "Connection taken in isolation, as mindless fitting in, describes totalitarianism; it cannot be the sole purpose of a human life.",
+      "quote": "But taken in isolation, it's a description of totalitarianism. Our sole purpose in life is not just to mindlessly fit in.",
+      "passage": "1",
+      "quote_status": "FOUND_EXACT",
+      "quote_group": "81149a93",
+      "owner_verdict": "UNCERTAIN",
+      "owner_note": "maybe its growth edge",
+      "class": "GROWTH_EDGE",
+      "corroborated_by": [
+        "nvidia_ultra550b"
+      ],
+      "corroborated_n": 1
+    },
+    {
+      "row_id": "205",
+      "bundle": "928",
+      "name": "Connection repays employers",
+      "claim": "Giving employees connection at work can repay the organization with greater productivity.",
+      "quote": "Give employees the gift of connection and they'll repay you with the gift of success.",
+      "passage": "1",
+      "quote_status": "FOUND_EXACT",
+      "quote_group": "0c6894bf",
+      "owner_verdict": "KEEP",
+      "owner_note": "",
+      "class": "FIRST_CLASS",
+      "corroborated_by": [],
+      "corroborated_n": 0
+    },
+    {
+      "row_id": "210",
+      "bundle": "9650",
+      "name": "Momentum from solving",
+      "claim": "One writer found that solving one problem creates momentum and turns later challenges into stepping-stones.",
+      "quote": "I find that in figuring one thing out, there's such a flow effect. I now get super excited about the challenges I face because it's usually a stepping-stone to something greater.",
+      "passage": "2",
+      "quote_status": "FOUND_EXACT",
+      "quote_group": "b1a22b27",
+      "owner_verdict": "KEEP",
+      "owner_note": "",
+      "class": "FIRST_CLASS",
+      "corroborated_by": [
+        "groq_gptoss120b"
+      ],
+      "corroborated_n": 1
+    },
+    {
+      "row_id": "211",
+      "bundle": "9650",
+      "name": "Drop urgency to unblock",
+      "claim": "One writer found a creative block gave way once she approached the work without urgency or preconceived results.",
+      "quote": "Once I was open to the process without urgency or preconceived results, I found the answers.",
+      "passage": "1",
+      "quote_status": "FOUND_EXACT",
+      "quote_group": "7bbc5b8f",
+      "owner_verdict": "UNCERTAIN",
+      "owner_note": "maybe its growth edge",
+      "class": "GROWTH_EDGE",
+      "corroborated_by": [
+        "groq_gptoss120b",
+        "nvidia_ultra550b"
+      ],
+      "corroborated_n": 2
+    },
+    {
+      "row_id": "66",
+      "bundle": "28151",
+      "name": "(no principle in any seat)",
+      "claim": "confirm this bundle teaches no general principle",
+      "quote": "",
+      "passage": "",
+      "quote_status": "",
+      "quote_group": "",
+      "owner_verdict": "UNCERTAIN",
+      "owner_note": "",
+      "class": "ABSENCE_UNCONFIRMED",
+      "corroborated_by": [],
+      "corroborated_n": 0
+    },
+    {
+      "row_id": "148",
+      "bundle": "48365",
+      "name": "(no principle in any seat)",
+      "claim": "confirm this bundle teaches no general principle",
+      "quote": "",
+      "passage": "",
+      "quote_status": "",
+      "quote_group": "",
+      "owner_verdict": "UNCERTAIN",
+      "owner_note": "",
+      "class": "ABSENCE_UNCONFIRMED",
+      "corroborated_by": [],
+      "corroborated_n": 0
+    },
+    {
+      "row_id": "154",
+      "bundle": "51600",
+      "name": "(no principle in any seat)",
+      "claim": "confirm this bundle teaches no general principle",
+      "quote": "",
+      "passage": "",
+      "quote_status": "",
+      "quote_group": "",
+      "owner_verdict": "UNCERTAIN",
+      "owner_note": "",
+      "class": "ABSENCE_UNCONFIRMED",
+      "corroborated_by": [],
+      "corroborated_n": 0
+    },
+    {
+      "row_id": "155",
+      "bundle": "51958",
+      "name": "(no principle in any seat)",
+      "claim": "confirm this bundle teaches no general principle",
+      "quote": "",
+      "passage": "",
+      "quote_status": "",
+      "quote_group": "",
+      "owner_verdict": "UNCERTAIN",
+      "owner_note": "",
+      "class": "ABSENCE_UNCONFIRMED",
+      "corroborated_by": [],
+      "corroborated_n": 0
+    },
+    {
+      "row_id": "166",
+      "bundle": "56857",
+      "name": "(no principle in any seat)",
+      "claim": "confirm this bundle teaches no general principle",
+      "quote": "",
+      "passage": "",
+      "quote_status": "",
+      "quote_group": "",
+      "owner_verdict": "UNCERTAIN",
+      "owner_note": "",
+      "class": "ABSENCE_UNCONFIRMED",
+      "corroborated_by": [],
+      "corroborated_n": 0
+    }
+  ]
+}

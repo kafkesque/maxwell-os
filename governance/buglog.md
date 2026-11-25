@@ -12,7 +12,7 @@ measurement so the next act can be a single, attributable one.
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1736 decisions (census stamp d930300656ef473d, 2026-11-23) · 1579 bugs (416 open / 1161 closed / 2 held; highest OPEN = BUG-1735) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1736 decisions (census stamp d930300656ef473d, 2026-11-23) · 1580 bugs (416 open / 1162 closed / 2 held; highest OPEN = BUG-1735) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1736 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 980 · ⚖ ratified 168 | closed: ✅ resolved 457 · ⚪ superseded 27 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1736, D-2987/BUG-765)
 >
@@ -61451,3 +61451,28 @@ column asked "is this text corroborated", a different question with no reader, s
 `test_a_seat_never_corroborates_itself` (the trap this build actually hit: the sheet says `claude`, the file is
 `claude_003`, so a spelling comparison made Claude corroborate its own 84 rows at score 1.000 — caught on the first
 dry run, before any sheet was written) and `test_a_rebuild_preserves_the_humans_word_and_every_row`.
+
+### BUG-1739 FIXED 2026-11-25 — a spreadsheet round-trip deleted every machine column from the review sheet, and nothing noticed
+
+**What.** The owner returned `GOLD_SET_REVIEW_KEY_20261124.csv` fully adjudicated (49 KEEP / 3 DROP / 37 UNCERTAIN).
+His editor had saved it with the **v1 header**: `corroborated_n`, `quote_group`, `proposed`, `reason` were GONE
+(MEASURED: header `row_id..quote_status,verdict,note`; 90 insertions / 90 deletions in the diff). The owner's two
+columns survived; everything the machine had contributed was silently discarded.
+
+**Why it is a defect and not an accident.** The file mixed two OWNERS in one artifact: four columns the machine
+writes and two the human writes. A spreadsheet is a lossy editor for a CSV, and it resolves that conflict by keeping
+what the human typed — which is the correct guess, and exactly why the loss is silent. Anyone re-reading the returned
+sheet would have concluded the corroboration work was never done (it had been), and any script reading `proposed` would
+have crashed or, worse, defaulted. That is BUG-1738's shape a second time: an artifact claiming a computation, and the
+claim evaporating without an error.
+
+**Fix (structural, not a patch).** The human's file is now treated as the SIGNED RECORD and is never mutated by a
+builder; the machine state derived from it lives in `governance/evidence/s2_annotations/ANSWER_KEY_20261124.json`
+(`scripts/build_answer_key.py`), which RECOMPUTES corroboration by importing the matcher from
+`build_gold_set_review.py` (one home, no sidecar that can go stale). A returned copy is preserved verbatim at
+`GOLD_SET_REVIEW_KEY_20261124.owner_returned_20261125.csv` (sha256 `cbf70d32…`) and the key records that sha, so the
+key can always be re-derived from bytes that cannot be edited by an editor's save.
+
+**verifier:** `python3 scripts/build_answer_key.py --dry-run` → `89 rows over 84 distinct sentences` and a
+`per_row` census summing to 89 (the build FAILS CLOSED if a row is lost or a note is unclassifiable);
+`python3 -m pytest tests/test_build_answer_key.py -q` → 17 passed.

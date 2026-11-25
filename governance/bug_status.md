@@ -2,7 +2,7 @@
 
 Re-derive with `python3 scripts/bug_status.py` (source: `governance/buglog.md`).
 
-**416 open** / 1161 closed / 2 held of 1579 ids.
+**416 open** / 1162 closed / 2 held of 1580 ids.
 **MUST_FIX 416 / WAIVED 0** (D-3613: a decided not-to-fix bug leaves MUST_FIX by a scoped, dated, owner-signed waiver in `config/repair_waivers.yaml`; it stays OPEN in the register, because the register records what happened, not what was decided about it).
 C15 append-to-handoffs required: **True** (threshold 5).
 Re-take gate (D-3600): **2 new / 352 legacy** open id(s) carry no runnable re-take command

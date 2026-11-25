@@ -79,7 +79,18 @@ sequence:
     action: FT-1 GO — export MAXWELL_RUN_ID=corpus-pass-20261124 -> stage1_5_embed_cluster -> stage2_extract --only-convergent --delta-from corpus-pass-20261112 (1,316 targets)
     verifier: run id present + the two stage invocations recorded
     owner_word: true
-    status: blocked-on-owner   # gated on order 8 AND orders 2-7. 2026-11-24: NO CODE BLOCKER REMAINS on FT-1's last step -- BUG-604 alias map DONE (578ddedf), BUG-1735 item 3 DONE (the act refuses a scalar pointer), BUG-1732 FIXED (de11f1c9: plan_merge declares run_kind, a delta must name its target set, skipped is its own bucket, rail clause 7 + a selftest control that makes it speak). What remains is the OWNER WORD (FT-1 GO) and the BUG-1735 MEASUREMENT that sizes the receipt.
+    status: blocked-on-owner   # gated on order 8 AND orders 2-7. PRE-RUN SWEEP 2026-11-25 (the owner's word: 'decaffinate, '
+      'lazyload unused llms, check all related bug/task/decision, stress test before we fully commit'): MACHINE OK -- omlx '
+      'healthy, 1 of 15 models loaded, 12.68 GB of a 56.19 GB ceiling, 64 GB RAM with ~33 GB reclaimable, 127 GB disk, DB '
+      '209 MB; the ONLY model resident in Ollama is bge-m3, which IS the S15 embedder (pipeline/ollama_embed), so NOTHING '
+      'should be unloaded -- decaffeination is already satisfied. PINS OK -- stage2.max_workers resolves to 1 (width 1, the '
+      'measured determinism pin), delta_max_skip_fraction 0.95, S2 supports --only-convergent and --delta-from, bge-m3 dim '
+      '512 is the declared MRL head (D2551), not a mismatch. TWO HARD BLOCKERS FOUND AND ONE FIXED: (a) BUG-1740 -- the '
+      'baseline corpus-pass-20261112 carries code fingerprint 93f19e294a0c9057 vs the tree's 633a15a6e7afe9f1, so the delta '
+      'would have skipped 3,773 records "already done" by a DIFFERENT extractor (guard + 6 controls landed; the run needs '
+      'either NO --delta-from or an explicit recorded waiver); (b) LANE_PAUSED is present on the baseline run (paused '
+      '2026-11-20T15:47Z by pid 341) and s2_lane_guard --dry-run verdicts PAUSED -- clearing it IS the GO act, so it must '
+      'not be cleared before (a) is decided and the C13 backup is taken.status: blocked-on-owner   # gated on order 8 AND orders 2-7. 2026-11-24: NO CODE BLOCKER REMAINS on FT-1's last step -- BUG-604 alias map DONE (578ddedf), BUG-1735 item 3 DONE (the act refuses a scalar pointer), BUG-1732 FIXED (de11f1c9: plan_merge declares run_kind, a delta must name its target set, skipped is its own bucket, rail clause 7 + a selftest control that makes it speak). What remains is the OWNER WORD (FT-1 GO) and the BUG-1735 MEASUREMENT that sizes the receipt.
     handoff: 'THE RETIREMENT CALL CONTRACT AT ORDER 9 (created by BUG-1735 item 3, deb9fcf5): retire_rows.retire() now REFUSES a superseded row that arrives without successor_sets + overlap + evidence_source, so the FT-1 retirement must be fed by pipeline/retire_successors.py, whose per-row {fb_id, superseded_by, successor_set, overlaps} is already the kwarg shape. Calling retire() directly from plan_merge output would be refused 226/226 (identity_key is not a row pointer, 5ffd6484) -- loud, not silent, which is the point.'
 
 deferred_not_on_ft1_path:

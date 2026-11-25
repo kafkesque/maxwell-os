@@ -2,10 +2,10 @@
 
 Re-derive with `python3 scripts/bug_status.py` (source: `governance/buglog.md`).
 
-**416 open** / 1162 closed / 2 held of 1580 ids.
-**MUST_FIX 416 / WAIVED 0** (D-3613: a decided not-to-fix bug leaves MUST_FIX by a scoped, dated, owner-signed waiver in `config/repair_waivers.yaml`; it stays OPEN in the register, because the register records what happened, not what was decided about it).
+**417 open** / 1163 closed / 2 held of 1582 ids.
+**MUST_FIX 417 / WAIVED 0** (D-3613: a decided not-to-fix bug leaves MUST_FIX by a scoped, dated, owner-signed waiver in `config/repair_waivers.yaml`; it stays OPEN in the register, because the register records what happened, not what was decided about it).
 C15 append-to-handoffs required: **True** (threshold 5).
-Re-take gate (D-3600): **2 new / 352 legacy** open id(s) carry no runnable re-take command
+Re-take gate (D-3600): **3 new / 352 legacy** open id(s) carry no runnable re-take command
 (boundary BUG-1620; the legacy ceiling is shrink-only, so this number may fall and may not rise).
 
 **DIVERGENT 0** open id(s) whose OWN last paragraph claims a
@@ -430,6 +430,7 @@ closure that no header event records (BUG-481). They stay counted OPEN - the hea
 | BUG-1733 | OPEN (LOW) 2026-11-24 — a measuring instrument emits a file shaped like an S1.5 checkpoint with a subset schema and a different | 1 | yes |
 | BUG-1734 | OPEN (LOW) 2026-11-24 — the width-raise condition names "a passing determinism control", and until today nothing in the tree could RUN one; | 1 | no |
 | BUG-1735 | OPEN (HIGH) 2026-11-24 — the approved retirement's successor pointer is 1:1, and the re-cut is 1:2 or 1:3 for EVERY one of the 284 | 3 | no |
+| BUG-1741 | OPEN (LOW) 2026-11-25 — two registers state a population and a value that the artefact now contradicts | 1 | no |
 
 **HELD 2** id(s) the owner has DECIDED not to work now. They are
 not repaired and not hidden: they leave `open` so the burndown means what it says, and they

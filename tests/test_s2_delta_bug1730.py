@@ -28,6 +28,20 @@ def _cluster(cid: str, members: list[str]) -> dict:
     return {"cluster_id": cid, "segment_ids": members, "size": len(members), "is_convergent": True}
 
 
+def _pin_fingerprint(checkpoint: Path, fingerprint_id: str | None = None) -> None:
+    """Give the fixture baseline the fingerprint of the RUNNING code, so these controls exercise the skip logic.
+
+    2026-11-25: the drift guard (see tests/test_s2_delta_code_drift.py) refuses a baseline with no fingerprint, which
+    would make every control here fail for a reason it is not testing. A fixture that opts INTO the current code is
+    the honest default for a delta-logic control; the refusal has its own file.
+    """
+    from pipeline.stamp import stage_code_fingerprint
+
+    value = fingerprint_id or stage_code_fingerprint("stage2")
+    Path(str(checkpoint) + ".code_fingerprint").write_text(
+        json.dumps({"fingerprint_id": value, "stage_key": "stage2"}), encoding="utf-8")
+
+
 @pytest.fixture()
 def baseline(tmp_path: Path) -> tuple[Path, Path]:
     """A baseline of three clusters, of which TWO produced FBs."""
@@ -40,6 +54,7 @@ def baseline(tmp_path: Path) -> tuple[Path, Path]:
         {"fb_id": "fb1", "source_cluster": "cluster_1", "pipeline_run_id": "base-run"},
         {"fb_id": "fb2", "source_cluster": "cluster_3", "pipeline_run_id": "base-run"},
     ])
+    _pin_fingerprint(checkpoint)
     return clusters, checkpoint
 
 

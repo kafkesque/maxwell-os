@@ -1,12 +1,13 @@
 {
   "schema_version": "1.0",
   "gen_model": "owner-ratified: claude_003 (key) + chatgpt_004, nvidia_ultra550b_005, groq_gptoss120b_005, gemini_003, kimi_003, zai_glm45_005 (cross-examination)",
-  "pipeline_commit": "feae789b+dirty",
-  "generated_at": "2026-11-25T11:32:37Z",
+  "pipeline_commit": "1c6bb836+dirty",
+  "generated_at": "2026-11-25T11:47:03Z",
   "generated_by": "scripts/build_answer_key.py",
   "source_sheet": "governance/GOLD_SET_REVIEW_KEY_20261124.csv",
   "source_sha256": "cbf70d32039ee4c904c0c6adb8e84707f22de4afe3adb26d21e2c4a9d57517b9",
   "ratified_by": "owner",
+  "owner_addendum": "governance/GOLD_SET_OWNER_ADDENDUM_20261125.json",
   "ratified_sheet": "governance/evidence/s2_annotations/GOLD_SET_REVIEW_KEY_20261124.owner_returned_20261125.csv",
   "class_definitions": {
     "FIRST_CLASS": "owner KEEP with no qualifier: a general, transferable, non-obvious principle",
@@ -16,31 +17,31 @@
     "INACCESSIBLE": "owner: not clear from the sheet; owes a passage pull before it can be scored",
     "DROPPED_FRAMING": "owner DROP on FRAMING rather than truth: the owner called the claim true and declined to privilege it, in their own words preserved beside every row",
     "DROPPED_GROWTH_EDGE": "owner DROP: a growth edge rather than a principle",
-    "ABSENCE_UNCONFIRMED": "the owner has not yet confirmed that the bundle teaches nothing"
+    "ABSENCE_UNCONFIRMED": "the owner has not yet confirmed that the bundle teaches nothing",
+    "EMPTY_CONFIRMED": "the owner confirmed the bundle teaches no general principle (independent seat silence)"
   },
   "denominators": {
     "per_row": {
-      "ABSENCE_UNCONFIRMED": 5,
       "DROPPED_FRAMING": 1,
       "DROPPED_GROWTH_EDGE": 2,
-      "FIRST_CLASS": 31,
+      "EMPTY_CONFIRMED": 5,
+      "FIRST_CLASS": 32,
       "GENERIC": 8,
       "GROWTH_EDGE": 23,
-      "INACCESSIBLE": 3,
-      "SECOND_CLASS": 16
+      "SECOND_CLASS": 18
     },
     "per_distinct_quote": {
       "DROPPED_FRAMING": 1,
       "DROPPED_GROWTH_EDGE": 2,
-      "FIRST_CLASS": 31,
+      "FIRST_CLASS": 32,
       "GENERIC": 8,
       "GROWTH_EDGE": 23,
-      "INACCESSIBLE": 3,
-      "SECOND_CLASS": 16
+      "SECOND_CLASS": 18
     },
     "total_rows": 89,
     "total_distinct_quotes": 84,
     "recommended_bar": "FIRST_CLASS",
+    "band": "FIRST_CLASS + SECOND_CLASS",
     "why": "recall scored over an undifferentiated set pays the same for generic wisdom as for a first-class principle, so the bar is FIRST_CLASS; the other bands are reported, not scored."
   },
   "principles": [
@@ -56,6 +57,7 @@
       "owner_verdict": "UNCERTAIN",
       "owner_note": "maybe its growth edge",
       "class": "GROWTH_EDGE",
+      "ratified_by": "owner-sheet",
       "corroborated_by": [
         "gemini",
         "groq_gptoss120b",
@@ -77,6 +79,7 @@
       "owner_verdict": "UNCERTAIN",
       "owner_note": "maybe its growth edge",
       "class": "GROWTH_EDGE",
+      "ratified_by": "owner-sheet",
       "corroborated_by": [
         "zai_glm45"
       ],
@@ -94,6 +97,7 @@
       "owner_verdict": "KEEP",
       "owner_note": "",
       "class": "FIRST_CLASS",
+      "ratified_by": "owner-sheet",
       "corroborated_by": [
         "gemini",
         "groq_gptoss120b",
@@ -115,6 +119,7 @@
       "owner_verdict": "UNCERTAIN",
       "owner_note": "maybe its growth edge",
       "class": "GROWTH_EDGE",
+      "ratified_by": "owner-sheet",
       "corroborated_by": [
         "kimi"
       ],
@@ -132,6 +137,7 @@
       "owner_verdict": "KEEP",
       "owner_note": "",
       "class": "FIRST_CLASS",
+      "ratified_by": "owner-sheet",
       "corroborated_by": [
         "gemini",
         "groq_gptoss120b",
@@ -152,6 +158,7 @@
       "owner_verdict": "KEEP",
       "owner_note": "",
       "class": "FIRST_CLASS",
+      "ratified_by": "owner-sheet",
       "corroborated_by": [
         "groq_gptoss120b",
         "kimi",
@@ -171,6 +178,7 @@
       "owner_verdict": "UNCERTAIN",
       "owner_note": "its true, but its more like a growth edge not a principle in terms of its relevancy",
       "class": "GROWTH_EDGE",
+      "ratified_by": "owner-sheet",
       "corroborated_by": [
         "gemini",
         "groq_gptoss120b",
@@ -191,6 +199,7 @@
       "owner_verdict": "KEEP",
       "owner_note": "",
       "class": "FIRST_CLASS",
+      "ratified_by": "owner-sheet",
       "corroborated_by": [
         "gemini",
         "groq_gptoss120b",
@@ -211,6 +220,7 @@
       "owner_verdict": "KEEP",
       "owner_note": "",
       "class": "FIRST_CLASS",
+      "ratified_by": "owner-sheet",
       "corroborated_by": [
         "kimi"
       ],
@@ -228,6 +238,7 @@
       "owner_verdict": "UNCERTAIN",
       "owner_note": "maybe its growth edge",
       "class": "GROWTH_EDGE",
+      "ratified_by": "owner-sheet",
       "corroborated_by": [
         "kimi"
       ],
@@ -245,6 +256,7 @@
       "owner_verdict": "UNCERTAIN",
       "owner_note": "maybe its growth edge",
       "class": "GROWTH_EDGE",
+      "ratified_by": "owner-sheet",
       "corroborated_by": [
         "gemini",
         "groq_gptoss120b",
@@ -264,6 +276,7 @@
       "owner_verdict": "UNCERTAIN",
       "owner_note": "its true, but its really general, generic fact",
       "class": "GENERIC",
+      "ratified_by": "owner-sheet",
       "corroborated_by": [
         "gemini",
         "kimi"
@@ -282,6 +295,7 @@
       "owner_verdict": "UNCERTAIN",
       "owner_note": "its true, but its really general, generic fact",
       "class": "GENERIC",
+      "ratified_by": "owner-sheet",
       "corroborated_by": [
         "groq_gptoss120b",
         "kimi"
@@ -300,6 +314,7 @@
       "owner_verdict": "UNCERTAIN",
       "owner_note": "its true, but its more like a growth edge not a principle in terms of its relevancy",
       "class": "GROWTH_EDGE",
+      "ratified_by": "owner-sheet",
       "corroborated_by": [
         "gemini",
         "kimi",
@@ -319,6 +334,7 @@
       "owner_verdict": "UNCERTAIN",
       "owner_note": "its true, but its more like a growth edge not a principle in terms of its relevancy",
       "class": "GROWTH_EDGE",
+      "ratified_by": "owner-sheet",
       "corroborated_by": [
         "groq_gptoss120b",
         "kimi"
@@ -337,6 +353,7 @@
       "owner_verdict": "UNCERTAIN",
       "owner_note": "its true, but its more like a growth edge not a principle in terms of its relevancy",
       "class": "GROWTH_EDGE",
+      "ratified_by": "owner-sheet",
       "corroborated_by": [],
       "corroborated_n": 0
     },
@@ -352,6 +369,7 @@
       "owner_verdict": "UNCERTAIN",
       "owner_note": "its true, but its more like a growth edge not a principle in terms of its relevancy",
       "class": "GROWTH_EDGE",
+      "ratified_by": "owner-sheet",
       "corroborated_by": [
         "kimi"
       ],
@@ -366,9 +384,10 @@
       "passage": "2",
       "quote_status": "FOUND_EXACT",
       "quote_group": "0fae812b",
-      "owner_verdict": "UNCERTAIN",
-      "owner_note": "its not clear, or not acesible to understand, but might be principle",
-      "class": "INACCESSIBLE",
+      "owner_verdict": "KEEP",
+      "owner_note": "SETTLED 2026-11-25 by owner word: the quote states a mathematical fact about the Fourier transform; treating it as a transferable principle would be abstraction inflation, so it is kept as a second-class technique rather than a first-class principle.",
+      "class": "SECOND_CLASS",
+      "ratified_by": "owner-addendum",
       "corroborated_by": [
         "gemini",
         "groq_gptoss120b",
@@ -385,9 +404,10 @@
       "passage": "1",
       "quote_status": "FOUND_EXACT",
       "quote_group": "2b5da01c",
-      "owner_verdict": "UNCERTAIN",
-      "owner_note": "its not clear, or not acesible to understand, but might be principle",
-      "class": "INACCESSIBLE",
+      "owner_verdict": "KEEP",
+      "owner_note": "SETTLED 2026-11-25 by owner word: generalise a concept so that the operations you rely on stay valid is transferable (interface design, schema evolution, abstract algebra), and the quote supports it without widening.",
+      "class": "FIRST_CLASS",
+      "ratified_by": "owner-addendum",
       "corroborated_by": [
         "groq_gptoss120b",
         "kimi"
@@ -406,6 +426,7 @@
       "owner_verdict": "KEEP",
       "owner_note": "",
       "class": "FIRST_CLASS",
+      "ratified_by": "owner-sheet",
       "corroborated_by": [
         "gemini",
         "groq_gptoss120b",
@@ -426,6 +447,7 @@
       "owner_verdict": "KEEP",
       "owner_note": "",
       "class": "FIRST_CLASS",
+      "ratified_by": "owner-sheet",
       "corroborated_by": [
         "gemini",
         "groq_gptoss120b",
@@ -446,6 +468,7 @@
       "owner_verdict": "KEEP",
       "owner_note": "",
       "class": "FIRST_CLASS",
+      "ratified_by": "owner-sheet",
       "corroborated_by": [
         "kimi",
         "nvidia_ultra550b"
@@ -464,6 +487,7 @@
       "owner_verdict": "KEEP",
       "owner_note": "",
       "class": "FIRST_CLASS",
+      "ratified_by": "owner-sheet",
       "corroborated_by": [
         "gemini",
         "kimi"
@@ -482,6 +506,7 @@
       "owner_verdict": "KEEP",
       "owner_note": "",
       "class": "FIRST_CLASS",
+      "ratified_by": "owner-sheet",
       "corroborated_by": [],
       "corroborated_n": 0
     },
@@ -497,6 +522,7 @@
       "owner_verdict": "KEEP",
       "owner_note": "",
       "class": "FIRST_CLASS",
+      "ratified_by": "owner-sheet",
       "corroborated_by": [
         "groq_gptoss120b"
       ],
@@ -514,6 +540,7 @@
       "owner_verdict": "DROP",
       "owner_note": "its true, but its woke",
       "class": "DROPPED_FRAMING",
+      "ratified_by": "owner-sheet",
       "corroborated_by": [
         "kimi"
       ],
@@ -531,6 +558,7 @@
       "owner_verdict": "KEEP",
       "owner_note": "",
       "class": "FIRST_CLASS",
+      "ratified_by": "owner-sheet",
       "corroborated_by": [
         "gemini",
         "kimi"
@@ -546,9 +574,10 @@
       "passage": "2",
       "quote_status": "FOUND_EXACT",
       "quote_group": "1d4900a2",
-      "owner_verdict": "UNCERTAIN",
-      "owner_note": "its not clear, or not acesible to understand, but might be principle",
-      "class": "INACCESSIBLE",
+      "owner_verdict": "KEEP",
+      "owner_note": "SETTLED 2026-11-25 by owner word: a 1916 disciplinary claim (consult language first on ethnic unity) is kept as second-class knowledge, not scored as a first-class principle; it sits beside row 58, dropped on framing grounds.",
+      "class": "SECOND_CLASS",
+      "ratified_by": "owner-addendum",
       "corroborated_by": [
         "kimi",
         "nvidia_ultra550b"
@@ -567,6 +596,7 @@
       "owner_verdict": "DROP",
       "owner_note": "its true, but its more like a growth edge not a principle in terms of its relevancy",
       "class": "DROPPED_GROWTH_EDGE",
+      "ratified_by": "owner-sheet",
       "corroborated_by": [
         "gemini",
         "kimi"
@@ -585,6 +615,7 @@
       "owner_verdict": "KEEP",
       "owner_note": "true its common general wisdom, but still second class principle",
       "class": "SECOND_CLASS",
+      "ratified_by": "owner-sheet",
       "corroborated_by": [
         "gemini",
         "kimi",
@@ -604,6 +635,7 @@
       "owner_verdict": "KEEP",
       "owner_note": "true but its a secondclass principle theoratical, not directly applicable (design,business,ai,systems)",
       "class": "SECOND_CLASS",
+      "ratified_by": "owner-sheet",
       "corroborated_by": [
         "kimi",
         "nvidia_ultra550b"
@@ -622,6 +654,7 @@
       "owner_verdict": "UNCERTAIN",
       "owner_note": "its true,but more like growth edge",
       "class": "GROWTH_EDGE",
+      "ratified_by": "owner-sheet",
       "corroborated_by": [
         "groq_gptoss120b",
         "kimi"
@@ -640,6 +673,7 @@
       "owner_verdict": "KEEP",
       "owner_note": "",
       "class": "FIRST_CLASS",
+      "ratified_by": "owner-sheet",
       "corroborated_by": [
         "gemini",
         "groq_gptoss120b",
@@ -660,6 +694,7 @@
       "owner_verdict": "KEEP",
       "owner_note": "",
       "class": "FIRST_CLASS",
+      "ratified_by": "owner-sheet",
       "corroborated_by": [
         "groq_gptoss120b",
         "kimi",
@@ -679,6 +714,7 @@
       "owner_verdict": "KEEP",
       "owner_note": "",
       "class": "FIRST_CLASS",
+      "ratified_by": "owner-sheet",
       "corroborated_by": [
         "kimi",
         "nvidia_ultra550b"
@@ -697,6 +733,7 @@
       "owner_verdict": "UNCERTAIN",
       "owner_note": "its true, but its really general, generic fact",
       "class": "GENERIC",
+      "ratified_by": "owner-sheet",
       "corroborated_by": [
         "gemini",
         "groq_gptoss120b",
@@ -717,6 +754,7 @@
       "owner_verdict": "KEEP",
       "owner_note": "true but its a secondclass principle theoratical, not directly applicable (design,business,ai,systems)",
       "class": "SECOND_CLASS",
+      "ratified_by": "owner-sheet",
       "corroborated_by": [
         "nvidia_ultra550b"
       ],
@@ -734,6 +772,7 @@
       "owner_verdict": "KEEP",
       "owner_note": "true but its a secondclass principle theoratical, not directly applicable (design,business,ai,systems)",
       "class": "SECOND_CLASS",
+      "ratified_by": "owner-sheet",
       "corroborated_by": [
         "groq_gptoss120b",
         "nvidia_ultra550b"
@@ -752,6 +791,7 @@
       "owner_verdict": "KEEP",
       "owner_note": "",
       "class": "FIRST_CLASS",
+      "ratified_by": "owner-sheet",
       "corroborated_by": [
         "groq_gptoss120b",
         "nvidia_ultra550b"
@@ -770,6 +810,7 @@
       "owner_verdict": "KEEP",
       "owner_note": "true but its a secondclass principle theoratical, not directly applicable (design,business,ai,systems)",
       "class": "SECOND_CLASS",
+      "ratified_by": "owner-sheet",
       "corroborated_by": [
         "groq_gptoss120b"
       ],
@@ -787,6 +828,7 @@
       "owner_verdict": "KEEP",
       "owner_note": "true its common general wisdom, but still second class principle",
       "class": "SECOND_CLASS",
+      "ratified_by": "owner-sheet",
       "corroborated_by": [
         "groq_gptoss120b",
         "nvidia_ultra550b"
@@ -805,6 +847,7 @@
       "owner_verdict": "KEEP",
       "owner_note": "true its common general wisdom, but still second class principle",
       "class": "SECOND_CLASS",
+      "ratified_by": "owner-sheet",
       "corroborated_by": [
         "gemini",
         "groq_gptoss120b",
@@ -825,6 +868,7 @@
       "owner_verdict": "KEEP",
       "owner_note": "true its common general wisdom, but still second class principle",
       "class": "SECOND_CLASS",
+      "ratified_by": "owner-sheet",
       "corroborated_by": [
         "kimi",
         "nvidia_ultra550b"
@@ -843,6 +887,7 @@
       "owner_verdict": "KEEP",
       "owner_note": "true its common general wisdom, but still second class principle",
       "class": "SECOND_CLASS",
+      "ratified_by": "owner-sheet",
       "corroborated_by": [
         "gemini",
         "kimi"
@@ -861,6 +906,7 @@
       "owner_verdict": "KEEP",
       "owner_note": "",
       "class": "FIRST_CLASS",
+      "ratified_by": "owner-sheet",
       "corroborated_by": [
         "gemini",
         "groq_gptoss120b",
@@ -880,6 +926,7 @@
       "owner_verdict": "KEEP",
       "owner_note": "true but its a secondclass principle theoratical, not directly applicable (design,business,ai,systems)",
       "class": "SECOND_CLASS",
+      "ratified_by": "owner-sheet",
       "corroborated_by": [
         "gemini",
         "groq_gptoss120b"
@@ -898,6 +945,7 @@
       "owner_verdict": "KEEP",
       "owner_note": "true its common general wisdom, but still second class principle",
       "class": "SECOND_CLASS",
+      "ratified_by": "owner-sheet",
       "corroborated_by": [
         "gemini",
         "groq_gptoss120b",
@@ -918,6 +966,7 @@
       "owner_verdict": "KEEP",
       "owner_note": "true its common general wisdom, but still second class principle",
       "class": "SECOND_CLASS",
+      "ratified_by": "owner-sheet",
       "corroborated_by": [],
       "corroborated_n": 0
     },
@@ -933,6 +982,7 @@
       "owner_verdict": "KEEP",
       "owner_note": "true its common general wisdom, but still second class principle",
       "class": "SECOND_CLASS",
+      "ratified_by": "owner-sheet",
       "corroborated_by": [
         "kimi"
       ],
@@ -950,6 +1000,7 @@
       "owner_verdict": "KEEP",
       "owner_note": "true its common general wisdom, but still second class principle",
       "class": "SECOND_CLASS",
+      "ratified_by": "owner-sheet",
       "corroborated_by": [
         "groq_gptoss120b",
         "nvidia_ultra550b"
@@ -968,6 +1019,7 @@
       "owner_verdict": "DROP",
       "owner_note": "its true,but more like growth edge",
       "class": "DROPPED_GROWTH_EDGE",
+      "ratified_by": "owner-sheet",
       "corroborated_by": [
         "groq_gptoss120b",
         "kimi"
@@ -986,6 +1038,7 @@
       "owner_verdict": "UNCERTAIN",
       "owner_note": "its true, but its really general, generic fact",
       "class": "GENERIC",
+      "ratified_by": "owner-sheet",
       "corroborated_by": [
         "gemini",
         "groq_gptoss120b",
@@ -1006,6 +1059,7 @@
       "owner_verdict": "KEEP",
       "owner_note": "maybe its growth edge",
       "class": "GROWTH_EDGE",
+      "ratified_by": "owner-sheet",
       "corroborated_by": [
         "kimi"
       ],
@@ -1023,6 +1077,7 @@
       "owner_verdict": "UNCERTAIN",
       "owner_note": "maybe its growth edge",
       "class": "GROWTH_EDGE",
+      "ratified_by": "owner-sheet",
       "corroborated_by": [],
       "corroborated_n": 0
     },
@@ -1038,6 +1093,7 @@
       "owner_verdict": "KEEP",
       "owner_note": "maybe its growth edge",
       "class": "GROWTH_EDGE",
+      "ratified_by": "owner-sheet",
       "corroborated_by": [
         "gemini",
         "groq_gptoss120b"
@@ -1056,6 +1112,7 @@
       "owner_verdict": "KEEP",
       "owner_note": "true its common general wisdom, but still second class principle",
       "class": "SECOND_CLASS",
+      "ratified_by": "owner-sheet",
       "corroborated_by": [],
       "corroborated_n": 0
     },
@@ -1071,6 +1128,7 @@
       "owner_verdict": "KEEP",
       "owner_note": "",
       "class": "FIRST_CLASS",
+      "ratified_by": "owner-sheet",
       "corroborated_by": [
         "groq_gptoss120b",
         "nvidia_ultra550b"
@@ -1089,6 +1147,7 @@
       "owner_verdict": "UNCERTAIN",
       "owner_note": "its true, but its really general, generic fact",
       "class": "GENERIC",
+      "ratified_by": "owner-sheet",
       "corroborated_by": [
         "groq_gptoss120b",
         "nvidia_ultra550b"
@@ -1107,6 +1166,7 @@
       "owner_verdict": "KEEP",
       "owner_note": "",
       "class": "FIRST_CLASS",
+      "ratified_by": "owner-sheet",
       "corroborated_by": [],
       "corroborated_n": 0
     },
@@ -1122,6 +1182,7 @@
       "owner_verdict": "UNCERTAIN",
       "owner_note": "maybe its growth edge",
       "class": "GROWTH_EDGE",
+      "ratified_by": "owner-sheet",
       "corroborated_by": [
         "nvidia_ultra550b"
       ],
@@ -1139,6 +1200,7 @@
       "owner_verdict": "UNCERTAIN",
       "owner_note": "maybe its growth edge",
       "class": "GROWTH_EDGE",
+      "ratified_by": "owner-sheet",
       "corroborated_by": [
         "groq_gptoss120b",
         "nvidia_ultra550b"
@@ -1157,6 +1219,7 @@
       "owner_verdict": "UNCERTAIN",
       "owner_note": "maybe its growth edge",
       "class": "GROWTH_EDGE",
+      "ratified_by": "owner-sheet",
       "corroborated_by": [
         "nvidia_ultra550b"
       ],
@@ -1174,6 +1237,7 @@
       "owner_verdict": "UNCERTAIN",
       "owner_note": "maybe its growth edge",
       "class": "GROWTH_EDGE",
+      "ratified_by": "owner-sheet",
       "corroborated_by": [],
       "corroborated_n": 0
     },
@@ -1189,6 +1253,7 @@
       "owner_verdict": "UNCERTAIN",
       "owner_note": "maybe its growth edge",
       "class": "GROWTH_EDGE",
+      "ratified_by": "owner-sheet",
       "corroborated_by": [
         "groq_gptoss120b",
         "nvidia_ultra550b"
@@ -1207,6 +1272,7 @@
       "owner_verdict": "KEEP",
       "owner_note": "",
       "class": "FIRST_CLASS",
+      "ratified_by": "owner-sheet",
       "corroborated_by": [],
       "corroborated_n": 0
     },
@@ -1222,6 +1288,7 @@
       "owner_verdict": "KEEP",
       "owner_note": "true its common general wisdom, but still second class principle",
       "class": "SECOND_CLASS",
+      "ratified_by": "owner-sheet",
       "corroborated_by": [],
       "corroborated_n": 0
     },
@@ -1237,6 +1304,7 @@
       "owner_verdict": "KEEP",
       "owner_note": "",
       "class": "FIRST_CLASS",
+      "ratified_by": "owner-sheet",
       "corroborated_by": [
         "groq_gptoss120b"
       ],
@@ -1254,6 +1322,7 @@
       "owner_verdict": "UNCERTAIN",
       "owner_note": "its true, but its really general, generic fact",
       "class": "GENERIC",
+      "ratified_by": "owner-sheet",
       "corroborated_by": [
         "groq_gptoss120b",
         "nvidia_ultra550b"
@@ -1272,6 +1341,7 @@
       "owner_verdict": "UNCERTAIN",
       "owner_note": "its true, but its really general, generic fact",
       "class": "GENERIC",
+      "ratified_by": "owner-sheet",
       "corroborated_by": [
         "nvidia_ultra550b"
       ],
@@ -1289,6 +1359,7 @@
       "owner_verdict": "KEEP",
       "owner_note": "",
       "class": "FIRST_CLASS",
+      "ratified_by": "owner-sheet",
       "corroborated_by": [
         "groq_gptoss120b",
         "nvidia_ultra550b"
@@ -1307,6 +1378,7 @@
       "owner_verdict": "KEEP",
       "owner_note": "",
       "class": "FIRST_CLASS",
+      "ratified_by": "owner-sheet",
       "corroborated_by": [
         "groq_gptoss120b",
         "nvidia_ultra550b"
@@ -1325,6 +1397,7 @@
       "owner_verdict": "UNCERTAIN",
       "owner_note": "maybe its growth edge",
       "class": "GROWTH_EDGE",
+      "ratified_by": "owner-sheet",
       "corroborated_by": [],
       "corroborated_n": 0
     },
@@ -1340,6 +1413,7 @@
       "owner_verdict": "KEEP",
       "owner_note": "",
       "class": "FIRST_CLASS",
+      "ratified_by": "owner-sheet",
       "corroborated_by": [
         "groq_gptoss120b"
       ],
@@ -1357,6 +1431,7 @@
       "owner_verdict": "UNCERTAIN",
       "owner_note": "maybe its growth edge",
       "class": "GROWTH_EDGE",
+      "ratified_by": "owner-sheet",
       "corroborated_by": [
         "groq_gptoss120b"
       ],
@@ -1374,6 +1449,7 @@
       "owner_verdict": "UNCERTAIN",
       "owner_note": "its true, but its really general, generic fact",
       "class": "GENERIC",
+      "ratified_by": "owner-sheet",
       "corroborated_by": [
         "groq_gptoss120b"
       ],
@@ -1391,6 +1467,7 @@
       "owner_verdict": "KEEP",
       "owner_note": "",
       "class": "FIRST_CLASS",
+      "ratified_by": "owner-sheet",
       "corroborated_by": [
         "groq_gptoss120b",
         "nvidia_ultra550b"
@@ -1409,6 +1486,7 @@
       "owner_verdict": "KEEP",
       "owner_note": "",
       "class": "FIRST_CLASS",
+      "ratified_by": "owner-sheet",
       "corroborated_by": [
         "groq_gptoss120b",
         "nvidia_ultra550b"
@@ -1427,6 +1505,7 @@
       "owner_verdict": "KEEP",
       "owner_note": "",
       "class": "FIRST_CLASS",
+      "ratified_by": "owner-sheet",
       "corroborated_by": [],
       "corroborated_n": 0
     },
@@ -1442,6 +1521,7 @@
       "owner_verdict": "KEEP",
       "owner_note": "",
       "class": "FIRST_CLASS",
+      "ratified_by": "owner-sheet",
       "corroborated_by": [
         "groq_gptoss120b",
         "nvidia_ultra550b"
@@ -1460,6 +1540,7 @@
       "owner_verdict": "KEEP",
       "owner_note": "",
       "class": "FIRST_CLASS",
+      "ratified_by": "owner-sheet",
       "corroborated_by": [
         "groq_gptoss120b",
         "nvidia_ultra550b"
@@ -1478,6 +1559,7 @@
       "owner_verdict": "UNCERTAIN",
       "owner_note": "maybe its growth edge",
       "class": "GROWTH_EDGE",
+      "ratified_by": "owner-sheet",
       "corroborated_by": [
         "nvidia_ultra550b"
       ],
@@ -1495,6 +1577,7 @@
       "owner_verdict": "KEEP",
       "owner_note": "",
       "class": "FIRST_CLASS",
+      "ratified_by": "owner-sheet",
       "corroborated_by": [],
       "corroborated_n": 0
     },
@@ -1510,6 +1593,7 @@
       "owner_verdict": "KEEP",
       "owner_note": "",
       "class": "FIRST_CLASS",
+      "ratified_by": "owner-sheet",
       "corroborated_by": [
         "groq_gptoss120b"
       ],
@@ -1527,6 +1611,7 @@
       "owner_verdict": "UNCERTAIN",
       "owner_note": "maybe its growth edge",
       "class": "GROWTH_EDGE",
+      "ratified_by": "owner-sheet",
       "corroborated_by": [
         "groq_gptoss120b",
         "nvidia_ultra550b"
@@ -1542,9 +1627,10 @@
       "passage": "",
       "quote_status": "",
       "quote_group": "",
-      "owner_verdict": "UNCERTAIN",
-      "owner_note": "",
-      "class": "ABSENCE_UNCONFIRMED",
+      "owner_verdict": "KEEP",
+      "owner_note": "SETTLED 2026-11-25 by owner word: confirmed that the bundle teaches no general principle (5 independent seats returned it with zero principles).",
+      "class": "EMPTY_CONFIRMED",
+      "ratified_by": "owner-addendum",
       "corroborated_by": [],
       "corroborated_n": 0
     },
@@ -1557,9 +1643,10 @@
       "passage": "",
       "quote_status": "",
       "quote_group": "",
-      "owner_verdict": "UNCERTAIN",
-      "owner_note": "",
-      "class": "ABSENCE_UNCONFIRMED",
+      "owner_verdict": "KEEP",
+      "owner_note": "SETTLED 2026-11-25 by owner word: confirmed empty (3 independent seats returned it with zero principles).",
+      "class": "EMPTY_CONFIRMED",
+      "ratified_by": "owner-addendum",
       "corroborated_by": [],
       "corroborated_n": 0
     },
@@ -1572,9 +1659,10 @@
       "passage": "",
       "quote_status": "",
       "quote_group": "",
-      "owner_verdict": "UNCERTAIN",
-      "owner_note": "",
-      "class": "ABSENCE_UNCONFIRMED",
+      "owner_verdict": "KEEP",
+      "owner_note": "SETTLED 2026-11-25 by owner word: confirmed empty (3 independent seats returned it with zero principles).",
+      "class": "EMPTY_CONFIRMED",
+      "ratified_by": "owner-addendum",
       "corroborated_by": [],
       "corroborated_n": 0
     },
@@ -1587,9 +1675,10 @@
       "passage": "",
       "quote_status": "",
       "quote_group": "",
-      "owner_verdict": "UNCERTAIN",
-      "owner_note": "",
-      "class": "ABSENCE_UNCONFIRMED",
+      "owner_verdict": "KEEP",
+      "owner_note": "SETTLED 2026-11-25 by owner word: confirmed empty (3 independent seats returned it with zero principles).",
+      "class": "EMPTY_CONFIRMED",
+      "ratified_by": "owner-addendum",
       "corroborated_by": [],
       "corroborated_n": 0
     },
@@ -1602,9 +1691,10 @@
       "passage": "",
       "quote_status": "",
       "quote_group": "",
-      "owner_verdict": "UNCERTAIN",
-      "owner_note": "",
-      "class": "ABSENCE_UNCONFIRMED",
+      "owner_verdict": "KEEP",
+      "owner_note": "SETTLED 2026-11-25 by owner word: confirmed empty (3 independent seats returned it with zero principles).",
+      "class": "EMPTY_CONFIRMED",
+      "ratified_by": "owner-addendum",
       "corroborated_by": [],
       "corroborated_n": 0
     }

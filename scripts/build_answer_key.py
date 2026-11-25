@@ -63,6 +63,7 @@ from pipeline.io_guard import safe_write  # noqa: E402 - C6: the repo's ONE cras
 
 SHEET = ROOT / "governance" / "GOLD_SET_REVIEW_KEY_20261124.csv"
 KEY = ROOT / "governance" / "evidence" / "s2_annotations" / "ANSWER_KEY_20261124.json"
+ADDENDUM = ROOT / "governance" / "GOLD_SET_OWNER_ADDENDUM_20261125.json"
 SCHEMA_VERSION = "1.0"
 
 #: The class ladder. ORDER MATTERS: the first pattern that matches decides, so the more specific owner phrase is
@@ -123,12 +124,44 @@ def load_rows(path: Path = SHEET) -> list[dict[str, str]]:
     return rows
 
 
+def load_addendum(path: Path = ADDENDUM) -> dict[str, dict[str, Any]]:
+    """Return {row_id: decision} from the owner's addendum, or {} when there is none.
+
+    The signed sheet is never mutated (BUG-1739); later owner words arrive here instead. A malformed addendum
+    FAILS CLOSED rather than contributing nothing: an owner decision that silently does not apply is worse than
+    no addendum at all.
+    """
+    if not path.exists():
+        return {}
+    try:
+        payload = json.loads(path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as exc:
+        raise ValueError(f"the owner addendum is not valid JSON: {exc}") from None
+    decisions = payload.get("decisions")
+    if not isinstance(decisions, list) or not decisions:
+        raise ValueError("the owner addendum carries no `decisions` list")
+    out: dict[str, dict[str, Any]] = {}
+    for decision in decisions:
+        row_id = str(decision.get("row_id") or "").strip()
+        if not row_id:
+            raise ValueError("an addendum decision names no row_id")
+        if row_id in out:
+            raise ValueError(f"the addendum decides row {row_id} twice")
+        out[row_id] = decision
+    return out
+
+
 def build(rows: Sequence[dict[str, str]], seats: dict[str, dict[str, list[dict[str, Any]]]]) -> dict[str, Any]:
     """Return the answer-key object: per-principle records, provenance, and every denominator."""
     principles: list[dict[str, Any]] = []
+    overlay = load_addendum()
+    seen: set[str] = set()
     for row in rows:
         absence_row = not (row.get("quote") or "").strip()
         others, _absent = review.corroborators(row, seats)
+        decision = overlay.get(str(row.get("row_id") or ""))
+        if decision is not None:
+            seen.add(str(row.get("row_id")))
         principles.append({
             "row_id": row.get("row_id", ""),
             "bundle": row.get("bundle", ""),
@@ -138,12 +171,17 @@ def build(rows: Sequence[dict[str, str]], seats: dict[str, dict[str, list[dict[s
             "passage": row.get("passage", ""),
             "quote_status": row.get("quote_status", ""),
             "quote_group": review.quote_group(row.get("quote") or ""),
-            "owner_verdict": (row.get("verdict") or "").strip(),
-            "owner_note": (row.get("note") or "").strip(),
-            "class": classify(row.get("verdict") or "", row.get("note") or "", absence_row=absence_row),
+            "owner_verdict": (decision or {}).get("verdict") or (row.get("verdict") or "").strip(),
+            "owner_note": (decision or {}).get("note") or (row.get("note") or "").strip(),
+            "class": (decision or {}).get("class")
+                     or classify(row.get("verdict") or "", row.get("note") or "", absence_row=absence_row),
+            "ratified_by": "owner-addendum" if decision is not None else "owner-sheet",
             "corroborated_by": others,
             "corroborated_n": len(others),
         })
+    orphaned = sorted(set(overlay) - seen)
+    if orphaned:
+        raise ValueError(f"the addendum decides row(s) that do not exist in the sheet: {orphaned}")
     by_class = Counter(p["class"] for p in principles)
     quotes_by_class: dict[str, set[str]] = {}
     for principle in principles:
@@ -160,6 +198,7 @@ def build(rows: Sequence[dict[str, str]], seats: dict[str, dict[str, list[dict[s
         "source_sheet": str(SHEET.relative_to(ROOT)),
         "source_sha256": sheet_sha,
         "ratified_by": "owner",
+        "owner_addendum": str(ADDENDUM.relative_to(ROOT)) if ADDENDUM.exists() else None,
         "ratified_sheet": "governance/evidence/s2_annotations/GOLD_SET_REVIEW_KEY_20261124.owner_returned_20261125.csv",
         "class_definitions": {
             "FIRST_CLASS": "owner KEEP with no qualifier: a general, transferable, non-obvious principle",
@@ -172,6 +211,7 @@ def build(rows: Sequence[dict[str, str]], seats: dict[str, dict[str, list[dict[s
                                "declined to privilege it, in their own words preserved beside every row",
             "DROPPED_GROWTH_EDGE": "owner DROP: a growth edge rather than a principle",
             "ABSENCE_UNCONFIRMED": "the owner has not yet confirmed that the bundle teaches nothing",
+            "EMPTY_CONFIRMED": "the owner confirmed the bundle teaches no general principle (independent seat silence)",
         },
         "denominators": {
             "per_row": dict(sorted(by_class.items())),
@@ -179,6 +219,7 @@ def build(rows: Sequence[dict[str, str]], seats: dict[str, dict[str, list[dict[s
             "total_rows": len(principles),
             "total_distinct_quotes": len({p["quote_group"] for p in principles if p["quote_group"]}),
             "recommended_bar": RECOMMENDED_BAR,
+        "band": "FIRST_CLASS + SECOND_CLASS",
             "why": "recall scored over an undifferentiated set pays the same for generic wisdom as for a "
                    "first-class principle, so the bar is FIRST_CLASS; the other bands are reported, not scored.",
         },

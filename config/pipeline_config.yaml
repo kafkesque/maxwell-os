@@ -860,6 +860,16 @@ stage2:
   #: declared home for this value is config/engine.yaml#engine.batching.stage_concurrency and the pin that reads
   #: it (scripts/check_engine_batching.py#stage_concurrency_faults) REDS on any value but the declared one.
   max_workers: 1
+  #: BUG-1740 (2026-11-25, MEASURED): a DELTA may skip a cluster only when the baseline that already extracted it was
+  #: produced by the SAME code. `corpus-pass-20261112` recorded stage2 fingerprint 93f19e294a0c9057 while the tree now
+  #: computes 633a15a6e7afe9f1, because stage2_extract.py itself changed after that baseline ran -- so its "already
+  #: done" set comes from a DIFFERENT extractor and skipping on it builds a corpus from two extractors at once, which
+  #: stale_source/retirement analysis cannot reason about. Default FALSE: the mismatch is a REFUSAL that names both
+  #: ids and the two ways out. Set true ONLY as a recorded decision (the receipt then carries baseline_fingerprint +
+  #: current_fingerprint + code_drift_waived). The waiver is a config key rather than a CLI flag because
+  #: stage2_extract.py sits 81 bytes under its 100,000-byte review cap and must not grow, and because a waiver in
+  #: config survives in the record.
+  delta_allow_fingerprint_mismatch: false
   singleton_batch_size: 4
   singleton_batch_max_tokens_per_item: 1000
   singleton_prefilter_enabled: true

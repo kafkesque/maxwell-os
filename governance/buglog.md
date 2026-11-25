@@ -12,11 +12,11 @@ measurement so the next act can be a single, attributable one.
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1736 decisions (census stamp d930300656ef473d, 2026-11-23) · 1580 bugs (416 open / 1162 closed / 2 held; highest OPEN = BUG-1735) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1736 decisions (census stamp d930300656ef473d, 2026-11-23) · 1582 bugs (417 open / 1163 closed / 2 held; highest OPEN = BUG-1741) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1736 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 980 · ⚖ ratified 168 | closed: ✅ resolved 457 · ⚪ superseded 27 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1736, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 416 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 14 · 🟧 HIGH 130 · 🟨 MED 216 · 🟩 LOW 56 · UNLABELLED 0 (BUG-757) of 416 open.
+> Open BUGS by severity (population = the census's 417 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 14 · 🟧 HIGH 130 · 🟨 MED 216 · 🟩 LOW 57 · UNLABELLED 0 (BUG-757) of 417 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -69,7 +69,7 @@ measurement so the next act can be a single, attributable one.
 >
 > **Open bugs, most severe first:** 🟥 BUG-1679 · 🟥 BUG-264 · 🟥 BUG-464 · 🟥 BUG-465 · 🟥 BUG-468 · 🟥 BUG-475 · 🟥 BUG-484 · 🟥 BUG-524 · 🟥 BUG-559 · 🟥 BUG-638 · 🟥 BUG-642 · 🟥 BUG-650.
 >
-> _the face is a VIEW: 12 of 416 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 417 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 <!-- GOV-INDEX:END -->
 
 <!-- GOV-HISTORY:START (D-2981/D-2986) - below this line a face makes NO LIVE CLAIM: the INDEX sections are declared HAND INDEXES (row-joined on every run of the rail, never the authority) and the rest is DATED HISTORY (append-only). The DERIVED block above is the ONE authority for the current state. -->
@@ -61476,3 +61476,48 @@ key can always be re-derived from bytes that cannot be edited by an editor's sav
 **verifier:** `python3 scripts/build_answer_key.py --dry-run` → `89 rows over 84 distinct sentences` and a
 `per_row` census summing to 89 (the build FAILS CLOSED if a row is lost or a note is unclassifiable);
 `python3 -m pytest tests/test_build_answer_key.py -q` → 17 passed.
+
+### BUG-1740 FIXED 2026-11-25 — a DELTA could skip work "already done" by a DIFFERENT extractor, and nothing refused it
+
+**What the pre-FT-1 sweep measured.** The planned FT-1 command is `stage2_extract --delta-from corpus-pass-20261112`.
+That baseline's checkpoint records code fingerprint `93f19e294a0c9057`; the tree today computes `633a15a6e7afe9f1`,
+because `pipeline/stage2_extract.py` itself changed after the baseline ran (BUG-1730's target-set rework, BUG-1444/1449,
+T-456, T-414 — `git log --since=2026-11-12`). `pipeline/s2_delta.py` refused a wrong run id, an empty baseline, an
+over-broad key and a size-disagreeing cluster — but had **no refusal for a baseline produced by different code**, so it
+would have skipped 3,773 baseline records as "already done".
+
+**Why that is fatal rather than wasteful.** A skip set from another extractor makes the resulting corpus a MIXTURE of
+two generators. The retirement/stale_source analysis cannot reason about a mixed generation (BUG-1732's lesson: a
+conservation identity passes exactly while a wrongful retirement happens), and the S2 recall bar would be measured
+against rows produced partly by code that no longer exists. It would also have been discovered only AFTER the
+six-hour run.
+
+**Fix.** `s2_delta._refuse_on_code_drift()`: a baseline whose fingerprint differs — or which recorded none, because
+unverifiable is not verified — raises `DeltaRefused` naming both ids, both ways out (`run WITHOUT --delta-from`, or
+declare `stage2.delta_allow_fingerprint_mismatch: true`). The waiver is a CONFIG key, not a CLI flag, for two measured
+reasons: `stage2_extract.py` sits **81 bytes** under a hard 100,000-byte review cap and must not grow; and a waiver in
+config survives in the record. A waived delta does not look clean — its receipt carries `code_drift_waived`,
+`baseline_fingerprint` and `current_fingerprint`.
+
+**verifier:** `python3 -m pytest tests/test_s2_delta_code_drift.py -q` → 6 passed, including
+`test_the_real_tree_reports_the_real_mismatch`, which asserts the REAL pair of fingerprints and fails deliberately if
+someone re-baselines silently; plus `tests/test_s2_delta_bug1730.py` 11 passed after its fixture was taught to pin the
+running fingerprint (a fixture that opts into the current code is the honest default for a skip-logic control).
+
+### BUG-1741 OPEN (LOW) 2026-11-25 — two registers state a population and a value that the artefact now contradicts
+
+Both found by the same sweep, both the "a record is not the rule" shape (BUG-548), both cheap to fix and neither
+currently in a rail's scope.
+
+1. **`pipeline/status.py` prints `Total FBs: 7,649`** (PASS 4,514 / QUARANTINE 3,135) while `fbs` physically holds
+   **11,050**. The difference is exactly the **3,401** rows carrying `supersede_state='served'` — the population the
+   retirement contract manages. MEASURED by `select coalesce(supersede_state,'(null)'), status, count(*)`: null→PASS
+   4,514 / QUARANTINE 3,135, served→PASS 2,215 / QUARANTINE 1,186. So the headline number EXCLUDES the rows that are
+   currently served, and a recall or conservation metric that inherits that label under-counts by 44 % without saying
+   so. Not fixed here: `status.py` is a display surface and this week's rule is no churn on the run path before the
+   FT-1 gate; the fix is to print BOTH populations with their names.
+2. **`config/decisions.yaml` records `S2_MAX_WORKERS` "value 3"** while `config/pipeline_config.yaml#stage2.max_workers`
+   declares **1** and the resolved runtime value IS 1 (MEASURED by importing `pipeline.stage2_extract.S2_MAX_WORKERS`).
+   A reader of the decision record would conclude width 3 — the exact setting whose measurement banned batching.
+
+**verifier:** `python3 -c "import sys;sys.path.insert(0,'.');from pipeline.stage2_extract import S2_MAX_WORKERS;print(S2_MAX_WORKERS)"` prints `1`; and the two population counts are the `group by` above. A `check_*.py` clause is owed for #1.

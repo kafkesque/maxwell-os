@@ -17,6 +17,13 @@ WHAT IT REFUSES, because each refusal is a way a skip-set could silently hollow 
   - a baseline run id that names no record in the baseline checkpoint (the wrong file, or the wrong run);
   - a baseline checkpoint with NO records (an empty baseline would make the delta everything, silently);
   - a skip fraction above the declared ceiling (an over-broad key would delete the generation's work);
+  - a baseline checkpoint whose CODE FINGERPRINT differs from the running stage's fingerprint (added 2026-11-25,
+    MEASURED finding: corpus-pass-20261112 was produced under 93f19e294a0c9057 while the tree now reads
+    633a15a6e7afe9f1, because stage2_extract.py changed after the baseline ran — so its "already done" set was
+    produced by a DIFFERENT extractor, and skipping on it would build a mixed-generation corpus, which is the one
+    thing stale_source/retirement analysis cannot reason about). A missing fingerprint on the baseline is refused on
+    the same grounds: unverifiable is not the same as verified. The refusal carries an explicit, config-declared
+    WAIVER (``stage2.delta_allow_fingerprint_mismatch``) so proceeding is a DECISION with a receipt, never a default;
   - a cluster whose member list is present but whose id count disagrees with its own `segment_ids`.
 """
 from __future__ import annotations
@@ -25,7 +32,12 @@ import hashlib
 import json
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass, field
+from functools import lru_cache
 from pathlib import Path
+
+from scripts.lib import (
+    yaml_fast,  # D-2646: the ONE YAML entry point (CSafeLoader, SafeLoader fallback)
+)
 
 
 class DeltaRefused(Exception):
@@ -55,12 +67,66 @@ def ordered_key(segment_ids: Sequence[str]) -> str:
     return hashlib.sha256("\x00".join(str(sid) for sid in segment_ids).encode()).hexdigest()
 
 
+@lru_cache(maxsize=1)
+def _waiver_declared() -> bool:
+    """True when config declares that a fingerprint mismatch may be waived (C12: never a CLI flag).
+
+    The waiver lives in config rather than a command-line switch for a measured reason: ``stage2_extract.py`` sits
+    81 bytes under a hard 100,000-byte review cap, so the caller has no room to grow a flag, and a config key is
+    also the only form of waiver that survives in the record.
+    """
+    config = Path(__file__).resolve().parent.parent / "config" / "pipeline_config.yaml"
+    try:
+        declared = yaml_fast.load(config) or {}
+    except Exception as exc:  # noqa: BLE001 - C16: an unreadable declaration is never a silent default
+        raise DeltaRefused(f"the stage2 declaration is unreadable ({exc}) — a delta cannot be justified without it") from None
+    block = declared.get("stage2") or {}
+    return bool(block.get("delta_allow_fingerprint_mismatch", False))
+
+
+def baseline_fingerprint(prior_checkpoint_path: Path) -> str:
+    """Return the fingerprint the BASELINE recorded beside its checkpoint, or '' when it recorded none."""
+    sidecar = Path(str(prior_checkpoint_path) + ".code_fingerprint")
+    if not sidecar.exists():
+        return ""
+    try:
+        payload = json.loads(sidecar.read_text(encoding="utf-8"))
+    except json.JSONDecodeError:
+        return ""
+    return str(payload.get("fingerprint_id") or "")
+
+
 def _iter_jsonl(path: Path) -> Iterable[dict]:
     with Path(path).open(encoding="utf-8") as handle:
         for line in handle:
             line = line.strip()
             if line:
                 yield json.loads(line)
+
+
+def _refuse_on_code_drift(prior_checkpoint_path: Path, prior_run_id: str) -> dict[str, str]:
+    """Refuse a skip set whose producing code is not the code running now, unless the waiver is declared.
+
+    Returns a receipt fragment for the caller to record when the waiver IS declared, so a waived delta states its own
+    provenance instead of looking like a clean one.
+    """
+    from pipeline.stamp import (
+        stage_code_fingerprint,  # local: stamp imports the config layer this module sits above
+    )
+
+    stored = baseline_fingerprint(prior_checkpoint_path)
+    current = stage_code_fingerprint("stage2")
+    if stored and stored == current:
+        return {}
+    why = ("the baseline recorded no fingerprint" if not stored
+           else f"the baseline was produced by {stored}, the tree now reads {current}")
+    if not _waiver_declared():
+        raise DeltaRefused(
+            f"the baseline {prior_run_id!r} cannot justify a skip: {why}. Skipping on it would build a corpus from "
+            f"two extractors at once, which stale_source/retirement analysis cannot reason about. Either run WITHOUT "
+            f"--delta-from (extract the whole target set under one code version), or record the decision by setting "
+            f"stage2.delta_allow_fingerprint_mismatch: true in config/pipeline_config.yaml.")
+    return {"code_drift_waived": True, "baseline_fingerprint": stored, "current_fingerprint": current}
 
 
 def build_delta(
@@ -108,6 +174,8 @@ def build_delta(
             f"the baseline checkpoint names run(s) {sorted(described_runs)} — not the declared {prior_run_id!r}; "
             f"the file is not the baseline it was called")
 
+    drift = _refuse_on_code_drift(Path(prior_checkpoint_path), prior_run_id)
+
     prior_keys: dict[str, str] = {}
     prior_count = 0
     for rec in _iter_jsonl(Path(prior_clusters_path)):
@@ -149,6 +217,7 @@ def build_delta(
             "skip_fraction": round(fraction, 4),
             "ceiling": ceiling,
             "key": "sha256(segment_ids joined by NUL, IN ORDER)",
+            **drift,
         },
     )
 
@@ -180,9 +249,10 @@ def apply_delta(
         DeltaRefused: the baseline cannot justify a skip, or the delta would leave NO work at all (a finished
             corpus and an over-broad key look identical from here, and both need a human, not a model).
     """
+    drift = _refuse_on_code_drift(Path(prior_checkpoint_path), prior_run_id)
     delta = build_delta(clusters, prior_clusters_path, prior_checkpoint_path, prior_run_id, ceiling)
     kept = [c for c in clusters if delta.wants(c)]
-    stats = dict(delta.stats)
+    stats = {**dict(delta.stats), **drift}
     if not kept:
         raise DeltaRefused(
             f"the delta leaves 0 target(s) of {len(clusters)} — a finished corpus or an over-broad key; both need a "

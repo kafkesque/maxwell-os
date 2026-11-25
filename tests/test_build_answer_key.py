@@ -19,6 +19,16 @@ sys.path.insert(0, str(ROOT / "scripts"))
 import build_answer_key as key  # noqa: E402
 
 
+def build_overlay(decisions: list[dict], rows: list[dict]) -> dict:
+    """Run build() with a stubbed addendum, so the overlay logic is testable without touching the real file."""
+    original = key.load_addendum
+    key.load_addendum = lambda *a, **k: {str(d["row_id"]): d for d in decisions}
+    try:
+        return key.build(rows, {})
+    finally:
+        key.load_addendum = original
+
+
 @pytest.mark.parametrize(
     ("verdict", "note", "expected"),
     [
@@ -101,7 +111,47 @@ def test_a_distinct_sentence_is_counted_once_per_class() -> None:
         {"row_id": "2", "bundle": "1", "name": "b", "claim": "c2", "quote": "the same sentence about a thing",
          "passage": "2", "quote_status": "FOUND_EXACT", "verdict": "KEEP", "note": ""},
     ]
-    built = key.build(rows, {})
+    built = build_overlay([], rows)  # empty overlay: the REAL addendum names rows this fixture does not hold
     assert built["denominators"]["per_row"]["FIRST_CLASS"] == 2
     assert built["denominators"]["per_distinct_quote"]["FIRST_CLASS"] == 1
     assert built["denominators"]["total_distinct_quotes"] == 1
+
+
+def test_the_owner_addendum_overrides_the_sheet() -> None:
+    """SETTLED arrives as a LATER owner word for a row the sheet left open; it must win, and say that it won."""
+    key = build_overlay([{"row_id": "42", "class": "SECOND_CLASS", "verdict": "KEEP", "note": "settled"}], [
+        {"row_id": "42", "bundle": "1", "name": "n", "claim": "c", "quote": "a" * 0, "passage": "1",
+         "quote_status": "FOUND_EXACT", "verdict": "UNCERTAIN", "note": "not clear"},
+    ])
+    row = key["principles"][0]
+    assert row["class"] == "SECOND_CLASS"
+    assert row["ratified_by"] == "owner-addendum"
+
+
+def test_an_addendum_row_that_does_not_exist_fails_the_build() -> None:
+    """A decision about a row that is not there is not a decision — it is a typo that would silently not apply."""
+    with pytest.raises(ValueError, match="do not exist"):
+        build_overlay([{"row_id": "999", "class": "FIRST_CLASS"}], [
+            {"row_id": "1", "bundle": "1", "name": "n", "claim": "c", "quote": "", "passage": "",
+             "quote_status": "", "verdict": "KEEP", "note": ""},
+        ])
+
+
+def test_an_addendum_may_not_decide_one_row_twice(tmp_path: Path) -> None:
+    """Two decisions for one row is a contradiction; the build refuses rather than picking a winner."""
+    path = tmp_path / "addendum.json"
+    path.write_text(json.dumps({"decisions": [{"row_id": "1", "class": "FIRST_CLASS"},
+                                              {"row_id": "1", "class": "SECOND_CLASS"}]}))
+    with pytest.raises(ValueError, match="twice"):
+        key.load_addendum(path)
+
+
+def test_the_real_addendum_closes_every_owed_row() -> None:
+    """The contract over the REAL addendum: after SETTLED, no row may still be owed."""
+    built = key.build(key.load_rows(), {})
+    per_row = built["denominators"]["per_row"]
+    assert per_row.get("INACCESSIBLE", 0) == 0
+    assert per_row.get("ABSENCE_UNCONFIRMED", 0) == 0
+    assert per_row.get("EMPTY_CONFIRMED", 0) == 5
+    assert built["denominators"]["recommended_bar"] == "FIRST_CLASS"
+    assert per_row["FIRST_CLASS"] >= 31

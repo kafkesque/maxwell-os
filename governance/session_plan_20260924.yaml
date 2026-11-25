@@ -597,6 +597,7 @@ may_touch:
 - governance/GOLD_SET_REVIEW_EXTRA_20261124.csv   # 2026-11-24: the owner asked for a tick-box ratification sheet; the standing-route decision their answer created; the debugging-video assessment
 - governance/GOLD_SET_REVIEW_INSTRUCTIONS_20261124.md   # 2026-11-24: the owner asked for a tick-box ratification sheet; the standing-route decision their answer created; the debugging-video assessment
 - governance/GOLD_SET_PASSAGE_PULL_20261125.md   # 2026-11-25: the owner returned the KEY sheet with 8 decisions still owed (3 INACCESSIBLE, 5 absence) -- this pull puts the passage and the measured seat evidence beside each one so a single word settles it
+- governance/GOLD_SET_OWNER_ADDENDUM_20261125.json   # 2026-11-25: the owner's word SETTLED, recorded as an ADDENDUM because the returned CSV is their signed record and is never mutated (BUG-1739)
 - governance/DECISION_DRAFT_C3_FREE_TIER_STANDING_ROUTE_20261124.md   # 2026-11-24: the owner asked for a tick-box ratification sheet; the standing-route decision their answer created; the debugging-video assessment
 - governance/DEBUGGING_SPEC_DRIVEN_ASSESSMENT_20261124.md   # 2026-11-24: the owner asked for a tick-box ratification sheet; the standing-route decision their answer created; the debugging-video assessment
 will_not_touch:
@@ -3257,5 +3258,6 @@ widening_log:
   - pattern: governance/GOLD_SET_REVIEW_EXTRA_20261124.csv
   - pattern: governance/GOLD_SET_REVIEW_INSTRUCTIONS_20261124.md
   - pattern: governance/GOLD_SET_PASSAGE_PULL_20261125.md
+  - pattern: governance/GOLD_SET_OWNER_ADDENDUM_20261125.json
   - pattern: governance/DECISION_DRAFT_C3_FREE_TIER_STANDING_ROUTE_20261124.md
   - pattern: governance/DEBUGGING_SPEC_DRIVEN_ASSESSMENT_20261124.md

@@ -1,0 +1,74 @@
+{
+  "schema_version": "1.0",
+  "kind": "owner_addendum",
+  "applies_to": "governance/GOLD_SET_REVIEW_KEY_20261124.csv",
+  "owner_word": "SETTLED",
+  "recorded_at": "2026-11-25",
+  "why_this_file_exists": "The returned CSV is the owner's SIGNED RECORD and is never mutated by a builder (BUG-1739: a spreadsheet round-trip already destroyed four machine columns). This addendum carries the owner's later words for the rows their first pass left open (3 INACCESSIBLE, 5 ABSENCE_UNCONFIRMED), keyed by row_id, so the signed sheet stays byte-identical while the key can still be finalised. An addendum row overrides the sheet; an addendum row naming a row_id that does not exist FAILS the build (a decision for a row that is not there is not a decision).",
+  "decisions": [
+    {
+      "row_id": "42",
+      "bundle": "23987",
+      "class": "SECOND_CLASS",
+      "verdict": "KEEP",
+      "note": "SETTLED 2026-11-25 by owner word: the quote states a mathematical fact about the Fourier transform; treating it as a transferable principle would be abstraction inflation, so it is kept as a second-class technique rather than a first-class principle.",
+      "was": "INACCESSIBLE"
+    },
+    {
+      "row_id": "43",
+      "bundle": "23987",
+      "class": "FIRST_CLASS",
+      "verdict": "KEEP",
+      "note": "SETTLED 2026-11-25 by owner word: generalise a concept so that the operations you rely on stay valid is transferable (interface design, schema evolution, abstract algebra), and the quote supports it without widening.",
+      "was": "INACCESSIBLE"
+    },
+    {
+      "row_id": "60",
+      "bundle": "25776",
+      "class": "SECOND_CLASS",
+      "verdict": "KEEP",
+      "note": "SETTLED 2026-11-25 by owner word: a 1916 disciplinary claim (consult language first on ethnic unity) is kept as second-class knowledge, not scored as a first-class principle; it sits beside row 58, dropped on framing grounds.",
+      "was": "INACCESSIBLE"
+    },
+    {
+      "row_id": "66",
+      "bundle": "28151",
+      "class": "EMPTY_CONFIRMED",
+      "verdict": "KEEP",
+      "note": "SETTLED 2026-11-25 by owner word: confirmed that the bundle teaches no general principle (5 independent seats returned it with zero principles).",
+      "was": "ABSENCE_UNCONFIRMED"
+    },
+    {
+      "row_id": "148",
+      "bundle": "48365",
+      "class": "EMPTY_CONFIRMED",
+      "verdict": "KEEP",
+      "note": "SETTLED 2026-11-25 by owner word: confirmed empty (3 independent seats returned it with zero principles).",
+      "was": "ABSENCE_UNCONFIRMED"
+    },
+    {
+      "row_id": "154",
+      "bundle": "51600",
+      "class": "EMPTY_CONFIRMED",
+      "verdict": "KEEP",
+      "note": "SETTLED 2026-11-25 by owner word: confirmed empty (3 independent seats returned it with zero principles).",
+      "was": "ABSENCE_UNCONFIRMED"
+    },
+    {
+      "row_id": "155",
+      "bundle": "51958",
+      "class": "EMPTY_CONFIRMED",
+      "verdict": "KEEP",
+      "note": "SETTLED 2026-11-25 by owner word: confirmed empty (3 independent seats returned it with zero principles).",
+      "was": "ABSENCE_UNCONFIRMED"
+    },
+    {
+      "row_id": "166",
+      "bundle": "56857",
+      "class": "EMPTY_CONFIRMED",
+      "verdict": "KEEP",
+      "note": "SETTLED 2026-11-25 by owner word: confirmed empty (3 independent seats returned it with zero principles).",
+      "was": "ABSENCE_UNCONFIRMED"
+    }
+  ]
+}

@@ -2,21 +2,21 @@
   "schema_version": "1.2",
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
-  "total_ids": 1580,
-  "open_n": 416,
-  "closed_n": 1162,
+  "total_ids": 1582,
+  "open_n": 417,
+  "closed_n": 1163,
   "held_n": 2,
   "c15_threshold": 5,
   "c15_must_append_to_handoffs": true,
   "divergent_n": 0,
-  "must_fix_n": 416,
+  "must_fix_n": 417,
   "waived_n": 0,
   "waived": [],
   "waiver_expired": [],
   "waiver_faults": [],
   "waiver_decision": "D-3613",
   "retake_n": {
-    "new_missing": 2,
+    "new_missing": 3,
     "legacy_missing": 352
   },
   "retake_gate_after_id": "BUG-1620",
@@ -4909,6 +4909,18 @@
         "tmp/evidence_part_join.json",
         "tmp/recluster_20261124.jsonl"
       ]
+    },
+    {
+      "id": "BUG-1741",
+      "title": "OPEN (LOW) 2026-11-25 \u2014 two registers state a population and a value that the artefact now contradicts",
+      "events": 1,
+      "retake": false,
+      "artifacts": [
+        "config/decisions.yaml",
+        "config/pipeline_config.yaml",
+        "pipeline/status.py",
+        "status.py"
+      ]
     }
   ],
   "closed": [
@@ -6073,7 +6085,8 @@
     "BUG-1736",
     "BUG-1737",
     "BUG-1738",
-    "BUG-1739"
+    "BUG-1739",
+    "BUG-1740"
   ],
   "held": [
     {

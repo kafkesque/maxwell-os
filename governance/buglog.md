@@ -12,11 +12,11 @@ measurement so the next act can be a single, attributable one.
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1736 decisions (census stamp d930300656ef473d, 2026-11-23) · 1582 bugs (417 open / 1163 closed / 2 held; highest OPEN = BUG-1741) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1736 decisions (census stamp d930300656ef473d, 2026-11-23) · 1584 bugs (419 open / 1163 closed / 2 held; highest OPEN = BUG-1743) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1736 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 980 · ⚖ ratified 168 | closed: ✅ resolved 457 · ⚪ superseded 27 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1736, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 417 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 14 · 🟧 HIGH 130 · 🟨 MED 216 · 🟩 LOW 57 · UNLABELLED 0 (BUG-757) of 417 open.
+> Open BUGS by severity (population = the census's 419 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 14 · 🟧 HIGH 130 · 🟨 MED 216 · 🟩 LOW 59 · UNLABELLED 0 (BUG-757) of 419 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -69,7 +69,7 @@ measurement so the next act can be a single, attributable one.
 >
 > **Open bugs, most severe first:** 🟥 BUG-1679 · 🟥 BUG-264 · 🟥 BUG-464 · 🟥 BUG-465 · 🟥 BUG-468 · 🟥 BUG-475 · 🟥 BUG-484 · 🟥 BUG-524 · 🟥 BUG-559 · 🟥 BUG-638 · 🟥 BUG-642 · 🟥 BUG-650.
 >
-> _the face is a VIEW: 12 of 417 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 419 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 <!-- GOV-INDEX:END -->
 
 <!-- GOV-HISTORY:START (D-2981/D-2986) - below this line a face makes NO LIVE CLAIM: the INDEX sections are declared HAND INDEXES (row-joined on every run of the rail, never the authority) and the rest is DATED HISTORY (append-only). The DERIVED block above is the ONE authority for the current state. -->
@@ -61579,3 +61579,81 @@ now made on VALIDITY (which is knowable) instead of on price (which is not, yet)
 **verifier:** `git diff --numstat 39c9d997..HEAD -- pipeline/stage2_prompts.py pipeline/stage2_schema.py
 pipeline/stage2_engine.py pipeline/stage2_extract.py` reproduces the table; `python3 -m pytest
 tests/test_s2_delta_code_drift.py -q` → 6 passed.
+
+### BUG-1742 OPEN (LOW) 2026-11-25 — THE PLAN'S FT-1 GO ACTION SKIPS A STAGE: `corpus-pass-20261124` HAS NO S1 SEGMENTS, SO THE FIRST COMMAND OF THE DOCUMENTED SEQUENCE EXITS 1
+
+**Where:** `governance/COMMITTED_PLAN.yaml` order 9 action (`export MAXWELL_RUN_ID=corpus-pass-20261124 -> stage1_5_embed_cluster -> stage2_extract ...`), `config/pipeline_config.yaml:41` (comment).
+
+**MEASURED 2026-11-25 by preflight, BEFORE any run:**
+```
+MAXWELL_RUN_ID=corpus-pass-20261124 ... STAGE0_CHECKPOINT .../stage0_convert/corpus-pass-20261124/checkpoint.jsonl  exists=True   (2,138 rows)
+                                   STAGE1_CHECKPOINT .../stage1_chunk/corpus-pass-20261124/checkpoint.jsonl  exists=False
+```
+`pipeline/pipeline_paths._ckpt()` resolves the checkpoint as `{stage}/{run_id}/{checkpoint}`, and
+`stage1_5.load_segments()` reads `STAGE1_CHECKPOINT` — so on the plan as written S1.5 would have printed
+`❌ No segments found` and exited 1. The plan's action starts at S1.5; S1 had never run for 20261124.
+
+**Why the gap existed.** `corpus-pass-20261124` was created as a corpus pass on 2026-11-23 (2,048 files, +605
+works over 20261112's 1,532) by the BUG-1724/BUG-1725 work, which exercised S0 only. The plan then reused the run
+id for FT-1 and inherited the assumption that segments were already there.
+
+**Same class, second item — `config/pipeline_config.yaml:41` says `17,905 extraction targets`.** MEASURED from the
+S1.5 checkpoint of 20261112: **17,905 CLUSTERS, of which 4,537 are convergent** (`is_convergent`), and S2's own
+supervisor prints `Failed clusters: 0/4537`. The comment states a cluster count under a target's name — the
+BUG-1741 class (a register value the artefact contradicts), and it is the number an operator would price a run
+with.
+
+**Disposition.** S1 ran 2026-11-25 13:12-13:17 for 20261124 (2,136 md files → **452,410 unique segments**, 116,255
+duplicates dropped, 1.1 GB checkpoint, ~7 min). The plan line and the config comment are corrected in this
+session's governance sync. Re-take:
+```
+python3 - <<'PY'
+import yaml,pathlib
+cfg=yaml.safe_load(open('config/pipeline_config.yaml'))
+rid=cfg['run']['default_id']
+p=pathlib.Path('knowledge pipeline/stage1_chunk')/rid/'checkpoint.jsonl'
+print('run.default_id', rid, '-> S1 checkpoint exists:', p.exists())
+PY
+```
+
+### BUG-1743 OPEN (LOW) 2026-11-25 — THE "FIGURE/TABLE CAPTION" PREFILTER DROPS 549,779 CHARS OF CAPTION-LED SEGMENTS, AND D-3492 SAYS A CAPTION IS THE ONLY ADMISSIBLE FIGURE WARRANT
+
+**Files:** `pipeline/stage1_3_prefilter.py:60` (`^(Figure\s+\d+|Table\s+\d+|Exhibit\s+\d+)\s*[:\.\-—]`),
+`governance/DECISION-..` / `config/decisions.yaml#D-3492` (ACTIVE: "a figure may support a principle solely through
+a caption or a prose sentence that states it"), `config/task_register.yaml#T-401` (OPEN, MUST — record figures as
+segment metadata).
+
+**MEASURED 2026-11-25** over the full 452,410-segment `corpus-pass-20261124` checkpoint, using the module's own
+`DROP_PATTERNS` (not a re-typed regex — the first probe of this used `Part\s+` instead of the repo's
+`Part\s+[IVX]+` and overstated one class 5.7x, which is why this entry quotes the imported table):
+```
+349 segs | median 1,573 chars | 549,779 chars total | ^(Figure|Table|Exhibit)\s+\d+...
+  84 segs (129,640 chars)   >=5 figure/table tokens  -> caption RUNS (correct drops: unquotable furniture)
+ 153 segs (250,175 chars)   <=2 tokens               -> single caption + commentary, often ASCII-table art
+  112 segs                  3-4 tokens                -> mixed
+```
+So the pattern is not a pure false-positive machine (my first reading), and it is not a clean caption filter
+either: **265 of 349 are caption-led blocks**, and D-3492 makes exactly that text the one admissible warrant for a
+figure. The counterweight is measured too: the long members are dominated by ASCII-table renderings
+(`Table 4.4 ). The differ- | | | | ...`), which would buy noise rather than recall.
+
+**Why NOT fixed before FT-1 (decision recorded, not deferred silently).** (1) The .md artefacts are immutable, so
+the captions are recoverable WITHOUT this corpus: T-401's post-hoc pass reads the .md trees directly and writes
+figure metadata keyed by `segment_id`. (2) Injecting 549,779 chars of caption/ASCII art into a 452k-segment corpus
+buys ~0.12% volume at an unmeasured precision cost, and S2 would pay for every one of those segments. (3) The
+decision that governs it (D-3492) is about WHERE a warrant may come from, and it is honoured by not letting a
+figure-description stand as evidence; the extractor never sees image content, and S5 is fail-closed on any claim
+its passages do not entail.
+
+**Owed, and named:** T-401 must state in its own receipt that it recovers captions from the .md source rather than
+from the S1 checkpoint, because this stage removed them. Until then a reader of the corpus would conclude the
+books had no captions. Re-take:
+```
+python3 - <<'PY'
+import re,sys; sys.path.insert(0,'.')
+from pipeline.stage1_3_prefilter import DROP_PATTERNS
+pat=[p for p,_ in DROP_PATTERNS if p.startswith('^(Figure')][0]
+print('caption pattern in force:', pat)
+print('RED while this entry claims captions are corpus text: T-401 receipt must name the .md source')
+PY
+```

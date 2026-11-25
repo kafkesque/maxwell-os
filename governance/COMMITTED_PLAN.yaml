@@ -76,8 +76,8 @@ sequence:
 
   - order: 9
     ref: OWNER-B
-    action: FT-1 GO — export MAXWELL_RUN_ID=corpus-pass-20261124 -> stage1_5_embed_cluster -> stage2_extract --only-convergent --delta-from corpus-pass-20261112 (1,316 targets)
-    verifier: run id present + the two stage invocations recorded
+    action: FT-1 GO (ARM A) — export MAXWELL_RUN_ID=corpus-pass-20261124 -> stage1_chunk -> stage1_3_prefilter --in-place -> stage1_5_embed_cluster -> flip run.default_id -> stage2_extract --only-convergent (NO --delta-from). BUG-1742 (2026-11-25): this line USED to start at S1.5 and named `--delta-from corpus-pass-20261112 (1,316 targets)`; both were wrong for the decided arm — the run id had NO S1 checkpoint (S1.5 would have exited 1 "No segments found") and Arm A extracts the whole target set.
+    verifier: run id present + each stage invocation recorded (S1 452,410 segments; S1.3 451,643 kept; S1.5 target count; S2 receipt)
     owner_word: true
     status: blocked-on-owner   # A/B DECIDED 2026-11-25: ARM A (no --delta-from), on VALIDITY not price. The owner
       'asked for the test before the choice; the test was run against the CODE (git, offline, $0): since the baseline

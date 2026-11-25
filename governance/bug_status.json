@@ -2,14 +2,14 @@
   "schema_version": "1.2",
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
-  "total_ids": 1582,
-  "open_n": 417,
+  "total_ids": 1584,
+  "open_n": 419,
   "closed_n": 1163,
   "held_n": 2,
   "c15_threshold": 5,
   "c15_must_append_to_handoffs": true,
   "divergent_n": 0,
-  "must_fix_n": 417,
+  "must_fix_n": 419,
   "waived_n": 0,
   "waived": [],
   "waiver_expired": [],
@@ -4921,6 +4921,30 @@
         "config/pipeline_config.yaml",
         "pipeline/status.py",
         "status.py"
+      ]
+    },
+    {
+      "id": "BUG-1742",
+      "title": "OPEN (LOW) 2026-11-25 \u2014 THE PLAN'S FT-1 GO ACTION SKIPS A STAGE: `corpus-pass-20261124` HAS NO S1 SEGMENTS, SO THE FIRST COMMAND OF THE",
+      "events": 1,
+      "retake": true,
+      "artifacts": [
+        "checkpoint.jsonl",
+        "config/pipeline_config.yaml",
+        "governance/COMMITTED_PLAN.yaml",
+        "stage0_convert/corpus-pass-20261124/checkpoint.jsonl",
+        "stage1_chunk/corpus-pass-20261124/checkpoint.jsonl"
+      ]
+    },
+    {
+      "id": "BUG-1743",
+      "title": "OPEN (LOW) 2026-11-25 \u2014 THE \"FIGURE/TABLE CAPTION\" PREFILTER DROPS 549,779 CHARS OF CAPTION-LED SEGMENTS, AND D-3492 SAYS A CAPTION IS THE",
+      "events": 1,
+      "retake": true,
+      "artifacts": [
+        "config/decisions.yaml",
+        "config/task_register.yaml",
+        "pipeline/stage1_3_prefilter.py"
       ]
     }
   ],

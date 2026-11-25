@@ -38,13 +38,21 @@ classification_status:
 run:
   # POINTER FLIP #2 (D-3464, owner word 2026-11-13 "flip approved"). was rechunk-v4-20260929 (295,079 segments,
   # 12,514 S1.5 clusters, S2 checkpoint last written 2026-10-02). The generation is corpus-pass-20261112:
-  # 442,840 segments over 1,519 works, S1.5 complete 2026-11-13 19:17:59, 17,905 extraction targets.
+  # 442,840 segments over 1,519 works, S1.5 complete 2026-11-13 19:17:59, 17,905 CLUSTERS of which 4,537 are
+  # convergent = the S2 target set (BUG-1742: this line said "17,905 extraction targets", a cluster count standing
+  # under a target's name — the number an operator prices a run with; S2's own supervisor prints "0/4537").
   # SEQUENCED, and the sequencing is measured: the SERVING pointer (anchor_family store_bridge.canonical_run)
   # and `superseded_runs` below move at S6, in ONE act, because knowledge pipeline/maxwell.db holds 7,649 FBs
   # for rechunk-v4 and ZERO for the new run - flipping the door now would answer "no answer" to every query
   # while declaring the only populated run unserved. scripts/check_run_pointer.py enforces both invariants and
   # will REFUSE the S6 commit that forgets its half.
-  default_id: corpus-pass-20261112
+  # POINTER FLIP #3 (2026-11-25, FT-1 ARM A): 20261112 -> corpus-pass-20261124, because the STAGE pointer is a fact
+  # about the CORPUS (D-38299 ruling 1) and the newest COMPLETE S1.5 run is now 20261124: 452,410 segments chunked,
+  # 451,643 kept by S1.3, 18,578 clusters of which 4,721 CONVERGENT = the FT-1 target set (S1.5 complete 2026-11-25
+  # 13:44 UTC; embed 930.7s for the 9,568 segments the store did not already hold, cluster 266.9s).
+  # The SERVING pointer (store_bridge.canonical_run) does NOT move here: it moves at S6 with `superseded_runs`, in ONE
+  # act, because the door must never serve nothing (check_run_pointer (V1)).
+  default_id: corpus-pass-20261124
   singleton_lock: true                 # BUG-602: refuse a second runner on one run_id (duplicate-runner conflict)
   singleton_lock_path: ".pipeline_runner.lock"  # BUG-602: pid lock, relative to pipeline_root (C12)
   #: BUG-1644 (D-3273): a stage that STOPS ON PURPOSE at a checkpoint boundary is not a stage that FAILED. The code

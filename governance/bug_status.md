@@ -260,7 +260,7 @@ closure that no header event records (BUG-481). They stay counted OPEN - the hea
 | BUG-1166 | (LOW, OPEN 2026-11-01) — the provider started billing for server-side Search & Fetch per request on 2026-10-31T16:00Z, and whether this | 1 | no |
 | BUG-1178 | (HIGH, OPEN 2026-11-01) — AN AGENT'S MOST DANGEROUS WRITE IS OUTSIDE THE HORIZON OF EVERY RAIL | 1 | no |
 | BUG-1179 | (HIGH, OPEN 2026-11-01) — THE CONTEXT WINDOW IS A TASK-SHAPING CONSTRAINT: a 125,592-byte input cost 19 compactions, half the brain's | 1 | no |
-| BUG-1181 | (HIGH, OPEN 2026-11-01) — AN UNLOAD OF ANY RESIDENT MODEL STOPS THE SCHEDULER THAT EVERY OTHER RESIDENT MODEL IS USING, so the caller sees | 3 | no |
+| BUG-1181 | (HIGH, OPEN 2026-11-01) — AN UNLOAD OF ANY RESIDENT MODEL STOPS THE SCHEDULER THAT EVERY OTHER RESIDENT MODEL IS USING, so the caller sees | 4 | no |
 | BUG-1190 | (LOW, OPEN 2026-11-02) — THE FILE THAT DECIDES WHICH RAILS RUN CANNOT BE REVIEWED AT ALL: the justfile is 3,324 chars past the reviewer's | 1 | no |
 | BUG-1195 | (MED, OPEN 2026-11-02) — THE INSTRUMENT DOES NOT REACH THE REGIME THAT FAILED: the reviewer's worst observed failure is a 62,743-character | 1 | no |
 | BUG-1199 | (MED, OPEN 2026-11-02) — ONE RUN IS ONE DRAW, AND THE OVER-BLOCK RATE HAS NO CEILING: the same fixture item was answered INSUFFICIENT on | 2 | no |

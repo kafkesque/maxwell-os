@@ -61521,3 +61521,61 @@ currently in a rail's scope.
    A reader of the decision record would conclude width 3 — the exact setting whose measurement banned batching.
 
 **verifier:** `python3 -c "import sys;sys.path.insert(0,'.');from pipeline.stage2_extract import S2_MAX_WORKERS;print(S2_MAX_WORKERS)"` prints `1`; and the two population counts are the `group by` above. A `check_*.py` clause is owed for #1.
+
+### BUG-1181 ADDENDUM 2026-11-25 — the FT-1 run window is where this class bites, and the fix has a WHEN
+
+**What was measured this turn.** The class is "an unload of ANY resident model stops the SHARED scheduler, aborting
+every other model's in-flight request". `pipeline/model_lazyload.py --status` before the sweep read **2 of 15 loaded**
+(`gpt-oss-20b-MXFP4-Q8` 11.33 GB — loaded by the R5 review gate I had just run — plus `Qwen3-4B-Instruct-2507-4bit`
+2.18 GB, 14.02 GB total). The FT-1 generator is `Qwen3-Coder-30B-A3B-Instruct-MLX-4bit` (16.8 GB), registered and NOT
+loaded. So the run would have started with the reviewer residency still in place, and `idle_timeout_seconds: 3600`
+(MEASURED, config/engine.yaml:47) would have fired **one hour into a six-hour run** — the idle reviewer unloads, the
+shared scheduler shuts down, and the generator's in-flight request is aborted exactly as in the three logged
+occurrences.
+
+**THE RULE THIS ADDS (and it is about WHEN, not whether).** Decaffeination must happen **before** the lane starts and
+never during it: an unload is a process-wide event, so "freeing RAM" mid-run is the most expensive thing an operator
+can do. Consequence for the GO sequence: unload → start lane → do not touch the engine until the run ends.
+
+**Applied.** `model_lazyload --unload gpt-oss-20b-MXFP4-Q8` and `--unload Qwen3-4B-Instruct-2507-4bit`, both verified
+(`Unloaded (verified)`), leaving **0 of 15 loaded / 0.00 GB**. `bge-m3` is left alone deliberately: it lives in
+**Ollama**, a DIFFERENT scheduler, so this class cannot fire from it, and it is the S1.5 embedder.
+
+**verifier:** `python3 pipeline/model_lazyload.py --status` → `loaded models : 0/15`, `loaded memory : 0.00 GB`.
+
+### BUG-1740 ADDENDUM 2026-11-25 — the A/B test the owner asked for, run against the CODE, and it decides A
+
+**The question.** Before choosing "extract everything under one code version" (A) or "waive the fingerprint mismatch"
+(B), measure whether the two arms are actually different. A preference is not an experiment.
+
+**Arm definition.** A = `stage2_extract` with no `--delta-from`: every target extracted by the current code.
+B = `--delta-from corpus-pass-20261112` plus the declared waiver: the clusters that baseline already did are skipped,
+so those rows carry the OLD code's provenance while the rest carry the new code's.
+
+**The measurement (git, offline, $0, no engine).** The stage2 fingerprint covers SIX declared files
+(`config/pipeline_config.yaml#stage2.fingerprint_files`: stage2_extract, stage2_engine, stage2_prompts,
+stage2_resume, stage2_schema, io_guard). Since the baseline commit `39c9d997` (2026-11-20 16:45, the commit that
+produced the checkpoint):
+
+| file | diff | what it means |
+|---|---|---|
+| `stage2_prompts.py` | **+20 / −3** | **FOUR new GROUNDING instructions** in the extraction prompt: "use the source's own terms for the core claim … do NOT reword the claim away from the passages — S5 verifies entailment … (fail-closed)"; a causal-register grounding rule; "boundary: … if the source gives none explicitly, DERIVE them conservatively … never invent a specific false limit"; and the same for consequence. |
+| `stage2_schema.py` | +19 / −1 | the printed BODY SCHEMA text the model is shown changed |
+| `stage2_engine.py` | +23 / −8 | engine call settings |
+| `stage2_extract.py` | +16 / −0 | target-set declaration (BUG-1730) |
+| `stage2_resume.py`, `io_guard.py` | 0 | unchanged |
+
+**Verdict: A.** The two arms are not "two code versions"; they are **two different INSTRUCTION SETS producing the same
+field names**. `definition`, `boundary` and `consequence` are the fields those four new rules govern, so a skipped row
+is a row the current prompt would not have written — and the corpus would contain both, indistinguishable afterwards,
+with S5 verifying entailment against evidence that was selected under the older rule. Measured drift of this shape
+cannot be repaired by re-verification; it can only be avoided. The saving is therefore not a saving: it buys hours by
+spending the only property the run exists to produce.
+
+**Residual, stated honestly.** What B would have cost is still UNPRICED, because the target set does not exist until
+S1.5 runs for `corpus-pass-20261124`. That is precisely why the guard refuses rather than estimates: the decision is
+now made on VALIDITY (which is knowable) instead of on price (which is not, yet).
+
+**verifier:** `git diff --numstat 39c9d997..HEAD -- pipeline/stage2_prompts.py pipeline/stage2_schema.py
+pipeline/stage2_engine.py pipeline/stage2_extract.py` reproduces the table; `python3 -m pytest
+tests/test_s2_delta_code_drift.py -q` → 6 passed.

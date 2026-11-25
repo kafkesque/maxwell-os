@@ -2650,12 +2650,13 @@
     {
       "id": "BUG-1181",
       "title": "(HIGH, OPEN 2026-11-01) \u2014 AN UNLOAD OF ANY RESIDENT MODEL STOPS THE SCHEDULER THAT EVERY OTHER RESIDENT MODEL IS USING, so the caller sees",
-      "events": 3,
+      "events": 4,
       "retake": false,
       "artifacts": [
         "config/engine.yaml",
         "governance/S2_LANE23_PREFLIGHT_20261114.md",
         "omlx/model_settings.json",
+        "pipeline/model_lazyload.py",
         "scripts/engine_residency_preflight.py"
       ]
     },

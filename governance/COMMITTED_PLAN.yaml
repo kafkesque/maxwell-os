@@ -79,7 +79,18 @@ sequence:
     action: FT-1 GO — export MAXWELL_RUN_ID=corpus-pass-20261124 -> stage1_5_embed_cluster -> stage2_extract --only-convergent --delta-from corpus-pass-20261112 (1,316 targets)
     verifier: run id present + the two stage invocations recorded
     owner_word: true
-    status: blocked-on-owner   # gated on order 8 AND orders 2-7. PRE-RUN SWEEP 2026-11-25 (the owner's word: 'decaffinate, '
+    status: blocked-on-owner   # A/B DECIDED 2026-11-25: ARM A (no --delta-from), on VALIDITY not price. The owner
+      'asked for the test before the choice; the test was run against the CODE (git, offline, $0): since the baseline
+      'commit 39c9d997 the six fingerprinted stage2 files moved stage2_prompts +20/-3 (FOUR new GROUNDING rules on
+      'definition/causal-register/boundary/consequence), stage2_schema +19/-1 (the printed BODY SCHEMA text),
+      'stage2_engine +23/-8, stage2_extract +16/-0. So B is not two code versions, it is two INSTRUCTION SETS writing
+      'the same field names, and S5 would verify entailment against evidence selected under the older rule -- drift
+      'that re-verification cannot repair, only avoidance. B s saving stays UNPRICED because the target set does not
+      'exist until S1.5 runs; that is exactly why the guard refuses instead of estimating. MACHINE NOW DECAFFEINATED:
+      '2 of 15 models were resident (gpt-oss-20b from the R5 gate + Qwen3-4B, 14.02 GB) and would have hit
+      'idle_timeout_seconds 3600 ONE HOUR INTO a six-hour run -> unload -> shared scheduler shutdown -> aborted
+      'request (BUG-1181). Both unloaded and verified: 0 of 15, 0.00 GB. bge-m3 deliberately left: different
+      'scheduler (Ollama) and it is the S1.5 embedder. RULE: decaffeinate BEFORE the lane, never during.status: blocked-on-owner   # gated on order 8 AND orders 2-7. PRE-RUN SWEEP 2026-11-25 (the owner's word: 'decaffinate, '
       'lazyload unused llms, check all related bug/task/decision, stress test before we fully commit'): MACHINE OK -- omlx '
       'healthy, 1 of 15 models loaded, 12.68 GB of a 56.19 GB ceiling, 64 GB RAM with ~33 GB reclaimable, 127 GB disk, DB '
       '209 MB; the ONLY model resident in Ollama is bge-m3, which IS the S15 embedder (pipeline/ollama_embed), so NOTHING '

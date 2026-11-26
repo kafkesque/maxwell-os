@@ -12,11 +12,11 @@ measurement so the next act can be a single, attributable one.
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1736 decisions (census stamp d930300656ef473d, 2026-11-23) · 1588 bugs (422 open / 1164 closed / 2 held; highest OPEN = BUG-1746) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1736 decisions (census stamp d930300656ef473d, 2026-11-23) · 1588 bugs (421 open / 1165 closed / 2 held; highest OPEN = BUG-1746) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1736 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 980 · ⚖ ratified 168 | closed: ✅ resolved 457 · ⚪ superseded 27 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1736, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 422 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 14 · 🟧 HIGH 130 · 🟨 MED 218 · 🟩 LOW 60 · UNLABELLED 0 (BUG-757) of 422 open.
+> Open BUGS by severity (population = the census's 421 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 14 · 🟧 HIGH 130 · 🟨 MED 217 · 🟩 LOW 60 · UNLABELLED 0 (BUG-757) of 421 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -69,7 +69,7 @@ measurement so the next act can be a single, attributable one.
 >
 > **Open bugs, most severe first:** 🟥 BUG-1679 · 🟥 BUG-264 · 🟥 BUG-464 · 🟥 BUG-465 · 🟥 BUG-468 · 🟥 BUG-475 · 🟥 BUG-484 · 🟥 BUG-524 · 🟥 BUG-559 · 🟥 BUG-638 · 🟥 BUG-642 · 🟥 BUG-650.
 >
-> _the face is a VIEW: 12 of 422 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 421 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 <!-- GOV-INDEX:END -->
 
 <!-- GOV-HISTORY:START (D-2981/D-2986) - below this line a face makes NO LIVE CLAIM: the INDEX sections are declared HAND INDEXES (row-joined on every run of the rail, never the authority) and the rest is DATED HISTORY (append-only). The DERIVED block above is the ONE authority for the current state. -->
@@ -61689,7 +61689,7 @@ stage prints `route defaulted: N` beside the existing `extraction_type defaulted
 count, never default silently). Controls: a result with no `route` validates and yields `FB` + the marker; a result with
 `route: "NULL"` still routes NULL; a result with `route: ""` is still refused.
 
-### BUG-1745 OPEN (MED) 2026-11-26 — A STAGE THAT DECLARED CONDITIONAL_SUCCESS WAS READ AS A CRASH: THE WATCHDOG RESTARTED A FINISHED RUN AND RE-ATTEMPTED ONLY THE CLUSTERS THAT CAN NEVER SUCCEED
+### BUG-1745 FIXED (MED) 2026-11-26 — A FINISHED LEG HAD NO TERMINAL STATE ON DISK, SO `--resume` COULD NOT TELL "FINISHED" FROM "STOPPED" AND RE-ATTEMPTED ONLY THE CLUSTERS THAT CAN NEVER SUCCEED
 
 **Files:** `scripts/s2_supervise.py` (restart-on-non-zero), `pipeline/stage2_extract.py` (the CONDITIONAL_SUCCESS exit).
 
@@ -61734,6 +61734,34 @@ does **not** orphan `corpus-pass-20261124/checkpoint.jsonl`. Owed: the superviso
 COMPLETE + `--resume` → refused, nothing spawned; a receipt from a different run id → ignored; no receipt → unchanged
 behaviour (DEAD still starts). The BUG-1744 half (a `route` a driver can default must not be REQUIRED) stays in the
 fingerprinted schema and therefore stays batched to the next generation.
+
+**FIX APPLIED 2026-11-26 10:05 — AND THE FIX IS WHERE THE RAIL LIVES, NOT WHERE THE STAGE LIVES.** Both touched files
+are OUTSIDE `stage2.fingerprint_files`, so `corpus-pass-20261124`'s 19 h stays resumable (the BUG-614 rail was never
+asked to choose between the fix and the checkpoint):
+```
+scripts/s2_supervise.py   --leg + infer_leg() + write_terminal_receipt()  -> lane_state.json on exit 0
+                          (run_id, leg, verdict COMPLETE, stage_args, attempt, fb_count, at; atomic, read back,
+                          written BEFORE the success line, so the log cannot claim COMPLETE for a receipt that
+                          never landed; a failed write is LOUD and not fatal — the receipt only REMOVES a start)
+pipeline/s2_lane_guard.py completed_leg() + `--leg {convergent,single-source,singletons}` + `--force`
+                          resume() refuses a leg whose receipt says COMPLETE; dry-run prints terminal=…
+                          FAIL-OPEN on absent/foreign/corrupt receipts: it may only remove a redundant start.
+```
+**A SECOND, LARGER DEFECT WAS FOUND IN THE SAME FILE AND HAD TO BE FIXED WITH IT.** `s2_lane_guard.start()` hardcoded
+`-- --only-convergent`, so the one rail that enforces "IT MAY NEVER START TWICE" could only ever launch the FIRST of
+S2's three legs: the 13,857-cluster single-source leg and the 42,772-segment singleton leg had **no guarded launcher at
+all**. Three legs sharing one run directory and one pause marker is also why the receipt is keyed to a LEG and not to a
+run — "the single-source leg finished" must never read as "the run is done".
+
+**Controls (measured, not asserted).** `bash scripts/s2_guard_selftest.sh` -> **30/30** (7 new: 24-25 leg→flag map;
+26 no receipt → start allowed; 27 same-leg COMPLETE → refused; 28 MUTANT other leg → allowed; 29 non-terminal verdict →
+allowed; 30 corrupt receipt → allowed). `tests/test_s2_lane_terminal_state.py` -> **4 passed** (round-trip keyed by leg,
+fail-open on missing/corrupt, uncountable checkpoint still records the verdict, leg inference from the stage flag).
+Full neighbourhood: `pytest -k "lane or superv or singleton or stage2_resume"` -> **30 passed, 1 skipped, 0 failed**.
+R5: **APPROVE** from `gpt-oss-20b-MXFP4-Q8` on both files, whole-file draws (`governance/r5_reviews.jsonl`;
+sha256_16 `85732eb5b2d2456d` / `369afca9b36a11c5`), a different family from the Qwen generator. A `--scope diff` draw was
+refused by the gate itself (BUG-1573: a diff draw inside the whole-file cap is a legal-but-unusable verdict) — recorded
+because the refusal is the rail working.
 
 ### ADDENDUM 2026-11-26 — THE GOLD SET'S SAMPLING FRAME IS NOT THE EXTRACTION FRAME, SO A RECALL NUMBER COMPUTED ON IT MEASURES THE FRAME
 

@@ -112,7 +112,6 @@ def heartbeat(log_path: Path, **fields: object) -> None:
 
 def start_child(stage_args: list[str], env: dict[str, str], log_path: Path) -> tuple[subprocess.Popen, object]:
     """Start the stage in its OWN process group so stop signals reach the thread pool too.
-
     The child's output goes to a per-attempt log AND through to this terminal: S2 prints its own verdicts
     ("Stage 2 FAILED", "CONDITIONAL_SUCCESS"), and a supervisor that cannot read them would retry a DECISION
     as if it were a flake. The handle is returned so the caller controls when it closes.
@@ -122,6 +121,70 @@ def start_child(stage_args: list[str], env: dict[str, str], log_path: Path) -> t
                             cwd=str(ROOT), env=env, start_new_session=True,
                             stdout=handle, stderr=subprocess.STDOUT)
     return proc, handle
+
+
+LEG_STAGE_FLAGS: dict[str, str] = {
+    "--only-convergent": "convergent",
+    "--only-single-source": "single-source",
+    "--only-singletons": "singletons",
+}
+
+
+def infer_leg(stage_args: list[str]) -> str:
+    """Which S2 leg these stage args mean, so the receipt is keyed to a leg even when `--leg` is not passed."""
+    for flag in stage_args:
+        if flag in LEG_STAGE_FLAGS:
+            return LEG_STAGE_FLAGS[flag]
+    return "convergent"          # stage2_extract's own default shape: the whole convergent sweep
+
+
+def write_terminal_receipt(run_dir: Path, *, run_id: str, leg: str, stage_args: list[str],
+                           attempt: int, ckpt: Path) -> Path | None:
+    """Record that THIS leg reached `EXIT_OK`, atomically, so a finished lane stops masquerading as a stopped one.
+
+    BUG-1745 (measured 2026-11-26): after the 19 h convergent leg exited 0, a second supervisor was started 31 min
+    later, re-loaded the 30B, and spent 6 min 31 s re-failing the same three permanently-failing clusters. Nothing
+    was lost — but nothing distinguished "finished" from "stopped mid-run", because both leave no live argv and an
+    old checkpoint. This receipt is that distinction, per leg, and it is written BEFORE the success line is printed
+    so the log cannot claim COMPLETE for a receipt that never landed. A write failure is LOUD and not fatal
+    (D2383): the receipt removes a redundant start, it must never be the reason a good run reports failure.
+    """
+    path = run_dir / "lane_state.json"
+    payload = {
+        "run_id": run_id,
+        "leg": leg,
+        "verdict": "COMPLETE",
+        "stage_args": stage_args,
+        "attempt": attempt,
+        "fb_count": _count_rows(ckpt),
+        "at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+    }
+    tmp = path.with_suffix(path.suffix + ".tmp")
+    try:
+        with tmp.open("w", encoding="utf-8") as fh:
+            json.dump(payload, fh, ensure_ascii=False, sort_keys=True)
+            fh.write("\n")
+            fh.flush()
+            os.fsync(fh.fileno())
+        os.replace(tmp, path)
+        back = json.loads(path.read_text(encoding="utf-8"))
+        if back != payload:
+            raise ValueError("readback disagrees with what was composed")
+    except (OSError, ValueError) as exc:
+        print(f"   ⚠️  terminal receipt NOT written ({type(exc).__name__}: {exc}) — the leg finished, but a later "
+              f"--resume cannot see that it did (C16: loud, not fatal)", file=sys.stderr, flush=True)
+        return None
+    print(f"🧾 terminal receipt: {path.name} (leg={leg}, verdict=COMPLETE, fbs={payload['fb_count']})", flush=True)
+    return path
+
+
+def _count_rows(path: Path) -> int:
+    """Rows in the checkpoint, or -1 when it cannot be counted (never raise on a receipt path)."""
+    try:
+        with path.open(encoding="utf-8") as fh:
+            return sum(1 for line in fh if line.strip())
+    except OSError:
+        return -1
 
 
 def stage_verdict(log_path: Path, markers: list[str]) -> str:
@@ -169,6 +232,10 @@ def main(argv: list[str] | None = None) -> int:
                     help="the run id to export as MAXWELL_RUN_ID (refused when it disagrees with the environment)")
     ap.add_argument("--grace-seconds", type=float, default=120.0,
                     help="SIGTERM→SIGKILL grace on a stop or a hang (the stage finishes its current cluster)")
+    ap.add_argument("--leg", default="",
+                    help="the S2 leg this lane runs (convergent|single-source|singletons). Written into the "
+                         "TERMINAL RECEIPT on exit 0 so a finished leg cannot be silently re-resumed (BUG-1745). "
+                         "Inferred from the stage args when omitted.")
     ap.add_argument("stage_args", nargs=argparse.REMAINDER,
                     help="everything after `--` is passed to pipeline/stage2_extract.py unchanged")
     args = ap.parse_args(argv)
@@ -211,7 +278,8 @@ def main(argv: list[str] | None = None) -> int:
     ckpt = Path(STAGE2_CHECKPOINT)
     ckpt.parent.mkdir(parents=True, exist_ok=True)
     log_path = ckpt.parent / str(cfg["heartbeat_log"])
-    print(f"🛡️  s2_supervise: run_id={run_id} checkpoint={ckpt}", flush=True)
+    leg = args.leg or infer_leg(stage_args)
+    print(f"🛡️  s2_supervise: run_id={run_id} leg={leg} checkpoint={ckpt}", flush=True)
     print(f"🛡️  watchdog: poll={cfg['poll_seconds']}s warn={cfg['stall_warn_seconds']}s "
           f"kill={cfg['stall_kill_seconds']}s max_restarts={cfg['max_restarts']}", flush=True)
     print(f"🛡️  child: stage2_extract.py {' '.join(stage_args) or '(no lane flag — all lanes)'}", flush=True)
@@ -264,6 +332,8 @@ def main(argv: list[str] | None = None) -> int:
         heartbeat(log_path, event="exit", attempt=attempt, pid=proc.pid, run_id=run_id, ckpt_bytes=size,
                   idle_seconds=0, exit_code=rc, note=verdict)
         if rc == EXIT_OK:
+            write_terminal_receipt(ckpt.parent, run_id=run_id, leg=leg, stage_args=stage_args,
+                                   attempt=attempt, ckpt=ckpt)
             print(f"\n✅ s2_supervise: the lane finished (exit 0) on attempt {attempt}. Checkpoint: {ckpt} ({size}B)",
                   flush=True)
             return EXIT_OK

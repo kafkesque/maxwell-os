@@ -246,6 +246,39 @@ def is_paused(run_dir: Path) -> bool:
     return (run_dir / PAUSE_MARKER).exists()
 
 
+#: The three legs S2 can run, and the stage flag each one means. The launcher used to hardcode `--only-convergent`,
+#: so the one rail that enforces "it may never start twice" could not express the legs that run AFTER the first —
+#: the single-source leg (13,857 clusters) and the singleton leg (42,772 segments) had no guarded launcher at all.
+LEG_FLAGS: dict[str, str] = {
+    "convergent": "--only-convergent",
+    "single-source": "--only-single-source",
+    "singletons": "--only-singletons",
+}
+
+#: What the supervisor writes when a leg exits 0 (BUG-1745). Per-leg, because three legs share one run directory and
+#: one pause marker: "leg X finished" must not read as "the lane is done".
+LANE_STATE = "lane_state.json"
+
+
+def completed_leg(run_dir: Path, leg: str) -> dict | None:
+    """The terminal receipt for ``leg``, or None. Absent/unreadable/other-leg all return None (fail-open to today's
+    behaviour): the receipt only ever REMOVES a redundant start, it never blocks a start that is not provably done."""
+    path = run_dir / LANE_STATE
+    try:
+        import json  # noqa: PLC0415 - a one-file read, kept off the module import path
+
+        doc = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    if not isinstance(doc, dict):
+        return None
+    if str(doc.get("leg") or "") != leg:
+        return None
+    if str(doc.get("verdict") or "").upper() != "COMPLETE":
+        return None
+    return doc
+
+
 def decide(
     procs: list[str],
     age: float | None,
@@ -291,7 +324,7 @@ def _caffeinate_prefix() -> list[str]:
     return [exe, "-is"] if exe else []
 
 
-def start(run_id: str, run_dir: Path, probe_s: float) -> int:
+def start(run_id: str, run_dir: Path, probe_s: float, leg: str = "convergent") -> int:
     """Spawn the supervisor under caffeinate in its own session and return 0 only when it SURVIVED the exec.
 
     ``probe_s`` is the grace period (``config/pipeline_config.yaml#stage2_lane_guard.start_probe_seconds``) after
@@ -320,14 +353,14 @@ def start(run_id: str, run_dir: Path, probe_s: float) -> int:
     out = run_dir.parent / f"{run_id}.supervisor.{time.strftime('%Y%m%dT%H%M%SZ', time.gmtime())}.out"
     cmd = [
         *_caffeinate_prefix(), sys.executable, str(REPO / "scripts" / "s2_supervise.py"),
-        "--run-id", run_id, "--", "--only-convergent",
+        "--run-id", run_id, "--leg", leg, "--", LEG_FLAGS[leg],
     ]
     with out.open("wb") as fh:
         proc = subprocess.Popen(
             cmd, cwd=str(REPO), env=env, stdout=fh, stderr=subprocess.STDOUT,
             start_new_session=True, close_fds=True,
         )
-    print(f"▶️  STARTED supervisor pid={proc.pid} run_id={run_id} "
+    print(f"▶️  STARTED supervisor pid={proc.pid} run_id={run_id} leg={leg} "
           f"caffeinate={'yes' if _caffeinate_prefix() else 'NO'} stdout={out.name}")
     # R5 review 2026-11-20: read the child's status before claiming it started. `start_new_session=True` is what
     # makes the child survive this job's exit, and it is also why launchd cannot report the death for us.
@@ -434,13 +467,45 @@ def pause(run_id: str, run_dir: Path, grace_s: float) -> int:
     return 1
 
 
-def resume(run_id: str, run_dir: Path, probe_s: float) -> int:
-    """Clear the paused marker and start the lane."""
+def resume(run_id: str, run_dir: Path, probe_s: float, leg: str = "convergent",
+           force: bool = False) -> int:
+    """Clear the paused marker and start the lane — REFUSING a leg that has already finished (BUG-1745).
+
+    A completed leg used to be indistinguishable from a stopped one: both leave no live argv and a checkpoint older
+    than the stall window, so `--resume` re-started a finished lane, paid the 30B model load and re-attempted a
+    remainder that is a PERMANENTLY FAILING set (measured 2026-11-26: 6 min 31 s to re-fail the same 3 clusters).
+    The supervisor now writes `lane_state.json` on exit 0; this reads it and refuses — unless `--force`.
+    """
+    done = completed_leg(run_dir, leg)
+    if done is not None and not force:
+        print(f"✅ this leg ALREADY FINISHED ({done.get('verdict')} at {done.get('at')}, "
+              f"fbs={done.get('fb_count')}) — starting nothing. Another leg is a different `--leg`; "
+              f"re-running THIS one deliberately is `--force`.")
+        return 0
     marker = run_dir / PAUSE_MARKER
     if marker.exists():
         marker.unlink()
         print(f"   removed {marker.name}")
-    return start(run_id, run_dir, probe_s)
+    return start(run_id, run_dir, probe_s, leg=leg)
+
+
+def _receipt_probe(case: str) -> object:
+    """Selftest fixture for the terminal receipt (controls 26-30). Writes into a temp dir; touches no run."""
+    import json  # noqa: PLC0415
+    import tempfile  # noqa: PLC0415
+
+    with tempfile.TemporaryDirectory() as td:
+        run_dir = Path(td)
+        path = run_dir / LANE_STATE
+        if case == "absent":
+            return completed_leg(run_dir, "convergent")
+        if case == "corrupt":
+            path.write_text("{not json", encoding="utf-8")
+            return completed_leg(run_dir, "convergent")
+        doc = {"run_id": "x", "leg": "single-source" if case == "other" else "convergent",
+               "verdict": "COMPLETE" if case != "partial" else "PARTIAL", "at": "2026-11-26T00:00:00Z"}
+        path.write_text(json.dumps(doc), encoding="utf-8")
+        return completed_leg(run_dir, "convergent")
 
 
 def _free_port() -> int:
@@ -534,6 +599,15 @@ def selftest() -> int:
         # not refused. Both are pure: no process is spawned, no supervisor is touched.
         ("(22) spawn_verdict names a failed start when the supervisor already exited", bool(spawn_verdict(1)), True),
         ("(23) MUTANT: spawn_verdict is None (start accepted) when the supervisor is still running", spawn_verdict(None), None),
+        # BUG-1745: the TERMINAL RECEIPT is the only thing that can tell a finished leg from a stopped one.
+        ("(24) LEG_FLAGS covers exactly the three legs S2 can run", sorted(LEG_FLAGS), ["convergent", "single-source", "singletons"]),
+        ("(25) LEG_FLAGS maps each leg to the stage flag the extractor actually accepts",
+         [LEG_FLAGS[k] for k in sorted(LEG_FLAGS)], ["--only-convergent", "--only-single-source", "--only-singletons"]),
+        ("(26) no receipt -> completed_leg is None (behaviour unchanged, start allowed)", _receipt_probe("absent"), None),
+        ("(27) a COMPLETE receipt for THIS leg -> returns it (resume is refused)", _receipt_probe("same") is not None, True),
+        ("(28) MUTANT: a COMPLETE receipt for ANOTHER leg -> None, so the next leg still starts", _receipt_probe("other"), None),
+        ("(29) MUTANT: a receipt with a non-terminal verdict -> None", _receipt_probe("partial"), None),
+        ("(30) MUTANT: unparseable receipt -> None (a corrupt receipt must never block a start)", _receipt_probe("corrupt"), None),
     ]
     fails = 0
     for name, got, want in checks:
@@ -552,6 +626,10 @@ def main() -> int:
     g.add_argument("--pause", action="store_true", help="stop the lane on purpose and mark it paused")
     g.add_argument("--resume", action="store_true", help="clear the paused marker and start the lane")
     g.add_argument("--selftest", action="store_true", help="run the mutant controls and exit")
+    ap.add_argument("--leg", default="convergent", choices=sorted(LEG_FLAGS),
+                    help="which S2 leg to start (the rail used to hardcode --only-convergent)")
+    ap.add_argument("--force", action="store_true",
+                    help="resume a leg whose terminal receipt says COMPLETE (default: refuse, BUG-1745)")
     args = ap.parse_args()
 
     if args.selftest:
@@ -569,15 +647,17 @@ def main() -> int:
     if args.pause:
         return pause(run_id, run_dir, grace_s)
     if args.resume:
-        return resume(run_id, run_dir, probe_s)
+        return resume(run_id, run_dir, probe_s, leg=args.leg, force=args.force)
 
     procs = lane_processes()
     age = checkpoint_age(ckpt)
     verdict = decide(procs, age, stall_s, paused=paused)
 
     age_s = "absent" if age is None else f"{age:.0f}s"
-    print(f"s2_lane_guard: run={run_id} checkpoint={ckpt.name} age={age_s} stall_window={stall_s:.0f}s "
-          f"paused={paused} processes={len(procs)} verdict={verdict}")
+    done = completed_leg(run_dir, args.leg)
+    print(f"s2_lane_guard: run={run_id} leg={args.leg} checkpoint={ckpt.name} age={age_s} "
+          f"stall_window={stall_s:.0f}s paused={paused} processes={len(procs)} verdict={verdict}"
+          + (f" terminal={done.get('verdict')}@{done.get('at')}" if done else ""))
 
     # BUG-1639: the lane can be ALIVE and doomed at the same time. Print the session-ending policy with the
     # verdict, because "is the lane alive" and "is something armed to end the session that carries it" are two

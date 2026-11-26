@@ -25,8 +25,8 @@ Excalidraw VS Code extension, or the Obsidian Excalidraw plugin. No account, no 
 (C2): the file is JSON (C4).
 
 C12 NOTE. Nothing in this file is a magic number: the geometry lives in `STYLE`, the palette in
-`KIND_STYLE`, and every one of those may be overridden per diagram from the YAML's own `style:`
-block. A knob that is not in the YAML is either declared here as a named constant or does not exist.
+`STATE_STYLE` (colour = state), the role words in `KIND_ROLE`, and the geometry may be overridden per
+diagram from the YAML's own `style:` block. A knob that is not in the YAML is either declared here as a named constant or does not exist.
 """
 from __future__ import annotations
 
